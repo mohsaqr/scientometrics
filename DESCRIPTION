@@ -1,0 +1,59 @@
+Package: scientometrics
+Title: Cleaning, Describing and Mapping Scholarly Literature
+Version: 0.1.1
+Authors@R: c(
+    person("Sonsoles", "López-Pernas", role = c("aut", "cph"),
+           comment = c(ORCID = "0000-0002-9621-1392")),
+    person("Mohammed", "Saqr", email = "saqr@saqr.me", role = c("aut", "cre", "cph"),
+           comment = c(ORCID = "0000-0001-5881-3109")))
+Description: A workflow for scientometric studies of a bibliometric data frame,
+    following the methodology of López-Pernas, Saqr and Apiola (2023)
+    <doi:10.1007/978-3-031-25336-2_5>. Cleans author names, keywords and
+    institutions; describes the literature with the counts of 'bibliometrix'
+    reproduced exactly (main information, most frequent entries, concentration,
+    Lotka's and Bradford's laws, h-index, growth, collaboration); follows entries
+    over time; draws figures sized for print; and builds networks with 'bibnets'.
+    Runs on millions of papers and on several cores.
+License: MIT + file LICENSE
+Encoding: UTF-8
+URL: https://github.com/mohsaqr/scientometrics
+BugReports: https://github.com/mohsaqr/scientometrics/issues
+Depends:
+    R (>= 4.4.0)
+Imports:
+    ggplot2,
+    grDevices,
+    grid,
+    parallel,
+    rlang,
+    stats,
+    tools,
+    utils
+Suggests:
+    askpass,
+    bibliometrix,
+    bibnets,
+    data.table,
+    gender,
+    genderdata,
+    ggalluvial,
+    ggrepel,
+    gt,
+    httr2,
+    igraph,
+    jsonlite,
+    keyring,
+    maps,
+    readxl,
+    sbert,
+    SnowballC,
+    svglite,
+    testthat (>= 3.0.0),
+    treemapify,
+    writexl
+Remotes:
+    mohsaqr/bibnets,
+    sonsoleslp/sbert
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.1

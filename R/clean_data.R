@@ -1,0 +1,151 @@
+# ---- the basic cleaning of a bibliography, in one call -----------------------------
+
+# The steps, in the order they run: what each needs in the data, what it does, and how
+# what it changed is counted. Each runs its verb at the verb's own conservative default,
+# and looks for no further pairs to propose (`find = "none"`): that is the work of the
+# verb itself, with a decisions sheet.
+.cl_steps <- list(
+  duplicates = list(needs = character(), run = \(papers) .cl_duplicates(papers),
+                    changed = \(before, after) nrow(before) - nrow(after), unit = "records removed"),
+  countries = list(needs = "addresses", run = \(papers) extract_countries(papers),
+                   changed = \(before, after) sum(!is.na(after$country)), unit = "papers given a country"),
+  authors = list(needs = "authors", run = \(papers) clean_authors(papers, find = "none"),
+                 changed = \(before, after) .cl_differ(before$authors, after$authors), unit = "papers with a name rewritten"),
+  keywords = list(needs = "keywords", run = \(papers) clean_keywords(papers, find = "none"),
+                  changed = \(before, after) .cl_differ(before$keywords, after$keywords),
+                  unit = "papers with a keyword rewritten"),
+  institutions = list(needs = "addresses", run = \(papers) clean_institutions(papers, find = "none"),
+                      changed = \(before, after) sum(!is.na(after$institutions)), unit = "papers given an institution"),
+  references = list(needs = "references", run = \(papers) clean_references(papers, find = "none"),
+                    changed = \(before, after) .cl_differ(before$references, after$references),
+                    unit = "papers with a reference rewritten")
+)
+
+# The repeated records, in three passes, each only where the data has what it needs: the id of the source;
+# then the same DOI with a title that is not different; then the same title, year, first author and first
+# 50 words of the abstract. A pass says how many records it removed.
+.cl_duplicates <- function(papers) {
+  rules <- c(if ("source_id" %in% names(papers)) "id", if (all(c("doi", "title") %in% names(papers))) "doi",
+             if (all(c("title", "year", "authors", "abstract") %in% names(papers))) "abstract")
+  if (length(rules) == 0L) {
+    message("no pass could run: the data has no `source_id`, no `doi` with `title`, and no `abstract`")
+    return(papers)
+  }
+  unclass(remove_duplicates(papers, rules = rules))$papers
+}
+
+# How many cells of a column are not what they were (a value where there was none counts, and the reverse).
+.cl_differ <- function(before, after) {
+  sum(is.na(before) != is.na(after) | (!is.na(before) & !is.na(after) & before != after))
+}
+
+#' The basic cleaning of a bibliography, in one call
+#'
+#' @description
+#' Runs the cleaning steps that are safe to run without looking, in order,
+#' each at its conservative default, and says what each one did: repeated
+#' records removed, the country of each author read from the addresses,
+#' and the names of authors, the keywords and the institutions written one
+#' way where they differ only in how they are typed.
+#'
+#' @details
+#' Each step is a verb of the package, run as that verb runs by default,
+#' and can be switched off:
+#'
+#' * `duplicates`: [remove_duplicates()], in three passes. A record is
+#'   removed when it has the id the source gave to another record
+#'   (`source_id`: the EID of Scopus), which is that record exported twice;
+#'   then when it has the DOI of another whose title is not different; then
+#'   when it has the title, the year, the first author and the first 50
+#'   words of the abstract of another. Of each group the record with most
+#'   fields filled is kept. A title and a year alone remove nothing: a
+#'   paper published in parts, and every "Editorial", share them.
+#' * `countries`: [extract_countries()]. Adds `country`, one entry per
+#'   author, and `corresponding_country`.
+#' * `authors`: [clean_authors()]. Names that differ only by capitals,
+#'   spacing or accents are one name.
+#' * `keywords`: [clean_keywords()]. Keywords that differ only by capitals
+#'   or spacing are one keyword.
+#' * `institutions`: [clean_institutions()]. Adds `institutions`, read
+#'   from the addresses.
+#' * `references`: [clean_references()]. Off by default: it is slow on a
+#'   large corpus.
+#'
+#' Nothing beyond that is merged. Spellings, word order, plurals, initials
+#' and anything else that needs a judgement are not touched here: each of
+#' those verbs proposes them in a decisions sheet when it is run by
+#' itself. A step whose column the data does not have is left out, and
+#' said. The columns a step rewrites keep what they held under a name
+#' ending in `_original`, as the verbs do. The gender of authors is an
+#' inference and not a cleaning: see [infer_gender()].
+#'
+#' @param data A bibliography ([as_tidy()], [read_data()]) or a
+#'   bibliometrix data frame.
+#' @param duplicates,countries,authors,keywords,institutions,references
+#'   Run the step? Default `TRUE` for all but `references`.
+#' @param output `"data"` (default): the cleaned bibliography. `"report"`:
+#'   the table of what each step did, without the data.
+#'
+#' @return The cleaned bibliography, a data frame with one row per paper.
+#'   With `output = "report"`, a data frame with one row per step: `step`,
+#'   `run` (`FALSE` for a step switched off or left out), `papers_before`,
+#'   `papers_after`, `changed` (records removed, or papers the step gave a
+#'   value or rewrote), `unit` (what `changed` counts), `seconds` and
+#'   `said` (what the step said, or why it was left out). The same is said
+#'   in messages as the steps run.
+#'
+#' @section Errors:
+#' Raises `scientometrics_bad_input` for a bad `data` or a switch that is
+#' not `TRUE` or `FALSE`. An error in a step is the error of its verb.
+#'
+#' @examples
+#' papers <- as_tidy(data.frame(
+#'   authors = c("Maria Silva; John Smith", "MARIA SILVA", "Maria Silva; John Smith"),
+#'   keywords = c("Learning analytics; MOOC", "learning  analytics", "Learning analytics; MOOC"),
+#'   title = c("A study", "Another study", "A study"), year = c(2020, 2021, 2020),
+#'   doi = c("10.1/a", "10.1/b", "10.1/a")
+#' ))
+#' cleaned <- clean_data(papers)
+#' cleaned$authors
+#' clean_data(papers, output = "report")
+#' @seealso [clean_authors()], [clean_keywords()], [clean_institutions()],
+#'   [remove_duplicates()], [extract_countries()]
+#' @export
+clean_data <- function(data, duplicates = TRUE, countries = TRUE, authors = TRUE, keywords = TRUE, institutions = TRUE,
+                       references = FALSE, output = c("data", "report")) {
+  output <- match.arg(output)
+  asked <- list(duplicates = duplicates, countries = countries, authors = authors, keywords = keywords,
+                institutions = institutions, references = references)
+  switches <- vapply(asked, \(value) isTRUE(value) || isFALSE(value), logical(1))
+  if (!all(switches)) {
+    .bad_input(sprintf("%s must be TRUE or FALSE", paste(sprintf("`%s`", names(asked)[!switches]), collapse = ", ")))
+  }
+  papers <- as_tidy(data)
+  # One step: the papers as they are now go in, the papers as it leaves them and its line of the report come out.
+  one <- \(state, step) {
+    about <- .cl_steps[[step]]
+    before <- state$papers
+    absent <- setdiff(about$needs, names(before))
+    left_out <- if (!asked[[step]]) "switched off" else if (length(absent)) sprintf("left out: the data has no `%s`", absent[[1L]])
+    line <- \(run, after, changed, seconds, said) {
+      data.frame(step = step, run = run, papers_before = nrow(before), papers_after = nrow(after), changed = changed,
+                 unit = about$unit, seconds = seconds, said = said, stringsAsFactors = FALSE)
+    }
+    if (!is.null(left_out)) {
+      if (asked[[step]]) message(sprintf("clean_data: %s: %s", step, left_out))
+      return(list(papers = before, report = rbind(state$report, line(FALSE, before, NA_real_, NA_real_, left_out))))
+    }
+    said <- character()
+    seconds <- system.time(after <- withCallingHandlers(about$run(before), message = \(m) {
+      said <<- c(said, sub("\n$", "", conditionMessage(m)))
+      invokeRestart("muffleMessage")
+    }))[["elapsed"]]
+    changed <- about$changed(before, after)
+    message(sprintf("clean_data: %s: %s %s", step, format(changed, big.mark = ","), about$unit))
+    list(papers = after, report = rbind(state$report, line(TRUE, after, changed, seconds, paste(said, collapse = " | "))))
+  }
+  done <- Reduce(one, names(.cl_steps), list(papers = papers, report = NULL))
+  rownames(done$report) <- NULL
+  if (output == "report") return(done$report)
+  done$papers
+}

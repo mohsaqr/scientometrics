@@ -1,0 +1,136 @@
+# Every key here is a made-up string; the keychain is keyring's environment
+# backend, which lives in this process and touches no system keychain.
+with_test_keychain <- function(code) {
+  old <- options(keyring_backend = "env")
+  # The settings go to a folder of the test, not to the user's configuration.
+  folder <- Sys.getenv("R_USER_CONFIG_DIR", unset = NA)
+  Sys.setenv(R_USER_CONFIG_DIR = tempfile("config"))
+  rm(list = ls(.key_settings_session), envir = .key_settings_session)
+  variables <- c("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY", "OPENROUTER_API_KEY",
+                 "OPENALEX_API_KEY", "GROQ_API_KEY")
+  kept <- Sys.getenv(variables, unset = NA)
+  Sys.unsetenv(variables)
+  on.exit({
+    options(old)
+    rm(list = ls(.key_session), envir = .key_session)
+    rm(list = ls(.key_settings_session), envir = .key_settings_session)
+    unlink(Sys.getenv("R_USER_CONFIG_DIR"), recursive = TRUE)
+    if (is.na(folder)) Sys.unsetenv("R_USER_CONFIG_DIR") else Sys.setenv(R_USER_CONFIG_DIR = folder)
+    if (any(!is.na(kept))) do.call(Sys.setenv, as.list(kept[!is.na(kept)]))
+  }, add = TRUE)
+  rm(list = ls(.key_session), envir = .key_session)
+  force(code)
+}
+hush <- function(expr) suppressMessages(expr)
+
+test_that("a key is found in the order: environment, session, keychain", {
+  skip_if_not_installed("keyring")
+  with_test_keychain({
+    expect_error(get_key("openai", ask = FALSE), class = "scientometrics_no_key")
+    hush(set_key("openai", "made-up-chain"))
+    expect_identical(as.character(get_key("openai", ask = FALSE)), "made-up-chain")
+    # The stored key outlives the session's memory of it.
+    rm(list = ls(.key_session), envir = .key_session)
+    found <- get_key("openai", ask = FALSE)
+    expect_identical(c(as.character(found), attr(found, "source")), c("made-up-chain", "keychain"))
+    # The environment variable comes first.
+    Sys.setenv(OPENAI_API_KEY = "made-up-environment")
+    expect_identical(as.character(get_key("openai", ask = FALSE)), "made-up-environment")
+    Sys.unsetenv("OPENAI_API_KEY")
+    hush(remove_key("openai"))
+    expect_error(get_key("openai", ask = FALSE), class = "scientometrics_no_key")
+  })
+})
+
+test_that("a key for the session is not stored, and a stored one is removed", {
+  skip_if_not_installed("keyring")
+  with_test_keychain({
+    expect_message(set_key("gemini", "made-up-session", store = "session"), "for this session only")
+    expect_false("gemini" %in% .key_chain_names())
+    expect_identical(as.character(get_key("gemini", ask = FALSE)), "made-up-session")
+    expect_message(set_key("anthropic", "made-up-stored"), "system keychain")
+    expect_true("anthropic" %in% .key_chain_names())
+    expect_message(remove_key("anthropic"), "removed from the system keychain")
+    expect_false("anthropic" %in% .key_chain_names())
+    expect_message(remove_key("anthropic"), "nothing to remove")
+    hush(remove_key("gemini"))
+  })
+})
+
+test_that("keys() says where each key comes from and shows none", {
+  skip_if_not_installed("keyring")
+  with_test_keychain({
+    hush(set_key("openai", "made-up-one"))
+    hush(set_key("groq", "made-up-two", store = "session"))
+    Sys.setenv(OPENALEX_API_KEY = "made-up-three")
+    listed <- keys()
+    expect_named(listed, c("provider", "variable", "source", "url", "model"))
+    source_of <- stats::setNames(listed$source, listed$provider)
+    expect_identical(unname(source_of[c("openai", "groq", "openalex", "anthropic")]),
+                     c("keychain", "session", "environment", "none"))
+    expect_identical(listed$variable[listed$provider == "groq"], "GROQ_API_KEY")
+    expect_false(any(grepl("made-up", unlist(listed))))
+    # A key prints as what it is, not as its value.
+    shown <- utils::capture.output(print(get_key("openai", ask = FALSE)))
+    expect_identical(shown, "<openai key, 11 characters, from the keychain>")
+    hush(remove_key("openai"))
+    hush(remove_key("groq"))
+  })
+})
+
+test_that("bad providers, keys and stores are refused", {
+  expect_error(set_key("two words", "x"), class = "scientometrics_bad_input")
+  expect_error(set_key("openai", "has a space"), class = "scientometrics_bad_input")
+  expect_error(set_key("openai", c("a", "b")), class = "scientometrics_bad_input")
+  expect_error(set_key("openai", "x", store = "file"))
+  expect_error(get_key("openai", ask = NA), class = "scientometrics_bad_input")
+  expect_error(remove_key(1), class = "scientometrics_bad_input")
+})
+
+test_that("the key of one service is never sent to another", {
+  expect_identical(.key_provider_of("https://api.openai.com/v1/chat/completions"), "openai")
+  expect_identical(.key_provider_of("https://api.anthropic.com/v1/messages"), "anthropic")
+  expect_identical(.key_provider_of("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"), "gemini")
+  expect_identical(.key_provider_of("https://openrouter.ai/api/v1/chat/completions"), "openrouter")
+  expect_identical(.key_provider_of("https://api.groq.com/openai/v1/chat/completions"), "groq")
+  # A server on this computer has no provider and is sent no key.
+  expect_null(.key_provider_of("http://localhost:11434/v1/chat/completions"))
+  expect_null(.key_provider_of("http://127.0.0.1:1234/v1/chat/completions"))
+  expect_identical(.key_for(NULL), "")
+  with_test_keychain({
+    Sys.setenv(OPENAI_API_KEY = "made-up-openai")
+    # A request to another service does not take the OpenAI key.
+    expect_error(.key_for(.key_provider_of("https://api.groq.com/openai/v1")), class = "scientometrics_no_key")
+    expect_identical(.key_for("groq", "made-up-given"), "made-up-given")
+  })
+})
+
+test_that("set_key() keeps the server, the model and further settings with the key", {
+  skip_if_not_installed("keyring")
+  with_test_keychain({
+    expect_message(set_key("openrouter", "made-up-router", url = "https://openrouter.ai/api/v1",
+                           model = "openai/gpt-5-mini", max_tokens = 2000), "max_tokens = 2000")
+    row <- subset(keys(), provider == "openrouter")
+    expect_identical(c(row$source, row$url, row$model), c("keychain", "https://openrouter.ai/api/v1", "openai/gpt-5-mini"))
+    # Stored: a new session finds them again.
+    rm(list = ls(.key_settings_session), envir = .key_settings_session)
+    expect_identical(.key_settings("openrouter"),
+                     list(url = "https://openrouter.ai/api/v1", model = "openai/gpt-5-mini", max_tokens = 2000))
+    # A setting given later replaces the one of its name; the key and the others stay.
+    expect_message(set_key("openrouter", model = "another/model"), "the key is left as it is")
+    expect_identical(.key_settings("openrouter")$model, "another/model")
+    expect_identical(.key_settings("openrouter")$max_tokens, 2000)
+    expect_identical(as.character(get_key("openrouter", ask = FALSE)), "made-up-router")
+    # A server on this computer is set up without a key, and none is asked for.
+    expect_message(set_key("ollama", url = "http://localhost:11434/v1", model = "gemma3n", store = "session"),
+                   "not needed")
+    expect_identical(subset(keys(), provider == "ollama")$source, "none")
+    # Session settings are not written to the file.
+    expect_null(.key_settings_stored()$ollama)
+    expect_message(remove_key("openrouter"), "its settings are removed")
+    expect_false("openrouter" %in% keys()$provider && !is.na(subset(keys(), provider == "openrouter")$url))
+    expect_error(set_key("openai", "k", url = "not an address"), class = "scientometrics_bad_input")
+    expect_error(set_key("openai", "k", 5), class = "scientometrics_bad_input")
+    expect_error(set_key("openai", "k", bad = c(1, 2)), class = "scientometrics_bad_input")
+  })
+})

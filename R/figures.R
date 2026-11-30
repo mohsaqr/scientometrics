@@ -1,0 +1,626 @@
+# Figures beyond the default of each result: the kinds of the litReview package
+# (Lopez-Pernas) for a ranking and for two fields, and the figures of the venues
+# chapter of the computing education research book (Apiola, Lopez-Pernas & Saqr,
+# 2023): lines with the citations as white bubbles, and the contrast of two groups
+# by the residuals of their table.
+
+.bb_diverging <- c(low = "#D33F6A", high = "#4A6FE3")
+
+# ---- a ranking as a marimekko or a waffle --------------------------------------
+
+# The entries a figure of parts can tell apart: the first eight, each named with
+# its count in the legend. Nothing is written inside the figure.
+.bb_parts <- function(table) {
+  shown <- utils::head(table, 8L)
+  shown$part <- seq_len(nrow(shown))
+  shown$label <- sprintf("%s (%s)", .bb_short(shown$name, 34L), trimws(format(shown$papers, big.mark = ",")))
+  shown$label <- factor(shown$label, levels = shown$label)
+  shown
+}
+
+.bb_parts_note <- function(table, shown) {
+  if (nrow(table) > nrow(shown)) sprintf("The %d most frequent of %d shown", nrow(shown), nrow(table)) else NULL
+}
+
+# The tiles of a marimekko: the first value takes its share of the longer side of
+# the space, and the rest are laid out in what is left (the layout of Nestimate's
+# plot of state frequencies). One row per value: xmin, xmax, ymin, ymax.
+.bb_tiles <- function(values, x = 0, y = 0, width = 1, height = 1) {
+  if (length(values) == 1L) return(data.frame(xmin = x, xmax = x + width, ymin = y, ymax = y + height))
+  share <- values[1L] / sum(values)
+  if (width >= height) {
+    first <- data.frame(xmin = x, xmax = x + width * share, ymin = y, ymax = y + height)
+    rest <- .bb_tiles(values[-1L], x + width * share, y, width * (1 - share), height)
+  } else {
+    first <- data.frame(xmin = x, xmax = x + width, ymin = y, ymax = y + height * share)
+    rest <- .bb_tiles(values[-1L], x, y + height * share, width, height * (1 - share))
+  }
+  rbind(first, rest)
+}
+
+# Black or white, whichever reads on a fill.
+.bb_on_fill <- function(fill) {
+  rgb <- grDevices::col2rgb(fill) / 255
+  ifelse(0.299 * rgb[1L, ] + 0.587 * rgb[2L, ] + 0.114 * rgb[3L, ] > 0.6, "#000000", "#FFFFFF")
+}
+
+# A marimekko: a tile per entry, its area the entry's share of the appearances
+# shown, with the share (or the count) written in it.
+.bb_plot_marimekko <- function(table, about, label = "percent") {
+  if ("period" %in% names(table)) .bad_input("a marimekko is for one ranking, not for a table by period")
+  shown <- utils::head(table, 9L)
+  wide <- 2.2
+  tiles <- cbind(shown, .bb_tiles(shown$papers, width = wide))
+  tiles$name <- factor(.bb_short(tiles$name, 34L), levels = .bb_short(tiles$name, 34L))
+  colours <- .bb_many_colours(nrow(tiles))
+  across <- tiles$xmax - tiles$xmin
+  up <- tiles$ymax - tiles$ymin
+  tiles$written <- switch(label, percent = sprintf("%.1f%%", 100 * tiles$papers / sum(tiles$papers)),
+                          count = trimws(format(tiles$papers, big.mark = ",")), none = "")
+  # A tile too small for its label carries none.
+  tiles$written[pmax(across, up) < 0.2 | pmin(across, up) < 0.07] <- ""
+  ggplot2::ggplot(tiles) +
+    ggplot2::geom_rect(ggplot2::aes(xmin = .data$xmin, xmax = .data$xmax, ymin = .data$ymin, ymax = .data$ymax,
+                                    fill = .data$name), colour = "white", linewidth = .bb_lw(0.9)) +
+    ggplot2::geom_text(ggplot2::aes(x = (.data$xmin + .data$xmax) / 2, y = (.data$ymin + .data$ymax) / 2,
+                                    label = .data$written), angle = ifelse(up > across, 90, 0),
+                       colour = .bb_on_fill(colours), size = 3.2) +
+    ggplot2::scale_fill_manual(values = colours, name = NULL) +
+    ggplot2::guides(fill = ggplot2::guide_legend(ncol = 3L, byrow = TRUE)) +
+    ggplot2::coord_fixed(expand = FALSE) +
+    ggplot2::labs(title = about$title, x = NULL, y = NULL) +
+    ggplot2::theme_void(base_size = 12) +
+    ggplot2::theme(legend.position = "bottom", plot.title.position = "plot",
+                   plot.title = ggplot2::element_text(margin = ggplot2::margin(0, 0, 6, 0)),
+                   plot.margin = ggplot2::margin(6, 6, 6, 6), legend.key.size = ggplot2::unit(4.5, "mm"))
+}
+
+# A hundred squares, each one in a hundred of the appearances of the entries shown.
+.bb_plot_waffle <- function(table, about) {
+  if ("period" %in% names(table)) .bad_input("a waffle is for one ranking, not for a table by period")
+  shown <- .bb_parts(table)
+  exact <- 100 * shown$papers / sum(shown$papers)
+  squares <- floor(exact)
+  # Largest remainders: the squares add to a hundred.
+  extra <- order(-(exact - squares), seq_along(exact))[seq_len(100L - sum(squares))]
+  squares[extra] <- squares[extra] + 1L
+  grid <- data.frame(part = rep(shown$part, squares), label = rep(shown$label, squares),
+                     column = (seq_len(100L) - 1L) %/% 10L + 1L, row = (seq_len(100L) - 1L) %% 10L + 1L)
+  ggplot2::ggplot(grid, ggplot2::aes(x = .data$column, y = .data$row, fill = .data$label)) +
+    ggplot2::geom_tile(colour = "white", linewidth = .bb_lw(0.8)) +
+    ggplot2::scale_y_reverse() +
+    ggplot2::coord_equal() +
+    ggplot2::scale_fill_manual(values = .bb_palette[c(1, 4, 3, 6, 5, 2, 8, 9)][seq_len(nrow(shown))], name = NULL) +
+    ggplot2::labs(title = about$title, subtitle = .bb_parts_note(table, shown), x = NULL, y = NULL) +
+    ggplot2::theme_void(base_size = 12) +
+    ggplot2::theme(legend.position = "right", plot.title.position = "plot")
+}
+
+# ---- a trend with its citations ---------------------------------------------------
+
+# A line per entry and, on every year with papers, a white bubble sized by the
+# citations of that year's papers (venues chapter, Figs. 1, 7 and 8).
+.bb_plot_trend_citations <- function(table, about, measure) {
+  if (!any(!is.na(table$citations_per_paper))) .bad_input("type = \"citations\" needs citation counts in the data")
+  axis <- .bb_trend_axis(table, measure)
+  table$name <- .bb_trend_names(table)
+  table$value <- axis$value
+  table$citations <- table$citations_per_paper * table$papers
+  entries <- levels(table$name)
+  if (length(entries) > 8L) .bad_input("type = \"citations\" draws at most 8 entries; ask trends() for a smaller `n`")
+  marked <- table[table$papers > 0L & !is.na(table$citations), ]
+  ggplot2::ggplot(table, ggplot2::aes(x = .data$year, y = .data$value)) +
+    ggplot2::geom_line(ggplot2::aes(colour = .data$name, linetype = .data$name), linewidth = .bb_lw(0.8), na.rm = TRUE) +
+    ggplot2::geom_point(data = marked, ggplot2::aes(size = .data$citations, colour = .data$name), shape = 21, fill = "white",
+                        stroke = .bb_lw(0.7), na.rm = TRUE) +
+    ggplot2::scale_size_area(max_size = .bb_lw(7), name = "Citations", labels = \(v) format(v, big.mark = ",")) +
+    ggplot2::scale_colour_manual(values = .bb_palette[seq_along(entries)], name = NULL) +
+    ggplot2::scale_linetype_discrete(name = NULL) +
+    ggplot2::guides(colour = ggplot2::guide_legend(ncol = 2L), linetype = ggplot2::guide_legend(ncol = 2L)) +
+    axis$scale + .bb_year_axis(n = 5L) +
+    ggplot2::labs(title = about$title, x = NULL, y = axis$title) +
+    .bb_theme() +
+    ggplot2::theme(legend.position = "top", legend.box = "vertical", legend.margin = ggplot2::margin(0, 0, 0, 0),
+                   legend.key.width = ggplot2::unit(9, "mm"))
+}
+
+# ---- two fields ---------------------------------------------------------------------
+
+# Two fields drawn as `type`: the bubble matrix, a heatmap, stacked bars, or the
+# contrast of the groups by the residuals of the table.
+.bb_plot_cooccurrence_as <- function(table, about, type, label = "percent") {
+  types <- c("matrix", "heatmap", "stacked", "contrast", "rose", "marimekko")
+  if (!(is.character(type) && length(type) == 1L && type %in% types)) {
+    .bad_input(sprintf("`type` must be one of %s for this result", paste(dQuote(types, FALSE), collapse = ", ")))
+  }
+  switch(type, matrix = .bb_plot_cooccurrence(table, about), heatmap = .bb_plot_heatmap(table, about),
+         stacked = .bb_plot_stacked(table, about), contrast = .bb_plot_contrast(table, about),
+         rose = .bb_plot_rose(table, about), marimekko = .bb_plot_marimekko_by(table, about, label))
+}
+
+# Two things as a marimekko: a column per group, as wide as the group's papers,
+# cut by the entries in the same order in every column. The share of an entry
+# within its column (or its papers) is written in the tiles large enough for it.
+.bb_plot_marimekko_by <- function(table, about, label = "percent") {
+  # Six entries at most, the most frequent: more than that and the columns are a
+  # pile of slivers. The shares are then among the entries drawn.
+  table <- .bb_ordered(.bb_room(table, entries = 6L))
+  entries <- rev(levels(table$name))
+  groups <- levels(table$by)
+  table$name <- factor(table$name, levels = entries)
+  table <- table[order(table$by, table$name), ]
+  held <- tapply(table$papers, table$by, sum)[groups]
+  right <- cumsum(held) / sum(held)
+  left <- right - held / sum(held)
+  group <- match(table$by, groups)
+  table$share <- table$papers / held[group]
+  # Stacked from the top: the most frequent entry first.
+  table$top <- 1 - (stats::ave(table$share, table$by, FUN = cumsum) - table$share)
+  table$xmin <- left[group]
+  table$xmax <- right[group]
+  table$ymin <- table$top - table$share
+  table$written <- switch(label, percent = sprintf("%.0f%%", 100 * table$share),
+                          count = trimws(format(table$papers, big.mark = ",")), none = "")
+  # A label is written only in a tile with room to spare around it: an eighth of
+  # the height and a twentieth of the width.
+  table$written[(table$xmax - table$xmin) < 0.05 | table$share < 0.125] <- ""
+  colours <- .bb_many_colours(length(entries))
+  ggplot2::ggplot(table) +
+    ggplot2::geom_rect(ggplot2::aes(xmin = .data$xmin, xmax = .data$xmax, ymin = .data$ymin, ymax = .data$top,
+                                    fill = .data$name), colour = "white", linewidth = .bb_lw(0.9)) +
+    ggplot2::geom_text(ggplot2::aes(x = (.data$xmin + .data$xmax) / 2, y = (.data$ymin + .data$top) / 2,
+                                    label = .data$written), colour = .bb_on_fill(colours[as.integer(table$name)]),
+                       size = 2.6) +
+    ggplot2::scale_fill_manual(values = colours, name = NULL, labels = \(name) .bb_short(name, 52L), drop = FALSE) +
+    ggplot2::guides(fill = ggplot2::guide_legend(ncol = 2L, byrow = TRUE)) +
+    ggplot2::scale_x_continuous(breaks = (left + right) / 2, labels = .bb_short(groups, 16L), expand = c(0, 0),
+                                guide = ggplot2::guide_axis(check.overlap = TRUE)) +
+    ggplot2::scale_y_continuous(expand = c(0, 0), labels = NULL, breaks = NULL) +
+    ggplot2::labs(title = about$title, x = NULL, y = NULL) +
+    .bb_theme() +
+    ggplot2::theme(legend.position = "bottom", panel.grid = ggplot2::element_blank(),
+                   legend.margin = ggplot2::margin(8, 0, 0, 0))
+}
+
+# The colours of `n` entries: the palette for nine or fewer; beyond nine, where the
+# palette runs out, as many hues of equal lightness.
+.bb_many_colours <- function(n) {
+  if (n <= 9L) return(.bb_palette[c(1, 4, 3, 6, 5, 2, 7, 8, 9)][seq_len(n)])
+  # Taken in strides around the circle of hues, alternately dark and light, so that
+  # two entries side by side are far apart in colour.
+  hues <- grDevices::hcl(h = seq(15, 375, length.out = n + 1L)[seq_len(n)], c = 75, l = rep(c(45, 70), length.out = n))
+  # A stride that shares no divisor with `n` visits every hue once.
+  shares_none <- \(k) !any(n %% seq.int(2L, k) == 0L & k %% seq.int(2L, k) == 0L)
+  stride <- utils::head(Filter(shares_none, seq.int(max(2L, n %/% 3L), n - 1L)), 1L)
+  hues[((seq_len(n) - 1L) * stride) %% n + 1L]
+}
+
+# A rose for each group: a wedge per entry whose area is the entry's share of the
+# group's papers (the radius is its square root, as in Nightingale's rose), the
+# same entry at the same angle and in the same colour in every rose, on one scale.
+.bb_plot_rose <- function(table, about) {
+  # Nine roses of nine wedges at most: three rows of three, each large enough to read.
+  table <- .bb_ordered(.bb_room(table, entries = 9L, groups = 9L))
+  entries <- rev(levels(table$name))
+  table$name <- factor(table$name, levels = entries)
+  table$group <- factor(.bb_short(as.character(table$by), 34L), levels = .bb_short(levels(table$by), 34L))
+  # The share of each entry among the entries drawn for its group.
+  table$percent_by <- 100 * table$papers / stats::ave(table$papers, table$by, FUN = sum)
+  ggplot2::ggplot(table, ggplot2::aes(x = .data$name, y = .data$percent_by, fill = .data$name)) +
+    ggplot2::geom_col(width = 0.9) +
+    ggplot2::coord_polar(theta = "x") +
+    ggplot2::scale_x_discrete(drop = FALSE) +
+    ggplot2::scale_y_sqrt() +
+    ggplot2::scale_fill_manual(values = .bb_many_colours(length(entries)), name = NULL, drop = FALSE,
+                               labels = \(name) .bb_short(name, 40L)) +
+    ggplot2::facet_wrap(ggplot2::vars(.data$group), ncol = 3L, strip.position = "bottom",
+                        labeller = ggplot2::label_wrap_gen(width = 18L)) +
+    ggplot2::labs(title = about$title, x = NULL, y = NULL) +
+    ggplot2::theme_void(base_size = 12) +
+    ggplot2::theme(legend.position = "right", plot.title.position = "plot",
+                   strip.text = ggplot2::element_text(face = "bold", margin = ggplot2::margin(1, 0, 6, 0)),
+                   strip.clip = "off", legend.key.size = ggplot2::unit(4, "mm"),
+                   panel.spacing = ggplot2::unit(2, "mm"))
+}
+
+# The table cut to what a figure has room for: its `entries` most frequent entries
+# and its `groups` most frequent groups (all of them when NULL).
+.bb_room <- function(table, entries = NULL, groups = NULL) {
+  most <- \(key, n) names(utils::head(sort(tapply(table$papers, key, sum), decreasing = TRUE), n))
+  if (!is.null(entries)) table <- table[table$name %in% most(table$name, entries), ]
+  if (!is.null(groups)) table <- table[table$by %in% most(table$by, groups), ]
+  table
+}
+
+# The rows and columns in the order of their papers, most first.
+.bb_ordered <- function(table) {
+  by_papers <- \(key) names(sort(tapply(table$papers, key, sum), decreasing = TRUE))
+  table$name <- factor(table$name, levels = rev(by_papers(table$name)))
+  # Groups that are numbers (years) keep their own order; any other, most papers first.
+  values <- unique(as.character(table$by))
+  # as.numeric() warns on a group that is not a number: here that warning is the answer, not a fault.
+  numbered <- suppressWarnings(as.numeric(values))
+  table$by <- factor(table$by, levels = if (!anyNA(numbered)) values[order(numbered)] else by_papers(table$by))
+  table
+}
+
+.bb_plot_heatmap <- function(table, about) {
+  table <- .bb_ordered(table)
+  ggplot2::ggplot(table, ggplot2::aes(x = .data$by, y = .data$name, fill = .data$papers)) +
+    ggplot2::geom_tile(colour = "white", linewidth = .bb_lw(0.6)) +
+    ggplot2::scale_fill_gradient(low = "#F2F7FB", high = .bb_palette[1L], name = "Papers") +
+    ggplot2::scale_x_discrete(position = "top", labels = \(name) .bb_short(name, 28L)) +
+    ggplot2::scale_y_discrete(labels = \(name) .bb_short(name, 42L)) +
+    ggplot2::labs(title = about$title, x = NULL, y = NULL) +
+    .bb_theme() +
+    ggplot2::theme(panel.grid = ggplot2::element_blank(),
+                   legend.position = "right",
+                   axis.text.x.top = ggplot2::element_text(angle = 45, hjust = 0, vjust = 0))
+}
+
+# A bar per entry, cut by the second field.
+.bb_plot_stacked <- function(table, about) {
+  # Eight groups at most, the most frequent: as many as the bars tell apart.
+  table <- .bb_ordered(.bb_room(table, groups = 8L))
+  groups <- levels(table$by)
+  table$percent_name <- 100 * table$papers / stats::ave(table$papers, table$name, FUN = sum)
+  table$group <- factor(.bb_short(as.character(table$by), 30L), levels = .bb_short(groups, 30L))
+  table$share <- table$percent_name
+  ggplot2::ggplot(table, ggplot2::aes(x = .data$share, y = .data$name, fill = .data$group)) +
+    ggplot2::geom_col(width = 0.75, colour = "white", linewidth = .bb_lw(0.4)) +
+    ggplot2::scale_fill_manual(values = .bb_palette[c(1, 4, 3, 6, 5, 2, 8, 9)][seq_along(groups)], name = NULL) +
+    ggplot2::scale_x_continuous(expand = c(0, 0), labels = \(v) paste0(v, "%")) +
+    ggplot2::scale_y_discrete(labels = \(name) .bb_short(name, 42L)) +
+    ggplot2::labs(title = about$title, x = "Share of the entry's papers among the groups shown", y = NULL) +
+    .bb_theme() +
+    ggplot2::theme(legend.position = "top", panel.grid.major.y = ggplot2::element_blank())
+}
+
+# The contrast of the groups: what each entry has more of, or less of, than the
+# table as a whole leads one to expect (venues chapter, Fig. 2). With two groups,
+# a bar to each side for the share of the group's papers; with more, a tile each.
+# The colour is the residual; the numbers are in the table, not in the figure.
+.bb_plot_contrast <- function(table, about) {
+  table <- .bb_ordered(table)
+  groups <- levels(table$by)
+  limit <- max(abs(table$residual), na.rm = TRUE)
+  colours <- ggplot2::scale_fill_gradient2(low = .bb_diverging[["low"]], mid = "white", high = .bb_diverging[["high"]],
+                                           midpoint = 0, limits = c(-limit, limit), name = "Residual")
+  if (length(groups) != 2L) {
+    return(ggplot2::ggplot(table, ggplot2::aes(x = .data$by, y = .data$name, fill = .data$residual)) +
+             ggplot2::geom_tile(colour = "white", linewidth = .bb_lw(0.6)) +
+             colours +
+             ggplot2::scale_x_discrete(position = "top", labels = \(name) .bb_short(name, 28L)) +
+             ggplot2::scale_y_discrete(labels = \(name) .bb_short(name, 42L)) +
+             ggplot2::labs(title = about$title, x = NULL, y = NULL) +
+             .bb_theme() +
+             ggplot2::theme(panel.grid = ggplot2::element_blank(), legend.position = "right",
+                            axis.text.x.top = ggplot2::element_text(angle = 45, hjust = 0, vjust = 0)))
+  }
+  left <- table$by == groups[1L]
+  table$side <- ifelse(left, -table$percent_by, table$percent_by)
+  widest <- max(abs(table$side))
+  ggplot2::ggplot(table, ggplot2::aes(x = .data$side, y = .data$name, fill = .data$residual)) +
+    ggplot2::geom_col(width = 0.75, colour = "#000000", linewidth = .bb_lw(0.2)) +
+    ggplot2::geom_vline(xintercept = 0, linewidth = .bb_lw(0.4)) +
+    colours +
+    ggplot2::scale_x_continuous(limits = c(-1.05, 1.05) * widest, labels = \(v) paste0(abs(v), "%")) +
+    ggplot2::scale_y_discrete(labels = \(name) .bb_short(name, 42L)) +
+    ggplot2::labs(title = about$title,
+                  x = sprintf("%s  |  %s", .bb_short(groups[1L], 30L), .bb_short(groups[2L], 30L)), y = NULL) +
+    .bb_theme() +
+    ggplot2::theme(legend.position = "right", panel.grid.major.y = ggplot2::element_blank())
+}
+
+# ---- combinations -------------------------------------------------------------------
+
+#' Combinations of entries on one paper
+#'
+#' @description
+#' Counts the papers that carry each combination of the most frequent
+#' entries of a field: the keywords used together, the countries that publish
+#' together. Where [cooccurrence()] crosses two fields and a network counts
+#' pairs, this counts whole sets, so that three keywords used together are
+#' one line. `plot()` draws it as bars over a matrix of dots (an UpSet
+#' plot).
+#'
+#' @details
+#' Only the `n` most frequent entries are followed. A paper's combination is
+#' the set of followed entries it carries, whatever else it carries; a paper
+#' with none of them is not counted. A combination of one entry is a paper
+#' with that entry and none of the other followed ones.
+#'
+#' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
+#'   data frame.
+#' @param what The field: `"keywords"` (default), `"keywords_plus"`,
+#'   `"authors"`, `"institutions"`, `"countries"`.
+#' @param n The number of most frequent entries followed. Default 8.
+#' @param top The number of combinations returned, most papers first. Default
+#'   15.
+#' @param column A column to count in place of the field's own. Default
+#'   `NULL`.
+#' @param sep The separator of the entries of a paper. Default `";"`.
+#' @param span The years to count, the first and the last. Default `NULL`:
+#'   all.
+#' @param remove Values left out of the count, as in [frequencies()]. Default
+#'   `NULL`.
+#'
+#' @return A `scientometrics_result`, a list of data frames. `x$combinations`, one row per
+#'   combination:
+#'   `rank`, `combination` (the entries, joined by ` + `), `entries` (how
+#'   many), `papers` and `percent_papers` (of all the papers).
+#'
+#' @section Errors:
+#' Raises `scientometrics_bad_input` for a bad `data` or argument, and when
+#' the field is not in the data.
+#'
+#' @references
+#' Lex, A., Gehlenborg, N., Strobelt, H., Vuillemot, R., & Pfister, H.
+#' (2014). UpSet: visualization of intersecting sets. *IEEE Transactions on
+#' Visualization and Computer Graphics, 20*(12), 1983-1992.
+#' \doi{10.1109/TVCG.2014.2346248}
+#'
+#' @examples
+#' papers <- as_tidy(data.frame(
+#'   keywords = c("MOOC; Chatbot", "MOOC", "Chatbot; MOOC; Feedback", "Feedback"),
+#'   year = 2020:2023
+#' ))
+#' combinations(papers)
+#' plot(combinations(papers))
+#' @seealso [cooccurrence()], [network_of()], [frequencies()]
+#' @export
+combinations <- function(data, what = c("keywords", "keywords_plus", "authors", "institutions", "countries"), n = 8,
+                         top = 15, column = NULL, sep = ";", span = NULL, remove = NULL) {
+  what <- match.arg(what)
+  remove <- .bb_remove_list(remove)
+  data <- .bb_check(data)
+  data <- .bb_span(data, span)
+  .bb_whole(n, "n", least = 2)
+  .bb_whole(top, "top")
+  .bb_one_string(sep, "sep")
+  counted <- .bb_table(data, what, column, sep, remove, "combinations")
+  kept <- min(n, length(counted$name))
+  held <- unique(data.frame(row = counted$row, code = counted$code)[counted$code <= kept, ])
+  held <- held[order(held$row, held$code), ]
+  set <- vapply(split(held$code, held$row), paste, character(1), collapse = " ")
+  tally <- sort(table(set), decreasing = TRUE)
+  # Among equals, the smaller combination first, then the more frequent entries.
+  members <- lapply(strsplit(names(tally), " ", fixed = TRUE), as.integer)
+  order_of <- order(-as.integer(tally), lengths(members), names(tally), method = "radix")
+  members <- members[order_of]
+  papers <- as.integer(tally)[order_of]
+  table <- data.frame(rank = rank(-papers, ties.method = "min"),
+                      combination = vapply(members, \(codes) paste(counted$name[codes], collapse = " + "), character(1)),
+                      entries = lengths(members), papers = papers, percent_papers = 100 * papers / nrow(data),
+                      stringsAsFactors = FALSE)
+  shown <- utils::head(table, top)
+  .bb_result(shown, "combinations", what,
+             sprintf("Combinations of the %d most frequent %s: %s of %s, in %s papers", kept, .bb_label(what, column),
+                     format(nrow(shown), big.mark = ","), format(nrow(table), big.mark = ","),
+                     format(sum(papers), big.mark = ",")),
+             list(members = utils::head(members, top), followed = counted$name[seq_len(kept)]))
+}
+
+# Bars for the papers of each combination, over a matrix of dots: a filled dot for
+# every entry of the combination, joined by a line.
+.bb_plot_combinations <- function(table, about) {
+  followed <- about$followed
+  step <- max(table$papers) * 0.09
+  dots <- data.frame(position = rep(seq_len(nrow(table)), lengths(about$members)), entry = unlist(about$members))
+  grid <- expand.grid(position = seq_len(nrow(table)), entry = seq_along(followed))
+  level <- \(entry) -step * (entry + 0.5)
+  spans <- stats::aggregate(entry ~ position, data = dots, FUN = range)
+  joined <- data.frame(position = spans$position, from = spans$entry[, 1L], to = spans$entry[, 2L])
+  named <- data.frame(entry = seq_along(followed), label = .bb_short(followed, 34L))
+  ggplot2::ggplot(table, ggplot2::aes(x = seq_len(nrow(table)), y = .data$papers)) +
+    ggplot2::geom_col(fill = .bb_palette[1L], width = 0.7) +
+    ggplot2::geom_point(data = grid, ggplot2::aes(x = .data$position, y = level(.data$entry)), colour = "#DDDDDD",
+                        size = .bb_lw(2.2)) +
+    ggplot2::geom_segment(data = joined, ggplot2::aes(x = .data$position, xend = .data$position, y = level(.data$from),
+                                                      yend = level(.data$to)), linewidth = .bb_lw(0.7)) +
+    ggplot2::geom_point(data = dots, ggplot2::aes(x = .data$position, y = level(.data$entry)), colour = "#000000",
+                        size = .bb_lw(2.2)) +
+    ggplot2::geom_text(data = named, ggplot2::aes(x = 0.3, y = level(.data$entry), label = .data$label), hjust = 1,
+                       size = 3) +
+    ggplot2::scale_y_continuous(breaks = \(limits) pretty(c(0, limits[2L]), 4L), labels = \(v) format(v, big.mark = ","),
+                                expand = ggplot2::expansion(mult = c(0.02, 0.08))) +
+    ggplot2::scale_x_continuous(breaks = NULL, expand = ggplot2::expansion(add = c(0.6, 0.6))) +
+    ggplot2::coord_cartesian(clip = "off") +
+    ggplot2::labs(title = about$title, x = NULL, y = "Papers") +
+    .bb_theme() +
+    ggplot2::theme(panel.grid.major.x = ggplot2::element_blank(),
+                   plot.margin = ggplot2::margin(5, 5, 5, 4 + 1.9 * max(nchar(named$label)), "mm"))
+}
+
+
+# ---- networks drawn: the edges are those of bibnets ---------------------------------
+
+# What the weight of a link is, in the words of the bibnets arguments that made it.
+.bb_weight_name <- function(counting, similarity) {
+  if (!identical(similarity, "none")) return(sprintf("%s (%s counting)", .bb_sentence(similarity), counting))
+  sprintf("Weight (%s counting)", counting)
+}
+
+# A network on a circle: each entry of the edges a point of its own colour, the
+# entry with most weight at the top; a link bends towards the middle and takes
+# the colour of each of its two ends for half its way, wider for more weight.
+# `table` is what bibnets returns: `from`, `to`, `weight`.
+.bb_circle <- function(table, weight_name) {
+  strength <- tapply(c(table$weight, table$weight), c(table$from, table$to), sum)
+  entries <- data.frame(name = names(strength), strength = as.numeric(strength), stringsAsFactors = FALSE)
+  entries <- entries[order(-entries$strength, entries$name, method = "radix"), ]
+  count <- nrow(entries)
+  angle <- pi / 2 - 2 * pi * (seq_len(count) - 1) / count
+  entries$x <- cos(angle)
+  entries$y <- sin(angle)
+  entries$colour <- .bb_many_colours(count)
+  from <- match(table$from, entries$name)
+  to <- match(table$to, entries$name)
+  # A link as a curve from one entry to the other, pulled towards the middle of
+  # the circle (a quadratic Bezier with its handle there), in 30 steps.
+  step <- seq(0, 1, length.out = 30L)
+  link <- rep(seq_len(nrow(table)), each = length(step))
+  along <- rep(step, times = nrow(table))
+  curve <- data.frame(link = link, along = along, half = ifelse(along <= 0.5, "from", "to"),
+                      x = (1 - along)^2 * entries$x[from[link]] + along^2 * entries$x[to[link]],
+                      y = (1 - along)^2 * entries$y[from[link]] + along^2 * entries$y[to[link]],
+                      value = table$weight[link], stringsAsFactors = FALSE)
+  curve$colour <- ifelse(curve$half == "from", entries$colour[from[link]], entries$colour[to[link]])
+  # The two halves meet: the first step of the second half is drawn in both.
+  seam <- curve[along == step[which(step > 0.5)[1L]], ]
+  seam$half <- "from"
+  seam$colour <- entries$colour[from[seam$link]]
+  curve <- rbind(curve, seam)
+  curve$piece <- paste(curve$link, curve$half)
+  # The weakest links first, so that the strongest lie on top; each piece in the order it is drawn.
+  curve <- curve[order(curve$value, curve$link, curve$half, curve$along), ]
+  # A name is written outside the circle, turned to read outwards from it.
+  entries$turn <- (angle * 180 / pi) %% 360
+  flipped <- entries$turn > 90 & entries$turn < 270
+  entries$turn[flipped] <- entries$turn[flipped] - 180
+  entries$hjust <- ifelse(flipped, 1, 0)
+  ggplot2::ggplot() +
+    ggplot2::geom_path(data = curve, ggplot2::aes(x = .data$x, y = .data$y, group = .data$piece, linewidth = .data$value,
+                                                  colour = .data$colour), alpha = 0.5, lineend = "round") +
+    ggplot2::geom_point(data = entries, ggplot2::aes(x = .data$x, y = .data$y, colour = .data$colour), size = .bb_lw(4)) +
+    ggplot2::geom_text(data = entries, ggplot2::aes(x = 1.08 * .data$x, y = 1.08 * .data$y,
+                                                    label = .bb_short(.bb_title_case(.data$name), 24L),
+                                                    angle = .data$turn, hjust = .data$hjust), size = 3) +
+    ggplot2::scale_colour_identity() +
+    ggplot2::scale_linewidth_continuous(range = c(.bb_lw(0.4), .bb_lw(2.6)), name = weight_name,
+                                        labels = \(v) format(v, big.mark = ",")) +
+    ggplot2::coord_fixed(xlim = c(-1.8, 1.8), ylim = c(-1.8, 1.8), clip = "off") +
+    ggplot2::labs(x = NULL, y = NULL) +
+    ggplot2::theme_void(base_size = 12) +
+    ggplot2::theme(legend.position = "bottom", legend.margin = ggplot2::margin(0, 0, 0, 0))
+}
+
+#' A world map of the countries of a corpus
+#'
+#' @description
+#' Draws the countries of the papers on a world map, each shaded by its
+#' papers, and, with `links = TRUE`, the collaboration network of the
+#' countries over it. It is a figure of geography: for a network with no
+#' map, see [plot_network()].
+#'
+#' @details
+#' A country is shaded by the papers of its corresponding authors, as
+#' [countries()] counts them. The links are the country network of bibnets,
+#' `network_of(data, "countries", ...)`, built with the `counting`,
+#' `similarity`, `threshold`, `min_occur` and `top_n` given here and drawn
+#' as it comes back: every link it returns is a line, as wide as its
+#' `weight`. A message states the arguments used and the links drawn. A
+#' country the map has no shape for (Hong Kong, Macao) is named in a warning
+#' and not drawn.
+#'
+#' @inheritParams network_of
+#' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
+#'   data frame, with the countries in it ([extract_countries()]).
+#' @param measure What a country is shaded by: `"papers"` (default), the
+#'   count, or `"percent"`, the share of the papers.
+#' @param links `TRUE` draws the links between the countries. Default
+#'   `FALSE`: the countries alone.
+#' @param top_n With `links = TRUE`, keep the `top_n` countries with most
+#'   papers and the links among them, as in bibnets. Default 20, so that the
+#'   lines can be told apart; `NULL` draws every link.
+#'
+#' @return A ggplot.
+#'
+#' @section Errors:
+#' Raises `scientometrics_bad_input` for a bad `data` or argument, when the
+#' data has no countries, and when the network has no link;
+#' `scientometrics_missing_package` when maps, or bibnets for the links, is
+#' not installed. Warns `scientometrics_map_unmatched` for a country that
+#' is not on the map.
+#'
+#' @examples
+#' papers <- as_tidy(data.frame(
+#'   country = c("Finland; Spain", "Finland", "Spain; Australia"),
+#'   corresponding_country = c("Finland", "Finland", "Spain"), year = 2021:2023
+#' ))
+#' if (requireNamespace("maps", quietly = TRUE)) {
+#'   plot_map(papers)
+#'   if (requireNamespace("bibnets", quietly = TRUE)) plot_map(papers, links = TRUE)
+#' }
+#' @seealso [plot_network()], [network_of()], [countries()]
+#' @export
+plot_map <- function(data, measure = c("papers", "percent"), links = FALSE, counting = "full", similarity = "none",
+                     threshold = 0, min_occur = 1L, top_n = 20, span = NULL) {
+  measure <- match.arg(measure)
+  if (!(isTRUE(links) || isFALSE(links))) .bad_input("`links` must be TRUE or FALSE")
+  data <- .bb_span(.bb_check(data), span)
+  shaded <- as.data.frame(countries(data, n = Inf))
+  names(shaded)[names(shaded) == "country"] <- "name"
+  edges <- if (links) {
+    as.data.frame(network_of(data, "countries", counting = counting, similarity = similarity, threshold = threshold,
+                          min_occur = min_occur, top_n = top_n))
+  }
+  if (links) .bb_say_network("plot_map", "countries", counting, similarity, threshold, min_occur, top_n, edges)
+  .bb_uniform(.bb_plot_map(shaded, list(kind = "countries", what = "countries", title = NULL), links = edges,
+                           share = if (measure == "percent") shaded$percent,
+                           weight_name = .bb_weight_name(counting, similarity)))
+}
+
+# What was asked of bibnets and what came back, in one line: nothing is drawn that is not said here.
+.bb_say_network <- function(caller, what, counting, similarity, threshold, min_occur, top_n, edges) {
+  message(sprintf("%s: %s network of bibnets: counting = \"%s\", similarity = \"%s\", threshold = %s, min_occur = %s, top_n = %s: %s entries, %s links",
+                  caller, what, counting, similarity, format(threshold), format(min_occur),
+                  if (is.null(top_n)) "NULL" else format(top_n), format(length(unique(c(edges$from, edges$to))), big.mark = ","),
+                  format(nrow(edges), big.mark = ",")))
+}
+
+#' A network of the entries of a field
+#'
+#' @description
+#' Draws the network bibnets builds: the authors who write together, the
+#' keywords used together, the countries or institutions that collaborate.
+#' The entries stand on a circle, each in its own colour, and a line joins
+#' two that are linked, wider for more weight.
+#'
+#' @details
+#' The network is `network_of(data, what, ...)`, built by bibnets with the
+#' `counting`, `similarity`, `threshold`, `min_occur` and `top_n` given
+#' here, under the same names and with the same meaning, and drawn as it
+#' comes back: every link it returns is a line, as wide as its `weight`,
+#' and every entry that has a link is a point. A message states the
+#' arguments used and what was drawn. The entry with most weight is at the
+#' top, the others follow round the circle; a line takes the colour of
+#' each of its two ends for half its way. It is a figure of who is tied to
+#' whom and how strongly, not a layout that puts close collaborators near
+#' each other.
+#'
+#' @inheritParams network_of
+#' @param top_n Keep the `top_n` entries with most papers and the links
+#'   among them, as in bibnets. Default 20, so that the figure can be read;
+#'   `NULL` draws every entry.
+#'
+#' @return A ggplot.
+#'
+#' @section Errors:
+#' Raises `scientometrics_bad_input` for a bad `data`, when the field is not
+#' in the data, and when the network has no link;
+#' `scientometrics_missing_package` without bibnets. An argument bibnets
+#' refuses is refused by bibnets.
+#'
+#' @examples
+#' papers <- as_tidy(data.frame(
+#'   keywords = c("MOOC; Chatbot", "MOOC; Feedback", "Chatbot; MOOC; Feedback", "Dashboard"),
+#'   year = 2020:2023
+#' ))
+#' if (requireNamespace("bibnets", quietly = TRUE)) {
+#'   plot_network(papers, "keywords")
+#'   plot_network(papers, "keywords", similarity = "jaccard")
+#' }
+#' @seealso [network_of()], [plot_map()]
+#' @export
+plot_network <- function(data, what = c("authors", "keywords", "keywords_plus", "countries", "institutions", "sources"),
+                         counting = "full", similarity = "none", threshold = 0, min_occur = 1L, top_n = 20, column = NULL,
+                         sep = ";", span = NULL, remove = NULL) {
+  what <- match.arg(what)
+  edges <- as.data.frame(network_of(data, what, counting = counting, similarity = similarity, threshold = threshold,
+                                 min_occur = min_occur, top_n = top_n, column = column, sep = sep, span = span,
+                                 remove = remove))
+  if (nrow(edges) == 0L) .bad_input("the network has no link to draw")
+  .bb_say_network("plot_network", what, counting, similarity, threshold, min_occur, top_n, edges)
+  .bb_uniform(.bb_circle(edges, .bb_weight_name(counting, similarity)))
+}

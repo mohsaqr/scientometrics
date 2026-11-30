@@ -1,0 +1,13 @@
+^local_testing_and_equivalence$
+^tmp$
+^CHANGES\.md$
+^HANDOFF\.md$
+^LEARNINGS\.md$
+^CLAUDE\.md$
+^\.mini-ci$
+^.*\.Rproj$
+^\.Rproj\.user$
+^LICENSE\.md$
+^research_notes$
+^reports$
+^HANDOFF_.*\.md$

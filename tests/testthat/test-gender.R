@@ -1,0 +1,219 @@
+# Four papers, counted by hand in the comments.
+gender_papers <- function() {
+  data.frame(AU = c("Maria Silva; John Smith", "John Smith", "Anna Berg; Maria Silva; J. Doe", "Wei Zhang; Anna Berg"),
+             PY = c(2020, 2021, 2022, 2022), stringsAsFactors = FALSE)
+}
+settled <- function() {
+  data.frame(author = c("Maria Silva", "John Smith", "Anna Berg"), gender = c("female", "male", "female"))
+}
+calm <- function(expr) suppressMessages(expr)
+# The papers with the genders someone settled, and nothing looked up.
+with_gender <- function(papers = gender_papers()) calm(infer_gender(papers, method = NULL, known = settled()))
+# The answers of a model are kept in a folder of the test, not in the user's cache.
+with_test_cache <- function(code) {
+  folder <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
+  Sys.setenv(R_USER_CACHE_DIR = tempfile("cache"))
+  on.exit({
+    unlink(Sys.getenv("R_USER_CACHE_DIR"), recursive = TRUE)
+    if (is.na(folder)) Sys.unsetenv("R_USER_CACHE_DIR") else Sys.setenv(R_USER_CACHE_DIR = folder)
+  }, add = TRUE)
+  force(code)
+}
+name_server <- function(judge, log = new.env()) {
+  log$requests <- list()
+  function(req) {
+    log$requests[[length(log$requests) + 1L]] <- req
+    user <- req$body$data$messages[[2]]$content
+    ids <- as.integer(sub("id ", "", regmatches(user, gregexpr("(?m)^id [0-9]+", user, perl = TRUE))[[1]]))
+    text <- as.character(jsonlite::toJSON(lapply(ids, judge), auto_unbox = TRUE))
+    httr2::response_json(body = list(choices = list(list(message = list(content = text)))))
+  }
+}
+
+test_that("infer_gender() adds one gender per author, in the order of the authors", {
+  expect_message(papers <- infer_gender(gender_papers(), method = NULL, known = settled()),
+                 "3 of 5 authors assigned \\(60.0%\\), 6 of 8 authorships \\(75.0%\\)")
+  # As the countries are: one entry for each author, where the author stands.
+  expect_identical(papers$gender, c("female; male", "male", "female; female; unassigned", "unassigned; female"))
+  expect_identical(papers$authors, gender_papers()$AU)
+  # A paper without authors has no gender; the rows stay in their order.
+  holed <- rbind(gender_papers(), data.frame(AU = NA_character_, PY = 2023))
+  expect_identical(calm(infer_gender(holed, method = NULL, known = settled()))$gender,
+                   c(papers$gender, NA_character_))
+  people <- calm(infer_gender(gender_papers(), method = NULL, known = settled(), output = "authors"))
+  expect_named(people, c("author", "papers", "given", "gender", "probability", "source", "reason"))
+  expect_identical(subset(people, author == "J. Doe")$reason, "initials only")
+  expect_true(is.na(subset(people, author == "Wei Zhang")$gender))
+})
+
+test_that("author_gender() counts the women among the assigned authorships", {
+  share <- author_gender(with_gender())
+  expect_named(share, c("positions", "years", "authors"))
+  by_place <- share$positions
+  expect_identical(by_place$position, c("all", "first", "last", "middle", "sole"))
+  # Eight authorships; Maria, John and Anna hold two each, J. Doe and Wei Zhang are not assigned.
+  expect_equal(by_place$authorships, c(8, 3, 3, 1, 1))
+  expect_equal(by_place$assigned, c(6, 2, 2, 1, 1))
+  # Women: Maria twice and Anna twice of six; first authors Maria and Anna; last authors John and Anna.
+  expect_equal(by_place$women, c(4, 2, 1, 1, 0))
+  expect_equal(by_place$percent_women, 100 * c(4 / 6, 1, 1 / 2, 1, 0))
+  # Each paper the same weight: 1/2, 0, 2/2 and 1/1 women among the assigned, over four papers.
+  expect_equal(by_place$percent_women_fractional[1], 100 * (1 / 2 + 0 + 1 + 1) / 4)
+  expect_equal(by_place$women + by_place$men, by_place$assigned)
+  expect_equal(share$years$percent_women, c(50, 0, 100))
+  expect_equal(sum(share$years$authorships), 8)
+  expect_identical(subset(share$authors, author == "Wei Zhang")$gender, "unassigned")
+  # The order of the papers changes nothing.
+  expect_equal(author_gender(with_gender(gender_papers()[4:1, ]))$positions, by_place)
+  # Without the genders in the data there is nothing to count.
+  expect_error(author_gender(gender_papers()), class = "scientometrics_bad_input")
+})
+
+test_that("infer_gender() refuses what it cannot read", {
+  expect_error(infer_gender(gender_papers(), method = "guess"), class = "scientometrics_bad_input")
+  expect_error(infer_gender(gender_papers(), method = NULL), class = "scientometrics_bad_input")
+  expect_error(infer_gender(gender_papers(), method = NULL, known = settled(), threshold = 0.4),
+               class = "scientometrics_bad_input")
+  expect_error(infer_gender(gender_papers(), method = NULL, known = data.frame(author = "A", gender = "other")),
+               class = "scientometrics_bad_input")
+  expect_error(infer_gender(gender_papers(), method = NULL, known = data.frame(name = "A")), class = "scientometrics_bad_input")
+  expect_error(infer_gender(gender_papers(), method = NULL, known = rbind(settled(), settled())),
+               class = "scientometrics_bad_input")
+})
+
+test_that("the name list assigns at the threshold and no lower", {
+  skip_if_not_installed("gender")
+  skip_if_not_installed("genderdata")
+  people <- calm(infer_gender(gender_papers(), output = "authors"))
+  # Maria, John and Anna are registered almost wholly as one gender; Wei is not, and stays open at 0.95.
+  expect_identical(stats::setNames(people$gender, people$author)[c("Maria Silva", "John Smith", "Anna Berg")],
+                   c("Maria Silva" = "female", "John Smith" = "male", "Anna Berg" = "female"))
+  wei <- subset(people, author == "Wei Zhang")
+  expect_true(is.na(wei$gender) && wei$probability < 0.95 && identical(wei$reason, "below the threshold"))
+  # A lower threshold never assigns fewer authors.
+  lower <- calm(infer_gender(gender_papers(), threshold = 0.7, output = "authors"))
+  expect_gte(sum(!is.na(lower$gender)), sum(!is.na(people$gender)))
+  # What you have settled overrules the list.
+  overruled <- calm(infer_gender(gender_papers(), known = data.frame(author = "Maria Silva", gender = "male"),
+                                   output = "authors"))
+  expect_identical(unlist(subset(overruled, author == "Maria Silva")[c("gender", "source")], use.names = FALSE),
+                   c("male", "known"))
+})
+
+test_that("a model is asked only about the authors still open, once", {
+  skip_if_not_installed("httr2")
+  skip_if_not_installed("jsonlite")
+  with_test_cache({
+    log <- new.env()
+    httr2::local_mocked_responses(name_server(\(id) list(id = id, gender = "male", confidence = 0.97), log))
+    ask <- \() infer_gender(gender_papers(), method = "ai", known = settled(), model = "llama3",
+                               url = "http://localhost:11434/v1", output = "authors")
+    expect_message(people <- ask(), "the names of 1 authors go to http://localhost:11434")
+    # Three authors are settled and one has only initials: Wei Zhang alone is sent, by the whole name.
+    expect_length(log$requests, 1L)
+    expect_match(log$requests[[1]]$body$data$messages[[2]]$content, "^id 1: Wei Zhang$")
+    wei <- subset(people, author == "Wei Zhang")
+    expect_identical(c(wei$gender, wei$source), c("male", "ai"))
+    expect_equal(wei$probability, 0.97)
+    # The answer is kept: asked again, nothing is sent.
+    expect_message(ask(), "read from the cache")
+    expect_length(log$requests, 1L)
+  })
+})
+
+test_that("an unsure or unreadable answer of a model leaves the author open", {
+  skip_if_not_installed("httr2")
+  skip_if_not_installed("jsonlite")
+  with_test_cache({
+    asked <- \() calm(infer_gender(gender_papers(), method = "ai", known = settled(), model = "llama3",
+                                     url = "http://localhost:11434/v1", cache = FALSE, output = "authors"))
+    httr2::local_mocked_responses(name_server(\(id) list(id = id, gender = "female", confidence = 0.6)))
+    expect_identical(subset(asked(), author == "Wei Zhang")$reason, "below the threshold")
+    httr2::local_mocked_responses(name_server(\(id) list(id = id, gender = "unknown", confidence = 0.9)))
+    expect_identical(subset(asked(), author == "Wei Zhang")$reason, "not assigned by the model")
+  })
+  expect_identical(nrow(.gd_parse("no json here", 1:2)), 0L)
+  expect_equal(.gd_parse("[{\"id\": 2, \"gender\": \"Female\", \"confidence\": 1.4}]", 1:2),
+               data.frame(id = 2L, gender = "female", probability = NA_real_))
+})
+
+# Five papers, to compare by gender; counted by hand.
+compared_papers <- function() {
+  with_gender(data.frame(AU = c("Maria Silva; John Smith", "John Smith; Wei Zhang", "Anna Berg; Maria Silva; J. Doe",
+                                "Wei Zhang; Anna Berg", "John Smith"),
+                         PY = c(2015, 2016, 2018, 2019, 2024), TC = c(10, 4, 6, 0, 2), stringsAsFactors = FALSE))
+}
+
+test_that("gender = \"compared\" sets the genders side by side in every author verb", {
+  places <- calm(author_positions(compared_papers(), gender = "compared"))
+  expect_named(places, c("positions", "gender"))
+  by <- places$gender
+  expect_identical(by$gender, c("female", "male", "unassigned"))
+  # Women: Maria (2 papers) and Anna (2). Men: John (3). Unassigned: Wei Zhang (2) and J. Doe (1).
+  expect_equal(by$authors, c(2, 1, 2))
+  expect_equal(by$papers, c(4, 3, 3))
+  expect_equal(by$papers_per_author, c(2, 3, 1.5))
+  # Women first on papers 1 and 3 of their four authorships with co-authors; John first once of two, alone once.
+  expect_equal(by$percent_first[1:2], c(50, 50))
+  expect_equal(by$percent_sole[2], 100 / 3)
+  expect_identical(places$positions$gender[match("John Smith", places$positions$author)], "male")
+  # The genders add up to the whole, in every verb.
+  moving <- calm(author_turnover(compared_papers(), gender = "compared"))
+  expect_equal(as.vector(tapply(moving$gender$authors, moving$gender$year, sum)), moving$turnover$authors)
+  joining <- calm(author_joiners(compared_papers(), gender = "compared"))
+  expect_equal(as.vector(tapply(joining$gender$authorships, joining$gender$year, sum)), joining$joiners$authorships)
+  staying <- calm(author_survival(compared_papers(), gender = "compared"))
+  expect_named(staying, c("cohorts", "survival", "gender", "gender_survival"))
+  expect_equal(sum(staying$gender$authors), sum(staying$cohorts$authors))
+  expect_equal(sum(staying$gender$exited), sum(staying$cohorts$exited))
+  indices <- calm(hindex(compared_papers(), current_year = 2026, gender = "compared"))
+  # John: 10, 4, 2 -> h = 2. Maria: 10, 6 -> 2; Anna: 6, 0 -> 1: the women's mean is 1.5.
+  expect_equal(indices$gender$mean_h_index[1:2], c(1.5, 2))
+  expect_equal(indices$gender$citations_per_paper[2], 16 / 3)
+})
+
+test_that("gender = \"female\" or \"male\" gives the result for that gender alone", {
+  women <- calm(author_positions(compared_papers(), gender = "female"))
+  expect_named(women, "positions")
+  expect_setequal(women$positions$author, c("Maria Silva", "Anna Berg"))
+  expect_false("gender" %in% names(women$positions))
+  expect_identical(calm(author_positions(compared_papers(), gender = "male"))$positions$author, "John Smith")
+  expect_setequal(calm(hindex(compared_papers(), current_year = 2026, gender = "female"))$hindex$name,
+                  c("Maria Silva", "Anna Berg"))
+  # One gender alone is its rows of the comparison.
+  compared <- calm(author_turnover(compared_papers(), gender = "compared"))$gender
+  alone <- calm(author_turnover(compared_papers(), gender = "female"))$turnover
+  expect_equal(alone, subset(compared, gender == "female")[names(alone)], ignore_attr = TRUE)
+  # 2018: Anna arrives and returns (a newcomer), Maria was there in 2015 and leaves (a terminator).
+  expect_equal(unlist(subset(alone, year == 2018)[c("newcomers", "terminators")], use.names = FALSE), c(1, 1))
+  joined <- calm(author_joiners(compared_papers(), gender = "male"))$joiners
+  expect_named(joined, c("year", "authorships", "newcomers", "percent_newcomers"))
+  expect_equal(joined$authorships, c(1, 1, 0, 0, 1))
+  # The cohorts of the men: John alone, first paper 2015, still publishing in 2024.
+  men <- calm(author_survival(compared_papers(), gender = "male"))$cohorts
+  expect_equal(c(men$cohort, men$authors, men$active), c(2015, 1, 1))
+  # The genders have to be in the data, and the word has to be one of the three.
+  bare <- data.frame(AU = "A B;C D", PY = 2020, TC = 1)
+  expect_error(author_positions(bare, gender = "compared"), class = "scientometrics_bad_input")
+  expect_error(author_positions(compared_papers(), gender = "women"), class = "scientometrics_bad_input")
+  expect_error(author_survival(compared_papers(), gender = settled()), class = "scientometrics_bad_input")
+  expect_error(hindex(transform(compared_papers(), SO = "J"), what = "sources", gender = "compared"),
+               class = "scientometrics_bad_input")
+  expect_named(calm(author_positions(compared_papers())), "positions")
+})
+
+test_that("the comparison by gender is drawn, and only where there is one", {
+  skip_if_not_installed("ggplot2")
+  results <- calm(list(author_positions(compared_papers(), gender = "compared"),
+                       hindex(compared_papers(), current_year = 2026, gender = "compared"),
+                       author_survival(compared_papers(), gender = "compared"),
+                       author_joiners(compared_papers(), gender = "compared"),
+                       author_turnover(compared_papers(), gender = "compared")))
+  figures <- lapply(results, plot, type = "gender")
+  expect_true(all(vapply(figures, \(f) inherits(f, "ggplot") && is.null(f$labels$title), logical(1))))
+  expect_true(all(vapply(figures, \(f) inherits(ggplot2::ggplot_build(f), "ggplot_built"), logical(1))))
+  # Three genders in the figure of the positions, in each of its four panels.
+  expect_equal(nrow(ggplot2::ggplot_build(figures[[1]])$data[[1]]), 12L)
+  expect_error(plot(calm(author_positions(compared_papers(), gender = "female")), type = "gender"),
+               class = "scientometrics_bad_input")
+})

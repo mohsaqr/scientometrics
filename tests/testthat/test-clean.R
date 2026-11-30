@@ -1,0 +1,279 @@
+# Eight papers. Gašević under three spellings (ID 1), one of them in initials that
+# also fit Danijela (ID 7); Saqr in capitals and in initials (ID 2); López-Pernas
+# with and without hyphen and accent (ID 4); Buckingham Shum in two word orders
+# (ID 5); Molenaar with a letter lost (ID 6).
+papers <- as_tidy(data.frame(
+  authors = c("Gašević, Dragan; Saqr, Mohammed; Tedre, Matti", "Gasevic, Dragan; Saqr, Mohammed",
+              "Gašević, Dragan; López-Pernas, Sonsoles", "Lopez Pernas, Sonsoles; Saqr, M.", "SAQR, MOHAMMED",
+              "Shum, Simon Buckingham; Molenaar, Inge", "Buckingham Shum, Simon; Molenar, Inge; Gasevic, D.",
+              "Gasevic, Danijela"),
+  author_ids = c("1; 2; 3", "1; 2", "1; 4", "4; 2", "2", "5; 6", "5; 6; 1", "7"),
+  year = 2017:2024, stringsAsFactors = FALSE))
+quiet <- suppressMessages
+# `merge` is read as text: an all-empty column would otherwise come back as logical NA.
+sheet_of <- function(expr_path) utils::read.csv(expr_path, stringsAsFactors = FALSE, na.strings = character(),
+                                               colClasses = c(merge = "character"))
+
+test_that("by default a name is one with or without its special characters, and is written without", {
+  expect_message(cleaned <- clean_authors(papers), "14 written forms are 12 names; 3 papers changed")
+  expect_message(clean_authors(papers), "differ only by capitals, spacing, accents\n?$")
+  # Hand-read: the two spellings of Gasevic are one name, written plainly; so is Lopez-Pernas.
+  expect_identical(cleaned$authors[1:3], c("Gasevic, Dragan; Saqr, Mohammed; Tedre, Matti", "Gasevic, Dragan; Saqr, Mohammed",
+                                           "Gasevic, Dragan; Lopez-Pernas, Sonsoles"))
+  expect_identical(cleaned$authors[5], "Saqr, Mohammed")
+  expect_identical(cleaned$authors_original, papers$authors)
+  expect_identical(class(cleaned), "data.frame")
+  expect_identical(formals(clean_authors)$include, "accents")
+  expect_identical(formals(clean_authors)$find, "all")
+  # `conservative` merges capitals and spacing and changes no letter: only "SAQR, MOHAMMED" changes.
+  expect_message(kept <- clean_authors(papers, include = "conservative"), "14 written forms are 13 names; 1 papers changed")
+  expect_identical(kept$authors[5], "Saqr, Mohammed")
+  expect_identical(kept$authors[-5], papers$authors[-5])
+})
+
+test_that("a kind is merged only when it is included", {
+  expect_identical(quiet(clean_authors(papers, include = "accents"))$authors[2], "Gasevic, Dragan; Saqr, Mohammed")
+  # A hyphen and an accent at once need both kinds: with accents alone the two spellings stay two.
+  accented <- quiet(clean_authors(papers, include = "accents"))
+  expect_false(identical(sub(";.*$", "", accented$authors[4]), sub("^.*; ", "", accented$authors[3])))
+  both <- quiet(clean_authors(papers, include = c("hyphens", "accents")))
+  expect_identical(sub(";.*$", "", both$authors[4]), sub("^.*; ", "", both$authors[3]))
+})
+
+test_that("a name in initials joins a spelled-out name only when one alone fits it", {
+  expect_message(short <- clean_authors(papers, include = "initials"),
+                 "1 names in initials fit more than one spelled-out name and stay as written")
+  # "Saqr, M." fits Saqr, Mohammed alone; "Gasevic, D." fits Dragan and Danijela.
+  expect_identical(short$authors[4], "Lopez Pernas, Sonsoles; Saqr, Mohammed")
+  expect_match(short$authors[7], "Gasevic, D.$")
+  expect_identical(.au_spelled_out(c("Saqr, Mohammed", "Saqr, M.", "Saqr M", "Li, Xi")), c(TRUE, FALSE, FALSE, TRUE))
+})
+
+test_that("`ids` gives every Scopus author ID one name, the one most papers use", {
+  expect_message(by_id <- clean_authors(papers, include = "ids"), "5 Scopus author IDs written in more than one way")
+  # Hand-read: ID 1 is Gašević, Dragan (2 papers) against Gasevic, Dragan and Gasevic, D. (1 each).
+  expect_identical(by_id$authors[c(2, 7)], c("Gašević, Dragan; Saqr, Mohammed",
+                                             "Buckingham Shum, Simon; Molenaar, Inge; Gašević, Dragan"))
+  expect_identical(by_id$authors[8], "Gasevic, Danijela")
+  expect_identical(by_id$authors_original, papers$authors)
+  expect_error(clean_authors(papers[c("id", "authors", "year")], include = "ids"), class = "scientometrics_bad_input")
+  expect_error(clean_authors(papers, ids = "scopus.csv"), class = "scientometrics_bad_input")
+})
+
+test_that("`decisions` writes the pairs left to decide and cleans all the same", {
+  path <- tempfile(fileext = ".csv")
+  expect_message(cleaned <- clean_authors(papers, include = "conservative", decisions = path), "8 pairs to decide written to")
+  expect_identical(cleaned$authors, quiet(clean_authors(papers, include = "conservative"))$authors)
+  sheet <- sheet_of(path)
+  expect_identical(names(sheet), c("from", "to", "kind", "similarity", "papers", "papers_to", "shared_coauthors", "merge"))
+  expect_true(all(sheet$merge == ""))
+  row <- \(from, to) sheet[sheet$from == from & sheet$to == to, ]
+  # Hand-read: Gasevic (1 paper) and Gašević (2) share the co-author Saqr; the folded names are identical.
+  accent <- row("Gasevic, Dragan", "Gašević, Dragan")
+  expect_identical(accent$kind, "accents, ids, edit")
+  expect_equal(c(accent$similarity, accent$papers, accent$papers_to, accent$shared_coauthors), c(1, 1, 2, 1))
+  # The pairs with co-authors in common come first.
+  expect_identical(sheet$from[1], "Gasevic, Dragan")
+  # A hyphen and an accent at once is no single kind: `combined`.
+  expect_match(row("López-Pernas, Sonsoles", "Lopez Pernas, Sonsoles")$kind, "combined")
+  # Two word orders of one compound name: nothing but the finder sees it.
+  expect_match(row("Shum, Simon Buckingham", "Buckingham Shum, Simon")$kind, "word_order")
+  # 1 edit in 13 letters: 1 - 1/13.
+  expect_equal(row("Molenar, Inge", "Molenaar, Inge")$similarity, round(1 - 1 / 13, 3))
+  # Initials: with each spelled-out name they fit, the name in initials in `from`; never Dragan with Danijela.
+  expect_equal(nrow(row("Gasevic, D.", "Gasevic, Dragan")), 1L)
+  expect_equal(nrow(row("Gasevic, D.", "Gasevic, Danijela")), 1L)
+  expect_false(any(sheet$from == "Gasevic, Dragan" & sheet$to == "Gasevic, Danijela"))
+  expect_false(any(sheet$from == "Gasevic, Danijela"))
+  # A sheet that exists may hold answers and is never written over.
+  expect_error(clean_authors(papers, include = "conservative", decisions = path), class = "scientometrics_bad_input")
+})
+
+test_that("the answers of a sheet are applied by replace_data()", {
+  path <- tempfile(fileext = ".csv")
+  cleaned <- quiet(clean_authors(papers, include = "conservative", decisions = path))
+  sheet <- sheet_of(path)
+  expect_identical(quiet(replace_data(cleaned, "authors", sheet))$authors, cleaned$authors)
+  sheet$merge <- ifelse(sheet$to == "Gasevic, Danijela" | sheet$to == "Gasevic, Dragan", "no", "yes")
+  merged <- quiet(replace_data(cleaned, "authors", sheet))
+  expect_identical(merged$authors[c(2, 6)], c("Gašević, Dragan; Saqr, Mohammed", "Buckingham Shum, Simon; Molenaar, Inge"))
+  # A value replaced by one that is itself replaced goes to the end of the chain.
+  chain <- data.frame(from = c("Gasevic, D.", "Gasevic, Dragan"), to = c("Gasevic, Dragan", "Gašević, Dragan"))
+  expect_match(quiet(replace_data(cleaned, "authors", chain))$authors[7], "Gašević, Dragan$")
+})
+
+test_that("`find` chooses the finders, `threshold` their strictness, and neither merges", {
+  kinds_only <- tempfile(fileext = ".csv")
+  cleaned <- quiet(clean_authors(papers, include = "conservative", decisions = kinds_only, find = "none"))
+  expect_identical(cleaned$authors, quiet(clean_authors(papers, include = "conservative"))$authors)
+  found <- unlist(strsplit(sheet_of(kinds_only)$kind, ", ", fixed = TRUE))
+  expect_true(all(found %in% c("accents", "hyphens", "punctuation", "initials", "combined", "ids")))
+  # With every kind included and one strict finder, nothing is left to propose.
+  strict <- tempfile(fileext = ".csv")
+  quiet(clean_authors(papers, include = "all", decisions = strict, find = "edit", threshold = 0.99))
+  expect_equal(nrow(sheet_of(strict)), 0L)
+  expect_identical(.cd_find("all", c("spelling", "edit")), c("spelling", "edit"))
+  expect_identical(.cd_find("none", c("spelling", "edit")), character())
+  expect_identical(.cd_threshold(NULL), c(spelling = 0.7, edit = 0.9))
+  expect_identical(.cd_threshold(0.8), c(spelling = 0.8, edit = 0.8))
+})
+
+test_that("the measures, on values worked by hand", {
+  # MOLENAAR INGE to MOLENAR INGE: 1 edit in 13; CHEN LI to CHEN XI: 1 in 7.
+  expect_equal(.cd_similarity(c("MOLENAAR INGE", "CHEN LI", "A"), c("MOLENAR INGE", "CHEN XI", "A")), c(12 / 13, 6 / 7, 1))
+  expect_identical(.cd_fold(c("Gašević, Dragan", "Akç Apinar,  Gökhan")), c("GASEVIC DRAGAN", "AKC APINAR GOKHAN"))
+  # A script that cannot be written in Latin letters is kept as it is.
+  expect_identical(.cd_fold("李 明"), "李 明")
+  pairs <- .cd_edit_pairs(c("MOLENAAR INGE", "MOLENAR INGE", "MOLINA A", "CHEN LI", "CHEN XI"), 0.9)
+  expect_identical(c(pairs$a, pairs$b), c(1L, 2L))
+  # Symmetry: the similarity of a pair does not depend on its order.
+  expect_equal(.cd_similarity("MOLENAR INGE", "MOLENAAR INGE"), .cd_similarity("MOLENAAR INGE", "MOLENAR INGE"))
+})
+
+test_that("cleaning twice changes nothing, and the order of the papers does not matter", {
+  once <- quiet(clean_authors(papers, include = "all"))
+  expect_identical(quiet(clean_authors(once, include = "all"))$authors, once$authors)
+  names_of <- \(data) sort(table(unlist(strsplit(data$authors, "; ", fixed = TRUE))))
+  expect_identical(names_of(quiet(clean_authors(papers[8:1, ], include = "all"))), names_of(once))
+})
+
+test_that("the cleaners refuse bad arguments by class", {
+  expect_error(clean_authors(papers, include = "typos"), class = "scientometrics_bad_input")
+  expect_error(clean_authors(papers, find = "soundex"), class = "scientometrics_bad_input")
+  expect_error(clean_authors(papers, find = c("none", "edit")), class = "scientometrics_bad_input")
+  expect_error(clean_authors(papers, threshold = 2), class = "scientometrics_bad_input")
+  expect_error(clean_authors(papers, min_papers = 0), class = "scientometrics_bad_input")
+  expect_error(clean_authors(papers, decisions = "sheet.txt"), class = "scientometrics_bad_input")
+  expect_error(clean_authors(data.frame(year = 2020)), class = "scientometrics_bad_input")
+  expect_error(clean_keywords(papers, find = "soundex"), class = "scientometrics_bad_input")
+  expect_error(clean_institutions(papers, threshold = 0), class = "scientometrics_bad_input")
+  expect_error(clean_references(papers), class = "scientometrics_bad_input")
+})
+
+test_that("the four cleaners share their arguments", {
+  shared <- c("data", "include", "decisions", "find", "threshold", "min_papers")
+  expect_identical(names(formals(clean_authors))[1:6], shared)
+  expect_identical(names(formals(clean_keywords))[1:6], shared)
+  expect_identical(names(formals(clean_institutions))[1:6], shared)
+  expect_identical(names(formals(clean_references))[1:6], shared)
+})
+
+keyworded <- as_tidy(data.frame(
+  keywords = c("MOOC; Chat-bots; Learning analytics", "moocs; Chatbot; learning analytic", "MOOC; NLP",
+               "Moocs; chatbot; natural language processing"),
+  year = 2020:2023, stringsAsFactors = FALSE))
+
+test_that("clean_keywords() proposes the kinds it does not merge", {
+  path <- tempfile(fileext = ".csv")
+  cleaned <- quiet(clean_keywords(keyworded, decisions = path, min_papers = 1))
+  expect_identical(cleaned$keywords, quiet(clean_keywords(keyworded))$keywords)
+  expect_identical(cleaned$keywords[2], "MOOCS; CHATBOT; LEARNING ANALYTIC")
+  sheet <- sheet_of(path)
+  expect_identical(names(sheet), c("from", "to", "kind", "similarity", "papers", "papers_to", "merge"))
+  row <- \(from) sheet[sheet$from == from, ]
+  expect_match(row("MOOCS")$kind, "plurals")
+  expect_identical(row("MOOCS")$to, "MOOC")
+  expect_equal(c(row("MOOCS")$papers, row("MOOCS")$papers_to), c(2L, 2L))
+  # A hyphen and a plural at once.
+  expect_identical(row("CHAT-BOTS")$kind, "combined")
+  expect_identical(row("NLP")$to, "NATURAL LANGUAGE PROCESSING")
+  # An included kind is merged, so it is no longer proposed.
+  merged <- tempfile(fileext = ".csv")
+  plural <- quiet(clean_keywords(keyworded, include = "plurals", decisions = merged, min_papers = 1, find = "none"))
+  expect_identical(plural$keywords[2], "MOOC; CHATBOT; LEARNING ANALYTIC")
+  expect_identical(sheet_of(merged)$kind, "hyphens")
+  # Only keywords in `min_papers` papers go to the sheet: MOOCS and MOOC, 2 papers each.
+  frequent <- tempfile(fileext = ".csv")
+  quiet(clean_keywords(keyworded, decisions = frequent, min_papers = 2))
+  expect_identical(sheet_of(frequent)$from, "MOOCS")
+})
+
+test_that("clean_institutions() says where each name of a pair is written from", {
+  addressed <- as_tidy(data.frame(
+    addresses = c("University of Eastern Finland, Joensuu, Finland",
+                  "UNIVERSITY OF EASTERN FINLAND, Joensuu, Finland; Univ. of Oulu, Oulu, Finland",
+                  "University of Oulu, Oulu, Finland; Universty of Oulu, Oulu, Finland"),
+    year = 2021:2023, stringsAsFactors = FALSE))
+  path <- tempfile(fileext = ".csv")
+  cleaned <- quiet(clean_institutions(addressed, decisions = path))
+  expect_identical(cleaned$institutions[1:2], c("UNIVERSITY OF EASTERN FINLAND", "UNIVERSITY OF EASTERN FINLAND; UNIV. OF OULU"))
+  sheet <- sheet_of(path)
+  expect_identical(names(sheet), c("from", "to", "kind", "similarity", "papers", "papers_to", "countries", "countries_to",
+                                   "merge"))
+  typo <- sheet[sheet$from == "UNIVERSTY OF OULU", ]
+  expect_identical(typo$to, "UNIVERSITY OF OULU")
+  expect_identical(c(typo$countries, typo$countries_to), c("Finland", "Finland"))
+  # 1 edit in 18 letters.
+  expect_equal(typo$similarity, round(1 - 1 / 18, 3))
+})
+
+test_that("`remove` takes whole keywords out after the cleaning, and says what it did", {
+  stocked <- as_tidy(data.frame(
+    keywords = c("Learning analytics; MOOC", "learning  analytics", "Machine learning; Education", NA),
+    keywords_plus = c("Students; MOOC", "education", NA, "x"),
+    year = 2021:2024, stringsAsFactors = FALSE))
+  expect_message(cleaned <- clean_keywords(stocked, remove = c("learning analytics", "LEARNING", "Education", "nothing")),
+                 "2 of 4 values found; 3 entries removed from 3 papers; 1 papers left with none")
+  expect_message(clean_keywords(stocked, remove = c("learning analytics", "LEARNING")), "not in keywords: LEARNING")
+  # Hand-read: a whole keyword only (MACHINE LEARNING stays); a paper left with none gets NA.
+  expect_identical(cleaned$keywords, c("MOOC", NA, "MACHINE LEARNING", NA))
+  expect_identical(cleaned$keywords_original, stocked$keywords)
+  expect_identical(cleaned$keywords_plus, stocked$keywords_plus)
+  # Every column cleaned loses them; the values may come as the first column of a table.
+  both <- quiet(clean_keywords(stocked, columns = c("keywords", "keywords_plus"),
+                               remove = data.frame(word = c("education", "students"))))
+  expect_identical(both$keywords_plus, c("MOOC", NA, NA, "X"))
+  expect_identical(both$keywords[3], "MACHINE LEARNING")
+  # Removing again removes nothing; without `remove` nothing is removed.
+  expect_identical(quiet(clean_keywords(cleaned, remove = "learning analytics"))$keywords, cleaned$keywords)
+  expect_identical(quiet(clean_keywords(stocked))$keywords[2], "LEARNING ANALYTICS")
+  expect_null(formals(clean_keywords)$remove)
+  expect_error(clean_keywords(stocked, remove = 1), class = "scientometrics_bad_input")
+  expect_error(clean_keywords(stocked, remove = character()), class = "scientometrics_bad_input")
+})
+
+test_that("every person is written under the full name, given names first", {
+  full <- .bb_full_names(c("Saqr, Mohammed; L\u00f3pez-Pernas, Sonsoles; Tedre", "Shum, Simon Buckingham; Buckingham Shum, Simon", NA,
+                           "van der Aalst, Wil M. P.; Smith, Jr., John; UNESCO"))
+  expect_identical(full[1], "Mohammed Saqr; Sonsoles L\u00f3pez-Pernas; Tedre")
+  # Two ways of cutting one compound name are the same full name.
+  expect_identical(full[2], "Simon Buckingham Shum; Simon Buckingham Shum")
+  expect_true(is.na(full[3]))
+  # A name with two commas and a name without any are left as written.
+  expect_identical(full[4], "Wil M. P. van der Aalst; Smith, Jr., John; UNESCO")
+  # Writing a full name again changes nothing.
+  expect_identical(.bb_full_names(full[1]), full[1])
+})
+
+test_that("a name is read whichever way it is written", {
+  written <- c("Mohammed Saqr", "Saqr, Mohammed", "Saqr M.", "M. Saqr", "Li Chen", "KIM J", "UNESCO", "Mohammed A. Saqr")
+  expect_identical(.au_family(written), c("SAQR", "SAQR", "SAQR", "SAQR", "CHEN", "KIM", "UNESCO", "SAQR"))
+  expect_identical(.au_given(written), c("MOHAMMED", "MOHAMMED", "M.", "M.", "LI", "J", "", "MOHAMMED A."))
+  # The short form of Scopus is told from a full name by its capitals: "Saqr M." against "Li Chen".
+  expect_identical(.au_short_form(written), c(FALSE, FALSE, TRUE, FALSE, FALSE, TRUE, FALSE, FALSE))
+  expect_identical(.au_spelled_out(written), c(TRUE, TRUE, FALSE, FALSE, TRUE, FALSE, FALSE, TRUE))
+  # The same person in four forms has one key by initials.
+  expect_identical(unique(.au_variant_key(written[1:4], "initials")), "SAQR M")
+  # Full names are cleaned as the names with a comma are.
+  named <- as_tidy(data.frame(authors = c("Dragan Ga\u0161evi\u0107; Mohammed Saqr", "Dragan Gasevic; M. Saqr",
+                                         "Danijela Gasevic; D. Gasevic"), year = 2020:2022))
+  cleaned <- quiet(clean_authors(named, include = c("accents", "initials")))
+  # The name is written without its special characters; "D. Gasevic" fits two people and stays.
+  expect_identical(cleaned$authors, c("Dragan Gasevic; Mohammed Saqr", "Dragan Gasevic; Mohammed Saqr",
+                                      "Danijela Gasevic; D. Gasevic"))
+})
+
+test_that("names are written without their special characters, and nothing else is touched", {
+  plain <- .bb_plain_names(c("Dragan Ga\u0161evi\u0107", "Sonsoles L\u00f3pez-Pernas", "G\u00f6khan Ak\u00e7ap\u0131nar",
+                             "S\u00f8ren \u00d8rsted", "Pawe\u0142 \u0141ukasz", "J\u00fcrgen Wei\u00df", "Niamh O'Brien",
+                             "Se\u00e1n O'S\u00edoch\u00e1in", "Mihai Dasc\u01celu", "Plain Name", NA))
+  expect_identical(plain, c("Dragan Gasevic", "Sonsoles Lopez-Pernas", "Gokhan Akcapinar", "Soren Orsted", "Pawel Lukasz",
+                            "Jurgen Weiss", "Niamh O'Brien", "Sean O'Siochain", "Mihai Dascalu", "Plain Name", NA))
+  # An accent written as a mark of its own after the letter goes the same way.
+  expect_identical(.bb_plain_names("Ipin\u0303a"), "Ipina")
+  # A script with no plain letters is left as it is, and so is a letter of it inside a Latin name.
+  expect_identical(.bb_plain_names("\u674e \u660e"), "\u674e \u660e")
+  expect_identical(.bb_plain_names("Gulnara \u0412. Khalykova"), "Gulnara \u0412. Khalykova")
+  # Writing a plain name again changes nothing.
+  expect_identical(.bb_plain_names(plain), plain)
+})

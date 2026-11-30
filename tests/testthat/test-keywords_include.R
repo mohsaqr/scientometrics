@@ -1,0 +1,57 @@
+papers <- as_tidy(data.frame(
+  DE = c("MOOC;Chatbots;Learning Analytics;na\u00efve Bayes", "MOOCs;Chatbot;learning  analytics;Naive Bayes",
+         "Case Studies;Chat-bot;#AI;Voice assistant(s)", "Case study;Chat bot;AI.;Voice Assistants"),
+  PY = 2020:2023, stringsAsFactors = FALSE))
+cleaned <- \(...) suppressMessages(clean_keywords(papers, ...))$keywords
+distinct <- \(...) length(unique(trimws(unlist(strsplit(cleaned(...), ";", fixed = TRUE)))))
+
+test_that("the default is conservative: only capitals and spacing are the same keyword", {
+  # Hand-written: 16 written forms; "Learning Analytics" and "learning  analytics" are one, nothing else.
+  expect_identical(cleaned(), c("MOOC; CHATBOTS; LEARNING ANALYTICS; NA\u00cfVE BAYES",
+                                "MOOCS; CHATBOT; LEARNING ANALYTICS; NAIVE BAYES",
+                                "CASE STUDIES; CHAT-BOT; #AI; VOICE ASSISTANT(S)",
+                                "CASE STUDY; CHAT BOT; AI.; VOICE ASSISTANTS"))
+  expect_equal(distinct(), 15L)
+  expect_identical(cleaned(include = "conservative"), cleaned())
+  expect_message(clean_keywords(papers), "differ only by capitals, spacing\n?$")
+})
+
+test_that("each kind of `include` merges its own variants and no other", {
+  # Plurals: MOOC/MOOCs, Chatbot/Chatbots, Case study/Case studies. Three fewer.
+  expect_equal(distinct(include = "plurals"), 12L)
+  expect_identical(cleaned(include = "plurals")[1:2], c("MOOC; CHATBOT; LEARNING ANALYTICS; NA\u00cfVE BAYES",
+                                                     "MOOC; CHATBOT; LEARNING ANALYTICS; NAIVE BAYES"))
+  # Accents: naive Bayes. One fewer.
+  expect_equal(distinct(include = "accents"), 14L)
+  # Hyphens: Chat-bot, Chat bot and Chatbot; Chatbots stays a plural. Two fewer.
+  expect_equal(distinct(include = "hyphens"), 13L)
+  # Punctuation: #AI and AI. One fewer; brackets are a kind of their own and stay.
+  expect_equal(distinct(include = "punctuation"), 14L)
+  expect_true(grepl("VOICE ASSISTANT(S)", cleaned(include = "punctuation")[3], fixed = TRUE))
+  # Brackets: "Voice assistant(s)" loses its marker; it joins "Voice Assistants" only with plurals.
+  expect_true(grepl("VOICE ASSISTANT$", cleaned(include = "brackets")[3]))
+  expect_true(grepl("VOICE ASSISTANTS$", cleaned(include = "brackets")[4]))
+  # Everything: 7 keywords, as before the default became conservative.
+  expect_equal(distinct(include = "all"), 7L)
+  expect_identical(cleaned(include = "all"), cleaned(include = c("punctuation", "hyphens", "accents", "plurals", "brackets")))
+  expect_message(clean_keywords(papers, include = c("hyphens", "plurals")), "capitals, spacing, hyphens, plurals\n?$")
+})
+
+test_that("a kind that was not asked for never merges", {
+  # Invariant: asking for more kinds can only give fewer or as many keywords.
+  expect_lte(distinct(include = c("plurals", "hyphens")), distinct(include = "plurals"))
+  expect_lte(distinct(include = "all"), distinct(include = c("plurals", "hyphens")))
+  # Hyphens alone does not touch punctuation, brackets or accents.
+  hyphens <- cleaned(include = "hyphens")
+  expect_true(grepl("#AI", hyphens[3], fixed = TRUE) && grepl("AI.", hyphens[4], fixed = TRUE))
+  expect_true(grepl("VOICE ASSISTANT(S)", hyphens[3], fixed = TRUE))
+  expect_true(grepl("NA\u00cfVE", hyphens[1], fixed = TRUE))
+})
+
+test_that("`include` is checked, and the choice does not leak into the next call", {
+  expect_error(clean_keywords(papers, include = "typos"), class = "scientometrics_bad_input")
+  expect_error(clean_keywords(papers, include = character()), class = "scientometrics_bad_input")
+  invisible(cleaned(include = "all"))
+  expect_equal(distinct(), 15L)
+  expect_identical(.kw_state$same, character())
+})

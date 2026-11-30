@@ -1,0 +1,3736 @@
+# Descriptive bibliometrics on a bibliometrix data frame. The counts follow
+# bibliometrix's own rules (biblioAnalysis(), summary(), tableTag(),
+# dominance()), so every number it reports is reproduced; the verbs add
+# percentages, thresholds, concentration and trends on the same counts, and
+# stay fast on corpora of millions of papers.
+
+# ---- fields --------------------------------------------------------------------
+
+# What can be counted, the column it lives in, and how bibliometrix reads it.
+.bb_fields <- c(sources = "SO", authors = "AU", institutions = "AU_UN", countries = "AU1_CO",
+                keywords = "DE", keywords_plus = "ID", document_types = "DT")
+.bb_rules <- c(sources = "source", authors = "author", institutions = "affiliation", countries = "tag",
+               keywords = "tag", keywords_plus = "tag", document_types = "plain")
+.bb_palette <- c("#0072B2", "#E69F00", "#009E73", "#D55E00", "#CC79A7", "#56B4E9", "#F0E442", "#999999",
+                 "#000000")
+
+.bb_check <- function(data) {
+  if (!(is.data.frame(data) && nrow(data) >= 1L)) {
+    .bad_input("`data` must be a data frame with one row per paper: a bibliography or a bibliometrix data frame")
+  }
+  .bb_internal(data)
+}
+
+# The papers published from span[1] to span[2]; all of them without a span.
+.bb_span <- function(data, span, year = "PY") {
+  if (is.null(span)) return(data)
+  # c(NA, NA) is logical, not numeric: an end left open twice is still a span.
+  ok <- (is.numeric(span) || all(is.na(span))) && length(span) == 2L && !any(is.nan(span)) &&
+    (anyNA(span) || span[1L] <= span[2L])
+  if (!ok) {
+    .bad_input("`span` must be two years, the first and the last, such as c(1980, 2025); NA leaves an end open")
+  }
+  column <- if (is.null(year)) "PY" else year
+  .bb_one_string(column, "year")
+  .bb_needs(data, column)
+  years <- .bb_number(data[[column]])
+  from <- if (is.na(span[1L])) -Inf else span[1L]
+  to <- if (is.na(span[2L])) Inf else span[2L]
+  inside <- !is.na(years) & years >= from & years <= to
+  if (!any(inside)) .bad_input(sprintf("no paper has a year from %s to %s", format(from), format(to)))
+  data[inside, , drop = FALSE]
+}
+
+# `one()` on the papers of each period of `every` years, the tables stacked
+# under a first column `period`. Periods start at multiples of `every`
+# (1980-1989 for 10), so they are the same whatever years the data holds.
+.bb_every <- function(data, every, one, year = "PY") {
+  .bb_whole(every, "every")
+  if (!is.finite(every)) .bad_input("`every` must be a number of years, such as 10")
+  .bb_needs(data, year)
+  years <- .bb_number(data[[year]])
+  dated <- !is.na(years)
+  if (!any(dated)) .bad_input(sprintf("`%s` holds no year", year))
+  start <- floor(years / every) * every
+  starts <- sort(unique(start[dated]))
+  label <- if (every == 1) format(starts) else sprintf("%d-%d", starts, starts + every - 1)
+  # The rows of each period, found in one pass over the papers.
+  members <- split(which(dated), factor(start[dated], levels = starts))
+  pieces <- lapply(members, \(rows) one(data[rows, , drop = FALSE]))
+  # A period without rows still adds its (empty) table, so the columns are never lost.
+  stacked <- \(tables) {
+    do.call(rbind, unname(Map(\(table, period) {
+      data.frame(period = rep(period, nrow(table)), table, check.names = FALSE, stringsAsFactors = FALSE)
+    }, tables, label)))
+  }
+  about <- attr(pieces[[1L]], "describe")
+  seconds <- lapply(stats::setNames(nm = names(.bb_further(pieces[[1L]]))), \(name) {
+    stacked(lapply(pieces, \(piece) unclass(piece)[[name]]))
+  })
+  curves <- if (!is.null(about$curve)) stacked(lapply(pieces, \(piece) attr(piece, "describe")$curve))
+  extra <- about[setdiff(names(about), c("kind", "what", "title", "tables", "curve", "fitted"))]
+  .bb_result(stacked(lapply(pieces, as.data.frame)), about$kind, about$what,
+             sprintf("%s, by period of %s: %s to %s", sub(":.*$", "", about$title),
+                     if (every == 1) "1 year" else sprintf("%d years", every), label[1L], label[length(label)]),
+             extra = c(extra, list(tables = if (length(seconds) > 0L) seconds, curve = curves)))
+}
+
+# A column of years or citations as numbers. A factor is read by its labels:
+# as.numeric() on a factor gives the level codes, not the years.
+.bb_number <- function(values) {
+  if (is.factor(values)) values <- as.character(values)
+  as.numeric(values)
+}
+
+.bb_one_string <- function(value, argument) {
+  if (!(is.character(value) && length(value) == 1L && !is.na(value) && nzchar(value))) {
+    .bad_input(sprintf("`%s` must be one non-empty string", argument))
+  }
+  invisible(value)
+}
+
+.bb_whole <- function(value, argument, least = 1) {
+  ok <- is.numeric(value) && length(value) == 1L && !is.na(value) && value >= least &&
+    (is.infinite(value) || isTRUE(all.equal(value, round(value))))
+  if (!ok) .bad_input(sprintf("`%s` must be one whole number, %s or more", argument, format(least)))
+  invisible(value)
+}
+
+.bb_column <- function(data, what, column) {
+  chosen <- if (is.null(column)) .bb_fields[[what]] else column
+  .bb_one_string(chosen, "column")
+  if (!chosen %in% names(data)) {
+    hint <- if (chosen %in% c("AU_CO", "AU1_CO")) {
+      sprintf("; bibliometrix::metaTagExtraction(M, Field = \"%s\") adds it", chosen)
+    } else {
+      ""
+    }
+    .bad_input(sprintf("`data` has no column `%s`%s", chosen, hint))
+  }
+  chosen
+}
+
+.bb_needs <- function(data, columns) {
+  absent <- setdiff(columns, names(data))
+  if (length(absent) > 0L) {
+    hint <- if (any(absent %in% c("AU_CO", "AU1_CO", "SR"))) {
+      "; bibliometrix::metaTagExtraction() adds AU_CO, AU1_CO and SR"
+    } else {
+      ""
+    }
+    .bad_input(sprintf("`data` has no column(s) %s%s", paste(absent, collapse = ", "), hint))
+  }
+  invisible(data)
+}
+
+# ---- tokens --------------------------------------------------------------------
+
+# The terms of one field as bibliometrix reads them: `row` (the paper's row in
+# `data`) and `term`, one element per appearance, missing terms dropped.
+# Each rule is the code path bibliometrix takes for that field:
+#   author       biblioAnalysis(): split on `sep`, both ends trimmed
+#   source       biblioAnalysis(): commas deleted, one term per paper
+#   affiliation  biblioAnalysis(): fixed split, leading space trimmed, a paper
+#                with an empty field counted under "NA"
+#   tag          tableTag(): papers with a repeated SR dropped, white space,
+#                full stops and commas made one space, empty terms dropped
+#   plain        table(): the value as it is
+.bb_tokens <- function(data, what, column = NULL, sep = ";") {
+  field <- .bb_column(data, what, column)
+  rule <- if (is.null(column)) .bb_rules[[what]] else "tag"
+  values <- as.character(data[[field]])
+  rows <- seq_len(nrow(data))
+  if (rule %in% c("source", "plain")) {
+    term <- if (rule == "source") gsub(",", "", values, fixed = TRUE) else values
+    keep <- !is.na(term)
+    return(list(row = rows[keep], term = term[keep], per_paper = NULL, frame = rows))
+  }
+  if (rule == "tag" && "SR" %in% names(data)) {
+    once <- !duplicated(data$SR)
+    values <- values[once]
+    rows <- rows[once]
+  }
+  parts <- if (rule == "affiliation") strsplit(values, sep, fixed = TRUE) else strsplit(values, sep)
+  if (rule == "affiliation") parts[lengths(parts) == 0L] <- "NA"
+  per_paper <- lengths(parts)
+  row <- rep.int(rows, per_paper)
+  term <- unlist(parts, use.names = FALSE)
+  if (is.null(term)) term <- character()
+  term <- .bb_on_unique(term, \(written) {
+    switch(rule,
+           author = .bb_trim(written, "(^[[:space:]]+|[[:space:]]+$)", global = TRUE),
+           affiliation = .bb_trim(written, "^\\s+", global = FALSE),
+           tag = trimws(.bb_squash(written)))
+  })
+  keep <- !is.na(term)
+  if (rule == "tag") keep <- keep & nzchar(term)
+  # Each appearance's part of its paper, shared equally among the paper's authors.
+  share <- if (rule == "author") rep.int(1 / per_paper, per_paper)[keep]
+  # `frame`: the papers counted, without the repeated records a tag rule drops.
+  list(row = row[keep], term = term[keep], per_paper = per_paper, first = .bb_first(parts, rule), share = share,
+       frame = rows)
+}
+
+# Trimming only the terms that carry white space: same result, far fewer
+# regular-expression calls on a large corpus.
+# A cleaning of terms done once for each distinct term: a keyword or a name is written
+# on many papers, and is cleaned once. `clean` must give one value for each value it is given.
+.bb_on_unique <- function(term, clean) {
+  distinct <- unique(term)
+  clean(distinct)[match(term, distinct)]
+}
+
+.bb_trim <- function(term, pattern, global) {
+  spaced <- !is.na(term) & grepl("^[[:space:]]|[[:space:]]$", term)
+  term[spaced] <- if (global) gsub(pattern, "", term[spaced]) else sub(pattern, "", term[spaced])
+  term
+}
+
+.bb_squash <- function(term) {
+  marked <- !is.na(term) & grepl("[[:space:].,]", term)
+  term[marked] <- gsub("\\s+|\\.|\\,", " ", term[marked])
+  term
+}
+
+# Each paper's first author, trimmed; NA for a paper with none.
+.bb_first <- function(parts, rule) {
+  if (rule != "author") return(NULL)
+  has <- lengths(parts) > 0L
+  first <- rep(NA_character_, length(parts))
+  first[has] <- vapply(parts[has], `[[`, character(1), 1L)
+  .bb_trim(first, "(^[[:space:]]+|[[:space:]]+$)", global = TRUE)
+}
+
+# The sum of `x` in each of `bins` groups numbered by `code`; 0 for a group without members.
+.bb_sum_by <- function(x, code, bins) {
+  sums <- numeric(bins)
+  if (length(x) == 0L) return(sums)
+  grouped <- rowsum(x, code, reorder = TRUE)
+  sums[as.integer(rownames(grouped))] <- grouped[, 1L]
+  sums
+}
+
+# `step` applied to `value` again and again until `settled(before, after)` or `most` passes: a fixed point,
+# where each pass needs the one before (each pass is vectorised over everything it moves). Recursion, at most
+# `most` deep, so that it stops the pass it settles. Returns the last value, the one before it, the passes
+# made and whether it settled; the caller says what an unsettled result means.
+.bb_until <- function(value, step, settled, most, passes = 1L) {
+  after <- step(value)
+  if (isTRUE(settled(value, after))) return(list(value = after, before = value, passes = passes, settled = TRUE))
+  if (passes >= most) return(list(value = after, before = value, passes = passes, settled = FALSE))
+  .bb_until(after, step, settled, most, passes + 1L)
+}
+
+# Kolmogorov-Smirnov comparison of two vectors, as bibliometrix runs it. Its
+# one expected warning, that ties make the p-value approximate, is not passed on.
+.bb_ks <- function(observed, expected) {
+  withCallingHandlers(
+    stats::ks.test(observed, expected, exact = FALSE),
+    warning = \(w) if (grepl("ties", conditionMessage(w), fixed = TRUE)) invokeRestart("muffleWarning")
+  )
+}
+
+# Terms counted as sort(table(term), decreasing = TRUE) counts them: one row
+# per distinct term, most appearances first, ties in the order of sort().
+# One spelling per entry when the data is not all in capitals: "Learning analytics"
+# and "learning analytics" are one keyword, shown in its most frequent spelling.
+# Data in capitals (bibliometrix) is left exactly as it is.
+.bb_one_spelling <- function(term) {
+  spellings <- unique(term)
+  folded <- toupper(spellings)
+  if (identical(spellings, folded)) return(term)
+  code <- match(term, spellings)
+  used <- tabulate(code, nbins = length(spellings))
+  # The most used spelling of each entry; the first in sort order among equals.
+  best <- order(folded, -used, spellings, method = "radix")
+  chosen <- spellings[best][!duplicated(folded[best])]
+  names(chosen) <- folded[best][!duplicated(folded[best])]
+  unname(chosen[folded])[code]
+}
+
+.bb_count <- function(term) {
+  term <- .bb_one_spelling(term)
+  levels <- sort(unique(term))
+  code <- match(term, levels)
+  papers <- tabulate(code, nbins = length(levels))
+  by_count <- order(-papers, method = "radix")
+  list(name = levels[by_count], papers = papers[by_count], code = match(code, by_count))
+}
+
+# The weight of each position on a paper of `size` authors, before it is made to
+# add to 1 over the paper: the schemes of crisstats::compute_fractional_counts().
+.bb_position_weight <- function(counting, position, size, first_last_weight, position_weights) {
+  switch(counting,
+         fractional = rep(1, length(position)),
+         harmonic = 1 / position,
+         arithmetic = size - position + 1,
+         first_last = ifelse(position == 1L | position == size, first_last_weight, 1),
+         geometric = 0.5^(position - 1L),
+         position_weighted = position_weights[pmin(position, length(position_weights))])
+}
+
+# Fractional counting of countries. Every paper counts 1, shared among the
+# entries of its `country` (one per author, in their order): equally
+# ("fractional"), or by the author's position. A paper by one author in
+# Switzerland and two in Germany gives Switzerland 1/3 and Germany 2/3 when
+# shared equally. An author without a country takes no share: the paper is
+# shared among the authors who have one, each keeping the weight of its position.
+.bb_fractional_countries <- function(data, n, sep, counting = "fractional", first_last_weight = 2,
+                                     position_weights = c(1, 0.8, 0.6, 0.4), remove = NULL) {
+  if (!"AU_CO" %in% names(data)) {
+    .bad_input("fractional counting needs `country` (AU_CO); extract_countries() adds it")
+  }
+  pieces <- strsplit(as.character(data$AU_CO), sep, fixed = TRUE)
+  size <- lengths(pieces)
+  row <- rep.int(seq_along(pieces), size)
+  position <- sequence(size)
+  term <- .bb_on_unique(unlist(pieces, use.names = FALSE), trimws)
+  weight <- .bb_position_weight(counting, position, size[row], first_last_weight, position_weights)
+  keep <- !is.na(term) & nzchar(term)
+  # A country left out keeps its place among the authors: the shares of the others do not grow.
+  if (!is.null(remove)) keep <- keep & !.bb_removed(term, remove, "plain", "countries", "frequencies")
+  row <- row[keep]
+  weight <- weight[keep]
+  term <- .bb_one_spelling(term[keep])
+  share <- weight / .bb_sum_by(weight, row, nrow(data))[row]
+  counted <- tapply(share, term, sum)
+  counted <- counted[order(-counted, names(counted))]
+  papers <- length(unique(row))
+  table <- data.frame(rank = rank(-round(counted, 8L), ties.method = "min"), name = names(counted),
+                      papers = as.numeric(counted), percent_papers = 100 * as.numeric(counted) / papers,
+                      cumulative_percent = 100 * cumsum(as.numeric(counted)) / papers, stringsAsFactors = FALSE)
+  shown <- utils::head(table, n)
+  .bb_result(shown, "top", "countries",
+             sprintf("Top countries, %s counting: %s of %s, in %s papers with a country",
+                     gsub("_", "-", counting, fixed = TRUE), format(nrow(shown), big.mark = ","),
+                     format(nrow(table), big.mark = ","), format(papers, big.mark = ",")))
+}
+
+.bb_table <- function(data, what, column, sep, remove = NULL, caller = NULL, only_found = FALSE) {
+  tokens <- .bb_tokens(data, what, column, sep)
+  if (!is.null(remove)) {
+    gone <- .bb_removed(tokens$term, remove, if (is.null(column)) .bb_rules[[what]] else "tag", what, caller, only_found)
+    tokens$row <- tokens$row[!gone]
+    tokens$term <- tokens$term[!gone]
+    if (!is.null(tokens$share)) tokens$share <- tokens$share[!gone]
+  }
+  counted <- .bb_count(tokens$term)
+  c(tokens, counted)
+}
+
+# The indices of each entry from its papers: `row` (the paper), `term` (the
+# entry), `team` (the authors of the paper, for authors) for each appearance.
+.bb_indices <- function(row, term, team, cited, all_years, current_year, authors) {
+  entries <- unique(term)
+  code <- match(term, entries)
+  size <- tabulate(code, nbins = length(entries))
+  # Each entry's papers, most cited first, and each paper's place among them.
+  by_citations <- order(code, -cited[row], method = "radix")
+  sorted <- cited[row][by_citations]
+  group <- code[by_citations]
+  place <- seq_along(sorted) - rep.int(cumsum(size) - size, size)
+  running <- cumsum(sorted)
+  before <- c(0, running[cumsum(size)])[seq_along(size)]
+  together <- running - rep.int(before, size)
+  years <- all_years[row]
+  by_year <- order(code, years, method = "radix")
+  first_year <- years[by_year][cumsum(size) - size + 1L]
+  first_year[as.vector(rowsum(as.integer(is.na(years)), code, reorder = TRUE)) > 0L] <- NA_real_
+  h <- as.vector(rowsum(as.integer(sorted >= place), group, reorder = TRUE))
+  table <- data.frame(name = entries, h_index = h,
+                      g_index = as.vector(rowsum(as.integer(together >= place^2), group, reorder = TRUE)),
+                      m_index = h / (current_year - first_year + 1),
+                      i10_index = as.vector(rowsum(as.integer(sorted >= 10), group, reorder = TRUE)),
+                      citations = as.vector(rowsum(sorted, group, reorder = TRUE)),
+                      papers = size, first_year = first_year, stringsAsFactors = FALSE)
+  if (authors) {
+    # h-frac: the h-index of the citations of each paper shared among its authors.
+    shared <- cited[row] / team
+    by_share <- order(code, -shared, method = "radix")
+    h_frac <- as.vector(rowsum(as.integer(shared[by_share] >= place), code[by_share], reorder = TRUE))
+    table <- cbind(table[c("name", "h_index")], h_frac = h_frac, table[setdiff(names(table), c("name", "h_index"))])
+  }
+  table
+}
+
+.bb_position_arg <- function(position, what) {
+  if (is.null(position)) return(NULL)
+  places <- c("first", "last", "middle", "sole", "lead", "compared")
+  if (!(is.character(position) && length(position) == 1L && position %in% places)) {
+    .bad_input("`position` must be \"first\", \"last\", \"middle\", \"sole\", \"lead\" or \"compared\"")
+  }
+  if (what != "authors") .bad_input("`position` is for the authors")
+  position
+}
+
+# The appearances of authors in one place on the byline. The first and the last
+# author are read on papers with two authors or more; `lead` is the first or the only author.
+.bb_in_position <- function(which, place, team) {
+  switch(which, first = team > 1L & place == 1L, last = team > 1L & place == team,
+         middle = team > 1L & place > 1L & place < team, sole = team == 1L, lead = place == 1L)
+}
+
+# The h-index of each group: the largest h such that h of its papers have h
+# citations or more each (Hirsch, 2005). `code` numbers the group of each paper.
+.bb_h_by <- function(cited, code, groups) {
+  known <- !is.na(cited)
+  by_citations <- order(code[known], -cited[known], method = "radix")
+  group <- code[known][by_citations]
+  sorted <- cited[known][by_citations]
+  place <- stats::ave(seq_along(sorted), group, FUN = seq_along)
+  as.integer(.bb_sum_by(as.numeric(sorted >= place), group, groups))
+}
+
+# The entries of a field, one row each: their papers and what those papers carry.
+.bb_describe_entries <- function(data, what, n, column, sep, remove) {
+  counted <- .bb_table(data, what, column, sep, remove, "describe")
+  entries <- length(counted$name)
+  # A paper that names an entry twice is one paper of that entry.
+  held <- unique(data.frame(row = counted$row, code = counted$code))
+  papers <- tabulate(held$code, nbins = entries)
+  table <- data.frame(name = counted$name, papers = papers, percent_papers = 100 * papers / nrow(data),
+                      stringsAsFactors = FALSE)
+  if ("PY" %in% names(data)) {
+    year <- .bb_number(data$PY)[held$row]
+    dated <- !is.na(year)
+    by_code <- \(summary) {
+      found <- tapply(year[dated], factor(held$code[dated], levels = seq_len(entries)), summary)
+      as.numeric(found)
+    }
+    table$first_year <- by_code(min)
+    table$last_year <- by_code(max)
+    table$active_years <- by_code(\(years) length(unique(years)))
+  }
+  if ("AU" %in% names(data) && !(what == "authors" && is.null(column))) {
+    authors <- .bb_tokens(data, "authors", NULL, sep)
+    written <- unique(merge(held, data.frame(row = authors$row, author = .bb_one_spelling(authors$term)), by = "row")[c("code", "author")])
+    table$authors <- tabulate(written$code, nbins = entries)
+  }
+  if ("TC" %in% names(data)) {
+    cited <- .bb_number(data$TC)[held$row]
+    known <- !is.na(cited)
+    with_count <- tabulate(held$code[known], nbins = entries)
+    table$citations <- .bb_sum_by(ifelse(known, cited, 0), held$code, entries)
+    table$citations_per_paper <- ifelse(with_count > 0L, table$citations / with_count, NA_real_)
+    table$uncited_percent <- ifelse(with_count > 0L, 100 * .bb_sum_by(as.numeric(known & cited == 0), held$code, entries) / with_count,
+                                    NA_real_)
+    table$h_index <- .bb_h_by(cited, held$code, entries)
+  }
+  table <- table[order(-table$papers, table$name, method = "radix"), ]
+  table <- cbind(rank = rank(-table$papers, ties.method = "min"), table)
+  rownames(table) <- NULL
+  shown <- utils::head(table, n)
+  .bb_result(shown, "entries", what, sprintf("%s: %s of %s", tools::toTitleCase(.bb_label(what, column)),
+                                             format(nrow(shown), big.mark = ","), format(nrow(table), big.mark = ",")))
+}
+
+# The age of each paper in years, the year of publication counted as the first.
+# A paper dated after `current_year` (an early-access record) has no age yet: it
+# gets NA, and is counted in a message, where dividing by its age would give Inf.
+.bb_age <- function(years, current_year, caller) {
+  age <- current_year - years + 1
+  ahead <- !is.na(age) & age < 1
+  if (any(ahead)) {
+    message(sprintf("%s: %s papers are dated after %s and have no citations per year", caller,
+                    format(sum(ahead), big.mark = ","), format(current_year)))
+    age[ahead] <- NA_real_
+  }
+  age
+}
+
+# ---- one field, every field, or a table of an analysis --------------------------
+
+# `what` checked: NULL (every field) or one of `choices`.
+.bb_what <- function(what, choices) {
+  if (is.null(what)) return(NULL)
+  if (!(is.character(what) && length(what) == 1L && !is.na(what) && what %in% choices)) {
+    .bad_input(sprintf("`what` must be NULL, for every field, or one of %s", paste(dQuote(choices, FALSE), collapse = ", ")))
+  }
+  what
+}
+
+# Tables one under the other, the name of each in a first column `what`; a column
+# one table has not is NA for it.
+.bb_stack <- function(tables) {
+  pieces <- Map(\(table, name) cbind(what = rep(name, nrow(as.data.frame(table))), as.data.frame(table), stringsAsFactors = FALSE),
+                tables, names(tables))
+  columns <- unique(unlist(lapply(pieces, names)))
+  filled <- lapply(pieces, \(piece) {
+    piece[setdiff(columns, names(piece))] <- NA
+    piece[columns]
+  })
+  stacked <- do.call(rbind, filled)
+  rownames(stacked) <- NULL
+  stacked
+}
+
+# A verb called without a field: the same verb for every field the data has, one
+# table. What `remove` leaves out is said once, for the fields that hold it.
+.bb_every_field <- function(data, sep, remove, caller, one) {
+  fields <- names(.bb_fields)[.bb_fields %in% names(data)]
+  if (length(fields) == 0L) .bad_input("`data` has none of the fields that are counted")
+  if (!is.null(remove)) {
+    invisible(lapply(fields, \(field) .bb_table(data, field, NULL, sep, remove, caller, only_found = TRUE)))
+  }
+  .bb_set(stats::setNames(lapply(fields, \(field) one(field, .bb_remove_quiet(remove))), fields))
+}
+
+# Several tables of one kind, one per field: each a tidy data frame of its own, as
+# bibliometrix::biblioAnalysis() returns its tables side by side.
+.bb_set <- function(tables) structure(tables, class = "scientometrics_tables")
+
+#' Several tables, one per field
+#'
+#' @description
+#' What [frequencies()], [thresholds()], [concentration()] and
+#' [distribution()] return when no field is named: one table per field, each
+#' the tidy data frame the function returns for that field alone.
+#'
+#' @param x A `scientometrics_tables`.
+#' @param what The field whose table is wanted. Default `NULL`: every table,
+#'   one under the other, the field in a first column `what`.
+#' @param row.names,optional Unused; present for the generic.
+#' @param ... Passed to the print or plot of each table.
+#'
+#' @return `print()` prints every table and returns `x` invisibly;
+#'   `x$name` is the result of one field and [get_results()] hands over the
+#'   data frames; `plot()` draws the figure of
+#'   every table and returns them invisibly as a list.
+#'
+#' @examples
+#' papers <- as_tidy(data.frame(
+#'   authors = c("Saqr, M.; Tedre, M.", "Saqr, M."), keywords = c("MOOC; Chatbot", "MOOC"),
+#'   journal = c("A", "B"), year = 2020:2021
+#' ))
+#' every <- frequencies(papers)
+#' every
+#' every$keywords
+#' @name scientometrics_tables
+NULL
+
+#' @rdname scientometrics_tables
+#' @export
+print.scientometrics_tables <- function(x, ...) {
+  invisible(lapply(unclass(x), \(table) {
+    print(table, ...)
+    cat("\n")
+  }))
+  invisible(x)
+}
+
+#' @rdname scientometrics_tables
+#' @export
+as.data.frame.scientometrics_tables <- function(x, row.names = NULL, optional = FALSE, ..., what = NULL) {
+  tables <- unclass(x)
+  if (is.null(what)) return(.bb_stack(tables))
+  .bb_one_string(what, "what")
+  if (!what %in% names(tables)) {
+    .bad_input(sprintf("there is no table of \"%s\"; there are %s", what, paste(dQuote(names(tables), FALSE), collapse = ", ")))
+  }
+  as.data.frame(tables[[what]])
+}
+
+#' @rdname scientometrics_tables
+#' @export
+plot.scientometrics_tables <- function(x, ...) {
+  figures <- lapply(unclass(x), \(table) plot(table, ...))
+  invisible(lapply(figures, print))
+  invisible(figures)
+}
+
+# A table taken from an analysis by the verb that makes it. The analysis is
+# already made: an argument that would change the count is refused, not ignored.
+.bb_taken <- function(x, kind, what, call, n = NULL, alone = NULL) {
+  given <- setdiff(names(call)[-1L], c("", "data", "what", "n"))
+  if (length(given) > 0L) {
+    .bad_input(sprintf("%s is set in analysis(), not when a table is taken from it",
+                       paste(sprintf("`%s`", given), collapse = ", ")))
+  }
+  tables <- .bb_flat_analysis(x)
+  cut <- \(table) {
+    if (is.null(n) || !identical(attr(table, "describe")$kind, "top") || "period" %in% names(.bb_main(table))) return(table)
+    .bb_with_main(table, \(main) utils::head(main, n))
+  }
+  if (is.null(what) && is.null(alone)) {
+    held <- names(tables)[startsWith(names(tables), paste0(kind, "_"))]
+    if (length(held) == 0L) .bad_input(sprintf("the analysis has no table of %s", kind))
+    return(.bb_set(stats::setNames(lapply(tables[held], cut), substring(held, nchar(kind) + 2L))))
+  }
+  name <- if (is.null(what)) alone else paste0(kind, "_", what)
+  if (!name %in% names(tables)) {
+    .bad_input(sprintf("the analysis has no %s%s; it was not asked for, or could not be made from the data", kind,
+                       if (is.null(what)) "" else sprintf(" of %s", what)))
+  }
+  cut(tables[[name]])
+}
+
+# The values of `remove`, checked, as one character vector; NULL stays NULL. A list
+# already checked comes back as it is, with its mark that the message was given.
+.bb_remove_list <- function(remove) {
+  if (is.null(remove)) return(NULL)
+  if (isTRUE(attr(remove, "checked"))) return(remove)
+  words <- .rp_remove_list(remove)
+  attr(words, "checked") <- TRUE
+  words
+}
+
+# The same list for the calls a verb makes to itself (one per period): they count
+# without saying again what the first message said.
+.bb_remove_quiet <- function(remove) {
+  if (!is.null(remove)) attr(remove, "quiet") <- TRUE
+  remove
+}
+
+# Which terms are among the values to leave out: a whole value, capitals and
+# spacing overlooked, read by the rule its field is read by. Says how many.
+.bb_removed <- function(term, remove, rule, what, caller, only_found = FALSE) {
+  as_read <- \(value) .rp_key(switch(rule, tag = trimws(.bb_squash(value)),
+                                     source = gsub(",", "", value, fixed = TRUE), value))
+  hit <- match(as_read(term), as_read(remove))
+  gone <- !is.na(hit)
+  # A verb that counts several fields speaks only for those that hold one of the values (`only_found`).
+  if (!is.null(caller) && !isTRUE(attr(remove, "quiet")) && !(only_found && !any(gone))) {
+    found <- seq_along(remove) %in% hit
+    message(sprintf("%s: remove: %d of %d values found in %s; %s entries left out%s", caller, sum(found), length(remove),
+                    gsub("_", " ", what, fixed = TRUE), format(sum(gone), big.mark = ","),
+                    if (any(!found)) sprintf("; not found: %s%s", paste(utils::head(remove[!found], 5L), collapse = " | "),
+                                             if (sum(!found) > 5L) sprintf(" and %d more", sum(!found) - 5L) else "") else ""))
+  }
+  gone
+}
+
+# ---- result object -------------------------------------------------------------
+
+# The name of the main table of each kind of result; a kind not listed is named by itself.
+.bb_main_names <- c(top = "frequencies", threshold = "thresholds", dominance = "concentration", trend = "trends",
+                    describe = "description", bradford = "sources", alphabetical = "order", teams = "joiners",
+                    gender = "positions", reference_ages = "ages", reference_turnover = "turnover",
+                    reference_cohorts = "cohorts", reference_trajectories = "trajectories",
+                    reference_concentration = "concentration", reference_table = "references", reference_bursts = "bursts", disruption = "disruption", novelty = "novelty", reference_years_by_period = "periods", citation_percentiles = "papers", gender_homophily = "homophily", team_impact = "teams")
+
+# A result is a list of data frames: the main table first, under the name of
+# what it holds, then the further tables of the result. `result$name` and
+# get_results() reach them; what the result is about travels as an attribute.
+.bb_result <- function(table, kind, what, title, extra = list()) {
+  rownames(table) <- NULL
+  main <- if (kind %in% names(.bb_main_names)) .bb_main_names[[kind]] else kind
+  further <- Filter(Negate(is.null), extra$tables %||% list())
+  if (main %in% names(further)) stop(sprintf("the result of kind '%s' has two tables named '%s'", kind, main), call. = FALSE)
+  structure(c(stats::setNames(list(table), main), further),
+            describe = c(list(kind = kind, what = what, title = title), extra[setdiff(names(extra), "tables")]),
+            class = c("scientometrics_result", "list"))
+}
+
+# The main table of a result, and its further tables.
+.bb_main <- function(x) unclass(x)[[1L]]
+.bb_further <- function(x) {
+  tables <- unclass(x)[-1L]
+  attributes(tables) <- list(names = names(tables))
+  tables
+}
+# The same result with its main table changed by `change`.
+.bb_with_main <- function(x, change) {
+  x[[1L]] <- change(.bb_main(x))
+  x
+}
+
+.bb_label <- function(what, column) if (is.null(column)) gsub("_", " ", what, fixed = TRUE) else column
+
+#' Methods for descriptive bibliometric results
+#'
+#' Every describing verb returns a `scientometrics_result`: a list of data
+#' frames, each with one row per observation, the main table first and the
+#' further tables of the result after it. `names(x)` says which there are,
+#' `x$name` is one of them and [get_results()] hands them all over.
+#' `print()` shows the first rows of each, `summary()` lists the tables and
+#' `plot()` draws the result.
+#'
+#' @param x,object A `scientometrics_result` object.
+#' @param n Rows to print. Default 20.
+#' @param what A second table of the result, by name: `"fit"` and `"zones"`
+#'   for [fit_bradford()], `"fit"` for [fit_lotka()], `"fit"` and
+#'   `"fitted"` for [growth()]. Default `NULL`, the main table.
+#' @param row.names,optional Unused; present for the generic.
+#' @param label For `type = "marimekko"`, what is written in each tile:
+#'   `"percent"` (default: the entry's share of the appearances shown, or of
+#'   its column for two things), `"count"` (its papers) or `"none"`.
+#' @param type For `plot()` of a [trends()] result of entries by year,
+#'   the figure. `"lines"` (default): a line per entry. `"highlight"`: a
+#'   panel per entry, the entry drawn strongly over the others in grey, the
+#'   points sized by citations per paper. `"panels"`: a panel per entry on
+#'   its own scale, with the fitted straight line. `"bubble"`: a row per
+#'   entry and a point per year, sized by the papers and coloured by their
+#'   total citations. `"index"`: a row per
+#'   entry and a circle per year, whose area and shade are the entry's share
+#'   of that year's papers. `"distribution"`: a
+#'   stacked bar per year, each entry's share among the entries shown (at
+#'   most nine entries). For a [frequencies()] or [countries()]
+#'   result: `"bars"` (default), `"treemap"` (needs treemapify), `"map"` (a
+#'   world map, for countries; needs maps) or, for a table by period
+#'   (`every`), `"alluvial"` (the entries' shares flowing across the periods;
+#'   needs ggalluvial; at most nine entries); for a result computed with
+#'   `gender = "compared"` ([author_positions()], [author_survival()],
+#'   [author_turnover()], [author_joiners()], [hindex()]), `"gender"`
+#'   draws women, men and the unassigned side by side; also `"marimekko"` (a tile per
+#'   entry, its area the entry's share, for the nine most frequent) and
+#'   `"waffle"` (a hundred squares, for the eight most frequent). For a trend, also `"citations"`: a line per entry
+#'   with a white bubble on each year, sized by the citations of that year's
+#'   papers. For a [cooccurrence()] result: `"matrix"` (default, bubbles),
+#'   `"heatmap"`, `"stacked"` (a bar per entry cut by the eight most frequent groups),
+#'   `"marimekko"` (a column per group, as wide as the group's papers, cut
+#'   by the six most frequent entries), `"rose"` (a rose for each of the nine most frequent
+#'   groups, a wedge for each of the nine most frequent entries, its area
+#'   the entry's share of the group's papers) or
+#'   `"contrast"` (each cell coloured by its residual: what the entry has
+#'   more or less of in a group than the table as a whole gives; with two
+#'   groups, a bar to each side). `NULL` for every other result.
+#' @param measure For `type` `"lines"`, `"highlight"` and `"panels"`, what
+#'   the y axis shows: `"papers"`, `"percent"` (of the year's papers) or
+#'   `"rank"` (the place among the entries shown that year, 1 at the top).
+#'   Default `"rank"` for `"highlight"`, `"papers"` otherwise. For a ranking
+#'   drawn as bars or on a map: `"papers"` (default, the
+#'   count) or `"percent"` (the share of the papers).
+#' @param case How names read in a figure. `"title"` (default): a name in
+#'   capitals, as bibliographic data stores it, is shown capitalised
+#'   ("Machine Learning"); acronyms, initials and words without a vowel stay
+#'   in capitals ("NLP", "AI", "IEEE") and small words go to lower case.
+#'   `"asis"`: as stored. The tables are never changed.
+#' @param ... Unused.
+#'
+#' @return `print()`: `x`, invisibly. `summary()`: a data frame, one row per
+#'   table of the result, with `result`, `what`, `table`, `rows` and
+#'   `columns`. `head()` and `tail()`: the first or last rows of the main
+#'   table. `as.data.frame()`: the main table. `plot()`: a `ggplot` object.
+#'
+#' @examples
+#' papers <- data.frame(
+#'   AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M"),
+#'   SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A"),
+#'   PY = c(2020, 2020, 2021, 2022)
+#' )
+#' top <- frequencies(papers, what = "authors")
+#' names(top)
+#' top$frequencies
+#' get_results(top)
+#' summary(top)
+#' plot(top)
+#' @name scientometrics_result
+NULL
+
+#' The tables of a result
+#'
+#' @description
+#' Every result of the package is a list of data frames: the main table
+#' first, then the further tables of the result, each under its name.
+#' `names(x)` says which there are, `x$name` is one of them, and
+#' `get_results()` hands them over: all of them as a plain list, or the one
+#' asked for.
+#'
+#' @param x The result of a verb of the package, the set of tables a verb
+#'   returns for every field, or the result of [analysis()].
+#' @param what The name of one table. Default `NULL`: all of them.
+#'
+#' @return Without `what`, a named list of data frames. For one result they
+#'   are its tables; for a set of results or an analysis, the main table of
+#'   each result under its name and each further table under
+#'   `result_table`. With `what`, the one data frame of that name.
+#'
+#' @section Errors:
+#' Raises `scientometrics_bad_input` when `x` is not a result of the
+#' package or has no table called `what`.
+#'
+#' @examples
+#' papers <- data.frame(
+#'   AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M"),
+#'   SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A"),
+#'   PY = c(2020, 2020, 2021, 2022)
+#' )
+#' top <- frequencies(papers, what = "authors")
+#' names(get_results(top))
+#' get_results(top, "frequencies")
+#' @export
+get_results <- function(x, what = NULL) {
+  tables <- if (inherits(x, "scientometrics_result")) {
+    unclass(x)
+  } else if (inherits(x, "scientometrics_analysis")) {
+    .bb_every_table(.bb_flat_analysis(x))
+  } else if (inherits(x, "scientometrics_tables")) {
+    .bb_every_table(unclass(x))
+  } else {
+    .bad_input("`x` must be a result of the package")
+  }
+  attributes(tables) <- list(names = names(tables))
+  if (is.null(what)) return(tables)
+  .bb_one_string(what, "what")
+  if (!what %in% names(tables)) {
+    .bad_input(sprintf("there is no table \"%s\"; there are %s", what, paste(sprintf("\"%s\"", names(tables)), collapse = ", ")))
+  }
+  tables[[what]]
+}
+
+# The data frames of several results, in one list: the main table of each under
+# the name of the result, each further table under `result_table`.
+.bb_every_table <- function(results) {
+  do.call(c, unname(Map(\(result, name) {
+    tables <- unclass(result)
+    stats::setNames(tables, c(name, if (length(tables) > 1L) paste(name, names(tables)[-1L], sep = "_")))
+  }, results, names(results))))
+}
+
+#' @rdname scientometrics_result
+#' @param n How many rows.
+#' @export
+head.scientometrics_result <- function(x, n = 6L, ...) utils::head(.bb_main(x), n, ...)
+
+#' @rdname scientometrics_result
+#' @export
+tail.scientometrics_result <- function(x, n = 6L, ...) utils::tail(.bb_main(x), n, ...)
+
+#' @rdname scientometrics_result
+#' @export
+as.data.frame.scientometrics_result <- function(x, row.names = NULL, optional = FALSE, ..., what = NULL) {
+  if (is.null(what)) return(.bb_main(x))
+  .bb_get_table(x, what)
+}
+
+# One table of a result, by its name.
+.bb_get_table <- function(x, what) {
+  tables <- unclass(x)
+  .bb_one_string(what, "what")
+  if (!what %in% names(tables)) {
+    .bad_input(sprintf("this result has no table \"%s\"; it has %s", what,
+                       paste(sprintf("\"%s\"", names(tables)), collapse = ", ")))
+  }
+  tables[[what]]
+}
+
+# The summary of a corpus, a section at a time. A year is written as a year, a
+# count as a whole number, anything else to two decimals; a share beside it.
+.bb_print_corpus <- function(x, table) {
+  whole <- !is.na(table$value) & abs(table$value - round(table$value)) < 1e-9
+  year <- table$measure %in% c("First year", "Last year", "Median year", "Peak year")
+  written <- ifelse(is.na(table$value), "", ifelse(is.infinite(table$value), "none",
+                    ifelse(year, sprintf(ifelse(whole, "%.0f", "%.1f"), table$value),
+                           ifelse(whole, formatC(table$value, format = "f", digits = 0, big.mark = ","),
+                                  formatC(table$value, format = "f", digits = 2, big.mark = ",")))))
+  share <- ifelse(is.na(table$percent), "", sprintf("%.1f%%", table$percent))
+  periods <- if ("period" %in% names(table)) table$period else rep("", nrow(table))
+  block <- paste(periods, table$section, sep = "\r")
+  # One width for the whole table, so that the sections line up under each other.
+  line <- sprintf("  %-*s  %*s  %s", max(nchar(table$measure)), table$measure, max(nchar(written)), written, share)
+  invisible(lapply(unique(block), \(one) {
+    cat("\n", trimws(sub("\r", " ", one, fixed = TRUE)), "\n", sep = "")
+    cat(sub("[[:space:]]+$", "", line[block == one]), sep = "\n")
+  }))
+  x
+}
+
+# A table as it is printed: a long name is cut to 60 characters so that a row stays
+# on one line. The data frame itself keeps every name whole.
+.bb_on_screen <- function(table) {
+  written <- vapply(table, is.character, logical(1))
+  table[written] <- lapply(table[written], .bb_short, 60L)
+  table
+}
+
+#' @rdname scientometrics_result
+#' @export
+print.scientometrics_result <- function(x, n = 20, ...) {
+  table <- as.data.frame(x)
+  cat(attr(x, "describe")$title, "\n", sep = "")
+  if (identical(attr(x, "describe")$kind, "describe") && "section" %in% names(table)) return(invisible(.bb_print_corpus(x, table)))
+  if ("measure" %in% names(table)) {
+    table <- .bb_shown(table)
+    n <- max(n, nrow(table))
+  }
+  print(.bb_on_screen(utils::head(table, n)), row.names = FALSE, digits = 4)
+  if (nrow(table) > n) {
+    cat(sprintf("... %s more rows; x$%s holds all\n", format(nrow(table) - n, big.mark = ","), names(x)[1L]))
+  }
+  tables <- .bb_further(x)
+  invisible(lapply(names(tables), \(name) {
+    cat(sprintf("\n%s:\n", name))
+    second <- tables[[name]]
+    rows <- nrow(second)
+    if ("measure" %in% names(second)) second <- .bb_shown(second)
+    print(.bb_on_screen(utils::head(second, n)), row.names = FALSE, digits = 4)
+    if (rows > n) cat(sprintf("... %s more rows; x$%s holds all\n", format(rows - n, big.mark = ","), name))
+  }))
+  invisible(x)
+}
+
+# Years, counts and ratios share a column: each is shown at its own precision.
+.bb_shown <- function(table) {
+  shown <- \(v) ifelse(is.na(v), "", formatC(v, digits = 6, format = "fg", big.mark = ","))
+  measured <- setdiff(names(table), c("measure", "percent"))
+  table[measured] <- lapply(table[measured], shown)
+  if ("percent" %in% names(table)) table$percent <- ifelse(is.na(table$percent), "", sprintf("%.1f", table$percent))
+  table
+}
+
+#' @rdname scientometrics_result
+#' @export
+summary.scientometrics_result <- function(object, ...) {
+  about <- attr(object, "describe")
+  tables <- unclass(object)
+  data.frame(result = about$kind, what = about$what, table = names(tables), rows = vapply(tables, nrow, integer(1)),
+             columns = vapply(tables, \(table) paste(names(table), collapse = ", "), character(1)),
+             stringsAsFactors = FALSE, row.names = NULL)
+}
+
+# ---- frequencies ----------------------------------------------------------------
+
+#' The most frequent sources, authors, institutions, countries or keywords
+#'
+#' @description
+#' Counts one field of a bibliometrix data frame and returns the ranked
+#' table, with each entry's share. The counts are those of
+#' `bibliometrix::biblioAnalysis()` (`$Sources`, `$Authors`, `$AuthorsFrac`,
+#' `$Affiliations`, `$Countries`, `$DE`, `$ID`, `$Documents`), read the same
+#' way:
+#'
+#' * an entry is counted once per appearance;
+#' * author and institution names are trimmed, commas are deleted from
+#'   source titles, and in keywords and countries white space, full stops and
+#'   commas become one space;
+#' * keywords and countries are counted over papers with distinct `SR`
+#'   (bibliometrix drops repeated records there); a data frame without `SR`
+#'   is counted as it is;
+#' * a paper with an empty `AU_UN` counts under the institution `"NA"`;
+#' * ties keep the order of `sort()`.
+#'
+#' @param data A bibliometrix data frame, one row per paper.
+#' @param what `"sources"` (`SO`), `"authors"` (`AU`),
+#'   `"institutions"` (`AU_UN`), `"countries"` (`AU1_CO`, the corresponding
+#'   author's country), `"keywords"` (`DE`), `"keywords_plus"` (`ID`) or
+#'   `"document_types"` (`DT`). Default `NULL`: every field the data has, one
+#'   result each, in a `scientometrics_tables`.
+#' @param n How many rows to return, from the top. Default 20; `Inf` for all.
+#' @param column Another column to count instead, read as bibliometrix's
+#'   `tableTag()` reads a field. Default `NULL`.
+#' @param sep The separator inside a field. Default `";"`.
+#' @param span The years to describe: the first and the last, such as
+#'   `c(1980, 2025)`, both included; `NA` leaves an end open, as in
+#'   `c(2000, NA)`. Papers outside it, and papers without a year, are left
+#'   out before anything is counted, so the result is that of the same call
+#'   on those papers alone. Default `NULL`: every paper.
+#' @param every Describe each period of this many years on its own: `10` for
+#'   decades (`1980-1989`, `1990-1999` ...), `5`, or `1` for single years.
+#'   The result is the same table for each period, stacked under a first
+#'   column `period`; papers without a year are left out. Default `NULL`:
+#'   all years together.
+#'
+#' @param remove Values left out of the count: the search terms of the study
+#'   (`learning analytics` in a study of learning analytics) or words too
+#'   general to say anything. A character vector, or a data frame or file
+#'   whose first column holds them. Only a whole value is left out, never
+#'   part of one; capitals and spacing are overlooked. The data is not
+#'   changed, and a message counts what was left out. Default `NULL`:
+#'   nothing.
+#' @param by A second thing to count within: a field (`"countries"`,
+#'   `"keywords"`, ...) or any column of the data (`"year"`, `"type"`,
+#'   `"language"`). `frequencies(data, "sources", by = "year")` gives the
+#'   papers of each of the `n` most frequent sources in each year, as
+#'   [cooccurrence()] returns them, and `plot(type = "marimekko")` draws
+#'   them. Default `NULL`: one thing.
+#' @section Every field:
+#' Without `what`, every field the data has is counted, and the tables come
+#' one under the other in a plain data frame, the field in a first column
+#' `what`. With `what`, the result is for that field alone.
+#'
+#' @section On an analysis:
+#' Given the result of [analysis()] in place of the papers, the function
+#' returns the table the analysis already holds and computes nothing. An
+#' argument that would change the count (`span`, `remove`, `sep` and the
+#' like) is then refused: it is set in [analysis()].
+#'
+#' @return A `scientometrics_result`, a list of data frames. `x$frequencies`, one row per
+#'   entry: `rank` (ties share
+#'   the lowest rank), `name`, `papers` (appearances), `percent_papers` (of
+#'   all papers in `data`), `percent_total` (of all appearances) and
+#'   `cumulative_percent` (of all appearances, down the table). For authors,
+#'   also `papers_fractional` (each paper shared equally among its authors).
+#'   Without `what`, a `scientometrics_tables`: one such result per field, named by the field (`x$keywords`).
+#'
+#' @section Errors:
+#' Raises `scientometrics_bad_input` when `data` is not a data frame with rows, the
+#' column is absent, or `n` is not a whole number of 1 or more.
+#'
+#' @references
+#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
+#' comprehensive science mapping analysis. *Journal of Informetrics*, 11(4),
+#' 959-975. \doi{10.1016/j.joi.2017.08.007}
+#'
+#' @examples
+#' papers <- data.frame(
+#'   AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M"),
+#'   SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A"),
+#'   DE = c("CHATBOT; LEARNING", "CHATBOT", NA, "LEARNING; TUTORING")
+#' )
+#' frequencies(papers)
+#' frequencies(papers, what = "authors")
+#' frequencies(papers, what = "keywords", n = 2)
+#' @seealso [describe()], [thresholds()], [concentration()],
+#'   [trends()]
+#' @export
+frequencies <- function(data, what = NULL, n = 20, column = NULL, sep = ";", span = NULL, every = NULL,
+                       counting = c("corresponding", "fractional", "harmonic", "arithmetic", "first_last",
+                                    "geometric", "position_weighted"),
+                       first_last_weight = 2, position_weights = c(1, 0.8, 0.6, 0.4), remove = NULL, by = NULL) {
+  if (inherits(data, "scientometrics_analysis")) {
+    return(.bb_taken(data, "frequencies", if (missing(what)) NULL else what, match.call(), if (missing(n)) NULL else n))
+  }
+  what <- .bb_what(what, names(.bb_fields))
+  if (!is.null(by)) {
+    # Two things at once: the entries of `what` within each value of `by`.
+    .bb_one_string(by, "by")
+    if (is.null(what)) .bad_input("`by` needs a `what`: frequencies(data, \"sources\", by = \"year\")")
+    if (!is.null(every)) .bad_input("`every` is not used with `by`; `by = \"year\"` counts each year")
+    own <- by %in% names(.bb_fields)
+    # A field (countries, keywords) is cut to its `n` most frequent entries; any other
+    # column (year, type) is kept whole, since its values are few and all of them matter.
+    return(cooccurrence(data, what = what, by = if (own) by else "document_types", n = n, column = column,
+                        by_column = if (own) NULL else by, sep = sep, span = span, remove = remove,
+                        by_n = if (own) n else Inf))
+  }
+  counting <- match.arg(counting)
+  remove <- .bb_remove_list(remove)
+  positive <- \(v) is.numeric(v) && length(v) >= 1L && all(is.finite(v)) && all(v > 0)
+  if (!(positive(first_last_weight) && length(first_last_weight) == 1L)) {
+    .bad_input("`first_last_weight` must be one positive number")
+  }
+  if (!positive(position_weights)) .bad_input("`position_weights` must be positive numbers")
+  data <- .bb_check(data)
+  data <- .bb_span(data, span)
+  if (is.null(what)) {
+    if (!is.null(column)) .bad_input("`column` needs a `what`")
+    return(.bb_every_field(data, sep, remove, "frequencies", \(field, quiet) {
+      # Countries are counted by the method asked for; the other fields have one way of counting here.
+      frequencies(data, what = field, n = n, sep = sep, every = every, remove = quiet,
+                  counting = if (field == "countries" && "AU_CO" %in% names(data)) counting else "corresponding",
+                  first_last_weight = first_last_weight, position_weights = position_weights)
+    }))
+  }
+  if (!is.null(every)) {
+    if (!is.null(remove)) .bb_table(data, what, column, sep, remove, "frequencies")
+    return(.bb_every(data, every, \(piece) frequencies(piece, what = what, n = n, column = column, sep = sep,
+                                                      counting = counting, first_last_weight = first_last_weight,
+                                                      position_weights = position_weights,
+                                                      remove = .bb_remove_quiet(remove))))
+  }
+  .bb_whole(n, "n")
+  .bb_one_string(sep, "sep")
+  if (what == "countries" && counting != "corresponding" && is.null(column)) {
+    return(.bb_fractional_countries(data, n, sep, counting, first_last_weight, position_weights, remove))
+  }
+  .bb_build_top(.bb_table(data, what, column, sep, remove, "frequencies"), nrow(data), what, column, n)
+}
+
+.bb_build_top <- function(counted, n_papers, what, column, n) {
+  total <- sum(counted$papers)
+  table <- data.frame(rank = rank(-counted$papers, ties.method = "min"),
+                      name = counted$name,
+                      papers = counted$papers,
+                      percent_papers = 100 * counted$papers / n_papers,
+                      percent_total = 100 * counted$papers / total,
+                      cumulative_percent = 100 * cumsum(counted$papers) / total,
+                      stringsAsFactors = FALSE)
+  if (what == "authors" && is.null(column)) {
+    table$papers_fractional <- as.vector(rowsum(counted$share, counted$code, reorder = TRUE))
+  }
+  shown <- utils::head(table, n)
+  .bb_result(shown, "top", what,
+             sprintf("Top %s: %s of %s, %s appearances in %s papers", .bb_label(what, column),
+                     format(nrow(shown), big.mark = ","), format(nrow(table), big.mark = ","),
+                     format(total, big.mark = ","), format(n_papers, big.mark = ",")))
+}
+
+# ---- thresholds ----------------------------------------------------------
+
+#' How many sources, authors or keywords have at least n papers
+#'
+#' @description
+#' For each threshold, counts the entries with that many papers or more, and
+#' the share of all entries and of all appearances they hold: how many
+#' journals published 10 papers or more, and what part of the corpus those
+#' journals carry. Counted as [frequencies()] counts.
+#'
+#' @inheritParams frequencies
+#' @param min_papers The thresholds: whole numbers of 1 or more. Default
+#'   `c(1, 2, 5, 10, 20, 50, 100)`.
+#'
+#' @param remove Values left out of the count: the search terms of the study
+#'   (`learning analytics` in a study of learning analytics) or words too
+#'   general to say anything. A character vector, or a data frame or file
+#'   whose first column holds them. Only a whole value is left out, never
+#'   part of one; capitals and spacing are overlooked. The data is not
+#'   changed, and a message counts what was left out. Default `NULL`:
+#'   nothing.
+#' @section Every field:
+#' Without `what`, every field the data has is counted, and the tables come
+#' one under the other in a plain data frame, the field in a first column
+#' `what`. With `what`, the result is for that field alone.
+#'
+#' @section On an analysis:
+#' Given the result of [analysis()] in place of the papers, the function
+#' returns the table the analysis already holds and computes nothing. An
+#' argument that would change the count (`span`, `remove`, `sep` and the
+#' like) is then refused: it is set in [analysis()].
+#'
+#' @return A `scientometrics_result`, a list of data frames. `x$thresholds`, one row per
+#'   threshold: `min_papers`,
+#'   `entries` (entries with at least that many papers), `percent_entries`
+#'   (of all entries), `papers` (their appearances) and `percent_total` (of
+#'   all appearances).
+#'
+#' @section Errors:
+#' Raises `scientometrics_bad_input` for a bad `data`, column or `min_papers`.
+#'
+#' @examples
+#' papers <- data.frame(
+#'   SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A", "JOURNAL C")
+#' )
+#' thresholds(papers, min_papers = c(1, 2, 3))
+#' @seealso [frequencies()], [concentration()]
+#' @export
+thresholds <- function(data, what = NULL,
+                             min_papers = c(1, 2, 5, 10, 20, 50, 100), column = NULL, sep = ";", span = NULL,
+                             every = NULL, remove = NULL) {
+  if (inherits(data, "scientometrics_analysis")) {
+    return(.bb_taken(data, "thresholds", if (missing(what)) NULL else what, match.call()))
+  }
+  what <- .bb_what(what, names(.bb_fields))
+  remove <- .bb_remove_list(remove)
+  data <- .bb_check(data)
+  data <- .bb_span(data, span)
+  if (is.null(what)) {
+    if (!is.null(column)) .bad_input("`column` needs a `what`")
+    return(.bb_every_field(data, sep, remove, "thresholds", \(field, quiet) {
+      thresholds(data, what = field, min_papers = min_papers, sep = sep, every = every, remove = quiet)
+    }))
+  }
+  if (!is.null(every)) {
+    if (!is.null(remove)) .bb_table(data, what, column, sep, remove, "thresholds")
+    return(.bb_every(data, every, \(piece) thresholds(piece, what = what, min_papers = min_papers, column = column,
+                                                            sep = sep, remove = .bb_remove_quiet(remove))))
+  }
+  .bb_one_string(sep, "sep")
+  .bb_check_thresholds(min_papers)
+  .bb_build_threshold(.bb_table(data, what, column, sep, remove, "thresholds"), what, column, min_papers)
+}
+
+.bb_build_threshold <- function(counted, what, column, min_papers) {
+  thresholds <- sort(unique(min_papers))
+  ascending <- as.numeric(rev(counted$papers))
+  below <- findInterval(thresholds - 0.5, ascending)
+  held <- sum(ascending) - c(0, cumsum(ascending))[below + 1L]
+  table <- data.frame(min_papers = thresholds,
+                      entries = length(ascending) - below,
+                      percent_entries = 100 * (length(ascending) - below) / length(ascending),
+                      papers = held,
+                      percent_total = 100 * held / sum(ascending))
+  .bb_result(table, "threshold", what,
+             sprintf("%s with at least n papers: %s entries, %s appearances", .bb_sentence(.bb_label(what, column)),
+                     format(length(ascending), big.mark = ","), format(sum(ascending), big.mark = ",")))
+}
+
+.bb_sentence <- function(text) paste0(toupper(substr(text, 1L, 1L)), substr(text, 2L, nchar(text)))
+
+# ---- concentration ----------------------------------------------------------
+
+#' How concentrated the papers are among sources, authors or keywords
+#'
+#' @description
+#' Measures how unevenly the appearances are spread over the entries of one
+#' field, counted as [frequencies()] counts:
+#'
+#' * `gini`: the Gini coefficient, 0 when every entry has the same number of
+#'   papers, near 1 when a few hold nearly all;
+#' * `hhi`: the Herfindahl-Hirschman index, the sum of squared shares;
+#' * `effective_entries`: `1 / hhi`, the number of equal-sized entries that
+#'   would be as concentrated;
+#' * `top_<p>_percent_share`: the percentage of appearances held by the top
+#'   `p` percent of entries (at least one entry);
+#' * `entries_for_half`: the fewest entries that hold half the appearances,
+#'   and `percent_entries_for_half`, those as a percentage of all entries.
+#'
+#' With `boot` above 0, papers are resampled with replacement that many
+#' times and `hhi`, `effective_entries` and `entries_for_half` get a
+#' percentile interval. The other measures count the entries, and a resample
+#' loses the entries with few papers, so its values are biased and no
+#' interval is given for them. A corpus that is the whole population needs
+#' no interval, so the default is none.
+#'
+#' @inheritParams frequencies
+#' @param top The top shares to report, as proportions of entries. Default
+#'   `c(0.01, 0.05, 0.10)`.
+#' @param boot Bootstrap draws for the intervals. Default 0, no intervals.
+#' @param conf_level Level of the intervals. Default 0.95.
+#' @param cores Processes to run the draws on. Default 1. The result does not
+#'   depend on it. Windows runs on one.
+#' @param seed A whole number to make the draws repeatable. Default `NULL`.
+#'
+#' @param remove Values left out of the count: the search terms of the study
+#'   (`learning analytics` in a study of learning analytics) or words too
+#'   general to say anything. A character vector, or a data frame or file
+#'   whose first column holds them. Only a whole value is left out, never
+#'   part of one; capitals and spacing are overlooked. The data is not
+#'   changed, and a message counts what was left out. Default `NULL`:
+#'   nothing.
+#' @section Every field:
+#' Without `what`, every field the data has is counted, and the tables come
+#' one under the other in a plain data frame, the field in a first column
+#' `what`. With `what`, the result is for that field alone.
+#'
+#' @section On an analysis:
+#' Given the result of [analysis()] in place of the papers, the function
+#' returns the table the analysis already holds and computes nothing. An
+#' argument that would change the count (`span`, `remove`, `sep` and the
+#' like) is then refused: it is set in [analysis()].
+#'
+#' @return A `scientometrics_result`, a list of data frames. `x$concentration`, one row per
+#'   measure: `measure`, `value`, `conf_low` and `conf_high` (`NA` without `boot`, and for the
+#'   measures that get no interval).
+#'
+#' @section Errors:
+#' Raises `scientometrics_bad_input` for a bad `data`, column, `top`, `boot`,
+#' `conf_level`, `cores` or `seed`. Warns `scientometrics_serial` when `cores` is
+#' above 1 on Windows.
+#'
+#' @references
+#' Gini, C. (1912). *Variabilita e mutabilita*. Tipografia di Paolo Cuppini.
+#'
+#' Hirschman, A. O. (1964). The paternity of an index. *The American
+#' Economic Review*, 54(5), 761-762.
+#'
+#' Lorenz, M. O. (1905). Methods of measuring the concentration of wealth.
+#' *Publications of the American Statistical Association*, 9(70), 209-219.
+#' \doi{10.2307/2276207}
+#'
+#' @examples
+#' papers <- data.frame(
+#'   SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A", "JOURNAL C")
+#' )
+#' concentration(papers)
+#' concentration(papers, boot = 50, seed = 1)
+#' @seealso [frequencies()], [thresholds()], [dominance_factor()]
+#' @export
+concentration <- function(data, what = NULL,
+                             top = c(0.01, 0.05, 0.10), boot = 0, conf_level = 0.95, cores = 1, seed = NULL,
+                             column = NULL, sep = ";", span = NULL, every = NULL, remove = NULL) {
+  if (inherits(data, "scientometrics_analysis")) {
+    return(.bb_taken(data, "concentration", if (missing(what)) NULL else what, match.call()))
+  }
+  what <- .bb_what(what, names(.bb_fields))
+  remove <- .bb_remove_list(remove)
+  data <- .bb_check(data)
+  data <- .bb_span(data, span)
+  if (is.null(what)) {
+    if (!is.null(column)) .bad_input("`column` needs a `what`")
+    return(.bb_every_field(data, sep, remove, "concentration", \(field, quiet) {
+      concentration(data, what = field, top = top, boot = boot, conf_level = conf_level, cores = cores, seed = seed,
+                    sep = sep, every = every, remove = quiet)
+    }))
+  }
+  if (!is.null(every)) {
+    if (!is.null(remove)) .bb_table(data, what, column, sep, remove, "concentration")
+    return(.bb_every(data, every, \(piece) concentration(piece, what = what, top = top, boot = boot, conf_level = conf_level,
+                                                            cores = cores, seed = seed, column = column, sep = sep,
+                                                            remove = .bb_remove_quiet(remove))))
+  }
+  .bb_one_string(sep, "sep")
+  .bb_check_top(top)
+  .bb_whole(boot, "boot", least = 0)
+  .bb_whole(cores, "cores")
+  if (!(is.numeric(conf_level) && length(conf_level) == 1L && !is.na(conf_level) && conf_level > 0 && conf_level < 1)) {
+    .bad_input("`conf_level` must be one number between 0 and 1")
+  }
+  if (!is.null(seed)) .bb_whole(seed, "seed", least = 0)
+  .bb_build_dominance(.bb_table(data, what, column, sep, remove, "concentration"), nrow(data), what, column, top, boot,
+                      conf_level, cores, seed)
+}
+
+.bb_build_dominance <- function(counted, n_papers, what, column, top, boot = 0, conf_level = 0.95, cores = 1,
+                                seed = NULL) {
+  top <- sort(unique(top))
+  value <- .bb_concentration(counted$papers, top)
+  table <- data.frame(measure = names(value), value = unname(value), conf_low = NA_real_, conf_high = NA_real_,
+                      stringsAsFactors = FALSE)
+  if (boot > 0) {
+    # The papers resampled are the papers counted: a repeated record is not a second paper.
+    population <- length(counted$frame)
+    at <- match(counted$row, counted$frame)
+    one <- \() {
+      weight <- tabulate(sample.int(population, population, replace = TRUE), nbins = population)
+      drawn <- .bb_sum_by(weight[at], counted$code, length(counted$papers))
+      .bb_concentration(drawn[drawn > 0], top)
+    }
+    draws <- do.call(rbind, .bb_boot(boot, one, cores, seed))
+    # A draw of papers that name no entry has no concentration to measure.
+    defined <- stats::complete.cases(draws)
+    if (!all(defined)) {
+      warning(warningCondition(sprintf("%d of %d bootstrap draws held no entry and are left out of the intervals",
+                                       sum(!defined), boot), class = "scientometrics_boot_undefined", call = NULL))
+    }
+    draws <- draws[defined, , drop = FALSE]
+    tail <- (1 - conf_level) / 2
+    # Only the measures that do not count the entries: a resample loses the
+    # entries with few papers, so the others come out biased.
+    resampled <- table$measure %in% c("hhi", "effective_entries", "entries_for_half")
+    if (nrow(draws) > 0L) {
+      table$conf_low[resampled] <- apply(draws[, resampled, drop = FALSE], 2L, stats::quantile, probs = tail,
+                                         names = FALSE)
+      table$conf_high[resampled] <- apply(draws[, resampled, drop = FALSE], 2L, stats::quantile, probs = 1 - tail,
+                                          names = FALSE)
+    }
+  }
+  .bb_result(table, "dominance", what,
+             sprintf("Concentration of %s: %s entries, %s appearances%s", .bb_label(what, column),
+                     format(length(counted$papers), big.mark = ","), format(sum(counted$papers), big.mark = ","),
+                     if (boot > 0) sprintf("; %g%% intervals from %d draws", 100 * conf_level, boot) else ""),
+             extra = list(curve = .bb_lorenz(counted$papers)))
+}
+
+# The concentration measures of a vector of counts.
+.bb_concentration <- function(papers, top) {
+  # As doubles: entries * papers passes the integer range on a large corpus.
+  descending <- as.numeric(sort(papers, decreasing = TRUE))
+  entries <- length(descending)
+  measures <- c("entries", "papers", "gini", "hhi", "effective_entries",
+                sprintf("top_%s_percent_share", format(100 * top, trim = TRUE)),
+                "entries_for_half", "percent_entries_for_half")
+  # Without an entry there is nothing to be concentrated: only the two counts are defined.
+  if (entries == 0L) {
+    return(stats::setNames(c(0, 0, rep(NA_real_, length(measures) - 2L)), measures))
+  }
+  total <- sum(descending)
+  share <- descending / total
+  position <- seq_len(entries)
+  # Gini from the ordered counts: sum((2i - n - 1) x_i) / (n sum(x)), x ascending.
+  gini <- sum((entries + 1 - 2 * position) * descending) / (entries * total)
+  hhi <- sum(share^2)
+  held <- cumsum(descending)
+  top_count <- pmax(1, ceiling(top * entries))
+  for_half <- which(held >= total / 2)[1L]
+  values <- c(entries, total, gini, hhi, 1 / hhi, 100 * held[top_count] / total, for_half, 100 * for_half / entries)
+  stats::setNames(values, measures)
+}
+
+# The Lorenz curve of the counts, at 200 points at most.
+.bb_lorenz <- function(papers) {
+  ascending <- as.numeric(sort(papers))
+  at <- unique(round(seq(1, length(ascending), length.out = min(length(ascending), 200L))))
+  data.frame(entries_share = c(0, 100 * at / length(ascending)),
+             papers_share = c(0, 100 * cumsum(ascending)[at] / sum(ascending)))
+}
+
+# `one()` run `reps` times, each on its own L'Ecuyer stream, so the draws are
+# the same on one process or several. The caller's generator is put back.
+.bb_boot <- function(reps, one, cores, seed) {
+  if (is.null(seed)) seed <- sample.int(.Machine$integer.max, 1L)
+  had_seed <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
+  old_seed <- if (had_seed) get(".Random.seed", envir = globalenv(), inherits = FALSE)
+  old_kind <- RNGkind()
+  on.exit({
+    do.call(RNGkind, as.list(old_kind))
+    if (had_seed) assign(".Random.seed", old_seed, envir = globalenv()) else rm(".Random.seed", envir = globalenv())
+  }, add = TRUE, after = FALSE)
+  set.seed(seed, kind = "L'Ecuyer-CMRG")
+  first <- get(".Random.seed", envir = globalenv(), inherits = FALSE)
+  streams <- Reduce(\(stream, i) parallel::nextRNGStream(stream), seq_len(reps - 1L), first, accumulate = TRUE)
+  run <- \(stream) {
+    assign(".Random.seed", stream, envir = globalenv())
+    one()
+  }
+  if (cores > 1 && identical(.Platform$OS.type, "windows")) {
+    warning(warningCondition("`cores` above 1 is not available on Windows; the draws run on one process",
+                             class = "scientometrics_serial", call = NULL))
+    cores <- 1
+  }
+  if (cores == 1) return(lapply(streams, run))
+  draws <- parallel::mclapply(streams, run, mc.cores = cores, mc.set.seed = FALSE)
+  .bb_delivered(draws)
+  failed <- vapply(draws, inherits, logical(1), what = "try-error")
+  if (any(failed)) {
+    stop(errorCondition(sprintf("%d of %d bootstrap draws failed: %s", sum(failed), reps,
+                                conditionMessage(attr(draws[[which(failed)[1L]]], "condition"))),
+                        class = "scientometrics_boot_failed", call = NULL))
+  }
+  draws
+}
+
+# ---- dominance_factor ---------------------------------------------------
+
+#' Authors' dominance factor
+#'
+#' @description
+#' For each author who is first author of a multi-authored paper, the
+#' dominance factor of Kumar and Kumar (2008): the multi-authored papers the
+#' author leads, over all the author's multi-authored papers. The table is
+#' that of `bibliometrix::dominance()`: the `n` such authors with most
+#' papers, ordered by dominance factor.
+#'
+#' @inheritParams frequencies
+#' @param n How many authors, taken by number of papers. Default 10.
+#'
+#' @param remove Values left out of the count: the search terms of the study
+#'   (`learning analytics` in a study of learning analytics) or words too
+#'   general to say anything. A character vector, or a data frame or file
+#'   whose first column holds them. Only a whole value is left out, never
+#'   part of one; capitals and spacing are overlooked. The data is not
+#'   changed, and a message counts what was left out. Default `NULL`:
+#'   nothing.
+#' @section On an analysis:
+#' Given the result of [analysis()] in place of the papers, the function
+#' returns the table the analysis already holds and computes nothing. An
+#' argument that would change the count (`span`, `remove`, `sep` and the
+#' like) is then refused: it is set in [analysis()].
+#'
+#' @return A `scientometrics_result`, a list of data frames. `x$dominance_factor`, one row
+#'   per author: `author`,
+#'   `dominance_factor`, `papers`, `single_authored`, `multi_authored`,
+#'   `first_authored` (multi-authored papers as first author),
+#'   `rank_papers` and `rank_dominance`.
+#'
+#' @section Errors:
+#' Raises `scientometrics_bad_input` for a bad `data`, a missing `AU` or a bad `n`.
+#' Unlike bibliometrix, a paper without authors does not turn the
+#' single-authored counts into `NA`, and asking for more authors than there
+#' are returns those there are.
+#'
+#' @references
+#' Kumar, S., & Kumar, S. (2008). Collaboration in research productivity in
+#' oil seed research institutes of India. In *Proceedings of the Fourth
+#' International Conference on Webometrics, Informetrics and Scientometrics*.
+#'
+#' @examples
+#' papers <- data.frame(AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M"))
+#' dominance_factor(papers)
+#' @seealso [frequencies()], [concentration()]
+#' @export
+dominance_factor <- function(data, n = 10, sep = ";", span = NULL, every = NULL, remove = NULL) {
+  if (inherits(data, "scientometrics_analysis")) {
+    return(.bb_taken(data, "dominance_factor", NULL, match.call(), alone = "dominance_factor"))
+  }
+  remove <- .bb_remove_list(remove)
+  data <- .bb_check(data)
+  data <- .bb_span(data, span)
+  if (!is.null(every)) {
+    if (!is.null(remove)) .bb_table(data, "authors", NULL, sep, remove, "dominance_factor")
+    return(.bb_every(data, every, \(piece) dominance_factor(piece, n = n, sep = sep,
+                                                                   remove = .bb_remove_quiet(remove))))
+  }
+  .bb_whole(n, "n")
+  .bb_one_string(sep, "sep")
+  counted <- .bb_table(data, "authors", NULL, sep, remove, "dominance_factor")
+  multi <- counted$per_paper > 1L
+  first <- counted$first
+  leads <- .bb_count(first[multi & !is.na(first)])
+  author <- sort(leads$name)
+  first_authored <- leads$papers[match(author, leads$name)]
+  single <- tabulate(match(first[!multi & !is.na(first)], author), nbins = length(author))
+  papers <- counted$papers[match(author, counted$name)]
+  table <- data.frame(author = author, dominance_factor = first_authored / (papers - single), papers = papers,
+                      single_authored = single, multi_authored = papers - single, first_authored = first_authored,
+                      stringsAsFactors = FALSE)
+  table <- utils::head(table[order(-table$papers, method = "radix"), ], n)
+  table$rank_papers <- rank(-table$papers, ties.method = "min")
+  table <- table[order(-table$dominance_factor, method = "radix"), ]
+  table$rank_dominance <- rank(-table$dominance_factor, ties.method = "min")
+  .bb_result(table, "dominance_factor", "authors",
+             sprintf("Dominance factor of the %d first authors with most papers", nrow(table)))
+}
+
+# ---- trends --------------------------------------------------------------
+
+#' Papers per year, in all or for the most frequent entries
+#'
+#' @description
+#' `what = "documents"` gives the annual production, as bibliometrix's
+#' `summary()` reports it. Any other `what` gives, for its `n` most frequent
+#' entries (as [frequencies()] ranks them), their appearances in each year
+#' and the share of that year's papers.
+#'
+#' @inheritParams frequencies
+#' @param what `"documents"` (default) or a field of [frequencies()].
+#' @param n How many entries to follow. Default 10. Not used for
+#'   `"documents"`.
+#' @param counting How countries are counted (`what = "countries"`).
+#'   `"corresponding"` (default, as bibliometrix): a paper counts once, for
+#'   its corresponding author's country. Every other value shares each paper,
+#'   which counts 1, among the entries of `country` (one per author, in their
+#'   order), so `papers` is a sum of shares: `"fractional"` equally (a paper
+#'   by one author in Switzerland and two in Germany gives 1/3 and 2/3);
+#'   `"harmonic"` by 1/position; `"arithmetic"` by weights falling linearly
+#'   with position; `"first_last"` with `first_last_weight` for the first and
+#'   the last author and 1 for the others; `"geometric"` halving with each
+#'   position; `"position_weighted"` by `position_weights`. The weights are
+#'   those of `crisstats::compute_fractional_counts()`.
+#' @param first_last_weight The weight of the first and of the last author
+#'   under `counting = "first_last"`. Default 2.
+#' @param position_weights The weights of positions 1, 2, 3, ... under
+#'   `counting = "position_weighted"`; the last weight serves every later
+#'   position. Default `c(1, 0.8, 0.6, 0.4)`.
+#' @param year The publication-year column. Default `"PY"`.
+#'
+#' @param remove Values left out of the count: the search terms of the study
+#'   (`learning analytics` in a study of learning analytics) or words too
+#'   general to say anything. A character vector, or a data frame or file
+#'   whose first column holds them. Only a whole value is left out, never
+#'   part of one; capitals and spacing are overlooked. The data is not
+#'   changed, and a message counts what was left out. Default `NULL`:
+#'   nothing.
+#' @section On an analysis:
+#' Given the result of [analysis()] in place of the papers, the function
+#' returns the table the analysis already holds and computes nothing. An
+#' argument that would change the count (`span`, `remove`, `sep` and the
+#' like) is then refused: it is set in [analysis()].
+#'
+#' @return A `scientometrics_result`, a list of data frames. `x$trends`, one row per year
+#'   and entry, every year
+#'   from the first to the last for each entry: `year`, `name`
+#'   (`"documents"` for the annual production), `papers`, `percent` (of
+#'   all papers with a year for `"documents"`, of that year's papers
+#'   otherwise), `rank` (the entry's place among the followed entries in
+#'   that year, `NA` without papers) and `citations_per_paper` (mean
+#'   citations of those papers; `NA` without `TC`).
+#'
+#' @section Errors:
+#' Raises `scientometrics_bad_input` for a bad `data`, column, `n` or `year`
+#' column. A message counts the papers without a year, which are left out.
+#'
+#' @examples
+#' papers <- data.frame(
+#'   SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A"),
+#'   PY = c(2020, 2020, 2021, 2022)
+#' )
+#' trends(papers)
+#' trends(papers, what = "sources", n = 2)
+#' @seealso [frequencies()], [describe()]
+#' @export
+trends <- function(data,
+                         what = c("documents", "sources", "authors", "institutions", "countries", "keywords",
+                                  "keywords_plus", "document_types"),
+                         n = 10, year = "PY", column = NULL, sep = ";", span = NULL, remove = NULL) {
+  if (inherits(data, "scientometrics_analysis")) {
+    return(.bb_taken(data, "trends", if (missing(what) || identical(what, "documents")) NULL else what, match.call(),
+                     alone = "production"))
+  }
+  what <- match.arg(what)
+  remove <- .bb_remove_list(remove)
+  if (what == "documents" && !is.null(remove)) .bad_input("`remove` needs a `what` that has entries, such as \"keywords\"")
+  data <- .bb_check(data)
+  data <- .bb_span(data, span, year)
+  .bb_whole(n, "n")
+  .bb_one_string(sep, "sep")
+  .bb_needs(data, year)
+  years <- .bb_number(data[[year]])
+  if (all(is.na(years))) .bad_input(sprintf("`%s` holds no year", year))
+  if (anyNA(years)) message(sprintf("trends: %d papers without a year are left out", sum(is.na(years))))
+  counted <- if (what == "documents") NULL else .bb_table(data, what, column, sep, remove, "trends")
+  .bb_build_trend(counted, years, what, column, n, if ("TC" %in% names(data)) .bb_number(data$TC))
+}
+
+.bb_build_trend <- function(counted, years, what, column, n, citations = NULL) {
+  dated <- !is.na(years)
+  # One row per entry and year: sized before anything is made, and as doubles,
+  # since the product passes the integer range.
+  followed <- if (what == "documents") 1 else min(n, length(counted$name))
+  rows <- followed * (max(years[dated]) - min(years[dated]) + 1)
+  if (rows > 2e7) {
+    .bad_input(sprintf("%s entries over %s years would give %s rows; lower `n` or narrow `span`",
+                       format(followed, big.mark = ","),
+                       format(max(years[dated]) - min(years[dated]) + 1, big.mark = ","),
+                       format(rows, big.mark = ",")))
+  }
+  span <- seq(min(years[dated]), max(years[dated]))
+  per_year <- tabulate(match(years[dated], span), nbins = length(span))
+  if (what == "documents") {
+    cited <- if (is.null(citations)) rep(NA_real_, length(span)) else {
+      .bb_sum_by(citations[dated], match(years[dated], span), length(span)) / per_year
+    }
+    table <- data.frame(year = span, name = "documents", papers = per_year,
+                        percent = 100 * per_year / sum(per_year), rank = 1L, citations_per_paper = cited,
+                        stringsAsFactors = FALSE)
+    table <- table[table$papers > 0, ]
+    return(.bb_result(table, "trend", what,
+                      sprintf("Annual production: %s papers, %d to %d", format(sum(per_year), big.mark = ","),
+                              min(span), max(span))))
+  }
+  kept <- counted$code <= followed & dated[counted$row]
+  cell <- (counted$code[kept] - 1L) * length(span) + match(years[counted$row[kept]], span)
+  papers <- tabulate(cell, nbins = followed * length(span))
+  table <- data.frame(year = rep(span, times = followed),
+                      name = rep(counted$name[seq_len(followed)], each = length(span)),
+                      papers = papers,
+                      percent = 100 * papers / rep(per_year, times = followed),
+                      stringsAsFactors = FALSE)
+  table$percent[is.nan(table$percent)] <- 0
+  # The place among the followed entries in that year; none for a year without papers.
+  table$rank <- as.integer(stats::ave(-table$papers, table$year, FUN = \(v) rank(v, ties.method = "min")))
+  table$rank[table$papers == 0L] <- NA_integer_
+  table$citations_per_paper <- if (is.null(citations)) NA_real_ else {
+    .bb_sum_by(citations[counted$row[kept]], cell, followed * length(span)) / papers
+  }
+  table$citations_per_paper[table$papers == 0L] <- NA_real_
+  .bb_result(table, "trend", what,
+             sprintf("The %d most frequent %s by year, %d to %d", followed, .bb_label(what, column),
+                     min(span), max(span)))
+}
+
+# ---- cited --------------------------------------------------------------
+
+#' The most cited papers
+#'
+#' @description
+#' The papers ordered by citations, with citations per year and citations
+#' normalised by the mean of the paper's year: the table
+#' `bibliometrix::biblioAnalysis()` returns as `$MostCitedPapers`.
+#'
+#' @inheritParams frequencies
+#' @param n How many papers. Default 20; `Inf` for all.
+#' @param current_year The year citations per year are counted to. Default:
+#'   this year, as bibliometrix does.
+#'
+#' @section On an analysis:
+#' Given the result of [analysis()] in place of the papers, the function
+#' returns the table the analysis already holds and computes nothing. An
+#' argument that would change the count (`span`, `remove`, `sep` and the
+#' like) is then refused: it is set in [analysis()].
+#'
+#' @return A `scientometrics_result`, a list of data frames. `x$cited`, one row per paper:
+#'   `paper` (`SR`),
+#'   `doi`, `citations`, `citations_per_year`
+#'   (`citations / (current_year - PY + 1)`) and `normalized_citations`
+#'   (`citations` over the mean citations of the papers of the same year).
+#'
+#' @section Errors:
+#' Raises `scientometrics_bad_input` for a bad `data` or `n`, or when `SR`, `TC`
+#' or `PY` is absent.
+#'
+#' @examples
+#' papers <- data.frame(
+#'   SR = c("KIM J, 2020, J A", "LEE A, 2020, J A", "CHO M, 2021, J B"),
+#'   DI = c("10.1/a", NA, "10.1/c"),
+#'   TC = c(30, 10, 4),
+#'   PY = c(2020, 2020, 2021)
+#' )
+#' cited(papers, current_year = 2026)
+#' @seealso [frequencies()], [describe()]
+#' @export
+cited <- function(data, n = 20, current_year = as.numeric(format(Sys.Date(), "%Y")), span = NULL,
+                         every = NULL) {
+  if (inherits(data, "scientometrics_analysis")) return(.bb_taken(data, "cited", NULL, match.call(), alone = "cited"))
+  data <- .bb_check(data)
+  data <- .bb_span(data, span)
+  if (!is.null(every)) return(.bb_every(data, every, \(piece) cited(piece, n = n, current_year = current_year)))
+  .bb_whole(n, "n")
+  .bb_whole(current_year, "current_year")
+  .bb_needs(data, c("SR", "TC", "PY"))
+  citations <- .bb_number(data$TC)
+  years <- .bb_number(data$PY)
+  # A paper without a year is compared with the other papers without one.
+  year_mean <- stats::ave(citations, match(years, unique(years)), FUN = mean)
+  table <- data.frame(paper = as.character(data$SR),
+                      doi = if ("DI" %in% names(data)) as.character(data$DI) else "",
+                      citations = citations,
+                      citations_per_year = citations / .bb_age(years, current_year, "cited"),
+                      normalized_citations = citations / year_mean,
+                      stringsAsFactors = FALSE)
+  table <- utils::head(table[order(-table$citations, method = "radix"), ], n)
+  .bb_result(table, "cited", "papers",
+             sprintf("Most cited papers: %s of %s", format(nrow(table), big.mark = ","),
+                     format(nrow(data), big.mark = ",")))
+}
+
+# ---- countries ----------------------------------------------------------
+
+#' Corresponding authors' countries, with single- and multiple-country papers
+#'
+#' @description
+#' The countries of the corresponding authors, each with its single-country
+#' (`scp`) and multiple-country (`mcp`) papers and its citations: the tables
+#' bibliometrix's `summary()` returns as `$MostProdCountries` and
+#' `$TCperCountries`, in one.
+#'
+#' The two columns are split on `;`, as bibliometrix splits them.
+#'
+#' @inheritParams frequencies
+#' @param n How many countries. Default 20; `Inf` for all.
+#'
+#' @section On an analysis:
+#' Given the result of [analysis()] in place of the papers, the function
+#' returns the table the analysis already holds and computes nothing. An
+#' argument that would change the count (`span`, `remove`, `sep` and the
+#' like) is then refused: it is set in [analysis()].
+#'
+#' @return A `scientometrics_result`, a list of data frames. `x$countries`, one row per
+#'   country, most papers
+#'   first: `rank`, `country`, `papers`, `share` (of the papers with a
+#'   country, a proportion as bibliometrix reports it), `percent`, `scp`,
+#'   `mcp`, `mcp_ratio`, and, when `data` has `TC`, `citations` and
+#'   `citations_per_paper`.
+#'   `plot(x, type = "map")` draws the countries on a world map; [plot_map()]
+#'   does the same from the papers, and adds the links between countries.
+#'
+#' @section Errors:
+#' Raises `scientometrics_bad_input` for a bad `data` or `n`, or when `AU1_CO` or
+#' `AU_CO` is absent (`bibliometrix::metaTagExtraction()` adds them).
+#'
+#' @examples
+#' papers <- data.frame(
+#'   AU1_CO = c("FINLAND", "FINLAND", "SPAIN", "FINLAND"),
+#'   AU_CO = c("FINLAND", "FINLAND;SPAIN", "SPAIN", "FINLAND;FINLAND"),
+#'   TC = c(10, 4, 2, 0)
+#' )
+#' countries(papers)
+#' @seealso [frequencies()], [describe()]
+#' @export
+countries <- function(data, n = 20, span = NULL, every = NULL) {
+  if (inherits(data, "scientometrics_analysis")) return(.bb_taken(data, "countries", NULL, match.call(), alone = "countries"))
+  data <- .bb_check(data)
+  data <- .bb_span(data, span)
+  if (!is.null(every)) return(.bb_every(data, every, \(piece) countries(piece, n = n)))
+  .bb_whole(n, "n")
+  .bb_needs(data, c("AU1_CO", "AU_CO"))
+  counted <- .bb_table(data, "countries", NULL, ";")
+  collaborating <- as.character(data$AU_CO)
+  first <- as.character(data$AU1_CO)
+  one_country <- !is.na(collaborating) & vapply(strsplit(collaborating, ";"), \(co) length(unique(co)) == 1L, logical(1))
+  scp <- tabulate(match(first[one_country], counted$name), nbins = length(counted$name))
+  table <- data.frame(rank = rank(-counted$papers, ties.method = "min"),
+                      country = counted$name,
+                      papers = counted$papers,
+                      share = counted$papers / sum(counted$papers),
+                      percent = 100 * counted$papers / sum(counted$papers),
+                      scp = scp,
+                      mcp = counted$papers - scp,
+                      mcp_ratio = (counted$papers - scp) / counted$papers,
+                      stringsAsFactors = FALSE)
+  if ("TC" %in% names(data)) {
+    known <- !is.na(first)
+    cited <- rowsum(.bb_number(data$TC)[known], first[known], reorder = TRUE)
+    size <- rowsum(rep(1, sum(known)), first[known], reorder = TRUE)
+    at <- match(table$country, rownames(cited))
+    table$citations <- cited[at, 1L]
+    table$citations_per_paper <- cited[at, 1L] / size[at, 1L]
+  }
+  shown <- utils::head(table, n)
+  .bb_result(shown, "countries", "countries",
+             sprintf("Corresponding authors' countries: %d of %d", nrow(shown), nrow(table)))
+}
+
+# ---- overview -----------------------------------------------------------
+
+#' Describe a corpus, or the entries of one of its fields
+#'
+#' @description
+#' `describe(data)` summarises the corpus: how large and how recent it is,
+#' who writes it and with whom, how it is cited, and how complete the data
+#' is. `describe(data, "sources")` describes the venues instead, one row
+#' each: their papers, the years they are active, their authors and their
+#' citations. The same for `"authors"`, `"institutions"`, `"countries"`,
+#' `"keywords"` and `"document_types"`, or for any column with `column`.
+#'
+#' @details
+#' The corpus is described in sections. *Corpus*: papers, the first, last,
+#' median and peak year, sources and types. *Growth*: papers per year, the
+#' fitted growth and the doubling time ([growth()]). *Authors*: authors,
+#' the size of teams, single-authored papers, and the authors with one
+#' paper only. *Collaboration*: countries, and the papers written from
+#' several. *Content*: keywords, and the papers without any. *Citations*:
+#' the mean and the median, the uncited, the h-index of the corpus, and the
+#' citations the most cited tenth of the papers hold. *Completeness*: the
+#' papers that have each field, since a count is only as good as its field
+#' is full.
+#'
+#' The entries of a field are described by what a paper carries: an entry's
+#' papers are those that name it, and its years, authors and citations are
+#' those of these papers. A paper with several entries counts for each.
+#'
+#' @inheritParams frequencies
+#' @param what `NULL` (default) for the corpus, or the field whose entries
+#'   are described: `"sources"`, `"authors"`, `"institutions"`,
+#'   `"countries"`, `"keywords"`, `"keywords_plus"`, `"document_types"`.
+#' @param n The entries described, most papers first. Default 20.
+#' @param current_year The year ages and citations per year are counted to.
+#'   Default: this year.
+#' @param references Count the distinct cited references? Default `TRUE`. It
+#'   is the slow part on a large corpus.
+#'
+#' @section On an analysis:
+#' Given the result of [analysis()] in place of the papers, the function
+#' returns the table the analysis already holds and computes nothing. An
+#' argument that would change the count (`span`, `remove`, `sep` and the
+#' like) is then refused: it is set in [analysis()].
+#'
+#' @return A `scientometrics_result`, a list of data frames. For the corpus,
+#'   `x$description`, one row per measure: `section`, `measure`, `value` and `percent` (where the value
+#'   is a number of papers, or of authors; else `NA`). A measure whose field
+#'   the data lacks has no row. For a field, `x$entries`, one row per entry: `rank`,
+#'   `name`, `papers`, `percent_papers`, `first_year`, `last_year`,
+#'   `active_years` (years with a paper), `authors` (distinct; not for the
+#'   authors themselves), `citations`, `citations_per_paper`,
+#'   `uncited_percent` and `h_index`.
+#'
+#' @section Errors:
+#' Raises `scientometrics_bad_input` for a bad `data` or argument, and when
+#' the field is not in the data.
+#'
+#' @references
+#' Hirsch, J. E. (2005). An index to quantify an individual's scientific
+#' research output. *Proceedings of the National Academy of Sciences,
+#' 102*(46), 16569-16572. \doi{10.1073/pnas.0507655102}
+#'
+#' @examples
+#' papers <- data.frame(
+#'   AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M"),
+#'   SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A"),
+#'   PY = c(2020, 2020, 2021, 2022),
+#'   TC = c(10, 0, 5, 2),
+#'   DT = c("ARTICLE", "ARTICLE", "REVIEW", "ARTICLE")
+#' )
+#' describe(papers, current_year = 2026)
+#' describe(papers, "sources")
+#' describe(papers, "document_types")
+#' @seealso [frequencies()], [trends()], [cited()]
+#' @export
+describe <- function(data, what = NULL, n = 20, column = NULL, sep = ";",
+                     current_year = as.numeric(format(Sys.Date(), "%Y")), references = TRUE, span = NULL, every = NULL,
+                     remove = NULL) {
+  if (inherits(data, "scientometrics_analysis")) {
+    return(.bb_taken(data, "describe", if (missing(what)) NULL else what, match.call(), if (missing(n)) NULL else n,
+                     alone = "describe"))
+  }
+  what <- .bb_what(what, names(.bb_fields))
+  remove <- .bb_remove_list(remove)
+  data <- .bb_check(data)
+  data <- .bb_span(data, span)
+  if (!is.null(what)) {
+    .bb_whole(n, "n")
+    .bb_one_string(sep, "sep")
+    if (!is.null(every)) {
+      if (!is.null(remove)) .bb_table(data, what, column, sep, remove, "describe")
+      return(.bb_every(data, every, \(piece) describe(piece, what = what, n = n, column = column, sep = sep,
+                                                      remove = .bb_remove_quiet(remove))))
+    }
+    return(.bb_describe_entries(data, what, n, column, sep, remove))
+  }
+  if (!is.null(column) || !is.null(remove)) .bad_input("`column` and `remove` need a `what`")
+  if (!is.null(every)) return(.bb_every(data, every, \(piece) describe(piece, sep = sep, current_year = current_year,
+                                                                             references = references)))
+  .bb_one_string(sep, "sep")
+  .bb_whole(current_year, "current_year")
+  if (!(isTRUE(references) || isFALSE(references))) .bad_input("`references` must be TRUE or FALSE")
+  has <- \(column) column %in% names(data)
+  documents <- nrow(data)
+  filled <- \(column) !is.na(.sc_blank_to_na(as.character(data[[column]])))
+  # One row of the table: a section, what is measured, its value and, where the
+  # value is a number of papers (or of authors), its share.
+  row <- \(section, measure, value, percent = NA_real_) {
+    data.frame(section = section, measure = measure, value = as.numeric(value), percent = as.numeric(percent),
+               stringsAsFactors = FALSE)
+  }
+  share <- \(n, of = documents) if (of > 0) 100 * n / of else NA_real_
+  years <- if (has("PY")) .bb_number(data$PY) else rep(NA_real_, documents)
+  dated <- years[!is.na(years)]
+
+  corpus <- list(row("Corpus", "Papers", documents))
+  if (length(dated) > 0L) {
+    per_year <- table(dated)
+    corpus <- c(corpus, list(
+      row("Corpus", "First year", min(dated)), row("Corpus", "Last year", max(dated)),
+      row("Corpus", "Years with papers", length(per_year)),
+      # Half of the papers are from this year or later: how recent the field is.
+      row("Corpus", "Median year", stats::median(dated)),
+      row("Corpus", "Peak year", as.numeric(names(per_year)[which.max(per_year)])),
+      row("Corpus", "Papers in the peak year", max(per_year), share(max(per_year)))))
+  }
+  # Entries are counted as frequencies() counts them, so that the two agree.
+  # The entries of a field are read and counted once, however many of the measures below need them.
+  counted_fields <- new.env(parent = emptyenv())
+  table_of <- \(what) {
+    if (is.null(counted_fields[[what]])) counted_fields[[what]] <- .bb_table(data, what, NULL, sep)
+    counted_fields[[what]]
+  }
+  distinct <- \(what) length(table_of(what)$name)
+  if (has("SO")) corpus <- c(corpus, list(row("Corpus", "Sources", distinct("sources"))))
+  if (has("DT")) {
+    types <- sort(table(data$DT[filled("DT")]), decreasing = TRUE)
+    corpus <- c(corpus, Map(\(type, n) row("Corpus", sprintf("Type: %s", .bb_sentence(tolower(type))), n, share(n)),
+                            names(types), as.integer(types)))
+  }
+
+  # The growth of the production, where there are years enough to fit it.
+  grown <- if (length(unique(dated)) >= 3L) {
+    # A growth fit that did not converge warns (scientometrics_no_converge): left to reach the user.
+    fit <- as.data.frame(growth(data))
+    of <- \(measure, column = "value") fit[[column]][fit$measure == measure]
+    list(row("Growth", "Papers per year, mean", documents / (max(dated) - min(dated) + 1)),
+         row("Growth", "Growth per year, percent", of("growth_percent_per_year")),
+         row("Growth", "Doubling time, years", of("doubling_time_years")))
+  }
+
+  authors <- if (has("AU")) table_of("authors") else NULL
+  authored <- if (!is.null(authors)) {
+    team <- authors$per_paper[authors$per_paper > 0L]
+    papers_of <- authors$papers
+    list(row("Authors", "Authors", length(papers_of)),
+         row("Authors", "Authors per paper, mean", mean(team)),
+         row("Authors", "Authors per paper, median", stats::median(team)),
+         row("Authors", "Largest team", max(team)),
+         row("Authors", "Single-authored papers", sum(team == 1L), share(sum(team == 1L), length(team))),
+         # Authors who appear once: how much of the field is passing through.
+         row("Authors", "Authors with one paper", sum(papers_of == 1L), share(sum(papers_of == 1L), length(papers_of))))
+  }
+
+  placed <- if (has("AU_CO")) {
+    per_paper <- lapply(strsplit(as.character(data$AU_CO), sep, fixed = TRUE), \(co) unique(trimws(co[!is.na(co) & nzchar(trimws(co))])))
+    with_country <- sum(lengths(per_paper) > 0L)
+    several <- sum(lengths(per_paper) > 1L)
+    list(row("Collaboration", "Countries", length(unique(unlist(per_paper)))),
+         row("Collaboration", "Papers with a country", with_country, share(with_country)),
+         row("Collaboration", "Papers from several countries", several, share(several, with_country)))
+  }
+  housed <- if (has("AU_UN")) {
+    list(row("Collaboration", "Institutions", distinct("institutions")))
+  }
+
+  worded <- \(column, label) if (has(column)) {
+    tokens <- table_of(if (column == "DE") "keywords" else "keywords_plus")
+    with <- length(unique(tokens$row))
+    list(row("Content", label, distinct(if (column == "DE") "keywords" else "keywords_plus")),
+         row("Content", sprintf("%s per paper, mean", label), if (with > 0L) length(tokens$term) / with else NA_real_),
+         row("Content", sprintf("Papers without %s", tolower(label)), documents - with, share(documents - with)))
+  }
+
+  cited <- if (has("TC")) {
+    citations <- .bb_number(data$TC)
+    known <- citations[!is.na(citations)]
+    if (length(known) > 0L) {
+      ordered <- sort(known, decreasing = TRUE)
+      top <- ordered[seq_len(max(1L, ceiling(length(ordered) / 10)))]
+      per_year <- citations / .bb_age(years, current_year, "describe")
+      list(row("Citations", "Citations", sum(known)),
+           row("Citations", "Citations per paper, mean", mean(known)),
+           row("Citations", "Citations per paper, median", stats::median(known)),
+           row("Citations", "Citations per paper and year, mean", if (all(is.na(per_year))) NA_real_ else mean(per_year, na.rm = TRUE)),
+           row("Citations", "Uncited papers", sum(known == 0), share(sum(known == 0), length(known))),
+           # h papers with h citations or more each.
+           row("Citations", "h-index of the corpus", sum(ordered >= seq_along(ordered))),
+           # How unequal: the citations that the most cited tenth of the papers hold.
+           row("Citations", "Citations of the most cited 10% of papers", sum(top), if (sum(known) > 0) 100 * sum(top) / sum(known) else NA_real_))
+    }
+  }
+
+  referenced <- if (references && has("CR")) {
+    list(row("References", "Cited references", .bb_references(data, sep)),
+         row("References", "Papers without references", sum(!filled("CR")), share(sum(!filled("CR")))))
+  }
+
+  # What the data holds for each paper: a count that rests on a field is as good as the field is full.
+  fields <- c(AU = "authors", PY = "a year", SO = "a source", TI = "a title", AB = "an abstract", DE = "author keywords",
+              C1 = "addresses", DI = "a DOI", CR = "references", TC = "a citation count")
+  held <- fields[names(fields) %in% names(data)]
+  complete <- Map(\(column, label) row("Completeness", sprintf("Papers with %s", label), sum(filled(column)), share(sum(filled(column)))),
+                  names(held), unname(held))
+
+  table <- do.call(rbind, c(corpus, grown, authored, placed, housed, worded("DE", "Author keywords"),
+                            worded("ID", "Keywords Plus"), cited, referenced, complete))
+  rownames(table) <- NULL
+  .bb_result(table, "describe", "corpus",
+             if (length(dated) > 0L) sprintf("%s papers, %d to %d", format(documents, big.mark = ","), min(dated), max(dated))
+             else sprintf("%s papers", format(documents, big.mark = ",")))
+}
+
+# Distinct cited references, as length(tableTag(M, "CR")) counts them, a
+# block of papers at a time so the split references never sit in memory at once.
+.bb_references <- function(data, sep) {
+  rows <- if ("SR" %in% names(data)) which(!duplicated(data$SR)) else seq_len(nrow(data))
+  cited <- as.character(data$CR)[rows]
+  blocks <- split(seq_along(cited), ceiling(seq_along(cited) / 50000))
+  distinct <- lapply(blocks, \(block) {
+    term <- .bb_on_unique(unlist(strsplit(cited[block], sep), use.names = FALSE), \(written) trimws(.bb_squash(written)))
+    unique(term[!is.na(term) & nzchar(term)])
+  })
+  length(unique(unlist(distinct, use.names = FALSE)))
+}
+
+# ---- distribution -------------------------------------------------------
+
+#' How the papers are spread: papers per author, per source, citations per paper
+#'
+#' @description
+#' The frequency distribution behind a count: how many authors have 1, 2,
+#' 3 ... papers, how many sources, or how many papers have 0, 1, 2 ...
+#' citations, with a second table of its summary statistics. Fields are
+#' counted as [frequencies()] counts them.
+#'
+#' @inheritParams frequencies
+#' @param what `"citations"` (`TC`, citations per paper) or a field of
+#'   [frequencies()] (papers per entry). Default `"authors"`.
+#'
+#' @param remove Values left out of the count: the search terms of the study
+#'   (`learning analytics` in a study of learning analytics) or words too
+#'   general to say anything. A character vector, or a data frame or file
+#'   whose first column holds them. Only a whole value is left out, never
+#'   part of one; capitals and spacing are overlooked. The data is not
+#'   changed, and a message counts what was left out. Default `NULL`:
+#'   nothing.
+#' @section Every field:
+#' Without `what`, every field the data has is counted, and the tables come
+#' one under the other in a plain data frame, the field in a first column
+#' `what`. With `what`, the result is for that field alone.
+#'
+#' @section On an analysis:
+#' Given the result of [analysis()] in place of the papers, the function
+#' returns the table the analysis already holds and computes nothing. An
+#' argument that would change the count (`span`, `remove`, `sep` and the
+#' like) is then refused: it is set in [analysis()].
+#'
+#' @return A `scientometrics_result`, a list of data frames. `x$distribution`, one row per
+#'   value: `value` (papers per
+#'   entry, or citations per paper), `count` (entries, or papers, with that
+#'   value), `percent` and `cumulative_percent`. A second table,
+#'   `x$summary`, has one row per statistic
+#'   (`measure`, `value`): `n`, `mean`, `sd`, `median`, `q25`, `q75`, `p90`,
+#'   `p99` and `max`.
+#'
+#' @section Errors:
+#' Raises `scientometrics_bad_input` for a bad `data` or a missing column. Papers
+#' without a citation count are left out of `"citations"`, with a message.
+#'
+#' @examples
+#' papers <- data.frame(
+#'   AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M"),
+#'   TC = c(10, 0, 5, 0)
+#' )
+#' spread <- distribution(papers)
+#' spread
+#' spread$summary
+#' distribution(papers, what = "citations")
+#' @seealso [frequencies()], [fit_lotka()], [concentration()]
+#' @export
+distribution <- function(data, what = NULL, column = NULL, sep = ";", span = NULL, every = NULL, remove = NULL) {
+  if (inherits(data, "scientometrics_analysis")) {
+    return(.bb_taken(data, "distribution", if (missing(what)) NULL else what, match.call()))
+  }
+  what <- .bb_what(what, c(names(.bb_fields), "citations"))
+  remove <- .bb_remove_list(remove)
+  if (is.null(what)) {
+    if (!is.null(column)) .bad_input("`column` needs a `what`")
+    checked <- .bb_span(.bb_check(data), span)
+    return(.bb_every_field(checked, sep, remove, "distribution", \(field, quiet) {
+      distribution(checked, what = field, sep = sep, every = every, remove = quiet)
+    }))
+  }
+  if (what == "citations" && !is.null(remove)) .bad_input("`remove` needs a `what` that has entries, such as \"keywords\"")
+  data <- .bb_check(data)
+  data <- .bb_span(data, span)
+  if (!is.null(every)) {
+    if (!is.null(remove)) .bb_table(data, what, column, sep, remove, "distribution")
+    if (what == "citations" && "TC" %in% names(data) && anyNA(data$TC)) {
+      message(sprintf("distribution: %d papers without a citation count are left out", sum(is.na(data$TC))))
+    }
+    return(.bb_every(data, every, \(piece) suppressMessages(distribution(piece, what = what, column = column, sep = sep,
+                                                                                remove = .bb_remove_quiet(remove)))))
+  }
+  .bb_one_string(sep, "sep")
+  if (what == "citations") {
+    .bb_needs(data, "TC")
+    cited <- .bb_number(data$TC)
+    if (anyNA(cited)) message(sprintf("distribution: %d papers without a citation count are left out", sum(is.na(cited))))
+    return(.bb_build_distribution(cited[!is.na(cited)], "citations", "Citations per paper", "papers"))
+  }
+  counted <- .bb_table(data, what, column, sep, remove, "distribution")
+  .bb_build_distribution(counted$papers, what, sprintf("Papers per entry of %s", .bb_label(what, column)), "entries")
+}
+
+.bb_build_distribution <- function(values, what, label, unit) {
+  level <- sort(unique(values))
+  count <- tabulate(match(values, level), nbins = length(level))
+  table <- data.frame(value = level, count = count, percent = 100 * count / sum(count),
+                      cumulative_percent = 100 * cumsum(count) / sum(count))
+  quantiles <- stats::quantile(values, c(0.5, 0.25, 0.75, 0.9, 0.99), names = FALSE)
+  statistics <- data.frame(measure = c("n", "mean", "sd", "median", "q25", "q75", "p90", "p99", "max"),
+                           value = c(length(values), mean(values), stats::sd(values), quantiles, max(values)),
+                           stringsAsFactors = FALSE)
+  .bb_result(table, "distribution", what,
+             sprintf("%s: %s %s, mean %.2f, median %g, maximum %s", label, format(length(values), big.mark = ","),
+                     unit, mean(values), quantiles[1L], format(max(values), big.mark = ",")),
+             extra = list(tables = list(summary = statistics), unit = unit))
+}
+
+# ---- fit_lotka --------------------------------------------------------------
+
+# Every piece of a field, empty ones too, as stringr::str_split() gives them
+# (strsplit() drops a trailing empty piece); a missing field is one missing piece.
+.bb_pieces <- function(values, sep) {
+  values <- as.character(values)
+  parts <- strsplit(paste0(values, sep, "\001"), sep, fixed = TRUE)
+  row <- rep.int(seq_along(parts), lengths(parts))
+  term <- unlist(parts, use.names = FALSE)
+  real <- term != "\001"
+  row <- row[real]
+  term <- term[real]
+  term[is.na(values)[row]] <- NA_character_
+  list(row = row, term = term)
+}
+
+# The Riemann zeta function for a > 1: the first terms summed, the tail by
+# the Euler-Maclaurin formula.
+.bb_zeta <- function(a, terms = 2000L) {
+  k <- seq_len(terms - 1L)
+  sum(k^-a) + terms^(1 - a) / (a - 1) + terms^-a / 2 + a * terms^(-a - 1) / 12
+}
+
+#' Lotka's law of author productivity
+#'
+#' @description
+#' The number of authors who wrote 1, 2, 3 ... papers, against Lotka's law.
+#' The table and the regression fit are those of `bibliometrix::lotka()`:
+#' the exponent `beta` and constant from a least-squares line on the
+#' log-log proportions, `r_squared`, and its two Kolmogorov-Smirnov
+#' comparisons (with `beta = 2`, and with the fitted exponent).
+#'
+#' The second table adds `beta_mle`, the maximum-likelihood exponent of a
+#' discrete power law over all authors (Clauset, Shalizi and Newman, 2009),
+#' with a Wald interval. It weights every author equally, where the
+#' regression weights every productivity level equally, so it is the better
+#' estimate when a few very productive authors stretch the tail.
+#'
+#' Authors are read as bibliometrix reads them here: a missing author list
+#' and an empty author count as one author each.
+#'
+#' @inheritParams frequencies
+#' @param conf_level Level of the interval of `beta_mle`. Default 0.95.
+#'
+#' @section On an analysis:
+#' Given the result of [analysis()] in place of the papers, the function
+#' returns the table the analysis already holds and computes nothing. An
+#' argument that would change the count (`span`, `remove`, `sep` and the
+#' like) is then refused: it is set in [analysis()].
+#'
+#' @return A `scientometrics_result`, a list of data frames. `x$lotka`, one row per number
+#'   of papers:
+#'   `papers_written`, `authors`, `proportion`, `theoretical` (Lotka's law
+#'   with exponent 2) and `fitted` (with the regression exponent), the last
+#'   two summing to 1. A second table, `x$fit`, has
+#'   one row per statistic: `measure`, `value`, `conf_low`, `conf_high`.
+#'
+#' @section Errors:
+#' Raises `scientometrics_bad_input` for a bad `data` or `conf_level`, a missing
+#' `AU`, or when every author has the same number of papers.
+#'
+#' @references
+#' Lotka, A. J. (1926). The frequency distribution of scientific
+#' productivity. *Journal of the Washington Academy of Sciences*, 16(12),
+#' 317-323.
+#'
+#' Clauset, A., Shalizi, C. R., & Newman, M. E. J. (2009). Power-law
+#' distributions in empirical data. *SIAM Review*, 51(4), 661-703.
+#' \doi{10.1137/070710111}
+#'
+#' @examples
+#' papers <- data.frame(AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M", "KIM J;RAO P"))
+#' law <- fit_lotka(papers)
+#' law
+#' law$fit
+#' @seealso [distribution()], [fit_bradford()]
+#' @export
+fit_lotka <- function(data, sep = ";", conf_level = 0.95, span = NULL) {
+  if (inherits(data, "scientometrics_analysis")) return(.bb_taken(data, "lotka", NULL, match.call(), alone = "lotka"))
+  data <- .bb_check(data)
+  data <- .bb_span(data, span)
+  .bb_one_string(sep, "sep")
+  .bb_needs(data, "AU")
+  if (!(is.numeric(conf_level) && length(conf_level) == 1L && !is.na(conf_level) && conf_level > 0 && conf_level < 1)) {
+    .bad_input("`conf_level` must be one number between 0 and 1")
+  }
+  author <- .bb_on_unique(.bb_pieces(data$AU, sep)$term, trimws)
+  written <- tabulate(match(author, unique(author)))
+  level <- sort(unique(written))
+  if (length(level) < 2L) .bad_input("Lotka's law needs authors with different numbers of papers")
+  authors <- tabulate(match(written, level), nbins = length(level))
+  proportion <- authors / sum(authors)
+  line <- stats::lm(log10(proportion) ~ log10(level))
+  intercept <- unname(stats::coef(line)[1L])
+  beta <- abs(unname(stats::coef(line)[2L]))
+  theoretical <- 10^(intercept - 2 * log10(level))
+  fitted <- 10^(intercept - beta * log10(level))
+  table <- data.frame(papers_written = level, authors = authors, proportion = proportion,
+                      theoretical = theoretical / sum(theoretical), fitted = fitted / sum(fitted))
+  with_two <- .bb_ks(table$proportion, table$theoretical)
+  with_fit <- .bb_ks(table$proportion, table$fitted)
+  mle <- .bb_power_law(written, conf_level)
+  fit <- data.frame(
+    measure = c("beta", "constant", "r_squared", "ks_beta2_statistic", "ks_beta2_p_value", "ks_fitted_statistic",
+                "ks_fitted_p_value", "beta_mle"),
+    value = c(beta, 10^intercept, summary(line)$r.squared, unname(with_two$statistic), with_two$p.value,
+              unname(with_fit$statistic), with_fit$p.value, mle[["estimate"]]),
+    conf_low = c(rep(NA_real_, 7L), mle[["low"]]), conf_high = c(rep(NA_real_, 7L), mle[["high"]]),
+    stringsAsFactors = FALSE)
+  .bb_result(table, "lotka", "authors",
+             sprintf("Lotka's law: %s authors; beta %.3f (regression), %.3f (maximum likelihood)",
+                     format(sum(authors), big.mark = ","), beta, mle[["estimate"]]),
+             extra = list(tables = list(fit = fit)))
+}
+
+# The maximum-likelihood exponent of a discrete power law on counts of 1 or
+# more, p(x) = x^-a / zeta(a), with a Wald interval from the curvature.
+.bb_power_law <- function(counts, conf_level) {
+  n <- length(counts)
+  log_sum <- sum(log(counts))
+  log_likelihood <- \(a) -n * log(.bb_zeta(a)) - a * log_sum
+  # Up to 200: when nearly every author has one paper the exponent passes 20
+  # (it is about log2(authors) when a single author has two).
+  best <- stats::optimize(log_likelihood, interval = c(1.0001, 200), maximum = TRUE, tol = 1e-10)
+  estimate <- best$maximum
+  step <- 1e-3
+  curvature <- (log_likelihood(estimate + step) - 2 * best$objective + log_likelihood(estimate - step)) / step^2
+  if (estimate > 199.9 || !is.finite(curvature) || curvature >= 0) {
+    warning(warningCondition("the maximum-likelihood exponent of Lotka's law did not settle inside (1, 200)",
+                             class = "scientometrics_no_converge", call = NULL))
+    return(c(estimate = estimate, low = NA_real_, high = NA_real_))
+  }
+  half <- stats::qnorm(1 - (1 - conf_level) / 2) / sqrt(-curvature)
+  c(estimate = estimate, low = estimate - half, high = estimate + half)
+}
+
+# ---- fit_bradford -----------------------------------------------------------
+
+#' Bradford's law: the core sources
+#'
+#' @description
+#' Ranks the sources by papers and cuts them into Bradford's three zones,
+#' each holding about a third of the papers: zone 1 is the core. The table,
+#' the zones and the fit of the cumulative papers on the log of the rank are
+#' those of `bibliometrix::bradford()`, which reads `SO` as it is written.
+#' One case differs on purpose: when the core alone holds two thirds of the
+#' papers there is no zone 2, where bibliometrix 5.5.0 relabels the core as
+#' zone 2.
+#'
+#' @inheritParams frequencies
+#'
+#' @section On an analysis:
+#' Given the result of [analysis()] in place of the papers, the function
+#' returns the table the analysis already holds and computes nothing. An
+#' argument that would change the count (`span`, `remove`, `sep` and the
+#' like) is then refused: it is set in [analysis()].
+#'
+#' @return A `scientometrics_result`, a list of data frames. `x$sources`, one row per
+#'   source: `source`, `rank`,
+#'   `papers`, `cumulative_papers` and `zone`. Two more tables:
+#'   `x$zones`, one row per zone (`zone`,
+#'   `sources`, `percent_sources`, `papers`, `percent_papers`), and
+#'   `x$fit`, one row per statistic (`measure`,
+#'   `value`): `intercept`, `slope`, `r_squared`, `multiplier` (Bradford's
+#'   `k`, the mean ratio of sources between consecutive zones; `NA` when a
+#'   zone is empty), `ks_statistic` and `ks_p_value`.
+#'
+#' @section Errors:
+#' Raises `scientometrics_bad_input` for a bad `data`, a missing `SO`, or fewer
+#' than two sources.
+#'
+#' @references
+#' Bradford, S. C. (1934). Sources of information on specific subjects.
+#' *Engineering*, 137, 85-86.
+#'
+#' @examples
+#' papers <- data.frame(SO = c(rep("JOURNAL A", 6), rep("JOURNAL B", 3), "JOURNAL C", "JOURNAL D", "JOURNAL E"))
+#' core <- fit_bradford(papers)
+#' core
+#' core$zones
+#' @seealso [frequencies()], [concentration()], [fit_lotka()]
+#' @export
+fit_bradford <- function(data, span = NULL) {
+  if (inherits(data, "scientometrics_analysis")) return(.bb_taken(data, "bradford", NULL, match.call(), alone = "bradford"))
+  data <- .bb_check(data)
+  data <- .bb_span(data, span)
+  .bb_needs(data, "SO")
+  written <- as.character(data$SO)
+  counted <- .bb_count(written[!is.na(written)])
+  sources <- length(counted$name)
+  if (sources < 2L) .bad_input("Bradford's law needs at least two sources")
+  papers <- as.numeric(counted$papers)
+  total <- sum(papers)
+  held <- cumsum(papers)
+  place <- seq_len(sources)
+  line <- stats::lm(held ~ log(place))
+  first_end <- min(sum(held <= total / 3) + 1L, sources)
+  second_end <- min(sum(held <= 2 * total / 3) + 1L, sources)
+  zone <- rep("Zone 3", sources)
+  zone[seq_len(first_end)] <- "Zone 1"
+  # Zone 2 only where it has sources of its own: when the core already holds
+  # two thirds of the papers, bibliometrix 5.5.0 writes "Zone 2" over the core.
+  if (second_end > first_end) zone[seq(first_end + 1L, second_end)] <- "Zone 2"
+  table <- data.frame(source = counted$name, rank = place, papers = papers, cumulative_papers = held, zone = zone,
+                      stringsAsFactors = FALSE)
+  zone_names <- c("Zone 1", "Zone 2", "Zone 3")
+  in_zone <- tabulate(match(zone, zone_names), nbins = 3L)
+  papers_in <- .bb_sum_by(papers, match(zone, zone_names), 3L)
+  zones <- data.frame(zone = zone_names, sources = in_zone, percent_sources = 100 * in_zone / sources,
+                      papers = papers_in, percent_papers = 100 * papers_in / total, stringsAsFactors = FALSE)
+  multiplier <- if (all(in_zone > 0L)) (in_zone[2L] / in_zone[1L] + in_zone[3L] / in_zone[2L]) / 2 else NA_real_
+  expected <- pmin(pmax(unname(stats::fitted(line)) / total, 0), 1)
+  compared <- .bb_ks(held / total, expected)
+  fit <- data.frame(measure = c("intercept", "slope", "r_squared", "multiplier", "ks_statistic", "ks_p_value"),
+                    value = c(unname(stats::coef(line)), summary(line)$r.squared, multiplier,
+                              unname(compared$statistic), compared$p.value),
+                    stringsAsFactors = FALSE)
+  .bb_result(table, "bradford", "sources",
+             sprintf("Bradford's law: %s sources; the core is %s (%.1f%%) with %.1f%% of the papers",
+                     format(sources, big.mark = ","), format(in_zone[1L], big.mark = ","),
+                     100 * in_zone[1L] / sources, 100 * papers_in[1L] / total),
+             extra = list(tables = list(zones = zones, fit = fit), fitted = unname(stats::fitted(line))))
+}
+
+# ---- hindex -------------------------------------------------------------
+
+#' h-, g- and m-index of authors or sources
+#'
+#' @description
+#' The impact indices of every author or source in the corpus, from the
+#' citations of its papers there: the values of `bibliometrix::Hindex()`.
+#'
+#' * `h_index`: the largest h with h papers cited at least h times (Hirsch,
+#'   2005);
+#' * `g_index`: the largest g whose g most cited papers have at least g
+#'   squared citations together, g not above the number of papers (Egghe,
+#'   2006);
+#' * `m_index`: `h_index` over the years since the first paper, counted to
+#'   `current_year`.
+#'
+#' Papers without a citation count are left out. Author names are read as
+#' bibliometrix reads them here (commas and repeated spaces made one space).
+#' Unlike bibliometrix, an author or source whose papers have no citations
+#' is kept, with an index of 0, and a missing name is not an entry.
+#'
+#' @inheritParams frequencies
+#' @param what `"authors"` (default) or `"sources"`.
+#' @param current_year The year the m-index is counted to. Default: this
+#'   year, as bibliometrix does.
+#'
+#' @param remove Values left out of the count: the search terms of the study
+#'   (`learning analytics` in a study of learning analytics) or words too
+#'   general to say anything. A character vector, or a data frame or file
+#'   whose first column holds them. Only a whole value is left out, never
+#'   part of one; capitals and spacing are overlooked. The data is not
+#'   changed, and a message counts what was left out. Default `NULL`:
+#'   nothing.
+#' @param gender For authors. `"female"` or `"male"`: the table of the women
+#'   or the men alone. `"compared"`: the table of all with a `gender`
+#'   column, and a further table `x$gender` that sets women, men and the
+#'   authors left unassigned side by side: `authors`, `papers_per_author`,
+#'   `citations_per_author`, `citations_per_paper`, and the mean and
+#'   median of `h_index` and `h_frac`. The genders are read from the
+#'   `gender` of the data, which [infer_gender()] adds. Default `NULL`.
+#' @param position For authors: the place on the byline the papers are
+#'   counted at. `"first"`, `"last"`, `"middle"`: the indices of an author
+#'   on the papers with two authors or more where the author stands there.
+#'   `"sole"`: on the papers the author wrote alone. `"lead"`: as the first
+#'   or the only author. `"compared"`: the indices on all papers, with a
+#'   further table `x$position` that gives, for each author shown and each
+#'   of the four places, `papers`, `citations`, `h_index`, `h_frac`,
+#'   `i10_index` and the share of the author's papers and citations that
+#'   come from that place. The indices of all papers are the same for every
+#'   author of a paper, whoever led it; this argument is how to tell them
+#'   apart. In a field that lists authors alphabetically the place says
+#'   nothing ([author_order()]). Default `NULL`: all papers.
+#' @section On an analysis:
+#' Given the result of [analysis()] in place of the papers, the function
+#' returns the table the analysis already holds and computes nothing. An
+#' argument that would change the count (`span`, `remove`, `sep` and the
+#' like) is then refused: it is set in [analysis()].
+#'
+#' @return A `scientometrics_result`, a list of data frames. `x$hindex`, one row per author
+#'   or source, highest
+#'   `h_index` first (then `g_index`, citations, name): `name`, `h_index`,
+#'   for authors `h_frac`, then `g_index`, `m_index`, `i10_index`,
+#'   `citations`, `papers` and `first_year`. `h_frac` is the h-index of the
+#'   citations of each paper divided by its number of authors (Koltun and
+#'   Hafner, 2021): the largest `h` such that `h` papers have at least `h`
+#'   citations per author. `i10_index` is the number of papers with ten
+#'   citations or more. All of them count the papers in the data: on an
+#'   export about one topic they are indices within the topic, not of a
+#'   career, and `m_index` counts from the first paper in the data.
+#'
+#' @section Errors:
+#' Raises `scientometrics_bad_input` for a bad `data`, `n` or `current_year`, or
+#' when `TC`, `PY` or the name column is absent.
+#'
+#' @references
+#' Hirsch, J. E. (2005). An index to quantify an individual's scientific
+#' research output. *Proceedings of the National Academy of Sciences*,
+#' 102(46), 16569-16572. \doi{10.1073/pnas.0507655102}
+#'
+#' Egghe, L. (2006). Theory and practise of the g-index. *Scientometrics*,
+#' 69(1), 131-152. \doi{10.1007/s11192-006-0144-7}
+#'
+#' Koltun, V., & Hafner, D. (2021). The h-index is no longer an effective
+#' correlate of scientific reputation. *PLOS ONE*, 16(6), e0253397.
+#' \doi{10.1371/journal.pone.0253397}
+#'
+#' @examples
+#' papers <- data.frame(
+#'   AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M"),
+#'   SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A"),
+#'   TC = c(10, 3, 5, 0),
+#'   PY = c(2020, 2021, 2021, 2022)
+#' )
+#' hindex(papers, current_year = 2026)
+#' hindex(papers, what = "sources", current_year = 2026)
+#' @seealso [cited()], [frequencies()]
+#' @export
+hindex <- function(data, what = c("authors", "sources"), n = 20, sep = ";",
+                          current_year = as.numeric(format(Sys.Date(), "%Y")), span = NULL, every = NULL,
+                          remove = NULL, gender = NULL, position = NULL) {
+  what <- match.arg(what)
+  if (inherits(data, "scientometrics_analysis")) return(.bb_taken(data, "hindex", what, match.call()))
+  if (!is.null(gender) && what != "authors") .bad_input("`gender` is for the authors")
+  remove <- .bb_remove_list(remove)
+  data <- .bb_check(data)
+  data <- .bb_span(data, span)
+  if (!is.null(every)) {
+    if (!is.null(remove)) .bb_table(data, what, NULL, sep, remove, "hindex")
+    return(.bb_every(data, every, \(piece) hindex(piece, what = what, n = n, sep = sep, current_year = current_year,
+                                                         remove = .bb_remove_quiet(remove), gender = gender,
+                                                         position = position)))
+  }
+  .bb_whole(n, "n")
+  .bb_one_string(sep, "sep")
+  .bb_whole(current_year, "current_year")
+  .bb_needs(data, c("TC", "PY", if (what == "authors") "AU" else "SO"))
+  cited <- .bb_number(data$TC)
+  rows <- which(!is.na(cited))
+  if (what == "authors") {
+    names_written <- gsub("\\s+", " ", gsub(",", " ", as.character(data$AU)[rows], fixed = TRUE))
+    parts <- strsplit(names_written, sep)
+    row <- rep.int(rows, lengths(parts))
+    term <- .bb_on_unique(unlist(parts, use.names = FALSE), trimws)
+    team <- rep.int(lengths(parts), lengths(parts))
+    place <- sequence(lengths(parts))
+  } else {
+    row <- rows
+    term <- as.character(data$SO)[rows]
+    team <- NULL
+    place <- NULL
+  }
+  known <- !is.na(term)
+  # An author is written here without the comma: a value to leave out is read the same way.
+  if (!is.null(remove)) {
+    plain <- gsub("\\s+", " ", gsub(",", " ", remove, fixed = TRUE))
+    attributes(plain) <- attributes(remove)
+    known <- known & !.bb_removed(term, plain, "plain", what, "hindex")
+  }
+  row <- row[known]
+  term <- term[known]
+  team <- team[known]
+  position <- .bb_position_arg(position, what)
+  all_years <- .bb_number(data$PY)
+  if (!is.null(position) && position != "compared") {
+    # One place on the byline alone: the indices of the papers the author holds that place on.
+    held <- .bb_in_position(position, place[known], team)
+    if (!any(held)) .bad_input(sprintf("no author is %s author of a paper", position))
+    row <- row[held]
+    term <- term[held]
+    team <- team[held]
+  }
+  table <- .bb_indices(row, term, team, cited, all_years, current_year, what == "authors")
+  table <- table[order(-table$h_index, -table$g_index, -table$citations, table$name, method = "radix"), ]
+  compared <- NULL
+  gender <- .gd_arg(gender)
+  if (!is.null(gender)) table$gender <- .gd_groups(.gd_map(data, sep), table$name)
+  if (.gd_one(gender)) {
+    table <- table[table$gender == gender, setdiff(names(table), "gender"), drop = FALSE]
+    if (nrow(table) == 0L) .bad_input(sprintf("no author is %s in `gender`", gender))
+  }
+  if (identical(gender, "compared")) {
+    # Women and men side by side: over all the authors of each, not the first `n`.
+    compared <- .gd_by(table$gender, \(inside) {
+      of <- table[inside, , drop = FALSE]
+      data.frame(authors = nrow(of), papers_per_author = mean(of$papers), citations_per_author = mean(of$citations),
+                 citations_per_paper = sum(of$citations) / sum(of$papers), mean_h_index = mean(of$h_index),
+                 median_h_index = stats::median(of$h_index), mean_h_frac = mean(of$h_frac),
+                 median_h_frac = stats::median(of$h_frac), stringsAsFactors = FALSE)
+    })
+  }
+  shown <- utils::head(table, n)
+  by_position <- NULL
+  if (identical(position, "compared")) {
+    # The authors shown, with their indices on the papers of each place: the four places are all their papers.
+    places <- c("first", "last", "middle", "sole")
+    by_position <- do.call(rbind, lapply(places, \(which) {
+      held <- .bb_in_position(which, place[known], team)
+      if (!any(held)) return(NULL)
+      of <- .bb_indices(row[held], term[held], team[held], cited, all_years, current_year, TRUE)
+      of <- of[match(shown$name, of$name, nomatch = 0L), c("name", "papers", "citations", "h_index", "h_frac", "i10_index")]
+      cbind(of["name"], position = rep(which, nrow(of)), of[-1L], stringsAsFactors = FALSE)
+    }))
+    by_position$percent_papers <- 100 * by_position$papers / shown$papers[match(by_position$name, shown$name)]
+    all_citations <- shown$citations[match(by_position$name, shown$name)]
+    # An author without a citation has no share of them to give.
+    by_position$percent_citations <- ifelse(all_citations > 0, 100 * by_position$citations / all_citations, NA_real_)
+    by_position <- by_position[order(match(by_position$name, shown$name), match(by_position$position, places)), ]
+    rownames(by_position) <- NULL
+  }
+  .bb_result(shown, "hindex", what,
+             sprintf("h-index of %s%s: %s of %s", what,
+                     if (is.null(position) || position == "compared") "" else sprintf(", as %s author", position),
+                     format(nrow(shown), big.mark = ","), format(nrow(table), big.mark = ",")),
+             list(tables = list(gender = compared, position = by_position)))
+}
+
+# ---- collaboration ------------------------------------------------------
+
+#' Collaboration among authors, in all and by year
+#'
+#' @description
+#' The standard indicators of co-authorship, for the whole corpus and for
+#' each year:
+#'
+#' * `authors_per_paper`: mean authors per paper (bibliometrix's "Co-Authors
+#'   per Doc");
+#' * `degree_of_collaboration`: multi-authored papers over all papers
+#'   (Subramanyam, 1983);
+#' * `collaboration_index`: authors of multi-authored papers over
+#'   multi-authored papers, as bibliometrix's `summary()` computes it;
+#' * `collaboration_coefficient`: `1 - mean(1 / authors)`, 0 when every
+#'   paper has one author and nearer 1 the more authors share each paper
+#'   (Ajiferuke, Burell and Tague, 1988), and `modified_coefficient`, the
+#'   same times `authors / (authors - 1)`, with `authors` the distinct
+#'   authors of the period, so that it is 1 when every author is on every
+#'   paper (Savanur and Srikanth, 2010).
+#'
+#' Authors are counted as [frequencies()] counts them.
+#'
+#' @inheritParams frequencies
+#' @param year The publication-year column. Default `"PY"`; with `NULL`, or
+#'   when `data` has no such column, only the row for the whole corpus.
+#'
+#' @section On an analysis:
+#' Given the result of [analysis()] in place of the papers, the function
+#' returns the table the analysis already holds and computes nothing. An
+#' argument that would change the count (`span`, `remove`, `sep` and the
+#' like) is then refused: it is set in [analysis()].
+#'
+#' @return A `scientometrics_result`, a list of data frames. `x$collaboration`, one row for
+#'   `"all"` and one per year:
+#'   `period`, `papers` (with at least one author), `single_authored`,
+#'   `multi_authored`, `authors`, `authors_per_paper`,
+#'   `degree_of_collaboration`, `collaboration_index`,
+#'   `collaboration_coefficient` and `modified_coefficient`.
+#'
+#' @section Errors:
+#' Raises `scientometrics_bad_input` for a bad `data` or a missing `AU`. A message
+#' counts the papers without authors, which are left out.
+#'
+#' @references
+#' Subramanyam, K. (1983). Bibliometric studies of research collaboration:
+#' A review. *Journal of Information Science*, 6(1), 33-38.
+#' \doi{10.1177/016555158300600105}
+#'
+#' Ajiferuke, I., Burell, Q., & Tague, J. (1988). Collaborative coefficient:
+#' A single measure of the degree of collaboration in research.
+#' *Scientometrics*, 14(5-6), 421-433. \doi{10.1007/BF02017100}
+#'
+#' Savanur, K., & Srikanth, R. (2010). Modified collaborative coefficient: A
+#' new measure for quantifying the degree of research collaboration.
+#' *Scientometrics*, 84(2), 365-371. \doi{10.1007/s11192-009-0100-4}
+#'
+#' @examples
+#' papers <- data.frame(
+#'   AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M"),
+#'   PY = c(2020, 2020, 2021, 2021)
+#' )
+#' collaboration(papers)
+#' @seealso [describe()], [dominance_factor()]
+#' @export
+collaboration <- function(data, year = "PY", sep = ";", span = NULL) {
+  if (inherits(data, "scientometrics_analysis")) return(.bb_taken(data, "collaboration", NULL, match.call(), alone = "collaboration"))
+  data <- .bb_check(data)
+  data <- .bb_span(data, span, year)
+  .bb_one_string(sep, "sep")
+  .bb_needs(data, "AU")
+  tokens <- .bb_tokens(data, "authors", NULL, sep)
+  size <- tokens$per_paper
+  # A missing author list is no author, not one (bibliometrix counts it as one in its main information).
+  size[is.na(data$AU)] <- 0L
+  if (any(size == 0L)) message(sprintf("collaboration: %d papers without authors are left out", sum(size == 0L)))
+  years <- if (!is.null(year) && year %in% names(data)) .bb_number(data[[year]]) else rep(NA_real_, nrow(data))
+  periods <- sort(unique(years[!is.na(years) & size > 0L]))
+  one <- \(label, inside) {
+    with_authors <- inside & size > 0L
+    papers <- sum(with_authors)
+    multi <- sum(with_authors & size > 1L)
+    authors <- length(unique(tokens$term[inside[tokens$row]]))
+    solo_leads <- length(unique(tokens$first[with_authors & size == 1L]))
+    coefficient <- 1 - mean(1 / size[with_authors])
+    data.frame(period = label, papers = papers, single_authored = papers - multi, multi_authored = multi,
+               authors = authors, authors_per_paper = mean(size[with_authors]),
+               degree_of_collaboration = multi / papers,
+               collaboration_index = if (multi > 0L) (authors - solo_leads) / multi else NA_real_,
+               collaboration_coefficient = coefficient,
+               modified_coefficient = if (authors > 1L) coefficient * authors / (authors - 1) else NA_real_,
+               stringsAsFactors = FALSE)
+  }
+  by_year <- lapply(periods, \(y) one(format(y), !is.na(years) & years == y))
+  table <- do.call(rbind, c(list(one("all", rep(TRUE, nrow(data)))), by_year))
+  .bb_result(table, "collaboration", "authors",
+             sprintf("Collaboration: %.1f%% of %s papers multi-authored, %.2f authors per paper",
+                     100 * table$degree_of_collaboration[1L], format(table$papers[1L], big.mark = ","),
+                     table$authors_per_paper[1L]))
+}
+
+# ---- growth -------------------------------------------------------------
+
+# The papers of each year from the first to the last, years without papers included.
+.bb_per_year <- function(years) {
+  years <- years[!is.na(years)]
+  if (length(years) == 0L) return(integer())
+  period <- seq(min(years), max(years))
+  tabulate(match(years, period), nbins = length(period))
+}
+
+# The average annual growth rate from the papers of consecutive years: the
+# mean of the year-to-year percentage changes, over every pair whose first
+# year has papers (a change from no papers has no percentage). `low` and
+# `high` are the t interval of that mean.
+.bb_average_growth <- function(papers, conf_level = 0.95) {
+  none <- c(value = NA_real_, low = NA_real_, high = NA_real_, changes = 0)
+  if (length(papers) < 2L) return(none)
+  earlier <- papers[-length(papers)]
+  change <- (100 * (papers[-1L] / earlier - 1))[earlier > 0L]
+  if (length(change) == 0L) return(none)
+  reach <- if (length(change) > 1L) {
+    stats::qt(1 - (1 - conf_level) / 2, df = length(change) - 1L) * stats::sd(change) / sqrt(length(change))
+  } else {
+    NA_real_
+  }
+  c(value = mean(change), low = mean(change) - reach, high = mean(change) + reach, changes = length(change))
+}
+
+#' The growth of the annual production
+#'
+#' @description
+#' Fits exponential growth to the papers per year and gives the yearly
+#' growth rate and the doubling time with confidence intervals. The model is
+#' a Poisson regression of the count on the year with the dispersion
+#' estimated (quasi-Poisson), so a year without papers needs no special
+#' treatment and the intervals widen when the counts scatter more than a
+#' Poisson count would. Two simpler rates stand beside it:
+#'
+#' * `cagr_percent`: the compound annual growth rate of bibliometrix's
+#'   `summary()`, from the first and the last year alone;
+#' * `average_growth_percent`: the average annual growth rate, the mean of
+#'   the year-to-year percentage changes, over every pair of consecutive
+#'   years whose first year has papers, with the t interval of that mean. A
+#'   few papers in the early years make single changes very large, and the
+#'   mean with them: read it beside the other two.
+#'
+#' The last year of a corpus is often incomplete and pulls the rate down:
+#' compare the result with `drop_last = TRUE`.
+#'
+#' @inheritParams frequencies
+#' @param year The publication-year column. Default `"PY"`.
+#' @param drop_last Leave the last year out of the fit? Default `FALSE`.
+#' @param conf_level Level of the intervals. Default 0.95.
+#'
+#' @section On an analysis:
+#' Given the result of [analysis()] in place of the papers, the function
+#' returns the table the analysis already holds and computes nothing. An
+#' argument that would change the count (`span`, `remove`, `sep` and the
+#' like) is then refused: it is set in [analysis()].
+#'
+#' @return A `scientometrics_result`, a list of data frames. `x$growth`, one row per measure:
+#'   `measure`, `value`, `conf_low`, `conf_high`. The measures: `years`, `papers`,
+#'   `cagr_percent`, `average_growth_percent`, `growth_percent_per_year`,
+#'   `doubling_time_years` (an
+#'   interval reaching `Inf` when no growth cannot be ruled out) and
+#'   `dispersion`. A second table, `x$fitted`, has
+#'   one row per year: `year`, `papers`, `fitted`.
+#'
+#' @section Errors:
+#' Raises `scientometrics_bad_input` for a bad `data`, a missing year column or
+#' fewer than three years. Warns `scientometrics_no_converge` when the regression
+#' does not converge.
+#'
+#' @examples
+#' papers <- data.frame(PY = rep(2015:2024, times = c(2, 3, 3, 5, 6, 8, 11, 13, 18, 22)))
+#' grown <- growth(papers)
+#' grown
+#' grown$fitted
+#' @seealso [trends()], [describe()]
+#' @export
+growth <- function(data, year = "PY", drop_last = FALSE, conf_level = 0.95, span = NULL) {
+  if (inherits(data, "scientometrics_analysis")) return(.bb_taken(data, "growth", NULL, match.call(), alone = "growth"))
+  data <- .bb_check(data)
+  data <- .bb_span(data, span, year)
+  .bb_one_string(year, "year")
+  .bb_needs(data, year)
+  if (!(isTRUE(drop_last) || isFALSE(drop_last))) .bad_input("`drop_last` must be TRUE or FALSE")
+  if (!(is.numeric(conf_level) && length(conf_level) == 1L && !is.na(conf_level) && conf_level > 0 && conf_level < 1)) {
+    .bad_input("`conf_level` must be one number between 0 and 1")
+  }
+  years <- .bb_number(data[[year]])
+  years <- years[!is.na(years)]
+  if (length(years) == 0L) .bad_input(sprintf("`%s` holds no year", year))
+  period <- seq(min(years), max(years) - if (drop_last) 1 else 0)
+  if (length(period) < 3L) .bad_input("the growth of the production needs at least three years")
+  papers <- tabulate(match(years, period), nbins = length(period))
+  model <- stats::glm(papers ~ period, family = stats::quasipoisson())
+  if (!model$converged) {
+    warning(warningCondition("the growth regression did not converge", class = "scientometrics_no_converge", call = NULL))
+  }
+  fitted_line <- summary(model)
+  slope <- fitted_line$coefficients[2L, 1L]
+  reach <- stats::qt(1 - (1 - conf_level) / 2, df = length(period) - 2L) * fitted_line$coefficients[2L, 2L]
+  rate <- \(b) (exp(b) - 1) * 100
+  doubling <- \(b) if (b > 0) log(2) / b else Inf
+  observed <- papers[papers > 0L]
+  measured <- period[papers > 0L]
+  cagr <- round(((observed[length(observed)] / observed[1L])^(1 / (max(measured) - min(measured))) - 1) * 100, 2)
+  average <- .bb_average_growth(papers, conf_level)
+  table <- data.frame(
+    measure = c("years", "papers", "cagr_percent", "average_growth_percent", "growth_percent_per_year",
+                "doubling_time_years", "dispersion"),
+    value = c(length(period), sum(papers), cagr, average[["value"]], rate(slope), doubling(slope),
+              fitted_line$dispersion),
+    conf_low = c(NA, NA, NA, average[["low"]], rate(slope - reach), doubling(slope + reach), NA),
+    conf_high = c(NA, NA, NA, average[["high"]], rate(slope + reach), doubling(slope - reach), NA),
+    stringsAsFactors = FALSE)
+  curve <- data.frame(year = period, papers = papers, fitted = unname(stats::fitted(model)))
+  .bb_result(table, "growth", "documents",
+             sprintf("Growth %d to %d: %.2f%% a year (%g%% interval %.2f to %.2f)", min(period), max(period), rate(slope),
+                     100 * conf_level, rate(slope - reach), rate(slope + reach)),
+             extra = list(tables = list(fitted = curve)))
+}
+
+# ---- analysis(): everything at once ------------------------------------------------
+
+#' Describe a corpus: every descriptive table in one call
+#'
+#' @description
+#' Runs the descriptive verbs on a bibliometrix data frame and returns their
+#' tables together: the main information, the annual production and its
+#' growth, collaboration, the most cited papers, countries, Lotka's and
+#' Bradford's laws, h-indices, and for each field (sources, authors,
+#' institutions, countries, keywords, Keywords Plus, document types) its
+#' ranking, thresholds, concentration, distribution and trend. A table
+#' whose columns `data` lacks is left out, and a message says which.
+#'
+#' Each field is read once and its tables are built from that reading; with
+#' `cores` above 1 the fields are worked on side by side.
+#'
+#' @inheritParams frequencies
+#' @inheritParams thresholds
+#' @inheritParams concentration
+#' @inheritParams describe
+#' @param what The fields to describe. Default `NULL`: every field of
+#'   [frequencies()] whose column `data` has.
+#' @param n Rows in each ranking. Default 20.
+#' @param cores Processes to work on the fields with. Default 1. The result
+#'   does not depend on it. Windows runs on one.
+#' @param x,object A `scientometrics_analysis` object.
+#' @param row.names,optional Unused; present for the generic.
+#' @param ... Unused.
+#'
+#' @param remove Values left out of the count: the search terms of the study
+#'   (`learning analytics` in a study of learning analytics) or words too
+#'   general to say anything. A character vector, or a data frame or file
+#'   whose first column holds them. Only a whole value is left out, never
+#'   part of one; capitals and spacing are overlooked. The data is not
+#'   changed, and a message counts what was left out. Default `NULL`:
+#'   nothing.
+#' @return A `scientometrics_analysis`: the tables, each as its own function
+#'   returns it. Printing it shows the corpus, the most cited papers and one
+#'   table for each field; `print(x, detailed = TRUE)` shows every table.
+#'   `summary(x, "authors")` gives every table about one part (`"corpus"`,
+#'   `"citations"` or a field) as a set of tidy tables, and `summary(x)`
+#'   lists all the tables, one row each. A table is also taken from it by the
+#'   function that makes it: `frequencies(x, "keywords")`,
+#'   `trends(x, "keywords")`, `growth(x)`. `plot(x)` draws every figure.
+#'
+#' @section Errors:
+#' Raises `scientometrics_bad_input` for a bad `data` or argument, or a `what`
+#' that is not a field. Warns `scientometrics_serial` when `cores` is above 1 on
+#' Windows.
+#'
+#' @examples
+#' papers <- data.frame(
+#'   AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M", "KIM J;RAO P"),
+#'   SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A", "JOURNAL C"),
+#'   PY = c(2020, 2020, 2021, 2022, 2022),
+#'   TC = c(10, 0, 5, 2, 1),
+#'   DE = c("CHATBOT; LEARNING", "CHATBOT", NA, "LEARNING; TUTORING", "CHATBOT")
+#' )
+#' all <- analysis(papers, current_year = 2026)
+#' all
+#' summary(all)
+#' frequencies(all)
+#' frequencies(all, "keywords", n = 10)
+#' trends(all, "authors")
+#' growth(all)
+#' plot(frequencies(all, "authors"))
+#' @seealso [describe()], [frequencies()], [thresholds()],
+#'   [concentration()], [distribution()], [trends()],
+#'   [growth()], [collaboration()], [fit_lotka()],
+#'   [fit_bradford()], [hindex()], [cited()],
+#'   [countries()], [dominance_factor()]
+#' @export
+analysis <- function(data, what = NULL, n = 20, min_papers = c(1, 2, 5, 10, 20, 50, 100), top = c(0.01, 0.05, 0.10),
+                   current_year = as.numeric(format(Sys.Date(), "%Y")), references = TRUE, cores = 1, sep = ";",
+                   span = NULL, every = NULL, remove = NULL) {
+  remove <- .bb_remove_list(remove)
+  data <- .bb_check(data)
+  data <- .bb_span(data, span)
+  .bb_whole(n, "n")
+  .bb_whole(cores, "cores")
+  .bb_whole(current_year, "current_year")
+  .bb_one_string(sep, "sep")
+  .bb_check_thresholds(min_papers)
+  .bb_check_top(top)
+  if (!(isTRUE(references) || isFALSE(references))) .bad_input("`references` must be TRUE or FALSE")
+  if (!is.null(every)) {
+    .bb_whole(every, "every")
+    if (!is.finite(every)) .bad_input("`every` must be a number of years, such as 10")
+  }
+  fields <- names(.bb_fields)
+  if (is.null(what)) what <- fields[.bb_fields %in% names(data)]
+  if (!(is.character(what) && all(what %in% fields))) {
+    .bad_input(sprintf("`what` must be fields among %s", paste(sprintf("\"%s\"", fields), collapse = ", ")))
+  }
+  years <- if ("PY" %in% names(data)) .bb_number(data$PY) else NULL
+  citations <- if ("TC" %in% names(data)) .bb_number(data$TC) else NULL
+  dated <- !is.null(years) && !all(is.na(years))
+  # Said once, here, for each field that holds a value to leave out; the tables below count in silence.
+  if (!is.null(remove)) {
+    held <- vapply(what, \(field) .bb_fields[[field]] %in% names(data), logical(1))
+    invisible(lapply(what[held], \(field) .bb_table(data, field, NULL, sep, remove, "analysis", only_found = TRUE)))
+  }
+  for_field <- \(field) \() {
+    counted <- .bb_table(data, field, NULL, sep, .bb_remove_quiet(remove))
+    tables <- list(describe = .bb_describe_entries(data, field, n, NULL, sep, .bb_remove_quiet(remove)),
+                   frequencies = .bb_build_top(counted, nrow(data), field, NULL, n),
+                   thresholds = .bb_build_threshold(counted, field, NULL, min_papers),
+                   concentration = .bb_build_dominance(counted, nrow(data), field, NULL, top),
+                   distribution = .bb_build_distribution(counted$papers, field,
+                                                         sprintf("Papers per entry of %s", .bb_label(field, NULL)),
+                                                         "entries"),
+                   trends = if (dated) .bb_build_trend(counted, years, field, NULL, min(n, 10), citations),
+                   periods_frequencies = if (dated && !is.null(every)) frequencies(data, what = field, n = n, sep = sep,
+                                                                          every = every,
+                                                                          remove = .bb_remove_quiet(remove)))
+    tables <- Filter(Negate(is.null), tables)
+    stats::setNames(tables, sprintf("%s_%s", names(tables), field))
+  }
+  one <- \(name, table) \() stats::setNames(list(table()), name)
+  jobs <- c(
+    list(one("describe", \() describe(data, sep = sep, current_year = current_year, references = references)),
+         one("production", \() trends(data)),
+         one("growth", \() growth(data)),
+         one("collaboration", \() collaboration(data, sep = sep)),
+         one("cited", \() cited(data, n = n, current_year = current_year)),
+         one("countries", \() countries(data, n = n)),
+         one("lotka", \() fit_lotka(data, sep = sep)),
+         one("bradford", \() fit_bradford(data)),
+         one("dominance_factor", \() dominance_factor(data, n = n, sep = sep)),
+         one("hindex_authors", \() hindex(data, what = "authors", n = n, sep = sep, current_year = current_year)),
+         one("hindex_sources", \() hindex(data, what = "sources", n = n, sep = sep, current_year = current_year)),
+         one("distribution_citations", \() distribution(data, what = "citations")),
+         if (!is.null(every)) {
+           one("periods_describe", \() describe(data, sep = sep, current_year = current_year,
+                                                       references = references, every = every))
+         }),
+    lapply(what, for_field))
+  jobs <- Filter(Negate(is.null), jobs)
+  # A table that cannot be made from this data is left out and named; any other failure stops the run.
+  attempt <- \(job) tryCatch(suppressMessages(job()), scientometrics_bad_input = \(e) conditionMessage(e))
+  done <- .bb_parallel(jobs, attempt, cores)
+  skipped <- unique(unlist(Filter(is.character, done)))
+  tables <- unlist(Filter(is.list, done), recursive = FALSE)
+  if (length(skipped) > 0L) {
+    message(sprintf("analysis: %d table(s) left out: %s", length(skipped), paste(skipped, collapse = "; ")))
+  }
+  structure(.bb_nest(tables), class = "scientometrics_analysis", papers = nrow(data))
+}
+
+.bb_check_thresholds <- function(min_papers) {
+  ok <- is.numeric(min_papers) && length(min_papers) >= 1L && !anyNA(min_papers) && all(min_papers >= 1) &&
+    isTRUE(all.equal(min_papers, round(min_papers)))
+  if (!ok) .bad_input("`min_papers` must be whole numbers, 1 or more")
+  invisible(min_papers)
+}
+
+.bb_check_top <- function(top) {
+  if (!(is.numeric(top) && length(top) >= 1L && !anyNA(top) && all(top > 0 & top <= 1))) {
+    .bad_input("`top` must be proportions above 0 and up to 1")
+  }
+  invisible(top)
+}
+
+# A process that died (out of memory, killed) leaves NULL where its result
+# should be: that is a failure, never an empty result.
+.bb_delivered <- function(results) {
+  lost <- vapply(results, is.null, logical(1))
+  if (any(lost)) {
+    stop(errorCondition(sprintf("%d of %d parallel tasks returned nothing: a process ended early, often for lack of memory; try fewer `cores`",
+                                sum(lost), length(results)), class = "scientometrics_parallel_failed", call = NULL))
+  }
+  invisible(results)
+}
+
+# `work` on every element of `jobs`, on `cores` processes where the system forks.
+.bb_parallel <- function(jobs, work, cores) {
+  if (cores > 1 && identical(.Platform$OS.type, "windows")) {
+    warning(warningCondition("`cores` above 1 is not available on Windows; the work runs on one process",
+                             class = "scientometrics_serial", call = NULL))
+    cores <- 1
+  }
+  if (cores == 1) return(lapply(jobs, work))
+  done <- parallel::mclapply(jobs, work, mc.cores = cores, mc.set.seed = FALSE, mc.preschedule = FALSE)
+  .bb_delivered(done)
+  failed <- vapply(done, inherits, logical(1), what = "try-error")
+  if (any(failed)) {
+    stop(errorCondition(sprintf("%d of %d parallel tasks failed: %s", sum(failed), length(jobs),
+                                conditionMessage(attr(done[[which(failed)[1L]]], "condition"))),
+                        class = "scientometrics_parallel_failed", call = NULL))
+  }
+  done
+}
+
+.bb_report_table <- function(x, what) {
+  .bb_one_string(what, "what")
+  tables <- .bb_flat_analysis(x)
+  if (!what %in% names(tables)) {
+    .bad_input(sprintf("the analysis has no table \"%s\"; summary() lists its tables", what))
+  }
+  tables[[what]]
+}
+
+#' @rdname analysis
+#' @export
+as.data.frame.scientometrics_analysis <- function(x, row.names = NULL, optional = FALSE, ..., what = "describe") {
+  as.data.frame(.bb_report_table(x, what))
+}
+
+#' @rdname analysis
+#' @export
+summary.scientometrics_analysis <- function(object, what = NULL, ...) {
+  # `what` may be written bare, summary(all, authors), when it names a part of the analysis.
+  asked <- substitute(what)
+  if (is.symbol(asked) && as.character(asked) %in% names(object)) what <- as.character(asked)
+  if (!is.null(what)) {
+    .bb_one_string(what, "what")
+    if (!what %in% names(object)) {
+      .bad_input(sprintf("the analysis has no part \"%s\"; its parts are %s", what,
+                         paste(dQuote(names(object), FALSE), collapse = ", ")))
+    }
+    return(unclass(object)[[what]])
+  }
+  tables <- .bb_flat_analysis(object)
+  about <- lapply(tables, attr, "describe")
+  parts <- unclass(object)
+  data.frame(part = rep(names(parts), lengths(parts)),
+             table = names(tables),
+             result = vapply(about, `[[`, character(1), "kind"),
+             what = vapply(about, `[[`, character(1), "what"),
+             rows = vapply(tables, \(table) nrow(.bb_main(table)), integer(1)),
+             title = vapply(about, `[[`, character(1), "title"),
+             stringsAsFactors = FALSE, row.names = NULL)
+}
+
+# ---- the parts of an analysis ---------------------------------------------------
+
+# An analysis is a list of parts (the corpus, the citations, each field), and a part
+# is a list of tables: all$authors$frequencies. The tables are made under one flat
+# name each (frequencies_authors), which is also how one is asked for by name.
+.bb_part_keys <- function(part) {
+  if (part == "corpus") return(c("describe", "production", "growth", "collaboration", "periods"))
+  if (part == "citations") return(c("cited", "distribution"))
+  c("describe", "frequencies", "thresholds", "concentration", "distribution", "trends", "periods",
+    switch(part, authors = c("hindex", "dominance_factor", "lotka"), sources = c("hindex", "bradford"),
+           countries = "corresponding", character()))
+}
+
+.bb_flat_name <- function(part, key) {
+  if (part == "corpus") return(if (key == "periods") "periods_describe" else key)
+  if (part == "citations") return(if (key == "distribution") "distribution_citations" else key)
+  switch(key, hindex = paste0("hindex_", part), dominance_factor = , lotka = , bradford = key,
+         corresponding = "countries", periods = paste0("periods_frequencies_", part), paste0(key, "_", part))
+}
+
+.bb_nest <- function(tables) {
+  parts <- c("corpus", "citations", names(.bb_fields))
+  nested <- lapply(stats::setNames(nm = parts), \(part) {
+    keys <- .bb_part_keys(part)
+    flat <- vapply(keys, \(key) .bb_flat_name(part, key), character(1))
+    held <- flat %in% names(tables)
+    .bb_set(stats::setNames(tables[flat[held]], keys[held]))
+  })
+  nested[lengths(nested) > 0L]
+}
+
+.bb_flat_analysis <- function(x) {
+  parts <- unclass(x)
+  flat <- unlist(lapply(names(parts), \(part) {
+    vapply(names(parts[[part]]), \(key) .bb_flat_name(part, key), character(1))
+  }), use.names = FALSE)
+  stats::setNames(unlist(lapply(parts, unclass), recursive = FALSE, use.names = FALSE), flat)
+}
+
+#' @rdname analysis
+#' @param x,object A `scientometrics_analysis`.
+#' @param what For `plot()`, one table by its name; `plot()` without it draws every figure.
+#'   For `summary()`, a part of the analysis: `"corpus"`, `"citations"` or a field such as `"authors"`; it may be
+#'   written without quotes.
+#' @param detailed `TRUE` prints every table, or draws every figure. Default `FALSE`: one for each part. In print,
+#'   the corpus, the most cited papers and each field described; in plot, the papers per year, the most cited papers
+#'   and the entries of each field.
+#' @export
+print.scientometrics_analysis <- function(x, detailed = FALSE, ...) {
+  if (!(isTRUE(detailed) || isFALSE(detailed))) .bad_input("`detailed` must be TRUE or FALSE")
+  parts <- unclass(x)
+  cat(sprintf("Analysis of %s papers\n\n", format(attr(x, "papers"), big.mark = ",")))
+  # In brief: the first table of each part (the corpus, the most cited papers, each
+  # field described). Nothing by year, no law.
+  shown <- if (detailed) .bb_flat_analysis(x) else lapply(parts, \(part) unclass(part)[[1L]])
+  invisible(lapply(shown, \(table) {
+    print(table, ...)
+    cat("\n")
+  }))
+  if (!detailed) {
+    cat(sprintf("Every table: print(x, detailed = TRUE). One part: summary(x, \"authors\") or x$authors; parts: %s\n",
+                paste(names(parts), collapse = ", ")))
+  }
+  invisible(x)
+}
+
+#' @rdname analysis
+#' @export
+plot.scientometrics_analysis <- function(x, what = NULL, detailed = FALSE, ...) {
+  if (!is.null(what)) return(plot(.bb_report_table(x, what), ...))
+  if (!(isTRUE(detailed) || isFALSE(detailed))) .bad_input("`detailed` must be TRUE or FALSE")
+  # In brief, one figure for each part: the papers per year for the corpus, the most
+  # cited papers, and the entries of each field. With `detailed`, every figure.
+  parts <- unclass(x)
+  tables <- if (detailed) .bb_flat_analysis(x) else {
+    lapply(stats::setNames(nm = names(parts)), \(part) {
+      held <- unclass(parts[[part]])
+      if (part == "corpus" && "production" %in% names(held)) held$production else held[[1L]]
+    })
+  }
+  # A table that has no figure is named, not passed over.
+  drawn <- lapply(tables, \(table) tryCatch(plot(table, ...), scientometrics_bad_input = \(e) conditionMessage(e)))
+  without <- names(drawn)[vapply(drawn, is.character, logical(1))]
+  if (length(without) > 0L) message(sprintf("plot: no figure for %s", paste(without, collapse = ", ")))
+  figures <- drawn[!vapply(drawn, is.character, logical(1))]
+  invisible(lapply(figures, print))
+  invisible(figures)
+}
+
+# ---- figures for print ---------------------------------------------------------
+
+#' Save bibliometric figures for print
+#'
+#' @description
+#' Writes the figure of a the describing verbs result, or every figure of a
+#' [analysis()] report, sized for a printed page: the width in millimetres,
+#' text that reads at that width, and no title unless asked (the caption
+#' belongs to the book). PDF and SVG are vector formats and stay sharp at any
+#' size.
+#'
+#' @param x A `scientometrics_result` result or a `scientometrics_analysis`.
+#' @param path For one result, the file to write; its extension gives the
+#'   format (`.pdf`, `.svg`, `.png` or `.tiff`). For a report, the folder to
+#'   write to (created if missing); the files are named by table and numbered.
+#' @param type,measure The figure of a [trends()] result, as in
+#'   [plot.scientometrics_result()]. Not used for a report.
+#' @param width Width of the figure in millimetres. Default 160.
+#' @param height Height in millimetres. Default `NULL`: 0.62 of the width, or
+#'   0.95 of it for a figure of several panels.
+#' @param format The format of a report's files: `"pdf"` (default), `"svg"`,
+#'   `"png"` or `"tiff"`. Not used for one result.
+#' @param dpi Resolution of `"png"` and `"tiff"`. Default 600.
+#' @param text_size The size of every piece of text in the figure, in points.
+#'   Default 9. A figure has no title: the caption says what it shows.
+#' @param case How names read in the figure, as in [plot.scientometrics_result()].
+#'
+#' @return A data frame, one row per figure: `figure` (the table), `file`
+#'   (`NA` when the table has no figure), `width_mm`, `height_mm` and `note`
+#'   (why a figure was not written, or `NA`).
+#'
+#' @section Errors:
+#' Raises `scientometrics_bad_input` for a bad `x`, `path`, extension, size or
+#' `format`, for a single result that cannot be drawn, and for `"svg"`
+#' without the svglite package.
+#'
+#' @examples
+#' papers <- data.frame(
+#'   SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A"),
+#'   PY = c(2020, 2020, 2021, 2022)
+#' )
+#' save_figures(frequencies(papers, what = "sources"), tempfile(fileext = ".pdf"))
+#' save_figures(trends(papers, what = "sources", n = 2), tempfile(fileext = ".pdf"),
+#'             type = "highlight", measure = "papers")
+#' @seealso [analysis()], [plot.scientometrics_result()]
+#' @export
+save_figures <- function(x, path, type = NULL, measure = NULL, width = 160, height = NULL,
+                        format = c("pdf", "svg", "png", "tiff"), dpi = 600, text_size = 9,
+                        case = c("title", "asis")) {
+  format <- match.arg(format)
+  case <- match.arg(case)
+  .bb_one_string(path, "path")
+  positive <- \(v) is.numeric(v) && length(v) == 1L && is.finite(v) && v > 0
+  if (!positive(width)) .bad_input("`width` must be one positive number of millimetres")
+  if (!(is.null(height) || positive(height))) .bad_input("`height` must be NULL or one positive number of millimetres")
+  if (!positive(dpi)) .bad_input("`dpi` must be one positive number")
+  if (!positive(text_size)) .bad_input("`text_size` must be one positive number of points")
+  # Print figures are narrow: lines and points at half their screen size.
+  screen <- .bb_drawing$scale
+  .bb_drawing$scale <- 0.5
+  on.exit(.bb_drawing$scale <- screen, add = TRUE, after = FALSE)
+  if (inherits(x, "scientometrics_result")) {
+    extension <- tolower(tools::file_ext(path))
+    if (!extension %in% c("pdf", "svg", "png", "tiff")) {
+      .bad_input("`path` must end in .pdf, .svg, .png or .tiff")
+    }
+    figure <- plot(x, type = type, measure = measure, case = case)
+    return(.bb_write_figure(figure, attr(x, "describe")$kind, path, extension, width, height, dpi, text_size))
+  }
+  if (!inherits(x, "scientometrics_analysis")) .bad_input("`x` must be the result of a describing verb or a analysis() report")
+  if (!(is.null(type) && is.null(measure))) .bad_input("`type` and `measure` are for one result, not a report")
+  if (!dir.exists(path) && !dir.create(path, recursive = TRUE)) .bad_input(sprintf("cannot create the folder %s", path))
+  x <- .bb_flat_analysis(x)
+  tables <- names(x)
+  files <- file.path(path, sprintf("%02d_%s.%s", seq_along(tables), tables, format))
+  # A table without rows has no figure: it is listed with the reason, not skipped.
+  written <- Map(\(table, file) {
+    tryCatch(.bb_write_figure(plot(x[[table]], case = case), table, file, format, width, height, dpi, text_size),
+             scientometrics_bad_input = \(e) data.frame(figure = table, file = NA_character_, width_mm = NA_real_,
+                                                  height_mm = NA_real_, note = conditionMessage(e)))
+  }, tables, files)
+  do.call(rbind, c(written, make.row.names = FALSE))
+}
+
+# Names as they read in a figure: bibliographic data comes in capitals. A word in
+# capitals becomes a capitalised word; a known acronym, a word of one or two
+# letters or one without a vowel (initials, NLP) stays in capitals; small words
+# inside a name go to lower case. Words already in mixed case are left alone.
+.bb_acronyms <- c("ACM", "IEEE", "AAAI", "IJCAI", "CEUR", "CSCL", "ICLS", "FIE", "ASEE", "EMNLP", "ACL", "CHI",
+                  "IUI", "HCI", "HRI", "ICT", "IOT", "API", "USA", "UAE", "IBM", "MIT", "ETH", "UCLA", "STEM",
+                  "MOOC", "MOOCS", "AIED", "LAK", "EDM", "ITS", "SNA", "GPT", "BERT", "ICALT", "SIGCSE", "ITICSE")
+# "A" is left out: in these names it is an initial far more often than an article.
+.bb_small_words <- c("AN", "AND", "AS", "AT", "BY", "DE", "DI", "FOR", "FROM", "IN", "OF", "ON", "OR", "THE",
+                     "TO", "VS", "WITH")
+.bb_title_case <- function(text) {
+  words <- strsplit(text, " ", fixed = TRUE)
+  titled <- vapply(words, \(parts) {
+    core <- gsub("[^\\p{L}]", "", parts, perl = TRUE)
+    capitals <- nzchar(core) & core == toupper(core)
+    small <- core %in% .bb_small_words & seq_along(parts) > 1L
+    ordinal <- grepl("^[0-9]+(ST|ND|RD|TH)$", parts)
+    kept <- !ordinal & (core %in% .bb_acronyms | (!small & (nchar(core) <= 2L | !grepl("[AEIOUY]", core))))
+    lowered <- tolower(parts)
+    # The first letter of each part of a hyphenated word.
+    capitalised <- gsub("(^|[^\\p{L}0-9'])(\\p{L})", "\\1\\U\\2", lowered, perl = TRUE)
+    parts[capitals & small] <- lowered[capitals & small]
+    parts[capitals & !small & !kept] <- capitalised[capitals & !small & !kept]
+    paste(parts, collapse = " ")
+  }, character(1))
+  titled[is.na(text)] <- NA_character_
+  titled
+}
+
+# The figure as it goes to print: no title unless kept, all text scaled to the base size.
+# One look for every figure, whatever drew it: no title, every piece of text at
+# one size, labels in the panel at that size too, one size of legend key. A
+# figure has no title: what it shows is said in the caption of the book.
+.bb_text_size <- 9
+.bb_label_size <- .bb_text_size / ggplot2::.pt
+
+.bb_uniform <- function(figure, text_size = .bb_text_size) {
+  figure$layers <- lapply(figure$layers, \(layer) {
+    if (inherits(layer$geom, "GeomText")) layer$aes_params$size <- text_size / ggplot2::.pt
+    layer
+  })
+  one <- ggplot2::element_text(size = text_size, colour = "#000000")
+  # Text is set only where the figure has it: a map has no axis, a rose no axis text.
+  held <- \(element) !inherits(figure$theme[[element]], "element_blank")
+  parts <- c("axis.text", "axis.title", "strip.text", "legend.text", "legend.title")
+  sized <- stats::setNames(lapply(parts[vapply(parts, held, logical(1))], \(part) one), parts[vapply(parts, held, logical(1))])
+  # A white strip title on a dark strip stays white.
+  if (identical(figure$theme$strip.text$colour, "white")) sized$strip.text <- ggplot2::element_text(size = text_size)
+  figure + ggplot2::labs(title = NULL, subtitle = NULL) +
+    do.call(ggplot2::theme, c(sized, list(text = one, legend.key.size = ggplot2::unit(4, "mm"))))
+}
+
+.bb_for_print <- function(figure, text_size) .bb_uniform(figure, text_size)
+
+.bb_write_figure <- function(figure, name, file, format, width, height, dpi, text_size) {
+  panels <- !inherits(figure$facet, "FacetNull")
+  height <- height %||% (width * if (panels) 0.95 else 0.62)
+  if (format == "svg" && !requireNamespace("svglite", quietly = TRUE)) {
+    .bad_input("the svg format needs the svglite package; install it or save as pdf")
+  }
+  # Names carry letters outside Latin-1 (Gašević): the base pdf device cannot draw
+  # them, so the system's own device is used where there is one.
+  as_pdf <- \(filename, width, height, ...) {
+    if (Sys.info()[["sysname"]] == "Darwin" && capabilities("aqua")) {
+      grDevices::quartz(file = filename, type = "pdf", width = width, height = height)
+    } else if (.Platform$OS.type == "windows" || capabilities("cairo")) {
+      grDevices::cairo_pdf(filename = filename, width = width, height = height)
+    } else {
+      grDevices::pdf(file = filename, width = width, height = height, useDingbats = FALSE)
+    }
+  }
+  device <- switch(format, pdf = as_pdf, svg = "svg", png = "png", tiff = "tiff")
+  ggplot2::ggsave(file, .bb_for_print(figure, text_size), device = device, width = width, height = height,
+                  units = "mm", dpi = dpi, bg = "white")
+  data.frame(figure = name, file = file, width_mm = width, height_mm = height, note = NA_character_,
+             stringsAsFactors = FALSE)
+}
+
+# ---- plots ---------------------------------------------------------------------
+
+# Lines and points are drawn at this share of their screen size: 1 on screen, less
+# for a figure of page width, where the same widths read as heavy.
+.bb_drawing <- new.env(parent = emptyenv())
+.bb_drawing$scale <- 1
+.bb_lw <- function(width) width * .bb_drawing$scale
+
+.bb_theme <- function() {
+  ggplot2::theme_minimal(base_size = 12) +
+    ggplot2::theme(panel.grid.minor = ggplot2::element_blank(), plot.title.position = "plot",
+                   legend.position = "none")
+}
+
+# Series named in a legend above the panel, not beside the last point: labels at the
+# line ends collide when the lines meet and push the axis past the data.
+.bb_legend_top <- function() {
+  ggplot2::theme(legend.position = "top", legend.title = ggplot2::element_blank(),
+                 legend.margin = ggplot2::margin(0, 0, 0, 0), legend.key.width = ggplot2::unit(9, "mm"))
+}
+
+# Whole numbers only, none outside the data: for years and counts, where 2026.95 or
+# 1.25 papers mean nothing. A single value gives a single break.
+.bb_whole_breaks <- function(n = 5L) {
+  \(limits) {
+    marks <- unique(round(pretty(limits, n = n)))
+    marks <- marks[marks >= limits[1L] & marks <= limits[2L]]
+    if (length(marks) == 0L) round(mean(limits)) else marks
+  }
+}
+
+# A year axis: a few whole years (three by default, for small panels).
+.bb_year_axis <- function(position = "bottom", n = 3L, ...) {
+  ggplot2::scale_x_continuous(position = position, breaks = .bb_whole_breaks(n), ...)
+}
+
+# Panel titles wrap, in small type, so a long name is not cut by its panel.
+.bb_panels <- function(position = "top", scales = "fixed", width = 16L) {
+  ggplot2::facet_wrap(ggplot2::vars(.data$name), strip.position = position, scales = scales,
+                      labeller = ggplot2::label_wrap_gen(width = width))
+}
+.bb_panel_titles <- function() {
+  ggplot2::theme(strip.text = ggplot2::element_text(size = ggplot2::rel(0.7), lineheight = 0.9),
+                 panel.spacing = ggplot2::unit(3, "mm"))
+}
+
+.bb_short <- function(text, width = 45L) {
+  ifelse(nchar(text) > width, paste0(substr(text, 1L, width - 3L), "..."), text)
+}
+
+#' @rdname scientometrics_result
+#' @export
+plot.scientometrics_result <- function(x, type = NULL, measure = NULL, case = c("title", "asis"),
+                                       label = c("percent", "count", "none"), ...) {
+  case <- match.arg(case)
+  label <- match.arg(label)
+  .bb_uniform(.bb_draw(x, type, measure, case, label))
+}
+
+.bb_draw <- function(x, type, measure, case, label) {
+  about <- attr(x, "describe")
+  about$tables <- .bb_further(x)
+  table <- as.data.frame(x)
+  if (nrow(table) == 0L) .bad_input("this result has no rows to plot")
+  if (identical(type, "gender")) {
+    if (!is.null(measure)) .bad_input("`measure` is not for the comparison by gender")
+    return(.gd_plot(about))
+  }
+  if (case == "title") {
+    named <- setdiff(names(table)[vapply(table, is.character, logical(1))], c("period", "zone"))
+    table[named] <- lapply(table[named], .bb_title_case)
+  }
+  # A kind drawn in a file of its own that has types of its own takes `type` itself.
+  own <- get0(paste0(".bb_plot_", about$kind), envir = environment(.bb_draw), mode = "function")
+  if (!is.null(type) && !is.null(own) && "type" %in% names(formals(own))) {
+    if (!is.null(measure)) .bad_input(sprintf("`measure` is not for a result of kind \"%s\"", about$kind))
+    return(own(table, about, type = type))
+  }
+  if (about$kind %in% c("top", "countries", "entries") && !(is.null(type) && is.null(measure))) {
+    return(.bb_plot_top_as(table, about, type %||% "bars", label, measure))
+  }
+  if (!is.null(type) && about$kind == "cooccurrence") {
+    if (!is.null(measure)) .bad_input("`measure` is for a trends() result")
+    return(.bb_plot_cooccurrence_as(table, about, type, label))
+  }
+  if (!(is.null(type) && is.null(measure))) return(.bb_plot_trend_as(table, about, type, measure))
+  draw <- switch(about$kind, cooccurrence = .bb_plot_cooccurrence, combinations = .bb_plot_combinations,
+                 entries = .bb_plot_entries,
+                 top = .bb_plot_top, countries = .bb_plot_countries, threshold = .bb_plot_threshold,
+                 dominance = .bb_plot_dominance, dominance_factor = .bb_plot_factor, trend = .bb_plot_trend,
+                 cited = .bb_plot_cited, describe = .bb_plot_describe, distribution = .bb_plot_distribution,
+                 lotka = .bb_plot_lotka, bradford = .bb_plot_bradford, hindex = .bb_plot_hindex,
+                 collaboration = .bb_plot_collaboration, growth = .bb_plot_growth, positions = .bb_plot_positions,
+                 alphabetical = .bb_plot_alphabetical, turnover = .bb_plot_turnover, teams = .bb_plot_teams,
+                 cohorts = .bb_plot_cohorts, gender = .bb_plot_gender)
+  # A kind drawn in a file of its own is found by its name: .bb_plot_<kind>().
+  if (is.null(draw)) draw <- get0(paste0(".bb_plot_", about$kind), envir = environment(.bb_draw), mode = "function")
+  if (is.null(draw)) .bad_input(sprintf("a result of kind \"%s\" has no figure", about$kind))
+  draw(table, about)
+}
+
+.bb_bars <- function(table, label, title, x_title) {
+  table$label <- label
+  # One bar per name within a period: the period is part of the key, not of the label.
+  periodic <- "period" %in% names(table)
+  # Keyed on the whole name: two names that shorten alike stay two bars.
+  key <- paste(if (periodic) table$period else "", table$name, sep = "\r")
+  table$key <- factor(key, levels = rev(unique(key)))
+  width <- if (periodic) 32L else 45L
+  bars <- ggplot2::ggplot(table, ggplot2::aes(x = .data$value, y = .data$key)) +
+    ggplot2::geom_col(fill = .bb_palette[1L], width = 0.7) +
+    ggplot2::geom_text(ggplot2::aes(label = .data$label), hjust = -0.08, size = if (periodic) 2.8 else 3.4) +
+    # Room at the end of the bars for the label written there, and no more.
+    ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult = c(0, 0.05 + 0.025 * max(nchar(as.character(label))))),
+                                labels = \(v) format(v, big.mark = ",")) +
+    ggplot2::scale_y_discrete(labels = \(k) .bb_short(sub("^.*\r", "", k), width)) +
+    ggplot2::labs(title = title, x = x_title, y = NULL) +
+    .bb_theme() +
+    ggplot2::theme(panel.grid.major.y = ggplot2::element_blank())
+  if (periodic) bars <- bars + ggplot2::facet_wrap(ggplot2::vars(.data$period), scales = "free")
+  bars
+}
+
+# The rows a bar plot shows: the first 30, or every row of a table by period.
+.bb_plotted <- function(table) if ("period" %in% names(table)) table else utils::head(table, 30L)
+
+# The entries of a field by their papers.
+.bb_plot_entries <- function(table, about) {
+  shown <- .bb_plotted(table)
+  shown$value <- shown$papers
+  .bb_bars(shown, format(shown$papers, big.mark = ",", trim = TRUE), about$title, "Papers")
+}
+
+.bb_plot_top <- function(table, about) {
+  shown <- .bb_plotted(table)
+  shown$value <- shown$papers
+  .bb_bars(shown, sprintf("%s (%.1f%%)", format(shown$papers, big.mark = ",", trim = TRUE), shown$percent_total),
+           about$title, "Papers (share of all appearances)")
+}
+
+.bb_plot_countries <- function(table, about) {
+  if ("period" %in% names(table)) {
+    table$name <- table$country
+    table$value <- table$papers
+    return(.bb_bars(table, sprintf("%s (MCP %.0f%%)", format(table$papers, big.mark = ",", trim = TRUE),
+                                   100 * table$mcp_ratio), about$title, "Papers"))
+  }
+  shown <- utils::head(table, 30L)
+  shortened <- make.unique(.bb_short(shown$country))
+  order_of <- rev(shortened)
+  long <- data.frame(name = factor(rep(shortened, times = 2L), levels = order_of),
+                     kind = factor(rep(c("Single country", "Multiple countries"), each = nrow(shown)),
+                                   levels = c("Multiple countries", "Single country")),
+                     papers = c(shown$scp, shown$mcp))
+  totals <- data.frame(name = factor(shortened, levels = order_of), papers = shown$papers,
+                       label = sprintf("%s (MCP %.0f%%)", format(shown$papers, big.mark = ",", trim = TRUE),
+                                       100 * shown$mcp_ratio))
+  ggplot2::ggplot(long, ggplot2::aes(x = .data$papers, y = .data$name)) +
+    ggplot2::geom_col(ggplot2::aes(fill = .data$kind, linetype = .data$kind), colour = "#000000", linewidth = .bb_lw(0.3),
+                      width = 0.7) +
+    ggplot2::geom_text(data = totals, ggplot2::aes(label = .data$label), hjust = -0.08, size = 3.4) +
+    ggplot2::scale_fill_manual(values = c("Single country" = .bb_palette[1L], "Multiple countries" = .bb_palette[2L])) +
+    ggplot2::scale_linetype_manual(values = c("Single country" = "solid", "Multiple countries" = "dashed")) +
+    ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult = c(0, 0.3)), labels = \(v) format(v, big.mark = ",")) +
+    ggplot2::labs(title = about$title, x = "Papers", y = NULL, fill = NULL, linetype = NULL) +
+    .bb_theme() +
+    ggplot2::theme(legend.position = "top", panel.grid.major.y = ggplot2::element_blank())
+}
+
+.bb_plot_threshold <- function(table, about) {
+  periodic <- "period" %in% names(table)
+  long <- data.frame(min_papers = rep(table$min_papers, times = 2L),
+                     series = rep(c("Share of entries", "Share of appearances"), each = nrow(table)),
+                     percent = c(table$percent_entries, table$percent_total),
+                     period = rep(if (periodic) table$period else "", times = 2L))
+  lines <- ggplot2::ggplot(long, ggplot2::aes(x = .data$min_papers, y = .data$percent, colour = .data$series,
+                                     linetype = .data$series, shape = .data$series)) +
+    ggplot2::geom_line(linewidth = .bb_lw(0.8)) +
+    ggplot2::geom_point(size = .bb_lw(2.6)) +
+    ggplot2::scale_colour_manual(values = c("Share of entries" = .bb_palette[1L],
+                                            "Share of appearances" = .bb_palette[4L])) +
+    ggplot2::scale_x_log10(breaks = unique(table$min_papers)) +
+    ggplot2::scale_y_continuous(limits = c(0, 100), labels = \(v) paste0(v, "%")) +
+    ggplot2::labs(title = about$title, x = "At least this many papers", y = NULL) +
+    .bb_theme() + .bb_legend_top()
+  if (periodic) lines <- lines + ggplot2::facet_wrap(ggplot2::vars(.data$period))
+  lines
+}
+
+.bb_plot_dominance <- function(table, about) {
+  curve <- about$curve
+  periodic <- "period" %in% names(table)
+  value <- if (periodic) NULL else stats::setNames(table$value, table$measure)
+  equal <- data.frame(entries_share = c(0, 100), papers_share = c(0, 100))
+  lorenz <- ggplot2::ggplot(curve, ggplot2::aes(x = .data$entries_share, y = .data$papers_share)) +
+    ggplot2::geom_line(data = equal, linetype = "dashed", colour = .bb_palette[8L], linewidth = .bb_lw(0.5)) +
+    ggplot2::geom_area(fill = .bb_palette[1L], alpha = 0.15) +
+    ggplot2::geom_line(colour = .bb_palette[1L], linewidth = .bb_lw(0.9)) +
+    ggplot2::annotate("text", x = 48, y = 54, label = "Equal shares", angle = 40, size = 3.4, colour = "#555555") +
+    ggplot2::annotate("text", x = 72, y = 12, label = "Observed", size = 3.4, colour = .bb_palette[1L]) +
+    ggplot2::scale_x_continuous(labels = \(v) paste0(v, "%")) +
+    ggplot2::scale_y_continuous(labels = \(v) paste0(v, "%")) +
+    ggplot2::coord_equal() +
+    ggplot2::labs(title = about$title,
+                  subtitle = if (!periodic) {
+                    sprintf("Gini %.3f; HHI %.4f; %s entries hold half the appearances", value[["gini"]],
+                            value[["hhi"]], format(value[["entries_for_half"]], big.mark = ","))
+                  },
+                  x = "Entries, fewest papers first", y = "Appearances held") +
+    .bb_theme()
+  if (periodic) lorenz <- lorenz + ggplot2::facet_wrap(ggplot2::vars(.data$period))
+  lorenz
+}
+
+.bb_plot_factor <- function(table, about) {
+  table$name <- table$author
+  table$value <- table$dominance_factor
+  .bb_bars(table, sprintf("%.2f (%d of %d)", table$dominance_factor, table$first_authored, table$multi_authored),
+           about$title, "Dominance factor (first-authored of multi-authored papers)")
+}
+
+.bb_plot_cited <- function(table, about) {
+  shown <- .bb_plotted(table)
+  shown$name <- make.unique(shown$paper)
+  shown$value <- shown$citations
+  .bb_bars(shown, sprintf("%s (%.1f per year)", format(shown$citations, big.mark = ",", trim = TRUE),
+                          shown$citations_per_year), about$title, "Citations")
+}
+
+.bb_plot_describe <- function(table, about) {
+  shown <- table[!is.na(table$percent) & table$section == "Completeness", ]
+  shown$name <- sub("^Papers with (an? )?", "", shown$measure)
+  shown$name <- .bb_sentence(shown$name)
+  count <- shown$value
+  shown$value <- shown$percent
+  .bb_bars(shown, sprintf("%.1f%% (%s)", shown$percent, format(count, big.mark = ",", trim = TRUE)),
+           about$title, "Percent of papers")
+}
+
+.bb_plot_trend <- function(table, about, measure = "papers") {
+  axis <- .bb_trend_axis(table, measure)
+  table$papers <- axis$value
+  names_shown <- unique(table$name)
+  shortened <- make.unique(.bb_short(names_shown, 40L))
+  table$name <- factor(shortened[match(table$name, names_shown)], levels = shortened)
+  # Small panels (more than eight entries) have room for three years on the axis.
+  base <- ggplot2::ggplot(table, ggplot2::aes(x = .data$year, y = .data$papers)) +
+    axis$scale + .bb_year_axis(n = if (length(names_shown) > 8L) 3L else 5L) +
+    ggplot2::labs(title = about$title, x = NULL, y = axis$title) +
+    .bb_theme()
+  if (length(names_shown) == 1L) {
+    return(base + ggplot2::geom_line(colour = .bb_palette[1L], linewidth = .bb_lw(0.9)) +
+             ggplot2::geom_point(colour = .bb_palette[1L], size = .bb_lw(2)))
+  }
+  if (length(names_shown) > 8L) {
+    return(base + ggplot2::geom_line(colour = .bb_palette[1L], linewidth = .bb_lw(0.8), na.rm = TRUE) +
+             .bb_panels(width = 22L) + .bb_panel_titles())
+  }
+  base +
+    ggplot2::geom_line(ggplot2::aes(colour = .data$name, linetype = .data$name), linewidth = .bb_lw(0.8), na.rm = TRUE) +
+    ggplot2::geom_point(ggplot2::aes(colour = .data$name, shape = .data$name), size = .bb_lw(2), na.rm = TRUE) +
+    ggplot2::scale_colour_manual(values = .bb_palette[seq_along(names_shown)]) +
+    ggplot2::scale_shape_manual(values = c(16, 17, 15, 3, 4, 8, 18, 1)[seq_along(names_shown)]) +
+    .bb_legend_top()
+}
+
+# A trend of entries by year, drawn as `type` with `measure` on the y axis.
+.bb_plot_trend_as <- function(table, about, type, measure) {
+  if (!(about$kind == "trend" && about$what != "documents")) {
+    .bad_input("`type` and `measure` are for a trends() result of entries by year")
+  }
+  types <- c("lines", "highlight", "panels", "citations", "bubble", "index", "distribution")
+  measures <- c("papers", "percent", "rank")
+  type <- type %||% "lines"
+  if (!(is.character(type) && length(type) == 1L && type %in% types)) {
+    .bad_input(sprintf("`type` must be one of %s", paste(dQuote(types, FALSE), collapse = ", ")))
+  }
+  measured <- type %in% c("lines", "highlight", "panels", "citations")
+  if (!is.null(measure) && !measured) {
+    .bad_input(sprintf("`measure` is not used by type = \"%s\"", type))
+  }
+  measure <- measure %||% if (type == "highlight") "rank" else "papers"
+  if (!(is.character(measure) && length(measure) == 1L && measure %in% measures)) {
+    .bad_input(sprintf("`measure` must be one of %s", paste(dQuote(measures, FALSE), collapse = ", ")))
+  }
+  switch(type,
+         lines = .bb_plot_trend(table, about, measure),
+         highlight = .bb_plot_trend_highlight(table, about, measure),
+         panels = .bb_plot_trend_panels(table, about, measure),
+         citations = .bb_plot_trend_citations(table, about, measure),
+         bubble = .bb_plot_trend_bubble(table, about),
+         index = .bb_plot_trend_index(table, about),
+         distribution = .bb_plot_trend_distribution(table, about))
+}
+
+# The y axis of a trend: the column, its title and its scale. Places run from 1 at the top.
+.bb_trend_axis <- function(table, measure) {
+  title <- c(papers = "Papers", percent = "% of the year's papers",
+             rank = "Place among the entries shown")[[measure]]
+  scale <- if (measure == "rank") {
+    ggplot2::scale_y_reverse(breaks = \(limits) unique(round(pretty(limits))))
+  } else if (measure == "papers") {
+    ggplot2::scale_y_continuous(breaks = .bb_whole_breaks(), labels = \(v) format(v, big.mark = ","))
+  } else {
+    ggplot2::scale_y_continuous(labels = \(v) format(v, big.mark = ","))
+  }
+  list(value = table[[measure]], title = title, scale = scale)
+}
+
+# A panel per entry: the entry drawn strongly over every other entry in grey, the
+# points sized by the citations per paper of that year (Ranking.Rmd of the user).
+.bb_plot_trend_highlight <- function(table, about, measure) {
+  # A place exists only in a year with papers: the line of an entry joins those
+  # years, passing over the ones without, so it is not broken into pieces.
+  if (measure == "rank") table <- table[table$papers > 0L, ]
+  axis <- .bb_trend_axis(table, measure)
+  table$name <- .bb_trend_names(table)
+  table$value <- axis$value
+  behind <- data.frame(year = table$year, value = table$value, other = table$name)
+  cited <- any(!is.na(table$citations_per_paper))
+  marked <- table[table$papers > 0L, ]
+  drawn <- ggplot2::ggplot(table, ggplot2::aes(x = .data$year, y = .data$value)) +
+    ggplot2::geom_line(data = behind, ggplot2::aes(group = .data$other), colour = "#999999", linewidth = .bb_lw(0.5),
+                       alpha = 0.5, na.rm = TRUE) +
+    ggplot2::geom_line(colour = .bb_palette[1L], linewidth = .bb_lw(1.2), na.rm = TRUE)
+  drawn <- if (cited) {
+    drawn + ggplot2::geom_point(data = marked, ggplot2::aes(size = .data$citations_per_paper), shape = 21,
+                                colour = "#000000",
+                                fill = "white", stroke = .bb_lw(0.8), na.rm = TRUE) +
+      ggplot2::scale_size_continuous(range = c(.bb_lw(1.2), .bb_lw(5)), name = "Citations per paper")
+  } else {
+    drawn + ggplot2::geom_point(data = marked, shape = 21, colour = "#000000", fill = "white", size = .bb_lw(2),
+                                stroke = .bb_lw(0.8), na.rm = TRUE)
+  }
+  drawn + axis$scale +
+    .bb_panels(position = "bottom", width = 36L) +
+    .bb_year_axis(position = "top") +
+    ggplot2::labs(title = about$title, x = NULL, y = axis$title) +
+    .bb_theme() +
+    ggplot2::theme(panel.grid = ggplot2::element_blank(), legend.position = "bottom",
+                   strip.background = ggplot2::element_rect(fill = "#000000", colour = NA),
+                   panel.spacing.x = ggplot2::unit(6, "mm"), panel.spacing.y = ggplot2::unit(3, "mm"),
+                   strip.text = ggplot2::element_text(colour = "white", face = "bold", size = ggplot2::rel(0.52),
+                                                      lineheight = 0.8,
+                                                      margin = ggplot2::margin(0.7, 0.5, 0.7, 0.5, "mm")))
+}
+
+# A panel per entry on its own scale, with the straight line fitted to its years.
+.bb_plot_trend_panels <- function(table, about, measure) {
+  axis <- .bb_trend_axis(table, measure)
+  table$name <- .bb_trend_names(table)
+  table$value <- axis$value
+  ggplot2::ggplot(table, ggplot2::aes(x = .data$year, y = .data$value)) +
+    ggplot2::geom_line(colour = "#000000", linewidth = .bb_lw(0.5), na.rm = TRUE) +
+    ggplot2::geom_point(colour = "#000000", size = .bb_lw(1), na.rm = TRUE) +
+    ggplot2::geom_smooth(method = "lm", formula = y ~ x, se = FALSE, colour = .bb_palette[1L], linewidth = .bb_lw(0.8),
+                         linetype = "longdash", na.rm = TRUE) +
+    axis$scale +
+    .bb_panels(scales = "free_y") + .bb_year_axis() +
+    ggplot2::labs(title = about$title, subtitle = "Dashed: the straight line fitted to the years",
+                  x = NULL, y = axis$title) +
+    .bb_theme() + .bb_panel_titles()
+}
+
+# The entries of a trend, shortened, in the order of the table (most frequent first).
+.bb_trend_names <- function(table) {
+  names_shown <- unique(table$name)
+  shortened <- make.unique(.bb_short(names_shown, 40L))
+  factor(shortened[match(table$name, names_shown)], levels = shortened)
+}
+
+# Sequence index plot: a row per entry, most frequent first, and a circle per
+# year whose area and shade are the entry's share of that year's papers.
+.bb_plot_trend_index <- function(table, about) {
+  table$name <- .bb_trend_names(table)
+  table$name <- factor(table$name, levels = rev(levels(table$name)))
+  table <- table[table$papers > 0L, ]
+  ggplot2::ggplot(table, ggplot2::aes(x = .data$year, y = .data$name)) +
+    ggplot2::geom_point(ggplot2::aes(size = .data$percent, fill = .data$percent), shape = 21, colour = "#000000",
+                        stroke = .bb_lw(0.3)) +
+    ggplot2::scale_size_area(max_size = .bb_lw(9), name = "% of the year's papers") +
+    ggplot2::scale_fill_gradient(low = "#DCEBF5", high = .bb_palette[1L], name = "% of the year's papers") +
+    .bb_year_axis(n = 5L) +
+    ggplot2::guides(fill = ggplot2::guide_legend(), size = ggplot2::guide_legend()) +
+    ggplot2::labs(title = about$title, x = NULL, y = NULL) +
+    .bb_theme() +
+    ggplot2::theme(panel.grid.major.x = ggplot2::element_blank(), legend.position = "bottom")
+}
+
+# A row per entry and a point per year: its size is the papers of that year and its
+# colour their total citations.
+.bb_plot_trend_bubble <- function(table, about) {
+  table <- table[table$papers > 0L, ]
+  entries <- sort(unique(table$name), decreasing = TRUE)
+  table$name <- factor(table$name, levels = entries)
+  table$citations <- table$citations_per_paper * table$papers
+  cited <- any(!is.na(table$citations))
+  points <- if (cited) {
+    ggplot2::geom_point(ggplot2::aes(size = .data$papers, colour = .data$citations))
+  } else {
+    ggplot2::geom_point(ggplot2::aes(size = .data$papers), colour = .bb_palette[1L])
+  }
+  ggplot2::ggplot(table, ggplot2::aes(x = .data$year, y = .data$name)) +
+    points +
+    ggplot2::scale_size_area(max_size = .bb_lw(7), name = "Papers", breaks = .bb_whole_breaks(4L)) +
+    .bb_year_axis(n = 5L) +
+    ggplot2::scale_colour_gradient(low = "#4A6FE3", high = "#D33F6A", name = "Citations", n.breaks = 4L) +
+    ggplot2::scale_y_discrete(labels = \(name) .bb_short(name, 42L)) +
+    ggplot2::labs(title = about$title, x = NULL, y = NULL) +
+    .bb_theme() +
+    # The names are long: the legends go below so the years keep the width.
+    ggplot2::theme(panel.grid.major.x = ggplot2::element_blank(), legend.position = "bottom",
+                   axis.text.y = ggplot2::element_text(size = ggplot2::rel(0.75)),
+                   legend.key.height = ggplot2::unit(2.5, "mm"), legend.key.width = ggplot2::unit(6, "mm"))
+}
+
+# Sequence distribution plot: a stacked bar per year, the entries' shares of the
+# appearances of the entries shown in that year. The legend lists the entries in
+# the order of the bands, from the top.
+.bb_plot_trend_distribution <- function(table, about) {
+  table$name <- .bb_trend_names(table)
+  shown <- nlevels(table$name)
+  if (shown > length(.bb_palette)) {
+    .bad_input(sprintf("a distribution plot tells at most %d entries apart; this trend follows %d (lower `n`)",
+                       length(.bb_palette), shown))
+  }
+  years <- sort(unique(table$year))
+  in_year <- .bb_sum_by(table$papers, match(table$year, years), length(years))
+  table$share <- 100 * table$papers / in_year[match(table$year, years)]
+  table <- table[is.finite(table$share), ]
+  ggplot2::ggplot(table, ggplot2::aes(x = .data$year, y = .data$share)) +
+    ggplot2::geom_col(ggplot2::aes(fill = .data$name), width = 1, colour = "white", linewidth = .bb_lw(0.2)) +
+    ggplot2::scale_fill_manual(values = .bb_palette[seq_len(shown)], name = NULL, drop = FALSE) +
+    .bb_year_axis(n = 5L, expand = c(0, 0)) +
+    ggplot2::scale_y_continuous(expand = c(0, 0), labels = \(v) paste0(v, "%")) +
+    ggplot2::labs(title = about$title, x = NULL, y = "Share among the entries shown") +
+    .bb_theme() +
+    ggplot2::theme(panel.grid = ggplot2::element_blank(), legend.position = "right",
+                   legend.key.size = ggplot2::unit(3.5, "mm"))
+}
+
+.bb_plot_distribution <- function(table, about) {
+  # The long tail is cut at the 99th percentile so the bulk can be read.
+  periodic <- "period" %in% names(table)
+  shown <- table[table$cumulative_percent <= 99 | !duplicated(if (periodic) table$period else rep("", nrow(table))), ]
+  spread <- ggplot2::ggplot(shown, ggplot2::aes(x = .data$value, y = .data$count)) +
+    ggplot2::geom_col(fill = .bb_palette[1L], width = 0.9) +
+    ggplot2::scale_y_continuous(labels = \(v) format(v, big.mark = ",")) +
+    ggplot2::labs(title = about$title,
+                  subtitle = sprintf("Values up to the 99th percentile (%s); %s of %s values shown",
+                                     format(max(shown$value), big.mark = ","), nrow(shown), nrow(table)),
+                  x = if (about$what == "citations") "Citations" else "Papers",
+                  y = sprintf("Number of %s", about$unit)) +
+    .bb_theme()
+  if (periodic) spread <- spread + ggplot2::facet_wrap(ggplot2::vars(.data$period), scales = "free")
+  spread
+}
+
+.bb_plot_lotka <- function(table, about) {
+  long <- data.frame(papers_written = rep(table$papers_written, times = 3L),
+                     series = factor(rep(c("Observed", "Lotka, beta = 2", "Fitted"), each = nrow(table)),
+                                     levels = c("Observed", "Lotka, beta = 2", "Fitted")),
+                     percent = 100 * c(table$proportion, table$theoretical, table$fitted))
+  ends <- long[long$papers_written == min(long$papers_written), ]
+  ggplot2::ggplot(long, ggplot2::aes(x = .data$papers_written, y = .data$percent, colour = .data$series,
+                                     linetype = .data$series)) +
+    ggplot2::geom_line(linewidth = .bb_lw(0.8)) +
+    ggplot2::geom_point(data = long[long$series == "Observed", ], size = .bb_lw(1.8)) +
+    ggplot2::scale_colour_manual(values = c("Observed" = .bb_palette[9L], "Lotka, beta = 2" = .bb_palette[4L],
+                                            "Fitted" = .bb_palette[1L])) +
+    ggplot2::scale_linetype_manual(values = c("Observed" = "solid", "Lotka, beta = 2" = "dashed", "Fitted" = "dotdash")) +
+    ggplot2::scale_x_log10() +
+    ggplot2::scale_y_log10(labels = \(v) paste0(format(v, scientific = FALSE, drop0trailing = TRUE), "%")) +
+    ggplot2::labs(title = about$title, x = "Papers written (log scale)", y = "Authors (log scale)", colour = NULL,
+                  linetype = NULL) +
+    .bb_theme() +
+    ggplot2::theme(legend.position = "top")
+}
+
+.bb_plot_bradford <- function(table, about) {
+  zones <- about$tables$zones
+  ends <- cumsum(zones$sources)
+  bands <- data.frame(zone = zones$zone, from = c(1, ends[1:2] + 1), to = ends,
+                      label = sprintf("%s\n%s sources\n%.0f%% of papers", zones$zone,
+                                      format(zones$sources, big.mark = ","), zones$percent_papers),
+                      stringsAsFactors = FALSE)
+  # A zone without sources has no band to label.
+  bands <- bands[zones$sources > 0L, ]
+  table$fitted <- about$fitted
+  ggplot2::ggplot(table, ggplot2::aes(x = .data$rank)) +
+    ggplot2::geom_vline(xintercept = ends[1:2] + 0.5, linetype = "dotted", colour = .bb_palette[8L], linewidth = .bb_lw(0.5)) +
+    ggplot2::geom_line(ggplot2::aes(y = .data$fitted), linetype = "dashed", colour = .bb_palette[4L], linewidth = .bb_lw(0.8)) +
+    ggplot2::geom_line(ggplot2::aes(y = .data$cumulative_papers), colour = .bb_palette[1L], linewidth = .bb_lw(0.9)) +
+    ggplot2::geom_text(data = bands, ggplot2::aes(x = sqrt(pmax(.data$from, 1) * .data$to), y = 0, label = .data$label),
+                       vjust = -0.2, size = 3.2, lineheight = 0.9) +
+    ggplot2::scale_x_log10(labels = \(v) format(v, big.mark = ",", scientific = FALSE)) +
+    ggplot2::scale_y_continuous(labels = \(v) format(v, big.mark = ",")) +
+    ggplot2::labs(title = about$title, subtitle = "Solid: observed. Dashed: fitted line on the log of the rank.",
+                  x = "Source rank (log scale)", y = "Cumulative papers") +
+    .bb_theme()
+}
+
+.bb_plot_hindex <- function(table, about) {
+  shown <- .bb_plotted(table)
+  shown$value <- shown$h_index
+  .bb_bars(shown, sprintf("h %d, g %d (%s papers)", shown$h_index, shown$g_index,
+                          format(shown$papers, big.mark = ",", trim = TRUE)), about$title, "h-index")
+}
+
+.bb_plot_collaboration <- function(table, about) {
+  yearly <- table[table$period != "all", ]
+  if (nrow(yearly) == 0L) {
+    yearly <- table
+  }
+  # Without yearly rows the one row is "all", which has no year: NA, and as.numeric()'s warning is that.
+  long <- data.frame(year = rep(suppressWarnings(as.numeric(yearly$period)), times = 2L),
+                     series = rep(c("Multi-authored papers", "Collaboration coefficient"), each = nrow(yearly)),
+                     value = 100 * c(yearly$degree_of_collaboration, yearly$collaboration_coefficient))
+  long$year[is.na(long$year)] <- 0
+  ggplot2::ggplot(long, ggplot2::aes(x = .data$year, y = .data$value, colour = .data$series, linetype = .data$series,
+                                     shape = .data$series)) +
+    ggplot2::geom_line(linewidth = .bb_lw(0.8)) +
+    ggplot2::geom_point(size = .bb_lw(2)) +
+    ggplot2::scale_colour_manual(values = c("Multi-authored papers" = .bb_palette[1L],
+                                            "Collaboration coefficient" = .bb_palette[4L])) +
+    .bb_year_axis(n = 5L) +
+    ggplot2::scale_y_continuous(limits = c(0, 100), labels = \(v) paste0(v, "%")) +
+    ggplot2::labs(title = about$title, x = NULL, y = NULL) +
+    .bb_theme() + .bb_legend_top()
+}
+
+.bb_plot_growth <- function(table, about) {
+  curve <- about$tables$fitted
+  ggplot2::ggplot(curve, ggplot2::aes(x = .data$year)) +
+    ggplot2::geom_col(ggplot2::aes(y = .data$papers), fill = .bb_palette[6L], width = 0.8) +
+    ggplot2::geom_line(ggplot2::aes(y = .data$fitted), colour = .bb_palette[4L], linewidth = .bb_lw(0.9),
+                       linetype = "dashed") +
+    .bb_year_axis(n = 5L) +
+    ggplot2::scale_y_continuous(labels = \(v) format(v, big.mark = ",")) +
+    ggplot2::labs(title = about$title, subtitle = "Bars: papers per year. Dashed line: fitted exponential growth.",
+                  x = NULL, y = "Papers") +
+    .bb_theme()
+}
