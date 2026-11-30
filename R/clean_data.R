@@ -35,7 +35,7 @@
     message("no pass could run: the data has no `source_id`, no `doi` with `title`, and no `abstract`")
     return(papers)
   }
-  unclass(remove_duplicates(papers, rules = rules))$papers
+  remove_duplicates(papers, rules = rules, output = "data")
 }
 
 # How many cells of a column are not what they were (a value where there was none counts, and the reverse).
