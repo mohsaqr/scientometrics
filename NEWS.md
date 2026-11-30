@@ -1,3 +1,14 @@
+# scientometrics 0.1.3
+
+* In a Quarto or R Markdown document every result is shown as tables, one per data frame (`knit_print()`);
+  the console keeps the text views.
+* `plot_bar()`, `plot_treemap()`, `plot_marimekko()`, `plot_waffle()` and `plot_alluvials()`: one verb per
+  figure of a ranking; `plot(x, type = )` still works. Treemap, marimekko and waffle draw a ranking by period
+  as a panel per period, with the entries most frequent overall in fixed colours and numbered.
+* Periods made with `every =` are named by the years of the data they hold.
+* Figures: acronyms keep their capitals (DOI, MOOCs), long names wrap, the growth figure names its fitted line,
+  the country ranking says how papers are counted.
+
 # scientometrics 0.1.2
 
 * `read_data()` reads every export of the main databases with all their fields: Scopus (CSV, BibTeX, RIS),
