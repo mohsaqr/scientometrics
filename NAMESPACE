@@ -86,6 +86,7 @@ export(novelty_index)
 export(plot_map)
 export(plot_network)
 export(read_data)
+export(read_formats)
 export(reference_age)
 export(reference_bursts)
 export(reference_concentration)
@@ -114,4 +115,7 @@ export(to_wide)
 export(trend_topics)
 export(trends)
 importFrom(rlang,.data)
-importFrom(utils,head)
+importFrom(utils,
+  head,
+  tail
+)

@@ -92,7 +92,6 @@
   if (unread > 0L) papers$year_raw <- written_year
   # Each person under the full name, given names first; the names as exported stay in `authors_raw`.
   papers$authors <- .bb_plain_names(.bb_full_names(gsub(" and ", "; ", have("authors_raw"), fixed = TRUE)))
-  message("read_data: every author is written under the full name, given names first, without special characters; the names as exported are in `authors_raw`")
   note <- have("note")
   counted <- grepl("Cited by: [0-9]+", note)
   # ifelse() converts every note, also those without a count (NA, and a warning), then keeps only the counted.
@@ -101,23 +100,15 @@
   open <- trimws(sub("^;", "", trimws(sub("Cited by: [0-9]+", "", note))))
   papers$open_access <- ifelse(!is.na(open) & nzchar(open), open, NA_character_)
   papers$file <- basename(file)
-  repaired <- 0L
-  if ("references" %in% names(papers)) {
-    fixed <- .rf_scopus_repair(papers$references)
-    papers$references <- fixed$references
-    repaired <- fixed$repaired
-  }
+  if ("references" %in% names(papers)) papers$references <- .rf_scopus_repair(papers$references)$references
   order <- c("title", "year", "journal", "type", "authors", "keywords", "keywords_plus", "addresses",
              "correspondence", "cited_by_count", "open_access", "doi", "abstract")
   papers <- papers[c(intersect(order, names(papers)), setdiff(names(papers), order))]
   uncounted <- sum(!counted & !is.na(note))
-  message(sprintf("read_data: %s: %s records, %d fields%s%s%s%s%s", basename(file), format(nrow(papers), big.mark = ","),
-                  fields,
+  message(sprintf("read_data: %s: %s%s%s%s", basename(file), .rd_summary(papers, fields, "fields"),
                   if (unread > 0L) sprintf("; %d years not a number, kept in year_raw", unread) else "",
                   if (repeated > 0L) sprintf("; %d fields written twice, both values kept", repeated) else "",
-                  if (uncounted > 0L) sprintf("; %d notes without a citation count", uncounted) else "",
-                  if (sum(mangled) > 0L) sprintf("; %d values with \"& amp;\" written \"&\"", sum(mangled)) else "",
-                  if (repaired > 0L) sprintf("; in %s reference lists the authors of a reference were separated by \";\" and are now by \",\"", format(repaired, big.mark = ",")) else ""))
+                  if (uncounted > 0L) sprintf("; %d notes without a citation count", uncounted) else ""))
   attr(papers, "repeated") <- NULL
   papers
 }
@@ -131,7 +122,7 @@
   "Belize", "Benin", "Bhutan", "Bolivia", "Bosnia and Herzegovina", "Botswana", "Brazil", "Brunei Darussalam",
   "Brunei", "Bulgaria", "Burkina Faso", "Burundi", "Cabo Verde", "Cape Verde", "Cambodia", "Cameroon", "Canada",
   "Central African Republic", "Chad", "Chile", "China", "Colombia", "Comoros", "Congo",
-  "Democratic Republic of the Congo", "Democratic Republic Congo", "Costa Rica", "Cote d'Ivoire", "Côte d'Ivoire", "Croatia", "Cuba",
+  "Democratic Republic of the Congo", "Democratic Republic Congo", "Costa Rica", "Cote d'Ivoire", "C\u00f4te d'Ivoire", "Croatia", "Cuba",
   "Cyprus", "Czech Republic", "Czechia", "Denmark", "Djibouti", "Dominica", "Dominican Republic", "Ecuador",
   "Egypt", "El Salvador", "Equatorial Guinea", "Eritrea", "Estonia", "Eswatini", "Swaziland", "Ethiopia", "Fiji",
   "Finland", "France", "Gabon", "Gambia", "Georgia", "Germany", "Ghana", "Greece", "Grenada", "Guatemala",
@@ -149,17 +140,29 @@
   "Serbia", "Seychelles", "Sierra Leone", "Singapore", "Slovakia", "Slovenia", "Solomon Islands", "Somalia",
   "South Africa", "South Korea", "South Sudan", "Spain", "Sri Lanka", "Sudan", "Suriname", "Sweden",
   "Switzerland", "Syrian Arab Republic", "Syria", "Taiwan", "Tajikistan", "Tanzania", "Thailand", "Timor-Leste",
-  "Togo", "Tonga", "Trinidad and Tobago", "Tunisia", "Turkey", "Türkiye", "Turkiye", "Turkmenistan", "Tuvalu",
+  "Togo", "Tonga", "Trinidad and Tobago", "Tunisia", "Turkey", "T\u00fcrkiye", "Turkiye", "Turkmenistan", "Tuvalu",
   "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom", "United States", "Uruguay", "Uzbekistan",
   "Vanuatu", "Vatican City", "Venezuela", "Viet Nam", "Vietnam", "Yemen", "Zambia", "Zimbabwe",
   # Territories written where a country would be.
   "American Samoa", "Aruba", "Bermuda", "Cayman Islands", "Curacao", "Cura\u00e7ao", "Faroe Islands",
   "French Guiana", "French Polynesia", "Gibraltar", "Greenland", "Guadeloupe", "Guam", "Guernsey", "Isle of Man",
   "Jersey", "Martinique", "New Caledonia", "Northern Mariana Islands", "Reunion", "R\u00e9union",
-  "Virgin Islands (U.S.)", "Virgin Islands (British)")
+  "Virgin Islands (U.S.)", "Virgin Islands (British)",
+  # Countries as Web of Science and PubMed write them in addresses.
+  "USA", "England", "Scotland", "Wales", "North Ireland", "Northern Ireland", "Peoples R China",
+  "U Arab Emirates", "Rep Congo", "Dem Rep Congo", "Cote Ivoire", "Bosnia & Herceg", "Trinidad Tobago",
+  "Papua N Guinea", "Antigua & Barbu", "St Kitts & Nevi", "St Lucia", "St Vincent", "Sao Tome & Prin",
+  "Central Afr Rep", "Guinea Bissau", "Marshall Island", "Solomon Islands", "Fr Polynesia", "Turks & Caicos",
+  "Vatican", "Byelarus", "Rep Georgia", "Kyrgyzstan", "Timor Leste", "Neth Antilles", "Korea", "UK",
+  "The Netherlands")
 
 # The last part of an address ("..., Vilnius, 10223, Lithuania").
-.sc_last_part <- function(address) trimws(sub("^.*,", "", address, perl = TRUE))
+# Web of Science writes a United States address with the state and the postcode before the country ("Stanford,
+# CA 94305 USA"), and ends an address with a full stop: the country is the last word there.
+.sc_last_part <- function(address) {
+  last <- trimws(sub("\\.$", "", trimws(sub("^.*,", "", address, perl = TRUE))))
+  sub("^[A-Z]{2}(?: [0-9]{5}(?:-[0-9]{4})?)? USA$", "USA", last, perl = TRUE)
+}
 
 #' Countries, read from the addresses on request
 #'
@@ -214,7 +217,8 @@
 #' papers <- as_tidy(data.frame(
 #'   addresses = c("University of Eastern Finland, Joensuu, Finland; UPM, Madrid, Spain",
 #'                 "Stockholm University, Stockholm, Sweden"),
-#'   correspondence = c("M. Saqr; University of Eastern Finland, Joensuu, Finland; email: m@example.org", NA)
+#'   correspondence = c(paste("M. Saqr; University of Eastern Finland, Joensuu, Finland;",
+#'                            "email: m@example.org"), NA)
 #' ))
 #' extract_countries(papers)
 #' extract_countries(papers, corresponding = FALSE)

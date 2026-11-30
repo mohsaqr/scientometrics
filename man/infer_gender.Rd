@@ -42,12 +42,16 @@ Default \code{TRUE}.}
 \code{"authors"}: one row per author, to check the assignment and to
 correct it through \code{known}.}
 
-\item{sep}{The separator of the authors. Default \code{";"}.}
+\item{sep}{The separator of the authors. Default \code{";"}. \code{gender} is
+written with it, so it must not occur inside a gender label
+(\code{"female"}, \code{"male"}, \code{"unassigned"}; a separator such as \code{"a"} is
+refused), nor inside an author's name, which it would split.}
 }
 \value{
 The bibliography with \code{gender} added (replaced if present):
 \code{"female"}, \code{"male"} or \code{"unassigned"} for each author, separated as
-the authors are. With \code{output = "authors"}, a data frame with one row
+the authors are (by \code{sep}; with the default \code{";"}, as \code{"; "}), so the
+verbs given the same \code{sep} read one gender per author. With \code{output = "authors"}, a data frame with one row
 per author: \code{author}, \code{papers}, \code{given}, \code{gender}, \code{probability},
 \code{source} (\code{"names"}, \code{"ai"} or \code{"known"}) and, for an author left
 unassigned, \code{reason}. A message gives the coverage.

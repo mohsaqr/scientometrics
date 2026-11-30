@@ -146,7 +146,11 @@ test_that("remove_duplicates() removes by named rules and says which record stan
   by_doi <- quiet(remove_duplicates(stacked, rules = "doi"))
   expect_identical(by_doi$removed$id, "P00005")
   expect_identical(by_doi$rules$rule, "doi")
-  expect_message(remove_duplicates(stacked), "2 of 8 records removed \\(doi: 1, title_year: 1\\)")
+  expect_message(remove_duplicates(stacked), "2 of 8 records removed \\(25.0%; doi: 1, title_year: 1\\); 6 papers remain")
+  # output = "data": the papers kept, the same as the result's `papers`, and nothing else.
+  kept <- suppressMessages(remove_duplicates(stacked, output = "data"))
+  expect_identical(kept, suppressMessages(remove_duplicates(stacked))$papers)
+  expect_error(remove_duplicates(stacked, output = "papers"), class = "scientometrics_bad_input")
 })
 
 test_that("pairs a rule does not settle are put in review, and removed only when confirmed", {

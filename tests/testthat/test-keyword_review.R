@@ -295,6 +295,9 @@ test_that("again asks only about the chosen verdicts", {
 })
 
 test_that("ask_ai checks its arguments", {
+  # keyring warns when it falls back to environment variables on a system without a keychain; ask for them.
+  old_backend <- options(keyring_backend = "env")
+  on.exit(options(old_backend), add = TRUE)
   merges <- spelled(review_papers())
   skip_if(nzchar(Sys.getenv("ANTHROPIC_API_KEY")), "an Anthropic key is set")
   # No key for the service, and nobody to ask: said by its own class.
@@ -480,6 +483,8 @@ test_that("a gemini model goes to Google's OpenAI-compatible endpoint", {
   on.exit(lapply(names(old), \(k) if (is.na(old[[k]])) Sys.unsetenv(k) else do.call(Sys.setenv, as.list(old[k]))),
           add = TRUE)
   Sys.setenv(GEMINI_API_KEY = "", GOOGLE_API_KEY = "")
+  old_backend <- options(keyring_backend = "env")
+  on.exit(options(old_backend), add = TRUE)
   expect_error(ask_ai(spelled(review_papers()), model = "gemini-3-flash"), class = "scientometrics_no_key")
   log <- new.env()
   httr2::local_mocked_responses(fake_server(all_same, log))

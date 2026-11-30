@@ -270,7 +270,7 @@ cooccurrence <- function(data, what = "keywords", by = "countries", n = 15, colu
 .bb_map_names <- c("UNITED KINGDOM" = "UK", "UNITED STATES" = "USA", "UNITED STATES OF AMERICA" = "USA",
                    "KOREA" = "South Korea", "SOUTH KOREA" = "South Korea", "REPUBLIC OF KOREA" = "South Korea",
                    "RUSSIAN FEDERATION" = "Russia", "VIET NAM" = "Vietnam", "CZECHIA" = "Czech Republic",
-                   "MACEDONIA" = "North Macedonia", "TURKIYE" = "Turkey", "TÜRKİYE" = "Turkey",
+                   "MACEDONIA" = "North Macedonia", "TURKIYE" = "Turkey", "T\u00dcRK\u0130YE" = "Turkey",
                    "U ARAB EMIRATES" = "United Arab Emirates", "PEOPLES R CHINA" = "China",
                    "IRAN, ISLAMIC REPUBLIC OF" = "Iran", "SYRIAN ARAB REPUBLIC" = "Syria",
                    "BRUNEI DARUSSALAM" = "Brunei", "COTE D'IVOIRE" = "Ivory Coast",

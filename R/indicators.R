@@ -895,7 +895,8 @@ network_measures <- function(data,
 #' 11(4), 959-975. \doi{10.1016/j.joi.2017.08.007}
 #'
 #' @examples
-#' papers <- data.frame(PY = rep(2005:2020, times = c(1, 2, 4, 7, 12, 19, 27, 34, 38, 37, 32, 25, 17, 11, 7, 4)))
+#' per_year <- c(1, 2, 4, 7, 12, 19, 27, 34, 38, 37, 32, 25, 17, 11, 7, 4)
+#' papers <- data.frame(PY = rep(2005:2020, times = per_year))
 #' cycle <- life_cycle(papers)
 #' cycle
 #' cycle$fit

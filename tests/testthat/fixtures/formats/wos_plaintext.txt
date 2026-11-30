@@ -1,0 +1,180 @@
+﻿FN Clarivate Analytics Web of Science
+VR 1.0
+PT J
+AU Siadaty, M
+   Gasevic, D
+   Hatala, M
+AF Siadaty, Melody
+   Gasevic, Dragan
+   Hatala, Marek
+TI Measuring the impact of technological scaffolding interventions on
+   micro-level processes of self-regulated workplace learning
+SO COMPUTERS IN HUMAN BEHAVIOR
+LA English
+DT Article
+DE Self-regulated learning; Micro-level processes; Learning scaffolding;
+   Learning analytics; Workplace learning
+ID KNOWLEDGE SHARING VISIBILITY; SOFTWARE TECHNOLOGIES; FRAMEWORK
+AB This paper reports on the findings of an exploratory study in which the effects of technological scaffolding interventions on micro-level processes of self-regulated learning in the workplace were investigated.
+C1 [Siadaty, Melody; Hatala, Marek] Simon Fraser Univ, Sch Interact Arts & Technol, Surrey, BC V3T 0A3, Canada.
+   [Gasevic, Dragan] Univ Edinburgh, Moray House Sch Educ, Edinburgh EH8 8AQ, Midlothian, Scotland.
+   [Gasevic, Dragan] Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland.
+C3 Simon Fraser University; University of Edinburgh; University of Edinburgh
+RP Gasevic, D (corresponding author), Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland.
+EM dgasevic@acm.org
+RI Gasevic, Dragan/A-1234-2010
+OI Gasevic, Dragan/0000-0001-9265-1908; Hatala, Marek/0000-0001-7418-9529
+FU Natural Sciences and Engineering Research Council of Canada; Canada Research Chairs program
+FX This work was partially supported by the Natural Sciences and Engineering Research Council of Canada.
+CR Winne PH, 1998, METACOGNITION ED THEO, P277
+   Zimmerman BJ, 2000, HDB SELF REGULATION, P13, DOI 10.1016/B978-012109890-2/50031-7
+   Ajzen I, 1991, ORGAN BEHAV HUM DEC, V50, P179, DOI 10.1016/0749-5978(91)90020-T
+NR 3
+TC 54
+Z9 62
+U1 1
+U2 55
+PU PERGAMON-ELSEVIER SCIENCE LTD
+PI OXFORD
+PA THE BOULEVARD, LANGFORD LANE, KIDLINGTON, OXFORD OX5 1GB, ENGLAND
+SN 0747-5632
+EI 1873-7692
+J9 COMPUT HUM BEHAV
+JI Comput. Hum. Behav.
+PD JUN
+PY 2016
+VL 59
+BP 469
+EP 482
+DI 10.1016/j.chb.2016.02.025
+PG 14
+WC Psychology, Multidisciplinary; Psychology, Experimental
+WE Social Science Citation Index (SSCI)
+SC Psychology
+GA DI8KB
+OA Green Published
+DA 2026-04-15
+UT WOS:000373748800051
+ER
+
+PT J
+AU Jovanovic, J
+   Gasevic, D
+   Dawson, S
+   Pardo, A
+   Mirriahi, N
+AF Jovanovic, Jelena
+   Gasevic, Dragan
+   Dawson, Shane
+   Pardo, Abelardo
+   Mirriahi, Negin
+TI Learning analytics to unveil learning strategies in a flipped classroom
+SO INTERNET AND HIGHER EDUCATION
+LA English
+DT Article
+DE Learning analytics; Flipped classroom; Learning strategies; Sequence
+   analysis
+ID SELF-REGULATED LEARNING; STUDENTS
+AB This study examined learning strategies in a flipped classroom using trace data.
+C1 [Jovanovic, Jelena] Univ Belgrade, Fac Org Sci, Belgrade, Serbia.
+   [Gasevic, Dragan] Univ Edinburgh, Sch Informat, Edinburgh, Midlothian, Scotland.
+   [Dawson, Shane; Pardo, Abelardo] Univ South Australia, Adelaide, SA, Australia.
+   [Mirriahi, Negin] Stanford Univ, Grad Sch Educ, Stanford, CA 94305 USA.
+C3 University of Belgrade; University of Edinburgh; University of South Australia; Stanford University
+RP Jovanovic, J (corresponding author), Univ Belgrade, Fac Org Sci, Belgrade, Serbia.
+EM jeljov@fon.rs
+TC 120
+Z9 131
+CR Siadaty M, 2016, COMPUT HUM BEHAV, V59, P469, DOI 10.1016/j.chb.2016.02.025
+   Winne PH, 1998, METACOGNITION ED THEO, P277
+   Gabadinho A, 2011, J STAT SOFTW, V40, P1, DOI 10.18637/jss.v040.i04
+NR 3
+SN 1096-7516
+EI 1873-5525
+J9 INTERNET HIGH EDUC
+JI Internet High. Educ.
+PD APR
+PY 2017
+VL 33
+BP 74
+EP 85
+DI 10.1016/j.iheduc.2017.02.001
+PG 12
+WC Education & Educational Research
+SC Education & Educational Research
+DA 2026-04-15
+UT WOS:000398004000008
+ER
+
+PT J
+AU Saqr, M
+   Lopez-Pernas, S
+AF Saqr, Mohammed
+   Lopez-Pernas, Sonsoles
+TI The longitudinal trajectories of online engagement over a full program
+SO COMPUTERS & EDUCATION
+LA English
+DT Article
+DE Engagement; Learning analytics; Sequence analysis
+AB We studied the longitudinal trajectories of students' engagement, the "full program" of four years.
+C1 [Saqr, Mohammed] Univ Eastern Finland, Sch Comp, Joensuu, Finland.
+   [Lopez-Pernas, Sonsoles] Univ Politecn Madrid, Madrid, Spain.
+RP Saqr, M (corresponding author), Univ Eastern Finland, Sch Comp, Joensuu, Finland.; Lopez-Pernas, S (corresponding author), Univ Politecn Madrid, Madrid, Spain.
+EM mohammed.saqr@uef.fi; sonsoles.lopez@upm.es
+OI Saqr, Mohammed/0000-0001-5881-3109
+FU Academy of Finland [350560]
+CR Siadaty M, 2016, COMPUT HUM BEHAV, V59, P469
+   Jovanovic J, 2017, INTERNET HIGH EDUC, V33, P74
+   Gabadinho A, 2011, J STAT SOFTW, V40, P1, DOI 10.18637/jss.v040.i04
+   Jovanovic J, 2017, INTERNET HIGH EDUC, V34, P74
+   Ainley M, 1997, J AM SOC INFORM SCI, V48, P693, DOI 10.1002/(SICI)1097-4571(199708)48:8<693::AID-ASI4>3.0.CO;2-O
+   [Anonymous], 2019, WORLD DEV REP
+   Kovanovic V, 2015, P 5 INT C LEARN AN, P184, DOI [10.1145/2723576.2723585, 10.1145/2723576]
+NR 7
+TC 25
+Z9 27
+SN 0360-1315
+EI 1873-782X
+J9 COMPUT EDUC
+JI Comput. Educ.
+PD DEC
+PY 2021
+VL 175
+AR 104325
+DI 10.1016/j.compedu.2021.104325
+PG 16
+WC Computer Science, Interdisciplinary Applications; Education & Educational Research
+SC Computer Science; Education & Educational Research
+OA hybrid
+DA 2026-04-15
+UT WOS:000701234500001
+ER
+
+PT C
+AU Jarvela, S
+   Zhang, W
+AF Järvelä, Sanna
+   Zhang, Wei
+TI Shared regulation in collaborative learning: a conference paper
+SO PROCEEDINGS OF THE 15TH INTERNATIONAL CONFERENCE ON COMPUTER-SUPPORTED COLLABORATIVE LEARNING
+LA English
+DT Proceedings Paper
+CT 15th International Conference on Computer-Supported Collaborative Learning
+CY JUN 06-10, 2022
+CL Hiroshima, JAPAN
+C1 [Järvelä, Sanna] Univ Oulu, Learning & Educ Technol Res Lab, Oulu, Finland.
+   [Zhang, Wei] Beijing Normal Univ, Beijing 100875, Peoples R China.
+TC 0
+Z9 0
+NR 0
+PY 2022
+BP 11
+EP 18
+PG 8
+WC Education & Educational Research
+SC Education & Educational Research
+DA 2026-04-15
+UT WOS:000812345600002
+ER
+
+EF

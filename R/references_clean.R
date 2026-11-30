@@ -16,8 +16,8 @@
 
 # A piece opens with an author when it starts "Family I.," or, without dots,
 # "Family I," / "Family IJ,".
-.rf_opens <- "^[\\p{L}][\\p{L}'’ .-]*?,? (?:\\p{Lu}\\.[ -]?)+,"
-.rf_opens_dotless <- "^[\\p{L}][\\p{L}'’ .-]*? \\p{Lu}{1,3},"
+.rf_opens <- "^[\\p{L}][\\p{L}'\u2019 .-]*?,? (?:\\p{Lu}\\.[ -]?)+,"
+.rf_opens_dotless <- "^[\\p{L}][\\p{L}'\u2019 .-]*? \\p{Lu}{1,3},"
 .rf_dated <- "\\((?:1[5-9]|20)[0-9]{2}\\)"
 
 # Scopus now writes the authors inside a reference with "; " between them, the
@@ -32,6 +32,8 @@
 # a cell whose references each have one author, is left as it is. A reference
 # without a year in brackets stays joined to the one after it: the form gives
 # nothing else to end it by. Returns the cells, and how many were repaired.
+# It rewrites a whole cell, so it runs where the format is known: in the readers of Scopus exports. .ct_split()
+# joins an author alone to its reference on local evidence only.
 .rf_scopus_repair <- function(references) {
   cells <- as.character(references)
   # An author alone between two ";": a name of one to five words with no comma, digit or bracket, such as
@@ -50,30 +52,10 @@
   list(references = cells, repaired = sum(new_form))
 }
 
-# The references of every paper: `paper` (row) and `reference` (text), in order.
-# A title can hold the separator ("Research; a history"), so a piece is joined
-# to the one before it, and only then, when the one before opens with an
-# author and has no year yet, and the piece itself has a year and opens with
-# no author: the rest of an unfinished reference. Every other piece is a
-# reference of its own, also one with no author ("(2020)", a web page): joining
-# those onto their neighbour made one reference of two.
-.rf_split <- function(references, sep = ";") {
-  pieces <- strsplit(as.character(references), sep, fixed = TRUE)
-  paper <- rep.int(seq_along(pieces), lengths(pieces))
-  text <- trimws(unlist(pieces, use.names = FALSE))
-  keep <- !is.na(text) & nzchar(text)
-  paper <- paper[keep]
-  text <- text[keep]
-  if (length(text) == 0L) return(data.frame(paper = integer(), reference = character()))
-  author <- grepl(.rf_opens, text, perl = TRUE) | grepl(.rf_opens_dotless, text, perl = TRUE)
-  dated <- grepl(.rf_dated, text, perl = TRUE)
-  unfinished_before <- c(FALSE, (author & !dated)[-length(text)])
-  rest <- duplicated(paper) & !author & dated & unfinished_before
-  starts <- !rest
-  group <- cumsum(starts)
-  joined <- vapply(split(text, group), paste, character(1), collapse = "; ")
-  data.frame(paper = paper[starts], reference = unname(joined), stringsAsFactors = FALSE)
-}
+# The references of every paper: `paper` (row) and `reference` (text), in order. Read as .ct_split() reads
+# them, with its two repairs of a ";" inside a reference (a title holding the separator, a Vancouver year and
+# volume), so that every verb cuts a list the same way.
+.rf_split <- function(references, sep = ";") .ct_split(references, sep)
 
 .rf_letters <- function(text) toupper(gsub("[^\\p{L}\\p{N}]", "", text, perl = TRUE))
 
@@ -82,22 +64,40 @@
 # Web of Science "SMITH J, 2001, J APPL PSYCHOL, V12, P1": the part after the year;
 # older Scopus "SMITH, J., A TITLE (2001) JOURNAL, 12, PP. 1-10": the part after
 # the year in brackets; current Scopus "Smith J., A title, Journal, 12, 3, pp.
-# 1-10, (2001)": the part before the first number (the volume) or the pages,
-# after the authors and the title. A title that holds ", " followed by a number
-# can be taken for the end of a title; the source is then the wrong part.
-.rf_source <- function(reference) {
+# 1-10, (2001)": the part before the first number (the volume) or the pages ("pp."
+# or "PP.", any case), after the authors and the title. A title that holds ", "
+# followed by a number can be taken for the end of a title; the source is then the
+# wrong part. A current Scopus reference with no number names no source that can be
+# read with certainty: "Smith J., A title, Journal of Learning Analytics, (2025)"
+# does, "Bransford J., How people learn: Brain, mind, experience, and school,
+# (1999)" does not. With `unnumbered = TRUE`, the part before the year that ends
+# such a reference is returned for it, as a candidate, when the reference is exactly
+# title, source and year after its authors: .ct_sources() takes it when it is a source
+# other references name with their numbers.
+.rf_source <- function(reference, unnumbered = FALSE) {
   text <- trimws(as.character(reference))
   source <- rep(NA_character_, length(text))
-  wos <- grepl("^[^,]+, (1[5-9]|20)[0-9]{2}, [^,]+", text, perl = TRUE)
-  source[wos] <- sub("^[^,]+, (?:1[5-9]|20)[0-9]{2}, ([^,]+).*$", "\\1", text[wos], perl = TRUE)
+  # The Web of Science form, also with no author ("2019, NATURE, V1, P5").
+  wos <- grepl("^(?:[^,]+, )?(1[5-9]|20)[0-9]{2}, [^,]+", text, perl = TRUE)
+  source[wos] <- sub("^(?:[^,]+, )?(?:1[5-9]|20)[0-9]{2}, ([^,]+).*$", "\\1", text[wos], perl = TRUE)
   classic <- !wos & grepl("\\((1[5-9]|20)[0-9]{2}\\) [^,(]+,", text, perl = TRUE)
   source[classic] <- sub("^.*?\\((?:1[5-9]|20)[0-9]{2}\\) ([^,(]+),.*$", "\\1", text[classic], perl = TRUE)
-  current <- !wos & !classic
+  # Vancouver: "Title. Urol Oncol. 2019;37(11):818-825.": the part before the year, after the title.
+  vancouver <- !wos & !classic & grepl("[.] [^.]+[.] (?:1[5-9]|20)[0-9]{2}(?: [A-Z][a-z]{2}[^;,:]*)?[;,:]", text, perl = TRUE)
+  source[vancouver] <- sub("^.*?[.] ([^.]+)[.] (?:1[5-9]|20)[0-9]{2}(?: [A-Z][a-z]{2}[^;,:]*)?[;,:].*$", "\\1", text[vancouver],
+                           perl = TRUE)
+  current <- !wos & !classic & !vancouver
   # After the authors ("Family I.," each), the parts between ", ": the title, then the source, then the numbers.
-  rest <- sub("^(?:[\\p{L}][\\p{L}'’ .-]*?,? (?:\\p{Lu}\\.[ -]?)+, ?)+", "", text[current], perl = TRUE)
+  rest <- sub("^(?:[\\p{L}][\\p{L}'\u2019 .-]*?,? (?:\\p{Lu}\\.[ -]?)+, ?)+", "", text[current], perl = TRUE)
   parts <- strsplit(rest, ", ", fixed = TRUE)
   source[current] <- vapply(parts, \(piece) {
-    numbered <- which(grepl("^(?:[0-9]+[A-Z]?|pp?\\. ?.*|Suppl.*|e[0-9]+)$", piece, perl = TRUE))[1L]
+    numbered <- which(grepl("^(?:[0-9]+[A-Z]?|(?i:pp?)\\. ?.*|(?i:suppl).*|e[0-9]+)$", piece, perl = TRUE))[1L]
+    # No volume and no pages: the part before a year in brackets that ends the reference, a candidate only.
+    # Only as title, source and year, nothing more: "Jones A., Handbook, lessons from, Journal X, (2001)" (a book
+    # whose title holds a comma) names no source this way.
+    if (unnumbered && is.na(numbered) && length(piece) == 3L && grepl("^\\((?:1[5-9]|20)[0-9]{2}\\)$", piece[length(piece)], perl = TRUE)) {
+      numbered <- length(piece)
+    }
     if (is.na(numbered) || numbered < 3L) NA_character_ else piece[numbered - 1L]
   }, character(1))
   source <- toupper(trimws(gsub("[[:space:]]+", " ", source)))
@@ -105,38 +105,240 @@
   source
 }
 
-# What identifies a reference, read from its text.
+# The sources of references as cited_references(field = "source") and novelty_index() read them, one per
+# reference, in capitals, NA when none can be read: .rf_source(), a source read with no letter ("123", "(")
+# taken as no source, and a reference with no volume and no pages ("Smith J., A title, Journal of Learning
+# Analytics, (2025)") given the part before its year when that part is, by .cr_source_key(), a source that
+# a reference with its numbers names. A source is compared by .cr_source_key().
+.ct_sources <- function(reference) {
+  source <- .rf_source(reference)
+  key <- .cr_source_key(source)
+  source[is.na(source) | !nzchar(key)] <- NA_character_
+  open <- which(is.na(source))
+  guess <- .rf_source(reference[open], unnumbered = TRUE)
+  known <- !is.na(guess) & .cr_source_key(guess) %in% key[!is.na(source)]
+  source[open[known]] <- guess[known]
+  source
+}
+
+# The date detail a Vancouver year may carry: a month (or two) and a day, in any case.
+.rf_vancouver_date <- "(?: [A-Za-z]{3}(?:-[A-Za-z]{3})?(?: [0-9]{1,2})?)?"
+
+# The Web of Science form of a reference: "BROWN T, 2018, J EDUC RES, V10, P55, DOI 10.1/X". The year is
+# the second piece between commas, or the first when the reference names no author ("2019, NATURE, V1").
+# The readers of this package write references from Dimensions and Crossref in the same form.
+.rf_wos_form <- "^(?:[^,()]*, )?(?:1[5-9]|20)[0-9]{2}(?:,|$)"
+
+# What identifies a reference, read from its text. Four forms are read: Scopus (the year in brackets at the
+# end, "Lee A., Title, J, 1, pp. 1-9, (2001)", or in the middle in older exports), Web of Science
+# ("LEE A, 2001, J, V1, P1, DOI 10.1/X"), and, for references a database gives as free text, APA
+# ("Lee, A. (2001). Title. J, 1(2), 1-9.") and Vancouver ("Lee A. Title. J. 2001;1(2):1-9."). What each
+# form gives:
+#   year:   all four.
+#   page:   Scopus ("pp. 1-9", any case), Web of Science ("P1", "p1"), APA (after volume and issue), Vancouver
+#           (after the ":").
+#   volume: Web of Science only ("V1", "v1"), the one form that marks it as a volume.
+#   first author and family: Scopus and Web of Science (up to the first comma), APA ("Lee, A."), Vancouver
+#           ("Lee A").
+#   title_start and body: the text after the authors (after the year in APA, after the authors' stop in
+#           Vancouver), without a final year in brackets; after the year in Web of Science (source, volume,
+#           page). Letters and digits only, capitals.
+#   doi:    any form that writes one; signs after it and an unopened ")" are not part of it.
 .rf_parse <- function(reference) {
   # The patterns are matched without case, not on a copy of every reference in capitals: a reference is long,
   # and only the short pieces read from it are put in capitals.
-  # The year is the last year in brackets with no bracket after it; a reference without one has none.
-  dated <- grepl("\\((?:1[5-9]|20)[0-9]{2}\\)[^(]*$", reference, perl = TRUE)
   year <- rep(NA_integer_, length(reference))
+  wos <- grepl(.rf_wos_form, reference, perl = TRUE)
+  year[wos] <- as.integer(sub("^(?:[^,()]*, )?((?:1[5-9]|20)[0-9]{2})(?:,.*)?$", "\\1", reference[wos], perl = TRUE))
+  # Scopus: the last year in brackets with no bracket after it.
+  dated <- !wos & grepl("\\((?:1[5-9]|20)[0-9]{2}\\)[^(]*$", reference, perl = TRUE)
   year[dated] <- as.integer(sub("^.*\\(((?:1[5-9]|20)[0-9]{2})\\)[^(]*$", "\\1", reference[dated], perl = TRUE))
+  # APA, and Scopus with a bracket after the year ("J, 12 (3), pp."): the first year in brackets.
+  apa <- is.na(year) & grepl("\\((?:1[5-9]|20)[0-9]{2}[a-z]?\\)", reference, perl = TRUE)
+  year[apa] <- as.integer(sub("^.*?\\(((?:1[5-9]|20)[0-9]{2})[a-z]?\\).*$", "\\1", reference[apa], perl = TRUE))
+  # Vancouver: the year after a full stop, before the volume (";"), the pages (":") or the end (".").
+  # A list of references cannot hold ";", so the readers write it ","  ("2001,12(3):1-9") in a reference.
+  # The date may hold a month and a day, in any case ("2001 Jan", "2001 JAN 5", "2001 Jan-Feb").
+  vancouver_year <- paste0("(?:^|[.;:] )((?:1[5-9]|20)[0-9]{2})", .rf_vancouver_date, "[;,:.]")
+  vancouver <- is.na(year) & grepl(vancouver_year, reference, perl = TRUE)
+  year[vancouver] <- as.integer(sub(paste0("^.*?", vancouver_year, ".*$"), "\\1", reference[vancouver], perl = TRUE))
   has_doi <- grepl("10\\.[0-9]{4,9}/", reference, perl = TRUE)
   doi <- rep(NA_character_, length(reference))
-  doi[has_doi] <- toupper(sub("[.,;)]+$", "", sub("^.*?(10\\.[0-9]{4,9}/[^ ,;]+).*$", "\\1", reference[has_doi], perl = TRUE),
-                              perl = TRUE))
-  paged <- grepl("(?i)PP?\\. ?[A-Z]?[0-9]+", reference, perl = TRUE)
+  # Web of Science writes two DOIs of one work in brackets ("DOI [10.1/A, 10.2/B]"): the first is read.
+  # The DOI token runs to a space or a comma: a ";" inside it ("...3.0.CO;2-O") is kept, one at its end is not.
+  doi[has_doi] <- toupper(.rf_doi_end(sub("^.*?(10\\.[0-9]{4,9}/[^\\s,]+).*$", "\\1", reference[has_doi], perl = TRUE)))
+  paged <- !wos & grepl("(?i)PP?\\. ?[A-Z]?[0-9]+", reference, perl = TRUE)
   page <- rep(NA_character_, length(reference))
   page[paged] <- toupper(sub("(?i)^.*PP?\\. ?([A-Z]?[0-9]+).*$", "\\1", reference[paged], perl = TRUE))
+  # Web of Science: the page is a piece "P55" (or "PE1234", an electronic page), the volume a piece "V10"; the
+  # tags are read in any case ("v10, p55").
+  wos_page <- wos & grepl("(?i), P[A-Z]?[0-9][A-Z0-9]*(?:,|$)", reference, perl = TRUE)
+  page[wos_page] <- toupper(sub("(?i)^.*?, P([A-Z]?[0-9][A-Z0-9]*)(?:,.*)?$", "\\1", reference[wos_page], perl = TRUE))
+  # Vancouver: the first page after the volume ("2001;12(3):179-211").
+  # Vancouver: the first page after the date and the volume, or after the date alone ("2001;12(3):179-211",
+  # "2001 Jan 5;1(2):1-9", "2001:1-9").
+  vancouver_page_form <- paste0("^.*?(?:1[5-9]|20)[0-9]{2}", .rf_vancouver_date, "(?:[;,][^;,:]*)?: ?([A-Za-z]?[0-9]+).*$")
+  vancouver_page <- vancouver & is.na(page) & grepl(vancouver_page_form, reference, perl = TRUE)
+  page[vancouver_page] <- toupper(sub(vancouver_page_form, "\\1", reference[vancouver_page],
+                                      perl = TRUE))
+  # APA: the first page after the volume and issue, after the year in brackets ("(2001). Title. J, 12(3), 1-9.").
+  apa_page_form <- "^.*?\\((?:1[5-9]|20)[0-9]{2}[a-z]?\\)\\..*?, [0-9]+[A-Za-z]?(?: ?\\([^)]*\\))?, ([A-Za-z]?[0-9]+)(?:[-\u2013][A-Za-z]?[0-9]+)?\\.?(?: .*)?$"
+  # The APA form: authors, then the year in brackets and a stop ("Lee, A. (2001). ").
+  apa_form <- !wos & grepl("^[^()]*\\((?:1[5-9]|20)[0-9]{2}[a-z]?\\)\\. ", reference, perl = TRUE)
+  apa_page <- apa_form & is.na(page) & grepl(apa_page_form, reference, perl = TRUE)
+  page[apa_page] <- toupper(sub(apa_page_form, "\\1", reference[apa_page], perl = TRUE))
+  # The volume is read only where the reference marks it as one, as Web of Science does ("V10"): the other forms
+  # write it as a bare number that cannot always be told from an issue or an article number.
+  volume <- rep(NA_character_, length(reference))
+  wos_volume <- wos & grepl("(?i), V[0-9][A-Za-z0-9-]*(?:,|$)", reference, perl = TRUE)
+  volume[wos_volume] <- toupper(sub("(?i)^.*?, V([0-9][A-Za-z0-9-]*)(?:,.*)?$", "\\1", reference[wos_volume], perl = TRUE))
   # The authors lead the reference, each "Family I.,"; the first is the key.
-  authors <- regmatches(reference, regexpr("^(?:[\\p{L}][\\p{L}'’ .-]*?,? (?:\\p{Lu}\\.[ -]?)+, ?)+", reference,
+  authors <- regmatches(reference, regexpr("^(?:[\\p{L}][\\p{L}'\u2019 .-]*?,? (?:\\p{Lu}\\.[ -]?)+, ?)+", reference,
                                            perl = TRUE))
-  led <- grepl("^(?:[\\p{L}][\\p{L}'’ .-]*?,? (?:\\p{Lu}\\.[ -]?)+, ?)+", reference, perl = TRUE)
+  led <- grepl("^(?:[\\p{L}][\\p{L}'\u2019 .-]*?,? (?:\\p{Lu}\\.[ -]?)+, ?)+", reference, perl = TRUE)
   block <- rep("", length(reference))
   block[led] <- authors
   # "Family I." or, in older exports, "Family, I.": up to the comma after the initials.
   first_author <- trimws(ifelse(led, sub("^(.*? (?:\\p{Lu}\\.[ -]?)+),.*$", "\\1", block, perl = TRUE),
                                 sub(",.*$", "", reference)))
+  # A Web of Science reference that opens with its year names no author.
+  year_first <- wos & grepl("^(?:1[5-9]|20)[0-9]{2}(?:,|$)", reference, perl = TRUE)
+  first_author[year_first] <- ""
+  # Vancouver: "Ajzen I, Fishbein M. Title." or "Ajzen I. Title.": the name before the first "," or ".".
+  vancouver_author <- vancouver & !led & grepl("^\\p{L}[\\p{L}'\u2019 -]*? \\p{Lu}{1,3}[.,]", reference, perl = TRUE)
+  first_author[vancouver_author] <- sub("^(\\p{L}[\\p{L}'\u2019 -]*? \\p{Lu}{1,3})[.,].*$", "\\1", reference[vancouver_author],
+                                        perl = TRUE)
   # The family name without its initials, dotted ("MCLEOD P.") or not ("MCLEOD P").
+  # A Web of Science reference written in lower case ("smith j, 2000, journal, v2, p1") has its initials in lower
+  # case too: the last word of one to three letters.
+  # A Web of Science reference with its initials in lower case ("smith j", "Lee a, 2001, ..."): the last word of one
+  # to three lower-case letters is the initials, whatever the case of the family name.
+  lower_wos <- wos & grepl("\\S\\s+\\p{Ll}{1,3}\\.?$", first_author, perl = TRUE)
+  first_author[lower_wos] <- sub("^(.*\\S)\\s+(\\p{Ll}{1,3})\\.?$", "\\1 \\U\\2", first_author[lower_wos], perl = TRUE)
   family <- .rf_letters(sub(",? (?:(?:\\p{Lu}\\.[ -]?)+|\\p{Lu}{1,3})$", "", first_author, perl = TRUE))
+  # APA and Vancouver authors end otherwise: APA at the year in brackets and its stop ("Lee, A., & Kim, B.
+  # (2001). "), Vancouver at the first stop after the names ("Lee A, Kim B. "). What follows is the title.
+  apa_authors <- apa_form
+  block[apa_authors] <- sub("^([^()]*\\((?:1[5-9]|20)[0-9]{2}[a-z]?\\)\\. ).*$", "\\1", reference[apa_authors], perl = TRUE)
+  vancouver_names <- "^((?:\\p{L}[\\p{L}'\u2019 -]*? \\p{Lu}{1,3}, )*\\p{L}[\\p{L}'\u2019 -]*? \\p{Lu}{1,3}(?:,? et al)?\\. ).*$"
+  vancouver_authors <- vancouver_author & grepl(vancouver_names, reference, perl = TRUE)
+  block[vancouver_authors] <- sub(vancouver_names, "\\1", reference[vancouver_authors], perl = TRUE)
   rest <- trimws(substr(reference, nchar(block) + 1L, nchar(reference)))
-  # The text after the authors, without the year: title, source and numbers.
+  # The text after the authors, without the year: title, source and numbers. In the Web of Science form, the
+  # text after the year: source, volume, page.
+  rest[wos] <- sub("^(?:[^,()]*, )?(?:1[5-9]|20)[0-9]{2},? ?", "", reference[wos], perl = TRUE)
   # Only the start of the text is ever compared (its first 40 and 90 letters): 300 characters are read.
   body <- substr(.rf_letters(substr(sub("\\((?:1[5-9]|20)[0-9]{2}\\)[^(]*$", "", rest, perl = TRUE), 1L, 300L)), 1L, 200L)
   data.frame(reference = reference, first_author = first_author, family = family, year = year, page = page,
-             doi = doi, title_start = substr(body, 1L, 40L), body = body, stringsAsFactors = FALSE)
+             volume = volume, doi = doi, title_start = substr(body, 1L, 40L), body = body, stringsAsFactors = FALSE)
+}
+
+# The end of a DOI read from a reference: the signs that follow it in the text (a full stop, a comma, the "]"
+# of a Web of Science list) are not part of it, nor is a ")" that closes a bracket the DOI did not open;
+# a balanced one is ("10.1016/0749-5978(91)90020-T", "10.1234/foo(bar)").
+.rf_doi_end <- function(doi) {
+  trim <- \(d) {
+    d <- sub("[].,;]+$", "", d, perl = TRUE)
+    opened <- lengths(regmatches(d, gregexpr("(", d, fixed = TRUE)))
+    closed <- lengths(regmatches(d, gregexpr(")", d, fixed = TRUE)))
+    open_end <- endsWith(d, ")") & closed > opened
+    d[open_end] <- sub("\\)$", "", d[open_end], perl = TRUE)
+    d
+  }
+  # Three rounds take off a sign, a bracket, and a sign before it (".)." at most) without a loop.
+  Reduce(\(d, round) trim(d), seq_len(3L), as.character(doi))
+}
+
+# ---- references that point to a paper of the data, without a title -------------------
+
+# The identifier a reference is, or states, in one form for both sides: an OpenAlex work ("W2162700863", also as
+# its address), a Lens ID ("000-111-222-333-444"), a Dimensions publication ID ("pub.1036213147"), or a PubMed ID
+# stated in it ("PMID 31542275", "PMID:31542275", "pmid 31542275"). NA for any other text, a bare number
+# included: it cannot be told from a page or a year.
+.ct_identifier <- function(text) {
+  text <- trimws(as.character(text))
+  id <- rep(NA_character_, length(text))
+  openalex <- !is.na(text) & grepl("^(?:https?://(?:www\\.)?openalex\\.org/)?W[0-9]{4,}$", text, perl = TRUE, ignore.case = TRUE)
+  id[openalex] <- toupper(sub("^.*/", "", text[openalex]))
+  own_form <- !is.na(text) & (grepl("^[0-9]{3}-[0-9]{3}-[0-9]{3}-[0-9]{3}-[0-9]{3}$", text) | grepl("^pub\\.[0-9]+$", text))
+  id[own_form] <- text[own_form]
+  pmid <- is.na(id) & !is.na(text) & grepl("(?i)\\bPMID:? ?[0-9]+", text, perl = TRUE)
+  id[pmid] <- paste0("PMID", sub("(?i)^.*?\\bPMID:? ?([0-9]+).*$", "\\1", text[pmid], perl = TRUE))
+  id
+}
+
+# A source name for comparing: letters and digits in capitals, without a leading "The".
+.ct_source_key <- function(name) .rf_letters(sub("^the[[:space:]]+", "", ifelse(is.na(name), "", name), ignore.case = TRUE))
+
+# The words of a source name that an abbreviation keeps: capitals, accents folded, without "and", "of", "the",
+# "in", "for", "on", "&" ("Computers in Human Behavior" is COMPUTERS HUMAN BEHAVIOR).
+.ct_source_words <- function(name) {
+  words <- strsplit(.ct_key(name), " ", fixed = TRUE)
+  lapply(words, \(w) w[nzchar(w) & !w %in% c("AND", "OF", "THE", "IN", "FOR", "ON", "A", "AN", "DE", "LA", "DES", "UND")])
+}
+
+# Two source names that are one source: the same letters; one the start of the other when the shorter has 12
+# letters or more (Web of Science cuts the source of a reference at 20 characters: "SELF EFFICACY EXERCI"); or
+# one the abbreviation of the other, word by word ("COMPUT HUM BEHAV", "Internet High. Educ." for "The Internet
+# and Higher Education"): as many words, each the start of the other's word at its place.
+.ct_same_source <- function(a, b, a_words = NULL, b_words = NULL) {
+  usable <- nzchar(a) & nzchar(b)
+  shorter <- pmin(nchar(a), nchar(b))
+  same <- usable & (a == b | (shorter >= 12L & (startsWith(a, b) | startsWith(b, a))))
+  if (is.null(a_words) || is.null(b_words)) return(same)
+  abbreviated <- usable & !same & lengths(a_words) == lengths(b_words) & lengths(a_words) >= 2L
+  tried <- which(abbreviated)
+  abbreviated[tried] <- vapply(tried, \(i) all(startsWith(a_words[[i]], b_words[[i]]) | startsWith(b_words[[i]], a_words[[i]])),
+                               logical(1))
+  same | abbreviated
+}
+
+# References written without a title ("BROWN T, 2018, J EDUC RES, V10, P55") matched to the papers of the data:
+# the same year and the same first page (or, when the reference states no page, the same volume), then the same
+# source, the volume and the page that both state equal, and the same first author when the reference names one.
+# A reference that names no author is matched only by its page; a reference and a paper whose DOIs differ are not
+# matched.
+# The source of a paper is compared under each name the data gives it: the journal, its ISO abbreviation and its
+# Web of Science abbreviation. Returns pairs of a distinct reference (`spelling`) and a paper (`paper`).
+.ct_by_source <- function(open, spellings, data, first_of, paper_family, paper_year, pairs_of) {
+  if (length(open) == 0L) return(data.frame(spelling = integer(), paper = integer()))
+  text <- spellings[open]
+  parsed <- .rf_parse(text)
+  page_of <- \(value) toupper(sub("^[[:space:]]*[Pp]?([A-Za-z]?[0-9]+).*$", "\\1", value))
+  paper_page <- first_of(c("page_start", "BP"))
+  from_pages <- is.na(paper_page) | !nzchar(paper_page)
+  paper_page[from_pages] <- first_of(c("pages", "PP"))[from_pages]
+  paper_page <- ifelse(grepl("[0-9]", paper_page), page_of(paper_page), NA_character_)
+  paper_number <- first_of(c("article_number", "AR"))
+  paper_number <- ifelse(grepl("[0-9]", paper_number), page_of(paper_number), NA_character_)
+  paper_volume <- toupper(trimws(first_of(c("volume", "VL"))))
+  year_key <- \(year, kind, value) ifelse(is.na(year) | is.na(value) | !nzchar(value), NA_character_, paste(year, kind, value))
+  paged <- !is.na(parsed$page)
+  candidate <- rbind(
+    pairs_of(open, year_key(parsed$year, "P", parsed$page), year_key(paper_year, "P", paper_page)),
+    pairs_of(open, year_key(parsed$year, "P", parsed$page), year_key(paper_year, "P", paper_number)),
+    pairs_of(open[!paged], year_key(parsed$year[!paged], "V", parsed$volume[!paged]), year_key(paper_year, "V", paper_volume)))
+  candidate <- unique(candidate)
+  if (nrow(candidate) == 0L) return(candidate)
+  at <- match(candidate$spelling, open)
+  source_text <- .rf_source(text)[at]
+  reference_source <- .ct_source_key(source_text)
+  reference_words <- .ct_source_words(source_text)
+  same_source <- Reduce(`|`, lapply(list(c("journal", "SO"), c("journal_short", "JI"), c("journal_j9", "J9")), \(tags) {
+    name <- first_of(tags)[candidate$paper]
+    .ct_same_source(reference_source, .ct_source_key(name), reference_words, .ct_source_words(name))
+  }))
+  differ <- \(a, b) !is.na(a) & !is.na(b) & nzchar(a) & nzchar(b) & a != b
+  volume_agrees <- !differ(parsed$volume[at], paper_volume[candidate$paper])
+  page_agrees <- !(differ(parsed$page[at], paper_page[candidate$paper]) & differ(parsed$page[at], paper_number[candidate$paper]))
+  # The author is compared when the reference names one ("[Anonymous]" names none).
+  named <- nzchar(parsed$family[at]) & parsed$family[at] != "ANONYMOUS"
+  author_agrees <- !named | .ct_reference_family(text[at]) == paper_family[candidate$paper]
+  # A reference with neither an author nor a page names an issue, not a paper: it is not matched.
+  enough <- named | !is.na(parsed$page[at])
+  # Two DOIs that differ are two works, whatever else agrees.
+  doi_agrees <- !.ct_doi_conflict(.ct_doi(parsed$doi[at]), .ct_doi(first_of(c("doi", "DI")))[candidate$paper])
+  candidate[same_source & volume_agrees & page_agrees & author_agrees & enough & doi_agrees, , drop = FALSE]
 }
 
 # ---- which spellings are one work -------------------------------------------------
@@ -292,7 +494,8 @@
 #' @examples
 #' papers <- data.frame(
 #'   CR = c("TEDRE M., COMPUTING EDUCATION, ACM, PP. 1-9, (2020)",
-#'          "TEDRE M., COMPUTING EDUCATION, ACM, PP. 1-9, (2020); SAQR M., NETWORKS, PLOS ONE, 5, (2019)"),
+#'          paste("TEDRE M., COMPUTING EDUCATION, ACM, PP. 1-9, (2020);",
+#'                "SAQR M., NETWORKS, PLOS ONE, 5, (2019)")),
 #'   PY = c(2022, 2023)
 #' )
 #' list_references(papers)

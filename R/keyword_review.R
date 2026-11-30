@@ -203,8 +203,14 @@ print.saqr_proposals <- function(x, n = 10, ...) {
 #' answers so far.
 #'
 #' @examples
+#' papers <- data.frame(
+#'   TI = c("Coaching for behavior change", "Behaviour change at work"),
+#'   DE = c("BEHAVIOR CHANGE; SOCIAL NETWORK", "BEHAVIOUR CHANGE; SOCIAL NETWORKING")
+#' )
+#' merges <- suggest_merges(papers, meaning = FALSE)
+#' merges
+#' # A language model is asked only with a key (set_key()) or a local server.
 #' \dontrun{
-#' merges <- suggest_merges(cleaned)
 #' merges <- ask_ai(merges, model = "gpt-5-mini")
 #' merges <- ask_ai(merges, model = "claude-haiku-5-5",
 #'                  instructions = "The papers are on chatbots in education.")
@@ -1164,7 +1170,8 @@ print.saqr_review <- function(x, ...) {
 #'   TI = c("Coaching for behavior change", "Behaviour change at work"),
 #'   DE = c("BEHAVIOR CHANGE; SOCIAL NETWORK", "BEHAVIOUR CHANGE; SOCIAL NETWORKING")
 #' )
-#' merges <- suggest_merges(papers, meaning = requireNamespace("sbert", quietly = TRUE))
+#' # By spelling only; `meaning = TRUE` adds the sbert model, once downloaded.
+#' merges <- suggest_merges(papers, meaning = FALSE)
 #' merges
 #' as.data.frame(merges)
 #'

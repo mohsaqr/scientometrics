@@ -9,11 +9,13 @@ read_data(path, format = "auto", cores = 1, drop = NULL, ...)
 \arguments{
 \item{path}{A file, several files, or a folder.}
 
-\item{format}{The format; \code{"auto"} (default) detects it. \code{"scopus_bibtex"},
-\code{"scopus_csv"},
-or one of the formats of \code{bibnets::read_biblio()}: \code{"scopus"}, \code{"wos"},
-\code{"wos_tab"}, \code{"bibtex"}, \code{"ris"}, \code{"dimensions"}, \code{"lens"},
-\code{"openalex_csv"}, \code{"generic"}.}
+\item{format}{The format; \code{"auto"} (default) detects it for each file.
+One of \code{read_formats()$format}, such as \code{"wos_plaintext"},
+\code{"scopus_csv"} or \code{"pubmed_medline"}; the names bibnets uses
+(\code{"scopus"}, \code{"wos"}, \code{"wos_tab"}, \code{"bibtex"}, \code{"ris"},
+\code{"dimensions"}, \code{"lens"}, \code{"openalex_csv"}) are read as the formats of
+those names; \code{"generic"} reads a table of named columns through
+\code{bibnets::read_biblio()}.}
 
 \item{cores}{How many files are read at the same time. Default 1. Reading
 is the same whatever the number; on Windows it is always 1, with a
@@ -24,61 +26,81 @@ warning.}
 of the data, and a corpus that does not fit in memory with them may
 fit without. Default \code{NULL}: every column is kept.}
 
-\item{...}{Further arguments of \code{bibnets::read_biblio()}.}
+\item{...}{Further arguments of \code{bibnets::read_biblio()}, for
+\code{format = "generic"}.}
 }
 \value{
 A base data frame, one row per record, as \code{\link[=as_tidy]{as_tidy()}} returns
-it. The key each source gave its record is kept as \code{source_id}.
+it: \code{id} first, then \code{title}, \code{year}, \code{journal}, \code{type}, \code{authors} and
+the other fields the exports hold; a field one file lacks is \code{NA} for
+its records.
 }
 \description{
-Reads a file, several files or a folder of exports and returns the tidy
-shape of \code{\link[=as_tidy]{as_tidy()}}: one row per paper, plain columns, an \code{id} for
-every paper. Nothing the export holds is thrown away.
+Reads a file, several files or a folder of exports of Scopus, Web of
+Science, Dimensions, Lens, OpenAlex, PubMed, the Cochrane Library or
+Crossref, and returns the tidy shape of \code{\link[=as_tidy]{as_tidy()}}: one row per paper,
+plain columns, an \code{id} for every paper. Nothing the export holds is
+thrown away. \code{\link[=read_formats]{read_formats()}} lists every format read.
 }
 \details{
-A Scopus BibTeX export is read here and only copied: every record and
-every field is kept, under a tidy name and as it is written. Nothing is
-worked out and nothing is assumed.
+Every export is read by a reader of this package, which copies: every
+record and every field is kept, under a tidy name and as it is written.
+What a reader works out is said in a message, and the field as exported
+is kept beside it:
 \itemize{
-\item \code{authors} are the names as written, the BibTeX \code{and} between them
-written \verb{;}; the field itself is kept as \code{authors_raw}.
-\item \code{cited_by_count} and \code{open_access} are read out of \code{note}, where Scopus
-states them; \code{note} is kept. A note without a count leaves the count
-missing.
-\item \code{year} is a number; a year that is not one is left missing, counted in
-the message and kept in \code{year_raw}.
-\item A field written twice in a record keeps both values.
-\item \code{file} names the file a record came from, \code{export_date} the date in
-its header, \code{source_id} the record's key and \code{entry_type} its BibTeX
-type.
+\item \code{authors} are the full names, given names first, without special
+characters; the names as exported are in \code{authors_raw}, the names with
+initials (where the export gives them) in \code{authors_short}.
+\item \code{year} and \code{cited_by_count} are numbers; a year that is not a number,
+or a date, is kept as written in \code{year_raw}.
+\item Where the export states which author is at which address (Scopus CSV,
+Web of Science C1, PubMed, Dimensions raw affiliations), the pairs are
+in \code{authors_with_addresses}, in the form \code{\link[=extract_countries]{extract_countries()}} reads;
+\code{addresses} lists each address once.
+\item \code{file} names the file a record came from, \code{database} the database and
+\code{source_id} the database's key for the record.
 }
 
-The reader gives no country, no institution and no judgement on repeated
-records: \code{\link[=extract_countries]{extract_countries()}}, \code{\link[=clean_institutions]{clean_institutions()}} and
-\code{\link[=duplicates]{duplicates()}} do that on request and report what they did.
+The fields of the Web of Science tags are named as follows: \code{authors_short}
+(AU), \code{authors_raw} (AF), \code{addresses_raw} (C1 as written), \code{affiliations}
+(C3), \code{correspondence} (RP), \code{emails} (EM), \code{researcher_ids} (RI),
+\code{orcids} (OI), \code{funding_details} (FU), \code{funding_texts} (FX),
+\code{categories} (WC), \code{research_areas} (SC), \code{cited_by_count} (TC),
+\code{cited_by_count_all} (Z9), \code{journal_short} (JI), \code{journal_j9} (J9),
+\code{keywords} (DE), \code{keywords_plus} (ID), \code{source_id} (UT); every other tag
+has its own name (see the reference of \code{\link[=read_formats]{read_formats()}}).
 
-A Scopus CSV export is read here too, and is the richer of the two: it
-states the author identifiers (\code{author_ids}), which author is at which
-address (\code{authors_with_addresses}), the references and the funding. Every
-column is kept; \code{authors} are the full names, \code{authors_short} the names
-with initials. Records that repeat a record ID are kept and counted.
+References are kept as the export writes them, one reference between
+two \code{"; "}. Dimensions and Crossref give the parts of a reference as
+fields; they are written as text in the Web of Science form (\verb{FAMILY I, YEAR, SOURCE, Vvolume, Ppage, DOI doi}), which every reference verb
+reads, and the export's own is kept in \code{references_raw}. OpenAlex and
+Lens give the identifiers of the cited works, which \code{\link[=match_references]{match_references()}}
+matches to the papers of the data but which hold no year.
 
-Every other format is read by \code{bibnets::read_biblio()}, which keeps its
-standard fields only; a message says so.
+The Scopus readers repair the references whose authors Scopus separated
+with \code{";"}. A Scopus BibTeX export gives \code{cited_by_count} and
+\code{open_access} in \code{note}, which is kept.
+
+\code{format = "auto"} tells each file's format by its first lines. A file
+named in \code{path} that is no export read here is an error; in a folder,
+such a file (a zip archive, a note) is passed over and named in a
+message. A folder may hold the exports of several databases.
 }
 \section{Errors}{
 
-Raises \code{scientometrics_bad_input} for a path that holds no file or a file
-without a record; \code{scientometrics_missing_package} when a format needs
-bibnets and it is not installed.
+Raises \code{scientometrics_bad_input} for a path that holds no file, a file
+without a record, a file whose format cannot be told, or a \code{format} not
+read here; \code{scientometrics_missing_package} when a format needs a package
+that is not installed (readxl for Excel, jsonlite for JSON, xml2 for
+PubMed XML, bibnets for \code{"generic"}).
 }
 
 \examples{
-\dontrun{
-papers <- read_data("exports/")
-analysis(papers)
-}
+records <- system.file("extdata", "wos_records.txt", package = "scientometrics")
+papers <- read_data(records)
+papers
+read_formats()
 }
 \seealso{
-\code{\link[=as_tidy]{as_tidy()}}
+\code{\link[=read_formats]{read_formats()}}, \code{\link[=as_tidy]{as_tidy()}}, \code{\link[=extract_countries]{extract_countries()}}
 }

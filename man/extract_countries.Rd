@@ -71,7 +71,8 @@ Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{correspondin
 papers <- as_tidy(data.frame(
   addresses = c("University of Eastern Finland, Joensuu, Finland; UPM, Madrid, Spain",
                 "Stockholm University, Stockholm, Sweden"),
-  correspondence = c("M. Saqr; University of Eastern Finland, Joensuu, Finland; email: m@example.org", NA)
+  correspondence = c(paste("M. Saqr; University of Eastern Finland, Joensuu, Finland;",
+                           "email: m@example.org"), NA)
 ))
 extract_countries(papers)
 extract_countries(papers, corresponding = FALSE)

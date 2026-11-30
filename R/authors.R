@@ -23,13 +23,16 @@
   name <- match(key, unique(key))
   again <- duplicated(paper * (max(name, 0L) + 1) + name)
   if (any(again)) {
-    message(sprintf("%s: %s names are written twice on a paper; each counts once", caller, format(sum(again), big.mark = ",")))
+    message(sprintf("%s: %s written twice on a paper; each counts once", caller,
+                    if (sum(again) == 1L) "1 name is" else paste(format(sum(again), big.mark = ","), "names are")))
   }
   paper <- paper[!again]
   author <- author[!again]
   size <- tabulate(paper, nbins = nrow(data))
   if (any(size == 0L)) {
-    message(sprintf("%s: %s papers without authors are left out", caller, format(sum(size == 0L), big.mark = ",")))
+    message(sprintf("%s: %s without authors %s left out", caller,
+                    if (sum(size == 0L) == 1L) "1 paper" else paste(format(sum(size == 0L), big.mark = ","), "papers"),
+                    if (sum(size == 0L) == 1L) "is" else "are"))
   }
   long <- data.frame(paper = paper, author = author, position = sequence(size[size > 0L]), size = size[paper],
                      stringsAsFactors = FALSE)
@@ -627,7 +630,8 @@ author_joiners <- function(data, burn_in = 1, repeat_links = FALSE, gender = NUL
   exits <- vapply(years, \(t) sum(event & time == t), numeric(1))
   survival <- cumprod(ifelse(at_risk > 0, 1 - exits / at_risk, 1))
   spread <- sqrt(cumsum(ifelse(at_risk > exits, exits / (at_risk * (at_risk - exits)), NA_real_)))
-  z <- stats::qnorm(1 - (1 - conf_level) / 2)
+  # The upper tail directly: 1 - (1 - conf_level) / 2 rounds to 1 (z = Inf) for a level very close to 1.
+  z <- stats::qnorm((1 - conf_level) / 2, lower.tail = FALSE)
   data.frame(years = years, at_risk = at_risk, exits = exits, survival = survival,
              lower = survival * exp(-z * spread), upper = pmin(1, survival * exp(z * spread)))
 }

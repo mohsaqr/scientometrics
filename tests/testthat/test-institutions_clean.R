@@ -114,7 +114,7 @@ test_that("failed requests warn, fall back to addresses and are asked again late
   local_mocked_bindings(.in_ask_openalex = function(batches, mailto) lapply(batches, \(b) simpleError("HTTP 503")))
   cache <- file.path(tempdir(), sprintf("oa-fail-%d", sample.int(1e6, 1L)))
   on.exit(unlink(cache, recursive = TRUE), add = TRUE)
-  out <- expect_warning(ic(institution_papers(), openalex = TRUE, cache = cache), class = "scientometrics_openalex_failed")
+  expect_warning(out <- ic(institution_papers(), openalex = TRUE, cache = cache), class = "scientometrics_openalex_failed")
   expect_identical(out$AU_UN[1], "IGNORED")
   expect_identical(length(list.files(cache)), 0L)
 })

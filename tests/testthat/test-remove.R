@@ -110,9 +110,9 @@ test_that("an analysis prints one table for each part, and every table when aske
   # The corpus, the most cited papers and one table for each field; nothing by year, no law.
   heads <- printed[!grepl("^ |^$", printed)]
   expect_true(all(c("Most cited papers: 3 of 3", "Sources: 2 of 2", "Authors: 3 of 3", "Keywords: 3 of 3") %in% heads))
-  expect_false(any(grepl("by year|Growth 2020|Lotka|Bradford|Top keywords", printed)))
+  expect_false(any(grepl("by year|Growth of the production|Lotka|Bradford|Top keywords", printed)))
   detailed <- utils::capture.output(print(all, detailed = TRUE))
-  expect_true(any(grepl("Top keywords", detailed)) && any(grepl("Growth 2020 to 2022", detailed)))
+  expect_true(any(grepl("Top keywords", detailed)) && any(grepl("Growth of the production, 2020 to 2022", detailed)))
   expect_true(length(detailed) > length(printed))
   expect_error(print(all, detailed = NA), class = "scientometrics_bad_input")
   grDevices::pdf(NULL)

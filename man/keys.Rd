@@ -64,7 +64,9 @@ Default: in an interactive session.}
 data frame, one row per provider: \code{provider}, \code{variable} (the
 environment variable read for it), \code{source} (\code{"environment"},
 \code{"session"}, \code{"keychain"} or \code{"none"}), \code{url} and \code{model} (\code{NA} when
-not set).
+not set). \code{format()} of a key returns one string naming its provider,
+its length and where it came from, never its value; \code{print()} writes
+that string and returns the key invisibly.
 }
 \description{
 One way to handle the keys of the services the package can call (OpenAI,

@@ -863,7 +863,8 @@ institutions_merge <- .bb_tidy_verb(.institutions_merge)
 #'
 #' @examples
 #' papers <- as_tidy(data.frame(addresses = c(
-#'   "Department of Physics, Queen's University, Kingston, Canada; Queen's University, Belfast, United Kingdom",
+#'   paste("Department of Physics, Queen's University, Kingston, Canada",
+#'         "Queen's University, Belfast, United Kingdom", sep = "; "),
 #'   "Department of Medicine, Springfield, United States")))
 #' list_institutions(papers)
 #' @seealso [clean_institutions()], [extract_countries()]

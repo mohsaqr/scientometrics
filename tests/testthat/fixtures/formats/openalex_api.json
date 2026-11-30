@@ -1,0 +1,392 @@
+{
+ "meta": {
+  "count": 3,
+  "db_response_time_ms": 30,
+  "page": 1,
+  "per_page": 25
+ },
+ "results": [
+  {
+   "id": "https://openalex.org/W2290000001",
+   "doi": "https://doi.org/10.1016/j.chb.2016.02.025",
+   "title": "Measuring the impact of technological scaffolding interventions on micro-level processes of self-regulated workplace learning",
+   "display_name": "Measuring the impact of technological scaffolding interventions on micro-level processes of self-regulated workplace learning",
+   "publication_year": 2016,
+   "publication_date": "2016-02-22",
+   "language": "en",
+   "type": "article",
+   "cited_by_count": 66,
+   "primary_location": {
+    "source": {
+     "id": "https://openalex.org/S1",
+     "display_name": "Computers in Human Behavior",
+     "issn_l": "0747-5632"
+    }
+   },
+   "authorships": [
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A501",
+      "display_name": "Melody Siadaty",
+      "orcid": null
+     },
+     "institutions": [
+      {
+       "id": "https://openalex.org/IA501",
+       "display_name": "Simon Fraser University",
+       "ror": null,
+       "country_code": "CA",
+       "type": "education"
+      }
+     ],
+     "countries": [
+      "CA"
+     ],
+     "is_corresponding": false,
+     "raw_author_name": "Melody Siadaty",
+     "raw_affiliation_strings": [
+      "Simon Fraser University, Surrey, BC, Canada"
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A502",
+      "display_name": "Dragan Gašević",
+      "orcid": "https://orcid.org/0000-0001-9265-1908"
+     },
+     "institutions": [
+      {
+       "id": "https://openalex.org/IA502",
+       "display_name": "University of Edinburgh",
+       "ror": null,
+       "country_code": "GB",
+       "type": "education"
+      }
+     ],
+     "countries": [
+      "GB",
+      "AU"
+     ],
+     "is_corresponding": true,
+     "raw_author_name": "Dragan Gašević",
+     "raw_affiliation_strings": [
+      "University of Edinburgh, Edinburgh, UK",
+      "Monash University, Clayton, Australia"
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A503",
+      "display_name": "Marek Hatala",
+      "orcid": null
+     },
+     "institutions": [
+      {
+       "id": "https://openalex.org/IA503",
+       "display_name": "Simon Fraser University",
+       "ror": null,
+       "country_code": "CA",
+       "type": "education"
+      }
+     ],
+     "countries": [
+      "CA"
+     ],
+     "is_corresponding": false,
+     "raw_author_name": "Marek Hatala",
+     "raw_affiliation_strings": [
+      "Simon Fraser University, Surrey, BC, Canada"
+     ]
+    }
+   ],
+   "biblio": {
+    "volume": "59",
+    "issue": null,
+    "first_page": "469",
+    "last_page": "482"
+   },
+   "open_access": {
+    "is_oa": true,
+    "oa_status": "green"
+   },
+   "ids": {
+    "openalex": "https://openalex.org/W2290000001",
+    "doi": "https://doi.org/10.1016/j.chb.2016.02.025"
+   },
+   "keywords": [
+    {
+     "id": "https://openalex.org/keywords/self-regulated-learning",
+     "display_name": "Self-regulated learning",
+     "score": 0.6
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W1500000010"
+   ],
+   "referenced_works_count": 1,
+   "abstract_inverted_index": {
+    "This": [
+     0
+    ],
+    "paper": [
+     1
+    ],
+    "reports": [
+     2
+    ],
+    "on": [
+     3
+    ],
+    "findings.": [
+     5
+    ],
+    "the": [
+     4
+    ]
+   }
+  },
+  {
+   "id": "https://openalex.org/W2590000002",
+   "doi": "https://doi.org/10.1016/j.iheduc.2017.02.001",
+   "title": "Learning analytics to unveil learning strategies in a flipped classroom",
+   "publication_year": 2017,
+   "publication_date": "2017-02-20",
+   "language": "en",
+   "type": "article",
+   "cited_by_count": 240,
+   "primary_location": {
+    "source": {
+     "display_name": "The Internet and Higher Education",
+     "issn_l": "1096-7516"
+    }
+   },
+   "authorships": [
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A504",
+      "display_name": "Jelena Jovanović",
+      "orcid": null
+     },
+     "institutions": [
+      {
+       "id": "https://openalex.org/IA504",
+       "display_name": "University of Belgrade",
+       "ror": null,
+       "country_code": "RS",
+       "type": "education"
+      }
+     ],
+     "countries": [
+      "RS"
+     ],
+     "is_corresponding": true,
+     "raw_author_name": "Jelena Jovanović",
+     "raw_affiliation_strings": [
+      "University of Belgrade, Serbia"
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A502",
+      "display_name": "Dragan Gašević",
+      "orcid": null
+     },
+     "institutions": [
+      {
+       "id": "https://openalex.org/IA502",
+       "display_name": "University of Edinburgh",
+       "ror": null,
+       "country_code": "GB",
+       "type": "education"
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "raw_author_name": "Dragan Gašević",
+     "raw_affiliation_strings": [
+      "University of Edinburgh, Edinburgh, UK"
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A505",
+      "display_name": "Shane Dawson",
+      "orcid": null
+     },
+     "institutions": [
+      {
+       "id": "https://openalex.org/IA505",
+       "display_name": "University of South Australia",
+       "ror": null,
+       "country_code": "AU",
+       "type": "education"
+      }
+     ],
+     "countries": [
+      "AU"
+     ],
+     "is_corresponding": false,
+     "raw_author_name": "Shane Dawson",
+     "raw_affiliation_strings": [
+      "University of South Australia, Adelaide, Australia"
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A506",
+      "display_name": "Abelardo Pardo",
+      "orcid": null
+     },
+     "institutions": [
+      {
+       "id": "https://openalex.org/IA506",
+       "display_name": "University of South Australia",
+       "ror": null,
+       "country_code": "AU",
+       "type": "education"
+      }
+     ],
+     "countries": [
+      "AU"
+     ],
+     "is_corresponding": false,
+     "raw_author_name": "Abelardo Pardo",
+     "raw_affiliation_strings": [
+      "University of South Australia, Adelaide, Australia"
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A507",
+      "display_name": "Negin Mirriahi",
+      "orcid": null
+     },
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "raw_author_name": "Negin Mirriahi",
+     "raw_affiliation_strings": []
+    }
+   ],
+   "biblio": {
+    "volume": "33",
+    "issue": null,
+    "first_page": "74",
+    "last_page": "85"
+   },
+   "referenced_works": [
+    "https://openalex.org/W2290000001",
+    "https://openalex.org/W1500000011"
+   ],
+   "referenced_works_count": 2,
+   "abstract_inverted_index": null
+  },
+  {
+   "id": "https://openalex.org/W3190000003",
+   "doi": "https://doi.org/10.1016/j.compedu.2021.104325",
+   "title": "The longitudinal trajectories of online engagement over a full program",
+   "publication_year": 2021,
+   "publication_date": "2021-08-12",
+   "language": "en",
+   "type": "article",
+   "cited_by_count": 40,
+   "primary_location": {
+    "source": {
+     "display_name": "Computers & Education",
+     "issn_l": "0360-1315"
+    }
+   },
+   "authorships": [
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A508",
+      "display_name": "Mohammed Saqr",
+      "orcid": "https://orcid.org/0000-0001-5881-3109"
+     },
+     "institutions": [
+      {
+       "id": "https://openalex.org/IA508",
+       "display_name": "University of Eastern Finland",
+       "ror": null,
+       "country_code": "FI",
+       "type": "education"
+      }
+     ],
+     "countries": [
+      "FI"
+     ],
+     "is_corresponding": true,
+     "raw_author_name": "Mohammed Saqr",
+     "raw_affiliation_strings": [
+      "University of Eastern Finland, Joensuu, Finland"
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A509",
+      "display_name": "Sonsoles López-Pernas",
+      "orcid": null
+     },
+     "institutions": [
+      {
+       "id": "https://openalex.org/IA509",
+       "display_name": "Universidad Politécnica de Madrid",
+       "ror": null,
+       "country_code": "ES",
+       "type": "education"
+      }
+     ],
+     "countries": [
+      "ES"
+     ],
+     "is_corresponding": false,
+     "raw_author_name": "Sonsoles López-Pernas",
+     "raw_affiliation_strings": [
+      "Universidad Politécnica de Madrid, Madrid, Spain"
+     ]
+    }
+   ],
+   "biblio": {
+    "volume": "175",
+    "issue": null,
+    "first_page": "104325",
+    "last_page": null
+   },
+   "grants": [
+    {
+     "funder": "https://openalex.org/F1",
+     "funder_display_name": "Research Council of Finland",
+     "award_id": "350560"
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W2290000001",
+    "https://openalex.org/W2590000002"
+   ],
+   "referenced_works_count": 2,
+   "abstract_inverted_index": {
+    "We": [
+     0
+    ],
+    "studied": [
+     1
+    ],
+    "engagement.": [
+     2
+    ]
+   }
+  }
+ ]
+}

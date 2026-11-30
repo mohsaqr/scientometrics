@@ -6,19 +6,23 @@
 # verb itself, with a decisions sheet.
 .cl_steps <- list(
   duplicates = list(needs = character(), run = \(papers) .cl_duplicates(papers),
-                    changed = \(before, after) nrow(before) - nrow(after), unit = "records removed"),
+                    changed = \(before, after) nrow(before) - nrow(after), unit = "records removed",
+                    says = "duplicates removed: %s"),
   countries = list(needs = "addresses", run = \(papers) extract_countries(papers),
-                   changed = \(before, after) sum(!is.na(after$country)), unit = "papers given a country"),
+                   changed = \(before, after) sum(!is.na(after$country)), unit = "papers given a country",
+                   says = "countries found in %s"),
   authors = list(needs = "authors", run = \(papers) clean_authors(papers, find = "none"),
-                 changed = \(before, after) .cl_differ(before$authors, after$authors), unit = "papers with a name rewritten"),
+                 changed = \(before, after) .cl_differ(before$authors, after$authors), unit = "papers with a name rewritten",
+                 says = "author names unified in %s"),
   keywords = list(needs = "keywords", run = \(papers) clean_keywords(papers, find = "none"),
                   changed = \(before, after) .cl_differ(before$keywords, after$keywords),
-                  unit = "papers with a keyword rewritten"),
+                  unit = "papers with a keyword rewritten", says = "keywords unified in %s"),
   institutions = list(needs = "addresses", run = \(papers) clean_institutions(papers, find = "none"),
-                      changed = \(before, after) sum(!is.na(after$institutions)), unit = "papers given an institution"),
+                      changed = \(before, after) sum(!is.na(after$institutions)), unit = "papers given an institution",
+                      says = "institutions found in %s"),
   references = list(needs = "references", run = \(papers) clean_references(papers, find = "none"),
                     changed = \(before, after) .cl_differ(before$references, after$references),
-                    unit = "papers with a reference rewritten")
+                    unit = "papers with a reference rewritten", says = "references unified in %s")
 )
 
 # The repeated records, in three passes, each only where the data has what it needs: the id of the source;
@@ -141,11 +145,19 @@ clean_data <- function(data, duplicates = TRUE, countries = TRUE, authors = TRUE
       invokeRestart("muffleMessage")
     }))[["elapsed"]]
     changed <- about$changed(before, after)
-    message(sprintf("clean_data: %s: %s %s", step, format(changed, big.mark = ","), about$unit))
     list(papers = after, report = rbind(state$report, line(TRUE, after, changed, seconds, paste(said, collapse = " | "))))
   }
   done <- Reduce(one, names(.cl_steps), list(papers = papers, report = NULL))
   rownames(done$report) <- NULL
+  # One line for every step that ran: what it did, then where the detail is.
+  ran <- done$report[done$report$run, , drop = FALSE]
+  if (nrow(ran) > 0L) {
+    # Each count with its share of the papers the step was given.
+    did <- vapply(seq_len(nrow(ran)), \(i) sprintf(.cl_steps[[ran$step[i]]]$says,
+                                                   .bb_count_share(ran$changed[i], ran$papers_before[i])), character(1))
+    message(sprintf("clean_data: %s papers; %s; details with output = \"report\"", format(nrow(done$papers), big.mark = ","),
+                    paste(did, collapse = ", ")))
+  }
   if (output == "report") return(done$report)
   done$papers
 }

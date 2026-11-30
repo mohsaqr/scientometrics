@@ -50,7 +50,8 @@ than two sources.
 }
 
 \examples{
-papers <- data.frame(SO = c(rep("JOURNAL A", 6), rep("JOURNAL B", 3), "JOURNAL C", "JOURNAL D", "JOURNAL E"))
+papers <- data.frame(SO = c(rep("JOURNAL A", 6), rep("JOURNAL B", 3),
+                            "JOURNAL C", "JOURNAL D", "JOURNAL E"))
 core <- fit_bradford(papers)
 core
 core$zones

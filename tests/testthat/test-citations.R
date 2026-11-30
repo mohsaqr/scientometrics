@@ -112,7 +112,7 @@ test_that("cited_references(field = \"author\") counts every author of a referen
   expect_equal(row_of(first, "author", "LEE A")$citations, 1)
   # Counting the first author alone never counts more.
   expect_true(all(first$citations <= named$citations[match(first$author, named$author)]))
-  expect_error(cited_references(cites(), field = "authors"), class = "error")
+  expect_error(cited_references(cites(), field = "authors"), class = "scientometrics_bad_input")
   expect_error(cited_references(data.frame(CR = "ORGANISATION, REPORT, (2010)"), field = "author"),
                class = "scientometrics_bad_input")
   expect_error(cited_references(data.frame(PY = 2020)), class = "scientometrics_bad_input")
@@ -137,6 +137,243 @@ test_that("cited_references() equals bibliometrix::citations() on the reference 
                as.vector(theirs[setdiff(shared, "BROWN K")]))
   # BROWN K: bibliometrix finds 1, here 2 (MCLEOD P and BROWN K are two names).
   expect_equal(c(as.vector(theirs["BROWN K"]), row_of(ours, "author", "BROWN K")$citations), c(1, 2))
+})
+
+# A bibliography to count by hand (the one of the function's page). Paper 2 writes the
+# "Learning networks" work in capitals, paper 3 lists "Old work" twice and a reference that is
+# only a year, paper 4 cites an organisation.
+toy_refs <- function() {
+  data.frame(
+    id = c("P1", "P2", "P3", "P4"),
+    year = c(2021, 2022, 2023, 2024),
+    references = c(
+      "Kim J., Lee A., Learning networks, J Educ, 3, pp. 1-9, (2018); Smith J., Old work, J X, 5, pp. 1-2, (2001)",
+      "KIM J., LEE A., LEARNING NETWORKS, J EDUC, 3, PP. 1-9, (2018); Lee A., Kim J., Maps, J X, 7, pp. 3-4, (2020)",
+      "Smith J., Old work, J X, 5, pp. 1-2, (2001); Smith J., Old work, J X, 5, pp. 1-2, (2001); (2017)",
+      "Kim J., Lee A., Learning networks, J Educ, 3, pp. 1-9, (2018); World Health Organization, Report on health, (2019)"
+    ),
+    stringsAsFactors = FALSE)
+}
+
+test_that("cited_references() gives the hand counts of the toy bibliography, for each field", {
+  expect_message(works <- as.data.frame(cited_references(toy_refs())), "1 pieces name no work")
+  # Learning networks: papers 1, 2 (in capitals) and 4; Old work: once in paper 1, twice in paper 3.
+  expect_identical(works$reference, c("Kim J., Lee A., Learning networks, J Educ, 3, pp. 1-9, (2018)",
+                                      "Smith J., Old work, J X, 5, pp. 1-2, (2001)",
+                                      "Lee A., Kim J., Maps, J X, 7, pp. 3-4, (2020)",
+                                      "World Health Organization, Report on health, (2019)"))
+  expect_equal(works$citations, c(3, 3, 1, 1))
+  expect_equal(works$papers, c(3, 2, 1, 1))
+  expect_equal(works$rank, c(1, 1, 3, 3))
+  expect_equal(works$percent_papers, c(75, 50, 25, 25))
+  expect_identical(works$first_author, c("KIM J", "SMITH J", "LEE A", NA))
+  expect_equal(works$year, c(2018, 2001, 2020, 2019))
+  # Every author of a work counts each appearance: KIM J and LEE A 3 (Learning networks) + 1 (Maps).
+  expect_message(named <- as.data.frame(cited_references(toy_refs(), field = "author")), "1 of 4 distinct references name no author")
+  expect_identical(named$author, c("KIM J", "LEE A", "SMITH J"))
+  expect_equal(named$citations, c(4, 4, 3))
+  expect_equal(named$references, c(2, 2, 1))
+  expect_equal(named$papers, c(3, 3, 2))
+  expect_equal(named$rank, c(1, 1, 3))
+  # First authors only: KIM J leads Learning networks (3), LEE A leads Maps (1).
+  first <- as.data.frame(quietly(cited_references(toy_refs(), field = "author", authors = "first")))
+  expect_identical(first$author, c("KIM J", "SMITH J", "LEE A"))
+  expect_equal(first$citations, c(3, 3, 1))
+  expect_equal(first$papers, c(3, 2, 1))
+  # Sources: J X holds Old work (3) and Maps (1), in papers 1, 2 and 3; the report names none.
+  expect_message(sources <- as.data.frame(cited_references(toy_refs(), field = "source")), "1 of 4 distinct references name no source")
+  expect_identical(sources$source, c("J X", "J EDUC"))
+  expect_equal(sources$citations, c(4, 3))
+  expect_equal(sources$references, c(2, 1))
+  expect_equal(sources$papers, c(3, 3))
+})
+
+test_that("a work written in other capitals or spacing is one work, shown as written most often", {
+  papers <- data.frame(references = c("Lee A., Maps, J X, 1, (2020)", "LEE A., MAPS, J X, 1, (2020)",
+                                      "Lee  A.,  Maps, J X, 1, (2020)", "Lee A., Maps, J X, 1, (2020)"))
+  works <- as.data.frame(quietly(cited_references(papers)))
+  expect_identical(works$reference, "Lee A., Maps, J X, 1, (2020)")
+  expect_equal(c(works$citations, works$papers), c(4, 4))
+  # On a tie the first spelling in code-point order is shown, whatever the order of the papers.
+  tie <- data.frame(references = c("lee a., maps, (2020)", "LEE A., MAPS, (2020)"))
+  expect_identical(as.data.frame(quietly(cited_references(tie)))$reference, "LEE A., MAPS, (2020)")
+  expect_identical(as.data.frame(quietly(cited_references(tie[2:1, , drop = FALSE])))$reference, "LEE A., MAPS, (2020)")
+})
+
+test_that("the authors and sources tables always have their columns", {
+  # Regression: when each source held one work, in the order of the works, `references` was dropped.
+  papers <- data.frame(references = c("Lee A., T1, J One, 1, pp. 1-9, (2001); Kim J., T2, J Two, 2, pp. 3-4, (2005)",
+                                      "Lee A., T1, J One, 1, pp. 1-9, (2001)"))
+  columns <- c("rank", "citations", "references", "papers", "percent_papers")
+  sources <- as.data.frame(quietly(cited_references(papers, field = "source")))
+  expect_identical(names(sources), append(columns, "source", after = 1L))
+  expect_equal(sources$references, c(1, 1))
+  named <- as.data.frame(quietly(cited_references(papers, field = "author")))
+  expect_identical(names(named), append(columns, "author", after = 1L))
+  first <- as.data.frame(quietly(cited_references(papers, field = "author", authors = "first")))
+  expect_identical(names(first), append(columns, "author", after = 1L))
+  works <- as.data.frame(quietly(cited_references(papers)))
+  expect_identical(names(works), c("rank", "reference", "first_author", "year", "doi", "citations", "papers",
+                                   "percent_papers"))
+})
+
+test_that("typographic forms of one sign do not split a work", {
+  # Regression (learning analytics data): "Let\u2019s not forget" and "Let's not forget" were ranked 6th and 10th
+  # as two works.
+  papers <- data.frame(references = c("Gasevic D., Let\u2019s not forget, TechTrends, 59, pp. 64\u201371, (2015)",
+                                      "Gasevic D., Let's not forget, TechTrends, 59, pp. 64-71, (2015)",
+                                      "Gasevic D., Let\u2019s not forget, TechTrends, 59, pp. 64\u201371, (2015)"))
+  works <- as.data.frame(quietly(cited_references(papers)))
+  expect_identical(works$reference, "Gasevic D., Let\u2019s not forget, TechTrends, 59, pp. 64\u201371, (2015)")
+  expect_equal(works$citations, 3)
+})
+
+test_that("a source is one source however its signs are written, and a source needs a letter", {
+  # Regression (learning analytics data): "COMPUT. EDUC." and "COMPUT. EDUC", "THE INTERNET AND HIGHER
+  # EDUCATION" and "INTERNET AND HIGHER EDUCATION" were counted apart; "-1" and "(" were sources.
+  papers <- data.frame(references = c(
+    "Lee A., T1, Comput. Educ., 1, pp. 1-9, (2001); Kim J., T2, The Internet and Higher Education, 2, pp. 3-4, (2005)",
+    "Lee A., T3, Comput. Educ, 1, pp. 1-9, (2002); Kim J., T4, Internet and Higher Education, 3, pp. 3-4, (2006)",
+    "Lee A., T5, Comput. Educ., 2, pp. 1-9, (2003); Park S., T6, Technology & Society, 4, pp. 5-6, (2008)",
+    "Park S., T7, Technology and Society, 5, pp. 1-2, (2009); Cho M., T8, -1, 6, pp. 1-2, (2010)"))
+  expect_message(sources <- as.data.frame(cited_references(papers, field = "source")), "1 of 8 distinct references name no source")
+  # Hand count: Comput. Educ 3 works in 3 papers (shown as written twice); the Internet journal 2; Technology 2.
+  expect_identical(sources$source, c("COMPUT. EDUC.", "INTERNET AND HIGHER EDUCATION", "TECHNOLOGY & SOCIETY"))
+  expect_equal(sources$citations, c(3, 2, 2))
+  expect_equal(sources$references, c(3, 2, 2))
+  expect_equal(sources$papers, c(3, 2, 2))
+  # `remove` reads a source by the same key.
+  kept <- as.data.frame(quietly(cited_references(papers, field = "source", remove = c("Comput Educ", "the internet & higher education"))))
+  expect_identical(kept$source, "TECHNOLOGY & SOCIETY")
+})
+
+test_that("a piece with no comma or no word is no work: it is left out and counted", {
+  # Regression: "(2017)" alone ranked first in real Scopus data, as one work cited by many papers;
+  # "NO TITLE CAPTURED" and DOI ends cut at their ";" ("2-Q") ranked first in Web of Science data.
+  papers <- data.frame(references = c("(2017); Lee A., Maps, J X, 1, (2020)", "(2017); (2018)"))
+  expect_message(works <- as.data.frame(cited_references(papers)),
+                 "2 pieces name no work \\(no comma or no word\\), such as \"\\(2017\\)\" \\(3 appearances\\)")
+  expect_identical(works$reference, "Lee A., Maps, J X, 1, (2020)")
+  # The papers with references are still both papers: the share is of 2.
+  expect_equal(works$percent_papers, 50)
+  expect_error(quietly(cited_references(data.frame(references = "(2017); (2018)"))), class = "scientometrics_bad_input")
+  wos <- data.frame(CR = c("NO TITLE CAPTURED;SMALL H, 1973, J AM SOC INFORM SCI, V24, P265, DOI 10.1002/(SICI)1;2-Q",
+                           "NO TITLE CAPTURED;SMALL H, 1973, J AM SOC INFORM SCI, V24, P265"))
+  expect_identical(as.data.frame(quietly(cited_references(wos)))$reference,
+                   c("SMALL H, 1973, J AM SOC INFORM SCI, V24, P265",
+                     "SMALL H, 1973, J AM SOC INFORM SCI, V24, P265, DOI 10.1002/(SICI)1"))
+  # Work identifiers have no comma (and a Lens ID no letter) but are references.
+  ids <- data.frame(references = c("W2162700863; 000-111-222-333-444", "W2162700863; pub.1036213147"))
+  ided <- as.data.frame(quietly(cited_references(ids)))
+  expect_identical(ided$reference, c("W2162700863", "000-111-222-333-444", "pub.1036213147"))
+  expect_equal(ided$citations, c(2, 1, 1))
+})
+
+test_that("the authors of a reference are read in each form, and a title is not taken for a name", {
+  refs <- c("ABBASI, A., ALTMANN, J., HOSSAIN, L., IDENTIFYING EFFECTS (2011) JOURNAL OF INFORMETRICS, 5 (4), PP. 594-607",
+            "Annau Z., Kamin L., The conditioned emotional response as a function of intensity of the US, J X, 1, (1961)",
+            "de Jong P.F., van der Kolk B.A., Trauma, J Y, 2, (2000)",
+            "TIJSSEN RJW, 2001, RES POLICY, V1, P1",
+            "SMITH J., RISK AND RESILIENCE AMONG ADULTS WITH LD, J Z, 3, (2004)",
+            "MCLEOD P, BROWN K, METHODS, (2010)",
+            "Kim J., et al., Title, J, 1, (2001)",
+            "World Health Organization, Report, (2019)",
+            "VAN ECK, N.J., WALTMAN, L., VISUALIZING NETWORKS (2014) SPRINGER, PP. 285-320",
+            "HARZING A-W, 2010, PUBLISH PERISH BOOK",
+            "PORTER A.L, 2005, RES POLICY, V1, P1")
+  read <- .ct_reference_authors(refs)
+  # Hand-read: the older Scopus form joins "ABBASI, A."; a title ending in "US" or "LD" is no name;
+  # particles in lower case belong to the family name; three Web of Science initials are a name.
+  # Regression: "VAN ECK, N.J." was read as VAN with initials ECK, and the names after it were lost;
+  # hyphenated initials without stops ("A-W") and a last initial without its stop ("A.L") were no name.
+  # Each initial is a letter of its own (2026-11-30, Codex C3: "Smith A.B." and "Smith AB" were two names; the
+  # spaced form is bibliometrix's for "SMITH A.B.").
+  expect_identical(read$author, c("ABBASI A", "ALTMANN J", "HOSSAIN L", "ANNAU Z", "KAMIN L", "DE JONG P F",
+                                  "VAN DER KOLK B A", "TIJSSEN R J W", "SMITH J", "MCLEOD P", "BROWN K", "KIM J",
+                                  "VAN ECK N J", "WALTMAN L", "HARZING A W", "PORTER A L"))
+  expect_equal(read$reference, c(1, 1, 1, 2, 2, 3, 3, 4, 5, 6, 6, 7, 9, 9, 10, 11))
+  # Regression: the older Scopus form named no author at all before.
+  named <- as.data.frame(quietly(cited_references(data.frame(CR = refs[1]), field = "author")))
+  expect_identical(named$author, c("ABBASI A", "ALTMANN J", "HOSSAIN L"))
+  expect_identical(nrow(.ct_reference_authors(character())), 0L)
+})
+
+test_that("cited_references() refuses bad input with one classed error", {
+  bad <- \(...) expect_error(cited_references(...), class = "scientometrics_bad_input")
+  bad(toy_refs(), field = "journal")
+  bad(toy_refs(), field = NA_character_)
+  bad(toy_refs(), authors = "last")
+  # `authors` only means something for the authors.
+  bad(toy_refs(), authors = "first")
+  bad(toy_refs(), field = "source", authors = "first")
+  bad(toy_refs(), n = 0)
+  bad(toy_refs(), n = 2.5)
+  bad(toy_refs(), sep = "")
+  bad(toy_refs(), span = c(2030, 2040))
+  bad(toy_refs(), remove = 5)
+  bad("not a data frame")
+  # The column is named as the user's data names it.
+  expect_error(cited_references(data.frame(year = 2020)), "`references`", class = "scientometrics_bad_input")
+  expect_error(cited_references(data.frame(references = c(NA, " ; "))), "`references` holds no reference",
+               class = "scientometrics_bad_input")
+  expect_error(cited_references(data.frame(CR = NA_character_)), "`CR` holds no reference", class = "scientometrics_bad_input")
+  expect_error(quietly(cited_references(toy_refs(), field = "author", remove = c("Kim J.", "lee a", "SMITH J"))),
+               class = "scientometrics_bad_input")
+})
+
+test_that("remove reads each value as the field writes it", {
+  # "Smith J." is the name SMITH J; a work is matched whatever its capitals.
+  named <- as.data.frame(quietly(cited_references(toy_refs(), field = "author", remove = "Smith J.")))
+  expect_identical(named$author, c("KIM J", "LEE A"))
+  works <- as.data.frame(quietly(cited_references(toy_refs(), remove = "SMITH J., OLD WORK, J X, 5, PP. 1-2, (2001)")))
+  expect_false(any(grepl("Old work", works$reference)))
+  expect_equal(nrow(works), 3)
+})
+
+test_that("cited_references() holds its invariants: order of papers, bounds, first author within all", {
+  papers <- toy_refs()
+  set.seed(11)
+  shuffled <- papers[sample(nrow(papers)), , drop = FALSE]
+  invisible(lapply(c("article", "author", "source"), \(field) {
+    table <- as.data.frame(quietly(cited_references(papers, field = field, n = Inf)))
+    expect_identical(as.data.frame(quietly(cited_references(shuffled, field = field, n = Inf))), table)
+    expect_true(all(table$citations >= table$papers))
+    expect_true(all(table$percent_papers <= 100 & table$percent_papers > 0))
+    expect_identical(table$rank, sort(table$rank))
+  }))
+  # Every appearance with a word is counted once among the works: 8 of the 9 pieces.
+  expect_equal(sum(as.data.frame(quietly(cited_references(papers, n = Inf)))$citations), 8)
+  all_authors <- as.data.frame(quietly(cited_references(cites(), field = "author", n = Inf)))
+  first <- as.data.frame(quietly(cited_references(cites(), field = "author", authors = "first", n = Inf)))
+  at <- match(first$author, all_authors$author)
+  expect_false(anyNA(at))
+  expect_true(all(first$citations <= all_authors$citations[at] & first$papers <= all_authors$papers[at]))
+  # `n` keeps the first rows of the full table.
+  expect_identical(as.data.frame(quietly(cited_references(papers, n = 2))),
+                   utils::head(as.data.frame(quietly(cited_references(papers, n = Inf))), 2L))
+})
+
+test_that("cited_references() equals bibliometrix::citations() on bibliometrix's own Scopus and WoS data", {
+  skip_if_not_installed("bibliometrix")
+  skip_if_not_installed("bibliometrixData")
+  # bibliometrix keeps trailing spaces and runs of spaces: its counts are summed by our key first.
+  same_counts <- function(M) {
+    theirs <- bibliometrix::citations(M, field = "article")$Cited
+    theirs <- tapply(as.vector(theirs), .cr_key(trimws(names(theirs))), sum)
+    ours <- as.data.frame(quietly(cited_references(M, n = Inf)))
+    ours <- stats::setNames(ours$citations, .cr_key(ours$reference))
+    shared <- intersect(names(theirs), names(ours))
+    # The works only here are references whose title holds ";", which bibliometrix cuts in two, and references
+    # without a comma that name a work (a year and a word), which bibliometrix drops (Codex C4).
+    only_here <- setdiff(names(ours), shared)
+    expect_true(all(grepl(";", only_here, fixed = TRUE) | !grepl(",", only_here, fixed = TRUE)))
+    expect_equal(unname(ours[shared]), as.vector(theirs[shared]))
+    length(theirs) - length(shared)
+  }
+  # Scopus: ", 112", a piece with no word, is not counted here, and a Vancouver reference cut at its ";" (two pieces
+  # there) is one work here: 3 bibliometrix works not here (run on the Mac with bibliometrix 5.5.0, 2026-11-30).
+  expect_equal(same_counts(get(utils::data("scopusCollection", package = "bibliometrixData", envir = environment()))), 3)
+  expect_equal(same_counts(get(utils::data("management", package = "bibliometrixData", envir = environment()))), 0)
 })
 
 # ---- reference_years ------------------------------------------------------------------
@@ -302,6 +539,8 @@ test_that("every result of the citations has a figure", {
   expect_true(built(quietly(author_production(cites(), current_year = 2025))))
   expect_true(built(quietly(cited_references(cites()))))
   expect_true(built(quietly(cited_references(cites(), field = "author"))))
+  # Regression: the figure of the sources looked for a column `author` and failed.
+  expect_true(built(quietly(cited_references(cites(), field = "source"))))
   expect_true(built(quietly(reference_years(cites()))))
   skip_if_not_installed("bibnets")
   expect_true(built(quietly(local_citations_of(cites()))))
@@ -353,3 +592,290 @@ test_that("cited_references(field = \"source\") counts the sources the reference
   expect_equal(table$references, c(2, 1))
 })
 
+
+# ---- Codex review of 2026-11-30: splitting, authors, sources, identifiers, matching -------------
+
+test_that("a Vancouver reference and a title holding \";\" are not cut (Codex C4, review A)", {
+  cells <- c("Lee A. Title one. J Med. 2001;1(2):1-9.; Kim B. Title two. Ann Rev. 2003 Jan;5:7-8.",
+             "Smith J., Research; a history, J X, 1, (2020); Smith J., Some report; (2017)",
+             "SMITH J, 2001, J X, V1, P2; (2017)")
+  split <- .ct_split(cells, ";")
+  # Hand-cut: two Vancouver references in paper 1, each with its volume and pages; in paper 2 the title holding
+  # ";" is one reference, while "(2017)" after a reference without a year stays a piece of its own (a year
+  # alone); in paper 3 a Web of Science reference has its year, so "(2017)" is not its rest.
+  expect_identical(split$paper, c(1L, 1L, 2L, 2L, 2L, 3L, 3L))
+  expect_identical(split$reference[1:3], c("Lee A. Title one. J Med. 2001;1(2):1-9.",
+                                           "Kim B. Title two. Ann Rev. 2003 Jan;5:7-8.",
+                                           "Smith J., Research; a history, J X, 1, (2020)"))
+  expect_identical(split$reference[5], "(2017)")
+  # The Vancouver reference keeps its year and page when read whole (it was two undated pieces before).
+  parsed <- .rf_parse(split$reference[1])
+  expect_identical(c(parsed$year, as.integer(parsed$page)), c(2001L, 1L))
+  # Scopus's newer form (";" between the authors of a reference) is cut at its years, as the readers cut it.
+  newer <- .ct_split("Kim J.; Lee A., A title, J X, 1, pp. 1-9, (2001); Park S., B, J Y, 2, (2002)", ";")
+  expect_identical(newer$reference, c("Kim J., Lee A., A title, J X, 1, pp. 1-9, (2001)", "Park S., B, J Y, 2, (2002)"))
+  # Property: lists of references that each end with their year, or a year alone, are cut at every ";".
+  pool <- c("SAQR M., NETWORKS, PLOS ONE, 5, (2019)", "(2020)", "UNESCO, EDUCATION: FROM DISRUPTION TO RECOVERY, (2020)",
+            "MCLEOD P, STEINERT Y, FACULTY DEVELOPMENT, MED TEACH, 30, (2008)", "BROWN T, 2018, J EDUC RES, V10, P55",
+            "Ajzen I. The theory of planned behavior. Organ Behav. 1991,50(2):179-211.")
+  set.seed(11)
+  drawn <- replicate(80L, sample(pool, sample.int(6L, 1L), replace = TRUE), simplify = FALSE)
+  random <- .ct_split(vapply(drawn, paste, character(1), collapse = "; "), ";")
+  expect_identical(random$reference, unlist(drawn))
+  # A free-text reference (no comma) names a work: it is counted, not dropped as a fragment.
+  vancouver <- data.frame(references = c("Lee A. Title one. J Med. 2001;1(2):1-9.", "Lee A. Title one. J Med. 2001;1(2):1-9."))
+  works <- as.data.frame(quietly(cited_references(vancouver)))
+  expect_identical(c(works$reference, works$first_author), c("Lee A. Title one. J Med. 2001;1(2):1-9.", "LEE A"))
+  expect_equal(c(works$year, works$citations, works$papers), c(2001, 2, 2))
+})
+
+test_that("a work identifier written two ways is one work; a bare number is a fragment (Codex C1)", {
+  ids <- data.frame(references = c("W1234; https://openalex.org/W1234; pmid 123", "PMID: 123; 12345"))
+  expect_message(works <- as.data.frame(cited_references(ids)), "such as \"12345\"")
+  # Hand-counted: W1234 twice in paper 1; PMID 123 once in each paper; 12345 left out.
+  expect_equal(nrow(works), 2L)
+  expect_equal(works$citations[order(works$reference)], c(2, 2))
+  expect_equal(works$papers[order(works$reference)], c(2, 1))
+})
+
+test_that("the share of papers counts the papers with a reference piece (Codex C2, stated)", {
+  # Paper 1 lists one work three times; paper 2 has only "(2017)"; paper 3 has no references. The papers with
+  # references are papers 1 and 2: the work's share is 1 of 2.
+  three <- data.frame(references = c("Lee A., Maps, J X, 1, (2020); Lee A., Maps, J X, 1, (2020); LEE A., MAPS, J X, 1, (2020)",
+                                     "(2017)", NA))
+  works <- as.data.frame(quietly(cited_references(three)))
+  expect_equal(c(works$citations, works$papers, works$percent_papers), c(3, 1, 50))
+})
+
+test_that("a title or source shaped like a name ends the authors, and one name is one name (Codex C3)", {
+  refs <- c("Smith A.B., Lee C., Health Education UK, Journal A, 1, (2001)", "Smith AB, Other work, J B, 2, (2002)",
+            "SMITH A. B., THIRD WORK, J C, 3, (2003)", "Siemens G, Gasevic D., Guest editorial, J D, 4, (2012)",
+            "Ajzen I, Fishbein M. Understanding attitudes. Prentice Hall. 1980.")
+  read <- .ct_reference_authors(refs)
+  # Hand-read: the first author has stops, so "Health Education UK" (no stops) is no name and ends the authors;
+  # a list without stops may end with one ("Gasevic D."); the Vancouver names end at their stop.
+  expect_identical(read$author, c("SMITH A B", "LEE C", "SMITH A B", "SMITH A B", "SIEMENS G", "GASEVIC D", "AJZEN I",
+                                  "FISHBEIN M"))
+  expect_equal(read$reference, c(1, 1, 2, 3, 4, 4, 5, 5))
+  authors <- as.data.frame(quietly(cited_references(data.frame(references = paste(refs[1:3], collapse = "; ")),
+                                                    field = "author", authors = "first")))
+  # Three references by SMITH A B, written three ways; no HEALTH EDUCATION UK or JOURNAL A.
+  expect_identical(authors$author, "SMITH A B")
+  expect_equal(c(authors$citations, authors$references), c(3, 3))
+  # `remove` reads a name the same way.
+  kept <- as.data.frame(quietly(cited_references(data.frame(references = paste(refs[1:3], collapse = "; ")),
+                                                 field = "author", remove = "Smith A. B.")))
+  expect_identical(kept$author, "LEE C")
+  expect_identical(.ct_author_key(c("Smith A.B.", "SMITH AB", "Lopez-Pernas S.", "Dubois J.-L.", "World Health Organization")),
+                   c("SMITH A B", "SMITH A B", "LOPEZ PERNAS S", "DUBOIS J L", "WORLD HEALTH ORGANIZATION"))
+})
+
+test_that("a DOI ending in a balanced bracket keeps it (Codex C5)", {
+  parsed <- .rf_parse(c("SMITH J, 2000, JOURNAL, V1, P1, DOI 10.1234/foo(bar)",
+                        "Lee A., T, J, 1, (2001), DOI 10.1234/foo(bar)).",
+                        "Ajzen I. Title. J. 1991;50(2):179-211. doi: 10.1016/0749-5978(91)90020-T.",
+                        "(see 10.1234/abc)"))
+  expect_identical(parsed$doi, c("10.1234/FOO(BAR)", "10.1234/FOO(BAR)", "10.1016/0749-5978(91)90020-T", "10.1234/ABC"))
+  works <- as.data.frame(quietly(cited_references(data.frame(references = "SMITH J, 2000, JOURNAL, V1, P1, DOI 10.1234/foo(bar)"))))
+  expect_identical(works$doi, "10.1234/FOO(BAR)")
+})
+
+test_that("sources: pages in any case, a source with no volume when it is a known source (Codex C4, N1)", {
+  refs <- c("Smith J., A title, ACM, PP. 1-9, (2020)", "Smith J., A title, ACM, pp. 1-9, (2020)",
+            "Kim J., A study, Journal of Learning Analytics, 3, pp. 1-9, (2016)",
+            "Lee A., Another study, Journal of Learning Analytics, (2025)",
+            "Bransford J., How people learn: Brain, mind, experience, and school, (1999)",
+            "Ko C., T3, 123, 4, pp. 1, (2003)")
+  # Hand-read: "PP." and "pp." alike; the journal without a volume is a source other references name with their
+  # numbers; "and school" is not (the end of a title); "123" has no letter.
+  expect_identical(.ct_sources(refs), c("ACM", "ACM", "JOURNAL OF LEARNING ANALYTICS", "JOURNAL OF LEARNING ANALYTICS",
+                                        NA, NA))
+  expect_identical(.rf_source(refs[4]), NA_character_)
+})
+
+test_that("a title is the reference's title, a stated DOI is respected, the longest title wins (Codex D4)", {
+  papers <- data.frame(id = c("A", "B", "C", "D"), authors = c("Smith J.", "Smith J.", "Lee K.", "Lee K."),
+                       title = c("Attention", "Attention in classrooms", "Citing", "Learning analytics"),
+                       year = c(2001, 2001, 2005, 2001), doi = c("10.1234/a", "10.1234/b", NA, NA),
+                       references = c(NA, NA, "Smith J., Attention in classrooms, J X, 1, pp. 1-9, (2001), DOI 10.1234/c",
+                                      NA))
+  # The reproduced case: one reference with a third DOI matched both papers. Now none: "Attention" is one word of
+  # three of the part, and "Attention in classrooms" has another DOI.
+  expect_equal(nrow(quietly(match_references(papers))$matches), 0L)
+  # Without the DOI the reference points to B alone.
+  papers$references[3] <- "Smith J., Attention in classrooms, J X, 1, pp. 1-9, (2001)"
+  expect_identical(quietly(match_references(papers))$matches$cited, "B")
+  # A title with a subtitle is longer than "Attention" (1 word of 3 of the part): no match.
+  papers$references[3] <- "Smith J., Attention: a review, J X, 1, pp. 1-9, (2001)"
+  expect_equal(nrow(quietly(match_references(papers))$matches), 0L)
+  # Two titles over half of the part: the longer one is the reference's.
+  two <- data.frame(id = c("S", "L", "C"), authors = c("Kim J.", "Kim J.", "Cho M."),
+                    title = c("Learning analytics dashboards", "Learning analytics dashboards in schools", "C"),
+                    year = c(2010, 2010, 2012),
+                    references = c(NA, NA, "Kim J., Learning analytics dashboards in schools, J Z, 2, (2010)"))
+  # 3 of 5 and 5 of 5 words: both over half; the longer title wins, and nothing is ambiguous.
+  expect_message(links <- match_references(two), "0 point to several papers")
+  expect_identical(links$matches$cited, "L")
+  expect_equal(links$matches$candidates, 1)
+  # A short title inside a longer one is not that title (bibliometrix links it).
+  papers$references[3] <- "Lee K., Social learning analytics: Navigating the changing settings of higher education, J Y, 9, (2001)"
+  expect_equal(nrow(quietly(match_references(papers))$matches), 0L)
+  # Words a database writes around a title do not lose a match while the title is most of its part.
+  papers$references[3] <- "Smith J., 2001 Attention in classrooms, J X, 1, pp. 1-9, (2001)"
+  expect_identical(quietly(match_references(papers))$matches$cited, "B")
+  expect_equal(.ct_title_share(c("Smith J., Attention in classrooms, J X", "Smith J., Attention: a review, J X", "X"),
+                               list("ATTENTION", "ATTENTION", "ATTENTION")), c(1 / 3, 1 / 3, 0))
+})
+
+# ---- Codex re-review of 2026-11-30: adversarial fixtures (X1-X10, N1-N2 of review A) ---------------
+
+test_that("splitting joins only on local evidence: no swallowed references (Codex X1, X2, X3, N1, N2)", {
+  count <- \(cells, sep = ";") as.vector(table(factor(.ct_split(cells, sep)$paper, levels = seq_along(cells))))
+  # X1: a year followed by a bare number or by words after a colon is not a Vancouver volume and pages; a
+  # separator other than ";" is cut as written.
+  expect_equal(count(c("World Health Organization. Guidance. 2001;1984.",
+                       "Committee. Report. 2001;2003: World health report (2003)")), c(2, 2))
+  expect_equal(count("Lee A. Title. J. 2001 | 1984.", " | "), 2)
+  # X2: a piece is the rest of a title only when it ends as a Scopus reference ends (", (2020)") and the piece
+  # before it opens with authors with stops and has not ended so. Expected 2, 2, 1, 1 (Codex).
+  expect_equal(count(c("Smith J., Undated report; World Health Organization, Global guidance (2020)",
+                       "Smith J., Undated report; Lee A. Independent study. J. (2020)",
+                       "Smith J., Research; Phase I, J X, 1, (2020)",
+                       "Smith J., Research (phase 1) (2018); a history, J X, 1, (2020)")), c(2, 2, 1, 1))
+  # X3: an author alone ("van der Berg A.", "J. K.", "van der berg a.", "Van der Berg AB.") is joined to the dated
+  # reference after it; nothing else in the cell is rewritten. Expected 2, 3, 1, 1, 1 (Codex).
+  x3 <- c("Kim J., Undated report; van der Berg A.; Lee A., A title, J, 1, (2001)",
+          "Kim J.; A.B., A title, J, 1, (2001); Separate undated report; Park S., Other, J, 2, (2002)",
+          "van der Berg A.; J. K.; Lee A., A title, J, 1, (2001)",
+          "van der berg a.; Lee A., A title, J, 1, (2001)",
+          "van der Berg AB.; Lee A., A title, J, 1, (2001)")
+  expect_equal(count(x3), c(2, 3, 1, 1, 1))
+  # Found on the learning analytics data: a reference written "Title (2013)" before a reference of an author
+  # without initials is two references (the rest of a title after a dated piece must open in lower case).
+  expect_equal(count(paste("Vate-U-Lan P., Teaching English with Augmented Reality Technology (2013)",
+                           "Europarat Ed., Marco Comun Europeo de Referencia para Las Lenguas, (2003)", sep = "; ")), 2)
+  expect_identical(.ct_split(x3[1], ";")$reference,
+                   c("Kim J., Undated report", "van der Berg A., Lee A., A title, J, 1, (2001)"))
+  # N1 (review A): a Web of Science reference before a Scopus author list stays a reference of its own.
+  mixed <- .ct_split("LEE A, 2001, J, V1, P1; Kim J.; Lee A., A title, J, 1, pp. 1-9, (2001)", ";")
+  expect_identical(mixed$reference, c("LEE A, 2001, J, V1, P1", "Kim J., Lee A., A title, J, 1, pp. 1-9, (2001)"))
+  # Two works with two keys (LEE... and KIM...).
+  expect_identical(substr(as.vector(.rf_work(.rf_parse(mixed$reference), "work")), 1, 3), c("LEE", "KIM"))
+  # N2 (review A): with another separator nothing is joined.
+  expect_equal(count("Lee A. Title. J. 2001|1(2):1-9.", "|"), 2)
+})
+
+test_that("Vancouver dates with a month or a day keep their year and page (Codex X9, N3 of review A)", {
+  refs <- c("Lee A. Title. J. 2001 JAN;1(2):1-9.", "Lee A. Title. J. 2001 Jan 5;1(2):1-9.",
+            "Lee A. Title. J. 2001 Feb 3;1(2):1-9.", "Lee A. Title. J. 2001:1-9.", "Lee A. Title. J. 2001;1(2):1-9.")
+  expect_equal(nrow(.ct_split(paste(refs, collapse = "; "), ";")), 5L)
+  parsed <- .rf_parse(refs)
+  expect_identical(parsed$year, rep(2001L, 5))
+  expect_identical(parsed$page, rep("1", 5))
+  # One work whatever the date detail.
+  expect_identical(unique(.rf_work(parsed, "work")), "LEE|2001|P1")
+})
+
+test_that("the authors end where the title and the source begin (Codex X7)", {
+  read <- .ct_reference_authors(c("Smith A.B., Lee C, A study, Journal A, 1, (2001)",
+                                  "Smith AB, Health Education UK, Journal A, 1, (2001)"))
+  # Hand-read: a numbered reference has a title and a source before its numbers, so its authors end at least two
+  # pieces before the first number: LEE C (no stops) is kept, HEALTH EDUCATION UK and JOURNAL A are not.
+  expect_identical(read$author, c("SMITH A B", "LEE C", "SMITH A B"))
+  expect_equal(read$reference, c(1, 1, 2))
+})
+
+test_that("a journal without numbers is a source only as title, source and year (Codex X8)", {
+  online <- "Smith J., A legitimate title, Journal of Learning Analytics, (2025)"
+  book <- "Jones A., Handbook, lessons from, Journal of Learning Analytics, (2001)"
+  known <- "Lee A., An article, Journal of Learning Analytics, 3, pp. 1-9, (2002)"
+  # Expected journal, NA, journal (Codex): the book has two parts between its author and the name.
+  expect_identical(.ct_sources(c(online, book, known)),
+                   c("JOURNAL OF LEARNING ANALYTICS", NA, "JOURNAL OF LEARNING ANALYTICS"))
+  expect_identical(.ct_sources(c(online, book)), c(NA_character_, NA_character_))
+})
+
+test_that("title matching: decorations, the title field, ties and no candidate (Codex X4, X5, X10)", {
+  case <- \(titles, entry) data.frame(id = c("A", "B", "F"), AU = c("Smith J.", "Smith J.", "Focal A."),
+                                      TI = c(titles, "Focal"), PY = c(2001, 2001, 2005), CR = c(NA, NA, entry))
+  cited <- \(x) quietly(match_references(x))$matches$cited
+  # X4: a leading year and "Conference Paper" are what a database writes around a title; the title is also read
+  # in every place it occurs, not only the first.
+  expect_identical(cited(case(c("Attention", "Unrelated"), "Smith J., 2001 Attention Conference Paper, J X, 1, (2001)")), "A")
+  expect_identical(cited(case(c("Attention", "Unrelated"), "Smith J. Attention. J X. 2001;1:1-9.")), "A")
+  expect_identical(cited(case(c("Attention", "Unrelated"),
+                              "Smith J., Proceedings of Attention Conference, Attention, J X, 1, (2001)")), "A")
+  expect_identical(cited(case(c("Focus Group", "Unrelated"), "Smith J., 2001 Focus Group Conference Paper, J X, 1, (2001)")), "A")
+  # X5: a candidate matched in the title field wins over one matched in the source field; decorations do not
+  # make a longer title.
+  # Codex final check F6: the literal title is tried first, the decorations are stripped only for a reference that
+  # matches no paper as written. "Attention Conference Paper" is written in this reference: B.
+  expect_identical(cited(case(c("Attention", "Attention Conference Paper"),
+                              "Smith J., 2001 Attention Conference Paper, J X, 1, (2001)")), "B")
+  expect_identical(cited(case(c("Attention", "Attention in classrooms"),
+                              "Smith J., Attention, Attention in classrooms, 1, (2001)")), "A")
+  # X5: equal titles stay a tie, reported in the matches with candidates = 2 (the citation graph of
+  # disruption_index() leaves such a reference out: test-disruption.R).
+  tie <- quietly(match_references(case(c("Attention", "Attention"), "Smith J., Attention, J X, 1, (2001)")))$matches
+  expect_equal(tie$candidates, c(2, 2))
+  # X10: same author and year, no candidate title in the reference: no link and no error.
+  expect_equal(nrow(quietly(match_references(case(c("Attention", "Attention in classrooms"),
+                                                  "Smith J., Completely unrelated work, J X, 1, (2001)")))$matches), 0L)
+  expect_identical(.ct_title_share(character(), list()), numeric())
+})
+
+
+# ---- Codex final check of 2026-11-30: F5, F6, F7 ---------------------------------------------------------------
+
+test_that("a title counts only in the title part of the reference (Codex F5)", {
+  case <- \(titles, entry, ...) data.frame(id = c("A", "B", "F"), AU = c("Smith J.", "Smith J.", "Focal A."),
+                                           TI = c(titles, "Focal"), PY = c(2001, 2001, 2005), CR = c(NA, NA, entry), ...)
+  cited <- \(x, ...) quietly(match_references(x, ...))$matches$cited
+  # B's title is the cited author's name, in the author field: not a title hit (before: B).
+  expect_identical(cited(case(c("Attention in classrooms", "Smith"), "Smith J., Attention in classrooms, J X, 1, (2001)")), "A")
+  # A title that is the whole author piece ("Smith J") is not read there either.
+  expect_identical(cited(case(c("Attention in classrooms", "Smith J"), "Smith J., Attention in classrooms, J X, 1, (2001)")), "A")
+  # The one-word control.
+  expect_identical(cited(case(c("Attention", "Smith"), "Smith J., Attention, J X, 1, (2001)")), "A")
+  # B's title is the source of the reference: the title, which comes first, wins.
+  expect_identical(cited(case(c("Attention", "Journal Studies"), "Smith J., Attention, Journal Studies, 1, (2001)")), "A")
+  expect_identical(.ct_title_region(c("Smith J., Attention, Journal Studies, 1, (2001)",
+                                      "Smith J., Proceedings of Attention Conference, Attention, J X, 1, (2001)",
+                                      "Cohen J., Statistical power analysis, (1988)")),
+                   c("Attention, Journal Studies", "Proceedings of Attention Conference, Attention, J X",
+                     "Statistical power analysis"))
+})
+
+test_that("decorations are stripped only when the literal title matches nothing (Codex F6)", {
+  case <- \(titles, entry, ...) data.frame(id = c("A", "B", "F"), AU = c("Smith J.", "Smith J.", "Focal A."),
+                                           TI = c(titles, "Focal"), PY = c(2001, 2001, 2005), CR = c(NA, NA, entry), ...)
+  cited <- \(x) quietly(match_references(x))$matches
+  entry <- "Smith J., Supporting Authors, J X, 1, (2001)"
+  expect_identical(cited(case(c("Supporting Authors", "Unrelated"), entry))$cited, "A")
+  # An exact title ranks before a shorter one that also covers half of the title part.
+  expect_identical(cited(case(c("Supporting Authors", "Supporting"), entry))$cited, "A")
+  exact_doi <- cited(case(c("Supporting Authors", "Supporting"), paste0(entry, ", DOI 10.1234/sa"), DI = c("10.1234/sa", NA, NA)))
+  expect_identical(paste(exact_doi$cited, exact_doi$rule), "A doi")
+})
+
+test_that("DOIs are compared as whole tokens; a cut legacy DOI only names a unique paper (Codex F7)", {
+  case <- \(titles, entry, dois) data.frame(id = c("A", "B", "F"), AU = c("Smith J.", "Smith J.", "Focal A."),
+                                            TI = c(titles, "Focal"), PY = c(2001, 2001, 2005), CR = c(NA, NA, entry),
+                                            DI = dois)
+  found <- \(x, ...) quietly(match_references(x, sep = "|", ...))$matches
+  # An intact DOI holding ";" matches its paper (before: no match, the paper's DOI was cut at ";").
+  hit <- found(case(c("Attention", "Unrelated"), "Smith J., Attention, J X, 1, (2001), DOI 10.1234/j;alpha",
+                    c("10.1234/j;alpha", NA, NA)), by = "doi")
+  expect_identical(paste(hit$cited, hit$rule), "A doi")
+  # An intact DOI that differs after the ";" is another work: no title link either (before: B by title).
+  expect_equal(nrow(found(case(c("Attention", "Attention in classrooms"),
+                               "Smith J., Attention in classrooms, J X, 1, (2001), DOI 10.1234/j;beta",
+                               c(NA, "10.1234/j;alpha", NA)))), 0L)
+  # A legacy DOI cut at its ";" names a paper only when one paper's DOI continues it.
+  cut <- "Smith J., Attention, J X, 1, (2001), DOI 10.1234/j"
+  one <- found(case(c("Unrelated", "Other"), cut, c("10.1234/j;alpha", NA, NA)), by = "doi")
+  expect_identical(one$cited, "A")
+  expect_equal(nrow(found(case(c("Unrelated", "Other"), cut, c("10.1234/j;alpha", "10.1234/j;beta", NA)), by = "doi")), 0L)
+  expect_identical(.ct_doi_conflict(c("10.1/A;B", "10.1/A", "10.1/A;B", NA), c("10.1/A;C", "10.1/A;C", "10.1/A;B", "10.1/X")),
+                   c(TRUE, FALSE, FALSE, FALSE))
+})

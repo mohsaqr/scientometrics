@@ -1,6 +1,6 @@
 Package: scientometrics
 Title: Cleaning, Describing and Mapping Scholarly Literature
-Version: 0.1.1
+Version: 0.1.2
 Authors@R: c(
     person("Sonsoles", "López-Pernas", role = c("aut", "cph"),
            comment = c(ORCID = "0000-0002-9621-1392")),
@@ -32,8 +32,11 @@ Imports:
 Suggests:
     askpass,
     bibliometrix,
+    bibliometrixData,
     bibnets,
+    ca,
     data.table,
+    FactoMineR,
     gender,
     genderdata,
     ggalluvial,
@@ -44,14 +47,18 @@ Suggests:
     jsonlite,
     keyring,
     maps,
+    Matrix,
     readxl,
     sbert,
     SnowballC,
+    survival,
     svglite,
     testthat (>= 3.0.0),
     treemapify,
-    writexl
+    writexl,
+    xml2
 Remotes:
+    lmullen/genderdata,
     mohsaqr/bibnets,
     sonsoleslp/sbert
 Config/testthat/edition: 3

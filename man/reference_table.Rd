@@ -9,30 +9,46 @@ reference_table(
   identity = c("work", "text"),
   cores = 1,
   sep = ";",
-  span = NULL
+  span = NULL,
+  id = NULL
 )
 }
 \arguments{
-\item{data}{A bibliometrix data frame, one row per paper.}
+\item{data}{A bibliography with one row per paper: a tidy one (columns
+\code{references} and \code{year}, as \code{\link[=read_data]{read_data()}} gives) or a bibliometrix data
+frame (\code{CR} and \code{PY}).}
 
-\item{identity}{How a cited work is known: \code{"work"} or \code{"text"}.}
+\item{identity}{How a cited work is known: \code{"work"} (default) or
+\code{"text"}.}
 
 \item{cores}{How many parts of the references are read at the same time.
 Default 1.}
 
-\item{sep}{The separator inside a field. Default \code{";"}.}
+\item{sep}{The separator between the references of a paper. Default
+\code{";"}.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{The citing years to keep: the first and the last, such as
+\code{c(1990, 2025)}, both included; \code{NA} leaves an end open. Default
+\code{NULL}: every paper with a year.}
+
+\item{id}{The column of \code{data} that names each paper, such as \code{"id"};
+its values must be present, not blank, and differ from paper to paper,
+over every row of \code{data} (also the rows outside \code{span}). Given, the
+table has a column \code{id} beside \code{paper}. Default \code{NULL}: no \code{id} column.}
 }
 \value{
 A \code{scientometrics_result}, a list of data frames. \code{x$references}:
-one row per citing paper and cited work: \code{paper} (the row of the data),
-\code{reference} (as written), \code{citing_year}, \code{cited_year}, \code{work} (the
-key).
+one row per citing paper and cited work:
+\itemize{
+\item \code{paper}: the row of the paper in \code{data} (as given, before \code{span});
+\item \code{id}: the paper's identifier, only when \code{id} is given;
+\item \code{reference}: the reference as written (the first spelling, when the
+paper cites the work twice);
+\item \code{citing_year}: the year of the citing paper;
+\item \code{cited_year}: the year of the cited work, \code{NA} when it cannot be read;
+\item \code{work}: the key of the cited work under \code{identity}, \code{NA} for a
+reference that names no work.
+}
 }
 \description{
 Reads the references of every paper into one table, one row per citing
@@ -41,29 +57,119 @@ works apart. Every \code{reference_} function takes this table in place of the
 papers, so that a large corpus is read once for all of them.
 }
 \details{
-A cited work is known by \code{identity}: \code{"work"} (default), its first
-author's family name, its year and its first page, or without a page the
-first 40 letters of the text after the authors; \code{"text"}, its whole text
-in capitals, letters and digits only. A work written twice in one paper
-counts once there. A reference without a year in brackets keeps its
-place but has no \code{cited_year}. A reference with no letters besides its
-year ("(2019)", which Scopus writes for some references) names no work:
-its \code{work} is \code{NA}; it counts in the ages and not as a work. References whose authors Scopus separated
-by ";" are repaired when they are read (\code{\link[=read_data]{read_data()}}).
+The references of a paper are split at \code{sep}, and each is read for its
+year and its first author, page and volume. What is read depends on the
+form of the reference:
+\itemize{
+\item the year: in brackets (Scopus, APA), after the first author (Web of
+Science) or before the volume (Vancouver);
+\item the first page: "pp. 1-9" or "p. 5" (Scopus), "P55" (Web of Science),
+", 1(2), 1-9" after the volume (APA) and ":179-211" after the date
+(Vancouver: "2001;12(3):179-211", also with a month, "2001 Jan;1(2):1-9",
+or without a volume, "2001:1-9");
+\item the volume: only where Web of Science states it ("V33"); the volume of
+a Scopus, APA or Vancouver reference is not read.
+}
+
+A cited work is then known by \code{identity}:
+\itemize{
+\item \code{"work"} (default): its first author's family name (letters only, in
+capitals), its year and its first page; without a page, the first 40
+letters and digits of the text after the authors (which can hold the
+year, a volume or an issue, so that two spellings of a page-less work,
+a book mostly, can be two works). When one key holds references to two
+or more volumes (Web of Science writes "V33, P74"), each volume is a
+work of its own; a reference without a volume joins its key's only
+volume. A reference whose family name or year cannot be read is known
+by its whole text, as under \code{"text"}. Two spellings of one work ("Lee
+A., T1, J, 1, pp. 1-9" and "LEE A., Title one, J X, 1, pp. 1-9", both
+2001) are one work. When the references of one key state two or more
+different DOIs, each DOI is a work of its own (two papers of one first
+author and year that start on the same page of two journals); a
+reference without a DOI under such a key cannot be placed and keeps the
+key without one, and a key whose references state one DOI, or none, is
+not split. A message counts the keys split. The DOIs are those the
+parser reads (whole, also one that holds ";"), and the source is not
+read: two such works without DOIs are still one work. This is a
+choice of this package: Thor and colleagues (2016) match references by
+the similarity of the authors and the source, refined by volume, page
+and DOI.
+
+Known limit: the DOI only splits a work inside a key that author, year
+and page already made; it never joins or separates references on its
+own. "Lee A., T, J X, 1, pp. 1-9, (2001)" and "Lee A., T, J Y, 1,
+pp. 1-9, (2001)", two journals with no DOI, stay one work
+(\code{LEE|2001|P1}); with DOIs 10.1234/X and 10.1234/Y they are two. The
+volume is applied first: references of one DOI in volumes V1 and V2
+are split by volume before their DOIs are compared, so one DOI can be
+two works. A reference that is a DOI alone (no author or year read) is
+keyed by its text, so two spellings of one DOI are two works, and two
+DOIs written alike can be one.
+\item \code{"text"}: the whole reference in capitals, its letters and digits only:
+case, spaces and punctuation are dropped, and any other difference in
+writing (a letter, a digit, a word) makes another work.
+}
+
+The keys are made from every paper of \code{data} with a year, and \code{span} then
+keeps the citing years inside it, so a table read once and cut with
+\code{span} later gives the same keys as the papers cut with \code{span}. A work
+written twice in one paper counts once there. A reference whose year
+cannot be read keeps its place with \code{cited_year} \code{NA}. A reference that
+holds no letter, in any script, besides its numbers and the markers of
+pages, volumes and issues ("(2019)", which Scopus writes for some
+references, or "(2019), pp. 3-9") names no work: its \code{work} is \code{NA}; it
+counts in the ages and not as a work. A short name ("AI (2001)") or one
+in another script is a work. Papers without a year are left out (a
+message counts their references). A citing year must be a whole year:
+one within rounding of a whole year (at most \eqn{1.5 \times 10^{-8}}
+from it, such as \code{2020 - 1e-9}) is taken as that year, before \code{span} is applied, from the
+papers and from a table alike; an infinite year or one further from a
+whole year is refused.
+
+The references are split at \code{sep}. With \code{sep = ";"}, a piece that is
+the rest of the reference before it is joined back: the volume and pages
+of a Vancouver reference ("Lee A. Title. J. 2001;1(2):1-9." stays one
+reference), the end of a title that holds ";", and a Scopus author list
+written with ";" ("Kim J.; Lee A., Title, ..." is one reference by Kim
+and Lee). Another \code{sep} is split as written. A piece that cannot be told
+to be the rest of a reference is a reference of its own; for references
+written by hand, a separator they never hold (such as \code{" | "}) is safest.
 }
 \section{Errors}{
 
-Raises \code{scientometrics_bad_input} for a bad argument or when no paper has
-a reference.
+Raises \code{scientometrics_bad_input} for a bad argument, when \code{data} has no
+column of references or of years, when a year is infinite or not a whole
+number, when no paper has a reference, or when \code{id} names a missing
+column or one with missing, blank or repeated values.
+}
+
+\section{Status}{
+
+\strong{Experimental.} Under review: its arguments, columns and results may
+change without notice. Do not rely on it in published work yet.
 }
 
 \examples{
-papers <- data.frame(CR = c("Lee A., T1, J, 1, pp. 1-9, (2001); Kim J., T2, J, 2, pp. 3-4, (2005)",
-                            "Lee A., T1, J, 1, pp. 1-9, (2001)"), PY = c(2010, 2011))
-cited <- reference_table(papers)
+papers <- data.frame(
+  id = c("P1", "P2"),
+  references = c("Lee A., T1, J, 1, pp. 1-9, (2001); Kim J., T2, J, 2, pp. 3-4, (2005)",
+                 "LEE A., Title one, J X, 1, pp. 1-9, (2001)"),
+  year = c(2010, 2011)
+)
+cited <- reference_table(papers, id = "id")
 cited$references
-reference_age(cited)
+reference_table(papers, identity = "text")$references
+# The table is read once and given to the other reference_ verbs.
+reference_age(cited)$ages
+}
+\references{
+Thor, A., Marx, W., Leydesdorff, L., & Bornmann, L. (2016). Introducing
+CitedReferencesExplorer (CRExplorer): A program for reference
+publication year spectroscopy with cited references standardization.
+\emph{Journal of Informetrics}, 10(2), 503-515.
+\doi{10.1016/j.joi.2016.02.005}
 }
 \seealso{
-\code{\link[=reference_age]{reference_age()}}, \code{\link[=reference_turnover]{reference_turnover()}}, \code{\link[=reference_survival]{reference_survival()}}
+\code{\link[=reference_age]{reference_age()}}, \code{\link[=reference_turnover]{reference_turnover()}},
+\code{\link[=reference_concentration]{reference_concentration()}}, \code{\link[=reference_survival]{reference_survival()}}
 }

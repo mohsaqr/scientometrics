@@ -66,7 +66,8 @@
 # out, so the cleaner's own defaults and checks apply.
 .bb_column_arguments <- c("columns", "authors", "full_names", "year", "affiliations", "doi", "record_id", "titles")
 .bb_tidy_verb <- function(core) {
-  wrapper <- function() {
+  # `data` is declared here so the body is read with it; the formals are then set to the core's, which hold it.
+  wrapper <- function(data) {
     # Where the user wrote the call: their arguments are read there, not here.
     caller <- parent.frame()
     call <- match.call()

@@ -44,25 +44,6 @@ whose first column holds them. Only a whole value is left out, never
 part of one; capitals and spacing are overlooked. The data is not
 changed, and a message counts what was left out. Default \code{NULL}:
 nothing.}
-
-\item{counting}{How countries are counted (\code{what = "countries"}).
-\code{"corresponding"} (default, as bibliometrix): a paper counts once, for
-its corresponding author's country. Every other value shares each paper,
-which counts 1, among the entries of \code{country} (one per author, in their
-order), so \code{papers} is a sum of shares: \code{"fractional"} equally (a paper
-by one author in Switzerland and two in Germany gives 1/3 and 2/3);
-\code{"harmonic"} by 1/position; \code{"arithmetic"} by weights falling linearly
-with position; \code{"first_last"} with \code{first_last_weight} for the first and
-the last author and 1 for the others; \code{"geometric"} halving with each
-position; \code{"position_weighted"} by \code{position_weights}. The weights are
-those of \code{crisstats::compute_fractional_counts()}.}
-
-\item{first_last_weight}{The weight of the first and of the last author
-under \code{counting = "first_last"}. Default 2.}
-
-\item{position_weights}{The weights of positions 1, 2, 3, ... under
-\code{counting = "position_weighted"}; the last weight serves every later
-position. Default \code{c(1, 0.8, 0.6, 0.4)}.}
 }
 \value{
 A \code{scientometrics_result}, a list of data frames. \code{x$trends}, one row per year

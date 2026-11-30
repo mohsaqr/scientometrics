@@ -38,7 +38,7 @@ frame), else the row number.}
 
 \item{by}{The rules, in the order they are tried: \code{"doi"}, \code{"title"} or
 both. Default \code{c("doi", "title")}. \code{by = "title"} is the rule of
-bibliometrix alone, with the three differences of the details.}
+bibliometrix alone, with the differences of the details.}
 
 \item{span}{The years to describe: the first and the last, such as
 \code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in

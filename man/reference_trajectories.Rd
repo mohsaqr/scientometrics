@@ -14,34 +14,41 @@ reference_trajectories(
 )
 }
 \arguments{
-\item{data}{A bibliography, or the table of \code{\link[=reference_table]{reference_table()}}, which
-is read once for every \code{reference_} function.}
+\item{data}{A bibliography with one row per paper (tidy columns
+\code{references} and \code{year}, or bibliometrix's \code{CR} and \code{PY}), or the table
+of \code{\link[=reference_table]{reference_table()}}, which is read once for every \code{reference_}
+function.}
 
-\item{n}{How many of the most cited works. Default 20.}
+\item{n}{How many of the most cited works. Default 20; \code{Inf} for all.}
 
-\item{min_citations}{The fewest citing papers a work needs to be typed
-and to enter the expected counts of its year. Default 10.}
+\item{min_citations}{The fewest citing papers a work needs to be typed.
+Default 10.}
 
-\item{identity}{How a cited work is known: \code{"work"} (default), by its
-first author's family name, its year and its first page (without a
-page, the start of its title); \code{"text"}, by its whole text.}
+\item{identity}{How a cited work is known: \code{"work"} (default) or
+\code{"text"}; see \code{\link[=reference_table]{reference_table()}}. A table of \code{\link[=reference_table]{reference_table()}}
+keeps the identity it was read with.}
 
-\item{sep}{The separator inside a field. Default \code{";"}.}
+\item{sep}{The separator between the references of a paper. Default
+\code{";"}.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{The citing years to keep, such as \code{c(1990, 2025)}; \code{NA}
+leaves an end open. Default \code{NULL}: every year.}
 }
 \value{
-A \code{scientometrics_result}, a list of data frames.
-\code{x$trajectories}: one row per work, most cited first: \code{reference} (the
-most frequent text of the work), \code{cited_year}, \code{citations},
-\code{first_cited}, \code{last_cited}, \code{peak_year}, \code{peak_citations},
-\code{years_to_peak}, \code{beauty}, \code{awakening_year}, \code{sequence} (the codes, from
-the work's year), \code{type} and \code{work} (the key of the work). \code{x$counts}: one row per work and citing
-year: \code{work}, \code{citing_year}, \code{citations}.
+A \code{scientometrics_result}, a list of two data frames.
+
+\code{x$trajectories}, one row per work, most cited first (ties by key):
+\code{reference} (the most frequent text of the work), \code{cited_year} (its
+year), \code{citations} (citing papers, from its year on), \code{first_cited},
+\code{last_cited}, \code{peak_year}, \code{peak_citations}, \code{years_to_peak}, \code{beauty}
+(B), \code{awakening_year}, \code{sequence} (the codes, one per coded year, \code{NA}
+when not typed), \code{type} (\code{NA} when not typed) and \code{work} (the key of the
+work, see \code{\link[=reference_table]{reference_table()}}).
+
+\code{x$counts}, one row per work and citing year in which it is cited:
+\code{work}, \code{citing_year}, \code{citations}.
+
+\code{plot(x)} draws the citations of each work by year, one panel each.
 }
 \description{
 For the works the corpus cites most: how often they are cited each year,
@@ -49,44 +56,83 @@ when they peak, whether they were recognised late (the beauty coefficient
 of sleeping beauties), and the type of their trajectory.
 }
 \details{
-For each work, \code{t} is the citing year minus the work's year. Its
-citations in year \code{t} are the papers of the corpus citing it that year.
+A work's citations in a year, \eqn{c_t}, are the papers of the corpus
+citing it that year, \code{t} years after the work's year (\code{t = 0} is the
+year it was published). A citation by a paper published before the work
+(an "in press" reference or an error) is left out, with a message.
 \itemize{
-\item \code{peak_year}, \code{peak_citations} and \code{years_to_peak}.
-\item \code{beauty} is the beauty coefficient B of Ke, Ferrara, Radicchi and
-Flammini (2015): over the years up to the peak, the distance of the
-citations below the straight line from the first year to the peak, each
-year divided by \code{max(1, citations)}. B is 0 for a work that peaks in its
-first year or grows in a straight line, larger the longer it slept.
-\code{awakening_year} is the year farthest below that line. Citations made
-before the corpus begins are not seen, and a peak in the last years is
-cut off by the end of the data.
-\item \code{type} follows the sequence analysis of CRExplorer (Thor and colleagues,
-2018): among the works of the same year cited by at least
-\code{min_citations} papers, the expected count of a work in a citing year
-is its row total times the year's column total over the grand total,
-and \code{z = (observed - expected) / sqrt(expected)} is coded \code{+} above 1,
-\code{-} below -1, \code{0} otherwise, over the citing years from the work's
-year. A sleeping beauty is \code{-} in two of the first three years and \code{+}
-at least once after; a constant performer is not \code{-} in more than 80\%
-of the years; a hot paper is \code{+} in two of the first three years; a life
-cycle is not \code{+} in two of the first four years, \code{+} in at least two of
-the later years and not \code{+} in the last three. A work can have several
-types. The first three years are those from the work's year, whatever
-the corpus covers. Unlike bibliometrix, a work needs \code{min_citations}
-citations to be typed at all.
+\item \code{peak_year}, \code{peak_citations} and \code{years_to_peak}: the year of most
+citations (the first such year on a tie), how many, and \code{t} then.
+\item \code{beauty} is the beauty coefficient of Ke, Ferrara, Radicchi and
+Flammini (2015),
+\deqn{B = \sum_{t=0}^{t_m} \frac{(c_{t_m} - c_0) t / t_m + c_0 - c_t}{\max(1, c_t)},}
+where \eqn{t_m} is the year of the peak: the distance of the citations
+below the straight line from the work's year to its peak, each year
+weighted by \eqn{1 / \max(1, c_t)}. B is 0 for a work that peaks in its
+first year or grows along the line, negative for one that rises
+early and levels off, and larger the longer a work slept.
+\code{awakening_year} is the year farthest from the line by perpendicular
+distance, above or below it (Ke and colleagues' awakening time
+\eqn{t_a}, as a year; the first such year on a tie, and the work's own
+year when it peaks then). B needs the citations from the
+work's year: for a work published before the first year of the corpus
+they are not seen, and \code{beauty} and \code{awakening_year} are \code{NA}. A peak
+in the last years may be cut off by the end of the data.
+\item \code{sequence} and \code{type} follow the sequence analysis of CRExplorer (Thor,
+Bornmann, Marx and Mutz, 2018). The works of one cited year and the
+citing years form a contingency table; the expected count of a work in
+a year is its row total times the year's column total over the table's
+total, and \eqn{z = (o - e) / \sqrt{e}} is coded \code{+} when above 1, \code{-}
+when below -1, \code{0} otherwise, over the citing years of the corpus from
+the work's year on. A year in which no work of that cited year is cited
+has no code. The types (Thor and colleagues, Table 5): a \emph{sleeping
+beauty} is \code{-} in two of the first three coded years and \code{+} at least
+once after; a \emph{constant performer} is cited in more than 80\% of the
+coded years and is not \code{-} in more than 80\% of them (and has more than
+two); a \emph{hot paper} is \code{+} in two of the first three; a \emph{life cycle} is
+not \code{+} in two of the first four, \code{+} in at least two of the later
+years and not \code{+} in the last three (and has more than six). A work can
+have several types, or \code{"none"}. Only works with \code{min_citations} citing
+papers or more are typed; the table of their cited year counts every
+work of that year. A work alone in its cited year has nothing to be
+compared with and is not typed.
+
+The sequence is that of the coded years only, one after the other: a
+year in which no work of the cited year is cited is dropped, not kept
+as a gap, so "the first three years" are the first three coded years
+and the 80\% of a constant performer is of the coded years. For a work
+published before the first year of the corpus the sequence starts with
+the corpus, not with the work's year, so its "first years" are not the
+first years of its life. A hot paper needs two \code{+} among its first
+three codes, so two codes can make one. The least lengths (more than
+two codes for a constant performer, more than six for a life cycle)
+are those of bibliometrix, not of Thor and colleagues. These are
+choices of this package: read the type of an old or rarely coded work
+with care.
 }
 }
 \section{Errors}{
 
-Raises \code{scientometrics_bad_input} for a bad argument or when no paper has
-a dated reference.
+Raises \code{scientometrics_bad_input} for a bad argument, when \code{data} has no
+column of references or of years, when a year is infinite or not a whole
+number, when no paper has a reference, or when no reference names a work
+with a year at or before its citing paper's.
+}
+
+\section{Status}{
+
+\strong{Experimental.} Under review: its arguments, columns and results may
+change without notice. Do not rely on it in published work yet.
 }
 
 \examples{
-cites <- c(rep("Lee A., T1, J, 1, pp. 1-9, (2001)", 6), rep("Kim J., T2, J, 2, pp. 3-4, (2005)", 6))
-papers <- data.frame(CR = cites, PY = c(2002, 2010, 2011, 2011, 2012, 2012, 2006, 2006, 2007, 2007, 2008, 2009))
-reference_trajectories(papers, min_citations = 2)$trajectories
+cites <- c(rep("Lee A., T1, J, 1, pp. 1-9, (2001)", 6), rep("Kim J., T2, J, 2, pp. 3-4, (2001)", 6))
+papers <- data.frame(references = cites,
+                     year = c(2002, 2010, 2011, 2011, 2012, 2012,
+                              2006, 2006, 2007, 2007, 2008, 2009))
+paths <- reference_trajectories(papers, min_citations = 2)
+paths$trajectories
+paths$counts
 }
 \references{
 Ke, Q., Ferrara, E., Radicchi, F., & Flammini, A. (2015). Defining and
@@ -99,5 +145,5 @@ of the CRExplorer. \emph{Scientometrics}, 116(1), 591-608.
 \doi{10.1007/s11192-018-2733-7}
 }
 \seealso{
-\code{\link[=reference_years]{reference_years()}}, \code{\link[=cited_references]{cited_references()}}
+\code{\link[=reference_bursts]{reference_bursts()}}, \code{\link[=reference_years]{reference_years()}}, \code{\link[=cited_references]{cited_references()}}
 }

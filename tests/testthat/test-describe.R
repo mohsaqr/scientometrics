@@ -167,21 +167,24 @@ test_that("describe() summarises the corpus, a section at a time", {
   expect_equal(c(value[["Papers in the peak year"]], percent[["Papers in the peak year"]]), c(2, 50))
   expect_equal(value[["Sources"]], 2)
   expect_equal(c(value[["Type: Article"]], percent[["Type: Article"]], percent[["Type: Review"]]), c(3, 75, 25))
-  expect_equal(value[["Papers per year, mean"]], 4 / 3)
+  # Papers per year 2, 1, 1: median 1, mean 4/3 written as whole papers.
+  expect_equal(unname(value[c("Papers per year, median", "Papers per year, mean")]), c(1, 1))
   # KIM J on three papers, LEE A on two, PARK S and CHO M on one; teams of 2, 1, 3 and 1.
   expect_equal(unname(value[c("Authors", "Authors per paper, mean", "Authors per paper, median", "Largest team")]),
                c(4, 7 / 4, 1.5, 3))
   expect_equal(c(value[["Single-authored papers"]], percent[["Single-authored papers"]]), c(2, 50))
   expect_equal(c(value[["Authors with one paper"]], percent[["Authors with one paper"]]), c(2, 50))
   # One paper of four has authors in two countries.
-  expect_equal(unname(value[c("Countries", "Papers with a country", "Papers from several countries")]), c(2, 4, 1))
-  expect_equal(percent[["Papers from several countries"]], 25)
+  expect_equal(unname(value[c("Countries (of all authors)", "Papers with a country",
+                              "Papers with authors in several countries")]), c(2, 4, 1))
+  expect_equal(percent[["Papers with authors in several countries"]], 25)
   # Three keywords, written five times on the three papers that have any.
-  expect_equal(unname(value[c("Author keywords", "Author keywords per paper, mean", "Papers without author keywords")]),
+  expect_equal(unname(value[c("Author keywords", "Author keywords per paper that has them, mean",
+                              "Papers without author keywords")]),
                c(3, 5 / 3, 1))
   # Citations 30, 10, 4 and 0, at ages 7, 7, 6 and 5 in 2026.
   expect_equal(unname(value[c("Citations", "Citations per paper, mean", "Citations per paper, median")]), c(44, 11, 7))
-  expect_equal(value[["Citations per paper and year, mean"]], mean(c(30 / 7, 10 / 7, 4 / 6, 0)))
+  expect_equal(value[["Citations per paper per year since publication, mean"]], mean(c(30 / 7, 10 / 7, 4 / 6, 0)))
   expect_equal(c(value[["Uncited papers"]], percent[["Uncited papers"]]), c(1, 25))
   # Three papers with three citations or more each.
   expect_equal(value[["h-index of the corpus"]], 3)
@@ -204,8 +207,8 @@ test_that("a paper dated after the current year has no citations per year, and i
   ahead$PY[4] <- 2030
   expect_message(described <- describe(ahead, current_year = 2026), "1 papers are dated after 2026")
   value <- stats::setNames(plain(described)$value, plain(described)$measure)
-  expect_true(is.finite(value[["Citations per paper and year, mean"]]))
-  expect_equal(value[["Citations per paper and year, mean"]], mean(c(30 / 7, 10 / 7, 4 / 6)))
+  expect_true(is.finite(value[["Citations per paper per year since publication, mean"]]))
+  expect_equal(value[["Citations per paper per year since publication, mean"]], mean(c(30 / 7, 10 / 7, 4 / 6)))
 })
 
 # ---- equivalence with bibliometrix ---------------------------------------------
@@ -926,10 +929,10 @@ test_that("describe() describes the entries of a field: the venues, the types, t
 
 test_that("filter_years() keeps or leaves out years, and counts what it leaves out", {
   papers <- as_tidy(data.frame(journal = c("A", "B", "A", "A", "B"), year = c(2024, 2025, 2026, NA, 2026)))
-  expect_message(without <- filter_years(papers, exclude = 2026), "2 of 5 papers left out \\(2026: 2\\); 3 remain")
+  expect_message(without <- filter_years(papers, exclude = 2026), "3 of 5 papers kept \\(60.0%\\), [0-9]{4}-[0-9]{4}; left out: 2026 \\(2\\)")
   # With `exclude` alone a paper without a year stays; with `include` it is in none of the years.
   expect_equal(without$year, c(2024, 2025, NA))
-  expect_message(within <- filter_years(papers, include = 2024:2025), "3 of 5 papers left out")
+  expect_message(within <- filter_years(papers, include = 2024:2025), "2 of 5 papers kept \\(40.0%\\), 2024-2025; left out:")
   expect_equal(within$year, c(2024, 2025))
   expect_equal(suppressMessages(filter_years(papers, include = 2024:2026, exclude = 2026))$year, c(2024, 2025))
   expect_identical(class(without), "data.frame")

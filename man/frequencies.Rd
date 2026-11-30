@@ -48,6 +48,25 @@ The result is the same table for each period, stacked under a first
 column \code{period}; papers without a year are left out. Default \code{NULL}:
 all years together.}
 
+\item{counting}{How countries are counted (\code{what = "countries"}).
+\code{"corresponding"} (default, as bibliometrix): a paper counts once, for
+its corresponding author's country. Every other value shares each paper,
+which counts 1, among the entries of \code{country} (one per author, in their
+order), so \code{papers} is a sum of shares: \code{"fractional"} equally (a paper
+by one author in Switzerland and two in Germany gives 1/3 and 2/3);
+\code{"harmonic"} by 1/position; \code{"arithmetic"} by weights falling linearly
+with position; \code{"first_last"} with \code{first_last_weight} for the first and
+the last author and 1 for the others; \code{"geometric"} halving with each
+position; \code{"position_weighted"} by \code{position_weights}. The weights are
+those of \code{crisstats::compute_fractional_counts()}.}
+
+\item{first_last_weight}{The weight of the first and of the last author
+under \code{counting = "first_last"}. Default 2.}
+
+\item{position_weights}{The weights of positions 1, 2, 3, ... under
+\code{counting = "position_weighted"}; the last weight serves every later
+position. Default \code{c(1, 0.8, 0.6, 0.4)}.}
+
 \item{remove}{Values left out of the count: the search terms of the study
 (\verb{learning analytics} in a study of learning analytics) or words too
 general to say anything. A character vector, or a data frame or file

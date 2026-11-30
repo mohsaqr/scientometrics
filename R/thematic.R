@@ -676,8 +676,9 @@ thematic_map <- function(data, what = c("keywords", "keywords_plus"), column = N
 #'
 #' @examples
 #' papers <- data.frame(
-#'   DE = c("MOOC;DROPOUT;PREDICTION", "MOOC;DROPOUT", "FEEDBACK;ASSESSMENT", "FEEDBACK;ASSESSMENT;MOOC",
-#'          "MOOC;DROPOUT;FEEDBACK", "MOOC;PREDICTION", "ASSESSMENT;FEEDBACK;WRITING", "WRITING;FEEDBACK"),
+#'   DE = c("MOOC;DROPOUT;PREDICTION", "MOOC;DROPOUT", "FEEDBACK;ASSESSMENT",
+#'          "FEEDBACK;ASSESSMENT;MOOC", "MOOC;DROPOUT;FEEDBACK", "MOOC;PREDICTION",
+#'          "ASSESSMENT;FEEDBACK;WRITING", "WRITING;FEEDBACK"),
 #'   PY = c(2018, 2018, 2019, 2019, 2022, 2022, 2023, 2023)
 #' )
 #' if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", quietly = TRUE)) {

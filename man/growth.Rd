@@ -23,11 +23,10 @@ on those papers alone. Default \code{NULL}: every paper.}
 }
 \value{
 A \code{scientometrics_result}, a list of data frames. \code{x$growth}, one row per measure:
-\code{measure}, \code{value}, \code{conf_low}, \code{conf_high}. The measures: \code{years}, \code{papers},
-\code{cagr_percent}, \code{average_growth_percent}, \code{growth_percent_per_year},
-\code{doubling_time_years} (an
-interval reaching \code{Inf} when no growth cannot be ruled out) and
-\code{dispersion}. A second table, \code{x$fitted}, has
+\code{measure}, \code{value}, \code{conf_low}, \code{conf_high} and \code{note} (what the measure is and what it rests on).
+The measures, the fitted ones first: \code{years}, \code{papers}, \code{growth_percent_per_year},
+\code{doubling_time_years} (an interval reaching \code{Inf} when no growth cannot be ruled out),
+\code{cagr_percent}, \code{average_growth_percent} and \code{dispersion}. A second table, \code{x$fitted}, has
 one row per year: \code{year}, \code{papers}, \code{fitted}.
 }
 \description{

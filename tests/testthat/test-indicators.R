@@ -27,7 +27,7 @@ test_that("trend_topics() gives the quartiles of the years by hand", {
 
 test_that("trend_topics() makes bibliometrix's selection visible", {
   # min_freq = 3 leaves DASHBOARD (2 appearances) out.
-  topics <- expect_message(trend_topics(topic_papers, min_freq = 3), "1 below min_freq = 3")
+  expect_message(topics <- trend_topics(topic_papers, min_freq = 3), "1 below min_freq = 3")
   expect_identical(topics$trend_topics$term, c("MOOC", "CHATBOT"))
   expect_identical(topics$terms$status[topics$terms$term == "DASHBOARD"], "below_min_freq")
   # Two terms of the same median year: n_per_year = 1 keeps the more frequent one.
@@ -44,7 +44,7 @@ test_that("trend_topics() makes bibliometrix's selection visible", {
 
 test_that("trend_topics() counts a term written twice twice, and says what it leaves out", {
   twice <- data.frame(DE = c("MOOC; MOOC", "MOOC", "CHATBOT"), PY = c(2020, NA, 2022))
-  topics <- expect_message(trend_topics(twice, min_freq = 1), "1 appearances on 1 papers without a year")
+  expect_message(topics <- trend_topics(twice, min_freq = 1), "1 appearances on 1 papers without a year")
   expect_equal(topics$terms$frequency[topics$terms$term == "MOOC"], 2)
 })
 
@@ -139,7 +139,7 @@ test_that("normalized_citations() gives the mean ratio of authors, sources and c
   expect_equal(countries$papers[countries$name == "FINLAND"], 2)
   expect_equal(countries$mean_ncs_within_data[countries$name == "FINLAND"], 1)
   expect_equal(countries$mean_ncs_within_data[countries$name == "SPAIN"], 1)
-  few <- expect_message(normalized_citations(cited_papers, what = "authors", min_papers = 2), "1 of 3 authors")
+  expect_message(few <- normalized_citations(cited_papers, what = "authors", min_papers = 2), "1 of 3 authors")
   expect_identical(few$normalized_citations$name, c("KIM J", "LEE A"))
 })
 
@@ -160,7 +160,7 @@ test_that("normalized_citations() says what it leaves out", {
   expect_message(normalized_citations(gaps), "1 papers without a year")
   expect_message(normalized_citations(gaps), "1 papers without `TC`")
   uncited <- within(cited_papers, TC <- c(0, 0, 4, 12))
-  scored <- expect_message(normalized_citations(uncited, n = Inf), "no paper of 2020 is cited")
+  expect_message(scored <- normalized_citations(uncited, n = Inf), "no paper of 2020 is cited")
   expect_true(all(is.na(scored$normalized_citations$ncs_within_data[scored$normalized_citations$year == 2020])))
   no_source <- within(cited_papers, SO <- c("J A", NA, "J A", "J B"))
   expect_message(normalized_citations(no_source, what = "sources"), "1 papers without an entry of sources")
@@ -307,7 +307,7 @@ test_that("network_measures() leaves out links of a node to itself, with a messa
   looped <- small_network()
   looped <- structure(rbind(as.data.frame(looped), data.frame(from = "A", to = "A", weight = 1, count = 1)),
                       class = c("bibnets_network", "data.frame"))
-  measured <- expect_message(network_measures(looped), "1 links of a node to itself")
+  expect_message(measured <- network_measures(looped), "1 links of a node to itself")
   expect_equal(measured$network_measures$value[measured$network_measures$measure == "links"], 4)
 })
 
@@ -316,7 +316,7 @@ test_that("network_measures() gives no closeness centralisation for a network of
   skip_if_not_installed("bibnets")
   apart <- structure(data.frame(from = c("A", "C"), to = c("B", "D"), weight = 1, count = 1),
                      class = c("bibnets_network", "data.frame"))
-  measured <- expect_message(network_measures(apart), "2 components")
+  expect_message(measured <- network_measures(apart), "2 components")
   value <- stats::setNames(measured$network_measures$value, measured$network_measures$measure)
   expect_equal(value[["components"]], 2)
   expect_equal(value[["largest_component"]], 2)
@@ -433,7 +433,7 @@ test_that("life_cycle() finds the parameters of a logistic production", {
 
 test_that("life_cycle() reports a fit that does not converge, and a peak beyond the data", {
   stuck <- data.frame(PY = rep(2001:2006, times = c(10, 1, 1, 1, 1, 1)))
-  cycle <- expect_warning(life_cycle(stuck), class = "scientometrics_no_converge")
+  expect_warning(cycle <- life_cycle(stuck), class = "scientometrics_no_converge")
   expect_equal(cycle$fit$value[cycle$fit$measure == "converged"], 0)
   expect_true(all(is.na(cycle$life_cycle$conf_low)))
   rising <- data.frame(PY = rep(2000:2020, times = round(2 * 1.25^(0:20))))

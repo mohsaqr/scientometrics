@@ -227,3 +227,141 @@ test_that("references whose authors are separated by \";\" are cut at their year
   expect_equal(.rf_scopus_repair(fixed$references)$repaired, 0L)
 })
 
+
+# ---- the Web of Science, APA and Vancouver forms ------------------------------------------
+
+test_that("a Web of Science reference is read: author, year, source, volume, page, DOI", {
+  parsed <- .rf_parse(c("Brown T, 2018, J EDUC RES, V10, P55, DOI 10.1080/00220671.2018.1234",
+                        "Bandura A., 1997, SELF EFFICACY EXERCI",
+                        "[Anonymous], 2019, WORLD DEV REP",
+                        "Lee K, 2020, SCI REP-UK, V10, DOI [10.1038/s41598-020-1234-5, 10.1038/s41598-020-9999]",
+                        "2002, The Physics Teacher, V40, P206, DOI 10.1119/1.1474140",
+                        "Siadaty M, 2016, COMPUT HUM BEHAV, V59, PE469"))
+  # Hand-read from the six references.
+  expect_identical(parsed$year, c(2018L, 1997L, 2019L, 2020L, 2002L, 2016L))
+  expect_identical(parsed$first_author, c("Brown T", "Bandura A.", "[Anonymous]", "Lee K", "", "Siadaty M"))
+  expect_identical(parsed$family, c("BROWN", "BANDURA", "ANONYMOUS", "LEE", "", "SIADATY"))
+  expect_identical(parsed$volume, c("10", NA, NA, "10", "40", "59"))
+  expect_identical(parsed$page, c("55", NA, NA, NA, "206", "E469"))
+  expect_identical(parsed$doi, c("10.1080/00220671.2018.1234", NA, NA, "10.1038/S41598-020-1234-5", "10.1119/1.1474140", NA))
+  # The text compared is what follows the year: source, volume, page.
+  expect_identical(parsed$title_start[1], "JEDUCRESV10P55DOI1010800022067120181234")
+  expect_identical(.rf_source(c("Brown T, 2018, J EDUC RES, V10, P55", "2002, The Physics Teacher, V40, P206")),
+                   c("J EDUC RES", "THE PHYSICS TEACHER"))
+})
+
+test_that("APA and Vancouver references are read; the Scopus forms read as before", {
+  parsed <- .rf_parse(c(
+    "Ajzen I. The theory of planned behavior. Organ Behav Hum Decis Process. 1991;50(2):179-211. doi: 10.1016/0749-5978(91)90020-T.",
+    "Wu Z, Kosir A. Molecular footprints. Urol Oncol. 2019,37(11):818-825.",
+    "Smith, J., & Jones, K. (2001). A title. Journal of Things, 12(3), 1-9.",
+    "SMITH J, A TITLE (2001) JOURNAL, 12 (3), PP. 1-9",
+    "SAQR M., LOPEZ-PERNAS S., THE TITLE, COMPUTERS & EDUCATION, 175, PP. 104-120, (2021)"))
+  expect_identical(parsed$year, c(1991L, 2019L, 2001L, 2001L, 2021L))
+  expect_identical(parsed$first_author, c("Ajzen I", "Wu Z", "Smith, J.", "SMITH J", "SAQR M."))
+  # The APA page is read after the volume and issue (2026-11-30, Codex review A): "12(3), 1-9." starts at 1.
+  expect_identical(parsed$page, c("179", "818", "1", "1", "104"))
+  expect_identical(parsed$doi[1], "10.1016/0749-5978(91)90020-T")
+  expect_identical(.rf_source(parsed$reference[1:2]), c("ORGAN BEHAV HUM DECIS PROCESS", "UROL ONCOL"))
+})
+
+test_that("reading a reference does not depend on the others read with it", {
+  references <- c("Brown T, 2018, J EDUC RES, V10, P55", "Ajzen I. Title. Organ Behav. 1991;50(2):179-211.",
+                  "SAQR M., THE TITLE, COMPUTERS & EDUCATION, 175, PP. 104-120, (2021)", "(2019)", "ANONYMOUS")
+  together <- .rf_parse(references)
+  one_by_one <- do.call(rbind, lapply(references, .rf_parse))
+  rownames(one_by_one) <- NULL
+  expect_identical(together, one_by_one)
+  reversed <- .rf_parse(rev(references))
+  expect_identical(reversed[rev(seq_along(references)), ], `rownames<-`(together, rev(seq_along(references))))
+})
+
+# ---- matching references without a title ------------------------------------------------
+
+test_that("identifiers are read in one form for references and papers", {
+  expect_identical(.ct_identifier(c("W2290000001", "https://openalex.org/W2290000001", "010-111-222-333-001",
+                                    "pub.1036213147", "Wu Z. Title. 2019. PMID 30446446", "PMID:123", "Brown T, 2018, X", NA)),
+                   c("W2290000001", "W2290000001", "010-111-222-333-001", "pub.1036213147", "PMID30446446", "PMID123",
+                     NA, NA))
+})
+
+test_that("two source names are one source when equal, cut, or abbreviated word by word", {
+  key <- .ct_source_key
+  words <- .ct_source_words
+  a <- c("COMPUT HUM BEHAV", "Internet High. Educ.", "SELF EFFICACY EXERCI", "J EDUC RES", "J EDUC")
+  b <- c("Computers in Human Behavior", "The Internet and Higher Education", "SELF EFFICACY EXERCISE CONTROL",
+         "Journal of Educational Psychology", "Journal of Educational Research")
+  expect_identical(.ct_same_source(key(a), key(b), words(a), words(b)), c(TRUE, TRUE, TRUE, FALSE, FALSE))
+  # Symmetric.
+  expect_identical(.ct_same_source(key(b), key(a), words(b), words(a)), c(TRUE, TRUE, TRUE, FALSE, FALSE))
+})
+
+test_that("match_references() matches Web of Science references by author, year, source, volume and page", {
+  papers <- as_tidy(data.frame(
+    title = c("Measuring scaffolding", "Learning strategies", "Trajectories", "Another work in the same issue"),
+    year = c(2016, 2017, 2021, 2017),
+    authors = c("Melody Siadaty", "Jelena Jovanovic", "Mohammed Saqr", "Shane Dawson"),
+    journal = c("COMPUTERS IN HUMAN BEHAVIOR", "INTERNET AND HIGHER EDUCATION", "COMPUTERS & EDUCATION",
+                "INTERNET AND HIGHER EDUCATION"),
+    journal_j9 = c("COMPUT HUM BEHAV", "INTERNET HIGH EDUC", "COMPUT EDUC", "INTERNET HIGH EDUC"),
+    volume = c("59", "33", "175", "33"), page_start = c("469", "74", NA, "86"),
+    doi = c("10.1016/j.chb.2016.02.025", NA, "10.1016/j.compedu.2021.104325", "10.1016/j.iheduc.2017.02.002"),
+    references = c(NA,
+                   "Siadaty M, 2016, COMPUT HUM BEHAV, V59, P469",
+                   paste("Jovanovic J, 2017, INTERNET HIGH EDUC, V33, P74;",
+                         "Jovanovic J, 2017, INTERNET HIGH EDUC, V34, P74;",
+                         "2017, INTERNET HIGH EDUC, V33;",
+                         "Dawson S, 2017, INTERNET HIGH EDUC, V33, P86, DOI 10.1016/j.iheduc.2017.09.009"),
+                   NA)))
+  found <- suppressMessages(match_references(papers))
+  # Hand-checked: the first two references point to papers 1 and 2; the volume 34 reference is another work;
+  # an issue without author and page names no paper; a DOI that differs from the paper's is another work.
+  expect_identical(paste(found$matches$citing, found$matches$cited, found$matches$rule),
+                   c("P00002 P00001 title", "P00003 P00002 title"))
+  expect_identical(found$matching$references, c(0L, 2L, 3L))
+})
+
+test_that("a DOI of the old Wiley form matches though its \";\" is written \",\"", {
+  papers <- as_tidy(data.frame(
+    title = c("Old work", "New work"), year = c(1997, 2020), authors = c("M Ainley", "A Brown"),
+    doi = c("10.1002/(SICI)1097-4571(199708)48:8<693::AID-ASI4>3.0.CO;2-O", NA),
+    references = c(NA, "Ainley M, 1997, J AM SOC INFORM SCI, V48, P693, DOI 10.1002/(SICI)1097-4571(199708)48:8<693::AID-ASI4>3.0.CO,2-O")))
+  found <- suppressMessages(match_references(papers))
+  expect_identical(found$matches$rule, "doi")
+})
+
+# ---- Codex review of 2026-11-30 (review A, reference_table): what each form gives ----------------
+
+test_that("Web of Science tags are read in any case, APA and Vancouver authors are not part of the title", {
+  parsed <- .rf_parse(c("smith j, 2000, journal, v2, p1",
+                        "Smith, J., & Jones, K. (2001). A title. Journal of Things, 12(3), 1-9.",
+                        "Lee, A. (2001). Title here. J, 12, 1-9.",
+                        "Lee A, Kim B. Title of it. J Med. 2019;12(3):1-9."))
+  # Hand-read: the lower-case tags give volume 2 and page 1 (before, the reference fell back to a title key); APA
+  # pages after volume and issue; the title starts after the APA year and after the Vancouver authors' stop.
+  expect_identical(parsed$volume, c("2", NA, NA, NA))
+  expect_identical(parsed$page, c("1", "1", "1", "1"))
+  expect_identical(parsed$family, c("SMITH", "SMITH", "LEE", "LEE"))
+  expect_identical(parsed$title_start, c("JOURNALV2P1", "ATITLEJOURNALOFTHINGS12319", "TITLEHEREJ1219",
+                                         "TITLEOFITJMED201912319"))
+  # One work in two cases has one key.
+  upper <- .rf_parse("SMITH J, 2000, JOURNAL, V2, P1")
+  expect_identical(.rf_work(rbind(parsed[1, ], upper), "work")[1], .rf_work(rbind(parsed[1, ], upper), "work")[2])
+})
+
+test_that("the end of a DOI: signs after it and an unopened bracket are not part of it", {
+  expect_identical(.rf_doi_end(c("10.1234/foo(bar)", "10.1234/foo(bar)).", "10.1234/x).", "10.1/a]", "10.1/b,")),
+                   c("10.1234/foo(bar)", "10.1234/foo(bar)", "10.1234/x", "10.1/a", "10.1/b"))
+})
+
+
+test_that("a Web of Science first author in mixed case reads as in capitals (Codex A-4 re-review)", {
+  parsed <- .rf_parse(c("LEE A, 2001, J, V2, P1", "Lee a, 2001, J, v2, p1", "lee a, 2001, j, v2, p1"))
+  expect_identical(parsed$family, c("LEE", "LEE", "LEE"))
+  expect_identical(unique(.rf_work(parsed, "work")), "LEE|2001|P1")
+})
+
+test_that("a DOI keeps a ';' inside it and loses one at its end (N8 of review A)", {
+  expect_identical(.rf_parse(c("LEE A, 2001, J, V1, P1, DOI 10.1234/j;alpha", "LEE A, 2001, J, V1, P1, DOI 10.1234/j;"))$doi,
+                   c("10.1234/J;ALPHA", "10.1234/J"))
+})

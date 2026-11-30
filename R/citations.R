@@ -8,9 +8,10 @@
 #   local_citations_of()  local citation scores, through bibnets
 #   historiograph_of()    the historiograph, through bibnets
 #
-# The references are split on `sep` and nothing else: a reference is one piece
-# of the cell, as bibliometrix reads it. What identifies a reference (its year,
-# its DOI) is read by .rf_parse() of R/references_clean.R.
+# The references are split on `sep`: a reference is one piece of the cell, as
+# bibliometrix reads it, with the two exceptions .ct_split() states (a ";" inside a
+# Vancouver reference or a title). What identifies a reference (its year, its DOI)
+# is read by .rf_parse() of R/references_clean.R.
 
 # ---- reading the references -------------------------------------------------------
 
@@ -19,13 +20,94 @@
 
 # The references of every paper, one row each: `paper` (the row of the data) and
 # `reference` (the text, both ends trimmed). Empty pieces are not references.
+#
+# A cell is cut at every `sep`. A format is repaired where it is known: the readers of this package write a ";"
+# inside a reference as "," and repair Scopus's newer author separator cell by cell (.rf_scopus_repair()), as
+# bibliometrix does on import. Here, for lists made elsewhere and with `sep = ";"` only, a piece is joined to a
+# neighbour on local evidence alone, never by rewriting a cell:
+#   - An author alone ("Kim J.", "van der Berg A.", "J. K.", "van der Berg AB."), or a run of them, is joined with
+#     ", " to the reference after it when that one ends as a Scopus reference ends (", (2001)"): Scopus's newer
+#     form writes "; " between the authors of a reference. An author alone with nothing dated after it stays.
+#   - Vancouver: "Lee A. Title. J. 2001;1(2):1-9." cut at its ";" leaves "1(2):1-9.". A piece that is a volume or
+#     issue with its pages after a colon ("12(3):1-9", "12:45-50", "(3):1-9", "Suppl 1:S1") after a piece that
+#     ends with a year after a stop (". 2001", ". 2001 Jan", ". 2001 JAN 5") is the rest of that reference. A
+#     year or a number alone ("1984.") or a colon followed by words is not.
+#   - A title holding ";": "Smith J., Research; a history, J X, 1, (2020)". A piece that ends as a Scopus reference
+#     ends (", (2020)") and does not open with authors (with stops, "Lee A.,", or in the Vancouver form, "Lee A.
+#     "), after a piece that opens with authors with stops and does not end so, is the rest of that reference.
+#     A first piece written with stops tells the form: a following "Phase I, J X, ..." is no author. When the
+#     piece before holds a year in brackets ("Research (phase 1) (2018)", or a reference written "Title (2013)"),
+#     only a rest opening in lower case ("a history, ...") is joined. A reference without a final ", (year)"
+#     ("Global guidance (2020)") is never such a rest, nor a year alone.
+# Every other piece is a reference. Another `sep` is cut as written.
 .ct_split <- function(references, sep, strip_quotes = FALSE) {
   pieces <- strsplit(as.character(references), sep, fixed = TRUE)
   paper <- rep.int(seq_along(pieces), lengths(pieces))
   text <- trimws(unlist(pieces, use.names = FALSE))
+  keep <- !is.na(text) & nzchar(text)
+  paper <- paper[keep]
+  text <- text[keep]
+  if (identical(sep, ";") && length(text) > 1L) {
+    joined <- .ct_join_pieces(paper, text)
+    paper <- joined$paper
+    text <- joined$text
+  }
   if (isTRUE(strip_quotes)) text <- trimws(gsub(.ct_quotes, "", text, perl = TRUE))
   keep <- !is.na(text) & nzchar(text)
   data.frame(paper = paper[keep], reference = text[keep], stringsAsFactors = FALSE)
+}
+
+# An author alone between two ";": a family name of up to 60 letters (particles in any case) and initials with
+# stops, also in lower case or run together before one stop ("van der berg a.", "Van der Berg AB."), or initials
+# alone ("J. K.").
+.ct_lone_author <- paste0("^(?:\\p{L}[\\p{L}'\u2019 -]{0,60}?\\s(?:(?:\\p{L}\\.[ -]?)+|\\p{Lu}{1,3}\\.)|",
+                          "(?:\\p{Lu}\\.\\s?)+)$")
+# The end of a Scopus reference: ", (2001)".
+.ct_scopus_end <- ",\\s*\\((?:1[5-9]|20)[0-9]{2}\\)$"
+
+# The three local joins of .ct_split(), on the pieces of a list cut at ";" (`paper` and `text`, in order).
+.ct_join_pieces <- function(paper, text) {
+  n <- length(text)
+  same_as_next <- c(paper[-1L] == paper[-n], FALSE)
+  same_as_before <- c(FALSE, paper[-1L] == paper[-n])
+  before <- \(flag) c(FALSE, flag[-n])
+  upper <- toupper(text)
+  scopus_end <- grepl(.ct_scopus_end, text, perl = TRUE)
+  # Authors alone, joined forward to the first piece after their run, when that piece ends as Scopus ends.
+  lone <- grepl(.ct_lone_author, text, perl = TRUE)
+  run <- cumsum(!lone | !same_as_before)
+  # The piece that ends each run of authors alone: the next piece, in the same paper.
+  target <- c(seq_len(n)[-1L], NA_integer_)
+  run_end <- lone & !(c(lone[-1L], FALSE) & same_as_next)
+  joins_target <- run_end & same_as_next & !c(lone[-1L], FALSE) & c(scopus_end[-1L], FALSE)
+  joined_run <- lone & stats::ave(joins_target, run, FUN = any)
+  receives <- c(FALSE, joins_target[-n])
+  # Vancouver volume and pages after a year.
+  year_end <- grepl("[.] (?:1[5-9]|20)[0-9]{2}(?: [A-Za-z]{3}(?:-[A-Za-z]{3})?(?: [0-9]{1,2})?)?$", text, perl = TRUE)
+  volume_pages <- grepl("^(?:[0-9]+[A-Za-z]?(?: ?\\([^)]*\\))?|\\([^)]*\\)|(?i:suppl)[^:]*)? ?: ?[A-Za-z]?[0-9]+(?:[-\u2013][A-Za-z]?[0-9]+)?\\.?(?:\\s.*)?$",
+                        text, perl = TRUE)
+  vancouver_rest <- same_as_before & volume_pages & before(year_end)
+  # The rest of a title holding ";".
+  stopped_authors <- grepl(.rf_opens, upper, perl = TRUE)
+  vancouver_authors <- grepl("^\\p{L}[\\p{L}'\u2019 -]*? \\p{Lu}{1,3}\\. ", text, perl = TRUE)
+  unfinished <- stopped_authors & !scopus_end & !grepl(.rf_wos_form, text, perl = TRUE)
+  # A piece before that holds a year in brackets ("Research (phase 1) (2018)", or a whole reference written
+  # "Title (2013)") is the start of a title only for a rest that opens in lower case ("a history, ...").
+  dated <- grepl(.rf_dated, text, perl = TRUE)
+  lower_start <- grepl("^\\p{Ll}", text, perl = TRUE)
+  title_rest <- same_as_before & !vancouver_rest & !receives & scopus_end & !stopped_authors & !vancouver_authors &
+    grepl("\\p{L}\\p{L}", text, perl = TRUE) & before(unfinished & !joined_run) & (lower_start | !before(dated))
+  # Glue: a run of authors alone goes before its target; a rest goes after the piece before it.
+  starts <- !(vancouver_rest | title_rest) & !c(FALSE, joined_run[-n] & same_as_before[-1L])
+  group <- cumsum(starts)
+  glue <- ifelse(vancouver_rest, ";", ifelse(title_rest, "; ", ifelse(before(joined_run), ", ", "")))
+  glued <- paste0(ifelse(starts, "", glue), text)
+  if (all(starts)) return(list(paper = paper, text = text))
+  several <- group %in% group[!starts]
+  merged <- vapply(split(glued[several], group[several]), paste, character(1), collapse = "")
+  out <- text[starts]
+  out[group[starts] %in% group[!starts]] <- unname(merged)
+  list(paper = paper[starts], text = out)
 }
 
 # The references of the data, with a message for the papers that have none.
@@ -42,28 +124,155 @@
   cited
 }
 
-# A name of a cited author as Scopus writes it: family name(s), then initials,
-# with or without stops ("HODGES C.", "DE MIRANDA D.M.", "MCLEOD P").
-.ct_name_piece <- "^[\\p{L}][\\p{L}'\u2019 .-]*? (?:(?:\\p{Lu}\\.[ -]?)+|\\p{Lu}{1,2}\\.?)$"
+# Initials, with stops ("C.", "D.M.", "J.-L.", "A.L") or without ("P", "RJW", "A-W").
+.ct_initials_part <- "(?:(?:\\p{Lu}\\.[ -]?)+\\p{Lu}?|\\p{Lu}{1,3}(?:-\\p{Lu}{1,2})?\\.?)"
+# A name of a cited author as Scopus and Web of Science write it: family name(s),
+# then initials ("HODGES C.", "DE MIRANDA D.M.", "MCLEOD P", "TIJSSEN RJW").
+.ct_name_piece <- paste0("^[\\p{L}][\\p{L}'\u2019 .-]*? ", .ct_initials_part, "$")
+# The trailing initials of such a name, and initials standing alone ("A.", "J.-L.").
+.ct_initials <- paste0(" ", .ct_initials_part, "$")
+.ct_initials_alone <- "^(?:\\p{Lu}\\.[ -]?)+$"
+# The start of a reference that can hold its authors: name-shaped pieces, each followed
+# by a comma or the end. The older Scopus form "VAN ECK, N.J." is tried first, so that
+# "VAN ECK" is not read as a family name "VAN" with initials "ECK". Only this part of a
+# reference is split and read.
+.ct_author_block <- paste0("^(?:\\s*(?:[\\p{L}][\\p{L}'\u2019 -]*, ?(?:\\p{Lu}\\.[ -]?)+|",
+                           "[\\p{L}][\\p{L}'\u2019 .-]*? ", .ct_initials_part, ")\\s*(?:,|$))+")
+# The words a family name may hold in lower case ("de Jong P.F.", "van der Kolk B.A.").
+.ct_particles <- c("a", "al", "auf", "bin", "da", "das", "de", "del", "della", "den", "der", "des", "di", "do", "dos",
+                   "du", "e", "el", "la", "le", "st", "ten", "ter", "van", "von", "y", "zu")
+
+# Whether the family part of a name-shaped piece reads as a family name: four
+# words at most, every word opening with a capital or a particle. A title that
+# ends in a short word in capitals ("Risk among adults with LD", "Health in the
+# UK") is shaped like a name and is told apart this way; in a reference written in
+# capitals only, where no word opens in lower case, the four words do.
+.ct_family_like <- function(piece) {
+  family <- sub(.ct_initials, "", piece, perl = TRUE)
+  words <- strsplit(family, "[[:space:]-]+", perl = TRUE)
+  word <- unlist(words, use.names = FALSE)
+  owner <- rep.int(seq_along(words), lengths(words))
+  odd <- grepl("^\\p{Ll}", word, perl = TRUE) & !word %in% .ct_particles &
+    !grepl("^[a-z]['\u2019]\\p{Lu}", word, perl = TRUE)
+  lengths(strsplit(family, "[[:space:]]+", perl = TRUE)) <= 4L & tabulate(owner[odd], nbins = length(piece)) == 0L
+}
 
 # The authors of each reference: the pieces between commas at its start that
 # are names, up to the first that is not (the title). "ET AL." is not a name.
-# One row per author of a reference: `reference` (its index) and `author`.
+# The older Scopus form "ABBASI, A., ALTMANN, J., TITLE" puts the initials in a
+# piece of their own: they are joined to the family name before them first.
+# One row per author of a reference, in the order written: `reference` (its
+# index) and `author`. A name recurs across references: each distinct piece is
+# read once.
 .ct_reference_authors <- function(reference) {
-  pieces <- strsplit(reference, ",", fixed = TRUE)
+  none <- data.frame(reference = integer(), author = character(), stringsAsFactors = FALSE)
+  found <- regexpr(.ct_author_block, reference, perl = TRUE)
+  block <- trimws(substr(reference, 1L, pmax(attr(found, "match.length"), 0L)))
+  # A Vancouver reference writes its authors before the first stop, initials without stops: "Ajzen I, Fishbein
+  # M. Title." (the block above needs a comma after each name, so it ends at the first name or finds none).
+  vancouver <- grepl(.ct_vancouver_authors, reference, perl = TRUE)
+  names_before_stop <- sub(.ct_vancouver_authors, "\\1", reference[vancouver], perl = TRUE)
+  longer <- nchar(names_before_stop) > nchar(block[vancouver])
+  block[vancouver][longer] <- names_before_stop[longer]
+  # How many pieces the authors can take when they run up to the first number (see .ct_author_room()).
+  room <- .ct_author_room(reference)
+  room$room[which(vancouver)[longer]] <- Inf
+  pieces <- strsplit(block, "[[:space:]]*,[[:space:]]*", perl = TRUE)
   index <- rep.int(seq_along(pieces), lengths(pieces))
-  piece <- trimws(unlist(pieces, use.names = FALSE))
-  named <- grepl(.ct_name_piece, piece, perl = TRUE) & !grepl("^ET AL\\.?$", piece, ignore.case = TRUE)
-  # A piece is an author while no piece before it in its reference failed to be one.
-  failed <- cumsum(!named)
+  piece <- unlist(pieces, use.names = FALSE)
+  if (length(piece) == 0L) return(none)
+  bare_family <- grepl("^[\\p{L}][\\p{L}'\u2019 -]*$", piece, perl = TRUE)
+  same_reference <- c(FALSE, index[-1L] == index[-length(index)])
+  joined <- grepl(.ct_initials_alone, piece, perl = TRUE) & same_reference & c(FALSE, bare_family[-length(piece)])
+  family_of <- which(joined) - 1L
+  piece[family_of] <- paste(piece[family_of], piece[joined])
+  piece <- piece[!joined]
+  index <- index[!joined]
+  distinct <- unique(piece)
+  is_name <- grepl(.ct_name_piece, distinct, perl = TRUE) & !grepl("^ET AL\\.?$", distinct, ignore.case = TRUE)
+  is_name[is_name] <- .ct_family_like(distinct[is_name])
+  which_piece <- match(piece, distinct)
   start <- !duplicated(index)
+  named <- is_name[which_piece]
+  # A piece is an author while no piece before it in its reference failed to be one:
+  # the failures counted up to each piece, less those counted before its reference began.
+  failed <- cumsum(!named)
   before <- (failed - !named)[start][match(index, index[start])]
   leading <- named & failed - before == 0L
-  data.frame(reference = index[leading], author = .ct_name(piece[leading]), stringsAsFactors = FALSE)
+  # Names that run up to the first number leave no title or source: the reference's title and source were read
+  # as names ("Smith AB, Health Education UK, Journal A, 1, (2001)"). The pieces past the room the reference
+  # leaves are then not authors, unless their initials have stops ("Dawson S., Siemens G., (2019)" names two).
+  # Names that end before a piece that is no name (the title) are all kept.
+  place <- sequence(tabulate(index, nbins = length(reference)))
+  leaders <- tabulate(index[leading], nbins = length(reference))
+  crowded <- leaders >= room$first - 1
+  stopped <- grepl("\\p{L}\\.", sub("^.*? (?=\\S+$)", "", piece, perl = TRUE), perl = TRUE)
+  leading <- leading & (!crowded[index] | place <= room$room[index] | stopped)
+  author <- rep(NA_character_, length(distinct))
+  author[is_name] <- .ct_author_key(distinct[is_name])
+  data.frame(reference = index[leading], author = author[which_piece[leading]], stringsAsFactors = FALSE)
 }
 
 # A name for counting: capitals, signs as spaces, single spaces ("LOPEZ PERNAS S").
 .ct_name <- function(name) trimws(gsub("[[:space:]]+", " ", gsub("[[:punct:]]", " ", toupper(name))))
+
+# Where the first number of each reference is and how many pieces before it can be authors: `first` (the place
+# of the first piece that is a volume, an issue, pages or a year, among the pieces between commas, an initial
+# written apart, "ABBASI, A.", being part of its name; Inf when there is none) and `room`. A numbered reference
+# has its title and its source before its numbers, so its authors end at least three pieces before the first
+# number ("Smith AB, Health Education UK, Journal A, 1, (2001)" has room for one author), two before a year in
+# brackets (a book: "Author, Title, (2010)") or before the number after an older Scopus "TITLE (2011) JOURNAL",
+# and one before a bare year (Web of Science: "SMITH J, 2001, J X"); at least one.
+.ct_author_room <- function(reference) {
+  reference <- as.character(reference)
+  reference[is.na(reference)] <- ""
+  parts <- strsplit(reference, "[[:space:]]*,[[:space:]]*", perl = TRUE)
+  owner <- rep.int(seq_along(parts), lengths(parts))
+  part <- unlist(parts, use.names = FALSE)
+  room <- data.frame(first = rep(Inf, length(reference)), room = rep(Inf, length(reference)))
+  if (length(part) == 0L) return(room)
+  bare <- grepl("^[\\p{L}][\\p{L}'\u2019 -]*$", part, perl = TRUE)
+  same <- c(FALSE, owner[-1L] == owner[-length(owner)])
+  apart <- grepl(.ct_initials_alone, part, perl = TRUE) & same & c(FALSE, bare[-length(part)])
+  part <- part[!apart]
+  owner <- owner[!apart]
+  place <- sequence(tabulate(owner, nbins = length(reference)))
+  bare_year <- grepl("^(?:1[5-9]|20)[0-9]{2}$", part, perl = TRUE)
+  bracket_year <- grepl("^\\((?:1[5-9]|20)[0-9]{2}\\)$", part, perl = TRUE)
+  numbered <- grepl("^(?:[0-9]+[A-Za-z]?(?: ?\\([^)]*\\))?|(?i:pp?)\\..*|(?i:suppl).*|[eE][0-9]+)$", part, perl = TRUE)
+  older <- grepl("\\((?:1[5-9]|20)[0-9]{2}\\) \\S", part, perl = TRUE)
+  marked <- bare_year | bracket_year | numbered
+  first <- marked & !duplicated(ifelse(marked, owner, NA_integer_), incomparables = NA)
+  # The piece before a number holds an older "TITLE (2011) JOURNAL": title and source in one piece.
+  older_before <- c(FALSE, older[-length(older)])
+  leave <- ifelse(bare_year, 1, ifelse(bracket_year | older_before, 2, 3))
+  room$first[owner[first]] <- place[first]
+  room$room[owner[first]] <- pmax(1, place[first] - leave[first])
+  room
+}
+
+# The Vancouver authors at the start of a reference with their stop and the space after it.
+.ct_vancouver_prefix <- paste0("^(?:\\p{L}[\\p{L}'\u2019 -]*? \\p{Lu}{1,3}, )*\\p{L}[\\p{L}'\u2019 -]*? \\p{Lu}{1,3}",
+                               "(?:,? et al)?\\. ")
+
+# The Vancouver authors at the start of a reference, up to their stop: "Ajzen I, Fishbein M. " (also "et al").
+.ct_vancouver_authors <- paste0("^((?:\\p{L}[\\p{L}'\u2019 -]*? \\p{Lu}{1,3}, )*\\p{L}[\\p{L}'\u2019 -]*? \\p{Lu}{1,3})",
+                                "(?:,? et al)?\\. .*$")
+
+# An author's name for counting: the family name as .ct_name() writes it, then each initial a letter of its own,
+# with or without stops ("Smith A.B.", "SMITH A. B." and "Smith AB" are all SMITH A B, as bibliometrix writes
+# "SMITH A.B."; "Lopez-Pernas S." is LOPEZ PERNAS S; "J.-L." is J L). A text not shaped as a name and initials is
+# read by .ct_name().
+.ct_author_key <- function(name) {
+  name <- trimws(as.character(name))
+  shaped <- !is.na(name) & grepl(.ct_name_piece, name, perl = TRUE)
+  key <- .ct_name(name)
+  initials <- regmatches(name[shaped], regexpr(.ct_initials, name[shaped], perl = TRUE))
+  family <- sub(.ct_initials, "", name[shaped], perl = TRUE)
+  letters <- gsub("[^\\p{L}]", "", toupper(initials), perl = TRUE)
+  key[shaped] <- paste(.ct_name(family), gsub("(?<=\\p{L})(?=\\p{L})", " ", letters, perl = TRUE))
+  key
+}
 
 # Text for comparing: accents folded, capitals, every sign a space, single spaces.
 .ct_key <- function(text) {
@@ -227,175 +436,447 @@ author_production <- function(data, n = 10, current_year = as.numeric(format(Sys
 #' The most cited references and the most cited authors of references
 #'
 #' @description
-#' Counts the cited references of the papers: which references are cited
-#' most (`field = "article"`), or which authors of references
-#' (`field = "author"`). What `bibliometrix::citations()` returns.
+#' Counts the cited references of the papers: which works are cited most
+#' (`field = "article"`), which authors of cited works
+#' (`field = "author"`) or which sources, journals mostly
+#' (`field = "source"`), with the citing papers and their share beside
+#' them. The counts of works and of authors are those of
+#' `bibliometrix::citations()` (appearances in the reference lists); the
+#' count of sources is this package's (bibliometrix gives a source only
+#' beside a cited work).
 #'
 #' @details
-#' A reference is one piece of `CR` split on `sep`, both ends trimmed. Two
-#' spellings of one work are two references: [clean_references()] comes
-#' first when that matters. `citations` counts appearances, as bibliometrix
-#' does: a paper that lists a reference twice counts twice. `papers` counts
-#' the citing papers.
+#' **What one reference is.** A reference is one piece of the column
+#' `references` (`CR` in a bibliometrix data frame) split on `sep`, both
+#' ends trimmed. A format is repaired where it is known: the readers of this
+#' package ([read_data()]) write a `;` inside a reference as `,` and repair
+#' Scopus's newer form, which writes `;` between the authors of a reference.
+#' For lists made elsewhere, and with `sep = ";"` only, three pieces that
+#' cannot be references of their own are joined to a neighbour, each on
+#' evidence in the two pieces alone (a cell is never rewritten as a whole):
+#' an author alone (`Kim J.`, `van der Berg A.`) to the reference after it
+#' when that one ends as Scopus ends (`, (2001)`); the volume and pages of a
+#' Vancouver reference cut at its `;` (`Lee A. Title. J. 2001 Jan;1(2):1-9.`,
+#' a colon and a page needed: `1984.` is not); and the rest of a title holding
+#' `;` (`Smith J., Research; a history, J X, 1, (2020)`), when it ends as
+#' Scopus ends, opens with no author, and the piece before opens with authors
+#' with stops and does not end with its year (a piece before that holds a year
+#' in brackets takes only a rest in lower case). Every other piece is a
+#' reference; a list joined with another `sep` is cut as written.
 #'
-#' The authors of a reference are the names at its start, each between
-#' commas, written as Scopus writes them: family name, then initials with
-#' or without stops (`HODGES C.`, `DE MIRANDA D.M.`, `MCLEOD P`). The first
-#' piece that is not such a name ends them; `ET AL.` is not a name. A
-#' reference without authors (an organisation, a report) names none. A
-#' name is counted in capitals with its signs as spaces (`LOPEZ PERNAS S`),
-#' as bibliometrix writes it. Initials are what tell two authors of one
-#' family name apart: two authors with the same family name and initials
-#' are one name, and a name written twice in one reference (two such
-#' authors) counts twice, as in bibliometrix.
+#' Two pieces are one work when they differ only in capitals, spacing, the
+#' typographic forms of quotes and apostrophes (curly or straight) or of
+#' dashes (en, em or hyphen); a piece that is a work identifier alone is
+#' known by the identifier (`https://openalex.org/W123` and `W123` are one
+#' work, `PMID: 12` and `pmid 12` too). The table shows the spelling written
+#' most often. Any other difference makes two works: [clean_references()]
+#' comes first when that matters.
 #'
-#' `authors = "all"` (default) counts every author of a reference, which is
-#' what bibliometrix counts for Scopus data; `"first"` counts the first
-#' author alone, which is what bibliometrix counts for Web of Science data,
-#' whose references name only the first author.
+#' A piece names no work, and is left out of every count with a message,
+#' when it has no letter, or no comma unless it is a free-text reference
+#' (APA or Vancouver: a year the reference parser reads and a word of three
+#' letters) or a work identifier (OpenAlex, Lens, Dimensions, a PubMed ID
+#' with its `PMID`): a year alone (`(2017)`, which Scopus writes for a
+#' reference it could not read), the end of a DOI cut at its `;` (`2-Q`),
+#' `NO TITLE CAPTURED`, a bare number. bibliometrix keeps only the pieces
+#' with a comma (and of some length); the counts of the pieces both keep
+#' are the same.
 #'
-#' The year and the DOI of a reference are read from its text: the year is
-#' the last four-digit year in brackets, as Scopus writes it.
+#' **What is counted.** `citations` counts appearances, as bibliometrix does:
+#' a paper that lists one work twice counts twice. `papers` counts the
+#' citing papers, each once. `percent_papers` is their share of the papers
+#' with at least one reference piece (in `span`): a paper whose only pieces
+#' name no work (`(2017)`) has references and counts in the denominator, as
+#' it counts in the message about papers without references. So `citations
+#' >= papers` and `percent_papers <= 100` on every row.
+#'
+#' **Authors.** The authors of a reference are the names at its start, each
+#' between commas: a family name, then initials with or without stops
+#' (`HODGES C.`, `DE MIRANDA D.M.`, `MCLEOD P`, `TIJSSEN RJW`), or the older
+#' Scopus form `ABBASI, A.`; in a Vancouver reference, the names before the
+#' first stop (`Ajzen I, Fishbein M. Title.`). The first piece that is not
+#' such a name ends them; `ET AL.` is not a name. A family part longer than
+#' four words, or one with a word in lower case that is not a particle
+#' (`de`, `van`, `von`, ...) in a reference written in both cases, is a
+#' title, not a name. The authors also end where the title begins. When the
+#' names run up to the first number of a reference, its title and source were
+#' read as names: a reference with a volume, an issue or pages has a title and
+#' a source before them, so its authors are then the pieces at least three
+#' before the first number (two before a year in brackets, one before a bare
+#' Web of Science year), and one at least. `Smith AB, Health Education UK,
+#' Journal A, 1, (2001)` names one author. A piece past that point whose
+#' initials have stops is still an author (`Dawson S., Siemens G., (2019)`
+#' names two), and names that end before a piece that is no name (the title)
+#' are all kept (`Smith A.B., Lee C, A study, Journal A, 1, (2001)` names
+#' two). A dotless name with no title or source after it (`Smith J, Lee K, 1,
+#' (2001)`) loses its last authors this way.
+#' A reference without authors (an organisation, a manual) names none and a
+#' message counts them.
+#'
+#' A name is counted in capitals: the family name with its signs as spaces,
+#' then each initial a letter of its own (`LOPEZ PERNAS S`, `SMITH A B`), so
+#' `Smith A.B.`, `SMITH A. B.` and `Smith AB` are one name. Two authors
+#' with the same family name and initials are one name, and a name written
+#' twice in one reference counts twice, as in bibliometrix (which writes
+#' `SMITH A B` for `SMITH A.B.` but keeps `SMITH AB` as written, a second
+#' name).
+#'
+#' `authors = "all"` (default) counts every author of a reference
+#' (all-author counting); `"first"` counts the first author alone
+#' (first-author counting), which is all a Web of Science reference names.
+#' The two can rank authors differently (Persson, 2001; Zhao, 2006).
+#'
+#' **Sources.** The source of a reference is read from its text: in the
+#' current Scopus form the part before the volume or the pages (`pp.` in any
+#' case), in the older Scopus and the Web of Science forms the part after
+#' the year, in the Vancouver form the part before the year. A current
+#' Scopus reference with no volume and no pages (`Smith J., A title, Journal
+#' of Learning Analytics, (2025)`) names its source in the part before its
+#' year when it is written as title, source and year after its authors, and
+#' that part is a source another reference names with its numbers; otherwise
+#' the part may be the end of a title or a publisher (`Jones A., Handbook,
+#' lessons from, Journal X, (2001)`), and the reference names no source. An
+#' online-first article alone in the data, or whose title holds a comma, is
+#' read without its source. A source read with no letter (`123`) is no
+#' source. Sources are one when their letters and digits agree, `&` read as
+#' `and`, a leading `The` left out. A reference that names no source that
+#' can be read (a book, a report) is left out and counted in a message.
+#' `references` counts the distinct works of a source.
+#'
+#' **Order and rank.** Rows are sorted by `citations`, then `papers`, then
+#' by name, so the order does not depend on the order of the papers.
+#' `rank` is the competition rank of `citations`: tied rows share the best
+#' rank and the next rank skips (1, 1, 3).
+#'
+#' The year and the DOI of a work (`field = "article"`) are read from its
+#' text by the package's reference parser: the year is the last year in
+#' brackets for Scopus, the second piece for Web of Science, the year in
+#' brackets for APA and the year before the volume for Vancouver; a DOI
+#' ends before the signs that follow it and before a `)` it did not open.
 #'
 #' @inheritParams frequencies
-#' @param field `"article"` (default): the references. `"author"`: the
-#'   authors of the references. `"source"`: the sources the references cite
-#'   (journals, mostly), read from each reference: in the current Scopus form
-#'   the part before the volume or the pages; a reference that names no
-#'   readable source (a book, a report) is left out and counted.
+#' @param field `"article"` (default): the cited works. `"author"`: the
+#'   authors of the cited works. `"source"`: the sources the cited works
+#'   appeared in (journals, mostly).
 #' @param n How many rows to return, most cited first. Default 20; `Inf` for
 #'   all.
-#' @param authors With `field = "author"`: `"all"` (default) or `"first"`,
-#'   the authors of a reference that are counted.
-#' @param remove Values left out of the count: references or names of
-#'   authors, by `field`. A character vector, or a data frame or file whose
+#' @param authors With `field = "author"` only: `"all"` (default) counts
+#'   every author of a reference, `"first"` its first author alone.
+#' @param remove Values left out of the count: works, names of authors or
+#'   sources, by `field`. A character vector, or a data frame or file whose
 #'   first column holds them. Only a whole value is left out; capitals and
-#'   spacing are overlooked. A message counts what was left out. Default
-#'   `NULL`: nothing.
+#'   spacing are overlooked, and a name of an author is read as the names in
+#'   the table are written (`"Smith J."` is `SMITH J`). A message counts what
+#'   was left out. Default `NULL`: nothing.
 #'
-#' @return A `scientometrics_result`, a list of data frames. For
-#'   `field = "article"`, `x$cited_references` has one row per reference:
-#'   `rank`, `reference`, `first_author`, `year`, `doi`, `citations`
-#'   (appearances), `papers` (citing papers) and `percent_papers` (of the
-#'   papers with references). For `field = "author"`, one row per author:
-#'   `rank`, `author`, `citations` (appearances of references naming the
-#'   author), `references` (distinct references naming the author),
-#'   `papers` and `percent_papers`. For `field = "source"`, the same columns
-#'   with `source` in place of `author`. Most citations first, then most papers,
-#'   then by name. `plot(x)` draws the first 30 as bars.
+#' @return A `scientometrics_result`: a list holding one data frame,
+#'   `x$cited_references`, the first `n` rows, most cited first.
+#'   `as.data.frame(x)` returns the same table.
+#'
+#'   For `field = "article"`, one row per cited work:
+#'   \describe{
+#'     \item{`rank`}{Competition rank of `citations` (integer).}
+#'     \item{`reference`}{The work, as it is written most often.}
+#'     \item{`first_author`}{Its first author, in capitals; `NA` when it names none.}
+#'     \item{`year`}{Its year, read from the text; `NA` when none is found.}
+#'     \item{`doi`}{Its DOI in capitals, when the text holds one; else `NA`.}
+#'     \item{`citations`}{Appearances in the reference lists.}
+#'     \item{`papers`}{Papers that cite it.}
+#'     \item{`percent_papers`}{`papers` as a percentage of the papers with references.}
+#'   }
+#'   For `field = "author"`, one row per cited author: `rank`, `author`
+#'   (family name and initials, in capitals), `citations` (appearances of
+#'   works naming the author, once per naming), `references` (distinct works
+#'   naming the author), `papers` (papers citing a work of the author) and
+#'   `percent_papers`.
+#'
+#'   For `field = "source"`, one row per source: `rank`, `source` (in
+#'   capitals), `citations` (appearances of its works), `references`
+#'   (distinct works of the source), `papers` and `percent_papers`.
+#'
+#'   `print(x)` shows the table, `plot(x)` draws the first 30 rows as bars.
 #'
 #' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data`, `n` or `sep`, when
-#' `CR` is absent or holds no reference, or when no reference names an
-#' author.
+#' Raises `scientometrics_bad_input` for a bad `data`, `field`, `authors`,
+#' `n`, `sep`, `span` or `remove`; for `authors = "first"` with a field
+#' other than `"author"`; when `data` has no column `references` or it holds
+#' no reference; when no reference names an author (`field = "author"`) or a
+#' source that can be read (`field = "source"`); and when `remove` leaves
+#' nothing.
+#'
+#' @section Known limits:
+#' The reading of a reference list rests on its text; on unusual inputs:
+#' * An author-shaped title alone before a reference that ends with its
+#'   year is read as Scopus's newer author list and joined to it: `Plan A.;
+#'   Lee A., Work, J, 1, (2001)` is one reference.
+#' * A Vancouver year followed by a number, a colon and a page in an
+#'   unrelated entry is read as its volume and pages: `Committee. Guidance.
+#'   2001;2003:12 World health report (2003)` is one reference.
+#' * The rest of a title holding `;` is recognised by its end (`, (2020)`) and
+#'   its first letter: `Smith J., Undated report; World Health Organization,
+#'   Global guidance, (2020)` is joined into one reference; `Smith J.,
+#'   Research (2018); A History, J X, 1, (2020)` stays two; a title holding
+#'   two `;` (`Smith J., Research; Phase I; a history, J X, 1, (2020)`) is
+#'   three pieces.
+#' * Name-shaped titles and sources with stops can be read as authors, and a
+#'   dotless second author with nothing after it can be lost:
+#'   `Smith J., Plan A., Journal B., 1, (2001)` names SMITH J, PLAN A and
+#'   JOURNAL B; `Smith J., Lee C, (2001)` names SMITH J alone; in `Smith AB,
+#'   Health Education UK, a comparative report, Journal A, 1, (2001)` HEALTH
+#'   EDUCATION U K is read as an author.
+#' * A journal article written without volume or pages is given its journal
+#'   only when another reference of the data names that journal with its
+#'   numbers: `Smith J., A title, Journal of Learning Analytics, (2025)` alone
+#'   names no source.
 #'
 #' @references
 #' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
 #' comprehensive science mapping analysis. *Journal of Informetrics*, 11(4),
 #' 959-975. \doi{10.1016/j.joi.2017.08.007}
 #'
+#' Garfield, E. (1955). Citation indexes for science: A new dimension in
+#' documentation through association of ideas. *Science*, 122(3159),
+#' 108-111. \doi{10.1126/science.122.3159.108}
+#'
+#' Garfield, E. (1972). Citation analysis as a tool in journal evaluation.
+#' *Science*, 178(4060), 471-479. \doi{10.1126/science.178.4060.471}
+#'
+#' Persson, O. (2001). All author citations versus first author citations.
+#' *Scientometrics*, 50(2), 339-344. \doi{10.1023/A:1010534009428}
+#'
+#' Zhao, D. (2006). Towards all-author co-citation analysis. *Information
+#' Processing & Management*, 42(6), 1578-1591.
+#' \doi{10.1016/j.ipm.2006.03.022}
+#'
 #' @examples
+#' # The second paper writes the first work in capitals: it is still one work.
 #' papers <- data.frame(
-#'   CR = c("TEDRE M., SAQR M., COMPUTING EDUCATION, ACM, PP. 1-9, (2020)",
-#'          "TEDRE M., SAQR M., COMPUTING EDUCATION, ACM, PP. 1-9, (2020); SAQR M., NETWORKS, PLOS ONE, 5, (2019)"),
-#'   PY = c(2022, 2023)
+#'   year = c(2022, 2023, 2024),
+#'   references = c(
+#'     "Tedre M., Saqr M., Computing education, Computers & Education, 12, pp. 1-9, (2020)",
+#'     paste("TEDRE M., SAQR M., COMPUTING EDUCATION, COMPUTERS & EDUCATION, 12, PP. 1-9, (2020)",
+#'           "Saqr M., Networks, PLOS ONE, 5, (2019)", sep = "; "),
+#'     paste("Tedre M., Saqr M., Computing education, Computers & Education, 12, pp. 1-9, (2020)",
+#'           "Saqr M., Networks, PLOS ONE, 5, (2019)", sep = "; ")
+#'   )
 #' )
 #' cited_references(papers)
 #' cited_references(papers, field = "author")
 #' cited_references(papers, field = "author", authors = "first")
+#' cited_references(papers, field = "source")
 #' @seealso [list_references()], [clean_references()], [reference_years()]
+#' @section Status:
+#' **Experimental.** Under review: its arguments, columns and results may
+#'   change without notice. Do not rely on it in published work yet.
+#'
 #' @export
 cited_references <- function(data, field = c("article", "author", "source"), n = 20, authors = c("all", "first"), sep = ";",
                              span = NULL, remove = NULL) {
-  field <- match.arg(field)
-  authors <- match.arg(authors)
-  remove <- .bb_remove_list(remove)
-  data <- .bb_span(.bb_check(data), span)
+  field <- .cr_one_of(field, c("article", "author", "source"), "field")
+  authors <- .cr_one_of(authors, c("all", "first"), "authors")
+  if (authors == "first" && field != "author") {
+    .bad_input("`authors = \"first\"` applies to `field = \"author\"` only")
+  }
   .bb_whole(n, "n")
+  .bb_one_string(sep, "sep")
+  remove <- .bb_remove_list(remove)
+  # The user's name for the column: tidy data calls it `references`, bibliometrix `CR`.
+  column <- if (is.data.frame(data) && "CR" %in% names(data) && !"references" %in% names(data)) "CR" else "references"
+  data <- .bb_span(.bb_check(data), span)
+  if (!"CR" %in% names(data)) {
+    .bad_input("`data` has no column `references`, the cited references of each paper separated by `sep`")
+  }
+  cells <- as.character(data$CR)
+  if (!any(!is.na(cells) & grepl("[^[:space:]]", gsub(sep, "", cells, fixed = TRUE), perl = TRUE))) {
+    .bad_input(sprintf("`%s` holds no reference%s", column, if (is.null(span)) "" else " in `span`"))
+  }
   cited <- .ct_references(data, "CR", sep, "cited_references")
   citing <- length(unique(cited$paper))
+  # A piece that names no work is left out: see .cr_fragments(). One work however its capitals and spacing are written.
   spellings <- unique(cited$reference)
-  code <- match(cited$reference, spellings)
-  if (field == "article") {
-    named <- .ct_reference_authors(spellings)
-    first <- named$author[match(seq_along(spellings), named$reference)]
-    parsed <- .rf_parse(spellings)
-    once <- !duplicated(paste(cited$paper, code))
-    table <- data.frame(reference = spellings, first_author = first, year = parsed$year, doi = parsed$doi,
-                        citations = tabulate(code, nbins = length(spellings)),
-                        papers = tabulate(code[once], nbins = length(spellings)), stringsAsFactors = FALSE)
-    if (!is.null(remove)) {
-      table <- table[!.bb_removed(table$reference, remove, "plain", "references", "cited_references"), , drop = FALSE]
-    }
-    key <- table$reference
-  } else if (field == "source") {
-    # Each paper cites a source once however many of its works it cites; `citations` counts every reference.
-    source_of <- .rf_source(spellings)
-    unread <- sum(is.na(source_of))
-    if (unread > 0L) {
-      message(sprintf("cited_references: %s of %s distinct references name no source that can be read (books, reports, other forms)",
-                      format(unread, big.mark = ","), format(length(spellings), big.mark = ",")))
-    }
-    cited_source <- source_of[code]
-    read <- !is.na(cited_source)
-    if (!any(read)) .bad_input("no reference names a source that can be read")
-    names_of <- unique(cited_source[read])
-    who <- match(cited_source[read], names_of)
-    once <- !duplicated(paste(cited$paper[read], who))
-    table <- data.frame(source = names_of, citations = tabulate(who, nbins = length(names_of)),
-                        # The distinct references of each source: every spelling is one.
-                        references = tabulate(match(source_of[!is.na(source_of)], names_of), nbins = length(names_of)),
-                        papers = tabulate(who[once], nbins = length(names_of)), stringsAsFactors = FALSE)
-    if (!is.null(remove)) {
-      table <- table[!.bb_removed(table$source, remove, "plain", "cited sources", "cited_references"), , drop = FALSE]
-    }
-    key <- table$source
-  } else {
-    named <- .ct_reference_authors(spellings)
-    # A name written twice in one reference counts twice, as in bibliometrix: two
-    # authors of one family name and initials are written alike.
-    if (authors == "first") named <- named[!duplicated(named$reference), , drop = FALSE]
-    if (nrow(named) == 0L) .bad_input("no reference names an author")
-    unnamed <- length(spellings) - length(unique(named$reference))
-    if (unnamed > 0L) {
-      message(sprintf("cited_references: %s of %s distinct references name no author (organisations, reports, other forms)",
-                      format(unnamed, big.mark = ","), format(length(spellings), big.mark = ",")))
-    }
-    names_of <- unique(named$author)
-    distinct_named <- !duplicated(paste(named$reference, named$author, sep = "\r"))
-    # Every appearance of a reference counts once for each of its authors.
-    by_reference <- split(match(named$author, names_of), named$reference)
-    hits <- by_reference[as.character(code)]
-    who <- unlist(hits, use.names = FALSE)
-    paper <- rep.int(cited$paper, lengths(hits))
-    once <- !duplicated(paste(paper, who))
-    table <- data.frame(author = names_of, citations = tabulate(who, nbins = length(names_of)),
-                        references = tabulate(match(named$author[distinct_named], names_of), nbins = length(names_of)),
-                        papers = tabulate(who[once], nbins = length(names_of)), stringsAsFactors = FALSE)
-    if (!is.null(remove)) {
-      table <- table[!.bb_removed(table$author, remove, "plain", "cited authors", "cited_references"), , drop = FALSE]
-    }
-    key <- table$author
+  fragment <- .cr_fragments(spellings)
+  if (any(fragment)) {
+    dropped <- fragment[match(cited$reference, spellings)]
+    if (all(dropped)) .bad_input(sprintf("`%s` holds no reference that names a work", column))
+    message(sprintf("cited_references: %s pieces name no work (no comma or no word), such as \"%s\" (%s appearances), left out",
+                    format(sum(fragment), big.mark = ","), spellings[which(fragment)[1L]],
+                    format(sum(dropped), big.mark = ",")))
+    cited <- cited[!dropped, , drop = FALSE]
+    spellings <- spellings[!fragment]
   }
-  if (nrow(table) == 0L) .bad_input("nothing is left after `remove`")
-  table$percent_papers <- 100 * table$papers / citing
-  table <- table[order(-table$citations, -table$papers, key, method = "radix"), , drop = FALSE]
-  table <- data.frame(rank = rank(-table$citations, ties.method = "min"), table, stringsAsFactors = FALSE)
-  shown <- utils::head(table, n)
-  what <- if (field == "article") "references" else if (field == "source") "sources of references" else if (authors == "all") {
-    "authors of references"
-  } else {
-    "first authors of references"
+  spelling <- match(cited$reference, spellings)
+  keys <- .cr_key(spellings)
+  works <- unique(keys)
+  work_of <- match(keys, works)
+  work <- work_of[spelling]
+  shown_as <- .cr_spellings(spellings, spelling, work_of, length(works))
+  counted <- switch(field,
+                    article = .cr_count(cited$paper, work, data.frame(reference = shown_as, stringsAsFactors = FALSE)),
+                    source = .cr_by_source(cited$paper, work, shown_as),
+                    author = .cr_by_author(cited$paper, work, shown_as, authors))
+  label <- names(counted)[1L]
+  if (!is.null(remove)) {
+    # Each value is read as the field reads it: a name as the table writes names, a source by its key.
+    read_as <- switch(field, article = .cr_key, author = .ct_author_key, source = .cr_source_key)
+    gone <- .bb_removed(read_as(counted[[label]]), read_as(remove), "plain",
+                        switch(field, article = "references", source = "cited sources", author = "cited authors"),
+                        "cited_references")
+    counted <- counted[!gone, , drop = FALSE]
+    if (nrow(counted) == 0L) .bad_input("nothing is left after `remove`")
   }
+  counted$percent_papers <- 100 * counted$papers / citing
+  counted <- counted[order(-counted$citations, -counted$papers, counted[[label]], method = "radix"), , drop = FALSE]
+  counted <- data.frame(rank = as.integer(rank(-counted$citations, ties.method = "min")), counted, stringsAsFactors = FALSE)
+  shown <- utils::head(counted, n)
+  # The first author, year and DOI of a work are read for the rows shown only: reading every work is slow.
+  if (field == "article") shown <- .cr_describe_works(shown)
+  stopifnot("each row is cited at least once by at most every paper" =
+              all(shown$citations >= shown$papers & shown$papers >= 1L & shown$percent_papers <= 100))
+  what <- switch(field, article = "references", source = "sources of references",
+                 author = if (authors == "all") "authors of references" else "first authors of references")
   .bb_result(shown, "cited_references", what,
              sprintf("Most cited %s: %s of %s, in the references of %s papers", what,
-                     format(nrow(shown), big.mark = ","), format(nrow(table), big.mark = ","),
+                     format(nrow(shown), big.mark = ","), format(nrow(counted), big.mark = ","),
                      format(citing, big.mark = ",")))
+}
+
+# One of a few choices, by its whole name, or a classed refusal naming them.
+.cr_one_of <- function(value, choices, argument) {
+  if (identical(value, choices)) return(choices[[1L]])
+  if (!(is.character(value) && length(value) == 1L && !is.na(value) && value %in% choices)) {
+    .bad_input(sprintf("`%s` must be one of %s", argument, paste(dQuote(choices, FALSE), collapse = ", ")))
+  }
+  value
+}
+
+# The pieces of a reference list that name no work. Every database writes a reference
+# as parts between commas (authors, year, title, source), so a piece without a comma
+# is a fragment: a year alone ("(2017)", which Scopus writes for a reference it could
+# not read), the end of a DOI cut at its ";" ("2-Q"), "NO TITLE CAPTURED". A piece
+# with no letter names no work either. bibliometrix drops the pieces without a comma
+# too. Two kinds of piece without a comma are references all the same: a reference
+# in the Vancouver or APA form ("Lee A. Title. J. 2001;1(2):1-9."), known by a year
+# the reference parser reads and a word of three letters, and a work identifier
+# (OpenAlex "W2162700863" or its address, Lens, Dimensions, "PMID 123", "pmid:123").
+# A bare number ("12345") is a fragment: it cannot be told from a page or a PubMed ID.
+.cr_fragments <- function(spellings) {
+  lettered <- grepl("\\p{L}", spellings, perl = TRUE)
+  comma <- grepl(",", spellings, fixed = TRUE)
+  free_text <- lettered & !comma & grepl("\\p{L}{3}", spellings, perl = TRUE)
+  dated <- rep(FALSE, length(spellings))
+  dated[free_text] <- !is.na(.rf_parse(spellings[free_text])$year)
+  !(lettered & (comma | dated)) & is.na(.ct_identifier(spellings))
+}
+
+# The key a work is known by: its text in capitals, spaces squashed (as `remove` reads it),
+# and the typographic forms of one sign made one: curly quotes and apostrophes are
+# straight ones, en and em dashes hyphens ("Let\u2019s" and "Let's" are one work). A
+# reference that is a work identifier alone is known by the identifier
+# ("https://openalex.org/W1234" and "W1234" are one work, "pmid 12" and "PMID: 12" too).
+.cr_key <- function(text) {
+  text <- gsub("[\u2013\u2014]", "-", chartr("\u2018\u2019\u201a\u201b\u201c\u201d\u201e", "''''\"\"\"", text), perl = TRUE)
+  key <- toupper(gsub("[[:space:]]+", " ", text, perl = TRUE))
+  id <- .ct_identifier(text)
+  alone <- !is.na(id) & (!startsWith(id, "PMID") | grepl("^PMID:? ?[0-9]+$", trimws(key), perl = TRUE))
+  key[alone] <- id[alone]
+  key
+}
+
+# The key a source is known by: its letters and digits in capitals, "&" read as "and",
+# without a leading "The" ("COMPUT. EDUC." and "COMPUT. EDUC", "THE INTERNET AND HIGHER
+# EDUCATION" and "INTERNET AND HIGHER EDUCATION" are one source). "" when it has no letter.
+.cr_source_key <- function(source) {
+  key <- .ct_source_key(gsub("&", " and ", source, fixed = TRUE))
+  key[!grepl("\\p{L}", key, perl = TRUE)] <- ""
+  key
+}
+
+# The spelling each work is shown under: the one written most often, the first in
+# code-point order on a tie, so the order of the papers does not change it.
+# `spelling` is the spelling of each appearance, `work_of` the work of each spelling.
+.cr_spellings <- function(spellings, spelling, work_of, n_works) {
+  uses <- tabulate(spelling, nbins = length(spellings))
+  best <- order(work_of, -uses, spellings, method = "radix")
+  chosen <- best[!duplicated(work_of[best])]
+  stopifnot("every work has one spelling" = length(chosen) == n_works)
+  spellings[chosen]
+}
+
+# The counts of each item cited: `citations` (appearances), `references` (distinct
+# works naming it, when `item_work` is given: an author or a source) and `papers`
+# (citing papers). `paper` and `item` are one element per appearance, `item_work`
+# the work of each. `table` holds the item's name, one row per item code.
+.cr_count <- function(paper, item, table, item_work = NULL) {
+  items <- nrow(table)
+  # A paper cites an item once however often it lists it: (paper, item) pairs, as numbers.
+  once <- !duplicated(as.numeric(paper) * (items + 1) + item)
+  table$citations <- tabulate(item, nbins = items)
+  if (!is.null(item_work)) {
+    table$references <- tabulate(item[!duplicated(as.numeric(item_work) * (items + 1) + item)], nbins = items)
+  }
+  table$papers <- tabulate(item[once], nbins = items)
+  table[table$citations > 0L, , drop = FALSE]
+}
+
+# The sources cited: one source per work, read from the spelling it is shown under.
+.cr_by_source <- function(paper, work, spelling) {
+  # A source read with no letter ("(", "-1", "12(") is a misreading: no source (.ct_sources()).
+  source_of <- .ct_sources(spelling)
+  unread <- sum(is.na(source_of))
+  if (unread > 0L) {
+    message(sprintf("cited_references: %s of %s distinct references name no source that can be read (books, reports, other forms)",
+                    format(unread, big.mark = ","), format(length(spelling), big.mark = ",")))
+  }
+  if (unread == length(spelling)) .bad_input("no reference names a source that can be read")
+  # One source however its signs are written, shown as its works write it most often.
+  read <- !is.na(source_of[work])
+  written <- source_of[work][read]
+  forms <- unique(written)
+  form_key <- .cr_source_key(forms)
+  sources <- unique(form_key)
+  source_form <- .cr_spellings(forms, match(written, forms), match(form_key, sources), length(sources))
+  item <- match(form_key, sources)[match(written, forms)]
+  .cr_count(paper[read], item, data.frame(source = source_form, stringsAsFactors = FALSE), item_work = work[read])
+}
+
+# The authors cited: every appearance of a work counts once for each of its authors
+# (each naming, so a name written twice in one reference counts twice), or once for
+# its first author.
+.cr_by_author <- function(paper, work, spelling, authors) {
+  named <- .ct_reference_authors(spelling)
+  if (authors == "first") named <- named[!duplicated(named$reference), , drop = FALSE]
+  if (nrow(named) == 0L) .bad_input("no reference names an author")
+  unnamed <- length(spelling) - length(unique(named$reference))
+  if (unnamed > 0L) {
+    message(sprintf("cited_references: %s of %s distinct references name no author (organisations, reports, other forms)",
+                    format(unnamed, big.mark = ","), format(length(spelling), big.mark = ",")))
+  }
+  names_of <- unique(named$author)
+  # The namings of a work are rows next to each other in `named`, which is in the order of the
+  # works: an appearance of work w takes `per_work[w]` rows from row `first_row[w]`.
+  per_work <- tabulate(named$reference, nbins = length(spelling))
+  first_row <- match(seq_along(spelling), named$reference)
+  appearances <- per_work[work]
+  named_at <- appearances > 0L
+  rows <- sequence(appearances[named_at], from = first_row[work[named_at]])
+  .cr_count(rep.int(paper[named_at], appearances[named_at]), match(named$author, names_of)[rows],
+            data.frame(author = names_of, stringsAsFactors = FALSE), item_work = rep.int(work[named_at], appearances[named_at]))
+}
+
+# The first author, year and DOI of the works in `table`, read from their text, in
+# the columns' places after `reference`.
+.cr_describe_works <- function(table) {
+  named <- .ct_reference_authors(table$reference)
+  parsed <- .rf_parse(table$reference)
+  data.frame(rank = table$rank, reference = table$reference,
+             first_author = named$author[match(seq_len(nrow(table)), named$reference)],
+             year = parsed$year, doi = parsed$doi, citations = table$citations, papers = table$papers,
+             percent_papers = table$percent_papers, stringsAsFactors = FALSE)
 }
 
 .bb_plot_cited_references <- function(table, about) {
   shown <- .bb_plotted(table)
-  shown$name <- make.unique(if ("reference" %in% names(shown)) shown$reference else shown$author)
+  shown$name <- shown[[intersect(c("reference", "author", "source"), names(shown))[1L]]]
   shown$value <- shown$citations
   .bb_bars(shown, format(shown$citations, big.mark = ",", trim = TRUE), NULL, "Citations")
 }
@@ -482,7 +963,8 @@ cited_references <- function(data, field = c("article", "author", "source"), n =
 #' @examples
 #' papers <- data.frame(
 #'   CR = c("TEDRE M., COMPUTING EDUCATION, ACM, (2010); SAQR M., NETWORKS, PLOS ONE, (2012)",
-#'          "TEDRE M., COMPUTING EDUCATION, ACM, (2010); KIM J., MODELS, (2011); LEE A., MAPS, (2014)"),
+#'          paste("TEDRE M., COMPUTING EDUCATION, ACM, (2010); KIM J., MODELS, (2011)",
+#'                "LEE A., MAPS, (2014)", sep = "; ")),
 #'   PY = c(2020, 2021)
 #' )
 #' spectrum <- reference_years(papers)
@@ -595,39 +1077,105 @@ reference_years <- function(data, cited_span = NULL, median_window = c("centered
   spellings <- unique(cited$reference)
   code <- match(cited$reference, spellings)
   column <- \(tag) if (tag %in% names(data)) as.character(data[[tag]]) else rep(NA_character_, nrow(data))
+  # The first of several columns the data has: tidy names and bibliometrix tags.
+  first_of <- \(tags) {
+    present <- intersect(tags, names(data))
+    if (length(present)) as.character(data[[present[1L]]]) else rep(NA_character_, nrow(data))
+  }
+  no_pairs <- data.frame(spelling = integer(), paper = integer())
+  # Pairs of references and papers that share a key.
+  pairs_of <- \(open, reference_key, paper_key) {
+    paper_key[!is.na(paper_key) & !nzchar(paper_key)] <- NA_character_
+    papers_of <- split(seq_along(paper_key), paper_key)
+    hits <- papers_of[reference_key]
+    hits[is.na(reference_key)] <- list(NULL)
+    data.frame(spelling = rep.int(open, lengths(hits)), paper = as.integer(unlist(hits, use.names = FALSE)))
+  }
+  first <- vapply(strsplit(column("AU"), sep, fixed = TRUE), \(names) trimws(names[1L]), character(1))
+  paper_family <- .ct_family(first)
+  paper_year <- .bb_number(data$PY)
   # Each rule gives pairs of a distinct reference and a paper of the data.
   pairs_by <- list(
     doi = \(open) {
+      # DOIs are compared as whole tokens, a ";" inside one included ("10.1234/j;alpha").
       paper_doi <- .ct_doi(column("DI"))
       # Only a reference with "10." in it can hold a DOI: the others are not parsed.
-      open <- open[grepl("10.", spellings[open], fixed = TRUE)]
-      reference_doi <- .ct_doi(.rf_parse(spellings[open])$doi)
-      papers_of <- split(seq_along(paper_doi), paper_doi)
-      hits <- papers_of[reference_doi]
-      hits[is.na(reference_doi)] <- list(NULL)
-      data.frame(spelling = rep.int(open, lengths(hits)), paper = as.integer(unlist(hits, use.names = FALSE)))
+      with_doi <- open[grepl("10.", spellings[open], fixed = TRUE)]
+      reference_doi <- .ct_doi(.rf_parse(spellings[with_doi])$doi)
+      by_doi <- pairs_of(with_doi, reference_doi, paper_doi)
+      # A DOI of the old Wiley form holds ";" ("...3.0.CO;2-O"), which a list cut at ";" cannot keep: a reference
+      # DOI with no ";" that a paper's DOI continues after a ";" names that paper, when exactly one paper's does.
+      cut <- !(with_doi %in% by_doi$spelling) & !is.na(reference_doi) & !grepl(";", reference_doi, fixed = TRUE)
+      paper_cut <- ifelse(grepl(";", paper_doi, fixed = TRUE), sub(";.*$", "", paper_doi), NA_character_)
+      legacy <- pairs_of(with_doi[cut], reference_doi[cut], paper_cut)
+      legacy <- legacy[tabulate(legacy$spelling, nbins = length(spellings))[legacy$spelling] == 1L, , drop = FALSE]
+      by_doi <- rbind(by_doi, legacy)
+      # A reference that is the identifier of a paper (OpenAlex, Lens) or states its PubMed ID.
+      rest <- setdiff(open, by_doi$spelling)
+      paper_id <- .ct_identifier(column("UT"))
+      paper_pmid <- first_of(c("pmid", "PM"))
+      paper_pmid <- ifelse(grepl("^[0-9]+$", trimws(paper_pmid)), paste0("PMID", trimws(paper_pmid)), NA_character_)
+      reference_id <- .ct_identifier(spellings[rest])
+      rbind(by_doi, pairs_of(rest, reference_id, paper_id), pairs_of(rest, reference_id, paper_pmid))
     },
     title = \(open) {
-      if (!"TI" %in% names(data)) {
-        message(sprintf("%s: `data` has no titles (TI); the rule \"title\" matches nothing", caller))
-        return(data.frame(spelling = integer(), paper = integer()))
+      # A reference written without a title (the Web of Science form) is matched by its source, volume and page.
+      untitled <- grepl(.rf_wos_form, spellings[open], perl = TRUE)
+      titled <- open[!untitled]
+      by_title <- if (length(titled) == 0L) no_pairs else if (!"TI" %in% names(data)) {
+        message(sprintf("%s: `data` has no titles (TI); the rule \"title\" matches no reference that has a title", caller))
+        no_pairs
+      } else {
+        paper_title <- .ct_key(column("TI"))
+        usable <- nzchar(paper_title) & !is.na(paper_year) & nzchar(paper_family)
+        paper_key <- ifelse(usable, paste(paper_family, paper_year), NA_character_)
+        text <- spellings[titled]
+        parsed <- .rf_parse(text)
+        candidate <- pairs_of(titled, paste(.ct_reference_family(text), parsed$year), paper_key)
+        if (nrow(candidate) == 0L) no_pairs else {
+          at <- match(candidate$spelling, titled)
+          # The whole title of the paper, as words, in the title part of the reference (.ct_title_region(): after
+          # the authors, before the numbers), and at least half of the words of the piece of that
+          # part it lies in (pieces end at , . ( ) [ ]), at one of its places: the paper's title is the title of the
+          # reference, not a phrase inside a longer one, nor the cited author's name or the source. "Attention" is
+          # not the title of "Smith J., Attention in classrooms, J X" (1 word of 3), nor "Learning analytics" of
+          # "Social learning analytics: Navigating the changing settings of higher education" (2 of 10);
+          # bibliometrix takes both. The title is read as written first; for a reference that then matches no
+          # paper, again without the words a database writes around a title (a year before it, "Conference
+          # Paper", "Conference or Workshop Item", "Journal Article", "Book Chapter", "Authors" after it).
+          words <- strsplit(paper_title[candidate$paper], " ", fixed = TRUE)
+          distinct <- unique(candidate$spelling)
+          region <- .ct_title_region(spellings[distinct])[match(candidate$spelling, distinct)]
+          # A reference that states a DOI other than the paper's is another work, whatever its title says.
+          doi_differs <- .ct_doi_conflict(.ct_doi(parsed$doi[at]), .ct_doi(column("DI"))[candidate$paper])
+          share_of <- \(rows, strip) {
+            # The title as words in the part first (fast), where it lies only then.
+            plain <- paste0(" ", gsub(" | ", " ", .ct_parts_key(region[rows], strip), fixed = TRUE), " ")
+            title <- paste0(" ", paper_title[candidate$paper[rows]], " ")
+            present <- vapply(seq_along(rows), \(i) grepl(title[i], plain[i], fixed = TRUE), logical(1))
+            hits <- data.frame(share = rep(0, length(rows)), part = rep(NA_real_, length(rows)))
+            hits[present, ] <- .ct_title_hits(region[rows][present], words[rows][present], strip)
+            hits
+          }
+          hits <- share_of(seq_len(nrow(candidate)), FALSE)
+          matched <- candidate$spelling[hits$share >= 0.5 & !doi_differs]
+          again <- which(!candidate$spelling %in% matched)
+          hits[again, ] <- share_of(again, TRUE)
+          keep <- hits$share >= 0.5 & !doi_differs
+          kept <- candidate[keep, , drop = FALSE]
+          # Of several papers a reference matches, one whose title is a whole piece of the title part (all its
+          # words) comes first; then the one that lies first (a title comes before a source: "Smith J., Attention,
+          # Journal Studies, 1, (2001)" is "Attention"); then the title with most words: a reference to "Learning
+          # analytics dashboards in schools" holds "Learning analytics dashboards" too. Papers left level (two
+          # records of one work, two works with one title) are all kept and counted in `several_papers`;
+          # disruption_index() leaves such a reference out of its citation graph.
+          exact <- abs(hits$share[keep] - 1) < sqrt(.Machine$double.eps)
+          rank <- ifelse(exact, 0, 1e6) + hits$part[keep] * 1e3 - lengths(words)[keep]
+          best <- if (nrow(kept) > 0L) stats::ave(rank, kept$spelling, FUN = min) else rank
+          kept[rank == best, , drop = FALSE]
+        }
       }
-      first <- vapply(strsplit(column("AU"), sep, fixed = TRUE), \(names) trimws(names[1L]), character(1))
-      paper_title <- .ct_key(column("TI"))
-      paper_year <- .bb_number(data$PY)
-      usable <- nzchar(paper_title) & !is.na(paper_year) & nzchar(.ct_family(first))
-      paper_key <- ifelse(usable, paste(.ct_family(first), paper_year), NA_character_)
-      text <- spellings[open]
-      reference_key <- paste(.ct_reference_family(text), .rf_parse(text)$year)
-      papers_of <- split(seq_along(paper_key), paper_key)
-      hits <- papers_of[reference_key]
-      candidate <- data.frame(spelling = rep.int(open, lengths(hits)), paper = as.integer(unlist(hits, use.names = FALSE)))
-      if (nrow(candidate) == 0L) return(candidate)
-      # The whole title of the paper, as words, inside the text of the reference.
-      reference_text <- paste0(" ", .ct_key(spellings[candidate$spelling]), " ")
-      title <- paste0(" ", paper_title[candidate$paper], " ")
-      inside <- vapply(seq_len(nrow(candidate)), \(i) grepl(title[i], reference_text[i], fixed = TRUE), logical(1))
-      candidate[inside, , drop = FALSE]
+      rbind(by_title, .ct_by_source(open[untitled], spellings, data, first_of, paper_family, paper_year, pairs_of))
     })
   # Rule after rule, on the references no rule before has matched.
   found <- Reduce(\(done, rule) {
@@ -648,6 +1196,9 @@ reference_years <- function(data, cited_span = NULL, median_window = c("centered
   # A reference that points only to its own paper is not a citation of another paper.
   own_reference <- tabulate(occurrence[own], nbins = nrow(cited)) > 0L &
     tabulate(occurrence[!own], nbins = nrow(cited)) == 0L
+  # The references matched to the paper that holds them, kept apart: disruption_index() leaves them out of
+  # that paper's references however they are spelled.
+  itself <- links[own, c("citing", "reference"), drop = FALSE]
   links <- links[!own, , drop = FALSE]
   rules <- c(by, "none")
   rule_of <- ifelse(is.na(matched_rule), "none", matched_rule)
@@ -661,7 +1212,8 @@ reference_years <- function(data, cited_span = NULL, median_window = c("centered
   rownames(summary) <- NULL
   distinct <- !duplicated(paste(links$citing, links$cited))
   message(sprintf(paste0("%s: %s of %s references (%.1f%%) point to a paper of the data: %s; ",
-                         "%s point only to their own paper and are left out; %s point to several papers (each kept); ",
+                         "%s point only to their own paper and are left out; %s point to several papers whose titles ",
+                         "match equally well (each kept, see `several_papers`); ",
                          "%s citations between papers"),
                   caller, format(sum(rule_of != "none"), big.mark = ","), format(nrow(cited), big.mark = ","),
                   100 * mean(rule_of != "none"),
@@ -669,7 +1221,105 @@ reference_years <- function(data, cited_span = NULL, median_window = c("centered
                                 summary$rule[summary$rule != "none"]), collapse = ", "),
                   format(sum(own_reference), big.mark = ","), format(sum(ambiguous %in% TRUE), big.mark = ","),
                   format(sum(distinct), big.mark = ",")))
-  list(links = links, summary = summary, cited = cited)
+  list(links = links, summary = summary, cited = cited, itself = itself)
+}
+
+# Text for finding a title in a reference: .ct_key() of each part of the reference, the parts joined by " | ".
+# A part ends at a comma, a stop, a bracket (, . ( ) [ ]), not at a colon, a question mark or a semicolon,
+# which a title holds ("Attention: a review"). With `strip = TRUE`, the words a database writes around a title are
+# left out of a part: a year before it ("2017 Give me a dashboard") and, after it, "Conference Paper", "Conference
+# or Workshop Item", "Journal Article", "Book Chapter" or "Authors" (a fallback: "Supporting Authors" is a title).
+.ct_parts_key <- function(text, strip = FALSE) {
+  if (length(text) == 0L) return(character())
+  parts <- strsplit(ifelse(is.na(text), "", as.character(text)), "[,.()\\[\\]]+", perl = TRUE)
+  owner <- rep.int(seq_along(parts), lengths(parts))
+  keyed <- .ct_key(unlist(parts, use.names = FALSE))
+  if (isTRUE(strip)) {
+    keyed <- sub("^(?:1[5-9]|20)[0-9]{2} (?=[A-Z])", "", keyed, perl = TRUE)
+    keyed <- sub(" (?:CONFERENCE PAPER|CONFERENCE OR WORKSHOP ITEM|JOURNAL ARTICLE|BOOK CHAPTER|AUTHORS)$", "", keyed,
+                 perl = TRUE)
+  }
+  kept <- nzchar(keyed)
+  joined <- vapply(split(keyed[kept], factor(owner[kept], levels = seq_along(parts))), paste, character(1),
+                   collapse = " | ")
+  unname(joined)
+}
+
+# Where a title lies in a reference: one row per reference, `share` (the title's words over the words of the
+# parts a place of the title spans, from the part boundary before it to the one after it; the best of its
+# places; 0 when the title's words, `words` as .ct_key() writes them, are nowhere in the reference one after the
+# other) and `part` (the first part where it lies at a share of 1/2 or more, else where its best share lies).
+.ct_title_hits <- function(reference, words, strip = FALSE) {
+  text <- .ct_parts_key(reference, strip)
+  pattern <- vapply(words, \(w) paste0("(?:^| )", paste(w, collapse = " (?:\\| )?"), "(?= |$)"), character(1))
+  found <- lapply(seq_along(text), \(i) {
+    hit <- gregexpr(pattern[i], text[i], perl = TRUE)[[1L]]
+    if (hit[1L] < 0L) return(c(share = 0, part = NA_real_))
+    end <- hit + attr(hit, "match.length")
+    share <- vapply(seq_along(hit), \(h) {
+      span <- paste(sub("^.*\\|", "", substr(text[i], 1L, hit[h] - 1L)), substr(text[i], hit[h], end[h] - 1L),
+                    sub("\\|.*$", "", substr(text[i], end[h], nchar(text[i]))))
+      spanned <- strsplit(trimws(span), "[[:space:]]+")[[1L]]
+      length(words[[i]]) / sum(spanned != "|")
+    }, numeric(1))
+    part <- 1 + lengths(regmatches(substr(rep(text[i], length(hit)), 1L, hit - 1L),
+                                   gregexpr("|", substr(rep(text[i], length(hit)), 1L, hit - 1L), fixed = TRUE)))
+    best <- if (any(share >= 0.5)) which(share >= 0.5)[1L] else which.max(share)
+    c(share = max(share), part = part[best])
+  })
+  data.frame(share = vapply(found, \(f) f[["share"]], numeric(1)), part = vapply(found, \(f) f[["part"]], numeric(1)))
+}
+
+# The share of each reference's title part that a title covers, as written (see .ct_title_hits()).
+.ct_title_share <- function(reference, words) .ct_title_hits(.ct_title_region(reference), words)$share
+
+# The title part of each reference: the pieces between ", " after its authors (as .ct_reference_authors() reads
+# them; an initial written apart, "ABBASI, A.", is part of its name) and before its first number (a volume, pages,
+# a year): its title and, when it names one, its source ("Smith J., Attention, Journal Studies, 1, (2001)" gives
+# "Attention, Journal Studies"). A Vancouver reference gives the text after its authors' stop. The authors' names
+# are never in it, so a paper whose title is the cited author's name is not matched by it.
+.ct_title_region <- function(reference) {
+  reference <- as.character(reference)
+  reference[is.na(reference)] <- ""
+  if (length(reference) == 0L) return(character())
+  named <- tabulate(.ct_reference_authors(reference)$reference, nbins = length(reference))
+  # The Vancouver names, when they are what .ct_reference_authors() read (longer than a comma block).
+  found <- regexpr(.ct_author_block, reference, perl = TRUE)
+  vancouver <- grepl(.ct_vancouver_prefix, reference, perl = TRUE)
+  vancouver[vancouver] <- attr(regexpr(.ct_vancouver_prefix, reference[vancouver], perl = TRUE), "match.length") >
+    pmax(attr(found, "match.length")[vancouver], 0L)
+  text <- reference
+  text[vancouver] <- sub(.ct_vancouver_prefix, "", reference[vancouver], perl = TRUE)
+  named[vancouver] <- 0L
+  parts <- strsplit(text, "[[:space:]]*,[[:space:]]*", perl = TRUE)
+  owner <- rep.int(seq_along(parts), lengths(parts))
+  part <- unlist(parts, use.names = FALSE)
+  if (length(part) == 0L) return(rep("", length(reference)))
+  bare <- grepl("^[\\p{L}][\\p{L}'\u2019 -]*$", part, perl = TRUE)
+  same <- c(FALSE, owner[-1L] == owner[-length(owner)])
+  apart <- grepl(.ct_initials_alone, part, perl = TRUE) & same & c(FALSE, bare[-length(part)])
+  part <- part[!apart]
+  owner <- owner[!apart]
+  place <- sequence(tabulate(owner, nbins = length(reference)))
+  after_authors <- place > named[owner]
+  numbered <- grepl("^(?:[0-9]+[A-Za-z]?(?: ?\\([^)]*\\))?|(?i:pp?)\\..*|(?i:suppl).*|[eE][0-9]+|\\(?(?:1[5-9]|20)[0-9]{2}\\)?)$",
+                    part, perl = TRUE) & after_authors
+  first <- rep(Inf, length(reference))
+  marked <- which(numbered & !duplicated(ifelse(numbered, owner, NA_integer_), incomparables = NA))
+  first[owner[marked]] <- place[marked]
+  inside <- after_authors & place < first[owner]
+  region <- vapply(split(part[inside], factor(owner[inside], levels = seq_along(reference))), paste, character(1),
+                   collapse = ", ")
+  unname(region)
+}
+
+# Two DOIs that name different works: both known and neither the other, nor the other cut at a ";" it holds (the
+# old Wiley form "...3.0.CO;2-O" written in a list cut at ";").
+.ct_doi_conflict <- function(a, b) {
+  known <- !is.na(a) & !is.na(b)
+  same <- a == b | (!grepl(";", a, fixed = TRUE) & startsWith(b, paste0(a, ";"))) |
+    (!grepl(";", b, fixed = TRUE) & startsWith(a, paste0(b, ";")))
+  known & !(same %in% TRUE)
 }
 
 .ct_by <- function(by) {
@@ -704,27 +1354,73 @@ reference_years <- function(data, cited_span = NULL, median_window = c("centered
 #'   reference before a comma; on the paper, `Family, Given`, `Given
 #'   Family`, or a name in capitals with up to four initials at its end
 #'   (`JOAQUIN JJB`, as bibliometrix writes it), a `JR` at the end set
-#'   aside. A short, common title (`Editorial`) can match a reference to
-#'   another work of the same author and year.
+#'   aside.
 #'
-#' Three choices differ from bibliometrix, each toward a match that is
-#' right: accents are folded (`KONIG J.` is `KONIG J` with its accent, which bibliometrix
-#' misses), a hyphen also ends the first word of a family name
-#' (`DE-BOER H.` is `DE BOER H`), and the title must be in the reference
-#' as whole words (bibliometrix accepts `PANDEMIC` inside `PANDEMICPROSPECTS`
-#' and `PERSPECTIVE` inside `PERSPECTIVES`). Text is compared in capitals,
-#' every sign a space.
+#' Five choices differ from bibliometrix, each toward a match that is
+#' right:
+#' * Accents are folded (`KONIG J.` is `KONIG J` with its accent, which
+#'   bibliometrix misses), and a hyphen also ends the first word of a
+#'   family name (`DE-BOER H.` is `DE BOER H`).
+#' * The title must be in the reference as whole words (bibliometrix accepts
+#'   `PANDEMIC` inside `PANDEMICPROSPECTS`).
+#' * The title must lie in the title part of the reference: after its
+#'   authors (as [cited_references()] reads them) and before its first number
+#'   (a volume, pages, a year), so a paper whose title is the cited author's
+#'   name is not matched by the name. There it must be the reference's title,
+#'   not a phrase inside a longer one: its words must be at least half the
+#'   words of the piece it lies in, at one of the places it lies in (a piece
+#'   ends at a comma, a stop or a bracket; a colon or a question mark does not
+#'   end one). `Attention` is not the title of `Smith J., Attention in
+#'   classrooms, J X, (2001)` (one word of three), nor `Learning analytics`
+#'   that of `Social learning analytics: Navigating the changing settings of
+#'   higher education` (two of ten). The title is read as written first; only
+#'   a reference that then matches no paper is read again without the words a
+#'   database writes around a title: a year before it (`2001 Attention`) and
+#'   `Conference Paper`, `Conference or Workshop Item`, `Journal Article`,
+#'   `Book Chapter` or `Authors` after it (so `Supporting Authors` is the
+#'   title of `Smith J., Supporting Authors, J X, 1, (2001)`). Other words
+#'   around a title lower the share; a reference buried in them can be missed.
+#' * DOIs are compared as whole tokens, a `;` inside one included
+#'   (`10.1234/j;alpha` is not `10.1234/j;beta`), both by the rule `"doi"` and
+#'   as a guard of the title rule: a reference that states a DOI other than the
+#'   paper's is another work, whatever its title. A DOI of the old Wiley form
+#'   cut at its `;` by the list (`...3.0.CO` for `...3.0.CO;2-O`) names the
+#'   paper whose DOI continues it, when exactly one paper's does.
+#' * Of several papers a reference matches by title, it points to the one
+#'   whose title is a whole piece of the title part (all its words); then to
+#'   the one whose title comes first in it, as a title comes before a source
+#'   (`Smith J., Attention, Journal Studies, 1, (2001)` is `Attention`, in a
+#'   source called `Journal Studies`); then to the one whose title has most
+#'   words (`Kim J., Learning analytics dashboards in schools, J Z, (2010)`
+#'   holds `Learning analytics dashboards`, three words of five). Papers left
+#'   level (two records of one work, two works with one title) each keep it,
+#'   as in bibliometrix, and it is counted in `several_papers` and in the
+#'   message; [disruption_index()] leaves such a reference out of its
+#'   citation graph.
 #'
-#' A reference that matches several papers points to each of them, as in
-#' bibliometrix, and is counted in `several_papers`; a reference that
-#' matches only its own paper is left out and counted in `own_paper`.
-#' Nothing else is left out, and nothing is merged: run
+#' Text is compared in capitals, every sign a space. A reference matched by
+#' DOI that names two papers (two records with one DOI) points to each.
+#' A reference that matches only its own paper is left out and counted in
+#' `own_paper`. Nothing else is left out, and nothing is merged: run
 #' [clean_references()] first to make the spellings of a work one.
+#'
+#' @section Known limits:
+#' * Two papers by one first author and year with one title (`Attention`
+#'   and `Attention`) both receive a reference to that title: the matches
+#'   name both, with `candidates = 2`, and the reference is counted in
+#'   `several_papers`.
+#' * A reference glued to the one before it by the database (two references
+#'   in one piece, the first with its numbers) is matched only by the title
+#'   of the first: the title of the second lies after a number.
+#' * With `sep = ";"` a DOI holding `;` is cut by the list itself, so a
+#'   reference to `10.1234/j;beta` reads as `10.1234/j` and names a paper
+#'   whose DOI is `10.1234/j;alpha` when it is the only one so continued: the
+#'   conflict is no longer in the text.
 #'
 #' @inheritParams frequencies
 #' @param by The rules, in the order they are tried: `"doi"`, `"title"` or
 #'   both. Default `c("doi", "title")`. `by = "title"` is the rule of
-#'   bibliometrix alone, with the three differences of the details.
+#'   bibliometrix alone, with the differences of the details.
 #' @param id The column that identifies the papers. Default `NULL`: the
 #'   column `id` when the data has one, else `SR` (a bibliometrix data
 #'   frame), else the row number.

@@ -78,7 +78,8 @@ reference has a year.
 \examples{
 papers <- data.frame(
   CR = c("TEDRE M., COMPUTING EDUCATION, ACM, (2010); SAQR M., NETWORKS, PLOS ONE, (2012)",
-         "TEDRE M., COMPUTING EDUCATION, ACM, (2010); KIM J., MODELS, (2011); LEE A., MAPS, (2014)"),
+         paste("TEDRE M., COMPUTING EDUCATION, ACM, (2010); KIM J., MODELS, (2011)",
+               "LEE A., MAPS, (2014)", sep = "; ")),
   PY = c(2020, 2021)
 )
 spectrum <- reference_years(papers)

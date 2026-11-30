@@ -30,12 +30,12 @@
 .kx_tokens <- function(text, stop_words) {
   text <- tolower(as.character(text))
   # A Scopus abstract ends with its copyright line: it is not part of the text.
-  text <- sub("[[:space:]]*(©|\\(c\\)[[:space:]]+[0-9]{4}).*$", "", text)
+  text <- sub("[[:space:]]*(\u00a9|\\(c\\)[[:space:]]+[0-9]{4}).*$", "", text)
   text[is.na(text)] <- ""
-  chunks <- strsplit(text, "[^\\p{L}\\p{N}'’[:space:]-]+|[[:space:]]-+[[:space:]]", perl = TRUE)
+  chunks <- strsplit(text, "[^\\p{L}\\p{N}'\u2019[:space:]-]+|[[:space:]]-+[[:space:]]", perl = TRUE)
   doc <- rep.int(seq_along(chunks), lengths(chunks))
   flat <- unlist(chunks, use.names = FALSE)
-  words <- regmatches(flat, gregexpr("[\\p{L}\\p{N}]+(?:[-'’][\\p{L}\\p{N}]+)*", flat, perl = TRUE))
+  words <- regmatches(flat, gregexpr("[\\p{L}\\p{N}]+(?:[-'\u2019][\\p{L}\\p{N}]+)*", flat, perl = TRUE))
   chunk <- rep.int(seq_along(words), lengths(words))
   word <- unlist(words, use.names = FALSE)
   if (length(word) == 0L) return(data.frame(doc = integer(), run = integer(), word = character(), stringsAsFactors = FALSE))

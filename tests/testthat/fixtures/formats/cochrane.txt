@@ -1,0 +1,35 @@
+Search Name: learning analytics trials
+Date Run: 15/04/2026 10:12:31
+Comment:
+
+ID   Search                                                     Hits
+#1   (learning analytics):ti,ab,kw                              2
+
+Record #1 of 2
+ID: CN-02012345
+AU: Saqr M
+AU: López-Pernas S
+TI: Feedback from learning analytics and engagement: a randomized controlled trial
+SO: Computers & education
+YR: 2023
+VL: 195
+NO: 1
+PG: 104720
+PM: PUBMED 36700000
+XR: EMBASE 2020000001
+PT: Journal Article; Randomized Controlled Trial
+KY: Adult; Female; Humans [checkword]; Learning; Students
+DOI: 10.1016/j.compedu.2022.104720
+AB: Background: Feedback dashboards are used widely. Methods: A randomized trial; 300 students.
+US: https://www.cochranelibrary.com/central/doi/10.1002/central/CN-02012345/full
+
+Record #2 of 2
+ID: CN-01998877
+AU: Tedre M
+TI: A trial of computing education without a DOI
+SO: Trials
+YR: 2019
+VL: 20
+PG: 1-9
+PT: Journal Article
+US: https://www.cochranelibrary.com/central/doi/10.1002/central/CN-01998877/full

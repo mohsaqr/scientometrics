@@ -1,0 +1,101 @@
+# ---- RIS: Scopus, Web of Science, Lens and any other source ---------------------------
+#
+# A field is a line "TG  - value"; a line without a tag continues the field before
+# it; a record opens with TY and closes with ER. A tag written several times in a
+# record (an author, a keyword, an address) keeps every value, joined with "; ".
+
+# RIS tag -> tidy name. A tag not listed keeps its own name in lower case.
+.ris_fields <- c(
+  TY = "entry_type", TI = "title", T1 = "title", T2 = "journal", JO = "journal", JF = "journal", JA = "journal_short",
+  J2 = "journal_short", AU = "authors_raw", A1 = "authors_raw", A2 = "editors", PY = "year", Y1 = "year",
+  DA = "publication_date", VL = "volume", IS = "issue", SP = "page_start", EP = "page_end", C7 = "article_number",
+  C6 = "early_access", DO = "doi", UR = "url", AD = "addresses", AB = "abstract", N2 = "abstract", KW = "keywords",
+  PB = "publisher", SN = "issn", LA = "language", M3 = "type", DB = "database", N1 = "note", AN = "source_id",
+  CR = "references", CY = "place", ET = "edition", ST = "short_title", L1 = "file_link", L2 = "link")
+
+# The labels Scopus writes in N1, each followed by ":" and its text up to the next label.
+.ris_scopus_notes <- c(export_date = "Export Date", cited_by_count = "Cited By", correspondence = "Correspondence Address",
+                       references = "References", funding_details = "Funding details", funding_texts = "Funding text [0-9]+",
+                       coden = "CODEN", pmid = "PubMed ID", sponsors = "Sponsors", conference = "Conference name",
+                       conference_date = "Conference date", conference_code = "Conference code",
+                       conference_location = "Conference location", tradenames = "Tradenames",
+                       manufacturers = "Manufacturers", chemicals = "Chemicals/CAS", sequences = "Molecular Sequence Numbers")
+
+# Records x tags, every value as written.
+.ris_parse <- function(file) {
+  lines <- .rd_lines(file)
+  opens <- grepl("^[A-Z][A-Z0-9] {1,2}-( |$)", lines)
+  tag <- ifelse(opens, substr(lines, 1L, 2L), NA_character_)
+  record <- cumsum(opens & tag == "TY")
+  field <- cumsum(opens)
+  tag_of <- c(NA_character_, tag[opens])[field + 1L]
+  value <- trimws(ifelse(opens, sub("^[A-Z][A-Z0-9] {1,2}- ?", "", lines), lines))
+  keep <- record > 0L & !is.na(tag_of) & tag_of != "ER" & nzchar(value)
+  if (!any(record > 0L)) .bad_input(sprintf("no RIS record found in %s", file))
+  # The lines of one field are one value; the values of one tag in a record are joined with "; ".
+  one_field <- vapply(split(value[keep], field[keep]), paste, character(1), collapse = " ")
+  first_line <- match(as.integer(names(one_field)), field)
+  long <- data.frame(record = record[first_line], tag = tag_of[first_line], value = unname(one_field),
+                     stringsAsFactors = FALSE)
+  slot <- paste(long$record, long$tag, sep = "\r")
+  joined <- vapply(split(long$value, factor(slot, levels = unique(slot))), paste, character(1), collapse = "; ")
+  first <- !duplicated(slot)
+  .wos_table(long$record[first], long$tag[first], unname(joined), max(record))
+}
+
+# The parts of a Scopus note, each under its label's name: NA where the note has no such part.
+.ris_note_parts <- function(note, labels) {
+  pattern <- sprintf("(?:^|;\\s*)(%s) ?:\\s*", paste(labels, collapse = "|"))
+  starts <- gregexpr(pattern, note, perl = TRUE)
+  parts <- lapply(seq_along(note), \(i) {
+    at <- starts[[i]]
+    if (is.na(note[i]) || at[1L] < 0L) return(stats::setNames(character(), character()))
+    lengths_at <- attr(at, "match.length")
+    label_start <- attr(at, "capture.start")[, 1L]
+    label_length <- attr(at, "capture.length")[, 1L]
+    ends <- c(at[-1L] - 1L, nchar(note[i]))
+    text <- trimws(sub(";\\s*$", "", substring(note[i], at + lengths_at, ends)))
+    stats::setNames(text, substring(note[i], label_start, label_start + label_length - 1L))
+  })
+  lapply(stats::setNames(names(labels), names(labels)), \(name) {
+    vapply(parts, \(found) {
+      hit <- found[grepl(sprintf("^(?:%s)$", labels[[name]]), names(found), perl = TRUE)]
+      if (length(hit)) paste(hit, collapse = " ") else NA_character_
+    }, character(1))
+  })
+}
+
+.ris_tidy <- function(file, database) {
+  raw <- .ris_parse(file)
+  fields <- ncol(raw)
+  notes <- character()
+  # Two tags of one meaning (TI and T1, JO and JF) are one column: the first that has a value.
+  tidy <- .rd_names(names(raw), .ris_fields)
+  meaning <- sub("_[0-9]+$", "", tidy)
+  meaning[!names(raw) %in% names(.ris_fields)] <- tidy[!names(raw) %in% names(.ris_fields)]
+  papers <- as.data.frame(lapply(split(seq_along(meaning), factor(meaning, levels = unique(meaning))),
+                                 \(columns) Reduce(\(a, b) ifelse(is.na(a), b, a), raw[columns])),
+                          stringsAsFactors = FALSE, check.names = FALSE)
+  have <- \(column) if (column %in% names(papers)) papers[[column]] else rep(NA_character_, nrow(papers))
+  if (!"source_id" %in% names(papers) && "id" %in% names(papers)) names(papers)[names(papers) == "id"] <- "source_id"
+  # The names with initials: as written without the comma when the export writes initials ("Saqr, M." is
+  # "Saqr M."), worked out from a full name otherwise ("Saqr, Mohammed" is "Saqr M").
+  written <- .rd_pieces(have("authors_raw"), ";")
+  initials_only <- grepl(",[[:space:]]*(?:\\p{Lu}\\.?[ -]?)+$", written$value, perl = TRUE)
+  short <- ifelse(initials_only, sub(",[[:space:]]*", " ", written$value), .rd_short_name(written$value))
+  papers$authors_short <- .rd_collect(written$cell, short, nrow(papers))
+  papers$doi <- .rd_bare_doi(have("doi"))
+  if (identical(database, "Scopus")) {
+    # Scopus writes the citation count, the references, the correspondence address and the funding in N1.
+    parts <- .ris_note_parts(have("note"), .ris_scopus_notes)
+    found <- vapply(parts, \(part) any(!is.na(part)), logical(1))
+    papers[names(parts)[found]] <- parts[found]
+    if (any(found)) notes <- c(notes, sprintf("read from `note`: %s", paste(names(parts)[found], collapse = ", ")))
+    if ("references" %in% names(papers)) {
+      fixed <- .rf_scopus_repair(papers$references)
+      papers$references <- fixed$references
+    }
+  }
+  if (is.na(database)) database <- if (all(is.na(have("database")))) "RIS" else stats::na.omit(have("database"))[1L]
+  .rd_finish(papers, file, database, fields, notes)
+}

@@ -15,10 +15,12 @@ reference_years_by_period(
 )
 }
 \arguments{
-\item{data}{A bibliography, or the table of \code{\link[=reference_table]{reference_table()}}, which
-is read once for every \code{reference_} function.}
+\item{data}{A bibliography with one row per paper (tidy columns
+\code{references} and \code{year}, or bibliometrix's \code{CR} and \code{PY}), or the table
+of \code{\link[=reference_table]{reference_table()}}, which is read once for every \code{reference_}
+function.}
 
-\item{width}{The years in each period of citing years. Default 5.}
+\item{width}{The citing years in each period. Default 5.}
 
 \item{top}{How many of the largest deviations of a period are its peaks.
 Default 10.}
@@ -26,26 +28,31 @@ Default 10.}
 \item{cited_span}{The first and last cited years kept, such as
 \code{c(1850, 2000)}; \code{NULL} (default) keeps all.}
 
-\item{identity}{How a cited work is known: \code{"work"} (default), by its
-first author's family name, its year and its first page (without a
-page, the start of its title); \code{"text"}, by its whole text.}
+\item{identity}{How a cited work is known: \code{"work"} (default) or
+\code{"text"}; see \code{\link[=reference_table]{reference_table()}}. A table of \code{\link[=reference_table]{reference_table()}}
+keeps the identity it was read with.}
 
-\item{sep}{The separator inside a field. Default \code{";"}.}
+\item{sep}{The separator between the references of a paper. Default
+\code{";"}.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{The citing years to keep, such as \code{c(1990, 2025)}; \code{NA}
+leaves an end open. Default \code{NULL}: every year.}
 }
 \value{
-A \code{scientometrics_result}, a list of data frames. \code{x$periods}:
-one row per period and cited year: \code{period} (such as "1990-1994"),
-\code{cited_year}, \code{references}, \code{median}, \code{deviation}, \code{rank} and \code{peak}.
-\code{x$peaks}: one row per cited year that is a peak of some period:
-\code{cited_year}, \code{periods} (how many), \code{first_period}, \code{last_period},
-\code{years_spanned} and \code{sticky}. \code{plot(x)} draws the ranks as a heatmap
-of period by cited year, with a point on each peak.
+A \code{scientometrics_result}, a list of two data frames.
+
+\code{x$periods}, one row per period and cited year: \code{period} (its first and
+last citing year, such as "1990-1994"; one year alone for a period of
+one year), \code{cited_year}, \code{references} (\eqn{n_y}), \code{median} (of the five
+years around), \code{deviation}, \code{rank} and \code{peak} (\code{TRUE} or \code{FALSE}).
+
+\code{x$peaks}, one row per cited year that is a peak of at least one
+period: \code{cited_year}, \code{periods} (in how many), \code{first_period} and
+\code{last_period}, \code{years_spanned} (citing years from the start of the
+first to the end of the last) and \code{sticky}.
+
+\code{plot(x)} draws the ranks as a heatmap of period by cited year, with a
+point on each peak.
 }
 \description{
 The spectrogram of \code{\link[=reference_years]{reference_years()}} for each period of citing years,
@@ -54,33 +61,92 @@ field keeps citing ("sticky") can be told from those cited only for a
 while ("transient"): the multi-RPYS of Comins and Leydesdorff (2017).
 }
 \details{
-The citing years are cut into periods of \code{width} years from the first.
-In each period the references are counted by cited year, from the first
-cited year of the corpus to the period's last year, and each count is
-compared with the median of the two years before, the year and the two
-after (\code{deviation}). The deviations of a period are ranked, the largest
-highest (\code{rank}, ties averaged). A cited year is a \code{peak} of a period
-when its deviation is above 0 and among the \code{top} largest of the
-period. A cited year is \code{sticky} when it is a peak in at least three
-periods that together span at least ten years, as Comins and Leydesdorff
-label "sticky knowledge claims"; their threshold for "highly
-referenced" is not a number, so \code{top} is a choice.
+The citing years of the papers with a reference are cut into periods of
+\code{width} years from the first of them; the last period ends with the data
+and may be shorter. The periods are cut before any reference is left
+out, so \code{cited_span} and references without a year never move a period:
+a period none of whose references is kept has counts of 0 over its cited
+years (and no row when it has none, below). A period in which no paper
+has a reference is not a row.
+
+A reference without a year, one outside \code{cited_span}, and one to a year
+after the end of its period (in press) are left out, the last with a
+message. In each period the kept references are counted by cited year
+\eqn{y} (\eqn{n_y}), every year from the first cited year kept in the
+corpus to the period's last citing year or the last cited year kept in
+the corpus, whichever is earlier (a period that ends before the first
+cited year kept has no cited year, so no row, and a message names it),
+and each count is compared with the
+median of the five years around it (Marx, Bornmann, Barth and
+Leydesdorff, 2014):
+\deqn{\mathrm{deviation}_y = n_y - \mathrm{median}(n_{y-2}, n_{y-1}, n_y, n_{y+1}, n_{y+2}).}
+At the two ends of a period of five cited years or more the median
+follows Tukey's end rule, as \code{stats::runmed(endrule = "median")} and
+\code{bibliometrix::rpys()} do; a period of fewer than five cited years takes
+the median of the years of its window that exist (at an end, the year
+and the two after or before it, when the series has three years). The
+ends are a choice: Marx and colleagues give no rule for them. Every
+reference counts once in its citing paper (a work written twice in one
+paper counts once).
+
+Within each period the deviations are rank-transformed, the largest
+taking the highest rank (\code{rank}, from 1 to the number of cited years of
+the period, ties averaged). The rank is of the signed deviation, so a
+year far below its median ranks lowest: Marx and colleagues use signed
+count deviations, while Comins and Leydesdorff speak of "absolute
+deviation", which may mean the deviation in counts (not in percent)
+rather than its size. A cited year is a \code{peak} of a period when its
+deviation is above 0 and among the \code{top} largest of the period (ties at
+the cut-off included); \code{top}, the positive sign and the handling of ties
+are choices of this package, since Comins and Leydesdorff's "highly
+referenced" has no number.
+
+A cited year is \code{sticky} when it is a peak in at least three periods
+whose span, from the start of the first to the end of the last, is at
+least ten citing years: the numbers by which Comins and Leydesdorff
+label "sticky knowledge claims". The flag is a screen of cited years
+that recur as peaks, not a finding: the span counts the periods between
+the peaks whether or not they are peaks too, a short last period counts
+as a whole period, and the flag does not say which works make a year
+peak (they can differ from period to period). Read the works of a sticky
+year (\code{\link[=reference_years]{reference_years()}}) before calling it a lasting root; \code{FALSE}
+means only that the record of peaks is too short, not that the year was
+transient (Baumgartner and Leydesdorff's trajectories of single papers
+answer that).
 }
 \section{Errors}{
 
-Raises \code{scientometrics_bad_input} for a bad argument or when no
-reference has a year.
+Raises \code{scientometrics_bad_input} for a bad argument, when \code{data} has no
+column of references or of years, when a year is infinite or not a whole
+number, when no paper has a reference, when no reference has a year in
+\code{cited_span}, or when every such reference is to a year after the end of
+its period.
+}
+
+\section{Status}{
+
+\strong{Experimental.} Under review: its arguments, columns and results may
+change without notice. Do not rely on it in published work yet.
 }
 
 \examples{
 old <- "Pavlov I., Conditioned reflexes, (1927)"
 papers <- data.frame(
-  PY = rep(c(1990, 1995, 2000, 2005), each = 2),
-  CR = paste(old, sprintf("Lee A., T\%d, J, 1, pp. 1-9, (\%d)", 1:8, rep(c(1985, 1990, 1995, 2000), each = 2)), sep = "; ")
+  year = rep(c(1990, 1995, 2000, 2005), each = 2),
+  references = paste(old, sprintf("Lee A., T\%d, J, 1, pp. 1-9, (\%d)", 1:8,
+                                  rep(c(1985, 1990, 1995, 2000), each = 2)), sep = "; ")
 )
-reference_years_by_period(papers, width = 5, top = 1)
+roots <- reference_years_by_period(papers, width = 5, top = 1)
+roots$peaks
+head(roots$periods)
 }
 \references{
+Baumgartner, S. E., & Leydesdorff, L. (2014). Group-based trajectory
+modeling (GBTM) of citations in scholarly literature: Dynamic qualities
+of "transient" and "sticky knowledge claims". \emph{Journal of the
+Association for Information Science and Technology}, 65(4), 797-811.
+\doi{10.1002/asi.23009}
+
 Comins, J. A., & Leydesdorff, L. (2017). Identification of long-term
 concept-symbols among citations: Do common intellectual histories
 structure citation behavior? \emph{Journal of the Association for Information

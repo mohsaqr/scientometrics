@@ -412,8 +412,12 @@ stack_sources <- function(...) {
 #' @param confirmed Pairs to remove besides the rules, as a data frame with
 #'   `id` (the record removed) and `other_id` (the record it repeats), such
 #'   as the rows of `review` a person has checked. Default `NULL`.
+#' @param output `"result"` (default): the result described below. `"data"`:
+#'   the bibliography without the duplicates, ready for the next step, as
+#'   [clean_data()] returns it.
 #'
-#' @return A `scientometrics_result`, a list of data frames:
+#' @return With `output = "data"`, a data frame, one row per paper kept.
+#'   Otherwise a `scientometrics_result`, a list of data frames:
 #'   * `rules`: one row per rule: `rule`, `description`, `removed` (records
 #'     it removed) and `review` (pairs it put in `review`).
 #'   * `papers`: the bibliography without the removed records, as it came in
@@ -446,6 +450,8 @@ stack_sources <- function(...) {
 #' wos <- as_tidy(data.frame(title = c("A STUDY", "Another!", "Third"), year = c(2020, 2021, 2022),
 #'                           doi = c("https://doi.org/10.1/A", NA, "10.1/c")))
 #' both <- stack_sources(scopus = scopus, wos = wos)
+#' papers <- remove_duplicates(both, output = "data")
+#' papers
 #' deduplicated <- remove_duplicates(both)
 #' deduplicated
 #' get_results(deduplicated)
@@ -453,8 +459,13 @@ stack_sources <- function(...) {
 #' @seealso [duplicates()], [stack_sources()]
 #' @export
 remove_duplicates <- function(data, rules = c("doi", "title_year"), keep = c("filled", "first"), prefer = NULL,
-                              tolerance = NULL, within_year = TRUE, confirmed = NULL) {
+                              tolerance = NULL, within_year = TRUE, confirmed = NULL,
+                              output = c("result", "data")) {
   keep <- match.arg(keep)
+  if (!(is.character(output) && length(output) >= 1L && output[[1L]] %in% c("result", "data"))) {
+    .bad_input("`output` must be \"result\" or \"data\"")
+  }
+  output <- output[[1L]]
   .bb_check(data)
   papers <- as_tidy(data)
   if (!(is.character(rules) && length(rules) >= 1L && all(rules %in% c("id", "doi", "abstract", "doi_any_title", "title_year")) && !anyDuplicated(rules))) {
@@ -578,13 +589,16 @@ remove_duplicates <- function(data, rules = c("doi", "title_year"), keep = c("fi
                            stringsAsFactors = FALSE)
   kept_papers <- papers[setdiff(seq_len(nrow(papers)), gone), , drop = FALSE]
   rownames(kept_papers) <- NULL
-  message(sprintf("remove_duplicates: %s of %s records removed (%s); %s pairs for review; kept of each group: %s",
+  message(sprintf("remove_duplicates: %s of %s records removed (%s; %s); %s papers remain%s",
                   format(length(gone), big.mark = ","), format(nrow(papers), big.mark = ","),
+                  sprintf("%.1f%%", 100 * length(gone) / nrow(papers)),
                   paste(sprintf("%s: %s", rule_table$rule, format(rule_table$removed, big.mark = ",", trim = TRUE)), collapse = ", "),
-                  format(nrow(review_table), big.mark = ","),
-                  paste(c(if (!is.null(prefer)) sprintf("the source first in %s", paste(prefer, collapse = " > ")),
-                          if (keep == "filled") "the record with most fields filled", "the first in the data"),
-                        collapse = ", then ")))
+                  format(nrow(kept_papers), big.mark = ","),
+                  if (nrow(review_table) > 0L) {
+                    sprintf("; %s possible pairs to check%s", format(nrow(review_table), big.mark = ","),
+                            if (output == "data") " (listed by remove_duplicates(papers))" else " in `$review`")
+                  } else ""))
+  if (output == "data") return(kept_papers)
   # The rules first, a short table that prints and draws at once; the papers kept after it.
   .bb_result(rule_table, "rules", "records",
              sprintf("%s records kept of %s, %s removed", format(nrow(kept_papers), big.mark = ","),

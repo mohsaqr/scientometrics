@@ -11,7 +11,8 @@ remove_duplicates(
   prefer = NULL,
   tolerance = NULL,
   within_year = TRUE,
-  confirmed = NULL
+  confirmed = NULL,
+  output = c("result", "data")
 )
 }
 \arguments{
@@ -42,9 +43,14 @@ a large corpus.}
 \item{confirmed}{Pairs to remove besides the rules, as a data frame with
 \code{id} (the record removed) and \code{other_id} (the record it repeats), such
 as the rows of \code{review} a person has checked. Default \code{NULL}.}
+
+\item{output}{\code{"result"} (default): the result described below. \code{"data"}:
+the bibliography without the duplicates, ready for the next step, as
+\code{\link[=clean_data]{clean_data()}} returns it.}
 }
 \value{
-A \code{scientometrics_result}, a list of data frames:
+With \code{output = "data"}, a data frame, one row per paper kept.
+Otherwise a \code{scientometrics_result}, a list of data frames:
 \itemize{
 \item \code{rules}: one row per rule: \code{rule}, \code{description}, \code{removed} (records
 it removed) and \code{review} (pairs it put in \code{review}).
@@ -132,6 +138,8 @@ scopus <- as_tidy(data.frame(title = c("A study", "Another"), year = c(2020, 202
 wos <- as_tidy(data.frame(title = c("A STUDY", "Another!", "Third"), year = c(2020, 2021, 2022),
                           doi = c("https://doi.org/10.1/A", NA, "10.1/c")))
 both <- stack_sources(scopus = scopus, wos = wos)
+papers <- remove_duplicates(both, output = "data")
+papers
 deduplicated <- remove_duplicates(both)
 deduplicated
 get_results(deduplicated)

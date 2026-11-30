@@ -15,8 +15,10 @@ reference_survival(
 )
 }
 \arguments{
-\item{data}{A bibliography, or the table of \code{\link[=reference_table]{reference_table()}}, which
-is read once for every \code{reference_} function.}
+\item{data}{A bibliography with one row per paper (tidy columns
+\code{references} and \code{year}, or bibliometrix's \code{CR} and \code{PY}), or the table
+of \code{\link[=reference_table]{reference_table()}}, which is read once for every \code{reference_}
+function.}
 
 \item{buffer}{The last years of the data in which a last citation is not
 taken as an end. Default 3.}
@@ -24,64 +26,130 @@ taken as an end. Default 3.}
 \item{min_citations}{The fewest citing papers a work needs to be
 followed. Default 1: every cited work.}
 
-\item{conf_level}{The confidence level of the limits. Default 0.95.}
+\item{conf_level}{The confidence level of the limits, above 0 and below
+\enumerate{
+\item Default 0.95.
+}}
 
-\item{identity}{How a cited work is known: \code{"work"} (default), by its
-first author's family name, its year and its first page (without a
-page, the start of its title); \code{"text"}, by its whole text.}
+\item{identity}{How a cited work is known: \code{"work"} (default) or
+\code{"text"}; see \code{\link[=reference_table]{reference_table()}}. A table of \code{\link[=reference_table]{reference_table()}}
+keeps the identity it was read with.}
 
-\item{sep}{The separator inside a field. Default \code{";"}.}
+\item{sep}{The separator between the references of a paper. Default
+\code{";"}.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{The citing years to keep, such as \code{c(1990, 2025)}; \code{NA}
+leaves an end open. Default \code{NULL}: every year.}
 }
 \value{
-A \code{scientometrics_result}, a list of data frames. \code{x$cohorts}: one
-row per first citing year: \code{cohort}, \code{works}, \code{percent_once} (cited in
-one year only), \code{followed}, \code{ended}, \code{still_cited}, \code{percent_ended},
-\code{median_years}, \code{median_lower}, \code{median_upper}. \code{x$survival}: one row
-per cohort and year since the first citation: \code{cohort}, \code{years},
-\code{at_risk}, \code{exits}, \code{survival}, \code{lower}, \code{upper}.
+A \code{scientometrics_result}, a list of two data frames.
+
+\code{x$cohorts}, one row per cohort (first citing year): \code{cohort}; \code{works},
+the works first cited that year; \code{percent_once}, the percentage of
+them cited in one year only; \code{followed}, those with \code{min_citations}
+citing papers or more; \code{ended} and \code{still_cited}, the followed works
+that have left and that have not; \code{percent_ended}, \code{ended} as a
+percentage of \code{followed} (\code{NA} when the cohort has no curve: no exit
+can be seen yet, or no work of it is followed); \code{median_years},
+\code{median_lower} and \code{median_upper}, in years.
+
+\code{x$survival}, one row per cohort and year since the first citation,
+for the years in which an exit can be seen (no rows when there are
+none): \code{cohort}, \code{years}, \code{at_risk}, \code{exits}, \code{survival} (\code{S(t)},
+a share from 0 to 1), \code{lower} and \code{upper} (its limits).
+
+\code{plot(x)} draws the share still cited of each cohort.
 }
 \description{
-The cited works grouped by the year they are first cited in the corpus,
-and for each group how many are cited in one year only, how many stop
-being cited, and the share still cited after each number of years.
+The cited works grouped by the year the corpus first cites them (their
+cohort), and for each cohort: how many are cited in one year only, how
+many have stopped being cited, and the share still cited after each
+number of years.
 }
 \details{
 A work enters in the first year a paper of the corpus cites it and leaves
-the year after the last. A work last cited in the final \code{buffer} years of
-the data is not counted as having left: a pause cannot yet be told from
-an end. The share still cited is the product-limit (Kaplan-Meier)
-estimate with Greenwood's limits on the log scale, as in
-\code{\link[=author_survival]{author_survival()}}. This is the author method of Milojevic, Radicchi and
-Walsh (2018) transferred to cited works; no published work applies
-survival analysis to the last citation of cited works, and the event, no
-citation in the corpus after a year, is a choice.
+the year after the last: the event is its first silent year after its
+last citation, and its time in the corpus is \code{last - first + 1} years.
+The end is dated back to that year once it is confirmed: a work last
+cited in the final \code{buffer} years of the data has not left, since a
+pause cannot yet be told from an end. It is followed to the end of the
+data (\code{end - first} years) and counted as \code{still_cited}. The end of the
+data is the last year in which a paper of the data has a reference, also
+one whose references name no work; a year in which no paper has a
+reference is not observed. With \code{buffer = 0} a citation in the last year
+is an end, in the year after the data.
 
-The citations are those of the corpus alone: a work no longer cited here
-may be cited elsewhere. A growing corpus cites more works each year, so
-survival rises with growth.
+The share of a cohort still cited after \code{t} years is the product-limit
+estimate of Kaplan and Meier (1958),
+\deqn{S(t) = \prod_{u \le t} (1 - e_u / n_u),}
+where \code{n_u} works are still followed \code{u} years after their first citation
+(\code{at_risk}) and \code{e_u} of them leave then (\code{exits}). Its limits use
+Greenwood's (1926) variance on the log scale,
+\deqn{S(t) \exp(\pm z \sqrt{\textstyle\sum_{u \le t} e_u / (n_u (n_u - e_u))}),}
+the default of \code{survival::survfit()}, the upper limit capped at 1. A
+curve runs for the years in which an exit can be seen, \code{end - buffer - cohort + 1}, which for a recent cohort is none. \code{median_years} is the
+first year with \code{S(t) <= 0.5}, and \code{median_lower} and \code{median_upper} the
+first years at which the lower and the upper limit reach 0.5 (to within
+rounding); each is \code{NA} when that is not reached, never extrapolated.
+This first crossing is the rule of this package: \code{survival}'s
+\code{quantile.survfit()} takes the middle of a flat stretch of the curve at
+exactly 0.5 instead (a curve at 0.5 from year 1 until the next exit in
+year 3 gives 1 here and 2 there).
+
+Milojevic, Radicchi and Walsh (2018) follow the careers of authors and
+take an author as still active when the author published in the last
+years of the database; that is the precedent for \code{buffer}. Survival
+analysis of the last citation of a cited work is this package's
+transfer, which no published work makes, and the event, no citation in
+the corpus after a year, is a choice. The citations are those of the
+corpus alone: a work no longer cited here may be cited elsewhere, and a
+growing corpus cites more works each year, so survival rises with
+growth.
+
+The time of a work runs from its first citation in the corpus, not from
+its first citation ever: the curves are conditional on the first
+citation the corpus shows, and the observations given (the data and
+\code{span}) decide a work's cohort. Any cohort can hold a work that was
+cited before: one cited in 1998 and 2002 is in cohort 1998 with the
+whole data and in cohort 2002 when \code{span} starts in 2000. The first
+cohort holds most of them, every work cited both before the data and in
+its first year. Milojevic and colleagues used earlier years to find the
+true first appearances: read the early cohorts with care, or start the
+data earlier than the years studied.
 }
 \section{Errors}{
 
-Raises \code{scientometrics_bad_input} for a bad argument or when no paper has
-a reference.
+Raises \code{scientometrics_bad_input} for a bad argument, when \code{data} has no
+column of references or of years, when a year is infinite or not a whole
+number, when no paper has a reference, or when no reference names a
+cited work.
+}
+
+\section{Status}{
+
+\strong{Experimental.} Under review: its arguments, columns and results may
+change without notice. Do not rely on it in published work yet.
 }
 
 \examples{
 papers <- data.frame(
-  CR = c("Lee A., T1, J, 1, pp. 1-9, (2001)", "Lee A., T1, J, 1, pp. 1-9, (2001); Kim J., T2, J, 2, pp. 3-4, (2005)",
-         "Kim J., T2, J, 2, pp. 3-4, (2005)", "Park S., T3, J, 3, pp. 5-6, (2008)"),
-  PY = c(2010, 2011, 2012, 2020)
+  references = c("Lee A., T1, J, 1, pp. 1-9, (2001)",
+                 "Lee A., T1, J, 1, pp. 1-9, (2001); Kim J., T2, J, 2, pp. 3-4, (2005)",
+                 "Kim J., T2, J, 2, pp. 3-4, (2005)", "Park S., T3, J, 3, pp. 5-6, (2008)"),
+  year = c(2010, 2011, 2012, 2020)
 )
 lasting <- reference_survival(papers)
 lasting$cohorts
+lasting$survival
 }
 \references{
+Greenwood, M. (1926). \emph{The natural duration of cancer} (Reports on Public
+Health and Medical Subjects No. 33). His Majesty's Stationery Office.
+
+Kaplan, E. L., & Meier, P. (1958). Nonparametric estimation from
+incomplete observations. \emph{Journal of the American Statistical
+Association}, 53(282), 457-481. \doi{10.1080/01621459.1958.10501452}
+
 Milojevic, S., Radicchi, F., & Walsh, J. P. (2018). Changing demographics
 of scientific careers: The rise of the temporary workforce. \emph{Proceedings
 of the National Academy of Sciences}, 115(50), 12616-12623.

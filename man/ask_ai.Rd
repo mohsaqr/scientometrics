@@ -83,8 +83,14 @@ answers so far.
 }
 
 \examples{
+papers <- data.frame(
+  TI = c("Coaching for behavior change", "Behaviour change at work"),
+  DE = c("BEHAVIOR CHANGE; SOCIAL NETWORK", "BEHAVIOUR CHANGE; SOCIAL NETWORKING")
+)
+merges <- suggest_merges(papers, meaning = FALSE)
+merges
+# A language model is asked only with a key (set_key()) or a local server.
 \dontrun{
-merges <- suggest_merges(cleaned)
 merges <- ask_ai(merges, model = "gpt-5-mini")
 merges <- ask_ai(merges, model = "claude-haiku-5-5",
                  instructions = "The papers are on chatbots in education.")

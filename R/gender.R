@@ -157,10 +157,24 @@
 # Is the result asked for one gender alone?
 .gd_one <- function(gender) !is.null(gender) && gender %in% c("female", "male")
 
+# The `gender` column is written and read with the separator of the authors, so that separator must not occur inside
+# a gender label: with sep = "a", "female" would split into "fem", "le". (A separator that occurs inside an author's
+# name splits that name too, which no check can tell from two authors; the documentation says so.)
+.gd_sep <- function(sep) {
+  .bb_one_string(sep, "sep")
+  inside <- .gd_levels[grepl(sep, .gd_levels, fixed = TRUE)]
+  if (length(inside) > 0L) {
+    .bad_input(sprintf("`sep` (\"%s\") occurs inside the gender label \"%s\", so the `gender` column could not be read back; choose another separator",
+                       sep, inside[1L]))
+  }
+  invisible(sep)
+}
+
 # The gender of each author, read from the `gender` column of the data, which
 # infer_gender() adds: one entry per author, in the order of the authors.
 # A named vector, by the name of the author as .rp_key() writes it.
 .gd_map <- function(data, sep) {
+  .gd_sep(sep)
   if (!"gender" %in% names(data)) .bad_input("the data has no `gender`: infer_gender() adds it")
   names_of <- strsplit(as.character(data$AU), sep, fixed = TRUE)
   genders_of <- strsplit(as.character(data$gender), sep, fixed = TRUE)
@@ -172,6 +186,14 @@
   }
   author <- .rp_key(unlist(names_of[aligned], use.names = FALSE))
   gender <- tolower(trimws(unlist(genders_of[aligned], use.names = FALSE)))
+  # infer_gender() writes one gender per author everywhere; a hand-edited column can give one author two.
+  pairs <- unique(data.frame(author = author, gender = gender, stringsAsFactors = FALSE))
+  conflicted <- unique(pairs$author[duplicated(pairs$author)])
+  if (length(conflicted) > 0L) {
+    message(sprintf("gender: %s author%s different genders on different papers (first: %s); the first one read is used",
+                    format(length(conflicted), big.mark = ","), if (length(conflicted) == 1L) " has" else "s have",
+                    conflicted[1L]))
+  }
   first <- !duplicated(author)
   stats::setNames(gender[first], author[first])
 }
@@ -242,7 +264,10 @@
 #'
 #' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
 #'   data frame.
-#' @param sep The separator of the authors. Default `";"`.
+#' @param sep The separator of the authors. Default `";"`. `gender` is
+#'   written with it, so it must not occur inside a gender label
+#'   (`"female"`, `"male"`, `"unassigned"`; a separator such as `"a"` is
+#'   refused), nor inside an author's name, which it would split.
 #' @param method The sources of the assignment, in order: `"names"`,
 #'   `"ai"`, or both. Default `"names"`. `NULL` uses `known` alone.
 #' @param threshold The least probability at which an author is assigned.
@@ -260,7 +285,8 @@
 #'
 #' @return The bibliography with `gender` added (replaced if present):
 #'   `"female"`, `"male"` or `"unassigned"` for each author, separated as
-#'   the authors are. With `output = "authors"`, a data frame with one row
+#'   the authors are (by `sep`; with the default `";"`, as `"; "`), so the
+#'   verbs given the same `sep` read one gender per author. With `output = "authors"`, a data frame with one row
 #'   per author: `author`, `papers`, `given`, `gender`, `probability`,
 #'   `source` (`"names"`, `"ai"` or `"known"`) and, for an author left
 #'   unassigned, `reason`. A message gives the coverage.
@@ -319,6 +345,7 @@ infer_gender <- function(data, method = "names", threshold = 0.95, known = NULL,
     .bad_input("`threshold` must be one number above 0.5 and at most 1")
   }
   if (!(isTRUE(cache) || isFALSE(cache))) .bad_input("`cache` must be TRUE or FALSE")
+  .gd_sep(sep)
   known <- .gd_known(known)
   if (is.null(method) && is.null(known)) .bad_input("without a `method`, `known` must give the genders")
   papers <- as_tidy(data)
@@ -381,7 +408,10 @@ infer_gender <- function(data, method = "names", threshold = 0.95, known = NULL,
   found <- table$gender[match(.rp_key(unlist(written, use.names = FALSE)), .rp_key(table$author))]
   found[is.na(found)] <- "unassigned"
   papers$gender <- NA_character_
-  joined <- vapply(split(found, paper), paste, character(1), collapse = "; ")
+  # Written with the separator of the authors, so the verbs that read it with `sep` find one gender per author: the
+  # package's own ";" lists as "; ", any other separator as given (a space added to "|" would be read back fine, but
+  # one added to " " would not).
+  joined <- vapply(split(found, paper), paste, character(1), collapse = if (identical(sep, ";")) "; " else sep)
   papers$gender[as.integer(names(joined))] <- joined
   papers$gender[is.na(papers$authors)] <- NA_character_
   message("infer_gender: `gender` has one entry per author, in the order of the authors")

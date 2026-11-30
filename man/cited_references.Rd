@@ -17,17 +17,15 @@ cited_references(
 \arguments{
 \item{data}{A bibliometrix data frame, one row per paper.}
 
-\item{field}{\code{"article"} (default): the references. \code{"author"}: the
-authors of the references. \code{"source"}: the sources the references cite
-(journals, mostly), read from each reference: in the current Scopus form
-the part before the volume or the pages; a reference that names no
-readable source (a book, a report) is left out and counted.}
+\item{field}{\code{"article"} (default): the cited works. \code{"author"}: the
+authors of the cited works. \code{"source"}: the sources the cited works
+appeared in (journals, mostly).}
 
 \item{n}{How many rows to return, most cited first. Default 20; \code{Inf} for
 all.}
 
-\item{authors}{With \code{field = "author"}: \code{"all"} (default) or \code{"first"},
-the authors of a reference that are counted.}
+\item{authors}{With \code{field = "author"} only: \code{"all"} (default) counts
+every author of a reference, \code{"first"} its first author alone.}
 
 \item{sep}{The separator inside a field. Default \code{";"}.}
 
@@ -37,76 +35,230 @@ the authors of a reference that are counted.}
 out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
 
-\item{remove}{Values left out of the count: references or names of
-authors, by \code{field}. A character vector, or a data frame or file whose
+\item{remove}{Values left out of the count: works, names of authors or
+sources, by \code{field}. A character vector, or a data frame or file whose
 first column holds them. Only a whole value is left out; capitals and
-spacing are overlooked. A message counts what was left out. Default
-\code{NULL}: nothing.}
+spacing are overlooked, and a name of an author is read as the names in
+the table are written (\code{"Smith J."} is \verb{SMITH J}). A message counts what
+was left out. Default \code{NULL}: nothing.}
 }
 \value{
-A \code{scientometrics_result}, a list of data frames. For
-\code{field = "article"}, \code{x$cited_references} has one row per reference:
-\code{rank}, \code{reference}, \code{first_author}, \code{year}, \code{doi}, \code{citations}
-(appearances), \code{papers} (citing papers) and \code{percent_papers} (of the
-papers with references). For \code{field = "author"}, one row per author:
-\code{rank}, \code{author}, \code{citations} (appearances of references naming the
-author), \code{references} (distinct references naming the author),
-\code{papers} and \code{percent_papers}. For \code{field = "source"}, the same columns
-with \code{source} in place of \code{author}. Most citations first, then most papers,
-then by name. \code{plot(x)} draws the first 30 as bars.
+A \code{scientometrics_result}: a list holding one data frame,
+\code{x$cited_references}, the first \code{n} rows, most cited first.
+\code{as.data.frame(x)} returns the same table.
+
+For \code{field = "article"}, one row per cited work:
+\describe{
+\item{\code{rank}}{Competition rank of \code{citations} (integer).}
+\item{\code{reference}}{The work, as it is written most often.}
+\item{\code{first_author}}{Its first author, in capitals; \code{NA} when it names none.}
+\item{\code{year}}{Its year, read from the text; \code{NA} when none is found.}
+\item{\code{doi}}{Its DOI in capitals, when the text holds one; else \code{NA}.}
+\item{\code{citations}}{Appearances in the reference lists.}
+\item{\code{papers}}{Papers that cite it.}
+\item{\code{percent_papers}}{\code{papers} as a percentage of the papers with references.}
+}
+For \code{field = "author"}, one row per cited author: \code{rank}, \code{author}
+(family name and initials, in capitals), \code{citations} (appearances of
+works naming the author, once per naming), \code{references} (distinct works
+naming the author), \code{papers} (papers citing a work of the author) and
+\code{percent_papers}.
+
+For \code{field = "source"}, one row per source: \code{rank}, \code{source} (in
+capitals), \code{citations} (appearances of its works), \code{references}
+(distinct works of the source), \code{papers} and \code{percent_papers}.
+
+\code{print(x)} shows the table, \code{plot(x)} draws the first 30 rows as bars.
 }
 \description{
-Counts the cited references of the papers: which references are cited
-most (\code{field = "article"}), or which authors of references
-(\code{field = "author"}). What \code{bibliometrix::citations()} returns.
+Counts the cited references of the papers: which works are cited most
+(\code{field = "article"}), which authors of cited works
+(\code{field = "author"}) or which sources, journals mostly
+(\code{field = "source"}), with the citing papers and their share beside
+them. The counts of works and of authors are those of
+\code{bibliometrix::citations()} (appearances in the reference lists); the
+count of sources is this package's (bibliometrix gives a source only
+beside a cited work).
 }
 \details{
-A reference is one piece of \code{CR} split on \code{sep}, both ends trimmed. Two
-spellings of one work are two references: \code{\link[=clean_references]{clean_references()}} comes
-first when that matters. \code{citations} counts appearances, as bibliometrix
-does: a paper that lists a reference twice counts twice. \code{papers} counts
-the citing papers.
+\strong{What one reference is.} A reference is one piece of the column
+\code{references} (\code{CR} in a bibliometrix data frame) split on \code{sep}, both
+ends trimmed. A format is repaired where it is known: the readers of this
+package (\code{\link[=read_data]{read_data()}}) write a \verb{;} inside a reference as \verb{,} and repair
+Scopus's newer form, which writes \verb{;} between the authors of a reference.
+For lists made elsewhere, and with \code{sep = ";"} only, three pieces that
+cannot be references of their own are joined to a neighbour, each on
+evidence in the two pieces alone (a cell is never rewritten as a whole):
+an author alone (\verb{Kim J.}, \verb{van der Berg A.}) to the reference after it
+when that one ends as Scopus ends (\verb{, (2001)}); the volume and pages of a
+Vancouver reference cut at its \verb{;} (\verb{Lee A. Title. J. 2001 Jan;1(2):1-9.},
+a colon and a page needed: \code{1984.} is not); and the rest of a title holding
+\verb{;} (\verb{Smith J., Research; a history, J X, 1, (2020)}), when it ends as
+Scopus ends, opens with no author, and the piece before opens with authors
+with stops and does not end with its year (a piece before that holds a year
+in brackets takes only a rest in lower case). Every other piece is a
+reference; a list joined with another \code{sep} is cut as written.
 
-The authors of a reference are the names at its start, each between
-commas, written as Scopus writes them: family name, then initials with
-or without stops (\verb{HODGES C.}, \verb{DE MIRANDA D.M.}, \verb{MCLEOD P}). The first
-piece that is not such a name ends them; \verb{ET AL.} is not a name. A
-reference without authors (an organisation, a report) names none. A
-name is counted in capitals with its signs as spaces (\verb{LOPEZ PERNAS S}),
-as bibliometrix writes it. Initials are what tell two authors of one
-family name apart: two authors with the same family name and initials
-are one name, and a name written twice in one reference (two such
-authors) counts twice, as in bibliometrix.
+Two pieces are one work when they differ only in capitals, spacing, the
+typographic forms of quotes and apostrophes (curly or straight) or of
+dashes (en, em or hyphen); a piece that is a work identifier alone is
+known by the identifier (\verb{https://openalex.org/W123} and \code{W123} are one
+work, \code{PMID: 12} and \verb{pmid 12} too). The table shows the spelling written
+most often. Any other difference makes two works: \code{\link[=clean_references]{clean_references()}}
+comes first when that matters.
 
-\code{authors = "all"} (default) counts every author of a reference, which is
-what bibliometrix counts for Scopus data; \code{"first"} counts the first
-author alone, which is what bibliometrix counts for Web of Science data,
-whose references name only the first author.
+A piece names no work, and is left out of every count with a message,
+when it has no letter, or no comma unless it is a free-text reference
+(APA or Vancouver: a year the reference parser reads and a word of three
+letters) or a work identifier (OpenAlex, Lens, Dimensions, a PubMed ID
+with its \code{PMID}): a year alone (\code{(2017)}, which Scopus writes for a
+reference it could not read), the end of a DOI cut at its \verb{;} (\code{2-Q}),
+\verb{NO TITLE CAPTURED}, a bare number. bibliometrix keeps only the pieces
+with a comma (and of some length); the counts of the pieces both keep
+are the same.
 
-The year and the DOI of a reference are read from its text: the year is
-the last four-digit year in brackets, as Scopus writes it.
+\strong{What is counted.} \code{citations} counts appearances, as bibliometrix does:
+a paper that lists one work twice counts twice. \code{papers} counts the
+citing papers, each once. \code{percent_papers} is their share of the papers
+with at least one reference piece (in \code{span}): a paper whose only pieces
+name no work (\code{(2017)}) has references and counts in the denominator, as
+it counts in the message about papers without references. So `citations= papersandpercent_papers <= 100` on every row.
+
+\strong{Authors.} The authors of a reference are the names at its start, each
+between commas: a family name, then initials with or without stops
+(\verb{HODGES C.}, \verb{DE MIRANDA D.M.}, \verb{MCLEOD P}, \verb{TIJSSEN RJW}), or the older
+Scopus form \verb{ABBASI, A.}; in a Vancouver reference, the names before the
+first stop (\verb{Ajzen I, Fishbein M. Title.}). The first piece that is not
+such a name ends them; \verb{ET AL.} is not a name. A family part longer than
+four words, or one with a word in lower case that is not a particle
+(\code{de}, \code{van}, \code{von}, ...) in a reference written in both cases, is a
+title, not a name. The authors also end where the title begins. When the
+names run up to the first number of a reference, its title and source were
+read as names: a reference with a volume, an issue or pages has a title and
+a source before them, so its authors are then the pieces at least three
+before the first number (two before a year in brackets, one before a bare
+Web of Science year), and one at least. \verb{Smith AB, Health Education UK, Journal A, 1, (2001)} names one author. A piece past that point whose
+initials have stops is still an author (\verb{Dawson S., Siemens G., (2019)}
+names two), and names that end before a piece that is no name (the title)
+are all kept (\verb{Smith A.B., Lee C, A study, Journal A, 1, (2001)} names
+two). A dotless name with no title or source after it (\verb{Smith J, Lee K, 1, (2001)}) loses its last authors this way.
+A reference without authors (an organisation, a manual) names none and a
+message counts them.
+
+A name is counted in capitals: the family name with its signs as spaces,
+then each initial a letter of its own (\verb{LOPEZ PERNAS S}, \verb{SMITH A B}), so
+\verb{Smith A.B.}, \verb{SMITH A. B.} and \verb{Smith AB} are one name. Two authors
+with the same family name and initials are one name, and a name written
+twice in one reference counts twice, as in bibliometrix (which writes
+\verb{SMITH A B} for \verb{SMITH A.B.} but keeps \verb{SMITH AB} as written, a second
+name).
+
+\code{authors = "all"} (default) counts every author of a reference
+(all-author counting); \code{"first"} counts the first author alone
+(first-author counting), which is all a Web of Science reference names.
+The two can rank authors differently (Persson, 2001; Zhao, 2006).
+
+\strong{Sources.} The source of a reference is read from its text: in the
+current Scopus form the part before the volume or the pages (\code{pp.} in any
+case), in the older Scopus and the Web of Science forms the part after
+the year, in the Vancouver form the part before the year. A current
+Scopus reference with no volume and no pages (\verb{Smith J., A title, Journal of Learning Analytics, (2025)}) names its source in the part before its
+year when it is written as title, source and year after its authors, and
+that part is a source another reference names with its numbers; otherwise
+the part may be the end of a title or a publisher (\verb{Jones A., Handbook, lessons from, Journal X, (2001)}), and the reference names no source. An
+online-first article alone in the data, or whose title holds a comma, is
+read without its source. A source read with no letter (\code{123}) is no
+source. Sources are one when their letters and digits agree, \code{&} read as
+\code{and}, a leading \code{The} left out. A reference that names no source that
+can be read (a book, a report) is left out and counted in a message.
+\code{references} counts the distinct works of a source.
+
+\strong{Order and rank.} Rows are sorted by \code{citations}, then \code{papers}, then
+by name, so the order does not depend on the order of the papers.
+\code{rank} is the competition rank of \code{citations}: tied rows share the best
+rank and the next rank skips (1, 1, 3).
+
+The year and the DOI of a work (\code{field = "article"}) are read from its
+text by the package's reference parser: the year is the last year in
+brackets for Scopus, the second piece for Web of Science, the year in
+brackets for APA and the year before the volume for Vancouver; a DOI
+ends before the signs that follow it and before a \verb{)} it did not open.
 }
 \section{Errors}{
 
-Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{n} or \code{sep}, when
-\code{CR} is absent or holds no reference, or when no reference names an
-author.
+Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{field}, \code{authors},
+\code{n}, \code{sep}, \code{span} or \code{remove}; for \code{authors = "first"} with a field
+other than \code{"author"}; when \code{data} has no column \code{references} or it holds
+no reference; when no reference names an author (\code{field = "author"}) or a
+source that can be read (\code{field = "source"}); and when \code{remove} leaves
+nothing.
+}
+
+\section{Known limits}{
+
+The reading of a reference list rests on its text; on unusual inputs:
+\itemize{
+\item An author-shaped title alone before a reference that ends with its
+year is read as Scopus's newer author list and joined to it: \verb{Plan A.; Lee A., Work, J, 1, (2001)} is one reference.
+\item A Vancouver year followed by a number, a colon and a page in an
+unrelated entry is read as its volume and pages: \verb{Committee. Guidance. 2001;2003:12 World health report (2003)} is one reference.
+\item The rest of a title holding \verb{;} is recognised by its end (\verb{, (2020)}) and
+its first letter: \verb{Smith J., Undated report; World Health Organization, Global guidance, (2020)} is joined into one reference; \verb{Smith J., Research (2018); A History, J X, 1, (2020)} stays two; a title holding
+two \verb{;} (\verb{Smith J., Research; Phase I; a history, J X, 1, (2020)}) is
+three pieces.
+\item Name-shaped titles and sources with stops can be read as authors, and a
+dotless second author with nothing after it can be lost:
+\verb{Smith J., Plan A., Journal B., 1, (2001)} names SMITH J, PLAN A and
+JOURNAL B; \verb{Smith J., Lee C, (2001)} names SMITH J alone; in \verb{Smith AB, Health Education UK, a comparative report, Journal A, 1, (2001)} HEALTH
+EDUCATION U K is read as an author.
+\item A journal article written without volume or pages is given its journal
+only when another reference of the data names that journal with its
+numbers: \verb{Smith J., A title, Journal of Learning Analytics, (2025)} alone
+names no source.
+}
+}
+
+\section{Status}{
+
+\strong{Experimental.} Under review: its arguments, columns and results may
+change without notice. Do not rely on it in published work yet.
 }
 
 \examples{
+# The second paper writes the first work in capitals: it is still one work.
 papers <- data.frame(
-  CR = c("TEDRE M., SAQR M., COMPUTING EDUCATION, ACM, PP. 1-9, (2020)",
-         "TEDRE M., SAQR M., COMPUTING EDUCATION, ACM, PP. 1-9, (2020); SAQR M., NETWORKS, PLOS ONE, 5, (2019)"),
-  PY = c(2022, 2023)
+  year = c(2022, 2023, 2024),
+  references = c(
+    "Tedre M., Saqr M., Computing education, Computers & Education, 12, pp. 1-9, (2020)",
+    paste("TEDRE M., SAQR M., COMPUTING EDUCATION, COMPUTERS & EDUCATION, 12, PP. 1-9, (2020)",
+          "Saqr M., Networks, PLOS ONE, 5, (2019)", sep = "; "),
+    paste("Tedre M., Saqr M., Computing education, Computers & Education, 12, pp. 1-9, (2020)",
+          "Saqr M., Networks, PLOS ONE, 5, (2019)", sep = "; ")
+  )
 )
 cited_references(papers)
 cited_references(papers, field = "author")
 cited_references(papers, field = "author", authors = "first")
+cited_references(papers, field = "source")
 }
 \references{
 Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
 comprehensive science mapping analysis. \emph{Journal of Informetrics}, 11(4),
 959-975. \doi{10.1016/j.joi.2017.08.007}
+
+Garfield, E. (1955). Citation indexes for science: A new dimension in
+documentation through association of ideas. \emph{Science}, 122(3159),
+108-111. \doi{10.1126/science.122.3159.108}
+
+Garfield, E. (1972). Citation analysis as a tool in journal evaluation.
+\emph{Science}, 178(4060), 471-479. \doi{10.1126/science.178.4060.471}
+
+Persson, O. (2001). All author citations versus first author citations.
+\emph{Scientometrics}, 50(2), 339-344. \doi{10.1023/A:1010534009428}
+
+Zhao, D. (2006). Towards all-author co-citation analysis. \emph{Information
+Processing & Management}, 42(6), 1578-1591.
+\doi{10.1016/j.ipm.2006.03.022}
 }
 \seealso{
 \code{\link[=list_references]{list_references()}}, \code{\link[=clean_references]{clean_references()}}, \code{\link[=reference_years]{reference_years()}}

@@ -14,61 +14,110 @@ reference_turnover(
 )
 }
 \arguments{
-\item{data}{A bibliography, or the table of \code{\link[=reference_table]{reference_table()}}, which
-is read once for every \code{reference_} function.}
+\item{data}{A bibliography with one row per paper (tidy columns
+\code{references} and \code{year}, or bibliometrix's \code{CR} and \code{PY}), or the table
+of \code{\link[=reference_table]{reference_table()}}, which is read once for every \code{reference_}
+function.}
 
 \item{window}{How many years before and after count as "before" and
 "later". Default \code{NULL}: all of them.}
 
 \item{top}{How many of the most cited works of a year enter
-\code{top_rank_correlation}. Default 50.}
+\code{top_rank_correlation}. Default 50; at least 3 (with two works rho is
+1, -1 or undefined).}
 
-\item{identity}{How a cited work is known: \code{"work"} (default), by its
-first author's family name, its year and its first page (without a
-page, the start of its title); \code{"text"}, by its whole text.}
+\item{identity}{How a cited work is known: \code{"work"} (default) or
+\code{"text"}; see \code{\link[=reference_table]{reference_table()}}. A table of \code{\link[=reference_table]{reference_table()}}
+keeps the identity it was read with.}
 
-\item{sep}{The separator inside a field. Default \code{";"}.}
+\item{sep}{The separator between the references of a paper. Default
+\code{";"}.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{The citing years to keep, such as \code{c(1990, 2025)}; \code{NA}
+leaves an end open. Default \code{NULL}: every year.}
 }
 \value{
 A \code{scientometrics_result}, a list of data frames. \code{x$turnover}: one
-row per citing year: \code{year}, \code{works} (distinct cited works),
-\code{newcomers}, \code{transients}, \code{terminators}, \code{continuants} and their
-\code{percent_} shares of \code{works}, \code{retention}, \code{jaccard},
-\code{top_rank_correlation}.
+row per citing year with a named work:
+\itemize{
+\item \code{year}: the citing year;
+\item \code{works}: the distinct works cited that year;
+\item \code{newcomers}, \code{transients}, \code{terminators}, \code{continuants}: how many of
+those works fall in each class (\code{NA} where the classes cannot be told
+apart; the four sum to \code{works} otherwise);
+\item \code{percent_newcomers}, \code{percent_transients}, \code{percent_terminators},
+\code{percent_continuants}: the same as percents of \code{works};
+\item \code{retention}: percent of the previous year's works cited again;
+\item \code{jaccard}: the overlap with the previous year, 0 to 1;
+\item \code{top_rank_correlation}: Spearman's rho with the next year, -1 to 1.
+}
 }
 \description{
 How the set of works a corpus cites changes from one citing year to the
 next: the works cited for the first time, cited in one year only, cited
 for the last time, and cited before and after; how much of a year's
-cited works the next year cites again; and how stable the most cited
-works are.
+cited works the next year cites again; and how stable the ranking of the
+most cited works is.
 }
 \details{
-A cited work is in four classes in each citing year, as authors are in
-\code{\link[=author_turnover]{author_turnover()}} (Price and Gursey, 1975): \code{newcomers}, cited that
-year for the first time and again later; \code{transients}, cited that year
-and in no other; \code{terminators}, cited before and for the last time that
-year; \code{continuants}, cited before and again later. This transfers to
-references a method defined for authors: no published work applies it
-to cited works. The first and the last citing year cannot tell the
-classes apart and are \code{NA}; with \code{window}, "before" and "later" reach
-that many years only.
+Each cited work falls, in each citing year in which it is cited, in one of
+four classes, as authors do in \code{\link[=author_turnover]{author_turnover()}}:
 \itemize{
-\item \code{retention} is the share of the previous year's distinct cited works
-that are cited again this year (the successive knowledge inheritance of
-Zhou, Dong and Xia, 2023).
-\item \code{jaccard} is the overlap of the two years' sets of cited works (the
-stability index of Small, 1977, here over all works, not a core).
-\item \code{top_rank_correlation} is the Spearman correlation of the citation
-counts, in this year and the next, of the \code{top} works most cited this
-year (Chu and Evans, 2021).
+\item \code{newcomers}: cited that year for the first time, and again later;
+\item \code{transients}: cited that year and in no other;
+\item \code{terminators}: cited before, and that year for the last time;
+\item \code{continuants}: cited before and again later.
 }
+
+"First", "last", "before" and "later" are within the years the data
+covers (and within \code{window}). The four classes are this package's own,
+inspired by the author demography of Price and Gursey (1975) and not a
+copy of it. Price and Gursey tell strong from weak continuants and
+count as continuants authors who did not publish in a year; in their
+refined model transients are counted apart, recruits are those who join
+the continuing population and terminators those who leave it, while
+their broader flows of births and deaths overlap through the transients
+(a transient is born and dies in one year). The four classes here are
+exclusive and rest only on the years in which a work is seen cited. And
+they are transferred from authors to cited works, which no published
+work does.
+
+The years covered run from the first to the last citing year with a
+reference (named or not): the classes are counted on what was seen in
+them, and a year inside them with no named work is read as a year in
+which no work was cited, not as a year unseen. The first and the last
+year cannot tell the classes apart (nothing is seen before or after
+them), so their counts are \code{NA}. With \code{window} \eqn{w}, "before" and
+"later" reach \eqn{w} years only, and the first and last \eqn{w} years
+of the data are \code{NA} (whatever years hold named works).
+
+With \eqn{R_t} the set of works cited in year \eqn{t}:
+\itemize{
+\item \code{retention} \eqn{= 100 \cdot |R_{t-1} \cap R_t| / |R_{t-1}|}: the share
+of the previous year's works cited again (successive knowledge
+inheritance, Zhou, Dong and Xia, 2023, whose denominator is the prior
+year).
+\item \code{jaccard} \eqn{= |R_{t-1} \cap R_t| / |R_{t-1} \cup R_t|}: the overlap
+of the two years (the stability of Small, 1977, here over all cited
+works, not a cluster).
+\item \code{top_rank_correlation}: the Spearman correlation between the citation
+counts in year \eqn{t} and in year \eqn{t+1} of the \code{top} works most
+cited in \eqn{t} (a work not cited in \eqn{t+1} counts 0), ranked
+among those \code{top} works only, ties sharing the average rank. Chu and
+Evans (2021) compare the top 50 of a year with the next year by
+Spearman's rho; how they treat ties at the cut-off and works not cited
+in the next year is not stated, so these are choices of this package:
+works tied at the cut-off enter in the order of their keys (another
+choice among them can change rho, or whether it is defined at all; a
+message names every year with a next year whose cut-off splits a tie), and a work not cited in the next year counts 0. \code{NA} with
+fewer than three works, or when either count is constant.
+}
+
+The three year-to-year measures compare adjacent calendar years only,
+never a year further away. \code{retention} and \code{jaccard} of a year whose
+previous calendar year names no work are \code{NA}; \code{top_rank_correlation} of
+a year whose next calendar year names no work is \code{NA}. A message names
+the years of each kind.
 
 All of these depend on the size of the citing literature: a larger year
 cites more works and retains more of them (Zhou and colleagues show it).
@@ -77,32 +126,45 @@ transients: clean the references first (\code{\link[=clean_references]{clean_ref
 }
 \section{Errors}{
 
-Raises \code{scientometrics_bad_input} for a bad argument or when no paper has
-a reference.
+Raises \code{scientometrics_bad_input} for a bad argument (\code{top} below 3),
+when \code{data} has no column of references or of years, when a year is
+infinite or not a whole number, or when no reference names a work.
+}
+
+\section{Status}{
+
+\strong{Experimental.} Under review: its arguments, columns and results may
+change without notice. Do not rely on it in published work yet.
 }
 
 \examples{
 papers <- data.frame(
-  CR = c("Lee A., T1, J, 1, pp. 1-9, (2001)", "Lee A., T1, J, 1, pp. 1-9, (2001); Kim J., T2, J, 2, pp. 3-4, (2005)",
-         "Kim J., T2, J, 2, pp. 3-4, (2005)", "Park S., T3, J, 3, pp. 5-6, (2008)"),
-  PY = 2010:2013
+  references = c("Lee A., T1, J, 1, pp. 1-9, (2001)",
+                 "Lee A., T1, J, 1, pp. 1-9, (2001); Kim J., T2, J, 2, pp. 3-4, (2005)",
+                 "Kim J., T2, J, 2, pp. 3-4, (2005)", "Park S., T3, J, 3, pp. 5-6, (2008)"),
+  year = 2010:2013
 )
-reference_turnover(papers)
+# 2011: Kim is a newcomer (cited again in 2012), Lee a terminator (cited in 2010, not after 2011).
+reference_turnover(papers)$turnover
 }
 \references{
+Chu, J. S. G., & Evans, J. A. (2021). Slowed canonical progress in large
+fields of science. \emph{Proceedings of the National Academy of Sciences},
+118(41), e2021636118. \doi{10.1073/pnas.2021636118}
+
 Price, D. de S., & Gursey, S. (1975). Studies in scientometrics I:
 Transience and continuance in scientific authorship. \emph{Ciencia da
 Informacao}, 4(1), 27-40.
+
+Small, H. (1977). A co-citation model of a scientific specialty: A
+longitudinal study of collagen research. \emph{Social Studies of Science},
+7(2), 139-166. \doi{10.1177/030631277700700202}
 
 Zhou, H., Dong, K., & Xia, Y. (2023). Knowledge inheritance in
 disciplines: Quantifying the successive and distant reuse of references.
 \emph{Journal of the Association for Information Science and Technology},
 74(13), 1515-1531. \doi{10.1002/asi.24833}
-
-Chu, J. S. G., & Evans, J. A. (2021). Slowed canonical progress in large
-fields of science. \emph{Proceedings of the National Academy of Sciences},
-118(41), e2021636118. \doi{10.1073/pnas.2021636118}
 }
 \seealso{
-\code{\link[=reference_survival]{reference_survival()}}, \code{\link[=author_turnover]{author_turnover()}}
+\code{\link[=reference_table]{reference_table()}}, \code{\link[=reference_survival]{reference_survival()}}, \code{\link[=author_turnover]{author_turnover()}}
 }

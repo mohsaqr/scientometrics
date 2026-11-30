@@ -46,7 +46,7 @@ test_that("read_data() reads a Scopus CSV export, keeps every column and derives
 })
 
 test_that("a repeated record is kept, said, and listed on request", {
-  expect_message(papers <- read_data(write_csv()), "3 records, 17 columns; 1 records repeat the record ID of another")
+  expect_message(papers <- read_data(write_csv()), "3 records \\([0-9]{4}-[0-9]{4}\\), 17 columns, [0-9]+ \\([0-9.]+%\\) with references; 1 records repeat the record ID of another")
   pairs <- duplicates(papers)
   expect_identical(c(pairs$id, pairs$other_id), c("P00001", "P00003"))
 })
@@ -131,9 +131,9 @@ test_that("files are read alike one at a time and side by side, and say what the
   skip_on_os("windows")
   expect_identical(read_quietly(files, cores = 2), alone)
   said <- testthat::capture_messages(read_data(files, cores = 2))
-  # One line for each file, and the sentence that is the same for every file once.
-  expect_equal(sum(grepl("records, [0-9]+ columns", said)), 3L)
-  expect_equal(sum(grepl("every author is written under the full name", said)), 1L)
+  # One line for each file: records, years, columns and references.
+  expect_equal(sum(grepl("records \\([0-9]{4}-[0-9]{4}\\), [0-9]+ columns, [0-9,]+ \\([0-9.]+%\\) with references", said)), 3L)
+  expect_equal(sum(grepl("every author is written under the full name", said)), 0L)
   expect_error(read_data(files, cores = 0), class = "scientometrics_bad_input")
 })
 

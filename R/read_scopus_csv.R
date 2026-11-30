@@ -85,28 +85,19 @@
   # The names as written in full; Scopus puts each author's identifier after the
   # name, which is kept in `author_ids` and in `authors_raw`.
   papers$authors <- .bb_plain_names(.bb_full_names(gsub("[[:space:]]*\\([0-9]+\\)", "", have("authors_raw"))))
-  message("read_data: every author is written under the full name, given names first, without special characters; the names as exported are in `authors_raw`")
   papers$file <- basename(file)
   # One reference between two "; ", the authors inside a reference joined by ",": see .rf_scopus_repair().
-  repaired <- 0L
-  if ("references" %in% names(papers)) {
-    fixed <- .rf_scopus_repair(papers$references)
-    papers$references <- fixed$references
-    repaired <- fixed$repaired
-  }
+  if ("references" %in% names(papers)) papers$references <- .rf_scopus_repair(papers$references)$references
   repeated <- sum(duplicated(papers$source_id) & !is.na(papers$source_id))
   order <- c("title", "year", "journal", "type", "authors", "authors_short", "author_ids", "keywords",
              "keywords_plus", "addresses", "authors_with_addresses", "correspondence", "references",
              "cited_by_count", "open_access", "doi", "abstract")
   papers <- papers[c(intersect(order, names(papers)), setdiff(names(papers), order))]
   papers <- papers[setdiff(names(papers), drop)]
-  message(sprintf("read_data: %s: %s records, %d columns%s%s%s%s", basename(file), format(nrow(papers), big.mark = ","),
-                  fields,
+  message(sprintf("read_data: %s: %s%s%s", basename(file), .rd_summary(papers, fields, "columns"),
                   if (unread > 0L) sprintf("; %d years not a number, kept in year_raw", unread) else "",
                   if (repeated > 0L) sprintf("; %s records repeat the record ID of another (kept; duplicates() lists them)",
-                                            format(repeated, big.mark = ",")) else "",
-                  if (sum(mangled) > 0L) sprintf("; %d values with \"& amp;\" written \"&\"", sum(mangled)) else "",
-                  if (repaired > 0L) sprintf("; in %s reference lists the authors of a reference were separated by \";\" and are now by \",\"", format(repaired, big.mark = ",")) else ""))
+                                            format(repeated, big.mark = ",")) else ""))
   papers
 }
 
@@ -116,13 +107,16 @@
 .sc_author_countries <- function(papers, is_country, sep = ";") {
   stated <- strsplit(as.character(papers$authors_with_addresses), sep, fixed = TRUE)
   paper <- rep.int(seq_along(stated), lengths(stated))
-  piece <- trimws(unlist(stated, use.names = FALSE))
+  # A generational suffix stands after the name's first comma ("Boothe M., Jr., New York University, ...");
+  # it is dropped on both sides, or the name before the comma never meets the author list's "Boothe M., Jr.".
+  suffix <- ",\\s*(Jr|Sr|II|III|IV)\\.?(?=\\s*(,|$))"
+  piece <- trimws(sub(suffix, "", unlist(stated, use.names = FALSE), perl = TRUE))
   name <- trimws(sub(",.*$", "", piece, perl = TRUE))
   ending <- .sc_last_part(piece)
   country <- ifelse(is_country(ending), ending, NA_character_)
   listed <- strsplit(as.character(papers$authors_short), sep, fixed = TRUE)
   author_paper <- rep.int(seq_along(listed), lengths(listed))
-  author <- trimws(unlist(listed, use.names = FALSE))
+  author <- trimws(sub(suffix, "", unlist(listed, use.names = FALSE), perl = TRUE))
   key <- paste(author_paper, toupper(author))
   # Every stated country of an author, each once, in the order written.
   usable <- !is.na(country) & !duplicated(paste(paper, toupper(name), toupper(country)))

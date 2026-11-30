@@ -1,0 +1,175 @@
+{
+ "status": "ok",
+ "message-type": "work-list",
+ "message-version": "1.0.0",
+ "message": {
+  "total-results": 2,
+  "items": [
+   {
+    "DOI": "10.1016/j.iheduc.2017.02.001",
+    "type": "journal-article",
+    "title": [
+     "Learning analytics to unveil learning strategies in a flipped classroom"
+    ],
+    "container-title": [
+     "The Internet and Higher Education"
+    ],
+    "short-container-title": [
+     "The Internet and Higher Education"
+    ],
+    "volume": "33",
+    "page": "74-85",
+    "publisher": "Elsevier BV",
+    "ISSN": [
+     "1096-7516"
+    ],
+    "language": "en",
+    "URL": "https://doi.org/10.1016/j.iheduc.2017.02.001",
+    "is-referenced-by-count": 250,
+    "references-count": 3,
+    "published-print": {
+     "date-parts": [
+      [
+       2017,
+       4
+      ]
+     ]
+    },
+    "issued": {
+     "date-parts": [
+      [
+       2017,
+       4
+      ]
+     ]
+    },
+    "author": [
+     {
+      "given": "Jelena",
+      "family": "Jovanović",
+      "sequence": "first",
+      "affiliation": [
+       {
+        "name": "University of Belgrade, Serbia"
+       }
+      ]
+     },
+     {
+      "given": "Dragan",
+      "family": "Gašević",
+      "sequence": "additional",
+      "ORCID": "http://orcid.org/0000-0001-9265-1908",
+      "affiliation": [
+       {
+        "name": "University of Edinburgh, UK"
+       }
+      ]
+     }
+    ],
+    "subject": [
+     "Education",
+     "Computer Science Applications"
+    ],
+    "abstract": "<jats:p>This study examined learning strategies in a flipped classroom.</jats:p>",
+    "reference": [
+     {
+      "key": "10.1016/j.iheduc.2017.02.001_bib1",
+      "DOI": "10.1016/j.chb.2016.02.025",
+      "doi-asserted-by": "crossref",
+      "author": "Siadaty",
+      "year": "2016",
+      "journal-title": "Computers in Human Behavior",
+      "volume": "59",
+      "first-page": "469"
+     },
+     {
+      "key": "10.1016/j.iheduc.2017.02.001_bib2",
+      "unstructured": "Winne, P. H., & Hadwin, A. F. (1998). Studying as self-regulated learning. In Metacognition in educational theory and practice (pp. 277-304). Erlbaum."
+     },
+     {
+      "key": "10.1016/j.iheduc.2017.02.001_bib3",
+      "DOI": "10.18637/jss.v040.i04",
+      "doi-asserted-by": "publisher"
+     }
+    ]
+   },
+   {
+    "DOI": "10.1016/j.compedu.2021.104325",
+    "type": "journal-article",
+    "title": [
+     "The longitudinal trajectories of online engagement over a full program"
+    ],
+    "container-title": [
+     "Computers & Education"
+    ],
+    "volume": "175",
+    "page": "104325",
+    "article-number": "104325",
+    "publisher": "Elsevier BV",
+    "ISSN": [
+     "0360-1315"
+    ],
+    "is-referenced-by-count": 41,
+    "references-count": 2,
+    "published-online": {
+     "date-parts": [
+      [
+       2021,
+       8,
+       12
+      ]
+     ]
+    },
+    "issued": {
+     "date-parts": [
+      [
+       2021,
+       12
+      ]
+     ]
+    },
+    "author": [
+     {
+      "given": "Mohammed",
+      "family": "Saqr",
+      "sequence": "first",
+      "affiliation": []
+     },
+     {
+      "given": "Sonsoles",
+      "family": "López-Pernas",
+      "sequence": "additional",
+      "affiliation": []
+     }
+    ],
+    "funder": [
+     {
+      "name": "Academy of Finland",
+      "award": [
+       "350560"
+      ]
+     }
+    ],
+    "reference": [
+     {
+      "key": "b1",
+      "author": "Jovanović",
+      "year": "2017",
+      "journal-title": "Internet High. Educ.",
+      "volume": "33",
+      "first-page": "74"
+     },
+     {
+      "key": "b2",
+      "DOI": "10.1016/j.chb.2016.02.025",
+      "author": "Siadaty",
+      "year": "2016",
+      "journal-title": "Comput. Hum. Behav.",
+      "volume": "59",
+      "first-page": "469"
+     }
+    ]
+   }
+  ]
+ }
+}

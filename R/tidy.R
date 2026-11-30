@@ -81,46 +81,64 @@ as_bibliometrix <- function(data) {
 #' Read bibliographic files into a tidy bibliography
 #'
 #' @description
-#' Reads a file, several files or a folder of exports and returns the tidy
-#' shape of [as_tidy()]: one row per paper, plain columns, an `id` for
-#' every paper. Nothing the export holds is thrown away.
+#' Reads a file, several files or a folder of exports of Scopus, Web of
+#' Science, Dimensions, Lens, OpenAlex, PubMed, the Cochrane Library or
+#' Crossref, and returns the tidy shape of [as_tidy()]: one row per paper,
+#' plain columns, an `id` for every paper. Nothing the export holds is
+#' thrown away. [read_formats()] lists every format read.
 #'
 #' @details
-#' A Scopus BibTeX export is read here and only copied: every record and
-#' every field is kept, under a tidy name and as it is written. Nothing is
-#' worked out and nothing is assumed.
+#' Every export is read by a reader of this package, which copies: every
+#' record and every field is kept, under a tidy name and as it is written.
+#' What a reader works out is said in a message, and the field as exported
+#' is kept beside it:
 #'
-#' * `authors` are the names as written, the BibTeX `and` between them
-#'   written `;`; the field itself is kept as `authors_raw`.
-#' * `cited_by_count` and `open_access` are read out of `note`, where Scopus
-#'   states them; `note` is kept. A note without a count leaves the count
-#'   missing.
-#' * `year` is a number; a year that is not one is left missing, counted in
-#'   the message and kept in `year_raw`.
-#' * A field written twice in a record keeps both values.
-#' * `file` names the file a record came from, `export_date` the date in
-#'   its header, `source_id` the record's key and `entry_type` its BibTeX
-#'   type.
+#' * `authors` are the full names, given names first, without special
+#'   characters; the names as exported are in `authors_raw`, the names with
+#'   initials (where the export gives them) in `authors_short`.
+#' * `year` and `cited_by_count` are numbers; a year that is not a number,
+#'   or a date, is kept as written in `year_raw`.
+#' * Where the export states which author is at which address (Scopus CSV,
+#'   Web of Science C1, PubMed, Dimensions raw affiliations), the pairs are
+#'   in `authors_with_addresses`, in the form [extract_countries()] reads;
+#'   `addresses` lists each address once.
+#' * `file` names the file a record came from, `database` the database and
+#'   `source_id` the database's key for the record.
 #'
-#' The reader gives no country, no institution and no judgement on repeated
-#' records: [extract_countries()], [clean_institutions()] and
-#' [duplicates()] do that on request and report what they did.
+#' The fields of the Web of Science tags are named as follows: `authors_short`
+#' (AU), `authors_raw` (AF), `addresses_raw` (C1 as written), `affiliations`
+#' (C3), `correspondence` (RP), `emails` (EM), `researcher_ids` (RI),
+#' `orcids` (OI), `funding_details` (FU), `funding_texts` (FX),
+#' `categories` (WC), `research_areas` (SC), `cited_by_count` (TC),
+#' `cited_by_count_all` (Z9), `journal_short` (JI), `journal_j9` (J9),
+#' `keywords` (DE), `keywords_plus` (ID), `source_id` (UT); every other tag
+#' has its own name (see the reference of [read_formats()]).
 #'
-#' A Scopus CSV export is read here too, and is the richer of the two: it
-#' states the author identifiers (`author_ids`), which author is at which
-#' address (`authors_with_addresses`), the references and the funding. Every
-#' column is kept; `authors` are the full names, `authors_short` the names
-#' with initials. Records that repeat a record ID are kept and counted.
+#' References are kept as the export writes them, one reference between
+#' two `"; "`. Dimensions and Crossref give the parts of a reference as
+#' fields; they are written as text in the Web of Science form (`FAMILY I,
+#' YEAR, SOURCE, Vvolume, Ppage, DOI doi`), which every reference verb
+#' reads, and the export's own is kept in `references_raw`. OpenAlex and
+#' Lens give the identifiers of the cited works, which [match_references()]
+#' matches to the papers of the data but which hold no year.
 #'
-#' Every other format is read by `bibnets::read_biblio()`, which keeps its
-#' standard fields only; a message says so.
+#' The Scopus readers repair the references whose authors Scopus separated
+#' with `";"`. A Scopus BibTeX export gives `cited_by_count` and
+#' `open_access` in `note`, which is kept.
+#'
+#' `format = "auto"` tells each file's format by its first lines. A file
+#' named in `path` that is no export read here is an error; in a folder,
+#' such a file (a zip archive, a note) is passed over and named in a
+#' message. A folder may hold the exports of several databases.
 #'
 #' @param path A file, several files, or a folder.
-#' @param format The format; `"auto"` (default) detects it. `"scopus_bibtex"`,
-#'   `"scopus_csv"`,
-#'   or one of the formats of `bibnets::read_biblio()`: `"scopus"`, `"wos"`,
-#'   `"wos_tab"`, `"bibtex"`, `"ris"`, `"dimensions"`, `"lens"`,
-#'   `"openalex_csv"`, `"generic"`.
+#' @param format The format; `"auto"` (default) detects it for each file.
+#'   One of `read_formats()$format`, such as `"wos_plaintext"`,
+#'   `"scopus_csv"` or `"pubmed_medline"`; the names bibnets uses
+#'   (`"scopus"`, `"wos"`, `"wos_tab"`, `"bibtex"`, `"ris"`,
+#'   `"dimensions"`, `"lens"`, `"openalex_csv"`) are read as the formats of
+#'   those names; `"generic"` reads a table of named columns through
+#'   `bibnets::read_biblio()`.
 #' @param cores How many files are read at the same time. Default 1. Reading
 #'   is the same whatever the number; on Windows it is always 1, with a
 #'   warning.
@@ -128,58 +146,68 @@ as_bibliometrix <- function(data) {
 #'   `"references"`: in a Scopus export the references are about two thirds
 #'   of the data, and a corpus that does not fit in memory with them may
 #'   fit without. Default `NULL`: every column is kept.
-#' @param ... Further arguments of `bibnets::read_biblio()`.
+#' @param ... Further arguments of `bibnets::read_biblio()`, for
+#'   `format = "generic"`.
 #'
 #' @return A base data frame, one row per record, as [as_tidy()] returns
-#'   it. The key each source gave its record is kept as `source_id`.
+#'   it: `id` first, then `title`, `year`, `journal`, `type`, `authors` and
+#'   the other fields the exports hold; a field one file lacks is `NA` for
+#'   its records.
 #'
 #' @section Errors:
-#' Raises `scientometrics_bad_input` for a path that holds no file or a file
-#' without a record; `scientometrics_missing_package` when a format needs
-#' bibnets and it is not installed.
+#' Raises `scientometrics_bad_input` for a path that holds no file, a file
+#' without a record, a file whose format cannot be told, or a `format` not
+#' read here; `scientometrics_missing_package` when a format needs a package
+#' that is not installed (readxl for Excel, jsonlite for JSON, xml2 for
+#' PubMed XML, bibnets for `"generic"`).
 #'
 #' @examples
-#' \dontrun{
-#' papers <- read_data("exports/")
-#' analysis(papers)
-#' }
-#' @seealso [as_tidy()]
+#' records <- system.file("extdata", "wos_records.txt", package = "scientometrics")
+#' papers <- read_data(records)
+#' papers
+#' read_formats()
+#' @seealso [read_formats()], [as_tidy()], [extract_countries()]
 #' @export
 read_data <- function(path, format = "auto", cores = 1, drop = NULL, ...) {
   if (!(is.character(path) && length(path) >= 1L && !anyNA(path))) .bad_input("`path` must name files or a folder")
   .bb_one_string(format, "format")
   .bb_whole(cores, "cores")
   if (!(is.null(drop) || (is.character(drop) && !anyNA(drop)))) .bad_input("`drop` must name columns, such as \"references\"")
+  if (format %in% names(.rd_aliases)) format <- .rd_aliases[[format]]
+  if (!format %in% c("auto", .rd_formats$format)) {
+    .bad_input(sprintf("`format` \"%s\" is not one read_data() reads; read_formats() lists them", format))
+  }
   # A folder gives its files; a folder inside it is not a file to read.
-  files <- unlist(lapply(path, \(one) {
-    if (!dir.exists(one)) return(one)
+  found <- lapply(path, \(one) {
+    if (!dir.exists(one)) return(data.frame(file = one, named = TRUE))
     inside <- list.files(one, full.names = TRUE)
-    inside[!dir.exists(inside)]
-  }))
+    inside <- inside[!dir.exists(inside)]
+    data.frame(file = inside, named = rep(FALSE, length(inside)))
+  })
+  found <- do.call(rbind, found)
+  files <- found$file
   if (length(files) == 0L || !all(file.exists(files))) {
     .bad_input(sprintf("no file at %s", paste(path, collapse = ", ")))
   }
-  ours <- if (format == "auto") vapply(files, .sc_is_scopus_bib, logical(1)) else {
-    rep(format == "scopus_bibtex", length(files))
+  formats <- if (format == "auto") vapply(files, .rd_detect, character(1), USE.NAMES = FALSE) else rep(format, length(files))
+  unknown <- is.na(formats)
+  if (any(unknown & found$named)) {
+    .bad_input(sprintf("the format of %s cannot be told; give `format` (read_formats() lists them)",
+                       paste(basename(files[unknown & found$named]), collapse = ", ")))
   }
-  ours_csv <- if (format == "auto") vapply(files, .sc_is_scopus_csv, logical(1)) else {
-    rep(format == "scopus_csv", length(files))
+  if (any(unknown)) {
+    message(sprintf("read_data: %d files in the folder are no export read here and are passed over: %s", sum(unknown),
+                    paste(basename(files[unknown]), collapse = ", ")))
+    files <- files[!unknown]
+    formats <- formats[!unknown]
+    if (length(files) == 0L) .bad_input(sprintf("no export read here in %s", paste(path, collapse = ", ")))
   }
   one_file <- \(i) {
-    if (ours[i]) {
-      papers <- .sc_tidy(.sc_parse(files[i]), files[i])
-      return(papers[setdiff(names(papers), drop)])
-    }
     # One file at a time has the cores to itself; files read side by side have one each.
-    if (ours_csv[i]) return(.sc_csv_tidy(files[i], drop, threads = if (cores > 1) 1L else 0L))
-    .bb_needs_package("bibnets", "read_data()")
-    other <- bibnets::read_biblio(files[i], format = format, ...)
-    message(sprintf("read_data: %s: %s records read by bibnets, which keeps its standard fields only",
-                    basename(files[i]), format(nrow(other), big.mark = ",")))
-    other$file <- basename(files[i])
-    # bibnets' records in the vocabulary of this package; the key of the source is kept as `source_id`,
-    # and the ids are given again once every file is read.
-    papers <- from_bibnets(other)
+    papers <- if (formats[i] == "scopus_csv") .sc_csv_tidy(files[i], drop, threads = if (cores > 1) 1L else 0L) else {
+      .rd_read(files[i], formats[i], ...)
+    }
+    # The ids are given again once every file is read.
     papers$id <- NULL
     papers[setdiff(names(papers), drop)]
   }
@@ -347,11 +375,11 @@ filter_years <- function(data, include = NULL, exclude = NULL) {
   if (!is.null(exclude)) kept <- kept & !(year %in% exclude)
   if (!any(kept)) .bad_input("no paper would remain")
   left <- table(ifelse(is.na(year[!kept]), "no year", format(year[!kept], trim = TRUE)))
-  message(sprintf("filter_years: %s of %s papers left out%s; %s remain", format(sum(!kept), big.mark = ","),
-                  format(length(kept), big.mark = ","),
-                  if (sum(!kept) > 0L) sprintf(" (%s)", paste(sprintf("%s: %s", names(left), format(as.integer(left), big.mark = ",", trim = TRUE)),
-                                                              collapse = ", ")) else "",
-                  format(sum(kept), big.mark = ",")))
+  message(sprintf("filter_years: %s of %s papers kept (%s), %s%s", format(sum(kept), big.mark = ","),
+                  format(length(kept), big.mark = ","), sprintf("%.1f%%", 100 * sum(kept) / length(kept)),
+                  paste(range(year[kept], na.rm = TRUE), collapse = "-"),
+                  if (sum(!kept) > 0L) sprintf("; left out: %s", paste(sprintf("%s (%s)", names(left),
+                                                format(as.integer(left), big.mark = ",", trim = TRUE)), collapse = ", ")) else ""))
   remaining <- papers[kept, , drop = FALSE]
   rownames(remaining) <- NULL
   remaining
@@ -386,12 +414,12 @@ filter_years <- function(data, include = NULL, exclude = NULL) {
   special <- !is.na(x) & grepl("[^ -~]", x)
   if (!any(special)) return(x)
   # Letters the transliteration of some systems does not know, written by hand.
-  by_hand <- c("ø" = "o", "Ø" = "O", "ł" = "l", "Ł" = "L", "đ" = "d", "Đ" = "D",
-               "ı" = "i", "ß" = "ss", "æ" = "ae", "Æ" = "AE", "œ" = "oe", "Œ" = "OE",
-               "þ" = "th", "Þ" = "Th", "ð" = "d", "Ð" = "D", "’" = "'", "‘" = "'",
-               "‐" = "-", "‑" = "-", "–" = "-", " " = " ", "­" = "",
-               "ǎ" = "a", "Ǎ" = "A", "ǐ" = "i", "Ǐ" = "I", "ǒ" = "o", "Ǒ" = "O",
-               "ǔ" = "u", "Ǔ" = "U", "ẽ" = "e", "Ẽ" = "E", "ḿ" = "m", "Ḿ" = "M")
+  by_hand <- c("\u00f8" = "o", "\u00d8" = "O", "\u0142" = "l", "\u0141" = "L", "\u0111" = "d", "\u0110" = "D",
+               "\u0131" = "i", "\u00df" = "ss", "\u00e6" = "ae", "\u00c6" = "AE", "\u0153" = "oe", "\u0152" = "OE",
+               "\u00fe" = "th", "\u00de" = "Th", "\u00f0" = "d", "\u00d0" = "D", "\u2019" = "'", "\u2018" = "'",
+               "\u2010" = "-", "\u2011" = "-", "\u2013" = "-", "\u00a0" = " ", "\u00ad" = "",
+               "\u01ce" = "a", "\u01cd" = "A", "\u01d0" = "i", "\u01cf" = "I", "\u01d2" = "o", "\u01d1" = "O",
+               "\u01d4" = "u", "\u01d3" = "U", "\u1ebd" = "e", "\u1ebc" = "E", "\u1e3f" = "m", "\u1e3e" = "M")
   written <- Reduce(\(text, letter) gsub(letter, by_hand[[letter]], text, fixed = TRUE), names(by_hand), x[special])
   # An accent written as a mark of its own after the letter goes, and the letter stays.
   written <- gsub("\\p{M}", "", written, perl = TRUE)

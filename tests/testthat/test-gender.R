@@ -217,3 +217,35 @@ test_that("the comparison by gender is drawn, and only where there is one", {
   expect_error(plot(calm(author_positions(compared_papers(), gender = "female")), type = "gender"),
                class = "scientometrics_bad_input")
 })
+
+# ---- Codex review 2026-11-30 ------------------------------------------------------------------------------------
+
+test_that("infer_gender() writes the genders with the separator of the authors, and the verbs read them back", {
+  # Codex review: with sep = "|" the genders were written "female; male", so gender_homophily(sep = "|") found no
+  # gender (every paper unassigned, and an error).
+  piped <- data.frame(AU = c("Maria Silva|John Smith", "John Smith|Anna Berg", "Anna Berg|Maria Silva"), PY = 2020)
+  written <- calm(infer_gender(piped, method = NULL, known = settled(), sep = "|"))
+  expect_identical(written$gender, c("female|male", "male|female", "female|female"))
+  # Three papers: some resamples hold no woman first author, which is warned about by class (tested elsewhere).
+  homophily <- withCallingHandlers(
+    calm(gender_homophily(written, sep = "|", within = NULL, permutations = 10, bootstrap = 10)),
+    scientometrics_boot_undefined = \(w) invokeRestart("muffleWarning"))
+  expect_equal(homophily$homophily$papers, rep(3, 3))
+  # The default ";" stays "; ".
+  expect_identical(with_gender()$gender[1], "female; male")
+})
+
+test_that("an author with two genders on different papers is said, and the first is used", {
+  edited <- data.frame(AU = c("A;B", "A;C"), gender = c("male;female", "female;male"), PY = 2020)
+  expect_message(.gd_map(edited, ";"), "1 author has different genders on different papers \\(first: A\\)")
+  expect_identical(unname(.gd_map(edited, ";")[["A"]]), "male")
+})
+
+test_that("a separator that occurs inside a gender label is refused, by infer_gender() and by the readers", {
+  # Codex re-review: sep = "a" was accepted and wrote "femaleamale", which no reader can split back.
+  odd <- data.frame(AU = c("Maria SilvaaJohn Smith"), PY = 2020)
+  expect_error(infer_gender(odd, method = NULL, known = settled(), sep = "a"), class = "scientometrics_bad_input")
+  expect_error(.gd_map(data.frame(AU = "XaY", gender = "femaleamale"), "a"), class = "scientometrics_bad_input")
+  expect_error(.gd_map(data.frame(AU = "XmY", gender = "female"), "m"), class = "scientometrics_bad_input")
+  expect_silent(.gd_sep("|"))
+})

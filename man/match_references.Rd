@@ -18,7 +18,7 @@ match_references(
 
 \item{by}{The rules, in the order they are tried: \code{"doi"}, \code{"title"} or
 both. Default \code{c("doi", "title")}. \code{by = "title"} is the rule of
-bibliometrix alone, with the three differences of the details.}
+bibliometrix alone, with the differences of the details.}
 
 \item{id}{The column that identifies the papers. Default \code{NULL}: the
 column \code{id} when the data has one, else \code{SR} (a bibliometrix data
@@ -68,24 +68,74 @@ compared by its first word, as bibliometrix compares it (\verb{VAN DER BERG}
 is \code{VAN}), read from the name as it is written: the first piece of the
 reference before a comma; on the paper, \verb{Family, Given}, \verb{Given Family}, or a name in capitals with up to four initials at its end
 (\verb{JOAQUIN JJB}, as bibliometrix writes it), a \code{JR} at the end set
-aside. A short, common title (\code{Editorial}) can match a reference to
-another work of the same author and year.
+aside.
 }
 
-Three choices differ from bibliometrix, each toward a match that is
-right: accents are folded (\verb{KONIG J.} is \verb{KONIG J} with its accent, which bibliometrix
-misses), a hyphen also ends the first word of a family name
-(\verb{DE-BOER H.} is \verb{DE BOER H}), and the title must be in the reference
-as whole words (bibliometrix accepts \code{PANDEMIC} inside \code{PANDEMICPROSPECTS}
-and \code{PERSPECTIVE} inside \code{PERSPECTIVES}). Text is compared in capitals,
-every sign a space.
+Five choices differ from bibliometrix, each toward a match that is
+right:
+\itemize{
+\item Accents are folded (\verb{KONIG J.} is \verb{KONIG J} with its accent, which
+bibliometrix misses), and a hyphen also ends the first word of a
+family name (\verb{DE-BOER H.} is \verb{DE BOER H}).
+\item The title must be in the reference as whole words (bibliometrix accepts
+\code{PANDEMIC} inside \code{PANDEMICPROSPECTS}).
+\item The title must lie in the title part of the reference: after its
+authors (as \code{\link[=cited_references]{cited_references()}} reads them) and before its first number
+(a volume, pages, a year), so a paper whose title is the cited author's
+name is not matched by the name. There it must be the reference's title,
+not a phrase inside a longer one: its words must be at least half the
+words of the piece it lies in, at one of the places it lies in (a piece
+ends at a comma, a stop or a bracket; a colon or a question mark does not
+end one). \code{Attention} is not the title of \verb{Smith J., Attention in classrooms, J X, (2001)} (one word of three), nor \verb{Learning analytics}
+that of \verb{Social learning analytics: Navigating the changing settings of higher education} (two of ten). The title is read as written first; only
+a reference that then matches no paper is read again without the words a
+database writes around a title: a year before it (\verb{2001 Attention}) and
+\verb{Conference Paper}, \verb{Conference or Workshop Item}, \verb{Journal Article},
+\verb{Book Chapter} or \code{Authors} after it (so \verb{Supporting Authors} is the
+title of \verb{Smith J., Supporting Authors, J X, 1, (2001)}). Other words
+around a title lower the share; a reference buried in them can be missed.
+\item DOIs are compared as whole tokens, a \verb{;} inside one included
+(\verb{10.1234/j;alpha} is not \verb{10.1234/j;beta}), both by the rule \code{"doi"} and
+as a guard of the title rule: a reference that states a DOI other than the
+paper's is another work, whatever its title. A DOI of the old Wiley form
+cut at its \verb{;} by the list (\code{...3.0.CO} for \verb{...3.0.CO;2-O}) names the
+paper whose DOI continues it, when exactly one paper's does.
+\item Of several papers a reference matches by title, it points to the one
+whose title is a whole piece of the title part (all its words); then to
+the one whose title comes first in it, as a title comes before a source
+(\verb{Smith J., Attention, Journal Studies, 1, (2001)} is \code{Attention}, in a
+source called \verb{Journal Studies}); then to the one whose title has most
+words (\verb{Kim J., Learning analytics dashboards in schools, J Z, (2010)}
+holds \verb{Learning analytics dashboards}, three words of five). Papers left
+level (two records of one work, two works with one title) each keep it,
+as in bibliometrix, and it is counted in \code{several_papers} and in the
+message; \code{\link[=disruption_index]{disruption_index()}} leaves such a reference out of its
+citation graph.
+}
 
-A reference that matches several papers points to each of them, as in
-bibliometrix, and is counted in \code{several_papers}; a reference that
-matches only its own paper is left out and counted in \code{own_paper}.
-Nothing else is left out, and nothing is merged: run
+Text is compared in capitals, every sign a space. A reference matched by
+DOI that names two papers (two records with one DOI) points to each.
+A reference that matches only its own paper is left out and counted in
+\code{own_paper}. Nothing else is left out, and nothing is merged: run
 \code{\link[=clean_references]{clean_references()}} first to make the spellings of a work one.
 }
+\section{Known limits}{
+
+\itemize{
+\item Two papers by one first author and year with one title (\code{Attention}
+and \code{Attention}) both receive a reference to that title: the matches
+name both, with \code{candidates = 2}, and the reference is counted in
+\code{several_papers}.
+\item A reference glued to the one before it by the database (two references
+in one piece, the first with its numbers) is matched only by the title
+of the first: the title of the second lies after a number.
+\item With \code{sep = ";"} a DOI holding \verb{;} is cut by the list itself, so a
+reference to \verb{10.1234/j;beta} reads as \code{10.1234/j} and names a paper
+whose DOI is \verb{10.1234/j;alpha} when it is the only one so continued: the
+conflict is no longer in the text.
+}
+}
+
 \section{Errors}{
 
 Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{by}, \code{id} or \code{sep},

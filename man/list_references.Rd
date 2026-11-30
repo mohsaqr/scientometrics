@@ -35,7 +35,8 @@ there is no \code{references} column or it is empty.
 \examples{
 papers <- data.frame(
   CR = c("TEDRE M., COMPUTING EDUCATION, ACM, PP. 1-9, (2020)",
-         "TEDRE M., COMPUTING EDUCATION, ACM, PP. 1-9, (2020); SAQR M., NETWORKS, PLOS ONE, 5, (2019)"),
+         paste("TEDRE M., COMPUTING EDUCATION, ACM, PP. 1-9, (2020);",
+               "SAQR M., NETWORKS, PLOS ONE, 5, (2019)")),
   PY = c(2022, 2023)
 )
 list_references(papers)

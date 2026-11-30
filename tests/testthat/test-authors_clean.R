@@ -199,8 +199,8 @@ test_that("decided merges join Scopus IDs, transitively, without asking OpenAlex
   sheet <- tempfile(fileext = ".csv")
   .kr_write_csv(data.frame(decision = c("merge", "MERGE ", "no"), scopus_ids = c("1;2", "2;3", "3;4")), sheet)
   # Any OpenAlex request here would fail the test.
-  out <- expect_message(
-    httr2::with_mocked_responses(\(req) stop("OpenAlex was asked"),
+  expect_message(
+    out <- httr2::with_mocked_responses(\(req) stop("OpenAlex was asked"),
       .authors_clean(papers, ids = ids, level = "needs_decision", decisions = sheet, output = "all")),
     "1 people given one spelling \\(1 by decision\\)")
   expect_identical(out$AU, c("SMITH JA", "SMITH JA", "SMITH JA", "JONES K"))
@@ -332,8 +332,8 @@ test_that("with every OpenAlex request failing, institutions_clean falls back to
   spent <- \(req) httr2::response(status_code = 429L, headers = list(`retry-after` = "46644"))
   papers <- data.frame(DI = c("10.1/a", "10.1/b"), C1 = c("[KIM J] UNIV OULU, FINLAND", "[LEE A] UNIV TURKU, FINLAND"),
                        AU = c("KIM J", "LEE A"), TI = c("A", "B"))
-  institutions <- expect_warning(
-    httr2::with_mocked_responses(spent, suppressMessages(.institutions_clean(papers, openalex = TRUE, cache = NULL))),
+  expect_warning(
+    institutions <- httr2::with_mocked_responses(spent, suppressMessages(.institutions_clean(papers, openalex = TRUE, cache = NULL))),
     class = "scientometrics_openalex_failed")
   expect_identical(institutions$AU_UN, c("UNIV OULU", "UNIV TURKU"))
 })

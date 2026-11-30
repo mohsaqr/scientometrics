@@ -15,7 +15,10 @@ per paper, the columns of bibliometrix):
 \item clean: \code{\link[=clean_authors]{clean_authors()}}, \code{\link[=clean_keywords]{clean_keywords()}}, \code{\link[=clean_institutions]{clean_institutions()}} and
 \code{\link[=clean_references]{clean_references()}}, which share their arguments and merge only what
 \code{include} names; \code{\link[=replace_data]{replace_data()}} applies the answers of their sheets;
-\item describe: \code{\link[=analysis]{analysis()}} and the the describing verbs verbs;
+\item describe: \code{\link[=analysis]{analysis()}} and the describing verbs (\code{\link[=frequencies]{frequencies()}},
+\code{\link[=trends]{trends()}}, \code{\link[=hindex]{hindex()}}, \code{\link[=citation_percentiles]{citation_percentiles()}}, \code{\link[=disruption_index]{disruption_index()}},
+the \code{author_} and \code{reference_} verbs, and more), each returning a list
+of data frames reached by name or with \code{\link[=get_results]{get_results()}};
 \item draw for print: \code{plot()} and \code{\link[=save_figures]{save_figures()}}.
 }
 }

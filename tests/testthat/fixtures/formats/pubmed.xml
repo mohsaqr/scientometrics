@@ -1,0 +1,88 @@
+<?xml version="1.0" ?>
+<!DOCTYPE PubmedArticleSet PUBLIC "-//NLM//DTD PubMedArticle, 1st January 2024//EN" "https://dtd.nlm.nih.gov/ncbi/pubmed/out/pubmed_240101.dtd">
+<PubmedArticleSet>
+<PubmedArticle>
+  <MedlineCitation Status="MEDLINE" Owner="NLM">
+    <PMID Version="1">31542275</PMID>
+    <Article PubModel="Print-Electronic">
+      <Journal>
+        <ISSN IssnType="Electronic">1535-7732</ISSN>
+        <JournalIssue CitedMedium="Internet">
+          <Volume>30</Volume>
+          <Issue>11</Issue>
+          <PubDate><Year>2019</Year><Month>Nov</Month></PubDate>
+        </JournalIssue>
+        <Title>Journal of vascular and interventional radiology : JVIR</Title>
+        <ISOAbbreviation>J Vasc Interv Radiol</ISOAbbreviation>
+      </Journal>
+      <ArticleTitle>Balloon Guide Catheter in Endovascular Treatment for Acute Ischemic Stroke: Results
+      from the MR CLEAN Registry.</ArticleTitle>
+      <Pagination><MedlinePgn>1759-1764.e6</MedlinePgn></Pagination>
+      <ELocationID EIdType="doi" ValidYN="Y">10.1016/j.jvir.2019.05.032</ELocationID>
+      <Abstract>
+        <AbstractText Label="PURPOSE">To compare outcomes after endovascular treatment.</AbstractText>
+        <AbstractText Label="CONCLUSIONS">No positive effect on long-term outcome.</AbstractText>
+      </Abstract>
+      <AuthorList CompleteYN="Y">
+        <Author ValidYN="Y">
+          <LastName>Goldhoorn</LastName><ForeName>Robert-Jan B</ForeName><Initials>RB</Initials>
+          <Identifier Source="ORCID">0000-0002-0000-0001</Identifier>
+          <AffiliationInfo><Affiliation>Department of Neurology, Maastricht University Medical Center, Maastricht, The Netherlands. Electronic address: robertjan.goldhoorn@example.org.</Affiliation></AffiliationInfo>
+        </Author>
+        <Author ValidYN="Y">
+          <LastName>Müller</LastName><ForeName>Jürgen</ForeName><Initials>J</Initials>
+          <AffiliationInfo><Affiliation>Department of Radiology, Erasmus University Medical Center, Rotterdam, The Netherlands.</Affiliation></AffiliationInfo>
+          <AffiliationInfo><Affiliation>Department of Radiology, Charité, Berlin, Germany.</Affiliation></AffiliationInfo>
+        </Author>
+        <Author ValidYN="Y"><CollectiveName>MR CLEAN Registry Investigators</CollectiveName></Author>
+      </AuthorList>
+      <Language>eng</Language>
+      <PublicationTypeList><PublicationType UI="D016428">Journal Article</PublicationType></PublicationTypeList>
+    </Article>
+    <MeshHeadingList>
+      <MeshHeading><DescriptorName UI="D000368" MajorTopicYN="N">Aged</DescriptorName></MeshHeading>
+      <MeshHeading><DescriptorName UI="D020521" MajorTopicYN="N">Stroke</DescriptorName><QualifierName UI="Q000628" MajorTopicYN="Y">therapy</QualifierName></MeshHeading>
+    </MeshHeadingList>
+    <KeywordList Owner="NOTNLM"><Keyword MajorTopicYN="N">balloon guide catheter</Keyword><Keyword MajorTopicYN="N">thrombectomy</Keyword></KeywordList>
+  </MedlineCitation>
+  <PubmedData>
+    <ArticleIdList>
+      <ArticleId IdType="pubmed">31542275</ArticleId>
+      <ArticleId IdType="doi">10.1016/j.jvir.2019.05.032</ArticleId>
+    </ArticleIdList>
+    <ReferenceList>
+      <Reference><Citation>Wu Z, Košir A. Molecular footprints of muscle-invasive bladder cancer. Urol Oncol. 2019;37(11):818-825.</Citation>
+        <ArticleIdList><ArticleId IdType="pubmed">30446446</ArticleId></ArticleIdList></Reference>
+      <Reference><Citation>Berkhemer OA, Fransen PS, Beumer D, et al. A randomized trial of intraarterial treatment for acute ischemic stroke. N Engl J Med. 2015;372:11-20.</Citation>
+        <ArticleIdList><ArticleId IdType="doi">10.1056/NEJMoa1411587</ArticleId><ArticleId IdType="pubmed">25517348</ArticleId></ArticleIdList></Reference>
+    </ReferenceList>
+  </PubmedData>
+</PubmedArticle>
+<PubmedArticle>
+  <MedlineCitation Status="MEDLINE" Owner="NLM">
+    <PMID Version="1">30446446</PMID>
+    <Article PubModel="Print-Electronic">
+      <Journal>
+        <ISSN IssnType="Electronic">1873-2496</ISSN>
+        <JournalIssue CitedMedium="Internet"><Volume>37</Volume><Issue>11</Issue><PubDate><MedlineDate>2019 Nov-Dec</MedlineDate></PubDate></JournalIssue>
+        <Title>Urologic oncology</Title>
+        <ISOAbbreviation>Urol Oncol</ISOAbbreviation>
+      </Journal>
+      <ArticleTitle>Molecular footprints of muscle-invasive bladder cancer in smoking and nonsmoking patients.</ArticleTitle>
+      <Pagination><MedlinePgn>818-825</MedlinePgn></Pagination>
+      <Abstract><AbstractText>Bladder cancer is the fifth most common cancer in the United States.</AbstractText></Abstract>
+      <AuthorList CompleteYN="Y">
+        <Author ValidYN="Y"><LastName>Wu</LastName><ForeName>Zhaoyang</ForeName><Initials>Z</Initials>
+          <AffiliationInfo><Affiliation>Department of Urology, Peking University First Hospital, Beijing, China.</Affiliation></AffiliationInfo></Author>
+        <Author ValidYN="Y"><LastName>Košir</LastName><ForeName>Ana</ForeName><Initials>A</Initials></Author>
+      </AuthorList>
+      <Language>eng</Language>
+      <GrantList CompleteYN="Y"><Grant><GrantID>R01 CA000000</GrantID><Agency>NCI NIH HHS</Agency><Country>United States</Country></Grant></GrantList>
+      <PublicationTypeList><PublicationType UI="D016428">Journal Article</PublicationType></PublicationTypeList>
+    </Article>
+  </MedlineCitation>
+  <PubmedData>
+    <ArticleIdList><ArticleId IdType="pubmed">30446446</ArticleId><ArticleId IdType="doi">10.1016/j.urolonc.2018.09.017</ArticleId></ArticleIdList>
+  </PubmedData>
+</PubmedArticle>
+</PubmedArticleSet>

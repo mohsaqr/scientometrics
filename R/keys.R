@@ -221,7 +221,9 @@
 #'   data frame, one row per provider: `provider`, `variable` (the
 #'   environment variable read for it), `source` (`"environment"`,
 #'   `"session"`, `"keychain"` or `"none"`), `url` and `model` (`NA` when
-#'   not set).
+#'   not set). `format()` of a key returns one string naming its provider,
+#'   its length and where it came from, never its value; `print()` writes
+#'   that string and returns the key invisibly.
 #'
 #' @section Errors:
 #' Raises `scientometrics_bad_input` for a bad `provider`, `key`, `store`

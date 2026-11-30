@@ -85,7 +85,8 @@ papers <- data.frame(
   TI = c("Coaching for behavior change", "Behaviour change at work"),
   DE = c("BEHAVIOR CHANGE; SOCIAL NETWORK", "BEHAVIOUR CHANGE; SOCIAL NETWORKING")
 )
-merges <- suggest_merges(papers, meaning = requireNamespace("sbert", quietly = TRUE))
+# By spelling only; `meaning = TRUE` adds the sbert model, once downloaded.
+merges <- suggest_merges(papers, meaning = FALSE)
 merges
 as.data.frame(merges)
 

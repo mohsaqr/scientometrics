@@ -82,6 +82,27 @@
   as.numeric(values)
 }
 
+# Publication years as whole calendar years. Missing years stay NA (the caller decides what to do with
+# them); an infinite or fractional year is refused, since every verb counts years on a whole-year grid.
+.bb_years <- function(values, column = "year") {
+  years <- .bb_number(values)
+  bad <- !is.na(years) & (!is.finite(years) | abs(years - round(years)) > sqrt(.Machine$double.eps))
+  if (any(bad)) {
+    .bad_input(sprintf("`%s` must hold whole years; %d value%s %s not (first: %s)", column, sum(bad),
+                       if (sum(bad) == 1L) "" else "s", if (sum(bad) == 1L) "is" else "are",
+                       format(years[bad][1L])))
+  }
+  round(years)
+}
+
+# A count with its share of a whole: "9,717 (99.4%)".
+.bb_count_share <- function(n, of) {
+  sprintf("%s (%s)", format(n, big.mark = ","), if (of > 0) sprintf("%.1f%%", 100 * n / of) else "-")
+}
+
+# A count of papers in words: "1 paper", "1,300 papers".
+.bb_papers <- function(n) sprintf("%s paper%s", format(n, big.mark = ","), ifelse(n == 1, "", "s"))
+
 .bb_one_string <- function(value, argument) {
   if (!(is.character(value) && length(value) == 1L && !is.na(value) && nzchar(value))) {
     .bad_input(sprintf("`%s` must be one non-empty string", argument))
@@ -825,6 +846,39 @@ as.data.frame.scientometrics_result <- function(x, row.names = NULL, optional = 
   x
 }
 
+# The growth of the production in words: each measure, its value and what it rests on. The data frame
+# (as.data.frame(x)) keeps the measure names for code.
+.bb_print_growth <- function(x, table) {
+  value <- \(measure, column = "value") table[[column]][table$measure == measure][1L]
+  level <- sprintf("%g%% CI", 100 * (attr(x, "describe")$conf_level %||% 0.95))
+  # round() then + 0 so that a tiny negative value is written 0.0%, not -0.0%.
+  percent <- \(v) if (is.na(v)) "-" else sprintf("%.1f%%", round(v, 1) + 0)
+  # A doubling time beyond a thousand years is no doubling in any useful sense.
+  years <- \(v) if (is.na(v)) "-" else if (is.infinite(v)) "never" else if (v > 1000) "over 1,000 years" else sprintf("%.1f years", v)
+  interval <- \(measure, as) sprintf("%s %s to %s", level, as(value(measure, "conf_low")), as(value(measure, "conf_high")))
+  lines <- data.frame(
+    what = c("Papers", "Growth per year", "Doubling time", "Compound annual growth (CAGR)", "Mean of yearly changes",
+             "Overdispersion"),
+    value = c(format(value("papers"), big.mark = ","), percent(value("growth_percent_per_year")),
+              years(value("doubling_time_years")), percent(value("cagr_percent")), percent(value("average_growth_percent")),
+              sprintf("%.1f", value("dispersion"))),
+    detail = c(sprintf("in %d years, %s", value("years"), value("years", "note")),
+               sprintf("%s; fitted to every year: the rate to report", interval("growth_percent_per_year", percent)),
+               interval("doubling_time_years", years),
+               sub("^first and last year only", "from the first and last year only", value("cagr_percent", "note")),
+               sprintf("%s; unstable when a year has few papers", interval("average_growth_percent", percent)),
+               "1 is Poisson scatter; above 1 the intervals widen"),
+    stringsAsFactors = FALSE)
+  cat(sprintf("  %-*s  %*s  %s", max(nchar(lines$what)), lines$what, max(nchar(lines$value)), lines$value, lines$detail),
+      sep = "\n")
+  fitted <- x$fitted
+  if (!is.null(fitted)) {
+    cat("\nPapers per year, observed and fitted:\n")
+    print(data.frame(year = fitted$year, papers = fitted$papers, fitted = round(fitted$fitted)), row.names = FALSE)
+  }
+  x
+}
+
 # A table as it is printed: a long name is cut to 60 characters so that a row stays
 # on one line. The data frame itself keeps every name whole.
 .bb_on_screen <- function(table) {
@@ -839,11 +893,20 @@ print.scientometrics_result <- function(x, n = 20, ...) {
   table <- as.data.frame(x)
   cat(attr(x, "describe")$title, "\n", sep = "")
   if (identical(attr(x, "describe")$kind, "describe") && "section" %in% names(table)) return(invisible(.bb_print_corpus(x, table)))
+  if (identical(attr(x, "describe")$kind, "growth") && "measure" %in% names(table)) return(invisible(.bb_print_growth(x, table)))
+  notes <- NULL
   if ("measure" %in% names(table)) {
+    if ("note" %in% names(table)) {
+      notes <- table[!is.na(table$note) & nzchar(table$note), c("measure", "note")]
+      table$note <- NULL
+    }
     table <- .bb_shown(table)
     n <- max(n, nrow(table))
   }
   print(.bb_on_screen(utils::head(table, n)), row.names = FALSE, digits = 4)
+  if (!is.null(notes) && nrow(notes) > 0L) {
+    cat(sprintf("  %-*s  %s", max(nchar(notes$measure)), notes$measure, notes$note), sep = "\n")
+  }
   if (nrow(table) > n) {
     cat(sprintf("... %s more rows; x$%s holds all\n", format(nrow(table) - n, big.mark = ","), names(x)[1L]))
   }
@@ -861,7 +924,13 @@ print.scientometrics_result <- function(x, n = 20, ...) {
 
 # Years, counts and ratios share a column: each is shown at its own precision.
 .bb_shown <- function(table) {
-  shown <- \(v) ifelse(is.na(v), "", formatC(v, digits = 6, format = "fg", big.mark = ","))
+  shown <- \(v) {
+    if (!is.numeric(v)) return(ifelse(is.na(v), "", as.character(v)))
+    whole <- is.finite(v) & abs(v - round(v)) < 1e-9
+    ifelse(is.na(v), "", ifelse(is.infinite(v), ifelse(v > 0, "Inf", "-Inf"),
+           ifelse(whole, formatC(v, format = "f", digits = 0, big.mark = ","),
+                  ifelse(abs(v) < 1, formatC(v, format = "fg", digits = 3), formatC(v, format = "f", digits = 2, big.mark = ",")))))
+  }
   measured <- setdiff(names(table), c("measure", "percent"))
   table[measured] <- lapply(table[measured], shown)
   if ("percent" %in% names(table)) table$percent <- ifelse(is.na(table$percent), "", sprintf("%.1f", table$percent))
@@ -933,6 +1002,22 @@ summary.scientometrics_result <- function(object, ...) {
 #'   papers of each of the `n` most frequent sources in each year, as
 #'   [cooccurrence()] returns them, and `plot(type = "marimekko")` draws
 #'   them. Default `NULL`: one thing.
+#' @param counting How countries are counted (`what = "countries"`).
+#'   `"corresponding"` (default, as bibliometrix): a paper counts once, for
+#'   its corresponding author's country. Every other value shares each paper,
+#'   which counts 1, among the entries of `country` (one per author, in their
+#'   order), so `papers` is a sum of shares: `"fractional"` equally (a paper
+#'   by one author in Switzerland and two in Germany gives 1/3 and 2/3);
+#'   `"harmonic"` by 1/position; `"arithmetic"` by weights falling linearly
+#'   with position; `"first_last"` with `first_last_weight` for the first and
+#'   the last author and 1 for the others; `"geometric"` halving with each
+#'   position; `"position_weighted"` by `position_weights`. The weights are
+#'   those of `crisstats::compute_fractional_counts()`.
+#' @param first_last_weight The weight of the first and of the last author
+#'   under `counting = "first_last"`. Default 2.
+#' @param position_weights The weights of positions 1, 2, 3, ... under
+#'   `counting = "position_weighted"`; the last weight serves every later
+#'   position. Default `c(1, 0.8, 0.6, 0.4)`.
 #' @section Every field:
 #' Without `what`, every field the data has is counted, and the tables come
 #' one under the other in a plain data frame, the field in a first column
@@ -1297,7 +1382,11 @@ concentration <- function(data, what = NULL,
   descending <- as.numeric(sort(papers, decreasing = TRUE))
   entries <- length(descending)
   measures <- c("entries", "papers", "gini", "hhi", "effective_entries",
-                sprintf("top_%s_percent_share", format(100 * top, trim = TRUE)),
+                # Each share written alone, to 15 significant digits, in fixed notation with a "." whatever
+                # options(digits, scipen, OutDec) are: 0.07 is "7", not "7.000000000000001" or "7e+00", and two
+                # shares that differ in the 11th digit get two names.
+                sprintf("top_%s_percent_share",
+                        trimws(formatC(100 * top, digits = 15L, format = "fg", decimal.mark = ".", big.mark = ""))),
                 "entries_for_half", "percent_entries_for_half")
   # Without an entry there is nothing to be concentrated: only the two counts are defined.
   if (entries == 0L) {
@@ -1310,7 +1399,13 @@ concentration <- function(data, what = NULL,
   gini <- sum((entries + 1 - 2 * position) * descending) / (entries * total)
   hhi <- sum(share^2)
   held <- cumsum(descending)
-  top_count <- pmax(1, ceiling(top * entries))
+  # The ceiling of top x entries, with a product that is a whole number up to the rounding of one multiplication
+  # taken as that number: 0.07 x 100 is 7.000000000000001 in floating point (one unit in the last place above 7),
+  # and is 7 works, not 8. Only a few units in the last place are forgiven: 0.07000000001 x 100 is a larger
+  # share and takes 8 works.
+  wanted <- top * entries
+  snapped <- abs(wanted - round(wanted)) <= 8 * .Machine$double.eps * pmax(1, abs(wanted))
+  top_count <- pmax(1, ifelse(snapped, round(wanted), ceiling(wanted)))
   for_half <- which(held >= total / 2)[1L]
   values <- c(entries, total, gini, hhi, 1 / hhi, 100 * held[top_count] / total, for_half, 100 * for_half / entries)
   stats::setNames(values, measures)
@@ -1455,22 +1550,6 @@ dominance_factor <- function(data, n = 10, sep = ";", span = NULL, every = NULL,
 #' @param what `"documents"` (default) or a field of [frequencies()].
 #' @param n How many entries to follow. Default 10. Not used for
 #'   `"documents"`.
-#' @param counting How countries are counted (`what = "countries"`).
-#'   `"corresponding"` (default, as bibliometrix): a paper counts once, for
-#'   its corresponding author's country. Every other value shares each paper,
-#'   which counts 1, among the entries of `country` (one per author, in their
-#'   order), so `papers` is a sum of shares: `"fractional"` equally (a paper
-#'   by one author in Switzerland and two in Germany gives 1/3 and 2/3);
-#'   `"harmonic"` by 1/position; `"arithmetic"` by weights falling linearly
-#'   with position; `"first_last"` with `first_last_weight` for the first and
-#'   the last author and 1 for the others; `"geometric"` halving with each
-#'   position; `"position_weighted"` by `position_weights`. The weights are
-#'   those of `crisstats::compute_fractional_counts()`.
-#' @param first_last_weight The weight of the first and of the last author
-#'   under `counting = "first_last"`. Default 2.
-#' @param position_weights The weights of positions 1, 2, 3, ... under
-#'   `counting = "position_weighted"`; the last weight serves every later
-#'   position. Default `c(1, 0.8, 0.6, 0.4)`.
 #' @param year The publication-year column. Default `"PY"`.
 #'
 #' @param remove Values left out of the count: the search terms of the study
@@ -1866,9 +1945,15 @@ describe <- function(data, what = NULL, n = 20, column = NULL, sep = ";",
     # A growth fit that did not converge warns (scientometrics_no_converge): left to reach the user.
     fit <- as.data.frame(growth(data))
     of <- \(measure, column = "value") fit[[column]][fit$measure == measure]
-    list(row("Growth", "Papers per year, mean", documents / (max(dated) - min(dated) + 1)),
-         row("Growth", "Growth per year, percent", of("growth_percent_per_year")),
-         row("Growth", "Doubling time, years", of("doubling_time_years")))
+    per_calendar_year <- tabulate(match(dated, seq(min(dated), max(dated))), nbins = max(dated) - min(dated) + 1)
+    list(row("Growth", "Papers per year, median", stats::median(per_calendar_year)),
+         row("Growth", "Papers per year, mean", round(mean(per_calendar_year))),
+         row("Growth", sprintf("Growth per year, %% (95%% CI %.1f to %.1f)", of("growth_percent_per_year", "conf_low"),
+                               of("growth_percent_per_year", "conf_high")), of("growth_percent_per_year")),
+         row("Growth", sprintf("Doubling time, years (95%% CI %.1f to %s)", of("doubling_time_years", "conf_low"),
+                               if (is.finite(of("doubling_time_years", "conf_high")))
+                                 sprintf("%.1f", of("doubling_time_years", "conf_high")) else "none"),
+             of("doubling_time_years")))
   }
 
   authors <- if (has("AU")) table_of("authors") else NULL
@@ -1885,12 +1970,21 @@ describe <- function(data, what = NULL, n = 20, column = NULL, sep = ";",
   }
 
   placed <- if (has("AU_CO")) {
-    per_paper <- lapply(strsplit(as.character(data$AU_CO), sep, fixed = TRUE), \(co) unique(trimws(co[!is.na(co) & nzchar(trimws(co))])))
+    # Every author's countries: an author at addresses in two countries is written "Finland | Sweden", and one
+    # country written two ways (Turkey, Tuerkiye; United States, USA) is one country, by the names of the map.
+    country_key <- \(name) {
+      upper <- toupper(name)
+      ifelse(upper %in% names(.bb_map_names), toupper(.bb_map_names[upper]), upper)
+    }
+    per_paper <- lapply(strsplit(as.character(data$AU_CO), sep, fixed = TRUE), \(co) {
+      co <- trimws(unlist(strsplit(co[!is.na(co)], "|", fixed = TRUE)))
+      unique(country_key(co[nzchar(co)]))
+    })
     with_country <- sum(lengths(per_paper) > 0L)
     several <- sum(lengths(per_paper) > 1L)
-    list(row("Collaboration", "Countries", length(unique(unlist(per_paper)))),
+    list(row("Collaboration", "Countries (of all authors)", length(unique(unlist(per_paper)))),
          row("Collaboration", "Papers with a country", with_country, share(with_country)),
-         row("Collaboration", "Papers from several countries", several, share(several, with_country)))
+         row("Collaboration", "Papers with authors in several countries", several, share(several, with_country)))
   }
   housed <- if (has("AU_UN")) {
     list(row("Collaboration", "Institutions", distinct("institutions")))
@@ -1900,7 +1994,7 @@ describe <- function(data, what = NULL, n = 20, column = NULL, sep = ";",
     tokens <- table_of(if (column == "DE") "keywords" else "keywords_plus")
     with <- length(unique(tokens$row))
     list(row("Content", label, distinct(if (column == "DE") "keywords" else "keywords_plus")),
-         row("Content", sprintf("%s per paper, mean", label), if (with > 0L) length(tokens$term) / with else NA_real_),
+         row("Content", sprintf("%s per paper that has them, mean", label), if (with > 0L) length(tokens$term) / with else NA_real_),
          row("Content", sprintf("Papers without %s", tolower(label)), documents - with, share(documents - with)))
   }
 
@@ -1914,7 +2008,7 @@ describe <- function(data, what = NULL, n = 20, column = NULL, sep = ";",
       list(row("Citations", "Citations", sum(known)),
            row("Citations", "Citations per paper, mean", mean(known)),
            row("Citations", "Citations per paper, median", stats::median(known)),
-           row("Citations", "Citations per paper and year, mean", if (all(is.na(per_year))) NA_real_ else mean(per_year, na.rm = TRUE)),
+           row("Citations", "Citations per paper per year since publication, mean", if (all(is.na(per_year))) NA_real_ else mean(per_year, na.rm = TRUE)),
            row("Citations", "Uncited papers", sum(known == 0), share(sum(known == 0), length(known))),
            # h papers with h citations or more each.
            row("Citations", "h-index of the corpus", sum(ordered >= seq_along(ordered))),
@@ -1924,7 +2018,7 @@ describe <- function(data, what = NULL, n = 20, column = NULL, sep = ";",
   }
 
   referenced <- if (references && has("CR")) {
-    list(row("References", "Cited references", .bb_references(data, sep)),
+    list(row("References", "Cited references, distinct as written", .bb_references(data, sep)),
          row("References", "Papers without references", sum(!filled("CR")), share(sum(!filled("CR")))))
   }
 
@@ -2237,7 +2331,8 @@ fit_lotka <- function(data, sep = ";", conf_level = 0.95, span = NULL) {
 #' *Engineering*, 137, 85-86.
 #'
 #' @examples
-#' papers <- data.frame(SO = c(rep("JOURNAL A", 6), rep("JOURNAL B", 3), "JOURNAL C", "JOURNAL D", "JOURNAL E"))
+#' papers <- data.frame(SO = c(rep("JOURNAL A", 6), rep("JOURNAL B", 3),
+#'                             "JOURNAL C", "JOURNAL D", "JOURNAL E"))
 #' core <- fit_bradford(papers)
 #' core
 #' core$zones
@@ -2643,11 +2738,10 @@ collaboration <- function(data, year = "PY", sep = ";", span = NULL) {
 #' like) is then refused: it is set in [analysis()].
 #'
 #' @return A `scientometrics_result`, a list of data frames. `x$growth`, one row per measure:
-#'   `measure`, `value`, `conf_low`, `conf_high`. The measures: `years`, `papers`,
-#'   `cagr_percent`, `average_growth_percent`, `growth_percent_per_year`,
-#'   `doubling_time_years` (an
-#'   interval reaching `Inf` when no growth cannot be ruled out) and
-#'   `dispersion`. A second table, `x$fitted`, has
+#'   `measure`, `value`, `conf_low`, `conf_high` and `note` (what the measure is and what it rests on).
+#'   The measures, the fitted ones first: `years`, `papers`, `growth_percent_per_year`,
+#'   `doubling_time_years` (an interval reaching `Inf` when no growth cannot be ruled out),
+#'   `cagr_percent`, `average_growth_percent` and `dispersion`. A second table, `x$fitted`, has
 #'   one row per year: `year`, `papers`, `fitted`.
 #'
 #' @section Errors:
@@ -2692,18 +2786,24 @@ growth <- function(data, year = "PY", drop_last = FALSE, conf_level = 0.95, span
   cagr <- round(((observed[length(observed)] / observed[1L])^(1 / (max(measured) - min(measured))) - 1) * 100, 2)
   average <- .bb_average_growth(papers, conf_level)
   table <- data.frame(
-    measure = c("years", "papers", "cagr_percent", "average_growth_percent", "growth_percent_per_year",
-                "doubling_time_years", "dispersion"),
-    value = c(length(period), sum(papers), cagr, average[["value"]], rate(slope), doubling(slope),
+    measure = c("years", "papers", "growth_percent_per_year", "doubling_time_years", "cagr_percent",
+                "average_growth_percent", "dispersion"),
+    value = c(length(period), sum(papers), rate(slope), doubling(slope), cagr, average[["value"]],
               fitted_line$dispersion),
-    conf_low = c(NA, NA, NA, average[["low"]], rate(slope - reach), doubling(slope + reach), NA),
-    conf_high = c(NA, NA, NA, average[["high"]], rate(slope + reach), doubling(slope - reach), NA),
+    conf_low = c(NA, NA, rate(slope - reach), doubling(slope + reach), NA, average[["low"]], NA),
+    conf_high = c(NA, NA, rate(slope + reach), doubling(slope - reach), NA, average[["high"]], NA),
+    note = c(sprintf("%d to %d", min(period), max(period)), "",
+             "fitted to every year (quasi-Poisson regression): the rate to report",
+             "from the fitted rate",
+             sprintf("first and last year only: %d (%s) to %d (%s)", min(measured),
+                     .bb_papers(observed[1L]), max(measured), .bb_papers(observed[length(observed)])),
+             sprintf("mean of %d year-to-year changes: unstable when a year has few papers", average[["changes"]]),
+             "of the fit: 1 is Poisson scatter, above 1 the intervals widen"),
     stringsAsFactors = FALSE)
   curve <- data.frame(year = period, papers = papers, fitted = unname(stats::fitted(model)))
   .bb_result(table, "growth", "documents",
-             sprintf("Growth %d to %d: %.2f%% a year (%g%% interval %.2f to %.2f)", min(period), max(period), rate(slope),
-                     100 * conf_level, rate(slope - reach), rate(slope + reach)),
-             extra = list(tables = list(fitted = curve)))
+             sprintf("Growth of the production, %d to %d", min(period), max(period)),
+             extra = list(tables = list(fitted = curve), conf_level = conf_level))
 }
 
 # ---- analysis(): everything at once ------------------------------------------------
