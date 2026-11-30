@@ -46,6 +46,7 @@ Suggests:
     igraph,
     jsonlite,
     keyring,
+    knitr,
     maps,
     Matrix,
     readxl,

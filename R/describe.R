@@ -827,13 +827,18 @@ as.data.frame.scientometrics_result <- function(x, row.names = NULL, optional = 
 
 # The summary of a corpus, a section at a time. A year is written as a year, a
 # count as a whole number, anything else to two decimals; a share beside it.
-.bb_print_corpus <- function(x, table) {
+# The values of the corpus summary as written: years plain, counts with thousands separated, others at two decimals.
+.bb_corpus_values <- function(table) {
   whole <- !is.na(table$value) & abs(table$value - round(table$value)) < 1e-9
   year <- table$measure %in% c("First year", "Last year", "Median year", "Peak year")
-  written <- ifelse(is.na(table$value), "", ifelse(is.infinite(table$value), "none",
-                    ifelse(year, sprintf(ifelse(whole, "%.0f", "%.1f"), table$value),
-                           ifelse(whole, formatC(table$value, format = "f", digits = 0, big.mark = ","),
-                                  formatC(table$value, format = "f", digits = 2, big.mark = ",")))))
+  ifelse(is.na(table$value), "", ifelse(is.infinite(table$value), "none",
+         ifelse(year, sprintf(ifelse(whole, "%.0f", "%.1f"), table$value),
+                ifelse(whole, formatC(table$value, format = "f", digits = 0, big.mark = ","),
+                       formatC(table$value, format = "f", digits = 2, big.mark = ",")))))
+}
+
+.bb_print_corpus <- function(x, table) {
+  written <- .bb_corpus_values(table)
   share <- ifelse(is.na(table$percent), "", sprintf("%.1f%%", table$percent))
   periods <- if ("period" %in% names(table)) table$period else rep("", nrow(table))
   block <- paste(periods, table$section, sep = "\r")
@@ -848,7 +853,8 @@ as.data.frame.scientometrics_result <- function(x, row.names = NULL, optional = 
 
 # The growth of the production in words: each measure, its value and what it rests on. The data frame
 # (as.data.frame(x)) keeps the measure names for code.
-.bb_print_growth <- function(x, table) {
+# The growth measures in words: one row each, `what`, `value` and `detail`.
+.bb_growth_lines <- function(x, table) {
   value <- \(measure, column = "value") table[[column]][table$measure == measure][1L]
   level <- sprintf("%g%% CI", 100 * (attr(x, "describe")$conf_level %||% 0.95))
   # round() then + 0 so that a tiny negative value is written 0.0%, not -0.0%.
@@ -869,6 +875,11 @@ as.data.frame.scientometrics_result <- function(x, row.names = NULL, optional = 
                sprintf("%s; unstable when a year has few papers", interval("average_growth_percent", percent)),
                "1 is Poisson scatter; above 1 the intervals widen"),
     stringsAsFactors = FALSE)
+  lines
+}
+
+.bb_print_growth <- function(x, table) {
+  lines <- .bb_growth_lines(x, table)
   cat(sprintf("  %-*s  %*s  %s", max(nchar(lines$what)), lines$what, max(nchar(lines$value)), lines$value, lines$detail),
       sep = "\n")
   fitted <- x$fitted
