@@ -253,9 +253,11 @@ cooccurrence <- function(data, what = "keywords", by = "countries", n = 15, colu
 
 .bb_plot_treemap <- function(table, about) {
   .bb_needs_package("treemapify", "a treemap")
-  if ("period" %in% names(table)) .bad_input("a treemap shows one ranking; this table is by period")
   table$label <- sprintf("%s\n%s", table$name, format(table$papers, big.mark = ",", trim = TRUE))
+  # A table by period: one treemap per period, side by side.
+  by_period <- if ("period" %in% names(table)) ggplot2::facet_wrap(ggplot2::vars(.data$period))
   ggplot2::ggplot(table, ggplot2::aes(area = .data$papers, fill = .data$papers, label = .data$label)) +
+    by_period +
     treemapify::geom_treemap(colour = "white", size = .bb_lw(1.5)) +
     treemapify::geom_treemap_text(ggplot2::aes(colour = .data$papers > max(.data$papers) / 2), place = "topleft",
                                   reflow = TRUE, size = 9, min.size = 4, padding.x = grid::unit(1, "mm"),

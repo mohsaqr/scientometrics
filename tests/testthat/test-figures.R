@@ -64,7 +64,8 @@ test_that("each kind of figure is drawn for the result it belongs to", {
   expect_error(plot(top, type = "contrast"), class = "scientometrics_bad_input")
   # Two things at once draw a marimekko too: a column per group, cut by the entries.
   expect_true(drawn(plot(pairs, type = "marimekko")))
-  expect_error(plot(frequencies(papers, "keywords", every = 3), type = "marimekko"), class = "scientometrics_bad_input")
+  # A ranking by period draws a marimekko per period.
+  expect_true(drawn(plot(frequencies(papers, "keywords", every = 3), type = "marimekko")))
   uncited <- papers[setdiff(names(papers), "cited_by_count")]
   expect_error(plot(trends(uncited, "keywords"), type = "citations"), class = "scientometrics_bad_input")
 })

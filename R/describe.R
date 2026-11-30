@@ -53,7 +53,11 @@
   if (!any(dated)) .bad_input(sprintf("`%s` holds no year", year))
   start <- floor(years / every) * every
   starts <- sort(unique(start[dated]))
-  label <- if (every == 1) format(starts) else sprintf("%d-%d", starts, starts + every - 1)
+  # Periods on a grid of `every` years (decades read 2010-2019), each named by the years of the data it
+  # holds: the first and last periods end where the data does, not where the grid would.
+  low <- pmax(starts, min(years[dated]))
+  high <- pmin(starts + every - 1, max(years[dated]))
+  label <- ifelse(low == high, format(low), sprintf("%d-%d", low, high))
   # The rows of each period, found in one pass over the papers.
   members <- split(which(dated), factor(start[dated], levels = starts))
   pieces <- lapply(members, \(rows) one(data[rows, , drop = FALSE]))

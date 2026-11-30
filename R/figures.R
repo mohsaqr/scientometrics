@@ -46,26 +46,61 @@
 
 # A marimekko: a tile per entry, its area the entry's share of the appearances
 # shown, with the share (or the count) written in it.
+# The parts of a figure of shares, one ranking or one per period. A table by period keeps the `most` entries
+# most frequent over all its periods and gathers the rest as "Other", so that a part has the same number and
+# the same Okabe-Ito colour in every panel. Each part is numbered; the number is written on the figure and in
+# the legend, so that no part is told apart by colour alone. Shares are of the entries the table holds.
+.bb_share_parts <- function(table, most) {
+  periodic <- "period" %in% names(table)
+  if (!periodic) {
+    shown <- utils::head(table, most)
+    parts <- data.frame(period = factor(""), name = as.character(shown$name), papers = shown$papers,
+                        stringsAsFactors = FALSE)
+    levels <- parts$name
+    colours <- .bb_palette[c(1, 4, 3, 6, 5, 2, 7, 9, 8)][seq_along(levels)]
+  } else {
+    totals <- vapply(split(table$papers, table$name), sum, numeric(1))
+    first_seen <- match(names(totals), table$name)
+    kept <- names(totals)[order(-totals, first_seen)][seq_len(min(most, length(totals)))]
+    named <- ifelse(table$name %in% kept, as.character(table$name), "Other")
+    period <- factor(table$period, levels = unique(table$period))
+    parts <- stats::aggregate(list(papers = table$papers), list(period = period, name = named), sum)
+    levels <- c(kept, if ("Other" %in% named) "Other")
+    colours <- c(.bb_palette[c(1, 4, 3, 6, 5, 2, 7, 9)][seq_along(kept)], if ("Other" %in% named) .bb_palette[8L])
+  }
+  parts$number <- match(parts$name, levels)
+  parts <- parts[order(parts$period, parts$number), , drop = FALSE]
+  parts$share <- parts$papers / stats::ave(parts$papers, parts$period, FUN = sum)
+  # One ranking: the legend gives each part's papers too; across periods they differ, and the figure shows them.
+  counts <- if (!periodic) sprintf(" (%s)", trimws(format(parts$papers, big.mark = ","))) else ""
+  legend <- sprintf("%d %s%s", seq_along(levels), .bb_short(levels, 34L), counts)
+  parts$part <- factor(legend[parts$number], levels = legend)
+  rownames(parts) <- NULL
+  list(parts = parts, colours = stats::setNames(colours, legend), periodic = periodic)
+}
+
 .bb_plot_marimekko <- function(table, about, label = "percent") {
-  if ("period" %in% names(table)) .bad_input("a marimekko is for one ranking, not for a table by period")
-  shown <- utils::head(table, 9L)
   wide <- 2.2
-  tiles <- cbind(shown, .bb_tiles(shown$papers, width = wide))
-  tiles$name <- factor(.bb_short(tiles$name, 34L), levels = .bb_short(tiles$name, 34L))
-  colours <- .bb_many_colours(nrow(tiles))
+  shared <- .bb_share_parts(table, if ("period" %in% names(table)) 8L else 9L)
+  tiles <- do.call(rbind, lapply(split(shared$parts, shared$parts$period, drop = TRUE),
+                                 \(one) cbind(one, .bb_tiles(one$papers, width = wide))))
   across <- tiles$xmax - tiles$xmin
   up <- tiles$ymax - tiles$ymin
-  tiles$written <- switch(label, percent = sprintf("%.1f%%", 100 * tiles$papers / sum(tiles$papers)),
-                          count = trimws(format(tiles$papers, big.mark = ",")), none = "")
-  # A tile too small for its label carries none.
-  tiles$written[pmax(across, up) < 0.2 | pmin(across, up) < 0.07] <- ""
+  value <- switch(label, percent = sprintf("%.1f%%", 100 * tiles$share),
+                  count = trimws(format(tiles$papers, big.mark = ",")), none = "")
+  tiles$written <- if (label == "none") as.character(tiles$number) else sprintf("%d\n%s", tiles$number, value)
+  # A tile too small for its label carries its number alone, or nothing.
+  small <- pmax(across, up) < 0.2 | pmin(across, up) < 0.07
+  tiles$written[small] <- ifelse(pmin(across, up)[small] >= 0.04, as.character(tiles$number[small]), "")
+  fill <- shared$colours[as.character(tiles$part)]
   ggplot2::ggplot(tiles) +
     ggplot2::geom_rect(ggplot2::aes(xmin = .data$xmin, xmax = .data$xmax, ymin = .data$ymin, ymax = .data$ymax,
-                                    fill = .data$name), colour = "white", linewidth = .bb_lw(0.9)) +
+                                    fill = .data$part), colour = "white", linewidth = .bb_lw(0.9)) +
     ggplot2::geom_text(ggplot2::aes(x = (.data$xmin + .data$xmax) / 2, y = (.data$ymin + .data$ymax) / 2,
-                                    label = .data$written), angle = ifelse(up > across, 90, 0),
-                       colour = .bb_on_fill(colours), size = 3.2) +
-    ggplot2::scale_fill_manual(values = colours, name = NULL) +
+                                    label = .data$written), angle = ifelse(up > across & !small, 90, 0),
+                       colour = .bb_on_fill(fill), size = 3.1, lineheight = 0.9) +
+    (if (shared$periodic) ggplot2::facet_wrap(ggplot2::vars(.data$period))) +
+    ggplot2::scale_fill_manual(values = shared$colours, name = NULL, drop = FALSE) +
     ggplot2::guides(fill = ggplot2::guide_legend(ncol = 3L, byrow = TRUE)) +
     ggplot2::coord_fixed(expand = FALSE) +
     ggplot2::labs(title = about$title, x = NULL, y = NULL) +
@@ -76,24 +111,33 @@
 }
 
 # A hundred squares, each one in a hundred of the appearances of the entries shown.
+# A hundred squares shared among the parts (largest remainders, so that they add to a hundred), one waffle per
+# period for a table by period. The first square of each part carries its number, which the legend repeats.
 .bb_plot_waffle <- function(table, about) {
-  if ("period" %in% names(table)) .bad_input("a waffle is for one ranking, not for a table by period")
-  shown <- .bb_parts(table)
-  exact <- 100 * shown$papers / sum(shown$papers)
-  squares <- floor(exact)
-  # Largest remainders: the squares add to a hundred.
-  extra <- order(-(exact - squares), seq_along(exact))[seq_len(100L - sum(squares))]
-  squares[extra] <- squares[extra] + 1L
-  grid <- data.frame(part = rep(shown$part, squares), label = rep(shown$label, squares),
-                     column = (seq_len(100L) - 1L) %/% 10L + 1L, row = (seq_len(100L) - 1L) %% 10L + 1L)
-  ggplot2::ggplot(grid, ggplot2::aes(x = .data$column, y = .data$row, fill = .data$label)) +
+  shared <- .bb_share_parts(table, 8L)
+  grid <- do.call(rbind, lapply(split(shared$parts, shared$parts$period, drop = TRUE), \(one) {
+    exact <- 100 * one$share
+    squares <- floor(exact)
+    extra <- order(-(exact - squares), seq_along(exact))[seq_len(100L - sum(squares))]
+    squares[extra] <- squares[extra] + 1L
+    cells <- data.frame(period = rep(one$period, squares), part = rep(one$part, squares),
+                        number = rep(one$number, squares),
+                        column = (seq_len(100L) - 1L) %/% 10L + 1L, row = (seq_len(100L) - 1L) %% 10L + 1L)
+    cells$written <- ifelse(!duplicated(cells$part), as.character(cells$number), "")
+    cells
+  }))
+  ggplot2::ggplot(grid, ggplot2::aes(x = .data$column, y = .data$row, fill = .data$part)) +
     ggplot2::geom_tile(colour = "white", linewidth = .bb_lw(0.8)) +
+    ggplot2::geom_text(ggplot2::aes(label = .data$written), colour = .bb_on_fill(shared$colours[as.character(grid$part)]),
+                       size = 2.8) +
+    (if (shared$periodic) ggplot2::facet_wrap(ggplot2::vars(.data$period))) +
     ggplot2::scale_y_reverse() +
     ggplot2::coord_equal() +
-    ggplot2::scale_fill_manual(values = .bb_palette[c(1, 4, 3, 6, 5, 2, 8, 9)][seq_len(nrow(shown))], name = NULL) +
-    ggplot2::labs(title = about$title, subtitle = .bb_parts_note(table, shown), x = NULL, y = NULL) +
+    ggplot2::scale_fill_manual(values = shared$colours, name = NULL, drop = FALSE) +
+    ggplot2::labs(title = about$title, subtitle = if (!shared$periodic) .bb_parts_note(table, utils::head(table, 8L)),
+                  x = NULL, y = NULL) +
     ggplot2::theme_void(base_size = 12) +
-    ggplot2::theme(legend.position = "right", plot.title.position = "plot")
+    ggplot2::theme(legend.position = if (shared$periodic) "bottom" else "right", plot.title.position = "plot")
 }
 
 # ---- a trend with its citations ---------------------------------------------------
@@ -623,4 +667,76 @@ plot_network <- function(data, what = c("authors", "keywords", "keywords_plus", 
   if (nrow(edges) == 0L) .bad_input("the network has no link to draw")
   .bb_say_network("plot_network", what, counting, similarity, threshold, min_occur, top_n, edges)
   .bb_uniform(.bb_circle(edges, .bb_weight_name(counting, similarity)))
+}
+
+# ---- one verb per figure of a ranking ------------------------------------------------
+
+#' Bar, treemap, marimekko, waffle and alluvial figures of a ranking
+#'
+#' @description
+#' Each draws a ranking of entries (sources, authors, countries, keywords,
+#' document types and the like) as one kind of figure. They are
+#' `plot(x, type = ...)` under a name of their own; `plot()` with `type`
+#' does the same.
+#'
+#' * `plot_bar()`: a bar per entry, the count written at its end; a table by
+#'   period has a panel per period.
+#' * `plot_treemap()`: a tile per entry, its area the papers; a panel per
+#'   period. Needs treemapify.
+#' * `plot_marimekko()`: the nine most frequent entries as tiles, each area
+#'   its share; a panel per period, an entry in the same colour in each.
+#' * `plot_waffle()`: a hundred squares shared among the eight most frequent
+#'   entries (largest remainders); a panel per period.
+#' * `plot_alluvials()`: the entries' shares flowing from period to period.
+#'   It needs a table by period (`every =`). Needs ggalluvial.
+#'
+#' @param x A ranking: the result of [describe()] with `what`,
+#'   [frequencies()] or [countries()], with or without `every`.
+#' @param ... Further arguments of [plot()], such as `case`.
+#'
+#' @return A `ggplot` object.
+#'
+#' @section Errors:
+#' Raises `scientometrics_bad_input` when `x` is not a result of the package,
+#' or the figure does not apply to it (an alluvial plot of a table that is not
+#' by period), and `scientometrics_missing_package` when a needed package is
+#' not installed.
+#'
+#' @examples
+#' papers <- data.frame(
+#'   SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A", "JOURNAL C", "JOURNAL B"),
+#'   PY = c(2020, 2020, 2021, 2022, 2022, 2023)
+#' )
+#' sources <- describe(papers, "sources")
+#' plot_bar(sources)
+#' plot_marimekko(sources)
+#' plot_waffle(sources)
+#' if (requireNamespace("treemapify", quietly = TRUE)) plot_treemap(sources)
+#' by_period <- describe(papers, "sources", every = 2)
+#' if (requireNamespace("ggalluvial", quietly = TRUE)) plot_alluvials(by_period)
+#' @seealso [plot_map()] for countries on a world map, [plot.scientometrics_result()]
+#' @export
+plot_bar <- function(x, ...) .bb_plot_kind(x, "bars", ...)
+
+#' @rdname plot_bar
+#' @export
+plot_treemap <- function(x, ...) .bb_plot_kind(x, "treemap", ...)
+
+#' @rdname plot_bar
+#' @export
+plot_marimekko <- function(x, ...) .bb_plot_kind(x, "marimekko", ...)
+
+#' @rdname plot_bar
+#' @export
+plot_waffle <- function(x, ...) .bb_plot_kind(x, "waffle", ...)
+
+#' @rdname plot_bar
+#' @export
+plot_alluvials <- function(x, ...) .bb_plot_kind(x, "alluvial", ...)
+
+.bb_plot_kind <- function(x, type, ...) {
+  if (!inherits(x, "scientometrics_result")) {
+    .bad_input(sprintf("`x` must be a ranking from describe(), frequencies() or countries(), not %s", class(x)[1L]))
+  }
+  plot(x, type = type, ...)
 }

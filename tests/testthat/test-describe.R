@@ -579,7 +579,8 @@ test_that("every gives each period the result of the same call on its papers", {
   }
   by_decade <- frequencies(reference$M, what = "authors", n = 5, every = 10)
   expect_identical(names(plain(by_decade))[1], "period")
-  expect_identical(unique(plain(by_decade)$period), c("2000-2009", "2010-2019", "2020-2029"))
+  # Decades on the grid, named by the years of the data (2008 to 2025) they hold.
+  expect_identical(unique(plain(by_decade)$period), c("2008-2009", "2010-2019", "2020-2025"))
   expect_identical(of_decade(by_decade), plain(frequencies(decade, what = "authors", n = 5)))
   expect_identical(of_decade(describe(reference$M, current_year = year_now, every = 10)),
                    plain(describe(decade, current_year = year_now)))
