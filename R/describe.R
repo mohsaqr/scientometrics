@@ -3230,13 +3230,15 @@ save_figures <- function(x, path, type = NULL, measure = NULL, width = 160, heig
 # inside a name go to lower case. Words already in mixed case are left alone.
 .bb_acronyms <- c("ACM", "IEEE", "AAAI", "IJCAI", "CEUR", "CSCL", "ICLS", "FIE", "ASEE", "EMNLP", "ACL", "CHI",
                   "IUI", "HCI", "HRI", "ICT", "IOT", "API", "USA", "UAE", "IBM", "MIT", "ETH", "UCLA", "STEM",
-                  "MOOC", "MOOCS", "AIED", "LAK", "EDM", "ITS", "SNA", "GPT", "BERT", "ICALT", "SIGCSE", "ITICSE")
+                  "MOOC", "AIED", "LAK", "EDM", "ITS", "SNA", "GPT", "BERT", "ICALT", "SIGCSE", "ITICSE",
+                  "DOI", "ORCID", "ISSN", "ISBN", "URL", "PMID", "EDUCON", "EDUCAUSE")
 # "A" is left out: in these names it is an initial far more often than an article.
 .bb_small_words <- c("AN", "AND", "AS", "AT", "BY", "DE", "DI", "FOR", "FROM", "IN", "OF", "ON", "OR", "THE",
                      "TO", "VS", "WITH")
 .bb_title_case <- function(text) {
   words <- strsplit(text, " ", fixed = TRUE)
   titled <- vapply(words, \(parts) {
+    as_written <- parts
     core <- gsub("[^\\p{L}]", "", parts, perl = TRUE)
     capitals <- nzchar(core) & core == toupper(core)
     small <- core %in% .bb_small_words & seq_along(parts) > 1L
@@ -3247,6 +3249,9 @@ save_figures <- function(x, path, type = NULL, measure = NULL, width = 160, heig
     capitalised <- gsub("(^|[^\\p{L}0-9'])(\\p{L})", "\\1\\U\\2", lowered, perl = TRUE)
     parts[capitals & small] <- lowered[capitals & small]
     parts[capitals & !small & !kept] <- capitalised[capitals & !small & !kept]
+    # An acronym in the plural keeps its capitals and takes a small s: MOOCS is MOOCs.
+    plural <- capitals & grepl("S$", core) & sub("S$", "", core) %in% .bb_acronyms
+    parts[plural] <- sub("S([^\\p{L}]*)$", "s\\1", as_written[plural], perl = TRUE)
     paste(parts, collapse = " ")
   }, character(1))
   titled[is.na(text)] <- NA_character_
@@ -3403,6 +3408,16 @@ plot.scientometrics_result <- function(x, type = NULL, measure = NULL, case = c(
   draw(table, about)
 }
 
+# A name over `width` characters broken at a space onto a second line; a name too long for two lines is cut.
+.bb_two_lines <- function(text, width) {
+  vapply(text, \(one) {
+    if (is.na(one) || nchar(one) <= width) return(one)
+    lines <- strwrap(one, width = width)
+    if (length(lines) <= 2L) return(paste(lines, collapse = "\n"))
+    paste(lines[1L], .bb_short(paste(lines[-1L], collapse = " "), width), sep = "\n")
+  }, character(1), USE.NAMES = FALSE)
+}
+
 .bb_bars <- function(table, label, title, x_title) {
   table$label <- label
   # One bar per name within a period: the period is part of the key, not of the label.
@@ -3413,11 +3428,14 @@ plot.scientometrics_result <- function(x, type = NULL, measure = NULL, case = c(
   width <- if (periodic) 32L else 45L
   bars <- ggplot2::ggplot(table, ggplot2::aes(x = .data$value, y = .data$key)) +
     ggplot2::geom_col(fill = .bb_palette[1L], width = 0.7) +
-    ggplot2::geom_text(ggplot2::aes(label = .data$label), hjust = -0.08, size = if (periodic) 2.8 else 3.4) +
+    # The count a little after the end of its bar, never touching it.
+    ggplot2::geom_text(ggplot2::aes(label = .data$label), hjust = 0, nudge_x = 0.012 * max(table$value, na.rm = TRUE),
+                       size = if (periodic) 2.8 else 3.4) +
     # Room at the end of the bars for the label written there, and no more.
-    ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult = c(0, 0.05 + 0.025 * max(nchar(as.character(label))))),
+    ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult = c(0, 0.06 + 0.025 * max(nchar(as.character(label))))),
                                 labels = \(v) format(v, big.mark = ",")) +
-    ggplot2::scale_y_discrete(labels = \(k) .bb_short(sub("^.*\r", "", k), width)) +
+    # A long name on two lines; only a name longer than two lines is cut.
+    ggplot2::scale_y_discrete(labels = \(k) .bb_two_lines(sub("^.*\r", "", k), width)) +
     ggplot2::labs(title = title, x = x_title, y = NULL) +
     .bb_theme() +
     ggplot2::theme(panel.grid.major.y = ggplot2::element_blank())
@@ -3432,7 +3450,8 @@ plot.scientometrics_result <- function(x, type = NULL, measure = NULL, case = c(
 .bb_plot_entries <- function(table, about) {
   shown <- .bb_plotted(table)
   shown$value <- shown$papers
-  .bb_bars(shown, format(shown$papers, big.mark = ",", trim = TRUE), about$title, "Papers")
+  .bb_bars(shown, format(shown$papers, big.mark = ",", trim = TRUE), about$title,
+           if (identical(about$what, "countries")) "Papers, by the corresponding author's country" else "Papers")
 }
 
 .bb_plot_top <- function(table, about) {
@@ -3839,6 +3858,10 @@ plot.scientometrics_result <- function(x, type = NULL, measure = NULL, case = c(
     ggplot2::geom_col(ggplot2::aes(y = .data$papers), fill = .bb_palette[6L], width = 0.8) +
     ggplot2::geom_line(ggplot2::aes(y = .data$fitted), colour = .bb_palette[4L], linewidth = .bb_lw(0.9),
                        linetype = "dashed") +
+    # The line named where it ends: the subtitle is not drawn (no figure titles).
+    # Named at its start, in the open space above the first years.
+    ggplot2::annotate("text", x = min(curve$year), y = curve$fitted[1L] + 0.15 * max(curve$papers, curve$fitted),
+                      label = "fitted exponential", hjust = 0, vjust = 0, size = 3.2, colour = .bb_palette[4L]) +
     .bb_year_axis(n = 5L) +
     ggplot2::scale_y_continuous(labels = \(v) format(v, big.mark = ",")) +
     ggplot2::labs(title = about$title, subtitle = "Bars: papers per year. Dashed line: fitted exponential growth.",
