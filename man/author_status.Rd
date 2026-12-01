@@ -15,6 +15,7 @@ author_status(
   top = 10,
   buffer = 3,
   min_papers = 1,
+  detailed = FALSE,
   sep = ";"
 )
 }
@@ -56,13 +57,17 @@ is still publishing, in \code{x$cohorts}. Default 3.}
 \item{min_papers}{The papers a year needs to be among the years tested.
 Default 1: every year with a paper.}
 
+\item{detailed}{\code{FALSE} (default) gives the core indicators; \code{TRUE} gives
+the detailed ones as well. \code{top} matters to detailed indicators only.}
+
 \item{sep}{The separator inside a field. Default \code{";"}.}
 }
 \value{
 A \code{scientometrics_result}, a list of data frames.
 
 \code{x$status}, one row per indicator, with the columns of \code{x$status} of
-\code{\link[=field_status]{field_status()}}: \code{section}, \code{indicator}, \code{label}, \code{kind}, the years
+\code{\link[=field_status]{field_status()}}, and \code{set} (\code{"core"} or \code{"detailed"}): \code{section},
+\code{set}, \code{indicator}, \code{label}, \code{kind}, the years
 with a value, the first and last value, Sen's \code{slope} with its
 interval, \code{tau}, \code{p_value}, \code{p_adjusted} (only with \code{adjust}),
 \code{serial_p}, \code{trend}, \code{holds} and \code{source}.
@@ -76,9 +81,13 @@ year and the Cochran-Armitage test.
 
 \code{x$authors}, one row per author followed: \code{papers} in the years tested,
 \code{papers_fractional} (a paper of four authors gives each a quarter),
-\code{first_year} and \code{last_year} in the data, the papers as \code{sole},
+\code{first_year} and \code{last_year} in the data, \code{active_years} (the years in
+the data with a paper of the author), the papers as \code{sole},
 \code{first}, \code{last} and \code{middle} author, and the test of \code{\link[=trends]{trends()}} on the
-share of each year's papers that carry the author.
+share of each year's papers that carry the author:
+\code{share_change_per_year} (Sen's slope, in percentage points a year) with
+\code{share_change_low} and \code{share_change_high}, \code{tau}, \code{p_value} and
+\code{trend}.
 
 \code{x$cohorts}, one row per year tested, for the authors whose first
 paper in the data is of that year: \code{entered} (the year), \code{authors},
@@ -104,7 +113,17 @@ made here. The most productive authors are described one by one, and the
 authors are followed by the year of their first paper.
 }
 \details{
-\strong{The indicators.}
+\strong{The indicators} are of two sets. The core indicators are always
+given: the authors and the first-time authors; the papers per author; the
+authors with one paper and Lotka's exponent; the continuants, who have
+papers before and later; the authors per paper, the
+multi-authored papers and the collaborative coefficient; and, with
+countries, the papers of several countries, the countries per paper and
+the countries with an author. The others are given with \code{detailed = TRUE}:
+each says a core indicator in another form, or is the matter of a verb of
+its own (\code{\link[=author_turnover]{author_turnover()}}, \code{\link[=author_joiners]{author_joiners()}}, \code{\link[=author_order]{author_order()}},
+\code{\link[=analyse_networks]{analyse_networks()}}, \code{\link[=author_gender]{author_gender()}}). The column \code{set} of \code{x$status}
+says which is which. All of them:
 
 \emph{Size}: the authors of the year, each counted once (Price, 1963;
 Bettencourt et al., 2008); the authorships, the names on the bylines

@@ -20,6 +20,14 @@
                 "women", "women_first", "women_last"),
   section = c(rep("Size", 3L), rep("Productivity", 2L), rep("Concentration", 5L), rep("Flows", 4L),
               rep("Team assembly", 3L), rep("Teams", 3L), rep("Byline", 2L), rep("Network", 4L), rep("Geography", 4L), rep("Gender", 3L)),
+  # The core indicators are always given; the detailed ones with `detailed = TRUE`. Each detailed indicator
+  # repeats a core one in another form or is the matter of a verb of its own.
+  set = c("core", "detailed", "core",
+          "core", "detailed",
+          "core", "core", "detailed", "detailed", "detailed",
+          rep("detailed", 3L), "core",
+          rep("detailed", 3L), rep("core", 3L), rep("detailed", 2L), rep("detailed", 4L),
+          "core", "detailed", "core", "core", rep("detailed", 3L)),
   label = c("Authors", "Authorships (names on the bylines)", "First-time authors, percent of the year's authors",
             "Papers per author", "Authorships per author",
             "Authors with one paper in PERIOD years, percent",
@@ -118,9 +126,9 @@
 # Productivity and the co-authorship network of the `period` years up to each year: the papers of each author
 # in those years, and the pairs of authors who share a paper in them. A year with fewer than `period` years of
 # data behind it has no value.
-.as_period <- function(long, code, years, period, top, conf_level) {
+.as_period <- function(long, code, years, period, top, conf_level, detailed) {
   first_data <- min(long$year)
-  network <- requireNamespace("igraph", quietly = TRUE)
+  network <- detailed && requireNamespace("igraph", quietly = TRUE)
   empty <- c(authors = NA_real_, one = NA_real_, lotka = NA_real_, lotka_low = NA_real_, lotka_high = NA_real_,
              gini = NA_real_, top = NA_real_, elite = NA_real_, degree = NA_real_, component = NA_real_,
              distance = NA_real_, clustering = NA_real_)
@@ -136,6 +144,7 @@
                lotka_high = fitted[["high"]], gini = .as_gini(counts), top = .as_top(counts, ceiling(n * top / 100)),
                elite = .as_top(counts, round(sqrt(n))), degree = NA_real_, component = NA_real_,
                distance = NA_real_, clustering = NA_real_)
+    if (!detailed) return(found)
     pairs <- .ay_pairs(long$paper[inside], author, long$size[inside])
     if (is.null(pairs)) {
       found[["degree"]] <- 0
@@ -227,7 +236,7 @@
 
 # Every indicator of the authors for every year of `years`, stacked. `long` holds the authorships of all the
 # dated papers: the history of an author is read before the span, and the flows look past it.
-.as_yearly <- function(long, data, years, conf_level, period, window, top, sep) {
+.as_yearly <- function(long, data, years, conf_level, period, window, top, sep, detailed) {
   code <- match(long$author, unique(long$author))
   seen <- unique(data.frame(author = code, year = long$year))
   first_year <- as.vector(tapply(long$year, code, min))
@@ -251,7 +260,7 @@
   series$papers_per_author <- .ft_rows(years, ratio(papers, authors), n = authors)
   series$authorships_per_author <- .ft_rows(years, ratio(authorships, authors), n = authors)
 
-  spread <- .as_period(long, code, years, period, top, conf_level)
+  spread <- .as_period(long, code, years, period, top, conf_level, detailed)
   held <- !is.na(spread$authors)
   one <- .ft_wilson(ifelse(held, spread$one, 0), ifelse(held, spread$authors, 1), conf_level)
   series$one_paper_authors <- .ft_rows(years, ifelse(held, 100 * spread$one / spread$authors, NA_real_),
@@ -262,23 +271,26 @@
   series$top_share <- .ft_rows(years, spread$top, n = spread$authors)
   series$price_elite <- .ft_rows(years, spread$elite, n = spread$authors)
 
+  # The continuants are core, so the four classes are always made; the other three are kept when detailed.
   flows <- .as_flows(seen, years, window, conf_level)
   series[names(flows)] <- flows
 
-  incumbents <- .ft_share(long$year, years, first_year[code] < long$year, rep(TRUE, nrow(long)), conf_level)
-  incumbents[opening, c("value", "conf_low", "conf_high", "part")] <- NA_real_
-  series$incumbents <- incumbents
-  fresh <- .as_freshness(long, code)
-  # A paper of the first year of the data has nothing before it: its team cannot be told fresh from known.
-  later <- ifelse(fresh$year > first_data, 1, NA_real_)
-  series$node_freshness <- .ft_mean(fresh$year, years, fresh$node * later, conf_level)
-  series$link_freshness <- .ft_mean(fresh$year, years, fresh$link * later, conf_level)
+  if (detailed) {
+    incumbents <- .ft_share(long$year, years, first_year[code] < long$year, rep(TRUE, nrow(long)), conf_level)
+    incumbents[opening, c("value", "conf_low", "conf_high", "part")] <- NA_real_
+    series$incumbents <- incumbents
+    fresh <- .as_freshness(long, code)
+    # A paper of the first year of the data has nothing before it: its team cannot be told fresh from known.
+    later <- ifelse(fresh$year > first_data, 1, NA_real_)
+    series$node_freshness <- .ft_mean(fresh$year, years, fresh$node * later, conf_level)
+    series$link_freshness <- .ft_mean(fresh$year, years, fresh$link * later, conf_level)
+  }
 
   series$authors_per_paper <- .ft_mean(paper_year, years, as.numeric(paper_size), conf_level)
   series$multi_authored <- .ft_share(paper_year, years, paper_size > 1L, rep(TRUE, length(paper_year)), conf_level)
   series$collaborative_coefficient <- .ft_mean(paper_year, years, 1 - 1 / paper_size, conf_level)
 
-  bylines <- .as_alphabetical(long)
+  bylines <- if (detailed) .as_alphabetical(long)
   if (!is.null(bylines)) {
     series$alphabetical <- .ft_share(bylines$year, years, bylines$ordered, rep(TRUE, nrow(bylines)), conf_level)
     series$intentional_alphabetical <- .ft_mean(bylines$year, years, 100 * bylines$intentional, conf_level)
@@ -303,7 +315,7 @@
     series$countries <- .ft_rows(years, active, n = active)
   }
 
-  if ("gender" %in% names(data)) {
+  if (detailed && "gender" %in% names(data)) {
     gender <- .gd_groups(.gd_map(data, sep), long$author)
     assigned <- gender != "unassigned"
     multi <- long$size > 1L
@@ -312,7 +324,8 @@
     series$women_last <- .ft_share(long$year, years, gender == "female", assigned & multi & long$position == long$size,
                                    conf_level)
   }
-  series <- series[intersect(.as_indicators$indicator, names(series))]
+  asked <- .as_indicators$indicator[detailed | .as_indicators$set == "core"]
+  series <- series[intersect(asked, names(series))]
   stacked <- do.call(rbind, unname(Map(\(rows, name) data.frame(indicator = name, rows, stringsAsFactors = FALSE),
                                        series, names(series))))
   rownames(stacked) <- NULL
@@ -338,6 +351,8 @@
                       papers_fractional = as.vector(rowsum(1 / inside$size[mine], factor(place, levels = seq_along(followed)))),
                       first_year = as.vector(tapply(history$year, factor(at, levels = seq_along(followed)), min)),
                       last_year = as.vector(tapply(history$year, factor(at, levels = seq_along(followed)), max)),
+                      active_years = as.vector(tapply(history$year, factor(at, levels = seq_along(followed)),
+                                                      \(years) length(unique(years)))),
                       sole = count(!multi), first = count(multi & inside$position[mine] == 1L),
                       last = count(multi & inside$position[mine] == inside$size[mine]),
                       stringsAsFactors = FALSE)
@@ -348,10 +363,12 @@
   per_year <- as.numeric(tabulate(match(inside$year[!duplicated(inside$paper)], years), nbins = length(years)))
   tests <- .ft_entry_tests(yearly, years, per_year, conf_level, adjust)
   if (is.null(tests)) return(table)
-  tested <- tests[match(table$author, tests$name), intersect(c("first_percent", "last_percent", "slope", "slope_low", "slope_high",
+  tested <- tests[match(table$author, tests$name), intersect(c("slope", "slope_low", "slope_high",
                                                                "tau", "p_value", "p_adjusted", "trend", "serial_p", "holds"),
                                                              names(tests)), drop = FALSE]
   rownames(tested) <- NULL
+  # The slope is of the author's share of each year's papers: the name says so, beside the byline columns.
+  names(tested) <- sub("^slope", "share_change", sub("^slope$", "share_change_per_year", names(tested)))
   cbind(table, tested)
 }
 
@@ -382,7 +399,17 @@
 #' authors are followed by the year of their first paper.
 #'
 #' @details
-#' **The indicators.**
+#' **The indicators** are of two sets. The core indicators are always
+#' given: the authors and the first-time authors; the papers per author; the
+#' authors with one paper and Lotka's exponent; the continuants, who have
+#' papers before and later; the authors per paper, the
+#' multi-authored papers and the collaborative coefficient; and, with
+#' countries, the papers of several countries, the countries per paper and
+#' the countries with an author. The others are given with `detailed = TRUE`:
+#' each says a core indicator in another form, or is the matter of a verb of
+#' its own ([author_turnover()], [author_joiners()], [author_order()],
+#' [analyse_networks()], [author_gender()]). The column `set` of `x$status`
+#' says which is which. All of them:
 #'
 #' *Size*: the authors of the year, each counted once (Price, 1963;
 #' Bettencourt et al., 2008); the authorships, the names on the bylines
@@ -477,13 +504,16 @@
 #'   Default 3. `NULL`: all earlier and all later years.
 #' @param top The percent of most productive authors whose share of the
 #'   authorships is followed. Default 10.
+#' @param detailed `FALSE` (default) gives the core indicators; `TRUE` gives
+#'   the detailed ones as well. `top` matters to detailed indicators only.
 #' @param buffer The last years of the data: an author with a paper in them
 #'   is still publishing, in `x$cohorts`. Default 3.
 #'
 #' @return A `scientometrics_result`, a list of data frames.
 #'
 #'   `x$status`, one row per indicator, with the columns of `x$status` of
-#'   [field_status()]: `section`, `indicator`, `label`, `kind`, the years
+#'   [field_status()], and `set` (`"core"` or `"detailed"`): `section`,
+#'   `set`, `indicator`, `label`, `kind`, the years
 #'   with a value, the first and last value, Sen's `slope` with its
 #'   interval, `tau`, `p_value`, `p_adjusted` (only with `adjust`),
 #'   `serial_p`, `trend`, `holds` and `source`.
@@ -497,9 +527,13 @@
 #'
 #'   `x$authors`, one row per author followed: `papers` in the years tested,
 #'   `papers_fractional` (a paper of four authors gives each a quarter),
-#'   `first_year` and `last_year` in the data, the papers as `sole`,
+#'   `first_year` and `last_year` in the data, `active_years` (the years in
+#'   the data with a paper of the author), the papers as `sole`,
 #'   `first`, `last` and `middle` author, and the test of [trends()] on the
-#'   share of each year's papers that carry the author.
+#'   share of each year's papers that carry the author:
+#'   `share_change_per_year` (Sen's slope, in percentage points a year) with
+#'   `share_change_low` and `share_change_high`, `tau`, `p_value` and
+#'   `trend`.
 #'
 #'   `x$cohorts`, one row per year tested, for the authors whose first
 #'   paper in the data is of that year: `entered` (the year), `authors`,
@@ -635,7 +669,7 @@
 #'   [author_order()], [fit_lotka()], [collaboration()], [clean_authors()]
 #' @export
 author_status <- function(data, n = 20, span = NULL, conf_level = 0.95, adjust = "none", period = 5, window = 3,
-                          top = 10, buffer = 3, min_papers = 1, sep = ";") {
+                          top = 10, buffer = 3, min_papers = 1, detailed = FALSE, sep = ";") {
   data <- .bb_check(data)
   .bb_needs(data, c("AU", "PY"))
   .rf_check_span(span)
@@ -648,6 +682,7 @@ author_status <- function(data, n = 20, span = NULL, conf_level = 0.95, adjust =
   if (!is.numeric(top) || length(top) != 1L || is.na(top) || top <= 0 || top >= 100) {
     .bad_input("`top` must be one percentage above 0 and below 100, such as 10")
   }
+  if (!(isTRUE(detailed) || isFALSE(detailed))) .bad_input("`detailed` must be TRUE or FALSE")
   .ft_check_test(conf_level, adjust)
   year <- .bb_years(data$PY)
   from <- if (is.null(span) || is.na(span[1L])) -Inf else span[1L]
@@ -667,7 +702,7 @@ author_status <- function(data, n = 20, span = NULL, conf_level = 0.95, adjust =
   # Every dated paper is read: the history of an author lies before the span, and the flows look past it.
   dated <- data[!is.na(year), , drop = FALSE]
   long <- .ay_long(dated, sep, "author_status")
-  yearly <- .as_yearly(long, dated, years, conf_level, period, window, top, sep)
+  yearly <- .as_yearly(long, dated, years, conf_level, period, window, top, sep, detailed)
   about <- .as_indicators[match(unique(yearly$indicator), .as_indicators$indicator), , drop = FALSE]
   about$label <- sub("PERIOD", format(period), about$label, fixed = TRUE)
   about$label <- sub("TOP", format(top), about$label, fixed = TRUE)
@@ -675,6 +710,9 @@ author_status <- function(data, n = 20, span = NULL, conf_level = 0.95, adjust =
                      about$label, fixed = TRUE)
   assembled <- .ft_assemble(yearly, about, conf_level, adjust, counted = .as_counted)
   status <- assembled$trends
+  # Whether an indicator is core or detailed, beside its section.
+  status <- data.frame(status["section"], set = about$set, status[setdiff(names(status), "section")],
+                       stringsAsFactors = FALSE)
   authors <- .as_authors(long, years, n, conf_level, adjust)
   # author_survival() reads the same bylines and would say again what .ay_long() has said above.
   followed <- suppressMessages(author_survival(dated, buffer = buffer, conf_level = conf_level, sep = sep))$cohorts
@@ -685,7 +723,7 @@ author_status <- function(data, n = 20, span = NULL, conf_level = 0.95, adjust =
                      format(min(years)), format(max(years)), nrow(status), length(years), called[["rising"]],
                      called[["falling"]], called[["no trend shown"]]),
              list(tables = list(years = assembled$years, shares = assembled$shares, authors = authors, cohorts = cohorts),
-                  conf_level = conf_level, adjust = adjust, period = period, window = window))
+                  conf_level = conf_level, adjust = adjust, period = period, window = window, detailed = detailed))
 }
 
 .bb_plot_author_status <- function(table, about, measure = NULL) .bb_plot_field_status(table, about, measure)

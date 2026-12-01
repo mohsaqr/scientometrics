@@ -1,3 +1,12 @@
+# scientometrics 0.1.5
+
+* `author_status()` gives 12 core indicators by default; `detailed = TRUE` adds the other 21. The new column `set`
+  of the status table says which is which (`"core"` or `"detailed"`).
+* The author table of `author_status()` gains `active_years` (the years with a paper of the author), names the
+  trend of an author's share of the papers `share_change_per_year` (with `share_change_low` and
+  `share_change_high`, formerly `slope`, `slope_low`, `slope_high`), and no longer has `first_percent` and
+  `last_percent`.
+
 # scientometrics 0.1.4
 
 * `field_status()`, `keyword_status()` and `author_status()` (experimental): yearly indicators of a field, of its

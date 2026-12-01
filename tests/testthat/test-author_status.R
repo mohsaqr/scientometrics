@@ -61,7 +61,7 @@ test_that("an alphabetical byline is told, and Waltman's estimate is (a - 1/n!) 
 })
 
 test_that("author_status() gives one row per indicator, per indicator and year, and the further tables", {
-  found <- quiet(author_status(status_papers(), n = 6))
+  found <- quiet(author_status(status_papers(), detailed = TRUE, n = 6))
   expect_s3_class(found, "scientometrics_result")
   expect_named(found, c("status", "years", "shares", "authors", "cohorts"))
   status <- found$status
@@ -74,7 +74,7 @@ test_that("author_status() gives one row per indicator, per indicator and year, 
   expect_identical(nrow(found$authors), 6L)
   expect_false(is.unsorted(rev(found$authors$papers)))
   expect_equal(found$authors$papers, with(found$authors, sole + first + last + middle))
-  expect_true(all(c("slope", "p_value", "trend") %in% names(found$authors)))
+  expect_true(all(c("share_change_per_year", "share_change_low", "share_change_high", "p_value", "trend") %in% names(found$authors)))
   # The cohorts in plain words: one row per year tested, counts beside shares, the recent ones not judged.
   cohorts <- found$cohorts
   expect_named(cohorts, c("entered", "authors", "one_paper_only", "percent_one_paper_only", "led_a_paper",
@@ -94,13 +94,13 @@ test_that("author_status() gives one row per indicator, per indicator and year, 
   expect_true(any(grepl("x$authors, x$cohorts", shown, fixed = TRUE)))
   expect_s3_class(plot(found, measure = "Flows"), "ggplot")
   expect_identical(names(plot(found, combined = FALSE)), unique(status$section))
-  asked <- quiet(author_status(status_papers(), n = 6, adjust = "BH"))
+  asked <- quiet(author_status(status_papers(), detailed = TRUE, n = 6, adjust = "BH"))
   expect_equal(asked$status$p_adjusted, stats::p.adjust(asked$status$p_value, "BH"))
 })
 
 test_that("author_status() agrees with the verbs that measure the same thing", {
   papers <- status_papers()
-  years <- get_results(quiet(author_status(papers, window = 2, period = 3)), "years")
+  years <- get_results(quiet(author_status(papers, detailed = TRUE, window = 2, period = 3)), "years")
   of <- \(name, column = "value") years[[column]][years$indicator == name]
   turnover <- get_results(quiet(author_turnover(papers, window = 2)), "turnover")
   expect_equal(of("authors"), turnover$authors)
@@ -120,7 +120,7 @@ test_that("author_status() agrees with the verbs that measure the same thing", {
   field <- get_results(quiet(field_status(papers)), "years")
   expect_equal(of("first_time_authors"), field$value[field$indicator == "first_time_authors"])
   # The whole data as one period: the byline and Lotka's exponent of the verbs made for them.
-  all_years <- get_results(quiet(author_status(papers, period = 14)), "years")
+  all_years <- get_results(quiet(author_status(papers, detailed = TRUE, period = 14)), "years")
   last <- \(name) utils::tail(all_years$value[all_years$indicator == name], 1L)
   lotka <- get_results(quiet(fit_lotka(papers)), "fit")
   expect_equal(last("lotka_exponent"), lotka$value[lotka$measure == "beta_mle"])
@@ -132,7 +132,7 @@ test_that("author_status() agrees with the verbs that measure the same thing", {
 
 test_that("the indicators of a period need that many years behind them, and follow `period` and `top`", {
   papers <- status_papers()
-  years <- get_results(quiet(author_status(papers, period = 4)), "years")
+  years <- get_results(quiet(author_status(papers, detailed = TRUE, period = 4)), "years")
   gini <- subset(years, indicator == "gini")
   expect_identical(is.na(gini$value), gini$year < 2011)
   # The Gini of the last four years, by hand.
@@ -142,7 +142,7 @@ test_that("the indicators of a period need that many years behind them, and foll
   expect_equal(utils::tail(top$value, 1L), .as_top(counts, ceiling(length(counts) / 10)))
   elite <- subset(years, indicator == "price_elite")
   expect_equal(utils::tail(elite$value, 1L), .as_top(counts, round(sqrt(length(counts)))))
-  wider <- get_results(quiet(author_status(papers, period = 4, top = 50)), "years")
+  wider <- get_results(quiet(author_status(papers, detailed = TRUE, period = 4, top = 50)), "years")
   expect_true(all(subset(wider, indicator == "top_share")$value >= top$value, na.rm = TRUE))
 })
 
@@ -150,9 +150,9 @@ test_that("author_status() does not depend on the order of the papers, and reads
   papers <- status_papers()
   set.seed(5)
   shuffled <- papers[sample(nrow(papers)), ]
-  expect_equal(get_results(quiet(author_status(shuffled)), "years"), get_results(quiet(author_status(papers)), "years"))
-  whole <- get_results(quiet(author_status(papers)), "years")
-  later <- get_results(quiet(author_status(papers, span = c(2012, 2021))), "years")
+  expect_equal(get_results(quiet(author_status(shuffled, detailed = TRUE)), "years"), get_results(quiet(author_status(papers, detailed = TRUE)), "years"))
+  whole <- get_results(quiet(author_status(papers, detailed = TRUE)), "years")
+  later <- get_results(quiet(author_status(papers, detailed = TRUE, span = c(2012, 2021))), "years")
   same <- \(name) expect_equal(later$value[later$indicator == name], whole$value[whole$indicator == name & whole$year >= 2012])
   same("first_time_authors")
   same("transients")
@@ -166,7 +166,7 @@ test_that("gender adds the three shares of women when the data has it", {
     number <- as.integer(sub("Author (\\d+), A\\.", "\\1", a))
     paste(ifelse(number %% 3 == 0, "unassigned", ifelse(number %% 2 == 0, "female", "male")), collapse = ";")
   }, character(1))
-  found <- quiet(author_status(papers))
+  found <- quiet(author_status(papers, detailed = TRUE))
   expect_true(all(c("women", "women_first", "women_last") %in% found$status$indicator))
   women <- subset(found$years, indicator == "women" & year == 2021)
   names_2021 <- trimws(unlist(strsplit(papers$authors[papers$year == 2021], ";")))
@@ -180,18 +180,18 @@ test_that("author_status() refuses what it cannot test", {
   expect_error(author_status(subset(papers, select = -authors)), class = "scientometrics_bad_input")
   expect_error(author_status(subset(papers, select = -year)), class = "scientometrics_bad_input")
   expect_error(author_status(subset(papers, year <= 2010)), class = "scientometrics_bad_input")
-  expect_error(author_status(papers, period = 0), class = "scientometrics_bad_input")
-  expect_error(author_status(papers, window = 0), class = "scientometrics_bad_input")
-  expect_error(author_status(papers, top = 100), class = "scientometrics_bad_input")
-  expect_error(author_status(papers, adjust = "mine"), class = "scientometrics_bad_input")
-  expect_error(author_status(papers, conf_level = 1), class = "scientometrics_bad_input")
+  expect_error(author_status(papers, detailed = TRUE, period = 0), class = "scientometrics_bad_input")
+  expect_error(author_status(papers, detailed = TRUE, window = 0), class = "scientometrics_bad_input")
+  expect_error(author_status(papers, detailed = TRUE, top = 100), class = "scientometrics_bad_input")
+  expect_error(author_status(papers, detailed = TRUE, adjust = "mine"), class = "scientometrics_bad_input")
+  expect_error(author_status(papers, detailed = TRUE, conf_level = 1), class = "scientometrics_bad_input")
   expect_error(author_status("papers"), class = "scientometrics_bad_input")
 })
 
 test_that("the network of a period is that of igraph on the same pairs", {
   skip_if_not_installed("igraph")
   papers <- status_papers()
-  years <- get_results(quiet(author_status(papers, period = 3)), "years")
+  years <- get_results(quiet(author_status(papers, detailed = TRUE, period = 3)), "years")
   last <- \(name) utils::tail(years$value[years$indicator == name], 1L)
   bylines <- lapply(strsplit(papers$authors[papers$year >= 2019], "; "), unique)
   pairs <- do.call(rbind, lapply(bylines[lengths(bylines) > 1L], \(a) t(utils::combn(sort(a), 2L))))
@@ -212,7 +212,7 @@ test_that("the countries of the authors add the geography of the year", {
   places <- c("Finland", "Spain", "Japan", "Chile")
   papers$country <- vapply(strsplit(papers$authors, "; "), \(a) paste(sample(places, length(a), replace = TRUE), collapse = "; "),
                            character(1))
-  found <- quiet(author_status(papers))
+  found <- quiet(author_status(papers, detailed = TRUE))
   expect_true(all(c("international_collaboration", "multilateral", "countries_per_paper", "countries") %in% found$status$indicator))
   of <- \(name, column = "value") found$years[[column]][found$years$indicator == name & found$years$year == 2021]
   mine <- lapply(strsplit(papers$country[papers$year == 2021], "; "), unique)
@@ -223,4 +223,27 @@ test_that("the countries of the authors add the geography of the year", {
   field <- get_results(quiet(field_status(papers)), "years")
   expect_equal(found$years$value[found$years$indicator == "international_collaboration"],
                field$value[field$indicator == "international_collaboration"])
+})
+
+test_that("author_status() gives the core indicators unless the detailed ones are asked for", {
+  papers <- status_papers()
+  core <- get_results(quiet(author_status(papers)), "status")
+  all <- get_results(quiet(author_status(papers, detailed = TRUE)), "status")
+  expect_true(all(core$set == "core"))
+  expect_identical(core$indicator, all$indicator[all$set == "core"])
+  expect_true(all(c("gini", "transients", "clustering") %in% all$indicator))
+  expect_false(any(c("gini", "transients", "clustering") %in% core$indicator))
+  # A core indicator has the same values in both.
+  shared <- setdiff(names(core), "p_adjusted")
+  expect_equal(core[shared], all[all$set == "core", shared], ignore_attr = TRUE)
+  expect_identical(nrow(.as_indicators), 33L)
+  expect_identical(sum(.as_indicators$set == "core"), 12L)
+  # The active years of an author are the distinct years with a paper, between the first and the last.
+  followed <- get_results(quiet(author_status(papers, n = 3)), "authors")
+  by_hand <- vapply(followed$author, \(name) {
+    length(unique(papers$year[vapply(strsplit(papers$authors, ";"), \(byline) name %in% trimws(byline), logical(1))]))
+  }, integer(1))
+  expect_equal(followed$active_years, unname(by_hand))
+  expect_true(all(followed$active_years <= followed$last_year - followed$first_year + 1))
+  expect_error(author_status(papers, detailed = NA), class = "scientometrics_bad_input")
 })
