@@ -135,7 +135,7 @@ test_that("bad arguments are refused by class", {
 test_that("thematic_evolution() links the themes of two periods by hand", {
   needs_network()
   x <- quietly(thematic_evolution(period_papers(), years = 2020, min_freq = 1, per_thousand = FALSE))
-  expect_identical(names(x), c("evolution", "periods", "themes", "words", "papers", "stability"))
+  expect_identical(names(x), c("evolution", "periods", "themes", "words", "papers", "stability", "overlap"))
   expect_identical(x$periods$period, c("2018-2019", "2022-2023"))
   expect_equal(x$periods$papers, c(4, 4))
   link <- x$evolution[x$evolution$from_name == "MOOC", ]
@@ -263,4 +263,38 @@ test_that("thematic_evolution() equals bibliometrix::thematicEvolution() where b
     mine <- x$themes[x$themes$period == period, ]
     expect_equal(mine$frequency, map$clusters$freq[match(tolower(mine$name), map$clusters$name)])
   }, reference$TM, x$periods$period))
+})
+
+# ---- the keywords of consecutive periods, and the themes of each (2026-12-01) ------
+
+test_that("thematic_evolution() sets the keywords of consecutive periods side by side: by hand", {
+  needs_network()
+  x <- quietly(thematic_evolution(period_papers(), years = 2020, min_freq = 1, per_thousand = FALSE))
+  overlap <- get_results(x, "overlap")
+  # 2018-2019: MOOC, DROPOUT, PREDICTION, FEEDBACK, ASSESSMENT. 2022-2023: the same five and WRITING.
+  expect_identical(c(overlap$period_from, overlap$period_to), c("2018-2019", "2022-2023"))
+  expect_equal(c(overlap$keywords_from, overlap$keywords_to, overlap$shared, overlap$discontinued, overlap$new),
+               c(5, 6, 5, 0, 1))
+  # Stability index (Small, 1977): shared / (from + to - shared).
+  expect_equal(overlap$stability, 5 / 6)
+  expect_equal(overlap$percent_new, 100 / 6)
+  periods <- get_results(x, "periods")
+  expect_equal(periods$keywords, c(5, 6))
+  # The themes of a period, and of each kind, are those of its map.
+  themes <- get_results(x, "themes")
+  expect_equal(periods$themes, as.numeric(table(factor(themes$period, levels = periods$period))))
+  expect_equal(periods$motor + periods$niche + periods$emerging_or_declining + periods$basic, periods$themes)
+  expect_equal(periods$motor, as.numeric(table(factor(themes$period[themes$quadrant == "motor"], levels = periods$period))))
+})
+
+test_that("the overlap of the keywords does not depend on capitals, spaces or the order of the papers", {
+  needs_network()
+  papers <- period_papers()
+  straight <- get_results(quietly(thematic_evolution(papers, years = 2020, min_freq = 1, per_thousand = FALSE)), "overlap")
+  loose <- transform(papers, DE = gsub(";", "; ", tolower(DE), fixed = TRUE))
+  expect_equal(get_results(quietly(thematic_evolution(loose, years = 2020, min_freq = 1, per_thousand = FALSE)), "overlap"),
+               straight)
+  expect_equal(get_results(quietly(thematic_evolution(papers[rev(seq_len(nrow(papers))), ], years = 2020, min_freq = 1,
+                                                      per_thousand = FALSE)), "overlap"), straight)
+  expect_identical(.tm_vocabulary(c("a; B ;a", NA, "", "b;c"), ";"), c("A", "B", "C"))
 })

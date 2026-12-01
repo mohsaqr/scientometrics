@@ -15,7 +15,7 @@ papers <- data.frame(
 test_that("alpha is p - q, as averages of shares over papers, by hand", {
   table <- quiet(gender_homophily(papers, within = NULL, permutations = 50, bootstrap = 50))$homophily
   expect_named(table, c("authors", "papers", "p", "q", "alpha", "conf_low", "conf_high", "null_median", "alpha_prime",
-                        "p_value", "p_adjusted", "alpha_prime_low", "alpha_prime_high", "shuffles", "resamples",
+                        "p_value", "alpha_prime_low", "alpha_prime_high", "shuffles", "resamples",
                         "alpha_prime_resamples"))
   expect_equal(table$papers, c(6, 6, 6))
   # Men's co-authors who are men, per paper with a man: AB 1, EF 1, IJK 1/2, LM 0 -> p = 2.5 / 4.
@@ -323,7 +323,10 @@ test_that("the interval of alpha_prime is centred as the estimate, whatever the 
 
 test_that("a row without a value has NA p-values, adjusted over the rows that have one", {
   men_first <- data.frame(AU = c("A;B", "C;D", "E;F"), gender = c("male;female", "male;male", "male;female"), PY = 2020)
-  result <- quiet(gender_homophily(men_first, within = NULL, permutations = 50, bootstrap = 20))$homophily
+  expect_false("p_adjusted" %in% names(quiet(gender_homophily(men_first, within = NULL, permutations = 50,
+                                                              bootstrap = 20))$homophily))
+  expect_error(gender_homophily(men_first, adjust = "mine"), class = "scientometrics_bad_input")
+  result <- quiet(gender_homophily(men_first, within = NULL, permutations = 50, bootstrap = 20, adjust = "BH"))$homophily
   first <- subset(result, authors == "first")
   expect_true(is.na(first$p_value) && is.na(first$p_adjusted))
   # Its null median can still have a value: the shuffles put a woman first.

@@ -130,11 +130,21 @@ period), \code{period_to}, \code{to}, \code{from_name}, \code{to_name}, \code{sh
 common), \code{words} (them, joined by \code{"; "}), \code{occurrences} (the sum of
 the smaller papers of each shared word), \code{inclusion}, \code{inc_weighted},
 \code{stability}, \code{pagerank_index} and \code{lineage_strength}.
-\item \code{periods}, one row per period: \code{period}, \code{first}, \code{last} (years) and
-\code{papers}.
+\item \code{periods}, one row per period: \code{period}, \code{first}, \code{last} (years),
+\code{papers}, \code{keywords} (all the distinct keywords of the period, not
+only those of the maps), \code{themes}, and the themes of each kind:
+\code{motor}, \code{niche}, \code{emerging_or_declining} and \code{basic}.
 \item \code{themes}, \code{words}, \code{papers} and \code{stability}: the tables of
 \code{\link[=thematic_map]{thematic_map()}} for every period, stacked, with a first column
 \code{period}.
+\item \code{overlap}, one row per pair of consecutive periods, the figure of
+Cobo et al. (2011, section 3.3) as a table: \code{period_from},
+\code{period_to}, \code{keywords_from}, \code{keywords_to}, \code{shared} (keywords of
+both), \code{discontinued} (of the first only), \code{new} (of the second
+only), \code{stability} (the stability index of Small, 1977, and Braam et
+al., 1991: \code{shared / (keywords_from + keywords_to - shared)}; one that
+rises says the field consolidates its terminology) and \code{percent_new}
+(of the keywords of the second period).
 }
 
 \code{plot(x)} draws the flows.

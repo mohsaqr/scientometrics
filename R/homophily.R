@@ -182,7 +182,8 @@
 #' p-value conditions on them. A tie with the data, to rounding, counts as
 #' at least as far.
 #'
-#' `p_adjusted` applies Benjamini and Hochberg to the rows that have a
+#' The p-values are not adjusted for the three rows. With `adjust`,
+#' `p_adjusted` applies that method to the rows that have a
 #' p-value ([stats::p.adjust()] drops the others from the family). The
 #' three rows are computed on the same papers and the same shuffles, so
 #' they are dependent, and the false discovery rate control of the method,
@@ -275,6 +276,9 @@
 #'   0 skips that interval.
 #' @param min_stratum The fewest kept papers a stratum must hold for its
 #'   papers to be measured, a finite whole number. Default 1, every paper.
+#' @param adjust An adjustment of the p-values for the number of rows, if
+#'   wanted: a method of [stats::p.adjust()] such as `"BH"`. Default
+#'   `"none"`: no adjustment is made and the result has no `p_adjusted`.
 #'
 #' @return A `scientometrics_result`, a list of two data frames.
 #'
@@ -294,8 +298,8 @@
 #'     homophily.
 #'   * `p_value`: two-sided permutation p-value (see Details), over
 #'     `1 + shuffles`.
-#'   * `p_adjusted`: `p_value` adjusted over the rows that have one
-#'     (Benjamini and Hochberg).
+#'   * `p_adjusted`: only with `adjust`; `p_value` adjusted over the rows
+#'     that have one.
 #'   * `alpha_prime_low`, `alpha_prime_high`: 95% bootstrap percentile
 #'     interval of `alpha_prime`, each resample with its own null from the
 #'     bank of `interval_shuffles` shuffles (see Details).
@@ -367,8 +371,9 @@
 #'
 #' @export
 gender_homophily <- function(data, within = c("journal", "year"), permutations = 1000, bootstrap = 1000, seed = 1,
-                             sep = ";", span = NULL, interval_shuffles = 50, min_stratum = 1) {
+                             sep = ";", span = NULL, interval_shuffles = 50, min_stratum = 1, adjust = "none") {
   .pc_count(permutations, "permutations")
+  .ft_check_test(0.95, adjust)
   .pc_count(bootstrap, "bootstrap")
   .pc_count(interval_shuffles, "interval_shuffles", least = 0)
   .pc_count(min_stratum, "min_stratum", most = Inf)
@@ -534,13 +539,15 @@ gender_homophily <- function(data, within = c("journal", "year"), permutations =
     null_median = null_median,
     alpha_prime = alpha_prime,
     p_value = p_value,
-    p_adjusted = stats::p.adjust(p_value, method = "BH"),
+    p_adjusted = stats::p.adjust(p_value, method = adjust),
     alpha_prime_low = prime_interval$low,
     alpha_prime_high = prime_interval$high,
     shuffles = as.integer(rowSums(!is.na(draws$null))),
     resamples = ifelse(is.na(alpha), NA_integer_, alpha_used),
     alpha_prime_resamples = ifelse(is.na(alpha_prime), NA_integer_, prime_used),
     stringsAsFactors = FALSE)
+  # No adjustment unless it is asked for.
+  if (identical(adjust, "none")) table$p_adjusted <- NULL
   .bb_result(table, "gender_homophily", "papers",
              sprintf("Gender homophily of co-authorship, %s papers, %s shuffles%s%s", .hm_count(n_papers),
                      format(permutations),

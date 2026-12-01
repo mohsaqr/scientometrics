@@ -1,3 +1,20 @@
+# scientometrics 0.1.4
+
+* `field_status()`, `keyword_status()` and `author_status()` (experimental): yearly indicators of a field, of its
+  keywords and of its authors, each from the literature and each tested for a trend (Mann-Kendall, Sen's slope),
+  with the raw counts of every year. `plot()` draws them, `measure =` chooses indicators, `combined = FALSE` gives
+  one figure per section.
+* `analyse_networks()` (experimental) builds every network of the bibnets package from one call (`network`, `type`,
+  or `by` for another field) and returns it as a cograph network with its measures: `get_results(x, "measures")`,
+  `"nodes"`, `"edges"`, `"properties"` and `"construction"`. The network holds the 50 entries on most papers unless
+  `top_n` says otherwise (`Inf` or `"all"` for every entry).
+* `plot_network()` also draws a network (one from `analyse_networks()`, edges, a matrix or an igraph graph) with
+  `cograph::splot()`; `communities = TRUE` or the name of a method colours the communities, and any argument of
+  `splot()` can be given.
+* p-values are not adjusted for the number of tests unless asked: `adjust = "none"` is the default of `trends()`,
+  `gender_homophily()` and the status verbs. `gender_homophily()` has a `p_adjusted` column only when asked.
+* cograph is a suggested package.
+
 # scientometrics 0.1.3
 
 * In a Quarto or R Markdown document every result is shown as tables, one per data frame (`knit_print()`);

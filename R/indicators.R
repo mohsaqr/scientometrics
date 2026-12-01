@@ -690,18 +690,31 @@ network_measures <- function(data,
   if (!all(c("from", "to", "weight") %in% names(edges))) {
     .bad_input("`data` must be papers or a network with the columns from, to and weight")
   }
+  found <- .nm_measure(edges, weighted, communities, starts, seed, "network_measures")
+  .bb_result(found$network, "network_measures", what,
+             sprintf("Network of %s: %s nodes, %s links, %s%s", if (inherits(data, "bibnets_network")) "the given edges" else what,
+                     format(found$nodes_n, big.mark = ","), format(found$links_n, big.mark = ","),
+                     if (weighted) "weighted" else "unweighted",
+                     if (is.na(found$communities_n)) "" else sprintf(", %d communities (%s)", found$communities_n, communities)),
+             list(tables = list(nodes = found$nodes, communities = found$communities, degree_distribution = found$degree)))
+}
+
+# The measures of one network given as links (from, to, weight): of the whole, of each node, of its communities, and
+# its degree distribution. `caller` names the verb in the messages. `directed`: the links go from `from` to `to`
+# (a citation); the communities are then found on the same links read without a direction.
+.nm_measure <- function(edges, weighted, communities, starts, seed, caller, directed = FALSE) {
   loops <- edges$from == edges$to
   if (any(loops)) {
-    message(sprintf("network_measures: %d links of a node to itself are left out", sum(loops)))
+    message(sprintf("%s: %d links of a node to itself are left out", caller, sum(loops)))
     edges <- edges[!loops, , drop = FALSE]
   }
   if (nrow(edges) == 0L) .bad_input("the network has no link")
   if (weighted && !(is.numeric(edges$weight) && all(is.finite(edges$weight)) && all(edges$weight > 0))) {
     .bad_input("`weighted = TRUE` needs a positive, finite weight on every link")
   }
-  graph <- bibnets::to_igraph(structure(edges, class = c("bibnets_network", "data.frame")))
+  graph <- bibnets::to_igraph(structure(edges, class = c("bibnets_network", "data.frame")), directed = directed)
   if (igraph::any_multiple(graph)) {
-    message(sprintf("network_measures: %d repeated links between the same two nodes are merged, their weights added",
+    message(sprintf("%s: %d repeated links between the same two nodes are merged, their weights added", caller,
                     sum(igraph::which_multiple(graph))))
     graph <- igraph::simplify(graph, remove.multiple = TRUE, remove.loops = TRUE,
                               edge.attr.comb = list(weight = "sum", count = "sum", "ignore"))
@@ -717,25 +730,39 @@ network_measures <- function(data,
   length_w <- if (weighted) 1 / strength_w
   nodes_n <- igraph::vcount(graph)
   degree <- igraph::degree(graph, mode = "all")
-  partition <- if (communities == "none") NULL else .nm_partition(graph, communities, tie, starts, seed)
+  # Communities are groups of nodes tied to each other, whoever cites whom: found on the links without a direction.
+  flat <- if (directed) {
+    igraph::simplify(bibnets::to_igraph(structure(edges, class = c("bibnets_network", "data.frame")), directed = FALSE),
+                     edge.attr.comb = list(weight = "sum", "ignore"))
+  } else graph
+  flat_tie <- if (weighted) igraph::E(flat)$weight
+  partition <- if (communities == "none") NULL else .nm_partition(flat, communities, flat_tie, starts, seed)
+  # The community of each node, in the order of the nodes of `graph`.
+  member <- if (!is.null(partition)) partition$membership[match(igraph::V(graph)$name, igraph::V(flat)$name)]
   hits <- igraph::hits_scores(graph, weights = tie %||% NA)
   node_table <- data.frame(
     node = igraph::V(graph)$name,
-    community = if (is.null(partition)) NA_integer_ else partition$membership,
+    community = if (is.null(partition)) NA_integer_ else member,
     degree = as.integer(degree),
     strength = igraph::strength(graph, weights = strength_w),
     degree_centrality = if (nodes_n > 1L) degree / (nodes_n - 1) else NA_real_,
     closeness = igraph::closeness(graph, mode = "all", weights = length_w %||% NA, normalized = TRUE),
-    betweenness = igraph::betweenness(graph, directed = FALSE, weights = length_w %||% NA, normalized = TRUE),
-    eigenvector = igraph::eigen_centrality(graph, weights = tie %||% NA)$vector,
-    pagerank = igraph::page_rank(graph, algo = "prpack", directed = FALSE, damping = 0.85, weights = tie %||% NA)$vector,
+    betweenness = igraph::betweenness(graph, directed = directed, weights = length_w %||% NA, normalized = TRUE),
+    # With a direction and no cycle (a paper cites only earlier papers) the eigenvector centrality is not defined.
+    eigenvector = if (directed) NA_real_ else igraph::eigen_centrality(graph, weights = tie %||% NA)$vector,
+    pagerank = igraph::page_rank(graph, algo = "prpack", directed = directed, damping = 0.85, weights = tie %||% NA)$vector,
     hub = hits$hub, authority = hits$authority,
     row.names = NULL, stringsAsFactors = FALSE)
+  # With a direction, a node has links that arrive (it is cited) and links that leave (it cites).
+  if (directed) {
+    node_table$links_in <- as.integer(igraph::degree(graph, mode = "in"))
+    node_table$links_out <- as.integer(igraph::degree(graph, mode = "out"))
+  }
   if (!is.null(partition)) {
     # Communities numbered by size, largest first, ties by their first node in the order of the table.
     sizes <- tabulate(partition$membership)
     renumber <- order(-sizes, seq_along(sizes))
-    node_table$community <- match(partition$membership, renumber)
+    node_table$community <- match(member, renumber)
   }
   node_table <- node_table[order(-node_table$degree, -node_table$strength, node_table$node, method = "radix"), ]
   rownames(node_table) <- NULL
@@ -761,8 +788,8 @@ network_measures <- function(data,
   degree_table$cumulative <- rev(cumsum(rev(degree_table$proportion)))
   measures <- c(nodes = nodes_n, links = igraph::ecount(graph), density = igraph::edge_density(graph, loops = FALSE),
                 transitivity = igraph::transitivity(graph, type = "global"),
-                diameter = igraph::diameter(graph, directed = FALSE, weights = length_w %||% NA),
-                mean_path_length = igraph::mean_distance(graph, weights = length_w %||% NA, directed = FALSE),
+                diameter = igraph::diameter(graph, directed = directed, weights = length_w %||% NA),
+                mean_path_length = igraph::mean_distance(graph, weights = length_w %||% NA, directed = directed),
                 components = parts$no, largest_component = max(parts$csize),
                 # Freeman's maximum for a network without links of a node to itself, (n - 1)(n - 2): igraph's default
                 # (and bibliometrix's) allows them, and divides by n (n - 1).
@@ -771,26 +798,24 @@ network_measures <- function(data,
                 # Over several components closeness is taken within each, and its centralisation passes 1: none is given.
                 closeness_centralization = if (parts$no > 1L) NA_real_ else
                   igraph::centr_clo(graph, mode = "all", normalized = TRUE)$centralization,
-                betweenness_centralization = igraph::centr_betw(graph, directed = FALSE, normalized = TRUE)$centralization,
-                eigenvector_centralization = igraph::centr_eigen(graph, directed = FALSE, normalized = TRUE)$centralization,
+                betweenness_centralization = igraph::centr_betw(graph, directed = directed, normalized = TRUE)$centralization,
+                eigenvector_centralization = if (directed) NA_real_ else
+                  igraph::centr_eigen(graph, directed = FALSE, normalized = TRUE)$centralization,
                 communities = if (is.null(partition)) NA_real_ else max(node_table$community),
-                modularity = if (is.null(partition)) NA_real_ else igraph::modularity(graph, partition$membership,
-                                                                                      weights = tie))
+                modularity = if (is.null(partition)) NA_real_ else igraph::modularity(flat, partition$membership,
+                                                                                      weights = flat_tie))
   if (!is.null(partition) && communities %in% .nm_stochastic) {
     measures <- c(measures, community_runs = partition$runs, community_partitions = partition$distinct,
                   community_agreement = partition$agreement)
   }
   if (parts$no > 1L) {
-    message(sprintf("network_measures: the network has %d components; closeness is computed within each, and its centralisation is NA",
-                    parts$no))
+    message(sprintf("%s: the network has %d components; closeness is computed within each, and its centralisation is NA",
+                    caller, parts$no))
   }
-  network_table <- data.frame(measure = names(measures), value = unname(measures), stringsAsFactors = FALSE)
-  .bb_result(network_table, "network_measures", what,
-             sprintf("Network of %s: %s nodes, %s links, %s%s", if (inherits(data, "bibnets_network")) "the given edges" else what,
-                     format(nodes_n, big.mark = ","), format(igraph::ecount(graph), big.mark = ","),
-                     if (weighted) "weighted" else "unweighted",
-                     if (is.null(partition)) "" else sprintf(", %d communities (%s)", max(node_table$community), communities)),
-             list(tables = list(nodes = node_table, communities = community_table, degree_distribution = degree_table)))
+  list(network = data.frame(measure = names(measures), value = unname(measures), stringsAsFactors = FALSE),
+       nodes = node_table, communities = community_table, degree = degree_table, nodes_n = nodes_n,
+       links_n = igraph::ecount(graph), communities_n = if (is.null(partition)) NA_integer_ else max(node_table$community),
+       graph = graph)
 }
 
 # The cumulative degree distribution on logarithmic axes: the share of nodes with at least each degree.

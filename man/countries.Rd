@@ -39,7 +39,12 @@ The countries of the corresponding authors, each with its single-country
 bibliometrix's \code{summary()} returns as \verb{$MostProdCountries} and
 \verb{$TCperCountries}, in one.
 
-The two columns are split on \verb{;}, as bibliometrix splits them.
+A paper is a single-country paper when its authors' countries (\code{country},
+one entry per author, separated by \verb{;}) name one country: spaces around an
+entry, an author at two addresses (\code{"Finland | Sweden"}) and two spellings
+of one country are read before the countries are counted. A paper whose
+authors have no country is a single-country paper of its corresponding
+author's country, the only one known.
 }
 \section{On an analysis}{
 
@@ -51,8 +56,9 @@ like) is then refused: it is set in \code{\link[=analysis]{analysis()}}.
 
 \section{Errors}{
 
-Raises \code{scientometrics_bad_input} for a bad \code{data} or \code{n}, or when \code{AU1_CO} or
-\code{AU_CO} is absent (\code{bibliometrix::metaTagExtraction()} adds them).
+Raises \code{scientometrics_bad_input} for a bad \code{data} or \code{n}, or when
+\code{corresponding_country} (\code{AU1_CO}) or \code{country} (\code{AU_CO}) is absent
+(\code{\link[=extract_countries]{extract_countries()}} adds them).
 }
 
 \examples{

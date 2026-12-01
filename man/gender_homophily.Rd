@@ -13,7 +13,8 @@ gender_homophily(
   sep = ";",
   span = NULL,
   interval_shuffles = 50,
-  min_stratum = 1
+  min_stratum = 1,
+  adjust = "none"
 )
 }
 \arguments{
@@ -48,6 +49,10 @@ the interval of \code{alpha_prime}. A whole number from 0 to
 
 \item{min_stratum}{The fewest kept papers a stratum must hold for its
 papers to be measured, a finite whole number. Default 1, every paper.}
+
+\item{adjust}{An adjustment of the p-values for the number of rows, if
+wanted: a method of \code{\link[stats:p.adjust]{stats::p.adjust()}} such as \code{"BH"}. Default
+\code{"none"}: no adjustment is made and the result has no \code{p_adjusted}.}
 }
 \value{
 A \code{scientometrics_result}, a list of two data frames.
@@ -69,8 +74,8 @@ or last author), 0 to 1.
 homophily.
 \item \code{p_value}: two-sided permutation p-value (see Details), over
 \code{1 + shuffles}.
-\item \code{p_adjusted}: \code{p_value} adjusted over the rows that have one
-(Benjamini and Hochberg).
+\item \code{p_adjusted}: only with \code{adjust}; \code{p_value} adjusted over the rows
+that have one.
 \item \code{alpha_prime_low}, \code{alpha_prime_high}: 95\% bootstrap percentile
 interval of \code{alpha_prime}, each resample with its own null from the
 bank of \code{interval_shuffles} shuffles (see Details).
@@ -156,7 +161,8 @@ shuffle, say) are left out: \code{shuffles} counts those used, and the
 p-value conditions on them. A tie with the data, to rounding, counts as
 at least as far.
 
-\code{p_adjusted} applies Benjamini and Hochberg to the rows that have a
+The p-values are not adjusted for the three rows. With \code{adjust},
+\code{p_adjusted} applies that method to the rows that have a
 p-value (\code{\link[stats:p.adjust]{stats::p.adjust()}} drops the others from the family). The
 three rows are computed on the same papers and the same shuffles, so
 they are dependent, and the false discovery rate control of the method,

@@ -5,8 +5,8 @@
 # text print methods. knitr calls these methods on its own; nothing is needed in the document.
 
 # Numbers as a reader writes them: whole numbers with thousands separated (not years), other
-# numbers at two decimals, three significant digits below one; text cut at 80 characters.
-.kn_written <- function(table) {
+# numbers at two decimals, three significant digits below one; text cut at `chars` characters.
+.kn_written <- function(table, chars = 80L) {
   year_like <- grepl("year|cohort|period|^start$|^end$|^(first|last)_cited$", names(table))
   table[] <- Map(\(column, is_year) {
     if (is.list(column)) column <- vapply(column, \(v) paste(v, collapse = "; "), character(1))
@@ -19,16 +19,16 @@
     }
     if (is.logical(column)) return(ifelse(is.na(column), "", ifelse(column, "yes", "no")))
     column <- as.character(column)
-    ifelse(is.na(column), "", .bb_short(column, 80L))
+    ifelse(is.na(column), "", .bb_short(column, chars))
   }, table, year_like)
   table
 }
 
 # One data frame as an HTML table, with a title above it and, when it is cut, how much is shown.
-.kn_table <- function(table, title = NULL, n = Inf) {
+.kn_table <- function(table, title = NULL, n = Inf, chars = 80L) {
   rows <- nrow(table)
   shown <- utils::head(table, n)
-  html <- knitr::kable(.kn_written(shown), format = "html", row.names = FALSE, escape = TRUE,
+  html <- knitr::kable(.kn_written(shown, chars), format = "html", row.names = FALSE, escape = TRUE,
                        align = ifelse(vapply(shown, is.numeric, logical(1)), "r", "l"),
                        table.attr = 'class="table table-sm table-striped"')
   c(if (!is.null(title)) sprintf("<p><strong>%s</strong></p>", .kn_escape(title)),
@@ -60,6 +60,9 @@
              if (!is.null(x$fitted)) .kn_table(data.frame(year = x$fitted$year, papers = x$fitted$papers,
                                                           fitted = round(x$fitted$fitted)),
                                                "Papers per year, observed and fitted")))
+  }
+  if (about$kind %in% c("field_status", "keyword_status", "author_status") && "trend" %in% names(tables[[1L]])) {
+    return(c(.kn_table(.ft_lines(x), about$title, n = Inf)))
   }
   unlist(Map(\(table, name, first) .kn_table(table, if (first) about$title else name, n),
              tables, names(tables), seq_along(tables) == 1L), use.names = FALSE)

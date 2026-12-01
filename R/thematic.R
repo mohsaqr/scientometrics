@@ -650,11 +650,21 @@ thematic_map <- function(data, what = c("keywords", "keywords_plus"), column = N
 #'     common), `words` (them, joined by `"; "`), `occurrences` (the sum of
 #'     the smaller papers of each shared word), `inclusion`, `inc_weighted`,
 #'     `stability`, `pagerank_index` and `lineage_strength`.
-#'   * `periods`, one row per period: `period`, `first`, `last` (years) and
-#'     `papers`.
+#'   * `periods`, one row per period: `period`, `first`, `last` (years),
+#'     `papers`, `keywords` (all the distinct keywords of the period, not
+#'     only those of the maps), `themes`, and the themes of each kind:
+#'     `motor`, `niche`, `emerging_or_declining` and `basic`.
 #'   * `themes`, `words`, `papers` and `stability`: the tables of
 #'     [thematic_map()] for every period, stacked, with a first column
 #'     `period`.
+#'   * `overlap`, one row per pair of consecutive periods, the figure of
+#'     Cobo et al. (2011, section 3.3) as a table: `period_from`,
+#'     `period_to`, `keywords_from`, `keywords_to`, `shared` (keywords of
+#'     both), `discontinued` (of the first only), `new` (of the second
+#'     only), `stability` (the stability index of Small, 1977, and Braam et
+#'     al., 1991: `shared / (keywords_from + keywords_to - shared)`; one that
+#'     rises says the field consolidates its terminology) and `percent_new`
+#'     (of the keywords of the second period).
 #'
 #'   `plot(x)` draws the flows.
 #'
@@ -731,6 +741,25 @@ thematic_evolution <- function(data, years, what = c("keywords", "keywords_plus"
                         first = vapply(seq_along(names_of), \(k) min(year[which(cut_at$period == k)]), numeric(1)),
                         last = vapply(seq_along(names_of), \(k) max(year[which(cut_at$period == k)]), numeric(1)),
                         papers = tabulate(cut_at$period, nbins = length(names_of)), stringsAsFactors = FALSE)
+  # All the keywords of each period, not only those kept for the maps: the vocabulary Cobo et al. (2011) set
+  # side by side from a period to the next.
+  vocabulary <- lapply(seq_along(names_of), \(k) {
+    .tm_vocabulary(ready$data[[ready$column]][which(cut_at$period == k)], sep)
+  })
+  periods$keywords <- lengths(vocabulary)
+  kinds <- vapply(maps, \(map) as.numeric(table(factor(map$themes$quadrant, levels = .tm_quadrants))),
+                  numeric(length(.tm_quadrants)))
+  periods$themes <- vapply(maps, \(map) nrow(map$themes), integer(1))
+  periods[gsub(" ", "_", .tm_quadrants, fixed = TRUE)] <- as.data.frame(t(kinds))
+  overlap <- do.call(rbind, lapply(seq_len(length(names_of) - 1L), \(k) {
+    shared <- length(intersect(vocabulary[[k]], vocabulary[[k + 1L]]))
+    from <- length(vocabulary[[k]])
+    to <- length(vocabulary[[k + 1L]])
+    data.frame(period_from = names_of[k], period_to = names_of[k + 1L], keywords_from = from, keywords_to = to,
+               shared = shared, discontinued = from - shared, new = to - shared,
+               stability = if (from + to - shared > 0) shared / (from + to - shared) else NA_real_,
+               percent_new = if (to > 0) 100 * (to - shared) / to else NA_real_, stringsAsFactors = FALSE)
+  }))
   tables <- lapply(stats::setNames(nm = c("themes", "words", "papers", "stability")), stacked)
   tables <- lapply(tables, \(table) {
     rownames(table) <- NULL
@@ -739,7 +768,13 @@ thematic_evolution <- function(data, years, what = c("keywords", "keywords_plus"
   .bb_result(links, "evolution", what,
              sprintf("Thematic evolution of %s over %d periods: %d links", .bb_label(what, column),
                      length(names_of), nrow(links)),
-             list(tables = c(list(periods = periods), tables), flow = flow, min_flow = min_flow))
+             list(tables = c(list(periods = periods), tables, list(overlap = overlap)), flow = flow, min_flow = min_flow))
+}
+
+# The distinct keywords of a set of papers, as the maps name them: in capitals, without the spaces around them.
+.tm_vocabulary <- function(cells, sep) {
+  words <- toupper(trimws(unlist(strsplit(as.character(cells), sep, fixed = TRUE), use.names = FALSE)))
+  unique(words[!is.na(words) & nzchar(words)])
 }
 
 # The themes of each period as blocks and the links between consecutive periods

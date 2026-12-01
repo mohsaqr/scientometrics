@@ -13,7 +13,9 @@ trends(
   column = NULL,
   sep = ";",
   span = NULL,
-  remove = NULL
+  remove = NULL,
+  conf_level = 0.95,
+  adjust = "none"
 )
 }
 \arguments{
@@ -44,6 +46,14 @@ whose first column holds them. Only a whole value is left out, never
 part of one; capitals and spacing are overlooked. The data is not
 changed, and a message counts what was left out. Default \code{NULL}:
 nothing.}
+
+\item{conf_level}{The level of the intervals of the tests; a trend is
+called when its p-value is below \code{1 - conf_level}. Default 0.95.}
+
+\item{adjust}{An adjustment of the p-values for the number of entries
+tested, if wanted: a method of \code{\link[stats:p.adjust]{stats::p.adjust()}} such as \code{"BH"}.
+Default \code{"none"}: no adjustment is made. When one is asked for,
+\code{x$tests} gains \code{p_adjusted} and the trends are called on it.}
 }
 \value{
 A \code{scientometrics_result}, a list of data frames. \code{x$trends}, one row per year
@@ -54,6 +64,18 @@ all papers with a year for \code{"documents"}, of that year's papers
 otherwise), \code{rank} (the entry's place among the followed entries in
 that year, \code{NA} without papers) and \code{citations_per_paper} (mean
 citations of those papers; \code{NA} without \code{TC}).
+
+For entries, with four years or more, \code{x$tests}, one row per entry,
+the fastest risers first: \code{name}, \code{papers}, \code{first_year}, \code{last_year},
+\code{first_percent} and \code{last_percent} (the share of the papers of these
+years that name the entry), \code{slope} (Sen's, percentage points a year),
+\code{slope_low}, \code{slope_high}, \code{tau} (Kendall's), \code{p_value}
+(Mann-Kendall), \code{p_adjusted} (over the entries, only with \code{adjust}), \code{trend}
+(\code{"rising"}, \code{"falling"} or \code{"no trend shown"}, called below
+\code{1 - conf_level}), \code{serial_p} (after Hamed and Rao's correction for
+years that depend on each other), \code{holds} (does a trend stay with
+it?), and \code{odds_ratio}, \code{or_low}, \code{or_high} (the odds ratio a year, on
+the papers, its interval widened by the scatter of the years).
 }
 \description{
 \code{what = "documents"} gives the annual production, as bibliometrix's
@@ -69,10 +91,22 @@ argument that would change the count (\code{span}, \code{remove}, \code{sep} and
 like) is then refused: it is set in \code{\link[=analysis]{analysis()}}.
 }
 
+\section{The test of each entry}{
+
+The share of a year's papers that name an entry is tested over the years
+with the Mann-Kendall test and sized with Sen's slope, as Marrone (2019)
+and Curiac, Banias and Micea (2022) test the yearly frequency of a topic;
+\code{\link[=field_status]{field_status()}} gives the statistics and their sources. The p-values
+are not adjusted for the number of entries unless \code{adjust} asks for it.
+The latest years are still entering the databases
+(Curiac et al., 2022): leave an incomplete year out with \code{span}.
+}
+
 \section{Errors}{
 
-Raises \code{scientometrics_bad_input} for a bad \code{data}, column, \code{n} or \code{year}
-column. A message counts the papers without a year, which are left out.
+Raises \code{scientometrics_bad_input} for a bad \code{data}, column, \code{n}, \code{year}
+column, \code{conf_level} or \code{adjust}. A message counts the papers without a
+year, which are left out.
 }
 
 \examples{
@@ -82,6 +116,15 @@ papers <- data.frame(
 )
 trends(papers)
 trends(papers, what = "sources", n = 2)
+}
+\references{
+Curiac, C.-D., Banias, O., & Micea, M. (2022). Evaluating research trends
+from journal paper metadata, considering the research publication
+latency. \emph{Mathematics, 10}(2), 233. \doi{10.3390/math10020233}
+
+Marrone, M. (2019). Application of entity linking to identify research
+fronts and trends. \emph{Scientometrics, 122}(1), 357-379.
+\doi{10.1007/s11192-019-03274-x}
 }
 \seealso{
 \code{\link[=frequencies]{frequencies()}}, \code{\link[=describe]{describe()}}

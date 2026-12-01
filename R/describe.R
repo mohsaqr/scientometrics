@@ -125,12 +125,8 @@
   chosen <- if (is.null(column)) .bb_fields[[what]] else column
   .bb_one_string(chosen, "column")
   if (!chosen %in% names(data)) {
-    hint <- if (chosen %in% c("AU_CO", "AU1_CO")) {
-      sprintf("; bibliometrix::metaTagExtraction(M, Field = \"%s\") adds it", chosen)
-    } else {
-      ""
-    }
-    .bad_input(sprintf("`data` has no column `%s`%s", chosen, hint))
+    hint <- if (chosen %in% c("AU_CO", "AU1_CO")) "; extract_countries() adds it" else ""
+    .bad_input(sprintf("`data` has no column %s%s", .bb_named(chosen), hint))
   }
   chosen
 }
@@ -138,14 +134,36 @@
 .bb_needs <- function(data, columns) {
   absent <- setdiff(columns, names(data))
   if (length(absent) > 0L) {
-    hint <- if (any(absent %in% c("AU_CO", "AU1_CO", "SR"))) {
-      "; bibliometrix::metaTagExtraction() adds AU_CO, AU1_CO and SR"
+    hint <- if (any(absent %in% c("AU_CO", "AU1_CO"))) {
+      "; extract_countries() adds the countries"
+    } else if ("SR" %in% absent) {
+      "; bibliometrix::metaTagExtraction() adds SR"
     } else {
       ""
     }
-    .bad_input(sprintf("`data` has no column(s) %s%s", paste(absent, collapse = ", "), hint))
+    .bad_input(sprintf("`data` has no column(s) %s%s", paste(.bb_named(absent), collapse = ", "), hint))
   }
   invisible(data)
+}
+
+# A column as the user names it: the tidy name, with the bibliometrix tag beside it where the two differ.
+.bb_named <- function(columns) {
+  tidy <- .bb_tidy_names(columns)
+  ifelse(tidy == columns, sprintf("`%s`", columns), sprintf("`%s` (%s)", tidy, columns))
+}
+
+# The distinct countries of each paper, from `country` (AU_CO): one entry per author. An author at addresses in
+# two countries is written "Finland | Sweden", and one country written two ways (Turkey, Tuerkiye; United
+# States, USA) is one country, by the names of the map. A paper without a country gives none.
+.bb_paper_countries <- function(data, sep = ";") {
+  country_key <- \(name) {
+    upper <- toupper(name)
+    ifelse(upper %in% names(.bb_map_names), toupper(.bb_map_names[upper]), upper)
+  }
+  lapply(strsplit(as.character(data$AU_CO), sep, fixed = TRUE), \(co) {
+    co <- trimws(unlist(strsplit(co[!is.na(co)], "|", fixed = TRUE)))
+    unique(country_key(co[nzchar(co)]))
+  })
 }
 
 # ---- tokens --------------------------------------------------------------------
@@ -631,7 +649,8 @@ plot.scientometrics_tables <- function(x, ...) {
                     describe = "description", bradford = "sources", alphabetical = "order", teams = "joiners",
                     gender = "positions", reference_ages = "ages", reference_turnover = "turnover",
                     reference_cohorts = "cohorts", reference_trajectories = "trajectories",
-                    reference_concentration = "concentration", reference_table = "references", reference_bursts = "bursts", disruption = "disruption", novelty = "novelty", reference_years_by_period = "periods", citation_percentiles = "papers", gender_homophily = "homophily", team_impact = "teams")
+                    reference_concentration = "concentration", reference_table = "references", reference_bursts = "bursts", disruption = "disruption", novelty = "novelty", reference_years_by_period = "periods", citation_percentiles = "papers", gender_homophily = "homophily", team_impact = "teams",
+                    field_status = "status", keyword_status = "status", author_status = "status")
 
 # A result is a list of data frames: the main table first, under the name of
 # what it holds, then the further tables of the result. `result$name` and
@@ -676,6 +695,10 @@ plot.scientometrics_tables <- function(x, ...) {
 #'   for [fit_bradford()], `"fit"` for [fit_lotka()], `"fit"` and
 #'   `"fitted"` for [growth()]. Default `NULL`, the main table.
 #' @param row.names,optional Unused; present for the generic.
+#' @param combined For a [field_status()] or [keyword_status()] result:
+#'   `TRUE` (default) draws one figure with a panel per indicator; `FALSE`
+#'   gives one figure per section, a list named by section that prints them
+#'   one after the other.
 #' @param label For `type = "marimekko"`, what is written in each tile:
 #'   `"percent"` (default: the entry's share of the appearances shown, or of
 #'   its column for two things), `"count"` (its papers) or `"none"`.
@@ -715,6 +738,9 @@ plot.scientometrics_tables <- function(x, ...) {
 #'   Default `"rank"` for `"highlight"`, `"papers"` otherwise. For a ranking
 #'   drawn as bars or on a map: `"papers"` (default, the
 #'   count) or `"percent"` (the share of the papers).
+#'   For a [field_status()] or [keyword_status()] result: the indicators or
+#'   sections to draw, by name (`measure = c("papers", "Collaboration")`);
+#'   all of them by default.
 #' @param case How names read in a figure. `"title"` (default): a name in
 #'   capitals, as bibliographic data stores it, is shown capitalised
 #'   ("Machine Learning"); acronyms, initials and words without a vowel stay
@@ -781,6 +807,9 @@ get_results <- function(x, what = NULL) {
     .bb_every_table(.bb_flat_analysis(x))
   } else if (inherits(x, "scientometrics_tables")) {
     .bb_every_table(unclass(x))
+  } else if (inherits(x, "scientometrics_network")) {
+    # A network of analyse_networks(): its nodes, edges, measures, properties and construction.
+    .an_tables(x)
   } else {
     .bad_input("`x` must be a result of the package")
   }
@@ -909,6 +938,7 @@ print.scientometrics_result <- function(x, n = 20, ...) {
   cat(attr(x, "describe")$title, "\n", sep = "")
   if (identical(attr(x, "describe")$kind, "describe") && "section" %in% names(table)) return(invisible(.bb_print_corpus(x, table)))
   if (identical(attr(x, "describe")$kind, "growth") && "measure" %in% names(table)) return(invisible(.bb_print_growth(x, table)))
+  if (attr(x, "describe")$kind %in% c("field_status", "keyword_status", "author_status") && "trend" %in% names(table)) return(invisible(.ft_print(x)))
   notes <- NULL
   if ("measure" %in% names(table)) {
     if ("note" %in% names(table)) {
@@ -923,7 +953,8 @@ print.scientometrics_result <- function(x, n = 20, ...) {
     cat(sprintf("  %-*s  %s", max(nchar(notes$measure)), notes$measure, notes$note), sep = "\n")
   }
   if (nrow(table) > n) {
-    cat(sprintf("... %s more rows; x$%s holds all\n", format(nrow(table) - n, big.mark = ","), names(x)[1L]))
+    cat(sprintf("... %s more rows; get_results(x, \"%s\") or x$%s gives all\n", format(nrow(table) - n, big.mark = ","), names(x)[1L],
+                names(x)[1L]))
   }
   tables <- .bb_further(x)
   invisible(lapply(names(tables), \(name) {
@@ -932,7 +963,9 @@ print.scientometrics_result <- function(x, n = 20, ...) {
     rows <- nrow(second)
     if ("measure" %in% names(second)) second <- .bb_shown(second)
     print(.bb_on_screen(utils::head(second, n)), row.names = FALSE, digits = 4)
-    if (rows > n) cat(sprintf("... %s more rows; x$%s holds all\n", format(rows - n, big.mark = ","), name))
+    if (rows > n) {
+      cat(sprintf("... %s more rows; get_results(x, \"%s\") or x$%s gives all\n", format(rows - n, big.mark = ","), name, name))
+    }
   }))
   invisible(x)
 }
@@ -1580,6 +1613,13 @@ dominance_factor <- function(data, n = 10, sep = ";", span = NULL, every = NULL,
 #' argument that would change the count (`span`, `remove`, `sep` and the
 #' like) is then refused: it is set in [analysis()].
 #'
+#' @param conf_level The level of the intervals of the tests; a trend is
+#'   called when its p-value is below `1 - conf_level`. Default 0.95.
+#' @param adjust An adjustment of the p-values for the number of entries
+#'   tested, if wanted: a method of [stats::p.adjust()] such as `"BH"`.
+#'   Default `"none"`: no adjustment is made. When one is asked for,
+#'   `x$tests` gains `p_adjusted` and the trends are called on it.
+#'
 #' @return A `scientometrics_result`, a list of data frames. `x$trends`, one row per year
 #'   and entry, every year
 #'   from the first to the last for each entry: `year`, `name`
@@ -1589,9 +1629,40 @@ dominance_factor <- function(data, n = 10, sep = ";", span = NULL, every = NULL,
 #'   that year, `NA` without papers) and `citations_per_paper` (mean
 #'   citations of those papers; `NA` without `TC`).
 #'
+#'   For entries, with four years or more, `x$tests`, one row per entry,
+#'   the fastest risers first: `name`, `papers`, `first_year`, `last_year`,
+#'   `first_percent` and `last_percent` (the share of the papers of these
+#'   years that name the entry), `slope` (Sen's, percentage points a year),
+#'   `slope_low`, `slope_high`, `tau` (Kendall's), `p_value`
+#'   (Mann-Kendall), `p_adjusted` (over the entries, only with `adjust`), `trend`
+#'   (`"rising"`, `"falling"` or `"no trend shown"`, called below
+#'   `1 - conf_level`), `serial_p` (after Hamed and Rao's correction for
+#'   years that depend on each other), `holds` (does a trend stay with
+#'   it?), and `odds_ratio`, `or_low`, `or_high` (the odds ratio a year, on
+#'   the papers, its interval widened by the scatter of the years).
+#'
+#' @section The test of each entry:
+#' The share of a year's papers that name an entry is tested over the years
+#' with the Mann-Kendall test and sized with Sen's slope, as Marrone (2019)
+#' and Curiac, Banias and Micea (2022) test the yearly frequency of a topic;
+#' [field_status()] gives the statistics and their sources. The p-values
+#' are not adjusted for the number of entries unless `adjust` asks for it.
+#' The latest years are still entering the databases
+#' (Curiac et al., 2022): leave an incomplete year out with `span`.
+#'
 #' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data`, column, `n` or `year`
-#' column. A message counts the papers without a year, which are left out.
+#' Raises `scientometrics_bad_input` for a bad `data`, column, `n`, `year`
+#' column, `conf_level` or `adjust`. A message counts the papers without a
+#' year, which are left out.
+#'
+#' @references
+#' Curiac, C.-D., Banias, O., & Micea, M. (2022). Evaluating research trends
+#' from journal paper metadata, considering the research publication
+#' latency. *Mathematics, 10*(2), 233. \doi{10.3390/math10020233}
+#'
+#' Marrone, M. (2019). Application of entity linking to identify research
+#' fronts and trends. *Scientometrics, 122*(1), 357-379.
+#' \doi{10.1007/s11192-019-03274-x}
 #'
 #' @examples
 #' papers <- data.frame(
@@ -1605,7 +1676,8 @@ dominance_factor <- function(data, n = 10, sep = ";", span = NULL, every = NULL,
 trends <- function(data,
                          what = c("documents", "sources", "authors", "institutions", "countries", "keywords",
                                   "keywords_plus", "document_types"),
-                         n = 10, year = "PY", column = NULL, sep = ";", span = NULL, remove = NULL) {
+                         n = 10, year = "PY", column = NULL, sep = ";", span = NULL, remove = NULL,
+                         conf_level = 0.95, adjust = "none") {
   if (inherits(data, "scientometrics_analysis")) {
     return(.bb_taken(data, "trends", if (missing(what) || identical(what, "documents")) NULL else what, match.call(),
                      alone = "production"))
@@ -1621,11 +1693,12 @@ trends <- function(data,
   years <- .bb_number(data[[year]])
   if (all(is.na(years))) .bad_input(sprintf("`%s` holds no year", year))
   if (anyNA(years)) message(sprintf("trends: %d papers without a year are left out", sum(is.na(years))))
+  .ft_check_test(conf_level, adjust)
   counted <- if (what == "documents") NULL else .bb_table(data, what, column, sep, remove, "trends")
-  .bb_build_trend(counted, years, what, column, n, if ("TC" %in% names(data)) .bb_number(data$TC))
+  .bb_build_trend(counted, years, what, column, n, if ("TC" %in% names(data)) .bb_number(data$TC), conf_level, adjust)
 }
 
-.bb_build_trend <- function(counted, years, what, column, n, citations = NULL) {
+.bb_build_trend <- function(counted, years, what, column, n, citations = NULL, conf_level = 0.95, adjust = "none") {
   dated <- !is.na(years)
   # One row per entry and year: sized before anything is made, and as doubles,
   # since the product passes the integer range.
@@ -1669,7 +1742,8 @@ trends <- function(data,
   table$citations_per_paper[table$papers == 0L] <- NA_real_
   .bb_result(table, "trend", what,
              sprintf("The %d most frequent %s by year, %d to %d", followed, .bb_label(what, column),
-                     min(span), max(span)))
+                     min(span), max(span)),
+             list(tables = list(tests = .ft_entry_tests(table, span, per_year, conf_level, adjust))))
 }
 
 # ---- cited --------------------------------------------------------------
@@ -1747,7 +1821,12 @@ cited <- function(data, n = 20, current_year = as.numeric(format(Sys.Date(), "%Y
 #' bibliometrix's `summary()` returns as `$MostProdCountries` and
 #' `$TCperCountries`, in one.
 #'
-#' The two columns are split on `;`, as bibliometrix splits them.
+#' A paper is a single-country paper when its authors' countries (`country`,
+#' one entry per author, separated by `;`) name one country: spaces around an
+#' entry, an author at two addresses (`"Finland | Sweden"`) and two spellings
+#' of one country are read before the countries are counted. A paper whose
+#' authors have no country is a single-country paper of its corresponding
+#' author's country, the only one known.
 #'
 #' @inheritParams frequencies
 #' @param n How many countries. Default 20; `Inf` for all.
@@ -1768,8 +1847,9 @@ cited <- function(data, n = 20, current_year = as.numeric(format(Sys.Date(), "%Y
 #'   does the same from the papers, and adds the links between countries.
 #'
 #' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data` or `n`, or when `AU1_CO` or
-#' `AU_CO` is absent (`bibliometrix::metaTagExtraction()` adds them).
+#' Raises `scientometrics_bad_input` for a bad `data` or `n`, or when
+#' `corresponding_country` (`AU1_CO`) or `country` (`AU_CO`) is absent
+#' ([extract_countries()] adds them).
 #'
 #' @examples
 #' papers <- data.frame(
@@ -1788,9 +1868,10 @@ countries <- function(data, n = 20, span = NULL, every = NULL) {
   .bb_whole(n, "n")
   .bb_needs(data, c("AU1_CO", "AU_CO"))
   counted <- .bb_table(data, "countries", NULL, ";")
-  collaborating <- as.character(data$AU_CO)
   first <- as.character(data$AU1_CO)
-  one_country <- !is.na(collaborating) & vapply(strsplit(collaborating, ";"), \(co) length(unique(co)) == 1L, logical(1))
+  # A single-country paper names one country, however many authors, addresses or spellings name it. A paper
+  # whose authors have no country is known by its corresponding author's alone: one country, not several.
+  one_country <- lengths(.bb_paper_countries(data)) <= 1L
   scp <- tabulate(match(first[one_country], counted$name), nbins = length(counted$name))
   table <- data.frame(rank = rank(-counted$papers, ties.method = "min"),
                       country = counted$name,
@@ -1911,11 +1992,19 @@ describe <- function(data, what = NULL, n = 20, column = NULL, sep = ";",
     return(.bb_describe_entries(data, what, n, column, sep, remove))
   }
   if (!is.null(column) || !is.null(remove)) .bad_input("`column` and `remove` need a `what`")
-  if (!is.null(every)) return(.bb_every(data, every, \(piece) describe(piece, sep = sep, current_year = current_year,
-                                                                             references = references)))
   .bb_one_string(sep, "sep")
   .bb_whole(current_year, "current_year")
   if (!(isTRUE(references) || isFALSE(references))) .bad_input("`references` must be TRUE or FALSE")
+  # Addresses without countries: the countries can be read, so their absence is said (once), not passed over.
+  if (!"AU_CO" %in% names(data) && "C1" %in% names(data)) {
+    message("describe: no `country` column, so the countries are left out; extract_countries() adds it")
+  }
+  if (!is.null(every)) return(.bb_every(data, every, \(piece) .bb_describe_corpus(piece, sep, current_year, references)))
+  .bb_describe_corpus(data, sep, current_year, references)
+}
+
+# The corpus in sections, one row per measure: describe() without a `what`.
+.bb_describe_corpus <- function(data, sep, current_year, references) {
   has <- \(column) column %in% names(data)
   documents <- nrow(data)
   filled <- \(column) !is.na(.sc_blank_to_na(as.character(data[[column]])))
@@ -1985,16 +2074,7 @@ describe <- function(data, what = NULL, n = 20, column = NULL, sep = ";",
   }
 
   placed <- if (has("AU_CO")) {
-    # Every author's countries: an author at addresses in two countries is written "Finland | Sweden", and one
-    # country written two ways (Turkey, Tuerkiye; United States, USA) is one country, by the names of the map.
-    country_key <- \(name) {
-      upper <- toupper(name)
-      ifelse(upper %in% names(.bb_map_names), toupper(.bb_map_names[upper]), upper)
-    }
-    per_paper <- lapply(strsplit(as.character(data$AU_CO), sep, fixed = TRUE), \(co) {
-      co <- trimws(unlist(strsplit(co[!is.na(co)], "|", fixed = TRUE)))
-      unique(country_key(co[nzchar(co)]))
-    })
+    per_paper <- .bb_paper_countries(data, sep)
     with_country <- sum(lengths(per_paper) > 0L)
     several <- sum(lengths(per_paper) > 1L)
     list(row("Collaboration", "Countries (of all authors)", length(unique(unlist(per_paper)))),
@@ -3364,10 +3444,41 @@ save_figures <- function(x, path, type = NULL, measure = NULL, width = 160, heig
 #' @rdname scientometrics_result
 #' @export
 plot.scientometrics_result <- function(x, type = NULL, measure = NULL, case = c("title", "asis"),
-                                       label = c("percent", "count", "none"), ...) {
+                                       label = c("percent", "count", "none"), combined = TRUE, ...) {
   case <- match.arg(case)
   label <- match.arg(label)
-  .bb_uniform(.bb_draw(x, type, measure, case, label))
+  if (!(isTRUE(combined) || isFALSE(combined))) .bad_input("`combined` must be TRUE or FALSE")
+  about <- attr(x, "describe")
+  if (combined) return(.bb_uniform(.bb_draw(x, type, measure, case, label)))
+  if (!(about$kind %in% c("field_status", "keyword_status", "author_status"))) {
+    .bad_input(sprintf("`combined = FALSE` is for a field_status(), keyword_status() or author_status() result, not a result of kind \"%s\"",
+                       about$kind))
+  }
+  if (!is.null(type)) .bad_input(sprintf("`type` is not for a result of kind \"%s\"", about$kind))
+  # One figure per section, of the sections that hold an indicator asked for.
+  sections <- .ft_sections(x, measure)
+  figures <- lapply(sections, \(indicators) .bb_uniform(.bb_draw(x, NULL, indicators, case, label)))
+  structure(figures, class = "scientometrics_figures")
+}
+
+#' Print several figures
+#'
+#' `plot(x, combined = FALSE)` of a [field_status()] or [keyword_status()]
+#' result gives one figure per section. Printing draws them one after the
+#' other.
+#'
+#' @param x The figures: a list of `ggplot` objects named by their section.
+#' @param ... Unused.
+#' @return `x`, invisibly.
+#' @examples
+#' papers <- data.frame(year = rep(2012:2021, each = 6), authors = "A; B",
+#'                      keywords = rep(c("a; b", "b; c", "c; d"), 20))
+#' figures <- plot(field_status(papers, references = FALSE), combined = FALSE)
+#' names(figures)
+#' @export
+print.scientometrics_figures <- function(x, ...) {
+  lapply(unclass(x), print)
+  invisible(x)
 }
 
 .bb_draw <- function(x, type, measure, case, label) {
@@ -3388,6 +3499,11 @@ plot.scientometrics_result <- function(x, type = NULL, measure = NULL, case = c(
   if (!is.null(type) && !is.null(own) && "type" %in% names(formals(own))) {
     if (!is.null(measure)) .bad_input(sprintf("`measure` is not for a result of kind \"%s\"", about$kind))
     return(own(table, about, type = type))
+  }
+  # The yearly indicators of a field choose their own panels: `measure` names them.
+  if (!is.null(measure) && about$kind %in% c("field_status", "keyword_status", "author_status")) {
+    if (!is.null(type)) .bad_input(sprintf("`type` is not for a result of kind \"%s\"", about$kind))
+    return(own(table, about, measure = measure))
   }
   if (about$kind %in% c("top", "countries", "entries") && !(is.null(type) && is.null(measure))) {
     return(.bb_plot_top_as(table, about, type %||% "bars", label, measure))

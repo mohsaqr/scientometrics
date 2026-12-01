@@ -16,7 +16,9 @@ plot_network(
   column = NULL,
   sep = ";",
   span = NULL,
-  remove = NULL
+  remove = NULL,
+  communities = FALSE,
+  ...
 )
 }
 \arguments{
@@ -64,9 +66,21 @@ whose first column holds them. Only a whole value is left out, never
 part of one; capitals and spacing are overlooked. The data is not
 changed, and a message counts what was left out. Default \code{NULL}:
 nothing.}
+
+\item{communities}{For a network: colour the nodes by their community?
+\code{FALSE} (default): one colour. \code{TRUE}: the communities
+\code{\link[cograph:communities]{cograph::communities()}} finds with \code{"louvain"}. Or the name of
+another of its methods, such as \code{"walktrap"}, \code{"fast_greedy"},
+\code{"leiden"} or \code{"infomap"}.}
+
+\item{...}{For a network built by \code{\link[=analyse_networks]{analyse_networks()}}: any argument of
+\code{\link[cograph:splot]{cograph::splot()}}, such as \code{layout}, \code{groups}, \code{node_size_range} or
+\code{edge_alpha}; it comes before the style the network carries. Unused for
+papers.}
 }
 \value{
-A ggplot.
+A ggplot; for a network of \code{\link[=analyse_networks]{analyse_networks()}}, the
+\code{cograph_network} that was drawn, invisibly.
 }
 \description{
 Draws the network bibnets builds: the authors who write together, the
@@ -86,6 +100,25 @@ each of its two ends for half its way. It is a figure of who is tied to
 whom and how strongly, not a layout that puts close collaborators near
 each other.
 }
+\section{Any network}{
+
+\code{data} can also be links: a network of bibnets, or any data frame with
+the columns \code{from} and \code{to} (and \code{weight}, 1 when absent); they are drawn
+in the same style. A matrix of weights or an igraph graph is handed to
+\code{\link[cograph:splot]{cograph::splot()}} as it is, and drawn as cograph draws it.
+}
+
+\section{A network of analyse_networks()}{
+
+\code{plot_network(x)}, with \code{x} the network \code{\link[=analyse_networks]{analyse_networks()}} returns,
+draws it with \code{\link[cograph:splot]{cograph::splot()}}. The network carries the style of a
+bibliometric figure (cograph's Gephi layout, small nodes sized by the
+weight of their links, names below the nodes, links as wide as their
+weight), and cograph reads it; an argument given to \code{plot_network()}
+replaces the part of the style it names. The other arguments are not
+used: the network is already built.
+}
+
 \section{Errors}{
 
 Raises \code{scientometrics_bad_input} for a bad \code{data}, when the field is not

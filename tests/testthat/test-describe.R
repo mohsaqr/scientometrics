@@ -944,3 +944,149 @@ test_that("filter_years() keeps or leaves out years, and counts what it leaves o
   expect_error(filter_years(papers, include = 1990), class = "scientometrics_bad_input")
   expect_error(filter_years(data.frame(journal = "A"), exclude = 2026), class = "scientometrics_bad_input")
 })
+
+# ---- countries as extract_countries() writes them (2026-11-30) -------------------
+
+# Countries one entry per author, "; " between them, as extract_countries() writes them.
+spaced_papers <- function() {
+  data.frame(
+    id = sprintf("P%d", 1:6),
+    year = c(2020, 2020, 2021, 2021, 2022, 2022),
+    cited_by_count = c(6, 0, 3, 1, 2, 0),
+    # P1 three authors in India; P2 Finland and Sweden; P3 one author at two addresses;
+    # P4 one country spelled two ways; P5 one author; P6 no country of the authors.
+    country = c("India; India; India", "Finland; Sweden", "Finland | Sweden", "Turkey; Turkiye", "Finland", NA),
+    corresponding_country = c("India", "Finland", "Finland", "Turkey", "Finland", "Spain"),
+    stringsAsFactors = FALSE
+  )
+}
+
+test_that("countries() reads a country once, whatever the spaces, addresses or spellings", {
+  counted <- plain(countries(spaced_papers()))
+  of <- \(name, column) counted[[column]][toupper(counted$country) == name]
+  # The LA corpus gave the United States 87% multiple-country papers: " India" was not "India".
+  expect_identical(c(of("INDIA", "scp"), of("INDIA", "mcp")), c(1L, 0L))
+  # Finland leads P2 (two countries), P3 (one author, two countries) and P5 (one country).
+  expect_identical(c(of("FINLAND", "papers"), of("FINLAND", "scp"), of("FINLAND", "mcp")), c(3L, 1L, 2L))
+  expect_equal(of("FINLAND", "mcp_ratio"), 2 / 3)
+  # Turkey and Turkiye are one country.
+  expect_identical(c(of("TURKEY", "scp"), of("TURKEY", "mcp")), c(1L, 0L))
+  # P6: no country of the authors, so Spain (the corresponding author's) is the one country known.
+  expect_identical(c(of("SPAIN", "scp"), of("SPAIN", "mcp")), c(1L, 0L))
+  expect_identical(counted$scp + counted$mcp, counted$papers)
+})
+
+test_that("countries() agrees with describe() on the papers written from several countries", {
+  papers <- spaced_papers()
+  several <- subset(plain(describe(papers, current_year = 2026)), measure == "Papers with authors in several countries")
+  expect_equal(sum(plain(countries(papers))$mcp), several$value)
+})
+
+test_that("countries() does not depend on the spaces around a country or the order of the papers", {
+  papers <- spaced_papers()
+  tight <- transform(papers, country = gsub("; ", ";", country, fixed = TRUE))
+  expect_identical(plain(countries(tight)), plain(countries(papers)))
+  turned <- plain(countries(papers[rev(seq_len(nrow(papers))), ]))
+  straight <- plain(countries(papers))
+  expect_identical(turned[order(turned$country), c("country", "papers", "scp", "mcp")],
+                   straight[order(straight$country), c("country", "papers", "scp", "mcp")], ignore_attr = TRUE)
+})
+
+test_that("a refusal for missing countries names the columns as the user does, and the verb that adds them", {
+  no_countries <- subset(spaced_papers(), select = -c(country, corresponding_country))
+  expect_error(countries(no_countries), class = "scientometrics_bad_input")
+  expect_error(countries(no_countries), "`corresponding_country` \\(AU1_CO\\), `country` \\(AU_CO\\); extract_countries\\(\\)")
+  expect_error(frequencies(no_countries, "countries"), "`corresponding_country` \\(AU1_CO\\); extract_countries\\(\\)")
+})
+
+test_that("describe() says once that the countries are left out, when addresses could give them", {
+  with_addresses <- transform(subset(spaced_papers(), select = -c(country, corresponding_country)),
+                              addresses = "University of Somewhere, Finland")
+  expect_message(describe(with_addresses, current_year = 2026), "extract_countries\\(\\) adds it")
+  said <- character(0)
+  withCallingHandlers(describe(with_addresses, current_year = 2026, every = 1),
+                      message = \(m) { said <<- c(said, conditionMessage(m)); invokeRestart("muffleMessage") })
+  expect_identical(sum(grepl("extract_countries", said, fixed = TRUE)), 1L)
+  # No addresses: nothing to read the countries from, nothing to say. With countries: nothing missing.
+  expect_no_message(describe(subset(with_addresses, select = -addresses), current_year = 2026), message = "extract_countries")
+  expect_no_message(describe(spaced_papers(), current_year = 2026), message = "extract_countries")
+})
+
+test_that("a cut table says where all of it is: get_results(), or the table by its name", {
+  top <- frequencies(hand_papers(), what = "authors")
+  shown <- capture.output(print(top, n = 2))
+  expect_true(any(grepl("2 more rows; get_results(x, \"frequencies\") or x$frequencies gives all", shown, fixed = TRUE)))
+  fitted <- capture.output(print(suppressMessages(life_cycle(data.frame(year = rep(2010:2020, times = 1:11)))), n = 3))
+  expect_true(any(grepl("get_results(x, \"fitted\") or x$fitted gives all", fitted, fixed = TRUE)))
+})
+
+# ---- trends(): the trend of each entry, tested (2026-12-01) -----------------------
+
+# Ten papers a year, 2011 to 2016. "rise" is named by 1, 2, ... 6 of them, "flat" by 5 every year,
+# "fall" by 6, 5, ... 1.
+tested_papers <- function() {
+  year <- rep(2011:2016, each = 10)
+  place <- rep(1:10, times = 6)
+  step <- year - 2010
+  words <- paste0(ifelse(place <= step, "rise;", ""), ifelse(place <= 5, "flat;", ""),
+                  ifelse(place > 3 + step, "fall;", ""), "every")
+  data.frame(year = year, keywords = words, stringsAsFactors = FALSE)
+}
+
+test_that("trends() tests the yearly share of each entry: by hand", {
+  followed <- trends(tested_papers(), "keywords", n = 4)
+  expect_named(followed, c("trends", "tests"))
+  tests <- get_results(followed, "tests")
+  expect_named(tests, c("name", "papers", "first_year", "last_year", "first_percent", "last_percent", "slope",
+                        "slope_low", "slope_high", "tau", "p_value", "trend", "serial_p", "holds",
+                        "odds_ratio", "or_low", "or_high"))
+  of <- \(entry, column) tests[[column]][toupper(tests$name) == entry]
+  # 10%, 20%, ... 60%: every pair of years rises by 10 points a year; one of 6! orders in each tail.
+  expect_equal(c(of("RISE", "first_percent"), of("RISE", "last_percent")), c(10, 60))
+  expect_equal(of("RISE", "slope"), 10)
+  expect_equal(of("RISE", "tau"), 1)
+  expect_equal(of("RISE", "p_value"), 2 / factorial(6))
+  expect_equal(of("FALL", "slope"), -10)
+  expect_equal(of("FALL", "p_value"), 2 / factorial(6))
+  # The same share every year: no slope, no trend; all the papers: nothing to fit.
+  expect_equal(c(of("FLAT", "slope"), of("FLAT", "p_value")), c(0, 1))
+  expect_equal(of("FLAT", "odds_ratio"), 1)
+  expect_true(is.na(of("EVERY", "odds_ratio")))
+  expect_identical(c(of("RISE", "trend"), of("FALL", "trend"), of("FLAT", "trend")), c("rising", "falling", "no trend shown"))
+  expect_gt(of("RISE", "odds_ratio"), 1)
+  expect_lt(of("FALL", "odds_ratio"), 1)
+  # No adjustment unless asked for; listed from the fastest riser to the fastest faller.
+  expect_false("p_adjusted" %in% names(tests))
+  expect_identical(toupper(tests$name[c(1L, nrow(tests))]), c("RISE", "FALL"))
+  expect_false(is.unsorted(rev(tests$slope)))
+})
+
+test_that("the tests of trends() follow their arguments, and not the order of the papers", {
+  papers <- tested_papers()
+  tests <- get_results(trends(papers, "keywords", n = 4), "tests")
+  set.seed(8)
+  expect_equal(get_results(trends(papers[sample(nrow(papers)), ], "keywords", n = 4), "tests"), tests)
+  # Fewer entries followed: the same test of each, fewer to adjust over.
+  fewer <- get_results(trends(papers, "keywords", n = 2), "tests")
+  expect_equal(fewer$p_value, tests$p_value[match(fewer$name, tests$name)])
+  adjusted <- get_results(trends(papers, "keywords", n = 4, adjust = "BH"), "tests")
+  expect_equal(adjusted$p_adjusted, stats::p.adjust(adjusted$p_value, "BH"))
+  expect_equal(adjusted$p_value, tests$p_value)
+  expect_identical(setdiff(names(adjusted), names(tests)), "p_adjusted")
+  # 2/720 is above 0.001: at that level nothing is called.
+  strict <- get_results(trends(papers, "keywords", n = 4, conf_level = 0.999), "tests")
+  expect_true(all(strict$trend == "no trend shown"))
+  expect_true(all(is.na(strict$holds)))
+  expect_error(trends(papers, "keywords", conf_level = 0), class = "scientometrics_bad_input")
+  expect_error(trends(papers, "keywords", adjust = "mine"), class = "scientometrics_bad_input")
+})
+
+test_that("trends() has no test with fewer than four years, nor for the production", {
+  expect_named(trends(hand_papers(), what = "authors", n = 2), "trends")
+  expect_named(trends(subset(tested_papers(), year <= 2013), "keywords"), "trends")
+  expect_named(trends(tested_papers()), "trends")
+  # A year without papers is no year of the test.
+  gapped <- get_results(trends(subset(tested_papers(), year != 2013), "keywords", n = 4), "tests")
+  expect_equal(gapped$slope[toupper(gapped$name) == "RISE"], 10)
+  expect_true(all(is.na(gapped$serial_p)))
+})

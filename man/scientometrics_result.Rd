@@ -26,6 +26,7 @@
   measure = NULL,
   case = c("title", "asis"),
   label = c("percent", "count", "none"),
+  combined = TRUE,
   ...
 )
 }
@@ -78,7 +79,10 @@ the y axis shows: \code{"papers"}, \code{"percent"} (of the year's papers) or
 \code{"rank"} (the place among the entries shown that year, 1 at the top).
 Default \code{"rank"} for \code{"highlight"}, \code{"papers"} otherwise. For a ranking
 drawn as bars or on a map: \code{"papers"} (default, the
-count) or \code{"percent"} (the share of the papers).}
+count) or \code{"percent"} (the share of the papers).
+For a \code{\link[=field_status]{field_status()}} or \code{\link[=keyword_status]{keyword_status()}} result: the indicators or
+sections to draw, by name (\code{measure = c("papers", "Collaboration")});
+all of them by default.}
 
 \item{case}{How names read in a figure. \code{"title"} (default): a name in
 capitals, as bibliographic data stores it, is shown capitalised
@@ -89,6 +93,11 @@ in capitals ("NLP", "AI", "IEEE") and small words go to lower case.
 \item{label}{For \code{type = "marimekko"}, what is written in each tile:
 \code{"percent"} (default: the entry's share of the appearances shown, or of
 its column for two things), \code{"count"} (its papers) or \code{"none"}.}
+
+\item{combined}{For a \code{\link[=field_status]{field_status()}} or \code{\link[=keyword_status]{keyword_status()}} result:
+\code{TRUE} (default) draws one figure with a panel per indicator; \code{FALSE}
+gives one figure per section, a list named by section that prints them
+one after the other.}
 }
 \value{
 \code{print()}: \code{x}, invisibly. \code{summary()}: a data frame, one row per

@@ -1,0 +1,249 @@
+# keyword_status(): the indicators of the keyword literature, by year and by keyword.
+# Definitions and sources: research_notes/Keyword indicators/.
+
+quiet <- function(expr) suppressMessages(expr)
+
+# Papers of 2010 to 2021. A core of keywords every year, "rise" used by more papers each year,
+# and words of the year alone.
+status_papers <- function() {
+  set.seed(5)
+  years <- rep(2010:2021, each = 16)
+  step <- years - 2009
+  place <- rep(1:16, times = 12)
+  keywords <- vapply(seq_along(years), \(i) {
+    paste(c(sample(sprintf("core %d", 1:12), 3), if (place[i] <= step[i]) "Rise",
+            sprintf("y%d w%d", years[i], sample(8, 1))), collapse = "; ")
+  }, character(1))
+  authors <- vapply(seq_along(years), \(i) paste(sprintf("A%d", sample(60, 2)), collapse = "; "), character(1))
+  data.frame(id = sprintf("P%03d", seq_along(years)), year = years, keywords = keywords, authors = authors,
+             stringsAsFactors = FALSE)
+}
+
+# ---- the measures, by hand -----------------------------------------------------------
+
+test_that("the spread of the keywords of a year: by hand", {
+  # Three keywords used by 3, 2 and 1 papers.
+  spread <- .ks_spread(c(a = 3, b = 2, c = 1))
+  share <- c(3, 2, 1) / 6
+  entropy <- -sum(share * log(share))
+  expect_equal(spread[["type_token_ratio"]], 3 / 6)
+  expect_equal(spread[["single_use"]], 1)
+  # Gini (Leydesdorff & Rafols, 2011, eq. 3), ascending 1, 2, 3: (-2*1 + 0*2 + 2*3) / (3 * 6).
+  expect_equal(spread[["gini"]], 4 / 18)
+  expect_equal(spread[["repeat_rate"]], 14 / 36)
+  expect_equal(spread[["consensus"]], 1 - entropy / log(3))
+  expect_equal(spread[["hill_1"]], exp(entropy))
+  expect_equal(spread[["hill_2"]], 36 / 14)
+  # Zipf: the slope of log use on log rank, by least squares.
+  fit <- stats::lm(log(c(3, 2, 1)) ~ log(1:3))
+  expect_equal(spread[["zipf_exponent"]], -unname(stats::coef(fit)[2L]))
+  # Equal use: no inequality, no consensus, as many effective keywords as keywords, a flat Zipf line.
+  even <- .ks_spread(c(a = 2, b = 2, c = 2, d = 2))
+  expect_equal(unname(even[c("gini", "consensus", "hill_1", "hill_2", "zipf_exponent")]), c(0, 0, 4, 4, 0))
+  # The order of the keywords does not matter; no keyword, no measure.
+  expect_equal(.ks_spread(c(c = 1, a = 3, b = 2)), spread)
+  expect_true(all(is.na(.ks_spread(numeric(0)))))
+})
+
+test_that("a year against the year before: by hand", {
+  now <- c(a = 2, b = 1, c = 1)
+  before <- c(b = 1, c = 3, d = 1)
+  against <- .ks_against(now, before, top = 2)
+  # b and c are shared: 2 of the 4 keywords of either year (Cobo et al., 2011).
+  expect_equal(against[["shared"]], 2)
+  expect_equal(against[["stability"]], 2 / 4)
+  # Evans et al. (2016): the cosine of two sets is shared / sqrt(3 * 3).
+  expect_equal(against[["rapid_discovery"]], 1 - 2 / 3)
+  # Frequencies: (1*1 + 1*3) / sqrt((4 + 1 + 1) * (1 + 9 + 1)).
+  expect_equal(against[["core_stability"]], 4 / sqrt(6 * 11))
+  # Jensen-Shannon, base 2, over a, b, c, d.
+  p <- c(2, 1, 1, 0) / 4
+  q <- c(0, 1, 3, 1) / 5
+  m <- (p + q) / 2
+  kl <- \(d) sum(ifelse(d > 0, d * log2(d / m), 0))
+  expect_equal(against[["divergence"]], (kl(p) + kl(q)) / 2)
+  # The two most used, ties by the alphabet: a, b now; c, b before: one of two replaced.
+  expect_equal(against[["top_turnover"]], 50)
+  # The same year twice: all shared, nothing discovered, no divergence. Nothing in common: the opposite.
+  same <- .ks_against(now, now, top = 2)
+  expect_equal(unname(same[c("stability", "rapid_discovery", "core_stability", "divergence", "top_turnover")]), c(1, 0, 1, 0, 0))
+  apart <- .ks_against(c(a = 1, b = 1), c(c = 1, d = 1), top = 2)
+  expect_equal(unname(apart[c("stability", "rapid_discovery", "core_stability", "divergence", "top_turnover")]), c(0, 1, 0, 1, 100))
+  # Symmetric, except for nothing; a list longer than the keywords has no turnover; no year before, no value.
+  expect_equal(.ks_against(before, now, top = 2)[["divergence"]], against[["divergence"]])
+  expect_true(is.na(.ks_against(now, before, top = 5)[["top_turnover"]]))
+  expect_true(all(is.na(.ks_against(now, numeric(0), top = 2))))
+})
+
+test_that("the pairs of keywords and their network: by hand", {
+  # Paper 1: a, b, c (three pairs). Paper 2: a, b (one pair, again). Paper 3: d alone.
+  used <- data.frame(paper = c(1, 1, 1, 2, 2, 3), year = 2020, key = c("a", "b", "c", "a", "b", "d"),
+                     stringsAsFactors = FALSE)
+  pairs <- .ks_pairs(used)
+  expect_identical(nrow(pairs), 4L)
+  expect_identical(length(unique(pairs$code)), 3L)
+  skip_if_not_installed("igraph")
+  network <- .ks_network(pairs$code, pairs$base[1L], keywords = 4)
+  # A triangle and a keyword alone: 3 links, 6/4 links per keyword, 3 of the 6 possible links.
+  expect_equal(unname(network), c(3, 6 / 4, 3 / 6, 1, 75))
+  expect_true(is.na(.ks_network(numeric(0), 10, keywords = 3)[["clustering"]]))
+})
+
+test_that("the emergence score of Porter et al. (2019): by hand", {
+  # One keyword in ten years of 100 papers each: none in the three base years, then 1, 1, 2, 2, 3, 4, 5.
+  r <- matrix(c(0, 0, 0, 1, 1, 2, 2, 3, 4, 5), nrow = 1)
+  scored <- .ks_escore(r, rep(100, 10))
+  # Active trend (3 + 4 + 5) / 30 - (1 + 1 + 2) / 30; recent trend 10 * ((4 + 5) / 20 - (2 + 3) / 20);
+  # slope 10 * (5 / 10 - 2 / 10) / 3.
+  expect_equal(scored$escore, 2 * (8 / 30) + 2 + 1)
+  expect_true(scored$candidate)
+  # Used as much every year: a candidate by the published rule (seven active years against three base years
+  # are more than 2 to 1), with a score of nothing.
+  flat <- .ks_escore(matrix(rep(3, 10), nrow = 1), rep(100, 10))
+  expect_true(flat$candidate)
+  expect_equal(flat$escore, 0)
+  # Half as often in the active years as the rule asks: no candidate.
+  expect_false(.ks_escore(matrix(c(7, 7, 7, rep(5, 7)), nrow = 1), rep(100, 10))$candidate)
+  # In 15% of the base papers: no candidate. Two papers: no candidate.
+  expect_false(.ks_escore(matrix(c(20, 20, 20, rep(40, 7)), nrow = 1), rep(100, 10))$candidate)
+  expect_false(.ks_escore(matrix(c(rep(0, 8), 1, 1), nrow = 1), rep(100, 10))$candidate)
+  # Twice the papers and twice the uses: the score grows by sqrt(2) (the roots of the totals).
+  expect_equal(.ks_escore(2 * r, rep(200, 10))$escore, sqrt(2) * scored$escore)
+})
+
+test_that("a keyword of one group of authors has no community", {
+  authors <- list(c("A", "B"), c("A", "B"), c("A", "C"))
+  expect_false(.ks_community(authors, c(1, 2)))
+  expect_true(.ks_community(authors, c(1, 3)))
+})
+
+test_that("the survival of the keywords: by hand", {
+  # Data 2010 to 2014. "old" is there from the first year: not followed. k1 2011 only, k2 2011 to 2012,
+  # k3 2012 to 2014 (still in use), k4 2014 only (still in use).
+  used <- data.frame(paper = 1:9, year = c(2010, 2014, 2011, 2011, 2012, 2012, 2013, 2014, 2014),
+                     key = c("old", "old", "k1", "k2", "k2", "k3", "k3", "k3", "k4"), stringsAsFactors = FALSE)
+  survival <- .ks_survival(used, upto = 3, conf_level = 0.95)
+  # After 1 year: 4 at risk, k1 leaves. After 2: k2, k3 at risk (k4 no longer followed), k2 leaves. After 3: k3.
+  expect_equal(survival$keywords_at_risk, c(4, 2, 1))
+  expect_equal(survival$left, c(1, 1, 0))
+  expect_equal(survival$percent_in_use, 100 * c(3 / 4, 3 / 8, 3 / 8))
+  expect_null(.ks_survival(subset(used, year == 2010), upto = 3, conf_level = 0.95))
+})
+
+# ---- the verb -------------------------------------------------------------------------
+
+test_that("keyword_status() gives the field by year, the keywords one by one and their survival", {
+  status <- quiet(keyword_status(status_papers(), n = 8, top = 3))
+  expect_s3_class(status, "scientometrics_result")
+  expect_named(status, c("status", "years", "shares", "keywords", "survival"))
+  field <- get_results(status, "status")
+  expected <- c("keywords", "keywords_per_paper", "papers_with_keywords", "type_token_ratio", "rarefied_keywords",
+                "single_use_keywords", "zipf_exponent", "top_turnover", "gini", "repeat_rate", "consensus",
+                "keyword_diversity", "keyword_diversity_2", "new_keywords", "keywords_not_used_the_year_before",
+                "keyword_stability", "rapid_discovery", "core_stability", "divergence", "pairs", "pairs_per_keyword",
+                "density")
+  expect_identical(utils::head(field$indicator, length(expected)), expected)
+  expect_false(any(is.na(field$source) | !nzchar(field$source)))
+  expect_true(all(field$trend %in% c("rising", "falling", "no trend shown")))
+  years <- get_results(status, "years")
+  expect_identical(anyDuplicated(years[c("indicator", "year")]), 0L)
+  of <- \(name) years$value[years$indicator == name]
+  # Nothing comes before the first year of the data.
+  expect_true(is.na(of("new_keywords")[1L]))
+  expect_true(is.na(of("keyword_stability")[1L]))
+  expect_true(all(of("consensus") >= 0 & of("consensus") <= 1))
+  expect_true(all(of("keyword_diversity_2") <= of("keyword_diversity") + 1e-9))
+  expect_true(all(of("keyword_diversity") <= of("keywords") + 1e-9))
+  expect_true(all(of("rapid_discovery")[-1L] >= 0 & of("rapid_discovery")[-1L] <= 1))
+  # Every paper has keywords.
+  expect_equal(of("papers_with_keywords"), rep(100, 12))
+  keywords <- get_results(status, "keywords")
+  expect_identical(nrow(keywords), 8L)
+  rise <- subset(keywords, keyword == "Rise")
+  # Used by 1, 2, ... 12 of the 16 papers of a year: 6.25 points a year, in every pair of years.
+  expect_equal(rise$slope, 100 / 16)
+  expect_identical(rise$trend, "rising")
+  expect_equal(c(rise$first_used, rise$first_percent, rise$last_percent), c(2010, 100 / 16, 1200 / 16))
+  expect_identical(keywords$keyword[1L], "Rise")
+  # It scores above the threshold, and is no emergent keyword: the base years 2012 to 2014 already use it in
+  # 12 of 48 papers, more than the 15% the rule allows.
+  expect_true(rise$emergence_score > 1.77)
+  expect_false(rise$emergent)
+  survival <- get_results(status, "survival")
+  expect_identical(survival$years, 1:10)
+  expect_false(is.unsorted(rev(survival$percent_in_use)))
+})
+
+test_that("keyword_status() agrees with field_status() and trends() where they measure the same", {
+  papers <- status_papers()
+  years <- get_results(quiet(keyword_status(papers, n = 8)), "years")
+  theirs <- get_results(quiet(field_status(papers)), "years")
+  same <- \(name) expect_equal(years$value[years$indicator == name], theirs$value[theirs$indicator == name])
+  same("keywords")
+  same("keywords_per_paper")
+  same("rarefied_keywords")
+  same("keyword_diversity")
+  same("keyword_diversity_2")
+  same("keyword_stability")
+  expect_equal(years$value[years$indicator == "keywords_not_used_the_year_before"],
+               theirs$value[theirs$indicator == "new_keywords"])
+  expect_equal(years$value[years$indicator == "consensus"], 1 - theirs$value[theirs$indicator == "keyword_evenness"])
+  keywords <- get_results(quiet(keyword_status(papers, n = 8)), "keywords")
+  tests <- get_results(trends(papers, "keywords", n = 8), "tests")
+  expect_equal(keywords$slope[match(tolower(tests$name), tolower(keywords$keyword))], tests$slope)
+  expect_equal(keywords$p_value[match(tolower(tests$name), tolower(keywords$keyword))], tests$p_value)
+})
+
+test_that("keyword_status() does not depend on the order of the papers, capitals or spaces", {
+  papers <- status_papers()
+  straight <- quiet(keyword_status(papers, n = 8))
+  set.seed(3)
+  turned <- quiet(keyword_status(papers[sample(nrow(papers)), ], n = 8))
+  expect_equal(get_results(turned, "status"), get_results(straight, "status"))
+  expect_equal(get_results(turned, "survival"), get_results(straight, "survival"))
+  loud <- quiet(keyword_status(transform(papers, keywords = gsub(";", " ;  ", toupper(keywords), fixed = TRUE)), n = 8))
+  expect_equal(get_results(loud, "years")$value, get_results(straight, "years")$value)
+})
+
+test_that("a later span keeps the earlier years as the history of the keywords", {
+  papers <- status_papers()
+  whole <- get_results(quiet(keyword_status(papers, n = 8)), "years")
+  later <- get_results(quiet(keyword_status(papers, n = 8, span = c(2014, 2021), sample_papers = 16)), "years")
+  of <- \(table, name) table$value[table$indicator == name & table$year >= 2014]
+  expect_equal(of(later, "new_keywords"), of(whole, "new_keywords"))
+  expect_equal(of(later, "new_pairs"), of(whole, "new_pairs"))
+  expect_equal(of(later, "keyword_stability"), of(whole, "keyword_stability"))
+  # Fewer than ten years: no emergence score.
+  expect_true(all(is.na(get_results(quiet(keyword_status(papers, n = 8, span = c(2014, 2021))), "keywords")$emergent)))
+})
+
+test_that("keyword_status() refuses what it cannot do", {
+  papers <- status_papers()
+  expect_error(keyword_status(subset(papers, select = -keywords)), class = "scientometrics_bad_input")
+  expect_error(keyword_status(subset(papers, select = -year)), class = "scientometrics_bad_input")
+  expect_error(keyword_status(subset(papers, year <= 2012)), class = "scientometrics_bad_input")
+  expect_error(keyword_status(transform(papers, keywords = NA_character_)), class = "scientometrics_bad_input")
+  expect_error(keyword_status(papers, n = 0), class = "scientometrics_bad_input")
+  expect_error(keyword_status(papers, s = 1), class = "scientometrics_bad_input")
+  expect_error(keyword_status(papers, gamma = -1), class = "scientometrics_bad_input")
+  expect_error(keyword_status(papers, conf_level = 2), class = "scientometrics_bad_input")
+  expect_error(keyword_status(papers, adjust = "mine"), class = "scientometrics_bad_input")
+})
+
+test_that("the result prints in words, in a document and as a figure", {
+  status <- quiet(keyword_status(status_papers(), n = 8))
+  shown <- capture.output(print(status))
+  expect_match(shown[1L], "^Keyword status, 2010 to 2021: [0-9]+ indicators over 12 years")
+  expect_true(any(grepl("Consensus (1 - entropy over its largest value)", shown, fixed = TRUE)))
+  expect_true(any(grepl("x$keywords, x$survival", shown, fixed = TRUE)))
+  skip_if_not_installed("knitr")
+  expect_true(any(grepl("<table", knitr::knit_print(status), fixed = TRUE)))
+  expect_s3_class(plot(status), "ggplot")
+  expect_false(any(grepl("%", status$years$label, fixed = TRUE)))
+  expect_true(all(is.na(status$years$counted) == is.na(status$years$count)))
+  expect_identical(unique(stats::na.omit(subset(status$years, indicator == "new_keywords")$counted)),
+                   "keywords never used in an earlier year, of the keywords of the year")
+  continuity <- plot(status, measure = "Continuity")
+  expect_identical(levels(continuity$data$panel), unique(status$years$label[status$years$section == "Continuity"]))
+  expect_false(any(grepl("rising|falling|no trend", levels(plot(status)$data$panel))))
+})

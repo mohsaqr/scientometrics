@@ -638,7 +638,34 @@ plot_map <- function(data, measure = c("papers", "percent"), links = FALSE, coun
 #'   among them, as in bibnets. Default 20, so that the figure can be read;
 #'   `NULL` draws every entry.
 #'
-#' @return A ggplot.
+#' @param ... For a network built by [analyse_networks()]: any argument of
+#'   [cograph::splot()], such as `layout`, `groups`, `node_size_range` or
+#'   `edge_alpha`; it comes before the style the network carries. Unused for
+#'   papers.
+#'
+#' @param communities For a network: colour the nodes by their community?
+#'   `FALSE` (default): one colour. `TRUE`: the communities
+#'   [cograph::communities()] finds with `"louvain"`. Or the name of
+#'   another of its methods, such as `"walktrap"`, `"fast_greedy"`,
+#'   `"leiden"` or `"infomap"`.
+#'
+#' @section Any network:
+#' `data` can also be links: a network of bibnets, or any data frame with
+#' the columns `from` and `to` (and `weight`, 1 when absent); they are drawn
+#' in the same style. A matrix of weights or an igraph graph is handed to
+#' [cograph::splot()] as it is, and drawn as cograph draws it.
+#'
+#' @section A network of analyse_networks():
+#' `plot_network(x)`, with `x` the network [analyse_networks()] returns,
+#' draws it with [cograph::splot()]. The network carries the style of a
+#' bibliometric figure (cograph's Gephi layout, small nodes sized by the
+#' weight of their links, names below the nodes, links as wide as their
+#' weight), and cograph reads it; an argument given to `plot_network()`
+#' replaces the part of the style it names. The other arguments are not
+#' used: the network is already built.
+#'
+#' @return A ggplot; for a network of [analyse_networks()], the
+#'   `cograph_network` that was drawn, invisibly.
 #'
 #' @section Errors:
 #' Raises `scientometrics_bad_input` for a bad `data`, when the field is not
@@ -659,7 +686,30 @@ plot_map <- function(data, measure = c("papers", "percent"), links = FALSE, coun
 #' @export
 plot_network <- function(data, what = c("authors", "keywords", "keywords_plus", "countries", "institutions", "sources"),
                          counting = "full", similarity = "none", threshold = 0, min_occur = 1L, top_n = 20, column = NULL,
-                         sep = ";", span = NULL, remove = NULL) {
+                         sep = ";", span = NULL, remove = NULL, communities = FALSE, ...) {
+  # A network is drawn by cograph::splot(), in the style it carries; any argument of splot() given here comes
+  # before that style. Links (a network of bibnets, or any table with the columns from and to) are a network too,
+  # drawn in the same style; a matrix or an igraph graph is drawn as cograph draws it.
+  is_links <- is.data.frame(data) && all(c("from", "to") %in% names(data))
+  if (inherits(data, c("cograph_network", "igraph")) || is.matrix(data) || is_links) {
+    .bb_needs_package("cograph", "plot_network()")
+    if (is_links) {
+      .bb_needs_package("bibnets", "plot_network()")
+      if (!"weight" %in% names(data)) data$weight <- 1
+      links <- data
+      data <- bibnets::to_cograph(links)
+      data$meta$splot <- list(renderer = "network", defaults = .an_style(data, links, FALSE))
+    }
+    if (isFALSE(communities)) return(invisible(cograph::splot(data, ...)))
+    # The communities cograph finds, each in a colour of its own, with a legend.
+    method <- if (isTRUE(communities)) "louvain" else communities
+    .bb_one_string(method, "communities")
+    found <- cograph::communities(data, method = method, seed = 1)
+    asked <- utils::modifyList(list(groups = paste("Community", found$community), legend = TRUE,
+                                    legend_position = "bottomleft", legend_size = 0.7, legend_edge_colors = FALSE),
+                              list(...), keep.null = TRUE)
+    return(invisible(do.call(cograph::splot, c(list(data), asked))))
+  }
   what <- match.arg(what)
   edges <- as.data.frame(network_of(data, what, counting = counting, similarity = similarity, threshold = threshold,
                                  min_occur = min_occur, top_n = top_n, column = column, sep = sep, span = span,
