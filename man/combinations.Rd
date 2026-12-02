@@ -2,7 +2,7 @@
 % Please edit documentation in R/figures.R
 \name{combinations}
 \alias{combinations}
-\title{Combinations of entries on one paper}
+\title{Count the papers that carry each combination of the most frequent entries}
 \usage{
 combinations(
   data,
@@ -20,12 +20,13 @@ combinations(
 data frame.}
 
 \item{what}{The field: \code{"keywords"} (default), \code{"keywords_plus"},
-\code{"authors"}, \code{"institutions"}, \code{"countries"}.}
+\code{"authors"}, \code{"institutions"} or \code{"countries"}.}
 
-\item{n}{The number of most frequent entries followed. Default 8.}
+\item{n}{The number of most frequent entries followed, 2 or more. Default
+8.}
 
-\item{top}{The number of combinations returned, most papers first. Default
-15.}
+\item{top}{The number of combinations returned, most papers first.
+Default 15.}
 
 \item{column}{A column to count in place of the field's own. Default
 \code{NULL}.}
@@ -39,45 +40,54 @@ all.}
 \code{NULL}.}
 }
 \value{
-A \code{scientometrics_result}, a list of data frames. \code{x$combinations}, one row per
-combination:
-\code{rank}, \code{combination} (the entries, joined by \code{+}), \code{entries} (how
-many), \code{papers} and \code{percent_papers} (of all the papers).
+A \code{scientometrics_result}. Its table,
+\code{get_results(x, "combinations")} (or \code{as.data.frame(x)}), has one row per
+combination, most papers first: \code{rank} (ties share the lowest rank),
+\code{combination} (the entries, joined by \code{" + "}, most frequent first),
+\code{entries} (how many), \code{papers} and \code{percent_papers} (of all the papers of
+\code{data}, with or without a followed entry). \code{plot(x)} draws it.
+
+Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{n} below 2, a bad
+\code{top} or \code{sep}, no paper in \code{span}, and a field or column that is not in
+the data.
 }
 \description{
-Counts the papers that carry each combination of the most frequent
-entries of a field: the keywords used together, the countries that publish
-together. Where \code{\link[=cooccurrence]{cooccurrence()}} crosses two fields and a network counts
-pairs, this counts whole sets, so that three keywords used together are
-one line. \code{plot()} draws it as bars over a matrix of dots (an UpSet
-plot).
+\code{combinations()} counts the papers that carry each combination of the most
+frequent entries of a field: the keywords used together, the countries
+that publish together. Where \code{\link[=cooccurrence]{cooccurrence()}} crosses two fields and a
+network counts pairs, this counts whole sets, so that three keywords used
+together on a paper are one combination, not three pairs. \code{plot()} draws
+the result as bars over a matrix of dots (an UpSet plot; Lex et al.,
+2014).
 }
 \details{
-Only the \code{n} most frequent entries are followed. A paper's combination is
-the set of followed entries it carries, whatever else it carries; a paper
+The \code{n} entries on most papers are followed. A paper's combination is the
+set of followed entries it carries, whatever else it carries; a paper
 with none of them is not counted. A combination of one entry is a paper
-with that entry and none of the other followed ones.
+with that entry and none of the other followed ones. Each counted paper
+is in exactly one combination, so \code{papers} adds to the papers with a
+followed entry (before \code{top} cuts the table). Combinations are ranked by
+their papers; among equals the smaller combination comes first, then the
+one of the more frequent entries.
 }
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad \code{data} or argument, and when
-the field is not in the data.
-}
-
 \examples{
 papers <- as_tidy(data.frame(
-  keywords = c("MOOC; Chatbot", "MOOC", "Chatbot; MOOC; Feedback", "Feedback"),
-  year = 2020:2023
+  keywords = c("MOOC; Chatbot", "MOOC", "Chatbot; MOOC; Feedback", "Feedback", "MOOC; Chatbot"),
+  year = 2019:2023
 ))
-combinations(papers)
-plot(combinations(papers))
+pairs <- combinations(papers)
+pairs
+# Following the two most frequent keywords only: paper 3 counts as MOOC + Chatbot.
+combinations(papers, n = 2)
+plot(pairs)
 }
 \references{
 Lex, A., Gehlenborg, N., Strobelt, H., Vuillemot, R., & Pfister, H.
-(2014). UpSet: visualization of intersecting sets. \emph{IEEE Transactions on
-Visualization and Computer Graphics, 20}(12), 1983-1992.
+(2014). UpSet: Visualization of intersecting sets. \emph{IEEE Transactions on
+Visualization and Computer Graphics}, 20(12), 1983-1992.
 \doi{10.1109/TVCG.2014.2346248}
 }
 \seealso{
-\code{\link[=cooccurrence]{cooccurrence()}}, \code{\link[=network_of]{network_of()}}, \code{\link[=frequencies]{frequencies()}}
+\code{\link[=cooccurrence]{cooccurrence()}} for two fields crossed, \code{\link[=network_of]{network_of()}} and
+\code{\link[=analyse_networks]{analyse_networks()}} for pairs, \code{\link[=frequencies]{frequencies()}} for single entries.
 }

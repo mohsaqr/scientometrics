@@ -48,43 +48,61 @@
   list(table = table, skipped = sum(empty))
 }
 
-#' Replace values by a table
+#' Replace the values of a column by a table of old and new values
 #'
 #' @description
-#' Replaces values of one column of a bibliography by a table of `from` and
-#' `to`: author names, keywords, institutions, countries, journals, any
-#' column. Each value is matched whole, never a part of it, and only capitals
-#' and spacing are overlooked. The column as it was is kept, and a message
-#' counts what was replaced and what was not found.
+#' `replace_data()` replaces values of one column of a bibliography by a
+#' table of `from` and `to`: author names, keywords, institutions,
+#' countries, journals, any column. It is how the decisions of a review
+#' sheet of [clean_authors()], [clean_keywords()], [clean_institutions()]
+#' or [clean_references()] are applied, and how a person's own list of
+#' spellings is. The column as it was is kept, and a message counts what was
+#' replaced and what was not found.
+#'
+#' @details
+#' Each cell is cut at `sep` into its values, and each value is matched
+#' whole, never a part of it: `"Saqr"` does not match `"Saqr, Mohammed"`.
+#' Only capitals and runs of white space are overlooked in the match. A row
+#' of the table that writes a value as it already is does nothing; a row
+#' that changes only its capitals or spacing is applied. Rows with an empty
+#' or missing `from` or `to` are left out and counted. A value replaced by
+#' one that is itself replaced goes to the last of the chain: with A to B and
+#' B to C, A becomes C (ten steps at most; a circle, A to B and B to A, is
+#' a swap). Cited references are cut where a reference begins, as the
+#' reference cleaner cuts them, and two references of one paper that are one
+#' reference once replaced are written once.
+#'
+#' Only the papers in which a value is replaced are rewritten, their values
+#' joined with `sep` and a space; every other paper keeps its text exactly.
 #'
 #' @param data A bibliography ([as_tidy()], [read_data()]) or a
 #'   bibliometrix data frame.
-#' @param column The column to replace in, under its tidy name (`"authors"`,
-#'   `"keywords"`, `"institutions"`, `"country"`, `"journal"`, ...).
-#' @param replace The table: a data frame, or the path of an `.xlsx` or
-#'   `.csv` file. One row per value to replace.
-#' A value replaced by one that is itself replaced goes to the last of the
-#' chain: with A to B and B to C, A becomes C.
+#' @param column The column to replace in, one string, under its tidy name
+#'   (`"authors"`, `"keywords"`, `"institutions"`, `"country"`,
+#'   `"journal"`, ...) or its bibliometrix tag (`"DE"`).
+#' @param replace The table, one row per value to replace: a data frame, or
+#'   the path of an `.xlsx` or `.csv` file.
+#' @param from,to The columns of `replace` that hold the value as written
+#'   and the value to write, one string each. Default `"from"` and `"to"`.
+#' @param merge The column, or columns, of `replace` that hold answers, when
+#'   it is a review sheet: only the rows answered `yes` are applied (in any
+#'   capitals, with white space trimmed), and a message counts the yes, the
+#'   no and the unanswered. With several columns, the first with an answer
+#'   decides. A table without such a column is applied whole. Default
+#'   `"merge"`.
+#' @param sep The separator of the values of a cell, one string. Default
+#'   `";"`. `NULL` takes each cell as one value (a column such as
+#'   `journal`).
 #'
-#' @param from,to The columns of `replace` that hold the value as written and
-#'   the value to write. Default `"from"` and `"to"`.
-#' @param merge The column of `replace` that holds answers, when it is a
-#'   review sheet such as [clean_authors()] writes: only the rows answered
-#'   `yes` are applied, and a message counts the yes, the no and the
-#'   unanswered. Several names are read in order of precedence. A table
-#'   without such a column is applied whole. Default `"merge"`.
-#' @param sep The separator of the values of a cell. Default `";"`. `NULL`
-#'   takes each cell as one value (a column such as `journal`).
-#'
-#' @return The bibliography, tidy, with `column` replaced and, when not
-#'   already there, the column as it was in `<column>_original`. A paper in
-#'   which nothing is replaced keeps its text exactly. A value written twice
-#'   in a cell after replacement is written twice: nothing is dropped.
-#'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data`, `column`, `replace`,
-#' `from`, `to`, `merge` or `sep`, for an answer that is not `yes`, `no` or
-#' empty, and when one value is given two different replacements.
+#' @return The bibliography, tidy (a base `data.frame`, one row per paper),
+#'   with `column` replaced and, when a value was replaced and it is not
+#'   already there, the column as it was in `<column>_original`. A value
+#'   written twice in a cell after replacement is written twice (cited
+#'   references apart): nothing else is dropped. Raises
+#'   `scientometrics_bad_input` for a bad `data`, `column`, `replace`,
+#'   `from`, `to`, `merge` or `sep`, a file that is not there, an answer that
+#'   is not `yes`, `no` or empty, and one value given two different
+#'   replacements.
 #'
 #' @examples
 #' papers <- as_tidy(data.frame(
@@ -93,7 +111,13 @@
 #' ))
 #' replace_data(papers, "authors",
 #'                data.frame(from = "Gasevic, Dragan", to = "Gašević, Dragan"))
-#' @seealso [clean_authors()], [clean_keywords()], [clean_institutions()], [clean_references()]
+#' # A review sheet: only the rows answered yes are applied.
+#' sheet <- data.frame(from = c("Gasevic, Dragan", "Saqr, Mohammed"),
+#'                     to = c("Gašević, Dragan", "Saqr, M."), merge = c("yes", "no"))
+#' replace_data(papers, "authors", sheet)
+#' @seealso [clean_authors()], [clean_keywords()], [clean_institutions()] and
+#'   [clean_references()], which write review sheets; [to_long()] to edit a
+#'   field by hand.
 #' @export
 replace_data <- function(data, column, replace, from = "from", to = "to", merge = "merge", sep = ";") {
   papers <- as_tidy(data)

@@ -285,15 +285,17 @@
   invisible(TRUE)
 }
 
-#' The thematic map of a field: Callon's strategic diagram
+#' Map the themes of a field by their centrality and density: Callon's strategic diagram
 #'
 #' @description
-#' Finds the themes of a field as clusters of a keyword co-occurrence network
-#' and places each theme by its centrality (how strongly it is linked to the
-#' other themes) and its density (how strongly its own words are linked to
-#' each other): motor themes (central and dense), niche themes (dense, not
-#' central), basic themes (central, not dense) and emerging or declining
-#' themes (neither). This is the analysis of `bibliometrix::thematicMap()`,
+#' `thematic_map()` finds the themes of a field as clusters of its keyword
+#' co-occurrence network and places each theme by its centrality (how
+#' strongly its words are linked to the words of the other themes) and its
+#' density (how strongly its words are linked to each other). It answers
+#' which themes drive a field and which are on its margins: motor themes
+#' (central and dense), niche themes (dense, not central), basic themes
+#' (central, not dense) and emerging or declining themes (neither). This is
+#' the analysis of `bibliometrix::thematicMap()` (Aria & Cuccurullo, 2017),
 #' with every choice it makes inside as an argument here.
 #'
 #' @details
@@ -312,13 +314,15 @@
 #' **The clusters.** igraph finds them on the network weighted by the papers
 #' two words share (`cluster_on = "count"`, as bibliometrix clusters the
 #' counts, not the proportions); `cluster_on = "weight"` clusters the weights
-#' of `similarity`. Louvain and Leiden start from chance: the clusters are
-#' found from `runs` seeds, `seed`, `seed + 1`, ..., and the partition of
-#' highest modularity is kept, as bibliometrix does (10 runs from seed 1234).
-#' Leiden uses modularity, 3 iterations and a resolution of 0.75, as in
-#' bibliometrix; Louvain a resolution of 1. The other algorithms use the
-#' partition of `seed`. The random state of the session is restored after.
-#' `x$stability` holds every run beside the kept one, and the column
+#' of `similarity`. Louvain (Blondel et al., 2008) and Leiden (Traag et al.,
+#' 2019) start from chance: the clusters are found from `runs` seeds, `seed`,
+#' `seed + 1`, ..., and the partition of highest modularity is kept, as
+#' bibliometrix does (10 runs from seed 1234). Leiden uses modularity, 3
+#' iterations and a resolution of 0.75, as in bibliometrix; Louvain a
+#' resolution of 1. The other algorithms use the partition of `seed`, and a
+#' deterministic one (walktrap, fast greedy, edge betweenness, optimal) is
+#' run once. The random state of the session is restored after. The table
+#' `"stability"` holds every run beside the kept one, and the column
 #' `seed_stability` says for each theme how far its words are found together
 #' again in the other runs (the mean, over the runs, of the best Jaccard
 #' index with a cluster of that run; 1 = found as it is every time).
@@ -326,13 +330,16 @@
 #' **The measures** (Callon et al., 1991; Cobo et al., 2011). Only the words
 #' with at least `min_freq` papers count. bibliometrix reads `min_freq` per
 #' thousand papers, `max(2, floor(min_freq * papers / 1000))`
-#' (`per_thousand = TRUE`); `per_thousand = FALSE` reads it as papers.
-#' The centrality of a theme is the sum of the weights of the links between
-#' its words and the words of other themes; its density is 100 times the sum
-#' of the weights of the links among its own words, divided by its words.
-#' The map places the themes by their ranks, and the quadrant is read
-#' against the mean rank: above the mean is central, or dense. A theme on
-#' the mean counts as below it.
+#' (`per_thousand = TRUE`); `per_thousand = FALSE` reads it as papers. With
+#' `w_ij` the weight of the link between words `i` and `j`, the centrality of
+#' a theme `T` is the sum of the weights of the links between its words and
+#' the words of other themes, and its density is 100 times the sum of the
+#' weights of the links among its own words, over its number of words:
+#' \deqn{c_T = \sum_{i \in T, j \notin T} w_{ij}, \qquad
+#'   d_T = 100 \frac{\sum_{i, j \in T, i < j} w_{ij}}{|T|}.}
+#' The map places the themes by their ranks (average ranks for ties), and
+#' the quadrant is read against the mean rank: above the mean is central, or
+#' dense. A theme on the mean counts as below it.
 #'
 #' Where this differs from bibliometrix 5.5.0, on purpose: bibliometrix
 #' reads the upper triangle of the similarity matrix and gives each link
@@ -345,39 +352,41 @@
 #'
 #' **The names.** Each word has a score, `100 * (label_weight * s + (1 -
 #' label_weight) * p)`, where `s` is its papers over those of all the words
-#' of its cluster and `p` its PageRank in the network; a theme is named by
-#' its kept word of highest score, and `label` joins its `n_labels` best.
+#' of its cluster and `p` its PageRank in the network (Brin & Page, 1998;
+#' damping 0.85); a theme is named by its kept word of highest score, and
+#' `label` joins its `n_labels` best.
 #'
 #' **The papers.** A paper's kept words each bring their PageRank over their
 #' papers to their theme; the paper is assigned to the theme with the largest
 #' share when the share is at least `assign_threshold` (0.5, as in
 #' bibliometrix), and is not assigned otherwise.
 #'
-#' What bibliometrix does not do here: `stemming` and `ngrams` apply in
-#' bibliometrix only to terms taken from titles or abstracts. To map such
-#' terms, write them to a column with [extract_keywords()] (which has
+#' What bibliometrix does that is not done here: `stemming` and `ngrams`
+#' apply in bibliometrix only to terms taken from titles or abstracts. To map
+#' such terms, write them to a column with [extract_keywords()] (which has
 #' `ngrams`) and pass that `column`. `community.repulsion` places the nodes
 #' of bibliometrix's drawing of the network and has no bearing on the map.
 #' bibliometrix's `subgraphs = TRUE` returns the network of each cluster:
-#' `x$links` holds every link with the clusters of its two ends. The words of
-#' a theme are those of one export; [clean_keywords()] first merges the
-#' spellings of one keyword, or two spellings are two words.
+#' the table `"links"` holds every link with the clusters of its two ends.
+#' The words of a theme are read as they are written (in capitals); two
+#' spellings of one keyword are two words unless [clean_keywords()] or
+#' `synonyms` merges them first.
 #'
 #' @inheritParams frequencies
 #' @param what The terms: `"keywords"` (default, the authors' keywords, `DE`)
 #'   or `"keywords_plus"` (`ID`, bibliometrix's default).
 #' @param column The column that holds the terms, in place of the field's own:
-#'   for instance a column written by [extract_keywords()].
+#'   for instance a column written by [extract_keywords()]. Default `NULL`.
 #' @param min_freq The fewest papers a word is kept with in the measures and
 #'   the names. Default 5, per thousand papers (see `per_thousand`).
 #' @param per_thousand Read `min_freq` per thousand papers, with a floor of 2,
-#'   as bibliometrix does? Default `TRUE`.
+#'   as bibliometrix does? Default `TRUE`. `FALSE` reads it as papers.
 #' @param top_n,counting,similarity,threshold,min_occur The network, as in
 #'   [bibnets::keyword_network()]: the `top_n` terms with most papers
 #'   (default 250, bibliometrix's `n`), how a paper counts (default
-#'   `"full"`), the proportion a link is put in (default `"association"`),
-#'   the smallest weight kept (default 0) and the fewest papers a term is
-#'   read with (default 1).
+#'   `"full"`), the proportion a link is put in (default `"association"`;
+#'   `"none"` keeps the counts), the smallest weight kept (default 0) and the
+#'   fewest papers a term is read with (default 1).
 #' @param cluster The algorithm of igraph: `"louvain"` (default),
 #'   `"leiden"`, `"walktrap"`, `"fast_greedy"`, `"leading_eigen"`,
 #'   `"infomap"`, `"spinglass"`, `"edge_betweenness"`, `"optimal"` or
@@ -385,55 +394,76 @@
 #' @param cluster_on The link weights the clusters are found on: `"count"`
 #'   (default, the papers two words share, as bibliometrix) or `"weight"`
 #'   (after `counting` and `similarity`).
-#' @param resolution The resolution of louvain and leiden. Default `NULL`:
-#'   bibliometrix's, 1 for louvain and 0.75 for leiden.
+#' @param resolution The resolution of louvain and leiden, one positive
+#'   number. Default `NULL`: bibliometrix's, 1 for louvain and 0.75 for
+#'   leiden.
 #' @param runs How many seeds the clusters are found from. Default 10.
-#' @param seed The first seed. Default 1234, as bibliometrix.
+#' @param seed The first seed, one whole number. Default 1234, as
+#'   bibliometrix.
 #' @param label_weight The weight of the share of papers against the
-#'   PageRank in a word's score. Default 0.5, bibliometrix's `alpha`.
+#'   PageRank in a word's score, from 0 to 1. Default 0.5, bibliometrix's
+#'   `alpha`.
 #' @param n_labels How many words `label` joins. Default 1.
 #' @param assign_threshold The least share a paper is assigned to a theme
-#'   with. Default 0.5.
+#'   with, above 0 and at most 1. Default 0.5.
 #' @param synonyms Terms to write as one before the network is built: a data
 #'   frame (or an `.xlsx` or `.csv` file) with columns `from` and `to`, or
 #'   strings in bibliometrix's form, `"TERM;SYNONYM 1;SYNONYM 2"`. Default
-#'   `NULL`: none. Applied before `remove`.
+#'   `NULL`: none. Applied before `remove`; a message counts the synonyms
+#'   found.
 #' @param size The largest bubble of the figure, relative (bibliometrix's
 #'   `size`). Default 0.5.
 #' @param repel Keep the labels of the figure apart (with ggrepel when it is
 #'   installed)? Default `TRUE`.
 #'
-#' @return A `scientometrics_result`, a list of data frames:
-#'   * `themes`, one row per theme, largest first: `cluster` (its number),
-#'     `name`, `label`, `words` (its kept words), `frequency` (the sum of
-#'     their papers), `centrality`, `density`, `rank_centrality`,
-#'     `rank_density` (average ranks, 1 = lowest), `quadrant` (`"motor"`,
-#'     `"niche"`, `"emerging or declining"` or `"basic"`) and
-#'     `seed_stability`.
-#'   * `words`, one row per word of the network: `word`, `cluster`, `name`
-#'     (of its theme; both `NA` for a cluster whose words are all left out),
-#'     `papers`, `share_of_cluster`, `pagerank`, `score`, `kept` (has
-#'     `min_freq` papers).
-#'   * `links`, one row per link of the network: `from`, `to`, `weight`,
-#'     `count` (as bibnets returns them), `from_cluster`, `to_cluster`,
-#'     `kept` (both ends kept) and `within` (both ends in one theme).
-#'   * `papers`, one row per paper: `paper` (its row), `label`, `doi`,
-#'     `year`, `citations`, `terms` (its kept words), `pagerank` (theirs,
-#'     summed), `cluster`, `name` and `share` (`NA` when not assigned).
-#'   * `shares`, one row per paper and theme it has words of: `paper`,
-#'     `cluster`, `name`, `share`.
-#'   * `stability`, one row per run: `run`, `seed`, `clusters`,
-#'     `modularity`, `adjusted_rand` and `nmi` (agreement with the kept
-#'     partition) and `kept`.
+#' @return A `scientometrics_result`. [get_results()] gives its tables by
+#'   name, each a data frame:
+#'   * `get_results(x, "themes")` (also `as.data.frame(x)`): one row per
+#'     theme, most papers first: `cluster` (its number), `name`, `label`,
+#'     `words` (its kept words), `frequency` (the sum of their papers),
+#'     `centrality`, `density`, `rank_centrality`, `rank_density` (average
+#'     ranks, 1 = lowest), `quadrant` (`"motor"`, `"niche"`, `"emerging or
+#'     declining"` or `"basic"`) and `seed_stability`.
+#'   * `get_results(x, "words")`: one row per word of the network: `word`,
+#'     `cluster`, `name` (of its theme; both `NA` for a cluster whose words
+#'     are all left out), `papers`, `share_of_cluster`, `pagerank`, `score`
+#'     and `kept` (has `min_freq` papers).
+#'   * `get_results(x, "links")`: one row per link of the network: `from`,
+#'     `to`, `weight`, `count` (as bibnets returns them), `from_cluster`,
+#'     `to_cluster`, `kept` (both ends kept) and `within` (both ends in one
+#'     theme).
+#'   * `get_results(x, "papers")`: one row per paper: `paper` (its row),
+#'     `label` (`SR`), `doi`, `year`, `citations`, `terms` (its kept words),
+#'     `pagerank` (theirs, summed), `cluster`, `name` and `share` (`NA` when
+#'     not assigned).
+#'   * `get_results(x, "shares")`: one row per paper and theme it has words
+#'     of: `paper`, `cluster`, `name` and `share` (the shares of a paper add
+#'     to 1).
+#'   * `get_results(x, "stability")`: one row per run: `run`, `seed`,
+#'     `clusters`, `modularity`, `adjusted_rand` and `nmi` (agreement with
+#'     the kept partition) and `kept`.
 #'
-#'   `plot(x)` draws the map.
-#'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad argument, a missing column, a
-#' network without links or no word with `min_freq` papers, and
-#' `scientometrics_missing_package` without bibnets or igraph.
+#'   `plot(x)` draws the map. Raises `scientometrics_bad_input` for a bad
+#'   `data` or argument, a missing column, bad `synonyms`, no paper with two
+#'   terms, a network without links, and no word with `min_freq` papers;
+#'   `scientometrics_missing_package` without bibnets or igraph. A `cluster`
+#'   that is not one of the names is refused by [match.arg()], and an unknown
+#'   `counting` or `similarity` by bibnets.
 #'
 #' @references
+#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
+#' comprehensive science mapping analysis. *Journal of Informetrics*, 11(4),
+#' 959-975. \doi{10.1016/j.joi.2017.08.007}
+#'
+#' Blondel, V. D., Guillaume, J.-L., Lambiotte, R., & Lefebvre, E. (2008).
+#' Fast unfolding of communities in large networks. *Journal of Statistical
+#' Mechanics: Theory and Experiment*, 2008(10), P10008.
+#' \doi{10.1088/1742-5468/2008/10/P10008}
+#'
+#' Brin, S., & Page, L. (1998). The anatomy of a large-scale hypertextual Web
+#' search engine. *Computer Networks and ISDN Systems*, 30(1-7), 107-117.
+#' \doi{10.1016/S0169-7552(98)00110-X}
+#'
 #' Callon, M., Courtial, J. P., & Laville, F. (1991). Co-word analysis as a
 #' tool for describing the network of interactions between basic and
 #' technological research: The case of polymer chemistry. *Scientometrics*,
@@ -445,13 +475,9 @@
 #' Theory field. *Journal of Informetrics*, 5(1), 146-166.
 #' \doi{10.1016/j.joi.2010.10.002}
 #'
-#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-#' comprehensive science mapping analysis. *Journal of Informetrics*, 11(4),
-#' 959-975. \doi{10.1016/j.joi.2017.08.007}
-#'
-#' Blondel, V. D., Guillaume, J.-L., Lambiotte, R., & Lefebvre, E. (2008).
-#' Fast unfolding of communities in large networks. *Journal of Statistical
-#' Mechanics*, P10008. \doi{10.1088/1742-5468/2008/10/P10008}
+#' Traag, V. A., Waltman, L., & van Eck, N. J. (2019). From Louvain to
+#' Leiden: Guaranteeing well-connected communities. *Scientific Reports*, 9,
+#' 5233. \doi{10.1038/s41598-019-41695-z}
 #'
 #' @examples
 #' papers <- data.frame(
@@ -462,9 +488,17 @@
 #' if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", quietly = TRUE)) {
 #'   themes <- thematic_map(papers, min_freq = 1, per_thousand = FALSE)
 #'   themes
-#'   themes$words
+#'   get_results(themes, "words")
+#'   get_results(themes, "papers")
+#'   # The raw counts in place of the association strength.
+#'   counted <- thematic_map(papers, min_freq = 1, per_thousand = FALSE, similarity = "none")
+#'   get_results(counted, "themes")
+#'   plot(themes)
 #' }
-#' @seealso [thematic_evolution()], [network_of()], [clean_keywords()]
+#' @seealso [thematic_evolution()] for the themes period by period,
+#'   [conceptual_structure()] for a map of the terms by correspondence
+#'   analysis, [analyse_networks()] and [network_of()] for the keyword
+#'   network, [clean_keywords()] to merge spellings first.
 #' @export
 thematic_map <- function(data, what = c("keywords", "keywords_plus"), column = NULL, min_freq = 5,
                          per_thousand = TRUE, top_n = 250, counting = "full", similarity = "association",
@@ -591,40 +625,53 @@ thematic_map <- function(data, what = c("keywords", "keywords_plus"), column = N
   links[order(links$from, -links$inc_weighted, links$to, method = "radix"), , drop = FALSE]
 }
 
-#' How the themes of a field change from one period to the next
+#' Follow the themes of a field from one period to the next
 #'
 #' @description
-#' Cuts the papers into periods at `years`, draws the thematic map of each
-#' period with [thematic_map()], and links each theme of a period to the
-#' themes of the next period that share words with it, with the measures of
-#' `bibliometrix::thematicEvolution()`: the inclusion index, the weighted
-#' inclusion index, the stability index and the PageRank index.
+#' `thematic_evolution()` cuts the papers into periods at `years`, maps the
+#' themes of each period with [thematic_map()], and links each theme of a
+#' period to the themes of the next period that share words with it. It
+#' answers which themes continue, split, merge or vanish over time, with the
+#' measures of `bibliometrix::thematicEvolution()` (Aria & Cuccurullo,
+#' 2017): the inclusion index, the weighted inclusion index, the stability
+#' index and the PageRank index (Cobo et al., 2011). It also sets the whole
+#' keyword vocabulary of consecutive periods side by side.
 #'
 #' @details
-#' The periods are those of bibliometrix: from the first year to the first
-#' of `years`, then from each of `years` (excluded) to the next (included),
-#' and from the last of `years` (excluded) to the last year. Each period is
-#' mapped on its own papers, with the arguments of [thematic_map()]; with
-#' `per_thousand = TRUE`, `min_freq` is read per thousand papers of the
-#' period (bibliometrix's `minFreq`, default 2).
+#' **The periods** are those of bibliometrix: from the first year to the
+#' first of `years`, then from each of `years` (excluded) to the next
+#' (included), and from the last of `years` (excluded) to the last year.
+#' Papers without a year are left out, and a message says how many. Each
+#' period is mapped on its own papers, with the arguments of
+#' [thematic_map()]; with `per_thousand = TRUE`, `min_freq` is read per
+#' thousand papers of the period (bibliometrix's `minFreq`, default 2).
 #'
-#' Two themes of consecutive periods are linked when their kept words share
-#' at least one word. For themes `A` and `B` with `k` words in common
-#' (Cobo et al., 2011):
+#' **The links.** Two themes of consecutive periods are linked when their
+#' kept words share at least one word. For themes `A` and `B` with `k` words
+#' in common (Cobo et al., 2011):
 #' * `inclusion` = `k / min(|A|, |B|)`, the words in common over the words
 #'   of the smaller theme;
 #' * `inc_weighted` = the sum over the shared words of the smaller of their
 #'   papers in the two periods, over the smaller of the two themes' papers;
 #' * `stability` = `k / (|A| + |B| - k)`, the Jaccard index of the two sets
 #'   of words;
-#' * `pagerank_index` = `sqrt(sum(p_a p_b) / (P_A P_B))`, the PageRank of
-#'   the shared words in each period against the PageRank of each theme, as
-#'   bibliometrix computes it;
+#' * `pagerank_index` = `sqrt(sum(p_a p_b) / (P_A P_B))`, with `p_a`, `p_b`
+#'   the PageRank of a shared word in each period and `P_A`, `P_B` the
+#'   summed PageRank of the kept words of each theme, as bibliometrix
+#'   computes it;
 #' * `lineage_strength` = `lineage_weight * inc_weighted + (1 -
 #'   lineage_weight) * pagerank_index`, which bibliometrix draws the flows
 #'   by.
 #'
-#' The figure draws the links as flows of width `flow` (default
+#' **The vocabulary.** The table `"overlap"` is the overlapping map of Cobo
+#' et al. (2011, section 3.3) as a table: for each pair of consecutive
+#' periods, the distinct keywords of each (all of them, read in capitals,
+#' not only those kept for the maps), those of both, of the first only and
+#' of the second only, and the stability index of Small (1977) and Braam et
+#' al. (1991), `shared / (keywords_from + keywords_to - shared)`. One that
+#' rises says the field consolidates its terminology.
+#'
+#' **The figure** draws the links as flows of width `flow` (default
 #' `lineage_strength`, as bibliometrix's `plotThematicEvolution()`) between
 #' the themes of each period, drawn as blocks as tall as the larger of their
 #' flows in and out; flows below `min_flow` are not drawn, nor a theme
@@ -633,56 +680,66 @@ thematic_map <- function(data, what = c("keywords", "keywords_plus"), column = N
 #' measure, and is not built here: each block is named instead.
 #'
 #' @inheritParams thematic_map
-#' @param years The years that cut the periods, one or more, increasing.
+#' @param years The years that cut the periods: one or more, increasing,
+#'   each from the first year of the papers to the year before the last.
 #' @param min_freq The fewest papers a word is kept with in each period.
 #'   Default 2, per thousand papers of the period.
 #' @param lineage_weight The weight of `inc_weighted` against
-#'   `pagerank_index` in `lineage_strength`. Default 0.5.
+#'   `pagerank_index` in `lineage_strength`, from 0 to 1. Default 0.5.
 #' @param flow The measure the figure draws the flows by:
 #'   `"lineage_strength"` (default), `"inc_weighted"`, `"inclusion"`,
 #'   `"stability"` or `"pagerank_index"`.
-#' @param min_flow Flows weaker than this are not drawn. Default 0: all.
+#' @param min_flow Flows weaker than this are not drawn, 0 or more. Default
+#'   0: all.
 #'
-#' @return A `scientometrics_result`, a list of data frames:
-#'   * `evolution`, one row per link between a theme of a period and a theme
-#'     of the next: `period_from`, `from` (the theme's `cluster` in that
-#'     period), `period_to`, `to`, `from_name`, `to_name`, `shared` (words in
-#'     common), `words` (them, joined by `"; "`), `occurrences` (the sum of
-#'     the smaller papers of each shared word), `inclusion`, `inc_weighted`,
+#' @return A `scientometrics_result`. [get_results()] gives its tables by
+#'   name, each a data frame:
+#'   * `get_results(x, "evolution")` (also `as.data.frame(x)`): one row per
+#'     link between a theme of a period and a theme of the next:
+#'     `period_from`, `from` (the theme's `cluster` in that period),
+#'     `period_to`, `to`, `from_name`, `to_name`, `shared` (words in common),
+#'     `words` (them, joined by `"; "`), `occurrences` (the sum of the
+#'     smaller papers of each shared word), `inclusion`, `inc_weighted`,
 #'     `stability`, `pagerank_index` and `lineage_strength`.
-#'   * `periods`, one row per period: `period`, `first`, `last` (years),
-#'     `papers`, `keywords` (all the distinct keywords of the period, not
-#'     only those of the maps), `themes`, and the themes of each kind:
-#'     `motor`, `niche`, `emerging_or_declining` and `basic`.
-#'   * `themes`, `words`, `papers` and `stability`: the tables of
-#'     [thematic_map()] for every period, stacked, with a first column
-#'     `period`.
-#'   * `overlap`, one row per pair of consecutive periods, the figure of
-#'     Cobo et al. (2011, section 3.3) as a table: `period_from`,
-#'     `period_to`, `keywords_from`, `keywords_to`, `shared` (keywords of
-#'     both), `discontinued` (of the first only), `new` (of the second
-#'     only), `stability` (the stability index of Small, 1977, and Braam et
-#'     al., 1991: `shared / (keywords_from + keywords_to - shared)`; one that
-#'     rises says the field consolidates its terminology) and `percent_new`
-#'     (of the keywords of the second period).
+#'   * `get_results(x, "periods")`: one row per period: `period`, `first`,
+#'     `last` (years), `papers`, `keywords` (all the distinct keywords of the
+#'     period), `themes`, and the themes of each kind: `motor`, `niche`,
+#'     `emerging_or_declining` and `basic`.
+#'   * `get_results(x, "themes")`, `"words"`, `"papers"` and `"stability"`:
+#'     the tables of [thematic_map()] for every period, stacked, with a first
+#'     column `period`.
+#'   * `get_results(x, "overlap")`: one row per pair of consecutive periods:
+#'     `period_from`, `period_to`, `keywords_from`, `keywords_to`, `shared`
+#'     (keywords of both), `discontinued` (of the first only), `new` (of the
+#'     second only), `stability` and `percent_new` (of the keywords of the
+#'     second period).
 #'
-#'   `plot(x)` draws the flows.
-#'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad argument or `years`, and when
-#' a period has no theme, and `scientometrics_missing_package` without
-#' bibnets or igraph.
+#'   `plot(x)` draws the flows. Raises `scientometrics_bad_input` for a bad
+#'   `data` or argument, `years` that are not increasing or not inside the
+#'   years of the papers, data without years, a period without a theme, and
+#'   no theme of a period sharing a word with a theme of the next;
+#'   `scientometrics_missing_package` without bibnets or igraph. A `flow` or
+#'   `cluster` that is not one of the names is refused by [match.arg()].
 #'
 #' @references
+#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
+#' comprehensive science mapping analysis. *Journal of Informetrics*, 11(4),
+#' 959-975. \doi{10.1016/j.joi.2017.08.007}
+#'
+#' Braam, R. R., Moed, H. F., & van Raan, A. F. J. (1991). Mapping of science
+#' by combined co-citation and word analysis. II: Dynamical aspects. *Journal
+#' of the American Society for Information Science*, 42(4), 252-266.
+#' \doi{10.1002/(SICI)1097-4571(199105)42:4<252::AID-ASI2>3.0.CO;2-G}
+#'
 #' Cobo, M. J., Lopez-Herrera, A. G., Herrera-Viedma, E., & Herrera, F.
 #' (2011). An approach for detecting, quantifying, and visualizing the
 #' evolution of a research field: A practical application to the Fuzzy Sets
 #' Theory field. *Journal of Informetrics*, 5(1), 146-166.
 #' \doi{10.1016/j.joi.2010.10.002}
 #'
-#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-#' comprehensive science mapping analysis. *Journal of Informetrics*, 11(4),
-#' 959-975. \doi{10.1016/j.joi.2017.08.007}
+#' Small, H. G. (1977). A co-citation model of a scientific specialty: A
+#' longitudinal study of collagen research. *Social Studies of Science*,
+#' 7(2), 139-166. \doi{10.1177/030631277700700202}
 #'
 #' @examples
 #' papers <- data.frame(
@@ -694,8 +751,12 @@ thematic_map <- function(data, what = c("keywords", "keywords_plus"), column = N
 #' if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", quietly = TRUE)) {
 #'   evolution <- thematic_evolution(papers, years = 2020, min_freq = 1, per_thousand = FALSE)
 #'   evolution
+#'   get_results(evolution, "periods")
+#'   get_results(evolution, "overlap")
+#'   plot(evolution)
 #' }
-#' @seealso [thematic_map()]
+#' @seealso [thematic_map()] for the map of one period, [trends()] for the
+#'   keywords year by year.
 #' @export
 thematic_evolution <- function(data, years, what = c("keywords", "keywords_plus"), column = NULL, min_freq = 2,
                                per_thousand = TRUE, top_n = 250, counting = "full", similarity = "association",

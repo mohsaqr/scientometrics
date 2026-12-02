@@ -5,7 +5,7 @@
 \alias{print.scientometrics_tables}
 \alias{as.data.frame.scientometrics_tables}
 \alias{plot.scientometrics_tables}
-\title{Several tables, one per field}
+\title{Print, stack and draw the tables a verb returns for every field}
 \usage{
 \method{print}{scientometrics_tables}(x, ...)
 
@@ -14,32 +14,57 @@
 \method{plot}{scientometrics_tables}(x, ...)
 }
 \arguments{
-\item{x}{A \code{scientometrics_tables}.}
+\item{x}{A \code{scientometrics_tables}, from one of the verbs above called
+without \code{what}.}
 
-\item{...}{Passed to the print or plot of each table.}
+\item{...}{For \code{print()}, passed to the print method of each result (for
+example \code{n}, the rows shown of each). For \code{plot()}, passed to the plot
+method of each result (for example \code{type} or \code{measure}).}
 
 \item{row.names, optional}{Unused; present for the generic.}
 
-\item{what}{The field whose table is wanted. Default \code{NULL}: every table,
-one under the other, the field in a first column \code{what}.}
+\item{what}{For \code{as.data.frame()}: the field whose table is wanted, such as
+\code{"keywords"}. Default \code{NULL}: every table, stacked.}
 }
 \value{
-\code{print()} prints every table and returns \code{x} invisibly;
-\code{x$name} is the result of one field and \code{\link[=get_results]{get_results()}} hands over the
-data frames; \code{plot()} draws the figure of
-every table and returns them invisibly as a list.
+\code{print()} prints the result of each field, a blank line after each,
+and returns \code{x} invisibly. \code{as.data.frame()} returns a base data frame:
+without \code{what}, one row per entry of each field, with a first column
+\code{what} (the field) before the columns of the tables; with \code{what}, the main
+table of that field alone. \code{plot()} prints the figure of each field and
+returns the figures invisibly, a list of \code{ggplot} objects named by field.
+Raises \code{scientometrics_bad_input} when \code{what} is not one non-empty string
+or names a field the set does not hold.
 }
 \description{
-What \code{\link[=frequencies]{frequencies()}}, \code{\link[=thresholds]{thresholds()}}, \code{\link[=concentration]{concentration()}} and
-\code{\link[=distribution]{distribution()}} return when no field is named: one table per field, each
-the tidy data frame the function returns for that field alone.
+\code{\link[=frequencies]{frequencies()}}, \code{\link[=thresholds]{thresholds()}}, \code{\link[=concentration]{concentration()}} and \code{\link[=distribution]{distribution()}},
+called without \code{what}, count every field the data has and return a
+\code{scientometrics_tables}: one result per field, named by the field
+(\code{"sources"}, \code{"authors"}, \code{"institutions"}, \code{"countries"}, \code{"keywords"},
+\code{"keywords_plus"}, \code{"document_types"}), each the result the verb returns
+for that field alone. These methods print the set, stack it into one data
+frame, and draw it.
+
+\code{as.data.frame()} puts the main tables one under the other, the field in a
+first column \code{what}. A column that one field's table lacks (such as
+\code{papers_fractional}, which only the authors have) is \code{NA} for the other
+fields. With \code{what}, it returns the main table of one field. \code{\link[=get_results]{get_results()}}
+hands over every table of the set, further tables included, as a named
+list.
 }
 \examples{
-papers <- as_tidy(data.frame(
-  authors = c("Saqr, M.; Tedre, M.", "Saqr, M."), keywords = c("MOOC; Chatbot", "MOOC"),
-  journal = c("A", "B"), year = 2020:2021
-))
-every <- frequencies(papers)
-every
-every$keywords
+papers <- data.frame(
+  authors = c("Saqr, M.; Tedre, M.", "Saqr, M.", "Tedre, M."),
+  keywords = c("MOOC; Chatbot", "MOOC", "Learning analytics"),
+  journal = c("Journal A", "Journal B", "Journal A"),
+  year = c(2020, 2021, 2021)
+)
+every_field <- frequencies(papers)
+every_field
+as.data.frame(every_field)
+as.data.frame(every_field, what = "keywords")
+}
+\seealso{
+\code{\link[=get_results]{get_results()}} for every table of the set; \code{\link[=frequencies]{frequencies()}},
+\code{\link[=thresholds]{thresholds()}}, \code{\link[=concentration]{concentration()}} and \code{\link[=distribution]{distribution()}}, which make it.
 }

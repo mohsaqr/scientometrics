@@ -2,7 +2,7 @@
 % Please edit documentation in R/references.R
 \name{reference_concentration}
 \alias{reference_concentration}
-\title{How concentrated the citations to cited works are, year by year}
+\title{Measure how concentrated the citations to cited works are, year by year}
 \usage{
 reference_concentration(
   data,
@@ -15,90 +15,87 @@ reference_concentration(
 \arguments{
 \item{data}{A bibliography with one row per paper (tidy columns
 \code{references} and \code{year}, or bibliometrix's \code{CR} and \code{PY}), or the table
-of \code{\link[=reference_table]{reference_table()}}, which is read once for every \code{reference_}
-function.}
+of \code{\link[=reference_table]{reference_table()}}, which is read once for every \code{reference_} verb.}
 
-\item{top}{The shares of the most cited works to report, as proportions.
-Default \code{c(0.001, 0.01, 0.1)}: the top 0.1\%, 1\% and 10\%. They are
-sorted and each is one column; values whose percents are equal to 15
-significant digits are one column.}
+\item{top}{The shares of the most cited works to report, as proportions
+above 0 and up to 1. Default \code{c(0.001, 0.01, 0.1)}: the top 0.1\%, 1\% and
+10\%. They are sorted and each is one column; values whose percents are
+equal to 15 significant digits are one column.}
 
-\item{identity}{How a cited work is known: \code{"work"} (default) or
-\code{"text"}; see \code{\link[=reference_table]{reference_table()}}. A table of \code{\link[=reference_table]{reference_table()}}
-keeps the identity it was read with.}
+\item{identity}{How a cited work is known: \code{"work"} (default) or \code{"text"};
+see \code{\link[=reference_table]{reference_table()}}. A table of \code{\link[=reference_table]{reference_table()}} keeps the
+identity it was read with.}
 
 \item{sep}{The separator between the references of a paper. Default
 \code{";"}.}
 
-\item{span}{The citing years to keep, such as \code{c(1990, 2025)}; \code{NA}
-leaves an end open. Default \code{NULL}: every year.}
+\item{span}{The citing years to keep, such as \code{c(1990, 2025)}; \code{NA} leaves
+an end open. Default \code{NULL}: every year.}
 }
 \value{
-A \code{scientometrics_result}, a list of data frames.
-\code{x$concentration}: one row per citing year with a named work:
+A \code{scientometrics_result} with one table, \code{get_results(x, "concentration")}, one row per citing year with a named work:
 \itemize{
 \item \code{year}: the citing year;
 \item \code{works}: the distinct works cited that year (\eqn{n});
 \item \code{citations}: the citations made to them (\eqn{C});
-\item \code{gini}, \code{hhi}, \code{effective_entries}: as above;
+\item \code{gini}, \code{hhi}, \code{effective_entries}: as in \emph{Details};
 \item \verb{top_<x>_percent_share}: one column per value of \code{top}, in increasing
 order, named by its percent to 15 significant digits whatever
 \code{options(digits)} is (\code{top_0.1_percent_share}, \code{top_1_percent_share},
 ...);
 \item \code{entries_for_half}, \code{percent_entries_for_half}.
 }
+
+Raises \code{scientometrics_bad_input} for a bad argument (\code{top} must be
+proportions above 0 and up to 1), when \code{data} has no column of
+references or of years, when a year is infinite or not a whole number,
+when no paper has a reference, or when no reference names a work.
 }
 \description{
-For each citing year, how unequally the citations made that year are
-spread over the works they cite: the Gini coefficient, the Herfindahl
-index and its effective number of works, the share held by the most
-cited works, and how few works hold half of the citations.
+\code{reference_concentration()} measures, for each citing year, how unequally
+the citations made that year are spread over the works they cite: the Gini
+coefficient, the Herfindahl index and its effective number of works, the
+share held by the most cited works, and how few works hold half of the
+citations. It answers whether a field cites a narrow canon or a broad
+literature, and whether that canon narrows over time.
 }
 \details{
-A citation is a paper of the year citing a work (a work cited twice in
-one paper counts once). For the \eqn{n} works cited in year \eqn{t}, with
+A citation is a paper of the year citing a work (a work cited twice in one
+paper counts once). For the \eqn{n} works cited in year \eqn{t}, with
 \eqn{c_i} citations each, \eqn{C = \sum_i c_i} and shares
 \eqn{s_i = c_i / C}:
 \itemize{
-\item \code{gini} \eqn{= \sum_i \sum_j |c_i - c_j| / (2 n^2 \bar{c})} (Gini,
-1912), computed from the counts in increasing order as
-\eqn{\sum_i (2i - n - 1) c_{(i)} / (n C)}. 0 when every work has the
-same count; at most \eqn{(n - 1)/n}. No small-sample correction.
+\item \code{gini} \eqn{= \sum_i \sum_j |c_i - c_j| / (2 n^2 \bar{c})} (Gini, 1912),
+computed from the counts in increasing order as
+\eqn{\sum_i (2i - n - 1) c_{(i)} / (n C)}. 0 when every work has the same
+count; at most \eqn{(n - 1)/n}. No small-sample correction.
 \item \code{hhi} \eqn{= \sum_i s_i^2} (Herfindahl, 1950; Hirschman, 1964), from
 \eqn{1/n} (even) to 1 (one work): the chance that two citations drawn
 independently, with replacement, go to the same work.
-\item \code{effective_entries} \eqn{= 1 / \mathrm{hhi}}: the number of equally
-cited works with the same HHI (Laakso and Taagepera, 1979).
+\item \code{effective_entries} \eqn{= 1 / \mathrm{hhi}}: the number of equally cited
+works with the same HHI (Laakso and Taagepera, 1979).
 \item \verb{top_<x>_percent_share}: percent of the citations held by the
-\eqn{\lceil x n / 100 \rceil} most cited works (at least one), one
-column for each value of \code{top} (Chu and Evans, 2021, report the top
-0.1\% and 1\%). A product \eqn{x n / 100} that is a whole number up to
-rounding is that number (the top 7\% of 100 works is 7 works, though
-0.07 x 100 is 7.000000000000001 in floating point). Ties at the
-cut-off do not change the share.
+\eqn{\lceil x n / 100 \rceil} most cited works (at least one), one column
+for each value of \code{top} (Chu and Evans, 2021, report the top 0.1\% and
+1\%). A product \eqn{x n / 100} that is a whole number up to rounding is
+that number (the top 7\% of 100 works is 7 works, though 0.07 x 100 is
+7.000000000000001 in floating point). Ties at the cut-off do not change
+the share.
 \item \code{entries_for_half}: the fewest works holding half of the citations;
 \code{percent_entries_for_half} as a percent of \eqn{n}.
 }
 
 These are the measures of \code{\link[=concentration]{concentration()}}, year by year. Works never
 cited in the year are not seen, so the shares are among cited works only
-(Chu and Evans measure all papers of a field, cited or not); as most
-works are cited once a year, the Gini of cited works is small. A work
-written two ways is two works and distorts the distribution, in no one
-direction: splitting counts (2, 2) into (2, 1, 1) raises the Gini from 0
-to 1/6 and lowers the HHI from 1/2 to 3/8. Clean the references first
+(Chu and Evans measure all papers of a field, cited or not); as most works
+are cited once a year, the Gini of cited works is small. A work written two
+ways is two works and distorts the distribution, in no one direction:
+splitting counts (2, 2) into (2, 1, 1) raises the Gini from 0 to 1/6 and
+lowers the HHI from 1/2 to 3/8. Clean the references first
 (\code{\link[=clean_references]{clean_references()}}).
 
 A year whose references name no work (each is a year alone) has no row.
 }
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad argument (\code{top} must be
-proportions above 0 and up to 1), when \code{data} has no column of
-references or of years, when a year is infinite or not a whole number,
-or when no reference names a work.
-}
-
 \section{Status}{
 
 \strong{Experimental.} Under review: its arguments, columns and results may
@@ -107,12 +104,17 @@ change without notice. Do not rely on it in published work yet.
 
 \examples{
 papers <- data.frame(
-  references = c("Lee A., T1, J, 1, pp. 1-9, (2001); Kim J., T2, J, 2, pp. 3-4, (2005)",
-                 "Lee A., T1, J, 1, pp. 1-9, (2001)", "Lee A., T1, J, 1, pp. 1-9, (2001)"),
+  references = c(
+    "Lee A., T1, J, 1, pp. 1-9, (2001); Kim J., T2, J, 2, pp. 3-4, (2005)",
+    "Lee A., T1, J, 1, pp. 1-9, (2001)",
+    "Lee A., T1, J, 1, pp. 1-9, (2001)"
+  ),
   year = c(2010, 2010, 2011)
 )
-# 2010: Lee cited twice, Kim once: Gini 1/6, HHI 5/9, top work 2/3 of the citations.
-reference_concentration(papers, top = 0.5)$concentration
+# 2010: Lee cited twice, Kim once: Gini 1/6, HHI 5/9, top work 2/3 of the
+# citations.
+concentrated <- reference_concentration(papers, top = 0.5)
+get_results(concentrated, "concentration")
 }
 \references{
 Chu, J. S. G., & Evans, J. A. (2021). Slowed canonical progress in large
@@ -128,9 +130,10 @@ Hirschman, A. O. (1964). The paternity of an index. \emph{American Economic
 Review}, 54(5), 761.
 
 Laakso, M., & Taagepera, R. (1979). "Effective" number of parties: A
-measure with application to West Europe. \emph{Comparative Political
-Studies}, 12(1), 3-27. \doi{10.1177/001041407901200101}
+measure with application to West Europe. \emph{Comparative Political Studies},
+12(1), 3-27. \doi{10.1177/001041407901200101}
 }
 \seealso{
-\code{\link[=concentration]{concentration()}}, \code{\link[=reference_turnover]{reference_turnover()}}, \code{\link[=reference_table]{reference_table()}}
+\code{\link[=concentration]{concentration()}} for the same measures of any count,
+\code{\link[=reference_turnover]{reference_turnover()}}, \code{\link[=reference_table]{reference_table()}}.
 }

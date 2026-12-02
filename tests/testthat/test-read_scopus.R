@@ -278,3 +278,62 @@ test_that("every counting scheme gives each paper exactly one unit, whatever the
   expect_error(frequencies(papers, what = "countries", counting = "position_weighted", position_weights = c(1, -1)),
                class = "scientometrics_bad_input")
 })
+
+# ---- added: extract_countries() and duplicates() ------------------------------------------
+
+test_that("extract_countries() reads the last part of each address, by hand", {
+  papers <- as_tidy(data.frame(
+    addresses = c("Univ of Eastern Finland, Joensuu, Finland; UPM, Madrid, Spain", "Stanford Univ, Stanford, CA 94305 USA.",
+                  "Somewhere, Atlantis", NA),
+    correspondence = c("M. Saqr; UPM, Madrid, Spain; email: m@example.org", NA, NA, NA), stringsAsFactors = FALSE))
+  read <- suppressMessages(extract_countries(papers))
+  # A Web of Science address of the United States ends in the state and the postcode: its country is USA.
+  expect_identical(read$country, c("Finland; Spain", "USA", NA, NA))
+  # Paper 1 from its correspondence address (Spain, not its first address); paper 2 inferred from its first.
+  expect_identical(read$corresponding_country, c("Spain", "USA", NA, NA))
+  expect_identical(suppressMessages(extract_countries(papers, infer = FALSE))$corresponding_country,
+                   c("Spain", NA, NA, NA))
+  said <- testthat::capture_messages(extract_countries(papers))
+  expect_match(said, "from the correspondence address in 1 papers, inferred from the first address in 1, missing in 2",
+               all = FALSE)
+  expect_error(extract_countries(papers, sep = c(";", ",")), class = "scientometrics_bad_input")
+})
+
+test_that("extract_countries() gives each paper its countries whatever the order of the rows", {
+  papers <- as_tidy(data.frame(
+    addresses = c("A, Oslo, Norway; B, Lund, Sweden", "C, Paris, France", "D, Nowhere", "E, Rome, Italy; F, Bern, Switzerland"),
+    stringsAsFactors = FALSE))
+  forward <- suppressMessages(extract_countries(papers))
+  backward <- suppressMessages(extract_countries(papers[4:1, ]))
+  expect_identical(backward$country[match(forward$id, backward$id)], forward$country)
+  expect_identical(backward$corresponding_country[match(forward$id, backward$id)], forward$corresponding_country)
+})
+
+test_that("duplicates() pairs each later record with the first that shares its key", {
+  papers <- as_tidy(data.frame(title = c("A study", "A study", "Another", "A  STUDY!", "Other"),
+                               year = c(2020, 2020, 2021, 2020, 2020),
+                               doi = c("10.1/a", "10.1/A", NA, " 10.1/a ", NA), stringsAsFactors = FALSE))
+  pairs <- duplicates(papers)
+  # Three records share the DOI 10.1/a (in capitals, trimmed): records 2 and 4 are each paired with record 1,
+  # once, under "doi", although they share the title and the year as well.
+  expect_identical(pairs$id, c("P00001", "P00001"))
+  expect_identical(pairs$other_id, c("P00002", "P00004"))
+  expect_identical(pairs$by, c("doi", "doi"))
+  # "A  STUDY!" and "A study" have the same letters.
+  expect_identical(pairs$same_title, c(TRUE, TRUE))
+  expect_identical(pairs$same_journal, c(NA, NA))
+  # Without DOIs, the same pairs are found by title and year.
+  by_title <- duplicates(papers[c("id", "title", "year")])
+  expect_identical(by_title$by, c("title and year", "title and year"))
+  expect_identical(by_title$other_id, c("P00002", "P00004"))
+})
+
+test_that("duplicates() finds the same pairs whatever the order of the rows", {
+  papers <- as_tidy(data.frame(title = c("One", "Two", "One", "Three", "Two"), year = c(2020, 2021, 2020, 2022, 2021),
+                               stringsAsFactors = FALSE))
+  pair_keys <- \(pairs) sort(vapply(seq_len(nrow(pairs)), \(i) paste(sort(c(pairs$id[i], pairs$other_id[i])), collapse = "-"),
+                                    character(1)))
+  expect_identical(pair_keys(duplicates(papers)), c("P00001-P00003", "P00002-P00005"))
+  expect_identical(pair_keys(duplicates(papers[5:1, ])), pair_keys(duplicates(papers)))
+  expect_error(duplicates("papers"), class = "scientometrics_bad_input")
+})

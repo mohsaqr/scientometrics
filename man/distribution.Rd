@@ -2,7 +2,7 @@
 % Please edit documentation in R/describe.R
 \name{distribution}
 \alias{distribution}
-\title{How the papers are spread: papers per author, per source, citations per paper}
+\title{Tabulate the papers per entry or the citations per paper}
 \usage{
 distribution(
   data,
@@ -15,15 +15,20 @@ distribution(
 )
 }
 \arguments{
-\item{data}{A bibliometrix data frame, one row per paper.}
+\item{data}{A bibliography, one row per paper: a data frame with the tidy
+columns of \code{\link[=as_tidy]{as_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
+a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
+one paper share a cell, separated by \code{sep}.}
 
-\item{what}{\code{"citations"} (\code{TC}, citations per paper) or a field of
-\code{\link[=frequencies]{frequencies()}} (papers per entry). Default \code{"authors"}.}
+\item{what}{\code{"citations"} for the citations per paper (column \code{TC}), or a
+field of \code{\link[=frequencies]{frequencies()}} (\code{"authors"}, \code{"sources"}, \code{"keywords"} and the
+others) for the papers per entry. Default \code{NULL}: every field the data
+has (see the section "Every field").}
 
-\item{column}{Another column to count instead, read as bibliometrix's
-\code{tableTag()} reads a field. Default \code{NULL}.}
+\item{column}{Another column to read for the field, as in
+\code{\link[=frequencies]{frequencies()}}. It needs a \code{what}. Default \code{NULL}.}
 
-\item{sep}{The separator inside a field. Default \code{";"}.}
+\item{sep}{The separator between the values of one cell. Default \code{";"}.}
 
 \item{span}{The years to describe: the first and the last, such as
 \code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
@@ -31,11 +36,9 @@ distribution(
 out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
 
-\item{every}{Describe each period of this many years on its own: \code{10} for
-decades (\code{1980-1989}, \code{1990-1999} ...), \code{5}, or \code{1} for single years.
-The result is the same table for each period, stacked under a first
-column \code{period}; papers without a year are left out. Default \code{NULL}:
-all years together.}
+\item{every}{Tabulate each period of this many years on its own: \code{10} for
+decades, \code{1} for single years. Both tables then carry a first column
+\code{period}. Default \code{NULL}: all years together.}
 
 \item{remove}{Values left out of the count: the search terms of the study
 (\verb{learning analytics} in a study of learning analytics) or words too
@@ -43,28 +46,43 @@ general to say anything. A character vector, or a data frame or file
 whose first column holds them. Only a whole value is left out, never
 part of one; capitals and spacing are overlooked. The data is not
 changed, and a message counts what was left out. Default \code{NULL}:
-nothing.}
+nothing. Not used with \code{what = "citations"}.}
 }
 \value{
-A \code{scientometrics_result}, a list of data frames. \code{x$distribution}, one row per
-value: \code{value} (papers per
-entry, or citations per paper), \code{count} (entries, or papers, with that
-value), \code{percent} and \code{cumulative_percent}. A second table,
-\code{x$summary}, has one row per statistic
-(\code{measure}, \code{value}): \code{n}, \code{mean}, \code{sd}, \code{median}, \code{q25}, \code{q75}, \code{p90},
-\code{p99} and \code{max}.
+A \code{scientometrics_result} with two tables.
+\code{get_results(x, "distribution")} has one row per distinct value:
+\code{value} (papers per entry, or citations per paper), \code{count} (entries,
+or papers, with that value), \code{percent} (of all entries, or papers) and
+\code{cumulative_percent}. \code{get_results(x, "summary")} has one row per
+statistic, \code{measure} and \code{value}: \code{n}, \code{mean}, \code{sd}, \code{median}, \code{q25},
+\code{q75}, \code{p90}, \code{p99} and \code{max}. Papers without a citation count are left
+out of \code{"citations"}, and a message says how many.
+
+Raises \code{scientometrics_bad_input} when \code{data} is not a data frame, a
+column is missing, \code{what} is not a field or \code{"citations"}, \code{column} is
+given without \code{what}, or \code{remove} is given with \code{what = "citations"}.
 }
 \description{
-The frequency distribution behind a count: how many authors have 1, 2,
-3 ... papers, how many sources, or how many papers have 0, 1, 2 ...
-citations, with a second table of its summary statistics. Fields are
-counted as \code{\link[=frequencies]{frequencies()}} counts them.
+\code{distribution()} gives the frequency distribution behind a count: how many
+authors have 1, 2, 3 ... papers (the same for sources, keywords and the
+other fields), or how many papers have 0, 1, 2 ... citations. It answers
+how skewed production or citation is: whether most authors write one
+paper and a few write many. A second table gives the summary statistics
+of the same values. Fields are counted as \code{\link[=frequencies]{frequencies()}} counts them.
+
+Each distinct value is one row, with the number of entries (or papers)
+that have it, their percent of all entries and the cumulative percent.
+The summary statistics are taken over the values themselves, one per
+entry (or per paper): the mean, the standard deviation, the median, the
+quartiles and the 90th and 99th percentiles, all quantiles as
+\code{\link[stats:quantile]{stats::quantile()}} computes them by default (type 7).
 }
 \section{Every field}{
 
-Without \code{what}, every field the data has is counted, and the tables come
-one under the other in a plain data frame, the field in a first column
-\code{what}. With \code{what}, the result is for that field alone.
+Without \code{what}, every field the data has is tabulated, and the result is a
+\code{scientometrics_tables}: one result per field, each the result of the
+same call with that field as \code{what}. Citations are tabulated only when
+asked for with \code{what = "citations"}.
 }
 
 \section{On an analysis}{
@@ -75,22 +93,19 @@ argument that would change the count (\code{span}, \code{remove}, \code{sep} and
 like) is then refused: it is set in \code{\link[=analysis]{analysis()}}.
 }
 
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad \code{data} or a missing column. Papers
-without a citation count are left out of \code{"citations"}, with a message.
-}
-
 \examples{
 papers <- data.frame(
   AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M"),
   TC = c(10, 0, 5, 0)
 )
-spread <- distribution(papers)
+# KIM J has 3 papers, LEE A 2, PARK S and CHO M 1 each.
+spread <- distribution(papers, what = "authors")
 spread
-spread$summary
+get_results(spread, "summary")
 distribution(papers, what = "citations")
 }
 \seealso{
-\code{\link[=frequencies]{frequencies()}}, \code{\link[=fit_lotka]{fit_lotka()}}, \code{\link[=concentration]{concentration()}}
+\code{\link[=frequencies]{frequencies()}} for the entries themselves, \code{\link[=fit_lotka]{fit_lotka()}} for
+Lotka's law on the papers per author, \code{\link[=concentration]{concentration()}} for the shares
+of the top entries.
 }

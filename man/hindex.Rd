@@ -2,7 +2,7 @@
 % Please edit documentation in R/describe.R
 \name{hindex}
 \alias{hindex}
-\title{h-, g- and m-index of authors or sources}
+\title{Compute the h-, g-, m- and i10-index of each author or source}
 \usage{
 hindex(
   data,
@@ -18,16 +18,22 @@ hindex(
 )
 }
 \arguments{
-\item{data}{A bibliometrix data frame, one row per paper.}
+\item{data}{A bibliography, one row per paper: a data frame with the tidy
+columns of \code{\link[=as_tidy]{as_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
+a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
+one paper share a cell, separated by \code{sep}.}
 
-\item{what}{\code{"authors"} (default) or \code{"sources"}.}
+\item{what}{\code{"authors"} (default, column \code{AU}) or \code{"sources"} (column
+\code{SO}).}
 
-\item{n}{How many rows to return, from the top. Default 20; \code{Inf} for all.}
+\item{n}{How many entries to return, from the top. Default 20; \code{Inf} for
+all.}
 
-\item{sep}{The separator inside a field. Default \code{";"}.}
+\item{sep}{The separator between the values of one cell. Default \code{";"}.}
 
-\item{current_year}{The year the m-index is counted to. Default: this
-year, as bibliometrix does.}
+\item{current_year}{The year the m-index is counted to: one whole number.
+Default: the current year, as bibliometrix does. Set it to make the
+result reproducible.}
 
 \item{span}{The years to describe: the first and the last, such as
 \code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
@@ -37,9 +43,10 @@ on those papers alone. Default \code{NULL}: every paper.}
 
 \item{every}{Describe each period of this many years on its own: \code{10} for
 decades (\code{1980-1989}, \code{1990-1999} ...), \code{5}, or \code{1} for single years.
-The result is the same table for each period, stacked under a first
-column \code{period}; papers without a year are left out. Default \code{NULL}:
-all years together.}
+Periods start at multiples of \code{every}, so they do not depend on the
+years the data holds. The result is the same table for each period,
+stacked under a first column \code{period}; papers without a year are left
+out. Default \code{NULL}: all years together.}
 
 \item{remove}{Values left out of the count: the search terms of the study
 (\verb{learning analytics} in a study of learning analytics) or words too
@@ -51,8 +58,9 @@ nothing.}
 
 \item{gender}{For authors. \code{"female"} or \code{"male"}: the table of the women
 or the men alone. \code{"compared"}: the table of all with a \code{gender}
-column, and a further table \code{x$gender} that sets women, men and the
-authors left unassigned side by side: \code{authors}, \code{papers_per_author},
+column, and a further table, \code{get_results(x, "gender")}, that sets women,
+men and the authors left unassigned side by side, over all authors and
+not only the first \code{n}: \code{authors}, \code{papers_per_author},
 \code{citations_per_author}, \code{citations_per_paper}, and the mean and
 median of \code{h_index} and \code{h_frac}. The genders are read from the
 \code{gender} of the data, which \code{\link[=infer_gender]{infer_gender()}} adds. Default \code{NULL}.}
@@ -62,44 +70,62 @@ counted at. \code{"first"}, \code{"last"}, \code{"middle"}: the indices of an au
 on the papers with two authors or more where the author stands there.
 \code{"sole"}: on the papers the author wrote alone. \code{"lead"}: as the first
 or the only author. \code{"compared"}: the indices on all papers, with a
-further table \code{x$position} that gives, for each author shown and each
-of the four places, \code{papers}, \code{citations}, \code{h_index}, \code{h_frac},
-\code{i10_index} and the share of the author's papers and citations that
-come from that place. The indices of all papers are the same for every
+further table, \code{get_results(x, "position")}, that gives, for each author
+shown and each of the four places (\code{"first"}, \code{"last"}, \code{"middle"},
+\code{"sole"}) the author holds, \code{papers}, \code{citations}, \code{h_index}, \code{h_frac},
+\code{i10_index}, \code{percent_papers} and \code{percent_citations} (the share of the
+author's papers and citations that come from that place; \code{NA} for an
+author without citations). The indices of all papers are the same for every
 author of a paper, whoever led it; this argument is how to tell them
 apart. In a field that lists authors alphabetically the place says
 nothing (\code{\link[=author_order]{author_order()}}). Default \code{NULL}: all papers.}
 }
 \value{
-A \code{scientometrics_result}, a list of data frames. \code{x$hindex}, one row per author
-or source, highest
-\code{h_index} first (then \code{g_index}, citations, name): \code{name}, \code{h_index},
-for authors \code{h_frac}, then \code{g_index}, \code{m_index}, \code{i10_index},
-\code{citations}, \code{papers} and \code{first_year}. \code{h_frac} is the h-index of the
-citations of each paper divided by its number of authors (Koltun and
-Hafner, 2021): the largest \code{h} such that \code{h} papers have at least \code{h}
-citations per author. \code{i10_index} is the number of papers with ten
-citations or more. All of them count the papers in the data: on an
-export about one topic they are indices within the topic, not of a
-career, and \code{m_index} counts from the first paper in the data.
+A \code{scientometrics_result}. \code{get_results(x, "hindex")} has one row
+per author or source, the first \code{n}, highest \code{h_index} first (then
+\code{g_index}, \code{citations}, \code{name}): \code{name}, \code{h_index}, for authors
+\code{h_frac}, then \code{g_index}, \code{m_index}, \code{i10_index}, \code{citations} (the sum
+over the entry's papers), \code{papers} and \code{first_year} (\code{NA}, and so
+\code{m_index}, when a paper of the entry has no year). With \code{gender = "compared"} it has a further column \code{gender} and a table \code{"gender"};
+with \code{position = "compared"} a table \code{"position"} (see the arguments).
+With \code{every}, the tables are stacked under a first column \code{period}.
+
+Raises \code{scientometrics_bad_input} when \code{data} is not a data frame, \code{TC},
+\code{PY} or the name column is missing, \code{n} or \code{current_year} is not a whole
+number, \code{sep} is not one string, \code{gender} or \code{position} is given for
+sources or is not one of its values, \code{gender} is given and the data has
+no \code{gender} column, or no author holds the \code{position} asked for.
 }
 \description{
-The impact indices of every author or source in the corpus, from the
-citations of its papers there: the values of \code{bibliometrix::Hindex()}.
+\code{hindex()} gives the citation indices of every author or source in the
+corpus, from the citations of its papers in the data. It answers which
+authors or sources combine many papers with many citations, rather than
+a few highly cited papers or many uncited ones. The values are those of
+\code{bibliometrix::Hindex()}, with the fractional h-index and the i10-index
+added.
+
+Each entry's papers are sorted by citations, most first; the \eqn{r}-th
+of them has \eqn{c_r} citations.
 \itemize{
-\item \code{h_index}: the largest h with h papers cited at least h times (Hirsch,
-2005);
-\item \code{g_index}: the largest g whose g most cited papers have at least g
-squared citations together, g not above the number of papers (Egghe,
-2006);
-\item \code{m_index}: \code{h_index} over the years since the first paper, counted to
-\code{current_year}.
+\item \code{h_index}: the largest \eqn{h} with \eqn{c_h \ge h}, that is \eqn{h}
+papers cited at least \eqn{h} times each (Hirsch, 2005).
+\item \code{g_index}: the largest \eqn{g} whose \eqn{g} most cited papers have at
+least \eqn{g^2} citations together, \eqn{\sum_{r \le g} c_r \ge g^2},
+with \eqn{g} not above the number of papers (Egghe, 2006).
+\item \code{m_index}: \eqn{h} divided by the years from the first paper to
+\code{current_year}, both counted (Hirsch, 2005): \code{h_index / (current_year - first_year + 1)}.
+\item \code{h_frac}, for authors: the h-index of the citations of each paper
+divided by its number of authors (Koltun & Hafner, 2021).
+\item \code{i10_index}: the number of papers with ten citations or more.
 }
 
-Papers without a citation count are left out. Author names are read as
-bibliometrix reads them here (commas and repeated spaces made one space).
-Unlike bibliometrix, an author or source whose papers have no citations
-is kept, with an index of 0, and a missing name is not an entry.
+Papers without a citation count are left out, without a message. Author
+names are read as bibliometrix reads them here (commas and repeated
+spaces made one space). Unlike bibliometrix, an author or source whose
+papers have no citations is kept, with an index of 0, and a missing name
+is not an entry. All indices count the papers in the data: on an export
+about one topic they are indices within the topic, not of a career, and
+\code{m_index} counts from the first paper in the data.
 }
 \section{On an analysis}{
 
@@ -109,12 +135,6 @@ argument that would change the count (\code{span}, \code{remove}, \code{sep} and
 like) is then refused: it is set in \code{\link[=analysis]{analysis()}}.
 }
 
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{n} or \code{current_year}, or
-when \code{TC}, \code{PY} or the name column is absent.
-}
-
 \examples{
 papers <- data.frame(
   AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M"),
@@ -122,8 +142,11 @@ papers <- data.frame(
   TC = c(10, 3, 5, 0),
   PY = c(2020, 2021, 2021, 2022)
 )
+# KIM J: papers cited 10, 5 and 3 times, so h = 3; first paper in 2020.
 hindex(papers, current_year = 2026)
 hindex(papers, what = "sources", current_year = 2026)
+# The indices of each author on the papers they wrote as first author.
+hindex(papers, position = "first", current_year = 2026)
 }
 \references{
 Hirsch, J. E. (2005). An index to quantify an individual's scientific
@@ -138,5 +161,7 @@ correlate of scientific reputation. \emph{PLOS ONE}, 16(6), e0253397.
 \doi{10.1371/journal.pone.0253397}
 }
 \seealso{
-\code{\link[=cited]{cited()}}, \code{\link[=frequencies]{frequencies()}}
+\code{\link[=cited]{cited()}} for the most cited papers, \code{\link[=frequencies]{frequencies()}} for the
+papers per author or source, \code{\link[=author_order]{author_order()}} for whether author order
+carries meaning in the field.
 }

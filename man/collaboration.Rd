@@ -2,17 +2,21 @@
 % Please edit documentation in R/describe.R
 \name{collaboration}
 \alias{collaboration}
-\title{Collaboration among authors, in all and by year}
+\title{Measure co-authorship in the whole corpus and in each year}
 \usage{
 collaboration(data, year = "PY", sep = ";", span = NULL)
 }
 \arguments{
-\item{data}{A bibliometrix data frame, one row per paper.}
+\item{data}{A bibliography, one row per paper: a data frame with the tidy
+columns of \code{\link[=as_tidy]{as_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
+a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
+one paper share a cell, separated by \code{sep}.}
 
-\item{year}{The publication-year column. Default \code{"PY"}; with \code{NULL}, or
-when \code{data} has no such column, only the row for the whole corpus.}
+\item{year}{The publication-year column, by name. Default \code{"PY"}. With
+\code{NULL}, or when \code{data} has no such column, the table has only the row
+for the whole corpus.}
 
-\item{sep}{The separator inside a field. Default \code{";"}.}
+\item{sep}{The separator between the values of one cell. Default \code{";"}.}
 
 \item{span}{The years to describe: the first and the last, such as
 \code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
@@ -21,32 +25,44 @@ out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
 }
 \value{
-A \code{scientometrics_result}, a list of data frames. \code{x$collaboration}, one row for
-\code{"all"} and one per year:
-\code{period}, \code{papers} (with at least one author), \code{single_authored},
-\code{multi_authored}, \code{authors}, \code{authors_per_paper},
-\code{degree_of_collaboration}, \code{collaboration_index},
+A \code{scientometrics_result}. \code{get_results(x, "collaboration")} has
+one row for the whole corpus (\code{period} \code{"all"}) and then one per year
+with papers, in order: \code{period}, \code{papers} (with at least one author),
+\code{single_authored}, \code{multi_authored}, \code{authors} (distinct),
+\code{authors_per_paper}, \code{degree_of_collaboration}, \code{collaboration_index},
 \code{collaboration_coefficient} and \code{modified_coefficient}.
+
+Raises \code{scientometrics_bad_input} when \code{data} is not a data frame, \code{AU}
+is missing or \code{sep} is not one string.
 }
 \description{
-The standard indicators of co-authorship, for the whole corpus and for
-each year:
+\code{collaboration()} computes the standard indicators of co-authorship, for
+the whole corpus and for each publication year. It answers how much of
+the field's work is written in teams, how large the teams are, and
+whether either changes over the years.
+
+With \eqn{N} papers that have at least one author, \eqn{N_s} of them
+single-authored and \eqn{N_m = N - N_s} multi-authored, \eqn{a_i} the
+authors of paper \eqn{i} and \eqn{A} the distinct authors of the period:
 \itemize{
-\item \code{authors_per_paper}: mean authors per paper (bibliometrix's "Co-Authors
-per Doc");
-\item \code{degree_of_collaboration}: multi-authored papers over all papers
-(Subramanyam, 1983);
-\item \code{collaboration_index}: authors of multi-authored papers over
-multi-authored papers, as bibliometrix's \code{summary()} computes it;
-\item \code{collaboration_coefficient}: \code{1 - mean(1 / authors)}, 0 when every
-paper has one author and nearer 1 the more authors share each paper
-(Ajiferuke, Burell and Tague, 1988), and \code{modified_coefficient}, the
-same times \code{authors / (authors - 1)}, with \code{authors} the distinct
-authors of the period, so that it is 1 when every author is on every
-paper (Savanur and Srikanth, 2010).
+\item \code{authors_per_paper}: the mean of \eqn{a_i} (bibliometrix's
+"Co-Authors per Doc").
+\item \code{degree_of_collaboration}: \eqn{N_m / N}, the share of multi-authored
+papers (Subramanyam, 1983).
+\item \code{collaboration_index}: \eqn{(A - A_s) / N_m}, with \eqn{A_s} the
+distinct authors of the single-authored papers, as bibliometrix's
+\code{summary()} computes it. An author who wrote both kinds of paper is
+not counted in \eqn{A - A_s}. \code{NA} without multi-authored papers.
+\item \code{collaboration_coefficient}: \eqn{1 - \sum_i (1 / a_i) / N}, 0
+when every paper has one author and nearer 1 the more authors share
+each paper (Ajiferuke, Burell & Tague, 1988).
+\item \code{modified_coefficient}: the same times \eqn{A / (A - 1)}, so that it is
+1 when every author is on every paper (Savanur & Srikanth, 2010). \code{NA}
+with a single author.
 }
 
-Authors are counted as \code{\link[=frequencies]{frequencies()}} counts them.
+Authors are split from \code{AU} as \code{\link[=frequencies]{frequencies()}} splits them. A paper
+without authors is left out, and a message says how many.
 }
 \section{On an analysis}{
 
@@ -56,17 +72,12 @@ argument that would change the count (\code{span}, \code{remove}, \code{sep} and
 like) is then refused: it is set in \code{\link[=analysis]{analysis()}}.
 }
 
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad \code{data} or a missing \code{AU}. A message
-counts the papers without authors, which are left out.
-}
-
 \examples{
 papers <- data.frame(
   AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M"),
   PY = c(2020, 2020, 2021, 2021)
 )
+# Two of the four papers have more than one author: a degree of 0.5.
 collaboration(papers)
 }
 \references{
@@ -83,5 +94,6 @@ new measure for quantifying the degree of research collaboration.
 \emph{Scientometrics}, 84(2), 365-371. \doi{10.1007/s11192-009-0100-4}
 }
 \seealso{
-\code{\link[=describe]{describe()}}, \code{\link[=dominance_factor]{dominance_factor()}}
+\code{\link[=describe]{describe()}} for the corpus in figures, \code{\link[=dominance_factor]{dominance_factor()}} for
+the authors who lead the multi-authored papers.
 }

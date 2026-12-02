@@ -18,24 +18,30 @@ describe(
 )
 }
 \arguments{
-\item{data}{A bibliometrix data frame, one row per paper.}
+\item{data}{A bibliography, one row per paper: a data frame with the tidy
+columns of \code{\link[=as_tidy]{as_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
+a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
+one paper share a cell, separated by \code{sep}.}
 
 \item{what}{\code{NULL} (default) for the corpus, or the field whose entries
 are described: \code{"sources"}, \code{"authors"}, \code{"institutions"},
-\code{"countries"}, \code{"keywords"}, \code{"keywords_plus"}, \code{"document_types"}.}
+\code{"countries"}, \code{"keywords"}, \code{"keywords_plus"} or \code{"document_types"}.}
 
-\item{n}{The entries described, most papers first. Default 20.}
+\item{n}{How many entries to describe, most papers first: a whole number, 1
+or more. Default 20; \code{Inf} for all. Not used for the corpus.}
 
-\item{column}{Another column to count instead, read as bibliometrix's
-\code{tableTag()} reads a field. Default \code{NULL}.}
+\item{column}{Another column whose entries are described, in place of the
+field's own, read as a keyword field is read. Needs \code{what}. Default
+\code{NULL}.}
 
-\item{sep}{The separator inside a field. Default \code{";"}.}
+\item{sep}{The separator between the values of one cell. Default \code{";"}.}
 
-\item{current_year}{The year ages and citations per year are counted to.
-Default: this year.}
+\item{current_year}{The year that ages and citations per year are counted
+to: a whole number. Default: this year. Set it to make a result
+repeatable.}
 
-\item{references}{Count the distinct cited references? Default \code{TRUE}. It
-is the slow part on a large corpus.}
+\item{references}{Count the distinct cited references? \code{TRUE} (default) or
+\code{FALSE}. It is the slow part on a large corpus.}
 
 \item{span}{The years to describe: the first and the last, such as
 \code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
@@ -45,51 +51,84 @@ on those papers alone. Default \code{NULL}: every paper.}
 
 \item{every}{Describe each period of this many years on its own: \code{10} for
 decades (\code{1980-1989}, \code{1990-1999} ...), \code{5}, or \code{1} for single years.
-The result is the same table for each period, stacked under a first
-column \code{period}; papers without a year are left out. Default \code{NULL}:
-all years together.}
+Periods start at multiples of \code{every}, so they do not depend on the
+years the data holds. The result is the same table for each period,
+stacked under a first column \code{period}; papers without a year are left
+out. Default \code{NULL}: all years together.}
 
-\item{remove}{Values left out of the count: the search terms of the study
-(\verb{learning analytics} in a study of learning analytics) or words too
-general to say anything. A character vector, or a data frame or file
-whose first column holds them. Only a whole value is left out, never
-part of one; capitals and spacing are overlooked. The data is not
-changed, and a message counts what was left out. Default \code{NULL}:
-nothing.}
+\item{remove}{Values left out of the entries described (needs \code{what}): the
+search terms of the study or words too general to say anything. A
+character vector, or a data frame or file whose first column holds them.
+Only a whole value is left out, never part of one; capitals and spacing
+are overlooked. The data is not changed, and a message counts what was
+left out. Default \code{NULL}: nothing.}
 }
 \value{
-A \code{scientometrics_result}, a list of data frames. For the corpus,
-\code{x$description}, one row per measure: \code{section}, \code{measure}, \code{value} and \code{percent} (where the value
-is a number of papers, or of authors; else \code{NA}). A measure whose field
-the data lacks has no row. For a field, \code{x$entries}, one row per entry: \code{rank},
-\code{name}, \code{papers}, \code{percent_papers}, \code{first_year}, \code{last_year},
-\code{active_years} (years with a paper), \code{authors} (distinct; not for the
-authors themselves), \code{citations}, \code{citations_per_paper},
-\code{uncited_percent} and \code{h_index}.
+A \code{scientometrics_result}. For the corpus, its table
+\code{get_results(x, "description")} (also \code{as.data.frame(x)}) has one row
+per measure: \code{section}, \code{measure} (what is measured, in words), \code{value},
+and \code{percent} (the value as a percentage of what it is a part of: the
+papers, the papers that have the field, the authors or the citations;
+\code{NA} for a measure that is not a part). \code{print()} shows it section by
+section.
+
+For a field, its table \code{get_results(x, "entries")} has one row per entry,
+most papers first (equal counts in alphabetical order), at most \code{n} rows:
+\code{rank} (ties share the lowest rank), \code{name}, \code{papers}, \code{percent_papers}
+(of all papers); with a year column, \code{first_year}, \code{last_year} and
+\code{active_years} (years with a paper); with authors, and for a field other
+than the authors, \code{authors} (distinct authors of the entry's papers);
+with citation counts, \code{citations} (a missing count taken as 0),
+\code{citations_per_paper} and \code{uncited_percent} (both over the papers with a
+count) and \code{h_index}. With \code{every}, a first column \code{period}.
+
+Raises \code{scientometrics_bad_input} when \code{data} is not a data frame with
+rows; \code{what} is not one of the fields; the field's column (or \code{column})
+is absent; \code{column} or \code{remove} is given without \code{what}; \code{n}, \code{sep},
+\code{current_year}, \code{span} or \code{every} is not valid; or \code{references} is not
+\code{TRUE} or \code{FALSE}. A message says when the data has addresses but no
+\code{country} column, and counts the papers dated after \code{current_year},
+which have no citations per year. Warns \code{scientometrics_no_converge} when
+the growth model does not converge.
 }
 \description{
-\code{describe(data)} summarises the corpus: how large and how recent it is,
-who writes it and with whom, how it is cited, and how complete the data
-is. \code{describe(data, "sources")} describes the venues instead, one row
-each: their papers, the years they are active, their authors and their
-citations. The same for \code{"authors"}, \code{"institutions"}, \code{"countries"},
-\code{"keywords"} and \code{"document_types"}, or for any column with \code{column}.
+\code{describe()} summarises a bibliography in one table. Without \code{what} it
+describes the corpus: how large and how recent it is, how fast it grows,
+who writes it and with whom, how it is cited, and how complete its data
+is. With \code{what} it describes the entries of one field instead, one row
+each: \code{describe(data, "sources")} gives each venue's papers, the years it
+was active, its authors and its citations. It answers "what is in this
+corpus?" before any analysis is made.
 }
 \details{
-The corpus is described in sections. \emph{Corpus}: papers, the first, last,
-median and peak year, sources and types. \emph{Growth}: papers per year, the
-fitted growth and the doubling time (\code{\link[=growth]{growth()}}). \emph{Authors}: authors,
-the size of teams, single-authored papers, and the authors with one
-paper only. \emph{Collaboration}: countries, and the papers written from
-several. \emph{Content}: keywords, and the papers without any. \emph{Citations}:
-the mean and the median, the uncited, the h-index of the corpus, and the
-citations the most cited tenth of the papers hold. \emph{Completeness}: the
-papers that have each field, since a count is only as good as its field
-is full.
+The corpus is described in sections, one row per measure. \emph{Corpus}:
+papers; the first, last, median and peak year; the years with papers; the
+distinct sources; the papers of each document type. \emph{Growth}, with three
+years or more: the median and mean papers per calendar year (years without
+papers included; the mean in whole papers), and the growth per year and
+the doubling time fitted by \code{\link[=growth]{growth()}}, their 95\% intervals in the
+measure's name. \emph{Authors}: distinct authors, the mean, median and largest
+team, the single-authored papers, and the authors with one paper only.
+\emph{Collaboration}: the countries of all authors, the papers with a country,
+the papers with authors in several countries, the distinct institutions.
+\emph{Content}: distinct author keywords and Keywords Plus, their mean number
+on the papers that have any, and the papers without any. \emph{Citations}: the
+total, the mean and the median per paper, the mean citations per year
+since publication (the year of publication counted as the first), the
+uncited papers, the h-index of the corpus (Hirsch, 2005: the largest \code{h}
+such that \code{h} papers have \code{h} citations or more each), and the citations
+held by the most cited tenth of the papers (at least one paper).
+\emph{References}: the distinct cited references, as written, and the papers
+without references. \emph{Completeness}: the papers that have each field, since
+a count is only as good as its field is full. Entries are counted as
+\code{\link[=frequencies]{frequencies()}} counts them; a measure whose field the data lacks has no
+row.
 
-The entries of a field are described by what a paper carries: an entry's
-papers are those that name it, and its years, authors and citations are
-those of these papers. A paper with several entries counts for each.
+The entries of a field are described by the papers that name them: an
+entry's papers are those that name it (a paper that names it twice counts
+once), and its years, authors and citations are those of these papers. A
+paper with several entries counts for each. Its h-index is that of these
+papers (Hirsch, 2005).
 }
 \section{On an analysis}{
 
@@ -97,12 +136,6 @@ Given the result of \code{\link[=analysis]{analysis()}} in place of the papers, 
 returns the table the analysis already holds and computes nothing. An
 argument that would change the count (\code{span}, \code{remove}, \code{sep} and the
 like) is then refused: it is set in \code{\link[=analysis]{analysis()}}.
-}
-
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad \code{data} or argument, and when
-the field is not in the data.
 }
 
 \examples{
@@ -114,8 +147,8 @@ papers <- data.frame(
   DT = c("ARTICLE", "ARTICLE", "REVIEW", "ARTICLE")
 )
 describe(papers, current_year = 2026)
-describe(papers, "sources")
-describe(papers, "document_types")
+describe(papers, what = "sources")
+describe(papers, what = "authors", n = 2)
 }
 \references{
 Hirsch, J. E. (2005). An index to quantify an individual's scientific
@@ -123,5 +156,7 @@ research output. \emph{Proceedings of the National Academy of Sciences,
 102}(46), 16569-16572. \doi{10.1073/pnas.0507655102}
 }
 \seealso{
-\code{\link[=frequencies]{frequencies()}}, \code{\link[=trends]{trends()}}, \code{\link[=cited]{cited()}}
+\code{\link[=frequencies]{frequencies()}} for the counts of a field; \code{\link[=growth]{growth()}},
+\code{\link[=collaboration]{collaboration()}} and \code{\link[=cited]{cited()}} for one part in more detail;
+\code{\link[=analysis]{analysis()}} for every table at once.
 }

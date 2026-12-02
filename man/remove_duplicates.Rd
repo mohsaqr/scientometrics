@@ -22,8 +22,8 @@ or a bibliometrix data frame.}
 \item{rules}{The rules a record is removed by: \code{"doi"} and \code{"title_year"}
 (default, both), \code{"id"} (the same id of the source), \code{"abstract"} (the
 same title, year, first author and start of the abstract), and
-\code{"doi_any_title"}, which removes the pairs with
-the same DOI and different titles that \code{"doi"} puts in \code{review}.}
+\code{"doi_any_title"}, which removes the pairs with the same DOI and
+different titles that \code{"doi"} puts in \code{review}. Each once.}
 
 \item{keep}{The record kept of each group: \code{"filled"} (default, most
 fields filled) or \code{"first"} (first in the data).}
@@ -32,9 +32,9 @@ fields filled) or \code{"first"} (first in the data).}
 preference, such as \code{c("wos", "scopus")}; applied before \code{keep}.
 Default \code{NULL}: no preference.}
 
-\item{tolerance}{A similarity of titles from 0 to 1, such as 0.95, at
-which pairs of similar titles are put in \code{review}. Default \code{NULL}: none
-looked for.}
+\item{tolerance}{A similarity of titles above 0 and at most 1, such as
+0.95, at which pairs of similar titles are put in \code{review}. Default
+\code{NULL}: none looked for.}
 
 \item{within_year}{With \code{tolerance}, compare only titles of the same year?
 Default \code{TRUE}. \code{FALSE} compares every pair of titles, which is slow on
@@ -49,27 +49,41 @@ the bibliography without the duplicates, ready for the next step, as
 \code{\link[=clean_data]{clean_data()}} returns it.}
 }
 \value{
-With \code{output = "data"}, a data frame, one row per paper kept.
-Otherwise a \code{scientometrics_result}, a list of data frames:
+With \code{output = "data"}, a data frame, one row per record kept, as
+it came in. Otherwise a \code{scientometrics_result}; \code{\link[=get_results]{get_results()}} gives
+its tables by name, each a data frame:
 \itemize{
-\item \code{rules}: one row per rule: \code{rule}, \code{description}, \code{removed} (records
-it removed) and \code{review} (pairs it put in \code{review}).
-\item \code{papers}: the bibliography without the removed records, as it came in
-otherwise. This is the data to analyse next.
-\item \code{removed}: one row per removed record: \code{id}, \code{rule}, \code{duplicate_of}
-(the record it was paired with by that rule) and \code{kept} (the record
-of its group that is kept), then all its fields.
-\item \code{review}: one row per pair not applied: \code{id}, \code{other_id}, \code{reason},
-\code{similarity} (for similar titles), \code{title}, \code{other_title}, \code{year},
-\code{other_year}, \code{doi}, \code{other_doi} and, with sources, \code{origin} and
-\code{other_origin}.
+\item \code{get_results(x, "rules")} (also \code{as.data.frame(x)}): one row per rule
+used: \code{rule}, \code{description}, \code{removed} (records it removed) and
+\code{review} (pairs it put in review).
+\item \code{get_results(x, "papers")}: the bibliography without the removed
+records, as it came in otherwise. This is the data to analyse next.
+\item \code{get_results(x, "removed")}: one row per removed record: \code{id},
+\code{rule}, \code{duplicate_of} (the record it was paired with by that rule)
+and \code{kept} (the record of its group that is kept), then all its
+fields.
+\item \code{get_results(x, "review")}: one row per pair not applied: \code{id},
+\code{other_id}, \code{reason}, \code{similarity} (for similar titles), \code{title},
+\code{other_title}, \code{year}, \code{other_year}, \code{doi}, \code{other_doi} and, with
+sources, \code{origin} and \code{other_origin}.
 }
+
+\code{plot(x)} draws the records removed by rule and source. Raises
+\code{scientometrics_bad_input} for a bad \code{data}, \code{rules}, \code{output},
+\code{prefer} (or \code{prefer} without \code{origin}), \code{tolerance}, \code{within_year} or
+\code{confirmed} (an \code{id} not in the data), for the rule \code{"id"} without
+\code{source_id}, for the rule \code{"abstract"} without \code{title}, \code{year},
+\code{authors} and \code{abstract}, and when the data has neither \code{doi} nor
+\code{title} for the other rules. A \code{keep} that is not one of the two is
+refused by \code{\link[=match.arg]{match.arg()}}.
 }
 \description{
-Removes the records that are one paper twice, as a stack of several
-exports holds them (\code{\link[=stack_sources]{stack_sources()}}), by rules named in \code{rules}. Every
-removed record is returned with the rule that removed it and the record
-kept in its place; looser matches are returned for review, not applied.
+\code{remove_duplicates()} removes the records that are one paper twice, as a
+stack of several exports holds them (\code{\link[=stack_sources]{stack_sources()}}), by rules named in
+\code{rules}. It answers which records are the same paper, and which record
+of each is kept. Every removed record is returned with the rule that
+removed it and the record kept in its place; looser matches are returned
+for review, not applied.
 }
 \details{
 \itemize{
@@ -78,7 +92,8 @@ accession number of another database). It is the record itself exported
 twice, as happens when yearly exports overlap, and it is the safest
 rule: on 198,991 Scopus records it removed 10,162, and in all 9,029 of
 those pairs that have two abstracts the abstracts are the same. It
-finds nothing between two databases, whose ids differ.
+finds nothing between two databases, whose ids differ. A record without
+an id is never taken for another.
 \item \code{"abstract"}: the same title, year and first author, and an abstract
 that starts with the same 50 words, each read in capitals with its
 letters and digits only. It finds one paper under two ids or two DOIs.
@@ -89,7 +104,8 @@ title, year and first author alone are not enough, because a paper
 published in parts carries one title.
 }
 
-The other pairs are those \code{\link[=duplicates]{duplicates()}} lists, which this function builds on:
+The other pairs are those \code{\link[=duplicates]{duplicates()}} lists, which this function builds
+on:
 \itemize{
 \item \code{"doi"}: the same DOI, read in capitals and without a resolver in front
 (\verb{https://doi.org/}, \verb{doi:}), so that the DOIs of all databases compare.
@@ -101,12 +117,12 @@ its own name. On a Scopus and an OpenAlex export of one field (25,649
 records) \code{"doi"} removed 5,602 records and put 642 such pairs in
 \code{review}.
 \item \code{"title_year"}: the same title, in capitals and with its letters and
-digits only, and the same year. Two records of one source (one
-\code{origin}, or data without \code{origin}) with the same title and year in two
-different journals are not removed but put in \code{review}: they are most
-often reviews of one book in two journals. Across sources the journal
-is not compared, since databases write it differently (\code{"BMJ"} and
-\code{"BRITISH MEDICAL JOURNAL"}).
+digits only, and the same year; a record without a year is not
+matched. Two records of one source (one \code{origin}, or data without
+\code{origin}) with the same title and year in two different journals are
+not removed but put in \code{review}: they are most often reviews of one book
+in two journals. Across sources the journal is not compared, since
+databases write it differently (\code{"BMJ"} and \code{"BRITISH MEDICAL JOURNAL"}).
 }
 
 Records joined by pairs, directly or through another record, are one
@@ -115,23 +131,17 @@ first in \code{prefer}, when it is given; then, with \code{keep = "filled"}, the
 record with most fields filled, which loses least; with \code{keep = "first"},
 the record that comes first in the data (the order of the arguments of
 \code{\link[=stack_sources]{stack_sources()}}). A tie is broken by the order of the data. The fields
-of the removed records are not copied into the kept one.
+of the removed records are not copied into the kept one. Kept and removed
+records together are the records given, each once.
 
 \code{tolerance} looks for similar titles, as bibliometrix's
-\code{duplicatedMatching()} does: the similarity of two titles is 1 minus their
-edit distance over the length of the longer one. It is off by default
-because a similar title is not the same paper (a paper and its erratum,
-two parts of a series). The pairs found are put in \code{review} and removed
-only when given back in \code{confirmed}.
+\code{duplicatedMatching()} does (Aria & Cuccurullo, 2017): the similarity of
+two titles is 1 minus their edit distance (Levenshtein, 1966) over the
+length of the longer one. It is off by default because a similar title is
+not the same paper (a paper and its erratum, two parts of a series). The
+pairs found are put in \code{review} and removed only when given back in
+\code{confirmed}.
 }
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{rules}, \code{keep},
-\code{prefer} (or \code{prefer} without \code{origin}), \code{tolerance}, \code{within_year} or
-\code{confirmed} (an \code{id} not in the data), and when the data has neither
-\code{doi} nor \code{title}.
-}
-
 \examples{
 scopus <- as_tidy(data.frame(title = c("A study", "Another"), year = c(2020, 2021),
                              doi = c("10.1/a", NA), journal = c("J", NA)))
@@ -142,8 +152,11 @@ papers <- remove_duplicates(both, output = "data")
 papers
 deduplicated <- remove_duplicates(both)
 deduplicated
-get_results(deduplicated)
+get_results(deduplicated, "removed")
 remove_duplicates(both, prefer = "wos")
+# Similar titles are put in review, not removed.
+by_doi <- remove_duplicates(both, rules = "doi", tolerance = 0.8)
+get_results(by_doi, "review")
 }
 \references{
 Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
@@ -154,5 +167,6 @@ Levenshtein, V. I. (1966). Binary codes capable of correcting deletions,
 insertions, and reversals. \emph{Soviet Physics Doklady}, 10(8), 707-710.
 }
 \seealso{
-\code{\link[=duplicates]{duplicates()}}, \code{\link[=stack_sources]{stack_sources()}}
+\code{\link[=duplicates]{duplicates()}} for the pairs, \code{\link[=stack_sources]{stack_sources()}} for the step
+before, \code{\link[=completeness]{completeness()}}.
 }

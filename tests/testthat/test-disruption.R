@@ -382,3 +382,47 @@ test_that("a reference matching papers with equal titles is left out of the cita
   expect_equal(nrow(graph$paper_edges), 0L)
   expect_equal(nrow(graph$work_edges), 1L)
 })
+
+# ---- Added in the documentation review: the example of the help page, worked by hand ------------
+
+# F (2000) cites A. P1 (2001) and P2 (2002) cite F alone, P3 (2003) cites F and A, P4 (2004) cites A alone.
+help_papers <- function() {
+  f_ref <- "Focal A., A focal study, J F, 5, pp. 10-20, (2000)"
+  a_ref <- "Smith A., Old work, J X, 1, pp. 1-9, (1990)"
+  data.frame(id = c("F", "P1", "P2", "P3", "P4"), authors = c("Focal A.", "One B.", "Two C.", "Three D.", "Four E."),
+             title = c("A focal study", "One", "Two", "Three", "Four"), year = 2000:2004,
+             references = c(a_ref, f_ref, f_ref, paste(f_ref, a_ref, sep = "; "), a_ref))
+}
+
+test_that("the example of the help page gives D = (2 - 1) / 4, and the counts of every paper, by hand", {
+  result <- quiet(disruption_index(help_papers(), shared = 1))
+  table <- get_results(result, "disruption")
+  # F: i = P1, P2; j = P3; k = P4. D = 1 / 4; without k, 1 / 3.
+  focal <- subset(table, paper == "F")
+  expect_equal(c(focal$citations, focal$n_i, focal$n_j, focal$n_k), c(3, 2, 1, 1))
+  expect_equal(c(focal$disruption, focal$disruption_nok, focal$disruption_shared), c(1 / 4, 1 / 3, 1 / 4))
+  # P1 cites F: in 2002-2006, P2 and P3 cite F and not P1 (k = 2), and nobody cites P1, so it has no score.
+  expect_equal(table$n_k, c(1, 2, 1, 1, 0))
+  expect_equal(table$citations, c(3, 0, 0, 0, 0))
+  expect_true(all(is.na(table$disruption[-1L])))
+  # 2004 + 5 runs past the last year, 2004: no window is complete.
+  expect_false(any(table$window_complete))
+  years <- get_results(result, "years")
+  expect_equal(years$scored, c(1, 0, 0, 0, 0))
+  expect_equal(years$percent_disruptive[1L], 100)
+})
+
+test_that("disruption_index() refuses a window of 0, a fractional window and an unknown variant by class", {
+  expect_error(disruption_index(help_papers(), window = 0), class = "scientometrics_bad_input")
+  expect_error(disruption_index(help_papers(), window = 1.5), class = "scientometrics_bad_input")
+  expect_error(disruption_index(help_papers(), min_citations = -1), class = "scientometrics_bad_input")
+  expect_error(disruption_index(help_papers(), shared_variant = "di5"), class = "scientometrics_bad_input")
+})
+
+test_that("the counts of each paper do not depend on the order of the rows", {
+  forward <- get_results(quiet(disruption_index(help_papers(), shared = 1)), "disruption")
+  backward <- get_results(quiet(disruption_index(help_papers()[5:1, ], shared = 1)), "disruption")
+  backward <- backward[match(forward$paper, backward$paper), ]
+  rownames(backward) <- NULL
+  expect_equal(backward, forward)
+})

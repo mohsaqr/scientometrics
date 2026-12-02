@@ -238,3 +238,40 @@ test_that("conceptual_structure() equals bibliometrix::conceptualStructure() on 
     invisible(NULL)
   })
 })
+
+# ---- Benzecri's correction, invariants and refusals (2026-12-01) -------------------------------------
+
+test_that("Benzecri's correction, worked by hand and on a map", {
+  # Q = 3 dimensions, 1 / Q = 1/3: 0.5 becomes (3/2)^2 (0.5 - 1/3)^2 = 1/16; 0.3 and 0.2 are below 1/3 and become 0.
+  expect_equal(.cs_benzecri(c(0.5, 0.3, 0.2)), c(1 / 16, 0, 0))
+  x <- suppressMessages(conceptual_structure(eight, method = "MCA", clusters = 2))
+  dims <- get_results(x, "dimensions")
+  q <- nrow(dims)
+  above <- dims$eigenvalue > 1 / q
+  expect_equal(dims$benzecri_eigenvalue[above], (q / (q - 1))^2 * (dims$eigenvalue[above] - 1 / q)^2)
+  expect_equal(dims$benzecri_eigenvalue[!above], rep(0, sum(!above)))
+  expect_equal(dims$benzecri_percent, 100 * dims$benzecri_eigenvalue / sum(dims$benzecri_eigenvalue))
+  expect_equal(sum(dims$percent), 100)
+  expect_equal(dims$cumulative_percent[q], 100)
+})
+
+test_that("MCA does not depend on the order of the papers", {
+  x <- suppressMessages(conceptual_structure(eight, method = "MCA", clusters = 2))
+  y <- suppressMessages(conceptual_structure(eight[c(8, 3, 5, 1, 7, 2, 6, 4), ], method = "MCA", clusters = 2))
+  expect_equal(get_results(y, "dimensions"), get_results(x, "dimensions"))
+  a <- as.matrix(get_results(x, "term_map")[c("dim1", "dim2")])
+  b <- as.matrix(get_results(y, "term_map")[match(get_results(x, "term_map")$term, get_results(y, "term_map")$term),
+                                             c("dim1", "dim2")])
+  expect_equal(unname(aligned(a, b)), unname(b))
+  # The contributions of the papers add to 2 whatever their order.
+  expect_equal(sum(get_results(y, "documents")$contribution), 2)
+})
+
+test_that("more bad arguments are refused by class", {
+  expect_error(conceptual_structure(eight, top_documents = 0), class = "scientometrics_bad_input")
+  expect_error(conceptual_structure(eight, k_max = 0), class = "scientometrics_bad_input")
+  expect_error(conceptual_structure(eight, binary = NA), class = "scientometrics_bad_input")
+  expect_error(conceptual_structure(eight, field = "titles", stop_words = NA), class = "scientometrics_bad_input")
+  expect_error(conceptual_structure(eight, field = "titles"), class = "scientometrics_bad_input")
+  expect_error(conceptual_structure(eight, column = "no_such_column"), class = "scientometrics_bad_input")
+})

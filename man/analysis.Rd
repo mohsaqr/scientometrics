@@ -6,7 +6,7 @@
 \alias{summary.scientometrics_analysis}
 \alias{print.scientometrics_analysis}
 \alias{plot.scientometrics_analysis}
-\title{Describe a corpus: every descriptive table in one call}
+\title{Run every descriptive table of a corpus in one call}
 \usage{
 analysis(
   data,
@@ -32,30 +32,40 @@ analysis(
 \method{plot}{scientometrics_analysis}(x, what = NULL, detailed = FALSE, ...)
 }
 \arguments{
-\item{data}{A bibliometrix data frame, one row per paper.}
+\item{data}{A bibliography, one row per paper: a data frame with the tidy
+columns of \code{\link[=as_tidy]{as_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
+a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
+one paper share a cell, separated by \code{sep}.}
 
-\item{what}{For \code{plot()}, one table by its name; \code{plot()} without it draws every figure.
-For \code{summary()}, a part of the analysis: \code{"corpus"}, \code{"citations"} or a field such as \code{"authors"}; it may be
-written without quotes.}
+\item{what}{For \code{analysis()}, the fields to describe, among those of
+\code{\link[=frequencies]{frequencies()}}. Default \code{NULL}: every field whose column \code{data} has.
+For \code{as.data.frame()}, the name of one table, as \code{summary(x)} lists it
+in its column \code{table} (\code{"frequencies_authors"}, \code{"lotka"}); default
+\code{"describe"}. For \code{summary()}, one part of the analysis (\code{"corpus"},
+\code{"citations"} or a field such as \code{"authors"}), which may be written
+without quotes; default \code{NULL}, the list of all tables. For \code{plot()},
+the name of one table to draw; default \code{NULL}, a figure for each part.}
 
 \item{n}{Rows in each ranking. Default 20.}
 
-\item{min_papers}{The thresholds: whole numbers of 1 or more. Default
-\code{c(1, 2, 5, 10, 20, 50, 100)}.}
+\item{min_papers}{The thresholds: whole numbers of 1 or more, in any order;
+repeated values are counted once. Default \code{c(1, 2, 5, 10, 20, 50, 100)}.}
 
-\item{top}{The top shares to report, as proportions of entries. Default
-\code{c(0.01, 0.05, 0.10)}.}
+\item{top}{The top shares to report, as proportions of the entries: numbers
+above 0 and up to 1. Default \code{c(0.01, 0.05, 0.10)}: the top 1, 5 and 10
+percent of entries.}
 
-\item{current_year}{The year ages and citations per year are counted to.
-Default: this year.}
+\item{current_year}{The year ages, citations per year and the m-index
+are counted to: one whole number. Default: the current year. Set it to
+make the result reproducible.}
 
-\item{references}{Count the distinct cited references? Default \code{TRUE}. It
-is the slow part on a large corpus.}
+\item{references}{Count the distinct cited references? \code{TRUE} (default) or
+\code{FALSE}. It is the slow part on a large corpus.}
 
-\item{cores}{Processes to work on the fields with. Default 1. The result
-does not depend on it. Windows runs on one.}
+\item{cores}{The number of processes the tables are made in: one whole
+number. Default 1. Windows runs on one.}
 
-\item{sep}{The separator inside a field. Default \code{";"}.}
+\item{sep}{The separator between the values of one cell. Default \code{";"}.}
 
 \item{span}{The years to describe: the first and the last, such as
 \code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
@@ -63,11 +73,10 @@ does not depend on it. Windows runs on one.}
 out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
 
-\item{every}{Describe each period of this many years on its own: \code{10} for
-decades (\code{1980-1989}, \code{1990-1999} ...), \code{5}, or \code{1} for single years.
-The result is the same table for each period, stacked under a first
-column \code{period}; papers without a year are left out. Default \code{NULL}:
-all years together.}
+\item{every}{Add two kinds of table by period of this many years (\code{10}
+for decades): the description of the corpus (\code{\link[=describe]{describe()}}) and the
+ranking of each field (\code{\link[=frequencies]{frequencies()}}), for each period. Default
+\code{NULL}: no tables by period.}
 
 \item{remove}{Values left out of the count: the search terms of the study
 (\verb{learning analytics} in a study of learning analytics) or words too
@@ -81,41 +90,59 @@ nothing.}
 
 \item{row.names, optional}{Unused; present for the generic.}
 
-\item{...}{Unused.}
+\item{...}{For \code{print()} and \code{plot()}, passed to the print or plot method
+of each table; otherwise unused.}
 
-\item{detailed}{\code{TRUE} prints every table, or draws every figure. Default \code{FALSE}: one for each part. In print,
-the corpus, the most cited papers and each field described; in plot, the papers per year, the most cited papers
-and the entries of each field.}
+\item{detailed}{For \code{print()} and \code{plot()}: \code{TRUE} prints every table, or
+draws every figure. Default \code{FALSE}: one for each part. In print, the
+first table of each part (the corpus, the most cited papers, each field
+described); in plot, the papers per year, the most cited papers and the
+first table of each field.}
 }
 \value{
-A \code{scientometrics_analysis}: the tables, each as its own function
-returns it. Printing it shows the corpus, the most cited papers and one
-table for each field; \code{print(x, detailed = TRUE)} shows every table.
-\code{summary(x, "authors")} gives every table about one part (\code{"corpus"},
-\code{"citations"} or a field) as a set of tidy tables, and \code{summary(x)}
-lists all the tables, one row each. A table is also taken from it by the
-function that makes it: \code{frequencies(x, "keywords")},
-\code{trends(x, "keywords")}, \code{growth(x)}. \code{plot(x)} draws every figure.
+\code{analysis()} returns a \code{scientometrics_analysis}, made of parts:
+\code{"corpus"}, \code{"citations"} and one per field described. Each table is
+the \code{scientometrics_result} its own verb returns, and the verb takes it
+back from the analysis without computing it again:
+\code{frequencies(x, "keywords")}, \code{trends(x, "keywords")}, \code{growth(x)}.
+\code{get_results(x)} gives every table as one named list of data frames,
+and \code{get_results(x, "lotka_fit")} one of them.
+
+\code{summary(x)} returns a data frame with one row per table: \code{part},
+\code{table} (its name), \code{result} (its kind), \code{what}, \code{rows} and \code{title}.
+\code{summary(x, "authors")} returns the tables of that part, a
+\code{scientometrics_tables}. \code{as.data.frame(x, what = )} returns the main
+data frame of one table. \code{print(x)} returns \code{x}, invisibly. \code{plot(x)}
+draws the figures and returns them, invisibly, as a named list of
+\code{ggplot} objects; a message names the tables that have no figure.
+\code{plot(x, what = )} returns the \code{ggplot} of one table.
+
+Raises \code{scientometrics_bad_input} when \code{data} is not a data frame, \code{what}
+is not a field, \code{n}, \code{cores} or \code{current_year} is not a whole number,
+\code{min_papers}, \code{top}, \code{references} or \code{every} is not valid, or, for the
+methods, \code{what} names no table or part of \code{x} or \code{detailed} is not
+\code{TRUE} or \code{FALSE}. Raises \code{scientometrics_parallel_failed} when a
+process fails or returns nothing. Warns \code{scientometrics_serial} when
+\code{cores} is above 1 on Windows.
 }
 \description{
-Runs the descriptive verbs on a bibliometrix data frame and returns their
-tables together: the main information, the annual production and its
-growth, collaboration, the most cited papers, countries, Lotka's and
-Bradford's laws, h-indices, and for each field (sources, authors,
-institutions, countries, keywords, Keywords Plus, document types) its
-ranking, thresholds, concentration, distribution and trend. A table
-whose columns \code{data} lacks is left out, and a message says which.
+\code{analysis()} runs the descriptive verbs of the package on a bibliometrix
+data frame and keeps their tables together in one object: the main
+information, the annual production and its growth, collaboration, the
+most cited papers, countries, Lotka's and Bradford's laws, h-indices, and
+for each field (sources, authors, institutions, countries, keywords,
+Keywords Plus, document types) its ranking, thresholds, concentration,
+distribution and trend. It answers what a corpus looks like in one pass,
+and each table is then taken from it by name or by the verb that makes
+it.
 
-Each field is read once and its tables are built from that reading; with
-\code{cores} above 1 the fields are worked on side by side.
+Each field is split once and its tables are built from that one count;
+each table is the one its own verb returns with the same arguments. A
+table whose columns \code{data} lacks is left out, and a message says which;
+any other failure stops the run. With \code{cores} above 1 the tables are
+made in forked processes (\code{\link[parallel:mclapply]{parallel::mclapply()}}); the result does not
+depend on \code{cores}.
 }
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad \code{data} or argument, or a \code{what}
-that is not a field. Warns \code{scientometrics_serial} when \code{cores} is above 1 on
-Windows.
-}
-
 \examples{
 papers <- data.frame(
   AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M", "KIM J;RAO P"),
@@ -124,19 +151,23 @@ papers <- data.frame(
   TC = c(10, 0, 5, 2, 1),
   DE = c("CHATBOT; LEARNING", "CHATBOT", NA, "LEARNING; TUTORING", "CHATBOT")
 )
-all <- analysis(papers, current_year = 2026)
-all
-summary(all)
-frequencies(all)
-frequencies(all, "keywords", n = 10)
-trends(all, "authors")
-growth(all)
-plot(frequencies(all, "authors"))
+report <- analysis(papers, current_year = 2026)
+report
+summary(report)
+as.data.frame(report, what = "lotka")
+summary(report, "authors")
+frequencies(report)
+frequencies(report, "keywords", n = 10)
+trends(report, "authors")
+growth(report)
+authors <- frequencies(report, "authors")
+plot(authors)
 }
 \seealso{
 \code{\link[=describe]{describe()}}, \code{\link[=frequencies]{frequencies()}}, \code{\link[=thresholds]{thresholds()}},
 \code{\link[=concentration]{concentration()}}, \code{\link[=distribution]{distribution()}}, \code{\link[=trends]{trends()}},
 \code{\link[=growth]{growth()}}, \code{\link[=collaboration]{collaboration()}}, \code{\link[=fit_lotka]{fit_lotka()}},
 \code{\link[=fit_bradford]{fit_bradford()}}, \code{\link[=hindex]{hindex()}}, \code{\link[=cited]{cited()}},
-\code{\link[=countries]{countries()}}, \code{\link[=dominance_factor]{dominance_factor()}}
+\code{\link[=countries]{countries()}}, \code{\link[=dominance_factor]{dominance_factor()}}, \code{\link[=save_figures]{save_figures()}} to write every
+figure of the analysis to a folder.
 }

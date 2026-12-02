@@ -405,3 +405,63 @@ test_that("the rule \"id\" removes a record exported twice, and nothing that onl
   expect_equal(nrow(quiet(remove_duplicates(papers[c("id", "source_id")], rules = "id"))$papers), 4L)
 })
 
+
+# ---- shares by hand, invariants and refusals (2026-12-01) -------------------------------------------
+
+test_that("completeness() gives each field its share missing by hand, whatever the order of the papers", {
+  papers <- as_tidy(data.frame(title = c("A", "B", "C", "D"), year = c(2020, 2021, NA, 2022),
+                               doi = c("10.1/a", "", NA, "10.1/d"), cited_by_count = c(3, 0, 1, 2),
+                               stringsAsFactors = FALSE))
+  table <- get_results(quiet(completeness(papers)), "completeness")
+  # doi: "" and NA, 2 of 4 papers (50%, Poor); year: NA, 1 of 4 (25%, Poor).
+  expect_equal(table$missing[table$field == "doi"], 2L)
+  expect_equal(table$percent_missing[table$field == "doi"], 50)
+  expect_equal(table$percent_missing, 100 * table$missing / table$papers)
+  # With no text counted as missing, only the NA of doi is.
+  strict <- get_results(quiet(completeness(papers, missing_values = character(0))), "completeness")
+  expect_equal(strict$missing[strict$field == "doi"], 1L)
+  reversed <- get_results(quiet(completeness(papers[4:1, ])), "completeness")
+  expect_equal(reversed, table)
+  expect_equal(as.data.frame(quiet(completeness(papers))), table, ignore_attr = "class")
+})
+
+test_that("stack_sources() keeps every record once, with its origin, for three sources", {
+  sources <- two_sources()
+  stacked <- quiet(stack_sources(scopus = sources$scopus, wos = sources$wos, again = sources$scopus[1:2, ]))
+  expect_equal(nrow(stacked), 4L + 4L + 2L)
+  expect_identical(as.vector(table(stacked$origin)[c("scopus", "wos", "again")]), c(4L, 4L, 2L))
+  expect_identical(stacked$origin_id[stacked$origin == "again"], c("P00001", "P00002"))
+  expect_false(anyDuplicated(stacked$id) > 0L)
+  expect_error(stack_sources(scopus = sources$scopus, wos = "file.txt"), class = "scientometrics_bad_input")
+  expect_error(stack_sources(), class = "scientometrics_bad_input")
+})
+
+test_that("from_bibnets() keeps the records in their order and makes every list a text", {
+  records <- bibnets_shaped()
+  forward <- quiet(from_bibnets(records))
+  backward <- quiet(from_bibnets(records[3:1, ]))
+  expect_identical(backward$source_id, rev(forward$source_id))
+  expect_identical(backward$authors, rev(forward$authors))
+  expect_identical(backward$id, forward$id)
+  # A name with more than one given name: "DOE, JANE A" is JANE A DOE.
+  named <- data.frame(id = "W1", title = "x")
+  named$authors <- list(c("SMITH, J", "DOE, JANE A"))
+  expect_identical(quiet(from_bibnets(named))$authors, "J SMITH; JANE A DOE")
+  expect_error(from_bibnets(bibnets_shaped(), database = ""), class = "scientometrics_bad_input")
+})
+
+test_that("remove_duplicates() keeps and removes every record once, whatever the source preferred", {
+  sources <- two_sources()
+  stacked <- quiet(stack_sources(scopus = sources$scopus, wos = sources$wos))
+  invisible(lapply(list(NULL, "wos", "scopus"), \(preferred) {
+    result <- quiet(remove_duplicates(stacked, prefer = preferred))
+    kept <- get_results(result, "papers")
+    removed <- get_results(result, "removed")
+    expect_setequal(c(kept$id, removed$id), stacked$id)
+    expect_equal(sum(get_results(result, "rules")$removed), nrow(removed))
+  }))
+  expect_error(remove_duplicates(stacked, rules = c("doi", "doi")), class = "scientometrics_bad_input")
+  expect_error(remove_duplicates(stacked, rules = "abstract"), class = "scientometrics_bad_input")
+  expect_error(remove_duplicates(stacked, prefer = NA_character_), class = "scientometrics_bad_input")
+  expect_error(remove_duplicates(stacked, confirmed = data.frame(id = "P00001")), class = "scientometrics_bad_input")
+})

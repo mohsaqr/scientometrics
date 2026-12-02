@@ -2,60 +2,74 @@
 % Please edit documentation in R/keyword_review.R
 \name{review_report}
 \alias{review_report}
-\title{Report on a checked keyword review sheet}
+\title{Read a checked keyword review sheet}
 \usage{
 review_report(file)
 }
 \arguments{
-\item{file}{The review sheet: the \code{.xlsx} or \code{.csv} file from
-\code{\link[=review_sheet]{review_sheet()}}. For \code{.csv}, its \verb{_ai.csv} beside it supplies the AI's
-answers.}
+\item{file}{The checked sheet: the \code{.xlsx} or \code{.csv} file \code{\link[=review_sheet]{review_sheet()}}
+wrote. For a \code{.csv} file, the \verb{_ai.csv} file beside it supplies the AI's
+answers, when it is there.}
 }
 \value{
-A \code{saqr_review} object. Print it for the report.
-\code{summary()} gives a data frame with two rows, \code{pairs} = \code{"blind"} (the
-audit pairs: an unbiased measure of the AI) and \code{"all"}: \code{total}, and
-the \code{final} decisions \code{accept}, \code{reject}, \code{check}; then, over the pairs
-where you gave a \code{decision_2} and the AI said \code{same} or \code{different},
-\code{ai_agreed}, \code{ai_disagreed}, \code{agreement} and its 95\\% Wilson interval
-\code{ci_low}, \code{ci_high}.
-\code{as.data.frame(x)} gives one row per pair: \code{pair}, \code{keyword}, \code{variant},
-\code{decision} (the AI's), \code{decision_2} (yours), \code{final}, \code{name},
-\code{ai_verdict}, \code{blind}; \code{what = "replace"} gives the \code{OLD}/\code{NEW} table
-that \code{\link[=clean_keywords]{clean_keywords()}} applies.
+A \code{saqr_review} object. Print it for the report. \code{summary()} gives
+the counts as a data frame (\code{\link[=summary.saqr_review]{summary.saqr_review()}}); \code{as.data.frame()}
+gives the decisions, one row per pair, or, with \code{what = "replace"}, the
+table of replacements that \code{\link[=clean_keywords]{clean_keywords()}} applies
+(\code{\link[=as.data.frame.saqr_review]{as.data.frame.saqr_review()}}).
+
+Raises \code{scientometrics_bad_input} when \code{file} is not one path to a file
+that exists, for an \code{.xlsx} file without a \code{review} sheet, for a sheet
+without the columns \code{pair}, \code{decision}, \code{name}, \code{keyword} and
+\code{variant}, for a \code{decision} or \code{decision_2} other than \code{accept},
+\code{reject} or \code{check}, and for an accepted pair without a \code{name};
+\code{scientometrics_missing_package} for an \code{.xlsx} file without readxl.
 }
 \description{
-Reads a sheet from \code{\link[=review_sheet]{review_sheet()}} after you have checked it: how many
-pairs were accepted, rejected or are still to check, and how often the AI
-agreed with you. Each pair's \code{final} decision is your \code{decision_2} where
-you gave one, else the AI's \code{decision}.
+\code{review_report()} reads a sheet from \code{\link[=review_sheet]{review_sheet()}} after a person has
+checked it. It says how many pairs were accepted, rejected or are still to
+check, how often the person overruled the AI, and how often the AI agreed
+with the person on the pairs the person decided blind. Each pair's \code{final}
+decision is the person's \code{decision_2} where one is given, else the AI's
+\code{decision}; capitals and spaces around a decision do not matter.
 }
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a missing file, a \code{.xlsx} without a
-\code{review} sheet, a
-\code{decision} or \code{decision_2} other than \code{accept}, \code{reject} or \code{check}, or an
-accepted pair without a \code{name}; \code{scientometrics_missing_package} without readxl.
+\details{
+The AI agreed with the person on a pair when it said \code{same} and the person
+accepted it, or \code{different} and the person rejected it; pairs the AI was
+\code{unsure} about, and pairs the person did not decide, are left out. The
+agreement is the share of pairs on which it agreed, \eqn{k / n}, with the
+95\% score interval of Wilson (1927),
+\deqn{\frac{\hat p + \frac{z^2}{2n} \pm z \sqrt{\frac{\hat p (1 - \hat p)}{n} +
+  \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}},}{(p + z^2 / (2n) +- z sqrt(p (1 - p) / n +
+  z^2 / (4 n^2))) / (1 + z^2 / n),}
+where \eqn{\hat p = k / n} and \eqn{z = 1.96}. Only the blind pairs give an
+unbiased measure of the AI: on the others the person saw its answer.
 }
-
 \examples{
-if (requireNamespace("writexl", quietly = TRUE) &&
-    requireNamespace("readxl", quietly = TRUE)) {
-  papers <- data.frame(DE = c("BEHAVIOR CHANGE; SOCIAL NETWORK",
-                              "BEHAVIOUR CHANGE; SOCIAL NETWORKING"))
-  file <- tempfile(fileext = ".xlsx")
-  review_sheet(suggest_merges(papers, meaning = FALSE), file)
-  report <- review_report(file)
-  report
-  summary(report)
-  as.data.frame(report)
-}
+papers <- as_tidy(data.frame(
+  title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
+  keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
+               "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
+  year = 2021:2023
+))
+merges <- suggest_merges(papers, meaning = FALSE)
+sheet <- tempfile(fileext = ".csv")
+review_sheet(merges, sheet)
+# The person's decisions in decision_2, written back to the sheet.
+pairs <- utils::read.csv(sheet)
+answered <- transform(pairs, decision_2 = c("accept", "reject", "accept"))
+utils::write.csv(answered, sheet, row.names = FALSE, na = "")
+report <- review_report(sheet)
+report
+summary(report)
+as.data.frame(report, what = "replace")
+clean_keywords(papers, replace = report)
 }
 \references{
 Wilson, E. B. (1927). Probable inference, the law of succession, and
-statistical inference. \emph{Journal of the American Statistical Association},
-22(158), 209-212.
+statistical inference. \emph{Journal of the American Statistical Association,
+22}(158), 209-212. \doi{10.1080/01621459.1927.10502953}
 }
 \seealso{
-\code{\link[=review_sheet]{review_sheet()}}, \code{\link[=clean_keywords]{clean_keywords()}}
+\code{\link[=review_sheet]{review_sheet()}} for the sheet; \code{\link[=clean_keywords]{clean_keywords()}} to apply it.
 }

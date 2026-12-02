@@ -365,3 +365,29 @@ test_that("a DOI keeps a ';' inside it and loses one at its end (N8 of review A)
   expect_identical(.rf_parse(c("LEE A, 2001, J, V1, P1, DOI 10.1234/j;alpha", "LEE A, 2001, J, V1, P1, DOI 10.1234/j;"))$doi,
                    c("10.1234/J;ALPHA", "10.1234/J"))
 })
+
+test_that("list_references() counts by hand, shares ties, and does not depend on the order of the papers", {
+  cited_twice <- as_tidy(data.frame(
+    references = c("TEDRE M., COMPUTING EDUCATION, ACM, PP. 1-9, (2020)",
+                   paste("TEDRE M., COMPUTING EDUCATION, ACM, PP. 1-9, (2020);",
+                         "SAQR M., NETWORKS, PLOS ONE, 5, (2019), 10.1371/journal.pone.0001"),
+                   paste("SAQR M., NETWORKS, PLOS ONE, 5, (2019), 10.1371/journal.pone.0001;",
+                         "KIM J., A STUDY, NATURE, 1, PP. 5-6, (2018)"),
+                   NA),
+    year = 2021:2024, stringsAsFactors = FALSE))
+  table <- get_results(list_references(cited_twice), "frequencies")
+  # Hand-counted: three papers have references. Saqr is cited by papers 2 and 3, Tedre by 1 and 2, Kim by 3.
+  expect_identical(table$first_author, c("SAQR M.", "TEDRE M.", "KIM J."))
+  expect_equal(table$papers, c(2, 2, 1))
+  expect_equal(table$percent_papers, c(200 / 3, 200 / 3, 100 / 3))
+  # Tied references share the lowest rank; the next rank skips.
+  expect_equal(table$rank, c(1, 1, 3))
+  expect_identical(table$year, c(2019L, 2020L, 2018L))
+  expect_identical(table$page, c(NA, "1", "5"))
+  expect_identical(table$doi, c("10.1371/JOURNAL.PONE.0001", NA, NA))
+  # Invariants: the citations add to the five references of the lists, and the order of the papers changes nothing.
+  expect_equal(sum(table$papers), 5)
+  expect_identical(get_results(list_references(cited_twice[4:1, ]), "frequencies"), table)
+  expect_error(list_references(cited_twice, n = 0), class = "scientometrics_bad_input")
+  expect_error(list_references(cited_twice, sep = ""), class = "scientometrics_bad_input")
+})

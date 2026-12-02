@@ -13,16 +13,23 @@
 .bb_network_columns <- c(authors = "AU", keywords = "DE", keywords_plus = "ID", countries = "AU_CO",
                          institutions = "AU_UN", sources = "SO", references = "CR")
 
-#' Bibliometric networks
+#' Build a co-authorship, co-word or other bibliometric network
 #'
 #' @description
-#' Builds a network with the bibnets package, in its own grammar: who writes
-#' with whom, which keywords appear together, which countries or
-#' institutions collaborate, which references are cited together. The
-#' arguments `counting`, `similarity`, `threshold`, `min_occur` and `top_n`
-#' are those of bibnets, under the same names, with the same defaults and
-#' the same meaning; nothing is added to them and nothing is chosen for
-#' them. [plot_network()] and [plot_map()] take the same arguments.
+#' `network_of()` builds the network of one field of the papers with the
+#' bibnets package: who writes with whom, which keywords appear together,
+#' which countries or institutions collaborate, which sources or references
+#' share papers. It answers which entries of a field are linked through the
+#' papers, and how strongly, and returns the links as a data frame that the
+#' functions of bibnets take as it is.
+#'
+#' Two entries are linked when they appear in the same paper. The arguments
+#' `counting`, `similarity`, `threshold`, `min_occur` and `top_n` are those
+#' of bibnets, under the same names, with the same defaults and the same
+#' meaning; nothing is added to them and nothing is chosen for them. The
+#' data is first cut to `span` and, with `remove`, the values to leave out
+#' are taken from the column the network is built from. [plot_network()]
+#' and [plot_map()] take the same arguments.
 #'
 #' @inheritParams frequencies
 #' @param what The nodes: `"authors"` (default), `"keywords"`,
@@ -47,16 +54,17 @@
 #' @param ... Further arguments of the bibnets function, such as `type`,
 #'   `attention` or `self_loops`.
 #'
-#' @return A `bibnets_network` data frame, as bibnets returns it, one row per
-#'   link: `from`, `to`, `weight` (after `counting` and `similarity`) and
+#' @return A `bibnets_network`, a data frame as bibnets returns it, one row
+#'   per link: `from`, `to`, `weight` (after `counting` and `similarity`) and
 #'   `count` (the papers the two share). bibnets writes the entries in
-#'   capitals. `bibnets::prune()`, `bibnets::backbone()`,
-#'   `bibnets::to_igraph()` and the other bibnets functions take it as it is.
+#'   capitals. `as.data.frame()` gives the plain data frame, and
+#'   `bibnets::prune()`, `bibnets::backbone()`, `bibnets::to_igraph()` and
+#'   the other bibnets functions take it as it is.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data` or a missing column,
-#' and `scientometrics_missing_package` without bibnets. An argument bibnets
-#' refuses is refused by bibnets.
+#'   Raises `scientometrics_bad_input` when `data` is not a data frame, the
+#'   column is missing or `sep` is not one string, and
+#'   `scientometrics_missing_package` when bibnets is not installed. An
+#'   argument bibnets refuses is refused by bibnets, with its own error.
 #'
 #' @examples
 #' papers <- data.frame(
@@ -64,10 +72,16 @@
 #'   PY = c(2021, 2022, 2023)
 #' )
 #' if (requireNamespace("bibnets", quietly = TRUE)) {
-#'   network_of(papers, what = "authors")
-#'   network_of(papers, what = "authors", counting = "fractional", similarity = "jaccard")
+#'   # SAQR M shares two papers with each of the others: a weight of 2.
+#'   links <- network_of(papers, what = "authors")
+#'   print(links)
+#'   jaccard <- network_of(papers, what = "authors", counting = "fractional",
+#'                         similarity = "jaccard")
+#'   print(jaccard)
 #' }
-#' @seealso [plot_network()], [plot_map()], [cooccurrence()]
+#' @seealso [plot_network()] and [plot_map()] to draw the network,
+#'   [cooccurrence()] for the links between two different fields,
+#'   [bibnets::author_network()].
 #' @export
 network_of <- function(data,
                     what = c("authors", "keywords", "keywords_plus", "countries", "institutions", "sources", "references"),
@@ -99,19 +113,34 @@ network_of <- function(data,
 
 # ---- co-occurrence of two fields -----------------------------------------------
 
-#' Which entries of two fields appear in the same papers
+#' Count the papers that share an entry of one field and an entry of another
 #'
 #' @description
-#' Counts the papers that carry both an entry of one field and an entry of
-#' another: which keywords each country writes about, which sources each
-#' keyword is published in. The `n` most frequent entries of each field are
-#' followed, ranked as [frequencies()] ranks them.
+#' `cooccurrence()` counts, for each pair of an entry of one field and an
+#' entry of another, the papers that carry both: which keywords each country
+#' writes about, which sources each keyword is published in. It answers how
+#' two fields are tied together, and which pairs occur more often than the
+#' totals of the two entries lead one to expect.
+#'
+#' The `n` most frequent entries of `what` and the `by_n` most frequent of
+#' `by` are followed, ranked as [frequencies()] ranks them; a paper counts
+#' once for a pair. Over the table of the pairs followed, with \eqn{n_{ij}}
+#' the papers of a pair, \eqn{n_{i+}} and \eqn{n_{+j}} the sums of its row
+#' and its column and \eqn{n_{++}} the sum of the table, `expected` is
+#' \eqn{n_{i+} n_{+j} / n_{++}} and `residual` the Pearson residual
+#' \eqn{(n_{ij} - expected) / \sqrt{expected}}. The residual describes the
+#' table and is not a test: a paper with several entries is in several
+#' cells.
 #'
 #' @inheritParams frequencies
-#' @param what,by The two fields, each one of the fields of [frequencies()].
-#'   Default keywords by countries.
-#' @param n How many entries of each field to follow. Default 15.
-#' @param column,by_column A column to read in place of the field's own.
+#' @param what,by The two fields, each one of the fields of [frequencies()]
+#'   (`"sources"`, `"authors"`, `"keywords"`, `"countries"` and the others).
+#'   Default `"keywords"` by `"countries"`. They must differ unless
+#'   `column` and `by_column` differ.
+#' @param n How many of the most frequent entries of `what` to follow: one
+#'   whole number. Default 15.
+#' @param column,by_column A column to read in place of the field's own, for
+#'   `what` and for `by`. Default `NULL`: the field's own column.
 #'
 #' @param remove Values left out of the count: the search terms of the study
 #'   (`learning analytics` in a study of learning analytics) or words too
@@ -120,23 +149,23 @@ network_of <- function(data,
 #'   part of one; capitals and spacing are overlooked. The data is not
 #'   changed, and a message counts what was left out. Default `NULL`:
 #'   nothing.
-#' @param by_n The number of most frequent entries of `by` that are
-#'   followed. Default: `n`.
-#' @return A `scientometrics_result`, a list of data frames. `x$cooccurrence`, one row per
-#'   pair of entries that share
-#'   at least one paper: `name` (the entry of `what`), `by` (the entry of
-#'   `by`), `papers` (papers with both), `percent_name` (of the papers of
-#'   `name` among the pairs shown), `percent_by` (of the papers of `by`),
-#'   `expected` (the papers the totals of the entry and of the group give the
-#'   pair, were the two unrelated) and `residual` (the Pearson residual,
-#'   `(papers - expected) / sqrt(expected)`: above 0, more papers than
-#'   expected). The residual describes the table and is not a test: a paper
-#'   with several entries is in several cells. Pairs are ordered by `papers`,
-#'   largest first.
+#' @param by_n How many of the most frequent entries of `by` to follow: one
+#'   whole number. Default: `n`.
+#' @return A `scientometrics_result`. `get_results(x, "cooccurrence")` has
+#'   one row per pair of followed entries that share at least one paper,
+#'   most papers first (then `name`, then `by`): `name` (the entry of
+#'   `what`), `by` (the entry of `by`), `papers` (papers with both),
+#'   `percent_name` (the pair's percent of the papers of `name` over the
+#'   pairs followed), `percent_by` (the same for `by`), `expected` (the
+#'   papers the totals give the pair, were the two unrelated) and `residual`
+#'   (the Pearson residual: above 0, more papers than expected).
+#'   `plot(x, type = )` draws it as a matrix of bubbles (the default), a
+#'   heatmap and other figures listed in [plot.scientometrics_result()].
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data`, `n`, `sep` or column,
-#' and when `what` and `by` are the same field.
+#'   Raises `scientometrics_bad_input` when `data` is not a data frame,
+#'   `what` or `by` is not a field, the two are the same field read from the
+#'   same column, `n` or `by_n` is not a whole number of 1 or more, `sep` is
+#'   not one string, or a column is missing.
 #'
 #' @examples
 #' papers <- data.frame(
@@ -144,8 +173,11 @@ network_of <- function(data,
 #'   AU1_CO = c("FINLAND", "SPAIN", "FINLAND"),
 #'   SR = c("A, 2020", "B, 2021", "C, 2021")
 #' )
+#' # MOOCS is in two Finnish papers; LEARNING ANALYTICS in one Finnish and one Spanish.
 #' cooccurrence(papers, what = "keywords", by = "countries")
-#' @seealso [frequencies()], [network_of()]
+#' cooccurrence(papers, what = "keywords", by = "countries", n = 1)
+#' @seealso [frequencies()] for each field alone, [network_of()] for the
+#'   links within one field.
 #' @export
 cooccurrence <- function(data, what = "keywords", by = "countries", n = 15, column = NULL, by_column = NULL,
                          sep = ";", span = NULL, remove = NULL, by_n = n) {
@@ -370,36 +402,55 @@ cooccurrence <- function(data, what = "keywords", by = "countries", n = 15, colu
 
 # ---- formatted tables ------------------------------------------------------------
 
-#' A table formatted for a manuscript
+#' Format the main table of a result for a manuscript
 #'
 #' @description
-#' Turns any the describing verbs result into a formatted table: readable column
-#' headings, names in title case, counts with thousands separators and
-#' shares to one decimal. As a 'gt' table, or as LaTeX to paste into a
-#' manuscript.
+#' `export_table()` turns the main table of a result of a describing verb
+#' into a formatted table, as a 'gt' table or as LaTeX to paste into a
+#' manuscript. It answers how to put a result into a paper without
+#' formatting it by hand.
 #'
-#' @param x A `scientometrics_result` result.
-#' @param n Rows to show. Default `NULL`, all of them.
-#' @param format `"gt"` (default) or `"latex"`.
-#' @param case How names read, as in [plot.scientometrics_result()].
-#' @param title Put the result's title above the table? Default `FALSE`.
+#' Column names become headings (underscores read as spaces, a leading
+#' `percent` as `%`, the first letter in capitals), text columns are put in title case
+#' unless `case = "asis"`, whole numbers are written with thousands
+#' separators and no decimals (years and ranks without separators), other
+#' numbers with one decimal, and missing values as empty cells. The result
+#' itself is not changed.
+#'
+#' @param x A `scientometrics_result`, the result of a describing verb.
+#' @param n The number of rows to show, from the top: one whole number.
+#'   Default `NULL`: all of them.
+#' @param format `"gt"` (default) for a 'gt' table, or `"latex"` for its
+#'   LaTeX.
+#' @param case How names read, as in [plot.scientometrics_result()]:
+#'   `"title"` (default) or `"asis"`.
+#' @param title `TRUE` puts the result's title above the table. Default
+#'   `FALSE`.
 #'
 #' @return A `gt_tbl` object, or for `format = "latex"` one character string
 #'   of LaTeX.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `x`, `n` or `title`, and
-#' `scientometrics_missing_package` without gt.
+#'   Raises `scientometrics_bad_input` when `x` is not a result of a
+#'   describing verb, `n` is not a whole number of 1 or more, or `title` is
+#'   not `TRUE` or `FALSE`, and `scientometrics_missing_package` when gt is
+#'   not installed.
 #'
 #' @examples
 #' papers <- data.frame(
 #'   SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B"),
 #'   PY = c(2020, 2020, 2021)
 #' )
+#' top <- frequencies(papers, what = "sources")
 #' if (requireNamespace("gt", quietly = TRUE)) {
-#'   export_table(frequencies(papers, what = "sources"))
+#'   table <- export_table(top)
+#'   print(table)
 #' }
-#' @seealso [save_figures()], [frequencies()]
+#' if (requireNamespace("gt", quietly = TRUE)) {
+#'   latex <- export_table(top, format = "latex", title = TRUE)
+#'   cat(latex)
+#' }
+#' @seealso [save_figures()] for the figures, [frequencies()] and the other
+#'   describing verbs for the results.
 #' @export
 export_table <- function(x, n = NULL, format = c("gt", "latex"), case = c("title", "asis"), title = FALSE) {
   format <- match.arg(format)

@@ -522,32 +522,56 @@
 # bibliometrix::biblioAnalysis() returns its tables side by side.
 .bb_set <- function(tables) structure(tables, class = "scientometrics_tables")
 
-#' Several tables, one per field
+#' Print, stack and draw the tables a verb returns for every field
 #'
 #' @description
-#' What [frequencies()], [thresholds()], [concentration()] and
-#' [distribution()] return when no field is named: one table per field, each
-#' the tidy data frame the function returns for that field alone.
+#' [frequencies()], [thresholds()], [concentration()] and [distribution()],
+#' called without `what`, count every field the data has and return a
+#' `scientometrics_tables`: one result per field, named by the field
+#' (`"sources"`, `"authors"`, `"institutions"`, `"countries"`, `"keywords"`,
+#' `"keywords_plus"`, `"document_types"`), each the result the verb returns
+#' for that field alone. These methods print the set, stack it into one data
+#' frame, and draw it.
 #'
-#' @param x A `scientometrics_tables`.
-#' @param what The field whose table is wanted. Default `NULL`: every table,
-#'   one under the other, the field in a first column `what`.
+#' `as.data.frame()` puts the main tables one under the other, the field in a
+#' first column `what`. A column that one field's table lacks (such as
+#' `papers_fractional`, which only the authors have) is `NA` for the other
+#' fields. With `what`, it returns the main table of one field. [get_results()]
+#' hands over every table of the set, further tables included, as a named
+#' list.
+#'
+#' @param x A `scientometrics_tables`, from one of the verbs above called
+#'   without `what`.
+#' @param what For `as.data.frame()`: the field whose table is wanted, such as
+#'   `"keywords"`. Default `NULL`: every table, stacked.
 #' @param row.names,optional Unused; present for the generic.
-#' @param ... Passed to the print or plot of each table.
+#' @param ... For `print()`, passed to the print method of each result (for
+#'   example `n`, the rows shown of each). For `plot()`, passed to the plot
+#'   method of each result (for example `type` or `measure`).
 #'
-#' @return `print()` prints every table and returns `x` invisibly;
-#'   `x$name` is the result of one field and [get_results()] hands over the
-#'   data frames; `plot()` draws the figure of
-#'   every table and returns them invisibly as a list.
+#' @return `print()` prints the result of each field, a blank line after each,
+#'   and returns `x` invisibly. `as.data.frame()` returns a base data frame:
+#'   without `what`, one row per entry of each field, with a first column
+#'   `what` (the field) before the columns of the tables; with `what`, the main
+#'   table of that field alone. `plot()` prints the figure of each field and
+#'   returns the figures invisibly, a list of `ggplot` objects named by field.
+#'   Raises `scientometrics_bad_input` when `what` is not one non-empty string
+#'   or names a field the set does not hold.
+#'
+#' @seealso [get_results()] for every table of the set; [frequencies()],
+#'   [thresholds()], [concentration()] and [distribution()], which make it.
 #'
 #' @examples
-#' papers <- as_tidy(data.frame(
-#'   authors = c("Saqr, M.; Tedre, M.", "Saqr, M."), keywords = c("MOOC; Chatbot", "MOOC"),
-#'   journal = c("A", "B"), year = 2020:2021
-#' ))
-#' every <- frequencies(papers)
-#' every
-#' every$keywords
+#' papers <- data.frame(
+#'   authors = c("Saqr, M.; Tedre, M.", "Saqr, M.", "Tedre, M."),
+#'   keywords = c("MOOC; Chatbot", "MOOC", "Learning analytics"),
+#'   journal = c("Journal A", "Journal B", "Journal A"),
+#'   year = c(2020, 2021, 2021)
+#' )
+#' every_field <- frequencies(papers)
+#' every_field
+#' as.data.frame(every_field)
+#' as.data.frame(every_field, what = "keywords")
 #' @name scientometrics_tables
 NULL
 
@@ -680,20 +704,34 @@ plot.scientometrics_tables <- function(x, ...) {
 
 .bb_label <- function(what, column) if (is.null(column)) gsub("_", " ", what, fixed = TRUE) else column
 
-#' Methods for descriptive bibliometric results
+#' Print, summarise, draw and take the tables of a result
 #'
-#' Every describing verb returns a `scientometrics_result`: a list of data
-#' frames, each with one row per observation, the main table first and the
-#' further tables of the result after it. `names(x)` says which there are,
-#' `x$name` is one of them and [get_results()] hands them all over.
-#' `print()` shows the first rows of each, `summary()` lists the tables and
-#' `plot()` draws the result.
+#' @description
+#' Every verb of the package returns a `scientometrics_result`: a list of
+#' base data frames, each with one row per observation. The main table comes
+#' first, under the name of what it holds (`"frequencies"`, `"trends"`,
+#' `"concentration"` ...); further tables follow it (`"tests"` for
+#' [trends()], `"summary"` for [distribution()]). These methods show the
+#' result and hand over its tables; [get_results()] hands over all of them at
+#' once.
 #'
-#' @param x,object A `scientometrics_result` object.
-#' @param n Rows to print. Default 20.
-#' @param what A second table of the result, by name: `"fit"` and `"zones"`
-#'   for [fit_bradford()], `"fit"` for [fit_lotka()], `"fit"` and
-#'   `"fitted"` for [growth()]. Default `NULL`, the main table.
+#' `print()` writes the title of the result, then the first `n` rows of each
+#' table under its name; a long name is cut to 60 characters on the screen
+#' only. A table of measures (one with a `measure` column) is shown whole. The
+#' corpus of [describe()] is printed by section, and a [growth()] result in
+#' words. `summary()` lists the tables, their sizes and their columns.
+#' `as.data.frame()` returns the main table, or another table by its name;
+#' `head()` and `tail()` return the first or last rows of the main table.
+#' `plot()` draws the result with ggplot2; the arguments below choose the
+#' figure.
+#'
+#' @param x,object A `scientometrics_result`.
+#' @param n The rows shown. For `print()`, the rows of each table, default 20.
+#'   For `head()` and `tail()`, the rows of the main table, default 6.
+#' @param what For `as.data.frame()`: the name of a table of the result, as
+#'   `summary()` lists them, such as `"fit"` and `"zones"` for
+#'   [fit_bradford()], `"fit"` for [fit_lotka()], `"fit"` and `"fitted"` for
+#'   [growth()], or `"tests"` for [trends()]. Default `NULL`: the main table.
 #' @param row.names,optional Unused; present for the generic.
 #' @param combined For a [field_status()] or [keyword_status()] result:
 #'   `TRUE` (default) draws one figure with a panel per indicator; `FALSE`
@@ -739,56 +777,100 @@ plot.scientometrics_tables <- function(x, ...) {
 #'   drawn as bars or on a map: `"papers"` (default, the
 #'   count) or `"percent"` (the share of the papers).
 #'   For a [field_status()] or [keyword_status()] result: the indicators or
-#'   sections to draw, by name (`measure = c("papers", "Collaboration")`);
+#'   sections to draw, by name (`measure = c("papers", "references")`; a section is one lowercase word);
 #'   all of them by default.
 #' @param case How names read in a figure. `"title"` (default): a name in
 #'   capitals, as bibliographic data stores it, is shown capitalised
 #'   ("Machine Learning"); acronyms, initials and words without a vowel stay
 #'   in capitals ("NLP", "AI", "IEEE") and small words go to lower case.
 #'   `"asis"`: as stored. The tables are never changed.
-#' @param ... Unused.
+#' @param ... For `head()` and `tail()`, passed to [utils::head()] and
+#'   [utils::tail()]. Otherwise unused.
 #'
-#' @return `print()`: `x`, invisibly. `summary()`: a data frame, one row per
-#'   table of the result, with `result`, `what`, `table`, `rows` and
-#'   `columns`. `head()` and `tail()`: the first or last rows of the main
-#'   table. `as.data.frame()`: the main table. `plot()`: a `ggplot` object.
+#' @return `print()`: `x`, invisibly. `summary()`: a base data frame, one row
+#'   per table of the result, with `result` (the kind of result, such as
+#'   `"top"` or `"trend"`), `what` (what was counted, such as `"authors"`),
+#'   `table` (the name of the table, as [get_results()] and
+#'   `as.data.frame(what =)` take it), `rows` and `columns` (the names of its
+#'   columns, separated by commas). `head()` and `tail()`: a base data frame,
+#'   the first or last `n` rows of the main table. `as.data.frame()`: a base
+#'   data frame, the main table or the table named by `what`. `plot()`: a
+#'   `ggplot` object; with `combined = FALSE`, a list of them, one per section.
+#'   `as.data.frame()` raises `scientometrics_bad_input` when `what` is not one
+#'   non-empty string or names no table of the result.
+#'
+#' @seealso [get_results()] for every table at once; [save_figures()] to
+#'   write the figure to a file.
 #'
 #' @examples
 #' papers <- data.frame(
 #'   AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M"),
 #'   SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A"),
-#'   PY = c(2020, 2020, 2021, 2022)
+#'   PY = c(2020, 2020, 2021, 2022),
+#'   TC = c(10, 0, 5, 2)
 #' )
 #' top <- frequencies(papers, what = "authors")
-#' names(top)
-#' top$frequencies
-#' get_results(top)
+#' top
+#' print(top, n = 2)
 #' summary(top)
+#' head(top, n = 2)
+#' as.data.frame(top)
+#' # A result with a second table: the distribution and its summary statistics.
+#' spread <- distribution(papers, what = "citations")
+#' summary(spread)
+#' as.data.frame(spread, what = "summary")
 #' plot(top)
 #' @name scientometrics_result
 NULL
 
-#' The tables of a result
+#' Take the tables of a result as data frames
 #'
 #' @description
-#' Every result of the package is a list of data frames: the main table
-#' first, then the further tables of the result, each under its name.
-#' `names(x)` says which there are, `x$name` is one of them, and
-#' `get_results()` hands them over: all of them as a plain list, or the one
-#' asked for.
+#' `get_results()` returns the tables of any result of the package as base
+#' data frames: all of them in a named list, or the one asked for by name. It
+#' answers two questions without reaching into the object: which tables a
+#' result holds, and what is in each.
 #'
-#' @param x The result of a verb of the package, the set of tables a verb
-#'   returns for every field, or the result of [analysis()].
-#' @param what The name of one table. Default `NULL`: all of them.
+#' It takes four kinds of object. A single result (`scientometrics_result`,
+#' from any verb) gives its own tables: the main table first, under the name
+#' of what it holds (`"frequencies"`, `"trends"` ...), then its further
+#' tables (`"tests"`, `"summary"` ...). A set of results, one per field
+#' (`scientometrics_tables`, from a verb called without `what`), and the
+#' result of [analysis()] give the main table of each result under the name
+#' of the result (`"authors"`; `"frequencies_authors"` in an analysis), and
+#' each further table under the name of the result and of the table joined by
+#' `_` (`"distribution_authors_summary"`). A network built by
+#' [analyse_networks()] (`scientometrics_network`) gives `"nodes"`, `"edges"`,
+#' `"measures"` (when centralities were computed), `"properties"` and
+#' `"construction"`.
 #'
-#' @return Without `what`, a named list of data frames. For one result they
-#'   are its tables; for a set of results or an analysis, the main table of
-#'   each result under its name and each further table under
-#'   `result_table`. With `what`, the one data frame of that name.
+#' @param x A result of the package: a `scientometrics_result`, a
+#'   `scientometrics_tables`, the result of [analysis()] or a network built
+#'   by [analyse_networks()].
+#' @param what The name of one table, as `names(get_results(x))` lists them.
+#'   Default `NULL`: every table.
+#' @param measure For a table of indicators ([field_status()],
+#'   [keyword_status()], [author_status()]): the indicators or sections whose
+#'   rows are wanted, such as `"concentration"` or
+#'   `c("papers", "references")`, as `plot(x, measure = )` reads them. Default
+#'   `NULL`: every row.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` when `x` is not a result of the
-#' package or has no table called `what`.
+#' @return Each table is a base data frame that also has the class
+#'   `scientometrics_table`, so that a Quarto or R Markdown document shows it
+#'   as a table (numbers rounded, long text shortened, a wide table scrolling)
+#'   and not as console text; in the console and in code it is a data frame
+#'   like any other. Without `what`, a named list of these, one per table,
+#'   named as above. With `what`, the one data frame of that name, as the verb
+#'   made it: for a single result, one row per entry, year or measure, as the
+#'   help of the verb describes. Raises `scientometrics_bad_input` when `x` is
+#'   not a result of the package, when `what` is not one non-empty string,
+#'   when `x` has no table of that name (the message lists the names there
+#'   are), or when `measure` is given for a table without indicators or names
+#'   no indicator or section.
+#'
+#' @seealso [as.data.frame()] for the main table of one result;
+#'   [scientometrics_result] and [scientometrics_tables] for the methods of
+#'   the results.
 #'
 #' @examples
 #' papers <- data.frame(
@@ -797,10 +879,16 @@ NULL
 #'   PY = c(2020, 2020, 2021, 2022)
 #' )
 #' top <- frequencies(papers, what = "authors")
-#' names(get_results(top))
-#' get_results(top, "frequencies")
+#' tables <- get_results(top)
+#' names(tables)
+#' get_results(top, what = "frequencies")
+#' # One result per field: each table is named by its field.
+#' every_field <- frequencies(papers)
+#' tables <- get_results(every_field)
+#' names(tables)
+#' get_results(every_field, what = "sources")
 #' @export
-get_results <- function(x, what = NULL) {
+get_results <- function(x, what = NULL, measure = NULL) {
   tables <- if (inherits(x, "scientometrics_result")) {
     unclass(x)
   } else if (inherits(x, "scientometrics_analysis")) {
@@ -814,12 +902,47 @@ get_results <- function(x, what = NULL) {
     .bad_input("`x` must be a result of the package")
   }
   attributes(tables) <- list(names = names(tables))
-  if (is.null(what)) return(tables)
+  tables <- lapply(tables, .bb_as_table)
+  if (is.null(what)) {
+    if (!is.null(measure)) .bad_input("`measure` chooses rows of one table: name the table in `what`")
+    return(tables)
+  }
   .bb_one_string(what, "what")
   if (!what %in% names(tables)) {
     .bad_input(sprintf("there is no table \"%s\"; there are %s", what, paste(sprintf("\"%s\"", names(tables)), collapse = ", ")))
   }
-  tables[[what]]
+  if (is.null(measure)) return(tables[[what]])
+  .bb_measured_rows(tables[[what]], tables, measure)
+}
+
+# A table as get_results() gives it: a data frame that a document shows as a table (knit_print) and not as
+# console text. It is still a data frame: it has no method but knit_print, so everything else treats it as
+# one. The class comes first, so that a knit_print method for data frames (rmarkdown's `df_print`, or the
+# knitr of another machine) does not take the table before ours.
+.bb_as_table <- function(table) {
+  if (is.data.frame(table) && !inherits(table, "scientometrics_table")) {
+    class(table) <- c("scientometrics_table", class(table))
+  }
+  table
+}
+
+# The rows of a table of indicators that `measure` names, by indicator or by section, as plot(x, measure = )
+# reads it. The sections are those of the table itself, or of the first table of the result that has them.
+.bb_measured_rows <- function(table, tables, measure) {
+  if (!"indicator" %in% names(table)) {
+    .bad_input("`measure` chooses indicators or sections: this table has no column `indicator`")
+  }
+  with_sections <- Filter(\(one) all(c("indicator", "section") %in% names(one)), tables)
+  sections <- if ("section" %in% names(table)) {
+    table$section
+  } else if (length(with_sections) > 0L) {
+    with_sections[[1L]]$section[match(table$indicator, with_sections[[1L]]$indicator)]
+  } else {
+    rep("", nrow(table))
+  }
+  kept <- table[.ft_measured(measure, table$indicator, sections), , drop = FALSE]
+  rownames(kept) <- NULL
+  kept
 }
 
 # The data frames of several results, in one list: the main table of each under
@@ -832,7 +955,6 @@ get_results <- function(x, what = NULL) {
 }
 
 #' @rdname scientometrics_result
-#' @param n How many rows.
 #' @export
 head.scientometrics_result <- function(x, n = 6L, ...) utils::head(.bb_main(x), n, ...)
 
@@ -997,35 +1119,64 @@ summary.scientometrics_result <- function(object, ...) {
 
 # ---- frequencies ----------------------------------------------------------------
 
-#' The most frequent sources, authors, institutions, countries or keywords
+#' Count the sources, authors, institutions, countries or keywords of a corpus
 #'
 #' @description
-#' Counts one field of a bibliometrix data frame and returns the ranked
-#' table, with each entry's share. The counts are those of
-#' `bibliometrix::biblioAnalysis()` (`$Sources`, `$Authors`, `$AuthorsFrac`,
-#' `$Affiliations`, `$Countries`, `$DE`, `$ID`, `$Documents`), read the same
-#' way:
+#' `frequencies()` counts the entries of one field of a bibliography (its
+#' sources, authors, institutions, countries, keywords or document types) and
+#' returns them ranked, most frequent first, with each entry's share of the
+#' papers and of all appearances. It answers "who and what dominate this
+#' literature?": the leading journals, the most productive authors, the most
+#' used keywords. Without `what` it counts every field the data has.
 #'
-#' * an entry is counted once per appearance;
-#' * author and institution names are trimmed, commas are deleted from
-#'   source titles, and in keywords and countries white space, full stops and
-#'   commas become one space;
-#' * keywords and countries are counted over papers with distinct `SR`
-#'   (bibliometrix drops repeated records there); a data frame without `SR`
-#'   is counted as it is;
-#' * a paper with an empty `AU_UN` counts under the institution `"NA"`;
-#' * ties keep the order of `sort()`.
+#' The counts are those of `bibliometrix::biblioAnalysis()` (Aria &
+#' Cuccurullo, 2017; its `$Sources`, `$Authors`, `$AuthorsFrac`,
+#' `$Affiliations`, `$Countries`, `$DE`, `$ID` and `$Documents`), read the
+#' same way:
 #'
-#' @param data A bibliometrix data frame, one row per paper.
-#' @param what `"sources"` (`SO`), `"authors"` (`AU`),
-#'   `"institutions"` (`AU_UN`), `"countries"` (`AU1_CO`, the corresponding
-#'   author's country), `"keywords"` (`DE`), `"keywords_plus"` (`ID`) or
-#'   `"document_types"` (`DT`). Default `NULL`: every field the data has, one
-#'   result each, in a `scientometrics_tables`.
-#' @param n How many rows to return, from the top. Default 20; `Inf` for all.
-#' @param column Another column to count instead, read as bibliometrix's
-#'   `tableTag()` reads a field. Default `NULL`.
-#' @param sep The separator inside a field. Default `";"`.
+#' * an entry is counted once per appearance (full counting);
+#' * author and institution names are trimmed, commas are deleted from source
+#'   titles, and in keywords and countries white space, full stops and commas
+#'   become one space;
+#' * keywords and countries are counted over papers with distinct `label`
+#'   (`SR`), since bibliometrix drops repeated records there; data without
+#'   that column is counted as it is;
+#' * a paper with an empty `institutions` field (`AU_UN`) counts under the
+#'   institution `"NA"`;
+#' * spellings that differ only in capitals are one entry, shown in its most
+#'   frequent spelling;
+#' * entries with equal counts keep the order of `sort()`, alphabetical.
+#'
+#' For authors, `papers_fractional` also shares each paper equally among its
+#' authors (fractional counting; Waltman & van Eck, 2015). For countries,
+#' `counting` chooses between the corresponding author's country (one country
+#' per paper) and a share of each paper among the countries of all its
+#' authors. A paper counts 1 in all, divided in proportion to a weight for
+#' each author's position on the byline: equal weights (`"fractional"`),
+#' `1/i` for the author in place `i` (`"harmonic"`; Hagen, 2008),
+#' `N - i + 1` among `N` authors (`"arithmetic"`; Van Hooydonk, 1997),
+#' `2^(1 - i)` (`"geometric"`; Egghe et al., 2000), or the weights of
+#' `first_last_weight` and `position_weights`. These are the weights of
+#' `crisstats::compute_fractional_counts()`. An author without a country
+#' keeps a place on the byline but takes no share.
+#'
+#' @param data A bibliography, one row per paper: a data frame with the tidy
+#'   columns of [as_tidy()] (`authors`, `journal`, `keywords`, `year` ...) or
+#'   a bibliometrix data frame (`AU`, `SO`, `DE`, `PY` ...). Several values of
+#'   one paper share a cell, separated by `sep`.
+#' @param what The field counted: `"sources"` (`journal`, `SO`), `"authors"`
+#'   (`authors`, `AU`), `"institutions"` (`institutions`, `AU_UN`),
+#'   `"countries"` (`corresponding_country`, `AU1_CO`, the corresponding
+#'   author's country), `"keywords"` (`keywords`, `DE`), `"keywords_plus"`
+#'   (`keywords_plus`, `ID`) or `"document_types"` (`type`, `DT`). Default
+#'   `NULL`: every field the data has, one result each, in a
+#'   `scientometrics_tables`.
+#' @param n How many entries to return, from the top. Default 20; `Inf` for
+#'   all.
+#' @param column Another column to count in place of the field's own, read as
+#'   bibliometrix's `tableTag()` reads a keyword field: split on `sep`, white
+#'   space, full stops and commas made one space. Needs `what`. Default `NULL`.
+#' @param sep The separator between the values of one cell. Default `";"`.
 #' @param span The years to describe: the first and the last, such as
 #'   `c(1980, 2025)`, both included; `NA` leaves an end open, as in
 #'   `c(2000, NA)`. Papers outside it, and papers without a year, are left
@@ -1033,43 +1184,40 @@ summary.scientometrics_result <- function(object, ...) {
 #'   on those papers alone. Default `NULL`: every paper.
 #' @param every Describe each period of this many years on its own: `10` for
 #'   decades (`1980-1989`, `1990-1999` ...), `5`, or `1` for single years.
-#'   The result is the same table for each period, stacked under a first
-#'   column `period`; papers without a year are left out. Default `NULL`:
-#'   all years together.
-#'
+#'   Periods start at multiples of `every`, so they do not depend on the
+#'   years the data holds. The result is the same table for each period,
+#'   stacked under a first column `period`; papers without a year are left
+#'   out. Default `NULL`: all years together.
 #' @param remove Values left out of the count: the search terms of the study
 #'   (`learning analytics` in a study of learning analytics) or words too
 #'   general to say anything. A character vector, or a data frame or file
 #'   whose first column holds them. Only a whole value is left out, never
 #'   part of one; capitals and spacing are overlooked. The data is not
-#'   changed, and a message counts what was left out. Default `NULL`:
-#'   nothing.
+#'   changed, and a message counts what was left out and names the values not
+#'   found. Default `NULL`: nothing.
 #' @param by A second thing to count within: a field (`"countries"`,
-#'   `"keywords"`, ...) or any column of the data (`"year"`, `"type"`,
-#'   `"language"`). `frequencies(data, "sources", by = "year")` gives the
-#'   papers of each of the `n` most frequent sources in each year, as
-#'   [cooccurrence()] returns them, and `plot(type = "marimekko")` draws
-#'   them. Default `NULL`: one thing.
+#'   `"keywords"`, ...) or a column of the data by its name (`"year"` in tidy
+#'   data, `"PY"` in bibliometrix data). `frequencies(data, "sources",
+#'   by = "year")` gives the papers of each of the `n` most frequent sources
+#'   in each year, as [cooccurrence()] returns them, and
+#'   `plot(type = "marimekko")` draws them. A field given as `by` is cut to
+#'   its `n` most frequent entries; a column is kept whole. Needs `what`, and
+#'   is not used with `every`. Default `NULL`: one thing.
 #' @param counting How countries are counted (`what = "countries"`).
-#'   `"corresponding"` (default, as bibliometrix): a paper counts once, for
-#'   its corresponding author's country. Every other value shares each paper,
-#'   which counts 1, among the entries of `country` (one per author, in their
-#'   order), so `papers` is a sum of shares: `"fractional"` equally (a paper
-#'   by one author in Switzerland and two in Germany gives 1/3 and 2/3);
-#'   `"harmonic"` by 1/position; `"arithmetic"` by weights falling linearly
-#'   with position; `"first_last"` with `first_last_weight` for the first and
-#'   the last author and 1 for the others; `"geometric"` halving with each
-#'   position; `"position_weighted"` by `position_weights`. The weights are
-#'   those of `crisstats::compute_fractional_counts()`.
+#'   `"corresponding"` (default, as bibliometrix): a paper counts once, for its
+#'   corresponding author's country. Every other value shares each paper among
+#'   the entries of `country` (`AU_CO`, one per author, in byline order), so
+#'   `papers` is a sum of shares: `"fractional"` equally (a paper by one author
+#'   in Switzerland and two in Germany gives 1/3 and 2/3); `"harmonic"` by
+#'   `1/position`; `"arithmetic"` by weights falling linearly with position;
+#'   `"first_last"` with `first_last_weight` for the first and the last
+#'   author and 1 for the others; `"geometric"` halving with each position;
+#'   `"position_weighted"` by `position_weights`.
 #' @param first_last_weight The weight of the first and of the last author
-#'   under `counting = "first_last"`. Default 2.
+#'   under `counting = "first_last"`: one positive number. Default 2.
 #' @param position_weights The weights of positions 1, 2, 3, ... under
-#'   `counting = "position_weighted"`; the last weight serves every later
-#'   position. Default `c(1, 0.8, 0.6, 0.4)`.
-#' @section Every field:
-#' Without `what`, every field the data has is counted, and the tables come
-#' one under the other in a plain data frame, the field in a first column
-#' `what`. With `what`, the result is for that field alone.
+#'   `counting = "position_weighted"`: positive numbers; the last weight
+#'   serves every later position. Default `c(1, 0.8, 0.6, 0.4)`.
 #'
 #' @section On an analysis:
 #' Given the result of [analysis()] in place of the papers, the function
@@ -1077,34 +1225,74 @@ summary.scientometrics_result <- function(object, ...) {
 #' argument that would change the count (`span`, `remove`, `sep` and the
 #' like) is then refused: it is set in [analysis()].
 #'
-#' @return A `scientometrics_result`, a list of data frames. `x$frequencies`, one row per
-#'   entry: `rank` (ties share
-#'   the lowest rank), `name`, `papers` (appearances), `percent_papers` (of
-#'   all papers in `data`), `percent_total` (of all appearances) and
-#'   `cumulative_percent` (of all appearances, down the table). For authors,
-#'   also `papers_fractional` (each paper shared equally among its authors).
-#'   Without `what`, a `scientometrics_tables`: one such result per field, named by the field (`x$keywords`).
+#' @return A `scientometrics_result`. Its table `get_results(x,
+#'   "frequencies")` (also `as.data.frame(x)`) has one row per entry, most
+#'   appearances first, at most `n` rows: `rank` (ties share the lowest rank),
+#'   `name`, `papers` (appearances of the entry), `percent_papers` (`papers`
+#'   over all papers in `data`, in percent), `percent_total` (`papers` over all
+#'   appearances of the field, in percent) and `cumulative_percent` (the same,
+#'   summed down the table, over every entry, not only the `n` shown). For
+#'   authors, also `papers_fractional` (each paper shared equally among its
+#'   authors). Under a `counting` other than `"corresponding"`, the columns
+#'   are `rank`, `name`, `papers` (a sum of shares), `percent_papers` and
+#'   `cumulative_percent`, both over the papers with a country. With
+#'   `every`, a first column `period`. With `by`, the result of
+#'   [cooccurrence()]. Without `what`, a `scientometrics_tables`: one such
+#'   result per field, named by the field; `as.data.frame()` stacks them.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` when `data` is not a data frame with rows, the
-#' column is absent, or `n` is not a whole number of 1 or more.
+#'   Raises `scientometrics_bad_input` when `data` is not a data frame with
+#'   rows; `what` is not one of the fields; the field's column (or `column`)
+#'   is absent; `n` is not a whole number of 1 or more; `sep` is not one
+#'   non-empty string; `span` is not two ordered years or holds no paper;
+#'   `every` is not a whole number of 1 or more; `first_last_weight` or
+#'   `position_weights` is not positive; a counting other than
+#'   `"corresponding"` finds no `country` column; or `column` or `by` is
+#'   given without `what`.
 #'
 #' @references
 #' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-#' comprehensive science mapping analysis. *Journal of Informetrics*, 11(4),
+#' comprehensive science mapping analysis. *Journal of Informetrics, 11*(4),
 #' 959-975. \doi{10.1016/j.joi.2017.08.007}
+#'
+#' Egghe, L., Rousseau, R., & Van Hooydonk, G. (2000). Methods for
+#' accrediting publications to authors or countries: Consequences for
+#' evaluation studies. *Journal of the American Society for Information
+#' Science, 51*(2), 145-157.
+#' \doi{10.1002/(SICI)1097-4571(2000)51:2<145::AID-ASI6>3.0.CO;2-9}
+#'
+#' Hagen, N. T. (2008). Harmonic allocation of authorship credit:
+#' Source-level correction of bibliometric bias assures accurate publication
+#' and citation analysis. *PLoS ONE, 3*(12), e4021.
+#' \doi{10.1371/journal.pone.0004021}
+#'
+#' Van Hooydonk, G. (1997). Fractional counting of multiauthored
+#' publications: Consequences for the impact of authors. *Journal of the
+#' American Society for Information Science, 48*(10), 944-945.
+#' \doi{10.1002/(SICI)1097-4571(199710)48:10<944::AID-ASI8>3.0.CO;2-1}
+#'
+#' Waltman, L., & van Eck, N. J. (2015). Field-normalized citation impact
+#' indicators and the choice of an appropriate counting method. *Journal of
+#' Informetrics, 9*(4), 872-894. \doi{10.1016/j.joi.2015.08.001}
 #'
 #' @examples
 #' papers <- data.frame(
 #'   AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M"),
 #'   SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A"),
-#'   DE = c("CHATBOT; LEARNING", "CHATBOT", NA, "LEARNING; TUTORING")
+#'   DE = c("CHATBOT; LEARNING", "CHATBOT", NA, "LEARNING; TUTORING"),
+#'   PY = c(2020, 2020, 2021, 2022),
+#'   AU_CO = c("FINLAND;SPAIN", "FINLAND", "SPAIN;SPAIN;FINLAND", "FINLAND"),
+#'   AU1_CO = c("FINLAND", "FINLAND", "SPAIN", "FINLAND")
 #' )
-#' frequencies(papers)
 #' frequencies(papers, what = "authors")
 #' frequencies(papers, what = "keywords", n = 2)
-#' @seealso [describe()], [thresholds()], [concentration()],
-#'   [trends()]
+#' # Each paper shared equally among the countries of its authors.
+#' frequencies(papers, what = "countries", counting = "fractional")
+#' frequencies(papers, what = "sources", every = 2)
+#' frequencies(papers, what = "sources", by = "PY")
+#' frequencies(papers)
+#' @seealso [describe()] for the papers, years and citations of each entry;
+#'   [thresholds()], [concentration()], [distribution()] and [trends()] on the
+#'   same counts; [countries()] for single- and multiple-country papers.
 #' @export
 frequencies <- function(data, what = NULL, n = 20, column = NULL, sep = ";", span = NULL, every = NULL,
                        counting = c("corresponding", "fractional", "harmonic", "arithmetic", "first_last",
@@ -1180,29 +1368,25 @@ frequencies <- function(data, what = NULL, n = 20, column = NULL, sep = ";", spa
 
 # ---- thresholds ----------------------------------------------------------
 
-#' How many sources, authors or keywords have at least n papers
+#' Count the entries of a field that reach each number of papers
 #'
 #' @description
-#' For each threshold, counts the entries with that many papers or more, and
-#' the share of all entries and of all appearances they hold: how many
-#' journals published 10 papers or more, and what part of the corpus those
-#' journals carry. Counted as [frequencies()] counts.
+#' `thresholds()` counts, for each threshold, the entries of one field with
+#' that many papers or more, and the share of all entries and of all
+#' appearances they hold. It answers questions such as "how many journals
+#' published ten papers or more, and what part of the corpus do they carry?"
+#' and shows how thin the tail of a field is. Without `what` it counts every
+#' field the data has.
+#'
+#' The entries are counted as [frequencies()] counts them: one appearance per
+#' paper that names the entry. For a threshold `k`, `entries` is the number of
+#' entries with `k` appearances or more and `papers` the sum of their
+#' appearances; the percentages divide these by all entries and by all
+#' appearances of the field.
 #'
 #' @inheritParams frequencies
-#' @param min_papers The thresholds: whole numbers of 1 or more. Default
-#'   `c(1, 2, 5, 10, 20, 50, 100)`.
-#'
-#' @param remove Values left out of the count: the search terms of the study
-#'   (`learning analytics` in a study of learning analytics) or words too
-#'   general to say anything. A character vector, or a data frame or file
-#'   whose first column holds them. Only a whole value is left out, never
-#'   part of one; capitals and spacing are overlooked. The data is not
-#'   changed, and a message counts what was left out. Default `NULL`:
-#'   nothing.
-#' @section Every field:
-#' Without `what`, every field the data has is counted, and the tables come
-#' one under the other in a plain data frame, the field in a first column
-#' `what`. With `what`, the result is for that field alone.
+#' @param min_papers The thresholds: whole numbers of 1 or more, in any order;
+#'   repeated values are counted once. Default `c(1, 2, 5, 10, 20, 50, 100)`.
 #'
 #' @section On an analysis:
 #' Given the result of [analysis()] in place of the papers, the function
@@ -1210,21 +1394,29 @@ frequencies <- function(data, what = NULL, n = 20, column = NULL, sep = ";", spa
 #' argument that would change the count (`span`, `remove`, `sep` and the
 #' like) is then refused: it is set in [analysis()].
 #'
-#' @return A `scientometrics_result`, a list of data frames. `x$thresholds`, one row per
-#'   threshold: `min_papers`,
-#'   `entries` (entries with at least that many papers), `percent_entries`
-#'   (of all entries), `papers` (their appearances) and `percent_total` (of
-#'   all appearances).
+#' @return A `scientometrics_result`. Its table `get_results(x, "thresholds")`
+#'   (also `as.data.frame(x)`) has one row per threshold, smallest first:
+#'   `min_papers` (the threshold), `entries` (entries with at least that many
+#'   appearances), `percent_entries` (of all entries), `papers` (the
+#'   appearances of those entries) and `percent_total` (of all appearances).
+#'   With `every`, a first column `period`. Without `what`, a
+#'   `scientometrics_tables`: one such result per field, named by the field.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data`, column or `min_papers`.
+#'   Raises `scientometrics_bad_input` when `data` is not a data frame with
+#'   rows; `what` is not one of the fields; the field's column (or `column`)
+#'   is absent; `min_papers` is empty, missing or not whole numbers of 1 or
+#'   more; `sep` is not one non-empty string; `span` or `every` is not valid;
+#'   or `column` is given without `what`.
 #'
 #' @examples
 #' papers <- data.frame(
-#'   SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A", "JOURNAL C")
+#'   SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A", "JOURNAL C", "JOURNAL B"),
+#'   AU = c("KIM J;LEE A", "KIM J", "LEE A", "CHO M", "KIM J", "PARK S")
 #' )
-#' thresholds(papers, min_papers = c(1, 2, 3))
-#' @seealso [frequencies()], [concentration()]
+#' thresholds(papers, what = "sources", min_papers = c(1, 2, 3))
+#' thresholds(papers, what = "authors", min_papers = c(1, 2, 3))
+#' @seealso [frequencies()] for the entries themselves; [concentration()]
+#'   and [distribution()] for how unevenly the papers are spread.
 #' @export
 thresholds <- function(data, what = NULL,
                              min_papers = c(1, 2, 5, 10, 20, 50, 100), column = NULL, sep = ";", span = NULL,
@@ -1271,49 +1463,59 @@ thresholds <- function(data, what = NULL,
 
 # ---- concentration ----------------------------------------------------------
 
-#' How concentrated the papers are among sources, authors or keywords
+#' Measure how concentrated the papers are among the entries of a field
 #'
 #' @description
-#' Measures how unevenly the appearances are spread over the entries of one
-#' field, counted as [frequencies()] counts:
+#' `concentration()` measures how unevenly the appearances of one field are
+#' spread over its entries: whether a few journals, authors or keywords hold
+#' most of the corpus, or many share it evenly. It returns the Gini
+#' coefficient, the Herfindahl-Hirschman index and its number of equivalent
+#' entries, the share held by the top entries, and the fewest entries that
+#' hold half of the appearances. Without `what` it measures every field the
+#' data has.
 #'
-#' * `gini`: the Gini coefficient, 0 when every entry has the same number of
-#'   papers, near 1 when a few hold nearly all;
-#' * `hhi`: the Herfindahl-Hirschman index, the sum of squared shares;
-#' * `effective_entries`: `1 / hhi`, the number of equal-sized entries that
+#' The entries are counted as [frequencies()] counts them. With `x_i` the
+#' appearances of entry `i`, sorted from least to most, `n` entries and `T`
+#' appearances in all:
+#'
+#' * `gini`, the Gini coefficient (Gini, 1912), the area between the Lorenz
+#'   curve (Lorenz, 1905) and the line of equality, doubled:
+#'   \deqn{G = \frac{\sum_{i=1}^{n} (2i - n - 1) x_i}{n T},}{G = sum((2i - n - 1) x_i) / (n T),}
+#'   0 when every entry has as many appearances, nearing `(n - 1) / n` as one
+#'   entry holds nearly all;
+#' * `hhi`, the Herfindahl-Hirschman index (Hirschman, 1964), the sum of the
+#'   squared shares \eqn{\sum (x_i / T)^2}{sum((x_i / T)^2)}, from `1 / n` to 1;
+#' * `effective_entries`, `1 / hhi`: the number of entries of equal size that
 #'   would be as concentrated;
-#' * `top_<p>_percent_share`: the percentage of appearances held by the top
-#'   `p` percent of entries (at least one entry);
-#' * `entries_for_half`: the fewest entries that hold half the appearances,
-#'   and `percent_entries_for_half`, those as a percentage of all entries.
+#' * `top_<p>_percent_share`, for each proportion `p` of `top`: the percentage
+#'   of appearances held by the `ceiling(p n)` largest entries, at least one;
+#' * `entries_for_half`, the fewest entries that hold half of the
+#'   appearances, and `percent_entries_for_half`, the same as a percentage of
+#'   all entries.
 #'
-#' With `boot` above 0, papers are resampled with replacement that many
-#' times and `hhi`, `effective_entries` and `entries_for_half` get a
-#' percentile interval. The other measures count the entries, and a resample
-#' loses the entries with few papers, so its values are biased and no
-#' interval is given for them. A corpus that is the whole population needs
-#' no interval, so the default is none.
+#' With `boot` above 0, the papers are drawn with replacement `boot` times
+#' and `hhi`, `effective_entries` and `entries_for_half` get a percentile
+#' interval. The other measures count the entries, and a resample loses the
+#' entries with few papers, so they would be biased: they get no interval. A
+#' corpus that is the whole population needs no interval, so the default is
+#' none. Each draw has its own random stream (L'Ecuyer-CMRG), so the intervals
+#' are the same on one process or several. The caller's kind of random number
+#' generator and its state are restored afterwards; with `seed = NULL` the
+#' state is that after the one draw that picks the seed.
 #'
 #' @inheritParams frequencies
-#' @param top The top shares to report, as proportions of entries. Default
-#'   `c(0.01, 0.05, 0.10)`.
-#' @param boot Bootstrap draws for the intervals. Default 0, no intervals.
-#' @param conf_level Level of the intervals. Default 0.95.
-#' @param cores Processes to run the draws on. Default 1. The result does not
-#'   depend on it. Windows runs on one.
-#' @param seed A whole number to make the draws repeatable. Default `NULL`.
-#'
-#' @param remove Values left out of the count: the search terms of the study
-#'   (`learning analytics` in a study of learning analytics) or words too
-#'   general to say anything. A character vector, or a data frame or file
-#'   whose first column holds them. Only a whole value is left out, never
-#'   part of one; capitals and spacing are overlooked. The data is not
-#'   changed, and a message counts what was left out. Default `NULL`:
-#'   nothing.
-#' @section Every field:
-#' Without `what`, every field the data has is counted, and the tables come
-#' one under the other in a plain data frame, the field in a first column
-#' `what`. With `what`, the result is for that field alone.
+#' @param top The top shares to report, as proportions of the entries: numbers
+#'   above 0 and up to 1. Default `c(0.01, 0.05, 0.10)`: the top 1, 5 and 10
+#'   percent of entries.
+#' @param boot Bootstrap draws for the intervals: a whole number, 0 or more.
+#'   Default 0, no intervals.
+#' @param conf_level The level of the intervals, between 0 and 1. Default
+#'   0.95.
+#' @param cores Processes to run the draws on: a whole number, 1 or more.
+#'   Default 1. The result does not depend on it. On Windows the draws run on
+#'   one process.
+#' @param seed A whole number, 0 or more, that makes the draws repeatable.
+#'   Default `NULL`: a seed is drawn from the session's generator.
 #'
 #' @section On an analysis:
 #' Given the result of [analysis()] in place of the papers, the function
@@ -1321,32 +1523,47 @@ thresholds <- function(data, what = NULL,
 #' argument that would change the count (`span`, `remove`, `sep` and the
 #' like) is then refused: it is set in [analysis()].
 #'
-#' @return A `scientometrics_result`, a list of data frames. `x$concentration`, one row per
-#'   measure: `measure`, `value`, `conf_low` and `conf_high` (`NA` without `boot`, and for the
-#'   measures that get no interval).
+#' @return A `scientometrics_result`. Its table
+#'   `get_results(x, "concentration")` (also `as.data.frame(x)`) has one row
+#'   per measure: `measure` (`entries`, `papers` (all appearances), `gini`,
+#'   `hhi`, `effective_entries`, one `top_<p>_percent_share` per value of
+#'   `top`, `entries_for_half` and `percent_entries_for_half`), `value`, and
+#'   `conf_low` and `conf_high` (the bootstrap interval; `NA` without `boot`
+#'   and for the measures that get none). A field without any entry has
+#'   `entries` and `papers` of 0 and the other measures `NA`. With `every`, a
+#'   first column `period`. Without `what`, a `scientometrics_tables`: one
+#'   such result per field, named by the field. `plot()` draws the Lorenz
+#'   curve.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data`, column, `top`, `boot`,
-#' `conf_level`, `cores` or `seed`. Warns `scientometrics_serial` when `cores` is
-#' above 1 on Windows.
+#'   Raises `scientometrics_bad_input` when `data` is not a data frame with
+#'   rows; `what` is not one of the fields; the field's column (or `column`)
+#'   is absent; `top` is not proportions above 0 and up to 1; `boot`, `cores`
+#'   or `seed` is not a whole number in its range; `conf_level` is not between
+#'   0 and 1; `sep`, `span` or `every` is not valid; or `column` is given
+#'   without `what`. Warns `scientometrics_boot_undefined` when some draws hold
+#'   no entry (they are left out of the intervals) and `scientometrics_serial`
+#'   when `cores` is above 1 on Windows. Raises `scientometrics_boot_failed`
+#'   when a draw fails on another process.
 #'
 #' @references
 #' Gini, C. (1912). *Variabilita e mutabilita*. Tipografia di Paolo Cuppini.
 #'
 #' Hirschman, A. O. (1964). The paternity of an index. *The American
-#' Economic Review*, 54(5), 761-762.
+#' Economic Review, 54*(5), 761-762.
 #'
 #' Lorenz, M. O. (1905). Methods of measuring the concentration of wealth.
-#' *Publications of the American Statistical Association*, 9(70), 209-219.
-#' \doi{10.2307/2276207}
+#' *Publications of the American Statistical Association, 9*(70), 209-219.
+#' \doi{10.1080/15225437.1905.10503443}
 #'
 #' @examples
 #' papers <- data.frame(
-#'   SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A", "JOURNAL C")
+#'   SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A", "JOURNAL C", "JOURNAL B")
 #' )
-#' concentration(papers)
-#' concentration(papers, boot = 50, seed = 1)
-#' @seealso [frequencies()], [thresholds()], [dominance_factor()]
+#' concentration(papers, what = "sources")
+#' concentration(papers, what = "sources", top = c(0.5, 1))
+#' concentration(papers, what = "sources", boot = 50, seed = 1)
+#' @seealso [frequencies()] for the counts; [thresholds()] and
+#'   [distribution()] for the shape of the counts; [dominance_factor()].
 #' @export
 concentration <- function(data, what = NULL,
                              top = c(0.01, 0.05, 0.10), boot = 0, conf_level = 0.95, cores = 1, seed = NULL,
@@ -1504,52 +1721,68 @@ concentration <- function(data, what = NULL,
 
 # ---- dominance_factor ---------------------------------------------------
 
-#' Authors' dominance factor
+#' Measure how often authors lead the multi-authored papers they write
 #'
 #' @description
-#' For each author who is first author of a multi-authored paper, the
-#' dominance factor of Kumar and Kumar (2008): the multi-authored papers the
-#' author leads, over all the author's multi-authored papers. The table is
-#' that of `bibliometrix::dominance()`: the `n` such authors with most
-#' papers, ordered by dominance factor.
+#' `dominance_factor()` gives, for the most productive authors who lead at
+#' least one multi-authored paper, the share of their multi-authored papers
+#' on which they are the first author. It answers "who leads the teams they
+#' work in, and who mostly joins them?". The table is that of
+#' `bibliometrix::dominance()` (Aria & Cuccurullo, 2017).
+#'
+#' The dominance factor of Kumar and Kumar (2008) is the number of
+#' multi-authored papers the author writes as first author over the number
+#' of multi-authored papers the author writes. Authors are counted as
+#' [frequencies()] counts them. Only authors who are first author of at least
+#' one multi-authored paper are kept; the `n` of them with most papers are
+#' shown (equal counts in alphabetical order), ordered by dominance factor.
 #'
 #' @inheritParams frequencies
-#' @param n How many authors, taken by number of papers. Default 10.
+#' @param data A bibliography, one row per paper, with an `authors` (`AU`)
+#'   column in byline order.
+#' @param n How many authors, taken by number of papers: a whole number, 1 or
+#'   more. Default 10. Asking for more authors than there are returns those
+#'   there are.
 #'
-#' @param remove Values left out of the count: the search terms of the study
-#'   (`learning analytics` in a study of learning analytics) or words too
-#'   general to say anything. A character vector, or a data frame or file
-#'   whose first column holds them. Only a whole value is left out, never
-#'   part of one; capitals and spacing are overlooked. The data is not
-#'   changed, and a message counts what was left out. Default `NULL`:
-#'   nothing.
 #' @section On an analysis:
 #' Given the result of [analysis()] in place of the papers, the function
 #' returns the table the analysis already holds and computes nothing. An
 #' argument that would change the count (`span`, `remove`, `sep` and the
 #' like) is then refused: it is set in [analysis()].
 #'
-#' @return A `scientometrics_result`, a list of data frames. `x$dominance_factor`, one row
-#'   per author: `author`,
-#'   `dominance_factor`, `papers`, `single_authored`, `multi_authored`,
-#'   `first_authored` (multi-authored papers as first author),
-#'   `rank_papers` and `rank_dominance`.
+#' @return A `scientometrics_result`. Its table
+#'   `get_results(x, "dominance_factor")` (also `as.data.frame(x)`) has one
+#'   row per author, highest dominance factor first: `author`,
+#'   `dominance_factor` (`first_authored / multi_authored`, from 0 to 1),
+#'   `papers` (all the author's papers), `single_authored`, `multi_authored`
+#'   (`papers - single_authored`), `first_authored` (multi-authored papers as
+#'   first author), `rank_papers` (by `papers`, among the authors shown) and
+#'   `rank_dominance` (by `dominance_factor`; ties share the lowest rank).
+#'   With `every`, a first column `period`. Unlike bibliometrix, a paper
+#'   without authors does not turn the single-authored counts into `NA`.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data`, a missing `AU` or a bad `n`.
-#' Unlike bibliometrix, a paper without authors does not turn the
-#' single-authored counts into `NA`, and asking for more authors than there
-#' are returns those there are.
+#'   Raises `scientometrics_bad_input` when `data` is not a data frame with
+#'   rows, has no `authors` (`AU`) column, or `n`, `sep`, `span` or `every` is
+#'   not valid.
 #'
 #' @references
+#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
+#' comprehensive science mapping analysis. *Journal of Informetrics, 11*(4),
+#' 959-975. \doi{10.1016/j.joi.2017.08.007}
+#'
 #' Kumar, S., & Kumar, S. (2008). Collaboration in research productivity in
 #' oil seed research institutes of India. In *Proceedings of the Fourth
 #' International Conference on Webometrics, Informetrics and Scientometrics*.
 #'
 #' @examples
-#' papers <- data.frame(AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M"))
+#' # KIM J leads two of three multi-authored papers, LEE A two of three.
+#' papers <- data.frame(
+#'   AU = c("KIM J;LEE A", "KIM J;CHO M", "LEE A;KIM J", "KIM J", "LEE A;CHO M")
+#' )
 #' dominance_factor(papers)
-#' @seealso [frequencies()], [concentration()]
+#' dominance_factor(papers, n = 1)
+#' @seealso [frequencies()] for the authors' papers; [collaboration()] for
+#'   team sizes; [concentration()].
 #' @export
 dominance_factor <- function(data, n = 10, sep = ";", span = NULL, every = NULL, remove = NULL) {
   if (inherits(data, "scientometrics_analysis")) {
@@ -1586,92 +1819,129 @@ dominance_factor <- function(data, n = 10, sep = ";", span = NULL, every = NULL,
 
 # ---- trends --------------------------------------------------------------
 
-#' Papers per year, in all or for the most frequent entries
+#' Count papers per year, in all or for the most frequent entries, and test their trends
 #'
 #' @description
-#' `what = "documents"` gives the annual production, as bibliometrix's
-#' `summary()` reports it. Any other `what` gives, for its `n` most frequent
-#' entries (as [frequencies()] ranks them), their appearances in each year
-#' and the share of that year's papers.
+#' `trends()` follows a corpus over the years. With `what = "documents"` it
+#' gives the annual production, the papers of each year, as bibliometrix's
+#' `summary()` reports it. With a field, it follows the `n` most frequent
+#' entries of that field (as [frequencies()] ranks them over all years) and
+#' gives, for each year, their appearances and their share of that year's
+#' papers, then tests whether each entry's share rises or falls. It answers
+#' "which topics, journals or countries are gaining ground, and which are
+#' fading?".
+#'
+#' The share of a year's papers that name an entry is tested over the years
+#' with the Mann-Kendall test (Mann, 1945) and its size is Sen's (1968) slope,
+#' as Marrone (2019) and Curiac, Banias and Micea (2022) test the yearly
+#' frequency of a topic; [field_status()] gives the statistics and their
+#' sources. Years that depend on each other make the test too ready to find a
+#' trend; `serial_p` repeats it after Hamed and Rao's (1998) correction for
+#' that dependence, when no year is missing. The odds ratio a year comes
+#' from a logistic regression of the papers that name the entry on the year,
+#' its interval widened by the scatter of the years around the line
+#' (quasi-binomial). A test needs four years with papers or more. The
+#' p-values are not adjusted for the number of entries unless `adjust` asks
+#' for it. The latest years are still entering the databases (Curiac et al.,
+#' 2022): leave an incomplete year out with `span`.
 #'
 #' @inheritParams frequencies
-#' @param what `"documents"` (default) or a field of [frequencies()].
-#' @param n How many entries to follow. Default 10. Not used for
-#'   `"documents"`.
-#' @param year The publication-year column. Default `"PY"`.
+#' @param what `"documents"` (default), the annual production, or a field of
+#'   [frequencies()]: `"sources"`, `"authors"`, `"institutions"`,
+#'   `"countries"`, `"keywords"`, `"keywords_plus"` or `"document_types"`.
+#' @param n How many entries to follow, the most frequent over all years: a
+#'   whole number, 1 or more. Default 10. Not used for `"documents"`.
+#' @param year The column of publication years. Default `"PY"`, which also
+#'   finds the tidy `year` column.
+#' @param remove Values left out of the count, for a field (not for
+#'   `"documents"`): the search terms of the study or words too general to say
+#'   anything. A character vector, or a data frame or file whose first column
+#'   holds them. Only a whole value is left out, never part of one; capitals
+#'   and spacing are overlooked. The data is not changed, and a message counts
+#'   what was left out. Default `NULL`: nothing.
+#' @param conf_level The level of the intervals of the tests, between 0 and 1;
+#'   a trend is called when its p-value is below `1 - conf_level`. Default
+#'   0.95.
+#' @param adjust An adjustment of the p-values for the number of entries
+#'   tested, if wanted: a method of [stats::p.adjust()] such as `"BH"`.
+#'   Default `"none"`: no adjustment is made. When one is asked for, the table
+#'   of tests gains `p_adjusted` and the trends are called on it.
 #'
-#' @param remove Values left out of the count: the search terms of the study
-#'   (`learning analytics` in a study of learning analytics) or words too
-#'   general to say anything. A character vector, or a data frame or file
-#'   whose first column holds them. Only a whole value is left out, never
-#'   part of one; capitals and spacing are overlooked. The data is not
-#'   changed, and a message counts what was left out. Default `NULL`:
-#'   nothing.
 #' @section On an analysis:
 #' Given the result of [analysis()] in place of the papers, the function
 #' returns the table the analysis already holds and computes nothing. An
 #' argument that would change the count (`span`, `remove`, `sep` and the
 #' like) is then refused: it is set in [analysis()].
 #'
-#' @param conf_level The level of the intervals of the tests; a trend is
-#'   called when its p-value is below `1 - conf_level`. Default 0.95.
-#' @param adjust An adjustment of the p-values for the number of entries
-#'   tested, if wanted: a method of [stats::p.adjust()] such as `"BH"`.
-#'   Default `"none"`: no adjustment is made. When one is asked for,
-#'   `x$tests` gains `p_adjusted` and the trends are called on it.
+#' @return A `scientometrics_result`. Its table `get_results(x, "trends")`
+#'   (also `as.data.frame(x)`) has, for `"documents"`, one row per year with
+#'   papers, and for a field, one row per entry and year, every year from the
+#'   first to the last of the data. Its columns: `year`; `name` (the entry, or
+#'   `"documents"`); `papers` (the papers of the year, or the entry's
+#'   appearances in it); `percent` (for `"documents"`, of all papers with a
+#'   year; for an entry, its appearances over the papers of that year, 0 in a
+#'   year without papers); `rank` (the entry's place among the followed
+#'   entries that year, ties sharing the lowest; `NA` without papers; 1 for
+#'   `"documents"`); and `citations_per_paper` (the mean `cited_by_count`
+#'   (`TC`) of those papers; `NA` without that column, in a year without
+#'   papers, or when one of the papers has no count).
 #'
-#' @return A `scientometrics_result`, a list of data frames. `x$trends`, one row per year
-#'   and entry, every year
-#'   from the first to the last for each entry: `year`, `name`
-#'   (`"documents"` for the annual production), `papers`, `percent` (of
-#'   all papers with a year for `"documents"`, of that year's papers
-#'   otherwise), `rank` (the entry's place among the followed entries in
-#'   that year, `NA` without papers) and `citations_per_paper` (mean
-#'   citations of those papers; `NA` without `TC`).
+#'   For a field with four years of papers or more, a second table
+#'   `get_results(x, "tests")` has one row per entry, the fastest risers
+#'   first: `name`, `papers` (the papers that name it), `first_year`,
+#'   `last_year`, `first_percent` and `last_percent` (its share of the papers
+#'   of these years), `slope` (Sen's slope, in percentage points a year),
+#'   `slope_low` and `slope_high` (its interval), `tau` (Kendall's tau),
+#'   `p_value` (Mann-Kendall), `p_adjusted` (only with `adjust`), `trend`
+#'   (`"rising"`, `"falling"` or `"no trend shown"`), `serial_p` (after Hamed
+#'   and Rao's correction; `NA` when a year is missing), `holds` (whether a
+#'   trend called is still called after that correction; `NA` when none is
+#'   called), and `odds_ratio`, `or_low` and `or_high` (the odds ratio a year
+#'   and its interval; `NA` for an entry on no paper or on every paper).
 #'
-#'   For entries, with four years or more, `x$tests`, one row per entry,
-#'   the fastest risers first: `name`, `papers`, `first_year`, `last_year`,
-#'   `first_percent` and `last_percent` (the share of the papers of these
-#'   years that name the entry), `slope` (Sen's, percentage points a year),
-#'   `slope_low`, `slope_high`, `tau` (Kendall's), `p_value`
-#'   (Mann-Kendall), `p_adjusted` (over the entries, only with `adjust`), `trend`
-#'   (`"rising"`, `"falling"` or `"no trend shown"`, called below
-#'   `1 - conf_level`), `serial_p` (after Hamed and Rao's correction for
-#'   years that depend on each other), `holds` (does a trend stay with
-#'   it?), and `odds_ratio`, `or_low`, `or_high` (the odds ratio a year, on
-#'   the papers, its interval widened by the scatter of the years).
-#'
-#' @section The test of each entry:
-#' The share of a year's papers that name an entry is tested over the years
-#' with the Mann-Kendall test and sized with Sen's slope, as Marrone (2019)
-#' and Curiac, Banias and Micea (2022) test the yearly frequency of a topic;
-#' [field_status()] gives the statistics and their sources. The p-values
-#' are not adjusted for the number of entries unless `adjust` asks for it.
-#' The latest years are still entering the databases
-#' (Curiac et al., 2022): leave an incomplete year out with `span`.
-#'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data`, column, `n`, `year`
-#' column, `conf_level` or `adjust`. A message counts the papers without a
-#' year, which are left out.
+#'   Raises `scientometrics_bad_input` when `data` is not a data frame with
+#'   rows; the field's column, `column` or the `year` column is absent; the
+#'   year column holds no year; `n`, `sep` or `span` is not valid; `remove` is
+#'   given for `"documents"`; `conf_level` is not between 0 and 1; `adjust` is
+#'   not a method of [stats::p.adjust()]; or the table would pass 20 million
+#'   rows (lower `n` or narrow `span`). A message counts the papers without a
+#'   year, which are left out. Warns `scientometrics_no_converge` when the
+#'   logistic regression of an entry does not converge.
 #'
 #' @references
 #' Curiac, C.-D., Banias, O., & Micea, M. (2022). Evaluating research trends
 #' from journal paper metadata, considering the research publication
 #' latency. *Mathematics, 10*(2), 233. \doi{10.3390/math10020233}
 #'
+#' Hamed, K. H., & Rao, A. R. (1998). A modified Mann-Kendall trend test for
+#' autocorrelated data. *Journal of Hydrology, 204*(1-4), 182-196.
+#' \doi{10.1016/S0022-1694(97)00125-X}
+#'
+#' Mann, H. B. (1945). Nonparametric tests against trend. *Econometrica,
+#' 13*(3), 245-259. \doi{10.2307/1907187}
+#'
 #' Marrone, M. (2019). Application of entity linking to identify research
 #' fronts and trends. *Scientometrics, 122*(1), 357-379.
 #' \doi{10.1007/s11192-019-03274-x}
 #'
+#' Sen, P. K. (1968). Estimates of the regression coefficient based on
+#' Kendall's tau. *Journal of the American Statistical Association,
+#' 63*(324), 1379-1389. \doi{10.1080/01621459.1968.10480934}
+#'
 #' @examples
+#' # Four papers a year: AI rises, MOOC falls, LMS stays near one paper a year.
 #' papers <- data.frame(
-#'   SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A"),
-#'   PY = c(2020, 2020, 2021, 2022)
+#'   PY = rep(2018:2022, each = 4),
+#'   DE = c("MOOC", "MOOC", "MOOC", "MOOC", "AI; MOOC", "MOOC", "MOOC", "LMS",
+#'          "AI; MOOC", "AI", "MOOC", "LMS", "AI", "AI; MOOC", "AI", "LMS",
+#'          "AI", "AI", "AI", "AI; LMS")
 #' )
 #' trends(papers)
-#' trends(papers, what = "sources", n = 2)
-#' @seealso [frequencies()], [describe()]
+#' topics <- trends(papers, what = "keywords", n = 3)
+#' topics
+#' get_results(topics, what = "tests")
+#' @seealso [frequencies()] for the counts over all years; [field_status()]
+#'   for the trends of a whole field; [describe()].
 #' @export
 trends <- function(data,
                          what = c("documents", "sources", "authors", "institutions", "countries", "keywords",
@@ -1748,17 +2018,35 @@ trends <- function(data,
 
 # ---- cited --------------------------------------------------------------
 
-#' The most cited papers
+#' List the most cited papers, with citations per year and normalised citations
 #'
 #' @description
-#' The papers ordered by citations, with citations per year and citations
-#' normalised by the mean of the paper's year: the table
-#' `bibliometrix::biblioAnalysis()` returns as `$MostCitedPapers`.
+#' `cited()` orders the papers of a corpus by their citations and gives, for
+#' each, its citations per year since publication and its citations
+#' normalised by the papers of the same year. It answers "which papers are
+#' the most cited, and how do they compare with papers of their own age?".
+#' The table is the one `bibliometrix::biblioAnalysis()` returns as
+#' `$MostCitedPapers` (Aria & Cuccurullo, 2017).
+#'
+#' The age of a paper counts its year of publication as the first:
+#' `citations_per_year` is `citations / (current_year - year + 1)`.
+#' `normalized_citations` is the paper's citations over the mean citations of
+#' the papers published in the same year, so 1 is the average of its year;
+#' papers without a year are compared with each other. It is `NA` for every
+#' paper of a year in which one paper has no count. A paper dated after
+#' `current_year` (an early-access record) has no age yet: its citations per
+#' year are `NA`, and a message counts such papers.
 #'
 #' @inheritParams frequencies
-#' @param n How many papers. Default 20; `Inf` for all.
-#' @param current_year The year citations per year are counted to. Default:
-#'   this year, as bibliometrix does.
+#' @param data A bibliography, one row per paper, with a `label` (`SR`), a
+#'   `cited_by_count` (`TC`) and a `year` (`PY`) column; a `doi` (`DI`) column
+#'   is used when present. Tidy data with an `id` column and no `label` gets a
+#'   label made of the first author, the year and the journal.
+#' @param n How many papers, the most cited first: a whole number, 1 or more.
+#'   Default 20; `Inf` for all.
+#' @param current_year The year citations per year are counted to: a whole
+#'   number. Default: this year, as bibliometrix does. Set it to make a result
+#'   repeatable.
 #'
 #' @section On an analysis:
 #' Given the result of [analysis()] in place of the papers, the function
@@ -1766,25 +2054,33 @@ trends <- function(data,
 #' argument that would change the count (`span`, `remove`, `sep` and the
 #' like) is then refused: it is set in [analysis()].
 #'
-#' @return A `scientometrics_result`, a list of data frames. `x$cited`, one row per paper:
-#'   `paper` (`SR`),
-#'   `doi`, `citations`, `citations_per_year`
-#'   (`citations / (current_year - PY + 1)`) and `normalized_citations`
-#'   (`citations` over the mean citations of the papers of the same year).
+#' @return A `scientometrics_result`. Its table `get_results(x, "cited")`
+#'   (also `as.data.frame(x)`) has one row per paper, most citations first
+#'   (papers without a count last), at most `n` rows: `paper` (the label),
+#'   `doi` (empty when the data has no DOI column), `citations`,
+#'   `citations_per_year` and `normalized_citations`. With `every`, a first
+#'   column `period`, and each period's papers ranked on their own.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data` or `n`, or when `SR`, `TC`
-#' or `PY` is absent.
+#'   Raises `scientometrics_bad_input` when `data` is not a data frame with
+#'   rows; the label, citation or year column is absent; or `n`,
+#'   `current_year`, `span` or `every` is not valid.
+#'
+#' @references
+#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
+#' comprehensive science mapping analysis. *Journal of Informetrics, 11*(4),
+#' 959-975. \doi{10.1016/j.joi.2017.08.007}
 #'
 #' @examples
 #' papers <- data.frame(
-#'   SR = c("KIM J, 2020, J A", "LEE A, 2020, J A", "CHO M, 2021, J B"),
-#'   DI = c("10.1/a", NA, "10.1/c"),
-#'   TC = c(30, 10, 4),
-#'   PY = c(2020, 2020, 2021)
+#'   SR = c("KIM J, 2020, J A", "LEE A, 2020, J A", "CHO M, 2021, J B", "PARK S, 2021, J B"),
+#'   DI = c("10.1/a", NA, "10.1/c", "10.1/d"),
+#'   TC = c(30, 10, 4, 12),
+#'   PY = c(2020, 2020, 2021, 2021)
 #' )
 #' cited(papers, current_year = 2026)
-#' @seealso [frequencies()], [describe()]
+#' cited(papers, n = 2, current_year = 2026)
+#' @seealso [describe()] for the citations of the whole corpus; [hindex()]
+#'   for the h-index of authors and sources; [frequencies()].
 #' @export
 cited <- function(data, n = 20, current_year = as.numeric(format(Sys.Date(), "%Y")), span = NULL,
                          every = NULL) {
@@ -1813,23 +2109,33 @@ cited <- function(data, n = 20, current_year = as.numeric(format(Sys.Date(), "%Y
 
 # ---- countries ----------------------------------------------------------
 
-#' Corresponding authors' countries, with single- and multiple-country papers
+#' Count the corresponding authors' countries, with single- and multiple-country papers
 #'
 #' @description
-#' The countries of the corresponding authors, each with its single-country
-#' (`scp`) and multiple-country (`mcp`) papers and its citations: the tables
-#' bibliometrix's `summary()` returns as `$MostProdCountries` and
-#' `$TCperCountries`, in one.
+#' `countries()` counts the papers of each country, by the country of the
+#' corresponding author, and splits them into single-country papers (`scp`,
+#' all authors in that one country) and multiple-country papers (`mcp`,
+#' written with authors abroad), with the citations they received. It answers
+#' "which countries publish this literature, and how much of it do they write
+#' with other countries?". The table joins the two that bibliometrix's
+#' `summary()` returns as `$MostProdCountries` and `$TCperCountries` (Aria &
+#' Cuccurullo, 2017).
 #'
-#' A paper is a single-country paper when its authors' countries (`country`,
-#' one entry per author, separated by `;`) name one country: spaces around an
-#' entry, an author at two addresses (`"Finland | Sweden"`) and two spellings
-#' of one country are read before the countries are counted. A paper whose
+#' A paper is a single-country paper when the countries of its authors
+#' (`country`, `AU_CO`, one entry per author, separated by `;`) name one
+#' country. Spaces around an entry, an author at addresses in two countries
+#' (`"Finland | Sweden"`) and two spellings of one country (`"Turkey"`,
+#' `"Turkiye"`) are read before the countries are counted. A paper whose
 #' authors have no country is a single-country paper of its corresponding
-#' author's country, the only one known.
+#' author's country, the only one known. `mcp_ratio` is `mcp / papers`, the
+#' share of a country's papers written with other countries.
 #'
 #' @inheritParams frequencies
-#' @param n How many countries. Default 20; `Inf` for all.
+#' @param data A bibliography, one row per paper, with the columns
+#'   `corresponding_country` (`AU1_CO`) and `country` (`AU_CO`), which
+#'   [extract_countries()] adds; `cited_by_count` (`TC`) is used when present.
+#' @param n How many countries, most papers first: a whole number, 1 or more.
+#'   Default 20; `Inf` for all.
 #'
 #' @section On an analysis:
 #' Given the result of [analysis()] in place of the papers, the function
@@ -1837,28 +2143,39 @@ cited <- function(data, n = 20, current_year = as.numeric(format(Sys.Date(), "%Y
 #' argument that would change the count (`span`, `remove`, `sep` and the
 #' like) is then refused: it is set in [analysis()].
 #'
-#' @return A `scientometrics_result`, a list of data frames. `x$countries`, one row per
-#'   country, most papers
-#'   first: `rank`, `country`, `papers`, `share` (of the papers with a
-#'   country, a proportion as bibliometrix reports it), `percent`, `scp`,
-#'   `mcp`, `mcp_ratio`, and, when `data` has `TC`, `citations` and
-#'   `citations_per_paper`.
-#'   `plot(x, type = "map")` draws the countries on a world map; [plot_map()]
-#'   does the same from the papers, and adds the links between countries.
+#' @return A `scientometrics_result`. Its table `get_results(x, "countries")`
+#'   (also `as.data.frame(x)`) has one row per country, most papers first, at
+#'   most `n` rows: `rank` (ties share the lowest rank), `country`, `papers`
+#'   (papers with a corresponding author in the country), `share` (of all
+#'   papers with a corresponding country, a proportion as bibliometrix reports
+#'   it), `percent` (the same in percent), `scp`, `mcp`, `mcp_ratio`, and,
+#'   when `data` has citation counts, `citations` (the sum over the country's
+#'   papers; `NA` when one of them has no count) and `citations_per_paper`.
+#'   With `every`, a first column `period`. `plot(x, type = "map")` draws the
+#'   countries on a world map; [plot_map()] does the same from the papers and
+#'   adds the links between countries.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data` or `n`, or when
-#' `corresponding_country` (`AU1_CO`) or `country` (`AU_CO`) is absent
-#' ([extract_countries()] adds them).
+#'   Raises `scientometrics_bad_input` when `data` is not a data frame with
+#'   rows; `corresponding_country` (`AU1_CO`) or `country` (`AU_CO`) is
+#'   absent (the message names [extract_countries()], which adds them); or
+#'   `n`, `span` or `every` is not valid.
+#'
+#' @references
+#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
+#' comprehensive science mapping analysis. *Journal of Informetrics, 11*(4),
+#' 959-975. \doi{10.1016/j.joi.2017.08.007}
 #'
 #' @examples
+#' # Finland leads three papers, one of them written with Spain.
 #' papers <- data.frame(
 #'   AU1_CO = c("FINLAND", "FINLAND", "SPAIN", "FINLAND"),
 #'   AU_CO = c("FINLAND", "FINLAND;SPAIN", "SPAIN", "FINLAND;FINLAND"),
 #'   TC = c(10, 4, 2, 0)
 #' )
 #' countries(papers)
-#' @seealso [frequencies()], [describe()]
+#' @seealso [extract_countries()] to read the countries from the addresses;
+#'   [frequencies()] with `what = "countries"` and a `counting` for shares of
+#'   papers; [plot_map()]; [describe()].
 #' @export
 countries <- function(data, n = 20, span = NULL, every = NULL) {
   if (inherits(data, "scientometrics_analysis")) return(.bb_taken(data, "countries", NULL, match.call(), alone = "countries"))
@@ -1900,38 +2217,64 @@ countries <- function(data, n = 20, span = NULL, every = NULL) {
 #' Describe a corpus, or the entries of one of its fields
 #'
 #' @description
-#' `describe(data)` summarises the corpus: how large and how recent it is,
-#' who writes it and with whom, how it is cited, and how complete the data
-#' is. `describe(data, "sources")` describes the venues instead, one row
-#' each: their papers, the years they are active, their authors and their
-#' citations. The same for `"authors"`, `"institutions"`, `"countries"`,
-#' `"keywords"` and `"document_types"`, or for any column with `column`.
+#' `describe()` summarises a bibliography in one table. Without `what` it
+#' describes the corpus: how large and how recent it is, how fast it grows,
+#' who writes it and with whom, how it is cited, and how complete its data
+#' is. With `what` it describes the entries of one field instead, one row
+#' each: `describe(data, "sources")` gives each venue's papers, the years it
+#' was active, its authors and its citations. It answers "what is in this
+#' corpus?" before any analysis is made.
 #'
 #' @details
-#' The corpus is described in sections. *Corpus*: papers, the first, last,
-#' median and peak year, sources and types. *Growth*: papers per year, the
-#' fitted growth and the doubling time ([growth()]). *Authors*: authors,
-#' the size of teams, single-authored papers, and the authors with one
-#' paper only. *Collaboration*: countries, and the papers written from
-#' several. *Content*: keywords, and the papers without any. *Citations*:
-#' the mean and the median, the uncited, the h-index of the corpus, and the
-#' citations the most cited tenth of the papers hold. *Completeness*: the
-#' papers that have each field, since a count is only as good as its field
-#' is full.
+#' The corpus is described in sections, one row per measure. *Corpus*:
+#' papers; the first, last, median and peak year; the years with papers; the
+#' distinct sources; the papers of each document type. *Growth*, with three
+#' years or more: the median and mean papers per calendar year (years without
+#' papers included; the mean in whole papers), and the growth per year and
+#' the doubling time fitted by [growth()], their 95% intervals in the
+#' measure's name. *Authors*: distinct authors, the mean, median and largest
+#' team, the single-authored papers, and the authors with one paper only.
+#' *Collaboration*: the countries of all authors, the papers with a country,
+#' the papers with authors in several countries, the distinct institutions.
+#' *Content*: distinct author keywords and Keywords Plus, their mean number
+#' on the papers that have any, and the papers without any. *Citations*: the
+#' total, the mean and the median per paper, the mean citations per year
+#' since publication (the year of publication counted as the first), the
+#' uncited papers, the h-index of the corpus (Hirsch, 2005: the largest `h`
+#' such that `h` papers have `h` citations or more each), and the citations
+#' held by the most cited tenth of the papers (at least one paper).
+#' *References*: the distinct cited references, as written, and the papers
+#' without references. *Completeness*: the papers that have each field, since
+#' a count is only as good as its field is full. Entries are counted as
+#' [frequencies()] counts them; a measure whose field the data lacks has no
+#' row.
 #'
-#' The entries of a field are described by what a paper carries: an entry's
-#' papers are those that name it, and its years, authors and citations are
-#' those of these papers. A paper with several entries counts for each.
+#' The entries of a field are described by the papers that name them: an
+#' entry's papers are those that name it (a paper that names it twice counts
+#' once), and its years, authors and citations are those of these papers. A
+#' paper with several entries counts for each. Its h-index is that of these
+#' papers (Hirsch, 2005).
 #'
 #' @inheritParams frequencies
 #' @param what `NULL` (default) for the corpus, or the field whose entries
 #'   are described: `"sources"`, `"authors"`, `"institutions"`,
-#'   `"countries"`, `"keywords"`, `"keywords_plus"`, `"document_types"`.
-#' @param n The entries described, most papers first. Default 20.
-#' @param current_year The year ages and citations per year are counted to.
-#'   Default: this year.
-#' @param references Count the distinct cited references? Default `TRUE`. It
-#'   is the slow part on a large corpus.
+#'   `"countries"`, `"keywords"`, `"keywords_plus"` or `"document_types"`.
+#' @param n How many entries to describe, most papers first: a whole number, 1
+#'   or more. Default 20; `Inf` for all. Not used for the corpus.
+#' @param column Another column whose entries are described, in place of the
+#'   field's own, read as a keyword field is read. Needs `what`. Default
+#'   `NULL`.
+#' @param remove Values left out of the entries described (needs `what`): the
+#'   search terms of the study or words too general to say anything. A
+#'   character vector, or a data frame or file whose first column holds them.
+#'   Only a whole value is left out, never part of one; capitals and spacing
+#'   are overlooked. The data is not changed, and a message counts what was
+#'   left out. Default `NULL`: nothing.
+#' @param current_year The year that ages and citations per year are counted
+#'   to: a whole number. Default: this year. Set it to make a result
+#'   repeatable.
+#' @param references Count the distinct cited references? `TRUE` (default) or
+#'   `FALSE`. It is the slow part on a large corpus.
 #'
 #' @section On an analysis:
 #' Given the result of [analysis()] in place of the papers, the function
@@ -1939,18 +2282,32 @@ countries <- function(data, n = 20, span = NULL, every = NULL) {
 #' argument that would change the count (`span`, `remove`, `sep` and the
 #' like) is then refused: it is set in [analysis()].
 #'
-#' @return A `scientometrics_result`, a list of data frames. For the corpus,
-#'   `x$description`, one row per measure: `section`, `measure`, `value` and `percent` (where the value
-#'   is a number of papers, or of authors; else `NA`). A measure whose field
-#'   the data lacks has no row. For a field, `x$entries`, one row per entry: `rank`,
-#'   `name`, `papers`, `percent_papers`, `first_year`, `last_year`,
-#'   `active_years` (years with a paper), `authors` (distinct; not for the
-#'   authors themselves), `citations`, `citations_per_paper`,
-#'   `uncited_percent` and `h_index`.
+#' @return A `scientometrics_result`. For the corpus, its table
+#'   `get_results(x, "description")` (also `as.data.frame(x)`) has one row
+#'   per measure: `section`, `measure` (what is measured, in words), `value`,
+#'   and `percent` (the value as a percentage of what it is a part of: the
+#'   papers, the papers that have the field, the authors or the citations;
+#'   `NA` for a measure that is not a part). `print()` shows it section by
+#'   section.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data` or argument, and when
-#' the field is not in the data.
+#'   For a field, its table `get_results(x, "entries")` has one row per entry,
+#'   most papers first (equal counts in alphabetical order), at most `n` rows:
+#'   `rank` (ties share the lowest rank), `name`, `papers`, `percent_papers`
+#'   (of all papers); with a year column, `first_year`, `last_year` and
+#'   `active_years` (years with a paper); with authors, and for a field other
+#'   than the authors, `authors` (distinct authors of the entry's papers);
+#'   with citation counts, `citations` (a missing count taken as 0),
+#'   `citations_per_paper` and `uncited_percent` (both over the papers with a
+#'   count) and `h_index`. With `every`, a first column `period`.
+#'
+#'   Raises `scientometrics_bad_input` when `data` is not a data frame with
+#'   rows; `what` is not one of the fields; the field's column (or `column`)
+#'   is absent; `column` or `remove` is given without `what`; `n`, `sep`,
+#'   `current_year`, `span` or `every` is not valid; or `references` is not
+#'   `TRUE` or `FALSE`. A message says when the data has addresses but no
+#'   `country` column, and counts the papers dated after `current_year`,
+#'   which have no citations per year. Warns `scientometrics_no_converge` when
+#'   the growth model does not converge.
 #'
 #' @references
 #' Hirsch, J. E. (2005). An index to quantify an individual's scientific
@@ -1966,9 +2323,11 @@ countries <- function(data, n = 20, span = NULL, every = NULL) {
 #'   DT = c("ARTICLE", "ARTICLE", "REVIEW", "ARTICLE")
 #' )
 #' describe(papers, current_year = 2026)
-#' describe(papers, "sources")
-#' describe(papers, "document_types")
-#' @seealso [frequencies()], [trends()], [cited()]
+#' describe(papers, what = "sources")
+#' describe(papers, what = "authors", n = 2)
+#' @seealso [frequencies()] for the counts of a field; [growth()],
+#'   [collaboration()] and [cited()] for one part in more detail;
+#'   [analysis()] for every table at once.
 #' @export
 describe <- function(data, what = NULL, n = 20, column = NULL, sep = ";",
                      current_year = as.numeric(format(Sys.Date(), "%Y")), references = TRUE, span = NULL, every = NULL,
@@ -2147,17 +2506,33 @@ describe <- function(data, what = NULL, n = 20, column = NULL, sep = ";",
 
 # ---- distribution -------------------------------------------------------
 
-#' How the papers are spread: papers per author, per source, citations per paper
+#' Tabulate the papers per entry or the citations per paper
 #'
 #' @description
-#' The frequency distribution behind a count: how many authors have 1, 2,
-#' 3 ... papers, how many sources, or how many papers have 0, 1, 2 ...
-#' citations, with a second table of its summary statistics. Fields are
-#' counted as [frequencies()] counts them.
+#' `distribution()` gives the frequency distribution behind a count: how many
+#' authors have 1, 2, 3 ... papers (the same for sources, keywords and the
+#' other fields), or how many papers have 0, 1, 2 ... citations. It answers
+#' how skewed production or citation is: whether most authors write one
+#' paper and a few write many. A second table gives the summary statistics
+#' of the same values. Fields are counted as [frequencies()] counts them.
+#'
+#' Each distinct value is one row, with the number of entries (or papers)
+#' that have it, their percent of all entries and the cumulative percent.
+#' The summary statistics are taken over the values themselves, one per
+#' entry (or per paper): the mean, the standard deviation, the median, the
+#' quartiles and the 90th and 99th percentiles, all quantiles as
+#' [stats::quantile()] computes them by default (type 7).
 #'
 #' @inheritParams frequencies
-#' @param what `"citations"` (`TC`, citations per paper) or a field of
-#'   [frequencies()] (papers per entry). Default `"authors"`.
+#' @param what `"citations"` for the citations per paper (column `TC`), or a
+#'   field of [frequencies()] (`"authors"`, `"sources"`, `"keywords"` and the
+#'   others) for the papers per entry. Default `NULL`: every field the data
+#'   has (see the section "Every field").
+#' @param column Another column to read for the field, as in
+#'   [frequencies()]. It needs a `what`. Default `NULL`.
+#' @param every Tabulate each period of this many years on its own: `10` for
+#'   decades, `1` for single years. Both tables then carry a first column
+#'   `period`. Default `NULL`: all years together.
 #'
 #' @param remove Values left out of the count: the search terms of the study
 #'   (`learning analytics` in a study of learning analytics) or words too
@@ -2165,11 +2540,12 @@ describe <- function(data, what = NULL, n = 20, column = NULL, sep = ";",
 #'   whose first column holds them. Only a whole value is left out, never
 #'   part of one; capitals and spacing are overlooked. The data is not
 #'   changed, and a message counts what was left out. Default `NULL`:
-#'   nothing.
+#'   nothing. Not used with `what = "citations"`.
 #' @section Every field:
-#' Without `what`, every field the data has is counted, and the tables come
-#' one under the other in a plain data frame, the field in a first column
-#' `what`. With `what`, the result is for that field alone.
+#' Without `what`, every field the data has is tabulated, and the result is a
+#' `scientometrics_tables`: one result per field, each the result of the
+#' same call with that field as `what`. Citations are tabulated only when
+#' asked for with `what = "citations"`.
 #'
 #' @section On an analysis:
 #' Given the result of [analysis()] in place of the papers, the function
@@ -2177,28 +2553,32 @@ describe <- function(data, what = NULL, n = 20, column = NULL, sep = ";",
 #' argument that would change the count (`span`, `remove`, `sep` and the
 #' like) is then refused: it is set in [analysis()].
 #'
-#' @return A `scientometrics_result`, a list of data frames. `x$distribution`, one row per
-#'   value: `value` (papers per
-#'   entry, or citations per paper), `count` (entries, or papers, with that
-#'   value), `percent` and `cumulative_percent`. A second table,
-#'   `x$summary`, has one row per statistic
-#'   (`measure`, `value`): `n`, `mean`, `sd`, `median`, `q25`, `q75`, `p90`,
-#'   `p99` and `max`.
+#' @return A `scientometrics_result` with two tables.
+#'   `get_results(x, "distribution")` has one row per distinct value:
+#'   `value` (papers per entry, or citations per paper), `count` (entries,
+#'   or papers, with that value), `percent` (of all entries, or papers) and
+#'   `cumulative_percent`. `get_results(x, "summary")` has one row per
+#'   statistic, `measure` and `value`: `n`, `mean`, `sd`, `median`, `q25`,
+#'   `q75`, `p90`, `p99` and `max`. Papers without a citation count are left
+#'   out of `"citations"`, and a message says how many.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data` or a missing column. Papers
-#' without a citation count are left out of `"citations"`, with a message.
+#'   Raises `scientometrics_bad_input` when `data` is not a data frame, a
+#'   column is missing, `what` is not a field or `"citations"`, `column` is
+#'   given without `what`, or `remove` is given with `what = "citations"`.
 #'
 #' @examples
 #' papers <- data.frame(
 #'   AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M"),
 #'   TC = c(10, 0, 5, 0)
 #' )
-#' spread <- distribution(papers)
+#' # KIM J has 3 papers, LEE A 2, PARK S and CHO M 1 each.
+#' spread <- distribution(papers, what = "authors")
 #' spread
-#' spread$summary
+#' get_results(spread, "summary")
 #' distribution(papers, what = "citations")
-#' @seealso [frequencies()], [fit_lotka()], [concentration()]
+#' @seealso [frequencies()] for the entries themselves, [fit_lotka()] for
+#'   Lotka's law on the papers per author, [concentration()] for the shares
+#'   of the top entries.
 #' @export
 distribution <- function(data, what = NULL, column = NULL, sep = ";", span = NULL, every = NULL, remove = NULL) {
   if (inherits(data, "scientometrics_analysis")) {
@@ -2273,26 +2653,39 @@ distribution <- function(data, what = NULL, column = NULL, sep = ";", span = NUL
   sum(k^-a) + terms^(1 - a) / (a - 1) + terms^-a / 2 + a * terms^(-a - 1) / 12
 }
 
-#' Lotka's law of author productivity
+#' Fit Lotka's law to the number of papers per author
 #'
 #' @description
-#' The number of authors who wrote 1, 2, 3 ... papers, against Lotka's law.
-#' The table and the regression fit are those of `bibliometrix::lotka()`:
-#' the exponent `beta` and constant from a least-squares line on the
-#' log-log proportions, `r_squared`, and its two Kolmogorov-Smirnov
-#' comparisons (with `beta = 2`, and with the fitted exponent).
+#' `fit_lotka()` counts the authors who wrote 1, 2, 3 ... papers and fits
+#' Lotka's law to these counts. It answers how author productivity is
+#' spread: by Lotka's law the number of authors with \eqn{x} papers falls as
+#' \eqn{1 / x^\beta}, with \eqn{\beta} near 2, so that most authors write one
+#' paper and few write many.
 #'
-#' The second table adds `beta_mle`, the maximum-likelihood exponent of a
-#' discrete power law over all authors (Clauset, Shalizi and Newman, 2009),
-#' with a Wald interval. It weights every author equally, where the
-#' regression weights every productivity level equally, so it is the better
-#' estimate when a few very productive authors stretch the tail.
+#' Lotka's law (Lotka, 1926) is fitted in two ways. The first is that of
+#' `bibliometrix::lotka()`: a least-squares line of \eqn{\log_{10}} of the
+#' proportion of authors on \eqn{\log_{10} x}, one point per number of
+#' papers, whose slope gives `beta` (its absolute value) and whose intercept
+#' gives `constant` (\eqn{10^{intercept}}), with `r_squared`. The observed
+#' proportions are then compared with those of the law with \eqn{\beta = 2}
+#' and with the fitted \eqn{\beta}, by the two-sample Kolmogorov-Smirnov test
+#' of [stats::ks.test()] applied to the two vectors of proportions, as
+#' bibliometrix does. The second is `beta_mle`, the maximum-likelihood
+#' exponent of a discrete power law on the papers of every author,
+#' \eqn{p(x) = x^{-\beta} / \zeta(\beta)} for \eqn{x \ge 1} (Clauset et al.,
+#' 2009), found on the interval (1, 200), with a Wald interval from the
+#' curvature of the log-likelihood. The regression weights every number of
+#' papers equally and the likelihood weights every author equally, so the
+#' two exponents differ most when a few very productive authors stretch the
+#' tail.
 #'
-#' Authors are read as bibliometrix reads them here: a missing author list
-#' and an empty author count as one author each.
+#' Authors are split from `AU` at `sep` and trimmed, and every piece counts,
+#' as bibliometrix reads them here: all missing author lists together count
+#' as one author, and so do all empty names.
 #'
 #' @inheritParams frequencies
-#' @param conf_level Level of the interval of `beta_mle`. Default 0.95.
+#' @param conf_level The level of the interval of `beta_mle`: one number
+#'   between 0 and 1. Default 0.95.
 #'
 #' @section On an analysis:
 #' Given the result of [analysis()] in place of the papers, the function
@@ -2300,16 +2693,23 @@ distribution <- function(data, what = NULL, column = NULL, sep = ";", span = NUL
 #' argument that would change the count (`span`, `remove`, `sep` and the
 #' like) is then refused: it is set in [analysis()].
 #'
-#' @return A `scientometrics_result`, a list of data frames. `x$lotka`, one row per number
-#'   of papers:
-#'   `papers_written`, `authors`, `proportion`, `theoretical` (Lotka's law
-#'   with exponent 2) and `fitted` (with the regression exponent), the last
-#'   two summing to 1. A second table, `x$fit`, has
-#'   one row per statistic: `measure`, `value`, `conf_low`, `conf_high`.
+#' @return A `scientometrics_result` with two tables.
+#'   `get_results(x, "lotka")` has one row per number of papers written:
+#'   `papers_written`, `authors` (the authors who wrote that many),
+#'   `proportion` (their share of all authors), `theoretical` (the share
+#'   Lotka's law gives with \eqn{\beta = 2}) and `fitted` (the share it
+#'   gives with the regression \eqn{\beta}); `theoretical` and
+#'   `fitted` are rescaled to sum to 1 over the rows. `get_results(x, "fit")`
+#'   has one row per statistic, `measure`, `value`, `conf_low` and
+#'   `conf_high`: `beta`, `constant`, `r_squared`, `ks_beta2_statistic`,
+#'   `ks_beta2_p_value`, `ks_fitted_statistic`, `ks_fitted_p_value` and
+#'   `beta_mle`, the last with its interval.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data` or `conf_level`, a missing
-#' `AU`, or when every author has the same number of papers.
+#'   Raises `scientometrics_bad_input` when `data` is not a data frame, `AU`
+#'   is missing, `sep` is not one string, `conf_level` is not one number
+#'   between 0 and 1, or every author has the same number of papers. Warns
+#'   `scientometrics_no_converge` when the maximum-likelihood exponent does not
+#'   settle inside (1, 200); its interval is then `NA`.
 #'
 #' @references
 #' Lotka, A. J. (1926). The frequency distribution of scientific
@@ -2321,11 +2721,15 @@ distribution <- function(data, what = NULL, column = NULL, sep = ";", span = NUL
 #' \doi{10.1137/070710111}
 #'
 #' @examples
-#' papers <- data.frame(AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M", "KIM J;RAO P"))
+#' papers <- data.frame(
+#'   AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M", "KIM J;RAO P")
+#' )
+#' # KIM J wrote 4 papers, LEE A 2, and PARK S, CHO M and RAO P 1 each.
 #' law <- fit_lotka(papers)
 #' law
-#' law$fit
-#' @seealso [distribution()], [fit_bradford()]
+#' get_results(law, "fit")
+#' @seealso [distribution()] for the papers per author without a law,
+#'   [fit_bradford()] for the law of the sources.
 #' @export
 fit_lotka <- function(data, sep = ";", conf_level = 0.95, span = NULL) {
   if (inherits(data, "scientometrics_analysis")) return(.bb_taken(data, "lotka", NULL, match.call(), alone = "lotka"))
@@ -2388,16 +2792,31 @@ fit_lotka <- function(data, sep = ";", conf_level = 0.95, span = NULL) {
 
 # ---- fit_bradford -----------------------------------------------------------
 
-#' Bradford's law: the core sources
+#' Cut the sources into Bradford's zones and find the core
 #'
 #' @description
-#' Ranks the sources by papers and cuts them into Bradford's three zones,
-#' each holding about a third of the papers: zone 1 is the core. The table,
-#' the zones and the fit of the cumulative papers on the log of the rank are
-#' those of `bibliometrix::bradford()`, which reads `SO` as it is written.
-#' One case differs on purpose: when the core alone holds two thirds of the
-#' papers there is no zone 2, where bibliometrix 5.5.0 relabels the core as
-#' zone 2.
+#' `fit_bradford()` ranks the sources (journals, proceedings) by their papers
+#' and cuts them into Bradford's three zones, each holding about a third of
+#' the papers. It answers which sources form the core of a field (zone 1)
+#' and how fast the papers scatter over further sources: by Bradford's law
+#' the numbers of sources in the three zones grow as \eqn{1 : k : k^2}.
+#'
+#' The method is that of `bibliometrix::bradford()` (Bradford, 1934). The
+#' sources are ranked by papers, most first, ties in alphabetical order, and
+#' the papers are summed down the ranking. Zone 1 runs to the first source
+#' at which the running sum passes a third of all papers (a sum equal to a
+#' third does not end it), zone 2 to the first at which it passes two
+#' thirds, and zone 3 holds the rest. One case differs from bibliometrix
+#' 5.5.0 on purpose: when the core alone holds two thirds of the papers
+#' there is no zone 2, where bibliometrix relabels the core as zone 2. The
+#' multiplier \eqn{k} is the mean of the two ratios of sources between
+#' consecutive zones. The fit is a least-squares line of the running sum of
+#' papers on the natural log of the rank, and its fitted line, as shares of
+#' all papers, is compared with the observed running shares by the
+#' two-sample Kolmogorov-Smirnov test of [stats::ks.test()] applied to the
+#' two vectors, as bibliometrix does. A missing source is left out, and
+#' when `SO` is not all in capitals, names that differ only in capitals are
+#' one source, as in [frequencies()].
 #'
 #' @inheritParams frequencies
 #'
@@ -2407,31 +2826,34 @@ fit_lotka <- function(data, sep = ";", conf_level = 0.95, span = NULL) {
 #' argument that would change the count (`span`, `remove`, `sep` and the
 #' like) is then refused: it is set in [analysis()].
 #'
-#' @return A `scientometrics_result`, a list of data frames. `x$sources`, one row per
-#'   source: `source`, `rank`,
-#'   `papers`, `cumulative_papers` and `zone`. Two more tables:
-#'   `x$zones`, one row per zone (`zone`,
-#'   `sources`, `percent_sources`, `papers`, `percent_papers`), and
-#'   `x$fit`, one row per statistic (`measure`,
-#'   `value`): `intercept`, `slope`, `r_squared`, `multiplier` (Bradford's
-#'   `k`, the mean ratio of sources between consecutive zones; `NA` when a
-#'   zone is empty), `ks_statistic` and `ks_p_value`.
+#' @return A `scientometrics_result` with three tables.
+#'   `get_results(x, "sources")` has one row per source, in rank order:
+#'   `source`, `rank`, `papers`, `cumulative_papers` (the running sum) and
+#'   `zone` (`"Zone 1"`, `"Zone 2"` or `"Zone 3"`). `get_results(x, "zones")`
+#'   has one row per zone: `zone`, `sources`, `percent_sources`, `papers`
+#'   and `percent_papers`. `get_results(x, "fit")` has one row per statistic,
+#'   `measure` and `value`: `intercept`, `slope`, `r_squared`, `multiplier`
+#'   (Bradford's \eqn{k}; `NA` when a zone is empty), `ks_statistic` and
+#'   `ks_p_value`.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data`, a missing `SO`, or fewer
-#' than two sources.
+#'   Raises `scientometrics_bad_input` when `data` is not a data frame, `SO`
+#'   is missing, or there are fewer than two sources.
 #'
 #' @references
 #' Bradford, S. C. (1934). Sources of information on specific subjects.
-#' *Engineering*, 137, 85-86.
+#' *Engineering*, 137, 85-86. Reprinted in *Journal of Information Science*,
+#' 10(4), 176-180 (1985). \doi{10.1177/016555158501000407}
 #'
 #' @examples
 #' papers <- data.frame(SO = c(rep("JOURNAL A", 6), rep("JOURNAL B", 3),
 #'                             "JOURNAL C", "JOURNAL D", "JOURNAL E"))
+#' # 12 papers: JOURNAL A holds 6, past a third, so it alone is the core.
 #' core <- fit_bradford(papers)
 #' core
-#' core$zones
-#' @seealso [frequencies()], [concentration()], [fit_lotka()]
+#' get_results(core, "zones")
+#' @seealso [frequencies()] for the ranking of the sources,
+#'   [concentration()] for the shares of the top sources, [fit_lotka()] for
+#'   the law of the authors.
 #' @export
 fit_bradford <- function(data, span = NULL) {
   if (inherits(data, "scientometrics_analysis")) return(.bb_taken(data, "bradford", NULL, match.call(), alone = "bradford"))
@@ -2477,29 +2899,45 @@ fit_bradford <- function(data, span = NULL) {
 
 # ---- hindex -------------------------------------------------------------
 
-#' h-, g- and m-index of authors or sources
+#' Compute the h-, g-, m- and i10-index of each author or source
 #'
 #' @description
-#' The impact indices of every author or source in the corpus, from the
-#' citations of its papers there: the values of `bibliometrix::Hindex()`.
+#' `hindex()` gives the citation indices of every author or source in the
+#' corpus, from the citations of its papers in the data. It answers which
+#' authors or sources combine many papers with many citations, rather than
+#' a few highly cited papers or many uncited ones. The values are those of
+#' `bibliometrix::Hindex()`, with the fractional h-index and the i10-index
+#' added.
 #'
-#' * `h_index`: the largest h with h papers cited at least h times (Hirsch,
-#'   2005);
-#' * `g_index`: the largest g whose g most cited papers have at least g
-#'   squared citations together, g not above the number of papers (Egghe,
-#'   2006);
-#' * `m_index`: `h_index` over the years since the first paper, counted to
-#'   `current_year`.
+#' Each entry's papers are sorted by citations, most first; the \eqn{r}-th
+#' of them has \eqn{c_r} citations.
 #'
-#' Papers without a citation count are left out. Author names are read as
-#' bibliometrix reads them here (commas and repeated spaces made one space).
-#' Unlike bibliometrix, an author or source whose papers have no citations
-#' is kept, with an index of 0, and a missing name is not an entry.
+#' * `h_index`: the largest \eqn{h} with \eqn{c_h \ge h}, that is \eqn{h}
+#'   papers cited at least \eqn{h} times each (Hirsch, 2005).
+#' * `g_index`: the largest \eqn{g} whose \eqn{g} most cited papers have at
+#'   least \eqn{g^2} citations together, \eqn{\sum_{r \le g} c_r \ge g^2},
+#'   with \eqn{g} not above the number of papers (Egghe, 2006).
+#' * `m_index`: \eqn{h} divided by the years from the first paper to
+#'   `current_year`, both counted (Hirsch, 2005): `h_index / (current_year -
+#'   first_year + 1)`.
+#' * `h_frac`, for authors: the h-index of the citations of each paper
+#'   divided by its number of authors (Koltun & Hafner, 2021).
+#' * `i10_index`: the number of papers with ten citations or more.
+#'
+#' Papers without a citation count are left out, without a message. Author
+#' names are read as bibliometrix reads them here (commas and repeated
+#' spaces made one space). Unlike bibliometrix, an author or source whose
+#' papers have no citations is kept, with an index of 0, and a missing name
+#' is not an entry. All indices count the papers in the data: on an export
+#' about one topic they are indices within the topic, not of a career, and
+#' `m_index` counts from the first paper in the data.
 #'
 #' @inheritParams frequencies
-#' @param what `"authors"` (default) or `"sources"`.
-#' @param current_year The year the m-index is counted to. Default: this
-#'   year, as bibliometrix does.
+#' @param what `"authors"` (default, column `AU`) or `"sources"` (column
+#'   `SO`).
+#' @param current_year The year the m-index is counted to: one whole number.
+#'   Default: the current year, as bibliometrix does. Set it to make the
+#'   result reproducible.
 #'
 #' @param remove Values left out of the count: the search terms of the study
 #'   (`learning analytics` in a study of learning analytics) or words too
@@ -2510,8 +2948,9 @@ fit_bradford <- function(data, span = NULL) {
 #'   nothing.
 #' @param gender For authors. `"female"` or `"male"`: the table of the women
 #'   or the men alone. `"compared"`: the table of all with a `gender`
-#'   column, and a further table `x$gender` that sets women, men and the
-#'   authors left unassigned side by side: `authors`, `papers_per_author`,
+#'   column, and a further table, `get_results(x, "gender")`, that sets women,
+#'   men and the authors left unassigned side by side, over all authors and
+#'   not only the first `n`: `authors`, `papers_per_author`,
 #'   `citations_per_author`, `citations_per_paper`, and the mean and
 #'   median of `h_index` and `h_frac`. The genders are read from the
 #'   `gender` of the data, which [infer_gender()] adds. Default `NULL`.
@@ -2520,10 +2959,12 @@ fit_bradford <- function(data, span = NULL) {
 #'   on the papers with two authors or more where the author stands there.
 #'   `"sole"`: on the papers the author wrote alone. `"lead"`: as the first
 #'   or the only author. `"compared"`: the indices on all papers, with a
-#'   further table `x$position` that gives, for each author shown and each
-#'   of the four places, `papers`, `citations`, `h_index`, `h_frac`,
-#'   `i10_index` and the share of the author's papers and citations that
-#'   come from that place. The indices of all papers are the same for every
+#'   further table, `get_results(x, "position")`, that gives, for each author
+#'   shown and each of the four places (`"first"`, `"last"`, `"middle"`,
+#'   `"sole"`) the author holds, `papers`, `citations`, `h_index`, `h_frac`,
+#'   `i10_index`, `percent_papers` and `percent_citations` (the share of the
+#'   author's papers and citations that come from that place; `NA` for an
+#'   author without citations). The indices of all papers are the same for every
 #'   author of a paper, whoever led it; this argument is how to tell them
 #'   apart. In a field that lists authors alphabetically the place says
 #'   nothing ([author_order()]). Default `NULL`: all papers.
@@ -2533,21 +2974,21 @@ fit_bradford <- function(data, span = NULL) {
 #' argument that would change the count (`span`, `remove`, `sep` and the
 #' like) is then refused: it is set in [analysis()].
 #'
-#' @return A `scientometrics_result`, a list of data frames. `x$hindex`, one row per author
-#'   or source, highest
-#'   `h_index` first (then `g_index`, citations, name): `name`, `h_index`,
-#'   for authors `h_frac`, then `g_index`, `m_index`, `i10_index`,
-#'   `citations`, `papers` and `first_year`. `h_frac` is the h-index of the
-#'   citations of each paper divided by its number of authors (Koltun and
-#'   Hafner, 2021): the largest `h` such that `h` papers have at least `h`
-#'   citations per author. `i10_index` is the number of papers with ten
-#'   citations or more. All of them count the papers in the data: on an
-#'   export about one topic they are indices within the topic, not of a
-#'   career, and `m_index` counts from the first paper in the data.
+#' @return A `scientometrics_result`. `get_results(x, "hindex")` has one row
+#'   per author or source, the first `n`, highest `h_index` first (then
+#'   `g_index`, `citations`, `name`): `name`, `h_index`, for authors
+#'   `h_frac`, then `g_index`, `m_index`, `i10_index`, `citations` (the sum
+#'   over the entry's papers), `papers` and `first_year` (`NA`, and so
+#'   `m_index`, when a paper of the entry has no year). With `gender =
+#'   "compared"` it has a further column `gender` and a table `"gender"`;
+#'   with `position = "compared"` a table `"position"` (see the arguments).
+#'   With `every`, the tables are stacked under a first column `period`.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data`, `n` or `current_year`, or
-#' when `TC`, `PY` or the name column is absent.
+#'   Raises `scientometrics_bad_input` when `data` is not a data frame, `TC`,
+#'   `PY` or the name column is missing, `n` or `current_year` is not a whole
+#'   number, `sep` is not one string, `gender` or `position` is given for
+#'   sources or is not one of its values, `gender` is given and the data has
+#'   no `gender` column, or no author holds the `position` asked for.
 #'
 #' @references
 #' Hirsch, J. E. (2005). An index to quantify an individual's scientific
@@ -2568,9 +3009,14 @@ fit_bradford <- function(data, span = NULL) {
 #'   TC = c(10, 3, 5, 0),
 #'   PY = c(2020, 2021, 2021, 2022)
 #' )
+#' # KIM J: papers cited 10, 5 and 3 times, so h = 3; first paper in 2020.
 #' hindex(papers, current_year = 2026)
 #' hindex(papers, what = "sources", current_year = 2026)
-#' @seealso [cited()], [frequencies()]
+#' # The indices of each author on the papers they wrote as first author.
+#' hindex(papers, position = "first", current_year = 2026)
+#' @seealso [cited()] for the most cited papers, [frequencies()] for the
+#'   papers per author or source, [author_order()] for whether author order
+#'   carries meaning in the field.
 #' @export
 hindex <- function(data, what = c("authors", "sources"), n = 20, sep = ";",
                           current_year = as.numeric(format(Sys.Date(), "%Y")), span = NULL, every = NULL,
@@ -2673,30 +3119,40 @@ hindex <- function(data, what = c("authors", "sources"), n = 20, sep = ";",
 
 # ---- collaboration ------------------------------------------------------
 
-#' Collaboration among authors, in all and by year
+#' Measure co-authorship in the whole corpus and in each year
 #'
 #' @description
-#' The standard indicators of co-authorship, for the whole corpus and for
-#' each year:
+#' `collaboration()` computes the standard indicators of co-authorship, for
+#' the whole corpus and for each publication year. It answers how much of
+#' the field's work is written in teams, how large the teams are, and
+#' whether either changes over the years.
 #'
-#' * `authors_per_paper`: mean authors per paper (bibliometrix's "Co-Authors
-#'   per Doc");
-#' * `degree_of_collaboration`: multi-authored papers over all papers
-#'   (Subramanyam, 1983);
-#' * `collaboration_index`: authors of multi-authored papers over
-#'   multi-authored papers, as bibliometrix's `summary()` computes it;
-#' * `collaboration_coefficient`: `1 - mean(1 / authors)`, 0 when every
-#'   paper has one author and nearer 1 the more authors share each paper
-#'   (Ajiferuke, Burell and Tague, 1988), and `modified_coefficient`, the
-#'   same times `authors / (authors - 1)`, with `authors` the distinct
-#'   authors of the period, so that it is 1 when every author is on every
-#'   paper (Savanur and Srikanth, 2010).
+#' With \eqn{N} papers that have at least one author, \eqn{N_s} of them
+#' single-authored and \eqn{N_m = N - N_s} multi-authored, \eqn{a_i} the
+#' authors of paper \eqn{i} and \eqn{A} the distinct authors of the period:
 #'
-#' Authors are counted as [frequencies()] counts them.
+#' * `authors_per_paper`: the mean of \eqn{a_i} (bibliometrix's
+#'   "Co-Authors per Doc").
+#' * `degree_of_collaboration`: \eqn{N_m / N}, the share of multi-authored
+#'   papers (Subramanyam, 1983).
+#' * `collaboration_index`: \eqn{(A - A_s) / N_m}, with \eqn{A_s} the
+#'   distinct authors of the single-authored papers, as bibliometrix's
+#'   `summary()` computes it. An author who wrote both kinds of paper is
+#'   not counted in \eqn{A - A_s}. `NA` without multi-authored papers.
+#' * `collaboration_coefficient`: \eqn{1 - \sum_i (1 / a_i) / N}, 0
+#'   when every paper has one author and nearer 1 the more authors share
+#'   each paper (Ajiferuke, Burell & Tague, 1988).
+#' * `modified_coefficient`: the same times \eqn{A / (A - 1)}, so that it is
+#'   1 when every author is on every paper (Savanur & Srikanth, 2010). `NA`
+#'   with a single author.
+#'
+#' Authors are split from `AU` as [frequencies()] splits them. A paper
+#' without authors is left out, and a message says how many.
 #'
 #' @inheritParams frequencies
-#' @param year The publication-year column. Default `"PY"`; with `NULL`, or
-#'   when `data` has no such column, only the row for the whole corpus.
+#' @param year The publication-year column, by name. Default `"PY"`. With
+#'   `NULL`, or when `data` has no such column, the table has only the row
+#'   for the whole corpus.
 #'
 #' @section On an analysis:
 #' Given the result of [analysis()] in place of the papers, the function
@@ -2704,16 +3160,15 @@ hindex <- function(data, what = c("authors", "sources"), n = 20, sep = ";",
 #' argument that would change the count (`span`, `remove`, `sep` and the
 #' like) is then refused: it is set in [analysis()].
 #'
-#' @return A `scientometrics_result`, a list of data frames. `x$collaboration`, one row for
-#'   `"all"` and one per year:
-#'   `period`, `papers` (with at least one author), `single_authored`,
-#'   `multi_authored`, `authors`, `authors_per_paper`,
-#'   `degree_of_collaboration`, `collaboration_index`,
+#' @return A `scientometrics_result`. `get_results(x, "collaboration")` has
+#'   one row for the whole corpus (`period` `"all"`) and then one per year
+#'   with papers, in order: `period`, `papers` (with at least one author),
+#'   `single_authored`, `multi_authored`, `authors` (distinct),
+#'   `authors_per_paper`, `degree_of_collaboration`, `collaboration_index`,
 #'   `collaboration_coefficient` and `modified_coefficient`.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data` or a missing `AU`. A message
-#' counts the papers without authors, which are left out.
+#'   Raises `scientometrics_bad_input` when `data` is not a data frame, `AU`
+#'   is missing or `sep` is not one string.
 #'
 #' @references
 #' Subramanyam, K. (1983). Bibliometric studies of research collaboration:
@@ -2733,8 +3188,10 @@ hindex <- function(data, what = c("authors", "sources"), n = 20, sep = ";",
 #'   AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M"),
 #'   PY = c(2020, 2020, 2021, 2021)
 #' )
+#' # Two of the four papers have more than one author: a degree of 0.5.
 #' collaboration(papers)
-#' @seealso [describe()], [dominance_factor()]
+#' @seealso [describe()] for the corpus in figures, [dominance_factor()] for
+#'   the authors who lead the multi-authored papers.
 #' @export
 collaboration <- function(data, year = "PY", sep = ";", span = NULL) {
   if (inherits(data, "scientometrics_analysis")) return(.bb_taken(data, "collaboration", NULL, match.call(), alone = "collaboration"))
@@ -2800,31 +3257,46 @@ collaboration <- function(data, year = "PY", sep = ";", span = NULL) {
   c(value = mean(change), low = mean(change) - reach, high = mean(change) + reach, changes = length(change))
 }
 
-#' The growth of the annual production
+#' Estimate the annual growth rate and doubling time of the production
 #'
 #' @description
-#' Fits exponential growth to the papers per year and gives the yearly
-#' growth rate and the doubling time with confidence intervals. The model is
-#' a Poisson regression of the count on the year with the dispersion
-#' estimated (quasi-Poisson), so a year without papers needs no special
-#' treatment and the intervals widen when the counts scatter more than a
-#' Poisson count would. Two simpler rates stand beside it:
+#' `growth()` fits exponential growth to the papers per year and gives the
+#' annual growth rate and the doubling time, with confidence intervals. It
+#' answers how fast a literature grows: by what percent the papers of a year
+#' exceed those of the year before, and in how many years the annual output
+#' doubles. These are the usual measures of the growth of a literature
+#' (Bornmann & Mutz, 2015).
+#'
+#' The papers of every year from the first to the last, years without
+#' papers counted as 0, are regressed on the year with a log link,
+#' \eqn{\log E(n_t) = a + b t}, and the dispersion is estimated
+#' (quasi-Poisson; Wedderburn, 1974; McCullagh & Nelder, 1989), so a year
+#' without papers needs no special treatment and the intervals widen when
+#' the counts scatter more than a Poisson count would. The growth rate is
+#' \eqn{100 (e^b - 1)} percent a year and the doubling time
+#' \eqn{\log 2 / b} years (`Inf` when \eqn{b \le 0}). Their intervals are
+#' those of \eqn{b \pm t_{T-2} \, se(b)}, with \eqn{T} the years, carried
+#' through the same formulas. Two simpler rates stand beside it:
 #'
 #' * `cagr_percent`: the compound annual growth rate of bibliometrix's
-#'   `summary()`, from the first and the last year alone;
-#' * `average_growth_percent`: the average annual growth rate, the mean of
-#'   the year-to-year percentage changes, over every pair of consecutive
-#'   years whose first year has papers, with the t interval of that mean. A
-#'   few papers in the early years make single changes very large, and the
-#'   mean with them: read it beside the other two.
+#'   `summary()`, from the first and the last year with papers alone,
+#'   \eqn{100 ((n_{last} / n_{first})^{1 / (last - first)} - 1)}, rounded to
+#'   two decimals.
+#' * `average_growth_percent`: the mean of the year-to-year changes
+#'   \eqn{100 (n_t / n_{t-1} - 1)}, over every pair of consecutive years
+#'   whose first year has papers, with the t interval of that mean. A few
+#'   papers in the early years make single changes very large, and the mean
+#'   with them: read it beside the other two.
 #'
 #' The last year of a corpus is often incomplete and pulls the rate down:
 #' compare the result with `drop_last = TRUE`.
 #'
 #' @inheritParams frequencies
-#' @param year The publication-year column. Default `"PY"`.
-#' @param drop_last Leave the last year out of the fit? Default `FALSE`.
-#' @param conf_level Level of the intervals. Default 0.95.
+#' @param year The publication-year column, by name. Default `"PY"`.
+#' @param drop_last `TRUE` leaves the last year out of every measure; `FALSE`
+#'   (default) keeps it.
+#' @param conf_level The level of the intervals: one number between 0 and 1.
+#'   Default 0.95.
 #'
 #' @section On an analysis:
 #' Given the result of [analysis()] in place of the papers, the function
@@ -2832,24 +3304,44 @@ collaboration <- function(data, year = "PY", sep = ";", span = NULL) {
 #' argument that would change the count (`span`, `remove`, `sep` and the
 #' like) is then refused: it is set in [analysis()].
 #'
-#' @return A `scientometrics_result`, a list of data frames. `x$growth`, one row per measure:
-#'   `measure`, `value`, `conf_low`, `conf_high` and `note` (what the measure is and what it rests on).
-#'   The measures, the fitted ones first: `years`, `papers`, `growth_percent_per_year`,
-#'   `doubling_time_years` (an interval reaching `Inf` when no growth cannot be ruled out),
-#'   `cagr_percent`, `average_growth_percent` and `dispersion`. A second table, `x$fitted`, has
-#'   one row per year: `year`, `papers`, `fitted`.
+#' @return A `scientometrics_result` with two tables.
+#'   `get_results(x, "growth")` has one row per measure: `measure`, `value`,
+#'   `conf_low`, `conf_high` and `note` (what the measure is and what it
+#'   rests on). The measures are `years` (in the fit), `papers`,
+#'   `growth_percent_per_year`, `doubling_time_years` (an interval reaching
+#'   `Inf` when no growth cannot be ruled out), `cagr_percent`,
+#'   `average_growth_percent` and `dispersion` (1 for Poisson scatter).
+#'   `get_results(x, "fitted")` has one row per year: `year`, `papers` and
+#'   `fitted` (the papers the model gives).
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data`, a missing year column or
-#' fewer than three years. Warns `scientometrics_no_converge` when the regression
-#' does not converge.
+#'   Raises `scientometrics_bad_input` when `data` is not a data frame, the
+#'   year column is missing or holds no year, `drop_last` is not `TRUE` or
+#'   `FALSE`, `conf_level` is not one number between 0 and 1, or the fit
+#'   would cover fewer than three years. Warns `scientometrics_no_converge`
+#'   when the regression does not converge.
+#'
+#' @references
+#' Bornmann, L., & Mutz, R. (2015). Growth rates of modern science: A
+#' bibliometric analysis based on the number of publications and cited
+#' references. *Journal of the Association for Information Science and
+#' Technology*, 66(11), 2215-2222. \doi{10.1002/asi.23329}
+#'
+#' McCullagh, P., & Nelder, J. A. (1989). *Generalized linear models* (2nd
+#' ed.). Chapman and Hall. \doi{10.1007/978-1-4899-3242-6}
+#'
+#' Wedderburn, R. W. M. (1974). Quasi-likelihood functions, generalized
+#' linear models, and the Gauss-Newton method. *Biometrika*, 61(3),
+#' 439-447. \doi{10.1093/biomet/61.3.439}
 #'
 #' @examples
 #' papers <- data.frame(PY = rep(2015:2024, times = c(2, 3, 3, 5, 6, 8, 11, 13, 18, 22)))
 #' grown <- growth(papers)
 #' grown
-#' grown$fitted
-#' @seealso [trends()], [describe()]
+#' get_results(grown, "fitted")
+#' # Without the last year, which may be incomplete.
+#' growth(papers, drop_last = TRUE)
+#' @seealso [trends()] for the papers per year, [describe()] for the corpus
+#'   in figures.
 #' @export
 growth <- function(data, year = "PY", drop_last = FALSE, conf_level = 0.95, span = NULL) {
   if (inherits(data, "scientometrics_analysis")) return(.bb_taken(data, "growth", NULL, match.call(), alone = "growth"))
@@ -2903,32 +3395,52 @@ growth <- function(data, year = "PY", drop_last = FALSE, conf_level = 0.95, span
 
 # ---- analysis(): everything at once ------------------------------------------------
 
-#' Describe a corpus: every descriptive table in one call
+#' Run every descriptive table of a corpus in one call
 #'
 #' @description
-#' Runs the descriptive verbs on a bibliometrix data frame and returns their
-#' tables together: the main information, the annual production and its
-#' growth, collaboration, the most cited papers, countries, Lotka's and
-#' Bradford's laws, h-indices, and for each field (sources, authors,
-#' institutions, countries, keywords, Keywords Plus, document types) its
-#' ranking, thresholds, concentration, distribution and trend. A table
-#' whose columns `data` lacks is left out, and a message says which.
+#' `analysis()` runs the descriptive verbs of the package on a bibliometrix
+#' data frame and keeps their tables together in one object: the main
+#' information, the annual production and its growth, collaboration, the
+#' most cited papers, countries, Lotka's and Bradford's laws, h-indices, and
+#' for each field (sources, authors, institutions, countries, keywords,
+#' Keywords Plus, document types) its ranking, thresholds, concentration,
+#' distribution and trend. It answers what a corpus looks like in one pass,
+#' and each table is then taken from it by name or by the verb that makes
+#' it.
 #'
-#' Each field is read once and its tables are built from that reading; with
-#' `cores` above 1 the fields are worked on side by side.
+#' Each field is split once and its tables are built from that one count;
+#' each table is the one its own verb returns with the same arguments. A
+#' table whose columns `data` lacks is left out, and a message says which;
+#' any other failure stops the run. With `cores` above 1 the tables are
+#' made in forked processes ([parallel::mclapply()]); the result does not
+#' depend on `cores`.
 #'
 #' @inheritParams frequencies
 #' @inheritParams thresholds
 #' @inheritParams concentration
 #' @inheritParams describe
-#' @param what The fields to describe. Default `NULL`: every field of
-#'   [frequencies()] whose column `data` has.
+#' @param what For `analysis()`, the fields to describe, among those of
+#'   [frequencies()]. Default `NULL`: every field whose column `data` has.
+#'   For `as.data.frame()`, the name of one table, as `summary(x)` lists it
+#'   in its column `table` (`"frequencies_authors"`, `"lotka"`); default
+#'   `"describe"`. For `summary()`, one part of the analysis (`"corpus"`,
+#'   `"citations"` or a field such as `"authors"`), which may be written
+#'   without quotes; default `NULL`, the list of all tables. For `plot()`,
+#'   the name of one table to draw; default `NULL`, a figure for each part.
 #' @param n Rows in each ranking. Default 20.
-#' @param cores Processes to work on the fields with. Default 1. The result
-#'   does not depend on it. Windows runs on one.
-#' @param x,object A `scientometrics_analysis` object.
+#' @param current_year The year ages, citations per year and the m-index
+#'   are counted to: one whole number. Default: the current year. Set it to
+#'   make the result reproducible.
+#' @param every Add two kinds of table by period of this many years (`10`
+#'   for decades): the description of the corpus ([describe()]) and the
+#'   ranking of each field ([frequencies()]), for each period. Default
+#'   `NULL`: no tables by period.
+#' @param cores The number of processes the tables are made in: one whole
+#'   number. Default 1. Windows runs on one.
+#' @param x,object A `scientometrics_analysis`.
 #' @param row.names,optional Unused; present for the generic.
-#' @param ... Unused.
+#' @param ... For `print()` and `plot()`, passed to the print or plot method
+#'   of each table; otherwise unused.
 #'
 #' @param remove Values left out of the count: the search terms of the study
 #'   (`learning analytics` in a study of learning analytics) or words too
@@ -2937,19 +3449,30 @@ growth <- function(data, year = "PY", drop_last = FALSE, conf_level = 0.95, span
 #'   part of one; capitals and spacing are overlooked. The data is not
 #'   changed, and a message counts what was left out. Default `NULL`:
 #'   nothing.
-#' @return A `scientometrics_analysis`: the tables, each as its own function
-#'   returns it. Printing it shows the corpus, the most cited papers and one
-#'   table for each field; `print(x, detailed = TRUE)` shows every table.
-#'   `summary(x, "authors")` gives every table about one part (`"corpus"`,
-#'   `"citations"` or a field) as a set of tidy tables, and `summary(x)`
-#'   lists all the tables, one row each. A table is also taken from it by the
-#'   function that makes it: `frequencies(x, "keywords")`,
-#'   `trends(x, "keywords")`, `growth(x)`. `plot(x)` draws every figure.
+#' @return `analysis()` returns a `scientometrics_analysis`, made of parts:
+#'   `"corpus"`, `"citations"` and one per field described. Each table is
+#'   the `scientometrics_result` its own verb returns, and the verb takes it
+#'   back from the analysis without computing it again:
+#'   `frequencies(x, "keywords")`, `trends(x, "keywords")`, `growth(x)`.
+#'   `get_results(x)` gives every table as one named list of data frames,
+#'   and `get_results(x, "lotka_fit")` one of them.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data` or argument, or a `what`
-#' that is not a field. Warns `scientometrics_serial` when `cores` is above 1 on
-#' Windows.
+#'   `summary(x)` returns a data frame with one row per table: `part`,
+#'   `table` (its name), `result` (its kind), `what`, `rows` and `title`.
+#'   `summary(x, "authors")` returns the tables of that part, a
+#'   `scientometrics_tables`. `as.data.frame(x, what = )` returns the main
+#'   data frame of one table. `print(x)` returns `x`, invisibly. `plot(x)`
+#'   draws the figures and returns them, invisibly, as a named list of
+#'   `ggplot` objects; a message names the tables that have no figure.
+#'   `plot(x, what = )` returns the `ggplot` of one table.
+#'
+#'   Raises `scientometrics_bad_input` when `data` is not a data frame, `what`
+#'   is not a field, `n`, `cores` or `current_year` is not a whole number,
+#'   `min_papers`, `top`, `references` or `every` is not valid, or, for the
+#'   methods, `what` names no table or part of `x` or `detailed` is not
+#'   `TRUE` or `FALSE`. Raises `scientometrics_parallel_failed` when a
+#'   process fails or returns nothing. Warns `scientometrics_serial` when
+#'   `cores` is above 1 on Windows.
 #'
 #' @examples
 #' papers <- data.frame(
@@ -2959,19 +3482,23 @@ growth <- function(data, year = "PY", drop_last = FALSE, conf_level = 0.95, span
 #'   TC = c(10, 0, 5, 2, 1),
 #'   DE = c("CHATBOT; LEARNING", "CHATBOT", NA, "LEARNING; TUTORING", "CHATBOT")
 #' )
-#' all <- analysis(papers, current_year = 2026)
-#' all
-#' summary(all)
-#' frequencies(all)
-#' frequencies(all, "keywords", n = 10)
-#' trends(all, "authors")
-#' growth(all)
-#' plot(frequencies(all, "authors"))
+#' report <- analysis(papers, current_year = 2026)
+#' report
+#' summary(report)
+#' as.data.frame(report, what = "lotka")
+#' summary(report, "authors")
+#' frequencies(report)
+#' frequencies(report, "keywords", n = 10)
+#' trends(report, "authors")
+#' growth(report)
+#' authors <- frequencies(report, "authors")
+#' plot(authors)
 #' @seealso [describe()], [frequencies()], [thresholds()],
 #'   [concentration()], [distribution()], [trends()],
 #'   [growth()], [collaboration()], [fit_lotka()],
 #'   [fit_bradford()], [hindex()], [cited()],
-#'   [countries()], [dominance_factor()]
+#'   [countries()], [dominance_factor()], [save_figures()] to write every
+#'   figure of the analysis to a folder.
 #' @export
 analysis <- function(data, what = NULL, n = 20, min_papers = c(1, 2, 5, 10, 20, 50, 100), top = c(0.01, 0.05, 0.10),
                    current_year = as.numeric(format(Sys.Date(), "%Y")), references = TRUE, cores = 1, sep = ";",
@@ -3175,13 +3702,11 @@ summary.scientometrics_analysis <- function(object, what = NULL, ...) {
 }
 
 #' @rdname analysis
-#' @param x,object A `scientometrics_analysis`.
-#' @param what For `plot()`, one table by its name; `plot()` without it draws every figure.
-#'   For `summary()`, a part of the analysis: `"corpus"`, `"citations"` or a field such as `"authors"`; it may be
-#'   written without quotes.
-#' @param detailed `TRUE` prints every table, or draws every figure. Default `FALSE`: one for each part. In print,
-#'   the corpus, the most cited papers and each field described; in plot, the papers per year, the most cited papers
-#'   and the entries of each field.
+#' @param detailed For `print()` and `plot()`: `TRUE` prints every table, or
+#'   draws every figure. Default `FALSE`: one for each part. In print, the
+#'   first table of each part (the corpus, the most cited papers, each field
+#'   described); in plot, the papers per year, the most cited papers and the
+#'   first table of each field.
 #' @export
 print.scientometrics_analysis <- function(x, detailed = FALSE, ...) {
   if (!(isTRUE(detailed) || isFALSE(detailed))) .bad_input("`detailed` must be TRUE or FALSE")
@@ -3226,49 +3751,73 @@ plot.scientometrics_analysis <- function(x, what = NULL, detailed = FALSE, ...) 
 
 # ---- figures for print ---------------------------------------------------------
 
-#' Save bibliometric figures for print
+#' Write figures to files sized for a printed page
 #'
 #' @description
-#' Writes the figure of a the describing verbs result, or every figure of a
-#' [analysis()] report, sized for a printed page: the width in millimetres,
-#' text that reads at that width, and no title unless asked (the caption
-#' belongs to the book). PDF and SVG are vector formats and stay sharp at any
-#' size.
+#' `save_figures()` writes the figure of one result of a describing verb, or
+#' every figure of an [analysis()], to files sized for a printed page. It
+#' answers how to put the package's figures into a manuscript or a book
+#' without resizing them by hand: the width is given in millimetres, every
+#' piece of text has one size that reads at that width, and no figure has a
+#' title, since the caption says what it shows.
 #'
-#' @param x A `scientometrics_result` result or a `scientometrics_analysis`.
+#' Each figure is the one `plot()` draws ([plot.scientometrics_result()]),
+#' with lines and points drawn at half their screen width and all text set
+#' to `text_size` points. PDF and SVG are vector formats and stay sharp at
+#' any size. PDF files are written with the system's device that can draw
+#' letters outside Latin-1 (the Quartz device on macOS, Cairo elsewhere when
+#' it is available).
+#'
+#' @param x A `scientometrics_result`, the result of a describing verb, or a
+#'   `scientometrics_analysis`, the result of [analysis()].
 #' @param path For one result, the file to write; its extension gives the
-#'   format (`.pdf`, `.svg`, `.png` or `.tiff`). For a report, the folder to
-#'   write to (created if missing); the files are named by table and numbered.
-#' @param type,measure The figure of a [trends()] result, as in
-#'   [plot.scientometrics_result()]. Not used for a report.
-#' @param width Width of the figure in millimetres. Default 160.
-#' @param height Height in millimetres. Default `NULL`: 0.62 of the width, or
-#'   0.95 of it for a figure of several panels.
-#' @param format The format of a report's files: `"pdf"` (default), `"svg"`,
-#'   `"png"` or `"tiff"`. Not used for one result.
-#' @param dpi Resolution of `"png"` and `"tiff"`. Default 600.
-#' @param text_size The size of every piece of text in the figure, in points.
-#'   Default 9. A figure has no title: the caption says what it shows.
-#' @param case How names read in the figure, as in [plot.scientometrics_result()].
+#'   format (`.pdf`, `.svg`, `.png` or `.tiff`). For an analysis, the folder
+#'   to write to, created if missing; each file is named by its number and
+#'   its table, such as `05_frequencies_sources.pdf`.
+#' @param type,measure The figure of one result, as in
+#'   [plot.scientometrics_result()]. Default `NULL`: the result's own figure.
+#'   Not used for an analysis.
+#' @param width Width of the figure in millimetres: one positive number.
+#'   Default 160.
+#' @param height Height in millimetres: one positive number. Default `NULL`:
+#'   0.62 of the width, or 0.95 of it for a figure of several panels.
+#' @param format The format of an analysis's files: `"pdf"` (default),
+#'   `"svg"` (needs svglite), `"png"` or `"tiff"`. Not used for one result,
+#'   whose format comes from `path`.
+#' @param dpi Resolution of `"png"` and `"tiff"`, in dots per inch: one
+#'   positive number. Default 600.
+#' @param text_size The size of every piece of text in the figure, in points:
+#'   one positive number. Default 9.
+#' @param case How names read in the figure, as in
+#'   [plot.scientometrics_result()]: `"title"` (default) or `"asis"`.
 #'
-#' @return A data frame, one row per figure: `figure` (the table), `file`
-#'   (`NA` when the table has no figure), `width_mm`, `height_mm` and `note`
-#'   (why a figure was not written, or `NA`).
+#' @return A data frame, one row per figure: `figure` (for one result, its
+#'   kind, such as `"top"`; for an analysis, the name of the table), `file`
+#'   (the path written, or `NA` when the table has no figure), `width_mm`,
+#'   `height_mm` and `note` (why a figure was not written, or `NA`). The
+#'   files are written as a side effect.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `x`, `path`, extension, size or
-#' `format`, for a single result that cannot be drawn, and for `"svg"`
-#' without the svglite package.
+#'   Raises `scientometrics_bad_input` when `x` is neither kind of result,
+#'   `path` is not one string or has another extension, `width`, `height`,
+#'   `dpi` or `text_size` is not one positive number, `type` or `measure` is
+#'   given for an analysis, the folder cannot be created, one result cannot
+#'   be drawn, or `"svg"` is asked for without the svglite package. For an
+#'   analysis, a table that cannot be drawn is not an error: its row has a
+#'   `note`.
 #'
 #' @examples
 #' papers <- data.frame(
 #'   SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A"),
 #'   PY = c(2020, 2020, 2021, 2022)
 #' )
-#' save_figures(frequencies(papers, what = "sources"), tempfile(fileext = ".pdf"))
-#' save_figures(trends(papers, what = "sources", n = 2), tempfile(fileext = ".pdf"),
-#'             type = "highlight", measure = "papers")
-#' @seealso [analysis()], [plot.scientometrics_result()]
+#' top <- frequencies(papers, what = "sources")
+#' save_figures(top, tempfile(fileext = ".pdf"))
+#' rising <- trends(papers, what = "sources", n = 2)
+#' save_figures(rising, tempfile(fileext = ".pdf"), type = "highlight", measure = "papers")
+#' save_figures(top, tempfile(fileext = ".png"), width = 80, dpi = 300)
+#' @seealso [analysis()] for every figure of a corpus,
+#'   [plot.scientometrics_result()] for the figures on screen,
+#'   [export_table()] for the tables.
 #' @export
 save_figures <- function(x, path, type = NULL, measure = NULL, width = 160, height = NULL,
                         format = c("pdf", "svg", "png", "tiff"), dpi = 600, text_size = 9,
@@ -3461,20 +4010,26 @@ plot.scientometrics_result <- function(x, type = NULL, measure = NULL, case = c(
   structure(figures, class = "scientometrics_figures")
 }
 
-#' Print several figures
+#' Draw a set of figures one after the other
 #'
-#' `plot(x, combined = FALSE)` of a [field_status()] or [keyword_status()]
-#' result gives one figure per section. Printing draws them one after the
-#' other.
+#' `print()` of a `scientometrics_figures` draws each of its figures in turn
+#' on the current graphics device. Such a set is what
+#' `plot(x, combined = FALSE)` returns for a [field_status()],
+#' [keyword_status()] or [author_status()] result: one `ggplot` per section
+#' of indicators, in place of one figure with a panel for every indicator.
 #'
-#' @param x The figures: a list of `ggplot` objects named by their section.
+#' @param x A `scientometrics_figures`: a list of `ggplot` objects named by
+#'   their section.
 #' @param ... Unused.
-#' @return `x`, invisibly.
+#' @return `x`, invisibly. The figures are drawn as a side effect.
 #' @examples
 #' papers <- data.frame(year = rep(2012:2021, each = 6), authors = "A; B",
 #'                      keywords = rep(c("a; b", "b; c", "c; d"), 20))
-#' figures <- plot(field_status(papers, references = FALSE), combined = FALSE)
+#' status <- field_status(papers, references = FALSE)
+#' figures <- plot(status, combined = FALSE)
 #' names(figures)
+#' figures
+#' @seealso [plot.scientometrics_result()], [field_status()]
 #' @export
 print.scientometrics_figures <- function(x, ...) {
   lapply(unclass(x), print)

@@ -2,32 +2,41 @@
 % Please edit documentation in R/read_scopus.R
 \name{duplicates}
 \alias{duplicates}
-\title{Records that may be one paper twice}
+\title{List the records that may be one paper twice}
 \usage{
 duplicates(data)
 }
 \arguments{
-\item{data}{A bibliography (\code{\link[=as_tidy]{as_tidy()}}, \code{\link[=read_data]{read_data()}}).}
+\item{data}{A bibliography (\code{\link[=as_tidy]{as_tidy()}}, \code{\link[=read_data]{read_data()}}) or a bibliometrix
+data frame, with \code{doi}, \code{title} or both.}
 }
 \value{
-A data frame, one row per pair: \code{id} and \code{other_id}, \code{by} (\code{"doi"}
-or \code{"title and year"}), \code{title} and \code{other_title}, \code{same_title},
-\code{same_pages}, \code{same_journal} (each \code{TRUE}, \code{FALSE}, or \code{NA} when a side
-has no value) and \code{cited_by_count} and \code{other_cited_by_count} when the
-data has them. No rows when no record repeats.
-}
-\description{
-Lists pairs of records that share a DOI, or a title and a year, with what
-they agree and differ on, so that a person can decide. Nothing is removed
-or marked in the data. A shared DOI is not proof: the chapters of a book
-can carry the book's DOI, which is why the pages are shown.
-}
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad \code{data}, or when it has neither
+A base \code{data.frame}, one row per pair: \code{id} (the first record)
+and \code{other_id} (the later one), \code{by} (\code{"doi"} or \code{"title and year"}),
+\code{title} and \code{other_title}, \code{same_title}, \code{same_pages} and
+\code{same_journal} (each \code{TRUE}, \code{FALSE}, or \code{NA} when a side has no
+value; titles and journals compared on their letters and digits, pages
+as written), and \code{cited_by_count} and \code{other_cited_by_count} when the
+data has them. No rows when no record repeats. Raises
+\code{scientometrics_bad_input} for a bad \code{data}, or when it has neither
 \code{doi} nor \code{title}.
 }
-
+\description{
+\code{duplicates()} lists the pairs of records that share a DOI, or a title
+and a year, with what they agree and differ on, so that a person can
+decide. Nothing is removed or marked in the data. A shared DOI is not
+proof: the chapters of a book can carry the book's DOI, which is why the
+pages are shown.
+}
+\details{
+Two DOIs are the same when they are equal after white space is trimmed
+and the letters are put in capitals. Two titles are the same when their
+letters and digits are, in capitals, with every other sign and space
+left out; a title counts only with a year. Each record is paired with the
+first record of the data that shares its key, so three records with one
+DOI give two pairs, the second and the third each with the first. A pair
+found both by DOI and by title and year is listed once, under \code{"doi"}.
+}
 \examples{
 papers <- as_tidy(data.frame(
   title = c("A study", "A study", "Another"), year = c(2020, 2020, 2021),
@@ -36,5 +45,6 @@ papers <- as_tidy(data.frame(
 duplicates(papers)
 }
 \seealso{
-\code{\link[=read_data]{read_data()}}
+\code{\link[=read_data]{read_data()}}; \code{\link[=remove_duplicates]{remove_duplicates()}} and \code{\link[=clean_data]{clean_data()}}, which
+remove repeated records.
 }

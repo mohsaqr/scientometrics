@@ -2,7 +2,7 @@
 % Please edit documentation in R/describe_more.R
 \name{export_table}
 \alias{export_table}
-\title{A table formatted for a manuscript}
+\title{Format the main table of a result for a manuscript}
 \usage{
 export_table(
   x,
@@ -13,41 +13,58 @@ export_table(
 )
 }
 \arguments{
-\item{x}{A \code{scientometrics_result} result.}
+\item{x}{A \code{scientometrics_result}, the result of a describing verb.}
 
-\item{n}{Rows to show. Default \code{NULL}, all of them.}
+\item{n}{The number of rows to show, from the top: one whole number.
+Default \code{NULL}: all of them.}
 
-\item{format}{\code{"gt"} (default) or \code{"latex"}.}
+\item{format}{\code{"gt"} (default) for a 'gt' table, or \code{"latex"} for its
+LaTeX.}
 
-\item{case}{How names read, as in \code{\link[=plot.scientometrics_result]{plot.scientometrics_result()}}.}
+\item{case}{How names read, as in \code{\link[=plot.scientometrics_result]{plot.scientometrics_result()}}:
+\code{"title"} (default) or \code{"asis"}.}
 
-\item{title}{Put the result's title above the table? Default \code{FALSE}.}
+\item{title}{\code{TRUE} puts the result's title above the table. Default
+\code{FALSE}.}
 }
 \value{
 A \code{gt_tbl} object, or for \code{format = "latex"} one character string
 of LaTeX.
+
+Raises \code{scientometrics_bad_input} when \code{x} is not a result of a
+describing verb, \code{n} is not a whole number of 1 or more, or \code{title} is
+not \code{TRUE} or \code{FALSE}, and \code{scientometrics_missing_package} when gt is
+not installed.
 }
 \description{
-Turns any the describing verbs result into a formatted table: readable column
-headings, names in title case, counts with thousands separators and
-shares to one decimal. As a 'gt' table, or as LaTeX to paste into a
-manuscript.
-}
-\section{Errors}{
+\code{export_table()} turns the main table of a result of a describing verb
+into a formatted table, as a 'gt' table or as LaTeX to paste into a
+manuscript. It answers how to put a result into a paper without
+formatting it by hand.
 
-Raises \code{scientometrics_bad_input} for a bad \code{x}, \code{n} or \code{title}, and
-\code{scientometrics_missing_package} without gt.
+Column names become headings (underscores read as spaces, a leading
+\code{percent} as \verb{\%}, the first letter in capitals), text columns are put in title case
+unless \code{case = "asis"}, whole numbers are written with thousands
+separators and no decimals (years and ranks without separators), other
+numbers with one decimal, and missing values as empty cells. The result
+itself is not changed.
 }
-
 \examples{
 papers <- data.frame(
   SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B"),
   PY = c(2020, 2020, 2021)
 )
+top <- frequencies(papers, what = "sources")
 if (requireNamespace("gt", quietly = TRUE)) {
-  export_table(frequencies(papers, what = "sources"))
+  table <- export_table(top)
+  print(table)
+}
+if (requireNamespace("gt", quietly = TRUE)) {
+  latex <- export_table(top, format = "latex", title = TRUE)
+  cat(latex)
 }
 }
 \seealso{
-\code{\link[=save_figures]{save_figures()}}, \code{\link[=frequencies]{frequencies()}}
+\code{\link[=save_figures]{save_figures()}} for the figures, \code{\link[=frequencies]{frequencies()}} and the other
+describing verbs for the results.
 }

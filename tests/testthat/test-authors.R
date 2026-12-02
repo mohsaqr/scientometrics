@@ -256,3 +256,42 @@ test_that("first-last-author-emphasis is shared so that a paper is given away on
   expect_error(author_positions(team_papers(), counting = "geometric"), class = "scientometrics_bad_input")
 })
 
+# ---- added: harmonic and position-weighted credit by hand, error paths and an invariant --
+
+test_that("harmonic and position-weighted credit, by hand", {
+  credit_of <- \(counting) {
+    places <- flat(quietly(author_positions(team_papers(), n = Inf, counting = counting)))
+    subset(places, author == "KIM J")$credit
+  }
+  # KIM J: first of 2, first of 2, first of 3, second of 4, second of 2.
+  # Harmonic: 1/i over 1 + 1/2 + ... + 1/n.
+  expect_equal(credit_of("harmonic"), 2 / 3 + 2 / 3 + 1 / (11 / 6) + (1 / 2) / (25 / 12) + (1 / 2) / (3 / 2))
+  # Position-weighted, 1, 0.8, 0.6, 0.4 over their sum on each paper.
+  expect_equal(credit_of("position_weighted"), 1 / 1.8 + 1 / 1.8 + 1 / 2.4 + 0.8 / 2.8 + 0.8 / 1.8)
+  # Whole papers: every author's credit is the papers.
+  full <- flat(quietly(author_positions(team_papers(), n = Inf, counting = "full")))
+  expect_equal(full$credit, full$papers)
+})
+
+test_that("the author verbs refuse what they cannot read, by class", {
+  expect_error(author_turnover(data.frame(AU = "KIM J")), class = "scientometrics_bad_input")
+  expect_error(author_joiners(team_papers(), burn_in = 1.5), class = "scientometrics_bad_input")
+  expect_error(author_survival(team_papers(), buffer = -1), class = "scientometrics_bad_input")
+  expect_error(author_survival(team_papers(), transients = NA), class = "scientometrics_bad_input")
+  expect_error(author_order(team_papers(), sep = ""), class = "scientometrics_bad_input")
+  expect_error(author_positions(team_papers(), counting = c("full", "first")), class = "scientometrics_bad_input")
+  expect_error(author_turnover(team_papers(), gender = "compared"), class = "scientometrics_bad_input")
+})
+
+test_that("the five author verbs do not depend on the order of the papers", {
+  papers <- team_papers()
+  turned <- papers[c(6, 3, 1, 5, 2, 4), ]
+  same <- \(verb) expect_equal(flat(quietly(verb(turned))), flat(quietly(verb(papers))), ignore_attr = TRUE)
+  same(\(data) author_positions(data, n = Inf))
+  same(\(data) author_order(data, intentional = TRUE))
+  same(\(data) author_turnover(data, window = 2))
+  same(\(data) author_joiners(data, repeat_links = TRUE))
+  same(\(data) author_survival(data, buffer = 2))
+  expect_equal(get_results(quietly(author_survival(turned)), "survival"),
+               get_results(quietly(author_survival(papers)), "survival"))
+})

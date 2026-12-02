@@ -2,7 +2,7 @@
 % Please edit documentation in R/keyword_status.R
 \name{keyword_status}
 \alias{keyword_status}
-\title{The status of a field by its keywords}
+\title{Measure the keywords of a field year by year and keyword by keyword}
 \usage{
 keyword_status(
   data,
@@ -22,184 +22,223 @@ keyword_status(
 )
 }
 \arguments{
-\item{data}{A bibliometrix data frame, one row per paper.}
+\item{data}{A bibliography (\code{\link[=as_tidy]{as_tidy()}}, \code{\link[=read_data]{read_data()}}) or a bibliometrix
+data frame, one row per paper, with a year (\code{PY}) and keywords. With
+authors (\code{AU}), the emergence of a keyword asks for more than one group
+of authors.}
 
-\item{what}{\code{"keywords"} (author keywords, the default) or
-\code{"keywords_plus"}.}
+\item{what}{\code{"keywords"} (author keywords, \code{DE}; the default) or
+\code{"keywords_plus"} (\code{ID}).}
 
-\item{n}{The keywords followed one by one, the most used. Default 50.
-With \code{adjust}, the p-values of their trends are adjusted over them.}
+\item{n}{The number of keywords followed one by one, the most used in the
+span, a whole number. Default 50. With \code{adjust}, the p-values of their
+trends are adjusted over them.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{The years reported and tested: the first and the last, such
+as \code{c(2011, 2025)}, both included; \code{NA} leaves an end open. Default
+\code{NULL}: every year with a paper. The papers before the span are still
+read as the history of the keywords (new keywords, new pairs, survival);
+the papers after it are not read.}
 
-\item{conf_level}{The level of the intervals; a trend is called when its
-p-value is below \code{1 - conf_level}. Default 0.95.}
+\item{conf_level}{The level of the intervals, between 0 and 1; a trend is
+called when its p-value is below \code{1 - conf_level}. Default 0.95.}
 
-\item{adjust}{An adjustment of the p-values for the number of tests, if
-wanted: a method of \code{\link[stats:p.adjust]{stats::p.adjust()}} such as \code{"BH"} or \code{"holm"}.
-Default \code{"none"}: no adjustment is made. When one is asked for, the
-result gains \code{p_adjusted} and the trends are called on it.}
+\item{adjust}{An adjustment of the p-values for the number of indicators
+tested, if wanted: a method of \code{\link[stats:p.adjust]{stats::p.adjust()}} such as \code{"BH"} or
+\code{"holm"}. Default \code{"none"}: no adjustment is made. When one is asked
+for, the status table gains \code{p_adjusted} and the trends are called on
+it.}
 
-\item{top}{The length of the list of most used keywords whose turnover
-is followed. Default 10.}
+\item{top}{The length of the list of most used keywords whose turnover is
+followed, a whole number. Default 10.}
 
-\item{min_papers}{The papers a year needs to be among the years tested.
-Default 1: every year with a paper.}
+\item{min_papers}{The papers, a whole number, a year needs to be among
+the years tested. Default 1: every year with a paper. The years left out
+are named in a message.}
 
-\item{sample_papers}{The papers the rarefied count of keywords is for,
-the same every year. Default: the papers with keywords of the smallest
-year tested. A year with fewer has no rarefied count.}
+\item{sample_papers}{The number of papers, a whole number, the rarefied
+count of keywords is for, the same every year. Default \code{NULL}: the
+papers with keywords of the smallest year tested. A year with fewer
+papers with keywords has no rarefied count.}
 
-\item{s, gamma}{The burst rate over the base rate, and the cost of
-entering a burst, of Kleinberg's model. Defaults 2 and 1.}
+\item{s, gamma}{Kleinberg's burst model: \code{s} is the rate of a burst over
+the base rate, a number above 1 (default 2), and \code{gamma} the cost of
+entering a burst, 0 or more (default 1). A larger value of either finds
+fewer bursts.}
 
-\item{survival_years}{The years the survival is given for. Default 10.}
+\item{survival_years}{The number of years the survival is given for, a
+whole number. Default 10.}
 
-\item{column}{A column of keywords other than that of \code{what}.}
+\item{column}{The name of a column of keywords to read in place of that
+of \code{what}. Default \code{NULL}.}
 
-\item{sep}{The separator inside a field. Default \code{";"}.}
+\item{sep}{The separator between the values of one cell. Default \code{";"}.}
 }
 \value{
-A \code{scientometrics_result}, a list of data frames.
+A \code{scientometrics_result} of kind \code{"keyword_status"}, a list of
+five data frames.
 
-\code{x$status}, one row per indicator of the field, with the columns of
-\code{x$status} of \code{\link[=field_status]{field_status()}}: \code{section}, \code{indicator}, \code{label}, \code{kind},
-\code{years}, \code{first_year}, \code{last_year}, \code{first}, \code{last}, \code{slope},
-\code{slope_low}, \code{slope_high}, \code{intercept}, \code{tau}, \code{p_value}, \code{exact},
-\code{p_adjusted} (only with \code{adjust}), \code{serial_ratio}, \code{serial_p}, \code{trend}, \code{holds}, \code{source}.
+\code{get_results(x, "status")}, one row per indicator of the field, with
+the columns of the status table of \code{\link[=field_status]{field_status()}}: \code{section},
+\code{indicator}, \code{label}, \code{kind}, \code{years}, \code{first_year}, \code{last_year},
+\code{first}, \code{last}, \code{slope}, \code{slope_low}, \code{slope_high}, \code{intercept},
+\code{tau}, \code{p_value}, \code{exact}, \code{p_adjusted} (only with \code{adjust}),
+\code{serial_ratio}, \code{serial_p}, \code{trend}, \code{holds} and \code{source}.
 
-\code{x$years}, one row per indicator and year (\code{value}, with \code{conf_low} and
-\code{conf_high} for a share or a mean), and \code{x$shares}, the shares tested
-on their units, as in \code{\link[=field_status]{field_status()}}.
+\code{get_results(x, "years")}, one row per indicator and year, as in
+\code{\link[=field_status]{field_status()}} (\code{value}, with \code{conf_low} and \code{conf_high} for a share
+or a mean, \code{n}, \code{basis}, and \code{count}, \code{out_of} and \code{counted} for a
+share); \code{get_results(x, "shares")}, one row per share tested on its
+units (the odds ratio a year and the Cochran-Armitage test).
 
-\code{x$keywords}, one row per keyword followed, the fastest risers first:
-\code{keyword}, \code{papers}, \code{first_used}, \code{year_q1}, \code{year_median}, \code{year_q3},
-\code{year_mean}, the columns of the tests of \code{\link[=trends]{trends()}} (\code{first_percent}
-to \code{or_high}), \code{z_score}, \code{burst_start}, \code{burst_end}, \code{burst_weight}
-(\code{NA} without a burst), \code{emergence_score} and \code{emergent} (\code{NA} when the
-span has fewer than ten years in a row).
+\code{get_results(x, "keywords")}, one row per keyword followed, the fastest
+risers first: \code{keyword} (as first written), \code{papers} in the span,
+\code{first_used}, \code{year_q1}, \code{year_median}, \code{year_q3} and \code{year_mean} (the
+years of its papers), \code{first_percent} and \code{last_percent} (its share of
+the papers with keywords in the first and last year), \code{slope},
+\code{slope_low} and \code{slope_high} (Sen's, in percentage points a year),
+\code{tau}, \code{p_value}, \code{p_adjusted} (only with \code{adjust}), \code{trend},
+\code{serial_p}, \code{holds}, \code{odds_ratio}, \code{or_low}, \code{or_high}, \code{z_score},
+\code{burst_start}, \code{burst_end} and \code{burst_weight} (\code{NA} without a burst),
+\code{emergence_score} and \code{emergent} (\code{NA} when the span has fewer than ten
+years in a row).
 
-\code{x$survival}, one row per number of years: \code{years}, \code{keywords_at_risk},
-\code{left}, \code{percent_in_use}, \code{conf_low}, \code{conf_high}.
+\code{get_results(x, "survival")}, one row per number of years: \code{years},
+\code{keywords_at_risk}, \code{left}, \code{percent_in_use}, \code{conf_low}, \code{conf_high}.
+The table is absent when no keyword enters after the first year of the
+data.
 
 \code{plot(x)} draws every indicator of the field over the years;
-\code{plot(x, measure = )} draws the indicators or sections named
-(\code{measure = c("keywords", "Continuity")}).
+\code{plot(x, measure = c("keywords", "continuity"))} draws the indicators
+or sections named, and \code{plot(x, combined = FALSE)} one figure per
+section.
+
+Raises \code{scientometrics_bad_input} when \code{data} is not a data frame of
+papers, has no year or no keywords, or no paper of the years tested has
+a keyword; when a numeric argument is not as described; and when fewer
+than four years have \code{min_papers} papers. Warns with
+\code{scientometrics_no_converge} when the logistic regression of a share
+does not converge.
 }
 \description{
 \strong{Experimental.} Under review: its arguments, columns and results may
 change.
 
-What the keywords of a field say about where it stands: how large its
-vocabulary is, how the use of the keywords is spread, how much of the
-vocabulary carries over from a year to the next, and how the keywords
-hang together, each year by year with a tested trend; and, keyword by
-keyword, which rise and fall, which burst, which emerge and how long a
-keyword lasts. Every indicator is one the literature defines; the table
-names its source.
+\code{keyword_status()} reads what the keywords of a field say about where it
+stands. Year by year it measures how large the vocabulary is, how evenly
+the keywords are used, how much of the vocabulary carries over from one
+year to the next and how the keywords hang together, and tests each
+series for a trend. Keyword by keyword it says which rise and fall, which
+burst, which emerge, and how long a keyword stays in use. Every indicator
+is one the literature defines, and the table names its source.
 }
 \details{
-A keyword counts once in a paper and is told without regard to capitals.
-Spellings are not merged: do that first (\code{\link[=clean_keywords]{clean_keywords()}}), since a
-variant spelling counts as a new keyword, a single-use keyword and a
-lost one (Isenberg et al., 2017, lose 7\% of their vocabulary to merging).
+A keyword counts once in a paper and is told without regard to capitals
+or the spaces around it. Spellings are not merged: do that first
+(\code{\link[=clean_keywords]{clean_keywords()}}), since a variant spelling counts as a new keyword, a
+single-use keyword and a lost one (Isenberg et al., 2017, lose 7\% of
+their vocabulary to merging). The history of a keyword is read in all the
+papers up to the last year of the span, the years before the span too.
 
 \strong{Size.} The distinct keywords of the year (Zhang et al., 2008), the
-keywords of a paper and the papers that have any (Fire & Guestrin,
-2019). The type-token ratio, distinct keywords over uses, falls as a
-year grows whatever the field does (Berube et al., 2018, find that the
-number of words explains over 90\% of its variation): it is given because
-the literature reports it, beside the count that does not have this
-fault, the distinct keywords expected in the same number of papers every
-year (\code{sample_papers}). That count is sample-based rarefaction (Hurlbert,
-1971; Colwell, Mao & Chang, 2004); no study of keywords uses it under
-that name, and it is the fixed quota by which Milojevic (2015) measures
-the cognitive extent of a field on title phrases.
+keywords of a paper and the share of papers that have any (Fire &
+Guestrin, 2019). The type-token ratio, distinct keywords over uses, falls
+as a year grows whatever the field does (Berube et al., 2018, find that
+the number of words explains over 90\% of its variation): it is given
+because the literature reports it, beside the count that does not have
+this fault, the distinct keywords expected in the same number of papers
+every year (\code{sample_papers}). That count is sample-based rarefaction
+(Hurlbert, 1971; Colwell, Mao & Chang, 2004), computed exactly as in
+\code{\link[=field_status]{field_status()}}; no study of keywords uses it under that name, and it is
+the fixed quota by which Milojevic (2015) measures the cognitive extent
+of a field on title phrases.
 
 \strong{Distribution.} The keywords used in one paper only (Zhang et al.,
 2008); the Zipf exponent, the slope of the logarithm of use on the
-logarithm of rank, by least squares (Zhang et al., 2008; a rough
-estimate: a slope on logarithms is no test of a power law); and the turnover of the \code{top}
-most used keywords, the share of the list that was not on the list of
-the year before (Bentley, 2008).
+logarithm of rank by least squares, given for three keywords or more
+(Zhang et al., 2008; a rough estimate: a slope on logarithms is no test of
+a power law); and the turnover of the \code{top} most used keywords, the share
+of the list that was not on the list of the year before (Bentley, 2008),
+ties broken by the alphabet and no value when either year has fewer than
+\code{top} keywords.
 
-\strong{Concentration and diversity.} The Gini coefficient (Leydesdorff &
-Rafols, 2011) and the repeat rate, the sum of the squared shares
-(Simpson, 1949; Rousseau, 2018); consensus, one minus the entropy of the
-keywords over the entropy of equal use, which Evans, Gomez and McFarland
-(2016) find higher in paradigmatic fields; and the effective numbers of
-keywords of order 1 and 2 (Hill, 1973; Jost, 2006).
+\strong{Concentration.} The Gini coefficient of the uses
+(Leydesdorff & Rafols, 2011) and the repeat rate, the sum of the squared
+shares (Simpson, 1949; Rousseau, 2018); consensus, one minus the entropy
+of the keywords over the entropy of equal use, \verb{log V}, which Evans,
+Gomez and McFarland (2016) find higher in paradigmatic fields; and the
+effective numbers of keywords of order 1 and 2 (Hill, 1973; Jost, 2006).
 
-\strong{Continuity}, a year against the year before, or against all the
-years before. Keywords new to the field (Bentley, 2008; Gonzalez et
-al., 2018). Keywords not used the year before, and the stability index,
-the keywords two years share over the keywords of either (Small, 1977;
-Braam et al., 1991; Cobo et al., 2011, who read a rising index as a field
-consolidating its terminology). Rapid discovery, one minus the cosine of
-the keywords present, and stability of the core, the cosine of their
-frequencies (Evans et al., 2016, who read turnover at the edge with a
-stable core as the mark of a mature science: the two readings of
-turnover in the literature are opposite). The Jensen-Shannon divergence
-of the distribution of use from that of the year before (Hall, Jurafsky
-& Manning, 2008).
+\strong{Continuity}, a year against the year before, or against all the years
+before. Keywords new to the field, never used in an earlier year of the
+data (Bentley, 2008; Gonzalez et al., 2018). Keywords not used the year
+before, and the stability index, the keywords two years share over the
+keywords of either (Small, 1977; Braam et al., 1991; Cobo et al., 2011,
+who read a rising index as a field consolidating its terminology). Rapid
+discovery, one minus the cosine of the sets of keywords present, and
+stability of the core, the cosine of their frequencies (Evans et al.,
+2016, who read turnover at the edge with a stable core as the mark of a
+mature science: the two readings of turnover in the literature are
+opposite). The Jensen-Shannon divergence, with logarithms to base 2, of
+the distribution of use from that of the year before (Hall, Jurafsky &
+Manning, 2008), from 0 (the same) to 1. The first year of the data has no
+year before it and no value.
 
 \strong{Network}, the keywords of a year linked when a paper uses both: the
-links and the links per keyword (Radhakrishnan et al., 2017), the
-density (Uddin, Khan & Baur, 2015), the clustering coefficient (Watts &
+links and the links per keyword (Radhakrishnan et al., 2017), the density
+(Uddin, Khan & Baur, 2015), the global clustering coefficient (Watts &
 Strogatz, 1998), the share of the keywords in the largest component
 (which Bettencourt, Kaiser & Kaur, 2009, follow in co-authorship
-networks; no study of keywords was found that uses it), and
-the pairs new to the field (Boudreau et al., 2016; Hofstra et al.,
-2020). The literature reads these in opposite ways (a rising average
-degree as new keywords entering, a falling one as knowledge expanding):
-they describe, they do not judge. The clustering and the component need
-the igraph package.
+networks; no study of keywords was found that uses it), and the pairs new
+to the field (Boudreau et al., 2016; Hofstra et al., 2020). The
+literature reads these in opposite ways (a rising average degree as new
+keywords entering, a falling one as knowledge expanding): they describe,
+they do not judge. The clustering and the component need the igraph
+package; without it they are left out.
 
-\strong{The keywords.} For the \code{n} most used: the years of use, with the
-median and quartiles (\code{\link[=trend_topics]{trend_topics()}}) and the mean; the trend of the
-share of a year's papers that use the keyword, tested as in \code{\link[=trends]{trends()}};
-the z-score of the last year against the years before (Marrone, 2020);
-the strongest burst by the two-state model of Kleinberg (2003, section
-4), with \code{s} and \code{gamma} as in \code{\link[=reference_bursts]{reference_bursts()}}; and the emergence
-score of Porter et al. (2019) on the last ten years (three base years
-and seven active), a keyword being emergent when it is used in three
-years and seven papers or more, at least twice as often in the active
-years as in the base years, in fewer than 15\% of the papers of the base
-years, by more than one group of authors, and scores above 1.77, a
-threshold its authors call incidental.
+\strong{The keywords.} For the \code{n} most used in the span: the years of use,
+with the median and quartiles (\code{\link[=trend_topics]{trend_topics()}}) and the mean; the trend
+of the share of a year's papers with keywords that use the keyword,
+tested as in \code{\link[=trends]{trends()}} (Mann-Kendall, Sen's slope in percentage points a
+year, Hamed and Rao's correction, and the odds ratio a year); the z-score
+of the last year against the years before (Marrone, 2020); the strongest
+burst by the two-state model of Kleinberg (2003, section 4), with \code{s} and
+\code{gamma} as in \code{\link[=reference_bursts]{reference_bursts()}}; and the emergence score of Porter et
+al. (2019) on the last ten years (three base years and seven active),
+given when the span ends in ten years in a row. A keyword is emergent
+when it is used in three years and seven papers or more, at least twice
+as often in the active years as in the base years, in fewer than 15\% of
+the papers of the base years, by more than one group of authors (when the
+data has authors), and scores above 1.77, a threshold its authors call
+incidental.
 
-\strong{Survival.} Every keyword that enters after the first year of the
-data is followed from its first year to its last, and has left when the
-last year of the data does not use it (Gonzalez et al., 2018; Peset et
-al., 2020): the share still in use after 1, 2, ... years, by the
-product-limit method.
+\strong{Survival.} Every keyword that enters after the first year of the data
+is followed from its first year to its last, and has left when the last
+year of the data does not use it (Gonzalez et al., 2018; Peset et al.,
+2020): the share still in use after 1, 2, ... years, by the product-limit
+method with Greenwood's limits on the log scale.
 
-The trend of each yearly indicator is tested as \code{\link[=field_status]{field_status()}} tests
-it; the p-values are adjusted only when \code{adjust} asks for it. Nearly all of
-these indicators grow or shrink with the papers of a year: only the
-rarefied count is of the same number of papers every year.
+\strong{The trend} of each yearly indicator is tested as \code{\link[=field_status]{field_status()}}
+tests it: the Mann-Kendall test with Sen's slope and the correction of
+Hamed and Rao, and for the shares the Cochran-Armitage test and the odds
+ratio a year. The p-values are adjusted only when \code{adjust} asks for it.
+Nearly all of these indicators grow or shrink with the papers of a year:
+only the rarefied count is of the same number of papers every year.
 }
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad \code{data} or argument, when
-\code{data} has no year or no keywords, and when fewer than four years have
-\code{min_papers} papers.
-}
-
 \examples{
-set.seed(2)
-words <- c("networks", "learning", "feedback", "games", "writing", "tutoring")
+# Twelve papers a year for ten years, each with three of eight keywords.
+set.seed(1)
+words <- c("networks", "learning", "feedback", "games", "writing", "tutoring",
+           "dashboards", "ethics")
 papers <- data.frame(
   year = rep(2012:2021, each = 12),
   keywords = vapply(seq_len(120), \(i) paste(sample(words, 3), collapse = "; "), character(1))
 )
-status <- keyword_status(papers, n = 6)
+status <- keyword_status(papers, n = 8, top = 3)
 status
 get_results(status, "keywords")
+stability <- get_results(status, "years", measure = "keyword_stability")
+stability
 }
 \references{
 Bentley, R. A. (2008). Random drift versus selection in academic
@@ -216,12 +255,14 @@ discovery and topological transitions in collaboration networks. \emph{Journal
 of Informetrics, 3}(3), 210-221. \doi{10.1016/j.joi.2009.03.001}
 
 Boudreau, K. J., Guinan, E. C., Lakhani, K. R., & Riedl, C. (2016).
-Looking across and looking beyond the knowledge frontier. \emph{Management
+Looking across and looking beyond the knowledge frontier: Intellectual
+distance, novelty, and resource allocation in science. \emph{Management
 Science, 62}(10), 2765-2783. \doi{10.1287/mnsc.2015.2285}
 
 Cobo, M. J., Lopez-Herrera, A. G., Herrera-Viedma, E., & Herrera, F.
 (2011). An approach for detecting, quantifying, and visualizing the
-evolution of a research field. \emph{Journal of Informetrics, 5}(1), 146-166.
+evolution of a research field: A practical application to the Fuzzy Sets
+Theory field. \emph{Journal of Informetrics, 5}(1), 146-166.
 \doi{10.1016/j.joi.2010.10.002}
 
 Evans, E. D., Gomez, C. J., & McFarland, D. A. (2016). Measuring
@@ -238,7 +279,9 @@ Sciences. \emph{PLoS ONE, 13}(8), e0201435.
 \doi{10.1371/journal.pone.0201435}
 
 Hall, D., Jurafsky, D., & Manning, C. D. (2008). Studying the history of
-ideas using topic models. \emph{Proceedings of EMNLP 2008}, 363-371.
+ideas using topic models. In \emph{Proceedings of the 2008 Conference on
+Empirical Methods in Natural Language Processing} (pp. 363-371).
+Association for Computational Linguistics.
 
 Hofstra, B., Kulkarni, V. V., Munoz-Najar Galvez, S., He, B., Jurafsky,
 D., & McFarland, D. A. (2020). The diversity-innovation paradox in
@@ -292,10 +335,14 @@ Zhang, Z.-K., Lu, L., Liu, J.-G., & Zhou, T. (2008). Empirical analysis on
 a keyword-based semantic system. \emph{The European Physical Journal B,
 66}(4), 557-561. \doi{10.1140/epjb/e2008-00453-9}
 
-The other sources (Hill, Jost, Simpson, Shannon, Hurlbert, Colwell,
-Milojevic, Small, Braam) are given in \code{\link[=field_status]{field_status()}}.
+The sources of the trend tests and of the diversity and rarefaction
+measures (Mann, Kendall, Sen, Hamed and Rao, Cochran, Armitage, Hill,
+Jost, Simpson, Shannon, Hurlbert, Colwell, Milojevic, Small, Braam) are
+given in \code{\link[=field_status]{field_status()}}.
 }
 \seealso{
-\code{\link[=field_status]{field_status()}}, \code{\link[=trends]{trends()}}, \code{\link[=trend_topics]{trend_topics()}}, \code{\link[=thematic_map]{thematic_map()}}, \code{\link[=thematic_evolution]{thematic_evolution()}},
-\code{\link[=clean_keywords]{clean_keywords()}}
+\code{\link[=field_status]{field_status()}} for the field as a whole, \code{\link[=author_status]{author_status()}} for
+its authors; \code{\link[=trends]{trends()}}, \code{\link[=trend_topics]{trend_topics()}}, \code{\link[=thematic_map]{thematic_map()}} and
+\code{\link[=thematic_evolution]{thematic_evolution()}} for the topics; \code{\link[=clean_keywords]{clean_keywords()}} to merge
+spellings first.
 }

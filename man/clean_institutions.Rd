@@ -2,7 +2,7 @@
 % Please edit documentation in R/clean.R
 \name{clean_institutions}
 \alias{clean_institutions}
-\title{Clean institution names}
+\title{Read the institutions of each paper from its addresses and give each one name}
 \usage{
 clean_institutions(
   data,
@@ -19,92 +19,130 @@ clean_institutions(
 }
 \arguments{
 \item{data}{A bibliography (\code{\link[=as_tidy]{as_tidy()}}, \code{\link[=read_data]{read_data()}}) or a
-bibliometrix data frame.}
+bibliometrix data frame, one row per paper.}
 
-\item{include}{The kinds of difference merged without asking. Default
-\code{"accents"}: a name written with and without its special characters is
-one name, and it is written without them (\code{Gasevic}, not \code{Gašević}).
-\code{"conservative"} merges capitals and spacing only and changes no
-letter. Any of the kinds in the details, or \code{"all"} for every one.}
+\item{include}{The kinds of difference merged without asking: one or more
+of \code{"punctuation"}, \code{"hyphens"}, \code{"accents"}, \code{"plurals"}, \code{"brackets"}
+and \code{"units"}, or \code{"all"} for every one. Default \code{"conservative"}:
+capitals, spacing and the leading "The" rule only.}
 
-\item{decisions}{\code{NULL} (the default), or the path of a new \code{.xlsx} or
-\code{.csv} file: the pairs left to decide are written there. The data is
-cleaned and returned all the same.}
+\item{decisions}{\code{NULL} (the default) writes no sheet. The path of a new
+\code{.xlsx} or \code{.csv} file writes the pairs left to decide there; the data is
+cleaned and returned all the same. An \code{.xlsx} sheet needs writexl.}
 
-\item{find}{How pairs are looked for, for the sheet only. Default \code{"all"}:
-every finder in the details. \code{"none"} leaves the kinds not included as
-the only proposals.}
+\item{find}{The finders that look for pairs for the sheet: one or more of
+\code{"spelling"}, \code{"word_order"}, \code{"fingerprint"}, \code{"stem"} and \code{"edit"},
+\code{"all"} (the default) or \code{"none"}. Read only with \code{decisions}.}
 
-\item{threshold}{How alike two values must be for the finders that
-measure it, from 0 to 1. Default \code{NULL}: each measure's own, given in
-the details. One number sets them all.}
+\item{threshold}{How alike two values must be for \code{"spelling"} and
+\code{"edit"}: one number above 0 and at most 1, which sets both. Default
+\code{NULL}: 0.7 for \code{"spelling"}, 0.9 for \code{"edit"}.}
 
 \item{min_papers}{Only names in at least this many papers go to the
-sheet. Default 1.}
+sheet. Default 1. It changes nothing in the data.}
 
-\item{affiliations}{The column of addresses. Default \code{"addresses"}.}
+\item{affiliations}{The column of addresses, \verb{;} between the addresses of
+a paper. Default \code{"addresses"}; the bibliometrix tag \code{"C1"} is read too.
+A Web of Science list of authors in square brackets before an address
+is dropped.}
 
-\item{replace}{A table of replacements applied before anything else: a
-data frame with the columns \code{OLD} and \code{NEW}, a file holding one, or a
-list of them. Default \code{NULL}.}
+\item{replace}{A table of replacements for the names read from the
+addresses, as in \code{\link[=clean_keywords]{clean_keywords()}}: a data frame with the columns \code{OLD}
+and \code{NEW}, or the path of a \code{.csv}, \code{.xlsx} or \code{.xls} file holding one.
+It never renames an institution OpenAlex identified. Default \code{NULL}.}
 
-\item{openalex}{\code{TRUE} asks OpenAlex which institutions each paper with a
-DOI has, and uses its names where it identifies them. Default \code{FALSE}:
-nothing leaves the computer.}
+\item{openalex}{\code{TRUE} asks OpenAlex, which needs httr2 and the column
+\code{doi}. Default \code{FALSE}: nothing leaves the computer.}
 
 \item{mailto}{With \code{openalex = TRUE}, an e-mail address for OpenAlex's
-polite pool. Default \code{NULL}.}
+polite pool, sent only to OpenAlex. Default \code{NULL}: none.}
 }
 \value{
-The bibliography, tidy, one row per paper, with the institutions
-in \code{institutions} and what was there before in \code{institutions_original}.
-Messages count where the names came from and name what was treated as
-one.
+A \code{data.frame}, the bibliography in tidy columns, one row per
+paper and in the same order, with two columns added or replaced:
+\code{institutions} (the institutions of the paper in the order of its
+addresses, each once, joined by \code{"; "}; \code{NA} for a paper without one)
+and \code{institutions_id} (the OpenAlex ID of each of them in the same
+order, the text \code{NA} for one OpenAlex did not identify). When the data
+already has \code{institutions}, it is kept in \code{institutions_original}.
+Messages count the institutions, where the names came from, the names
+joined by the "The" rule and the addresses left out.
+
+The sheet written to \code{decisions} has one row per pair: \code{from} (the name
+in fewer papers), \code{to}, \code{kind}, \code{similarity} (the edit similarity,
+rounded to three decimals), \code{papers}, \code{papers_to}, \code{countries} and
+\code{countries_to} (the countries that end the addresses each name is
+written in, \code{"; "} between them) and \code{merge}, empty, for \code{yes} or \code{no}.
+
+Raises \code{scientometrics_bad_input} when \code{data} is not a data frame with
+papers, when \code{affiliations} is not in it or holds no text, for an
+\code{include}, \code{find}, \code{threshold}, \code{min_papers}, \code{openalex} or \code{mailto}
+outside the values above, for \code{openalex = TRUE} without a \code{doi} column,
+for a bad \code{replace}, and for a \code{decisions} path that does not end in
+\code{.xlsx} or \code{.csv} or that exists. Raises \code{scientometrics_missing_package}
+for \code{openalex = TRUE} without httr2 and for an \code{.xlsx} file without
+readxl or writexl. Warns \code{scientometrics_openalex_failed} when OpenAlex
+requests fail; those papers take their institutions from their addresses
+and are asked again on the next run.
 }
 \description{
-Reads the institution of each address and gives each institution one
-written name, in \code{institutions}. By default only what carries no meaning
-is merged: capitals and spacing, and a leading "The" when both forms are
-written from one country. Every other difference is a kind that is merged
-only when named in \code{include}, and is otherwise proposed: with \code{decisions},
-the pairs that may be one institution are written to a sheet for a person
-to answer, and \code{\link[=replace_data]{replace_data()}} applies the answers.
+\code{clean_institutions()} reads the institution of every address of a paper
+and writes the institutions of the paper, one name each, to the column
+\code{institutions}. It answers the question a count of institutions depends
+on: which part of an address names the institution, and which written
+names are one institution? By default only what carries no meaning is
+merged: capitals and spacing, and a leading "The" when the forms with and
+without it are both written from one country. Every other difference is a
+kind that is merged only when named in \code{include}. With \code{decisions}, the
+pairs that may be one institution and were not merged are written to a
+sheet for a person to answer; \code{\link[=replace_data]{replace_data()}} applies the answers.
 }
 \details{
-The institution of an address is its first part, as written, unless that
-part is only a place, a unit or a title. The kinds of \code{include}:
-\code{"punctuation"}, \code{"hyphens"}, \code{"accents"}, \code{"plurals"}, \code{"brackets"}, as
-for \code{\link[=clean_keywords]{clean_keywords()}}, and \code{"units"}, which also sets aside a first part
-that no word marks as an institution.
+The institution of an address is its first part of the strongest kind, in
+capitals: a university, then a college, academy or hospital, then an
+institute or another organisation; with none of these, its first part
+longer than three letters. A part that is only a unit, a title, a place or
+a bare word gives no institution (\verb{Department of Medicine, Springfield, United States}), and is counted in a message. \code{\link[=list_institutions]{list_institutions()}} shows
+what each address became and why. The kinds of \code{include} are those of
+\code{\link[=clean_keywords]{clean_keywords()}} (\code{"punctuation"}, \code{"hyphens"}, \code{"accents"},
+\code{"plurals"}, \code{"brackets"}) and \code{"units"}, which keeps the parts the default
+leaves out. Of the forms that are one name, the one in most papers is kept.
+The finders of \code{find} are those of \code{\link[=clean_keywords]{clean_keywords()}} but \code{"acronym"}, and
+merge nothing; a leading "The" not joined by the country rule is proposed
+as the kind \code{article}. One name written from two countries is often two
+institutions, which is why the sheet gives the countries of each name.
 
-The finders of \code{find} merge nothing: \code{"spelling"}, \code{"word_order"},
-\code{"fingerprint"}, \code{"stem"} and \code{"edit"}, as for \code{\link[=clean_keywords]{clean_keywords()}}. A
-leading "The" not joined by the country rule is proposed as the kind
-\code{article}.
-
-The sheet has one row per pair: \code{from} (the name in fewer papers), \code{to},
-\code{kind}, \code{similarity}, \code{papers}, \code{papers_to}, \code{countries} and
-\code{countries_to} (the countries that end the addresses each name is written
-in) and an empty \code{merge}. One name in two countries is often two
-institutions.
+With \code{openalex = TRUE}, OpenAlex (Priem et al., 2022) is asked which
+institutions each paper with a DOI has. Its names are used where it
+identifies the institutions, and its answers are kept in a cache folder
+under \code{\link[tools:R_user_dir]{tools::R_user_dir()}}, so a second run asks nothing again.
 }
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad argument and for a \code{decisions}
-file that exists.
-}
-
 \examples{
 papers <- as_tidy(data.frame(
-  addresses = c("University of Eastern Finland, Joensuu, Finland",
-                "UNIVERSITY OF EASTERN FINLAND, Joensuu, Finland; Univ. of Oulu, Oulu, Finland",
+  addresses = c("Department of Computing, University of Turku, Turku, Finland",
+                "UNIVERSITY OF TURKU, Turku, Finland; Universty of Oulu, Oulu, Finland",
+                "The University of Oulu, Oulu, Finland",
                 "University of Oulu, Oulu, Finland"),
-  year = 2021:2023
+  year = 2020:2023
 ))
+# The department is set aside, capitals and the leading "The" are one name.
 cleaned <- clean_institutions(papers)
 to_long(cleaned, what = "institutions")
+
+# The typo in "Universty" is left for a person to decide.
+sheet <- tempfile(fileext = ".csv")
+cleaned <- clean_institutions(papers, decisions = sheet)
+utils::read.csv(sheet)
+}
+\references{
+Priem, J., Piwowar, H., & Orr, R. (2022). \emph{OpenAlex: A fully-open index of
+scholarly works, authors, venues, institutions, and concepts} (arXiv
+2205.01833). arXiv. \doi{10.48550/arXiv.2205.01833}
 }
 \seealso{
-\code{\link[=replace_data]{replace_data()}}, \code{\link[=list_institutions]{list_institutions()}}, \code{\link[=clean_authors]{clean_authors()}},
-\code{\link[=clean_keywords]{clean_keywords()}}, \code{\link[=clean_references]{clean_references()}}
+\code{\link[=list_institutions]{list_institutions()}} for what each address became;
+\code{\link[=replace_data]{replace_data()}} to apply the answers of the sheet;
+\code{\link[=institutions_merge]{institutions_merge()}} for sheets in the earlier format;
+\code{\link[=clean_authors]{clean_authors()}}, \code{\link[=clean_keywords]{clean_keywords()}} and \code{\link[=clean_references]{clean_references()}}, the
+other cleaners.
 }

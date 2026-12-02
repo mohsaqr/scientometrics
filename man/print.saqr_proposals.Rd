@@ -9,13 +9,28 @@
 \arguments{
 \item{x}{A \code{\link[=suggest_merges]{suggest_merges()}} or \code{\link[=ask_ai]{ask_ai()}} result.}
 
-\item{n}{How many pairs to show. Default 10.}
+\item{n}{The number of pairs shown. Default 10.}
 
-\item{...}{Ignored.}
+\item{...}{Not used.}
 }
 \value{
 \code{x}, invisibly.
 }
 \description{
-Print suggested keyword merges
+Prints the number of pairs of a \code{\link[=suggest_merges]{suggest_merges()}} or \code{\link[=ask_ai]{ask_ai()}} result,
+how they were found, what the AI answered and decided so far, and the
+first \code{n} pairs, clipped to the width of the console.
+}
+\examples{
+papers <- as_tidy(data.frame(
+  title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
+  keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
+               "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
+  year = 2021:2023
+))
+merges <- suggest_merges(papers, meaning = FALSE)
+print(merges, n = 2)
+}
+\seealso{
+\code{\link[=as.data.frame.saqr_proposals]{as.data.frame.saqr_proposals()}} for every pair.
 }

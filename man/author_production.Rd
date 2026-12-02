@@ -2,7 +2,7 @@
 % Please edit documentation in R/citations.R
 \name{author_production}
 \alias{author_production}
-\title{The production of the top authors over time}
+\title{Count the papers and citations of the most productive authors, year by year}
 \usage{
 author_production(
   data,
@@ -14,15 +14,21 @@ author_production(
 )
 }
 \arguments{
-\item{data}{A bibliometrix data frame, one row per paper.}
+\item{data}{A bibliography, one row per paper: a data frame with the tidy
+columns of \code{\link[=as_tidy]{as_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
+a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
+one paper share a cell, separated by \code{sep}.}
 
-\item{n}{How many authors to follow, those with most papers first.
-Default 10, as in bibliometrix.}
+\item{n}{How many authors to follow, those with most papers first: one
+whole number, 1 or more, or \code{Inf} for every author. Default 10, as in
+bibliometrix.}
 
-\item{current_year}{The year citations per year are counted to. Default:
-this year, as bibliometrix does.}
+\item{current_year}{The year to which citations per year are counted: one
+whole number. Default: the year of today's date, as in bibliometrix, so
+\code{citations_per_year} changes from one year to the next; pass a year for a
+result that can be reproduced.}
 
-\item{sep}{The separator inside a field. Default \code{";"}.}
+\item{sep}{The separator between the values of one cell. Default \code{";"}.}
 
 \item{span}{The years to describe: the first and the last, such as
 \code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
@@ -30,59 +36,75 @@ this year, as bibliometrix does.}
 out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
 
-\item{remove}{Values left out of the count: the search terms of the study
-(\verb{learning analytics} in a study of learning analytics) or words too
-general to say anything. A character vector, or a data frame or file
-whose first column holds them. Only a whole value is left out, never
-part of one; capitals and spacing are overlooked. The data is not
-changed, and a message counts what was left out. Default \code{NULL}:
-nothing.}
+\item{remove}{Authors left out before the ranking: a character vector, or
+a data frame or file whose first column holds the names. Only a whole
+name is left out; capitals and spacing are overlooked. A message counts
+what was left out. Default \code{NULL}: nobody.}
 }
 \value{
-A \code{scientometrics_result}, a list of data frames.
-\code{x$production} has one row per author and year with a paper: \code{author},
-\code{rank} (of the author by papers), \code{year}, \code{papers}, \code{citations} and
-\code{citations_per_year}, by rank then year. \code{x$papers} has one row per
-paper of a followed author: \code{author}, \code{year}, \code{paper} (\code{SR}, the label
-of the paper), \code{title}, \code{source}, \code{doi}, \code{citations} and
-\code{citations_per_year}, by rank then latest year first. \code{plot(x)} draws
-the years of each author, the point sized by papers and shaded by
+A \code{scientometrics_result} with two tables.
+
+\code{get_results(x, "production")} (also \code{as.data.frame(x)}) has one row per
+followed author and year with at least one paper, sorted by rank, then
+year: \code{author}; \code{rank} (the author's place by papers, 1 for most);
+\code{year}; \code{papers}; \code{citations} (the sum of \code{TC}); and
+\code{citations_per_year}.
+
+\code{get_results(x, "papers")} has one row per paper of a followed author (a
+paper with two followed authors gives two rows), sorted by rank, then
+latest year first: \code{author}; \code{year}; \code{paper} (the \code{SR} label of the
+paper, \code{NA} without the column); \code{title} (\code{TI}); \code{source} (\code{SO}); \code{doi}
+(\code{DI}); \code{citations} (\code{TC}); and \code{citations_per_year}. \code{plot(x)} draws
+the years of each author, each point sized by papers and shaded by
 citations per year.
+
+Raises \code{scientometrics_bad_input} when \code{data} is not a data frame of
+papers, when \code{n} or \code{current_year} is not one whole number of 1 or more,
+when \code{sep} is not one string, when \code{AU} or \code{PY} is absent, when no paper
+has both an author and a year, or when \code{remove} leaves no author.
 }
 \description{
-For the authors with most papers: their papers and the citations of
-those papers in each year. The table \code{bibliometrix::authorProdOverTime()}
-returns as \code{dfAU}, with the papers behind it as \code{dfPapersAU}.
+\code{author_production()} follows the \code{n} authors with most papers in the data
+and counts, for each of them and each year, the papers they wrote and the
+citations those papers have received. It answers when the main authors of
+a field were active and in which years their most cited work appeared. The
+main table is the one \code{bibliometrix::authorProdOverTime()} returns as
+\code{dfAU}, and the second table lists the papers behind it, as \code{dfPapersAU}
+does (Aria & Cuccurullo, 2017).
 }
 \details{
-The authors are ranked by their papers in the data (ties by name), and
-the \code{n} first are followed. For each author and year: \code{papers},
-\code{citations} (the sum of the papers' \code{TC}, the citations the database
-gives at the time of the export) and \code{citations_per_year} (the sum over
-the papers of \code{TC / (current_year - year + 1)}).
+The authors are ranked by their number of papers in the data (full
+counting: each author of a paper counts the paper once), ties broken by
+name in code-point order, and the first \code{n} are followed. For a followed
+author \eqn{a} and a year \eqn{t}, with \eqn{P_{a,t}} the papers of
+\eqn{a} published in \eqn{t}, \eqn{TC_p} the citations of paper \eqn{p}
+(\code{TC}, as the database gave them at the time of the export) and \eqn{Y}
+the \code{current_year}, \code{papers} is the number of papers in \eqn{P_{a,t}},
+\code{citations} is \eqn{\sum_{p \in P_{a,t}} TC_p}, and \code{citations_per_year}
+divides each paper's citations by the years it has been out, the year of
+publication included:
+\deqn{\sum_{p \in P_{a,t}} \frac{TC_p}{Y - t + 1}.}{sum over p in P[a,t] of TC[p] / (Y - t + 1).}
+A paper dated after \code{current_year} has no citations per year (\code{NA}), with
+a message.
 
 A name written twice on one paper is one author of it, with a message;
 bibliometrix counts it twice. A paper without a year is left out, with a
-message, as bibliometrix leaves it out. A paper without \code{TC} makes its
-cells \code{NA}. The papers are those of the data: on an export about one
-topic they are the author's papers on that topic, not the author's work.
+message, as bibliometrix leaves it out. A paper without \code{TC} (or data
+without the column) gives \code{NA} citations. The papers are those of the
+data: on an export about one topic they are the author's papers on that
+topic, not the author's whole work.
 }
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{n}, \code{current_year}
-or \code{sep}, when \code{AU} or \code{PY} is absent, or when no paper has an author and
-a year.
-}
-
 \examples{
 papers <- data.frame(
   AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M;KIM J"),
   PY = c(2020, 2021, 2021, 2022),
   TC = c(10, 4, 6, 0)
 )
+# KIM J has four papers and LEE A two: in 2021 KIM J has two papers,
+# 4 + 6 = 10 citations, and 4 / 5 + 6 / 5 = 2 citations per year.
 production <- author_production(papers, n = 2, current_year = 2025)
 production
-production$papers
+get_results(production, "papers")
 }
 \references{
 Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
@@ -90,5 +112,7 @@ comprehensive science mapping analysis. \emph{Journal of Informetrics}, 11(4),
 959-975. \doi{10.1016/j.joi.2017.08.007}
 }
 \seealso{
-\code{\link[=author_positions]{author_positions()}}, \code{\link[=hindex]{hindex()}}
+\code{\link[=author_positions]{author_positions()}} for the places of the authors on their
+papers, \code{\link[=hindex]{hindex()}} for their h-index, \code{\link[=frequencies]{frequencies()}} for the counts of
+papers alone.
 }

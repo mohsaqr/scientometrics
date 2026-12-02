@@ -158,11 +158,13 @@
     class = "scientometrics_no_key", call = NULL))
 }
 
-#' Give, find, list and remove API keys
+#' Store, find, list and remove the API keys of web services
 #'
 #' @description
-#' One way to handle the keys of the services the package can call (OpenAI,
-#' Anthropic, Gemini, OpenRouter, OpenAlex or any other):
+#' `set_key()`, `get_key()`, `keys()` and `remove_key()` are the one way
+#' the package handles the keys of the services it can call (OpenAI,
+#' Anthropic, Gemini, OpenRouter, OpenAlex or any other), and the server
+#' and model that go with each:
 #'
 #' * `set_key()` takes a key and stores it, with the server (`url`), the
 #'   `model` and any further setting that go with it. Without a `key` it
@@ -172,7 +174,9 @@
 #'   that needs a key finds it this way.
 #' * `keys()` lists the providers and where the key of each comes from,
 #'   without showing any.
-#' * `remove_key()` forgets a key.
+#' * `remove_key()` forgets a key and its settings: from the session, the
+#'   keychain and the file of settings. A key set in the environment is not
+#'   the package's to remove, and a message says so.
 #'
 #' @details
 #' A key is looked for in this order, and the first found is used:
@@ -192,46 +196,62 @@
 #'
 #' The keychain is read once in a session. A key is never printed (a key
 #' prints as its provider, its length and its source), never written to a
-#' file by the package, and never placed in `options()`.
+#' file by the package, and never placed in `options()`. The settings
+#' (`url`, `model` and those of `...`) are not secrets: given with
+#' `store = "keychain"` they are written to one file, `providers.rds`, in
+#' the configuration folder of the package
+#' (`tools::R_user_dir("scientometrics", "config")`).
 #'
-#' @param provider The service the key is for: `"openai"`, `"anthropic"`,
-#'   `"gemini"`, `"openrouter"`, `"openalex"`, or any other name.
-#' @param key The key. Default `NULL`: asked for at a hidden prompt, which
-#'   keeps it out of the script and of the history.
-#' @param url The server the key is for, such as
-#'   `"https://openrouter.ai/api/v1"` or `"http://localhost:11434/v1"`.
-#'   Default `NULL`: the provider's own. A server on this computer takes no
-#'   key, and none is asked for.
-#' @param model The model to use with this provider, such as
+#' When a request is sent, the provider whose key goes with it is read from
+#' the address of the server, so that the key of one service is never sent
+#' to another; a server on this computer (`localhost`, `127.0.0.1`) is
+#' sent no key.
+#'
+#' @param provider The service the key is for, one name of letters, digits,
+#'   `-` and `_` that starts with a letter, read in lower case: `"openai"`,
+#'   `"anthropic"`, `"gemini"`, `"openrouter"`, `"openalex"`, or any other.
+#' @param key The key, one string without spaces. Default `NULL`: asked for
+#'   at a hidden prompt (in an interactive session), which keeps it out of
+#'   the script and of the history. Settings given without a key keep the
+#'   key already there.
+#' @param url The server the key is for, a web address starting with
+#'   `http://` or `https://`, such as `"https://openrouter.ai/api/v1"` or
+#'   `"http://localhost:11434/v1"`. Default `NULL`: the provider's own. A
+#'   server on this computer takes no key, and none is asked for.
+#' @param model The model to use with this provider, one string, such as
 #'   `"gpt-5-mini"`. Default `NULL`: named in each call.
-#' @param ... Further settings sent with every request to this provider,
-#'   each named and of one value, such as `max_tokens = 2000`.
+#' @param ... In `set_key()`, further settings sent with every request to
+#'   this provider, each named and of one value, such as
+#'   `max_tokens = 2000`. A setting given later replaces the one of its
+#'   name; the others stay. In `print()` and `format()`, not used.
 #' @param store Where the key is kept: `"keychain"` (default), the system
 #'   keychain, for this and later sessions; or `"session"`, this session
 #'   only. The settings go with it: beside the key for the session, or in
-#'   one file of the configuration folder of the package
-#'   (`tools::R_user_dir("scientometrics", "config")`); they are not
-#'   secrets.
-#' @param ask Ask for the key at a hidden prompt when none is found?
-#'   Default: in an interactive session.
+#'   the file of the configuration folder.
+#' @param ask `TRUE` or `FALSE`: ask for the key at a hidden prompt when
+#'   none is found. Default `interactive()`.
 #'
 #' @return `set_key()` and `remove_key()` return, invisibly, the table of
-#'   `keys()`. `get_key()` returns the key, a string of class
-#'   `scientometrics_key` that prints without its value. `keys()` returns a
-#'   data frame, one row per provider: `provider`, `variable` (the
-#'   environment variable read for it), `source` (`"environment"`,
-#'   `"session"`, `"keychain"` or `"none"`), `url` and `model` (`NA` when
-#'   not set). `format()` of a key returns one string naming its provider,
-#'   its length and where it came from, never its value; `print()` writes
-#'   that string and returns the key invisibly.
+#'   `keys()`, and say in a message what they did. `get_key()` returns the
+#'   key: a string of class `c("scientometrics_key", "character")`, with the
+#'   attributes `provider` and `source`, that prints without its value.
+#'   `keys()` returns a base `data.frame`, one row per provider known by name
+#'   or given a key or settings: `provider`, `variable` (the environment
+#'   variable read for it), `source` (`"environment"`, `"session"`,
+#'   `"keychain"` or `"none"`), `url` and `model` (`NA` when not set).
+#'   `format()` of a key returns one string naming its provider, its length
+#'   and where it came from, never its value; `print()` writes that string
+#'   and returns the key invisibly.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `provider`, `key`, `store`
-#' or `ask`, and when the prompt is left empty; `scientometrics_no_key`
-#' when no key is found and none can be asked for;
-#' `scientometrics_missing_package` when the keychain is asked for and
-#' keyring is not installed. Warns `scientometrics_keychain` when the
-#' keychain cannot be read.
+#'   Raises `scientometrics_bad_input` for a bad `provider`, `key`, `url`,
+#'   `model`, setting in `...` or `ask`, when `set_key()` is given no key,
+#'   finds none and is not in an interactive session to ask for one, and
+#'   when the prompt is left empty;
+#'   `scientometrics_no_key` when `get_key()` finds no key and may not ask;
+#'   `scientometrics_missing_package` when `store = "keychain"` and keyring
+#'   is not installed. A `store` outside the two is refused by
+#'   [match.arg()], with an error of base R's class. Warns
+#'   `scientometrics_keychain` when the keychain cannot be read.
 #'
 #' @examples
 #' keys()
@@ -346,7 +366,6 @@ remove_key <- function(provider) {
 
 #' @rdname keys
 #' @param x A key, as [get_key()] returns it.
-#' @param ... Not used.
 #' @export
 print.scientometrics_key <- function(x, ...) {
   cat(format(x), "\n", sep = "")

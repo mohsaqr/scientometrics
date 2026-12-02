@@ -2,7 +2,7 @@
 % Please edit documentation in R/keywords_clean.R
 \name{keywords_merge}
 \alias{keywords_merge}
-\title{Bring a checked keyword sheet back into the data}
+\title{Apply a checked keyword sheet in the earlier format}
 \usage{
 keywords_merge(
   data,
@@ -16,95 +16,105 @@ keywords_merge(
 )
 }
 \arguments{
-\item{data}{A data frame with one row per paper.}
+\item{data}{A bibliography (\code{\link[=as_tidy]{as_tidy()}}, \code{\link[=read_data]{read_data()}}) or a bibliometrix
+data frame, one row per paper.}
 
 \item{decisions}{The checked sheet: a data frame (as read with
-\code{rio::import()} or \code{readxl::read_excel()}) or the path of the \code{.xlsx} or
-\code{.csv} file.}
+\code{readxl::read_excel()}), or the path of the \code{.csv}, \code{.xlsx} or \code{.xls}
+file.}
 
-\item{by}{\code{"merge"} (default) reads the \code{merge} column; \code{"edit"} reads the
-edits of \code{keyword} against \code{keyword_backup}. See above.}
+\item{by}{\code{"merge"} (the default) reads the answers in \code{merge_column};
+\code{"edit"} reads the edits of \code{keyword} against \code{keyword_backup}.}
 
-\item{columns, replace, output, include}{As in \code{\link[=clean_keywords]{clean_keywords()}}.}
+\item{columns}{The keyword columns. Default \code{"DE"}, the bibliometrix tag of
+the tidy column \code{keywords}; tidy names are read too.}
 
-\item{merge_column}{With \code{by = "merge"}, the column holding the \code{yes}/\code{no}
-answers. Default \code{"merge"}. Name another when a sheet carries several
-sets of answers, such as \code{"merge_KB"}, or several in order of precedence,
-such as \code{c("merge_KB", "merge_LLM")}: on each row the first column with
-an answer decides, and a later column is read only where the earlier
-ones are empty. Not read with \code{by = "edit"}.}
+\item{replace}{A table of replacements applied first, as in
+\code{\link[=clean_keywords]{clean_keywords()}}. Default \code{NULL}.}
+
+\item{output}{\code{"all"} (the default) keeps the keywords as they were in
+\verb{<column>_original}; \code{"minimal"} rewrites the keyword columns and adds
+nothing.}
+
+\item{merge_column}{With \code{by = "merge"}, the column of \code{yes} and \code{no}
+answers. Default \code{"merge"}. Several columns, such as
+\code{c("merge_KB", "merge_LLM")}, are read in order: on each row the first
+with an answer decides, and a later column is read only where the
+earlier ones are empty. Not read with \code{by = "edit"}.}
+
+\item{include}{The kinds of difference merged without asking, as in
+\code{\link[=clean_keywords]{clean_keywords()}}. Default \code{"conservative"}.}
 }
 \value{
-\code{data}, same class, rows and columns, with the keyword columns
-rewritten where they change; with \code{output = "all"}, plus the
-\verb{_ORIGINAL} columns. A message reports the counts per column and the
-rows applied from the sheet.
+A \code{data.frame}, the bibliography in tidy columns, one row per
+paper and in the same order, with the keyword columns rewritten where
+they change (in capitals, joined by \code{"; "}) and, with \code{output = "all"},
+the keywords as they were in \verb{<column>_original}. Messages count, per
+column, the written forms and the keywords they became, and the rows
+applied from the sheet.
+
+Raises \code{scientometrics_bad_input} when \code{data} is not a data frame, when
+a column of \code{columns} is not in it or holds no text, when \code{decisions} is
+missing or is not a data frame or the path of a file that exists; with
+\code{by = "merge"}, for a sheet without \code{name}, every column of
+\code{merge_column} and \code{keyword_backup} (or \code{keyword}), for an answer other
+than empty, \code{yes} or \code{no}, and for a \code{merge_column} that is not distinct
+column names; with \code{by = "edit"}, for a sheet without \code{keyword} and
+\code{keyword_backup}; and for the arguments \code{\link[=clean_keywords]{clean_keywords()}} refuses.
+Raises \code{scientometrics_missing_package} for an \code{.xlsx} file without
+readxl.
 }
 \description{
-For sheets in the earlier format (the columns \code{group}, \code{name}, \code{status}),
-written before the cleaners shared one sheet. A sheet written by a
-\verb{clean_*()} function today is applied by \code{\link[=replace_data]{replace_data()}}.
-
-Applies such a sheet (as the earlier keyword cleaner wrote it with
-\code{level = "all"}), after it was checked outside R, and returns the data frame. The confirmed steps of
-\code{\link[=clean_keywords]{clean_keywords()}} are applied again, then the sheet, read one of two ways:
-\itemize{
-\item \code{by = "merge"} (default), for a person or a model that adds a column
-\code{merge} and answers \code{yes} or \code{no} in it:
-\itemize{
-\item \code{yes}: the keyword becomes its \code{name};
-\item \code{no}: the keyword keeps its own spelling, also where cleaning had
-merged it (a \code{confirmed} row);
-\item empty: what cleaning does stands.
+\code{keywords_merge()} cleans the keywords as \code{\link[=clean_keywords]{clean_keywords()}} does, then
+applies a sheet of merges that a person, a language model or a tool such
+as OpenRefine has checked. It is kept for sheets in the earlier format,
+with the columns \code{keyword}, \code{keyword_backup}, \code{name} and \code{status}, written
+by the keyword cleaner of earlier versions. A sheet written by
+\code{\link[=clean_keywords]{clean_keywords()}} today, with \code{from}, \code{to} and \code{merge}, is applied by
+\code{\link[=replace_data]{replace_data()}}.
 }
-
-\code{status} is not read, so a tool that overwrites it (an LLM run log
-writing \code{success} on every row) changes nothing, and rows without a
-\code{keyword} or \code{name}, such as a prompt pasted under the table, are skipped.
-\item \code{by = "edit"}, for a tool that rewrites the keywords themselves, such as
-OpenRefine clustering the \code{keyword} column: every keyword whose \code{keyword}
-no longer equals its untouched \code{keyword_backup} becomes the new text.
-An edited \code{confirmed} row moves only that spelling; any other edited
-keyword moves with all its spellings. \code{merge} and \code{name} are ignored, and
-an edit of case or spacing alone changes nothing.
+\details{
+A sheet is read one of two ways. With \code{by = "merge"}, each row answers
+\code{yes} or \code{no} in \code{merge_column}: \code{yes} gives the keyword its \code{name}; \code{no}
+keeps its own spelling, also where cleaning had merged it; an empty answer
+leaves what cleaning does. \code{status} is not read, so a tool that overwrites
+it changes nothing, and rows without a \code{keyword} or a \code{name}, such as a
+prompt pasted under the table, are skipped. With \code{by = "edit"}, every
+keyword whose \code{keyword} no longer equals its untouched \code{keyword_backup}
+becomes the new text: an edited \code{confirmed} row moves only that spelling,
+any other edited keyword moves with all its spellings, and an edit of
+capitals or spacing alone changes nothing. Rows are matched on
+\code{keyword_backup} (on \code{keyword} when a sheet has no backup column). Pass
+the data as it was before cleaning, with the same \code{columns} and \code{replace}
+as to \code{\link[=clean_keywords]{clean_keywords()}}: a confirmed merge marked \code{no} can only be undone
+from there.
 }
-
-Rows are matched on \code{keyword_backup} (on \code{keyword} when a sheet has no
-backup column with \code{by = "merge"}). Pass the same \code{columns} and \code{replace} as to
-\code{\link[=clean_keywords]{clean_keywords()}}, and the data as it was before cleaning: a confirmed
-merge marked \code{no} can only be undone from there (on cleaned data everything
-else gives the same result).
-}
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a missing sheet; with \code{by = "merge"}, one
-without \code{name}, every \code{merge_column} and \code{keyword_backup} (or \code{keyword}), or
-answers other than empty, \code{yes} or \code{no}, or a \code{merge_column} that is not
-distinct column names; with \code{by = "edit"}, one without \code{keyword} and
-\code{keyword_backup}; and the errors of \code{\link[=clean_keywords]{clean_keywords()}}.
-}
-
 \examples{
-papers <- data.frame(
-  TI = c("Chatbots in class", "Bots that talk", "Fairness at work"),
-  DE = c("CHATBOT; NATURAL LANGUAGE PROCESSING", "CHAT-BOTS; NLP", "INTERPERSONAL JUSTICE; NLP")
-)
-# A checked sheet in the earlier format, one row per keyword.
-checked <- data.frame(keyword = c("NLP", "CHAT-BOTS"), keyword_backup = c("NLP", "CHAT-BOTS"),
-                      name = c("NATURAL LANGUAGE PROCESSING", "CHATBOT"), merge = c("yes", "no"))
+papers <- as_tidy(data.frame(
+  title = c("Chatbots in class", "Bots that talk", "Fairness at work"),
+  keywords = c("CHATBOT; NATURAL LANGUAGE PROCESSING", "CHAT-BOTS; NLP",
+               "INTERPERSONAL JUSTICE; NLP"),
+  year = 2020:2022
+))
+# A checked sheet in the earlier format: NLP becomes its long form,
+# CHAT-BOTS keeps its spelling.
+checked <- data.frame(keyword = c("NLP", "CHAT-BOTS"),
+                      keyword_backup = c("NLP", "CHAT-BOTS"),
+                      name = c("NATURAL LANGUAGE PROCESSING", "CHATBOT"),
+                      merge = c("yes", "no"))
 keywords_merge(papers, decisions = checked)
 
-# A sheet edited the way OpenRefine edits it: keyword rewritten,
-# keyword_backup untouched.
+# The same merge, as OpenRefine writes it: `keyword` edited,
+# `keyword_backup` untouched.
 edited <- data.frame(keyword = "NATURAL LANGUAGE PROCESSING", keyword_backup = "NLP")
 keywords_merge(papers, decisions = edited, by = "edit")
 
-# A sheet with the answers of several reviewers: name the column to apply,
-# or several, the one that decides first.
+# The answers of two reviewers: the first column with an answer decides.
 reviewed <- transform(checked, merge_KB = merge, merge_LLM = "no", merge = NULL)
 keywords_merge(papers, decisions = reviewed, merge_column = "merge_KB")
-keywords_merge(papers, decisions = reviewed, merge_column = c("merge_KB", "merge_LLM"))
+keywords_merge(papers, decisions = reviewed, merge_column = c("merge_LLM", "merge_KB"))
 }
 \seealso{
-\code{\link[=clean_keywords]{clean_keywords()}}
+\code{\link[=clean_keywords]{clean_keywords()}} and \code{\link[=replace_data]{replace_data()}}, which replace it for new
+sheets; \code{\link[=institutions_merge]{institutions_merge()}}, its counterpart for institutions.
 }

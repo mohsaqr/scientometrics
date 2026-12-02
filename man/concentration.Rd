@@ -2,7 +2,7 @@
 % Please edit documentation in R/describe.R
 \name{concentration}
 \alias{concentration}
-\title{How concentrated the papers are among sources, authors or keywords}
+\title{Measure how concentrated the papers are among the entries of a field}
 \usage{
 concentration(
   data,
@@ -20,30 +20,41 @@ concentration(
 )
 }
 \arguments{
-\item{data}{A bibliometrix data frame, one row per paper.}
+\item{data}{A bibliography, one row per paper: a data frame with the tidy
+columns of \code{\link[=as_tidy]{as_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
+a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
+one paper share a cell, separated by \code{sep}.}
 
-\item{what}{\code{"sources"} (\code{SO}), \code{"authors"} (\code{AU}),
-\code{"institutions"} (\code{AU_UN}), \code{"countries"} (\code{AU1_CO}, the corresponding
-author's country), \code{"keywords"} (\code{DE}), \code{"keywords_plus"} (\code{ID}) or
-\code{"document_types"} (\code{DT}). Default \code{NULL}: every field the data has, one
-result each, in a \code{scientometrics_tables}.}
+\item{what}{The field counted: \code{"sources"} (\code{journal}, \code{SO}), \code{"authors"}
+(\code{authors}, \code{AU}), \code{"institutions"} (\code{institutions}, \code{AU_UN}),
+\code{"countries"} (\code{corresponding_country}, \code{AU1_CO}, the corresponding
+author's country), \code{"keywords"} (\code{keywords}, \code{DE}), \code{"keywords_plus"}
+(\code{keywords_plus}, \code{ID}) or \code{"document_types"} (\code{type}, \code{DT}). Default
+\code{NULL}: every field the data has, one result each, in a
+\code{scientometrics_tables}.}
 
-\item{top}{The top shares to report, as proportions of entries. Default
-\code{c(0.01, 0.05, 0.10)}.}
+\item{top}{The top shares to report, as proportions of the entries: numbers
+above 0 and up to 1. Default \code{c(0.01, 0.05, 0.10)}: the top 1, 5 and 10
+percent of entries.}
 
-\item{boot}{Bootstrap draws for the intervals. Default 0, no intervals.}
+\item{boot}{Bootstrap draws for the intervals: a whole number, 0 or more.
+Default 0, no intervals.}
 
-\item{conf_level}{Level of the intervals. Default 0.95.}
+\item{conf_level}{The level of the intervals, between 0 and 1. Default
+0.95.}
 
-\item{cores}{Processes to run the draws on. Default 1. The result does not
-depend on it. Windows runs on one.}
+\item{cores}{Processes to run the draws on: a whole number, 1 or more.
+Default 1. The result does not depend on it. On Windows the draws run on
+one process.}
 
-\item{seed}{A whole number to make the draws repeatable. Default \code{NULL}.}
+\item{seed}{A whole number, 0 or more, that makes the draws repeatable.
+Default \code{NULL}: a seed is drawn from the session's generator.}
 
-\item{column}{Another column to count instead, read as bibliometrix's
-\code{tableTag()} reads a field. Default \code{NULL}.}
+\item{column}{Another column to count in place of the field's own, read as
+bibliometrix's \code{tableTag()} reads a keyword field: split on \code{sep}, white
+space, full stops and commas made one space. Needs \code{what}. Default \code{NULL}.}
 
-\item{sep}{The separator inside a field. Default \code{";"}.}
+\item{sep}{The separator between the values of one cell. Default \code{";"}.}
 
 \item{span}{The years to describe: the first and the last, such as
 \code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
@@ -53,52 +64,81 @@ on those papers alone. Default \code{NULL}: every paper.}
 
 \item{every}{Describe each period of this many years on its own: \code{10} for
 decades (\code{1980-1989}, \code{1990-1999} ...), \code{5}, or \code{1} for single years.
-The result is the same table for each period, stacked under a first
-column \code{period}; papers without a year are left out. Default \code{NULL}:
-all years together.}
+Periods start at multiples of \code{every}, so they do not depend on the
+years the data holds. The result is the same table for each period,
+stacked under a first column \code{period}; papers without a year are left
+out. Default \code{NULL}: all years together.}
 
 \item{remove}{Values left out of the count: the search terms of the study
 (\verb{learning analytics} in a study of learning analytics) or words too
 general to say anything. A character vector, or a data frame or file
 whose first column holds them. Only a whole value is left out, never
 part of one; capitals and spacing are overlooked. The data is not
-changed, and a message counts what was left out. Default \code{NULL}:
-nothing.}
+changed, and a message counts what was left out and names the values not
+found. Default \code{NULL}: nothing.}
 }
 \value{
-A \code{scientometrics_result}, a list of data frames. \code{x$concentration}, one row per
-measure: \code{measure}, \code{value}, \code{conf_low} and \code{conf_high} (\code{NA} without \code{boot}, and for the
-measures that get no interval).
+A \code{scientometrics_result}. Its table
+\code{get_results(x, "concentration")} (also \code{as.data.frame(x)}) has one row
+per measure: \code{measure} (\code{entries}, \code{papers} (all appearances), \code{gini},
+\code{hhi}, \code{effective_entries}, one \verb{top_<p>_percent_share} per value of
+\code{top}, \code{entries_for_half} and \code{percent_entries_for_half}), \code{value}, and
+\code{conf_low} and \code{conf_high} (the bootstrap interval; \code{NA} without \code{boot}
+and for the measures that get none). A field without any entry has
+\code{entries} and \code{papers} of 0 and the other measures \code{NA}. With \code{every}, a
+first column \code{period}. Without \code{what}, a \code{scientometrics_tables}: one
+such result per field, named by the field. \code{plot()} draws the Lorenz
+curve.
+
+Raises \code{scientometrics_bad_input} when \code{data} is not a data frame with
+rows; \code{what} is not one of the fields; the field's column (or \code{column})
+is absent; \code{top} is not proportions above 0 and up to 1; \code{boot}, \code{cores}
+or \code{seed} is not a whole number in its range; \code{conf_level} is not between
+0 and 1; \code{sep}, \code{span} or \code{every} is not valid; or \code{column} is given
+without \code{what}. Warns \code{scientometrics_boot_undefined} when some draws hold
+no entry (they are left out of the intervals) and \code{scientometrics_serial}
+when \code{cores} is above 1 on Windows. Raises \code{scientometrics_boot_failed}
+when a draw fails on another process.
 }
 \description{
-Measures how unevenly the appearances are spread over the entries of one
-field, counted as \code{\link[=frequencies]{frequencies()}} counts:
+\code{concentration()} measures how unevenly the appearances of one field are
+spread over its entries: whether a few journals, authors or keywords hold
+most of the corpus, or many share it evenly. It returns the Gini
+coefficient, the Herfindahl-Hirschman index and its number of equivalent
+entries, the share held by the top entries, and the fewest entries that
+hold half of the appearances. Without \code{what} it measures every field the
+data has.
+
+The entries are counted as \code{\link[=frequencies]{frequencies()}} counts them. With \code{x_i} the
+appearances of entry \code{i}, sorted from least to most, \code{n} entries and \code{T}
+appearances in all:
 \itemize{
-\item \code{gini}: the Gini coefficient, 0 when every entry has the same number of
-papers, near 1 when a few hold nearly all;
-\item \code{hhi}: the Herfindahl-Hirschman index, the sum of squared shares;
-\item \code{effective_entries}: \code{1 / hhi}, the number of equal-sized entries that
+\item \code{gini}, the Gini coefficient (Gini, 1912), the area between the Lorenz
+curve (Lorenz, 1905) and the line of equality, doubled:
+\deqn{G = \frac{\sum_{i=1}^{n} (2i - n - 1) x_i}{n T},}{G = sum((2i - n - 1) x_i) / (n T),}
+0 when every entry has as many appearances, nearing \code{(n - 1) / n} as one
+entry holds nearly all;
+\item \code{hhi}, the Herfindahl-Hirschman index (Hirschman, 1964), the sum of the
+squared shares \eqn{\sum (x_i / T)^2}{sum((x_i / T)^2)}, from \code{1 / n} to 1;
+\item \code{effective_entries}, \code{1 / hhi}: the number of entries of equal size that
 would be as concentrated;
-\item \verb{top_<p>_percent_share}: the percentage of appearances held by the top
-\code{p} percent of entries (at least one entry);
-\item \code{entries_for_half}: the fewest entries that hold half the appearances,
-and \code{percent_entries_for_half}, those as a percentage of all entries.
+\item \verb{top_<p>_percent_share}, for each proportion \code{p} of \code{top}: the percentage
+of appearances held by the \verb{ceiling(p n)} largest entries, at least one;
+\item \code{entries_for_half}, the fewest entries that hold half of the
+appearances, and \code{percent_entries_for_half}, the same as a percentage of
+all entries.
 }
 
-With \code{boot} above 0, papers are resampled with replacement that many
-times and \code{hhi}, \code{effective_entries} and \code{entries_for_half} get a
-percentile interval. The other measures count the entries, and a resample
-loses the entries with few papers, so its values are biased and no
-interval is given for them. A corpus that is the whole population needs
-no interval, so the default is none.
+With \code{boot} above 0, the papers are drawn with replacement \code{boot} times
+and \code{hhi}, \code{effective_entries} and \code{entries_for_half} get a percentile
+interval. The other measures count the entries, and a resample loses the
+entries with few papers, so they would be biased: they get no interval. A
+corpus that is the whole population needs no interval, so the default is
+none. Each draw has its own random stream (L'Ecuyer-CMRG), so the intervals
+are the same on one process or several. The caller's kind of random number
+generator and its state are restored afterwards; with \code{seed = NULL} the
+state is that after the one draw that picks the seed.
 }
-\section{Every field}{
-
-Without \code{what}, every field the data has is counted, and the tables come
-one under the other in a plain data frame, the field in a first column
-\code{what}. With \code{what}, the result is for that field alone.
-}
-
 \section{On an analysis}{
 
 Given the result of \code{\link[=analysis]{analysis()}} in place of the papers, the function
@@ -107,30 +147,25 @@ argument that would change the count (\code{span}, \code{remove}, \code{sep} and
 like) is then refused: it is set in \code{\link[=analysis]{analysis()}}.
 }
 
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad \code{data}, column, \code{top}, \code{boot},
-\code{conf_level}, \code{cores} or \code{seed}. Warns \code{scientometrics_serial} when \code{cores} is
-above 1 on Windows.
-}
-
 \examples{
 papers <- data.frame(
-  SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A", "JOURNAL C")
+  SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A", "JOURNAL C", "JOURNAL B")
 )
-concentration(papers)
-concentration(papers, boot = 50, seed = 1)
+concentration(papers, what = "sources")
+concentration(papers, what = "sources", top = c(0.5, 1))
+concentration(papers, what = "sources", boot = 50, seed = 1)
 }
 \references{
 Gini, C. (1912). \emph{Variabilita e mutabilita}. Tipografia di Paolo Cuppini.
 
 Hirschman, A. O. (1964). The paternity of an index. \emph{The American
-Economic Review}, 54(5), 761-762.
+Economic Review, 54}(5), 761-762.
 
 Lorenz, M. O. (1905). Methods of measuring the concentration of wealth.
-\emph{Publications of the American Statistical Association}, 9(70), 209-219.
-\doi{10.2307/2276207}
+\emph{Publications of the American Statistical Association, 9}(70), 209-219.
+\doi{10.1080/15225437.1905.10503443}
 }
 \seealso{
-\code{\link[=frequencies]{frequencies()}}, \code{\link[=thresholds]{thresholds()}}, \code{\link[=dominance_factor]{dominance_factor()}}
+\code{\link[=frequencies]{frequencies()}} for the counts; \code{\link[=thresholds]{thresholds()}} and
+\code{\link[=distribution]{distribution()}} for the shape of the counts; \code{\link[=dominance_factor]{dominance_factor()}}.
 }

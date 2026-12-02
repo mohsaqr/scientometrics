@@ -2,7 +2,7 @@
 % Please edit documentation in R/institutions_clean.R
 \name{institutions_merge}
 \alias{institutions_merge}
-\title{Bring a checked institution sheet back into the data}
+\title{Apply a checked institution sheet in the earlier format}
 \usage{
 institutions_merge(
   data,
@@ -20,77 +20,109 @@ institutions_merge(
 )
 }
 \arguments{
-\item{data}{A data frame with one row per paper.}
+\item{data}{A bibliography (\code{\link[=as_tidy]{as_tidy()}}, \code{\link[=read_data]{read_data()}}) or a bibliometrix
+data frame, one row per paper.}
 
-\item{decisions}{The checked sheet: a data frame or the path of the
-\code{.xlsx} or \code{.csv} file.}
+\item{decisions}{The checked sheet: a data frame, or the path of the
+\code{.csv}, \code{.xlsx} or \code{.xls} file.}
 
-\item{by}{\code{"merge"} (default) reads the \code{merge} column; \code{"edit"} reads the
-edits of \code{institution} against \code{institution_backup}.}
+\item{by}{\code{"merge"} (the default) reads the answers in \code{merge_column};
+\code{"edit"} reads the edits of \code{institution} against \code{institution_backup}.}
 
-\item{affiliations, doi, replace, openalex, cache, mailto, output, include}{As in
-\code{\link[=clean_institutions]{clean_institutions()}}.}
+\item{affiliations}{The column of addresses. Default \code{"C1"}, the
+bibliometrix tag of the tidy column \code{addresses}.}
 
-\item{merge_column}{With \code{by = "merge"}, the column holding the \code{yes}/\code{no}
-answers. Default \code{"merge"}. Name another when a sheet carries several
-sets of answers, or several in order of precedence, such as
-\code{c("merge_KB", "merge_LLM")}: on each row the first column with an
-answer decides. Not read with \code{by = "edit"}.}
+\item{doi}{The column of DOIs, read only with \code{openalex = TRUE}. Default
+\code{"DI"}, the tag of the tidy column \code{doi}.}
+
+\item{replace}{A table of replacements for the names read from the
+addresses, as in \code{\link[=clean_institutions]{clean_institutions()}}. Default \code{NULL}.}
+
+\item{openalex}{\code{TRUE} asks OpenAlex, as in \code{\link[=clean_institutions]{clean_institutions()}}; its
+answers come from the cache when it holds them. Default \code{FALSE}: nothing
+leaves the computer.}
+
+\item{cache}{With \code{openalex = TRUE}, the folder where OpenAlex's answers
+are kept, or \code{NULL} to keep none. Default: a folder under
+\code{\link[tools:R_user_dir]{tools::R_user_dir()}}.}
+
+\item{mailto}{With \code{openalex = TRUE}, an e-mail address for OpenAlex's
+polite pool. Default \code{NULL}.}
+
+\item{output}{\code{"all"} (the default) adds \code{institutions_id} and, when the
+data has \code{institutions} already, \code{institutions_original}; \code{"minimal"}
+writes \code{institutions} and adds nothing else.}
+
+\item{merge_column}{With \code{by = "merge"}, the column of \code{yes} and \code{no}
+answers. Default \code{"merge"}. Several columns, such as
+\code{c("merge_KB", "merge_LLM")}, are read in order: on each row the first
+with an answer decides. Not read with \code{by = "edit"}.}
+
+\item{include}{The kinds of difference merged without asking, as in
+\code{\link[=clean_institutions]{clean_institutions()}}. Default \code{"conservative"}.}
 }
 \value{
-\code{data}, same class and rows, with \code{AU_UN} written as by
-\code{\link[=clean_institutions]{clean_institutions()}}; with \code{output = "all"}, plus its columns. A
-message counts the rows applied from the sheet.
+A \code{data.frame}, the bibliography in tidy columns, one row per
+paper and in the same order, with \code{institutions} (the institutions of
+the paper, joined by \code{"; "}, \code{NA} for a paper without one) and, with
+\code{output = "all"}, \code{institutions_id} (the OpenAlex ID of each, the text
+\code{NA} for one not identified) and \code{institutions_original}, as from
+\code{\link[=clean_institutions]{clean_institutions()}}. A message counts the merges applied and the
+confirmed merges undone.
+
+Raises \code{scientometrics_bad_input} when \code{data} is not a data frame with
+papers, when \code{affiliations} is not in it, when \code{decisions} is missing or
+is not a data frame or the path of a file that exists; with
+\code{by = "merge"}, for a sheet without \code{name}, \code{status}, every column of
+\code{merge_column} and \code{institution_backup} (or \code{institution}), for an
+answer other than empty, \code{yes} or \code{no}, and for a \code{merge_column} that is
+not distinct column names; with \code{by = "edit"}, for a sheet without
+\code{institution} and \code{institution_backup}; and for the arguments
+\code{\link[=clean_institutions]{clean_institutions()}} refuses. Raises \code{scientometrics_missing_package}
+for \code{openalex = TRUE} without httr2 and for an \code{.xlsx} file without
+readxl.
 }
 \description{
-For sheets in the earlier format (the columns \code{group}, \code{name}, \code{status}),
-written before the cleaners shared one sheet. A sheet written by a
-\verb{clean_*()} function today is applied by \code{\link[=replace_data]{replace_data()}}.
-
-Applies such a sheet (as the earlier institution cleaner wrote it with
-\code{level = "all"}), after it was checked outside R, and returns the data frame. The confirmed
-steps of \code{\link[=clean_institutions]{clean_institutions()}} run again (OpenAlex's answers come from
-the cache), then the sheet, read one of two ways:
-\itemize{
-\item \code{by = "merge"} (default), for a person or a model that adds a column
-\code{merge} and answers \code{yes} or \code{no} in it:
-\itemize{
-\item a \code{needs_revision} row with \code{yes} becomes its \code{name}, and joins it
-when the name is an identified institution;
-\item a \code{confirmed} row with \code{no} keeps its own name, also when it came to
-an identified institution by its address or name;
-\item anything else keeps what the row's \code{status} says.
+\code{institutions_merge()} reads institutions from the addresses as
+\code{\link[=clean_institutions]{clean_institutions()}} does, then applies a sheet of merges that a person,
+a language model or a tool such as OpenRefine has checked. It is kept for
+sheets in the earlier format, with the columns \code{name}, \code{institution},
+\code{institution_backup} and \code{status}, written by the institution cleaner of
+earlier versions. A sheet written by \code{\link[=clean_institutions]{clean_institutions()}} today, with
+\code{from}, \code{to} and \code{merge}, is applied by \code{\link[=replace_data]{replace_data()}}.
 }
-\item \code{by = "edit"}, for a tool that rewrites the names themselves, such as
-OpenRefine clustering the \code{institution} column: every institution whose
-\code{institution} no longer equals its untouched \code{institution_backup}
-becomes the new text. An edited \code{confirmed} row moves only that
-spelling. Identified institutions keep their names.
+\details{
+A sheet is read one of two ways. With \code{by = "merge"}, each row answers
+\code{yes} or \code{no} in \code{merge_column}: a \code{needs_revision} row marked \code{yes}
+becomes its \code{name} (and joins it when the name is an institution OpenAlex
+identified); a \code{confirmed} row marked \code{no} keeps its own name, also when it
+came to an identified institution by its address or name; every other row
+keeps what its \code{status} says. With \code{by = "edit"}, every row whose
+\code{institution} no longer equals its untouched \code{institution_backup} becomes
+the new text; an edited \code{confirmed} row moves only that spelling, and the
+names of identified institutions never change. Pass the same arguments as
+to \code{\link[=clean_institutions]{clean_institutions()}}, so that the same names are read.
 }
-
-Pass the same arguments as to \code{\link[=clean_institutions]{clean_institutions()}}.
-}
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a missing sheet; with \code{by = "merge"}, one
-without \code{name}, \code{status}, every \code{merge_column} and \code{institution_backup} (or
-\code{institution}), or answers other than empty, \code{yes} or \code{no}, or a
-\code{merge_column} that is not distinct column names; with
-\code{by = "edit"}, one without \code{institution} and \code{institution_backup}; and
-the errors of \code{\link[=clean_institutions]{clean_institutions()}}.
-}
-
 \examples{
-papers <- data.frame(
-  DI = NA_character_,
-  C1 = c("UNIVERSITY OF TURKU, FINLAND", "TURKU UNIVERSITY, FINLAND", "UNIVERSITY OF OULU, FINLAND")
-)
-# A checked sheet in the earlier format, one row per name.
+papers <- as_tidy(data.frame(
+  addresses = c("UNIVERSITY OF TURKU, FINLAND", "TURKU UNIVERSITY, FINLAND",
+                "UNIVERSITY OF OULU, FINLAND"),
+  year = 2020:2022
+))
+# A checked sheet in the earlier format: TURKU UNIVERSITY is to become
+# UNIVERSITY OF TURKU.
 checked <- data.frame(name = "UNIVERSITY OF TURKU", institution = "TURKU UNIVERSITY",
                       institution_backup = "TURKU UNIVERSITY", status = "needs_revision",
-                      openalex_id = NA, merge = "yes")
-institutions_merge(papers, decisions = checked, openalex = FALSE)
+                      merge = "yes")
+institutions_merge(papers, decisions = checked)
+
+# The same merge, as OpenRefine writes it: `institution` edited,
+# `institution_backup` untouched.
+edited <- data.frame(institution = "UNIVERSITY OF TURKU",
+                     institution_backup = "TURKU UNIVERSITY")
+institutions_merge(papers, decisions = edited, by = "edit")
 }
 \seealso{
-\code{\link[=clean_institutions]{clean_institutions()}}
+\code{\link[=clean_institutions]{clean_institutions()}} and \code{\link[=replace_data]{replace_data()}}, which replace it for
+new sheets; \code{\link[=keywords_merge]{keywords_merge()}}, its counterpart for keywords.
 }

@@ -1,0 +1,518 @@
+---
+title: "The development of a field over time"
+output:
+  rmarkdown::html_document:
+    toc: true
+    toc_depth: 2
+    df_print: kable
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 5,
+                      fig.align = "center", dpi = 96, message = FALSE)
+options(digits = 3, width = 100)
+suppressMessages(devtools::load_all("../..", quiet = TRUE))
+```
+
+The development of a research field is described quantitatively by following, year by year,
+indicators of what its papers are and how they are written. Price (1963) described science by the
+exponential growth of its output. Later work added the people who enter a field and stay in it,
+which Bettencourt et al. (2008) modelled as populations of authors and papers; the size of teams and
+their spread over countries (Subramanyam, 1983; Luukkonen et al., 1992); the number and the age of
+the references (Price, 1970; Larivière et al., 2008); and the size and the stability of the
+vocabulary (Cobo et al., 2011; Milojević, 2015). Keathley-Herring et al. (2016) reviewed how the
+maturity of a research area has been assessed and proposed a framework of such criteria. Several of
+these indicators rise across all of science, among them team size (Wuchty et al., 2007),
+international co-authorship (Wagner & Leydesdorff, 2005) and references per paper (Dai et al.,
+2021), so a rise in one field describes that field without showing, by itself, that it matures.
+
+Each indicator gives a series of one value a year, and the question asked of every series is whether
+it rises or falls. The chapter first sets out the tests of a temporal trend, then treats in turn the
+growth of output, the research community, collaboration and internationalisation, the knowledge
+base, open access and funding, and the vocabulary of the field: its size, its concentration, its
+continuity, the network of its keywords, its emerging and declining topics, and the persistence of
+its keywords.
+
+## Data and corpus
+
+The data are the learning analytics literature exported from Scopus: 9,766 papers published from
+2010 to 2025, with duplicates removed. The indicators use the year, the authors, the countries of
+the authors (read from the addresses by `extract_countries()`), the cited references, the author
+keywords and the open-access and funding fields. Authors are identified by name as recorded, and
+spellings of one keyword were not merged.
+
+```{r library, eval = FALSE}
+library(scientometrics)
+```
+
+```{r data}
+la <- readRDS("../../tmp/functions/data/lak.rds")
+la <- extract_countries(la)
+```
+
+The indicators of the field are computed by `field_status()` and those of its vocabulary by
+`keyword_status()`, for the years 2013 to 2025. The series start in 2013 because the first three
+years hold few papers; the papers of those years still count as history, so that an author with a
+paper in 2011 is not a first-time author in 2013, and a keyword used in 2011 is not new in 2013.
+
+```{r status}
+field <- field_status(la, span = c(2013, 2025))
+keywords <- keyword_status(la, span = c(2013, 2025))
+```
+
+## Statistical testing of temporal trends
+
+The Mann-Kendall test (Mann, 1945; Kendall, 1975) asks whether a series rises or falls without
+assuming a straight line. With $x_1, \ldots, x_n$ the values of $n$ consecutive years, its statistic
+counts the pairs of years in which the later value is higher, less those in which it is lower:
+
+$$
+S = \sum_{i < j} \operatorname{sgn}(x_j - x_i), \qquad
+\operatorname{Var}(S) = \frac{n(n-1)(2n+5) - \sum_{p} t_p (t_p - 1)(2 t_p + 5)}{18} ,
+$$
+
+where $t_p$ is the number of years in the $p$-th group of tied values. Without a trend $S$ has mean
+0. The p-value is exact, from the permutation distribution of Kendall's tau, when the values have no
+ties; otherwise it comes from $Z = (S - \operatorname{sgn}(S)) / \sqrt{\operatorname{Var}(S)}$ and
+the normal distribution. The size of the trend is Sen's slope (Theil, 1950; Sen, 1968), the median
+of the slopes between all pairs of years,
+
+$$
+\hat{\beta} = \operatorname{median}_{i < j} \frac{x_j - x_i}{j - i} ,
+$$
+
+in the unit of the indicator per year, with a confidence interval from the ranks of the pairwise
+slopes (Gilbert, 1987). A trend is called when the p-value is below 0.05.
+
+The test assumes that the years are independent, and positive dependence between consecutive years
+makes it find trends too often. Hamed and Rao (1998) correct the variance of $S$ for this
+dependence:
+
+$$
+\operatorname{Var}^{*}(S) = \operatorname{Var}(S)\,\frac{n}{n^{*}}, \qquad
+\frac{n}{n^{*}} = 1 + \frac{2}{n(n-1)(n-2)} \sum_{k=1}^{n-1} (n-k)(n-k-1)(n-k-2)\, \rho_k ,
+$$
+
+where $n^{*}$ is the effective number of years and $\rho_k$ is the autocorrelation at lag $k$ of the
+ranks of the series after Sen's trend is removed, kept only where it is significant. A ratio $n /
+n^{*}$ of 1 leaves the variance unchanged.
+
+A share of papers rests on a different number of papers each year, which the Mann-Kendall test
+ignores. A share is therefore also tested on the papers themselves by the Cochran-Armitage test of a
+linear trend in proportions (Cochran, 1954; Armitage, 1955). With $r_t$ of the $n_t$ papers of year
+$t$ having the property, $N = \sum_t n_t$ and $\bar{p} = \sum_t r_t / N$,
+
+$$
+\chi^2 = \frac{\left[\sum_t t\,(r_t - n_t \bar{p})\right]^2}
+{\bar{p}(1 - \bar{p}) \left[\sum_t n_t t^2 - \left(\sum_t n_t t\right)^2 / N\right]} ,
+$$
+
+on one degree of freedom. The size of the trend is the odds ratio a year, $e^{\gamma}$, from the
+logistic regression $\operatorname{logit} \pi_t = \alpha + \gamma t$, whose standard error is scaled
+by the dispersion of the years around the line (quasi-binomial; McCullagh & Nelder, 1989). The
+p-values are not adjusted for the number of tests unless `adjust` names a method of `p.adjust()`.
+
+The share of first-time authors, the authors of a year with no earlier paper in the data, shows the
+three tests on one series.
+
+```{r trend-example}
+first_time <- get_results(field, "status", measure = "first_time_authors")
+first_time
+first_time_shares <- get_results(field, "shares", measure = "first_time_authors")
+first_time_shares
+```
+
+The share falls from 77.5% of the authors in 2013 to 73.2% in 2025, by 0.821 percentage points a
+year (95% interval 0.123 to 1.38), with Kendall's tau of -0.538 and a Mann-Kendall p-value of
+0.0101. No autocorrelation of the detrended ranks is significant, the ratio $n / n^{*}$ is 1, and
+the corrected p-value, 0.0124, differs from the exact one only by the normal approximation: the fall
+holds. On the authors themselves the Cochran-Armitage test also finds a fall ($\chi^2 = 13.2$, p <
+0.001), but the odds ratio a year, 0.986, has an interval from 0.956 to 1.02 that holds 1, because
+the yearly shares scatter 13 times more around the line than authors drawn at random would. The
+Mann-Kendall test and the odds ratio are read together for every share below.
+
+## Growth of output
+
+The output of a field is its number of papers a year (Price, 1963; Bornmann & Mutz, 2015).
+
+```{r output}
+output <- get_results(field, "status", measure = "output")
+output
+plot(field, measure = "output")
+```
+
+The field grows from 192 papers in 2013 to 1,300 in 2025, by 81.9 papers a year (95% interval 70.3
+to 95), a trend that holds after the correction for serial dependence. The output rises in every
+year but 2021.
+
+## The research community
+
+A field renews its community when authors without an earlier paper in it join each year (Price &
+Gürsey, 1975; Bettencourt et al., 2008). The share of first-time authors among the authors of a year
+was tested above.
+
+```{r community, fig.height = 4}
+plot(field, measure = "community")
+```
+
+The share of first-time authors falls from 77.5% in 2013 to its lowest values in 2021 and 2023 and
+rises again in 2024 and 2025. Most authors of every year are new to the field, and the fall,
+although it holds on the Mann-Kendall test, is not separated from year-to-year scatter by the odds
+ratio.
+
+## Collaboration and internationalisation
+
+Collaboration is measured by the share of papers with two authors or more, the degree of
+collaboration (Subramanyam, 1983); by the mean number of authors of a paper, the collaborative index
+(Lawani, 1986); by the collaborative coefficient, one minus the mean of the inverse number of
+authors (Ajiferuke et al., 1988); and internationalisation by the share of papers with authors in
+several countries (Luukkonen et al., 1992; Glänzel, 2001). Shares have Wilson's (1927) score
+interval.
+
+```{r collaboration, fig.height = 6}
+collaboration <- get_results(field, "status", measure = "collaboration")
+collaboration
+collaboration_shares <- get_results(field, "shares", measure = "collaboration")
+collaboration_shares
+plot(field, measure = "collaboration")
+```
+
+Teams grow: the mean number of authors per paper rises from 3.22 to 3.92, by 0.0486 a year (0.0255
+to 0.0677), and the collaborative coefficient from 0.575 to 0.645. The share of multi-authored
+papers, 85.9% in 2013 and 91.0% in 2025, shows no trend on either test (Mann-Kendall p = 0.129,
+Cochran-Armitage p = 0.0701). Papers with authors in several countries are 25.5% in 2013 and 25.4%
+in 2025; the yearly shares move within a few percentage points with no direction, and neither test
+finds a trend (p = 0.163 and p = 0.190). Teams in learning analytics grow without crossing more
+national borders.
+
+## The knowledge base and its ageing
+
+The knowledge base of a field is what its papers cite: the number of references of a paper (Yitzhaki
+& Ben-Tamar, 1991; Dai et al., 2021), Price's (1970) index, the share of the references that are at
+most five years old, and the mean and median age of the references (Burton & Kebler, 1960; Larivière
+et al., 2008).
+
+```{r references, fig.height = 6}
+knowledge_base <- get_results(field, "status", measure = "references")
+knowledge_base
+plot(field, measure = "references")
+```
+
+The references per paper double, from 19.94 to 39.69, by 1.86 a year (1.45 to 2.12). The cited
+literature ages: Price's index falls from 56.8% to 54.0%, by 0.754 percentage points a year, and the
+mean age of the references rises from 7.18 to 7.75 years and the median from 4 to 5. All four trends
+hold after the correction. Price's index and the mean age both turn in the last two years: the index
+reaches its lowest value in 2023 and the mean age its highest, and both move back in 2024 and 2025.
+
+## Open access and funding
+
+Openness is measured by the share of papers that are open access (Piwowar et al., 2018) and the
+share that acknowledge funding (Costas & van Leeuwen, 2012).
+
+```{r openness, fig.height = 4}
+openness <- get_results(field, "status", measure = "openness")
+openness
+openness_shares <- get_results(field, "shares", measure = "openness")
+openness_shares
+plot(field, measure = "openness")
+```
+
+Open-access papers rise from 19.3% to 48.2%, by 2.68 percentage points a year (2.34 to 3.32); the
+odds of a paper being open access grow by about 13% a year (odds ratio 1.13, 95% interval 1.11 to
+1.16). Papers that acknowledge funding rise from 9.38% to 43.5%, and their odds by about 11% a year
+(odds ratio 1.11, 1.05 to 1.18). The funding share rose until 2020 and has not risen since, so Sen's
+line overstates its recent change.
+
+## Size of the vocabulary
+
+The size of the vocabulary is the number of distinct author keywords of a year (Zhang et al., 2008),
+the keywords per paper and the share of papers with keywords. Both the number of distinct keywords
+and the type-token ratio, distinct keywords per use, depend on the number of papers of a year
+(Berube et al., 2018). The rarefied count removes this dependence (Hurlbert, 1971; Colwell et al.,
+2004): with $N$ papers with keywords in a year and $f_k$ of them using keyword $k$, the number of
+distinct keywords expected in $m$ papers drawn without replacement is
+
+$$
+E(K_m) = \sum_{k} \left(1 - \binom{N - f_k}{m} \Big/ \binom{N}{m}\right) ,
+$$
+
+with $m$ the papers with keywords of the smallest year, the quota by which Milojević (2015) measures
+the cognitive extent of a field.
+
+```{r size, fig.height = 6}
+size <- get_results(keywords, "status", measure = "size")
+size
+plot(keywords, measure = "size")
+```
+
+The vocabulary grows from 506 distinct keywords in 2013 to 3,281 in 2025, while the number of
+keywords per paper shows no trend. The type-token ratio falls from 0.599 to 0.500, as the growth in
+papers implies. In the same 170 papers each year, the number of distinct keywords still rises, from
+506 to 648, by 8.06 a year (4.74 to 11.04): the vocabulary grows beyond the growth of the output.
+
+## Concentration and diversity of keyword use
+
+Concentration is measured by the share of keywords used once (Zhang et al., 2008), the Zipf exponent
+of the frequencies, the turnover of the ten most used keywords (Bentley, 2008), the Gini coefficient
+of the frequencies (Leydesdorff & Rafols, 2011), the repeat rate, consensus (Evans et al., 2016) and
+the effective numbers of keywords of order 1 and 2 (Hill, 1973; Jost, 2006).
+
+```{r concentration, fig.height = 7}
+concentration <- get_results(keywords, "status", measure = c("distribution", "concentration"))
+concentration
+plot(keywords, measure = c("distribution", "concentration"))
+```
+
+Use becomes more unequal: the Gini coefficient rises from 0.37 to 0.468 and the Zipf exponent from
+0.451 to 0.538, while four keywords in five are used in one paper only, in 2013 as in 2025. The top
+of the vocabulary steadies: the turnover of the ten most used keywords falls from 50% to 30%, after
+10% in 2022 to 2024. The repeat rate falls and the effective numbers of keywords rise, from 247 to
+about 1,140 (order 1) and from 37.6 to 89.9 (order 2), because both depend on the number of keywords
+in use; consensus shows no trend.
+
+## Continuity and renewal of the vocabulary
+
+Continuity compares the keywords of a year with those of the years before: the keywords new to the
+field (Bentley, 2008), the keywords not used the year before, the stability index, the keywords two
+consecutive years share over the keywords of either (Small, 1977; Cobo et al., 2011), rapid
+discovery and the stability of the core (Evans et al., 2016), and the Jensen-Shannon divergence from
+the year before.
+
+```{r continuity, fig.height = 7}
+continuity <- get_results(keywords, "status", measure = "continuity")
+continuity
+plot(keywords, measure = "continuity")
+```
+
+Keywords new to the field fall from 76.1% to 57.4% of a year's keywords, by 1.82 percentage points a
+year (1.22 to 2.47), and the divergence from the year before falls from 0.543 to 0.455. The keywords
+shared with the year before and rapid discovery show no trend. The stability of the core rises from
+0.952 to 0.979 (p = 0.015), but not after the correction for serial dependence (p = 0.0902): it
+rises until 2017, changes little until 2024 and drops in 2025. The field renews its vocabulary at
+the edge while its most used keywords change less from year to year.
+
+## Structure of the keyword network
+
+Keywords used on the same paper are linked. The network of a year is described by its links, the
+links per keyword (Radhakrishnan et al., 2017), its density (Uddin et al., 2015), its clustering
+coefficient (Watts & Strogatz, 1998), the share of keywords in its largest component and the share
+of pairs new to the field.
+
+```{r network, fig.height = 7}
+network <- get_results(keywords, "status", measure = "network")
+network
+plot(keywords, measure = "network")
+```
+
+The network grows and thins: the links per keyword rise from 6.87 to 9.04, while the density falls
+from 0.0136 to 0.00276 and the clustering coefficient from 0.107 to 0.0462. The density falls most
+in the first four years. The share of keywords in the largest component shows no trend, and the
+share of pairs never used before falls from 91.8% to 85.3%.
+
+## Emerging and declining topics
+
+A topic is followed through the share of the papers with keywords that use its keyword, tested as
+above. A burst is a period of unusually frequent use in the two-state model of Kleinberg (2003), and
+a keyword is emergent by the rules and score of Porter et al. (2019). The 50 most used keywords are
+ordered from the fastest rise to the fastest fall; the first fifteen and the last thirteen are:
+
+```{r topics}
+topics <- get_results(keywords, "keywords")
+rising <- head(topics, 15)
+rising
+falling <- tail(topics, 13)
+falling
+```
+
+Twelve keywords rise and twelve fall. Machine learning rises from 1.8% to 8.9% of the papers with
+keywords, by 0.690 percentage points a year, and artificial intelligence from 1.2% to 7.2%, with a
+burst in 2024 and 2025. MOOCs, big data, visualization and data mining fall, each with a burst
+between 2013 and 2019, and e-learning falls without one. The two spellings MOOCs and mooc fall
+alike. The search term itself, learning analytics, falls from 77.1% to 53.6% of the papers with
+keywords: the field names itself less often in its keywords.
+
+## Persistence of keywords
+
+The persistence of a keyword is the time from its first year in the field to its last, estimated by
+the product-limit method (Peset et al., 2020).
+
+```{r persistence}
+persistence <- get_results(keywords, "survival")
+persistence
+```
+
+Of the keywords that enter the field, 37.3% are still in use one year later (95% interval 36.5% to
+38.1%), 23.7% after five years and 13.4% after ten. Most keywords are used in one year and not
+again.
+
+## References
+
+Ajiferuke, I., Burrell, Q., & Tague, J. (1988). Collaborative coefficient: A single measure of the
+degree of collaboration in research. *Scientometrics, 14*(5--6), 421--433.
+<https://doi.org/10.1007/BF02017100>
+
+Armitage, P. (1955). Tests for linear trends in proportions and frequencies. *Biometrics, 11*(3),
+375--386. <https://doi.org/10.2307/3001775>
+
+Bentley, R. A. (2008). Random drift versus selection in academic vocabulary: An evolutionary
+analysis of published keywords. *PLoS ONE, 3*(8), e3057.
+<https://doi.org/10.1371/journal.pone.0003057>
+
+Berube, N., Sainte-Marie, M., Mongeon, P., & Larivière, V. (2018). Words by the tail: Assessing
+lexical diversity in scholarly titles using frequency-rank distribution tail fits. *PLoS ONE,
+13*(7), e0197775. <https://doi.org/10.1371/journal.pone.0197775>
+
+Bornmann, L., & Mutz, R. (2015). Growth rates of modern science: A bibliometric analysis based on
+the number of publications and cited references. *Journal of the Association for Information Science
+and Technology, 66*(11), 2215--2222. <https://doi.org/10.1002/asi.23329>
+
+Burton, R. E., & Kebler, R. W. (1960). The "half-life" of some scientific and technical literatures.
+*American Documentation, 11*(1), 18--22. <https://doi.org/10.1002/asi.5090110105>
+
+Bettencourt, L. M. A., Kaiser, D. I., Kaur, J., Castillo-Chávez, C., & Wojick, D. E. (2008).
+Population modeling of the emergence and development of scientific fields. *Scientometrics, 75*(3),
+495--518. <https://doi.org/10.1007/s11192-007-1888-4>
+
+Cobo, M. J., López-Herrera, A. G., Herrera-Viedma, E., & Herrera, F. (2011). An approach for
+detecting, quantifying, and visualizing the evolution of a research field: A practical application
+to the Fuzzy Sets Theory field. *Journal of Informetrics, 5*(1), 146--166.
+<https://doi.org/10.1016/j.joi.2010.10.002>
+
+Colwell, R. K., Mao, C. X., & Chang, J. (2004). Interpolating, extrapolating, and comparing
+incidence-based species accumulation curves. *Ecology, 85*(10), 2717--2727.
+<https://doi.org/10.1890/03-0557>
+
+Cochran, W. G. (1954). Some methods for strengthening the common $\chi^2$ tests. *Biometrics,
+10*(4), 417--451. <https://doi.org/10.2307/3001616>
+
+Costas, R., & van Leeuwen, T. N. (2012). Approaching the "reward triangle": General analysis of the
+presence of funding acknowledgments and "peer interactive communication" in scientific publications.
+*Journal of the American Society for Information Science and Technology, 63*(8), 1647--1661.
+<https://doi.org/10.1002/asi.22692>
+
+Dai, C., Chen, Q., Wan, T., Liu, F., Gong, Y., & Wang, Q. (2021). Literary runaway: Increasingly
+more references cited per academic research article from 1980 to 2019. *PLoS ONE, 16*(8), e0255849.
+<https://doi.org/10.1371/journal.pone.0255849>
+
+Evans, E. D., Gomez, C. J., & McFarland, D. A. (2016). Measuring paradigmaticness of disciplines
+using text. *Sociological Science, 3*, 757--778. <https://doi.org/10.15195/v3.a32>
+
+Gilbert, R. O. (1987). *Statistical methods for environmental pollution monitoring*. Van Nostrand
+Reinhold.
+
+Glänzel, W. (2001). National characteristics in international scientific co-authorship relations.
+*Scientometrics, 51*(1), 69--115. <https://doi.org/10.1023/A:1010512628145>
+
+Hamed, K. H., & Rao, A. R. (1998). A modified Mann-Kendall trend test for autocorrelated data.
+*Journal of Hydrology, 204*(1--4), 182--196. <https://doi.org/10.1016/S0022-1694(97)00125-X>
+
+Hill, M. O. (1973). Diversity and evenness: A unifying notation and its consequences. *Ecology,
+54*(2), 427--432. <https://doi.org/10.2307/1934352>
+
+Hurlbert, S. H. (1971). The nonconcept of species diversity: A critique and alternative parameters.
+*Ecology, 52*(4), 577--586. <https://doi.org/10.2307/1934145>
+
+Jost, L. (2006). Entropy and diversity. *Oikos, 113*(2), 363--375.
+<https://doi.org/10.1111/j.2006.0030-1299.14714.x>
+
+Keathley-Herring, H., Van Aken, E., Gonzalez-Aleu, F., Deschamps, F., Letens, G., & Orlandini, P. C.
+(2016). Assessing the maturity of a research area: Bibliometric review and proposed framework.
+*Scientometrics, 109*(2), 927--951. <https://doi.org/10.1007/s11192-016-2096-x>
+
+Kendall, M. G. (1975). *Rank correlation methods* (4th ed.). Charles Griffin.
+
+Kleinberg, J. (2003). Bursty and hierarchical structure in streams. *Data Mining and Knowledge
+Discovery, 7*(4), 373--397. <https://doi.org/10.1023/A:1024940629314>
+
+Larivière, V., Archambault, É., & Gingras, Y. (2008). Long-term variations in the aging of
+scientific literature: From exponential growth to steady-state science (1900--2004). *Journal of the
+American Society for Information Science and Technology, 59*(2), 288--296.
+<https://doi.org/10.1002/asi.20744>
+
+Lawani, S. M. (1986). Some bibliometric correlates of quality in scientific research.
+*Scientometrics, 9*(1--2), 13--25. <https://doi.org/10.1007/BF02016604>
+
+Leydesdorff, L., & Rafols, I. (2011). Indicators of the interdisciplinarity of journals: Diversity,
+centrality, and citations. *Journal of Informetrics, 5*(1), 87--100.
+<https://doi.org/10.1016/j.joi.2010.09.002>
+
+Luukkonen, T., Persson, O., & Sivertsen, G. (1992). Understanding patterns of international
+scientific collaboration. *Science, Technology, & Human Values, 17*(1), 101--126.
+<https://doi.org/10.1177/016224399201700106>
+
+Mann, H. B. (1945). Nonparametric tests against trend. *Econometrica, 13*(3), 245--259.
+<https://doi.org/10.2307/1907187>
+
+McCullagh, P., & Nelder, J. A. (1989). *Generalized linear models* (2nd ed.). Chapman and Hall.
+<https://doi.org/10.1007/978-1-4899-3242-6>
+
+Milojević, S. (2015). Quantifying the cognitive extent of science. *Journal of Informetrics, 9*(4),
+962--973. <https://doi.org/10.1016/j.joi.2015.10.005>
+
+Peset, F., Garzón-Farinós, F., González, L.-M., García-Massó, X., Ferrer-Sapena, A., Toca-Herrera,
+J. L., & Sánchez-Pérez, E. A. (2020). Survival analysis of author keywords: An application to the
+library and information sciences area. *Journal of the Association for Information Science and
+Technology, 71*(4), 462--473. <https://doi.org/10.1002/asi.24248>
+
+Piwowar, H., Priem, J., Larivière, V., Alperin, J. P., Matthias, L., Norlander, B., Farley, A.,
+West, J., & Haustein, S. (2018). The state of OA: A large-scale analysis of the prevalence and
+impact of Open Access articles. *PeerJ, 6*, e4375. <https://doi.org/10.7717/peerj.4375>
+
+Porter, A. L., Garner, J., Carley, S. F., & Newman, N. C. (2019). Emergence scoring to identify
+frontier R&D topics and key players. *Technological Forecasting and Social Change, 146*, 628--643.
+<https://doi.org/10.1016/j.techfore.2018.04.016>
+
+Price, D. J. de S. (1963). *Little science, big science*. Columbia University Press.
+
+Price, D. J. de S. (1970). Citation measures of hard science, soft science, technology, and
+nonscience. In C. E. Nelson & D. K. Pollock (Eds.), *Communication among scientists and engineers*
+(pp. 3--22). Heath Lexington Books.
+
+Price, D. J. de S., & Gürsey, S. (1975). Studies in scientometrics I: Transience and continuance in
+scientific authorship. *Ciência da Informação, 4*(1), 27--40.
+<https://revista.ibict.br/ciinf/article/view/64>
+
+Radhakrishnan, S., Erbis, S., Isaacs, J. A., & Kamarthi, S. (2017). Novel keyword co-occurrence
+network-based methods to foster systematic reviews of scientific literature. *PLoS ONE, 12*(3),
+e0172778. <https://doi.org/10.1371/journal.pone.0172778>
+
+Sen, P. K. (1968). Estimates of the regression coefficient based on Kendall's tau. *Journal of the
+American Statistical Association, 63*(324), 1379--1389.
+<https://doi.org/10.1080/01621459.1968.10480934>
+
+Small, H. G. (1977). A co-citation model of a scientific specialty: A longitudinal study of collagen
+research. *Social Studies of Science, 7*(2), 139--166. <https://doi.org/10.1177/030631277700700202>
+
+Subramanyam, K. (1983). Bibliometric studies of research collaboration: A review. *Journal of
+Information Science, 6*(1), 33--38. <https://doi.org/10.1177/016555158300600105>
+
+Theil, H. (1950). A rank-invariant method of linear and polynomial regression analysis, I, II, III.
+*Proceedings of the Koninklijke Nederlandse Akademie van Wetenschappen, 53*, 386--392, 521--525,
+1397--1412. Reprinted in *Henri Theil's contributions to economics and econometrics* (pp. 345--381).
+Springer (1992). <https://doi.org/10.1007/978-94-011-2546-8_20>
+
+Uddin, S., Khan, A., & Baur, L. A. (2015). A framework to explore the knowledge structure of
+multidisciplinary research fields. *PLoS ONE, 10*(4), e0123537.
+<https://doi.org/10.1371/journal.pone.0123537>
+
+Wagner, C. S., & Leydesdorff, L. (2005). Network structure, self-organization, and the growth of
+international collaboration in science. *Research Policy, 34*(10), 1608--1618.
+<https://doi.org/10.1016/j.respol.2005.08.002>
+
+Watts, D. J., & Strogatz, S. H. (1998). Collective dynamics of "small-world" networks. *Nature,
+393*(6684), 440--442. <https://doi.org/10.1038/30918>
+
+Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. *Journal
+of the American Statistical Association, 22*(158), 209--212.
+<https://doi.org/10.1080/01621459.1927.10502953>
+
+Wuchty, S., Jones, B. F., & Uzzi, B. (2007). The increasing dominance of teams in production of
+knowledge. *Science, 316*(5827), 1036--1039. <https://doi.org/10.1126/science.1136099>
+
+Yitzhaki, M., & Ben-Tamar, D. (1991). Number of references in biochemistry and other fields: A case
+study of the Journal of Biological Chemistry throughout 1910--1985. *Scientometrics, 21*(1), 3--22.
+<https://doi.org/10.1007/BF02019179>
+
+Zhang, Z.-K., Lü, L., Liu, J.-G., & Zhou, T. (2008). Empirical analysis on a keyword-based semantic
+system. *The European Physical Journal B, 66*(4), 557--561.
+<https://doi.org/10.1140/epjb/e2008-00453-9>

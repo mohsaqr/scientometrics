@@ -298,3 +298,61 @@ test_that("the overlap of the keywords does not depend on capitals, spaces or th
                                                       per_thousand = FALSE)), "overlap"), straight)
   expect_identical(.tm_vocabulary(c("a; B ;a", NA, "", "b;c"), ";"), c("A", "B", "C"))
 })
+
+# ---- Callon's measures on raw counts, three themes by hand (2026-12-01) ------------------------------
+
+# Three pairs of words, each pair on two papers of its own, and four papers that bridge them.
+three_themes <- function() {
+  data.frame(DE = c("A;B", "A;B", "C;D", "C;D", "E;F", "E;F", "A;C", "B;C", "D;E", "E;F"), PY = 2011:2020,
+             stringsAsFactors = FALSE)
+}
+
+test_that("centrality and density are Callon's sums of the link counts, worked by hand", {
+  needs_network()
+  x <- quietly(thematic_map(three_themes(), min_freq = 1, per_thousand = FALSE, similarity = "none"))
+  themes <- get_results(x, "themes")
+  # Papers: A 3, B 3 (theme A: 6); C 4, D 3 (theme C: 7); E 4, F 3 (theme E: 7). Largest first, then by name.
+  expect_identical(themes$name, c("C", "E", "A"))
+  expect_equal(themes$frequency, c(7, 7, 6))
+  # Links (counts): A-B 2, C-D 2, E-F 3 inside; A-C 1, B-C 1, D-E 1 between.
+  # Centrality: C takes A-C, B-C and D-E (3); E takes D-E (1); A takes A-C and B-C (2).
+  expect_equal(themes$centrality, c(3, 1, 2))
+  # Density: 100 * inside / words: C 100 * 2 / 2, E 100 * 3 / 2, A 100 * 2 / 2.
+  expect_equal(themes$density, c(100, 150, 100))
+  # Ranks against their mean (2): C central, not dense: basic; E dense, not central: niche; A on the mean of
+  # centrality and below in density: emerging or declining.
+  expect_equal(themes$rank_density, c(1.5, 3, 1.5))
+  expect_identical(themes$quadrant, c("basic", "niche", "emerging or declining"))
+  # The score of C: half its share of the papers of its theme (4 / 7), half its PageRank.
+  words <- get_results(x, "words")
+  expect_equal(words$score[words$word == "C"], 100 * (0.5 * 4 / 7 + 0.5 * words$pagerank[words$word == "C"]))
+  # Invariant: each link between themes is counted for both its themes.
+  links <- get_results(x, "links")
+  expect_equal(sum(themes$centrality), 2 * sum(links$weight[!links$within]))
+  # Invariant: the order of the papers does not matter.
+  shuffled <- quietly(thematic_map(three_themes()[c(10, 3, 7, 1, 9, 5, 2, 8, 4, 6), ], min_freq = 1,
+                                   per_thousand = FALSE, similarity = "none"))
+  expect_equal(get_results(shuffled, "themes"), themes)
+})
+
+test_that("a deterministic algorithm gives its own partition, measured the same way", {
+  needs_network()
+  # Walktrap joins A, B, C and D: inside A-B 2, C-D 2, A-C 1, B-C 1 over 4 words; D-E is the one link out.
+  walk <- get_results(quietly(thematic_map(three_themes(), min_freq = 1, per_thousand = FALSE, similarity = "none",
+                                            cluster = "walktrap")), "themes")
+  expect_equal(walk$words, c(4, 2))
+  expect_equal(walk$density, c(100 * 6 / 4, 100 * 3 / 2))
+  expect_equal(walk$centrality, c(1, 1))
+})
+
+test_that("more bad arguments of the thematic verbs are refused by class", {
+  needs_network()
+  expect_error(thematic_map(theme_papers(), seed = 1.5), class = "scientometrics_bad_input")
+  expect_error(thematic_map(theme_papers(), size = 0), class = "scientometrics_bad_input")
+  expect_error(thematic_map(theme_papers(), resolution = -1), class = "scientometrics_bad_input")
+  expect_error(thematic_map(theme_papers(), per_thousand = NA), class = "scientometrics_bad_input")
+  expect_error(thematic_map(data.frame()), class = "scientometrics_bad_input")
+  expect_error(thematic_evolution(period_papers(), years = 2020, min_flow = -1), class = "scientometrics_bad_input")
+  expect_error(thematic_evolution(subset(period_papers(), select = DE), years = 2020),
+               class = "scientometrics_bad_input")
+})

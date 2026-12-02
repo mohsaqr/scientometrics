@@ -8,41 +8,43 @@ filter_years(data, include = NULL, exclude = NULL)
 }
 \arguments{
 \item{data}{A bibliography (\code{\link[=as_tidy]{as_tidy()}}, \code{\link[=read_data]{read_data()}}) or a bibliometrix
-data frame.}
+data frame, with a \code{year} (\code{PY}) column.}
 
-\item{include}{The years to keep, such as \code{2011:2025}. Default \code{NULL}:
-every year.}
+\item{include}{The years to keep, whole numbers such as \code{2011:2025}.
+Default \code{NULL}: every year.}
 
-\item{exclude}{The years to leave out, such as \code{2026} or \code{2026:2027}.
-Default \code{NULL}: none.}
+\item{exclude}{The years to leave out, whole numbers such as \code{2026} or
+\code{2026:2027}. Default \code{NULL}: none. Given with \code{include}, a year in both
+is left out.}
 }
 \value{
-The bibliography, tidy, with the papers of the years that remain.
+The bibliography, tidy (a base \code{data.frame} as \code{\link[=as_tidy]{as_tidy()}}
+returns it), with the papers of the years that remain, in their order
+and with their \code{id}. Raises \code{scientometrics_bad_input} for a bad \code{data},
+an \code{include} or \code{exclude} that is not whole numbers without \code{NA}, when
+neither is given, when the data has no \code{year}, and when no paper would
+remain.
 }
 \description{
-Takes years in or out of a bibliography before it is analysed: the
-current year, which is not over; the early-access records dated ahead;
-the first sparse years of a field. Every function then works on the
-years that remain.
+\code{filter_years()} takes years in or out of a bibliography before it is
+analysed: the current year, which is not over; the early-access records
+dated ahead; the first sparse years of a field. Every verb then works on
+the years that remain.
 }
 \details{
-With \code{include}, a paper without a year is left out, since it is in none
-of the years asked for; with \code{exclude} alone it is kept. The message
-counts the papers left out, year by year, and nothing is dropped
-without being counted there.
+A paper is kept when its year is in \code{include} (any year when \code{include}
+is \code{NULL}) and not in \code{exclude}. A year written as text (\code{"2024"}) is
+read as a number. With \code{include}, a paper without a year is left out,
+since it is in none of the years asked for; with \code{exclude} alone it is
+kept. The message counts the papers kept, their share and the years they
+span, and the papers left out, year by year: nothing is dropped without
+being counted there.
 }
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{include} or
-\code{exclude}, when neither is given, when the data has no \code{year}, and when
-no paper would remain.
-}
-
 \examples{
 papers <- as_tidy(data.frame(journal = c("A", "B", "A", "A"), year = c(2024, 2025, 2026, NA)))
 filter_years(papers, exclude = 2026)
 filter_years(papers, include = 2024:2025)
 }
 \seealso{
-\code{\link[=read_data]{read_data()}}, \code{\link[=analysis]{analysis()}}
+\code{\link[=read_data]{read_data()}}, \code{\link[=analysis]{analysis()}}; \code{\link[=subset]{subset()}} for any other rule.
 }

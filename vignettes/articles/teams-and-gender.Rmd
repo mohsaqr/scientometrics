@@ -1,0 +1,271 @@
+---
+title: "Team size, citation impact and gender"
+output:
+  rmarkdown::html_document:
+    toc: true
+    toc_depth: 2
+    df_print: kable
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 5,
+                      fig.align = "center", dpi = 96, message = FALSE)
+options(digits = 3, width = 100)
+suppressMessages(devtools::load_all("../..", quiet = TRUE))
+```
+
+Science is increasingly written by teams. Wuchty, Jones and Uzzi (2007) followed the papers of the
+Web of Science over several decades and found that the share of papers written by teams and the
+number of authors per paper grew in nearly every field, and that team papers came to be cited more
+than papers written alone. They measured the citation advantage of teams by the relative team
+impact, the ratio of the mean citations of team papers to the mean citations of solo papers. For
+year $t$,
+
+$$
+\mathrm{RTI}_t = \frac{\bar c_{T,t}}{\bar c_{S,t}}
+= \frac{\frac{1}{|T_t|} \sum_{i \in T_t} c_i}{\frac{1}{|S_t|} \sum_{i \in S_t} c_i},
+$$
+
+where $T_t$ is the set of papers of year $t$ with two authors or more, $S_t$ the set with one
+author, and $c_i$ the citations of paper $i$. A ratio above 1 means that team papers are cited more.
+Comparing papers of the same year gives them about the same time to be cited. Larivière et al.
+(2015) followed the same question back to 1900 and found that the citation advantage of larger
+teams holds throughout, with diminishing returns. The ratio is given here with a percentile
+bootstrap interval (Efron & Tibshirani, 1993) in which team and solo papers are resampled
+separately (Davison & Hinkley, 1997), because a field in which nearly every paper is co-authored
+has few solo papers to compare with.
+
+Who the authors are is the second question. Bibliometric studies of gender assign a gender to each
+author from the given name and count the women among authorships, overall and by place on the
+byline (Larivière et al., 2013; West et al., 2013). The share of women among the authorships of
+a set of papers is
+
+$$
+w = \frac{W}{W + M},
+$$
+
+where $W$ and $M$ are the authorships assigned to women and to men; authorships whose names cannot
+be assigned are left out of both counts and reported beside the share.
+
+The third question is whether men and women write with colleagues of their own gender more often
+than chance would have them. Holman and Morandin (2019) measured this homophily in the life
+sciences with a coefficient that compares the share of men among the co-authors of men with the
+share of men among the co-authors of women, and found that researchers collaborate with colleagues
+of their own gender more often than expected. Their coefficient is defined, with its null, in the
+section on homophily. The analysis below first compares team and solo papers, then assigns
+genders, describes the share of women by year and by place on the byline, and tests for homophily
+in co-authorship, with a check of its strata and of its seed.
+
+## Data and corpus
+
+The data are the learning analytics literature exported from Scopus: 9,766 papers published from
+2010 to 2025, with duplicates removed. The analysis uses the authors in the order of the byline,
+the year, the journal and the citation count of each paper, and is restricted to 2013 to 2025.
+Citation counts are those at the date of the export, so the papers of recent years have had less
+time to be cited. Authors are identified by name as recorded; names were not disambiguated.
+
+```{r library, eval = FALSE}
+library(scientometrics)
+```
+
+```{r data}
+la <- readRDS("../../tmp/functions/data/lak.rds")
+```
+
+## Team size and citation impact
+
+The share of team papers, the mean number of authors per paper and the relative team impact are
+computed for each year, the ratio with a 95% interval from 1,000 bootstrap resamples (`seed` makes
+them reproducible).
+
+```{r teams}
+teams <- team_impact(la, span = c(2013, 2025), seed = 2026)
+teams
+```
+
+Team papers were 85.9% of the papers of 2013 and between 89.0% and 92.9% of those of every later
+year; the mean number of authors per paper rose from 3.22 to 3.92. The relative team impact ranged
+from 0.40 (2013) to 2.15 (2025), and each year's ratio rests on 27 to 117 solo papers. The ratios
+of 2018, 2020, 2023, 2024 and 2025 have intervals wholly above 1, and no interval lies wholly below
+1. In 2013, 27 solo papers averaged 97.78 citations against 39.10 for 165 team papers; that ratio,
+0.40, has an interval from 0.17 to 1.28, which includes 1.
+
+```{r teams-plot, fig.height = 4.5}
+plot(teams)
+```
+
+From 2018 to 2025 the ratio has an interval
+wholly above 1 in five of the eight years, with team papers cited up to about twice as often as
+solo papers; in 2019 and 2022 it is below 1, with intervals that include 1.
+
+## Inference of gender from first names
+
+Each author is assigned a gender, female or male, from the first given name, or left unassigned.
+The method assigns the gender with which
+a name was most often registered in the records of the United States Social Security
+Administration, read from the genderdata package on the computer, and assigns
+it only when at least 95% of the registrations agree (`threshold = 0.95`; West et al., 2013;
+Holman et al., 2018). It can describe the shares of women and men among many authors whose names
+are common in those records; it cannot say how any person identifies, it is wrong for some people,
+and it leaves unassigned, or assigns wrongly, more names from East and South Asia than from Europe
+(Santamaría & Mihaljević, 2018).
+
+```{r gender, message = TRUE}
+gendered <- infer_gender(la)
+```
+
+Of 19,233 authors, 11,963 (62.2%) are assigned a gender, holding 65.9% of the authorships. Of the
+others, 4,741 have a given name that is not in the list, 1,441 a name below the threshold and 1,088
+initials only. The shares below are therefore shares among the assigned authorships.
+
+## Representation of women in authorship
+
+The share of women $w$ is measured among the assigned authorships, over all and by place on the
+byline: first, last and middle authors of multi-authored papers, and sole authors. A fractional
+share gives every paper the same weight, as the mean over the papers of the share of women among
+their assigned authors (Larivière et al., 2013).
+
+```{r women}
+women <- author_gender(gendered, span = c(2013, 2025))
+by_position <- get_results(women, "positions")
+by_position
+```
+
+Women hold 34.8% of the 23,291 assigned authorships, and 34.9% when every paper counts once.
+They are 37.0% of the first authors and 30.9% of the last authors of multi-authored papers, and
+35.9% of the middle authors. Women are first authors about as often as their share of the
+authorships gives, and last authors less often. The share assigned a gender lies between 63.1%
+(first authors) and 69.3% (sole authors) at every place.
+
+```{r women-plot, fig.height = 3.5}
+plot(women)
+```
+
+```{r women-years}
+by_year_women <- get_results(women, "years")
+by_year_women
+```
+
+The share of women rose from 30.2% of the assigned authorships of 2013 and 24.5% of those of 2014
+to between 37.7% and 39.9% from 2022 to 2025. Over the same years the share of authorships with a
+gender fell from 77.7% to 56.0%, so the later shares rest on a smaller part of the authors.
+
+## Gender homophily in co-authorship
+
+Homophily is measured by the coefficient of Holman and Morandin (2019). On a paper of
+$n$ authors, $m$ of them men, the share of men among the co-authors of a man is
+$(m - 1)/(n - 1)$ and among the co-authors of a woman $m/(n - 1)$. Averaged over the papers,
+
+$$
+p = \frac{1}{|P_M|} \sum_{i \in P_M} \frac{m_i - 1}{n_i - 1}, \qquad
+q = \frac{1}{|P_W|} \sum_{i \in P_W} \frac{m_i}{n_i - 1}, \qquad
+\alpha = p - q,
+$$
+
+where $P_M$ is the set of papers with at least one man and $P_W$ the set with at least one woman.
+Because nobody is their own co-author, $\alpha$ is negative under chance on small teams, so the
+measure is $\alpha' = \alpha - \alpha_0$, where $\alpha_0$ is the median of $\alpha$ over corpora in
+which the genders are shuffled among the author places, each paper keeping its number of authors;
+$\alpha' > 0$ is homophily. The same is computed for first and for last authors, with $p$ and $q$
+taken over the papers whose first (or last) author is a man or a woman. A paper counts when it has
+two authors or more, each with a gender. By default the shuffles run within each journal and year,
+so that a venue or a year with more women does not appear as homophily. The p-value is two-sided,
+$(1 + b)/(1 + B)$ for $b$ of $B$ shuffles at least as far from the centre of the null as the data
+(Phipson & Smyth, 2010), and is not adjusted for the three rows. The intervals are bootstrap
+percentile intervals over the papers.
+
+```{r homophily, message = TRUE}
+homophily <- gender_homophily(gendered, span = c(2013, 2025), seed = 1)
+homophily_table <- get_results(homophily, "homophily")
+homophily_table
+```
+
+Of the papers with authors, 2,849 have two authors or more, each with a gender. On these, the
+co-authors of a man are on average 54.3% men ($p$) and those of a woman 73.7% men ($q$), so
+$\alpha$ for all authors is $-0.1945$. The shuffles give $-0.206$, and $\alpha'$ is 0.012 (95%
+interval $-0.004$ to 0.028, p = 0.076). For first authors $\alpha'$ is 0.022 ($-0.003$ to 0.044,
+p = 0.046) and for last authors 0.023 ($-0.002$ to 0.048, p = 0.028). The three estimates are
+small and positive; the intervals include 0 while two of the p-values fall below 0.05, so the
+evidence for homophily within journals and years is weak.
+
+```{r homophily-plot, fig.height = 3}
+plot(homophily)
+```
+
+For all three sets of authors the median of the shuffled corpora lies inside the interval of the
+observed $\alpha$: near $-0.2$ for all authors, where the shared null reflects the small size of
+teams, and near 0.06 for first and last authors.
+
+## Choice of the null model: strata of the permutation
+
+Of the 2,849 papers, 1,001 (35%) are alone in their journal and year, and 590 more lie in strata of
+two or three papers. The genders of a paper alone in its stratum cannot be exchanged with those of
+another paper, so for all authors its part of $\alpha$ is the same in the data and in the null.
+Shuffling the genders among all the papers of a year instead (`within = "year"`) keeps these papers
+in the null, at the risk that venues which differ in their share of women appear as homophily.
+
+```{r homophily-year}
+by_year <- gender_homophily(gendered, span = c(2013, 2025), within = "year", seed = 1)
+by_year_table <- get_results(by_year, "homophily")
+by_year_table
+```
+
+Within years, $\alpha'$ is 0.046 for all authors (0.0255 to 0.0669), 0.075 for first authors (0.0452
+to 0.1032) and 0.077 for last authors (0.0464 to 0.1104), each with p = 0.001, the smallest value
+1,000 shuffles can give. The observed $\alpha$ is the same in both runs; only the null moves. The
+choice of strata thus decides the reading: within years, co-authorship in learning analytics shows a
+clear homophily; within journals and years, the estimates are about a quarter to under a third as
+large and their intervals include 0.
+
+## Stability of the permutation test
+
+The shuffles and the resamples are random, and the analysis within journals and years is repeated
+with a second seed.
+
+```{r homophily-seed}
+second_seed <- gender_homophily(gendered, span = c(2013, 2025), seed = 2)
+second_seed_table <- get_results(second_seed, "homophily")
+second_seed_table
+```
+
+With seed 2, $\alpha'$ is 0.012, 0.022 and 0.023 as with seed 1, while the p-values are 0.097,
+0.051 and 0.040 against 0.076, 0.046 and 0.028 and the lower end of the last-author interval moves
+from $-0.002$ to 0.001, so the estimates are stable but the side of 0.05 on which the first-author
+p-value falls depends on the seed.
+
+## References
+
+Davison, A. C., & Hinkley, D. V. (1997). *Bootstrap methods and their application*. Cambridge
+University Press. <https://doi.org/10.1017/CBO9780511802843>
+
+Efron, B., & Tibshirani, R. J. (1993). *An introduction to the bootstrap*. Chapman & Hall.
+<https://doi.org/10.1201/9780429246593>
+
+Holman, L., & Morandin, C. (2019). Researchers collaborate with same-gendered colleagues more
+often than expected across the life sciences. *PLOS ONE, 14*(4), e0216128.
+<https://doi.org/10.1371/journal.pone.0216128>
+
+Holman, L., Stuart-Fox, D., & Hauser, C. E. (2018). The gender gap in science: How long until
+women are equally represented? *PLOS Biology, 16*(4), e2004956.
+<https://doi.org/10.1371/journal.pbio.2004956>
+
+Larivière, V., Gingras, Y., Sugimoto, C. R., & Tsou, A. (2015). Team size matters: Collaboration
+and scientific impact since 1900. *Journal of the Association for Information Science and
+Technology, 66*(7), 1323-1332. <https://doi.org/10.1002/asi.23266>
+
+Larivière, V., Ni, C., Gingras, Y., Cronin, B., & Sugimoto, C. R. (2013). Bibliometrics: Global
+gender disparities in science. *Nature, 504*(7479), 211-213. <https://doi.org/10.1038/504211a>
+
+Phipson, B., & Smyth, G. K. (2010). Permutation p-values should never be zero: Calculating exact
+p-values when permutations are randomly drawn. *Statistical Applications in Genetics and
+Molecular Biology, 9*(1), Article 39. <https://doi.org/10.2202/1544-6115.1585>
+
+Santamaría, L., & Mihaljević, H. (2018). Comparison and benchmark of name-to-gender inference
+services. *PeerJ Computer Science, 4*, e156. <https://doi.org/10.7717/peerj-cs.156>
+
+West, J. D., Jacquet, J., King, M. M., Correll, S. J., & Bergstrom, C. T. (2013). The role of
+gender in scholarly authorship. *PLOS ONE, 8*(7), e66212.
+<https://doi.org/10.1371/journal.pone.0066212>
+
+Wuchty, S., Jones, B. F., & Uzzi, B. (2007). The increasing dominance of teams in production of
+knowledge. *Science, 316*(5827), 1036-1039. <https://doi.org/10.1126/science.1136099>

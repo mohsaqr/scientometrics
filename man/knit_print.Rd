@@ -3,32 +3,68 @@
 \name{knit_print}
 \alias{knit_print}
 \alias{knit_print.scientometrics_result}
+\alias{knit_print.scientometrics_table}
 \alias{knit_print.scientometrics_analysis}
-\title{Results in a Quarto or R Markdown document}
+\title{Show a result as HTML tables in a Quarto or R Markdown document}
 \usage{
 \method{knit_print}{scientometrics_result}(x, options = list(), n = 20, ...)
+
+\method{knit_print}{scientometrics_table}(x, options = list(), ...)
 
 \method{knit_print}{scientometrics_analysis}(x, options = list(), n = 20, ...)
 }
 \arguments{
-\item{x}{A result of the package.}
+\item{x}{A result of the package: a \code{scientometrics_result} or a
+\code{scientometrics_analysis}.}
 
-\item{options}{The chunk options, given by knitr.}
+\item{options}{The chunk options, given by knitr. Not used.}
 
-\item{n}{Rows shown of each table. Default 20.}
+\item{n}{The number of rows shown of each table, a whole number. Default
+20.}
 
-\item{...}{Unused.}
+\item{...}{Not used.}
 }
 \value{
-A \code{knit_asis} object: the HTML of the tables.
+A \code{knit_asis} object, the HTML of the tables as one string,
+which knitr writes into the document. Raises no classed error of its
+own.
 }
 \description{
 In a document, a result of this package is shown as tables, one for each
 of its data frames, with its title above; the console keeps the text
 print methods. knitr calls these methods itself: a chunk that ends with
-\code{describe(papers)} or \code{analysis(papers)} shows tables, with no \verb{##} text.
+\code{describe(papers)} or \code{analysis(papers)} shows tables, with no \verb{##} text,
+and nothing needs to be written in the document to have them.
+}
+\details{
+Each table of the result (\code{\link[=get_results]{get_results()}}) is one HTML table: the first
+under the title of the result, the others under their names. The numbers
+are written for reading: whole numbers with a comma between thousands
+(but not in a column of years), other numbers at two decimals, and
+numbers below one at three significant digits; \code{TRUE} and \code{FALSE} are
+\code{yes} and \code{no}, a missing value is an empty cell, and text is cut at 80
+characters. A table longer than \code{n} rows shows its first \code{n} and says how
+many there are. The corpus summary of \code{\link[=describe]{describe()}} is shown by its
+sections, \code{\link[=growth]{growth()}} in words with the fitted counts as a second table,
+and a status verb by its lines.
+
+An analysis (\code{\link[=analysis]{analysis()}}) is shown as its print method shows it, in
+brief: the first result of each of its parts (the corpus, the
+citations, the sources, the authors, ...) with its tables, then a line
+naming the parts. The HTML is written as raw
+HTML (a fenced \verb{\{=html\}} block), so that the document's Markdown never
+reads a cell such as \code{(2019)} or \code{1.} as Markdown.
 }
 \examples{
 papers <- data.frame(PY = rep(2015:2024, times = c(2, 3, 3, 5, 6, 8, 11, 13, 18, 22)))
-if (requireNamespace("knitr", quietly = TRUE)) knitr::knit_print(growth(papers))
+grown <- growth(papers)
+if (requireNamespace("knitr", quietly = TRUE)) knitr::knit_print(grown)
+if (requireNamespace("knitr", quietly = TRUE)) {
+  authors <- data.frame(AU = c("KIM J;LEE A", "KIM J", "PARK S"), PY = c(2020, 2021, 2022))
+  top <- frequencies(authors, what = "authors")
+  knitr::knit_print(top, n = 2)
+}
+}
+\seealso{
+\code{\link[=get_results]{get_results()}} for the tables of a result as data frames.
 }

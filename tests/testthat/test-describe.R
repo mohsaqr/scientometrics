@@ -1090,3 +1090,295 @@ test_that("trends() has no test with fewer than four years, nor for the producti
   expect_equal(gapped$slope[toupper(gapped$name) == "RISE"], 10)
   expect_true(all(is.na(gapped$serial_p)))
 })
+
+# Added by the examination: first half
+
+# Two papers whose countries are written one entry per author, in byline order:
+#   paper 1: Switzerland, Germany, Germany; paper 2: Germany alone.
+byline_papers <- function() {
+  data.frame(AU_CO = c("SWITZERLAND;GERMANY;GERMANY", "GERMANY"), AU1_CO = c("SWITZERLAND", "GERMANY"),
+             stringsAsFactors = FALSE)
+}
+
+test_that("the set of tables of every field prints, stacks and draws each field", {
+  every_field <- frequencies(hand_papers())
+  expect_s3_class(every_field, "scientometrics_tables")
+  expect_identical(names(get_results(every_field)), c("sources", "authors", "countries", "keywords", "document_types"))
+  printed <- capture.output(shown <- print(every_field))
+  expect_identical(shown, every_field)
+  expect_true(any(grepl("Top sources: 2 of 2", printed, fixed = TRUE)))
+  expect_true(any(grepl("Top keywords: 3 of 3", printed, fixed = TRUE)))
+  # Stacked: 2 sources + 4 authors + 2 countries + 3 keywords + 2 types = 13 rows, the field first.
+  stacked <- as.data.frame(every_field)
+  expect_identical(names(stacked)[1L], "what")
+  expect_identical(nrow(stacked), 13L)
+  expect_identical(as.vector(table(stacked$what)[c("sources", "authors", "countries", "keywords", "document_types")]),
+                   c(2L, 4L, 2L, 3L, 2L))
+  # Only the authors have a fractional count; the other fields have NA there.
+  expect_identical(sum(!is.na(stacked$papers_fractional)), 4L)
+  # One field is the result of the verb on that field alone.
+  expect_identical(as.data.frame(every_field, what = "keywords"), plain(frequencies(hand_papers(), what = "keywords")))
+  expect_error(as.data.frame(every_field, what = "nothing"), class = "scientometrics_bad_input")
+  expect_error(as.data.frame(every_field, what = 1), class = "scientometrics_bad_input")
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
+  figures <- plot(every_field)
+  expect_identical(names(figures), names(get_results(every_field)))
+  expect_true(all(vapply(figures, inherits, logical(1), what = "ggplot")))
+})
+
+test_that("get_results() names the tables of a result, a set, an analysis and a network", {
+  followed <- trends(tested_papers(), "keywords", n = 4)
+  expect_identical(names(get_results(followed)), c("trends", "tests"))
+  # Each table by its name is the table as.data.frame() gives by the same name.
+  invisible(lapply(c("trends", "tests"), \(name) {
+    # get_results() marks its tables for documents (class scientometrics_table); the data are the same.
+    expect_equal(get_results(followed, what = name), as.data.frame(followed, what = name), ignore_attr = "class")
+    expect_s3_class(get_results(followed, what = name), c("scientometrics_table", "data.frame"), exact = TRUE)
+  }))
+  expect_true(all(vapply(get_results(followed), is.data.frame, logical(1))))
+  # A set: the main table of each field under the field, a further table under field_table.
+  spread <- distribution(hand_papers())
+  expect_true(all(c("authors", "authors_summary", "sources", "sources_summary") %in% names(get_results(spread))))
+  report <- suppressMessages(analysis(hand_papers(), references = FALSE, current_year = 2026))
+  expect_equal(get_results(report, "frequencies_authors"), plain(frequencies(hand_papers(), what = "authors")),
+               ignore_attr = "class")
+  expect_error(get_results(hand_papers()), class = "scientometrics_bad_input")
+  expect_error(get_results(followed, what = "nothing"), class = "scientometrics_bad_input")
+  expect_error(get_results(followed, what = c("trends", "tests")), class = "scientometrics_bad_input")
+  skip_if_not_installed("cograph")
+  network <- analyse_networks(hand_papers(), network = "authors")
+  expect_identical(names(get_results(network)), c("nodes", "edges", "measures", "properties", "construction"))
+  expect_error(get_results(network, what = "nothing"), class = "scientometrics_bad_input")
+})
+
+test_that("head(), tail(), as.data.frame(), print() and summary() of a result follow their arguments", {
+  top <- frequencies(hand_papers(), what = "authors")
+  expect_identical(head(top, n = 2)$name, c("KIM J", "LEE A"))
+  expect_identical(tail(top, n = 1)$name, "PARK S")
+  expect_identical(nrow(head(top)), 4L)
+  # Invariant: all the rows of head() are the main table.
+  expect_identical(head(top, n = Inf), as.data.frame(top))
+  expect_error(as.data.frame(top, what = "tests"), class = "scientometrics_bad_input")
+  expect_error(as.data.frame(top, what = NA_character_), class = "scientometrics_bad_input")
+  printed <- capture.output(shown <- print(top, n = 3))
+  expect_identical(shown, top)
+  expect_true(any(grepl("1 more rows", printed, fixed = TRUE)))
+  # summary(): one row per table, the rows and columns of each.
+  listed <- summary(trends(tested_papers(), "keywords", n = 4))
+  expect_identical(listed$table, c("trends", "tests"))
+  expect_identical(listed$rows, c(24L, 4L))
+  expect_identical(unique(listed$result), "trend")
+  expect_identical(listed$columns[1L], "year, name, papers, percent, rank, citations_per_paper")
+})
+
+test_that("frequencies() shares each paper among the countries of its authors, by hand", {
+  share_of <- \(counting, ...) {
+    counted <- plain(frequencies(byline_papers(), "countries", counting = counting, ...))
+    stats::setNames(counted$papers, counted$name)[c("SWITZERLAND", "GERMANY")]
+  }
+  # Paper 1 shares 1 among positions 1, 2, 3 (Switzerland first); paper 2 gives Germany 1.
+  expect_equal(unname(share_of("fractional")), c(1 / 3, 2 / 3 + 1))
+  expect_equal(unname(share_of("harmonic")), c(6 / 11, 5 / 11 + 1))
+  expect_equal(unname(share_of("arithmetic")), c(3 / 6, 3 / 6 + 1))
+  expect_equal(unname(share_of("first_last")), c(2 / 5, 3 / 5 + 1))
+  expect_equal(unname(share_of("first_last", first_last_weight = 3)), c(3 / 7, 4 / 7 + 1))
+  expect_equal(unname(share_of("geometric")), c(4 / 7, 3 / 7 + 1))
+  expect_equal(unname(share_of("position_weighted")), c(1 / 2.4, 1.4 / 2.4 + 1))
+  expect_equal(unname(share_of("position_weighted", position_weights = c(1, 0.5))), c(0.5, 1.5))
+  # An author without a country keeps a place on the byline and takes no share: 1 and 1/3, harmonic.
+  gap <- plain(frequencies(data.frame(AU_CO = "SWITZERLAND;;GERMANY", AU1_CO = "SWITZERLAND"), "countries",
+                           counting = "harmonic"))
+  expect_equal(gap$papers, c(0.75, 0.25))
+  fractional <- plain(frequencies(byline_papers(), "countries", counting = "fractional"))
+  expect_named(fractional, c("rank", "name", "papers", "percent_papers", "cumulative_percent"))
+  expect_equal(fractional$percent_papers, 100 * c(5 / 3, 1 / 3) / 2)
+})
+
+test_that("frequencies() keeps the total of the shares, and the order of the papers changes nothing", {
+  counts <- c("fractional", "harmonic", "arithmetic", "first_last", "geometric", "position_weighted")
+  invisible(lapply(counts, \(counting) {
+    counted <- plain(frequencies(byline_papers(), "countries", counting = counting))
+    expect_equal(sum(counted$papers), 2)
+    expect_equal(counted$cumulative_percent[nrow(counted)], 100)
+    turned <- plain(frequencies(byline_papers()[2:1, ], "countries", counting = counting))
+    expect_equal(turned, counted)
+  }))
+  expect_identical(plain(frequencies(hand_papers()[4:1, ], what = "authors")),
+                   plain(frequencies(hand_papers(), what = "authors")))
+})
+
+test_that("frequencies() refuses bad counting weights, by and column by class", {
+  papers <- byline_papers()
+  expect_error(frequencies(papers, "countries", counting = "first_last", first_last_weight = -1),
+               class = "scientometrics_bad_input")
+  expect_error(frequencies(papers, "countries", counting = "first_last", first_last_weight = c(2, 3)),
+               class = "scientometrics_bad_input")
+  expect_error(frequencies(papers, "countries", counting = "position_weighted", position_weights = c(1, 0)),
+               class = "scientometrics_bad_input")
+  expect_error(frequencies(data.frame(AU1_CO = "FINLAND"), "countries", counting = "fractional"),
+               class = "scientometrics_bad_input")
+  expect_error(frequencies(hand_papers(), by = "PY"), class = "scientometrics_bad_input")
+  expect_error(frequencies(hand_papers(), "sources", by = "PY", every = 2), class = "scientometrics_bad_input")
+  expect_error(frequencies(hand_papers(), column = "SO"), class = "scientometrics_bad_input")
+  expect_error(frequencies(hand_papers(), "sources", span = c(2030, 2031)), class = "scientometrics_bad_input")
+  expect_error(frequencies(hand_papers(), "sources", every = 0), class = "scientometrics_bad_input")
+})
+
+test_that("frequencies() by a column gives the papers of each entry in each value", {
+  # JOURNAL A: two papers of 2020 and one of 2022; JOURNAL B one of 2021.
+  crossed <- plain(frequencies(hand_papers(), "sources", by = "PY"))
+  expect_identical(crossed$name, c("JOURNAL A", "JOURNAL A", "JOURNAL B"))
+  expect_identical(as.character(crossed$by), c("2020", "2022", "2021"))
+  expect_identical(crossed$papers, c(2L, 1L, 1L))
+  expect_equal(sum(crossed$papers), 4)
+})
+
+test_that("thresholds() counts the entries and appearances at each threshold, by hand", {
+  # Sources A 4, B 2, C 1, D 1: eight appearances over four entries.
+  papers <- data.frame(SO = c("A", "A", "A", "A", "B", "B", "C", "D"), PY = 2020:2027)
+  held <- plain(thresholds(papers, "sources", min_papers = c(5, 1, 3, 2, 2)))
+  expect_identical(held$min_papers, c(1, 2, 3, 5))
+  expect_identical(held$entries, c(4L, 2L, 1L, 0L))
+  expect_identical(held$papers, c(8, 6, 4, 0))
+  expect_equal(held$percent_total, c(100, 75, 50, 0))
+  expect_equal(held$percent_entries, c(100, 50, 25, 0))
+  # Invariant: the order of the papers changes nothing.
+  expect_identical(plain(thresholds(papers[8:1, ], "sources", min_papers = c(1, 2, 3, 5))), held)
+  expect_error(thresholds(papers, "sources", min_papers = numeric()), class = "scientometrics_bad_input")
+  expect_error(thresholds(papers, "sources", min_papers = NA), class = "scientometrics_bad_input")
+  expect_error(thresholds(papers, "nothing"), class = "scientometrics_bad_input")
+})
+
+test_that("concentration() gives the Gini, Herfindahl and top shares of uneven counts, by hand", {
+  # Counts 4, 2, 1, 1 (eight appearances): Gini = (-3 * 1 - 1 * 1 + 1 * 2 + 3 * 4) / (4 * 8) = 0.3125;
+  # HHI = 0.5^2 + 0.25^2 + 2 * 0.125^2 = 0.34375.
+  papers <- data.frame(SO = c("A", "A", "A", "A", "B", "B", "C", "D"))
+  measured <- plain(concentration(papers, "sources", top = c(0.25, 0.5)))
+  value <- stats::setNames(measured$value, measured$measure)
+  expect_equal(value[["gini"]], 0.3125)
+  expect_equal(value[["hhi"]], 0.34375)
+  expect_equal(value[["effective_entries"]], 1 / 0.34375)
+  expect_equal(value[["top_25_percent_share"]], 50)
+  expect_equal(value[["top_50_percent_share"]], 75)
+  expect_equal(c(value[["entries_for_half"]], value[["percent_entries_for_half"]]), c(1, 25))
+  # One entry alone: no inequality, all of it in one.
+  alone <- plain(concentration(data.frame(SO = c("A", "A")), "sources"))
+  expect_equal(alone$value[alone$measure %in% c("gini", "hhi", "effective_entries")], c(0, 1, 1))
+  # Invariant: the order of the papers changes nothing, and the intervals repeat with a seed.
+  expect_identical(plain(concentration(papers[8:1, , drop = FALSE], "sources", top = c(0.25, 0.5))), measured)
+  expect_identical(plain(concentration(papers, "sources", boot = 40, seed = 3)),
+                   plain(concentration(papers, "sources", boot = 40, seed = 3)))
+  expect_error(concentration(papers, "sources", seed = 1.5), class = "scientometrics_bad_input")
+  expect_error(concentration(papers, "sources", top = 0), class = "scientometrics_bad_input")
+  expect_error(concentration(papers, "sources", conf_level = 0), class = "scientometrics_bad_input")
+})
+
+test_that("dominance_factor() divides the papers led by the multi-authored papers, by hand", {
+  # A: papers 1-4, paper 4 alone, leads papers 1 and 2 of 1-3; B: papers 1, 3, 5, leads 3 and 5; C leads none.
+  papers <- data.frame(AU = c("A;B", "A;C", "B;A", "A", "B;C", "C"), PY = c(2020, 2020, 2021, 2021, 2022, 2022))
+  factor <- plain(dominance_factor(papers))
+  expect_identical(factor$author, c("A", "B"))
+  expect_identical(factor$papers, c(4L, 3L))
+  expect_identical(factor$single_authored, c(1L, 0L))
+  expect_identical(factor$multi_authored, c(3L, 3L))
+  expect_identical(factor$first_authored, c(2L, 2L))
+  expect_equal(factor$dominance_factor, c(2 / 3, 2 / 3))
+  expect_identical(factor$rank_dominance, c(1L, 1L))
+  expect_identical(plain(dominance_factor(papers, n = 1))$author, "A")
+  # By period: in 2022, B leads the one multi-authored paper of the period.
+  periods <- plain(dominance_factor(papers, every = 2))
+  expect_equal(subset(periods, period == "2022")$dominance_factor, 1)
+  # Invariant: the order of the papers changes nothing.
+  expect_identical(plain(dominance_factor(papers[6:1, ])), factor)
+  expect_error(dominance_factor(papers, n = 0), class = "scientometrics_bad_input")
+  expect_error(dominance_factor(data.frame(SO = "A")), class = "scientometrics_bad_input")
+})
+
+test_that("trends() keeps only years with papers for the production, and its shares add up", {
+  papers <- data.frame(DE = c("A", "B", "A", "B"), PY = c(2020, 2020, 2022, 2022), TC = c(4, 2, 6, 8))
+  production <- plain(trends(papers))
+  expect_identical(production$year, c(2020L, 2022L))
+  expect_equal(production$percent, c(50, 50))
+  expect_equal(production$citations_per_paper, c(3, 7))
+  # Entries: every year from the first to the last, a year without papers at 0 and without a rank.
+  entries <- plain(trends(papers, "keywords"))
+  expect_identical(entries$year, rep(2020:2022, 2L))
+  expect_equal(subset(entries, year == 2021)$percent, c(0, 0))
+  expect_true(all(is.na(subset(entries, year == 2021)$rank)))
+  expect_equal(subset(entries, name == "A")$citations_per_paper, c(4, NA, 6))
+  # Invariant: the production's shares add to 100, whatever the order of the papers.
+  expect_equal(sum(production$percent), 100)
+  expect_identical(plain(trends(papers[4:1, ])), production)
+  expect_error(trends(papers, remove = "A"), class = "scientometrics_bad_input")
+  expect_error(trends(papers, year = "YEAR"), class = "scientometrics_bad_input")
+  expect_error(trends(papers, "keywords", n = 0), class = "scientometrics_bad_input")
+})
+
+test_that("cited() counts citations per year of age and against the mean of the year, by hand", {
+  papers <- data.frame(SR = c("p1", "p2", "p3", "p4"), TC = c(30, 10, 4, 12), PY = c(2020, 2020, 2021, 2021),
+                       DI = c("d1", NA, "d3", "d4"), stringsAsFactors = FALSE)
+  listed <- plain(cited(papers, current_year = 2026))
+  expect_identical(listed$paper, c("p1", "p4", "p2", "p3"))
+  # Ages 7 (2020) and 6 (2021); year means 20 and 8.
+  expect_equal(listed$citations_per_year, c(30 / 7, 12 / 6, 10 / 7, 4 / 6))
+  expect_equal(listed$normalized_citations, c(1.5, 1.5, 0.5, 0.5))
+  expect_identical(listed$doi, c("d1", "d4", NA, "d3"))
+  # Papers without a year are compared with each other: 10 and 4 have a mean of 7.
+  undated <- plain(cited(transform(papers, PY = c(2020, NA, NA, 2021)), current_year = 2026))
+  expect_equal(undated$normalized_citations[undated$paper %in% c("p2", "p3")], c(10 / 7, 4 / 7))
+  # Invariant: the order of the papers changes nothing; the mean normalised value of a year is 1.
+  expect_identical(plain(cited(papers[4:1, ], current_year = 2026)), listed)
+  expect_equal(mean(listed$normalized_citations[listed$paper %in% c("p1", "p2")]), 1)
+  expect_error(cited(papers, current_year = 2026.5), class = "scientometrics_bad_input")
+  expect_error(cited(papers, n = 0), class = "scientometrics_bad_input")
+})
+
+test_that("countries() adds single- and multiple-country papers to the papers, by period too", {
+  papers <- data.frame(AU1_CO = c("FINLAND", "FINLAND", "SPAIN", "FINLAND"),
+                       AU_CO = c("FINLAND", "FINLAND;SPAIN", "SPAIN", "FINLAND;FINLAND"),
+                       TC = c(10, 4, 2, 0), PY = c(2020, 2020, 2021, 2021), stringsAsFactors = FALSE)
+  counted <- plain(countries(papers))
+  expect_identical(counted$country, c("FINLAND", "SPAIN"))
+  expect_identical(c(counted$scp, counted$mcp), c(2L, 1L, 1L, 0L))
+  expect_equal(counted$citations, c(14, 2))
+  expect_equal(counted$citations_per_paper, c(14 / 3, 2))
+  # Invariant: scp + mcp is the papers, and the shares add to 1 (100 percent).
+  expect_identical(counted$scp + counted$mcp, counted$papers)
+  expect_equal(c(sum(counted$share), sum(counted$percent)), c(1, 100))
+  by_year <- plain(countries(papers, every = 1))
+  expect_identical(by_year$period, c("2020", "2021", "2021"))
+  expect_identical(subset(by_year, period == "2020")$mcp, 1L)
+  expect_error(countries(papers, n = 0), class = "scientometrics_bad_input")
+  expect_error(countries(subset(papers, select = -AU1_CO)), class = "scientometrics_bad_input")
+})
+
+test_that("describe() of a field counts each entry's papers, years, authors and citations, by hand", {
+  papers <- data.frame(
+    AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M", "CHO M;KIM J"),
+    DE = c("MOOC; CHATBOT", "MOOC", "CHATBOT", "MOOC", NA),
+    PY = c(2019, 2020, 2020, 2022, NA),
+    TC = c(8, 0, 3, NA, 1),
+    stringsAsFactors = FALSE
+  )
+  keywords <- plain(describe(papers, "keywords"))
+  mooc <- subset(keywords, name == "MOOC")
+  # MOOC: papers 1, 2, 4 (2019, 2020, 2022), by KIM J, LEE A and CHO M, cited 8, 0 and unknown.
+  expect_equal(c(mooc$papers, mooc$percent_papers, mooc$first_year, mooc$last_year, mooc$active_years, mooc$authors),
+               c(3, 60, 2019, 2022, 3, 3))
+  expect_equal(c(mooc$citations, mooc$citations_per_paper, mooc$uncited_percent, mooc$h_index), c(8, 4, 50, 1))
+  chatbot <- subset(keywords, name == "CHATBOT")
+  expect_equal(c(chatbot$papers, chatbot$citations, chatbot$citations_per_paper, chatbot$h_index), c(2, 11, 5.5, 2))
+  # The corpus, by hand: 9 authors on 5 papers; citations 8, 0, 3, 1 known.
+  corpus <- plain(describe(papers, current_year = 2026, references = FALSE))
+  value <- stats::setNames(corpus$value, corpus$measure)
+  authored <- c("Authors", "Authors per paper, mean", "Single-authored papers", "Authors with one paper")
+  expect_equal(unname(value[authored]), c(4, 9 / 5, 2, 1))
+  expect_equal(unname(value[c("Citations", "Citations per paper, mean", "h-index of the corpus")]), c(12, 3, 2))
+  expect_equal(value[["Citations per paper per year since publication, mean"]], mean(c(8 / 8, 0 / 7, 3 / 7)))
+  # Invariant: the order of the papers changes nothing.
+  expect_identical(plain(describe(papers[5:1, ], "keywords")), keywords)
+  expect_error(describe(papers, column = "DE"), class = "scientometrics_bad_input")
+  expect_error(describe(papers, current_year = NA), class = "scientometrics_bad_input")
+  expect_error(describe(papers, "keywords", n = 0), class = "scientometrics_bad_input")
+})

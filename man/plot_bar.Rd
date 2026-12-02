@@ -6,7 +6,7 @@
 \alias{plot_marimekko}
 \alias{plot_waffle}
 \alias{plot_alluvials}
-\title{Bar, treemap, marimekko, waffle and alluvial figures of a ranking}
+\title{Draw a ranking of entries as bars, a treemap, a marimekko, a waffle or alluvials}
 \usage{
 plot_bar(x, ...)
 
@@ -22,37 +22,53 @@ plot_alluvials(x, ...)
 \item{x}{A ranking: the result of \code{\link[=describe]{describe()}} with \code{what},
 \code{\link[=frequencies]{frequencies()}} or \code{\link[=countries]{countries()}}, with or without \code{every}.}
 
-\item{...}{Further arguments of \code{\link[=plot]{plot()}}, such as \code{case}.}
+\item{...}{Further arguments of \code{\link[=plot]{plot()}}, such as \code{case}, \code{label} (for a
+marimekko: \code{"percent"}, \code{"count"} or \code{"none"}) or \code{measure} (for bars:
+\code{"papers"} or \code{"percent"}).}
 }
 \value{
-A \code{ggplot} object.
+A \code{ggplot}. A bar figure has a layer of bars and one of counts; a
+waffle a layer of a hundred tiles per panel; a marimekko a layer of one
+rectangle per entry drawn.
+
+Raises \code{scientometrics_bad_input} when \code{x} is not a result of the
+package, when the figure does not apply to it (a ranking of another
+result, an alluvial plot of a table that is not by period) or an
+argument does not apply to the figure, and
+\code{scientometrics_missing_package} when treemapify or ggalluvial is
+needed and not installed.
 }
 \description{
-Each draws a ranking of entries (sources, authors, countries, keywords,
-document types and the like) as one kind of figure. They are
-\code{plot(x, type = ...)} under a name of their own; \code{plot()} with \code{type}
-does the same.
+\code{plot_bar()}, \code{plot_treemap()}, \code{plot_marimekko()}, \code{plot_waffle()} and
+\code{plot_alluvials()} each draw a ranking of entries (sources, authors,
+countries, keywords, document types and the like) as one kind of figure.
+Each is \code{plot(x, type = ...)} under a name of its own, and takes the same
+further arguments.
 \itemize{
-\item \code{plot_bar()}: a bar per entry, the count written at its end; a table by
-period has a panel per period.
+\item \code{plot_bar()}: a bar per entry, as long as its papers, the count written
+at its end; a table by period has a panel per period.
 \item \code{plot_treemap()}: a tile per entry, its area the papers; a panel per
 period. Needs treemapify.
-\item \code{plot_marimekko()}: the nine most frequent entries as tiles, each area
-its share; a panel per period, an entry in the same colour in each.
+\item \code{plot_marimekko()}: the nine most frequent entries (eight by period,
+the rest as "Other") as tiles, each tile's area its share of the papers
+of the entries drawn; a panel per period, an entry in the same colour in
+each.
 \item \code{plot_waffle()}: a hundred squares shared among the eight most frequent
-entries (largest remainders); a panel per period.
+entries in proportion to their papers; a panel per period.
 \item \code{plot_alluvials()}: the entries' shares flowing from period to period.
 It needs a table by period (\verb{every =}). Needs ggalluvial.
 }
 }
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} when \code{x} is not a result of the package,
-or the figure does not apply to it (an alluvial plot of a table that is not
-by period), and \code{scientometrics_missing_package} when a needed package is
-not installed.
+\details{
+The squares of a waffle are shared by largest remainders: each entry
+takes the whole part of \code{100 * share}, and the squares left go to the
+largest fractional parts, so that they add to a hundred. The tiles of a
+marimekko fill the space once: the first entry takes its share of the
+longer side, and the others are laid out in what is left. Shares are of
+the papers of the entries the table holds. In the figures of parts each
+part is numbered, and the number is written on the figure and in the
+legend, so that no part is read by colour alone.
 }
-
 \examples{
 papers <- data.frame(
   SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A", "JOURNAL C", "JOURNAL B"),
@@ -61,11 +77,15 @@ papers <- data.frame(
 sources <- describe(papers, "sources")
 plot_bar(sources)
 plot_marimekko(sources)
+# 50, 33 and 17 squares: the 17th square of 1/6 goes to the largest remainder.
 plot_waffle(sources)
 if (requireNamespace("treemapify", quietly = TRUE)) plot_treemap(sources)
 by_period <- describe(papers, "sources", every = 2)
+plot_bar(by_period)
 if (requireNamespace("ggalluvial", quietly = TRUE)) plot_alluvials(by_period)
 }
 \seealso{
-\code{\link[=plot_map]{plot_map()}} for countries on a world map, \code{\link[=plot.scientometrics_result]{plot.scientometrics_result()}}
+\code{\link[=plot.scientometrics_result]{plot.scientometrics_result()}}, the method these call;
+\code{\link[=plot_map]{plot_map()}} for countries on a world map; \code{\link[=describe]{describe()}},
+\code{\link[=frequencies]{frequencies()}}.
 }

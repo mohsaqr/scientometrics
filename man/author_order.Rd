@@ -2,17 +2,19 @@
 % Please edit documentation in R/authors.R
 \name{author_order}
 \alias{author_order}
-\title{How often the authors are listed in alphabetical order}
+\title{Count the bylines in alphabetical order against those in order by chance}
 \usage{
 author_order(data, intentional = FALSE, sep = ";", span = NULL)
 }
 \arguments{
-\item{data}{A bibliometrix data frame, one row per paper.}
+\item{data}{A bibliography (\code{\link[=as_tidy]{as_tidy()}}, \code{\link[=read_data]{read_data()}}) or a bibliometrix
+data frame, one row per paper, with authors (\code{AU}) in the order of the
+byline. A year (\code{PY}) is needed only with \code{span}.}
 
 \item{intentional}{Add \code{percent_intentional}, the estimate of the share
-ordered on purpose? Default \code{FALSE}.}
+ordered on purpose? \code{TRUE} or \code{FALSE} (default).}
 
-\item{sep}{The separator inside a field. Default \code{";"}.}
+\item{sep}{The separator between the values of one cell. Default \code{";"}.}
 
 \item{span}{The years to describe: the first and the last, such as
 \code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
@@ -21,56 +23,65 @@ out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
 }
 \value{
-A \code{scientometrics_result}, a list of data frames. \code{x$order}: one row for all papers with
+A \code{scientometrics_result} of kind \code{"alphabetical"}, a list of one
+data frame, \code{get_results(x, "order")}: one row for all the papers with
 two authors or more (\code{authors} is \code{"all"}) and one per number of
-authors: \code{authors}, \code{papers}, \code{alphabetical}, \code{percent_alphabetical},
-\code{percent_by_chance} and, when asked, \code{percent_intentional}.
+authors, with \code{authors}, \code{papers}, \code{alphabetical} (the papers in
+order), \code{percent_alphabetical}, \code{percent_by_chance} and, when asked,
+\code{percent_intentional}. \code{plot(x)} draws the two shares against the
+number of authors.
+
+Raises \code{scientometrics_bad_input} when \code{data} is not a data frame of
+papers or has no authors, when \code{intentional} or \code{sep} is not as
+described, and when no paper has two authors or more.
 }
 \description{
-For each number of authors, the papers whose authors are in alphabetical
-order of family name, beside the share expected by chance. Where authors
-are listed alphabetically on purpose, the place on the byline says
-nothing about who did what, so this comes before \code{\link[=author_positions]{author_positions()}}.
+\code{author_order()} counts, for each number of authors, the papers whose
+authors are in alphabetical order of family name, beside the share that
+would be in order by chance. It answers whether a field lists its authors
+alphabetically. Where it does, the place on the byline says nothing about
+who did what, so this comes before \code{\link[=author_positions]{author_positions()}}.
 }
 \details{
 Authors listed by contribution are still in alphabetical order by chance
 on one paper in \verb{n!} with \code{n} authors: half of the papers with two
-authors, one in six with three (Waltman, 2012). A share far above
-\code{percent_by_chance} is the sign of a convention.
+authors, one in six with three (Waltman, 2012). \code{percent_by_chance} is
+the mean of \verb{1/n!} over the papers of a row. A share far above it is the
+sign of a convention.
 
 The family name is read from the name as it is written: after the comma
-in \verb{Family, Given}, before the initials in \verb{Family G.}, and the last
-word otherwise. A family name of several words written without a comma
-(\verb{van der Berg}, two Spanish surnames) is then read by its last word,
-and a name written family name first without a comma by its given name.
-Names that are equal in family name are ordered by the given name.
+in \verb{Family, Given}, before the initials in \verb{Family G.}, and the last word
+otherwise. A family name of several words written without a comma
+(\verb{van der Berg}, two Spanish surnames) is then read by its last word, and
+a name written family name first without a comma by its given name.
+Names equal in family name are ordered by the given name. A name written
+twice on a paper counts once, at its first place.
 
 \code{intentional = TRUE} adds an estimate of the share listed alphabetically
-on purpose: if a share \code{p} of the papers is ordered on purpose and the
+on purpose. If a share \code{p} of the papers is ordered on purpose and the
 rest is in order by chance at the rate \code{c}, the observed share is
-\verb{p + (1 - p) c}, so \code{p = (observed - c) / (1 - c)}. Waltman (2012)
-makes this correction; his own formula was not checked against this one,
-which is why it is not in the table by default. It is an estimate and
-falls below zero where fewer papers are in order than chance gives.
+\verb{p + (1 - p) c}, so
+\deqn{p = \frac{\mathrm{observed} - c}{1 - c}.}{p = (observed - c) / (1 - c).}
+\code{c} is the mean chance of the row. Waltman (2012) corrects the observed
+share for chance; his own formula was not checked against this one, which
+is why it is not in the table by default. It is an estimate, and falls
+below zero where fewer papers are in order than chance gives.
 }
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{intentional} or
-\code{sep}, or when no paper has two authors.
-}
-
 \examples{
 papers <- data.frame(
   AU = c("Ada Abel; Bo Chen", "Carl Young; Dan Adams", "Eve Baker; Finn Cole; Gia Dunn"),
   PY = 2020:2022
 )
 author_order(papers)
+author_order(papers, intentional = TRUE)
 }
 \references{
 Waltman, L. (2012). An empirical analysis of the use of alphabetical
-authorship in scientific publishing. \emph{Journal of Informetrics}, 6(4),
+authorship in scientific publishing. \emph{Journal of Informetrics, 6}(4),
 700-711. \doi{10.1016/j.joi.2012.07.008}
 }
 \seealso{
-\code{\link[=author_positions]{author_positions()}}
+\code{\link[=author_positions]{author_positions()}} for the places on the byline;
+\code{\link[=author_status]{author_status()}}, whose detailed indicators follow the alphabetical
+bylines year by year.
 }

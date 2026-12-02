@@ -31,11 +31,35 @@
 
 #' Tables of suggested keyword merges
 #'
+#' `as.data.frame()` on a [suggest_merges()] or [ask_ai()] result gives its
+#' pairs as a data frame: the pairs with the AI's answers, or the evidence
+#' behind each pair. This is the way to read the full result; printing shows
+#' the first pairs only.
+#'
 #' @param x A [suggest_merges()] or [ask_ai()] result.
-#' @param row.names,optional Ignored; present for the generic.
-#' @param what `"pairs"` (default) or `"evidence"`; see [suggest_merges()].
-#' @param ... Ignored.
-#' @return A data frame with one row per pair.
+#' @param row.names,optional Not used; present for the generic.
+#' @param what `"pairs"` (the default) or `"evidence"`.
+#' @param ... Not used.
+#' @return A `data.frame` with one row per pair, in the order of the result.
+#'   With `what = "pairs"`: `pair` (its number), `keyword` (the suggested
+#'   name), `variant`, `decision` (`accept`, `reject` or `check`),
+#'   `found_by`, `keyword_papers`, `variant_papers`, `cosine`, `ai_verdict`,
+#'   `ai_name`, `ai_confidence` and `ai_reason`. With `what = "evidence"`:
+#'   `pair`, `column`, `together`, `shared_keywords`, `similarity`,
+#'   `example_keyword`, `example_variant` and `ai_model`. [suggest_merges()]
+#'   says what each column holds. Raises an error from [match.arg()] for
+#'   another `what`.
+#' @examples
+#' papers <- as_tidy(data.frame(
+#'   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
+#'   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
+#'                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
+#'   year = 2021:2023
+#' ))
+#' merges <- suggest_merges(papers, meaning = FALSE)
+#' as.data.frame(merges)
+#' as.data.frame(merges, what = "evidence")
+#' @seealso [suggest_merges()], [ask_ai()]
 #' @export
 as.data.frame.saqr_proposals <- function(x, row.names = NULL, optional = FALSE,
                                          what = c("pairs", "evidence"), ...) {
@@ -50,13 +74,30 @@ as.data.frame.saqr_proposals <- function(x, row.names = NULL, optional = FALSE,
   out
 }
 
-#' Count suggested keyword merges
+#' Count suggested keyword merges by how they were found
+#'
+#' `summary()` on a [suggest_merges()] or [ask_ai()] result counts the pairs
+#' for each way they were found, and how the AI judged them. It says where
+#' the pairs come from, and how far [ask_ai()] has got.
 #'
 #' @param object A [suggest_merges()] or [ask_ai()] result.
-#' @param ... Ignored.
-#' @return A data frame with one row per `found_by`: `pairs`, and how many
-#'   the AI judged `same`, `different`, `unsure`, `failed`, or has not been
-#'   asked about (`not_asked`).
+#' @param ... Not used.
+#' @return A `data.frame` with one row per distinct `found_by` (such as
+#'   `"spelling"` or `"spelling + word order"`), in the order of the
+#'   alphabet: `found_by`, `pairs`, and of those pairs how many the AI judged
+#'   `same`, `different` or `unsure`, how many it `failed` to answer
+#'   readably, and how many it has not been asked about (`not_asked`). The
+#'   five counts add to `pairs`. No row for a result without pairs.
+#' @examples
+#' papers <- as_tidy(data.frame(
+#'   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
+#'   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
+#'                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
+#'   year = 2021:2023
+#' ))
+#' merges <- suggest_merges(papers, meaning = FALSE)
+#' summary(merges)
+#' @seealso [suggest_merges()], [ask_ai()]
 #' @export
 summary.saqr_proposals <- function(object, ...) {
   pairs <- object$pairs
@@ -72,20 +113,29 @@ summary.saqr_proposals <- function(object, ...) {
                       not_asked = integer())
 }
 
-#' The first suggested merges
+#' Keep the first suggested keyword merges
 #'
-#' Keeps the first `n` pairs of a [suggest_merges()] or [ask_ai()] result, in
-#' its order: the closest in meaning (`cosine`) first. Use it to try a model
-#' on a few pairs before sending them all.
+#' `head()` on a [suggest_merges()] or [ask_ai()] result keeps its first `n`
+#' pairs, in its order: the closest in meaning (`cosine`) first, or, without
+#' `cosine`, the pairs touching most papers. Use it to try a model on a few
+#' pairs before sending them all to [ask_ai()].
 #'
 #' @param x A [suggest_merges()] or [ask_ai()] result.
-#' @param n How many pairs to keep. Default 20.
-#' @param ... Ignored.
-#' @return A result of the same class with at most `n` pairs.
+#' @param n The number of pairs to keep, 0 or more. Default 20.
+#' @param ... Not used.
+#' @return A result of the same class, `saqr_proposals`, with at most `n`
+#'   pairs; every other part is unchanged. Raises
+#'   `scientometrics_bad_input` for an `n` that is not one number, 0 or more.
 #' @examples
-#' papers <- data.frame(DE = c("BEHAVIOR CHANGE; SOCIAL NETWORK; E-LEARNING",
-#'                             "BEHAVIOUR CHANGE; SOCIAL NETWORKS; ELEARNING"))
-#' head(suggest_merges(papers, meaning = FALSE), 2)
+#' papers <- as_tidy(data.frame(
+#'   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
+#'   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
+#'                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
+#'   year = 2021:2023
+#' ))
+#' merges <- suggest_merges(papers, meaning = FALSE)
+#' head(merges, 2)
+#' @seealso [suggest_merges()], [ask_ai()]
 #' @importFrom utils head
 #' @export
 head.saqr_proposals <- function(x, n = 20L, ...) {
@@ -96,10 +146,24 @@ head.saqr_proposals <- function(x, n = 20L, ...) {
 
 #' Print suggested keyword merges
 #'
+#' Prints the number of pairs of a [suggest_merges()] or [ask_ai()] result,
+#' how they were found, what the AI answered and decided so far, and the
+#' first `n` pairs, clipped to the width of the console.
+#'
 #' @param x A [suggest_merges()] or [ask_ai()] result.
-#' @param n How many pairs to show. Default 10.
-#' @param ... Ignored.
+#' @param n The number of pairs shown. Default 10.
+#' @param ... Not used.
 #' @return `x`, invisibly.
+#' @examples
+#' papers <- as_tidy(data.frame(
+#'   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
+#'   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
+#'                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
+#'   year = 2021:2023
+#' ))
+#' merges <- suggest_merges(papers, meaning = FALSE)
+#' print(merges, n = 2)
+#' @seealso [as.data.frame.saqr_proposals()] for every pair.
 #' @export
 print.saqr_proposals <- function(x, n = 10, ...) {
   pairs <- x$pairs
@@ -141,85 +205,101 @@ print.saqr_proposals <- function(x, n = 10, ...) {
   invisible(x)
 }
 
-#' Ask an AI model to judge suggested keyword merges
+#' Ask a language model to judge suggested keyword merges
 #'
-#' @description
-#' Sends the pairs from [suggest_merges()], with example titles, to a
-#' language model, which says for each pair whether the two keywords are the
-#' `same` concept, `different` ones, or it is `unsure`, with a name, how sure
-#' it is (0 to 1) and why.
+#' `ask_ai()` sends the pairs of [suggest_merges()], with example titles, to
+#' a language model, which says for each pair whether the two keywords are the
+#' `same` concept, `different` ones, or that it is `unsure`, with a name for
+#' both, how sure it is (0 to 1) and why. It answers, for many pairs at once,
+#' the question a person would otherwise answer pair by pair; [review_sheet()]
+#' then lets a person check and overrule it.
 #'
-#' Works with any OpenAI-compatible server (OpenAI, Google Gemini,
+#' The model is told to work out the research field from the titles, to call
+#' two keywords the same when a researcher counting topics would count them
+#' once (spelling, British and American spelling, singular and plural, word
+#' order, an acronym and its long form, hyphens or spaces), and different
+#' when one is broader, narrower, related, a part or an application of the
+#' other. It is asked at temperature 0 (without a temperature, for a model
+#' that refuses one), 20 pairs a request, or 5 to a server on this computer
+#' (`localhost`), since small local models lose track in long lists. A
+#' pair's `decision` is `accept` when the model said `same` and was at least
+#' 0.8 sure, `reject` when it said `different` and was at least 0.8 sure, and
+#' `check` otherwise. A pair whose answer cannot be read is asked once more in
+#' the same run, then marked `failed`; calling `ask_ai()` on its result asks
+#' again about the pairs not yet answered, so an interrupted or failed run
+#' continues where it stopped. In an interactive session it says how many
+#' requests and about how many tokens it will send, and asks first.
+#'
+#' It works with any OpenAI-compatible server (OpenAI, Google Gemini,
 #' OpenRouter, Groq, Mistral, a local Ollama or LM Studio) and with
 #' Anthropic. Without a `url`, a `model` starting with `claude` goes to
-#' Anthropic, one starting with `gemini` to Google's Gemini API, anything
-#' else to OpenAI. Gemini Nano runs only inside Chrome and Android, so R
-#' cannot reach it; Gemma 3n, Google's open model built like it, runs
-#' locally through Ollama: `model = "gemma3n", url = "http://localhost:11434/v1"`.
-#'
-#' Pairs go 20 to a request, or 5 to a local server (`localhost`): small
-#' local models lose track in long lists and answer every pair alike.
-#'
-#' Unanswered pairs are asked again each time you call `ask_ai()` on its
-#' result, so an interrupted or failed run simply continues. In an
-#' interactive session it says how many requests it will send and asks
-#' first.
+#' Anthropic, one starting with `gemini` to Google's Gemini API, anything else
+#' to OpenAI. Gemma 3n runs locally through Ollama:
+#' `model = "gemma3n", url = "http://localhost:11434/v1"`.
 #'
 #' @param x A [suggest_merges()] result, or an earlier `ask_ai()` result.
-#' @param model The model's name, e.g. `"gpt-5-mini"`, `"claude-haiku-5-5"`,
-#'   `"gemini-3-flash"`, `"gemma3n"`.
-#' @param key Your API key. Default `NULL`: the key of the service the
-#'   request goes to, found as [get_key()] finds it (the environment
-#'   variable, the key stored by [set_key()], or a hidden prompt). The
-#'   service is read from the address, so the key of one service is never
-#'   sent to another; a server on this computer is sent none.
-#' @param url The server, for anything other than OpenAI or Anthropic, e.g.
-#'   `"https://openrouter.ai/api/v1"` or `"http://localhost:11434/v1"`.
-#' @param provider A provider set up with [set_key()], such as
-#'   `"openrouter"` or a name of your own: its key, its `url`, its `model`
-#'   and its further settings are used, unless given here. Default `NULL`:
-#'   the service is read from `model` and `url`.
-#' @param instructions Anything the model should know, in plain words, e.g.
-#'   `"The papers are on chatbots in education. Prefer AI to ARTIFICIAL
-#'   INTELLIGENCE."` Without it the model works out the field from the
+#' @param model The model's name, such as `"gpt-5-mini"`,
+#'   `"claude-haiku-5-5"`, `"gemini-3-flash"` or `"gemma3n"`. Default
+#'   `NULL`: the model `provider` holds; one of the two is needed.
+#' @param key The API key. Default `NULL`: the key of the service the request
+#'   goes to, found as [get_key()] finds it (the environment variable, the key
+#'   stored by [set_key()], or a hidden prompt). The service is read from the
+#'   address, so the key of one service is never sent to another, and a server
+#'   on this computer is sent none.
+#' @param url The server, for anything but OpenAI, Anthropic and Gemini, such
+#'   as `"https://openrouter.ai/api/v1"` or `"http://localhost:11434/v1"`. A
+#'   bare address gets `/v1`. Default `NULL`: read from `model`.
+#' @param instructions Anything the model should know, in plain words, such
+#'   as `"The papers are on chatbots in education. Prefer AI to ARTIFICIAL
+#'   INTELLIGENCE."` Default `NULL`: the model works out the field from the
 #'   titles.
-#' @param again Ask again about pairs the AI already judged, e.g.
-#'   `again = "unsure"` with a stronger `model`.
+#' @param again Pairs the model has judged to ask about again, by verdict:
+#'   one or more of `"same"`, `"different"` and `"unsure"`, for example
+#'   `again = "unsure"` with a stronger `model`. Default `NULL`: only pairs not
+#'   yet answered.
+#' @param provider A provider set up with [set_key()], such as
+#'   `"openrouter"` or a name of your own: its key, its `url`, its `model` and
+#'   its further settings are used, unless given here. Default `NULL`: the
+#'   service is read from `model` and `url`.
 #'
-#' @return `x` with `ai_verdict`, `ai_name`, `ai_confidence` and `ai_reason`
-#'   filled in, and `decision`: `accept` when the AI said `same` and was at
-#'   least 80\% sure, `reject` when it said `different` and was at least 80\%
-#'   sure, `check` otherwise. `clean_keywords(data, replace = x)` applies the
-#'   accepted pairs as they are; [review_sheet()] lets you overrule them. A
-#'   pair whose answer could not be read is `failed` and is asked again next
-#'   time.
+#' @return `x`, a `saqr_proposals` object, with the AI's answers filled in
+#'   for the pairs asked: `ai_verdict` (`same`, `different`, `unsure` or
+#'   `failed`), `ai_name` (the name for both, for `same` only),
+#'   `ai_confidence`, `ai_reason` and `ai_model`, and `decision` as above.
+#'   Read them with `as.data.frame(x)`; `clean_keywords(data, replace = x)`
+#'   applies the accepted pairs as they are, and [review_sheet()] lets a
+#'   person overrule them.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a missing `model`;
-#' `scientometrics_no_key` when no key is found for the service;
-#' `scientometrics_missing_package` without httr2 or jsonlite; `scientometrics_ai_failed`
-#' when the first request fails (wrong key, model or server). A later
-#' failure, or stopping the run, warns `scientometrics_ai_failed` and keeps the
-#' answers so far.
+#'   Raises `scientometrics_bad_input` when `x` is not a [suggest_merges()]
+#'   result, without a `model` (given or held by `provider`), and for a
+#'   `key`, `url`, `instructions` or `again` outside the values above;
+#'   `scientometrics_no_key` when no key is found for the service;
+#'   `scientometrics_missing_package` without httr2 or jsonlite; and
+#'   `scientometrics_ai_failed` when the first request fails (a wrong key,
+#'   model or server). A later failure, or stopping the run, warns
+#'   `scientometrics_ai_failed` and keeps the answers so far; so does a run
+#'   that leaves pairs `failed`.
 #'
 #' @examples
-#' papers <- data.frame(
-#'   TI = c("Coaching for behavior change", "Behaviour change at work"),
-#'   DE = c("BEHAVIOR CHANGE; SOCIAL NETWORK", "BEHAVIOUR CHANGE; SOCIAL NETWORKING")
-#' )
+#' papers <- as_tidy(data.frame(
+#'   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
+#'   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
+#'                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
+#'   year = 2021:2023
+#' ))
 #' merges <- suggest_merges(papers, meaning = FALSE)
 #' merges
 #' # A language model is asked only with a key (set_key()) or a local server.
 #' \dontrun{
 #' merges <- ask_ai(merges, model = "gpt-5-mini")
 #' merges <- ask_ai(merges, model = "claude-haiku-5-5",
-#'                  instructions = "The papers are on chatbots in education.")
-#' merges <- ask_ai(merges, model = "gemini-3-flash")
+#'                  instructions = "The papers are on behaviour change.")
 #' merges <- ask_ai(merges, model = "gemma3n", url = "http://localhost:11434/v1")
 #' merges <- ask_ai(merges, model = "claude-sonnet-5-5", again = "unsure")
-#' merges
+#' as.data.frame(merges)
 #' }
-#' @seealso [suggest_merges()], [review_sheet()]
+#' @seealso [suggest_merges()] for the pairs; [review_sheet()] to check the
+#'   answers; [set_key()] to store a key.
 #' @export
 ask_ai <- function(x, model = NULL, key = NULL, url = NULL, instructions = NULL, again = NULL, provider = NULL) {
   if (!inherits(x, "saqr_proposals")) .bad_input("`x` must come from suggest_merges()")
@@ -314,55 +394,66 @@ ask_ai <- function(x, model = NULL, key = NULL, url = NULL, instructions = NULL,
   x
 }
 
-#' Write a review sheet
+#' Write suggested keyword merges to a sheet for a person to check
 #'
-#' @description
-#' Writes what needs a human look to a file you can check anywhere and pass
-#' back later, for keyword and institution merges. (Author merges are decided
-#' in the `decisions` sheet of [clean_authors()].)
+#' `review_sheet()` writes the pairs of an [ask_ai()] or [suggest_merges()]
+#' result to a file a person can check in a spreadsheet and pass back later.
+#' `decision` is the AI's (see [ask_ai()]); `decision_2` is the person's and
+#' starts empty. Where `decision_2` is filled (`accept`, `reject` or
+#' `check`) it overrules `decision`; where it is left empty, the AI's
+#' `decision` stands. `name` is the name both keywords will get, and may be
+#' corrected. The checked file is applied with `clean_keywords(replace = )`
+#' and read with [review_report()]. (Author merges are decided in the sheet
+#' of [clean_authors()].)
 #'
-#' Writes the pairs to an Excel file for you to check. `decision` is the
-#' AI's (see [ask_ai()]); `decision_2` is yours and empty. Where you fill in
-#' `decision_2` (`accept`, `reject` or `check`) it overrules `decision`;
-#' where you leave it empty, the AI's `decision` stands. Correct `name` (the
-#' name both keywords will get) where needed, then pass the file to
-#' `clean_keywords(replace = )`.
+#' The pairs to `check` come first, then `reject`, then `accept`; within
+#' each, in the order of the result. One in ten of the pairs the AI accepted
+#' or rejected (at least one when there are any), drawn at random with a fixed
+#' seed, is shown blind: its `decision` is `check` and the AI's answer is
+#' hidden. The person's `decision_2` on those pairs tells [review_report()]
+#' how often the AI is right. The random state of the session is left as it
+#' was.
 #'
-#' A `.csv` file is for working on the pairs elsewhere (another program,
-#' Python, a spreadsheet): the AI's answers, including the ones hidden in the
-#' blind rows, go to a second file beside it, `<name>_ai.csv`. Keep it there
-#' for [review_report()]. Both are UTF-8; a sheet saved back with `;` as the
-#' separator, as Excel does in many countries, is read as well.
+#' @param x An [ask_ai()] result, or a [suggest_merges()] result (every pair
+#'   is then `check`).
+#' @param file The file to write, which must not exist, since it may hold
+#'   decisions: an `.xlsx` file, with two sheets, `review` and `ai` (needs
+#'   writexl), or a `.csv` file, with the AI's answers, the hidden ones
+#'   included, in a second file beside it, `<name>_ai.csv`, to be kept for
+#'   [review_report()]. A `.csv` is written in UTF-8 with a byte-order mark,
+#'   and is read back also when saved with `;` between the columns, as Excel
+#'   does in many countries.
 #'
-#' Pairs to `check` come first, then `reject`, then `accept`; within each,
-#' the closest in meaning (`cosine`). One in ten accepted or rejected pairs,
-#' drawn at random, is shown blind: its `decision` is `check` and the AI's
-#' answer is hidden. Your `decision_2` on those tells [review_report()] how
-#' often the AI is right.
+#' @return `file`, invisibly. The sheet `review` (or the `.csv` file) has one
+#'   row per pair: `decision`, `decision_2`, `name`, `keyword`, `variant`,
+#'   `keyword_papers`, `variant_papers`, `cosine`, `ai_verdict`,
+#'   `ai_confidence`, `ai_reason` (all three empty on a blind pair), `audit`
+#'   (`TRUE` on a blind pair), `note` (empty, for the person), `found_by`,
+#'   `together`, `shared_keywords`, `example_keyword`, `example_variant`,
+#'   `column` and `pair`. The sheet `ai` (or `<name>_ai.csv`) has one row per
+#'   pair with the AI's own answers: `pair`, `ai_decision`, `ai_verdict`,
+#'   `ai_name`, `ai_confidence`, `ai_reason`, `ai_model` and `prompt` (the
+#'   version of the instructions). A message counts the pairs to check, the
+#'   blind ones and those the AI accepted and rejected.
 #'
-#' @param x An [ask_ai()] result (a [suggest_merges()] result also works;
-#'   then every pair is `check`).
-#' @param file The file to write: `.xlsx` (two sheets, `review` and `ai`) or
-#'   `.csv` (two files). An existing file is never replaced, since it may hold
-#'   your decisions.
-#'
-#' @return The file path, invisibly.
-#'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` when `file` is not `.xlsx` or `.csv`, or it
-#' (or its `_ai.csv`) already exists; `scientometrics_missing_package` for `.xlsx`
-#' without writexl.
+#'   Raises `scientometrics_bad_input` when `x` is not a [suggest_merges()]
+#'   or [ask_ai()] result, when `file` does not end in `.xlsx` or `.csv`,
+#'   and when it, or its `_ai.csv`, exists; `scientometrics_missing_package`
+#'   for an `.xlsx` file without writexl.
 #'
 #' @examples
-#' if (requireNamespace("writexl", quietly = TRUE) &&
-#'     requireNamespace("readxl", quietly = TRUE)) {
-#'   papers <- data.frame(DE = c("BEHAVIOR CHANGE; SOCIAL NETWORK",
-#'                               "BEHAVIOUR CHANGE; SOCIAL NETWORKING"))
-#'   file <- tempfile(fileext = ".xlsx")
-#'   review_sheet(suggest_merges(papers, meaning = FALSE), file)
-#'   review_report(file)
-#' }
-#' @seealso [ask_ai()], [review_report()]
+#' papers <- as_tidy(data.frame(
+#'   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
+#'   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
+#'                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
+#'   year = 2021:2023
+#' ))
+#' merges <- suggest_merges(papers, meaning = FALSE)
+#' sheet <- tempfile(fileext = ".csv")
+#' review_sheet(merges, sheet)
+#' utils::read.csv(sheet)
+#' @seealso [ask_ai()] for the AI's decisions; [review_report()] to read the
+#'   checked sheet; [clean_keywords()] to apply it.
 #' @export
 review_sheet <- function(x, file) UseMethod("review_sheet")
 
@@ -415,54 +506,68 @@ review_sheet.saqr_proposals <- function(x, file) {
   invisible(file)
 }
 
-#' Report on a checked keyword review sheet
+#' Read a checked keyword review sheet
 #'
-#' @description
-#' Reads a sheet from [review_sheet()] after you have checked it: how many
-#' pairs were accepted, rejected or are still to check, and how often the AI
-#' agreed with you. Each pair's `final` decision is your `decision_2` where
-#' you gave one, else the AI's `decision`.
+#' `review_report()` reads a sheet from [review_sheet()] after a person has
+#' checked it. It says how many pairs were accepted, rejected or are still to
+#' check, how often the person overruled the AI, and how often the AI agreed
+#' with the person on the pairs the person decided blind. Each pair's `final`
+#' decision is the person's `decision_2` where one is given, else the AI's
+#' `decision`; capitals and spaces around a decision do not matter.
 #'
-#' @param file The review sheet: the `.xlsx` or `.csv` file from
-#'   [review_sheet()]. For `.csv`, its `_ai.csv` beside it supplies the AI's
-#'   answers.
+#' The AI agreed with the person on a pair when it said `same` and the person
+#' accepted it, or `different` and the person rejected it; pairs the AI was
+#' `unsure` about, and pairs the person did not decide, are left out. The
+#' agreement is the share of pairs on which it agreed, \eqn{k / n}, with the
+#' 95% score interval of Wilson (1927),
+#' \deqn{\frac{\hat p + \frac{z^2}{2n} \pm z \sqrt{\frac{\hat p (1 - \hat p)}{n} +
+#'   \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}},}{(p + z^2 / (2n) +- z sqrt(p (1 - p) / n +
+#'   z^2 / (4 n^2))) / (1 + z^2 / n),}
+#' where \eqn{\hat p = k / n} and \eqn{z = 1.96}. Only the blind pairs give an
+#' unbiased measure of the AI: on the others the person saw its answer.
 #'
-#' @return A `saqr_review` object. Print it for the report.
-#'   `summary()` gives a data frame with two rows, `pairs` = `"blind"` (the
-#'   audit pairs: an unbiased measure of the AI) and `"all"`: `total`, and
-#'   the `final` decisions `accept`, `reject`, `check`; then, over the pairs
-#'   where you gave a `decision_2` and the AI said `same` or `different`,
-#'   `ai_agreed`, `ai_disagreed`, `agreement` and its 95\% Wilson interval
-#'   `ci_low`, `ci_high`.
-#'   `as.data.frame(x)` gives one row per pair: `pair`, `keyword`, `variant`,
-#'   `decision` (the AI's), `decision_2` (yours), `final`, `name`,
-#'   `ai_verdict`, `blind`; `what = "replace"` gives the `OLD`/`NEW` table
-#'   that [clean_keywords()] applies.
+#' @param file The checked sheet: the `.xlsx` or `.csv` file [review_sheet()]
+#'   wrote. For a `.csv` file, the `_ai.csv` file beside it supplies the AI's
+#'   answers, when it is there.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a missing file, a `.xlsx` without a
-#' `review` sheet, a
-#' `decision` or `decision_2` other than `accept`, `reject` or `check`, or an
-#' accepted pair without a `name`; `scientometrics_missing_package` without readxl.
+#' @return A `saqr_review` object. Print it for the report. `summary()` gives
+#'   the counts as a data frame ([summary.saqr_review()]); `as.data.frame()`
+#'   gives the decisions, one row per pair, or, with `what = "replace"`, the
+#'   table of replacements that [clean_keywords()] applies
+#'   ([as.data.frame.saqr_review()]).
+#'
+#'   Raises `scientometrics_bad_input` when `file` is not one path to a file
+#'   that exists, for an `.xlsx` file without a `review` sheet, for a sheet
+#'   without the columns `pair`, `decision`, `name`, `keyword` and
+#'   `variant`, for a `decision` or `decision_2` other than `accept`,
+#'   `reject` or `check`, and for an accepted pair without a `name`;
+#'   `scientometrics_missing_package` for an `.xlsx` file without readxl.
 #'
 #' @references
 #' Wilson, E. B. (1927). Probable inference, the law of succession, and
-#' statistical inference. *Journal of the American Statistical Association*,
-#' 22(158), 209-212.
+#' statistical inference. *Journal of the American Statistical Association,
+#' 22*(158), 209-212. \doi{10.1080/01621459.1927.10502953}
 #'
 #' @examples
-#' if (requireNamespace("writexl", quietly = TRUE) &&
-#'     requireNamespace("readxl", quietly = TRUE)) {
-#'   papers <- data.frame(DE = c("BEHAVIOR CHANGE; SOCIAL NETWORK",
-#'                               "BEHAVIOUR CHANGE; SOCIAL NETWORKING"))
-#'   file <- tempfile(fileext = ".xlsx")
-#'   review_sheet(suggest_merges(papers, meaning = FALSE), file)
-#'   report <- review_report(file)
-#'   report
-#'   summary(report)
-#'   as.data.frame(report)
-#' }
-#' @seealso [review_sheet()], [clean_keywords()]
+#' papers <- as_tidy(data.frame(
+#'   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
+#'   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
+#'                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
+#'   year = 2021:2023
+#' ))
+#' merges <- suggest_merges(papers, meaning = FALSE)
+#' sheet <- tempfile(fileext = ".csv")
+#' review_sheet(merges, sheet)
+#' # The person's decisions in decision_2, written back to the sheet.
+#' pairs <- utils::read.csv(sheet)
+#' answered <- transform(pairs, decision_2 = c("accept", "reject", "accept"))
+#' utils::write.csv(answered, sheet, row.names = FALSE, na = "")
+#' report <- review_report(sheet)
+#' report
+#' summary(report)
+#' as.data.frame(report, what = "replace")
+#' clean_keywords(papers, replace = report)
+#' @seealso [review_sheet()] for the sheet; [clean_keywords()] to apply it.
 #' @export
 review_report <- function(file) {
   if (!is.character(file) || length(file) != 1L || !file.exists(file)) {
@@ -487,13 +592,41 @@ review_report <- function(file) {
   structure(list(review = review, file = file), class = "saqr_review")
 }
 
-#' Tables from a keyword review report
+#' Tables of a keyword review report
+#'
+#' `as.data.frame()` on a [review_report()] result gives the decisions on the
+#' pairs of the checked sheet, or the table of replacements they make.
 #'
 #' @param x A [review_report()] result.
-#' @param row.names,optional Ignored; present for the generic.
-#' @param what `"decisions"` (default) or `"replace"`; see [review_report()].
-#' @param ... Ignored.
-#' @return A data frame.
+#' @param row.names,optional Not used; present for the generic.
+#' @param what `"decisions"` (the default) or `"replace"`.
+#' @param ... Not used.
+#' @return A `data.frame`. With `what = "decisions"`, one row per pair, in the
+#'   order of `pair`: `pair`, `keyword`, `variant`, `decision` (the AI's),
+#'   `decision_2` (the person's, `NA` where none), `final` (`decision_2`
+#'   where given, else `decision`), `name`, `ai_verdict` (`NA` when the AI's
+#'   answers are not at hand) and `blind` (`TRUE` for a blind pair). With
+#'   `what = "replace"`, one row per keyword of an accepted pair that is not
+#'   already its `name`: `OLD` (the keyword) and `NEW` (the name), the table
+#'   [clean_keywords()] applies through `replace`. Raises an error from
+#'   [match.arg()] for another `what`.
+#' @examples
+#' papers <- as_tidy(data.frame(
+#'   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
+#'   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
+#'                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
+#'   year = 2021:2023
+#' ))
+#' merges <- suggest_merges(papers, meaning = FALSE)
+#' sheet <- tempfile(fileext = ".csv")
+#' review_sheet(merges, sheet)
+#' pairs <- utils::read.csv(sheet)
+#' answered <- transform(pairs, decision_2 = c("accept", "reject", "accept"))
+#' utils::write.csv(answered, sheet, row.names = FALSE, na = "")
+#' report <- review_report(sheet)
+#' as.data.frame(report)
+#' as.data.frame(report, what = "replace")
+#' @seealso [review_report()]
 #' @export
 as.data.frame.saqr_review <- function(x, row.names = NULL, optional = FALSE,
                                       what = c("decisions", "replace"), ...) {
@@ -507,11 +640,39 @@ as.data.frame.saqr_review <- function(x, row.names = NULL, optional = FALSE,
              blind = review$audit, stringsAsFactors = FALSE)
 }
 
-#' Count the decisions in a keyword review
+#' Count the decisions of a keyword review
+#'
+#' `summary()` on a [review_report()] result counts the final decisions, and
+#' how often the AI agreed with the person, on the blind pairs and on all
+#' pairs. [review_report()] gives the formula of the agreement and its
+#' interval.
 #'
 #' @param object A [review_report()] result.
-#' @param ... Ignored.
-#' @return A data frame; see [review_report()].
+#' @param ... Not used.
+#' @return A `data.frame` with two rows, `pairs` = `"blind"` (the pairs shown
+#'   without the AI's answer: the unbiased measure of the AI) and `"all"`, and
+#'   the columns `total` (the pairs), `accept`, `reject` and `check` (the
+#'   final decisions), `ai_agreed` and `ai_disagreed` (over the pairs the
+#'   person decided and the AI judged `same` or `different`), `agreement`
+#'   (`ai_agreed` over the two, rounded to three decimals) and `ci_low` and
+#'   `ci_high` (its 95% Wilson interval). `agreement` and its interval are
+#'   `NA` when no pair counts.
+#' @examples
+#' papers <- as_tidy(data.frame(
+#'   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
+#'   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
+#'                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
+#'   year = 2021:2023
+#' ))
+#' merges <- suggest_merges(papers, meaning = FALSE)
+#' sheet <- tempfile(fileext = ".csv")
+#' review_sheet(merges, sheet)
+#' pairs <- utils::read.csv(sheet)
+#' answered <- transform(pairs, decision_2 = c("accept", "reject", "check"))
+#' utils::write.csv(answered, sheet, row.names = FALSE, na = "")
+#' report <- review_report(sheet)
+#' summary(report)
+#' @seealso [review_report()]
 #' @export
 summary.saqr_review <- function(object, ...) {
   review <- object$review
@@ -534,9 +695,27 @@ summary.saqr_review <- function(object, ...) {
 
 #' Print a keyword review report
 #'
+#' Prints the name of the checked sheet, the pairs accepted, rejected and
+#' still to check, the pairs the person decided and on how many of them the
+#' person overruled the AI, and, for the blind pairs, how often the AI agreed
+#' with the person, with the 95% Wilson interval.
+#'
 #' @param x A [review_report()] result.
-#' @param ... Ignored.
+#' @param ... Not used.
 #' @return `x`, invisibly.
+#' @examples
+#' papers <- as_tidy(data.frame(
+#'   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
+#'   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
+#'                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
+#'   year = 2021:2023
+#' ))
+#' merges <- suggest_merges(papers, meaning = FALSE)
+#' sheet <- tempfile(fileext = ".csv")
+#' review_sheet(merges, sheet)
+#' report <- review_report(sheet)
+#' print(report)
+#' @seealso [summary.saqr_review()] for the counts as a table.
 #' @export
 print.saqr_review <- function(x, ...) {
   s <- summary(x)
@@ -1097,84 +1276,109 @@ print.saqr_review <- function(x, ...) {
   c(centre - half, centre + half)
 }
 
-#' Suggest keyword merges
+#' Suggest pairs of keywords that may name one concept
 #'
-#' @description
-#' Finds pairs of keywords that may name the same concept, so that they can
-#' be judged by [ask_ai()] and by you in [review_sheet()]. Nothing is merged
-#' here. Use it on data that [clean_keywords()] has already cleaned.
+#' `suggest_merges()` finds pairs of keywords that may name the same concept,
+#' so that a language model ([ask_ai()]) and a person ([review_sheet()]) can
+#' judge them. Nothing is merged here. Use it on data that [clean_keywords()]
+#' has already cleaned, so that the forms it merges are not proposed again.
 #'
 #' A pair is suggested when the two keywords differ by
-#' \itemize{
-#'   \item **spelling**: one or two letters (`BEHAVIOR CHANGE` /
-#'     `BEHAVIOUR CHANGE`), never in numbers (`WEB 2.0` / `WEB 3.0`) or in
-#'     short words (`AI` / `AR`);
-#'   \item **word order** (`DATA ANALYSIS` / `ANALYSIS OF DATA`);
-#'   \item **word ending** (`SOCIAL NETWORK` / `SOCIAL NETWORKING`);
-#'   \item **acronym**: one is the other's initials (`RNN` /
-#'     `RECURRENT NEURAL NETWORK`), at most five long forms per acronym;
-#'   \item **meaning**: the two mean nearly the same (`HUMAN-COMPUTER
-#'     INTERFACE` / `HUMAN-MACHINE INTERFACE`), by a `cosine` of at least
-#'     0.9 between their Sentence-BERT embeddings (all-MiniLM-L6-v2, through
-#'     the sbert package). A narrower term (`CHATBOT` / `SMART CHATBOT`) is
-#'     not suggested this way.
-#' }
-#' Look-alikes such as `MEDIATION` / `MEDITATION` are suggested on purpose:
-#' telling them apart is the reviewer's job. Every pair gets a `cosine`, how
-#' close the two are in meaning, and the pairs closest in meaning come first:
-#' look-alikes with different meanings (`ONTOLOGY` / `ONCOLOGY`, 0.26) sink to
-#' the bottom. The embeddings cannot read acronyms, so acronym pairs score low
-#' whether right or wrong; and they barely see word order, so `TEXT TO SPEECH`
-#' / `SPEECH TO TEXT` scores 0.97. The cosine orders the pairs; [ask_ai()] and
-#' you decide them.
+#' * **spelling**: one or two letters (`BEHAVIOR CHANGE` and
+#'   `BEHAVIOUR CHANGE`). One edit needs keywords of five letters or more,
+#'   two edits ten or more, and the numbers must agree, so `WEB 2.0` and
+#'   `WEB 3.0`, or `AI` and `AR`, are not suggested. Keywords are compared
+#'   with those that share their first or their last letter;
+#' * **word order**: the same words in another order, stop words and plurals
+#'   set aside (`DATA ANALYSIS` and `ANALYSIS OF DATA`);
+#' * **word ending**: the same words once one common ending is taken off
+#'   each, where four letters remain (`SOCIAL NETWORK` and
+#'   `SOCIAL NETWORKING`);
+#' * **acronym**: one is the other's initials (`RNN` and
+#'   `RECURRENT NEURAL NETWORK`), at most five long forms per acronym; a
+#'   phrase that holds the acronym as a word (`AI INTERVIEWER`) is not its
+#'   long form;
+#' * **meaning**: the two mean nearly the same, by a cosine of at least 0.9
+#'   between their Sentence-BERT embeddings (Reimers & Gurevych, 2019;
+#'   all-MiniLM-L6-v2, through the sbert package). A narrower term
+#'   (`CHATBOT` and `SMART CHATBOT`) is not suggested this way.
 #'
-#' @param data Your papers, one row each: usually the result of
-#'   [clean_keywords()]. For a large corpus, `clean_keywords(decisions = )`
-#'   writes the candidate pairs without comparing all pairs.
-#'   A `TI` column, if present, supplies example titles.
-#' @param columns The keyword columns. Default `"DE"`.
-#' @param skip Review sheets from earlier rounds: pairs decided there are not
-#'   suggested again.
+#' The keyword in more papers is suggested as the name (`keyword`), then the
+#' shorter, then the first in the alphabet; for an acronym, the long form.
+#' Look-alikes such as `MEDIATION` and `MEDITATION` are suggested on purpose:
+#' telling them apart is the reviewer's job. With `meaning = TRUE` every pair
+#' gets a `cosine`, how close the two are in meaning, and the pairs closest
+#' in meaning come first, so that look-alikes with different meanings
+#' (`ONTOLOGY` and `ONCOLOGY`, 0.26) sink to the bottom. The embeddings
+#' cannot read acronyms, so acronym pairs score low whether right or wrong,
+#' and they barely see word order (`TEXT TO SPEECH` and `SPEECH TO TEXT`,
+#' 0.97). The cosine orders the pairs; [ask_ai()] and the person decide them.
+#' Without `meaning`, the pairs touching most papers come first.
+#'
+#' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
+#'   data frame, one row per paper, usually the result of [clean_keywords()].
+#'   Its titles, when it has them, give the example titles.
+#' @param columns The keyword columns, each read on its own. Default `"DE"`,
+#'   the bibliometrix tag of the tidy column `keywords`; tidy names are read
+#'   too.
+#' @param skip Paths of review sheets from earlier rounds ([review_sheet()]
+#'   files): the pairs decided there (`accept` or `reject`) are not suggested
+#'   again. Default `NULL`.
+#' @param meaning `TRUE` (the default) compares meanings with Sentence-BERT:
+#'   it adds the `meaning` pairs and the `cosine` that orders all pairs. It
+#'   needs the sbert package and its model, downloaded once. `FALSE` leaves
+#'   `cosine` empty.
 #' @param include What already counts as one keyword, as in [clean_keywords()]:
-#'   forms that are the same are not proposed as a pair. Default
-#'   `"conservative"`.
-#' @param meaning Compare meanings with Sentence-BERT (`TRUE`, the default):
-#'   adds the `meaning` pairs and the `cosine` that orders all pairs. Needs
-#'   the sbert package and its model. With `FALSE`, `cosine` is empty and the
-#'   pairs touching most papers come first.
+#'   forms that are one are not proposed as a pair. Default `"conservative"`.
 #'
-#' @return A `saqr_proposals` object. Print it for an overview.
-#'   `as.data.frame(x)` gives one row per pair, the closest in meaning first:
-#'   `pair` (its number), `keyword` (the suggested name), `variant`,
-#'   `decision` (`check` until [ask_ai()] fills it), `found_by`,
-#'   `keyword_papers`, `variant_papers`, `cosine` (-1 to 1), and the AI's
-#'   `ai_verdict`, `ai_name`, `ai_confidence`, `ai_reason` (empty until
-#'   [ask_ai()]). `as.data.frame(x, what = "evidence")` gives, per `pair`:
-#'   `column`, `together` (papers listing both: a hint that they differ),
-#'   `shared_keywords` (share of co-keywords in common), `similarity` (of the
-#'   spelling, 0 to 1), `example_keyword`, `example_variant` (titles) and
-#'   `ai_model`. `summary()` counts the pairs per `found_by`.
+#' @return A `saqr_proposals` object: the pairs, with room for the AI's
+#'   answers. Print it for an overview. `as.data.frame(x)` gives one row per
+#'   pair, in the order above: `pair` (its number), `keyword` (the suggested
+#'   name), `variant`, `decision` (`check` until [ask_ai()] fills it),
+#'   `found_by` (`spelling`, `word order`, `word ending`, `acronym`,
+#'   `meaning`, or several joined by `" + "`), `keyword_papers`,
+#'   `variant_papers`, `cosine` (-1 to 1, `NA` without `meaning`), and the
+#'   AI's `ai_verdict`, `ai_name`, `ai_confidence` and `ai_reason` (`NA`
+#'   until [ask_ai()]). `as.data.frame(x, what = "evidence")` gives, per
+#'   `pair`: `column`, `together` (the papers that list both: a hint that the
+#'   two differ), `shared_keywords` (the share of the other keywords of the
+#'   two that they have in common, `NA` when they have none), `similarity`
+#'   (1 minus the edit distance over the longer length, rounded to two
+#'   decimals), `example_keyword` and `example_variant` (up to two titles of
+#'   papers with each) and `ai_model`. `summary()` counts the pairs by
+#'   `found_by`.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a missing or non-character column, or a
-#' `meaning` that is not `TRUE` or `FALSE`; `scientometrics_missing_package` when
-#' `meaning = TRUE` and sbert is not installed.
+#'   Raises `scientometrics_bad_input` when `data` is not a data frame, when
+#'   a column of `columns` is not in it or holds no text, for a `meaning`
+#'   that is not `TRUE` or `FALSE`, for an `include` outside the kinds of
+#'   [clean_keywords()], for a `skip` that is not paths, and for a `skip`
+#'   sheet [review_report()] refuses; `scientometrics_missing_package` when
+#'   `meaning = TRUE` and sbert is not installed.
 #'
 #' @references
 #' Reimers, N., & Gurevych, I. (2019). Sentence-BERT: Sentence embeddings
-#' using Siamese BERT-networks. *EMNLP-IJCNLP 2019*, 3982-3992.
+#' using Siamese BERT-networks. In *Proceedings of the 2019 Conference on
+#' Empirical Methods in Natural Language Processing and the 9th International
+#' Joint Conference on Natural Language Processing (EMNLP-IJCNLP)*
+#' (pp. 3982-3992). Association for Computational Linguistics.
 #' \doi{10.18653/v1/D19-1410}
 #'
 #' @examples
-#' papers <- data.frame(
-#'   TI = c("Coaching for behavior change", "Behaviour change at work"),
-#'   DE = c("BEHAVIOR CHANGE; SOCIAL NETWORK", "BEHAVIOUR CHANGE; SOCIAL NETWORKING")
-#' )
-#' # By spelling only; `meaning = TRUE` adds the sbert model, once downloaded.
+#' papers <- as_tidy(data.frame(
+#'   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
+#'   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
+#'                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
+#'   year = 2021:2023
+#' ))
 #' merges <- suggest_merges(papers, meaning = FALSE)
+#' # By spelling, word order, word ending and acronym; `meaning = TRUE` adds
+#' # the sbert model, once downloaded.
 #' merges
 #' as.data.frame(merges)
-#'
-#' @seealso [ask_ai()], [review_sheet()], [review_report()], [clean_keywords()]
+#' as.data.frame(merges, what = "evidence")
+#' summary(merges)
+#' @seealso [ask_ai()] to have a language model judge the pairs;
+#'   [review_sheet()] and [review_report()] for a person to check them;
+#'   [clean_keywords()] to apply them.
 #' @export
 suggest_merges <- .bb_tidy_verb(.suggest_merges)

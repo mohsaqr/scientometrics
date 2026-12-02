@@ -6,27 +6,36 @@
 \alias{scientometrics-package}
 \title{scientometrics: cleaning, describing and mapping scholarly literature}
 \description{
-The workflow of a scientometric study on a bibliometric data frame (one row
-per paper, the columns of bibliometrix):
+The package carries a scientometric study from the exported records to
+the tables and figures of a paper. Every verb works on one shape of
+data, a bibliography with one row per paper and plain columns
+(\code{\link[=as_tidy]{as_tidy()}}), and also takes a bibliometrix data frame as it is.
 }
 \details{
 \itemize{
-\item read: \code{\link[=read_data]{read_data()}}, \code{\link[=as_tidy]{as_tidy()}};
-\item clean: \code{\link[=clean_authors]{clean_authors()}}, \code{\link[=clean_keywords]{clean_keywords()}}, \code{\link[=clean_institutions]{clean_institutions()}} and
+\item read: \code{\link[=read_data]{read_data()}} for the exports of the main databases
+(\code{\link[=read_formats]{read_formats()}} lists them), \code{\link[=as_tidy]{as_tidy()}} and \code{\link[=as_bibliometrix]{as_bibliometrix()}};
+\code{\link[=filter_years]{filter_years()}} to keep the years studied;
+\item clean: \code{\link[=clean_data]{clean_data()}} for the safe steps in one call;
+\code{\link[=clean_authors]{clean_authors()}}, \code{\link[=clean_keywords]{clean_keywords()}}, \code{\link[=clean_institutions]{clean_institutions()}} and
 \code{\link[=clean_references]{clean_references()}}, which share their arguments and merge only what
 \code{include} names; \code{\link[=replace_data]{replace_data()}} applies the answers of their sheets;
+\code{\link[=duplicates]{duplicates()}} and \code{\link[=extract_countries]{extract_countries()}};
 \item describe: \code{\link[=analysis]{analysis()}} and the describing verbs (\code{\link[=frequencies]{frequencies()}},
 \code{\link[=trends]{trends()}}, \code{\link[=hindex]{hindex()}}, \code{\link[=citation_percentiles]{citation_percentiles()}}, \code{\link[=disruption_index]{disruption_index()}},
-the \code{author_} and \code{reference_} verbs, and more), each returning a list
-of data frames reached by name or with \code{\link[=get_results]{get_results()}};
-\item draw for print: \code{plot()} and \code{\link[=save_figures]{save_figures()}}.
+the \code{author_} and \code{reference_} verbs, and more), each returning a
+result whose tables \code{\link[=get_results]{get_results()}} gives as data frames;
+\item map: \code{\link[=three_fields]{three_fields()}}, \code{\link[=coupling_map]{coupling_map()}} and the network verbs;
+\item draw for print: \code{plot()} and \code{\link[=save_figures]{save_figures()}}; in a Quarto or R
+Markdown document a result is shown as tables (\link{knit_print}).
 }
 }
 \references{
-López-Pernas, S., Saqr, M., & Apiola, M. (2023). Scientometrics: a concise
+López-Pernas, S., Saqr, M., & Apiola, M. (2023). Scientometrics: A concise
 introduction and a detailed methodology for mapping the scientific field of
 computing education research. In \emph{Past, Present and Future of Computing
-Education Research}. Springer. \doi{10.1007/978-3-031-25336-2_5}
+Education Research} (pp. 79-99). Springer.
+\doi{10.1007/978-3-031-25336-2_5}
 }
 \seealso{
 Useful links:

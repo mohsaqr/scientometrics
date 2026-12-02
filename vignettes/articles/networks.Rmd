@@ -1,0 +1,490 @@
+---
+title: "Bibliometric networks"
+output:
+  rmarkdown::html_document:
+    toc: true
+    toc_depth: 2
+    df_print: kable
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 5, fig.align = "center",
+                      dpi = 96, message = FALSE)
+options(digits = 3, width = 100)
+suppressMessages(devtools::load_all("../..", quiet = TRUE))
+```
+
+A bibliometric network links the entries of a literature (authors, keywords, countries, sources, cited
+references or the papers themselves) by what the papers record about them. Three relations are classical.
+Two authors are linked by co-authorship when they sign the same paper (Newman, 2001), and the weight of
+the link is, in its simplest form, the number of papers they share. Two papers are bibliographically
+coupled when they cite the same reference, and the weight is the number of references they share
+(Kessler, 1963). Two references are co-cited when one paper cites both, and the weight is the number of
+papers that cite both (Small, 1973). Co-authorship describes who works with whom; coupling describes
+which works draw on the same literature, and is fixed once the papers are published; co-citation
+describes which works the field reads together, and changes as the field goes on citing. A fourth
+relation, the co-occurrence of keywords on the same paper, describes which topics are written about
+together (Callon et al., 1983). The same relations apply to aggregates: authors are coupled through the
+pooled references of their papers (Zhao & Strotmann, 2008) and co-cited as the first authors of the
+references (White & Griffith, 1981); countries collaborate when their institutions sign the same paper
+(Luukkonen et al., 1993).
+
+All four relations have one form. Let $B$ be the $m \times n$ matrix of $m$ papers by $n$ entries, with
+$b_{ki} = 1$ when entry $i$ occurs on paper $k$ and 0 otherwise. The weight of the link between entries
+$i$ and $j$ is
+
+$$
+c_{ij} = \sum_{k=1}^{m} b_{ki}\, b_{kj}, \qquad i \neq j,
+$$
+
+where $c_{ij}$ is the number of papers on which both occur, the off-diagonal element of $B^\top B$. The
+diagonal element $s_i = c_{ii}$ is the number of papers of entry $i$. For co-citation the rows of $B$ are
+the citing papers and its columns the cited references; for the coupling of papers the matrix is
+transposed, so that papers are linked through the references they share.
+
+Two decisions shape every such network. The first is how a paper is counted. Under full counting every
+paper adds 1 to each of its links, so a paper with $n_k$ entries adds $n_k(n_k-1)/2$ units to the network
+and long author lists dominate. Under fractional counting each link of paper $k$ receives
+
+$$
+c^{*}_{ij} = \sum_{k=1}^{m} \frac{b_{ki}\, b_{kj}}{n_k - 1},
+$$
+
+where $n_k$ is the number of entries of paper $k$, so that the links of one entry from one paper add up
+to 1 whatever the size of the team (Newman, 2001; Perianes-Rodriguez et al., 2016). Perianes-Rodriguez
+et al. (2016) show that the two schemes can rank links and nodes differently and argue that fractional
+counting is preferable for many purposes.
+
+The second decision is how a link is normalised for the size of its two ends, since frequent entries
+co-occur with almost everything. With $c_{ij}$ the count of a link and $s_i$, $s_j$ the papers of its
+ends, the four common measures are
+
+$$
+\text{association} = \frac{c_{ij}}{s_i s_j}, \qquad
+\text{cosine} = \frac{c_{ij}}{\sqrt{s_i s_j}}, \qquad
+\text{Jaccard} = \frac{c_{ij}}{s_i + s_j - c_{ij}}, \qquad
+\text{inclusion} = \frac{c_{ij}}{\min(s_i, s_j)}.
+$$
+
+The association strength is proportional to the ratio of the observed count to the count expected if
+the two entries occurred independently, $s_i s_j / m$. van Eck and Waltman (2009) show that it is the
+only one of the four that is a probabilistic measure, and that the cosine, Jaccard and inclusion indices,
+which measure the overlap of two sets of papers, still give higher values to frequent entries; they
+recommend the association strength for normalising co-occurrence data.
+
+The networks below are built with the bibnets package and returned as cograph networks. The analysis
+proceeds from the co-authorship network of authors to the bibliographic coupling and co-citation of
+authors, the co-occurrence of keywords, international collaboration, the co-citation of sources and
+references and the bibliographic coupling of papers; it then compares full and fractional counting and
+normalisation on one network, reduces a network to a readable size, and follows the co-authorship
+network over time.
+
+## Data and corpus
+
+The corpus is the learning analytics literature exported from Scopus: 9,766 papers published from 2010 to
+2025, with duplicates removed. The networks use the authors, the author keywords, the addresses, the
+sources and the cited references of each paper. Authors are identified by name as recorded; names were
+not disambiguated. Keywords, sources and references are read as they are written.
+
+```{r library, eval = FALSE}
+library(scientometrics)
+```
+
+```{r data}
+la <- readRDS("../../tmp/functions/data/lak.rds")
+centralities <- c("degree", "strength", "eigenvector")
+search_terms <- c("learning analytics", "learning analytics (la)")
+```
+
+## Co-authorship network of authors
+
+The co-authorship network links two of the 50 authors with most papers when they sign the same paper;
+every paper counts 1 and the links are not normalised. Three centralities describe each author: degree,
+the number of co-authors in the network; strength, the sum of the weights of the links, here the joint
+papers with those co-authors (Opsahl et al., 2010); and eigenvector centrality, which is high for authors
+linked to other central authors (Bonacich, 1972). `analyse_networks()` builds the network and computes
+the centralities.
+
+```{r collaboration}
+together <- analyse_networks(la, network = "authors", measures = centralities)
+together
+```
+
+Of the 50 authors, 47 have at least one co-author among the other 49 and form the network, with 199
+links. DRAGAN GASEVIC has the most co-authors (24) and the largest strength (303 joint papers with the
+other authors of the network), followed by ROBERTO MARTINEZ-MALDONADO (20 co-authors, 194 joint papers).
+
+```{r collaboration-measures}
+author_measures <- get_results(together, "measures")
+head(author_measures, 12)
+```
+
+Degree and strength measure different things. XAVIER OCHOA has 16 co-authors in the network but 33 joint
+papers with them, and an eigenvector centrality of 0.05; CARLOS DELGADO KLOOS has 11 co-authors and 125
+joint papers. Eigenvector centrality is 1 for DRAGAN GASEVIC and 0.79 for ROBERTO MARTINEZ-MALDONADO,
+whose strongest ties are with each other and with other central authors.
+
+```{r collaboration-edges}
+author_edges <- get_results(together, "edges")
+head(author_edges, 8)
+```
+
+The heaviest tie joins MOHAMMED SAQR and SONSOLES LOPEZ-PERNAS (95 joint papers), followed by HIROAKI
+OGATA and RWITAJIT MAJUMDAR (71) and CARLOS DELGADO KLOOS and PEDRO J. MUNOZ-MERINO (60). Under full
+counting without normalisation, the weight of a tie is its number of joint papers.
+
+```{r collaboration-properties}
+author_properties <- get_results(together, "properties")
+author_properties
+```
+
+The density is 0.184: 18.4% of the possible pairs of the 47 authors are linked. The network has two
+components, and its transitivity is 0.471, the share of connected triples of authors that close into a
+triangle. The degree assortativity of 0.107 says that authors with many co-authors are only slightly more
+often linked to each other than to authors with few. The weight of a link is read as its length in the
+diameter (37) and the mean distance (5.29), which are therefore sums of joint papers along shortest
+paths rather than numbers of steps. The decisions that built the network are recorded with it.
+
+```{r collaboration-construction}
+construction <- get_results(together, "construction")
+construction
+```
+
+Communities of authors were detected with the Louvain method (Blondel et al., 2008). In the figure each
+community has its own colour, nodes are sized by strength and links are as wide as their weight.
+
+```{r collaboration-plot, fig.width = 9, fig.height = 8.5}
+plot_network(together, communities = TRUE)
+```
+
+The Louvain method divides the 47 authors into eight communities. The largest gathers DRAGAN GASEVIC,
+ROBERTO MARTINEZ-MALDONADO, YI-SHAN TSAI, SHANE DAWSON and their co-authors; HIROAKI OGATA, RWITAJIT
+MAJUMDAR, BRENDAN FLANAGAN, ATSUSHI SHIMADA and four others form a second; CARLOS DELGADO KLOOS, PEDRO J.
+MUNOZ-MERINO and JOSE A. RUIPEREZ-VALIENTE a third. BALTASAR FERNANDEZ-MANJON and IVAN MARTINEZ-ORTIZ,
+linked only to each other, are the second component and a community of their own.
+
+## Bibliographic coupling of authors
+
+Two authors are bibliographically coupled when their papers cite the same reference, and the weight of
+the link is the number of distinct references they share (Zhao & Strotmann, 2008). For coupling, the 50
+authors are those whose papers cite the most distinct references. Among them nearly every pair shares
+some reference, so each author keeps only its three heaviest links (`prune = 3`).
+
+```{r coupling}
+coupled <- analyse_networks(la, network = "authors", type = "coupling", prune = 3, measures = centralities)
+coupled
+```
+
+Before pruning, all 1,225 pairs of the 50 authors are coupled; pruning leaves 114 links. DRAGAN GASEVIC
+keeps 37 links, because he is among the three most strongly coupled authors of most others, and ROBERTO
+MARTINEZ-MALDONADO 15. The references of all the papers of an author are pooled, so co-authors are
+coupled through their joint papers, and coupling partly repeats co-authorship.
+
+```{r coupling-plot, fig.width = 9, fig.height = 8.5}
+plot_network(coupled, communities = TRUE)
+```
+
+The coupling network is a star around DRAGAN GASEVIC, with ROBERTO MARTINEZ-MALDONADO as a second centre
+and nine communities. The heaviest link joins MOHAMMED SAQR and SONSOLES LOPEZ-PERNAS, who are also the
+heaviest pair of co-authors.
+
+## Author co-citation
+
+Two authors are co-cited when one paper cites works of both. The nodes are the authors the field cites,
+each read as the first author of a reference (White & Griffith, 1981), and written as in the reference
+lists, with initials. Each author keeps its three heaviest links.
+
+```{r cocitation}
+cited <- analyse_networks(la, network = "authors", type = "co_citation", prune = 3, measures = centralities)
+cited
+```
+
+The first author was read in 337,797 of the 337,798 references. SIEMENS G. (41 links), GASEVIC D. (36)
+and FERGUSON R. (30) are among the three most co-cited authors of almost every other cited author; the
+next, ROMERO C. and VERBERT K., keep 7 links each.
+
+```{r cocitation-plot, fig.width = 9, fig.height = 8.5}
+plot_network(cited, communities = TRUE)
+```
+
+SIEMENS G. and FERGUSON R. fall in one community with SLADE S., PRINSLOO P., CLOW D. and other authors of
+the early papers of the field; GASEVIC D. heads a second; WISE A.F., BLIKSTEIN P., OCHOA X. and WORSLEY
+M. form a third; ZIMMERMAN B.J., PINTRICH P.R., WINNE P.H. and AZEVEDO R. a fourth; and VERBERT K.,
+DUVAL E., JIVET I., MATCHA W. and BODILY R. a fifth.
+
+## Co-occurrence of keywords
+
+The co-occurrence of keywords links two author keywords written on the same paper (Callon et al., 1983).
+The search term of the corpus, *learning analytics*, is on 5,922 papers and co-occurs with almost every
+other keyword; it is left out with its variant *learning analytics (LA)* (`remove`). The 50 most
+frequent keywords form a dense network, so each keeps its three heaviest links.
+
+```{r keywords, message = TRUE}
+keywords <- analyse_networks(la, network = "keywords", prune = 3, remove = search_terms,
+                             measures = centralities)
+keywords
+```
+
+Before pruning, the 50 keywords have 831 links. EDUCATIONAL DATA MINING (27 links), MACHINE LEARNING
+(22) and HIGHER EDUCATION (20) are the hubs, and MACHINE LEARNING has the largest strength (463) and
+eigenvector centrality (1).
+
+```{r keywords-plot, fig.width = 9, fig.height = 8.5}
+plot_network(keywords, communities = TRUE)
+```
+
+The methods of the field (educational data mining, machine learning, artificial intelligence, big data,
+prediction, deep learning) form one community; the settings and concerns of teaching (higher education,
+self-regulated learning, online learning, learning design, feedback, assessment, ethics, privacy) a
+second; multimodal learning analytics, collaborative learning, CSCL and social network analysis a third.
+Singular and plural forms of one keyword (MOOC and MOOCs, Dashboard and Dashboards) are separate nodes.
+
+## International collaboration
+
+Two countries collaborate when authors from both sign the same paper (Luukkonen et al., 1993). The
+countries of a paper are read from the addresses of its authors (`extract_countries()`). Each country
+keeps its three heaviest links.
+
+```{r countries}
+la_countries <- extract_countries(la)
+countries <- analyse_networks(la_countries, network = "countries", prune = 3, measures = centralities)
+countries
+```
+
+Before pruning, 623 pairs of the 50 countries share a paper. The UNITED KINGDOM keeps the most links (30),
+the UNITED STATES has the largest strength (763 shared papers with the countries it is linked to) and
+AUSTRALIA the largest eigenvector centrality. Degree and strength part for CROATIA, which keeps 10 links
+with a strength of 14.
+
+```{r countries-plot, fig.width = 9, fig.height = 8.5}
+plot_network(countries, communities = TRUE)
+```
+
+The United States, Canada, China and most Asian countries form one community; Australia, the United
+Kingdom, Germany and the Netherlands a second; Spain, France, Finland, Sweden and the countries of Latin
+America a third.
+
+## Co-citation of sources
+
+Two sources are co-cited when one paper cites a work in each. The source of each reference is read from
+the text of the reference, so a source written in two ways is two nodes. Each source keeps its three
+heaviest links.
+
+```{r sources}
+sources <- analyse_networks(la, network = "sources", type = "co_citation", prune = 3,
+                            measures = centralities)
+sources
+```
+
+The source was read in 267,914 of the 337,798 references (79.3%). COMPUTERS IN HUMAN BEHAVIOR (47 links),
+COMPUTERS & EDUCATION (45) and the BRITISH JOURNAL OF EDUCATIONAL TECHNOLOGY (38) are each among the three
+most co-cited sources of almost every other source; the JOURNAL OF LEARNING ANALYTICS follows with 14.
+COMPUTERS & EDUCATION and COMPUTERS AND EDUCATION are one journal written in two ways.
+
+```{r sources-plot, fig.width = 9, fig.height = 8.5}
+plot_network(sources, communities = TRUE)
+```
+
+Computers & Education and the British Journal of Educational Technology fall in one community with most
+journals of educational technology and educational psychology; Computers in Human Behavior and the
+Journal of Learning Analytics in another, with American Behavioral Scientist and IEEE Transactions on
+Learning Technologies.
+
+## Co-citation of references
+
+Two cited works are co-cited when one paper cites both (Small, 1973). The nodes are the 50 most cited
+references, each keeping its three heaviest links. Scopus records 88 references by their year alone, as
+`(2016)`; this entry stands for different works and is left out.
+
+```{r references, message = TRUE}
+references <- analyse_networks(la, network = "references", prune = 3, remove = "(2016)",
+                               measures = centralities)
+reference_measures <- get_results(references, "measures")
+top_references <- head(reference_measures, 6)
+top_references
+```
+
+The papers of Ferguson (2012) and Siemens (2013), which describe the emergence of the field, have the
+most links (21 each); the paper of Pardo and Siemens (2014) on ethics and privacy has the largest
+eigenvector centrality.
+
+```{r references-plot, fig.width = 9, fig.height = 8.5}
+plot_network(references, communities = TRUE)
+```
+
+The references on ethics and privacy (Slade and Prinsloo; Pardo and Siemens; Ifenthaler and Schumacher)
+form one community, those on feedback and self-regulation (Hattie and Timperley; Butler and Winne;
+Zimmerman; Panadero) another, and those on learning design (Lockyer and colleagues; Gasevic and
+colleagues, 2016) a third.
+
+## Bibliographic coupling of papers
+
+Two papers of the corpus are coupled when they cite the same reference (Kessler, 1963). For papers, the
+50 nodes are the papers with the longest reference lists.
+
+```{r documents}
+documents <- analyse_networks(la, network = "documents", measures = centralities)
+documents
+```
+
+Of the 50 papers, 45 share a reference with another and form 175 links. The paper of Michael Sailer (2024)
+has the most links (23); a paper of Kshitij Sharma (2025) has the largest strength (60 shared
+references) and eigenvector centrality (1).
+
+```{r documents-plot, fig.width = 9, fig.height = 8.5}
+plot_network(documents, communities = TRUE)
+```
+
+The heaviest links join papers of the same first author: two papers of Kshitij Sharma from 2025, and
+three papers of Wenyi Lu. The papers fall into four communities.
+
+## Full and fractional counting
+
+The co-authorship network of authors is built again under fractional counting, in which a paper with
+$n_k$ authors adds $1/(n_k - 1)$ to each of its links.
+
+```{r fractional}
+fractional <- analyse_networks(la, network = "authors", counting = "fractional", measures = centralities)
+fractional
+```
+
+Under fractional counting the network has 42 authors and 140 links, against 47 and 199 under full
+counting. The 50 authors are ranked by their counted papers, and fractional counting counts a paper with
+many authors for less, so the authors kept are not the same. DRAGAN GASEVIC and ROBERTO
+MARTINEZ-MALDONADO keep the most links (15 each), and HIROAKI OGATA has the largest strength among the
+ten listed (73.3).
+
+```{r fractional-edges}
+fractional_edges <- get_results(fractional, "edges")
+head(fractional_edges, 8)
+```
+
+The 95 joint papers of MOHAMMED SAQR and SONSOLES LOPEZ-PERNAS weigh 46.6, and the 60 of CARLOS DELGADO
+KLOOS and PEDRO J. MUNOZ-MERINO 17.2: the second pair writes in larger teams, and falls behind the 57
+joint papers of HIROAKI OGATA and BRENDAN FLANAGAN (19.2). PAUL PRINSLOO and SHARON SLADE, whose joint
+papers have few authors, enter fifth with 16.0 from 25 papers.
+
+## Normalisation by association strength
+
+The same network is built under full counting with each count divided by the product of the papers of
+its two authors, the association strength.
+
+```{r association}
+association <- analyse_networks(la, network = "authors", similarity = "association",
+                                measures = centralities)
+association_edges <- get_results(association, "edges")
+head(association_edges, 8)
+```
+
+The strongest link now joins BALTASAR FERNANDEZ-MANJON and IVAN MARTINEZ-ORTIZ (37 joint papers,
+0.0191), and the second KSHITIJ SHARMA and MICHAIL GIANNAKOS (22 joint papers): pairs who publish a
+large share of their papers together. MOHAMMED SAQR and SONSOLES LOPEZ-PERNAS, the heaviest pair by
+count, are not among the first eight, because both have many papers. The association strength ranks how
+exclusive a collaboration is, and the count how productive it is.
+
+## Reduction of network size: node selection, thresholds and pruning
+
+Three decisions set the size of a network: the number of nodes (`top_n`), the smallest weight at which a
+link is kept (`threshold`) and the number of heaviest links each node keeps (`prune`). With the 100
+authors with most papers, the co-authorship network is larger than a figure can show.
+
+```{r top-100}
+wide <- analyse_networks(la, network = "authors", top_n = 100, measures = centralities)
+wide_properties <- get_results(wide, "properties")
+wide_properties
+```
+
+Of the 100 authors, 97 have a co-author among the others, with 508 links in three components.
+
+```{r threshold}
+strong <- analyse_networks(la, network = "authors", top_n = 100, threshold = 10, measures = centralities)
+strong_properties <- get_results(strong, "properties")
+strong_properties
+```
+
+With a threshold of ten joint papers, 76 authors and 100 links remain, in 14 components: the network
+falls apart into stable teams.
+
+```{r prune}
+pruned <- analyse_networks(la, network = "authors", top_n = 100, prune = 2, measures = centralities)
+pruned_properties <- get_results(pruned, "properties")
+pruned_properties
+```
+
+When every author keeps its two heaviest links, all 97 authors remain, with 170 links in four
+components. Pruning keeps every node and thins the links; a threshold keeps only the strong links and
+drops the nodes left without one. The network with the threshold is drawn with the layout of Kamada and
+Kawai (1989) (`layout = "kk"`), which places its components apart.
+
+```{r threshold-plot, fig.width = 9, fig.height = 8.5}
+plot_network(strong, layout = "kk")
+```
+
+The largest component holds DRAGAN GASEVIC, ROBERTO MARTINEZ-MALDONADO and their co-authors; the team of
+HIROAKI OGATA forms a second, and most of the other components are teams of two to five authors.
+
+## Evolution of the co-authorship network
+
+The co-authorship network is built separately for consecutive periods of four years (`window = 4`), each
+with the 50 authors with most papers in that period.
+
+```{r window}
+periods <- analyse_networks(la, network = "authors", window = 4, measures = centralities)
+periods
+```
+
+The co-authorship network of the 50 most productive authors of each period grows denser: from 43 authors
+and 71 links in 2010-2013 to 47 authors and 189 links in 2022-2025. ABELARDO PARDO has the most
+co-authors in the first two periods (9 and 15), DRAGAN GASEVIC in the last two (20 and 25). In 2018-2021
+eigenvector centrality is 0 for every author listed but HIROAKI OGATA, because it is computed within one
+component of a network that has several.
+
+## References
+
+Blondel, V. D., Guillaume, J.-L., Lambiotte, R., & Lefebvre, E. (2008). Fast unfolding of communities in
+large networks. *Journal of Statistical Mechanics: Theory and Experiment*, 2008(10), P10008.
+<https://doi.org/10.1088/1742-5468/2008/10/P10008>
+
+Bonacich, P. (1972). Factoring and weighting approaches to status scores and clique identification. *The
+Journal of Mathematical Sociology*, 2(1), 113--120. <https://doi.org/10.1080/0022250X.1972.9989806>
+
+Callon, M., Courtial, J.-P., Turner, W. A., & Bauin, S. (1983). From translations to problematic
+networks: An introduction to co-word analysis. *Social Science Information*, 22(2), 191--235.
+<https://doi.org/10.1177/053901883022002003>
+
+Kessler, M. M. (1963). Bibliographic coupling between scientific papers. *American Documentation*, 14(1),
+10--25. <https://doi.org/10.1002/asi.5090140103>
+
+Kamada, T., & Kawai, S. (1989). An algorithm for drawing general undirected graphs. *Information
+Processing Letters*, 31(1), 7--15. <https://doi.org/10.1016/0020-0190(89)90102-6>
+
+Luukkonen, T., Tijssen, R. J. W., Persson, O., & Sivertsen, G. (1993). The measurement of international
+scientific collaboration. *Scientometrics*, 28(1), 15--36. <https://doi.org/10.1007/BF02016282>
+
+Newman, M. E. J. (2001). Scientific collaboration networks. II. Shortest paths, weighted networks, and
+centrality. *Physical Review E*, 64(1), 016132. <https://doi.org/10.1103/PhysRevE.64.016132>
+
+Opsahl, T., Agneessens, F., & Skvoretz, J. (2010). Node centrality in weighted networks: Generalizing
+degree and shortest paths. *Social Networks*, 32(3), 245--251.
+<https://doi.org/10.1016/j.socnet.2010.03.006>
+
+Perianes-Rodriguez, A., Waltman, L., & van Eck, N. J. (2016). Constructing bibliometric networks: A
+comparison between full and fractional counting. *Journal of Informetrics*, 10(4), 1178--1195.
+<https://doi.org/10.1016/j.joi.2016.10.006>
+
+Small, H. (1973). Co-citation in the scientific literature: A new measure of the relationship between two
+documents. *Journal of the American Society for Information Science*, 24(4), 265--269.
+<https://doi.org/10.1002/asi.4630240406>
+
+van Eck, N. J., & Waltman, L. (2009). How to normalize cooccurrence data? An analysis of some well-known
+similarity measures. *Journal of the American Society for Information Science and Technology*, 60(8),
+1635--1651. <https://doi.org/10.1002/asi.21075>
+
+White, H. D., & Griffith, B. C. (1981). Author cocitation: A literature measure of intellectual
+structure. *Journal of the American Society for Information Science*, 32(3), 163--171.
+<https://doi.org/10.1002/asi.4630320302>
+
+Zhao, D., & Strotmann, A. (2008). Evolution of research activities and intellectual influences in
+information science 1996--2005: Introducing author bibliographic-coupling analysis. *Journal of the
+American Society for Information Science and Technology*, 59(13), 2070--2086.
+<https://doi.org/10.1002/asi.20910>

@@ -165,3 +165,148 @@ test_that("plot_map() draws the countries, and the country network of bibnets wh
   expect_equal(nrow(ggplot2::ggplot_build(joined)$data[[2]]), nrow(as.data.frame(network_of(placed, "countries"))))
   expect_equal(nrow(as.data.frame(network_of(placed, "countries"))), 2L)
 })
+
+# ---- the figure verbs, by hand (2026-12-01) ----------------------------------------------------------
+
+test_that("combinations() follows only the n most frequent entries, counted by hand", {
+  # n = 2 follows MOOC (4 papers) and Chatbot (3). Papers 1, 3 and 5 carry both (Feedback is not followed on 3);
+  # paper 2 carries MOOC alone; paper 4 carries only Feedback and paper 6 nothing: neither is counted.
+  two <- as.data.frame(combinations(papers, n = 2))
+  expect_identical(two$combination, c("MOOC + Chatbot", "MOOC"))
+  expect_equal(two$papers, c(3L, 1L))
+  expect_equal(two$percent_papers, 100 * c(3, 1) / 6)
+  expect_equal(get_results(combinations(papers, n = 2), "combinations"), two, ignore_attr = "class")
+  expect_error(combinations(papers, top = 0), class = "scientometrics_bad_input")
+  expect_error(combinations(papers, column = "no_such_column"), class = "scientometrics_bad_input")
+  expect_error(combinations(papers, span = c(2030, 2031)), class = "scientometrics_bad_input")
+})
+
+test_that("the figure verbs draw the papers of a ranking, counted by hand", {
+  skip_if_not_installed("ggplot2")
+  ranked <- describe(data.frame(SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A", "JOURNAL C", "JOURNAL B"),
+                                PY = c(2020, 2020, 2021, 2022, 2022, 2023)), "sources")
+  # Journal A holds 3 papers, B 2, C 1: three bars of those lengths.
+  bars <- ggplot2::ggplot_build(plot_bar(ranked))$data[[1L]]
+  expect_equal(sort(bars$x, decreasing = TRUE), c(3, 2, 1))
+  # A waffle shares 100 squares: 50, 33.3 and 16.7 give 50, 33 and 16, and the square left goes to the
+  # largest remainder (16.7): 50, 33, 17.
+  squares <- ggplot2::ggplot_build(plot_waffle(ranked))$data[[1L]]
+  expect_equal(nrow(squares), 100L)
+  expect_equal(sort(as.vector(table(squares$fill)), decreasing = TRUE), c(50L, 33L, 17L))
+  # The tiles of a marimekko have the areas of the shares 3/6, 2/6 and 1/6, and fill the space once.
+  tiles <- ggplot2::ggplot_build(plot_marimekko(ranked))$data[[1L]]
+  area <- (tiles$xmax - tiles$xmin) * (tiles$ymax - tiles$ymin)
+  expect_equal(area / sum(area), c(3, 2, 1) / 6)
+  expect_error(plot_waffle(list()), class = "scientometrics_bad_input")
+  expect_error(plot_marimekko(growth(data.frame(PY = 2015:2020))), class = "scientometrics_bad_input")
+})
+
+test_that("plot_map() shades each country by its corresponding authors' papers, whatever the order of the papers", {
+  skip_if_not_installed("maps")
+  placed <- as_tidy(data.frame(country = c("Finland; Spain", "Finland", "Spain; Australia"),
+                               corresponding_country = c("Finland", "Finland", "Spain"), year = 2021:2023))
+  shaded <- \(figure) {
+    world <- figure$data
+    unique(world[!is.na(world$papers), c("region", "papers")])
+  }
+  # Finland is the corresponding country of papers 1 and 2, Spain of paper 3; Australia of none.
+  by_papers <- shaded(plot_map(placed))
+  expect_setequal(by_papers$region, c("Finland", "Spain"))
+  expect_equal(by_papers$papers[by_papers$region == "Finland"], 2)
+  expect_equal(by_papers$papers[by_papers$region == "Spain"], 1)
+  by_share <- shaded(plot_map(placed, measure = "percent"))
+  expect_equal(by_share$papers[by_share$region == "Finland"], 100 * 2 / 3)
+  expect_equal(sum(by_share$papers), 100)
+  expect_equal(plot_map(placed[3:1, ])$data$papers, plot_map(placed)$data$papers)
+  expect_error(plot_map(placed, links = "yes"), class = "scientometrics_bad_input")
+})
+
+test_that("plot_network() draws every entry and link of bibnets, whatever the order of the papers", {
+  skip_if_not_installed("bibnets")
+  worded <- as_tidy(data.frame(keywords = c("MOOC; Chatbot", "MOOC; Feedback", "Chatbot; MOOC; Feedback", "Dashboard"),
+                               year = 2020:2023, stringsAsFactors = FALSE))
+  # Hand-counted: CHATBOT-MOOC on papers 1 and 3, FEEDBACK-MOOC on 2 and 3, CHATBOT-FEEDBACK on 3; DASHBOARD has
+  # no link and is not drawn. MOOC (weight 2 + 2) is at the top of the circle.
+  figure <- quiet(plot_network(worded, "keywords"))
+  points <- ggplot2::ggplot_build(figure)$data[[2L]]
+  expect_equal(nrow(points), 3L)
+  expect_equal(c(points$x[1L], points$y[1L]), c(0, 1))
+  expect_setequal(unique(figure$layers[[1L]]$data$value), c(1, 2))
+  expect_identical(figure$layers[[3L]]$data$name[1L], "MOOC")
+  reversed <- quiet(plot_network(worded[4:1, ], "keywords"))
+  expect_identical(reversed$layers[[3L]]$data$name, figure$layers[[3L]]$data$name)
+  expect_error(quiet(plot_network(worded, "sources")), class = "scientometrics_bad_input")
+})
+
+test_that("plot_network() refuses a communities that is not one method", {
+  skip_if_not_installed("bibnets")
+  skip_if_not_installed("cograph")
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
+  links <- data.frame(from = c("a", "a", "b"), to = c("b", "c", "c"))
+  expect_s3_class(plot_network(links, communities = TRUE), "cograph_network")
+  expect_error(plot_network(links, communities = 3), class = "scientometrics_bad_input")
+  expect_error(plot_network(links, communities = c("louvain", "walktrap")), class = "scientometrics_bad_input")
+})
+
+test_that("plot_bands() draws one mark per paper, in every variation", {
+  # Four papers a year: AI on 10 papers, MOOC on 10, LMS on 4.
+  yearly <- data.frame(
+    PY = rep(2018:2022, each = 4),
+    DE = c("MOOC", "MOOC", "MOOC", "MOOC", "AI; MOOC", "MOOC", "MOOC", "LMS", "AI; MOOC", "AI", "MOOC", "LMS",
+           "AI", "AI; MOOC", "AI", "LMS", "AI", "AI", "AI", "AI; LMS"))
+  topics <- trends(yearly, what = "keywords", n = 3)
+  marks_of <- \(figure) ggplot2::layer_data(figure, 2L)
+  ticks <- plot_bands(topics)
+  expect_true(drawn(ticks))
+  # One tick per paper: 10 + 10 + 4. Each within half a year of a year of the data.
+  expect_equal(nrow(marks_of(ticks)), 24L)
+  expect_true(all(marks_of(ticks)$x >= 2017.5 & marks_of(ticks)$x <= 2022.5))
+  # A rate is a paper in every 1,000 of the year: 10 * the sum of the yearly percents, here 250 per paper of four.
+  expect_equal(nrow(marks_of(plot_bands(topics, unit = "rate"))), 250L * 24L)
+  # Without jitter every mark is on its year; dots stay inside the band.
+  expect_true(all(marks_of(plot_bands(topics, jitter = 0))$x %in% 2018:2022))
+  dots <- marks_of(plot_bands(topics, marks = "dots", height = 0.5))
+  expect_equal(nrow(dots), 24L)
+  expect_true(all(abs(dots$y - round(dots$y)) <= 0.25))
+  # Points: one per entry and year with a paper (MOOC 4 years, AI 4, LMS 4).
+  expect_equal(nrow(marks_of(plot_bands(topics, marks = "points"))), 12L)
+  # The diamond is the mean year of the papers: MOOC (4,3,2,1,0 papers) at 2019; the earliest band is on top.
+  diamonds <- ggplot2::layer_data(ticks, 3L)
+  expect_equal(diamonds$x[which.max(diamonds$y)], 2019)
+  # Colours: three for the verdicts, a run over the years, one, or the caller's.
+  expect_setequal(marks_of(ticks)$colour, c("#0072B2", "#1B1B1F", "#D55E00"))
+  expect_setequal(marks_of(plot_bands(topics, background = "dark"))$colour, c("#56B4E9", "#FFFFFF", "#E69F00"))
+  expect_equal(length(unique(marks_of(plot_bands(topics, colour = "year"))$colour)), 5L)
+  expect_identical(unique(marks_of(plot_bands(topics, colour = "none", colours = "#009E73"))$colour), "#009E73")
+  expect_equal(unique(marks_of(plot_bands(topics, thickness = 1.5))$linewidth), 1.5)
+  # Fewer layers without the diamond and the texts; `n` cuts the entries.
+  expect_length(plot_bands(topics, diamond = FALSE)$layers, 2L)
+  expect_length(plot_bands(topics, labels = TRUE)$layers, 5L)
+  expect_setequal(marks_of(plot_bands(topics, labels = TRUE))$colour, c("#0072B2", "#1B1B1F", "#D55E00"))
+  expect_equal(nrow(ggplot2::layer_data(plot_bands(topics, n = 2), 1L)), 2L)
+  # Lines: one path per entry, coloured by the share; a ring at the peak year (MOOC 2018, AI 2022).
+  lines <- plot_bands(topics, marks = "lines")
+  expect_true(drawn(lines))
+  expect_equal(length(unique(ggplot2::layer_data(lines, 1L)$group)), 3L)
+  expect_true(all(c(2018, 2022) %in% ggplot2::layer_data(lines, 2L)$x))
+  expect_equal(unique(ggplot2::layer_data(plot_bands(topics, marks = "lines", thickness = 2), 1L)$linewidth), 2)
+  expect_error(plot_bands(topics, marks = "lines", colours = "#0072B2"), class = "scientometrics_bad_input")
+  axis_labels <- \(figure) ggplot2::ggplot_build(figure)$layout$panel_params[[1L]]$y$get_labels()
+  expect_setequal(axis_labels(ticks), c("AI (10)", "MOOC (10)", "LMS (4)"))
+  expect_setequal(axis_labels(plot_bands(topics, counts = FALSE)), c("AI", "MOOC", "LMS"))
+  # The same seed, the same figure; the random numbers of the session are not moved.
+  expect_identical(marks_of(plot_bands(topics, seed = 3)), marks_of(plot_bands(topics, seed = 3)))
+  expect_false(identical(marks_of(plot_bands(topics, seed = 3))$x, marks_of(ticks)$x))
+  set.seed(11); expected <- stats::runif(1)
+  set.seed(11); plot_bands(topics); expect_identical(stats::runif(1), expected)
+  # A span too short for the trend tests is drawn in one colour.
+  short <- trends(yearly[yearly$PY < 2021, ], what = "keywords", n = 3)
+  expect_length(unique(marks_of(plot_bands(short))$colour), 1L)
+  expect_error(plot_bands(topics, marks = "stripes"), class = "scientometrics_bad_input")
+  expect_error(plot_bands(topics, jitter = 2), class = "scientometrics_bad_input")
+  expect_error(plot_bands(topics, thickness = 0), class = "scientometrics_bad_input")
+  expect_error(plot_bands(topics, colours = c("red", "blue")), class = "scientometrics_bad_input")
+  expect_error(plot_bands(trends(yearly)), class = "scientometrics_bad_input")
+  expect_error(plot_bands(yearly), class = "scientometrics_bad_input")
+})

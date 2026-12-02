@@ -2,7 +2,7 @@
 % Please edit documentation in R/describe.R
 \name{cited}
 \alias{cited}
-\title{The most cited papers}
+\title{List the most cited papers, with citations per year and normalised citations}
 \usage{
 cited(
   data,
@@ -13,12 +13,17 @@ cited(
 )
 }
 \arguments{
-\item{data}{A bibliometrix data frame, one row per paper.}
+\item{data}{A bibliography, one row per paper, with a \code{label} (\code{SR}), a
+\code{cited_by_count} (\code{TC}) and a \code{year} (\code{PY}) column; a \code{doi} (\code{DI}) column
+is used when present. Tidy data with an \code{id} column and no \code{label} gets a
+label made of the first author, the year and the journal.}
 
-\item{n}{How many papers. Default 20; \code{Inf} for all.}
+\item{n}{How many papers, the most cited first: a whole number, 1 or more.
+Default 20; \code{Inf} for all.}
 
-\item{current_year}{The year citations per year are counted to. Default:
-this year, as bibliometrix does.}
+\item{current_year}{The year citations per year are counted to: a whole
+number. Default: this year, as bibliometrix does. Set it to make a result
+repeatable.}
 
 \item{span}{The years to describe: the first and the last, such as
 \code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
@@ -28,21 +33,39 @@ on those papers alone. Default \code{NULL}: every paper.}
 
 \item{every}{Describe each period of this many years on its own: \code{10} for
 decades (\code{1980-1989}, \code{1990-1999} ...), \code{5}, or \code{1} for single years.
-The result is the same table for each period, stacked under a first
-column \code{period}; papers without a year are left out. Default \code{NULL}:
-all years together.}
+Periods start at multiples of \code{every}, so they do not depend on the
+years the data holds. The result is the same table for each period,
+stacked under a first column \code{period}; papers without a year are left
+out. Default \code{NULL}: all years together.}
 }
 \value{
-A \code{scientometrics_result}, a list of data frames. \code{x$cited}, one row per paper:
-\code{paper} (\code{SR}),
-\code{doi}, \code{citations}, \code{citations_per_year}
-(\code{citations / (current_year - PY + 1)}) and \code{normalized_citations}
-(\code{citations} over the mean citations of the papers of the same year).
+A \code{scientometrics_result}. Its table \code{get_results(x, "cited")}
+(also \code{as.data.frame(x)}) has one row per paper, most citations first
+(papers without a count last), at most \code{n} rows: \code{paper} (the label),
+\code{doi} (empty when the data has no DOI column), \code{citations},
+\code{citations_per_year} and \code{normalized_citations}. With \code{every}, a first
+column \code{period}, and each period's papers ranked on their own.
+
+Raises \code{scientometrics_bad_input} when \code{data} is not a data frame with
+rows; the label, citation or year column is absent; or \code{n},
+\code{current_year}, \code{span} or \code{every} is not valid.
 }
 \description{
-The papers ordered by citations, with citations per year and citations
-normalised by the mean of the paper's year: the table
-\code{bibliometrix::biblioAnalysis()} returns as \verb{$MostCitedPapers}.
+\code{cited()} orders the papers of a corpus by their citations and gives, for
+each, its citations per year since publication and its citations
+normalised by the papers of the same year. It answers "which papers are
+the most cited, and how do they compare with papers of their own age?".
+The table is the one \code{bibliometrix::biblioAnalysis()} returns as
+\verb{$MostCitedPapers} (Aria & Cuccurullo, 2017).
+
+The age of a paper counts its year of publication as the first:
+\code{citations_per_year} is \code{citations / (current_year - year + 1)}.
+\code{normalized_citations} is the paper's citations over the mean citations of
+the papers published in the same year, so 1 is the average of its year;
+papers without a year are compared with each other. It is \code{NA} for every
+paper of a year in which one paper has no count. A paper dated after
+\code{current_year} (an early-access record) has no age yet: its citations per
+year are \code{NA}, and a message counts such papers.
 }
 \section{On an analysis}{
 
@@ -52,21 +75,22 @@ argument that would change the count (\code{span}, \code{remove}, \code{sep} and
 like) is then refused: it is set in \code{\link[=analysis]{analysis()}}.
 }
 
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad \code{data} or \code{n}, or when \code{SR}, \code{TC}
-or \code{PY} is absent.
-}
-
 \examples{
 papers <- data.frame(
-  SR = c("KIM J, 2020, J A", "LEE A, 2020, J A", "CHO M, 2021, J B"),
-  DI = c("10.1/a", NA, "10.1/c"),
-  TC = c(30, 10, 4),
-  PY = c(2020, 2020, 2021)
+  SR = c("KIM J, 2020, J A", "LEE A, 2020, J A", "CHO M, 2021, J B", "PARK S, 2021, J B"),
+  DI = c("10.1/a", NA, "10.1/c", "10.1/d"),
+  TC = c(30, 10, 4, 12),
+  PY = c(2020, 2020, 2021, 2021)
 )
 cited(papers, current_year = 2026)
+cited(papers, n = 2, current_year = 2026)
+}
+\references{
+Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
+comprehensive science mapping analysis. \emph{Journal of Informetrics, 11}(4),
+959-975. \doi{10.1016/j.joi.2017.08.007}
 }
 \seealso{
-\code{\link[=frequencies]{frequencies()}}, \code{\link[=describe]{describe()}}
+\code{\link[=describe]{describe()}} for the citations of the whole corpus; \code{\link[=hindex]{hindex()}}
+for the h-index of authors and sources; \code{\link[=frequencies]{frequencies()}}.
 }

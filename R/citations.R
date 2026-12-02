@@ -317,46 +317,72 @@
 
 # ---- author_production --------------------------------------------------------------
 
-#' The production of the top authors over time
+#' Count the papers and citations of the most productive authors, year by year
 #'
 #' @description
-#' For the authors with most papers: their papers and the citations of
-#' those papers in each year. The table `bibliometrix::authorProdOverTime()`
-#' returns as `dfAU`, with the papers behind it as `dfPapersAU`.
+#' `author_production()` follows the `n` authors with most papers in the data
+#' and counts, for each of them and each year, the papers they wrote and the
+#' citations those papers have received. It answers when the main authors of
+#' a field were active and in which years their most cited work appeared. The
+#' main table is the one `bibliometrix::authorProdOverTime()` returns as
+#' `dfAU`, and the second table lists the papers behind it, as `dfPapersAU`
+#' does (Aria & Cuccurullo, 2017).
 #'
 #' @details
-#' The authors are ranked by their papers in the data (ties by name), and
-#' the `n` first are followed. For each author and year: `papers`,
-#' `citations` (the sum of the papers' `TC`, the citations the database
-#' gives at the time of the export) and `citations_per_year` (the sum over
-#' the papers of `TC / (current_year - year + 1)`).
+#' The authors are ranked by their number of papers in the data (full
+#' counting: each author of a paper counts the paper once), ties broken by
+#' name in code-point order, and the first `n` are followed. For a followed
+#' author \eqn{a} and a year \eqn{t}, with \eqn{P_{a,t}} the papers of
+#' \eqn{a} published in \eqn{t}, \eqn{TC_p} the citations of paper \eqn{p}
+#' (`TC`, as the database gave them at the time of the export) and \eqn{Y}
+#' the `current_year`, `papers` is the number of papers in \eqn{P_{a,t}},
+#' `citations` is \eqn{\sum_{p \in P_{a,t}} TC_p}, and `citations_per_year`
+#' divides each paper's citations by the years it has been out, the year of
+#' publication included:
+#' \deqn{\sum_{p \in P_{a,t}} \frac{TC_p}{Y - t + 1}.}{sum over p in P[a,t] of TC[p] / (Y - t + 1).}
+#' A paper dated after `current_year` has no citations per year (`NA`), with
+#' a message.
 #'
 #' A name written twice on one paper is one author of it, with a message;
 #' bibliometrix counts it twice. A paper without a year is left out, with a
-#' message, as bibliometrix leaves it out. A paper without `TC` makes its
-#' cells `NA`. The papers are those of the data: on an export about one
-#' topic they are the author's papers on that topic, not the author's work.
+#' message, as bibliometrix leaves it out. A paper without `TC` (or data
+#' without the column) gives `NA` citations. The papers are those of the
+#' data: on an export about one topic they are the author's papers on that
+#' topic, not the author's whole work.
 #'
 #' @inheritParams frequencies
-#' @param n How many authors to follow, those with most papers first.
-#'   Default 10, as in bibliometrix.
-#' @param current_year The year citations per year are counted to. Default:
-#'   this year, as bibliometrix does.
+#' @param n How many authors to follow, those with most papers first: one
+#'   whole number, 1 or more, or `Inf` for every author. Default 10, as in
+#'   bibliometrix.
+#' @param current_year The year to which citations per year are counted: one
+#'   whole number. Default: the year of today's date, as in bibliometrix, so
+#'   `citations_per_year` changes from one year to the next; pass a year for a
+#'   result that can be reproduced.
+#' @param remove Authors left out before the ranking: a character vector, or
+#'   a data frame or file whose first column holds the names. Only a whole
+#'   name is left out; capitals and spacing are overlooked. A message counts
+#'   what was left out. Default `NULL`: nobody.
 #'
-#' @return A `scientometrics_result`, a list of data frames.
-#'   `x$production` has one row per author and year with a paper: `author`,
-#'   `rank` (of the author by papers), `year`, `papers`, `citations` and
-#'   `citations_per_year`, by rank then year. `x$papers` has one row per
-#'   paper of a followed author: `author`, `year`, `paper` (`SR`, the label
-#'   of the paper), `title`, `source`, `doi`, `citations` and
-#'   `citations_per_year`, by rank then latest year first. `plot(x)` draws
-#'   the years of each author, the point sized by papers and shaded by
+#' @return A `scientometrics_result` with two tables.
+#'
+#'   `get_results(x, "production")` (also `as.data.frame(x)`) has one row per
+#'   followed author and year with at least one paper, sorted by rank, then
+#'   year: `author`; `rank` (the author's place by papers, 1 for most);
+#'   `year`; `papers`; `citations` (the sum of `TC`); and
+#'   `citations_per_year`.
+#'
+#'   `get_results(x, "papers")` has one row per paper of a followed author (a
+#'   paper with two followed authors gives two rows), sorted by rank, then
+#'   latest year first: `author`; `year`; `paper` (the `SR` label of the
+#'   paper, `NA` without the column); `title` (`TI`); `source` (`SO`); `doi`
+#'   (`DI`); `citations` (`TC`); and `citations_per_year`. `plot(x)` draws
+#'   the years of each author, each point sized by papers and shaded by
 #'   citations per year.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data`, `n`, `current_year`
-#' or `sep`, when `AU` or `PY` is absent, or when no paper has an author and
-#' a year.
+#'   Raises `scientometrics_bad_input` when `data` is not a data frame of
+#'   papers, when `n` or `current_year` is not one whole number of 1 or more,
+#'   when `sep` is not one string, when `AU` or `PY` is absent, when no paper
+#'   has both an author and a year, or when `remove` leaves no author.
 #'
 #' @references
 #' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
@@ -369,10 +395,14 @@
 #'   PY = c(2020, 2021, 2021, 2022),
 #'   TC = c(10, 4, 6, 0)
 #' )
+#' # KIM J has four papers and LEE A two: in 2021 KIM J has two papers,
+#' # 4 + 6 = 10 citations, and 4 / 5 + 6 / 5 = 2 citations per year.
 #' production <- author_production(papers, n = 2, current_year = 2025)
 #' production
-#' production$papers
-#' @seealso [author_positions()], [hindex()]
+#' get_results(production, "papers")
+#' @seealso [author_positions()] for the places of the authors on their
+#'   papers, [hindex()] for their h-index, [frequencies()] for the counts of
+#'   papers alone.
 #' @export
 author_production <- function(data, n = 10, current_year = as.numeric(format(Sys.Date(), "%Y")), sep = ";",
                               span = NULL, remove = NULL) {
@@ -433,17 +463,22 @@ author_production <- function(data, n = 10, current_year = as.numeric(format(Sys
 
 # ---- cited_references ---------------------------------------------------------------
 
-#' The most cited references and the most cited authors of references
+#' Count the most cited works, cited authors or cited sources in the reference
+#' lists
 #'
 #' @description
-#' Counts the cited references of the papers: which works are cited most
-#' (`field = "article"`), which authors of cited works
-#' (`field = "author"`) or which sources, journals mostly
-#' (`field = "source"`), with the citing papers and their share beside
-#' them. The counts of works and of authors are those of
-#' `bibliometrix::citations()` (appearances in the reference lists); the
-#' count of sources is this package's (bibliometrix gives a source only
-#' beside a cited work).
+#' `cited_references()` reads the reference lists of the papers and counts
+#' which works are cited most (`field = "article"`), which authors of cited
+#' works (`field = "author"`) or which sources, journals mostly
+#' (`field = "source"`). Beside each count it gives the number of citing
+#' papers and their share. It answers which works, people and journals the
+#' field builds on, the starting point of co-citation analysis (Garfield,
+#' 1955, 1972).
+#'
+#' The counts of works and of authors are those of `bibliometrix::citations()`
+#' (appearances in the reference lists; Aria & Cuccurullo, 2017); the count of
+#' sources is this package's own (bibliometrix gives a source only beside a
+#' cited work).
 #'
 #' @details
 #' **What one reference is.** A reference is one piece of the column
@@ -487,8 +522,8 @@ author_production <- function(data, n = 10, current_year = as.numeric(format(Sys
 #' citing papers, each once. `percent_papers` is their share of the papers
 #' with at least one reference piece (in `span`): a paper whose only pieces
 #' name no work (`(2017)`) has references and counts in the denominator, as
-#' it counts in the message about papers without references. So `citations
-#' >= papers` and `percent_papers <= 100` on every row.
+#' it counts in the message about papers without references. So
+#' `citations >= papers` and `percent_papers <= 100` on every row.
 #'
 #' **Authors.** The authors of a reference are the names at its start, each
 #' between commas: a family name, then initials with or without stops
@@ -555,13 +590,17 @@ author_production <- function(data, n = 10, current_year = as.numeric(format(Sys
 #' ends before the signs that follow it and before a `)` it did not open.
 #'
 #' @inheritParams frequencies
-#' @param field `"article"` (default): the cited works. `"author"`: the
-#'   authors of the cited works. `"source"`: the sources the cited works
-#'   appeared in (journals, mostly).
-#' @param n How many rows to return, most cited first. Default 20; `Inf` for
-#'   all.
+#' @param data A data frame of papers, one row per paper, with the cited
+#'   references in a column `references` (tidy data) or `CR` (a bibliometrix
+#'   data frame).
+#' @param field What is counted. `"article"` (default): the cited works.
+#'   `"author"`: the authors of the cited works. `"source"`: the sources the
+#'   cited works appeared in (journals, mostly).
+#' @param n How many rows to return, most cited first: one whole number, 1
+#'   or more. Default 20; `Inf` for all.
 #' @param authors With `field = "author"` only: `"all"` (default) counts
-#'   every author of a reference, `"first"` its first author alone.
+#'   every author of a reference, `"first"` its first author alone. Any other
+#'   field with `"first"` is refused.
 #' @param remove Values left out of the count: works, names of authors or
 #'   sources, by `field`. A character vector, or a data frame or file whose
 #'   first column holds them. Only a whole value is left out; capitals and
@@ -569,9 +608,9 @@ author_production <- function(data, n = 10, current_year = as.numeric(format(Sys
 #'   the table are written (`"Smith J."` is `SMITH J`). A message counts what
 #'   was left out. Default `NULL`: nothing.
 #'
-#' @return A `scientometrics_result`: a list holding one data frame,
-#'   `x$cited_references`, the first `n` rows, most cited first.
-#'   `as.data.frame(x)` returns the same table.
+#' @return A `scientometrics_result` with one table,
+#'   `get_results(x, "cited_references")` (also `as.data.frame(x)`): the
+#'   first `n` rows, most cited first.
 #'
 #'   For `field = "article"`, one row per cited work:
 #'   \describe{
@@ -596,13 +635,12 @@ author_production <- function(data, n = 10, current_year = as.numeric(format(Sys
 #'
 #'   `print(x)` shows the table, `plot(x)` draws the first 30 rows as bars.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data`, `field`, `authors`,
-#' `n`, `sep`, `span` or `remove`; for `authors = "first"` with a field
-#' other than `"author"`; when `data` has no column `references` or it holds
-#' no reference; when no reference names an author (`field = "author"`) or a
-#' source that can be read (`field = "source"`); and when `remove` leaves
-#' nothing.
+#'   Raises `scientometrics_bad_input` for a bad `data`, `field`, `authors`,
+#'   `n`, `sep`, `span` or `remove`; for `authors = "first"` with a field
+#'   other than `"author"`; when `data` has no column `references` (`CR`),
+#'   or it holds no reference or no piece that names a work; when no
+#'   reference names an author (`field = "author"`) or a source that can be
+#'   read (`field = "source"`); and when `remove` leaves nothing.
 #'
 #' @section Known limits:
 #' The reading of a reference list rests on its text; on unusual inputs:
@@ -664,7 +702,10 @@ author_production <- function(data, n = 10, current_year = as.numeric(format(Sys
 #' cited_references(papers, field = "author")
 #' cited_references(papers, field = "author", authors = "first")
 #' cited_references(papers, field = "source")
-#' @seealso [list_references()], [clean_references()], [reference_years()]
+#' @seealso [list_references()] for every reference as written,
+#'   [clean_references()] to make the spellings of a work one,
+#'   [reference_years()] for the cited works by year, [match_references()]
+#'   for the references that cite a paper of the data.
 #' @section Status:
 #' **Experimental.** Under review: its arguments, columns and results may
 #'   change without notice. Do not rely on it in published work yet.
@@ -899,31 +940,43 @@ cited_references <- function(data, field = c("article", "author", "source"), n =
   vapply(seq_len(years), \(i) stats::median(counts[max(1L, i - 4L):i]), numeric(1))
 }
 
-#' Reference publication year spectroscopy
+#' Count the cited references by publication year and find the peak years
 #'
 #' @description
-#' The cited references counted by the year they were published, and each
-#' year's deviation from the median of the five years around it: the peaks
-#' are the years whose works the field goes back to (Marx, Bornmann, Barth
-#' and Leydesdorff, 2014). What `bibliometrix::rpys()` returns as
-#' `rpysTable`, with the references of each year.
+#' `reference_years()` counts the cited references of the papers by the year
+#' the cited works were published, and compares each year with the median of
+#' the five years around it. This is reference publication year spectroscopy
+#' (RPYS; Marx, Bornmann, Barth & Leydesdorff, 2014): the years that stand
+#' out above their neighbours are the years of the works a field goes back
+#' to, its historical roots. The main table is what `bibliometrix::rpys()`
+#' returns as `rpysTable` (Aria & Cuccurullo, 2017), and a second table lists
+#' the references of each year.
 #'
 #' @details
-#' A reference is one piece of `CR` split on `sep`; its year is the last
-#' four-digit year in brackets in its text, as Scopus writes it (1500 to
-#' 2099). A reference without one is left out, with a message. Every
+#' A reference is one piece of the reference column split on `sep`, as
+#' [cited_references()] reads it. Its year is read from its text by the
+#' package's reference parser: the last year in brackets in a Scopus
+#' reference, the second piece of a Web of Science reference, the year in
+#' brackets of an APA reference, the year before the volume of a Vancouver
+#' reference. A reference without a year is left out, with a message. Every
 #' appearance counts: a work cited by ten papers counts ten in its year.
 #' Every year from the first to the last is a row, with 0 for a year
 #' without references.
 #'
-#' `median_window = "centered"` (default) takes the median of the year, the
-#' two before and the two after, as Marx et al. (2014) do and as
-#' bibliometrix does by default (`stats::runmed()` with Tukey's end rule at
-#' the two ends). `"backward"` takes the year and the four before it (the
-#' first year standing in for the years before the data), as bibliometrix
-#' does with `median.window = "backward"`. `deviation` is `references`
-#' minus that median; `peak` marks a year whose deviation is above that of
-#' the year before and of the year after.
+#' With \eqn{n_t} the references of year \eqn{t}, `median_window =
+#' "centered"` (default) takes the median of the year, the two before and the
+#' two after, as Marx et al. (2014) do and as bibliometrix does by default,
+#' and the deviation is
+#' \deqn{d_t = n_t - \mathrm{median}(n_{t-2}, n_{t-1}, n_t, n_{t+1}, n_{t+2}).}{d[t] = n[t] -
+#'   median(n[t-2], n[t-1], n[t], n[t+1], n[t+2]).}
+#' At the two ends the median follows `stats::runmed()` with Tukey's end rule,
+#' as in bibliometrix. `"backward"` takes the year and the four before it,
+#' \eqn{\mathrm{median}(n_{t-4}, \dots, n_t)}{median(n[t-4], ..., n[t])}, the first year
+#' standing in for the years before the data, as bibliometrix does with
+#' `median.window = "backward"`. With fewer than five years of references,
+#' each window holds the years of the data it reaches. `peak` marks a year
+#' whose deviation is above that of the year before and that of the year
+#' after, so the first and the last year are never peaks.
 #'
 #' `cited_span` keeps the rows of those years after the medians are taken,
 #' so the medians at its ends still see the years outside it. bibliometrix
@@ -932,23 +985,35 @@ cited_references <- function(data, field = c("article", "author", "source"), n =
 #' `cited_span = c(latest - 100, latest - 3)`.
 #'
 #' @inheritParams frequencies
-#' @param cited_span Two years, the first and the last cited year to keep;
-#'   `NA` leaves an end open. Default `NULL`: every year.
-#' @param median_window `"centered"` (default) or `"backward"`.
+#' @param data A data frame of papers, one row per paper, with the cited
+#'   references in a column `references` (tidy data) or `CR` (a bibliometrix
+#'   data frame).
+#' @param cited_span The cited years to keep in both tables: two numbers, the
+#'   first and the last year, both included, the first no later than the
+#'   second; `NA` leaves an end open, as in `c(1950, NA)`. Default `NULL`:
+#'   every year.
+#' @param median_window The five-year window of the median: `"centered"`
+#'   (default) or `"backward"`. Another value is refused by
+#'   [match.arg()], with R's own error.
 #'
-#' @return A `scientometrics_result`, a list of data frames.
-#'   `x$reference_years` has one row per cited year: `year`, `references`
-#'   (appearances of references of that year), `median`, `deviation` and
-#'   `peak`. `x$references` has one row per reference with a year in
-#'   `cited_span`: `year`, `reference`, `citations` (appearances) and
-#'   `papers` (citing papers), by year, then most cited. `plot(x)` draws
-#'   the references and the deviation by year, with the five highest peaks
-#'   named by their year.
+#' @return A `scientometrics_result` with two tables.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data`, `sep` or
-#' `cited_span`, when `CR` is absent or holds no reference, or when no
-#' reference has a year.
+#'   `get_results(x, "reference_years")` (also `as.data.frame(x)`) has one
+#'   row per cited year: `year`; `references` (appearances of references of
+#'   that year); `median` (the median of the window); `deviation`
+#'   (`references` minus `median`); and `peak` (`TRUE` for a local maximum of
+#'   `deviation`).
+#'
+#'   `get_results(x, "references")` has one row per distinct reference with a
+#'   year in `cited_span`, sorted by year, then most cited: `year`,
+#'   `reference` (the text), `citations` (appearances) and `papers` (citing
+#'   papers). `plot(x)` draws the references and the deviation by year, with
+#'   the five highest peaks named by their year.
+#'
+#'   Raises `scientometrics_bad_input` for a bad `data`, `sep` or
+#'   `cited_span`, when the reference column is absent or holds no reference,
+#'   when no reference has a year, or when no reference has a year in
+#'   `cited_span`.
 #'
 #' @references
 #' Marx, W., Bornmann, L., Barth, A., & Leydesdorff, L. (2014). Detecting
@@ -967,10 +1032,14 @@ cited_references <- function(data, field = c("article", "author", "source"), n =
 #'                "LEE A., MAPS, (2014)", sep = "; ")),
 #'   PY = c(2020, 2021)
 #' )
+#' # 2010 is cited twice, 2011, 2012 and 2014 once each, 2013 never.
 #' spectrum <- reference_years(papers)
 #' spectrum
-#' spectrum$references
-#' @seealso [cited_references()], [list_references()]
+#' get_results(spectrum, "references")
+#' reference_years(papers, median_window = "backward", cited_span = c(2011, NA))
+#' @seealso [cited_references()] for the most cited works,
+#'   [reference_years_by_period()] for the spectrum of each period of the
+#'   citing papers, [list_references()] for every reference as written.
 #' @export
 reference_years <- function(data, cited_span = NULL, median_window = c("centered", "backward"), sep = ";",
                             span = NULL) {
@@ -1329,14 +1398,19 @@ reference_years <- function(data, cited_span = NULL, median_window = c("centered
   by
 }
 
-#' Which references point to a paper of the data
+#' Link each cited reference to the paper of the data it cites
 #'
 #' @description
-#' Matches each cited reference to the paper of the data it cites, if any.
-#' Scopus writes a reference as text, so the link from a reference to a
-#' paper is found by matching: by DOI, then by first author, year and
-#' title. The links are the local citations: [local_citations_of()] and
-#' [historiograph_of()] are built on them.
+#' `match_references()` finds, for each cited reference, the paper of the
+#' data it cites, if any. It answers which papers of a collection cite which
+#' others: the local citations, on which [local_citations_of()],
+#' [historiograph_of()] and [disruption_index()] are built. Scopus writes a
+#' reference as text, not as an identifier, so the link is found by
+#' matching: by DOI, then by first author, year and title, the rule of
+#' bibliometrix's historiograph (Garfield, 2004; Aria & Cuccurullo, 2017).
+#' Matching references to records is error-prone in every database (Olensky,
+#' Schmidt & van Eck, 2016); the second table says how many references each
+#' rule matched.
 #'
 #' @details
 #' The rules are tried in the order of `by`; a reference matched by one rule
@@ -1418,29 +1492,40 @@ reference_years <- function(data, cited_span = NULL, median_window = c("centered
 #'   conflict is no longer in the text.
 #'
 #' @inheritParams frequencies
+#' @param data A data frame of papers, one row per paper: the cited
+#'   references (`references` or `CR`), and for the rules the first authors
+#'   (`AU`), years (`PY`), titles (`TI`) and DOIs (`DI`) of the papers. A
+#'   rule whose columns are missing matches nothing.
 #' @param by The rules, in the order they are tried: `"doi"`, `"title"` or
-#'   both. Default `c("doi", "title")`. `by = "title"` is the rule of
-#'   bibliometrix alone, with the differences of the details.
-#' @param id The column that identifies the papers. Default `NULL`: the
-#'   column `id` when the data has one, else `SR` (a bibliometrix data
-#'   frame), else the row number.
-#' @param strip_quotes Remove quote characters at the two ends of each
-#'   reference, as bibnets does? Default `TRUE`.
+#'   both, each once. Default `c("doi", "title")`. `by = "title"` is the rule
+#'   of bibliometrix alone, with the differences of the details.
+#' @param id The column that identifies the papers in the result. Default
+#'   `NULL`: the column `id` when the data has one, else `SR` (a bibliometrix
+#'   data frame), else the row number. Its values must be present and
+#'   distinct.
+#' @param strip_quotes Whether quote characters at the two ends of each
+#'   reference are removed, as bibnets does: `TRUE` (default) or `FALSE`.
 #'
-#' @return A `scientometrics_result`, a list of data frames. `x$matches` has
-#'   one row per appearance of a reference that points to another paper of
-#'   the data: `citing` and `cited` (the identifiers of the two papers),
-#'   `reference` (the text), `rule` (`"doi"` or `"title"`) and `candidates`
-#'   (the papers the reference matched). `x$matching` has one row per rule
-#'   and one for the references matched by none (`"none"`): `rule`,
-#'   `references` (appearances), `percent_references`, `own_paper` (of
-#'   them, those pointing only to their own paper) and `several_papers`
-#'   (those matching more than one paper).
+#' @return A `scientometrics_result` with two tables.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data`, `by`, `id` or `sep`,
-#' when `CR` is absent or holds no reference, or when the identifiers are
-#' missing or repeated.
+#'   `get_results(x, "matches")` (also `as.data.frame(x)`) has one row per
+#'   appearance of a reference that points to another paper of the data:
+#'   `citing` and `cited` (the identifiers of the two papers); `reference`
+#'   (the text); `rule` (`"doi"` or `"title"`, the rule that matched it); and
+#'   `candidates` (the number of papers the reference matched; above 1 for a
+#'   tie).
+#'
+#'   `get_results(x, "matching")` has one row per rule of `by`, in order, and
+#'   one for the references no rule matched (`"none"`): `rule`; `references`
+#'   (appearances of references); `percent_references` (their share of all
+#'   appearances, summing to 100); `own_paper` (of them, those pointing only
+#'   to the paper that lists them, left out of the matches); and
+#'   `several_papers` (those matching more than one paper). A message gives
+#'   the same counts.
+#'
+#'   Raises `scientometrics_bad_input` for a bad `data`, `by`, `id`,
+#'   `strip_quotes` or `sep`, when the reference column is absent or holds no
+#'   reference, or when the identifiers are missing or repeated.
 #'
 #' @references
 #' Garfield, E. (2004). Historiographic mapping of knowledge domains
@@ -1462,15 +1547,21 @@ reference_years <- function(data, cited_span = NULL, median_window = c("centered
 #'   AU = c("KIM J", "LEE A;KIM J", "CHO M"),
 #'   TI = c("LEARNING NETWORKS", "MAPS OF SCIENCE", "A STUDY"),
 #'   PY = c(2018, 2020, 2021),
-#'   DI = c("10.1/a", "10.1/b", NA),
+#'   DI = c("10.1000/a1", "10.1000/b2", NA),
 #'   CR = c("SMITH J., OLD WORK, (2001)",
 #'          "KIM J., LEARNING NETWORKS, J. A, 3, (2018)",
-#'          "KIM J., LEARNING NETWORKS, J A, (2018); LEE A., KIM J., MAPS, DOI 10.1/B, (2020)")
+#'          paste("KIM J., LEARNING NETWORKS, J A, (2018)",
+#'                "LEE A., KIM J., MAPS, DOI 10.1000/B2, (2020)", sep = "; "))
 #' )
+#' # Papers 2 and 3 cite paper 1 by its title; paper 3 cites paper 2 by its DOI.
 #' links <- match_references(papers)
 #' links
-#' links$matching
-#' @seealso [local_citations_of()], [historiograph_of()], [clean_references()]
+#' get_results(links, "matching")
+#' # Without the DOI rule, paper 3's citation of paper 2 is lost.
+#' match_references(papers, by = "title")
+#' @seealso [local_citations_of()] and [historiograph_of()], built on these
+#'   links; [disruption_index()]; [clean_references()] to make the spellings
+#'   of a work one first.
 #' @export
 match_references <- function(data, by = c("doi", "title"), id = NULL, strip_quotes = TRUE, sep = ";", span = NULL) {
   by <- .ct_by(by)
@@ -1514,13 +1605,19 @@ match_references <- function(data, by = c("doi", "title"), id = NULL, strip_quot
   list(papers = papers, matching = found$summary, label = stats::setNames(label, ids))
 }
 
-#' Local citation scores of the papers and of their authors
+#' Count how often each paper and each author is cited by the other papers of
+#' the data
 #'
 #' @description
-#' How often each paper of the data is cited by the other papers of the
-#' data, its local citation score (LCS), beside its global citations: what
-#' `bibliometrix::localCitations()` returns, per paper and per author. The
-#' scores are computed by [bibnets::local_citations()], on the links that
+#' `local_citations_of()` counts how often each paper of the data is cited by
+#' the other papers of the data, its local citation score (LCS), and sets it
+#' beside its global citation score (GCS, the citations the database counts
+#' from everywhere). It answers which papers matter within the collection
+#' itself, not only in the whole literature: a paper with many global and few
+#' local citations is cited mostly from outside the field the data covers
+#' (Garfield, 2004). It returns what `bibliometrix::localCitations()` returns,
+#' per paper and per author (Aria & Cuccurullo, 2017). The scores are
+#' computed by [bibnets::local_citations()], on the links that
 #' [match_references()] finds.
 #'
 #' @details
@@ -1533,27 +1630,36 @@ match_references <- function(data, by = c("doi", "title"), id = NULL, strip_quot
 #' `strip_quotes` and `id` are the arguments of bibnets, with its names and
 #' defaults, and say how the data is read.
 #'
-#' The LCS of an author is the sum of the LCS of the author's papers, as in
-#' bibliometrix: a paper with three authors adds its score to each.
+#' The LCS of a paper \eqn{i} is the number of distinct papers \eqn{j \ne i}
+#' of the data with a reference matched to \eqn{i}. The LCS of an author is
+#' the sum of the LCS of the author's papers, as in bibliometrix (full
+#' counting): a paper with three authors adds its score to each.
 #'
 #' @inheritParams match_references
-#' @param references The column of the cited references. Default
-#'   `"references"` (`CR` in a bibliometrix data frame).
+#' @param references The column of the cited references: one string.
+#'   Default `"references"` (`CR` in a bibliometrix data frame).
 #'
-#' @return A `scientometrics_result`, a list of data frames.
-#'   `x$local_citations` is the table of [bibnets::local_citations()] as it
-#'   is returned, one row per paper, most locally cited first: `id`, `lcs`,
-#'   `gcs` (the `TC` of the data, when present), `year`, `title`, `journal`
-#'   and `doi`. `x$authors` has one row per author: `author`, `papers` and
-#'   `local_citations` (the sum of the LCS of the papers), most first.
-#'   `x$matching` counts the references by matching rule, as in
-#'   [match_references()]. `plot(x)` draws the 30 most locally cited
+#' @return A `scientometrics_result` with three tables.
+#'
+#'   `get_results(x, "local_citations")` (also `as.data.frame(x)`) is the
+#'   table of [bibnets::local_citations()] as bibnets returns it: one row per
+#'   paper, most locally cited first, ties in the order of the data. Its
+#'   columns are `id` (the identifier of the paper, see `id`) and `lcs`, then
+#'   those the data allows: `gcs` (the `TC` of the data), `year` (`PY`),
+#'   `title` (`TI`), `journal` (`SO`) and `doi` (`DI`).
+#'
+#'   `get_results(x, "authors")` has one row per author (`AU`, as written),
+#'   most local citations first, then most papers, then by name: `author`,
+#'   `papers` (the author's papers in the data) and `local_citations` (the
+#'   sum of the LCS of those papers).
+#'
+#'   `get_results(x, "matching")` counts the references by matching rule, as
+#'   in [match_references()]. `plot(x)` draws the 30 most locally cited
 #'   papers.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data`, `by`, `id`,
-#' `references` or `sep`, and `scientometrics_missing_package` without
-#' bibnets.
+#'   Raises `scientometrics_bad_input` for a bad `data`, `by`, `id`,
+#'   `references`, `strip_quotes` or `sep`, and
+#'   `scientometrics_missing_package` when bibnets is not installed.
 #'
 #' @references
 #' Garfield, E. (2004). Historiographic mapping of knowledge domains
@@ -1575,12 +1681,16 @@ match_references <- function(data, by = c("doi", "title"), id = NULL, strip_quot
 #'          "KIM J., LEARNING NETWORKS, J. A, 3, (2018)",
 #'          "KIM J., LEARNING NETWORKS, J A, (2018); LEE A., KIM J., MAPS OF SCIENCE, J B, (2020)")
 #' )
+#' # Paper 1 is cited by papers 2 and 3 (LCS 2), paper 2 by paper 3 (LCS 1).
 #' if (requireNamespace("bibnets", quietly = TRUE)) {
 #'   scores <- local_citations_of(papers)
-#'   scores
-#'   scores$authors
+#'   print(scores)
+#'   authors <- get_results(scores, "authors")
+#'   print(authors)
 #' }
-#' @seealso [historiograph_of()], [match_references()], [bibnets::local_citations()]
+#' @seealso [historiograph_of()] for the citations among the most locally
+#'   cited papers, [match_references()] for the links themselves,
+#'   [bibnets::local_citations()].
 #' @export
 local_citations_of <- function(data, references = "references", sep = ";", strip_quotes = TRUE, id = NULL,
                                by = c("doi", "title"), span = NULL) {
@@ -1616,47 +1726,77 @@ local_citations_of <- function(data, references = "references", sep = ";", strip
   .bb_bars(shown, format(shown$lcs, big.mark = ",", trim = TRUE), NULL, "Local citations")
 }
 
-#' The historiograph: the most locally cited papers and the citations among them
+#' Select the most locally cited papers and the citations among them, laid
+#' out in time
 #'
 #' @description
-#' The `n` papers of the data most cited by the other papers of the data,
-#' and the citations they receive, each with the years of its two ends, to
-#' be laid out in time (Garfield, 2004): what `bibliometrix::histNetwork()`
-#' and `histPlot()` show. Built by [bibnets::historiograph()], on the links
+#' `historiograph_of()` keeps the `n` papers of the data most cited by the
+#' other papers of the data and lists the citations they receive, each with
+#' the years of the citing and the cited paper. Laid out by year, these
+#' papers and links form the historiograph of a field (Garfield, 2004;
+#' Garfield, Pudovkin & Istomin, 2003): which works the later papers of the
+#' collection build on, and in what order. It returns what
+#' `bibliometrix::histNetwork()` and `histPlot()` show (Aria & Cuccurullo,
+#' 2017). The tables are built by [bibnets::historiograph()], on the links
 #' that [match_references()] finds.
 #'
 #' @details
 #' The references are matched to the papers as in [local_citations_of()],
 #' and the papers are handed to bibnets with, as references, the
-#' identifiers of the papers they cite. `n`, `min_lcs`, `references`,
-#' `sep`, `strip_quotes` and `id` are the arguments of bibnets, with its
-#' names, defaults and meaning. As in bibnets, the citing paper of a link
-#' may be any paper of the data; the figure draws the links between the
-#' papers kept.
+#' identifiers of the papers they cite, each once. The papers are ranked by
+#' their local citation score (LCS), those below `min_lcs` are dropped and
+#' the first `n` are kept; papers tied at the `n`-th place are taken in the
+#' order of the data, so reordering the rows can change which of them is
+#' kept. `n`, `min_lcs`, `references`, `sep`,
+#' `strip_quotes` and `id` are the arguments of bibnets, with its names,
+#' defaults and meaning. As in bibnets, the cited paper of a link is a paper
+#' kept, but the citing paper may be any paper of the data; the figure draws
+#' the links between the papers kept.
 #'
 #' @inheritParams local_citations_of
-#' @param n The number of most locally cited papers. Default 30.
+#' @param data A data frame of papers, one row per paper, with the cited
+#'   references and the publication years (`PY`), and for the matching the
+#'   first authors (`AU`), titles (`TI`) and DOIs (`DI`).
+#' @param n The number of most locally cited papers to keep. Default 30.
+#'   It is checked by bibnets, not here: `0` keeps none.
 #' @param min_lcs The smallest local citation score of a paper kept.
-#'   Default 1.
+#'   Default 1, so papers no other paper of the data cites are left out.
 #'
-#' @return A `scientometrics_result`, a list of data frames: the two tables
-#'   of [bibnets::historiograph()] as they are returned.
-#'   `x$historiograph` (bibnets' `nodes`) has one row per paper kept, most
-#'   locally cited first: `id`, `lcs`, `gcs` (when `TC` is present),
-#'   `year`, `title`, `journal`, `doi`. `x$edges` has one row per citation
-#'   of a paper kept: `from` (citing), `to` (cited), `year_from`,
-#'   `year_to`. `x$matching` counts the references by matching rule.
-#'   `plot(x)` draws the papers by year and the citations among them.
+#' @return A `scientometrics_result` with three tables; the first two are
+#'   those of [bibnets::historiograph()] as bibnets returns them.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data`, `by`, `id`,
-#' `references` or `sep`, and `scientometrics_missing_package` without
-#' bibnets. An `n` or `min_lcs` bibnets refuses is refused by bibnets.
+#'   `get_results(x, "historiograph")` (bibnets' `nodes`; also
+#'   `as.data.frame(x)`) has one row per paper kept, most locally cited
+#'   first: `id` and `lcs`, then those the data allows: `gcs` (`TC`), `year`,
+#'   `title`, `journal` and `doi`.
+#'
+#'   `get_results(x, "edges")` has one row per citation of a paper kept:
+#'   `from` (the citing paper), `to` (the cited paper), `year_from` and
+#'   `year_to` (their years).
+#'
+#'   `get_results(x, "matching")` counts the references by matching rule, as
+#'   in [match_references()]. `plot(x)` draws the papers by year and the
+#'   citations among them.
+#'
+#'   Raises `scientometrics_bad_input` for a bad `data`, `by`, `id`,
+#'   `references`, `strip_quotes` or `sep`, or when `PY` is absent, and
+#'   `scientometrics_missing_package` when bibnets is not installed. An `n`
+#'   or `min_lcs` bibnets refuses is refused by bibnets, with its own,
+#'   unclassed error.
 #'
 #' @references
+#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
+#' comprehensive science mapping analysis. *Journal of Informetrics*, 11(4),
+#' 959-975. \doi{10.1016/j.joi.2017.08.007}
+#'
 #' Garfield, E. (2004). Historiographic mapping of knowledge domains
 #' literature. *Journal of Information Science*, 30(2), 119-145.
 #' \doi{10.1177/0165551504042802}
+#'
+#' Garfield, E., Pudovkin, A. I., & Istomin, V. S. (2003). Why do we need
+#' algorithmic historiography? *Journal of the American Society for
+#' Information Science and Technology*, 54(5), 400-412.
+#' \doi{10.1002/asi.10226}
 #'
 #' @examples
 #' papers <- data.frame(
@@ -1666,14 +1806,18 @@ local_citations_of <- function(data, references = "references", sep = ";", strip
 #'   PY = c(2018, 2020, 2021),
 #'   CR = c("SMITH J., OLD WORK, (2001)",
 #'          "KIM J., LEARNING NETWORKS, J. A, 3, (2018)",
-#'          "KIM J., LEARNING NETWORKS, J A, (2018); LEE A., KIM J., MAPS OF SCIENCE, J B, (2020)")
+#'          paste("KIM J., LEARNING NETWORKS, J A, (2018)",
+#'                "LEE A., KIM J., MAPS OF SCIENCE, J B, (2020)", sep = "; "))
 #' )
+#' # Papers 1 and 2 are cited; paper 3 cites both and is kept only as a citer.
 #' if (requireNamespace("bibnets", quietly = TRUE)) {
 #'   history <- historiograph_of(papers, n = 5)
-#'   history
-#'   history$edges
+#'   print(history)
+#'   edges <- get_results(history, "edges")
+#'   print(edges)
 #' }
-#' @seealso [local_citations_of()], [match_references()], [bibnets::historiograph()]
+#' @seealso [local_citations_of()] for the scores of every paper and author,
+#'   [match_references()] for the links, [bibnets::historiograph()].
 #' @export
 historiograph_of <- function(data, n = 30, min_lcs = 1, references = "references", sep = ";", strip_quotes = TRUE,
                              id = NULL, by = c("doi", "title"), span = NULL) {

@@ -247,3 +247,80 @@ test_that("author_status() gives the core indicators unless the detailed ones ar
   expect_true(all(followed$active_years <= followed$last_year - followed$first_year + 1))
   expect_error(author_status(papers, detailed = NA), class = "scientometrics_bad_input")
 })
+
+# ---- added: the verb on nine papers by hand, an error path and an invariant -----------
+
+# Nine papers of six people, 2016 to 2021.
+nine_papers <- function() {
+  data.frame(
+    year = c(2016, 2017, 2017, 2018, 2018, 2019, 2019, 2020, 2021),
+    authors = c("Ahn, J.", "Ahn, J.; Berg, K.", "Cruz, L.", "Berg, K.; Diaz, M.", "Ahn, J.",
+                "Berg, K.; Ahn, J.; Eko, P.", "Fox, R.", "Ahn, J.; Fox, R.", "Berg, K."),
+    stringsAsFactors = FALSE
+  )
+}
+
+test_that("author_status() on nine papers: the core and the detailed indicators counted by hand", {
+  found <- quiet(author_status(nine_papers(), n = 3, period = 3, window = 1, buffer = 1, detailed = TRUE))
+  years <- get_results(found, "years")
+  of <- \(name) subset(years, indicator == name)$value
+  expect_equal(of("authors"), c(1, 3, 3, 4, 2, 1))
+  # New: Berg and Cruz of three in 2017, Diaz of three in 2018, Eko and Fox of four in 2019.
+  expect_equal(of("first_time_authors"), c(NA, 200 / 3, 100 / 3, 50, 0, 0))
+  expect_equal(of("papers_per_author"), c(1, 2 / 3, 2 / 3, 1 / 2, 1 / 2, 1))
+  # Three years up to 2019: Ahn 3, Berg 3, Cruz, Diaz, Eko and Fox 1 paper each.
+  expect_equal(of("one_paper_authors"), c(NA, NA, 50, 400 / 6, 40, 25))
+  # A window of one year: in 2019 Ahn continues, Berg terminates, Eko passes through, Fox is recruited.
+  expect_equal(of("continuants"), c(NA, 100 / 3, 200 / 3, 25, 0, NA))
+  expect_equal(of("transients"), c(NA, 100 / 3, 100 / 3, 25, 0, NA))
+  expect_equal(of("recruits"), c(NA, 100 / 3, 0, 25, 0, NA))
+  expect_equal(of("terminators"), c(NA, 0, 0, 25, 100, NA))
+  expect_equal(of("authors_per_paper"), c(1, 3 / 2, 3 / 2, 2, 2, 1))
+  expect_equal(of("multi_authored"), c(0, 50, 50, 50, 100, 0))
+  expect_equal(of("collaborative_coefficient"), c(0, 1 / 4, 1 / 4, 1 / 3, 1 / 2, 0))
+  expect_equal(of("incumbents"), c(NA, 100 / 3, 200 / 3, 50, 100, 100))
+  # 2019: Berg, Ahn, Eko; Ahn and Berg wrote together in 2017: one of three fresh, two of three pairs new.
+  expect_equal(of("node_freshness")[4], 1 / 3)
+  expect_equal(of("link_freshness")[4], 2 / 3)
+  # Berg, Ahn, Eko is not in order: (0 - 1/6) / (1 - 1/6).
+  expect_equal(of("alphabetical"), c(NA, 100, 100, 0, 100, NA))
+  expect_equal(of("intentional_alphabetical")[4], -20)
+  # 2017 to 2019: Ahn-Berg, Berg-Diaz, Berg-Eko, Ahn-Eko among six authors.
+  expect_equal(of("collaborators_per_author")[4], 2 * 4 / 6)
+  authors <- get_results(found, "authors")
+  expect_identical(authors$author, c("Ahn, J.", "Berg, K.", "Fox, R."))
+  expect_equal(authors$papers, c(5, 4, 2))
+  expect_equal(authors$papers_fractional, c(1 + 1 / 2 + 1 + 1 / 3 + 1 / 2, 1 / 2 + 1 / 2 + 1 / 3 + 1, 1 + 1 / 2))
+  expect_equal(authors$active_years, c(5, 4, 2))
+  expect_equal(c(authors$sole[1], authors$first[1], authors$last[1], authors$middle[1]), c(2, 2, 0, 1))
+  cohorts <- get_results(found, "cohorts")
+  expect_equal(cohorts$entered, c(2016, 2017, 2018, 2019))
+  expect_equal(cohorts$authors, c(1, 2, 1, 2))
+  expect_equal(cohorts$one_paper_only, c(0, 1, 1, 1))
+  expect_equal(cohorts$led_a_paper, c(1, 2, 0, 1))
+  # A paper in 2021, the last year: Berg alone.
+  expect_equal(cohorts$still_publishing, c(0, 1, 0, 0))
+  skip_if_not_installed("igraph")
+  # The largest component of 2017 to 2019 holds Ahn, Berg, Diaz and Eko; one triangle among five triples.
+  expect_equal(of("largest_component")[4], 100 * 4 / 6)
+  expect_equal(of("clustering")[4], 3 / 5)
+})
+
+test_that("author_status() refuses a bad `n`, `buffer`, `min_papers`, `window` or `sep` by class", {
+  papers <- status_papers()
+  expect_error(author_status(papers, n = 0), class = "scientometrics_bad_input")
+  expect_error(author_status(papers, buffer = -1), class = "scientometrics_bad_input")
+  expect_error(author_status(papers, min_papers = 0), class = "scientometrics_bad_input")
+  expect_error(author_status(papers, window = 1.5), class = "scientometrics_bad_input")
+  expect_error(author_status(papers, sep = ""), class = "scientometrics_bad_input")
+  expect_error(author_status(papers, span = c(2020, 2021)), class = "scientometrics_bad_input")
+})
+
+test_that("renaming the authors one for one changes no core indicator", {
+  papers <- status_papers()
+  renamed <- transform(papers, authors = gsub("Author ", "Writer ", authors, fixed = TRUE))
+  straight <- get_results(quiet(author_status(papers)), "status")
+  moved <- get_results(quiet(author_status(renamed)), "status")
+  expect_equal(moved, straight)
+  expect_equal(get_results(quiet(author_status(renamed)), "years"), get_results(quiet(author_status(papers)), "years"))
+})

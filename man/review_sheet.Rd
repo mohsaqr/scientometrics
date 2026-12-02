@@ -2,62 +2,73 @@
 % Please edit documentation in R/keyword_review.R
 \name{review_sheet}
 \alias{review_sheet}
-\title{Write a review sheet}
+\title{Write suggested keyword merges to a sheet for a person to check}
 \usage{
 review_sheet(x, file)
 }
 \arguments{
-\item{x}{An \code{\link[=ask_ai]{ask_ai()}} result (a \code{\link[=suggest_merges]{suggest_merges()}} result also works;
-then every pair is \code{check}).}
+\item{x}{An \code{\link[=ask_ai]{ask_ai()}} result, or a \code{\link[=suggest_merges]{suggest_merges()}} result (every pair
+is then \code{check}).}
 
-\item{file}{The file to write: \code{.xlsx} (two sheets, \code{review} and \code{ai}) or
-\code{.csv} (two files). An existing file is never replaced, since it may hold
-your decisions.}
+\item{file}{The file to write, which must not exist, since it may hold
+decisions: an \code{.xlsx} file, with two sheets, \code{review} and \code{ai} (needs
+writexl), or a \code{.csv} file, with the AI's answers, the hidden ones
+included, in a second file beside it, \verb{<name>_ai.csv}, to be kept for
+\code{\link[=review_report]{review_report()}}. A \code{.csv} is written in UTF-8 with a byte-order mark,
+and is read back also when saved with \verb{;} between the columns, as Excel
+does in many countries.}
 }
 \value{
-The file path, invisibly.
+\code{file}, invisibly. The sheet \code{review} (or the \code{.csv} file) has one
+row per pair: \code{decision}, \code{decision_2}, \code{name}, \code{keyword}, \code{variant},
+\code{keyword_papers}, \code{variant_papers}, \code{cosine}, \code{ai_verdict},
+\code{ai_confidence}, \code{ai_reason} (all three empty on a blind pair), \code{audit}
+(\code{TRUE} on a blind pair), \code{note} (empty, for the person), \code{found_by},
+\code{together}, \code{shared_keywords}, \code{example_keyword}, \code{example_variant},
+\code{column} and \code{pair}. The sheet \code{ai} (or \verb{<name>_ai.csv}) has one row per
+pair with the AI's own answers: \code{pair}, \code{ai_decision}, \code{ai_verdict},
+\code{ai_name}, \code{ai_confidence}, \code{ai_reason}, \code{ai_model} and \code{prompt} (the
+version of the instructions). A message counts the pairs to check, the
+blind ones and those the AI accepted and rejected.
+
+Raises \code{scientometrics_bad_input} when \code{x} is not a \code{\link[=suggest_merges]{suggest_merges()}}
+or \code{\link[=ask_ai]{ask_ai()}} result, when \code{file} does not end in \code{.xlsx} or \code{.csv},
+and when it, or its \verb{_ai.csv}, exists; \code{scientometrics_missing_package}
+for an \code{.xlsx} file without writexl.
 }
 \description{
-Writes what needs a human look to a file you can check anywhere and pass
-back later, for keyword and institution merges. (Author merges are decided
-in the \code{decisions} sheet of \code{\link[=clean_authors]{clean_authors()}}.)
-
-Writes the pairs to an Excel file for you to check. \code{decision} is the
-AI's (see \code{\link[=ask_ai]{ask_ai()}}); \code{decision_2} is yours and empty. Where you fill in
-\code{decision_2} (\code{accept}, \code{reject} or \code{check}) it overrules \code{decision};
-where you leave it empty, the AI's \code{decision} stands. Correct \code{name} (the
-name both keywords will get) where needed, then pass the file to
-\code{clean_keywords(replace = )}.
-
-A \code{.csv} file is for working on the pairs elsewhere (another program,
-Python, a spreadsheet): the AI's answers, including the ones hidden in the
-blind rows, go to a second file beside it, \verb{<name>_ai.csv}. Keep it there
-for \code{\link[=review_report]{review_report()}}. Both are UTF-8; a sheet saved back with \verb{;} as the
-separator, as Excel does in many countries, is read as well.
-
-Pairs to \code{check} come first, then \code{reject}, then \code{accept}; within each,
-the closest in meaning (\code{cosine}). One in ten accepted or rejected pairs,
-drawn at random, is shown blind: its \code{decision} is \code{check} and the AI's
-answer is hidden. Your \code{decision_2} on those tells \code{\link[=review_report]{review_report()}} how
-often the AI is right.
+\code{review_sheet()} writes the pairs of an \code{\link[=ask_ai]{ask_ai()}} or \code{\link[=suggest_merges]{suggest_merges()}}
+result to a file a person can check in a spreadsheet and pass back later.
+\code{decision} is the AI's (see \code{\link[=ask_ai]{ask_ai()}}); \code{decision_2} is the person's and
+starts empty. Where \code{decision_2} is filled (\code{accept}, \code{reject} or
+\code{check}) it overrules \code{decision}; where it is left empty, the AI's
+\code{decision} stands. \code{name} is the name both keywords will get, and may be
+corrected. The checked file is applied with \code{clean_keywords(replace = )}
+and read with \code{\link[=review_report]{review_report()}}. (Author merges are decided in the sheet
+of \code{\link[=clean_authors]{clean_authors()}}.)
 }
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} when \code{file} is not \code{.xlsx} or \code{.csv}, or it
-(or its \verb{_ai.csv}) already exists; \code{scientometrics_missing_package} for \code{.xlsx}
-without writexl.
+\details{
+The pairs to \code{check} come first, then \code{reject}, then \code{accept}; within
+each, in the order of the result. One in ten of the pairs the AI accepted
+or rejected (at least one when there are any), drawn at random with a fixed
+seed, is shown blind: its \code{decision} is \code{check} and the AI's answer is
+hidden. The person's \code{decision_2} on those pairs tells \code{\link[=review_report]{review_report()}}
+how often the AI is right. The random state of the session is left as it
+was.
 }
-
 \examples{
-if (requireNamespace("writexl", quietly = TRUE) &&
-    requireNamespace("readxl", quietly = TRUE)) {
-  papers <- data.frame(DE = c("BEHAVIOR CHANGE; SOCIAL NETWORK",
-                              "BEHAVIOUR CHANGE; SOCIAL NETWORKING"))
-  file <- tempfile(fileext = ".xlsx")
-  review_sheet(suggest_merges(papers, meaning = FALSE), file)
-  review_report(file)
-}
+papers <- as_tidy(data.frame(
+  title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
+  keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
+               "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
+  year = 2021:2023
+))
+merges <- suggest_merges(papers, meaning = FALSE)
+sheet <- tempfile(fileext = ".csv")
+review_sheet(merges, sheet)
+utils::read.csv(sheet)
 }
 \seealso{
-\code{\link[=ask_ai]{ask_ai()}}, \code{\link[=review_report]{review_report()}}
+\code{\link[=ask_ai]{ask_ai()}} for the AI's decisions; \code{\link[=review_report]{review_report()}} to read the
+checked sheet; \code{\link[=clean_keywords]{clean_keywords()}} to apply it.
 }

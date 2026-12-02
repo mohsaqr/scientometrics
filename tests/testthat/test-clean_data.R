@@ -92,3 +92,25 @@ test_that("the repeated records go in three passes: the id of the source, the DO
   expect_identical(alone("abstract"), "P00006")
 })
 
+
+# ---- added: the order of the rows, and the report against the data ------------------------
+
+test_that("clean_data() keeps the same papers whatever the order of the rows", {
+  forward <- hushed(clean_data(dirty_papers()))
+  backward <- hushed(clean_data(dirty_papers()[4:1, ]))
+  # One of the two copies of record 1 goes either way; the others stay, with the same cleaned values.
+  expect_equal(nrow(backward), nrow(forward))
+  expect_setequal(backward$authors, forward$authors)
+  expect_setequal(backward$keywords, forward$keywords)
+  # The report agrees with the data it describes.
+  report <- hushed(clean_data(dirty_papers(), output = "report"))
+  expect_equal(report$changed[report$step == "duplicates"], report$papers_before[1] - report$papers_after[1])
+  expect_equal(report$papers_after[nrow(report)], nrow(forward))
+  expect_true(all(is.na(report$changed[!report$run])))
+})
+
+test_that("clean_data() writes the keywords in capitals, by hand", {
+  papers <- as_tidy(data.frame(keywords = c("Deep learning; xai", "Graphs"), year = 1:2, stringsAsFactors = FALSE))
+  expect_identical(hushed(clean_data(papers))$keywords, c("DEEP LEARNING; XAI", "GRAPHS"))
+  expect_error(clean_data(data.frame()), class = "scientometrics_bad_input")
+})

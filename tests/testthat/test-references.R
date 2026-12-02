@@ -1094,3 +1094,195 @@ test_that("Codex B-S3 (round 2): the observations given decide a work's cohort",
   expect_equal(quiet_refs(reference_survival(papers, buffer = 0))$cohorts$cohort, c(1998, 2000))
   expect_equal(quiet_refs(reference_survival(papers, buffer = 0, span = c(2000, NA)))$cohorts$cohort, c(2000, 2002))
 })
+
+# ---- Documentation review 2026-12-01: each verb against a small corpus counted by hand, one bad argument by
+# class, and one invariant (the order of the papers changes nothing). ------------------------------------------
+
+doc_lee <- "Lee A., T1, J, 1, pp. 1-9, (2001)"
+doc_kim <- "Kim J., T2, J, 2, pp. 3-4, (2005)"
+doc_park <- "Park S., T3, J, 3, pp. 5-6, (2008)"
+doc_cho <- "Cho M., T4, J, 4, pp. 7-8, (2009)"
+
+test_that("reference_table() keys a work by first author, year and first page, whatever the order of the papers", {
+  papers <- data.frame(id = c("P1", "P2", "P3"),
+                       references = c(paste(doc_lee, doc_kim, sep = "; "), "LEE A., Title one, J X, 1, pp. 1-9, (2001)",
+                                      doc_park),
+                       year = c(2010, 2011, 2012))
+  cited <- get_results(quiet_refs(reference_table(papers, id = "id")), "references")
+  # Two spellings of Lee (2001), first page 1, are one key; Kim starts on page 3, Park on page 5.
+  expect_equal(cited$work, c("LEE|2001|P1", "KIM|2005|P3", "LEE|2001|P1", "PARK|2008|P5"))
+  expect_equal(cited$cited_year, c(2001, 2005, 2001, 2008))
+  # Read in the reverse order, each paper keeps its works and its years.
+  reversed <- get_results(quiet_refs(reference_table(papers[3:1, ], id = "id")), "references")
+  by_paper <- \(x) x[order(x$id, x$work), c("id", "work", "citing_year", "cited_year")]
+  expect_equal(by_paper(reversed), by_paper(cited), ignore_attr = TRUE)
+  expect_error(quiet_refs(reference_table(papers, cores = 0)), class = "scientometrics_bad_input")
+  expect_error(quiet_refs(reference_table(papers, id = "nope")), class = "scientometrics_bad_input")
+})
+
+test_that("reference_age() leaves out undated and future references, counted by hand", {
+  # 2015: ages 14 and 5 (paper 1) and 2 (paper 2; its book has no year). 2020: age 19; the work of 2025 is left out.
+  papers <- data.frame(id = c("P1", "P2", "P3"),
+                       references = c("Lee A., T1, J X, 1, pp. 1-9, (2001); Kim J., T2, J Y, 2, pp. 3-4, (2010)",
+                                      "Park S., T3, J, 3, pp. 5-6, (2013); Cho M., Untitled book, Publisher",
+                                      "Lee A., T1, J X, 1, pp. 1-9, (2001); Yoo B., T4, J, 4, pp. 7-8, (2025)"),
+                       year = c(2015, 2015, 2020))
+  expect_message(aged <- reference_age(papers, id = "id"), "1 references with an age below 0 or above 100")
+  ages <- get_results(aged, "ages")
+  expect_equal(ages$references, c(4, 2))
+  expect_equal(ages$dated, c(3, 1))
+  # Mean of 14, 5, 2 is 7, median 5; two of three at most 5 years old, one of three at least 10.
+  expect_equal(ages$mean_age, c(7, 19))
+  expect_equal(ages$median_age, c(5, 19))
+  expect_equal(ages$price_index, c(200 / 3, 0))
+  expect_equal(ages$percent_old, c(100 / 3, 100))
+  # Paper 1: ages 14 and 5, mean 9.5, sample SD sqrt(2 * 4.5^2) = sqrt(40.5).
+  each <- get_results(aged, "papers")
+  expect_equal(each$mean_age, c(9.5, 2, 19))
+  expect_equal(each$sd_age, c(sqrt(40.5), NA, NA))
+  expect_equal(each$cov_age, c(sqrt(40.5) / 9.5, NA, NA))
+  # The order of the papers changes nothing but their row numbers.
+  shuffled_age <- quiet_refs(reference_age(papers[3:1, ], id = "id"))
+  expect_identical(get_results(shuffled_age, "ages"), ages)
+  by_id <- \(x) {
+    x <- x[order(x$id), setdiff(names(x), "paper")]
+    rownames(x) <- NULL
+    x
+  }
+  expect_identical(by_id(get_results(shuffled_age, "papers")), by_id(each))
+  expect_error(quiet_refs(reference_age(papers, old = 0)), class = "scientometrics_bad_input")
+})
+
+test_that("reference_turnover() classes, retention and Jaccard match a count by hand", {
+  # 2010 {Lee}; 2011 {Lee, Kim, Park}; 2012 {Kim, Park}; 2013 {Kim, Cho}.
+  papers <- data.frame(references = c(doc_lee, paste(doc_lee, doc_kim, doc_park, sep = "; "),
+                                      paste(doc_kim, doc_park, sep = "; "), paste(doc_kim, doc_cho, sep = "; ")),
+                       year = 2010:2013)
+  moving <- get_results(quiet_refs(reference_turnover(papers, top = 3)), "turnover")
+  # 2011: Kim and Park new and seen again (newcomers), Lee last seen (terminator). 2012: Kim seen before and after
+  # (continuant), Park last seen (terminator).
+  classes <- c("newcomers", "transients", "terminators", "continuants")
+  expect_equal(unlist(moving[2, classes], use.names = FALSE), c(2, 0, 1, 0))
+  expect_equal(unlist(moving[3, classes], use.names = FALSE), c(0, 0, 1, 1))
+  # Retention: 1 of 1, 2 of 3, 1 of 2. Jaccard: 1/3, 2/3, 1/3.
+  expect_equal(moving$retention, c(NA, 100, 200 / 3, 50))
+  expect_equal(moving$jaccard, c(NA, 1 / 3, 2 / 3, 1 / 3))
+  # Every work is cited by one paper a year: the counts are constant and rho is not defined.
+  expect_true(all(is.na(moving$top_rank_correlation)))
+  expect_identical(get_results(quiet_refs(reference_turnover(papers[4:1, ], top = 3)), "turnover"), moving)
+  # Here every gap between citations is one year, so a window of one year changes nothing.
+  expect_identical(get_results(quiet_refs(reference_turnover(papers, window = 1, top = 3)), "turnover"), moving)
+  expect_error(quiet_refs(reference_turnover(papers, top = 2)), class = "scientometrics_bad_input")
+})
+
+test_that("reference_survival() gives the Kaplan-Meier curve of a cohort counted by hand", {
+  own <- "Own A., T0, J, 9, pp. 9-9, (2000)"
+  # Cohort 2010: Lee cited in 2010 (1 year), Kim 2010-2011 (2 years), Park 2010 and 2012-2014 (5 years), Own every
+  # year to 2016, the last year, so not ended (buffer 1). Cohort 2015: Cho, cited in 2015 only.
+  papers <- data.frame(references = c(paste(doc_lee, doc_kim, doc_park, own, sep = "; "),
+                                      paste(doc_kim, own, sep = "; "),
+                                      paste(doc_park, own, sep = "; "), paste(doc_park, own, sep = "; "),
+                                      paste(doc_park, own, sep = "; "), doc_cho, own),
+                       year = 2010:2016)
+  lasting <- quiet_refs(reference_survival(papers, buffer = 1))
+  cohorts <- get_results(lasting, "cohorts")
+  expect_equal(cohorts$cohort, c(2010, 2015))
+  expect_equal(cohorts$works, c(4, 1))
+  expect_equal(cohorts$percent_once, c(25, 100))
+  expect_equal(cohorts$ended, c(3, 1))
+  expect_equal(cohorts$still_cited, c(1, 0))
+  curve <- subset(get_results(lasting, "survival"), cohort == 2010)
+  # Exits seen for 2016 - 1 - 2010 + 1 = 6 years: 1 of 4, 1 of 3, none, none, 1 of 2, none.
+  expect_equal(curve$at_risk, c(4, 3, 2, 2, 2, 1))
+  expect_equal(curve$exits, c(1, 1, 0, 0, 1, 0))
+  expect_equal(curve$survival, c(0.75, 0.5, 0.5, 0.5, 0.25, 0.25))
+  z <- stats::qnorm(0.975)
+  expect_equal(curve$lower, curve$survival * exp(-z * sqrt(cumsum(c(1 / 12, 1 / 6, 0, 0, 1 / 2, 0)))))
+  # S reaches one half at year 2; the lower limit is below one half from year 1; the upper limit is capped at 1.
+  expect_equal(c(cohorts$median_years[1], cohorts$median_lower[1], cohorts$median_upper[1]), c(2, 1, NA))
+  # A curve that falls to 0 has no limits, as in survival::survfit().
+  gone <- subset(get_results(lasting, "survival"), cohort == 2015)
+  expect_equal(gone$survival, 0)
+  expect_true(is.na(gone$lower) && is.na(gone$upper))
+  expect_identical(quiet_refs(reference_survival(papers[7:1, ], buffer = 1)), lasting)
+  expect_error(quiet_refs(reference_survival(papers, conf_level = 0)), class = "scientometrics_bad_input")
+})
+
+test_that("reference_trajectories() gives the beauty coefficient and awakening year of two works by hand", {
+  # Both works of 2002. Lee: 1 citation in 2002, none to 2009, then 1, 2, 2. Kim: 2, 2, 1, 1 in 2006-2009.
+  cites <- c(rep("Lee A., T1, J, 1, pp. 1-9, (2002)", 6), rep("Kim J., T2, J, 2, pp. 3-4, (2002)", 6))
+  papers <- data.frame(references = cites,
+                       year = c(2002, 2010, 2011, 2011, 2012, 2012, 2006, 2006, 2007, 2007, 2008, 2009))
+  paths <- quiet_refs(reference_trajectories(papers, min_citations = 2))
+  lee <- subset(get_results(paths, "trajectories"), work == "LEE|2002|P1")
+  kim <- subset(get_results(paths, "trajectories"), work == "KIM|2002|P3")
+  # Lee peaks at t = 9 (2011); line 1 + t/9. B = sum over t = 1..7 of (1 + t/9) + (8/9) = 7 + 28/9 + 8/9 = 11.
+  # Distance from the line is |t - 9 c_t + 9|, largest at t = 7 (2009).
+  expect_equal(c(lee$peak_year, lee$years_to_peak, lee$beauty, lee$awakening_year), c(2011, 9, 11, 2009))
+  # Kim peaks at t = 4 (2006); line t/2. B = 0 + 1/2 + 1 + 3/2 = 3; |2t - 4 c_t| is largest at t = 3 (2005).
+  expect_equal(c(kim$peak_year, kim$years_to_peak, kim$beauty, kim$awakening_year), c(2006, 4, 3, 2005))
+  # Eight coded years (2002, 2006-2012); no z beyond 1 in absolute value: every code is 0.
+  expect_equal(c(lee$sequence, kim$sequence), c("00000000", "00000000"))
+  expect_identical(quiet_refs(reference_trajectories(papers[12:1, ], min_citations = 2)), paths)
+  expect_error(quiet_refs(reference_trajectories(papers, n = 0)), class = "scientometrics_bad_input")
+})
+
+test_that("reference_concentration() gives the Gini, HHI and top share of a small year by hand", {
+  papers <- data.frame(references = c(paste(doc_lee, doc_kim, sep = "; "), doc_lee, doc_lee),
+                       year = c(2010, 2010, 2011))
+  spread <- get_results(quiet_refs(reference_concentration(papers, top = 0.5)), "concentration")
+  # 2010: counts 2 and 1. Gini = (1 + 1) / (2 * 2^2 * 1.5) = 1/6; HHI = (4 + 1) / 9; the top work holds 2 of 3.
+  expect_equal(spread$works, c(2, 1))
+  expect_equal(spread$citations, c(3, 1))
+  expect_equal(spread$gini, c(1 / 6, 0))
+  expect_equal(spread$hhi, c(5 / 9, 1))
+  expect_equal(spread$effective_entries, c(9 / 5, 1))
+  expect_equal(spread$top_50_percent_share, c(200 / 3, 100))
+  expect_equal(spread$entries_for_half, c(1, 1))
+  expect_identical(get_results(quiet_refs(reference_concentration(papers[3:1, ], top = 0.5)), "concentration"), spread)
+  expect_error(quiet_refs(reference_concentration(papers, top = 2)), class = "scientometrics_bad_input")
+})
+
+test_that("reference_bursts() weighs the burst of the help example as Kleinberg's cost difference by hand", {
+  # Ten papers a year, 2006-2014; Lee is cited by one paper a year and by eight in 2010 and 2011: 23 of 90 papers.
+  lee <- rep(c(1, 1, 1, 1, 8, 8, 1, 1, 1), each = 10) >= rep(1:10, times = 9)
+  papers <- data.frame(references = ifelse(lee, paste("Own A., T0, J, 1, pp. 1-2, (2000)", doc_lee, sep = "; "),
+                                           "Own A., T0, J, 1, pp. 1-2, (2000)"),
+                       year = rep(2006:2014, each = 10))
+  # Own is cited by every paper: p0 = 1, so 2 p0 > 1 and it has no burst state.
+  expect_message(found <- reference_bursts(papers, min_citations = 5), "1 works are cited so often")
+  bursts <- get_results(found, "bursts")
+  expect_equal(c(bursts$start, bursts$end, bursts$years, bursts$citations), c(2010, 2011, 2, 16))
+  # p0 = 23/90, p1 = 2 p0; a year with 8 of 10 papers gains 8 log(p1/p0) + 2 log((1 - p1)/(1 - p0)) over the base.
+  p0 <- 23 / 90
+  p1 <- 2 * p0
+  expect_equal(bursts$weight, 2 * (8 * log(p1 / p0) + 2 * log((1 - p1) / (1 - p0))))
+  expect_gte(bursts$weight, log(9))
+  set.seed(7)
+  expect_identical(quiet_refs(reference_bursts(papers[sample(nrow(papers)), ], min_citations = 5)), found)
+  expect_error(quiet_refs(reference_bursts(papers, min_citations = 5, s = 1)), class = "scientometrics_bad_input")
+  expect_error(quiet_refs(reference_bursts(papers, min_citations = 100)), class = "scientometrics_bad_input")
+})
+
+test_that("reference_years_by_period() finds the sticky year of the help example and ranks it by hand", {
+  # Every paper cites Pavlov (1927); the two papers of each period cite one recent year.
+  old <- "Pavlov I., Conditioned reflexes, (1927)"
+  papers <- data.frame(year = rep(c(1990, 1995, 2000, 2005), each = 2),
+                       references = paste(old, sprintf("Lee A., T%d, J, 1, pp. 1-9, (%d)", 1:8,
+                                                       rep(c(1985, 1990, 1995, 2000), each = 2)), sep = "; "))
+  roots <- quiet_refs(reference_years_by_period(papers, width = 5, top = 1))
+  peaks <- get_results(roots, "peaks")
+  pavlov <- subset(peaks, cited_year == 1927)
+  # A peak in all four periods, from 1990 to 2005: 16 citing years, sticky. Each recent year peaks once.
+  expect_equal(c(pavlov$periods, pavlov$years_spanned), c(4, 16))
+  expect_true(pavlov$sticky)
+  expect_equal(peaks$cited_year, c(1927, 1985, 1990, 1995, 2000))
+  expect_equal(sum(peaks$sticky), 1)
+  # 1990-1994 spans the cited years 1927-1994 (68 years); 1927 and 1985 deviate by 2, all others by 0: the two tie
+  # for the top ranks 67 and 68, so each has 67.5.
+  first <- subset(get_results(roots, "periods"), period == "1990-1994")
+  expect_equal(nrow(first), 68L)
+  expect_equal(subset(first, cited_year %in% c(1927, 1985))$rank, c(67.5, 67.5))
+  expect_identical(quiet_refs(reference_years_by_period(papers[8:1, ], width = 5, top = 1)), roots)
+  expect_error(quiet_refs(reference_years_by_period(papers, width = 0)), class = "scientometrics_bad_input")
+})

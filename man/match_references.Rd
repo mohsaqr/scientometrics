@@ -2,7 +2,7 @@
 % Please edit documentation in R/citations.R
 \name{match_references}
 \alias{match_references}
-\title{Which references point to a paper of the data}
+\title{Link each cited reference to the paper of the data it cites}
 \usage{
 match_references(
   data,
@@ -14,20 +14,24 @@ match_references(
 )
 }
 \arguments{
-\item{data}{A bibliometrix data frame, one row per paper.}
+\item{data}{A data frame of papers, one row per paper: the cited
+references (\code{references} or \code{CR}), and for the rules the first authors
+(\code{AU}), years (\code{PY}), titles (\code{TI}) and DOIs (\code{DI}) of the papers. A
+rule whose columns are missing matches nothing.}
 
 \item{by}{The rules, in the order they are tried: \code{"doi"}, \code{"title"} or
-both. Default \code{c("doi", "title")}. \code{by = "title"} is the rule of
-bibliometrix alone, with the differences of the details.}
+both, each once. Default \code{c("doi", "title")}. \code{by = "title"} is the rule
+of bibliometrix alone, with the differences of the details.}
 
-\item{id}{The column that identifies the papers. Default \code{NULL}: the
-column \code{id} when the data has one, else \code{SR} (a bibliometrix data
-frame), else the row number.}
+\item{id}{The column that identifies the papers in the result. Default
+\code{NULL}: the column \code{id} when the data has one, else \code{SR} (a bibliometrix
+data frame), else the row number. Its values must be present and
+distinct.}
 
-\item{strip_quotes}{Remove quote characters at the two ends of each
-reference, as bibnets does? Default \code{TRUE}.}
+\item{strip_quotes}{Whether quote characters at the two ends of each
+reference are removed, as bibnets does: \code{TRUE} (default) or \code{FALSE}.}
 
-\item{sep}{The separator inside a field. Default \code{";"}.}
+\item{sep}{The separator between the values of one cell. Default \code{";"}.}
 
 \item{span}{The years to describe: the first and the last, such as
 \code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
@@ -36,22 +40,38 @@ out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
 }
 \value{
-A \code{scientometrics_result}, a list of data frames. \code{x$matches} has
-one row per appearance of a reference that points to another paper of
-the data: \code{citing} and \code{cited} (the identifiers of the two papers),
-\code{reference} (the text), \code{rule} (\code{"doi"} or \code{"title"}) and \code{candidates}
-(the papers the reference matched). \code{x$matching} has one row per rule
-and one for the references matched by none (\code{"none"}): \code{rule},
-\code{references} (appearances), \code{percent_references}, \code{own_paper} (of
-them, those pointing only to their own paper) and \code{several_papers}
-(those matching more than one paper).
+A \code{scientometrics_result} with two tables.
+
+\code{get_results(x, "matches")} (also \code{as.data.frame(x)}) has one row per
+appearance of a reference that points to another paper of the data:
+\code{citing} and \code{cited} (the identifiers of the two papers); \code{reference}
+(the text); \code{rule} (\code{"doi"} or \code{"title"}, the rule that matched it); and
+\code{candidates} (the number of papers the reference matched; above 1 for a
+tie).
+
+\code{get_results(x, "matching")} has one row per rule of \code{by}, in order, and
+one for the references no rule matched (\code{"none"}): \code{rule}; \code{references}
+(appearances of references); \code{percent_references} (their share of all
+appearances, summing to 100); \code{own_paper} (of them, those pointing only
+to the paper that lists them, left out of the matches); and
+\code{several_papers} (those matching more than one paper). A message gives
+the same counts.
+
+Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{by}, \code{id},
+\code{strip_quotes} or \code{sep}, when the reference column is absent or holds no
+reference, or when the identifiers are missing or repeated.
 }
 \description{
-Matches each cited reference to the paper of the data it cites, if any.
-Scopus writes a reference as text, so the link from a reference to a
-paper is found by matching: by DOI, then by first author, year and
-title. The links are the local citations: \code{\link[=local_citations_of]{local_citations_of()}} and
-\code{\link[=historiograph_of]{historiograph_of()}} are built on them.
+\code{match_references()} finds, for each cited reference, the paper of the
+data it cites, if any. It answers which papers of a collection cite which
+others: the local citations, on which \code{\link[=local_citations_of]{local_citations_of()}},
+\code{\link[=historiograph_of]{historiograph_of()}} and \code{\link[=disruption_index]{disruption_index()}} are built. Scopus writes a
+reference as text, not as an identifier, so the link is found by
+matching: by DOI, then by first author, year and title, the rule of
+bibliometrix's historiograph (Garfield, 2004; Aria & Cuccurullo, 2017).
+Matching references to records is error-prone in every database (Olensky,
+Schmidt & van Eck, 2016); the second table says how many references each
+rule matched.
 }
 \details{
 The rules are tried in the order of \code{by}; a reference matched by one rule
@@ -136,27 +156,24 @@ conflict is no longer in the text.
 }
 }
 
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{by}, \code{id} or \code{sep},
-when \code{CR} is absent or holds no reference, or when the identifiers are
-missing or repeated.
-}
-
 \examples{
 papers <- data.frame(
   SR = c("KIM J, 2018, J A", "LEE A, 2020, J B", "CHO M, 2021, J C"),
   AU = c("KIM J", "LEE A;KIM J", "CHO M"),
   TI = c("LEARNING NETWORKS", "MAPS OF SCIENCE", "A STUDY"),
   PY = c(2018, 2020, 2021),
-  DI = c("10.1/a", "10.1/b", NA),
+  DI = c("10.1000/a1", "10.1000/b2", NA),
   CR = c("SMITH J., OLD WORK, (2001)",
          "KIM J., LEARNING NETWORKS, J. A, 3, (2018)",
-         "KIM J., LEARNING NETWORKS, J A, (2018); LEE A., KIM J., MAPS, DOI 10.1/B, (2020)")
+         paste("KIM J., LEARNING NETWORKS, J A, (2018)",
+               "LEE A., KIM J., MAPS, DOI 10.1000/B2, (2020)", sep = "; "))
 )
+# Papers 2 and 3 cite paper 1 by its title; paper 3 cites paper 2 by its DOI.
 links <- match_references(papers)
 links
-links$matching
+get_results(links, "matching")
+# Without the DOI rule, paper 3's citation of paper 2 is lost.
+match_references(papers, by = "title")
 }
 \references{
 Garfield, E. (2004). Historiographic mapping of knowledge domains
@@ -173,5 +190,7 @@ Science. \emph{Journal of the Association for Information Science and
 Technology}, 67(10), 2550-2564. \doi{10.1002/asi.23590}
 }
 \seealso{
-\code{\link[=local_citations_of]{local_citations_of()}}, \code{\link[=historiograph_of]{historiograph_of()}}, \code{\link[=clean_references]{clean_references()}}
+\code{\link[=local_citations_of]{local_citations_of()}} and \code{\link[=historiograph_of]{historiograph_of()}}, built on these
+links; \code{\link[=disruption_index]{disruption_index()}}; \code{\link[=clean_references]{clean_references()}} to make the spellings
+of a work one first.
 }

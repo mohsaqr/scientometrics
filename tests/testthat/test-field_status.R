@@ -274,7 +274,7 @@ test_that("an indicator whose field the data lacks is left out", {
                                        "collaborative_coefficient", "first_time_authors"))
   expect_false("Themes" %in% trends$section)
   unread <- get_results(quiet(field_status(trend_papers(), references = FALSE)), "status")
-  expect_false(any(unread$section == "Knowledge base"))
+  expect_false(any(unread$section == "References"))
   only_years <- get_results(field_status(data.frame(year = rep(2011:2016, times = 1:6))), "status")
   expect_identical(only_years$indicator, "papers")
   expect_identical(only_years$trend, "rising")
@@ -446,4 +446,109 @@ test_that("the result prints in words, in a document and as a figure", {
   grDevices::pdf(shown_file)
   expect_identical(withVisible(print(apart))$visible, FALSE)
   grDevices::dev.off()
+})
+
+# ---- added: hand counts on a small corpus, an error path and an invariant ------------
+
+test_that("field_status() on nine papers: every value counted by hand", {
+  papers <- data.frame(
+    year = c(2018, 2018, 2019, 2019, 2020, 2020, 2021, 2021, 2021),
+    authors = c("A", "A;B", "C", "A;C;D", "B;E", "F;G", "A;H", "I", "E;J;K")
+  )
+  found <- quiet(field_status(papers))
+  years <- get_results(found, "years")
+  of <- \(name) subset(years, indicator == name)$value
+  expect_equal(of("papers"), c(2, 2, 2, 3))
+  # Two authors or more: 1 of 2, 1 of 2, 2 of 2, 2 of 3.
+  expect_equal(of("degree_of_collaboration"), c(50, 50, 100, 200 / 3))
+  expect_equal(subset(years, indicator == "degree_of_collaboration")$count, c(1, 1, 2, 2))
+  expect_equal(of("collaborative_index"), c(3 / 2, 2, 2, 2))
+  expect_equal(of("collaborative_coefficient"), c(1 / 4, 1 / 3, 1 / 2, (1 / 2 + 0 + 2 / 3) / 3))
+  # New authors: none can be told in 2018; C and D of C, A, D; E, F, G of B, E, F, G; H, I, J, K of six.
+  expect_equal(of("first_time_authors"), c(NA, 200 / 3, 75, 200 / 3))
+  status <- get_results(found, "status")
+  papers_row <- subset(status, indicator == "papers")
+  # 2, 2, 2, 3: S = 3, three tied values, variance (4 * 3 * 13 - 3 * 2 * 11) / 18 = 5, z = (3 - 1) / sqrt(5).
+  expect_equal(papers_row$p_value, 2 * stats::pnorm(-2 / sqrt(5)))
+  expect_equal(papers_row$tau, 3 / sqrt(3 * 6))
+  expect_false(papers_row$exact)
+  # 0.25, 1/3, 0.5, 0.39: five pairs rise and one falls, S = 4, exact: 8 of the 24 orders are as far.
+  coefficient <- subset(status, indicator == "collaborative_coefficient")
+  expect_true(coefficient$exact)
+  expect_equal(coefficient$p_value, 8 / 24)
+  # Three values of first-time authors: no test.
+  expect_true(is.na(subset(status, indicator == "first_time_authors")$trend))
+})
+
+test_that("Sen's interval by the ranks of the slopes, and Hamed and Rao's ratio, by hand", {
+  # The 15 slopes of 1, 3, 2, 5, 4, 6, sorted: -1, -1, 1/3, 1/2, 1/2, 3/4, 3/4, 1, 1, 1, 4/3, 4/3, 2, 2, 3.
+  value <- c(1, 3, 2, 5, 4, 6)
+  tested <- .ft_mann_kendall(1:6, value)
+  expect_identical(tested$s, 11)
+  sen <- .ft_sen_slope(1:6, value, tested$variance, 0.95)
+  # reach = 1.96 * sqrt(6 * 5 * 17 / 18); ranks round((15 - reach) / 2) = 2 and round((15 + reach) / 2 + 1) = 14.
+  expect_equal(c(sen$slope, sen$low, sen$high, sen$intercept), c(1, -1, 2, 0))
+  # 4, 5, 6, 4, 5, 6, 10, 11, 12, 10 less the slope 1 leaves 3, 3, 3, 0, 0, 0, 3, 3, 3, 0: ranks 7.5 and 2.5.
+  # Only the autocorrelation at lag 3, -42 / 60 = -0.7, passes 1.96 / sqrt(10); n / n* = 1 + 2 / 720 * 210 * -0.7.
+  value <- c(4, 5, 6, 4, 5, 6, 10, 11, 12, 10)
+  tested <- .ft_mann_kendall(1:10, value)
+  expect_equal(tested$variance, 121)
+  sen <- .ft_sen_slope(1:10, value, tested$variance, 0.95)
+  serial <- .ft_hamed_rao(value, tested$s, tested$variance, sen$slope, 0.95)
+  expect_equal(serial$ratio, 1 - 294 / 720)
+  expect_equal(serial$p_value, 2 * stats::pnorm(-(tested$s - 1) / sqrt(121 * (1 - 294 / 720))))
+})
+
+test_that("field_status() refuses a bad `recent`, `sep` or `sample_papers` by class", {
+  papers <- trend_papers()
+  expect_error(field_status(papers, recent = -1), class = "scientometrics_bad_input")
+  expect_error(field_status(papers, recent = 2.5), class = "scientometrics_bad_input")
+  expect_error(field_status(papers, sep = c(";", ",")), class = "scientometrics_bad_input")
+  expect_error(field_status(papers, sample_papers = 1.5), class = "scientometrics_bad_input")
+  expect_error(field_status(papers[0, ]), class = "scientometrics_bad_input")
+})
+
+test_that("shifting every year by the same number changes no test of a trend", {
+  # The references are left out: their ages are read from the years written in them.
+  papers <- subset(trend_papers(), select = -references)
+  later <- transform(papers, year = year + 100)
+  straight <- quiet(field_status(papers))
+  moved <- quiet(field_status(later))
+  tested <- c("indicator", "years", "first", "last", "slope", "slope_low", "slope_high", "tau", "p_value",
+              "serial_p", "trend")
+  expect_equal(get_results(moved, "status")[tested], get_results(straight, "status")[tested])
+  expect_equal(get_results(moved, "status")$first_year, get_results(straight, "status")$first_year + 100)
+  shares <- c("indicator", "odds_ratio", "chi_squared", "p_value")
+  expect_equal(get_results(moved, "shares")[shares], get_results(straight, "shares")[shares])
+})
+
+test_that("every section has a one-word name, written in lowercase in `measure`", {
+  every <- c(.ft_indicators$section, .ks_indicators$section, .as_indicators$section)
+  expect_false(any(grepl("[^A-Za-z]", every)))
+  indicators <- c("papers", "price_index", "reference_age")
+  sections <- c("Output", "References", "References")
+  expect_identical(.ft_measured("references", indicators, sections), c(FALSE, TRUE, TRUE))
+  expect_identical(.ft_measured("References", indicators, sections), c(FALSE, TRUE, TRUE))
+  expect_identical(.ft_measured(c("papers", "references"), indicators, sections), c(TRUE, TRUE, TRUE))
+  expect_error(.ft_measured("reference", indicators, sections), class = "scientometrics_bad_input")
+})
+
+test_that("get_results(measure = ) gives the rows of the indicators or sections named", {
+  set.seed(4)
+  people <- sprintf("Author %02d, A.", 1:40)
+  papers <- data.frame(year = rep(2010:2021, each = 10),
+                       authors = vapply(seq_len(120), \(i) paste(sample(people, sample(1:4, 1)), collapse = "; "),
+                                        character(1)))
+  status <- suppressMessages(author_status(papers, period = 3))
+  every <- get_results(status, "status")
+  teams <- get_results(status, "status", measure = "teams")
+  expect_identical(teams$indicator, every$indicator[every$section == "Teams"])
+  expect_identical(get_results(status, "status", measure = c("authors", "teams"))$indicator,
+                   every$indicator[every$indicator == "authors" | every$section == "Teams"])
+  # The yearly table and the table of shares are read by the same names.
+  expect_identical(unique(get_results(status, "years", measure = "teams")$indicator), teams$indicator)
+  expect_identical(get_results(status, "shares", measure = "teams")$indicator, "multi_authored")
+  expect_error(get_results(status, "status", measure = "nothing"), class = "scientometrics_bad_input")
+  expect_error(get_results(status, "authors", measure = "teams"), class = "scientometrics_bad_input")
+  expect_error(get_results(status, measure = "teams"), class = "scientometrics_bad_input")
 })

@@ -2,7 +2,8 @@
 % Please edit documentation in R/citations.R
 \name{historiograph_of}
 \alias{historiograph_of}
-\title{The historiograph: the most locally cited papers and the citations among them}
+\title{Select the most locally cited papers and the citations among them, laid
+out in time}
 \usage{
 historiograph_of(
   data,
@@ -17,28 +18,32 @@ historiograph_of(
 )
 }
 \arguments{
-\item{data}{A bibliometrix data frame, one row per paper.}
+\item{data}{A data frame of papers, one row per paper, with the cited
+references and the publication years (\code{PY}), and for the matching the
+first authors (\code{AU}), titles (\code{TI}) and DOIs (\code{DI}).}
 
-\item{n}{The number of most locally cited papers. Default 30.}
+\item{n}{The number of most locally cited papers to keep. Default 30.
+It is checked by bibnets, not here: \code{0} keeps none.}
 
 \item{min_lcs}{The smallest local citation score of a paper kept.
-Default 1.}
+Default 1, so papers no other paper of the data cites are left out.}
 
-\item{references}{The column of the cited references. Default
-\code{"references"} (\code{CR} in a bibliometrix data frame).}
+\item{references}{The column of the cited references: one string.
+Default \code{"references"} (\code{CR} in a bibliometrix data frame).}
 
-\item{sep}{The separator inside a field. Default \code{";"}.}
+\item{sep}{The separator between the values of one cell. Default \code{";"}.}
 
-\item{strip_quotes}{Remove quote characters at the two ends of each
-reference, as bibnets does? Default \code{TRUE}.}
+\item{strip_quotes}{Whether quote characters at the two ends of each
+reference are removed, as bibnets does: \code{TRUE} (default) or \code{FALSE}.}
 
-\item{id}{The column that identifies the papers. Default \code{NULL}: the
-column \code{id} when the data has one, else \code{SR} (a bibliometrix data
-frame), else the row number.}
+\item{id}{The column that identifies the papers in the result. Default
+\code{NULL}: the column \code{id} when the data has one, else \code{SR} (a bibliometrix
+data frame), else the row number. Its values must be present and
+distinct.}
 
 \item{by}{The rules, in the order they are tried: \code{"doi"}, \code{"title"} or
-both. Default \code{c("doi", "title")}. \code{by = "title"} is the rule of
-bibliometrix alone, with the differences of the details.}
+both, each once. Default \code{c("doi", "title")}. \code{by = "title"} is the rule
+of bibliometrix alone, with the differences of the details.}
 
 \item{span}{The years to describe: the first and the last, such as
 \code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
@@ -47,38 +52,52 @@ out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
 }
 \value{
-A \code{scientometrics_result}, a list of data frames: the two tables
-of \code{\link[bibnets:historiograph]{bibnets::historiograph()}} as they are returned.
-\code{x$historiograph} (bibnets' \code{nodes}) has one row per paper kept, most
-locally cited first: \code{id}, \code{lcs}, \code{gcs} (when \code{TC} is present),
-\code{year}, \code{title}, \code{journal}, \code{doi}. \code{x$edges} has one row per citation
-of a paper kept: \code{from} (citing), \code{to} (cited), \code{year_from},
-\code{year_to}. \code{x$matching} counts the references by matching rule.
-\code{plot(x)} draws the papers by year and the citations among them.
+A \code{scientometrics_result} with three tables; the first two are
+those of \code{\link[bibnets:historiograph]{bibnets::historiograph()}} as bibnets returns them.
+
+\code{get_results(x, "historiograph")} (bibnets' \code{nodes}; also
+\code{as.data.frame(x)}) has one row per paper kept, most locally cited
+first: \code{id} and \code{lcs}, then those the data allows: \code{gcs} (\code{TC}), \code{year},
+\code{title}, \code{journal} and \code{doi}.
+
+\code{get_results(x, "edges")} has one row per citation of a paper kept:
+\code{from} (the citing paper), \code{to} (the cited paper), \code{year_from} and
+\code{year_to} (their years).
+
+\code{get_results(x, "matching")} counts the references by matching rule, as
+in \code{\link[=match_references]{match_references()}}. \code{plot(x)} draws the papers by year and the
+citations among them.
+
+Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{by}, \code{id},
+\code{references}, \code{strip_quotes} or \code{sep}, or when \code{PY} is absent, and
+\code{scientometrics_missing_package} when bibnets is not installed. An \code{n}
+or \code{min_lcs} bibnets refuses is refused by bibnets, with its own,
+unclassed error.
 }
 \description{
-The \code{n} papers of the data most cited by the other papers of the data,
-and the citations they receive, each with the years of its two ends, to
-be laid out in time (Garfield, 2004): what \code{bibliometrix::histNetwork()}
-and \code{histPlot()} show. Built by \code{\link[bibnets:historiograph]{bibnets::historiograph()}}, on the links
+\code{historiograph_of()} keeps the \code{n} papers of the data most cited by the
+other papers of the data and lists the citations they receive, each with
+the years of the citing and the cited paper. Laid out by year, these
+papers and links form the historiograph of a field (Garfield, 2004;
+Garfield, Pudovkin & Istomin, 2003): which works the later papers of the
+collection build on, and in what order. It returns what
+\code{bibliometrix::histNetwork()} and \code{histPlot()} show (Aria & Cuccurullo,
+2017). The tables are built by \code{\link[bibnets:historiograph]{bibnets::historiograph()}}, on the links
 that \code{\link[=match_references]{match_references()}} finds.
 }
 \details{
 The references are matched to the papers as in \code{\link[=local_citations_of]{local_citations_of()}},
 and the papers are handed to bibnets with, as references, the
-identifiers of the papers they cite. \code{n}, \code{min_lcs}, \code{references},
-\code{sep}, \code{strip_quotes} and \code{id} are the arguments of bibnets, with its
-names, defaults and meaning. As in bibnets, the citing paper of a link
-may be any paper of the data; the figure draws the links between the
-papers kept.
+identifiers of the papers they cite, each once. The papers are ranked by
+their local citation score (LCS), those below \code{min_lcs} are dropped and
+the first \code{n} are kept; papers tied at the \code{n}-th place are taken in the
+order of the data, so reordering the rows can change which of them is
+kept. \code{n}, \code{min_lcs}, \code{references}, \code{sep},
+\code{strip_quotes} and \code{id} are the arguments of bibnets, with its names,
+defaults and meaning. As in bibnets, the cited paper of a link is a paper
+kept, but the citing paper may be any paper of the data; the figure draws
+the links between the papers kept.
 }
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{by}, \code{id},
-\code{references} or \code{sep}, and \code{scientometrics_missing_package} without
-bibnets. An \code{n} or \code{min_lcs} bibnets refuses is refused by bibnets.
-}
-
 \examples{
 papers <- data.frame(
   SR = c("KIM J, 2018, J A", "LEE A, 2020, J B", "CHO M, 2021, J C"),
@@ -87,19 +106,32 @@ papers <- data.frame(
   PY = c(2018, 2020, 2021),
   CR = c("SMITH J., OLD WORK, (2001)",
          "KIM J., LEARNING NETWORKS, J. A, 3, (2018)",
-         "KIM J., LEARNING NETWORKS, J A, (2018); LEE A., KIM J., MAPS OF SCIENCE, J B, (2020)")
+         paste("KIM J., LEARNING NETWORKS, J A, (2018)",
+               "LEE A., KIM J., MAPS OF SCIENCE, J B, (2020)", sep = "; "))
 )
+# Papers 1 and 2 are cited; paper 3 cites both and is kept only as a citer.
 if (requireNamespace("bibnets", quietly = TRUE)) {
   history <- historiograph_of(papers, n = 5)
-  history
-  history$edges
+  print(history)
+  edges <- get_results(history, "edges")
+  print(edges)
 }
 }
 \references{
+Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
+comprehensive science mapping analysis. \emph{Journal of Informetrics}, 11(4),
+959-975. \doi{10.1016/j.joi.2017.08.007}
+
 Garfield, E. (2004). Historiographic mapping of knowledge domains
 literature. \emph{Journal of Information Science}, 30(2), 119-145.
 \doi{10.1177/0165551504042802}
+
+Garfield, E., Pudovkin, A. I., & Istomin, V. S. (2003). Why do we need
+algorithmic historiography? \emph{Journal of the American Society for
+Information Science and Technology}, 54(5), 400-412.
+\doi{10.1002/asi.10226}
 }
 \seealso{
-\code{\link[=local_citations_of]{local_citations_of()}}, \code{\link[=match_references]{match_references()}}, \code{\link[bibnets:historiograph]{bibnets::historiograph()}}
+\code{\link[=local_citations_of]{local_citations_of()}} for the scores of every paper and author,
+\code{\link[=match_references]{match_references()}} for the links, \code{\link[bibnets:historiograph]{bibnets::historiograph()}}.
 }

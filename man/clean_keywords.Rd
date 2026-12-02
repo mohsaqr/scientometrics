@@ -2,7 +2,7 @@
 % Please edit documentation in R/clean.R
 \name{clean_keywords}
 \alias{clean_keywords}
-\title{Clean keywords}
+\title{Give each keyword one written form}
 \usage{
 clean_keywords(
   data,
@@ -18,96 +18,138 @@ clean_keywords(
 }
 \arguments{
 \item{data}{A bibliography (\code{\link[=as_tidy]{as_tidy()}}, \code{\link[=read_data]{read_data()}}) or a
-bibliometrix data frame.}
+bibliometrix data frame, one row per paper.}
 
-\item{include}{The kinds of difference merged without asking. Default
-\code{"accents"}: a name written with and without its special characters is
-one name, and it is written without them (\code{Gasevic}, not \code{Gašević}).
-\code{"conservative"} merges capitals and spacing only and changes no
-letter. Any of the kinds in the details, or \code{"all"} for every one.}
+\item{include}{The kinds of difference merged without asking: one or more
+of \code{"punctuation"}, \code{"hyphens"}, \code{"accents"}, \code{"plurals"} and
+\code{"brackets"}, or \code{"all"} for every one. Default \code{"conservative"}:
+capitals and spacing only.}
 
-\item{decisions}{\code{NULL} (the default), or the path of a new \code{.xlsx} or
-\code{.csv} file: the pairs left to decide are written there. The data is
-cleaned and returned all the same.}
+\item{decisions}{\code{NULL} (the default) writes no sheet. The path of a new
+\code{.xlsx} or \code{.csv} file writes the pairs left to decide there; the data is
+cleaned and returned all the same. An \code{.xlsx} sheet needs writexl.}
 
-\item{find}{How pairs are looked for, for the sheet only. Default \code{"all"}:
-every finder in the details. \code{"none"} leaves the kinds not included as
-the only proposals.}
+\item{find}{The finders that look for pairs for the sheet: one or more of
+\code{"spelling"}, \code{"word_order"}, \code{"fingerprint"}, \code{"stem"}, \code{"acronym"} and
+\code{"edit"}, \code{"all"} (the default) or \code{"none"} (the kinds not included are
+then the only pairs). Read only with \code{decisions}.}
 
-\item{threshold}{How alike two values must be for the finders that
-measure it, from 0 to 1. Default \code{NULL}: each measure's own, given in
-the details. One number sets them all.}
+\item{threshold}{How alike two values must be for \code{"spelling"} and
+\code{"edit"}: one number above 0 and at most 1, which sets both. Default
+\code{NULL}: 0.7 for \code{"spelling"}, 0.9 for \code{"edit"}.}
 
 \item{min_papers}{Only keywords in at least this many papers go to the
-sheet. Default 5.}
+sheet. Default 5. It changes nothing in the data.}
 
 \item{columns}{The keyword columns, cleaned together so that they agree on
-every spelling. Default \code{"keywords"}.}
+every spelling. Default \code{"keywords"}; bibliometrix tags such as \code{"DE"}
+and \code{"ID"} are read too.}
 
 \item{replace}{A table of replacements applied before anything else: a
-data frame with the columns \code{OLD} and \code{NEW}, a file holding one, or a
-list of them. Default \code{NULL}.}
+data frame with the columns \code{OLD} and \code{NEW}, the path of a \code{.csv},
+\code{.xlsx} or \code{.xls} file holding one, an \code{\link[=ask_ai]{ask_ai()}} result or a
+\code{\link[=review_sheet]{review_sheet()}} file (its accepted pairs are applied), or a list of
+them, applied in order so that a later table corrects an earlier one.
+Default \code{NULL}: none.}
 
-\item{remove}{Keywords to take out after the cleaning: the search terms
-of the study (\verb{learning analytics} in a study of learning analytics) or
-words too general to say anything. A character vector, or a data frame
-or file whose first column holds them. Only a whole keyword is removed,
-never part of one (\code{learning} leaves \verb{machine learning}); capitals and
-spacing are overlooked. A message counts what was removed and names the
-values the data does not hold. Default \code{NULL}: nothing.}
+\item{remove}{Keywords to take out after the cleaning: the search terms of
+the study (\verb{learning analytics} in a study of learning analytics) or
+words too general to say anything. A character vector, or a data frame,
+\code{.csv} or \code{.xlsx} file whose first column holds them. Only a whole
+keyword is removed, never part of one (\code{learning} leaves
+\verb{machine learning}); capitals and spacing are overlooked, and a paper
+left with no keyword gets \code{NA}. A message counts what was removed and
+names the values the data does not hold. Default \code{NULL}: nothing.}
 }
 \value{
-The bibliography, tidy, one row per paper, with the cleaned
-keywords in \code{columns} and the keywords as they were in
-\verb{<column>_original}. Messages count the written forms before and after
-and name what was treated as one.
+A \code{data.frame}, the bibliography in tidy columns, one row per
+paper and in the same order: each column of \code{columns} holds the cleaned
+keywords in capitals, joined by \code{"; "}, each keyword once per paper, and
+\verb{<column>_original} the keywords as they were (kept from an earlier run
+when the data has it). A paper where nothing changes keeps its cell
+exactly as written. Messages count the written forms and the keywords
+they became, the papers changed, and name what was treated as one.
+
+The sheet written to \code{decisions} has one row per pair: \code{from} (the
+keyword in fewer papers), \code{to}, \code{kind} (the kinds and finders that found
+the pair, \code{combined} for several kinds at once), \code{similarity} (the edit
+similarity, rounded to three decimals), \code{papers} and \code{papers_to} (the
+papers under each keyword) and \code{merge}, empty, for \code{yes} or \code{no}. The
+pairs most alike come first.
+
+Raises \code{scientometrics_bad_input} when \code{data} is not a data frame, when a
+column of \code{columns} is not in it or holds no text, for an \code{include},
+\code{find}, \code{threshold} or \code{min_papers} outside the values above, for a
+\code{replace} table without \code{OLD} and \code{NEW} or a \code{replace} file that does
+not exist, for a \code{remove} that holds no value, and for a \code{decisions}
+path that does not end in \code{.xlsx} or \code{.csv} or that exists. Raises
+\code{scientometrics_missing_package} for an \code{.xlsx} file without readxl or
+writexl. Warns \code{scientometrics_replace_conflict} when two rows of
+\code{replace} give one keyword two new forms (the later row wins).
 }
 \description{
-Gives each keyword one written form. By default only what carries no
-meaning is merged: capitals and spacing. Every other way two keywords can
-differ is a kind that is merged only when it is named in \code{include}, and is
-otherwise proposed: with \code{decisions}, the pairs that may be one keyword
-are written to a sheet for a person to answer, and \code{\link[=replace_data]{replace_data()}}
+\code{clean_keywords()} rewrites the keywords of every paper so that one keyword
+is written one way, and keeps the keywords as they were beside them. It
+answers the question every count of keywords depends on: which written
+forms are one keyword? By default only what carries no meaning is merged:
+capitals and spacing, and every keyword is written in capitals. Every other
+way two keywords can differ is a kind that is merged only when named in
+\code{include}. With \code{decisions}, the pairs that may be one keyword and were not
+merged are written to a sheet for a person to answer; \code{\link[=replace_data]{replace_data()}}
 applies the answers.
 }
 \details{
-The kinds of \code{include}: \code{"punctuation"} (\code{E-LEARNING.} and \code{E-LEARNING}),
-\code{"hyphens"} (\code{CHAT-BOT}, \verb{CHAT BOT}, \code{CHATBOT}), \code{"accents"}, \code{"plurals"}
-(\code{MOOCS} and \code{MOOC}) and \code{"brackets"} (\verb{MOOC (MASSIVE OPEN ONLINE COURSE)}).
-The form kept is the one in most papers.
+The kinds of \code{include} are \code{"punctuation"} (\code{E-LEARNING.} and
+\code{E-LEARNING}; a leading \verb{#}, quotes and other signs), \code{"hyphens"}
+(\code{CHAT-BOT}, \verb{CHAT BOT}, \code{CHATBOT}), \code{"accents"} (\code{NAIVE} and \code{NAÏVE}),
+\code{"plurals"} (\code{MOOCS} and \code{MOOC}; \verb{CASE STUDIES} and \verb{CASE STUDY}) and
+\code{"brackets"} (a plural marker as in \verb{VOICE ASSISTANT(S)}, or an acronym in
+brackets as in \verb{NATURAL LANGUAGE PROCESSING (NLP)}, is dropped). Of the
+forms that are one keyword, the one kept is a \code{NEW} term of \code{replace} when
+one is among them, then the form in most papers, then the shorter, then the
+first in the alphabet. The order of the words is never changed.
 
-The finders of \code{find} look for keywords that may be one and merge
-nothing: \code{"spelling"} (three-letter chunks in common, Jaccard 0.7 or
-more), \code{"word_order"} (\verb{PSYCHOLOGY, CLINICAL}), \code{"fingerprint"} (the same
-letter pairs), \code{"stem"} (the words share their stems; needs SnowballC),
-\code{"acronym"} (\code{NLP} and \verb{NATURAL LANGUAGE PROCESSING}) and \code{"edit"} (edit
-similarity 0.9 or more, among keywords that start with the same two
-letters). Spelled alike is not the same concept (\code{JUSTICE}, \code{INJUSTICE}),
-which is why these are never merged without an answer.
-
-The sheet has one row per pair: \code{from} (the keyword in fewer papers),
-\code{to}, \code{kind}, \code{similarity} (the edit similarity), \code{papers}, \code{papers_to}
-and an empty \code{merge}.
+The finders of \code{find} only look for pairs for the sheet; they merge
+nothing. \code{"spelling"} takes pairs whose three-letter chunks have a Jaccard
+similarity of at least 0.7, proposed by MinHash (Broder, 1997);
+\code{"word_order"} the same words in another order (\verb{PSYCHOLOGY, CLINICAL});
+\code{"fingerprint"} the same set of letter pairs; \code{"stem"} words with the same
+stems, by the Snowball English stemmer, a revision of Porter's (Porter,
+1980), which needs SnowballC; \code{"acronym"} a keyword whose letters are the
+initials of another (\code{NLP} and \verb{NATURAL LANGUAGE PROCESSING}); and \code{"edit"}
+an edit similarity of at least 0.9 (1 minus the Levenshtein distance over
+the longer length), among keywords that start with the same two letters.
+Spelled alike is not the same concept (\code{JUSTICE} and \code{INJUSTICE}), which is
+why a pair is never merged without an answer.
 }
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad argument and for a \code{decisions}
-file that exists.
-}
-
 \examples{
 papers <- as_tidy(data.frame(
-  keywords = c("MOOC; Chat-bots", "moocs; Chatbot", "MOOC", "Moocs; chatbot"),
+  keywords = c("MOOC; Chat-bots; Learning analytics", "moocs; Chatbot", "MOOC; NLP",
+               "Moocs; chatbot; natural language processing"),
   year = 2020:2023
 ))
+# Nine written forms, seven keywords: only capitals are set aside.
 clean_keywords(papers)
 clean_keywords(papers, include = c("plurals", "hyphens"))
+clean_keywords(papers, replace = data.frame(OLD = "NLP", NEW = "NATURAL LANGUAGE PROCESSING"))
+clean_keywords(papers, remove = "learning analytics")
 
+# The pairs left to decide, for a person to answer.
 sheet <- tempfile(fileext = ".csv")
 cleaned <- clean_keywords(papers, decisions = sheet, min_papers = 1)
 utils::read.csv(sheet)
 }
+\references{
+Broder, A. Z. (1997). On the resemblance and containment of documents. In
+\emph{Proceedings. Compression and Complexity of SEQUENCES 1997} (pp. 21-29).
+IEEE. \doi{10.1109/SEQUEN.1997.666900}
+
+Porter, M. F. (1980). An algorithm for suffix stripping. \emph{Program, 14}(3),
+130-137. \doi{10.1108/eb046814}
+}
 \seealso{
-\code{\link[=replace_data]{replace_data()}}, \code{\link[=clean_authors]{clean_authors()}}, \code{\link[=clean_institutions]{clean_institutions()}},
-\code{\link[=clean_references]{clean_references()}}
+\code{\link[=replace_data]{replace_data()}} to apply the answers of the sheet;
+\code{\link[=suggest_merges]{suggest_merges()}} for pairs judged by a language model;
+\code{\link[=extract_keywords]{extract_keywords()}}; \code{\link[=clean_authors]{clean_authors()}}, \code{\link[=clean_institutions]{clean_institutions()}} and
+\code{\link[=clean_references]{clean_references()}}, the other cleaners.
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/conceptual.R
 \name{conceptual_structure}
 \alias{conceptual_structure}
-\title{The conceptual structure of a field}
+\title{Map the terms of a field on a plane and cluster them: its conceptual structure}
 \usage{
 conceptual_structure(
   data,
@@ -25,7 +25,10 @@ conceptual_structure(
 )
 }
 \arguments{
-\item{data}{A bibliometrix data frame, one row per paper.}
+\item{data}{A bibliography, one row per paper: a data frame with the tidy
+columns of \code{\link[=as_tidy]{as_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
+a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
+one paper share a cell, separated by \code{sep}.}
 
 \item{field}{The terms: \code{"keywords"} (default, \code{DE}), \code{"keywords_plus"}
 (\code{ID}), \code{"titles"} (\code{TI}) or \code{"abstracts"} (\code{AB}).}
@@ -33,13 +36,16 @@ conceptual_structure(
 \item{method}{\code{"MCA"} (default), \code{"CA"} or \code{"MDS"}.}
 
 \item{min_degree}{The least that the column of a term adds to for the
-term to be kept. Default 2.}
+term to be kept, one whole number. Default 2.}
 
-\item{clusters}{\code{"auto"} (default) or the number of clusters.}
+\item{clusters}{\code{"auto"} (default) or the number of clusters, one whole
+number from 1 to the number of terms kept.}
 
 \item{k_max}{The most clusters \code{"auto"} gives. Default 5.}
 
-\item{linkage}{The linkage of \code{\link[stats:hclust]{stats::hclust()}}. Default \code{"average"}.}
+\item{linkage}{The linkage of \code{\link[stats:hclust]{stats::hclust()}}: \code{"average"} (default),
+\code{"ward.D"}, \code{"ward.D2"}, \code{"single"}, \code{"complete"}, \code{"mcquitty"},
+\code{"median"} or \code{"centroid"}.}
 
 \item{coordinates}{\code{"principal"}, \code{"standard"} or \code{NULL} (default):
 standard for \code{"CA"} and principal for \code{"MCA"}, as in bibliometrix.
@@ -63,7 +69,7 @@ to the English stop words. Default \code{NULL}.}
 of the column of \code{field}; for instance one written by
 \code{\link[=extract_keywords]{extract_keywords()}}. Default \code{NULL}.}
 
-\item{sep}{The separator inside a field. Default \code{";"}.}
+\item{sep}{The separator between the values of one cell. Default \code{";"}.}
 
 \item{span}{The years to describe: the first and the last, such as
 \code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
@@ -76,40 +82,56 @@ on those papers alone. Default \code{NULL}: every paper.}
 general to say anything. A character vector, or a data frame or file
 whose first column holds them. Only a whole value is left out, never
 part of one; capitals and spacing are overlooked. The data is not
-changed, and a message counts what was left out. Default \code{NULL}:
-nothing.}
+changed, and a message counts what was left out and names the values not
+found. Default \code{NULL}: nothing.}
 }
 \value{
-A \code{scientometrics_result}, a list of data frames:
+A \code{scientometrics_result}. \code{\link[=get_results]{get_results()}} gives its tables by
+name, each a data frame:
 \itemize{
-\item \code{term_map}, one row per term kept: \code{term}, \code{papers} (papers with it),
+\item \code{get_results(x, "term_map")} (also \code{as.data.frame(x)}): one row per
+term kept, most written first: \code{term}, \code{papers} (papers with it),
 \code{occurrences} (times written), \code{dim1}, \code{dim2}, \code{contribution} (its
 share of the inertia of the two dimensions; \code{NA} for \code{"MDS"}) and
 \code{cluster}.
-\item \code{dimensions}, one row per dimension: \code{dimension}, \code{eigenvalue},
-\code{percent}, \code{cumulative_percent} and, for \code{"CA"} and \code{"MCA"},
-\code{benzecri_eigenvalue} and \code{benzecri_percent}. For \code{"MDS"}, the
-eigenvalues of \code{\link[stats:cmdscale]{stats::cmdscale()}} above 0, \code{percent} their share of
-the sum of those.
-\item \code{clusters}, one row per cluster: \code{cluster}, \code{terms}, \code{dim1} and \code{dim2}
-(the centre) and \code{top_terms} (the three terms with most papers).
-\item \code{documents} (not for \code{"MDS"}), one row per paper on the map: \code{paper}
-(the \code{SR} of the paper, or its row), \code{row}, \code{dim1}, \code{dim2},
-\code{contribution}, \code{cited} (\code{TC}, \code{NA} without it) and \code{cluster}.
-\item \code{contributing} and \code{cited} (not for \code{"MDS"}), the papers named in each
-cluster: \code{cluster}, \code{rank} and the columns of \code{documents}.
-\item \code{dendrogram}, one row per merge of the tree: \code{step}, \code{left}, \code{right}
-(a term, or \code{"step k"} for the group made at step k), \code{height} and
-\code{clusters} (the clusters after the merge).
+\item \code{get_results(x, "dimensions")}: one row per dimension: \code{dimension},
+\code{eigenvalue}, \code{percent}, \code{cumulative_percent} and, for \code{"CA"} and
+\code{"MCA"}, \code{benzecri_eigenvalue} and \code{benzecri_percent}. For \code{"MDS"},
+the eigenvalues of \code{\link[stats:cmdscale]{stats::cmdscale()}} above 0, \code{percent} their share
+of the sum of those.
+\item \code{get_results(x, "clusters")}: one row per cluster: \code{cluster},
+\code{terms}, \code{dim1} and \code{dim2} (the centre) and \code{top_terms} (the three
+terms with most papers).
+\item \code{get_results(x, "documents")} (not for \code{"MDS"}): one row per paper on
+the map: \code{paper} (the \code{SR} of the paper, or its row), \code{row}, \code{dim1},
+\code{dim2}, \code{contribution}, \code{cited} (\code{TC}, \code{NA} without it) and
+\code{cluster}.
+\item \code{get_results(x, "contributing")} and \code{get_results(x, "cited")} (not
+for \code{"MDS"}; \code{"cited"} only with \code{TC}): the papers named in each
+cluster: \code{cluster}, \code{rank} and the columns of \code{"documents"}.
+\item \code{get_results(x, "dendrogram")}: one row per merge of the tree: \code{step},
+\code{left}, \code{right} (a term, or \code{"step k"} for the group made at step k),
+\code{height} and \code{clusters} (the clusters after the merge).
 }
+
+\code{plot(x)} draws the map; \code{plot(x, type = "dendrogram")} the tree.
+Raises \code{scientometrics_bad_input} for a bad \code{data} or argument, a
+missing column, \code{ngrams}, \code{stemming} or \code{stop_words} given for
+keywords, more clusters than terms, and fewer than three terms or three
+papers left; \code{scientometrics_missing_package} for \code{stemming = TRUE}
+without SnowballC. A \code{method} or \code{field} that is not one of the names is
+refused by \code{\link[=match.arg]{match.arg()}}.
 }
 \description{
-Places the terms of a field on a plane, so that terms written in the same
-papers stand together and terms that are rarely written together stand
-apart, and groups the terms of the plane into clusters: the conceptual
-structure map of bibliometrix (\code{conceptualStructure()}). The papers are
-placed on the same plane, and the papers that do most to set its
-dimensions, and the most cited, are named for each cluster.
+\code{conceptual_structure()} places the terms of a field (keywords, keywords
+plus, or the words of titles or abstracts) on a plane, so that terms
+written in the same papers stand together and terms rarely written
+together stand apart, and groups the terms of the plane into clusters. It
+answers which groups of concepts make up a field. This is the conceptual
+structure map of \code{bibliometrix::conceptualStructure()} (Aria &
+Cuccurullo, 2017; Cuccurullo et al., 2016). The papers are placed on the
+same plane, and for each cluster the papers that do most to set its
+dimensions, and the most cited, are named.
 }
 \details{
 \strong{The table.} Each paper is a row and each term a column. A term is
@@ -117,49 +139,58 @@ kept when its column adds to at least \code{min_degree}: for \code{"MCA"}, or wi
 \code{binary = TRUE}, the papers that have it; otherwise the times it is
 written, a term written twice in one paper counting twice (as in
 bibliometrix). Papers without a kept term are left out, and the message
-says how many.
+says how many. For \code{"MCA"}, a term in every paper kept separates none and
+is left out too.
 
 \strong{The plane.}
 \itemize{
 \item \code{"CA"}, correspondence analysis of the table of papers by terms: the
-singular value decomposition of its standardised residuals (Greenacre,
-2017). The coordinates are the same as those of \code{ca::ca()} and
-\code{FactoMineR::CA()} up to the sign of a dimension.
+singular value decomposition of its standardised residuals,
+\verb{(p_ij - r_i c_j) / sqrt(r_i c_j)}, with \code{p_ij} the share of the table in
+a cell and \code{r_i}, \code{c_j} the shares of its row and column (Greenacre,
+2017). The eigenvalues add to the total inertia, the chi-square of the
+table over its total. The coordinates are the same as those of
+\code{ca::ca()} and \code{FactoMineR::CA()} up to the sign of a dimension.
 \item \code{"MCA"} (default, as in bibliometrix), multiple correspondence analysis:
 each term a variable with two categories, present and absent, and the
-term placed at its category "present" (Le Roux and Rouanet, 2010). The
-same numbers as \code{ca::mjca(lambda = "indicator")}, which bibliometrix
-uses.
-\item \code{"MDS"}, metric multidimensional scaling (\code{stats::cmdscale()}) of one
+term placed at its category "present" (Le Roux & Rouanet, 2010). The
+eigenvalues add to 1. The same numbers as
+\code{ca::mjca(lambda = "indicator")}, which bibliometrix uses.
+\item \code{"MDS"}, metric multidimensional scaling (\code{\link[stats:cmdscale]{stats::cmdscale()}}) of one
 minus the association strength of each pair of terms, the papers they
-share over the product of their papers (van Eck and Waltman, 2009).
+share over the product of their papers (van Eck & Waltman, 2009).
 No paper is placed and no paper table is made.
 }
 
 \code{coordinates} says how the terms and papers are scaled. bibliometrix
 draws \code{"CA"} in standard coordinates, which spread the rare terms far
-from the centre, and \code{"MCA"} in principal coordinates, the distances of
-the analysis; \code{NULL} (default) does the same. Give \code{"principal"} or
+from the centre, and \code{"MCA"} in principal coordinates (standard ones
+times the singular value of the dimension), the distances of the
+analysis; \code{NULL} (default) does the same. Give \code{"principal"} or
 \code{"standard"} to choose. The variance of a dimension is its share of the
 inertia (\code{percent}); for \code{"MCA"} the shares understate the dimensions,
-and Benzecri's correction (\code{benzecri_percent}) is the one commonly read
-(Benzecri, 1979). bibliometrix labels the axes of \code{"CA"} with the
-corrected shares too, a correction meant for \code{"MCA"}: here the map of
-\code{"CA"} is labelled with \code{percent}.
+and Benzecri's correction is the one commonly read (Benzecri, 1979): with
+\code{Q} the number of dimensions, an eigenvalue \code{e} above \code{1 / Q} becomes
+\code{(Q / (Q - 1))^2 (e - 1 / Q)^2}, and one below becomes 0
+(\code{benzecri_eigenvalue}, \code{benzecri_percent}). bibliometrix labels the axes
+of \code{"CA"} with the corrected shares too, a correction meant for \code{"MCA"}:
+here the map of \code{"CA"} is labelled with \code{percent}.
 
 \strong{The clusters.} The terms are clustered on their two coordinates by
-hierarchical clustering (\code{stats::hclust()}, \code{linkage = "average"} as in
+hierarchical clustering (\code{\link[stats:hclust]{stats::hclust()}}, \code{linkage = "average"} as in
 bibliometrix). With \code{clusters = "auto"} the tree is cut below the merge
 after which the merge heights jump the most, into at most \code{k_max}
 clusters: bibliometrix's rule. A number gives that many clusters
 (bibliometrix caps it at \code{k_max} without saying so; here it is used as
-given). The tree is in \code{x$dendrogram}.
+given). The tree is in the table \code{"dendrogram"}.
 
 \strong{The papers.} A paper's contribution is the share of the inertia of the
-first two dimensions it accounts for (each dimension adds to 1, so the
-contributions add to 2). A paper belongs to the cluster with the nearest
-centre on the plane. For each cluster, the \code{top_documents} papers with
-the largest contribution and the most cited are named.
+first two dimensions it accounts for, its mass times its squared standard
+coordinate summed over the two (each dimension adds to 1, so the
+contributions of all the papers add to 2). A paper belongs to the cluster
+with the nearest centre on the plane. For each cluster, the
+\code{top_documents} papers with the largest contribution and the most cited
+are named.
 
 \strong{Titles and abstracts.} Their terms are every stretch of exactly
 \code{ngrams} words, read as \code{\link[=extract_keywords]{extract_keywords()}} reads them with
@@ -170,21 +201,13 @@ are not the same. \code{stemming = TRUE} writes every word as its Porter stem
 (SnowballC).
 
 \strong{Limits.} The map shows two dimensions, which often hold a small part
-of the inertia; read \code{x$dimensions} with it. The clusters depend on the
-rule that cuts the tree, and on the terms kept: try another \code{min_degree}.
-A keyword is read as it is written, except that spellings differing
-only in capitals are one keyword, shown as most papers write it (as
-\code{\link[=frequencies]{frequencies()}} counts them; data all in capitals is read as it is).
+of the inertia; read the table \code{"dimensions"} with it. The clusters
+depend on the rule that cuts the tree, and on the terms kept: try another
+\code{min_degree}. A keyword is read as it is written, except that spellings
+differing only in capitals are one keyword, shown as most papers write it
+(as \code{\link[=frequencies]{frequencies()}} counts them; data all in capitals is read as it is).
 Clean the keywords first (\code{\link[=clean_keywords]{clean_keywords()}}).
 }
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad \code{data} or argument, a missing
-column, \code{ngrams} or \code{stemming} given for keywords, and fewer than three
-terms or three papers left; \code{scientometrics_missing_package} for
-\code{stemming = TRUE} without SnowballC.
-}
-
 \examples{
 papers <- data.frame(
   DE = c("MOOCS; DROPOUT; LEARNING ANALYTICS", "MOOCS; DROPOUT", "MOOCS; ENGAGEMENT; DROPOUT",
@@ -196,9 +219,11 @@ papers <- data.frame(
 )
 map <- conceptual_structure(papers, method = "CA", clusters = 2)
 map
-map$dimensions
-map$contributing
+get_results(map, "dimensions")
+get_results(map, "contributing")
 plot(map)
+plot(map, type = "dendrogram")
+conceptual_structure(papers, method = "MCA", clusters = 2)
 }
 \references{
 Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
@@ -206,12 +231,13 @@ comprehensive science mapping analysis. \emph{Journal of Informetrics},
 11(4), 959-975. \doi{10.1016/j.joi.2017.08.007}
 
 Benzecri, J.-P. (1979). Sur le calcul des taux d'inertie dans l'analyse
-d'un questionnaire. \emph{Les Cahiers de l'Analyse des Donnees}, 4(3),
-377-378.
+d'un questionnaire, addendum et erratum a [BIN. MULT.]. \emph{Les Cahiers
+de l'Analyse des Donnees}, 4(3), 377-378.
+\url{https://www.numdam.org/item/CAD_1979__4_3_377_0/}
 
 Cuccurullo, C., Aria, M., & Sarto, F. (2016). Foundations and trends in
 performance management. A twenty-five years bibliometric analysis in
-business and public administration domains. \emph{Scientometrics}, 108,
+business and public administration domains. \emph{Scientometrics}, 108(2),
 595-611. \doi{10.1007/s11192-016-1948-8}
 
 Greenacre, M. (2017). \emph{Correspondence analysis in practice} (3rd ed.).
@@ -226,5 +252,7 @@ the American Society for Information Science and Technology}, 60(8),
 1635-1651. \doi{10.1002/asi.21075}
 }
 \seealso{
-\code{\link[=extract_keywords]{extract_keywords()}}, \code{\link[=network_of]{network_of()}}, \code{\link[=clean_keywords]{clean_keywords()}}
+\code{\link[=thematic_map]{thematic_map()}} for themes from the keyword network,
+\code{\link[=extract_keywords]{extract_keywords()}} for terms of titles and abstracts, \code{\link[=network_of]{network_of()}},
+\code{\link[=clean_keywords]{clean_keywords()}}.
 }

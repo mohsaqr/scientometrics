@@ -2,7 +2,7 @@
 % Please edit documentation in R/analyse_networks.R
 \name{print.scientometrics_network}
 \alias{print.scientometrics_network}
-\title{Print a network}
+\title{Print how a network was built and its leading nodes}
 \usage{
 \method{print}{scientometrics_network}(x, n = 10, ...)
 }
@@ -14,13 +14,15 @@
 \item{...}{Unused.}
 }
 \value{
-\code{x}, invisibly.
+\code{x}, invisibly, unchanged. Called for what it writes to the
+console.
 }
 \description{
-A network built by \code{\link[=analyse_networks]{analyse_networks()}} prints how it was built and its
-nodes with most links. Its tables, each a data frame, are given by
-\code{\link[=get_results]{get_results()}}: \code{get_results(x, "measures")}, \code{"nodes"}, \code{"edges"},
-\code{"properties"} and \code{"construction"}.
+\code{print()} on a network built by \code{\link[=analyse_networks]{analyse_networks()}} writes its title
+(the nodes, the link and their numbers), each decision that built it, in
+words, and the \code{n} nodes ranked first by the first centrality computed.
+The tables themselves, each a data frame, are given by \code{\link[=get_results]{get_results()}}:
+\code{"measures"}, \code{"nodes"}, \code{"edges"}, \code{"properties"} and \code{"construction"}.
 }
 \examples{
 papers <- data.frame(
@@ -29,8 +31,10 @@ papers <- data.frame(
 )
 if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("cograph", quietly = TRUE)) {
   authors <- analyse_networks(papers, network = "authors")
-  authors
+  print(authors, n = 2)
   get_results(authors, "measures")
-  get_results(authors, "edges")
 }
+}
+\seealso{
+\code{\link[=analyse_networks]{analyse_networks()}}, \code{\link[=get_results]{get_results()}}, \code{\link[=plot_network]{plot_network()}}
 }

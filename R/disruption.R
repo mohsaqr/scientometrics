@@ -109,75 +109,80 @@
   invisible(data)
 }
 
-#' Disruption of the papers of a corpus
+#' Measure whether later papers cite a paper in place of the works it cites
 #'
 #' @description
-#' For each paper, whether the papers that later cite it cite it in place of
-#' the works it cites (it disrupted them: `disruption` near 1) or together
-#' with them (it consolidated them: near -1). This is the CD index of Funk
-#' and Owen-Smith (2017) with unit weights, which Wu, Wang and Evans (2019)
-#' called D, counted inside the corpus.
+#' `disruption_index()` gives each paper of a corpus a disruption score from
+#' -1 to 1. It asks whether the papers that later cite a paper cite it in
+#' place of the works it cites (the paper disrupted them: near 1) or
+#' together with them (it consolidated them: near -1). The citers, the paper
+#' and its references are all read from the corpus, so the score is local
+#' to the corpus. A table by year gives the mean and median score of each
+#' year.
 #'
 #' @details
-#' For a focal paper of year `t`, the citers are the papers of the corpus of
-#' years `t + 1` to `t + window`. Of them, `n_i` cite the focal paper and
-#' none of its references, `n_j` cite the focal paper and at least one of
-#' its references, and `n_k` cite at least one of its references and not
-#' the focal paper.
+#' The score is the CD index of Funk and Owen-Smith (2017) with unit
+#' weights, which Wu, Wang and Evans (2019) called D. For a focal paper of
+#' year `t`, the citers are the papers of the corpus of years `t + 1` to
+#' `t + window`. Of them, `n_i` cite the focal paper and none of its
+#' references, `n_j` cite the focal paper and at least one of its
+#' references, and `n_k` cite at least one of its references and not the
+#' focal paper.
 #'
 #' * `disruption` = `(n_i - n_j) / (n_i + n_j + n_k)`, the CD index (DI1).
 #' * `disruption_nok` = `(n_i - n_j) / (n_i + n_j)`: the variant without
-#'   `n_k` (Wu and Yan 2019; DI1nok in Bornmann et al. 2020). `n_k` is
-#'   often so large that `disruption` is near 0 for most papers.
+#'   `n_k` (Wu & Yan, 2019; DI1nok in Bornmann et al., 2020). `n_k` is often
+#'   so large that `disruption` is near 0 for most papers.
 #' * `disruption_shared`: a threshold variant of D, where a citer counts as
 #'   citing the focal paper's references only when it cites at least
 #'   `shared` of them, in one of two readings (`shared_variant`):
 #'   - `"threshold"` (default, kept for compatibility): a local, symmetric
-#'     measure that applies the threshold to every term alike. A citer of
-#'     the focal paper sharing fewer than `shared` references counts in
-#'     `n_i`; a citer of the references only counts in `n_k` when it shares
-#'     at least `shared` of them. It is not DI5 as published.
-#'   - `"crossdi"`: DIl as the sources describe it (Bornmann et al. 2020,
+#'     measure that applies the threshold to every term alike. A citer of the
+#'     focal paper sharing fewer than `shared` references counts in `n_i`; a
+#'     citer of the references only counts in `n_k` when it shares at least
+#'     `shared` of them. It is not DI5 as published.
+#'   - `"crossdi"`: DIl as the sources describe it (Bornmann et al., 2020,
 #'     published text and Fig. 1 of the author version, consider the focal
-#'     citers that meet the coupling threshold; Leibel and Bornmann 2024
-#'     describe the weakly coupled ones as excluded): \eqn{(N_F - N_B^{(l)}) / (N_F + N_B^{(l)} + N_R)}, as the
-#'     CrossDI data set writes DI5 (Xu et al. 2025, equation 3): `n_i` and
-#'     `n_k` as in `disruption`, `n_j` only the citers sharing at least
-#'     `shared` references; a citer of the focal paper sharing from 1 to
-#'     `shared - 1` is left out of every term.
+#'     citers that meet the coupling threshold; Leibel & Bornmann, 2024,
+#'     describe the weakly coupled ones as excluded):
+#'     \eqn{(N_F - N_B^{(l)}) / (N_F + N_B^{(l)} + N_R)}, as the CrossDI
+#'     data set writes DI5 (Xu et al., 2025, equation 3): `n_i` and `n_k` as
+#'     in `disruption`, `n_j` only the citers sharing at least `shared`
+#'     references; a citer of the focal paper sharing from 1 to
+#'     `shared - 1` references is left out of every term.
 #'
-#'   With `shared = 1` both are `disruption`. On a paper with citers of the
-#'   focal paper F (2000) I (cites F alone), J1 (F and A) and J2 (F, A and
-#'   B), and K1 (A) and K2 (A and B), `shared = 2` gives 0.25 under
-#'   `"threshold"`, `(2 - 1) / (2 + 1 + 1)`, and 0 under `"crossdi"`,
-#'   `(1 - 1) / (1 + 1 + 2)`.
+#'   With `shared = 1` both are `disruption`. On a paper F (2000) with citers
+#'   I (cites F alone), J1 (F and A) and J2 (F, A and B), and K1 (A) and K2
+#'   (A and B), `shared = 2` gives 0.25 under `"threshold"`,
+#'   `(2 - 1) / (2 + 1 + 1)`, and 0 under `"crossdi"`, `(1 - 1) / (1 + 1 + 2)`.
 #'
 #' Each ratio is `NA` when its own denominator is 0: a paper with no citer
 #' of either kind (`n_i + n_j + n_k = 0`) has no `disruption`, a paper with
 #' no citer of its own (`n_i + n_j = 0`) no `disruption_nok`, even when
 #' citers of its references (`n_k > 0`) give it a `disruption` of 0; and
 #' `disruption_shared` is `NA` when none of its terms has a citer. All three
-#' are `NA` for a paper under the `min_references` or `min_citations`
-#' floor (below).
+#' are `NA` for a paper under the `min_references` or `min_citations` floor
+#' (below).
 #'
 #' The citation graph is that of Funk and Owen-Smith: a reference that
-#' [match_references()] matches to one paper of the data (`by`) is a citation
-#' of that paper (a reference matching several papers equally well names one
-#' of them, not all: it is read as a work outside the data), whether the paper is the focal paper or one of its
-#' references; any other reference is a citation of a work outside the
-#' data, known by its key ([reference_table()], `identity`). A reference in
-#' another spelling of a work that is matched to one paper (the same key) is
-#' a citation of that paper too, so the graph does not depend on which
-#' spelling a paper wrote first; a spelling that states a DOI other than the
-#' paper's stays a work outside the data, even in a paper whose other
-#' spelling of that key is matched; a key whose spellings are matched to
-#' several papers is a citation of a paper only where the reference itself
-#' is matched. A paper of the data cited only in spellings the matching
-#' misses is counted apart from it. A citer of the same year as the focal
-#' paper is not counted: with years alone, which came first cannot be told.
-#' Funk's `cdindex` does the same when its times are years (it counts only
-#' citers stamped later than the focal paper). Years must be whole numbers;
-#' an infinite or fractional year is refused.
+#' [match_references()] matches to one paper of the data (`by`) is a
+#' citation of that paper, whether the paper is the focal paper or one of
+#' its references. A reference matching several papers equally well names
+#' one of them, not all: it is read as a work outside the data. Any other
+#' reference is a citation of a work outside the data, known by its key
+#' ([reference_table()], `identity`). A reference in another spelling of a
+#' work that is matched to one paper (the same key) is a citation of that
+#' paper too, so the graph does not depend on which spelling a paper wrote
+#' first; a spelling that states a DOI other than the paper's stays a work
+#' outside the data, even in a paper whose other spelling of that key is
+#' matched; a key whose spellings are matched to several papers is a
+#' citation of a paper only where the reference itself is matched. A paper
+#' of the data cited only in spellings the matching misses is counted apart
+#' from it. A citer of the same year as the focal paper is not counted: with
+#' years alone, which came first cannot be told. Funk's `cdindex` does the
+#' same when its times are years (it counts only citers stamped later than
+#' the focal paper). Years must be whole numbers; an infinite or fractional
+#' year is refused.
 #'
 #' Choices that change the values, stated rather than hidden:
 #' * A paper without references has no `disruption` (`NA`), not 1: Holst
@@ -190,8 +195,8 @@
 #'   of its references, and the paper a consolidator.
 #' * A paper cited by fewer than `min_citations` papers in the window, or
 #'   holding fewer than `min_references` cited works, has no `disruption`:
-#'   with no citer of the paper the formula gives 0 when its references
-#'   have citers, which says nothing. Leibel and Bornmann (2024) report that
+#'   with no citer of the paper the formula gives 0 when its references have
+#'   citers, which says nothing. Leibel and Bornmann (2024) report that
 #'   studies now use at least 10 citations and 10 references.
 #' * Only citers inside the corpus are seen. A corpus of a few journals sees
 #'   only the citers published in them: citers in other journals are missing
@@ -201,75 +206,71 @@
 #' * A year between the first and the last of the data that has no paper
 #'   holding references (Scopus has such gaps), or no paper at all, gives no
 #'   citers: the papers of the years before it have fewer citers in view.
-#'   Such years are named in a message, and `x$years` shows
+#'   Such years are named in a message, and the `years` table shows
 #'   `with_references` for every year with papers. A year with no paper is
 #'   read as a gap in the data, not as a year in which the field published
 #'   nothing.
 #' * `window_complete` is `FALSE` for a paper whose window runs past the
-#'   last year of the corpus or holds such a year: fewer citers can be
-#'   seen. The figure leaves such years out.
+#'   last year of the corpus or holds such a year: fewer citers can be seen.
+#'   The figure leaves such years out.
 #'
 #' @inheritParams match_references
 #' @param window How many years after a paper its citers are counted: one
-#'   whole number. Default 5 (CD5, as Park et al. 2023).
+#'   whole number, 1 or more. Default 5 (CD5, as Park et al., 2023). A
+#'   longer window sees more citers and leaves fewer recent papers with a
+#'   complete window.
 #' @param shared The fewest references of the focal paper a citer must also
-#'   cite to count as citing them, for `disruption_shared`. Default 5 (DI5
-#'   with `shared_variant = "crossdi"`).
+#'   cite to count as citing them, for `disruption_shared`: one whole
+#'   number, 1 or more. Default 5 (DI5 with `shared_variant = "crossdi"`).
+#'   It changes only `disruption_shared`.
 #' @param min_citations The fewest papers citing a paper in the window for
-#'   it to be given a disruption: 0 or more. Default 1.
+#'   it to be given a disruption: one whole number, 0 or more. Default 1.
 #' @param min_references The fewest distinct works a paper must cite for it
-#'   to be given a disruption: 1 or more. Default 1.
-#' @param identity How a cited work is known: `"work"` (default) or
-#'   `"text"`; see [reference_table()].
-#' @param cores How many processes count the papers. Default 1.
+#'   to be given a disruption: one whole number, 1 or more. Default 1.
+#' @param identity How a cited work outside the data is known: `"work"`
+#'   (default), a key of its first author, year and first page, or
+#'   `"text"`, the whole reference; see [reference_table()].
+#' @param cores How many processes read the references and count the papers:
+#'   one whole number. Default 1. The result does not depend on it.
 #' @param shared_variant Which DIl `disruption_shared` is: `"threshold"`
 #'   (default), the threshold applied to every term, or `"crossdi"`, the
 #'   CrossDI formula. See Details.
 #'
-#' @return A `scientometrics_result`, a list of two data frames.
+#' @return A `scientometrics_result` with two tables, each read with
+#'   [get_results()]:
 #'
-#'   `x$disruption`: one row per paper with a year, in the order of the
-#'   data.
-#'   * `paper`: its identifier (`id`).
-#'   * `year`: its publication year.
-#'   * `references`: the distinct works it cites (a reference to itself left
-#'     out).
-#'   * `citations`: the papers of the corpus citing it in the window
-#'     (`n_i + n_j`).
-#'   * `n_i`: citers of the paper that cite none of its references.
-#'   * `n_j`: citers of the paper that cite at least one of its references.
-#'   * `n_k`: papers of the window that cite at least one of its references
-#'     and not the paper.
-#'   * `disruption`: `(n_i - n_j) / (n_i + n_j + n_k)`, from -1 to 1; `NA`
-#'     for a paper with fewer than `min_references` references or
-#'     `min_citations` citations, or with no citer of either kind.
-#'   * `disruption_nok`: `(n_i - n_j) / (n_i + n_j)`, from -1 to 1; `NA`
-#'     under the floors as `disruption`, and when the paper has no citer
-#'     (`n_i + n_j = 0`).
-#'   * `disruption_shared`: DIl, a citer counting as citing the references
-#'     only when it cites at least `shared` of them (`shared_variant`); `NA`
-#'     under the floors and when its denominator is 0.
-#'   * `window_complete`: `TRUE` when every year of the window is in the
-#'     data and holds papers with references.
-#'
-#'   `x$years`: one row per year.
-#'   * `year`, `papers` (papers of the year), `with_references` (of them,
-#'     papers holding references), `scored` (papers with a `disruption`).
-#'   * `mean_disruption`, `median_disruption`: of the scored papers.
-#'   * `percent_disruptive`, `percent_consolidating`: percent of the scored
-#'     papers with `disruption` above 0 and below 0.
-#'   * `mean_disruption_nok`: mean of `disruption_nok`.
-#'   * `window_complete`: as in `x$disruption`.
+#'   * `get_results(x, "disruption")` (the main table): one row per paper
+#'     with a year, in the order of the data. `paper` (its identifier, see
+#'     `id`), `year`, `references` (the distinct works it cites, a reference
+#'     to itself left out), `citations` (the papers of the corpus citing it
+#'     in the window, `n_i + n_j`), `n_i` (citers of the paper that cite none
+#'     of its references), `n_j` (citers of the paper that cite at least one
+#'     of its references), `n_k` (papers of the window that cite at least one
+#'     of its references and not the paper), `disruption`
+#'     (`(n_i - n_j) / (n_i + n_j + n_k)`, from -1 to 1), `disruption_nok`
+#'     (`(n_i - n_j) / (n_i + n_j)`, from -1 to 1), `disruption_shared` (DIl,
+#'     see `shared_variant`) and `window_complete` (`TRUE` when every year of
+#'     the window is in the data and holds papers with references). The three
+#'     scores are `NA` under the floors `min_references` and `min_citations`
+#'     and when their own denominator is 0.
+#'   * `get_results(x, "years")`: one row per year with papers. `year`,
+#'     `papers`, `with_references` (of them, papers holding references),
+#'     `scored` (papers with a `disruption`), `mean_disruption` and
+#'     `median_disruption` (of the scored papers), `percent_disruptive` and
+#'     `percent_consolidating` (percent of the scored papers with
+#'     `disruption` above 0 and below 0), `mean_disruption_nok` and
+#'     `window_complete` (`TRUE` when every paper of the year has a complete
+#'     window).
 #'
 #'   `plot(x)` draws the mean and the median by year, for the years whose
 #'   window is complete.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad argument (`shared_variant`
-#' included), when the data has no `references` or `year` column, when a
-#' year is not a whole number (infinite or fractional), when no paper has
-#' both, or when the
-#' identifiers of the papers are missing or repeated.
+#'   Raises `scientometrics_bad_input` for a bad argument (`window`,
+#'   `shared`, `min_citations`, `min_references`, `cores`, `by`, `identity`,
+#'   `shared_variant`, `sep`, `span`); when the data has no `references` or
+#'   `year` column; when a year is not a whole number (infinite or
+#'   fractional); when no paper has both; when no reference names a cited
+#'   work; or when the identifiers of the papers are missing or repeated.
 #'
 #' @section Known limits:
 #' The graph inherits the limits of [match_references()] and of the reading
@@ -311,9 +312,9 @@
 #' citations: New measures of the disruption of academic papers. *arXiv*.
 #' \doi{10.48550/arXiv.1905.03461}
 #'
-#' Xu et al. (2025). The CrossDI data set of disruption indices (DI5:
-#' equation 3). *Scientific Data*, 12, 1974.
-#' \doi{10.1038/s41597-025-06232-w}
+#' Xu, S., Wang, C., An, X., & Liu, J. (2025). CrossDI: A comprehensive
+#' dataset crossing three databases for calculating disruption index.
+#' *Scientific Data*, 12, 1974. \doi{10.1038/s41597-025-06232-w}
 #'
 #' @examples
 #' # Paper F (2000) cites A. Two later papers cite F alone (n_i = 2), one
@@ -328,9 +329,10 @@
 #'   references = c(a_ref, f_ref, f_ref, paste(f_ref, a_ref, sep = "; "), a_ref)
 #' )
 #' result <- disruption_index(papers, shared = 1)
-#' result$disruption
-#' result$years
-#' @seealso [match_references()], [reference_table()]
+#' get_results(result, "disruption")
+#' get_results(result, "years")
+#' @seealso [novelty_index()] for unusual combinations of cited sources;
+#'   [match_references()] and [reference_table()] for the citation graph.
 #' @section Status:
 #' **Experimental.** Under review: its arguments, columns and results may
 #'   change without notice. Do not rely on it in published work yet.

@@ -551,3 +551,48 @@ test_that("a sheet with no pairs is written, with every column", {
   expect_message(review_sheet(none, file), "0 pair")
   expect_identical(nrow(.kr_read_csv(file)), 0L)
 })
+
+test_that("summary() of the suggested merges counts by hand, and its counts add up", {
+  merges <- suggest_merges(review_papers(), meaning = FALSE)
+  counted <- summary(merges)
+  # Hand-read: BEHAVIOR/BEHAVIOUR CHANGE and MEDIATION/MEDITATION by spelling, DATA ANALYSIS by word order,
+  # RNN by acronym, SOCIAL NETWORKING by word ending; none asked yet.
+  expect_identical(counted$found_by, c("acronym", "spelling", "word ending", "word order"))
+  expect_equal(counted$pairs, c(1, 2, 1, 1))
+  expect_equal(counted$not_asked, counted$pairs)
+  # Invariant: the five counts add to the pairs of each row, and the rows to the pairs of the result.
+  expect_equal(counted$same + counted$different + counted$unsure + counted$failed + counted$not_asked, counted$pairs)
+  expect_equal(sum(counted$pairs), nrow(as.data.frame(merges)))
+  expect_equal(nrow(summary(head(merges, 0))), 0L)
+  # print() says how many pairs and how they were found, and returns its argument.
+  expect_output(shown <- print(merges), "5 possible merges in DE \\(spelling 2, word order 1, word ending 1")
+  expect_identical(shown, merges)
+})
+
+test_that("review_report() reads a checked .csv sheet counted by hand, in any row order", {
+  merges <- suggest_merges(review_papers(), meaning = FALSE)
+  expect_error(review_sheet(as.data.frame(merges), tempfile(fileext = ".csv")), class = "scientometrics_bad_input")
+  file <- tempfile(fileext = ".csv")
+  expect_message(review_sheet(merges, file), "5 pair\\(s\\) to check \\(0 of them blind\\)")
+  sheet <- utils::read.csv(file, fileEncoding = "UTF-8-BOM", stringsAsFactors = FALSE)
+  # Pairs 1 and 2 accepted, 3 rejected, 4 and 5 left: the AI was not asked, so every decision is check.
+  sheet$decision_2 <- ifelse(sheet$pair %in% c(1, 2), "accept", ifelse(sheet$pair == 3, "reject", NA))
+  utils::write.csv(sheet, file, row.names = FALSE, na = "")
+  report <- review_report(file)
+  counts <- summary(report)
+  expect_identical(counts$pairs, c("blind", "all"))
+  expect_equal(c(counts$total, counts$accept, counts$reject, counts$check), c(0, 5, 0, 2, 0, 1, 0, 2))
+  # Without the AI's answers there is no agreement to measure.
+  expect_true(all(is.na(counts$agreement)))
+  expect_identical(as.data.frame(report)$final, c("accept", "accept", "reject", "check", "check"))
+  replace <- as.data.frame(report, what = "replace")
+  expect_identical(replace$OLD, c("BEHAVIOUR CHANGE", "ANALYSIS OF DATA"))
+  expect_identical(replace$NEW, c("BEHAVIOR CHANGE", "DATA ANALYSIS"))
+  # Invariant: the rows of the sheet in another order give the same report.
+  turned <- tempfile(fileext = ".csv")
+  utils::write.csv(sheet[rev(seq_len(nrow(sheet))), ], turned, row.names = FALSE, na = "")
+  file.copy(sub("\\.csv$", "_ai.csv", file), sub("\\.csv$", "_ai.csv", turned))
+  expect_identical(as.data.frame(review_report(turned)), as.data.frame(report))
+  expect_identical(summary(review_report(turned)), counts)
+  expect_error(review_report(c(file, file)), class = "scientometrics_bad_input")
+})

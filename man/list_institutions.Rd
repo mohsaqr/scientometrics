@@ -2,48 +2,67 @@
 % Please edit documentation in R/institutions_clean.R
 \name{list_institutions}
 \alias{list_institutions}
-\title{What each address became}
+\title{List what each address became when its institution was read}
 \usage{
 list_institutions(data, affiliations = "addresses", sep = ";")
 }
 \arguments{
 \item{data}{A bibliography (\code{\link[=as_tidy]{as_tidy()}}, \code{\link[=read_data]{read_data()}}) or a
-bibliometrix data frame.}
+bibliometrix data frame, one row per paper.}
 
-\item{affiliations}{The column of addresses. Default \code{"addresses"}.}
+\item{affiliations}{The column of addresses. Default \code{"addresses"}; the
+bibliometrix tag \code{"C1"} is read too.}
 
 \item{sep}{The separator of the addresses of a paper. Default \code{";"}.}
 }
 \value{
-A data frame, one row per distinct address, most used first:
-\code{address}, \code{institution} (the part taken, in capitals), \code{rule}
-(\code{"university"}, \code{"college, academy or hospital"},
-\code{"institute or organisation"} or \code{"first part"}), \code{kept} (\code{FALSE} when
-the conservative default leaves it out), \code{reason} (why not, else \code{NA}),
-\code{papers} (papers with the address), \code{country} (the address's ending when
-it is a country) and \code{several_countries} (\code{TRUE} when addresses in more
-than one country give this institution name).
+A \code{data.frame} with one row per distinct address (as written,
+trimmed), the addresses in most papers first, then in the order of the
+alphabet: \code{address}; \code{institution}, the part taken, in capitals;
+\code{rule}, the kind that picked it (\code{"university"}, \code{"college, academy or hospital"}, \code{"institute or organisation"} or \code{"first part"}); \code{kept},
+\code{FALSE} when the default of \code{\link[=clean_institutions]{clean_institutions()}} leaves the part out;
+\code{reason}, why it is left out (\code{"a place"}, \code{"the bare word"}, \code{"a unit or a title"}), else \code{NA}; \code{papers}, the papers with the address;
+\code{country}, the last part of the address when it is a country, else \code{NA};
+and \code{several_countries}, \code{TRUE} when addresses in more than one country
+give this institution.
+
+Raises \code{scientometrics_bad_input} when \code{data} is not a data frame with
+papers, when \code{affiliations} is not in it, and for an \code{affiliations} or
+\code{sep} that is not one non-empty string.
 }
 \description{
-The record of how \code{\link[=clean_institutions]{clean_institutions()}} reads institutions from address
-text: one row per distinct address, the part taken as the institution,
-the rule that picked it, and whether and why it was left out. A name that
-addresses in several countries share is flagged: it may be two
-institutions with one name. Nothing is changed in the data.
+\code{list_institutions()} is the record of how \code{\link[=clean_institutions]{clean_institutions()}} reads
+institutions from address text: one row per distinct address, the part
+taken as its institution, the rule that picked it, and whether and why the
+part is left out. It answers the questions a reader of the cleaned
+institutions asks: where did this name come from, and which addresses gave
+none? Nothing in the data is changed.
 }
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{sep} or a missing
-column.
+\details{
+The part taken is the first part of the address of the strongest kind: a
+university, then a college, academy or hospital, then an institute or
+another organisation; with none of these, the first part longer than three
+letters (rule \code{"first part"}). A part is left out when it is a place, a
+bare word such as \code{UNIVERSITY}, or, unless a word marks it as a
+university, a unit or a title (\verb{Department of Medicine}). The country of
+an address is its last part when that is a country. An institution name
+written in addresses from more than one country is flagged: one name may
+be two institutions (\verb{Queen's University} in Canada and in the United
+Kingdom). A Web of Science list of authors in square brackets before an
+address is dropped first.
 }
-
 \examples{
 papers <- as_tidy(data.frame(addresses = c(
   paste("Department of Physics, Queen's University, Kingston, Canada",
         "Queen's University, Belfast, United Kingdom", sep = "; "),
-  "Department of Medicine, Springfield, United States")))
-list_institutions(papers)
+  "Department of Medicine, Springfield, United States",
+  "Queen's University, Belfast, United Kingdom")))
+found <- list_institutions(papers)
+found
+# The addresses that give no institution, and why.
+subset(found, !kept)
 }
 \seealso{
-\code{\link[=clean_institutions]{clean_institutions()}}, \code{\link[=extract_countries]{extract_countries()}}
+\code{\link[=clean_institutions]{clean_institutions()}}, which takes the institutions;
+\code{\link[=extract_countries]{extract_countries()}} for the countries of the addresses.
 }

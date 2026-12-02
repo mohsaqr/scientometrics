@@ -128,3 +128,89 @@ test_that("a cleaner reads its arguments where the user wrote them", {
 test_that("the comparison key of no keyword at all is no key", {
   expect_identical(.kw_key(character()), character())
 })
+
+# ---- added: as_tidy(), as_bibliometrix(), to_long(), to_wide(), filter_years() ------------------
+
+test_that("as_tidy() renames by the table, joins list-columns and numbers the rows, by hand", {
+  data <- data.frame(PY = c(2021, 2020), AU_ORIGINAL = c("X", "Y"), year = c(1, 2))
+  data$DE <- list(c("b", NA, "a"), character(0))
+  papers <- as_tidy(data)
+  # PY is `year`; the column already called year is the second `year`, so it is `year.1`.
+  expect_identical(names(papers), c("id", "year", "authors_original", "year.1", "keywords"))
+  expect_identical(papers$id, c("P00001", "P00002"))
+  # A list-column is joined with "; ", its missing values dropped; an empty cell is NA.
+  expect_identical(papers$keywords, c("b; a", NA))
+  # The id is wide enough for every row: 100,000 rows give six digits.
+  expect_identical(as_tidy(data.frame(x = seq_len(100000)))$id[100000], "P100000")
+})
+
+test_that("as_tidy() keeps every paper's values with its paper whatever the order of the rows", {
+  forward <- as_tidy(M)
+  backward <- as_tidy(M[3:1, ])
+  # The ids follow the rows; the values of each paper do not change.
+  expect_identical(backward$id, c("P00001", "P00002", "P00003"))
+  expect_identical(backward[setdiff(names(backward), "id")],
+                   `rownames<-`(forward[3:1, setdiff(names(forward), "id")], NULL))
+  expect_error(as_tidy(data.frame(id = c("a", NA), year = 1:2)), class = "scientometrics_bad_input")
+})
+
+test_that("as_bibliometrix() writes the fields in capitals with \";\" and goes back to the same paper", {
+  papers <- as_tidy(data.frame(authors = c("Saqr M; Lopez-Pernas S", "Tedre M"), keywords = c("learning analytics; MOOCs", NA),
+                               year = c(2023, 2024), stringsAsFactors = FALSE))
+  back <- as_bibliometrix(papers)
+  expect_identical(back$AU, c("SAQR M;LOPEZ-PERNAS S", "TEDRE M"))
+  expect_identical(back$DE, c("LEARNING ANALYTICS;MOOCS", NA))
+  # No label in the data: `SR` is the id, and the row names are `SR`.
+  expect_identical(back$SR, c("P00001", "P00002"))
+  expect_identical(rownames(back), c("P00001", "P00002"))
+  # There and back again: the same papers, in bibliometrix's capitals.
+  again <- as_tidy(back)
+  expect_identical(again$id, papers$id)
+  expect_identical(again$year, papers$year)
+  expect_identical(as_bibliometrix(again)$AU, back$AU)
+  expect_error(as_bibliometrix(data.frame()), class = "scientometrics_bad_input")
+  expect_error(as_bibliometrix(list(AU = "A")), class = "scientometrics_bad_input")
+})
+
+test_that("to_long() drops empty pieces and numbers the values that remain, by hand", {
+  papers <- as_tidy(data.frame(authors = c("A; ;B", NA, " C "), year = 1:3, stringsAsFactors = FALSE))
+  expect_identical(to_long(papers, what = "authors"),
+                   data.frame(id = c("P00001", "P00001", "P00003"), author = c("A", "B", "C"), position = c(1L, 2L, 1L)))
+  # Another separator.
+  piped <- as_tidy(data.frame(keywords = "x|y|z", year = 1, stringsAsFactors = FALSE))
+  expect_identical(to_long(piped, what = "keywords", sep = "|")$keyword, c("x", "y", "z"))
+})
+
+test_that("to_long() gives one row per value, and to_wide() of it changes nothing more", {
+  papers <- as_tidy(M)
+  long <- to_long(papers, what = "authors")
+  pieces <- strsplit(papers$authors, ";", fixed = TRUE)
+  expect_equal(nrow(long), sum(lengths(pieces)))
+  wide <- to_wide(papers, long, what = "authors")
+  expect_identical(to_wide(wide, to_long(wide, what = "authors"), what = "authors"), wide)
+  # The order of the rows of `long` does not matter: `position` orders the values.
+  expect_identical(to_wide(papers, long[rev(seq_len(nrow(long))), ], what = "authors"), wide)
+  # `position` decides the order within a paper.
+  swapped <- data.frame(id = c("P00001", "P00001"), author = c("X", "Y"), position = c(2L, 1L))
+  expect_identical(to_wide(papers, swapped, what = "authors")$authors, c("Y; X", NA, NA))
+  expect_error(to_wide(papers, "not a table", what = "authors"), class = "scientometrics_bad_input")
+  expect_error(to_long(papers, what = "authors", sep = NA_character_), class = "scientometrics_bad_input")
+})
+
+test_that("filter_years() reads years written as text, and leaves out a year in both lists", {
+  papers <- as_tidy(data.frame(journal = c("A", "B", "C"), year = c("2024", "2025", NA), stringsAsFactors = FALSE))
+  expect_identical(suppressMessages(filter_years(papers, include = 2024))$journal, "A")
+  expect_identical(suppressMessages(filter_years(papers, include = 2024:2025, exclude = 2025))$journal, "A")
+  expect_message(filter_years(papers, exclude = 2025), "2 of 3 papers kept \\(66.7%\\), 2024-2024; left out: 2025 \\(1\\)")
+  expect_error(filter_years(papers, include = 2024.5), class = "scientometrics_bad_input")
+  expect_error(filter_years(papers, exclude = NA_real_), class = "scientometrics_bad_input")
+})
+
+test_that("filter_years(): the papers of `include = y` and of `exclude = y` are all the papers, once", {
+  papers <- as_tidy(data.frame(journal = c("A", "B", "A", "A", "C"), year = c(2024, 2025, 2026, NA, 2024)))
+  kept <- suppressMessages(filter_years(papers, include = 2024:2025))
+  left <- suppressMessages(filter_years(papers, exclude = 2024:2025))
+  expect_identical(sort(c(kept$id, left$id)), papers$id)
+  # The ids are those of the data, not new ones.
+  expect_identical(kept$id, c("P00001", "P00002", "P00005"))
+})

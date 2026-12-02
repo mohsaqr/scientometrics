@@ -3,7 +3,7 @@
 \name{to_long}
 \alias{to_long}
 \alias{to_wide}
-\title{One row per value: the long form of a field}
+\title{Split a field of several values into one row per value, and join it back}
 \usage{
 to_long(
   data,
@@ -21,36 +21,50 @@ to_wide(
 )
 }
 \arguments{
-\item{data}{A bibliography (\code{\link[=as_tidy]{as_tidy()}}) or a bibliometrix data frame.}
+\item{data}{A bibliography (\code{\link[=as_tidy]{as_tidy()}}, \code{\link[=read_data]{read_data()}}) or a bibliometrix
+data frame.}
 
 \item{what}{The field: \code{"authors"} (default), \code{"keywords"},
-\code{"keywords_plus"}, \code{"institutions"}, \code{"countries"} or \code{"references"}.}
+\code{"keywords_plus"}, \code{"institutions"}, \code{"countries"} (the column
+\code{country}) or \code{"references"}.}
 
-\item{sep}{The separator of the values. Default \code{";"}.}
+\item{sep}{The separator of the values, one string. Default \code{";"}.}
 
-\item{long}{A long table as \code{to_long()} returns it: \code{id}, the value
-and \code{position}.}
+\item{long}{A data frame with \code{id} and the value column \code{to_long()} names
+for \code{what} (\code{author}, \code{keyword}, ...), and optionally \code{position}; most
+often the result of \code{to_long()}, edited.}
 }
 \value{
-\code{to_long()}: a data frame, one row per paper and value: \code{id},
-the value (\code{author}, \code{keyword}, \code{keyword_plus}, \code{institution}, \code{country}
-or \code{reference}) and \code{position} (its place in the paper's list). A paper
-without a value has no row. \code{to_wide()}: \code{data} with the field
-replaced by the values of \code{long}, in the order of \code{position}; a paper
-without rows in \code{long} gets \code{NA}.
+\code{to_long()}: a base \code{data.frame}, one row per paper and value,
+with \code{id}, the value (\code{author}, \code{keyword}, \code{keyword_plus},
+\code{institution}, \code{country} or \code{reference}, as text) and \code{position} (an
+integer, its place in the paper's list). A paper without a value has no
+row. \code{to_wide()}: \code{data}, tidy, one row per paper, with the field
+replaced by the values of \code{long}. Raises \code{scientometrics_bad_input} for
+a bad \code{data} or \code{sep}, a field \code{data} does not have, a \code{long} that is
+not a data frame with \code{id} and the value column, or an \code{id} of \code{long}
+that \code{data} does not have. A \code{what} outside the list is refused by
+\code{\link[=match.arg]{match.arg()}}, with an error of base R's class.
 }
 \description{
-\code{to_long()} splits a field of several values into one row per paper
-and value. \code{to_wide()} puts a long table back into a bibliography, so
-a field can be edited in the long form and returned.
+\code{to_long()} splits a field that holds several values in a cell (the
+authors, the keywords, the cited references of a paper) into one row per
+paper and value. \code{to_wide()} joins a long table back into the
+bibliography, so that a field can be counted, filtered or edited in the
+long form and returned to the papers.
 }
-\section{Errors}{
+\details{
+Each cell is cut at \code{sep} and each piece trimmed of white space; empty
+pieces and missing cells give no row, and \code{position} numbers the values
+that remain, from 1 in each paper. The cited references are cut where a
+reference begins, as the reference verbs cut them, so that a \code{sep}
+inside the title of a reference does not cut it in two.
 
-Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{what} or \code{sep}, a
-missing field, a \code{long} without its columns, or an \code{id} of \code{long} that
-\code{data} does not have.
+\code{to_wide()} orders the rows of \code{long} by the papers of \code{data} and then
+by \code{position} (by their order in \code{long} when it has no \code{position}), and
+joins the values of each paper with \code{sep} and a space. The field is
+replaced in every paper: a paper with no row in \code{long} gets \code{NA}.
 }
-
 \examples{
 papers <- as_tidy(data.frame(
   AU = c("SAQR M;LOPEZ-PERNAS S", "TEDRE M"),
@@ -59,7 +73,10 @@ papers <- as_tidy(data.frame(
 long <- to_long(papers, what = "authors")
 long
 to_wide(papers, long, what = "authors")
+# Edit in the long form, then return it: the second author of the first paper goes.
+first_authors <- subset(long, position == 1)
+to_wide(papers, first_authors, what = "authors")
 }
 \seealso{
-\code{\link[=as_tidy]{as_tidy()}}
+\code{\link[=as_tidy]{as_tidy()}}; \code{\link[=replace_data]{replace_data()}} to replace values by a table.
 }

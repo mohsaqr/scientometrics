@@ -2,7 +2,7 @@
 % Please edit documentation in R/gender.R
 \name{infer_gender}
 \alias{infer_gender}
-\title{Read the gender of the authors from their given names}
+\title{Assign a gender to each author from the given name}
 \usage{
 infer_gender(
   data,
@@ -20,129 +20,146 @@ infer_gender(
 }
 \arguments{
 \item{data}{A bibliography (\code{\link[=as_tidy]{as_tidy()}}, \code{\link[=read_data]{read_data()}}) or a bibliometrix
-data frame.}
+data frame, one row per paper, with authors.}
 
-\item{method}{The sources of the assignment, in order: \code{"names"},
-\code{"ai"}, or both. Default \code{"names"}. \code{NULL} uses \code{known} alone.}
+\item{method}{The sources of the assignment, in the order they are
+asked: \code{"names"}, \code{"ai"}, or both (\code{c("names", "ai")}). Default
+\code{"names"}. \code{NULL} uses \code{known} alone.}
 
-\item{threshold}{The least probability at which an author is assigned.
-Default 0.95.}
+\item{threshold}{The least probability at which an author is assigned, a
+number above 0.5 and at most 1. Default 0.95.}
 
 \item{known}{A data frame with the columns \code{author} and \code{gender}
-(\code{"female"} or \code{"male"}): the authors whose gender you have settled.
-Default \code{NULL}.}
+(\code{"female"} or \code{"male"}; an empty gender is ignored): the authors whose
+gender you have settled, each named once. Names are matched without
+regard to capitals or spacing. Default \code{NULL}.}
 
-\item{model, provider, key, url}{For \code{method = "ai"}: the model, and where
-it is reached, as in \code{\link[=ask_ai]{ask_ai()}}.}
+\item{model, provider, key, url}{For \code{method = "ai"}: the model, and where it
+is reached, as in \code{\link[=ask_ai]{ask_ai()}}. Default \code{NULL} each.}
 
-\item{cache}{Keep the answers of the model, and read those kept before?
-Default \code{TRUE}.}
+\item{cache}{For \code{method = "ai"}: keep the answers of the model, and read
+those kept before? \code{TRUE} (default) or \code{FALSE}.}
 
 \item{output}{\code{"data"} (default): the bibliography with \code{gender} added.
-\code{"authors"}: one row per author, to check the assignment and to
-correct it through \code{known}.}
+\code{"authors"}: one row per author.}
 
 \item{sep}{The separator of the authors. Default \code{";"}. \code{gender} is
-written with it, so it must not occur inside a gender label
-(\code{"female"}, \code{"male"}, \code{"unassigned"}; a separator such as \code{"a"} is
-refused), nor inside an author's name, which it would split.}
+written with it (with the default, as \code{"; "}), so it must not occur
+inside a gender label (\code{"female"}, \code{"male"}, \code{"unassigned"}; a separator
+such as \code{"a"} is refused), nor inside an author's name, which it would
+split.}
 }
 \value{
-The bibliography with \code{gender} added (replaced if present):
-\code{"female"}, \code{"male"} or \code{"unassigned"} for each author, separated as
-the authors are (by \code{sep}; with the default \code{";"}, as \code{"; "}), so the
-verbs given the same \code{sep} read one gender per author. With \code{output = "authors"}, a data frame with one row
-per author: \code{author}, \code{papers}, \code{given}, \code{gender}, \code{probability},
-\code{source} (\code{"names"}, \code{"ai"} or \code{"known"}) and, for an author left
-unassigned, \code{reason}. A message gives the coverage.
+With \code{output = "data"}, the bibliography as \code{\link[=as_tidy]{as_tidy()}} gives it,
+with \code{gender} added (replaced if present): \code{"female"}, \code{"male"} or
+\code{"unassigned"} for each author, in the order of the authors and
+separated as they are, so the verbs given the same \code{sep} read one gender
+per author. A paper without authors has no \code{gender}.
+
+With \code{output = "authors"}, a data frame with one row per author, most
+papers first: \code{author}, \code{papers}, \code{given} (the name looked up),
+\code{gender} (\code{NA} when not assigned), \code{probability}, \code{source} (\code{"names"},
+\code{"ai"} or \code{"known"}) and \code{reason}, why an author is left unassigned
+(\code{"initials only"}, \code{"not in the name list"}, \code{"below the threshold"},
+\code{"not assigned by the model"} or \code{"not looked up"}).
+
+Raises \code{scientometrics_bad_input} when \code{data} has no authors or no
+paper has one, when \code{method}, \code{threshold}, \code{known}, \code{cache} or \code{sep} is
+not as described, and when \code{method} is \code{NULL} without \code{known};
+\code{scientometrics_missing_package} without the gender and genderdata
+packages (\code{"names"}) or httr2 and jsonlite (\code{"ai"});
+\code{scientometrics_no_key} when the model needs a key and none is found.
+Warns with \code{scientometrics_ai_failed} when a request to the model
+fails; the names not answered stay unassigned.
 }
 \description{
-Assigns a gender to each author from the given name and adds it to the
-bibliography as \code{gender}, one entry per author in the order of the
-authors, as \code{\link[=extract_countries]{extract_countries()}} adds \code{country}. The verbs about
-authors then take \code{gender = "female"}, \code{"male"} or \code{"compared"}, and
-\code{\link[=author_gender]{author_gender()}} gives the share of women.
+\code{infer_gender()} assigns a gender to each author from the given name and
+adds it to the bibliography as \code{gender}, one entry per author in the
+order of the authors, as \code{\link[=extract_countries]{extract_countries()}} adds \code{country}. The verbs
+about authors then take \code{gender = "female"}, \code{"male"} or \code{"compared"},
+\code{\link[=author_gender]{author_gender()}} gives the share of women and \code{\link[=gender_homophily]{gender_homophily()}}
+whether men and women write with their own gender. With
+\code{output = "authors"} it gives one row per author instead, to check the
+assignment and correct it.
 }
 \details{
 \strong{What is measured.} A given name is looked up and assigned the gender
-it is usually registered with. That is an ascription by name on a
-binary: it says nothing about how a person identifies, it is wrong for
-some people, and it is wrong more often for names from East and South
-Asia than for European ones (Santamaria and Mihaljevic, 2018). The
-authors left unassigned are not a random part of the field, so the
-share of women is a share among the assigned. Read it with
-\code{percent_assigned} beside it, over many authors, and not for one person.
+it is usually registered with. That is an ascription by name on a binary:
+it says nothing about how a person identifies, it is wrong for some
+people, and it is wrong more often for names from East and South Asia
+than for European ones (Santamaria & Mihaljevic, 2018). The authors left
+unassigned are not a random part of the field, so the share of women is
+a share among the assigned. Read it with the share assigned beside it,
+over many authors, and not for one person.
 
-\strong{How a name is assigned.} \code{method} names the sources, in order; each
-is asked only about the authors the earlier ones left unassigned.
+\strong{How a name is assigned.} The given name is read from the name as it is
+written (after the comma in \verb{Family, Given}); its first word is looked
+up. An author with only initials is never assigned. \code{method} names the
+sources, in order; each is asked only about the authors the earlier ones
+left unassigned.
 \itemize{
 \item \code{"names"} (default) looks the first given name up in the records of the
-United States Social Security Administration, 1932 to 2012, through
-the gender package: the gender the name was registered with more
-often, and the share of the registrations that had it. It is a list
-of names given in one country.
+United States Social Security Administration, 1932 to 2012, through the
+gender package and its data package genderdata, both read on the
+computer: nothing is sent. It gives the gender the name was registered
+with more often, and the share of the registrations that had it. It is
+a list of names given in one country.
 \item \code{"ai"} asks a language model, which is given the whole name so that it
 can judge where the name comes from, and answers female, male or
-unknown with a confidence. This is the less settled method: published
-comparisons find it about as accurate as the commercial name services
-and no better on East Asian names, and its confidence is not a
-measured probability. The names of the authors are sent to the server
-of the model; an interactive session asks first. Answers are kept in
-the cache of the package by model and name and not asked for again.
-\code{model}, \code{provider}, \code{key} and \code{url} are those of \code{\link[=ask_ai]{ask_ai()}}; see
-\code{\link[=set_key]{set_key()}}.
+unknown with a confidence. This is the less settled method: its
+confidence is not a measured probability. The names of the authors are
+sent to the server of the model; an interactive session asks first.
+Answers are kept in the cache of the package by model and name and not
+asked for again. \code{model}, \code{provider}, \code{key} and \code{url} are those of
+\code{\link[=ask_ai]{ask_ai()}}; see \code{\link[=set_key]{set_key()}}.
 }
 
-An author is assigned only at \code{threshold} or above: 0.95 by default, the
-strictest of the values in use (West and colleagues, 2013; Holman and
-colleagues, 2018); 0.70 and 0.90 are also used and there is no agreed
-value, so the result should be checked under another. An author with
-only initials is never assigned. \code{known} overrules everything: a table
-of authors whose gender you have settled yourself.
+An author is assigned only when the probability (the share of the
+registrations, or the model's confidence) is \code{threshold} or above: 0.95
+by default, the rule of West et al. (2013) and of Holman, Stuart-Fox and
+Hauser (2018). Lower values, down to 0.70, are also used and there is no
+agreed one, so the result should be checked under another. \code{known}
+overrules everything: a table
+of authors whose gender you have settled yourself, who are then not
+looked up and not sent to a model. A message gives the authors and the
+authorships assigned, and why the others are not.
 }
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{method},
-\code{threshold}, \code{known}, \code{cache}, \code{output} or \code{sep}; \code{scientometrics_missing_package}
-without the gender and genderdata packages (\code{"names"}) or httr2 and
-jsonlite (\code{"ai"}); \code{scientometrics_no_key} when the model needs a key
-and none is found. Warns \code{scientometrics_ai_failed} when a request
-fails; the names not answered stay unassigned.
-}
-
 \examples{
 papers <- data.frame(
-  AU = c("Maria Silva; John Smith", "John Smith", "Anna Berg; Maria Silva; J. Doe"),
+  AU = c("Silva, Maria; Smith, John", "Smith, John", "Berg, Anna; Silva, Maria; Doe, J."),
   PY = c(2020, 2021, 2022)
 )
-settled <- data.frame(author = c("Maria Silva", "John Smith", "Anna Berg"),
+settled <- data.frame(author = c("Silva, Maria", "Smith, John", "Berg, Anna"),
                       gender = c("female", "male", "female"))
-papers <- infer_gender(papers, method = NULL, known = settled)
-papers$gender
-author_positions(papers, gender = "compared")$gender
+with_gender <- infer_gender(papers, method = NULL, known = settled)
+subset(with_gender, select = c(authors, gender))
+positions <- author_positions(with_gender, gender = "compared")
+get_results(positions, "gender")
+# The name list is read on the computer; it needs gender and genderdata.
+if (requireNamespace("gender", quietly = TRUE) &&
+    requireNamespace("genderdata", quietly = TRUE)) {
+  infer_gender(papers, output = "authors")
+}
 \dontrun{
-papers <- infer_gender(papers)
-infer_gender(papers, output = "authors")
+# Names the list leaves open go to a model, which sees the whole name.
 infer_gender(papers, method = c("names", "ai"), model = "gpt-5-mini")
 }
 }
 \references{
 Holman, L., Stuart-Fox, D., & Hauser, C. E. (2018). The gender gap in
-science: How long until women are equally represented? \emph{PLOS Biology},
-16(4), e2004956. \doi{10.1371/journal.pbio.2004956}
-
-Lariviere, V., Ni, C., Gingras, Y., Cronin, B., & Sugimoto, C. R. (2013).
-Bibliometrics: Global gender disparities in science. \emph{Nature}, 504,
-211-213. \doi{10.1038/504211a}
+science: How long until women are equally represented? \emph{PLoS Biology,
+16}(4), e2004956. \doi{10.1371/journal.pbio.2004956}
 
 Santamaria, L., & Mihaljevic, H. (2018). Comparison and benchmark of
-name-to-gender inference services. \emph{PeerJ Computer Science}, 4, e156.
+name-to-gender inference services. \emph{PeerJ Computer Science, 4}, e156.
 \doi{10.7717/peerj-cs.156}
 
 West, J. D., Jacquet, J., King, M. M., Correll, S. J., & Bergstrom, C. T.
-(2013). The role of gender in scholarly authorship. \emph{PLOS ONE}, 8(7),
+(2013). The role of gender in scholarly authorship. \emph{PLoS ONE, 8}(7),
 e66212. \doi{10.1371/journal.pone.0066212}
 }
 \seealso{
-\code{\link[=author_gender]{author_gender()}}, \code{\link[=extract_countries]{extract_countries()}}, \code{\link[=set_key]{set_key()}}
+\code{\link[=author_gender]{author_gender()}} for the share of women, \code{\link[=gender_homophily]{gender_homophily()}},
+\code{\link[=author_positions]{author_positions()}}, \code{\link[=author_turnover]{author_turnover()}}, \code{\link[=author_joiners]{author_joiners()}} and
+\code{\link[=author_survival]{author_survival()}} for the comparison by gender; \code{\link[=set_key]{set_key()}}.
 }

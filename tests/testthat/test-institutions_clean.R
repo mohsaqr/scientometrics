@@ -319,3 +319,39 @@ test_that("a name with and without a leading The is one name when both are writt
   keywords <- as_tidy(data.frame(DE = c("The Matrix;Matrix", "Matrix"), PY = c(2020, 2021)))
   expect_identical(suppressMessages(clean_keywords(keywords))$keywords, c("THE MATRIX; MATRIX", "MATRIX"))
 })
+
+test_that("list_institutions() counts by hand and does not depend on the order of the papers", {
+  queens <- as_tidy(data.frame(addresses = c(
+    "Department of Physics, Queen's University, Kingston, Canada; Queen's University, Belfast, United Kingdom",
+    "Department of Medicine, Springfield, United States",
+    "Queen's University, Belfast, United Kingdom", NA), stringsAsFactors = FALSE))
+  table <- list_institutions(queens)
+  # Hand-read: three distinct addresses; the Belfast one in papers 1 and 3, the others in one paper each.
+  expect_identical(table$address[1], "Queen's University, Belfast, United Kingdom")
+  expect_equal(table$papers, c(2, 1, 1))
+  expect_identical(table$kept, c(TRUE, FALSE, TRUE))
+  expect_identical(table$reason, c(NA, "a unit or a title", NA))
+  # Invariants: the papers add to the four (paper, address) pairs, and the order of the papers changes nothing.
+  expect_equal(sum(table$papers), 4)
+  expect_identical(list_institutions(queens[4:1, ]), table)
+  expect_error(list_institutions(queens, sep = ""), class = "scientometrics_bad_input")
+})
+
+test_that("institutions_merge() applies a sheet of the earlier format to tidy data", {
+  turku <- as_tidy(data.frame(
+    addresses = c("UNIVERSITY OF TURKU, FINLAND", "TURKU UNIVERSITY, FINLAND", "UNIVERSITY OF OULU, FINLAND"),
+    year = 2020:2022, stringsAsFactors = FALSE))
+  checked <- data.frame(name = "UNIVERSITY OF TURKU", institution = "TURKU UNIVERSITY",
+                        institution_backup = "TURKU UNIVERSITY", status = "needs_revision", merge = "yes")
+  expect_message(merged <- institutions_merge(turku, decisions = checked), "1 merge\\(s\\) applied, 0 confirmed")
+  # Hand-read: yes moves TURKU UNIVERSITY to its name; no leaves the names as clean_institutions() reads them.
+  expect_identical(merged$institutions, c("UNIVERSITY OF TURKU", "UNIVERSITY OF TURKU", "UNIVERSITY OF OULU"))
+  kept <- suppressMessages(institutions_merge(turku, decisions = transform(checked, merge = "no")))
+  expect_identical(kept$institutions, suppressMessages(clean_institutions(turku))$institutions)
+  # Invariant: the papers in another order get the same institutions.
+  expect_identical(suppressMessages(institutions_merge(turku[3:1, ], decisions = checked))$institutions,
+                   rev(merged$institutions))
+  expect_error(institutions_merge(turku, decisions = checked["name"]), class = "scientometrics_bad_input")
+  expect_error(institutions_merge(turku, decisions = transform(checked, merge = "perhaps")),
+               class = "scientometrics_bad_input")
+})

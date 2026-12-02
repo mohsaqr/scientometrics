@@ -2,7 +2,7 @@
 % Please edit documentation in R/describe.R
 \name{thresholds}
 \alias{thresholds}
-\title{How many sources, authors or keywords have at least n papers}
+\title{Count the entries of a field that reach each number of papers}
 \usage{
 thresholds(
   data,
@@ -16,21 +16,27 @@ thresholds(
 )
 }
 \arguments{
-\item{data}{A bibliometrix data frame, one row per paper.}
+\item{data}{A bibliography, one row per paper: a data frame with the tidy
+columns of \code{\link[=as_tidy]{as_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
+a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
+one paper share a cell, separated by \code{sep}.}
 
-\item{what}{\code{"sources"} (\code{SO}), \code{"authors"} (\code{AU}),
-\code{"institutions"} (\code{AU_UN}), \code{"countries"} (\code{AU1_CO}, the corresponding
-author's country), \code{"keywords"} (\code{DE}), \code{"keywords_plus"} (\code{ID}) or
-\code{"document_types"} (\code{DT}). Default \code{NULL}: every field the data has, one
-result each, in a \code{scientometrics_tables}.}
+\item{what}{The field counted: \code{"sources"} (\code{journal}, \code{SO}), \code{"authors"}
+(\code{authors}, \code{AU}), \code{"institutions"} (\code{institutions}, \code{AU_UN}),
+\code{"countries"} (\code{corresponding_country}, \code{AU1_CO}, the corresponding
+author's country), \code{"keywords"} (\code{keywords}, \code{DE}), \code{"keywords_plus"}
+(\code{keywords_plus}, \code{ID}) or \code{"document_types"} (\code{type}, \code{DT}). Default
+\code{NULL}: every field the data has, one result each, in a
+\code{scientometrics_tables}.}
 
-\item{min_papers}{The thresholds: whole numbers of 1 or more. Default
-\code{c(1, 2, 5, 10, 20, 50, 100)}.}
+\item{min_papers}{The thresholds: whole numbers of 1 or more, in any order;
+repeated values are counted once. Default \code{c(1, 2, 5, 10, 20, 50, 100)}.}
 
-\item{column}{Another column to count instead, read as bibliometrix's
-\code{tableTag()} reads a field. Default \code{NULL}.}
+\item{column}{Another column to count in place of the field's own, read as
+bibliometrix's \code{tableTag()} reads a keyword field: split on \code{sep}, white
+space, full stops and commas made one space. Needs \code{what}. Default \code{NULL}.}
 
-\item{sep}{The separator inside a field. Default \code{";"}.}
+\item{sep}{The separator between the values of one cell. Default \code{";"}.}
 
 \item{span}{The years to describe: the first and the last, such as
 \code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
@@ -40,38 +46,48 @@ on those papers alone. Default \code{NULL}: every paper.}
 
 \item{every}{Describe each period of this many years on its own: \code{10} for
 decades (\code{1980-1989}, \code{1990-1999} ...), \code{5}, or \code{1} for single years.
-The result is the same table for each period, stacked under a first
-column \code{period}; papers without a year are left out. Default \code{NULL}:
-all years together.}
+Periods start at multiples of \code{every}, so they do not depend on the
+years the data holds. The result is the same table for each period,
+stacked under a first column \code{period}; papers without a year are left
+out. Default \code{NULL}: all years together.}
 
 \item{remove}{Values left out of the count: the search terms of the study
 (\verb{learning analytics} in a study of learning analytics) or words too
 general to say anything. A character vector, or a data frame or file
 whose first column holds them. Only a whole value is left out, never
 part of one; capitals and spacing are overlooked. The data is not
-changed, and a message counts what was left out. Default \code{NULL}:
-nothing.}
+changed, and a message counts what was left out and names the values not
+found. Default \code{NULL}: nothing.}
 }
 \value{
-A \code{scientometrics_result}, a list of data frames. \code{x$thresholds}, one row per
-threshold: \code{min_papers},
-\code{entries} (entries with at least that many papers), \code{percent_entries}
-(of all entries), \code{papers} (their appearances) and \code{percent_total} (of
-all appearances).
+A \code{scientometrics_result}. Its table \code{get_results(x, "thresholds")}
+(also \code{as.data.frame(x)}) has one row per threshold, smallest first:
+\code{min_papers} (the threshold), \code{entries} (entries with at least that many
+appearances), \code{percent_entries} (of all entries), \code{papers} (the
+appearances of those entries) and \code{percent_total} (of all appearances).
+With \code{every}, a first column \code{period}. Without \code{what}, a
+\code{scientometrics_tables}: one such result per field, named by the field.
+
+Raises \code{scientometrics_bad_input} when \code{data} is not a data frame with
+rows; \code{what} is not one of the fields; the field's column (or \code{column})
+is absent; \code{min_papers} is empty, missing or not whole numbers of 1 or
+more; \code{sep} is not one non-empty string; \code{span} or \code{every} is not valid;
+or \code{column} is given without \code{what}.
 }
 \description{
-For each threshold, counts the entries with that many papers or more, and
-the share of all entries and of all appearances they hold: how many
-journals published 10 papers or more, and what part of the corpus those
-journals carry. Counted as \code{\link[=frequencies]{frequencies()}} counts.
-}
-\section{Every field}{
+\code{thresholds()} counts, for each threshold, the entries of one field with
+that many papers or more, and the share of all entries and of all
+appearances they hold. It answers questions such as "how many journals
+published ten papers or more, and what part of the corpus do they carry?"
+and shows how thin the tail of a field is. Without \code{what} it counts every
+field the data has.
 
-Without \code{what}, every field the data has is counted, and the tables come
-one under the other in a plain data frame, the field in a first column
-\code{what}. With \code{what}, the result is for that field alone.
+The entries are counted as \code{\link[=frequencies]{frequencies()}} counts them: one appearance per
+paper that names the entry. For a threshold \code{k}, \code{entries} is the number of
+entries with \code{k} appearances or more and \code{papers} the sum of their
+appearances; the percentages divide these by all entries and by all
+appearances of the field.
 }
-
 \section{On an analysis}{
 
 Given the result of \code{\link[=analysis]{analysis()}} in place of the papers, the function
@@ -80,17 +96,15 @@ argument that would change the count (\code{span}, \code{remove}, \code{sep} and
 like) is then refused: it is set in \code{\link[=analysis]{analysis()}}.
 }
 
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad \code{data}, column or \code{min_papers}.
-}
-
 \examples{
 papers <- data.frame(
-  SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A", "JOURNAL C")
+  SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A", "JOURNAL C", "JOURNAL B"),
+  AU = c("KIM J;LEE A", "KIM J", "LEE A", "CHO M", "KIM J", "PARK S")
 )
-thresholds(papers, min_papers = c(1, 2, 3))
+thresholds(papers, what = "sources", min_papers = c(1, 2, 3))
+thresholds(papers, what = "authors", min_papers = c(1, 2, 3))
 }
 \seealso{
-\code{\link[=frequencies]{frequencies()}}, \code{\link[=concentration]{concentration()}}
+\code{\link[=frequencies]{frequencies()}} for the entries themselves; \code{\link[=concentration]{concentration()}}
+and \code{\link[=distribution]{distribution()}} for how unevenly the papers are spread.
 }

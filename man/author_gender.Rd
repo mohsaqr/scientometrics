@@ -2,14 +2,17 @@
 % Please edit documentation in R/gender.R
 \name{author_gender}
 \alias{author_gender}
-\title{The share of women among the authorships}
+\title{Count the women among the authorships, by place on the byline and by year}
 \usage{
 author_gender(data, sep = ";", span = NULL)
 }
 \arguments{
-\item{data}{A bibliometrix data frame, one row per paper.}
+\item{data}{A bibliography (\code{\link[=as_tidy]{as_tidy()}}, \code{\link[=read_data]{read_data()}}) or a bibliometrix
+data frame, one row per paper, with authors (\code{AU}) and the \code{gender}
+column that \code{\link[=infer_gender]{infer_gender()}} adds. With a year (\code{PY}), the shares are
+also given by year.}
 
-\item{sep}{The separator inside a field. Default \code{";"}.}
+\item{sep}{The separator between the values of one cell. Default \code{";"}.}
 
 \item{span}{The years to describe: the first and the last, such as
 \code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
@@ -18,54 +21,70 @@ out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
 }
 \value{
-A \code{scientometrics_result}, a list of data frames. \code{positions}: one
-row per place on the byline (\code{all}, \code{first}, \code{last}, \code{middle}, \code{sole})
-with \code{position}, \code{authorships}, \code{assigned}, \code{percent_assigned}, \code{women},
-\code{men}, \code{percent_women} and \code{percent_women_fractional} (for \code{all}).
-\code{years}: the same counts by year. \code{authors}: one row per author with
-\code{author}, \code{papers} and \code{gender}.
+A \code{scientometrics_result} of kind \code{"gender"}, a list of data
+frames.
+
+\code{get_results(x, "positions")}, one row per place on the byline (\code{all},
+\code{first}, \code{last}, \code{middle}, \code{sole}): \code{position}, \code{authorships},
+\code{assigned}, \code{percent_assigned}, \code{women}, \code{men}, \code{percent_women} (\code{NA}
+when none is assigned) and \code{percent_women_fractional} (for \code{all} only).
+
+\code{get_results(x, "years")}, one row per year: \code{year} and the same counts
+as the positions, over all the authorships of the year (no fractional
+share). The table is absent when the data has no year.
+
+\code{get_results(x, "authors")}, one row per author, most papers first:
+\code{author}, \code{papers} and \code{gender} (\code{"female"}, \code{"male"} or
+\code{"unassigned"}). \code{plot(x)} draws the share of women by place.
+
+Raises \code{scientometrics_bad_input} when \code{data} is not a data frame of
+papers, has no authors or no \code{gender}, when no paper has an author, and
+when \code{sep} is not as described or occurs inside a gender label.
 }
 \description{
-The share of women among the authorships of a bibliography whose authors
-have a gender (\code{\link[=infer_gender]{infer_gender()}} adds it): over all, among first, last,
-middle and sole authors, and by year. The authorships left unassigned
-are counted beside every share.
+\code{author_gender()} gives the share of women among the authorships of a
+bibliography whose authors have a gender (\code{\link[=infer_gender]{infer_gender()}} adds it): over
+all, among first, last, middle and sole authors, and by year. The
+authorships left unassigned are counted beside every share. It answers
+how many of a field's authors are women, and whether women lead its
+papers as often as they write them.
 }
 \details{
-\code{percent_women} is the women among the assigned authorships. First, last
-and middle authors are read on papers with two authors or more, sole
-authors apart. \code{percent_women_fractional}, for all authorships, gives
-each paper the same weight: each assigned authorship counts \code{1/m} on a
-paper with \code{m} assigned authors (Lariviere and colleagues, 2013).
+An authorship is a name on a byline: an author of three papers counts
+three times. \code{percent_women} is the women among the assigned authorships,
+and \code{percent_assigned} the assigned among all. First, last and middle
+authors are read on papers with two authors or more, sole authors apart.
+\code{percent_women_fractional}, for all authorships, gives each paper the
+same weight: each assigned authorship counts \code{1/m} on a paper with \code{m}
+assigned authors, so it is the mean over the papers with an assigned
+author of the share of women among them (Lariviere et al., 2013).
 
 The authors left unassigned are not a random part of the field, so the
 share of women is a share among the assigned: read it with
-\code{percent_assigned} beside it. See \code{\link[=infer_gender]{infer_gender()}} for what a gender
-read from a name is and is not.
+\code{percent_assigned} beside it. See \code{\link[=infer_gender]{infer_gender()}} for what a gender read
+from a name is and is not.
 }
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad \code{data} or \code{sep}, and when the
-data has no \code{gender}.
-}
-
 \examples{
 papers <- data.frame(
-  authors = c("Maria Silva; John Smith", "John Smith", "Anna Berg; Maria Silva; J. Doe"),
-  year = c(2020, 2021, 2022)
+  AU = c("Maria Silva; John Smith", "John Smith", "Anna Berg; Maria Silva; J. Doe"),
+  PY = c(2020, 2021, 2022)
 )
 settled <- data.frame(author = c("Maria Silva", "John Smith", "Anna Berg"),
                       gender = c("female", "male", "female"))
-papers <- infer_gender(papers, method = NULL, known = settled)
-women <- author_gender(papers)
-women$positions
-women$years
+with_gender <- infer_gender(papers, method = NULL, known = settled)
+women <- author_gender(with_gender)
+women
+get_results(women, "years")
+get_results(women, "authors")
 }
 \references{
 Lariviere, V., Ni, C., Gingras, Y., Cronin, B., & Sugimoto, C. R. (2013).
-Bibliometrics: Global gender disparities in science. \emph{Nature}, 504,
+Bibliometrics: Global gender disparities in science. \emph{Nature, 504}(7479),
 211-213. \doi{10.1038/504211a}
 }
 \seealso{
-\code{\link[=infer_gender]{infer_gender()}}, \code{\link[=author_positions]{author_positions()}}, \code{\link[=author_survival]{author_survival()}}
+\code{\link[=infer_gender]{infer_gender()}} to add the genders, \code{\link[=gender_homophily]{gender_homophily()}},
+\code{\link[=author_status]{author_status()}}, whose detailed indicators follow the share of women
+year by year, and the \code{gender} argument of \code{\link[=author_positions]{author_positions()}},
+\code{\link[=author_turnover]{author_turnover()}}, \code{\link[=author_joiners]{author_joiners()}} and \code{\link[=author_survival]{author_survival()}}.
 }

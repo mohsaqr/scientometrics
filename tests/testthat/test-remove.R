@@ -178,10 +178,10 @@ test_that("a function given the analysis returns the table the analysis holds", 
   expect_error(frequencies(all, "institutions"), class = "scientometrics_bad_input")
   # Every result is a list of data frames: reached by name, or handed over by get_results().
   one <- frequencies(all, "keywords", n = 2)
-  expect_identical(get_results(one), list(frequencies = one$frequencies))
+  expect_equal(get_results(one), list(frequencies = one$frequencies), ignore_attr = "class")
   expect_true(is.data.frame(one$frequencies))
   expect_true(all(vapply(get_results(all), is.data.frame, logical(1))))
-  expect_identical(get_results(all, "hindex_authors"), all$authors$hindex$hindex)
+  expect_equal(get_results(all, "hindex_authors"), all$authors$hindex$hindex, ignore_attr = "class")
   expect_error(get_results(one, "nothing"), class = "scientometrics_bad_input")
   expect_error(get_results(data.frame()), class = "scientometrics_bad_input")
 })

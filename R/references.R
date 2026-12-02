@@ -119,18 +119,19 @@
   pieces
 }
 
-#' The table of references of a corpus, read once
+#' Read the cited references of a corpus into one table, once
 #'
 #' @description
-#' Reads the references of every paper into one table, one row per citing
-#' paper and cited work, with the year of each and the key that tells cited
-#' works apart. Every `reference_` function takes this table in place of the
-#' papers, so that a large corpus is read once for all of them.
+#' `reference_table()` reads the references of every paper into one table, one
+#' row per citing paper and cited work, with the year of each and the key that
+#' tells cited works apart. It answers which works each paper cites, and when.
+#' Every `reference_` verb takes this table in place of the papers, so that a
+#' large corpus is read once for all of them.
 #'
 #' @details
-#' The references of a paper are split at `sep`, and each is read for its
-#' year and its first author, page and volume. What is read depends on the
-#' form of the reference:
+#' The references of a paper are split at `sep`, and each is read for its year
+#' and its first author, page and volume. What is read depends on the form of
+#' the reference:
 #'
 #' * the year: in brackets (Scopus, APA), after the first author (Web of
 #'   Science) or before the volume (Vancouver);
@@ -138,91 +139,90 @@
 #'   ", 1(2), 1-9" after the volume (APA) and ":179-211" after the date
 #'   (Vancouver: "2001;12(3):179-211", also with a month, "2001 Jan;1(2):1-9",
 #'   or without a volume, "2001:1-9");
-#' * the volume: only where Web of Science states it ("V33"); the volume of
-#'   a Scopus, APA or Vancouver reference is not read.
+#' * the volume: only where Web of Science states it ("V33"); the volume of a
+#'   Scopus, APA or Vancouver reference is not read.
 #'
 #' A cited work is then known by `identity`:
 #'
 #' * `"work"` (default): its first author's family name (letters only, in
-#'   capitals), its year and its first page; without a page, the first 40
-#'   letters and digits of the text after the authors (which can hold the
-#'   year, a volume or an issue, so that two spellings of a page-less work,
-#'   a book mostly, can be two works). When one key holds references to two
-#'   or more volumes (Web of Science writes "V33, P74"), each volume is a
-#'   work of its own; a reference without a volume joins its key's only
-#'   volume. A reference whose family name or year cannot be read is known
-#'   by its whole text, as under `"text"`. Two spellings of one work ("Lee
-#'   A., T1, J, 1, pp. 1-9" and "LEE A., Title one, J X, 1, pp. 1-9", both
-#'   2001) are one work. When the references of one key state two or more
+#'   capitals), its year and its first page, as in `LEE|2001|P1`; without a
+#'   page, the first 40 letters and digits of the text after the authors
+#'   (which can hold the year, a volume or an issue, so that two spellings of
+#'   a page-less work, a book mostly, can be two works). When one key holds
+#'   references to two or more volumes (Web of Science writes "V33, P74"), each
+#'   volume is a work of its own; a reference without a volume joins its key's
+#'   only volume. A reference whose family name or year cannot be read is
+#'   known by its whole text, as under `"text"`. Two spellings of one work
+#'   ("Lee A., T1, J, 1, pp. 1-9" and "LEE A., Title one, J X, 1, pp. 1-9",
+#'   both 2001) are one work. When the references of one key state two or more
 #'   different DOIs, each DOI is a work of its own (two papers of one first
-#'   author and year that start on the same page of two journals); a
-#'   reference without a DOI under such a key cannot be placed and keeps the
-#'   key without one, and a key whose references state one DOI, or none, is
-#'   not split. A message counts the keys split. The DOIs are those the
-#'   parser reads (whole, also one that holds ";"), and the source is not
-#'   read: two such works without DOIs are still one work. This is a
-#'   choice of this package: Thor and colleagues (2016) match references by
-#'   the similarity of the authors and the source, refined by volume, page
-#'   and DOI.
+#'   author and year that start on the same page of two journals); a reference
+#'   without a DOI under such a key cannot be placed and keeps the key without
+#'   one, and a key whose references state one DOI, or none, is not split. A
+#'   message counts the keys split. The DOIs are those the parser reads (whole,
+#'   also one that holds ";"), and the source is not read: two such works
+#'   without DOIs are still one work. This key is a choice of this package:
+#'   the CRExplorer of Thor, Marx, Leydesdorff and Bornmann (2016) matches
+#'   references by the similarity of the authors and the source, refined by
+#'   volume, page and DOI.
 #'
 #'   Known limit: the DOI only splits a work inside a key that author, year
 #'   and page already made; it never joins or separates references on its
-#'   own. "Lee A., T, J X, 1, pp. 1-9, (2001)" and "Lee A., T, J Y, 1,
-#'   pp. 1-9, (2001)", two journals with no DOI, stay one work
-#'   (`LEE|2001|P1`); with DOIs 10.1234/X and 10.1234/Y they are two. The
-#'   volume is applied first: references of one DOI in volumes V1 and V2
-#'   are split by volume before their DOIs are compared, so one DOI can be
-#'   two works. A reference that is a DOI alone (no author or year read) is
-#'   keyed by its text, so two spellings of one DOI are two works, and two
-#'   DOIs written alike can be one.
+#'   own. "Lee A., T, J X, 1, pp. 1-9, (2001)" and "Lee A., T, J Y, 1, pp. 1-9,
+#'   (2001)", two journals with no DOI, stay one work (`LEE|2001|P1`); with
+#'   DOIs 10.1234/X and 10.1234/Y they are two. The volume is applied first:
+#'   references of one DOI in volumes V1 and V2 are split by volume before
+#'   their DOIs are compared, so one DOI can be two works. A reference that is
+#'   a DOI alone (no author or year read) is keyed by its text, so two
+#'   spellings of one DOI are two works, and two DOIs written alike can be one.
 #' * `"text"`: the whole reference in capitals, its letters and digits only:
 #'   case, spaces and punctuation are dropped, and any other difference in
 #'   writing (a letter, a digit, a word) makes another work.
 #'
 #' The keys are made from every paper of `data` with a year, and `span` then
-#' keeps the citing years inside it, so a table read once and cut with
-#' `span` later gives the same keys as the papers cut with `span`. A work
-#' written twice in one paper counts once there. A reference whose year
-#' cannot be read keeps its place with `cited_year` `NA`. A reference that
-#' holds no letter, in any script, besides its numbers and the markers of
-#' pages, volumes and issues ("(2019)", which Scopus writes for some
-#' references, or "(2019), pp. 3-9") names no work: its `work` is `NA`; it
-#' counts in the ages and not as a work. A short name ("AI (2001)") or one
-#' in another script is a work. Papers without a year are left out (a
-#' message counts their references). A citing year must be a whole year:
-#' one within rounding of a whole year (at most \eqn{1.5 \times 10^{-8}}
-#' from it, such as `2020 - 1e-9`) is taken as that year, before `span` is applied, from the
-#' papers and from a table alike; an infinite year or one further from a
-#' whole year is refused.
+#' keeps the citing years inside it, so a table read once and cut with `span`
+#' later gives the same keys as the papers cut with `span`. A work written
+#' twice in one paper counts once there. A reference whose year cannot be read
+#' keeps its place with `cited_year` `NA`. A reference that holds no letter,
+#' in any script, besides its numbers and the markers of pages, volumes and
+#' issues ("(2019)", which Scopus writes for some references, or "(2019),
+#' pp. 3-9") names no work: its `work` is `NA`; it counts in the ages and not
+#' as a work. A short name ("AI (2001)") or one in another script is a work.
+#' Papers without a year are left out (a message counts their references). A
+#' citing year must be a whole year: one within rounding of a whole year (at
+#' most \eqn{1.5 \times 10^{-8}} from it, such as `2020 - 1e-9`) is taken as
+#' that year, before `span` is applied, from the papers and from a table
+#' alike; an infinite year or one further from a whole year is refused.
 #'
-#' The references are split at `sep`. With `sep = ";"`, a piece that is
-#' the rest of the reference before it is joined back: the volume and pages
-#' of a Vancouver reference ("Lee A. Title. J. 2001;1(2):1-9." stays one
+#' The references are split at `sep`. With `sep = ";"`, a piece that is the
+#' rest of the reference before it is joined back: the volume and pages of a
+#' Vancouver reference ("Lee A. Title. J. 2001;1(2):1-9." stays one
 #' reference), the end of a title that holds ";", and a Scopus author list
-#' written with ";" ("Kim J.; Lee A., Title, ..." is one reference by Kim
-#' and Lee). Another `sep` is split as written. A piece that cannot be told
-#' to be the rest of a reference is a reference of its own; for references
-#' written by hand, a separator they never hold (such as `" | "`) is safest.
+#' written with ";" ("Kim J.; Lee A., Title, ..." is one reference by Kim and
+#' Lee). Another `sep` is split as written. A piece that cannot be told to be
+#' the rest of a reference is a reference of its own; for references written
+#' by hand, a separator they never hold (such as `" | "`) is safest.
 #'
 #' @param data A bibliography with one row per paper: a tidy one (columns
 #'   `references` and `year`, as [read_data()] gives) or a bibliometrix data
 #'   frame (`CR` and `PY`).
-#' @param identity How a cited work is known: `"work"` (default) or
-#'   `"text"`.
-#' @param cores How many parts of the references are read at the same time.
-#'   Default 1.
-#' @param sep The separator between the references of a paper. Default
-#'   `";"`.
+#' @param identity How a cited work is known: `"work"` (default; first author,
+#'   year and first page) or `"text"` (the whole reference). See *Details*.
+#' @param cores How many parts of the references are read at the same time:
+#'   one whole number, 1 or more. Default 1. The keys are the same for any
+#'   number of cores.
+#' @param sep The separator between the references of a paper: one non-empty
+#'   string. Default `";"`.
 #' @param span The citing years to keep: the first and the last, such as
-#'   `c(1990, 2025)`, both included; `NA` leaves an end open. Default
-#'   `NULL`: every paper with a year.
-#' @param id The column of `data` that names each paper, such as `"id"`;
-#'   its values must be present, not blank, and differ from paper to paper,
-#'   over every row of `data` (also the rows outside `span`). Given, the
-#'   table has a column `id` beside `paper`. Default `NULL`: no `id` column.
+#'   `c(1990, 2025)`, both included; `NA` leaves an end open. Default `NULL`:
+#'   every paper with a year.
+#' @param id The column of `data` that names each paper, such as `"id"`; its
+#'   values must be present, not blank, and differ from paper to paper, over
+#'   every row of `data` (also the rows outside `span`). Given, the table has a
+#'   column `id` beside `paper`. Default `NULL`: no `id` column.
 #'
-#' @return A `scientometrics_result`, a list of data frames. `x$references`:
-#'   one row per citing paper and cited work:
+#' @return A `scientometrics_result` with one table, `get_results(x,
+#'   "references")`, one row per citing paper and cited work:
 #'   * `paper`: the row of the paper in `data` (as given, before `span`);
 #'   * `id`: the paper's identifier, only when `id` is given;
 #'   * `reference`: the reference as written (the first spelling, when the
@@ -232,33 +232,41 @@
 #'   * `work`: the key of the cited work under `identity`, `NA` for a
 #'     reference that names no work.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad argument, when `data` has no
-#' column of references or of years, when a year is infinite or not a whole
-#' number, when no paper has a reference, or when `id` names a missing
-#' column or one with missing, blank or repeated values.
+#'   Raises `scientometrics_bad_input` for a bad argument, when `data` is not
+#'   a data frame with rows or is already a table of references, when it has
+#'   no column of references or of years, when a year is infinite or not a
+#'   whole number, when no paper (in `span`) has a reference, or when `id`
+#'   names a missing column or one with missing, blank or repeated values.
 #'
 #' @references
 #' Thor, A., Marx, W., Leydesdorff, L., & Bornmann, L. (2016). Introducing
-#' CitedReferencesExplorer (CRExplorer): A program for reference
-#' publication year spectroscopy with cited references standardization.
-#' *Journal of Informetrics*, 10(2), 503-515.
-#' \doi{10.1016/j.joi.2016.02.005}
+#' CitedReferencesExplorer (CRExplorer): A program for reference publication
+#' year spectroscopy with cited references standardization. *Journal of
+#' Informetrics*, 10(2), 503-515. \doi{10.1016/j.joi.2016.02.005}
+#'
+#' @seealso [reference_age()], [reference_turnover()], [reference_survival()],
+#'   [reference_trajectories()], [reference_concentration()],
+#'   [reference_bursts()], [reference_years_by_period()] take the table;
+#'   [clean_references()] merges spellings of one work first.
 #'
 #' @examples
 #' papers <- data.frame(
 #'   id = c("P1", "P2"),
-#'   references = c("Lee A., T1, J, 1, pp. 1-9, (2001); Kim J., T2, J, 2, pp. 3-4, (2005)",
-#'                  "LEE A., Title one, J X, 1, pp. 1-9, (2001)"),
+#'   references = c(
+#'     "Lee A., T1, J, 1, pp. 1-9, (2001); Kim J., T2, J, 2, pp. 3-4, (2005)",
+#'     "LEE A., Title one, J X, 1, pp. 1-9, (2001)"
+#'   ),
 #'   year = c(2010, 2011)
 #' )
+#' # The two spellings of Lee (2001) are one work, LEE|2001|P1.
 #' cited <- reference_table(papers, id = "id")
-#' cited$references
-#' reference_table(papers, identity = "text")$references
+#' get_results(cited, "references")
+#' # Under "text" they are two works.
+#' as_written <- reference_table(papers, identity = "text")
+#' get_results(as_written, "references")
 #' # The table is read once and given to the other reference_ verbs.
-#' reference_age(cited)$ages
-#' @seealso [reference_age()], [reference_turnover()],
-#'   [reference_concentration()], [reference_survival()]
+#' aged <- reference_age(cited)
+#' get_results(aged, "ages")
 #' @section Status:
 #' **Experimental.** Under review: its arguments, columns and results may
 #'   change without notice. Do not rely on it in published work yet.
@@ -375,20 +383,22 @@ reference_table <- function(data, identity = c("work", "text"), cores = 1, sep =
   stats::setNames(counted$b, counted$a)
 }
 
-#' The age of the references
+#' Measure how old the references of a corpus are, year by year
 #'
 #' @description
-#' How old the works a corpus cites are, citing year by citing year: the
-#' mean and median age of the references, the share that is recent (Price's
-#' index) and the share that is old; and, for each citing paper, the mean
-#' age of its references and how much they spread.
+#' `reference_age()` measures how old the works a corpus cites are, citing
+#' year by citing year: the mean and median age of the references, the share
+#' that is recent (Price's index) and the share that is old. For each citing
+#' paper it also gives the mean age of its references and how much they
+#' spread. It answers whether a field builds on recent or on old work, and
+#' how that changes over time.
 #'
 #' @details
 #' The age of a reference is the year of the citing paper minus the year of
 #' the cited work: \eqn{a = y_{citing} - y_{cited}}. A reference whose year
 #' cannot be read has no age and is left out of the ages (it still counts in
-#' `references`). Ages below 0 (a work cited before its year: in-press
-#' work, or a misread year) and above `window` are left out and counted in a
+#' `references`). Ages below 0 (a work cited before its year: in-press work,
+#' or a misread year) and above `window` are left out and counted in a
 #' message (Lariviere, Archambault and Gingras, 2008, read 100 years). A work
 #' cited twice in one paper counts once.
 #'
@@ -398,27 +408,32 @@ reference_table <- function(data, identity = c("work", "text"), cores = 1, sep =
 #' * `mean_age` \eqn{= \frac{1}{n}\sum_i a_i}.
 #' * `median_age`: the median age, the citing half-life (R's `median()`: the
 #'   mean of the two middle ages when \eqn{n} is even).
-#' * `price_index` \eqn{= 100 \cdot n_{r} / n}, where \eqn{n_{r}} is the number of ages at most \eqn{r} =
-#'   `recent`. Price (1970) took the share of references to "the
-#'   last five years"; Egghe (1997) defines it as the share not older than
-#'   a given age. With `recent = 5` a reference of the citing year and of
-#'   the five years before it is recent (six publication years);
+#' * `price_index` \eqn{= 100 \cdot n_{r} / n}, where \eqn{n_{r}} is the
+#'   number of ages at most \eqn{r} = `recent`. Price (1970) took the share of
+#'   references to "the last five years"; Egghe (1997) defines it as the share
+#'   not older than a given age. With `recent = 5` a reference of the citing
+#'   year and of the five years before it is recent (six publication years);
 #'   `recent = 4` reads "the last five years" as five publication years.
-#' * `percent_old` \eqn{= 100 \cdot n_{o} / n}, where \eqn{n_{o}} is the number of ages at least \eqn{o} =
-#'   `old` (Verstak and colleagues, 2014, used 10 years).
+#' * `percent_old` \eqn{= 100 \cdot n_{o} / n}, where \eqn{n_{o}} is the
+#'   number of ages at least \eqn{o} = `old` (Verstak and colleagues, 2014,
+#'   used 10 years).
 #'
 #' Every measure of a year is over its dated references: the references of
-#' its papers (each work once per paper, also a reference that names no
-#' work but has a year) with an age from 0 to `window`. A paper with many
+#' its papers (each work once per paper, also a reference that names no work
+#' but has a year) with an age from 0 to `window`. A paper with many
 #' references weighs more than one with few; and comparing the Price index
 #' with another study needs the same `window` and the same reading of
 #' "recent".
 #'
+#' For each citing paper, `cov_age` is the coefficient of variation of the
+#' ages of its references, `sd_age / mean_age`, the spread of the ages that
+#' Mukherjee, Romero, Jones and Uzzi (2017) relate to the impact of a paper.
+#'
 #' Egghe (1997) shows that the Price index is a function of the mean and of
 #' the median reference age under a model of exponential ageing (the number
-#' of references decreasing exponentially with age). The Price index here
-#' is counted directly, with no model: two years with the same mean and
-#' median age can have different Price indexes.
+#' of references decreasing exponentially with age). The Price index here is
+#' counted directly, with no model: two years with the same mean and median
+#' age can have different Price indexes.
 #'
 #' These are synchronous measures (the references made in a year, looking
 #' back), not corrected for the growth of the literature: in a growing
@@ -427,60 +442,60 @@ reference_table <- function(data, identity = c("work", "text"), cores = 1, sep =
 #'
 #' @param data A bibliography with one row per paper (tidy columns
 #'   `references` and `year`, or bibliometrix's `CR` and `PY`), or the table
-#'   of [reference_table()], which is read once for every `reference_`
-#'   function.
+#'   of [reference_table()], which is read once for every `reference_` verb.
 #' @param recent The age up to which a reference counts as recent, for
-#'   `price_index`. Default 5.
+#'   `price_index`: one whole number, 0 or more. Default 5.
 #' @param old The age from which a reference counts as old, for
-#'   `percent_old`. Default 10.
-#' @param window The largest age counted. Default 100.
-#' @param identity How a cited work is known: `"work"` (default) or
-#'   `"text"`; see [reference_table()]. The age of a reference does not
-#'   depend on it, but the measures do: two spellings of one work in a paper
-#'   are one reference under an identity that merges them and two under one
-#'   that does not, so they weigh once or twice in that paper's year. A
-#'   table of [reference_table()] keeps the identity it was read with.
+#'   `percent_old`: one whole number, 1 or more. Default 10.
+#' @param window The largest age counted: one whole number, 1 or more (`Inf`
+#'   for no limit). Default 100.
+#' @param identity How a cited work is known: `"work"` (default) or `"text"`;
+#'   see [reference_table()]. The age of a reference does not depend on it,
+#'   but the measures do: two spellings of one work in a paper are one
+#'   reference under an identity that merges them and two under one that does
+#'   not, so they weigh once or twice in that paper's year. A table of
+#'   [reference_table()] keeps the identity it was read with; another
+#'   `identity` given with it is refused.
 #' @param sep The separator between the references of a paper. Default
 #'   `";"`.
-#' @param span The citing years to keep, such as `c(1990, 2025)`; `NA`
-#'   leaves an end open. Default `NULL`: every year.
-#' @param id The column of `data` that names each paper, such as `"id"`;
-#'   its values must be present, not blank, and differ from paper to paper.
-#'   Given, `x$papers` has a column `id` beside `paper`. For a table of
-#'   [reference_table()], give `id` there. Default `NULL`.
+#' @param span The citing years to keep, such as `c(1990, 2025)`; `NA` leaves
+#'   an end open. Default `NULL`: every year.
+#' @param id The column of `data` that names each paper, such as `"id"`; its
+#'   values must be present, not blank, and differ from paper to paper.
+#'   Given, the `papers` table has a column `id` beside `paper`. For a table
+#'   of [reference_table()], give `id` there. Default `NULL`.
 #'
-#' @return A `scientometrics_result`, a list of two data frames.
+#' @return A `scientometrics_result` with two tables.
 #'
-#'   `x$ages`: one row per citing year:
+#'   `get_results(x, "ages")`: one row per citing year:
 #'   * `year`: the citing year;
 #'   * `papers`: papers of the year with at least one reference;
 #'   * `references`: their references (distinct works per paper, with or
 #'     without a year);
-#'   * `dated`: the references with an age from 0 to `window`, on which
-#'     every age measure is computed;
-#'   * `mean_age`, `median_age`: in years;
+#'   * `dated`: the references with an age from 0 to `window`, on which every
+#'     age measure is computed;
+#'   * `mean_age`, `median_age`: in years, `NA` for a year with no dated
+#'     reference;
 #'   * `price_index`: percent of the dated references at most `recent` years
 #'     old;
 #'   * `percent_old`: percent at least `old` years old.
 #'
-#'   `x$papers`: one row per citing paper with a dated reference: `paper`
-#'   (its row in `data`), `id` (when `id` is given), `year`, `references`
-#'   (its dated references), `mean_age`, `sd_age` (the sample standard
-#'   deviation, `NA` for one reference) and `cov_age` (`sd_age / mean_age`,
-#'   a number, `NA` when the mean is 0 or the deviation is `NA`; Mukherjee
-#'   and colleagues, 2017). With no dated reference, `x$papers` has no rows
-#'   and the same columns.
+#'   `get_results(x, "papers")`: one row per citing paper with a dated
+#'   reference: `paper` (its row in `data`), `id` (when `id` is given),
+#'   `year`, `references` (its dated references), `mean_age`, `sd_age` (the
+#'   sample standard deviation, `NA` for one reference) and `cov_age`
+#'   (`sd_age / mean_age`, `NA` when the mean is 0 or the deviation is `NA`).
+#'   With no dated reference it has no rows and the same columns.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad argument, when `data` has no
-#' column of references or of years, when a year is infinite or not a whole
-#' number, or when no paper with a year has a reference.
+#'   Raises `scientometrics_bad_input` for a bad argument, when `data` has no
+#'   column of references or of years, when a year is infinite or not a whole
+#'   number, when no paper with a year has a reference, or when a table of
+#'   [reference_table()] is given with another `identity` or with `id`.
 #'
 #' @references
 #' Egghe, L. (1997). Price index and its relation to the mean and median
-#' reference age. *Journal of the American Society for Information
-#' Science*, 48(6), 564-573.
-#' \doi{10.1002/(SICI)1097-4571(199706)48:6<564::AID-ASI8>3.0.CO;2-S}
+#' reference age. *Journal of the American Society for Information Science*,
+#' 48(6), 564-573. \doi{10.1002/(SICI)1097-4571(199706)48:6<564::AID-ASI8>3.0.CO;2-S}
 #'
 #' Lariviere, V., Archambault, E., & Gingras, Y. (2008). Long-term variations
 #' in the aging of scientific literature: From exponential growth to
@@ -490,31 +505,34 @@ reference_table <- function(data, identity = c("work", "text"), cores = 1, sep =
 #'
 #' Mukherjee, S., Romero, D. M., Jones, B., & Uzzi, B. (2017). The nearly
 #' universal link between the age of past knowledge and tomorrow's
-#' breakthroughs in science and technology: The hotspot. *Science
-#' Advances*, 3(4), e1601315. \doi{10.1126/sciadv.1601315}
+#' breakthroughs in science and technology: The hotspot. *Science Advances*,
+#' 3(4), e1601315. \doi{10.1126/sciadv.1601315}
 #'
-#' Price, D. J. de S. (1970). Citation measures of hard science, soft
-#' science, technology, and nonscience. In C. E. Nelson & D. K. Pollock
-#' (Eds.), *Communication among scientists and engineers* (pp. 3-22).
-#' Heath.
+#' Price, D. J. de S. (1970). Citation measures of hard science, soft science,
+#' technology, and nonscience. In C. E. Nelson & D. K. Pollock (Eds.),
+#' *Communication among scientists and engineers* (pp. 3-22). Heath.
 #'
-#' Verstak, A., Acharya, A., Suzuki, H., Henderson, S., Iakhiaev, M., Lin,
-#' C. C. Y., & Shetty, N. (2014). On the shoulders of giants: The growing
-#' impact of older articles. arXiv:1411.0275.
-#' \doi{10.48550/arXiv.1411.0275}
+#' Verstak, A., Acharya, A., Suzuki, H., Henderson, S., Iakhiaev, M., Lin, C.
+#' C. Y., & Shetty, N. (2014). On the shoulders of giants: The growing impact
+#' of older articles. arXiv:1411.0275. \doi{10.48550/arXiv.1411.0275}
+#'
+#' @seealso [reference_table()] to read the references once,
+#'   [reference_years()] for the spectrogram of the cited years,
+#'   [reference_turnover()], [reference_survival()].
 #'
 #' @examples
 #' papers <- data.frame(
 #'   id = c("P1", "P2"),
-#'   references = c("Lee A., T1, J X, 1, pp. 1-9, (2001); Kim J., T2, J Y, 2, pp. 3-4, (2010)",
-#'                  "Lee A., T1, J X, 1, pp. 1-9, (2001)"),
+#'   references = c(
+#'     "Lee A., T1, J X, 1, pp. 1-9, (2001); Kim J., T2, J Y, 2, pp. 3-4, (2010)",
+#'     "Lee A., T1, J X, 1, pp. 1-9, (2001)"
+#'   ),
 #'   year = c(2015, 2020)
 #' )
 #' # 2015: ages 14 and 5 (mean 9.5, half of them recent); 2020: age 19.
 #' aged <- reference_age(papers, id = "id")
-#' aged$ages
-#' aged$papers
-#' @seealso [reference_table()], [reference_turnover()], [reference_years()]
+#' get_results(aged, "ages")
+#' get_results(aged, "papers")
 #' @section Status:
 #' **Experimental.** Under review: its arguments, columns and results may
 #'   change without notice. Do not rely on it in published work yet.
@@ -587,14 +605,15 @@ reference_age <- function(data, recent = 5, old = 10, window = 100, identity = c
   seen
 }
 
-#' The turnover of the cited works, year by year
+#' Follow how the set of cited works changes from one year to the next
 #'
 #' @description
-#' How the set of works a corpus cites changes from one citing year to the
-#' next: the works cited for the first time, cited in one year only, cited
-#' for the last time, and cited before and after; how much of a year's
-#' cited works the next year cites again; and how stable the ranking of the
-#' most cited works is.
+#' `reference_turnover()` follows how the set of works a corpus cites changes
+#' from one citing year to the next: which works are cited for the first time,
+#' in one year only, for the last time, or before and after; how much of a
+#' year's cited works the next year cites again; and how stable the ranking of
+#' the most cited works is. It answers whether a field keeps building on the
+#' same works or keeps replacing them.
 #'
 #' @details
 #' Each cited work falls, in each citing year in which it is cited, in one of
@@ -605,72 +624,72 @@ reference_age <- function(data, recent = 5, old = 10, window = 100, identity = c
 #' * `terminators`: cited before, and that year for the last time;
 #' * `continuants`: cited before and again later.
 #'
-#' "First", "last", "before" and "later" are within the years the data
-#' covers (and within `window`). The four classes are this package's own,
-#' inspired by the author demography of Price and Gursey (1975) and not a
-#' copy of it. Price and Gursey tell strong from weak continuants and
-#' count as continuants authors who did not publish in a year; in their
-#' refined model transients are counted apart, recruits are those who join
-#' the continuing population and terminators those who leave it, while
-#' their broader flows of births and deaths overlap through the transients
-#' (a transient is born and dies in one year). The four classes here are
-#' exclusive and rest only on the years in which a work is seen cited. And
-#' they are transferred from authors to cited works, which no published
-#' work does.
+#' "First", "last", "before" and "later" are within the years the data covers
+#' (and within `window`). The four classes are this package's own, inspired
+#' by the author demography of Price and Gursey (1975) and not a copy of it.
+#' Price and Gursey tell strong from weak continuants and count as
+#' continuants authors who did not publish in a year; in their refined model
+#' transients are counted apart, recruits are those who join the continuing
+#' population and terminators those who leave it, while their broader flows
+#' of births and deaths overlap through the transients (a transient is born
+#' and dies in one year). The four classes here are exclusive and rest only on
+#' the years in which a work is seen cited. And they are transferred from
+#' authors to cited works, which no published work does.
 #'
 #' The years covered run from the first to the last citing year with a
 #' reference (named or not): the classes are counted on what was seen in
-#' them, and a year inside them with no named work is read as a year in
-#' which no work was cited, not as a year unseen. The first and the last
-#' year cannot tell the classes apart (nothing is seen before or after
-#' them), so their counts are `NA`. With `window` \eqn{w}, "before" and
-#' "later" reach \eqn{w} years only, and the first and last \eqn{w} years
-#' of the data are `NA` (whatever years hold named works).
+#' them, and a year inside them with no named work is read as a year in which
+#' no work was cited, not as a year unseen. The first and the last year cannot
+#' tell the classes apart (nothing is seen before or after them), so their
+#' counts are `NA`. With `window` \eqn{w}, "before" and "later" reach \eqn{w}
+#' years only, and the first and last \eqn{w} years of the data are `NA`
+#' (whatever years hold named works).
 #'
 #' With \eqn{R_t} the set of works cited in year \eqn{t}:
 #'
-#' * `retention` \eqn{= 100 \cdot |R_{t-1} \cap R_t| / |R_{t-1}|}: the share
-#'   of the previous year's works cited again (successive knowledge
-#'   inheritance, Zhou, Dong and Xia, 2023, whose denominator is the prior
-#'   year).
-#' * `jaccard` \eqn{= |R_{t-1} \cap R_t| / |R_{t-1} \cup R_t|}: the overlap
-#'   of the two years (the stability of Small, 1977, here over all cited
-#'   works, not a cluster).
+#' * `retention` \eqn{= 100 \cdot |R_{t-1} \cap R_t| / |R_{t-1}|}: the share of
+#'   the previous year's works cited again (successive knowledge inheritance,
+#'   Zhou, Dong and Xia, 2023, whose denominator is the prior year).
+#' * `jaccard` \eqn{= |R_{t-1} \cap R_t| / |R_{t-1} \cup R_t|}: the overlap of
+#'   the two years (the stability of Small, 1977, here over all cited works,
+#'   not a cluster).
 #' * `top_rank_correlation`: the Spearman correlation between the citation
 #'   counts in year \eqn{t} and in year \eqn{t+1} of the `top` works most
-#'   cited in \eqn{t} (a work not cited in \eqn{t+1} counts 0), ranked
-#'   among those `top` works only, ties sharing the average rank. Chu and
-#'   Evans (2021) compare the top 50 of a year with the next year by
-#'   Spearman's rho; how they treat ties at the cut-off and works not cited
-#'   in the next year is not stated, so these are choices of this package:
-#'   works tied at the cut-off enter in the order of their keys (another
-#'   choice among them can change rho, or whether it is defined at all; a
-#'   message names every year with a next year whose cut-off splits a tie), and a work not cited in the next year counts 0. `NA` with
-#'   fewer than three works, or when either count is constant.
+#'   cited in \eqn{t} (a work not cited in \eqn{t+1} counts 0), ranked among
+#'   those `top` works only, ties sharing the average rank. Chu and Evans
+#'   (2021) compare the top 50 of a year with the next year by Spearman's rho;
+#'   how they treat ties at the cut-off and works not cited in the next year
+#'   is not stated, so these are choices of this package: works tied at the
+#'   cut-off enter in the order of their keys (another choice among them can
+#'   change rho, or whether it is defined at all; a message names every year
+#'   with a next year whose cut-off splits a tie), and a work not cited in the
+#'   next year counts 0. `NA` with fewer than three works, or when either
+#'   count is constant.
 #'
 #' The three year-to-year measures compare adjacent calendar years only,
 #' never a year further away. `retention` and `jaccard` of a year whose
-#' previous calendar year names no work are `NA`; `top_rank_correlation` of
-#' a year whose next calendar year names no work is `NA`. A message names
-#' the years of each kind.
+#' previous calendar year names no work are `NA`; `top_rank_correlation` of a
+#' year whose next calendar year names no work is `NA`. A message names the
+#' years of each kind.
 #'
 #' All of these depend on the size of the citing literature: a larger year
-#' cites more works and retains more of them (Zhou and colleagues show it).
-#' A work written two ways counts as two works, which inflates the
-#' transients: clean the references first ([clean_references()]).
+#' cites more works and retains more of them (Zhou and colleagues show it). A
+#' work written two ways counts as two works, which inflates the transients:
+#' clean the references first ([clean_references()]).
 #'
 #' @inheritParams reference_age
 #' @param window How many years before and after count as "before" and
-#'   "later". Default `NULL`: all of them.
+#'   "later": one whole number, 1 or more. Default `NULL` (or `Inf`): all of
+#'   them.
 #' @param top How many of the most cited works of a year enter
-#'   `top_rank_correlation`. Default 50; at least 3 (with two works rho is
-#'   1, -1 or undefined).
-#' @param identity How a cited work is known: `"work"` (default) or
-#'   `"text"`; see [reference_table()]. A table of [reference_table()]
-#'   keeps the identity it was read with.
+#'   `top_rank_correlation`: one whole number, 3 or more (with two works rho is
+#'   1, -1 or undefined). Default 50.
+#' @param identity How a cited work is known: `"work"` (default) or `"text"`;
+#'   see [reference_table()]. A table of [reference_table()] keeps the
+#'   identity it was read with.
 #'
-#' @return A `scientometrics_result`, a list of data frames. `x$turnover`: one
-#'   row per citing year with a named work:
+#' @return A `scientometrics_result` with one table, `get_results(x,
+#'   "turnover")`, one row per citing year with a named work:
 #'   * `year`: the citing year;
 #'   * `works`: the distinct works cited that year;
 #'   * `newcomers`, `transients`, `terminators`, `continuants`: how many of
@@ -682,10 +701,10 @@ reference_age <- function(data, recent = 5, old = 10, window = 100, identity = c
 #'   * `jaccard`: the overlap with the previous year, 0 to 1;
 #'   * `top_rank_correlation`: Spearman's rho with the next year, -1 to 1.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad argument (`top` below 3),
-#' when `data` has no column of references or of years, when a year is
-#' infinite or not a whole number, or when no reference names a work.
+#'   Raises `scientometrics_bad_input` for a bad argument (`top` below 3 or
+#'   infinite, `window` below 1), when `data` has no column of references or
+#'   of years, when a year is infinite or not a whole number, when no paper
+#'   has a reference, or when no reference names a work.
 #'
 #' @references
 #' Chu, J. S. G., & Evans, J. A. (2021). Slowed canonical progress in large
@@ -705,16 +724,24 @@ reference_age <- function(data, recent = 5, old = 10, window = 100, identity = c
 #' *Journal of the Association for Information Science and Technology*,
 #' 74(13), 1515-1531. \doi{10.1002/asi.24833}
 #'
+#' @seealso [reference_table()], [reference_survival()] for how long works go
+#'   on being cited, [reference_concentration()], [author_turnover()] for the
+#'   same classes of authors.
+#'
 #' @examples
 #' papers <- data.frame(
-#'   references = c("Lee A., T1, J, 1, pp. 1-9, (2001)",
-#'                  "Lee A., T1, J, 1, pp. 1-9, (2001); Kim J., T2, J, 2, pp. 3-4, (2005)",
-#'                  "Kim J., T2, J, 2, pp. 3-4, (2005)", "Park S., T3, J, 3, pp. 5-6, (2008)"),
+#'   references = c(
+#'     "Lee A., T1, J, 1, pp. 1-9, (2001)",
+#'     "Lee A., T1, J, 1, pp. 1-9, (2001); Kim J., T2, J, 2, pp. 3-4, (2005)",
+#'     "Kim J., T2, J, 2, pp. 3-4, (2005)",
+#'     "Park S., T3, J, 3, pp. 5-6, (2008)"
+#'   ),
 #'   year = 2010:2013
 #' )
-#' # 2011: Kim is a newcomer (cited again in 2012), Lee a terminator (cited in 2010, not after 2011).
-#' reference_turnover(papers)$turnover
-#' @seealso [reference_table()], [reference_survival()], [author_turnover()]
+#' # 2011: Kim is a newcomer (cited again in 2012), Lee a terminator (cited in
+#' # 2010, not after 2011). 2012 cites one of the two works of 2011 again.
+#' turnover <- reference_turnover(papers)
+#' get_results(turnover, "turnover")
 #' @section Status:
 #' **Experimental.** Under review: its arguments, columns and results may
 #'   change without notice. Do not rely on it in published work yet.
@@ -804,26 +831,27 @@ reference_turnover <- function(data, window = NULL, top = 50, identity = c("work
              sprintf("Turnover of the cited works, %s to %s", format(min(years)), format(max(years))))
 }
 
-#' How long cited works go on being cited
+#' Estimate how long cited works go on being cited
 #'
 #' @description
-#' The cited works grouped by the year the corpus first cites them (their
-#' cohort), and for each cohort: how many are cited in one year only, how
-#' many have stopped being cited, and the share still cited after each
-#' number of years.
+#' `reference_survival()` groups the cited works by the year the corpus first
+#' cites them (their cohort) and follows each cohort: how many are cited in
+#' one year only, how many have stopped being cited, and the share still
+#' cited after each number of years. It answers how long a work stays in use
+#' in a field once the field has taken it up.
 #'
 #' @details
 #' A work enters in the first year a paper of the corpus cites it and leaves
-#' the year after the last: the event is its first silent year after its
-#' last citation, and its time in the corpus is `last - first + 1` years.
-#' The end is dated back to that year once it is confirmed: a work last
-#' cited in the final `buffer` years of the data has not left, since a
-#' pause cannot yet be told from an end. It is followed to the end of the
-#' data (`end - first` years) and counted as `still_cited`. The end of the
-#' data is the last year in which a paper of the data has a reference, also
-#' one whose references name no work; a year in which no paper has a
-#' reference is not observed. With `buffer = 0` a citation in the last year
-#' is an end, in the year after the data.
+#' the year after the last: the event is its first silent year after its last
+#' citation, and its time in the corpus is `last - first + 1` years. The end
+#' is dated back to that year once it is confirmed: a work last cited in the
+#' final `buffer` years of the data has not left, since a pause cannot yet be
+#' told from an end. It is followed to the end of the data (`end - first`
+#' years) and counted as `still_cited`. The end of the data is the last year
+#' in which a paper of the data has a reference, also one whose references
+#' name no work; a year in which no paper has a reference is not observed.
+#' With `buffer = 0` a citation in the last year is an end, in the year after
+#' the data.
 #'
 #' The share of a cohort still cited after `t` years is the product-limit
 #' estimate of Kaplan and Meier (1958),
@@ -832,69 +860,66 @@ reference_turnover <- function(data, window = NULL, top = 50, identity = c("work
 #' (`at_risk`) and `e_u` of them leave then (`exits`). Its limits use
 #' Greenwood's (1926) variance on the log scale,
 #' \deqn{S(t) \exp(\pm z \sqrt{\textstyle\sum_{u \le t} e_u / (n_u (n_u - e_u))}),}
-#' the default of `survival::survfit()`, the upper limit capped at 1. A
-#' curve runs for the years in which an exit can be seen, `end - buffer -
-#' cohort + 1`, which for a recent cohort is none. `median_years` is the
-#' first year with `S(t) <= 0.5`, and `median_lower` and `median_upper` the
-#' first years at which the lower and the upper limit reach 0.5 (to within
-#' rounding); each is `NA` when that is not reached, never extrapolated.
-#' This first crossing is the rule of this package: `survival`'s
-#' `quantile.survfit()` takes the middle of a flat stretch of the curve at
-#' exactly 0.5 instead (a curve at 0.5 from year 1 until the next exit in
-#' year 3 gives 1 here and 2 there).
+#' the default of `survival::survfit()`, the upper limit capped at 1 (both
+#' `NA` once \eqn{S(t) = 0}, as in `survfit()`). A curve runs for the years
+#' in which an exit can be seen, `end - buffer - cohort + 1`, which for a
+#' recent cohort is none. `median_years` is the first year with
+#' `S(t) <= 0.5`, and `median_lower` and `median_upper` the first years at
+#' which the lower and the upper limit reach 0.5 (to within rounding); each is
+#' `NA` when that is not reached, never extrapolated. This first crossing is
+#' the rule of this package: `survival`'s `quantile.survfit()` takes the
+#' middle of a flat stretch of the curve at exactly 0.5 instead (a curve at
+#' 0.5 from year 1 until the next exit in year 3 gives 1 here and 2 there).
 #'
-#' Milojevic, Radicchi and Walsh (2018) follow the careers of authors and
-#' take an author as still active when the author published in the last
-#' years of the database; that is the precedent for `buffer`. Survival
-#' analysis of the last citation of a cited work is this package's
-#' transfer, which no published work makes, and the event, no citation in
-#' the corpus after a year, is a choice. The citations are those of the
-#' corpus alone: a work no longer cited here may be cited elsewhere, and a
-#' growing corpus cites more works each year, so survival rises with
-#' growth.
+#' Milojevic, Radicchi and Walsh (2018) follow the careers of authors and take
+#' an author as still active when the author published in the last years of
+#' the database; that is the precedent for `buffer`. Survival analysis of the
+#' last citation of a cited work is this package's transfer, which no
+#' published work makes, and the event, no citation in the corpus after a
+#' year, is a choice. The citations are those of the corpus alone: a work no
+#' longer cited here may be cited elsewhere, and a growing corpus cites more
+#' works each year, so survival rises with growth.
 #'
-#' The time of a work runs from its first citation in the corpus, not from
-#' its first citation ever: the curves are conditional on the first
-#' citation the corpus shows, and the observations given (the data and
-#' `span`) decide a work's cohort. Any cohort can hold a work that was
-#' cited before: one cited in 1998 and 2002 is in cohort 1998 with the
-#' whole data and in cohort 2002 when `span` starts in 2000. The first
-#' cohort holds most of them, every work cited both before the data and in
-#' its first year. Milojevic and colleagues used earlier years to find the
-#' true first appearances: read the early cohorts with care, or start the
-#' data earlier than the years studied.
+#' The time of a work runs from its first citation in the corpus, not from its
+#' first citation ever: the curves are conditional on the first citation the
+#' corpus shows, and the observations given (the data and `span`) decide a
+#' work's cohort. Any cohort can hold a work that was cited before: one cited
+#' in 1998 and 2002 is in cohort 1998 with the whole data and in cohort 2002
+#' when `span` starts in 2000. The first cohort holds most of them, every work
+#' cited both before the data and in its first year. Milojevic and colleagues
+#' used earlier years to find the true first appearances: read the early
+#' cohorts with care, or start the data earlier than the years studied.
 #'
 #' @inheritParams reference_turnover
 #' @param buffer The last years of the data in which a last citation is not
-#'   taken as an end. Default 3.
-#' @param min_citations The fewest citing papers a work needs to be
-#'   followed. Default 1: every cited work.
-#' @param conf_level The confidence level of the limits, above 0 and below
-#'   1. Default 0.95.
+#'   taken as an end: one whole number, 0 or more. Default 3.
+#' @param min_citations The fewest citing papers a work needs to be followed:
+#'   one whole number, 1 or more. Default 1: every cited work. Works below it
+#'   still count in `works` and `percent_once`.
+#' @param conf_level The confidence level of the limits, above 0 and below 1.
+#'   Default 0.95.
 #'
-#' @return A `scientometrics_result`, a list of two data frames.
+#' @return A `scientometrics_result` with two tables. `plot(x)` draws the
+#'   share still cited of each cohort.
 #'
-#'   `x$cohorts`, one row per cohort (first citing year): `cohort`; `works`,
-#'   the works first cited that year; `percent_once`, the percentage of
-#'   them cited in one year only; `followed`, those with `min_citations`
-#'   citing papers or more; `ended` and `still_cited`, the followed works
-#'   that have left and that have not; `percent_ended`, `ended` as a
-#'   percentage of `followed` (`NA` when the cohort has no curve: no exit
+#'   `get_results(x, "cohorts")`, one row per cohort (first citing year):
+#'   `cohort`; `works`, the works first cited that year; `percent_once`, the
+#'   percentage of them cited in one year only; `followed`, those with
+#'   `min_citations` citing papers or more; `ended` and `still_cited`, the
+#'   followed works that have left and that have not; `percent_ended`, `ended`
+#'   as a percentage of `followed` (`NA` when the cohort has no curve: no exit
 #'   can be seen yet, or no work of it is followed); `median_years`,
 #'   `median_lower` and `median_upper`, in years.
 #'
-#'   `x$survival`, one row per cohort and year since the first citation,
-#'   for the years in which an exit can be seen (no rows when there are
-#'   none): `cohort`, `years`, `at_risk`, `exits`, `survival` (`S(t)`,
-#'   a share from 0 to 1), `lower` and `upper` (its limits).
+#'   `get_results(x, "survival")`, one row per cohort and year since the first
+#'   citation, for the years in which an exit can be seen (no rows when there
+#'   are none): `cohort`, `years`, `at_risk`, `exits`, `survival` (`S(t)`, a
+#'   share from 0 to 1), `lower` and `upper` (its limits).
 #'
-#'   `plot(x)` draws the share still cited of each cohort.
-#'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad argument, when `data` has no
-#' column of references or of years, when a year is infinite or not a whole
-#' number, when no paper has a reference, or when no reference names a
-#' cited work.
+#'   Raises `scientometrics_bad_input` for a bad argument, when `data` has no
+#'   column of references or of years, when a year is infinite or not a whole
+#'   number, when no paper has a reference, or when no reference names a
+#'   cited work. `plot(x)` raises it when no cohort has a curve.
 #'
 #' @references
 #' Greenwood, M. (1926). *The natural duration of cancer* (Reports on Public
@@ -905,21 +930,28 @@ reference_turnover <- function(data, window = NULL, top = 50, identity = c("work
 #' Association*, 53(282), 457-481. \doi{10.1080/01621459.1958.10501452}
 #'
 #' Milojevic, S., Radicchi, F., & Walsh, J. P. (2018). Changing demographics
-#' of scientific careers: The rise of the temporary workforce. *Proceedings
-#' of the National Academy of Sciences*, 115(50), 12616-12623.
+#' of scientific careers: The rise of the temporary workforce. *Proceedings of
+#' the National Academy of Sciences*, 115(50), 12616-12623.
 #' \doi{10.1073/pnas.1800478115}
+#'
+#' @seealso [reference_turnover()] for the year-to-year classes,
+#'   [reference_trajectories()], [author_survival()] for the same estimate of
+#'   authors.
 #'
 #' @examples
 #' papers <- data.frame(
-#'   references = c("Lee A., T1, J, 1, pp. 1-9, (2001)",
-#'                  "Lee A., T1, J, 1, pp. 1-9, (2001); Kim J., T2, J, 2, pp. 3-4, (2005)",
-#'                  "Kim J., T2, J, 2, pp. 3-4, (2005)", "Park S., T3, J, 3, pp. 5-6, (2008)"),
+#'   references = c(
+#'     "Lee A., T1, J, 1, pp. 1-9, (2001)",
+#'     "Lee A., T1, J, 1, pp. 1-9, (2001); Kim J., T2, J, 2, pp. 3-4, (2005)",
+#'     "Kim J., T2, J, 2, pp. 3-4, (2005)",
+#'     "Park S., T3, J, 3, pp. 5-6, (2008)"
+#'   ),
 #'   year = c(2010, 2011, 2012, 2020)
 #' )
+#' # Lee (cohort 2010) leaves after 2 years; Kim (cohort 2011) after 2 years.
 #' lasting <- reference_survival(papers)
-#' lasting$cohorts
-#' lasting$survival
-#' @seealso [reference_turnover()], [author_survival()]
+#' get_results(lasting, "cohorts")
+#' get_results(lasting, "survival")
 #' @section Status:
 #' **Experimental.** Under review: its arguments, columns and results may
 #'   change without notice. Do not rely on it in published work yet.
@@ -1051,93 +1083,93 @@ reference_survival <- function(data, buffer = 3, min_citations = 1, conf_level =
   if (any(types)) paste(names(types)[types], collapse = " + ") else "none"
 }
 
-#' The citation trajectories of the most cited works
+#' Follow the yearly citations of the most cited works and type their paths
 #'
 #' @description
-#' For the works the corpus cites most: how often they are cited each year,
-#' when they peak, whether they were recognised late (the beauty coefficient
-#' of sleeping beauties), and the type of their trajectory.
+#' `reference_trajectories()` follows the works the corpus cites most, year by
+#' year: how often each is cited, when it peaks, whether it was recognised
+#' late (the beauty coefficient of sleeping beauties) and the type of its
+#' trajectory. It answers which works rose early, which slept before they
+#' were taken up, and which keep being cited.
 #'
 #' @details
-#' A work's citations in a year, \eqn{c_t}, are the papers of the corpus
-#' citing it that year, `t` years after the work's year (`t = 0` is the
-#' year it was published). A citation by a paper published before the work
-#' (an "in press" reference or an error) is left out, with a message.
+#' A work's citations in a year, \eqn{c_t}, are the papers of the corpus citing
+#' it that year, `t` years after the work's year (`t = 0` is the year it was
+#' published). A citation by a paper published before the work (an "in press"
+#' reference or an error) is left out, with a message.
 #'
 #' * `peak_year`, `peak_citations` and `years_to_peak`: the year of most
 #'   citations (the first such year on a tie), how many, and `t` then.
-#' * `beauty` is the beauty coefficient of Ke, Ferrara, Radicchi and
-#'   Flammini (2015),
+#' * `beauty` is the beauty coefficient of Ke, Ferrara, Radicchi and Flammini
+#'   (2015),
 #'   \deqn{B = \sum_{t=0}^{t_m} \frac{(c_{t_m} - c_0) t / t_m + c_0 - c_t}{\max(1, c_t)},}
 #'   where \eqn{t_m} is the year of the peak: the distance of the citations
 #'   below the straight line from the work's year to its peak, each year
 #'   weighted by \eqn{1 / \max(1, c_t)}. B is 0 for a work that peaks in its
-#'   first year or grows along the line, negative for one that rises
-#'   early and levels off, and larger the longer a work slept.
-#'   `awakening_year` is the year farthest from the line by perpendicular
-#'   distance, above or below it (Ke and colleagues' awakening time
-#'   \eqn{t_a}, as a year; the first such year on a tie, and the work's own
-#'   year when it peaks then). B needs the citations from the
-#'   work's year: for a work published before the first year of the corpus
-#'   they are not seen, and `beauty` and `awakening_year` are `NA`. A peak
-#'   in the last years may be cut off by the end of the data.
+#'   first year or grows along the line, negative for one that rises early and
+#'   levels off, and larger the longer a work slept. `awakening_year` is the
+#'   year farthest from the line by perpendicular distance, above or below it
+#'   (Ke and colleagues' awakening time \eqn{t_a}, as a year; the first such
+#'   year on a tie, and the work's own year when it peaks then). B needs the
+#'   citations from the work's year: for a work published before the first
+#'   year of the corpus they are not seen, and `beauty` and `awakening_year`
+#'   are `NA`. A peak in the last years may be cut off by the end of the data.
 #' * `sequence` and `type` follow the sequence analysis of CRExplorer (Thor,
 #'   Bornmann, Marx and Mutz, 2018). The works of one cited year and the
-#'   citing years form a contingency table; the expected count of a work in
-#'   a year is its row total times the year's column total over the table's
+#'   citing years form a contingency table; the expected count of a work in a
+#'   year is its row total times the year's column total over the table's
 #'   total, and \eqn{z = (o - e) / \sqrt{e}} is coded `+` when above 1, `-`
 #'   when below -1, `0` otherwise, over the citing years of the corpus from
 #'   the work's year on. A year in which no work of that cited year is cited
 #'   has no code. The types (Thor and colleagues, Table 5): a *sleeping
 #'   beauty* is `-` in two of the first three coded years and `+` at least
-#'   once after; a *constant performer* is cited in more than 80% of the
-#'   coded years and is not `-` in more than 80% of them (and has more than
-#'   two); a *hot paper* is `+` in two of the first three; a *life cycle* is
-#'   not `+` in two of the first four, `+` in at least two of the later
-#'   years and not `+` in the last three (and has more than six). A work can
-#'   have several types, or `"none"`. Only works with `min_citations` citing
-#'   papers or more are typed; the table of their cited year counts every
-#'   work of that year. A work alone in its cited year has nothing to be
-#'   compared with and is not typed.
+#'   once after; a *constant performer* is cited in more than 80% of the coded
+#'   years and is not `-` in more than 80% of them (and has more than two); a
+#'   *hot paper* is `+` in two of the first three; a *life cycle* is not `+`
+#'   in two of the first four, `+` in at least two of the later years and not
+#'   `+` in the last three (and has more than six). A work can have several
+#'   types, or `"none"`. Only works with `min_citations` citing papers or more
+#'   are typed; the table of their cited year counts every work of that year.
+#'   A work alone in its cited year has nothing to be compared with and is
+#'   not typed.
 #'
-#'   The sequence is that of the coded years only, one after the other: a
-#'   year in which no work of the cited year is cited is dropped, not kept
-#'   as a gap, so "the first three years" are the first three coded years
-#'   and the 80% of a constant performer is of the coded years. For a work
-#'   published before the first year of the corpus the sequence starts with
-#'   the corpus, not with the work's year, so its "first years" are not the
-#'   first years of its life. A hot paper needs two `+` among its first
-#'   three codes, so two codes can make one. The least lengths (more than
-#'   two codes for a constant performer, more than six for a life cycle)
-#'   are those of bibliometrix, not of Thor and colleagues. These are
-#'   choices of this package: read the type of an old or rarely coded work
-#'   with care.
+#'   The sequence is that of the coded years only, one after the other: a year
+#'   in which no work of the cited year is cited is dropped, not kept as a
+#'   gap, so "the first three years" are the first three coded years and the
+#'   80% of a constant performer is of the coded years. For a work published
+#'   before the first year of the corpus the sequence starts with the corpus,
+#'   not with the work's year, so its "first years" are not the first years of
+#'   its life. A hot paper needs two `+` among its first three codes, so two
+#'   codes can make one. The least lengths (more than two codes for a constant
+#'   performer, more than six for a life cycle) are those of bibliometrix, not
+#'   of Thor and colleagues. These are choices of this package: read the type
+#'   of an old or rarely coded work with care.
 #'
 #' @inheritParams reference_turnover
-#' @param n How many of the most cited works. Default 20; `Inf` for all.
-#' @param min_citations The fewest citing papers a work needs to be typed.
-#'   Default 10.
+#' @param n How many of the most cited works: one whole number, 1 or more, or
+#'   `Inf` for all. Default 20.
+#' @param min_citations The fewest citing papers a work needs to be typed: one
+#'   whole number, 1 or more. Default 10. Works below it are still listed when
+#'   they are among the `n` most cited, with `sequence` and `type` `NA`.
 #'
-#' @return A `scientometrics_result`, a list of two data frames.
+#' @return A `scientometrics_result` with two tables. `plot(x)` draws the
+#'   citations of each work by year, one panel each.
 #'
-#'   `x$trajectories`, one row per work, most cited first (ties by key):
-#'   `reference` (the most frequent text of the work), `cited_year` (its
-#'   year), `citations` (citing papers, from its year on), `first_cited`,
-#'   `last_cited`, `peak_year`, `peak_citations`, `years_to_peak`, `beauty`
-#'   (B), `awakening_year`, `sequence` (the codes, one per coded year, `NA`
-#'   when not typed), `type` (`NA` when not typed) and `work` (the key of the
-#'   work, see [reference_table()]).
+#'   `get_results(x, "trajectories")`, one row per work, most cited first
+#'   (ties by key): `reference` (the most frequent text of the work),
+#'   `cited_year` (its year), `citations` (citing papers, from its year on),
+#'   `first_cited`, `last_cited`, `peak_year`, `peak_citations`,
+#'   `years_to_peak`, `beauty` (B), `awakening_year`, `sequence` (the codes,
+#'   one per coded year, `NA` when not typed), `type` (`NA` when not typed)
+#'   and `work` (the key of the work, see [reference_table()]).
 #'
-#'   `x$counts`, one row per work and citing year in which it is cited:
-#'   `work`, `citing_year`, `citations`.
+#'   `get_results(x, "counts")`, one row per work and citing year in which it
+#'   is cited: `work`, `citing_year`, `citations`.
 #'
-#'   `plot(x)` draws the citations of each work by year, one panel each.
-#'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad argument, when `data` has no
-#' column of references or of years, when a year is infinite or not a whole
-#' number, when no paper has a reference, or when no reference names a work
-#' with a year at or before its citing paper's.
+#'   Raises `scientometrics_bad_input` for a bad argument, when `data` has no
+#'   column of references or of years, when a year is infinite or not a whole
+#'   number, when no paper has a reference, or when no reference names a work
+#'   with a year at or before its citing paper's.
 #'
 #' @references
 #' Ke, Q., Ferrara, E., Radicchi, F., & Flammini, A. (2015). Defining and
@@ -1149,15 +1181,20 @@ reference_survival <- function(data, buffer = 3, min_citations = 1, conf_level =
 #' of the CRExplorer. *Scientometrics*, 116(1), 591-608.
 #' \doi{10.1007/s11192-018-2733-7}
 #'
+#' @seealso [reference_bursts()] for the years of sudden attention,
+#'   [reference_years()], [cited_references()], [reference_table()].
+#'
 #' @examples
-#' cites <- c(rep("Lee A., T1, J, 1, pp. 1-9, (2001)", 6), rep("Kim J., T2, J, 2, pp. 3-4, (2001)", 6))
+#' cites <- c(rep("Lee A., T1, J, 1, pp. 1-9, (2002)", 6),
+#'            rep("Kim J., T2, J, 2, pp. 3-4, (2002)", 6))
 #' papers <- data.frame(references = cites,
 #'                      year = c(2002, 2010, 2011, 2011, 2012, 2012,
 #'                               2006, 2006, 2007, 2007, 2008, 2009))
+#' # Lee is cited once in 2002, then sleeps until 2010: beauty 11, awakening
+#' # in 2009. Kim rises from 2006 and fades: beauty 3.
 #' paths <- reference_trajectories(papers, min_citations = 2)
-#' paths$trajectories
-#' paths$counts
-#' @seealso [reference_bursts()], [reference_years()], [cited_references()]
+#' get_results(paths, "trajectories")
+#' get_results(paths, "counts")
 #' @section Status:
 #' **Experimental.** Under review: its arguments, columns and results may
 #'   change without notice. Do not rely on it in published work yet.
@@ -1228,73 +1265,74 @@ reference_trajectories <- function(data, n = 20, min_citations = 10, identity = 
              sprintf("Trajectories of the %d most cited works", nrow(table)), list(tables = list(counts = counts)))
 }
 
-#' How concentrated the citations to cited works are, year by year
+#' Measure how concentrated the citations to cited works are, year by year
 #'
 #' @description
-#' For each citing year, how unequally the citations made that year are
-#' spread over the works they cite: the Gini coefficient, the Herfindahl
-#' index and its effective number of works, the share held by the most
-#' cited works, and how few works hold half of the citations.
+#' `reference_concentration()` measures, for each citing year, how unequally
+#' the citations made that year are spread over the works they cite: the Gini
+#' coefficient, the Herfindahl index and its effective number of works, the
+#' share held by the most cited works, and how few works hold half of the
+#' citations. It answers whether a field cites a narrow canon or a broad
+#' literature, and whether that canon narrows over time.
 #'
 #' @details
-#' A citation is a paper of the year citing a work (a work cited twice in
-#' one paper counts once). For the \eqn{n} works cited in year \eqn{t}, with
+#' A citation is a paper of the year citing a work (a work cited twice in one
+#' paper counts once). For the \eqn{n} works cited in year \eqn{t}, with
 #' \eqn{c_i} citations each, \eqn{C = \sum_i c_i} and shares
 #' \eqn{s_i = c_i / C}:
 #'
-#' * `gini` \eqn{= \sum_i \sum_j |c_i - c_j| / (2 n^2 \bar{c})} (Gini,
-#'   1912), computed from the counts in increasing order as
-#'   \eqn{\sum_i (2i - n - 1) c_{(i)} / (n C)}. 0 when every work has the
-#'   same count; at most \eqn{(n - 1)/n}. No small-sample correction.
+#' * `gini` \eqn{= \sum_i \sum_j |c_i - c_j| / (2 n^2 \bar{c})} (Gini, 1912),
+#'   computed from the counts in increasing order as
+#'   \eqn{\sum_i (2i - n - 1) c_{(i)} / (n C)}. 0 when every work has the same
+#'   count; at most \eqn{(n - 1)/n}. No small-sample correction.
 #' * `hhi` \eqn{= \sum_i s_i^2} (Herfindahl, 1950; Hirschman, 1964), from
 #'   \eqn{1/n} (even) to 1 (one work): the chance that two citations drawn
 #'   independently, with replacement, go to the same work.
-#' * `effective_entries` \eqn{= 1 / \mathrm{hhi}}: the number of equally
-#'   cited works with the same HHI (Laakso and Taagepera, 1979).
+#' * `effective_entries` \eqn{= 1 / \mathrm{hhi}}: the number of equally cited
+#'   works with the same HHI (Laakso and Taagepera, 1979).
 #' * `top_<x>_percent_share`: percent of the citations held by the
-#'   \eqn{\lceil x n / 100 \rceil} most cited works (at least one), one
-#'   column for each value of `top` (Chu and Evans, 2021, report the top
-#'   0.1% and 1%). A product \eqn{x n / 100} that is a whole number up to
-#'   rounding is that number (the top 7% of 100 works is 7 works, though
-#'   0.07 x 100 is 7.000000000000001 in floating point). Ties at the
-#'   cut-off do not change the share.
+#'   \eqn{\lceil x n / 100 \rceil} most cited works (at least one), one column
+#'   for each value of `top` (Chu and Evans, 2021, report the top 0.1% and
+#'   1%). A product \eqn{x n / 100} that is a whole number up to rounding is
+#'   that number (the top 7% of 100 works is 7 works, though 0.07 x 100 is
+#'   7.000000000000001 in floating point). Ties at the cut-off do not change
+#'   the share.
 #' * `entries_for_half`: the fewest works holding half of the citations;
 #'   `percent_entries_for_half` as a percent of \eqn{n}.
 #'
 #' These are the measures of [concentration()], year by year. Works never
 #' cited in the year are not seen, so the shares are among cited works only
-#' (Chu and Evans measure all papers of a field, cited or not); as most
-#' works are cited once a year, the Gini of cited works is small. A work
-#' written two ways is two works and distorts the distribution, in no one
-#' direction: splitting counts (2, 2) into (2, 1, 1) raises the Gini from 0
-#' to 1/6 and lowers the HHI from 1/2 to 3/8. Clean the references first
+#' (Chu and Evans measure all papers of a field, cited or not); as most works
+#' are cited once a year, the Gini of cited works is small. A work written two
+#' ways is two works and distorts the distribution, in no one direction:
+#' splitting counts (2, 2) into (2, 1, 1) raises the Gini from 0 to 1/6 and
+#' lowers the HHI from 1/2 to 3/8. Clean the references first
 #' ([clean_references()]).
 #'
 #' A year whose references name no work (each is a year alone) has no row.
 #'
 #' @inheritParams reference_turnover
-#' @param top The shares of the most cited works to report, as proportions.
-#'   Default `c(0.001, 0.01, 0.1)`: the top 0.1%, 1% and 10%. They are
-#'   sorted and each is one column; values whose percents are equal to 15
-#'   significant digits are one column.
+#' @param top The shares of the most cited works to report, as proportions
+#'   above 0 and up to 1. Default `c(0.001, 0.01, 0.1)`: the top 0.1%, 1% and
+#'   10%. They are sorted and each is one column; values whose percents are
+#'   equal to 15 significant digits are one column.
 #'
-#' @return A `scientometrics_result`, a list of data frames.
-#'   `x$concentration`: one row per citing year with a named work:
+#' @return A `scientometrics_result` with one table, `get_results(x,
+#'   "concentration")`, one row per citing year with a named work:
 #'   * `year`: the citing year;
 #'   * `works`: the distinct works cited that year (\eqn{n});
 #'   * `citations`: the citations made to them (\eqn{C});
-#'   * `gini`, `hhi`, `effective_entries`: as above;
+#'   * `gini`, `hhi`, `effective_entries`: as in *Details*;
 #'   * `top_<x>_percent_share`: one column per value of `top`, in increasing
 #'     order, named by its percent to 15 significant digits whatever
 #'     `options(digits)` is (`top_0.1_percent_share`, `top_1_percent_share`,
 #'     ...);
 #'   * `entries_for_half`, `percent_entries_for_half`.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad argument (`top` must be
-#' proportions above 0 and up to 1), when `data` has no column of
-#' references or of years, when a year is infinite or not a whole number,
-#' or when no reference names a work.
+#'   Raises `scientometrics_bad_input` for a bad argument (`top` must be
+#'   proportions above 0 and up to 1), when `data` has no column of
+#'   references or of years, when a year is infinite or not a whole number,
+#'   when no paper has a reference, or when no reference names a work.
 #'
 #' @references
 #' Chu, J. S. G., & Evans, J. A. (2021). Slowed canonical progress in large
@@ -1310,18 +1348,25 @@ reference_trajectories <- function(data, n = 20, min_citations = 10, identity = 
 #' Review*, 54(5), 761.
 #'
 #' Laakso, M., & Taagepera, R. (1979). "Effective" number of parties: A
-#' measure with application to West Europe. *Comparative Political
-#' Studies*, 12(1), 3-27. \doi{10.1177/001041407901200101}
+#' measure with application to West Europe. *Comparative Political Studies*,
+#' 12(1), 3-27. \doi{10.1177/001041407901200101}
+#'
+#' @seealso [concentration()] for the same measures of any count,
+#'   [reference_turnover()], [reference_table()].
 #'
 #' @examples
 #' papers <- data.frame(
-#'   references = c("Lee A., T1, J, 1, pp. 1-9, (2001); Kim J., T2, J, 2, pp. 3-4, (2005)",
-#'                  "Lee A., T1, J, 1, pp. 1-9, (2001)", "Lee A., T1, J, 1, pp. 1-9, (2001)"),
+#'   references = c(
+#'     "Lee A., T1, J, 1, pp. 1-9, (2001); Kim J., T2, J, 2, pp. 3-4, (2005)",
+#'     "Lee A., T1, J, 1, pp. 1-9, (2001)",
+#'     "Lee A., T1, J, 1, pp. 1-9, (2001)"
+#'   ),
 #'   year = c(2010, 2010, 2011)
 #' )
-#' # 2010: Lee cited twice, Kim once: Gini 1/6, HHI 5/9, top work 2/3 of the citations.
-#' reference_concentration(papers, top = 0.5)$concentration
-#' @seealso [concentration()], [reference_turnover()], [reference_table()]
+#' # 2010: Lee cited twice, Kim once: Gini 1/6, HHI 5/9, top work 2/3 of the
+#' # citations.
+#' concentrated <- reference_concentration(papers, top = 0.5)
+#' get_results(concentrated, "concentration")
 #' @section Status:
 #' **Experimental.** Under review: its arguments, columns and results may
 #'   change without notice. Do not rely on it in published work yet.
@@ -1405,67 +1450,71 @@ reference_concentration <- function(data, top = c(0.001, 0.01, 0.1), identity = 
   data.frame(row = unname(starts[, 1L]), first = unname(starts[, 2L]), last = unname(ends[, 2L]) - 1L)
 }
 
-#' Bursts of citation to the cited works
+#' Find the bursts of citation to cited works
 #'
 #' @description
-#' The years in which a cited work is cited much more than its usual rate:
-#' its bursts, by the two-state model of Kleinberg (2003). CiteSpace (Chen,
-#' 2006) applies Kleinberg's burst detection to bibliometric data; this is
-#' an implementation of Kleinberg's model, not of CiteSpace.
+#' `reference_bursts()` finds the years in which a cited work is cited much
+#' more than its usual rate: its bursts, by the two-state model of Kleinberg
+#' (2003). It answers which works drew sudden attention, when, for how long
+#' and how strongly. CiteSpace (Chen, 2006) applies Kleinberg's burst
+#' detection to bibliometric data; this is an implementation of Kleinberg's
+#' model, not of CiteSpace.
 #'
 #' @details
 #' For each work cited by at least `min_citations` papers, \eqn{r_t} is the
-#' number of papers of year `t` citing it and \eqn{d_t} the number of papers
-#' of year `t` with references, over every year from the first to the last
+#' number of papers of year `t` citing it and \eqn{d_t} the number of papers of
+#' year `t` with references, over every year from the first to the last
 #' citing year of the corpus (\eqn{n} years). This is Kleinberg's batched
 #' model with two states. In the base state a paper cites the work at its
 #' overall rate \eqn{p_0 = \sum r_t / \sum d_t}; in the burst state at
 #' \eqn{p_1 = s p_0}. As Kleinberg defines it, the burst state exists only
 #' when \eqn{s p_0 \le 1}: a work cited by so many papers that
 #' \eqn{s p_0 > 1} has no burst state and no burst (a message counts such
-#' works). At \eqn{p_1 = 1}, a year in which some paper does not cite the
-#' work cannot be in the burst state. The cost of year `t` in state `i` is
+#' works). At \eqn{p_1 = 1}, a year in which some paper does not cite the work
+#' cannot be in the burst state. The cost of year `t` in state `i` is
 #' \deqn{\sigma_i(t) = -\ln\left[\binom{d_t}{r_t} p_i^{r_t} (1 - p_i)^{d_t - r_t}\right],}
-#' entering the burst state costs \eqn{\gamma \ln n}, leaving it is free,
-#' and every work starts in the base state. The sequence of states of least
-#' total cost is found exactly by dynamic programming (the Viterbi
-#' algorithm). A burst is a run of years in the burst state; its `weight`
-#' is \eqn{\sum (\sigma_0(t) - \sigma_1(t))} over those years, which is
-#' never below \eqn{\gamma \ln n}.
+#' entering the burst state costs \eqn{\gamma \ln n}, leaving it is free, and
+#' every work starts in the base state. The sequence of states of least total
+#' cost is found exactly by dynamic programming (the Viterbi algorithm). A
+#' burst is a run of years in the burst state; its `weight` is
+#' \eqn{\sum (\sigma_0(t) - \sigma_1(t))} over those years, which is never
+#' below \eqn{\gamma \ln n}.
 #'
-#' `s` and `gamma` are choices: 2 and 1 are Kleinberg's usual values.
-#' The choices of this implementation are its own: the trials of a year are
-#' its papers with references (named or not), every calendar year from the
-#' first to the last citing year is a batch (a year without papers is an
-#' empty one), and `s` and `gamma` are as given. CiteSpace's own choices,
-#' defaults and output were not compared, and parity with it is not
-#' claimed. The base rate is the work's rate over all the years,
-#' including those before it was published, so a work that is cited only
-#' after some year is in a burst for much of the time after it. A corpus in
-#' which no work bursts gives a table with no rows, and a message.
+#' `s` and `gamma` are choices: 2 and 1 are Kleinberg's usual values. The
+#' choices of this implementation are its own: the trials of a year are its
+#' papers with references (named or not), every calendar year from the first
+#' to the last citing year is a batch (a year without papers is an empty
+#' one), and `s` and `gamma` are as given. CiteSpace's own choices, defaults
+#' and output were not compared, and parity with it is not claimed. The base
+#' rate is the work's rate over all the years, including those before it was
+#' published, so a work that is cited only after some year is in a burst for
+#' much of the time after it. A corpus in which no work bursts gives a table
+#' with no rows, and a message.
 #'
 #' @inheritParams reference_turnover
-#' @param n How many bursts, strongest first. Default 20; `Inf` for all.
-#' @param s How many times the base rate the burst state is. One number
-#'   above 1. Default 2.
-#' @param gamma The cost of entering a burst, in units of \eqn{\ln n}. One
-#'   positive number. Default 1.
-#' @param min_citations The fewest citing papers a work needs. Default 10.
+#' @param n How many bursts, strongest first: one whole number, 1 or more, or
+#'   `Inf` for all. Default 20.
+#' @param s How many times the base rate the burst state is: one finite
+#'   number above 1. Default 2.
+#' @param gamma The cost of entering a burst, in units of \eqn{\ln n}: one
+#'   finite positive number. Default 1. A larger `gamma` makes entering a
+#'   burst costlier, so that no more bursts are found.
+#' @param min_citations The fewest citing papers a work needs to be searched
+#'   for bursts: one whole number, 1 or more. Default 10.
 #'
-#' @return A `scientometrics_result`, a list of one data frame. `x$bursts`,
-#'   one row per burst, by decreasing weight (ties by work and start):
-#'   `reference` (the most frequent text of the work), `cited_year` (the
-#'   year the references give most often), `start` and `end` (the first and
-#'   last citing year of the burst), `years` (its length), `citations` (its
-#'   citing papers in those years), `weight` (in natural-log units) and
+#' @return A `scientometrics_result` with one table, `get_results(x,
+#'   "bursts")`, one row per burst, by decreasing weight (ties by work and
+#'   start): `reference` (the most frequent text of the work), `cited_year`
+#'   (the year the references give most often), `start` and `end` (the first
+#'   and last citing year of the burst), `years` (its length), `citations`
+#'   (its citing papers in those years), `weight` (in natural-log units) and
 #'   `work` (the key of the work, see [reference_table()]). `plot(x)` draws
 #'   each burst as a bar over the years of the corpus.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad argument, when `data` has no
-#' column of references or of years, when a year is infinite or not a whole
-#' number, when no paper has a reference, when no reference names a cited
-#' work, or when no work has `min_citations` citing papers.
+#'   Raises `scientometrics_bad_input` for a bad argument, when `data` has no
+#'   column of references or of years, when a year is infinite or not a whole
+#'   number, when no paper has a reference, when no reference names a cited
+#'   work, or when no work has `min_citations` citing papers.
 #'
 #' @references
 #' Chen, C. (2006). CiteSpace II: Detecting and visualizing emerging trends
@@ -1473,20 +1522,25 @@ reference_concentration <- function(data, top = c(0.001, 0.01, 0.1), identity = 
 #' Society for Information Science and Technology*, 57(3), 359-377.
 #' \doi{10.1002/asi.20317}
 #'
-#' Kleinberg, J. (2003). Bursty and hierarchical structure in streams.
-#' *Data Mining and Knowledge Discovery*, 7(4), 373-397.
+#' Kleinberg, J. (2003). Bursty and hierarchical structure in streams. *Data
+#' Mining and Knowledge Discovery*, 7(4), 373-397.
 #' \doi{10.1023/A:1024940629314}
 #'
+#' @seealso [reference_trajectories()] for the yearly citations of the most
+#'   cited works, [reference_table()].
+#'
 #' @examples
-#' # Ten papers a year; one of them cites Lee (2001), except in 2010 and 2011, when eight do.
+#' # Ten papers a year; one of them cites Lee (2001), except in 2010 and 2011,
+#' # when eight do. Every paper cites Own (2000), which has no burst state.
 #' lee <- rep(c(1, 1, 1, 1, 8, 8, 1, 1, 1), each = 10) >= rep(1:10, times = 9)
-#' papers <- data.frame(
-#'   references = ifelse(lee, "Own A., T0, J, 1, pp. 1-2, (2000); Lee A., T1, J, 1, pp. 1-9, (2001)",
-#'                       "Own A., T0, J, 1, pp. 1-2, (2000)"),
-#'   year = rep(2006:2014, each = 10)
+#' cites <- ifelse(
+#'   lee,
+#'   "Own A., T0, J, 1, pp. 1-2, (2000); Lee A., T1, J, 1, pp. 1-9, (2001)",
+#'   "Own A., T0, J, 1, pp. 1-2, (2000)"
 #' )
-#' reference_bursts(papers, min_citations = 5)$bursts
-#' @seealso [reference_trajectories()]
+#' papers <- data.frame(references = cites, year = rep(2006:2014, each = 10))
+#' bursts <- reference_bursts(papers, min_citations = 5)
+#' get_results(bursts, "bursts")
 #' @section Status:
 #' **Experimental.** Under review: its arguments, columns and results may
 #'   change without notice. Do not rely on it in published work yet.
@@ -1541,125 +1595,128 @@ reference_bursts <- function(data, n = 20, s = 2, gamma = 1, min_citations = 10,
              list(first_year = min(years), last_year = max(years)))
 }
 
-#' Reference publication year spectroscopy, period by period (multi-RPYS)
+#' Find the cited years a field keeps citing, period by period (multi-RPYS)
 #'
 #' @description
-#' The spectrogram of [reference_years()] for each period of citing years,
-#' with the cited years ranked within each period, so that the roots a
-#' field keeps citing ("sticky") can be told from those cited only for a
-#' while ("transient"): the multi-RPYS of Comins and Leydesdorff (2017).
+#' `reference_years_by_period()` draws the spectrogram of [reference_years()]
+#' for each period of citing years and ranks the cited years within each
+#' period. It answers which historical roots a field keeps citing ("sticky")
+#' and which it cites only for a while ("transient"): the multi-RPYS of
+#' Comins and Leydesdorff (2017).
 #'
 #' @details
 #' The citing years of the papers with a reference are cut into periods of
 #' `width` years from the first of them; the last period ends with the data
-#' and may be shorter. The periods are cut before any reference is left
-#' out, so `cited_span` and references without a year never move a period:
-#' a period none of whose references is kept has counts of 0 over its cited
-#' years (and no row when it has none, below). A period in which no paper
-#' has a reference is not a row.
+#' and may be shorter. The periods are cut before any reference is left out,
+#' so `cited_span` and references without a year never move a period: a
+#' period none of whose references is kept has counts of 0 over its cited
+#' years (and no row when it has none, below). A period in which no paper has
+#' a reference is not a row.
 #'
 #' A reference without a year, one outside `cited_span`, and one to a year
 #' after the end of its period (in press) are left out, the last with a
 #' message. In each period the kept references are counted by cited year
 #' \eqn{y} (\eqn{n_y}), every year from the first cited year kept in the
-#' corpus to the period's last citing year or the last cited year kept in
-#' the corpus, whichever is earlier (a period that ends before the first
-#' cited year kept has no cited year, so no row, and a message names it),
-#' and each count is compared with the
-#' median of the five years around it (Marx, Bornmann, Barth and
-#' Leydesdorff, 2014):
+#' corpus to the period's last citing year or the last cited year kept in the
+#' corpus, whichever is earlier (a period that ends before the first cited
+#' year kept has no cited year, so no row, and a message names it), and each
+#' count is compared with the median of the five years around it, as in the
+#' reference publication year spectroscopy (RPYS) of Marx, Bornmann, Barth
+#' and Leydesdorff (2014):
 #' \deqn{\mathrm{deviation}_y = n_y - \mathrm{median}(n_{y-2}, n_{y-1}, n_y, n_{y+1}, n_{y+2}).}
-#' At the two ends of a period of five cited years or more the median
-#' follows Tukey's end rule, as `stats::runmed(endrule = "median")` and
+#' At the two ends of a period of five cited years or more the median follows
+#' Tukey's end rule, as `stats::runmed(endrule = "median")` and
 #' `bibliometrix::rpys()` do; a period of fewer than five cited years takes
-#' the median of the years of its window that exist (at an end, the year
-#' and the two after or before it, when the series has three years). The
-#' ends are a choice: Marx and colleagues give no rule for them. Every
-#' reference counts once in its citing paper (a work written twice in one
-#' paper counts once).
+#' the median of the years of its window that exist (at an end, the year and
+#' the two after or before it, when the series has three years). The ends are
+#' a choice: Marx and colleagues give no rule for them. Every reference counts
+#' once in its citing paper (a work written twice in one paper counts once).
 #'
-#' Within each period the deviations are rank-transformed, the largest
-#' taking the highest rank (`rank`, from 1 to the number of cited years of
-#' the period, ties averaged). The rank is of the signed deviation, so a
-#' year far below its median ranks lowest: Marx and colleagues use signed
-#' count deviations, while Comins and Leydesdorff speak of "absolute
-#' deviation", which may mean the deviation in counts (not in percent)
-#' rather than its size. A cited year is a `peak` of a period when its
-#' deviation is above 0 and among the `top` largest of the period (ties at
-#' the cut-off included); `top`, the positive sign and the handling of ties
-#' are choices of this package, since Comins and Leydesdorff's "highly
-#' referenced" has no number.
+#' Within each period the deviations are rank-transformed, the largest taking
+#' the highest rank (`rank`, from 1 to the number of cited years of the
+#' period, ties averaged). The rank is of the signed deviation, so a year far
+#' below its median ranks lowest: Marx and colleagues use signed count
+#' deviations, while Comins and Leydesdorff speak of "absolute deviation",
+#' which may mean the deviation in counts (not in percent) rather than its
+#' size. A cited year is a `peak` of a period when its deviation is above 0
+#' and among the `top` largest of the period (ties at the cut-off included);
+#' `top`, the positive sign and the handling of ties are choices of this
+#' package, since Comins and Leydesdorff's "highly referenced" has no number.
 #'
-#' A cited year is `sticky` when it is a peak in at least three periods
-#' whose span, from the start of the first to the end of the last, is at
-#' least ten citing years: the numbers by which Comins and Leydesdorff
-#' label "sticky knowledge claims". The flag is a screen of cited years
-#' that recur as peaks, not a finding: the span counts the periods between
-#' the peaks whether or not they are peaks too, a short last period counts
-#' as a whole period, and the flag does not say which works make a year
-#' peak (they can differ from period to period). Read the works of a sticky
-#' year ([reference_years()]) before calling it a lasting root; `FALSE`
-#' means only that the record of peaks is too short, not that the year was
-#' transient (Baumgartner and Leydesdorff's trajectories of single papers
-#' answer that).
+#' A cited year is `sticky` when it is a peak in at least three periods whose
+#' span, from the start of the first to the end of the last, is at least ten
+#' citing years: the numbers by which Comins and Leydesdorff label "sticky
+#' knowledge claims". The flag is a screen of cited years that recur as
+#' peaks, not a finding: the span counts the periods between the peaks
+#' whether or not they are peaks too, a short last period counts as a whole
+#' period, and the flag does not say which works make a year peak (they can
+#' differ from period to period). Read the works of a sticky year
+#' ([reference_years()]) before calling it a lasting root; `FALSE` means only
+#' that the record of peaks is too short, not that the year was transient (the
+#' trajectories of single papers of Baumgartner and Leydesdorff, 2014, answer
+#' that).
 #'
 #' @inheritParams reference_turnover
-#' @param width The citing years in each period. Default 5.
-#' @param top How many of the largest deviations of a period are its peaks.
-#'   Default 10.
+#' @param width The citing years in each period: one whole number, 1 or more.
+#'   Default 5.
+#' @param top How many of the largest deviations of a period are its peaks:
+#'   one whole number, 1 or more. Default 10.
 #' @param cited_span The first and last cited years kept, such as
-#'   `c(1850, 2000)`; `NULL` (default) keeps all.
+#'   `c(1850, 2000)`, both included; `NULL` (default) keeps all.
 #'
-#' @return A `scientometrics_result`, a list of two data frames.
+#' @return A `scientometrics_result` with two tables. `plot(x)` draws the
+#'   ranks as a heatmap of period by cited year, with a point on each peak.
 #'
-#'   `x$periods`, one row per period and cited year: `period` (its first and
-#'   last citing year, such as "1990-1994"; one year alone for a period of
-#'   one year), `cited_year`, `references` (\eqn{n_y}), `median` (of the five
-#'   years around), `deviation`, `rank` and `peak` (`TRUE` or `FALSE`).
+#'   `get_results(x, "periods")`, one row per period and cited year: `period`
+#'   (its first and last citing year, such as "1990-1994"; one year alone for
+#'   a period of one year), `cited_year`, `references` (\eqn{n_y}), `median`
+#'   (of the five years around), `deviation`, `rank` and `peak` (`TRUE` or
+#'   `FALSE`).
 #'
-#'   `x$peaks`, one row per cited year that is a peak of at least one
-#'   period: `cited_year`, `periods` (in how many), `first_period` and
-#'   `last_period`, `years_spanned` (citing years from the start of the
+#'   `get_results(x, "peaks")`, one row per cited year that is a peak of at
+#'   least one period: `cited_year`, `periods` (in how many), `first_period`
+#'   and `last_period`, `years_spanned` (citing years from the start of the
 #'   first to the end of the last) and `sticky`.
 #'
-#'   `plot(x)` draws the ranks as a heatmap of period by cited year, with a
-#'   point on each peak.
-#'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad argument, when `data` has no
-#' column of references or of years, when a year is infinite or not a whole
-#' number, when no paper has a reference, when no reference has a year in
-#' `cited_span`, or when every such reference is to a year after the end of
-#' its period.
+#'   Raises `scientometrics_bad_input` for a bad argument, when `data` has no
+#'   column of references or of years, when a year is infinite or not a whole
+#'   number, when no paper has a reference, when no reference has a year in
+#'   `cited_span`, or when every such reference is to a year after the end of
+#'   its period.
 #'
 #' @references
 #' Baumgartner, S. E., & Leydesdorff, L. (2014). Group-based trajectory
-#' modeling (GBTM) of citations in scholarly literature: Dynamic qualities
-#' of "transient" and "sticky knowledge claims". *Journal of the
-#' Association for Information Science and Technology*, 65(4), 797-811.
+#' modeling (GBTM) of citations in scholarly literature: Dynamic qualities of
+#' "transient" and "sticky knowledge claims". *Journal of the Association for
+#' Information Science and Technology*, 65(4), 797-811.
 #' \doi{10.1002/asi.23009}
 #'
 #' Comins, J. A., & Leydesdorff, L. (2017). Identification of long-term
-#' concept-symbols among citations: Do common intellectual histories
-#' structure citation behavior? *Journal of the Association for Information
-#' Science and Technology*, 68(5), 1224-1233. \doi{10.1002/asi.23769}
+#' concept-symbols among citations: Do common intellectual histories structure
+#' citation behavior? *Journal of the Association for Information Science and
+#' Technology*, 68(5), 1224-1233. \doi{10.1002/asi.23769}
 #'
 #' Marx, W., Bornmann, L., Barth, A., & Leydesdorff, L. (2014). Detecting the
 #' historical roots of research fields by reference publication year
 #' spectroscopy (RPYS). *Journal of the Association for Information Science
 #' and Technology*, 65(4), 751-764. \doi{10.1002/asi.23089}
 #'
+#' @seealso [reference_years()] for the spectrogram of the whole corpus,
+#'   [reference_trajectories()], [reference_table()].
+#'
 #' @examples
 #' old <- "Pavlov I., Conditioned reflexes, (1927)"
 #' papers <- data.frame(
 #'   year = rep(c(1990, 1995, 2000, 2005), each = 2),
 #'   references = paste(old, sprintf("Lee A., T%d, J, 1, pp. 1-9, (%d)", 1:8,
-#'                                   rep(c(1985, 1990, 1995, 2000), each = 2)), sep = "; ")
+#'                                   rep(c(1985, 1990, 1995, 2000), each = 2)),
+#'                      sep = "; ")
 #' )
+#' # Pavlov (1927) peaks in all four periods, 1990 to 2005: a sticky year.
 #' roots <- reference_years_by_period(papers, width = 5, top = 1)
-#' roots$peaks
-#' head(roots$periods)
-#' @seealso [reference_years()]
+#' get_results(roots, "peaks")
+#' periods <- get_results(roots, "periods")
+#' subset(periods, peak)
 #' @section Status:
 #' **Experimental.** Under review: its arguments, columns and results may
 #'   change without notice. Do not rely on it in published work yet.

@@ -371,3 +371,51 @@ test_that("coupling_map() equals bibliometrix's couplingMap() on the same networ
   first_two <- \(label) sub("^([^;]*;[^;]*).*$", "\\1", label)
   expect_equal(first_two(written), first_two(ours$label))
 })
+
+# ---- added: the sums of the flows, and the order of the rows -----------------------------------
+
+test_that("three_fields(): when every entry is followed, the links add up to the pairs of each paper", {
+  x <- three_fields(three_papers)
+  flows <- get_results(x, "flows")
+  # Authors x keywords per paper: 2 x 2 + 1 x 1 + 2 x 2 + 2 x 1 = 11; keywords x sources: 2 + 1 + 2 + 1 = 6.
+  expect_equal(sum(subset(flows, from_field == "authors")$papers), 11)
+  expect_equal(sum(subset(flows, from_field == "keywords")$papers), 6)
+  expect_equal(as.data.frame(x), flows, ignore_attr = "class")
+  # Without a keyword there is no link at all.
+  bare <- three_papers
+  bare$DE <- NA_character_
+  expect_error(three_fields(bare), class = "scientometrics_bad_input")
+  expect_error(three_fields(three_papers, n_middle = 1.5), class = "scientometrics_bad_input")
+})
+
+test_that("three_fields() gives the same flows whatever the order of the rows", {
+  sorted <- \(table) `rownames<-`(table[order(table$from_field, table$from, table$to), ], NULL)
+  forward <- get_results(three_fields(three_papers), "flows")
+  backward <- get_results(three_fields(three_papers[4:1, ]), "flows")
+  expect_identical(sorted(backward), sorted(forward))
+})
+
+test_that("coupling_map() finds the same clusters and measures whatever the order of the rows", {
+  skip_if_not_installed("bibnets")
+  skip_if_not_installed("igraph")
+  forward <- coupling_map(coupled, minfreq = 0)
+  backward <- coupling_map(coupled[6:1, ], minfreq = 0)
+  members <- \(x) {
+    documents <- get_results(x, "documents")
+    sort(vapply(split(documents$name, documents$cluster), \(names) paste(sort(names), collapse = " | "), character(1),
+                USE.NAMES = FALSE))
+  }
+  expect_identical(members(backward), members(forward))
+  by_name <- \(x) {
+    documents <- get_results(x, "documents")
+    documents[order(documents$name), c("name", "pagerank", "impact")]
+  }
+  expect_equal(by_name(backward), by_name(forward), ignore_attr = TRUE, tolerance = 1e-12)
+  expect_equal(sort(get_results(backward, "coupling_clusters")$impact),
+               sort(get_results(forward, "coupling_clusters")$impact), tolerance = 1e-12)
+  # A deterministic algorithm runs once, and its one run is the kept partition.
+  stability <- get_results(forward, "stability")
+  expect_identical(c(nrow(stability), stability$kept, stability$nmi), c(1, 1, 1))
+  expect_error(coupling_map(coupled, impact_floor = NA), class = "scientometrics_bad_input")
+  expect_error(coupling_map(coupled, resolution = 0), class = "scientometrics_bad_input")
+})

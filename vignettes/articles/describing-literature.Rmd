@@ -1,0 +1,410 @@
+---
+title: "Describing a body of literature"
+output:
+  rmarkdown::html_document:
+    toc: true
+    toc_depth: 2
+    df_print: kable
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 5,
+                      fig.align = "center", dpi = 96, message = FALSE)
+options(digits = 3, width = 100)
+suppressMessages(devtools::load_all("../..", quiet = TRUE))
+```
+
+A body of literature is first described by its size and by the way its papers are spread: over the
+years, over the sources that publish them, over the authors who write them, over the countries of
+those authors and over the citations they receive. These descriptions form the descriptive part of a
+bibliometric study, which precedes the mapping of the structure of a field (Aria & Cuccurullo,
+2017). Each of them reduces the corpus to counts of papers per entry, and most of the questions they
+answer concern how unequal those counts are.
+
+Two regularities have described this inequality for nearly a century. Lotka (1926) found that the
+number of authors who write $x$ papers falls as an inverse power of $x$, with an exponent near 2, so
+that most authors write one paper and a few write many. Bradford (1934) found that when the journals
+of a subject are ranked by their papers and cut into zones that hold equal numbers of papers, the
+numbers of journals in successive zones grow geometrically: a small core holds as many papers as a
+long tail. Both laws describe skewed distributions with a few productive entries and many marginal
+ones.
+
+Citations are spread unequally as well. The inequality of any such distribution is summarised by the
+Lorenz curve (Lorenz, 1905) and the Gini coefficient (Gini, 1912), which Burrell (1992) set out for
+bibliometric distributions. The growth of a literature is described by an exponential rate and its
+doubling time, the measures with which Price (1963) described the growth of science and Bornmann and
+Mutz (2015) estimated its long-run rates. The h-index (Hirsch, 2005) joins the number of papers and
+their citations in one number for an author, a source or a corpus.
+
+The chapter treats in turn the composition of the corpus, its research topics, the scattering of
+papers over sources and their concentration, the productivity of authors, the growth of the
+literature, the distribution of citations, the geography of research, the highly cited papers, the
+h-index of authors and sources, and the concentration of the corpus compared across its fields.
+
+## Data and corpus
+The data are the learning analytics literature exported from Scopus: 9,766 papers published from
+2010 to 2025, with duplicates removed. The analysis uses the authors, the source, the year, the
+document type, the author keywords, the citation counts recorded by Scopus and the addresses of the
+authors. `extract_countries()` reads the country of each author and of the corresponding author from
+the addresses. Authors are identified by name as recorded; names were not disambiguated, and
+spellings of one keyword were not merged.
+
+```{r library, eval = FALSE}
+library(scientometrics)
+```
+
+```{r data, message = TRUE}
+la <- readRDS("../../tmp/functions/data/lak.rds")
+la <- extract_countries(la)
+```
+
+A country was read for 35,611 of 35,865 authorships, in 9,707 of the 9,766 papers. The country of
+the corresponding author comes from the correspondence address in 5,609 papers and from the first
+address in 4,097, and is missing in 60.
+
+## Composition of the corpus
+
+The composition of the corpus is described by its size and time span, its sources and document
+types, its authors and their teams, the countries of the authors, its keywords, its citations and
+references, and the completeness of each field. Ages and citations per year are counted to 2026, so
+that the description does not change with the year it is computed in.
+
+```{r describe}
+corpus <- describe(la, current_year = 2026)
+corpus
+```
+
+The 9,766 papers appeared in 2,432 sources over 16 years; half of them were published in 2021 or
+later, and the largest year is the last, with 1,300 papers (13.3%). Conference papers are 54.2% of
+the corpus, articles 37.7% and book chapters 8.2%. The papers have 19,157 authors, 3.67 per paper on
+average; 9.6% of the papers have one author, and 74.9% of the authors have one paper. The papers
+hold 192,609 citations, a mean of 19.72 and a median of 6 per paper; 15.0% are uncited, and the most
+cited tenth of the papers hold 59.8% of all citations. The fields are nearly complete, with two
+exceptions: 9.2% of the papers have no author keywords, and only 84.6% have a DOI.
+
+## Research topics: the most frequent keywords
+
+The topics of a literature are first read from the frequencies of its author keywords, counted as
+appearances as in bibliometrix (Aria & Cuccurullo, 2017). The search term of the corpus, learning
+analytics, is left out, since every paper on the topic would carry it.
+
+```{r frequencies}
+keywords <- frequencies(la, what = "keywords", n = 10, remove = "learning analytics")
+keywords
+```
+
+Without the search term, the author keywords hold 14,255 distinct keywords and 39,445 appearances.
+The most frequent are educational data mining (649 appearances, in 6.6% of the papers), machine
+learning (564) and higher education (547). The ten most frequent keywords together account for 9.3%
+of all appearances: the vocabulary is wide and no keyword dominates it.
+
+```{r frequencies-plot, fig.height = 4.5}
+plot(keywords)
+```
+
+## Scattering of the literature over sources: Bradford's law
+
+Bradford's law is fitted in two forms. In its zonal form, the sources are ranked by their papers and
+cut into three zones that each hold about a third of the papers; the numbers of sources in the zones
+then stand as
+
+$$
+n_1 : n_2 : n_3 = 1 : k : k^2 ,
+$$
+
+where $n_z$ is the number of sources in zone $z$ and $k$ is the Bradford multiplier. In its
+graphical form, the cumulative number of papers of the $r$ most productive sources grows with the
+logarithm of the rank,
+
+$$
+R(r) = a + b \ln r ,
+$$
+
+where $R(r)$ is the number of papers in the sources of rank 1 to $r$, and $a$ and $b$ are fitted by
+least squares. As in bibliometrix, $k$ is the mean of the two ratios between consecutive zones, and
+the fitted line is compared with the observed curve by a two-sample Kolmogorov-Smirnov test.
+
+```{r bradford}
+bradford <- fit_bradford(la)
+bradford
+```
+
+The core of the field is 19 sources (0.8% of them), which publish 33.6% of the papers. The second
+zone takes 208 sources and the third 2,206 (90.7%) for the same share of papers, a multiplier of
+10.78. The line on the logarithm of the rank explains 99.5% of the variance of the cumulative
+counts, yet the Kolmogorov-Smirnov test rejects it (p < 0.001). In the figure the observed curve
+(solid) lies above the fitted line (dashed) among the first ten sources and again at the end of the
+tail.
+
+```{r bradford-plot}
+plot(bradford)
+```
+
+## Concentration of publication in sources
+
+Concentration is the inequality with which papers are spread over the sources. With $x_i$ the papers
+of entry $i$, sorted from fewest to most, $n$ entries and $T$ papers in all, the Gini coefficient
+(Gini, 1912) is
+
+$$
+G = \frac{\sum_{i=1}^{n} (2i - n - 1)\, x_i}{n T} ,
+$$
+
+twice the area between the Lorenz curve (Lorenz, 1905) and the line of equal shares. It is 0 when
+every entry has the same number of papers and approaches 1 when one entry holds them all. Beside it
+stand the Herfindahl-Hirschman index $\sum_i (x_i / T)^2$, its inverse as an effective number of
+entries, the shares of the top entries, and the fewest entries that hold half of the papers.
+
+```{r concentration}
+uneven <- concentration(la, what = "sources")
+uneven
+```
+
+The Gini coefficient of the sources is 0.69. Half of the papers appear in 66 of the 2,432 sources
+(2.71%); the top 1% of the sources hold 37.24% of the papers and the top 10% hold 67.66%. The corpus
+is as concentrated as one of 72.89 sources of equal size. The Lorenz curve shows the same
+inequality.
+
+```{r concentration-plot, fig.height = 5.5}
+plot(uneven)
+```
+
+## Productivity of authors: Lotka's law
+
+Lotka's law states that the share of authors who write $x$ papers is
+
+$$
+f(x) = \frac{C}{x^{\beta}}, \qquad x = 1, 2, \ldots ,
+$$
+
+where $C$ is a constant and $\beta$ the exponent, near 2 in Lotka's (1926) data. The exponent is
+estimated in two ways. The regression of bibliometrix fits a least-squares line of $\log_{10} f(x)$
+on $\log_{10} x$, one point per number of papers. The maximum-likelihood estimate fits the discrete
+power law $p(x) = x^{-\beta} / \zeta(\beta)$, where $\zeta$ is the Riemann zeta function, to the
+papers of every author (Clauset et al., 2009). The observed shares are compared with those of $\beta
+= 2$ and of the fitted $\beta$ by Kolmogorov-Smirnov tests.
+
+```{r lotka}
+lotka <- fit_lotka(la)
+lotka
+```
+
+Three authors in four (75.1%) wrote one paper, against 61.4% under Lotka's law with $\beta = 2$;
+12.3% wrote two, against 15.4%. The regression gives $\beta = 1.95$ ($R^2 = 0.898$), and the
+maximum-likelihood estimate is 2.50 (95% interval 2.48 to 2.52). The two estimates differ because
+the regression weights every number of papers equally and the likelihood weights every author
+equally, and the authors with one paper dominate the likelihood. Both Kolmogorov-Smirnov tests
+reject the law (p < 0.001). The departure lies at both ends: the corpus has more authors with one
+paper than the law predicts and fewer with two to about a hundred.
+
+```{r lotka-plot}
+plot(lotka)
+```
+
+## Growth of the literature
+
+The growth of the literature is estimated by regressing the papers of each year on the year with a
+log link,
+
+$$
+\log E(n_t) = a + b\, t ,
+$$
+
+where $n_t$ is the number of papers of year $t$, and estimates the dispersion of the counts
+(quasi-Poisson; Wedderburn, 1974). The annual growth rate and the doubling time follow from the
+slope $b$:
+
+$$
+r = 100\,(e^{b} - 1), \qquad T_2 = \frac{\ln 2}{b} ,
+$$
+
+with $r$ in percent a year and $T_2$ in years. Two simpler rates stand beside them: the compound
+annual growth rate between the first and the last year, and the mean of the year-to-year changes.
+
+```{r growth}
+grown <- growth(la)
+grown
+```
+
+The output grows by 16.3% a year (95% interval 11.8% to 21.0%) and doubles every 4.6 years (3.6 to
+6.2). The two simpler rates rest on the few papers of the first years: from 1 paper in 2010, the
+compound rate is 61.3%, and the mean of the yearly changes is 217.8% with an interval from -164.1%
+to 599.7%. The exponential curve fits poorly. The counts scatter 54.0 times more than Poisson counts
+would; the fitted curve lies above the counts from 2010 to 2013 and from 2022 to 2025 and below them
+from 2014 to 2021, so the growth was faster than exponential at first and slower in the last years.
+
+```{r growth-plot}
+plot(grown)
+```
+
+The last year of an export may be incomplete and pull the rate down, so the fit is repeated without
+it.
+
+```{r growth-drop}
+grown_without_last <- growth(la, drop_last = TRUE)
+grown_without_last
+```
+
+Without 2025 the rate is 17.4% a year (12.1% to 23.0%). The intervals with and without the last year
+overlap almost entirely.
+
+## The distribution of citations
+
+The citations of a paper are those recorded by Scopus, from all the documents it indexes. Their
+distribution is described by the number of papers with each number of citations and by its
+quantiles.
+
+```{r distribution}
+spread <- distribution(la, what = "citations")
+spread
+```
+
+The citations per paper have a mean of 19.72 and a standard deviation of 51.55. A quarter of the
+papers have 2 citations or fewer, half have 6 or fewer and three quarters 18 or fewer; one paper in
+ten has 47 or more and one in a hundred more than 211, up to 1,175. The mean is more than three
+times the median because of this long tail, shown below up to the 99th percentile.
+
+```{r distribution-plot}
+plot(spread)
+```
+
+## Geographical distribution of research
+
+The geography of a literature is read from the country of the corresponding author of each paper.
+The papers of a country are split into single-country papers (`scp`), whose authors are all in that
+country, and multiple-country papers (`mcp`), written with authors abroad (Aria & Cuccurullo, 2017).
+
+```{r countries}
+by_country <- countries(la, n = 10)
+by_country
+```
+
+The corresponding authors are in 114 countries. The United States lead with 1,475 papers (15.2% of
+the papers with a country), followed by Spain (732), Australia (646), and China and Germany (522
+each). The share of papers written with other countries (`mcp_ratio`) ranges from 0.08 in India and
+0.15 in the United States to 0.39 in Finland and 0.46 in the Netherlands. Citations per paper range
+from 7.57 (India) to 37.26 (the United Kingdom); these means are not adjusted for the age or the
+type of the papers.
+
+```{r countries-plot, fig.height = 4.5}
+plot(by_country)
+```
+
+## Highly cited papers
+
+The most cited papers are ranked by their citations, with two corrections for age. The citations per
+year divide the citations $c$ of a paper of year $y$ by its age, $c / (Y - y + 1)$, with $Y$ the
+`current_year`. The normalised citations divide $c$ by the mean citations of the papers of the same
+year, so that 1 is the average paper of its year; counts of papers of different years are otherwise
+not comparable (Waltman, 2016).
+
+```{r cited}
+most_cited <- cited(la, n = 10, current_year = 2026)
+most_cited
+```
+
+The most cited paper, Siemens (2013), has 1,175 citations, and seven of the ten most cited papers
+appeared between 2012 and 2015. Corrected for age, two recent papers stand out: Romero (2020) with
+158.29 citations a year and 44.58 times the mean of its year, and Yagci (2022) with 148.20 a year
+and 46.32 times the mean of its year.
+
+## The h-index of authors and sources
+The h-index of an author or a source is the largest number $h$ of its papers that have each been
+cited at least $h$ times (Hirsch, 2005). With the papers sorted by citations, most first, and $c_r$
+the citations of the paper of rank $r$,
+
+$$
+h = \max \{\, r : c_r \ge r \,\} .
+$$
+
+Three related indices stand beside it: the g-index, the largest $g$ whose $g$ most cited papers have
+at least $g^2$ citations together (Egghe, 2006); the m-index, $h$ divided by the years since the
+first paper; the fractional h-index `h_frac`, computed on citations divided by the number of authors
+(Koltun & Hafner, 2021); and the i10-index, the papers with ten citations or more.
+
+```{r hindex-authors}
+authors_h <- hindex(la, what = "authors", n = 10, current_year = 2026)
+authors_h
+```
+
+The highest h-index within the corpus is 60, for Dragan Gasevic, with 228 papers and a g-index of
+106; on citations shared among co-authors his fractional h-index is 24. The indices count the papers
+of this corpus only and are therefore indices within learning analytics, not of a career. The
+h-index of the whole corpus is 158.
+
+```{r hindex-sources}
+sources_h <- hindex(la, what = "sources", n = 10, current_year = 2026)
+sources_h
+```
+
+Among the sources, the ACM International Conference Proceeding Series has the highest h-index, 70,
+from 796 papers. Computers in Human Behavior reaches 51 with 89 papers, while the Journal of
+Learning Analytics reaches 36 with 172; its m-index, 4.50, is the highest of the ten, because its
+first paper in the corpus dates from 2019.
+
+## Concentration compared across the fields of the corpus
+
+The measures above apply to every field of the corpus. Computed together for all fields
+(`analysis()`), they set the concentration of the sources against that of the keywords and of the
+countries.
+
+```{r fields}
+report <- analysis(la, current_year = 2026, remove = "learning analytics")
+keywords_concentration <- concentration(report, what = "keywords")
+keywords_concentration
+countries_concentration <- concentration(report, what = "countries")
+countries_concentration
+```
+
+The two measures order the fields differently. By the Gini coefficient the keywords are the least
+concentrated (0.591), the sources come next (0.69) and the countries of the corresponding authors
+are the most concentrated (0.759). By the share of entries that hold half of the papers the order is
+reversed for sources and countries: half of the appearances fall on 2.71% of the sources, 4.82% of
+the keywords (687) and 7.02% of the countries (8 of 114). The Gini coefficient weighs the whole
+distribution, including the many sources and keywords with one paper, while the share for half
+describes only its top.
+
+## References
+
+Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for comprehensive science mapping
+analysis. *Journal of Informetrics, 11*(4), 959--975. <https://doi.org/10.1016/j.joi.2017.08.007>
+
+Bornmann, L., & Mutz, R. (2015). Growth rates of modern science: A bibliometric analysis based on
+the number of publications and cited references. *Journal of the Association for Information Science
+and Technology, 66*(11), 2215--2222. <https://doi.org/10.1002/asi.23329>
+
+Bradford, S. C. (1934). Sources of information on specific subjects. *Engineering, 137*, 85--86.
+Reprinted in *Journal of Information Science, 10*(4), 176--180 (1985).
+<https://doi.org/10.1177/016555158501000407>
+
+Burrell, Q. L. (1992). The Gini index and the Leimkuhler curve for bibliometric processes.
+*Information Processing & Management, 28*(1), 19--33. <https://doi.org/10.1016/0306-4573(92)90089-I>
+
+Clauset, A., Shalizi, C. R., & Newman, M. E. J. (2009). Power-law distributions in empirical data.
+*SIAM Review, 51*(4), 661--703. <https://doi.org/10.1137/070710111>
+
+Egghe, L. (2006). Theory and practise of the g-index. *Scientometrics, 69*(1), 131--152.
+<https://doi.org/10.1007/s11192-006-0144-7>
+
+Gini, C. (1912). *Variabilità e mutabilità*. Tipografia di Paolo Cuppini.
+
+Hirsch, J. E. (2005). An index to quantify an individual's scientific research output. *Proceedings
+of the National Academy of Sciences, 102*(46), 16569--16572.
+<https://doi.org/10.1073/pnas.0507655102>
+
+Koltun, V., & Hafner, D. (2021). The h-index is no longer an effective correlate of scientific
+reputation. *PLOS ONE, 16*(6), e0253397. <https://doi.org/10.1371/journal.pone.0253397>
+
+Lorenz, M. O. (1905). Methods of measuring the concentration of wealth. *Publications of the
+American Statistical Association, 9*(70), 209--219. <https://doi.org/10.1080/15225437.1905.10503443>
+
+Lotka, A. J. (1926). The frequency distribution of scientific productivity. *Journal of the
+Washington Academy of Sciences, 16*(12), 317--323.
+
+Price, D. J. de S. (1963). *Little science, big science*. Columbia University Press.
+
+Waltman, L. (2016). A review of the literature on citation impact indicators. *Journal of
+Informetrics, 10*(2), 365--391. <https://doi.org/10.1016/j.joi.2016.02.007>
+
+Wedderburn, R. W. M. (1974). Quasi-likelihood functions, generalized linear models, and the
+Gauss-Newton method. *Biometrika, 61*(3), 439--447. <https://doi.org/10.1093/biomet/61.3.439>

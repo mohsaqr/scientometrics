@@ -7,7 +7,7 @@
 \alias{remove_key}
 \alias{print.scientometrics_key}
 \alias{format.scientometrics_key}
-\title{Give, find, list and remove API keys}
+\title{Store, find, list and remove the API keys of web services}
 \usage{
 set_key(
   provider,
@@ -29,48 +29,66 @@ remove_key(provider)
 \method{format}{scientometrics_key}(x, ...)
 }
 \arguments{
-\item{provider}{The service the key is for: \code{"openai"}, \code{"anthropic"},
-\code{"gemini"}, \code{"openrouter"}, \code{"openalex"}, or any other name.}
+\item{provider}{The service the key is for, one name of letters, digits,
+\code{-} and \verb{_} that starts with a letter, read in lower case: \code{"openai"},
+\code{"anthropic"}, \code{"gemini"}, \code{"openrouter"}, \code{"openalex"}, or any other.}
 
-\item{key}{The key. Default \code{NULL}: asked for at a hidden prompt, which
-keeps it out of the script and of the history.}
+\item{key}{The key, one string without spaces. Default \code{NULL}: asked for
+at a hidden prompt (in an interactive session), which keeps it out of
+the script and of the history. Settings given without a key keep the
+key already there.}
 
-\item{url}{The server the key is for, such as
-\code{"https://openrouter.ai/api/v1"} or \code{"http://localhost:11434/v1"}.
-Default \code{NULL}: the provider's own. A server on this computer takes no
-key, and none is asked for.}
+\item{url}{The server the key is for, a web address starting with
+\verb{http://} or \verb{https://}, such as \code{"https://openrouter.ai/api/v1"} or
+\code{"http://localhost:11434/v1"}. Default \code{NULL}: the provider's own. A
+server on this computer takes no key, and none is asked for.}
 
-\item{model}{The model to use with this provider, such as
+\item{model}{The model to use with this provider, one string, such as
 \code{"gpt-5-mini"}. Default \code{NULL}: named in each call.}
 
-\item{...}{Not used.}
+\item{...}{In \code{set_key()}, further settings sent with every request to
+this provider, each named and of one value, such as
+\code{max_tokens = 2000}. A setting given later replaces the one of its
+name; the others stay. In \code{print()} and \code{format()}, not used.}
 
 \item{store}{Where the key is kept: \code{"keychain"} (default), the system
 keychain, for this and later sessions; or \code{"session"}, this session
 only. The settings go with it: beside the key for the session, or in
-one file of the configuration folder of the package
-(\code{tools::R_user_dir("scientometrics", "config")}); they are not
-secrets.}
+the file of the configuration folder.}
 
-\item{ask}{Ask for the key at a hidden prompt when none is found?
-Default: in an interactive session.}
+\item{ask}{\code{TRUE} or \code{FALSE}: ask for the key at a hidden prompt when
+none is found. Default \code{interactive()}.}
 
 \item{x}{A key, as \code{\link[=get_key]{get_key()}} returns it.}
 }
 \value{
 \code{set_key()} and \code{remove_key()} return, invisibly, the table of
-\code{keys()}. \code{get_key()} returns the key, a string of class
-\code{scientometrics_key} that prints without its value. \code{keys()} returns a
-data frame, one row per provider: \code{provider}, \code{variable} (the
-environment variable read for it), \code{source} (\code{"environment"},
-\code{"session"}, \code{"keychain"} or \code{"none"}), \code{url} and \code{model} (\code{NA} when
-not set). \code{format()} of a key returns one string naming its provider,
-its length and where it came from, never its value; \code{print()} writes
-that string and returns the key invisibly.
+\code{keys()}, and say in a message what they did. \code{get_key()} returns the
+key: a string of class \code{c("scientometrics_key", "character")}, with the
+attributes \code{provider} and \code{source}, that prints without its value.
+\code{keys()} returns a base \code{data.frame}, one row per provider known by name
+or given a key or settings: \code{provider}, \code{variable} (the environment
+variable read for it), \code{source} (\code{"environment"}, \code{"session"},
+\code{"keychain"} or \code{"none"}), \code{url} and \code{model} (\code{NA} when not set).
+\code{format()} of a key returns one string naming its provider, its length
+and where it came from, never its value; \code{print()} writes that string
+and returns the key invisibly.
+
+Raises \code{scientometrics_bad_input} for a bad \code{provider}, \code{key}, \code{url},
+\code{model}, setting in \code{...} or \code{ask}, when \code{set_key()} is given no key,
+finds none and is not in an interactive session to ask for one, and
+when the prompt is left empty;
+\code{scientometrics_no_key} when \code{get_key()} finds no key and may not ask;
+\code{scientometrics_missing_package} when \code{store = "keychain"} and keyring
+is not installed. A \code{store} outside the two is refused by
+\code{\link[=match.arg]{match.arg()}}, with an error of base R's class. Warns
+\code{scientometrics_keychain} when the keychain cannot be read.
 }
 \description{
-One way to handle the keys of the services the package can call (OpenAI,
-Anthropic, Gemini, OpenRouter, OpenAlex or any other):
+\code{set_key()}, \code{get_key()}, \code{keys()} and \code{remove_key()} are the one way
+the package handles the keys of the services it can call (OpenAI,
+Anthropic, Gemini, OpenRouter, OpenAlex or any other), and the server
+and model that go with each:
 \itemize{
 \item \code{set_key()} takes a key and stores it, with the server (\code{url}), the
 \code{model} and any further setting that go with it. Without a \code{key} it
@@ -80,7 +98,9 @@ in the history of the session.
 that needs a key finds it this way.
 \item \code{keys()} lists the providers and where the key of each comes from,
 without showing any.
-\item \code{remove_key()} forgets a key.
+\item \code{remove_key()} forgets a key and its settings: from the session, the
+keychain and the file of settings. A key set in the environment is not
+the package's to remove, and a message says so.
 }
 }
 \details{
@@ -102,18 +122,17 @@ for the session and not stored: \code{set_key()} stores.
 
 The keychain is read once in a session. A key is never printed (a key
 prints as its provider, its length and its source), never written to a
-file by the package, and never placed in \code{options()}.
-}
-\section{Errors}{
+file by the package, and never placed in \code{options()}. The settings
+(\code{url}, \code{model} and those of \code{...}) are not secrets: given with
+\code{store = "keychain"} they are written to one file, \code{providers.rds}, in
+the configuration folder of the package
+(\code{tools::R_user_dir("scientometrics", "config")}).
 
-Raises \code{scientometrics_bad_input} for a bad \code{provider}, \code{key}, \code{store}
-or \code{ask}, and when the prompt is left empty; \code{scientometrics_no_key}
-when no key is found and none can be asked for;
-\code{scientometrics_missing_package} when the keychain is asked for and
-keyring is not installed. Warns \code{scientometrics_keychain} when the
-keychain cannot be read.
+When a request is sent, the provider whose key goes with it is read from
+the address of the server, so that the key of one service is never sent
+to another; a server on this computer (\code{localhost}, \verb{127.0.0.1}) is
+sent no key.
 }
-
 \examples{
 keys()
 \dontrun{

@@ -2,7 +2,7 @@
 % Please edit documentation in R/clean.R
 \name{clean_references}
 \alias{clean_references}
-\title{Clean cited references}
+\title{Give each cited work one written form}
 \usage{
 clean_references(
   data,
@@ -17,96 +17,113 @@ clean_references(
 }
 \arguments{
 \item{data}{A bibliography (\code{\link[=as_tidy]{as_tidy()}}, \code{\link[=read_data]{read_data()}}) or a
-bibliometrix data frame.}
+bibliometrix data frame, one row per paper.}
 
-\item{include}{The kinds of difference merged without asking. Default
-\code{"accents"}: a name written with and without its special characters is
-one name, and it is written without them (\code{Gasevic}, not \code{Gašević}).
-\code{"conservative"} merges capitals and spacing only and changes no
-letter. Any of the kinds in the details, or \code{"all"} for every one.}
+\item{include}{The kinds of evidence merged without asking: one or more of
+\code{"doi"}, \code{"title"} and \code{"page"}, or \code{"all"} for every one. Default
+\code{"conservative"}: capitals and spacing only.}
 
-\item{decisions}{\code{NULL} (the default), or the path of a new \code{.xlsx} or
-\code{.csv} file: the pairs left to decide are written there. The data is
-cleaned and returned all the same.}
+\item{decisions}{\code{NULL} (the default) writes no sheet. The path of a new
+\code{.xlsx} or \code{.csv} file writes the pairs left to decide there; the data is
+cleaned and returned all the same. An \code{.xlsx} sheet needs writexl.}
 
-\item{find}{How pairs are looked for, for the sheet only. Default \code{"all"}:
-every finder in the details. \code{"none"} leaves the kinds not included as
-the only proposals.}
+\item{find}{\code{"all"} (the default) or \code{"edit"} looks for similar references
+for the sheet; \code{"none"} leaves the kinds not included as the only pairs.
+Read only with \code{decisions}.}
 
-\item{threshold}{How alike two values must be for the finders that
-measure it, from 0 to 1. Default \code{NULL}: each measure's own, given in
-the details. One number sets them all.}
+\item{threshold}{How alike two references must be for \code{"edit"}: one number
+above 0 and at most 1. Default \code{NULL}: 0.75.}
 
 \item{min_papers}{Only references cited by at least this many papers go
-to the sheet. Default 1.}
+to the sheet. Default 1. It changes nothing in the data.}
 
-\item{sep}{The separator of the values of a paper. Default \code{";"}.}
+\item{sep}{The separator of the references of a paper. Default \code{";"}.}
 
 \item{block_limit}{The largest number of spellings by one first author and
-year that are compared with each other. Default 500; larger groups are
-counted in a message.}
+year that are compared with each other, a whole number of at least 2.
+Default 500; larger groups are not compared, and are counted in a
+message.}
 }
 \value{
-The bibliography, tidy, one row per paper: \code{references} holds the
-cleaned references and \code{references_original} the references as they
-were. A message counts the spellings before and after and the merges by
-kind.
+A \code{data.frame}, the bibliography in tidy columns, one row per
+paper and in the same order: \code{references} holds the cleaned references,
+each work once per paper, joined by \code{"<sep> "}, and \code{references_original}
+the references as they were (kept from an earlier run when the data has
+it). A message counts the spellings, the works they became and the pairs
+joined by each rule.
+
+The sheet written to \code{decisions} has one row per pair: \code{from} (the
+reference cited by fewer papers), \code{to}, \code{kind} (the kinds and the finder
+that found the pair), \code{similarity} (the edit similarity of the first 90
+characters after the authors, rounded to three decimals), \code{papers},
+\code{papers_to}, \code{pages} (\code{same}, \code{differ} or \code{unknown}; two pages that
+differ may be two works) and \code{merge}, empty, for \code{yes} or \code{no}. Each side
+is the form the cleaned data holds.
+
+Raises \code{scientometrics_bad_input} when \code{data} is not a data frame with
+papers, when it has no \code{references} column or no reference in it, for an
+\code{include}, \code{find}, \code{threshold}, \code{min_papers}, \code{sep} or \code{block_limit}
+outside the values above, and for a \code{decisions} path that does not end
+in \code{.xlsx} or \code{.csv} or that exists.
 }
 \description{
-Gives each cited work one written form, so that it is one line of a
-ranking and one node of a co-citation network. By default only what
-carries no meaning is merged: capitals and spacing. Every other sign that
-two references are one work is a kind that is merged only when named in
-\code{include}, and is otherwise proposed: with \code{decisions}, the pairs that
-may be one work are written to a sheet for a person to answer, and
-\code{\link[=replace_data]{replace_data()}} applies the answers.
+\code{clean_references()} rewrites the cited references of every paper so that
+one work is written one way, and keeps the references as they were beside
+them. A work cited in many spellings (an abbreviated journal, a missing
+issue, a typo in the title) is otherwise many lines of a ranking and many
+nodes of a co-citation network. By default only what carries no meaning is
+merged: capitals and spacing. Every other sign that two references are one
+work is a kind that is merged only when named in \code{include}. With
+\code{decisions}, the pairs that may be one work and were not merged are written
+to a sheet for a person to answer; \code{\link[=replace_data]{replace_data()}} applies the answers.
 }
 \details{
-The kinds of \code{include}:
+A reference is read as Scopus, Web of Science and bibliometrix write it:
+the authors first, then title, source and numbers, with the year; a title
+that holds the separator is put back together. The rules follow the
+literature on citation matching (Olensky et al., 2016; Thor et al., 2016):
+a merge needs evidence that identifies a work, and two pages that are both
+written and differ keep two references apart under every rule but the DOI.
+The kinds of \code{include} are:
 \itemize{
 \item \code{"doi"}: the same DOI. A book and its chapters can share one;
-\item \code{"title"}: the same first author, year and start of the title, unless
-two pages are written and differ;
-\item \code{"page"}: the same first author, year and first page, with texts at
-least 0.7 alike.
+\item \code{"title"}: the same family name of the first author, the same year and
+the same first 40 characters of the text after the authors;
+\item \code{"page"}: the same first author and year, the same first page, and texts
+at least 0.7 alike (or \code{threshold}, when that is lower).
 }
 
-The form kept is the spelling most papers use.
+Of the spellings that are one work, the one kept is the spelling most
+papers use, then the longest.
 
-The one finder of \code{find} is \code{"edit"}: for one first author and year, texts
-at least \code{threshold} alike (1 minus the Levenshtein distance over the
-longer length, on the text after the authors; 0.75 unless set). It merges
-nothing. In a check of 330 such pairs against Crossref, the pairs 0.9 or
-more alike were all one work, and of those between 0.75 and 0.9, 95 in
-100.
-
-The sheet has one row per pair: \code{from} (the reference in fewer papers),
-\code{to}, \code{kind}, \code{similarity}, \code{papers}, \code{papers_to}, \code{pages} (\code{same},
-\code{differ} or \code{unknown}: two pages that differ may be two works) and an
-empty \code{merge}.
-
-A reference is read as Scopus and bibliometrix write it: the authors
-first, each as family name and initials, then title, source and numbers,
-with the year in brackets. A title that holds a \verb{;} is put back together.
+The one finder of \code{find} is \code{"edit"}, which merges nothing. For one first
+author and year, it takes two references whose first 90 characters after
+the authors have an edit similarity (1 minus the Levenshtein distance over
+the longer length) of at least \code{threshold}, 0.75 unless set. In a check of
+330 such pairs against Crossref, the pairs 0.9 or more alike were all one
+work, and of those between 0.75 and 0.9, 95 in 100.
 }
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad argument, for a \code{decisions}
-file that exists, and when there is no \code{references} column or it is
-empty.
-}
-
 \examples{
-papers <- data.frame(
-  CR = c(paste("SAQR M., LOPEZ-PERNAS S., THE LONGITUDINAL TRAJECTORIES OF ONLINE ENGAGEMENT,",
-               "COMPUTERS & EDUCATION, 175, (2021)"),
-         paste("SAQR M., LOPEZ-PERNAS S., THE LONGITUDINAL TRAJECTORIES OF ONLINE ENGAGEMENT,",
-               "COMPUT. EDUC., 175, (2021); TEDRE M., COMPUTING EDUCATION, ACM, PP. 1-9, (2020)")),
-  PY = c(2022, 2023)
-)
+papers <- as_tidy(data.frame(
+  references = c(
+    paste("SAQR M., LOPEZ-PERNAS S., THE LONGITUDINAL TRAJECTORIES OF ONLINE ENGAGEMENT,",
+          "COMPUTERS & EDUCATION, 175, (2021);",
+          "TEDRE M., COMPUTING EDUCATION, ACM, PP. 1-9, (2020)"),
+    paste("SAQR M., LOPEZ-PERNAS S., THE LONGITUDINAL TRAJECTORIES OF ONLINE ENGAGEMENT,",
+          "COMPUT. EDUC., 175, (2021); Tedre M., Computing education, ACM, pp. 1-9, (2020)")),
+  year = c(2022, 2023)
+))
+# Four spellings, three works: the two of Tedre differ only by capitals.
 clean_references(papers)
+
+# By first author, year and title, the two of Saqr are one work too.
 cleaned <- clean_references(papers, include = "title")
 to_long(cleaned, what = "references")
+
+# Or the pair is left for a person to decide.
+sheet <- tempfile(fileext = ".csv")
+cleaned <- clean_references(papers, decisions = sheet)
+utils::read.csv(sheet)
 }
 \references{
 Olensky, M., Schmidt, M., & van Eck, N. J. (2016). Evaluation of the
@@ -120,6 +137,7 @@ year spectroscopy with cited references standardization. \emph{Journal of
 Informetrics, 10}(2), 503-515. \doi{10.1016/j.joi.2016.02.005}
 }
 \seealso{
-\code{\link[=replace_data]{replace_data()}}, \code{\link[=list_references]{list_references()}}, \code{\link[=clean_authors]{clean_authors()}},
-\code{\link[=clean_keywords]{clean_keywords()}}, \code{\link[=clean_institutions]{clean_institutions()}}
+\code{\link[=list_references]{list_references()}} for the references with their counts;
+\code{\link[=replace_data]{replace_data()}} to apply the answers of the sheet; \code{\link[=clean_authors]{clean_authors()}},
+\code{\link[=clean_keywords]{clean_keywords()}} and \code{\link[=clean_institutions]{clean_institutions()}}, the other cleaners.
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/disruption.R
 \name{disruption_index}
 \alias{disruption_index}
-\title{Disruption of the papers of a corpus}
+\title{Measure whether later papers cite a paper in place of the works it cites}
 \usage{
 disruption_index(
   data,
@@ -20,30 +20,38 @@ disruption_index(
 )
 }
 \arguments{
-\item{data}{A bibliometrix data frame, one row per paper.}
+\item{data}{A data frame of papers, one row per paper: the cited
+references (\code{references} or \code{CR}), and for the rules the first authors
+(\code{AU}), years (\code{PY}), titles (\code{TI}) and DOIs (\code{DI}) of the papers. A
+rule whose columns are missing matches nothing.}
 
 \item{window}{How many years after a paper its citers are counted: one
-whole number. Default 5 (CD5, as Park et al. 2023).}
+whole number, 1 or more. Default 5 (CD5, as Park et al., 2023). A
+longer window sees more citers and leaves fewer recent papers with a
+complete window.}
 
 \item{shared}{The fewest references of the focal paper a citer must also
-cite to count as citing them, for \code{disruption_shared}. Default 5 (DI5
-with \code{shared_variant = "crossdi"}).}
+cite to count as citing them, for \code{disruption_shared}: one whole
+number, 1 or more. Default 5 (DI5 with \code{shared_variant = "crossdi"}).
+It changes only \code{disruption_shared}.}
 
 \item{min_citations}{The fewest papers citing a paper in the window for
-it to be given a disruption: 0 or more. Default 1.}
+it to be given a disruption: one whole number, 0 or more. Default 1.}
 
 \item{by}{The rules, in the order they are tried: \code{"doi"}, \code{"title"} or
-both. Default \code{c("doi", "title")}. \code{by = "title"} is the rule of
-bibliometrix alone, with the differences of the details.}
+both, each once. Default \code{c("doi", "title")}. \code{by = "title"} is the rule
+of bibliometrix alone, with the differences of the details.}
 
-\item{identity}{How a cited work is known: \code{"work"} (default) or
-\code{"text"}; see \code{\link[=reference_table]{reference_table()}}.}
+\item{identity}{How a cited work outside the data is known: \code{"work"}
+(default), a key of its first author, year and first page, or
+\code{"text"}, the whole reference; see \code{\link[=reference_table]{reference_table()}}.}
 
-\item{id}{The column that identifies the papers. Default \code{NULL}: the
-column \code{id} when the data has one, else \code{SR} (a bibliometrix data
-frame), else the row number.}
+\item{id}{The column that identifies the papers in the result. Default
+\code{NULL}: the column \code{id} when the data has one, else \code{SR} (a bibliometrix
+data frame), else the row number. Its values must be present and
+distinct.}
 
-\item{sep}{The separator inside a field. Default \code{";"}.}
+\item{sep}{The separator between the values of one cell. Default \code{";"}.}
 
 \item{span}{The years to describe: the first and the last, such as
 \code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
@@ -51,100 +59,100 @@ frame), else the row number.}
 out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
 
-\item{cores}{How many processes count the papers. Default 1.}
+\item{cores}{How many processes read the references and count the papers:
+one whole number. Default 1. The result does not depend on it.}
 
 \item{min_references}{The fewest distinct works a paper must cite for it
-to be given a disruption: 1 or more. Default 1.}
+to be given a disruption: one whole number, 1 or more. Default 1.}
 
 \item{shared_variant}{Which DIl \code{disruption_shared} is: \code{"threshold"}
 (default), the threshold applied to every term, or \code{"crossdi"}, the
 CrossDI formula. See Details.}
 }
 \value{
-A \code{scientometrics_result}, a list of two data frames.
-
-\code{x$disruption}: one row per paper with a year, in the order of the
-data.
+A \code{scientometrics_result} with two tables, each read with
+\code{\link[=get_results]{get_results()}}:
 \itemize{
-\item \code{paper}: its identifier (\code{id}).
-\item \code{year}: its publication year.
-\item \code{references}: the distinct works it cites (a reference to itself left
-out).
-\item \code{citations}: the papers of the corpus citing it in the window
-(\code{n_i + n_j}).
-\item \code{n_i}: citers of the paper that cite none of its references.
-\item \code{n_j}: citers of the paper that cite at least one of its references.
-\item \code{n_k}: papers of the window that cite at least one of its references
-and not the paper.
-\item \code{disruption}: \code{(n_i - n_j) / (n_i + n_j + n_k)}, from -1 to 1; \code{NA}
-for a paper with fewer than \code{min_references} references or
-\code{min_citations} citations, or with no citer of either kind.
-\item \code{disruption_nok}: \code{(n_i - n_j) / (n_i + n_j)}, from -1 to 1; \code{NA}
-under the floors as \code{disruption}, and when the paper has no citer
-(\code{n_i + n_j = 0}).
-\item \code{disruption_shared}: DIl, a citer counting as citing the references
-only when it cites at least \code{shared} of them (\code{shared_variant}); \code{NA}
-under the floors and when its denominator is 0.
-\item \code{window_complete}: \code{TRUE} when every year of the window is in the
-data and holds papers with references.
-}
-
-\code{x$years}: one row per year.
-\itemize{
-\item \code{year}, \code{papers} (papers of the year), \code{with_references} (of them,
-papers holding references), \code{scored} (papers with a \code{disruption}).
-\item \code{mean_disruption}, \code{median_disruption}: of the scored papers.
-\item \code{percent_disruptive}, \code{percent_consolidating}: percent of the scored
-papers with \code{disruption} above 0 and below 0.
-\item \code{mean_disruption_nok}: mean of \code{disruption_nok}.
-\item \code{window_complete}: as in \code{x$disruption}.
+\item \code{get_results(x, "disruption")} (the main table): one row per paper
+with a year, in the order of the data. \code{paper} (its identifier, see
+\code{id}), \code{year}, \code{references} (the distinct works it cites, a reference
+to itself left out), \code{citations} (the papers of the corpus citing it
+in the window, \code{n_i + n_j}), \code{n_i} (citers of the paper that cite none
+of its references), \code{n_j} (citers of the paper that cite at least one
+of its references), \code{n_k} (papers of the window that cite at least one
+of its references and not the paper), \code{disruption}
+(\code{(n_i - n_j) / (n_i + n_j + n_k)}, from -1 to 1), \code{disruption_nok}
+(\code{(n_i - n_j) / (n_i + n_j)}, from -1 to 1), \code{disruption_shared} (DIl,
+see \code{shared_variant}) and \code{window_complete} (\code{TRUE} when every year of
+the window is in the data and holds papers with references). The three
+scores are \code{NA} under the floors \code{min_references} and \code{min_citations}
+and when their own denominator is 0.
+\item \code{get_results(x, "years")}: one row per year with papers. \code{year},
+\code{papers}, \code{with_references} (of them, papers holding references),
+\code{scored} (papers with a \code{disruption}), \code{mean_disruption} and
+\code{median_disruption} (of the scored papers), \code{percent_disruptive} and
+\code{percent_consolidating} (percent of the scored papers with
+\code{disruption} above 0 and below 0), \code{mean_disruption_nok} and
+\code{window_complete} (\code{TRUE} when every paper of the year has a complete
+window).
 }
 
 \code{plot(x)} draws the mean and the median by year, for the years whose
 window is complete.
+
+Raises \code{scientometrics_bad_input} for a bad argument (\code{window},
+\code{shared}, \code{min_citations}, \code{min_references}, \code{cores}, \code{by}, \code{identity},
+\code{shared_variant}, \code{sep}, \code{span}); when the data has no \code{references} or
+\code{year} column; when a year is not a whole number (infinite or
+fractional); when no paper has both; when no reference names a cited
+work; or when the identifiers of the papers are missing or repeated.
 }
 \description{
-For each paper, whether the papers that later cite it cite it in place of
-the works it cites (it disrupted them: \code{disruption} near 1) or together
-with them (it consolidated them: near -1). This is the CD index of Funk
-and Owen-Smith (2017) with unit weights, which Wu, Wang and Evans (2019)
-called D, counted inside the corpus.
+\code{disruption_index()} gives each paper of a corpus a disruption score from
+-1 to 1. It asks whether the papers that later cite a paper cite it in
+place of the works it cites (the paper disrupted them: near 1) or
+together with them (it consolidated them: near -1). The citers, the paper
+and its references are all read from the corpus, so the score is local
+to the corpus. A table by year gives the mean and median score of each
+year.
 }
 \details{
-For a focal paper of year \code{t}, the citers are the papers of the corpus of
-years \code{t + 1} to \code{t + window}. Of them, \code{n_i} cite the focal paper and
-none of its references, \code{n_j} cite the focal paper and at least one of
-its references, and \code{n_k} cite at least one of its references and not
-the focal paper.
+The score is the CD index of Funk and Owen-Smith (2017) with unit
+weights, which Wu, Wang and Evans (2019) called D. For a focal paper of
+year \code{t}, the citers are the papers of the corpus of years \code{t + 1} to
+\code{t + window}. Of them, \code{n_i} cite the focal paper and none of its
+references, \code{n_j} cite the focal paper and at least one of its
+references, and \code{n_k} cite at least one of its references and not the
+focal paper.
 \itemize{
 \item \code{disruption} = \code{(n_i - n_j) / (n_i + n_j + n_k)}, the CD index (DI1).
 \item \code{disruption_nok} = \code{(n_i - n_j) / (n_i + n_j)}: the variant without
-\code{n_k} (Wu and Yan 2019; DI1nok in Bornmann et al. 2020). \code{n_k} is
-often so large that \code{disruption} is near 0 for most papers.
+\code{n_k} (Wu & Yan, 2019; DI1nok in Bornmann et al., 2020). \code{n_k} is often
+so large that \code{disruption} is near 0 for most papers.
 \item \code{disruption_shared}: a threshold variant of D, where a citer counts as
 citing the focal paper's references only when it cites at least
 \code{shared} of them, in one of two readings (\code{shared_variant}):
 \itemize{
 \item \code{"threshold"} (default, kept for compatibility): a local, symmetric
-measure that applies the threshold to every term alike. A citer of
-the focal paper sharing fewer than \code{shared} references counts in
-\code{n_i}; a citer of the references only counts in \code{n_k} when it shares
-at least \code{shared} of them. It is not DI5 as published.
-\item \code{"crossdi"}: DIl as the sources describe it (Bornmann et al. 2020,
+measure that applies the threshold to every term alike. A citer of the
+focal paper sharing fewer than \code{shared} references counts in \code{n_i}; a
+citer of the references only counts in \code{n_k} when it shares at least
+\code{shared} of them. It is not DI5 as published.
+\item \code{"crossdi"}: DIl as the sources describe it (Bornmann et al., 2020,
 published text and Fig. 1 of the author version, consider the focal
-citers that meet the coupling threshold; Leibel and Bornmann 2024
-describe the weakly coupled ones as excluded): \eqn{(N_F - N_B^{(l)}) / (N_F + N_B^{(l)} + N_R)}, as the
-CrossDI data set writes DI5 (Xu et al. 2025, equation 3): \code{n_i} and
-\code{n_k} as in \code{disruption}, \code{n_j} only the citers sharing at least
-\code{shared} references; a citer of the focal paper sharing from 1 to
-\code{shared - 1} is left out of every term.
+citers that meet the coupling threshold; Leibel & Bornmann, 2024,
+describe the weakly coupled ones as excluded):
+\eqn{(N_F - N_B^{(l)}) / (N_F + N_B^{(l)} + N_R)}, as the CrossDI
+data set writes DI5 (Xu et al., 2025, equation 3): \code{n_i} and \code{n_k} as
+in \code{disruption}, \code{n_j} only the citers sharing at least \code{shared}
+references; a citer of the focal paper sharing from 1 to
+\code{shared - 1} references is left out of every term.
 }
 
-With \code{shared = 1} both are \code{disruption}. On a paper with citers of the
-focal paper F (2000) I (cites F alone), J1 (F and A) and J2 (F, A and
-B), and K1 (A) and K2 (A and B), \code{shared = 2} gives 0.25 under
-\code{"threshold"}, \code{(2 - 1) / (2 + 1 + 1)}, and 0 under \code{"crossdi"},
-\code{(1 - 1) / (1 + 1 + 2)}.
+With \code{shared = 1} both are \code{disruption}. On a paper F (2000) with citers
+I (cites F alone), J1 (F and A) and J2 (F, A and B), and K1 (A) and K2
+(A and B), \code{shared = 2} gives 0.25 under \code{"threshold"},
+\code{(2 - 1) / (2 + 1 + 1)}, and 0 under \code{"crossdi"}, \code{(1 - 1) / (1 + 1 + 2)}.
 }
 
 Each ratio is \code{NA} when its own denominator is 0: a paper with no citer
@@ -152,27 +160,28 @@ of either kind (\code{n_i + n_j + n_k = 0}) has no \code{disruption}, a paper wi
 no citer of its own (\code{n_i + n_j = 0}) no \code{disruption_nok}, even when
 citers of its references (\code{n_k > 0}) give it a \code{disruption} of 0; and
 \code{disruption_shared} is \code{NA} when none of its terms has a citer. All three
-are \code{NA} for a paper under the \code{min_references} or \code{min_citations}
-floor (below).
+are \code{NA} for a paper under the \code{min_references} or \code{min_citations} floor
+(below).
 
 The citation graph is that of Funk and Owen-Smith: a reference that
-\code{\link[=match_references]{match_references()}} matches to one paper of the data (\code{by}) is a citation
-of that paper (a reference matching several papers equally well names one
-of them, not all: it is read as a work outside the data), whether the paper is the focal paper or one of its
-references; any other reference is a citation of a work outside the
-data, known by its key (\code{\link[=reference_table]{reference_table()}}, \code{identity}). A reference in
-another spelling of a work that is matched to one paper (the same key) is
-a citation of that paper too, so the graph does not depend on which
-spelling a paper wrote first; a spelling that states a DOI other than the
-paper's stays a work outside the data, even in a paper whose other
-spelling of that key is matched; a key whose spellings are matched to
-several papers is a citation of a paper only where the reference itself
-is matched. A paper of the data cited only in spellings the matching
-misses is counted apart from it. A citer of the same year as the focal
-paper is not counted: with years alone, which came first cannot be told.
-Funk's \code{cdindex} does the same when its times are years (it counts only
-citers stamped later than the focal paper). Years must be whole numbers;
-an infinite or fractional year is refused.
+\code{\link[=match_references]{match_references()}} matches to one paper of the data (\code{by}) is a
+citation of that paper, whether the paper is the focal paper or one of
+its references. A reference matching several papers equally well names
+one of them, not all: it is read as a work outside the data. Any other
+reference is a citation of a work outside the data, known by its key
+(\code{\link[=reference_table]{reference_table()}}, \code{identity}). A reference in another spelling of a
+work that is matched to one paper (the same key) is a citation of that
+paper too, so the graph does not depend on which spelling a paper wrote
+first; a spelling that states a DOI other than the paper's stays a work
+outside the data, even in a paper whose other spelling of that key is
+matched; a key whose spellings are matched to several papers is a
+citation of a paper only where the reference itself is matched. A paper
+of the data cited only in spellings the matching misses is counted apart
+from it. A citer of the same year as the focal paper is not counted: with
+years alone, which came first cannot be told. Funk's \code{cdindex} does the
+same when its times are years (it counts only citers stamped later than
+the focal paper). Years must be whole numbers; an infinite or fractional
+year is refused.
 
 Choices that change the values, stated rather than hidden:
 \itemize{
@@ -186,8 +195,8 @@ its references. Kept, it would make every citer of the paper cite one
 of its references, and the paper a consolidator.
 \item A paper cited by fewer than \code{min_citations} papers in the window, or
 holding fewer than \code{min_references} cited works, has no \code{disruption}:
-with no citer of the paper the formula gives 0 when its references
-have citers, which says nothing. Leibel and Bornmann (2024) report that
+with no citer of the paper the formula gives 0 when its references have
+citers, which says nothing. Leibel and Bornmann (2024) report that
 studies now use at least 10 citations and 10 references.
 \item Only citers inside the corpus are seen. A corpus of a few journals sees
 only the citers published in them: citers in other journals are missing
@@ -197,24 +206,15 @@ joined by DOI to measure it.
 \item A year between the first and the last of the data that has no paper
 holding references (Scopus has such gaps), or no paper at all, gives no
 citers: the papers of the years before it have fewer citers in view.
-Such years are named in a message, and \code{x$years} shows
+Such years are named in a message, and the \code{years} table shows
 \code{with_references} for every year with papers. A year with no paper is
 read as a gap in the data, not as a year in which the field published
 nothing.
 \item \code{window_complete} is \code{FALSE} for a paper whose window runs past the
-last year of the corpus or holds such a year: fewer citers can be
-seen. The figure leaves such years out.
+last year of the corpus or holds such a year: fewer citers can be seen.
+The figure leaves such years out.
 }
 }
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad argument (\code{shared_variant}
-included), when the data has no \code{references} or \code{year} column, when a
-year is not a whole number (infinite or fractional), when no paper has
-both, or when the
-identifiers of the papers are missing or repeated.
-}
-
 \section{Known limits}{
 
 The graph inherits the limits of \code{\link[=match_references]{match_references()}} and of the reading
@@ -246,8 +246,8 @@ papers <- data.frame(
   references = c(a_ref, f_ref, f_ref, paste(f_ref, a_ref, sep = "; "), a_ref)
 )
 result <- disruption_index(papers, shared = 1)
-result$disruption
-result$years
+get_results(result, "disruption")
+get_results(result, "years")
 }
 \references{
 Bornmann, L., Devarakonda, S., Tekles, A., & Chacko, G. (2020). Are
@@ -279,10 +279,11 @@ Wu, Q., & Yan, Z. (2019). Solo citations, duet citations, and prelude
 citations: New measures of the disruption of academic papers. \emph{arXiv}.
 \doi{10.48550/arXiv.1905.03461}
 
-Xu et al. (2025). The CrossDI data set of disruption indices (DI5:
-equation 3). \emph{Scientific Data}, 12, 1974.
-\doi{10.1038/s41597-025-06232-w}
+Xu, S., Wang, C., An, X., & Liu, J. (2025). CrossDI: A comprehensive
+dataset crossing three databases for calculating disruption index.
+\emph{Scientific Data}, 12, 1974. \doi{10.1038/s41597-025-06232-w}
 }
 \seealso{
-\code{\link[=match_references]{match_references()}}, \code{\link[=reference_table]{reference_table()}}
+\code{\link[=novelty_index]{novelty_index()}} for unusual combinations of cited sources;
+\code{\link[=match_references]{match_references()}} and \code{\link[=reference_table]{reference_table()}} for the citation graph.
 }

@@ -83,3 +83,34 @@ test_that("replace_data() leaves the replace() of base R alone", {
   expect_identical(replace(c(1, 2, 3), 2, 9), c(1, 9, 3))
   expect_false(exists("replace", asNamespace("scientometrics"), inherits = FALSE))
 })
+
+# ---- added: chains, circles, tags and the order of the table -------------------------------
+
+test_that("replace_data() follows a chain to its end and swaps a circle, by hand", {
+  keywords <- as_tidy(data.frame(keywords = c("MOOC; mooc;  Learning Analytics", "LA", "XAI", NA), year = 2020:2023,
+                                 stringsAsFactors = FALSE))
+  # LA to Learning Analytics, and Learning Analytics to learning analytics: LA becomes learning analytics.
+  chained <- suppressMessages(replace_data(keywords, "keywords", data.frame(from = c("LA", "Learning Analytics"),
+                                                                             to = c("Learning Analytics", "learning analytics"))))
+  expect_identical(chained$keywords, c("MOOC; mooc; learning analytics", "learning analytics", "XAI", NA))
+  expect_identical(chained$keywords_original, keywords$keywords)
+  # LA to XAI and XAI to LA: a swap, not a chain.
+  swapped <- suppressMessages(replace_data(keywords, "keywords", data.frame(from = c("LA", "XAI"), to = c("XAI", "LA"))))
+  expect_identical(swapped$keywords, c("MOOC; mooc;  Learning Analytics", "XAI", "LA", NA))
+  # Rows without a `from` or a `to` are left out and counted.
+  expect_message(replace_data(keywords, "keywords", data.frame(from = c("XAI", NA, ""), to = c("AI", "x", "y"))),
+                 "1 of 1 values found; 1 entries replaced in 1 papers; 2 rows without a `from` or a `to` left out")
+})
+
+test_that("replace_data() gives the same result whatever the order of the table's rows", {
+  table <- data.frame(from = c("Gasevic, Dragan", "SAQR, MOHAMMED", "Tedre, Matti"),
+                      to = c("Gašević, Dragan", "Saqr, Mohammed", "Tedre, M."))
+  forward <- suppressMessages(replace_data(papers, "authors", table))
+  backward <- suppressMessages(replace_data(papers, "authors", table[3:1, ]))
+  expect_identical(backward, forward)
+  # A bibliometrix tag names the same column as its tidy name.
+  M <- data.frame(DE = c("A;B", "B"), PY = 1:2)
+  expect_identical(suppressMessages(replace_data(M, "DE", data.frame(from = "B", to = "C")))$keywords, c("A; C", "C"))
+  expect_error(replace_data(papers, "authors", data.frame(from = "a", to = "b"), sep = 1), class = "scientometrics_bad_input")
+  expect_error(replace_data(papers, "authors", tempfile(fileext = ".csv")), class = "scientometrics_bad_input")
+})

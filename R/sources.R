@@ -8,30 +8,33 @@
 
 # ---- the result of a bibnets reader, as a tidy bibliography ------------------------
 
-#' A bibliography read by bibnets, in the tidy shape
+#' Turn a bibliography read by bibnets into the tidy bibliography of this package
 #'
 #' @description
-#' The readers of bibnets (`bibnets::read_biblio()`, `read_wos()`,
-#' `read_openalex_csv()`, `read_dimensions()`, `read_lens()`, `read_ris()`,
-#' `read_bibtex()`, `read_crossref()`, `read_openalex()`) return one row per
-#' record with list-columns. `from_bibnets()` gives that data the tidy shape
-#' of [as_tidy()], under the names every verb of this package reads, so that
-#' an export of Web of Science, OpenAlex, Dimensions, Lens or a RIS or BibTeX
-#' file is described as a Scopus export is.
+#' `from_bibnets()` gives the result of a bibnets reader the tidy shape of
+#' [as_tidy()], under the names every verb of this package reads, so that an
+#' export of Web of Science, OpenAlex, Dimensions, Lens, or a RIS or BibTeX
+#' file is described as a Scopus export is. The readers of bibnets
+#' (`bibnets::read_biblio()`, `read_wos()`, `read_openalex_csv()`,
+#' `read_dimensions()`, `read_lens()`, `read_ris()`, `read_bibtex()`,
+#' `read_crossref()`, `read_openalex()`) return one row per record with
+#' list-columns; this makes each a column of text.
 #'
 #' @details
 #' What is done, column by column (each step is said in a message):
 #'
 #' * The list-columns become text, the values of a record separated by `"; "`.
-#'   An empty cell is `NA`.
+#'   An empty cell, or an empty text, is `NA`.
 #' * `id`, the key the database gave the record, is kept as `source_id`; the
-#'   `id` of the bibliography is made here.
+#'   `id` of the bibliography (`P00001`, ...) is made here, in the order of
+#'   the records.
 #' * `authors`: each person under the full name, given names first, without
 #'   special characters, as the readers of this package write them
 #'   (`"SMITH, J"` becomes `"J SMITH"`). Most bibnets readers (Web of
 #'   Science, Scopus, Dimensions, Lens, RIS, BibTeX) write names in capitals
 #'   and without the dots of the initials; the case of the export is lost
-#'   there, not here. OpenAlex names are as OpenAlex writes them. The names as bibnets gave them are kept in `authors_raw`.
+#'   there, not here. OpenAlex names are as OpenAlex writes them. The names
+#'   as bibnets gave them are kept in `authors_raw`.
 #' * `index_keywords` (Scopus) becomes `keywords_plus`, the field of indexed
 #'   keywords this package counts beside the authors' keywords.
 #' * `affiliations` as a list of institutions (Dimensions, OpenAlex) becomes
@@ -41,46 +44,55 @@
 #'   countries as the database lists them, one entry per affiliation, not
 #'   one per author; OpenAlex writes two-letter codes (`"GB"`). No
 #'   corresponding author's country is stated by these exports, so the
-#'   counts that rest on it (`countries()`, `frequencies(what = "countries")`)
-#'   need `corresponding_country`, which is not made up here.
+#'   counts that rest on it ([countries()], `frequencies(what =
+#'   "countries")`) need `corresponding_country`, which is not made up here.
 #' * `database`, when given, names the database of every record.
 #'
-#' The fields bibnets keeps are its standard fields: the identifier, title,
-#' year, journal, DOI, citation count, abstract, type, authors, references and
-#' keywords, and a few extras. What else the export held is not in its result.
-#' Web of Science records without a citation count are given 0 by bibnets,
-#' and RIS and BibTeX exports state no count. References are as each database
-#' writes them.
+#' A column is renamed only when the new name is not already taken. The
+#' fields bibnets keeps are its standard fields: the identifier, title,
+#' year, journal, DOI, citation count, abstract, type, authors, references
+#' and keywords, and a few extras. What else the export held is not in its
+#' result. Web of Science records without a citation count are given 0 by
+#' bibnets, and RIS and BibTeX exports state no count. References are as
+#' each database writes them.
 #'
 #' @param data The result of a bibnets reader: a data frame with one row per
-#'   record.
+#'   record, with or without list-columns.
 #' @param database The name of the database the records come from, such as
-#'   `"Web of Science"`, written into the column `database`. Default `NULL`:
-#'   no such column is added (one already there is kept).
+#'   `"Web of Science"`, one string written into the column `database`.
+#'   Default `NULL`: no such column is added (one already there is kept).
 #'
-#' @return A base data frame, one row per record, as [as_tidy()] returns it:
-#'   `id` first, then `title`, `year`, `journal`, `doi`, `cited_by_count`,
-#'   `abstract`, `type`, `authors`, `authors_raw`, `references`, `keywords`
-#'   and, where the reader gives them, `keywords_plus`, `institutions`,
-#'   `addresses`, `country`, `language`, then `source_id` and any other
-#'   column under its own name.
+#' @return A base data frame, one row per record in the order given, as
+#'   [as_tidy()] returns it: `id` first, then `title`, `year`, `journal`,
+#'   `doi`, `cited_by_count`, `abstract`, `type`, `authors`, `authors_raw`,
+#'   `references`, `keywords` and, where the reader gives them,
+#'   `keywords_plus`, `institutions`, `addresses`, `country`, `language`,
+#'   `database`, then `source_id` and any other column under its own name.
+#'   No column is a list.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` when `data` is not a data frame with at
-#' least one row, or `database` is not one string.
-#'
-#' @references
-#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-#' comprehensive science mapping analysis. *Journal of Informetrics*, 11(4),
-#' 959-975. \doi{10.1016/j.joi.2017.08.007}
+#'   Raises `scientometrics_bad_input` when `data` is not a data frame with
+#'   at least one row, or `database` is not one non-empty string.
 #'
 #' @examples
-#' records <- data.frame(id = c("WOS:1", "WOS:2"), title = c("A study", "Another"),
-#'                       year = c(2021L, 2022L), journal = c("J ONE", "J TWO"))
-#' records$authors <- list(c("SMITH, J", "JONES, A"), "LEE, K")
-#' records$keywords <- list(c("networks", "education"), character(0))
+#' # Two records as a bibnets reader returns them, authors and keywords as lists.
+#' records <- list2DF(list(
+#'   id = c("WOS:1", "WOS:2"), title = c("A study", "Another"),
+#'   year = c(2021L, 2022L), journal = c("J ONE", "J TWO"),
+#'   authors = list(c("SMITH, J", "JONES, A"), "LEE, K"),
+#'   keywords = list(c("networks", "education"), character(0))
+#' ))
 #' from_bibnets(records, database = "Web of Science")
-#' @seealso [read_data()], [stack_sources()], [as_tidy()]
+#' if (requireNamespace("bibnets", quietly = TRUE)) {
+#'   wos_file <- system.file("extdata", "wos_sample.txt", package = "bibnets")
+#'   if (nzchar(wos_file)) {
+#'     exported <- bibnets::read_biblio(wos_file)
+#'     papers <- from_bibnets(exported)
+#'     first_three <- head(papers, n = 3)
+#'     print(first_three)
+#'   }
+#' }
+#' @seealso [read_data()] to read an export directly, [stack_sources()] to
+#'   join several exports, [as_tidy()].
 #' @export
 from_bibnets <- function(data, database = NULL) {
   if (!(is.data.frame(data) && nrow(data) >= 1L)) .bad_input("`data` must be a data frame with one row per record")
@@ -123,44 +135,46 @@ from_bibnets <- function(data, database = NULL) {
 
 # ---- several exports stacked ------------------------------------------------------
 
-#' Several exports in one bibliography
+#' Stack the exports of several databases or searches into one bibliography
 #'
 #' @description
-#' Stacks the bibliographies of several databases, or of several searches,
-#' into one, and keeps where each record came from. Nothing is removed: the
-#' records that repeat across the exports are removed by
+#' `stack_sources()` stacks the bibliographies of several databases, or of
+#' several searches, into one, and keeps where each record came from. It is
+#' the first step of a study that searches more than one database. Nothing is
+#' removed: the records that repeat across the exports are removed next by
 #' [remove_duplicates()], by rules it names.
 #'
 #' @details
 #' Each bibliography is named by its argument name (`stack_sources(scopus = a,
 #' wos = b)`), written into the column `origin`; an unnamed one is named by
-#' its `database` column when that holds one name. The record's `id` in its
-#' own bibliography is kept as `origin_id`, and every record is given a new
-#' `id` in the order of the arguments. A field that one export lacks is
-#' empty (`NA`) for its records; a message names those fields.
+#' its `database` (or `DB`) column when that holds one name. The record's
+#' `id` in its own bibliography is kept as `origin_id`, and every record is
+#' given a new `id` in the order of the arguments. A field that one export
+#' lacks is empty (`NA`) for its records; a message names those fields.
 #'
 #' A bibliography read by bibnets (list-columns) is first made tidy with
 #' [from_bibnets()]; a bibliometrix data frame with [as_tidy()].
 #'
 #' Each database writes authors and references in its own way. bibliometrix
-#' (`mergeDbSources()`) empties the cited references of a merged collection
-#' for that reason; here they are kept as written, and the message says
-#' that a reference, or an author, can then be written two ways across the
-#' sources. [clean_authors()] and [clean_references()] can bring them
-#' together.
+#' (`mergeDbSources()`; Aria & Cuccurullo, 2017) empties the cited
+#' references of a merged collection for that reason; here they are kept as
+#' written, and the message says that a reference, or an author, can then be
+#' written two ways across the sources. [clean_authors()] and
+#' [clean_references()] can bring them together.
 #'
-#' @param ... Bibliographies: tidy ([as_tidy()], [read_data()]), bibliometrix
-#'   data frames, or results of a bibnets reader, preferably named.
+#' @param ... Bibliographies, two or more: tidy ([as_tidy()],
+#'   [read_data()]), bibliometrix data frames, or results of a bibnets
+#'   reader, preferably named.
 #'
 #' @return A base data frame, one row per record of every bibliography, in
-#'   the order given: `id` (new), the fields of all the bibliographies, then
-#'   `origin` (the name of the bibliography the record came from) and
-#'   `origin_id` (its `id` there).
+#'   the order given, so that it has as many rows as the bibliographies
+#'   together: `id` (new, `P00001`, ...), the fields of all the
+#'   bibliographies, then `origin` (the name of the bibliography the record
+#'   came from) and `origin_id` (its `id` there).
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` when fewer than two bibliographies are
-#' given, one is not a data frame with rows, one cannot be named (no name and
-#' no single `database`), or two have the same name.
+#'   Raises `scientometrics_bad_input` when fewer than two bibliographies are
+#'   given, one is not a data frame with rows, one cannot be named (no name
+#'   and no single `database`), or two have the same name.
 #'
 #' @references
 #' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
@@ -172,8 +186,12 @@ from_bibnets <- function(data, database = NULL) {
 #'                              doi = c("10.1/a", NA), authors = c("Ann Lee", "Bo Kim")))
 #' wos <- as_tidy(data.frame(title = c("A STUDY", "Third"), year = c(2020, 2022),
 #'                           doi = c("10.1/A", "10.1/c"), authors = c("A LEE", "C PARK")))
-#' stack_sources(scopus = scopus, wos = wos)
-#' @seealso [remove_duplicates()], [from_bibnets()], [read_data()]
+#' stacked <- stack_sources(scopus = scopus, wos = wos)
+#' stacked
+#' # The record of both databases is removed next, by a named rule.
+#' remove_duplicates(stacked)
+#' @seealso [remove_duplicates()], the next step; [from_bibnets()],
+#'   [read_data()].
 #' @export
 stack_sources <- function(...) {
   given <- list(...)
@@ -335,10 +353,12 @@ stack_sources <- function(...) {
 #' Remove the records that repeat, by named rules
 #'
 #' @description
-#' Removes the records that are one paper twice, as a stack of several
-#' exports holds them ([stack_sources()]), by rules named in `rules`. Every
-#' removed record is returned with the rule that removed it and the record
-#' kept in its place; looser matches are returned for review, not applied.
+#' `remove_duplicates()` removes the records that are one paper twice, as a
+#' stack of several exports holds them ([stack_sources()]), by rules named in
+#' `rules`. It answers which records are the same paper, and which record
+#' of each is kept. Every removed record is returned with the rule that
+#' removed it and the record kept in its place; looser matches are returned
+#' for review, not applied.
 #'
 #' @details
 #' * `"id"`: the same id of the source (`source_id`: the EID of Scopus, the
@@ -346,7 +366,8 @@ stack_sources <- function(...) {
 #'   twice, as happens when yearly exports overlap, and it is the safest
 #'   rule: on 198,991 Scopus records it removed 10,162, and in all 9,029 of
 #'   those pairs that have two abstracts the abstracts are the same. It
-#'   finds nothing between two databases, whose ids differ.
+#'   finds nothing between two databases, whose ids differ. A record without
+#'   an id is never taken for another.
 #'
 #' * `"abstract"`: the same title, year and first author, and an abstract
 #'   that starts with the same 50 words, each read in capitals with its
@@ -357,7 +378,8 @@ stack_sources <- function(...) {
 #'   title, year and first author alone are not enough, because a paper
 #'   published in parts carries one title.
 #'
-#' The other pairs are those [duplicates()] lists, which this function builds on:
+#' The other pairs are those [duplicates()] lists, which this function builds
+#' on:
 #'
 #' * `"doi"`: the same DOI, read in capitals and without a resolver in front
 #'   (`https://doi.org/`, `doi:`), so that the DOIs of all databases compare.
@@ -369,12 +391,13 @@ stack_sources <- function(...) {
 #'   records) `"doi"` removed 5,602 records and put 642 such pairs in
 #'   `review`.
 #' * `"title_year"`: the same title, in capitals and with its letters and
-#'   digits only, and the same year. Two records of one source (one
-#'   `origin`, or data without `origin`) with the same title and year in two
-#'   different journals are not removed but put in `review`: they are most
-#'   often reviews of one book in two journals. Across sources the journal
-#'   is not compared, since databases write it differently (`"BMJ"` and
-#'   `"BRITISH MEDICAL JOURNAL"`).
+#'   digits only, and the same year; a record without a year is not
+#'   matched. Two records of one source (one `origin`, or data without
+#'   `origin`) with the same title and year in two different journals are
+#'   not removed but put in `review`: they are most often reviews of one book
+#'   in two journals. Across sources the journal is not compared, since
+#'   databases write it differently (`"BMJ"` and `"BRITISH MEDICAL
+#'   JOURNAL"`).
 #'
 #' Records joined by pairs, directly or through another record, are one
 #' group, and one record of each group is kept: the record of the source
@@ -382,30 +405,32 @@ stack_sources <- function(...) {
 #' record with most fields filled, which loses least; with `keep = "first"`,
 #' the record that comes first in the data (the order of the arguments of
 #' [stack_sources()]). A tie is broken by the order of the data. The fields
-#' of the removed records are not copied into the kept one.
+#' of the removed records are not copied into the kept one. Kept and removed
+#' records together are the records given, each once.
 #'
 #' `tolerance` looks for similar titles, as bibliometrix's
-#' `duplicatedMatching()` does: the similarity of two titles is 1 minus their
-#' edit distance over the length of the longer one. It is off by default
-#' because a similar title is not the same paper (a paper and its erratum,
-#' two parts of a series). The pairs found are put in `review` and removed
-#' only when given back in `confirmed`.
+#' `duplicatedMatching()` does (Aria & Cuccurullo, 2017): the similarity of
+#' two titles is 1 minus their edit distance (Levenshtein, 1966) over the
+#' length of the longer one. It is off by default because a similar title is
+#' not the same paper (a paper and its erratum, two parts of a series). The
+#' pairs found are put in `review` and removed only when given back in
+#' `confirmed`.
 #'
 #' @param data A bibliography ([stack_sources()], [read_data()], [as_tidy()])
 #'   or a bibliometrix data frame.
 #' @param rules The rules a record is removed by: `"doi"` and `"title_year"`
 #'   (default, both), `"id"` (the same id of the source), `"abstract"` (the
 #'   same title, year, first author and start of the abstract), and
-#'   `"doi_any_title"`, which removes the pairs with
-#'   the same DOI and different titles that `"doi"` puts in `review`.
+#'   `"doi_any_title"`, which removes the pairs with the same DOI and
+#'   different titles that `"doi"` puts in `review`. Each once.
 #' @param keep The record kept of each group: `"filled"` (default, most
 #'   fields filled) or `"first"` (first in the data).
 #' @param prefer The sources, by their names in `origin`, in order of
 #'   preference, such as `c("wos", "scopus")`; applied before `keep`.
 #'   Default `NULL`: no preference.
-#' @param tolerance A similarity of titles from 0 to 1, such as 0.95, at
-#'   which pairs of similar titles are put in `review`. Default `NULL`: none
-#'   looked for.
+#' @param tolerance A similarity of titles above 0 and at most 1, such as
+#'   0.95, at which pairs of similar titles are put in `review`. Default
+#'   `NULL`: none looked for.
 #' @param within_year With `tolerance`, compare only titles of the same year?
 #'   Default `TRUE`. `FALSE` compares every pair of titles, which is slow on
 #'   a large corpus.
@@ -416,25 +441,31 @@ stack_sources <- function(...) {
 #'   the bibliography without the duplicates, ready for the next step, as
 #'   [clean_data()] returns it.
 #'
-#' @return With `output = "data"`, a data frame, one row per paper kept.
-#'   Otherwise a `scientometrics_result`, a list of data frames:
-#'   * `rules`: one row per rule: `rule`, `description`, `removed` (records
-#'     it removed) and `review` (pairs it put in `review`).
-#'   * `papers`: the bibliography without the removed records, as it came in
-#'     otherwise. This is the data to analyse next.
-#'   * `removed`: one row per removed record: `id`, `rule`, `duplicate_of`
-#'     (the record it was paired with by that rule) and `kept` (the record
-#'     of its group that is kept), then all its fields.
-#'   * `review`: one row per pair not applied: `id`, `other_id`, `reason`,
-#'     `similarity` (for similar titles), `title`, `other_title`, `year`,
-#'     `other_year`, `doi`, `other_doi` and, with sources, `origin` and
-#'     `other_origin`.
+#' @return With `output = "data"`, a data frame, one row per record kept, as
+#'   it came in. Otherwise a `scientometrics_result`; [get_results()] gives
+#'   its tables by name, each a data frame:
+#'   * `get_results(x, "rules")` (also `as.data.frame(x)`): one row per rule
+#'     used: `rule`, `description`, `removed` (records it removed) and
+#'     `review` (pairs it put in review).
+#'   * `get_results(x, "papers")`: the bibliography without the removed
+#'     records, as it came in otherwise. This is the data to analyse next.
+#'   * `get_results(x, "removed")`: one row per removed record: `id`,
+#'     `rule`, `duplicate_of` (the record it was paired with by that rule)
+#'     and `kept` (the record of its group that is kept), then all its
+#'     fields.
+#'   * `get_results(x, "review")`: one row per pair not applied: `id`,
+#'     `other_id`, `reason`, `similarity` (for similar titles), `title`,
+#'     `other_title`, `year`, `other_year`, `doi`, `other_doi` and, with
+#'     sources, `origin` and `other_origin`.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data`, `rules`, `keep`,
-#' `prefer` (or `prefer` without `origin`), `tolerance`, `within_year` or
-#' `confirmed` (an `id` not in the data), and when the data has neither
-#' `doi` nor `title`.
+#'   `plot(x)` draws the records removed by rule and source. Raises
+#'   `scientometrics_bad_input` for a bad `data`, `rules`, `output`,
+#'   `prefer` (or `prefer` without `origin`), `tolerance`, `within_year` or
+#'   `confirmed` (an `id` not in the data), for the rule `"id"` without
+#'   `source_id`, for the rule `"abstract"` without `title`, `year`,
+#'   `authors` and `abstract`, and when the data has neither `doi` nor
+#'   `title` for the other rules. A `keep` that is not one of the two is
+#'   refused by [match.arg()].
 #'
 #' @references
 #' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
@@ -454,9 +485,13 @@ stack_sources <- function(...) {
 #' papers
 #' deduplicated <- remove_duplicates(both)
 #' deduplicated
-#' get_results(deduplicated)
+#' get_results(deduplicated, "removed")
 #' remove_duplicates(both, prefer = "wos")
-#' @seealso [duplicates()], [stack_sources()]
+#' # Similar titles are put in review, not removed.
+#' by_doi <- remove_duplicates(both, rules = "doi", tolerance = 0.8)
+#' get_results(by_doi, "review")
+#' @seealso [duplicates()] for the pairs, [stack_sources()] for the step
+#'   before, [completeness()].
 #' @export
 remove_duplicates <- function(data, rules = c("doi", "title_year"), keep = c("filled", "first"), prefer = NULL,
                               tolerance = NULL, within_year = TRUE, confirmed = NULL,
@@ -638,22 +673,24 @@ remove_duplicates <- function(data, rules = c("doi", "title_year"), keep = c("fi
   rating
 }
 
-#' How complete each field is
+#' Count how complete each field of a bibliography is
 #'
 #' @description
-#' For every field of the data: the papers missing it, their share, and the
-#' rating bibliometrix gives it (`missingData()`). A count that rests on a
-#' field is only as good as the field is full; [describe()] shows the
-#' papers that have the main fields, this shows every field.
+#' `completeness()` counts, for every field of the data, the papers missing
+#' it and their share, and gives the rating bibliometrix gives it
+#' (`missingData()`; Aria & Cuccurullo, 2017). It answers which counts the
+#' data can bear: a count that rests on a field is only as good as the field
+#' is full. [describe()] shows the papers that have the main fields; this
+#' shows every field.
 #'
 #' @details
 #' A value is missing when it is `NA` or, once trimmed, one of
 #' `missing_values`; the default is what bibliometrix reads as missing (an
 #' empty text, `"NA"`, `"none"` and `"NA,0000,NA"`, its label of a record
-#' without author, year and source). When every citation count is 0,
-#' bibliometrix takes the counts to be absent from the export and the field
-#' to be missing for every paper; `zero_citations = TRUE` does the same,
-#' visibly.
+#' without author, year and source). The share missing is
+#' `100 * missing / papers`. When every citation count is 0, bibliometrix
+#' takes the counts to be absent from the export and the field to be missing
+#' for every paper; `zero_citations = TRUE` does the same, visibly.
 #'
 #' The rating (bibliometrix's): `Excellent` with no paper missing, `Good` up
 #' to 10\% missing, `Acceptable` up to 20\%, `Poor` up to 50\%, `Critical`
@@ -664,27 +701,29 @@ remove_duplicates <- function(data, rules = c("doi", "title_year"), keep = c("fi
 #'
 #' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
 #'   data frame.
-#' @param missing_values The texts that count as missing, besides `NA`.
-#'   Default `c("", "NA", "none", "NA,0000,NA")`.
+#' @param missing_values The texts that count as missing, besides `NA`: a
+#'   character vector without `NA`. Default `c("", "NA", "none",
+#'   "NA,0000,NA")`.
 #' @param zero_citations When every citation count is 0, count the field as
 #'   missing for every paper? Default `TRUE`, as bibliometrix does.
 #' @param span The first and the last year, such as `c(2015, 2024)`. Default
 #'   `NULL`: every paper.
 #'
-#' @return A `scientometrics_result`, a list of data frames:
-#'   * `completeness`: one row per column of the data, the least missing
-#'     first: `field` (its tidy name), `tag` (bibliometrix's, `NA` for a
-#'     column it has no tag for), `papers`, `missing`, `percent_missing` and
-#'     `rating`.
-#'   * `key_fields`: one row per field bibliometrix rates in its main
-#'     information (`AB`, `AU`, `C1`, `CR`, `DE`, `DI`, `DT`, `ID`, `LA`,
-#'     `PY`, `RP`, `SO`, `TC`, `TI`, `WC`), the least missing first, a field
-#'     the data lacks counted all missing: `tag`, `field`, `description`,
-#'     `missing`, `percent_missing`, `rating`.
+#' @return A `scientometrics_result`. [get_results()] gives its tables by
+#'   name, each a data frame:
+#'   * `get_results(x, "completeness")` (also `as.data.frame(x)`): one row
+#'     per column of the data, the least missing first (then by name):
+#'     `field` (its tidy name), `tag` (bibliometrix's, `NA` for a column it
+#'     has no tag for), `papers`, `missing`, `percent_missing` and `rating`.
+#'   * `get_results(x, "key_fields")`: one row per field bibliometrix rates
+#'     in its main information (`AB`, `AU`, `C1`, `CR`, `DE`, `DI`, `DT`,
+#'     `ID`, `LA`, `PY`, `RP`, `SO`, `TC`, `TI`, `WC`), the least missing
+#'     first, a field the data lacks counted all missing: `tag`, `field`,
+#'     `description`, `missing`, `percent_missing` and `rating`.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data`, `missing_values`,
-#' `zero_citations` or `span`.
+#'   `plot(x)` draws the share missing of each field. Raises
+#'   `scientometrics_bad_input` for a bad `data`, `missing_values`,
+#'   `zero_citations` or `span` (no paper in it).
 #'
 #' @references
 #' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
@@ -696,8 +735,13 @@ remove_duplicates <- function(data, rules = c("doi", "title_year"), keep = c("fi
 #'   title = c("A", "B", "C", "D"), year = c(2020, 2021, NA, 2022),
 #'   doi = c("10.1/a", "", NA, "10.1/d"), cited_by_count = c(3, 0, 1, 2)
 #' ))
-#' completeness(papers)
-#' @seealso [describe()]
+#' # doi: "" and NA are missing, 2 of 4 papers (50%, Poor).
+#' complete <- completeness(papers)
+#' complete
+#' get_results(complete, "key_fields")
+#' completeness(papers, missing_values = character(0))
+#' plot(complete)
+#' @seealso [describe()] for the main information, [remove_duplicates()].
 #' @export
 completeness <- function(data, missing_values = c("", "NA", "none", "NA,0000,NA"), zero_citations = TRUE,
                          span = NULL) {

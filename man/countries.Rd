@@ -2,14 +2,17 @@
 % Please edit documentation in R/describe.R
 \name{countries}
 \alias{countries}
-\title{Corresponding authors' countries, with single- and multiple-country papers}
+\title{Count the corresponding authors' countries, with single- and multiple-country papers}
 \usage{
 countries(data, n = 20, span = NULL, every = NULL)
 }
 \arguments{
-\item{data}{A bibliometrix data frame, one row per paper.}
+\item{data}{A bibliography, one row per paper, with the columns
+\code{corresponding_country} (\code{AU1_CO}) and \code{country} (\code{AU_CO}), which
+\code{\link[=extract_countries]{extract_countries()}} adds; \code{cited_by_count} (\code{TC}) is used when present.}
 
-\item{n}{How many countries. Default 20; \code{Inf} for all.}
+\item{n}{How many countries, most papers first: a whole number, 1 or more.
+Default 20; \code{Inf} for all.}
 
 \item{span}{The years to describe: the first and the last, such as
 \code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
@@ -19,32 +22,47 @@ on those papers alone. Default \code{NULL}: every paper.}
 
 \item{every}{Describe each period of this many years on its own: \code{10} for
 decades (\code{1980-1989}, \code{1990-1999} ...), \code{5}, or \code{1} for single years.
-The result is the same table for each period, stacked under a first
-column \code{period}; papers without a year are left out. Default \code{NULL}:
-all years together.}
+Periods start at multiples of \code{every}, so they do not depend on the
+years the data holds. The result is the same table for each period,
+stacked under a first column \code{period}; papers without a year are left
+out. Default \code{NULL}: all years together.}
 }
 \value{
-A \code{scientometrics_result}, a list of data frames. \code{x$countries}, one row per
-country, most papers
-first: \code{rank}, \code{country}, \code{papers}, \code{share} (of the papers with a
-country, a proportion as bibliometrix reports it), \code{percent}, \code{scp},
-\code{mcp}, \code{mcp_ratio}, and, when \code{data} has \code{TC}, \code{citations} and
-\code{citations_per_paper}.
-\code{plot(x, type = "map")} draws the countries on a world map; \code{\link[=plot_map]{plot_map()}}
-does the same from the papers, and adds the links between countries.
+A \code{scientometrics_result}. Its table \code{get_results(x, "countries")}
+(also \code{as.data.frame(x)}) has one row per country, most papers first, at
+most \code{n} rows: \code{rank} (ties share the lowest rank), \code{country}, \code{papers}
+(papers with a corresponding author in the country), \code{share} (of all
+papers with a corresponding country, a proportion as bibliometrix reports
+it), \code{percent} (the same in percent), \code{scp}, \code{mcp}, \code{mcp_ratio}, and,
+when \code{data} has citation counts, \code{citations} (the sum over the country's
+papers; \code{NA} when one of them has no count) and \code{citations_per_paper}.
+With \code{every}, a first column \code{period}. \code{plot(x, type = "map")} draws the
+countries on a world map; \code{\link[=plot_map]{plot_map()}} does the same from the papers and
+adds the links between countries.
+
+Raises \code{scientometrics_bad_input} when \code{data} is not a data frame with
+rows; \code{corresponding_country} (\code{AU1_CO}) or \code{country} (\code{AU_CO}) is
+absent (the message names \code{\link[=extract_countries]{extract_countries()}}, which adds them); or
+\code{n}, \code{span} or \code{every} is not valid.
 }
 \description{
-The countries of the corresponding authors, each with its single-country
-(\code{scp}) and multiple-country (\code{mcp}) papers and its citations: the tables
-bibliometrix's \code{summary()} returns as \verb{$MostProdCountries} and
-\verb{$TCperCountries}, in one.
+\code{countries()} counts the papers of each country, by the country of the
+corresponding author, and splits them into single-country papers (\code{scp},
+all authors in that one country) and multiple-country papers (\code{mcp},
+written with authors abroad), with the citations they received. It answers
+"which countries publish this literature, and how much of it do they write
+with other countries?". The table joins the two that bibliometrix's
+\code{summary()} returns as \verb{$MostProdCountries} and \verb{$TCperCountries} (Aria &
+Cuccurullo, 2017).
 
-A paper is a single-country paper when its authors' countries (\code{country},
-one entry per author, separated by \verb{;}) name one country: spaces around an
-entry, an author at two addresses (\code{"Finland | Sweden"}) and two spellings
-of one country are read before the countries are counted. A paper whose
+A paper is a single-country paper when the countries of its authors
+(\code{country}, \code{AU_CO}, one entry per author, separated by \verb{;}) name one
+country. Spaces around an entry, an author at addresses in two countries
+(\code{"Finland | Sweden"}) and two spellings of one country (\code{"Turkey"},
+\code{"Turkiye"}) are read before the countries are counted. A paper whose
 authors have no country is a single-country paper of its corresponding
-author's country, the only one known.
+author's country, the only one known. \code{mcp_ratio} is \code{mcp / papers}, the
+share of a country's papers written with other countries.
 }
 \section{On an analysis}{
 
@@ -54,14 +72,8 @@ argument that would change the count (\code{span}, \code{remove}, \code{sep} and
 like) is then refused: it is set in \code{\link[=analysis]{analysis()}}.
 }
 
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad \code{data} or \code{n}, or when
-\code{corresponding_country} (\code{AU1_CO}) or \code{country} (\code{AU_CO}) is absent
-(\code{\link[=extract_countries]{extract_countries()}} adds them).
-}
-
 \examples{
+# Finland leads three papers, one of them written with Spain.
 papers <- data.frame(
   AU1_CO = c("FINLAND", "FINLAND", "SPAIN", "FINLAND"),
   AU_CO = c("FINLAND", "FINLAND;SPAIN", "SPAIN", "FINLAND;FINLAND"),
@@ -69,6 +81,13 @@ papers <- data.frame(
 )
 countries(papers)
 }
+\references{
+Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
+comprehensive science mapping analysis. \emph{Journal of Informetrics, 11}(4),
+959-975. \doi{10.1016/j.joi.2017.08.007}
+}
 \seealso{
-\code{\link[=frequencies]{frequencies()}}, \code{\link[=describe]{describe()}}
+\code{\link[=extract_countries]{extract_countries()}} to read the countries from the addresses;
+\code{\link[=frequencies]{frequencies()}} with \code{what = "countries"} and a \code{counting} for shares of
+papers; \code{\link[=plot_map]{plot_map()}}; \code{\link[=describe]{describe()}}.
 }

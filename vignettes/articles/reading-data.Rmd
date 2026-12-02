@@ -1,0 +1,427 @@
+---
+title: "Reading and preparing bibliographic data"
+output:
+  rmarkdown::html_document:
+    toc: true
+    toc_depth: 2
+    df_print: kable
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8,
+                      fig.height = 5, fig.align = "center", dpi = 96, message = FALSE,
+                      cache.path = "../../tmp/articles/reading-data_cache/")
+options(digits = 3, width = 100)
+suppressMessages(devtools::load_all("../..", quiet = TRUE))
+export_file <- "~/Downloads/export_f32e4714-f1ad-4f80-80b4-e311ea484c66_2026-11-30T092157.740898382.csv"
+bibtex_file <- "~/Downloads/export_54613837-8143-4df6-af35-9a5d7beb82c3_2026-11-28T085526.200705112.bib"
+```
+
+A bibliometric indicator counts entities: papers, authors, keywords, institutions, countries and cited
+works. A database export identifies none of these entities. It records how each was written in each
+record. One person appears under several spellings and two people can share one name; one concept is
+written in the singular and in the plural, with and without a hyphen; one cited work is written by each
+citing paper in its own way; and one paper can be recorded twice in one export, or once in each of two
+databases. The decision about which written forms are one entity is made before any indicator is
+computed, and it fixes the counts that every later analysis reports.
+
+The size of these effects is documented. When authors are identified by family name and first
+initial, Kim and Diesner (2016) found that 18% to 39% of the authors of six large corpora were merged
+with another author or split from themselves, that productivity per author rose by 22% on average and
+that the density of the co-authorship network rose by 48%. Fegley and Torvik (2013) showed that
+identification by name distorts the statistics of large co-authorship networks, and Strotmann and Zhao
+(2012) that it distorts the rankings of authors by citations. The error depends on the corpus and the
+method: on simulated data, Milojević (2013) found that the first initial identified 97% of authors
+correctly. Keywords show the same problem at a smaller scale: in 1,039 visualisation papers, merging
+singulars and plurals, spelling mistakes and acronyms reduced 2,823 distinct keywords to 2,629
+(Isenberg et al., 2017).
+
+Cited references are the least uniform field. The common inaccuracies of a reference are in the author
+name, the journal title, the publication year, the volume and the starting page (Olensky et al., 2016),
+and programs that analyse reference years first group the variants of one reference by their
+similarity (Thor et al., 2016). Duplicate records are a further source of error: in a sample of
+references that Scopus failed to link to the cited paper, van Eck and Waltman (2019) traced 30% to
+duplicate publications. Across databases the problem grows, because each database writes authors and
+references in its own way; the bibliometrix package therefore removes the cited references of a
+collection merged from several databases (Aria & Cuccurullo, 2017).
+
+Each of these problems is treated here as a set of named rules. By default only differences that carry
+no meaning are merged: capitals and spacing, and for author names also accents. Every other kind of
+difference is merged only when it is named, or is listed as a pair on a decisions sheet on which a
+person answers whether two forms are one. A rewritten field keeps its original content beside it, so
+that every merge can be traced.
+
+The preparation proceeds in the order of a study: the export formats and their coverage of cited
+references, the import of the export, the completeness of its fields, duplicate records, the
+publication period, the attribution of countries, the standardisation of author names, keywords,
+institutions and cited references, the conservative cleaning as a single procedure, and the
+integration of several exports.
+
+## Data and corpus
+
+The corpus is the CSV export of Scopus of a search for learning analytics, made on 30 November 2026
+with every field selected. It holds 12,206 records published from 2010 to 2027, with the authors and
+their Scopus author identifiers, the addresses, the author and index keywords, the cited references,
+the abstract, the DOI and the citation count of each record. A BibTeX export of Scopus for the same
+field, made on 28 November 2026, is used for the integration of two exports. The cleaning uses the text
+of the exports only. Online steps exist for institutions (OpenAlex) and for the judgement of keyword
+pairs (a language model); they are not run here.
+
+```{r library, eval = FALSE}
+library(scientometrics)
+```
+
+## Export formats and coverage of cited references
+
+The formats that `read_data()` reads differ in what they hold of the cited references, the field on
+which citation, co-citation and coupling analyses rest.
+
+```{r formats}
+read_formats()
+```
+
+Twenty-two formats are read: 19 exports of eight databases and three formats that any source writes
+(BibTeX, RIS and a table of named columns), which hold the references as the file writes them. Ten
+formats hold the cited references as text, three of them rebuilt as text from the parts of a reference
+that the database gives. Three hold only identifiers of the cited works, without a year, and six hold
+no references, among them the Excel and RIS exports of Web of Science and the MEDLINE format of
+PubMed. A format can hold references only when the field was selected at export.
+
+## Import of the database export
+
+The export is read into one row per record, and every field of the export is kept.
+
+```{r read, cache = TRUE, message = TRUE}
+la_raw <- read_data(export_file)
+```
+
+The export holds 12,206 records from 2010 to 2027 in 45 columns, and 12,146 records (99.5%) have
+cited references. Each record receives an identifier (`id`) in the order of the file. Author names are held as full
+names, given name first and without special characters; the names as exported and the names with
+initials are kept beside them.
+
+## Completeness of the bibliographic fields
+
+A count that rests on a field can be no more complete than the field. The completeness of a field is
+the share of records in which it is missing, rated as bibliometrix rates it (Aria & Cuccurullo, 2017):
+Excellent with none missing, Good up to 10%, Acceptable up to 20%, Poor up to 50%, Critical above 50%
+and Completely missing at 100%. The 15 fields that bibliometrix rates are the following.
+
+```{r completeness}
+complete <- completeness(la_raw)
+key_fields <- get_results(complete, "key_fields")
+key_fields
+```
+
+Seven of the key fields are complete, among them the year, the title, the abstract and the citation
+count. Authors are missing in 7 records, addresses in 44 and cited references in 60, each below 0.5%.
+The author keywords are missing in 1,061 records (8.7%), which every keyword analysis loses. The DOI is
+missing in 1,622 records (13.3%), which a search for duplicates by DOI cannot see. The correspondence
+address is missing in 4,671 records (38.3%) and the index keywords in 3,943 (32.3%). The Web of
+Science categories (`WC`) are not part of a Scopus export.
+
+```{r completeness-plot, fig.height = 9}
+plot(complete)
+```
+
+Over all columns of the data, the fields that describe a conference are missing in about half of
+the records, those that are not conference papers, and the funding fields in more than half. The
+fields that most analyses need, the authors, addresses, references and keywords, are among the most
+complete.
+
+## Duplicate records
+
+Two records are candidate duplicates when they share a DOI, or a title and a year.
+
+```{r duplicates}
+pairs <- duplicates(la_raw)
+n_pairs <- nrow(pairs)
+n_pairs
+head(pairs)
+```
+
+The export holds 66 candidate pairs; the first share a DOI. A
+shared DOI is not proof of a duplicate, because the chapters of a book can carry the DOI of the book;
+the agreement of the titles, pages and journals is the evidence for each pair.
+
+The removal of duplicates follows named rules. Under the rule `"doi"`, two records are one paper when
+they share a DOI and their titles do not differ; under `"title_year"`, when they share a title and a
+year in the same journal. Of each group of duplicates, the record with most fields filled is kept, and
+pairs that a rule finds but does not settle are kept for review.
+
+```{r dedup, message = TRUE}
+checked <- remove_duplicates(la_raw)
+checked_rules <- get_results(checked, "rules")
+checked_rules
+```
+
+The two rules remove 12 of 12,206 records (0.1%), 8 by DOI and 4 by title and year, and leave 54
+pairs unsettled.
+
+```{r dedup-review}
+review <- get_results(checked, "review")
+head(review, 8)
+```
+
+Five unsettled pairs share a DOI under different titles; four of the records share one DOI, as the
+chapters of an edited book do. The other 49 pairs share a title and a year but were recorded in two
+different journals; among them are papers of one conference recorded under two names of its
+proceedings, which the rule cannot tell from two papers. A stricter rule, `"abstract"`, takes two
+records to be one paper when they share the title, the year, the first author and the first 50 words
+of the abstract; the rule `"id"` takes a repeated Scopus identifier as one record exported twice.
+
+```{r dedup-strict, message = TRUE}
+strict <- remove_duplicates(la_raw, rules = c("id", "doi", "abstract"))
+strict_rules <- get_results(strict, "rules")
+strict_rules
+```
+
+No Scopus identifier repeats, so no record was exported twice. The abstract rule removes 36 records,
+and with the DOI rule 44 of 12,206 records (0.4%) are removed, leaving 5 pairs unsettled. The size of
+the corpus therefore depends on the rule by 32 records, 0.3% of the export. The preparation continues
+with the default rules.
+
+```{r dedup-data}
+la <- remove_duplicates(la_raw, output = "data")
+```
+
+## Delimitation of the publication period
+
+The export was made on 30 November 2026: the year 2026 was not complete, and the records of 2027 are
+papers published ahead of their issue. Counts for these two years are incomplete, and a trend that
+included them would end in a fall that is an artefact of the export date. Both years are excluded.
+
+```{r years, message = TRUE}
+la <- filter_years(la, exclude = 2026:2027)
+```
+
+The corpus keeps 9,766 of 12,194 papers (80.1%), published from 2010 to 2025. The two years excluded
+hold 2,299 papers (2026) and 129 papers (2027).
+
+## Attribution of countries
+
+A Scopus record states addresses, not countries. The country of an address is read from its last part,
+and each author receives the country of the address the record assigns to that author. The country of
+the corresponding author, which bibliometrix counts (Aria & Cuccurullo, 2017), is read from the
+correspondence address.
+
+```{r countries, message = TRUE}
+la <- extract_countries(la)
+```
+
+A country was found for 35,611 of 35,865 authorships, in 9,707 of 9,766 papers. The country of the
+corresponding author is stated in the correspondence address of 5,609 papers. In 4,097 papers that
+address is missing and the country of the first address is taken instead (`infer = TRUE`, the
+default), so that the corresponding country is inferred for 42% of the corpus. Sixty papers have no
+corresponding country, and 67 of 20,971 addresses do not end in the name of a country.
+
+## Author name disambiguation
+
+Author names are first merged when they differ only in capitals, spacing or accents. The pairs of
+names that may still be one person, found by initials, hyphens, punctuation, word order, spelling, a
+shared Scopus author identifier and the edit similarity, are listed for decision with the number of
+co-authors the two names share. The edit similarity of two names $a$ and $b$ is
+
+$$
+s(a, b) = 1 - \frac{d(a, b)}{\max(|a|, |b|)},
+$$
+
+where $d(a, b)$ is the number of insertions, deletions and substitutions of single characters that
+turn one name into the other, and $|a|$ is the number of characters of $a$.
+
+```{r authors, message = TRUE}
+author_sheet <- tempfile(fileext = ".csv")
+la <- clean_authors(la, decisions = author_sheet)
+author_pairs <- read.csv(author_sheet)
+head(author_pairs, 8)
+```
+
+Capitals, spacing and accents turn 19,233 written forms into 19,157 names and change 92 papers. A
+further 1,782 pairs of names may be one person. Shared co-authors are the strongest evidence for a
+pair: `Miguel Angel Conde` (18 papers) and `Miguel A. Conde` (31 papers) share one author identifier
+and 18 co-authors. A pair can be found by several kinds of difference, so the counts by kind add up to
+more than 1,782.
+
+A Scopus CSV export holds the author identifier of every name, which offers a second criterion: the
+names written under one identifier are one person.
+
+```{r authors-ids, message = TRUE}
+la_ids <- clean_authors(la, include = c("accents", "ids"))
+```
+
+In this corpus 922 author identifiers are written in more than one way, and merging them rewrites
+1,616 author entries in 1,202 papers. The corpus then holds 18,054 authors, against 19,157 when names
+are merged by their spelling alone: the number of authors depends on the criterion by 1,103, or 5.8%.
+The identifiers of Scopus can themselves split one person or join two. The preparation continues with
+the spelling criterion.
+
+## Standardisation of keywords
+
+Keywords are first merged when they differ only in capitals and spacing, and are written in capitals.
+The pairs that may still be one keyword, found by hyphens, plurals, punctuation, acronyms, word stems,
+word order and spelling, are listed for decision when both keywords occur in at least five papers.
+
+```{r keywords, message = TRUE}
+keyword_sheet <- tempfile(fileext = ".csv")
+la <- clean_keywords(la, decisions = keyword_sheet)
+keyword_pairs <- read.csv(keyword_sheet)
+head(keyword_pairs, 8)
+```
+
+Capitals and spacing turn 17,616 written forms of the author keywords into 14,250 keywords and change
+8,860 papers. A further 270 pairs may be one keyword. The first pairs differ only by a hyphen, such as
+`GAME BASED LEARNING` (10 papers) and `GAME-BASED LEARNING` (95 papers). Plurals, hyphens and
+punctuation carry no meaning in a keyword and can be merged as a rule. The keyword `learning
+analytics` describes the search that retrieved the corpus, not the content of a paper, and is removed.
+
+```{r keywords-include, message = TRUE}
+la_topics <- clean_keywords(la, include = c("plurals", "hyphens", "punctuation"),
+                            remove = "learning analytics")
+```
+
+Merging plurals, hyphens and punctuation reduces the 14,250 keywords to 13,131 (7.9% fewer) and
+changes 2,440 papers. The keyword `learning analytics` is removed from 5,868 papers, and one paper is
+left without a keyword.
+
+## Identification of institutions from addresses
+
+An address names a department, an institution, a city and a country. The institution of an address is
+taken to be its first part that names a university, then a college, academy or hospital, then an
+institute or another organisation; a part that names only a unit, a title or a place gives no
+institution. Names that differ only in capitals and spacing are one institution, and so are names that
+differ only by a leading "The" when both are written from one country.
+
+```{r institutions, message = TRUE}
+la <- clean_institutions(la)
+```
+
+The corpus holds 6,016 institutions, identified in 9,640 of 9,766 papers. Eighty-two names were merged
+with the same name without a leading "The", and 475 addresses named no institution. The addresses left
+out show where the rules fail.
+
+```{r institutions-list}
+addresses <- list_institutions(la)
+dropped <- subset(addresses, !kept)
+head(dropped, 6)
+```
+
+In `Department of Computer Science, KU Leuven, Leuven, Belgium` (7 papers) the university is written
+as `KU Leuven`, which none of the rules recognises, so the department is read and left out. An
+institution written in this way is missing from every count of institutions. With `openalex = TRUE`
+the institutions of each paper with a DOI are taken from OpenAlex (Priem et al., 2022), an online step
+that is not run here.
+
+## Standardisation of cited references
+
+Cited references are first merged when they differ only in capitals and spacing. Three further kinds of
+evidence identify one work: the same DOI; the same first author, year and first 40 characters after the
+authors (`"title"`); and the same first author, year and first page with texts at least 0.7 alike
+(`"page"`). The pairs that this evidence finds can instead be listed for decision, here for the
+references cited by at least 20 papers.
+
+```{r references, cache = TRUE, message = TRUE}
+reference_sheet <- tempfile(fileext = ".csv")
+la_references <- clean_references(la, decisions = reference_sheet, min_papers = 20)
+reference_pairs <- read.csv(reference_sheet)
+head(reference_pairs, 4)
+```
+
+Capitals and spacing merge 15,990 spellings, so that 283,957 spellings become 267,967 cited works.
+Among the references cited by at least 20 papers, 68 pairs may still be one work. Three of the first
+four are spellings of one article by Ferguson (2012), written with the issue as "5", "5-6" or not at
+all, and with or without its pages; the second differs only in an apostrophe. The spelling cited by
+262 papers is proposed for all three.
+
+```{r references-include, cache = TRUE, message = TRUE}
+la_references <- clean_references(la, include = c("doi", "title", "page"))
+```
+
+With the three kinds of evidence, the 283,957 spellings become 178,206 works: 100,500 pairs of
+spellings are joined by title and 437,001 by page, and none by DOI. One work cited in many spellings
+gives many pairs. One group of references by one first author and year was too large to compare (more
+than 500 spellings). The number of distinct cited works falls by a third between the two procedures,
+and every count of cited works, ranking of cited references and co-citation network depends on which
+of them is used.
+
+## Conservative cleaning as a single procedure
+
+The steps that need no judgement can be run as one procedure: duplicate records, countries, author
+names, keywords and institutions, each at its conservative default. In this procedure duplicates are
+removed by the repeated Scopus identifier, the DOI and the abstract, never by a title and a year alone.
+The years are excluded first.
+
+```{r clean-data, message = TRUE}
+la_years <- filter_years(la_raw, exclude = 2026:2027)
+la_clean <- clean_data(la_years)
+```
+
+The procedure starts from 9,776 papers of 2010 to 2025. Its rules for duplicates remove 44 records
+and leave 9,732 papers, 34 fewer than the step-by-step preparation, whose default rules removed 12. A
+country is found in 9,673 papers and an institution in 9,606; an author name is rewritten in 92 papers
+and a keyword in 8,837.
+
+## Integration of several exports
+
+A study that searches several databases, or exports one search in parts, stacks the exports into one
+corpus and then removes the records that repeat across them. Each record keeps the name of the export it
+came from.
+
+```{r stack-read, cache = TRUE, message = TRUE}
+la_bibtex <- read_data(bibtex_file)
+```
+
+```{r stack, message = TRUE}
+both <- stack_sources(csv = la_raw, bibtex = la_bibtex)
+```
+
+The BibTeX export holds 12,569 records from 2004 to 2027 and no cited references, no author
+identifiers and no record of which author is at which address. The stacked corpus holds 24,775 records.
+Of each group of duplicates, the record of the CSV export is kept, because it holds the references.
+
+```{r stack-dedup, message = TRUE}
+joined <- remove_duplicates(both, prefer = "csv")
+joined_rules <- get_results(joined, "rules")
+joined_rules
+```
+
+The two rules remove 12,213 records (49.3%): 10,569 by DOI and 1,644 by title and year. The 12,562
+records that remain are more than the 12,206 of the CSV export, so the BibTeX export holds records that
+the CSV export does not. Forty-seven pairs are left unsettled.
+
+## References
+
+Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for comprehensive science mapping analysis.
+*Journal of Informetrics, 11*(4), 959–975. <https://doi.org/10.1016/j.joi.2017.08.007>
+
+Fegley, B. D., & Torvik, V. I. (2013). Has large-scale named-entity network analysis been resting on a
+flawed assumption? *PLoS ONE, 8*(7), e70299. <https://doi.org/10.1371/journal.pone.0070299>
+
+Isenberg, P., Isenberg, T., Sedlmair, M., Chen, J., & Möller, T. (2017). Visualization as seen through
+its research paper keywords. *IEEE Transactions on Visualization and Computer Graphics, 23*(1),
+771–780. <https://doi.org/10.1109/TVCG.2016.2598827>
+
+Kim, J., & Diesner, J. (2016). Distortive effects of initial-based name disambiguation on measurements
+of large-scale coauthorship networks. *Journal of the Association for Information Science and
+Technology, 67*(6), 1446–1461. <https://doi.org/10.1002/asi.23489>
+
+Milojević, S. (2013). Accuracy of simple, initials-based methods for author name disambiguation.
+*Journal of Informetrics, 7*(4), 767–773. <https://doi.org/10.1016/j.joi.2013.06.006>
+
+Olensky, M., Schmidt, M., & van Eck, N. J. (2016). Evaluation of the citation matching algorithms of
+CWTS and iFQ in comparison to the Web of Science. *Journal of the Association for Information Science
+and Technology, 67*(10), 2550–2564. <https://doi.org/10.1002/asi.23590>
+
+Priem, J., Piwowar, H., & Orr, R. (2022). *OpenAlex: A fully-open index of scholarly works, authors,
+venues, institutions, and concepts* (arXiv:2205.01833). arXiv.
+<https://doi.org/10.48550/arXiv.2205.01833>
+
+Strotmann, A., & Zhao, D. (2012). Author name disambiguation: What difference does it make in
+author-based citation analysis? *Journal of the American Society for Information Science and
+Technology, 63*(9), 1820–1833. <https://doi.org/10.1002/asi.22695>
+
+Thor, A., Marx, W., Leydesdorff, L., & Bornmann, L. (2016). Introducing CitedReferencesExplorer
+(CRExplorer): A program for reference publication year spectroscopy with cited references
+standardization. *Journal of Informetrics, 10*(2), 503–515. <https://doi.org/10.1016/j.joi.2016.02.005>
+
+van Eck, N. J., & Waltman, L. (2019). *Accuracy of citation data in Web of Science and Scopus*
+(arXiv:1906.07011). arXiv. <https://doi.org/10.48550/arXiv.1906.07011>

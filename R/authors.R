@@ -88,110 +88,134 @@
   raw / unname(rowsum(raw, long$paper)[as.character(long$paper), 1L])
 }
 
-#' The place of authors on the byline
+#' Count the places of each author on the byline and the credit they take
 #'
 #' @description
-#' For each author: the papers, the credit for them under a counting method,
-#' and how often the author is the only author, the first, the last or in
-#' the middle.
+#' `author_positions()` gives, for each author, the papers, the credit for
+#' them under a counting method, and how often the author is the only
+#' author, the first, the last or in the middle of the byline. It answers
+#' who leads the papers of a field and who contributes to them, and how a
+#' ranking of authors moves with the way a paper is shared among them.
 #'
 #' @details
 #' The first and the last author are read on papers with two authors or
 #' more; a paper with one author is `sole`, counted apart. The shares are of
 #' the author's papers with two authors or more. `lead` is `TRUE` for an
 #' author who is the first or the only author of at least one paper
-#' (Milojevic, Radicchi and Walsh, 2018); their further rule for bylines in
+#' (Milojevic, Radicchi & Walsh, 2018); their further rule for bylines in
 #' alphabetical order needs the corresponding author, which the data does
 #' not hold, and is not applied. In a field that lists authors
 #' alphabetically the place says nothing: see [author_order()] first.
 #'
-#' `counting` sets the credit. The default, `"flae_normalized"`, is the
-#' first-last-author-emphasis described below, divided so that a paper is
-#' given away once. `"fractional"` gives each of the `n` authors of a paper
-#' `1/n`, which is what the reviews of counting methods recommend
-#' (Waltman, 2016). `"full"` gives each author 1.
-#' `"first"` and `"last"` give
-#' the whole paper to one author. `"harmonic_parabolic"` gives most to
-#' the first and the last author and least to the middle of the byline:
-#' the author in place `i` of `n` takes
-#' `(1 + |n + 1 - 2i|) / (n^2 / 2 + n (1 - D))`, with `D = 0` for an even
-#' number of authors and `1 / (2n)` for an odd one (Aziz and Rozing, 2013),
-#' which is 3/7, 1/7, 3/7 for three authors. Against the contribution
-#' statements of papers in chemical biology it identified the main
-#' contributors better than the fractional, harmonic, arithmetic and
-#' geometric methods (Sundling, 2023). `"flae_normalized"` is the
-#' first-last-author-emphasis of Tscharntke and colleagues (2007): the
-#' first author takes all of the paper, the last author half of it, and
-#' each author between them `1/n`. As published, the credits of a paper add
-#' to more than 1 (2.1 for five authors); here they are divided by their
-#' sum (0.476, 0.095, 0.095, 0.095, 0.238 for five authors), so that a
-#' paper is given away once. The division is an adaptation, not the
-#' published scoring. The methods by
-#' position share the paper unequally, and all add to 1 over a paper:
-#' `"harmonic"` (`1/i`) and `"position_weighted"`.
-#' They are the less settled ones: the choice
-#' between them is a judgement, and each puts the last author lowest or
-#' near it.
+#' `counting` sets the credit an author takes for a paper of `n` authors, in
+#' which the author holds place `i`. Every method but `"full"` gives the
+#' paper away once: the credits of a paper add to 1.
 #'
-#' The papers are those in the data. On an export about one topic they are
-#' the author's papers on that topic, not the author's work.
+#' * `"full"` gives each author 1, and `"fractional"` gives each `1/n`.
+#'   Waltman (2016) reads the two as measures of different things,
+#'   participation and contribution.
+#' * `"first"` and `"last"` give the whole paper to one author.
+#' * `"flae_normalized"` (the default) is the first-last-author-emphasis of
+#'   Tscharntke et al. (2007): the first author takes all of the paper, the
+#'   last author half of it, and each author between them `1/n`. As
+#'   published, the credits of a paper add to more than 1 (2.1 for five
+#'   authors); here they are divided by their sum (0.476, 0.095, 0.095,
+#'   0.095, 0.238 for five authors). The division is an adaptation, not the
+#'   published scoring.
+#' * `"harmonic_parabolic"` gives most to the first and the last author and
+#'   least to the middle of the byline (Aziz & Rozing, 2013):
+#'   \deqn{\frac{1 + |n + 1 - 2i|}{n^2/2 + n(1 - D)},}{(1 + |n + 1 - 2i|) /
+#'   (n^2 / 2 + n (1 - D)),}
+#'   with `D = 0` for an even number of authors and `1 / (2n)` for an odd
+#'   one: 3/7, 1/7, 3/7 for three authors. Against the contribution
+#'   statements of papers in chemical biology it distributed the credit as
+#'   the authors' tasks did better than the arithmetic, fractional,
+#'   geometric and harmonic methods (Sundling, 2023).
+#' * `"harmonic"` gives `1/i`, divided by its sum over the paper (Hagen,
+#'   2008), and `"position_weighted"` the weights of `position_weights`,
+#'   divided by their sum over the paper. Both put the last author lowest or
+#'   near it; the choice between them is a judgement.
+#'
+#' The credit of a paper is shared among all its authors before `remove`
+#' leaves any out. The papers are those in the data: on an export about one
+#' topic they are the author's papers on that topic, not the author's work.
 #'
 #' @inheritParams frequencies
-#' @param gender `"female"` or `"male"`: the result for the women or the men
-#'   alone. `"compared"`: the result for all, with a further table
-#'   `x$gender` that sets women, men and the authors left unassigned side
-#'   by side. The genders are read from the `gender` of the data, which
-#'   [infer_gender()] adds. Default `NULL`: gender is not looked at.
-#' @param n How many authors to return, those with most papers first.
-#'   Default 20; `Inf` for all.
+#' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
+#'   data frame, one row per paper, with authors (`AU`) in the order of the
+#'   byline. A year (`PY`) is needed only with `span`, and a `gender` column
+#'   only with `gender`.
+#' @param n How many authors to return, those with most papers first (then
+#'   most credit, then by name), a whole number. Default 20; `Inf` for all.
 #' @param counting The credit an author takes for a paper:
 #'   `"flae_normalized"` (default), `"fractional"`, `"full"`,
-#'   `"harmonic_parabolic"`, `"first"`, `"last"`, `"harmonic"`,
-#'   or `"position_weighted"`.
-#' @param position_weights For `counting = "position_weighted"`: weights of
-#'   your own for the places on the byline, the first author's first. On
-#'   each paper they are made to add to 1; the last weight serves every
-#'   later place. Default `c(1, 0.8, 0.6, 0.4)`.
+#'   `"harmonic_parabolic"`, `"first"`, `"last"`, `"harmonic"` or
+#'   `"position_weighted"`, by its whole name (see Details).
+#' @param position_weights For `counting = "position_weighted"`: positive
+#'   weights for the places on the byline, the first author's first. On each
+#'   paper they are divided by their sum; the last weight serves every later
+#'   place. Default `c(1, 0.8, 0.6, 0.4)`.
+#' @param gender `"female"` or `"male"`: the table of the women or of the
+#'   men alone. `"compared"`: the table of all, with a column `gender` and a
+#'   further table `gender` that sets women, men and the authors left
+#'   unassigned side by side. The genders are read from the `gender` column
+#'   that [infer_gender()] adds. Default `NULL`: gender is not looked at.
 #'
-#' @return A `scientometrics_result`, a list of data frames. `x$positions`: one row per author, most
-#'   papers first (then credit, then name): `author`, `papers`, `credit`
-#'   (under `counting`), `sole`, `first`, `last`, `middle`,
-#'   `multi_authored`, `percent_first`, `percent_last`, `percent_middle`
-#'   (of `multi_authored`; `NA` without any) and `lead`. With `gender = "compared"`,
-#'   the table has a `gender` column, and `x$gender` has one row per
-#'   gender over all its authors: `authors`, `papers`,
-#'   `papers_per_author`, `median_papers`, `credit_per_author`,
+#' @return A `scientometrics_result` of kind `"positions"`, a list of data
+#'   frames.
+#'
+#'   `get_results(x, "positions")`, one row per author, at most `n`: `author`,
+#'   `papers`, `credit` (under `counting`), `sole`, `first`, `last`,
+#'   `middle`, `multi_authored` (papers with two authors or more),
+#'   `percent_first`, `percent_last` and `percent_middle` (of
+#'   `multi_authored`; `NA` without any), `lead`, and with
+#'   `gender = "compared"` the author's `gender`.
+#'
+#'   With `gender = "compared"`, `get_results(x, "gender")`, one row per
+#'   gender over all its authors, not the first `n`: `gender`, `authors`,
+#'   `papers`, `papers_per_author`, `median_papers`, `credit_per_author`,
 #'   `percent_sole` (of its authorships), `percent_first`, `percent_last`,
 #'   `percent_middle` (of its authorships on papers with two authors or
-#'   more) and `percent_lead` (of its authors).
+#'   more) and `percent_lead` (of its authors). `plot(x, type = "gender")`
+#'   draws it.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data`, `n`, `sep` or
-#' weights, or when no paper has an author.
+#'   Raises `scientometrics_bad_input` when `data` is not a data frame of
+#'   papers or has no authors, when no paper has an author, when `n`,
+#'   `counting`, `position_weights`, `gender` or `sep` is not as described,
+#'   when no author is left after `remove`, and when no author has the
+#'   gender asked for.
 #'
 #' @references
 #' Aziz, N. A., & Rozing, M. P. (2013). Profit (p)-index: The degree to
-#' which authors profit from co-authors. *PLOS ONE*, 8(4), e59814.
+#' which authors profit from co-authors. *PLoS ONE, 8*(4), e59814.
 #' \doi{10.1371/journal.pone.0059814}
+#'
+#' Hagen, N. T. (2008). Harmonic allocation of authorship credit:
+#' Source-level correction of bibliometric bias assures accurate publication
+#' and citation analysis. *PLoS ONE, 3*(12), e4021.
+#' \doi{10.1371/journal.pone.0004021}
 #'
 #' Milojevic, S., Radicchi, F., & Walsh, J. P. (2018). Changing demographics
 #' of scientific careers: The rise of the temporary workforce. *Proceedings
-#' of the National Academy of Sciences*, 115(50), 12616-12623.
+#' of the National Academy of Sciences, 115*(50), 12616-12623.
 #' \doi{10.1073/pnas.1800478115}
 #'
 #' Sundling, P. (2023). Author contributions and allocation of authorship
 #' credit: Testing the validity of different counting methods in the field
-#' of chemical biology. *Scientometrics*, 128, 2737-2762.
+#' of chemical biology. *Scientometrics, 128*(5), 2737-2762.
 #' \doi{10.1007/s11192-023-04680-y}
 #'
 #' Tscharntke, T., Hochberg, M. E., Rand, T. A., Resh, V. H., & Krauss, J.
 #' (2007). Author sequence and credit for contributions in multiauthored
-#' publications. *PLoS Biology*, 5(1), e18.
+#' publications. *PLoS Biology, 5*(1), e18.
 #' \doi{10.1371/journal.pbio.0050018}
 #'
 #' Waltman, L. (2016). A review of the literature on citation impact
-#' indicators. *Journal of Informetrics*, 10(2), 365-391.
+#' indicators. *Journal of Informetrics, 10*(2), 365-391.
 #' \doi{10.1016/j.joi.2016.02.007}
+#'
+#' @seealso [author_order()] to check the bylines for alphabetical order
+#'   first; [author_status()], [dominance_factor()], [hindex()].
 #'
 #' @examples
 #' papers <- data.frame(
@@ -199,8 +223,8 @@
 #'   PY = c(2020, 2021, 2021, 2022)
 #' )
 #' author_positions(papers)
-#' author_positions(papers, counting = "harmonic")
-#' @seealso [author_order()], [dominance_factor()], [hindex()]
+#' author_positions(papers, counting = "fractional")
+#' author_positions(papers, counting = "harmonic_parabolic", n = 2)
 #' @export
 author_positions <- function(data, n = 20,
                       counting = c("flae_normalized", "fractional", "full", "harmonic_parabolic", "first", "last",
@@ -259,52 +283,67 @@ author_positions <- function(data, n = 20,
              list(tables = list(gender = compared)))
 }
 
-#' How often the authors are listed in alphabetical order
+#' Count the bylines in alphabetical order against those in order by chance
 #'
 #' @description
-#' For each number of authors, the papers whose authors are in alphabetical
-#' order of family name, beside the share expected by chance. Where authors
-#' are listed alphabetically on purpose, the place on the byline says
-#' nothing about who did what, so this comes before [author_positions()].
+#' `author_order()` counts, for each number of authors, the papers whose
+#' authors are in alphabetical order of family name, beside the share that
+#' would be in order by chance. It answers whether a field lists its authors
+#' alphabetically. Where it does, the place on the byline says nothing about
+#' who did what, so this comes before [author_positions()].
 #'
 #' @details
 #' Authors listed by contribution are still in alphabetical order by chance
 #' on one paper in `n!` with `n` authors: half of the papers with two
-#' authors, one in six with three (Waltman, 2012). A share far above
-#' `percent_by_chance` is the sign of a convention.
+#' authors, one in six with three (Waltman, 2012). `percent_by_chance` is
+#' the mean of `1/n!` over the papers of a row. A share far above it is the
+#' sign of a convention.
 #'
 #' The family name is read from the name as it is written: after the comma
-#' in `Family, Given`, before the initials in `Family G.`, and the last
-#' word otherwise. A family name of several words written without a comma
-#' (`van der Berg`, two Spanish surnames) is then read by its last word,
-#' and a name written family name first without a comma by its given name.
-#' Names that are equal in family name are ordered by the given name.
+#' in `Family, Given`, before the initials in `Family G.`, and the last word
+#' otherwise. A family name of several words written without a comma
+#' (`van der Berg`, two Spanish surnames) is then read by its last word, and
+#' a name written family name first without a comma by its given name.
+#' Names equal in family name are ordered by the given name. A name written
+#' twice on a paper counts once, at its first place.
 #'
 #' `intentional = TRUE` adds an estimate of the share listed alphabetically
-#' on purpose: if a share `p` of the papers is ordered on purpose and the
+#' on purpose. If a share `p` of the papers is ordered on purpose and the
 #' rest is in order by chance at the rate `c`, the observed share is
-#' `p + (1 - p) c`, so `p = (observed - c) / (1 - c)`. Waltman (2012)
-#' makes this correction; his own formula was not checked against this one,
-#' which is why it is not in the table by default. It is an estimate and
-#' falls below zero where fewer papers are in order than chance gives.
+#' `p + (1 - p) c`, so
+#' \deqn{p = \frac{\mathrm{observed} - c}{1 - c}.}{p = (observed - c) / (1 - c).}
+#' `c` is the mean chance of the row. Waltman (2012) corrects the observed
+#' share for chance; his own formula was not checked against this one, which
+#' is why it is not in the table by default. It is an estimate, and falls
+#' below zero where fewer papers are in order than chance gives.
 #'
 #' @inheritParams frequencies
+#' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
+#'   data frame, one row per paper, with authors (`AU`) in the order of the
+#'   byline. A year (`PY`) is needed only with `span`.
 #' @param intentional Add `percent_intentional`, the estimate of the share
-#'   ordered on purpose? Default `FALSE`.
+#'   ordered on purpose? `TRUE` or `FALSE` (default).
 #'
-#' @return A `scientometrics_result`, a list of data frames. `x$order`: one row for all papers with
+#' @return A `scientometrics_result` of kind `"alphabetical"`, a list of one
+#'   data frame, `get_results(x, "order")`: one row for all the papers with
 #'   two authors or more (`authors` is `"all"`) and one per number of
-#'   authors: `authors`, `papers`, `alphabetical`, `percent_alphabetical`,
-#'   `percent_by_chance` and, when asked, `percent_intentional`.
+#'   authors, with `authors`, `papers`, `alphabetical` (the papers in
+#'   order), `percent_alphabetical`, `percent_by_chance` and, when asked,
+#'   `percent_intentional`. `plot(x)` draws the two shares against the
+#'   number of authors.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data`, `intentional` or
-#' `sep`, or when no paper has two authors.
+#'   Raises `scientometrics_bad_input` when `data` is not a data frame of
+#'   papers or has no authors, when `intentional` or `sep` is not as
+#'   described, and when no paper has two authors or more.
 #'
 #' @references
 #' Waltman, L. (2012). An empirical analysis of the use of alphabetical
-#' authorship in scientific publishing. *Journal of Informetrics*, 6(4),
+#' authorship in scientific publishing. *Journal of Informetrics, 6*(4),
 #' 700-711. \doi{10.1016/j.joi.2012.07.008}
+#'
+#' @seealso [author_positions()] for the places on the byline;
+#'   [author_status()], whose detailed indicators follow the alphabetical
+#'   bylines year by year.
 #'
 #' @examples
 #' papers <- data.frame(
@@ -312,7 +351,7 @@ author_positions <- function(data, n = 20,
 #'   PY = 2020:2022
 #' )
 #' author_order(papers)
-#' @seealso [author_positions()]
+#' author_order(papers, intentional = TRUE)
 #' @export
 author_order <- function(data, intentional = FALSE, sep = ";", span = NULL) {
   if (!(isTRUE(intentional) || isFALSE(intentional))) .bad_input("`intentional` must be TRUE or FALSE")
@@ -348,66 +387,84 @@ author_order <- function(data, intentional = FALSE, sep = ";", span = NULL) {
                      table$percent_by_chance[1L]))
 }
 
-#' Authors who arrive, pass through, stay and leave, by year
+#' Sort the authors of each year into newcomers, transients, terminators and continuants
 #'
 #' @description
-#' The authors of each year in four classes, after Price and Gursey (1975):
-#' `newcomers`, who publish for the first time that year and publish again
-#' later; `transients`, who publish that year and in no other; `terminators`,
-#' who published before and publish for the last time that year; and
-#' `continuants`, who published before and publish again later.
+#' `author_turnover()` puts the authors of each year in the four classes of
+#' Price and Gursey (1975): `newcomers`, who publish for the first time that
+#' year and publish again later; `transients`, who publish that year and in
+#' no other; `terminators`, who published before and publish for the last
+#' time that year; and `continuants`, who published before and publish
+#' again later. It answers how much of a field's authorship is passing
+#' through and how much stays.
 #'
 #' @details
-#' An author is counted once in each year with a paper. "Before" and "later"
-#' are any earlier and any later year of the data. The first year cannot
-#' tell a newcomer from a continuant, nor the last a terminator from a
-#' continuant, so the classes of those two years are `NA`; the years next to
-#' them lean the same way, less each year.
+#' An author is counted once in each year with a paper, and is classed by
+#' whether the data holds a paper of the author in an earlier year and in a
+#' later year. With `window`, "earlier" is within the `window` years before
+#' and "later" within the `window` years after, so an author who returns
+#' after a longer gap is a newcomer again. The classes of the four sum to
+#' the authors of the year.
 #'
-#' `window` is the less settled part. With `window = 3`, "before" is the
-#' three years before and "later" the three years after, so an author who
-#' returns after a longer gap is a newcomer again; the first three and the
-#' last three years are then `NA`. Later studies use such windows of
+#' The first year cannot tell a newcomer from a continuant, nor the last a
+#' terminator from a continuant, so the classes of those two years are `NA`
+#' (with `window`, of the first and the last `window` years), and a message
+#' names them; the years next to them lean the same way, less each year.
+#' `window` is the less settled part: later studies use windows of
 #' different lengths, and Price and Gursey show that the shares move with
-#' the rule for gaps. Default `NULL`: no window.
+#' the rule for gaps.
 #'
 #' The classes describe presence in the data. On an export about one topic,
 #' a newcomer is new to the topic, not to science, and a terminator has left
-#' the topic.
+#' the topic. An author is a name as it is written: merge spellings first
+#' ([clean_authors()]).
 #'
 #' @inheritParams frequencies
-#' @param gender `"female"` or `"male"`: the result for the women or the men
-#'   alone. `"compared"`: the result for all, with a further table
-#'   `x$gender` that sets women, men and the authors left unassigned side
-#'   by side. The genders are read from the `gender` of the data, which
+#' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
+#'   data frame, one row per paper, with authors (`AU`) and a year (`PY`).
+#' @param window The number of years before and after a year that count as
+#'   "earlier" and "later", a whole number. Default `NULL`: all of them.
+#' @param gender `"female"` or `"male"`: the authors of that gender alone,
+#'   each still classed among all the authors. `"compared"`: the table of
+#'   all, with a further table `gender` with the same columns for each
+#'   gender and year. The genders are read from the `gender` column that
 #'   [infer_gender()] adds. Default `NULL`: gender is not looked at.
-#' @param window How many years before and after count as "before" and
-#'   "later". Default `NULL`: all of them.
 #'
-#' @return A `scientometrics_result`, a list of data frames. `x$turnover`: one row per year with a
-#'   paper: `year`, `authors`, `newcomers`, `transients`, `terminators`,
-#'   `continuants`, and `percent_newcomers`, `percent_transients`,
-#'   `percent_terminators`, `percent_continuants` of the authors of the
-#'   year. The classes are `NA` in the years that cannot be classified.
-#'   With `gender = "compared"`, `x$gender` has the same columns for each gender and
-#'   year.
+#' @return A `scientometrics_result` of kind `"turnover"`, a list of data
+#'   frames.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data`, `window` or `sep`,
-#' or when no paper has an author and a year.
+#'   `get_results(x, "turnover")`, one row per year with a paper: `year`,
+#'   `authors`, `newcomers`, `transients`, `terminators`, `continuants`, and
+#'   `percent_newcomers`, `percent_transients`, `percent_terminators` and
+#'   `percent_continuants` of the authors of the year. The classes are `NA`
+#'   in the years that cannot be classed.
+#'
+#'   With `gender = "compared"`, `get_results(x, "gender")`, the same
+#'   columns for each gender and year, under a first column `gender`.
+#'   `plot(x)` draws the four shares by year, `plot(x, type = "gender")`
+#'   the comparison.
+#'
+#'   Raises `scientometrics_bad_input` when `data` is not a data frame of
+#'   papers, has no authors or no years, or no paper has both; when
+#'   `window`, `gender` or `sep` is not as described; and when `gender` is
+#'   asked for and the data has no `gender` column.
 #'
 #' @references
-#' Price, D. de S., & Gursey, S. (1975). Studies in scientometrics I:
+#' Price, D. J. de S., & Gursey, S. (1975). Studies in scientometrics I:
 #' Transience and continuance in scientific authorship. *Ciencia da
-#' Informacao*, 4(1), 27-40.
+#' Informacao, 4*(1), 27-40.
+#'
+#' @seealso [author_joiners()] for the newcomers among the authorships and
+#'   the freshness of teams; [author_survival()] for how long cohorts stay;
+#'   [author_status()], which tests the classes for a trend.
 #'
 #' @examples
 #' papers <- data.frame(
-#'   AU = c("KIM J;LEE A", "KIM J;PARK S", "KIM J;LEE A;CHO M", "LEE A"),
-#'   PY = c(2020, 2021, 2022, 2023)
+#'   AU = c("KIM J;LEE A", "KIM J;PARK S", "KIM J;LEE A;CHO M", "LEE A", "PARK S;CHO M"),
+#'   PY = c(2020, 2021, 2022, 2023, 2024)
 #' )
 #' author_turnover(papers)
-#' @seealso [author_joiners()], [author_survival()]
+#' author_turnover(papers, window = 1)
 #' @export
 author_turnover <- function(data, window = NULL, gender = NULL, sep = ";", span = NULL) {
   if (!is.null(window)) .bb_whole(window, "window")
@@ -468,13 +525,15 @@ author_turnover <- function(data, window = NULL, gender = NULL, sep = ";", span 
   do.call(rbind, lapply(sizes, one))
 }
 
-#' Newcomers and fresh teams, by year
+#' Measure the newcomers and the freshness of the teams of each year
 #'
 #' @description
-#' How far the papers of each year are written by people new to the data,
-#' and by people who had not written together before: the newcomers among
-#' the authors (Guimera, Uzzi, Spiro and Amaral, 2005) and the freshness of
-#' the teams (Zeng, Fan, Di, Wang and Havlin, 2021).
+#' `author_joiners()` measures how far the papers of each year are written
+#' by people new to the data, and by people who had not written together
+#' before: the newcomers among the authorships (Guimera, Uzzi, Spiro &
+#' Amaral, 2005) and the node and link freshness of the teams (Zeng, Fan,
+#' Di, Wang & Havlin, 2021). It answers whether a field renews its authors
+#' and whether its teams are formed anew or repeat.
 #'
 #' @details
 #' A newcomer is an author with no paper in an earlier year of the data;
@@ -483,64 +542,83 @@ author_turnover <- function(data, window = NULL, gender = NULL, sep = ";", span 
 #' in the first year is counted on both).
 #'
 #' On a paper with two authors or more, two authors have a prior link when
-#' they share a paper in an earlier year. Node freshness is the share of
-#' the authors of the paper with no prior link to any other author of it;
-#' link freshness is the share of its pairs of authors with no prior link.
+#' they share a paper of an earlier year. Node freshness is the share of the
+#' authors of the paper with no prior link to any other author of it, and
+#' link freshness the share of its pairs of authors with no prior link. For
+#' a paper of `n` authors, `k` of them with a prior link and `l` prior links
+#' among its pairs:
+#' \deqn{\mathrm{node} = 1 - \frac{k}{n}, \qquad \mathrm{link} = 1 -
+#' \frac{l}{n(n - 1)/2}.}{node = 1 - k / n, link = 1 - l / (n (n - 1) / 2).}
 #' Both run from 0, a team that has all written together, to 1, a team in
 #' which nobody has. `node_freshness` and `link_freshness` are the means
-#' over the papers of the year, and `percent_fully_fresh` the papers with
-#' node freshness 1.
-#'
+#' over the papers of the year with two authors or more, and
+#' `percent_fully_fresh` the share of these papers with node freshness 1.
 #' "Earlier" is a strictly earlier year: papers of the same year are not
 #' each other's past, since their order within the year is not known. This
 #' leans towards fresh.
 #'
-#' The first year has no past, so its measures are `NA`. `burn_in` sets how
-#' many first years are used as history only; the years after them still
-#' count authors as new who published before the data starts. On an export
-#' about one topic, joint papers outside it are not seen either: freshness
-#' and newcomers are overstated, and the level means less than the change
-#' over the years.
+#' The first year has no past. `burn_in` sets how many first years serve as
+#' history only, their measures `NA`; the years after them still count as
+#' new the authors who published before the data starts. On an export about
+#' one topic, joint papers outside it are not seen either: freshness and
+#' newcomers are overstated, and the level means less than the change over
+#' the years.
 #'
-#' `repeat_links = TRUE` adds `percent_repeat_links`, the pairs with a
-#' prior link among all the pairs of the year. Guimera and colleagues name
-#' this fraction; whether they divide by all the links or by those between
-#' incumbents was not checked, which is why it is not in the table by
-#' default.
+#' `repeat_links = TRUE` adds `percent_repeat_links`, the pairs with a prior
+#' link among all the pairs of the year's papers with two authors or more.
+#' Guimera and colleagues name this fraction; whether they divide by all the
+#' links or by those between incumbents was not checked, which is why it is
+#' not in the table by default.
 #'
 #' @inheritParams frequencies
-#' @param gender `"female"` or `"male"`: the result for the women or the men
-#'   alone. `"compared"`: the result for all, with a further table
-#'   `x$gender` that sets women, men and the authors left unassigned side
-#'   by side. The genders are read from the `gender` of the data, which
-#'   [infer_gender()] adds. Default `NULL`: gender is not looked at.
-#' @param burn_in How many first years serve as history only, their
-#'   measures `NA`. Default 1.
-#' @param repeat_links Add `percent_repeat_links`? Default `FALSE`.
+#' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
+#'   data frame, one row per paper, with authors (`AU`) and a year (`PY`).
+#' @param burn_in How many first years serve as history only, their measures
+#'   `NA`, a whole number, 0 or more. Default 1.
+#' @param repeat_links Add `percent_repeat_links`? `TRUE` or `FALSE`
+#'   (default).
+#' @param gender `"female"` or `"male"`: the authorships of that gender and
+#'   the newcomers among them, alone. `"compared"`: the table of all, with a
+#'   further table `gender` with those counts for each gender and year.
+#'   Freshness belongs to a team and is not split. The genders are read from
+#'   the `gender` column that [infer_gender()] adds. Default `NULL`: gender is
+#'   not looked at.
 #'
-#' @return A `scientometrics_result`, a list of data frames. `x$joiners`: one row per year with a
-#'   paper: `year`, `papers`, `authorships`, `newcomers`,
-#'   `percent_newcomers`, `multi_authored`, `node_freshness`,
+#' @return A `scientometrics_result` of kind `"teams"`, a list of data
+#'   frames.
+#'
+#'   `get_results(x, "joiners")`, one row per year with a paper: `year`,
+#'   `papers`, `authorships`, `newcomers`, `percent_newcomers`,
+#'   `multi_authored` (papers with two authors or more), `node_freshness`,
 #'   `link_freshness`, `percent_fully_fresh` and, when asked,
-#'   `percent_repeat_links`. With `gender = "compared"`, `x$gender` has,
-#'   for each gender and year, `authorships`, `newcomers` and
-#'   `percent_newcomers`; freshness belongs to a team and is not split.
-#'   With `gender = "female"` or `"male"` the table is those three
-#'   columns for that gender.
+#'   `percent_repeat_links`. A year without a paper of two authors has no
+#'   freshness (`NA`). With `gender = "female"` or `"male"` the table is
+#'   `year`, `authorships`, `newcomers` and `percent_newcomers` for that
+#'   gender.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data`, `burn_in`,
-#' `repeat_links` or `sep`, or when no paper has an author and a year.
+#'   With `gender = "compared"`, `get_results(x, "gender")`, one row per
+#'   gender and year: `gender`, `year`, `authorships`, `newcomers` and
+#'   `percent_newcomers`. `plot(x)` draws the newcomers and the two
+#'   freshness measures by year, `plot(x, type = "gender")` the comparison.
+#'
+#'   Raises `scientometrics_bad_input` when `data` is not a data frame of
+#'   papers, has no authors or no years, or no paper has both; when
+#'   `burn_in`, `repeat_links`, `gender` or `sep` is not as described; and
+#'   when `gender` is asked for and the data has no `gender` column.
 #'
 #' @references
 #' Guimera, R., Uzzi, B., Spiro, J., & Amaral, L. A. N. (2005). Team
 #' assembly mechanisms determine collaboration network structure and team
-#' performance. *Science*, 308(5722), 697-702.
+#' performance. *Science, 308*(5722), 697-702.
 #' \doi{10.1126/science.1106340}
 #'
 #' Zeng, A., Fan, Y., Di, Z., Wang, Y., & Havlin, S. (2021). Fresh teams
 #' are associated with original and multidisciplinary research. *Nature
-#' Human Behaviour*, 5(10), 1314-1322. \doi{10.1038/s41562-021-01084-x}
+#' Human Behaviour, 5*(10), 1314-1322. \doi{10.1038/s41562-021-01084-x}
+#'
+#' @seealso [author_turnover()] for the four classes of authors,
+#'   [author_survival()] for how long cohorts stay, [author_status()], which
+#'   tests these measures for a trend, and [collaboration()].
 #'
 #' @examples
 #' papers <- data.frame(
@@ -548,7 +626,7 @@ author_turnover <- function(data, window = NULL, gender = NULL, sep = ";", span 
 #'   PY = c(2020, 2021, 2021, 2022)
 #' )
 #' author_joiners(papers)
-#' @seealso [author_turnover()], [author_survival()], [collaboration()]
+#' author_joiners(papers, burn_in = 0, repeat_links = TRUE)
 #' @export
 author_joiners <- function(data, burn_in = 1, repeat_links = FALSE, gender = NULL, sep = ";", span = NULL) {
   .bb_whole(burn_in, "burn_in", least = 0)
@@ -636,29 +714,35 @@ author_joiners <- function(data, burn_in = 1, repeat_links = FALSE, gender = NUL
              lower = survival * exp(-z * spread), upper = pmin(1, survival * exp(z * spread)))
 }
 
-#' Cohorts of authors and how long they stay
+#' Follow cohorts of authors from their first paper until they stop publishing
 #'
 #' @description
-#' The authors grouped by the year of their first paper, and for each
-#' cohort: how many publish once and never again, how many ever lead a
-#' paper, how many have stopped, and the share still publishing after each
-#' number of years.
+#' `author_survival()` groups the authors by the year of their first paper
+#' and follows each cohort: how many publish once and never again, how many
+#' ever lead a paper, how many have stopped, and the share still publishing
+#' after each number of years. It answers how long the authors of a field
+#' stay in it, and whether later cohorts stay as long as earlier ones.
 #'
 #' @details
 #' An author enters in the year of the first paper and leaves the year
-#' after the last one (Kwiek and Szymula, 2024), so an author with papers
-#' in one year only stays one year. An author whose last paper falls in the
+#' after the last one (Kwiek & Szymula, 2024), so an author with papers in
+#' one year only stays one year. An author whose last paper falls in the
 #' last `buffer` years of the data is not counted as having left: a pause
-#' cannot yet be told from an exit. Three years is the usual choice
-#' (Milojevic, Radicchi and Walsh, 2018); it is a choice, and the result
-#' should be checked under another. Those authors are followed to the end
-#' of the data and counted as `active`.
+#' cannot yet be told from an exit. Those authors are followed to the end of
+#' the data and counted as `active` (censored). Three years is the usual
+#' buffer (Milojevic, Radicchi & Walsh, 2018); it is a choice, and the
+#' result should be checked under another.
 #'
-#' The share still publishing is the product-limit (Kaplan-Meier) estimate
-#' with Greenwood's confidence limits on the log scale; it is given for the
-#' years in which an exit can be seen, which for a recent cohort is few or
-#' none. `median_years` is the first year by which half the cohort has
-#' left, `NA` when that is not reached; it is not extrapolated.
+#' The share still publishing is the product-limit (Kaplan-Meier) estimate,
+#' \deqn{S(t) = \prod_{j \le t} \left(1 - \frac{d_j}{r_j}\right),}{S(t) =
+#' product over j <= t of (1 - d_j / r_j),}
+#' with `d_j` the authors of the cohort who leave after `j` years and `r_j`
+#' those still followed then, and Greenwood's confidence limits on the log
+#' scale. It is given for the years in which an exit can be seen, which for
+#' a recent cohort is few or none. `median_years` is the first year at which
+#' the estimate reaches one half, `NA` when it does not; it is not
+#' extrapolated. `median_lower` and `median_upper` are the same years read
+#' on the lower and the upper limit.
 #'
 #' A transient is an author with one paper. `transients = FALSE` follows
 #' only the authors with two papers or more, as Milojevic and colleagues
@@ -667,51 +751,69 @@ author_joiners <- function(data, burn_in = 1, repeat_links = FALSE, gender = NUL
 #'
 #' The first cohorts hold authors who published before the data starts;
 #' `burn_in` leaves out the cohorts of that many first years. No source
-#' gives a length for it. On an export about one topic all of this is
-#' about the topic: entering it, staying in it, leaving it. It does not
-#' measure careers.
+#' gives a length for it. On an export about one topic all of this is about
+#' the topic: entering it, staying in it, leaving it. It does not measure
+#' careers.
 #'
 #' @inheritParams frequencies
-#' @param gender `"female"` or `"male"`: the result for the women or the men
-#'   alone. `"compared"`: the result for all, with a further table
-#'   `x$gender` that sets women, men and the authors left unassigned side
-#'   by side. The genders are read from the `gender` of the data, which
-#'   [infer_gender()] adds. Default `NULL`: gender is not looked at.
-#' @param buffer The last years of the data in which a last paper is not
-#'   taken as an exit. Default 3.
-#' @param burn_in How many first years have their cohorts left out.
-#'   Default 0: none.
-#' @param transients Follow the authors with one paper too? Default `TRUE`.
-#' @param conf_level The confidence level of the limits. Default 0.95.
+#' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
+#'   data frame, one row per paper, with authors (`AU`) and a year (`PY`).
+#' @param buffer The number of last years of the data in which a last paper
+#'   is not taken as an exit, a whole number, 0 or more. Default 3.
+#' @param burn_in How many first years have their cohorts left out, a whole
+#'   number, 0 or more. Default 0: none.
+#' @param transients Follow the authors with one paper too? `TRUE`
+#'   (default) or `FALSE`.
+#' @param conf_level The confidence level of the limits, between 0 and 1.
+#'   Default 0.95.
+#' @param gender `"female"` or `"male"`: the cohorts of the women or of the
+#'   men alone. `"compared"`: the cohorts of all, with further tables
+#'   `gender` and `gender_survival` that set women, men and the authors left
+#'   unassigned side by side. The genders are read from the `gender` column
+#'   that [infer_gender()] adds. Default `NULL`: gender is not looked at.
 #'
-#' @return A `scientometrics_result`, a list of data frames. `x$cohorts`: one row per cohort:
-#'   `cohort` (the year of the first paper), `authors`,
+#' @return A `scientometrics_result` of kind `"cohorts"`, a list of data
+#'   frames.
+#'
+#'   `get_results(x, "cohorts")`, one row per cohort: `cohort` (the year of
+#'   the first paper), `authors`, `percent_transients`, `percent_lead`,
+#'   `followed`, `exited`, `active`, `percent_exited` (of `followed`; `NA`
+#'   for a cohort too recent for an exit to be seen), `median_years`,
+#'   `median_lower` and `median_upper`.
+#'
+#'   `get_results(x, "survival")`, one row per cohort and year since the
+#'   first paper, for the years in which an exit can be seen: `cohort`,
+#'   `years`, `at_risk`, `exits`, `survival`, `lower` and `upper`. The table
+#'   is absent when no cohort is old enough for an exit to be seen.
+#'
+#'   With `gender = "compared"`, `get_results(x, "gender")`, one row per
+#'   gender, all its cohorts together (`gender`, `authors`,
 #'   `percent_transients`, `percent_lead`, `followed`, `exited`, `active`,
-#'   `percent_exited` (of `followed`; `NA` for a cohort too recent for an
-#'   exit to be seen), `median_years`, `median_lower` and
-#'   `median_upper`. `x$survival` gives one row
-#'   per cohort and year since the first paper: `cohort`, `years`,
-#'   `at_risk`, `exits`, `survival`, `lower` and `upper`. With
-#'   `gender = "compared"`, `x$gender` has one row per gender, all its cohorts together
-#'   (`authors`, `percent_transients`, `percent_lead`, `followed`,
-#'   `exited`, `active`, `median_years` and its limits), and
-#'   `x$gender_survival` the share still publishing by gender and years
-#'   since the first paper.
+#'   `median_years`, `median_lower`, `median_upper`), and
+#'   `get_results(x, "gender_survival")`, the share still publishing by
+#'   gender and years since the first paper. `plot(x)` draws the survival of
+#'   each cohort, `plot(x, type = "gender")` the comparison.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data`, `buffer`, `burn_in`,
-#' `transients`, `conf_level` or `sep`, when no paper has an author and a
-#' year, and when `burn_in` leaves no cohort.
+#'   A message gives the buffer and the authors still active. Raises
+#'   `scientometrics_bad_input` when `data` is not a data frame of papers,
+#'   has no authors or no years, or no paper has both; when `buffer`,
+#'   `burn_in`, `transients`, `conf_level`, `gender` or `sep` is not as
+#'   described; when `burn_in` leaves no cohort; and when no author has the
+#'   gender asked for.
 #'
 #' @references
 #' Kwiek, M., & Szymula, L. (2024). Quantifying attrition in science: A
 #' cohort-based, longitudinal study of scientists in 38 OECD countries.
-#' *Higher Education*. \doi{10.1007/s10734-024-01284-0}
+#' *Higher Education, 89*(6), 1465-1493. \doi{10.1007/s10734-024-01284-0}
 #'
 #' Milojevic, S., Radicchi, F., & Walsh, J. P. (2018). Changing demographics
 #' of scientific careers: The rise of the temporary workforce. *Proceedings
-#' of the National Academy of Sciences*, 115(50), 12616-12623.
+#' of the National Academy of Sciences, 115*(50), 12616-12623.
 #' \doi{10.1073/pnas.1800478115}
+#'
+#' @seealso [author_turnover()] and [author_joiners()] for the authors of
+#'   each year; [author_status()], whose cohort table this verb gives in
+#'   full.
 #'
 #' @examples
 #' papers <- data.frame(
@@ -720,8 +822,8 @@ author_joiners <- function(data, burn_in = 1, repeat_links = FALSE, gender = NUL
 #' )
 #' stay <- author_survival(papers)
 #' stay
-#' stay$survival
-#' @seealso [author_turnover()], [author_joiners()]
+#' get_results(stay, "survival")
+#' author_survival(papers, buffer = 1, transients = FALSE)
 #' @export
 author_survival <- function(data, buffer = 3, burn_in = 0, transients = TRUE, conf_level = 0.95, gender = NULL,
                             sep = ";", span = NULL) {

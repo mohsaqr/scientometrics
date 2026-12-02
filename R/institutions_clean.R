@@ -767,107 +767,156 @@
 #' @noRd
 .in_verb <- .bb_tidy_verb(.institutions_clean)
 
-#' Bring a checked institution sheet back into the data
+#' Apply a checked institution sheet in the earlier format
 #'
-#' @description
-#' For sheets in the earlier format (the columns `group`, `name`, `status`),
-#' written before the cleaners shared one sheet. A sheet written by a
-#' `clean_*()` function today is applied by [replace_data()].
+#' `institutions_merge()` reads institutions from the addresses as
+#' [clean_institutions()] does, then applies a sheet of merges that a person,
+#' a language model or a tool such as OpenRefine has checked. It is kept for
+#' sheets in the earlier format, with the columns `name`, `institution`,
+#' `institution_backup` and `status`, written by the institution cleaner of
+#' earlier versions. A sheet written by [clean_institutions()] today, with
+#' `from`, `to` and `merge`, is applied by [replace_data()].
 #'
-#' Applies such a sheet (as the earlier institution cleaner wrote it with
-#' `level = "all"`), after it was checked outside R, and returns the data frame. The confirmed
-#' steps of [clean_institutions()] run again (OpenAlex's answers come from
-#' the cache), then the sheet, read one of two ways:
+#' A sheet is read one of two ways. With `by = "merge"`, each row answers
+#' `yes` or `no` in `merge_column`: a `needs_revision` row marked `yes`
+#' becomes its `name` (and joins it when the name is an institution OpenAlex
+#' identified); a `confirmed` row marked `no` keeps its own name, also when it
+#' came to an identified institution by its address or name; every other row
+#' keeps what its `status` says. With `by = "edit"`, every row whose
+#' `institution` no longer equals its untouched `institution_backup` becomes
+#' the new text; an edited `confirmed` row moves only that spelling, and the
+#' names of identified institutions never change. Pass the same arguments as
+#' to [clean_institutions()], so that the same names are read.
 #'
-#' * `by = "merge"` (default), for a person or a model that adds a column
-#'   `merge` and answers `yes` or `no` in it:
-#'   * a `needs_revision` row with `yes` becomes its `name`, and joins it
-#'     when the name is an identified institution;
-#'   * a `confirmed` row with `no` keeps its own name, also when it came to
-#'     an identified institution by its address or name;
-#'   * anything else keeps what the row's `status` says.
-#' * `by = "edit"`, for a tool that rewrites the names themselves, such as
-#'   OpenRefine clustering the `institution` column: every institution whose
-#'   `institution` no longer equals its untouched `institution_backup`
-#'   becomes the new text. An edited `confirmed` row moves only that
-#'   spelling. Identified institutions keep their names.
+#' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
+#'   data frame, one row per paper.
+#' @param decisions The checked sheet: a data frame, or the path of the
+#'   `.csv`, `.xlsx` or `.xls` file.
+#' @param by `"merge"` (the default) reads the answers in `merge_column`;
+#'   `"edit"` reads the edits of `institution` against `institution_backup`.
+#' @param affiliations The column of addresses. Default `"C1"`, the
+#'   bibliometrix tag of the tidy column `addresses`.
+#' @param doi The column of DOIs, read only with `openalex = TRUE`. Default
+#'   `"DI"`, the tag of the tidy column `doi`.
+#' @param replace A table of replacements for the names read from the
+#'   addresses, as in [clean_institutions()]. Default `NULL`.
+#' @param openalex `TRUE` asks OpenAlex, as in [clean_institutions()]; its
+#'   answers come from the cache when it holds them. Default `FALSE`: nothing
+#'   leaves the computer.
+#' @param cache With `openalex = TRUE`, the folder where OpenAlex's answers
+#'   are kept, or `NULL` to keep none. Default: a folder under
+#'   [tools::R_user_dir()].
+#' @param mailto With `openalex = TRUE`, an e-mail address for OpenAlex's
+#'   polite pool. Default `NULL`.
+#' @param output `"all"` (the default) adds `institutions_id` and, when the
+#'   data has `institutions` already, `institutions_original`; `"minimal"`
+#'   writes `institutions` and adds nothing else.
+#' @param merge_column With `by = "merge"`, the column of `yes` and `no`
+#'   answers. Default `"merge"`. Several columns, such as
+#'   `c("merge_KB", "merge_LLM")`, are read in order: on each row the first
+#'   with an answer decides. Not read with `by = "edit"`.
+#' @param include The kinds of difference merged without asking, as in
+#'   [clean_institutions()]. Default `"conservative"`.
 #'
-#' Pass the same arguments as to [clean_institutions()].
+#' @return A `data.frame`, the bibliography in tidy columns, one row per
+#'   paper and in the same order, with `institutions` (the institutions of
+#'   the paper, joined by `"; "`, `NA` for a paper without one) and, with
+#'   `output = "all"`, `institutions_id` (the OpenAlex ID of each, the text
+#'   `NA` for one not identified) and `institutions_original`, as from
+#'   [clean_institutions()]. A message counts the merges applied and the
+#'   confirmed merges undone.
 #'
-#' @param data A data frame with one row per paper.
-#' @param decisions The checked sheet: a data frame or the path of the
-#'   `.xlsx` or `.csv` file.
-#' @param by `"merge"` (default) reads the `merge` column; `"edit"` reads the
-#'   edits of `institution` against `institution_backup`.
-#' @param affiliations,doi,replace,openalex,cache,mailto,output,include As in
-#'   [clean_institutions()].
-#' @param merge_column With `by = "merge"`, the column holding the `yes`/`no`
-#'   answers. Default `"merge"`. Name another when a sheet carries several
-#'   sets of answers, or several in order of precedence, such as
-#'   `c("merge_KB", "merge_LLM")`: on each row the first column with an
-#'   answer decides. Not read with `by = "edit"`.
+#'   Raises `scientometrics_bad_input` when `data` is not a data frame with
+#'   papers, when `affiliations` is not in it, when `decisions` is missing or
+#'   is not a data frame or the path of a file that exists; with
+#'   `by = "merge"`, for a sheet without `name`, `status`, every column of
+#'   `merge_column` and `institution_backup` (or `institution`), for an
+#'   answer other than empty, `yes` or `no`, and for a `merge_column` that is
+#'   not distinct column names; with `by = "edit"`, for a sheet without
+#'   `institution` and `institution_backup`; and for the arguments
+#'   [clean_institutions()] refuses. Raises `scientometrics_missing_package`
+#'   for `openalex = TRUE` without httr2 and for an `.xlsx` file without
+#'   readxl.
 #'
-#' @return `data`, same class and rows, with `AU_UN` written as by
-#'   [clean_institutions()]; with `output = "all"`, plus its columns. A
-#'   message counts the rows applied from the sheet.
-#'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a missing sheet; with `by = "merge"`, one
-#' without `name`, `status`, every `merge_column` and `institution_backup` (or
-#' `institution`), or answers other than empty, `yes` or `no`, or a
-#' `merge_column` that is not distinct column names; with
-#' `by = "edit"`, one without `institution` and `institution_backup`; and
-#' the errors of [clean_institutions()].
-#'
-#' @seealso [clean_institutions()]
 #' @examples
-#' papers <- data.frame(
-#'   DI = NA_character_,
-#'   C1 = c("UNIVERSITY OF TURKU, FINLAND", "TURKU UNIVERSITY, FINLAND", "UNIVERSITY OF OULU, FINLAND")
-#' )
-#' # A checked sheet in the earlier format, one row per name.
+#' papers <- as_tidy(data.frame(
+#'   addresses = c("UNIVERSITY OF TURKU, FINLAND", "TURKU UNIVERSITY, FINLAND",
+#'                 "UNIVERSITY OF OULU, FINLAND"),
+#'   year = 2020:2022
+#' ))
+#' # A checked sheet in the earlier format: TURKU UNIVERSITY is to become
+#' # UNIVERSITY OF TURKU.
 #' checked <- data.frame(name = "UNIVERSITY OF TURKU", institution = "TURKU UNIVERSITY",
 #'                       institution_backup = "TURKU UNIVERSITY", status = "needs_revision",
-#'                       openalex_id = NA, merge = "yes")
-#' institutions_merge(papers, decisions = checked, openalex = FALSE)
+#'                       merge = "yes")
+#' institutions_merge(papers, decisions = checked)
+#'
+#' # The same merge, as OpenRefine writes it: `institution` edited,
+#' # `institution_backup` untouched.
+#' edited <- data.frame(institution = "UNIVERSITY OF TURKU",
+#'                      institution_backup = "TURKU UNIVERSITY")
+#' institutions_merge(papers, decisions = edited, by = "edit")
+#' @seealso [clean_institutions()] and [replace_data()], which replace it for
+#'   new sheets; [keywords_merge()], its counterpart for keywords.
 #' @export
 institutions_merge <- .bb_tidy_verb(.institutions_merge)
 
 
-#' What each address became
+#' List what each address became when its institution was read
 #'
-#' @description
-#' The record of how [clean_institutions()] reads institutions from address
-#' text: one row per distinct address, the part taken as the institution,
-#' the rule that picked it, and whether and why it was left out. A name that
-#' addresses in several countries share is flagged: it may be two
-#' institutions with one name. Nothing is changed in the data.
+#' `list_institutions()` is the record of how [clean_institutions()] reads
+#' institutions from address text: one row per distinct address, the part
+#' taken as its institution, the rule that picked it, and whether and why the
+#' part is left out. It answers the questions a reader of the cleaned
+#' institutions asks: where did this name come from, and which addresses gave
+#' none? Nothing in the data is changed.
+#'
+#' The part taken is the first part of the address of the strongest kind: a
+#' university, then a college, academy or hospital, then an institute or
+#' another organisation; with none of these, the first part longer than three
+#' letters (rule `"first part"`). A part is left out when it is a place, a
+#' bare word such as `UNIVERSITY`, or, unless a word marks it as a
+#' university, a unit or a title (`Department of Medicine`). The country of
+#' an address is its last part when that is a country. An institution name
+#' written in addresses from more than one country is flagged: one name may
+#' be two institutions (`Queen's University` in Canada and in the United
+#' Kingdom). A Web of Science list of authors in square brackets before an
+#' address is dropped first.
 #'
 #' @param data A bibliography ([as_tidy()], [read_data()]) or a
-#'   bibliometrix data frame.
-#' @param affiliations The column of addresses. Default `"addresses"`.
+#'   bibliometrix data frame, one row per paper.
+#' @param affiliations The column of addresses. Default `"addresses"`; the
+#'   bibliometrix tag `"C1"` is read too.
 #' @param sep The separator of the addresses of a paper. Default `";"`.
 #'
-#' @return A data frame, one row per distinct address, most used first:
-#'   `address`, `institution` (the part taken, in capitals), `rule`
-#'   (`"university"`, `"college, academy or hospital"`,
-#'   `"institute or organisation"` or `"first part"`), `kept` (`FALSE` when
-#'   the conservative default leaves it out), `reason` (why not, else `NA`),
-#'   `papers` (papers with the address), `country` (the address's ending when
-#'   it is a country) and `several_countries` (`TRUE` when addresses in more
-#'   than one country give this institution name).
+#' @return A `data.frame` with one row per distinct address (as written,
+#'   trimmed), the addresses in most papers first, then in the order of the
+#'   alphabet: `address`; `institution`, the part taken, in capitals;
+#'   `rule`, the kind that picked it (`"university"`, `"college, academy or
+#'   hospital"`, `"institute or organisation"` or `"first part"`); `kept`,
+#'   `FALSE` when the default of [clean_institutions()] leaves the part out;
+#'   `reason`, why it is left out (`"a place"`, `"the bare word"`, `"a unit
+#'   or a title"`), else `NA`; `papers`, the papers with the address;
+#'   `country`, the last part of the address when it is a country, else `NA`;
+#'   and `several_countries`, `TRUE` when addresses in more than one country
+#'   give this institution.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data`, `sep` or a missing
-#' column.
+#'   Raises `scientometrics_bad_input` when `data` is not a data frame with
+#'   papers, when `affiliations` is not in it, and for an `affiliations` or
+#'   `sep` that is not one non-empty string.
 #'
 #' @examples
 #' papers <- as_tidy(data.frame(addresses = c(
 #'   paste("Department of Physics, Queen's University, Kingston, Canada",
 #'         "Queen's University, Belfast, United Kingdom", sep = "; "),
-#'   "Department of Medicine, Springfield, United States")))
-#' list_institutions(papers)
-#' @seealso [clean_institutions()], [extract_countries()]
+#'   "Department of Medicine, Springfield, United States",
+#'   "Queen's University, Belfast, United Kingdom")))
+#' found <- list_institutions(papers)
+#' found
+#' # The addresses that give no institution, and why.
+#' subset(found, !kept)
+#' @seealso [clean_institutions()], which takes the institutions;
+#'   [extract_countries()] for the countries of the addresses.
 #' @export
 list_institutions <- function(data, affiliations = "addresses", sep = ";") {
   papers <- as_tidy(data)

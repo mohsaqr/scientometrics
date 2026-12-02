@@ -426,85 +426,109 @@
   sheet
 }
 
-#' Clean author names
+#' Give each author one written name
 #'
-#' @description
-#' Gives each author one written name. By default a name is one whether it
-#' is written with its special characters or without, in capitals or not, and
-#' it is written without them. Every other way two names can
-#' differ is a kind that is merged only when it is named in `include`, and is
-#' otherwise proposed: with `decisions`, the pairs that may be one person are
-#' written to a sheet for a person to answer, and [replace_data()] applies
-#' the answers. Nothing is merged that was not asked for.
+#' `clean_authors()` rewrites the author names of every paper so that one
+#' person is written one way, and keeps the names as they were beside them.
+#' It answers the question a count of authors depends on: which written forms
+#' are one person? By default a name is one whatever its capitals, its spacing
+#' and its special characters, and it is written without them (`Gasevic`, not
+#' `Gašević`). Every other way two names can differ is a kind that is merged
+#' only when named in `include`. With `decisions`, the pairs that may be one
+#' person and were not merged are written to a sheet for a person to answer;
+#' [replace_data()] applies the answers. Nothing is merged that was not asked
+#' for.
 #'
-#' @details
-#' The kinds of `include`:
+#' A name is read as written: `Family, Given`, the short form of Scopus
+#' (`Saqr M.`, whose last word is initials) or the full name (`Mohammed
+#' Saqr`). The kinds of `include` are:
 #' * `"punctuation"`: `Baker, Ryan S.` and `Baker, Ryan S`;
 #' * `"hyphens"`: `Delgado-Kloos` and `Delgado Kloos`;
 #' * `"accents"`: `Gašević` and `Gasevic`;
 #' * `"initials"`: `Saqr, M.` and `Saqr, Mohammed`. A name in initials joins a
-#'   spelled-out name only when one spelled-out name alone fits it; the
-#'   others are counted in a message and stay as written;
-#' * `"ids"`: the names written under one Scopus author ID, read from the
-#'   column `author_ids` (a Scopus CSV export read by [read_data()]), or
-#'   from `ids`.
+#'   spelled-out name only when one spelled-out name alone fits it
+#'   (`Gasevic, D.` stays as written when the data holds both Dragan and
+#'   Danijela); the names left as written are counted in a message;
+#' * `"ids"`: the names written under one Scopus author ID take the name most
+#'   of its papers use. The IDs are read from the column `author_ids` (a
+#'   Scopus CSV export read by [read_data()]) or from `ids`.
 #'
-#' The form kept is a spelled-out name before initials, then the one in
-#' most papers; with `"accents"` it is written without special characters.
+#' Of the forms that are one name, the one kept is a spelled-out name before
+#' initials, then the form in most papers, then the form with fewer capital
+#' letters, then the first in the alphabet; with `"accents"` it is written
+#' without special characters.
 #'
-#' The finders of `find` look for names that may be one person and merge
-#' nothing:
-#' * `"spelling"`: three-letter chunks in common (Jaccard, 0.7 or more);
-#' * `"word_order"`: the same words in another order, which finds compound
-#'   family names written two ways (`Buckingham Shum, Simon` and
-#'   `Shum, Simon Buckingham`);
-#' * `"fingerprint"`: the same letter pairs, which finds a stray space or
-#'   hyphen;
-#' * `"edit"`: 1 minus the Levenshtein distance over the longer length, 0.9
-#'   or more, on the names without accents and signs. A name is compared
-#'   with the names that start with the same two letters.
+#' The finders of `find` only look for pairs for the sheet; they merge
+#' nothing. `"spelling"` takes pairs whose three-letter chunks have a Jaccard
+#' similarity of at least 0.7, proposed by MinHash (Broder, 1997) so that all
+#' pairs are never compared. `"word_order"` takes the same words in another
+#' order, which finds a compound family name written two ways
+#' (`Buckingham Shum, Simon` and `Shum, Simon Buckingham`). `"fingerprint"`
+#' takes the same set of letter pairs, which finds a stray space or hyphen.
+#' `"edit"` takes an edit similarity of at least 0.9, \deqn{s = 1 -
+#' \frac{d(a, b)}{\max(|a|, |b|)},}{s = 1 - d(a, b) / max(|a|, |b|),} where
+#' \eqn{d} is the Levenshtein distance and \eqn{|a|} the number of
+#' characters, on the names in capitals without accents and signs; a name is
+#' compared only with the names that start with the same two letters, so a
+#' slip in the first two letters is not found.
 #'
-#' The sheet has one row per pair: `from` (the name in fewer papers; a name
-#' in initials before a spelled-out one), `to`, `kind` (the kinds and finders
-#' that found the pair; `combined` is several kinds at once, a hyphen and an
-#' accent), `similarity` (the edit similarity), `papers`, `papers_to`,
-#' `shared_coauthors` and an empty `merge`. Co-authors in common are the evidence that two names are one
-#' person, and the pairs with most of them come first; they are not proof.
-#' Short names are the weak point of every measure here (`Chen, Li` and
-#' `Chen, Xi`).
+#' The sheet has one row per pair. Co-authors in common are the evidence that
+#' two names are one person, and the pairs with most of them come first; they
+#' are not proof. Short names are the weak point of every measure here
+#' (`Chen, Li` and `Chen, Xi` are 0.86 alike).
 #'
 #' @param data A bibliography ([as_tidy()], [read_data()]) or a
-#'   bibliometrix data frame.
-#' @param include The kinds of difference merged without asking. Default
-#'   `"accents"`: a name written with and without its special characters is
-#'   one name, and it is written without them (`Gasevic`, not `Gašević`).
-#'   `"conservative"` merges capitals and spacing only and changes no
-#'   letter. Any of the kinds in the details, or `"all"` for every one.
-#' @param decisions `NULL` (the default), or the path of a new `.xlsx` or
-#'   `.csv` file: the pairs left to decide are written there. The data is
-#'   cleaned and returned all the same.
-#' @param find How pairs are looked for, for the sheet only. Default `"all"`:
-#'   every finder in the details. `"none"` leaves the kinds not included as
-#'   the only proposals.
-#' @param threshold How alike two values must be for the finders that
-#'   measure it, from 0 to 1. Default `NULL`: each measure's own, given in
-#'   the details. One number sets them all.
-#' @param min_papers Only values in at least this many papers go to the
-#'   sheet. Default 1.
-#' @param ids With `include = "ids"`, the Scopus CSV exports (paths or a data
-#'   frame) that hold `EID` and `Author(s) ID`, for data that has no
-#'   `author_ids` column. Default `NULL`.
-#' @param column The column of author names. Default `"authors"`.
-#' @param sep The separator of the values of a paper. Default `";"`.
+#'   bibliometrix data frame, one row per paper.
+#' @param include The kinds of difference merged without asking: one or
+#'   more of `"punctuation"`, `"hyphens"`, `"accents"`, `"initials"`,
+#'   `"ids"`, or `"conservative"` (capitals and spacing only, no letter
+#'   changed) or `"all"` (every kind, `"ids"` included, so the data must
+#'   hold Scopus author IDs). Default `"accents"`.
+#' @param decisions `NULL` (the default) writes no sheet. The path of a new
+#'   `.xlsx` or `.csv` file writes the pairs left to decide there; the data is
+#'   cleaned and returned all the same. An `.xlsx` sheet needs writexl.
+#' @param find The finders that look for pairs for the sheet: one or more of
+#'   `"spelling"`, `"word_order"`, `"fingerprint"` and `"edit"`, `"all"`
+#'   (the default) or `"none"` (the kinds not included are then the only
+#'   pairs). Read only with `decisions`.
+#' @param threshold How alike two values must be for `"spelling"` and
+#'   `"edit"`: one number above 0 and at most 1, which sets both. Default
+#'   `NULL`: 0.7 for `"spelling"`, 0.9 for `"edit"`.
+#' @param min_papers Only names in at least this many papers go to the sheet.
+#'   Default 1.
+#' @param ids With `include = "ids"`, for data that has no `author_ids`
+#'   column: the Scopus CSV exports that hold `EID` and `Author(s) ID`, as
+#'   paths or as a data frame. Default `NULL`.
+#' @param column The column of author names. Default `"authors"`; a
+#'   bibliometrix tag such as `"AU"` is read too.
+#' @param sep The separator of the names of a paper. Default `";"`.
 #'
-#' @return The bibliography, tidy, one row per paper, with the cleaned names
-#'   in `column` and the names as they were in `<column>_original`. Messages
-#'   count the written forms before and after and name what was treated as
-#'   one.
+#' @return A `data.frame`, the bibliography in tidy columns, one row per paper
+#'   and in the same order: `column` holds the cleaned names, joined by
+#'   `"<sep> "`, and `<column>_original` the names as they were (kept from an
+#'   earlier run when the data has it). A paper where nothing changes keeps
+#'   its cell exactly as written. Messages count the written forms before and
+#'   after, the papers changed, and name what was treated as one.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad argument, for a `decisions`
-#' file that exists, and for `include = "ids"` without Scopus author IDs.
+#'   The sheet written to `decisions` has one row per pair: `from` (the name
+#'   in fewer papers, or the name in initials), `to`, `kind` (the kinds and
+#'   finders that found the pair, `combined` for several kinds at once such as
+#'   a hyphen and an accent), `similarity` (the edit similarity, rounded to
+#'   three decimals), `papers` and `papers_to` (the papers under each name),
+#'   `shared_coauthors` (the co-authors the two names have in common) and
+#'   `merge`, empty, for `yes` or `no`.
+#'
+#'   Raises `scientometrics_bad_input` when `data` is not a data frame with
+#'   papers, when `column` is not in it, for an `include`, `find`,
+#'   `threshold`, `min_papers`, `column` or `sep` outside the values above,
+#'   for a `decisions` path that does not end in `.xlsx` or `.csv` or that
+#'   exists, for `ids` without `include = "ids"`, and for `include = "ids"`
+#'   (or `"all"`) on data without Scopus author IDs.
+#'
+#' @references
+#' Broder, A. Z. (1997). On the resemblance and containment of documents. In
+#' *Proceedings. Compression and Complexity of SEQUENCES 1997* (pp. 21-29).
+#' IEEE. \doi{10.1109/SEQUEN.1997.666900}
 #'
 #' @examples
 #' papers <- as_tidy(data.frame(
@@ -512,17 +536,23 @@
 #'               "Gašević, Dragan; Saqr, M."),
 #'   year = c(2021, 2022, 2023)
 #' ))
+#' # Five written forms, three names: Gašević and Gasevic are one, and so
+#' # are Saqr and SAQR.
 #' clean_authors(papers)
 #' clean_authors(papers, include = "conservative")
+#' clean_authors(papers, include = c("accents", "initials"))
 #'
-#' # The pairs left to decide go to a sheet; answer yes or no in its `merge`
-#' # column, then apply it. Unanswered rows change nothing.
+#' # The pairs left to decide go to a sheet. Answer yes or no in `merge`,
+#' # then apply the answers; a row left empty changes nothing.
 #' sheet <- tempfile(fileext = ".csv")
 #' cleaned <- clean_authors(papers, decisions = sheet)
-#' utils::read.csv(sheet)
-#' replace_data(cleaned, "authors", sheet)
-#' @seealso [replace_data()], [clean_keywords()], [clean_institutions()],
-#'   [clean_references()]
+#' pairs <- utils::read.csv(sheet)
+#' answered <- transform(pairs, merge = "yes")
+#' answered
+#' replace_data(cleaned, "authors", answered)
+#' @seealso [replace_data()] to apply the answers of the sheet;
+#'   [clean_keywords()], [clean_institutions()] and [clean_references()],
+#'   the other cleaners.
 #' @export
 clean_authors <- function(data, include = "accents", decisions = NULL, find = "all", threshold = NULL,
                           min_papers = 1, ids = NULL, column = "authors", sep = ";") {
@@ -578,73 +608,123 @@ clean_authors <- function(data, include = "accents", decisions = NULL, find = "a
   do.call(rbind, c(by_kind, list(together, data.frame(a = integer(), b = integer(), source = character()))))
 }
 
-#' Clean keywords
+#' Give each keyword one written form
 #'
-#' @description
-#' Gives each keyword one written form. By default only what carries no
-#' meaning is merged: capitals and spacing. Every other way two keywords can
-#' differ is a kind that is merged only when it is named in `include`, and is
-#' otherwise proposed: with `decisions`, the pairs that may be one keyword
-#' are written to a sheet for a person to answer, and [replace_data()]
+#' `clean_keywords()` rewrites the keywords of every paper so that one keyword
+#' is written one way, and keeps the keywords as they were beside them. It
+#' answers the question every count of keywords depends on: which written
+#' forms are one keyword? By default only what carries no meaning is merged:
+#' capitals and spacing, and every keyword is written in capitals. Every other
+#' way two keywords can differ is a kind that is merged only when named in
+#' `include`. With `decisions`, the pairs that may be one keyword and were not
+#' merged are written to a sheet for a person to answer; [replace_data()]
 #' applies the answers.
 #'
-#' @details
-#' The kinds of `include`: `"punctuation"` (`E-LEARNING.` and `E-LEARNING`),
-#' `"hyphens"` (`CHAT-BOT`, `CHAT BOT`, `CHATBOT`), `"accents"`, `"plurals"`
-#' (`MOOCS` and `MOOC`) and `"brackets"` (`MOOC (MASSIVE OPEN ONLINE COURSE)`).
-#' The form kept is the one in most papers.
+#' The kinds of `include` are `"punctuation"` (`E-LEARNING.` and
+#' `E-LEARNING`; a leading `#`, quotes and other signs), `"hyphens"`
+#' (`CHAT-BOT`, `CHAT BOT`, `CHATBOT`), `"accents"` (`NAIVE` and `NAÏVE`),
+#' `"plurals"` (`MOOCS` and `MOOC`; `CASE STUDIES` and `CASE STUDY`) and
+#' `"brackets"` (a plural marker as in `VOICE ASSISTANT(S)`, or an acronym in
+#' brackets as in `NATURAL LANGUAGE PROCESSING (NLP)`, is dropped). Of the
+#' forms that are one keyword, the one kept is a `NEW` term of `replace` when
+#' one is among them, then the form in most papers, then the shorter, then the
+#' first in the alphabet. The order of the words is never changed.
 #'
-#' The finders of `find` look for keywords that may be one and merge
-#' nothing: `"spelling"` (three-letter chunks in common, Jaccard 0.7 or
-#' more), `"word_order"` (`PSYCHOLOGY, CLINICAL`), `"fingerprint"` (the same
-#' letter pairs), `"stem"` (the words share their stems; needs SnowballC),
-#' `"acronym"` (`NLP` and `NATURAL LANGUAGE PROCESSING`) and `"edit"` (edit
-#' similarity 0.9 or more, among keywords that start with the same two
-#' letters). Spelled alike is not the same concept (`JUSTICE`, `INJUSTICE`),
-#' which is why these are never merged without an answer.
-#'
-#' The sheet has one row per pair: `from` (the keyword in fewer papers),
-#' `to`, `kind`, `similarity` (the edit similarity), `papers`, `papers_to`
-#' and an empty `merge`.
+#' The finders of `find` only look for pairs for the sheet; they merge
+#' nothing. `"spelling"` takes pairs whose three-letter chunks have a Jaccard
+#' similarity of at least 0.7, proposed by MinHash (Broder, 1997);
+#' `"word_order"` the same words in another order (`PSYCHOLOGY, CLINICAL`);
+#' `"fingerprint"` the same set of letter pairs; `"stem"` words with the same
+#' stems, by the Snowball English stemmer, a revision of Porter's (Porter,
+#' 1980), which needs SnowballC; `"acronym"` a keyword whose letters are the
+#' initials of another (`NLP` and `NATURAL LANGUAGE PROCESSING`); and `"edit"`
+#' an edit similarity of at least 0.9 (1 minus the Levenshtein distance over
+#' the longer length), among keywords that start with the same two letters.
+#' Spelled alike is not the same concept (`JUSTICE` and `INJUSTICE`), which is
+#' why a pair is never merged without an answer.
 #'
 #' @inheritParams clean_authors
+#' @param find The finders that look for pairs for the sheet: one or more of
+#'   `"spelling"`, `"word_order"`, `"fingerprint"`, `"stem"`, `"acronym"` and
+#'   `"edit"`, `"all"` (the default) or `"none"` (the kinds not included are
+#'   then the only pairs). Read only with `decisions`.
+#' @param include The kinds of difference merged without asking: one or more
+#'   of `"punctuation"`, `"hyphens"`, `"accents"`, `"plurals"` and
+#'   `"brackets"`, or `"all"` for every one. Default `"conservative"`:
+#'   capitals and spacing only.
 #' @param min_papers Only keywords in at least this many papers go to the
-#'   sheet. Default 5.
+#'   sheet. Default 5. It changes nothing in the data.
 #' @param columns The keyword columns, cleaned together so that they agree on
-#'   every spelling. Default `"keywords"`.
+#'   every spelling. Default `"keywords"`; bibliometrix tags such as `"DE"`
+#'   and `"ID"` are read too.
 #' @param replace A table of replacements applied before anything else: a
-#'   data frame with the columns `OLD` and `NEW`, a file holding one, or a
-#'   list of them. Default `NULL`.
-#' @param remove Keywords to take out after the cleaning: the search terms
-#'   of the study (`learning analytics` in a study of learning analytics) or
-#'   words too general to say anything. A character vector, or a data frame
-#'   or file whose first column holds them. Only a whole keyword is removed,
-#'   never part of one (`learning` leaves `machine learning`); capitals and
-#'   spacing are overlooked. A message counts what was removed and names the
-#'   values the data does not hold. Default `NULL`: nothing.
+#'   data frame with the columns `OLD` and `NEW`, the path of a `.csv`,
+#'   `.xlsx` or `.xls` file holding one, an [ask_ai()] result or a
+#'   [review_sheet()] file (its accepted pairs are applied), or a list of
+#'   them, applied in order so that a later table corrects an earlier one.
+#'   Default `NULL`: none.
+#' @param remove Keywords to take out after the cleaning: the search terms of
+#'   the study (`learning analytics` in a study of learning analytics) or
+#'   words too general to say anything. A character vector, or a data frame,
+#'   `.csv` or `.xlsx` file whose first column holds them. Only a whole
+#'   keyword is removed, never part of one (`learning` leaves
+#'   `machine learning`); capitals and spacing are overlooked, and a paper
+#'   left with no keyword gets `NA`. A message counts what was removed and
+#'   names the values the data does not hold. Default `NULL`: nothing.
 #'
-#' @return The bibliography, tidy, one row per paper, with the cleaned
-#'   keywords in `columns` and the keywords as they were in
-#'   `<column>_original`. Messages count the written forms before and after
-#'   and name what was treated as one.
+#' @return A `data.frame`, the bibliography in tidy columns, one row per
+#'   paper and in the same order: each column of `columns` holds the cleaned
+#'   keywords in capitals, joined by `"; "`, each keyword once per paper, and
+#'   `<column>_original` the keywords as they were (kept from an earlier run
+#'   when the data has it). A paper where nothing changes keeps its cell
+#'   exactly as written. Messages count the written forms and the keywords
+#'   they became, the papers changed, and name what was treated as one.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad argument and for a `decisions`
-#' file that exists.
+#'   The sheet written to `decisions` has one row per pair: `from` (the
+#'   keyword in fewer papers), `to`, `kind` (the kinds and finders that found
+#'   the pair, `combined` for several kinds at once), `similarity` (the edit
+#'   similarity, rounded to three decimals), `papers` and `papers_to` (the
+#'   papers under each keyword) and `merge`, empty, for `yes` or `no`. The
+#'   pairs most alike come first.
+#'
+#'   Raises `scientometrics_bad_input` when `data` is not a data frame, when a
+#'   column of `columns` is not in it or holds no text, for an `include`,
+#'   `find`, `threshold` or `min_papers` outside the values above, for a
+#'   `replace` table without `OLD` and `NEW` or a `replace` file that does
+#'   not exist, for a `remove` that holds no value, and for a `decisions`
+#'   path that does not end in `.xlsx` or `.csv` or that exists. Raises
+#'   `scientometrics_missing_package` for an `.xlsx` file without readxl or
+#'   writexl. Warns `scientometrics_replace_conflict` when two rows of
+#'   `replace` give one keyword two new forms (the later row wins).
+#'
+#' @references
+#' Broder, A. Z. (1997). On the resemblance and containment of documents. In
+#' *Proceedings. Compression and Complexity of SEQUENCES 1997* (pp. 21-29).
+#' IEEE. \doi{10.1109/SEQUEN.1997.666900}
+#'
+#' Porter, M. F. (1980). An algorithm for suffix stripping. *Program, 14*(3),
+#' 130-137. \doi{10.1108/eb046814}
 #'
 #' @examples
 #' papers <- as_tidy(data.frame(
-#'   keywords = c("MOOC; Chat-bots", "moocs; Chatbot", "MOOC", "Moocs; chatbot"),
+#'   keywords = c("MOOC; Chat-bots; Learning analytics", "moocs; Chatbot", "MOOC; NLP",
+#'                "Moocs; chatbot; natural language processing"),
 #'   year = 2020:2023
 #' ))
+#' # Nine written forms, seven keywords: only capitals are set aside.
 #' clean_keywords(papers)
 #' clean_keywords(papers, include = c("plurals", "hyphens"))
+#' clean_keywords(papers, replace = data.frame(OLD = "NLP", NEW = "NATURAL LANGUAGE PROCESSING"))
+#' clean_keywords(papers, remove = "learning analytics")
 #'
+#' # The pairs left to decide, for a person to answer.
 #' sheet <- tempfile(fileext = ".csv")
 #' cleaned <- clean_keywords(papers, decisions = sheet, min_papers = 1)
 #' utils::read.csv(sheet)
-#' @seealso [replace_data()], [clean_authors()], [clean_institutions()],
-#'   [clean_references()]
+#' @seealso [replace_data()] to apply the answers of the sheet;
+#'   [suggest_merges()] for pairs judged by a language model;
+#'   [extract_keywords()]; [clean_authors()], [clean_institutions()] and
+#'   [clean_references()], the other cleaners.
 #' @export
 clean_keywords <- function(data, include = "conservative", decisions = NULL, find = "all", threshold = NULL,
                            min_papers = 5, columns = "keywords", replace = NULL, remove = NULL) {
@@ -677,65 +757,115 @@ clean_keywords <- function(data, include = "conservative", decisions = NULL, fin
 
 .in_finders <- c("spelling", "word_order", "fingerprint", "stem", "edit")
 
-#' Clean institution names
+#' Read the institutions of each paper from its addresses and give each one name
 #'
-#' @description
-#' Reads the institution of each address and gives each institution one
-#' written name, in `institutions`. By default only what carries no meaning
-#' is merged: capitals and spacing, and a leading "The" when both forms are
-#' written from one country. Every other difference is a kind that is merged
-#' only when named in `include`, and is otherwise proposed: with `decisions`,
-#' the pairs that may be one institution are written to a sheet for a person
-#' to answer, and [replace_data()] applies the answers.
+#' `clean_institutions()` reads the institution of every address of a paper
+#' and writes the institutions of the paper, one name each, to the column
+#' `institutions`. It answers the question a count of institutions depends
+#' on: which part of an address names the institution, and which written
+#' names are one institution? By default only what carries no meaning is
+#' merged: capitals and spacing, and a leading "The" when the forms with and
+#' without it are both written from one country. Every other difference is a
+#' kind that is merged only when named in `include`. With `decisions`, the
+#' pairs that may be one institution and were not merged are written to a
+#' sheet for a person to answer; [replace_data()] applies the answers.
 #'
-#' @details
-#' The institution of an address is its first part, as written, unless that
-#' part is only a place, a unit or a title. The kinds of `include`:
-#' `"punctuation"`, `"hyphens"`, `"accents"`, `"plurals"`, `"brackets"`, as
-#' for [clean_keywords()], and `"units"`, which also sets aside a first part
-#' that no word marks as an institution.
+#' The institution of an address is its first part of the strongest kind, in
+#' capitals: a university, then a college, academy or hospital, then an
+#' institute or another organisation; with none of these, its first part
+#' longer than three letters. A part that is only a unit, a title, a place or
+#' a bare word gives no institution (`Department of Medicine, Springfield,
+#' United States`), and is counted in a message. [list_institutions()] shows
+#' what each address became and why. The kinds of `include` are those of
+#' [clean_keywords()] (`"punctuation"`, `"hyphens"`, `"accents"`,
+#' `"plurals"`, `"brackets"`) and `"units"`, which keeps the parts the default
+#' leaves out. Of the forms that are one name, the one in most papers is kept.
+#' The finders of `find` are those of [clean_keywords()] but `"acronym"`, and
+#' merge nothing; a leading "The" not joined by the country rule is proposed
+#' as the kind `article`. One name written from two countries is often two
+#' institutions, which is why the sheet gives the countries of each name.
 #'
-#' The finders of `find` merge nothing: `"spelling"`, `"word_order"`,
-#' `"fingerprint"`, `"stem"` and `"edit"`, as for [clean_keywords()]. A
-#' leading "The" not joined by the country rule is proposed as the kind
-#' `article`.
-#'
-#' The sheet has one row per pair: `from` (the name in fewer papers), `to`,
-#' `kind`, `similarity`, `papers`, `papers_to`, `countries` and
-#' `countries_to` (the countries that end the addresses each name is written
-#' in) and an empty `merge`. One name in two countries is often two
-#' institutions.
+#' With `openalex = TRUE`, OpenAlex (Priem et al., 2022) is asked which
+#' institutions each paper with a DOI has. Its names are used where it
+#' identifies the institutions, and its answers are kept in a cache folder
+#' under [tools::R_user_dir()], so a second run asks nothing again.
 #'
 #' @inheritParams clean_keywords
+#' @param include The kinds of difference merged without asking: one or more
+#'   of `"punctuation"`, `"hyphens"`, `"accents"`, `"plurals"`, `"brackets"`
+#'   and `"units"`, or `"all"` for every one. Default `"conservative"`:
+#'   capitals, spacing and the leading "The" rule only.
+#' @param find The finders that look for pairs for the sheet: one or more of
+#'   `"spelling"`, `"word_order"`, `"fingerprint"`, `"stem"` and `"edit"`,
+#'   `"all"` (the default) or `"none"`. Read only with `decisions`.
 #' @param min_papers Only names in at least this many papers go to the
-#'   sheet. Default 1.
-#' @param affiliations The column of addresses. Default `"addresses"`.
-#' @param openalex `TRUE` asks OpenAlex which institutions each paper with a
-#'   DOI has, and uses its names where it identifies them. Default `FALSE`:
-#'   nothing leaves the computer.
+#'   sheet. Default 1. It changes nothing in the data.
+#' @param affiliations The column of addresses, `;` between the addresses of
+#'   a paper. Default `"addresses"`; the bibliometrix tag `"C1"` is read too.
+#'   A Web of Science list of authors in square brackets before an address
+#'   is dropped.
+#' @param replace A table of replacements for the names read from the
+#'   addresses, as in [clean_keywords()]: a data frame with the columns `OLD`
+#'   and `NEW`, or the path of a `.csv`, `.xlsx` or `.xls` file holding one.
+#'   It never renames an institution OpenAlex identified. Default `NULL`.
+#' @param openalex `TRUE` asks OpenAlex, which needs httr2 and the column
+#'   `doi`. Default `FALSE`: nothing leaves the computer.
 #' @param mailto With `openalex = TRUE`, an e-mail address for OpenAlex's
-#'   polite pool. Default `NULL`.
+#'   polite pool, sent only to OpenAlex. Default `NULL`: none.
 #'
-#' @return The bibliography, tidy, one row per paper, with the institutions
-#'   in `institutions` and what was there before in `institutions_original`.
-#'   Messages count where the names came from and name what was treated as
-#'   one.
+#' @return A `data.frame`, the bibliography in tidy columns, one row per
+#'   paper and in the same order, with two columns added or replaced:
+#'   `institutions` (the institutions of the paper in the order of its
+#'   addresses, each once, joined by `"; "`; `NA` for a paper without one)
+#'   and `institutions_id` (the OpenAlex ID of each of them in the same
+#'   order, the text `NA` for one OpenAlex did not identify). When the data
+#'   already has `institutions`, it is kept in `institutions_original`.
+#'   Messages count the institutions, where the names came from, the names
+#'   joined by the "The" rule and the addresses left out.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad argument and for a `decisions`
-#' file that exists.
+#'   The sheet written to `decisions` has one row per pair: `from` (the name
+#'   in fewer papers), `to`, `kind`, `similarity` (the edit similarity,
+#'   rounded to three decimals), `papers`, `papers_to`, `countries` and
+#'   `countries_to` (the countries that end the addresses each name is
+#'   written in, `"; "` between them) and `merge`, empty, for `yes` or `no`.
+#'
+#'   Raises `scientometrics_bad_input` when `data` is not a data frame with
+#'   papers, when `affiliations` is not in it or holds no text, for an
+#'   `include`, `find`, `threshold`, `min_papers`, `openalex` or `mailto`
+#'   outside the values above, for `openalex = TRUE` without a `doi` column,
+#'   for a bad `replace`, and for a `decisions` path that does not end in
+#'   `.xlsx` or `.csv` or that exists. Raises `scientometrics_missing_package`
+#'   for `openalex = TRUE` without httr2 and for an `.xlsx` file without
+#'   readxl or writexl. Warns `scientometrics_openalex_failed` when OpenAlex
+#'   requests fail; those papers take their institutions from their addresses
+#'   and are asked again on the next run.
+#'
+#' @references
+#' Priem, J., Piwowar, H., & Orr, R. (2022). *OpenAlex: A fully-open index of
+#' scholarly works, authors, venues, institutions, and concepts* (arXiv
+#' 2205.01833). arXiv. \doi{10.48550/arXiv.2205.01833}
 #'
 #' @examples
 #' papers <- as_tidy(data.frame(
-#'   addresses = c("University of Eastern Finland, Joensuu, Finland",
-#'                 "UNIVERSITY OF EASTERN FINLAND, Joensuu, Finland; Univ. of Oulu, Oulu, Finland",
+#'   addresses = c("Department of Computing, University of Turku, Turku, Finland",
+#'                 "UNIVERSITY OF TURKU, Turku, Finland; Universty of Oulu, Oulu, Finland",
+#'                 "The University of Oulu, Oulu, Finland",
 #'                 "University of Oulu, Oulu, Finland"),
-#'   year = 2021:2023
+#'   year = 2020:2023
 #' ))
+#' # The department is set aside, capitals and the leading "The" are one name.
 #' cleaned <- clean_institutions(papers)
 #' to_long(cleaned, what = "institutions")
-#' @seealso [replace_data()], [list_institutions()], [clean_authors()],
-#'   [clean_keywords()], [clean_references()]
+#'
+#' # The typo in "Universty" is left for a person to decide.
+#' sheet <- tempfile(fileext = ".csv")
+#' cleaned <- clean_institutions(papers, decisions = sheet)
+#' utils::read.csv(sheet)
+#' @seealso [list_institutions()] for what each address became;
+#'   [replace_data()] to apply the answers of the sheet;
+#'   [institutions_merge()] for sheets in the earlier format;
+#'   [clean_authors()], [clean_keywords()] and [clean_references()], the
+#'   other cleaners.
 #' @export
 clean_institutions <- function(data, include = "conservative", decisions = NULL, find = "all", threshold = NULL,
                                min_papers = 1, affiliations = "addresses", replace = NULL, openalex = FALSE,
@@ -767,59 +897,78 @@ clean_institutions <- function(data, include = "conservative", decisions = NULL,
 
 .rf_kinds <- c("doi", "title", "page")
 
-#' Clean cited references
+#' Give each cited work one written form
 #'
-#' @description
-#' Gives each cited work one written form, so that it is one line of a
-#' ranking and one node of a co-citation network. By default only what
-#' carries no meaning is merged: capitals and spacing. Every other sign that
-#' two references are one work is a kind that is merged only when named in
-#' `include`, and is otherwise proposed: with `decisions`, the pairs that
-#' may be one work are written to a sheet for a person to answer, and
-#' [replace_data()] applies the answers.
+#' `clean_references()` rewrites the cited references of every paper so that
+#' one work is written one way, and keeps the references as they were beside
+#' them. A work cited in many spellings (an abbreviated journal, a missing
+#' issue, a typo in the title) is otherwise many lines of a ranking and many
+#' nodes of a co-citation network. By default only what carries no meaning is
+#' merged: capitals and spacing. Every other sign that two references are one
+#' work is a kind that is merged only when named in `include`. With
+#' `decisions`, the pairs that may be one work and were not merged are written
+#' to a sheet for a person to answer; [replace_data()] applies the answers.
 #'
-#' @details
-#' The kinds of `include`:
+#' A reference is read as Scopus, Web of Science and bibliometrix write it:
+#' the authors first, then title, source and numbers, with the year; a title
+#' that holds the separator is put back together. The rules follow the
+#' literature on citation matching (Olensky et al., 2016; Thor et al., 2016):
+#' a merge needs evidence that identifies a work, and two pages that are both
+#' written and differ keep two references apart under every rule but the DOI.
+#' The kinds of `include` are:
 #' * `"doi"`: the same DOI. A book and its chapters can share one;
-#' * `"title"`: the same first author, year and start of the title, unless
-#'   two pages are written and differ;
-#' * `"page"`: the same first author, year and first page, with texts at
-#'   least 0.7 alike.
+#' * `"title"`: the same family name of the first author, the same year and
+#'   the same first 40 characters of the text after the authors;
+#' * `"page"`: the same first author and year, the same first page, and texts
+#'   at least 0.7 alike (or `threshold`, when that is lower).
 #'
-#' The form kept is the spelling most papers use.
+#' Of the spellings that are one work, the one kept is the spelling most
+#' papers use, then the longest.
 #'
-#' The one finder of `find` is `"edit"`: for one first author and year, texts
-#' at least `threshold` alike (1 minus the Levenshtein distance over the
-#' longer length, on the text after the authors; 0.75 unless set). It merges
-#' nothing. In a check of 330 such pairs against Crossref, the pairs 0.9 or
-#' more alike were all one work, and of those between 0.75 and 0.9, 95 in
-#' 100.
-#'
-#' The sheet has one row per pair: `from` (the reference in fewer papers),
-#' `to`, `kind`, `similarity`, `papers`, `papers_to`, `pages` (`same`,
-#' `differ` or `unknown`: two pages that differ may be two works) and an
-#' empty `merge`.
-#'
-#' A reference is read as Scopus and bibliometrix write it: the authors
-#' first, each as family name and initials, then title, source and numbers,
-#' with the year in brackets. A title that holds a `;` is put back together.
+#' The one finder of `find` is `"edit"`, which merges nothing. For one first
+#' author and year, it takes two references whose first 90 characters after
+#' the authors have an edit similarity (1 minus the Levenshtein distance over
+#' the longer length) of at least `threshold`, 0.75 unless set. In a check of
+#' 330 such pairs against Crossref, the pairs 0.9 or more alike were all one
+#' work, and of those between 0.75 and 0.9, 95 in 100.
 #'
 #' @inheritParams clean_authors
+#' @param include The kinds of evidence merged without asking: one or more of
+#'   `"doi"`, `"title"` and `"page"`, or `"all"` for every one. Default
+#'   `"conservative"`: capitals and spacing only.
+#' @param find `"all"` (the default) or `"edit"` looks for similar references
+#'   for the sheet; `"none"` leaves the kinds not included as the only pairs.
+#'   Read only with `decisions`.
+#' @param threshold How alike two references must be for `"edit"`: one number
+#'   above 0 and at most 1. Default `NULL`: 0.75.
 #' @param min_papers Only references cited by at least this many papers go
-#'   to the sheet. Default 1.
+#'   to the sheet. Default 1. It changes nothing in the data.
+#' @param sep The separator of the references of a paper. Default `";"`.
 #' @param block_limit The largest number of spellings by one first author and
-#'   year that are compared with each other. Default 500; larger groups are
-#'   counted in a message.
+#'   year that are compared with each other, a whole number of at least 2.
+#'   Default 500; larger groups are not compared, and are counted in a
+#'   message.
 #'
-#' @return The bibliography, tidy, one row per paper: `references` holds the
-#'   cleaned references and `references_original` the references as they
-#'   were. A message counts the spellings before and after and the merges by
-#'   kind.
+#' @return A `data.frame`, the bibliography in tidy columns, one row per
+#'   paper and in the same order: `references` holds the cleaned references,
+#'   each work once per paper, joined by `"<sep> "`, and `references_original`
+#'   the references as they were (kept from an earlier run when the data has
+#'   it). A message counts the spellings, the works they became and the pairs
+#'   joined by each rule.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad argument, for a `decisions`
-#' file that exists, and when there is no `references` column or it is
-#' empty.
+#'   The sheet written to `decisions` has one row per pair: `from` (the
+#'   reference cited by fewer papers), `to`, `kind` (the kinds and the finder
+#'   that found the pair), `similarity` (the edit similarity of the first 90
+#'   characters after the authors, rounded to three decimals), `papers`,
+#'   `papers_to`, `pages` (`same`, `differ` or `unknown`; two pages that
+#'   differ may be two works) and `merge`, empty, for `yes` or `no`. Each side
+#'   is the form the cleaned data holds.
+#'
+#'   Raises `scientometrics_bad_input` when `data` is not a data frame with
+#'   papers, when it has no `references` column or no reference in it, for an
+#'   `include`, `find`, `threshold`, `min_papers`, `sep` or `block_limit`
+#'   outside the values above, and for a `decisions` path that does not end
+#'   in `.xlsx` or `.csv` or that exists.
 #'
 #' @references
 #' Olensky, M., Schmidt, M., & van Eck, N. J. (2016). Evaluation of the
@@ -833,18 +982,29 @@ clean_institutions <- function(data, include = "conservative", decisions = NULL,
 #' Informetrics, 10*(2), 503-515. \doi{10.1016/j.joi.2016.02.005}
 #'
 #' @examples
-#' papers <- data.frame(
-#'   CR = c(paste("SAQR M., LOPEZ-PERNAS S., THE LONGITUDINAL TRAJECTORIES OF ONLINE ENGAGEMENT,",
-#'                "COMPUTERS & EDUCATION, 175, (2021)"),
-#'          paste("SAQR M., LOPEZ-PERNAS S., THE LONGITUDINAL TRAJECTORIES OF ONLINE ENGAGEMENT,",
-#'                "COMPUT. EDUC., 175, (2021); TEDRE M., COMPUTING EDUCATION, ACM, PP. 1-9, (2020)")),
-#'   PY = c(2022, 2023)
-#' )
+#' papers <- as_tidy(data.frame(
+#'   references = c(
+#'     paste("SAQR M., LOPEZ-PERNAS S., THE LONGITUDINAL TRAJECTORIES OF ONLINE ENGAGEMENT,",
+#'           "COMPUTERS & EDUCATION, 175, (2021);",
+#'           "TEDRE M., COMPUTING EDUCATION, ACM, PP. 1-9, (2020)"),
+#'     paste("SAQR M., LOPEZ-PERNAS S., THE LONGITUDINAL TRAJECTORIES OF ONLINE ENGAGEMENT,",
+#'           "COMPUT. EDUC., 175, (2021); Tedre M., Computing education, ACM, pp. 1-9, (2020)")),
+#'   year = c(2022, 2023)
+#' ))
+#' # Four spellings, three works: the two of Tedre differ only by capitals.
 #' clean_references(papers)
+#'
+#' # By first author, year and title, the two of Saqr are one work too.
 #' cleaned <- clean_references(papers, include = "title")
 #' to_long(cleaned, what = "references")
-#' @seealso [replace_data()], [list_references()], [clean_authors()],
-#'   [clean_keywords()], [clean_institutions()]
+#'
+#' # Or the pair is left for a person to decide.
+#' sheet <- tempfile(fileext = ".csv")
+#' cleaned <- clean_references(papers, decisions = sheet)
+#' utils::read.csv(sheet)
+#' @seealso [list_references()] for the references with their counts;
+#'   [replace_data()] to apply the answers of the sheet; [clean_authors()],
+#'   [clean_keywords()] and [clean_institutions()], the other cleaners.
 #' @export
 clean_references <- function(data, include = "conservative", decisions = NULL, find = "all", threshold = NULL,
                              min_papers = 1, sep = ";", block_limit = 500) {

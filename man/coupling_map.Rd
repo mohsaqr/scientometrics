@@ -2,7 +2,7 @@
 % Please edit documentation in R/fields.R
 \name{coupling_map}
 \alias{coupling_map}
-\title{The coupling map: clusters of documents placed by centrality and impact}
+\title{Cluster coupled documents and place the clusters by centrality and impact}
 \usage{
 coupling_map(
   data,
@@ -29,20 +29,24 @@ coupling_map(
 )
 }
 \arguments{
-\item{data}{A bibliometrix data frame, one row per paper.}
+\item{data}{A bibliography, one row per paper: a data frame with the tidy
+columns of \code{\link[=as_tidy]{as_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
+a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
+one paper share a cell, separated by \code{sep}.}
 
 \item{analysis}{What is coupled: \code{"documents"} (default), \code{"authors"} or
-\code{"sources"}.}
+\code{"sources"}. Authors need \code{AU}, sources \code{SO}.}
 
 \item{field}{What two documents share: \code{"references"} (default),
 \code{"keywords"} or \code{"keywords_plus"}. Authors and sources are coupled by
 references only.}
 
 \item{n}{How many entries of the network are kept, those with most links
-first. Default 500, as in bibliometrix.}
+first: a whole number of 1 or more. Default 500, as in bibliometrix.}
 
 \item{minfreq}{The smallest cluster drawn, in members per thousand
-papers of \code{data}, as bibliometrix's \code{minfreq}. Default 5.}
+papers of \code{data}, as bibliometrix's \code{minfreq}: one number, 0 or more.
+Default 5. 0 draws every cluster.}
 
 \item{impact}{\code{"global"} (default: the citations \code{TC}) or \code{"local"} (the
 citations from the other papers of the data).}
@@ -55,26 +59,30 @@ bibliometrix; 0 counts every member.}
 (default), \code{"louvain"}, \code{"leiden"}, \code{"fast_greedy"},
 \code{"leading_eigen"}, \code{"infomap"} or \code{"edge_betweenness"}.}
 
-\item{resolution}{The resolution of louvain and leiden. Default \code{NULL}:
-bibliometrix's, 1 for louvain and 0.75 for leiden.}
+\item{resolution}{The resolution of louvain and leiden, one positive
+number. Default \code{NULL}: bibliometrix's, 1 for louvain and 0.75 for
+leiden.}
 
-\item{seed}{The first seed of the random numbers. Default 123, as in
-bibliometrix. The random state of the session is put back after.}
+\item{seed}{The first seed of the random numbers, a whole number.
+Default 123, as in bibliometrix. The random state of the session is put
+back after.}
 
-\item{runs}{How many seeds a random algorithm is run from. Default 10.}
+\item{runs}{How many seeds a random algorithm is run from, a whole number
+of 1 or more. Default 10.}
 
 \item{label_field}{The keywords that label a cluster: \code{"keywords"}
 (default), \code{"keywords_plus"}, or \code{NULL} to label it by its member of
 highest impact.}
 
-\item{n_labels}{How many keywords label a cluster. Default 3.}
+\item{n_labels}{How many keywords label a cluster, a whole number of 1 or
+more. Default 3.}
 
 \item{counting, similarity, threshold, min_occur}{Arguments of the bibnets
 builder, under its names and with its defaults: how a reference
 counts, how a link is put in proportion to its two ends, the smallest
 weight kept, and the fewest papers a reference is kept with.}
 
-\item{sep}{The separator inside a field. Default \code{";"}.}
+\item{sep}{The separator between the values of one cell. Default \code{";"}.}
 
 \item{span}{The years to describe: the first and the last, such as
 \code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
@@ -90,26 +98,43 @@ holds them. Default \code{NULL}: nothing.}
 \code{deduplicate} or \code{strip_quotes}.}
 }
 \value{
-A \code{scientometrics_result}, a list of three data frames.
-\code{x$coupling_clusters}, one row per cluster in the order of their
-numbers: \code{cluster}, \code{label}, \code{size} (members), \code{centrality}, \code{impact},
-\code{rank_centrality}, \code{rank_impact} (their ranks among all clusters, ties
-averaged) and \code{shown} (drawn on the map). \code{x$documents} (or
-\code{x$authors}, \code{x$sources}), one row per entry of the network, by
-cluster: \code{name} (the paper's \code{SR}, the author, the source), \code{cluster},
-\code{pagerank}, \code{papers} (of the entry), \code{citations} (\code{TC}, or the local
-citations; for an author or a source their mean) and \code{impact} (the
-normalised score; \code{NA} without a year or a count). \code{x$stability}, one
-row per run of the algorithm: \code{run}, \code{seed}, \code{clusters}, \code{modularity},
-\code{nmi} and \code{adjusted_rand} (the agreement of the run with the kept
-partition, 1 for the same) and \code{kept}.
+A \code{scientometrics_result} with three tables.
+\code{get_results(x, "coupling_clusters")} (also \code{as.data.frame(x)}), one
+row per cluster in the order of their numbers: \code{cluster}, \code{label},
+\code{size} (members), \code{centrality}, \code{impact}, \code{rank_centrality},
+\code{rank_impact} (their ranks among all clusters, ties averaged) and
+\code{shown} (drawn on the map). \code{get_results(x, "documents")} (or
+\code{"authors"}, \code{"sources"}), one row per entry of the network, by
+cluster and then most PageRank first: \code{name} (the paper's \code{SR}, the
+author, the source), \code{cluster}, \code{pagerank}, \code{papers} (of the entry),
+\code{citations} (\code{TC}, or the local citations; for an author or a source
+their mean) and \code{impact} (the normalised score; \code{NA} without a year or
+a count). \code{get_results(x, "stability")}, one row per run of the
+algorithm: \code{run}, \code{seed}, \code{clusters}, \code{modularity}, \code{nmi} and
+\code{adjusted_rand} (the agreement of the run with the kept partition, 1
+for the same) and \code{kept}. The numbers of the clusters follow igraph's
+and can change with the order of the rows; when \code{n} keeps every entry,
+the clusters, their members and their measures do not.
+
+Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{n}, \code{minfreq},
+\code{impact_floor}, \code{resolution}, \code{seed}, \code{runs}, \code{label_field},
+\code{n_labels}, \code{sep} or \code{span}, authors or sources coupled by keywords, a
+missing column, or a network without links; and
+\code{scientometrics_missing_package} without bibnets or igraph. A value of
+\code{analysis}, \code{field}, \code{impact} or \code{cluster} outside its list is refused
+by \code{\link[=match.arg]{match.arg()}}, with an error of base R's class. An argument bibnets
+refuses is refused by bibnets. With \code{impact = "local"}, warns
+\code{scientometrics_no_local_citations} when no paper is cited by another
+of the data.
 }
 \description{
-Groups the documents (or the authors, or the sources) that cite the same
-references, and places each group on a map by how central it is in the
-coupling network and by how much it is cited. It is bibliometrix's
-\code{couplingMap()} (Aria and Cuccurullo, 2017; Aria, Misuraca and Spano,
-2020) on a network built by bibnets.
+\code{coupling_map()} groups the documents (or the authors, or the sources)
+that cite the same references, and places each group on a map by how
+central it is in the coupling network and by how much it is cited. It
+answers which bodies of work a field holds, and which of them are both
+central and cited. It is bibliometrix's \code{couplingMap()} (Aria &
+Cuccurullo, 2017; Aria, Misuraca & Spano, 2020) on a network built by
+bibnets.
 }
 \details{
 Two documents are coupled when they cite the same reference (Kessler,
@@ -133,18 +158,21 @@ network weighted by \code{weight} (\code{cluster}, as in bibliometrix's
 \code{networkPlot()}). An algorithm that draws random numbers (louvain,
 leiden, leading_eigen, infomap) is run \code{runs} times from the seeds
 \code{seed}, \code{seed + 1}, ..., and the partition with the highest modularity is
-kept, as bibliometrix does for louvain and leiden; \code{x$stability} says how
-far the runs agree. The others run once. bibliometrix also computes a
+kept, as bibliometrix does for louvain and leiden; the table \code{stability}
+says how far the runs agree. The others run once. bibliometrix also computes a
 Salton-normalised copy of the network and \code{community.repulsion}, which
 only place the nodes of its network drawing; the map does not use them,
 so they are not arguments here. \code{similarity = "none"} gives the network
 bibliometrix clusters.
 
 The centrality of a cluster is 100 times the mean PageRank of its
-members in the weighted network. Its impact is the mean normalised
+members in the weighted network, \eqn{100 \bar{PR}_k}{100 mean(PR)}; as
+PageRank adds to 1 over the network, the sizes of the clusters times
+their centralities add to 100. Its impact is the mean normalised
 citation score of its members: a paper's citations over the mean of the
-papers of its year in the data (Waltman, van Eck, van Leeuwen, Visser and
-van Raan, 2011); for an author or a source, the mean over its papers.
+papers of its year in the data, \eqn{c_i / \bar{c}_{y(i)}}{c_i / mean(c of year y(i))}
+(Waltman, van Eck, van Leeuwen, Visser & van Raan, 2011); for an author
+or a source, the mean over its papers.
 bibliometrix leaves the members whose score is below 1 out of the mean
 (\code{impact_floor}), and gives a cluster without any an impact of 0.
 \code{impact = "global"} divides the citations of the database (\code{TC});
@@ -174,28 +202,22 @@ source cluster from one paper of each source; and it gives a paper
 without a year a score among the other papers without one, where this
 function gives it none.
 }
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad \code{data} or argument, a missing
-column, or a network without links, and \code{scientometrics_missing_package}
-without bibnets or igraph. An argument bibnets refuses is refused by
-bibnets.
-}
-
 \examples{
 papers <- data.frame(
   SR = c("KIM J, 2020, J A", "LEE A, 2021, J A", "PARK S, 2021, J B", "CHO M, 2022, J B",
          "HAN Y, 2022, J A", "SEO D, 2023, J B"),
   CR = c("R1;R2;R3", "R1;R2;R4", "R2;R3", "R7;R8;R9", "R7;R8", "R8;R9"),
   DE = c("CHATBOTS;FEEDBACK", "CHATBOTS", "FEEDBACK", "MOOCS;DROPOUT", "MOOCS", "DROPOUT"),
+  SO = c("J A", "J A", "J B", "J B", "J A", "J B"),
   PY = c(2020, 2021, 2021, 2022, 2022, 2023),
   TC = c(10, 4, 2, 8, 1, 3)
 )
 if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", quietly = TRUE)) {
   map <- coupling_map(papers, minfreq = 0)
   map
-  map$documents
-  map$stability
+  get_results(map, "documents")
+  get_results(map, "stability")
+  coupling_map(papers, analysis = "sources", minfreq = 0)
 }
 }
 \references{
@@ -205,7 +227,7 @@ comprehensive science mapping analysis. \emph{Journal of Informetrics}, 11(4),
 
 Aria, M., Misuraca, M., & Spano, M. (2020). Mapping the evolution of
 social research and data science on 30 years of Social Indicators
-Research. \emph{Social Indicators Research}, 149, 803-831.
+Research. \emph{Social Indicators Research}, 149(3), 803-831.
 \doi{10.1007/s11205-020-02281-3}
 
 Kessler, M. M. (1963). Bibliographic coupling between scientific papers.
@@ -217,5 +239,7 @@ considerations. \emph{Journal of Informetrics}, 5(1), 37-47.
 \doi{10.1016/j.joi.2010.08.001}
 }
 \seealso{
-\code{\link[=three_fields]{three_fields()}}, \code{\link[=network_of]{network_of()}}, \code{\link[=clean_references]{clean_references()}}
+\code{\link[=three_fields]{three_fields()}}; \code{\link[=network_of]{network_of()}} for the coupling network
+itself; \code{\link[=clean_references]{clean_references()}} to merge the variants of a reference
+first; \code{\link[=get_results]{get_results()}}.
 }

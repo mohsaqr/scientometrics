@@ -2,7 +2,7 @@
 % Please edit documentation in R/keyword_review.R
 \name{suggest_merges}
 \alias{suggest_merges}
-\title{Suggest keyword merges}
+\title{Suggest pairs of keywords that may name one concept}
 \usage{
 suggest_merges(
   data,
@@ -13,89 +13,117 @@ suggest_merges(
 )
 }
 \arguments{
-\item{data}{Your papers, one row each: usually the result of
-\code{\link[=clean_keywords]{clean_keywords()}}. For a large corpus, \code{clean_keywords(decisions = )}
-writes the candidate pairs without comparing all pairs.
-A \code{TI} column, if present, supplies example titles.}
+\item{data}{A bibliography (\code{\link[=as_tidy]{as_tidy()}}, \code{\link[=read_data]{read_data()}}) or a bibliometrix
+data frame, one row per paper, usually the result of \code{\link[=clean_keywords]{clean_keywords()}}.
+Its titles, when it has them, give the example titles.}
 
-\item{columns}{The keyword columns. Default \code{"DE"}.}
+\item{columns}{The keyword columns, each read on its own. Default \code{"DE"},
+the bibliometrix tag of the tidy column \code{keywords}; tidy names are read
+too.}
 
-\item{skip}{Review sheets from earlier rounds: pairs decided there are not
-suggested again.}
+\item{skip}{Paths of review sheets from earlier rounds (\code{\link[=review_sheet]{review_sheet()}}
+files): the pairs decided there (\code{accept} or \code{reject}) are not suggested
+again. Default \code{NULL}.}
 
-\item{meaning}{Compare meanings with Sentence-BERT (\code{TRUE}, the default):
-adds the \code{meaning} pairs and the \code{cosine} that orders all pairs. Needs
-the sbert package and its model. With \code{FALSE}, \code{cosine} is empty and the
-pairs touching most papers come first.}
+\item{meaning}{\code{TRUE} (the default) compares meanings with Sentence-BERT:
+it adds the \code{meaning} pairs and the \code{cosine} that orders all pairs. It
+needs the sbert package and its model, downloaded once. \code{FALSE} leaves
+\code{cosine} empty.}
 
 \item{include}{What already counts as one keyword, as in \code{\link[=clean_keywords]{clean_keywords()}}:
-forms that are the same are not proposed as a pair. Default
-\code{"conservative"}.}
+forms that are one are not proposed as a pair. Default \code{"conservative"}.}
 }
 \value{
-A \code{saqr_proposals} object. Print it for an overview.
-\code{as.data.frame(x)} gives one row per pair, the closest in meaning first:
-\code{pair} (its number), \code{keyword} (the suggested name), \code{variant},
-\code{decision} (\code{check} until \code{\link[=ask_ai]{ask_ai()}} fills it), \code{found_by},
-\code{keyword_papers}, \code{variant_papers}, \code{cosine} (-1 to 1), and the AI's
-\code{ai_verdict}, \code{ai_name}, \code{ai_confidence}, \code{ai_reason} (empty until
-\code{\link[=ask_ai]{ask_ai()}}). \code{as.data.frame(x, what = "evidence")} gives, per \code{pair}:
-\code{column}, \code{together} (papers listing both: a hint that they differ),
-\code{shared_keywords} (share of co-keywords in common), \code{similarity} (of the
-spelling, 0 to 1), \code{example_keyword}, \code{example_variant} (titles) and
-\code{ai_model}. \code{summary()} counts the pairs per \code{found_by}.
-}
-\description{
-Finds pairs of keywords that may name the same concept, so that they can
-be judged by \code{\link[=ask_ai]{ask_ai()}} and by you in \code{\link[=review_sheet]{review_sheet()}}. Nothing is merged
-here. Use it on data that \code{\link[=clean_keywords]{clean_keywords()}} has already cleaned.
+A \code{saqr_proposals} object: the pairs, with room for the AI's
+answers. Print it for an overview. \code{as.data.frame(x)} gives one row per
+pair, in the order above: \code{pair} (its number), \code{keyword} (the suggested
+name), \code{variant}, \code{decision} (\code{check} until \code{\link[=ask_ai]{ask_ai()}} fills it),
+\code{found_by} (\code{spelling}, \verb{word order}, \verb{word ending}, \code{acronym},
+\code{meaning}, or several joined by \code{" + "}), \code{keyword_papers},
+\code{variant_papers}, \code{cosine} (-1 to 1, \code{NA} without \code{meaning}), and the
+AI's \code{ai_verdict}, \code{ai_name}, \code{ai_confidence} and \code{ai_reason} (\code{NA}
+until \code{\link[=ask_ai]{ask_ai()}}). \code{as.data.frame(x, what = "evidence")} gives, per
+\code{pair}: \code{column}, \code{together} (the papers that list both: a hint that the
+two differ), \code{shared_keywords} (the share of the other keywords of the
+two that they have in common, \code{NA} when they have none), \code{similarity}
+(1 minus the edit distance over the longer length, rounded to two
+decimals), \code{example_keyword} and \code{example_variant} (up to two titles of
+papers with each) and \code{ai_model}. \code{summary()} counts the pairs by
+\code{found_by}.
 
-A pair is suggested when the two keywords differ by
-\itemize{
-\item \strong{spelling}: one or two letters (\verb{BEHAVIOR CHANGE} /
-\verb{BEHAVIOUR CHANGE}), never in numbers (\verb{WEB 2.0} / \verb{WEB 3.0}) or in
-short words (\code{AI} / \code{AR});
-\item \strong{word order} (\verb{DATA ANALYSIS} / \verb{ANALYSIS OF DATA});
-\item \strong{word ending} (\verb{SOCIAL NETWORK} / \verb{SOCIAL NETWORKING});
-\item \strong{acronym}: one is the other's initials (\code{RNN} /
-\verb{RECURRENT NEURAL NETWORK}), at most five long forms per acronym;
-\item \strong{meaning}: the two mean nearly the same (\verb{HUMAN-COMPUTER INTERFACE} / \verb{HUMAN-MACHINE INTERFACE}), by a \code{cosine} of at least
-0.9 between their Sentence-BERT embeddings (all-MiniLM-L6-v2, through
-the sbert package). A narrower term (\code{CHATBOT} / \verb{SMART CHATBOT}) is
-not suggested this way.
-}
-Look-alikes such as \code{MEDIATION} / \code{MEDITATION} are suggested on purpose:
-telling them apart is the reviewer's job. Every pair gets a \code{cosine}, how
-close the two are in meaning, and the pairs closest in meaning come first:
-look-alikes with different meanings (\code{ONTOLOGY} / \code{ONCOLOGY}, 0.26) sink to
-the bottom. The embeddings cannot read acronyms, so acronym pairs score low
-whether right or wrong; and they barely see word order, so \verb{TEXT TO SPEECH}
-/ \verb{SPEECH TO TEXT} scores 0.97. The cosine orders the pairs; \code{\link[=ask_ai]{ask_ai()}} and
-you decide them.
-}
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a missing or non-character column, or a
-\code{meaning} that is not \code{TRUE} or \code{FALSE}; \code{scientometrics_missing_package} when
+Raises \code{scientometrics_bad_input} when \code{data} is not a data frame, when
+a column of \code{columns} is not in it or holds no text, for a \code{meaning}
+that is not \code{TRUE} or \code{FALSE}, for an \code{include} outside the kinds of
+\code{\link[=clean_keywords]{clean_keywords()}}, for a \code{skip} that is not paths, and for a \code{skip}
+sheet \code{\link[=review_report]{review_report()}} refuses; \code{scientometrics_missing_package} when
 \code{meaning = TRUE} and sbert is not installed.
 }
+\description{
+\code{suggest_merges()} finds pairs of keywords that may name the same concept,
+so that a language model (\code{\link[=ask_ai]{ask_ai()}}) and a person (\code{\link[=review_sheet]{review_sheet()}}) can
+judge them. Nothing is merged here. Use it on data that \code{\link[=clean_keywords]{clean_keywords()}}
+has already cleaned, so that the forms it merges are not proposed again.
+}
+\details{
+A pair is suggested when the two keywords differ by
+\itemize{
+\item \strong{spelling}: one or two letters (\verb{BEHAVIOR CHANGE} and
+\verb{BEHAVIOUR CHANGE}). One edit needs keywords of five letters or more,
+two edits ten or more, and the numbers must agree, so \verb{WEB 2.0} and
+\verb{WEB 3.0}, or \code{AI} and \code{AR}, are not suggested. Keywords are compared
+with those that share their first or their last letter;
+\item \strong{word order}: the same words in another order, stop words and plurals
+set aside (\verb{DATA ANALYSIS} and \verb{ANALYSIS OF DATA});
+\item \strong{word ending}: the same words once one common ending is taken off
+each, where four letters remain (\verb{SOCIAL NETWORK} and
+\verb{SOCIAL NETWORKING});
+\item \strong{acronym}: one is the other's initials (\code{RNN} and
+\verb{RECURRENT NEURAL NETWORK}), at most five long forms per acronym; a
+phrase that holds the acronym as a word (\verb{AI INTERVIEWER}) is not its
+long form;
+\item \strong{meaning}: the two mean nearly the same, by a cosine of at least 0.9
+between their Sentence-BERT embeddings (Reimers & Gurevych, 2019;
+all-MiniLM-L6-v2, through the sbert package). A narrower term
+(\code{CHATBOT} and \verb{SMART CHATBOT}) is not suggested this way.
+}
 
+The keyword in more papers is suggested as the name (\code{keyword}), then the
+shorter, then the first in the alphabet; for an acronym, the long form.
+Look-alikes such as \code{MEDIATION} and \code{MEDITATION} are suggested on purpose:
+telling them apart is the reviewer's job. With \code{meaning = TRUE} every pair
+gets a \code{cosine}, how close the two are in meaning, and the pairs closest
+in meaning come first, so that look-alikes with different meanings
+(\code{ONTOLOGY} and \code{ONCOLOGY}, 0.26) sink to the bottom. The embeddings
+cannot read acronyms, so acronym pairs score low whether right or wrong,
+and they barely see word order (\verb{TEXT TO SPEECH} and \verb{SPEECH TO TEXT},
+0.97). The cosine orders the pairs; \code{\link[=ask_ai]{ask_ai()}} and the person decide them.
+Without \code{meaning}, the pairs touching most papers come first.
+}
 \examples{
-papers <- data.frame(
-  TI = c("Coaching for behavior change", "Behaviour change at work"),
-  DE = c("BEHAVIOR CHANGE; SOCIAL NETWORK", "BEHAVIOUR CHANGE; SOCIAL NETWORKING")
-)
-# By spelling only; `meaning = TRUE` adds the sbert model, once downloaded.
+papers <- as_tidy(data.frame(
+  title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
+  keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
+               "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
+  year = 2021:2023
+))
 merges <- suggest_merges(papers, meaning = FALSE)
+# By spelling, word order, word ending and acronym; `meaning = TRUE` adds
+# the sbert model, once downloaded.
 merges
 as.data.frame(merges)
-
+as.data.frame(merges, what = "evidence")
+summary(merges)
 }
 \references{
 Reimers, N., & Gurevych, I. (2019). Sentence-BERT: Sentence embeddings
-using Siamese BERT-networks. \emph{EMNLP-IJCNLP 2019}, 3982-3992.
+using Siamese BERT-networks. In \emph{Proceedings of the 2019 Conference on
+Empirical Methods in Natural Language Processing and the 9th International
+Joint Conference on Natural Language Processing (EMNLP-IJCNLP)}
+(pp. 3982-3992). Association for Computational Linguistics.
 \doi{10.18653/v1/D19-1410}
 }
 \seealso{
-\code{\link[=ask_ai]{ask_ai()}}, \code{\link[=review_sheet]{review_sheet()}}, \code{\link[=review_report]{review_report()}}, \code{\link[=clean_keywords]{clean_keywords()}}
+\code{\link[=ask_ai]{ask_ai()}} to have a language model judge the pairs;
+\code{\link[=review_sheet]{review_sheet()}} and \code{\link[=review_report]{review_report()}} for a person to check them;
+\code{\link[=clean_keywords]{clean_keywords()}} to apply them.
 }

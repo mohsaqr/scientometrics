@@ -2,7 +2,7 @@
 % Please edit documentation in R/clean_data.R
 \name{clean_data}
 \alias{clean_data}
-\title{The basic cleaning of a bibliography, in one call}
+\title{Run the safe cleaning steps of a bibliography in one call}
 \usage{
 clean_data(
   data,
@@ -19,26 +19,35 @@ clean_data(
 \item{data}{A bibliography (\code{\link[=as_tidy]{as_tidy()}}, \code{\link[=read_data]{read_data()}}) or a
 bibliometrix data frame.}
 
-\item{duplicates, countries, authors, keywords, institutions, references}{Run the step? Default \code{TRUE} for all but \code{references}.}
+\item{duplicates, countries, authors, keywords, institutions, references}{\code{TRUE} or \code{FALSE}: run the step. Default \code{TRUE} for all but
+\code{references}.}
 
 \item{output}{\code{"data"} (default): the cleaned bibliography. \code{"report"}:
 the table of what each step did, without the data.}
 }
 \value{
-The cleaned bibliography, a data frame with one row per paper.
-With \code{output = "report"}, a data frame with one row per step: \code{step},
+With \code{output = "data"}, the cleaned bibliography: a base
+\code{data.frame} as \code{\link[=as_tidy]{as_tidy()}} returns it, one row per paper that remains,
+with the columns the steps added. With \code{output = "report"}, a base
+\code{data.frame} with one row per step, in the order they run: \code{step},
 \code{run} (\code{FALSE} for a step switched off or left out), \code{papers_before},
-\code{papers_after}, \code{changed} (records removed, or papers the step gave a
-value or rewrote), \code{unit} (what \code{changed} counts), \code{seconds} and
-\code{said} (what the step said, or why it was left out). The same is said
-in messages as the steps run.
+\code{papers_after}, \code{changed} (records removed, papers given a country or
+an institution, or papers with a value rewritten; \code{NA} for a step that
+did not run), \code{unit} (what \code{changed} counts), \code{seconds} (the time the
+step took) and \code{said} (what the step said, or why it was left out).
+Raises \code{scientometrics_bad_input} for a bad \code{data} or a switch that is
+not \code{TRUE} or \code{FALSE}; an \code{output} outside the two is refused by
+\code{\link[=match.arg]{match.arg()}}, with an error of base R's class. An error in a step is
+the error of its verb.
 }
 \description{
-Runs the cleaning steps that are safe to run without looking, in order,
-each at its conservative default, and says what each one did: repeated
-records removed, the country of each author read from the addresses,
-and the names of authors, the keywords and the institutions written one
-way where they differ only in how they are typed.
+\code{clean_data()} runs the cleaning steps that are safe to run without
+looking, in order, each at its conservative default, and says what each
+one did: repeated records removed, the country of each author read from
+the addresses, and the names of authors, the keywords and the
+institutions written one way where they differ only in how they are
+typed. It is the first step after \code{\link[=read_data]{read_data()}}; the merges that need a
+judgement are left to the cleaning verbs run one by one.
 }
 \details{
 Each step is a verb of the package, run as that verb runs by default,
@@ -57,7 +66,7 @@ author, and \code{corresponding_country}.
 \item \code{authors}: \code{\link[=clean_authors]{clean_authors()}}. Names that differ only by capitals,
 spacing or accents are one name.
 \item \code{keywords}: \code{\link[=clean_keywords]{clean_keywords()}}. Keywords that differ only by capitals
-or spacing are one keyword.
+or spacing are one keyword, written in capitals.
 \item \code{institutions}: \code{\link[=clean_institutions]{clean_institutions()}}. Adds \code{institutions}, read
 from the addresses.
 \item \code{references}: \code{\link[=clean_references]{clean_references()}}. Off by default: it is slow on a
@@ -71,13 +80,12 @@ itself. A step whose column the data does not have is left out, and
 said. The columns a step rewrites keep what they held under a name
 ending in \verb{_original}, as the verbs do. The gender of authors is an
 inference and not a cleaning: see \code{\link[=infer_gender]{infer_gender()}}.
-}
-\section{Errors}{
 
-Raises \code{scientometrics_bad_input} for a bad \code{data} or a switch that is
-not \code{TRUE} or \code{FALSE}. An error in a step is the error of its verb.
+The steps run in the order of the list above; each takes the papers the
+step before it left. The verbs' own messages are kept in the report
+(\code{said}), and one message at the end says what each step did, each count
+with its share of the papers the step was given.
 }
-
 \examples{
 papers <- as_tidy(data.frame(
   authors = c("Maria Silva; John Smith", "MARIA SILVA", "Maria Silva; John Smith"),
@@ -85,11 +93,12 @@ papers <- as_tidy(data.frame(
   title = c("A study", "Another study", "A study"), year = c(2020, 2021, 2020),
   doi = c("10.1/a", "10.1/b", "10.1/a")
 ))
-cleaned <- clean_data(papers)
-cleaned$authors
+clean_data(papers)
 clean_data(papers, output = "report")
 }
 \seealso{
 \code{\link[=clean_authors]{clean_authors()}}, \code{\link[=clean_keywords]{clean_keywords()}}, \code{\link[=clean_institutions]{clean_institutions()}},
-\code{\link[=remove_duplicates]{remove_duplicates()}}, \code{\link[=extract_countries]{extract_countries()}}
+\code{\link[=clean_references]{clean_references()}}, \code{\link[=remove_duplicates]{remove_duplicates()}} and \code{\link[=extract_countries]{extract_countries()}},
+the steps; \code{\link[=duplicates]{duplicates()}} to see repeated records before removing them;
+\code{\link[=replace_data]{replace_data()}} to apply a review sheet.
 }

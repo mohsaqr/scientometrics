@@ -152,3 +152,151 @@ test_that("plot_network() draws a network with cograph, in the style the network
   expect_s3_class(plot_network(get_results(network, "edges")), "cograph_network")
   expect_s3_class(plot_network(data.frame(from = c("a", "a"), to = c("b", "c"))), "cograph_network")
 })
+
+# ---- counting, similarity and the measures, by hand (2026-12-01) ---------------------------------------------
+
+test_that("counting = \"paper\" makes each paper add 1 in all, counted by hand", {
+  # Papers of two authors add 1 to their one link; paper 3 (ADA, BOB, CY) adds 2 / (3 * 2) = 1/3 to each of its three.
+  edges <- get_results(hush(analyse_networks(team_papers(), network = "authors", counting = "paper")), "edges")
+  expect_equal(edge_weight(edges, "ADA A", "BOB B"), 1 + 1 / 3)
+  expect_equal(edge_weight(edges, "ADA A", "CY C"), 1 + 1 / 3)
+  expect_equal(edge_weight(edges, "BOB B", "CY C"), 1 / 3)
+  expect_equal(edge_weight(edges, "KIM J", "SU P"), 1)
+  # Invariant: six papers of two authors or more, so the weights add to 6; the counts stay those of "full",
+  # 2 + 2 + 1 for the first group and 1 + 1 + 1 for the second.
+  expect_equal(sum(edges$weight), 6)
+  expect_equal(sum(edges$count), 8)
+})
+
+test_that("each similarity of a keyword network is the formula of van Eck and Waltman, by hand", {
+  # Papers: MOOC 4 (1, 2, 3, 5), CHATBOT 3 (1, 3, 6), FEEDBACK 3 (2, 3, 4), DASHBOARD 3 (4, 5, 6).
+  # CHATBOT and MOOC share papers 1 and 3 (c = 2); DASHBOARD and MOOC share paper 5 (c = 1).
+  weight <- \(similarity, a, b) {
+    edges <- get_results(hush(analyse_networks(team_papers(), network = "keywords", similarity = similarity)), "edges")
+    edge_weight(edges, a, b)
+  }
+  expect_equal(weight("association", "CHATBOT", "MOOC"), 2 / (3 * 4))
+  expect_equal(weight("association", "DASHBOARD", "MOOC"), 1 / (3 * 4))
+  expect_equal(weight("cosine", "CHATBOT", "MOOC"), 2 / sqrt(3 * 4))
+  expect_equal(weight("jaccard", "CHATBOT", "MOOC"), 2 / (3 + 4 - 2))
+  expect_equal(weight("inclusion", "CHATBOT", "MOOC"), 2 / min(3, 4))
+  expect_equal(weight("equivalence", "CHATBOT", "MOOC"), 2^2 / (3 * 4))
+  expect_equal(weight("none", "CHATBOT", "MOOC"), 2)
+  # Jaccard and inclusion are shares: never above 1.
+  jaccard <- get_results(hush(analyse_networks(team_papers(), network = "keywords", similarity = "jaccard")),
+                         "edges")
+  expect_true(all(jaccard$weight > 0 & jaccard$weight <= 1))
+})
+
+test_that("fractional coupling of papers is the cosine of their reference lists, by hand", {
+  # P1 cites R1 R2 R3, P2 R2 R3 R4 R5, P3 R3 R6. Shared: P1-P2 2, P1-P3 1, P2-P3 1.
+  cited <- data.frame(AU = c("A", "B", "C"), CR = c("R1;R2;R3", "R2;R3;R4;R5", "R3;R6"), PY = 2020:2022,
+                      SR = c("P1", "P2", "P3"), stringsAsFactors = FALSE)
+  full <- get_results(hush(analyse_networks(cited, network = "documents")), "edges")
+  expect_equal(c(edge_weight(full, "P1", "P2"), edge_weight(full, "P1", "P3"), edge_weight(full, "P2", "P3")),
+               c(2, 1, 1))
+  fractional <- get_results(hush(analyse_networks(cited, network = "documents", counting = "fractional")), "edges")
+  expect_equal(edge_weight(fractional, "P1", "P2"), 2 / sqrt(3 * 4))
+  expect_equal(edge_weight(fractional, "P1", "P3"), 1 / sqrt(3 * 2))
+  expect_equal(edge_weight(fractional, "P2", "P3"), 1 / sqrt(4 * 2))
+  # Co-citation of the references: R2 and R3 are cited together by P1 and P2.
+  references <- get_results(hush(analyse_networks(cited, network = "references")), "edges")
+  expect_equal(edge_weight(references, "R2", "R3"), 2)
+  expect_equal(nrow(references), 9L)
+})
+
+test_that("the properties of the network are counted by hand", {
+  properties <- get_results(hush(analyse_networks(team_papers(), network = "authors")), "properties")
+  # Six nodes in two triangles: 6 links of the 15 possible, two components, every triangle closed.
+  expect_equal(properties$node_count, 6)
+  expect_equal(properties$edge_count, 6)
+  expect_equal(properties$density, 6 / 15)
+  expect_equal(properties$component_count, 2)
+  expect_equal(properties$transitivity, 1)
+})
+
+test_that("the network does not depend on the order of the papers", {
+  papers <- team_papers()
+  straight <- hush(analyse_networks(papers, network = "authors"))
+  reversed <- hush(analyse_networks(papers[rev(seq_len(nrow(papers))), ], network = "authors"))
+  expect_equal(get_results(reversed, "measures"), get_results(straight, "measures"))
+  # The eigenvector centralisation is left out: the two triangles tie for the leading eigenvalue of the
+  # unweighted graph, and igraph then puts the eigenvector on one or the other by the order of the links.
+  stable <- \(network) subset(get_results(network, "properties"), select = -centralization_eigen)
+  expect_equal(stable(reversed), stable(straight))
+  key <- \(edges) sort(paste(pmin(edges$from, edges$to), pmax(edges$from, edges$to), edges$weight))
+  expect_identical(key(get_results(reversed, "edges")), key(get_results(straight, "edges")))
+})
+
+test_that("more bad arguments are refused by class", {
+  papers <- team_papers()
+  bad <- "scientometrics_bad_input"
+  expect_error(analyse_networks(papers, measures = 3), class = bad)
+  expect_error(analyse_networks(papers, network = "sources", attention = "lead"), class = bad)
+  expect_error(analyse_networks(papers, network = "documents", by = "keywords"), class = bad)
+  expect_error(analyse_networks(papers, window = 0), class = bad)
+  expect_error(analyse_networks(papers, sep = c(";", ",")), class = bad)
+  expect_error(analyse_networks(papers, column = "no_such_column"), class = bad)
+  expect_error(analyse_networks(data.frame()), class = bad)
+  expect_error(analyse_networks(data.frame(AU = c("ADA A", "BOB B"), PY = 2020:2021)), class = bad)
+})
+
+test_that("several kinds of node give a multipartite network, with the links counted by hand", {
+  # Papers: 1 FI+ES mooc,feedback (A); 2 FI mooc (A); 3 ES dashboard,feedback (B); 4 FI+ES mooc,dashboard (B); 5 JP feedback (A).
+  papers <- data.frame(
+    AU_CO = c("FINLAND;SPAIN", "FINLAND", "SPAIN", "FINLAND;SPAIN", "JAPAN"),
+    DE = c("MOOC;FEEDBACK", "MOOC", "DASHBOARD;FEEDBACK", "MOOC;DASHBOARD", "FEEDBACK"),
+    SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL B", "JOURNAL A"),
+    stringsAsFactors = FALSE)
+  three <- hush(analyse_networks(papers, network = c("countries", "keywords", "sources")))
+  expect_s3_class(three, c("scientometrics_network", "cograph_network"))
+  expect_output(print(three), "(tripartite)", fixed = TRUE)
+  nodes <- get_results(three, "nodes")
+  expect_named(nodes, c("node", "layer", "papers"))
+  expect_setequal(nodes$layer, c("countries", "keywords", "sources"))
+  edges <- get_results(three, "edges")
+  weight <- \(a, b) edges$weight[tolower(edges$from) == a & tolower(edges$to) == b]
+  # Finland with mooc: papers 1, 2 and 4. Spain with feedback: papers 1 and 3. Mooc in journal A: papers 1 and 2.
+  expect_equal(weight("finland", "mooc"), 3)
+  expect_equal(weight("spain", "feedback"), 2)
+  expect_equal(weight("mooc", "journal a"), 2)
+  # No link joins two entries of one layer, or the first layer with the third.
+  layer_of <- \(name) nodes$layer[match(name, nodes$node)]
+  expect_true(all(layer_of(edges$from) != layer_of(edges$to)))
+  expect_false(any(layer_of(edges$from) == "countries" & layer_of(edges$to) == "sources"))
+  # Degree and strength are measured; the order of the papers changes nothing.
+  expect_true(all(c("degree_all", "strength_all") %in% names(get_results(three, "measures"))))
+  reversed <- hush(analyse_networks(papers[5:1, ], network = c("countries", "keywords", "sources")))
+  key <- \(table) sort(paste(table$from, table$to, table$weight))
+  expect_identical(key(get_results(reversed, "edges")), key(edges))
+  # Two kinds are a bipartite network; top_n keeps the entries on most papers of each layer.
+  two <- hush(analyse_networks(papers, network = c("countries", "keywords"), top_n = c(2, 1)))
+  expect_output(print(two), "(bipartite)", fixed = TRUE)
+  kept <- get_results(two, "nodes")
+  expect_setequal(tolower(kept$node[kept$layer == "countries"]), c("finland", "spain"))
+  expect_identical(sum(kept$layer == "keywords"), 1L)
+  # A country is that of any author of the paper: Spain is on papers 1, 3 and 4.
+  expect_equal(nodes$papers[tolower(nodes$node) == "spain"], 3)
+  bad <- "scientometrics_bad_input"
+  expect_error(analyse_networks(papers, network = c("countries", "nothing")), class = bad)
+  expect_error(analyse_networks(papers, network = c("countries", "countries")), class = bad)
+  expect_error(analyse_networks(papers, network = c("countries", "keywords"), top_n = 0), class = bad)
+})
+
+test_that("plot_alluvial() draws a multipartite network with blocks as tall as their papers in the figure", {
+  papers <- data.frame(
+    AU_CO = c("SPAIN", "SPAIN", "SPAIN", "FINLAND", "JAPAN"),
+    DE = c("MOOC", "MOOC", "FEEDBACK", "MOOC", "FEEDBACK"),
+    stringsAsFactors = FALSE)
+  two <- hush(analyse_networks(papers, network = c("countries", "keywords")))
+  drawn <- plot_alluvial(two)
+  expect_s3_class(drawn, "ggplot")
+  # Spain is on three of the five links by weight and is not first in the alphabet: its block is the tallest.
+  blocks <- drawn$layers[[2L]]$data
+  countries <- blocks[tolower(blocks$label) %in% c("spain", "finland", "japan"), ]
+  tallest <- countries$label[which.max(countries$ymax - countries$ymin)]
+  expect_identical(tolower(tallest), "spain")
+  expect_s3_class(plot_alluvial(two, label_size = 2, flow_fill = "grey30"), "ggplot")
+  one_kind <- hush(analyse_networks(data.frame(AU = c("A;B", "A;C"), PY = 2020:2021), network = "authors"))
+  expect_error(plot_alluvial(one_kind), class = "scientometrics_bad_input")
+})

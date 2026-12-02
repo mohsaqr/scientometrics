@@ -2,7 +2,7 @@
 % Please edit documentation in R/authors.R
 \name{author_joiners}
 \alias{author_joiners}
-\title{Newcomers and fresh teams, by year}
+\title{Measure the newcomers and the freshness of the teams of each year}
 \usage{
 author_joiners(
   data,
@@ -14,20 +14,23 @@ author_joiners(
 )
 }
 \arguments{
-\item{data}{A bibliometrix data frame, one row per paper.}
+\item{data}{A bibliography (\code{\link[=as_tidy]{as_tidy()}}, \code{\link[=read_data]{read_data()}}) or a bibliometrix
+data frame, one row per paper, with authors (\code{AU}) and a year (\code{PY}).}
 
-\item{burn_in}{How many first years serve as history only, their
-measures \code{NA}. Default 1.}
+\item{burn_in}{How many first years serve as history only, their measures
+\code{NA}, a whole number, 0 or more. Default 1.}
 
-\item{repeat_links}{Add \code{percent_repeat_links}? Default \code{FALSE}.}
+\item{repeat_links}{Add \code{percent_repeat_links}? \code{TRUE} or \code{FALSE}
+(default).}
 
-\item{gender}{\code{"female"} or \code{"male"}: the result for the women or the men
-alone. \code{"compared"}: the result for all, with a further table
-\code{x$gender} that sets women, men and the authors left unassigned side
-by side. The genders are read from the \code{gender} of the data, which
-\code{\link[=infer_gender]{infer_gender()}} adds. Default \code{NULL}: gender is not looked at.}
+\item{gender}{\code{"female"} or \code{"male"}: the authorships of that gender and
+the newcomers among them, alone. \code{"compared"}: the table of all, with a
+further table \code{gender} with those counts for each gender and year.
+Freshness belongs to a team and is not split. The genders are read from
+the \code{gender} column that \code{\link[=infer_gender]{infer_gender()}} adds. Default \code{NULL}: gender is
+not looked at.}
 
-\item{sep}{The separator inside a field. Default \code{";"}.}
+\item{sep}{The separator between the values of one cell. Default \code{";"}.}
 
 \item{span}{The years to describe: the first and the last, such as
 \code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
@@ -36,21 +39,35 @@ out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
 }
 \value{
-A \code{scientometrics_result}, a list of data frames. \code{x$joiners}: one row per year with a
-paper: \code{year}, \code{papers}, \code{authorships}, \code{newcomers},
-\code{percent_newcomers}, \code{multi_authored}, \code{node_freshness},
+A \code{scientometrics_result} of kind \code{"teams"}, a list of data
+frames.
+
+\code{get_results(x, "joiners")}, one row per year with a paper: \code{year},
+\code{papers}, \code{authorships}, \code{newcomers}, \code{percent_newcomers},
+\code{multi_authored} (papers with two authors or more), \code{node_freshness},
 \code{link_freshness}, \code{percent_fully_fresh} and, when asked,
-\code{percent_repeat_links}. With \code{gender = "compared"}, \code{x$gender} has,
-for each gender and year, \code{authorships}, \code{newcomers} and
-\code{percent_newcomers}; freshness belongs to a team and is not split.
-With \code{gender = "female"} or \code{"male"} the table is those three
-columns for that gender.
+\code{percent_repeat_links}. A year without a paper of two authors has no
+freshness (\code{NA}). With \code{gender = "female"} or \code{"male"} the table is
+\code{year}, \code{authorships}, \code{newcomers} and \code{percent_newcomers} for that
+gender.
+
+With \code{gender = "compared"}, \code{get_results(x, "gender")}, one row per
+gender and year: \code{gender}, \code{year}, \code{authorships}, \code{newcomers} and
+\code{percent_newcomers}. \code{plot(x)} draws the newcomers and the two
+freshness measures by year, \code{plot(x, type = "gender")} the comparison.
+
+Raises \code{scientometrics_bad_input} when \code{data} is not a data frame of
+papers, has no authors or no years, or no paper has both; when
+\code{burn_in}, \code{repeat_links}, \code{gender} or \code{sep} is not as described; and
+when \code{gender} is asked for and the data has no \code{gender} column.
 }
 \description{
-How far the papers of each year are written by people new to the data,
-and by people who had not written together before: the newcomers among
-the authors (Guimera, Uzzi, Spiro and Amaral, 2005) and the freshness of
-the teams (Zeng, Fan, Di, Wang and Havlin, 2021).
+\code{author_joiners()} measures how far the papers of each year are written
+by people new to the data, and by people who had not written together
+before: the newcomers among the authorships (Guimera, Uzzi, Spiro &
+Amaral, 2005) and the node and link freshness of the teams (Zeng, Fan,
+Di, Wang & Havlin, 2021). It answers whether a field renews its authors
+and whether its teams are formed anew or repeat.
 }
 \details{
 A newcomer is an author with no paper in an earlier year of the data;
@@ -59,54 +76,54 @@ authorships of the year that are a newcomer's (an author with two papers
 in the first year is counted on both).
 
 On a paper with two authors or more, two authors have a prior link when
-they share a paper in an earlier year. Node freshness is the share of
-the authors of the paper with no prior link to any other author of it;
-link freshness is the share of its pairs of authors with no prior link.
+they share a paper of an earlier year. Node freshness is the share of the
+authors of the paper with no prior link to any other author of it, and
+link freshness the share of its pairs of authors with no prior link. For
+a paper of \code{n} authors, \code{k} of them with a prior link and \code{l} prior links
+among its pairs:
+\deqn{\mathrm{node} = 1 - \frac{k}{n}, \qquad \mathrm{link} = 1 -
+\frac{l}{n(n - 1)/2}.}{node = 1 - k / n, link = 1 - l / (n (n - 1) / 2).}
 Both run from 0, a team that has all written together, to 1, a team in
 which nobody has. \code{node_freshness} and \code{link_freshness} are the means
-over the papers of the year, and \code{percent_fully_fresh} the papers with
-node freshness 1.
-
+over the papers of the year with two authors or more, and
+\code{percent_fully_fresh} the share of these papers with node freshness 1.
 "Earlier" is a strictly earlier year: papers of the same year are not
 each other's past, since their order within the year is not known. This
 leans towards fresh.
 
-The first year has no past, so its measures are \code{NA}. \code{burn_in} sets how
-many first years are used as history only; the years after them still
-count authors as new who published before the data starts. On an export
-about one topic, joint papers outside it are not seen either: freshness
-and newcomers are overstated, and the level means less than the change
-over the years.
+The first year has no past. \code{burn_in} sets how many first years serve as
+history only, their measures \code{NA}; the years after them still count as
+new the authors who published before the data starts. On an export about
+one topic, joint papers outside it are not seen either: freshness and
+newcomers are overstated, and the level means less than the change over
+the years.
 
-\code{repeat_links = TRUE} adds \code{percent_repeat_links}, the pairs with a
-prior link among all the pairs of the year. Guimera and colleagues name
-this fraction; whether they divide by all the links or by those between
-incumbents was not checked, which is why it is not in the table by
-default.
+\code{repeat_links = TRUE} adds \code{percent_repeat_links}, the pairs with a prior
+link among all the pairs of the year's papers with two authors or more.
+Guimera and colleagues name this fraction; whether they divide by all the
+links or by those between incumbents was not checked, which is why it is
+not in the table by default.
 }
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{burn_in},
-\code{repeat_links} or \code{sep}, or when no paper has an author and a year.
-}
-
 \examples{
 papers <- data.frame(
   AU = c("KIM J;LEE A", "KIM J;LEE A;PARK S", "PARK S;CHO M", "KIM J;CHO M"),
   PY = c(2020, 2021, 2021, 2022)
 )
 author_joiners(papers)
+author_joiners(papers, burn_in = 0, repeat_links = TRUE)
 }
 \references{
 Guimera, R., Uzzi, B., Spiro, J., & Amaral, L. A. N. (2005). Team
 assembly mechanisms determine collaboration network structure and team
-performance. \emph{Science}, 308(5722), 697-702.
+performance. \emph{Science, 308}(5722), 697-702.
 \doi{10.1126/science.1106340}
 
 Zeng, A., Fan, Y., Di, Z., Wang, Y., & Havlin, S. (2021). Fresh teams
 are associated with original and multidisciplinary research. \emph{Nature
-Human Behaviour}, 5(10), 1314-1322. \doi{10.1038/s41562-021-01084-x}
+Human Behaviour, 5}(10), 1314-1322. \doi{10.1038/s41562-021-01084-x}
 }
 \seealso{
-\code{\link[=author_turnover]{author_turnover()}}, \code{\link[=author_survival]{author_survival()}}, \code{\link[=collaboration]{collaboration()}}
+\code{\link[=author_turnover]{author_turnover()}} for the four classes of authors,
+\code{\link[=author_survival]{author_survival()}} for how long cohorts stay, \code{\link[=author_status]{author_status()}}, which
+tests these measures for a trend, and \code{\link[=collaboration]{collaboration()}}.
 }

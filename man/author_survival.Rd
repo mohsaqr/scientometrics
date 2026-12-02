@@ -2,7 +2,7 @@
 % Please edit documentation in R/authors.R
 \name{author_survival}
 \alias{author_survival}
-\title{Cohorts of authors and how long they stay}
+\title{Follow cohorts of authors from their first paper until they stop publishing}
 \usage{
 author_survival(
   data,
@@ -16,25 +16,28 @@ author_survival(
 )
 }
 \arguments{
-\item{data}{A bibliometrix data frame, one row per paper.}
+\item{data}{A bibliography (\code{\link[=as_tidy]{as_tidy()}}, \code{\link[=read_data]{read_data()}}) or a bibliometrix
+data frame, one row per paper, with authors (\code{AU}) and a year (\code{PY}).}
 
-\item{buffer}{The last years of the data in which a last paper is not
-taken as an exit. Default 3.}
+\item{buffer}{The number of last years of the data in which a last paper
+is not taken as an exit, a whole number, 0 or more. Default 3.}
 
-\item{burn_in}{How many first years have their cohorts left out.
-Default 0: none.}
+\item{burn_in}{How many first years have their cohorts left out, a whole
+number, 0 or more. Default 0: none.}
 
-\item{transients}{Follow the authors with one paper too? Default \code{TRUE}.}
+\item{transients}{Follow the authors with one paper too? \code{TRUE}
+(default) or \code{FALSE}.}
 
-\item{conf_level}{The confidence level of the limits. Default 0.95.}
+\item{conf_level}{The confidence level of the limits, between 0 and 1.
+Default 0.95.}
 
-\item{gender}{\code{"female"} or \code{"male"}: the result for the women or the men
-alone. \code{"compared"}: the result for all, with a further table
-\code{x$gender} that sets women, men and the authors left unassigned side
-by side. The genders are read from the \code{gender} of the data, which
-\code{\link[=infer_gender]{infer_gender()}} adds. Default \code{NULL}: gender is not looked at.}
+\item{gender}{\code{"female"} or \code{"male"}: the cohorts of the women or of the
+men alone. \code{"compared"}: the cohorts of all, with further tables
+\code{gender} and \code{gender_survival} that set women, men and the authors left
+unassigned side by side. The genders are read from the \code{gender} column
+that \code{\link[=infer_gender]{infer_gender()}} adds. Default \code{NULL}: gender is not looked at.}
 
-\item{sep}{The separator inside a field. Default \code{";"}.}
+\item{sep}{The separator between the values of one cell. Default \code{";"}.}
 
 \item{span}{The years to describe: the first and the last, such as
 \code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
@@ -43,41 +46,62 @@ out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
 }
 \value{
-A \code{scientometrics_result}, a list of data frames. \code{x$cohorts}: one row per cohort:
-\code{cohort} (the year of the first paper), \code{authors},
+A \code{scientometrics_result} of kind \code{"cohorts"}, a list of data
+frames.
+
+\code{get_results(x, "cohorts")}, one row per cohort: \code{cohort} (the year of
+the first paper), \code{authors}, \code{percent_transients}, \code{percent_lead},
+\code{followed}, \code{exited}, \code{active}, \code{percent_exited} (of \code{followed}; \code{NA}
+for a cohort too recent for an exit to be seen), \code{median_years},
+\code{median_lower} and \code{median_upper}.
+
+\code{get_results(x, "survival")}, one row per cohort and year since the
+first paper, for the years in which an exit can be seen: \code{cohort},
+\code{years}, \code{at_risk}, \code{exits}, \code{survival}, \code{lower} and \code{upper}. The table
+is absent when no cohort is old enough for an exit to be seen.
+
+With \code{gender = "compared"}, \code{get_results(x, "gender")}, one row per
+gender, all its cohorts together (\code{gender}, \code{authors},
 \code{percent_transients}, \code{percent_lead}, \code{followed}, \code{exited}, \code{active},
-\code{percent_exited} (of \code{followed}; \code{NA} for a cohort too recent for an
-exit to be seen), \code{median_years}, \code{median_lower} and
-\code{median_upper}. \code{x$survival} gives one row
-per cohort and year since the first paper: \code{cohort}, \code{years},
-\code{at_risk}, \code{exits}, \code{survival}, \code{lower} and \code{upper}. With
-\code{gender = "compared"}, \code{x$gender} has one row per gender, all its cohorts together
-(\code{authors}, \code{percent_transients}, \code{percent_lead}, \code{followed},
-\code{exited}, \code{active}, \code{median_years} and its limits), and
-\code{x$gender_survival} the share still publishing by gender and years
-since the first paper.
+\code{median_years}, \code{median_lower}, \code{median_upper}), and
+\code{get_results(x, "gender_survival")}, the share still publishing by
+gender and years since the first paper. \code{plot(x)} draws the survival of
+each cohort, \code{plot(x, type = "gender")} the comparison.
+
+A message gives the buffer and the authors still active. Raises
+\code{scientometrics_bad_input} when \code{data} is not a data frame of papers,
+has no authors or no years, or no paper has both; when \code{buffer},
+\code{burn_in}, \code{transients}, \code{conf_level}, \code{gender} or \code{sep} is not as
+described; when \code{burn_in} leaves no cohort; and when no author has the
+gender asked for.
 }
 \description{
-The authors grouped by the year of their first paper, and for each
-cohort: how many publish once and never again, how many ever lead a
-paper, how many have stopped, and the share still publishing after each
-number of years.
+\code{author_survival()} groups the authors by the year of their first paper
+and follows each cohort: how many publish once and never again, how many
+ever lead a paper, how many have stopped, and the share still publishing
+after each number of years. It answers how long the authors of a field
+stay in it, and whether later cohorts stay as long as earlier ones.
 }
 \details{
 An author enters in the year of the first paper and leaves the year
-after the last one (Kwiek and Szymula, 2024), so an author with papers
-in one year only stays one year. An author whose last paper falls in the
+after the last one (Kwiek & Szymula, 2024), so an author with papers in
+one year only stays one year. An author whose last paper falls in the
 last \code{buffer} years of the data is not counted as having left: a pause
-cannot yet be told from an exit. Three years is the usual choice
-(Milojevic, Radicchi and Walsh, 2018); it is a choice, and the result
-should be checked under another. Those authors are followed to the end
-of the data and counted as \code{active}.
+cannot yet be told from an exit. Those authors are followed to the end of
+the data and counted as \code{active} (censored). Three years is the usual
+buffer (Milojevic, Radicchi & Walsh, 2018); it is a choice, and the
+result should be checked under another.
 
-The share still publishing is the product-limit (Kaplan-Meier) estimate
-with Greenwood's confidence limits on the log scale; it is given for the
-years in which an exit can be seen, which for a recent cohort is few or
-none. \code{median_years} is the first year by which half the cohort has
-left, \code{NA} when that is not reached; it is not extrapolated.
+The share still publishing is the product-limit (Kaplan-Meier) estimate,
+\deqn{S(t) = \prod_{j \le t} \left(1 - \frac{d_j}{r_j}\right),}{S(t) =
+product over j <= t of (1 - d_j / r_j),}
+with \code{d_j} the authors of the cohort who leave after \code{j} years and \code{r_j}
+those still followed then, and Greenwood's confidence limits on the log
+scale. It is given for the years in which an exit can be seen, which for
+a recent cohort is few or none. \code{median_years} is the first year at which
+the estimate reaches one half, \code{NA} when it does not; it is not
+extrapolated. \code{median_lower} and \code{median_upper} are the same years read
+on the lower and the upper limit.
 
 A transient is an author with one paper. \code{transients = FALSE} follows
 only the authors with two papers or more, as Milojevic and colleagues
@@ -86,17 +110,10 @@ or the only author of at least one paper.
 
 The first cohorts hold authors who published before the data starts;
 \code{burn_in} leaves out the cohorts of that many first years. No source
-gives a length for it. On an export about one topic all of this is
-about the topic: entering it, staying in it, leaving it. It does not
-measure careers.
+gives a length for it. On an export about one topic all of this is about
+the topic: entering it, staying in it, leaving it. It does not measure
+careers.
 }
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{buffer}, \code{burn_in},
-\code{transients}, \code{conf_level} or \code{sep}, when no paper has an author and a
-year, and when \code{burn_in} leaves no cohort.
-}
-
 \examples{
 papers <- data.frame(
   AU = c("KIM J;LEE A", "KIM J;PARK S", "KIM J;LEE A;CHO M", "LEE A", "KIM J"),
@@ -104,18 +121,21 @@ papers <- data.frame(
 )
 stay <- author_survival(papers)
 stay
-stay$survival
+get_results(stay, "survival")
+author_survival(papers, buffer = 1, transients = FALSE)
 }
 \references{
 Kwiek, M., & Szymula, L. (2024). Quantifying attrition in science: A
 cohort-based, longitudinal study of scientists in 38 OECD countries.
-\emph{Higher Education}. \doi{10.1007/s10734-024-01284-0}
+\emph{Higher Education, 89}(6), 1465-1493. \doi{10.1007/s10734-024-01284-0}
 
 Milojevic, S., Radicchi, F., & Walsh, J. P. (2018). Changing demographics
 of scientific careers: The rise of the temporary workforce. \emph{Proceedings
-of the National Academy of Sciences}, 115(50), 12616-12623.
+of the National Academy of Sciences, 115}(50), 12616-12623.
 \doi{10.1073/pnas.1800478115}
 }
 \seealso{
-\code{\link[=author_turnover]{author_turnover()}}, \code{\link[=author_joiners]{author_joiners()}}
+\code{\link[=author_turnover]{author_turnover()}} and \code{\link[=author_joiners]{author_joiners()}} for the authors of
+each year; \code{\link[=author_status]{author_status()}}, whose cohort table this verb gives in
+full.
 }

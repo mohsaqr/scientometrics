@@ -134,3 +134,41 @@ test_that("set_key() keeps the server, the model and further settings with the k
     expect_error(set_key("openai", "k", bad = c(1, 2)), class = "scientometrics_bad_input")
   })
 })
+
+test_that("a provider is one name in any capitals, and each has its own variable", {
+  with_test_keychain({
+    hush(set_key("OpenRouter", "made-up-mixed", store = "session"))
+    expect_identical(as.character(get_key("openrouter", ask = FALSE)), "made-up-mixed")
+    expect_identical(.key_variables("my-llm"), "MY_LLM_API_KEY")
+    # Gemini reads GOOGLE_API_KEY when GEMINI_API_KEY is not set.
+    Sys.setenv(GOOGLE_API_KEY = "made-up-google")
+    found <- get_key("gemini", ask = FALSE)
+    expect_identical(format(found), "<gemini key, 14 characters, from the environment (GOOGLE_API_KEY)>")
+    Sys.unsetenv("GOOGLE_API_KEY")
+    hush(remove_key("openrouter"))
+  })
+})
+
+test_that("a key never appears in what keys() or print() show, whatever the source", {
+  with_test_keychain({
+    hush(set_key("groq", "made-up-secret-value", store = "session"))
+    Sys.setenv(OPENAI_API_KEY = "made-up-other-secret")
+    shown <- c(unlist(keys()), utils::capture.output(print(get_key("groq", ask = FALSE))),
+               utils::capture.output(print(get_key("openai", ask = FALSE))))
+    expect_false(any(grepl("secret", shown, fixed = TRUE)))
+    # Removing a key the package did not store changes nothing in the environment.
+    said <- testthat::capture_messages(remove_key("openai"))
+    expect_match(said, "still set in the environment", all = FALSE)
+    expect_identical(Sys.getenv("OPENAI_API_KEY"), "made-up-other-secret")
+    Sys.unsetenv("OPENAI_API_KEY")
+    hush(remove_key("groq"))
+  })
+})
+
+test_that("set_key() with nothing to store, outside an interactive session, is refused by class", {
+  skip_if(interactive())
+  with_test_keychain({
+    expect_error(set_key("openai", store = "session"), class = "scientometrics_bad_input")
+    expect_error(set_key("openai", "k", model = c("a", "b"), store = "session"), class = "scientometrics_bad_input")
+  })
+})

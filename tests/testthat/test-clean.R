@@ -277,3 +277,60 @@ test_that("names are written without their special characters, and nothing else 
   # Writing a plain name again changes nothing.
   expect_identical(.bb_plain_names(plain), plain)
 })
+
+# ---- small sets counted by hand -------------------------------------------------------
+
+three_papers <- as_tidy(data.frame(
+  authors = c("Gašević, Dragan; Saqr, Mohammed", "Gasevic, Dragan; SAQR, Mohammed",
+              "Gašević, Dragan; Saqr, M.", NA),
+  year = 2021:2024, stringsAsFactors = FALSE))
+
+test_that("clean_authors() on four papers, counted by hand", {
+  # Five written forms: Gašević, Gasevic, Saqr Mohammed, SAQR Mohammed, Saqr M. By default the accents and the
+  # capitals are set aside: three names. Papers 1 to 3 change, the paper without authors stays NA.
+  expect_message(cleaned <- clean_authors(three_papers), "5 written forms are 3 names; 3 papers changed")
+  expect_identical(cleaned$authors, c("Gasevic, Dragan; Saqr, Mohammed", "Gasevic, Dragan; Saqr, Mohammed",
+                                      "Gasevic, Dragan; Saqr, M.", NA))
+  expect_identical(quiet(clean_authors(three_papers[1, ]))$authors, "Gasevic, Dragan; Saqr, Mohammed")
+  # The one pair left: Saqr, M. against Saqr, Mohammed. SAQR M to SAQR MOHAMMED is 7 edits in 13 letters,
+  # and the two share one co-author, Gasevic, Dragan.
+  path <- tempfile(fileext = ".csv")
+  quiet(clean_authors(three_papers, decisions = path))
+  sheet <- sheet_of(path)
+  expect_identical(c(sheet$from, sheet$to, sheet$kind), c("Saqr, M.", "Saqr, Mohammed", "initials"))
+  expect_equal(c(sheet$similarity, sheet$papers, sheet$papers_to, sheet$shared_coauthors),
+               c(round(1 - 7 / 13, 3), 1, 2, 1))
+  # Invariant: the papers in reverse order get the same names.
+  expect_identical(quiet(clean_authors(three_papers[4:1, ]))$authors, rev(cleaned$authors))
+})
+
+addressed_four <- as_tidy(data.frame(
+  addresses = c("Department of Computing, University of Turku, Turku, Finland",
+                "UNIVERSITY OF TURKU, Turku, Finland; University of Oulu, Oulu, Finland",
+                "The University of Oulu, Oulu, Finland", NA),
+  year = 2020:2023, stringsAsFactors = FALSE))
+
+test_that("clean_institutions() on four papers, counted by hand, in any order", {
+  # The department is not the institution; capitals are one name; "The University of Oulu" and
+  # "University of Oulu" are one paper each and written from Finland: the form without the article.
+  expect_message(cleaned <- clean_institutions(addressed_four), "2 institutions in 3 of 4 papers")
+  expect_identical(cleaned$institutions, c("UNIVERSITY OF TURKU", "UNIVERSITY OF TURKU; UNIVERSITY OF OULU",
+                                           "UNIVERSITY OF OULU", NA))
+  # Invariant: the papers in reverse order get the same institutions.
+  expect_identical(quiet(clean_institutions(addressed_four[4:1, ]))$institutions, rev(cleaned$institutions))
+  expect_error(clean_institutions(addressed_four, affiliations = "nowhere"), class = "scientometrics_bad_input")
+})
+
+test_that("clean_keywords() on four papers, counted by hand, in any order and twice", {
+  # Ten written forms (MOOC, Chat-bots, Learning analytics, moocs, Chatbot, learning analytic, NLP, Moocs,
+  # chatbot, natural language processing); with capitals set aside, eight keywords. Paper 3 is written as it
+  # will be and does not change.
+  expect_message(cleaned <- clean_keywords(keyworded), "10 written forms became 8 keywords; 3 papers changed")
+  expect_identical(cleaned$keywords[3], keyworded$keywords[3])
+  # Invariants: the order of the papers, a second run and the order of `include` change nothing.
+  expect_identical(quiet(clean_keywords(keyworded[4:1, ]))$keywords, rev(cleaned$keywords))
+  expect_identical(quiet(clean_keywords(cleaned))$keywords, cleaned$keywords)
+  expect_identical(quiet(clean_keywords(keyworded, include = c("plurals", "hyphens")))$keywords,
+                   quiet(clean_keywords(keyworded, include = c("hyphens", "plurals")))$keywords)
+  expect_error(clean_keywords(keyworded, columns = "nowhere"), class = "scientometrics_bad_input")
+})

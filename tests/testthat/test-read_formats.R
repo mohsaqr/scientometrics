@@ -435,3 +435,40 @@ test_that("a citation count or a year that is not a number is missing, counted a
   expect_identical(papers$year, c(2020L, NA))
   expect_identical(papers$year_raw, c("2020", "in press"))
 })
+
+# ---- added: read_formats() and read_data() ------------------------------------------------
+
+test_that("read_formats(): every alias names a listed format, and the Scopus rows are as written", {
+  formats <- read_formats()
+  expect_true(all(.rd_aliases %in% formats$format))
+  expect_identical(subset(formats, database == "Scopus")$format, c("scopus_csv", "scopus_bibtex", "scopus_ris"))
+  expect_identical(subset(formats, database == "Scopus")$references, c("text", "text", "text"))
+  expect_true(all(formats$references %in% c("text", "text, rewritten", "identifiers", "identifiers when exported",
+                                             "none", "as written")))
+})
+
+test_that("read_data() reads the example export: four records, one id each, by hand", {
+  records <- system.file("extdata", "wos_records.txt", package = "scientometrics")
+  papers <- read_quietly(records)
+  # The file holds four records (four "ER" lines), of 2016, 2017, 2021 and 2022.
+  expect_identical(nrow(papers), 4L)
+  expect_identical(papers$year, c(2016L, 2017L, 2021L, 2022L))
+  expect_identical(papers$id, sprintf("P%05d", 1:4))
+  expect_identical(names(papers)[1:4], c("id", "title", "year", "journal"))
+})
+
+test_that("read_data(): a file read twice is its records twice, and `drop` takes only what it names", {
+  records <- system.file("extdata", "wos_records.txt", package = "scientometrics")
+  once <- read_quietly(records)
+  twice <- read_quietly(c(records, records))
+  expect_identical(twice$id, sprintf("P%05d", 1:8))
+  expect_identical(twice[5:8, setdiff(names(twice), "id")], `rownames<-`(twice[1:4, setdiff(names(twice), "id")], 5:8))
+  expect_identical(twice[1:4, ], once)
+  # A name the data does not have is passed over; a name it has goes, and nothing else.
+  expect_identical(read_quietly(records, drop = "no_such_column"), once)
+  dropped <- read_quietly(records, drop = "references")
+  expect_identical(names(dropped), setdiff(names(once), "references"))
+  expect_error(read_data(records, cores = 0), class = "scientometrics_bad_input")
+  expect_error(read_data(records, drop = 1), class = "scientometrics_bad_input")
+  expect_error(read_data(records, format = c("wos", "scopus")), class = "scientometrics_bad_input")
+})

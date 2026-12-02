@@ -358,29 +358,35 @@
 
 # ---- combinations -------------------------------------------------------------------
 
-#' Combinations of entries on one paper
+#' Count the papers that carry each combination of the most frequent entries
 #'
 #' @description
-#' Counts the papers that carry each combination of the most frequent
-#' entries of a field: the keywords used together, the countries that publish
-#' together. Where [cooccurrence()] crosses two fields and a network counts
-#' pairs, this counts whole sets, so that three keywords used together are
-#' one line. `plot()` draws it as bars over a matrix of dots (an UpSet
-#' plot).
+#' `combinations()` counts the papers that carry each combination of the most
+#' frequent entries of a field: the keywords used together, the countries
+#' that publish together. Where [cooccurrence()] crosses two fields and a
+#' network counts pairs, this counts whole sets, so that three keywords used
+#' together on a paper are one combination, not three pairs. `plot()` draws
+#' the result as bars over a matrix of dots (an UpSet plot; Lex et al.,
+#' 2014).
 #'
 #' @details
-#' Only the `n` most frequent entries are followed. A paper's combination is
-#' the set of followed entries it carries, whatever else it carries; a paper
+#' The `n` entries on most papers are followed. A paper's combination is the
+#' set of followed entries it carries, whatever else it carries; a paper
 #' with none of them is not counted. A combination of one entry is a paper
-#' with that entry and none of the other followed ones.
+#' with that entry and none of the other followed ones. Each counted paper
+#' is in exactly one combination, so `papers` adds to the papers with a
+#' followed entry (before `top` cuts the table). Combinations are ranked by
+#' their papers; among equals the smaller combination comes first, then the
+#' one of the more frequent entries.
 #'
 #' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
 #'   data frame.
 #' @param what The field: `"keywords"` (default), `"keywords_plus"`,
-#'   `"authors"`, `"institutions"`, `"countries"`.
-#' @param n The number of most frequent entries followed. Default 8.
-#' @param top The number of combinations returned, most papers first. Default
-#'   15.
+#'   `"authors"`, `"institutions"` or `"countries"`.
+#' @param n The number of most frequent entries followed, 2 or more. Default
+#'   8.
+#' @param top The number of combinations returned, most papers first.
+#'   Default 15.
 #' @param column A column to count in place of the field's own. Default
 #'   `NULL`.
 #' @param sep The separator of the entries of a paper. Default `";"`.
@@ -389,29 +395,35 @@
 #' @param remove Values left out of the count, as in [frequencies()]. Default
 #'   `NULL`.
 #'
-#' @return A `scientometrics_result`, a list of data frames. `x$combinations`, one row per
-#'   combination:
-#'   `rank`, `combination` (the entries, joined by ` + `), `entries` (how
-#'   many), `papers` and `percent_papers` (of all the papers).
+#' @return A `scientometrics_result`. Its table,
+#'   `get_results(x, "combinations")` (or `as.data.frame(x)`), has one row per
+#'   combination, most papers first: `rank` (ties share the lowest rank),
+#'   `combination` (the entries, joined by `" + "`, most frequent first),
+#'   `entries` (how many), `papers` and `percent_papers` (of all the papers of
+#'   `data`, with or without a followed entry). `plot(x)` draws it.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data` or argument, and when
-#' the field is not in the data.
+#'   Raises `scientometrics_bad_input` for a bad `data`, `n` below 2, a bad
+#'   `top` or `sep`, no paper in `span`, and a field or column that is not in
+#'   the data.
 #'
 #' @references
 #' Lex, A., Gehlenborg, N., Strobelt, H., Vuillemot, R., & Pfister, H.
-#' (2014). UpSet: visualization of intersecting sets. *IEEE Transactions on
-#' Visualization and Computer Graphics, 20*(12), 1983-1992.
+#' (2014). UpSet: Visualization of intersecting sets. *IEEE Transactions on
+#' Visualization and Computer Graphics*, 20(12), 1983-1992.
 #' \doi{10.1109/TVCG.2014.2346248}
 #'
 #' @examples
 #' papers <- as_tidy(data.frame(
-#'   keywords = c("MOOC; Chatbot", "MOOC", "Chatbot; MOOC; Feedback", "Feedback"),
-#'   year = 2020:2023
+#'   keywords = c("MOOC; Chatbot", "MOOC", "Chatbot; MOOC; Feedback", "Feedback", "MOOC; Chatbot"),
+#'   year = 2019:2023
 #' ))
-#' combinations(papers)
-#' plot(combinations(papers))
-#' @seealso [cooccurrence()], [network_of()], [frequencies()]
+#' pairs <- combinations(papers)
+#' pairs
+#' # Following the two most frequent keywords only: paper 3 counts as MOOC + Chatbot.
+#' combinations(papers, n = 2)
+#' plot(pairs)
+#' @seealso [cooccurrence()] for two fields crossed, [network_of()] and
+#'   [analyse_networks()] for pairs, [frequencies()] for single entries.
 #' @export
 combinations <- function(data, what = c("keywords", "keywords_plus", "authors", "institutions", "countries"), n = 8,
                          top = 15, column = NULL, sep = ";", span = NULL, remove = NULL) {
@@ -539,23 +551,25 @@ combinations <- function(data, what = c("keywords", "keywords_plus", "authors", 
     ggplot2::theme(legend.position = "bottom", legend.margin = ggplot2::margin(0, 0, 0, 0))
 }
 
-#' A world map of the countries of a corpus
+#' Draw the countries of a corpus on a world map, with their collaboration links
 #'
 #' @description
-#' Draws the countries of the papers on a world map, each shaded by its
-#' papers, and, with `links = TRUE`, the collaboration network of the
-#' countries over it. It is a figure of geography: for a network with no
-#' map, see [plot_network()].
+#' `plot_map()` shades each country of the papers on a world map by its
+#' papers and, with `links = TRUE`, draws the collaboration network of the
+#' countries over it. It answers where a field is published and which
+#' countries publish together. It is a figure of geography; for a network
+#' without a map, see [plot_network()].
 #'
 #' @details
 #' A country is shaded by the papers of its corresponding authors, as
-#' [countries()] counts them. The links are the country network of bibnets,
-#' `network_of(data, "countries", ...)`, built with the `counting`,
-#' `similarity`, `threshold`, `min_occur` and `top_n` given here and drawn
-#' as it comes back: every link it returns is a line, as wide as its
-#' `weight`. A message states the arguments used and the links drawn. A
-#' country the map has no shape for (Hong Kong, Macao) is named in a warning
-#' and not drawn.
+#' [countries()] counts them (`measure = "papers"`), or by its share of
+#' those papers, in percent (`measure = "percent"`). Names that are one
+#' region of the map (England and Scotland) add up. The links are the
+#' country network of bibnets, `network_of(data, "countries", ...)`, built
+#' with the `counting`, `similarity`, `threshold`, `min_occur` and `top_n`
+#' given here, and drawn as they come back: each link is a line between the
+#' middles of the two countries, as wide as its `weight`. A message states the
+#' arguments used and the links drawn.
 #'
 #' @inheritParams network_of
 #' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
@@ -568,14 +582,16 @@ combinations <- function(data, what = c("keywords", "keywords_plus", "authors", 
 #'   papers and the links among them, as in bibnets. Default 20, so that the
 #'   lines can be told apart; `NULL` draws every link.
 #'
-#' @return A ggplot.
+#' @return A `ggplot`: one polygon layer of the countries (the shading in the
+#'   column `papers` of its data, `NA` for a country without papers) and,
+#'   with `links = TRUE`, a second layer of segments, one per link drawn.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data` or argument, when the
-#' data has no countries, and when the network has no link;
-#' `scientometrics_missing_package` when maps, or bibnets for the links, is
-#' not installed. Warns `scientometrics_map_unmatched` for a country that
-#' is not on the map.
+#'   Raises `scientometrics_bad_input` for a bad `data` or `links`, when the
+#'   data has no countries, and when the network has no link;
+#'   `scientometrics_missing_package` when maps, or bibnets for the links, is
+#'   not installed. Warns `scientometrics_map_unmatched` for a country that
+#'   is not on the map (Hong Kong, Macao), which is then not drawn. A
+#'   `measure` other than the two is refused by [match.arg()].
 #'
 #' @examples
 #' papers <- as_tidy(data.frame(
@@ -584,9 +600,11 @@ combinations <- function(data, what = c("keywords", "keywords_plus", "authors", 
 #' ))
 #' if (requireNamespace("maps", quietly = TRUE)) {
 #'   plot_map(papers)
+#'   plot_map(papers, measure = "percent")
 #'   if (requireNamespace("bibnets", quietly = TRUE)) plot_map(papers, links = TRUE)
 #' }
-#' @seealso [plot_network()], [network_of()], [countries()]
+#' @seealso [countries()] for the counts, [network_of()] for the links,
+#'   [plot_network()] for a network without a map.
 #' @export
 plot_map <- function(data, measure = c("papers", "percent"), links = FALSE, counting = "full", similarity = "none",
                      threshold = 0, min_occur = 1L, top_n = 20, span = NULL) {
@@ -613,65 +631,84 @@ plot_map <- function(data, measure = c("papers", "percent"), links = FALSE, coun
                   format(nrow(edges), big.mark = ",")))
 }
 
-#' A network of the entries of a field
+#' Draw a network of authors, keywords, countries, institutions or sources
 #'
 #' @description
-#' Draws the network bibnets builds: the authors who write together, the
-#' keywords used together, the countries or institutions that collaborate.
-#' The entries stand on a circle, each in its own colour, and a line joins
-#' two that are linked, wider for more weight.
+#' `plot_network()` draws a bibliometric network. Given the papers, it draws
+#' the network bibnets builds for a field (the authors who write together,
+#' the keywords used together, the countries or institutions that
+#' collaborate) on a circle, as a `ggplot`. Given a network, as
+#' [analyse_networks()] returns it, or links, it draws them with
+#' [cograph::splot()], with the communities of the nodes when asked.
 #'
 #' @details
-#' The network is `network_of(data, what, ...)`, built by bibnets with the
-#' `counting`, `similarity`, `threshold`, `min_occur` and `top_n` given
-#' here, under the same names and with the same meaning, and drawn as it
-#' comes back: every link it returns is a line, as wide as its `weight`,
-#' and every entry that has a link is a point. A message states the
-#' arguments used and what was drawn. The entry with most weight is at the
-#' top, the others follow round the circle; a line takes the colour of
-#' each of its two ends for half its way. It is a figure of who is tied to
-#' whom and how strongly, not a layout that puts close collaborators near
-#' each other.
+#' **From the papers.** The network is `network_of(data, what, ...)`, built
+#' by bibnets with the `counting`, `similarity`, `threshold`, `min_occur` and
+#' `top_n` given here, under the same names and with the same meaning, and
+#' drawn as it comes back: every link is a line as wide as its `weight`, and
+#' every entry that has a link is a point. A message states the arguments
+#' used and what was drawn. The entry with most weight (the sum of the
+#' weights of its links) is at the top and the others follow clockwise round
+#' the circle; a line bends towards the middle and takes the colour of each
+#' of its two ends for half its way. It is a figure of who is tied to whom
+#' and how strongly, not a layout that puts close collaborators near each
+#' other. `communities` and `...` are not used here.
+#'
+#' **A network of analyse_networks().** `plot_network(x)` draws `x` with
+#' [cograph::splot()]. The network carries the style of a bibliometric
+#' figure (cograph's Gephi layout, small nodes sized by the weight of their
+#' links, or by the times they are cited in a citation network, names below
+#' the nodes, links as wide as their weight), and cograph reads it; an
+#' argument given in `...` replaces the part of the style it names. The other
+#' arguments (`what`, `counting` and the rest) are not used: the network is
+#' already built. With `communities`, cograph finds the communities
+#' ([cograph::communities()], Louvain by default; Blondel et al., 2008) with
+#' the seed 1, and each is drawn in its own colour, with a legend.
+#'
+#' **Any network.** `data` can also be links: a network of bibnets, or any
+#' data frame with the columns `from` and `to` (and `weight`, 1 when absent);
+#' they are made a cograph network and drawn in the same style. A matrix of
+#' weights or an igraph graph is handed to [cograph::splot()] as it is, and
+#' drawn as cograph draws it.
 #'
 #' @inheritParams network_of
+#' @param data The papers: a bibliography ([as_tidy()], [read_data()]) or a
+#'   bibliometrix data frame. Or a network to draw: one built by
+#'   [analyse_networks()], links (a data frame with `from` and `to`), a
+#'   matrix of weights or an igraph graph.
+#' @param what For papers, the nodes: `"authors"` (default), `"keywords"`,
+#'   `"keywords_plus"`, `"countries"`, `"institutions"` or `"sources"`, each
+#'   built by its bibnets function as in [network_of()].
 #' @param top_n Keep the `top_n` entries with most papers and the links
 #'   among them, as in bibnets. Default 20, so that the figure can be read;
-#'   `NULL` draws every entry.
-#'
-#' @param ... For a network built by [analyse_networks()]: any argument of
-#'   [cograph::splot()], such as `layout`, `groups`, `node_size_range` or
-#'   `edge_alpha`; it comes before the style the network carries. Unused for
-#'   papers.
-#'
+#'   `NULL` draws every entry. For papers only.
 #' @param communities For a network: colour the nodes by their community?
 #'   `FALSE` (default): one colour. `TRUE`: the communities
-#'   [cograph::communities()] finds with `"louvain"`. Or the name of
-#'   another of its methods, such as `"walktrap"`, `"fast_greedy"`,
-#'   `"leiden"` or `"infomap"`.
+#'   [cograph::communities()] finds with `"louvain"`. Or the name of another
+#'   of its methods, such as `"walktrap"`, `"fast_greedy"`, `"leiden"` or
+#'   `"infomap"`. Not used for papers.
+#' @param ... For a network or links: any argument of [cograph::splot()],
+#'   such as `layout`, `groups`, `node_size_range` or `edge_alpha`; it comes
+#'   before the style the network carries. Not used for papers.
 #'
-#' @section Any network:
-#' `data` can also be links: a network of bibnets, or any data frame with
-#' the columns `from` and `to` (and `weight`, 1 when absent); they are drawn
-#' in the same style. A matrix of weights or an igraph graph is handed to
-#' [cograph::splot()] as it is, and drawn as cograph draws it.
-#'
-#' @section A network of analyse_networks():
-#' `plot_network(x)`, with `x` the network [analyse_networks()] returns,
-#' draws it with [cograph::splot()]. The network carries the style of a
-#' bibliometric figure (cograph's Gephi layout, small nodes sized by the
-#' weight of their links, names below the nodes, links as wide as their
-#' weight), and cograph reads it; an argument given to `plot_network()`
-#' replaces the part of the style it names. The other arguments are not
-#' used: the network is already built.
-#'
-#' @return A ggplot; for a network of [analyse_networks()], the
+#' @return From the papers, a `ggplot` of three layers: the links as paths
+#'   (two halves per link, their data holding `value`, the weight of the
+#'   link), the entries as points, one per entry with a link, and their
+#'   names. For a network, links, a matrix or an igraph graph, the
 #'   `cograph_network` that was drawn, invisibly.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data`, when the field is not
-#' in the data, and when the network has no link;
-#' `scientometrics_missing_package` without bibnets. An argument bibnets
-#' refuses is refused by bibnets.
+#'   Raises `scientometrics_bad_input` for a bad `data`, a field that is not
+#'   in the data, a network with no link, and a `communities` that is not
+#'   `TRUE`, `FALSE` or one method name; `scientometrics_missing_package`
+#'   without bibnets (for papers or links) or cograph (for a network). An
+#'   argument bibnets refuses is refused by bibnets, and one cograph refuses
+#'   by cograph.
+#'
+#' @references
+#' Blondel, V. D., Guillaume, J.-L., Lambiotte, R., & Lefebvre, E. (2008).
+#' Fast unfolding of communities in large networks. *Journal of Statistical
+#' Mechanics: Theory and Experiment*, 2008(10), P10008.
+#' \doi{10.1088/1742-5468/2008/10/P10008}
 #'
 #' @examples
 #' papers <- as_tidy(data.frame(
@@ -682,7 +719,14 @@ plot_map <- function(data, measure = c("papers", "percent"), links = FALSE, coun
 #'   plot_network(papers, "keywords")
 #'   plot_network(papers, "keywords", similarity = "jaccard")
 #' }
-#' @seealso [network_of()], [plot_map()]
+#' if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("cograph", quietly = TRUE)) {
+#'   keywords <- analyse_networks(papers, network = "keywords")
+#'   plot_network(keywords, communities = TRUE)
+#'   plot_network(keywords, layout = "circle")
+#'   plot_network(data.frame(from = c("MOOC", "MOOC"), to = c("CHATBOT", "FEEDBACK")))
+#' }
+#' @seealso [analyse_networks()] to build and measure a network,
+#'   [network_of()] for the links alone, [plot_map()] for countries on a map.
 #' @export
 plot_network <- function(data, what = c("authors", "keywords", "keywords_plus", "countries", "institutions", "sources"),
                          counting = "full", similarity = "none", threshold = 0, min_occur = 1L, top_n = 20, column = NULL,
@@ -721,36 +765,54 @@ plot_network <- function(data, what = c("authors", "keywords", "keywords_plus", 
 
 # ---- one verb per figure of a ranking ------------------------------------------------
 
-#' Bar, treemap, marimekko, waffle and alluvial figures of a ranking
+#' Draw a ranking of entries as bars, a treemap, a marimekko, a waffle or alluvials
 #'
 #' @description
-#' Each draws a ranking of entries (sources, authors, countries, keywords,
-#' document types and the like) as one kind of figure. They are
-#' `plot(x, type = ...)` under a name of their own; `plot()` with `type`
-#' does the same.
+#' `plot_bar()`, `plot_treemap()`, `plot_marimekko()`, `plot_waffle()` and
+#' `plot_alluvials()` each draw a ranking of entries (sources, authors,
+#' countries, keywords, document types and the like) as one kind of figure.
+#' Each is `plot(x, type = ...)` under a name of its own, and takes the same
+#' further arguments.
 #'
-#' * `plot_bar()`: a bar per entry, the count written at its end; a table by
-#'   period has a panel per period.
+#' * `plot_bar()`: a bar per entry, as long as its papers, the count written
+#'   at its end; a table by period has a panel per period.
 #' * `plot_treemap()`: a tile per entry, its area the papers; a panel per
 #'   period. Needs treemapify.
-#' * `plot_marimekko()`: the nine most frequent entries as tiles, each area
-#'   its share; a panel per period, an entry in the same colour in each.
+#' * `plot_marimekko()`: the nine most frequent entries (eight by period,
+#'   the rest as "Other") as tiles, each tile's area its share of the papers
+#'   of the entries drawn; a panel per period, an entry in the same colour in
+#'   each.
 #' * `plot_waffle()`: a hundred squares shared among the eight most frequent
-#'   entries (largest remainders); a panel per period.
+#'   entries in proportion to their papers; a panel per period.
 #' * `plot_alluvials()`: the entries' shares flowing from period to period.
 #'   It needs a table by period (`every =`). Needs ggalluvial.
 #'
+#' @details
+#' The squares of a waffle are shared by largest remainders: each entry
+#' takes the whole part of `100 * share`, and the squares left go to the
+#' largest fractional parts, so that they add to a hundred. The tiles of a
+#' marimekko fill the space once: the first entry takes its share of the
+#' longer side, and the others are laid out in what is left. Shares are of
+#' the papers of the entries the table holds. In the figures of parts each
+#' part is numbered, and the number is written on the figure and in the
+#' legend, so that no part is read by colour alone.
+#'
 #' @param x A ranking: the result of [describe()] with `what`,
 #'   [frequencies()] or [countries()], with or without `every`.
-#' @param ... Further arguments of [plot()], such as `case`.
+#' @param ... Further arguments of [plot()], such as `case`, `label` (for a
+#'   marimekko: `"percent"`, `"count"` or `"none"`) or `measure` (for bars:
+#'   `"papers"` or `"percent"`).
 #'
-#' @return A `ggplot` object.
+#' @return A `ggplot`. A bar figure has a layer of bars and one of counts; a
+#'   waffle a layer of a hundred tiles per panel; a marimekko a layer of one
+#'   rectangle per entry drawn.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` when `x` is not a result of the package,
-#' or the figure does not apply to it (an alluvial plot of a table that is not
-#' by period), and `scientometrics_missing_package` when a needed package is
-#' not installed.
+#'   Raises `scientometrics_bad_input` when `x` is not a result of the
+#'   package, when the figure does not apply to it (a ranking of another
+#'   result, an alluvial plot of a table that is not by period) or an
+#'   argument does not apply to the figure, and
+#'   `scientometrics_missing_package` when treemapify or ggalluvial is
+#'   needed and not installed.
 #'
 #' @examples
 #' papers <- data.frame(
@@ -760,11 +822,15 @@ plot_network <- function(data, what = c("authors", "keywords", "keywords_plus", 
 #' sources <- describe(papers, "sources")
 #' plot_bar(sources)
 #' plot_marimekko(sources)
+#' # 50, 33 and 17 squares: the 17th square of 1/6 goes to the largest remainder.
 #' plot_waffle(sources)
 #' if (requireNamespace("treemapify", quietly = TRUE)) plot_treemap(sources)
 #' by_period <- describe(papers, "sources", every = 2)
+#' plot_bar(by_period)
 #' if (requireNamespace("ggalluvial", quietly = TRUE)) plot_alluvials(by_period)
-#' @seealso [plot_map()] for countries on a world map, [plot.scientometrics_result()]
+#' @seealso [plot.scientometrics_result()], the method these call;
+#'   [plot_map()] for countries on a world map; [describe()],
+#'   [frequencies()].
 #' @export
 plot_bar <- function(x, ...) .bb_plot_kind(x, "bars", ...)
 
@@ -784,9 +850,377 @@ plot_waffle <- function(x, ...) .bb_plot_kind(x, "waffle", ...)
 #' @export
 plot_alluvials <- function(x, ...) .bb_plot_kind(x, "alluvial", ...)
 
+#' Draw the flows between the layers of a network as an alluvial diagram
+#'
+#' `plot_alluvial()` draws a network of several kinds of node, built by
+#' [analyse_networks()] with two or more kinds in `network`, as an alluvial
+#' diagram: one column per kind of node, each entry a block as tall as its
+#' papers in the figure, and a band between two entries of neighbouring
+#' columns as wide as the number of papers that hold both. It shows which
+#' entries of one kind go with which entries of the next: which countries
+#' write on which topics, and where those topics are published.
+#'
+#' The diagram is drawn by cograph (`cograph::plot_transitions()`, the engine
+#' of its `plot_alluvial()`). The columns are in the
+#' order of the layers of the network, titled by the kind of node; the bands
+#' are grey and translucent, so that bands that cross can be read; a long
+#' name is cut at 28 characters. Every argument of `cograph::plot_transitions()`
+#' can be given and comes before these defaults.
+#'
+#' @param x A network of several kinds of node from [analyse_networks()].
+#'   A ranking of [describe()], [frequencies()] or [countries()] is drawn as
+#'   [plot_alluvials()] draws it.
+#' @param ... Arguments of `cograph::plot_transitions()`, such as `label_size`,
+#'   `flow_fill`, `flow_color_by`, `show_values`, `min_flow` or `title`.
+#'
+#' @return A `ggplot`. Raises `scientometrics_bad_input` when `x` is a
+#'   network of one kind of node, and `scientometrics_missing_package` when
+#'   cograph is not installed.
+#'
+#' @seealso [analyse_networks()] to build the network; [plot_network()] to
+#'   draw it as a network.
+#'
+#' @examples
+#' papers <- data.frame(
+#'   AU_CO = c("FINLAND;SPAIN", "FINLAND", "SPAIN", "FINLAND;SPAIN", "JAPAN"),
+#'   DE = c("MOOC;FEEDBACK", "MOOC", "DASHBOARD;FEEDBACK", "MOOC;DASHBOARD", "FEEDBACK"),
+#'   SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL B", "JOURNAL A")
+#' )
+#' if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("cograph", quietly = TRUE)) {
+#'   flows <- analyse_networks(papers, network = c("countries", "keywords", "sources"))
+#'   flows
+#'   plot_alluvial(flows)
+#' }
+#' @export
+plot_alluvial <- function(x, ...) {
+  if (inherits(x, "scientometrics_result")) return(.bb_plot_kind(x, "alluvial", ...))
+  layers <- if (inherits(x, "scientometrics_network")) x$meta$layers
+  if (is.null(layers)) {
+    .bad_input(paste("`x` must be a network of several kinds of node, as",
+                     "analyse_networks(papers, network = c(\"countries\", \"keywords\")) builds it"))
+  }
+  .bb_needs_package("cograph", "plot_alluvial()")
+  # A long name is cut, as in the network figure; two names cut alike are told apart by a number.
+  entries <- unique(unlist(lapply(x$meta$flows, \(flow) c(rownames(flow), colnames(flow))), use.names = FALSE))
+  shown <- make.unique(.bb_short(.bb_title_case(entries), 28L), sep = " ")
+  flows <- lapply(x$meta$flows, \(flow) {
+    dimnames(flow) <- list(shown[match(rownames(flow), entries)], shown[match(colnames(flow), entries)])
+    flow
+  })
+  entries <- shown
+  titles <- .bb_sentence(gsub("_", " ", layers, fixed = TRUE))
+  # Okabe-Ito, repeated over the entries; a block is told from its neighbours by its name beside it.
+  colours <- rep_len(setdiff(.bb_palette, "#000000"), length(entries))
+  # The names of the outer columns stand outside them and those of a middle column on its blocks; the bands
+  # are translucent, as cograph draws them, because bands that cross are read through one another.
+  style <- list(from_title = titles, flow_fill = "grey55", label_position = "outside", label_size = 3, title_size = 4,
+                from_colors = stats::setNames(colours, entries))
+  asked <- utils::modifyList(style, list(...))
+  asked$track_individuals <- FALSE
+  # Always as a list of tables, one per pair of neighbouring layers: given one bare matrix, cograph 2.7.25 sizes
+  # the blocks in the alphabetical order of the names and labels them in the order of the matrix.
+  do.call(cograph::plot_transitions, c(list(flows), asked))
+}
+
 .bb_plot_kind <- function(x, type, ...) {
   if (!inherits(x, "scientometrics_result")) {
     .bad_input(sprintf("`x` must be a ranking from describe(), frequencies() or countries(), not %s", class(x)[1L]))
   }
   plot(x, type = type, ...)
+}
+
+# ---- bands: one band per entry, one mark per paper ----------------------------------------
+
+# One of the words an argument takes; the first when the argument is left as written.
+.bb_choice <- function(value, choices, argument) {
+  if (identical(value, choices)) return(choices[1L])
+  if (!(is.character(value) && length(value) == 1L && !is.na(value) && value %in% choices)) {
+    .bad_input(sprintf("`%s` must be one of %s", argument, paste(dQuote(choices, FALSE), collapse = ", ")))
+  }
+  value
+}
+
+# One number between `least` and `most`.
+.bb_amount <- function(value, argument, least, most) {
+  if (!(is.numeric(value) && length(value) == 1L && is.finite(value) && value >= least && value <= most)) {
+    .bad_input(sprintf("`%s` must be one number from %s to %s", argument, format(least), format(most)))
+  }
+  invisible(value)
+}
+
+# `draw()` under a seed of its own; the random stream of the session is left as it was.
+.bb_seeded <- function(seed, draw) {
+  had_seed <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
+  old_seed <- if (had_seed) get(".Random.seed", envir = globalenv(), inherits = FALSE)
+  on.exit(if (had_seed) assign(".Random.seed", old_seed, envir = globalenv()) else rm(".Random.seed", envir = globalenv()),
+          add = TRUE)
+  set.seed(seed)
+  draw()
+}
+
+# The colours of the marks: by the verdict on the trend, by year, or one colour.
+.bb_band_colours <- function(colour, background, colours, years) {
+  dark <- background == "dark"
+  if (colour == "trend") {
+    chosen <- colours %||% if (dark) c("#56B4E9", "#FFFFFF", "#E69F00") else c("#0072B2", "#1B1B1F", "#D55E00")
+    if (length(chosen) != 3L) .bad_input("`colours` must be three colours with colour = \"trend\": rising, no trend, falling")
+    return(stats::setNames(chosen, c("rising", "no trend", "falling")))
+  }
+  if (colour == "year") {
+    chosen <- colours %||% if (dark) c("#E69F00", "#FFFFFF", "#56B4E9") else c("#D55E00", "#3A2A3A", "#0072B2")
+    if (length(chosen) < 2L) .bad_input("`colours` must be two colours or more with colour = \"year\": first year to last")
+    return(stats::setNames(grDevices::colorRampPalette(chosen)(length(years)), years))
+  }
+  chosen <- colours %||% if (dark) "#56B4E9" else "#0072B2"
+  if (length(chosen) != 1L) .bad_input("`colours` must be one colour with colour = \"none\"")
+  chosen
+}
+
+# One solid line per entry: its colour follows the share of each year's papers, a ring marks the peak.
+.bb_band_lines <- function(shown, bands, thickness, diamond, labels, colours, judged) {
+  first <- min(shown$year)
+  last <- max(shown$year)
+  shades <- colours %||% c("#D6E6F2", "#56B4E9", "#0072B2", "#00263D")
+  if (length(shades) < 2L) .bad_input("`colours` must be two colours or more with marks = \"lines\": lowest share to highest")
+  # The share between two years, in small steps, so that the colour changes smoothly along the line.
+  fine <- do.call(rbind, lapply(split(shown, shown$name), \(one) {
+    if (nrow(one) < 2L) return(data.frame(row = one$row, year = one$year, share = one$percent))
+    smooth <- stats::approx(one$year, one$percent, xout = seq(min(one$year), max(one$year), by = 0.02))
+    data.frame(row = one$row[1L], year = smooth$x, share = smooth$y)
+  }))
+  figure <- ggplot2::ggplot(fine, ggplot2::aes(x = .data$year, y = .data$row, group = .data$row, colour = .data$share)) +
+    ggplot2::geom_path(linewidth = .bb_lw(thickness), lineend = "round") +
+    ggplot2::scale_colour_gradientn(colours = shades, limits = c(0, NA), name = "% of the year's papers")
+  if (diamond) {
+    figure <- figure + ggplot2::geom_point(data = bands, ggplot2::aes(x = .data$peak_year, y = .data$row),
+                                           inherit.aes = FALSE, shape = 21, size = 2.6, stroke = 0.9, fill = "white",
+                                           colour = "#1B1B1F")
+  }
+  step <- (last - first + 1) / 13
+  if (labels) {
+    bands$peak <- sprintf("%.1f%% in %d", bands$peak_share, bands$peak_year)
+    if (judged) bands$peak <- paste(bands$peak, bands$trend, sep = ", ")
+    figure <- figure + ggplot2::geom_text(data = bands, ggplot2::aes(x = last + 0.3 + 0.2 * step, y = .data$row,
+                                                                     label = .data$peak),
+                                          inherit.aes = FALSE, hjust = 0, colour = "#000000")
+  }
+  years <- pretty(c(first, last), n = min(last - first + 1, 13))
+  figure +
+    ggplot2::scale_y_continuous(breaks = bands$row, labels = bands$label, expand = ggplot2::expansion(add = 0.6)) +
+    ggplot2::scale_x_continuous(breaks = years[years >= first & years <= last & years == round(years)]) +
+    ggplot2::coord_cartesian(xlim = c(first, last + if (labels) 2.2 * step else 0), clip = "off") +
+    ggplot2::labs(x = NULL, y = NULL) +
+    ggplot2::guides(colour = ggplot2::guide_colourbar(barwidth = 14, barheight = 0.55, title.position = "top")) +
+    .bb_theme() +
+    ggplot2::theme(panel.grid = ggplot2::element_blank(), legend.position = "bottom",
+                   plot.background = ggplot2::element_rect(fill = "white", colour = NA))
+}
+
+#' Draw entries over time as bands of marks, one mark per paper
+#'
+#' @description
+#' `plot_bands()` draws the entries followed by [trends()] (keywords,
+#' sources, authors and the like) as horizontal bands on one time axis. In a
+#' band, each tick or dot is one paper that names the entry, placed at random
+#' within its year, so a dense stretch is a time of much use. It answers
+#' "when was each topic written about, and how much?".
+#'
+#' A diamond marks the mean year of the marks of the band, and the bands are
+#' ordered by it, the earliest at the top. The colour of a band is the
+#' verdict of the trend test of [trends()] on the share of the entry
+#' (`"rising"`, `"falling"` or `"no trend"`). With `labels = TRUE` the
+#' verdict is written at the right of the band, after the highest share of a
+#' year's papers the entry reached and the year it reached it.
+#'
+#' With `unit = "papers"` a mark is one paper, and the number of marks in a
+#' band is the number written after the name. A field that grows then fills
+#' every band towards the right. With `unit = "rate"` a mark is one paper in
+#' every 1,000 papers of the year, which takes the growth of the field out:
+#' a band then thins where the share of the entry falls.
+#'
+#' The entries drawn are the `n` with the highest mean share in the first,
+#' the middle or the last third of the years, so that an entry that led
+#' early and then faded is kept beside those that lead now.
+#'
+#' @param x The result of [trends()] for entries by year, such as
+#'   `trends(data, what = "keywords")`.
+#' @param marks What a paper is drawn as: `"ticks"` (a vertical line across
+#'   the band), `"dots"` (a small dot at a random height in the band) or
+#'   `"points"` (no single papers: one point per year, its area the share of
+#'   the year's papers) or `"lines"` (no single papers: one solid line per
+#'   entry, darker where its share of the year's papers is higher, with a
+#'   ring at the year of its highest share in place of the diamond).
+#' @param unit What one mark stands for: `"papers"` (one paper) or `"rate"`
+#'   (one paper in every 1,000 of the year). Not used by `"points"` or
+#'   `"lines"`, which show the share.
+#' @param colour What the colour of a mark shows (lines are always coloured
+#'   by the share, and `background` is not used by them): `"trend"` (the verdict of
+#'   the trend test, also written at the right), `"year"` (the year, from the
+#'   first to the last) or `"none"` (one colour).
+#' @param background The band behind the marks: `"light"` or `"dark"`.
+#' @param n How many entries to draw: a whole number, 1 or more. Default 20.
+#' @param thickness The width of a tick or of a line, in the line widths of
+#'   ggplot2: a number from 0.05 to 10. Default: 0.3 for ticks, 4.2 for
+#'   lines.
+#' @param size The size of a dot, or of the largest point: a number from
+#'   0.05 to 30. Default: 0.7 for dots, 9 for points.
+#' @param jitter How far the marks of a year spread over it: a number from 0
+#'   (all on the year) to 1 (over the whole year, the default).
+#' @param height The height of a band, as a share of the room of a row: a
+#'   number from 0.1 to 1. Default 0.72.
+#' @param diamond Whether to mark the mean year of each band: `TRUE` or
+#'   `FALSE`.
+#' @param labels Whether to write the peak share and the trend at the right
+#'   of each band: `TRUE` or `FALSE` (the default).
+#' @param counts Whether to write the number of papers after the name of
+#'   each entry: `TRUE` or `FALSE`.
+#' @param colours Colours in place of those of the package: three for
+#'   `colour = "trend"` (rising, no trend, falling), two or more for `"year"`
+#'   (first year to last), one for `"none"`; for `marks = "lines"`, two or
+#'   more, from the lowest share to the highest.
+#' @param case `"title"` writes the names in title case; `"asis"` leaves
+#'   them as they are in the data.
+#' @param seed The seed of the random places of the marks: one whole number.
+#'   The same seed gives the same figure; the random numbers of the session
+#'   are left untouched.
+#'
+#' @return A `ggplot`: a layer of bands, a layer of marks, a layer of
+#'   diamonds unless `diamond = FALSE` and, with `labels = TRUE`, two of text.
+#'
+#'   Raises `scientometrics_bad_input` when `x` is not a [trends()] result of
+#'   entries by year, when an argument is not one of its values, or when no
+#'   entry has a paper. A result without trend tests (fewer than four years)
+#'   is drawn in one colour, with no verdict.
+#'
+#' @examples
+#' papers <- data.frame(
+#'   PY = rep(2018:2022, each = 4),
+#'   DE = c("MOOC", "MOOC", "MOOC", "MOOC", "AI; MOOC", "MOOC", "MOOC", "LMS",
+#'          "AI; MOOC", "AI", "MOOC", "LMS", "AI", "AI; MOOC", "AI", "LMS",
+#'          "AI", "AI", "AI", "AI; LMS")
+#' )
+#' topics <- trends(papers, what = "keywords", n = 3)
+#' plot_bands(topics)
+#' plot_bands(topics, marks = "dots", colour = "year", size = 2)
+#' plot_bands(topics, background = "dark", thickness = 1, jitter = 0.5)
+#' plot_bands(topics, marks = "points")
+#' @seealso [trends()] for the counts and the tests drawn;
+#'   [plot.scientometrics_result()] for its other figures.
+#' @export
+plot_bands <- function(x, marks = c("ticks", "dots", "points", "lines"), unit = c("papers", "rate"),
+                       colour = c("trend", "year", "none"), background = c("light", "dark"), n = 20,
+                       thickness = NULL, size = NULL, jitter = 1, height = 0.72, diamond = TRUE, labels = FALSE,
+                       counts = TRUE, colours = NULL, case = c("title", "asis"), seed = 1) {
+  about <- attr(x, "describe")
+  if (!(inherits(x, "scientometrics_result") && identical(about$kind, "trend") && !identical(about$what, "documents"))) {
+    .bad_input("`x` must be a trends() result of entries by year, such as trends(data, what = \"keywords\")")
+  }
+  marks <- .bb_choice(marks, c("ticks", "dots", "points", "lines"), "marks")
+  unit <- .bb_choice(unit, c("papers", "rate"), "unit")
+  colour <- .bb_choice(colour, c("trend", "year", "none"), "colour")
+  background <- .bb_choice(background, c("light", "dark"), "background")
+  case <- .bb_choice(case, c("title", "asis"), "case")
+  .bb_whole(n, "n")
+  .bb_whole(seed, "seed", least = 0)
+  thickness <- thickness %||% if (marks == "lines") 4.2 else 0.3
+  .bb_amount(thickness, "thickness", 0.05, 10)
+  size <- size %||% if (marks == "points") 9 else 0.7
+  .bb_amount(size, "size", 0.05, 30)
+  .bb_amount(jitter, "jitter", 0, 1)
+  .bb_amount(height, "height", 0.1, 1)
+  if (!(isTRUE(diamond) || isFALSE(diamond))) .bad_input("`diamond` must be TRUE or FALSE")
+  if (!(isTRUE(labels) || isFALSE(labels))) .bad_input("`labels` must be TRUE or FALSE")
+  if (!(isTRUE(counts) || isFALSE(counts))) .bad_input("`counts` must be TRUE or FALSE")
+  if (!(is.null(colours) || (is.character(colours) && !anyNA(colours)))) .bad_input("`colours` must be colours, as strings")
+  table <- as.data.frame(x)
+  if ("period" %in% names(table)) .bad_input("`x` must be a trends() result without `every`")
+  tests <- .bb_further(x)$tests
+
+  # The entries: the n with the highest mean share in the first, middle or last third of the years.
+  first <- min(table$year)
+  last <- max(table$year)
+  third <- pmin(3L, 1L + (3L * (table$year - first)) %/% (last - first + 1L))
+  best <- apply(tapply(table$percent, list(table$name, third), mean), 1L, max, na.rm = TRUE)
+  best <- best[order(-best, names(best))]
+  shown <- table[table$name %in% names(utils::head(best, n)), ]
+  # What is counted along a band: papers, or papers in every 1,000 of the year.
+  shown$count <- if (unit == "papers" && !(marks %in% c("points", "lines"))) shown$papers else round(10 * shown$percent)
+  totals <- tapply(shown$count, shown$name, sum)
+  shown <- shown[shown$name %in% names(totals)[totals > 0], ]
+  if (nrow(shown) == 0L) .bad_input("no entry has a paper to draw")
+  bands <- do.call(rbind, lapply(split(shown, shown$name), \(one) {
+    data.frame(name = one$name[1L], papers = sum(one$papers), peak_share = max(one$percent),
+               peak_year = one$year[which.max(one$percent)], centre = sum(one$year * one$count) / sum(one$count),
+               stringsAsFactors = FALSE)
+  }))
+  bands <- bands[order(bands$centre, bands$name), ]
+  bands$row <- rev(seq_len(nrow(bands)))
+  written <- if (case == "title") .bb_title_case(bands$name) else bands$name
+  bands$label <- .bb_short(written, 40L)
+  if (counts) bands$label <- sprintf("%s (%s)", bands$label, format(bands$papers, big.mark = ",", trim = TRUE))
+  judged <- !is.null(tests)
+  bands$trend <- if (judged) sub("no trend shown", "no trend", tests$trend[match(bands$name, tests$name)]) else NA_character_
+  shown$row <- bands$row[match(shown$name, bands$name)]
+
+  if (marks == "lines") return(.bb_uniform(.bb_band_lines(shown, bands, thickness, diamond, labels, colours, judged)))
+  # One row per mark; a year's marks spread over the year, a dot also over the height of the band.
+  half <- height / 2
+  placed <- if (marks == "points") shown[shown$percent > 0, ] else shown[rep(seq_len(nrow(shown)), times = shown$count), ]
+  spread <- .bb_seeded(seed, \() list(along = stats::runif(nrow(placed)), across = stats::runif(nrow(placed))))
+  placed$x <- if (marks == "points") placed$year else placed$year + (spread$along - 0.5) * jitter
+  placed$y <- placed$row + if (marks == "dots") (2 * spread$across - 1) * half * 0.83 else 0
+  if (colour == "trend" && !judged) colour <- "none"
+  palette <- .bb_band_colours(colour, background, colours, seq(first, last))
+  placed$ink <- switch(colour,
+                       trend = unname(palette[bands$trend[match(placed$name, bands$name)]]),
+                       year = unname(palette[as.character(placed$year)]),
+                       none = palette)
+
+  # The texts at the right are placed in years: the room they take grows with the span drawn.
+  step <- (last - first + 1) / 13
+  figure <- ggplot2::ggplot() +
+    ggplot2::geom_rect(data = bands, ggplot2::aes(xmin = first - 0.5, xmax = last + 0.5, ymin = .data$row - half,
+                                                  ymax = .data$row + half),
+                       fill = if (background == "dark") "#2A2430" else "#ECEAE6")
+  figure <- figure + switch(marks,
+    ticks = ggplot2::geom_segment(data = placed, ggplot2::aes(x = .data$x, xend = .data$x, y = .data$y - half,
+                                                              yend = .data$y + half),
+                                  colour = placed$ink, linewidth = .bb_lw(thickness)),
+    dots = ggplot2::geom_point(data = placed, ggplot2::aes(x = .data$x, y = .data$y), colour = placed$ink,
+                               size = .bb_lw(size), shape = 16),
+    points = ggplot2::geom_point(data = placed, ggplot2::aes(x = .data$x, y = .data$y, size = .data$percent),
+                                 colour = placed$ink, shape = 16))
+  if (diamond) {
+    figure <- figure + ggplot2::geom_point(data = bands, ggplot2::aes(x = .data$centre, y = .data$row), shape = 23,
+                                           size = 4.4, fill = "white", colour = "#1B1B1F", stroke = 1.2)
+  }
+  if (labels) {
+    bands$peak <- sprintf("%.1f%% in %d", bands$peak_share, bands$peak_year)
+    figure <- figure + ggplot2::geom_text(data = bands, ggplot2::aes(x = last + 0.5 + 0.2 * step, y = .data$row,
+                                                                     label = .data$peak),
+                                          hjust = 0, colour = "#000000")
+    if (judged) {
+      figure <- figure +
+        ggplot2::geom_text(data = bands, ggplot2::aes(x = last + 0.5 + 1.5 * step, y = .data$row, label = .data$trend,
+                                                      colour = .data$trend), hjust = 0) +
+        ggplot2::scale_colour_manual(values = c(rising = "#0072B2", `no trend` = "#1B1B1F", falling = "#D55E00"),
+                                     guide = "none")
+    }
+  }
+  room <- if (!labels) 0 else if (judged) 2.2 * step else 1.3 * step
+  years <- pretty(c(first, last), n = min(last - first + 1, 13))
+  figure <- figure +
+    ggplot2::scale_y_continuous(breaks = bands$row, labels = bands$label, expand = ggplot2::expansion(add = 0.6)) +
+    ggplot2::scale_x_continuous(breaks = years[years >= first & years <= last & years == round(years)],
+                                expand = ggplot2::expansion(add = c(0.05, 0.2))) +
+    ggplot2::coord_cartesian(xlim = c(first - 0.5, last + 0.5 + room), clip = "off") +
+    ggplot2::labs(x = NULL, y = NULL) +
+    .bb_theme() +
+    ggplot2::theme(panel.grid = ggplot2::element_blank(),
+                   plot.background = ggplot2::element_rect(fill = "white", colour = NA))
+  if (marks == "points") {
+    figure <- figure + ggplot2::scale_size_area(max_size = .bb_lw(size), name = "% of the year's papers") +
+      ggplot2::theme(legend.position = "bottom")
+  }
+  .bb_uniform(figure)
 }

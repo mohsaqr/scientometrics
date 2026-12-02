@@ -249,3 +249,42 @@ test_that("a separator that occurs inside a gender label is refused, by infer_ge
   expect_error(.gd_map(data.frame(AU = "XmY", gender = "female"), "m"), class = "scientometrics_bad_input")
   expect_silent(.gd_sep("|"))
 })
+
+# ---- added: the name list against the gender package, an error path and invariants -------
+
+test_that("the probability of a name is its share of the registrations in the gender package", {
+  skip_if_not_installed("gender")
+  skip_if_not_installed("genderdata")
+  people <- calm(infer_gender(gender_papers(), output = "authors"))
+  registered <- as.data.frame(gender::gender(c("maria", "john", "anna", "wei"), method = "ssa"))
+  share <- pmax(registered$proportion_female, registered$proportion_male)
+  names(share) <- toupper(registered$name)
+  expect_equal(people$probability[match(names(share), people$given)], unname(share))
+  # The more frequent gender is the one assigned, at the threshold or above.
+  assigned <- subset(people, !is.na(gender))
+  expect_true(all(assigned$probability >= 0.95))
+  expect_identical(subset(people, author == "Maria Silva")$source, "names")
+})
+
+test_that("infer_gender() and author_gender() refuse a bad `sep`, `cache` or `threshold` by class", {
+  expect_error(infer_gender(gender_papers(), method = NULL, known = settled(), cache = NA),
+               class = "scientometrics_bad_input")
+  expect_error(infer_gender(gender_papers(), method = NULL, known = settled(), threshold = 1.5),
+               class = "scientometrics_bad_input")
+  expect_error(infer_gender(gender_papers(), method = NULL, known = settled(), sep = ""),
+               class = "scientometrics_bad_input")
+  expect_error(author_gender(with_gender(), sep = "male"), class = "scientometrics_bad_input")
+})
+
+test_that("the genders written follow the authors, whatever the order of the papers", {
+  turned <- gender_papers()[c(3, 1, 4, 2), ]
+  straight <- with_gender()
+  shuffled <- with_gender(turned)
+  expect_identical(shuffled$gender, straight$gender[c(3, 1, 4, 2)])
+  people <- \(papers) calm(infer_gender(papers, method = NULL, known = settled(), output = "authors"))
+  expect_equal(people(turned), people(gender_papers()))
+  # Without a year there are no shares by year, and the rest is unchanged.
+  undated <- calm(author_gender(subset(straight, select = -year)))
+  expect_false("years" %in% names(get_results(undated)))
+  expect_equal(get_results(undated, "positions"), get_results(author_gender(straight), "positions"))
+})

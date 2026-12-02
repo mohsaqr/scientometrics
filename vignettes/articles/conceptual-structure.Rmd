@@ -1,0 +1,342 @@
+---
+title: "The conceptual structure of a field"
+output:
+  rmarkdown::html_document:
+    toc: true
+    toc_depth: 2
+    df_print: kable
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 5, fig.align = "center",
+                      dpi = 96, message = FALSE)
+options(digits = 3, width = 100)
+suppressMessages(devtools::load_all("../..", quiet = TRUE))
+```
+
+The conceptual structure of a field is the set of topics it studies and the relations among them. Co-word
+analysis maps it from the keywords of the papers: two keywords written on the same paper are linked, and
+groups of keywords that are often written together are read as themes (Callon et al., 1983). With
+$c_{ij}$ the number of papers on which keywords $i$ and $j$ both occur and $s_i$, $s_j$ the papers of
+each, the link is normalised by the association strength,
+
+$$
+w_{ij} = \frac{c_{ij}}{s_i s_j},
+$$
+
+which is proportional to the ratio of the observed co-occurrences to those expected if the two keywords
+occurred independently (van Eck & Waltman, 2009). The themes are the communities of this network, found
+by the Louvain method (Blondel et al., 2008), and each is named after its keyword with the highest
+combination of frequency and PageRank (Brin & Page, 1998).
+
+Callon et al. (1991) describe a theme $T$ by two measures. Its centrality is the strength of its links to
+the rest of the network, and its density the strength of the links among its own keywords:
+
+$$
+c_T = \sum_{i \in T,\, j \notin T} w_{ij}, \qquad
+d_T = 100\, \frac{\sum_{i, j \in T,\, i < j} w_{ij}}{|T|},
+$$
+
+where $|T|$ is the number of keywords of the theme. The strategic diagram places the themes by the ranks
+of the two measures and divides it at their mean ranks into four quadrants (Cobo et al., 2011): motor
+themes, central and dense, which structure the field; basic themes, central but loosely knit; niche
+themes, dense but peripheral; and emerging or declining themes, peripheral and loosely knit. Mapping the
+themes of consecutive periods and linking those that share keywords follows the evolution of the field;
+the inclusion index of two themes $A$ and $B$ with $k$ keywords in common is $k / \min(|A|, |B|)$, and
+their stability index, the Jaccard index $k / (|A| + |B| - k)$ (Cobo et al., 2011).
+
+A second view places the keywords in a low-dimensional space. Multiple correspondence analysis treats
+each keyword as a variable with two categories, present and absent, and decomposes the table of papers by
+keywords so that keywords written on the same papers lie close together (Le Roux & Rouanet, 2010;
+Greenacre, 2017). With $Q$ keywords, the eigenvalues $\lambda$ of this analysis understate the share of
+the inertia that a dimension holds, and Benzécri (1979) corrects them as
+
+$$
+\tilde\lambda = \left(\frac{Q}{Q - 1}\right)^2 \left(\lambda - \frac{1}{Q}\right)^2 \quad
+\text{for } \lambda > \frac{1}{Q},
+$$
+
+and 0 otherwise; the corrected shares are $\tilde\lambda$ over the sum of the corrected eigenvalues. A
+third view groups the papers themselves by bibliographic coupling, the references they share (Kessler,
+1963), and places each cluster by its centrality in the coupling network and by the citations of its
+papers (Aria et al., 2020). Finally, a three-field diagram follows how the entries of three fields, such
+as countries, keywords and sources, are joined through the papers that carry them (Aria & Cuccurullo,
+2017).
+
+The analysis proceeds from the strategic diagram of the themes and their stability, to their evolution
+across three periods, the multiple correspondence analysis of the keywords, the clusters of coupled
+papers, and the relations of countries, keywords and sources.
+
+## Data and corpus
+
+The corpus is the learning analytics literature exported from Scopus: 9,766 papers published from 2010 to
+2025, with duplicates removed. The analyses use the author keywords, the cited references, the addresses,
+the sources, the years and the citation counts of the papers. Keywords are read as they are written, so
+singular and plural forms of one term are two terms. The search term of the corpus, *learning
+analytics*, and its variant *learning analytics (LA)* are left out of every analysis, since a term
+written on most papers is linked to every topic.
+
+```{r library, eval = FALSE}
+library(scientometrics)
+```
+
+```{r data}
+la <- readRDS("../../tmp/functions/data/lak.rds")
+search_terms <- c("learning analytics", "learning analytics (la)")
+```
+
+## Strategic diagram of research themes
+
+`thematic_map()` builds the co-word network of the 250 most frequent keywords with association strength,
+clusters it with the Louvain method from ten seeds and keeps the partition of highest modularity; the
+centrality and density of a theme count only its keywords with at least five papers per thousand papers
+of the corpus.
+
+```{r themes, message = TRUE}
+themes <- thematic_map(la, remove = search_terms)
+theme_table <- get_results(themes, "themes")
+theme_table
+```
+
+The 250 keywords form six themes. Educational data mining (20 keywords, 3,155 occurrences) and
+self-regulated learning (22 keywords) are motor themes: the first is the densest theme (0.235) and the
+second the most central (0.101). Higher education is a basic theme, central but the least dense (0.104).
+Assessment is a niche theme, dense (0.189) and peripheral. Multimodal learning analytics, the least
+central theme (0.043), and artificial intelligence lie in the quadrant of emerging or declining themes.
+
+```{r themes-plot, fig.width = 8, fig.height = 7}
+plot(themes)
+```
+
+The niche theme joins assessment with game-based learning and dashboards.
+
+```{r themes-words}
+theme_words <- get_results(themes, "words")
+assessment <- subset(theme_words, name == "ASSESSMENT")
+head(assessment, 8)
+```
+
+Its eight keywords are ASSESSMENT (134 papers), SERIOUS GAMES (102), GAME-BASED LEARNING (95),
+DASHBOARDS, ANALYTICS, XAPI, EVALUATION and COMPUTATIONAL THINKING: a cluster of work on games and their
+data traces, assessed through dashboards and the xAPI standard.
+
+## Stability of the themes across random starts
+
+The Louvain method starts from a random order of the nodes, so the themes can differ between seeds. The
+ten runs are compared with the partition kept by the adjusted Rand index and the normalised mutual
+information, both 1 for an identical partition.
+
+```{r themes-stability}
+stability <- get_results(themes, "stability")
+stability
+```
+
+Nine of the ten runs find six themes and one finds five. The partition kept, from seed 1241, has the
+highest modularity (0.211), and the other runs agree with it moderately (adjusted Rand index 0.553 to
+0.698). Theme by theme, the share of keywords found together again in the other runs (seed stability) is
+highest for educational data mining (0.878) and artificial intelligence (0.864)
+and lowest for higher education (0.554): the first two themes are robust to the seed, and the boundary
+of the basic theme is not.
+
+## Thematic evolution across periods
+
+`thematic_evolution()` maps the themes of three periods, cut after 2015 and after 2020, each on its own
+papers, and links each theme to the themes of the next period that share keywords with it.
+
+```{r evolution}
+period_cuts <- c(2015, 2020)
+evolution <- thematic_evolution(la, years = period_cuts, remove = search_terms)
+periods <- get_results(evolution, "periods")
+periods
+```
+
+The corpus grows from 989 papers in 2010-2015 to 3,578 in 2016-2020 and 5,199 in 2021-2025, while the
+number of themes falls from 12 to 7 and 6: the early literature is fragmented into many small themes,
+and the later one is organised around fewer, larger ones.
+
+```{r evolution-themes}
+period_themes <- get_results(evolution, "themes")
+period_themes
+```
+
+In 2010-2015 the largest themes are MOOCs, e-learning and social network analysis. In 2016-2020
+educational data mining is the largest theme (1,469 occurrences), and multimodal learning analytics and
+feedback are motor themes. In 2021-2025 machine learning is the largest theme (2,345 occurrences) and
+self-regulated learning and artificial intelligence are the motor themes.
+
+```{r evolution-links}
+theme_links <- get_results(evolution, "evolution")
+strong_links <- subset(theme_links, inclusion >= 0.25)
+strong_links
+```
+
+The strongest continuity runs from educational data mining in 2016-2020 to machine learning in
+2021-2025: 26 shared keywords, an inclusion index of 0.510 and a stability index of 0.325. Self-regulated
+learning (15 shared keywords, inclusion 0.500) and multimodal learning analytics (15, 0.341) continue
+under their own names. Personalized learning passes into artificial intelligence (inclusion 0.316), and
+feedback into game-based learning (0.333).
+
+```{r evolution-plot, fig.width = 9, fig.height = 7}
+plot(evolution)
+```
+
+The flows are drawn by the lineage strength, which averages the weighted inclusion index and the
+PageRank index of two themes. The widest flow joins educational data mining in 2016-2020 to machine
+learning in 2021-2025. The renewal of the whole vocabulary of keywords is
+measured on all the distinct keywords of consecutive periods.
+
+```{r evolution-overlap}
+vocabulary <- get_results(evolution, "overlap")
+vocabulary
+```
+
+Of the 6,109 distinct keywords of 2016-2020, 86.0% were not used in 2010-2015, and of the 9,187 of
+2021-2025, 78.9% were not used in 2016-2020. The stability of the vocabulary rises from 0.119 to 0.145:
+the terminology of the field consolidates slowly while most keywords of each period remain new.
+
+## Conceptual structure by multiple correspondence analysis
+
+`conceptual_structure()` runs the multiple correspondence analysis on the keywords written on at least
+100 papers (`min_degree = 100`) and clusters the keywords on the first two dimensions by Ward's
+criterion (Ward, 1963), which joins at each step the two groups whose merger least increases the
+within-group variance (`linkage = "ward.D2"`).
+
+```{r mca, message = TRUE}
+concepts <- conceptual_structure(la, min_degree = 100, linkage = "ward.D2", remove = search_terms)
+dimensions <- get_results(concepts, "dimensions")
+head(dimensions, 4)
+```
+
+The 33 keywords give uncorrected shares of inertia of 4.06% and 4.02% for the first two dimensions,
+because the indicator coding inflates the total inertia. After Benzécri's correction the first two
+dimensions hold 28.3% and 26.2%, and the third 13.5%: the plane of the first two dimensions holds more
+than half of the corrected inertia.
+
+```{r mca-clusters}
+keyword_clusters <- get_results(concepts, "clusters")
+keyword_clusters
+```
+
+```{r mca-plot, fig.width = 8, fig.height = 7}
+plot(concepts)
+```
+
+The keywords fall into three clusters. The first (17 keywords) holds the data-mining methods and the
+platforms they are applied to: educational data mining, machine learning, deep learning, big data,
+prediction, clustering, learning management systems, Moodle and MOOCs. The second (11 keywords) holds
+the pedagogical concerns: higher education, self-regulated learning, learning design, feedback,
+engagement, collaborative learning, dashboards and multimodal learning analytics. The third (5 keywords)
+holds artificial intelligence with personalized and adaptive learning, educational technology and
+student engagement, and lies apart on the first dimension. The second dimension separates the
+pedagogical cluster (positive) from the methods cluster (negative).
+
+## Bibliographic coupling clusters of papers
+
+`coupling_map()` builds the coupling network of the 500 papers with most coupling links, finds its
+communities with the walktrap algorithm, which is deterministic, and labels each cluster by its three
+most frequent keywords. The centrality of a cluster is 100 times the mean PageRank of its papers in the
+coupling network. Its impact is the mean normalised citation score of its papers, the citations of a
+paper divided by the mean citations of the papers of its year (Waltman et al., 2011), over the papers
+whose score is at least 1, as in bibliometrix.
+
+```{r coupling, message = TRUE}
+coupled <- coupling_map(la, remove = search_terms)
+paper_clusters <- get_results(coupled, "coupling_clusters")
+paper_clusters
+```
+
+The 500 papers form three clusters. The cluster labelled by self-regulated learning, higher education
+and learning design (202 papers) is the least central (0.185) but has the highest impact (4.73): its
+papers with above-average citations are cited 4.7 times as often as the mean of their year. The cluster
+labelled by higher education, educational data mining and ethics (208 papers) is the most central
+(0.216), with an impact of 3.88. The smallest cluster (90 papers), also labelled by higher education and
+educational data mining, has the lowest impact (2.80).
+
+```{r coupling-plot, fig.width = 8, fig.height = 6}
+plot(coupled)
+```
+
+On the map, the cluster of self-regulated learning stands apart at low centrality and high impact, the
+cluster of ethics at high centrality and middle impact, and the smallest cluster at middle centrality
+and the lowest impact. The three clusters share their leading keywords; they are separated by the
+references their papers cite.
+
+## Relations among countries, keywords and sources
+
+A three-field diagram follows the ten countries with most papers, by the country of the corresponding
+author (`extract_countries()`), through the ten most frequent keywords to the eight sources with most
+papers. A link joins two entries of neighbouring fields, and its width is the number of papers that
+carry both.
+
+```{r three-fields}
+la_countries <- extract_countries(la)
+fields <- three_fields(la_countries, left = "countries", middle = "keywords", right = "sources",
+                       n_left = 10, n_middle = 10, n_right = 8, remove = search_terms)
+flows <- get_results(fields, "flows")
+head(flows, 10)
+```
+
+The heaviest links join the United States with educational data mining (119 papers), multimodal
+learning analytics (93), machine learning (74) and higher education (70). India is linked most to
+machine learning (68 papers) and educational data mining (56), Australia to higher education (60) and
+Spain to educational data mining (54).
+
+```{r three-fields-plot, fig.width = 9, fig.height = 8}
+plot(fields)
+```
+
+On the right of the diagram, conference proceedings (ACM International Conference
+Proceedings, CEUR Workshop Proceedings, Lecture Notes in Computer Science) receive the largest flows from
+the keywords.
+
+## References
+
+Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for comprehensive science mapping analysis.
+*Journal of Informetrics*, 11(4), 959--975. <https://doi.org/10.1016/j.joi.2017.08.007>
+
+Aria, M., Misuraca, M., & Spano, M. (2020). Mapping the evolution of social research and data science on
+30 years of Social Indicators Research. *Social Indicators Research*, 149(3), 803--831.
+<https://doi.org/10.1007/s11205-020-02281-3>
+
+Benzécri, J.-P. (1979). Sur le calcul des taux d'inertie dans l'analyse d'un questionnaire, addendum et
+erratum à \[BIN. MULT.\]. *Les Cahiers de l'Analyse des Données*, 4(3), 377--378.
+<https://www.numdam.org/item/CAD_1979__4_3_377_0/>
+
+Blondel, V. D., Guillaume, J.-L., Lambiotte, R., & Lefebvre, E. (2008). Fast unfolding of communities in
+large networks. *Journal of Statistical Mechanics: Theory and Experiment*, 2008(10), P10008.
+<https://doi.org/10.1088/1742-5468/2008/10/P10008>
+
+Brin, S., & Page, L. (1998). The anatomy of a large-scale hypertextual Web search engine. *Computer
+Networks and ISDN Systems*, 30(1-7), 107--117. <https://doi.org/10.1016/S0169-7552(98)00110-X>
+
+Callon, M., Courtial, J.-P., & Laville, F. (1991). Co-word analysis as a tool for describing the network
+of interactions between basic and technological research: The case of polymer chemistry.
+*Scientometrics*, 22(1), 155--205. <https://doi.org/10.1007/BF02019280>
+
+Callon, M., Courtial, J.-P., Turner, W. A., & Bauin, S. (1983). From translations to problematic
+networks: An introduction to co-word analysis. *Social Science Information*, 22(2), 191--235.
+<https://doi.org/10.1177/053901883022002003>
+
+Cobo, M. J., López-Herrera, A. G., Herrera-Viedma, E., & Herrera, F. (2011). An approach for detecting,
+quantifying, and visualizing the evolution of a research field: A practical application to the Fuzzy
+Sets Theory field. *Journal of Informetrics*, 5(1), 146--166. <https://doi.org/10.1016/j.joi.2010.10.002>
+
+Greenacre, M. (2017). *Correspondence analysis in practice* (3rd ed.). Chapman and Hall/CRC.
+<https://doi.org/10.1201/9781315369983>
+
+Kessler, M. M. (1963). Bibliographic coupling between scientific papers. *American Documentation*, 14(1),
+10--25. <https://doi.org/10.1002/asi.5090140103>
+
+Le Roux, B., & Rouanet, H. (2010). *Multiple correspondence analysis*. SAGE.
+<https://doi.org/10.4135/9781412993906>
+
+van Eck, N. J., & Waltman, L. (2009). How to normalize cooccurrence data? An analysis of some well-known
+similarity measures. *Journal of the American Society for Information Science and Technology*, 60(8),
+1635--1651. <https://doi.org/10.1002/asi.21075>
+
+Waltman, L., van Eck, N. J., van Leeuwen, T. N., Visser, M. S., & van Raan, A. F. J. (2011). Towards a
+new crown indicator: Some theoretical considerations. *Journal of Informetrics*, 5(1), 37--47.
+<https://doi.org/10.1016/j.joi.2010.08.001>
+
+Ward, J. H. (1963). Hierarchical grouping to optimize an objective function. *Journal of the American
+Statistical Association*, 58(301), 236--244. <https://doi.org/10.1080/01621459.1963.10500845>

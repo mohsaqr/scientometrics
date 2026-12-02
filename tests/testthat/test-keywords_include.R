@@ -55,3 +55,14 @@ test_that("`include` is checked, and the choice does not leak into the next call
   expect_equal(distinct(), 15L)
   expect_identical(.kw_state$same, character())
 })
+
+test_that("`include = \"all\"` is every kind named, and leaves seven keywords counted by hand", {
+  every <- cleaned(include = "all")
+  expect_identical(every, cleaned(include = c("punctuation", "hyphens", "accents", "plurals", "brackets")))
+  # Hand-read: MOOC, CHATBOT, LEARNING ANALYTICS, NAIVE BAYES, CASE STUDY, AI, VOICE ASSISTANT.
+  expect_equal(distinct(include = "all"), 7L)
+  expect_identical(every[3:4], rep("CASE STUDY; CHATBOT; AI; VOICE ASSISTANT", 2L))
+  # "conservative" beside a kind adds nothing to it.
+  expect_identical(cleaned(include = c("conservative", "plurals")), cleaned(include = "plurals"))
+  expect_error(clean_keywords(papers, include = NA_character_), class = "scientometrics_bad_input")
+})

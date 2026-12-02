@@ -2,7 +2,7 @@
 % Please edit documentation in R/figures.R
 \name{plot_map}
 \alias{plot_map}
-\title{A world map of the countries of a corpus}
+\title{Draw the countries of a corpus on a world map, with their collaboration links}
 \usage{
 plot_map(
   data,
@@ -50,33 +50,35 @@ out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
 }
 \value{
-A ggplot.
-}
-\description{
-Draws the countries of the papers on a world map, each shaded by its
-papers, and, with \code{links = TRUE}, the collaboration network of the
-countries over it. It is a figure of geography: for a network with no
-map, see \code{\link[=plot_network]{plot_network()}}.
-}
-\details{
-A country is shaded by the papers of its corresponding authors, as
-\code{\link[=countries]{countries()}} counts them. The links are the country network of bibnets,
-\code{network_of(data, "countries", ...)}, built with the \code{counting},
-\code{similarity}, \code{threshold}, \code{min_occur} and \code{top_n} given here and drawn
-as it comes back: every link it returns is a line, as wide as its
-\code{weight}. A message states the arguments used and the links drawn. A
-country the map has no shape for (Hong Kong, Macao) is named in a warning
-and not drawn.
-}
-\section{Errors}{
+A \code{ggplot}: one polygon layer of the countries (the shading in the
+column \code{papers} of its data, \code{NA} for a country without papers) and,
+with \code{links = TRUE}, a second layer of segments, one per link drawn.
 
-Raises \code{scientometrics_bad_input} for a bad \code{data} or argument, when the
+Raises \code{scientometrics_bad_input} for a bad \code{data} or \code{links}, when the
 data has no countries, and when the network has no link;
 \code{scientometrics_missing_package} when maps, or bibnets for the links, is
 not installed. Warns \code{scientometrics_map_unmatched} for a country that
-is not on the map.
+is not on the map (Hong Kong, Macao), which is then not drawn. A
+\code{measure} other than the two is refused by \code{\link[=match.arg]{match.arg()}}.
 }
-
+\description{
+\code{plot_map()} shades each country of the papers on a world map by its
+papers and, with \code{links = TRUE}, draws the collaboration network of the
+countries over it. It answers where a field is published and which
+countries publish together. It is a figure of geography; for a network
+without a map, see \code{\link[=plot_network]{plot_network()}}.
+}
+\details{
+A country is shaded by the papers of its corresponding authors, as
+\code{\link[=countries]{countries()}} counts them (\code{measure = "papers"}), or by its share of
+those papers, in percent (\code{measure = "percent"}). Names that are one
+region of the map (England and Scotland) add up. The links are the
+country network of bibnets, \code{network_of(data, "countries", ...)}, built
+with the \code{counting}, \code{similarity}, \code{threshold}, \code{min_occur} and \code{top_n}
+given here, and drawn as they come back: each link is a line between the
+middles of the two countries, as wide as its \code{weight}. A message states the
+arguments used and the links drawn.
+}
 \examples{
 papers <- as_tidy(data.frame(
   country = c("Finland; Spain", "Finland", "Spain; Australia"),
@@ -84,9 +86,11 @@ papers <- as_tidy(data.frame(
 ))
 if (requireNamespace("maps", quietly = TRUE)) {
   plot_map(papers)
+  plot_map(papers, measure = "percent")
   if (requireNamespace("bibnets", quietly = TRUE)) plot_map(papers, links = TRUE)
 }
 }
 \seealso{
-\code{\link[=plot_network]{plot_network()}}, \code{\link[=network_of]{network_of()}}, \code{\link[=countries]{countries()}}
+\code{\link[=countries]{countries()}} for the counts, \code{\link[=network_of]{network_of()}} for the links,
+\code{\link[=plot_network]{plot_network()}} for a network without a map.
 }

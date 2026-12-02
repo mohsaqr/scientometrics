@@ -2,7 +2,7 @@
 % Please edit documentation in R/describe.R
 \name{dominance_factor}
 \alias{dominance_factor}
-\title{Authors' dominance factor}
+\title{Measure how often authors lead the multi-authored papers they write}
 \usage{
 dominance_factor(
   data,
@@ -14,11 +14,14 @@ dominance_factor(
 )
 }
 \arguments{
-\item{data}{A bibliometrix data frame, one row per paper.}
+\item{data}{A bibliography, one row per paper, with an \code{authors} (\code{AU})
+column in byline order.}
 
-\item{n}{How many authors, taken by number of papers. Default 10.}
+\item{n}{How many authors, taken by number of papers: a whole number, 1 or
+more. Default 10. Asking for more authors than there are returns those
+there are.}
 
-\item{sep}{The separator inside a field. Default \code{";"}.}
+\item{sep}{The separator between the values of one cell. Default \code{";"}.}
 
 \item{span}{The years to describe: the first and the last, such as
 \code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
@@ -28,31 +31,48 @@ on those papers alone. Default \code{NULL}: every paper.}
 
 \item{every}{Describe each period of this many years on its own: \code{10} for
 decades (\code{1980-1989}, \code{1990-1999} ...), \code{5}, or \code{1} for single years.
-The result is the same table for each period, stacked under a first
-column \code{period}; papers without a year are left out. Default \code{NULL}:
-all years together.}
+Periods start at multiples of \code{every}, so they do not depend on the
+years the data holds. The result is the same table for each period,
+stacked under a first column \code{period}; papers without a year are left
+out. Default \code{NULL}: all years together.}
 
 \item{remove}{Values left out of the count: the search terms of the study
 (\verb{learning analytics} in a study of learning analytics) or words too
 general to say anything. A character vector, or a data frame or file
 whose first column holds them. Only a whole value is left out, never
 part of one; capitals and spacing are overlooked. The data is not
-changed, and a message counts what was left out. Default \code{NULL}:
-nothing.}
+changed, and a message counts what was left out and names the values not
+found. Default \code{NULL}: nothing.}
 }
 \value{
-A \code{scientometrics_result}, a list of data frames. \code{x$dominance_factor}, one row
-per author: \code{author},
-\code{dominance_factor}, \code{papers}, \code{single_authored}, \code{multi_authored},
-\code{first_authored} (multi-authored papers as first author),
-\code{rank_papers} and \code{rank_dominance}.
+A \code{scientometrics_result}. Its table
+\code{get_results(x, "dominance_factor")} (also \code{as.data.frame(x)}) has one
+row per author, highest dominance factor first: \code{author},
+\code{dominance_factor} (\code{first_authored / multi_authored}, from 0 to 1),
+\code{papers} (all the author's papers), \code{single_authored}, \code{multi_authored}
+(\code{papers - single_authored}), \code{first_authored} (multi-authored papers as
+first author), \code{rank_papers} (by \code{papers}, among the authors shown) and
+\code{rank_dominance} (by \code{dominance_factor}; ties share the lowest rank).
+With \code{every}, a first column \code{period}. Unlike bibliometrix, a paper
+without authors does not turn the single-authored counts into \code{NA}.
+
+Raises \code{scientometrics_bad_input} when \code{data} is not a data frame with
+rows, has no \code{authors} (\code{AU}) column, or \code{n}, \code{sep}, \code{span} or \code{every} is
+not valid.
 }
 \description{
-For each author who is first author of a multi-authored paper, the
-dominance factor of Kumar and Kumar (2008): the multi-authored papers the
-author leads, over all the author's multi-authored papers. The table is
-that of \code{bibliometrix::dominance()}: the \code{n} such authors with most
-papers, ordered by dominance factor.
+\code{dominance_factor()} gives, for the most productive authors who lead at
+least one multi-authored paper, the share of their multi-authored papers
+on which they are the first author. It answers "who leads the teams they
+work in, and who mostly joins them?". The table is that of
+\code{bibliometrix::dominance()} (Aria & Cuccurullo, 2017).
+
+The dominance factor of Kumar and Kumar (2008) is the number of
+multi-authored papers the author writes as first author over the number
+of multi-authored papers the author writes. Authors are counted as
+\code{\link[=frequencies]{frequencies()}} counts them. Only authors who are first author of at least
+one multi-authored paper are kept; the \code{n} of them with most papers are
+shown (equal counts in alphabetical order), ordered by dominance factor.
 }
 \section{On an analysis}{
 
@@ -62,23 +82,24 @@ argument that would change the count (\code{span}, \code{remove}, \code{sep} and
 like) is then refused: it is set in \code{\link[=analysis]{analysis()}}.
 }
 
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad \code{data}, a missing \code{AU} or a bad \code{n}.
-Unlike bibliometrix, a paper without authors does not turn the
-single-authored counts into \code{NA}, and asking for more authors than there
-are returns those there are.
-}
-
 \examples{
-papers <- data.frame(AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M"))
+# KIM J leads two of three multi-authored papers, LEE A two of three.
+papers <- data.frame(
+  AU = c("KIM J;LEE A", "KIM J;CHO M", "LEE A;KIM J", "KIM J", "LEE A;CHO M")
+)
 dominance_factor(papers)
+dominance_factor(papers, n = 1)
 }
 \references{
+Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
+comprehensive science mapping analysis. \emph{Journal of Informetrics, 11}(4),
+959-975. \doi{10.1016/j.joi.2017.08.007}
+
 Kumar, S., & Kumar, S. (2008). Collaboration in research productivity in
 oil seed research institutes of India. In \emph{Proceedings of the Fourth
 International Conference on Webometrics, Informetrics and Scientometrics}.
 }
 \seealso{
-\code{\link[=frequencies]{frequencies()}}, \code{\link[=concentration]{concentration()}}
+\code{\link[=frequencies]{frequencies()}} for the authors' papers; \code{\link[=collaboration]{collaboration()}} for
+team sizes; \code{\link[=concentration]{concentration()}}.
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/citations.R
 \name{reference_years}
 \alias{reference_years}
-\title{Reference publication year spectroscopy}
+\title{Count the cited references by publication year and find the peak years}
 \usage{
 reference_years(
   data,
@@ -13,14 +13,20 @@ reference_years(
 )
 }
 \arguments{
-\item{data}{A bibliometrix data frame, one row per paper.}
+\item{data}{A data frame of papers, one row per paper, with the cited
+references in a column \code{references} (tidy data) or \code{CR} (a bibliometrix
+data frame).}
 
-\item{cited_span}{Two years, the first and the last cited year to keep;
-\code{NA} leaves an end open. Default \code{NULL}: every year.}
+\item{cited_span}{The cited years to keep in both tables: two numbers, the
+first and the last year, both included, the first no later than the
+second; \code{NA} leaves an end open, as in \code{c(1950, NA)}. Default \code{NULL}:
+every year.}
 
-\item{median_window}{\code{"centered"} (default) or \code{"backward"}.}
+\item{median_window}{The five-year window of the median: \code{"centered"}
+(default) or \code{"backward"}. Another value is refused by
+\code{\link[=match.arg]{match.arg()}}, with R's own error.}
 
-\item{sep}{The separator inside a field. Default \code{";"}.}
+\item{sep}{The separator between the values of one cell. Default \code{";"}.}
 
 \item{span}{The years to describe: the first and the last, such as
 \code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
@@ -29,38 +35,59 @@ out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
 }
 \value{
-A \code{scientometrics_result}, a list of data frames.
-\code{x$reference_years} has one row per cited year: \code{year}, \code{references}
-(appearances of references of that year), \code{median}, \code{deviation} and
-\code{peak}. \code{x$references} has one row per reference with a year in
-\code{cited_span}: \code{year}, \code{reference}, \code{citations} (appearances) and
-\code{papers} (citing papers), by year, then most cited. \code{plot(x)} draws
-the references and the deviation by year, with the five highest peaks
-named by their year.
+A \code{scientometrics_result} with two tables.
+
+\code{get_results(x, "reference_years")} (also \code{as.data.frame(x)}) has one
+row per cited year: \code{year}; \code{references} (appearances of references of
+that year); \code{median} (the median of the window); \code{deviation}
+(\code{references} minus \code{median}); and \code{peak} (\code{TRUE} for a local maximum of
+\code{deviation}).
+
+\code{get_results(x, "references")} has one row per distinct reference with a
+year in \code{cited_span}, sorted by year, then most cited: \code{year},
+\code{reference} (the text), \code{citations} (appearances) and \code{papers} (citing
+papers). \code{plot(x)} draws the references and the deviation by year, with
+the five highest peaks named by their year.
+
+Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{sep} or
+\code{cited_span}, when the reference column is absent or holds no reference,
+when no reference has a year, or when no reference has a year in
+\code{cited_span}.
 }
 \description{
-The cited references counted by the year they were published, and each
-year's deviation from the median of the five years around it: the peaks
-are the years whose works the field goes back to (Marx, Bornmann, Barth
-and Leydesdorff, 2014). What \code{bibliometrix::rpys()} returns as
-\code{rpysTable}, with the references of each year.
+\code{reference_years()} counts the cited references of the papers by the year
+the cited works were published, and compares each year with the median of
+the five years around it. This is reference publication year spectroscopy
+(RPYS; Marx, Bornmann, Barth & Leydesdorff, 2014): the years that stand
+out above their neighbours are the years of the works a field goes back
+to, its historical roots. The main table is what \code{bibliometrix::rpys()}
+returns as \code{rpysTable} (Aria & Cuccurullo, 2017), and a second table lists
+the references of each year.
 }
 \details{
-A reference is one piece of \code{CR} split on \code{sep}; its year is the last
-four-digit year in brackets in its text, as Scopus writes it (1500 to
-2099). A reference without one is left out, with a message. Every
+A reference is one piece of the reference column split on \code{sep}, as
+\code{\link[=cited_references]{cited_references()}} reads it. Its year is read from its text by the
+package's reference parser: the last year in brackets in a Scopus
+reference, the second piece of a Web of Science reference, the year in
+brackets of an APA reference, the year before the volume of a Vancouver
+reference. A reference without a year is left out, with a message. Every
 appearance counts: a work cited by ten papers counts ten in its year.
 Every year from the first to the last is a row, with 0 for a year
 without references.
 
-\code{median_window = "centered"} (default) takes the median of the year, the
-two before and the two after, as Marx et al. (2014) do and as
-bibliometrix does by default (\code{stats::runmed()} with Tukey's end rule at
-the two ends). \code{"backward"} takes the year and the four before it (the
-first year standing in for the years before the data), as bibliometrix
-does with \code{median.window = "backward"}. \code{deviation} is \code{references}
-minus that median; \code{peak} marks a year whose deviation is above that of
-the year before and of the year after.
+With \eqn{n_t} the references of year \eqn{t}, \code{median_window = "centered"} (default) takes the median of the year, the two before and the
+two after, as Marx et al. (2014) do and as bibliometrix does by default,
+and the deviation is
+\deqn{d_t = n_t - \mathrm{median}(n_{t-2}, n_{t-1}, n_t, n_{t+1}, n_{t+2}).}{d[t] = n[t] -
+  median(n[t-2], n[t-1], n[t], n[t+1], n[t+2]).}
+At the two ends the median follows \code{stats::runmed()} with Tukey's end rule,
+as in bibliometrix. \code{"backward"} takes the year and the four before it,
+\eqn{\mathrm{median}(n_{t-4}, \dots, n_t)}{median(n[t-4], ..., n[t])}, the first year
+standing in for the years before the data, as bibliometrix does with
+\code{median.window = "backward"}. With fewer than five years of references,
+each window holds the years of the data it reaches. \code{peak} marks a year
+whose deviation is above that of the year before and that of the year
+after, so the first and the last year are never peaks.
 
 \code{cited_span} keeps the rows of those years after the medians are taken,
 so the medians at its ends still see the years outside it. bibliometrix
@@ -68,13 +95,6 @@ keeps by default the years from 100 to 3 before the latest paper; here
 the default keeps every year, and that window is one call away:
 \code{cited_span = c(latest - 100, latest - 3)}.
 }
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{sep} or
-\code{cited_span}, when \code{CR} is absent or holds no reference, or when no
-reference has a year.
-}
-
 \examples{
 papers <- data.frame(
   CR = c("TEDRE M., COMPUTING EDUCATION, ACM, (2010); SAQR M., NETWORKS, PLOS ONE, (2012)",
@@ -82,9 +102,11 @@ papers <- data.frame(
                "LEE A., MAPS, (2014)", sep = "; ")),
   PY = c(2020, 2021)
 )
+# 2010 is cited twice, 2011, 2012 and 2014 once each, 2013 never.
 spectrum <- reference_years(papers)
 spectrum
-spectrum$references
+get_results(spectrum, "references")
+reference_years(papers, median_window = "backward", cited_span = c(2011, NA))
 }
 \references{
 Marx, W., Bornmann, L., Barth, A., & Leydesdorff, L. (2014). Detecting
@@ -97,5 +119,7 @@ comprehensive science mapping analysis. \emph{Journal of Informetrics}, 11(4),
 959-975. \doi{10.1016/j.joi.2017.08.007}
 }
 \seealso{
-\code{\link[=cited_references]{cited_references()}}, \code{\link[=list_references]{list_references()}}
+\code{\link[=cited_references]{cited_references()}} for the most cited works,
+\code{\link[=reference_years_by_period]{reference_years_by_period()}} for the spectrum of each period of the
+citing papers, \code{\link[=list_references]{list_references()}} for every reference as written.
 }

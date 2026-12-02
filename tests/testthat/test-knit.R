@@ -47,3 +47,43 @@ test_that("an analysis is a table for each part, and a cell is never read as Mar
   odd <- knitr::knit_print(suppressMessages(describe(data.frame(AU = "(2019)", PY = 2020, SO = "1. A"), "authors")))
   expect_match(odd, ">\\s*\\(2019\\)\\s*<")
 })
+
+test_that("numbers are written for reading, by hand", {
+  written <- .kn_written(data.frame(year = 2020, n = 12345, share = 0.12345, big = 1234.567, flag = c(TRUE), missing = NA_real_,
+                                    text = strrep("a", 90)), chars = 80L)
+  expect_identical(written$year, "2020")
+  expect_identical(written$n, "12,345")
+  expect_identical(written$share, "0.123")
+  expect_identical(written$big, "1,234.57")
+  expect_identical(written$flag, "yes")
+  expect_identical(written$missing, "")
+  expect_lte(nchar(written$text), 80L)
+})
+
+test_that("a result is one HTML table per table of get_results(), whatever `n`", {
+  three <- three_fields(data.frame(AU = c("KIM J;LEE A", "KIM J", "LEE A"), DE = c("A;B", "A", "B"),
+                                   SO = c("J1", "J1", "J2"), PY = c(2020, 2021, 2022)))
+  counted <- \(shown) lengths(regmatches(shown, gregexpr("<table", shown, fixed = TRUE)))
+  expect_equal(counted(knitr::knit_print(three)), length(get_results(three)))
+  expect_equal(counted(knitr::knit_print(three, n = 1)), length(get_results(three)))
+  # The first table under the title of the result, the second under its name.
+  shown <- knitr::knit_print(three)
+  expect_match(shown, "<strong>Three fields: authors, keywords and sources</strong>", fixed = TRUE)
+  expect_match(shown, "<strong>entries</strong>", fixed = TRUE)
+})
+
+test_that("a table of get_results() is shown as a table in a document, and is a data frame everywhere else", {
+  papers <- data.frame(AU = c("A;B", "A", "C"), PY = 2020:2022)
+  table <- get_results(frequencies(papers, what = "authors"), "frequencies")
+  expect_s3_class(table, c("scientometrics_table", "data.frame"), exact = TRUE)
+  # Taking rows keeps it a table.
+  expect_s3_class(head(table, 2), "scientometrics_table")
+  shown <- knitr::knit_print(table)
+  expect_match(shown, "<table", fixed = TRUE)
+  expect_false(grepl("#>", shown, fixed = TRUE))
+  # The console print is that of a data frame.
+  expect_output(print(table), "papers_fractional", fixed = TRUE)
+  # A very small number is not written as 0, and a count is written whole.
+  written <- .kn_written(data.frame(p = c(5.97e-10, 3, 0.25, 12206)))
+  expect_identical(written$p, c("5.97e-10", "3", "0.25", "12,206"))
+})

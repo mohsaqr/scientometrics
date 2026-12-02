@@ -2,7 +2,7 @@
 % Please edit documentation in R/indicators.R
 \name{trend_topics}
 \alias{trend_topics}
-\title{Trend topics: the years in which each term is used}
+\title{Find the years in which each term of a field is used}
 \usage{
 trend_topics(
   data,
@@ -18,27 +18,32 @@ trend_topics(
 )
 }
 \arguments{
-\item{data}{A bibliometrix data frame, one row per paper.}
+\item{data}{A bibliography, one row per paper: a data frame with the tidy
+columns of \code{\link[=as_tidy]{as_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
+a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
+one paper share a cell, separated by \code{sep}.}
 
 \item{what}{The field: \code{"keywords"} (default, author keywords, \code{DE}),
-\code{"keywords_plus"} (\code{ID}, bibliometrix's default) or another field of
-\code{\link[=frequencies]{frequencies()}}.}
+\code{"keywords_plus"} (\code{ID}, bibliometrix's default), \code{"authors"},
+\code{"sources"}, \code{"institutions"}, \code{"countries"} or \code{"document_types"}.}
 
-\item{min_freq}{The fewest appearances a term is shown with. Default 2,
-as bibliometrix (\code{min.freq}).}
+\item{min_freq}{The fewest appearances a term is shown with: one whole
+number, 1 or more. Default 2, as bibliometrix (\code{min.freq}).}
 
 \item{n_per_year}{How many terms are shown for each median year, those
-with most appearances. Default 5, as bibliometrix (\code{n.items}).}
+with most appearances: one whole number, 1 or more. Default 5, as
+bibliometrix (\code{n.items}).}
 
-\item{median_years}{Two years: only the terms whose median year is
-between them are shown. Default \code{NULL}: the range of the median years
-of all terms, as bibliometrix (\code{timespan}). \code{span} is different: it
-chooses the papers that are read.}
+\item{median_years}{Two years, the first and the last: only the terms
+whose median year is between them (both included) are shown. Default
+\code{NULL}: the range of the median years of all terms, as bibliometrix
+(\code{timespan}). \code{span} is different: it chooses the papers that are read.}
 
-\item{column}{Another column to count instead, read as bibliometrix's
-\code{tableTag()} reads a field. Default \code{NULL}.}
+\item{column}{Another column to count in place of the field's own, read as
+bibliometrix's \code{tableTag()} reads a keyword field: split on \code{sep}, white
+space, full stops and commas made one space. Needs \code{what}. Default \code{NULL}.}
 
-\item{sep}{The separator inside a field. Default \code{";"}.}
+\item{sep}{The separator between the values of one cell. Default \code{";"}.}
 
 \item{span}{The years to describe: the first and the last, such as
 \code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
@@ -51,38 +56,53 @@ on those papers alone. Default \code{NULL}: every paper.}
 general to say anything. A character vector, or a data frame or file
 whose first column holds them. Only a whole value is left out, never
 part of one; capitals and spacing are overlooked. The data is not
-changed, and a message counts what was left out. Default \code{NULL}:
-nothing.}
+changed, and a message counts what was left out and names the values not
+found. Default \code{NULL}: nothing.}
 }
 \value{
-A \code{scientometrics_result}, a list of two data frames.
-\code{x$trend_topics}, one row per term shown, earliest median year first,
-then most appearances, then name: \code{term}, \code{frequency} (appearances),
-\code{year_q1}, \code{year_median}, \code{year_q3} (the quartiles of the years of its
-appearances) and \code{rank} (its place by \code{frequency} among all the terms
-of its median year). \code{x$terms}, one row per term of the field, with
-the same columns and \code{status}: \code{"shown"}, \code{"beyond_n_per_year"},
-\code{"below_min_freq"} or \code{"outside_median_years"} (the first reason that
-applies, in that order). \code{plot(x)} draws each term shown as a line from
-its first to its third quartile, with a point at the median as large as
-its frequency.
+A \code{scientometrics_result} with two tables, each read with
+\code{\link[=get_results]{get_results()}}:
+\itemize{
+\item \code{get_results(x, "trend_topics")} (the main table): one row per term
+shown, earliest median year first, then most appearances, then name.
+\code{term}, \code{frequency} (appearances), \code{year_q1}, \code{year_median}, \code{year_q3}
+(the quartiles of the years of its appearances, rounded) and \code{rank}
+(its place by \code{frequency} among all the terms of its median year).
+\item \code{get_results(x, "terms")}: one row per term of the field with a year,
+in the same order and with the same columns, and \code{status}: \code{"shown"},
+\code{"beyond_n_per_year"}, \code{"below_min_freq"} or \code{"outside_median_years"}
+(the first reason that applies, in that order).
+}
+
+\code{plot(x)} draws each term shown as a line from its first to its third
+quartile, with a point at the median as large as its frequency.
+
+Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{min_freq},
+\code{n_per_year}, \code{median_years}, \code{sep} or \code{column}; when the data has no
+year column or no column for the field; when no term has a year; and
+when no term is left to show. A \code{what} outside the choices is refused
+by \code{match.arg()}, with an unclassed error.
 }
 \description{
-For each term of a field, its frequency and the quartiles of the years of
-the papers it appears in; then, for each median year, the most frequent
-terms whose use is centred on that year. This is the "trend topics"
-analysis of \code{bibliometrix::fieldByYear()}, with the selection it makes
-inside (\code{min.freq}, \code{n.items}, \code{timespan}) as arguments, and every term
-kept in a second table with the reason it is shown or not.
+\code{trend_topics()} gives, for each term of a field (author keywords by
+default), how often it appears and the quartiles of the years of the
+papers it appears in. It then shows, for each median year, the most
+frequent terms whose use is centred on that year. It answers which
+topics belong to which period of a field. A second table keeps every
+term with the reason it is shown or not.
 }
 \details{
-A term is counted once for each time it is written: a paper that gives a
-keyword twice counts twice in \code{frequency} and gives its year twice to the
-quartiles, as \code{bibliometrix::fieldByYear()} counts (it reads the field
-with \code{cocMatrix(binary = FALSE)}). The quartiles are those of
-\code{stats::quantile()} (type 7) over those years, rounded to whole years with
-\code{round()} as bibliometrix rounds them, so a median of 2019.5 is 2020 and
-one of 2020.5 is 2020 (R rounds a half to the even number).
+This is the "trend topics" analysis of \code{bibliometrix::fieldByYear()}
+(Aria & Cuccurullo, 2017), with the selection it makes inside
+(\code{min.freq}, \code{n.items}, \code{timespan}) as arguments. A term is counted once
+for each time it is written: a paper that gives a keyword twice counts
+twice in \code{frequency} and gives its year twice to the quartiles, as
+\code{bibliometrix::fieldByYear()} counts (it reads the field with
+\code{cocMatrix(binary = FALSE)}). The quartiles are those of
+\code{stats::quantile()} (type 7; Hyndman & Fan, 1996) over those years,
+rounded to whole years with \code{round()} as bibliometrix rounds them, so a
+median of 2019.5 is 2020 and one of 2020.5 is 2020 (R rounds a half to
+the even number).
 
 The selection, in bibliometrix's order: the terms are grouped by their
 median year; in each year the \code{n_per_year} terms with most appearances
@@ -90,35 +110,32 @@ are kept (ties by name); of those, the terms with fewer than \code{min_freq}
 appearances are left out, and so are the terms whose median year is
 outside \code{median_years}.
 
-The terms are read as \code{\link[=frequencies]{frequencies()}} reads the field, which is not
-quite how \code{fieldByYear()} reads it: here repeated records (the same \code{SR})
-are counted once and full stops, commas and runs of white space are made
-one space, so \verb{SELF-REGULATED  LEARNING} and \verb{SELF-REGULATED LEARNING}
-are one term. bibliometrix keeps them apart, cuts a term at its third
-comma, and stops with an error on a data frame with repeated \code{SR}.
-Papers without a year are left out here; bibliometrix counts their terms
-in the frequency but not in the years.
+The terms are read as \code{\link[=frequencies]{frequencies()}} reads the field, which is not quite
+how \code{fieldByYear()} reads it: here repeated records (the same \code{SR}) are
+counted once and full stops, commas and runs of white space are made one
+space, so \verb{SELF-REGULATED  LEARNING} and \verb{SELF-REGULATED LEARNING} are
+one term. bibliometrix keeps them apart, cuts a term at its third comma,
+and stops with an error on a data frame with repeated \code{SR}. Papers
+without a year are left out here, with a message; bibliometrix counts
+their terms in the frequency but not in the years.
 
 The median year says when a term was used most, within the years of the
 data: in an export that ends in an incomplete year every median is pulled
 a little earlier, and a term used throughout has a median in the middle.
 \code{\link[=trends]{trends()}} gives the papers of each year for the most frequent terms.
 }
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{min_freq},
-\code{n_per_year}, \code{median_years}, \code{sep} or column, when no term has a year,
-and when no term is left to show.
-}
-
 \examples{
+# MOOC appears in 2015, 2016 and 2017: quartiles 2015.5, 2016 and 2016.5,
+# rounded to 2016. CHATBOT appears in 2017, 2021, 2022 and 2023.
 papers <- data.frame(
-  DE = c("MOOC; DASHBOARD", "MOOC", "MOOC; CHATBOT", "CHATBOT; DASHBOARD", "CHATBOT", "CHATBOT"),
-  PY = c(2015, 2016, 2017, 2021, 2022, 2023)
+  keywords = c("MOOC; DASHBOARD", "MOOC", "MOOC; CHATBOT", "CHATBOT; DASHBOARD",
+               "CHATBOT", "CHATBOT"),
+  year = c(2015, 2016, 2017, 2021, 2022, 2023)
 )
 topics <- trend_topics(papers)
-topics
-topics$terms
+get_results(topics, "trend_topics")
+frequent <- trend_topics(papers, min_freq = 3)
+get_results(frequent, "terms")
 plot(topics)
 }
 \references{
@@ -131,5 +148,6 @@ packages. \emph{The American Statistician}, 50(4), 361-365.
 \doi{10.1080/00031305.1996.10473566}
 }
 \seealso{
-\code{\link[=trends]{trends()}}, \code{\link[=frequencies]{frequencies()}}
+\code{\link[=trends]{trends()}} for the papers of each year by term; \code{\link[=frequencies]{frequencies()}}
+for how the terms are read and counted.
 }

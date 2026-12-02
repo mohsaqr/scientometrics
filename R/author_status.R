@@ -19,7 +19,7 @@
                 "international_collaboration", "multilateral", "countries_per_paper", "countries",
                 "women", "women_first", "women_last"),
   section = c(rep("Size", 3L), rep("Productivity", 2L), rep("Concentration", 5L), rep("Flows", 4L),
-              rep("Team assembly", 3L), rep("Teams", 3L), rep("Byline", 2L), rep("Network", 4L), rep("Geography", 4L), rep("Gender", 3L)),
+              rep("Freshness", 3L), rep("Teams", 3L), rep("Byline", 2L), rep("Network", 4L), rep("Geography", 4L), rep("Gender", 3L)),
   # The core indicators are always given; the detailed ones with `detailed = TRUE`. Each detailed indicator
   # repeats a core one in another form or is the matter of a verb of its own.
   set = c("core", "detailed", "core",
@@ -385,37 +385,43 @@
              stringsAsFactors = FALSE)
 }
 
-#' The authors of a field, year by year
+#' Measure the authors of a field year by year and test each indicator for a trend
 #'
 #' @description
 #' **Experimental.** Under review: its arguments, columns and results may
 #' change.
 #'
-#' Established indicators of the authors of a field, each computed for
-#' every year, given with its uncertainty and the counts behind it, and
-#' tested for a trend over the years. The indicators are those of the
-#' literature on authors, under the names their authors gave them; none is
-#' made here. The most productive authors are described one by one, and the
-#' authors are followed by the year of their first paper.
+#' `author_status()` computes the established indicators of the authors of
+#' a field for every year: how many there are and how many are new, how
+#' productive they are and how concentrated their output is, who stays,
+#' and how their papers are written together. Each value comes with its
+#' uncertainty and the counts behind it, and each series is tested for a
+#' trend. It answers whether a field draws new authors and keeps them,
+#' whether a few authors write most of it, and whether its teams grow. The
+#' most productive authors are then described one by one, and the authors
+#' are followed by the year of their first paper. The indicators are those
+#' of the literature on authors, under the names their authors gave them;
+#' none is made here.
 #'
 #' @details
-#' **The indicators** are of two sets. The core indicators are always
-#' given: the authors and the first-time authors; the papers per author; the
-#' authors with one paper and Lotka's exponent; the continuants, who have
-#' papers before and later; the authors per paper, the
-#' multi-authored papers and the collaborative coefficient; and, with
-#' countries, the papers of several countries, the countries per paper and
-#' the countries with an author. The others are given with `detailed = TRUE`:
-#' each says a core indicator in another form, or is the matter of a verb of
-#' its own ([author_turnover()], [author_joiners()], [author_order()],
-#' [analyse_networks()], [author_gender()]). The column `set` of `x$status`
-#' says which is which. All of them:
+#' **The indicators** are of two sets. The twelve core indicators are
+#' always given: the authors and the first-time authors; the papers per
+#' author; the authors with one paper and Lotka's exponent; the continuants;
+#' the authors per paper, the multi-authored papers and the collaborative
+#' coefficient; and, when the data has countries, the papers of several
+#' countries, the countries per paper and the countries with an author. The
+#' other 21 are given with `detailed = TRUE`: each says a core indicator in
+#' another form, or is the matter of a verb of its own ([author_turnover()],
+#' [author_joiners()], [author_order()], [analyse_networks()],
+#' [author_gender()]). The column `set` of the status table says which is
+#' which. All of them:
 #'
 #' *Size*: the authors of the year, each counted once (Price, 1963;
 #' Bettencourt et al., 2008); the authorships, the names on the bylines
 #' (Price & Gursey, 1975; Plume & van Weijen, 2014); and the share of the
 #' authors who have no earlier paper in the data (Price & Gursey, 1975;
-#' Bettencourt et al., 2008).
+#' Bettencourt et al., 2008), which the first year of the data does not
+#' have.
 #'
 #' *Productivity*: the papers of the year over its authors, and the
 #' authorships over its authors (Persson, Glanzel & Danell, 2004; Newman,
@@ -427,28 +433,34 @@
 #' period and within one year nearly every author has one paper: the share
 #' of authors with one paper (Lotka, 1926; the transience index of
 #' Valderrama-Zurian et al., 2017); the exponent of Lotka's law by maximum
-#' likelihood (Clauset, Shalizi & Newman, 2009); the Gini coefficient of the
-#' papers per author (Allison, 1978; Nielsen & Andersen, 2021); the share of
-#' the authorships held by the `top` percent most productive authors (Kwiek,
-#' 2016, 2018); and the share held by as many of the most productive authors
-#' as the square root of all, which Price's law puts at one half (Price,
-#' 1963; Nicholls, 1988). Authorships are counted whole: a paper counts once
-#' for each of its authors.
+#' likelihood, with its Wald interval (Clauset, Shalizi & Newman, 2009); the
+#' Gini coefficient of the papers per author (Allison, 1978; Nielsen &
+#' Andersen, 2021); the share of the authorships held by the `top` percent
+#' most productive authors (Kwiek, 2016, 2018); and the share held by as
+#' many of the most productive authors as the square root of all, which
+#' Price's law puts at one half (Price, 1963; Nicholls, 1988). Authorships
+#' are counted whole: a paper counts once for each of its authors. A year
+#' with fewer than `period` years of data behind it has no value. When
+#' nearly every author of a period has one paper, the likelihood of Lotka's
+#' exponent has no maximum inside its range, the estimate stops at the
+#' bound of 200 without an interval, and a warning says so.
 #'
 #' *Flows*, the four classes of Price and Gursey (1975) among the authors of
 #' a year, by whether an author has a paper in the `window` years before and
-#' in the `window` years after: transients (neither), recruits (after
-#' only), terminators (before only) and continuants (both). A year closer
-#' than `window` years to an end of the data has no classes. Without a
-#' window (`window = NULL`) the classes look at all earlier and later years,
-#' and the last years then hold too many transients and terminators, since
-#' their authors have had no time to publish again.
+#' in the `window` years after: transients (neither), recruits (after only),
+#' terminators (before only) and continuants (both). A year closer than
+#' `window` years to an end of the data has no classes. Without a window
+#' (`window = NULL`) the classes look at all earlier and later years, only
+#' the first and the last year of the data have none, and the last years
+#' hold too many transients and terminators, since their authors have had no
+#' time to publish again.
 #'
-#' *Team assembly*: the share of the authorships of the year by incumbents,
+#' *Freshness* of teams: the share of the authorships of the year by incumbents,
 #' people with an earlier paper in the data (Guimera et al., 2005); and, over
 #' the multi-authored papers, the mean share of team members with no earlier
 #' paper with another member and the mean share of pairs of members with no
 #' earlier paper together (team and link freshness; Zeng et al., 2021).
+#' "Earlier" is a strictly earlier year.
 #'
 #' *Teams*: the authors of a paper (Lawani, 1986; Wuchty, Jones & Uzzi,
 #' 2007), the share of multi-authored papers (Subramanyam, 1983) and the
@@ -456,16 +468,20 @@
 #' Burrell & Tague, 1988).
 #'
 #' *Byline*: the share of multi-authored papers whose authors are in
-#' alphabetical order, and Waltman's (2012) estimate of the share put so on
-#' purpose, the mean over the papers of `(a - 1/n!) / (1 - 1/n!)`, where `a`
-#' is 1 for an alphabetical byline and `n` the number of authors.
+#' alphabetical order of family name, and Waltman's (2012) estimate of the
+#' share put so on purpose, the mean over the papers of the chance-corrected
+#' order
+#' \deqn{\frac{a - 1/n!}{1 - 1/n!},}{(a - 1/n!) / (1 - 1/n!),}
+#' where `a` is 1 for an alphabetical byline and 0 otherwise and `n` is the
+#' number of authors. It falls below zero where fewer bylines are in order
+#' than chance gives.
 #'
 #' *Network*, of the co-authorships of the `period` years up to the year
 #' (Newman, 2001, who takes five years): the collaborators of an author, the
 #' share of the authors in the largest connected component (Newman, 2001;
-#' Guimera et al., 2005) and the clustering coefficient (Watts & Strogatz,
-#' 1998), and the mean distance between the authors of that component
-#' (Newman, 2001). These need the igraph package, the first excepted.
+#' Guimera et al., 2005), the global clustering coefficient (Watts &
+#' Strogatz, 1998), and the mean distance between the authors of that
+#' component (Newman, 2001). All but the first need the igraph package.
 #'
 #' *Geography*, when the data has the countries of the authors
 #' ([extract_countries()] adds them): the share of papers with authors in
@@ -473,18 +489,24 @@
 #' more, the countries of a paper (Lariviere et al., 2015) and the countries
 #' with an author in the year (Leydesdorff & Wagner, 2008).
 #'
-#' *Gender*, when the data has a `gender` ([infer_gender()] adds it): the
-#' share of women among the authorships with a gender, among the first
-#' authors and among the last authors of multi-authored papers (Lariviere et
-#' al., 2013; West et al., 2013).
+#' *Gender*, with `detailed = TRUE` and when the data has a `gender`
+#' ([infer_gender()] adds it): the share of women among the authorships with
+#' a gender, among the first authors and among the last authors of
+#' multi-authored papers (Lariviere et al., 2013; West et al., 2013).
 #'
 #' **The test** is that of [field_status()]: the Mann-Kendall test with
 #' Sen's slope, the correction of Hamed and Rao for the dependence between
-#' years, and for the shares the test on the counts themselves. The
-#' indicators of a period overlap from one year to the next (four of five
-#' years are shared), so their yearly values are far from independent: read
-#' their tests with that in mind. No p-value is adjusted for the number of
-#' tests unless `adjust` asks for it.
+#' years, and, for the shares, the Cochran-Armitage test and the odds ratio
+#' a year on the counts themselves. The indicators of a period overlap from
+#' one year to the next (with five years, four are shared), so their yearly
+#' values are far from independent: read their tests with that in mind. No
+#' p-value is adjusted for the number of tests unless `adjust` asks for it.
+#'
+#' **The authors one by one.** The `n` authors with most papers in the years
+#' tested (ties by name) are described by their papers, whole and
+#' fractional, the years of their first and last paper, their place on the
+#' byline, and the trend of the share of each year's papers that carry
+#' them, tested as [trends()] tests an entry.
 #'
 #' **What the data cannot tell.** An author is a name as it is written: two
 #' spellings of a person are two authors, which raises the newcomers, the
@@ -493,63 +515,82 @@
 #' gives no value of any of these indicators at which a field is mature.
 #'
 #' @inheritParams field_status
-#' @param n The authors described one by one, the most productive. Default
-#'   20.
-#' @param period The years, up to and with each year, whose papers make the
-#'   productivity distribution and the co-authorship network of that year.
-#'   Default 5, the period most used in the literature. A year with fewer
-#'   years of data behind it has no value.
-#' @param window The years before and after a year in which a paper makes
-#'   an author known before or active later, for the four classes of flows.
-#'   Default 3. `NULL`: all earlier and all later years.
+#' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
+#'   data frame, one row per paper, with authors (`AU`) and a year (`PY`).
+#'   Countries (`AU_CO`) add the geography, and a `gender` column the shares
+#'   of women.
+#' @param n The number of authors described one by one, the most productive
+#'   in the years tested, a whole number. Default 20.
+#' @param span The years reported and tested: the first and the last, such
+#'   as `c(2011, 2025)`, both included; `NA` leaves an end open. Default
+#'   `NULL`: every year with a paper. Every dated paper is still read: the
+#'   years before the span are the history of the authors, and the flows,
+#'   the cohorts and the first and last years of an author look past it.
+#' @param period The number of years, up to and with each year, whose papers
+#'   make the productivity distribution and the co-authorship network of
+#'   that year, a whole number. Default 5, the period most used in the
+#'   literature.
+#' @param window The number of years before and after a year in which a
+#'   paper makes an author known before or active later, for the four
+#'   classes of flows, a whole number. Default 3. `NULL`: all earlier and all
+#'   later years.
 #' @param top The percent of most productive authors whose share of the
-#'   authorships is followed. Default 10.
-#' @param detailed `FALSE` (default) gives the core indicators; `TRUE` gives
-#'   the detailed ones as well. `top` matters to detailed indicators only.
-#' @param buffer The last years of the data: an author with a paper in them
-#'   is still publishing, in `x$cohorts`. Default 3.
+#'   authorships is followed, above 0 and below 100. Default 10. It matters
+#'   to a detailed indicator only.
+#' @param buffer The number of last years of the data in which a paper
+#'   makes an author still publishing, in the cohorts, a whole number, 0 or
+#'   more. Default 3.
+#' @param detailed `FALSE` (default) gives the twelve core indicators;
+#'   `TRUE` gives the detailed ones as well.
 #'
-#' @return A `scientometrics_result`, a list of data frames.
+#' @return A `scientometrics_result` of kind `"author_status"`, a list of
+#'   five data frames.
 #'
-#'   `x$status`, one row per indicator, with the columns of `x$status` of
-#'   [field_status()], and `set` (`"core"` or `"detailed"`): `section`,
-#'   `set`, `indicator`, `label`, `kind`, the years
-#'   with a value, the first and last value, Sen's `slope` with its
-#'   interval, `tau`, `p_value`, `p_adjusted` (only with `adjust`),
-#'   `serial_p`, `trend`, `holds` and `source`.
+#'   `get_results(x, "status")`, one row per indicator: `section`, `set`
+#'   (`"core"` or `"detailed"`), then the columns of the status table of
+#'   [field_status()]: `indicator`, `label`, `kind`, `years`, `first_year`,
+#'   `last_year`, `first`, `last`, `slope`, `slope_low`, `slope_high`,
+#'   `intercept`, `tau`, `p_value`, `exact`, `p_adjusted` (only with
+#'   `adjust`), `serial_ratio`, `serial_p`, `trend`, `holds` and `source`.
 #'
-#'   `x$years`, one row per indicator and year: `value`, `conf_low`,
-#'   `conf_high`, `n`, `basis`, and for an indicator made of counts `count`,
-#'   `out_of` and `counted`, which says in words what they count.
+#'   `get_results(x, "years")`, one row per indicator and year: `section`,
+#'   `indicator`, `label`, `year`, `value`, `conf_low`, `conf_high`, `n`,
+#'   `basis`, and for an indicator made of counts `count`, `out_of` and
+#'   `counted`, which says in words what they count.
 #'
-#'   `x$shares`, one row per indicator that is a share: the odds ratio a
-#'   year and the Cochran-Armitage test.
+#'   `get_results(x, "shares")`, one row per indicator that is a share: the
+#'   odds ratio a year with its interval, the dispersion and the
+#'   Cochran-Armitage test, as in [field_status()].
 #'
-#'   `x$authors`, one row per author followed: `papers` in the years tested,
-#'   `papers_fractional` (a paper of four authors gives each a quarter),
-#'   `first_year` and `last_year` in the data, `active_years` (the years in
-#'   the data with a paper of the author), the papers as `sole`,
-#'   `first`, `last` and `middle` author, and the test of [trends()] on the
-#'   share of each year's papers that carry the author:
+#'   `get_results(x, "authors")`, one row per author followed, most papers
+#'   first: `author`, `papers` (in the years tested), `papers_fractional` (a
+#'   paper of four authors gives each a quarter), `first_year`, `last_year`
+#'   and `active_years` (the distinct years with a paper, in the whole
+#'   data), the papers as `sole`, `first`, `last` and `middle` author, and
+#'   the test of the share of each year's papers that carry the author:
 #'   `share_change_per_year` (Sen's slope, in percentage points a year) with
-#'   `share_change_low` and `share_change_high`, `tau`, `p_value` and
-#'   `trend`.
+#'   `share_change_low` and `share_change_high`, `tau`, `p_value`,
+#'   `p_adjusted` (only with `adjust`), `trend`, `serial_p` and `holds`.
 #'
-#'   `x$cohorts`, one row per year tested, for the authors whose first
-#'   paper in the data is of that year: `entered` (the year), `authors`,
-#'   `one_paper_only` and `led_a_paper` (first or only author at least once)
-#'   with their percents, and `still_publishing` (a paper in the last
-#'   `buffer` years) with its percent. The cohorts of the last `buffer` years
-#'   are too recent to say who has stopped: those two columns are empty for
-#'   them. [author_survival()] gives the survival curve of each cohort.
+#'   `get_results(x, "cohorts")`, one row per year tested in which an author
+#'   published a first paper: `entered` (the year), `authors`,
+#'   `one_paper_only` and `percent_one_paper_only`, `led_a_paper` (first or
+#'   only author at least once) and `percent_led_a_paper`, and
+#'   `still_publishing` (a paper in the last `buffer` years of the data) with
+#'   `percent_still_publishing`. The cohorts of the last `buffer` years are
+#'   too recent to say who has stopped: those two columns are `NA` for them.
+#'   [author_survival()] gives the survival curve of each cohort.
 #'
 #'   `plot(x)` draws every indicator over the years; `plot(x, measure = )`
 #'   the indicators or sections named, and `plot(x, combined = FALSE)` one
 #'   figure per section.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data` or argument, when the
-#' data has no authors or years, or when fewer than four years have papers.
+#'   Raises `scientometrics_bad_input` when `data` is not a data frame of
+#'   papers, has no authors or no years, or no paper has both; when an
+#'   argument is not as described; and when fewer than four years have
+#'   `min_papers` papers. Warns with `scientometrics_no_converge` when
+#'   Lotka's exponent of a period does not settle inside its range, or the
+#'   logistic regression of a share does not converge.
 #'
 #' @references
 #' Ajiferuke, I., Burrell, Q., & Tague, J. (1988). Collaborative coefficient:
@@ -576,8 +617,12 @@
 #' highly productive academics in 11 countries. *Higher Education, 71*(3),
 #' 379-397. \doi{10.1007/s10734-015-9910-x}
 #'
+#' Kwiek, M. (2018). High research productivity in vertically
+#' undifferentiated higher education systems: Who are the top performers?
+#' *Scientometrics, 115*(1), 415-462. \doi{10.1007/s11192-018-2644-7}
+#'
 #' Lariviere, V., Ni, C., Gingras, Y., Cronin, B., & Sugimoto, C. R. (2013).
-#' Bibliometrics: Global gender disparities in science. *Nature, 504*,
+#' Bibliometrics: Global gender disparities in science. *Nature, 504*(7479),
 #' 211-213. \doi{10.1038/504211a}
 #'
 #' Lariviere, V., Gingras, Y., Sugimoto, C. R., & Tsou, A. (2015). Team size
@@ -605,12 +650,17 @@
 #' networks. *Proceedings of the National Academy of Sciences, 98*(2),
 #' 404-409. \doi{10.1073/pnas.98.2.404}
 #'
+#' Nicholls, P. T. (1988). Price's square root law: Empirical validity and
+#' relation to Lotka's law. *Information Processing & Management, 24*(4),
+#' 469-477. \doi{10.1016/0306-4573(88)90049-0}
+#'
 #' Nielsen, M. W., & Andersen, J. P. (2021). Global citation inequality is
 #' on the rise. *Proceedings of the National Academy of Sciences, 118*(7),
 #' e2012208118. \doi{10.1073/pnas.2012208118}
 #'
 #' Persson, O., Glanzel, W., & Danell, R. (2004). Inflationary bibliometric
-#' values. *Scientometrics, 60*(3), 421-432.
+#' values: The role of scientific collaboration and the need for relative
+#' indicators in evaluative studies. *Scientometrics, 60*(3), 421-432.
 #' \doi{10.1023/B:SCIE.0000034384.35498.7d}
 #'
 #' Plume, A., & van Weijen, D. (2014). Publish or perish? The rise of the
@@ -641,7 +691,7 @@
 #' "small-world" networks. *Nature, 393*(6684), 440-442. \doi{10.1038/30918}
 #'
 #' West, J. D., Jacquet, J., King, M. M., Correll, S. J., & Bergstrom, C. T.
-#' (2013). The role of gender in scholarly authorship. *PLOS ONE, 8*(7),
+#' (2013). The role of gender in scholarly authorship. *PLoS ONE, 8*(7),
 #' e66212. \doi{10.1371/journal.pone.0066212}
 #'
 #' Wuchty, S., Jones, B. F., & Uzzi, B. (2007). The increasing dominance of
@@ -652,9 +702,15 @@
 #' associated with original and multidisciplinary research. *Nature Human
 #' Behaviour, 5*(10), 1314-1322. \doi{10.1038/s41562-021-01084-x}
 #'
-#' The tests are referenced in [field_status()].
+#' The sources of the trend tests are given in [field_status()].
+#'
+#' @seealso [field_status()] and [keyword_status()] for the field and its
+#'   keywords; [author_turnover()], [author_joiners()], [author_survival()]
+#'   and [author_order()] for one indicator in depth; [fit_lotka()],
+#'   [collaboration()], [clean_authors()].
 #'
 #' @examples
+#' # Ten papers a year for twelve years by 40 people, one to four authors each.
 #' set.seed(4)
 #' people <- sprintf("Author %02d, A.", 1:40)
 #' papers <- data.frame(
@@ -665,8 +721,11 @@
 #' status <- author_status(papers, n = 5, period = 3, window = 2)
 #' status
 #' get_results(status, "authors")
-#' @seealso [field_status()], [keyword_status()], [author_turnover()], [author_joiners()], [author_survival()],
-#'   [author_order()], [fit_lotka()], [collaboration()], [clean_authors()]
+#' get_results(status, "cohorts")
+#' detailed <- author_status(papers, n = 5, period = 3, window = 2, detailed = TRUE)
+#' # Two sections the detailed indicators fill.
+#' added <- get_results(detailed, "status", measure = c("freshness", "network"))
+#' added
 #' @export
 author_status <- function(data, n = 20, span = NULL, conf_level = 0.95, adjust = "none", period = 5, window = 3,
                           top = 10, buffer = 3, min_papers = 1, detailed = FALSE, sep = ";") {

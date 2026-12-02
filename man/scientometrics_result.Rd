@@ -8,7 +8,7 @@
 \alias{print.scientometrics_result}
 \alias{summary.scientometrics_result}
 \alias{plot.scientometrics_result}
-\title{Methods for descriptive bibliometric results}
+\title{Print, summarise, draw and take the tables of a result}
 \usage{
 \method{head}{scientometrics_result}(x, n = 6L, ...)
 
@@ -31,17 +31,20 @@
 )
 }
 \arguments{
-\item{x, object}{A \code{scientometrics_result} object.}
+\item{x, object}{A \code{scientometrics_result}.}
 
-\item{n}{How many rows.}
+\item{n}{The rows shown. For \code{print()}, the rows of each table, default 20.
+For \code{head()} and \code{tail()}, the rows of the main table, default 6.}
 
-\item{...}{Unused.}
+\item{...}{For \code{head()} and \code{tail()}, passed to \code{\link[utils:head]{utils::head()}} and
+\code{\link[utils:tail]{utils::tail()}}. Otherwise unused.}
 
 \item{row.names, optional}{Unused; present for the generic.}
 
-\item{what}{A second table of the result, by name: \code{"fit"} and \code{"zones"}
-for \code{\link[=fit_bradford]{fit_bradford()}}, \code{"fit"} for \code{\link[=fit_lotka]{fit_lotka()}}, \code{"fit"} and
-\code{"fitted"} for \code{\link[=growth]{growth()}}. Default \code{NULL}, the main table.}
+\item{what}{For \code{as.data.frame()}: the name of a table of the result, as
+\code{summary()} lists them, such as \code{"fit"} and \code{"zones"} for
+\code{\link[=fit_bradford]{fit_bradford()}}, \code{"fit"} for \code{\link[=fit_lotka]{fit_lotka()}}, \code{"fit"} and \code{"fitted"} for
+\code{\link[=growth]{growth()}}, or \code{"tests"} for \code{\link[=trends]{trends()}}. Default \code{NULL}: the main table.}
 
 \item{type}{For \code{plot()} of a \code{\link[=trends]{trends()}} result of entries by year,
 the figure. \code{"lines"} (default): a line per entry. \code{"highlight"}: a
@@ -81,7 +84,7 @@ Default \code{"rank"} for \code{"highlight"}, \code{"papers"} otherwise. For a r
 drawn as bars or on a map: \code{"papers"} (default, the
 count) or \code{"percent"} (the share of the papers).
 For a \code{\link[=field_status]{field_status()}} or \code{\link[=keyword_status]{keyword_status()}} result: the indicators or
-sections to draw, by name (\code{measure = c("papers", "Collaboration")});
+sections to draw, by name (\code{measure = c("papers", "references")}; a section is one lowercase word);
 all of them by default.}
 
 \item{case}{How names read in a figure. \code{"title"} (default): a name in
@@ -100,29 +103,57 @@ gives one figure per section, a list named by section that prints them
 one after the other.}
 }
 \value{
-\code{print()}: \code{x}, invisibly. \code{summary()}: a data frame, one row per
-table of the result, with \code{result}, \code{what}, \code{table}, \code{rows} and
-\code{columns}. \code{head()} and \code{tail()}: the first or last rows of the main
-table. \code{as.data.frame()}: the main table. \code{plot()}: a \code{ggplot} object.
+\code{print()}: \code{x}, invisibly. \code{summary()}: a base data frame, one row
+per table of the result, with \code{result} (the kind of result, such as
+\code{"top"} or \code{"trend"}), \code{what} (what was counted, such as \code{"authors"}),
+\code{table} (the name of the table, as \code{\link[=get_results]{get_results()}} and
+\code{as.data.frame(what =)} take it), \code{rows} and \code{columns} (the names of its
+columns, separated by commas). \code{head()} and \code{tail()}: a base data frame,
+the first or last \code{n} rows of the main table. \code{as.data.frame()}: a base
+data frame, the main table or the table named by \code{what}. \code{plot()}: a
+\code{ggplot} object; with \code{combined = FALSE}, a list of them, one per section.
+\code{as.data.frame()} raises \code{scientometrics_bad_input} when \code{what} is not one
+non-empty string or names no table of the result.
 }
 \description{
-Every describing verb returns a \code{scientometrics_result}: a list of data
-frames, each with one row per observation, the main table first and the
-further tables of the result after it. \code{names(x)} says which there are,
-\code{x$name} is one of them and \code{\link[=get_results]{get_results()}} hands them all over.
-\code{print()} shows the first rows of each, \code{summary()} lists the tables and
-\code{plot()} draws the result.
+Every verb of the package returns a \code{scientometrics_result}: a list of
+base data frames, each with one row per observation. The main table comes
+first, under the name of what it holds (\code{"frequencies"}, \code{"trends"},
+\code{"concentration"} ...); further tables follow it (\code{"tests"} for
+\code{\link[=trends]{trends()}}, \code{"summary"} for \code{\link[=distribution]{distribution()}}). These methods show the
+result and hand over its tables; \code{\link[=get_results]{get_results()}} hands over all of them at
+once.
+
+\code{print()} writes the title of the result, then the first \code{n} rows of each
+table under its name; a long name is cut to 60 characters on the screen
+only. A table of measures (one with a \code{measure} column) is shown whole. The
+corpus of \code{\link[=describe]{describe()}} is printed by section, and a \code{\link[=growth]{growth()}} result in
+words. \code{summary()} lists the tables, their sizes and their columns.
+\code{as.data.frame()} returns the main table, or another table by its name;
+\code{head()} and \code{tail()} return the first or last rows of the main table.
+\code{plot()} draws the result with ggplot2; the arguments below choose the
+figure.
 }
 \examples{
 papers <- data.frame(
   AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M"),
   SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A"),
-  PY = c(2020, 2020, 2021, 2022)
+  PY = c(2020, 2020, 2021, 2022),
+  TC = c(10, 0, 5, 2)
 )
 top <- frequencies(papers, what = "authors")
-names(top)
-top$frequencies
-get_results(top)
+top
+print(top, n = 2)
 summary(top)
+head(top, n = 2)
+as.data.frame(top)
+# A result with a second table: the distribution and its summary statistics.
+spread <- distribution(papers, what = "citations")
+summary(spread)
+as.data.frame(spread, what = "summary")
 plot(top)
+}
+\seealso{
+\code{\link[=get_results]{get_results()}} for every table at once; \code{\link[=save_figures]{save_figures()}} to
+write the figure to a file.
 }

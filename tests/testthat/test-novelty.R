@@ -234,3 +234,35 @@ test_that("a reference repeated in other capitals counts once (Codex N3)", {
   expect_error(quiet(novelty_index(transform(same, year = Inf))), class = "scientometrics_bad_input")
   expect_error(quiet(novelty_index(transform(same, year = 2020.5))), class = "scientometrics_bad_input")
 })
+
+# ---- Added in the documentation review --------------------------------------------------------
+
+test_that("the years table holds the mean and the median of the scored papers, by hand", {
+  # The papers of the file: P1 -log(ac + 0.2 (ab - ac)), P2 -log(ab), P3 -log(ad), P4 no pair.
+  ab <- 2 * 5 / (4 * 3)
+  ac <- 1 * 5 / (4 * 2)
+  ad <- 1 * 5 / (4 * 1)
+  novelty <- -log(c(ac + 0.2 * (ab - ac), ab, ad))
+  years <- get_results(quiet(novelty_index(papers)), "years")
+  expect_equal(c(years$papers, years$scored), c(4, 3))
+  expect_equal(years$mean_novelty, mean(novelty))
+  expect_equal(years$median_novelty, -log(ab))
+})
+
+test_that("novelty_index() refuses an unknown method, a percentile above 1 and an unknown pair by class", {
+  expect_error(novelty_index(papers, method = "uzzi"), class = "scientometrics_bad_input")
+  expect_error(novelty_index(papers, percentile = 1.5), class = "scientometrics_bad_input")
+  expect_error(novelty_index(papers, percentile = c(0.1, 0.5)), class = "scientometrics_bad_input")
+  expect_error(novelty_index(papers, pairs = "journals"), class = "scientometrics_bad_input")
+})
+
+test_that("a higher percentile never gives a higher novelty", {
+  # The commonness of a paper is a quantile of its pairs' values, which does not fall as the percentile rises.
+  novelty_at <- \(p) get_results(quiet(novelty_index(papers, percentile = p)), "novelty")$novelty
+  rarest <- novelty_at(0)
+  tenth <- novelty_at(0.1)
+  median <- novelty_at(0.5)
+  scored <- !is.na(rarest)
+  expect_true(all(rarest[scored] >= tenth[scored] & tenth[scored] >= median[scored]))
+  expect_identical(is.na(tenth), !scored)
+})

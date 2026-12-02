@@ -344,3 +344,43 @@ test_that(".pc_group_codes() gives one code per distinct combination, NA a value
   distinct_rows <- nrow(unique(as.data.frame(columns, col.names = c("a", "b", "c"))))
   expect_equal(max(.pc_group_codes(columns)), distinct_rows)
 })
+
+# ---- Added in the documentation review: a set of three papers worked by hand -------------------
+
+three <- data.frame(id = c("a", "b", "c"), year = 2020, journal = "J", cited_by_count = c(0, 2, 4))
+
+test_that("three papers cited 0, 2 and 4 times: percentiles, top shares and classes by hand", {
+  shares <- quiet(citation_percentiles(three))
+  papers <- get_results(shares, "papers")
+  # Hazen: 100 (below + equal / 2) / n = 100 * 0.5 / 3, 100 * 1.5 / 3, 100 * 2.5 / 3.
+  expect_equal(papers$percentile, c(50 / 3, 50, 250 / 3))
+  # The top 10% of 3 places is the last 0.3 of a place, all of it the most cited paper's; the top 1% is 0.03.
+  expect_equal(papers$top_10, c(0, 0, 0.3))
+  expect_equal(papers$top_1, c(0, 0, 0.03))
+  # b1 = mean(0, 2, 4) = 2; b2 = mean(2, 4) = 3; b3 = mean(4) = 4: 0 poorly, 2 fairly, 4 outstandingly.
+  expect_identical(as.character(papers$class), c("poorly", "fairly", "outstandingly"))
+  sets <- get_results(shares, "sets")
+  expect_equal(c(sets$b1, sets$b2, sets$b3), c(2, 3, 4))
+  expect_equal(c(sets$percent_poorly, sets$percent_fairly, sets$percent_remarkably, sets$percent_outstandingly),
+               c(100, 100, 0, 100) / 3)
+  # The journal holds the whole set: 10% in the top 10%, mean percentile 50, one paper in three outstanding.
+  units <- get_results(shares, "units")
+  expect_equal(c(units$pp_top_10, units$pp_top_1, units$mean_percentile, units$percent_outstandingly),
+               c(10, 1, 50, 100 / 3))
+})
+
+test_that("citation_percentiles() refuses a min_papers below 1 and an empty `by` by class", {
+  expect_error(quiet(citation_percentiles(three, min_papers = 0)), class = "scientometrics_bad_input")
+  expect_error(quiet(citation_percentiles(three, by = character())), class = "scientometrics_bad_input")
+})
+
+test_that("every paper counted twice changes no percentile, share or class", {
+  # Each count twice: a paper with `below` papers under it and `equal` level with it now has 2 below and 2 equal
+  # in a set of 2 n, so 100 (below + equal / 2) / n and its top share are the same, and so are the means.
+  doubled <- rbind(three, transform(three, id = paste0(id, "2")))
+  once <- get_results(quiet(citation_percentiles(three)), "papers")
+  twice <- get_results(quiet(citation_percentiles(doubled)), "papers")
+  expect_equal(twice$percentile, rep(once$percentile, 2))
+  expect_equal(twice$top_10, rep(once$top_10, 2))
+  expect_identical(twice$class, rep(once$class, 2))
+})

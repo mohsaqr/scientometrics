@@ -1,7 +1,9 @@
 # Reading a Scopus BibTeX export. The reader copies: every record and every
-# field is kept as the file states it, under a tidy name. It derives nothing.
-# What has to be worked out from the text (countries, duplicates) is the work of
-# verbs the user calls, each of which says what it did.
+# field is kept as the file states it, under a tidy name. What it works out (the
+# full names in `authors`, the year as a number, the citation count and the
+# open-access status from `note`) is said in its message, with the field as
+# exported kept beside it. What has to be worked out from the text (countries,
+# duplicates) is the work of verbs the user calls, each of which says what it did.
 
 # Scopus field -> tidy name. A field not listed keeps its own name.
 .sc_fields <- c(title = "title", year = "year", journal = "journal", abbrev_source_title = "journal_short",
@@ -164,54 +166,72 @@
   sub("^[A-Z]{2}(?: [0-9]{5}(?:-[0-9]{4})?)? USA$", "USA", last, perl = TRUE)
 }
 
-#' Countries, read from the addresses on request
+#' Read the country of each author from the addresses
 #'
 #' @description
-#' A Scopus record states addresses, not countries. `extract_countries()`
-#' reads the country at the end of each address and adds `country`, in which
-#' a country is written once for every author who is there, and
-#' `corresponding_country`, the corresponding author's. An ending that is not the name of a country is left out and
-#' reported.
+#' `extract_countries()` reads the country at the end of each address of a
+#' bibliography and adds two columns: `country`, in which a country is
+#' written once for every author who is there, and `corresponding_country`,
+#' the corresponding author's. A Scopus or Web of Science record states
+#' addresses, not countries, so this is the step that the country counts of
+#' [frequencies()] and [countries()] need. An ending that is not the name of
+#' a country is left out and reported.
 #'
 #' @details
+#' The country of an address is its last part after a comma, without a
+#' final full stop; a United States address of Web of Science that ends in
+#' a state and a postcode (`"Stanford, CA 94305 USA"`) gives `USA`. It is
+#' a country when it is, in any capitals, one of the names the package
+#' holds (the countries, some territories, and the short forms Web of
+#' Science and PubMed write, such as `Peoples R China`) or one of `known`.
+#' Names are kept as written: `Turkey` and `Türkiye` stay two names, as do
+#' `USA` and `United States`.
+#'
 #' `country` has one entry per author, in the order of `authors`: for three
 #' authors in Switzerland, Germany and Germany it is
 #' `Switzerland; Germany; Germany`. It is what fractional counting shares a
-#' paper among (`frequencies(what = "countries", counting = "fractional")`). An author at addresses in two countries has both
-#' (`Finland | Sweden`); an author without a stated country has an empty
-#' entry.
+#' paper among (`frequencies(what = "countries", counting = "fractional")`).
+#' An author at addresses in two countries has both (`Finland | Sweden`);
+#' an author without a stated country has an empty entry. That needs the
+#' data to state which author is at which address (the columns
+#' `authors_with_addresses` and `authors_short`, which [read_data()] makes
+#' where the export states it; see its help). Without them `country` has
+#' one entry per address, in the order of the addresses, and a message says
+#' so.
 #'
-#' That needs the data to state which author is at which address, as a
-#' Scopus CSV export does. A BibTeX export only lists the addresses of the
-#' paper: `country` then has one entry per address, and a message says so.
+#' `corresponding_country` is the country of the correspondence address:
+#' the part of `correspondence` before `email:`, read as an address. It is
+#' the measure bibliometrix uses (Aria & Cuccurullo, 2017) and the default
+#' way of counting countries. A paper without a country there takes the
+#' country of its first address (`infer = TRUE`), and the message counts how
+#' many were inferred. The first address is usually, but not always, the
+#' corresponding author's: in one Scopus corpus of 5,602 papers that state
+#' both, they agreed in 97 percent of them.
 #'
-#' `corresponding_country` is the measure bibliometrix uses and the default
-#' way of counting countries: it comes from the correspondence address. A paper without one takes the country of its first address
-#' (`infer = TRUE`); the message counts how many were inferred. On 7,860
-#' Scopus records that state both, the first address gives the corresponding
-#' author's country in 96\% of them.
+#' @param data A bibliography with `addresses` (`C1`), as [read_data()]
+#'   returns it, or a bibliometrix data frame.
+#' @param corresponding `TRUE` (default) or `FALSE`: add the corresponding
+#'   author's country as well.
+#' @param infer `TRUE` (default) or `FALSE`: with `corresponding = TRUE`,
+#'   give a paper without a country in its correspondence address the
+#'   country of its first address. `FALSE` leaves it `NA`.
+#' @param known A character vector of further names to accept as countries,
+#'   beside the list the package holds. Default `NULL`.
+#' @param sep The separator of the addresses of a paper, one string. Default
+#'   `";"`.
 #'
-#' Names are kept as written (`Turkey` and `Türkiye` stay two names).
+#' @return The bibliography, tidy (a base `data.frame`, one row per paper),
+#'   with `country` and `corresponding_country` added, or replaced when
+#'   present; with `corresponding = FALSE`, `country` alone. A paper with no
+#'   country found has `NA`. Messages say what `country` holds, count what
+#'   was read, and show up to three addresses whose ending is not a country.
+#'   Raises `scientometrics_bad_input` for a bad `data`, `corresponding`,
+#'   `infer`, `known` or `sep`, and when there is no `addresses` column.
 #'
-#' @param data A bibliography with `addresses`, as [read_data()] returns
-#'   it.
-#' @param corresponding Add the corresponding author's country as well?
-#'   Default `TRUE`.
-#' @param infer With `corresponding = TRUE`: infer the country of a paper
-#'   without a correspondence address from its first address? Default
-#'   `TRUE`.
-#' @param known Further names to accept as countries, beside the list the
-#'   package holds. Default `NULL`.
-#' @param sep The separator of the addresses of a paper. Default `";"`.
-#'
-#' @return The bibliography with `country` and `corresponding_country` added
-#'   (replaced if present); with `corresponding = FALSE`, `country` alone. Messages say
-#'   what `country` holds, count what was read, and show addresses whose
-#'   ending is not a country.
-#'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data`, `corresponding`,
-#' `infer`, `known` or `sep`, and when there is no `addresses` column.
+#' @references
+#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
+#' comprehensive science mapping analysis. *Journal of Informetrics*, 11(4),
+#' 959-975. \doi{10.1016/j.joi.2017.08.007}
 #'
 #' @examples
 #' papers <- as_tidy(data.frame(
@@ -222,7 +242,12 @@
 #' ))
 #' extract_countries(papers)
 #' extract_countries(papers, corresponding = FALSE)
-#' @seealso [read_data()], [frequencies()], [countries()]
+#' # A name the list does not hold is accepted when it is given.
+#' address <- data.frame(addresses = "Station, Ross Island, Antarctica")
+#' station <- as_tidy(address)
+#' extract_countries(station, known = "Antarctica")
+#' @seealso [read_data()]; [frequencies()] and [countries()], which count
+#'   the countries; [clean_data()], which runs this step.
 #' @export
 extract_countries <- function(data, corresponding = TRUE, infer = TRUE, known = NULL, sep = ";") {
   papers <- as_tidy(data)
@@ -286,25 +311,36 @@ extract_countries <- function(data, corresponding = TRUE, infer = TRUE, known = 
 
 # ---- repeated records, listed on request ------------------------------------------
 
-#' Records that may be one paper twice
+#' List the records that may be one paper twice
 #'
 #' @description
-#' Lists pairs of records that share a DOI, or a title and a year, with what
-#' they agree and differ on, so that a person can decide. Nothing is removed
-#' or marked in the data. A shared DOI is not proof: the chapters of a book
-#' can carry the book's DOI, which is why the pages are shown.
+#' `duplicates()` lists the pairs of records that share a DOI, or a title
+#' and a year, with what they agree and differ on, so that a person can
+#' decide. Nothing is removed or marked in the data. A shared DOI is not
+#' proof: the chapters of a book can carry the book's DOI, which is why the
+#' pages are shown.
 #'
-#' @param data A bibliography ([as_tidy()], [read_data()]).
+#' @details
+#' Two DOIs are the same when they are equal after white space is trimmed
+#' and the letters are put in capitals. Two titles are the same when their
+#' letters and digits are, in capitals, with every other sign and space
+#' left out; a title counts only with a year. Each record is paired with the
+#' first record of the data that shares its key, so three records with one
+#' DOI give two pairs, the second and the third each with the first. A pair
+#' found both by DOI and by title and year is listed once, under `"doi"`.
 #'
-#' @return A data frame, one row per pair: `id` and `other_id`, `by` (`"doi"`
-#'   or `"title and year"`), `title` and `other_title`, `same_title`,
-#'   `same_pages`, `same_journal` (each `TRUE`, `FALSE`, or `NA` when a side
-#'   has no value) and `cited_by_count` and `other_cited_by_count` when the
-#'   data has them. No rows when no record repeats.
+#' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
+#'   data frame, with `doi`, `title` or both.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data`, or when it has neither
-#' `doi` nor `title`.
+#' @return A base `data.frame`, one row per pair: `id` (the first record)
+#'   and `other_id` (the later one), `by` (`"doi"` or `"title and year"`),
+#'   `title` and `other_title`, `same_title`, `same_pages` and
+#'   `same_journal` (each `TRUE`, `FALSE`, or `NA` when a side has no
+#'   value; titles and journals compared on their letters and digits, pages
+#'   as written), and `cited_by_count` and `other_cited_by_count` when the
+#'   data has them. No rows when no record repeats. Raises
+#'   `scientometrics_bad_input` for a bad `data`, or when it has neither
+#'   `doi` nor `title`.
 #'
 #' @examples
 #' papers <- as_tidy(data.frame(
@@ -312,7 +348,8 @@ extract_countries <- function(data, corresponding = TRUE, infer = TRUE, known = 
 #'   doi = c("10.1/a", "10.1/A", NA), pages = c("1-9", "1-9", "3-5")
 #' ))
 #' duplicates(papers)
-#' @seealso [read_data()]
+#' @seealso [read_data()]; [remove_duplicates()] and [clean_data()], which
+#'   remove repeated records.
 #' @export
 duplicates <- function(data) {
   papers <- as_tidy(data)

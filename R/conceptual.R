@@ -112,15 +112,18 @@
   as.integer(min(length(heights) - which.max(diff(heights)) + 1L, k_max))
 }
 
-#' The conceptual structure of a field
+#' Map the terms of a field on a plane and cluster them: its conceptual structure
 #'
 #' @description
-#' Places the terms of a field on a plane, so that terms written in the same
-#' papers stand together and terms that are rarely written together stand
-#' apart, and groups the terms of the plane into clusters: the conceptual
-#' structure map of bibliometrix (`conceptualStructure()`). The papers are
-#' placed on the same plane, and the papers that do most to set its
-#' dimensions, and the most cited, are named for each cluster.
+#' `conceptual_structure()` places the terms of a field (keywords, keywords
+#' plus, or the words of titles or abstracts) on a plane, so that terms
+#' written in the same papers stand together and terms rarely written
+#' together stand apart, and groups the terms of the plane into clusters. It
+#' answers which groups of concepts make up a field. This is the conceptual
+#' structure map of `bibliometrix::conceptualStructure()` (Aria &
+#' Cuccurullo, 2017; Cuccurullo et al., 2016). The papers are placed on the
+#' same plane, and for each cluster the papers that do most to set its
+#' dimensions, and the most cited, are named.
 #'
 #' @details
 #' **The table.** Each paper is a row and each term a column. A term is
@@ -128,47 +131,56 @@
 #' `binary = TRUE`, the papers that have it; otherwise the times it is
 #' written, a term written twice in one paper counting twice (as in
 #' bibliometrix). Papers without a kept term are left out, and the message
-#' says how many.
+#' says how many. For `"MCA"`, a term in every paper kept separates none and
+#' is left out too.
 #'
 #' **The plane.**
 #' * `"CA"`, correspondence analysis of the table of papers by terms: the
-#'   singular value decomposition of its standardised residuals (Greenacre,
-#'   2017). The coordinates are the same as those of `ca::ca()` and
-#'   `FactoMineR::CA()` up to the sign of a dimension.
+#'   singular value decomposition of its standardised residuals,
+#'   `(p_ij - r_i c_j) / sqrt(r_i c_j)`, with `p_ij` the share of the table in
+#'   a cell and `r_i`, `c_j` the shares of its row and column (Greenacre,
+#'   2017). The eigenvalues add to the total inertia, the chi-square of the
+#'   table over its total. The coordinates are the same as those of
+#'   `ca::ca()` and `FactoMineR::CA()` up to the sign of a dimension.
 #' * `"MCA"` (default, as in bibliometrix), multiple correspondence analysis:
 #'   each term a variable with two categories, present and absent, and the
-#'   term placed at its category "present" (Le Roux and Rouanet, 2010). The
-#'   same numbers as `ca::mjca(lambda = "indicator")`, which bibliometrix
-#'   uses.
-#' * `"MDS"`, metric multidimensional scaling (`stats::cmdscale()`) of one
+#'   term placed at its category "present" (Le Roux & Rouanet, 2010). The
+#'   eigenvalues add to 1. The same numbers as
+#'   `ca::mjca(lambda = "indicator")`, which bibliometrix uses.
+#' * `"MDS"`, metric multidimensional scaling ([stats::cmdscale()]) of one
 #'   minus the association strength of each pair of terms, the papers they
-#'   share over the product of their papers (van Eck and Waltman, 2009).
+#'   share over the product of their papers (van Eck & Waltman, 2009).
 #'   No paper is placed and no paper table is made.
 #'
 #' `coordinates` says how the terms and papers are scaled. bibliometrix
 #' draws `"CA"` in standard coordinates, which spread the rare terms far
-#' from the centre, and `"MCA"` in principal coordinates, the distances of
-#' the analysis; `NULL` (default) does the same. Give `"principal"` or
+#' from the centre, and `"MCA"` in principal coordinates (standard ones
+#' times the singular value of the dimension), the distances of the
+#' analysis; `NULL` (default) does the same. Give `"principal"` or
 #' `"standard"` to choose. The variance of a dimension is its share of the
 #' inertia (`percent`); for `"MCA"` the shares understate the dimensions,
-#' and Benzecri's correction (`benzecri_percent`) is the one commonly read
-#' (Benzecri, 1979). bibliometrix labels the axes of `"CA"` with the
-#' corrected shares too, a correction meant for `"MCA"`: here the map of
-#' `"CA"` is labelled with `percent`.
+#' and Benzecri's correction is the one commonly read (Benzecri, 1979): with
+#' `Q` the number of dimensions, an eigenvalue `e` above `1 / Q` becomes
+#' `(Q / (Q - 1))^2 (e - 1 / Q)^2`, and one below becomes 0
+#' (`benzecri_eigenvalue`, `benzecri_percent`). bibliometrix labels the axes
+#' of `"CA"` with the corrected shares too, a correction meant for `"MCA"`:
+#' here the map of `"CA"` is labelled with `percent`.
 #'
 #' **The clusters.** The terms are clustered on their two coordinates by
-#' hierarchical clustering (`stats::hclust()`, `linkage = "average"` as in
+#' hierarchical clustering ([stats::hclust()], `linkage = "average"` as in
 #' bibliometrix). With `clusters = "auto"` the tree is cut below the merge
 #' after which the merge heights jump the most, into at most `k_max`
 #' clusters: bibliometrix's rule. A number gives that many clusters
 #' (bibliometrix caps it at `k_max` without saying so; here it is used as
-#' given). The tree is in `x$dendrogram`.
+#' given). The tree is in the table `"dendrogram"`.
 #'
 #' **The papers.** A paper's contribution is the share of the inertia of the
-#' first two dimensions it accounts for (each dimension adds to 1, so the
-#' contributions add to 2). A paper belongs to the cluster with the nearest
-#' centre on the plane. For each cluster, the `top_documents` papers with
-#' the largest contribution and the most cited are named.
+#' first two dimensions it accounts for, its mass times its squared standard
+#' coordinate summed over the two (each dimension adds to 1, so the
+#' contributions of all the papers add to 2). A paper belongs to the cluster
+#' with the nearest centre on the plane. For each cluster, the
+#' `top_documents` papers with the largest contribution and the most cited
+#' are named.
 #'
 #' **Titles and abstracts.** Their terms are every stretch of exactly
 #' `ngrams` words, read as [extract_keywords()] reads them with
@@ -179,11 +191,11 @@
 #' (SnowballC).
 #'
 #' **Limits.** The map shows two dimensions, which often hold a small part
-#' of the inertia; read `x$dimensions` with it. The clusters depend on the
-#' rule that cuts the tree, and on the terms kept: try another `min_degree`.
-#' A keyword is read as it is written, except that spellings differing
-#' only in capitals are one keyword, shown as most papers write it (as
-#' [frequencies()] counts them; data all in capitals is read as it is).
+#' of the inertia; read the table `"dimensions"` with it. The clusters
+#' depend on the rule that cuts the tree, and on the terms kept: try another
+#' `min_degree`. A keyword is read as it is written, except that spellings
+#' differing only in capitals are one keyword, shown as most papers write it
+#' (as [frequencies()] counts them; data all in capitals is read as it is).
 #' Clean the keywords first ([clean_keywords()]).
 #'
 #' @inheritParams frequencies
@@ -191,10 +203,13 @@
 #'   (`ID`), `"titles"` (`TI`) or `"abstracts"` (`AB`).
 #' @param method `"MCA"` (default), `"CA"` or `"MDS"`.
 #' @param min_degree The least that the column of a term adds to for the
-#'   term to be kept. Default 2.
-#' @param clusters `"auto"` (default) or the number of clusters.
+#'   term to be kept, one whole number. Default 2.
+#' @param clusters `"auto"` (default) or the number of clusters, one whole
+#'   number from 1 to the number of terms kept.
 #' @param k_max The most clusters `"auto"` gives. Default 5.
-#' @param linkage The linkage of [stats::hclust()]. Default `"average"`.
+#' @param linkage The linkage of [stats::hclust()]: `"average"` (default),
+#'   `"ward.D"`, `"ward.D2"`, `"single"`, `"complete"`, `"mcquitty"`,
+#'   `"median"` or `"centroid"`.
 #' @param coordinates `"principal"`, `"standard"` or `NULL` (default):
 #'   standard for `"CA"` and principal for `"MCA"`, as in bibliometrix.
 #'   Not used by `"MDS"`.
@@ -211,32 +226,39 @@
 #'   of the column of `field`; for instance one written by
 #'   [extract_keywords()]. Default `NULL`.
 #'
-#' @return A `scientometrics_result`, a list of data frames:
-#' * `term_map`, one row per term kept: `term`, `papers` (papers with it),
-#'   `occurrences` (times written), `dim1`, `dim2`, `contribution` (its
-#'   share of the inertia of the two dimensions; `NA` for `"MDS"`) and
-#'   `cluster`.
-#' * `dimensions`, one row per dimension: `dimension`, `eigenvalue`,
-#'   `percent`, `cumulative_percent` and, for `"CA"` and `"MCA"`,
-#'   `benzecri_eigenvalue` and `benzecri_percent`. For `"MDS"`, the
-#'   eigenvalues of [stats::cmdscale()] above 0, `percent` their share of
-#'   the sum of those.
-#' * `clusters`, one row per cluster: `cluster`, `terms`, `dim1` and `dim2`
-#'   (the centre) and `top_terms` (the three terms with most papers).
-#' * `documents` (not for `"MDS"`), one row per paper on the map: `paper`
-#'   (the `SR` of the paper, or its row), `row`, `dim1`, `dim2`,
-#'   `contribution`, `cited` (`TC`, `NA` without it) and `cluster`.
-#' * `contributing` and `cited` (not for `"MDS"`), the papers named in each
-#'   cluster: `cluster`, `rank` and the columns of `documents`.
-#' * `dendrogram`, one row per merge of the tree: `step`, `left`, `right`
-#'   (a term, or `"step k"` for the group made at step k), `height` and
-#'   `clusters` (the clusters after the merge).
+#' @return A `scientometrics_result`. [get_results()] gives its tables by
+#'   name, each a data frame:
+#'   * `get_results(x, "term_map")` (also `as.data.frame(x)`): one row per
+#'     term kept, most written first: `term`, `papers` (papers with it),
+#'     `occurrences` (times written), `dim1`, `dim2`, `contribution` (its
+#'     share of the inertia of the two dimensions; `NA` for `"MDS"`) and
+#'     `cluster`.
+#'   * `get_results(x, "dimensions")`: one row per dimension: `dimension`,
+#'     `eigenvalue`, `percent`, `cumulative_percent` and, for `"CA"` and
+#'     `"MCA"`, `benzecri_eigenvalue` and `benzecri_percent`. For `"MDS"`,
+#'     the eigenvalues of [stats::cmdscale()] above 0, `percent` their share
+#'     of the sum of those.
+#'   * `get_results(x, "clusters")`: one row per cluster: `cluster`,
+#'     `terms`, `dim1` and `dim2` (the centre) and `top_terms` (the three
+#'     terms with most papers).
+#'   * `get_results(x, "documents")` (not for `"MDS"`): one row per paper on
+#'     the map: `paper` (the `SR` of the paper, or its row), `row`, `dim1`,
+#'     `dim2`, `contribution`, `cited` (`TC`, `NA` without it) and
+#'     `cluster`.
+#'   * `get_results(x, "contributing")` and `get_results(x, "cited")` (not
+#'     for `"MDS"`; `"cited"` only with `TC`): the papers named in each
+#'     cluster: `cluster`, `rank` and the columns of `"documents"`.
+#'   * `get_results(x, "dendrogram")`: one row per merge of the tree: `step`,
+#'     `left`, `right` (a term, or `"step k"` for the group made at step k),
+#'     `height` and `clusters` (the clusters after the merge).
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data` or argument, a missing
-#' column, `ngrams` or `stemming` given for keywords, and fewer than three
-#' terms or three papers left; `scientometrics_missing_package` for
-#' `stemming = TRUE` without SnowballC.
+#'   `plot(x)` draws the map; `plot(x, type = "dendrogram")` the tree.
+#'   Raises `scientometrics_bad_input` for a bad `data` or argument, a
+#'   missing column, `ngrams`, `stemming` or `stop_words` given for
+#'   keywords, more clusters than terms, and fewer than three terms or three
+#'   papers left; `scientometrics_missing_package` for `stemming = TRUE`
+#'   without SnowballC. A `method` or `field` that is not one of the names is
+#'   refused by [match.arg()].
 #'
 #' @references
 #' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
@@ -244,12 +266,13 @@
 #' 11(4), 959-975. \doi{10.1016/j.joi.2017.08.007}
 #'
 #' Benzecri, J.-P. (1979). Sur le calcul des taux d'inertie dans l'analyse
-#' d'un questionnaire. *Les Cahiers de l'Analyse des Donnees*, 4(3),
-#' 377-378.
+#' d'un questionnaire, addendum et erratum a \[BIN. MULT.\]. *Les Cahiers
+#' de l'Analyse des Donnees*, 4(3), 377-378.
+#' \url{https://www.numdam.org/item/CAD_1979__4_3_377_0/}
 #'
 #' Cuccurullo, C., Aria, M., & Sarto, F. (2016). Foundations and trends in
 #' performance management. A twenty-five years bibliometric analysis in
-#' business and public administration domains. *Scientometrics*, 108,
+#' business and public administration domains. *Scientometrics*, 108(2),
 #' 595-611. \doi{10.1007/s11192-016-1948-8}
 #'
 #' Greenacre, M. (2017). *Correspondence analysis in practice* (3rd ed.).
@@ -274,10 +297,14 @@
 #' )
 #' map <- conceptual_structure(papers, method = "CA", clusters = 2)
 #' map
-#' map$dimensions
-#' map$contributing
+#' get_results(map, "dimensions")
+#' get_results(map, "contributing")
 #' plot(map)
-#' @seealso [extract_keywords()], [network_of()], [clean_keywords()]
+#' plot(map, type = "dendrogram")
+#' conceptual_structure(papers, method = "MCA", clusters = 2)
+#' @seealso [thematic_map()] for themes from the keyword network,
+#'   [extract_keywords()] for terms of titles and abstracts, [network_of()],
+#'   [clean_keywords()].
 #' @export
 conceptual_structure <- function(data, field = c("keywords", "keywords_plus", "titles", "abstracts"),
                                  method = c("MCA", "CA", "MDS"), min_degree = 2, clusters = "auto", k_max = 5,

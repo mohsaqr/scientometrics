@@ -2,7 +2,7 @@
 % Please edit documentation in R/read_scopus.R
 \name{extract_countries}
 \alias{extract_countries}
-\title{Countries, read from the addresses on request}
+\title{Read the country of each author from the addresses}
 \usage{
 extract_countries(
   data,
@@ -13,60 +13,71 @@ extract_countries(
 )
 }
 \arguments{
-\item{data}{A bibliography with \code{addresses}, as \code{\link[=read_data]{read_data()}} returns
-it.}
+\item{data}{A bibliography with \code{addresses} (\code{C1}), as \code{\link[=read_data]{read_data()}}
+returns it, or a bibliometrix data frame.}
 
-\item{corresponding}{Add the corresponding author's country as well?
-Default \code{TRUE}.}
+\item{corresponding}{\code{TRUE} (default) or \code{FALSE}: add the corresponding
+author's country as well.}
 
-\item{infer}{With \code{corresponding = TRUE}: infer the country of a paper
-without a correspondence address from its first address? Default
-\code{TRUE}.}
+\item{infer}{\code{TRUE} (default) or \code{FALSE}: with \code{corresponding = TRUE},
+give a paper without a country in its correspondence address the
+country of its first address. \code{FALSE} leaves it \code{NA}.}
 
-\item{known}{Further names to accept as countries, beside the list the
-package holds. Default \code{NULL}.}
+\item{known}{A character vector of further names to accept as countries,
+beside the list the package holds. Default \code{NULL}.}
 
-\item{sep}{The separator of the addresses of a paper. Default \code{";"}.}
+\item{sep}{The separator of the addresses of a paper, one string. Default
+\code{";"}.}
 }
 \value{
-The bibliography with \code{country} and \code{corresponding_country} added
-(replaced if present); with \code{corresponding = FALSE}, \code{country} alone. Messages say
-what \code{country} holds, count what was read, and show addresses whose
-ending is not a country.
-}
-\description{
-A Scopus record states addresses, not countries. \code{extract_countries()}
-reads the country at the end of each address and adds \code{country}, in which
-a country is written once for every author who is there, and
-\code{corresponding_country}, the corresponding author's. An ending that is not the name of a country is left out and
-reported.
-}
-\details{
-\code{country} has one entry per author, in the order of \code{authors}: for three
-authors in Switzerland, Germany and Germany it is
-\verb{Switzerland; Germany; Germany}. It is what fractional counting shares a
-paper among (\code{frequencies(what = "countries", counting = "fractional")}). An author at addresses in two countries has both
-(\code{Finland | Sweden}); an author without a stated country has an empty
-entry.
-
-That needs the data to state which author is at which address, as a
-Scopus CSV export does. A BibTeX export only lists the addresses of the
-paper: \code{country} then has one entry per address, and a message says so.
-
-\code{corresponding_country} is the measure bibliometrix uses and the default
-way of counting countries: it comes from the correspondence address. A paper without one takes the country of its first address
-(\code{infer = TRUE}); the message counts how many were inferred. On 7,860
-Scopus records that state both, the first address gives the corresponding
-author's country in 96\\% of them.
-
-Names are kept as written (\code{Turkey} and \code{Türkiye} stay two names).
-}
-\section{Errors}{
-
+The bibliography, tidy (a base \code{data.frame}, one row per paper),
+with \code{country} and \code{corresponding_country} added, or replaced when
+present; with \code{corresponding = FALSE}, \code{country} alone. A paper with no
+country found has \code{NA}. Messages say what \code{country} holds, count what
+was read, and show up to three addresses whose ending is not a country.
 Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{corresponding},
 \code{infer}, \code{known} or \code{sep}, and when there is no \code{addresses} column.
 }
+\description{
+\code{extract_countries()} reads the country at the end of each address of a
+bibliography and adds two columns: \code{country}, in which a country is
+written once for every author who is there, and \code{corresponding_country},
+the corresponding author's. A Scopus or Web of Science record states
+addresses, not countries, so this is the step that the country counts of
+\code{\link[=frequencies]{frequencies()}} and \code{\link[=countries]{countries()}} need. An ending that is not the name of
+a country is left out and reported.
+}
+\details{
+The country of an address is its last part after a comma, without a
+final full stop; a United States address of Web of Science that ends in
+a state and a postcode (\code{"Stanford, CA 94305 USA"}) gives \code{USA}. It is
+a country when it is, in any capitals, one of the names the package
+holds (the countries, some territories, and the short forms Web of
+Science and PubMed write, such as \verb{Peoples R China}) or one of \code{known}.
+Names are kept as written: \code{Turkey} and \code{Türkiye} stay two names, as do
+\code{USA} and \verb{United States}.
 
+\code{country} has one entry per author, in the order of \code{authors}: for three
+authors in Switzerland, Germany and Germany it is
+\verb{Switzerland; Germany; Germany}. It is what fractional counting shares a
+paper among (\code{frequencies(what = "countries", counting = "fractional")}).
+An author at addresses in two countries has both (\code{Finland | Sweden});
+an author without a stated country has an empty entry. That needs the
+data to state which author is at which address (the columns
+\code{authors_with_addresses} and \code{authors_short}, which \code{\link[=read_data]{read_data()}} makes
+where the export states it; see its help). Without them \code{country} has
+one entry per address, in the order of the addresses, and a message says
+so.
+
+\code{corresponding_country} is the country of the correspondence address:
+the part of \code{correspondence} before \verb{email:}, read as an address. It is
+the measure bibliometrix uses (Aria & Cuccurullo, 2017) and the default
+way of counting countries. A paper without a country there takes the
+country of its first address (\code{infer = TRUE}), and the message counts how
+many were inferred. The first address is usually, but not always, the
+corresponding author's: in one Scopus corpus of 5,602 papers that state
+both, they agreed in 97 percent of them.
+}
 \examples{
 papers <- as_tidy(data.frame(
   addresses = c("University of Eastern Finland, Joensuu, Finland; UPM, Madrid, Spain",
@@ -76,7 +87,17 @@ papers <- as_tidy(data.frame(
 ))
 extract_countries(papers)
 extract_countries(papers, corresponding = FALSE)
+# A name the list does not hold is accepted when it is given.
+address <- data.frame(addresses = "Station, Ross Island, Antarctica")
+station <- as_tidy(address)
+extract_countries(station, known = "Antarctica")
+}
+\references{
+Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
+comprehensive science mapping analysis. \emph{Journal of Informetrics}, 11(4),
+959-975. \doi{10.1016/j.joi.2017.08.007}
 }
 \seealso{
-\code{\link[=read_data]{read_data()}}, \code{\link[=frequencies]{frequencies()}}, \code{\link[=countries]{countries()}}
+\code{\link[=read_data]{read_data()}}; \code{\link[=frequencies]{frequencies()}} and \code{\link[=countries]{countries()}}, which count
+the countries; \code{\link[=clean_data]{clean_data()}}, which runs this step.
 }

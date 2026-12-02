@@ -2,45 +2,59 @@
 % Please edit documentation in R/tidy.R
 \name{read_data}
 \alias{read_data}
-\title{Read bibliographic files into a tidy bibliography}
+\title{Read bibliographic exports into one tidy bibliography}
 \usage{
 read_data(path, format = "auto", cores = 1, drop = NULL, ...)
 }
 \arguments{
-\item{path}{A file, several files, or a folder.}
+\item{path}{A character vector: a file, several files, or a folder.}
 
-\item{format}{The format; \code{"auto"} (default) detects it for each file.
-One of \code{read_formats()$format}, such as \code{"wos_plaintext"},
-\code{"scopus_csv"} or \code{"pubmed_medline"}; the names bibnets uses
-(\code{"scopus"}, \code{"wos"}, \code{"wos_tab"}, \code{"bibtex"}, \code{"ris"},
-\code{"dimensions"}, \code{"lens"}, \code{"openalex_csv"}) are read as the formats of
-those names; \code{"generic"} reads a table of named columns through
+\item{format}{The format, one string. \code{"auto"} (default) detects it for
+each file. Otherwise a value of the \code{format} column of
+\code{\link[=read_formats]{read_formats()}}, such as \code{"wos_plaintext"}, \code{"scopus_csv"} or
+\code{"pubmed_medline"}, read for every file. The names bibnets uses
+(\code{"scopus"}, \code{"wos"}, \code{"dimensions"}, \code{"lens"}, \code{"openalex"},
+\code{"pubmed"}, \code{"crossref"}, ...) are read as the formats of those names;
+\code{"generic"} reads a table of named columns through
 \code{bibnets::read_biblio()}.}
 
-\item{cores}{How many files are read at the same time. Default 1. Reading
-is the same whatever the number; on Windows it is always 1, with a
-warning.}
+\item{cores}{How many files are read at the same time, a whole number of
+1 or more. Default 1. The result is the same whatever the number; on
+Windows it is always 1, with a warning of class
+\code{scientometrics_serial}.}
 
-\item{drop}{Columns left out, by their names in the result, such as
-\code{"references"}: in a Scopus export the references are about two thirds
-of the data, and a corpus that does not fit in memory with them may
-fit without. Default \code{NULL}: every column is kept.}
+\item{drop}{A character vector of columns left out, by their names in the
+result, such as \code{"references"}: in a Scopus export the references are
+about two thirds of the data, and a corpus that does not fit in memory
+with them may fit without. A name the data does not have is passed
+over. Default \code{NULL}: every column is kept.}
 
 \item{...}{Further arguments of \code{bibnets::read_biblio()}, for
 \code{format = "generic"}.}
 }
 \value{
-A base data frame, one row per record, as \code{\link[=as_tidy]{as_tidy()}} returns
+A base \code{data.frame}, one row per record, as \code{\link[=as_tidy]{as_tidy()}} returns
 it: \code{id} first, then \code{title}, \code{year}, \code{journal}, \code{type}, \code{authors} and
 the other fields the exports hold; a field one file lacks is \code{NA} for
-its records.
+its records. A message for each file counts its records, the years
+they span, its fields and how many records hold references. Raises
+\code{scientometrics_bad_input} for a \code{path} that holds no file, a file
+whose format cannot be told, a \code{format} not read here, a bad \code{cores} or
+\code{drop}, and a file without a record (a file with no content at all
+read under a given CSV, JSON or XML \code{format} is refused by the parser
+instead, with an error of another class);
+\code{scientometrics_missing_package} when a format needs a package that is
+not installed (readxl for Excel, jsonlite for JSON, xml2 for PubMed XML,
+bibnets for \code{"generic"}); \code{scientometrics_parallel_failed} when a file
+read on another core fails.
 }
 \description{
-Reads a file, several files or a folder of exports of Scopus, Web of
-Science, Dimensions, Lens, OpenAlex, PubMed, the Cochrane Library or
-Crossref, and returns the tidy shape of \code{\link[=as_tidy]{as_tidy()}}: one row per paper,
-plain columns, an \code{id} for every paper. Nothing the export holds is
-thrown away. \code{\link[=read_formats]{read_formats()}} lists every format read.
+\code{read_data()} reads a file, several files or a folder of exports of
+Scopus, Web of Science, Dimensions, Lens, OpenAlex, PubMed, ERIC, the
+Cochrane Library or Crossref, and returns them as one bibliography in the
+shape of \code{\link[=as_tidy]{as_tidy()}}: one row per record, plain columns, an \code{id} for
+every record. Nothing the export holds is thrown away. \code{\link[=read_formats]{read_formats()}}
+lists every format read.
 }
 \details{
 Every export is read by a reader of this package, which copies: every
@@ -81,26 +95,25 @@ The Scopus readers repair the references whose authors Scopus separated
 with \code{";"}. A Scopus BibTeX export gives \code{cited_by_count} and
 \code{open_access} in \code{note}, which is kept.
 
-\code{format = "auto"} tells each file's format by its first lines. A file
-named in \code{path} that is no export read here is an error; in a folder,
-such a file (a zip archive, a note) is passed over and named in a
-message. A folder may hold the exports of several databases.
-}
-\section{Errors}{
+\code{format = "auto"} tells each file's format by its first lines (the first
+rows of an Excel file). A file named in \code{path} that is no export read
+here is an error; in a folder, such a file (a zip archive, a note) is
+passed over and named in a message, and a folder inside the folder is
+not read. A folder may hold the exports of several databases. The files
+are stacked in the order they are found; the \code{id} is given once all are
+read, \code{P00001} onwards over the whole result.
 
-Raises \code{scientometrics_bad_input} for a path that holds no file, a file
-without a record, a file whose format cannot be told, or a \code{format} not
-read here; \code{scientometrics_missing_package} when a format needs a package
-that is not installed (readxl for Excel, jsonlite for JSON, xml2 for
-PubMed XML, bibnets for \code{"generic"}).
+Duplicates are not removed here: \code{\link[=duplicates]{duplicates()}} lists them and
+\code{\link[=remove_duplicates]{remove_duplicates()}} or \code{\link[=clean_data]{clean_data()}} removes them.
 }
-
 \examples{
 records <- system.file("extdata", "wos_records.txt", package = "scientometrics")
 papers <- read_data(records)
 papers
-read_formats()
+read_data(records, drop = "references")
 }
 \seealso{
-\code{\link[=read_formats]{read_formats()}}, \code{\link[=as_tidy]{as_tidy()}}, \code{\link[=extract_countries]{extract_countries()}}
+\code{\link[=read_formats]{read_formats()}} for the formats read; \code{\link[=as_tidy]{as_tidy()}} for the
+shape of the result; \code{\link[=extract_countries]{extract_countries()}}, \code{\link[=duplicates]{duplicates()}} and
+\code{\link[=clean_data]{clean_data()}} for the steps that follow.
 }

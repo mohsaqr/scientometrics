@@ -2,26 +2,34 @@
 % Please edit documentation in R/describe.R
 \name{print.scientometrics_figures}
 \alias{print.scientometrics_figures}
-\title{Print several figures}
+\title{Draw a set of figures one after the other}
 \usage{
 \method{print}{scientometrics_figures}(x, ...)
 }
 \arguments{
-\item{x}{The figures: a list of \code{ggplot} objects named by their section.}
+\item{x}{A \code{scientometrics_figures}: a list of \code{ggplot} objects named by
+their section.}
 
 \item{...}{Unused.}
 }
 \value{
-\code{x}, invisibly.
+\code{x}, invisibly. The figures are drawn as a side effect.
 }
 \description{
-\code{plot(x, combined = FALSE)} of a \code{\link[=field_status]{field_status()}} or \code{\link[=keyword_status]{keyword_status()}}
-result gives one figure per section. Printing draws them one after the
-other.
+\code{print()} of a \code{scientometrics_figures} draws each of its figures in turn
+on the current graphics device. Such a set is what
+\code{plot(x, combined = FALSE)} returns for a \code{\link[=field_status]{field_status()}},
+\code{\link[=keyword_status]{keyword_status()}} or \code{\link[=author_status]{author_status()}} result: one \code{ggplot} per section
+of indicators, in place of one figure with a panel for every indicator.
 }
 \examples{
 papers <- data.frame(year = rep(2012:2021, each = 6), authors = "A; B",
                      keywords = rep(c("a; b", "b; c", "c; d"), 20))
-figures <- plot(field_status(papers, references = FALSE), combined = FALSE)
+status <- field_status(papers, references = FALSE)
+figures <- plot(status, combined = FALSE)
 names(figures)
+figures
+}
+\seealso{
+\code{\link[=plot.scientometrics_result]{plot.scientometrics_result()}}, \code{\link[=field_status]{field_status()}}
 }

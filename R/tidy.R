@@ -1,36 +1,55 @@
-#' A tidy bibliography
+#' Give a bibliography plain column names and an id for every paper
 #'
 #' @description
-#' Every verb of this package works on one shape of data: a data frame with
-#' one row per paper and plain columns under plain names. `as_tidy()` gives
-#' that shape to a bibliometrix data frame (`AU`, `DE`, `PY`, ...) or to a
-#' frame with list-columns, and gives every paper an `id`.
-#' `as_bibliometrix()` is the way back, for bibliometrix and biblioshiny.
+#' `as_tidy()` turns a bibliometrix data frame (`AU`, `DE`, `PY`, ...) or a
+#' data frame with list-columns into the one shape every verb of this
+#' package works on: one row per paper, plain columns under plain names, and
+#' an `id` for every paper. `as_bibliometrix()` is the way back, for
+#' bibliometrix and biblioshiny. The verbs also take a bibliometrix data
+#' frame as it is; the cleaners return tidy data whatever they were given.
 #'
 #' @details
-#' The columns, when the data has them: `id` (made here: `P00001`, ... in the
-#' order of the rows), `label` (first author, year, journal), `title`, `year`,
-#' `journal`, `type`, `doi`, `abstract`, `cited_by_count`, and, with several
-#' values in a cell separated by `;`: `authors`, `keywords`, `keywords_plus`,
-#' `institutions`, `country` (the article's countries), `references`.
-#' `corresponding_country` and `institution` are the corresponding author's. A column the vocabulary does not know keeps
-#' its name. An `id` already there is kept. [to_long()] gives one row per
-#' value in place of the `;`.
+#' Each bibliometrix tag is renamed by one fixed table: `AU` is `authors`,
+#' `AF` `authors_full`, `DE` `keywords`, `ID` `keywords_plus`, `AU_UN`
+#' `institutions`, `AU1_UN` `institution`, `AU_CO` `country`, `AU1_CO`
+#' `corresponding_country`, `PY` `year`, `SO` `journal`, `JI`
+#' `journal_short`, `DT` `type`, `TC` `cited_by_count`, `CR` `references`,
+#' `TI` `title`, `AB` `abstract`, `DI` `doi`, `SR` `label`, `C1`
+#' `addresses`, `RP` `correspondence`, `LA` `language`, `DB` `database` and
+#' `UT` `source_id`. A tag followed by `_ORIGINAL` or `_ID` is renamed the
+#' same way (`AU_ORIGINAL` is `authors_original`). A column the table does
+#' not know keeps its name; when two columns end up with one name, the
+#' second is given `.1` by [make.unique()].
 #'
-#' The verbs also take a bibliometrix data frame as it is; the cleaners return
-#' tidy data whatever they were given.
+#' A list-column is written as text, its values joined by `"; "` and its
+#' missing values dropped; a cell with no value is `NA`. Every other column
+#' is kept as it is. The `id` is made here, `P00001`, `P00002`, ... in the
+#' order of the rows, unless the data has one, which is then kept.
+#' [to_long()] gives one row per value of a field of several values.
+#'
+#' `as_bibliometrix()` renames the tidy columns back to their tags, writes
+#' the fields `AU`, `AF`, `DE`, `ID`, `AU_UN`, `AU1_UN`, `AU_CO`, `AU1_CO`,
+#' `SO`, `JI`, `DT`, `TI` and `SR` in capitals with `";"` between values
+#' (bibliometrix compares in capitals), takes `SR` from `id` when the data
+#' has no label, and sets the row names to `SR` when every `SR` is present
+#' and different.
 #'
 #' @param data A data frame with one row per paper: a bibliometrix data
 #'   frame, a tidy bibliography, or the result of `bibnets::read_biblio()`.
 #'
-#' @return `as_tidy()`: a base data frame, one row per paper, `id` first,
-#'   no list-columns. `as_bibliometrix()`: a data frame of class
-#'   `bibliometrixDB` under bibliometrix's tags, the fields of several values
-#'   and the names in capitals, the row names set to `SR`.
+#' @return `as_tidy()`: a base `data.frame`, one row per paper, `id` first
+#'   and then the other columns in their order, with no list-column and no
+#'   row names. `as_bibliometrix()`: a data frame of class
+#'   `c("bibliometrixDB", "data.frame")`, one row per paper, under
+#'   bibliometrix's tags, with `id` kept beside them. Raises
+#'   `scientometrics_bad_input` when `data` is not a data frame with at least
+#'   one row, and (in `as_tidy()`) when an `id` it holds is missing or
+#'   repeated.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` when `data` is not a data frame with at
-#' least one row, or when an `id` is repeated or missing.
+#' @references
+#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
+#' comprehensive science mapping analysis. *Journal of Informetrics*, 11(4),
+#' 959-975. \doi{10.1016/j.joi.2017.08.007}
 #'
 #' @examples
 #' M <- data.frame(
@@ -44,7 +63,8 @@
 #' papers
 #' frequencies(papers, what = "authors")
 #' as_bibliometrix(papers)
-#' @seealso [read_data()], [to_long()], [analysis()]
+#' @seealso [read_data()] to read exports into this shape; [to_long()] and
+#'   [to_wide()] for one row per value; [analysis()].
 #' @export
 as_tidy <- function(data) {
   if (!(is.data.frame(data) && nrow(data) >= 1L)) .bad_input("`data` must be a data frame with one row per paper")
@@ -78,14 +98,15 @@ as_bibliometrix <- function(data) {
   tagged
 }
 
-#' Read bibliographic files into a tidy bibliography
+#' Read bibliographic exports into one tidy bibliography
 #'
 #' @description
-#' Reads a file, several files or a folder of exports of Scopus, Web of
-#' Science, Dimensions, Lens, OpenAlex, PubMed, the Cochrane Library or
-#' Crossref, and returns the tidy shape of [as_tidy()]: one row per paper,
-#' plain columns, an `id` for every paper. Nothing the export holds is
-#' thrown away. [read_formats()] lists every format read.
+#' `read_data()` reads a file, several files or a folder of exports of
+#' Scopus, Web of Science, Dimensions, Lens, OpenAlex, PubMed, ERIC, the
+#' Cochrane Library or Crossref, and returns them as one bibliography in the
+#' shape of [as_tidy()]: one row per record, plain columns, an `id` for
+#' every record. Nothing the export holds is thrown away. [read_formats()]
+#' lists every format read.
 #'
 #' @details
 #' Every export is read by a reader of this package, which copies: every
@@ -126,47 +147,61 @@ as_bibliometrix <- function(data) {
 #' with `";"`. A Scopus BibTeX export gives `cited_by_count` and
 #' `open_access` in `note`, which is kept.
 #'
-#' `format = "auto"` tells each file's format by its first lines. A file
-#' named in `path` that is no export read here is an error; in a folder,
-#' such a file (a zip archive, a note) is passed over and named in a
-#' message. A folder may hold the exports of several databases.
+#' `format = "auto"` tells each file's format by its first lines (the first
+#' rows of an Excel file). A file named in `path` that is no export read
+#' here is an error; in a folder, such a file (a zip archive, a note) is
+#' passed over and named in a message, and a folder inside the folder is
+#' not read. A folder may hold the exports of several databases. The files
+#' are stacked in the order they are found; the `id` is given once all are
+#' read, `P00001` onwards over the whole result.
 #'
-#' @param path A file, several files, or a folder.
-#' @param format The format; `"auto"` (default) detects it for each file.
-#'   One of `read_formats()$format`, such as `"wos_plaintext"`,
-#'   `"scopus_csv"` or `"pubmed_medline"`; the names bibnets uses
-#'   (`"scopus"`, `"wos"`, `"wos_tab"`, `"bibtex"`, `"ris"`,
-#'   `"dimensions"`, `"lens"`, `"openalex_csv"`) are read as the formats of
-#'   those names; `"generic"` reads a table of named columns through
+#' Duplicates are not removed here: [duplicates()] lists them and
+#' [remove_duplicates()] or [clean_data()] removes them.
+#'
+#' @param path A character vector: a file, several files, or a folder.
+#' @param format The format, one string. `"auto"` (default) detects it for
+#'   each file. Otherwise a value of the `format` column of
+#'   [read_formats()], such as `"wos_plaintext"`, `"scopus_csv"` or
+#'   `"pubmed_medline"`, read for every file. The names bibnets uses
+#'   (`"scopus"`, `"wos"`, `"dimensions"`, `"lens"`, `"openalex"`,
+#'   `"pubmed"`, `"crossref"`, ...) are read as the formats of those names;
+#'   `"generic"` reads a table of named columns through
 #'   `bibnets::read_biblio()`.
-#' @param cores How many files are read at the same time. Default 1. Reading
-#'   is the same whatever the number; on Windows it is always 1, with a
-#'   warning.
-#' @param drop Columns left out, by their names in the result, such as
-#'   `"references"`: in a Scopus export the references are about two thirds
-#'   of the data, and a corpus that does not fit in memory with them may
-#'   fit without. Default `NULL`: every column is kept.
+#' @param cores How many files are read at the same time, a whole number of
+#'   1 or more. Default 1. The result is the same whatever the number; on
+#'   Windows it is always 1, with a warning of class
+#'   `scientometrics_serial`.
+#' @param drop A character vector of columns left out, by their names in the
+#'   result, such as `"references"`: in a Scopus export the references are
+#'   about two thirds of the data, and a corpus that does not fit in memory
+#'   with them may fit without. A name the data does not have is passed
+#'   over. Default `NULL`: every column is kept.
 #' @param ... Further arguments of `bibnets::read_biblio()`, for
 #'   `format = "generic"`.
 #'
-#' @return A base data frame, one row per record, as [as_tidy()] returns
+#' @return A base `data.frame`, one row per record, as [as_tidy()] returns
 #'   it: `id` first, then `title`, `year`, `journal`, `type`, `authors` and
 #'   the other fields the exports hold; a field one file lacks is `NA` for
-#'   its records.
-#'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a path that holds no file, a file
-#' without a record, a file whose format cannot be told, or a `format` not
-#' read here; `scientometrics_missing_package` when a format needs a package
-#' that is not installed (readxl for Excel, jsonlite for JSON, xml2 for
-#' PubMed XML, bibnets for `"generic"`).
+#'   its records. A message for each file counts its records, the years
+#'   they span, its fields and how many records hold references. Raises
+#'   `scientometrics_bad_input` for a `path` that holds no file, a file
+#'   whose format cannot be told, a `format` not read here, a bad `cores` or
+#'   `drop`, and a file without a record (a file with no content at all
+#'   read under a given CSV, JSON or XML `format` is refused by the parser
+#'   instead, with an error of another class);
+#'   `scientometrics_missing_package` when a format needs a package that is
+#'   not installed (readxl for Excel, jsonlite for JSON, xml2 for PubMed XML,
+#'   bibnets for `"generic"`); `scientometrics_parallel_failed` when a file
+#'   read on another core fails.
 #'
 #' @examples
 #' records <- system.file("extdata", "wos_records.txt", package = "scientometrics")
 #' papers <- read_data(records)
 #' papers
-#' read_formats()
-#' @seealso [read_formats()], [as_tidy()], [extract_countries()]
+#' read_data(records, drop = "references")
+#' @seealso [read_formats()] for the formats read; [as_tidy()] for the
+#'   shape of the result; [extract_countries()], [duplicates()] and
+#'   [clean_data()] for the steps that follow.
 #' @export
 read_data <- function(path, format = "auto", cores = 1, drop = NULL, ...) {
   if (!(is.character(path) && length(path) >= 1L && !anyNA(path))) .bad_input("`path` must name files or a folder")
@@ -245,31 +280,47 @@ read_data <- function(path, format = "auto", cores = 1, drop = NULL, ...) {
 .bb_long_fields <- c(authors = "author", keywords = "keyword", keywords_plus = "keyword_plus",
                      institutions = "institution", countries = "country", references = "reference")
 
-#' One row per value: the long form of a field
+#' Split a field of several values into one row per value, and join it back
 #'
 #' @description
-#' `to_long()` splits a field of several values into one row per paper
-#' and value. `to_wide()` puts a long table back into a bibliography, so
-#' a field can be edited in the long form and returned.
+#' `to_long()` splits a field that holds several values in a cell (the
+#' authors, the keywords, the cited references of a paper) into one row per
+#' paper and value. `to_wide()` joins a long table back into the
+#' bibliography, so that a field can be counted, filtered or edited in the
+#' long form and returned to the papers.
 #'
-#' @param data A bibliography ([as_tidy()]) or a bibliometrix data frame.
+#' @details
+#' Each cell is cut at `sep` and each piece trimmed of white space; empty
+#' pieces and missing cells give no row, and `position` numbers the values
+#' that remain, from 1 in each paper. The cited references are cut where a
+#' reference begins, as the reference verbs cut them, so that a `sep`
+#' inside the title of a reference does not cut it in two.
+#'
+#' `to_wide()` orders the rows of `long` by the papers of `data` and then
+#' by `position` (by their order in `long` when it has no `position`), and
+#' joins the values of each paper with `sep` and a space. The field is
+#' replaced in every paper: a paper with no row in `long` gets `NA`.
+#'
+#' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
+#'   data frame.
 #' @param what The field: `"authors"` (default), `"keywords"`,
-#'   `"keywords_plus"`, `"institutions"`, `"countries"` or `"references"`.
-#' @param sep The separator of the values. Default `";"`.
-#' @param long A long table as `to_long()` returns it: `id`, the value
-#'   and `position`.
+#'   `"keywords_plus"`, `"institutions"`, `"countries"` (the column
+#'   `country`) or `"references"`.
+#' @param sep The separator of the values, one string. Default `";"`.
+#' @param long A data frame with `id` and the value column `to_long()` names
+#'   for `what` (`author`, `keyword`, ...), and optionally `position`; most
+#'   often the result of `to_long()`, edited.
 #'
-#' @return `to_long()`: a data frame, one row per paper and value: `id`,
-#'   the value (`author`, `keyword`, `keyword_plus`, `institution`, `country`
-#'   or `reference`) and `position` (its place in the paper's list). A paper
-#'   without a value has no row. `to_wide()`: `data` with the field
-#'   replaced by the values of `long`, in the order of `position`; a paper
-#'   without rows in `long` gets `NA`.
-#'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data`, `what` or `sep`, a
-#' missing field, a `long` without its columns, or an `id` of `long` that
-#' `data` does not have.
+#' @return `to_long()`: a base `data.frame`, one row per paper and value,
+#'   with `id`, the value (`author`, `keyword`, `keyword_plus`,
+#'   `institution`, `country` or `reference`, as text) and `position` (an
+#'   integer, its place in the paper's list). A paper without a value has no
+#'   row. `to_wide()`: `data`, tidy, one row per paper, with the field
+#'   replaced by the values of `long`. Raises `scientometrics_bad_input` for
+#'   a bad `data` or `sep`, a field `data` does not have, a `long` that is
+#'   not a data frame with `id` and the value column, or an `id` of `long`
+#'   that `data` does not have. A `what` outside the list is refused by
+#'   [match.arg()], with an error of base R's class.
 #'
 #' @examples
 #' papers <- as_tidy(data.frame(
@@ -279,7 +330,10 @@ read_data <- function(path, format = "auto", cores = 1, drop = NULL, ...) {
 #' long <- to_long(papers, what = "authors")
 #' long
 #' to_wide(papers, long, what = "authors")
-#' @seealso [as_tidy()]
+#' # Edit in the long form, then return it: the second author of the first paper goes.
+#' first_authors <- subset(long, position == 1)
+#' to_wide(papers, first_authors, what = "authors")
+#' @seealso [as_tidy()]; [replace_data()] to replace values by a table.
 #' @export
 to_long <- function(data, what = c("authors", "keywords", "keywords_plus", "institutions", "countries",
                                        "references"), sep = ";") {
@@ -332,36 +386,40 @@ to_wide <- function(data, long, what = c("authors", "keywords", "keywords_plus",
 #' Keep or leave out the papers of some years
 #'
 #' @description
-#' Takes years in or out of a bibliography before it is analysed: the
-#' current year, which is not over; the early-access records dated ahead;
-#' the first sparse years of a field. Every function then works on the
-#' years that remain.
+#' `filter_years()` takes years in or out of a bibliography before it is
+#' analysed: the current year, which is not over; the early-access records
+#' dated ahead; the first sparse years of a field. Every verb then works on
+#' the years that remain.
 #'
 #' @details
-#' With `include`, a paper without a year is left out, since it is in none
-#' of the years asked for; with `exclude` alone it is kept. The message
-#' counts the papers left out, year by year, and nothing is dropped
-#' without being counted there.
+#' A paper is kept when its year is in `include` (any year when `include`
+#' is `NULL`) and not in `exclude`. A year written as text (`"2024"`) is
+#' read as a number. With `include`, a paper without a year is left out,
+#' since it is in none of the years asked for; with `exclude` alone it is
+#' kept. The message counts the papers kept, their share and the years they
+#' span, and the papers left out, year by year: nothing is dropped without
+#' being counted there.
 #'
 #' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
-#'   data frame.
-#' @param include The years to keep, such as `2011:2025`. Default `NULL`:
-#'   every year.
-#' @param exclude The years to leave out, such as `2026` or `2026:2027`.
-#'   Default `NULL`: none.
+#'   data frame, with a `year` (`PY`) column.
+#' @param include The years to keep, whole numbers such as `2011:2025`.
+#'   Default `NULL`: every year.
+#' @param exclude The years to leave out, whole numbers such as `2026` or
+#'   `2026:2027`. Default `NULL`: none. Given with `include`, a year in both
+#'   is left out.
 #'
-#' @return The bibliography, tidy, with the papers of the years that remain.
-#'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data`, `include` or
-#' `exclude`, when neither is given, when the data has no `year`, and when
-#' no paper would remain.
+#' @return The bibliography, tidy (a base `data.frame` as [as_tidy()]
+#'   returns it), with the papers of the years that remain, in their order
+#'   and with their `id`. Raises `scientometrics_bad_input` for a bad `data`,
+#'   an `include` or `exclude` that is not whole numbers without `NA`, when
+#'   neither is given, when the data has no `year`, and when no paper would
+#'   remain.
 #'
 #' @examples
 #' papers <- as_tidy(data.frame(journal = c("A", "B", "A", "A"), year = c(2024, 2025, 2026, NA)))
 #' filter_years(papers, exclude = 2026)
 #' filter_years(papers, include = 2024:2025)
-#' @seealso [read_data()], [analysis()]
+#' @seealso [read_data()], [analysis()]; [subset()] for any other rule.
 #' @export
 filter_years <- function(data, include = NULL, exclude = NULL) {
   papers <- as_tidy(data)

@@ -1,0 +1,503 @@
+---
+title: "Cited references: the knowledge base of a field"
+output:
+  rmarkdown::html_document:
+    toc: true
+    toc_depth: 2
+    df_print: kable
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8,
+                      fig.height = 5, fig.align = "center", dpi = 96, message = FALSE,
+                      cache.path = "../../tmp/articles/cited-references_cache/")
+options(digits = 3, width = 100)
+suppressMessages(devtools::load_all("../..", quiet = TRUE))
+```
+
+The reference list of a paper names the earlier works on which it builds. Taken over all the
+papers of a field, the reference lists describe the literature the field draws on: its knowledge
+base. Garfield (1955) built the citation index on this record, and Price (1965) distinguished in it
+a small and recent part that new papers cite densely, the research front, from the much larger
+body of older work that is cited rarely. The analysis of cited references asks which works a field
+cites, how old they are, from which years its roots come, how evenly its citations are spread over
+the works, how fast the set of cited works changes, and how the citations to single works develop
+over time.
+
+The age of a reference is the difference between the year of the citing paper and the year of the
+cited work,
+
+$$
+a = y_{\text{citing}} - y_{\text{cited}},
+$$
+
+where $y_{\text{citing}}$ is the publication year of the citing paper and $y_{\text{cited}}$ that of
+the cited work. The distribution of the ages of the references made in one year is the synchronous
+view of the ageing of a literature. Its median is the citing half-life, after the analogy with
+radioactive decay that Burton and Kebler (1960) introduced, and the share of references at most
+five years old is the index named after Derek de Solla Price (Egghe, 1997). Reference publication
+year spectroscopy (RPYS) counts the references by the year of the cited work and finds the years
+that stand out from their neighbours; these years point to the historical roots of a field (Marx et
+al., 2014).
+
+The citations of a year can concentrate on a few canonical works or spread over many, and Chu and
+Evans (2021) relate a narrowing canon to the growth of fields. The set of cited works also changes
+from year to year, as some works are cited for the first time and others stop being cited (Zhou et
+al., 2023). For single works, burst detection finds the years in which a work is cited much more
+than its usual rate (Kleinberg, 2002, 2003), and the beauty coefficient measures how long a work
+waited before it reached its peak of citations (Ke et al., 2015).
+
+The analysis below follows this order: the identification of cited works, the most cited works and
+sources, the ageing of the cited literature, its historical roots and their persistence, the
+concentration of citations, the turnover and survival of cited works, and the bursts and
+trajectories of the most cited works.
+
+## Data and corpus
+
+The corpus is the learning analytics literature exported from Scopus: journal articles, conference
+papers and book chapters published from 2010 to 2025, with duplicates removed. Each paper has its
+year and its list of cited references as Scopus writes them. Cited works and their sources are
+identified from the text of the references; spellings were not merged by hand.
+
+```{r library, eval = FALSE}
+library(scientometrics)
+```
+
+```{r data}
+la <- readRDS("../../tmp/functions/data/lak.rds")
+nrow(la)
+```
+
+## Identification of cited works
+
+A cited work is known only through the text of the references that name it, and one work is
+written in several ways. Following the CRExplorer of Thor et al. (2016), a work is identified here
+by a key of its first author, its year and its first page, so that spellings that agree in these
+are one work; a work cited twice in one paper counts once there. The key is computed once for all
+references by `reference_table()`, and every analysis from the ageing of the literature on uses it.
+
+```{r table, cache = TRUE}
+cited <- reference_table(la)
+cited
+```
+
+The papers make 336,909 references to 183,666 distinct works.
+
+## Most cited works and sources
+
+The most cited works are the core of the knowledge base (Garfield, 1955). They are counted here by
+`cited_references()`, which takes two references as one work only when they differ in capitals and
+spacing; a work written in several ways is therefore split over several spellings. `citations`
+counts the appearances of a work and `papers` the citing papers.
+
+```{r cited-works, cache = TRUE}
+works <- cited_references(la, n = 15)
+works
+```
+
+The 9,710 papers with references cite 265,897 distinct references. The most cited is Gašević,
+Dawson and Siemens (2015), cited by 290 papers (2.99%), followed by Ferguson (2012) with 280 and
+Siemens (2013) with 255. Ten of the fifteen works were published between 2011 and 2014, and one,
+Hattie and Timperley's review of feedback (2007), comes from outside learning analytics. Under the
+key of the previous section the counts are higher: Ferguson (2012) is cited by 526 papers once its
+spellings are merged (see the trajectories below).
+
+```{r cited-works-plot, cache = TRUE, fig.height = 10}
+works_30 <- cited_references(la, n = 30)
+plot(works_30)
+```
+
+The sources of the cited works, journals mostly, are read from the text of each reference
+(`field = "source"`).
+
+```{r cited-sources, cache = TRUE}
+sources <- cited_references(la, field = "source", n = 15)
+sources
+```
+
+*Computers & Education* is the most cited source, with 6,516 appearances in 2,727 papers (28.1% of
+the papers with references); its abbreviation, *Comput. Educ.*, counts as a source of its own with
+a further 1,904 appearances. *Computers in Human Behavior* (2,107 papers), the *Journal of Learning
+Analytics* (1,792) and the *British Journal of Educational Technology* (1,874) follow. The cited
+sources are journals of educational technology and educational psychology; the *American
+Behavioral Scientist* is cited in 1,019 papers through 181 distinct references.
+
+## Ageing of the cited literature
+
+The age of the references made in each citing year is summarised by its mean, its median (the
+citing half-life) and the shares of recent and old references, computed by `reference_age()`. With
+$n$ dated references in a year, $n_r$ of them at most $r$ years old and $n_o$ at least $o$ years
+old,
+
+$$
+\text{Price index} = 100 \, \frac{n_r}{n}, \qquad \text{percent old} = 100 \, \frac{n_o}{n},
+$$
+
+with $r = 5$ (the citing year and the five years before it) and $o = 10$. Ages below 0 and above
+100 years are left out (Larivière et al., 2008).
+
+```{r age}
+ages <- reference_age(cited)
+age_by_year <- get_results(ages, "ages")
+age_by_year
+```
+
+From 2012 to 2025 the median age of the references lies between 4 and 6 years and the mean age
+between 7.07 and 8.56 years. The Price index falls from 58.4% in 2012 to 47.9% in 2023 and rises
+to 54.0% in 2025, while the share of references ten years old or older moves the other way, from
+25.1% to 29.5% and back to 26.3%. The references grew older over the first decade of the corpus,
+and the papers of 2024 and 2025 cite more recent work again.
+
+```{r age-plot}
+plot(ages)
+```
+
+The same measures for each citing paper include the coefficient of variation of the ages of its
+references, the spread of the ages relative to their mean (Mukherjee et al., 2017).
+
+```{r age-papers}
+age_by_paper <- get_results(ages, "papers")
+summary(age_by_paper)
+```
+
+Half of the papers have a mean reference age of 7 years or less, and the ages within a paper vary
+widely: the median coefficient of variation is 0.872, so the standard deviation of the ages is
+close to their mean.
+
+## Historical roots: reference publication year spectroscopy
+
+RPYS counts the references by the year of the cited work, $n_t$ for year $t$, and compares each
+year with the median of the five years around it (Marx et al., 2014):
+
+$$
+d_t = n_t - \operatorname{median}(n_{t-2}, n_{t-1}, n_t, n_{t+1}, n_{t+2}).
+$$
+
+A year whose deviation $d_t$ is above those of the years before and after it is a peak. The
+spectrum, computed by `reference_years()`, is restricted to the cited years 1900 to 1990, twenty
+years and more before the first paper of the corpus, where a single work can stand out against the
+yearly count; the medians at the ends of the span still see the years outside it.
+
+```{r rpys, cache = TRUE}
+roots <- reference_years(la, cited_span = c(1900, 1990))
+spectrum <- get_results(roots, "reference_years")
+subset(spectrum, peak)
+```
+
+The largest deviations are those of 1978 (479 references, 132 above the median), 1956 (79), 1960
+(58) and 1980 (53). The references of a single cited year show which works make its peak; the
+spectrum of that year alone lists them, most cited first.
+
+```{r rpys-1978, cache = TRUE}
+roots_1978 <- reference_years(la, cited_span = c(1978, 1978))
+roots_1978
+```
+
+```{r rpys-1956, cache = TRUE}
+roots_1956 <- reference_years(la, cited_span = c(1956, 1956))
+roots_1956
+```
+
+The peak of 1978 is Vygotsky's *Mind in Society*, written in many ways, of which the most frequent
+are cited by 29, 29 and 11 papers, beside Freeman's paper on centrality in social networks (13). The year 1956 is made by
+Bloom's taxonomy of educational objectives, written in many ways, each cited by two to five papers.
+The roots the spectrum shows are works of developmental and educational psychology.
+
+```{r rpys-plot, cache = TRUE}
+plot(roots)
+```
+
+## Persistence of historical roots: multi-RPYS
+
+A root that a field keeps citing peaks in the spectrum of every period of its citing papers, while
+a transient one peaks for a while only. The multi-RPYS of Comins and Leydesdorff (2017) computes
+the spectrum for each period of five citing years and ranks the deviations within it; the ten
+largest positive deviations of a period are its peaks, and a cited year that is a peak in at least
+three periods spanning ten citing years or more is sticky. The computation, by
+`reference_years_by_period()`, covers the cited years from 1900.
+
+```{r periods}
+by_period <- reference_years_by_period(cited, cited_span = c(1900, 2025))
+period_peaks <- get_results(by_period, "peaks")
+period_peaks
+```
+
+Three cited years are sticky: 1956 is a peak in all four periods from 2010 to 2025, and 1978 and
+1986 in three. Five other years are peaks in two periods, and the other peaks appear in one period
+only. The works of 1986 are those of social cognitive theory and self-regulated learning.
+
+```{r rpys-1986, cache = TRUE}
+roots_1986 <- reference_years(la, cited_span = c(1986, 1986))
+roots_1986
+```
+
+Bandura's *Social Foundations of Thought and Action* is cited by 12, 7 and 5 papers in its three
+most frequent spellings, and Zimmerman and Pons's interview for assessing self-regulated learning
+strategies by 10.
+
+```{r periods-plot, fig.height = 4}
+plot(by_period)
+```
+
+## Concentration of citations on a canon
+
+The concentration of the citations of a year over the cited works is measured, by
+`reference_concentration()`, with the Gini coefficient, the Herfindahl index and its effective
+number of works. For the $n$ works cited in a year, with $c_i$ citations each, $C = \sum_i c_i$
+and shares $s_i = c_i / C$,
+
+$$
+G = \frac{\sum_i \sum_j |c_i - c_j|}{2 n^2 \bar{c}}, \qquad
+\text{HHI} = \sum_i s_i^2, \qquad
+N_{\text{eff}} = \frac{1}{\text{HHI}},
+$$
+
+where $G$ is the Gini coefficient, $\bar{c} = C / n$ the mean number of citations of a cited
+work, $\text{HHI}$ the Herfindahl index and $N_{\text{eff}}$ the effective number of works (Laakso
+& Taagepera, 1979). The shares of the citations held by the most cited 0.1%, 1% and 10% of the
+works follow Chu and Evans (2021), and the share of the works that holds half of the citations
+completes the measures.
+
+```{r concentration}
+concentration <- reference_concentration(cited)
+concentration_by_year <- get_results(concentration, "concentration")
+concentration_by_year
+```
+
+The number of cited works grows from 1,711 in 2012 to 39,914 in 2025. The Gini coefficient rises
+from 0.142 in 2012 to between 0.209 and 0.236 from 2016 on, and the most cited 1% of the works
+holds 6.40% of the citations in 2012 and between 8.67% and 10.04% from 2016 on. Half of the
+citations go to 41.1% of the cited works in 2012 and to between 32.9% and 35.5% from 2016 on.
+Citing became more concentrated over the first years of the corpus and has stayed at that level
+since 2016.
+
+```{r concentration-plot}
+plot(concentration)
+```
+
+## Turnover of the knowledge base
+
+Each work cited in a year belongs to one of four classes: newcomers (cited for the first time and
+again later), transients (cited in that year only), terminators (cited before and for the last
+time) and continuants (cited before and again later). With $R_t$ the set of works cited in year
+$t$, the reuse of the previous year's works and the overlap of the two years are
+
+$$
+\text{retention}_t = 100 \, \frac{|R_{t-1} \cap R_t|}{|R_{t-1}|}, \qquad
+J_t = \frac{|R_{t-1} \cap R_t|}{|R_{t-1} \cup R_t|},
+$$
+
+the first after Zhou et al. (2023) and the second the Jaccard index, which Small (1977) used for
+the stability of co-citation clusters. The stability of the canon is Spearman's correlation
+between the citations of the 50 most cited works of a year in that year and in the next (Chu &
+Evans, 2021). The classes cannot be told apart in the first and the last year. All are computed by
+`reference_turnover()`.
+
+```{r turnover}
+turnover <- reference_turnover(cited)
+turnover_by_year <- get_results(turnover, "turnover")
+turnover_by_year
+```
+
+Between 49.1% and 61.9% of the works cited in a year are transients, cited in no other year of the
+corpus. The share of newcomers falls from 41.5% in 2012 to 6.16% in 2024; a newcomer must be cited
+again later, and a work first cited in a recent year has had few years in which to be cited again.
+Retention stays between 18.6% and 21.1% from 2013 on: about one in five of a year's cited works is
+cited again in the next year. The ranking of the most cited works changes little from one year to
+the next, with rank correlations between 0.510 and 0.837.
+
+```{r turnover-plot}
+plot(turnover)
+```
+
+## Survival of cited works
+
+The time a work stays in use is estimated on cohorts of works, grouped by the year the corpus first
+cites them. The share of a cohort still cited after $t$ years is the product-limit estimate of
+Kaplan and Meier (1958),
+
+$$
+\hat S(t) = \prod_{u \le t} \left(1 - \frac{e_u}{n_u}\right),
+$$
+
+where $n_u$ is the number of works still followed $u$ years after their first citation and $e_u$
+the number that leave then. A work leaves in the year after its last citation. A work last cited
+in the final three years of the data has not left, since a pause cannot yet be told from an end
+(Milojević et al., 2018). The estimates are computed by `reference_survival()`.
+
+```{r survival}
+survival <- reference_survival(cited)
+cohorts <- get_results(survival, "cohorts")
+cohorts
+```
+
+More than half of every cohort is cited in one year only, and the share grows with the cohort,
+from 56.6% of the works first cited in 2012 and 55.6% of those of 2013 to 83.5% of those of 2022.
+The median time in use is one year for every cohort from 2010 to 2022. The curve of the cohort of
+2012, the longest after the first years, gives the share still cited after longer times.
+
+```{r survival-curves}
+curves <- get_results(survival, "survival")
+subset(curves, cohort == 2012)
+```
+
+Of the works first cited in 2012, 43.4% are still cited after one year, 32.9% after five and 20.4%
+after ten. The citations are those of the corpus alone, so these shares describe how long a work
+stays in use within it.
+
+```{r survival-plot}
+plot(survival)
+```
+
+## Bursts of attention: Kleinberg's model
+
+A burst is a period in which a work is cited much more than its usual rate. In the two-state model
+of Kleinberg (2002, 2003), $r_t$ is the number of papers of year $t$ citing a work and $d_t$ the
+number of papers of year $t$ with references. In the base state a paper cites the work at its
+overall rate $p_0 = \sum_t r_t / \sum_t d_t$, in the burst state at $p_1 = s \, p_0$. The cost of
+year $t$ in state $i$ is
+
+$$
+\sigma_i(t) = -\ln\left[\binom{d_t}{r_t} p_i^{r_t} (1 - p_i)^{d_t - r_t}\right],
+$$
+
+entering the burst state costs $\gamma \ln n$ for $n$ years, and the sequence of states of least
+total cost is found exactly. The weight of a burst is $\sum_t (\sigma_0(t) - \sigma_1(t))$ over
+its years. Kleinberg's usual values $s = 2$ and $\gamma = 1$ are used, and works cited by at least
+ten papers are searched; CiteSpace (Chen, 2006) applies the same model to cited references. The
+bursts are found by `reference_bursts()`.
+
+```{r bursts}
+bursts <- reference_bursts(cited)
+bursts
+```
+
+The strongest burst is that of Ferguson's review of the state of learning analytics in 2012, cited
+by 65 papers from 2012 to 2015 (weight 34.82). The bursts that start in 2010 or 2011 are those of
+the early texts on academic and learning analytics: Campbell, DeBlois and Oblinger (2007) and
+Goldstein and Katz (2005) from 2010 to 2018, and Arnold (2010), Elias (2011) and Macfadyen and
+Dawson (2010) from 2011 to 2017. The bursts that run to 2024 or 2025 are those of later reviews
+and of explainable artificial intelligence: Romero and Ventura (2020), cited by 188 papers from
+2021 to 2025, Viberg et al. (2018), by 244 papers from 2020 to 2024, and Khosravi et al. (2022).
+
+```{r bursts-plot, fig.height = 6}
+plot(bursts)
+```
+
+## Citation trajectories and delayed recognition
+
+The trajectory of a work is its number of citing papers in each year. For a work with $c_t$
+citations $t$ years after its publication and its peak at $t_m$, the beauty coefficient of Ke et
+al. (2015) measures delayed recognition:
+
+$$
+B = \sum_{t=0}^{t_m} \frac{\frac{c_{t_m} - c_0}{t_m}\, t + c_0 - c_t}{\max(1, c_t)},
+$$
+
+the distance of the yearly citations below the straight line from the publication year to the
+peak, each year weighted by $1/\max(1, c_t)$. $B$ is 0 for a work that grows along the line,
+negative for one that rises early and levels off, and larger the longer a work slept before its
+peak. The trajectory types of Thor et al. (2018), among them the sleeping beauty, rest instead on
+the sign of the deviation of a work's yearly citations from those expected for the works of its
+cited year (`sequence`). Both are computed by `reference_trajectories()` for the twenty most cited
+works.
+
+```{r trajectories}
+trajectories <- reference_trajectories(cited)
+trajectories
+```
+
+The most cited work under the key is Ferguson (2012), cited by 526 papers. The twenty most cited
+works peak 3 to 18 years after their publication, and their beauty coefficients lie between -3.04
+and 3.60: none of them waited long before it was taken up. The types of Thor et al. nevertheless
+call 14 of the 20 sleeping beauties, because their sequences open with negative codes: in their
+first years of citation they drew fewer citations than expected among the works of their year, and
+more later. The two works older than the corpus, Hattie and Timperley (2007) and Baker and Yacef
+(2009), have no beauty coefficient, since their first years of citation are not in the data.
+
+```{r trajectories-plot, fig.width = 11, fig.height = 11}
+plot(trajectories)
+```
+
+## References
+
+Burton, R. E., & Kebler, R. W. (1960). The "half-life" of some scientific and technical
+literatures. *American Documentation*, 11(1), 18--22.
+<https://doi.org/10.1002/asi.5090110105>
+
+Chen, C. (2006). CiteSpace II: Detecting and visualizing emerging trends and transient patterns in
+scientific literature. *Journal of the American Society for Information Science and Technology*,
+57(3), 359--377. <https://doi.org/10.1002/asi.20317>
+
+Chu, J. S. G., & Evans, J. A. (2021). Slowed canonical progress in large fields of science.
+*Proceedings of the National Academy of Sciences*, 118(41), e2021636118.
+<https://doi.org/10.1073/pnas.2021636118>
+
+Comins, J. A., & Leydesdorff, L. (2017). Identification of long-term concept-symbols among
+citations: Do common intellectual histories structure citation behavior? *Journal of the
+Association for Information Science and Technology*, 68(5), 1224--1233.
+<https://doi.org/10.1002/asi.23769>
+
+Egghe, L. (1997). Price index and its relation to the mean and median reference age. *Journal of
+the American Society for Information Science*, 48(6), 564--573.
+[https://doi.org/10.1002/(SICI)1097-4571(199706)48:6<564::AID-ASI8>3.0.CO;2-S](https://doi.org/10.1002/(SICI)1097-4571(199706)48:6%3C564::AID-ASI8%3E3.0.CO;2-S)
+
+Garfield, E. (1955). Citation indexes for science: A new dimension in documentation through
+association of ideas. *Science*, 122(3159), 108--111.
+<https://doi.org/10.1126/science.122.3159.108>
+
+Kaplan, E. L., & Meier, P. (1958). Nonparametric estimation from incomplete observations.
+*Journal of the American Statistical Association*, 53(282), 457--481.
+<https://doi.org/10.1080/01621459.1958.10501452>
+
+Ke, Q., Ferrara, E., Radicchi, F., & Flammini, A. (2015). Defining and identifying Sleeping
+Beauties in science. *Proceedings of the National Academy of Sciences*, 112(24), 7426--7431.
+<https://doi.org/10.1073/pnas.1424329112>
+
+Kleinberg, J. (2002). Bursty and hierarchical structure in streams. In *Proceedings of the Eighth
+ACM SIGKDD International Conference on Knowledge Discovery and Data Mining* (pp. 91--101). ACM.
+<https://doi.org/10.1145/775047.775061>
+
+Kleinberg, J. (2003). Bursty and hierarchical structure in streams. *Data Mining and Knowledge
+Discovery*, 7(4), 373--397. <https://doi.org/10.1023/A:1024940629314>
+
+Laakso, M., & Taagepera, R. (1979). "Effective" number of parties: A measure with application to
+West Europe. *Comparative Political Studies*, 12(1), 3--27.
+<https://doi.org/10.1177/001041407901200101>
+
+Larivière, V., Archambault, É., & Gingras, Y. (2008). Long-term variations in the aging of
+scientific literature: From exponential growth to steady-state science (1900--2004). *Journal of
+the American Society for Information Science and Technology*, 59(2), 288--296.
+<https://doi.org/10.1002/asi.20744>
+
+Marx, W., Bornmann, L., Barth, A., & Leydesdorff, L. (2014). Detecting the historical roots of
+research fields by reference publication year spectroscopy (RPYS). *Journal of the Association
+for Information Science and Technology*, 65(4), 751--764. <https://doi.org/10.1002/asi.23089>
+
+Milojević, S., Radicchi, F., & Walsh, J. P. (2018). Changing demographics of scientific careers:
+The rise of the temporary workforce. *Proceedings of the National Academy of Sciences*, 115(50),
+12616--12623. <https://doi.org/10.1073/pnas.1800478115>
+
+Mukherjee, S., Romero, D. M., Jones, B., & Uzzi, B. (2017). The nearly universal link between the
+age of past knowledge and tomorrow's breakthroughs in science and technology: The hotspot.
+*Science Advances*, 3(4), e1601315. <https://doi.org/10.1126/sciadv.1601315>
+
+Price, D. J. de S. (1965). Networks of scientific papers. *Science*, 149(3683), 510--515.
+<https://doi.org/10.1126/science.149.3683.510>
+
+Small, H. (1977). A co-citation model of a scientific specialty: A longitudinal study of collagen
+research. *Social Studies of Science*, 7(2), 139--166.
+<https://doi.org/10.1177/030631277700700202>
+
+Thor, A., Bornmann, L., Marx, W., & Mutz, R. (2018). Identifying single influential publications
+in a research field: New analysis opportunities of the CRExplorer. *Scientometrics*, 116(1),
+591--608. <https://doi.org/10.1007/s11192-018-2733-7>
+
+Thor, A., Marx, W., Leydesdorff, L., & Bornmann, L. (2016). Introducing CitedReferencesExplorer
+(CRExplorer): A program for reference publication year spectroscopy with cited references
+standardization. *Journal of Informetrics*, 10(2), 503--515.
+<https://doi.org/10.1016/j.joi.2016.02.005>
+
+Zhou, H., Dong, K., & Xia, Y. (2023). Knowledge inheritance in disciplines: Quantifying the
+successive and distant reuse of references. *Journal of the Association for Information Science
+and Technology*, 74(13), 1515--1531. <https://doi.org/10.1002/asi.24833>

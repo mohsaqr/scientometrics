@@ -2,7 +2,7 @@
 % Please edit documentation in R/clean.R
 \name{clean_authors}
 \alias{clean_authors}
-\title{Clean author names}
+\title{Give each author one written name}
 \usage{
 clean_authors(
   data,
@@ -18,115 +18,142 @@ clean_authors(
 }
 \arguments{
 \item{data}{A bibliography (\code{\link[=as_tidy]{as_tidy()}}, \code{\link[=read_data]{read_data()}}) or a
-bibliometrix data frame.}
+bibliometrix data frame, one row per paper.}
 
-\item{include}{The kinds of difference merged without asking. Default
-\code{"accents"}: a name written with and without its special characters is
-one name, and it is written without them (\code{Gasevic}, not \code{Gašević}).
-\code{"conservative"} merges capitals and spacing only and changes no
-letter. Any of the kinds in the details, or \code{"all"} for every one.}
+\item{include}{The kinds of difference merged without asking: one or
+more of \code{"punctuation"}, \code{"hyphens"}, \code{"accents"}, \code{"initials"},
+\code{"ids"}, or \code{"conservative"} (capitals and spacing only, no letter
+changed) or \code{"all"} (every kind, \code{"ids"} included, so the data must
+hold Scopus author IDs). Default \code{"accents"}.}
 
-\item{decisions}{\code{NULL} (the default), or the path of a new \code{.xlsx} or
-\code{.csv} file: the pairs left to decide are written there. The data is
-cleaned and returned all the same.}
+\item{decisions}{\code{NULL} (the default) writes no sheet. The path of a new
+\code{.xlsx} or \code{.csv} file writes the pairs left to decide there; the data is
+cleaned and returned all the same. An \code{.xlsx} sheet needs writexl.}
 
-\item{find}{How pairs are looked for, for the sheet only. Default \code{"all"}:
-every finder in the details. \code{"none"} leaves the kinds not included as
-the only proposals.}
+\item{find}{The finders that look for pairs for the sheet: one or more of
+\code{"spelling"}, \code{"word_order"}, \code{"fingerprint"} and \code{"edit"}, \code{"all"}
+(the default) or \code{"none"} (the kinds not included are then the only
+pairs). Read only with \code{decisions}.}
 
-\item{threshold}{How alike two values must be for the finders that
-measure it, from 0 to 1. Default \code{NULL}: each measure's own, given in
-the details. One number sets them all.}
+\item{threshold}{How alike two values must be for \code{"spelling"} and
+\code{"edit"}: one number above 0 and at most 1, which sets both. Default
+\code{NULL}: 0.7 for \code{"spelling"}, 0.9 for \code{"edit"}.}
 
-\item{min_papers}{Only values in at least this many papers go to the
-sheet. Default 1.}
+\item{min_papers}{Only names in at least this many papers go to the sheet.
+Default 1.}
 
-\item{ids}{With \code{include = "ids"}, the Scopus CSV exports (paths or a data
-frame) that hold \code{EID} and \verb{Author(s) ID}, for data that has no
-\code{author_ids} column. Default \code{NULL}.}
+\item{ids}{With \code{include = "ids"}, for data that has no \code{author_ids}
+column: the Scopus CSV exports that hold \code{EID} and \verb{Author(s) ID}, as
+paths or as a data frame. Default \code{NULL}.}
 
-\item{column}{The column of author names. Default \code{"authors"}.}
+\item{column}{The column of author names. Default \code{"authors"}; a
+bibliometrix tag such as \code{"AU"} is read too.}
 
-\item{sep}{The separator of the values of a paper. Default \code{";"}.}
+\item{sep}{The separator of the names of a paper. Default \code{";"}.}
 }
 \value{
-The bibliography, tidy, one row per paper, with the cleaned names
-in \code{column} and the names as they were in \verb{<column>_original}. Messages
-count the written forms before and after and name what was treated as
-one.
+A \code{data.frame}, the bibliography in tidy columns, one row per paper
+and in the same order: \code{column} holds the cleaned names, joined by
+\code{"<sep> "}, and \verb{<column>_original} the names as they were (kept from an
+earlier run when the data has it). A paper where nothing changes keeps
+its cell exactly as written. Messages count the written forms before and
+after, the papers changed, and name what was treated as one.
+
+The sheet written to \code{decisions} has one row per pair: \code{from} (the name
+in fewer papers, or the name in initials), \code{to}, \code{kind} (the kinds and
+finders that found the pair, \code{combined} for several kinds at once such as
+a hyphen and an accent), \code{similarity} (the edit similarity, rounded to
+three decimals), \code{papers} and \code{papers_to} (the papers under each name),
+\code{shared_coauthors} (the co-authors the two names have in common) and
+\code{merge}, empty, for \code{yes} or \code{no}.
+
+Raises \code{scientometrics_bad_input} when \code{data} is not a data frame with
+papers, when \code{column} is not in it, for an \code{include}, \code{find},
+\code{threshold}, \code{min_papers}, \code{column} or \code{sep} outside the values above,
+for a \code{decisions} path that does not end in \code{.xlsx} or \code{.csv} or that
+exists, for \code{ids} without \code{include = "ids"}, and for \code{include = "ids"}
+(or \code{"all"}) on data without Scopus author IDs.
 }
 \description{
-Gives each author one written name. By default a name is one whether it
-is written with its special characters or without, in capitals or not, and
-it is written without them. Every other way two names can
-differ is a kind that is merged only when it is named in \code{include}, and is
-otherwise proposed: with \code{decisions}, the pairs that may be one person are
-written to a sheet for a person to answer, and \code{\link[=replace_data]{replace_data()}} applies
-the answers. Nothing is merged that was not asked for.
+\code{clean_authors()} rewrites the author names of every paper so that one
+person is written one way, and keeps the names as they were beside them.
+It answers the question a count of authors depends on: which written forms
+are one person? By default a name is one whatever its capitals, its spacing
+and its special characters, and it is written without them (\code{Gasevic}, not
+\code{Gašević}). Every other way two names can differ is a kind that is merged
+only when named in \code{include}. With \code{decisions}, the pairs that may be one
+person and were not merged are written to a sheet for a person to answer;
+\code{\link[=replace_data]{replace_data()}} applies the answers. Nothing is merged that was not asked
+for.
 }
 \details{
-The kinds of \code{include}:
+A name is read as written: \verb{Family, Given}, the short form of Scopus
+(\verb{Saqr M.}, whose last word is initials) or the full name (\verb{Mohammed Saqr}). The kinds of \code{include} are:
 \itemize{
 \item \code{"punctuation"}: \verb{Baker, Ryan S.} and \verb{Baker, Ryan S};
 \item \code{"hyphens"}: \code{Delgado-Kloos} and \verb{Delgado Kloos};
 \item \code{"accents"}: \code{Gašević} and \code{Gasevic};
 \item \code{"initials"}: \verb{Saqr, M.} and \verb{Saqr, Mohammed}. A name in initials joins a
-spelled-out name only when one spelled-out name alone fits it; the
-others are counted in a message and stay as written;
-\item \code{"ids"}: the names written under one Scopus author ID, read from the
-column \code{author_ids} (a Scopus CSV export read by \code{\link[=read_data]{read_data()}}), or
-from \code{ids}.
+spelled-out name only when one spelled-out name alone fits it
+(\verb{Gasevic, D.} stays as written when the data holds both Dragan and
+Danijela); the names left as written are counted in a message;
+\item \code{"ids"}: the names written under one Scopus author ID take the name most
+of its papers use. The IDs are read from the column \code{author_ids} (a
+Scopus CSV export read by \code{\link[=read_data]{read_data()}}) or from \code{ids}.
 }
 
-The form kept is a spelled-out name before initials, then the one in
-most papers; with \code{"accents"} it is written without special characters.
+Of the forms that are one name, the one kept is a spelled-out name before
+initials, then the form in most papers, then the form with fewer capital
+letters, then the first in the alphabet; with \code{"accents"} it is written
+without special characters.
 
-The finders of \code{find} look for names that may be one person and merge
-nothing:
-\itemize{
-\item \code{"spelling"}: three-letter chunks in common (Jaccard, 0.7 or more);
-\item \code{"word_order"}: the same words in another order, which finds compound
-family names written two ways (\verb{Buckingham Shum, Simon} and
-\verb{Shum, Simon Buckingham});
-\item \code{"fingerprint"}: the same letter pairs, which finds a stray space or
-hyphen;
-\item \code{"edit"}: 1 minus the Levenshtein distance over the longer length, 0.9
-or more, on the names without accents and signs. A name is compared
-with the names that start with the same two letters.
+The finders of \code{find} only look for pairs for the sheet; they merge
+nothing. \code{"spelling"} takes pairs whose three-letter chunks have a Jaccard
+similarity of at least 0.7, proposed by MinHash (Broder, 1997) so that all
+pairs are never compared. \code{"word_order"} takes the same words in another
+order, which finds a compound family name written two ways
+(\verb{Buckingham Shum, Simon} and \verb{Shum, Simon Buckingham}). \code{"fingerprint"}
+takes the same set of letter pairs, which finds a stray space or hyphen.
+\code{"edit"} takes an edit similarity of at least 0.9, \deqn{s = 1 -
+\frac{d(a, b)}{\max(|a|, |b|)},}{s = 1 - d(a, b) / max(|a|, |b|),} where
+\eqn{d} is the Levenshtein distance and \eqn{|a|} the number of
+characters, on the names in capitals without accents and signs; a name is
+compared only with the names that start with the same two letters, so a
+slip in the first two letters is not found.
+
+The sheet has one row per pair. Co-authors in common are the evidence that
+two names are one person, and the pairs with most of them come first; they
+are not proof. Short names are the weak point of every measure here
+(\verb{Chen, Li} and \verb{Chen, Xi} are 0.86 alike).
 }
-
-The sheet has one row per pair: \code{from} (the name in fewer papers; a name
-in initials before a spelled-out one), \code{to}, \code{kind} (the kinds and finders
-that found the pair; \code{combined} is several kinds at once, a hyphen and an
-accent), \code{similarity} (the edit similarity), \code{papers}, \code{papers_to},
-\code{shared_coauthors} and an empty \code{merge}. Co-authors in common are the evidence that two names are one
-person, and the pairs with most of them come first; they are not proof.
-Short names are the weak point of every measure here (\verb{Chen, Li} and
-\verb{Chen, Xi}).
-}
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad argument, for a \code{decisions}
-file that exists, and for \code{include = "ids"} without Scopus author IDs.
-}
-
 \examples{
 papers <- as_tidy(data.frame(
   authors = c("Gašević, Dragan; Saqr, Mohammed", "Gasevic, Dragan; SAQR, Mohammed",
               "Gašević, Dragan; Saqr, M."),
   year = c(2021, 2022, 2023)
 ))
+# Five written forms, three names: Gašević and Gasevic are one, and so
+# are Saqr and SAQR.
 clean_authors(papers)
 clean_authors(papers, include = "conservative")
+clean_authors(papers, include = c("accents", "initials"))
 
-# The pairs left to decide go to a sheet; answer yes or no in its `merge`
-# column, then apply it. Unanswered rows change nothing.
+# The pairs left to decide go to a sheet. Answer yes or no in `merge`,
+# then apply the answers; a row left empty changes nothing.
 sheet <- tempfile(fileext = ".csv")
 cleaned <- clean_authors(papers, decisions = sheet)
-utils::read.csv(sheet)
-replace_data(cleaned, "authors", sheet)
+pairs <- utils::read.csv(sheet)
+answered <- transform(pairs, merge = "yes")
+answered
+replace_data(cleaned, "authors", answered)
+}
+\references{
+Broder, A. Z. (1997). On the resemblance and containment of documents. In
+\emph{Proceedings. Compression and Complexity of SEQUENCES 1997} (pp. 21-29).
+IEEE. \doi{10.1109/SEQUEN.1997.666900}
 }
 \seealso{
-\code{\link[=replace_data]{replace_data()}}, \code{\link[=clean_keywords]{clean_keywords()}}, \code{\link[=clean_institutions]{clean_institutions()}},
-\code{\link[=clean_references]{clean_references()}}
+\code{\link[=replace_data]{replace_data()}} to apply the answers of the sheet;
+\code{\link[=clean_keywords]{clean_keywords()}}, \code{\link[=clean_institutions]{clean_institutions()}} and \code{\link[=clean_references]{clean_references()}},
+the other cleaners.
 }

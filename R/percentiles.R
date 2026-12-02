@@ -81,14 +81,17 @@
   choices[hit]
 }
 
-#' Percentiles and classes of citation impact
+#' Place each paper among the papers of its year and type by its citations
 #'
 #' @description
-#' Places each paper among the papers of its reference set (the same year,
-#' and the same document type) by its citations: its percentile rank, its
-#' share in the top 10% and the top 1%, and its class of characteristic
-#' scores and scales. Then sums these up for a unit, such as a journal: the
-#' share of its papers in the top 10% (PP(top 10%)) and in the top class.
+#' `citation_percentiles()` places each paper among the papers of its
+#' reference set (by default the same year and the same document type) by
+#' its citations. For each paper it gives the percentile rank, the share in
+#' the top 10% and the top 1%, and the class of characteristic scores and
+#' scales. It then sums these up for a unit, such as a journal: the share of
+#' its papers in the top 10% (PP(top 10%)) and in the top class. It answers
+#' whether the papers of a journal, a year or a type are cited more or less
+#' than the papers they are published beside.
 #'
 #' @details
 #' Within a reference set of `n` papers, a paper with `below` papers cited
@@ -97,123 +100,128 @@
 #' * `percentile` = `100 (below + equal / 2) / n`. Sorted from least to most
 #'   cited, the paper and its ties fill places `below + 1` to
 #'   `below + equal`; its percentile is the mean of the Hazen percentiles
-#'   `100 (i - 0.5) / n` of those places (Hazen 1914; type 5 of Hyndman &
-#'   Fan 1996). Ties get one value, the mean percentile of every set is
-#'   50 (exactly in real arithmetic, to rounding in floating point), and a
-#'   higher value is a more cited paper. Leydesdorff et
-#'   al. (2011) count only the papers cited less (`100 below / n`), so
-#'   uncited papers sit at 0 and a set's mean is below 50; Bornmann,
-#'   Leydesdorff and Mutz (2013) compare the two rules.
+#'   `100 (i - 0.5) / n` of those places (Hazen, 1914; type 5 of Hyndman &
+#'   Fan, 1996). Ties get one value, the mean percentile of every set is 50
+#'   (exactly in real arithmetic, to rounding in floating point), and a
+#'   higher value is a more cited paper. Leydesdorff et al. (2011) count only
+#'   the papers cited less (`100 below / n`), so uncited papers sit at 0 and
+#'   a set's mean is below 50; Bornmann, Leydesdorff and Mutz (2013) compare
+#'   the two rules.
 #' * `top_10`, `top_1`: the share of the paper in the top 10% or 1%, ties
-#'   shared fractionally (Waltman & Schreiber 2013): the part of its places
-#'   that lies in the last `n x / 100` places of the set. The shares of a
-#'   set therefore sum to 10% of its papers (exactly in real arithmetic),
-#'   however many ties there are. With 90 papers uncited, 10 cited 10 times and 5 cited 20 times,
-#'   each paper cited 10 times counts 0.55 (their example).
+#'   shared fractionally (Waltman & Schreiber, 2013): the part of its places
+#'   that lies in the last `n x / 100` places of the set. The shares of a set
+#'   therefore sum to 10% of its papers (exactly in real arithmetic), however
+#'   many ties there are. With 90 papers uncited, 10 cited 10 times and 5
+#'   cited 20 times, each paper cited 10 times counts 0.55 (their example).
 #' * `class`: `"poorly"` below `b1`, `"fairly"` at or above `b1`,
 #'   `"remarkably"` at or above `b2` and `"outstandingly"` at or above `b3`,
 #'   where `b1` is the mean of the set, `b2` the mean of the papers at or
 #'   above `b1` and `b3` the mean of those at or above `b2` (Glänzel &
-#'   Schubert 1988; Glänzel, Thijs & Debackere 2014): each truncation keeps
+#'   Schubert, 1988; Glänzel, Thijs & Debackere, 2014): each truncation keeps
 #'   the papers at or above the last mean. The scores are not for comparing
 #'   fields. A class can be empty in a set with spread: counts 0, 2 and 4
 #'   give `b1 = 2`, `b2 = 3` and `b3 = 4`, so no paper is `"remarkably"`;
-#'   counts 0 and 4 give `b2 = b3 = 4`, two thresholds that coincide. A set in
-#'   which every paper has the same count (no paper cited, or a set of one
-#'   paper) has no classes (`NA`): `b1 = b2 = b3` and every paper would be
-#'   in the top class. Leaving such a set unclassed is the package's rule,
-#'   not one of the sources.
+#'   counts 0 and 4 give `b2 = b3 = 4`, two thresholds that coincide. A set
+#'   in which every paper has the same count (no paper cited, or a set of one
+#'   paper) has no classes (`NA`): `b1 = b2 = b3` and every paper would be in
+#'   the top class. Leaving such a set unclassed is the package's rule, not
+#'   one of the sources.
 #'
 #' A unit's `pp_top_10` is the mean of its papers' `top_10` in percent: a
 #' corpus-relative analogue of the PP(top 10%) of the Leiden Ranking
-#' (Waltman et al. 2012). It shares the indicator's structure (the mean of
+#' (Waltman et al., 2012). It shares the indicator's structure (the mean of
 #' fractional top 10% shares) but not its data: the Leiden reference sets
 #' are a field, a year and a document type over the whole Web of Science,
 #' with author self-citations left out, letters weighted one quarter, and
 #' full or fractional counting of institutions; here the sets are those of
 #' `by` within the corpus, the counts are those of the data, and each paper
-#' counts whole for its unit. A union of whole reference sets has 10 (and
-#' 1, and a mean percentile of 50) in real arithmetic; for any other unit
-#' these are a benchmark, not an expectation. A unit that is also in `by`
-#' is such a union, so its values are fixed by construction, and a classed
-#' warning says so. Since every set has one year, `unit = "year"` always
-#' gives these values; only `percent_outstandingly` differs.
+#' counts whole for its unit. A union of whole reference sets has 10 (and 1,
+#' and a mean percentile of 50) in real arithmetic; for any other unit these
+#' are a benchmark, not an expectation. A unit that is also in `by` is such
+#' a union, so its values are fixed by construction, and a classed warning
+#' says so. Since every set has one year, `unit = "year"` always gives these
+#' values; only `percent_outstandingly` differs.
 #'
 #' The citations are those of the data (`cited_by_count`, counted to the
 #' date of the export), so papers of one year have had the same time to be
-#' cited; a set of one export is its own reference: a paper is placed
-#' among the papers of the corpus, not of all science. Conference papers
-#' and journal articles are cited at different rates, hence the default
-#' sets of year and type. A year must be a whole number (an infinite or
-#' fractional year is refused). A paper without a count or a year is left
-#' out and counted; counts are checked (zero or more, finite) on the
-#' papers with a year. Papers without a type (or a journal, when `by`
-#' holds it) form a set of their own in each year, and are counted; an
-#' empty or blank type or journal counts as missing, and a missing value
-#' never merges with a written one (a type written `"NA"` is a type).
-#' Journals whose names differ only by capitals are one journal, shown in
-#' their most used spelling, as [frequencies()] counts them.
+#' cited; a set of one export is its own reference: a paper is placed among
+#' the papers of the corpus, not of all science. Conference papers and
+#' journal articles are cited at different rates, hence the default sets of
+#' year and type. A year must be a whole number (an infinite or fractional
+#' year is refused). A paper without a count or a year is left out and
+#' counted in a message; counts are checked (zero or more, finite) on the
+#' papers with a year. Papers without a type (or a journal, when `by` holds
+#' it) form a set of their own in each year, and are counted; an empty or
+#' blank type or journal counts as missing, and a missing value never merges
+#' with a written one (a type written `"NA"` is a type). Journals whose names
+#' differ only by capitals are one journal, shown in their most used
+#' spelling, as [frequencies()] counts them.
 #'
-#' Which sets and units: the default `by` falls back to the year alone
-#' when the data has no type, with a message; a `by` that names `"type"`
-#' otherwise needs the column. Likewise the default `unit` falls back to
-#' the year when the data has no journal, while `unit = "journal"` written
-#' out needs the column. A journal column with no value gives a `units`
-#' table without rows. `type` is a column of `x$papers` only when `by`
+#' Which sets and units: the default `by` falls back to the year alone when
+#' the data has no type, with a message; a `by` that names `"type"`
+#' otherwise needs the column. Likewise the default `unit` falls back to the
+#' year when the data has no journal, while `unit = "journal"` written out
+#' needs the column. A journal column with no value gives a `units` table
+#' without rows. `type` is a column of the `papers` table only when `by`
 #' holds it.
 #'
 #' @inheritParams frequencies
 #' @param by The columns that make a reference set: `"year"` and `"type"`
-#'   (default, when the data has `type`), or with `"journal"`. Must hold
-#'   `"year"`.
-#' @param unit The column whose values are summed up in `x$units`:
-#'   `"journal"` (default), `"year"` or `"type"`. A unit in `by` gives the
-#'   expected values only (see Details).
+#'   (default; the year alone when the data has no `type`, with a message),
+#'   optionally with `"journal"`. Must hold `"year"`; each name at most
+#'   once.
+#' @param unit The column whose values are summed up in the `units` table:
+#'   `"journal"` (default; the year when the data has no journal, with a
+#'   message), `"year"` or `"type"`. A unit that is also in `by` gives the
+#'   expected values only (see Details) and warns.
 #' @param id The column that identifies the papers, shown as `paper`.
 #'   Default `NULL`: the column `id` when the data has one, else `SR` (a
 #'   bibliometrix data frame), else the row number in `data` (as text; the
 #'   number of the row before `span`, so it points back into `data`). The
-#'   identifiers are read as text, and must be present and differ from
-#'   paper to paper among the papers within `span` (papers without a count
-#'   or a year included).
-#' @param min_papers The fewest papers a unit needs to be in `x$units`, a
-#'   whole number. Default 1 (every unit). A share of a few papers says
-#'   little; the units left out are counted in a message. The Leiden
-#'   Ranking 2011/2012 itself kept universities with many publications (the
-#'   500 largest), which is not a rule for venues of a topic corpus.
+#'   identifiers are read as text, and must be present and differ from paper
+#'   to paper among the papers within `span` (papers without a count or a
+#'   year included).
+#' @param min_papers The fewest papers a unit needs to be in the `units`
+#'   table, one whole number. Default 1 (every unit). A share of a few
+#'   papers says little; the units left out are counted in a message. The
+#'   Leiden Ranking 2011/2012 itself kept universities with many
+#'   publications (the 500 largest), which is not a rule for venues of a
+#'   topic corpus.
 #'
-#' @return A `scientometrics_result`, a list of three data frames.
+#' @return A `scientometrics_result` with three tables, each read with
+#'   [get_results()]:
 #'
-#'   `x$papers`, one row per paper with a count and a year, in the order of
-#'   the data: `paper` (its identifier, see `id`), `year`, `type` (when `by`
-#'   holds it), `journal` (`NA` when the data has none), `citations`,
-#'   `set_size` (papers in its reference set), `percentile` (0-100, see
-#'   Details), `top_10` and `top_1` (its share in the top 10% or 1% of its
-#'   set, 0-1) and `class` (a factor of `"poorly"`, `"fairly"`,
-#'   `"remarkably"`, `"outstandingly"`; `NA` in a set without classes).
-#'
-#'   `x$sets`, one row per reference set, sorted by the `by` columns in the
-#'   order of `by`: the `by` columns, `papers`, `mean_citations`, the characteristic scores
-#'   `b1`, `b2`, `b3`, and the percent of its papers in each class
-#'   (`percent_poorly`, `percent_fairly`, `percent_remarkably`,
-#'   `percent_outstandingly`; `NA` when the set has no classes).
-#'
-#'   `x$units`, one row per value of `unit` with at least `min_papers`
-#'   papers, most papers first: the unit (a column named `journal`, `year`
-#'   or `type`), `papers`, `mean_percentile`, `pp_top_10` and `pp_top_1`
-#'   (percent of its papers in the top 10% or 1%, ties shared; expected 10
-#'   and 1) and `percent_outstandingly` (percent of its papers with a class
-#'   that are `"outstandingly"`; `NA` when none has a class).
+#'   * `get_results(x, "papers")` (the main table): one row per paper with a
+#'     count and a year, in the order of the data. `paper` (its identifier,
+#'     see `id`), `year`, `type` (when `by` holds it), `journal` (`NA` when
+#'     the data has none), `citations`, `set_size` (papers in its reference
+#'     set), `percentile` (0 to 100, see Details), `top_10` and `top_1` (its
+#'     share in the top 10% or 1% of its set, 0 to 1) and `class` (a factor
+#'     of `"poorly"`, `"fairly"`, `"remarkably"`, `"outstandingly"`; `NA` in
+#'     a set without classes).
+#'   * `get_results(x, "sets")`: one row per reference set, sorted by the
+#'     `by` columns in the order of `by`. The `by` columns, `papers`,
+#'     `mean_citations`, the characteristic scores `b1`, `b2`, `b3`, and the
+#'     percent of its papers in each class (`percent_poorly`,
+#'     `percent_fairly`, `percent_remarkably`, `percent_outstandingly`; `NA`
+#'     when the set has no classes).
+#'   * `get_results(x, "units")`: one row per value of `unit` with at least
+#'     `min_papers` papers, most papers first. The unit (a column named
+#'     `journal`, `year` or `type`), `papers`, `mean_percentile`, `pp_top_10`
+#'     and `pp_top_1` (percent of its papers in the top 10% or 1%, ties
+#'     shared; expected 10 and 1) and `percent_outstandingly` (percent of its
+#'     papers with a class that are `"outstandingly"`; `NA` when none has a
+#'     class).
 #'
 #'   `plot(x)` draws `pp_top_10` of the 25 units with most papers against
 #'   the expected 10%.
 #'
-#' @section Errors and warnings:
-#' Raises `scientometrics_bad_input` for a bad `by`, `unit`, `id` or
-#' `min_papers`, when the data has no citation counts or years (or no
-#' column asked for by `by` or a written-out `unit`), no paper has both, a
-#' year is infinite or fractional, or a count is negative or infinite. Warns with
-#' `scientometrics_units_are_sets` when `unit` is in `by`.
+#'   Raises `scientometrics_bad_input` for a bad `by`, `unit`, `id` or
+#'   `min_papers`; when the data has no citation counts or years (or no
+#'   column asked for by `by` or a written-out `unit`); when no paper has
+#'   both; when a year is infinite or fractional; or when a count is negative
+#'   or infinite. Warns with `scientometrics_units_are_sets` when `unit` is
+#'   in `by`.
 #'
 #' @references
 #' Bornmann, L., Leydesdorff, L., & Mutz, R. (2013). The use of percentiles
@@ -231,9 +239,9 @@
 #' research assessment. *Scientometrics*, 101(2), 939-952.
 #' \doi{10.1007/s11192-014-1247-1}
 #'
-#' Hazen, A. (1914). Storage to be provided in impounding
-#' municipal water supply. *Transactions of the American Society of Civil
-#' Engineers*, 77, 1539-1640. \doi{10.1061/TACEAT.0002563}
+#' Hazen, A. (1914). Storage to be provided in impounding municipal water
+#' supply. *Transactions of the American Society of Civil Engineers*, 77,
+#' 1539-1640. \doi{10.1061/TACEAT.0002563}
 #'
 #' Hyndman, R. J., & Fan, Y. (1996). Sample quantiles in statistical
 #' packages. *The American Statistician*, 50(4), 361-365.
@@ -266,10 +274,13 @@
 #'   cited_by_count = c(rep(0, 90), rep(10, 10), rep(20, 5))
 #' )
 #' shares <- citation_percentiles(papers)
-#' shares$units
-#' shares$sets
-#' subset(shares$papers, citations > 0)
-#' @seealso [normalized_citations()]
+#' get_results(shares, "units")
+#' get_results(shares, "sets")
+#' # Each paper cited 10 times holds 0.55 of a place in the top 10%.
+#' each_paper <- get_results(shares, "papers")
+#' subset(each_paper, citations > 0)
+#' @seealso [normalized_citations()] for citations over the mean of the
+#'   year; [get_results()] for the tables.
 #' @section Status:
 #' **Experimental.** Under review: its arguments, columns and results may
 #'   change without notice. Do not rely on it in published work yet.

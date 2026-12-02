@@ -2,18 +2,47 @@
 % Please edit documentation in R/keyword_review.R
 \name{summary.saqr_review}
 \alias{summary.saqr_review}
-\title{Count the decisions in a keyword review}
+\title{Count the decisions of a keyword review}
 \usage{
 \method{summary}{saqr_review}(object, ...)
 }
 \arguments{
 \item{object}{A \code{\link[=review_report]{review_report()}} result.}
 
-\item{...}{Ignored.}
+\item{...}{Not used.}
 }
 \value{
-A data frame; see \code{\link[=review_report]{review_report()}}.
+A \code{data.frame} with two rows, \code{pairs} = \code{"blind"} (the pairs shown
+without the AI's answer: the unbiased measure of the AI) and \code{"all"}, and
+the columns \code{total} (the pairs), \code{accept}, \code{reject} and \code{check} (the
+final decisions), \code{ai_agreed} and \code{ai_disagreed} (over the pairs the
+person decided and the AI judged \code{same} or \code{different}), \code{agreement}
+(\code{ai_agreed} over the two, rounded to three decimals) and \code{ci_low} and
+\code{ci_high} (its 95\% Wilson interval). \code{agreement} and its interval are
+\code{NA} when no pair counts.
 }
 \description{
-Count the decisions in a keyword review
+\code{summary()} on a \code{\link[=review_report]{review_report()}} result counts the final decisions, and
+how often the AI agreed with the person, on the blind pairs and on all
+pairs. \code{\link[=review_report]{review_report()}} gives the formula of the agreement and its
+interval.
+}
+\examples{
+papers <- as_tidy(data.frame(
+  title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
+  keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
+               "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
+  year = 2021:2023
+))
+merges <- suggest_merges(papers, meaning = FALSE)
+sheet <- tempfile(fileext = ".csv")
+review_sheet(merges, sheet)
+pairs <- utils::read.csv(sheet)
+answered <- transform(pairs, decision_2 = c("accept", "reject", "check"))
+utils::write.csv(answered, sheet, row.names = FALSE, na = "")
+report <- review_report(sheet)
+summary(report)
+}
+\seealso{
+\code{\link[=review_report]{review_report()}}
 }

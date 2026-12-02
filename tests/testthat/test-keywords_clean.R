@@ -552,3 +552,26 @@ test_that("key pairs link each keyword to the one in most papers sharing its key
                    data.frame(a = c(1L, 1L), b = c(2L, 3L), source = c("initials", "initials")))
   expect_identical(.kw_jaccard(.kw_trigrams(c("ABCD", "ABCE")), 1L, 2L), 1 / 3)
 })
+
+test_that("keywords_merge() applies a sheet of the earlier format to tidy data, in any order", {
+  talk <- as_tidy(data.frame(
+    title = c("Chatbots in class", "Bots that talk", "Fairness at work"),
+    keywords = c("CHATBOT; NATURAL LANGUAGE PROCESSING", "CHAT-BOTS; NLP", "INTERPERSONAL JUSTICE; NLP"),
+    year = 2020:2022, stringsAsFactors = FALSE))
+  checked <- data.frame(keyword = c("NLP", "CHAT-BOTS"), keyword_backup = c("NLP", "CHAT-BOTS"),
+                        name = c("NATURAL LANGUAGE PROCESSING", "CHATBOT"), merge = c("yes", "no"))
+  expect_message(merged <- keywords_merge(talk, decisions = checked), "1 keyword\\(s\\) marked yes merged")
+  # Hand-read: NLP (yes) becomes its long form in papers 2 and 3; CHAT-BOTS (no) keeps its spelling.
+  expect_identical(merged$keywords, c("CHATBOT; NATURAL LANGUAGE PROCESSING", "CHAT-BOTS; NATURAL LANGUAGE PROCESSING",
+                                      "INTERPERSONAL JUSTICE; NATURAL LANGUAGE PROCESSING"))
+  expect_identical(merged$keywords_original, talk$keywords)
+  both <- suppressMessages(keywords_merge(talk, decisions = transform(checked, merge = "yes")))
+  expect_identical(both$keywords[2], "CHATBOT; NATURAL LANGUAGE PROCESSING")
+  # Invariants: neither the order of the papers nor the order of the rows of the sheet changes anything.
+  expect_identical(suppressMessages(keywords_merge(talk[3:1, ], decisions = checked))$keywords, rev(merged$keywords))
+  expect_identical(suppressMessages(keywords_merge(talk, decisions = checked[2:1, ]))$keywords, merged$keywords)
+  expect_named(suppressMessages(keywords_merge(talk, decisions = checked, output = "minimal")),
+               c("id", "title", "keywords", "year"))
+  expect_error(keywords_merge(talk, decisions = transform(checked, merge = "maybe")), class = "scientometrics_bad_input")
+  expect_error(keywords_merge(talk, decisions = checked["keyword"]), class = "scientometrics_bad_input")
+})

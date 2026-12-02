@@ -217,121 +217,141 @@
   stacked
 }
 
-#' Read the gender of the authors from their given names
+#' Assign a gender to each author from the given name
 #'
 #' @description
-#' Assigns a gender to each author from the given name and adds it to the
-#' bibliography as `gender`, one entry per author in the order of the
-#' authors, as [extract_countries()] adds `country`. The verbs about
-#' authors then take `gender = "female"`, `"male"` or `"compared"`, and
-#' [author_gender()] gives the share of women.
+#' `infer_gender()` assigns a gender to each author from the given name and
+#' adds it to the bibliography as `gender`, one entry per author in the
+#' order of the authors, as [extract_countries()] adds `country`. The verbs
+#' about authors then take `gender = "female"`, `"male"` or `"compared"`,
+#' [author_gender()] gives the share of women and [gender_homophily()]
+#' whether men and women write with their own gender. With
+#' `output = "authors"` it gives one row per author instead, to check the
+#' assignment and correct it.
 #'
 #' @details
 #' **What is measured.** A given name is looked up and assigned the gender
-#' it is usually registered with. That is an ascription by name on a
-#' binary: it says nothing about how a person identifies, it is wrong for
-#' some people, and it is wrong more often for names from East and South
-#' Asia than for European ones (Santamaria and Mihaljevic, 2018). The
-#' authors left unassigned are not a random part of the field, so the
-#' share of women is a share among the assigned. Read it with
-#' `percent_assigned` beside it, over many authors, and not for one person.
+#' it is usually registered with. That is an ascription by name on a binary:
+#' it says nothing about how a person identifies, it is wrong for some
+#' people, and it is wrong more often for names from East and South Asia
+#' than for European ones (Santamaria & Mihaljevic, 2018). The authors left
+#' unassigned are not a random part of the field, so the share of women is
+#' a share among the assigned. Read it with the share assigned beside it,
+#' over many authors, and not for one person.
 #'
-#' **How a name is assigned.** `method` names the sources, in order; each
-#' is asked only about the authors the earlier ones left unassigned.
+#' **How a name is assigned.** The given name is read from the name as it is
+#' written (after the comma in `Family, Given`); its first word is looked
+#' up. An author with only initials is never assigned. `method` names the
+#' sources, in order; each is asked only about the authors the earlier ones
+#' left unassigned.
 #'
 #' * `"names"` (default) looks the first given name up in the records of the
-#'   United States Social Security Administration, 1932 to 2012, through
-#'   the gender package: the gender the name was registered with more
-#'   often, and the share of the registrations that had it. It is a list
-#'   of names given in one country.
+#'   United States Social Security Administration, 1932 to 2012, through the
+#'   gender package and its data package genderdata, both read on the
+#'   computer: nothing is sent. It gives the gender the name was registered
+#'   with more often, and the share of the registrations that had it. It is
+#'   a list of names given in one country.
 #' * `"ai"` asks a language model, which is given the whole name so that it
 #'   can judge where the name comes from, and answers female, male or
-#'   unknown with a confidence. This is the less settled method: published
-#'   comparisons find it about as accurate as the commercial name services
-#'   and no better on East Asian names, and its confidence is not a
-#'   measured probability. The names of the authors are sent to the server
-#'   of the model; an interactive session asks first. Answers are kept in
-#'   the cache of the package by model and name and not asked for again.
-#'   `model`, `provider`, `key` and `url` are those of [ask_ai()]; see
-#'   [set_key()].
+#'   unknown with a confidence. This is the less settled method: its
+#'   confidence is not a measured probability. The names of the authors are
+#'   sent to the server of the model; an interactive session asks first.
+#'   Answers are kept in the cache of the package by model and name and not
+#'   asked for again. `model`, `provider`, `key` and `url` are those of
+#'   [ask_ai()]; see [set_key()].
 #'
-#' An author is assigned only at `threshold` or above: 0.95 by default, the
-#' strictest of the values in use (West and colleagues, 2013; Holman and
-#' colleagues, 2018); 0.70 and 0.90 are also used and there is no agreed
-#' value, so the result should be checked under another. An author with
-#' only initials is never assigned. `known` overrules everything: a table
-#' of authors whose gender you have settled yourself.
+#' An author is assigned only when the probability (the share of the
+#' registrations, or the model's confidence) is `threshold` or above: 0.95
+#' by default, the rule of West et al. (2013) and of Holman, Stuart-Fox and
+#' Hauser (2018). Lower values, down to 0.70, are also used and there is no
+#' agreed one, so the result should be checked under another. `known`
+#' overrules everything: a table
+#' of authors whose gender you have settled yourself, who are then not
+#' looked up and not sent to a model. A message gives the authors and the
+#' authorships assigned, and why the others are not.
 #'
 #' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
-#'   data frame.
-#' @param sep The separator of the authors. Default `";"`. `gender` is
-#'   written with it, so it must not occur inside a gender label
-#'   (`"female"`, `"male"`, `"unassigned"`; a separator such as `"a"` is
-#'   refused), nor inside an author's name, which it would split.
-#' @param method The sources of the assignment, in order: `"names"`,
-#'   `"ai"`, or both. Default `"names"`. `NULL` uses `known` alone.
-#' @param threshold The least probability at which an author is assigned.
-#'   Default 0.95.
+#'   data frame, one row per paper, with authors.
+#' @param method The sources of the assignment, in the order they are
+#'   asked: `"names"`, `"ai"`, or both (`c("names", "ai")`). Default
+#'   `"names"`. `NULL` uses `known` alone.
+#' @param threshold The least probability at which an author is assigned, a
+#'   number above 0.5 and at most 1. Default 0.95.
 #' @param known A data frame with the columns `author` and `gender`
-#'   (`"female"` or `"male"`): the authors whose gender you have settled.
-#'   Default `NULL`.
-#' @param model,provider,key,url For `method = "ai"`: the model, and where
-#'   it is reached, as in [ask_ai()].
-#' @param cache Keep the answers of the model, and read those kept before?
-#'   Default `TRUE`.
+#'   (`"female"` or `"male"`; an empty gender is ignored): the authors whose
+#'   gender you have settled, each named once. Names are matched without
+#'   regard to capitals or spacing. Default `NULL`.
+#' @param model,provider,key,url For `method = "ai"`: the model, and where it
+#'   is reached, as in [ask_ai()]. Default `NULL` each.
+#' @param cache For `method = "ai"`: keep the answers of the model, and read
+#'   those kept before? `TRUE` (default) or `FALSE`.
 #' @param output `"data"` (default): the bibliography with `gender` added.
-#'   `"authors"`: one row per author, to check the assignment and to
-#'   correct it through `known`.
+#'   `"authors"`: one row per author.
+#' @param sep The separator of the authors. Default `";"`. `gender` is
+#'   written with it (with the default, as `"; "`), so it must not occur
+#'   inside a gender label (`"female"`, `"male"`, `"unassigned"`; a separator
+#'   such as `"a"` is refused), nor inside an author's name, which it would
+#'   split.
 #'
-#' @return The bibliography with `gender` added (replaced if present):
-#'   `"female"`, `"male"` or `"unassigned"` for each author, separated as
-#'   the authors are (by `sep`; with the default `";"`, as `"; "`), so the
-#'   verbs given the same `sep` read one gender per author. With `output = "authors"`, a data frame with one row
-#'   per author: `author`, `papers`, `given`, `gender`, `probability`,
-#'   `source` (`"names"`, `"ai"` or `"known"`) and, for an author left
-#'   unassigned, `reason`. A message gives the coverage.
+#' @return With `output = "data"`, the bibliography as [as_tidy()] gives it,
+#'   with `gender` added (replaced if present): `"female"`, `"male"` or
+#'   `"unassigned"` for each author, in the order of the authors and
+#'   separated as they are, so the verbs given the same `sep` read one gender
+#'   per author. A paper without authors has no `gender`.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data`, `method`,
-#' `threshold`, `known`, `cache`, `output` or `sep`; `scientometrics_missing_package`
-#' without the gender and genderdata packages (`"names"`) or httr2 and
-#' jsonlite (`"ai"`); `scientometrics_no_key` when the model needs a key
-#' and none is found. Warns `scientometrics_ai_failed` when a request
-#' fails; the names not answered stay unassigned.
+#'   With `output = "authors"`, a data frame with one row per author, most
+#'   papers first: `author`, `papers`, `given` (the name looked up),
+#'   `gender` (`NA` when not assigned), `probability`, `source` (`"names"`,
+#'   `"ai"` or `"known"`) and `reason`, why an author is left unassigned
+#'   (`"initials only"`, `"not in the name list"`, `"below the threshold"`,
+#'   `"not assigned by the model"` or `"not looked up"`).
+#'
+#'   Raises `scientometrics_bad_input` when `data` has no authors or no
+#'   paper has one, when `method`, `threshold`, `known`, `cache` or `sep` is
+#'   not as described, and when `method` is `NULL` without `known`;
+#'   `scientometrics_missing_package` without the gender and genderdata
+#'   packages (`"names"`) or httr2 and jsonlite (`"ai"`);
+#'   `scientometrics_no_key` when the model needs a key and none is found.
+#'   Warns with `scientometrics_ai_failed` when a request to the model
+#'   fails; the names not answered stay unassigned.
 #'
 #' @references
 #' Holman, L., Stuart-Fox, D., & Hauser, C. E. (2018). The gender gap in
-#' science: How long until women are equally represented? *PLOS Biology*,
-#' 16(4), e2004956. \doi{10.1371/journal.pbio.2004956}
-#'
-#' Lariviere, V., Ni, C., Gingras, Y., Cronin, B., & Sugimoto, C. R. (2013).
-#' Bibliometrics: Global gender disparities in science. *Nature*, 504,
-#' 211-213. \doi{10.1038/504211a}
+#' science: How long until women are equally represented? *PLoS Biology,
+#' 16*(4), e2004956. \doi{10.1371/journal.pbio.2004956}
 #'
 #' Santamaria, L., & Mihaljevic, H. (2018). Comparison and benchmark of
-#' name-to-gender inference services. *PeerJ Computer Science*, 4, e156.
+#' name-to-gender inference services. *PeerJ Computer Science, 4*, e156.
 #' \doi{10.7717/peerj-cs.156}
 #'
 #' West, J. D., Jacquet, J., King, M. M., Correll, S. J., & Bergstrom, C. T.
-#' (2013). The role of gender in scholarly authorship. *PLOS ONE*, 8(7),
+#' (2013). The role of gender in scholarly authorship. *PLoS ONE, 8*(7),
 #' e66212. \doi{10.1371/journal.pone.0066212}
+#'
+#' @seealso [author_gender()] for the share of women, [gender_homophily()],
+#'   [author_positions()], [author_turnover()], [author_joiners()] and
+#'   [author_survival()] for the comparison by gender; [set_key()].
 #'
 #' @examples
 #' papers <- data.frame(
-#'   AU = c("Maria Silva; John Smith", "John Smith", "Anna Berg; Maria Silva; J. Doe"),
+#'   AU = c("Silva, Maria; Smith, John", "Smith, John", "Berg, Anna; Silva, Maria; Doe, J."),
 #'   PY = c(2020, 2021, 2022)
 #' )
-#' settled <- data.frame(author = c("Maria Silva", "John Smith", "Anna Berg"),
+#' settled <- data.frame(author = c("Silva, Maria", "Smith, John", "Berg, Anna"),
 #'                       gender = c("female", "male", "female"))
-#' papers <- infer_gender(papers, method = NULL, known = settled)
-#' papers$gender
-#' author_positions(papers, gender = "compared")$gender
+#' with_gender <- infer_gender(papers, method = NULL, known = settled)
+#' subset(with_gender, select = c(authors, gender))
+#' positions <- author_positions(with_gender, gender = "compared")
+#' get_results(positions, "gender")
+#' # The name list is read on the computer; it needs gender and genderdata.
+#' if (requireNamespace("gender", quietly = TRUE) &&
+#'     requireNamespace("genderdata", quietly = TRUE)) {
+#'   infer_gender(papers, output = "authors")
+#' }
 #' \dontrun{
-#' papers <- infer_gender(papers)
-#' infer_gender(papers, output = "authors")
+#' # Names the list leaves open go to a model, which sees the whole name.
 #' infer_gender(papers, method = c("names", "ai"), model = "gpt-5-mini")
 #' }
-#' @seealso [author_gender()], [extract_countries()], [set_key()]
 #' @export
 infer_gender <- function(data, method = "names", threshold = 0.95, known = NULL, model = NULL, provider = NULL,
                            key = NULL, url = NULL, cache = TRUE, output = c("data", "authors"), sep = ";") {
@@ -418,56 +438,79 @@ infer_gender <- function(data, method = "names", threshold = 0.95, known = NULL,
   papers
 }
 
-#' The share of women among the authorships
+#' Count the women among the authorships, by place on the byline and by year
 #'
 #' @description
-#' The share of women among the authorships of a bibliography whose authors
-#' have a gender ([infer_gender()] adds it): over all, among first, last,
-#' middle and sole authors, and by year. The authorships left unassigned
-#' are counted beside every share.
+#' `author_gender()` gives the share of women among the authorships of a
+#' bibliography whose authors have a gender ([infer_gender()] adds it): over
+#' all, among first, last, middle and sole authors, and by year. The
+#' authorships left unassigned are counted beside every share. It answers
+#' how many of a field's authors are women, and whether women lead its
+#' papers as often as they write them.
 #'
 #' @details
-#' `percent_women` is the women among the assigned authorships. First, last
-#' and middle authors are read on papers with two authors or more, sole
-#' authors apart. `percent_women_fractional`, for all authorships, gives
-#' each paper the same weight: each assigned authorship counts `1/m` on a
-#' paper with `m` assigned authors (Lariviere and colleagues, 2013).
+#' An authorship is a name on a byline: an author of three papers counts
+#' three times. `percent_women` is the women among the assigned authorships,
+#' and `percent_assigned` the assigned among all. First, last and middle
+#' authors are read on papers with two authors or more, sole authors apart.
+#' `percent_women_fractional`, for all authorships, gives each paper the
+#' same weight: each assigned authorship counts `1/m` on a paper with `m`
+#' assigned authors, so it is the mean over the papers with an assigned
+#' author of the share of women among them (Lariviere et al., 2013).
 #'
 #' The authors left unassigned are not a random part of the field, so the
 #' share of women is a share among the assigned: read it with
-#' `percent_assigned` beside it. See [infer_gender()] for what a gender
-#' read from a name is and is not.
+#' `percent_assigned` beside it. See [infer_gender()] for what a gender read
+#' from a name is and is not.
 #'
 #' @inheritParams frequencies
+#' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
+#'   data frame, one row per paper, with authors (`AU`) and the `gender`
+#'   column that [infer_gender()] adds. With a year (`PY`), the shares are
+#'   also given by year.
 #'
-#' @return A `scientometrics_result`, a list of data frames. `positions`: one
-#'   row per place on the byline (`all`, `first`, `last`, `middle`, `sole`)
-#'   with `position`, `authorships`, `assigned`, `percent_assigned`, `women`,
-#'   `men`, `percent_women` and `percent_women_fractional` (for `all`).
-#'   `years`: the same counts by year. `authors`: one row per author with
-#'   `author`, `papers` and `gender`.
+#' @return A `scientometrics_result` of kind `"gender"`, a list of data
+#'   frames.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data` or `sep`, and when the
-#' data has no `gender`.
+#'   `get_results(x, "positions")`, one row per place on the byline (`all`,
+#'   `first`, `last`, `middle`, `sole`): `position`, `authorships`,
+#'   `assigned`, `percent_assigned`, `women`, `men`, `percent_women` (`NA`
+#'   when none is assigned) and `percent_women_fractional` (for `all` only).
+#'
+#'   `get_results(x, "years")`, one row per year: `year` and the same counts
+#'   as the positions, over all the authorships of the year (no fractional
+#'   share). The table is absent when the data has no year.
+#'
+#'   `get_results(x, "authors")`, one row per author, most papers first:
+#'   `author`, `papers` and `gender` (`"female"`, `"male"` or
+#'   `"unassigned"`). `plot(x)` draws the share of women by place.
+#'
+#'   Raises `scientometrics_bad_input` when `data` is not a data frame of
+#'   papers, has no authors or no `gender`, when no paper has an author, and
+#'   when `sep` is not as described or occurs inside a gender label.
 #'
 #' @references
 #' Lariviere, V., Ni, C., Gingras, Y., Cronin, B., & Sugimoto, C. R. (2013).
-#' Bibliometrics: Global gender disparities in science. *Nature*, 504,
+#' Bibliometrics: Global gender disparities in science. *Nature, 504*(7479),
 #' 211-213. \doi{10.1038/504211a}
+#'
+#' @seealso [infer_gender()] to add the genders, [gender_homophily()],
+#'   [author_status()], whose detailed indicators follow the share of women
+#'   year by year, and the `gender` argument of [author_positions()],
+#'   [author_turnover()], [author_joiners()] and [author_survival()].
 #'
 #' @examples
 #' papers <- data.frame(
-#'   authors = c("Maria Silva; John Smith", "John Smith", "Anna Berg; Maria Silva; J. Doe"),
-#'   year = c(2020, 2021, 2022)
+#'   AU = c("Maria Silva; John Smith", "John Smith", "Anna Berg; Maria Silva; J. Doe"),
+#'   PY = c(2020, 2021, 2022)
 #' )
 #' settled <- data.frame(author = c("Maria Silva", "John Smith", "Anna Berg"),
 #'                       gender = c("female", "male", "female"))
-#' papers <- infer_gender(papers, method = NULL, known = settled)
-#' women <- author_gender(papers)
-#' women$positions
-#' women$years
-#' @seealso [infer_gender()], [author_positions()], [author_survival()]
+#' with_gender <- infer_gender(papers, method = NULL, known = settled)
+#' women <- author_gender(with_gender)
+#' women
+#' get_results(women, "years")
+#' get_results(women, "authors")
 #' @export
 author_gender <- function(data, sep = ";", span = NULL) {
   data <- .bb_span(.bb_check(data), span)

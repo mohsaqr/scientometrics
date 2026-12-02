@@ -44,26 +44,33 @@
                  lens = "lens_csv", openalex = "openalex_csv", pubmed = "pubmed_medline", medline = "pubmed_medline",
                  crossref = "crossref_json", excel_wos = "wos_excel")
 
-#' The bibliographic exports read_data() reads
+#' List the bibliographic exports that can be read
 #'
 #' @description
-#' Lists every database and export format that [read_data()] reads, the
-#' name its `format` argument takes for it, and what the export says of the
-#' cited references. `read_data(format = "auto")` tells every one of these
-#' apart by itself.
+#' `read_formats()` lists every database and export format that
+#' [read_data()] reads, the name its `format` argument takes for it, and
+#' what the export holds of the cited references. It answers two questions
+#' before a search is exported: which export to choose, and whether the
+#' reference verbs will have references to work on.
+#' `read_data(format = "auto")` tells every one of these apart by itself,
+#' except `"generic"`, which is only read when asked for.
 #'
-#' @return A data frame, one row per format: `format` (the value of
-#'   `read_data(format =)`), `database`, `export` (the export as the
-#'   database names it) and `references` (`"text"`: references as text,
-#'   read by every reference verb; `"text, rewritten"`: references the
-#'   database gives as fields, written as text in the Web of Science form,
-#'   the export's own in `references_raw`; `"identifiers"`: the identifiers
-#'   of the cited works, which [match_references()] matches to the papers of
-#'   the data but which hold no year; `"none"`: the export has none;
-#'   `"as written"`: whatever the file holds).
+#' @return A base `data.frame`, one row per format: `format` (the
+#'   value of `read_data(format = )`), `database` (`"any"` for a format any
+#'   source writes), `export` (the export as the database names it) and
+#'   `references`: `"text"`, references as text, read by every reference
+#'   verb; `"text, rewritten"`, references the database gives as fields,
+#'   written as text in the Web of Science form, the export's own in
+#'   `references_raw`; `"identifiers"`, the identifiers of the cited works,
+#'   which [match_references()] matches to the papers of the data but which
+#'   hold no year; `"identifiers when exported"`, the same when the export
+#'   includes them; `"none"`, the export has none; `"as written"`, whatever
+#'   the file holds. Raises no error: it takes no argument.
 #'
 #' @examples
-#' read_formats()
+#' formats <- read_formats()
+#' formats
+#' subset(formats, database == "Scopus")
 #' @seealso [read_data()]
 #' @export
 read_formats <- function() .rd_formats
@@ -185,9 +192,6 @@ read_formats <- function() .rd_formats
                "keywords_plus", "addresses", "authors_with_addresses", "correspondence", "references",
                "cited_by_count", "open_access", "doi", "abstract", "volume", "issue", "page_start", "page_end", "pages")
 
-# Every reader ends here: a blank cell is NA, the year and the citation count are numbers (a year that is not a
-# number is kept as written in `year_raw` and counted), `authors` holds the full names, given names first,
-# without special characters, the file and the database are named, and one message says what was read.
 # The line a reader says about what it read: records, the years they span, the columns, and how many
 # carry references (the field most analyses need, and the one an export most often leaves out).
 .rd_summary <- function(papers, fields, what = "fields") {
@@ -199,6 +203,9 @@ read_formats <- function() .rd_formats
   sprintf("%s records%s, %d %s%s", format(nrow(papers), big.mark = ","), span, fields, what, with_references)
 }
 
+# Every reader ends here: a blank cell is NA, the year and the citation count are numbers (a year that is not a
+# number is kept as written in `year_raw` and counted), `authors` holds the full names, given names first,
+# without special characters, the file and the database are named, and one message says what was read.
 .rd_finish <- function(papers, file, database, fields, notes = character()) {
   papers[] <- lapply(papers, \(column) if (is.character(column)) .sc_blank_to_na(column) else column)
   have <- \(column) if (column %in% names(papers)) as.character(papers[[column]]) else rep(NA_character_, nrow(papers))

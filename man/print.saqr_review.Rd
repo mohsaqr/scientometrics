@@ -9,11 +9,30 @@
 \arguments{
 \item{x}{A \code{\link[=review_report]{review_report()}} result.}
 
-\item{...}{Ignored.}
+\item{...}{Not used.}
 }
 \value{
 \code{x}, invisibly.
 }
 \description{
-Print a keyword review report
+Prints the name of the checked sheet, the pairs accepted, rejected and
+still to check, the pairs the person decided and on how many of them the
+person overruled the AI, and, for the blind pairs, how often the AI agreed
+with the person, with the 95\% Wilson interval.
+}
+\examples{
+papers <- as_tidy(data.frame(
+  title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
+  keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
+               "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
+  year = 2021:2023
+))
+merges <- suggest_merges(papers, meaning = FALSE)
+sheet <- tempfile(fileext = ".csv")
+review_sheet(merges, sheet)
+report <- review_report(sheet)
+print(report)
+}
+\seealso{
+\code{\link[=summary.saqr_review]{summary.saqr_review()}} for the counts as a table.
 }

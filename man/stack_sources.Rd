@@ -2,56 +2,59 @@
 % Please edit documentation in R/sources.R
 \name{stack_sources}
 \alias{stack_sources}
-\title{Several exports in one bibliography}
+\title{Stack the exports of several databases or searches into one bibliography}
 \usage{
 stack_sources(...)
 }
 \arguments{
-\item{...}{Bibliographies: tidy (\code{\link[=as_tidy]{as_tidy()}}, \code{\link[=read_data]{read_data()}}), bibliometrix
-data frames, or results of a bibnets reader, preferably named.}
+\item{...}{Bibliographies, two or more: tidy (\code{\link[=as_tidy]{as_tidy()}},
+\code{\link[=read_data]{read_data()}}), bibliometrix data frames, or results of a bibnets
+reader, preferably named.}
 }
 \value{
 A base data frame, one row per record of every bibliography, in
-the order given: \code{id} (new), the fields of all the bibliographies, then
-\code{origin} (the name of the bibliography the record came from) and
-\code{origin_id} (its \code{id} there).
+the order given, so that it has as many rows as the bibliographies
+together: \code{id} (new, \code{P00001}, ...), the fields of all the
+bibliographies, then \code{origin} (the name of the bibliography the record
+came from) and \code{origin_id} (its \code{id} there).
+
+Raises \code{scientometrics_bad_input} when fewer than two bibliographies are
+given, one is not a data frame with rows, one cannot be named (no name
+and no single \code{database}), or two have the same name.
 }
 \description{
-Stacks the bibliographies of several databases, or of several searches,
-into one, and keeps where each record came from. Nothing is removed: the
-records that repeat across the exports are removed by
+\code{stack_sources()} stacks the bibliographies of several databases, or of
+several searches, into one, and keeps where each record came from. It is
+the first step of a study that searches more than one database. Nothing is
+removed: the records that repeat across the exports are removed next by
 \code{\link[=remove_duplicates]{remove_duplicates()}}, by rules it names.
 }
 \details{
 Each bibliography is named by its argument name (\code{stack_sources(scopus = a, wos = b)}), written into the column \code{origin}; an unnamed one is named by
-its \code{database} column when that holds one name. The record's \code{id} in its
-own bibliography is kept as \code{origin_id}, and every record is given a new
-\code{id} in the order of the arguments. A field that one export lacks is
-empty (\code{NA}) for its records; a message names those fields.
+its \code{database} (or \code{DB}) column when that holds one name. The record's
+\code{id} in its own bibliography is kept as \code{origin_id}, and every record is
+given a new \code{id} in the order of the arguments. A field that one export
+lacks is empty (\code{NA}) for its records; a message names those fields.
 
 A bibliography read by bibnets (list-columns) is first made tidy with
 \code{\link[=from_bibnets]{from_bibnets()}}; a bibliometrix data frame with \code{\link[=as_tidy]{as_tidy()}}.
 
 Each database writes authors and references in its own way. bibliometrix
-(\code{mergeDbSources()}) empties the cited references of a merged collection
-for that reason; here they are kept as written, and the message says
-that a reference, or an author, can then be written two ways across the
-sources. \code{\link[=clean_authors]{clean_authors()}} and \code{\link[=clean_references]{clean_references()}} can bring them
-together.
+(\code{mergeDbSources()}; Aria & Cuccurullo, 2017) empties the cited
+references of a merged collection for that reason; here they are kept as
+written, and the message says that a reference, or an author, can then be
+written two ways across the sources. \code{\link[=clean_authors]{clean_authors()}} and
+\code{\link[=clean_references]{clean_references()}} can bring them together.
 }
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} when fewer than two bibliographies are
-given, one is not a data frame with rows, one cannot be named (no name and
-no single \code{database}), or two have the same name.
-}
-
 \examples{
 scopus <- as_tidy(data.frame(title = c("A study", "Another"), year = c(2020, 2021),
                              doi = c("10.1/a", NA), authors = c("Ann Lee", "Bo Kim")))
 wos <- as_tidy(data.frame(title = c("A STUDY", "Third"), year = c(2020, 2022),
                           doi = c("10.1/A", "10.1/c"), authors = c("A LEE", "C PARK")))
-stack_sources(scopus = scopus, wos = wos)
+stacked <- stack_sources(scopus = scopus, wos = wos)
+stacked
+# The record of both databases is removed next, by a named rule.
+remove_duplicates(stacked)
 }
 \references{
 Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
@@ -59,5 +62,6 @@ comprehensive science mapping analysis. \emph{Journal of Informetrics}, 11(4),
 959-975. \doi{10.1016/j.joi.2017.08.007}
 }
 \seealso{
-\code{\link[=remove_duplicates]{remove_duplicates()}}, \code{\link[=from_bibnets]{from_bibnets()}}, \code{\link[=read_data]{read_data()}}
+\code{\link[=remove_duplicates]{remove_duplicates()}}, the next step; \code{\link[=from_bibnets]{from_bibnets()}},
+\code{\link[=read_data]{read_data()}}.
 }

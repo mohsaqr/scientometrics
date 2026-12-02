@@ -2,7 +2,8 @@
 % Please edit documentation in R/citations.R
 \name{cited_references}
 \alias{cited_references}
-\title{The most cited references and the most cited authors of references}
+\title{Count the most cited works, cited authors or cited sources in the reference
+lists}
 \usage{
 cited_references(
   data,
@@ -15,19 +16,22 @@ cited_references(
 )
 }
 \arguments{
-\item{data}{A bibliometrix data frame, one row per paper.}
+\item{data}{A data frame of papers, one row per paper, with the cited
+references in a column \code{references} (tidy data) or \code{CR} (a bibliometrix
+data frame).}
 
-\item{field}{\code{"article"} (default): the cited works. \code{"author"}: the
-authors of the cited works. \code{"source"}: the sources the cited works
-appeared in (journals, mostly).}
+\item{field}{What is counted. \code{"article"} (default): the cited works.
+\code{"author"}: the authors of the cited works. \code{"source"}: the sources the
+cited works appeared in (journals, mostly).}
 
-\item{n}{How many rows to return, most cited first. Default 20; \code{Inf} for
-all.}
+\item{n}{How many rows to return, most cited first: one whole number, 1
+or more. Default 20; \code{Inf} for all.}
 
 \item{authors}{With \code{field = "author"} only: \code{"all"} (default) counts
-every author of a reference, \code{"first"} its first author alone.}
+every author of a reference, \code{"first"} its first author alone. Any other
+field with \code{"first"} is refused.}
 
-\item{sep}{The separator inside a field. Default \code{";"}.}
+\item{sep}{The separator between the values of one cell. Default \code{";"}.}
 
 \item{span}{The years to describe: the first and the last, such as
 \code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
@@ -43,9 +47,9 @@ the table are written (\code{"Smith J."} is \verb{SMITH J}). A message counts wh
 was left out. Default \code{NULL}: nothing.}
 }
 \value{
-A \code{scientometrics_result}: a list holding one data frame,
-\code{x$cited_references}, the first \code{n} rows, most cited first.
-\code{as.data.frame(x)} returns the same table.
+A \code{scientometrics_result} with one table,
+\code{get_results(x, "cited_references")} (also \code{as.data.frame(x)}): the
+first \code{n} rows, most cited first.
 
 For \code{field = "article"}, one row per cited work:
 \describe{
@@ -69,16 +73,27 @@ capitals), \code{citations} (appearances of its works), \code{references}
 (distinct works of the source), \code{papers} and \code{percent_papers}.
 
 \code{print(x)} shows the table, \code{plot(x)} draws the first 30 rows as bars.
+
+Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{field}, \code{authors},
+\code{n}, \code{sep}, \code{span} or \code{remove}; for \code{authors = "first"} with a field
+other than \code{"author"}; when \code{data} has no column \code{references} (\code{CR}),
+or it holds no reference or no piece that names a work; when no
+reference names an author (\code{field = "author"}) or a source that can be
+read (\code{field = "source"}); and when \code{remove} leaves nothing.
 }
 \description{
-Counts the cited references of the papers: which works are cited most
-(\code{field = "article"}), which authors of cited works
-(\code{field = "author"}) or which sources, journals mostly
-(\code{field = "source"}), with the citing papers and their share beside
-them. The counts of works and of authors are those of
-\code{bibliometrix::citations()} (appearances in the reference lists); the
-count of sources is this package's (bibliometrix gives a source only
-beside a cited work).
+\code{cited_references()} reads the reference lists of the papers and counts
+which works are cited most (\code{field = "article"}), which authors of cited
+works (\code{field = "author"}) or which sources, journals mostly
+(\code{field = "source"}). Beside each count it gives the number of citing
+papers and their share. It answers which works, people and journals the
+field builds on, the starting point of co-citation analysis (Garfield,
+1955, 1972).
+
+The counts of works and of authors are those of \code{bibliometrix::citations()}
+(appearances in the reference lists; Aria & Cuccurullo, 2017); the count of
+sources is this package's own (bibliometrix gives a source only beside a
+cited work).
 }
 \details{
 \strong{What one reference is.} A reference is one piece of the column
@@ -122,7 +137,8 @@ a paper that lists one work twice counts twice. \code{papers} counts the
 citing papers, each once. \code{percent_papers} is their share of the papers
 with at least one reference piece (in \code{span}): a paper whose only pieces
 name no work (\code{(2017)}) has references and counts in the denominator, as
-it counts in the message about papers without references. So `citations= papersandpercent_papers <= 100` on every row.
+it counts in the message about papers without references. So
+\code{citations >= papers} and \code{percent_papers <= 100} on every row.
 
 \strong{Authors.} The authors of a reference are the names at its start, each
 between commas: a family name, then initials with or without stops
@@ -184,16 +200,6 @@ brackets for Scopus, the second piece for Web of Science, the year in
 brackets for APA and the year before the volume for Vancouver; a DOI
 ends before the signs that follow it and before a \verb{)} it did not open.
 }
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{field}, \code{authors},
-\code{n}, \code{sep}, \code{span} or \code{remove}; for \code{authors = "first"} with a field
-other than \code{"author"}; when \code{data} has no column \code{references} or it holds
-no reference; when no reference names an author (\code{field = "author"}) or a
-source that can be read (\code{field = "source"}); and when \code{remove} leaves
-nothing.
-}
-
 \section{Known limits}{
 
 The reading of a reference list rests on its text; on unusual inputs:
@@ -261,5 +267,8 @@ Processing & Management}, 42(6), 1578-1591.
 \doi{10.1016/j.ipm.2006.03.022}
 }
 \seealso{
-\code{\link[=list_references]{list_references()}}, \code{\link[=clean_references]{clean_references()}}, \code{\link[=reference_years]{reference_years()}}
+\code{\link[=list_references]{list_references()}} for every reference as written,
+\code{\link[=clean_references]{clean_references()}} to make the spellings of a work one,
+\code{\link[=reference_years]{reference_years()}} for the cited works by year, \code{\link[=match_references]{match_references()}}
+for the references that cite a paper of the data.
 }

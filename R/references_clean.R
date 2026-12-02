@@ -471,35 +471,52 @@
   papers
 }
 
-#' The cited references of a bibliography, one row each
+#' List the cited references of a bibliography with the papers citing each
 #'
-#' @description
-#' Lists every distinct cited reference with what identifies it, read from
-#' its text, and the number of papers that cite it: the local citations.
-#' After [clean_references()] a work is one row.
+#' `list_references()` lists every distinct cited reference of the
+#' bibliography, what identifies it (first author, year, first page, DOI),
+#' and the number of papers that cite it: its local citations. It answers
+#' which works the field cites most, and shows how each reference was read.
+#' Each spelling is a row, so a work cited in several spellings is several
+#' rows until [clean_references()] has given it one form.
+#'
+#' A reference is read as [clean_references()] reads it, and a paper that
+#' cites one spelling twice counts once. The share of a reference is its
+#' papers over the papers that have references, times 100.
 #'
 #' @inheritParams clean_references
-#' @param n Rows to return, most cited first. Default `NULL`, all of them.
+#' @param n The number of rows to return, the most cited first: a whole
+#'   number of at least 1. Default `NULL`: all of them.
 #'
-#' @return A `scientometrics_result`: a list holding one table, `x$frequencies`
-#'   (also `get_results(x)`), one row per distinct reference:
-#'   `rank`, `name` (the reference), `first_author`, `year`, `page`, `doi`,
-#'   `papers` (papers citing it) and `percent_papers` (of the papers with
-#'   references).
+#' @return A `scientometrics_result` holding one table,
+#'   `get_results(x, "frequencies")`, with one row per distinct spelling of a
+#'   reference, the most cited first (then in the order of the alphabet):
+#'   `rank` (1 for the most cited; tied references share the lowest rank),
+#'   `name` (the reference as written), `first_author` (as written, such as
+#'   `TEDRE M.`), `year`, `page` (the first page, `NA` when not written),
+#'   `doi` (in capitals, `NA` when not written), `papers` (the papers citing
+#'   it) and `percent_papers` (of the papers with references). The printed
+#'   title counts the references shown, all of them and the citing papers.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data`, `n` or `sep`, and when
-#' there is no `references` column or it is empty.
+#'   Raises `scientometrics_bad_input` when `data` is not a data frame with
+#'   papers, when it has no `references` column or no reference in it, for
+#'   an `n` that is not a whole number of at least 1, and for a `sep` that is
+#'   not one non-empty string.
 #'
 #' @examples
-#' papers <- data.frame(
-#'   CR = c("TEDRE M., COMPUTING EDUCATION, ACM, PP. 1-9, (2020)",
-#'          paste("TEDRE M., COMPUTING EDUCATION, ACM, PP. 1-9, (2020);",
-#'                "SAQR M., NETWORKS, PLOS ONE, 5, (2019)")),
-#'   PY = c(2022, 2023)
-#' )
-#' list_references(papers)
-#' @seealso [clean_references()], [cited()]
+#' papers <- as_tidy(data.frame(
+#'   references = c("TEDRE M., COMPUTING EDUCATION, ACM, PP. 1-9, (2020)",
+#'                  paste("TEDRE M., COMPUTING EDUCATION, ACM, PP. 1-9, (2020);",
+#'                        "SAQR M., NETWORKS, PLOS ONE, 5, (2019), 10.1371/journal.pone.0001"),
+#'                  NA),
+#'   year = c(2022, 2023, 2024)
+#' ))
+#' # Two papers have references: Tedre is cited by both (100%), Saqr by one.
+#' cited <- list_references(papers)
+#' cited
+#' get_results(cited, "frequencies")
+#' list_references(papers, n = 1)
+#' @seealso [clean_references()] to give each work one form; [cited()].
 #' @export
 list_references <- function(data, n = NULL, sep = ";") {
   papers <- .rf_check(data, 1, 1, sep)

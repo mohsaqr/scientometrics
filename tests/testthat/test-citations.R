@@ -879,3 +879,197 @@ test_that("DOIs are compared as whole tokens; a cut legacy DOI only names a uniq
   expect_identical(.ct_doi_conflict(c("10.1/A;B", "10.1/A", "10.1/A;B", NA), c("10.1/A;C", "10.1/A;C", "10.1/A;B", "10.1/X")),
                    c(TRUE, FALSE, FALSE, FALSE))
 })
+
+# ---- hand counts, classed errors and invariants for each verb (2026-12-01) -------------------------------------
+
+test_that("author_production() divides each paper's citations by the years it has been out", {
+  papers <- data.frame(AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M;KIM J"),
+                       PY = c(2020, 2021, 2021, 2022), TC = c(10, 4, 6, 0))
+  made <- quietly(author_production(papers, n = Inf, current_year = 2025))
+  production <- get_results(made, "production")
+  # KIM J signs four papers, LEE A two, CHO M and PARK S one each: ranked by papers, ties by name.
+  expect_identical(unique(production$author), c("KIM J", "LEE A", "CHO M", "PARK S"))
+  # KIM J in 2021: two papers, cited 4 and 6 times, each out for 2025 - 2021 + 1 = 5 years.
+  kim_2021 <- production[production$author == "KIM J" & production$year == 2021, ]
+  expect_equal(c(kim_2021$papers, kim_2021$citations, kim_2021$citations_per_year), c(2, 10, 4 / 5 + 6 / 5))
+  # Invariants: summed over the years, an author has the papers and the citations of the papers the author signs.
+  per_author <- aggregate(cbind(papers, citations) ~ author, data = production, FUN = sum)
+  at <- match(c("KIM J", "LEE A", "CHO M", "PARK S"), per_author$author)
+  expect_equal(per_author$papers[at], c(4, 2, 1, 1))
+  expect_equal(per_author$citations[at], c(20, 16, 0, 6))
+  expect_equal(sum(production$papers), nrow(get_results(made, "papers")))
+  # The result does not depend on the order of the rows.
+  expect_identical(get_results(quietly(author_production(papers[4:1, ], n = Inf, current_year = 2025)), "production"),
+                   production)
+})
+
+test_that("author_production() counts a name written twice once and leaves NA where it cannot count", {
+  twice <- data.frame(AU = c("KIM J;KIM J", "KIM J"), PY = c(2020, 2020), TC = c(3, 5))
+  expect_message(made <- author_production(twice, current_year = 2021), "written twice")
+  # Two papers of 2020, 3 + 5 citations, each out for 2 years: 4 citations per year.
+  production <- as.data.frame(made)
+  expect_equal(c(production$papers, production$citations, production$citations_per_year), c(2, 8, 4))
+  # Without TC the citations are unknown, not zero.
+  expect_true(is.na(as.data.frame(quietly(author_production(twice[, c("AU", "PY")], current_year = 2021)))$citations))
+  # A paper dated after `current_year` has no citations per year.
+  early <- quietly(author_production(twice, current_year = 2019))
+  expect_true(is.na(as.data.frame(early)$citations_per_year))
+  # A paper without a year is left out, with a message.
+  undated <- data.frame(AU = c("KIM J", "LEE A"), PY = c(2020, NA))
+  expect_message(dated <- author_production(undated, current_year = 2021), "without a year")
+  expect_identical(as.data.frame(dated)$author, "KIM J")
+})
+
+test_that("author_production() refuses bad input with one classed error", {
+  papers <- data.frame(AU = c("KIM J", "LEE A"), PY = c(2020, 2021), TC = c(1, 2))
+  bad <- \(...) expect_error(quietly(author_production(...)), class = "scientometrics_bad_input")
+  bad(papers, n = 1.5)
+  bad(papers, n = NA)
+  bad(papers, current_year = 2020.5)
+  bad(papers, sep = "")
+  bad(papers, remove = c("KIM J", "LEE A"))
+  bad(papers[, c("AU", "TC")])
+  bad(data.frame(AU = c(NA, ""), PY = c(2020, 2021)))
+  bad("not a data frame")
+})
+
+# Appearances by cited year: 2001 1, 2002 4, 2003 1, 2004 0, 2005 3, 2006 1.
+rpys_toy <- function() {
+  data.frame(CR = c("A A., W1, J, (2001); B B., W2, J, (2002); B B., W2, J, (2002); C C., W3, J, (2003)",
+                    paste("B B., W2, J, (2002); B B., W2, J, (2002); E E., W5, J, (2005); E E., W5, J, (2005);",
+                          "E E., W5, J, (2005); F F., W6, J, (2006)")),
+             PY = c(2010, 2011), stringsAsFactors = FALSE)
+}
+
+test_that("reference_years() gives the deviation from the centred five-year median, counted by hand", {
+  spectrum <- reference_years(rpys_toy())
+  years <- get_results(spectrum, "reference_years")
+  # 2004 is cited by nobody and is a row all the same.
+  expect_equal(years$year, 2001:2006)
+  expect_equal(years$references, c(1, 4, 1, 0, 3, 1))
+  # 2003: median(1, 4, 1, 0, 3) = 1; 2004: median(4, 1, 0, 3, 1) = 1; 2002: median(1, 4, 1) = 1 and
+  # 2005: median(0, 3, 1) = 1 near the ends; 2001 and 2006 by Tukey's end rule, median(1, 1, 1) = 1.
+  expect_equal(years$median, rep(1, 6))
+  expect_equal(years$deviation, c(0, 3, 0, -1, 2, 0))
+  # The same as references less stats::runmed() with Tukey's end rule.
+  expect_equal(years$deviation, years$references - as.numeric(stats::runmed(years$references, k = 5L,
+                                                                             endrule = "median")))
+  # A peak is above the year before and the year after.
+  expect_identical(years$year[years$peak], c(2002L, 2005L))
+  works <- get_results(spectrum, "references")
+  expect_equal(row_of(works, "year", 2002)$citations, 4)
+  expect_equal(row_of(works, "year", 2002)$papers, 2)
+  expect_equal(row_of(works, "year", 2005)$papers, 1)
+  # An open end of `cited_span` keeps every year on that side.
+  expect_equal(get_results(reference_years(rpys_toy(), cited_span = c(NA, 2003)), "reference_years")$year, 2001:2003)
+})
+
+test_that("reference_years() holds its invariants: order of papers, totals, tidy column names", {
+  spectrum <- reference_years(rpys_toy())
+  expect_identical(get_results(reference_years(rpys_toy()[2:1, , drop = FALSE])), get_results(spectrum))
+  # Every dated appearance is counted once in each table.
+  expect_equal(sum(get_results(spectrum, "reference_years")$references), 10)
+  expect_equal(sum(get_results(spectrum, "references")$citations), 10)
+  # A tidy bibliography (`references`, `year`) gives the same tables.
+  tidy <- data.frame(references = rpys_toy()$CR, year = rpys_toy()$PY)
+  expect_identical(get_results(reference_years(tidy)), get_results(spectrum))
+})
+
+test_that("reference_years() refuses bad input with one classed error", {
+  bad <- \(...) expect_error(quietly(reference_years(...)), class = "scientometrics_bad_input")
+  bad(rpys_toy(), cited_span = c(2001, 2002, 2003))
+  bad(rpys_toy(), cited_span = c("2001", "2003"))
+  bad(rpys_toy(), cited_span = c(NaN, 2003))
+  # No reference is dated in the span asked for.
+  bad(rpys_toy(), cited_span = c(2007, 2009))
+  bad(rpys_toy(), sep = "")
+  bad(data.frame(CR = "A A., W1, J"))
+  bad(data.frame(PY = 2020))
+  bad("not a data frame")
+})
+
+test_that("match_references() counts every appearance once and never links a paper to itself", {
+  links <- quietly(match_references(cites()))
+  # The eleven appearances of the references are split among the rules and "none".
+  expect_equal(sum(get_results(links, "matching")$references), 11)
+  matches <- get_results(links, "matches")
+  expect_false(any(matches$citing == matches$cited))
+  # The order of the papers changes no count.
+  expect_identical(get_results(quietly(match_references(cites()[4:1, ])), "matching"), get_results(links, "matching"))
+  # The identifiers: the row number without `SR` or `id`, then an `id` column, or the column `id` names.
+  numbered <- cites()
+  numbered$SR <- NULL
+  expect_identical(paste(get_results(quietly(match_references(numbered)), "matches")$citing, collapse = " "), "2 3 3 4")
+  numbered$id <- paste0("P", 1:4)
+  expect_identical(get_results(quietly(match_references(numbered)), "matches")$cited, c("P1", "P1", "P2", "P3"))
+  expect_identical(get_results(quietly(match_references(cites(), id = "TI")), "matches")$citing[1], "MAPS OF SCIENCE")
+})
+
+test_that("match_references() refuses bad input with one classed error", {
+  bad <- \(...) expect_error(quietly(match_references(...)), class = "scientometrics_bad_input")
+  bad(cites(), strip_quotes = NA)
+  bad(cites(), by = c("title", "title"))
+  bad(cites(), by = character())
+  # Two papers without a DOI: the identifiers are missing.
+  bad(cites(), id = "DI")
+  bad(cites(), sep = "")
+  bad(data.frame(PY = 2020))
+  bad(data.frame(CR = c(NA, " ")))
+})
+
+test_that("local_citations_of() scores are the distinct links, and do not depend on the order of the papers", {
+  skip_if_not_installed("bibnets")
+  scores <- quietly(local_citations_of(cites()))
+  lcs <- get_results(scores, "local_citations")
+  matches <- get_results(quietly(match_references(cites())), "matches")
+  # Each distinct pair of citing and cited paper adds one to the cited paper's score: four pairs.
+  expect_equal(sum(lcs$lcs), sum(!duplicated(paste(matches$citing, matches$cited))))
+  expect_equal(sum(lcs$lcs), 4)
+  # KIM J and LEE A sign papers 1 (LCS 2) and 2 (LCS 1): 3 each.
+  authors <- get_results(scores, "authors")
+  expect_equal(row_of(authors, "author", c("KIM J", "LEE A"))$local_citations, c(3, 3))
+  shuffled <- quietly(local_citations_of(cites()[c(3, 1, 4, 2), ]))
+  expect_identical(get_results(shuffled, "authors"), authors)
+  moved <- get_results(shuffled, "local_citations")
+  expect_equal(moved$lcs[match(cites()$SR, moved$id)], c(2, 1, 1, 0))
+})
+
+test_that("local_citations_of() refuses bad input with one classed error", {
+  skip_if_not_installed("bibnets")
+  bad <- \(...) expect_error(quietly(local_citations_of(...)), class = "scientometrics_bad_input")
+  bad(cites(), strip_quotes = "yes")
+  bad(cites(), id = "nothing")
+  bad(cites(), sep = "")
+  bad("not a data frame")
+})
+
+test_that("historiograph_of() keeps the cited end of every link, and each paper's score is its links", {
+  skip_if_not_installed("bibnets")
+  history <- quietly(historiograph_of(cites()))
+  nodes <- get_results(history, "historiograph")
+  edges <- get_results(history, "edges")
+  # Papers 1, 2 and 3 are cited (LCS 2, 1, 1); paper 4 cites paper 3 and is kept only as a citer.
+  expect_identical(nodes$id, c("KIM J, 2018, J A", "LEE A, 2020, J B", "KOENIG J, 2021, J C"))
+  expect_true(all(edges$to %in% nodes$id))
+  expect_true("CHO M, 2022, J D" %in% edges$from)
+  expect_equal(vapply(nodes$id, \(id) sum(edges$to == id), integer(1), USE.NAMES = FALSE), nodes$lcs)
+  # n = 1 keeps paper 1 and the two citations it receives.
+  one <- quietly(historiograph_of(cites(), n = 1))
+  expect_identical(get_results(one, "edges")$from, c("LEE A, 2020, J B", "KOENIG J, 2021, J C"))
+  # No paper reaches min_lcs = 3: an empty table, and a classed refusal to draw it.
+  empty <- quietly(historiograph_of(cites(), min_lcs = 3))
+  expect_equal(nrow(get_results(empty, "historiograph")), 0L)
+  expect_error(plot(empty), class = "scientometrics_bad_input")
+})
+
+test_that("historiograph_of() refuses bad input with one classed error", {
+  skip_if_not_installed("bibnets")
+  bad <- \(...) expect_error(quietly(historiograph_of(...)), class = "scientometrics_bad_input")
+  bad(cites(), by = "isbn")
+  bad(cites(), strip_quotes = "yes")
+  bad(cites(), id = "nothing")
+  bad(cites(), references = "nothing")
+  no_years <- cites()
+  no_years$PY <- NULL
+  bad(no_years)
+})

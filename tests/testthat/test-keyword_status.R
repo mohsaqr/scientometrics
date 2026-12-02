@@ -247,3 +247,75 @@ test_that("the result prints in words, in a document and as a figure", {
   expect_identical(levels(continuity$data$panel), unique(status$years$label[status$years$section == "Continuity"]))
   expect_false(any(grepl("rising|falling|no trend", levels(plot(status)$data$panel))))
 })
+
+# ---- added: the verb on eight papers by hand, an error path and an invariant ----------
+
+test_that("keyword_status() on eight papers: the values counted by hand", {
+  # 2018: a b, a c. 2019: a b, b d. 2020: a d, d e. 2021: a d e, and a paper without keywords.
+  papers <- data.frame(
+    year = c(2018, 2018, 2019, 2019, 2020, 2020, 2021, 2021),
+    keywords = c("a; b", "a; c", "a; b", "b; d", "a; d", "d; e", "a; d; e", NA)
+  )
+  found <- quiet(keyword_status(papers, n = 5, top = 2))
+  years <- get_results(found, "years")
+  of <- \(name) subset(years, indicator == name)$value
+  expect_equal(of("keywords"), c(3, 3, 3, 3))
+  expect_equal(of("papers_with_keywords"), c(100, 100, 100, 50))
+  # 2018: a twice, b and c once; four uses of three keywords.
+  share <- c(2, 1, 1) / 4
+  expect_equal(of("type_token_ratio")[1], 3 / 4)
+  expect_equal(of("single_use_keywords")[1], 200 / 3)
+  # Gini of 1, 1, 2 in ascending order: (-2 * 1 + 0 * 1 + 2 * 2) / (3 * 4).
+  expect_equal(of("gini")[1], 2 / 12)
+  expect_equal(of("repeat_rate")[1], sum(share^2))
+  expect_equal(of("consensus")[1], 1 + sum(share * log(share)) / log(3))
+  expect_equal(of("zipf_exponent")[1], -unname(stats::coef(stats::lm(log(c(2, 1, 1)) ~ log(1:3)))[2]))
+  # 2019 against 2018: a and b shared of a, b, c, d.
+  expect_equal(of("keyword_stability")[2], 2 / 4)
+  expect_equal(of("rapid_discovery")[2], 1 - 2 / 3)
+  # Uses a 1, b 2, d 1 against a 2, b 1, c 1: (1 * 2 + 2 * 1) / (sqrt(6) * sqrt(6)).
+  expect_equal(of("core_stability")[2], 4 / 6)
+  now <- c(a = 0.25, b = 0.5, c = 0, d = 0.25)
+  before <- c(a = 0.5, b = 0.25, c = 0.25, d = 0)
+  middle <- (now + before) / 2
+  part <- \(p) sum(ifelse(p > 0, p * log2(p / middle), 0))
+  expect_equal(of("divergence")[2], (part(now) + part(before)) / 2)
+  # The two most used: a and b in 2018 (b before c by the alphabet), b and a in 2019, d and a in 2020.
+  expect_equal(of("top_turnover"), c(NA, 0, 50, 0))
+  # d is new in 2019 and e in 2020; the pairs b-d (2019), a-d and d-e (2020) and a-e (2021) are new.
+  expect_equal(of("new_keywords"), c(NA, 100 / 3, 100 / 3, 0))
+  expect_equal(of("new_pairs"), c(NA, 50, 100, 100 / 3))
+  expect_equal(of("pairs"), c(2, 2, 2, 3))
+  expect_equal(of("density"), c(2 / 3, 2 / 3, 2 / 3, 1))
+  keywords <- get_results(found, "keywords")
+  # e: 0, 0, 1 of 2 and 1 of 1 papers with keywords; the last year against the three before.
+  e <- subset(keywords, keyword == "e")
+  expect_equal(e$z_score, (100 - mean(c(0, 0, 50))) / stats::sd(c(0, 0, 50)))
+  expect_equal(c(e$papers, e$first_used), c(2, 2020))
+  # d enters in 2019 and e in 2020; both are still used in 2021, the last year: no exit.
+  survival <- get_results(found, "survival")
+  expect_equal(survival$keywords_at_risk[1:3], c(2, 2, 1))
+  expect_equal(survival$percent_in_use[1:3], c(100, 100, 100))
+})
+
+test_that("keyword_status() refuses a bad `top`, `survival_years`, `sample_papers` or `sep` by class", {
+  papers <- status_papers()
+  expect_error(keyword_status(papers, top = 0), class = "scientometrics_bad_input")
+  expect_error(keyword_status(papers, survival_years = 0), class = "scientometrics_bad_input")
+  expect_error(keyword_status(papers, sample_papers = 0), class = "scientometrics_bad_input")
+  expect_error(keyword_status(papers, min_papers = 0), class = "scientometrics_bad_input")
+  expect_error(keyword_status(papers, sep = ""), class = "scientometrics_bad_input")
+  expect_error(keyword_status(papers, s = Inf), class = "scientometrics_bad_input")
+})
+
+test_that("shifting every year by the same number changes no indicator and no test", {
+  papers <- status_papers()
+  straight <- quiet(keyword_status(papers, n = 8))
+  moved <- quiet(keyword_status(transform(papers, year = year + 100), n = 8))
+  tested <- c("indicator", "years", "first", "last", "slope", "tau", "p_value", "serial_p", "trend")
+  expect_equal(get_results(moved, "status")[tested], get_results(straight, "status")[tested])
+  expect_equal(get_results(moved, "years")$value, get_results(straight, "years")$value)
+  expect_equal(get_results(moved, "survival"), get_results(straight, "survival"))
+  shifted <- c("keyword", "papers", "slope", "p_value", "z_score", "emergence_score", "emergent")
+  expect_equal(get_results(moved, "keywords")[shifted], get_results(straight, "keywords")[shifted])
+})

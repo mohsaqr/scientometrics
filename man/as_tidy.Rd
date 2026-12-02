@@ -3,7 +3,7 @@
 \name{as_tidy}
 \alias{as_tidy}
 \alias{as_bibliometrix}
-\title{A tidy bibliography}
+\title{Give a bibliography plain column names and an id for every paper}
 \usage{
 as_tidy(data)
 
@@ -14,37 +14,49 @@ as_bibliometrix(data)
 frame, a tidy bibliography, or the result of \code{bibnets::read_biblio()}.}
 }
 \value{
-\code{as_tidy()}: a base data frame, one row per paper, \code{id} first,
-no list-columns. \code{as_bibliometrix()}: a data frame of class
-\code{bibliometrixDB} under bibliometrix's tags, the fields of several values
-and the names in capitals, the row names set to \code{SR}.
+\code{as_tidy()}: a base \code{data.frame}, one row per paper, \code{id} first
+and then the other columns in their order, with no list-column and no
+row names. \code{as_bibliometrix()}: a data frame of class
+\code{c("bibliometrixDB", "data.frame")}, one row per paper, under
+bibliometrix's tags, with \code{id} kept beside them. Raises
+\code{scientometrics_bad_input} when \code{data} is not a data frame with at least
+one row, and (in \code{as_tidy()}) when an \code{id} it holds is missing or
+repeated.
 }
 \description{
-Every verb of this package works on one shape of data: a data frame with
-one row per paper and plain columns under plain names. \code{as_tidy()} gives
-that shape to a bibliometrix data frame (\code{AU}, \code{DE}, \code{PY}, ...) or to a
-frame with list-columns, and gives every paper an \code{id}.
-\code{as_bibliometrix()} is the way back, for bibliometrix and biblioshiny.
+\code{as_tidy()} turns a bibliometrix data frame (\code{AU}, \code{DE}, \code{PY}, ...) or a
+data frame with list-columns into the one shape every verb of this
+package works on: one row per paper, plain columns under plain names, and
+an \code{id} for every paper. \code{as_bibliometrix()} is the way back, for
+bibliometrix and biblioshiny. The verbs also take a bibliometrix data
+frame as it is; the cleaners return tidy data whatever they were given.
 }
 \details{
-The columns, when the data has them: \code{id} (made here: \code{P00001}, ... in the
-order of the rows), \code{label} (first author, year, journal), \code{title}, \code{year},
-\code{journal}, \code{type}, \code{doi}, \code{abstract}, \code{cited_by_count}, and, with several
-values in a cell separated by \verb{;}: \code{authors}, \code{keywords}, \code{keywords_plus},
-\code{institutions}, \code{country} (the article's countries), \code{references}.
-\code{corresponding_country} and \code{institution} are the corresponding author's. A column the vocabulary does not know keeps
-its name. An \code{id} already there is kept. \code{\link[=to_long]{to_long()}} gives one row per
-value in place of the \verb{;}.
+Each bibliometrix tag is renamed by one fixed table: \code{AU} is \code{authors},
+\code{AF} \code{authors_full}, \code{DE} \code{keywords}, \code{ID} \code{keywords_plus}, \code{AU_UN}
+\code{institutions}, \code{AU1_UN} \code{institution}, \code{AU_CO} \code{country}, \code{AU1_CO}
+\code{corresponding_country}, \code{PY} \code{year}, \code{SO} \code{journal}, \code{JI}
+\code{journal_short}, \code{DT} \code{type}, \code{TC} \code{cited_by_count}, \code{CR} \code{references},
+\code{TI} \code{title}, \code{AB} \code{abstract}, \code{DI} \code{doi}, \code{SR} \code{label}, \code{C1}
+\code{addresses}, \code{RP} \code{correspondence}, \code{LA} \code{language}, \code{DB} \code{database} and
+\code{UT} \code{source_id}. A tag followed by \verb{_ORIGINAL} or \verb{_ID} is renamed the
+same way (\code{AU_ORIGINAL} is \code{authors_original}). A column the table does
+not know keeps its name; when two columns end up with one name, the
+second is given \code{.1} by \code{\link[=make.unique]{make.unique()}}.
 
-The verbs also take a bibliometrix data frame as it is; the cleaners return
-tidy data whatever they were given.
+A list-column is written as text, its values joined by \code{"; "} and its
+missing values dropped; a cell with no value is \code{NA}. Every other column
+is kept as it is. The \code{id} is made here, \code{P00001}, \code{P00002}, ... in the
+order of the rows, unless the data has one, which is then kept.
+\code{\link[=to_long]{to_long()}} gives one row per value of a field of several values.
+
+\code{as_bibliometrix()} renames the tidy columns back to their tags, writes
+the fields \code{AU}, \code{AF}, \code{DE}, \code{ID}, \code{AU_UN}, \code{AU1_UN}, \code{AU_CO}, \code{AU1_CO},
+\code{SO}, \code{JI}, \code{DT}, \code{TI} and \code{SR} in capitals with \code{";"} between values
+(bibliometrix compares in capitals), takes \code{SR} from \code{id} when the data
+has no label, and sets the row names to \code{SR} when every \code{SR} is present
+and different.
 }
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} when \code{data} is not a data frame with at
-least one row, or when an \code{id} is repeated or missing.
-}
-
 \examples{
 M <- data.frame(
   AU = c("SAQR M;LOPEZ-PERNAS S", "TEDRE M"),
@@ -58,6 +70,12 @@ papers
 frequencies(papers, what = "authors")
 as_bibliometrix(papers)
 }
+\references{
+Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
+comprehensive science mapping analysis. \emph{Journal of Informetrics}, 11(4),
+959-975. \doi{10.1016/j.joi.2017.08.007}
+}
 \seealso{
-\code{\link[=read_data]{read_data()}}, \code{\link[=to_long]{to_long()}}, \code{\link[=analysis]{analysis()}}
+\code{\link[=read_data]{read_data()}} to read exports into this shape; \code{\link[=to_long]{to_long()}} and
+\code{\link[=to_wide]{to_wide()}} for one row per value; \code{\link[=analysis]{analysis()}}.
 }

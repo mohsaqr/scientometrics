@@ -2,7 +2,8 @@
 % Please edit documentation in R/citations.R
 \name{local_citations_of}
 \alias{local_citations_of}
-\title{Local citation scores of the papers and of their authors}
+\title{Count how often each paper and each author is cited by the other papers of
+the data}
 \usage{
 local_citations_of(
   data,
@@ -15,23 +16,27 @@ local_citations_of(
 )
 }
 \arguments{
-\item{data}{A bibliometrix data frame, one row per paper.}
+\item{data}{A data frame of papers, one row per paper: the cited
+references (\code{references} or \code{CR}), and for the rules the first authors
+(\code{AU}), years (\code{PY}), titles (\code{TI}) and DOIs (\code{DI}) of the papers. A
+rule whose columns are missing matches nothing.}
 
-\item{references}{The column of the cited references. Default
-\code{"references"} (\code{CR} in a bibliometrix data frame).}
+\item{references}{The column of the cited references: one string.
+Default \code{"references"} (\code{CR} in a bibliometrix data frame).}
 
-\item{sep}{The separator inside a field. Default \code{";"}.}
+\item{sep}{The separator between the values of one cell. Default \code{";"}.}
 
-\item{strip_quotes}{Remove quote characters at the two ends of each
-reference, as bibnets does? Default \code{TRUE}.}
+\item{strip_quotes}{Whether quote characters at the two ends of each
+reference are removed, as bibnets does: \code{TRUE} (default) or \code{FALSE}.}
 
-\item{id}{The column that identifies the papers. Default \code{NULL}: the
-column \code{id} when the data has one, else \code{SR} (a bibliometrix data
-frame), else the row number.}
+\item{id}{The column that identifies the papers in the result. Default
+\code{NULL}: the column \code{id} when the data has one, else \code{SR} (a bibliometrix
+data frame), else the row number. Its values must be present and
+distinct.}
 
 \item{by}{The rules, in the order they are tried: \code{"doi"}, \code{"title"} or
-both. Default \code{c("doi", "title")}. \code{by = "title"} is the rule of
-bibliometrix alone, with the differences of the details.}
+both, each once. Default \code{c("doi", "title")}. \code{by = "title"} is the rule
+of bibliometrix alone, with the differences of the details.}
 
 \item{span}{The years to describe: the first and the last, such as
 \code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
@@ -40,21 +45,38 @@ out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
 }
 \value{
-A \code{scientometrics_result}, a list of data frames.
-\code{x$local_citations} is the table of \code{\link[bibnets:local_citations]{bibnets::local_citations()}} as it
-is returned, one row per paper, most locally cited first: \code{id}, \code{lcs},
-\code{gcs} (the \code{TC} of the data, when present), \code{year}, \code{title}, \code{journal}
-and \code{doi}. \code{x$authors} has one row per author: \code{author}, \code{papers} and
-\code{local_citations} (the sum of the LCS of the papers), most first.
-\code{x$matching} counts the references by matching rule, as in
-\code{\link[=match_references]{match_references()}}. \code{plot(x)} draws the 30 most locally cited
+A \code{scientometrics_result} with three tables.
+
+\code{get_results(x, "local_citations")} (also \code{as.data.frame(x)}) is the
+table of \code{\link[bibnets:local_citations]{bibnets::local_citations()}} as bibnets returns it: one row per
+paper, most locally cited first, ties in the order of the data. Its
+columns are \code{id} (the identifier of the paper, see \code{id}) and \code{lcs}, then
+those the data allows: \code{gcs} (the \code{TC} of the data), \code{year} (\code{PY}),
+\code{title} (\code{TI}), \code{journal} (\code{SO}) and \code{doi} (\code{DI}).
+
+\code{get_results(x, "authors")} has one row per author (\code{AU}, as written),
+most local citations first, then most papers, then by name: \code{author},
+\code{papers} (the author's papers in the data) and \code{local_citations} (the
+sum of the LCS of those papers).
+
+\code{get_results(x, "matching")} counts the references by matching rule, as
+in \code{\link[=match_references]{match_references()}}. \code{plot(x)} draws the 30 most locally cited
 papers.
+
+Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{by}, \code{id},
+\code{references}, \code{strip_quotes} or \code{sep}, and
+\code{scientometrics_missing_package} when bibnets is not installed.
 }
 \description{
-How often each paper of the data is cited by the other papers of the
-data, its local citation score (LCS), beside its global citations: what
-\code{bibliometrix::localCitations()} returns, per paper and per author. The
-scores are computed by \code{\link[bibnets:local_citations]{bibnets::local_citations()}}, on the links that
+\code{local_citations_of()} counts how often each paper of the data is cited by
+the other papers of the data, its local citation score (LCS), and sets it
+beside its global citation score (GCS, the citations the database counts
+from everywhere). It answers which papers matter within the collection
+itself, not only in the whole literature: a paper with many global and few
+local citations is cited mostly from outside the field the data covers
+(Garfield, 2004). It returns what \code{bibliometrix::localCitations()} returns,
+per paper and per author (Aria & Cuccurullo, 2017). The scores are
+computed by \code{\link[bibnets:local_citations]{bibnets::local_citations()}}, on the links that
 \code{\link[=match_references]{match_references()}} finds.
 }
 \details{
@@ -67,16 +89,11 @@ cites it once, and a paper does not cite itself. \code{references}, \code{sep},
 \code{strip_quotes} and \code{id} are the arguments of bibnets, with its names and
 defaults, and say how the data is read.
 
-The LCS of an author is the sum of the LCS of the author's papers, as in
-bibliometrix: a paper with three authors adds its score to each.
+The LCS of a paper \eqn{i} is the number of distinct papers \eqn{j \ne i}
+of the data with a reference matched to \eqn{i}. The LCS of an author is
+the sum of the LCS of the author's papers, as in bibliometrix (full
+counting): a paper with three authors adds its score to each.
 }
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{by}, \code{id},
-\code{references} or \code{sep}, and \code{scientometrics_missing_package} without
-bibnets.
-}
-
 \examples{
 papers <- data.frame(
   SR = c("KIM J, 2018, J A", "LEE A, 2020, J B", "CHO M, 2021, J C"),
@@ -88,10 +105,12 @@ papers <- data.frame(
          "KIM J., LEARNING NETWORKS, J. A, 3, (2018)",
          "KIM J., LEARNING NETWORKS, J A, (2018); LEE A., KIM J., MAPS OF SCIENCE, J B, (2020)")
 )
+# Paper 1 is cited by papers 2 and 3 (LCS 2), paper 2 by paper 3 (LCS 1).
 if (requireNamespace("bibnets", quietly = TRUE)) {
   scores <- local_citations_of(papers)
-  scores
-  scores$authors
+  print(scores)
+  authors <- get_results(scores, "authors")
+  print(authors)
 }
 }
 \references{
@@ -104,5 +123,7 @@ comprehensive science mapping analysis. \emph{Journal of Informetrics}, 11(4),
 959-975. \doi{10.1016/j.joi.2017.08.007}
 }
 \seealso{
-\code{\link[=historiograph_of]{historiograph_of()}}, \code{\link[=match_references]{match_references()}}, \code{\link[bibnets:local_citations]{bibnets::local_citations()}}
+\code{\link[=historiograph_of]{historiograph_of()}} for the citations among the most locally
+cited papers, \code{\link[=match_references]{match_references()}} for the links themselves,
+\code{\link[bibnets:local_citations]{bibnets::local_citations()}}.
 }

@@ -2,35 +2,57 @@
 % Please edit documentation in R/describe.R
 \name{get_results}
 \alias{get_results}
-\title{The tables of a result}
+\title{Take the tables of a result as data frames}
 \usage{
-get_results(x, what = NULL)
+get_results(x, what = NULL, measure = NULL)
 }
 \arguments{
-\item{x}{The result of a verb of the package, the set of tables a verb
-returns for every field, or the result of \code{\link[=analysis]{analysis()}}.}
+\item{x}{A result of the package: a \code{scientometrics_result}, a
+\code{scientometrics_tables}, the result of \code{\link[=analysis]{analysis()}} or a network built
+by \code{\link[=analyse_networks]{analyse_networks()}}.}
 
-\item{what}{The name of one table. Default \code{NULL}: all of them.}
+\item{what}{The name of one table, as \code{names(get_results(x))} lists them.
+Default \code{NULL}: every table.}
+
+\item{measure}{For a table of indicators (\code{\link[=field_status]{field_status()}},
+\code{\link[=keyword_status]{keyword_status()}}, \code{\link[=author_status]{author_status()}}): the indicators or sections whose
+rows are wanted, such as \code{"concentration"} or
+\code{c("papers", "references")}, as \code{plot(x, measure = )} reads them. Default
+\code{NULL}: every row.}
 }
 \value{
-Without \code{what}, a named list of data frames. For one result they
-are its tables; for a set of results or an analysis, the main table of
-each result under its name and each further table under
-\code{result_table}. With \code{what}, the one data frame of that name.
+Each table is a base data frame that also has the class
+\code{scientometrics_table}, so that a Quarto or R Markdown document shows it
+as a table (numbers rounded, long text shortened, a wide table scrolling)
+and not as console text; in the console and in code it is a data frame
+like any other. Without \code{what}, a named list of these, one per table,
+named as above. With \code{what}, the one data frame of that name, as the verb
+made it: for a single result, one row per entry, year or measure, as the
+help of the verb describes. Raises \code{scientometrics_bad_input} when \code{x} is
+not a result of the package, when \code{what} is not one non-empty string,
+when \code{x} has no table of that name (the message lists the names there
+are), or when \code{measure} is given for a table without indicators or names
+no indicator or section.
 }
 \description{
-Every result of the package is a list of data frames: the main table
-first, then the further tables of the result, each under its name.
-\code{names(x)} says which there are, \code{x$name} is one of them, and
-\code{get_results()} hands them over: all of them as a plain list, or the one
-asked for.
-}
-\section{Errors}{
+\code{get_results()} returns the tables of any result of the package as base
+data frames: all of them in a named list, or the one asked for by name. It
+answers two questions without reaching into the object: which tables a
+result holds, and what is in each.
 
-Raises \code{scientometrics_bad_input} when \code{x} is not a result of the
-package or has no table called \code{what}.
+It takes four kinds of object. A single result (\code{scientometrics_result},
+from any verb) gives its own tables: the main table first, under the name
+of what it holds (\code{"frequencies"}, \code{"trends"} ...), then its further
+tables (\code{"tests"}, \code{"summary"} ...). A set of results, one per field
+(\code{scientometrics_tables}, from a verb called without \code{what}), and the
+result of \code{\link[=analysis]{analysis()}} give the main table of each result under the name
+of the result (\code{"authors"}; \code{"frequencies_authors"} in an analysis), and
+each further table under the name of the result and of the table joined by
+\verb{_} (\code{"distribution_authors_summary"}). A network built by
+\code{\link[=analyse_networks]{analyse_networks()}} (\code{scientometrics_network}) gives \code{"nodes"}, \code{"edges"},
+\code{"measures"} (when centralities were computed), \code{"properties"} and
+\code{"construction"}.
 }
-
 \examples{
 papers <- data.frame(
   AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M"),
@@ -38,6 +60,17 @@ papers <- data.frame(
   PY = c(2020, 2020, 2021, 2022)
 )
 top <- frequencies(papers, what = "authors")
-names(get_results(top))
-get_results(top, "frequencies")
+tables <- get_results(top)
+names(tables)
+get_results(top, what = "frequencies")
+# One result per field: each table is named by its field.
+every_field <- frequencies(papers)
+tables <- get_results(every_field)
+names(tables)
+get_results(every_field, what = "sources")
+}
+\seealso{
+\code{\link[=as.data.frame]{as.data.frame()}} for the main table of one result;
+\link{scientometrics_result} and \link{scientometrics_tables} for the methods of
+the results.
 }

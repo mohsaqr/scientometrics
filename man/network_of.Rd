@@ -2,7 +2,7 @@
 % Please edit documentation in R/describe_more.R
 \name{network_of}
 \alias{network_of}
-\title{Bibliometric networks}
+\title{Build a co-authorship, co-word or other bibliometric network}
 \usage{
 network_of(
   data,
@@ -21,7 +21,10 @@ network_of(
 )
 }
 \arguments{
-\item{data}{A bibliometrix data frame, one row per paper.}
+\item{data}{A bibliography, one row per paper: a data frame with the tidy
+columns of \code{\link[=as_tidy]{as_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
+a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
+one paper share a cell, separated by \code{sep}.}
 
 \item{what}{The nodes: \code{"authors"} (default), \code{"keywords"},
 \code{"keywords_plus"}, \code{"countries"}, \code{"institutions"}, \code{"sources"} or
@@ -49,7 +52,7 @@ among them. Default \code{NULL}: every entry.}
 \item{column}{The column that holds the nodes. Default \code{NULL}: \code{AU}, \code{DE},
 \code{ID}, \code{AU_CO}, \code{AU_UN}, \code{SO} or \code{CR}.}
 
-\item{sep}{The separator inside a field. Default \code{";"}.}
+\item{sep}{The separator between the values of one cell. Default \code{";"}.}
 
 \item{span}{The years to describe: the first and the last, such as
 \code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
@@ -62,45 +65,57 @@ on those papers alone. Default \code{NULL}: every paper.}
 general to say anything. A character vector, or a data frame or file
 whose first column holds them. Only a whole value is left out, never
 part of one; capitals and spacing are overlooked. The data is not
-changed, and a message counts what was left out. Default \code{NULL}:
-nothing.}
+changed, and a message counts what was left out and names the values not
+found. Default \code{NULL}: nothing.}
 
 \item{...}{Further arguments of the bibnets function, such as \code{type},
 \code{attention} or \code{self_loops}.}
 }
 \value{
-A \code{bibnets_network} data frame, as bibnets returns it, one row per
-link: \code{from}, \code{to}, \code{weight} (after \code{counting} and \code{similarity}) and
+A \code{bibnets_network}, a data frame as bibnets returns it, one row
+per link: \code{from}, \code{to}, \code{weight} (after \code{counting} and \code{similarity}) and
 \code{count} (the papers the two share). bibnets writes the entries in
-capitals. \code{bibnets::prune()}, \code{bibnets::backbone()},
-\code{bibnets::to_igraph()} and the other bibnets functions take it as it is.
+capitals. \code{as.data.frame()} gives the plain data frame, and
+\code{bibnets::prune()}, \code{bibnets::backbone()}, \code{bibnets::to_igraph()} and
+the other bibnets functions take it as it is.
+
+Raises \code{scientometrics_bad_input} when \code{data} is not a data frame, the
+column is missing or \code{sep} is not one string, and
+\code{scientometrics_missing_package} when bibnets is not installed. An
+argument bibnets refuses is refused by bibnets, with its own error.
 }
 \description{
-Builds a network with the bibnets package, in its own grammar: who writes
-with whom, which keywords appear together, which countries or
-institutions collaborate, which references are cited together. The
-arguments \code{counting}, \code{similarity}, \code{threshold}, \code{min_occur} and \code{top_n}
-are those of bibnets, under the same names, with the same defaults and
-the same meaning; nothing is added to them and nothing is chosen for
-them. \code{\link[=plot_network]{plot_network()}} and \code{\link[=plot_map]{plot_map()}} take the same arguments.
-}
-\section{Errors}{
+\code{network_of()} builds the network of one field of the papers with the
+bibnets package: who writes with whom, which keywords appear together,
+which countries or institutions collaborate, which sources or references
+share papers. It answers which entries of a field are linked through the
+papers, and how strongly, and returns the links as a data frame that the
+functions of bibnets take as it is.
 
-Raises \code{scientometrics_bad_input} for a bad \code{data} or a missing column,
-and \code{scientometrics_missing_package} without bibnets. An argument bibnets
-refuses is refused by bibnets.
+Two entries are linked when they appear in the same paper. The arguments
+\code{counting}, \code{similarity}, \code{threshold}, \code{min_occur} and \code{top_n} are those
+of bibnets, under the same names, with the same defaults and the same
+meaning; nothing is added to them and nothing is chosen for them. The
+data is first cut to \code{span} and, with \code{remove}, the values to leave out
+are taken from the column the network is built from. \code{\link[=plot_network]{plot_network()}}
+and \code{\link[=plot_map]{plot_map()}} take the same arguments.
 }
-
 \examples{
 papers <- data.frame(
   AU = c("SAQR M;LOPEZ-PERNAS S", "SAQR M;TEDRE M", "LOPEZ-PERNAS S;TEDRE M;SAQR M"),
   PY = c(2021, 2022, 2023)
 )
 if (requireNamespace("bibnets", quietly = TRUE)) {
-  network_of(papers, what = "authors")
-  network_of(papers, what = "authors", counting = "fractional", similarity = "jaccard")
+  # SAQR M shares two papers with each of the others: a weight of 2.
+  links <- network_of(papers, what = "authors")
+  print(links)
+  jaccard <- network_of(papers, what = "authors", counting = "fractional",
+                        similarity = "jaccard")
+  print(jaccard)
 }
 }
 \seealso{
-\code{\link[=plot_network]{plot_network()}}, \code{\link[=plot_map]{plot_map()}}, \code{\link[=cooccurrence]{cooccurrence()}}
+\code{\link[=plot_network]{plot_network()}} and \code{\link[=plot_map]{plot_map()}} to draw the network,
+\code{\link[=cooccurrence]{cooccurrence()}} for the links between two different fields,
+\code{\link[bibnets:author_network]{bibnets::author_network()}}.
 }

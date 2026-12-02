@@ -2,27 +2,38 @@
 % Please edit documentation in R/keyword_review.R
 \name{head.saqr_proposals}
 \alias{head.saqr_proposals}
-\title{The first suggested merges}
+\title{Keep the first suggested keyword merges}
 \usage{
 \method{head}{saqr_proposals}(x, n = 20L, ...)
 }
 \arguments{
 \item{x}{A \code{\link[=suggest_merges]{suggest_merges()}} or \code{\link[=ask_ai]{ask_ai()}} result.}
 
-\item{n}{How many pairs to keep. Default 20.}
+\item{n}{The number of pairs to keep, 0 or more. Default 20.}
 
-\item{...}{Ignored.}
+\item{...}{Not used.}
 }
 \value{
-A result of the same class with at most \code{n} pairs.
+A result of the same class, \code{saqr_proposals}, with at most \code{n}
+pairs; every other part is unchanged. Raises
+\code{scientometrics_bad_input} for an \code{n} that is not one number, 0 or more.
 }
 \description{
-Keeps the first \code{n} pairs of a \code{\link[=suggest_merges]{suggest_merges()}} or \code{\link[=ask_ai]{ask_ai()}} result, in
-its order: the closest in meaning (\code{cosine}) first. Use it to try a model
-on a few pairs before sending them all.
+\code{head()} on a \code{\link[=suggest_merges]{suggest_merges()}} or \code{\link[=ask_ai]{ask_ai()}} result keeps its first \code{n}
+pairs, in its order: the closest in meaning (\code{cosine}) first, or, without
+\code{cosine}, the pairs touching most papers. Use it to try a model on a few
+pairs before sending them all to \code{\link[=ask_ai]{ask_ai()}}.
 }
 \examples{
-papers <- data.frame(DE = c("BEHAVIOR CHANGE; SOCIAL NETWORK; E-LEARNING",
-                            "BEHAVIOUR CHANGE; SOCIAL NETWORKS; ELEARNING"))
-head(suggest_merges(papers, meaning = FALSE), 2)
+papers <- as_tidy(data.frame(
+  title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
+  keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
+               "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
+  year = 2021:2023
+))
+merges <- suggest_merges(papers, meaning = FALSE)
+head(merges, 2)
+}
+\seealso{
+\code{\link[=suggest_merges]{suggest_merges()}}, \code{\link[=ask_ai]{ask_ai()}}
 }

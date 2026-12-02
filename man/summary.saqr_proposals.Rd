@@ -2,20 +2,38 @@
 % Please edit documentation in R/keyword_review.R
 \name{summary.saqr_proposals}
 \alias{summary.saqr_proposals}
-\title{Count suggested keyword merges}
+\title{Count suggested keyword merges by how they were found}
 \usage{
 \method{summary}{saqr_proposals}(object, ...)
 }
 \arguments{
 \item{object}{A \code{\link[=suggest_merges]{suggest_merges()}} or \code{\link[=ask_ai]{ask_ai()}} result.}
 
-\item{...}{Ignored.}
+\item{...}{Not used.}
 }
 \value{
-A data frame with one row per \code{found_by}: \code{pairs}, and how many
-the AI judged \code{same}, \code{different}, \code{unsure}, \code{failed}, or has not been
-asked about (\code{not_asked}).
+A \code{data.frame} with one row per distinct \code{found_by} (such as
+\code{"spelling"} or \code{"spelling + word order"}), in the order of the
+alphabet: \code{found_by}, \code{pairs}, and of those pairs how many the AI judged
+\code{same}, \code{different} or \code{unsure}, how many it \code{failed} to answer
+readably, and how many it has not been asked about (\code{not_asked}). The
+five counts add to \code{pairs}. No row for a result without pairs.
 }
 \description{
-Count suggested keyword merges
+\code{summary()} on a \code{\link[=suggest_merges]{suggest_merges()}} or \code{\link[=ask_ai]{ask_ai()}} result counts the pairs
+for each way they were found, and how the AI judged them. It says where
+the pairs come from, and how far \code{\link[=ask_ai]{ask_ai()}} has got.
+}
+\examples{
+papers <- as_tidy(data.frame(
+  title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
+  keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
+               "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
+  year = 2021:2023
+))
+merges <- suggest_merges(papers, meaning = FALSE)
+summary(merges)
+}
+\seealso{
+\code{\link[=suggest_merges]{suggest_merges()}}, \code{\link[=ask_ai]{ask_ai()}}
 }

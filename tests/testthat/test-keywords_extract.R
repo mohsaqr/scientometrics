@@ -150,3 +150,27 @@ test_that("`ngrams` gives every term of that length, counted, never across a sto
   words <- quiet(extract_keywords(papers, method = "ngrams", ngrams = 1, min_papers = 1, scores = TRUE))
   expect_equal(words$score[words$id == words$id[1] & words$keyword == "learning"], 3)
 })
+
+test_that("extract_keywords() gives the TF-IDF worked by hand, and its ranks do not depend on the order of the papers", {
+  scored <- quiet(extract_keywords(papers, method = "tfidf", ngrams = 1, min_papers = 1, n = 50, scores = TRUE))
+  of <- \(table, id, word) table$score[table$id == id & table$keyword == word]
+  # Three texts hold words (the fourth paper has none). In text 1: "supports" is written once and in one text,
+  # log(3); "online" twice and in texts 1 and 3, 2 * log(3 / 2); "learning" is in all three, 0.
+  expect_equal(of(scored, "P00001", "supports"), log(3))
+  expect_equal(of(scored, "P00001", "online"), 2 * log(3 / 2))
+  expect_equal(of(scored, "P00001", "learning"), 0)
+  # Invariants: the ranks of a paper run 1, 2, 3, ...; the scores of TextRank fall with the rank; and the papers
+  # in reverse order get the same keywords and scores.
+  expect_true(all(tapply(scored$rank, scored$id, \(r) identical(r, seq_along(r)))))
+  ranked <- quiet(extract_keywords(papers, method = "textrank", min_papers = 1, n = 50, scores = TRUE))
+  expect_true(all(tapply(ranked$score, ranked$id, \(x) all(diff(x) <= 0))))
+  turned <- quiet(extract_keywords(papers[4:1, ], method = "tfidf", ngrams = 1, min_papers = 1, n = 50, scores = TRUE))
+  sorted <- \(table) unname(as.list(table[order(table$id, table$rank), ]))
+  expect_identical(sorted(turned), sorted(scored))
+  # `to` names the new column; a column the data has is refused, as are bad numbers and flags.
+  expect_true("my_terms" %in% names(quiet(extract_keywords(papers, to = "my_terms"))))
+  expect_error(extract_keywords(papers, to = "abstract"), class = "scientometrics_bad_input")
+  expect_error(extract_keywords(papers, ngrams = 0), class = "scientometrics_bad_input")
+  expect_error(extract_keywords(papers, min_papers = 1.5), class = "scientometrics_bad_input")
+  expect_error(extract_keywords(papers, scores = NA), class = "scientometrics_bad_input")
+})

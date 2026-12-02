@@ -224,7 +224,7 @@
                 "keyword_evenness", "keyword_stability", "new_keywords", "open_access",
                 "funding_acknowledged"),
   section = c("Output", "Collaboration", "Collaboration", "Collaboration", "Collaboration", "Community",
-              "Knowledge base", "Knowledge base", "Knowledge base", "Knowledge base", "Themes", "Themes", "Themes",
+              "References", "References", "References", "References", "Themes", "Themes", "Themes",
               "Themes", "Themes", "Themes", "Themes", "Themes", "Themes", "Openness", "Openness"),
   label = c("Papers", "Multi-authored papers, percent (degree of collaboration)",
             "Authors per paper (collaborative index)", "Collaborative coefficient",
@@ -470,16 +470,21 @@
 
 # ---- the verb --------------------------------------------------------------
 
-#' The status of a field over the years, with a test of each trend
+#' Measure the indicators of a field year by year and test each for a trend
 #'
 #' @description
 #' **Experimental.** Under review: its arguments, columns and results may
 #' change.
 #'
-#' Established indicators of how a field stands, each computed for every
-#' year, given with its uncertainty in that year, and tested for a trend over
-#' the years. The indicators are those of the literature, under the names
-#' their authors gave them; none is made here.
+#' `field_status()` computes the established indicators of how a field
+#' stands for every year of the data: its output, how its papers are
+#' written together, how new its authors are, what it cites, how large and
+#' how stable its vocabulary is, and how open it is. Each value comes with
+#' its uncertainty in that year and the counts behind it, and each series is
+#' tested for a rising or falling trend. It answers whether a field grows,
+#' collaborates more, cites more recent work or settles its terminology.
+#' The indicators are those of the literature, under the names their
+#' authors gave them; none is made here.
 #'
 #' @details
 #' **The indicators.** *Output*: the papers of the year (Price, 1963;
@@ -491,75 +496,99 @@
 #' in several countries, among the papers with a country (Luukkonen, Persson
 #' & Sivertsen, 1992; Glanzel, 2001). *Community*: the share of the authors
 #' of a year who have no earlier paper in the data (Price & Gursey, 1975;
-#' Bettencourt et al., 2008). *Knowledge base*: the references of a paper
+#' Bettencourt et al., 2008). *References*: the references of a paper
 #' (Yitzhaki & Ben-Tamar, 1991; Dai et al., 2021); Price's index, the share
 #' of the references that are `recent` years old or less (Price, 1970); the
 #' mean age of the references (Lariviere, Archambault & Gingras, 2008); and
-#' their median age, the half-life of Burton and Kebler (1960). *Themes*, on
-#' the author keywords, a keyword counting once in a paper. Size: the
-#' distinct keywords of the year and the keywords of a paper (both followed
-#' over periods by Cobo et al., 2011). Size for the papers: the distinct
-#' keywords per paper, which falls as the papers grow because a vocabulary
-#' grows more slowly than the texts that use it (Heaps, 1978); and the
-#' distinct keywords expected in the same number of papers every year
-#' (`sample_papers`), by sample-based rarefaction (Hurlbert, 1971; Colwell,
-#' Mao & Chang, 2004), the size-free count that Milojevic (2015) takes for
-#' the cognitive extent of a field. Diversity, of the keywords' shares of
-#' the uses: the effective number of keywords of order 1, the exponential of
-#' Shannon's (1948) entropy, and of order 2, the inverse of Simpson's (1949)
-#' index (Hill, 1973; Jost, 2006): the number of equally used keywords that
-#' would be as diverse; and Pielou's (1966) evenness, the entropy over the
-#' largest it could be. Continuity: the
-#' author keywords of a year against those of the year before, as Cobo et
-#' al. (2011) set two consecutive periods side by side: the stability index,
-#' the keywords the two years share over the keywords of either (Small,
-#' 1977; Braam, Moed & van Raan, 1991), and the keywords of the year that
-#' the year before did not use, as a share of the keywords of the year. A
-#' stability index that rises says that the field "consolidates its
-#' terminology" (Cobo et al., 2011). Keywords are told without regard to
-#' capitals: merge their spellings first ([clean_keywords()]). *Openness*:
-#' the share of open-access papers (Piwowar et al., 2018) and of papers that
-#' acknowledge funding (Costas & van Leeuwen, 2012). An indicator whose field
-#' the data lacks is left out.
+#' their median age, the half-life of Burton and Kebler (1960). A reference
+#' is aged from 0 to 100 years; any other age is taken for a misread year.
+#'
+#' *Themes*, on the author keywords, a keyword counting once in a paper.
+#' Size: the distinct keywords of the year and the keywords of a paper
+#' (both followed over periods by Cobo et al., 2011). Size for the papers:
+#' the distinct keywords per paper, which falls as the papers grow because a
+#' vocabulary grows more slowly than the texts that use it (Heaps, 1978);
+#' and the distinct keywords expected in the same number of papers every
+#' year (`sample_papers`), by sample-based rarefaction (Hurlbert, 1971;
+#' Colwell, Mao & Chang, 2004), the size-free count that Milojevic (2015)
+#' takes for the cognitive extent of a field. With `f` the papers of a
+#' year that use a keyword, of `N` papers, the count expected in `m` papers
+#' is exact, with nothing drawn:
+#' \deqn{E(m) = \sum_k \left(1 - {N - f_k \choose m} \Big/ {N \choose m}\right)}{
+#' E(m) = sum over keywords k of (1 - choose(N - f_k, m) / choose(N, m))}
+#' Diversity, of the keywords' shares of the uses: the effective number of
+#' keywords of order 1, the exponential of Shannon's (1948) entropy, and of
+#' order 2, the inverse of Simpson's (1949) index (Hill, 1973; Jost, 2006),
+#' the number of equally used keywords that would be as diverse; and
+#' Pielou's (1966) evenness, the entropy over the largest it could be.
+#' Continuity, the keywords of a year against those of the year before, as
+#' Cobo et al. (2011) set two consecutive periods side by side: the
+#' stability index, the keywords the two years share over the keywords of
+#' either (Small, 1977; Braam, Moed & van Raan, 1991), and the keywords of
+#' the year that the year before did not use, as a share of the keywords of
+#' the year. A stability index that rises says that the field "consolidates
+#' its terminology" (Cobo et al., 2011). Keywords are told without regard to
+#' capitals: merge their spellings first ([clean_keywords()]).
+#'
+#' *Openness*: the share of open-access papers (Piwowar et al., 2018) and
+#' of papers that acknowledge funding (Costas & van Leeuwen, 2012). A paper
+#' whose open-access field is empty is read as closed. An indicator whose
+#' field the data lacks is left out.
 #'
 #' **A year.** A share of papers has Wilson's score interval (Wilson, 1927;
-#' Brown, Cai & DasGupta, 2001). A mean over papers has its t interval.
-#' Price's index and the mean age are counted on references, and the
-#' references of one paper are alike: their interval takes the paper as the
-#' unit, by the variance of a ratio estimator (Cochran, 1977). The count of
-#' papers, the median age, the counts and indexes of the keywords have no
-#' interval. The new keywords have Wilson's interval with the keyword as
-#' the unit.
+#' Brown, Cai & DasGupta, 2001). A mean over papers has its t interval; a
+#' year with one paper has a mean and no interval. Price's index and the
+#' mean age are counted on references, and the references of one paper are
+#' alike: their interval takes the paper as the unit, by the variance of a
+#' ratio estimator (Cochran, 1977). The count of papers, the median age and
+#' the counts and indexes of the keywords have no interval. The new keywords
+#' have Wilson's interval with the keyword as the unit.
 #'
-#' **The trend.** Every indicator is tested by the Mann-Kendall test (Mann,
-#' 1945; Kendall, 1975) on its yearly values: it asks whether the values rise
-#' or fall, without assuming a straight line, and one extreme year moves it
-#' little. Without ties and with fewer than 50 years the p-value is exact;
-#' with ties it is from the normal approximation with the tie-corrected
-#' variance. The size of the trend is Sen's slope, the median of the slopes
-#' between all pairs of years, with its interval (Theil, 1950; Sen, 1968;
-#' Gilbert, 1987). A trend is called rising or falling when the p-value is
-#' below `1 - conf_level`. The p-values are not adjusted for the number of
-#' indicators tested: whether and how to adjust is the reader's decision,
-#' made with `adjust` (for example `"BH"`; Benjamini & Hochberg, 1995), and
-#' the trend is then called on the adjusted p-value. The test and
-#' the slope have been used on yearly series of the literature before
-#' (Marrone, 2019; Curiac, Banias & Micea, 2022).
+#' **The trend.** Every series is tested by the Mann-Kendall test (Mann,
+#' 1945; Kendall, 1975) on its yearly values. With `x_i` the value of year
+#' `t_i`, the statistic counts the pairs of years that rise less those that
+#' fall:
+#' \deqn{S = \sum_{t_i < t_j} \mathrm{sign}(x_j - x_i)}{
+#' S = sum over the pairs of years t_i < t_j of sign(x_j - x_i)}
+#' It asks whether the values rise or fall, without assuming a straight
+#' line, and one extreme year moves it little. Without ties and with fewer
+#' than 50 years the p-value is exact (the permutation distribution of
+#' Kendall's tau, as [stats::cor.test()] gives it); with ties it is from the
+#' normal approximation with the tie-corrected variance and a continuity
+#' correction. The size of the trend is Sen's slope, the median of the
+#' slopes between all pairs of years, with its interval from the ranks of
+#' these slopes (Theil, 1950; Sen, 1968; Gilbert, 1987). A series needs four
+#' years with a value to be tested: three cannot reach p < 0.05. A trend is
+#' called rising or falling, by the sign of Kendall's tau, when the p-value
+#' is below `1 - conf_level`. The p-values are not adjusted for the number
+#' of indicators tested: whether and how to adjust is the reader's
+#' decision, made with `adjust` (for example `"BH"`; Benjamini & Hochberg,
+#' 1995), and the trend is then called on the adjusted p-value. The test
+#' and the slope have been used on yearly series of the literature before
+#' (Marrone, 2020; Curiac, Banias & Micea, 2022).
 #'
 #' Years that follow each other are seldom independent, and dependence
 #' makes the test find trends too easily. `serial_p` is the p-value after
-#' the correction of Hamed and Rao (1998), which widens the variance by the
-#' autocorrelation of the detrended ranks; `holds` says whether a trend that
-#' was found stays below the threshold with it. On a short series the
-#' correction is itself uncertain: it is a check, not the test.
+#' the correction of Hamed and Rao (1998): the series is detrended by Sen's
+#' slope, the autocorrelations of the ranks of what is left are kept where
+#' they are significant at `conf_level`, and the variance of `S` is
+#' multiplied by their ratio `n / n*` (`serial_ratio`), the number of years
+#' over the effective number. It uses the normal approximation, and it is
+#' given only when no year between the first and the last is missing.
+#' `holds` says whether a trend that was found stays below the threshold
+#' with it. On a short series the correction is itself uncertain: it is a
+#' check, not the test.
 #'
 #' **Shares, on the papers.** A share is also tested on the papers
-#' themselves (`x$shares`): the Cochran-Armitage test of a trend in
-#' proportions (Cochran, 1954; Armitage, 1955), and the odds ratio a year
-#' from a logistic regression whose interval is widened by the dispersion of
-#' the years around the line (quasi-binomial; McCullagh & Nelder, 1989). With
-#' thousands of papers the Cochran-Armitage test finds the smallest trend:
-#' read the odds ratio and its interval.
+#' themselves (`get_results(x, "shares")`): the Cochran-Armitage test of a
+#' linear trend in proportions, with the years as scores (Cochran, 1954;
+#' Armitage, 1955), and the odds ratio a year from a logistic regression on
+#' the years. Its standard error is scaled by the dispersion of the years
+#' around the line (quasi-binomial; McCullagh & Nelder, 1989), so the
+#' interval widens when the years scatter more than papers drawn at random
+#' would, and narrows when they scatter less. With thousands of papers the
+#' Cochran-Armitage test finds the smallest trend: read the odds ratio and
+#' its interval.
 #'
 #' **What to keep in mind.** Teams, international collaboration, the number
 #' of references and open access rise in all of science (Wuchty, Jones &
@@ -567,69 +596,88 @@
 #' al., 2018): a rise in one field is not, alone, a sign that the field
 #' matures. The sources of the two indicators of openness make no claim
 #' about the state of a field. Citations are not among the indicators: a
-#' count of citations cannot be compared between publication years without a
-#' fixed citation window (Waltman, 2016). The papers of the latest years are
-#' still entering the databases (Curiac et al., 2022): leave an incomplete
-#' year out with `span`. Gilbert's interval of the slope is meant for more
-#' than ten years; with fewer it is rough. An author is "first-time" by the
-#' data alone: in the first years of the data nearly every author is, so
-#' start the `span` some years after the data does (the years before it are
-#' still read as the authors' history).
+#' count of citations cannot be compared between publication years without
+#' a fixed citation window (Waltman, 2016). The papers of the latest years
+#' are still entering the databases (Curiac et al., 2022): leave an
+#' incomplete year out with `span`. Gilbert's interval of the slope is meant
+#' for more than ten years; with fewer it is rough. An author is
+#' "first-time" by the data alone: the first year of the data has no value,
+#' and in the next years nearly every author is new, so start the `span`
+#' some years after the data does (the years before it are still read as
+#' the authors' history).
 #'
 #' @inheritParams frequencies
-#' @param conf_level The level of the intervals; a trend is called when its
-#'   p-value is below `1 - conf_level`. Default 0.95.
-#' @param adjust An adjustment of the p-values for the number of tests, if
-#'   wanted: a method of [stats::p.adjust()] such as `"BH"` or `"holm"`.
-#'   Default `"none"`: no adjustment is made. When one is asked for, the
-#'   result gains `p_adjusted` and the trends are called on it.
-#' @param recent The age, in years, up to which a reference is recent, for
-#'   Price's index. Default 5, as Price took it.
-#' @param references Read the cited references? Default `TRUE`. It is the
-#'   slow part on a large corpus; `FALSE` leaves the knowledge base out.
-#' @param min_papers The papers a year needs to be among the years tested.
-#'   Default 1: every year with a paper.
-#' @param sample_papers The papers the rarefied count of keywords is for,
-#'   the same every year. Default: the papers with keywords of the smallest
-#'   year tested. A year with fewer has no rarefied count.
+#' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
+#'   data frame, one row per paper. It needs a year (`PY`); the authors
+#'   (`AU`), countries (`AU_CO`), cited references (`CR`), author keywords
+#'   (`DE`), open access (`open_access`) and funding (`funding_details`,
+#'   `funding_texts`) each add their indicators.
+#' @param span The years reported and tested: the first and the last, such
+#'   as `c(2011, 2025)`, both included; `NA` leaves an end open. Default
+#'   `NULL`: every year with a paper. The papers before the span are still
+#'   read as the history of the authors (first-time authors); the papers
+#'   after it are not read.
+#' @param conf_level The level of the intervals, between 0 and 1; a trend is
+#'   called when its p-value is below `1 - conf_level`. Default 0.95.
+#' @param adjust An adjustment of the p-values for the number of indicators
+#'   tested, if wanted: a method of [stats::p.adjust()] such as `"BH"` or
+#'   `"holm"`. Default `"none"`: no adjustment is made. When one is asked
+#'   for, the status table gains `p_adjusted` and the trends are called on
+#'   it.
+#' @param recent The age, in whole years, up to which a reference is recent,
+#'   for Price's index. Default 5, as Price took it.
+#' @param references Read the cited references? `TRUE` (default) or `FALSE`.
+#'   It is the slow part on a large corpus; `FALSE` leaves the knowledge
+#'   base out.
+#' @param min_papers The papers, a whole number, a year needs to be among
+#'   the years tested. Default 1: every year with a paper. The years left out
+#'   are named in a message.
+#' @param sample_papers The number of papers, a whole number, the rarefied
+#'   count of keywords is for, the same every year. Default `NULL`: the
+#'   papers with keywords of the smallest year tested. A year with fewer
+#'   papers with keywords has no rarefied count.
 #'
-#' @return A `scientometrics_result`, a list of data frames.
+#' @return A `scientometrics_result` of kind `"field_status"`, a list of
+#'   three data frames.
 #'
-#'   `x$status`, one row per indicator: `section`, `indicator` (its name in
-#'   code), `label` (in words), `kind` (`"count"`, `"share"`, `"mean"`,
-#'   `"ratio"`, `"median"` or `"index"`), `years` (the years with a value), `first_year`,
-#'   `last_year`, `first` and `last` (the values in these years), `slope`
-#'   (Sen's, a year), `slope_low`, `slope_high`, `intercept` (of the line
-#'   through the middle of the points), `tau` (Kendall's tau-b), `p_value`
-#'   (Mann-Kendall), `exact` (is it exact?), `p_adjusted` (only with `adjust`), `serial_ratio` and
-#'   `serial_p` (Hamed and Rao's variance ratio and p-value), `trend`
-#'   (`"rising"`, `"falling"` or `"no trend shown"`), `holds` (does a trend
-#'   stay with Hamed and Rao's correction? `NA` without a trend) and
-#'   `source`.
+#'   `get_results(x, "status")`, one row per indicator the data gives:
+#'   `section`, `indicator` (its name in code), `label` (in words), `kind`
+#'   (`"count"`, `"share"`, `"mean"`, `"ratio"`, `"median"` or `"index"`),
+#'   `years` (the years with a value), `first_year` and `last_year`,
+#'   `first` and `last` (the values in these years), `slope` (Sen's, a
+#'   year), `slope_low` and `slope_high` (its interval), `intercept` (of the
+#'   line through the middle of the points), `tau` (Kendall's tau-b),
+#'   `p_value` (Mann-Kendall), `exact` (is the p-value exact?),
+#'   `p_adjusted` (only with `adjust`), `serial_ratio` and `serial_p`
+#'   (Hamed and Rao's variance ratio and p-value), `trend` (`"rising"`,
+#'   `"falling"`, `"no trend shown"`, or `NA` for a series of fewer than
+#'   four values), `holds` (does a trend stay with Hamed and Rao's
+#'   correction? `NA` without a trend) and `source`.
 #'
-#'   `x$years`, one row per indicator and year: `section`, `indicator`,
-#'   `label`, `year`, `value`, `conf_low`, `conf_high`, `n` (the papers,
-#'   authors, references or keywords the value rests on, as `basis` says), `basis`,
-#'   and, for an indicator made of counts, the raw numbers: `count`, `out_of`
-#'   and `counted`, which says in words what they count (330 papers with
-#'   authors in several countries of 1,297 papers with a country).
+#'   `get_results(x, "years")`, one row per indicator and year: `section`,
+#'   `indicator`, `label`, `year`, `value`, `conf_low`, `conf_high`, `n`
+#'   (the papers, authors, references or keywords the value rests on),
+#'   `basis` (which of these `n` counts) and, for an indicator made of
+#'   counts, the raw numbers: `count`, `out_of` and `counted`, which says in
+#'   words what they count (330 papers with authors in several countries of
+#'   1,297 papers with a country).
 #'
-#'   `x$shares`, one row per share: `indicator`, `label`, `odds_ratio` (a
-#'   year), `or_low`, `or_high`, `dispersion`, `chi_squared` and `p_value`
+#'   `get_results(x, "shares")`, one row per indicator that is a share:
+#'   `indicator`, `label`, `odds_ratio` (a year), `or_low`, `or_high`,
+#'   `dispersion` (of the quasi-binomial fit), `chi_squared` and `p_value`
 #'   (Cochran-Armitage, one degree of freedom).
 #'
 #'   `plot(x)` draws every indicator over the years with its intervals and
-#'   Sen's line; `plot(x, measure = )` draws the indicators or sections
-#'   named (`measure = c("papers", "Collaboration")`). The panels name the
-#'   indicator only; the tested trend is in the table.
-#'   `plot(x, combined = FALSE)` gives one figure per section in place of one
-#'   figure for all.
+#'   Sen's line; `plot(x, measure = c("papers", "references"))` draws the
+#'   indicators or sections named, and `plot(x, combined = FALSE)` gives one
+#'   figure per section. The panels name the indicator only; the tested
+#'   trend is in the table.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data` or argument, when
-#' `data` has no year, and when fewer than four years have `min_papers`
-#' papers. Warns with `scientometrics_no_converge` when the logistic
-#' regression of a share does not converge.
+#'   Raises `scientometrics_bad_input` when `data` is not a data frame of
+#'   papers or has no year, when an argument is not as described, and when
+#'   fewer than four years have `min_papers` papers. Warns with
+#'   `scientometrics_no_converge` when the logistic regression of a share
+#'   does not converge; its odds ratio is then `NA`.
 #'
 #' @references
 #' Ajiferuke, I., Burrell, Q., & Tague, J. (1988). Collaborative coefficient:
@@ -640,7 +688,8 @@
 #' frequencies. *Biometrics, 11*(3), 375-386. \doi{10.2307/3001775}
 #'
 #' Benjamini, Y., & Hochberg, Y. (1995). Controlling the false discovery
-#' rate. *Journal of the Royal Statistical Society: Series B, 57*(1),
+#' rate: A practical and powerful approach to multiple testing. *Journal of
+#' the Royal Statistical Society: Series B (Methodological), 57*(1),
 #' 289-300. \doi{10.1111/j.2517-6161.1995.tb02031.x}
 #'
 #' Bettencourt, L. M. A., Kaiser, D. I., Kaur, J., Castillo-Chavez, C., &
@@ -648,13 +697,14 @@
 #' of scientific fields. *Scientometrics, 75*(3), 495-518.
 #' \doi{10.1007/s11192-007-1888-4}
 #'
+#' Bornmann, L., & Mutz, R. (2015). Growth rates of modern science: A
+#' bibliometric analysis based on the number of publications and cited
+#' references. *Journal of the Association for Information Science and
+#' Technology, 66*(11), 2215-2222. \doi{10.1002/asi.23329}
+#'
 #' Braam, R. R., Moed, H. F., & van Raan, A. F. J. (1991). Mapping of science
 #' by combined co-citation and word analysis. II: Dynamical aspects. *Journal
 #' of the American Society for Information Science, 42*(4), 252-266.
-#'
-#' Bornmann, L., & Mutz, R. (2015). Growth rates of modern science. *Journal
-#' of the Association for Information Science and Technology, 66*(11),
-#' 2215-2222. \doi{10.1002/asi.23329}
 #'
 #' Brown, L. D., Cai, T. T., & DasGupta, A. (2001). Interval estimation for a
 #' binomial proportion. *Statistical Science, 16*(2), 101-133.
@@ -680,7 +730,9 @@
 #' *Ecology, 85*(10), 2717-2727. \doi{10.1890/03-0557}
 #'
 #' Costas, R., & van Leeuwen, T. N. (2012). Approaching the "reward
-#' triangle". *Journal of the American Society for Information Science and
+#' triangle": General analysis of the presence of funding acknowledgments
+#' and "peer interactive communication" in scientific publications.
+#' *Journal of the American Society for Information Science and
 #' Technology, 63*(8), 1647-1661. \doi{10.1002/asi.22692}
 #'
 #' Curiac, C.-D., Banias, O., & Micea, M. (2022). Evaluating research trends
@@ -720,8 +772,9 @@
 #' Griffin.
 #'
 #' Lariviere, V., Archambault, E., & Gingras, Y. (2008). Long-term variations
-#' in the aging of scientific literature. *Journal of the American Society
-#' for Information Science and Technology, 59*(2), 288-296.
+#' in the aging of scientific literature: From exponential growth to
+#' steady-state science (1900-2004). *Journal of the American Society for
+#' Information Science and Technology, 59*(2), 288-296.
 #' \doi{10.1002/asi.20744}
 #'
 #' Lawani, S. M. (1986). Some bibliometric correlates of quality in
@@ -735,7 +788,7 @@
 #' Mann, H. B. (1945). Nonparametric tests against trend. *Econometrica,
 #' 13*(3), 245-259. \doi{10.2307/1907187}
 #'
-#' Marrone, M. (2019). Application of entity linking to identify research
+#' Marrone, M. (2020). Application of entity linking to identify research
 #' fronts and trends. *Scientometrics, 122*(1), 357-379.
 #' \doi{10.1007/s11192-019-03274-x}
 #'
@@ -745,17 +798,19 @@
 #' Milojevic, S. (2015). Quantifying the cognitive extent of science.
 #' *Journal of Informetrics, 9*(4), 962-973. \doi{10.1016/j.joi.2015.10.005}
 #'
+#' Persson, O., Glanzel, W., & Danell, R. (2004). Inflationary bibliometric
+#' values: The role of scientific collaboration and the need for relative
+#' indicators in evaluative studies. *Scientometrics, 60*(3), 421-432.
+#' \doi{10.1023/B:SCIE.0000034384.35498.7d}
+#'
 #' Pielou, E. C. (1966). The measurement of diversity in different types of
 #' biological collections. *Journal of Theoretical Biology, 13*, 131-144.
 #' \doi{10.1016/0022-5193(66)90013-0}
 #'
-#' Persson, O., Glanzel, W., & Danell, R. (2004). Inflationary bibliometric
-#' values. *Scientometrics, 60*(3), 421-432.
-#' \doi{10.1023/B:SCIE.0000034384.35498.7d}
-#'
 #' Piwowar, H., Priem, J., Lariviere, V., Alperin, J. P., Matthias, L.,
 #' Norlander, B., Farley, A., West, J., & Haustein, S. (2018). The state of
-#' OA. *PeerJ, 6*, e4375. \doi{10.7717/peerj.4375}
+#' OA: A large-scale analysis of the prevalence and impact of Open Access
+#' articles. *PeerJ, 6*, e4375. \doi{10.7717/peerj.4375}
 #'
 #' Price, D. J. de S. (1963). *Little science, big science*. Columbia
 #' University Press.
@@ -805,9 +860,17 @@
 #' \doi{10.1126/science.1136099}
 #'
 #' Yitzhaki, M., & Ben-Tamar, D. (1991). Number of references in biochemistry
-#' and other fields. *Scientometrics, 21*(1), 3-22. \doi{10.1007/BF02019179}
+#' and other fields: A case study of the Journal of Biological Chemistry
+#' throughout 1910-1985. *Scientometrics, 21*(1), 3-22.
+#' \doi{10.1007/BF02019179}
+#'
+#' @seealso [keyword_status()] and [author_status()] for the keywords and
+#'   the authors in depth; [describe()], [collaboration()], [reference_age()],
+#'   [author_turnover()] and [growth()] for single indicators;
+#'   [thematic_evolution()] and [trend_topics()] for the themes.
 #'
 #' @examples
+#' # Twelve papers a year for ten years, whose teams grow with the years.
 #' set.seed(1)
 #' papers <- data.frame(
 #'   year = rep(2012:2021, each = 12),
@@ -815,11 +878,13 @@
 #'     paste(sample(LETTERS, sample(seq_len(1 + step %/% 3), 1)), collapse = ";")
 #'   }, character(1))
 #' )
-#' trends <- field_status(papers)
-#' trends
-#' get_results(trends, "years")
-#' @seealso [describe()], [collaboration()], [reference_age()], [author_turnover()], [growth()],
-#'   [thematic_evolution()] for the themes the keywords form, [trend_topics()] for the keywords of each year
+#' status <- field_status(papers)
+#' status
+#' get_results(status, "status")
+#' # One indicator year by year: the mean number of authors per paper.
+#' team_size <- get_results(status, "years", measure = "collaborative_index")
+#' team_size
+#' get_results(status, "shares")
 #' @export
 field_status <- function(data, span = NULL, conf_level = 0.95, adjust = "none", recent = 5, references = TRUE,
                          min_papers = 1, sample_papers = NULL, sep = ";") {
@@ -1020,17 +1085,21 @@ field_status <- function(data, span = NULL, conf_level = 0.95, adjust = "none", 
   split(indicators, factor(sections, levels = unique(sections)))
 }
 
-# Which indicators `measure` names, by indicator or by section, in any case.
+# A section or indicator in lowercase, as it is written in `measure`: "References" is "references".
+.ft_one_word <- function(names) gsub("[^a-z0-9]+", "_", tolower(trimws(names)))
+
+# Which indicators `measure` names, by indicator or by section. Every section has a one-word name, written
+# in lowercase ("references"); its printed heading ("References") is read as the same.
 .ft_measured <- function(measure, indicators, sections) {
   if (!is.character(measure) || anyNA(measure)) .bad_input("`measure` must name indicators or sections")
-  wanted <- tolower(measure)
-  unknown <- measure[!(wanted %in% c(tolower(indicators), tolower(sections)))]
+  wanted <- .ft_one_word(measure)
+  unknown <- measure[!(wanted %in% c(.ft_one_word(indicators), .ft_one_word(sections)))]
   if (length(unknown) > 0L) {
     .bad_input(sprintf("`measure` names no indicator or section: %s. Indicators: %s. Sections: %s",
                        paste(unknown, collapse = ", "), paste(indicators, collapse = ", "),
-                       paste(unique(sections), collapse = ", ")))
+                       paste(unique(.ft_one_word(sections)), collapse = ", ")))
   }
-  tolower(indicators) %in% wanted | tolower(sections) %in% wanted
+  .ft_one_word(indicators) %in% wanted | .ft_one_word(sections) %in% wanted
 }
 
 .bb_plot_field_status <- function(table, about, measure = NULL) {

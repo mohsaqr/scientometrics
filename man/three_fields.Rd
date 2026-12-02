@@ -2,7 +2,7 @@
 % Please edit documentation in R/fields.R
 \name{three_fields}
 \alias{three_fields}
-\title{The three-field plot: how the top entries of three fields share papers}
+\title{Follow the top entries of three fields through the papers they share}
 \usage{
 three_fields(
   data,
@@ -18,17 +18,22 @@ three_fields(
 )
 }
 \arguments{
-\item{data}{A bibliometrix data frame, one row per paper.}
+\item{data}{A bibliography, one row per paper: a data frame with the tidy
+columns of \code{\link[=as_tidy]{as_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
+a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
+one paper share a cell, separated by \code{sep}.}
 
-\item{left, middle, right}{The three fields: \code{"authors"}, \code{"keywords"},
-\code{"keywords_plus"}, \code{"sources"}, \code{"countries"}, \code{"institutions"},
-\code{"document_types"} or \code{"references"}. Default authors, keywords and
-sources. The middle field must differ from the other two.}
+\item{left, middle, right}{The three fields, one string each:
+\code{"authors"}, \code{"keywords"}, \code{"keywords_plus"}, \code{"sources"},
+\code{"countries"}, \code{"institutions"}, \code{"document_types"} or
+\code{"references"}. Default authors, keywords and sources. The middle field
+must differ from the other two; the left and the right may be the same.}
 
 \item{n_left, n_middle, n_right}{How many entries of each field are
-followed, the most frequent first. Default 20 each, as in bibliometrix.}
+followed, the most frequent first: whole numbers of 1 or more. Default
+20 each, as in bibliometrix.}
 
-\item{sep}{The separator inside a field. Default \code{";"}.}
+\item{sep}{The separator between the values of one cell. Default \code{";"}.}
 
 \item{span}{The years to describe: the first and the last, such as
 \code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
@@ -41,35 +46,43 @@ on those papers alone. Default \code{NULL}: every paper.}
 general to say anything. A character vector, or a data frame or file
 whose first column holds them. Only a whole value is left out, never
 part of one; capitals and spacing are overlooked. The data is not
-changed, and a message counts what was left out. Default \code{NULL}:
-nothing.}
+changed, and a message counts what was left out and names the values not
+found. Default \code{NULL}: nothing.}
 }
 \value{
-A \code{scientometrics_result}, a list of two data frames.
-\code{x$flows}, one row per pair of entries that share at least one paper:
-\code{from_field}, \code{from}, \code{to_field}, \code{to} and \code{papers} (the papers with
-both); the links of the left field to the middle come first, then
-those of the middle to the right, each most papers first. \code{x$entries},
-one row per entry followed: \code{field}, \code{rank} (within its field), \code{name},
-\code{papers} (its appearances, as \code{\link[=frequencies]{frequencies()}} counts them) and \code{linked}
-(whether it shares a paper with the field next to it).
+A \code{scientometrics_result} with two tables. \code{get_results(x, "flows")} (also \code{as.data.frame(x)}), one row per pair of entries that
+share at least one paper: \code{from_field}, \code{from}, \code{to_field}, \code{to} and
+\code{papers} (the papers with both); the links of the left field to the
+middle come first, then those of the middle to the right, each most
+papers first. \code{get_results(x, "entries")}, one row per entry followed:
+\code{field}, \code{rank} (within its field), \code{name}, \code{papers} (its appearances,
+as \code{\link[=frequencies]{frequencies()}} counts them) and \code{linked} (whether it shares a paper
+with the field next to it). Raises \code{scientometrics_bad_input} for a bad
+\code{data}, field, number of entries, \code{sep} or \code{span}, a missing column, a
+middle field equal to one of the others, and data in which no paper
+carries entries of two neighbouring fields. Drawing the figure raises
+\code{scientometrics_missing_package} without ggalluvial.
 }
 \description{
-Follows the most frequent entries of three fields through the papers they
-share: which keywords each leading author writes about, and in which
-sources those keywords are published. A link joins an entry of the left
-field to an entry of the middle field, or an entry of the middle field to
-one of the right field, and its weight is the number of papers that carry
-both. The figure is the Sankey diagram of bibliometrix's
-\code{threeFieldsPlot()} (Aria and Cuccurullo, 2017).
+\code{three_fields()} follows the most frequent entries of three fields
+through the papers they share: which keywords each leading author writes
+about, and in which sources those keywords are published. A link joins
+an entry of the left field to an entry of the middle field, or an entry
+of the middle field to one of the right field, and its weight is the
+number of papers that carry both. \code{plot()} draws it as the Sankey diagram
+of bibliometrix's \code{threeFieldsPlot()} (Aria & Cuccurullo, 2017).
 }
 \details{
 The entries of each field are ranked as \code{\link[=frequencies]{frequencies()}} ranks them, and
 the first \code{n_left}, \code{n_middle} and \code{n_right} are followed. The links are
-counted by \code{\link[=cooccurrence]{cooccurrence()}}: a paper counts once for a pair of entries,
+counted by \code{\link[=cooccurrence]{cooccurrence()}}: the weight of the link of entries a and b is
+the number of papers that carry both, a paper counted once for a pair
 even when it writes one of them twice. The left field is linked only to
 the middle one and the middle only to the right one; the left and the
-right fields are not linked to each other.
+right fields are not linked to each other. When every entry of two
+neighbouring fields is followed, the weights of their links add up to
+the sum over the papers of the product of their numbers of distinct
+entries in the two fields.
 
 \code{"references"} are the cited references as they are written (\code{CR}), read
 as \code{\link[=describe]{describe()}} reads them: white space, full stops and commas made one
@@ -88,17 +101,9 @@ the wrong entries when two neighbouring fields follow different numbers of
 entries (its \code{meltx()} reads the columns by the row numbers), which this
 function does not.
 
-An entry that shares no paper with the field next to it is in
-\code{x$entries} with \code{linked = FALSE} and is not drawn; a message counts them.
+An entry that shares no paper with the field next to it is in the table
+\code{entries} with \code{linked = FALSE} and is not drawn; a message counts them.
 }
-\section{Errors}{
-
-Raises \code{scientometrics_bad_input} for a bad \code{data}, field, number of
-entries, \code{sep} or \code{span}, a missing column, or a middle field equal to
-one of the others. Drawing the figure raises
-\code{scientometrics_missing_package} without ggalluvial.
-}
-
 \examples{
 papers <- data.frame(
   AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S", "CHO M;KIM J"),
@@ -108,7 +113,7 @@ papers <- data.frame(
 )
 fields <- three_fields(papers)
 fields
-fields$entries
+get_results(fields, "entries")
 three_fields(papers, left = "keywords", middle = "authors", right = "sources", n_middle = 2)
 }
 \references{
@@ -117,5 +122,6 @@ comprehensive science mapping analysis. \emph{Journal of Informetrics}, 11(4),
 959-975. \doi{10.1016/j.joi.2017.08.007}
 }
 \seealso{
-\code{\link[=cooccurrence]{cooccurrence()}}, \code{\link[=frequencies]{frequencies()}}, \code{\link[=coupling_map]{coupling_map()}}
+\code{\link[=cooccurrence]{cooccurrence()}} and \code{\link[=frequencies]{frequencies()}}, which count the links and
+the entries; \code{\link[=coupling_map]{coupling_map()}}; \code{\link[=get_results]{get_results()}}.
 }

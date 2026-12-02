@@ -43,14 +43,16 @@
   sum(is.na(before) != is.na(after) | (!is.na(before) & !is.na(after) & before != after))
 }
 
-#' The basic cleaning of a bibliography, in one call
+#' Run the safe cleaning steps of a bibliography in one call
 #'
 #' @description
-#' Runs the cleaning steps that are safe to run without looking, in order,
-#' each at its conservative default, and says what each one did: repeated
-#' records removed, the country of each author read from the addresses,
-#' and the names of authors, the keywords and the institutions written one
-#' way where they differ only in how they are typed.
+#' `clean_data()` runs the cleaning steps that are safe to run without
+#' looking, in order, each at its conservative default, and says what each
+#' one did: repeated records removed, the country of each author read from
+#' the addresses, and the names of authors, the keywords and the
+#' institutions written one way where they differ only in how they are
+#' typed. It is the first step after [read_data()]; the merges that need a
+#' judgement are left to the cleaning verbs run one by one.
 #'
 #' @details
 #' Each step is a verb of the package, run as that verb runs by default,
@@ -69,7 +71,7 @@
 #' * `authors`: [clean_authors()]. Names that differ only by capitals,
 #'   spacing or accents are one name.
 #' * `keywords`: [clean_keywords()]. Keywords that differ only by capitals
-#'   or spacing are one keyword.
+#'   or spacing are one keyword, written in capitals.
 #' * `institutions`: [clean_institutions()]. Adds `institutions`, read
 #'   from the addresses.
 #' * `references`: [clean_references()]. Off by default: it is slow on a
@@ -83,24 +85,32 @@
 #' ending in `_original`, as the verbs do. The gender of authors is an
 #' inference and not a cleaning: see [infer_gender()].
 #'
+#' The steps run in the order of the list above; each takes the papers the
+#' step before it left. The verbs' own messages are kept in the report
+#' (`said`), and one message at the end says what each step did, each count
+#' with its share of the papers the step was given.
+#'
 #' @param data A bibliography ([as_tidy()], [read_data()]) or a
 #'   bibliometrix data frame.
 #' @param duplicates,countries,authors,keywords,institutions,references
-#'   Run the step? Default `TRUE` for all but `references`.
+#'   `TRUE` or `FALSE`: run the step. Default `TRUE` for all but
+#'   `references`.
 #' @param output `"data"` (default): the cleaned bibliography. `"report"`:
 #'   the table of what each step did, without the data.
 #'
-#' @return The cleaned bibliography, a data frame with one row per paper.
-#'   With `output = "report"`, a data frame with one row per step: `step`,
+#' @return With `output = "data"`, the cleaned bibliography: a base
+#'   `data.frame` as [as_tidy()] returns it, one row per paper that remains,
+#'   with the columns the steps added. With `output = "report"`, a base
+#'   `data.frame` with one row per step, in the order they run: `step`,
 #'   `run` (`FALSE` for a step switched off or left out), `papers_before`,
-#'   `papers_after`, `changed` (records removed, or papers the step gave a
-#'   value or rewrote), `unit` (what `changed` counts), `seconds` and
-#'   `said` (what the step said, or why it was left out). The same is said
-#'   in messages as the steps run.
-#'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data` or a switch that is
-#' not `TRUE` or `FALSE`. An error in a step is the error of its verb.
+#'   `papers_after`, `changed` (records removed, papers given a country or
+#'   an institution, or papers with a value rewritten; `NA` for a step that
+#'   did not run), `unit` (what `changed` counts), `seconds` (the time the
+#'   step took) and `said` (what the step said, or why it was left out).
+#'   Raises `scientometrics_bad_input` for a bad `data` or a switch that is
+#'   not `TRUE` or `FALSE`; an `output` outside the two is refused by
+#'   [match.arg()], with an error of base R's class. An error in a step is
+#'   the error of its verb.
 #'
 #' @examples
 #' papers <- as_tidy(data.frame(
@@ -109,11 +119,12 @@
 #'   title = c("A study", "Another study", "A study"), year = c(2020, 2021, 2020),
 #'   doi = c("10.1/a", "10.1/b", "10.1/a")
 #' ))
-#' cleaned <- clean_data(papers)
-#' cleaned$authors
+#' clean_data(papers)
 #' clean_data(papers, output = "report")
 #' @seealso [clean_authors()], [clean_keywords()], [clean_institutions()],
-#'   [remove_duplicates()], [extract_countries()]
+#'   [clean_references()], [remove_duplicates()] and [extract_countries()],
+#'   the steps; [duplicates()] to see repeated records before removing them;
+#'   [replace_data()] to apply a review sheet.
 #' @export
 clean_data <- function(data, duplicates = TRUE, countries = TRUE, authors = TRUE, keywords = TRUE, institutions = TRUE,
                        references = FALSE, output = c("data", "report")) {

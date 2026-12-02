@@ -423,3 +423,24 @@ test_that("a separator that occurs inside a gender label is refused", {
   odd <- data.frame(AU = c("AliceaBob", "DonaCory"), gender = c("femaleamale", "maleafemale"), PY = 2020)
   expect_error(gender_homophily(odd, sep = "a", within = NULL), class = "scientometrics_bad_input")
 })
+
+# ---- added: the illustration of the help page, by enumeration ------------------------
+
+test_that("on the eight equally likely three-author papers, alpha for all authors is -2/7", {
+  # Every mix of men (M) and women (F) on three places, once: the papers of independent fair coins.
+  mixes <- c("M;M;M", "M;M;F", "M;F;M", "F;M;M", "M;F;F", "F;M;F", "F;F;M", "F;F;F")
+  papers <- data.frame(
+    AU = sprintf("A%d;B%d;C%d", 1:8, 1:8, 1:8),
+    gender = gsub("M", "male", gsub("F", "female", mixes, fixed = TRUE), fixed = TRUE),
+    PY = 2020
+  )
+  found <- get_results(quiet(gender_homophily(papers, within = NULL, permutations = 20, bootstrap = 20,
+                                              interval_shuffles = 0)), "homophily")
+  # p: (m - 1) / 2 over the seven papers with a man, 0 (x3), 1/2 (x3), 1: 2.5 / 7.
+  # q: m / 2 over the seven papers with a woman, 0, 1/2 (x3), 1 (x3): 4.5 / 7.
+  expect_equal(found$p[1], 2.5 / 7)
+  expect_equal(found$q[1], 4.5 / 7)
+  expect_equal(found$alpha, c(-2 / 7, 0, 0))
+  # First (last) author a man: his co-authors are men 1, 1/2, 1/2, 0 of the time; a woman, the same.
+  expect_equal(c(found$p[2], found$q[2]), c(1 / 2, 1 / 2))
+})

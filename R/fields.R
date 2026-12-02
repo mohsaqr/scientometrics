@@ -15,24 +15,28 @@
   if (identical(field, "references")) list(what = "keywords", column = "CR") else list(what = field, column = NULL)
 }
 
-#' The three-field plot: how the top entries of three fields share papers
+#' Follow the top entries of three fields through the papers they share
 #'
 #' @description
-#' Follows the most frequent entries of three fields through the papers they
-#' share: which keywords each leading author writes about, and in which
-#' sources those keywords are published. A link joins an entry of the left
-#' field to an entry of the middle field, or an entry of the middle field to
-#' one of the right field, and its weight is the number of papers that carry
-#' both. The figure is the Sankey diagram of bibliometrix's
-#' `threeFieldsPlot()` (Aria and Cuccurullo, 2017).
+#' `three_fields()` follows the most frequent entries of three fields
+#' through the papers they share: which keywords each leading author writes
+#' about, and in which sources those keywords are published. A link joins
+#' an entry of the left field to an entry of the middle field, or an entry
+#' of the middle field to one of the right field, and its weight is the
+#' number of papers that carry both. `plot()` draws it as the Sankey diagram
+#' of bibliometrix's `threeFieldsPlot()` (Aria & Cuccurullo, 2017).
 #'
 #' @details
 #' The entries of each field are ranked as [frequencies()] ranks them, and
 #' the first `n_left`, `n_middle` and `n_right` are followed. The links are
-#' counted by [cooccurrence()]: a paper counts once for a pair of entries,
+#' counted by [cooccurrence()]: the weight of the link of entries a and b is
+#' the number of papers that carry both, a paper counted once for a pair
 #' even when it writes one of them twice. The left field is linked only to
 #' the middle one and the middle only to the right one; the left and the
-#' right fields are not linked to each other.
+#' right fields are not linked to each other. When every entry of two
+#' neighbouring fields is followed, the weights of their links add up to
+#' the sum over the papers of the product of their numbers of distinct
+#' entries in the two fields.
 #'
 #' `"references"` are the cited references as they are written (`CR`), read
 #' as [describe()] reads them: white space, full stops and commas made one
@@ -51,31 +55,32 @@
 #' entries (its `meltx()` reads the columns by the row numbers), which this
 #' function does not.
 #'
-#' An entry that shares no paper with the field next to it is in
-#' `x$entries` with `linked = FALSE` and is not drawn; a message counts them.
+#' An entry that shares no paper with the field next to it is in the table
+#' `entries` with `linked = FALSE` and is not drawn; a message counts them.
 #'
 #' @inheritParams frequencies
-#' @param left,middle,right The three fields: `"authors"`, `"keywords"`,
-#'   `"keywords_plus"`, `"sources"`, `"countries"`, `"institutions"`,
-#'   `"document_types"` or `"references"`. Default authors, keywords and
-#'   sources. The middle field must differ from the other two.
+#' @param left,middle,right The three fields, one string each:
+#'   `"authors"`, `"keywords"`, `"keywords_plus"`, `"sources"`,
+#'   `"countries"`, `"institutions"`, `"document_types"` or
+#'   `"references"`. Default authors, keywords and sources. The middle field
+#'   must differ from the other two; the left and the right may be the same.
 #' @param n_left,n_middle,n_right How many entries of each field are
-#'   followed, the most frequent first. Default 20 each, as in bibliometrix.
+#'   followed, the most frequent first: whole numbers of 1 or more. Default
+#'   20 each, as in bibliometrix.
 #'
-#' @return A `scientometrics_result`, a list of two data frames.
-#'   `x$flows`, one row per pair of entries that share at least one paper:
-#'   `from_field`, `from`, `to_field`, `to` and `papers` (the papers with
-#'   both); the links of the left field to the middle come first, then
-#'   those of the middle to the right, each most papers first. `x$entries`,
-#'   one row per entry followed: `field`, `rank` (within its field), `name`,
-#'   `papers` (its appearances, as [frequencies()] counts them) and `linked`
-#'   (whether it shares a paper with the field next to it).
-#'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data`, field, number of
-#' entries, `sep` or `span`, a missing column, or a middle field equal to
-#' one of the others. Drawing the figure raises
-#' `scientometrics_missing_package` without ggalluvial.
+#' @return A `scientometrics_result` with two tables. `get_results(x,
+#'   "flows")` (also `as.data.frame(x)`), one row per pair of entries that
+#'   share at least one paper: `from_field`, `from`, `to_field`, `to` and
+#'   `papers` (the papers with both); the links of the left field to the
+#'   middle come first, then those of the middle to the right, each most
+#'   papers first. `get_results(x, "entries")`, one row per entry followed:
+#'   `field`, `rank` (within its field), `name`, `papers` (its appearances,
+#'   as [frequencies()] counts them) and `linked` (whether it shares a paper
+#'   with the field next to it). Raises `scientometrics_bad_input` for a bad
+#'   `data`, field, number of entries, `sep` or `span`, a missing column, a
+#'   middle field equal to one of the others, and data in which no paper
+#'   carries entries of two neighbouring fields. Drawing the figure raises
+#'   `scientometrics_missing_package` without ggalluvial.
 #'
 #' @references
 #' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
@@ -91,9 +96,10 @@
 #' )
 #' fields <- three_fields(papers)
 #' fields
-#' fields$entries
+#' get_results(fields, "entries")
 #' three_fields(papers, left = "keywords", middle = "authors", right = "sources", n_middle = 2)
-#' @seealso [cooccurrence()], [frequencies()], [coupling_map()]
+#' @seealso [cooccurrence()] and [frequencies()], which count the links and
+#'   the entries; [coupling_map()]; [get_results()].
 #' @export
 three_fields <- function(data, left = "authors", middle = "keywords", right = "sources", n_left = 20, n_middle = 20,
                          n_right = 20, sep = ";", span = NULL, remove = NULL) {
@@ -234,14 +240,16 @@ three_fields <- function(data, left = "authors", middle = "keywords", right = "s
   ifelse(known & year_mean > 0, citations / year_mean, NA_real_)
 }
 
-#' The coupling map: clusters of documents placed by centrality and impact
+#' Cluster coupled documents and place the clusters by centrality and impact
 #'
 #' @description
-#' Groups the documents (or the authors, or the sources) that cite the same
-#' references, and places each group on a map by how central it is in the
-#' coupling network and by how much it is cited. It is bibliometrix's
-#' `couplingMap()` (Aria and Cuccurullo, 2017; Aria, Misuraca and Spano,
-#' 2020) on a network built by bibnets.
+#' `coupling_map()` groups the documents (or the authors, or the sources)
+#' that cite the same references, and places each group on a map by how
+#' central it is in the coupling network and by how much it is cited. It
+#' answers which bodies of work a field holds, and which of them are both
+#' central and cited. It is bibliometrix's `couplingMap()` (Aria &
+#' Cuccurullo, 2017; Aria, Misuraca & Spano, 2020) on a network built by
+#' bibnets.
 #'
 #' @details
 #' Two documents are coupled when they cite the same reference (Kessler,
@@ -265,18 +273,21 @@ three_fields <- function(data, left = "authors", middle = "keywords", right = "s
 #' `networkPlot()`). An algorithm that draws random numbers (louvain,
 #' leiden, leading_eigen, infomap) is run `runs` times from the seeds
 #' `seed`, `seed + 1`, ..., and the partition with the highest modularity is
-#' kept, as bibliometrix does for louvain and leiden; `x$stability` says how
-#' far the runs agree. The others run once. bibliometrix also computes a
+#' kept, as bibliometrix does for louvain and leiden; the table `stability`
+#' says how far the runs agree. The others run once. bibliometrix also computes a
 #' Salton-normalised copy of the network and `community.repulsion`, which
 #' only place the nodes of its network drawing; the map does not use them,
 #' so they are not arguments here. `similarity = "none"` gives the network
 #' bibliometrix clusters.
 #'
 #' The centrality of a cluster is 100 times the mean PageRank of its
-#' members in the weighted network. Its impact is the mean normalised
+#' members in the weighted network, \eqn{100 \bar{PR}_k}{100 mean(PR)}; as
+#' PageRank adds to 1 over the network, the sizes of the clusters times
+#' their centralities add to 100. Its impact is the mean normalised
 #' citation score of its members: a paper's citations over the mean of the
-#' papers of its year in the data (Waltman, van Eck, van Leeuwen, Visser and
-#' van Raan, 2011); for an author or a source, the mean over its papers.
+#' papers of its year in the data, \eqn{c_i / \bar{c}_{y(i)}}{c_i / mean(c of year y(i))}
+#' (Waltman, van Eck, van Leeuwen, Visser & van Raan, 2011); for an author
+#' or a source, the mean over its papers.
 #' bibliometrix leaves the members whose score is below 1 out of the mean
 #' (`impact_floor`), and gives a cluster without any an impact of 0.
 #' `impact = "global"` divides the citations of the database (`TC`);
@@ -308,14 +319,15 @@ three_fields <- function(data, left = "authors", middle = "keywords", right = "s
 #'
 #' @inheritParams frequencies
 #' @param analysis What is coupled: `"documents"` (default), `"authors"` or
-#'   `"sources"`.
+#'   `"sources"`. Authors need `AU`, sources `SO`.
 #' @param field What two documents share: `"references"` (default),
 #'   `"keywords"` or `"keywords_plus"`. Authors and sources are coupled by
 #'   references only.
 #' @param n How many entries of the network are kept, those with most links
-#'   first. Default 500, as in bibliometrix.
+#'   first: a whole number of 1 or more. Default 500, as in bibliometrix.
 #' @param minfreq The smallest cluster drawn, in members per thousand
-#'   papers of `data`, as bibliometrix's `minfreq`. Default 5.
+#'   papers of `data`, as bibliometrix's `minfreq`: one number, 0 or more.
+#'   Default 5. 0 draws every cluster.
 #' @param impact `"global"` (default: the citations `TC`) or `"local"` (the
 #'   citations from the other papers of the data).
 #' @param impact_floor Members whose normalised citation score is below it
@@ -324,15 +336,19 @@ three_fields <- function(data, left = "authors", middle = "keywords", right = "s
 #' @param cluster The community algorithm of igraph: `"walktrap"`
 #'   (default), `"louvain"`, `"leiden"`, `"fast_greedy"`,
 #'   `"leading_eigen"`, `"infomap"` or `"edge_betweenness"`.
-#' @param resolution The resolution of louvain and leiden. Default `NULL`:
-#'   bibliometrix's, 1 for louvain and 0.75 for leiden.
-#' @param seed The first seed of the random numbers. Default 123, as in
-#'   bibliometrix. The random state of the session is put back after.
-#' @param runs How many seeds a random algorithm is run from. Default 10.
+#' @param resolution The resolution of louvain and leiden, one positive
+#'   number. Default `NULL`: bibliometrix's, 1 for louvain and 0.75 for
+#'   leiden.
+#' @param seed The first seed of the random numbers, a whole number.
+#'   Default 123, as in bibliometrix. The random state of the session is put
+#'   back after.
+#' @param runs How many seeds a random algorithm is run from, a whole number
+#'   of 1 or more. Default 10.
 #' @param label_field The keywords that label a cluster: `"keywords"`
 #'   (default), `"keywords_plus"`, or `NULL` to label it by its member of
 #'   highest impact.
-#' @param n_labels How many keywords label a cluster. Default 3.
+#' @param n_labels How many keywords label a cluster, a whole number of 1 or
+#'   more. Default 3.
 #' @param counting,similarity,threshold,min_occur Arguments of the bibnets
 #'   builder, under its names and with its defaults: how a reference
 #'   counts, how a link is put in proportion to its two ends, the smallest
@@ -343,25 +359,34 @@ three_fields <- function(data, left = "authors", middle = "keywords", right = "s
 #' @param ... Further arguments of the bibnets builder, such as
 #'   `deduplicate` or `strip_quotes`.
 #'
-#' @return A `scientometrics_result`, a list of three data frames.
-#'   `x$coupling_clusters`, one row per cluster in the order of their
-#'   numbers: `cluster`, `label`, `size` (members), `centrality`, `impact`,
-#'   `rank_centrality`, `rank_impact` (their ranks among all clusters, ties
-#'   averaged) and `shown` (drawn on the map). `x$documents` (or
-#'   `x$authors`, `x$sources`), one row per entry of the network, by
-#'   cluster: `name` (the paper's `SR`, the author, the source), `cluster`,
-#'   `pagerank`, `papers` (of the entry), `citations` (`TC`, or the local
-#'   citations; for an author or a source their mean) and `impact` (the
-#'   normalised score; `NA` without a year or a count). `x$stability`, one
-#'   row per run of the algorithm: `run`, `seed`, `clusters`, `modularity`,
-#'   `nmi` and `adjusted_rand` (the agreement of the run with the kept
-#'   partition, 1 for the same) and `kept`.
+#' @return A `scientometrics_result` with three tables.
+#'   `get_results(x, "coupling_clusters")` (also `as.data.frame(x)`), one
+#'   row per cluster in the order of their numbers: `cluster`, `label`,
+#'   `size` (members), `centrality`, `impact`, `rank_centrality`,
+#'   `rank_impact` (their ranks among all clusters, ties averaged) and
+#'   `shown` (drawn on the map). `get_results(x, "documents")` (or
+#'   `"authors"`, `"sources"`), one row per entry of the network, by
+#'   cluster and then most PageRank first: `name` (the paper's `SR`, the
+#'   author, the source), `cluster`, `pagerank`, `papers` (of the entry),
+#'   `citations` (`TC`, or the local citations; for an author or a source
+#'   their mean) and `impact` (the normalised score; `NA` without a year or
+#'   a count). `get_results(x, "stability")`, one row per run of the
+#'   algorithm: `run`, `seed`, `clusters`, `modularity`, `nmi` and
+#'   `adjusted_rand` (the agreement of the run with the kept partition, 1
+#'   for the same) and `kept`. The numbers of the clusters follow igraph's
+#'   and can change with the order of the rows; when `n` keeps every entry,
+#'   the clusters, their members and their measures do not.
 #'
-#' @section Errors:
-#' Raises `scientometrics_bad_input` for a bad `data` or argument, a missing
-#' column, or a network without links, and `scientometrics_missing_package`
-#' without bibnets or igraph. An argument bibnets refuses is refused by
-#' bibnets.
+#'   Raises `scientometrics_bad_input` for a bad `data`, `n`, `minfreq`,
+#'   `impact_floor`, `resolution`, `seed`, `runs`, `label_field`,
+#'   `n_labels`, `sep` or `span`, authors or sources coupled by keywords, a
+#'   missing column, or a network without links; and
+#'   `scientometrics_missing_package` without bibnets or igraph. A value of
+#'   `analysis`, `field`, `impact` or `cluster` outside its list is refused
+#'   by [match.arg()], with an error of base R's class. An argument bibnets
+#'   refuses is refused by bibnets. With `impact = "local"`, warns
+#'   `scientometrics_no_local_citations` when no paper is cited by another
+#'   of the data.
 #'
 #' @references
 #' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
@@ -370,7 +395,7 @@ three_fields <- function(data, left = "authors", middle = "keywords", right = "s
 #'
 #' Aria, M., Misuraca, M., & Spano, M. (2020). Mapping the evolution of
 #' social research and data science on 30 years of Social Indicators
-#' Research. *Social Indicators Research*, 149, 803-831.
+#' Research. *Social Indicators Research*, 149(3), 803-831.
 #' \doi{10.1007/s11205-020-02281-3}
 #'
 #' Kessler, M. M. (1963). Bibliographic coupling between scientific papers.
@@ -387,16 +412,20 @@ three_fields <- function(data, left = "authors", middle = "keywords", right = "s
 #'          "HAN Y, 2022, J A", "SEO D, 2023, J B"),
 #'   CR = c("R1;R2;R3", "R1;R2;R4", "R2;R3", "R7;R8;R9", "R7;R8", "R8;R9"),
 #'   DE = c("CHATBOTS;FEEDBACK", "CHATBOTS", "FEEDBACK", "MOOCS;DROPOUT", "MOOCS", "DROPOUT"),
+#'   SO = c("J A", "J A", "J B", "J B", "J A", "J B"),
 #'   PY = c(2020, 2021, 2021, 2022, 2022, 2023),
 #'   TC = c(10, 4, 2, 8, 1, 3)
 #' )
 #' if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", quietly = TRUE)) {
 #'   map <- coupling_map(papers, minfreq = 0)
 #'   map
-#'   map$documents
-#'   map$stability
+#'   get_results(map, "documents")
+#'   get_results(map, "stability")
+#'   coupling_map(papers, analysis = "sources", minfreq = 0)
 #' }
-#' @seealso [three_fields()], [network_of()], [clean_references()]
+#' @seealso [three_fields()]; [network_of()] for the coupling network
+#'   itself; [clean_references()] to merge the variants of a reference
+#'   first; [get_results()].
 #' @export
 coupling_map <- function(data, analysis = c("documents", "authors", "sources"),
                          field = c("references", "keywords", "keywords_plus"), n = 500, minfreq = 5,

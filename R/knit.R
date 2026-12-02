@@ -11,11 +11,13 @@
   table[] <- Map(\(column, is_year) {
     if (is.list(column)) column <- vapply(column, \(v) paste(v, collapse = "; "), character(1))
     if (is.numeric(column)) {
-      whole <- is.finite(column) & abs(column - round(column)) < 1e-9
+      # A whole number is exactly whole: a p-value of 6e-10 is not 0 (so no tolerance here).
+      whole <- is.finite(column) & column == round(column)
       return(ifelse(is.na(column), "", ifelse(is.infinite(column), ifelse(column > 0, "Inf", "-Inf"),
              ifelse(whole, formatC(column, format = "f", digits = 0, big.mark = if (is_year) "" else ","),
+                    ifelse(abs(column) < 0.001, formatC(column, format = "e", digits = 2),
                     ifelse(abs(column) < 1, formatC(column, format = "fg", digits = 3),
-                           formatC(column, format = "f", digits = 2, big.mark = ","))))))
+                           formatC(column, format = "f", digits = 2, big.mark = ",")))))))
     }
     if (is.logical(column)) return(ifelse(is.na(column), "", ifelse(column, "yes", "no")))
     column <- as.character(column)
@@ -68,28 +70,69 @@
              tables, names(tables), seq_along(tables) == 1L), use.names = FALSE)
 }
 
-#' Results in a Quarto or R Markdown document
+#' Show a result as HTML tables in a Quarto or R Markdown document
 #'
 #' @description
 #' In a document, a result of this package is shown as tables, one for each
 #' of its data frames, with its title above; the console keeps the text
 #' print methods. knitr calls these methods itself: a chunk that ends with
-#' `describe(papers)` or `analysis(papers)` shows tables, with no `##` text.
+#' `describe(papers)` or `analysis(papers)` shows tables, with no `##` text,
+#' and nothing needs to be written in the document to have them.
 #'
-#' @param x A result of the package.
-#' @param options The chunk options, given by knitr.
-#' @param n Rows shown of each table. Default 20.
-#' @param ... Unused.
+#' @details
+#' Each table of the result ([get_results()]) is one HTML table: the first
+#' under the title of the result, the others under their names. The numbers
+#' are written for reading: whole numbers with a comma between thousands
+#' (but not in a column of years), other numbers at two decimals, and
+#' numbers below one at three significant digits; `TRUE` and `FALSE` are
+#' `yes` and `no`, a missing value is an empty cell, and text is cut at 80
+#' characters. A table longer than `n` rows shows its first `n` and says how
+#' many there are. The corpus summary of [describe()] is shown by its
+#' sections, [growth()] in words with the fitted counts as a second table,
+#' and a status verb by its lines.
 #'
-#' @return A `knit_asis` object: the HTML of the tables.
+#' An analysis ([analysis()]) is shown as its print method shows it, in
+#' brief: the first result of each of its parts (the corpus, the
+#' citations, the sources, the authors, ...) with its tables, then a line
+#' naming the parts. The HTML is written as raw
+#' HTML (a fenced `{=html}` block), so that the document's Markdown never
+#' reads a cell such as `(2019)` or `1.` as Markdown.
+#'
+#' @param x A result of the package: a `scientometrics_result` or a
+#'   `scientometrics_analysis`.
+#' @param options The chunk options, given by knitr. Not used.
+#' @param n The number of rows shown of each table, a whole number. Default
+#'   20.
+#' @param ... Not used.
+#'
+#' @return A `knit_asis` object, the HTML of the tables as one string,
+#'   which knitr writes into the document. Raises no classed error of its
+#'   own.
 #'
 #' @examples
 #' papers <- data.frame(PY = rep(2015:2024, times = c(2, 3, 3, 5, 6, 8, 11, 13, 18, 22)))
-#' if (requireNamespace("knitr", quietly = TRUE)) knitr::knit_print(growth(papers))
+#' grown <- growth(papers)
+#' if (requireNamespace("knitr", quietly = TRUE)) knitr::knit_print(grown)
+#' if (requireNamespace("knitr", quietly = TRUE)) {
+#'   authors <- data.frame(AU = c("KIM J;LEE A", "KIM J", "PARK S"), PY = c(2020, 2021, 2022))
+#'   top <- frequencies(authors, what = "authors")
+#'   knitr::knit_print(top, n = 2)
+#' }
+#' @seealso [get_results()] for the tables of a result as data frames.
 #' @name knit_print
 #' @exportS3Method knitr::knit_print
 knit_print.scientometrics_result <- function(x, options = list(), n = 20, ...) {
   .kn_output(.kn_result_tables(x, n))
+}
+
+#' @rdname knit_print
+#' @exportS3Method knitr::knit_print
+knit_print.scientometrics_table <- function(x, options = list(), ...) {
+  # A table of get_results(): every row up to 50, the first 20 of a longer one (chunk option `rows` says
+  # otherwise); a wide table scrolls sideways.
+  class(x) <- "data.frame"
+  rows <- options$rows %||% (if (nrow(x) <= 50L) Inf else 20L)
+  .kn_output(c("<div style=\"overflow-x: auto;\">", .kn_table(x, n = rows, chars = options$chars %||% 80L), "</div>"))
 }
 
 #' @rdname knit_print
