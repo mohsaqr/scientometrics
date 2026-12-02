@@ -343,23 +343,29 @@
 # Each author of each paper with the Scopus author ID beside it, for the papers
 # whose authors and IDs line up one to one.
 .au_id_table <- function(papers, column, sep) {
-  if (!"author_ids" %in% names(papers)) return(.au_orcid_table(papers, column, sep))
+  if (!"author_ids" %in% names(papers) || all(is.na(papers$author_ids))) return(.au_orcid_table(papers, column, sep))
   cut <- \(cells, at) lapply(strsplit(as.character(cells), at, fixed = TRUE), trimws)
   names_of <- cut(papers[[column]], sep)
   ids_of <- cut(papers$author_ids, ";")
   stated <- !is.na(papers[[column]]) & !is.na(papers$author_ids)
   aligned <- stated & lengths(names_of) == lengths(ids_of)
-  table <- data.frame(paper = rep.int(which(aligned), lengths(names_of[aligned])),
+  table <- data.frame(paper = rep.int(which(aligned), lengths(names_of[aligned])), position = sequence(lengths(names_of[aligned])),
                       name = unlist(names_of[aligned]), id = unlist(ids_of[aligned]), stringsAsFactors = FALSE)
+  # An identifier is one author within its database: the same number in two databases is two authors.
+  if ("database" %in% names(papers)) {
+    source <- as.character(papers$database)[table$paper]
+    table$id <- ifelse(is.na(table$id) | !nzchar(table$id) | is.na(source), table$id, paste(source, table$id, sep = ":"))
+  }
   attr(table, "left_out") <- sum(stated & !aligned)
-  attr(table, "label") <- if (any(grepl("^https?://", table$id))) "author IDs" else "Scopus author IDs"
+  attr(table, "label") <- if (any(grepl("https?://", table$id))) "author IDs" else "Scopus author IDs"
   table
 }
 
 # The names of the byline that an ORCID stands for, in an export that writes "Family, Given/ORCID" (Web of
 # Science). The name there is that of the ORCID record, in an order of its own and sometimes misspelled, so an
-# ORCID is given to an author only when its family name is in the name of exactly one author of the paper and
-# that author gets no other ORCID. On 4,440 real records 91% of the ORCIDs find their author this way.
+# ORCID is given to an author only when its family name is the family name of exactly one author of the paper,
+# the given names start with the same letter, and that author gets no other ORCID. On 4,440 real records nine
+# ORCIDs in ten find their author this way.
 .au_orcid_table <- function(papers, column, sep) {
   if (!"orcids" %in% names(papers) || !any(grepl("/", papers$orcids, fixed = TRUE))) return(NULL)
   cut <- \(cells, at) lapply(strsplit(as.character(cells), at, fixed = TRUE), trimws)
@@ -367,30 +373,37 @@
   stated <- which(!is.na(papers[[column]]) & !is.na(papers$orcids))
   names_of <- cut(papers[[column]][stated], sep)
   entries_of <- cut(papers$orcids[stated], ";")
-  byline <- data.frame(paper = rep.int(stated, lengths(names_of)), name = unlist(names_of), stringsAsFactors = FALSE)
-  byline$key <- letters_of(byline$name)
+  byline <- data.frame(paper = rep.int(stated, lengths(names_of)), position = sequence(lengths(names_of)),
+                       name = unlist(names_of), stringsAsFactors = FALSE)
+  # A name of the byline is "Family, Given" or "Given Family": its letters end, or begin, with the family name.
+  inverted <- grepl(",", byline$name, fixed = TRUE)
+  byline$key <- letters_of(ifelse(inverted, paste(sub("^[^,]*,", "", byline$name), sub(",.*$", "", byline$name)), byline$name))
   entries <- data.frame(paper = rep.int(stated, lengths(entries_of)), entry = unlist(entries_of), stringsAsFactors = FALSE)
   entries <- entries[grepl("/", entries$entry, fixed = TRUE), ]
   entries$id <- sub("^.*/", "", entries$entry)
-  entries$family <- letters_of(sub(",.*$", "", sub("/[^/]*$", "", entries$entry)))
-  entries <- entries[nchar(entries$family) >= 3L & grepl("^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$", entries$id), ]
+  written <- sub("/[^/]*$", "", entries$entry)
+  entries$family <- letters_of(sub(",.*$", "", written))
+  entries$given <- letters_of(ifelse(grepl(",", written, fixed = TRUE), sub("^[^,]*,", "", written), ""))
+  entries <- entries[nchar(entries$family) >= 2L & grepl("^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$", entries$id), ]
   entries$entry_row <- seq_len(nrow(entries))
   paired <- merge(entries, byline, by = "paper")
-  paired <- paired[mapply(grepl, paired$family, paired$key, MoreArgs = list(fixed = TRUE)), ]
+  fits <- endsWith(paired$key, paired$family) & nchar(paired$key) > nchar(paired$family) &
+    (!nzchar(paired$given) | substr(paired$key, 1L, 1L) == substr(paired$given, 1L, 1L))
+  paired <- paired[fits, ]
   # One author for the ORCID, and one ORCID for the author, in the paper.
   authors_fit <- table(paired$entry_row)
   paired <- paired[paired$entry_row %in% names(authors_fit)[authors_fit == 1L], ]
-  author_of <- paste(paired$paper, paired$name, sep = "\r")
+  author_of <- paste(paired$paper, paired$position)
   ids_fit <- tapply(paired$id, author_of, \(ids) length(unique(ids)))
   paired <- paired[author_of %in% names(ids_fit)[ids_fit == 1L], ]
-  table <- data.frame(paper = paired$paper, name = paired$name, id = paired$id, stringsAsFactors = FALSE)
+  table <- data.frame(paper = paired$paper, position = paired$position, name = paired$name, id = paired$id,
+                      stringsAsFactors = FALSE)
   attr(table, "left_out") <- 0L
   attr(table, "unmatched") <- nrow(entries) - nrow(table)
   attr(table, "label") <- "ORCIDs"
   table
 }
 
-# One Scopus author ID, one name: the name most of its papers use.
 .au_merge_ids <- function(papers, ids, column, sep, needed = TRUE) {
   if (!is.null(ids)) return(.au_verb(papers, ids = ids))
   table <- .au_id_table(papers, column, sep)
@@ -409,14 +422,16 @@
   moved <- new != table$name
   changed <- unique(table$paper[moved])
   if (length(changed) > 0L) {
-    # Each name of a changed paper is replaced where it stands: the table may hold some of its authors only.
-    renamed <- split(data.frame(old = table$name[moved], new = new[moved], stringsAsFactors = FALSE), table$paper[moved])
+    # Each name is replaced at its own place on the byline: two authors of one paper may be written alike.
+    places <- split(data.frame(position = table$position[moved], new = new[moved], stringsAsFactors = FALSE),
+                    table$paper[moved])
     written <- lapply(strsplit(as.character(papers[[column]][changed]), sep, fixed = TRUE), trimws)
-    papers[[column]][changed] <- mapply(\(names, changes) {
-      at <- match(names, changes$old)
-      names[!is.na(at)] <- changes$new[at[!is.na(at)]]
+    rewritten <- mapply(\(names, at) {
+      names[at$position] <- at$new
       paste(names, collapse = paste0(sep, " "))
-    }, written, renamed[as.character(changed)])
+    }, written, places[as.character(changed)])
+    papers[[column]] <- as.character(papers[[column]])
+    papers[[column]][changed] <- rewritten
   }
   label <- attr(table, "label")
   unmatched <- attr(table, "unmatched") %||% 0L

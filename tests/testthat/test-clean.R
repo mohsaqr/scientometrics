@@ -369,3 +369,27 @@ test_that("an ORCID of Web of Science joins the spellings of the one author its 
   expect_identical(quiet(author_clean(wos[5:1, ], include = "ids"))$authors[4], "Dragan Gasevic; Mohammed Saqr")
   expect_identical(joined$authors_original, wos$authors)
 })
+
+test_that("an identifier renames the author at its own place, and never another author", {
+  # Two authors of one paper written alike, under two identifiers: each takes the name of its own identifier.
+  alike <- data.frame(authors = c("Same; Same", "Zeta", "Zeta", "Alpha", "Alpha"),
+                      author_ids = c("11;22", "11", "11", "22", "22"), stringsAsFactors = FALSE)
+  expect_identical(quiet(author_clean(alike))$authors[1], "Zeta; Alpha")
+  expect_identical(quiet(author_clean(transform(alike, authors = factor(authors))))$authors[1], "Zeta; Alpha")
+  # The same number in two databases is two authors.
+  two <- data.frame(authors = c("Alfa", "Alfa", "Zulu", "Zulu", "Zulu"), author_ids = rep("111", 5),
+                    database = c("Scopus", "Scopus", "Lens", "Lens", "Lens"), stringsAsFactors = FALSE)
+  expect_identical(quiet(author_clean(two))$authors, two$authors)
+  # The family name of an ORCID is not looked for in a given name: "John, Ada" is not John Smith.
+  given <- data.frame(authors = c("Ada Jones; John Smith", "Ada John", "Ada John"),
+                      orcids = rep("John, Ada/0000-0002-1825-0097", 3), stringsAsFactors = FALSE)
+  expect_identical(quiet(author_clean(given))$authors, given$authors)
+  # A column of identifiers that is empty leaves the ORCIDs to be read.
+  expect_identical(quiet(author_clean(transform(given, author_ids = NA_character_)))$authors, given$authors)
+  # "Family, Given" on the byline is read as well, and the given names must start alike.
+  inverted <- data.frame(authors = c("Gasevic, Dragan; Gasevic, Nina", "Gasevic, D.; Saqr, Mohammed", "Gasevic, Dragan"),
+                         orcids = c("Gasevic, Dragan/0000-0001-0000-0001", "Gasevic, Dragan/0000-0001-0000-0001",
+                                    "Gasevic, Dragan/0000-0001-0000-0001"), stringsAsFactors = FALSE)
+  expect_identical(quiet(author_clean(inverted, include = "ids"))$authors[2], "Gasevic, Dragan; Saqr, Mohammed")
+  expect_identical(quiet(author_clean(inverted, include = "ids"))$authors[1], inverted$authors[1])
+})
