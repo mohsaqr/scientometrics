@@ -152,16 +152,3 @@ test_that("fun() names the calls that take the tables and figures of a result, a
   expect_setequal(unique(listed$subject), names(.subjects))
   expect_error(fun(1), class = "scientometrics_bad_input")
 })
-
-test_that("the greeting is printed once in a session, before the first result printed", {
-  yearly <- data.frame(PY = rep(2018:2022, each = 4), DE = rep(c("MOOC", "AI; MOOC", "AI", "LMS"), 5))
-  topics <- suppressMessages(keyword_descriptives(yearly))
-  before <- options(scientometrics.love = TRUE)
-  rm(list = ls(.love_seen), envir = .love_seen)
-  first <- utils::capture.output(print(topics))
-  again <- utils::capture.output(print(topics))
-  expect_true(any(grepl("#####", first, fixed = TRUE)))
-  expect_false(any(grepl("#####", again, fixed = TRUE)))
-  options(before)
-  expect_identical(first[-seq_len(length(first) - length(again))], again)
-})

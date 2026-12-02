@@ -678,7 +678,6 @@ field <- function(data, analysis = "core", plot = FALSE, ...) .subject("field", 
 #' @return `x`, invisibly, after printing its analyses, the rows of each and the analyses left out.
 #' @export
 print.scientometrics_bundle <- function(x, ...) {
-  .love()
   subject <- attr(x, "subject")
   skipped <- attr(x, "skipped")
   cat(sprintf("%s(): %d analys%s\n", subject, length(x), if (length(x) == 1L) "is" else "es"))
@@ -979,22 +978,4 @@ fun <- function(x) {
                 attr(x, "subject")))
   }
   invisible(rows)
-}
-
-# ---- a greeting, for the time being -------------------------------------------------------------
-# Printed once in a session, before the first result that is printed. To remove it: delete this
-# block, the calls of .love() in the print methods, tests/testthat/setup-love.R and its test.
-.love_seen <- new.env(parent = emptyenv())
-.love <- function() {
-  if (!is.null(.love_seen$shown) || isFALSE(getOption("scientometrics.love")) ||
-      identical(Sys.getenv("R_SCIENTOMETRICS_LOVE"), "false")) return(invisible())
-  .love_seen$shown <- TRUE
-  cat(c("",
-        "  ###     ##        #####   ##   ##  #######    ##    ##   #####   ##    ##",
-        "   #      ##       ##   ##  ##   ##  ##          ##  ##   ##   ##  ##    ##",
-        "   #      ##       ##   ##  ##   ##  #####        ####    ##   ##  ##    ##",
-        "   #      ##       ##   ##   ## ##   ##            ##     ##   ##  ##    ##",
-        "  ###     #######   #####     ###    #######       ##      #####    ######",
-        "", ""), sep = "\n")
-  invisible()
 }

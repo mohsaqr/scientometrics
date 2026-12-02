@@ -811,7 +811,6 @@ networks <- function(data,
 #' }
 #' @export
 print.scientometrics_network <- function(x, n = 10, ...) {
-  .love()
   about <- cograph::get_meta(x)
   cat(about$title, "\n", sep = "")
   built <- about$construction

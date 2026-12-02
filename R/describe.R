@@ -584,7 +584,6 @@ NULL
 #' @rdname scientometrics_tables
 #' @export
 print.scientometrics_tables <- function(x, ...) {
-  .love()
   invisible(lapply(unclass(x), \(table) {
     print(table, ...)
     cat("\n")
@@ -1072,7 +1071,6 @@ as.data.frame.scientometrics_result <- function(x, row.names = NULL, optional = 
 #' @rdname scientometrics_result
 #' @export
 print.scientometrics_result <- function(x, n = 20, ...) {
-  .love()
   table <- as.data.frame(x)
   cat(attr(x, "describe")$title, "\n", sep = "")
   if (identical(attr(x, "describe")$kind, "describe") && "section" %in% names(table)) return(invisible(.bb_print_corpus(x, table)))
@@ -3732,7 +3730,6 @@ summary.scientometrics_analysis <- function(object, analysis = NULL, ...) {
 #'   first table of each field.
 #' @export
 print.scientometrics_analysis <- function(x, detailed = FALSE, ...) {
-  .love()
   if (!(isTRUE(detailed) || isFALSE(detailed))) .bad_input("`detailed` must be TRUE or FALSE")
   parts <- unclass(x)
   cat(sprintf("Analysis of %s papers\n\n", format(attr(x, "papers"), big.mark = ",")))
