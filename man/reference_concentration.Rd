@@ -9,13 +9,14 @@ reference_concentration(
   top = c(0.001, 0.01, 0.1),
   identity = c("work", "text"),
   sep = ";",
-  span = NULL
+  span = NULL,
+  plot = FALSE
 )
 }
 \arguments{
 \item{data}{A bibliography with one row per paper (tidy columns
 \code{references} and \code{year}, or bibliometrix's \code{CR} and \code{PY}), or the table
-of \code{\link[=reference_table]{reference_table()}}, which is read once for every \code{reference_} verb.}
+of \code{\link[=reference_extract]{reference_extract()}}, which is read once for every \code{reference_} verb.}
 
 \item{top}{The shares of the most cited works to report, as proportions
 above 0 and up to 1. Default \code{c(0.001, 0.01, 0.1)}: the top 0.1\%, 1\% and
@@ -23,7 +24,7 @@ above 0 and up to 1. Default \code{c(0.001, 0.01, 0.1)}: the top 0.1\%, 1\% and
 equal to 15 significant digits are one column.}
 
 \item{identity}{How a cited work is known: \code{"work"} (default) or \code{"text"};
-see \code{\link[=reference_table]{reference_table()}}. A table of \code{\link[=reference_table]{reference_table()}} keeps the
+see \code{\link[=reference_extract]{reference_extract()}}. A table of \code{\link[=reference_extract]{reference_extract()}} keeps the
 identity it was read with.}
 
 \item{sep}{The separator between the references of a paper. Default
@@ -31,9 +32,12 @@ identity it was read with.}
 
 \item{span}{The citing years to keep, such as \code{c(1990, 2025)}; \code{NA} leaves
 an end open. Default \code{NULL}: every year.}
+
+\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
+figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
 }
 \value{
-A \code{scientometrics_result} with one table, \code{get_results(x, "concentration")}, one row per citing year with a named work:
+A \code{scientometrics_result} with one table, \code{result_get(x, "concentration")}, one row per citing year with a named work:
 \itemize{
 \item \code{year}: the citing year;
 \item \code{works}: the distinct works cited that year (\eqn{n});
@@ -85,14 +89,14 @@ the share.
 \code{percent_entries_for_half} as a percent of \eqn{n}.
 }
 
-These are the measures of \code{\link[=concentration]{concentration()}}, year by year. Works never
+These are the measures of \code{\link[=keyword_concentration]{keyword_concentration()}}, year by year. Works never
 cited in the year are not seen, so the shares are among cited works only
 (Chu and Evans measure all papers of a field, cited or not); as most works
 are cited once a year, the Gini of cited works is small. A work written two
 ways is two works and distorts the distribution, in no one direction:
 splitting counts (2, 2) into (2, 1, 1) raises the Gini from 0 to 1/6 and
 lowers the HHI from 1/2 to 3/8. Clean the references first
-(\code{\link[=clean_references]{clean_references()}}).
+(\code{\link[=reference_clean]{reference_clean()}}).
 
 A year whose references name no work (each is a year alone) has no row.
 }
@@ -114,7 +118,7 @@ papers <- data.frame(
 # 2010: Lee cited twice, Kim once: Gini 1/6, HHI 5/9, top work 2/3 of the
 # citations.
 concentrated <- reference_concentration(papers, top = 0.5)
-get_results(concentrated, "concentration")
+result_get(concentrated, "concentration")
 }
 \references{
 Chu, J. S. G., & Evans, J. A. (2021). Slowed canonical progress in large
@@ -134,6 +138,6 @@ measure with application to West Europe. \emph{Comparative Political Studies},
 12(1), 3-27. \doi{10.1177/001041407901200101}
 }
 \seealso{
-\code{\link[=concentration]{concentration()}} for the same measures of any count,
-\code{\link[=reference_turnover]{reference_turnover()}}, \code{\link[=reference_table]{reference_table()}}.
+\code{\link[=keyword_concentration]{keyword_concentration()}} for the same measures of any count,
+\code{\link[=reference_turnover]{reference_turnover()}}, \code{\link[=reference_extract]{reference_extract()}}.
 }

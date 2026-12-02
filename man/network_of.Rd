@@ -22,7 +22,7 @@ network_of(
 }
 \arguments{
 \item{data}{A bibliography, one row per paper: a data frame with the tidy
-columns of \code{\link[=as_tidy]{as_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
+columns of \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
 a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
 one paper share a cell, separated by \code{sep}.}
 
@@ -60,13 +60,12 @@ among them. Default \code{NULL}: every entry.}
 out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
 
-\item{remove}{Values left out of the count: the search terms of the study
-(\verb{learning analytics} in a study of learning analytics) or words too
-general to say anything. A character vector, or a data frame or file
-whose first column holds them. Only a whole value is left out, never
-part of one; capitals and spacing are overlooked. The data is not
-changed, and a message counts what was left out and names the values not
-found. Default \code{NULL}: nothing.}
+\item{remove}{Values left out of the entries described (needs \code{what}): the
+search terms of the study or words too general to say anything. A
+character vector, or a data frame or file whose first column holds them.
+Only a whole value is left out, never part of one; capitals and spacing
+are overlooked. The data is not changed, and a message counts what was
+left out. Default \code{NULL}: nothing.}
 
 \item{...}{Further arguments of the bibnets function, such as \code{type},
 \code{attention} or \code{self_loops}.}
@@ -97,8 +96,8 @@ Two entries are linked when they appear in the same paper. The arguments
 of bibnets, under the same names, with the same defaults and the same
 meaning; nothing is added to them and nothing is chosen for them. The
 data is first cut to \code{span} and, with \code{remove}, the values to leave out
-are taken from the column the network is built from. \code{\link[=plot_network]{plot_network()}}
-and \code{\link[=plot_map]{plot_map()}} take the same arguments.
+are taken from the column the network is built from. \code{\link[=figure_network]{figure_network()}}
+and \code{\link[=figure_map]{figure_map()}} take the same arguments.
 }
 \examples{
 papers <- data.frame(
@@ -115,7 +114,7 @@ if (requireNamespace("bibnets", quietly = TRUE)) {
 }
 }
 \seealso{
-\code{\link[=plot_network]{plot_network()}} and \code{\link[=plot_map]{plot_map()}} to draw the network,
-\code{\link[=cooccurrence]{cooccurrence()}} for the links between two different fields,
+\code{\link[=figure_network]{figure_network()}} and \code{\link[=figure_map]{figure_map()}} to draw the network,
+\code{\link[=keyword_cooccurrence]{keyword_cooccurrence()}} for the links between two different fields,
 \code{\link[bibnets:author_network]{bibnets::author_network()}}.
 }

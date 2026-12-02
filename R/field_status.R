@@ -345,7 +345,7 @@
 
   if (has("AU")) {
     size <- .bb_tokens(data, "authors", NULL, sep)$per_paper
-    # A missing author list is no author, not one: as collaboration() reads it.
+    # A missing author list is no author, not one: as authorship_collaboration() reads it.
     size[is.na(data$AU)] <- 0L
     authored <- dated & size > 0L
     series$degree_of_collaboration <- .ft_share(year, years, size > 1L, authored, conf_level)
@@ -476,7 +476,7 @@
 #' **Experimental.** Under review: its arguments, columns and results may
 #' change.
 #'
-#' `field_status()` computes the established indicators of how a field
+#' `field_trends()` computes the established indicators of how a field
 #' stands for every year of the data: its output, how its papers are
 #' written together, how new its authors are, what it cites, how large and
 #' how stable its vocabulary is, and how open it is. Each value comes with
@@ -528,7 +528,7 @@
 #' the year that the year before did not use, as a share of the keywords of
 #' the year. A stability index that rises says that the field "consolidates
 #' its terminology" (Cobo et al., 2011). Keywords are told without regard to
-#' capitals: merge their spellings first ([clean_keywords()]).
+#' capitals: merge their spellings first ([keyword_clean()]).
 #'
 #' *Openness*: the share of open-access papers (Piwowar et al., 2018) and
 #' of papers that acknowledge funding (Costas & van Leeuwen, 2012). A paper
@@ -580,7 +580,7 @@
 #' check, not the test.
 #'
 #' **Shares, on the papers.** A share is also tested on the papers
-#' themselves (`get_results(x, "shares")`): the Cochran-Armitage test of a
+#' themselves (`result_get(x, "shares")`): the Cochran-Armitage test of a
 #' linear trend in proportions, with the years as scores (Cochran, 1954;
 #' Armitage, 1955), and the odds ratio a year from a logistic regression on
 #' the years. Its standard error is scaled by the dispersion of the years
@@ -606,8 +606,8 @@
 #' some years after the data does (the years before it are still read as
 #' the authors' history).
 #'
-#' @inheritParams frequencies
-#' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
+#' @inheritParams keyword_descriptives
+#' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
 #'   data frame, one row per paper. It needs a year (`PY`); the authors
 #'   (`AU`), countries (`AU_CO`), cited references (`CR`), author keywords
 #'   (`DE`), open access (`open_access`) and funding (`funding_details`,
@@ -637,10 +637,12 @@
 #'   papers with keywords of the smallest year tested. A year with fewer
 #'   papers with keywords has no rarefied count.
 #'
+#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
+#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
 #' @return A `scientometrics_result` of kind `"field_status"`, a list of
 #'   three data frames.
 #'
-#'   `get_results(x, "status")`, one row per indicator the data gives:
+#'   `result_get(x, "status")`, one row per indicator the data gives:
 #'   `section`, `indicator` (its name in code), `label` (in words), `kind`
 #'   (`"count"`, `"share"`, `"mean"`, `"ratio"`, `"median"` or `"index"`),
 #'   `years` (the years with a value), `first_year` and `last_year`,
@@ -654,7 +656,7 @@
 #'   four values), `holds` (does a trend stay with Hamed and Rao's
 #'   correction? `NA` without a trend) and `source`.
 #'
-#'   `get_results(x, "years")`, one row per indicator and year: `section`,
+#'   `result_get(x, "years")`, one row per indicator and year: `section`,
 #'   `indicator`, `label`, `year`, `value`, `conf_low`, `conf_high`, `n`
 #'   (the papers, authors, references or keywords the value rests on),
 #'   `basis` (which of these `n` counts) and, for an indicator made of
@@ -662,7 +664,7 @@
 #'   words what they count (330 papers with authors in several countries of
 #'   1,297 papers with a country).
 #'
-#'   `get_results(x, "shares")`, one row per indicator that is a share:
+#'   `result_get(x, "shares")`, one row per indicator that is a share:
 #'   `indicator`, `label`, `odds_ratio` (a year), `or_low`, `or_high`,
 #'   `dispersion` (of the quasi-binomial fit), `chi_squared` and `p_value`
 #'   (Cochran-Armitage, one degree of freedom).
@@ -864,10 +866,10 @@
 #' throughout 1910-1985. *Scientometrics, 21*(1), 3-22.
 #' \doi{10.1007/BF02019179}
 #'
-#' @seealso [keyword_status()] and [author_status()] for the keywords and
-#'   the authors in depth; [describe()], [collaboration()], [reference_age()],
-#'   [author_turnover()] and [growth()] for single indicators;
-#'   [thematic_evolution()] and [trend_topics()] for the themes.
+#' @seealso [vocabulary_trends()] and [authorship_trends()] for the keywords and
+#'   the authors in depth; [keyword_descriptives()], [authorship_collaboration()], [reference_age()],
+#'   [authorship_turnover()] and [field_growth()] for single indicators;
+#'   [theme_evolution()] and [keyword_timing()] for the themes.
 #'
 #' @examples
 #' # Twelve papers a year for ten years, whose teams grow with the years.
@@ -878,15 +880,15 @@
 #'     paste(sample(LETTERS, sample(seq_len(1 + step %/% 3), 1)), collapse = ";")
 #'   }, character(1))
 #' )
-#' status <- field_status(papers)
+#' status <- field_trends(papers)
 #' status
-#' get_results(status, "status")
+#' result_get(status, "status")
 #' # One indicator year by year: the mean number of authors per paper.
-#' team_size <- get_results(status, "years", measure = "collaborative_index")
+#' team_size <- result_get(status, "years", measure = "collaborative_index")
 #' team_size
-#' get_results(status, "shares")
+#' result_get(status, "shares")
 #' @export
-field_status <- function(data, span = NULL, conf_level = 0.95, adjust = "none", recent = 5, references = TRUE,
+field_trends <- function(data, span = NULL, conf_level = 0.95, adjust = "none", recent = 5, references = TRUE,
                          min_papers = 1, sample_papers = NULL, sep = ";") {
   data <- .bb_check(data)
   .bb_needs(data, "PY")
@@ -931,7 +933,7 @@ field_status <- function(data, span = NULL, conf_level = 0.95, adjust = "none", 
                   sample_papers = attr(yearly, "sample_papers")))
 }
 
-# ---- the trend of each entry (trends()) ------------------------------------
+# ---- the trend of each entry (keyword_trends()) ------------------------------------
 
 # `conf_level` and `adjust` as the tests take them.
 .ft_check_test <- function(conf_level, adjust) {
@@ -947,7 +949,7 @@ field_status <- function(data, span = NULL, conf_level = 0.95, adjust = "none", 
 
 # The share of the papers of a year that name an entry, tested for a trend over the years: the test Marrone
 # (2019) and Curiac et al. (2022) apply to the yearly frequency of a topic. One row per entry of `table` (the
-# rows of trends(): `year`, `name`, `papers`), `per_year` being the papers of each year of `span`. Mann-Kendall
+# rows of keyword_trends(): `year`, `name`, `papers`), `per_year` being the papers of each year of `span`. Mann-Kendall
 # on the yearly shares, Sen's slope in percentage points a year, the p-values adjusted over the entries; and,
 # on the papers themselves, the odds ratio a year. A year without papers has no share. NULL with fewer than
 # four years: there is nothing to test.
@@ -1063,7 +1065,7 @@ field_status <- function(data, span = NULL, conf_level = 0.95, adjust = "none", 
     cat(vapply(which(inside), \(i) row(unlist(body[i, ], use.names = FALSE)), character(1)), sep = "\n")
   }))
   further <- setdiff(names(x), names(x)[1L])
-  cat(sprintf("\nEvery number: get_results(x, \"%s\") or x$%s; also %s.\n", names(x)[1L], names(x)[1L],
+  cat(sprintf("\nEvery number: result_get(x, \"%s\") or x$%s; also %s.\n", names(x)[1L], names(x)[1L],
               paste(sprintf("x$%s", further), collapse = ", ")))
   invisible(x)
 }

@@ -8,19 +8,19 @@
   duplicates = list(needs = character(), run = \(papers) .cl_duplicates(papers),
                     changed = \(before, after) nrow(before) - nrow(after), unit = "records removed",
                     says = "duplicates removed: %s"),
-  countries = list(needs = "addresses", run = \(papers) extract_countries(papers),
+  countries = list(needs = "addresses", run = \(papers) country_extract(papers),
                    changed = \(before, after) sum(!is.na(after$country)), unit = "papers given a country",
                    says = "countries found in %s"),
-  authors = list(needs = "authors", run = \(papers) clean_authors(papers, find = "none"),
+  authors = list(needs = "authors", run = \(papers) author_clean(papers, find = "none"),
                  changed = \(before, after) .cl_differ(before$authors, after$authors), unit = "papers with a name rewritten",
                  says = "author names unified in %s"),
-  keywords = list(needs = "keywords", run = \(papers) clean_keywords(papers, find = "none"),
+  keywords = list(needs = "keywords", run = \(papers) keyword_clean(papers, find = "none"),
                   changed = \(before, after) .cl_differ(before$keywords, after$keywords),
                   unit = "papers with a keyword rewritten", says = "keywords unified in %s"),
-  institutions = list(needs = "addresses", run = \(papers) clean_institutions(papers, find = "none"),
+  institutions = list(needs = "addresses", run = \(papers) institution_clean(papers, find = "none"),
                       changed = \(before, after) sum(!is.na(after$institutions)), unit = "papers given an institution",
                       says = "institutions found in %s"),
-  references = list(needs = "references", run = \(papers) clean_references(papers, find = "none"),
+  references = list(needs = "references", run = \(papers) reference_clean(papers, find = "none"),
                     changed = \(before, after) .cl_differ(before$references, after$references),
                     unit = "papers with a reference rewritten", says = "references unified in %s")
 )
@@ -35,7 +35,7 @@
     message("no pass could run: the data has no `source_id`, no `doi` with `title`, and no `abstract`")
     return(papers)
   }
-  remove_duplicates(papers, rules = rules, output = "data")
+  data_deduplicate(papers, rules = rules, output = "data")
 }
 
 # How many cells of a column are not what they were (a value where there was none counts, and the reverse).
@@ -46,19 +46,19 @@
 #' Run the safe cleaning steps of a bibliography in one call
 #'
 #' @description
-#' `clean_data()` runs the cleaning steps that are safe to run without
+#' `data_clean()` runs the cleaning steps that are safe to run without
 #' looking, in order, each at its conservative default, and says what each
 #' one did: repeated records removed, the country of each author read from
 #' the addresses, and the names of authors, the keywords and the
 #' institutions written one way where they differ only in how they are
-#' typed. It is the first step after [read_data()]; the merges that need a
+#' typed. It is the first step after [data_read()]; the merges that need a
 #' judgement are left to the cleaning verbs run one by one.
 #'
 #' @details
 #' Each step is a verb of the package, run as that verb runs by default,
 #' and can be switched off:
 #'
-#' * `duplicates`: [remove_duplicates()], in three passes. A record is
+#' * `duplicates`: [data_deduplicate()], in three passes. A record is
 #'   removed when it has the id the source gave to another record
 #'   (`source_id`: the EID of Scopus), which is that record exported twice;
 #'   then when it has the DOI of another whose title is not different; then
@@ -66,15 +66,15 @@
 #'   words of the abstract of another. Of each group the record with most
 #'   fields filled is kept. A title and a year alone remove nothing: a
 #'   paper published in parts, and every "Editorial", share them.
-#' * `countries`: [extract_countries()]. Adds `country`, one entry per
+#' * `countries`: [country_extract()]. Adds `country`, one entry per
 #'   author, and `corresponding_country`.
-#' * `authors`: [clean_authors()]. Names that differ only by capitals,
+#' * `authors`: [author_clean()]. Names that differ only by capitals,
 #'   spacing or accents are one name.
-#' * `keywords`: [clean_keywords()]. Keywords that differ only by capitals
+#' * `keywords`: [keyword_clean()]. Keywords that differ only by capitals
 #'   or spacing are one keyword, written in capitals.
-#' * `institutions`: [clean_institutions()]. Adds `institutions`, read
+#' * `institutions`: [institution_clean()]. Adds `institutions`, read
 #'   from the addresses.
-#' * `references`: [clean_references()]. Off by default: it is slow on a
+#' * `references`: [reference_clean()]. Off by default: it is slow on a
 #'   large corpus.
 #'
 #' Nothing beyond that is merged. Spellings, word order, plurals, initials
@@ -83,14 +83,14 @@
 #' itself. A step whose column the data does not have is left out, and
 #' said. The columns a step rewrites keep what they held under a name
 #' ending in `_original`, as the verbs do. The gender of authors is an
-#' inference and not a cleaning: see [infer_gender()].
+#' inference and not a cleaning: see [gender_infer()].
 #'
 #' The steps run in the order of the list above; each takes the papers the
 #' step before it left. The verbs' own messages are kept in the report
 #' (`said`), and one message at the end says what each step did, each count
 #' with its share of the papers the step was given.
 #'
-#' @param data A bibliography ([as_tidy()], [read_data()]) or a
+#' @param data A bibliography ([data_tidy()], [data_read()]) or a
 #'   bibliometrix data frame.
 #' @param duplicates,countries,authors,keywords,institutions,references
 #'   `TRUE` or `FALSE`: run the step. Default `TRUE` for all but
@@ -99,7 +99,7 @@
 #'   the table of what each step did, without the data.
 #'
 #' @return With `output = "data"`, the cleaned bibliography: a base
-#'   `data.frame` as [as_tidy()] returns it, one row per paper that remains,
+#'   `data.frame` as [data_tidy()] returns it, one row per paper that remains,
 #'   with the columns the steps added. With `output = "report"`, a base
 #'   `data.frame` with one row per step, in the order they run: `step`,
 #'   `run` (`FALSE` for a step switched off or left out), `papers_before`,
@@ -113,20 +113,20 @@
 #'   the error of its verb.
 #'
 #' @examples
-#' papers <- as_tidy(data.frame(
+#' papers <- data_tidy(data.frame(
 #'   authors = c("Maria Silva; John Smith", "MARIA SILVA", "Maria Silva; John Smith"),
 #'   keywords = c("Learning analytics; MOOC", "learning  analytics", "Learning analytics; MOOC"),
 #'   title = c("A study", "Another study", "A study"), year = c(2020, 2021, 2020),
 #'   doi = c("10.1/a", "10.1/b", "10.1/a")
 #' ))
-#' clean_data(papers)
-#' clean_data(papers, output = "report")
-#' @seealso [clean_authors()], [clean_keywords()], [clean_institutions()],
-#'   [clean_references()], [remove_duplicates()] and [extract_countries()],
-#'   the steps; [duplicates()] to see repeated records before removing them;
-#'   [replace_data()] to apply a review sheet.
+#' data_clean(papers)
+#' data_clean(papers, output = "report")
+#' @seealso [author_clean()], [keyword_clean()], [institution_clean()],
+#'   [reference_clean()], [data_deduplicate()] and [country_extract()],
+#'   the steps; [data_duplicates()] to see repeated records before removing them;
+#'   [data_replace()] to apply a review sheet.
 #' @export
-clean_data <- function(data, duplicates = TRUE, countries = TRUE, authors = TRUE, keywords = TRUE, institutions = TRUE,
+data_clean <- function(data, duplicates = TRUE, countries = TRUE, authors = TRUE, keywords = TRUE, institutions = TRUE,
                        references = FALSE, output = c("data", "report")) {
   output <- match.arg(output)
   asked <- list(duplicates = duplicates, countries = countries, authors = authors, keywords = keywords,
@@ -135,7 +135,7 @@ clean_data <- function(data, duplicates = TRUE, countries = TRUE, authors = TRUE
   if (!all(switches)) {
     .bad_input(sprintf("%s must be TRUE or FALSE", paste(sprintf("`%s`", names(asked)[!switches]), collapse = ", ")))
   }
-  papers <- as_tidy(data)
+  papers <- data_tidy(data)
   # One step: the papers as they are now go in, the papers as it leaves them and its line of the report come out.
   one <- \(state, step) {
     about <- .cl_steps[[step]]

@@ -50,9 +50,9 @@ fake_server <- function(judge, log = new.env()) {
   }
 }
 
-# ask_ai() with its progress messages captured: list(value, messages).
+# review_ai() with its progress messages captured: list(value, messages).
 asked <- function(...) {
-  messages <- testthat::capture_messages(value <- ask_ai(...))
+  messages <- testthat::capture_messages(value <- review_ai(...))
   list(value = value, messages = messages)
 }
 
@@ -286,7 +286,7 @@ test_that("again asks only about the chosen verdicts", {
   httr2::local_mocked_responses(fake_server(\(id) list(id = id, verdict = if (id <= 2L) "unsure" else "different",
                                                        name = NULL, confidence = 0.5, reason = "r")))
   first <- asked(spelled(review_papers()), model = "small", key = "k")$value
-  expect_message(ask_ai(first, model = "small", key = "k"), "judged every pair")
+  expect_message(review_ai(first, model = "small", key = "k"), "judged every pair")
   httr2::local_mocked_responses(fake_server(all_same))
   second <- asked(first, model = "big", key = "k", again = "unsure")
   expect_match(second$messages[1], "about 2 pair")
@@ -301,11 +301,11 @@ test_that("ask_ai checks its arguments", {
   merges <- spelled(review_papers())
   skip_if(nzchar(Sys.getenv("ANTHROPIC_API_KEY")), "an Anthropic key is set")
   # No key for the service, and nobody to ask: said by its own class.
-  expect_error(ask_ai(merges, model = "claude-x"), class = "scientometrics_no_key")
-  expect_error(ask_ai(merges, key = "k"), class = "scientometrics_bad_input")
-  expect_error(ask_ai(data.frame(), model = "m"), class = "scientometrics_bad_input")
-  expect_error(ask_ai(merges, model = "m", key = "k", url = "localhost"), class = "scientometrics_bad_input")
-  expect_error(ask_ai(merges, model = "m", key = "k", again = "maybe"), class = "scientometrics_bad_input")
+  expect_error(review_ai(merges, model = "claude-x"), class = "scientometrics_no_key")
+  expect_error(review_ai(merges, key = "k"), class = "scientometrics_bad_input")
+  expect_error(review_ai(data.frame(), model = "m"), class = "scientometrics_bad_input")
+  expect_error(review_ai(merges, model = "m", key = "k", url = "localhost"), class = "scientometrics_bad_input")
+  expect_error(review_ai(merges, model = "m", key = "k", again = "maybe"), class = "scientometrics_bad_input")
   expect_identical(.ai_endpoint("https://openrouter.ai/api/v1/", "openai"),
                    "https://openrouter.ai/api/v1/chat/completions")
   expect_identical(.ai_endpoint("http://localhost:1234", "openai"), "http://localhost:1234/v1/chat/completions")
@@ -336,7 +336,7 @@ mixed_judge <- function(id) {
 judged_sheet <- function(file, judge = mixed_judge) {
   httr2::local_mocked_responses(fake_server(judge))
   merges <- asked(spelled(review_papers()), model = "m", key = "k")$value
-  expect_message(review_sheet(merges, file), "pair\\(s\\) to check")
+  expect_message(review_write(merges, file), "pair\\(s\\) to check")
   merges
 }
 
@@ -362,11 +362,11 @@ test_that("review_sheet fills decisions from the AI, rows to check first", {
   expect_setequal(sheet$pair[sheet$decision == "check" & !sheet$audit], c(3, 4))
   expect_true(all(is.na(sheet$ai_verdict[sheet$audit])))
   expect_identical(readxl::excel_sheets(file), c("review", "ai"))
-  expect_error(review_sheet(merges, file), class = "scientometrics_bad_input")
-  expect_error(review_sheet(merges, tempfile(fileext = ".txt")), class = "scientometrics_bad_input")
+  expect_error(review_write(merges, file), class = "scientometrics_bad_input")
+  expect_error(review_write(merges, tempfile(fileext = ".txt")), class = "scientometrics_bad_input")
   # The audit draw is fixed, so a second sheet hides the same pair.
   second <- tempfile(fileext = ".xlsx")
-  expect_message(review_sheet(merges, second))
+  expect_message(review_write(merges, second))
   expect_identical(as.data.frame(readxl::read_excel(second))$pair, sheet$pair)
 })
 
@@ -380,7 +380,7 @@ test_that("review_report gives the AI's agreement on the blind pairs", {
   sheets$review$audit <- TRUE
   writexl::write_xlsx(sheets, file)
   edit_sheet(file, c(`1` = "accept", `2` = "Reject", `3` = "accept", `4` = "reject", `5` = "accept"))
-  report <- review_report(file)
+  report <- review_read(file)
   expect_s3_class(report, "saqr_review")
   s <- summary(report)
   blind <- s[s$pairs == "blind", ]
@@ -413,7 +413,7 @@ test_that("keywords_clean applies the accepted pairs only and warns about open o
   expect_identical(de[2], "BEHAVIOR CHANGE; SOCIAL NETWORK; WEB 3.0")
   expect_match(de[4], "RNN; ANALYSIS OF DATA", fixed = TRUE)
   expect_identical(de[6], "MEDITATION")
-  expect_setequal(as.data.frame(review_report(file), what = "replace")$OLD,
+  expect_setequal(as.data.frame(review_read(file), what = "replace")$OLD,
                   c("BEHAVIOUR CHANGE", "SOCIAL NETWORKING"))
 })
 
@@ -428,8 +428,8 @@ test_that("decided pairs are skipped next time, and bad sheets are refused", {
                   c("MEDIATION MEDITATION", "RECURRENT NEURAL NETWORK RNN"))
 
   edit_sheet(file, c(`3` = "yes"))
-  expect_error(review_report(file), class = "scientometrics_bad_input")
-  expect_error(review_report(tempfile(fileext = ".xlsx")), class = "scientometrics_bad_input")
+  expect_error(review_read(file), class = "scientometrics_bad_input")
+  expect_error(review_read(tempfile(fileext = ".xlsx")), class = "scientometrics_bad_input")
 })
 
 test_that("ask_ai fills decision: accept or reject only when the AI is sure", {
@@ -466,15 +466,15 @@ test_that("decision_2 overrules decision, and an empty decision_2 keeps the AI's
   sheets$review$decision <- sheets$ai$ai_decision[match(sheets$review$pair, sheets$ai$pair)]
   writexl::write_xlsx(sheets, file)
   edit_sheet(file, c(`3` = "reject", `4` = "accept", `5` = "reject"))
-  x <- as.data.frame(review_report(file))
+  x <- as.data.frame(review_read(file))
   expect_identical(x$final, c("accept", "reject", "reject", "accept", "reject"))
   expect_identical(x$decision_2, c(NA, NA, "reject", "accept", "reject"))
-  expect_output(print(review_report(file)), "overruling the AI on 1")
-  expect_setequal(as.data.frame(review_report(file), what = "replace")$OLD, c("BEHAVIOUR CHANGE", "RNN"))
+  expect_output(print(review_read(file)), "overruling the AI on 1")
+  expect_setequal(as.data.frame(review_read(file), what = "replace")$OLD, c("BEHAVIOUR CHANGE", "RNN"))
   expect_no_warning(.keywords_clean(review_papers(), replace = file))
 
   edit_sheet(file, c(`2` = "maybe"))
-  expect_error(review_report(file), class = "scientometrics_bad_input")
+  expect_error(review_read(file), class = "scientometrics_bad_input")
 })
 
 test_that("a gemini model goes to Google's OpenAI-compatible endpoint", {
@@ -485,7 +485,7 @@ test_that("a gemini model goes to Google's OpenAI-compatible endpoint", {
   Sys.setenv(GEMINI_API_KEY = "", GOOGLE_API_KEY = "")
   old_backend <- options(keyring_backend = "env")
   on.exit(options(old_backend), add = TRUE)
-  expect_error(ask_ai(spelled(review_papers()), model = "gemini-3-flash"), class = "scientometrics_no_key")
+  expect_error(review_ai(spelled(review_papers()), model = "gemini-3-flash"), class = "scientometrics_no_key")
   log <- new.env()
   httr2::local_mocked_responses(fake_server(all_same, log))
   Sys.setenv(GOOGLE_API_KEY = "google-key")
@@ -504,21 +504,21 @@ test_that("a .csv review sheet round-trips, also when saved back with ;", {
   merges <- judged_sheet(file)
   expect_setequal(list.files(dir), c("review.csv", "review_ai.csv"))
   expect_identical(readBin(file, "raw", 3L), as.raw(c(0xef, 0xbb, 0xbf)))
-  expect_error(review_sheet(merges, file), class = "scientometrics_bad_input")
+  expect_error(review_write(merges, file), class = "scientometrics_bad_input")
   unlink(file)
   # review_ai.csv alone still blocks a new sheet, since it holds the blind answers.
-  expect_error(review_sheet(merges, file), class = "scientometrics_bad_input")
+  expect_error(review_write(merges, file), class = "scientometrics_bad_input")
   unlink(file.path(dir, "review_ai.csv"))
-  expect_message(review_sheet(merges, file))
+  expect_message(review_write(merges, file))
 
   # Another program fills decision_2 and saves with ; as the separator.
   sheet <- utils::read.csv(file, fileEncoding = "UTF-8-BOM", stringsAsFactors = FALSE)
   sheet$decision_2 <- ifelse(sheet$pair == 5L, "reject", ifelse(sheet$audit, "accept", NA))
   utils::write.table(sheet, file, sep = ";", row.names = FALSE, na = "", fileEncoding = "UTF-8")
-  x <- as.data.frame(review_report(file))
+  x <- as.data.frame(review_read(file))
   expect_identical(x$final[x$pair == 5L], "reject")
   expect_false(anyNA(x$ai_verdict))
-  expect_false("SOCIAL NETWORKING" %in% as.data.frame(review_report(file), what = "replace")$OLD)
+  expect_false("SOCIAL NETWORKING" %in% as.data.frame(review_read(file), what = "replace")$OLD)
   de <- suppressWarnings(.keywords_clean(review_papers(), replace = file))$DE
   expect_identical(de[2], "BEHAVIOR CHANGE; SOCIAL NETWORKING; WEB 3.0")
 })
@@ -548,12 +548,12 @@ test_that("head() keeps the first pairs and the class", {
 test_that("a sheet with no pairs is written, with every column", {
   none <- head(spelled(review_papers()), 0)
   file <- tempfile(fileext = ".csv")
-  expect_message(review_sheet(none, file), "0 pair")
+  expect_message(review_write(none, file), "0 pair")
   expect_identical(nrow(.kr_read_csv(file)), 0L)
 })
 
 test_that("summary() of the suggested merges counts by hand, and its counts add up", {
-  merges <- suggest_merges(review_papers(), meaning = FALSE)
+  merges <- review_suggest(review_papers(), meaning = FALSE)
   counted <- summary(merges)
   # Hand-read: BEHAVIOR/BEHAVIOUR CHANGE and MEDIATION/MEDITATION by spelling, DATA ANALYSIS by word order,
   # RNN by acronym, SOCIAL NETWORKING by word ending; none asked yet.
@@ -569,16 +569,16 @@ test_that("summary() of the suggested merges counts by hand, and its counts add 
   expect_identical(shown, merges)
 })
 
-test_that("review_report() reads a checked .csv sheet counted by hand, in any row order", {
-  merges <- suggest_merges(review_papers(), meaning = FALSE)
-  expect_error(review_sheet(as.data.frame(merges), tempfile(fileext = ".csv")), class = "scientometrics_bad_input")
+test_that("review_read() reads a checked .csv sheet counted by hand, in any row order", {
+  merges <- review_suggest(review_papers(), meaning = FALSE)
+  expect_error(review_write(as.data.frame(merges), tempfile(fileext = ".csv")), class = "scientometrics_bad_input")
   file <- tempfile(fileext = ".csv")
-  expect_message(review_sheet(merges, file), "5 pair\\(s\\) to check \\(0 of them blind\\)")
+  expect_message(review_write(merges, file), "5 pair\\(s\\) to check \\(0 of them blind\\)")
   sheet <- utils::read.csv(file, fileEncoding = "UTF-8-BOM", stringsAsFactors = FALSE)
   # Pairs 1 and 2 accepted, 3 rejected, 4 and 5 left: the AI was not asked, so every decision is check.
   sheet$decision_2 <- ifelse(sheet$pair %in% c(1, 2), "accept", ifelse(sheet$pair == 3, "reject", NA))
   utils::write.csv(sheet, file, row.names = FALSE, na = "")
-  report <- review_report(file)
+  report <- review_read(file)
   counts <- summary(report)
   expect_identical(counts$pairs, c("blind", "all"))
   expect_equal(c(counts$total, counts$accept, counts$reject, counts$check), c(0, 5, 0, 2, 0, 1, 0, 2))
@@ -592,7 +592,7 @@ test_that("review_report() reads a checked .csv sheet counted by hand, in any ro
   turned <- tempfile(fileext = ".csv")
   utils::write.csv(sheet[rev(seq_len(nrow(sheet))), ], turned, row.names = FALSE, na = "")
   file.copy(sub("\\.csv$", "_ai.csv", file), sub("\\.csv$", "_ai.csv", turned))
-  expect_identical(as.data.frame(review_report(turned)), as.data.frame(report))
-  expect_identical(summary(review_report(turned)), counts)
-  expect_error(review_report(c(file, file)), class = "scientometrics_bad_input")
+  expect_identical(as.data.frame(review_read(turned)), as.data.frame(report))
+  expect_identical(summary(review_read(turned)), counts)
+  expect_error(review_read(c(file, file)), class = "scientometrics_bad_input")
 })

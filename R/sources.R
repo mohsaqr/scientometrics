@@ -11,8 +11,8 @@
 #' Turn a bibliography read by bibnets into the tidy bibliography of this package
 #'
 #' @description
-#' `from_bibnets()` gives the result of a bibnets reader the tidy shape of
-#' [as_tidy()], under the names every verb of this package reads, so that an
+#' `data_bibnets()` gives the result of a bibnets reader the tidy shape of
+#' [data_tidy()], under the names every verb of this package reads, so that an
 #' export of Web of Science, OpenAlex, Dimensions, Lens, or a RIS or BibTeX
 #' file is described as a Scopus export is. The readers of bibnets
 #' (`bibnets::read_biblio()`, `read_wos()`, `read_openalex_csv()`,
@@ -44,7 +44,7 @@
 #'   countries as the database lists them, one entry per affiliation, not
 #'   one per author; OpenAlex writes two-letter codes (`"GB"`). No
 #'   corresponding author's country is stated by these exports, so the
-#'   counts that rest on it ([countries()], `frequencies(what =
+#'   counts that rest on it ([country_collaboration()], `keyword_descriptives(what =
 #'   "countries")`) need `corresponding_country`, which is not made up here.
 #' * `database`, when given, names the database of every record.
 #'
@@ -63,7 +63,7 @@
 #'   Default `NULL`: no such column is added (one already there is kept).
 #'
 #' @return A base data frame, one row per record in the order given, as
-#'   [as_tidy()] returns it: `id` first, then `title`, `year`, `journal`,
+#'   [data_tidy()] returns it: `id` first, then `title`, `year`, `journal`,
 #'   `doi`, `cited_by_count`, `abstract`, `type`, `authors`, `authors_raw`,
 #'   `references`, `keywords` and, where the reader gives them,
 #'   `keywords_plus`, `institutions`, `addresses`, `country`, `language`,
@@ -81,20 +81,20 @@
 #'   authors = list(c("SMITH, J", "JONES, A"), "LEE, K"),
 #'   keywords = list(c("networks", "education"), character(0))
 #' ))
-#' from_bibnets(records, database = "Web of Science")
+#' data_bibnets(records, database = "Web of Science")
 #' if (requireNamespace("bibnets", quietly = TRUE)) {
 #'   wos_file <- system.file("extdata", "wos_sample.txt", package = "bibnets")
 #'   if (nzchar(wos_file)) {
 #'     exported <- bibnets::read_biblio(wos_file)
-#'     papers <- from_bibnets(exported)
+#'     papers <- data_bibnets(exported)
 #'     first_three <- head(papers, n = 3)
 #'     print(first_three)
 #'   }
 #' }
-#' @seealso [read_data()] to read an export directly, [stack_sources()] to
-#'   join several exports, [as_tidy()].
+#' @seealso [data_read()] to read an export directly, [data_merge()] to
+#'   join several exports, [data_tidy()].
 #' @export
-from_bibnets <- function(data, database = NULL) {
+data_bibnets <- function(data, database = NULL) {
   if (!(is.data.frame(data) && nrow(data) >= 1L)) .bad_input("`data` must be a data frame with one row per record")
   if (!is.null(database)) .bb_one_string(database, "database")
   records <- as.data.frame(lapply(data, .bb_flat), stringsAsFactors = FALSE, check.names = FALSE)
@@ -130,7 +130,7 @@ from_bibnets <- function(data, database = NULL) {
   if ("country" %in% names(records)) {
     message("from_bibnets: `country` lists the countries as the database states them, one per affiliation, not one per author; no `corresponding_country` is made")
   }
-  as_tidy(records)
+  data_tidy(records)
 }
 
 # ---- several exports stacked ------------------------------------------------------
@@ -138,14 +138,14 @@ from_bibnets <- function(data, database = NULL) {
 #' Stack the exports of several databases or searches into one bibliography
 #'
 #' @description
-#' `stack_sources()` stacks the bibliographies of several databases, or of
+#' `data_merge()` stacks the bibliographies of several databases, or of
 #' several searches, into one, and keeps where each record came from. It is
 #' the first step of a study that searches more than one database. Nothing is
 #' removed: the records that repeat across the exports are removed next by
-#' [remove_duplicates()], by rules it names.
+#' [data_deduplicate()], by rules it names.
 #'
 #' @details
-#' Each bibliography is named by its argument name (`stack_sources(scopus = a,
+#' Each bibliography is named by its argument name (`data_merge(scopus = a,
 #' wos = b)`), written into the column `origin`; an unnamed one is named by
 #' its `database` (or `DB`) column when that holds one name. The record's
 #' `id` in its own bibliography is kept as `origin_id`, and every record is
@@ -153,17 +153,17 @@ from_bibnets <- function(data, database = NULL) {
 #' lacks is empty (`NA`) for its records; a message names those fields.
 #'
 #' A bibliography read by bibnets (list-columns) is first made tidy with
-#' [from_bibnets()]; a bibliometrix data frame with [as_tidy()].
+#' [data_bibnets()]; a bibliometrix data frame with [data_tidy()].
 #'
 #' Each database writes authors and references in its own way. bibliometrix
 #' (`mergeDbSources()`; Aria & Cuccurullo, 2017) empties the cited
 #' references of a merged collection for that reason; here they are kept as
 #' written, and the message says that a reference, or an author, can then be
-#' written two ways across the sources. [clean_authors()] and
-#' [clean_references()] can bring them together.
+#' written two ways across the sources. [author_clean()] and
+#' [reference_clean()] can bring them together.
 #'
-#' @param ... Bibliographies, two or more: tidy ([as_tidy()],
-#'   [read_data()]), bibliometrix data frames, or results of a bibnets
+#' @param ... Bibliographies, two or more: tidy ([data_tidy()],
+#'   [data_read()]), bibliometrix data frames, or results of a bibnets
 #'   reader, preferably named.
 #'
 #' @return A base data frame, one row per record of every bibliography, in
@@ -182,20 +182,20 @@ from_bibnets <- function(data, database = NULL) {
 #' 959-975. \doi{10.1016/j.joi.2017.08.007}
 #'
 #' @examples
-#' scopus <- as_tidy(data.frame(title = c("A study", "Another"), year = c(2020, 2021),
+#' scopus <- data_tidy(data.frame(title = c("A study", "Another"), year = c(2020, 2021),
 #'                              doi = c("10.1/a", NA), authors = c("Ann Lee", "Bo Kim")))
-#' wos <- as_tidy(data.frame(title = c("A STUDY", "Third"), year = c(2020, 2022),
+#' wos <- data_tidy(data.frame(title = c("A STUDY", "Third"), year = c(2020, 2022),
 #'                           doi = c("10.1/A", "10.1/c"), authors = c("A LEE", "C PARK")))
-#' stacked <- stack_sources(scopus = scopus, wos = wos)
+#' stacked <- data_merge(scopus = scopus, wos = wos)
 #' stacked
 #' # The record of both databases is removed next, by a named rule.
-#' remove_duplicates(stacked)
-#' @seealso [remove_duplicates()], the next step; [from_bibnets()],
-#'   [read_data()].
+#' data_deduplicate(stacked)
+#' @seealso [data_deduplicate()], the next step; [data_bibnets()],
+#'   [data_read()].
 #' @export
-stack_sources <- function(...) {
+data_merge <- function(...) {
   given <- list(...)
-  if (length(given) < 2L) .bad_input("give two bibliographies or more, such as stack_sources(scopus = a, wos = b)")
+  if (length(given) < 2L) .bad_input("give two bibliographies or more, such as data_merge(scopus = a, wos = b)")
   if (!all(vapply(given, \(one) is.data.frame(one) && nrow(one) >= 1L, logical(1)))) {
     .bad_input("each bibliography must be a data frame with one row per record")
   }
@@ -209,13 +209,13 @@ stack_sources <- function(...) {
   unnamed <- is.na(labels) | !nzchar(labels)
   labels[unnamed] <- stated[unnamed]
   if (anyNA(labels)) {
-    .bad_input(sprintf("bibliographies %s have no name and no single `database`: name them, such as stack_sources(scopus = a, wos = b)",
+    .bad_input(sprintf("bibliographies %s have no name and no single `database`: name them, such as data_merge(scopus = a, wos = b)",
                        paste(which(is.na(labels)), collapse = ", ")))
   }
   if (anyDuplicated(labels) > 0L) .bad_input(sprintf("two bibliographies are named `%s`", labels[anyDuplicated(labels)]))
   tidied <- Map(\(one, label) {
     bibnets_shaped <- "authors" %in% names(one) && is.list(one$authors)
-    papers <- if (bibnets_shaped) from_bibnets(one) else as_tidy(one)
+    papers <- if (bibnets_shaped) data_bibnets(one) else data_tidy(one)
     names(papers)[names(papers) == "id"] <- "origin_id"
     papers$origin <- label
     papers
@@ -227,7 +227,7 @@ stack_sources <- function(...) {
   stacked <- stacked[c(setdiff(columns, c("origin", "origin_id")), "origin", "origin_id")]
   rownames(stacked) <- NULL
   counts <- table(factor(stacked$origin, levels = labels))
-  message(sprintf("stack_sources: %s records (%s); nothing removed: remove_duplicates() removes the records that repeat",
+  message(sprintf("stack_sources: %s records (%s); nothing removed: data_deduplicate() removes the records that repeat",
                   format(nrow(stacked), big.mark = ","),
                   paste(sprintf("%s: %s", labels, format(as.integer(counts), big.mark = ",", trim = TRUE)), collapse = ", ")))
   if (length(lacking)) {
@@ -238,8 +238,8 @@ stack_sources <- function(...) {
                               if (length(lacking[[label]]) > 8L) sprintf(" and %d more", length(lacking[[label]]) - 8L) else "")
                     }, character(1)), collapse = "; ")))
   }
-  message("stack_sources: authors and references are as each database writes them; the same author or reference can be written two ways across the sources (clean_authors(), clean_references())")
-  as_tidy(stacked)
+  message("stack_sources: authors and references are as each database writes them; the same author or reference can be written two ways across the sources (author_clean(), reference_clean())")
+  data_tidy(stacked)
 }
 
 # ---- repeated records, removed by named rules ----------------------------------------
@@ -353,8 +353,8 @@ stack_sources <- function(...) {
 #' Remove the records that repeat, by named rules
 #'
 #' @description
-#' `remove_duplicates()` removes the records that are one paper twice, as a
-#' stack of several exports holds them ([stack_sources()]), by rules named in
+#' `data_deduplicate()` removes the records that are one paper twice, as a
+#' stack of several exports holds them ([data_merge()]), by rules named in
 #' `rules`. It answers which records are the same paper, and which record
 #' of each is kept. Every removed record is returned with the rule that
 #' removed it and the record kept in its place; looser matches are returned
@@ -378,7 +378,7 @@ stack_sources <- function(...) {
 #'   title, year and first author alone are not enough, because a paper
 #'   published in parts carries one title.
 #'
-#' The other pairs are those [duplicates()] lists, which this function builds
+#' The other pairs are those [data_duplicates()] lists, which this function builds
 #' on:
 #'
 #' * `"doi"`: the same DOI, read in capitals and without a resolver in front
@@ -404,7 +404,7 @@ stack_sources <- function(...) {
 #' first in `prefer`, when it is given; then, with `keep = "filled"`, the
 #' record with most fields filled, which loses least; with `keep = "first"`,
 #' the record that comes first in the data (the order of the arguments of
-#' [stack_sources()]). A tie is broken by the order of the data. The fields
+#' [data_merge()]). A tie is broken by the order of the data. The fields
 #' of the removed records are not copied into the kept one. Kept and removed
 #' records together are the records given, each once.
 #'
@@ -416,7 +416,7 @@ stack_sources <- function(...) {
 #' pairs found are put in `review` and removed only when given back in
 #' `confirmed`.
 #'
-#' @param data A bibliography ([stack_sources()], [read_data()], [as_tidy()])
+#' @param data A bibliography ([data_merge()], [data_read()], [data_tidy()])
 #'   or a bibliometrix data frame.
 #' @param rules The rules a record is removed by: `"doi"` and `"title_year"`
 #'   (default, both), `"id"` (the same id of the source), `"abstract"` (the
@@ -439,21 +439,21 @@ stack_sources <- function(...) {
 #'   as the rows of `review` a person has checked. Default `NULL`.
 #' @param output `"result"` (default): the result described below. `"data"`:
 #'   the bibliography without the duplicates, ready for the next step, as
-#'   [clean_data()] returns it.
+#'   [data_clean()] returns it.
 #'
 #' @return With `output = "data"`, a data frame, one row per record kept, as
-#'   it came in. Otherwise a `scientometrics_result`; [get_results()] gives
+#'   it came in. Otherwise a `scientometrics_result`; [result_get()] gives
 #'   its tables by name, each a data frame:
-#'   * `get_results(x, "rules")` (also `as.data.frame(x)`): one row per rule
+#'   * `result_get(x, "rules")` (also `as.data.frame(x)`): one row per rule
 #'     used: `rule`, `description`, `removed` (records it removed) and
 #'     `review` (pairs it put in review).
-#'   * `get_results(x, "papers")`: the bibliography without the removed
+#'   * `result_get(x, "papers")`: the bibliography without the removed
 #'     records, as it came in otherwise. This is the data to analyse next.
-#'   * `get_results(x, "removed")`: one row per removed record: `id`,
+#'   * `result_get(x, "removed")`: one row per removed record: `id`,
 #'     `rule`, `duplicate_of` (the record it was paired with by that rule)
 #'     and `kept` (the record of its group that is kept), then all its
 #'     fields.
-#'   * `get_results(x, "review")`: one row per pair not applied: `id`,
+#'   * `result_get(x, "review")`: one row per pair not applied: `id`,
 #'     `other_id`, `reason`, `similarity` (for similar titles), `title`,
 #'     `other_title`, `year`, `other_year`, `doi`, `other_doi` and, with
 #'     sources, `origin` and `other_origin`.
@@ -476,24 +476,24 @@ stack_sources <- function(...) {
 #' insertions, and reversals. *Soviet Physics Doklady*, 10(8), 707-710.
 #'
 #' @examples
-#' scopus <- as_tidy(data.frame(title = c("A study", "Another"), year = c(2020, 2021),
+#' scopus <- data_tidy(data.frame(title = c("A study", "Another"), year = c(2020, 2021),
 #'                              doi = c("10.1/a", NA), journal = c("J", NA)))
-#' wos <- as_tidy(data.frame(title = c("A STUDY", "Another!", "Third"), year = c(2020, 2021, 2022),
+#' wos <- data_tidy(data.frame(title = c("A STUDY", "Another!", "Third"), year = c(2020, 2021, 2022),
 #'                           doi = c("https://doi.org/10.1/A", NA, "10.1/c")))
-#' both <- stack_sources(scopus = scopus, wos = wos)
-#' papers <- remove_duplicates(both, output = "data")
+#' both <- data_merge(scopus = scopus, wos = wos)
+#' papers <- data_deduplicate(both, output = "data")
 #' papers
-#' deduplicated <- remove_duplicates(both)
+#' deduplicated <- data_deduplicate(both)
 #' deduplicated
-#' get_results(deduplicated, "removed")
-#' remove_duplicates(both, prefer = "wos")
+#' result_get(deduplicated, "removed")
+#' data_deduplicate(both, prefer = "wos")
 #' # Similar titles are put in review, not removed.
-#' by_doi <- remove_duplicates(both, rules = "doi", tolerance = 0.8)
-#' get_results(by_doi, "review")
-#' @seealso [duplicates()] for the pairs, [stack_sources()] for the step
-#'   before, [completeness()].
+#' by_doi <- data_deduplicate(both, rules = "doi", tolerance = 0.8)
+#' result_get(by_doi, "review")
+#' @seealso [data_duplicates()] for the pairs, [data_merge()] for the step
+#'   before, [data_completeness()].
 #' @export
-remove_duplicates <- function(data, rules = c("doi", "title_year"), keep = c("filled", "first"), prefer = NULL,
+data_deduplicate <- function(data, rules = c("doi", "title_year"), keep = c("filled", "first"), prefer = NULL,
                               tolerance = NULL, within_year = TRUE, confirmed = NULL,
                               output = c("result", "data")) {
   keep <- match.arg(keep)
@@ -502,7 +502,7 @@ remove_duplicates <- function(data, rules = c("doi", "title_year"), keep = c("fi
   }
   output <- output[[1L]]
   .bb_check(data)
-  papers <- as_tidy(data)
+  papers <- data_tidy(data)
   if (!(is.character(rules) && length(rules) >= 1L && all(rules %in% c("id", "doi", "abstract", "doi_any_title", "title_year")) && !anyDuplicated(rules))) {
     .bad_input("`rules` must be some of \"id\", \"doi\", \"abstract\", \"doi_any_title\" and \"title_year\"")
   }
@@ -516,7 +516,7 @@ remove_duplicates <- function(data, rules = c("doi", "title_year"), keep = c("fi
   if (by_content && !any(c("doi", "title") %in% names(papers))) .bad_input("`data` needs `doi` or `title` to find repeated records")
   if (!is.null(prefer)) {
     if (!(is.character(prefer) && length(prefer) >= 1L && !anyNA(prefer))) .bad_input("`prefer` must name sources")
-    if (!"origin" %in% names(papers)) .bad_input("`prefer` needs the column `origin` that stack_sources() adds")
+    if (!"origin" %in% names(papers)) .bad_input("`prefer` needs the column `origin` that data_merge() adds")
     if (!all(prefer %in% papers$origin)) {
       .bad_input(sprintf("`prefer` names sources that `origin` does not hold: %s", paste(setdiff(prefer, papers$origin), collapse = ", ")))
     }
@@ -533,11 +533,11 @@ remove_duplicates <- function(data, rules = c("doi", "title_year"), keep = c("fi
     if (length(unknown)) .bad_input(sprintf("`confirmed` names records not in the data: %s", paste(utils::head(unknown, 5L), collapse = ", ")))
   }
   have <- \(column) if (column %in% names(papers)) papers[[column]] else rep(NA, nrow(papers))
-  # The pairs duplicates() finds, the DOIs first written alike for all databases.
+  # The pairs data_duplicates() finds, the DOIs first written alike for all databases.
   compared <- papers
   if ("doi" %in% names(compared)) compared$doi <- .so_doi(compared$doi)
   # With the id of the source as the only rule, no title or DOI is compared at all.
-  pairs <- if (by_content) duplicates(compared) else {
+  pairs <- if (by_content) data_duplicates(compared) else {
     data.frame(id = character(), other_id = character(), by = character(), same_title = logical(), same_journal = logical(),
                stringsAsFactors = FALSE)
   }
@@ -631,7 +631,7 @@ remove_duplicates <- function(data, rules = c("doi", "title_year"), keep = c("fi
                   format(nrow(kept_papers), big.mark = ","),
                   if (nrow(review_table) > 0L) {
                     sprintf("; %s possible pairs to check%s", format(nrow(review_table), big.mark = ","),
-                            if (output == "data") " (listed by remove_duplicates(papers))" else " in `$review`")
+                            if (output == "data") " (listed by data_deduplicate(papers))" else " in `$review`")
                   } else ""))
   if (output == "data") return(kept_papers)
   # The rules first, a short table that prints and draws at once; the papers kept after it.
@@ -676,11 +676,11 @@ remove_duplicates <- function(data, rules = c("doi", "title_year"), keep = c("fi
 #' Count how complete each field of a bibliography is
 #'
 #' @description
-#' `completeness()` counts, for every field of the data, the papers missing
+#' `data_completeness()` counts, for every field of the data, the papers missing
 #' it and their share, and gives the rating bibliometrix gives it
 #' (`missingData()`; Aria & Cuccurullo, 2017). It answers which counts the
 #' data can bear: a count that rests on a field is only as good as the field
-#' is full. [describe()] shows the papers that have the main fields; this
+#' is full. [keyword_descriptives()] shows the papers that have the main fields; this
 #' shows every field.
 #'
 #' @details
@@ -699,7 +699,7 @@ remove_duplicates <- function(data, rules = c("doi", "title_year"), keep = c("fi
 #' field with one paper missing in more than 200,000 is `Excellent` there;
 #' here it is rated as it is, `Good`.
 #'
-#' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
+#' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
 #'   data frame.
 #' @param missing_values The texts that count as missing, besides `NA`: a
 #'   character vector without `NA`. Default `c("", "NA", "none",
@@ -709,13 +709,15 @@ remove_duplicates <- function(data, rules = c("doi", "title_year"), keep = c("fi
 #' @param span The first and the last year, such as `c(2015, 2024)`. Default
 #'   `NULL`: every paper.
 #'
-#' @return A `scientometrics_result`. [get_results()] gives its tables by
+#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
+#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
+#' @return A `scientometrics_result`. [result_get()] gives its tables by
 #'   name, each a data frame:
-#'   * `get_results(x, "completeness")` (also `as.data.frame(x)`): one row
+#'   * `result_get(x, "completeness")` (also `as.data.frame(x)`): one row
 #'     per column of the data, the least missing first (then by name):
 #'     `field` (its tidy name), `tag` (bibliometrix's, `NA` for a column it
 #'     has no tag for), `papers`, `missing`, `percent_missing` and `rating`.
-#'   * `get_results(x, "key_fields")`: one row per field bibliometrix rates
+#'   * `result_get(x, "key_fields")`: one row per field bibliometrix rates
 #'     in its main information (`AB`, `AU`, `C1`, `CR`, `DE`, `DI`, `DT`,
 #'     `ID`, `LA`, `PY`, `RP`, `SO`, `TC`, `TI`, `WC`), the least missing
 #'     first, a field the data lacks counted all missing: `tag`, `field`,
@@ -731,19 +733,19 @@ remove_duplicates <- function(data, rules = c("doi", "title_year"), keep = c("fi
 #' 959-975. \doi{10.1016/j.joi.2017.08.007}
 #'
 #' @examples
-#' papers <- as_tidy(data.frame(
+#' papers <- data_tidy(data.frame(
 #'   title = c("A", "B", "C", "D"), year = c(2020, 2021, NA, 2022),
 #'   doi = c("10.1/a", "", NA, "10.1/d"), cited_by_count = c(3, 0, 1, 2)
 #' ))
 #' # doi: "" and NA are missing, 2 of 4 papers (50%, Poor).
-#' complete <- completeness(papers)
+#' complete <- data_completeness(papers)
 #' complete
-#' get_results(complete, "key_fields")
-#' completeness(papers, missing_values = character(0))
+#' result_get(complete, "key_fields")
+#' data_completeness(papers, missing_values = character(0))
 #' plot(complete)
-#' @seealso [describe()] for the main information, [remove_duplicates()].
+#' @seealso [keyword_descriptives()] for the main information, [data_deduplicate()].
 #' @export
-completeness <- function(data, missing_values = c("", "NA", "none", "NA,0000,NA"), zero_citations = TRUE,
+data_completeness <- function(data, missing_values = c("", "NA", "none", "NA,0000,NA"), zero_citations = TRUE,
                          span = NULL) {
   checked <- .bb_check(data)
   if (!(is.character(missing_values) && !anyNA(missing_values))) .bad_input("`missing_values` must be texts, such as \"\"")

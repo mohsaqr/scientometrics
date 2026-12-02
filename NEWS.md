@@ -1,3 +1,40 @@
+# scientometrics 0.1.7
+
+## Every function is named by its subject
+
+* The name of a subject alone runs its analyses: `authors()`, `authorship()`, `keywords()`, `vocabulary()`,
+  `themes()`, `references()`, `citations()`, `sources()`, `countries()`, `institutions()`, `field()` and
+  `networks()`. `analysis = "core"` (the default), `"all"`, or the names of analyses. The result of several
+  analyses is a `scientometrics_bundle`; an analysis the data cannot support is left out and named with its reason.
+* `subject_word()` is one operation with its own arguments: `authorship(data, analysis = "survival")` is
+  `authorship_survival(data)`. The second word is a verb when the function changes or loads the data
+  (`author_clean()`, `data_read()`), a noun naming the result when it analyses (`keyword_trends()`).
+* The analyses that took the field in `what` exist once per subject and take no `what`: `keyword_descriptives()`,
+  `author_trends()`, `source_thresholds()`, `country_cooccurrence()` and the like, for authors, keywords, sources,
+  countries, institutions and document types (`type_`). Keywords Plus by `plus = TRUE`.
+* `_descriptives` holds what `describe()` gave for a field and the shares and counting of `frequencies()` beside it.
+  `field_descriptives()` describes the corpus, `field_production()` is the papers per year,
+  `citation_distribution()` the citations per paper.
+* Every analysis takes `plot`: `TRUE` draws its default figure, a kind of figure (`"bands"`) draws that one; the
+  result is returned either way.
+* Every figure is a `figure_` function: `figure_bar()`, `figure_bands()`, `figure_lines()`, `figure_highlight()`,
+  `figure_panels()`, `figure_bubble()`, `figure_index()`, `figure_distribution()`, `figure_citations()`,
+  `figure_matrix()`, `figure_heatmap()`, `figure_stacked()`, `figure_contrast()`, `figure_rose()`,
+  `figure_treemap()`, `figure_marimekko()`, `figure_waffle()`, `figure_map()`, `figure_network()`,
+  `figure_alluvial()`, `figure_save()`. Printing a result names the figures that apply to it.
+* `result_get(x, analysis = , measure = , table = )` takes the tables of a result (formerly
+  `get_results(x, what = , measure = )`).
+* The earlier names work in this version with a warning of class `scientometrics_renamed`, once in a session, and
+  go in the next: `?renamed` lists them. The earlier `countries()` has no alias, since `countries()` is now the
+  subject: what it gave is `country_collaboration()`.
+* A printed result no longer points to `x$table`; it points to `result_get()`.
+
+## New figure
+
+* `figure_bands()`: entries over time as bands, one tick or dot per paper, with `marks` (`"ticks"`, `"dots"`,
+  `"points"`, `"lines"`), `unit`, `colour`, `background`, `thickness`, `size`, `jitter`, `height`, `diamond`,
+  `labels`, `counts`, `colours` and `seed`.
+
 # scientometrics 0.1.5
 
 * `author_status()` gives 12 core indicators by default; `detailed = TRUE` adds the other 21. The new column `set`

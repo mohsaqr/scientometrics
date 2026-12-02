@@ -8,7 +8,7 @@ knit_papers <- function() {
 }
 
 test_that("in a document a result is HTML tables, one per data frame, with no console text", {
-  shown <- knitr::knit_print(suppressMessages(describe(knit_papers(), current_year = 2026)))
+  shown <- knitr::knit_print(suppressMessages(.describe(knit_papers(), current_year = 2026)))
   expect_s3_class(shown, "knit_asis")
   expect_match(shown, "<table", fixed = TRUE)
   expect_false(grepl("##", shown, fixed = TRUE))
@@ -16,21 +16,21 @@ test_that("in a document a result is HTML tables, one per data frame, with no co
   expect_match(shown, ">\\s*Corpus\\s*<")
   expect_match(shown, ">\\s*2020\\s*<")
   # A ranking: one table, its title above it.
-  ranked <- knitr::knit_print(suppressMessages(describe(knit_papers(), "authors", n = 3)))
+  ranked <- knitr::knit_print(suppressMessages(.describe(knit_papers(), "authors", n = 3)))
   expect_equal(lengths(regmatches(ranked, gregexpr("<table", ranked, fixed = TRUE))), 1L)
   expect_match(ranked, "<strong>Authors: 3 of", fixed = TRUE)
 })
 
 test_that("a long table shows its first rows and says how many there are", {
   long <- data.frame(PY = 2000:2049)
-  fitted <- knitr::knit_print(growth(long), n = 5)
+  fitted <- knitr::knit_print(field_growth(long), n = 5)
   expect_match(fitted, "Papers per year, observed and fitted", fixed = TRUE)
   table <- .kn_table(data.frame(x = 1:30), "Thirty", n = 5)
   expect_match(paste(table, collapse = ""), "5 of 30 rows shown", fixed = TRUE)
 })
 
 test_that("growth reads in words in a document, with the fitted counts as a second table", {
-  grown <- knitr::knit_print(growth(data.frame(PY = rep(2015:2024, times = c(2, 3, 3, 5, 6, 8, 11, 13, 18, 22)))))
+  grown <- knitr::knit_print(field_growth(data.frame(PY = rep(2015:2024, times = c(2, 3, 3, 5, 6, 8, 11, 13, 18, 22)))))
   expect_equal(lengths(regmatches(grown, gregexpr("<table", grown, fixed = TRUE))), 2L)
   expect_match(grown, "Growth per year", fixed = TRUE)
   expect_match(grown, "Papers per year, observed and fitted", fixed = TRUE)
@@ -38,13 +38,13 @@ test_that("growth reads in words in a document, with the fitted counts as a seco
 })
 
 test_that("an analysis is a table for each part, and a cell is never read as Markdown", {
-  all <- suppressMessages(analysis(knit_papers(), current_year = 2026))
+  all <- suppressMessages(data_descriptives(knit_papers(), current_year = 2026))
   shown <- knitr::knit_print(all)
   expect_match(shown, "Analysis of 5 papers", fixed = TRUE)
   expect_gte(lengths(regmatches(shown, gregexpr("<table", shown, fixed = TRUE))), length(unclass(all)))
   # Raw HTML: "(2019)" or "1." in a cell stays as written.
   expect_match(shown, "```{=html}", fixed = TRUE)
-  odd <- knitr::knit_print(suppressMessages(describe(data.frame(AU = "(2019)", PY = 2020, SO = "1. A"), "authors")))
+  odd <- knitr::knit_print(suppressMessages(.describe(data.frame(AU = "(2019)", PY = 2020, SO = "1. A"), "authors")))
   expect_match(odd, ">\\s*\\(2019\\)\\s*<")
 })
 
@@ -60,21 +60,21 @@ test_that("numbers are written for reading, by hand", {
   expect_lte(nchar(written$text), 80L)
 })
 
-test_that("a result is one HTML table per table of get_results(), whatever `n`", {
+test_that("a result is one HTML table per table of result_get(), whatever `n`", {
   three <- three_fields(data.frame(AU = c("KIM J;LEE A", "KIM J", "LEE A"), DE = c("A;B", "A", "B"),
                                    SO = c("J1", "J1", "J2"), PY = c(2020, 2021, 2022)))
   counted <- \(shown) lengths(regmatches(shown, gregexpr("<table", shown, fixed = TRUE)))
-  expect_equal(counted(knitr::knit_print(three)), length(get_results(three)))
-  expect_equal(counted(knitr::knit_print(three, n = 1)), length(get_results(three)))
+  expect_equal(counted(knitr::knit_print(three)), length(result_get(three)))
+  expect_equal(counted(knitr::knit_print(three, n = 1)), length(result_get(three)))
   # The first table under the title of the result, the second under its name.
   shown <- knitr::knit_print(three)
   expect_match(shown, "<strong>Three fields: authors, keywords and sources</strong>", fixed = TRUE)
   expect_match(shown, "<strong>entries</strong>", fixed = TRUE)
 })
 
-test_that("a table of get_results() is shown as a table in a document, and is a data frame everywhere else", {
+test_that("a table of result_get() is shown as a table in a document, and is a data frame everywhere else", {
   papers <- data.frame(AU = c("A;B", "A", "C"), PY = 2020:2022)
-  table <- get_results(frequencies(papers, what = "authors"), "frequencies")
+  table <- result_get(.frequencies(papers, what = "authors"), "frequencies")
   expect_s3_class(table, c("scientometrics_table", "data.frame"), exact = TRUE)
   # Taking rows keeps it a table.
   expect_s3_class(head(table, 2), "scientometrics_table")

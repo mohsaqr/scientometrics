@@ -51,11 +51,11 @@
 #' Replace the values of a column by a table of old and new values
 #'
 #' @description
-#' `replace_data()` replaces values of one column of a bibliography by a
+#' `data_replace()` replaces values of one column of a bibliography by a
 #' table of `from` and `to`: author names, keywords, institutions,
 #' countries, journals, any column. It is how the decisions of a review
-#' sheet of [clean_authors()], [clean_keywords()], [clean_institutions()]
-#' or [clean_references()] are applied, and how a person's own list of
+#' sheet of [author_clean()], [keyword_clean()], [institution_clean()]
+#' or [reference_clean()] are applied, and how a person's own list of
 #' spellings is. The column as it was is kept, and a message counts what was
 #' replaced and what was not found.
 #'
@@ -75,7 +75,7 @@
 #' Only the papers in which a value is replaced are rewritten, their values
 #' joined with `sep` and a space; every other paper keeps its text exactly.
 #'
-#' @param data A bibliography ([as_tidy()], [read_data()]) or a
+#' @param data A bibliography ([data_tidy()], [data_read()]) or a
 #'   bibliometrix data frame.
 #' @param column The column to replace in, one string, under its tidy name
 #'   (`"authors"`, `"keywords"`, `"institutions"`, `"country"`,
@@ -105,22 +105,22 @@
 #'   replacements.
 #'
 #' @examples
-#' papers <- as_tidy(data.frame(
+#' papers <- data_tidy(data.frame(
 #'   authors = c("Gasevic, Dragan; Saqr, Mohammed", "Gašević, Dragan"),
 #'   year = c(2022, 2023)
 #' ))
-#' replace_data(papers, "authors",
+#' data_replace(papers, "authors",
 #'                data.frame(from = "Gasevic, Dragan", to = "Gašević, Dragan"))
 #' # A review sheet: only the rows answered yes are applied.
 #' sheet <- data.frame(from = c("Gasevic, Dragan", "Saqr, Mohammed"),
 #'                     to = c("Gašević, Dragan", "Saqr, M."), merge = c("yes", "no"))
-#' replace_data(papers, "authors", sheet)
-#' @seealso [clean_authors()], [clean_keywords()], [clean_institutions()] and
-#'   [clean_references()], which write review sheets; [to_long()] to edit a
+#' data_replace(papers, "authors", sheet)
+#' @seealso [author_clean()], [keyword_clean()], [institution_clean()] and
+#'   [reference_clean()], which write review sheets; [data_long()] to edit a
 #'   field by hand.
 #' @export
-replace_data <- function(data, column, replace, from = "from", to = "to", merge = "merge", sep = ";") {
-  papers <- as_tidy(data)
+data_replace <- function(data, column, replace, from = "from", to = "to", merge = "merge", sep = ";") {
+  papers <- data_tidy(data)
   .bb_one_string(column, "column")
   if (!column %in% names(papers)) column <- .bb_tidy_names(column)
   .bb_needs(papers, column)

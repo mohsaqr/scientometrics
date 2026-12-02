@@ -1,4 +1,4 @@
-# field_status(): established indicators of a field by year, each tested for a trend.
+# field_trends(): established indicators of a field by year, each tested for a trend.
 # Reference values of the statistics are from independent implementations, computed once
 # (local_testing_and_equivalence/field_status_equivalence.R): trend 1.1.6 (mk.test, sens.slope),
 # modifiedmk (mmkh), stats (cor, prop.test).
@@ -169,13 +169,13 @@ test_that("a share of papers and a mean over papers, a year at a time", {
 
 # ---- the verb ----------------------------------------------------------------------
 
-test_that("field_status() gives one row per indicator, one per indicator and year, one per share", {
-  found <- quiet(field_status(trend_papers()))
+test_that("field_trends() gives one row per indicator, one per indicator and year, one per share", {
+  found <- quiet(field_trends(trend_papers()))
   expect_s3_class(found, "scientometrics_result")
   expect_named(found, c("status", "years", "shares"))
-  trends <- get_results(found, "status")
-  years <- get_results(found, "years")
-  shares <- get_results(found, "shares")
+  trends <- result_get(found, "status")
+  years <- result_get(found, "years")
+  shares <- result_get(found, "shares")
   expect_identical(trends$indicator,
                    c("papers", "degree_of_collaboration", "collaborative_index", "collaborative_coefficient",
                      "international_collaboration", "first_time_authors", "references_per_paper", "price_index",
@@ -193,8 +193,8 @@ test_that("field_status() gives one row per indicator, one per indicator and yea
   expect_true(all(banded$conf_low <= banded$value + 1e-9 & banded$conf_high >= banded$value - 1e-9))
 })
 
-test_that("field_status() finds the trends built into the papers, and none in what is constant", {
-  trends <- get_results(quiet(field_status(trend_papers())), "status")
+test_that("field_trends() finds the trends built into the papers, and none in what is constant", {
+  trends <- result_get(quiet(field_trends(trend_papers())), "status")
   of <- \(name) trends$trend[trends$indicator == name]
   expect_identical(of("papers"), "rising")
   expect_identical(of("collaborative_index"), "rising")
@@ -209,28 +209,28 @@ test_that("field_status() finds the trends built into the papers, and none in wh
 
 test_that("no adjustment is made unless asked for, and a stricter level calls fewer trends", {
   papers <- trend_papers()
-  trends <- get_results(quiet(field_status(papers)), "status")
+  trends <- result_get(quiet(field_trends(papers)), "status")
   expect_false("p_adjusted" %in% names(trends))
   # The trend is called on the p-value as it is.
   expect_identical(trends$trend != "no trend shown", trends$p_value < 0.05)
-  asked <- quiet(field_status(papers, adjust = "holm"))
-  held <- get_results(asked, "status")
+  asked <- quiet(field_trends(papers, adjust = "holm"))
+  held <- result_get(asked, "status")
   expect_equal(held$p_adjusted, stats::p.adjust(held$p_value, "holm"))
   expect_equal(held$p_value, trends$p_value)
   expect_identical(held$trend != "no trend shown", held$p_adjusted < 0.05)
   expect_true("adjusted p (holm)" %in% names(.ft_lines(asked)))
   expect_true(any(grepl("p adjusted together (holm)", utils::capture.output(print(asked)), fixed = TRUE)))
-  strict <- get_results(quiet(field_status(papers, conf_level = 0.999)), "status")
+  strict <- result_get(quiet(field_trends(papers, conf_level = 0.999)), "status")
   expect_lte(sum(strict$trend != "no trend shown"), sum(trends$trend != "no trend shown"))
   # The test itself does not depend on the level.
   expect_equal(strict$p_value, trends$p_value)
 })
 
-test_that("the indicators are those of collaboration() and reference_age()", {
+test_that("the indicators are those of authorship_collaboration() and reference_age()", {
   papers <- trend_papers()
-  years <- get_results(quiet(field_status(papers)), "years")
+  years <- result_get(quiet(field_trends(papers)), "years")
   of <- \(name) years$value[years$indicator == name]
-  together <- as.data.frame(quiet(collaboration(papers)))
+  together <- as.data.frame(quiet(authorship_collaboration(papers)))
   together <- subset(together, period != "all")
   expect_equal(of("degree_of_collaboration"), 100 * together$degree_of_collaboration)
   expect_equal(of("collaborative_index"), together$authors_per_paper)
@@ -242,40 +242,40 @@ test_that("the indicators are those of collaboration() and reference_age()", {
   expect_equal(of("references_per_paper"), aged$references / aged$papers)
 })
 
-test_that("first-time authors are those author_turnover() sees for the first time", {
+test_that("first-time authors are those authorship_turnover() sees for the first time", {
   papers <- trend_papers()
-  years <- get_results(quiet(field_status(papers)), "years")
+  years <- result_get(quiet(field_trends(papers)), "years")
   first_time <- subset(years, indicator == "first_time_authors")
   # The first year of the data has nothing before it.
   expect_true(is.na(first_time$value[first_time$year == 2011]))
-  turnover <- as.data.frame(quiet(author_turnover(papers)))
+  turnover <- as.data.frame(quiet(authorship_turnover(papers)))
   inner <- subset(turnover, !is.na(newcomers))
   expect_equal(first_time$value[match(inner$year, first_time$year)],
                100 * (inner$newcomers + inner$transients) / inner$authors)
   # A span that starts later keeps the earlier years as the authors' history.
-  later <- subset(get_results(quiet(field_status(papers, span = c(2014, 2022))), "years"), indicator == "first_time_authors")
+  later <- subset(result_get(quiet(field_trends(papers, span = c(2014, 2022))), "years"), indicator == "first_time_authors")
   expect_equal(later$value, first_time$value[first_time$year >= 2014])
 })
 
-test_that("field_status() does not depend on the order of the papers", {
+test_that("field_trends() does not depend on the order of the papers", {
   papers <- trend_papers()
   set.seed(4)
   shuffled <- papers[sample(nrow(papers)), ]
-  straight <- quiet(field_status(papers))
-  turned <- quiet(field_status(shuffled))
-  expect_equal(get_results(turned, "years"), get_results(straight, "years"))
-  expect_equal(get_results(turned, "status"), get_results(straight, "status"))
+  straight <- quiet(field_trends(papers))
+  turned <- quiet(field_trends(shuffled))
+  expect_equal(result_get(turned, "years"), result_get(straight, "years"))
+  expect_equal(result_get(turned, "status"), result_get(straight, "status"))
 })
 
 test_that("an indicator whose field the data lacks is left out", {
   bare <- subset(trend_papers(), select = c(id, year, authors))
-  trends <- get_results(quiet(field_status(bare)), "status")
+  trends <- result_get(quiet(field_trends(bare)), "status")
   expect_identical(trends$indicator, c("papers", "degree_of_collaboration", "collaborative_index",
                                        "collaborative_coefficient", "first_time_authors"))
   expect_false("Themes" %in% trends$section)
-  unread <- get_results(quiet(field_status(trend_papers(), references = FALSE)), "status")
+  unread <- result_get(quiet(field_trends(trend_papers(), references = FALSE)), "status")
   expect_false(any(unread$section == "References"))
-  only_years <- get_results(field_status(data.frame(year = rep(2011:2016, times = 1:6))), "status")
+  only_years <- result_get(field_trends(data.frame(year = rep(2011:2016, times = 1:6))), "status")
   expect_identical(only_years$indicator, "papers")
   expect_identical(only_years$trend, "rising")
 })
@@ -324,14 +324,14 @@ test_that("the size and the diversity of the keywords of a year: by hand", {
 
 test_that("the rarefied count is of the papers asked for, and says so", {
   papers <- trend_papers()
-  trends <- get_results(quiet(field_status(papers, references = FALSE)), "status")
+  trends <- result_get(quiet(field_trends(papers, references = FALSE)), "status")
   # The smallest year, 2011, has 22 papers.
   expect_true(any(grepl("expected in 22 papers", trends$label, fixed = TRUE)))
-  fewer <- quiet(field_status(papers, references = FALSE, sample_papers = 10))
-  expect_true(any(grepl("expected in 10 papers", get_results(fewer, "status")$label, fixed = TRUE)))
-  of <- \(x) subset(get_results(x, "years"), indicator == "rarefied_keywords")$value
-  expect_true(all(of(fewer) < of(quiet(field_status(papers, references = FALSE)))))
-  expect_error(field_status(papers, sample_papers = 0), class = "scientometrics_bad_input")
+  fewer <- quiet(field_trends(papers, references = FALSE, sample_papers = 10))
+  expect_true(any(grepl("expected in 10 papers", result_get(fewer, "status")$label, fixed = TRUE)))
+  of <- \(x) subset(result_get(x, "years"), indicator == "rarefied_keywords")$value
+  expect_true(all(of(fewer) < of(quiet(field_trends(papers, references = FALSE)))))
+  expect_error(field_trends(papers, sample_papers = 0), class = "scientometrics_bad_input")
 })
 
 test_that("the keywords of a year against the year before: by hand", {
@@ -350,10 +350,10 @@ test_that("the keywords of a year against the year before: by hand", {
 })
 
 test_that("the keywords settle in papers built so, and the two indicators say it", {
-  trends <- get_results(quiet(field_status(trend_papers())), "status")
+  trends <- result_get(quiet(field_trends(trend_papers())), "status")
   expect_identical(trends$trend[trends$indicator == "keyword_stability"], "rising")
   expect_identical(trends$trend[trends$indicator == "new_keywords"], "falling")
-  years <- get_results(quiet(field_status(trend_papers())), "years")
+  years <- result_get(quiet(field_trends(trend_papers())), "years")
   stability <- subset(years, indicator == "keyword_stability")
   expect_true(is.na(stability$value[1L]))
   expect_true(all(stability$value[-1L] > 0 & stability$value[-1L] < 1))
@@ -367,20 +367,20 @@ test_that("open access is read as the databases write it", {
 test_that("years with few papers can be left out, and the user is told", {
   papers <- rbind(trend_papers(), data.frame(id = "P0", year = 2010, authors = "Z1", country = "Finland", references = NA,
                                              keywords = NA, open_access = NA, funding_details = NA))
-  expect_message(found <- field_status(papers, min_papers = 5, references = FALSE), "2010 with fewer than 5 papers is left out")
-  expect_identical(min(get_results(found, "years")$year), 2011)
+  expect_message(found <- field_trends(papers, min_papers = 5, references = FALSE), "2010 with fewer than 5 papers is left out")
+  expect_identical(min(result_get(found, "years")$year), 2011)
 })
 
-test_that("field_status() refuses what it cannot test", {
+test_that("field_trends() refuses what it cannot test", {
   papers <- trend_papers()
-  expect_error(field_status(subset(papers, select = -year)), class = "scientometrics_bad_input")
-  expect_error(field_status(subset(papers, year <= 2013)), class = "scientometrics_bad_input")
-  expect_error(field_status(papers, span = c(2011, 2013)), class = "scientometrics_bad_input")
-  expect_error(field_status(papers, conf_level = 1), class = "scientometrics_bad_input")
-  expect_error(field_status(papers, adjust = "mine"), class = "scientometrics_bad_input")
-  expect_error(field_status(papers, references = NA), class = "scientometrics_bad_input")
-  expect_error(field_status(papers, min_papers = 0), class = "scientometrics_bad_input")
-  expect_error(field_status("papers"), class = "scientometrics_bad_input")
+  expect_error(field_trends(subset(papers, select = -year)), class = "scientometrics_bad_input")
+  expect_error(field_trends(subset(papers, year <= 2013)), class = "scientometrics_bad_input")
+  expect_error(field_trends(papers, span = c(2011, 2013)), class = "scientometrics_bad_input")
+  expect_error(field_trends(papers, conf_level = 1), class = "scientometrics_bad_input")
+  expect_error(field_trends(papers, adjust = "mine"), class = "scientometrics_bad_input")
+  expect_error(field_trends(papers, references = NA), class = "scientometrics_bad_input")
+  expect_error(field_trends(papers, min_papers = 0), class = "scientometrics_bad_input")
+  expect_error(field_trends("papers"), class = "scientometrics_bad_input")
 })
 
 test_that("a series too short to test has no trend, and three values no p-value", {
@@ -396,11 +396,11 @@ test_that("a series too short to test has no trend, and three values no p-value"
 })
 
 test_that("the result prints in words, in a document and as a figure", {
-  found <- quiet(field_status(trend_papers()))
+  found <- quiet(field_trends(trend_papers()))
   shown <- capture.output(print(found))
   expect_match(shown[1L], "^Field status, 2011 to 2022: 21 indicators over 12 years")
   expect_true(any(grepl("Authors per paper (collaborative index)", shown, fixed = TRUE)))
-  expect_true(any(grepl("get_results(x, \"status\") or x$status", shown, fixed = TRUE)))
+  expect_true(any(grepl("result_get(x, \"status\") or x$status", shown, fixed = TRUE)))
   lines <- .ft_lines(found)
   # A share is written with the counts it is made of; the labels say "percent" in words.
   years <- found$years
@@ -441,7 +441,7 @@ test_that("the result prints in words, in a document and as a figure", {
   expect_identical(names(plot(found, measure = c("papers", "Community"), combined = FALSE)), c("Output", "Community"))
   expect_error(plot(found, combined = NA), class = "scientometrics_bad_input")
   expect_error(plot(found, type = "lines", combined = FALSE), class = "scientometrics_bad_input")
-  expect_error(plot(growth(data.frame(year = rep(2010:2019, 3))), combined = FALSE), class = "scientometrics_bad_input")
+  expect_error(plot(field_growth(data.frame(year = rep(2010:2019, 3))), combined = FALSE), class = "scientometrics_bad_input")
   shown_file <- tempfile(fileext = ".pdf")
   grDevices::pdf(shown_file)
   expect_identical(withVisible(print(apart))$visible, FALSE)
@@ -450,13 +450,13 @@ test_that("the result prints in words, in a document and as a figure", {
 
 # ---- added: hand counts on a small corpus, an error path and an invariant ------------
 
-test_that("field_status() on nine papers: every value counted by hand", {
+test_that("field_trends() on nine papers: every value counted by hand", {
   papers <- data.frame(
     year = c(2018, 2018, 2019, 2019, 2020, 2020, 2021, 2021, 2021),
     authors = c("A", "A;B", "C", "A;C;D", "B;E", "F;G", "A;H", "I", "E;J;K")
   )
-  found <- quiet(field_status(papers))
-  years <- get_results(found, "years")
+  found <- quiet(field_trends(papers))
+  years <- result_get(found, "years")
   of <- \(name) subset(years, indicator == name)$value
   expect_equal(of("papers"), c(2, 2, 2, 3))
   # Two authors or more: 1 of 2, 1 of 2, 2 of 2, 2 of 3.
@@ -466,7 +466,7 @@ test_that("field_status() on nine papers: every value counted by hand", {
   expect_equal(of("collaborative_coefficient"), c(1 / 4, 1 / 3, 1 / 2, (1 / 2 + 0 + 2 / 3) / 3))
   # New authors: none can be told in 2018; C and D of C, A, D; E, F, G of B, E, F, G; H, I, J, K of six.
   expect_equal(of("first_time_authors"), c(NA, 200 / 3, 75, 200 / 3))
-  status <- get_results(found, "status")
+  status <- result_get(found, "status")
   papers_row <- subset(status, indicator == "papers")
   # 2, 2, 2, 3: S = 3, three tied values, variance (4 * 3 * 13 - 3 * 2 * 11) / 18 = 5, z = (3 - 1) / sqrt(5).
   expect_equal(papers_row$p_value, 2 * stats::pnorm(-2 / sqrt(5)))
@@ -499,27 +499,27 @@ test_that("Sen's interval by the ranks of the slopes, and Hamed and Rao's ratio,
   expect_equal(serial$p_value, 2 * stats::pnorm(-(tested$s - 1) / sqrt(121 * (1 - 294 / 720))))
 })
 
-test_that("field_status() refuses a bad `recent`, `sep` or `sample_papers` by class", {
+test_that("field_trends() refuses a bad `recent`, `sep` or `sample_papers` by class", {
   papers <- trend_papers()
-  expect_error(field_status(papers, recent = -1), class = "scientometrics_bad_input")
-  expect_error(field_status(papers, recent = 2.5), class = "scientometrics_bad_input")
-  expect_error(field_status(papers, sep = c(";", ",")), class = "scientometrics_bad_input")
-  expect_error(field_status(papers, sample_papers = 1.5), class = "scientometrics_bad_input")
-  expect_error(field_status(papers[0, ]), class = "scientometrics_bad_input")
+  expect_error(field_trends(papers, recent = -1), class = "scientometrics_bad_input")
+  expect_error(field_trends(papers, recent = 2.5), class = "scientometrics_bad_input")
+  expect_error(field_trends(papers, sep = c(";", ",")), class = "scientometrics_bad_input")
+  expect_error(field_trends(papers, sample_papers = 1.5), class = "scientometrics_bad_input")
+  expect_error(field_trends(papers[0, ]), class = "scientometrics_bad_input")
 })
 
 test_that("shifting every year by the same number changes no test of a trend", {
   # The references are left out: their ages are read from the years written in them.
   papers <- subset(trend_papers(), select = -references)
   later <- transform(papers, year = year + 100)
-  straight <- quiet(field_status(papers))
-  moved <- quiet(field_status(later))
+  straight <- quiet(field_trends(papers))
+  moved <- quiet(field_trends(later))
   tested <- c("indicator", "years", "first", "last", "slope", "slope_low", "slope_high", "tau", "p_value",
               "serial_p", "trend")
-  expect_equal(get_results(moved, "status")[tested], get_results(straight, "status")[tested])
-  expect_equal(get_results(moved, "status")$first_year, get_results(straight, "status")$first_year + 100)
+  expect_equal(result_get(moved, "status")[tested], result_get(straight, "status")[tested])
+  expect_equal(result_get(moved, "status")$first_year, result_get(straight, "status")$first_year + 100)
   shares <- c("indicator", "odds_ratio", "chi_squared", "p_value")
-  expect_equal(get_results(moved, "shares")[shares], get_results(straight, "shares")[shares])
+  expect_equal(result_get(moved, "shares")[shares], result_get(straight, "shares")[shares])
 })
 
 test_that("every section has a one-word name, written in lowercase in `measure`", {
@@ -533,22 +533,22 @@ test_that("every section has a one-word name, written in lowercase in `measure`"
   expect_error(.ft_measured("reference", indicators, sections), class = "scientometrics_bad_input")
 })
 
-test_that("get_results(measure = ) gives the rows of the indicators or sections named", {
+test_that("result_get(measure = ) gives the rows of the indicators or sections named", {
   set.seed(4)
   people <- sprintf("Author %02d, A.", 1:40)
   papers <- data.frame(year = rep(2010:2021, each = 10),
                        authors = vapply(seq_len(120), \(i) paste(sample(people, sample(1:4, 1)), collapse = "; "),
                                         character(1)))
-  status <- suppressMessages(author_status(papers, period = 3))
-  every <- get_results(status, "status")
-  teams <- get_results(status, "status", measure = "teams")
+  status <- suppressMessages(authorship_trends(papers, period = 3))
+  every <- result_get(status, "status")
+  teams <- result_get(status, "status", measure = "teams")
   expect_identical(teams$indicator, every$indicator[every$section == "Teams"])
-  expect_identical(get_results(status, "status", measure = c("authors", "teams"))$indicator,
+  expect_identical(result_get(status, "status", measure = c("authors", "teams"))$indicator,
                    every$indicator[every$indicator == "authors" | every$section == "Teams"])
   # The yearly table and the table of shares are read by the same names.
-  expect_identical(unique(get_results(status, "years", measure = "teams")$indicator), teams$indicator)
-  expect_identical(get_results(status, "shares", measure = "teams")$indicator, "multi_authored")
-  expect_error(get_results(status, "status", measure = "nothing"), class = "scientometrics_bad_input")
-  expect_error(get_results(status, "authors", measure = "teams"), class = "scientometrics_bad_input")
-  expect_error(get_results(status, measure = "teams"), class = "scientometrics_bad_input")
+  expect_identical(unique(result_get(status, "years", measure = "teams")$indicator), teams$indicator)
+  expect_identical(result_get(status, "shares", measure = "teams")$indicator, "multi_authored")
+  expect_error(result_get(status, "status", measure = "nothing"), class = "scientometrics_bad_input")
+  expect_error(result_get(status, "authors", measure = "teams"), class = "scientometrics_bad_input")
+  expect_error(result_get(status, measure = "teams"), class = "scientometrics_bad_input")
 })

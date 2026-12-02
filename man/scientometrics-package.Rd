@@ -9,27 +9,54 @@
 The package carries a scientometric study from the exported records to
 the tables and figures of a paper. Every verb works on one shape of
 data, a bibliography with one row per paper and plain columns
-(\code{\link[=as_tidy]{as_tidy()}}), and also takes a bibliometrix data frame as it is.
+(\code{\link[=data_tidy]{data_tidy()}}), and also takes a bibliometrix data frame as it is.
 }
 \details{
 \itemize{
-\item read: \code{\link[=read_data]{read_data()}} for the exports of the main databases
-(\code{\link[=read_formats]{read_formats()}} lists them), \code{\link[=as_tidy]{as_tidy()}} and \code{\link[=as_bibliometrix]{as_bibliometrix()}};
-\code{\link[=filter_years]{filter_years()}} to keep the years studied;
-\item clean: \code{\link[=clean_data]{clean_data()}} for the safe steps in one call;
-\code{\link[=clean_authors]{clean_authors()}}, \code{\link[=clean_keywords]{clean_keywords()}}, \code{\link[=clean_institutions]{clean_institutions()}} and
-\code{\link[=clean_references]{clean_references()}}, which share their arguments and merge only what
-\code{include} names; \code{\link[=replace_data]{replace_data()}} applies the answers of their sheets;
-\code{\link[=duplicates]{duplicates()}} and \code{\link[=extract_countries]{extract_countries()}};
-\item describe: \code{\link[=analysis]{analysis()}} and the describing verbs (\code{\link[=frequencies]{frequencies()}},
-\code{\link[=trends]{trends()}}, \code{\link[=hindex]{hindex()}}, \code{\link[=citation_percentiles]{citation_percentiles()}}, \code{\link[=disruption_index]{disruption_index()}},
+\item read: \code{\link[=data_read]{data_read()}} for the exports of the main databases
+(\code{\link[=data_formats]{data_formats()}} lists them), \code{\link[=data_tidy]{data_tidy()}} and \code{\link[=data_bibliometrix]{data_bibliometrix()}};
+\code{\link[=data_filter]{data_filter()}} to keep the years studied;
+\item clean: \code{\link[=data_clean]{data_clean()}} for the safe steps in one call;
+\code{\link[=author_clean]{author_clean()}}, \code{\link[=keyword_clean]{keyword_clean()}}, \code{\link[=institution_clean]{institution_clean()}} and
+\code{\link[=reference_clean]{reference_clean()}}, which share their arguments and merge only what
+\code{include} names; \code{\link[=data_replace]{data_replace()}} applies the answers of their sheets;
+\code{\link[=data_duplicates]{data_duplicates()}} and \code{\link[=country_extract]{country_extract()}};
+\item describe: \code{\link[=data_descriptives]{data_descriptives()}} and the describing verbs (\code{\link[=keyword_descriptives]{keyword_descriptives()}},
+\code{\link[=keyword_trends]{keyword_trends()}}, \code{\link[=author_hindex]{author_hindex()}}, \code{\link[=citation_percentiles]{citation_percentiles()}}, \code{\link[=citation_disruption]{citation_disruption()}},
 the \code{author_} and \code{reference_} verbs, and more), each returning a
-result whose tables \code{\link[=get_results]{get_results()}} gives as data frames;
-\item map: \code{\link[=three_fields]{three_fields()}}, \code{\link[=coupling_map]{coupling_map()}} and the network verbs;
-\item draw for print: \code{plot()} and \code{\link[=save_figures]{save_figures()}}; in a Quarto or R
+result whose tables \code{\link[=result_get]{result_get()}} gives as data frames;
+\item map: \code{\link[=three_fields]{three_fields()}}, \code{\link[=network_coupling]{network_coupling()}} and the network verbs;
+\item draw for print: \code{plot()} and \code{\link[=figure_save]{figure_save()}}; in a Quarto or R
 Markdown document a result is shown as tables (\link{knit_print}).
 }
 }
+\section{How the functions are named}{
+
+Every function starts with its subject.
+\itemize{
+\item The name of a subject alone runs its analyses: \code{\link[=authors]{authors()}},
+\code{\link[=authorship]{authorship()}}, \code{\link[=keywords]{keywords()}}, \code{\link[=vocabulary]{vocabulary()}}, \code{\link[=themes]{themes()}}, \code{\link[=references]{references()}},
+\code{\link[=citations]{citations()}}, \code{\link[=sources]{sources()}}, \code{\link[=countries]{countries()}}, \code{\link[=institutions]{institutions()}}, \code{\link[=field]{field()}}
+and \code{\link[=networks]{networks()}}. \code{analysis = "core"} (the default), \code{"all"}, or the
+name of one analysis.
+\item \code{subject_word()} is one operation with its own arguments:
+\code{authorship(data, analysis = "survival")} is \code{\link[=authorship_survival]{authorship_survival()}}.
+The second word is a verb when the function changes or loads the data
+(\code{\link[=author_clean]{author_clean()}}, \code{\link[=keyword_merge]{keyword_merge()}}, \code{\link[=data_read]{data_read()}}) and a noun naming
+the result when it analyses (\code{\link[=keyword_trends]{keyword_trends()}}, \code{\link[=citation_ranking]{citation_ranking()}}).
+\item \verb{_descriptives} is one row per entry; \verb{_trends} is year by year with
+tests of trend. \code{author_} and \code{keyword_} follow single entries;
+\code{authorship_}, \code{vocabulary_} and \code{field_} the whole.
+\item \code{plot = TRUE} in an analysis draws its default figure; the \code{figure_}
+functions (\code{\link[=figure_bar]{figure_bar()}}, \code{\link[=figure_bands]{figure_bands()}}, \code{\link[=figure_lines]{figure_lines()}} and more)
+choose another. Printing a result names the figures that apply to it.
+\item \code{\link[=result_get]{result_get()}} takes the tables of a result.
+}
+
+The earlier names work for one more version with a warning: see
+\link{renamed}.
+}
+
 \references{
 López-Pernas, S., Saqr, M., & Apiola, M. (2023). Scientometrics: A concise
 introduction and a detailed methodology for mapping the scientific field of

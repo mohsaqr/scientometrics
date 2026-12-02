@@ -7,7 +7,7 @@
 \method{summary}{saqr_review}(object, ...)
 }
 \arguments{
-\item{object}{A \code{\link[=review_report]{review_report()}} result.}
+\item{object}{A \code{\link[=review_read]{review_read()}} result.}
 
 \item{...}{Not used.}
 }
@@ -22,27 +22,27 @@ person decided and the AI judged \code{same} or \code{different}), \code{agreeme
 \code{NA} when no pair counts.
 }
 \description{
-\code{summary()} on a \code{\link[=review_report]{review_report()}} result counts the final decisions, and
+\code{summary()} on a \code{\link[=review_read]{review_read()}} result counts the final decisions, and
 how often the AI agreed with the person, on the blind pairs and on all
-pairs. \code{\link[=review_report]{review_report()}} gives the formula of the agreement and its
+pairs. \code{\link[=review_read]{review_read()}} gives the formula of the agreement and its
 interval.
 }
 \examples{
-papers <- as_tidy(data.frame(
+papers <- data_tidy(data.frame(
   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
   year = 2021:2023
 ))
-merges <- suggest_merges(papers, meaning = FALSE)
+merges <- review_suggest(papers, meaning = FALSE)
 sheet <- tempfile(fileext = ".csv")
-review_sheet(merges, sheet)
+review_write(merges, sheet)
 pairs <- utils::read.csv(sheet)
 answered <- transform(pairs, decision_2 = c("accept", "reject", "check"))
 utils::write.csv(answered, sheet, row.names = FALSE, na = "")
-report <- review_report(sheet)
+report <- review_read(sheet)
 summary(report)
 }
 \seealso{
-\code{\link[=review_report]{review_report()}}
+\code{\link[=review_read]{review_read()}}
 }

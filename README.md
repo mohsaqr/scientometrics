@@ -16,9 +16,43 @@ as set out by López-Pernas, Saqr and Apiola (2023):
 4. **draw** figures sized for print, and build networks with
    [bibnets](https://github.com/mohsaqr/bibnets).
 
-Every verb returns a `scientometrics_result`: a list of plain data frames,
-the main table first. Print it, reach a table by name (`x$frequencies`) or
-take all of them with `get_results(x)`, and draw it with `plot(x)`.
+Every analysis returns a `scientometrics_result`: a list of plain data
+frames, the main table first. Print it, take its tables with
+`result_get(x)`, and draw it with `plot(x)` or with `plot = TRUE` in the
+call that made it.
+
+## How the functions are named
+
+Every function starts with its subject.
+
+- **`subject()`** runs the analyses of a subject: `authors()`,
+  `authorship()`, `keywords()`, `vocabulary()`, `themes()`, `references()`,
+  `citations()`, `sources()`, `countries()`, `institutions()`, `field()`,
+  `networks()`. `analysis = "core"` (the default), `"all"`, or the name of
+  one analysis.
+- **`subject_word()`** is one operation with its own arguments:
+  `authorship(la, analysis = "survival")` is `authorship_survival(la)`. The
+  second word is a verb when the function changes or loads the data
+  (`author_clean()`, `keyword_merge()`, `data_read()`) and a noun naming the
+  result when it analyses (`keyword_trends()`, `citation_ranking()`).
+- **`_descriptives`** is one row per entry; **`_trends`** is year by year
+  with tests of trend. `author_` and `keyword_` follow single entries;
+  `authorship_`, `vocabulary_` and `field_` the whole.
+- **Figures**: `plot = TRUE` draws the default figure of an analysis; the
+  `figure_` functions (`figure_bar()`, `figure_bands()`, `figure_lines()` and
+  more) choose another. Printing a result names the figures that apply.
+- **Tables**: `result_get(x)`.
+
+```r
+la <- data_read("scopus.csv")
+topics <- keyword_trends(la, plot = TRUE)
+tests <- result_get(topics, analysis = "tests")
+community <- authorship(la)
+survival <- result_get(community, analysis = "survival")
+```
+
+The names of earlier versions work for one more version, with a warning
+(`?renamed` lists them).
 
 ## Installation
 
@@ -65,7 +99,7 @@ papers <- data.frame(
   cited_by_count = c(40, 25, 3, 12, 8, 2)
 )
 
-frequencies(papers, what = "keywords")
+keyword_descriptives(papers)
 #> Top keywords: 7 of 7, 11 appearances in 6 papers
 #>  rank                name papers percent_papers percent_total
 #>     1  learning analytics      4          66.67        36.364
@@ -84,11 +118,11 @@ frequencies(papers, what = "keywords")
 #>               90.91
 #>              100.00
 
-collaboration(papers)            # authors per paper, multi-authored share, by year
-hindex(papers, what = "authors") # h, g and m indices of each author
+authorship_collaboration(papers)            # authors per paper, multi-authored share, by year
+author_hindex(papers) # h, g and m indices of each author
 team_impact(papers)              # share of team papers and their relative impact
 
-keywords <- frequencies(papers, what = "keywords")
+keywords <- keyword_descriptives(papers)
 keywords$frequencies             # the table itself
 plot(keywords)                   # a ggplot, sized for print
 ```
@@ -96,27 +130,27 @@ plot(keywords)                   # a ggplot, sized for print
 With a real export the first steps are:
 
 ```r
-papers <- read_data("scopus.csv")   # Scopus CSV or BibTeX; other databases through bibnets
-papers <- clean_data(papers)        # duplicates, countries, authors, keywords, institutions
-everything <- analysis(papers)      # every description at once
-save_figures(everything, "figures")
+papers <- data_read("scopus.csv")   # Scopus CSV or BibTeX; other databases through bibnets
+papers <- data_clean(papers)        # duplicates, countries, authors, keywords, institutions
+everything <- data_descriptives(papers)      # every description at once
+figure_save(everything, "figures")
 ```
 
 ## The verbs
 
 | Family | Verbs |
 |---|---|
-| Reading and shaping | `read_data()`, `from_bibnets()`, `as_tidy()`, `as_bibliometrix()`, `stack_sources()`, `to_long()`, `to_wide()`, `filter_years()`, `completeness()` |
-| Duplicates | `duplicates()`, `remove_duplicates()` |
-| Cleaning | `clean_data()`, `clean_authors()`, `clean_keywords()`, `clean_institutions()`, `clean_references()`, `replace_data()`, `list_institutions()`, `list_references()` |
-| Adding fields | `extract_countries()`, `extract_keywords()`, `infer_gender()` |
-| Keyword review | `suggest_merges()`, `ask_ai()`, `review_sheet()`, `review_report()`; keys with `set_key()`, `get_key()`, `keys()`, `remove_key()` |
-| Describing | `analysis()`, `describe()`, `frequencies()`, `thresholds()`, `concentration()`, `distribution()`, `trends()`, `growth()`, `collaboration()`, `countries()`, `cited()`, `hindex()`, `dominance_factor()`, `fit_lotka()`, `fit_bradford()`, `combinations()`, `cooccurrence()`, `life_cycle()`, `trend_topics()` |
-| Authors | `author_positions()`, `author_order()`, `author_turnover()`, `author_joiners()`, `author_survival()`, `author_gender()`, `author_production()`, `gender_homophily()`, `team_impact()` |
-| Citation impact | `normalized_citations()`, `citation_percentiles()`, `disruption_index()`, `novelty_index()` |
-| Cited references | `cited_references()`, `reference_years()`, `reference_years_by_period()`, `reference_table()`, `reference_age()`, `reference_turnover()`, `reference_survival()`, `reference_trajectories()`, `reference_concentration()`, `reference_bursts()`, `match_references()`, `local_citations_of()`, `historiograph_of()` |
-| Structure and networks | `network_of()`, `network_measures()`, `plot_network()`, `plot_map()`, `conceptual_structure()`, `thematic_map()`, `thematic_evolution()`, `three_fields()`, `coupling_map()` |
-| Results and output | `get_results()`, `save_figures()`, `export_table()` |
+| Reading and shaping | `data_read()`, `data_bibnets()`, `data_tidy()`, `data_bibliometrix()`, `data_merge()`, `data_long()`, `data_wide()`, `data_filter()`, `data_completeness()` |
+| Duplicates | `data_duplicates()`, `data_deduplicate()` |
+| Cleaning | `data_clean()`, `author_clean()`, `keyword_clean()`, `institution_clean()`, `reference_clean()`, `data_replace()`, `institution_list()`, `reference_list()` |
+| Adding fields | `country_extract()`, `keyword_extract()`, `gender_infer()` |
+| Keyword review | `review_suggest()`, `review_ai()`, `review_write()`, `review_read()`; keys with `key_set()`, `key_get()`, `key_list()`, `key_remove()` |
+| Describing | `data_descriptives()`, `keyword_descriptives()`, `keyword_descriptives()`, `keyword_thresholds()`, `keyword_concentration()`, `keyword_distribution()`, `keyword_trends()`, `field_growth()`, `authorship_collaboration()`, `country_collaboration()`, `citation_ranking()`, `author_hindex()`, `author_dominance()`, `authorship_lotka()`, `source_bradford()`, `keyword_combinations()`, `keyword_cooccurrence()`, `field_lifecycle()`, `keyword_timing()` |
+| Authors | `author_positions()`, `authorship_order()`, `authorship_turnover()`, `authorship_joiners()`, `authorship_survival()`, `gender_authorship()`, `author_production()`, `gender_homophily()`, `team_impact()` |
+| Citation impact | `citation_normalised()`, `citation_percentiles()`, `citation_disruption()`, `paper_novelty()` |
+| Cited references | `reference_ranking()`, `reference_years()`, `reference_periods()`, `reference_extract()`, `reference_age()`, `reference_turnover()`, `reference_survival()`, `reference_trajectories()`, `reference_concentration()`, `reference_bursts()`, `reference_match()`, `citation_local()`, `citation_historiograph()` |
+| Structure and networks | `network_of()`, `network_measures()`, `figure_network()`, `figure_map()`, `theme_structure()`, `theme_map()`, `theme_evolution()`, `three_fields()`, `network_coupling()` |
+| Results and output | `result_get()`, `figure_save()`, `result_format()` |
 
 Each help page states the method, cites its source and lists the choices
 that change the values.

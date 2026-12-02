@@ -13,7 +13,7 @@
 )
 }
 \arguments{
-\item{x}{A \code{\link[=suggest_merges]{suggest_merges()}} or \code{\link[=ask_ai]{ask_ai()}} result.}
+\item{x}{A \code{\link[=review_suggest]{review_suggest()}} or \code{\link[=review_ai]{review_ai()}} result.}
 
 \item{row.names, optional}{Not used; present for the generic.}
 
@@ -28,27 +28,27 @@ name), \code{variant}, \code{decision} (\code{accept}, \code{reject} or \code{ch
 \code{found_by}, \code{keyword_papers}, \code{variant_papers}, \code{cosine}, \code{ai_verdict},
 \code{ai_name}, \code{ai_confidence} and \code{ai_reason}. With \code{what = "evidence"}:
 \code{pair}, \code{column}, \code{together}, \code{shared_keywords}, \code{similarity},
-\code{example_keyword}, \code{example_variant} and \code{ai_model}. \code{\link[=suggest_merges]{suggest_merges()}}
+\code{example_keyword}, \code{example_variant} and \code{ai_model}. \code{\link[=review_suggest]{review_suggest()}}
 says what each column holds. Raises an error from \code{\link[=match.arg]{match.arg()}} for
 another \code{what}.
 }
 \description{
-\code{as.data.frame()} on a \code{\link[=suggest_merges]{suggest_merges()}} or \code{\link[=ask_ai]{ask_ai()}} result gives its
+\code{as.data.frame()} on a \code{\link[=review_suggest]{review_suggest()}} or \code{\link[=review_ai]{review_ai()}} result gives its
 pairs as a data frame: the pairs with the AI's answers, or the evidence
 behind each pair. This is the way to read the full result; printing shows
 the first pairs only.
 }
 \examples{
-papers <- as_tidy(data.frame(
+papers <- data_tidy(data.frame(
   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
   year = 2021:2023
 ))
-merges <- suggest_merges(papers, meaning = FALSE)
+merges <- review_suggest(papers, meaning = FALSE)
 as.data.frame(merges)
 as.data.frame(merges, what = "evidence")
 }
 \seealso{
-\code{\link[=suggest_merges]{suggest_merges()}}, \code{\link[=ask_ai]{ask_ai()}}
+\code{\link[=review_suggest]{review_suggest()}}, \code{\link[=review_ai]{review_ai()}}
 }

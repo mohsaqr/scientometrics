@@ -92,7 +92,7 @@
 #' Measure how unusual the combinations of sources a paper cites are
 #'
 #' @description
-#' `novelty_index()` scores each paper of a corpus by how unusual the
+#' `paper_novelty()` scores each paper of a corpus by how unusual the
 #' combinations of sources (journals, mostly) in its reference list are,
 #' against all the combinations made by the papers of the same year. A high
 #' novelty means the paper combines sources that the year's papers rarely
@@ -126,7 +126,7 @@
 #'   \eqn{N_i}). A paper's percentile is taken over all its reference pairs.
 #'
 #' The source of each reference is read from its text and known by its key,
-#' exactly as [cited_references()] with `field = "source"` reads and joins
+#' exactly as [reference_ranking()] with `field = "source"` reads and joins
 #' sources: letters and digits in capitals, `&` read as `and`, a leading
 #' `The` left out (`The Journal A` and `Journal A.` are one source), a
 #' source read with no letter (`123`) no source, and a reference with no
@@ -135,7 +135,7 @@
 #' cannot be read (most books, reports) is left out, and the count is given
 #' in a message. A reference repeated in one paper counts once, however its
 #' capitals, spaces and typographic quotes and dashes are written (the work
-#' key of [cited_references()]); two spellings that differ otherwise are two
+#' key of [reference_ranking()]); two spellings that differ otherwise are two
 #' references.
 #'
 #' A commonness of 1 is a pair seen as often as the product of its
@@ -175,7 +175,7 @@
 #' such measures, none built yet. Bornmann et al. (2019) compare these
 #' indicators with peer assessments.
 #'
-#' @inheritParams disruption_index
+#' @inheritParams citation_disruption
 #' @param method The novelty measure: `"commonness"` (Lee, Walsh & Wang,
 #'   2015), the one method so far and the default.
 #' @param percentile Which percentile of a paper's commonness values is its
@@ -185,17 +185,19 @@
 #'   sources of a paper once, or `"references"`, each pair of references, as
 #'   Lee et al. (2015). See Details.
 #'
+#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
+#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
 #' @return A `scientometrics_result` with two tables, each read with
-#'   [get_results()]:
+#'   [result_get()]:
 #'
-#'   * `get_results(x, "novelty")` (the main table): one row per paper with
+#'   * `result_get(x, "novelty")` (the main table): one row per paper with
 #'     a year, in the order of the data. `paper` (its identifier, see `id`),
 #'     `year`, `sources` (distinct sources its references name that can be
 #'     read), `pairs` (the pairs its percentile is taken over, pairs of
 #'     sources or of references; 0 when it has none), `commonness` (the
 #'     `percentile` of the commonness of its pairs; `NA` without pairs) and
 #'     `novelty` (`-log(commonness)`; `NA` without pairs).
-#'   * `get_results(x, "years")`: one row per year with papers. `year`,
+#'   * `result_get(x, "years")`: one row per year with papers. `year`,
 #'     `papers` (papers of that year in the data), `scored` (of these, papers
 #'     with a novelty), `mean_novelty` and `median_novelty` (over the scored
 #'     papers; `NA` when none is scored).
@@ -215,7 +217,7 @@
 #' only when written as title, source and year: `Smith J., A title, Journal
 #' of Learning Analytics, (2025)` alone, or with a comma in its title, makes
 #' no pair. The splitting of reference lists has the limits listed in
-#' [cited_references()] ("Known limits"): `Committee. Guidance. 2001;2003:12
+#' [reference_ranking()] ("Known limits"): `Committee. Guidance. 2001;2003:12
 #' World health report (2003)` is read as one reference, with one source.
 #'
 #' @references
@@ -255,20 +257,20 @@
 #'     "Lee A., T1, J A, 1, pp. 1-9, (2001); Cho M., T4, J D, 4, pp. 7-8, (2010)"
 #'   )
 #' )
-#' x <- novelty_index(papers)
+#' x <- paper_novelty(papers)
 #' # P3's one pair, A and D: commonness 1 x 5 / (4 x 1) = 1.25.
-#' get_results(x, "novelty")
-#' get_results(x, "years")
-#' median_pair <- novelty_index(papers, percentile = 0.5)
-#' get_results(median_pair, "novelty")
-#' @seealso [disruption_index()] for whether later papers cite a paper in
-#'   place of its references; [cited_references()] for the sources cited.
+#' result_get(x, "novelty")
+#' result_get(x, "years")
+#' median_pair <- paper_novelty(papers, percentile = 0.5)
+#' result_get(median_pair, "novelty")
+#' @seealso [citation_disruption()] for whether later papers cite a paper in
+#'   place of its references; [reference_ranking()] for the sources cited.
 #' @section Status:
 #' **Experimental.** Under review: its arguments, columns and results may
 #'   change without notice. Do not rely on it in published work yet.
 #'
 #' @export
-novelty_index <- function(data, method = c("commonness"), percentile = 0.1, id = NULL, sep = ";", span = NULL,
+paper_novelty <- function(data, method = c("commonness"), percentile = 0.1, id = NULL, sep = ";", span = NULL,
                           pairs = c("sources", "references")) {
   method <- .nv_one_of(method, "commonness", "method")
   pairs <- .nv_one_of(pairs, c("sources", "references"), "pairs")
@@ -287,14 +289,14 @@ novelty_index <- function(data, method = c("commonness"), percentile = 0.1, id =
   pieces <- .ct_split(data$CR, sep)
   if (nrow(pieces) == 0L) .bad_input("no paper has a reference in `references`")
   texts <- unique(pieces$reference)
-  # A source is known by its key, as cited_references(field = "source") knows it: letters and digits in
+  # A source is known by its key, as reference_ranking(field = "source") knows it: letters and digits in
   # capitals, "&" as "and", no leading "The" ("The Journal A" and "Journal A." are one source); a source read
   # with no letter ("123", "(") is a misreading and no source.
   source_key <- .cr_source_key(.ct_sources(texts))
   source_key[!nzchar(source_key)] <- NA_character_
   pieces$source <- source_key[match(pieces$reference, texts)]
   # A reference repeated in one paper is one reference, however its capitals, spaces and typographic signs are
-  # written: the work key of cited_references().
+  # written: the work key of reference_ranking().
   pieces$reference <- .cr_key(pieces$reference)
   unread <- is.na(pieces$source)
   if (all(unread)) .bad_input("no reference names a source that can be read")

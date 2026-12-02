@@ -80,22 +80,21 @@ hub and authority scores: one whole number, 0 or more. Default 1.}
 out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
 
-\item{remove}{Values left out of the count: the search terms of the study
-(\verb{learning analytics} in a study of learning analytics) or words too
-general to say anything. A character vector, or a data frame or file
-whose first column holds them. Only a whole value is left out, never
-part of one; capitals and spacing are overlooked. The data is not
-changed, and a message counts what was left out and names the values not
-found. Default \code{NULL}: nothing.}
+\item{remove}{Values left out of the entries described (needs \code{what}): the
+search terms of the study or words too general to say anything. A
+character vector, or a data frame or file whose first column holds them.
+Only a whole value is left out, never part of one; capitals and spacing
+are overlooked. The data is not changed, and a message counts what was
+left out. Default \code{NULL}: nothing.}
 
 \item{...}{Further arguments of the bibnets function, as in
 \code{\link[=network_of]{network_of()}}; not used when \code{data} is already a network.}
 }
 \value{
 A \code{scientometrics_result} with four tables, each read with
-\code{\link[=get_results]{get_results()}}:
+\code{\link[=result_get]{result_get()}}:
 \itemize{
-\item \code{get_results(x, "network_measures")} (the main table): one row per
+\item \code{result_get(x, "network_measures")} (the main table): one row per
 measure, \code{measure} and \code{value}. The measures: \code{nodes}, \code{links},
 \code{density}, \code{transitivity} (global), \code{diameter}, \code{mean_path_length},
 \code{components}, \code{largest_component} (its nodes),
@@ -104,16 +103,16 @@ measure, \code{measure} and \code{value}. The measures: \code{nodes}, \code{link
 \code{communities}, \code{modularity} and, for a stochastic algorithm,
 \code{community_runs}, \code{community_partitions} (distinct partitions among
 the runs) and \code{community_agreement}.
-\item \code{get_results(x, "nodes")}: one row per node, most links first, then
+\item \code{result_get(x, "nodes")}: one row per node, most links first, then
 largest strength, then name. \code{node}, \code{community}, \code{degree}, \code{strength}
 (sum of weights), \code{degree_centrality}, \code{closeness}, \code{betweenness},
 \code{eigenvector}, \code{pagerank}, \code{hub}, \code{authority}.
-\item \code{get_results(x, "communities")}: one row per community, largest first
+\item \code{result_get(x, "communities")}: one row per community, largest first
 (communities of one size in the algorithm's own order). \code{community},
 \code{nodes}, \code{links_within}, \code{links_out}, \code{top_nodes} (its first three
 nodes in the order of the \code{nodes} table). Absent with
 \code{communities = "none"}.
-\item \code{get_results(x, "degree_distribution")}: one row per degree. \code{degree},
+\item \code{result_get(x, "degree_distribution")}: one row per degree. \code{degree},
 \code{nodes}, \code{proportion} and \code{cumulative} (the share of nodes with that
 degree or more).
 }
@@ -191,7 +190,7 @@ Rand index with the one kept; Hubert & Arabie, 1985). The eigenvector,
 hub and authority scores also start from a random vector and run from
 \code{seed}. The random state of the session is restored afterwards.
 
-\code{\link[=analyse_networks]{analyse_networks()}} builds and measures the networks of the papers with
+\code{\link[=networks]{networks()}} builds and measures the networks of the papers with
 cograph instead of igraph.
 }
 \examples{
@@ -203,9 +202,9 @@ papers <- data.frame(
 if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", quietly = TRUE)) {
   measured <- network_measures(papers, what = "authors")
   print(measured)
-  nodes <- get_results(measured, "nodes")
+  nodes <- result_get(measured, "nodes")
   print(nodes)
-  get_results(measured, "communities")
+  result_get(measured, "communities")
 }
 }
 \references{
@@ -233,6 +232,6 @@ using random walks. \emph{Journal of Graph Algorithms and Applications},
 10(2), 191-218. \doi{10.7155/jgaa.00124}
 }
 \seealso{
-\code{\link[=analyse_networks]{analyse_networks()}} for networks built and measured with
-cograph; \code{\link[=network_of]{network_of()}} for the network; \code{\link[=plot_network]{plot_network()}} to draw it.
+\code{\link[=networks]{networks()}} for networks built and measured with
+cograph; \code{\link[=network_of]{network_of()}} for the network; \code{\link[=figure_network]{figure_network()}} to draw it.
 }

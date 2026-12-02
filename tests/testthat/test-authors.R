@@ -43,8 +43,8 @@ test_that("every counting method that shares a paper gives it away once", {
   expect_equal(flat(quietly(author_positions(team_papers()[6:1, ], n = Inf))), flat(quietly(author_positions(team_papers(), n = Inf))))
 })
 
-test_that("author_order() sets the bylines in order beside those in order by chance", {
-  order_of <- flat(quietly(author_order(team_papers(), intentional = TRUE)))
+test_that("authorship_order() sets the bylines in order beside those in order by chance", {
+  order_of <- flat(quietly(authorship_order(team_papers(), intentional = TRUE)))
   expect_identical(order_of$authors, c("all", "2", "3", "4"))
   # Two authors: KIM-LEE and KIM-PARK are in order, NEW-KIM is not. The longer bylines are not.
   expect_equal(order_of$papers, c(5, 3, 1, 1))
@@ -53,16 +53,16 @@ test_that("author_order() sets the bylines in order beside those in order by cha
   expect_equal(order_of$percent_by_chance, 100 * c((3 / 2 + 1 / 6 + 1 / 24) / 5, 1 / 2, 1 / 6, 1 / 24))
   # On purpose: (observed - chance) / (1 - chance); for two authors (2/3 - 1/2) / (1/2).
   expect_equal(order_of$percent_intentional[2], 100 / 3)
-  expect_false("percent_intentional" %in% names(flat(quietly(author_order(team_papers())))))
+  expect_false("percent_intentional" %in% names(flat(quietly(authorship_order(team_papers())))))
   # The family name is read where the name puts it.
   named <- data.frame(AU = c("Zed Abel; Ann Young", "Young, Ann; Abel, Zed"), PY = 2020:2021)
-  expect_equal(flat(author_order(named))$alphabetical[1], 1)
-  expect_error(author_order(data.frame(AU = "KIM J", PY = 2020)), class = "scientometrics_bad_input")
-  expect_error(author_order(team_papers(), intentional = NA), class = "scientometrics_bad_input")
+  expect_equal(flat(authorship_order(named))$alphabetical[1], 1)
+  expect_error(authorship_order(data.frame(AU = "KIM J", PY = 2020)), class = "scientometrics_bad_input")
+  expect_error(authorship_order(team_papers(), intentional = NA), class = "scientometrics_bad_input")
 })
 
-test_that("author_turnover() puts the authors of a year in four classes", {
-  expect_message(by_year <- author_turnover(team_papers()), "2015, 2024")
+test_that("authorship_turnover() puts the authors of a year in four classes", {
+  expect_message(by_year <- authorship_turnover(team_papers()), "2015, 2024")
   by_year <- flat(by_year)
   expect_equal(by_year$year, c(2015, 2016, 2018, 2019, 2024))
   expect_equal(by_year$authors, c(2, 2, 3, 4, 2))
@@ -77,15 +77,15 @@ test_that("author_turnover() puts the authors of a year in four classes", {
   known <- subset(by_year, !is.na(newcomers))
   expect_equal(known$newcomers + known$transients + known$terminators + known$continuants, known$authors)
   # A window of two years: in 2019 PARK S (last seen 2016) is a transient, KIM J (next in 2024) a terminator.
-  windowed <- flat(quietly(author_turnover(team_papers(), window = 2)))
+  windowed <- flat(quietly(authorship_turnover(team_papers(), window = 2)))
   expect_equal(unlist(subset(windowed, year == 2019)[c("newcomers", "transients", "terminators", "continuants")],
                       use.names = FALSE), c(0, 1, 3, 0))
   expect_true(is.na(subset(windowed, year == 2016)$newcomers))
-  expect_error(author_turnover(team_papers(), window = 0), class = "scientometrics_bad_input")
+  expect_error(authorship_turnover(team_papers(), window = 0), class = "scientometrics_bad_input")
 })
 
-test_that("author_joiners() counts the newcomers and the freshness of the teams", {
-  expect_message(by_year <- author_joiners(team_papers(), repeat_links = TRUE), "2015 serves as history")
+test_that("authorship_joiners() counts the newcomers and the freshness of the teams", {
+  expect_message(by_year <- authorship_joiners(team_papers(), repeat_links = TRUE), "2015 serves as history")
   by_year <- flat(by_year)
   of <- \(y) subset(by_year, year == y)
   expect_true(is.na(of(2015)$percent_newcomers) && is.na(of(2015)$node_freshness))
@@ -101,15 +101,15 @@ test_that("author_joiners() counts the newcomers and the freshness of the teams"
   expect_true(all(measured$node_freshness >= 0 & measured$node_freshness <= 1 & measured$link_freshness >= 0 &
                     measured$link_freshness <= 1))
   # Without burn-in the first year is measured: everybody is new and every team fresh.
-  open <- flat(author_joiners(team_papers(), burn_in = 0))
+  open <- flat(authorship_joiners(team_papers(), burn_in = 0))
   expect_equal(c(open$percent_newcomers[1], open$node_freshness[1]), c(100, 1))
   expect_false("percent_repeat_links" %in% names(open))
-  expect_error(author_joiners(team_papers(), burn_in = -1), class = "scientometrics_bad_input")
-  expect_error(author_joiners(team_papers(), repeat_links = "yes"), class = "scientometrics_bad_input")
+  expect_error(authorship_joiners(team_papers(), burn_in = -1), class = "scientometrics_bad_input")
+  expect_error(authorship_joiners(team_papers(), repeat_links = "yes"), class = "scientometrics_bad_input")
 })
 
-test_that("author_survival() follows each cohort until it leaves", {
-  expect_message(stay <- author_survival(team_papers()), "2 of 5 authors are still active")
+test_that("authorship_survival() follows each cohort until it leaves", {
+  expect_message(stay <- authorship_survival(team_papers()), "2 of 5 authors are still active")
   by_cohort <- flat(stay)
   expect_equal(by_cohort$cohort, c(2015, 2016, 2018, 2024))
   # 2015: KIM J (last paper 2024, still active) and LEE A (last paper 2019, gone after five years).
@@ -128,13 +128,13 @@ test_that("author_survival() follows each cohort until it leaves", {
   inside <- subset(curve, !is.na(lower))
   expect_true(all(inside$lower <= inside$survival & inside$survival <= inside$upper))
   # A longer buffer takes fewer last papers as exits.
-  expect_lte(sum(flat(quietly(author_survival(team_papers(), buffer = 6)))$exited), sum(by_cohort$exited))
+  expect_lte(sum(flat(quietly(authorship_survival(team_papers(), buffer = 6)))$exited), sum(by_cohort$exited))
   # Without the authors of one paper, NEW X is not followed.
-  expect_equal(subset(flat(quietly(author_survival(team_papers(), transients = FALSE))), cohort == 2024)$followed, 0)
-  expect_message(later <- author_survival(team_papers(), burn_in = 1), "left out by `burn_in`")
+  expect_equal(subset(flat(quietly(authorship_survival(team_papers(), transients = FALSE))), cohort == 2024)$followed, 0)
+  expect_message(later <- authorship_survival(team_papers(), burn_in = 1), "left out by `burn_in`")
   expect_equal(flat(later)$cohort, c(2016, 2018, 2024))
-  expect_error(author_survival(team_papers(), burn_in = 20), class = "scientometrics_bad_input")
-  expect_error(author_survival(team_papers(), conf_level = 1), class = "scientometrics_bad_input")
+  expect_error(authorship_survival(team_papers(), burn_in = 20), class = "scientometrics_bad_input")
+  expect_error(authorship_survival(team_papers(), conf_level = 1), class = "scientometrics_bad_input")
 })
 
 test_that("the share still publishing is the product-limit estimate of the survival package", {
@@ -143,7 +143,7 @@ test_that("the share still publishing is the product-limit estimate of the survi
   # 300 papers of 40 authors over 20 years.
   drawn <- data.frame(AU = vapply(seq_len(300), \(i) paste(sprintf("A%02d", sort(sample(40, sample(1:4, 1)))), collapse = ";"),
                                   character(1)), PY = sample(2000:2019, 300, replace = TRUE), stringsAsFactors = FALSE)
-  curve <- flat(quietly(author_survival(drawn)), what = "survival")
+  curve <- flat(quietly(authorship_survival(drawn)), what = "survival")
   long <- .ay_long(drawn, ";", "test")
   first <- tapply(long$year, long$author, min)
   last <- tapply(long$year, long$author, max)
@@ -160,8 +160,8 @@ test_that("the share still publishing is the product-limit estimate of the survi
   invisible(lapply(unique(curve$cohort), for_cohort))
 })
 
-test_that("hindex() adds h-frac and the i10 index", {
-  indices <- flat(quietly(hindex(team_papers(), current_year = 2026)))
+test_that(".hindex() adds h-frac and the i10 index", {
+  indices <- flat(quietly(.hindex(team_papers(), current_year = 2026)))
   kim <- subset(indices, name == "KIM J")
   # KIM J: 40, 30, 12, 9, 0 -> h = 4; three papers with ten citations or more.
   expect_equal(c(kim$h_index, kim$i10_index), c(4, 3))
@@ -169,20 +169,20 @@ test_that("hindex() adds h-frac and the i10 index", {
   expect_equal(kim$h_frac, 3)
   # Sharing citations never raises the index.
   expect_true(all(indices$h_frac <= indices$h_index))
-  expect_false("h_frac" %in% names(flat(quietly(hindex(transform(team_papers(), SO = "J"), what = "sources")))))
+  expect_false("h_frac" %in% names(flat(quietly(.hindex(transform(team_papers(), SO = "J"), what = "sources")))))
 })
 
 test_that("the five results are drawn, without a title", {
   skip_if_not_installed("ggplot2")
-  results <- quietly(list(author_positions(team_papers()), author_order(team_papers()), author_turnover(team_papers()),
-                          author_joiners(team_papers()), author_survival(team_papers())))
+  results <- quietly(list(author_positions(team_papers()), authorship_order(team_papers()), authorship_turnover(team_papers()),
+                          authorship_joiners(team_papers()), authorship_survival(team_papers())))
   figures <- lapply(results, plot)
   expect_true(all(vapply(figures, \(f) inherits(f, "ggplot") && is.null(f$labels$title), logical(1))))
   expect_true(all(vapply(figures, \(f) inherits(ggplot2::ggplot_build(f), "ggplot_built"), logical(1))))
 })
 
-test_that("hindex(position =) counts the papers an author holds a place on", {
-  compared <- quietly(hindex(team_papers(), current_year = 2026, position = "compared"))
+test_that(".hindex(position =) counts the papers an author holds a place on", {
+  compared <- quietly(.hindex(team_papers(), current_year = 2026, position = "compared"))
   expect_named(compared, c("hindex", "position"))
   by <- compared$position
   kim <- subset(by, name == "KIM J")
@@ -201,18 +201,18 @@ test_that("hindex(position =) counts the papers an author holds a place on", {
   # An author without a citation has no share of them.
   expect_true(is.na(subset(by, name == "NEW X")$percent_citations))
   # One place alone: the authors who hold it, with the indices of those papers.
-  first <- quietly(hindex(team_papers(), current_year = 2026, position = "first"))$hindex
+  first <- quietly(.hindex(team_papers(), current_year = 2026, position = "first"))$hindex
   expect_setequal(first$name, c("KIM J", "PARK S", "NEW X"))
   expect_equal(unlist(subset(first, name == "KIM J")[c("h_index", "citations", "papers")], use.names = FALSE), c(3, 51, 3))
   # A lead is the first or the only author: LEE A joins with the paper written alone.
-  lead <- quietly(hindex(team_papers(), current_year = 2026, position = "lead"))$hindex
+  lead <- quietly(.hindex(team_papers(), current_year = 2026, position = "lead"))$hindex
   expect_equal(subset(lead, name == "LEE A")$citations, 2)
   # The index on a part of the papers is never above the index on all of them.
   all_papers <- compared$hindex
   expect_true(all(by$h_index <= all_papers$h_index[match(by$name, all_papers$name)]))
-  expect_named(quietly(hindex(team_papers(), current_year = 2026)), "hindex")
-  expect_error(hindex(team_papers(), position = "second"), class = "scientometrics_bad_input")
-  expect_error(hindex(transform(team_papers(), SO = "J"), what = "sources", position = "first"),
+  expect_named(quietly(.hindex(team_papers(), current_year = 2026)), "hindex")
+  expect_error(.hindex(team_papers(), position = "second"), class = "scientometrics_bad_input")
+  expect_error(.hindex(transform(team_papers(), SO = "J"), what = "sources", position = "first"),
                class = "scientometrics_bad_input")
 })
 
@@ -274,13 +274,13 @@ test_that("harmonic and position-weighted credit, by hand", {
 })
 
 test_that("the author verbs refuse what they cannot read, by class", {
-  expect_error(author_turnover(data.frame(AU = "KIM J")), class = "scientometrics_bad_input")
-  expect_error(author_joiners(team_papers(), burn_in = 1.5), class = "scientometrics_bad_input")
-  expect_error(author_survival(team_papers(), buffer = -1), class = "scientometrics_bad_input")
-  expect_error(author_survival(team_papers(), transients = NA), class = "scientometrics_bad_input")
-  expect_error(author_order(team_papers(), sep = ""), class = "scientometrics_bad_input")
+  expect_error(authorship_turnover(data.frame(AU = "KIM J")), class = "scientometrics_bad_input")
+  expect_error(authorship_joiners(team_papers(), burn_in = 1.5), class = "scientometrics_bad_input")
+  expect_error(authorship_survival(team_papers(), buffer = -1), class = "scientometrics_bad_input")
+  expect_error(authorship_survival(team_papers(), transients = NA), class = "scientometrics_bad_input")
+  expect_error(authorship_order(team_papers(), sep = ""), class = "scientometrics_bad_input")
   expect_error(author_positions(team_papers(), counting = c("full", "first")), class = "scientometrics_bad_input")
-  expect_error(author_turnover(team_papers(), gender = "compared"), class = "scientometrics_bad_input")
+  expect_error(authorship_turnover(team_papers(), gender = "compared"), class = "scientometrics_bad_input")
 })
 
 test_that("the five author verbs do not depend on the order of the papers", {
@@ -288,10 +288,10 @@ test_that("the five author verbs do not depend on the order of the papers", {
   turned <- papers[c(6, 3, 1, 5, 2, 4), ]
   same <- \(verb) expect_equal(flat(quietly(verb(turned))), flat(quietly(verb(papers))), ignore_attr = TRUE)
   same(\(data) author_positions(data, n = Inf))
-  same(\(data) author_order(data, intentional = TRUE))
-  same(\(data) author_turnover(data, window = 2))
-  same(\(data) author_joiners(data, repeat_links = TRUE))
-  same(\(data) author_survival(data, buffer = 2))
-  expect_equal(get_results(quietly(author_survival(turned)), "survival"),
-               get_results(quietly(author_survival(papers)), "survival"))
+  same(\(data) authorship_order(data, intentional = TRUE))
+  same(\(data) authorship_turnover(data, window = 2))
+  same(\(data) authorship_joiners(data, repeat_links = TRUE))
+  same(\(data) authorship_survival(data, buffer = 2))
+  expect_equal(result_get(quietly(authorship_survival(turned)), "survival"),
+               result_get(quietly(authorship_survival(papers)), "survival"))
 })

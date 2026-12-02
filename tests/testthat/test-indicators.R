@@ -1,16 +1,16 @@
-# Tests of R/indicators.R: trend_topics(), normalized_citations(), network_measures(), life_cycle().
+# Tests of R/indicators.R: .trend_topics(), citation_normalised(), network_measures(), field_lifecycle().
 
 reference_papers <- function() readRDS(test_path("fixtures", "bibliometrix_reference.rds"))$M
 
-# ---- trend_topics() -------------------------------------------------------------
+# ---- .trend_topics() -------------------------------------------------------------
 
 topic_papers <- data.frame(
   DE = c("MOOC; DASHBOARD", "MOOC", "MOOC; CHATBOT", "CHATBOT; DASHBOARD", "CHATBOT", "CHATBOT"),
   PY = c(2015, 2016, 2017, 2021, 2022, 2023)
 )
 
-test_that("trend_topics() gives the quartiles of the years by hand", {
-  topics <- suppressMessages(trend_topics(topic_papers))
+test_that(".trend_topics() gives the quartiles of the years by hand", {
+  topics <- suppressMessages(.trend_topics(topic_papers))
   shown <- topics$trend_topics
   # MOOC: 2015, 2016, 2017 -> q1 2015.5 -> 2016 (a half rounds to even), median 2016, q3 2016.5 -> 2016.
   # DASHBOARD: 2015, 2021 -> q1 2016.5 -> 2016, median 2018, q3 2019.5 -> 2020.
@@ -25,54 +25,54 @@ test_that("trend_topics() gives the quartiles of the years by hand", {
   expect_identical(topics$terms$status, rep("shown", 3))
 })
 
-test_that("trend_topics() makes bibliometrix's selection visible", {
+test_that(".trend_topics() makes bibliometrix's selection visible", {
   # min_freq = 3 leaves DASHBOARD (2 appearances) out.
-  expect_message(topics <- trend_topics(topic_papers, min_freq = 3), "1 below min_freq = 3")
+  expect_message(topics <- .trend_topics(topic_papers, min_freq = 3), "1 below min_freq = 3")
   expect_identical(topics$trend_topics$term, c("MOOC", "CHATBOT"))
   expect_identical(topics$terms$status[topics$terms$term == "DASHBOARD"], "below_min_freq")
   # Two terms of the same median year: n_per_year = 1 keeps the more frequent one.
   same_year <- data.frame(DE = c("A; B", "A", "A; B"), PY = c(2019, 2020, 2021))
-  one <- suppressMessages(trend_topics(same_year, n_per_year = 1))
+  one <- suppressMessages(.trend_topics(same_year, n_per_year = 1))
   expect_identical(one$trend_topics$term, "A")
   expect_identical(one$terms$status, c("shown", "beyond_n_per_year"))
   expect_equal(one$terms$rank, c(1, 2))
   # median_years leaves CHATBOT (median 2022) out.
-  windowed <- suppressMessages(trend_topics(topic_papers, median_years = c(2010, 2020)))
+  windowed <- suppressMessages(.trend_topics(topic_papers, median_years = c(2010, 2020)))
   expect_identical(windowed$trend_topics$term, c("MOOC", "DASHBOARD"))
   expect_identical(windowed$terms$status[windowed$terms$term == "CHATBOT"], "outside_median_years")
 })
 
-test_that("trend_topics() counts a term written twice twice, and says what it leaves out", {
+test_that(".trend_topics() counts a term written twice twice, and says what it leaves out", {
   twice <- data.frame(DE = c("MOOC; MOOC", "MOOC", "CHATBOT"), PY = c(2020, NA, 2022))
-  expect_message(topics <- trend_topics(twice, min_freq = 1), "1 appearances on 1 papers without a year")
+  expect_message(topics <- .trend_topics(twice, min_freq = 1), "1 appearances on 1 papers without a year")
   expect_equal(topics$terms$frequency[topics$terms$term == "MOOC"], 2)
 })
 
-test_that("trend_topics() invariants: ordered quartiles, appearances add up, row order does not matter", {
+test_that(".trend_topics() invariants: ordered quartiles, appearances add up, row order does not matter", {
   papers <- reference_papers()
   # Records repeated under one SR are read once, the first of them: the invariance holds on distinct records.
   papers <- papers[!duplicated(papers$SR), ]
-  topics <- suppressMessages(trend_topics(papers, min_freq = 1))
+  topics <- suppressMessages(.trend_topics(papers, min_freq = 1))
   terms <- topics$terms
   expect_true(all(terms$year_q1 <= terms$year_median & terms$year_median <= terms$year_q3))
   counted <- .bb_table(papers[!is.na(papers$PY), ], "keywords", NULL, ";")
   expect_equal(sum(terms$frequency), length(counted$term))
   shuffled <- papers[rev(seq_len(nrow(papers))), ]
-  again <- suppressMessages(trend_topics(shuffled, min_freq = 1))
+  again <- suppressMessages(.trend_topics(shuffled, min_freq = 1))
   expect_identical(again$terms, terms)
 })
 
-test_that("trend_topics() refuses bad arguments by class", {
-  expect_error(trend_topics(topic_papers, min_freq = 0), class = "scientometrics_bad_input")
-  expect_error(trend_topics(topic_papers, n_per_year = 1.5), class = "scientometrics_bad_input")
-  expect_error(trend_topics(topic_papers, median_years = 2020), class = "scientometrics_bad_input")
-  expect_error(trend_topics(topic_papers, median_years = c(2022, 2020)), class = "scientometrics_bad_input")
-  expect_error(trend_topics(data.frame(DE = "A", PY = NA_real_)), class = "scientometrics_bad_input")
-  expect_error(suppressMessages(trend_topics(topic_papers, min_freq = 10)), class = "scientometrics_bad_input")
-  expect_error(trend_topics(data.frame(DE = "A")), class = "scientometrics_bad_input")
+test_that(".trend_topics() refuses bad arguments by class", {
+  expect_error(.trend_topics(topic_papers, min_freq = 0), class = "scientometrics_bad_input")
+  expect_error(.trend_topics(topic_papers, n_per_year = 1.5), class = "scientometrics_bad_input")
+  expect_error(.trend_topics(topic_papers, median_years = 2020), class = "scientometrics_bad_input")
+  expect_error(.trend_topics(topic_papers, median_years = c(2022, 2020)), class = "scientometrics_bad_input")
+  expect_error(.trend_topics(data.frame(DE = "A", PY = NA_real_)), class = "scientometrics_bad_input")
+  expect_error(suppressMessages(.trend_topics(topic_papers, min_freq = 10)), class = "scientometrics_bad_input")
+  expect_error(.trend_topics(data.frame(DE = "A")), class = "scientometrics_bad_input")
 })
 
-test_that("trend_topics() equals bibliometrix::fieldByYear() on the fixture", {
+test_that(".trend_topics() equals bibliometrix::fieldByYear() on the fixture", {
   skip_if_not_installed("bibliometrix")
   papers <- reference_papers()
   # fieldByYear() stops on repeated SR, and counts the terms of undated papers: both are taken away first.
@@ -81,7 +81,7 @@ test_that("trend_topics() equals bibliometrix::fieldByYear() on the fixture", {
   lapply(c(DE = "keywords", ID = "keywords_plus"), \(what) {
     field <- if (what == "keywords") "DE" else "ID"
     theirs <- suppressMessages(bibliometrix::fieldByYear(papers, field = field, graph = FALSE))
-    ours <- suppressMessages(trend_topics(papers, what = what))
+    ours <- suppressMessages(.trend_topics(papers, what = what))
     every <- as.data.frame(theirs$df)
     every <- every[every$freq > 0, ]
     every$term <- as_here(every$item)
@@ -97,13 +97,13 @@ test_that("trend_topics() equals bibliometrix::fieldByYear() on the fixture", {
   })
 })
 
-test_that("trend_topics() draws its figure", {
-  figure <- plot(suppressMessages(trend_topics(topic_papers)))
+test_that(".trend_topics() draws its figure", {
+  figure <- plot(suppressMessages(.trend_topics(topic_papers)))
   expect_s3_class(figure, "ggplot")
   expect_no_error(ggplot2::ggplot_build(figure))
 })
 
-# ---- normalized_citations() -----------------------------------------------------
+# ---- citation_normalised() -----------------------------------------------------
 
 cited_papers <- data.frame(
   SR = c("KIM J, 2020, J A", "LEE A, 2020, J B", "KIM J, 2021, J A", "CHO M, 2021, J B"),
@@ -114,8 +114,8 @@ cited_papers <- data.frame(
   TC = c(30, 10, 4, 12)
 )
 
-test_that("normalized_citations() divides by the mean of the year, by hand", {
-  scored <- normalized_citations(cited_papers)
+test_that("citation_normalised() divides by the mean of the year, by hand", {
+  scored <- citation_normalised(cited_papers)
   papers <- scored$normalized_citations
   # 2020: mean (30 + 10) / 2 = 20 -> 1.5 and 0.5. 2021: mean (4 + 12) / 2 = 8 -> 0.5 and 1.5.
   expect_identical(papers$paper, c("CHO M, 2021, J B", "KIM J, 2020, J A", "KIM J, 2021, J A", "LEE A, 2020, J B"))
@@ -125,63 +125,63 @@ test_that("normalized_citations() divides by the mean of the year, by hand", {
   expect_identical(names(scored), c("normalized_citations", "years"))
 })
 
-test_that("normalized_citations() gives the mean ratio of authors, sources and countries, by hand", {
-  authors <- normalized_citations(cited_papers, what = "authors", order_by = "mean")$normalized_citations
+test_that("citation_normalised() gives the mean ratio of authors, sources and countries, by hand", {
+  authors <- citation_normalised(cited_papers, what = "authors", order_by = "mean")$normalized_citations
   # CHO M: 1.5. KIM J: (1.5 + 0.5) / 2 = 1, citations 30 + 4. LEE A: (1.5 + 0.5) / 2 = 1, citations 30 + 10.
   expect_identical(authors$name, c("CHO M", "KIM J", "LEE A"))
   expect_equal(authors$mean_ncs_within_data, c(1.5, 1, 1))
   expect_equal(authors$citations, c(12, 34, 40))
   expect_equal(authors$mean_citations, c(12, 17, 20))
-  sources <- normalized_citations(cited_papers, what = "sources")$normalized_citations
+  sources <- citation_normalised(cited_papers, what = "sources")$normalized_citations
   expect_equal(sources$mean_ncs_within_data, c(1, 1))
   # FINLAND twice on one paper is that paper once: papers 1 (1.5) and 3 (0.5).
-  countries <- normalized_citations(cited_papers, what = "countries")$normalized_citations
+  countries <- citation_normalised(cited_papers, what = "countries")$normalized_citations
   expect_equal(countries$papers[countries$name == "FINLAND"], 2)
   expect_equal(countries$mean_ncs_within_data[countries$name == "FINLAND"], 1)
   expect_equal(countries$mean_ncs_within_data[countries$name == "SPAIN"], 1)
-  expect_message(few <- normalized_citations(cited_papers, what = "authors", min_papers = 2), "1 of 3 authors")
+  expect_message(few <- citation_normalised(cited_papers, what = "authors", min_papers = 2), "1 of 3 authors")
   expect_identical(few$normalized_citations$name, c("KIM J", "LEE A"))
 })
 
-test_that("normalized_citations() invariants: mean 1 in every year, scale free", {
+test_that("citation_normalised() invariants: mean 1 in every year, scale free", {
   papers <- reference_papers()
-  scored <- suppressMessages(normalized_citations(papers, n = Inf))$normalized_citations
+  scored <- suppressMessages(citation_normalised(papers, n = Inf))$normalized_citations
   by_year <- tapply(scored$ncs_within_data, scored$year, mean)
   expect_equal(as.vector(by_year), rep(1, length(by_year)))
   tripled <- within(papers, TC <- 3 * as.numeric(TC))
-  again <- suppressMessages(normalized_citations(tripled, n = Inf))$normalized_citations
+  again <- suppressMessages(citation_normalised(tripled, n = Inf))$normalized_citations
   expect_equal(again$ncs_within_data, scored$ncs_within_data)
 })
 
-test_that("normalized_citations() says what it leaves out", {
+test_that("citation_normalised() says what it leaves out", {
   gaps <- cited_papers
   gaps$PY[1L] <- NA
   gaps$TC[2L] <- NA
-  expect_message(normalized_citations(gaps), "1 papers without a year")
-  expect_message(normalized_citations(gaps), "1 papers without `TC`")
+  expect_message(citation_normalised(gaps), "1 papers without a year")
+  expect_message(citation_normalised(gaps), "1 papers without `TC`")
   uncited <- within(cited_papers, TC <- c(0, 0, 4, 12))
-  expect_message(scored <- normalized_citations(uncited, n = Inf), "no paper of 2020 is cited")
+  expect_message(scored <- citation_normalised(uncited, n = Inf), "no paper of 2020 is cited")
   expect_true(all(is.na(scored$normalized_citations$ncs_within_data[scored$normalized_citations$year == 2020])))
   no_source <- within(cited_papers, SO <- c("J A", NA, "J A", "J B"))
-  expect_message(normalized_citations(no_source, what = "sources"), "1 papers without an entry of sources")
+  expect_message(citation_normalised(no_source, what = "sources"), "1 papers without an entry of sources")
 })
 
-test_that("normalized_citations() refuses bad arguments by class", {
-  expect_error(normalized_citations(cited_papers, citations = "LCS"), class = "scientometrics_bad_input")
-  expect_error(normalized_citations(cited_papers, n = 0), class = "scientometrics_bad_input")
-  expect_error(normalized_citations(cited_papers, min_papers = -1), class = "scientometrics_bad_input")
-  expect_error(normalized_citations(within(cited_papers, PY <- NA)), class = "scientometrics_bad_input")
-  expect_error(normalized_citations(cited_papers[c("AU", "PY", "TC")]), class = "scientometrics_bad_input")
+test_that("citation_normalised() refuses bad arguments by class", {
+  expect_error(citation_normalised(cited_papers, citations = "LCS"), class = "scientometrics_bad_input")
+  expect_error(citation_normalised(cited_papers, n = 0), class = "scientometrics_bad_input")
+  expect_error(citation_normalised(cited_papers, min_papers = -1), class = "scientometrics_bad_input")
+  expect_error(citation_normalised(within(cited_papers, PY <- NA)), class = "scientometrics_bad_input")
+  expect_error(citation_normalised(cited_papers[c("AU", "PY", "TC")]), class = "scientometrics_bad_input")
 })
 
-test_that("normalized_citations() equals bibliometrix::normalizeCitationScore() on the fixture", {
+test_that("citation_normalised() equals bibliometrix::normalizeCitationScore() on the fixture", {
   skip_if_not_installed("bibliometrix")
   papers <- reference_papers()
   # The one paper without a year is left out here; bibliometrix compares it with itself.
   dated <- papers[!is.na(papers$PY), ]
   tolerance <- sqrt(.Machine$double.eps)
   theirs <- bibliometrix::normalizeCitationScore(dated, field = "documents", impact.measure = "global")
-  ours <- normalized_citations(dated, n = Inf)$normalized_citations
+  ours <- citation_normalised(dated, n = Inf)$normalized_citations
   theirs <- theirs[order(theirs$documents, theirs$PY, theirs$TC, theirs$MNGCS), ]
   ours <- ours[order(ours$paper, ours$year, ours$citations, ours$ncs_within_data), ]
   expect_equal(nrow(ours), nrow(theirs))
@@ -189,7 +189,7 @@ test_that("normalized_citations() equals bibliometrix::normalizeCitationScore() 
   expect_equal(ours$paper, theirs$documents)
   # Authors: in this data no name is part of another, so bibliometrix's regexpr() finds the same papers.
   theirs <- bibliometrix::normalizeCitationScore(dated, field = "authors", impact.measure = "global")
-  ours <- normalized_citations(dated, what = "authors", n = Inf)$normalized_citations
+  ours <- citation_normalised(dated, what = "authors", n = Inf)$normalized_citations
   both <- merge(theirs, ours, by.x = "authors", by.y = "name")
   expect_equal(nrow(both), nrow(theirs))
   expect_equal(both$papers, both$NP)
@@ -199,25 +199,25 @@ test_that("normalized_citations() equals bibliometrix::normalizeCitationScore() 
   theirs <- bibliometrix::normalizeCitationScore(dated, field = "sources", impact.measure = "global")
   theirs <- theirs[!is.na(theirs$sources), ]
   theirs$sources <- gsub(",", "", theirs$sources, fixed = TRUE)
-  ours <- suppressMessages(normalized_citations(dated, what = "sources", n = Inf))$normalized_citations
+  ours <- suppressMessages(citation_normalised(dated, what = "sources", n = Inf))$normalized_citations
   both <- merge(theirs, ours, by.x = "sources", by.y = "name")
   expect_equal(nrow(both), nrow(theirs))
   expect_equal(both$papers, both$NP)
   expect_equal(both$mean_ncs_within_data, both$MNGCS, tolerance = tolerance)
 })
 
-test_that("normalized_citations() reads an author's papers exactly, where bibliometrix matches part of a name", {
+test_that("citation_normalised() reads an author's papers exactly, where bibliometrix matches part of a name", {
   skip_if_not_installed("bibliometrix")
   overlap <- data.frame(SR = c("a", "b", "c"), AU = c("LI J", "LI JX", "LI J;KIM A"), PY = 2020, TC = c(10, 2, 0))
-  ours <- normalized_citations(overlap, what = "authors")$normalized_citations
+  ours <- citation_normalised(overlap, what = "authors")$normalized_citations
   theirs <- bibliometrix::normalizeCitationScore(overlap, field = "authors", impact.measure = "global")
   # LI J writes papers a and c; bibliometrix's regexpr("LI J") also takes LI JX's paper b.
   expect_equal(ours$papers[ours$name == "LI J"], 2)
   expect_equal(theirs$NP[theirs$authors == "LI J"], 3)
 })
 
-test_that("normalized_citations() draws its figure", {
-  figure <- plot(normalized_citations(cited_papers, what = "authors"))
+test_that("citation_normalised() draws its figure", {
+  figure <- plot(citation_normalised(cited_papers, what = "authors"))
   expect_s3_class(figure, "ggplot")
   expect_no_error(ggplot2::ggplot_build(figure))
 })
@@ -396,7 +396,7 @@ test_that("network_measures() draws its figure", {
   expect_no_error(ggplot2::ggplot_build(figure))
 })
 
-# ---- life_cycle() ---------------------------------------------------------------
+# ---- field_lifecycle() ---------------------------------------------------------------
 
 test_that("the life-cycle curve: annual papers are the increase of the cumulative curve, 10% and 90% delta_t apart", {
   # K = 1000, peak at t = 10, delta_t = 8.
@@ -411,11 +411,11 @@ test_that("the life-cycle curve: annual papers are the increase of the cumulativ
   expect_equal(.lc_annual(10, 1000, 10, 8), 1000 * log(81) / 32)
 })
 
-test_that("life_cycle() finds the parameters of a logistic production", {
+test_that("field_lifecycle() finds the parameters of a logistic production", {
   # Papers drawn from K = 1e5, peak in 2012 (t = 13), delta_t = 9; rounding to whole papers is the only noise.
   counts <- round(.lc_annual(1:25, 1e5, 13, 9))
   papers <- data.frame(PY = rep(2000:2024, times = counts))
-  cycle <- life_cycle(papers)
+  cycle <- field_lifecycle(papers)
   estimate <- stats::setNames(cycle$life_cycle$estimate, cycle$life_cycle$parameter)
   expect_equal(estimate[["K"]], 1e5, tolerance = 1e-3)
   expect_equal(estimate[["peak_year"]], 2012, tolerance = 1e-5)
@@ -431,37 +431,37 @@ test_that("life_cycle() finds the parameters of a logistic production", {
   expect_equal(cycle$fitted$cumulative, cumsum(counts))
 })
 
-test_that("life_cycle() reports a fit that does not converge, and a peak beyond the data", {
+test_that("field_lifecycle() reports a fit that does not converge, and a peak beyond the data", {
   stuck <- data.frame(PY = rep(2001:2006, times = c(10, 1, 1, 1, 1, 1)))
-  expect_warning(cycle <- life_cycle(stuck), class = "scientometrics_no_converge")
+  expect_warning(cycle <- field_lifecycle(stuck), class = "scientometrics_no_converge")
   expect_equal(cycle$fit$value[cycle$fit$measure == "converged"], 0)
   expect_true(all(is.na(cycle$life_cycle$conf_low)))
   rising <- data.frame(PY = rep(2000:2020, times = round(2 * 1.25^(0:20))))
-  expect_message(life_cycle(rising), "after the last year of the data")
+  expect_message(field_lifecycle(rising), "after the last year of the data")
 })
 
-test_that("life_cycle() fills the years without papers, forecasts only when asked, and refuses bad arguments", {
+test_that("field_lifecycle() fills the years without papers, forecasts only when asked, and refuses bad arguments", {
   gap <- data.frame(PY = rep(c(2001:2005, 2007:2012), times = c(1, 3, 6, 10, 14, 15, 12, 8, 5, 3, 1)))
-  cycle <- suppressWarnings(life_cycle(gap))
+  cycle <- suppressWarnings(field_lifecycle(gap))
   expect_equal(cycle$fitted$year, 2001:2012)
   expect_equal(cycle$fitted$papers[cycle$fitted$year == 2006], 0)
-  ahead <- suppressWarnings(life_cycle(gap, forecast = 3))
+  ahead <- suppressWarnings(field_lifecycle(gap, forecast = 3))
   expect_equal(nrow(ahead$fitted), 15)
   expect_true(all(is.na(utils::tail(ahead$fitted$papers, 3))))
-  expect_error(life_cycle(data.frame(PY = c(2001, 2002, 2003))), class = "scientometrics_bad_input")
-  expect_error(life_cycle(gap, forecast = -1), class = "scientometrics_bad_input")
-  expect_error(life_cycle(gap, conf_level = 2), class = "scientometrics_bad_input")
-  expect_error(life_cycle(gap, drop_last = NA), class = "scientometrics_bad_input")
-  expect_error(life_cycle(data.frame(AU = "A")), class = "scientometrics_bad_input")
+  expect_error(field_lifecycle(data.frame(PY = c(2001, 2002, 2003))), class = "scientometrics_bad_input")
+  expect_error(field_lifecycle(gap, forecast = -1), class = "scientometrics_bad_input")
+  expect_error(field_lifecycle(gap, conf_level = 2), class = "scientometrics_bad_input")
+  expect_error(field_lifecycle(gap, drop_last = NA), class = "scientometrics_bad_input")
+  expect_error(field_lifecycle(data.frame(AU = "A")), class = "scientometrics_bad_input")
 })
 
-test_that("life_cycle() reaches bibliometrix::lifeCycle() on the fixture, to its optimiser's tolerance", {
+test_that("field_lifecycle() reaches bibliometrix::lifeCycle() on the fixture, to its optimiser's tolerance", {
   skip_if_not_installed("bibliometrix")
   papers <- reference_papers()
   counts <- as.data.frame(table(PY = papers$PY))
   counts <- data.frame(PY = as.numeric(as.character(counts$PY)), n = counts$Freq)
   theirs <- bibliometrix::lifeCycle(counts, plot = FALSE)
-  ours <- suppressMessages(life_cycle(papers))
+  ours <- suppressMessages(field_lifecycle(papers))
   estimate <- stats::setNames(ours$life_cycle$estimate, ours$life_cycle$parameter)
   # The same least-squares fit; bibliometrix stops L-BFGS-B at its default tolerance, nls() goes on to the minimum.
   expect_equal(estimate[["K"]], theirs$parameters_real_years$K, tolerance = 1e-6)
@@ -473,16 +473,16 @@ test_that("life_cycle() reaches bibliometrix::lifeCycle() on the fixture, to its
   expect_true(ours_sse <= theirs_sse * (1 + 1e-9))
 })
 
-test_that("life_cycle() draws its figure", {
+test_that("field_lifecycle() draws its figure", {
   papers <- data.frame(PY = rep(2005:2020, times = c(1, 2, 4, 7, 12, 19, 27, 34, 38, 37, 32, 25, 17, 11, 7, 4)))
-  figure <- plot(life_cycle(papers, forecast = 3))
+  figure <- plot(field_lifecycle(papers, forecast = 3))
   expect_s3_class(figure, "ggplot")
   expect_no_error(ggplot2::ggplot_build(figure))
 })
 
-test_that("normalized_citations() adds impact up, and shares a paper among its authors when asked", {
+test_that("citation_normalised() adds impact up, and shares a paper among its authors when asked", {
   # Means of the years: 2020 (30 + 10) / 2 = 20; 2021 (4 + 12) / 2 = 8. Ratios of the four papers: 1.5, 0.5, 0.5, 1.5.
-  full <- normalized_citations(cited_papers, what = "authors", counting = "full")$normalized_citations
+  full <- citation_normalised(cited_papers, what = "authors", counting = "full")$normalized_citations
   # By the total, the two authors of two papers come before the author of one, whose mean is the highest.
   expect_identical(full$name, c("KIM J", "LEE A", "CHO M"))
   expect_equal(full$total_ncs_within_data, c(1.5 + 0.5, 1.5 + 0.5, 1.5))
@@ -490,7 +490,7 @@ test_that("normalized_citations() adds impact up, and shares a paper among its a
   expect_equal(full$credit, full$papers)
   expect_equal(full$credited_citations, full$citations)
   # Equal shares: KIM J has half of paper 1 and all of paper 3; LEE A the other half of paper 1 and all of paper 2.
-  half <- normalized_citations(cited_papers, what = "authors", counting = "fractional")$normalized_citations
+  half <- citation_normalised(cited_papers, what = "authors", counting = "fractional")$normalized_citations
   kim <- subset(half, name == "KIM J")
   expect_equal(c(kim$credit, kim$credited_citations, kim$total_ncs_within_data), c(1.5, 30 / 2 + 4, 1.5 / 2 + 0.5))
   lee <- subset(half, name == "LEE A")
@@ -498,19 +498,19 @@ test_that("normalized_citations() adds impact up, and shares a paper among its a
   # Shared, every paper is given away once: the credits add to the papers, the credited citations to the citations.
   expect_equal(sum(half$credit), nrow(cited_papers))
   expect_equal(sum(half$credited_citations), sum(cited_papers$TC))
-  expect_equal(sum(normalized_citations(cited_papers, what = "authors", counting = "harmonic")[[1]]$credited_citations),
+  expect_equal(sum(citation_normalised(cited_papers, what = "authors", counting = "harmonic")[[1]]$credited_citations),
                sum(cited_papers$TC))
   # The means do not move with the counting.
   expect_equal(half$mean_ncs_within_data[match(full$name, half$name)], full$mean_ncs_within_data)
   # Sources and countries have no byline to share by.
-  expect_error(normalized_citations(cited_papers, what = "sources", counting = "fractional"), class = "scientometrics_bad_input")
-  expect_error(normalized_citations(cited_papers, what = "authors", order_by = "median"))
+  expect_error(citation_normalised(cited_papers, what = "sources", counting = "fractional"), class = "scientometrics_bad_input")
+  expect_error(citation_normalised(cited_papers, what = "authors", order_by = "median"))
 })
 
-test_that("normalized_citations() sets the counting asked for beside full and fractional counting", {
+test_that("citation_normalised() sets the counting asked for beside full and fractional counting", {
   # Three authors on one paper cited 30 in a year whose mean is 20 (ratio 1.5), and a paper of one author (ratio 0.5).
   three <- data.frame(SR = c("A, 2020", "B, 2020"), AU = c("KIM J;LEE A;CHO M", "LEE A"), PY = 2020, TC = c(30, 10))
-  scored <- normalized_citations(three, what = "authors")
+  scored <- citation_normalised(three, what = "authors")
   expect_named(scored, c("normalized_citations", "years", "credit", "credited_citations"))
   by <- scored$normalized_citations
   # By default the first-last-author-emphasis, normalised: 1, 1/3 and 1/2 of the paper, over their sum 11/6.
@@ -527,7 +527,7 @@ test_that("normalized_citations() sets the counting asked for beside full and fr
   expect_equal(c(of("LEE A")$first_author, of("LEE A")$last_author), c(1, 0))
   # Every other counting, asked for by name: the share of KIM J, first of three, and of CHO M, last of three.
   share_of <- \(counting, name, ...) {
-    table <- normalized_citations(three, what = "authors", counting = counting, ...)$normalized_citations
+    table <- citation_normalised(three, what = "authors", counting = counting, ...)$normalized_citations
     table[[paste0("ncs_", counting)]][table$name == name] / 1.5
   }
   others <- c("harmonic_parabolic", "harmonic", "first", "last")
@@ -544,46 +544,46 @@ test_that("normalized_citations() sets the counting asked for beside full and fr
   expect_equal(sum(scored$credit$full), 4)
   expect_identical(scored$credit$name, by$name)
   # Sources and countries have no byline: no shares, and no counting to ask for.
-  expect_false("ncs_full" %in% names(normalized_citations(transform(three, SO = "J"), what = "sources")[[1]]))
-  expect_error(normalized_citations(three, what = "authors", counting = "position_weighted"), class = "scientometrics_bad_input")
-  expect_error(normalized_citations(three, what = "authors", counting = "flae"), class = "scientometrics_bad_input")
-  expect_error(normalized_citations(three, what = "authors", counting = "position_weighted", position_weights = c(1, -1)),
+  expect_false("ncs_full" %in% names(citation_normalised(transform(three, SO = "J"), what = "sources")[[1]]))
+  expect_error(citation_normalised(three, what = "authors", counting = "position_weighted"), class = "scientometrics_bad_input")
+  expect_error(citation_normalised(three, what = "authors", counting = "flae"), class = "scientometrics_bad_input")
+  expect_error(citation_normalised(three, what = "authors", counting = "position_weighted", position_weights = c(1, -1)),
                class = "scientometrics_bad_input")
-  expect_error(normalized_citations(transform(three, SO = "J"), what = "sources", position_weights = 1),
+  expect_error(citation_normalised(transform(three, SO = "J"), what = "sources", position_weights = 1),
                class = "scientometrics_bad_input")
 })
 
 # ---- Added in the documentation review ---------------------------------------------------------
 
-test_that("trend_topics() reads tidy column names as bibliometrix tags", {
+test_that(".trend_topics() reads tidy column names as bibliometrix tags", {
   tidy <- data.frame(keywords = topic_papers$DE, year = topic_papers$PY)
-  expect_equal(get_results(suppressMessages(trend_topics(tidy)), "terms"),
-               get_results(suppressMessages(trend_topics(topic_papers)), "terms"))
+  expect_equal(result_get(suppressMessages(.trend_topics(tidy)), "terms"),
+               result_get(suppressMessages(.trend_topics(topic_papers)), "terms"))
 })
 
-test_that("trend_topics() refuses a median_years with a missing year by class", {
-  expect_error(trend_topics(topic_papers, median_years = c(NA, 2020)), class = "scientometrics_bad_input")
-  expect_error(trend_topics(topic_papers, sep = c(";", ",")), class = "scientometrics_bad_input")
+test_that(".trend_topics() refuses a median_years with a missing year by class", {
+  expect_error(.trend_topics(topic_papers, median_years = c(NA, 2020)), class = "scientometrics_bad_input")
+  expect_error(.trend_topics(topic_papers, sep = c(";", ",")), class = "scientometrics_bad_input")
 })
 
-test_that("trend_topics(): every paper written twice doubles each frequency and keeps each median year", {
+test_that(".trend_topics(): every paper written twice doubles each frequency and keeps each median year", {
   # The median (type 7) of a sample with every value twice is the median of the sample: the middle places of the
   # doubled sample hold the middle values of the original. The quartiles change (MOOC: q1 2015.25 -> 2015).
   # Each copy has its own SR, so the copies are not read as repeated records.
   doubled <- data.frame(DE = rep(topic_papers$DE, 2), PY = rep(topic_papers$PY, 2),
                         SR = paste0("P", seq_len(2 * nrow(topic_papers))))
-  once <- get_results(suppressMessages(trend_topics(topic_papers)), "terms")
-  twice <- get_results(suppressMessages(trend_topics(doubled)), "terms")
+  once <- result_get(suppressMessages(.trend_topics(topic_papers)), "terms")
+  twice <- result_get(suppressMessages(.trend_topics(doubled)), "terms")
   twice <- twice[match(once$term, twice$term), ]
   expect_equal(twice$frequency, 2 * once$frequency)
   expect_equal(twice$year_median, once$year_median)
 })
 
-test_that("normalized_citations(): first-last-author-emphasis credit and the total of the ratios, by hand", {
+test_that("citation_normalised(): first-last-author-emphasis credit and the total of the ratios, by hand", {
   papers <- data.frame(SR = c("KIM J, 2020, J A", "LEE A, 2020, J B", "KIM J, 2021, J A", "CHO M, 2021, J B"),
                        AU = c("KIM J;LEE A", "LEE A", "KIM J", "CHO M"), PY = c(2020, 2020, 2021, 2021),
                        TC = c(30, 10, 4, 12))
-  authors <- get_results(normalized_citations(papers, what = "authors"), "normalized_citations")
+  authors <- result_get(citation_normalised(papers, what = "authors"), "normalized_citations")
   # Paper 1 (ratio 30 / 20 = 1.5) has two authors: weights 1 and 1/2, made to add to 1: 2/3 and 1/3.
   # KIM J: 2/3 of paper 1 and all of paper 3 (4 / 8 = 0.5). LEE A: 1/3 of paper 1 and all of paper 2 (0.5).
   # CHO M: paper 4 (12 / 8 = 1.5). By total, KIM J (1.5, 2 papers) before CHO M (1.5, 1 paper).
@@ -593,36 +593,36 @@ test_that("normalized_citations(): first-last-author-emphasis credit and the tot
   expect_equal(authors$credited_citations, c(2 / 3 * 30 + 4, 12, 1 / 3 * 30 + 10))
   expect_equal(authors$ncs_fractional, c(0.5 * 1.5 + 0.5, 1.5, 0.5 * 1.5 + 0.5))
   expect_equal(authors$ncs_full, c(2, 1.5, 2))
-  credit <- get_results(normalized_citations(papers, what = "authors"), "credit")
+  credit <- result_get(citation_normalised(papers, what = "authors"), "credit")
   expect_identical(names(credit), c("name", "flae_normalized", "full", "fractional"))
   expect_equal(credit$full, c(2, 1, 2))
 })
 
-test_that("normalized_citations() refuses an author counting for sources by class", {
+test_that("citation_normalised() refuses an author counting for sources by class", {
   papers <- data.frame(SR = c("A", "B"), SO = c("J A", "J B"), PY = 2020, TC = c(1, 3))
-  expect_error(normalized_citations(papers, what = "sources", counting = "fractional"),
+  expect_error(citation_normalised(papers, what = "sources", counting = "fractional"),
                class = "scientometrics_bad_input")
-  expect_error(suppressMessages(normalized_citations(papers, what = "sources", min_papers = 5)),
+  expect_error(suppressMessages(citation_normalised(papers, what = "sources", min_papers = 5)),
                class = "scientometrics_bad_input")
 })
 
-test_that("normalized_citations(): the full credit of every author adds up to the papers times their authors", {
+test_that("citation_normalised(): the full credit of every author adds up to the papers times their authors", {
   papers <- data.frame(SR = c("P1", "P2", "P3", "P4"), AU = c("KIM J;LEE A;PARK S", "LEE A", "KIM J;CHO M", "CHO M"),
                        PY = c(2020, 2020, 2021, 2021), TC = c(30, 10, 4, 12))
-  authors <- get_results(normalized_citations(papers, what = "authors"), "normalized_citations")
+  authors <- result_get(citation_normalised(papers, what = "authors"), "normalized_citations")
   # A paper is given away once under every sharing but the full one, which gives it to each of its authors.
   expect_equal(sum(authors$credit), 4)
   expect_equal(sum(authors$ncs_fractional), sum(c(1.5, 0.5, 0.5, 1.5)))
   expect_equal(sum(authors$ncs_full), 3 * 1.5 + 0.5 + 2 * 0.5 + 1.5)
   # The order of the rows changes nothing.
-  again <- get_results(normalized_citations(papers[4:1, ], what = "authors"), "normalized_citations")
+  again <- result_get(citation_normalised(papers[4:1, ], what = "authors"), "normalized_citations")
   expect_equal(again, authors)
 })
 
 test_that("network_measures() gives closeness and PageRank of the small network, by hand", {
   skip_if_not_installed("igraph")
   skip_if_not_installed("bibnets")
-  nodes <- get_results(network_measures(small_network()), "nodes")
+  nodes <- result_get(network_measures(small_network()), "nodes")
   # Closeness (n - 1) / sum of distances: C 3 / 3, A and B 3 / (1 + 1 + 2), D 3 / (1 + 2 + 2).
   expect_identical(nodes$node, c("C", "A", "B", "D"))
   expect_equal(nodes$closeness, c(1, 0.75, 0.75, 0.6))
@@ -649,15 +649,15 @@ test_that("network_measures() does not depend on the order or the direction of t
                         class = c("bibnets_network", "data.frame"))
   forward <- network_measures(small_network())
   backward <- network_measures(reversed)
-  expect_equal(get_results(backward, "network_measures"), get_results(forward, "network_measures"))
-  expect_equal(get_results(backward, "nodes"), get_results(forward, "nodes"))
-  expect_equal(get_results(backward, "degree_distribution"), get_results(forward, "degree_distribution"))
+  expect_equal(result_get(backward, "network_measures"), result_get(forward, "network_measures"))
+  expect_equal(result_get(backward, "nodes"), result_get(forward, "nodes"))
+  expect_equal(result_get(backward, "degree_distribution"), result_get(forward, "degree_distribution"))
 })
 
-test_that("life_cycle(): the derived parameters follow from K, the peak and delta_t", {
+test_that("field_lifecycle(): the derived parameters follow from K, the peak and delta_t", {
   per_year <- c(1, 2, 4, 7, 12, 19, 27, 34, 38, 37, 32, 25, 17, 11, 7, 4)
-  cycle <- life_cycle(data.frame(year = rep(2005:2020, times = per_year)))
-  table <- get_results(cycle, "life_cycle")
+  cycle <- field_lifecycle(data.frame(year = rep(2005:2020, times = per_year)))
+  table <- result_get(cycle, "life_cycle")
   estimate <- stats::setNames(table$estimate, table$parameter)
   k <- estimate[["K"]]
   peak <- estimate[["peak_year"]]
@@ -667,27 +667,27 @@ test_that("life_cycle(): the derived parameters follow from K, the peak and delt
   expect_equal(estimate[["year_99_percent"]], peak + log(99) * delta / log(81))
   # On the log scale, the interval of K is symmetric: estimate^2 = low * high.
   expect_equal(table$conf_low[1L] * table$conf_high[1L], k^2)
-  fit <- get_results(cycle, "fit")
+  fit <- result_get(cycle, "fit")
   expect_equal(fit$value[fit$measure == "years"], 16)
-  fitted <- get_results(cycle, "fitted")
+  fitted <- result_get(cycle, "fitted")
   expect_equal(fitted$cumulative, cumsum(per_year))
   # The sum of squares behind rmse, by hand from the table.
   expect_equal(fit$value[fit$measure == "rmse"], sqrt(mean((fitted$papers - fitted$fitted)^2)))
 })
 
-test_that("life_cycle() refuses a conf_level of 1, an infinite forecast and a missing year column by class", {
+test_that("field_lifecycle() refuses a conf_level of 1, an infinite forecast and a missing year column by class", {
   papers <- data.frame(PY = rep(2001:2006, times = c(1, 3, 6, 6, 3, 1)))
-  expect_error(life_cycle(papers, conf_level = 1), class = "scientometrics_bad_input")
-  expect_error(life_cycle(papers, forecast = Inf), class = "scientometrics_bad_input")
-  expect_error(life_cycle(papers, year = "nope"), class = "scientometrics_bad_input")
-  expect_error(life_cycle(papers, drop_last = TRUE, span = c(2001, 2003)), class = "scientometrics_bad_input")
+  expect_error(field_lifecycle(papers, conf_level = 1), class = "scientometrics_bad_input")
+  expect_error(field_lifecycle(papers, forecast = Inf), class = "scientometrics_bad_input")
+  expect_error(field_lifecycle(papers, year = "nope"), class = "scientometrics_bad_input")
+  expect_error(field_lifecycle(papers, drop_last = TRUE, span = c(2001, 2003)), class = "scientometrics_bad_input")
 })
 
-test_that("life_cycle() does not depend on the order of the papers", {
+test_that("field_lifecycle() does not depend on the order of the papers", {
   per_year <- c(1, 2, 4, 7, 12, 19, 27, 34, 38, 37, 32, 25, 17, 11, 7, 4)
   papers <- data.frame(PY = rep(2005:2020, times = per_year))
-  forward <- life_cycle(papers)
-  backward <- life_cycle(papers[rev(seq_len(nrow(papers))), , drop = FALSE])
-  expect_equal(get_results(backward, "life_cycle"), get_results(forward, "life_cycle"))
-  expect_equal(get_results(backward, "fitted"), get_results(forward, "fitted"))
+  forward <- field_lifecycle(papers)
+  backward <- field_lifecycle(papers[rev(seq_len(nrow(papers))), , drop = FALSE])
+  expect_equal(result_get(backward, "life_cycle"), result_get(forward, "life_cycle"))
+  expect_equal(result_get(backward, "fitted"), result_get(forward, "fitted"))
 })

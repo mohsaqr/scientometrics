@@ -12,13 +12,14 @@ reference_age(
   identity = c("work", "text"),
   sep = ";",
   span = NULL,
-  id = NULL
+  id = NULL,
+  plot = FALSE
 )
 }
 \arguments{
 \item{data}{A bibliography with one row per paper (tidy columns
 \code{references} and \code{year}, or bibliometrix's \code{CR} and \code{PY}), or the table
-of \code{\link[=reference_table]{reference_table()}}, which is read once for every \code{reference_} verb.}
+of \code{\link[=reference_extract]{reference_extract()}}, which is read once for every \code{reference_} verb.}
 
 \item{recent}{The age up to which a reference counts as recent, for
 \code{price_index}: one whole number, 0 or more. Default 5.}
@@ -30,11 +31,11 @@ of \code{\link[=reference_table]{reference_table()}}, which is read once for eve
 for no limit). Default 100.}
 
 \item{identity}{How a cited work is known: \code{"work"} (default) or \code{"text"};
-see \code{\link[=reference_table]{reference_table()}}. The age of a reference does not depend on it,
+see \code{\link[=reference_extract]{reference_extract()}}. The age of a reference does not depend on it,
 but the measures do: two spellings of one work in a paper are one
 reference under an identity that merges them and two under one that does
 not, so they weigh once or twice in that paper's year. A table of
-\code{\link[=reference_table]{reference_table()}} keeps the identity it was read with; another
+\code{\link[=reference_extract]{reference_extract()}} keeps the identity it was read with; another
 \code{identity} given with it is refused.}
 
 \item{sep}{The separator between the references of a paper. Default
@@ -46,12 +47,15 @@ an end open. Default \code{NULL}: every year.}
 \item{id}{The column of \code{data} that names each paper, such as \code{"id"}; its
 values must be present, not blank, and differ from paper to paper.
 Given, the \code{papers} table has a column \code{id} beside \code{paper}. For a table
-of \code{\link[=reference_table]{reference_table()}}, give \code{id} there. Default \code{NULL}.}
+of \code{\link[=reference_extract]{reference_extract()}}, give \code{id} there. Default \code{NULL}.}
+
+\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
+figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
 }
 \value{
 A \code{scientometrics_result} with two tables.
 
-\code{get_results(x, "ages")}: one row per citing year:
+\code{result_get(x, "ages")}: one row per citing year:
 \itemize{
 \item \code{year}: the citing year;
 \item \code{papers}: papers of the year with at least one reference;
@@ -66,7 +70,7 @@ old;
 \item \code{percent_old}: percent at least \code{old} years old.
 }
 
-\code{get_results(x, "papers")}: one row per citing paper with a dated
+\code{result_get(x, "papers")}: one row per citing paper with a dated
 reference: \code{paper} (its row in \code{data}), \code{id} (when \code{id} is given),
 \code{year}, \code{references} (its dated references), \code{mean_age}, \code{sd_age} (the
 sample standard deviation, \code{NA} for one reference) and \code{cov_age}
@@ -76,7 +80,7 @@ With no dated reference it has no rows and the same columns.
 Raises \code{scientometrics_bad_input} for a bad argument, when \code{data} has no
 column of references or of years, when a year is infinite or not a whole
 number, when no paper with a year has a reference, or when a table of
-\code{\link[=reference_table]{reference_table()}} is given with another \code{identity} or with \code{id}.
+\code{\link[=reference_extract]{reference_extract()}} is given with another \code{identity} or with \code{id}.
 }
 \description{
 \code{reference_age()} measures how old the works a corpus cites are, citing
@@ -151,8 +155,8 @@ papers <- data.frame(
 )
 # 2015: ages 14 and 5 (mean 9.5, half of them recent); 2020: age 19.
 aged <- reference_age(papers, id = "id")
-get_results(aged, "ages")
-get_results(aged, "papers")
+result_get(aged, "ages")
+result_get(aged, "papers")
 }
 \references{
 Egghe, L. (1997). Price index and its relation to the mean and median
@@ -179,7 +183,7 @@ C. Y., & Shetty, N. (2014). On the shoulders of giants: The growing impact
 of older articles. arXiv:1411.0275. \doi{10.48550/arXiv.1411.0275}
 }
 \seealso{
-\code{\link[=reference_table]{reference_table()}} to read the references once,
+\code{\link[=reference_extract]{reference_extract()}} to read the references once,
 \code{\link[=reference_years]{reference_years()}} for the spectrogram of the cited years,
 \code{\link[=reference_turnover]{reference_turnover()}}, \code{\link[=reference_survival]{reference_survival()}}.
 }

@@ -3,23 +3,47 @@
 #' The package carries a scientometric study from the exported records to
 #' the tables and figures of a paper. Every verb works on one shape of
 #' data, a bibliography with one row per paper and plain columns
-#' ([as_tidy()]), and also takes a bibliometrix data frame as it is.
+#' ([data_tidy()]), and also takes a bibliometrix data frame as it is.
 #'
-#' * read: [read_data()] for the exports of the main databases
-#'   ([read_formats()] lists them), [as_tidy()] and [as_bibliometrix()];
-#'   [filter_years()] to keep the years studied;
-#' * clean: [clean_data()] for the safe steps in one call;
-#'   [clean_authors()], [clean_keywords()], [clean_institutions()] and
-#'   [clean_references()], which share their arguments and merge only what
-#'   `include` names; [replace_data()] applies the answers of their sheets;
-#'   [duplicates()] and [extract_countries()];
-#' * describe: [analysis()] and the describing verbs ([frequencies()],
-#'   [trends()], [hindex()], [citation_percentiles()], [disruption_index()],
+#' * read: [data_read()] for the exports of the main databases
+#'   ([data_formats()] lists them), [data_tidy()] and [data_bibliometrix()];
+#'   [data_filter()] to keep the years studied;
+#' * clean: [data_clean()] for the safe steps in one call;
+#'   [author_clean()], [keyword_clean()], [institution_clean()] and
+#'   [reference_clean()], which share their arguments and merge only what
+#'   `include` names; [data_replace()] applies the answers of their sheets;
+#'   [data_duplicates()] and [country_extract()];
+#' * describe: [data_descriptives()] and the describing verbs ([keyword_descriptives()],
+#'   [keyword_trends()], [author_hindex()], [citation_percentiles()], [citation_disruption()],
 #'   the `author_` and `reference_` verbs, and more), each returning a
-#'   result whose tables [get_results()] gives as data frames;
-#' * map: [three_fields()], [coupling_map()] and the network verbs;
-#' * draw for print: `plot()` and [save_figures()]; in a Quarto or R
+#'   result whose tables [result_get()] gives as data frames;
+#' * map: [three_fields()], [network_coupling()] and the network verbs;
+#' * draw for print: `plot()` and [figure_save()]; in a Quarto or R
 #'   Markdown document a result is shown as tables ([knit_print]).
+#'
+#' @section How the functions are named:
+#' Every function starts with its subject.
+#'
+#' * The name of a subject alone runs its analyses: [authors()],
+#'   [authorship()], [keywords()], [vocabulary()], [themes()], [references()],
+#'   [citations()], [sources()], [countries()], [institutions()], [field()]
+#'   and [networks()]. `analysis = "core"` (the default), `"all"`, or the
+#'   name of one analysis.
+#' * `subject_word()` is one operation with its own arguments:
+#'   `authorship(data, analysis = "survival")` is [authorship_survival()].
+#'   The second word is a verb when the function changes or loads the data
+#'   ([author_clean()], [keyword_merge()], [data_read()]) and a noun naming
+#'   the result when it analyses ([keyword_trends()], [citation_ranking()]).
+#' * `_descriptives` is one row per entry; `_trends` is year by year with
+#'   tests of trend. `author_` and `keyword_` follow single entries;
+#'   `authorship_`, `vocabulary_` and `field_` the whole.
+#' * `plot = TRUE` in an analysis draws its default figure; the `figure_`
+#'   functions ([figure_bar()], [figure_bands()], [figure_lines()] and more)
+#'   choose another. Printing a result names the figures that apply to it.
+#' * [result_get()] takes the tables of a result.
+#'
+#' The earlier names work for one more version with a warning: see
+#' [renamed].
 #'
 #' @references
 #' López-Pernas, S., Saqr, M., & Apiola, M. (2023). Scientometrics: A concise

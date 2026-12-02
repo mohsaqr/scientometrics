@@ -11,13 +11,14 @@ reference_survival(
   conf_level = 0.95,
   identity = c("work", "text"),
   sep = ";",
-  span = NULL
+  span = NULL,
+  plot = FALSE
 )
 }
 \arguments{
 \item{data}{A bibliography with one row per paper (tidy columns
 \code{references} and \code{year}, or bibliometrix's \code{CR} and \code{PY}), or the table
-of \code{\link[=reference_table]{reference_table()}}, which is read once for every \code{reference_} verb.}
+of \code{\link[=reference_extract]{reference_extract()}}, which is read once for every \code{reference_} verb.}
 
 \item{buffer}{The last years of the data in which a last citation is not
 taken as an end: one whole number, 0 or more. Default 3.}
@@ -30,7 +31,7 @@ still count in \code{works} and \code{percent_once}.}
 Default 0.95.}
 
 \item{identity}{How a cited work is known: \code{"work"} (default) or \code{"text"};
-see \code{\link[=reference_table]{reference_table()}}. A table of \code{\link[=reference_table]{reference_table()}} keeps the
+see \code{\link[=reference_extract]{reference_extract()}}. A table of \code{\link[=reference_extract]{reference_extract()}} keeps the
 identity it was read with.}
 
 \item{sep}{The separator between the references of a paper. Default
@@ -38,12 +39,15 @@ identity it was read with.}
 
 \item{span}{The citing years to keep, such as \code{c(1990, 2025)}; \code{NA} leaves
 an end open. Default \code{NULL}: every year.}
+
+\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
+figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
 }
 \value{
 A \code{scientometrics_result} with two tables. \code{plot(x)} draws the
 share still cited of each cohort.
 
-\code{get_results(x, "cohorts")}, one row per cohort (first citing year):
+\code{result_get(x, "cohorts")}, one row per cohort (first citing year):
 \code{cohort}; \code{works}, the works first cited that year; \code{percent_once}, the
 percentage of them cited in one year only; \code{followed}, those with
 \code{min_citations} citing papers or more; \code{ended} and \code{still_cited}, the
@@ -52,7 +56,7 @@ as a percentage of \code{followed} (\code{NA} when the cohort has no curve: no e
 can be seen yet, or no work of it is followed); \code{median_years},
 \code{median_lower} and \code{median_upper}, in years.
 
-\code{get_results(x, "survival")}, one row per cohort and year since the first
+\code{result_get(x, "survival")}, one row per cohort and year since the first
 citation, for the years in which an exit can be seen (no rows when there
 are none): \code{cohort}, \code{years}, \code{at_risk}, \code{exits}, \code{survival} (\code{S(t)}, a
 share from 0 to 1), \code{lower} and \code{upper} (its limits).
@@ -137,8 +141,8 @@ papers <- data.frame(
 )
 # Lee (cohort 2010) leaves after 2 years; Kim (cohort 2011) after 2 years.
 lasting <- reference_survival(papers)
-get_results(lasting, "cohorts")
-get_results(lasting, "survival")
+result_get(lasting, "cohorts")
+result_get(lasting, "survival")
 }
 \references{
 Greenwood, M. (1926). \emph{The natural duration of cancer} (Reports on Public
@@ -155,6 +159,6 @@ the National Academy of Sciences}, 115(50), 12616-12623.
 }
 \seealso{
 \code{\link[=reference_turnover]{reference_turnover()}} for the year-to-year classes,
-\code{\link[=reference_trajectories]{reference_trajectories()}}, \code{\link[=author_survival]{author_survival()}} for the same estimate of
+\code{\link[=reference_trajectories]{reference_trajectories()}}, \code{\link[=authorship_survival]{authorship_survival()}} for the same estimate of
 authors.
 }

@@ -7,7 +7,7 @@
 \method{print}{saqr_review}(x, ...)
 }
 \arguments{
-\item{x}{A \code{\link[=review_report]{review_report()}} result.}
+\item{x}{A \code{\link[=review_read]{review_read()}} result.}
 
 \item{...}{Not used.}
 }
@@ -21,16 +21,16 @@ person overruled the AI, and, for the blind pairs, how often the AI agreed
 with the person, with the 95\% Wilson interval.
 }
 \examples{
-papers <- as_tidy(data.frame(
+papers <- data_tidy(data.frame(
   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
   year = 2021:2023
 ))
-merges <- suggest_merges(papers, meaning = FALSE)
+merges <- review_suggest(papers, meaning = FALSE)
 sheet <- tempfile(fileext = ".csv")
-review_sheet(merges, sheet)
-report <- review_report(sheet)
+review_write(merges, sheet)
+report <- review_read(sheet)
 print(report)
 }
 \seealso{

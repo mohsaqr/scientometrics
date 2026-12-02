@@ -9,7 +9,8 @@ reference_years(
   cited_span = NULL,
   median_window = c("centered", "backward"),
   sep = ";",
-  span = NULL
+  span = NULL,
+  plot = FALSE
 )
 }
 \arguments{
@@ -33,17 +34,20 @@ every year.}
 \code{c(2000, NA)}. Papers outside it, and papers without a year, are left
 out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
+
+\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
+figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
 }
 \value{
 A \code{scientometrics_result} with two tables.
 
-\code{get_results(x, "reference_years")} (also \code{as.data.frame(x)}) has one
+\code{result_get(x, "reference_years")} (also \code{as.data.frame(x)}) has one
 row per cited year: \code{year}; \code{references} (appearances of references of
 that year); \code{median} (the median of the window); \code{deviation}
 (\code{references} minus \code{median}); and \code{peak} (\code{TRUE} for a local maximum of
 \code{deviation}).
 
-\code{get_results(x, "references")} has one row per distinct reference with a
+\code{result_get(x, "references")} has one row per distinct reference with a
 year in \code{cited_span}, sorted by year, then most cited: \code{year},
 \code{reference} (the text), \code{citations} (appearances) and \code{papers} (citing
 papers). \code{plot(x)} draws the references and the deviation by year, with
@@ -66,7 +70,7 @@ the references of each year.
 }
 \details{
 A reference is one piece of the reference column split on \code{sep}, as
-\code{\link[=cited_references]{cited_references()}} reads it. Its year is read from its text by the
+\code{\link[=reference_ranking]{reference_ranking()}} reads it. Its year is read from its text by the
 package's reference parser: the last year in brackets in a Scopus
 reference, the second piece of a Web of Science reference, the year in
 brackets of an APA reference, the year before the volume of a Vancouver
@@ -105,7 +109,7 @@ papers <- data.frame(
 # 2010 is cited twice, 2011, 2012 and 2014 once each, 2013 never.
 spectrum <- reference_years(papers)
 spectrum
-get_results(spectrum, "references")
+result_get(spectrum, "references")
 reference_years(papers, median_window = "backward", cited_span = c(2011, NA))
 }
 \references{
@@ -119,7 +123,7 @@ comprehensive science mapping analysis. \emph{Journal of Informetrics}, 11(4),
 959-975. \doi{10.1016/j.joi.2017.08.007}
 }
 \seealso{
-\code{\link[=cited_references]{cited_references()}} for the most cited works,
-\code{\link[=reference_years_by_period]{reference_years_by_period()}} for the spectrum of each period of the
-citing papers, \code{\link[=list_references]{list_references()}} for every reference as written.
+\code{\link[=reference_ranking]{reference_ranking()}} for the most cited works,
+\code{\link[=reference_periods]{reference_periods()}} for the spectrum of each period of the
+citing papers, \code{\link[=reference_list]{reference_list()}} for every reference as written.
 }

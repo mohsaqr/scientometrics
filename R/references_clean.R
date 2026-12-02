@@ -105,7 +105,7 @@
   source
 }
 
-# The sources of references as cited_references(field = "source") and novelty_index() read them, one per
+# The sources of references as reference_ranking(field = "source") and paper_novelty() read them, one per
 # reference, in capitals, NA when none can be read: .rf_source(), a source read with no letter ("123", "(")
 # taken as no source, and a reference with no volume and no pages ("Smith J., A title, Journal of Learning
 # Analytics, (2025)") given the part before its year when that part is, by .cr_source_key(), a source that
@@ -427,7 +427,7 @@
   one_share <- \(value) is.numeric(value) && length(value) == 1L && is.finite(value) && value > 0 && value <= 1
   if (!one_share(threshold)) .bad_input("`threshold` must be one number above 0 and at most 1")
   if (!one_share(review) || review > threshold) .bad_input("`review` must be one number above 0 and at most `threshold`")
-  papers <- as_tidy(data)
+  papers <- data_tidy(data)
   .bb_needs(papers, "references")
   papers
 }
@@ -473,23 +473,23 @@
 
 #' List the cited references of a bibliography with the papers citing each
 #'
-#' `list_references()` lists every distinct cited reference of the
+#' `reference_list()` lists every distinct cited reference of the
 #' bibliography, what identifies it (first author, year, first page, DOI),
 #' and the number of papers that cite it: its local citations. It answers
 #' which works the field cites most, and shows how each reference was read.
 #' Each spelling is a row, so a work cited in several spellings is several
-#' rows until [clean_references()] has given it one form.
+#' rows until [reference_clean()] has given it one form.
 #'
-#' A reference is read as [clean_references()] reads it, and a paper that
+#' A reference is read as [reference_clean()] reads it, and a paper that
 #' cites one spelling twice counts once. The share of a reference is its
 #' papers over the papers that have references, times 100.
 #'
-#' @inheritParams clean_references
+#' @inheritParams reference_clean
 #' @param n The number of rows to return, the most cited first: a whole
 #'   number of at least 1. Default `NULL`: all of them.
 #'
 #' @return A `scientometrics_result` holding one table,
-#'   `get_results(x, "frequencies")`, with one row per distinct spelling of a
+#'   `result_get(x, "frequencies")`, with one row per distinct spelling of a
 #'   reference, the most cited first (then in the order of the alphabet):
 #'   `rank` (1 for the most cited; tied references share the lowest rank),
 #'   `name` (the reference as written), `first_author` (as written, such as
@@ -504,7 +504,7 @@
 #'   not one non-empty string.
 #'
 #' @examples
-#' papers <- as_tidy(data.frame(
+#' papers <- data_tidy(data.frame(
 #'   references = c("TEDRE M., COMPUTING EDUCATION, ACM, PP. 1-9, (2020)",
 #'                  paste("TEDRE M., COMPUTING EDUCATION, ACM, PP. 1-9, (2020);",
 #'                        "SAQR M., NETWORKS, PLOS ONE, 5, (2019), 10.1371/journal.pone.0001"),
@@ -512,13 +512,13 @@
 #'   year = c(2022, 2023, 2024)
 #' ))
 #' # Two papers have references: Tedre is cited by both (100%), Saqr by one.
-#' cited <- list_references(papers)
+#' cited <- reference_list(papers)
 #' cited
-#' get_results(cited, "frequencies")
-#' list_references(papers, n = 1)
-#' @seealso [clean_references()] to give each work one form; [cited()].
+#' result_get(cited, "frequencies")
+#' reference_list(papers, n = 1)
+#' @seealso [reference_clean()] to give each work one form; [citation_ranking()].
 #' @export
-list_references <- function(data, n = NULL, sep = ";") {
+reference_list <- function(data, n = NULL, sep = ";") {
   papers <- .rf_check(data, 1, 1, sep)
   if (!is.null(n)) .bb_whole(n, "n")
   parsed <- .rf_distinct(papers, sep)$parsed

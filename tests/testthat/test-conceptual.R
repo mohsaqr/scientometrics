@@ -17,7 +17,7 @@ test_that("CA: the total inertia is chi-square over n, worked by hand", {
   # Table (rows P1..P4, columns A B C): 1 1 0 / 0 1 1 / 1 0 1 / 1 0 0; n = 7.
   # Row chi-square parts: P1 77/84, P2 126/84, P3 77/84, P4 112/84; chi-square = 392/84 = 14/3.
   # Inertia = (14/3) / 7 = 2/3, shared by min(4, 3) - 1 = 2 dimensions.
-  x <- suppressMessages(conceptual_structure(tiny, method = "CA", clusters = 2))
+  x <- suppressMessages(theme_structure(tiny, method = "CA", clusters = 2))
   expect_equal(sum(x$dimensions$eigenvalue), 2 / 3)
   expect_equal(nrow(x$dimensions), 2L)
   expect_equal(x$dimensions$cumulative_percent[2], 100)
@@ -31,7 +31,7 @@ test_that("CA: the total inertia is chi-square over n, worked by hand", {
 test_that("MCA: eigenvalues of binary terms add to 1; contributions to 2", {
   # With Q terms of two categories, the indicator matrix has J = 2Q columns, and its
   # inertia (J - Q) / Q = 1 is shared by Q dimensions.
-  x <- suppressMessages(conceptual_structure(eight, method = "MCA", clusters = 2))
+  x <- suppressMessages(theme_structure(eight, method = "MCA", clusters = 2))
   expect_equal(sum(x$dimensions$eigenvalue), 1)
   # Seven terms, seven dimensions.
   expect_equal(nrow(x$dimensions), 7L)
@@ -46,7 +46,7 @@ test_that("MDS: association distances and average linkage, worked by hand", {
   # Association = shared / (papers * papers): A-B 1/6, A-C 1/6, B-C 1/4.
   # Distance 1 - association: A-B 5/6, A-C 5/6, B-C 3/4; three points are drawn exactly in two dimensions.
   # Average linkage: B and C merge at 3/4, then A at (5/6 + 5/6) / 2 = 5/6.
-  x <- suppressMessages(conceptual_structure(tiny, method = "MDS", binary = TRUE, clusters = 2))
+  x <- suppressMessages(theme_structure(tiny, method = "MDS", binary = TRUE, clusters = 2))
   expect_equal(x$dendrogram$height, c(3 / 4, 5 / 6))
   expect_setequal(c(x$dendrogram$left[1], x$dendrogram$right[1]), c("B", "C"))
   expect_identical(x$dendrogram$clusters, c(2L, 1L))
@@ -64,24 +64,24 @@ test_that("the automatic number of clusters is bibliometrix's rule", {
 test_that("min_degree, binary and the papers left out", {
   doubled <- data.frame(DE = c("A; A; B", "B; C", "A; C", "D"), PY = 2020:2023)
   # Appearances: A 3, B 2, C 2, D 1. With min_degree = 2, D goes and so does the paper with only D.
-  expect_message(x <- conceptual_structure(doubled, method = "CA", clusters = 1), "3 author keywords of 4 kept")
+  expect_message(x <- theme_structure(doubled, method = "CA", clusters = 1), "3 author keywords of 4 kept")
   expect_identical(x$term_map$occurrences, c(3L, 2L, 2L))
   expect_identical(x$term_map$papers, c(2L, 2L, 2L))
   expect_identical(x$documents$row, 1:3)
   # Counted once a paper, A has 2 papers: the same terms are kept, from another table.
-  y <- suppressMessages(conceptual_structure(doubled, method = "CA", binary = TRUE, clusters = 1))
+  y <- suppressMessages(theme_structure(doubled, method = "CA", binary = TRUE, clusters = 1))
   expect_false(isTRUE(all.equal(x$dimensions$eigenvalue, y$dimensions$eigenvalue)))
   # With min_degree = 3, only A is left: no map.
-  expect_error(conceptual_structure(doubled, method = "CA", min_degree = 3, clusters = 1), class = "scientometrics_bad_input")
+  expect_error(theme_structure(doubled, method = "CA", min_degree = 3, clusters = 1), class = "scientometrics_bad_input")
 })
 
 test_that("invariants: the order of the papers and the scaling of the coordinates", {
-  x <- suppressMessages(conceptual_structure(eight, method = "CA", clusters = 2))
-  y <- suppressMessages(conceptual_structure(eight[c(8, 3, 5, 1, 7, 2, 6, 4), ], method = "CA", clusters = 2))
+  x <- suppressMessages(theme_structure(eight, method = "CA", clusters = 2))
+  y <- suppressMessages(theme_structure(eight[c(8, 3, 5, 1, 7, 2, 6, 4), ], method = "CA", clusters = 2))
   a <- as.matrix(x$term_map[c("dim1", "dim2")])
   b <- as.matrix(y$term_map[match(x$term_map$term, y$term_map$term), c("dim1", "dim2")])
   expect_equal(unname(aligned(a, b)), unname(b))
-  p <- suppressMessages(conceptual_structure(eight, method = "CA", clusters = 2, coordinates = "principal"))
+  p <- suppressMessages(theme_structure(eight, method = "CA", clusters = 2, coordinates = "principal"))
   singular <- sqrt(x$dimensions$eigenvalue[1:2])
   expect_equal(unname(as.matrix(p$term_map[c("dim1", "dim2")])), unname(a %*% diag(singular)))
   # The contributions do not depend on the scaling.
@@ -89,7 +89,7 @@ test_that("invariants: the order of the papers and the scaling of the coordinate
 })
 
 test_that("the papers named for each cluster", {
-  x <- suppressMessages(conceptual_structure(eight, method = "CA", clusters = 2, top_documents = 1))
+  x <- suppressMessages(theme_structure(eight, method = "CA", clusters = 2, top_documents = 1))
   expect_identical(x$contributing$rank, c(1L, 1L))
   expect_identical(x$contributing$cluster, 1:2)
   best <- vapply(1:2, \(k) max(x$documents$contribution[x$documents$cluster == k]), numeric(1))
@@ -106,7 +106,7 @@ test_that("the papers named for each cluster", {
 
 test_that("the base-R correspondence analysis equals ca and FactoMineR", {
   skip_if_not_installed("ca")
-  x <- suppressMessages(conceptual_structure(eight, method = "CA", clusters = 2))
+  x <- suppressMessages(theme_structure(eight, method = "CA", clusters = 2))
   counts <- t(vapply(strsplit(eight$DE, "; ", fixed = TRUE), \(k) as.numeric(x$term_map$term %in% k), numeric(nrow(x$term_map))))
   reference <- ca::ca(counts, nd = 2)
   tol <- sqrt(.Machine$double.eps)
@@ -119,7 +119,7 @@ test_that("the base-R correspondence analysis equals ca and FactoMineR", {
   # With few dimensions asked for, FactoMineR takes a partial decomposition from a random start (irlba),
   # good to about 1e-7; with half the dimensions or more, the full one.
   fm <- FactoMineR::CA(as.data.frame(counts), graph = FALSE, ncp = 5)
-  p <- suppressMessages(conceptual_structure(eight, method = "CA", clusters = 2, coordinates = "principal"))
+  p <- suppressMessages(theme_structure(eight, method = "CA", clusters = 2, coordinates = "principal"))
   principal <- as.matrix(p$term_map[c("dim1", "dim2")])
   expect_equal(unname(aligned(principal, fm$col$coord[, 1:2])), unname(fm$col$coord[, 1:2]), tolerance = tol)
   expect_equal(p$term_map$contribution, unname(rowSums(fm$col$contrib[, 1:2])) / 100, tolerance = tol)
@@ -127,7 +127,7 @@ test_that("the base-R correspondence analysis equals ca and FactoMineR", {
 
 test_that("the base-R multiple correspondence analysis equals ca::mjca and FactoMineR::MCA", {
   skip_if_not_installed("ca")
-  x <- suppressMessages(conceptual_structure(eight, method = "MCA", clusters = 2))
+  x <- suppressMessages(theme_structure(eight, method = "MCA", clusters = 2))
   present <- t(vapply(strsplit(eight$DE, "; ", fixed = TRUE), \(k) as.numeric(x$term_map$term %in% k), numeric(nrow(x$term_map))))
   as_factors <- data.frame(lapply(as.data.frame(present), \(v) factor(v, levels = c(0, 1))))
   reference <- ca::mjca(as_factors, nd = 2, lambda = "indicator", ps = "_")
@@ -148,48 +148,48 @@ test_that("titles: n-grams, stop words and stems", {
   skip_if_not_installed("SnowballC")
   titled <- data.frame(TI = c("Learning analytics of MOOCs", "MOOC dropout and learning", "Dropout in learning analytics",
                               "Analytics of dropout"), PY = 2020:2023)
-  x <- suppressMessages(conceptual_structure(titled, field = "titles", method = "CA", clusters = 1))
+  x <- suppressMessages(theme_structure(titled, field = "titles", method = "CA", clusters = 1))
   # Words: learning 3, analytics 3, dropout 3, moocs 1, mooc 1 ("of", "and", "in" are stop words).
   expect_identical(x$term_map$term, c("ANALYTICS", "DROPOUT", "LEARNING"))
-  y <- suppressMessages(conceptual_structure(titled, field = "titles", method = "CA", clusters = 1, stemming = TRUE))
+  y <- suppressMessages(theme_structure(titled, field = "titles", method = "CA", clusters = 1, stemming = TRUE))
   # Stemmed, MOOCS and MOOC are one word, MOOC, written twice.
   expect_true("MOOC" %in% y$term_map$term)
-  expect_error(conceptual_structure(titled, field = "titles", method = "CA", ngrams = 2), class = "scientometrics_bad_input")
+  expect_error(theme_structure(titled, field = "titles", method = "CA", ngrams = 2), class = "scientometrics_bad_input")
 })
 
 test_that("remove leaves terms out, and says so", {
-  expect_message(x <- conceptual_structure(eight, method = "CA", clusters = 2, remove = "learning analytics"),
+  expect_message(x <- theme_structure(eight, method = "CA", clusters = 2, remove = "learning analytics"),
                  "1 of 1 values found")
   expect_false("LEARNING ANALYTICS" %in% x$term_map$term)
 })
 
 test_that("bad input is refused by class", {
-  expect_error(conceptual_structure(eight, method = "PCA"), class = "error")
-  expect_error(conceptual_structure(eight, stemming = TRUE), class = "scientometrics_bad_input")
-  expect_error(conceptual_structure(eight, ngrams = 2), class = "scientometrics_bad_input")
-  expect_error(conceptual_structure(eight, clusters = 0), class = "scientometrics_bad_input")
-  expect_error(conceptual_structure(eight, clusters = "two"), class = "scientometrics_bad_input")
-  expect_error(conceptual_structure(eight, clusters = 50), class = "scientometrics_bad_input")
-  expect_error(conceptual_structure(eight, coordinates = "rows"), class = "scientometrics_bad_input")
-  expect_error(conceptual_structure(eight, linkage = "nearest"), class = "scientometrics_bad_input")
-  expect_error(conceptual_structure(eight, field = "keywords_plus"), class = "scientometrics_bad_input")
-  expect_error(conceptual_structure(eight, min_degree = 50), class = "scientometrics_bad_input")
-  expect_error(conceptual_structure(data.frame()), class = "scientometrics_bad_input")
+  expect_error(theme_structure(eight, method = "PCA"), class = "error")
+  expect_error(theme_structure(eight, stemming = TRUE), class = "scientometrics_bad_input")
+  expect_error(theme_structure(eight, ngrams = 2), class = "scientometrics_bad_input")
+  expect_error(theme_structure(eight, clusters = 0), class = "scientometrics_bad_input")
+  expect_error(theme_structure(eight, clusters = "two"), class = "scientometrics_bad_input")
+  expect_error(theme_structure(eight, clusters = 50), class = "scientometrics_bad_input")
+  expect_error(theme_structure(eight, coordinates = "rows"), class = "scientometrics_bad_input")
+  expect_error(theme_structure(eight, linkage = "nearest"), class = "scientometrics_bad_input")
+  expect_error(theme_structure(eight, field = "keywords_plus"), class = "scientometrics_bad_input")
+  expect_error(theme_structure(eight, min_degree = 50), class = "scientometrics_bad_input")
+  expect_error(theme_structure(data.frame()), class = "scientometrics_bad_input")
 })
 
 test_that("the figures are built", {
-  x <- suppressMessages(conceptual_structure(eight, method = "CA", clusters = 2))
+  x <- suppressMessages(theme_structure(eight, method = "CA", clusters = 2))
   expect_s3_class(plot(x), "ggplot")
   about <- attr(x, "describe")
   about$tables <- .bb_further(x)
   expect_s3_class(.bb_plot_term_map(x$term_map, about, type = "dendrogram"), "ggplot")
   expect_error(.bb_plot_term_map(x$term_map, about, type = "pie"), class = "scientometrics_bad_input")
-  m <- suppressMessages(conceptual_structure(eight, method = "MDS", clusters = 2))
+  m <- suppressMessages(theme_structure(eight, method = "MDS", clusters = 2))
   expect_s3_class(plot(m), "ggplot")
   expect_identical(names(x), c("term_map", "dimensions", "clusters", "documents", "contributing", "cited", "dendrogram"))
 })
 
-test_that("conceptual_structure() equals bibliometrix::conceptualStructure() on the reference data", {
+test_that("theme_structure() equals bibliometrix::conceptualStructure() on the reference data", {
   skip_if_not_installed("bibliometrix")
   skip_if_not_installed("ca")
   M <- readRDS(test_path("fixtures", "bibliometrix_reference.rds"))$M
@@ -204,7 +204,7 @@ test_that("conceptual_structure() equals bibliometrix::conceptualStructure() on 
     field <- cases$field[i]
     method <- cases$method[i]
     theirs <- bibliometrix::conceptualStructure(M, field = field, method = method, minDegree = 2, graph = FALSE)
-    mine <- suppressMessages(conceptual_structure(M, field = if (field == "DE") "keywords" else "keywords_plus",
+    mine <- suppressMessages(theme_structure(M, field = if (field == "DE") "keywords" else "keywords_plus",
                                                   method = method, min_degree = 2))
     reference <- as.matrix(theirs$km.res$data[, 1:2])
     expect_identical(tolower(mine$term_map$term), rownames(reference))
@@ -244,8 +244,8 @@ test_that("conceptual_structure() equals bibliometrix::conceptualStructure() on 
 test_that("Benzecri's correction, worked by hand and on a map", {
   # Q = 3 dimensions, 1 / Q = 1/3: 0.5 becomes (3/2)^2 (0.5 - 1/3)^2 = 1/16; 0.3 and 0.2 are below 1/3 and become 0.
   expect_equal(.cs_benzecri(c(0.5, 0.3, 0.2)), c(1 / 16, 0, 0))
-  x <- suppressMessages(conceptual_structure(eight, method = "MCA", clusters = 2))
-  dims <- get_results(x, "dimensions")
+  x <- suppressMessages(theme_structure(eight, method = "MCA", clusters = 2))
+  dims <- result_get(x, "dimensions")
   q <- nrow(dims)
   above <- dims$eigenvalue > 1 / q
   expect_equal(dims$benzecri_eigenvalue[above], (q / (q - 1))^2 * (dims$eigenvalue[above] - 1 / q)^2)
@@ -256,22 +256,22 @@ test_that("Benzecri's correction, worked by hand and on a map", {
 })
 
 test_that("MCA does not depend on the order of the papers", {
-  x <- suppressMessages(conceptual_structure(eight, method = "MCA", clusters = 2))
-  y <- suppressMessages(conceptual_structure(eight[c(8, 3, 5, 1, 7, 2, 6, 4), ], method = "MCA", clusters = 2))
-  expect_equal(get_results(y, "dimensions"), get_results(x, "dimensions"))
-  a <- as.matrix(get_results(x, "term_map")[c("dim1", "dim2")])
-  b <- as.matrix(get_results(y, "term_map")[match(get_results(x, "term_map")$term, get_results(y, "term_map")$term),
+  x <- suppressMessages(theme_structure(eight, method = "MCA", clusters = 2))
+  y <- suppressMessages(theme_structure(eight[c(8, 3, 5, 1, 7, 2, 6, 4), ], method = "MCA", clusters = 2))
+  expect_equal(result_get(y, "dimensions"), result_get(x, "dimensions"))
+  a <- as.matrix(result_get(x, "term_map")[c("dim1", "dim2")])
+  b <- as.matrix(result_get(y, "term_map")[match(result_get(x, "term_map")$term, result_get(y, "term_map")$term),
                                              c("dim1", "dim2")])
   expect_equal(unname(aligned(a, b)), unname(b))
   # The contributions of the papers add to 2 whatever their order.
-  expect_equal(sum(get_results(y, "documents")$contribution), 2)
+  expect_equal(sum(result_get(y, "documents")$contribution), 2)
 })
 
 test_that("more bad arguments are refused by class", {
-  expect_error(conceptual_structure(eight, top_documents = 0), class = "scientometrics_bad_input")
-  expect_error(conceptual_structure(eight, k_max = 0), class = "scientometrics_bad_input")
-  expect_error(conceptual_structure(eight, binary = NA), class = "scientometrics_bad_input")
-  expect_error(conceptual_structure(eight, field = "titles", stop_words = NA), class = "scientometrics_bad_input")
-  expect_error(conceptual_structure(eight, field = "titles"), class = "scientometrics_bad_input")
-  expect_error(conceptual_structure(eight, column = "no_such_column"), class = "scientometrics_bad_input")
+  expect_error(theme_structure(eight, top_documents = 0), class = "scientometrics_bad_input")
+  expect_error(theme_structure(eight, k_max = 0), class = "scientometrics_bad_input")
+  expect_error(theme_structure(eight, binary = NA), class = "scientometrics_bad_input")
+  expect_error(theme_structure(eight, field = "titles", stop_words = NA), class = "scientometrics_bad_input")
+  expect_error(theme_structure(eight, field = "titles"), class = "scientometrics_bad_input")
+  expect_error(theme_structure(eight, column = "no_such_column"), class = "scientometrics_bad_input")
 })

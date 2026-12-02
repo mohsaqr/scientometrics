@@ -12,11 +12,12 @@ team_impact(
   min_solo = 1,
   bootstrap = 1000,
   level = 0.95,
-  seed = NULL
+  seed = NULL,
+  plot = FALSE
 )
 }
 \arguments{
-\item{data}{A bibliography (\code{\link[=as_tidy]{as_tidy()}}, \code{\link[=read_data]{read_data()}}) or a bibliometrix
+\item{data}{A bibliography (\code{\link[=data_tidy]{data_tidy()}}, \code{\link[=data_read]{data_read()}}) or a bibliometrix
 data frame, one row per paper, with authors (\code{AU}), a year (\code{PY}) and a
 citation count (\code{TC}), and with \code{by = "journal"} a journal (\code{SO}).}
 
@@ -48,10 +49,13 @@ Default 0.95.}
 stream, like any other random draw in R. A number within R's integer
 range: the resamples start from \code{set.seed(seed)} and the caller's
 random state is put back after.}
+
+\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
+figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
 }
 \value{
 A \code{scientometrics_result} of kind \code{"team_impact"}, a list of one
-data frame, \code{get_results(x, "teams")}: one row per year (with
+data frame, \code{result_get(x, "teams")}: one row per year (with
 \code{by = "journal"}, per journal and year), sorted by year (and journal),
 with the columns
 \describe{
@@ -194,6 +198,6 @@ teams in production of knowledge. \emph{Science, 316}(5827), 1036-1039.
 \doi{10.1126/science.1136099}
 }
 \seealso{
-\code{\link[=collaboration]{collaboration()}} for the team sizes without citations,
-\code{\link[=author_positions]{author_positions()}}, \code{\link[=field_status]{field_status()}}.
+\code{\link[=authorship_collaboration]{authorship_collaboration()}} for the team sizes without citations,
+\code{\link[=author_positions]{author_positions()}}, \code{\link[=field_trends]{field_trends()}}.
 }

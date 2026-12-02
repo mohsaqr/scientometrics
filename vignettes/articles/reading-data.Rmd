@@ -73,11 +73,11 @@ library(scientometrics)
 
 ## Export formats and coverage of cited references
 
-The formats that `read_data()` reads differ in what they hold of the cited references, the field on
+The formats that `data_read()` reads differ in what they hold of the cited references, the field on
 which citation, co-citation and coupling analyses rest.
 
 ```{r formats}
-read_formats()
+data_formats()
 ```
 
 Twenty-two formats are read: 19 exports of eight databases and three formats that any source writes
@@ -92,7 +92,7 @@ PubMed. A format can hold references only when the field was selected at export.
 The export is read into one row per record, and every field of the export is kept.
 
 ```{r read, cache = TRUE, message = TRUE}
-la_raw <- read_data(export_file)
+la_raw <- data_read(export_file)
 ```
 
 The export holds 12,206 records from 2010 to 2027 in 45 columns, and 12,146 records (99.5%) have
@@ -108,8 +108,8 @@ Excellent with none missing, Good up to 10%, Acceptable up to 20%, Poor up to 50
 and Completely missing at 100%. The 15 fields that bibliometrix rates are the following.
 
 ```{r completeness}
-complete <- completeness(la_raw)
-key_fields <- get_results(complete, "key_fields")
+complete <- data_completeness(la_raw)
+key_fields <- result_get(complete, "key_fields")
 key_fields
 ```
 
@@ -134,7 +134,7 @@ complete.
 Two records are candidate duplicates when they share a DOI, or a title and a year.
 
 ```{r duplicates}
-pairs <- duplicates(la_raw)
+pairs <- data_duplicates(la_raw)
 n_pairs <- nrow(pairs)
 n_pairs
 head(pairs)
@@ -150,8 +150,8 @@ year in the same journal. Of each group of duplicates, the record with most fiel
 pairs that a rule finds but does not settle are kept for review.
 
 ```{r dedup, message = TRUE}
-checked <- remove_duplicates(la_raw)
-checked_rules <- get_results(checked, "rules")
+checked <- data_deduplicate(la_raw)
+checked_rules <- result_get(checked, "rules")
 checked_rules
 ```
 
@@ -159,7 +159,7 @@ The two rules remove 12 of 12,206 records (0.1%), 8 by DOI and 4 by title and ye
 pairs unsettled.
 
 ```{r dedup-review}
-review <- get_results(checked, "review")
+review <- result_get(checked, "review")
 head(review, 8)
 ```
 
@@ -171,8 +171,8 @@ records to be one paper when they share the title, the year, the first author an
 of the abstract; the rule `"id"` takes a repeated Scopus identifier as one record exported twice.
 
 ```{r dedup-strict, message = TRUE}
-strict <- remove_duplicates(la_raw, rules = c("id", "doi", "abstract"))
-strict_rules <- get_results(strict, "rules")
+strict <- data_deduplicate(la_raw, rules = c("id", "doi", "abstract"))
+strict_rules <- result_get(strict, "rules")
 strict_rules
 ```
 
@@ -182,7 +182,7 @@ the corpus therefore depends on the rule by 32 records, 0.3% of the export. The 
 with the default rules.
 
 ```{r dedup-data}
-la <- remove_duplicates(la_raw, output = "data")
+la <- data_deduplicate(la_raw, output = "data")
 ```
 
 ## Delimitation of the publication period
@@ -192,7 +192,7 @@ papers published ahead of their issue. Counts for these two years are incomplete
 included them would end in a fall that is an artefact of the export date. Both years are excluded.
 
 ```{r years, message = TRUE}
-la <- filter_years(la, exclude = 2026:2027)
+la <- data_filter(la, exclude = 2026:2027)
 ```
 
 The corpus keeps 9,766 of 12,194 papers (80.1%), published from 2010 to 2025. The two years excluded
@@ -206,7 +206,7 @@ the corresponding author, which bibliometrix counts (Aria & Cuccurullo, 2017), i
 correspondence address.
 
 ```{r countries, message = TRUE}
-la <- extract_countries(la)
+la <- country_extract(la)
 ```
 
 A country was found for 35,611 of 35,865 authorships, in 9,707 of 9,766 papers. The country of the
@@ -231,7 +231,7 @@ turn one name into the other, and $|a|$ is the number of characters of $a$.
 
 ```{r authors, message = TRUE}
 author_sheet <- tempfile(fileext = ".csv")
-la <- clean_authors(la, decisions = author_sheet)
+la <- author_clean(la, decisions = author_sheet)
 author_pairs <- read.csv(author_sheet)
 head(author_pairs, 8)
 ```
@@ -246,7 +246,7 @@ A Scopus CSV export holds the author identifier of every name, which offers a se
 names written under one identifier are one person.
 
 ```{r authors-ids, message = TRUE}
-la_ids <- clean_authors(la, include = c("accents", "ids"))
+la_ids <- author_clean(la, include = c("accents", "ids"))
 ```
 
 In this corpus 922 author identifiers are written in more than one way, and merging them rewrites
@@ -263,7 +263,7 @@ word order and spelling, are listed for decision when both keywords occur in at 
 
 ```{r keywords, message = TRUE}
 keyword_sheet <- tempfile(fileext = ".csv")
-la <- clean_keywords(la, decisions = keyword_sheet)
+la <- keyword_clean(la, decisions = keyword_sheet)
 keyword_pairs <- read.csv(keyword_sheet)
 head(keyword_pairs, 8)
 ```
@@ -275,7 +275,7 @@ punctuation carry no meaning in a keyword and can be merged as a rule. The keywo
 analytics` describes the search that retrieved the corpus, not the content of a paper, and is removed.
 
 ```{r keywords-include, message = TRUE}
-la_topics <- clean_keywords(la, include = c("plurals", "hyphens", "punctuation"),
+la_topics <- keyword_clean(la, include = c("plurals", "hyphens", "punctuation"),
                             remove = "learning analytics")
 ```
 
@@ -292,7 +292,7 @@ institution. Names that differ only in capitals and spacing are one institution,
 differ only by a leading "The" when both are written from one country.
 
 ```{r institutions, message = TRUE}
-la <- clean_institutions(la)
+la <- institution_clean(la)
 ```
 
 The corpus holds 6,016 institutions, identified in 9,640 of 9,766 papers. Eighty-two names were merged
@@ -300,7 +300,7 @@ with the same name without a leading "The", and 475 addresses named no instituti
 out show where the rules fail.
 
 ```{r institutions-list}
-addresses <- list_institutions(la)
+addresses <- institution_list(la)
 dropped <- subset(addresses, !kept)
 head(dropped, 6)
 ```
@@ -321,7 +321,7 @@ references cited by at least 20 papers.
 
 ```{r references, cache = TRUE, message = TRUE}
 reference_sheet <- tempfile(fileext = ".csv")
-la_references <- clean_references(la, decisions = reference_sheet, min_papers = 20)
+la_references <- reference_clean(la, decisions = reference_sheet, min_papers = 20)
 reference_pairs <- read.csv(reference_sheet)
 head(reference_pairs, 4)
 ```
@@ -333,7 +333,7 @@ all, and with or without its pages; the second differs only in an apostrophe. Th
 262 papers is proposed for all three.
 
 ```{r references-include, cache = TRUE, message = TRUE}
-la_references <- clean_references(la, include = c("doi", "title", "page"))
+la_references <- reference_clean(la, include = c("doi", "title", "page"))
 ```
 
 With the three kinds of evidence, the 283,957 spellings become 178,206 works: 100,500 pairs of
@@ -351,8 +351,8 @@ removed by the repeated Scopus identifier, the DOI and the abstract, never by a 
 The years are excluded first.
 
 ```{r clean-data, message = TRUE}
-la_years <- filter_years(la_raw, exclude = 2026:2027)
-la_clean <- clean_data(la_years)
+la_years <- data_filter(la_raw, exclude = 2026:2027)
+la_clean <- data_clean(la_years)
 ```
 
 The procedure starts from 9,776 papers of 2010 to 2025. Its rules for duplicates remove 44 records
@@ -367,11 +367,11 @@ corpus and then removes the records that repeat across them. Each record keeps t
 came from.
 
 ```{r stack-read, cache = TRUE, message = TRUE}
-la_bibtex <- read_data(bibtex_file)
+la_bibtex <- data_read(bibtex_file)
 ```
 
 ```{r stack, message = TRUE}
-both <- stack_sources(csv = la_raw, bibtex = la_bibtex)
+both <- data_merge(csv = la_raw, bibtex = la_bibtex)
 ```
 
 The BibTeX export holds 12,569 records from 2004 to 2027 and no cited references, no author
@@ -379,8 +379,8 @@ identifiers and no record of which author is at which address. The stacked corpu
 Of each group of duplicates, the record of the CSV export is kept, because it holds the references.
 
 ```{r stack-dedup, message = TRUE}
-joined <- remove_duplicates(both, prefer = "csv")
-joined_rules <- get_results(joined, "rules")
+joined <- data_deduplicate(both, prefer = "csv")
+joined_rules <- result_get(joined, "rules")
 joined_rules
 ```
 

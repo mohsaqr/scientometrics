@@ -243,7 +243,7 @@ test_that("Web of Science author lists before an address are dropped, semicolons
 })
 
 
-addressed <- as_tidy(data.frame(addresses = c(
+addressed <- data_tidy(data.frame(addresses = c(
   "Department of Physics, Queen's University, Kingston, Canada; Queen's University, Belfast, United Kingdom",
   "Department of Medicine, Springfield, United States; Associate Professor, Poland",
   "School of Computing, UNIVERSITY OF OULU, Oulu, Finland; university of  oulu, Oulu, Finland",
@@ -251,9 +251,9 @@ addressed <- as_tidy(data.frame(addresses = c(
   stringsAsFactors = FALSE))
 
 test_that("by default nothing is sent anywhere and only what names an institution is taken", {
-  expect_false(formals(clean_institutions)$openalex)
-  expect_false(formals(institutions_merge)$openalex)
-  expect_message(cleaned <- clean_institutions(addressed), "2 addresses name no institution")
+  expect_false(formals(institution_clean)$openalex)
+  expect_false(formals(institution_merge)$openalex)
+  expect_message(cleaned <- institution_clean(addressed), "2 addresses name no institution")
   # Hand-read: Queen's University once (two addresses, one name), nothing for the department and the
   # title, Oulu once whatever its capitals and spacing, the Escuela by its word with an accent, and
   # EPFL, which no word marks, by its first part as written.
@@ -264,15 +264,15 @@ test_that("by default nothing is sent anywhere and only what names an institutio
 })
 
 test_that("include = \"units\" keeps the parts the default leaves out", {
-  kept <- suppressMessages(clean_institutions(addressed, include = "units"))
+  kept <- suppressMessages(institution_clean(addressed, include = "units"))
   expect_identical(kept$institutions[2], "DEPARTMENT OF MEDICINE; ASSOCIATE PROFESSOR")
   expect_match(kept$institutions[4], "EPFL", fixed = TRUE)
-  expect_error(clean_institutions(addressed, include = "everything"), class = "scientometrics_bad_input")
-  expect_error(clean_institutions(addressed, openalex = TRUE), class = "scientometrics_bad_input")
+  expect_error(institution_clean(addressed, include = "everything"), class = "scientometrics_bad_input")
+  expect_error(institution_clean(addressed, openalex = TRUE), class = "scientometrics_bad_input")
 })
 
-test_that("list_institutions() records what each address became and why", {
-  table <- list_institutions(addressed)
+test_that("institution_list() records what each address became and why", {
+  table <- institution_list(addressed)
   expect_identical(names(table), c("address", "institution", "rule", "kept", "reason", "papers", "country",
                                    "several_countries"))
   expect_equal(nrow(table), 8L)
@@ -283,7 +283,7 @@ test_that("list_institutions() records what each address became and why", {
   expect_true(row("EPFL")$kept)
   expect_identical(row("EPFL")$rule, "first part")
   # A name that begins like a unit but names a university is a university.
-  lab <- list_institutions(as_tidy(data.frame(addresses = "LAB University of Applied Sciences, Lahti, Finland")))
+  lab <- institution_list(data_tidy(data.frame(addresses = "LAB University of Applied Sciences, Lahti, Finland")))
   expect_true(lab$kept)
   expect_identical(row("Escuela")$rule, "university")
   expect_true(row("Escuela")$kept)
@@ -293,17 +293,17 @@ test_that("list_institutions() records what each address became and why", {
   expect_true(all(queens$several_countries))
   expect_identical(sort(queens$country), c("Canada", "United Kingdom"))
   expect_false(any(table$several_countries[table$institution %in% "UNIVERSITY OF OULU"]))
-  expect_error(list_institutions(data.frame(year = 2020)), class = "scientometrics_bad_input")
+  expect_error(institution_list(data.frame(year = 2020)), class = "scientometrics_bad_input")
 })
 
 
 test_that("a name with and without a leading The is one name when both are written from the same country", {
-  articled <- as_tidy(data.frame(addresses = c(
+  articled <- data_tidy(data.frame(addresses = c(
     "University of Oulu, Oulu, Finland", "University of Oulu, Oulu, Finland", "The University of Oulu, Oulu, Finland",
     "The Open University, Milton Keynes, United Kingdom",
     "The British University, Dubai, United Arab Emirates", "British University, Hanoi, Viet Nam"),
     stringsAsFactors = FALSE))
-  expect_message(cleaned <- clean_institutions(articled), "1 names differ from another only by a leading \"The\"")
+  expect_message(cleaned <- institution_clean(articled), "1 names differ from another only by a leading \"The\"")
   # Oulu is written without the article in most papers: that form is kept for all three.
   expect_identical(cleaned$institutions[1:3], rep("UNIVERSITY OF OULU", 3L))
   # The Open University is never written without its article here: it keeps it.
@@ -311,21 +311,21 @@ test_that("a name with and without a leading The is one name when both are writt
   # Alike but for the article, and in two countries: two institutions, left as two names.
   expect_identical(cleaned$institutions[5:6], c("THE BRITISH UNIVERSITY", "BRITISH UNIVERSITY"))
   # The form in more papers wins, whichever carries the article.
-  more <- as_tidy(data.frame(addresses = c("The University of Sydney, Sydney, Australia",
+  more <- data_tidy(data.frame(addresses = c("The University of Sydney, Sydney, Australia",
                                              "The University of Sydney, NSW, Australia",
                                              "University of Sydney, Sydney, Australia"), stringsAsFactors = FALSE))
-  expect_identical(suppressMessages(clean_institutions(more))$institutions, rep("THE UNIVERSITY OF SYDNEY", 3L))
+  expect_identical(suppressMessages(institution_clean(more))$institutions, rep("THE UNIVERSITY OF SYDNEY", 3L))
   # The pass belongs to institutions: the keyword cleaner does not drop an article.
-  keywords <- as_tidy(data.frame(DE = c("The Matrix;Matrix", "Matrix"), PY = c(2020, 2021)))
-  expect_identical(suppressMessages(clean_keywords(keywords))$keywords, c("THE MATRIX; MATRIX", "MATRIX"))
+  keywords <- data_tidy(data.frame(DE = c("The Matrix;Matrix", "Matrix"), PY = c(2020, 2021)))
+  expect_identical(suppressMessages(keyword_clean(keywords))$keywords, c("THE MATRIX; MATRIX", "MATRIX"))
 })
 
-test_that("list_institutions() counts by hand and does not depend on the order of the papers", {
-  queens <- as_tidy(data.frame(addresses = c(
+test_that("institution_list() counts by hand and does not depend on the order of the papers", {
+  queens <- data_tidy(data.frame(addresses = c(
     "Department of Physics, Queen's University, Kingston, Canada; Queen's University, Belfast, United Kingdom",
     "Department of Medicine, Springfield, United States",
     "Queen's University, Belfast, United Kingdom", NA), stringsAsFactors = FALSE))
-  table <- list_institutions(queens)
+  table <- institution_list(queens)
   # Hand-read: three distinct addresses; the Belfast one in papers 1 and 3, the others in one paper each.
   expect_identical(table$address[1], "Queen's University, Belfast, United Kingdom")
   expect_equal(table$papers, c(2, 1, 1))
@@ -333,25 +333,25 @@ test_that("list_institutions() counts by hand and does not depend on the order o
   expect_identical(table$reason, c(NA, "a unit or a title", NA))
   # Invariants: the papers add to the four (paper, address) pairs, and the order of the papers changes nothing.
   expect_equal(sum(table$papers), 4)
-  expect_identical(list_institutions(queens[4:1, ]), table)
-  expect_error(list_institutions(queens, sep = ""), class = "scientometrics_bad_input")
+  expect_identical(institution_list(queens[4:1, ]), table)
+  expect_error(institution_list(queens, sep = ""), class = "scientometrics_bad_input")
 })
 
-test_that("institutions_merge() applies a sheet of the earlier format to tidy data", {
-  turku <- as_tidy(data.frame(
+test_that("institution_merge() applies a sheet of the earlier format to tidy data", {
+  turku <- data_tidy(data.frame(
     addresses = c("UNIVERSITY OF TURKU, FINLAND", "TURKU UNIVERSITY, FINLAND", "UNIVERSITY OF OULU, FINLAND"),
     year = 2020:2022, stringsAsFactors = FALSE))
   checked <- data.frame(name = "UNIVERSITY OF TURKU", institution = "TURKU UNIVERSITY",
                         institution_backup = "TURKU UNIVERSITY", status = "needs_revision", merge = "yes")
-  expect_message(merged <- institutions_merge(turku, decisions = checked), "1 merge\\(s\\) applied, 0 confirmed")
-  # Hand-read: yes moves TURKU UNIVERSITY to its name; no leaves the names as clean_institutions() reads them.
+  expect_message(merged <- institution_merge(turku, decisions = checked), "1 merge\\(s\\) applied, 0 confirmed")
+  # Hand-read: yes moves TURKU UNIVERSITY to its name; no leaves the names as institution_clean() reads them.
   expect_identical(merged$institutions, c("UNIVERSITY OF TURKU", "UNIVERSITY OF TURKU", "UNIVERSITY OF OULU"))
-  kept <- suppressMessages(institutions_merge(turku, decisions = transform(checked, merge = "no")))
-  expect_identical(kept$institutions, suppressMessages(clean_institutions(turku))$institutions)
+  kept <- suppressMessages(institution_merge(turku, decisions = transform(checked, merge = "no")))
+  expect_identical(kept$institutions, suppressMessages(institution_clean(turku))$institutions)
   # Invariant: the papers in another order get the same institutions.
-  expect_identical(suppressMessages(institutions_merge(turku[3:1, ], decisions = checked))$institutions,
+  expect_identical(suppressMessages(institution_merge(turku[3:1, ], decisions = checked))$institutions,
                    rev(merged$institutions))
-  expect_error(institutions_merge(turku, decisions = checked["name"]), class = "scientometrics_bad_input")
-  expect_error(institutions_merge(turku, decisions = transform(checked, merge = "perhaps")),
+  expect_error(institution_merge(turku, decisions = checked["name"]), class = "scientometrics_bad_input")
+  expect_error(institution_merge(turku, decisions = transform(checked, merge = "perhaps")),
                class = "scientometrics_bad_input")
 })

@@ -1,4 +1,4 @@
-# keyword_status(): the indicators of the keyword literature, by year and by keyword.
+# vocabulary_trends(): the indicators of the keyword literature, by year and by keyword.
 # Definitions and sources: research_notes/Keyword indicators/.
 
 quiet <- function(expr) suppressMessages(expr)
@@ -132,11 +132,11 @@ test_that("the survival of the keywords: by hand", {
 
 # ---- the verb -------------------------------------------------------------------------
 
-test_that("keyword_status() gives the field by year, the keywords one by one and their survival", {
-  status <- quiet(keyword_status(status_papers(), n = 8, top = 3))
+test_that("vocabulary_trends() gives the field by year, the keywords one by one and their survival", {
+  status <- quiet(vocabulary_trends(status_papers(), n = 8, top = 3))
   expect_s3_class(status, "scientometrics_result")
   expect_named(status, c("status", "years", "shares", "keywords", "survival"))
-  field <- get_results(status, "status")
+  field <- result_get(status, "status")
   expected <- c("keywords", "keywords_per_paper", "papers_with_keywords", "type_token_ratio", "rarefied_keywords",
                 "single_use_keywords", "zipf_exponent", "top_turnover", "gini", "repeat_rate", "consensus",
                 "keyword_diversity", "keyword_diversity_2", "new_keywords", "keywords_not_used_the_year_before",
@@ -145,7 +145,7 @@ test_that("keyword_status() gives the field by year, the keywords one by one and
   expect_identical(utils::head(field$indicator, length(expected)), expected)
   expect_false(any(is.na(field$source) | !nzchar(field$source)))
   expect_true(all(field$trend %in% c("rising", "falling", "no trend shown")))
-  years <- get_results(status, "years")
+  years <- result_get(status, "years")
   expect_identical(anyDuplicated(years[c("indicator", "year")]), 0L)
   of <- \(name) years$value[years$indicator == name]
   # Nothing comes before the first year of the data.
@@ -157,7 +157,7 @@ test_that("keyword_status() gives the field by year, the keywords one by one and
   expect_true(all(of("rapid_discovery")[-1L] >= 0 & of("rapid_discovery")[-1L] <= 1))
   # Every paper has keywords.
   expect_equal(of("papers_with_keywords"), rep(100, 12))
-  keywords <- get_results(status, "keywords")
+  keywords <- result_get(status, "keywords")
   expect_identical(nrow(keywords), 8L)
   rise <- subset(keywords, keyword == "Rise")
   # Used by 1, 2, ... 12 of the 16 papers of a year: 6.25 points a year, in every pair of years.
@@ -169,15 +169,15 @@ test_that("keyword_status() gives the field by year, the keywords one by one and
   # 12 of 48 papers, more than the 15% the rule allows.
   expect_true(rise$emergence_score > 1.77)
   expect_false(rise$emergent)
-  survival <- get_results(status, "survival")
+  survival <- result_get(status, "survival")
   expect_identical(survival$years, 1:10)
   expect_false(is.unsorted(rev(survival$percent_in_use)))
 })
 
-test_that("keyword_status() agrees with field_status() and trends() where they measure the same", {
+test_that("vocabulary_trends() agrees with field_trends() and .trends() where they measure the same", {
   papers <- status_papers()
-  years <- get_results(quiet(keyword_status(papers, n = 8)), "years")
-  theirs <- get_results(quiet(field_status(papers)), "years")
+  years <- result_get(quiet(vocabulary_trends(papers, n = 8)), "years")
+  theirs <- result_get(quiet(field_trends(papers)), "years")
   same <- \(name) expect_equal(years$value[years$indicator == name], theirs$value[theirs$indicator == name])
   same("keywords")
   same("keywords_per_paper")
@@ -188,50 +188,50 @@ test_that("keyword_status() agrees with field_status() and trends() where they m
   expect_equal(years$value[years$indicator == "keywords_not_used_the_year_before"],
                theirs$value[theirs$indicator == "new_keywords"])
   expect_equal(years$value[years$indicator == "consensus"], 1 - theirs$value[theirs$indicator == "keyword_evenness"])
-  keywords <- get_results(quiet(keyword_status(papers, n = 8)), "keywords")
-  tests <- get_results(trends(papers, "keywords", n = 8), "tests")
+  keywords <- result_get(quiet(vocabulary_trends(papers, n = 8)), "keywords")
+  tests <- result_get(.trends(papers, "keywords", n = 8), "tests")
   expect_equal(keywords$slope[match(tolower(tests$name), tolower(keywords$keyword))], tests$slope)
   expect_equal(keywords$p_value[match(tolower(tests$name), tolower(keywords$keyword))], tests$p_value)
 })
 
-test_that("keyword_status() does not depend on the order of the papers, capitals or spaces", {
+test_that("vocabulary_trends() does not depend on the order of the papers, capitals or spaces", {
   papers <- status_papers()
-  straight <- quiet(keyword_status(papers, n = 8))
+  straight <- quiet(vocabulary_trends(papers, n = 8))
   set.seed(3)
-  turned <- quiet(keyword_status(papers[sample(nrow(papers)), ], n = 8))
-  expect_equal(get_results(turned, "status"), get_results(straight, "status"))
-  expect_equal(get_results(turned, "survival"), get_results(straight, "survival"))
-  loud <- quiet(keyword_status(transform(papers, keywords = gsub(";", " ;  ", toupper(keywords), fixed = TRUE)), n = 8))
-  expect_equal(get_results(loud, "years")$value, get_results(straight, "years")$value)
+  turned <- quiet(vocabulary_trends(papers[sample(nrow(papers)), ], n = 8))
+  expect_equal(result_get(turned, "status"), result_get(straight, "status"))
+  expect_equal(result_get(turned, "survival"), result_get(straight, "survival"))
+  loud <- quiet(vocabulary_trends(transform(papers, keywords = gsub(";", " ;  ", toupper(keywords), fixed = TRUE)), n = 8))
+  expect_equal(result_get(loud, "years")$value, result_get(straight, "years")$value)
 })
 
 test_that("a later span keeps the earlier years as the history of the keywords", {
   papers <- status_papers()
-  whole <- get_results(quiet(keyword_status(papers, n = 8)), "years")
-  later <- get_results(quiet(keyword_status(papers, n = 8, span = c(2014, 2021), sample_papers = 16)), "years")
+  whole <- result_get(quiet(vocabulary_trends(papers, n = 8)), "years")
+  later <- result_get(quiet(vocabulary_trends(papers, n = 8, span = c(2014, 2021), sample_papers = 16)), "years")
   of <- \(table, name) table$value[table$indicator == name & table$year >= 2014]
   expect_equal(of(later, "new_keywords"), of(whole, "new_keywords"))
   expect_equal(of(later, "new_pairs"), of(whole, "new_pairs"))
   expect_equal(of(later, "keyword_stability"), of(whole, "keyword_stability"))
   # Fewer than ten years: no emergence score.
-  expect_true(all(is.na(get_results(quiet(keyword_status(papers, n = 8, span = c(2014, 2021))), "keywords")$emergent)))
+  expect_true(all(is.na(result_get(quiet(vocabulary_trends(papers, n = 8, span = c(2014, 2021))), "keywords")$emergent)))
 })
 
-test_that("keyword_status() refuses what it cannot do", {
+test_that("vocabulary_trends() refuses what it cannot do", {
   papers <- status_papers()
-  expect_error(keyword_status(subset(papers, select = -keywords)), class = "scientometrics_bad_input")
-  expect_error(keyword_status(subset(papers, select = -year)), class = "scientometrics_bad_input")
-  expect_error(keyword_status(subset(papers, year <= 2012)), class = "scientometrics_bad_input")
-  expect_error(keyword_status(transform(papers, keywords = NA_character_)), class = "scientometrics_bad_input")
-  expect_error(keyword_status(papers, n = 0), class = "scientometrics_bad_input")
-  expect_error(keyword_status(papers, s = 1), class = "scientometrics_bad_input")
-  expect_error(keyword_status(papers, gamma = -1), class = "scientometrics_bad_input")
-  expect_error(keyword_status(papers, conf_level = 2), class = "scientometrics_bad_input")
-  expect_error(keyword_status(papers, adjust = "mine"), class = "scientometrics_bad_input")
+  expect_error(vocabulary_trends(subset(papers, select = -keywords)), class = "scientometrics_bad_input")
+  expect_error(vocabulary_trends(subset(papers, select = -year)), class = "scientometrics_bad_input")
+  expect_error(vocabulary_trends(subset(papers, year <= 2012)), class = "scientometrics_bad_input")
+  expect_error(vocabulary_trends(transform(papers, keywords = NA_character_)), class = "scientometrics_bad_input")
+  expect_error(vocabulary_trends(papers, n = 0), class = "scientometrics_bad_input")
+  expect_error(vocabulary_trends(papers, s = 1), class = "scientometrics_bad_input")
+  expect_error(vocabulary_trends(papers, gamma = -1), class = "scientometrics_bad_input")
+  expect_error(vocabulary_trends(papers, conf_level = 2), class = "scientometrics_bad_input")
+  expect_error(vocabulary_trends(papers, adjust = "mine"), class = "scientometrics_bad_input")
 })
 
 test_that("the result prints in words, in a document and as a figure", {
-  status <- quiet(keyword_status(status_papers(), n = 8))
+  status <- quiet(vocabulary_trends(status_papers(), n = 8))
   shown <- capture.output(print(status))
   expect_match(shown[1L], "^Keyword status, 2010 to 2021: [0-9]+ indicators over 12 years")
   expect_true(any(grepl("Consensus (1 - entropy over its largest value)", shown, fixed = TRUE)))
@@ -250,14 +250,14 @@ test_that("the result prints in words, in a document and as a figure", {
 
 # ---- added: the verb on eight papers by hand, an error path and an invariant ----------
 
-test_that("keyword_status() on eight papers: the values counted by hand", {
+test_that("vocabulary_trends() on eight papers: the values counted by hand", {
   # 2018: a b, a c. 2019: a b, b d. 2020: a d, d e. 2021: a d e, and a paper without keywords.
   papers <- data.frame(
     year = c(2018, 2018, 2019, 2019, 2020, 2020, 2021, 2021),
     keywords = c("a; b", "a; c", "a; b", "b; d", "a; d", "d; e", "a; d; e", NA)
   )
-  found <- quiet(keyword_status(papers, n = 5, top = 2))
-  years <- get_results(found, "years")
+  found <- quiet(vocabulary_trends(papers, n = 5, top = 2))
+  years <- result_get(found, "years")
   of <- \(name) subset(years, indicator == name)$value
   expect_equal(of("keywords"), c(3, 3, 3, 3))
   expect_equal(of("papers_with_keywords"), c(100, 100, 100, 50))
@@ -287,35 +287,35 @@ test_that("keyword_status() on eight papers: the values counted by hand", {
   expect_equal(of("new_pairs"), c(NA, 50, 100, 100 / 3))
   expect_equal(of("pairs"), c(2, 2, 2, 3))
   expect_equal(of("density"), c(2 / 3, 2 / 3, 2 / 3, 1))
-  keywords <- get_results(found, "keywords")
+  keywords <- result_get(found, "keywords")
   # e: 0, 0, 1 of 2 and 1 of 1 papers with keywords; the last year against the three before.
   e <- subset(keywords, keyword == "e")
   expect_equal(e$z_score, (100 - mean(c(0, 0, 50))) / stats::sd(c(0, 0, 50)))
   expect_equal(c(e$papers, e$first_used), c(2, 2020))
   # d enters in 2019 and e in 2020; both are still used in 2021, the last year: no exit.
-  survival <- get_results(found, "survival")
+  survival <- result_get(found, "survival")
   expect_equal(survival$keywords_at_risk[1:3], c(2, 2, 1))
   expect_equal(survival$percent_in_use[1:3], c(100, 100, 100))
 })
 
-test_that("keyword_status() refuses a bad `top`, `survival_years`, `sample_papers` or `sep` by class", {
+test_that("vocabulary_trends() refuses a bad `top`, `survival_years`, `sample_papers` or `sep` by class", {
   papers <- status_papers()
-  expect_error(keyword_status(papers, top = 0), class = "scientometrics_bad_input")
-  expect_error(keyword_status(papers, survival_years = 0), class = "scientometrics_bad_input")
-  expect_error(keyword_status(papers, sample_papers = 0), class = "scientometrics_bad_input")
-  expect_error(keyword_status(papers, min_papers = 0), class = "scientometrics_bad_input")
-  expect_error(keyword_status(papers, sep = ""), class = "scientometrics_bad_input")
-  expect_error(keyword_status(papers, s = Inf), class = "scientometrics_bad_input")
+  expect_error(vocabulary_trends(papers, top = 0), class = "scientometrics_bad_input")
+  expect_error(vocabulary_trends(papers, survival_years = 0), class = "scientometrics_bad_input")
+  expect_error(vocabulary_trends(papers, sample_papers = 0), class = "scientometrics_bad_input")
+  expect_error(vocabulary_trends(papers, min_papers = 0), class = "scientometrics_bad_input")
+  expect_error(vocabulary_trends(papers, sep = ""), class = "scientometrics_bad_input")
+  expect_error(vocabulary_trends(papers, s = Inf), class = "scientometrics_bad_input")
 })
 
 test_that("shifting every year by the same number changes no indicator and no test", {
   papers <- status_papers()
-  straight <- quiet(keyword_status(papers, n = 8))
-  moved <- quiet(keyword_status(transform(papers, year = year + 100), n = 8))
+  straight <- quiet(vocabulary_trends(papers, n = 8))
+  moved <- quiet(vocabulary_trends(transform(papers, year = year + 100), n = 8))
   tested <- c("indicator", "years", "first", "last", "slope", "tau", "p_value", "serial_p", "trend")
-  expect_equal(get_results(moved, "status")[tested], get_results(straight, "status")[tested])
-  expect_equal(get_results(moved, "years")$value, get_results(straight, "years")$value)
-  expect_equal(get_results(moved, "survival"), get_results(straight, "survival"))
+  expect_equal(result_get(moved, "status")[tested], result_get(straight, "status")[tested])
+  expect_equal(result_get(moved, "years")$value, result_get(straight, "years")$value)
+  expect_equal(result_get(moved, "survival"), result_get(straight, "survival"))
   shifted <- c("keyword", "papers", "slope", "p_value", "z_score", "emergence_score", "emergent")
-  expect_equal(get_results(moved, "keywords")[shifted], get_results(straight, "keywords")[shifted])
+  expect_equal(result_get(moved, "keywords")[shifted], result_get(straight, "keywords")[shifted])
 })

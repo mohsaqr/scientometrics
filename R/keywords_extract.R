@@ -163,10 +163,10 @@
 
 #' Read keywords out of the abstracts
 #'
-#' `extract_keywords()` reads keywords out of a text column, the abstracts by
+#' `keyword_extract()` reads keywords out of a text column, the abstracts by
 #' default, and writes them to a new column beside the authors' own. The
-#' result is a keyword column like any other: [frequencies()], [trends()],
-#' [clean_keywords()] and [network_of()] work on it, and it gives keywords to
+#' result is a keyword column like any other: [keyword_descriptives()], [keyword_trends()],
+#' [keyword_clean()] and [network_of()] work on it, and it gives keywords to
 #' the papers whose authors gave none. It needs no language model and no
 #' other package.
 #'
@@ -204,7 +204,7 @@
 #' in a text is one keyword of it. Among phrases of equal score the first
 #' written comes first.
 #'
-#' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
+#' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
 #'   data frame, one row per paper.
 #' @param method `"rake"` (the default), `"tfidf"`, `"textrank"` or
 #'   `"ngrams"`.
@@ -264,27 +264,27 @@
 #' 11-21. \doi{10.1108/eb026526}
 #'
 #' @examples
-#' papers <- as_tidy(data.frame(
+#' papers <- data_tidy(data.frame(
 #'   abstract = c("Learning analytics supports feedback in online learning.",
 #'                "We study feedback and learning analytics in higher education.",
 #'                "Online learning in higher education needs timely feedback.",
 #'                NA),
 #'   year = 2021:2024
 #' ))
-#' extract_keywords(papers)
+#' keyword_extract(papers)
 #' # "analytics" is in two of the three texts: log(3 / 2) = 0.41.
-#' extract_keywords(papers, method = "tfidf", ngrams = 1, scores = TRUE)
-#' extract_keywords(papers, method = "ngrams", ngrams = 2, scores = TRUE)
-#' @seealso [clean_keywords()] to clean the column; [frequencies()] and
-#'   [trends()] to count it.
+#' keyword_extract(papers, method = "tfidf", ngrams = 1, scores = TRUE)
+#' keyword_extract(papers, method = "ngrams", ngrams = 2, scores = TRUE)
+#' @seealso [keyword_clean()] to clean the column; [keyword_descriptives()] and
+#'   [keyword_trends()] to count it.
 #' @export
-extract_keywords <- function(data, method = c("rake", "tfidf", "textrank", "ngrams"), n = 5, ngrams = 3, min_papers = 2,
+keyword_extract <- function(data, method = c("rake", "tfidf", "textrank", "ngrams"), n = 5, ngrams = 3, min_papers = 2,
                              column = "abstract", to = NULL, stop_words = NULL, boilerplate = FALSE, window = 2,
                              scores = FALSE) {
   method <- match.arg(method)
   # Every n-gram is every one: it is cut to the first `n` only when `n` is asked for.
   if (method == "ngrams" && missing(n)) n <- Inf
-  papers <- as_tidy(data)
+  papers <- data_tidy(data)
   .bb_one_string(column, "column")
   if (!column %in% names(papers)) column <- .bb_tidy_names(column)
   .bb_needs(papers, column)

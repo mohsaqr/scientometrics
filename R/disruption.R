@@ -24,7 +24,7 @@
 # The citation graph the index is counted on, from the papers of the data and the references they hold:
 # `paper_edges` (`citing`, `cited`: rows of the data) and `work_edges` (`paper`, `code`: a work outside the
 # data, numbered 1 to `works`). A reference is one of three things:
-#   - a citation of a paper of the data: matched to it by match_references(), or written in another spelling of
+#   - a citation of a paper of the data: matched to it by reference_match(), or written in another spelling of
 #     a work (the same key, `identity`) that is matched to that paper and to no other, so that which spelling a
 #     paper wrote first cannot change its graph (a spelling stating a DOI other than the paper's excepted);
 #   - a reference of a paper to itself (a data error): matched to the paper that holds it, or another spelling
@@ -94,7 +94,7 @@
   ifelse(total > 0, (n_i - n_j) / pmax(total, 1), NA_real_)
 }
 
-# The columns disruption_index() reads, refused under the names the user knows (`references`, `year`), before
+# The columns citation_disruption() reads, refused under the names the user knows (`references`, `year`), before
 # any matching starts.
 .dr_check_data <- function(data, sep) {
   absent <- setdiff(c("CR", "PY"), names(data))
@@ -112,7 +112,7 @@
 #' Measure whether later papers cite a paper in place of the works it cites
 #'
 #' @description
-#' `disruption_index()` gives each paper of a corpus a disruption score from
+#' `citation_disruption()` gives each paper of a corpus a disruption score from
 #' -1 to 1. It asks whether the papers that later cite a paper cite it in
 #' place of the works it cites (the paper disrupted them: near 1) or
 #' together with them (it consolidated them: near -1). The citers, the paper
@@ -165,12 +165,12 @@
 #' (below).
 #'
 #' The citation graph is that of Funk and Owen-Smith: a reference that
-#' [match_references()] matches to one paper of the data (`by`) is a
+#' [reference_match()] matches to one paper of the data (`by`) is a
 #' citation of that paper, whether the paper is the focal paper or one of
 #' its references. A reference matching several papers equally well names
 #' one of them, not all: it is read as a work outside the data. Any other
 #' reference is a citation of a work outside the data, known by its key
-#' ([reference_table()], `identity`). A reference in another spelling of a
+#' ([reference_extract()], `identity`). A reference in another spelling of a
 #' work that is matched to one paper (the same key) is a citation of that
 #' paper too, so the graph does not depend on which spelling a paper wrote
 #' first; a spelling that states a DOI other than the paper's stays a work
@@ -189,7 +189,7 @@
 #'   et al. (2026) show that such papers produce most of the values of 1.
 #'   Its `citations` are still counted.
 #' * A paper's reference to itself (a data error: a reference that
-#'   [match_references()] matches to the paper that holds it, in any
+#'   [reference_match()] matches to the paper that holds it, in any
 #'   spelling, written by that paper alone or by others too) is not one of
 #'   its references. Kept, it would make every citer of the paper cite one
 #'   of its references, and the paper a consolidator.
@@ -214,7 +214,7 @@
 #'   last year of the corpus or holds such a year: fewer citers can be seen.
 #'   The figure leaves such years out.
 #'
-#' @inheritParams match_references
+#' @inheritParams reference_match
 #' @param window How many years after a paper its citers are counted: one
 #'   whole number, 1 or more. Default 5 (CD5, as Park et al., 2023). A
 #'   longer window sees more citers and leaves fewer recent papers with a
@@ -229,17 +229,19 @@
 #'   to be given a disruption: one whole number, 1 or more. Default 1.
 #' @param identity How a cited work outside the data is known: `"work"`
 #'   (default), a key of its first author, year and first page, or
-#'   `"text"`, the whole reference; see [reference_table()].
+#'   `"text"`, the whole reference; see [reference_extract()].
 #' @param cores How many processes read the references and count the papers:
 #'   one whole number. Default 1. The result does not depend on it.
 #' @param shared_variant Which DIl `disruption_shared` is: `"threshold"`
 #'   (default), the threshold applied to every term, or `"crossdi"`, the
 #'   CrossDI formula. See Details.
 #'
+#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
+#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
 #' @return A `scientometrics_result` with two tables, each read with
-#'   [get_results()]:
+#'   [result_get()]:
 #'
-#'   * `get_results(x, "disruption")` (the main table): one row per paper
+#'   * `result_get(x, "disruption")` (the main table): one row per paper
 #'     with a year, in the order of the data. `paper` (its identifier, see
 #'     `id`), `year`, `references` (the distinct works it cites, a reference
 #'     to itself left out), `citations` (the papers of the corpus citing it
@@ -253,7 +255,7 @@
 #'     the window is in the data and holds papers with references). The three
 #'     scores are `NA` under the floors `min_references` and `min_citations`
 #'     and when their own denominator is 0.
-#'   * `get_results(x, "years")`: one row per year with papers. `year`,
+#'   * `result_get(x, "years")`: one row per year with papers. `year`,
 #'     `papers`, `with_references` (of them, papers holding references),
 #'     `scored` (papers with a `disruption`), `mean_disruption` and
 #'     `median_disruption` (of the scored papers), `percent_disruptive` and
@@ -273,8 +275,8 @@
 #'   work; or when the identifiers of the papers are missing or repeated.
 #'
 #' @section Known limits:
-#' The graph inherits the limits of [match_references()] and of the reading
-#' of references ([cited_references()], "Known limits"): a reference matching
+#' The graph inherits the limits of [reference_match()] and of the reading
+#' of references ([reference_ranking()], "Known limits"): a reference matching
 #' two papers with one title (`Smith J., Attention, J X, 1, (2001)` for two
 #' papers titled `Attention`) is read as a work outside the data, so neither
 #' paper is cited by it; a reference glued by the database to the one before
@@ -328,17 +330,17 @@
 #'   year = c(2000, 2001, 2002, 2003, 2004),
 #'   references = c(a_ref, f_ref, f_ref, paste(f_ref, a_ref, sep = "; "), a_ref)
 #' )
-#' result <- disruption_index(papers, shared = 1)
-#' get_results(result, "disruption")
-#' get_results(result, "years")
-#' @seealso [novelty_index()] for unusual combinations of cited sources;
-#'   [match_references()] and [reference_table()] for the citation graph.
+#' result <- citation_disruption(papers, shared = 1)
+#' result_get(result, "disruption")
+#' result_get(result, "years")
+#' @seealso [paper_novelty()] for unusual combinations of cited sources;
+#'   [reference_match()] and [reference_extract()] for the citation graph.
 #' @section Status:
 #' **Experimental.** Under review: its arguments, columns and results may
 #'   change without notice. Do not rely on it in published work yet.
 #'
 #' @export
-disruption_index <- function(data, window = 5, shared = 5, min_citations = 1, by = c("doi", "title"),
+citation_disruption <- function(data, window = 5, shared = 5, min_citations = 1, by = c("doi", "title"),
                              identity = c("work", "text"), id = NULL, sep = ";", span = NULL, cores = 1,
                              min_references = 1, shared_variant = c("threshold", "crossdi")) {
   # Every argument is checked before the data is read, each refusal classed.

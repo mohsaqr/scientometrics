@@ -13,11 +13,12 @@ author_positions(
   gender = NULL,
   sep = ";",
   span = NULL,
-  remove = NULL
+  remove = NULL,
+  plot = FALSE
 )
 }
 \arguments{
-\item{data}{A bibliography (\code{\link[=as_tidy]{as_tidy()}}, \code{\link[=read_data]{read_data()}}) or a bibliometrix
+\item{data}{A bibliography (\code{\link[=data_tidy]{data_tidy()}}, \code{\link[=data_read]{data_read()}}) or a bibliometrix
 data frame, one row per paper, with authors (\code{AU}) in the order of the
 byline. A year (\code{PY}) is needed only with \code{span}, and a \code{gender} column
 only with \code{gender}.}
@@ -39,7 +40,7 @@ place. Default \code{c(1, 0.8, 0.6, 0.4)}.}
 men alone. \code{"compared"}: the table of all, with a column \code{gender} and a
 further table \code{gender} that sets women, men and the authors left
 unassigned side by side. The genders are read from the \code{gender} column
-that \code{\link[=infer_gender]{infer_gender()}} adds. Default \code{NULL}: gender is not looked at.}
+that \code{\link[=gender_infer]{gender_infer()}} adds. Default \code{NULL}: gender is not looked at.}
 
 \item{sep}{The separator between the values of one cell. Default \code{";"}.}
 
@@ -49,26 +50,28 @@ that \code{\link[=infer_gender]{infer_gender()}} adds. Default \code{NULL}: gend
 out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
 
-\item{remove}{Values left out of the count: the search terms of the study
-(\verb{learning analytics} in a study of learning analytics) or words too
-general to say anything. A character vector, or a data frame or file
-whose first column holds them. Only a whole value is left out, never
-part of one; capitals and spacing are overlooked. The data is not
-changed, and a message counts what was left out and names the values not
-found. Default \code{NULL}: nothing.}
+\item{remove}{Values left out of the entries described (needs \code{what}): the
+search terms of the study or words too general to say anything. A
+character vector, or a data frame or file whose first column holds them.
+Only a whole value is left out, never part of one; capitals and spacing
+are overlooked. The data is not changed, and a message counts what was
+left out. Default \code{NULL}: nothing.}
+
+\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
+figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
 }
 \value{
 A \code{scientometrics_result} of kind \code{"positions"}, a list of data
 frames.
 
-\code{get_results(x, "positions")}, one row per author, at most \code{n}: \code{author},
+\code{result_get(x, "positions")}, one row per author, at most \code{n}: \code{author},
 \code{papers}, \code{credit} (under \code{counting}), \code{sole}, \code{first}, \code{last},
 \code{middle}, \code{multi_authored} (papers with two authors or more),
 \code{percent_first}, \code{percent_last} and \code{percent_middle} (of
 \code{multi_authored}; \code{NA} without any), \code{lead}, and with
 \code{gender = "compared"} the author's \code{gender}.
 
-With \code{gender = "compared"}, \code{get_results(x, "gender")}, one row per
+With \code{gender = "compared"}, \code{result_get(x, "gender")}, one row per
 gender over all its authors, not the first \code{n}: \code{gender}, \code{authors},
 \code{papers}, \code{papers_per_author}, \code{median_papers}, \code{credit_per_author},
 \code{percent_sole} (of its authorships), \code{percent_first}, \code{percent_last},
@@ -97,7 +100,7 @@ author who is the first or the only author of at least one paper
 (Milojevic, Radicchi & Walsh, 2018); their further rule for bylines in
 alphabetical order needs the corresponding author, which the data does
 not hold, and is not applied. In a field that lists authors
-alphabetically the place says nothing: see \code{\link[=author_order]{author_order()}} first.
+alphabetically the place says nothing: see \code{\link[=authorship_order]{authorship_order()}} first.
 
 \code{counting} sets the credit an author takes for a paper of \code{n} authors, in
 which the author holds place \code{i}. Every method but \code{"full"} gives the
@@ -172,6 +175,6 @@ indicators. \emph{Journal of Informetrics, 10}(2), 365-391.
 \doi{10.1016/j.joi.2016.02.007}
 }
 \seealso{
-\code{\link[=author_order]{author_order()}} to check the bylines for alphabetical order
-first; \code{\link[=author_status]{author_status()}}, \code{\link[=dominance_factor]{dominance_factor()}}, \code{\link[=hindex]{hindex()}}.
+\code{\link[=authorship_order]{authorship_order()}} to check the bylines for alphabetical order
+first; \code{\link[=authorship_trends]{authorship_trends()}}, \code{\link[=author_dominance]{author_dominance()}}, \code{\link[=author_hindex]{author_hindex()}}.
 }

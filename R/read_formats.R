@@ -1,4 +1,4 @@
-# ---- the exports read_data() reads, how each is told apart, and what is shared ------
+# ---- the exports data_read() reads, how each is told apart, and what is shared ------
 #
 # Every reader copies: each record and each field of the export is kept, under a
 # tidy name, as the export writes it. What a reader works out (the full names in
@@ -47,33 +47,33 @@
 #' List the bibliographic exports that can be read
 #'
 #' @description
-#' `read_formats()` lists every database and export format that
-#' [read_data()] reads, the name its `format` argument takes for it, and
+#' `data_formats()` lists every database and export format that
+#' [data_read()] reads, the name its `format` argument takes for it, and
 #' what the export holds of the cited references. It answers two questions
 #' before a search is exported: which export to choose, and whether the
 #' reference verbs will have references to work on.
-#' `read_data(format = "auto")` tells every one of these apart by itself,
+#' `data_read(format = "auto")` tells every one of these apart by itself,
 #' except `"generic"`, which is only read when asked for.
 #'
 #' @return A base `data.frame`, one row per format: `format` (the
-#'   value of `read_data(format = )`), `database` (`"any"` for a format any
+#'   value of `data_read(format = )`), `database` (`"any"` for a format any
 #'   source writes), `export` (the export as the database names it) and
 #'   `references`: `"text"`, references as text, read by every reference
 #'   verb; `"text, rewritten"`, references the database gives as fields,
 #'   written as text in the Web of Science form, the export's own in
 #'   `references_raw`; `"identifiers"`, the identifiers of the cited works,
-#'   which [match_references()] matches to the papers of the data but which
+#'   which [reference_match()] matches to the papers of the data but which
 #'   hold no year; `"identifiers when exported"`, the same when the export
 #'   includes them; `"none"`, the export has none; `"as written"`, whatever
 #'   the file holds. Raises no error: it takes no argument.
 #'
 #' @examples
-#' formats <- read_formats()
+#' formats <- data_formats()
 #' formats
 #' subset(formats, database == "Scopus")
-#' @seealso [read_data()]
+#' @seealso [data_read()]
 #' @export
-read_formats <- function() .rd_formats
+data_formats <- function() .rd_formats
 
 # ---- reading text, whatever its encoding ---------------------------------------------
 
@@ -330,17 +330,17 @@ read_formats <- function() .rd_formats
          bibtex = .bib_tidy(file, NA_character_),
          ris = .ris_tidy(file, NA_character_),
          generic = .rd_bibnets(file, ...),
-         .bad_input(sprintf("`format` \"%s\" is not one read_data() reads; read_formats() lists them", format)))
+         .bad_input(sprintf("`format` \"%s\" is not one data_read() reads; data_formats() lists them", format)))
 }
 
 # A table of named columns, read by bibnets::read_biblio(format = "generic") with the columns `...` names.
 .rd_bibnets <- function(file, ...) {
-  .bb_needs_package("bibnets", "read_data(format = \"generic\")")
+  .bb_needs_package("bibnets", "data_read(format = \"generic\")")
   other <- bibnets::read_biblio(file, format = "generic", ...)
   message(sprintf("read_data: %s: %s records read by bibnets, which keeps its standard fields only",
                   basename(file), format(nrow(other), big.mark = ",")))
   other$file <- basename(file)
-  papers <- from_bibnets(other)
+  papers <- data_bibnets(other)
   papers$id <- NULL
   papers
 }

@@ -10,12 +10,13 @@ citation_percentiles(
   unit = c("journal", "year", "type"),
   span = NULL,
   id = NULL,
-  min_papers = 1
+  min_papers = 1,
+  plot = FALSE
 )
 }
 \arguments{
 \item{data}{A bibliography, one row per paper: a data frame with the tidy
-columns of \code{\link[=as_tidy]{as_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
+columns of \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
 a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
 one paper share a cell, separated by \code{sep}.}
 
@@ -49,12 +50,15 @@ papers says little; the units left out are counted in a message. The
 Leiden Ranking 2011/2012 itself kept universities with many
 publications (the 500 largest), which is not a rule for venues of a
 topic corpus.}
+
+\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
+figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
 }
 \value{
 A \code{scientometrics_result} with three tables, each read with
-\code{\link[=get_results]{get_results()}}:
+\code{\link[=result_get]{result_get()}}:
 \itemize{
-\item \code{get_results(x, "papers")} (the main table): one row per paper with a
+\item \code{result_get(x, "papers")} (the main table): one row per paper with a
 count and a year, in the order of the data. \code{paper} (its identifier,
 see \code{id}), \code{year}, \code{type} (when \code{by} holds it), \code{journal} (\code{NA} when
 the data has none), \code{citations}, \code{set_size} (papers in its reference
@@ -62,13 +66,13 @@ set), \code{percentile} (0 to 100, see Details), \code{top_10} and \code{top_1} 
 share in the top 10\% or 1\% of its set, 0 to 1) and \code{class} (a factor
 of \code{"poorly"}, \code{"fairly"}, \code{"remarkably"}, \code{"outstandingly"}; \code{NA} in
 a set without classes).
-\item \code{get_results(x, "sets")}: one row per reference set, sorted by the
+\item \code{result_get(x, "sets")}: one row per reference set, sorted by the
 \code{by} columns in the order of \code{by}. The \code{by} columns, \code{papers},
 \code{mean_citations}, the characteristic scores \code{b1}, \code{b2}, \code{b3}, and the
 percent of its papers in each class (\code{percent_poorly},
 \code{percent_fairly}, \code{percent_remarkably}, \code{percent_outstandingly}; \code{NA}
 when the set has no classes).
-\item \code{get_results(x, "units")}: one row per value of \code{unit} with at least
+\item \code{result_get(x, "units")}: one row per value of \code{unit} with at least
 \code{min_papers} papers, most papers first. The unit (a column named
 \code{journal}, \code{year} or \code{type}), \code{papers}, \code{mean_percentile}, \code{pp_top_10}
 and \code{pp_top_1} (percent of its papers in the top 10\% or 1\%, ties
@@ -160,7 +164,7 @@ it) form a set of their own in each year, and are counted; an empty or
 blank type or journal counts as missing, and a missing value never merges
 with a written one (a type written \code{"NA"} is a type). Journals whose names
 differ only by capitals are one journal, shown in their most used
-spelling, as \code{\link[=frequencies]{frequencies()}} counts them.
+spelling, as \code{\link[=keyword_descriptives]{keyword_descriptives()}} counts them.
 
 Which sets and units: the default \code{by} falls back to the year alone when
 the data has no type, with a message; a \code{by} that names \code{"type"}
@@ -186,10 +190,10 @@ papers <- data.frame(
   cited_by_count = c(rep(0, 90), rep(10, 10), rep(20, 5))
 )
 shares <- citation_percentiles(papers)
-get_results(shares, "units")
-get_results(shares, "sets")
+result_get(shares, "units")
+result_get(shares, "sets")
 # Each paper cited 10 times holds 0.55 of a place in the top 10\%.
-each_paper <- get_results(shares, "papers")
+each_paper <- result_get(shares, "papers")
 subset(each_paper, citations > 0)
 }
 \references{
@@ -234,6 +238,6 @@ Society for Information Science and Technology}, 64(2), 372-379.
 \doi{10.1002/asi.22775}
 }
 \seealso{
-\code{\link[=normalized_citations]{normalized_citations()}} for citations over the mean of the
-year; \code{\link[=get_results]{get_results()}} for the tables.
+\code{\link[=citation_normalised]{citation_normalised()}} for citations over the mean of the
+year; \code{\link[=result_get]{result_get()}} for the tables.
 }

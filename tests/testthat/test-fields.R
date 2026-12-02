@@ -74,7 +74,7 @@ test_that("three_fields() leaves out the values of `remove`, says so, and reads 
   refs <- three_papers
   refs$CR <- c("SMITH J, 2001, J X;DOE A, 2005, J Y", "SMITH J, 2001, J X", "DOE A, 2005, J Y", "DOE A, 2005, J Y")
   y <- three_fields(refs, left = "authors", middle = "sources", right = "references")
-  # JOURNAL B holds papers 3 and 4, both citing DOE A 2005; each comma is read as a space, as describe() reads it.
+  # JOURNAL B holds papers 3 and 4, both citing DOE A 2005; each comma is read as a space, as .describe() reads it.
   expect_equal(link_of(y, "JOURNAL B", "DOE A  2005  J Y"), 2)
   expect_equal(link_of(y, "JOURNAL A", "SMITH J  2001  J X"), 2)
 })
@@ -192,7 +192,7 @@ test_that("bibliometrix's drawn links equal these when each field has as many en
   expect_equal(sum(both$bx == both$papers, na.rm = TRUE), 134L)
 })
 
-# ---- coupling_map() -----------------------------------------------------------------
+# ---- network_coupling() -----------------------------------------------------------------
 
 coupled <- data.frame(
   SR = c("KIM J, 2020, J A", "LEE A, 2021, J A", "PARK S, 2021, J B", "CHO M, 2022, J B", "HAN Y, 2022, J A",
@@ -206,10 +206,10 @@ coupled <- data.frame(
   stringsAsFactors = FALSE
 )
 
-test_that("coupling_map() finds the clusters, their centrality and impact, by hand", {
+test_that("network_coupling() finds the clusters, their centrality and impact, by hand", {
   skip_if_not_installed("bibnets")
   skip_if_not_installed("igraph")
-  x <- coupling_map(coupled)
+  x <- network_coupling(coupled)
   expect_s3_class(x, "scientometrics_result")
   expect_named(x, c("coupling_clusters", "documents", "stability"))
   clusters <- x$coupling_clusters
@@ -227,18 +227,18 @@ test_that("coupling_map() finds the clusters, their centrality and impact, by ha
   expect_equal(clusters$rank_impact, c(1, 2))
   # Labels: the keywords most papers of the cluster carry, ties in alphabetical order.
   expect_equal(clusters$label, c("CHATBOTS; FEEDBACK", "DROPOUT; MOOCS"))
-  every <- coupling_map(coupled, impact_floor = 0)$coupling_clusters
+  every <- network_coupling(coupled, impact_floor = 0)$coupling_clusters
   # Every member counted: (1 + 4/3 + 2/3) / 3 = 1 and (16/9 + 2/9 + 1) / 3 = 1.
   expect_equal(every$impact, c(1, 1), tolerance = 1e-12)
-  by_member <- coupling_map(coupled, label_field = NULL)$coupling_clusters
+  by_member <- network_coupling(coupled, label_field = NULL)$coupling_clusters
   expect_equal(by_member$label, c("LEE A, 2021, J A", "CHO M, 2022, J B"))
 })
 
-test_that("coupling_map() keeps the invariants of its measures", {
+test_that("network_coupling() keeps the invariants of its measures", {
   skip_if_not_installed("bibnets")
   skip_if_not_installed("igraph")
   M <- readRDS(test_path("fixtures", "bibliometrix_reference.rds"))$M
-  x <- suppressMessages(coupling_map(M, minfreq = 0))
+  x <- suppressMessages(network_coupling(M, minfreq = 0))
   clusters <- x$coupling_clusters
   # PageRank adds to 1 over the network: the sizes times the mean centrality add to 100.
   expect_equal(sum(clusters$size * clusters$centrality), 100, tolerance = 1e-9)
@@ -246,68 +246,68 @@ test_that("coupling_map() keeps the invariants of its measures", {
   expect_equal(sort(clusters$rank_impact), sort(rank(clusters$impact)))
   expect_true(all(clusters$impact >= 1 | clusters$impact == 0))
   # minfreq = 5 per thousand of 401 papers is 2 members: smaller clusters are kept but not shown.
-  shown <- suppressMessages(coupling_map(M))$coupling_clusters
+  shown <- suppressMessages(network_coupling(M))$coupling_clusters
   expect_equal(shown$shown, shown$size >= 2L)
 })
 
-test_that("coupling_map() runs a random algorithm from several seeds and puts the random state back", {
+test_that("network_coupling() runs a random algorithm from several seeds and puts the random state back", {
   skip_if_not_installed("bibnets")
   skip_if_not_installed("igraph")
   M <- readRDS(test_path("fixtures", "bibliometrix_reference.rds"))$M
   set.seed(42)
   expected <- stats::runif(1)
   set.seed(42)
-  x <- suppressMessages(coupling_map(M, cluster = "louvain", runs = 4, seed = 7))
+  x <- suppressMessages(network_coupling(M, cluster = "louvain", runs = 4, seed = 7))
   expect_equal(stats::runif(1), expected)
   expect_equal(x$stability$seed, 7:10)
   expect_equal(sum(x$stability$kept), 1L)
   expect_equal(x$stability$modularity[x$stability$kept], max(x$stability$modularity))
   expect_equal(x$stability$nmi[x$stability$kept], 1)
-  again <- suppressMessages(coupling_map(M, cluster = "louvain", runs = 4, seed = 7))
+  again <- suppressMessages(network_coupling(M, cluster = "louvain", runs = 4, seed = 7))
   expect_identical(again$coupling_clusters, x$coupling_clusters)
-  expect_message(coupling_map(M, cluster = "louvain", runs = 2), "seeds")
+  expect_message(network_coupling(M, cluster = "louvain", runs = 2), "seeds")
   # A deterministic algorithm runs once.
-  expect_equal(nrow(suppressMessages(coupling_map(M))$stability), 1L)
+  expect_equal(nrow(suppressMessages(network_coupling(M))$stability), 1L)
 })
 
-test_that("coupling_map() couples authors and sources, and finds local citations by identifier", {
+test_that("network_coupling() couples authors and sources, and finds local citations by identifier", {
   skip_if_not_installed("bibnets")
   skip_if_not_installed("igraph")
-  sources <- coupling_map(coupled, analysis = "sources", minfreq = 0)
+  sources <- network_coupling(coupled, analysis = "sources", minfreq = 0)
   # J A cites R1-R4, R7, R8; J B cites R2, R3, R7-R9: one link, one cluster of two.
   expect_equal(sources$coupling_clusters$size, 2L)
   expect_setequal(sources$sources$name, c("J A", "J B"))
   # J A holds papers 1, 2, 5 (scores 1, 4/3, 2/9); its impact is their mean.
   expect_equal(sources$sources$impact[sources$sources$name == "J A"], (1 + 4 / 3 + 2 / 9) / 3, tolerance = 1e-12)
-  authors <- coupling_map(coupled, analysis = "authors", minfreq = 0)
+  authors <- network_coupling(coupled, analysis = "authors", minfreq = 0)
   expect_equal(sum(authors$coupling_clusters$size), 6L)
   local <- data.frame(id = c("P1", "P2", "P3", "P4"), CR = c("X1;X2", "P1;X1", "P1;P2;X2", "P2;X1"),
                       PY = c(2020, 2021, 2021, 2021), DE = c("A", "A", "B", "B"), stringsAsFactors = FALSE)
-  x <- coupling_map(local, impact = "local", minfreq = 0)
+  x <- network_coupling(local, impact = "local", minfreq = 0)
   # P1 is cited by P2 and P3 (2), P2 by P3 and P4 (2), P3 and P4 by none (counted once).
   # 2020: P1 alone, 2/2 = 1; 2021: 2, 1, 1 over their mean 4/3: 1.5, 0.75, 0.75.
   expect_equal(x$documents$impact[match(local$id, x$documents$name)], c(1, 1.5, 0.75, 0.75), tolerance = 1e-12)
-  expect_warning(coupling_map(coupled, impact = "local", minfreq = 0), class = "scientometrics_no_local_citations")
+  expect_warning(network_coupling(coupled, impact = "local", minfreq = 0), class = "scientometrics_no_local_citations")
 })
 
-test_that("coupling_map() refuses bad arguments with a classed error", {
+test_that("network_coupling() refuses bad arguments with a classed error", {
   skip_if_not_installed("bibnets")
   skip_if_not_installed("igraph")
-  expect_error(coupling_map(coupled, analysis = "authors", field = "keywords"), class = "scientometrics_bad_input")
-  expect_error(coupling_map(coupled, n = 0), class = "scientometrics_bad_input")
-  expect_error(coupling_map(coupled, runs = 0), class = "scientometrics_bad_input")
-  expect_error(coupling_map(coupled, label_field = "titles"), class = "scientometrics_bad_input")
-  expect_error(coupling_map(coupled, minfreq = -1), class = "scientometrics_bad_input")
+  expect_error(network_coupling(coupled, analysis = "authors", field = "keywords"), class = "scientometrics_bad_input")
+  expect_error(network_coupling(coupled, n = 0), class = "scientometrics_bad_input")
+  expect_error(network_coupling(coupled, runs = 0), class = "scientometrics_bad_input")
+  expect_error(network_coupling(coupled, label_field = "titles"), class = "scientometrics_bad_input")
+  expect_error(network_coupling(coupled, minfreq = -1), class = "scientometrics_bad_input")
   alone <- coupled
   alone$CR <- c("R1", "R2", "R3", "R4", "R5", "R6")
-  expect_error(coupling_map(alone), class = "scientometrics_bad_input")
-  expect_error(coupling_map(coupled[c("SR", "PY", "TC")]), class = "scientometrics_bad_input")
+  expect_error(network_coupling(alone), class = "scientometrics_bad_input")
+  expect_error(network_coupling(coupled[c("SR", "PY", "TC")]), class = "scientometrics_bad_input")
 })
 
-test_that("coupling_map() draws the map", {
+test_that("network_coupling() draws the map", {
   skip_if_not_installed("bibnets")
   skip_if_not_installed("igraph")
-  figure <- plot(coupling_map(coupled))
+  figure <- plot(network_coupling(coupled))
   expect_s3_class(figure, "ggplot")
   expect_no_error(ggplot2::ggplot_build(figure))
 })
@@ -339,7 +339,7 @@ bibliometrix_map <- function(M, analysis, cluster) {
   map[order(map$group), ]
 }
 
-test_that("coupling_map() equals bibliometrix's couplingMap() on the same network", {
+test_that("network_coupling() equals bibliometrix's couplingMap() on the same network", {
   skip_if_not_installed("bibliometrix")
   skip_if_not_installed("bibnets")
   skip_if_not_installed("igraph")
@@ -350,7 +350,7 @@ test_that("coupling_map() equals bibliometrix's couplingMap() on the same networ
   tol <- sqrt(.Machine$double.eps)
   lapply(c("walktrap", "louvain", "fast_greedy"), \(algorithm) {
     bx <- bibliometrix_map(U, "documents", algorithm)
-    ours <- suppressMessages(coupling_map(U, minfreq = 0, cluster = algorithm))$coupling_clusters
+    ours <- suppressMessages(network_coupling(U, minfreq = 0, cluster = algorithm))$coupling_clusters
     expect_equal(ours$size, bx$freq)
     expect_equal(ours$centrality, bx$centrality, tolerance = tol)
     expect_equal(ours$impact, bx$impact, tolerance = tol)
@@ -358,14 +358,14 @@ test_that("coupling_map() equals bibliometrix's couplingMap() on the same networ
     expect_equal(ours$rank_impact, bx$rimpact)
   })
   bx <- bibliometrix_map(U, "authors", "walktrap")
-  ours <- suppressMessages(coupling_map(U, analysis = "authors", minfreq = 0))$coupling_clusters
+  ours <- suppressMessages(network_coupling(U, analysis = "authors", minfreq = 0))$coupling_clusters
   expect_equal(ours$size, bx$freq)
   expect_equal(ours$centrality, bx$centrality, tolerance = tol)
   expect_equal(ours$impact, bx$impact, tolerance = tol)
   # Labels: 6 of the 8 walktrap clusters alike; the other two differ in their third keyword, two keywords of
   # equal frequency in the cluster that bibliometrix's rounded relevance puts in another order.
   bx <- bibliometrix_map(U, "documents", "walktrap")
-  ours <- suppressMessages(coupling_map(U, minfreq = 0))$coupling_clusters
+  ours <- suppressMessages(network_coupling(U, minfreq = 0))$coupling_clusters
   written <- gsub("\n", "; ", toupper(gsub(" - conf [0-9.]+%", "", bx$label)), fixed = TRUE)
   expect_equal(sum(written == ours$label), 6L)
   first_two <- \(label) sub("^([^;]*;[^;]*).*$", "\\1", label)
@@ -376,7 +376,7 @@ test_that("coupling_map() equals bibliometrix's couplingMap() on the same networ
 
 test_that("three_fields(): when every entry is followed, the links add up to the pairs of each paper", {
   x <- three_fields(three_papers)
-  flows <- get_results(x, "flows")
+  flows <- result_get(x, "flows")
   # Authors x keywords per paper: 2 x 2 + 1 x 1 + 2 x 2 + 2 x 1 = 11; keywords x sources: 2 + 1 + 2 + 1 = 6.
   expect_equal(sum(subset(flows, from_field == "authors")$papers), 11)
   expect_equal(sum(subset(flows, from_field == "keywords")$papers), 6)
@@ -390,32 +390,32 @@ test_that("three_fields(): when every entry is followed, the links add up to the
 
 test_that("three_fields() gives the same flows whatever the order of the rows", {
   sorted <- \(table) `rownames<-`(table[order(table$from_field, table$from, table$to), ], NULL)
-  forward <- get_results(three_fields(three_papers), "flows")
-  backward <- get_results(three_fields(three_papers[4:1, ]), "flows")
+  forward <- result_get(three_fields(three_papers), "flows")
+  backward <- result_get(three_fields(three_papers[4:1, ]), "flows")
   expect_identical(sorted(backward), sorted(forward))
 })
 
-test_that("coupling_map() finds the same clusters and measures whatever the order of the rows", {
+test_that("network_coupling() finds the same clusters and measures whatever the order of the rows", {
   skip_if_not_installed("bibnets")
   skip_if_not_installed("igraph")
-  forward <- coupling_map(coupled, minfreq = 0)
-  backward <- coupling_map(coupled[6:1, ], minfreq = 0)
+  forward <- network_coupling(coupled, minfreq = 0)
+  backward <- network_coupling(coupled[6:1, ], minfreq = 0)
   members <- \(x) {
-    documents <- get_results(x, "documents")
+    documents <- result_get(x, "documents")
     sort(vapply(split(documents$name, documents$cluster), \(names) paste(sort(names), collapse = " | "), character(1),
                 USE.NAMES = FALSE))
   }
   expect_identical(members(backward), members(forward))
   by_name <- \(x) {
-    documents <- get_results(x, "documents")
+    documents <- result_get(x, "documents")
     documents[order(documents$name), c("name", "pagerank", "impact")]
   }
   expect_equal(by_name(backward), by_name(forward), ignore_attr = TRUE, tolerance = 1e-12)
-  expect_equal(sort(get_results(backward, "coupling_clusters")$impact),
-               sort(get_results(forward, "coupling_clusters")$impact), tolerance = 1e-12)
+  expect_equal(sort(result_get(backward, "coupling_clusters")$impact),
+               sort(result_get(forward, "coupling_clusters")$impact), tolerance = 1e-12)
   # A deterministic algorithm runs once, and its one run is the kept partition.
-  stability <- get_results(forward, "stability")
+  stability <- result_get(forward, "stability")
   expect_identical(c(nrow(stability), stability$kept, stability$nmi), c(1, 1, 1))
-  expect_error(coupling_map(coupled, impact_floor = NA), class = "scientometrics_bad_input")
-  expect_error(coupling_map(coupled, resolution = 0), class = "scientometrics_bad_input")
+  expect_error(network_coupling(coupled, impact_floor = NA), class = "scientometrics_bad_input")
+  expect_error(network_coupling(coupled, resolution = 0), class = "scientometrics_bad_input")
 })

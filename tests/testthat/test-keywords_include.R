@@ -1,8 +1,8 @@
-papers <- as_tidy(data.frame(
+papers <- data_tidy(data.frame(
   DE = c("MOOC;Chatbots;Learning Analytics;na\u00efve Bayes", "MOOCs;Chatbot;learning  analytics;Naive Bayes",
          "Case Studies;Chat-bot;#AI;Voice assistant(s)", "Case study;Chat bot;AI.;Voice Assistants"),
   PY = 2020:2023, stringsAsFactors = FALSE))
-cleaned <- \(...) suppressMessages(clean_keywords(papers, ...))$keywords
+cleaned <- \(...) suppressMessages(keyword_clean(papers, ...))$keywords
 distinct <- \(...) length(unique(trimws(unlist(strsplit(cleaned(...), ";", fixed = TRUE)))))
 
 test_that("the default is conservative: only capitals and spacing are the same keyword", {
@@ -13,7 +13,7 @@ test_that("the default is conservative: only capitals and spacing are the same k
                                 "CASE STUDY; CHAT BOT; AI.; VOICE ASSISTANTS"))
   expect_equal(distinct(), 15L)
   expect_identical(cleaned(include = "conservative"), cleaned())
-  expect_message(clean_keywords(papers), "differ only by capitals, spacing\n?$")
+  expect_message(keyword_clean(papers), "differ only by capitals, spacing\n?$")
 })
 
 test_that("each kind of `include` merges its own variants and no other", {
@@ -34,7 +34,7 @@ test_that("each kind of `include` merges its own variants and no other", {
   # Everything: 7 keywords, as before the default became conservative.
   expect_equal(distinct(include = "all"), 7L)
   expect_identical(cleaned(include = "all"), cleaned(include = c("punctuation", "hyphens", "accents", "plurals", "brackets")))
-  expect_message(clean_keywords(papers, include = c("hyphens", "plurals")), "capitals, spacing, hyphens, plurals\n?$")
+  expect_message(keyword_clean(papers, include = c("hyphens", "plurals")), "capitals, spacing, hyphens, plurals\n?$")
 })
 
 test_that("a kind that was not asked for never merges", {
@@ -49,8 +49,8 @@ test_that("a kind that was not asked for never merges", {
 })
 
 test_that("`include` is checked, and the choice does not leak into the next call", {
-  expect_error(clean_keywords(papers, include = "typos"), class = "scientometrics_bad_input")
-  expect_error(clean_keywords(papers, include = character()), class = "scientometrics_bad_input")
+  expect_error(keyword_clean(papers, include = "typos"), class = "scientometrics_bad_input")
+  expect_error(keyword_clean(papers, include = character()), class = "scientometrics_bad_input")
   invisible(cleaned(include = "all"))
   expect_equal(distinct(), 15L)
   expect_identical(.kw_state$same, character())
@@ -64,5 +64,5 @@ test_that("`include = \"all\"` is every kind named, and leaves seven keywords co
   expect_identical(every[3:4], rep("CASE STUDY; CHATBOT; AI; VOICE ASSISTANT", 2L))
   # "conservative" beside a kind adds nothing to it.
   expect_identical(cleaned(include = c("conservative", "plurals")), cleaned(include = "plurals"))
-  expect_error(clean_keywords(papers, include = NA_character_), class = "scientometrics_bad_input")
+  expect_error(keyword_clean(papers, include = NA_character_), class = "scientometrics_bad_input")
 })

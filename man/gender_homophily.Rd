@@ -14,13 +14,14 @@ gender_homophily(
   span = NULL,
   interval_shuffles = 50,
   min_stratum = 1,
-  adjust = "none"
+  adjust = "none",
+  plot = FALSE
 )
 }
 \arguments{
-\item{data}{A bibliography (\code{\link[=as_tidy]{as_tidy()}}, \code{\link[=read_data]{read_data()}}) or a bibliometrix
+\item{data}{A bibliography (\code{\link[=data_tidy]{data_tidy()}}, \code{\link[=data_read]{data_read()}}) or a bibliometrix
 data frame, one row per paper, with authors (\code{AU}) and the \code{gender}
-column that \code{\link[=infer_gender]{infer_gender()}} adds; a journal (\code{SO}) and a year (\code{PY})
+column that \code{\link[=gender_infer]{gender_infer()}} adds; a journal (\code{SO}) and a year (\code{PY})
 for the strata.}
 
 \item{within}{The columns within which the genders are shuffled:
@@ -57,12 +58,15 @@ be measured, a finite whole number. Default 1: every paper.}
 \item{adjust}{An adjustment of the p-values for the three rows, if
 wanted: a method of \code{\link[stats:p.adjust]{stats::p.adjust()}} such as \code{"BH"}. Default
 \code{"none"}: no adjustment is made and the result has no \code{p_adjusted}.}
+
+\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
+figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
 }
 \value{
 A \code{scientometrics_result} of kind \code{"gender_homophily"}, a list of
 two data frames.
 
-\code{get_results(x, "homophily")}, one row per set of authors:
+\code{result_get(x, "homophily")}, one row per set of authors:
 \itemize{
 \item \code{authors}: \code{"all"}, \code{"first"} or \code{"last"}.
 \item \code{papers}: papers measured (two authors or more, each with a gender),
@@ -90,7 +94,7 @@ in \code{p} or \code{q} and in \code{alpha}, \code{alpha_prime}, \code{p_value},
 and the intervals; its \code{null_median} can still have a value, since the
 shuffles can put a woman first.
 
-\code{get_results(x, "strata")}, one row per stratum of the shuffle: the
+\code{result_get(x, "strata")}, one row per stratum of the shuffle: the
 columns of \code{within} the data has (\code{journal}, \code{year}), \code{papers} (with
 two authors or more, each with a gender, counted before \code{min_stratum}),
 \code{authorships}, \code{women} (their share of the authorships, not of distinct
@@ -121,7 +125,7 @@ co-author of a man is a man than a co-author of a woman is, and
 among the authors. \code{alpha_prime} above 0 is homophily.
 }
 \details{
-The genders are read from the \code{gender} column \code{\link[=infer_gender]{infer_gender()}} adds. As
+The genders are read from the \code{gender} column \code{\link[=gender_infer]{gender_infer()}} adds. As
 in Holman and Morandin, a paper counts only when it has two authors or
 more and every author has a gender (\code{"female"} or \code{"male"}); a message
 counts the papers left out.
@@ -238,7 +242,7 @@ papers <- data.frame(
 homophily <- gender_homophily(papers, within = NULL, permutations = 200,
                               bootstrap = 200, interval_shuffles = 20)
 homophily
-get_results(homophily, "strata")
+result_get(homophily, "strata")
 }
 \references{
 Benjamini, Y., & Hochberg, Y. (1995). Controlling the false discovery
@@ -257,6 +261,6 @@ zero: Calculating exact p-values when permutations are randomly drawn.
 Article 39. \doi{10.2202/1544-6115.1585}
 }
 \seealso{
-\code{\link[=infer_gender]{infer_gender()}} to add the genders, \code{\link[=author_gender]{author_gender()}} for the
+\code{\link[=gender_infer]{gender_infer()}} to add the genders, \code{\link[=gender_authorship]{gender_authorship()}} for the
 share of women.
 }

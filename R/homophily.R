@@ -133,7 +133,7 @@
 #' among the authors. `alpha_prime` above 0 is homophily.
 #'
 #' @details
-#' The genders are read from the `gender` column [infer_gender()] adds. As
+#' The genders are read from the `gender` column [gender_infer()] adds. As
 #' in Holman and Morandin, a paper counts only when it has two authors or
 #' more and every author has a gender (`"female"` or `"male"`); a message
 #' counts the papers left out.
@@ -240,10 +240,10 @@
 #' is put back afterwards. With `NULL`, they draw from the caller's random
 #' state, which moves on.
 #'
-#' @inheritParams author_gender
-#' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
+#' @inheritParams gender_authorship
+#' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
 #'   data frame, one row per paper, with authors (`AU`) and the `gender`
-#'   column that [infer_gender()] adds; a journal (`SO`) and a year (`PY`)
+#'   column that [gender_infer()] adds; a journal (`SO`) and a year (`PY`)
 #'   for the strata.
 #' @param within The columns within which the genders are shuffled:
 #'   `c("journal", "year")` (default), either one, or `NULL` for the whole
@@ -266,10 +266,12 @@
 #'   wanted: a method of [stats::p.adjust()] such as `"BH"`. Default
 #'   `"none"`: no adjustment is made and the result has no `p_adjusted`.
 #'
+#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
+#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
 #' @return A `scientometrics_result` of kind `"gender_homophily"`, a list of
 #'   two data frames.
 #'
-#'   `get_results(x, "homophily")`, one row per set of authors:
+#'   `result_get(x, "homophily")`, one row per set of authors:
 #'   * `authors`: `"all"`, `"first"` or `"last"`.
 #'   * `papers`: papers measured (two authors or more, each with a gender),
 #'     the same on the three rows.
@@ -295,7 +297,7 @@
 #'   and the intervals; its `null_median` can still have a value, since the
 #'   shuffles can put a woman first.
 #'
-#'   `get_results(x, "strata")`, one row per stratum of the shuffle: the
+#'   `result_get(x, "strata")`, one row per stratum of the shuffle: the
 #'   columns of `within` the data has (`journal`, `year`), `papers` (with
 #'   two authors or more, each with a gender, counted before `min_stratum`),
 #'   `authorships`, `women` (their share of the authorships, not of distinct
@@ -329,7 +331,7 @@
 #' *Statistical Applications in Genetics and Molecular Biology, 9*(1),
 #' Article 39. \doi{10.2202/1544-6115.1585}
 #'
-#' @seealso [infer_gender()] to add the genders, [author_gender()] for the
+#' @seealso [gender_infer()] to add the genders, [gender_authorship()] for the
 #'   share of women.
 #'
 #' @examples
@@ -343,7 +345,7 @@
 #' homophily <- gender_homophily(papers, within = NULL, permutations = 200,
 #'                               bootstrap = 200, interval_shuffles = 20)
 #' homophily
-#' get_results(homophily, "strata")
+#' result_get(homophily, "strata")
 #' @export
 gender_homophily <- function(data, within = c("journal", "year"), permutations = 1000, bootstrap = 1000, seed = 1,
                              sep = ";", span = NULL, interval_shuffles = 50, min_stratum = 1, adjust = "none") {

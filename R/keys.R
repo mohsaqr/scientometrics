@@ -153,7 +153,7 @@
 
 .key_missing <- function(provider) {
   stop(errorCondition(
-    sprintf("no API key for %s: run set_key(\"%s\") once, or set %s in the environment", provider, provider,
+    sprintf("no API key for %s: run key_set(\"%s\") once, or set %s in the environment", provider, provider,
             .key_variables(provider)[[1L]]),
     class = "scientometrics_no_key", call = NULL))
 }
@@ -161,20 +161,20 @@
 #' Store, find, list and remove the API keys of web services
 #'
 #' @description
-#' `set_key()`, `get_key()`, `keys()` and `remove_key()` are the one way
+#' `key_set()`, `key_get()`, `key_list()` and `key_remove()` are the one way
 #' the package handles the keys of the services it can call (OpenAI,
 #' Anthropic, Gemini, OpenRouter, OpenAlex or any other), and the server
 #' and model that go with each:
 #'
-#' * `set_key()` takes a key and stores it, with the server (`url`), the
+#' * `key_set()` takes a key and stores it, with the server (`url`), the
 #'   `model` and any further setting that go with it. Without a `key` it
 #'   asks for it at a hidden prompt, so the key is never on the screen nor
 #'   in the history of the session.
-#' * `get_key()` finds the key of a provider. Every function of the package
+#' * `key_get()` finds the key of a provider. Every function of the package
 #'   that needs a key finds it this way.
-#' * `keys()` lists the providers and where the key of each comes from,
+#' * `key_list()` lists the providers and where the key of each comes from,
 #'   without showing any.
-#' * `remove_key()` forgets a key and its settings: from the session, the
+#' * `key_remove()` forgets a key and its settings: from the session, the
 #'   keychain and the file of settings. A key set in the environment is not
 #'   the package's to remove, and a message says so.
 #'
@@ -189,10 +189,10 @@
 #'    the system;
 #' 3. the key given earlier in this session;
 #' 4. the system keychain (the Keychain of macOS, the Credential Store of
-#'    Windows, the Secret Service of Linux), where `set_key()` stores it
+#'    Windows, the Secret Service of Linux), where `key_set()` stores it
 #'    through the keyring package;
 #' 5. in an interactive session, a hidden prompt. A key given there is kept
-#'    for the session and not stored: `set_key()` stores.
+#'    for the session and not stored: `key_set()` stores.
 #'
 #' The keychain is read once in a session. A key is never printed (a key
 #' prints as its provider, its length and its source), never written to a
@@ -220,7 +220,7 @@
 #'   server on this computer takes no key, and none is asked for.
 #' @param model The model to use with this provider, one string, such as
 #'   `"gpt-5-mini"`. Default `NULL`: named in each call.
-#' @param ... In `set_key()`, further settings sent with every request to
+#' @param ... In `key_set()`, further settings sent with every request to
 #'   this provider, each named and of one value, such as
 #'   `max_tokens = 2000`. A setting given later replaces the one of its
 #'   name; the others stay. In `print()` and `format()`, not used.
@@ -231,11 +231,11 @@
 #' @param ask `TRUE` or `FALSE`: ask for the key at a hidden prompt when
 #'   none is found. Default `interactive()`.
 #'
-#' @return `set_key()` and `remove_key()` return, invisibly, the table of
-#'   `keys()`, and say in a message what they did. `get_key()` returns the
+#' @return `key_set()` and `key_remove()` return, invisibly, the table of
+#'   `key_list()`, and say in a message what they did. `key_get()` returns the
 #'   key: a string of class `c("scientometrics_key", "character")`, with the
 #'   attributes `provider` and `source`, that prints without its value.
-#'   `keys()` returns a base `data.frame`, one row per provider known by name
+#'   `key_list()` returns a base `data.frame`, one row per provider known by name
 #'   or given a key or settings: `provider`, `variable` (the environment
 #'   variable read for it), `source` (`"environment"`, `"session"`,
 #'   `"keychain"` or `"none"`), `url` and `model` (`NA` when not set).
@@ -244,32 +244,32 @@
 #'   and returns the key invisibly.
 #'
 #'   Raises `scientometrics_bad_input` for a bad `provider`, `key`, `url`,
-#'   `model`, setting in `...` or `ask`, when `set_key()` is given no key,
+#'   `model`, setting in `...` or `ask`, when `key_set()` is given no key,
 #'   finds none and is not in an interactive session to ask for one, and
 #'   when the prompt is left empty;
-#'   `scientometrics_no_key` when `get_key()` finds no key and may not ask;
+#'   `scientometrics_no_key` when `key_get()` finds no key and may not ask;
 #'   `scientometrics_missing_package` when `store = "keychain"` and keyring
 #'   is not installed. A `store` outside the two is refused by
 #'   [match.arg()], with an error of base R's class. Warns
 #'   `scientometrics_keychain` when the keychain cannot be read.
 #'
 #' @examples
-#' keys()
+#' key_list()
 #' \dontrun{
-#' set_key("openai")                 # asks for the key, stores it in the keychain
-#' set_key("gemini", store = "session")
-#' set_key("openrouter", url = "https://openrouter.ai/api/v1", model = "openai/gpt-5-mini")
-#' set_key("ollama", url = "http://localhost:11434/v1", model = "gemma3n")   # no key asked
-#' get_key("openai")
-#' remove_key("openai")
+#' key_set("openai")                 # asks for the key, stores it in the keychain
+#' key_set("gemini", store = "session")
+#' key_set("openrouter", url = "https://openrouter.ai/api/v1", model = "openai/gpt-5-mini")
+#' key_set("ollama", url = "http://localhost:11434/v1", model = "gemma3n")   # no key asked
+#' key_get("openai")
+#' key_remove("openai")
 #' }
-#' @seealso [ask_ai()]
-#' @name keys
+#' @seealso [review_ai()]
+#' @name key_list
 NULL
 
-#' @rdname keys
+#' @rdname key_list
 #' @export
-set_key <- function(provider, key = NULL, url = NULL, model = NULL, ..., store = c("keychain", "session")) {
+key_set <- function(provider, key = NULL, url = NULL, model = NULL, ..., store = c("keychain", "session")) {
   provider <- .key_provider(provider)
   store <- match.arg(store)
   if (!is.null(url)) url <- .key_url(url)
@@ -280,7 +280,7 @@ set_key <- function(provider, key = NULL, url = NULL, model = NULL, ..., store =
   local <- !is.null(url) && is.null(.key_provider_of(url))
   given <- !is.null(key)
   if (!given && !local && is.null(.key_find(provider))) {
-    if (!interactive()) .bad_input("give `key`, or run set_key() in an interactive session to be asked for it")
+    if (!interactive()) .bad_input("give `key`, or run key_set() in an interactive session to be asked for it")
     key <- .key_ask(provider)
   }
   if (!is.null(key)) {
@@ -304,12 +304,12 @@ set_key <- function(provider, key = NULL, url = NULL, model = NULL, ..., store =
     message(sprintf("set_key: %s is set in the environment and is used before the stored key",
                     variables[nzchar(Sys.getenv(variables))][[1L]]))
   }
-  invisible(keys())
+  invisible(key_list())
 }
 
-#' @rdname keys
+#' @rdname key_list
 #' @export
-get_key <- function(provider, ask = interactive()) {
+key_get <- function(provider, ask = interactive()) {
   provider <- .key_provider(provider)
   if (!(isTRUE(ask) || isFALSE(ask))) .bad_input("`ask` must be TRUE or FALSE")
   found <- .key_find(provider)
@@ -317,14 +317,14 @@ get_key <- function(provider, ask = interactive()) {
     if (!ask) .key_missing(provider)
     found <- list(key = .key_ask(provider), source = "session")
     assign(provider, found, envir = .key_session)
-    message(sprintf("get_key: the %s key is kept for this session; set_key(\"%s\") stores it", provider, provider))
+    message(sprintf("get_key: the %s key is kept for this session; key_set(\"%s\") stores it", provider, provider))
   }
   .key_wrap(found$key, provider, found$source)
 }
 
-#' @rdname keys
+#' @rdname key_list
 #' @export
-keys <- function() {
+key_list <- function() {
   providers <- unique(c(names(.key_variables_known), ls(.key_session), .key_chain_names(),
                         ls(.key_settings_session), names(.key_settings_stored())))
   chained <- .key_chain_names()
@@ -343,9 +343,9 @@ keys <- function() {
              stringsAsFactors = FALSE)
 }
 
-#' @rdname keys
+#' @rdname key_list
 #' @export
-remove_key <- function(provider) {
+key_remove <- function(provider) {
   provider <- .key_provider(provider)
   in_session <- exists(provider, envir = .key_session, inherits = FALSE)
   if (in_session) rm(list = provider, envir = .key_session)
@@ -361,18 +361,18 @@ remove_key <- function(provider) {
     message(sprintf("remove_key: %s is still set in the environment; it is not the package's to remove",
                     variables[nzchar(Sys.getenv(variables))][[1L]]))
   }
-  invisible(keys())
+  invisible(key_list())
 }
 
-#' @rdname keys
-#' @param x A key, as [get_key()] returns it.
+#' @rdname key_list
+#' @param x A key, as [key_get()] returns it.
 #' @export
 print.scientometrics_key <- function(x, ...) {
   cat(format(x), "\n", sep = "")
   invisible(x)
 }
 
-#' @rdname keys
+#' @rdname key_list
 #' @export
 format.scientometrics_key <- function(x, ...) {
   sprintf("<%s key, %d characters, from the %s>", attr(x, "provider"), nchar(unclass(x)), attr(x, "source"))
@@ -383,7 +383,7 @@ format.scientometrics_key <- function(x, ...) {
 .key_for <- function(provider, key = NULL) {
   if (!is.null(key)) return(.key_value(key))
   if (is.null(provider)) return("")
-  as.character(unclass(get_key(provider)))
+  as.character(unclass(key_get(provider)))
 }
 
 # Whose key a server is sent: the provider is read from the address, so that

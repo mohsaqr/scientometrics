@@ -96,7 +96,7 @@
   papers <- papers[setdiff(names(papers), drop)]
   message(sprintf("read_data: %s: %s%s%s", basename(file), .rd_summary(papers, fields, "columns"),
                   if (unread > 0L) sprintf("; %d years not a number, kept in year_raw", unread) else "",
-                  if (repeated > 0L) sprintf("; %s records repeat the record ID of another (kept; duplicates() lists them)",
+                  if (repeated > 0L) sprintf("; %s records repeat the record ID of another (kept; data_duplicates() lists them)",
                                             format(repeated, big.mark = ",")) else ""))
   papers
 }

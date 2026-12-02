@@ -111,7 +111,7 @@ and it leaves unassigned, or assigns wrongly, more names from East and South Asi
 (Santamaría & Mihaljević, 2018).
 
 ```{r gender, message = TRUE}
-gendered <- infer_gender(la)
+gendered <- gender_infer(la)
 ```
 
 Of 19,233 authors, 11,963 (62.2%) are assigned a gender, holding 65.9% of the authorships. Of the
@@ -126,8 +126,8 @@ share gives every paper the same weight, as the mean over the papers of the shar
 their assigned authors (Larivière et al., 2013).
 
 ```{r women}
-women <- author_gender(gendered, span = c(2013, 2025))
-by_position <- get_results(women, "positions")
+women <- gender_authorship(gendered, span = c(2013, 2025))
+by_position <- result_get(women, "positions")
 by_position
 ```
 
@@ -142,7 +142,7 @@ plot(women)
 ```
 
 ```{r women-years}
-by_year_women <- get_results(women, "years")
+by_year_women <- result_get(women, "years")
 by_year_women
 ```
 
@@ -176,7 +176,7 @@ percentile intervals over the papers.
 
 ```{r homophily, message = TRUE}
 homophily <- gender_homophily(gendered, span = c(2013, 2025), seed = 1)
-homophily_table <- get_results(homophily, "homophily")
+homophily_table <- result_get(homophily, "homophily")
 homophily_table
 ```
 
@@ -206,7 +206,7 @@ in the null, at the risk that venues which differ in their share of women appear
 
 ```{r homophily-year}
 by_year <- gender_homophily(gendered, span = c(2013, 2025), within = "year", seed = 1)
-by_year_table <- get_results(by_year, "homophily")
+by_year_table <- result_get(by_year, "homophily")
 by_year_table
 ```
 
@@ -224,7 +224,7 @@ with a second seed.
 
 ```{r homophily-seed}
 second_seed <- gender_homophily(gendered, span = c(2013, 2025), seed = 2)
-second_seed_table <- get_results(second_seed, "homophily")
+second_seed_table <- result_get(second_seed, "homophily")
 second_seed_table
 ```
 

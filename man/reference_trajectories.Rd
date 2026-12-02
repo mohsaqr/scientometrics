@@ -10,13 +10,14 @@ reference_trajectories(
   min_citations = 10,
   identity = c("work", "text"),
   sep = ";",
-  span = NULL
+  span = NULL,
+  plot = FALSE
 )
 }
 \arguments{
 \item{data}{A bibliography with one row per paper (tidy columns
 \code{references} and \code{year}, or bibliometrix's \code{CR} and \code{PY}), or the table
-of \code{\link[=reference_table]{reference_table()}}, which is read once for every \code{reference_} verb.}
+of \code{\link[=reference_extract]{reference_extract()}}, which is read once for every \code{reference_} verb.}
 
 \item{n}{How many of the most cited works: one whole number, 1 or more, or
 \code{Inf} for all. Default 20.}
@@ -26,7 +27,7 @@ whole number, 1 or more. Default 10. Works below it are still listed when
 they are among the \code{n} most cited, with \code{sequence} and \code{type} \code{NA}.}
 
 \item{identity}{How a cited work is known: \code{"work"} (default) or \code{"text"};
-see \code{\link[=reference_table]{reference_table()}}. A table of \code{\link[=reference_table]{reference_table()}} keeps the
+see \code{\link[=reference_extract]{reference_extract()}}. A table of \code{\link[=reference_extract]{reference_extract()}} keeps the
 identity it was read with.}
 
 \item{sep}{The separator between the references of a paper. Default
@@ -34,20 +35,23 @@ identity it was read with.}
 
 \item{span}{The citing years to keep, such as \code{c(1990, 2025)}; \code{NA} leaves
 an end open. Default \code{NULL}: every year.}
+
+\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
+figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
 }
 \value{
 A \code{scientometrics_result} with two tables. \code{plot(x)} draws the
 citations of each work by year, one panel each.
 
-\code{get_results(x, "trajectories")}, one row per work, most cited first
+\code{result_get(x, "trajectories")}, one row per work, most cited first
 (ties by key): \code{reference} (the most frequent text of the work),
 \code{cited_year} (its year), \code{citations} (citing papers, from its year on),
 \code{first_cited}, \code{last_cited}, \code{peak_year}, \code{peak_citations},
 \code{years_to_peak}, \code{beauty} (B), \code{awakening_year}, \code{sequence} (the codes,
 one per coded year, \code{NA} when not typed), \code{type} (\code{NA} when not typed)
-and \code{work} (the key of the work, see \code{\link[=reference_table]{reference_table()}}).
+and \code{work} (the key of the work, see \code{\link[=reference_extract]{reference_extract()}}).
 
-\code{get_results(x, "counts")}, one row per work and citing year in which it
+\code{result_get(x, "counts")}, one row per work and citing year in which it
 is cited: \code{work}, \code{citing_year}, \code{citations}.
 
 Raises \code{scientometrics_bad_input} for a bad argument, when \code{data} has no
@@ -131,8 +135,8 @@ papers <- data.frame(references = cites,
 # Lee is cited once in 2002, then sleeps until 2010: beauty 11, awakening
 # in 2009. Kim rises from 2006 and fades: beauty 3.
 paths <- reference_trajectories(papers, min_citations = 2)
-get_results(paths, "trajectories")
-get_results(paths, "counts")
+result_get(paths, "trajectories")
+result_get(paths, "counts")
 }
 \references{
 Ke, Q., Ferrara, E., Radicchi, F., & Flammini, A. (2015). Defining and
@@ -146,5 +150,5 @@ of the CRExplorer. \emph{Scientometrics}, 116(1), 591-608.
 }
 \seealso{
 \code{\link[=reference_bursts]{reference_bursts()}} for the years of sudden attention,
-\code{\link[=reference_years]{reference_years()}}, \code{\link[=cited_references]{cited_references()}}, \code{\link[=reference_table]{reference_table()}}.
+\code{\link[=reference_years]{reference_years()}}, \code{\link[=reference_ranking]{reference_ranking()}}, \code{\link[=reference_extract]{reference_extract()}}.
 }

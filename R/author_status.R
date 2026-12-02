@@ -1,9 +1,9 @@
-# author_status(): established indicators of the authors of a field, by year, each tested for a trend.
+# authorship_trends(): established indicators of the authors of a field, by year, each tested for a trend.
 #
 # The indicators are those of the literature on authors (research_notes/Author indicators/): the size of the
 # author population, productivity and its concentration, the flows of authors in and out, how teams are put
 # together, the byline, the co-authorship network and, where the data has it, gender. The yearly tables and the
-# tests are those of field_status() (R/field_status.R).
+# tests are those of field_trends() (R/field_status.R).
 
 # One row per indicator: where it is shown, what it is in words, how a year's value is made (`kind`), what it
 # rests on (`basis`) and who defined it. PERIOD, WINDOW and TOP are replaced by the arguments.
@@ -333,7 +333,7 @@
 }
 
 # The `n` authors with most papers in the years tested, one by one: their papers whole and by fractions, the
-# years of the first and last paper, the place on the byline, and the test of trends() on the share of each
+# years of the first and last paper, the place on the byline, and the test of keyword_trends() on the share of each
 # year's papers that carry the author.
 .as_authors <- function(long, years, n, conf_level, adjust) {
   inside <- long[long$year %in% years, , drop = FALSE]
@@ -357,7 +357,7 @@
                       last = count(multi & inside$position[mine] == inside$size[mine]),
                       stringsAsFactors = FALSE)
   table$middle <- table$papers - table$sole - table$first - table$last
-  # The papers of each year that carry each author, for the tests of trends().
+  # The papers of each year that carry each author, for the tests of keyword_trends().
   yearly <- expand.grid(year = years, name = names_of[followed], stringsAsFactors = FALSE)
   yearly$papers <- as.vector(table(factor(inside$year[mine], levels = years), factor(place, levels = seq_along(followed))))
   per_year <- as.numeric(tabulate(match(inside$year[!duplicated(inside$paper)], years), nbins = length(years)))
@@ -372,7 +372,7 @@
   cbind(table, tested)
 }
 
-# The cohorts of author_survival() in plain words, one row per year of first paper: counts beside their
+# The cohorts of authorship_survival() in plain words, one row per year of first paper: counts beside their
 # shares. A cohort that entered after `judged_to` is too recent to say who has stopped.
 .as_cohorts <- function(followed, judged_to) {
   judged <- followed$cohort <= judged_to
@@ -391,7 +391,7 @@
 #' **Experimental.** Under review: its arguments, columns and results may
 #' change.
 #'
-#' `author_status()` computes the established indicators of the authors of
+#' `authorship_trends()` computes the established indicators of the authors of
 #' a field for every year: how many there are and how many are new, how
 #' productive they are and how concentrated their output is, who stays,
 #' and how their papers are written together. Each value comes with its
@@ -411,9 +411,9 @@
 #' coefficient; and, when the data has countries, the papers of several
 #' countries, the countries per paper and the countries with an author. The
 #' other 21 are given with `detailed = TRUE`: each says a core indicator in
-#' another form, or is the matter of a verb of its own ([author_turnover()],
-#' [author_joiners()], [author_order()], [analyse_networks()],
-#' [author_gender()]). The column `set` of the status table says which is
+#' another form, or is the matter of a verb of its own ([authorship_turnover()],
+#' [authorship_joiners()], [authorship_order()], [networks()],
+#' [gender_authorship()]). The column `set` of the status table says which is
 #' which. All of them:
 #'
 #' *Size*: the authors of the year, each counted once (Price, 1963;
@@ -484,17 +484,17 @@
 #' component (Newman, 2001). All but the first need the igraph package.
 #'
 #' *Geography*, when the data has the countries of the authors
-#' ([extract_countries()] adds them): the share of papers with authors in
+#' ([country_extract()] adds them): the share of papers with authors in
 #' several countries (Luukkonen, Persson & Sivertsen, 1992) and in three or
 #' more, the countries of a paper (Lariviere et al., 2015) and the countries
 #' with an author in the year (Leydesdorff & Wagner, 2008).
 #'
 #' *Gender*, with `detailed = TRUE` and when the data has a `gender`
-#' ([infer_gender()] adds it): the share of women among the authorships with
+#' ([gender_infer()] adds it): the share of women among the authorships with
 #' a gender, among the first authors and among the last authors of
 #' multi-authored papers (Lariviere et al., 2013; West et al., 2013).
 #'
-#' **The test** is that of [field_status()]: the Mann-Kendall test with
+#' **The test** is that of [field_trends()]: the Mann-Kendall test with
 #' Sen's slope, the correction of Hamed and Rao for the dependence between
 #' years, and, for the shares, the Cochran-Armitage test and the odds ratio
 #' a year on the counts themselves. The indicators of a period overlap from
@@ -506,16 +506,16 @@
 #' tested (ties by name) are described by their papers, whole and
 #' fractional, the years of their first and last paper, their place on the
 #' byline, and the trend of the share of each year's papers that carry
-#' them, tested as [trends()] tests an entry.
+#' them, tested as [keyword_trends()] tests an entry.
 #'
 #' **What the data cannot tell.** An author is a name as it is written: two
 #' spellings of a person are two authors, which raises the newcomers, the
-#' transients and the authors with one paper ([clean_authors()] merges
+#' transients and the authors with one paper ([author_clean()] merges
 #' them). An author new to the data is not new to science. The literature
 #' gives no value of any of these indicators at which a field is mature.
 #'
-#' @inheritParams field_status
-#' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
+#' @inheritParams field_trends
+#' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
 #'   data frame, one row per paper, with authors (`AU`) and a year (`PY`).
 #'   Countries (`AU_CO`) add the geography, and a `gender` column the shares
 #'   of women.
@@ -543,26 +543,28 @@
 #' @param detailed `FALSE` (default) gives the twelve core indicators;
 #'   `TRUE` gives the detailed ones as well.
 #'
+#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
+#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
 #' @return A `scientometrics_result` of kind `"author_status"`, a list of
 #'   five data frames.
 #'
-#'   `get_results(x, "status")`, one row per indicator: `section`, `set`
+#'   `result_get(x, "status")`, one row per indicator: `section`, `set`
 #'   (`"core"` or `"detailed"`), then the columns of the status table of
-#'   [field_status()]: `indicator`, `label`, `kind`, `years`, `first_year`,
+#'   [field_trends()]: `indicator`, `label`, `kind`, `years`, `first_year`,
 #'   `last_year`, `first`, `last`, `slope`, `slope_low`, `slope_high`,
 #'   `intercept`, `tau`, `p_value`, `exact`, `p_adjusted` (only with
 #'   `adjust`), `serial_ratio`, `serial_p`, `trend`, `holds` and `source`.
 #'
-#'   `get_results(x, "years")`, one row per indicator and year: `section`,
+#'   `result_get(x, "years")`, one row per indicator and year: `section`,
 #'   `indicator`, `label`, `year`, `value`, `conf_low`, `conf_high`, `n`,
 #'   `basis`, and for an indicator made of counts `count`, `out_of` and
 #'   `counted`, which says in words what they count.
 #'
-#'   `get_results(x, "shares")`, one row per indicator that is a share: the
+#'   `result_get(x, "shares")`, one row per indicator that is a share: the
 #'   odds ratio a year with its interval, the dispersion and the
-#'   Cochran-Armitage test, as in [field_status()].
+#'   Cochran-Armitage test, as in [field_trends()].
 #'
-#'   `get_results(x, "authors")`, one row per author followed, most papers
+#'   `result_get(x, "authors")`, one row per author followed, most papers
 #'   first: `author`, `papers` (in the years tested), `papers_fractional` (a
 #'   paper of four authors gives each a quarter), `first_year`, `last_year`
 #'   and `active_years` (the distinct years with a paper, in the whole
@@ -572,14 +574,14 @@
 #'   `share_change_low` and `share_change_high`, `tau`, `p_value`,
 #'   `p_adjusted` (only with `adjust`), `trend`, `serial_p` and `holds`.
 #'
-#'   `get_results(x, "cohorts")`, one row per year tested in which an author
+#'   `result_get(x, "cohorts")`, one row per year tested in which an author
 #'   published a first paper: `entered` (the year), `authors`,
 #'   `one_paper_only` and `percent_one_paper_only`, `led_a_paper` (first or
 #'   only author at least once) and `percent_led_a_paper`, and
 #'   `still_publishing` (a paper in the last `buffer` years of the data) with
 #'   `percent_still_publishing`. The cohorts of the last `buffer` years are
 #'   too recent to say who has stopped: those two columns are `NA` for them.
-#'   [author_survival()] gives the survival curve of each cohort.
+#'   [authorship_survival()] gives the survival curve of each cohort.
 #'
 #'   `plot(x)` draws every indicator over the years; `plot(x, measure = )`
 #'   the indicators or sections named, and `plot(x, combined = FALSE)` one
@@ -702,12 +704,12 @@
 #' associated with original and multidisciplinary research. *Nature Human
 #' Behaviour, 5*(10), 1314-1322. \doi{10.1038/s41562-021-01084-x}
 #'
-#' The sources of the trend tests are given in [field_status()].
+#' The sources of the trend tests are given in [field_trends()].
 #'
-#' @seealso [field_status()] and [keyword_status()] for the field and its
-#'   keywords; [author_turnover()], [author_joiners()], [author_survival()]
-#'   and [author_order()] for one indicator in depth; [fit_lotka()],
-#'   [collaboration()], [clean_authors()].
+#' @seealso [field_trends()] and [vocabulary_trends()] for the field and its
+#'   keywords; [authorship_turnover()], [authorship_joiners()], [authorship_survival()]
+#'   and [authorship_order()] for one indicator in depth; [authorship_lotka()],
+#'   [authorship_collaboration()], [author_clean()].
 #'
 #' @examples
 #' # Ten papers a year for twelve years by 40 people, one to four authors each.
@@ -718,16 +720,16 @@
 #'   authors = vapply(seq_len(120), \(i) paste(sample(people, sample(1:4, 1)), collapse = "; "),
 #'                    character(1))
 #' )
-#' status <- author_status(papers, n = 5, period = 3, window = 2)
+#' status <- authorship_trends(papers, n = 5, period = 3, window = 2)
 #' status
-#' get_results(status, "authors")
-#' get_results(status, "cohorts")
-#' detailed <- author_status(papers, n = 5, period = 3, window = 2, detailed = TRUE)
+#' result_get(status, "authors")
+#' result_get(status, "cohorts")
+#' detailed <- authorship_trends(papers, n = 5, period = 3, window = 2, detailed = TRUE)
 #' # Two sections the detailed indicators fill.
-#' added <- get_results(detailed, "status", measure = c("freshness", "network"))
+#' added <- result_get(detailed, "status", measure = c("freshness", "network"))
 #' added
 #' @export
-author_status <- function(data, n = 20, span = NULL, conf_level = 0.95, adjust = "none", period = 5, window = 3,
+authorship_trends <- function(data, n = 20, span = NULL, conf_level = 0.95, adjust = "none", period = 5, window = 3,
                           top = 10, buffer = 3, min_papers = 1, detailed = FALSE, sep = ";") {
   data <- .bb_check(data)
   .bb_needs(data, c("AU", "PY"))
@@ -773,8 +775,8 @@ author_status <- function(data, n = 20, span = NULL, conf_level = 0.95, adjust =
   status <- data.frame(status["section"], set = about$set, status[setdiff(names(status), "section")],
                        stringsAsFactors = FALSE)
   authors <- .as_authors(long, years, n, conf_level, adjust)
-  # author_survival() reads the same bylines and would say again what .ay_long() has said above.
-  followed <- suppressMessages(author_survival(dated, buffer = buffer, conf_level = conf_level, sep = sep))$cohorts
+  # authorship_survival() reads the same bylines and would say again what .ay_long() has said above.
+  followed <- suppressMessages(authorship_survival(dated, buffer = buffer, conf_level = conf_level, sep = sep))$cohorts
   cohorts <- .as_cohorts(followed[followed$cohort %in% years, , drop = FALSE], max(long$year) - buffer)
   called <- table(factor(status$trend, levels = c("rising", "falling", "no trend shown")))
   .bb_result(status, "author_status", "authors",

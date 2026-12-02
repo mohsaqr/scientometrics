@@ -3,7 +3,7 @@
 #
 # The sources of every indicator, with the definitions as their authors give
 # them, are in research_notes/Keyword indicators/. The statistics of the
-# trends are those of field_status() (R/field_status.R).
+# trends are those of field_trends() (R/field_status.R).
 
 # ---- the indicators of the field -------------------------------------------
 
@@ -362,7 +362,7 @@
 #' **Experimental.** Under review: its arguments, columns and results may
 #' change.
 #'
-#' `keyword_status()` reads what the keywords of a field say about where it
+#' `vocabulary_trends()` reads what the keywords of a field say about where it
 #' stands. Year by year it measures how large the vocabulary is, how evenly
 #' the keywords are used, how much of the vocabulary carries over from one
 #' year to the next and how the keywords hang together, and tests each
@@ -373,7 +373,7 @@
 #' @details
 #' A keyword counts once in a paper and is told without regard to capitals
 #' or the spaces around it. Spellings are not merged: do that first
-#' ([clean_keywords()]), since a variant spelling counts as a new keyword, a
+#' ([keyword_clean()]), since a variant spelling counts as a new keyword, a
 #' single-use keyword and a lost one (Isenberg et al., 2017, lose 7% of
 #' their vocabulary to merging). The history of a keyword is read in all the
 #' papers up to the last year of the span, the years before the span too.
@@ -387,7 +387,7 @@
 #' this fault, the distinct keywords expected in the same number of papers
 #' every year (`sample_papers`). That count is sample-based rarefaction
 #' (Hurlbert, 1971; Colwell, Mao & Chang, 2004), computed exactly as in
-#' [field_status()]; no study of keywords uses it under that name, and it is
+#' [field_trends()]; no study of keywords uses it under that name, and it is
 #' the fixed quota by which Milojevic (2015) measures the cognitive extent
 #' of a field on title phrases.
 #'
@@ -435,9 +435,9 @@
 #' package; without it they are left out.
 #'
 #' **The keywords.** For the `n` most used in the span: the years of use,
-#' with the median and quartiles ([trend_topics()]) and the mean; the trend
+#' with the median and quartiles ([keyword_timing()]) and the mean; the trend
 #' of the share of a year's papers with keywords that use the keyword,
-#' tested as in [trends()] (Mann-Kendall, Sen's slope in percentage points a
+#' tested as in [keyword_trends()] (Mann-Kendall, Sen's slope in percentage points a
 #' year, Hamed and Rao's correction, and the odds ratio a year); the z-score
 #' of the last year against the years before (Marrone, 2020); the strongest
 #' burst by the two-state model of Kleinberg (2003, section 4), with `s` and
@@ -456,15 +456,15 @@
 #' 2020): the share still in use after 1, 2, ... years, by the product-limit
 #' method with Greenwood's limits on the log scale.
 #'
-#' **The trend** of each yearly indicator is tested as [field_status()]
+#' **The trend** of each yearly indicator is tested as [field_trends()]
 #' tests it: the Mann-Kendall test with Sen's slope and the correction of
 #' Hamed and Rao, and for the shares the Cochran-Armitage test and the odds
 #' ratio a year. The p-values are adjusted only when `adjust` asks for it.
 #' Nearly all of these indicators grow or shrink with the papers of a year:
 #' only the rarefied count is of the same number of papers every year.
 #'
-#' @inheritParams field_status
-#' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
+#' @inheritParams field_trends
+#' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
 #'   data frame, one row per paper, with a year (`PY`) and keywords. With
 #'   authors (`AU`), the emergence of a keyword asks for more than one group
 #'   of authors.
@@ -489,23 +489,25 @@
 #' @param column The name of a column of keywords to read in place of that
 #'   of `what`. Default `NULL`.
 #'
+#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
+#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
 #' @return A `scientometrics_result` of kind `"keyword_status"`, a list of
 #'   five data frames.
 #'
-#'   `get_results(x, "status")`, one row per indicator of the field, with
-#'   the columns of the status table of [field_status()]: `section`,
+#'   `result_get(x, "status")`, one row per indicator of the field, with
+#'   the columns of the status table of [field_trends()]: `section`,
 #'   `indicator`, `label`, `kind`, `years`, `first_year`, `last_year`,
 #'   `first`, `last`, `slope`, `slope_low`, `slope_high`, `intercept`,
 #'   `tau`, `p_value`, `exact`, `p_adjusted` (only with `adjust`),
 #'   `serial_ratio`, `serial_p`, `trend`, `holds` and `source`.
 #'
-#'   `get_results(x, "years")`, one row per indicator and year, as in
-#'   [field_status()] (`value`, with `conf_low` and `conf_high` for a share
+#'   `result_get(x, "years")`, one row per indicator and year, as in
+#'   [field_trends()] (`value`, with `conf_low` and `conf_high` for a share
 #'   or a mean, `n`, `basis`, and `count`, `out_of` and `counted` for a
-#'   share); `get_results(x, "shares")`, one row per share tested on its
+#'   share); `result_get(x, "shares")`, one row per share tested on its
 #'   units (the odds ratio a year and the Cochran-Armitage test).
 #'
-#'   `get_results(x, "keywords")`, one row per keyword followed, the fastest
+#'   `result_get(x, "keywords")`, one row per keyword followed, the fastest
 #'   risers first: `keyword` (as first written), `papers` in the span,
 #'   `first_used`, `year_q1`, `year_median`, `year_q3` and `year_mean` (the
 #'   years of its papers), `first_percent` and `last_percent` (its share of
@@ -517,7 +519,7 @@
 #'   `emergence_score` and `emergent` (`NA` when the span has fewer than ten
 #'   years in a row).
 #'
-#'   `get_results(x, "survival")`, one row per number of years: `years`,
+#'   `result_get(x, "survival")`, one row per number of years: `years`,
 #'   `keywords_at_risk`, `left`, `percent_in_use`, `conf_low`, `conf_high`.
 #'   The table is absent when no keyword enters after the first year of the
 #'   data.
@@ -632,11 +634,11 @@
 #' The sources of the trend tests and of the diversity and rarefaction
 #' measures (Mann, Kendall, Sen, Hamed and Rao, Cochran, Armitage, Hill,
 #' Jost, Simpson, Shannon, Hurlbert, Colwell, Milojevic, Small, Braam) are
-#' given in [field_status()].
+#' given in [field_trends()].
 #'
-#' @seealso [field_status()] for the field as a whole, [author_status()] for
-#'   its authors; [trends()], [trend_topics()], [thematic_map()] and
-#'   [thematic_evolution()] for the topics; [clean_keywords()] to merge
+#' @seealso [field_trends()] for the field as a whole, [authorship_trends()] for
+#'   its authors; [keyword_trends()], [keyword_timing()], [theme_map()] and
+#'   [theme_evolution()] for the topics; [keyword_clean()] to merge
 #'   spellings first.
 #'
 #' @examples
@@ -648,13 +650,13 @@
 #'   year = rep(2012:2021, each = 12),
 #'   keywords = vapply(seq_len(120), \(i) paste(sample(words, 3), collapse = "; "), character(1))
 #' )
-#' status <- keyword_status(papers, n = 8, top = 3)
+#' status <- vocabulary_trends(papers, n = 8, top = 3)
 #' status
-#' get_results(status, "keywords")
-#' stability <- get_results(status, "years", measure = "keyword_stability")
+#' result_get(status, "keywords")
+#' stability <- result_get(status, "years", measure = "keyword_stability")
 #' stability
 #' @export
-keyword_status <- function(data, what = c("keywords", "keywords_plus"), n = 50, span = NULL, conf_level = 0.95,
+vocabulary_trends <- function(data, what = c("keywords", "keywords_plus"), n = 50, span = NULL, conf_level = 0.95,
                            adjust = "none", top = 10, min_papers = 1, sample_papers = NULL, s = 2, gamma = 1,
                            survival_years = 10, column = NULL, sep = ";") {
   what <- match.arg(what)

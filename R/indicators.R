@@ -1,10 +1,10 @@
 # ---- indicators: trend topics, normalised citations, network measures, life cycle
 #
 # Four analyses of bibliometrix in the grammar of this package:
-#   trend_topics()          bibliometrix::fieldByYear()
-#   normalized_citations()  bibliometrix::normalizeCitationScore()
+#   keyword_timing()          bibliometrix::fieldByYear()
+#   citation_normalised()  bibliometrix::normalizeCitationScore()
 #   network_measures()      bibliometrix::networkStat(), on a network of bibnets
-#   life_cycle()            bibliometrix::lifeCycle()
+#   field_lifecycle()            bibliometrix::lifeCycle()
 # Every selection bibliometrix makes inside is an argument here, and every
 # paper or term left out is counted in a message.
 
@@ -30,7 +30,7 @@
 #' Find the years in which each term of a field is used
 #'
 #' @description
-#' `trend_topics()` gives, for each term of a field (author keywords by
+#' `keyword_timing()` gives, for each term of a field (author keywords by
 #' default), how often it appears and the quartiles of the years of the
 #' papers it appears in. It then shows, for each median year, the most
 #' frequent terms whose use is centred on that year. It answers which
@@ -56,7 +56,7 @@
 #' appearances are left out, and so are the terms whose median year is
 #' outside `median_years`.
 #'
-#' The terms are read as [frequencies()] reads the field, which is not quite
+#' The terms are read as [keyword_descriptives()] reads the field, which is not quite
 #' how `fieldByYear()` reads it: here repeated records (the same `SR`) are
 #' counted once and full stops, commas and runs of white space are made one
 #' space, so `SELF-REGULATED  LEARNING` and `SELF-REGULATED LEARNING` are
@@ -68,12 +68,9 @@
 #' The median year says when a term was used most, within the years of the
 #' data: in an export that ends in an incomplete year every median is pulled
 #' a little earlier, and a term used throughout has a median in the middle.
-#' [trends()] gives the papers of each year for the most frequent terms.
+#' [keyword_trends()] gives the papers of each year for the most frequent terms.
 #'
-#' @inheritParams frequencies
-#' @param what The field: `"keywords"` (default, author keywords, `DE`),
-#'   `"keywords_plus"` (`ID`, bibliometrix's default), `"authors"`,
-#'   `"sources"`, `"institutions"`, `"countries"` or `"document_types"`.
+#' @inheritParams keyword_descriptives
 #' @param min_freq The fewest appearances a term is shown with: one whole
 #'   number, 1 or more. Default 2, as bibliometrix (`min.freq`).
 #' @param n_per_year How many terms are shown for each median year, those
@@ -85,14 +82,14 @@
 #'   (`timespan`). `span` is different: it chooses the papers that are read.
 #'
 #' @return A `scientometrics_result` with two tables, each read with
-#'   [get_results()]:
+#'   [result_get()]:
 #'
-#'   * `get_results(x, "trend_topics")` (the main table): one row per term
+#'   * `result_get(x, "trend_topics")` (the main table): one row per term
 #'     shown, earliest median year first, then most appearances, then name.
 #'     `term`, `frequency` (appearances), `year_q1`, `year_median`, `year_q3`
 #'     (the quartiles of the years of its appearances, rounded) and `rank`
 #'     (its place by `frequency` among all the terms of its median year).
-#'   * `get_results(x, "terms")`: one row per term of the field with a year,
+#'   * `result_get(x, "terms")`: one row per term of the field with a year,
 #'     in the same order and with the same columns, and `status`: `"shown"`,
 #'     `"beyond_n_per_year"`, `"below_min_freq"` or `"outside_median_years"`
 #'     (the first reason that applies, in that order).
@@ -123,15 +120,16 @@
 #'                "CHATBOT", "CHATBOT"),
 #'   year = c(2015, 2016, 2017, 2021, 2022, 2023)
 #' )
-#' topics <- trend_topics(papers)
-#' get_results(topics, "trend_topics")
-#' frequent <- trend_topics(papers, min_freq = 3)
-#' get_results(frequent, "terms")
+#' topics <- keyword_timing(papers)
+#' result_get(topics, "trend_topics")
+#' frequent <- keyword_timing(papers, min_freq = 3)
+#' result_get(frequent, "terms")
 #' plot(topics)
-#' @seealso [trends()] for the papers of each year by term; [frequencies()]
+#' @seealso [keyword_trends()] for the papers of each year by term; [keyword_descriptives()]
 #'   for how the terms are read and counted.
-#' @export
-trend_topics <- function(data, what = c("keywords", "keywords_plus", "authors", "sources", "institutions", "countries",
+#' @name keyword_timing
+#' @usage NULL
+.trend_topics <- function(data, what = c("keywords", "keywords_plus", "authors", "sources", "institutions", "countries",
                                         "document_types"),
                          min_freq = 2, n_per_year = 5, median_years = NULL, column = NULL, sep = ";", span = NULL,
                          remove = NULL) {
@@ -211,7 +209,7 @@ trend_topics <- function(data, what = c("keywords", "keywords_plus", "authors", 
 #' Divide each paper's citations by the mean of the papers of its year in the data
 #'
 #' @description
-#' `normalized_citations()` divides the citations of each paper by the mean
+#' `citation_normalised()` divides the citations of each paper by the mean
 #' citations of the papers of the same year in the data, and sums the ratio
 #' up for each author, source or country. It answers which papers, authors,
 #' sources or countries are cited more than the papers of their years in
@@ -246,7 +244,7 @@ trend_topics <- function(data, what = c("keywords", "keywords_plus", "authors", 
 #' (bibliometrix compares the papers without a year with each other); an
 #' author's papers are those that list the author's name exactly
 #' (bibliometrix finds them with `regexpr()`, so `LI J` also takes the
-#' papers of `LI JX`); a source is read as [frequencies()] reads it, commas
+#' papers of `LI JX`); a source is read as [keyword_descriptives()] reads it, commas
 #' deleted. A paper without an entry (no source, no country) is left out of
 #' the entries, with a message, and stays in the mean of its year
 #' (bibliometrix makes a group of the papers without a source). Countries
@@ -255,7 +253,7 @@ trend_topics <- function(data, what = c("keywords", "keywords_plus", "authors", 
 #' Local citations (bibliometrix's `MNLCS`) are not computed here: give a
 #' column of local citations as `citations` to normalise those instead.
 #'
-#' @inheritParams frequencies
+#' @inheritParams keyword_descriptives
 #' @param what What the ratios are given for: `"papers"` (default),
 #'   `"authors"`, `"sources"` or `"countries"`.
 #' @param n How many rows are returned, in the order of `order_by` (for
@@ -287,9 +285,11 @@ trend_topics <- function(data, what = c("keywords", "keywords_plus", "authors", 
 #' @param citations The column of citations to normalise. Default `"TC"`
 #'   (`cited_by_count` in a bibliography).
 #'
-#' @return A `scientometrics_result`, each table read with [get_results()]:
+#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
+#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
+#' @return A `scientometrics_result`, each table read with [result_get()]:
 #'
-#'   * `get_results(x, "normalized_citations")` (the main table). For
+#'   * `result_get(x, "normalized_citations")` (the main table). For
 #'     `"papers"`, one row per paper with a year and citations, highest ratio
 #'     first: `paper` (`SR`), `year`, `citations`, `year_mean_citations` (the
 #'     mean of the papers of its year in the data) and `ncs_within_data`. For
@@ -303,10 +303,10 @@ trend_topics <- function(data, what = c("keywords", "keywords_plus", "authors", 
 #'     and last on among those with two authors or more), and the total
 #'     under the counting asked for beside the two every reader knows:
 #'     `ncs_<counting>`, `ncs_full` and `ncs_fractional`.
-#'   * `get_results(x, "years")`: one row per year, `year`, `papers` and
+#'   * `result_get(x, "years")`: one row per year, `year`, `papers` and
 #'     `mean_citations` (the reference of each paper of that year).
-#'   * For authors only, `get_results(x, "credit")` and
-#'     `get_results(x, "credited_citations")`: one row per author shown, in
+#'   * For authors only, `result_get(x, "credit")` and
+#'     `result_get(x, "credited_citations")`: one row per author shown, in
 #'     the same order, with `name` and the papers or the citations of the
 #'     author under the counting asked for, `full` and `fractional`. No way of
 #'     sharing a paper is the right one, which is why they stand beside each
@@ -348,15 +348,15 @@ trend_topics <- function(data, what = c("keywords", "keywords_plus", "authors", 
 #'   PY = c(2020, 2020, 2021, 2021),
 #'   TC = c(30, 10, 4, 12)
 #' )
-#' normalized_citations(papers)
-#' by_author <- normalized_citations(papers, what = "authors")
-#' get_results(by_author, "normalized_citations")
-#' get_results(by_author, "credit")
+#' citation_normalised(papers)
+#' by_author <- citation_normalised(papers, what = "authors")
+#' result_get(by_author, "normalized_citations")
+#' result_get(by_author, "credit")
 #' @seealso [citation_percentiles()] for percentiles within reference sets;
-#'   [cited()] and [hindex()] for citation counts; [author_positions()] for
+#'   [citation_ranking()] and [author_hindex()] for citation counts; [author_positions()] for
 #'   the ways of sharing a paper.
 #' @export
-normalized_citations <- function(data, what = c("papers", "authors", "sources", "countries"), n = 20, min_papers = 1,
+citation_normalised <- function(data, what = c("papers", "authors", "sources", "countries"), n = 20, min_papers = 1,
                                  counting = c("flae_normalized", "full", "fractional", "harmonic_parabolic", "first",
                                               "last", "harmonic", "position_weighted"),
                                  order_by = c("total", "mean"), position_weights = NULL,
@@ -364,7 +364,7 @@ normalized_citations <- function(data, what = c("papers", "authors", "sources", 
                                  sep = ";", span = NULL) {
   what <- match.arg(what)
   counting_given <- !missing(counting)
-  counting <- .ay_counting(counting, eval(formals(normalized_citations)$counting))
+  counting <- .ay_counting(counting, eval(formals(citation_normalised)$counting))
   if (!is.null(position_weights)) {
     if (!(is.numeric(position_weights) && length(position_weights) >= 1L && !anyNA(position_weights) &&
           all(position_weights > 0))) .bad_input("`position_weights` must be positive numbers, the first author's first")
@@ -646,7 +646,7 @@ normalized_citations <- function(data, what = c("papers", "authors", "sources", 
 #' hub and authority scores also start from a random vector and run from
 #' `seed`. The random state of the session is restored afterwards.
 #'
-#' [analyse_networks()] builds and measures the networks of the papers with
+#' [networks()] builds and measures the networks of the papers with
 #' cograph instead of igraph.
 #'
 #' @inheritParams network_of
@@ -669,9 +669,9 @@ normalized_citations <- function(data, what = c("papers", "authors", "sources", 
 #'   [network_of()]; not used when `data` is already a network.
 #'
 #' @return A `scientometrics_result` with four tables, each read with
-#'   [get_results()]:
+#'   [result_get()]:
 #'
-#'   * `get_results(x, "network_measures")` (the main table): one row per
+#'   * `result_get(x, "network_measures")` (the main table): one row per
 #'     measure, `measure` and `value`. The measures: `nodes`, `links`,
 #'     `density`, `transitivity` (global), `diameter`, `mean_path_length`,
 #'     `components`, `largest_component` (its nodes),
@@ -680,16 +680,16 @@ normalized_citations <- function(data, what = c("papers", "authors", "sources", 
 #'     `communities`, `modularity` and, for a stochastic algorithm,
 #'     `community_runs`, `community_partitions` (distinct partitions among
 #'     the runs) and `community_agreement`.
-#'   * `get_results(x, "nodes")`: one row per node, most links first, then
+#'   * `result_get(x, "nodes")`: one row per node, most links first, then
 #'     largest strength, then name. `node`, `community`, `degree`, `strength`
 #'     (sum of weights), `degree_centrality`, `closeness`, `betweenness`,
 #'     `eigenvector`, `pagerank`, `hub`, `authority`.
-#'   * `get_results(x, "communities")`: one row per community, largest first
+#'   * `result_get(x, "communities")`: one row per community, largest first
 #'     (communities of one size in the algorithm's own order). `community`,
 #'     `nodes`, `links_within`, `links_out`, `top_nodes` (its first three
 #'     nodes in the order of the `nodes` table). Absent with
 #'     `communities = "none"`.
-#'   * `get_results(x, "degree_distribution")`: one row per degree. `degree`,
+#'   * `result_get(x, "degree_distribution")`: one row per degree. `degree`,
 #'     `nodes`, `proportion` and `cumulative` (the share of nodes with that
 #'     degree or more).
 #'
@@ -735,12 +735,12 @@ normalized_citations <- function(data, what = c("papers", "authors", "sources", 
 #' if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", quietly = TRUE)) {
 #'   measured <- network_measures(papers, what = "authors")
 #'   print(measured)
-#'   nodes <- get_results(measured, "nodes")
+#'   nodes <- result_get(measured, "nodes")
 #'   print(nodes)
-#'   get_results(measured, "communities")
+#'   result_get(measured, "communities")
 #' }
-#' @seealso [analyse_networks()] for networks built and measured with
-#'   cograph; [network_of()] for the network; [plot_network()] to draw it.
+#' @seealso [networks()] for networks built and measured with
+#'   cograph; [network_of()] for the network; [figure_network()] to draw it.
 #' @export
 network_measures <- function(data,
                              what = c("authors", "keywords", "keywords_plus", "countries", "institutions", "sources",
@@ -926,7 +926,7 @@ network_measures <- function(data,
 #' Fit a logistic life cycle to the papers per year
 #'
 #' @description
-#' `life_cycle()` fits the logistic "life cycle" of a field to its papers
+#' `field_lifecycle()` fits the logistic "life cycle" of a field to its papers
 #' per year: growth that speeds up, peaks and slows to a saturation. It
 #' answers how many papers the field will reach in all, in which year its
 #' production peaks, and how long its growth takes. The parameters come with
@@ -972,7 +972,7 @@ network_measures <- function(data,
 #' bound without a word when the fit runs into it); no forecast is made
 #' unless `forecast` asks.
 #'
-#' @inheritParams frequencies
+#' @inheritParams keyword_descriptives
 #' @param year The publication-year column. Default `"PY"` (`year` in a
 #'   bibliography). Papers without a year are left out, with a message.
 #' @param drop_last Whether the last year is left out of the fit, as an
@@ -983,21 +983,23 @@ network_measures <- function(data,
 #' @param conf_level Level of the intervals: one number between 0 and 1.
 #'   Default 0.95.
 #'
+#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
+#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
 #' @return A `scientometrics_result` with three tables, each read with
-#'   [get_results()]:
+#'   [result_get()]:
 #'
-#'   * `get_results(x, "life_cycle")` (the main table): one row per
+#'   * `result_get(x, "life_cycle")` (the main table): one row per
 #'     parameter, `parameter`, `estimate`, `std_error`, `conf_low`,
 #'     `conf_high`. The parameters: `K`, `peak_year`, `delta_t`, and, derived
 #'     from them without an interval, `peak_papers`, `year_10_percent`,
 #'     `year_90_percent` and `year_99_percent`.
-#'   * `get_results(x, "fit")`: one row per measure, `measure` and `value`.
+#'   * `result_get(x, "fit")`: one row per measure, `measure` and `value`.
 #'     `converged` (1 or 0), `iterations` (of `nls()`), `years`,
 #'     `peak_in_data` (1 when the fitted peak is within the years of the
 #'     data, 0 when it is an extrapolation), `r_squared` (`NA` when every
 #'     year has the same papers), `rmse`, `aic`, `bic` (as bibliometrix
 #'     computes them, with three parameters).
-#'   * `get_results(x, "fitted")`: one row per year, forecast years last.
+#'   * `result_get(x, "fitted")`: one row per year, forecast years last.
 #'     `year`, `papers` and `cumulative` (`NA` for a forecast year),
 #'     `fitted` (papers of the year on the curve) and `fitted_cumulative`
 #'     (the cumulative curve).
@@ -1025,13 +1027,13 @@ network_measures <- function(data,
 #' # A field that grows, peaks in 2013 and declines: 277 papers in 16 years.
 #' per_year <- c(1, 2, 4, 7, 12, 19, 27, 34, 38, 37, 32, 25, 17, 11, 7, 4)
 #' papers <- data.frame(year = rep(2005:2020, times = per_year))
-#' cycle <- life_cycle(papers)
+#' cycle <- field_lifecycle(papers)
 #' cycle
-#' get_results(cycle, "fit")
+#' result_get(cycle, "fit")
 #' plot(cycle)
-#' @seealso [growth()] for the growth of the papers per year; [trends()].
+#' @seealso [field_growth()] for the growth of the papers per year; [keyword_trends()].
 #' @export
-life_cycle <- function(data, year = "PY", drop_last = FALSE, forecast = 0, conf_level = 0.95, span = NULL) {
+field_lifecycle <- function(data, year = "PY", drop_last = FALSE, forecast = 0, conf_level = 0.95, span = NULL) {
   data <- .bb_span(.bb_check(data), span, year)
   .bb_one_string(year, "year")
   .bb_needs(data, year)

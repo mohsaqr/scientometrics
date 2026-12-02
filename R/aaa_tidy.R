@@ -82,7 +82,7 @@
     # A review sheet or a set of proposals is returned as it is; papers come back tidy.
     if (is.data.frame(result) && identical(class(result), "data.frame") && is.data.frame(data) &&
         nrow(result) == nrow(data)) {
-      as_tidy(result)
+      data_tidy(result)
     } else {
       result
     }

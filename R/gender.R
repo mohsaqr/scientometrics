@@ -171,11 +171,11 @@
 }
 
 # The gender of each author, read from the `gender` column of the data, which
-# infer_gender() adds: one entry per author, in the order of the authors.
+# gender_infer() adds: one entry per author, in the order of the authors.
 # A named vector, by the name of the author as .rp_key() writes it.
 .gd_map <- function(data, sep) {
   .gd_sep(sep)
-  if (!"gender" %in% names(data)) .bad_input("the data has no `gender`: infer_gender() adds it")
+  if (!"gender" %in% names(data)) .bad_input("the data has no `gender`: gender_infer() adds it")
   names_of <- strsplit(as.character(data$AU), sep, fixed = TRUE)
   genders_of <- strsplit(as.character(data$gender), sep, fixed = TRUE)
   aligned <- lengths(names_of) == lengths(genders_of) & !is.na(data$AU) & !is.na(data$gender)
@@ -186,7 +186,7 @@
   }
   author <- .rp_key(unlist(names_of[aligned], use.names = FALSE))
   gender <- tolower(trimws(unlist(genders_of[aligned], use.names = FALSE)))
-  # infer_gender() writes one gender per author everywhere; a hand-edited column can give one author two.
+  # gender_infer() writes one gender per author everywhere; a hand-edited column can give one author two.
   pairs <- unique(data.frame(author = author, gender = gender, stringsAsFactors = FALSE))
   conflicted <- unique(pairs$author[duplicated(pairs$author)])
   if (length(conflicted) > 0L) {
@@ -220,11 +220,11 @@
 #' Assign a gender to each author from the given name
 #'
 #' @description
-#' `infer_gender()` assigns a gender to each author from the given name and
+#' `gender_infer()` assigns a gender to each author from the given name and
 #' adds it to the bibliography as `gender`, one entry per author in the
-#' order of the authors, as [extract_countries()] adds `country`. The verbs
+#' order of the authors, as [country_extract()] adds `country`. The verbs
 #' about authors then take `gender = "female"`, `"male"` or `"compared"`,
-#' [author_gender()] gives the share of women and [gender_homophily()]
+#' [gender_authorship()] gives the share of women and [gender_homophily()]
 #' whether men and women write with their own gender. With
 #' `output = "authors"` it gives one row per author instead, to check the
 #' assignment and correct it.
@@ -258,7 +258,7 @@
 #'   sent to the server of the model; an interactive session asks first.
 #'   Answers are kept in the cache of the package by model and name and not
 #'   asked for again. `model`, `provider`, `key` and `url` are those of
-#'   [ask_ai()]; see [set_key()].
+#'   [review_ai()]; see [key_set()].
 #'
 #' An author is assigned only when the probability (the share of the
 #' registrations, or the model's confidence) is `threshold` or above: 0.95
@@ -270,7 +270,7 @@
 #' looked up and not sent to a model. A message gives the authors and the
 #' authorships assigned, and why the others are not.
 #'
-#' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
+#' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
 #'   data frame, one row per paper, with authors.
 #' @param method The sources of the assignment, in the order they are
 #'   asked: `"names"`, `"ai"`, or both (`c("names", "ai")`). Default
@@ -282,7 +282,7 @@
 #'   gender you have settled, each named once. Names are matched without
 #'   regard to capitals or spacing. Default `NULL`.
 #' @param model,provider,key,url For `method = "ai"`: the model, and where it
-#'   is reached, as in [ask_ai()]. Default `NULL` each.
+#'   is reached, as in [review_ai()]. Default `NULL` each.
 #' @param cache For `method = "ai"`: keep the answers of the model, and read
 #'   those kept before? `TRUE` (default) or `FALSE`.
 #' @param output `"data"` (default): the bibliography with `gender` added.
@@ -293,7 +293,7 @@
 #'   such as `"a"` is refused), nor inside an author's name, which it would
 #'   split.
 #'
-#' @return With `output = "data"`, the bibliography as [as_tidy()] gives it,
+#' @return With `output = "data"`, the bibliography as [data_tidy()] gives it,
 #'   with `gender` added (replaced if present): `"female"`, `"male"` or
 #'   `"unassigned"` for each author, in the order of the authors and
 #'   separated as they are, so the verbs given the same `sep` read one gender
@@ -328,9 +328,9 @@
 #' (2013). The role of gender in scholarly authorship. *PLoS ONE, 8*(7),
 #' e66212. \doi{10.1371/journal.pone.0066212}
 #'
-#' @seealso [author_gender()] for the share of women, [gender_homophily()],
-#'   [author_positions()], [author_turnover()], [author_joiners()] and
-#'   [author_survival()] for the comparison by gender; [set_key()].
+#' @seealso [gender_authorship()] for the share of women, [gender_homophily()],
+#'   [author_positions()], [authorship_turnover()], [authorship_joiners()] and
+#'   [authorship_survival()] for the comparison by gender; [key_set()].
 #'
 #' @examples
 #' papers <- data.frame(
@@ -339,21 +339,21 @@
 #' )
 #' settled <- data.frame(author = c("Silva, Maria", "Smith, John", "Berg, Anna"),
 #'                       gender = c("female", "male", "female"))
-#' with_gender <- infer_gender(papers, method = NULL, known = settled)
+#' with_gender <- gender_infer(papers, method = NULL, known = settled)
 #' subset(with_gender, select = c(authors, gender))
 #' positions <- author_positions(with_gender, gender = "compared")
-#' get_results(positions, "gender")
+#' result_get(positions, "gender")
 #' # The name list is read on the computer; it needs gender and genderdata.
 #' if (requireNamespace("gender", quietly = TRUE) &&
 #'     requireNamespace("genderdata", quietly = TRUE)) {
-#'   infer_gender(papers, output = "authors")
+#'   gender_infer(papers, output = "authors")
 #' }
 #' \dontrun{
 #' # Names the list leaves open go to a model, which sees the whole name.
-#' infer_gender(papers, method = c("names", "ai"), model = "gpt-5-mini")
+#' gender_infer(papers, method = c("names", "ai"), model = "gpt-5-mini")
 #' }
 #' @export
-infer_gender <- function(data, method = "names", threshold = 0.95, known = NULL, model = NULL, provider = NULL,
+gender_infer <- function(data, method = "names", threshold = 0.95, known = NULL, model = NULL, provider = NULL,
                            key = NULL, url = NULL, cache = TRUE, output = c("data", "authors"), sep = ";") {
   output <- match.arg(output)
   methods <- c("names", "ai")
@@ -368,7 +368,7 @@ infer_gender <- function(data, method = "names", threshold = 0.95, known = NULL,
   .gd_sep(sep)
   known <- .gd_known(known)
   if (is.null(method) && is.null(known)) .bad_input("without a `method`, `known` must give the genders")
-  papers <- as_tidy(data)
+  papers <- data_tidy(data)
   .bb_needs(papers, "authors")
   long <- .ay_long(.bb_check(papers), sep, "infer_gender", years = FALSE)
   authors <- unique(long$author)
@@ -441,8 +441,8 @@ infer_gender <- function(data, method = "names", threshold = 0.95, known = NULL,
 #' Count the women among the authorships, by place on the byline and by year
 #'
 #' @description
-#' `author_gender()` gives the share of women among the authorships of a
-#' bibliography whose authors have a gender ([infer_gender()] adds it): over
+#' `gender_authorship()` gives the share of women among the authorships of a
+#' bibliography whose authors have a gender ([gender_infer()] adds it): over
 #' all, among first, last, middle and sole authors, and by year. The
 #' authorships left unassigned are counted beside every share. It answers
 #' how many of a field's authors are women, and whether women lead its
@@ -460,28 +460,30 @@ infer_gender <- function(data, method = "names", threshold = 0.95, known = NULL,
 #'
 #' The authors left unassigned are not a random part of the field, so the
 #' share of women is a share among the assigned: read it with
-#' `percent_assigned` beside it. See [infer_gender()] for what a gender read
+#' `percent_assigned` beside it. See [gender_infer()] for what a gender read
 #' from a name is and is not.
 #'
-#' @inheritParams frequencies
-#' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
+#' @inheritParams keyword_descriptives
+#' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
 #'   data frame, one row per paper, with authors (`AU`) and the `gender`
-#'   column that [infer_gender()] adds. With a year (`PY`), the shares are
+#'   column that [gender_infer()] adds. With a year (`PY`), the shares are
 #'   also given by year.
 #'
+#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
+#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
 #' @return A `scientometrics_result` of kind `"gender"`, a list of data
 #'   frames.
 #'
-#'   `get_results(x, "positions")`, one row per place on the byline (`all`,
+#'   `result_get(x, "positions")`, one row per place on the byline (`all`,
 #'   `first`, `last`, `middle`, `sole`): `position`, `authorships`,
 #'   `assigned`, `percent_assigned`, `women`, `men`, `percent_women` (`NA`
 #'   when none is assigned) and `percent_women_fractional` (for `all` only).
 #'
-#'   `get_results(x, "years")`, one row per year: `year` and the same counts
+#'   `result_get(x, "years")`, one row per year: `year` and the same counts
 #'   as the positions, over all the authorships of the year (no fractional
 #'   share). The table is absent when the data has no year.
 #'
-#'   `get_results(x, "authors")`, one row per author, most papers first:
+#'   `result_get(x, "authors")`, one row per author, most papers first:
 #'   `author`, `papers` and `gender` (`"female"`, `"male"` or
 #'   `"unassigned"`). `plot(x)` draws the share of women by place.
 #'
@@ -494,10 +496,10 @@ infer_gender <- function(data, method = "names", threshold = 0.95, known = NULL,
 #' Bibliometrics: Global gender disparities in science. *Nature, 504*(7479),
 #' 211-213. \doi{10.1038/504211a}
 #'
-#' @seealso [infer_gender()] to add the genders, [gender_homophily()],
-#'   [author_status()], whose detailed indicators follow the share of women
+#' @seealso [gender_infer()] to add the genders, [gender_homophily()],
+#'   [authorship_trends()], whose detailed indicators follow the share of women
 #'   year by year, and the `gender` argument of [author_positions()],
-#'   [author_turnover()], [author_joiners()] and [author_survival()].
+#'   [authorship_turnover()], [authorship_joiners()] and [authorship_survival()].
 #'
 #' @examples
 #' papers <- data.frame(
@@ -506,13 +508,13 @@ infer_gender <- function(data, method = "names", threshold = 0.95, known = NULL,
 #' )
 #' settled <- data.frame(author = c("Maria Silva", "John Smith", "Anna Berg"),
 #'                       gender = c("female", "male", "female"))
-#' with_gender <- infer_gender(papers, method = NULL, known = settled)
-#' women <- author_gender(with_gender)
+#' with_gender <- gender_infer(papers, method = NULL, known = settled)
+#' women <- gender_authorship(with_gender)
 #' women
-#' get_results(women, "years")
-#' get_results(women, "authors")
+#' result_get(women, "years")
+#' result_get(women, "authors")
 #' @export
-author_gender <- function(data, sep = ";", span = NULL) {
+gender_authorship <- function(data, sep = ";", span = NULL) {
   data <- .bb_span(.bb_check(data), span)
   map <- .gd_map(data, sep)
   long <- .ay_long(data, sep, "author_gender", years = FALSE)

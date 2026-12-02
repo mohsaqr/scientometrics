@@ -102,11 +102,11 @@ The co-authorship network links two of the 50 authors with most papers when they
 every paper counts 1 and the links are not normalised. Three centralities describe each author: degree,
 the number of co-authors in the network; strength, the sum of the weights of the links, here the joint
 papers with those co-authors (Opsahl et al., 2010); and eigenvector centrality, which is high for authors
-linked to other central authors (Bonacich, 1972). `analyse_networks()` builds the network and computes
+linked to other central authors (Bonacich, 1972). `networks()` builds the network and computes
 the centralities.
 
 ```{r collaboration}
-together <- analyse_networks(la, network = "authors", measures = centralities)
+together <- networks(la, network = "authors", measures = centralities)
 together
 ```
 
@@ -115,7 +115,7 @@ links. DRAGAN GASEVIC has the most co-authors (24) and the largest strength (303
 other authors of the network), followed by ROBERTO MARTINEZ-MALDONADO (20 co-authors, 194 joint papers).
 
 ```{r collaboration-measures}
-author_measures <- get_results(together, "measures")
+author_measures <- result_get(together, "measures")
 head(author_measures, 12)
 ```
 
@@ -125,7 +125,7 @@ joint papers. Eigenvector centrality is 1 for DRAGAN GASEVIC and 0.79 for ROBERT
 whose strongest ties are with each other and with other central authors.
 
 ```{r collaboration-edges}
-author_edges <- get_results(together, "edges")
+author_edges <- result_get(together, "edges")
 head(author_edges, 8)
 ```
 
@@ -134,7 +134,7 @@ OGATA and RWITAJIT MAJUMDAR (71) and CARLOS DELGADO KLOOS and PEDRO J. MUNOZ-MER
 counting without normalisation, the weight of a tie is its number of joint papers.
 
 ```{r collaboration-properties}
-author_properties <- get_results(together, "properties")
+author_properties <- result_get(together, "properties")
 author_properties
 ```
 
@@ -146,7 +146,7 @@ diameter (37) and the mean distance (5.29), which are therefore sums of joint pa
 paths rather than numbers of steps. The decisions that built the network are recorded with it.
 
 ```{r collaboration-construction}
-construction <- get_results(together, "construction")
+construction <- result_get(together, "construction")
 construction
 ```
 
@@ -154,7 +154,7 @@ Communities of authors were detected with the Louvain method (Blondel et al., 20
 community has its own colour, nodes are sized by strength and links are as wide as their weight.
 
 ```{r collaboration-plot, fig.width = 9, fig.height = 8.5}
-plot_network(together, communities = TRUE)
+figure_network(together, communities = TRUE)
 ```
 
 The Louvain method divides the 47 authors into eight communities. The largest gathers DRAGAN GASEVIC,
@@ -171,7 +171,7 @@ authors are those whose papers cite the most distinct references. Among them nea
 some reference, so each author keeps only its three heaviest links (`prune = 3`).
 
 ```{r coupling}
-coupled <- analyse_networks(la, network = "authors", type = "coupling", prune = 3, measures = centralities)
+coupled <- networks(la, network = "authors", type = "coupling", prune = 3, measures = centralities)
 coupled
 ```
 
@@ -181,7 +181,7 @@ MARTINEZ-MALDONADO 15. The references of all the papers of an author are pooled,
 coupled through their joint papers, and coupling partly repeats co-authorship.
 
 ```{r coupling-plot, fig.width = 9, fig.height = 8.5}
-plot_network(coupled, communities = TRUE)
+figure_network(coupled, communities = TRUE)
 ```
 
 The coupling network is a star around DRAGAN GASEVIC, with ROBERTO MARTINEZ-MALDONADO as a second centre
@@ -195,7 +195,7 @@ each read as the first author of a reference (White & Griffith, 1981), and writt
 lists, with initials. Each author keeps its three heaviest links.
 
 ```{r cocitation}
-cited <- analyse_networks(la, network = "authors", type = "co_citation", prune = 3, measures = centralities)
+cited <- networks(la, network = "authors", type = "co_citation", prune = 3, measures = centralities)
 cited
 ```
 
@@ -204,7 +204,7 @@ and FERGUSON R. (30) are among the three most co-cited authors of almost every o
 next, ROMERO C. and VERBERT K., keep 7 links each.
 
 ```{r cocitation-plot, fig.width = 9, fig.height = 8.5}
-plot_network(cited, communities = TRUE)
+figure_network(cited, communities = TRUE)
 ```
 
 SIEMENS G. and FERGUSON R. fall in one community with SLADE S., PRINSLOO P., CLOW D. and other authors of
@@ -220,7 +220,7 @@ other keyword; it is left out with its variant *learning analytics (LA)* (`remov
 frequent keywords form a dense network, so each keeps its three heaviest links.
 
 ```{r keywords, message = TRUE}
-keywords <- analyse_networks(la, network = "keywords", prune = 3, remove = search_terms,
+keywords <- networks(la, network = "keywords", prune = 3, remove = search_terms,
                              measures = centralities)
 keywords
 ```
@@ -230,7 +230,7 @@ Before pruning, the 50 keywords have 831 links. EDUCATIONAL DATA MINING (27 link
 eigenvector centrality (1).
 
 ```{r keywords-plot, fig.width = 9, fig.height = 8.5}
-plot_network(keywords, communities = TRUE)
+figure_network(keywords, communities = TRUE)
 ```
 
 The methods of the field (educational data mining, machine learning, artificial intelligence, big data,
@@ -242,13 +242,13 @@ Singular and plural forms of one keyword (MOOC and MOOCs, Dashboard and Dashboar
 ## International collaboration
 
 Two countries collaborate when authors from both sign the same paper (Luukkonen et al., 1993). The
-countries of a paper are read from the addresses of its authors (`extract_countries()`). Each country
+countries of a paper are read from the addresses of its authors (`country_extract()`). Each country
 keeps its three heaviest links.
 
 ```{r countries}
-la_countries <- extract_countries(la)
-countries <- analyse_networks(la_countries, network = "countries", prune = 3, measures = centralities)
-countries
+la_countries <- country_extract(la)
+country_network <- networks(la_countries, network = "countries", prune = 3, measures = centralities)
+country_network
 ```
 
 Before pruning, 623 pairs of the 50 countries share a paper. The UNITED KINGDOM keeps the most links (30),
@@ -257,7 +257,7 @@ AUSTRALIA the largest eigenvector centrality. Degree and strength part for CROAT
 with a strength of 14.
 
 ```{r countries-plot, fig.width = 9, fig.height = 8.5}
-plot_network(countries, communities = TRUE)
+figure_network(country_network, communities = TRUE)
 ```
 
 The United States, Canada, China and most Asian countries form one community; Australia, the United
@@ -271,7 +271,7 @@ the text of the reference, so a source written in two ways is two nodes. Each so
 heaviest links.
 
 ```{r sources}
-sources <- analyse_networks(la, network = "sources", type = "co_citation", prune = 3,
+sources <- networks(la, network = "sources", type = "co_citation", prune = 3,
                             measures = centralities)
 sources
 ```
@@ -282,7 +282,7 @@ most co-cited sources of almost every other source; the JOURNAL OF LEARNING ANAL
 COMPUTERS & EDUCATION and COMPUTERS AND EDUCATION are one journal written in two ways.
 
 ```{r sources-plot, fig.width = 9, fig.height = 8.5}
-plot_network(sources, communities = TRUE)
+figure_network(sources, communities = TRUE)
 ```
 
 Computers & Education and the British Journal of Educational Technology fall in one community with most
@@ -297,9 +297,9 @@ references, each keeping its three heaviest links. Scopus records 88 references 
 `(2016)`; this entry stands for different works and is left out.
 
 ```{r references, message = TRUE}
-references <- analyse_networks(la, network = "references", prune = 3, remove = "(2016)",
+references <- networks(la, network = "references", prune = 3, remove = "(2016)",
                                measures = centralities)
-reference_measures <- get_results(references, "measures")
+reference_measures <- result_get(references, "measures")
 top_references <- head(reference_measures, 6)
 top_references
 ```
@@ -309,7 +309,7 @@ most links (21 each); the paper of Pardo and Siemens (2014) on ethics and privac
 eigenvector centrality.
 
 ```{r references-plot, fig.width = 9, fig.height = 8.5}
-plot_network(references, communities = TRUE)
+figure_network(references, communities = TRUE)
 ```
 
 The references on ethics and privacy (Slade and Prinsloo; Pardo and Siemens; Ifenthaler and Schumacher)
@@ -323,7 +323,7 @@ Two papers of the corpus are coupled when they cite the same reference (Kessler,
 50 nodes are the papers with the longest reference lists.
 
 ```{r documents}
-documents <- analyse_networks(la, network = "documents", measures = centralities)
+documents <- networks(la, network = "documents", measures = centralities)
 documents
 ```
 
@@ -332,7 +332,7 @@ has the most links (23); a paper of Kshitij Sharma (2025) has the largest streng
 references) and eigenvector centrality (1).
 
 ```{r documents-plot, fig.width = 9, fig.height = 8.5}
-plot_network(documents, communities = TRUE)
+figure_network(documents, communities = TRUE)
 ```
 
 The heaviest links join papers of the same first author: two papers of Kshitij Sharma from 2025, and
@@ -344,7 +344,7 @@ The co-authorship network of authors is built again under fractional counting, i
 $n_k$ authors adds $1/(n_k - 1)$ to each of its links.
 
 ```{r fractional}
-fractional <- analyse_networks(la, network = "authors", counting = "fractional", measures = centralities)
+fractional <- networks(la, network = "authors", counting = "fractional", measures = centralities)
 fractional
 ```
 
@@ -355,7 +355,7 @@ MARTINEZ-MALDONADO keep the most links (15 each), and HIROAKI OGATA has the larg
 ten listed (73.3).
 
 ```{r fractional-edges}
-fractional_edges <- get_results(fractional, "edges")
+fractional_edges <- result_get(fractional, "edges")
 head(fractional_edges, 8)
 ```
 
@@ -370,9 +370,9 @@ The same network is built under full counting with each count divided by the pro
 its two authors, the association strength.
 
 ```{r association}
-association <- analyse_networks(la, network = "authors", similarity = "association",
+association <- networks(la, network = "authors", similarity = "association",
                                 measures = centralities)
-association_edges <- get_results(association, "edges")
+association_edges <- result_get(association, "edges")
 head(association_edges, 8)
 ```
 
@@ -389,16 +389,16 @@ link is kept (`threshold`) and the number of heaviest links each node keeps (`pr
 authors with most papers, the co-authorship network is larger than a figure can show.
 
 ```{r top-100}
-wide <- analyse_networks(la, network = "authors", top_n = 100, measures = centralities)
-wide_properties <- get_results(wide, "properties")
+wide <- networks(la, network = "authors", top_n = 100, measures = centralities)
+wide_properties <- result_get(wide, "properties")
 wide_properties
 ```
 
 Of the 100 authors, 97 have a co-author among the others, with 508 links in three components.
 
 ```{r threshold}
-strong <- analyse_networks(la, network = "authors", top_n = 100, threshold = 10, measures = centralities)
-strong_properties <- get_results(strong, "properties")
+strong <- networks(la, network = "authors", top_n = 100, threshold = 10, measures = centralities)
+strong_properties <- result_get(strong, "properties")
 strong_properties
 ```
 
@@ -406,8 +406,8 @@ With a threshold of ten joint papers, 76 authors and 100 links remain, in 14 com
 falls apart into stable teams.
 
 ```{r prune}
-pruned <- analyse_networks(la, network = "authors", top_n = 100, prune = 2, measures = centralities)
-pruned_properties <- get_results(pruned, "properties")
+pruned <- networks(la, network = "authors", top_n = 100, prune = 2, measures = centralities)
+pruned_properties <- result_get(pruned, "properties")
 pruned_properties
 ```
 
@@ -417,7 +417,7 @@ drops the nodes left without one. The network with the threshold is drawn with t
 Kawai (1989) (`layout = "kk"`), which places its components apart.
 
 ```{r threshold-plot, fig.width = 9, fig.height = 8.5}
-plot_network(strong, layout = "kk")
+figure_network(strong, layout = "kk")
 ```
 
 The largest component holds DRAGAN GASEVIC, ROBERTO MARTINEZ-MALDONADO and their co-authors; the team of
@@ -429,7 +429,7 @@ The co-authorship network is built separately for consecutive periods of four ye
 with the 50 authors with most papers in that period.
 
 ```{r window}
-periods <- analyse_networks(la, network = "authors", window = 4, measures = centralities)
+periods <- networks(la, network = "authors", window = 4, measures = centralities)
 periods
 ```
 

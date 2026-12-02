@@ -155,7 +155,7 @@
 #' blank type or journal counts as missing, and a missing value never merges
 #' with a written one (a type written `"NA"` is a type). Journals whose names
 #' differ only by capitals are one journal, shown in their most used
-#' spelling, as [frequencies()] counts them.
+#' spelling, as [keyword_descriptives()] counts them.
 #'
 #' Which sets and units: the default `by` falls back to the year alone when
 #' the data has no type, with a message; a `by` that names `"type"`
@@ -165,7 +165,7 @@
 #' without rows. `type` is a column of the `papers` table only when `by`
 #' holds it.
 #'
-#' @inheritParams frequencies
+#' @inheritParams keyword_descriptives
 #' @param by The columns that make a reference set: `"year"` and `"type"`
 #'   (default; the year alone when the data has no `type`, with a message),
 #'   optionally with `"journal"`. Must hold `"year"`; each name at most
@@ -188,10 +188,12 @@
 #'   publications (the 500 largest), which is not a rule for venues of a
 #'   topic corpus.
 #'
+#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
+#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
 #' @return A `scientometrics_result` with three tables, each read with
-#'   [get_results()]:
+#'   [result_get()]:
 #'
-#'   * `get_results(x, "papers")` (the main table): one row per paper with a
+#'   * `result_get(x, "papers")` (the main table): one row per paper with a
 #'     count and a year, in the order of the data. `paper` (its identifier,
 #'     see `id`), `year`, `type` (when `by` holds it), `journal` (`NA` when
 #'     the data has none), `citations`, `set_size` (papers in its reference
@@ -199,13 +201,13 @@
 #'     share in the top 10% or 1% of its set, 0 to 1) and `class` (a factor
 #'     of `"poorly"`, `"fairly"`, `"remarkably"`, `"outstandingly"`; `NA` in
 #'     a set without classes).
-#'   * `get_results(x, "sets")`: one row per reference set, sorted by the
+#'   * `result_get(x, "sets")`: one row per reference set, sorted by the
 #'     `by` columns in the order of `by`. The `by` columns, `papers`,
 #'     `mean_citations`, the characteristic scores `b1`, `b2`, `b3`, and the
 #'     percent of its papers in each class (`percent_poorly`,
 #'     `percent_fairly`, `percent_remarkably`, `percent_outstandingly`; `NA`
 #'     when the set has no classes).
-#'   * `get_results(x, "units")`: one row per value of `unit` with at least
+#'   * `result_get(x, "units")`: one row per value of `unit` with at least
 #'     `min_papers` papers, most papers first. The unit (a column named
 #'     `journal`, `year` or `type`), `papers`, `mean_percentile`, `pp_top_10`
 #'     and `pp_top_1` (percent of its papers in the top 10% or 1%, ties
@@ -274,13 +276,13 @@
 #'   cited_by_count = c(rep(0, 90), rep(10, 10), rep(20, 5))
 #' )
 #' shares <- citation_percentiles(papers)
-#' get_results(shares, "units")
-#' get_results(shares, "sets")
+#' result_get(shares, "units")
+#' result_get(shares, "sets")
 #' # Each paper cited 10 times holds 0.55 of a place in the top 10%.
-#' each_paper <- get_results(shares, "papers")
+#' each_paper <- result_get(shares, "papers")
 #' subset(each_paper, citations > 0)
-#' @seealso [normalized_citations()] for citations over the mean of the
-#'   year; [get_results()] for the tables.
+#' @seealso [citation_normalised()] for citations over the mean of the
+#'   year; [result_get()] for the tables.
 #' @section Status:
 #' **Experimental.** Under review: its arguments, columns and results may
 #'   change without notice. Do not rely on it in published work yet.

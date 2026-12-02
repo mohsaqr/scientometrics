@@ -48,7 +48,7 @@ library(scientometrics)
 
 ```{r data}
 la <- readRDS("../../tmp/functions/data/lak.rds")
-la <- extract_countries(la)
+la <- country_extract(la)
 ```
 
 ## Statistical testing of temporal trends
@@ -57,12 +57,12 @@ Each quantity is computed for every year from 2013 to 2025, and each yearly seri
 monotonic trend with the Mann-Kendall test (Mann, 1945), whose size is given by Sen's (1968)
 slope, the median of the slopes between all pairs of years, in the unit of the quantity per year.
 A trend is called rising or falling when p is below 0.05; p-values are not adjusted for the number
-of series. `author_status()` computes twelve core quantities; `detailed = TRUE` adds eighteen that
+of series. `authorship_trends()` computes twelve core quantities; `detailed = TRUE` adds eighteen that
 express a core quantity in another form, and all thirty are read in the sections of their
 phenomena.
 
 ```{r status}
-authors <- author_status(la, span = c(2013, 2025), detailed = TRUE)
+authors <- authorship_trends(la, span = c(2013, 2025), detailed = TRUE)
 ```
 
 Quantities measured on the papers of the five years up to a year (concentration and the
@@ -76,7 +76,7 @@ the number of authorships is the number of names on the bylines, and a first-tim
 with no earlier paper in the data (Price & Gürsey, 1975).
 
 ```{r size}
-size <- get_results(authors, "status", measure = "size")
+size <- result_get(authors, "status", measure = "size")
 size
 ```
 
@@ -114,7 +114,7 @@ Nicholls, 1988). Within one year nearly every author has one paper, so the distr
 over the papers of the five years up to each year.
 
 ```{r concentration}
-concentration <- get_results(authors, "status", measure = c("productivity", "concentration"))
+concentration <- result_get(authors, "status", measure = c("productivity", "concentration"))
 concentration
 ```
 
@@ -141,14 +141,14 @@ classes sum to the authors of the year, and the share of continuants measures th
 community that lasts.
 
 ```{r flows}
-flows <- get_results(authors, "status", measure = "flows")
+flows <- result_get(authors, "status", measure = "flows")
 flows
 ```
 
 The yearly counts of the four classes, with the same window of three years:
 
 ```{r turnover}
-turnover <- author_turnover(la, window = 3)
+turnover <- authorship_turnover(la, window = 3)
 turnover
 ```
 
@@ -183,7 +183,7 @@ team members with no earlier paper with another member and of pairs of members w
 paper together (Zeng et al., 2021).
 
 ```{r teams}
-teams <- get_results(authors, "status", measure = c("teams", "freshness"))
+teams <- result_get(authors, "status", measure = c("teams", "freshness"))
 teams
 ```
 
@@ -207,7 +207,7 @@ that component (Newman, 2001), and the global clustering coefficient, the share 
 triples that are closed (Watts & Strogatz, 1998).
 
 ```{r network}
-network <- get_results(authors, "status", measure = "network")
+network <- result_get(authors, "status", measure = "network")
 network
 ```
 
@@ -229,7 +229,7 @@ International collaboration is measured by the share of papers with authors in s
 Wagner, 2008).
 
 ```{r geography}
-geography <- get_results(authors, "status", measure = "geography")
+geography <- result_get(authors, "status", measure = "geography")
 geography
 ```
 
@@ -251,7 +251,7 @@ change of the share of each year's papers that carry them (Sen's slope, in perce
 year, tested as above).
 
 ```{r top-authors}
-top_authors <- get_results(authors, "authors")
+top_authors <- result_get(authors, "authors")
 top_authors
 ```
 
@@ -271,7 +271,7 @@ and how many still publish, that is, have a paper in the last three years of the
 2025).
 
 ```{r cohorts}
-cohorts <- get_results(authors, "cohorts")
+cohorts <- result_get(authors, "cohorts")
 cohorts
 ```
 
@@ -300,8 +300,8 @@ still followed at that time, with Greenwood's intervals on the log scale. The co
 published on the topic before the data begin.
 
 ```{r survival}
-survival <- author_survival(la, burn_in = 3)
-cohort_survival <- get_results(survival, "cohorts")
+survival <- authorship_survival(la, burn_in = 3)
+cohort_survival <- result_get(survival, "cohorts")
 cohort_survival
 ```
 
@@ -310,7 +310,7 @@ from 2014 to 2022. For the cohorts of 2015 to 2021, between 83.2% and 89.0% of t
 left.
 
 ```{r survival-first-year}
-curves <- get_results(survival, "survival")
+curves <- result_get(survival, "survival")
 first_year <- subset(curves, years == 1)
 first_year
 ```
@@ -346,13 +346,13 @@ probability $1/a!$ (Waltman, 2012). The share ordered on purpose is estimated as
 $(o - c)/(1 - c)$, where $o$ is the observed and $c$ the chance share.
 
 ```{r order}
-alphabetical <- author_order(la, intentional = TRUE, span = c(2013, 2025))
-order_by_size <- get_results(alphabetical, "order")
+alphabetical <- authorship_order(la, intentional = TRUE, span = c(2013, 2025))
+order_by_size <- result_get(alphabetical, "order")
 head(order_by_size, 7)
 ```
 
 ```{r order-trend}
-bylines <- get_results(authors, "status", measure = "byline")
+bylines <- result_get(authors, "status", measure = "byline")
 bylines
 ```
 

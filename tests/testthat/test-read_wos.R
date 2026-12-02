@@ -2,7 +2,7 @@
 # same four records (local_testing_and_equivalence/make_format_fixtures.py makes the others from the plain text).
 
 wos_file <- \(name) test_path("fixtures", "formats", name)
-read_quietly <- \(...) suppressMessages(read_data(...))
+read_quietly <- \(...) suppressMessages(data_read(...))
 # The main table of a result (a list of data frames).
 main_table <- \(result) result[[1L]]
 
@@ -78,14 +78,14 @@ test_that("C1 gives the addresses and which author is at which, RP the reprint a
 
 test_that("references are one per line, kept as written; a \";\" inside one is written \",\"", {
   papers <- read_quietly(wos_file("wos_plaintext.txt"))
-  long <- to_long(papers, what = "references")
+  long <- data_long(papers, what = "references")
   expect_identical(as.vector(table(factor(long$id, levels = papers$id))), c(3L, 3L, 7L, 0L))
   expect_identical(long$reference[long$id == "P00002"][1],
                    "Siadaty M, 2016, COMPUT HUM BEHAV, V59, P469, DOI 10.1016/j.chb.2016.02.025")
   # The DOI of the old Wiley form keeps its place in one reference.
   expect_true(any(long$reference == paste("Ainley M, 1997, J AM SOC INFORM SCI, V48, P693,",
                                           "DOI 10.1002/(SICI)1097-4571(199708)48:8<693::AID-ASI4>3.0.CO,2-O")))
-  expect_message(read_data(wos_file("wos_plaintext.txt")), "1 references held \";\"")
+  expect_message(data_read(wos_file("wos_plaintext.txt")), "1 references held \";\"")
 })
 
 test_that("every Web of Science format gives the same records", {
@@ -136,7 +136,7 @@ test_that("the RIS export: the fields RIS holds, the same values", {
 
 test_that("countries are read from Web of Science addresses, a US address by its last word", {
   papers <- read_quietly(wos_file("wos_plaintext.txt"))
-  located <- suppressMessages(extract_countries(papers))
+  located <- suppressMessages(country_extract(papers))
   # One entry per author, in the order of the authors (hand-read from C1).
   expect_identical(located$country[2], "Serbia; Scotland; Australia; Australia; USA")
   expect_identical(located$country[1], "Canada; Scotland; Canada")
@@ -148,10 +148,10 @@ test_that("countries are read from Web of Science addresses, a US address by its
 
 test_that("downstream verbs run on Web of Science data", {
   papers <- read_quietly(wos_file("wos_plaintext.txt"))
-  authors <- suppressMessages(frequencies(papers, what = "authors"))$frequencies
+  authors <- suppressMessages(.frequencies(papers, what = "authors"))$frequencies
   # Dragan Gasevic is an author of two of the four papers.
   expect_identical(authors$papers[authors$name == "Dragan Gasevic"], 2L)
-  cited <- suppressMessages(reference_table(papers))$references
+  cited <- suppressMessages(reference_extract(papers))$references
   # 13 references, 13 works in their papers. Two references of paper 3 (Jovanovic J, 2017, INTERNET HIGH EDUC,
   # V33, P74 and V34, P74) share first author, year and page but name two volumes: since the review of
   # 2026-11-30 the work key adds the volume when one key holds two volumes, so they are two works (they were
@@ -165,20 +165,20 @@ test_that("downstream verbs run on Web of Science data", {
   expect_gt(nrow(main_table(suppressMessages(reference_turnover(papers)))), 0L)
   expect_gt(nrow(main_table(suppressMessages(reference_survival(papers)))), 0L)
   expect_gt(nrow(main_table(suppressMessages(reference_trajectories(papers, min_citations = 1)))), 0L)
-  expect_gt(nrow(main_table(suppressMessages(reference_years_by_period(papers, width = 2)))), 0L)
-  expect_gt(nrow(main_table(suppressMessages(cited_references(papers, field = "source")))), 0L)
-  local <- main_table(suppressMessages(local_citations_of(papers)))
+  expect_gt(nrow(main_table(suppressMessages(reference_periods(papers, width = 2)))), 0L)
+  expect_gt(nrow(main_table(suppressMessages(reference_ranking(papers, field = "source")))), 0L)
+  local <- main_table(suppressMessages(citation_local(papers)))
   # The 2016 paper is cited by the 2017 paper (by DOI) and by the 2021 paper (no DOI: author, year, source, volume, page).
   expect_identical(local$lcs, c(2L, 1L, 0L, 0L))
-  expect_gt(nrow(main_table(suppressMessages(historiograph_of(papers)))), 0L)
-  expect_identical(nrow(main_table(suppressMessages(disruption_index(papers)))), 4L)
+  expect_gt(nrow(main_table(suppressMessages(citation_historiograph(papers)))), 0L)
+  expect_identical(nrow(main_table(suppressMessages(citation_disruption(papers)))), 4L)
 })
 
 test_that("a Web of Science file without a record is refused by class", {
   empty <- tempfile(fileext = ".txt")
   writeLines(c("FN Clarivate Analytics Web of Science", "VR 1.0", "EF"), empty)
-  expect_error(read_data(empty), class = "scientometrics_bad_input")
-  expect_error(read_data(empty, format = "wos_tab"), class = "scientometrics_bad_input")
+  expect_error(data_read(empty), class = "scientometrics_bad_input")
+  expect_error(data_read(empty, format = "wos_tab"), class = "scientometrics_bad_input")
 })
 
 test_that("real Web of Science exports are read, when they are on this machine", {

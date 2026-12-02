@@ -16,11 +16,11 @@ test_that("a long name goes on two lines, and only a name longer than two lines 
 
 test_that("the growth figure names its fitted line, and the country ranking says how papers are counted", {
   skip_if_not_installed("ggplot2")
-  grown <- plot(growth(data.frame(PY = rep(2015:2024, times = c(2, 3, 3, 5, 6, 8, 11, 13, 18, 22)))))
+  grown <- plot(field_growth(data.frame(PY = rep(2015:2024, times = c(2, 3, 3, 5, 6, 8, 11, 13, 18, 22)))))
   labels <- unlist(lapply(grown$layers, \(layer) layer$aes_params$label))
   expect_true("fitted exponential" %in% labels)
   papers <- data.frame(AU = c("KIM J", "LEE A"), PY = c(2020, 2021), AU1_CO = c("NORWAY", "SPAIN"))
-  ranked <- plot(suppressMessages(describe(papers, "countries")))
+  ranked <- plot(suppressMessages(.describe(papers, "countries")))
   expect_identical(ranked$labels$x, "Papers, by the corresponding author's country")
 })
 
@@ -28,24 +28,24 @@ test_that("the five figure verbs are plot(type =), and refuse what they cannot d
   skip_if_not_installed("ggplot2")
   papers <- data.frame(SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A", "JOURNAL C", "JOURNAL B"),
                        PY = c(2020, 2020, 2021, 2022, 2022, 2023))
-  sources <- describe(papers, "sources")
-  expect_s3_class(plot_bar(sources), "ggplot")
-  expect_s3_class(plot_marimekko(sources), "ggplot")
-  expect_s3_class(plot_waffle(sources), "ggplot")
-  expect_identical(plot_bar(sources)$labels, plot(sources, type = "bars")$labels)
+  sources <- .describe(papers, "sources")
+  expect_s3_class(figure_bar(sources), "ggplot")
+  expect_s3_class(figure_marimekko(sources), "ggplot")
+  expect_s3_class(figure_waffle(sources), "ggplot")
+  expect_identical(figure_bar(sources)$labels, plot(sources, type = "bars")$labels)
   # An alluvial plot needs a table by period; a data frame is not a result.
   expect_error(plot_alluvials(sources), class = "scientometrics_bad_input")
-  expect_error(plot_bar(papers), class = "scientometrics_bad_input")
-  by_period <- describe(papers, "sources", every = 2)
-  expect_s3_class(plot_marimekko(by_period), "ggplot")
-  expect_s3_class(plot_waffle(by_period), "ggplot")
+  expect_error(figure_bar(papers), class = "scientometrics_bad_input")
+  by_period <- .describe(papers, "sources", every = 2)
+  expect_s3_class(figure_marimekko(by_period), "ggplot")
+  expect_s3_class(figure_waffle(by_period), "ggplot")
   skip_if_not_installed("treemapify")
-  expect_s3_class(plot_treemap(by_period), "ggplot")
+  expect_s3_class(figure_treemap(by_period), "ggplot")
 })
 
 test_that("periods are named by the years of the data they hold", {
   papers <- data.frame(SO = "J", PY = c(2010, 2012, 2015, 2025))
-  periods <- unique(describe(papers, "sources", every = 4)$entries$period)
+  periods <- unique(.describe(papers, "sources", every = 4)$entries$period)
   # Grid 2008-2011, 2012-2015, ..., 2024-2027: named by the years the data has.
   expect_identical(periods, c("2010-2011", "2012-2015", "2024-2025"))
 })

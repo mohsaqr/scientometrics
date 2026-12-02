@@ -6,11 +6,11 @@
 # which places the clusters of a bibliographic coupling network by centrality
 # and impact.
 
-# The fields a three-field plot can follow: those of frequencies(), and the
-# cited references, read as describe() reads them (bibliometrix's tableTag()).
+# The fields a three-field plot can follow: those of keyword_descriptives(), and the
+# cited references, read as keyword_descriptives() reads them (bibliometrix's tableTag()).
 .ff_fields <- c(names(.bb_fields), "references")
 
-# The field as frequencies() and cooccurrence() take it: `what` and `column`.
+# The field as keyword_descriptives() and keyword_cooccurrence() take it: `what` and `column`.
 .ff_field <- function(field) {
   if (identical(field, "references")) list(what = "keywords", column = "CR") else list(what = field, column = NULL)
 }
@@ -27,9 +27,9 @@
 #' of bibliometrix's `threeFieldsPlot()` (Aria & Cuccurullo, 2017).
 #'
 #' @details
-#' The entries of each field are ranked as [frequencies()] ranks them, and
+#' The entries of each field are ranked as [keyword_descriptives()] ranks them, and
 #' the first `n_left`, `n_middle` and `n_right` are followed. The links are
-#' counted by [cooccurrence()]: the weight of the link of entries a and b is
+#' counted by [keyword_cooccurrence()]: the weight of the link of entries a and b is
 #' the number of papers that carry both, a paper counted once for a pair
 #' even when it writes one of them twice. The left field is linked only to
 #' the middle one and the middle only to the right one; the left and the
@@ -39,17 +39,17 @@
 #' entries in the two fields.
 #'
 #' `"references"` are the cited references as they are written (`CR`), read
-#' as [describe()] reads them: white space, full stops and commas made one
+#' as [keyword_descriptives()] reads them: white space, full stops and commas made one
 #' space. Two papers cite the same work only when the two strings are then
-#' the same; [clean_references()] merges the variants of a reference first.
+#' the same; [reference_clean()] merges the variants of a reference first.
 #' `"countries"` is the country of the corresponding author (`AU1_CO`), as
-#' in [frequencies()].
+#' in [keyword_descriptives()].
 #'
 #' What differs from bibliometrix, on purpose: bibliometrix counts a keyword
 #' (or an author, a source) written twice on a paper twice in a link, and
 #' this function counts the paper once; bibliometrix reads the fields by
 #' its own `cocMatrix()` (a value cut at its third comma, white space only
-#' trimmed), and this function as [frequencies()] does (papers with a
+#' trimmed), and this function as [keyword_descriptives()] does (papers with a
 #' repeated `SR` counted once in the keyword fields). bibliometrix also pairs
 #' the wrong entries when two neighbouring fields follow different numbers of
 #' entries (its `meltx()` reads the columns by the row numbers), which this
@@ -58,7 +58,7 @@
 #' An entry that shares no paper with the field next to it is in the table
 #' `entries` with `linked = FALSE` and is not drawn; a message counts them.
 #'
-#' @inheritParams frequencies
+#' @inheritParams keyword_descriptives
 #' @param left,middle,right The three fields, one string each:
 #'   `"authors"`, `"keywords"`, `"keywords_plus"`, `"sources"`,
 #'   `"countries"`, `"institutions"`, `"document_types"` or
@@ -68,14 +68,14 @@
 #'   followed, the most frequent first: whole numbers of 1 or more. Default
 #'   20 each, as in bibliometrix.
 #'
-#' @return A `scientometrics_result` with two tables. `get_results(x,
+#' @return A `scientometrics_result` with two tables. `result_get(x,
 #'   "flows")` (also `as.data.frame(x)`), one row per pair of entries that
 #'   share at least one paper: `from_field`, `from`, `to_field`, `to` and
 #'   `papers` (the papers with both); the links of the left field to the
 #'   middle come first, then those of the middle to the right, each most
-#'   papers first. `get_results(x, "entries")`, one row per entry followed:
+#'   papers first. `result_get(x, "entries")`, one row per entry followed:
 #'   `field`, `rank` (within its field), `name`, `papers` (its appearances,
-#'   as [frequencies()] counts them) and `linked` (whether it shares a paper
+#'   as [keyword_descriptives()] counts them) and `linked` (whether it shares a paper
 #'   with the field next to it). Raises `scientometrics_bad_input` for a bad
 #'   `data`, field, number of entries, `sep` or `span`, a missing column, a
 #'   middle field equal to one of the others, and data in which no paper
@@ -96,10 +96,10 @@
 #' )
 #' fields <- three_fields(papers)
 #' fields
-#' get_results(fields, "entries")
+#' result_get(fields, "entries")
 #' three_fields(papers, left = "keywords", middle = "authors", right = "sources", n_middle = 2)
-#' @seealso [cooccurrence()] and [frequencies()], which count the links and
-#'   the entries; [coupling_map()]; [get_results()].
+#' @seealso [keyword_cooccurrence()] and [keyword_descriptives()], which count the links and
+#'   the entries; [network_coupling()]; [result_get()].
 #' @export
 three_fields <- function(data, left = "authors", middle = "keywords", right = "sources", n_left = 20, n_middle = 20,
                          n_right = 20, sep = ";", span = NULL, remove = NULL) {
@@ -118,7 +118,7 @@ three_fields <- function(data, left = "authors", middle = "keywords", right = "s
   data <- .bb_span(.bb_check(data), span)
   .bb_one_string(sep, "sep")
   read <- lapply(fields, .ff_field)
-  # Each field ranked once, as frequencies() ranks it; what `remove` leaves out is said here, once per field.
+  # Each field ranked once, as keyword_descriptives() ranks it; what `remove` leaves out is said here, once per field.
   ranked <- Map(\(field, how, n) {
     counted <- .bb_table(data, how$what, how$column, sep, remove, "three_fields", only_found = TRUE)
     kept <- min(n, length(counted$name))
@@ -126,9 +126,9 @@ three_fields <- function(data, left = "authors", middle = "keywords", right = "s
                papers = counted$papers[seq_len(kept)], stringsAsFactors = FALSE)
   }, fields, read, sizes)
   quiet <- .bb_remove_quiet(remove)
-  # The links of two neighbouring fields are those cooccurrence() counts.
+  # The links of two neighbouring fields are those keyword_cooccurrence() counts.
   linked <- \(from, to, n_from, n_to) {
-    pairs <- as.data.frame(cooccurrence(data, what = read[[from]]$what, by = read[[to]]$what, n = n_from,
+    pairs <- as.data.frame(.cooccurrence(data, what = read[[from]]$what, by = read[[to]]$what, n = n_from,
                                         column = read[[from]]$column, by_column = read[[to]]$column, sep = sep,
                                         remove = quiet, by_n = n_to))
     data.frame(from_field = rep(fields[[from]], nrow(pairs)), from = pairs$name, to_field = rep(fields[[to]], nrow(pairs)),
@@ -243,7 +243,7 @@ three_fields <- function(data, left = "authors", middle = "keywords", right = "s
 #' Cluster coupled documents and place the clusters by centrality and impact
 #'
 #' @description
-#' `coupling_map()` groups the documents (or the authors, or the sources)
+#' `network_coupling()` groups the documents (or the authors, or the sources)
 #' that cite the same references, and places each group on a map by how
 #' central it is in the coupling network and by how much it is cited. It
 #' answers which bodies of work a field holds, and which of them are both
@@ -259,7 +259,7 @@ three_fields <- function(data, left = "authors", middle = "keywords", right = "s
 #' `counting`, `similarity`, `threshold` and `min_occur` under their own
 #' names. Scopus writes a reference as a formatted string, and two papers
 #' share a reference only when the two strings are the same: a reference
-#' written two ways is two references. [clean_references()] merges such
+#' written two ways is two references. [reference_clean()] merges such
 #' variants first. Two authors (or sources) are coupled by the number of
 #' distinct references their papers share, as bibnets counts it;
 #' bibliometrix multiplies the papers of each that cite a reference.
@@ -317,7 +317,7 @@ three_fields <- function(data, left = "authors", middle = "keywords", right = "s
 #' without a year a score among the other papers without one, where this
 #' function gives it none.
 #'
-#' @inheritParams frequencies
+#' @inheritParams keyword_descriptives
 #' @param analysis What is coupled: `"documents"` (default), `"authors"` or
 #'   `"sources"`. Authors need `AU`, sources `SO`.
 #' @param field What two documents share: `"references"` (default),
@@ -359,18 +359,20 @@ three_fields <- function(data, left = "authors", middle = "keywords", right = "s
 #' @param ... Further arguments of the bibnets builder, such as
 #'   `deduplicate` or `strip_quotes`.
 #'
+#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
+#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
 #' @return A `scientometrics_result` with three tables.
-#'   `get_results(x, "coupling_clusters")` (also `as.data.frame(x)`), one
+#'   `result_get(x, "coupling_clusters")` (also `as.data.frame(x)`), one
 #'   row per cluster in the order of their numbers: `cluster`, `label`,
 #'   `size` (members), `centrality`, `impact`, `rank_centrality`,
 #'   `rank_impact` (their ranks among all clusters, ties averaged) and
-#'   `shown` (drawn on the map). `get_results(x, "documents")` (or
+#'   `shown` (drawn on the map). `result_get(x, "documents")` (or
 #'   `"authors"`, `"sources"`), one row per entry of the network, by
 #'   cluster and then most PageRank first: `name` (the paper's `SR`, the
 #'   author, the source), `cluster`, `pagerank`, `papers` (of the entry),
 #'   `citations` (`TC`, or the local citations; for an author or a source
 #'   their mean) and `impact` (the normalised score; `NA` without a year or
-#'   a count). `get_results(x, "stability")`, one row per run of the
+#'   a count). `result_get(x, "stability")`, one row per run of the
 #'   algorithm: `run`, `seed`, `clusters`, `modularity`, `nmi` and
 #'   `adjusted_rand` (the agreement of the run with the kept partition, 1
 #'   for the same) and `kept`. The numbers of the clusters follow igraph's
@@ -417,17 +419,17 @@ three_fields <- function(data, left = "authors", middle = "keywords", right = "s
 #'   TC = c(10, 4, 2, 8, 1, 3)
 #' )
 #' if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", quietly = TRUE)) {
-#'   map <- coupling_map(papers, minfreq = 0)
+#'   map <- network_coupling(papers, minfreq = 0)
 #'   map
-#'   get_results(map, "documents")
-#'   get_results(map, "stability")
-#'   coupling_map(papers, analysis = "sources", minfreq = 0)
+#'   result_get(map, "documents")
+#'   result_get(map, "stability")
+#'   network_coupling(papers, analysis = "sources", minfreq = 0)
 #' }
 #' @seealso [three_fields()]; [network_of()] for the coupling network
-#'   itself; [clean_references()] to merge the variants of a reference
-#'   first; [get_results()].
+#'   itself; [reference_clean()] to merge the variants of a reference
+#'   first; [result_get()].
 #' @export
-coupling_map <- function(data, analysis = c("documents", "authors", "sources"),
+network_coupling <- function(data, analysis = c("documents", "authors", "sources"),
                          field = c("references", "keywords", "keywords_plus"), n = 500, minfreq = 5,
                          impact = c("global", "local"), impact_floor = 1, cluster = .ff_algorithms, resolution = NULL,
                          seed = 123, runs = 10, label_field = "keywords", n_labels = 3, counting = "full",
@@ -459,8 +461,8 @@ coupling_map <- function(data, analysis = c("documents", "authors", "sources"),
   .bb_whole(n_labels, "n_labels")
   .bb_one_string(sep, "sep")
   remove <- .bb_remove_list(remove)
-  .bb_needs_package("bibnets", "coupling_map()")
-  .bb_needs_package("igraph", "coupling_map()")
+  .bb_needs_package("bibnets", "network_coupling()")
+  .bb_needs_package("igraph", "network_coupling()")
   data <- .bb_span(.bb_check(data), span)
   shared <- c(references = "CR", keywords = "DE", keywords_plus = "ID")[[field]]
   .bb_needs(data, c(shared, "PY", if (impact == "global") "TC",

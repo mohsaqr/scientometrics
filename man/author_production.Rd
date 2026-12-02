@@ -10,12 +10,13 @@ author_production(
   current_year = as.numeric(format(Sys.Date(), "\%Y")),
   sep = ";",
   span = NULL,
-  remove = NULL
+  remove = NULL,
+  plot = FALSE
 )
 }
 \arguments{
 \item{data}{A bibliography, one row per paper: a data frame with the tidy
-columns of \code{\link[=as_tidy]{as_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
+columns of \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
 a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
 one paper share a cell, separated by \code{sep}.}
 
@@ -40,17 +41,20 @@ on those papers alone. Default \code{NULL}: every paper.}
 a data frame or file whose first column holds the names. Only a whole
 name is left out; capitals and spacing are overlooked. A message counts
 what was left out. Default \code{NULL}: nobody.}
+
+\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
+figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
 }
 \value{
 A \code{scientometrics_result} with two tables.
 
-\code{get_results(x, "production")} (also \code{as.data.frame(x)}) has one row per
+\code{result_get(x, "production")} (also \code{as.data.frame(x)}) has one row per
 followed author and year with at least one paper, sorted by rank, then
 year: \code{author}; \code{rank} (the author's place by papers, 1 for most);
 \code{year}; \code{papers}; \code{citations} (the sum of \code{TC}); and
 \code{citations_per_year}.
 
-\code{get_results(x, "papers")} has one row per paper of a followed author (a
+\code{result_get(x, "papers")} has one row per paper of a followed author (a
 paper with two followed authors gives two rows), sorted by rank, then
 latest year first: \code{author}; \code{year}; \code{paper} (the \code{SR} label of the
 paper, \code{NA} without the column); \code{title} (\code{TI}); \code{source} (\code{SO}); \code{doi}
@@ -104,7 +108,7 @@ papers <- data.frame(
 # 4 + 6 = 10 citations, and 4 / 5 + 6 / 5 = 2 citations per year.
 production <- author_production(papers, n = 2, current_year = 2025)
 production
-get_results(production, "papers")
+result_get(production, "papers")
 }
 \references{
 Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
@@ -113,6 +117,6 @@ comprehensive science mapping analysis. \emph{Journal of Informetrics}, 11(4),
 }
 \seealso{
 \code{\link[=author_positions]{author_positions()}} for the places of the authors on their
-papers, \code{\link[=hindex]{hindex()}} for their h-index, \code{\link[=frequencies]{frequencies()}} for the counts of
+papers, \code{\link[=author_hindex]{author_hindex()}} for their h-index, \code{\link[=keyword_descriptives]{keyword_descriptives()}} for the counts of
 papers alone.
 }

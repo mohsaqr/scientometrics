@@ -76,8 +76,8 @@ test_that("author_production() equals bibliometrix::authorProdOverTime() on the 
 
 # ---- cited_references -----------------------------------------------------------------
 
-test_that("cited_references() counts the references and their appearances", {
-  cited <- quietly(cited_references(cites(), n = Inf))$cited_references
+test_that("reference_ranking() counts the references and their appearances", {
+  cited <- quietly(reference_ranking(cites(), n = Inf))$cited_references
   # Nine distinct references in eleven appearances.
   expect_equal(nrow(cited), 9)
   expect_equal(sum(cited$citations), 11)
@@ -90,13 +90,13 @@ test_that("cited_references() counts the references and their appearances", {
   expect_identical(row_of(cited, "first_author", "LEE A")$doi, "10.1000/B2")
   # A reference without authors has no first author.
   expect_true(is.na(row_of(cited, "reference", "ORGANISATION FOR SCHOOLS, REPORT, (2010)")$first_author))
-  expect_equal(nrow(quietly(cited_references(cites(), n = 3))$cited_references), 3)
-  removed <- quietly(cited_references(cites(), n = Inf, remove = "SMITH J., OLD WORK, J X, (2001)"))$cited_references
+  expect_equal(nrow(quietly(reference_ranking(cites(), n = 3))$cited_references), 3)
+  removed <- quietly(reference_ranking(cites(), n = Inf, remove = "SMITH J., OLD WORK, J X, (2001)"))$cited_references
   expect_equal(nrow(removed), 8)
 })
 
-test_that("cited_references(field = \"author\") counts every author of a reference, or the first", {
-  expect_message(named <- cited_references(cites(), field = "author", n = Inf), "1 of 9 distinct references name no author")
+test_that("reference_ranking(field = \"author\") counts every author of a reference, or the first", {
+  expect_message(named <- reference_ranking(cites(), field = "author", n = Inf), "1 of 9 distinct references name no author")
   named <- named$cited_references
   # KIM J: in "KIM J., LEE A., ...", "KIM J., LEARNING ..." and "LEE A., KIM J., MAPS": 3, in papers 2 and 3.
   # SMITH J: one reference, three appearances, papers 1 and 2. Tied, by name.
@@ -106,30 +106,30 @@ test_that("cited_references(field = \"author\") counts every author of a referen
   expect_equal(named$rank, c(1, 1, 3, 3, 5, 5, 5))
   # Initials without stops are names too: MCLEOD P and BROWN K of paper 3.
   expect_equal(row_of(named, "author", "BROWN K")$papers, 2)
-  first <- quietly(cited_references(cites(), field = "author", authors = "first", n = Inf))$cited_references
+  first <- quietly(reference_ranking(cites(), field = "author", authors = "first", n = Inf))$cited_references
   # As first author KIM J leads two references, LEE A one.
   expect_equal(row_of(first, "author", "KIM J")$citations, 2)
   expect_equal(row_of(first, "author", "LEE A")$citations, 1)
   # Counting the first author alone never counts more.
   expect_true(all(first$citations <= named$citations[match(first$author, named$author)]))
-  expect_error(cited_references(cites(), field = "authors"), class = "scientometrics_bad_input")
-  expect_error(cited_references(data.frame(CR = "ORGANISATION, REPORT, (2010)"), field = "author"),
+  expect_error(reference_ranking(cites(), field = "authors"), class = "scientometrics_bad_input")
+  expect_error(reference_ranking(data.frame(CR = "ORGANISATION, REPORT, (2010)"), field = "author"),
                class = "scientometrics_bad_input")
-  expect_error(cited_references(data.frame(PY = 2020)), class = "scientometrics_bad_input")
-  expect_error(cited_references(data.frame(CR = NA_character_)), class = "scientometrics_bad_input")
+  expect_error(reference_ranking(data.frame(PY = 2020)), class = "scientometrics_bad_input")
+  expect_error(reference_ranking(data.frame(CR = NA_character_)), class = "scientometrics_bad_input")
 })
 
-test_that("cited_references() equals bibliometrix::citations() on the reference data", {
+test_that("reference_ranking() equals bibliometrix::citations() on the reference data", {
   skip_if_not_installed("bibliometrix")
   M <- readRDS(test_path("fixtures", "bibliometrix_reference.rds"))$M
   theirs <- bibliometrix::citations(M, field = "article")$Cited
-  ours <- quietly(cited_references(M, n = Inf))$cited_references
+  ours <- quietly(reference_ranking(M, n = Inf))$cited_references
   expect_equal(nrow(ours), length(theirs))
   expect_equal(ours$citations[match(names(theirs), ours$reference)], as.vector(theirs))
   # The inline papers: bibliometrix counts the authors of each reference too.
   M2 <- cites()
   theirs <- bibliometrix::citations(M2, field = "author")$Cited
-  ours <- quietly(cited_references(M2, field = "author", n = Inf))$cited_references
+  ours <- quietly(reference_ranking(M2, field = "author", n = Inf))$cited_references
   # It reads "MCLEOD P, BROWN K, METHODS, 2010" as one name (it splits on "., "); every other name agrees.
   shared <- intersect(names(theirs), ours$author)
   expect_setequal(shared, c("KIM J", "SMITH J", "LEE A", "BROWN K", "CHO M", "KONIG J"))
@@ -155,8 +155,8 @@ toy_refs <- function() {
     stringsAsFactors = FALSE)
 }
 
-test_that("cited_references() gives the hand counts of the toy bibliography, for each field", {
-  expect_message(works <- as.data.frame(cited_references(toy_refs())), "1 pieces name no work")
+test_that("reference_ranking() gives the hand counts of the toy bibliography, for each field", {
+  expect_message(works <- as.data.frame(reference_ranking(toy_refs())), "1 pieces name no work")
   # Learning networks: papers 1, 2 (in capitals) and 4; Old work: once in paper 1, twice in paper 3.
   expect_identical(works$reference, c("Kim J., Lee A., Learning networks, J Educ, 3, pp. 1-9, (2018)",
                                       "Smith J., Old work, J X, 5, pp. 1-2, (2001)",
@@ -169,19 +169,19 @@ test_that("cited_references() gives the hand counts of the toy bibliography, for
   expect_identical(works$first_author, c("KIM J", "SMITH J", "LEE A", NA))
   expect_equal(works$year, c(2018, 2001, 2020, 2019))
   # Every author of a work counts each appearance: KIM J and LEE A 3 (Learning networks) + 1 (Maps).
-  expect_message(named <- as.data.frame(cited_references(toy_refs(), field = "author")), "1 of 4 distinct references name no author")
+  expect_message(named <- as.data.frame(reference_ranking(toy_refs(), field = "author")), "1 of 4 distinct references name no author")
   expect_identical(named$author, c("KIM J", "LEE A", "SMITH J"))
   expect_equal(named$citations, c(4, 4, 3))
   expect_equal(named$references, c(2, 2, 1))
   expect_equal(named$papers, c(3, 3, 2))
   expect_equal(named$rank, c(1, 1, 3))
   # First authors only: KIM J leads Learning networks (3), LEE A leads Maps (1).
-  first <- as.data.frame(quietly(cited_references(toy_refs(), field = "author", authors = "first")))
+  first <- as.data.frame(quietly(reference_ranking(toy_refs(), field = "author", authors = "first")))
   expect_identical(first$author, c("KIM J", "SMITH J", "LEE A"))
   expect_equal(first$citations, c(3, 3, 1))
   expect_equal(first$papers, c(3, 2, 1))
   # Sources: J X holds Old work (3) and Maps (1), in papers 1, 2 and 3; the report names none.
-  expect_message(sources <- as.data.frame(cited_references(toy_refs(), field = "source")), "1 of 4 distinct references name no source")
+  expect_message(sources <- as.data.frame(reference_ranking(toy_refs(), field = "source")), "1 of 4 distinct references name no source")
   expect_identical(sources$source, c("J X", "J EDUC"))
   expect_equal(sources$citations, c(4, 3))
   expect_equal(sources$references, c(2, 1))
@@ -191,13 +191,13 @@ test_that("cited_references() gives the hand counts of the toy bibliography, for
 test_that("a work written in other capitals or spacing is one work, shown as written most often", {
   papers <- data.frame(references = c("Lee A., Maps, J X, 1, (2020)", "LEE A., MAPS, J X, 1, (2020)",
                                       "Lee  A.,  Maps, J X, 1, (2020)", "Lee A., Maps, J X, 1, (2020)"))
-  works <- as.data.frame(quietly(cited_references(papers)))
+  works <- as.data.frame(quietly(reference_ranking(papers)))
   expect_identical(works$reference, "Lee A., Maps, J X, 1, (2020)")
   expect_equal(c(works$citations, works$papers), c(4, 4))
   # On a tie the first spelling in code-point order is shown, whatever the order of the papers.
   tie <- data.frame(references = c("lee a., maps, (2020)", "LEE A., MAPS, (2020)"))
-  expect_identical(as.data.frame(quietly(cited_references(tie)))$reference, "LEE A., MAPS, (2020)")
-  expect_identical(as.data.frame(quietly(cited_references(tie[2:1, , drop = FALSE])))$reference, "LEE A., MAPS, (2020)")
+  expect_identical(as.data.frame(quietly(reference_ranking(tie)))$reference, "LEE A., MAPS, (2020)")
+  expect_identical(as.data.frame(quietly(reference_ranking(tie[2:1, , drop = FALSE])))$reference, "LEE A., MAPS, (2020)")
 })
 
 test_that("the authors and sources tables always have their columns", {
@@ -205,14 +205,14 @@ test_that("the authors and sources tables always have their columns", {
   papers <- data.frame(references = c("Lee A., T1, J One, 1, pp. 1-9, (2001); Kim J., T2, J Two, 2, pp. 3-4, (2005)",
                                       "Lee A., T1, J One, 1, pp. 1-9, (2001)"))
   columns <- c("rank", "citations", "references", "papers", "percent_papers")
-  sources <- as.data.frame(quietly(cited_references(papers, field = "source")))
+  sources <- as.data.frame(quietly(reference_ranking(papers, field = "source")))
   expect_identical(names(sources), append(columns, "source", after = 1L))
   expect_equal(sources$references, c(1, 1))
-  named <- as.data.frame(quietly(cited_references(papers, field = "author")))
+  named <- as.data.frame(quietly(reference_ranking(papers, field = "author")))
   expect_identical(names(named), append(columns, "author", after = 1L))
-  first <- as.data.frame(quietly(cited_references(papers, field = "author", authors = "first")))
+  first <- as.data.frame(quietly(reference_ranking(papers, field = "author", authors = "first")))
   expect_identical(names(first), append(columns, "author", after = 1L))
-  works <- as.data.frame(quietly(cited_references(papers)))
+  works <- as.data.frame(quietly(reference_ranking(papers)))
   expect_identical(names(works), c("rank", "reference", "first_author", "year", "doi", "citations", "papers",
                                    "percent_papers"))
 })
@@ -223,7 +223,7 @@ test_that("typographic forms of one sign do not split a work", {
   papers <- data.frame(references = c("Gasevic D., Let\u2019s not forget, TechTrends, 59, pp. 64\u201371, (2015)",
                                       "Gasevic D., Let's not forget, TechTrends, 59, pp. 64-71, (2015)",
                                       "Gasevic D., Let\u2019s not forget, TechTrends, 59, pp. 64\u201371, (2015)"))
-  works <- as.data.frame(quietly(cited_references(papers)))
+  works <- as.data.frame(quietly(reference_ranking(papers)))
   expect_identical(works$reference, "Gasevic D., Let\u2019s not forget, TechTrends, 59, pp. 64\u201371, (2015)")
   expect_equal(works$citations, 3)
 })
@@ -236,14 +236,14 @@ test_that("a source is one source however its signs are written, and a source ne
     "Lee A., T3, Comput. Educ, 1, pp. 1-9, (2002); Kim J., T4, Internet and Higher Education, 3, pp. 3-4, (2006)",
     "Lee A., T5, Comput. Educ., 2, pp. 1-9, (2003); Park S., T6, Technology & Society, 4, pp. 5-6, (2008)",
     "Park S., T7, Technology and Society, 5, pp. 1-2, (2009); Cho M., T8, -1, 6, pp. 1-2, (2010)"))
-  expect_message(sources <- as.data.frame(cited_references(papers, field = "source")), "1 of 8 distinct references name no source")
+  expect_message(sources <- as.data.frame(reference_ranking(papers, field = "source")), "1 of 8 distinct references name no source")
   # Hand count: Comput. Educ 3 works in 3 papers (shown as written twice); the Internet journal 2; Technology 2.
   expect_identical(sources$source, c("COMPUT. EDUC.", "INTERNET AND HIGHER EDUCATION", "TECHNOLOGY & SOCIETY"))
   expect_equal(sources$citations, c(3, 2, 2))
   expect_equal(sources$references, c(3, 2, 2))
   expect_equal(sources$papers, c(3, 2, 2))
   # `remove` reads a source by the same key.
-  kept <- as.data.frame(quietly(cited_references(papers, field = "source", remove = c("Comput Educ", "the internet & higher education"))))
+  kept <- as.data.frame(quietly(reference_ranking(papers, field = "source", remove = c("Comput Educ", "the internet & higher education"))))
   expect_identical(kept$source, "TECHNOLOGY & SOCIETY")
 })
 
@@ -251,20 +251,20 @@ test_that("a piece with no comma or no word is no work: it is left out and count
   # Regression: "(2017)" alone ranked first in real Scopus data, as one work cited by many papers;
   # "NO TITLE CAPTURED" and DOI ends cut at their ";" ("2-Q") ranked first in Web of Science data.
   papers <- data.frame(references = c("(2017); Lee A., Maps, J X, 1, (2020)", "(2017); (2018)"))
-  expect_message(works <- as.data.frame(cited_references(papers)),
+  expect_message(works <- as.data.frame(reference_ranking(papers)),
                  "2 pieces name no work \\(no comma or no word\\), such as \"\\(2017\\)\" \\(3 appearances\\)")
   expect_identical(works$reference, "Lee A., Maps, J X, 1, (2020)")
   # The papers with references are still both papers: the share is of 2.
   expect_equal(works$percent_papers, 50)
-  expect_error(quietly(cited_references(data.frame(references = "(2017); (2018)"))), class = "scientometrics_bad_input")
+  expect_error(quietly(reference_ranking(data.frame(references = "(2017); (2018)"))), class = "scientometrics_bad_input")
   wos <- data.frame(CR = c("NO TITLE CAPTURED;SMALL H, 1973, J AM SOC INFORM SCI, V24, P265, DOI 10.1002/(SICI)1;2-Q",
                            "NO TITLE CAPTURED;SMALL H, 1973, J AM SOC INFORM SCI, V24, P265"))
-  expect_identical(as.data.frame(quietly(cited_references(wos)))$reference,
+  expect_identical(as.data.frame(quietly(reference_ranking(wos)))$reference,
                    c("SMALL H, 1973, J AM SOC INFORM SCI, V24, P265",
                      "SMALL H, 1973, J AM SOC INFORM SCI, V24, P265, DOI 10.1002/(SICI)1"))
   # Work identifiers have no comma (and a Lens ID no letter) but are references.
   ids <- data.frame(references = c("W2162700863; 000-111-222-333-444", "W2162700863; pub.1036213147"))
-  ided <- as.data.frame(quietly(cited_references(ids)))
+  ided <- as.data.frame(quietly(reference_ranking(ids)))
   expect_identical(ided$reference, c("W2162700863", "000-111-222-333-444", "pub.1036213147"))
   expect_equal(ided$citations, c(2, 1, 1))
 })
@@ -293,13 +293,13 @@ test_that("the authors of a reference are read in each form, and a title is not 
                                   "VAN ECK N J", "WALTMAN L", "HARZING A W", "PORTER A L"))
   expect_equal(read$reference, c(1, 1, 1, 2, 2, 3, 3, 4, 5, 6, 6, 7, 9, 9, 10, 11))
   # Regression: the older Scopus form named no author at all before.
-  named <- as.data.frame(quietly(cited_references(data.frame(CR = refs[1]), field = "author")))
+  named <- as.data.frame(quietly(reference_ranking(data.frame(CR = refs[1]), field = "author")))
   expect_identical(named$author, c("ABBASI A", "ALTMANN J", "HOSSAIN L"))
   expect_identical(nrow(.ct_reference_authors(character())), 0L)
 })
 
-test_that("cited_references() refuses bad input with one classed error", {
-  bad <- \(...) expect_error(cited_references(...), class = "scientometrics_bad_input")
+test_that("reference_ranking() refuses bad input with one classed error", {
+  bad <- \(...) expect_error(reference_ranking(...), class = "scientometrics_bad_input")
   bad(toy_refs(), field = "journal")
   bad(toy_refs(), field = NA_character_)
   bad(toy_refs(), authors = "last")
@@ -313,54 +313,54 @@ test_that("cited_references() refuses bad input with one classed error", {
   bad(toy_refs(), remove = 5)
   bad("not a data frame")
   # The column is named as the user's data names it.
-  expect_error(cited_references(data.frame(year = 2020)), "`references`", class = "scientometrics_bad_input")
-  expect_error(cited_references(data.frame(references = c(NA, " ; "))), "`references` holds no reference",
+  expect_error(reference_ranking(data.frame(year = 2020)), "`references`", class = "scientometrics_bad_input")
+  expect_error(reference_ranking(data.frame(references = c(NA, " ; "))), "`references` holds no reference",
                class = "scientometrics_bad_input")
-  expect_error(cited_references(data.frame(CR = NA_character_)), "`CR` holds no reference", class = "scientometrics_bad_input")
-  expect_error(quietly(cited_references(toy_refs(), field = "author", remove = c("Kim J.", "lee a", "SMITH J"))),
+  expect_error(reference_ranking(data.frame(CR = NA_character_)), "`CR` holds no reference", class = "scientometrics_bad_input")
+  expect_error(quietly(reference_ranking(toy_refs(), field = "author", remove = c("Kim J.", "lee a", "SMITH J"))),
                class = "scientometrics_bad_input")
 })
 
 test_that("remove reads each value as the field writes it", {
   # "Smith J." is the name SMITH J; a work is matched whatever its capitals.
-  named <- as.data.frame(quietly(cited_references(toy_refs(), field = "author", remove = "Smith J.")))
+  named <- as.data.frame(quietly(reference_ranking(toy_refs(), field = "author", remove = "Smith J.")))
   expect_identical(named$author, c("KIM J", "LEE A"))
-  works <- as.data.frame(quietly(cited_references(toy_refs(), remove = "SMITH J., OLD WORK, J X, 5, PP. 1-2, (2001)")))
+  works <- as.data.frame(quietly(reference_ranking(toy_refs(), remove = "SMITH J., OLD WORK, J X, 5, PP. 1-2, (2001)")))
   expect_false(any(grepl("Old work", works$reference)))
   expect_equal(nrow(works), 3)
 })
 
-test_that("cited_references() holds its invariants: order of papers, bounds, first author within all", {
+test_that("reference_ranking() holds its invariants: order of papers, bounds, first author within all", {
   papers <- toy_refs()
   set.seed(11)
   shuffled <- papers[sample(nrow(papers)), , drop = FALSE]
   invisible(lapply(c("article", "author", "source"), \(field) {
-    table <- as.data.frame(quietly(cited_references(papers, field = field, n = Inf)))
-    expect_identical(as.data.frame(quietly(cited_references(shuffled, field = field, n = Inf))), table)
+    table <- as.data.frame(quietly(reference_ranking(papers, field = field, n = Inf)))
+    expect_identical(as.data.frame(quietly(reference_ranking(shuffled, field = field, n = Inf))), table)
     expect_true(all(table$citations >= table$papers))
     expect_true(all(table$percent_papers <= 100 & table$percent_papers > 0))
     expect_identical(table$rank, sort(table$rank))
   }))
   # Every appearance with a word is counted once among the works: 8 of the 9 pieces.
-  expect_equal(sum(as.data.frame(quietly(cited_references(papers, n = Inf)))$citations), 8)
-  all_authors <- as.data.frame(quietly(cited_references(cites(), field = "author", n = Inf)))
-  first <- as.data.frame(quietly(cited_references(cites(), field = "author", authors = "first", n = Inf)))
+  expect_equal(sum(as.data.frame(quietly(reference_ranking(papers, n = Inf)))$citations), 8)
+  all_authors <- as.data.frame(quietly(reference_ranking(cites(), field = "author", n = Inf)))
+  first <- as.data.frame(quietly(reference_ranking(cites(), field = "author", authors = "first", n = Inf)))
   at <- match(first$author, all_authors$author)
   expect_false(anyNA(at))
   expect_true(all(first$citations <= all_authors$citations[at] & first$papers <= all_authors$papers[at]))
   # `n` keeps the first rows of the full table.
-  expect_identical(as.data.frame(quietly(cited_references(papers, n = 2))),
-                   utils::head(as.data.frame(quietly(cited_references(papers, n = Inf))), 2L))
+  expect_identical(as.data.frame(quietly(reference_ranking(papers, n = 2))),
+                   utils::head(as.data.frame(quietly(reference_ranking(papers, n = Inf))), 2L))
 })
 
-test_that("cited_references() equals bibliometrix::citations() on bibliometrix's own Scopus and WoS data", {
+test_that("reference_ranking() equals bibliometrix::citations() on bibliometrix's own Scopus and WoS data", {
   skip_if_not_installed("bibliometrix")
   skip_if_not_installed("bibliometrixData")
   # bibliometrix keeps trailing spaces and runs of spaces: its counts are summed by our key first.
   same_counts <- function(M) {
     theirs <- bibliometrix::citations(M, field = "article")$Cited
     theirs <- tapply(as.vector(theirs), .cr_key(trimws(names(theirs))), sum)
-    ours <- as.data.frame(quietly(cited_references(M, n = Inf)))
+    ours <- as.data.frame(quietly(reference_ranking(M, n = Inf)))
     ours <- stats::setNames(ours$citations, .cr_key(ours$reference))
     shared <- intersect(names(theirs), names(ours))
     # The works only here are references whose title holds ";", which bibliometrix cuts in two, and references
@@ -430,8 +430,8 @@ test_that("reference_years() equals bibliometrix::rpys() on the same references"
 
 # ---- match_references -------------------------------------------------------------------
 
-test_that("match_references() links the references to the papers they cite, and says how", {
-  expect_message(links <- match_references(cites()), "5 of 11 references")
+test_that("reference_match() links the references to the papers they cite, and says how", {
+  expect_message(links <- reference_match(cites()), "5 of 11 references")
   expect_named(links, c("matches", "matching"))
   matched <- links$matches
   # Paper 2 cites paper 1 by title; paper 3 cites paper 1 by title and paper 2 by DOI; paper 4 cites
@@ -449,24 +449,24 @@ test_that("match_references() links the references to the papers they cite, and 
   expect_equal(summary$own_paper, c(0, 1, 0))
   expect_equal(sum(summary$percent_references), 100)
   # By title alone the DOI link is lost.
-  title_only <- quietly(match_references(cites(), by = "title"))
+  title_only <- quietly(reference_match(cites(), by = "title"))
   expect_equal(nrow(title_only$matches), 3)
   expect_false(any(title_only$matches$rule == "doi"))
   # The order of the papers changes no link.
-  reversed <- quietly(match_references(cites()[4:1, ]))$matches
+  reversed <- quietly(reference_match(cites()[4:1, ]))$matches
   expect_setequal(paste(reversed$citing, reversed$cited), paste(matched$citing, matched$cited))
-  expect_error(match_references(cites(), by = "isbn"), class = "scientometrics_bad_input")
-  expect_error(match_references(cites(), id = "nothing"), class = "scientometrics_bad_input")
+  expect_error(reference_match(cites(), by = "isbn"), class = "scientometrics_bad_input")
+  expect_error(reference_match(cites(), id = "nothing"), class = "scientometrics_bad_input")
   twice <- cites()
   twice$SR[2] <- twice$SR[1]
-  expect_error(match_references(twice), class = "scientometrics_bad_input")
+  expect_error(reference_match(twice), class = "scientometrics_bad_input")
 })
 
 test_that("a title is matched as whole words and a reference to several papers points to each", {
   papers <- data.frame(SR = c("A", "B", "C"), AU = c("KIM J", "KIM J", "LEE A"), TI = c("NETWORKS", "NETWORKS", "NET"),
                        PY = c(2018, 2018, 2018),
                        CR = c(NA, NA, "KIM J., NETWORKS, J A, (2018); LEE A., NETWORKS OF NETS, (2018)"))
-  expect_message(links <- match_references(papers), "1 point to several papers")
+  expect_message(links <- reference_match(papers), "1 point to several papers")
   # KIM J., NETWORKS (2018) is the title of A and of B; NET is not a word of NETWORKS OF NETS.
   expect_identical(links$matches$cited, c("A", "B"))
   expect_equal(links$matches$candidates, c(2, 2))
@@ -475,9 +475,9 @@ test_that("a title is matched as whole words and a reference to several papers p
 
 # ---- local_citations_of and historiograph_of ---------------------------------------------
 
-test_that("local_citations_of() returns bibnets' scores, and the scores of the authors", {
+test_that("citation_local() returns bibnets' scores, and the scores of the authors", {
   skip_if_not_installed("bibnets")
-  scores <- quietly(local_citations_of(cites()))
+  scores <- quietly(citation_local(cites()))
   expect_named(scores, c("local_citations", "authors", "matching"))
   lcs <- scores$local_citations
   # Paper 1 is cited by papers 2 and 3, paper 2 by paper 3, paper 3 by paper 4.
@@ -498,14 +498,14 @@ test_that("local_citations_of() returns bibnets' scores, and the scores of the a
   handed$cited_by_count <- cites()$TC
   expect_identical(lcs, bibnets::local_citations(handed))
   # A tidy bibliography gives the same scores, by its own identifiers.
-  tidy <- quietly(as_tidy(cites()))
+  tidy <- quietly(data_tidy(cites()))
   tidy$id <- paste0("P", 1:4)
-  expect_equal(quietly(local_citations_of(tidy))$local_citations$lcs, lcs$lcs)
-  expect_error(local_citations_of(cites(), by = "isbn"), class = "scientometrics_bad_input")
-  expect_error(local_citations_of(cites(), references = "nothing"), class = "scientometrics_bad_input")
+  expect_equal(quietly(citation_local(tidy))$local_citations$lcs, lcs$lcs)
+  expect_error(citation_local(cites(), by = "isbn"), class = "scientometrics_bad_input")
+  expect_error(citation_local(cites(), references = "nothing"), class = "scientometrics_bad_input")
 })
 
-test_that("local_citations_of() equals bibliometrix::localCitations() but for the accent bibliometrix misses", {
+test_that("citation_local() equals bibliometrix::localCitations() but for the accent bibliometrix misses", {
   skip_if_not_installed("bibliometrix")
   skip_if_not_installed("bibnets")
   M <- cites()
@@ -513,15 +513,15 @@ test_that("local_citations_of() equals bibliometrix::localCitations() but for th
   M$DE <- NA
   M$ID <- NA
   theirs <- bibliometrix::localCitations(M)$Papers
-  ours <- quietly(local_citations_of(M, by = "title"))$local_citations
+  ours <- quietly(citation_local(M, by = "title"))$local_citations
   # bibliometrix compares KONIG with the accented KONIG letter by letter and misses paper 4's citation of paper 3.
   expect_equal(theirs$LCS[match(M$SR, theirs$Paper)], c(2, 0, 0, 0))
   expect_equal(ours$lcs[match(M$SR, ours$id)], c(2, 0, 1, 0))
 })
 
-test_that("historiograph_of() returns bibnets' nodes and edges", {
+test_that("citation_historiograph() returns bibnets' nodes and edges", {
   skip_if_not_installed("bibnets")
-  history <- quietly(historiograph_of(cites(), n = 2))
+  history <- quietly(citation_historiograph(cites(), n = 2))
   expect_named(history, c("historiograph", "edges", "matching"))
   # The two most locally cited: paper 1 (2), then paper 2 (1, before paper 3 in the data).
   expect_identical(history$historiograph$id, c("KIM J, 2018, J A", "LEE A, 2020, J B"))
@@ -529,7 +529,7 @@ test_that("historiograph_of() returns bibnets' nodes and edges", {
   expect_equal(nrow(history$edges), 3)
   expect_true(all(history$edges$year_from >= history$edges$year_to))
   # min_lcs = 2 keeps paper 1 alone.
-  expect_equal(nrow(quietly(historiograph_of(cites(), min_lcs = 2))$historiograph), 1)
+  expect_equal(nrow(quietly(citation_historiograph(cites(), min_lcs = 2))$historiograph), 1)
 })
 
 # ---- figures ------------------------------------------------------------------------------
@@ -537,14 +537,14 @@ test_that("historiograph_of() returns bibnets' nodes and edges", {
 test_that("every result of the citations has a figure", {
   built <- \(x) inherits(ggplot2::ggplot_build(plot(x)), "ggplot_built")
   expect_true(built(quietly(author_production(cites(), current_year = 2025))))
-  expect_true(built(quietly(cited_references(cites()))))
-  expect_true(built(quietly(cited_references(cites(), field = "author"))))
+  expect_true(built(quietly(reference_ranking(cites()))))
+  expect_true(built(quietly(reference_ranking(cites(), field = "author"))))
   # Regression: the figure of the sources looked for a column `author` and failed.
-  expect_true(built(quietly(cited_references(cites(), field = "source"))))
+  expect_true(built(quietly(reference_ranking(cites(), field = "source"))))
   expect_true(built(quietly(reference_years(cites()))))
   skip_if_not_installed("bibnets")
-  expect_true(built(quietly(local_citations_of(cites()))))
-  expect_true(built(quietly(historiograph_of(cites()))))
+  expect_true(built(quietly(citation_local(cites()))))
+  expect_true(built(quietly(citation_historiograph(cites()))))
 })
 
 test_that("the spectrum names at most five peaks, never two years on top of each other", {
@@ -562,7 +562,7 @@ test_that("the spectrum names at most five peaks, never two years on top of each
 
 test_that("the historiograph writes each name to the right of its paper", {
   skip_if_not_installed("bibnets")
-  layers <- ggplot2::ggplot_build(plot(quietly(historiograph_of(cites()))))$data
+  layers <- ggplot2::ggplot_build(plot(quietly(citation_historiograph(cites()))))$data
   named <- layers[[which(vapply(layers, \(layer) "label" %in% names(layer), logical(1)))]]
   expect_true(all(named$hjust == 0))
 })
@@ -578,12 +578,12 @@ test_that("the source of a reference is read from each of its forms", {
                                        "J APPL PSYCHOL", "JOURNAL OF X"))
 })
 
-test_that("cited_references(field = \"source\") counts the sources the references cite", {
+test_that("reference_ranking(field = \"source\") counts the sources the references cite", {
   papers <- data.frame(CR = c("Lee A., T1, J One, 1, pp. 1-9, (2001); Kim J., T2, J One, 2, pp. 3-4, (2005)",
                               "Lee A., T1, J One, 1, pp. 1-9, (2001); Park S., T3, J Two, 3, pp. 5-6, (2008)",
                               "A manual, (2013)"),
                        PY = 2010:2012, stringsAsFactors = FALSE)
-  expect_message(sources <- cited_references(papers, field = "source"), "1 of 4 distinct references name no source")
+  expect_message(sources <- reference_ranking(papers, field = "source"), "1 of 4 distinct references name no source")
   table <- sources[[1]]
   # J One: three references in two papers, two distinct references; J Two: one.
   expect_identical(table$source, c("J ONE", "J TWO"))
@@ -624,14 +624,14 @@ test_that("a Vancouver reference and a title holding \";\" are not cut (Codex C4
   expect_identical(random$reference, unlist(drawn))
   # A free-text reference (no comma) names a work: it is counted, not dropped as a fragment.
   vancouver <- data.frame(references = c("Lee A. Title one. J Med. 2001;1(2):1-9.", "Lee A. Title one. J Med. 2001;1(2):1-9."))
-  works <- as.data.frame(quietly(cited_references(vancouver)))
+  works <- as.data.frame(quietly(reference_ranking(vancouver)))
   expect_identical(c(works$reference, works$first_author), c("Lee A. Title one. J Med. 2001;1(2):1-9.", "LEE A"))
   expect_equal(c(works$year, works$citations, works$papers), c(2001, 2, 2))
 })
 
 test_that("a work identifier written two ways is one work; a bare number is a fragment (Codex C1)", {
   ids <- data.frame(references = c("W1234; https://openalex.org/W1234; pmid 123", "PMID: 123; 12345"))
-  expect_message(works <- as.data.frame(cited_references(ids)), "such as \"12345\"")
+  expect_message(works <- as.data.frame(reference_ranking(ids)), "such as \"12345\"")
   # Hand-counted: W1234 twice in paper 1; PMID 123 once in each paper; 12345 left out.
   expect_equal(nrow(works), 2L)
   expect_equal(works$citations[order(works$reference)], c(2, 2))
@@ -643,7 +643,7 @@ test_that("the share of papers counts the papers with a reference piece (Codex C
   # references are papers 1 and 2: the work's share is 1 of 2.
   three <- data.frame(references = c("Lee A., Maps, J X, 1, (2020); Lee A., Maps, J X, 1, (2020); LEE A., MAPS, J X, 1, (2020)",
                                      "(2017)", NA))
-  works <- as.data.frame(quietly(cited_references(three)))
+  works <- as.data.frame(quietly(reference_ranking(three)))
   expect_equal(c(works$citations, works$papers, works$percent_papers), c(3, 1, 50))
 })
 
@@ -657,13 +657,13 @@ test_that("a title or source shaped like a name ends the authors, and one name i
   expect_identical(read$author, c("SMITH A B", "LEE C", "SMITH A B", "SMITH A B", "SIEMENS G", "GASEVIC D", "AJZEN I",
                                   "FISHBEIN M"))
   expect_equal(read$reference, c(1, 1, 2, 3, 4, 4, 5, 5))
-  authors <- as.data.frame(quietly(cited_references(data.frame(references = paste(refs[1:3], collapse = "; ")),
+  authors <- as.data.frame(quietly(reference_ranking(data.frame(references = paste(refs[1:3], collapse = "; ")),
                                                     field = "author", authors = "first")))
   # Three references by SMITH A B, written three ways; no HEALTH EDUCATION UK or JOURNAL A.
   expect_identical(authors$author, "SMITH A B")
   expect_equal(c(authors$citations, authors$references), c(3, 3))
   # `remove` reads a name the same way.
-  kept <- as.data.frame(quietly(cited_references(data.frame(references = paste(refs[1:3], collapse = "; ")),
+  kept <- as.data.frame(quietly(reference_ranking(data.frame(references = paste(refs[1:3], collapse = "; ")),
                                                  field = "author", remove = "Smith A. B.")))
   expect_identical(kept$author, "LEE C")
   expect_identical(.ct_author_key(c("Smith A.B.", "SMITH AB", "Lopez-Pernas S.", "Dubois J.-L.", "World Health Organization")),
@@ -676,7 +676,7 @@ test_that("a DOI ending in a balanced bracket keeps it (Codex C5)", {
                         "Ajzen I. Title. J. 1991;50(2):179-211. doi: 10.1016/0749-5978(91)90020-T.",
                         "(see 10.1234/abc)"))
   expect_identical(parsed$doi, c("10.1234/FOO(BAR)", "10.1234/FOO(BAR)", "10.1016/0749-5978(91)90020-T", "10.1234/ABC"))
-  works <- as.data.frame(quietly(cited_references(data.frame(references = "SMITH J, 2000, JOURNAL, V1, P1, DOI 10.1234/foo(bar)"))))
+  works <- as.data.frame(quietly(reference_ranking(data.frame(references = "SMITH J, 2000, JOURNAL, V1, P1, DOI 10.1234/foo(bar)"))))
   expect_identical(works$doi, "10.1234/FOO(BAR)")
 })
 
@@ -701,28 +701,28 @@ test_that("a title is the reference's title, a stated DOI is respected, the long
                                       NA))
   # The reproduced case: one reference with a third DOI matched both papers. Now none: "Attention" is one word of
   # three of the part, and "Attention in classrooms" has another DOI.
-  expect_equal(nrow(quietly(match_references(papers))$matches), 0L)
+  expect_equal(nrow(quietly(reference_match(papers))$matches), 0L)
   # Without the DOI the reference points to B alone.
   papers$references[3] <- "Smith J., Attention in classrooms, J X, 1, pp. 1-9, (2001)"
-  expect_identical(quietly(match_references(papers))$matches$cited, "B")
+  expect_identical(quietly(reference_match(papers))$matches$cited, "B")
   # A title with a subtitle is longer than "Attention" (1 word of 3 of the part): no match.
   papers$references[3] <- "Smith J., Attention: a review, J X, 1, pp. 1-9, (2001)"
-  expect_equal(nrow(quietly(match_references(papers))$matches), 0L)
+  expect_equal(nrow(quietly(reference_match(papers))$matches), 0L)
   # Two titles over half of the part: the longer one is the reference's.
   two <- data.frame(id = c("S", "L", "C"), authors = c("Kim J.", "Kim J.", "Cho M."),
                     title = c("Learning analytics dashboards", "Learning analytics dashboards in schools", "C"),
                     year = c(2010, 2010, 2012),
                     references = c(NA, NA, "Kim J., Learning analytics dashboards in schools, J Z, 2, (2010)"))
   # 3 of 5 and 5 of 5 words: both over half; the longer title wins, and nothing is ambiguous.
-  expect_message(links <- match_references(two), "0 point to several papers")
+  expect_message(links <- reference_match(two), "0 point to several papers")
   expect_identical(links$matches$cited, "L")
   expect_equal(links$matches$candidates, 1)
   # A short title inside a longer one is not that title (bibliometrix links it).
   papers$references[3] <- "Lee K., Social learning analytics: Navigating the changing settings of higher education, J Y, 9, (2001)"
-  expect_equal(nrow(quietly(match_references(papers))$matches), 0L)
+  expect_equal(nrow(quietly(reference_match(papers))$matches), 0L)
   # Words a database writes around a title do not lose a match while the title is most of its part.
   papers$references[3] <- "Smith J., 2001 Attention in classrooms, J X, 1, pp. 1-9, (2001)"
-  expect_identical(quietly(match_references(papers))$matches$cited, "B")
+  expect_identical(quietly(reference_match(papers))$matches$cited, "B")
   expect_equal(.ct_title_share(c("Smith J., Attention in classrooms, J X", "Smith J., Attention: a review, J X", "X"),
                                list("ATTENTION", "ATTENTION", "ATTENTION")), c(1 / 3, 1 / 3, 0))
 })
@@ -798,7 +798,7 @@ test_that("a journal without numbers is a source only as title, source and year 
 test_that("title matching: decorations, the title field, ties and no candidate (Codex X4, X5, X10)", {
   case <- \(titles, entry) data.frame(id = c("A", "B", "F"), AU = c("Smith J.", "Smith J.", "Focal A."),
                                       TI = c(titles, "Focal"), PY = c(2001, 2001, 2005), CR = c(NA, NA, entry))
-  cited <- \(x) quietly(match_references(x))$matches$cited
+  cited <- \(x) quietly(reference_match(x))$matches$cited
   # X4: a leading year and "Conference Paper" are what a database writes around a title; the title is also read
   # in every place it occurs, not only the first.
   expect_identical(cited(case(c("Attention", "Unrelated"), "Smith J., 2001 Attention Conference Paper, J X, 1, (2001)")), "A")
@@ -815,11 +815,11 @@ test_that("title matching: decorations, the title field, ties and no candidate (
   expect_identical(cited(case(c("Attention", "Attention in classrooms"),
                               "Smith J., Attention, Attention in classrooms, 1, (2001)")), "A")
   # X5: equal titles stay a tie, reported in the matches with candidates = 2 (the citation graph of
-  # disruption_index() leaves such a reference out: test-disruption.R).
-  tie <- quietly(match_references(case(c("Attention", "Attention"), "Smith J., Attention, J X, 1, (2001)")))$matches
+  # citation_disruption() leaves such a reference out: test-disruption.R).
+  tie <- quietly(reference_match(case(c("Attention", "Attention"), "Smith J., Attention, J X, 1, (2001)")))$matches
   expect_equal(tie$candidates, c(2, 2))
   # X10: same author and year, no candidate title in the reference: no link and no error.
-  expect_equal(nrow(quietly(match_references(case(c("Attention", "Attention in classrooms"),
+  expect_equal(nrow(quietly(reference_match(case(c("Attention", "Attention in classrooms"),
                                                   "Smith J., Completely unrelated work, J X, 1, (2001)")))$matches), 0L)
   expect_identical(.ct_title_share(character(), list()), numeric())
 })
@@ -830,7 +830,7 @@ test_that("title matching: decorations, the title field, ties and no candidate (
 test_that("a title counts only in the title part of the reference (Codex F5)", {
   case <- \(titles, entry, ...) data.frame(id = c("A", "B", "F"), AU = c("Smith J.", "Smith J.", "Focal A."),
                                            TI = c(titles, "Focal"), PY = c(2001, 2001, 2005), CR = c(NA, NA, entry), ...)
-  cited <- \(x, ...) quietly(match_references(x, ...))$matches$cited
+  cited <- \(x, ...) quietly(reference_match(x, ...))$matches$cited
   # B's title is the cited author's name, in the author field: not a title hit (before: B).
   expect_identical(cited(case(c("Attention in classrooms", "Smith"), "Smith J., Attention in classrooms, J X, 1, (2001)")), "A")
   # A title that is the whole author piece ("Smith J") is not read there either.
@@ -849,7 +849,7 @@ test_that("a title counts only in the title part of the reference (Codex F5)", {
 test_that("decorations are stripped only when the literal title matches nothing (Codex F6)", {
   case <- \(titles, entry, ...) data.frame(id = c("A", "B", "F"), AU = c("Smith J.", "Smith J.", "Focal A."),
                                            TI = c(titles, "Focal"), PY = c(2001, 2001, 2005), CR = c(NA, NA, entry), ...)
-  cited <- \(x) quietly(match_references(x))$matches
+  cited <- \(x) quietly(reference_match(x))$matches
   entry <- "Smith J., Supporting Authors, J X, 1, (2001)"
   expect_identical(cited(case(c("Supporting Authors", "Unrelated"), entry))$cited, "A")
   # An exact title ranks before a shorter one that also covers half of the title part.
@@ -862,7 +862,7 @@ test_that("DOIs are compared as whole tokens; a cut legacy DOI only names a uniq
   case <- \(titles, entry, dois) data.frame(id = c("A", "B", "F"), AU = c("Smith J.", "Smith J.", "Focal A."),
                                             TI = c(titles, "Focal"), PY = c(2001, 2001, 2005), CR = c(NA, NA, entry),
                                             DI = dois)
-  found <- \(x, ...) quietly(match_references(x, sep = "|", ...))$matches
+  found <- \(x, ...) quietly(reference_match(x, sep = "|", ...))$matches
   # An intact DOI holding ";" matches its paper (before: no match, the paper's DOI was cut at ";").
   hit <- found(case(c("Attention", "Unrelated"), "Smith J., Attention, J X, 1, (2001), DOI 10.1234/j;alpha",
                     c("10.1234/j;alpha", NA, NA)), by = "doi")
@@ -886,7 +886,7 @@ test_that("author_production() divides each paper's citations by the years it ha
   papers <- data.frame(AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M;KIM J"),
                        PY = c(2020, 2021, 2021, 2022), TC = c(10, 4, 6, 0))
   made <- quietly(author_production(papers, n = Inf, current_year = 2025))
-  production <- get_results(made, "production")
+  production <- result_get(made, "production")
   # KIM J signs four papers, LEE A two, CHO M and PARK S one each: ranked by papers, ties by name.
   expect_identical(unique(production$author), c("KIM J", "LEE A", "CHO M", "PARK S"))
   # KIM J in 2021: two papers, cited 4 and 6 times, each out for 2025 - 2021 + 1 = 5 years.
@@ -897,9 +897,9 @@ test_that("author_production() divides each paper's citations by the years it ha
   at <- match(c("KIM J", "LEE A", "CHO M", "PARK S"), per_author$author)
   expect_equal(per_author$papers[at], c(4, 2, 1, 1))
   expect_equal(per_author$citations[at], c(20, 16, 0, 6))
-  expect_equal(sum(production$papers), nrow(get_results(made, "papers")))
+  expect_equal(sum(production$papers), nrow(result_get(made, "papers")))
   # The result does not depend on the order of the rows.
-  expect_identical(get_results(quietly(author_production(papers[4:1, ], n = Inf, current_year = 2025)), "production"),
+  expect_identical(result_get(quietly(author_production(papers[4:1, ], n = Inf, current_year = 2025)), "production"),
                    production)
 })
 
@@ -943,7 +943,7 @@ rpys_toy <- function() {
 
 test_that("reference_years() gives the deviation from the centred five-year median, counted by hand", {
   spectrum <- reference_years(rpys_toy())
-  years <- get_results(spectrum, "reference_years")
+  years <- result_get(spectrum, "reference_years")
   # 2004 is cited by nobody and is a row all the same.
   expect_equal(years$year, 2001:2006)
   expect_equal(years$references, c(1, 4, 1, 0, 3, 1))
@@ -956,23 +956,23 @@ test_that("reference_years() gives the deviation from the centred five-year medi
                                                                              endrule = "median")))
   # A peak is above the year before and the year after.
   expect_identical(years$year[years$peak], c(2002L, 2005L))
-  works <- get_results(spectrum, "references")
+  works <- result_get(spectrum, "references")
   expect_equal(row_of(works, "year", 2002)$citations, 4)
   expect_equal(row_of(works, "year", 2002)$papers, 2)
   expect_equal(row_of(works, "year", 2005)$papers, 1)
   # An open end of `cited_span` keeps every year on that side.
-  expect_equal(get_results(reference_years(rpys_toy(), cited_span = c(NA, 2003)), "reference_years")$year, 2001:2003)
+  expect_equal(result_get(reference_years(rpys_toy(), cited_span = c(NA, 2003)), "reference_years")$year, 2001:2003)
 })
 
 test_that("reference_years() holds its invariants: order of papers, totals, tidy column names", {
   spectrum <- reference_years(rpys_toy())
-  expect_identical(get_results(reference_years(rpys_toy()[2:1, , drop = FALSE])), get_results(spectrum))
+  expect_identical(result_get(reference_years(rpys_toy()[2:1, , drop = FALSE])), result_get(spectrum))
   # Every dated appearance is counted once in each table.
-  expect_equal(sum(get_results(spectrum, "reference_years")$references), 10)
-  expect_equal(sum(get_results(spectrum, "references")$citations), 10)
+  expect_equal(sum(result_get(spectrum, "reference_years")$references), 10)
+  expect_equal(sum(result_get(spectrum, "references")$citations), 10)
   # A tidy bibliography (`references`, `year`) gives the same tables.
   tidy <- data.frame(references = rpys_toy()$CR, year = rpys_toy()$PY)
-  expect_identical(get_results(reference_years(tidy)), get_results(spectrum))
+  expect_identical(result_get(reference_years(tidy)), result_get(spectrum))
 })
 
 test_that("reference_years() refuses bad input with one classed error", {
@@ -988,25 +988,25 @@ test_that("reference_years() refuses bad input with one classed error", {
   bad("not a data frame")
 })
 
-test_that("match_references() counts every appearance once and never links a paper to itself", {
-  links <- quietly(match_references(cites()))
+test_that("reference_match() counts every appearance once and never links a paper to itself", {
+  links <- quietly(reference_match(cites()))
   # The eleven appearances of the references are split among the rules and "none".
-  expect_equal(sum(get_results(links, "matching")$references), 11)
-  matches <- get_results(links, "matches")
+  expect_equal(sum(result_get(links, "matching")$references), 11)
+  matches <- result_get(links, "matches")
   expect_false(any(matches$citing == matches$cited))
   # The order of the papers changes no count.
-  expect_identical(get_results(quietly(match_references(cites()[4:1, ])), "matching"), get_results(links, "matching"))
+  expect_identical(result_get(quietly(reference_match(cites()[4:1, ])), "matching"), result_get(links, "matching"))
   # The identifiers: the row number without `SR` or `id`, then an `id` column, or the column `id` names.
   numbered <- cites()
   numbered$SR <- NULL
-  expect_identical(paste(get_results(quietly(match_references(numbered)), "matches")$citing, collapse = " "), "2 3 3 4")
+  expect_identical(paste(result_get(quietly(reference_match(numbered)), "matches")$citing, collapse = " "), "2 3 3 4")
   numbered$id <- paste0("P", 1:4)
-  expect_identical(get_results(quietly(match_references(numbered)), "matches")$cited, c("P1", "P1", "P2", "P3"))
-  expect_identical(get_results(quietly(match_references(cites(), id = "TI")), "matches")$citing[1], "MAPS OF SCIENCE")
+  expect_identical(result_get(quietly(reference_match(numbered)), "matches")$cited, c("P1", "P1", "P2", "P3"))
+  expect_identical(result_get(quietly(reference_match(cites(), id = "TI")), "matches")$citing[1], "MAPS OF SCIENCE")
 })
 
-test_that("match_references() refuses bad input with one classed error", {
-  bad <- \(...) expect_error(quietly(match_references(...)), class = "scientometrics_bad_input")
+test_that("reference_match() refuses bad input with one classed error", {
+  bad <- \(...) expect_error(quietly(reference_match(...)), class = "scientometrics_bad_input")
   bad(cites(), strip_quotes = NA)
   bad(cites(), by = c("title", "title"))
   bad(cites(), by = character())
@@ -1017,54 +1017,54 @@ test_that("match_references() refuses bad input with one classed error", {
   bad(data.frame(CR = c(NA, " ")))
 })
 
-test_that("local_citations_of() scores are the distinct links, and do not depend on the order of the papers", {
+test_that("citation_local() scores are the distinct links, and do not depend on the order of the papers", {
   skip_if_not_installed("bibnets")
-  scores <- quietly(local_citations_of(cites()))
-  lcs <- get_results(scores, "local_citations")
-  matches <- get_results(quietly(match_references(cites())), "matches")
+  scores <- quietly(citation_local(cites()))
+  lcs <- result_get(scores, "local_citations")
+  matches <- result_get(quietly(reference_match(cites())), "matches")
   # Each distinct pair of citing and cited paper adds one to the cited paper's score: four pairs.
   expect_equal(sum(lcs$lcs), sum(!duplicated(paste(matches$citing, matches$cited))))
   expect_equal(sum(lcs$lcs), 4)
   # KIM J and LEE A sign papers 1 (LCS 2) and 2 (LCS 1): 3 each.
-  authors <- get_results(scores, "authors")
+  authors <- result_get(scores, "authors")
   expect_equal(row_of(authors, "author", c("KIM J", "LEE A"))$local_citations, c(3, 3))
-  shuffled <- quietly(local_citations_of(cites()[c(3, 1, 4, 2), ]))
-  expect_identical(get_results(shuffled, "authors"), authors)
-  moved <- get_results(shuffled, "local_citations")
+  shuffled <- quietly(citation_local(cites()[c(3, 1, 4, 2), ]))
+  expect_identical(result_get(shuffled, "authors"), authors)
+  moved <- result_get(shuffled, "local_citations")
   expect_equal(moved$lcs[match(cites()$SR, moved$id)], c(2, 1, 1, 0))
 })
 
-test_that("local_citations_of() refuses bad input with one classed error", {
+test_that("citation_local() refuses bad input with one classed error", {
   skip_if_not_installed("bibnets")
-  bad <- \(...) expect_error(quietly(local_citations_of(...)), class = "scientometrics_bad_input")
+  bad <- \(...) expect_error(quietly(citation_local(...)), class = "scientometrics_bad_input")
   bad(cites(), strip_quotes = "yes")
   bad(cites(), id = "nothing")
   bad(cites(), sep = "")
   bad("not a data frame")
 })
 
-test_that("historiograph_of() keeps the cited end of every link, and each paper's score is its links", {
+test_that("citation_historiograph() keeps the cited end of every link, and each paper's score is its links", {
   skip_if_not_installed("bibnets")
-  history <- quietly(historiograph_of(cites()))
-  nodes <- get_results(history, "historiograph")
-  edges <- get_results(history, "edges")
+  history <- quietly(citation_historiograph(cites()))
+  nodes <- result_get(history, "historiograph")
+  edges <- result_get(history, "edges")
   # Papers 1, 2 and 3 are cited (LCS 2, 1, 1); paper 4 cites paper 3 and is kept only as a citer.
   expect_identical(nodes$id, c("KIM J, 2018, J A", "LEE A, 2020, J B", "KOENIG J, 2021, J C"))
   expect_true(all(edges$to %in% nodes$id))
   expect_true("CHO M, 2022, J D" %in% edges$from)
   expect_equal(vapply(nodes$id, \(id) sum(edges$to == id), integer(1), USE.NAMES = FALSE), nodes$lcs)
   # n = 1 keeps paper 1 and the two citations it receives.
-  one <- quietly(historiograph_of(cites(), n = 1))
-  expect_identical(get_results(one, "edges")$from, c("LEE A, 2020, J B", "KOENIG J, 2021, J C"))
+  one <- quietly(citation_historiograph(cites(), n = 1))
+  expect_identical(result_get(one, "edges")$from, c("LEE A, 2020, J B", "KOENIG J, 2021, J C"))
   # No paper reaches min_lcs = 3: an empty table, and a classed refusal to draw it.
-  empty <- quietly(historiograph_of(cites(), min_lcs = 3))
-  expect_equal(nrow(get_results(empty, "historiograph")), 0L)
+  empty <- quietly(citation_historiograph(cites(), min_lcs = 3))
+  expect_equal(nrow(result_get(empty, "historiograph")), 0L)
   expect_error(plot(empty), class = "scientometrics_bad_input")
 })
 
-test_that("historiograph_of() refuses bad input with one classed error", {
+test_that("citation_historiograph() refuses bad input with one classed error", {
   skip_if_not_installed("bibnets")
-  bad <- \(...) expect_error(quietly(historiograph_of(...)), class = "scientometrics_bad_input")
+  bad <- \(...) expect_error(quietly(citation_historiograph(...)), class = "scientometrics_bad_input")
   bad(cites(), by = "isbn")
   bad(cites(), strip_quotes = "yes")
   bad(cites(), id = "nothing")

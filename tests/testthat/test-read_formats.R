@@ -1,8 +1,8 @@
-# read_data() on every export of every database: detection, the fields read, the same records across the
+# data_read() on every export of every database: detection, the fields read, the same records across the
 # formats of one database, the verbs that follow, parity with bibliometrix, and the errors.
 
 fixture <- \(name) test_path("fixtures", "formats", name)
-read_quietly <- \(...) suppressMessages(read_data(...))
+read_quietly <- \(...) suppressMessages(data_read(...))
 main_table <- \(result) result[[1L]]
 fixtures <- c(cochrane.txt = "cochrane", crossref.json = "crossref_json", dimensions_full.csv = "dimensions_csv",
               dimensions_full.xlsx = "dimensions_excel", dimensions_mapping.csv = "dimensions_csv",
@@ -28,8 +28,8 @@ test_that("every fixture is told apart by its first lines", {
   expect_setequal(list.files(test_path("fixtures", "formats")), names(fixtures))
 })
 
-test_that("read_formats() lists every format read_data() takes", {
-  formats <- read_formats()
+test_that("data_formats() lists every format data_read() takes", {
+  formats <- data_formats()
   expect_s3_class(formats, "data.frame")
   expect_identical(names(formats), c("format", "database", "export", "references"))
   expect_false(anyDuplicated(formats$format) > 0L)
@@ -45,7 +45,7 @@ test_that("a folder of several databases is read whole; what is no export is pas
   file.copy(fixture(c("wos_plaintext.txt", "scopus_csv.csv", "lens.csv", "pubmed.nbib")), folder)
   writeLines("notes about the search", file.path(folder, "README.txt"))
   writeBin(as.raw(c(0x50, 0x4b, 0x03, 0x04)), file.path(folder, "export.zip"))
-  expect_message(papers <- read_data(folder), "2 files in the folder are no export read here and are passed over: README.txt, export.zip")
+  expect_message(papers <- data_read(folder), "2 files in the folder are no export read here and are passed over: README.txt, export.zip")
   expect_identical(nrow(papers), 4L + 3L + 3L + 2L)
   expect_identical(papers$id, sprintf("P%05d", seq_len(12L)))
   expect_setequal(unique(papers$database), c("Web of Science", "Scopus", "Lens", "PubMed"))
@@ -56,20 +56,20 @@ test_that("a folder of several databases is read whole; what is no export is pas
 test_that("errors are raised by class", {
   junk <- tempfile(fileext = ".txt")
   writeLines("nothing bibliographic here", junk)
-  expect_error(read_data(junk), class = "scientometrics_bad_input")
-  expect_error(read_data(fixture("generic.ris"), format = "endnote"), class = "scientometrics_bad_input")
-  expect_error(read_data(tempfile()), class = "scientometrics_bad_input")
-  expect_error(read_data(NA_character_), class = "scientometrics_bad_input")
+  expect_error(data_read(junk), class = "scientometrics_bad_input")
+  expect_error(data_read(fixture("generic.ris"), format = "endnote"), class = "scientometrics_bad_input")
+  expect_error(data_read(tempfile()), class = "scientometrics_bad_input")
+  expect_error(data_read(NA_character_), class = "scientometrics_bad_input")
   empty <- tempfile(fileext = ".ris")
   writeLines("", empty)
-  expect_error(read_data(empty, format = "ris"), class = "scientometrics_bad_input")
-  expect_error(read_data(empty, format = "bibtex"), class = "scientometrics_bad_input")
-  expect_error(read_data(empty, format = "pubmed_medline"), class = "scientometrics_bad_input")
-  expect_error(read_data(empty, format = "cochrane"), class = "scientometrics_bad_input")
+  expect_error(data_read(empty, format = "ris"), class = "scientometrics_bad_input")
+  expect_error(data_read(empty, format = "bibtex"), class = "scientometrics_bad_input")
+  expect_error(data_read(empty, format = "pubmed_medline"), class = "scientometrics_bad_input")
+  expect_error(data_read(empty, format = "cochrane"), class = "scientometrics_bad_input")
   folder <- tempfile("nothing")
   dir.create(folder)
   writeLines("a note", file.path(folder, "note.txt"))
-  expect_error(suppressMessages(read_data(folder)), class = "scientometrics_bad_input")
+  expect_error(suppressMessages(data_read(folder)), class = "scientometrics_bad_input")
 })
 
 test_that("the names bibnets gives formats are read as the formats of those names", {
@@ -136,7 +136,7 @@ test_that("Dimensions: the bibliometric mapping CSV and the full export, CSV and
     "Gašević D, Moray House School of Education, University of Edinburgh, Edinburgh, United Kingdom;",
     "Gašević D, School of Informatics (ILCC), University of Edinburgh, Edinburgh, United Kingdom;",
     "Hatala M, Simon Fraser University, Surrey, BC, Canada"))
-  located <- suppressMessages(extract_countries(full))
+  located <- suppressMessages(country_extract(full))
   expect_identical(located$country[1], "Canada; United Kingdom; Canada")
   expect_identical(full$type[1], "Article")
 })
@@ -161,7 +161,7 @@ test_that("Lens CSV, RIS and BibTeX give the same records; the CSV's references 
   expect_identical(bib$journal[3], "Computers & Education")
   expect_identical(ris$authors_short[3], "Saqr M; López-Pernas S")
   # The Lens IDs are matched to the papers they are.
-  links <- suppressMessages(match_references(csv))$matches
+  links <- suppressMessages(reference_match(csv))$matches
   expect_identical(paste(links$citing, links$cited), c("P00002 P00001", "P00003 P00001", "P00003 P00002"))
 })
 
@@ -189,7 +189,7 @@ test_that("OpenAlex: the web CSV and a page of the API", {
   expect_identical(api$abstract[1], "This paper reports on the findings.")
   expect_identical(api$volume, c("59", "33", "175"))
   expect_identical(api$addresses[3], "University of Eastern Finland, Joensuu, Finland; Universidad Politécnica de Madrid, Madrid, Spain")
-  links <- suppressMessages(match_references(api))$matches
+  links <- suppressMessages(reference_match(api))$matches
   expect_identical(paste(links$citing, links$cited), c("P00002 P00001", "P00003 P00001", "P00003 P00002"))
 })
 
@@ -211,7 +211,7 @@ test_that("Crossref: the works of the API, references written in the Web of Scie
     "Winne, P. H., & Hadwin, A. F. (1998). Studying as self-regulated learning. In Metacognition in educational",
     "theory and practice (pp. 277-304). Erlbaum.; DOI 10.18637/jss.v040.i04"))
   # A reference without a DOI is matched by author, year, source and page, the source abbreviated.
-  links <- suppressMessages(match_references(papers))$matches
+  links <- suppressMessages(reference_match(papers))$matches
   expect_identical(links$reference, "Jovanović, 2017, Internet High. Educ., V33, P74")
   expect_identical(links$rule, "title")
 })
@@ -244,17 +244,17 @@ test_that("PubMed: the MEDLINE format and XML give the same records; authors at 
   expect_identical(medline$mesh_terms[1], "Aged; *Brain Ischemia/diagnostic imaging/therapy; Humans; Stroke/*therapy")
   # A text keeps its ";".
   expect_match(medline$abstract[1], "balloon guide catheter (BGC); in clinical practice", fixed = TRUE)
-  located <- suppressMessages(extract_countries(medline))
+  located <- suppressMessages(country_extract(medline))
   expect_identical(located$country[1], "The Netherlands; The Netherlands; The Netherlands | Germany")
   # XML: the abstract with its labels, the references with the PubMed IDs they state.
   expect_identical(xml$abstract[1], "PURPOSE: To compare outcomes after endovascular treatment. CONCLUSIONS: No positive effect on long-term outcome.")
   expect_identical(xml$authors_raw[1], "Goldhoorn, Robert-Jan B; Müller, Jürgen; MR CLEAN Registry Investigators")
-  cited <- to_long(xml, what = "references")
+  cited <- data_long(xml, what = "references")
   expect_identical(nrow(cited), 2L)
   parsed <- .rf_parse(cited$reference)
   expect_identical(parsed$year, c(2019L, 2015L))
   expect_identical(parsed$page, c("818", "11"))
-  links <- suppressMessages(match_references(xml))$matches
+  links <- suppressMessages(reference_match(xml))$matches
   expect_identical(paste(links$citing, links$cited, links$rule), "P00001 P00002 doi")
 })
 
@@ -344,17 +344,17 @@ test_that("the verbs run on each format that holds references, and find the cita
                    crossref.json = "P00002 P00001", pubmed.xml = "P00001 P00002")
   invisible(lapply(names(expected), \(name) {
     papers <- read_quietly(fixture(name))
-    links <- suppressMessages(match_references(papers))$matches
+    links <- suppressMessages(reference_match(papers))$matches
     expect_identical(paste(links$citing, links$cited), expected[[name]], info = name)
-    cited <- suppressMessages(reference_table(papers))$references
+    cited <- suppressMessages(reference_extract(papers))$references
     # Every reference has its year but one of Crossref, which states a DOI alone.
     expect_identical(sum(is.na(cited$cited_year)), if (name == "crossref.json") 1L else 0L, info = name)
     expect_gt(nrow(main_table(suppressMessages(reference_age(papers)))), 0L)
     expect_gt(nrow(main_table(suppressMessages(reference_years(papers)))), 0L)
-    expect_gt(nrow(main_table(suppressMessages(cited_references(papers)))), 0L)
-    expect_gt(nrow(main_table(suppressMessages(cited_references(papers, field = "source")))), 0L)
-    expect_gt(nrow(main_table(suppressMessages(frequencies(papers, what = "authors")))), 0L)
-    expect_identical(nrow(main_table(suppressMessages(local_citations_of(papers)))), nrow(papers))
+    expect_gt(nrow(main_table(suppressMessages(reference_ranking(papers)))), 0L)
+    expect_gt(nrow(main_table(suppressMessages(reference_ranking(papers, field = "source")))), 0L)
+    expect_gt(nrow(main_table(suppressMessages(.frequencies(papers, what = "authors")))), 0L)
+    expect_identical(nrow(main_table(suppressMessages(citation_local(papers)))), nrow(papers))
   }))
 })
 
@@ -362,7 +362,7 @@ test_that("references given as identifiers hold no year: the year verbs say so, 
   skip_if_not_installed("jsonlite")
   papers <- read_quietly(fixture("openalex_api.json"))
   expect_error(suppressMessages(reference_years(papers)), class = "scientometrics_bad_input")
-  expect_identical(nrow(suppressMessages(match_references(papers))$matches), 3L)
+  expect_identical(nrow(suppressMessages(reference_match(papers))$matches), 3L)
 })
 
 # ---- parity with bibliometrix -----------------------------------------------------------
@@ -404,10 +404,10 @@ test_that("real exports of Dimensions, OpenAlex, ERIC and Scopus are read", {
   skip_if_not(dir.exists(base), "no real exports here")
   dimensions <- read_quietly(file.path(base, "Dimensions", "Dimensions-Publication-2026-04-15_13-08-55.csv"))
   expect_gt(nrow(dimensions), 1000L)
-  cited <- suppressMessages(reference_table(dimensions))$references
+  cited <- suppressMessages(reference_extract(dimensions))$references
   expect_gt(mean(!is.na(cited$cited_year)), 0.99)
   # Matched by DOI only: a reference whose DOI differs from the paper's is not matched by its source.
-  matching <- suppressMessages(match_references(dimensions))$matching
+  matching <- suppressMessages(reference_match(dimensions))$matching
   expect_gt(matching$references[matching$rule == "doi"], 1000L)
   openalex <- read_quietly(list.files(file.path(base, "OpenAlex"), full.names = TRUE)[1])
   expect_gt(nrow(openalex), 10000L)
@@ -429,17 +429,17 @@ test_that("real Scopus CSV exports are read", {
 test_that("a citation count or a year that is not a number is missing, counted and kept as written", {
   file <- tempfile(fileext = ".csv")
   writeLines(c("Lens ID,Title,Publication Year,Citing Works Count", "1,A,2020,12", "2,B,in press,n/a"), file)
-  expect_message(papers <- read_data(file), "1 years not a number, kept in year_raw; 1 citation counts not a whole number")
+  expect_message(papers <- data_read(file), "1 years not a number, kept in year_raw; 1 citation counts not a whole number")
   expect_identical(papers$cited_by_count, c(12L, NA))
   expect_identical(papers$cited_by_count_raw, c("12", "n/a"))
   expect_identical(papers$year, c(2020L, NA))
   expect_identical(papers$year_raw, c("2020", "in press"))
 })
 
-# ---- added: read_formats() and read_data() ------------------------------------------------
+# ---- added: data_formats() and data_read() ------------------------------------------------
 
-test_that("read_formats(): every alias names a listed format, and the Scopus rows are as written", {
-  formats <- read_formats()
+test_that("data_formats(): every alias names a listed format, and the Scopus rows are as written", {
+  formats <- data_formats()
   expect_true(all(.rd_aliases %in% formats$format))
   expect_identical(subset(formats, database == "Scopus")$format, c("scopus_csv", "scopus_bibtex", "scopus_ris"))
   expect_identical(subset(formats, database == "Scopus")$references, c("text", "text", "text"))
@@ -447,7 +447,7 @@ test_that("read_formats(): every alias names a listed format, and the Scopus row
                                              "none", "as written")))
 })
 
-test_that("read_data() reads the example export: four records, one id each, by hand", {
+test_that("data_read() reads the example export: four records, one id each, by hand", {
   records <- system.file("extdata", "wos_records.txt", package = "scientometrics")
   papers <- read_quietly(records)
   # The file holds four records (four "ER" lines), of 2016, 2017, 2021 and 2022.
@@ -457,7 +457,7 @@ test_that("read_data() reads the example export: four records, one id each, by h
   expect_identical(names(papers)[1:4], c("id", "title", "year", "journal"))
 })
 
-test_that("read_data(): a file read twice is its records twice, and `drop` takes only what it names", {
+test_that("data_read(): a file read twice is its records twice, and `drop` takes only what it names", {
   records <- system.file("extdata", "wos_records.txt", package = "scientometrics")
   once <- read_quietly(records)
   twice <- read_quietly(c(records, records))
@@ -468,7 +468,7 @@ test_that("read_data(): a file read twice is its records twice, and `drop` takes
   expect_identical(read_quietly(records, drop = "no_such_column"), once)
   dropped <- read_quietly(records, drop = "references")
   expect_identical(names(dropped), setdiff(names(once), "references"))
-  expect_error(read_data(records, cores = 0), class = "scientometrics_bad_input")
-  expect_error(read_data(records, drop = 1), class = "scientometrics_bad_input")
-  expect_error(read_data(records, format = c("wos", "scopus")), class = "scientometrics_bad_input")
+  expect_error(data_read(records, cores = 0), class = "scientometrics_bad_input")
+  expect_error(data_read(records, drop = 1), class = "scientometrics_bad_input")
+  expect_error(data_read(records, format = c("wos", "scopus")), class = "scientometrics_bad_input")
 })

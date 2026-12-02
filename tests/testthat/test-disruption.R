@@ -63,8 +63,8 @@ formula_disruption <- function(nodes, edges, window) {
   }, numeric(1))
 }
 
-test_that("disruption_index() counts the three kinds of citers by hand", {
-  result <- quiet(disruption_index(papers, shared = 2))
+test_that("citation_disruption() counts the three kinds of citers by hand", {
+  result <- quiet(citation_disruption(papers, shared = 2))
   table <- result$disruption
   expect_named(table, c("paper", "year", "references", "citations", "n_i", "n_j", "n_k", "disruption",
                         "disruption_nok", "disruption_shared", "window_complete"))
@@ -85,13 +85,13 @@ test_that("a pure disruptor scores 1 and a pure consolidator -1", {
   # Disruptor: every citer cites F and none of F's references (R1, R2), and nobody else cites them.
   disruptor <- bibliography_of(nodes, data.frame(from = c("F", "F", "C1", "C2", "C3"),
                                                  to = c("R1", "R2", "F", "F", "F")), outside = c("R1", "R2"))
-  focal <- subset(quiet(disruption_index(disruptor, by = "title"))$disruption, paper == "F")
+  focal <- subset(quiet(citation_disruption(disruptor, by = "title"))$disruption, paper == "F")
   expect_equal(c(focal$n_i, focal$n_j, focal$n_k, focal$disruption, focal$disruption_nok), c(3, 0, 0, 1, 1))
   # Consolidator: every citer cites F together with one of its references.
   consolidator <- bibliography_of(nodes, data.frame(from = c("F", "F", "C1", "C1", "C2", "C2", "C3", "C3"),
                                                     to = c("R1", "R2", "F", "R1", "F", "R2", "F", "R1")),
                                   outside = c("R1", "R2"))
-  focal <- subset(quiet(disruption_index(consolidator, by = "title"))$disruption, paper == "F")
+  focal <- subset(quiet(citation_disruption(consolidator, by = "title"))$disruption, paper == "F")
   expect_equal(c(focal$n_i, focal$n_j, focal$n_k, focal$disruption, focal$disruption_nok), c(0, 3, 0, -1, -1))
 })
 
@@ -103,14 +103,14 @@ test_that("the example of Funk's cdindex gives its published value 1/6", {
   edges <- data.frame(from = c("4Z", "4Z", "4Z", "4Z", "5Z", "6Z", "6Z", "7Z", "8Z", "9Z", "9Z", "9Z", "10Z"),
                       to = c("2Z", "0Z", "1Z", "3Z", "2Z", "2Z", "4Z", "4Z", "4Z", "4Z", "1Z", "3Z", "4Z"))
   bib <- bibliography_of(nodes, edges)
-  five <- subset(quiet(disruption_index(bib, by = "title"))$disruption, paper == "4Z")
+  five <- subset(quiet(citation_disruption(bib, by = "title"))$disruption, paper == "4Z")
   expect_equal(c(five$n_i, five$n_j, five$n_k), c(3, 2, 1))
   expect_equal(five$disruption, 1 / 6)
-  expect_equal(subset(quiet(disruption_index(bib, window = 2, by = "title"))$disruption, paper == "4Z")$disruption,
+  expect_equal(subset(quiet(citation_disruption(bib, window = 2, by = "title"))$disruption, paper == "4Z")$disruption,
                0.5)
 })
 
-test_that("disruption_index() agrees with the formula on random networks", {
+test_that("citation_disruption() agrees with the formula on random networks", {
   checks <- vapply(seq_len(5), \(seed) {
     set.seed(seed)
     nodes <- data.frame(name = sprintf("P%02d", seq_len(40)), year = sort(sample(2000:2008, 40, replace = TRUE)))
@@ -120,7 +120,7 @@ test_that("disruption_index() agrees with the formula on random networks", {
       to <- c(sample(earlier, min(length(earlier), rpois(1, 2))), sample(outside, rpois(1, 2) + 1))
       data.frame(from = rep(nodes$name[p], length(to)), to = to)
     })))
-    table <- quiet(disruption_index(bibliography_of(nodes, edges, outside), by = "title", min_citations = 0))$disruption
+    table <- quiet(citation_disruption(bibliography_of(nodes, edges, outside), by = "title", min_citations = 0))$disruption
     expected <- formula_disruption(nodes, edges, window = 5)
     isTRUE(all.equal(table$disruption, unname(expected[table$paper])))
   }, logical(1))
@@ -128,36 +128,36 @@ test_that("disruption_index() agrees with the formula on random networks", {
 })
 
 test_that("disruption is NA without references or without citers, never 0 or 1", {
-  table <- quiet(disruption_index(papers))$disruption
+  table <- quiet(citation_disruption(papers))$disruption
   # P1 cites only F and is cited by nobody: no disruption.
   expect_true(is.na(subset(table, paper == "P1")$disruption))
   # A paper without references is given none, though its citations are still counted.
   no_refs <- papers
   no_refs$CR[no_refs$id == "F"] <- NA
-  focal <- subset(quiet(disruption_index(no_refs))$disruption, paper == "F")
+  focal <- subset(quiet(citation_disruption(no_refs))$disruption, paper == "F")
   expect_equal(c(focal$references, focal$citations, focal$n_i), c(0, 3, 3))
   expect_true(is.na(focal$disruption))
   # min_citations = 0 gives the formula's 0 for an uncited paper whose references have citers: P5 (2001) cites
   # A and B, which P2 (2003) and P3 (2004) cite; nobody cites P5.
-  zero <- subset(quiet(disruption_index(papers, min_citations = 0))$disruption, paper == "P5")
+  zero <- subset(quiet(citation_disruption(papers, min_citations = 0))$disruption, paper == "P5")
   expect_equal(c(zero$citations, zero$n_k, zero$disruption), c(0, 2, 0))
 })
 
 test_that("min_references and min_citations leave papers below them without a disruption", {
-  focal <- \(...) subset(quiet(disruption_index(papers, ...))$disruption, paper == "F")
+  focal <- \(...) subset(quiet(citation_disruption(papers, ...))$disruption, paper == "F")
   expect_equal(focal(min_references = 2)$disruption, 0.2)
   expect_true(is.na(focal(min_references = 3)$disruption))
   expect_equal(focal(min_references = 3)$n_i, 2)
   expect_true(is.na(focal(min_citations = 4)$disruption))
-  expect_equal(subset(quiet(disruption_index(papers, min_references = 3))$years, year == 2000)$scored, 0)
+  expect_equal(subset(quiet(citation_disruption(papers, min_references = 3))$years, year == 2000)$scored, 0)
 })
 
 test_that("a paper's reference to itself is not one of its references", {
   # Regression: F citing itself made every citer of F a citer of one of its references, so F scored -1.
   self <- papers
   self$CR[self$id == "F"] <- paste(a_ref, b_ref, focal_ref, sep = "; ")
-  expect_message(table <- disruption_index(self, shared = 2)$disruption, "to itself are not counted")
-  expect_equal(subset(table, paper == "F"), subset(quiet(disruption_index(papers, shared = 2))$disruption, paper == "F"))
+  expect_message(table <- citation_disruption(self, shared = 2)$disruption, "to itself are not counted")
+  expect_equal(subset(table, paper == "F"), subset(quiet(citation_disruption(papers, shared = 2))$disruption, paper == "F"))
 })
 
 test_that("a cited paper of the data is one work, whatever the spelling of its references", {
@@ -170,15 +170,15 @@ test_that("a cited paper of the data is one work, whatever the spelling of its r
   two_spellings <- data.frame(id = c("G", "F", "C"), AU = c("Gee A.", "Focal A.", "Cee C."),
                               TI = c("THE G STUDY", "A FOCAL STUDY", "C"), PY = c(1995, 2000, 2002),
                               CR = c(a_ref, paste(g_bare, b_ref, sep = "; "), paste(f_paged, g_paged, sep = "; ")))
-  focal <- subset(quiet(disruption_index(two_spellings, by = "title"))$disruption, paper == "F")
+  focal <- subset(quiet(citation_disruption(two_spellings, by = "title"))$disruption, paper == "F")
   expect_equal(c(focal$n_i, focal$n_j, focal$n_k, focal$disruption), c(0, 1, 0, -1))
 })
 
 test_that("the window and the years table follow from the data", {
-  short <- quiet(disruption_index(papers, window = 2))$disruption
+  short <- quiet(citation_disruption(papers, window = 2))$disruption
   # In 2001-2002: P1 and P6 (i) and P5 (k); P2 (2003) is outside.
   expect_equal(unlist(subset(short, paper == "F")[c("n_i", "n_j", "n_k")]), c(n_i = 2, n_j = 0, n_k = 1))
-  years <- quiet(disruption_index(papers))$years
+  years <- quiet(citation_disruption(papers))$years
   expect_equal(years$year, sort(unique(papers$PY)))
   expect_equal(sum(years$papers), nrow(papers))
   expect_equal(subset(years, year == 2000)$mean_disruption, 0.2)
@@ -186,23 +186,23 @@ test_that("the window and the years table follow from the data", {
 })
 
 test_that("invariants: order, relabelling, an isolated paper, bounds", {
-  one <- quiet(disruption_index(papers))$disruption
+  one <- quiet(citation_disruption(papers))$disruption
   set.seed(3)
   shuffled <- papers[sample(nrow(papers)), ]
-  two <- quiet(disruption_index(shuffled))$disruption
+  two <- quiet(citation_disruption(shuffled))$disruption
   two <- two[match(one$paper, two$paper), ]
   rownames(two) <- NULL
   expect_equal(one, two)
   # New identifiers change nothing but the identifiers.
   relabelled <- transform(papers, id = paste0("new_", id))
-  three <- quiet(disruption_index(relabelled))$disruption
+  three <- quiet(citation_disruption(relabelled))$disruption
   expect_equal(three[names(three) != "paper"], one[names(one) != "paper"])
   # A paper that cites nothing and that nobody cites changes no other paper.
   isolated <- rbind(papers, data.frame(id = "Z", AU = "Zed Z.", TI = "ALONE", PY = 2002, CR = NA))
-  four <- quiet(disruption_index(isolated))$disruption
+  four <- quiet(citation_disruption(isolated))$disruption
   expect_equal(subset(four, paper != "Z"), one, ignore_attr = TRUE)
   # Bounds: D and D without k lie in [-1, 1], |D| <= |D_nok|, citations = n_i + n_j.
-  every <- quiet(disruption_index(papers, min_citations = 0))$disruption
+  every <- quiet(citation_disruption(papers, min_citations = 0))$disruption
   scored <- subset(every, !is.na(disruption) & citations > 0)
   expect_true(all(abs(scored$disruption) <= 1 & abs(scored$disruption_nok) <= 1))
   expect_true(all(abs(scored$disruption) <= abs(scored$disruption_nok)))
@@ -211,11 +211,11 @@ test_that("invariants: order, relabelling, an isolated paper, bounds", {
 
 test_that("two cores give the same counts as one", {
   skip_on_os("windows")
-  expect_equal(quiet(disruption_index(papers, cores = 2)), quiet(disruption_index(papers)))
+  expect_equal(quiet(citation_disruption(papers, cores = 2)), quiet(citation_disruption(papers)))
 })
 
-test_that("disruption_index() refuses bad arguments by class", {
-  bad <- \(...) expect_error(quiet(disruption_index(...)), class = "scientometrics_bad_input")
+test_that("citation_disruption() refuses bad arguments by class", {
+  bad <- \(...) expect_error(quiet(citation_disruption(...)), class = "scientometrics_bad_input")
   bad(papers, window = 0)
   bad(papers, window = Inf)
   bad(papers, shared = 0.5)
@@ -233,23 +233,23 @@ test_that("disruption_index() refuses bad arguments by class", {
   bad(transform(papers, PY = replace(PY, 2, 2002.5)))
   # The fixture has no paper in 2005-2009, so no window is complete; a paper citing an unrelated work in each of
   # those years completes the windows that end by 2010, and the figure has years to draw.
-  expect_s3_class(plot(quiet(disruption_index(filled_papers()))), "ggplot")
+  expect_s3_class(plot(quiet(citation_disruption(filled_papers()))), "ggplot")
 })
 
 test_that("missing columns are named as the user knows them", {
   tidy <- data.frame(id = papers$id, authors = papers$AU, title = papers$TI, year = papers$PY)
-  expect_error(disruption_index(tidy), class = "scientometrics_bad_input")
-  expect_error(disruption_index(tidy), "`references`")
-  expect_error(disruption_index(papers[c("id", "CR")]), "`year`")
-  expect_error(quiet(disruption_index(transform(papers, CR = NA))), "both a `year` and `references`")
+  expect_error(citation_disruption(tidy), class = "scientometrics_bad_input")
+  expect_error(citation_disruption(tidy), "`references`")
+  expect_error(citation_disruption(papers[c("id", "CR")]), "`year`")
+  expect_error(quiet(citation_disruption(transform(papers, CR = NA))), "both a `year` and `references`")
 })
 
 test_that("years whose papers hold no references are counted and named", {
   gap <- papers
   gap$CR[gap$PY %in% c(2003, 2004)] <- NA
   # 2003-2004 have papers without references; 2005-2009 have no paper at all (Codex D5: both hide citers).
-  expect_message(disruption_index(gap), "no paper of 2003-2009 holds references \\(2005-2009: no paper in the data\\)")
-  years <- quiet(disruption_index(gap))$years
+  expect_message(citation_disruption(gap), "no paper of 2003-2009 holds references \\(2005-2009: no paper in the data\\)")
+  years <- quiet(citation_disruption(gap))$years
   expect_equal(subset(years, year %in% c(2003, 2004))$with_references, c(0, 0))
   expect_equal(.dr_runs(c(1967, 1968, 1969, 1984, 1990)), "1967-1969, 1984, 1990")
 })
@@ -257,7 +257,7 @@ test_that("years whose papers hold no references are counted and named", {
 test_that("a window holding a year without references is not complete", {
   gap <- filled_papers()
   gap$CR[gap$PY == 2003] <- NA
-  table <- quiet(disruption_index(gap))$disruption
+  table <- quiet(citation_disruption(gap))$disruption
   # F (2000) has 2003 in its window; P6 (2002) too; P3 (2004) has 2005-2009, each with a paper holding a
   # reference, and ends by 2010, the last year.
   expect_false(subset(table, paper == "F")$window_complete)
@@ -270,21 +270,21 @@ test_that("a window holding a year with no paper at all is not complete (Codex D
   # was complete because a year absent from the data was not looked for.
   two <- data.frame(id = c("F", "C"), AU = c("Focal A.", "Cite C."), TI = c("A FOCAL STUDY", "C"), PY = c(2000, 2002),
                     CR = c(a_ref, paste(focal_ref, a_ref, sep = "; ")))
-  expect_message(table <- disruption_index(two, window = 2)$disruption, "2001: no paper in the data")
+  expect_message(table <- citation_disruption(two, window = 2)$disruption, "2001: no paper in the data")
   expect_identical(table$window_complete, c(FALSE, FALSE))
   # With a paper of 2001 holding a reference the window of F is whole.
   three <- rbind(two, data.frame(id = "M", AU = "Mid M.", TI = "M", PY = 2001, CR = b_ref))
-  expect_true(subset(quiet(disruption_index(three, window = 2))$disruption, paper == "F")$window_complete)
+  expect_true(subset(quiet(citation_disruption(three, window = 2))$disruption, paper == "F")$window_complete)
   # The window ending exactly at the last year is whole; one running past it is not.
-  expect_identical(subset(quiet(disruption_index(three, window = 2))$disruption, paper == "M")$window_complete, FALSE)
+  expect_identical(subset(quiet(citation_disruption(three, window = 2))$disruption, paper == "M")$window_complete, FALSE)
 })
 
 test_that("data with no dated paper holding a reference is refused by class, not by a parallel error", {
   # Review 2026-11-30: with every year missing, the empty set of focal papers reached mclapply(mc.cores = 0).
   undated <- transform(papers, PY = NA)
-  expect_error(quiet(disruption_index(undated)), class = "scientometrics_bad_input")
+  expect_error(quiet(citation_disruption(undated)), class = "scientometrics_bad_input")
   only_years <- transform(papers, CR = "(1999)")
-  expect_error(quiet(disruption_index(only_years)), class = "scientometrics_bad_input")
+  expect_error(quiet(citation_disruption(only_years)), class = "scientometrics_bad_input")
 })
 
 # ---- Codex review of 2026-11-30 ----------------------------------------------------------------
@@ -294,7 +294,7 @@ test_that("a reference of a paper to itself written by that paper alone is not a
   # links and F kept it as a work outside the data: references = 2.
   two <- data.frame(id = c("F", "Q"), AU = c("Focal A.", "Q B."), TI = c("A FOCAL STUDY", "Q"), PY = c(2000, 2001),
                     CR = c(paste(focal_ref, a_ref, sep = "; "), a_ref))
-  expect_message(table <- disruption_index(two)$disruption, "1 references of a paper to itself")
+  expect_message(table <- citation_disruption(two)$disruption, "1 references of a paper to itself")
   expect_equal(subset(table, paper == "F")$references, 1)
   expect_equal(c(subset(table, paper == "F")$n_k, subset(table, paper == "F")$citations), c(1, 0))
 })
@@ -306,8 +306,8 @@ test_that("the order of two spellings of one work changes nothing (Codex D3)", {
   corpus <- \(cell) data.frame(id = c("S", "F", "C1", "C2"), AU = c("Smith J.", "Focal A.", "C B.", "D B."),
                                TI = c("OLD WORK REVISITED", "FOCAL", "C", "D"), PY = c(1995, 2000, 2001, 2002),
                                CR = c(NA, cell, "Focal A., Focal, J F, 1, pp. 1-2, (2000)", s1))
-  one_way <- quiet(disruption_index(corpus(paste(s2, s1, sep = "; "))))$disruption
-  other_way <- quiet(disruption_index(corpus(paste(s1, s2, sep = "; "))))$disruption
+  one_way <- quiet(citation_disruption(corpus(paste(s2, s1, sep = "; "))))$disruption
+  other_way <- quiet(citation_disruption(corpus(paste(s1, s2, sep = "; "))))$disruption
   expect_identical(one_way, other_way)
   # Hand-counted: F's one reference is S; C1 cites F alone (i), C2 cites S alone (k): D = (1 - 0) / 2.
   focal <- subset(one_way, paper == "F")
@@ -315,7 +315,7 @@ test_that("the order of two spellings of one work changes nothing (Codex D3)", {
   # A spelling the matching missed, cited by a later paper, is a citation of S too.
   aliased <- corpus(s1)
   aliased$CR[4] <- s2
-  expect_message(disruption_index(aliased), "1 citations between papers come from a spelling the matching missed")
+  expect_message(citation_disruption(aliased), "1 citations between papers come from a spelling the matching missed")
   # Not when that spelling states a DOI other than S's: it is another work, as in the matching.
   stated <- aliased
   stated$DI <- c("10.1234/s", NA, NA, NA)
@@ -332,7 +332,7 @@ test_that("DIl: the threshold variant and the CrossDI variant, by hand (Codex D1
                      TI = c("A FOCAL STUDY", "I", "J1", "J2", "K1", "K2"), PY = c(2000, 2001, 2001, 2002, 2002, 2002),
                      CR = c(paste(a_ref, b_paper, sep = "; "), focal_ref, paste(focal_ref, a_ref, sep = "; "),
                             paste(focal_ref, a_ref, b_paper, sep = "; "), a_ref, paste(a_ref, b_paper, sep = "; ")))
-  value <- \(variant, l) subset(quiet(disruption_index(hand, window = 2, shared = l, shared_variant = variant))$disruption,
+  value <- \(variant, l) subset(quiet(citation_disruption(hand, window = 2, shared = l, shared_variant = variant))$disruption,
                                 paper == "F")$disruption_shared
   # D = (1 - 2) / 5. Threshold, l = 2: i = I, J1; j = J2; k = K2: (2 - 1) / 4. CrossDI, l = 2: (N_F - N_B) /
   # (N_F + N_B + N_R) = (1 - 1) / (1 + 1 + 2). l = 1: both are D.
@@ -347,7 +347,7 @@ test_that("each ratio is NA on its own zero denominator (Codex D6)", {
   # F has no citer in the window, but K2 cites its references: n_k = 1, D = 0, no-k and DIl (l = 5) undefined.
   k_only <- data.frame(id = c("F", "K"), AU = c("Focal A.", "K B."), TI = c("A FOCAL STUDY", "K"), PY = c(2000, 2001),
                        CR = c(paste(a_ref, b_ref, sep = "; "), paste(a_ref, b_ref, sep = "; ")))
-  focal <- subset(quiet(disruption_index(k_only, min_citations = 0))$disruption, paper == "F")
+  focal <- subset(quiet(citation_disruption(k_only, min_citations = 0))$disruption, paper == "F")
   expect_equal(c(focal$n_i, focal$n_j, focal$n_k, focal$disruption), c(0, 0, 1, 0))
   expect_true(is.na(focal$disruption_nok) && is.na(focal$disruption_shared))
 })
@@ -360,7 +360,7 @@ test_that("a reference stating another DOI stays an outside work on the paper th
                              DI = c("10.1234/a", NA, NA, NA),
                              CR = c(NA, cell, paste("Focal A., Focal, J F, 1, pp. 1-2, (2000)", a_doi, sep = "; "), b_doi))
   # Hand-counted: F cites S and the other work (same key, other DOI); C1 cites F and S (j), C2 the other work (k).
-  for_order <- \(cell) subset(quiet(disruption_index(case(cell)))$disruption, paper == "F")
+  for_order <- \(cell) subset(quiet(citation_disruption(case(cell)))$disruption, paper == "F")
   one <- for_order(paste(a_doi, b_doi, sep = "; "))
   other <- for_order(paste(b_doi, a_doi, sep = "; "))
   expect_equal(c(one$references, one$n_i, one$n_j, one$n_k, one$disruption), c(2, 0, 1, 1, -0.5))
@@ -369,7 +369,7 @@ test_that("a reference stating another DOI stays an outside work on the paper th
   self <- data.frame(id = c("F", "Q"), AU = c("Smith J.", "Q B."), TI = c("OLD WORK REVISITED", "Q"),
                      PY = c(1995, 2000), DI = c("10.1234/a", NA),
                      CR = c(paste(a_doi, b_doi, sep = "; "), paste(b_doi, b_ref, sep = "; ")))
-  focal <- subset(quiet(disruption_index(self, min_citations = 0, by = "doi"))$disruption, paper == "F")
+  focal <- subset(quiet(citation_disruption(self, min_citations = 0, by = "doi"))$disruption, paper == "F")
   expect_equal(c(focal$references, focal$n_k, focal$disruption), c(1, 1, 0))
 })
 
@@ -395,8 +395,8 @@ help_papers <- function() {
 }
 
 test_that("the example of the help page gives D = (2 - 1) / 4, and the counts of every paper, by hand", {
-  result <- quiet(disruption_index(help_papers(), shared = 1))
-  table <- get_results(result, "disruption")
+  result <- quiet(citation_disruption(help_papers(), shared = 1))
+  table <- result_get(result, "disruption")
   # F: i = P1, P2; j = P3; k = P4. D = 1 / 4; without k, 1 / 3.
   focal <- subset(table, paper == "F")
   expect_equal(c(focal$citations, focal$n_i, focal$n_j, focal$n_k), c(3, 2, 1, 1))
@@ -407,21 +407,21 @@ test_that("the example of the help page gives D = (2 - 1) / 4, and the counts of
   expect_true(all(is.na(table$disruption[-1L])))
   # 2004 + 5 runs past the last year, 2004: no window is complete.
   expect_false(any(table$window_complete))
-  years <- get_results(result, "years")
+  years <- result_get(result, "years")
   expect_equal(years$scored, c(1, 0, 0, 0, 0))
   expect_equal(years$percent_disruptive[1L], 100)
 })
 
-test_that("disruption_index() refuses a window of 0, a fractional window and an unknown variant by class", {
-  expect_error(disruption_index(help_papers(), window = 0), class = "scientometrics_bad_input")
-  expect_error(disruption_index(help_papers(), window = 1.5), class = "scientometrics_bad_input")
-  expect_error(disruption_index(help_papers(), min_citations = -1), class = "scientometrics_bad_input")
-  expect_error(disruption_index(help_papers(), shared_variant = "di5"), class = "scientometrics_bad_input")
+test_that("citation_disruption() refuses a window of 0, a fractional window and an unknown variant by class", {
+  expect_error(citation_disruption(help_papers(), window = 0), class = "scientometrics_bad_input")
+  expect_error(citation_disruption(help_papers(), window = 1.5), class = "scientometrics_bad_input")
+  expect_error(citation_disruption(help_papers(), min_citations = -1), class = "scientometrics_bad_input")
+  expect_error(citation_disruption(help_papers(), shared_variant = "di5"), class = "scientometrics_bad_input")
 })
 
 test_that("the counts of each paper do not depend on the order of the rows", {
-  forward <- get_results(quiet(disruption_index(help_papers(), shared = 1)), "disruption")
-  backward <- get_results(quiet(disruption_index(help_papers()[5:1, ], shared = 1)), "disruption")
+  forward <- result_get(quiet(citation_disruption(help_papers(), shared = 1)), "disruption")
+  backward <- result_get(quiet(citation_disruption(help_papers()[5:1, ], shared = 1)), "disruption")
   backward <- backward[match(forward$paper, backward$paper), ]
   rownames(backward) <- NULL
   expect_equal(backward, forward)

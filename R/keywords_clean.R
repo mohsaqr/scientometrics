@@ -47,7 +47,7 @@
   }
   maps <- .kw_replacements(replace)
   if (level == "confirmed") return(.kw_run(data, columns, maps, character(), character(), output)$data)
-  # level = "all": the sheet only; nothing is merged until keywords_merge().
+  # level = "all": the sheet only; nothing is merged until keyword_merge().
   parsed <- lapply(columns, \(f) .kw_parse(data[[f]]))
   vocabulary <- .kw_vocabulary(parsed, maps, character(), character())
   title_text <- if (is.character(titles) && length(titles) == 1L && titles %in% names(data)) {
@@ -613,7 +613,7 @@
   }
   message(sprintf(paste0("%s: %d groups and single keywords, %d confirmed merges and %d to check, keywords in %s or more ",
                          "papers. Nothing is merged yet: add a column `merge` (yes or no), then ",
-                         "keywords_merge(data, decisions = \"%s\"). A prompt for a model is in %s."),
+                         "keyword_merge(data, decisions = \"%s\"). A prompt for a model is in %s."),
                   basename(path), length(unique(sheet$group)), sum(sheet$status == "confirmed"),
                   sum(sheet$status == "needs_revision"), format(min_papers), basename(path), basename(prompt_file)))
 }
@@ -935,7 +935,7 @@
 #' (`JUSTICE` / `INJUSTICE`). Only
 #' keywords in at least `min_papers` papers go to the sheet, each of them,
 #' grouped or alone (`single`), so a tool such as OpenRefine can also cluster
-#' the whole list itself. Bring the checked sheet back with [keywords_merge()]:
+#' the whole list itself. Bring the checked sheet back with [keyword_merge()]:
 #' by its `merge` answers, or by the edits of `keyword` against the untouched
 #' `keyword_backup`.
 #'
@@ -948,7 +948,7 @@
 #' @param decisions With `level = "all"`: the sheet to write, a new path
 #'   ending in `.xlsx` or `.csv` (an existing file is never replaced). Its
 #'   columns: `group`, `name`, `keyword`, `keyword_backup` (a copy of
-#'   `keyword` that [keywords_merge()] matches on, so an edit of `keyword`
+#'   `keyword` that [keyword_merge()] matches on, so an edit of `keyword`
 #'   does no harm), `status` (`single` for a keyword in no group,
 #'   `confirmed` or `needs_revision`),
 #'   `papers`, `source` (`same spelling`,
@@ -960,7 +960,7 @@
 #'   author keywords in 5 or more papers carry 81\% of all keyword uses.
 #' @param replace Your replacement table: a data frame with columns `OLD` and
 #'   `NEW` (more columns are ignored), or the path to a `.csv`, `.xlsx` or
-#'   `.xls` file holding one. An [ask_ai()] result or a [review_sheet()] file
+#'   `.xls` file holding one. An [review_ai()] result or a [review_write()] file
 #'   also works (its accepted pairs are applied). Several tables are applied in
 #'   order, so a later table corrects an earlier one. Reading `.xlsx`/`.xls`
 #'   needs readxl.
@@ -1000,7 +1000,7 @@
 #' Leskovec, J., Rajaraman, A., & Ullman, J. D. (2020). *Mining of Massive
 #' Datasets* (3rd ed.), chapter 3. Cambridge University Press.
 #'
-#' @seealso [keywords_merge()] to bring the checked sheet back.
+#' @seealso [keyword_merge()] to bring the checked sheet back.
 #' @examples
 #' papers <- data.frame(
 #'   TI = c("Paper one", "Paper two", "Paper three"),
@@ -1021,13 +1021,13 @@
 
 #' Apply a checked keyword sheet in the earlier format
 #'
-#' `keywords_merge()` cleans the keywords as [clean_keywords()] does, then
+#' `keyword_merge()` cleans the keywords as [keyword_clean()] does, then
 #' applies a sheet of merges that a person, a language model or a tool such
 #' as OpenRefine has checked. It is kept for sheets in the earlier format,
 #' with the columns `keyword`, `keyword_backup`, `name` and `status`, written
 #' by the keyword cleaner of earlier versions. A sheet written by
-#' [clean_keywords()] today, with `from`, `to` and `merge`, is applied by
-#' [replace_data()].
+#' [keyword_clean()] today, with `from`, `to` and `merge`, is applied by
+#' [data_replace()].
 #'
 #' A sheet is read one of two ways. With `by = "merge"`, each row answers
 #' `yes` or `no` in `merge_column`: `yes` gives the keyword its `name`; `no`
@@ -1041,10 +1041,10 @@
 #' capitals or spacing alone changes nothing. Rows are matched on
 #' `keyword_backup` (on `keyword` when a sheet has no backup column). Pass
 #' the data as it was before cleaning, with the same `columns` and `replace`
-#' as to [clean_keywords()]: a confirmed merge marked `no` can only be undone
+#' as to [keyword_clean()]: a confirmed merge marked `no` can only be undone
 #' from there.
 #'
-#' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
+#' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
 #'   data frame, one row per paper.
 #' @param decisions The checked sheet: a data frame (as read with
 #'   `readxl::read_excel()`), or the path of the `.csv`, `.xlsx` or `.xls`
@@ -1054,7 +1054,7 @@
 #' @param columns The keyword columns. Default `"DE"`, the bibliometrix tag of
 #'   the tidy column `keywords`; tidy names are read too.
 #' @param replace A table of replacements applied first, as in
-#'   [clean_keywords()]. Default `NULL`.
+#'   [keyword_clean()]. Default `NULL`.
 #' @param output `"all"` (the default) keeps the keywords as they were in
 #'   `<column>_original`; `"minimal"` rewrites the keyword columns and adds
 #'   nothing.
@@ -1064,7 +1064,7 @@
 #'   with an answer decides, and a later column is read only where the
 #'   earlier ones are empty. Not read with `by = "edit"`.
 #' @param include The kinds of difference merged without asking, as in
-#'   [clean_keywords()]. Default `"conservative"`.
+#'   [keyword_clean()]. Default `"conservative"`.
 #'
 #' @return A `data.frame`, the bibliography in tidy columns, one row per
 #'   paper and in the same order, with the keyword columns rewritten where
@@ -1080,12 +1080,12 @@
 #'   `merge_column` and `keyword_backup` (or `keyword`), for an answer other
 #'   than empty, `yes` or `no`, and for a `merge_column` that is not distinct
 #'   column names; with `by = "edit"`, for a sheet without `keyword` and
-#'   `keyword_backup`; and for the arguments [clean_keywords()] refuses.
+#'   `keyword_backup`; and for the arguments [keyword_clean()] refuses.
 #'   Raises `scientometrics_missing_package` for an `.xlsx` file without
 #'   readxl.
 #'
 #' @examples
-#' papers <- as_tidy(data.frame(
+#' papers <- data_tidy(data.frame(
 #'   title = c("Chatbots in class", "Bots that talk", "Fairness at work"),
 #'   keywords = c("CHATBOT; NATURAL LANGUAGE PROCESSING", "CHAT-BOTS; NLP",
 #'                "INTERPERSONAL JUSTICE; NLP"),
@@ -1097,18 +1097,18 @@
 #'                       keyword_backup = c("NLP", "CHAT-BOTS"),
 #'                       name = c("NATURAL LANGUAGE PROCESSING", "CHATBOT"),
 #'                       merge = c("yes", "no"))
-#' keywords_merge(papers, decisions = checked)
+#' keyword_merge(papers, decisions = checked)
 #'
 #' # The same merge, as OpenRefine writes it: `keyword` edited,
 #' # `keyword_backup` untouched.
 #' edited <- data.frame(keyword = "NATURAL LANGUAGE PROCESSING", keyword_backup = "NLP")
-#' keywords_merge(papers, decisions = edited, by = "edit")
+#' keyword_merge(papers, decisions = edited, by = "edit")
 #'
 #' # The answers of two reviewers: the first column with an answer decides.
 #' reviewed <- transform(checked, merge_KB = merge, merge_LLM = "no", merge = NULL)
-#' keywords_merge(papers, decisions = reviewed, merge_column = "merge_KB")
-#' keywords_merge(papers, decisions = reviewed, merge_column = c("merge_LLM", "merge_KB"))
-#' @seealso [clean_keywords()] and [replace_data()], which replace it for new
-#'   sheets; [institutions_merge()], its counterpart for institutions.
+#' keyword_merge(papers, decisions = reviewed, merge_column = "merge_KB")
+#' keyword_merge(papers, decisions = reviewed, merge_column = c("merge_LLM", "merge_KB"))
+#' @seealso [keyword_clean()] and [data_replace()], which replace it for new
+#'   sheets; [institution_merge()], its counterpart for institutions.
 #' @export
-keywords_merge <- .bb_tidy_verb(.keywords_merge)
+keyword_merge <- .bb_tidy_verb(.keywords_merge)

@@ -19,7 +19,7 @@ three_fields(
 }
 \arguments{
 \item{data}{A bibliography, one row per paper: a data frame with the tidy
-columns of \code{\link[=as_tidy]{as_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
+columns of \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
 a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
 one paper share a cell, separated by \code{sep}.}
 
@@ -41,22 +41,21 @@ followed, the most frequent first: whole numbers of 1 or more. Default
 out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
 
-\item{remove}{Values left out of the count: the search terms of the study
-(\verb{learning analytics} in a study of learning analytics) or words too
-general to say anything. A character vector, or a data frame or file
-whose first column holds them. Only a whole value is left out, never
-part of one; capitals and spacing are overlooked. The data is not
-changed, and a message counts what was left out and names the values not
-found. Default \code{NULL}: nothing.}
+\item{remove}{Values left out of the entries described (needs \code{what}): the
+search terms of the study or words too general to say anything. A
+character vector, or a data frame or file whose first column holds them.
+Only a whole value is left out, never part of one; capitals and spacing
+are overlooked. The data is not changed, and a message counts what was
+left out. Default \code{NULL}: nothing.}
 }
 \value{
-A \code{scientometrics_result} with two tables. \code{get_results(x, "flows")} (also \code{as.data.frame(x)}), one row per pair of entries that
+A \code{scientometrics_result} with two tables. \code{result_get(x, "flows")} (also \code{as.data.frame(x)}), one row per pair of entries that
 share at least one paper: \code{from_field}, \code{from}, \code{to_field}, \code{to} and
 \code{papers} (the papers with both); the links of the left field to the
 middle come first, then those of the middle to the right, each most
-papers first. \code{get_results(x, "entries")}, one row per entry followed:
+papers first. \code{result_get(x, "entries")}, one row per entry followed:
 \code{field}, \code{rank} (within its field), \code{name}, \code{papers} (its appearances,
-as \code{\link[=frequencies]{frequencies()}} counts them) and \code{linked} (whether it shares a paper
+as \code{\link[=keyword_descriptives]{keyword_descriptives()}} counts them) and \code{linked} (whether it shares a paper
 with the field next to it). Raises \code{scientometrics_bad_input} for a bad
 \code{data}, field, number of entries, \code{sep} or \code{span}, a missing column, a
 middle field equal to one of the others, and data in which no paper
@@ -73,9 +72,9 @@ number of papers that carry both. \code{plot()} draws it as the Sankey diagram
 of bibliometrix's \code{threeFieldsPlot()} (Aria & Cuccurullo, 2017).
 }
 \details{
-The entries of each field are ranked as \code{\link[=frequencies]{frequencies()}} ranks them, and
+The entries of each field are ranked as \code{\link[=keyword_descriptives]{keyword_descriptives()}} ranks them, and
 the first \code{n_left}, \code{n_middle} and \code{n_right} are followed. The links are
-counted by \code{\link[=cooccurrence]{cooccurrence()}}: the weight of the link of entries a and b is
+counted by \code{\link[=keyword_cooccurrence]{keyword_cooccurrence()}}: the weight of the link of entries a and b is
 the number of papers that carry both, a paper counted once for a pair
 even when it writes one of them twice. The left field is linked only to
 the middle one and the middle only to the right one; the left and the
@@ -85,17 +84,17 @@ the sum over the papers of the product of their numbers of distinct
 entries in the two fields.
 
 \code{"references"} are the cited references as they are written (\code{CR}), read
-as \code{\link[=describe]{describe()}} reads them: white space, full stops and commas made one
+as \code{\link[=keyword_descriptives]{keyword_descriptives()}} reads them: white space, full stops and commas made one
 space. Two papers cite the same work only when the two strings are then
-the same; \code{\link[=clean_references]{clean_references()}} merges the variants of a reference first.
+the same; \code{\link[=reference_clean]{reference_clean()}} merges the variants of a reference first.
 \code{"countries"} is the country of the corresponding author (\code{AU1_CO}), as
-in \code{\link[=frequencies]{frequencies()}}.
+in \code{\link[=keyword_descriptives]{keyword_descriptives()}}.
 
 What differs from bibliometrix, on purpose: bibliometrix counts a keyword
 (or an author, a source) written twice on a paper twice in a link, and
 this function counts the paper once; bibliometrix reads the fields by
 its own \code{cocMatrix()} (a value cut at its third comma, white space only
-trimmed), and this function as \code{\link[=frequencies]{frequencies()}} does (papers with a
+trimmed), and this function as \code{\link[=keyword_descriptives]{keyword_descriptives()}} does (papers with a
 repeated \code{SR} counted once in the keyword fields). bibliometrix also pairs
 the wrong entries when two neighbouring fields follow different numbers of
 entries (its \code{meltx()} reads the columns by the row numbers), which this
@@ -113,7 +112,7 @@ papers <- data.frame(
 )
 fields <- three_fields(papers)
 fields
-get_results(fields, "entries")
+result_get(fields, "entries")
 three_fields(papers, left = "keywords", middle = "authors", right = "sources", n_middle = 2)
 }
 \references{
@@ -122,6 +121,6 @@ comprehensive science mapping analysis. \emph{Journal of Informetrics}, 11(4),
 959-975. \doi{10.1016/j.joi.2017.08.007}
 }
 \seealso{
-\code{\link[=cooccurrence]{cooccurrence()}} and \code{\link[=frequencies]{frequencies()}}, which count the links and
-the entries; \code{\link[=coupling_map]{coupling_map()}}; \code{\link[=get_results]{get_results()}}.
+\code{\link[=keyword_cooccurrence]{keyword_cooccurrence()}} and \code{\link[=keyword_descriptives]{keyword_descriptives()}}, which count the links and
+the entries; \code{\link[=network_coupling]{network_coupling()}}; \code{\link[=result_get]{result_get()}}.
 }

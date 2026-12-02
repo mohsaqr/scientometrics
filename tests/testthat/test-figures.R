@@ -1,14 +1,14 @@
 # Six papers, the last without keywords. MOOC is on 4, Chatbot on 3, Feedback on 2.
 # Journal A holds papers 1, 2 and 5; journal B papers 3, 4 and 6.
-papers <- as_tidy(data.frame(
+papers <- data_tidy(data.frame(
   keywords = c("MOOC; Chatbot", "MOOC", "Chatbot; MOOC; Feedback", "Feedback", "MOOC; Chatbot", NA),
   journal = c("A", "A", "B", "B", "A", "B"), year = 2018:2023, cited_by_count = c(4, 2, 0, 1, 3, 0),
   stringsAsFactors = FALSE))
 quiet <- suppressMessages
 drawn <- \(figure) inherits(figure, "ggplot") && !inherits(try(ggplot2::ggplot_build(figure), silent = TRUE), "try-error")
 
-test_that("combinations() counts the papers of each whole set of entries", {
-  sets <- as.data.frame(combinations(papers))
+test_that(".combinations() counts the papers of each whole set of entries", {
+  sets <- as.data.frame(.combinations(papers))
   expect_identical(names(sets), c("rank", "combination", "entries", "papers", "percent_papers"))
   # Hand-counted: MOOC with Chatbot on papers 1 and 5; MOOC alone on 2; Feedback alone on 4;
   # the three together on 3. Paper 6 has none and is not counted.
@@ -20,18 +20,18 @@ test_that("combinations() counts the papers of each whole set of entries", {
   # Every paper with a followed entry is in one combination and one only.
   expect_equal(sum(sets$papers), 5L)
   # `top` cuts the table; `remove` leaves an entry out of the sets.
-  expect_equal(nrow(as.data.frame(combinations(papers, top = 2))), 2L)
-  expect_false(any(grepl("Feedback", as.data.frame(quiet(combinations(papers, remove = "feedback")))$combination)))
+  expect_equal(nrow(as.data.frame(.combinations(papers, top = 2))), 2L)
+  expect_false(any(grepl("Feedback", as.data.frame(quiet(.combinations(papers, remove = "feedback")))$combination)))
   # The order of the papers does not matter.
-  expect_identical(as.data.frame(combinations(papers[6:1, ])), sets)
-  expect_true(drawn(plot(combinations(papers))))
-  expect_error(combinations(papers, n = 1), class = "scientometrics_bad_input")
-  expect_error(combinations(papers, what = "sources"), class = "error")
-  expect_error(combinations(data.frame(year = 2020)), class = "scientometrics_bad_input")
+  expect_identical(as.data.frame(.combinations(papers[6:1, ])), sets)
+  expect_true(drawn(plot(.combinations(papers))))
+  expect_error(.combinations(papers, n = 1), class = "scientometrics_bad_input")
+  expect_error(.combinations(papers, what = "sources"), class = "error")
+  expect_error(.combinations(data.frame(year = 2020)), class = "scientometrics_bad_input")
 })
 
-test_that("cooccurrence() gives each pair what the totals lead one to expect, and the residual", {
-  pairs <- as.data.frame(quiet(cooccurrence(papers, "keywords", "sources")))
+test_that(".cooccurrence() gives each pair what the totals lead one to expect, and the residual", {
+  pairs <- as.data.frame(quiet(.cooccurrence(papers, "keywords", "sources")))
   cell <- \(name, by) pairs[pairs$name == name & pairs$by == by, ]
   # Hand-computed. The table: MOOC 3 and 1, Chatbot 2 and 1, Feedback 0 and 2; A holds 5, B 4, 9 in all.
   expect_equal(cell("MOOC", "A")$expected, 4 * 5 / 9)
@@ -43,7 +43,7 @@ test_that("cooccurrence() gives each pair what the totals lead one to expect, an
 })
 
 test_that("each kind of figure is drawn for the result it belongs to", {
-  top <- frequencies(papers, "keywords")
+  top <- .frequencies(papers, "keywords")
   expect_true(all(vapply(c("marimekko", "waffle"), \(type) drawn(plot(top, type = type)), logical(1))))
   expect_true(drawn(plot(top, type = "marimekko", label = "count")))
   expect_error(plot(top, type = "donut"), class = "scientometrics_bad_input")
@@ -53,9 +53,9 @@ test_that("each kind of figure is drawn for the result it belongs to", {
   expect_equal(area, 1.5 * c(4, 3, 2) / 9)
   expect_equal(c(min(tiles$xmin), max(tiles$xmax), min(tiles$ymin), max(tiles$ymax)), c(0, 1.5, 0, 1))
   expect_identical(.bb_on_fill(c("#000000", "#F0E442")), c("#FFFFFF", "#000000"))
-  pairs <- quiet(cooccurrence(papers, "keywords", "sources"))
+  pairs <- quiet(.cooccurrence(papers, "keywords", "sources"))
   expect_true(all(vapply(c("matrix", "heatmap", "stacked", "contrast", "rose"), \(type) drawn(plot(pairs, type = type)), logical(1))))
-  expect_true(drawn(plot(trends(papers, "keywords"), type = "citations")))
+  expect_true(drawn(plot(.trends(papers, "keywords"), type = "citations")))
   # Beyond the nine colours of the palette, every entry still has a colour of its own.
   expect_true(all(vapply(10:30, \(n) length(unique(.bb_many_colours(n))) == n, logical(1))))
   expect_identical(.bb_many_colours(3L), .bb_palette[c(1, 4, 3)])
@@ -65,35 +65,35 @@ test_that("each kind of figure is drawn for the result it belongs to", {
   # Two things at once draw a marimekko too: a column per group, cut by the entries.
   expect_true(drawn(plot(pairs, type = "marimekko")))
   # A ranking by period draws a marimekko per period.
-  expect_true(drawn(plot(frequencies(papers, "keywords", every = 3), type = "marimekko")))
+  expect_true(drawn(plot(.frequencies(papers, "keywords", every = 3), type = "marimekko")))
   uncited <- papers[setdiff(names(papers), "cited_by_count")]
-  expect_error(plot(trends(uncited, "keywords"), type = "citations"), class = "scientometrics_bad_input")
+  expect_error(plot(.trends(uncited, "keywords"), type = "citations"), class = "scientometrics_bad_input")
 })
 
-test_that("frequencies() counts two things with `by`: a field, or any column", {
+test_that(".frequencies() counts two things with `by`: a field, or any column", {
   # Hand-counted: journal A holds the papers of 2018, 2019 and 2022; journal B those of 2020, 2021 and 2023.
-  by_year <- as.data.frame(frequencies(papers, "sources", by = "year"))
+  by_year <- as.data.frame(.frequencies(papers, "sources", by = "year"))
   expect_identical(names(by_year), c("name", "by", "papers", "percent_name", "percent_by", "expected", "residual"))
   expect_equal(nrow(by_year), 6L)
   expect_true(all(by_year$papers == 1L))
   expect_setequal(by_year$by[by_year$name == "A"], c("2018", "2019", "2022"))
   # A column that is not a field is kept whole, whatever `n`.
-  expect_equal(length(unique(as.data.frame(frequencies(papers, "sources", by = "year", n = 1))$by)), 3L)
-  # With a field, the same table as cooccurrence().
-  expect_identical(as.data.frame(frequencies(papers, "keywords", by = "sources")),
-                   as.data.frame(cooccurrence(papers, "keywords", "sources", n = 20)))
-  expect_true(drawn(plot(frequencies(papers, "sources", by = "year"), type = "marimekko")))
-  expect_true(drawn(plot(frequencies(papers, "keywords", by = "sources"), type = "marimekko", label = "count")))
+  expect_equal(length(unique(as.data.frame(.frequencies(papers, "sources", by = "year", n = 1))$by)), 3L)
+  # With a field, the same table as .cooccurrence().
+  expect_identical(as.data.frame(.frequencies(papers, "keywords", by = "sources")),
+                   as.data.frame(.cooccurrence(papers, "keywords", "sources", n = 20)))
+  expect_true(drawn(plot(.frequencies(papers, "sources", by = "year"), type = "marimekko")))
+  expect_true(drawn(plot(.frequencies(papers, "keywords", by = "sources"), type = "marimekko", label = "count")))
   # Columns that are years keep the order of the years.
-  built <- .bb_ordered(as.data.frame(frequencies(papers, "sources", by = "year")))
+  built <- .bb_ordered(as.data.frame(.frequencies(papers, "sources", by = "year")))
   expect_identical(levels(built$by), as.character(2018:2023))
-  expect_error(frequencies(papers, by = "year"), class = "scientometrics_bad_input")
-  expect_error(frequencies(papers, "sources", by = "nothing"), class = "scientometrics_bad_input")
-  expect_error(frequencies(papers, "sources", by = "year", every = 2), class = "scientometrics_bad_input")
+  expect_error(.frequencies(papers, by = "year"), class = "scientometrics_bad_input")
+  expect_error(.frequencies(papers, "sources", by = "nothing"), class = "scientometrics_bad_input")
+  expect_error(.frequencies(papers, "sources", by = "year", every = 2), class = "scientometrics_bad_input")
 })
 
 test_that("a ranking is drawn by its papers or by its share of the papers", {
-  top <- frequencies(papers, "keywords")
+  top <- .frequencies(papers, "keywords")
   by_share <- plot(top, measure = "percent")
   expect_true(drawn(by_share))
   # Hand-counted: MOOC is on 4 of the 6 papers.
@@ -104,14 +104,14 @@ test_that("a ranking is drawn by its papers or by its share of the papers", {
 
 test_that("network_of() speaks the grammar of bibnets and returns what bibnets returns", {
   skip_if_not_installed("bibnets")
-  written <- as_tidy(data.frame(
+  written <- data_tidy(data.frame(
     authors = c("Mohammed Saqr; Sonsoles Lopez-Pernas", "Mohammed Saqr", "Sonsoles Lopez-Pernas; Mohammed Saqr; Matti Tedre",
                 "Matti Tedre"), year = 2020:2023, stringsAsFactors = FALSE))
   # The arguments of bibnets, under their own names and with their own defaults.
   shared <- c("counting", "similarity", "threshold", "min_occur", "top_n")
   expect_true(all(shared %in% names(formals(network_of))))
   expect_identical(formals(network_of)[shared], formals(bibnets::author_network)[shared])
-  expect_true(all(shared %in% names(formals(plot_network))) && all(shared %in% names(formals(plot_map))))
+  expect_true(all(shared %in% names(formals(figure_network))) && all(shared %in% names(formals(figure_map))))
   # Whatever is asked, the answer is the one bibnets gives for the same arguments.
   same <- \(...) expect_identical(as.data.frame(network_of(written, "authors", ...)), as.data.frame(bibnets::author_network(written, ...)))
   same()
@@ -127,11 +127,11 @@ test_that("network_of() speaks the grammar of bibnets and returns what bibnets r
   expect_false(exists("links", asNamespace("scientometrics"), inherits = FALSE))
 })
 
-test_that("plot_network() draws the network bibnets returns, and says what was asked of it", {
+test_that("figure_network() draws the network bibnets returns, and says what was asked of it", {
   skip_if_not_installed("bibnets")
-  worded <- as_tidy(data.frame(keywords = c("MOOC; Chatbot", "MOOC; Feedback", "Chatbot; MOOC; Feedback", "Dashboard"),
+  worded <- data_tidy(data.frame(keywords = c("MOOC; Chatbot", "MOOC; Feedback", "Chatbot; MOOC; Feedback", "Dashboard"),
                                year = 2020:2023, stringsAsFactors = FALSE))
-  expect_message(figure <- plot_network(worded, "keywords"),
+  expect_message(figure <- figure_network(worded, "keywords"),
                  "counting = \"full\", similarity = \"none\", threshold = 0, min_occur = 1, top_n = 20: 3 entries, 3 links")
   expect_true(drawn(figure))
   built <- ggplot2::ggplot_build(figure)
@@ -141,25 +141,25 @@ test_that("plot_network() draws the network bibnets returns, and says what was a
   expect_equal(nrow(built$data[[2]]), length(unique(c(edges$from, edges$to))))
   expect_length(unique(built$data[[2]]$colour), 3L)
   # The width of a line is the weight bibnets gave it: with Jaccard, never above 1.
-  expect_message(by_jaccard <- plot_network(worded, "keywords", similarity = "jaccard"), "similarity = \"jaccard\"")
+  expect_message(by_jaccard <- figure_network(worded, "keywords", similarity = "jaccard"), "similarity = \"jaccard\"")
   expect_true(max(ggplot2::ggplot_build(by_jaccard)$plot$layers[[1]]$data$value) <= 1)
   expect_null(figure$labels$title)
   # A network with no link has no figure.
-  expect_error(suppressMessages(plot_network(worded, "keywords", threshold = 99)), class = "scientometrics_bad_input")
+  expect_error(suppressMessages(figure_network(worded, "keywords", threshold = 99)), class = "scientometrics_bad_input")
 })
 
-test_that("plot_map() draws the countries, and the country network of bibnets when asked", {
+test_that("figure_map() draws the countries, and the country network of bibnets when asked", {
   skip_if_not_installed("maps")
-  placed <- as_tidy(data.frame(country = c("Finland; Spain", "Finland", "Spain; Australia"),
+  placed <- data_tidy(data.frame(country = c("Finland; Spain", "Finland", "Spain; Australia"),
                                corresponding_country = c("Finland", "Finland", "Spain"), year = 2021:2023))
-  alone <- plot_map(placed)
+  alone <- figure_map(placed)
   expect_true(drawn(alone))
   expect_length(alone$layers, 1L)
-  expect_true(drawn(plot_map(placed, measure = "percent")))
-  expect_error(plot_map(placed, links = NA), class = "scientometrics_bad_input")
-  expect_error(plot_map(as_tidy(data.frame(journal = "A", year = 2020))), class = "scientometrics_bad_input")
+  expect_true(drawn(figure_map(placed, measure = "percent")))
+  expect_error(figure_map(placed, links = NA), class = "scientometrics_bad_input")
+  expect_error(figure_map(data_tidy(data.frame(journal = "A", year = 2020))), class = "scientometrics_bad_input")
   skip_if_not_installed("bibnets")
-  expect_message(joined <- plot_map(placed, links = TRUE), "countries network of bibnets")
+  expect_message(joined <- figure_map(placed, links = TRUE), "countries network of bibnets")
   expect_length(joined$layers, 2L)
   # Hand-counted: two pairs share a paper, Finland with Spain and Spain with Australia; each is one line.
   expect_equal(nrow(ggplot2::ggplot_build(joined)$data[[2]]), nrow(as.data.frame(network_of(placed, "countries"))))
@@ -168,145 +168,145 @@ test_that("plot_map() draws the countries, and the country network of bibnets wh
 
 # ---- the figure verbs, by hand (2026-12-01) ----------------------------------------------------------
 
-test_that("combinations() follows only the n most frequent entries, counted by hand", {
+test_that(".combinations() follows only the n most frequent entries, counted by hand", {
   # n = 2 follows MOOC (4 papers) and Chatbot (3). Papers 1, 3 and 5 carry both (Feedback is not followed on 3);
   # paper 2 carries MOOC alone; paper 4 carries only Feedback and paper 6 nothing: neither is counted.
-  two <- as.data.frame(combinations(papers, n = 2))
+  two <- as.data.frame(.combinations(papers, n = 2))
   expect_identical(two$combination, c("MOOC + Chatbot", "MOOC"))
   expect_equal(two$papers, c(3L, 1L))
   expect_equal(two$percent_papers, 100 * c(3, 1) / 6)
-  expect_equal(get_results(combinations(papers, n = 2), "combinations"), two, ignore_attr = "class")
-  expect_error(combinations(papers, top = 0), class = "scientometrics_bad_input")
-  expect_error(combinations(papers, column = "no_such_column"), class = "scientometrics_bad_input")
-  expect_error(combinations(papers, span = c(2030, 2031)), class = "scientometrics_bad_input")
+  expect_equal(result_get(.combinations(papers, n = 2), "combinations"), two, ignore_attr = "class")
+  expect_error(.combinations(papers, top = 0), class = "scientometrics_bad_input")
+  expect_error(.combinations(papers, column = "no_such_column"), class = "scientometrics_bad_input")
+  expect_error(.combinations(papers, span = c(2030, 2031)), class = "scientometrics_bad_input")
 })
 
 test_that("the figure verbs draw the papers of a ranking, counted by hand", {
   skip_if_not_installed("ggplot2")
-  ranked <- describe(data.frame(SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A", "JOURNAL C", "JOURNAL B"),
+  ranked <- .describe(data.frame(SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A", "JOURNAL C", "JOURNAL B"),
                                 PY = c(2020, 2020, 2021, 2022, 2022, 2023)), "sources")
   # Journal A holds 3 papers, B 2, C 1: three bars of those lengths.
-  bars <- ggplot2::ggplot_build(plot_bar(ranked))$data[[1L]]
+  bars <- ggplot2::ggplot_build(figure_bar(ranked))$data[[1L]]
   expect_equal(sort(bars$x, decreasing = TRUE), c(3, 2, 1))
   # A waffle shares 100 squares: 50, 33.3 and 16.7 give 50, 33 and 16, and the square left goes to the
   # largest remainder (16.7): 50, 33, 17.
-  squares <- ggplot2::ggplot_build(plot_waffle(ranked))$data[[1L]]
+  squares <- ggplot2::ggplot_build(figure_waffle(ranked))$data[[1L]]
   expect_equal(nrow(squares), 100L)
   expect_equal(sort(as.vector(table(squares$fill)), decreasing = TRUE), c(50L, 33L, 17L))
   # The tiles of a marimekko have the areas of the shares 3/6, 2/6 and 1/6, and fill the space once.
-  tiles <- ggplot2::ggplot_build(plot_marimekko(ranked))$data[[1L]]
+  tiles <- ggplot2::ggplot_build(figure_marimekko(ranked))$data[[1L]]
   area <- (tiles$xmax - tiles$xmin) * (tiles$ymax - tiles$ymin)
   expect_equal(area / sum(area), c(3, 2, 1) / 6)
-  expect_error(plot_waffle(list()), class = "scientometrics_bad_input")
-  expect_error(plot_marimekko(growth(data.frame(PY = 2015:2020))), class = "scientometrics_bad_input")
+  expect_error(figure_waffle(list()), class = "scientometrics_bad_input")
+  expect_error(figure_marimekko(field_growth(data.frame(PY = 2015:2020))), class = "scientometrics_bad_input")
 })
 
-test_that("plot_map() shades each country by its corresponding authors' papers, whatever the order of the papers", {
+test_that("figure_map() shades each country by its corresponding authors' papers, whatever the order of the papers", {
   skip_if_not_installed("maps")
-  placed <- as_tidy(data.frame(country = c("Finland; Spain", "Finland", "Spain; Australia"),
+  placed <- data_tidy(data.frame(country = c("Finland; Spain", "Finland", "Spain; Australia"),
                                corresponding_country = c("Finland", "Finland", "Spain"), year = 2021:2023))
   shaded <- \(figure) {
     world <- figure$data
     unique(world[!is.na(world$papers), c("region", "papers")])
   }
   # Finland is the corresponding country of papers 1 and 2, Spain of paper 3; Australia of none.
-  by_papers <- shaded(plot_map(placed))
+  by_papers <- shaded(figure_map(placed))
   expect_setequal(by_papers$region, c("Finland", "Spain"))
   expect_equal(by_papers$papers[by_papers$region == "Finland"], 2)
   expect_equal(by_papers$papers[by_papers$region == "Spain"], 1)
-  by_share <- shaded(plot_map(placed, measure = "percent"))
+  by_share <- shaded(figure_map(placed, measure = "percent"))
   expect_equal(by_share$papers[by_share$region == "Finland"], 100 * 2 / 3)
   expect_equal(sum(by_share$papers), 100)
-  expect_equal(plot_map(placed[3:1, ])$data$papers, plot_map(placed)$data$papers)
-  expect_error(plot_map(placed, links = "yes"), class = "scientometrics_bad_input")
+  expect_equal(figure_map(placed[3:1, ])$data$papers, figure_map(placed)$data$papers)
+  expect_error(figure_map(placed, links = "yes"), class = "scientometrics_bad_input")
 })
 
-test_that("plot_network() draws every entry and link of bibnets, whatever the order of the papers", {
+test_that("figure_network() draws every entry and link of bibnets, whatever the order of the papers", {
   skip_if_not_installed("bibnets")
-  worded <- as_tidy(data.frame(keywords = c("MOOC; Chatbot", "MOOC; Feedback", "Chatbot; MOOC; Feedback", "Dashboard"),
+  worded <- data_tidy(data.frame(keywords = c("MOOC; Chatbot", "MOOC; Feedback", "Chatbot; MOOC; Feedback", "Dashboard"),
                                year = 2020:2023, stringsAsFactors = FALSE))
   # Hand-counted: CHATBOT-MOOC on papers 1 and 3, FEEDBACK-MOOC on 2 and 3, CHATBOT-FEEDBACK on 3; DASHBOARD has
   # no link and is not drawn. MOOC (weight 2 + 2) is at the top of the circle.
-  figure <- quiet(plot_network(worded, "keywords"))
+  figure <- quiet(figure_network(worded, "keywords"))
   points <- ggplot2::ggplot_build(figure)$data[[2L]]
   expect_equal(nrow(points), 3L)
   expect_equal(c(points$x[1L], points$y[1L]), c(0, 1))
   expect_setequal(unique(figure$layers[[1L]]$data$value), c(1, 2))
   expect_identical(figure$layers[[3L]]$data$name[1L], "MOOC")
-  reversed <- quiet(plot_network(worded[4:1, ], "keywords"))
+  reversed <- quiet(figure_network(worded[4:1, ], "keywords"))
   expect_identical(reversed$layers[[3L]]$data$name, figure$layers[[3L]]$data$name)
-  expect_error(quiet(plot_network(worded, "sources")), class = "scientometrics_bad_input")
+  expect_error(quiet(figure_network(worded, "sources")), class = "scientometrics_bad_input")
 })
 
-test_that("plot_network() refuses a communities that is not one method", {
+test_that("figure_network() refuses a communities that is not one method", {
   skip_if_not_installed("bibnets")
   skip_if_not_installed("cograph")
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off(), add = TRUE)
   links <- data.frame(from = c("a", "a", "b"), to = c("b", "c", "c"))
-  expect_s3_class(plot_network(links, communities = TRUE), "cograph_network")
-  expect_error(plot_network(links, communities = 3), class = "scientometrics_bad_input")
-  expect_error(plot_network(links, communities = c("louvain", "walktrap")), class = "scientometrics_bad_input")
+  expect_s3_class(figure_network(links, communities = TRUE), "cograph_network")
+  expect_error(figure_network(links, communities = 3), class = "scientometrics_bad_input")
+  expect_error(figure_network(links, communities = c("louvain", "walktrap")), class = "scientometrics_bad_input")
 })
 
-test_that("plot_bands() draws one mark per paper, in every variation", {
+test_that("figure_bands() draws one mark per paper, in every variation", {
   # Four papers a year: AI on 10 papers, MOOC on 10, LMS on 4.
   yearly <- data.frame(
     PY = rep(2018:2022, each = 4),
     DE = c("MOOC", "MOOC", "MOOC", "MOOC", "AI; MOOC", "MOOC", "MOOC", "LMS", "AI; MOOC", "AI", "MOOC", "LMS",
            "AI", "AI; MOOC", "AI", "LMS", "AI", "AI", "AI", "AI; LMS"))
-  topics <- trends(yearly, what = "keywords", n = 3)
+  topics <- .trends(yearly, what = "keywords", n = 3)
   marks_of <- \(figure) ggplot2::layer_data(figure, 2L)
-  ticks <- plot_bands(topics)
+  ticks <- figure_bands(topics)
   expect_true(drawn(ticks))
   # One tick per paper: 10 + 10 + 4. Each within half a year of a year of the data.
   expect_equal(nrow(marks_of(ticks)), 24L)
   expect_true(all(marks_of(ticks)$x >= 2017.5 & marks_of(ticks)$x <= 2022.5))
   # A rate is a paper in every 1,000 of the year: 10 * the sum of the yearly percents, here 250 per paper of four.
-  expect_equal(nrow(marks_of(plot_bands(topics, unit = "rate"))), 250L * 24L)
+  expect_equal(nrow(marks_of(figure_bands(topics, unit = "rate"))), 250L * 24L)
   # Without jitter every mark is on its year; dots stay inside the band.
-  expect_true(all(marks_of(plot_bands(topics, jitter = 0))$x %in% 2018:2022))
-  dots <- marks_of(plot_bands(topics, marks = "dots", height = 0.5))
+  expect_true(all(marks_of(figure_bands(topics, jitter = 0))$x %in% 2018:2022))
+  dots <- marks_of(figure_bands(topics, marks = "dots", height = 0.5))
   expect_equal(nrow(dots), 24L)
   expect_true(all(abs(dots$y - round(dots$y)) <= 0.25))
   # Points: one per entry and year with a paper (MOOC 4 years, AI 4, LMS 4).
-  expect_equal(nrow(marks_of(plot_bands(topics, marks = "points"))), 12L)
+  expect_equal(nrow(marks_of(figure_bands(topics, marks = "points"))), 12L)
   # The diamond is the mean year of the papers: MOOC (4,3,2,1,0 papers) at 2019; the earliest band is on top.
   diamonds <- ggplot2::layer_data(ticks, 3L)
   expect_equal(diamonds$x[which.max(diamonds$y)], 2019)
   # Colours: three for the verdicts, a run over the years, one, or the caller's.
   expect_setequal(marks_of(ticks)$colour, c("#0072B2", "#1B1B1F", "#D55E00"))
-  expect_setequal(marks_of(plot_bands(topics, background = "dark"))$colour, c("#56B4E9", "#FFFFFF", "#E69F00"))
-  expect_equal(length(unique(marks_of(plot_bands(topics, colour = "year"))$colour)), 5L)
-  expect_identical(unique(marks_of(plot_bands(topics, colour = "none", colours = "#009E73"))$colour), "#009E73")
-  expect_equal(unique(marks_of(plot_bands(topics, thickness = 1.5))$linewidth), 1.5)
+  expect_setequal(marks_of(figure_bands(topics, background = "dark"))$colour, c("#56B4E9", "#FFFFFF", "#E69F00"))
+  expect_equal(length(unique(marks_of(figure_bands(topics, colour = "year"))$colour)), 5L)
+  expect_identical(unique(marks_of(figure_bands(topics, colour = "none", colours = "#009E73"))$colour), "#009E73")
+  expect_equal(unique(marks_of(figure_bands(topics, thickness = 1.5))$linewidth), 1.5)
   # Fewer layers without the diamond and the texts; `n` cuts the entries.
-  expect_length(plot_bands(topics, diamond = FALSE)$layers, 2L)
-  expect_length(plot_bands(topics, labels = TRUE)$layers, 5L)
-  expect_setequal(marks_of(plot_bands(topics, labels = TRUE))$colour, c("#0072B2", "#1B1B1F", "#D55E00"))
-  expect_equal(nrow(ggplot2::layer_data(plot_bands(topics, n = 2), 1L)), 2L)
+  expect_length(figure_bands(topics, diamond = FALSE)$layers, 2L)
+  expect_length(figure_bands(topics, labels = TRUE)$layers, 5L)
+  expect_setequal(marks_of(figure_bands(topics, labels = TRUE))$colour, c("#0072B2", "#1B1B1F", "#D55E00"))
+  expect_equal(nrow(ggplot2::layer_data(figure_bands(topics, n = 2), 1L)), 2L)
   # Lines: one path per entry, coloured by the share; a ring at the peak year (MOOC 2018, AI 2022).
-  lines <- plot_bands(topics, marks = "lines")
+  lines <- figure_bands(topics, marks = "lines")
   expect_true(drawn(lines))
   expect_equal(length(unique(ggplot2::layer_data(lines, 1L)$group)), 3L)
   expect_true(all(c(2018, 2022) %in% ggplot2::layer_data(lines, 2L)$x))
-  expect_equal(unique(ggplot2::layer_data(plot_bands(topics, marks = "lines", thickness = 2), 1L)$linewidth), 2)
-  expect_error(plot_bands(topics, marks = "lines", colours = "#0072B2"), class = "scientometrics_bad_input")
+  expect_equal(unique(ggplot2::layer_data(figure_bands(topics, marks = "lines", thickness = 2), 1L)$linewidth), 2)
+  expect_error(figure_bands(topics, marks = "lines", colours = "#0072B2"), class = "scientometrics_bad_input")
   axis_labels <- \(figure) ggplot2::ggplot_build(figure)$layout$panel_params[[1L]]$y$get_labels()
   expect_setequal(axis_labels(ticks), c("AI (10)", "MOOC (10)", "LMS (4)"))
-  expect_setequal(axis_labels(plot_bands(topics, counts = FALSE)), c("AI", "MOOC", "LMS"))
+  expect_setequal(axis_labels(figure_bands(topics, counts = FALSE)), c("AI", "MOOC", "LMS"))
   # The same seed, the same figure; the random numbers of the session are not moved.
-  expect_identical(marks_of(plot_bands(topics, seed = 3)), marks_of(plot_bands(topics, seed = 3)))
-  expect_false(identical(marks_of(plot_bands(topics, seed = 3))$x, marks_of(ticks)$x))
+  expect_identical(marks_of(figure_bands(topics, seed = 3)), marks_of(figure_bands(topics, seed = 3)))
+  expect_false(identical(marks_of(figure_bands(topics, seed = 3))$x, marks_of(ticks)$x))
   set.seed(11); expected <- stats::runif(1)
-  set.seed(11); plot_bands(topics); expect_identical(stats::runif(1), expected)
+  set.seed(11); figure_bands(topics); expect_identical(stats::runif(1), expected)
   # A span too short for the trend tests is drawn in one colour.
-  short <- trends(yearly[yearly$PY < 2021, ], what = "keywords", n = 3)
-  expect_length(unique(marks_of(plot_bands(short))$colour), 1L)
-  expect_error(plot_bands(topics, marks = "stripes"), class = "scientometrics_bad_input")
-  expect_error(plot_bands(topics, jitter = 2), class = "scientometrics_bad_input")
-  expect_error(plot_bands(topics, thickness = 0), class = "scientometrics_bad_input")
-  expect_error(plot_bands(topics, colours = c("red", "blue")), class = "scientometrics_bad_input")
-  expect_error(plot_bands(trends(yearly)), class = "scientometrics_bad_input")
-  expect_error(plot_bands(yearly), class = "scientometrics_bad_input")
+  short <- .trends(yearly[yearly$PY < 2021, ], what = "keywords", n = 3)
+  expect_length(unique(marks_of(figure_bands(short))$colour), 1L)
+  expect_error(figure_bands(topics, marks = "stripes"), class = "scientometrics_bad_input")
+  expect_error(figure_bands(topics, jitter = 2), class = "scientometrics_bad_input")
+  expect_error(figure_bands(topics, thickness = 0), class = "scientometrics_bad_input")
+  expect_error(figure_bands(topics, colours = c("red", "blue")), class = "scientometrics_bad_input")
+  expect_error(figure_bands(.trends(yearly)), class = "scientometrics_bad_input")
+  expect_error(figure_bands(yearly), class = "scientometrics_bad_input")
 })

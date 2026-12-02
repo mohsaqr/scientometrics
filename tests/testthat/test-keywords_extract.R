@@ -3,7 +3,7 @@ texts <- c("Learning analytics supports feedback in online learning. Feedback ma
            "We study feedback and learning analytics in higher education.",
            "Online learning in higher education needs timely feedback; learning analytics helps. © 2020 Elsevier Ltd",
            NA)
-papers <- as_tidy(data.frame(abstract = texts, year = 2020:2023, stringsAsFactors = FALSE))
+papers <- data_tidy(data.frame(abstract = texts, year = 2020:2023, stringsAsFactors = FALSE))
 tokens <- .kx_tokens(texts, .kx_stop_words)
 quiet <- suppressMessages
 
@@ -84,8 +84,8 @@ test_that("the PageRank is that of igraph", {
   expect_equal(unname(ours[names(theirs)]), unname(theirs), tolerance = 1e-6)
 })
 
-test_that("extract_keywords() writes the keywords of each paper to a new column", {
-  expect_message(with <- extract_keywords(papers), "rake: 3 of 4 papers have text")
+test_that("keyword_extract() writes the keywords of each paper to a new column", {
+  expect_message(with <- keyword_extract(papers), "rake: 3 of 4 papers have text")
   expect_identical(class(with), "data.frame")
   expect_true("keywords_rake" %in% names(with))
   # The paper without an abstract has none; the abstracts are not changed.
@@ -94,49 +94,49 @@ test_that("extract_keywords() writes the keywords of each paper to a new column"
   # A phrase is kept when two texts have it: "online learning" is in texts 1 and 3.
   expect_identical(with$keywords_rake[c(1, 3)], c("online learning", "online learning"))
   # With `min_papers = 1` every candidate is kept, best first, `n` at most.
-  every <- quiet(extract_keywords(papers, min_papers = 1, n = 2, scores = TRUE))
+  every <- quiet(keyword_extract(papers, min_papers = 1, n = 2, scores = TRUE))
   expect_named(every, c("id", "rank", "keyword", "score"))
   expect_true(all(every$rank <= 2L))
   expect_true(all(diff(every$score[every$id == every$id[1]]) <= 0))
   # Each method writes to a column of its own, so they sit side by side.
-  all_three <- quiet(extract_keywords(quiet(extract_keywords(with, method = "tfidf")), method = "textrank"))
+  all_three <- quiet(keyword_extract(quiet(keyword_extract(with, method = "tfidf")), method = "textrank"))
   expect_true(all(c("keywords_rake", "keywords_tfidf", "keywords_textrank") %in% names(all_three)))
   # A word given as a stop word is in no keyword.
-  stopped <- quiet(extract_keywords(papers, method = "tfidf", stop_words = "Online", scores = TRUE))
+  stopped <- quiet(keyword_extract(papers, method = "tfidf", stop_words = "Online", scores = TRUE))
   expect_false(any(grepl("online", stopped$keyword)))
   # The order of the papers does not change the keywords of a paper.
-  turned <- quiet(extract_keywords(papers[4:1, ]))
+  turned <- quiet(keyword_extract(papers[4:1, ]))
   expect_identical(turned$keywords_rake, rev(with$keywords_rake))
 })
 
-test_that("extract_keywords() refuses bad input by class", {
-  expect_error(extract_keywords(papers, n = 0), class = "scientometrics_bad_input")
-  expect_error(extract_keywords(papers, window = 1), class = "scientometrics_bad_input")
-  expect_error(extract_keywords(papers, column = "nothing"), class = "scientometrics_bad_input")
-  expect_error(extract_keywords(papers, stop_words = 1), class = "scientometrics_bad_input")
-  expect_error(extract_keywords(as_tidy(data.frame(abstract = NA_character_, year = 2020))), class = "scientometrics_bad_input")
+test_that("keyword_extract() refuses bad input by class", {
+  expect_error(keyword_extract(papers, n = 0), class = "scientometrics_bad_input")
+  expect_error(keyword_extract(papers, window = 1), class = "scientometrics_bad_input")
+  expect_error(keyword_extract(papers, column = "nothing"), class = "scientometrics_bad_input")
+  expect_error(keyword_extract(papers, stop_words = 1), class = "scientometrics_bad_input")
+  expect_error(keyword_extract(data_tidy(data.frame(abstract = NA_character_, year = 2020))), class = "scientometrics_bad_input")
   # A column that exists is never written over.
-  expect_error(extract_keywords(quiet(extract_keywords(papers))), class = "scientometrics_bad_input")
+  expect_error(keyword_extract(quiet(keyword_extract(papers))), class = "scientometrics_bad_input")
 })
 
 test_that("the four headings of an abstract end a phrase only when asked", {
-  built <- as_tidy(data.frame(abstract = c("This paper presents a learning dashboard. Results show improved engagement.",
+  built <- data_tidy(data.frame(abstract = c("This paper presents a learning dashboard. Results show improved engagement.",
                                            "The paper presents a learning dashboard for teachers."),
                               year = 2021:2022, stringsAsFactors = FALSE))
   # By default no word is set aside but the stop words: "paper presents" is a candidate like any other.
-  expect_false(formals(extract_keywords)$boilerplate)
-  kept <- quiet(extract_keywords(built, min_papers = 1, n = 10, scores = TRUE))$keyword
+  expect_false(formals(keyword_extract)$boilerplate)
+  kept <- quiet(keyword_extract(built, min_papers = 1, n = 10, scores = TRUE))$keyword
   expect_true("paper presents" %in% kept)
   # With `boilerplate = TRUE`, "paper" and "results" end a phrase; "presents" and "show" are words like any other.
   expect_identical(.kx_boilerplate, c("paper", "results", "methods", "discussion"))
-  clean <- quiet(extract_keywords(built, min_papers = 1, n = 10, boilerplate = TRUE, scores = TRUE))$keyword
+  clean <- quiet(keyword_extract(built, min_papers = 1, n = 10, boilerplate = TRUE, scores = TRUE))$keyword
   expect_false(any(grepl("paper|results", clean)))
   expect_true(all(c("presents", "show improved engagement") %in% clean))
-  expect_error(extract_keywords(built, boilerplate = NA), class = "scientometrics_bad_input")
+  expect_error(keyword_extract(built, boilerplate = NA), class = "scientometrics_bad_input")
 })
 
 test_that("`ngrams` gives every term of that length, counted, never across a stop word or a full stop", {
-  pairs <- quiet(extract_keywords(papers, method = "ngrams", ngrams = 2, min_papers = 1, scores = TRUE))
+  pairs <- quiet(keyword_extract(papers, method = "ngrams", ngrams = 2, min_papers = 1, scores = TRUE))
   first <- pairs[pairs$id == pairs$id[1], ]
   # Hand-read, text 1: "online learning" twice; "learning analytics", "analytics supports", "supports feedback",
   # "feedback matters" once. "feedback online" would join two sentences, and is not there.
@@ -145,14 +145,14 @@ test_that("`ngrams` gives every term of that length, counted, never across a sto
   expect_setequal(first$keyword, c("online learning", "learning analytics", "analytics supports", "supports feedback",
                                    "feedback matters"))
   # All are kept unless `n` is given.
-  expect_equal(nrow(quiet(extract_keywords(papers, method = "ngrams", ngrams = 2, min_papers = 1, n = 1, scores = TRUE))), 3L)
+  expect_equal(nrow(quiet(keyword_extract(papers, method = "ngrams", ngrams = 2, min_papers = 1, n = 1, scores = TRUE))), 3L)
   # Single words: each kept word of the text, with its count.
-  words <- quiet(extract_keywords(papers, method = "ngrams", ngrams = 1, min_papers = 1, scores = TRUE))
+  words <- quiet(keyword_extract(papers, method = "ngrams", ngrams = 1, min_papers = 1, scores = TRUE))
   expect_equal(words$score[words$id == words$id[1] & words$keyword == "learning"], 3)
 })
 
-test_that("extract_keywords() gives the TF-IDF worked by hand, and its ranks do not depend on the order of the papers", {
-  scored <- quiet(extract_keywords(papers, method = "tfidf", ngrams = 1, min_papers = 1, n = 50, scores = TRUE))
+test_that("keyword_extract() gives the TF-IDF worked by hand, and its ranks do not depend on the order of the papers", {
+  scored <- quiet(keyword_extract(papers, method = "tfidf", ngrams = 1, min_papers = 1, n = 50, scores = TRUE))
   of <- \(table, id, word) table$score[table$id == id & table$keyword == word]
   # Three texts hold words (the fourth paper has none). In text 1: "supports" is written once and in one text,
   # log(3); "online" twice and in texts 1 and 3, 2 * log(3 / 2); "learning" is in all three, 0.
@@ -162,15 +162,15 @@ test_that("extract_keywords() gives the TF-IDF worked by hand, and its ranks do 
   # Invariants: the ranks of a paper run 1, 2, 3, ...; the scores of TextRank fall with the rank; and the papers
   # in reverse order get the same keywords and scores.
   expect_true(all(tapply(scored$rank, scored$id, \(r) identical(r, seq_along(r)))))
-  ranked <- quiet(extract_keywords(papers, method = "textrank", min_papers = 1, n = 50, scores = TRUE))
+  ranked <- quiet(keyword_extract(papers, method = "textrank", min_papers = 1, n = 50, scores = TRUE))
   expect_true(all(tapply(ranked$score, ranked$id, \(x) all(diff(x) <= 0))))
-  turned <- quiet(extract_keywords(papers[4:1, ], method = "tfidf", ngrams = 1, min_papers = 1, n = 50, scores = TRUE))
+  turned <- quiet(keyword_extract(papers[4:1, ], method = "tfidf", ngrams = 1, min_papers = 1, n = 50, scores = TRUE))
   sorted <- \(table) unname(as.list(table[order(table$id, table$rank), ]))
   expect_identical(sorted(turned), sorted(scored))
   # `to` names the new column; a column the data has is refused, as are bad numbers and flags.
-  expect_true("my_terms" %in% names(quiet(extract_keywords(papers, to = "my_terms"))))
-  expect_error(extract_keywords(papers, to = "abstract"), class = "scientometrics_bad_input")
-  expect_error(extract_keywords(papers, ngrams = 0), class = "scientometrics_bad_input")
-  expect_error(extract_keywords(papers, min_papers = 1.5), class = "scientometrics_bad_input")
-  expect_error(extract_keywords(papers, scores = NA), class = "scientometrics_bad_input")
+  expect_true("my_terms" %in% names(quiet(keyword_extract(papers, to = "my_terms"))))
+  expect_error(keyword_extract(papers, to = "abstract"), class = "scientometrics_bad_input")
+  expect_error(keyword_extract(papers, ngrams = 0), class = "scientometrics_bad_input")
+  expect_error(keyword_extract(papers, min_papers = 1.5), class = "scientometrics_bad_input")
+  expect_error(keyword_extract(papers, scores = NA), class = "scientometrics_bad_input")
 })

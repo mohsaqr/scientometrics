@@ -33,22 +33,22 @@ own.
 In a document, a result of this package is shown as tables, one for each
 of its data frames, with its title above; the console keeps the text
 print methods. knitr calls these methods itself: a chunk that ends with
-\code{describe(papers)} or \code{analysis(papers)} shows tables, with no \verb{##} text,
+\code{field_descriptives(papers)} or \code{data_descriptives(papers)} shows tables, with no \verb{##} text,
 and nothing needs to be written in the document to have them.
 }
 \details{
-Each table of the result (\code{\link[=get_results]{get_results()}}) is one HTML table: the first
+Each table of the result (\code{\link[=result_get]{result_get()}}) is one HTML table: the first
 under the title of the result, the others under their names. The numbers
 are written for reading: whole numbers with a comma between thousands
 (but not in a column of years), other numbers at two decimals, and
 numbers below one at three significant digits; \code{TRUE} and \code{FALSE} are
 \code{yes} and \code{no}, a missing value is an empty cell, and text is cut at 80
 characters. A table longer than \code{n} rows shows its first \code{n} and says how
-many there are. The corpus summary of \code{\link[=describe]{describe()}} is shown by its
-sections, \code{\link[=growth]{growth()}} in words with the fitted counts as a second table,
+many there are. The corpus summary of \code{\link[=keyword_descriptives]{keyword_descriptives()}} is shown by its
+sections, \code{\link[=field_growth]{field_growth()}} in words with the fitted counts as a second table,
 and a status verb by its lines.
 
-An analysis (\code{\link[=analysis]{analysis()}}) is shown as its print method shows it, in
+An analysis (\code{\link[=data_descriptives]{data_descriptives()}}) is shown as its print method shows it, in
 brief: the first result of each of its parts (the corpus, the
 citations, the sources, the authors, ...) with its tables, then a line
 naming the parts. The HTML is written as raw
@@ -57,14 +57,14 @@ reads a cell such as \code{(2019)} or \code{1.} as Markdown.
 }
 \examples{
 papers <- data.frame(PY = rep(2015:2024, times = c(2, 3, 3, 5, 6, 8, 11, 13, 18, 22)))
-grown <- growth(papers)
+grown <- field_growth(papers)
 if (requireNamespace("knitr", quietly = TRUE)) knitr::knit_print(grown)
 if (requireNamespace("knitr", quietly = TRUE)) {
   authors <- data.frame(AU = c("KIM J;LEE A", "KIM J", "PARK S"), PY = c(2020, 2021, 2022))
-  top <- frequencies(authors, what = "authors")
+  top <- author_descriptives(authors)
   knitr::knit_print(top, n = 2)
 }
 }
 \seealso{
-\code{\link[=get_results]{get_results()}} for the tables of a result as data frames.
+\code{\link[=result_get]{result_get()}} for the tables of a result as data frames.
 }

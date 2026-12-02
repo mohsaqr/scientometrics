@@ -43,10 +43,10 @@ For \code{head()} and \code{tail()}, the rows of the main table, default 6.}
 
 \item{what}{For \code{as.data.frame()}: the name of a table of the result, as
 \code{summary()} lists them, such as \code{"fit"} and \code{"zones"} for
-\code{\link[=fit_bradford]{fit_bradford()}}, \code{"fit"} for \code{\link[=fit_lotka]{fit_lotka()}}, \code{"fit"} and \code{"fitted"} for
-\code{\link[=growth]{growth()}}, or \code{"tests"} for \code{\link[=trends]{trends()}}. Default \code{NULL}: the main table.}
+\code{\link[=source_bradford]{source_bradford()}}, \code{"fit"} for \code{\link[=authorship_lotka]{authorship_lotka()}}, \code{"fit"} and \code{"fitted"} for
+\code{\link[=field_growth]{field_growth()}}, or \code{"tests"} for \code{\link[=keyword_trends]{keyword_trends()}}. Default \code{NULL}: the main table.}
 
-\item{type}{For \code{plot()} of a \code{\link[=trends]{trends()}} result of entries by year,
+\item{type}{For \code{plot()} of a \code{\link[=keyword_trends]{keyword_trends()}} result of entries by year,
 the figure. \code{"lines"} (default): a line per entry. \code{"highlight"}: a
 panel per entry, the entry drawn strongly over the others in grey, the
 points sized by citations per paper. \code{"panels"}: a panel per entry on
@@ -56,18 +56,18 @@ total citations. \code{"index"}: a row per
 entry and a circle per year, whose area and shade are the entry's share
 of that year's papers. \code{"distribution"}: a
 stacked bar per year, each entry's share among the entries shown (at
-most nine entries). For a \code{\link[=frequencies]{frequencies()}} or \code{\link[=countries]{countries()}}
+most nine entries). For a \code{\link[=keyword_descriptives]{keyword_descriptives()}} or \code{\link[=country_collaboration]{country_collaboration()}}
 result: \code{"bars"} (default), \code{"treemap"} (needs treemapify), \code{"map"} (a
 world map, for countries; needs maps) or, for a table by period
 (\code{every}), \code{"alluvial"} (the entries' shares flowing across the periods;
 needs ggalluvial; at most nine entries); for a result computed with
-\code{gender = "compared"} (\code{\link[=author_positions]{author_positions()}}, \code{\link[=author_survival]{author_survival()}},
-\code{\link[=author_turnover]{author_turnover()}}, \code{\link[=author_joiners]{author_joiners()}}, \code{\link[=hindex]{hindex()}}), \code{"gender"}
+\code{gender = "compared"} (\code{\link[=author_positions]{author_positions()}}, \code{\link[=authorship_survival]{authorship_survival()}},
+\code{\link[=authorship_turnover]{authorship_turnover()}}, \code{\link[=authorship_joiners]{authorship_joiners()}}, \code{\link[=author_hindex]{author_hindex()}}), \code{"gender"}
 draws women, men and the unassigned side by side; also \code{"marimekko"} (a tile per
 entry, its area the entry's share, for the nine most frequent) and
 \code{"waffle"} (a hundred squares, for the eight most frequent). For a trend, also \code{"citations"}: a line per entry
 with a white bubble on each year, sized by the citations of that year's
-papers. For a \code{\link[=cooccurrence]{cooccurrence()}} result: \code{"matrix"} (default, bubbles),
+papers. For a \code{\link[=keyword_cooccurrence]{keyword_cooccurrence()}} result: \code{"matrix"} (default, bubbles),
 \code{"heatmap"}, \code{"stacked"} (a bar per entry cut by the eight most frequent groups),
 \code{"marimekko"} (a column per group, as wide as the group's papers, cut
 by the six most frequent entries), \code{"rose"} (a rose for each of the nine most frequent
@@ -83,7 +83,7 @@ the y axis shows: \code{"papers"}, \code{"percent"} (of the year's papers) or
 Default \code{"rank"} for \code{"highlight"}, \code{"papers"} otherwise. For a ranking
 drawn as bars or on a map: \code{"papers"} (default, the
 count) or \code{"percent"} (the share of the papers).
-For a \code{\link[=field_status]{field_status()}} or \code{\link[=keyword_status]{keyword_status()}} result: the indicators or
+For a \code{\link[=field_trends]{field_trends()}} or \code{\link[=vocabulary_trends]{vocabulary_trends()}} result: the indicators or
 sections to draw, by name (\code{measure = c("papers", "references")}; a section is one lowercase word);
 all of them by default.}
 
@@ -97,7 +97,7 @@ in capitals ("NLP", "AI", "IEEE") and small words go to lower case.
 \code{"percent"} (default: the entry's share of the appearances shown, or of
 its column for two things), \code{"count"} (its papers) or \code{"none"}.}
 
-\item{combined}{For a \code{\link[=field_status]{field_status()}} or \code{\link[=keyword_status]{keyword_status()}} result:
+\item{combined}{For a \code{\link[=field_trends]{field_trends()}} or \code{\link[=vocabulary_trends]{vocabulary_trends()}} result:
 \code{TRUE} (default) draws one figure with a panel per indicator; \code{FALSE}
 gives one figure per section, a list named by section that prints them
 one after the other.}
@@ -106,7 +106,7 @@ one after the other.}
 \code{print()}: \code{x}, invisibly. \code{summary()}: a base data frame, one row
 per table of the result, with \code{result} (the kind of result, such as
 \code{"top"} or \code{"trend"}), \code{what} (what was counted, such as \code{"authors"}),
-\code{table} (the name of the table, as \code{\link[=get_results]{get_results()}} and
+\code{table} (the name of the table, as \code{\link[=result_get]{result_get()}} and
 \code{as.data.frame(what =)} take it), \code{rows} and \code{columns} (the names of its
 columns, separated by commas). \code{head()} and \code{tail()}: a base data frame,
 the first or last \code{n} rows of the main table. \code{as.data.frame()}: a base
@@ -120,14 +120,14 @@ Every verb of the package returns a \code{scientometrics_result}: a list of
 base data frames, each with one row per observation. The main table comes
 first, under the name of what it holds (\code{"frequencies"}, \code{"trends"},
 \code{"concentration"} ...); further tables follow it (\code{"tests"} for
-\code{\link[=trends]{trends()}}, \code{"summary"} for \code{\link[=distribution]{distribution()}}). These methods show the
-result and hand over its tables; \code{\link[=get_results]{get_results()}} hands over all of them at
+\code{\link[=keyword_trends]{keyword_trends()}}, \code{"summary"} for \code{\link[=keyword_distribution]{keyword_distribution()}}). These methods show the
+result and hand over its tables; \code{\link[=result_get]{result_get()}} hands over all of them at
 once.
 
 \code{print()} writes the title of the result, then the first \code{n} rows of each
 table under its name; a long name is cut to 60 characters on the screen
 only. A table of measures (one with a \code{measure} column) is shown whole. The
-corpus of \code{\link[=describe]{describe()}} is printed by section, and a \code{\link[=growth]{growth()}} result in
+corpus of \code{\link[=keyword_descriptives]{keyword_descriptives()}} is printed by section, and a \code{\link[=field_growth]{field_growth()}} result in
 words. \code{summary()} lists the tables, their sizes and their columns.
 \code{as.data.frame()} returns the main table, or another table by its name;
 \code{head()} and \code{tail()} return the first or last rows of the main table.
@@ -141,19 +141,19 @@ papers <- data.frame(
   PY = c(2020, 2020, 2021, 2022),
   TC = c(10, 0, 5, 2)
 )
-top <- frequencies(papers, what = "authors")
+top <- author_descriptives(papers)
 top
 print(top, n = 2)
 summary(top)
 head(top, n = 2)
 as.data.frame(top)
 # A result with a second table: the distribution and its summary statistics.
-spread <- distribution(papers, what = "citations")
+spread <- citation_distribution(papers)
 summary(spread)
 as.data.frame(spread, what = "summary")
 plot(top)
 }
 \seealso{
-\code{\link[=get_results]{get_results()}} for every table at once; \code{\link[=save_figures]{save_figures()}} to
+\code{\link[=result_get]{result_get()}} for every table at once; \code{\link[=figure_save]{figure_save()}} to
 write the figure to a file.
 }

@@ -74,10 +74,10 @@ A cited work is known only through the text of the references that name it, and 
 written in several ways. Following the CRExplorer of Thor et al. (2016), a work is identified here
 by a key of its first author, its year and its first page, so that spellings that agree in these
 are one work; a work cited twice in one paper counts once there. The key is computed once for all
-references by `reference_table()`, and every analysis from the ageing of the literature on uses it.
+references by `reference_extract()`, and every analysis from the ageing of the literature on uses it.
 
 ```{r table, cache = TRUE}
-cited <- reference_table(la)
+cited <- reference_extract(la)
 cited
 ```
 
@@ -86,12 +86,12 @@ The papers make 336,909 references to 183,666 distinct works.
 ## Most cited works and sources
 
 The most cited works are the core of the knowledge base (Garfield, 1955). They are counted here by
-`cited_references()`, which takes two references as one work only when they differ in capitals and
+`reference_ranking()`, which takes two references as one work only when they differ in capitals and
 spacing; a work written in several ways is therefore split over several spellings. `citations`
 counts the appearances of a work and `papers` the citing papers.
 
 ```{r cited-works, cache = TRUE}
-works <- cited_references(la, n = 15)
+works <- reference_ranking(la, n = 15)
 works
 ```
 
@@ -103,7 +103,7 @@ key of the previous section the counts are higher: Ferguson (2012) is cited by 5
 spellings are merged (see the trajectories below).
 
 ```{r cited-works-plot, cache = TRUE, fig.height = 10}
-works_30 <- cited_references(la, n = 30)
+works_30 <- reference_ranking(la, n = 30)
 plot(works_30)
 ```
 
@@ -111,7 +111,7 @@ The sources of the cited works, journals mostly, are read from the text of each 
 (`field = "source"`).
 
 ```{r cited-sources, cache = TRUE}
-sources <- cited_references(la, field = "source", n = 15)
+sources <- reference_ranking(la, field = "source", n = 15)
 sources
 ```
 
@@ -138,7 +138,7 @@ with $r = 5$ (the citing year and the five years before it) and $o = 10$. Ages b
 
 ```{r age}
 ages <- reference_age(cited)
-age_by_year <- get_results(ages, "ages")
+age_by_year <- result_get(ages, "ages")
 age_by_year
 ```
 
@@ -156,7 +156,7 @@ The same measures for each citing paper include the coefficient of variation of 
 references, the spread of the ages relative to their mean (Mukherjee et al., 2017).
 
 ```{r age-papers}
-age_by_paper <- get_results(ages, "papers")
+age_by_paper <- result_get(ages, "papers")
 summary(age_by_paper)
 ```
 
@@ -180,7 +180,7 @@ yearly count; the medians at the ends of the span still see the years outside it
 
 ```{r rpys, cache = TRUE}
 roots <- reference_years(la, cited_span = c(1900, 1990))
-spectrum <- get_results(roots, "reference_years")
+spectrum <- result_get(roots, "reference_years")
 subset(spectrum, peak)
 ```
 
@@ -214,11 +214,11 @@ a transient one peaks for a while only. The multi-RPYS of Comins and Leydesdorff
 the spectrum for each period of five citing years and ranks the deviations within it; the ten
 largest positive deviations of a period are its peaks, and a cited year that is a peak in at least
 three periods spanning ten citing years or more is sticky. The computation, by
-`reference_years_by_period()`, covers the cited years from 1900.
+`reference_periods()`, covers the cited years from 1900.
 
 ```{r periods}
-by_period <- reference_years_by_period(cited, cited_span = c(1900, 2025))
-period_peaks <- get_results(by_period, "peaks")
+by_period <- reference_periods(cited, cited_span = c(1900, 2025))
+period_peaks <- result_get(by_period, "peaks")
 period_peaks
 ```
 
@@ -260,7 +260,7 @@ completes the measures.
 
 ```{r concentration}
 concentration <- reference_concentration(cited)
-concentration_by_year <- get_results(concentration, "concentration")
+concentration_by_year <- result_get(concentration, "concentration")
 concentration_by_year
 ```
 
@@ -295,7 +295,7 @@ Evans, 2021). The classes cannot be told apart in the first and the last year. A
 
 ```{r turnover}
 turnover <- reference_turnover(cited)
-turnover_by_year <- get_results(turnover, "turnover")
+turnover_by_year <- result_get(turnover, "turnover")
 turnover_by_year
 ```
 
@@ -327,7 +327,7 @@ in the final three years of the data has not left, since a pause cannot yet be t
 
 ```{r survival}
 survival <- reference_survival(cited)
-cohorts <- get_results(survival, "cohorts")
+cohorts <- result_get(survival, "cohorts")
 cohorts
 ```
 
@@ -337,7 +337,7 @@ The median time in use is one year for every cohort from 2010 to 2022. The curve
 2012, the longest after the first years, gives the share still cited after longer times.
 
 ```{r survival-curves}
-curves <- get_results(survival, "survival")
+curves <- result_get(survival, "survival")
 subset(curves, cohort == 2012)
 ```
 

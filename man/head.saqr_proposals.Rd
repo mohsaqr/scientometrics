@@ -7,7 +7,7 @@
 \method{head}{saqr_proposals}(x, n = 20L, ...)
 }
 \arguments{
-\item{x}{A \code{\link[=suggest_merges]{suggest_merges()}} or \code{\link[=ask_ai]{ask_ai()}} result.}
+\item{x}{A \code{\link[=review_suggest]{review_suggest()}} or \code{\link[=review_ai]{review_ai()}} result.}
 
 \item{n}{The number of pairs to keep, 0 or more. Default 20.}
 
@@ -19,21 +19,21 @@ pairs; every other part is unchanged. Raises
 \code{scientometrics_bad_input} for an \code{n} that is not one number, 0 or more.
 }
 \description{
-\code{head()} on a \code{\link[=suggest_merges]{suggest_merges()}} or \code{\link[=ask_ai]{ask_ai()}} result keeps its first \code{n}
+\code{head()} on a \code{\link[=review_suggest]{review_suggest()}} or \code{\link[=review_ai]{review_ai()}} result keeps its first \code{n}
 pairs, in its order: the closest in meaning (\code{cosine}) first, or, without
 \code{cosine}, the pairs touching most papers. Use it to try a model on a few
-pairs before sending them all to \code{\link[=ask_ai]{ask_ai()}}.
+pairs before sending them all to \code{\link[=review_ai]{review_ai()}}.
 }
 \examples{
-papers <- as_tidy(data.frame(
+papers <- data_tidy(data.frame(
   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
   year = 2021:2023
 ))
-merges <- suggest_merges(papers, meaning = FALSE)
+merges <- review_suggest(papers, meaning = FALSE)
 head(merges, 2)
 }
 \seealso{
-\code{\link[=suggest_merges]{suggest_merges()}}, \code{\link[=ask_ai]{ask_ai()}}
+\code{\link[=review_suggest]{review_suggest()}}, \code{\link[=review_ai]{review_ai()}}
 }

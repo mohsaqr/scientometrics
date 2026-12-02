@@ -76,7 +76,7 @@ mean citations of the sets show how far raw counts differ between years and type
 
 ```{r sets}
 percentiles <- citation_percentiles(la, min_papers = 50)
-sets <- get_results(percentiles, "sets")
+sets <- result_get(percentiles, "sets")
 head(sets, 9)
 tail(sets, 9)
 ```
@@ -108,7 +108,7 @@ the indicator of the Leiden Ranking (Waltman et al., 2012), expected to be 10 fo
 often as its sets.
 
 ```{r papers}
-papers <- get_results(percentiles, "papers")
+papers <- result_get(percentiles, "papers")
 head(papers)
 ```
 
@@ -118,7 +118,7 @@ citations has 95.16 and lies wholly in the top 10%. The journals with 50 papers 
 compared by their share of papers in the top 10%.
 
 ```{r units}
-units <- get_results(percentiles, "units")
+units <- result_get(percentiles, "units")
 head(units, 15)
 ```
 
@@ -147,10 +147,10 @@ $$
 where $c_i$ is the number of citations of paper $i$, $\bar{c}_y$ the mean of the papers of year
 $y$ in the corpus and $\text{MNCS}_U$ the mean normalised citation score of a unit $U$ (Waltman et
 al., 2011). A score of 2 is twice the citations of an average paper of the same year. The reference
-set here is the year alone, within the corpus; the scores are computed by `normalized_citations()`.
+set here is the year alone, within the corpus; the scores are computed by `citation_normalised()`.
 
 ```{r ncs}
-normalized <- normalized_citations(la, n = 10)
+normalized <- citation_normalised(la, n = 10)
 normalized
 ```
 
@@ -164,7 +164,7 @@ The mean scores of the journals with 50 papers or more rank them by their citati
 the year of each paper.
 
 ```{r ncs-sources}
-by_source <- normalized_citations(la, what = "sources", min_papers = 50, order_by = "mean")
+by_source <- citation_normalised(la, what = "sources", min_papers = 50, order_by = "mean")
 by_source
 ```
 
@@ -181,15 +181,15 @@ plot(by_source)
 
 ## Disruption and consolidation: the CD index
 
-The disruption index $D$ defined above is computed by `disruption_index()` on the citation network
+The disruption index $D$ defined above is computed by `citation_disruption()` on the citation network
 within the corpus: a reference is a citation of a paper of the corpus when it matches that paper,
 and the later papers are those of the five years after the focal paper. Papers with fewer than ten
 citations or ten references in the corpus get no score, the floors that studies of the index now
 use (Leibel & Bornmann, 2024).
 
 ```{r disruption, cache = TRUE}
-disruption <- disruption_index(la, min_citations = 10, min_references = 10)
-disruption_by_year <- get_results(disruption, "years")
+disruption <- citation_disruption(la, min_citations = 10, min_references = 10)
+disruption_by_year <- result_get(disruption, "years")
 disruption_by_year
 ```
 
@@ -209,7 +209,7 @@ plot(disruption)
 Few papers reach an index of 0.4 or more.
 
 ```{r disruption-papers, cache = TRUE}
-scores <- get_results(disruption, "disruption")
+scores <- result_get(disruption, "disruption")
 subset(scores, disruption >= 0.4)
 ```
 
@@ -232,11 +232,11 @@ $$
 the observed number of pairs over the number expected from the frequencies of the two sources. A
 paper's commonness is the 10th percentile of the commonness of its pairs, and its novelty is
 $-\ln$ of it, so that a paper combining rarely paired sources has a high novelty. The scores are
-computed by `novelty_index()` for the papers from 2011, the first year with more than one paper.
+computed by `paper_novelty()` for the papers from 2011, the first year with more than one paper.
 
 ```{r novelty, cache = TRUE}
-novelty <- novelty_index(la, span = c(2011, 2025))
-novelty_by_year <- get_results(novelty, "years")
+novelty <- paper_novelty(la, span = c(2011, 2025))
+novelty_by_year <- result_get(novelty, "years")
 novelty_by_year
 ```
 

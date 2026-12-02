@@ -37,7 +37,7 @@ Raises \code{scientometrics_bad_input} when \code{what} is not one non-empty str
 or names a field the set does not hold.
 }
 \description{
-\code{\link[=frequencies]{frequencies()}}, \code{\link[=thresholds]{thresholds()}}, \code{\link[=concentration]{concentration()}} and \code{\link[=distribution]{distribution()}},
+\code{\link[=keyword_descriptives]{keyword_descriptives()}}, \code{\link[=keyword_thresholds]{keyword_thresholds()}}, \code{\link[=keyword_concentration]{keyword_concentration()}} and \code{\link[=keyword_distribution]{keyword_distribution()}},
 called without \code{what}, count every field the data has and return a
 \code{scientometrics_tables}: one result per field, named by the field
 (\code{"sources"}, \code{"authors"}, \code{"institutions"}, \code{"countries"}, \code{"keywords"},
@@ -48,7 +48,7 @@ frame, and draw it.
 \code{as.data.frame()} puts the main tables one under the other, the field in a
 first column \code{what}. A column that one field's table lacks (such as
 \code{papers_fractional}, which only the authors have) is \code{NA} for the other
-fields. With \code{what}, it returns the main table of one field. \code{\link[=get_results]{get_results()}}
+fields. With \code{what}, it returns the main table of one field. \code{\link[=result_get]{result_get()}}
 hands over every table of the set, further tables included, as a named
 list.
 }
@@ -59,12 +59,12 @@ papers <- data.frame(
   journal = c("Journal A", "Journal B", "Journal A"),
   year = c(2020, 2021, 2021)
 )
-every_field <- frequencies(papers)
+# A set of tables comes from an earlier name used without a field.
+every_field <- suppressWarnings(frequencies(papers))
 every_field
-as.data.frame(every_field)
-as.data.frame(every_field, what = "keywords")
+result_get(every_field, analysis = "keywords")
 }
 \seealso{
-\code{\link[=get_results]{get_results()}} for every table of the set; \code{\link[=frequencies]{frequencies()}},
-\code{\link[=thresholds]{thresholds()}}, \code{\link[=concentration]{concentration()}} and \code{\link[=distribution]{distribution()}}, which make it.
+\code{\link[=result_get]{result_get()}} for every table of the set; \code{\link[=keyword_descriptives]{keyword_descriptives()}},
+\code{\link[=keyword_thresholds]{keyword_thresholds()}}, \code{\link[=keyword_concentration]{keyword_concentration()}} and \code{\link[=keyword_distribution]{keyword_distribution()}}, which make it.
 }

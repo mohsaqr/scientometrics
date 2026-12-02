@@ -75,8 +75,8 @@
 #' Wuchty et al. report that removing them can reduce the RTI in some
 #' fields.
 #'
-#' @inheritParams author_gender
-#' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
+#' @inheritParams gender_authorship
+#' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
 #'   data frame, one row per paper, with authors (`AU`), a year (`PY`) and a
 #'   citation count (`TC`), and with `by = "journal"` a journal (`SO`).
 #' @param by `"year"` (default): one row per year. `"journal"`: one row per
@@ -96,8 +96,10 @@
 #'   range: the resamples start from `set.seed(seed)` and the caller's
 #'   random state is put back after.
 #'
+#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
+#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
 #' @return A `scientometrics_result` of kind `"team_impact"`, a list of one
-#'   data frame, `get_results(x, "teams")`: one row per year (with
+#'   data frame, `result_get(x, "teams")`: one row per year (with
 #'   `by = "journal"`, per journal and year), sorted by year (and journal),
 #'   with the columns
 #'   \describe{
@@ -157,8 +159,8 @@
 #' teams in production of knowledge. *Science, 316*(5827), 1036-1039.
 #' \doi{10.1126/science.1136099}
 #'
-#' @seealso [collaboration()] for the team sizes without citations,
-#'   [author_positions()], [field_status()].
+#' @seealso [authorship_collaboration()] for the team sizes without citations,
+#'   [author_positions()], [field_trends()].
 #'
 #' @examples
 #' papers <- data.frame(

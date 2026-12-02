@@ -1,4 +1,4 @@
-# from_bibnets(), stack_sources(), remove_duplicates(), completeness().
+# data_bibnets(), data_merge(), data_deduplicate(), data_completeness().
 
 quiet <- function(expr) suppressMessages(expr)
 
@@ -17,14 +17,14 @@ bibnets_shaped <- function() {
 
 # Two small exports of the same field, with records that repeat.
 two_sources <- function() {
-  scopus <- as_tidy(data.frame(
+  scopus <- data_tidy(data.frame(
     title = c("Learning analytics today", "Networks of keywords", "A review of reviews", "Sequence mining"),
     year = c(2020, 2021, 2022, 2023),
     doi = c("10.1/la", NA, "10.1/rr", "10.1/sm"),
     journal = c("Computers & Education", "Scientometrics", "J Reviews", "J Seq"),
     abstract = c("Text", NA, "Text", "Text"),
     stringsAsFactors = FALSE))
-  wos <- as_tidy(data.frame(
+  wos <- data_tidy(data.frame(
     title = c("LEARNING ANALYTICS TODAY", "Networks of keywords!", "Sequence mining, part two", "Another paper"),
     year = c(2020, 2021, 2023, 2024),
     doi = c("https://doi.org/10.1/LA", NA, NA, "10.1/ap"),
@@ -36,8 +36,8 @@ two_sources <- function() {
 
 # ---- from_bibnets ------------------------------------------------------------------
 
-test_that("from_bibnets() writes a bibnets result in the tidy shape", {
-  papers <- quiet(from_bibnets(bibnets_shaped(), database = "Web of Science"))
+test_that("data_bibnets() writes a bibnets result in the tidy shape", {
+  papers <- quiet(data_bibnets(bibnets_shaped(), database = "Web of Science"))
   expect_identical(papers$id, c("P00001", "P00002", "P00003"))
   expect_identical(papers$source_id, c("WOS:1", "WOS:2", "WOS:3"))
   # "SMITH, J" is the family name, then the given name: J SMITH.
@@ -54,41 +54,41 @@ test_that("from_bibnets() writes a bibnets result in the tidy shape", {
   # Affiliations given as text (the Scopus reader) are the addresses.
   scopus <- data.frame(id = "2-s2.0-1", title = "A", affiliations = "Univ A, Joensuu, Finland")
   scopus$authors <- list("SMITH J")
-  expect_identical(quiet(from_bibnets(scopus))$addresses, "Univ A, Joensuu, Finland")
-  expect_message(from_bibnets(bibnets_shaped()), "one per affiliation, not one per author")
+  expect_identical(quiet(data_bibnets(scopus))$addresses, "Univ A, Joensuu, Finland")
+  expect_message(data_bibnets(bibnets_shaped()), "one per affiliation, not one per author")
 })
 
-test_that("from_bibnets() refuses what is not a bibnets result", {
-  expect_error(from_bibnets(data.frame()), class = "scientometrics_bad_input")
-  expect_error(from_bibnets("file.txt"), class = "scientometrics_bad_input")
-  expect_error(from_bibnets(bibnets_shaped(), database = c("a", "b")), class = "scientometrics_bad_input")
+test_that("data_bibnets() refuses what is not a bibnets result", {
+  expect_error(data_bibnets(data.frame()), class = "scientometrics_bad_input")
+  expect_error(data_bibnets("file.txt"), class = "scientometrics_bad_input")
+  expect_error(data_bibnets(bibnets_shaped(), database = c("a", "b")), class = "scientometrics_bad_input")
 })
 
 test_that("every file bibnets ships is read, made tidy and described", {
   skip_if_not_installed("bibnets")
   files <- list.files(system.file("extdata", package = "bibnets"), full.names = TRUE)
   expect_true(length(files) >= 5L)
-  read <- lapply(files, \(file) quiet(from_bibnets(bibnets::read_biblio(file))))
+  read <- lapply(files, \(file) quiet(data_bibnets(bibnets::read_biblio(file))))
   expect_true(all(vapply(read, \(papers) !anyDuplicated(papers$id) && !any(vapply(papers, is.list, logical(1))), logical(1))))
   expect_true(all(vapply(read, \(papers) all(c("id", "title", "year", "journal", "authors", "source_id") %in% names(papers)),
                          logical(1))))
-  described <- lapply(read, \(papers) quiet(describe(papers, current_year = 2026)))
+  described <- lapply(read, \(papers) quiet(.describe(papers, current_year = 2026)))
   expect_true(all(vapply(described, \(x) inherits(x, "scientometrics_result"), logical(1))))
   # OpenAlex: 30 works; the authors as OpenAlex writes them, without special characters.
-  openalex <- quiet(from_bibnets(bibnets::read_biblio(system.file("extdata", "openalex_works.csv", package = "bibnets"))))
+  openalex <- quiet(data_bibnets(bibnets::read_biblio(system.file("extdata", "openalex_works.csv", package = "bibnets"))))
   expect_equal(nrow(openalex), 30L)
   expect_identical(openalex$authors[1L], "Jakub Kuzilek; Martin Hlosta; Zdenek Zdrahal")
-  counted <- quiet(frequencies(openalex, what = "authors", n = Inf))
+  counted <- quiet(.frequencies(openalex, what = "authors", n = Inf))
   expect_equal(sum(counted$frequencies$papers), length(unlist(strsplit(openalex$authors, ";", fixed = TRUE))))
-  expect_s3_class(quiet(frequencies(openalex, what = "institutions")), "scientometrics_result")
-  expect_s3_class(quiet(trends(openalex, what = "keywords")), "scientometrics_result")
+  expect_s3_class(quiet(.frequencies(openalex, what = "institutions")), "scientometrics_result")
+  expect_s3_class(quiet(.trends(openalex, what = "keywords")), "scientometrics_result")
 })
 
 # ---- stack_sources -----------------------------------------------------------------
 
-test_that("stack_sources() stacks the exports and keeps where each record came from", {
+test_that("data_merge() stacks the exports and keeps where each record came from", {
   sources <- two_sources()
-  stacked <- quiet(stack_sources(scopus = sources$scopus, wos = sources$wos))
+  stacked <- quiet(data_merge(scopus = sources$scopus, wos = sources$wos))
   expect_equal(nrow(stacked), nrow(sources$scopus) + nrow(sources$wos))
   expect_identical(stacked$origin, rep(c("scopus", "wos"), each = 4L))
   expect_identical(stacked$origin_id, rep(sprintf("P%05d", 1:4), 2L))
@@ -96,29 +96,29 @@ test_that("stack_sources() stacks the exports and keeps where each record came f
   expect_identical(tail(names(stacked), 2L), c("origin", "origin_id"))
   # A field one export lacks is empty for its records.
   only_wos <- transform(sources$wos, pages = "1-9")
-  wider <- quiet(stack_sources(scopus = sources$scopus, wos = only_wos))
+  wider <- quiet(data_merge(scopus = sources$scopus, wos = only_wos))
   expect_identical(wider$pages, c(rep(NA, 4L), rep("1-9", 4L)))
-  expect_message(stack_sources(scopus = sources$scopus, wos = only_wos), "scopus has no pages")
+  expect_message(data_merge(scopus = sources$scopus, wos = only_wos), "scopus has no pages")
   # A bibnets result is made tidy first; an unnamed export is named by its single database.
-  mixed <- quiet(stack_sources(transform(sources$scopus, database = "Scopus"), wos = bibnets_shaped()))
+  mixed <- quiet(data_merge(transform(sources$scopus, database = "Scopus"), wos = bibnets_shaped()))
   expect_identical(unique(mixed$origin), c("Scopus", "wos"))
   expect_identical(mixed$authors[5:7], c("J SMITH; A JONES", "K LEE", NA))
 })
 
-test_that("stack_sources() refuses what it cannot name or stack", {
+test_that("data_merge() refuses what it cannot name or stack", {
   sources <- two_sources()
-  expect_error(stack_sources(scopus = sources$scopus), class = "scientometrics_bad_input")
-  expect_error(stack_sources(sources$scopus, sources$wos), class = "scientometrics_bad_input")
-  expect_error(stack_sources(a = sources$scopus, a = sources$wos), class = "scientometrics_bad_input")
-  expect_error(stack_sources(a = sources$scopus, b = data.frame()), class = "scientometrics_bad_input")
+  expect_error(data_merge(scopus = sources$scopus), class = "scientometrics_bad_input")
+  expect_error(data_merge(sources$scopus, sources$wos), class = "scientometrics_bad_input")
+  expect_error(data_merge(a = sources$scopus, a = sources$wos), class = "scientometrics_bad_input")
+  expect_error(data_merge(a = sources$scopus, b = data.frame()), class = "scientometrics_bad_input")
 })
 
 # ---- remove_duplicates -------------------------------------------------------------
 
-test_that("remove_duplicates() removes by named rules and says which record stands for each", {
+test_that("data_deduplicate() removes by named rules and says which record stands for each", {
   sources <- two_sources()
-  stacked <- quiet(stack_sources(scopus = sources$scopus, wos = sources$wos))
-  result <- quiet(remove_duplicates(stacked))
+  stacked <- quiet(data_merge(scopus = sources$scopus, wos = sources$wos))
+  result <- quiet(data_deduplicate(stacked))
   expect_named(result, c("rules", "papers", "removed", "review"))
   # P1 and P5 share a DOI (one behind a resolver, in other capitals); P2 and P6 share
   # a title (letters and digits) and a year. P1 has 5 fields filled (title, year, doi,
@@ -137,30 +137,30 @@ test_that("remove_duplicates() removes by named rules and says which record stan
   expect_length(intersect(result$papers$id, result$removed$id), 0L)
   expect_true(all(result$removed$kept %in% result$papers$id))
   # "first" keeps the record that comes first; `prefer` puts a source first.
-  first <- quiet(remove_duplicates(stacked, keep = "first"))
+  first <- quiet(data_deduplicate(stacked, keep = "first"))
   expect_identical(first$removed$id, c("P00005", "P00006"))
-  preferred <- quiet(remove_duplicates(stacked, prefer = "wos"))
+  preferred <- quiet(data_deduplicate(stacked, prefer = "wos"))
   expect_identical(sort(preferred$removed$id), c("P00001", "P00002"))
   expect_identical(preferred$removed$origin, c("scopus", "scopus"))
   # One rule only.
-  by_doi <- quiet(remove_duplicates(stacked, rules = "doi"))
+  by_doi <- quiet(data_deduplicate(stacked, rules = "doi"))
   expect_identical(by_doi$removed$id, "P00005")
   expect_identical(by_doi$rules$rule, "doi")
-  expect_message(remove_duplicates(stacked), "2 of 8 records removed \\(25.0%; doi: 1, title_year: 1\\); 6 papers remain")
+  expect_message(data_deduplicate(stacked), "2 of 8 records removed \\(25.0%; doi: 1, title_year: 1\\); 6 papers remain")
   # output = "data": the papers kept, the same as the result's `papers`, and nothing else.
-  kept <- suppressMessages(remove_duplicates(stacked, output = "data"))
-  expect_identical(kept, suppressMessages(remove_duplicates(stacked))$papers)
-  expect_error(remove_duplicates(stacked, output = "papers"), class = "scientometrics_bad_input")
+  kept <- suppressMessages(data_deduplicate(stacked, output = "data"))
+  expect_identical(kept, suppressMessages(data_deduplicate(stacked))$papers)
+  expect_error(data_deduplicate(stacked, output = "papers"), class = "scientometrics_bad_input")
 })
 
 test_that("pairs a rule does not settle are put in review, and removed only when confirmed", {
   # The chapters of a book carry the book's DOI; one source lists reviews of one book in two journals.
-  papers <- as_tidy(data.frame(
+  papers <- data_tidy(data.frame(
     title = c("Chapter one", "Chapter two", "Book review", "Book review", "Sequence mining", "Sequence mining part two"),
     year = c(2020, 2020, 2021, 2021, 2022, 2022),
     doi = c("10.1/book", "10.1/book", NA, NA, NA, NA),
     journal = c("Book", "Book", "J One", "J Two", "J Seq", "J Seq")))
-  result <- quiet(remove_duplicates(papers, tolerance = 0.6))
+  result <- quiet(data_deduplicate(papers, tolerance = 0.6))
   expect_equal(nrow(result$removed), 0L)
   expect_identical(result$review$reason, c("same DOI, different titles", "same title and year, different journals in one source",
                                            "similar titles"))
@@ -170,33 +170,33 @@ test_that("pairs a rule does not settle are put in review, and removed only when
   expect_equal(result$review$similarity[3L], 1 - 9 / 24)
   expect_identical(result$rules$review, c(1L, 1L, 1L))
   # The pairs found similar are below a higher tolerance.
-  expect_equal(nrow(quiet(remove_duplicates(papers, tolerance = 0.7))$review), 2L)
+  expect_equal(nrow(quiet(data_deduplicate(papers, tolerance = 0.7))$review), 2L)
   # A pair checked by a person is removed under its own rule.
-  checked <- quiet(remove_duplicates(papers, tolerance = 0.6, confirmed = data.frame(id = "P00006", other_id = "P00005")))
+  checked <- quiet(data_deduplicate(papers, tolerance = 0.6, confirmed = data.frame(id = "P00006", other_id = "P00005")))
   expect_identical(checked$removed$id, "P00006")
   expect_identical(checked$removed$rule, "confirmed")
   expect_identical(checked$rules$removed, c(0L, 0L, 1L, 0L))
   expect_false("similar titles" %in% checked$review$reason)
   # A rule of its own removes a DOI shared by different titles.
-  anyway <- quiet(remove_duplicates(papers, rules = c("doi", "doi_any_title", "title_year")))
+  anyway <- quiet(data_deduplicate(papers, rules = c("doi", "doi_any_title", "title_year")))
   expect_identical(anyway$removed$id, "P00002")
   expect_identical(anyway$removed$rule, "doi_any_title")
   expect_identical(anyway$rules$removed, c(0L, 1L, 0L))
   expect_false("same DOI, different titles" %in% anyway$review$reason)
   # Across two sources, the same title and year under two spellings of a journal is one paper.
-  across <- quiet(stack_sources(a = papers[3L, ], b = papers[4L, ]))
-  expect_identical(quiet(remove_duplicates(across))$removed$rule, "title_year")
+  across <- quiet(data_merge(a = papers[3L, ], b = papers[4L, ]))
+  expect_identical(quiet(data_deduplicate(across))$removed$rule, "title_year")
 })
 
 test_that("records joined through another record are one group", {
   # P1-P2 share a DOI, P2-P3 a title and year: one group, one record kept.
-  papers <- as_tidy(data.frame(title = c("Alpha", "Beta", "BETA"), year = c(2020, 2021, 2021),
+  papers <- data_tidy(data.frame(title = c("Alpha", "Beta", "BETA"), year = c(2020, 2021, 2021),
                                doi = c("10.1/x", "10.1/X", NA), journal = c("J", "J", "J")))
-  result <- quiet(remove_duplicates(papers, rules = c("doi", "title_year"), keep = "first"))
+  result <- quiet(data_deduplicate(papers, rules = c("doi", "title_year"), keep = "first"))
   # The DOI pair has different titles: it is for review, so only P2 and P3 are joined.
   expect_identical(result$removed$id, "P00003")
   papers$title[2:3] <- c("Alpha", "ALPHA")
-  joined <- quiet(remove_duplicates(papers, keep = "first"))
+  joined <- quiet(data_deduplicate(papers, keep = "first"))
   expect_identical(joined$removed$id, c("P00002", "P00003"))
   expect_identical(joined$removed$kept, c("P00001", "P00001"))
   # P3 is joined to the group through P2, by its title.
@@ -206,29 +206,29 @@ test_that("records joined through another record are one group", {
 
 test_that("the records kept do not depend on the order of the data", {
   sources <- two_sources()
-  stacked <- quiet(stack_sources(scopus = sources$scopus, wos = sources$wos))
-  kept <- quiet(remove_duplicates(stacked))$papers
+  stacked <- quiet(data_merge(scopus = sources$scopus, wos = sources$wos))
+  kept <- quiet(data_deduplicate(stacked))$papers
   shuffled <- stacked[c(8, 3, 6, 1, 5, 2, 7, 4), ]
   rownames(shuffled) <- NULL
-  kept_again <- quiet(remove_duplicates(shuffled))$papers
+  kept_again <- quiet(data_deduplicate(shuffled))$papers
   expect_setequal(kept$id, kept_again$id)
 })
 
-test_that("remove_duplicates() refuses bad arguments", {
-  stacked <- quiet(stack_sources(scopus = two_sources()$scopus, wos = two_sources()$wos))
-  expect_error(remove_duplicates(stacked, rules = "fuzzy"), class = "scientometrics_bad_input")
-  expect_error(remove_duplicates(stacked, rules = character()), class = "scientometrics_bad_input")
-  expect_error(remove_duplicates(stacked, prefer = "pubmed"), class = "scientometrics_bad_input")
-  expect_error(remove_duplicates(two_sources()$scopus, prefer = "scopus"), class = "scientometrics_bad_input")
-  expect_error(remove_duplicates(stacked, tolerance = 1.5), class = "scientometrics_bad_input")
-  expect_error(remove_duplicates(stacked, within_year = NA), class = "scientometrics_bad_input")
-  expect_error(remove_duplicates(stacked, confirmed = data.frame(id = "P09999", other_id = "P00001")),
+test_that("data_deduplicate() refuses bad arguments", {
+  stacked <- quiet(data_merge(scopus = two_sources()$scopus, wos = two_sources()$wos))
+  expect_error(data_deduplicate(stacked, rules = "fuzzy"), class = "scientometrics_bad_input")
+  expect_error(data_deduplicate(stacked, rules = character()), class = "scientometrics_bad_input")
+  expect_error(data_deduplicate(stacked, prefer = "pubmed"), class = "scientometrics_bad_input")
+  expect_error(data_deduplicate(two_sources()$scopus, prefer = "scopus"), class = "scientometrics_bad_input")
+  expect_error(data_deduplicate(stacked, tolerance = 1.5), class = "scientometrics_bad_input")
+  expect_error(data_deduplicate(stacked, within_year = NA), class = "scientometrics_bad_input")
+  expect_error(data_deduplicate(stacked, confirmed = data.frame(id = "P09999", other_id = "P00001")),
                class = "scientometrics_bad_input")
-  expect_error(remove_duplicates(data.frame(year = 2020)), class = "scientometrics_bad_input")
-  expect_error(remove_duplicates(stacked, keep = "best"))
+  expect_error(data_deduplicate(data.frame(year = 2020)), class = "scientometrics_bad_input")
+  expect_error(data_deduplicate(stacked, keep = "best"))
 })
 
-test_that("remove_duplicates() matches bibliometrix on planted duplicates of the fixture", {
+test_that("data_deduplicate() matches bibliometrix on planted duplicates of the fixture", {
   skip_if_not_installed("bibliometrix")
   M <- readRDS(test_path("fixtures", "bibliometrix_reference.rds"))$M
   # Planted: rows 1-3 copied as they are; rows 4-5 copied with the DOI behind a resolver.
@@ -239,7 +239,7 @@ test_that("remove_duplicates() matches bibliometrix on planted duplicates of the
   rownames(planted) <- NULL
   # bibliometrix writes its own SR: the records are followed by their row.
   planted$ROW <- seq_len(nrow(planted))
-  ours <- quiet(remove_duplicates(planted, keep = "first"))
+  ours <- quiet(data_deduplicate(planted, keep = "first"))
   expect_equal(nrow(ours$removed), 6L)
   expect_identical(ours$removed$rule, rep("doi", 6L))
   invisible(utils::capture.output(merged <- bibliometrix::mergeDbSources(planted, verbose = FALSE)))
@@ -254,7 +254,7 @@ test_that("remove_duplicates() matches bibliometrix on planted duplicates of the
   expect_true(all(removed_there > 1L))
 })
 
-test_that("remove_duplicates() and bibliometrix on a Web of Science and a Scopus export", {
+test_that("data_deduplicate() and bibliometrix on a Web of Science and a Scopus export", {
   skip_if_not_installed("bibliometrix")
   skip_if_not_installed("bibliometrixData")
   env <- new.env()
@@ -262,8 +262,8 @@ test_that("remove_duplicates() and bibliometrix on a Web of Science and a Scopus
   # Each record followed by its row, which both functions carry along.
   wos <- transform(env$isiCollection, ROW = seq_len(nrow(env$isiCollection)))
   scopus <- transform(env$scopusCollection, ROW = nrow(wos) + seq_len(nrow(env$scopusCollection)))
-  stacked <- quiet(stack_sources(wos = wos, scopus = scopus))
-  ours <- quiet(remove_duplicates(stacked, keep = "first"))
+  stacked <- quiet(data_merge(wos = wos, scopus = scopus))
+  ours <- quiet(data_deduplicate(stacked, keep = "first"))
   invisible(utils::capture.output(merged <- bibliometrix::mergeDbSources(wos, scopus)))
   removed_here <- ours$removed$ROW
   removed_there <- setdiff(stacked$ROW, merged$ROW)
@@ -286,17 +286,17 @@ test_that("remove_duplicates() and bibliometrix on a Web of Science and a Scopus
   expect_true(all(in_review %in% c(ours$review$id, ours$review$other_id)))
   # duplicatedMatching(tol = 0.95) removes no more than its exact matching: rows of the
   # whole matrix of similarities must be equal for a record to go.
-  M <- as_bibliometrix(stacked)
+  M <- data_bibliometrix(stacked)
   expect_equal(nrow(bibliometrix::duplicatedMatching(M, Field = "TI", tol = 0.95)),
                nrow(bibliometrix::duplicatedMatching(M, Field = "TI", exact = TRUE)))
-  similar <- quiet(remove_duplicates(stacked, tolerance = 0.95))
+  similar <- quiet(data_deduplicate(stacked, tolerance = 0.95))
   expect_true(all(similar$review$similarity[similar$review$reason == "similar titles"] >= 0.95))
 })
 
 test_that("a deduplication is drawn, without a title", {
   skip_if_not_installed("ggplot2")
-  stacked <- quiet(stack_sources(scopus = two_sources()$scopus, wos = two_sources()$wos))
-  figure <- plot(quiet(remove_duplicates(stacked)))
+  stacked <- quiet(data_merge(scopus = two_sources()$scopus, wos = two_sources()$wos))
+  figure <- plot(quiet(data_deduplicate(stacked)))
   expect_s3_class(figure, "ggplot")
   expect_null(figure$labels$title)
   expect_s3_class(ggplot2::ggplot_build(figure), "ggplot_built")
@@ -304,11 +304,11 @@ test_that("a deduplication is drawn, without a title", {
 
 # ---- completeness ------------------------------------------------------------------
 
-test_that("completeness() counts what is missing in every field", {
-  papers <- as_tidy(data.frame(title = c("A", "B", "C", "D"), year = c(2020, 2021, NA, 2022),
+test_that("data_completeness() counts what is missing in every field", {
+  papers <- data_tidy(data.frame(title = c("A", "B", "C", "D"), year = c(2020, 2021, NA, 2022),
                                doi = c("10.1/a", "", NA, "none"), cited_by_count = c(3, 0, 1, 2),
                                stringsAsFactors = FALSE))
-  result <- quiet(completeness(papers))
+  result <- quiet(data_completeness(papers))
   table <- result$completeness
   expect_named(table, c("field", "tag", "papers", "missing", "percent_missing", "rating"))
   at <- \(field) table[table$field == field, ]
@@ -328,15 +328,15 @@ test_that("completeness() counts what is missing in every field", {
   expect_equal(key$missing[key$tag == "AB"], 4)
   # Every count 0: the counts are taken to be absent, unless asked otherwise.
   uncounted <- transform(papers, cited_by_count = 0)
-  counted <- quiet(completeness(uncounted))$completeness
+  counted <- quiet(data_completeness(uncounted))$completeness
   expect_equal(counted$missing[counted$field == "cited_by_count"], 4)
-  kept <- quiet(completeness(uncounted, zero_citations = FALSE))$completeness
+  kept <- quiet(data_completeness(uncounted, zero_citations = FALSE))$completeness
   expect_equal(kept$missing[kept$field == "cited_by_count"], 0)
   # Only the texts named are missing.
-  strict <- quiet(completeness(papers, missing_values = ""))$completeness
+  strict <- quiet(data_completeness(papers, missing_values = ""))$completeness
   expect_equal(strict$missing[strict$field == "doi"], 2L)
   # A span counts its papers only.
-  recent <- quiet(completeness(papers, span = c(2021, 2022)))$completeness
+  recent <- quiet(data_completeness(papers, span = c(2021, 2022)))$completeness
   expect_equal(unique(recent$papers), 2L)
 })
 
@@ -346,15 +346,15 @@ test_that("the ratings follow bibliometrix's cuts", {
                      "Completely missing", "Completely missing"))
 })
 
-test_that("completeness() refuses bad arguments", {
-  papers <- as_tidy(data.frame(title = "A", year = 2020))
-  expect_error(completeness(data.frame()), class = "scientometrics_bad_input")
-  expect_error(completeness(papers, missing_values = NA_character_), class = "scientometrics_bad_input")
-  expect_error(completeness(papers, zero_citations = "yes"), class = "scientometrics_bad_input")
-  expect_error(completeness(papers, span = c(2030, 2031)), class = "scientometrics_bad_input")
+test_that("data_completeness() refuses bad arguments", {
+  papers <- data_tidy(data.frame(title = "A", year = 2020))
+  expect_error(data_completeness(data.frame()), class = "scientometrics_bad_input")
+  expect_error(data_completeness(papers, missing_values = NA_character_), class = "scientometrics_bad_input")
+  expect_error(data_completeness(papers, zero_citations = "yes"), class = "scientometrics_bad_input")
+  expect_error(data_completeness(papers, span = c(2030, 2031)), class = "scientometrics_bad_input")
 })
 
-test_that("completeness() equals bibliometrix's missingData()", {
+test_that("data_completeness() equals bibliometrix's missingData()", {
   skip_if_not_installed("bibliometrix")
   skip_if_not_installed("bibliometrixData")
   env <- new.env()
@@ -362,7 +362,7 @@ test_that("completeness() equals bibliometrix's missingData()", {
   sets <- list(readRDS(test_path("fixtures", "bibliometrix_reference.rds"))$M, env$scopusCollection, env$isiCollection)
   agree <- vapply(sets, \(M) {
     theirs <- bibliometrix::missingData(M)
-    ours <- quiet(completeness(M))
+    ours <- quiet(data_completeness(M))
     all_tags <- ours$completeness[match(theirs$allTags$cols, .bb_tag_names(ours$completeness$field)), ]
     key <- ours$key_fields
     identical(as.integer(theirs$allTags$missing_counts), all_tags$missing) &&
@@ -378,7 +378,7 @@ test_that("completeness() equals bibliometrix's missingData()", {
 
 test_that("completeness is drawn, without a title", {
   skip_if_not_installed("ggplot2")
-  figure <- plot(quiet(completeness(as_tidy(data.frame(title = c("A", NA), year = c(2020, 2021))))))
+  figure <- plot(quiet(data_completeness(data_tidy(data.frame(title = c("A", NA), year = c(2020, 2021))))))
   expect_s3_class(figure, "ggplot")
   expect_null(figure$labels$title)
   expect_s3_class(ggplot2::ggplot_build(figure), "ggplot_built")
@@ -386,82 +386,82 @@ test_that("completeness is drawn, without a title", {
 
 test_that("the rule \"id\" removes a record exported twice, and nothing that only looks alike", {
   # Records 1 and 3 are one record of the source; records 4 and 5 are two papers with one title, year and author.
-  papers <- as_tidy(data.frame(
+  papers <- data_tidy(data.frame(
     title = c("A study", "Another study", "A study", "The sleep of school children", "The sleep of school children"),
     year = c(2020, 2021, 2020, 1913, 1913), authors = c("A One", "B Two", "A One", "L Terman", "L Terman"),
     doi = c("10.1/a", "10.1/b", "10.1/a", "10.1/p1", "10.1/p2"),
     source_id = c("2-s2.0-1", "2-s2.0-2", "2-s2.0-1", "2-s2.0-4", "2-s2.0-5"), stringsAsFactors = FALSE))
-  result <- quiet(remove_duplicates(papers, rules = "id"))
+  result <- quiet(data_deduplicate(papers, rules = "id"))
   expect_identical(result$papers$id, c("P00001", "P00002", "P00004", "P00005"))
   expect_identical(c(result$removed$id, result$removed$rule, result$removed$kept), c("P00003", "id", "P00001"))
   expect_equal(c(result$rules$removed, nrow(result$review)), c(1, 0))
   # The likeness of titles, asked for, does remove the second part: the reason it is not the rule used for cleaning.
-  expect_equal(nrow(quiet(remove_duplicates(papers, rules = c("id", "title_year")))$papers), 3L)
+  expect_equal(nrow(quiet(data_deduplicate(papers, rules = c("id", "title_year")))$papers), 3L)
   # A record without an id is never taken for another.
   blank <- transform(papers, source_id = c(NA, NA, "", "", "x"))
-  expect_equal(nrow(quiet(remove_duplicates(blank, rules = "id"))$papers), 5L)
-  expect_error(remove_duplicates(papers[setdiff(names(papers), "source_id")], rules = "id"), class = "scientometrics_bad_input")
+  expect_equal(nrow(quiet(data_deduplicate(blank, rules = "id"))$papers), 5L)
+  expect_error(data_deduplicate(papers[setdiff(names(papers), "source_id")], rules = "id"), class = "scientometrics_bad_input")
   # With this rule alone no title or DOI is needed.
-  expect_equal(nrow(quiet(remove_duplicates(papers[c("id", "source_id")], rules = "id"))$papers), 4L)
+  expect_equal(nrow(quiet(data_deduplicate(papers[c("id", "source_id")], rules = "id"))$papers), 4L)
 })
 
 
 # ---- shares by hand, invariants and refusals (2026-12-01) -------------------------------------------
 
-test_that("completeness() gives each field its share missing by hand, whatever the order of the papers", {
-  papers <- as_tidy(data.frame(title = c("A", "B", "C", "D"), year = c(2020, 2021, NA, 2022),
+test_that("data_completeness() gives each field its share missing by hand, whatever the order of the papers", {
+  papers <- data_tidy(data.frame(title = c("A", "B", "C", "D"), year = c(2020, 2021, NA, 2022),
                                doi = c("10.1/a", "", NA, "10.1/d"), cited_by_count = c(3, 0, 1, 2),
                                stringsAsFactors = FALSE))
-  table <- get_results(quiet(completeness(papers)), "completeness")
+  table <- result_get(quiet(data_completeness(papers)), "completeness")
   # doi: "" and NA, 2 of 4 papers (50%, Poor); year: NA, 1 of 4 (25%, Poor).
   expect_equal(table$missing[table$field == "doi"], 2L)
   expect_equal(table$percent_missing[table$field == "doi"], 50)
   expect_equal(table$percent_missing, 100 * table$missing / table$papers)
   # With no text counted as missing, only the NA of doi is.
-  strict <- get_results(quiet(completeness(papers, missing_values = character(0))), "completeness")
+  strict <- result_get(quiet(data_completeness(papers, missing_values = character(0))), "completeness")
   expect_equal(strict$missing[strict$field == "doi"], 1L)
-  reversed <- get_results(quiet(completeness(papers[4:1, ])), "completeness")
+  reversed <- result_get(quiet(data_completeness(papers[4:1, ])), "completeness")
   expect_equal(reversed, table)
-  expect_equal(as.data.frame(quiet(completeness(papers))), table, ignore_attr = "class")
+  expect_equal(as.data.frame(quiet(data_completeness(papers))), table, ignore_attr = "class")
 })
 
-test_that("stack_sources() keeps every record once, with its origin, for three sources", {
+test_that("data_merge() keeps every record once, with its origin, for three sources", {
   sources <- two_sources()
-  stacked <- quiet(stack_sources(scopus = sources$scopus, wos = sources$wos, again = sources$scopus[1:2, ]))
+  stacked <- quiet(data_merge(scopus = sources$scopus, wos = sources$wos, again = sources$scopus[1:2, ]))
   expect_equal(nrow(stacked), 4L + 4L + 2L)
   expect_identical(as.vector(table(stacked$origin)[c("scopus", "wos", "again")]), c(4L, 4L, 2L))
   expect_identical(stacked$origin_id[stacked$origin == "again"], c("P00001", "P00002"))
   expect_false(anyDuplicated(stacked$id) > 0L)
-  expect_error(stack_sources(scopus = sources$scopus, wos = "file.txt"), class = "scientometrics_bad_input")
-  expect_error(stack_sources(), class = "scientometrics_bad_input")
+  expect_error(data_merge(scopus = sources$scopus, wos = "file.txt"), class = "scientometrics_bad_input")
+  expect_error(data_merge(), class = "scientometrics_bad_input")
 })
 
-test_that("from_bibnets() keeps the records in their order and makes every list a text", {
+test_that("data_bibnets() keeps the records in their order and makes every list a text", {
   records <- bibnets_shaped()
-  forward <- quiet(from_bibnets(records))
-  backward <- quiet(from_bibnets(records[3:1, ]))
+  forward <- quiet(data_bibnets(records))
+  backward <- quiet(data_bibnets(records[3:1, ]))
   expect_identical(backward$source_id, rev(forward$source_id))
   expect_identical(backward$authors, rev(forward$authors))
   expect_identical(backward$id, forward$id)
   # A name with more than one given name: "DOE, JANE A" is JANE A DOE.
   named <- data.frame(id = "W1", title = "x")
   named$authors <- list(c("SMITH, J", "DOE, JANE A"))
-  expect_identical(quiet(from_bibnets(named))$authors, "J SMITH; JANE A DOE")
-  expect_error(from_bibnets(bibnets_shaped(), database = ""), class = "scientometrics_bad_input")
+  expect_identical(quiet(data_bibnets(named))$authors, "J SMITH; JANE A DOE")
+  expect_error(data_bibnets(bibnets_shaped(), database = ""), class = "scientometrics_bad_input")
 })
 
-test_that("remove_duplicates() keeps and removes every record once, whatever the source preferred", {
+test_that("data_deduplicate() keeps and removes every record once, whatever the source preferred", {
   sources <- two_sources()
-  stacked <- quiet(stack_sources(scopus = sources$scopus, wos = sources$wos))
+  stacked <- quiet(data_merge(scopus = sources$scopus, wos = sources$wos))
   invisible(lapply(list(NULL, "wos", "scopus"), \(preferred) {
-    result <- quiet(remove_duplicates(stacked, prefer = preferred))
-    kept <- get_results(result, "papers")
-    removed <- get_results(result, "removed")
+    result <- quiet(data_deduplicate(stacked, prefer = preferred))
+    kept <- result_get(result, "papers")
+    removed <- result_get(result, "removed")
     expect_setequal(c(kept$id, removed$id), stacked$id)
-    expect_equal(sum(get_results(result, "rules")$removed), nrow(removed))
+    expect_equal(sum(result_get(result, "rules")$removed), nrow(removed))
   }))
-  expect_error(remove_duplicates(stacked, rules = c("doi", "doi")), class = "scientometrics_bad_input")
-  expect_error(remove_duplicates(stacked, rules = "abstract"), class = "scientometrics_bad_input")
-  expect_error(remove_duplicates(stacked, prefer = NA_character_), class = "scientometrics_bad_input")
-  expect_error(remove_duplicates(stacked, confirmed = data.frame(id = "P00001")), class = "scientometrics_bad_input")
+  expect_error(data_deduplicate(stacked, rules = c("doi", "doi")), class = "scientometrics_bad_input")
+  expect_error(data_deduplicate(stacked, rules = "abstract"), class = "scientometrics_bad_input")
+  expect_error(data_deduplicate(stacked, prefer = NA_character_), class = "scientometrics_bad_input")
+  expect_error(data_deduplicate(stacked, confirmed = data.frame(id = "P00001")), class = "scientometrics_bad_input")
 })

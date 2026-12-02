@@ -1,9 +1,9 @@
-# Keyword merges in four steps: suggest_merges() finds pairs of keywords that
-# may name one concept, ask_ai() has a language model judge each pair and
-# fills `decision`, review_sheet() writes them to Excel where a person may
+# Keyword merges in four steps: review_suggest() finds pairs of keywords that
+# may name one concept, review_ai() has a language model judge each pair and
+# fills `decision`, review_write() writes them to Excel where a person may
 # overrule it in `decision_2`, and keywords_clean(replace = ) applies the
 # accepted pairs: `decision_2` where given, else `decision`.
-# review_report() says what was decided and how often the AI was right.
+# review_read() says what was decided and how often the AI was right.
 
 .suggest_merges <- function(data, columns = "DE", skip = NULL, meaning = TRUE, include = "conservative") {
   kind <- "keywords"
@@ -31,12 +31,12 @@
 
 #' Tables of suggested keyword merges
 #'
-#' `as.data.frame()` on a [suggest_merges()] or [ask_ai()] result gives its
+#' `as.data.frame()` on a [review_suggest()] or [review_ai()] result gives its
 #' pairs as a data frame: the pairs with the AI's answers, or the evidence
 #' behind each pair. This is the way to read the full result; printing shows
 #' the first pairs only.
 #'
-#' @param x A [suggest_merges()] or [ask_ai()] result.
+#' @param x A [review_suggest()] or [review_ai()] result.
 #' @param row.names,optional Not used; present for the generic.
 #' @param what `"pairs"` (the default) or `"evidence"`.
 #' @param ... Not used.
@@ -46,20 +46,20 @@
 #'   `found_by`, `keyword_papers`, `variant_papers`, `cosine`, `ai_verdict`,
 #'   `ai_name`, `ai_confidence` and `ai_reason`. With `what = "evidence"`:
 #'   `pair`, `column`, `together`, `shared_keywords`, `similarity`,
-#'   `example_keyword`, `example_variant` and `ai_model`. [suggest_merges()]
+#'   `example_keyword`, `example_variant` and `ai_model`. [review_suggest()]
 #'   says what each column holds. Raises an error from [match.arg()] for
 #'   another `what`.
 #' @examples
-#' papers <- as_tidy(data.frame(
+#' papers <- data_tidy(data.frame(
 #'   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
 #'   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
 #'                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
 #'   year = 2021:2023
 #' ))
-#' merges <- suggest_merges(papers, meaning = FALSE)
+#' merges <- review_suggest(papers, meaning = FALSE)
 #' as.data.frame(merges)
 #' as.data.frame(merges, what = "evidence")
-#' @seealso [suggest_merges()], [ask_ai()]
+#' @seealso [review_suggest()], [review_ai()]
 #' @export
 as.data.frame.saqr_proposals <- function(x, row.names = NULL, optional = FALSE,
                                          what = c("pairs", "evidence"), ...) {
@@ -76,11 +76,11 @@ as.data.frame.saqr_proposals <- function(x, row.names = NULL, optional = FALSE,
 
 #' Count suggested keyword merges by how they were found
 #'
-#' `summary()` on a [suggest_merges()] or [ask_ai()] result counts the pairs
+#' `summary()` on a [review_suggest()] or [review_ai()] result counts the pairs
 #' for each way they were found, and how the AI judged them. It says where
-#' the pairs come from, and how far [ask_ai()] has got.
+#' the pairs come from, and how far [review_ai()] has got.
 #'
-#' @param object A [suggest_merges()] or [ask_ai()] result.
+#' @param object A [review_suggest()] or [review_ai()] result.
 #' @param ... Not used.
 #' @return A `data.frame` with one row per distinct `found_by` (such as
 #'   `"spelling"` or `"spelling + word order"`), in the order of the
@@ -89,15 +89,15 @@ as.data.frame.saqr_proposals <- function(x, row.names = NULL, optional = FALSE,
 #'   readably, and how many it has not been asked about (`not_asked`). The
 #'   five counts add to `pairs`. No row for a result without pairs.
 #' @examples
-#' papers <- as_tidy(data.frame(
+#' papers <- data_tidy(data.frame(
 #'   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
 #'   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
 #'                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
 #'   year = 2021:2023
 #' ))
-#' merges <- suggest_merges(papers, meaning = FALSE)
+#' merges <- review_suggest(papers, meaning = FALSE)
 #' summary(merges)
-#' @seealso [suggest_merges()], [ask_ai()]
+#' @seealso [review_suggest()], [review_ai()]
 #' @export
 summary.saqr_proposals <- function(object, ...) {
   pairs <- object$pairs
@@ -115,27 +115,27 @@ summary.saqr_proposals <- function(object, ...) {
 
 #' Keep the first suggested keyword merges
 #'
-#' `head()` on a [suggest_merges()] or [ask_ai()] result keeps its first `n`
+#' `head()` on a [review_suggest()] or [review_ai()] result keeps its first `n`
 #' pairs, in its order: the closest in meaning (`cosine`) first, or, without
 #' `cosine`, the pairs touching most papers. Use it to try a model on a few
-#' pairs before sending them all to [ask_ai()].
+#' pairs before sending them all to [review_ai()].
 #'
-#' @param x A [suggest_merges()] or [ask_ai()] result.
+#' @param x A [review_suggest()] or [review_ai()] result.
 #' @param n The number of pairs to keep, 0 or more. Default 20.
 #' @param ... Not used.
 #' @return A result of the same class, `saqr_proposals`, with at most `n`
 #'   pairs; every other part is unchanged. Raises
 #'   `scientometrics_bad_input` for an `n` that is not one number, 0 or more.
 #' @examples
-#' papers <- as_tidy(data.frame(
+#' papers <- data_tidy(data.frame(
 #'   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
 #'   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
 #'                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
 #'   year = 2021:2023
 #' ))
-#' merges <- suggest_merges(papers, meaning = FALSE)
+#' merges <- review_suggest(papers, meaning = FALSE)
 #' head(merges, 2)
-#' @seealso [suggest_merges()], [ask_ai()]
+#' @seealso [review_suggest()], [review_ai()]
 #' @importFrom utils head
 #' @export
 head.saqr_proposals <- function(x, n = 20L, ...) {
@@ -146,22 +146,22 @@ head.saqr_proposals <- function(x, n = 20L, ...) {
 
 #' Print suggested keyword merges
 #'
-#' Prints the number of pairs of a [suggest_merges()] or [ask_ai()] result,
+#' Prints the number of pairs of a [review_suggest()] or [review_ai()] result,
 #' how they were found, what the AI answered and decided so far, and the
 #' first `n` pairs, clipped to the width of the console.
 #'
-#' @param x A [suggest_merges()] or [ask_ai()] result.
+#' @param x A [review_suggest()] or [review_ai()] result.
 #' @param n The number of pairs shown. Default 10.
 #' @param ... Not used.
 #' @return `x`, invisibly.
 #' @examples
-#' papers <- as_tidy(data.frame(
+#' papers <- data_tidy(data.frame(
 #'   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
 #'   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
 #'                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
 #'   year = 2021:2023
 #' ))
-#' merges <- suggest_merges(papers, meaning = FALSE)
+#' merges <- review_suggest(papers, meaning = FALSE)
 #' print(merges, n = 2)
 #' @seealso [as.data.frame.saqr_proposals()] for every pair.
 #' @export
@@ -207,11 +207,11 @@ print.saqr_proposals <- function(x, n = 10, ...) {
 
 #' Ask a language model to judge suggested keyword merges
 #'
-#' `ask_ai()` sends the pairs of [suggest_merges()], with example titles, to
+#' `review_ai()` sends the pairs of [review_suggest()], with example titles, to
 #' a language model, which says for each pair whether the two keywords are the
 #' `same` concept, `different` ones, or that it is `unsure`, with a name for
 #' both, how sure it is (0 to 1) and why. It answers, for many pairs at once,
-#' the question a person would otherwise answer pair by pair; [review_sheet()]
+#' the question a person would otherwise answer pair by pair; [review_write()]
 #' then lets a person check and overrule it.
 #'
 #' The model is told to work out the research field from the titles, to call
@@ -225,7 +225,7 @@ print.saqr_proposals <- function(x, n = 10, ...) {
 #' pair's `decision` is `accept` when the model said `same` and was at least
 #' 0.8 sure, `reject` when it said `different` and was at least 0.8 sure, and
 #' `check` otherwise. A pair whose answer cannot be read is asked once more in
-#' the same run, then marked `failed`; calling `ask_ai()` on its result asks
+#' the same run, then marked `failed`; calling `review_ai()` on its result asks
 #' again about the pairs not yet answered, so an interrupted or failed run
 #' continues where it stopped. In an interactive session it says how many
 #' requests and about how many tokens it will send, and asks first.
@@ -237,13 +237,13 @@ print.saqr_proposals <- function(x, n = 10, ...) {
 #' to OpenAI. Gemma 3n runs locally through Ollama:
 #' `model = "gemma3n", url = "http://localhost:11434/v1"`.
 #'
-#' @param x A [suggest_merges()] result, or an earlier `ask_ai()` result.
+#' @param x A [review_suggest()] result, or an earlier `review_ai()` result.
 #' @param model The model's name, such as `"gpt-5-mini"`,
 #'   `"claude-haiku-5-5"`, `"gemini-3-flash"` or `"gemma3n"`. Default
 #'   `NULL`: the model `provider` holds; one of the two is needed.
 #' @param key The API key. Default `NULL`: the key of the service the request
-#'   goes to, found as [get_key()] finds it (the environment variable, the key
-#'   stored by [set_key()], or a hidden prompt). The service is read from the
+#'   goes to, found as [key_get()] finds it (the environment variable, the key
+#'   stored by [key_set()], or a hidden prompt). The service is read from the
 #'   address, so the key of one service is never sent to another, and a server
 #'   on this computer is sent none.
 #' @param url The server, for anything but OpenAI, Anthropic and Gemini, such
@@ -257,7 +257,7 @@ print.saqr_proposals <- function(x, n = 10, ...) {
 #'   one or more of `"same"`, `"different"` and `"unsure"`, for example
 #'   `again = "unsure"` with a stronger `model`. Default `NULL`: only pairs not
 #'   yet answered.
-#' @param provider A provider set up with [set_key()], such as
+#' @param provider A provider set up with [key_set()], such as
 #'   `"openrouter"` or a name of your own: its key, its `url`, its `model` and
 #'   its further settings are used, unless given here. Default `NULL`: the
 #'   service is read from `model` and `url`.
@@ -266,11 +266,11 @@ print.saqr_proposals <- function(x, n = 10, ...) {
 #'   for the pairs asked: `ai_verdict` (`same`, `different`, `unsure` or
 #'   `failed`), `ai_name` (the name for both, for `same` only),
 #'   `ai_confidence`, `ai_reason` and `ai_model`, and `decision` as above.
-#'   Read them with `as.data.frame(x)`; `clean_keywords(data, replace = x)`
-#'   applies the accepted pairs as they are, and [review_sheet()] lets a
+#'   Read them with `as.data.frame(x)`; `keyword_clean(data, replace = x)`
+#'   applies the accepted pairs as they are, and [review_write()] lets a
 #'   person overrule them.
 #'
-#'   Raises `scientometrics_bad_input` when `x` is not a [suggest_merges()]
+#'   Raises `scientometrics_bad_input` when `x` is not a [review_suggest()]
 #'   result, without a `model` (given or held by `provider`), and for a
 #'   `key`, `url`, `instructions` or `again` outside the values above;
 #'   `scientometrics_no_key` when no key is found for the service;
@@ -281,28 +281,28 @@ print.saqr_proposals <- function(x, n = 10, ...) {
 #'   that leaves pairs `failed`.
 #'
 #' @examples
-#' papers <- as_tidy(data.frame(
+#' papers <- data_tidy(data.frame(
 #'   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
 #'   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
 #'                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
 #'   year = 2021:2023
 #' ))
-#' merges <- suggest_merges(papers, meaning = FALSE)
+#' merges <- review_suggest(papers, meaning = FALSE)
 #' merges
-#' # A language model is asked only with a key (set_key()) or a local server.
+#' # A language model is asked only with a key (key_set()) or a local server.
 #' \dontrun{
-#' merges <- ask_ai(merges, model = "gpt-5-mini")
-#' merges <- ask_ai(merges, model = "claude-haiku-5-5",
+#' merges <- review_ai(merges, model = "gpt-5-mini")
+#' merges <- review_ai(merges, model = "claude-haiku-5-5",
 #'                  instructions = "The papers are on behaviour change.")
-#' merges <- ask_ai(merges, model = "gemma3n", url = "http://localhost:11434/v1")
-#' merges <- ask_ai(merges, model = "claude-sonnet-5-5", again = "unsure")
+#' merges <- review_ai(merges, model = "gemma3n", url = "http://localhost:11434/v1")
+#' merges <- review_ai(merges, model = "claude-sonnet-5-5", again = "unsure")
 #' as.data.frame(merges)
 #' }
-#' @seealso [suggest_merges()] for the pairs; [review_sheet()] to check the
-#'   answers; [set_key()] to store a key.
+#' @seealso [review_suggest()] for the pairs; [review_write()] to check the
+#'   answers; [key_set()] to store a key.
 #' @export
-ask_ai <- function(x, model = NULL, key = NULL, url = NULL, instructions = NULL, again = NULL, provider = NULL) {
-  if (!inherits(x, "saqr_proposals")) .bad_input("`x` must come from suggest_merges()")
+review_ai <- function(x, model = NULL, key = NULL, url = NULL, instructions = NULL, again = NULL, provider = NULL) {
+  if (!inherits(x, "saqr_proposals")) .bad_input("`x` must come from review_suggest()")
   if (!is.null(instructions) && (!is.character(instructions) || length(instructions) != 1L)) {
     .bad_input("`instructions` must be one piece of text")
   }
@@ -372,7 +372,7 @@ ask_ai <- function(x, model = NULL, key = NULL, url = NULL, instructions = NULL,
     pairs$ai_model[at] <- model
   }
   # An identified institution keeps its OpenAlex name, whatever the model
-  # proposes; suggest_merges() put that name in `keyword`.
+  # proposes; review_suggest() put that name in `keyword`.
   identified <- pairs$keyword %in% (x$known %||% character()) & pairs$ai_verdict %in% "same"
   pairs$ai_name[identified] <- pairs$keyword[identified]
   pairs$decision <- .kr_ai_decision(pairs$ai_verdict, pairs$ai_confidence)
@@ -382,13 +382,13 @@ ask_ai <- function(x, model = NULL, key = NULL, url = NULL, instructions = NULL,
   if (interrupted || !is.null(state$error)) {
     why <- if (interrupted) "stopped" else sprintf("a request failed (%s)", conditionMessage(state$error))
     warning(warningCondition(
-      sprintf("%s; %d pair(s) not judged yet. Run ask_ai() on this result to continue.", why, open),
+      sprintf("%s; %d pair(s) not judged yet. Run review_ai() on this result to continue.", why, open),
       class = "scientometrics_ai_failed", call = NULL))
   }
   failed <- sum(pairs$ai_verdict[todo] %in% "failed")
   if (failed > 0L) {
     warning(warningCondition(
-      sprintf("the AI's answer for %d pair(s) could not be read; run ask_ai() again to retry them", failed),
+      sprintf("the AI's answer for %d pair(s) could not be read; run review_ai() again to retry them", failed),
       class = "scientometrics_ai_failed", call = NULL))
   }
   x
@@ -396,31 +396,31 @@ ask_ai <- function(x, model = NULL, key = NULL, url = NULL, instructions = NULL,
 
 #' Write suggested keyword merges to a sheet for a person to check
 #'
-#' `review_sheet()` writes the pairs of an [ask_ai()] or [suggest_merges()]
+#' `review_write()` writes the pairs of an [review_ai()] or [review_suggest()]
 #' result to a file a person can check in a spreadsheet and pass back later.
-#' `decision` is the AI's (see [ask_ai()]); `decision_2` is the person's and
+#' `decision` is the AI's (see [review_ai()]); `decision_2` is the person's and
 #' starts empty. Where `decision_2` is filled (`accept`, `reject` or
 #' `check`) it overrules `decision`; where it is left empty, the AI's
 #' `decision` stands. `name` is the name both keywords will get, and may be
-#' corrected. The checked file is applied with `clean_keywords(replace = )`
-#' and read with [review_report()]. (Author merges are decided in the sheet
-#' of [clean_authors()].)
+#' corrected. The checked file is applied with `keyword_clean(replace = )`
+#' and read with [review_read()]. (Author merges are decided in the sheet
+#' of [author_clean()].)
 #'
 #' The pairs to `check` come first, then `reject`, then `accept`; within
 #' each, in the order of the result. One in ten of the pairs the AI accepted
 #' or rejected (at least one when there are any), drawn at random with a fixed
 #' seed, is shown blind: its `decision` is `check` and the AI's answer is
-#' hidden. The person's `decision_2` on those pairs tells [review_report()]
+#' hidden. The person's `decision_2` on those pairs tells [review_read()]
 #' how often the AI is right. The random state of the session is left as it
 #' was.
 #'
-#' @param x An [ask_ai()] result, or a [suggest_merges()] result (every pair
+#' @param x An [review_ai()] result, or a [review_suggest()] result (every pair
 #'   is then `check`).
 #' @param file The file to write, which must not exist, since it may hold
 #'   decisions: an `.xlsx` file, with two sheets, `review` and `ai` (needs
 #'   writexl), or a `.csv` file, with the AI's answers, the hidden ones
 #'   included, in a second file beside it, `<name>_ai.csv`, to be kept for
-#'   [review_report()]. A `.csv` is written in UTF-8 with a byte-order mark,
+#'   [review_read()]. A `.csv` is written in UTF-8 with a byte-order mark,
 #'   and is read back also when saved with `;` between the columns, as Excel
 #'   does in many countries.
 #'
@@ -436,34 +436,34 @@ ask_ai <- function(x, model = NULL, key = NULL, url = NULL, instructions = NULL,
 #'   version of the instructions). A message counts the pairs to check, the
 #'   blind ones and those the AI accepted and rejected.
 #'
-#'   Raises `scientometrics_bad_input` when `x` is not a [suggest_merges()]
-#'   or [ask_ai()] result, when `file` does not end in `.xlsx` or `.csv`,
+#'   Raises `scientometrics_bad_input` when `x` is not a [review_suggest()]
+#'   or [review_ai()] result, when `file` does not end in `.xlsx` or `.csv`,
 #'   and when it, or its `_ai.csv`, exists; `scientometrics_missing_package`
 #'   for an `.xlsx` file without writexl.
 #'
 #' @examples
-#' papers <- as_tidy(data.frame(
+#' papers <- data_tidy(data.frame(
 #'   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
 #'   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
 #'                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
 #'   year = 2021:2023
 #' ))
-#' merges <- suggest_merges(papers, meaning = FALSE)
+#' merges <- review_suggest(papers, meaning = FALSE)
 #' sheet <- tempfile(fileext = ".csv")
-#' review_sheet(merges, sheet)
+#' review_write(merges, sheet)
 #' utils::read.csv(sheet)
-#' @seealso [ask_ai()] for the AI's decisions; [review_report()] to read the
-#'   checked sheet; [clean_keywords()] to apply it.
+#' @seealso [review_ai()] for the AI's decisions; [review_read()] to read the
+#'   checked sheet; [keyword_clean()] to apply it.
 #' @export
-review_sheet <- function(x, file) UseMethod("review_sheet")
+review_write <- function(x, file) UseMethod("review_write")
 
 #' @export
-review_sheet.default <- function(x, file) {
-  .bad_input("`x` must come from suggest_merges() or ask_ai()")
+review_write.default <- function(x, file) {
+  .bad_input("`x` must come from review_suggest() or review_ai()")
 }
 
 #' @export
-review_sheet.saqr_proposals <- function(x, file) {
+review_write.saqr_proposals <- function(x, file) {
   csv <- .kr_sheet_file(file, ai_file = TRUE)
 
   pairs <- x$pairs
@@ -508,7 +508,7 @@ review_sheet.saqr_proposals <- function(x, file) {
 
 #' Read a checked keyword review sheet
 #'
-#' `review_report()` reads a sheet from [review_sheet()] after a person has
+#' `review_read()` reads a sheet from [review_write()] after a person has
 #' checked it. It says how many pairs were accepted, rejected or are still to
 #' check, how often the person overruled the AI, and how often the AI agreed
 #' with the person on the pairs the person decided blind. Each pair's `final`
@@ -526,14 +526,14 @@ review_sheet.saqr_proposals <- function(x, file) {
 #' where \eqn{\hat p = k / n} and \eqn{z = 1.96}. Only the blind pairs give an
 #' unbiased measure of the AI: on the others the person saw its answer.
 #'
-#' @param file The checked sheet: the `.xlsx` or `.csv` file [review_sheet()]
+#' @param file The checked sheet: the `.xlsx` or `.csv` file [review_write()]
 #'   wrote. For a `.csv` file, the `_ai.csv` file beside it supplies the AI's
 #'   answers, when it is there.
 #'
 #' @return A `saqr_review` object. Print it for the report. `summary()` gives
 #'   the counts as a data frame ([summary.saqr_review()]); `as.data.frame()`
 #'   gives the decisions, one row per pair, or, with `what = "replace"`, the
-#'   table of replacements that [clean_keywords()] applies
+#'   table of replacements that [keyword_clean()] applies
 #'   ([as.data.frame.saqr_review()]).
 #'
 #'   Raises `scientometrics_bad_input` when `file` is not one path to a file
@@ -549,27 +549,27 @@ review_sheet.saqr_proposals <- function(x, file) {
 #' 22*(158), 209-212. \doi{10.1080/01621459.1927.10502953}
 #'
 #' @examples
-#' papers <- as_tidy(data.frame(
+#' papers <- data_tidy(data.frame(
 #'   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
 #'   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
 #'                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
 #'   year = 2021:2023
 #' ))
-#' merges <- suggest_merges(papers, meaning = FALSE)
+#' merges <- review_suggest(papers, meaning = FALSE)
 #' sheet <- tempfile(fileext = ".csv")
-#' review_sheet(merges, sheet)
+#' review_write(merges, sheet)
 #' # The person's decisions in decision_2, written back to the sheet.
 #' pairs <- utils::read.csv(sheet)
 #' answered <- transform(pairs, decision_2 = c("accept", "reject", "accept"))
 #' utils::write.csv(answered, sheet, row.names = FALSE, na = "")
-#' report <- review_report(sheet)
+#' report <- review_read(sheet)
 #' report
 #' summary(report)
 #' as.data.frame(report, what = "replace")
-#' clean_keywords(papers, replace = report)
-#' @seealso [review_sheet()] for the sheet; [clean_keywords()] to apply it.
+#' keyword_clean(papers, replace = report)
+#' @seealso [review_write()] for the sheet; [keyword_clean()] to apply it.
 #' @export
-review_report <- function(file) {
+review_read <- function(file) {
   if (!is.character(file) || length(file) != 1L || !file.exists(file)) {
     .bad_input("`file` must be an existing review sheet (.xlsx)")
   }
@@ -594,10 +594,10 @@ review_report <- function(file) {
 
 #' Tables of a keyword review report
 #'
-#' `as.data.frame()` on a [review_report()] result gives the decisions on the
+#' `as.data.frame()` on a [review_read()] result gives the decisions on the
 #' pairs of the checked sheet, or the table of replacements they make.
 #'
-#' @param x A [review_report()] result.
+#' @param x A [review_read()] result.
 #' @param row.names,optional Not used; present for the generic.
 #' @param what `"decisions"` (the default) or `"replace"`.
 #' @param ... Not used.
@@ -608,25 +608,25 @@ review_report <- function(file) {
 #'   answers are not at hand) and `blind` (`TRUE` for a blind pair). With
 #'   `what = "replace"`, one row per keyword of an accepted pair that is not
 #'   already its `name`: `OLD` (the keyword) and `NEW` (the name), the table
-#'   [clean_keywords()] applies through `replace`. Raises an error from
+#'   [keyword_clean()] applies through `replace`. Raises an error from
 #'   [match.arg()] for another `what`.
 #' @examples
-#' papers <- as_tidy(data.frame(
+#' papers <- data_tidy(data.frame(
 #'   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
 #'   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
 #'                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
 #'   year = 2021:2023
 #' ))
-#' merges <- suggest_merges(papers, meaning = FALSE)
+#' merges <- review_suggest(papers, meaning = FALSE)
 #' sheet <- tempfile(fileext = ".csv")
-#' review_sheet(merges, sheet)
+#' review_write(merges, sheet)
 #' pairs <- utils::read.csv(sheet)
 #' answered <- transform(pairs, decision_2 = c("accept", "reject", "accept"))
 #' utils::write.csv(answered, sheet, row.names = FALSE, na = "")
-#' report <- review_report(sheet)
+#' report <- review_read(sheet)
 #' as.data.frame(report)
 #' as.data.frame(report, what = "replace")
-#' @seealso [review_report()]
+#' @seealso [review_read()]
 #' @export
 as.data.frame.saqr_review <- function(x, row.names = NULL, optional = FALSE,
                                       what = c("decisions", "replace"), ...) {
@@ -642,12 +642,12 @@ as.data.frame.saqr_review <- function(x, row.names = NULL, optional = FALSE,
 
 #' Count the decisions of a keyword review
 #'
-#' `summary()` on a [review_report()] result counts the final decisions, and
+#' `summary()` on a [review_read()] result counts the final decisions, and
 #' how often the AI agreed with the person, on the blind pairs and on all
-#' pairs. [review_report()] gives the formula of the agreement and its
+#' pairs. [review_read()] gives the formula of the agreement and its
 #' interval.
 #'
-#' @param object A [review_report()] result.
+#' @param object A [review_read()] result.
 #' @param ... Not used.
 #' @return A `data.frame` with two rows, `pairs` = `"blind"` (the pairs shown
 #'   without the AI's answer: the unbiased measure of the AI) and `"all"`, and
@@ -658,21 +658,21 @@ as.data.frame.saqr_review <- function(x, row.names = NULL, optional = FALSE,
 #'   `ci_high` (its 95% Wilson interval). `agreement` and its interval are
 #'   `NA` when no pair counts.
 #' @examples
-#' papers <- as_tidy(data.frame(
+#' papers <- data_tidy(data.frame(
 #'   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
 #'   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
 #'                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
 #'   year = 2021:2023
 #' ))
-#' merges <- suggest_merges(papers, meaning = FALSE)
+#' merges <- review_suggest(papers, meaning = FALSE)
 #' sheet <- tempfile(fileext = ".csv")
-#' review_sheet(merges, sheet)
+#' review_write(merges, sheet)
 #' pairs <- utils::read.csv(sheet)
 #' answered <- transform(pairs, decision_2 = c("accept", "reject", "check"))
 #' utils::write.csv(answered, sheet, row.names = FALSE, na = "")
-#' report <- review_report(sheet)
+#' report <- review_read(sheet)
 #' summary(report)
-#' @seealso [review_report()]
+#' @seealso [review_read()]
 #' @export
 summary.saqr_review <- function(object, ...) {
   review <- object$review
@@ -700,20 +700,20 @@ summary.saqr_review <- function(object, ...) {
 #' person overruled the AI, and, for the blind pairs, how often the AI agreed
 #' with the person, with the 95% Wilson interval.
 #'
-#' @param x A [review_report()] result.
+#' @param x A [review_read()] result.
 #' @param ... Not used.
 #' @return `x`, invisibly.
 #' @examples
-#' papers <- as_tidy(data.frame(
+#' papers <- data_tidy(data.frame(
 #'   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
 #'   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
 #'                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
 #'   year = 2021:2023
 #' ))
-#' merges <- suggest_merges(papers, meaning = FALSE)
+#' merges <- review_suggest(papers, meaning = FALSE)
 #' sheet <- tempfile(fileext = ".csv")
-#' review_sheet(merges, sheet)
-#' report <- review_report(sheet)
+#' review_write(merges, sheet)
+#' report <- review_read(sheet)
 #' print(report)
 #' @seealso [summary.saqr_review()] for the counts as a table.
 #' @export
@@ -931,7 +931,7 @@ print.saqr_review <- function(x, ...) {
   if (is.null(skip)) return(character())
   if (!is.character(skip)) .bad_input("`skip` must be paths to earlier review sheets")
   unlist(lapply(skip, \(f) {
-    review <- review_report(f)$review
+    review <- review_read(f)$review
     decided <- review[review$final != "check", ]
     .kr_pair_key(decided$keyword, decided$variant)
   }))
@@ -1018,14 +1018,14 @@ print.saqr_review <- function(x, ...) {
 
 # Where a request goes and with what: the model, the address, the key, the kind
 # of API and the further settings, from the arguments and from the provider
-# set_key() holds. One reading for every function that asks a model.
+# key_set() holds. One reading for every function that asks a model.
 .ai_route <- function(model = NULL, key = NULL, url = NULL, provider = NULL) {
-  # A provider set up with set_key() brings its server, its model and its further settings.
+  # A provider set up with key_set() brings its server, its model and its further settings.
   settings <- if (!is.null(provider)) .key_settings(.key_provider(provider)) else list()
   model <- model %||% settings$model
   url <- url %||% settings$url
   if (is.null(model) || !is.character(model) || length(model) != 1L || !nzchar(model)) {
-    .bad_input("give the model's name, e.g. model = \"gpt-5-mini\", or a `provider` whose model set_key() holds")
+    .bad_input("give the model's name, e.g. model = \"gpt-5-mini\", or a `provider` whose model key_set() holds")
   }
   if (!is.null(key) && (!is.character(key) || length(key) != 1L)) .bad_input("`key` must be one string")
   if (!is.null(url) && (!is.character(url) || length(url) != 1L || !grepl("^https?://", url))) {
@@ -1040,7 +1040,7 @@ print.saqr_review <- function(x, ...) {
   api <- if (identical(service, "anthropic")) "anthropic" else "openai"
   if (identical(service, "gemini")) url <- url %||% .ai_gemini_url
   url <- .ai_endpoint(url, api)
-  # The key of the service the request goes to, found as get_key() finds it;
+  # The key of the service the request goes to, found as key_get() finds it;
   # a server on this computer is sent none.
   on_this_computer <- is.null(.key_provider_of(url))
   key <- .key_for(if (on_this_computer) NULL else if (!is.null(provider)) .key_provider(provider) else .key_provider_of(url), key)
@@ -1102,7 +1102,7 @@ print.saqr_review <- function(x, ...) {
 
 # One chat request at temperature 0; returns the reply text. A model that
 # refuses a temperature setting is asked again without one. Other httr2
-# errors (HTTP status, connection) propagate to ask_ai(), which stops the run
+# errors (HTTP status, connection) propagate to review_ai(), which stops the run
 # and keeps what was answered.
 .ai_ask <- function(system_prompt, user_prompt, model, url, key, api, n_pairs, extras = list()) {
   req <- httr2::request(url) |>
@@ -1153,7 +1153,7 @@ print.saqr_review <- function(x, ...) {
   json <- regmatches(text, regexpr("(?s)\\[.*\\]", text, perl = TRUE))
   if (length(json) == 0L) return(out)
   # An unreadable reply is an expected model failure: every pair of the batch
-  # stays "failed", which ask_ai() reports and retries.
+  # stays "failed", which review_ai() reports and retries.
   parsed <- tryCatch(jsonlite::fromJSON(json, simplifyVector = TRUE), error = \(e) NULL)
   if (!is.data.frame(parsed) || !all(c("id", "verdict") %in% names(parsed))) return(out)
   verdict <- tolower(trimws(as.character(parsed$verdict)))
@@ -1234,7 +1234,7 @@ print.saqr_review <- function(x, ...) {
   table
 }
 
-# Used by keywords_clean(replace = ): an ask_ai() result or a review sheet
+# Used by keywords_clean(replace = ): an review_ai() result or a review sheet
 # becomes its OLD/NEW table.
 .kr_review_as_table <- function(table) {
   if (inherits(table, "saqr_proposals")) {
@@ -1243,7 +1243,7 @@ print.saqr_review <- function(x, ...) {
     review <- .kr_check_review(data.frame(pair = pairs$pair, decision = pairs$decision,
                                           name = ifelse(named, pairs$ai_name, pairs$keyword),
                                           keyword = pairs$keyword, variant = pairs$variant,
-                                          stringsAsFactors = FALSE), "the ask_ai() result")
+                                          stringsAsFactors = FALSE), "the review_ai() result")
   } else if (inherits(table, "saqr_review")) {
     review <- table$review
   } else if (is.data.frame(table) && all(c("decision", "keyword", "variant", "name") %in% names(table))) {
@@ -1278,9 +1278,9 @@ print.saqr_review <- function(x, ...) {
 
 #' Suggest pairs of keywords that may name one concept
 #'
-#' `suggest_merges()` finds pairs of keywords that may name the same concept,
-#' so that a language model ([ask_ai()]) and a person ([review_sheet()]) can
-#' judge them. Nothing is merged here. Use it on data that [clean_keywords()]
+#' `review_suggest()` finds pairs of keywords that may name the same concept,
+#' so that a language model ([review_ai()]) and a person ([review_write()]) can
+#' judge them. Nothing is merged here. Use it on data that [keyword_clean()]
 #' has already cleaned, so that the forms it merges are not proposed again.
 #'
 #' A pair is suggested when the two keywords differ by
@@ -1312,34 +1312,34 @@ print.saqr_review <- function(x, ...) {
 #' (`ONTOLOGY` and `ONCOLOGY`, 0.26) sink to the bottom. The embeddings
 #' cannot read acronyms, so acronym pairs score low whether right or wrong,
 #' and they barely see word order (`TEXT TO SPEECH` and `SPEECH TO TEXT`,
-#' 0.97). The cosine orders the pairs; [ask_ai()] and the person decide them.
+#' 0.97). The cosine orders the pairs; [review_ai()] and the person decide them.
 #' Without `meaning`, the pairs touching most papers come first.
 #'
-#' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
-#'   data frame, one row per paper, usually the result of [clean_keywords()].
+#' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
+#'   data frame, one row per paper, usually the result of [keyword_clean()].
 #'   Its titles, when it has them, give the example titles.
 #' @param columns The keyword columns, each read on its own. Default `"DE"`,
 #'   the bibliometrix tag of the tidy column `keywords`; tidy names are read
 #'   too.
-#' @param skip Paths of review sheets from earlier rounds ([review_sheet()]
+#' @param skip Paths of review sheets from earlier rounds ([review_write()]
 #'   files): the pairs decided there (`accept` or `reject`) are not suggested
 #'   again. Default `NULL`.
 #' @param meaning `TRUE` (the default) compares meanings with Sentence-BERT:
 #'   it adds the `meaning` pairs and the `cosine` that orders all pairs. It
 #'   needs the sbert package and its model, downloaded once. `FALSE` leaves
 #'   `cosine` empty.
-#' @param include What already counts as one keyword, as in [clean_keywords()]:
+#' @param include What already counts as one keyword, as in [keyword_clean()]:
 #'   forms that are one are not proposed as a pair. Default `"conservative"`.
 #'
 #' @return A `saqr_proposals` object: the pairs, with room for the AI's
 #'   answers. Print it for an overview. `as.data.frame(x)` gives one row per
 #'   pair, in the order above: `pair` (its number), `keyword` (the suggested
-#'   name), `variant`, `decision` (`check` until [ask_ai()] fills it),
+#'   name), `variant`, `decision` (`check` until [review_ai()] fills it),
 #'   `found_by` (`spelling`, `word order`, `word ending`, `acronym`,
 #'   `meaning`, or several joined by `" + "`), `keyword_papers`,
 #'   `variant_papers`, `cosine` (-1 to 1, `NA` without `meaning`), and the
 #'   AI's `ai_verdict`, `ai_name`, `ai_confidence` and `ai_reason` (`NA`
-#'   until [ask_ai()]). `as.data.frame(x, what = "evidence")` gives, per
+#'   until [review_ai()]). `as.data.frame(x, what = "evidence")` gives, per
 #'   `pair`: `column`, `together` (the papers that list both: a hint that the
 #'   two differ), `shared_keywords` (the share of the other keywords of the
 #'   two that they have in common, `NA` when they have none), `similarity`
@@ -1351,8 +1351,8 @@ print.saqr_review <- function(x, ...) {
 #'   Raises `scientometrics_bad_input` when `data` is not a data frame, when
 #'   a column of `columns` is not in it or holds no text, for a `meaning`
 #'   that is not `TRUE` or `FALSE`, for an `include` outside the kinds of
-#'   [clean_keywords()], for a `skip` that is not paths, and for a `skip`
-#'   sheet [review_report()] refuses; `scientometrics_missing_package` when
+#'   [keyword_clean()], for a `skip` that is not paths, and for a `skip`
+#'   sheet [review_read()] refuses; `scientometrics_missing_package` when
 #'   `meaning = TRUE` and sbert is not installed.
 #'
 #' @references
@@ -1364,21 +1364,21 @@ print.saqr_review <- function(x, ...) {
 #' \doi{10.18653/v1/D19-1410}
 #'
 #' @examples
-#' papers <- as_tidy(data.frame(
+#' papers <- data_tidy(data.frame(
 #'   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
 #'   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
 #'                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
 #'   year = 2021:2023
 #' ))
-#' merges <- suggest_merges(papers, meaning = FALSE)
+#' merges <- review_suggest(papers, meaning = FALSE)
 #' # By spelling, word order, word ending and acronym; `meaning = TRUE` adds
 #' # the sbert model, once downloaded.
 #' merges
 #' as.data.frame(merges)
 #' as.data.frame(merges, what = "evidence")
 #' summary(merges)
-#' @seealso [ask_ai()] to have a language model judge the pairs;
-#'   [review_sheet()] and [review_report()] for a person to check them;
-#'   [clean_keywords()] to apply them.
+#' @seealso [review_ai()] to have a language model judge the pairs;
+#'   [review_write()] and [review_read()] for a person to check them;
+#'   [keyword_clean()] to apply them.
 #' @export
-suggest_merges <- .bb_tidy_verb(.suggest_merges)
+review_suggest <- .bb_tidy_verb(.suggest_merges)

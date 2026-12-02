@@ -1,4 +1,4 @@
-# analyse_networks(): one verb that builds a bibliometric network with bibnets, any kind of node and any kind of
+# networks(): one verb that builds a bibliometric network with bibnets, any kind of node and any kind of
 # link bibnets has, and describes it: how it was built, the network as a whole, each node, its communities and,
 # when asked, the same network period by period.
 
@@ -127,7 +127,7 @@
     handed <- .ct_bibnets_data(data, "references", by, sep, TRUE, NULL, "analyse_networks")
     matched <- handed$papers
     matched$PY <- matched$year
-    note <- "each reference was matched to the paper of the data it cites, as match_references() does"
+    note <- "each reference was matched to the paper of the data it cites, as reference_match() does"
     data <- matched
   }
   list(data = data, note = note, label = label)
@@ -188,7 +188,7 @@
 
 # A multipartite network: one layer per kind of node, in the order given, and a link between two entries of
 # neighbouring layers for every paper that holds both. `top_n` entries of each layer are kept, the most frequent
-# (one number for all layers, or one per layer). The counts are those of cooccurrence().
+# (one number for all layers, or one per layer). The counts are those of keyword_cooccurrence().
 .an_multipartite <- function(data, layers, top_n, measures, sep, span, remove) {
   known <- .ff_fields
   if (anyNA(layers) || !all(layers %in% known)) {
@@ -202,8 +202,8 @@
   }
   if (!(is.null(measures) || is.character(measures))) .bad_input("`measures` must be names of centralities of cograph, or NULL")
   .bb_one_string(sep, "sep")
-  .bb_needs_package("bibnets", "analyse_networks()")
-  .bb_needs_package("cograph", "analyse_networks()")
+  .bb_needs_package("bibnets", "networks()")
+  .bb_needs_package("cograph", "networks()")
   kept <- rep_len(top_n, length(layers))
   remove <- .bb_remove_list(remove)
   data <- .bb_span(.bb_check(data), span)
@@ -224,7 +224,7 @@
   }, layers, read, kept)
   steps <- seq_len(length(layers) - 1L)
   flows <- lapply(steps, \(i) {
-    pairs <- as.data.frame(cooccurrence(data, what = read[[i]]$what, by = read[[i + 1L]]$what, n = kept[i],
+    pairs <- as.data.frame(.cooccurrence(data, what = read[[i]]$what, by = read[[i + 1L]]$what, n = kept[i],
                                         column = read[[i]]$column, by_column = read[[i + 1L]]$column, sep = sep,
                                         remove = quiet, by_n = kept[i + 1L]))
     data.frame(from_layer = rep(layers[i], nrow(pairs)), from = pairs$name, to_layer = rep(layers[i + 1L], nrow(pairs)),
@@ -289,7 +289,7 @@
 #' Build a bibliometric network of authors, keywords, sources, references or papers
 #'
 #' @description
-#' `analyse_networks()` builds one network from the papers with the bibnets
+#' `networks()` builds one network from the papers with the bibnets
 #' package and describes it: how it was built, the network as a whole and
 #' each of its nodes. `network` chooses the nodes and `type` the link between
 #' them, so that one call answers who writes with whom, which keywords are
@@ -299,8 +299,8 @@
 #' network period by period.
 #'
 #' The result is a `cograph_network`: every function of cograph takes it, and
-#' [plot_network()] draws it, with its communities when asked
-#' (`plot_network(x, communities = TRUE)`).
+#' [figure_network()] draws it, with its communities when asked
+#' (`figure_network(x, communities = TRUE)`).
 #'
 #' @details
 #' **Building.** bibnets builds the network, with its own arguments under
@@ -309,7 +309,7 @@
 #' (every paper counts 1, no normalisation), except one: the network holds
 #' the 50 entries on most papers (`top_n`), where bibnets keeps all; `top_n =
 #' Inf` or `"all"` keeps all. Every decision is kept in the result, in words:
-#' `get_results(x, "construction")`.
+#' `result_get(x, "construction")`.
 #'
 #' **The links by kind of node** (`type`; the first is the default):
 #'
@@ -331,7 +331,7 @@
 #' sources of the references, both read from the text of each reference, and
 #' the construction says in how many they could be read. Citation links a
 #' paper to each paper of the data it cites, with a direction, after each
-#' reference is matched to its paper as [match_references()] does
+#' reference is matched to its paper as [reference_match()] does
 #' (`match_by`); a paper citing itself is left out. Equivalence is the cosine
 #' of the profiles of two entries, as bibnets defines it; `counting` and
 #' `similarity` do not apply to it.
@@ -382,7 +382,7 @@
 #' an eigenvector centrality of 1 to the papers that cite no paper of the
 #' data and 0 to the others, and warns.
 #'
-#' @inheritParams frequencies
+#' @inheritParams keyword_descriptives
 #' @param network The nodes: `"authors"` (default), `"keywords"`,
 #'   `"keywords_plus"`, `"countries"`, `"institutions"`, `"sources"`,
 #'   `"references"` or `"documents"` (the papers themselves).
@@ -422,7 +422,7 @@
 #'   such as `"closeness"` or `"pagerank"`. `NULL`: none, and the result has
 #'   no table `"measures"`. On thousands of nodes betweenness takes minutes;
 #'   `top_n` keeps a network small.
-#' @param plot Draw the network as well, with [plot_network()]? Default
+#' @param plot Draw the network as well, with [figure_network()]? Default
 #'   `FALSE`.
 #' @param window The years of a period, to build one network per period.
 #'   Default `NULL`: one network of all the papers.
@@ -432,7 +432,7 @@
 #'   (default), `"sliding"` or `"cumulative"`.
 #' @param match_by How a reference is matched to the paper it cites, for
 #'   `type = "citation"`: `"doi"`, `"title"` or both (default), as `by` in
-#'   [match_references()].
+#'   [reference_match()].
 #' @param column The column that holds the nodes. Default `NULL`: the column
 #'   of `network` (`AU`, `DE`, `ID`, `AU_CO`, `AU_UN`, `SO`, or `CR` for
 #'   references and documents).
@@ -442,25 +442,25 @@
 #'
 #' @return A `scientometrics_network`, which is also a `cograph_network` as
 #'   [bibnets::to_cograph()] makes it from the links bibnets built; a
-#'   citation network has directed links. [get_results()] gives its tables
+#'   citation network has directed links. [result_get()] gives its tables
 #'   by name, each a data frame:
-#'   * `get_results(x, "measures")`: one row per node, by the first
+#'   * `result_get(x, "measures")`: one row per node, by the first
 #'     centrality, highest first (ties by name): `node`, `paper` (for
 #'     documents, the short reference of the paper) and
 #'     one column per centrality asked for in `measures`, as
 #'     [cograph::centrality()] names it (`degree_all`, `strength_all`,
 #'     `eigenvector`, `betweenness`).
-#'   * `get_results(x, "nodes")`: one row per node: `node` and, for
+#'   * `result_get(x, "nodes")`: one row per node: `node` and, for
 #'     documents, `paper`.
-#'   * `get_results(x, "edges")`: one row per link: `from`, `to`, `weight`
+#'   * `result_get(x, "edges")`: one row per link: `from`, `to`, `weight`
 #'     (after `counting` and `similarity`) and `count` (the papers or shared
 #'     references behind it).
-#'   * `get_results(x, "properties")`: one row for the whole network, as
+#'   * `result_get(x, "properties")`: one row for the whole network, as
 #'     [cograph::network_summary()] gives it: `node_count`, `edge_count`,
 #'     `density`, `component_count`, `diameter`, `mean_distance`, the
 #'     centralisations, `transitivity`, `reciprocity` and
 #'     `assortativity_degree`, among others.
-#'   * `get_results(x, "construction")`: one row per decision that built
+#'   * `result_get(x, "construction")`: one row per decision that built
 #'     the network: `step`, `setting` (the argument and its value) and
 #'     `meaning` (what it does, in words).
 #'
@@ -535,27 +535,27 @@
 #'   PY = 2018:2023
 #' )
 #' if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("cograph", quietly = TRUE)) {
-#'   authors <- analyse_networks(papers, network = "authors")
+#'   authors <- networks(papers, network = "authors")
 #'   authors
-#'   get_results(authors, "measures")
-#'   get_results(authors, "edges")
-#'   get_results(authors, "properties")
-#'   get_results(authors, "construction")
-#'   plot_network(authors, communities = TRUE)
+#'   result_get(authors, "measures")
+#'   result_get(authors, "edges")
+#'   result_get(authors, "properties")
+#'   result_get(authors, "construction")
+#'   figure_network(authors, communities = TRUE)
 #'   # Each paper adds 1 in all: 1/3 to each link of the paper of three authors.
-#'   shared <- analyse_networks(papers, network = "authors", counting = "paper")
-#'   get_results(shared, "edges")
-#'   keywords <- analyse_networks(papers, network = "keywords", similarity = "association")
-#'   get_results(keywords, "edges")
-#'   analyse_networks(papers, network = "authors", by = "keywords")
-#'   analyse_networks(papers, network = "authors", window = 3)
+#'   shared <- networks(papers, network = "authors", counting = "paper")
+#'   result_get(shared, "edges")
+#'   keywords <- networks(papers, network = "keywords", similarity = "association")
+#'   result_get(keywords, "edges")
+#'   networks(papers, network = "authors", by = "keywords")
+#'   networks(papers, network = "authors", window = 3)
 #' }
-#' @seealso [plot_network()] to draw the network, [network_of()] for the links
-#'   alone, [thematic_map()] for the themes of a keyword network;
+#' @seealso [figure_network()] to draw the network, [network_of()] for the links
+#'   alone, [theme_map()] for the themes of a keyword network;
 #'   [bibnets::to_cograph()], [cograph::centrality()],
 #'   [cograph::communities()], [cograph::network_summary()].
 #' @export
-analyse_networks <- function(data,
+networks <- function(data,
                              network = c("authors", "keywords", "keywords_plus", "countries", "institutions", "sources",
                                          "references", "documents"),
                              type = NULL, counting = "full", similarity = "none", threshold = 0, min_occur = 1L,
@@ -569,7 +569,7 @@ analyse_networks <- function(data,
     made <- .an_multipartite(data, network, if (missing(top_n)) 15 else top_n,
                              if (missing(measures)) c("degree", "strength") else measures, sep, span, remove)
     if (!(isTRUE(plot) || isFALSE(plot))) .bad_input("`plot` must be TRUE or FALSE")
-    if (plot) print(plot_alluvial(made))
+    if (plot) print(figure_alluvial(made))
     return(made)
   }
   what <- match.arg(network)
@@ -618,8 +618,8 @@ analyse_networks <- function(data,
   }
   remove <- .bb_remove_list(remove)
   data <- .bb_check(data)
-  .bb_needs_package("bibnets", "analyse_networks()")
-  .bb_needs_package("cograph", "analyse_networks()")
+  .bb_needs_package("bibnets", "networks()")
+  .bb_needs_package("cograph", "networks()")
   data <- .bb_span(data, span)
   column <- column %||% .an_columns[[what]]
   .bb_needs(data, column)
@@ -653,7 +653,7 @@ analyse_networks <- function(data,
     made$meta$construction <- .an_construction(papers, what, type, column, grammar, attention, reduce, reduced$kept,
                                                prepared$note, built, by, by_column, place_unused)
     # How cograph draws it unless told otherwise (cograph's `meta$splot` contract): an argument given to
-    # cograph::splot() or plot_network() comes before these, and these before cograph's own defaults.
+    # cograph::splot() or figure_network() comes before these, and these before cograph's own defaults.
     made$meta$splot <- list(renderer = "network", defaults = .an_style(made, reduced$links, directed))
     # What cograph measures: the network as a whole, and each node.
     made$meta$properties <- cograph::network_summary(made)
@@ -675,7 +675,7 @@ analyse_networks <- function(data,
   build <- .an_builder(what, type, column, grammar, attention, NULL, list(...), by_column)
   if (is.null(window)) {
     made <- as_network(build(prepared$data), data)
-    if (plot) plot_network(made)
+    if (plot) figure_network(made)
     return(made)
   }
   # One network per period, built by bibnets::temporal_network() with the same arguments.
@@ -768,7 +768,7 @@ analyse_networks <- function(data,
   table
 }
 
-# The tables of a network, by name, each a data frame: get_results(x, "measures") and the others.
+# The tables of a network, by name, each a data frame: result_get(x, "measures") and the others.
 .an_tables <- function(x) {
   about <- cograph::get_meta(x)
   measured <- .an_nodes(x)
@@ -785,29 +785,29 @@ analyse_networks <- function(data,
 
 #' Print how a network was built and its leading nodes
 #'
-#' `print()` on a network built by [analyse_networks()] writes its title
+#' `print()` on a network built by [networks()] writes its title
 #' (the nodes, the link and their numbers), each decision that built it, in
 #' words, and the `n` nodes ranked first by the first centrality computed.
-#' The tables themselves, each a data frame, are given by [get_results()]:
+#' The tables themselves, each a data frame, are given by [result_get()]:
 #' `"measures"`, `"nodes"`, `"edges"`, `"properties"` and `"construction"`.
 #'
-#' @param x A network built by [analyse_networks()].
+#' @param x A network built by [networks()].
 #' @param n How many nodes are listed. Default 10.
 #' @param ... Unused.
 #'
 #' @return `x`, invisibly, unchanged. Called for what it writes to the
 #'   console.
 #'
-#' @seealso [analyse_networks()], [get_results()], [plot_network()]
+#' @seealso [networks()], [result_get()], [figure_network()]
 #' @examples
 #' papers <- data.frame(
 #'   AU = c("SAQR M;LOPEZ-PERNAS S", "SAQR M;TEDRE M", "LOPEZ-PERNAS S;TEDRE M;SAQR M"),
 #'   PY = 2021:2023
 #' )
 #' if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("cograph", quietly = TRUE)) {
-#'   authors <- analyse_networks(papers, network = "authors")
+#'   authors <- networks(papers, network = "authors")
 #'   print(authors, n = 2)
-#'   get_results(authors, "measures")
+#'   result_get(authors, "measures")
 #' }
 #' @export
 print.scientometrics_network <- function(x, n = 10, ...) {
@@ -818,6 +818,6 @@ print.scientometrics_network <- function(x, n = 10, ...) {
   nodes <- utils::head(.an_nodes(x), n)
   cat(sprintf("\nThe %d nodes with most links:\n", nrow(nodes)))
   print(nodes, row.names = FALSE, digits = 3)
-  cat("\nTables: get_results(x, \"measures\"), \"nodes\", \"edges\", \"properties\", \"construction\"\n")
+  cat("\nTables: result_get(x, \"measures\"), \"nodes\", \"edges\", \"properties\", \"construction\"\n")
   invisible(x)
 }

@@ -28,10 +28,10 @@
 #' of bibnets, under the same names, with the same defaults and the same
 #' meaning; nothing is added to them and nothing is chosen for them. The
 #' data is first cut to `span` and, with `remove`, the values to leave out
-#' are taken from the column the network is built from. [plot_network()]
-#' and [plot_map()] take the same arguments.
+#' are taken from the column the network is built from. [figure_network()]
+#' and [figure_map()] take the same arguments.
 #'
-#' @inheritParams frequencies
+#' @inheritParams keyword_descriptives
 #' @param what The nodes: `"authors"` (default), `"keywords"`,
 #'   `"keywords_plus"`, `"countries"`, `"institutions"`, `"sources"` or
 #'   `"references"`. Each goes to its bibnets function:
@@ -79,8 +79,8 @@
 #'                         similarity = "jaccard")
 #'   print(jaccard)
 #' }
-#' @seealso [plot_network()] and [plot_map()] to draw the network,
-#'   [cooccurrence()] for the links between two different fields,
+#' @seealso [figure_network()] and [figure_map()] to draw the network,
+#'   [keyword_cooccurrence()] for the links between two different fields,
 #'   [bibnets::author_network()].
 #' @export
 network_of <- function(data,
@@ -116,14 +116,14 @@ network_of <- function(data,
 #' Count the papers that share an entry of one field and an entry of another
 #'
 #' @description
-#' `cooccurrence()` counts, for each pair of an entry of one field and an
+#' `keyword_cooccurrence()` counts, for each pair of an entry of one field and an
 #' entry of another, the papers that carry both: which keywords each country
 #' writes about, which sources each keyword is published in. It answers how
 #' two fields are tied together, and which pairs occur more often than the
 #' totals of the two entries lead one to expect.
 #'
-#' The `n` most frequent entries of `what` and the `by_n` most frequent of
-#' `by` are followed, ranked as [frequencies()] ranks them; a paper counts
+#' The `n` most frequent entries of the field and the `by_n` most frequent of
+#' `by` are followed, ranked as [keyword_descriptives()] ranks them; a paper counts
 #' once for a pair. Over the table of the pairs followed, with \eqn{n_{ij}}
 #' the papers of a pair, \eqn{n_{i+}} and \eqn{n_{+j}} the sums of its row
 #' and its column and \eqn{n_{++}} the sum of the table, `expected` is
@@ -132,15 +132,15 @@ network_of <- function(data,
 #' table and is not a test: a paper with several entries is in several
 #' cells.
 #'
-#' @inheritParams frequencies
-#' @param what,by The two fields, each one of the fields of [frequencies()]
-#'   (`"sources"`, `"authors"`, `"keywords"`, `"countries"` and the others).
-#'   Default `"keywords"` by `"countries"`. They must differ unless
-#'   `column` and `by_column` differ.
-#' @param n How many of the most frequent entries of `what` to follow: one
+#' @inheritParams keyword_descriptives
+#' @param by The field to cross the entries with: `"countries"`,
+#'   `"keywords"`, `"authors"`, `"sources"`, `"institutions"`,
+#'   `"keywords_plus"` or `"document_types"`; not the field of the function
+#'   itself.
+#' @param n How many of the most frequent entries of the field to follow: one
 #'   whole number. Default 15.
 #' @param column,by_column A column to read in place of the field's own, for
-#'   `what` and for `by`. Default `NULL`: the field's own column.
+#'   the field and for `by`. Default `NULL`: the field's own column.
 #'
 #' @param remove Values left out of the count: the search terms of the study
 #'   (`learning analytics` in a study of learning analytics) or words too
@@ -151,7 +151,7 @@ network_of <- function(data,
 #'   nothing.
 #' @param by_n How many of the most frequent entries of `by` to follow: one
 #'   whole number. Default: `n`.
-#' @return A `scientometrics_result`. `get_results(x, "cooccurrence")` has
+#' @return A `scientometrics_result`. `result_get(x, "cooccurrence")` has
 #'   one row per pair of followed entries that share at least one paper,
 #'   most papers first (then `name`, then `by`): `name` (the entry of
 #'   `what`), `by` (the entry of `by`), `papers` (papers with both),
@@ -174,12 +174,13 @@ network_of <- function(data,
 #'   SR = c("A, 2020", "B, 2021", "C, 2021")
 #' )
 #' # MOOCS is in two Finnish papers; LEARNING ANALYTICS in one Finnish and one Spanish.
-#' cooccurrence(papers, what = "keywords", by = "countries")
-#' cooccurrence(papers, what = "keywords", by = "countries", n = 1)
-#' @seealso [frequencies()] for each field alone, [network_of()] for the
+#' keyword_cooccurrence(papers, by = "countries")
+#' keyword_cooccurrence(papers, by = "countries", n = 1)
+#' @seealso [keyword_descriptives()] for each field alone, [network_of()] for the
 #'   links within one field.
-#' @export
-cooccurrence <- function(data, what = "keywords", by = "countries", n = 15, column = NULL, by_column = NULL,
+#' @name keyword_cooccurrence
+#' @usage NULL
+.cooccurrence <- function(data, what = "keywords", by = "countries", n = 15, column = NULL, by_column = NULL,
                          sep = ";", span = NULL, remove = NULL, by_n = n) {
   remove <- .bb_remove_list(remove)
   fields <- names(.bb_fields)
@@ -405,7 +406,7 @@ cooccurrence <- function(data, what = "keywords", by = "countries", n = 15, colu
 #' Format the main table of a result for a manuscript
 #'
 #' @description
-#' `export_table()` turns the main table of a result of a describing verb
+#' `result_format()` turns the main table of a result of a describing verb
 #' into a formatted table, as a 'gt' table or as LaTeX to paste into a
 #' manuscript. It answers how to put a result into a paper without
 #' formatting it by hand.
@@ -440,25 +441,25 @@ cooccurrence <- function(data, what = "keywords", by = "countries", n = 15, colu
 #'   SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B"),
 #'   PY = c(2020, 2020, 2021)
 #' )
-#' top <- frequencies(papers, what = "sources")
+#' top <- source_descriptives(papers)
 #' if (requireNamespace("gt", quietly = TRUE)) {
-#'   table <- export_table(top)
+#'   table <- result_format(top)
 #'   print(table)
 #' }
 #' if (requireNamespace("gt", quietly = TRUE)) {
-#'   latex <- export_table(top, format = "latex", title = TRUE)
+#'   latex <- result_format(top, format = "latex", title = TRUE)
 #'   cat(latex)
 #' }
-#' @seealso [save_figures()] for the figures, [frequencies()] and the other
+#' @seealso [figure_save()] for the figures, [keyword_descriptives()] and the other
 #'   describing verbs for the results.
 #' @export
-export_table <- function(x, n = NULL, format = c("gt", "latex"), case = c("title", "asis"), title = FALSE) {
+result_format <- function(x, n = NULL, format = c("gt", "latex"), case = c("title", "asis"), title = FALSE) {
   format <- match.arg(format)
   case <- match.arg(case)
   if (!inherits(x, "scientometrics_result")) .bad_input("`x` must be the result of a describing verb")
   if (!is.null(n)) .bb_whole(n, "n")
   if (!isTRUE(title) && !isFALSE(title)) .bad_input("`title` must be TRUE or FALSE")
-  .bb_needs_package("gt", "export_table()")
+  .bb_needs_package("gt", "result_format()")
   table <- as.data.frame(x)
   if (!is.null(n)) table <- utils::head(table, n)
   text <- names(table)[vapply(table, is.character, logical(1))]

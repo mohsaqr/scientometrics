@@ -45,7 +45,7 @@ h-index of authors and sources, and the concentration of the corpus compared acr
 The data are the learning analytics literature exported from Scopus: 9,766 papers published from
 2010 to 2025, with duplicates removed. The analysis uses the authors, the source, the year, the
 document type, the author keywords, the citation counts recorded by Scopus and the addresses of the
-authors. `extract_countries()` reads the country of each author and of the corresponding author from
+authors. `country_extract()` reads the country of each author and of the corresponding author from
 the addresses. Authors are identified by name as recorded; names were not disambiguated, and
 spellings of one keyword were not merged.
 
@@ -55,7 +55,7 @@ library(scientometrics)
 
 ```{r data, message = TRUE}
 la <- readRDS("../../tmp/functions/data/lak.rds")
-la <- extract_countries(la)
+la <- country_extract(la)
 ```
 
 A country was read for 35,611 of 35,865 authorships, in 9,707 of the 9,766 papers. The country of
@@ -70,7 +70,7 @@ references, and the completeness of each field. Ages and citations per year are 
 that the description does not change with the year it is computed in.
 
 ```{r describe}
-corpus <- describe(la, current_year = 2026)
+corpus <- field_descriptives(la, current_year = 2026)
 corpus
 ```
 
@@ -89,7 +89,7 @@ appearances as in bibliometrix (Aria & Cuccurullo, 2017). The search term of the
 analytics, is left out, since every paper on the topic would carry it.
 
 ```{r frequencies}
-keywords <- frequencies(la, what = "keywords", n = 10, remove = "learning analytics")
+keywords <- keyword_descriptives(la, n = 10, remove = "learning analytics")
 keywords
 ```
 
@@ -125,7 +125,7 @@ least squares. As in bibliometrix, $k$ is the mean of the two ratios between con
 the fitted line is compared with the observed curve by a two-sample Kolmogorov-Smirnov test.
 
 ```{r bradford}
-bradford <- fit_bradford(la)
+bradford <- source_bradford(la)
 bradford
 ```
 
@@ -156,7 +156,7 @@ stand the Herfindahl-Hirschman index $\sum_i (x_i / T)^2$, its inverse as an eff
 entries, the shares of the top entries, and the fewest entries that hold half of the papers.
 
 ```{r concentration}
-uneven <- concentration(la, what = "sources")
+uneven <- source_concentration(la)
 uneven
 ```
 
@@ -185,7 +185,7 @@ papers of every author (Clauset et al., 2009). The observed shares are compared 
 = 2$ and of the fitted $\beta$ by Kolmogorov-Smirnov tests.
 
 ```{r lotka}
-lotka <- fit_lotka(la)
+lotka <- authorship_lotka(la)
 lotka
 ```
 
@@ -222,7 +222,7 @@ with $r$ in percent a year and $T_2$ in years. Two simpler rates stand beside th
 annual growth rate between the first and the last year, and the mean of the year-to-year changes.
 
 ```{r growth}
-grown <- growth(la)
+grown <- field_growth(la)
 grown
 ```
 
@@ -241,7 +241,7 @@ The last year of an export may be incomplete and pull the rate down, so the fit 
 it.
 
 ```{r growth-drop}
-grown_without_last <- growth(la, drop_last = TRUE)
+grown_without_last <- field_growth(la, drop_last = TRUE)
 grown_without_last
 ```
 
@@ -255,7 +255,7 @@ distribution is described by the number of papers with each number of citations 
 quantiles.
 
 ```{r distribution}
-spread <- distribution(la, what = "citations")
+spread <- citation_distribution(la)
 spread
 ```
 
@@ -275,7 +275,7 @@ The papers of a country are split into single-country papers (`scp`), whose auth
 country, and multiple-country papers (`mcp`), written with authors abroad (Aria & Cuccurullo, 2017).
 
 ```{r countries}
-by_country <- countries(la, n = 10)
+by_country <- country_collaboration(la, n = 10)
 by_country
 ```
 
@@ -299,7 +299,7 @@ year, so that 1 is the average paper of its year; counts of papers of different 
 not comparable (Waltman, 2016).
 
 ```{r cited}
-most_cited <- cited(la, n = 10, current_year = 2026)
+most_cited <- citation_ranking(la, n = 10, current_year = 2026)
 most_cited
 ```
 
@@ -323,7 +323,7 @@ first paper; the fractional h-index `h_frac`, computed on citations divided by t
 (Koltun & Hafner, 2021); and the i10-index, the papers with ten citations or more.
 
 ```{r hindex-authors}
-authors_h <- hindex(la, what = "authors", n = 10, current_year = 2026)
+authors_h <- author_hindex(la, n = 10, current_year = 2026)
 authors_h
 ```
 
@@ -333,7 +333,7 @@ of this corpus only and are therefore indices within learning analytics, not of 
 h-index of the whole corpus is 158.
 
 ```{r hindex-sources}
-sources_h <- hindex(la, what = "sources", n = 10, current_year = 2026)
+sources_h <- source_hindex(la, n = 10, current_year = 2026)
 sources_h
 ```
 
@@ -345,14 +345,14 @@ first paper in the corpus dates from 2019.
 ## Concentration compared across the fields of the corpus
 
 The measures above apply to every field of the corpus. Computed together for all fields
-(`analysis()`), they set the concentration of the sources against that of the keywords and of the
+(`data_descriptives()`), they set the concentration of the sources against that of the keywords and of the
 countries.
 
 ```{r fields}
-report <- analysis(la, current_year = 2026, remove = "learning analytics")
-keywords_concentration <- concentration(report, what = "keywords")
+report <- data_descriptives(la, current_year = 2026, remove = "learning analytics")
+keywords_concentration <- keyword_concentration(report)
 keywords_concentration
-countries_concentration <- concentration(report, what = "countries")
+countries_concentration <- country_concentration(report)
 countries_concentration
 ```
 

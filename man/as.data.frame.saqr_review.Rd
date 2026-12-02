@@ -13,7 +13,7 @@
 )
 }
 \arguments{
-\item{x}{A \code{\link[=review_report]{review_report()}} result.}
+\item{x}{A \code{\link[=review_read]{review_read()}} result.}
 
 \item{row.names, optional}{Not used; present for the generic.}
 
@@ -29,30 +29,30 @@ where given, else \code{decision}), \code{name}, \code{ai_verdict} (\code{NA} wh
 answers are not at hand) and \code{blind} (\code{TRUE} for a blind pair). With
 \code{what = "replace"}, one row per keyword of an accepted pair that is not
 already its \code{name}: \code{OLD} (the keyword) and \code{NEW} (the name), the table
-\code{\link[=clean_keywords]{clean_keywords()}} applies through \code{replace}. Raises an error from
+\code{\link[=keyword_clean]{keyword_clean()}} applies through \code{replace}. Raises an error from
 \code{\link[=match.arg]{match.arg()}} for another \code{what}.
 }
 \description{
-\code{as.data.frame()} on a \code{\link[=review_report]{review_report()}} result gives the decisions on the
+\code{as.data.frame()} on a \code{\link[=review_read]{review_read()}} result gives the decisions on the
 pairs of the checked sheet, or the table of replacements they make.
 }
 \examples{
-papers <- as_tidy(data.frame(
+papers <- data_tidy(data.frame(
   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
   year = 2021:2023
 ))
-merges <- suggest_merges(papers, meaning = FALSE)
+merges <- review_suggest(papers, meaning = FALSE)
 sheet <- tempfile(fileext = ".csv")
-review_sheet(merges, sheet)
+review_write(merges, sheet)
 pairs <- utils::read.csv(sheet)
 answered <- transform(pairs, decision_2 = c("accept", "reject", "accept"))
 utils::write.csv(answered, sheet, row.names = FALSE, na = "")
-report <- review_report(sheet)
+report <- review_read(sheet)
 as.data.frame(report)
 as.data.frame(report, what = "replace")
 }
 \seealso{
-\code{\link[=review_report]{review_report()}}
+\code{\link[=review_read]{review_read()}}
 }

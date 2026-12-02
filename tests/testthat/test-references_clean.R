@@ -74,11 +74,11 @@ test_that("a first author with initials and no dots keeps the family name alone"
   expect_identical(parsed$family, c("MCLEOD", "SINGH", "MCLEOD"))
 })
 
-test_that("clean_references() brings the spellings of one work to one form", {
-  cleaned <- suppressMessages(clean_references(papers, include = "all"))
+test_that("reference_clean() brings the spellings of one work to one form", {
+  cleaned <- suppressMessages(reference_clean(papers, include = "all"))
   expect_identical(class(cleaned), "data.frame")
   expect_identical(cleaned$references_original, papers$CR)
-  long <- to_long(cleaned, what = "references")
+  long <- data_long(cleaned, what = "references")
   # The three spellings of the Gabadinho paper are one reference, cited by three papers.
   gabadinho <- unique(long$reference[grepl("GABADINHO", long$reference)])
   expect_length(gabadinho, 1L)
@@ -86,15 +86,15 @@ test_that("clean_references() brings the spellings of one work to one form", {
   # Two papers by one author in one year with pages that differ stay two works.
   expect_length(unique(long$reference[grepl("TEDRE", long$reference)]), 2L)
   expect_true(is.na(cleaned$references[4]))
-  expect_message(clean_references(papers, include = "all"), "4 spellings are 3 works|5 spellings are 3 works")
+  expect_message(reference_clean(papers, include = "all"), "4 spellings are 3 works|5 spellings are 3 works")
 })
 
 test_that("cleaning twice changes nothing, and the order of the papers does not matter", {
-  once <- suppressMessages(clean_references(papers, include = "all"))
-  twice <- suppressMessages(clean_references(once, include = "all"))
+  once <- suppressMessages(reference_clean(papers, include = "all"))
+  twice <- suppressMessages(reference_clean(once, include = "all"))
   expect_identical(twice$references, once$references)
-  count <- \(data) sort(table(to_long(data, what = "references")$reference))
-  reversed <- suppressMessages(clean_references(papers[4:1, ], include = "all"))
+  count <- \(data) sort(table(data_long(data, what = "references")$reference))
+  reversed <- suppressMessages(reference_clean(papers[4:1, ], include = "all"))
   expect_identical(unname(c(count(reversed))), unname(c(count(once))))
 })
 
@@ -140,15 +140,15 @@ test_that("the rules: DOI, title, page and likeness", {
   expect_identical(which(group == group[250L]), reach(250L))
 })
 
-test_that("clean_references() merges capitals by default and proposes the rest", {
+test_that("reference_clean() merges capitals by default and proposes the rest", {
   doubtful <- data.frame(
     CR = c("SAQR M., LEARNING ANALYTICS AND MEDICAL EDUCATION, INT. J. HEALTH SCI. (QASSIM)., 9, (2015)",
            paste0("SAQR M., LEARNING ANALYTIC AND MEDICAL EDUCATION, INT. J. HEALTH SCI. (QASSIM), 9, 4, PP. V-VI, (2015); ",
                   "Saqr M., Learning analytics and medical education, Int. J. Health Sci. (Qassim)., 9, (2015)")),
     PY = c(2020, 2021), stringsAsFactors = FALSE)
   path <- tempfile(fileext = ".csv")
-  expect_message(cleaned <- clean_references(doubtful, decisions = path), "3 spellings are 2 works")
-  works <- \(data) unique(to_long(data, "references")$reference)
+  expect_message(cleaned <- reference_clean(doubtful, decisions = path), "3 spellings are 2 works")
+  works <- \(data) unique(data_long(data, "references")$reference)
   # The two spellings that differ by capitals alone are one; the third is left for a person.
   expect_length(works(cleaned), 2L)
   expect_identical(cleaned$references_original, doubtful$CR)
@@ -160,43 +160,43 @@ test_that("clean_references() merges capitals by default and proposes the rest",
   expect_identical(c(sheet$kind, sheet$pages, sheet$merge), c("edit", "unknown", ""))
   expect_equal(c(sheet$papers, sheet$papers_to), c(1L, 2L))
   expect_true(sheet$similarity >= 0.75 && sheet$similarity < 0.9)
-  expect_length(works(suppressMessages(replace_data(cleaned, "references", sheet))), 2L)
+  expect_length(works(suppressMessages(data_replace(cleaned, "references", sheet))), 2L)
   sheet$merge <- "yes"
-  merged <- suppressMessages(replace_data(cleaned, "references", sheet))
+  merged <- suppressMessages(data_replace(cleaned, "references", sheet))
   expect_length(works(merged), 1L)
   # Two spellings of one work in one paper are one reference once merged.
   expect_false(grepl(";", merged$references[2], fixed = TRUE))
   # A stricter threshold proposes nothing; no finder and every kind included, nothing either.
   strict <- tempfile(fileext = ".csv")
-  suppressMessages(clean_references(doubtful, decisions = strict, threshold = 0.99))
+  suppressMessages(reference_clean(doubtful, decisions = strict, threshold = 0.99))
   expect_equal(nrow(utils::read.csv(strict)), 0L)
 })
 
 test_that("a kind of evidence merges references only when it is included", {
-  works <- \(...) length(unique(to_long(suppressMessages(clean_references(papers, ...)), "references")$reference))
+  works <- \(...) length(unique(data_long(suppressMessages(reference_clean(papers, ...)), "references")$reference))
   # Hand-counted: 5 spellings; by title the three Gabadinho spellings are one work.
   expect_equal(works(), 5L)
   expect_equal(works(include = "title"), 3L)
   expect_equal(works(include = "doi"), 5L)
 })
 
-test_that("list_references() counts the papers citing each reference", {
-  table <- as.data.frame(list_references(suppressMessages(clean_references(papers, include = "all"))))
+test_that("reference_list() counts the papers citing each reference", {
+  table <- as.data.frame(reference_list(suppressMessages(reference_clean(papers, include = "all"))))
   expect_identical(names(table), c("rank", "name", "first_author", "year", "page", "doi", "papers", "percent_papers"))
   expect_equal(table$papers, c(3L, 1L, 1L))
   expect_equal(table$percent_papers[1], 100)
   expect_identical(table$first_author[1], "GABADINHO A.")
-  expect_equal(nrow(as.data.frame(list_references(papers, n = 2))), 2L)
+  expect_equal(nrow(as.data.frame(reference_list(papers, n = 2))), 2L)
 })
 
 test_that("the reference verbs refuse bad input by class", {
-  expect_error(clean_references(data.frame(PY = 2020)), class = "scientometrics_bad_input")
-  expect_error(clean_references(papers, threshold = 0), class = "scientometrics_bad_input")
-  expect_error(clean_references(papers, threshold = 1.2), class = "scientometrics_bad_input")
-  expect_error(clean_references(papers, include = "likeness"), class = "scientometrics_bad_input")
-  expect_error(clean_references(papers, find = "spelling"), class = "scientometrics_bad_input")
-  expect_error(clean_references(papers, block_limit = 1), class = "scientometrics_bad_input")
-  expect_error(clean_references(data.frame(CR = NA_character_, PY = 2020)), class = "scientometrics_bad_input")
+  expect_error(reference_clean(data.frame(PY = 2020)), class = "scientometrics_bad_input")
+  expect_error(reference_clean(papers, threshold = 0), class = "scientometrics_bad_input")
+  expect_error(reference_clean(papers, threshold = 1.2), class = "scientometrics_bad_input")
+  expect_error(reference_clean(papers, include = "likeness"), class = "scientometrics_bad_input")
+  expect_error(reference_clean(papers, find = "spelling"), class = "scientometrics_bad_input")
+  expect_error(reference_clean(papers, block_limit = 1), class = "scientometrics_bad_input")
+  expect_error(reference_clean(data.frame(CR = NA_character_, PY = 2020)), class = "scientometrics_bad_input")
 })
 
 test_that("references whose authors are separated by \";\" are cut at their years", {
@@ -296,8 +296,8 @@ test_that("two source names are one source when equal, cut, or abbreviated word 
   expect_identical(.ct_same_source(key(b), key(a), words(b), words(a)), c(TRUE, TRUE, TRUE, FALSE, FALSE))
 })
 
-test_that("match_references() matches Web of Science references by author, year, source, volume and page", {
-  papers <- as_tidy(data.frame(
+test_that("reference_match() matches Web of Science references by author, year, source, volume and page", {
+  papers <- data_tidy(data.frame(
     title = c("Measuring scaffolding", "Learning strategies", "Trajectories", "Another work in the same issue"),
     year = c(2016, 2017, 2021, 2017),
     authors = c("Melody Siadaty", "Jelena Jovanovic", "Mohammed Saqr", "Shane Dawson"),
@@ -313,7 +313,7 @@ test_that("match_references() matches Web of Science references by author, year,
                          "2017, INTERNET HIGH EDUC, V33;",
                          "Dawson S, 2017, INTERNET HIGH EDUC, V33, P86, DOI 10.1016/j.iheduc.2017.09.009"),
                    NA)))
-  found <- suppressMessages(match_references(papers))
+  found <- suppressMessages(reference_match(papers))
   # Hand-checked: the first two references point to papers 1 and 2; the volume 34 reference is another work;
   # an issue without author and page names no paper; a DOI that differs from the paper's is another work.
   expect_identical(paste(found$matches$citing, found$matches$cited, found$matches$rule),
@@ -322,11 +322,11 @@ test_that("match_references() matches Web of Science references by author, year,
 })
 
 test_that("a DOI of the old Wiley form matches though its \";\" is written \",\"", {
-  papers <- as_tidy(data.frame(
+  papers <- data_tidy(data.frame(
     title = c("Old work", "New work"), year = c(1997, 2020), authors = c("M Ainley", "A Brown"),
     doi = c("10.1002/(SICI)1097-4571(199708)48:8<693::AID-ASI4>3.0.CO;2-O", NA),
     references = c(NA, "Ainley M, 1997, J AM SOC INFORM SCI, V48, P693, DOI 10.1002/(SICI)1097-4571(199708)48:8<693::AID-ASI4>3.0.CO,2-O")))
-  found <- suppressMessages(match_references(papers))
+  found <- suppressMessages(reference_match(papers))
   expect_identical(found$matches$rule, "doi")
 })
 
@@ -366,8 +366,8 @@ test_that("a DOI keeps a ';' inside it and loses one at its end (N8 of review A)
                    c("10.1234/J;ALPHA", "10.1234/J"))
 })
 
-test_that("list_references() counts by hand, shares ties, and does not depend on the order of the papers", {
-  cited_twice <- as_tidy(data.frame(
+test_that("reference_list() counts by hand, shares ties, and does not depend on the order of the papers", {
+  cited_twice <- data_tidy(data.frame(
     references = c("TEDRE M., COMPUTING EDUCATION, ACM, PP. 1-9, (2020)",
                    paste("TEDRE M., COMPUTING EDUCATION, ACM, PP. 1-9, (2020);",
                          "SAQR M., NETWORKS, PLOS ONE, 5, (2019), 10.1371/journal.pone.0001"),
@@ -375,7 +375,7 @@ test_that("list_references() counts by hand, shares ties, and does not depend on
                          "KIM J., A STUDY, NATURE, 1, PP. 5-6, (2018)"),
                    NA),
     year = 2021:2024, stringsAsFactors = FALSE))
-  table <- get_results(list_references(cited_twice), "frequencies")
+  table <- result_get(reference_list(cited_twice), "frequencies")
   # Hand-counted: three papers have references. Saqr is cited by papers 2 and 3, Tedre by 1 and 2, Kim by 3.
   expect_identical(table$first_author, c("SAQR M.", "TEDRE M.", "KIM J."))
   expect_equal(table$papers, c(2, 2, 1))
@@ -387,7 +387,7 @@ test_that("list_references() counts by hand, shares ties, and does not depend on
   expect_identical(table$doi, c("10.1371/JOURNAL.PONE.0001", NA, NA))
   # Invariants: the citations add to the five references of the lists, and the order of the papers changes nothing.
   expect_equal(sum(table$papers), 5)
-  expect_identical(get_results(list_references(cited_twice[4:1, ]), "frequencies"), table)
-  expect_error(list_references(cited_twice, n = 0), class = "scientometrics_bad_input")
-  expect_error(list_references(cited_twice, sep = ""), class = "scientometrics_bad_input")
+  expect_identical(result_get(reference_list(cited_twice[4:1, ]), "frequencies"), table)
+  expect_error(reference_list(cited_twice, n = 0), class = "scientometrics_bad_input")
+  expect_error(reference_list(cited_twice, sep = ""), class = "scientometrics_bad_input")
 })

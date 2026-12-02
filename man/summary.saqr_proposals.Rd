@@ -7,7 +7,7 @@
 \method{summary}{saqr_proposals}(object, ...)
 }
 \arguments{
-\item{object}{A \code{\link[=suggest_merges]{suggest_merges()}} or \code{\link[=ask_ai]{ask_ai()}} result.}
+\item{object}{A \code{\link[=review_suggest]{review_suggest()}} or \code{\link[=review_ai]{review_ai()}} result.}
 
 \item{...}{Not used.}
 }
@@ -20,20 +20,20 @@ readably, and how many it has not been asked about (\code{not_asked}). The
 five counts add to \code{pairs}. No row for a result without pairs.
 }
 \description{
-\code{summary()} on a \code{\link[=suggest_merges]{suggest_merges()}} or \code{\link[=ask_ai]{ask_ai()}} result counts the pairs
+\code{summary()} on a \code{\link[=review_suggest]{review_suggest()}} or \code{\link[=review_ai]{review_ai()}} result counts the pairs
 for each way they were found, and how the AI judged them. It says where
-the pairs come from, and how far \code{\link[=ask_ai]{ask_ai()}} has got.
+the pairs come from, and how far \code{\link[=review_ai]{review_ai()}} has got.
 }
 \examples{
-papers <- as_tidy(data.frame(
+papers <- data_tidy(data.frame(
   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
   year = 2021:2023
 ))
-merges <- suggest_merges(papers, meaning = FALSE)
+merges <- review_suggest(papers, meaning = FALSE)
 summary(merges)
 }
 \seealso{
-\code{\link[=suggest_merges]{suggest_merges()}}, \code{\link[=ask_ai]{ask_ai()}}
+\code{\link[=review_suggest]{review_suggest()}}, \code{\link[=review_ai]{review_ai()}}
 }

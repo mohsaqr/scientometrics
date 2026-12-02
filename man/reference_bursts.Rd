@@ -12,13 +12,14 @@ reference_bursts(
   min_citations = 10,
   identity = c("work", "text"),
   sep = ";",
-  span = NULL
+  span = NULL,
+  plot = FALSE
 )
 }
 \arguments{
 \item{data}{A bibliography with one row per paper (tidy columns
 \code{references} and \code{year}, or bibliometrix's \code{CR} and \code{PY}), or the table
-of \code{\link[=reference_table]{reference_table()}}, which is read once for every \code{reference_} verb.}
+of \code{\link[=reference_extract]{reference_extract()}}, which is read once for every \code{reference_} verb.}
 
 \item{n}{How many bursts, strongest first: one whole number, 1 or more, or
 \code{Inf} for all. Default 20.}
@@ -34,7 +35,7 @@ burst costlier, so that no more bursts are found.}
 for bursts: one whole number, 1 or more. Default 10.}
 
 \item{identity}{How a cited work is known: \code{"work"} (default) or \code{"text"};
-see \code{\link[=reference_table]{reference_table()}}. A table of \code{\link[=reference_table]{reference_table()}} keeps the
+see \code{\link[=reference_extract]{reference_extract()}}. A table of \code{\link[=reference_extract]{reference_extract()}} keeps the
 identity it was read with.}
 
 \item{sep}{The separator between the references of a paper. Default
@@ -42,14 +43,17 @@ identity it was read with.}
 
 \item{span}{The citing years to keep, such as \code{c(1990, 2025)}; \code{NA} leaves
 an end open. Default \code{NULL}: every year.}
+
+\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
+figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
 }
 \value{
-A \code{scientometrics_result} with one table, \code{get_results(x, "bursts")}, one row per burst, by decreasing weight (ties by work and
+A \code{scientometrics_result} with one table, \code{result_get(x, "bursts")}, one row per burst, by decreasing weight (ties by work and
 start): \code{reference} (the most frequent text of the work), \code{cited_year}
 (the year the references give most often), \code{start} and \code{end} (the first
 and last citing year of the burst), \code{years} (its length), \code{citations}
 (its citing papers in those years), \code{weight} (in natural-log units) and
-\code{work} (the key of the work, see \code{\link[=reference_table]{reference_table()}}). \code{plot(x)} draws
+\code{work} (the key of the work, see \code{\link[=reference_extract]{reference_extract()}}). \code{plot(x)} draws
 each burst as a bar over the years of the corpus.
 
 Raises \code{scientometrics_bad_input} for a bad argument, when \code{data} has no
@@ -113,7 +117,7 @@ cites <- ifelse(
 )
 papers <- data.frame(references = cites, year = rep(2006:2014, each = 10))
 bursts <- reference_bursts(papers, min_citations = 5)
-get_results(bursts, "bursts")
+result_get(bursts, "bursts")
 }
 \references{
 Chen, C. (2006). CiteSpace II: Detecting and visualizing emerging trends
@@ -127,5 +131,5 @@ Mining and Knowledge Discovery}, 7(4), 373-397.
 }
 \seealso{
 \code{\link[=reference_trajectories]{reference_trajectories()}} for the yearly citations of the most
-cited works, \code{\link[=reference_table]{reference_table()}}.
+cited works, \code{\link[=reference_extract]{reference_extract()}}.
 }

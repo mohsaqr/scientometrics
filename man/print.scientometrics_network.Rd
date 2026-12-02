@@ -7,7 +7,7 @@
 \method{print}{scientometrics_network}(x, n = 10, ...)
 }
 \arguments{
-\item{x}{A network built by \code{\link[=analyse_networks]{analyse_networks()}}.}
+\item{x}{A network built by \code{\link[=networks]{networks()}}.}
 
 \item{n}{How many nodes are listed. Default 10.}
 
@@ -18,10 +18,10 @@
 console.
 }
 \description{
-\code{print()} on a network built by \code{\link[=analyse_networks]{analyse_networks()}} writes its title
+\code{print()} on a network built by \code{\link[=networks]{networks()}} writes its title
 (the nodes, the link and their numbers), each decision that built it, in
 words, and the \code{n} nodes ranked first by the first centrality computed.
-The tables themselves, each a data frame, are given by \code{\link[=get_results]{get_results()}}:
+The tables themselves, each a data frame, are given by \code{\link[=result_get]{result_get()}}:
 \code{"measures"}, \code{"nodes"}, \code{"edges"}, \code{"properties"} and \code{"construction"}.
 }
 \examples{
@@ -30,11 +30,11 @@ papers <- data.frame(
   PY = 2021:2023
 )
 if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("cograph", quietly = TRUE)) {
-  authors <- analyse_networks(papers, network = "authors")
+  authors <- networks(papers, network = "authors")
   print(authors, n = 2)
-  get_results(authors, "measures")
+  result_get(authors, "measures")
 }
 }
 \seealso{
-\code{\link[=analyse_networks]{analyse_networks()}}, \code{\link[=get_results]{get_results()}}, \code{\link[=plot_network]{plot_network()}}
+\code{\link[=networks]{networks()}}, \code{\link[=result_get]{result_get()}}, \code{\link[=figure_network]{figure_network()}}
 }

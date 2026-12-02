@@ -21,9 +21,9 @@ write_csv <- function() {
   utils::write.csv(rows, file, row.names = FALSE, fileEncoding = "UTF-8")
   file
 }
-read_quietly <- \(...) suppressMessages(read_data(...))
+read_quietly <- \(...) suppressMessages(data_read(...))
 
-test_that("read_data() reads a Scopus CSV export, keeps every column and derives nothing", {
+test_that("data_read() reads a Scopus CSV export, keeps every column and derives nothing", {
   papers <- read_quietly(write_csv())
   expect_equal(nrow(papers), 3L)
   expect_identical(papers$id, c("P00001", "P00002", "P00003"))
@@ -46,32 +46,32 @@ test_that("read_data() reads a Scopus CSV export, keeps every column and derives
 })
 
 test_that("a repeated record is kept, said, and listed on request", {
-  expect_message(papers <- read_data(write_csv()), "3 records \\([0-9]{4}-[0-9]{4}\\), 17 columns, [0-9]+ \\([0-9.]+%\\) with references; 1 records repeat the record ID of another")
-  pairs <- duplicates(papers)
+  expect_message(papers <- data_read(write_csv()), "3 records \\([0-9]{4}-[0-9]{4}\\), 17 columns, [0-9]+ \\([0-9.]+%\\) with references; 1 records repeat the record ID of another")
+  pairs <- data_duplicates(papers)
   expect_identical(c(pairs$id, pairs$other_id), c("P00001", "P00003"))
 })
 
 test_that("country names a country for each author, and a paper is shared among them", {
   read <- read_quietly(write_csv())
-  papers <- suppressMessages(extract_countries(read))
+  papers <- suppressMessages(country_extract(read))
   expect_identical(setdiff(names(papers), names(read)), c("country", "corresponding_country"))
   # One entry per author, in the order of the authors: Finland twice on the first paper.
   expect_identical(papers$country, c("Finland; Spain; Finland", "Sweden", NA))
   expect_identical(papers$corresponding_country, c("Finland", "Sweden", NA))
-  corresponding <- as.data.frame(frequencies(papers, what = "countries"))
-  fractional <- as.data.frame(frequencies(papers, what = "countries", counting = "fractional"))
+  corresponding <- as.data.frame(.frequencies(papers, what = "countries"))
+  fractional <- as.data.frame(.frequencies(papers, what = "countries", counting = "fractional"))
   # Hand-computed: paper 1 is Finland 2/3 and Spain 1/3; paper 2 is Sweden 1.
   expect_equal(corresponding$papers[corresponding$name == "Finland"], 1)
   expect_equal(fractional$papers[fractional$name == "Finland"], 2 / 3)
   expect_equal(fractional$papers[fractional$name == "Spain"], 1 / 3)
   expect_equal(sum(fractional$papers), 2)
-  expect_message(extract_countries(read), "one entry per author, in the order of the authors: the country of 4 of 5 authorships")
-  expect_identical(setdiff(names(suppressMessages(extract_countries(read, corresponding = FALSE))), names(read)), "country")
+  expect_message(country_extract(read), "one entry per author, in the order of the authors: the country of 4 of 5 authorships")
+  expect_identical(setdiff(names(suppressMessages(country_extract(read, corresponding = FALSE))), names(read)), "country")
 })
 
 test_that("without the field that ties authors to addresses the entries are per address, and a message says so", {
-  plain <- as_tidy(data.frame(addresses = "University of Oulu, Oulu, Finland", authors = "A, B; C, D"))
-  expect_message(read <- extract_countries(plain), "one entry per address, not per author")
+  plain <- data_tidy(data.frame(addresses = "University of Oulu, Oulu, Finland", authors = "A, B; C, D"))
+  expect_message(read <- country_extract(plain), "one entry per address, not per author")
   expect_identical(read$country, "Finland")
 })
 
@@ -130,11 +130,11 @@ test_that("files are read alike one at a time and side by side, and say what the
   expect_identical(alone$id, sprintf("P%05d", 1:8))
   skip_on_os("windows")
   expect_identical(read_quietly(files, cores = 2), alone)
-  said <- testthat::capture_messages(read_data(files, cores = 2))
+  said <- testthat::capture_messages(data_read(files, cores = 2))
   # One line for each file: records, years, columns and references.
   expect_equal(sum(grepl("records \\([0-9]{4}-[0-9]{4}\\), [0-9]+ columns, [0-9,]+ \\([0-9.]+%\\) with references", said)), 3L)
   expect_equal(sum(grepl("every author is written under the full name", said)), 0L)
-  expect_error(read_data(files, cores = 0), class = "scientometrics_bad_input")
+  expect_error(data_read(files, cores = 0), class = "scientometrics_bad_input")
 })
 
 test_that("drop leaves columns out, and a folder gives its files but not its folders", {
@@ -148,7 +148,7 @@ test_that("drop leaves columns out, and a folder gives its files but not its fol
   bare <- read_quietly(file, drop = c("authors_raw", "source_id", "references"))
   expect_false(any(c("authors_raw", "source_id") %in% names(bare)))
   expect_identical(bare$authors, whole$authors)
-  expect_error(read_data(write_csv(), drop = 1), class = "scientometrics_bad_input")
+  expect_error(data_read(write_csv(), drop = 1), class = "scientometrics_bad_input")
   folder <- tempfile("exports")
   dir.create(file.path(folder, "older"), recursive = TRUE)
   file.copy(write_csv(), file.path(folder, "a.csv"))

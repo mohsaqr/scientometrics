@@ -169,12 +169,12 @@
 #' Read the country of each author from the addresses
 #'
 #' @description
-#' `extract_countries()` reads the country at the end of each address of a
+#' `country_extract()` reads the country at the end of each address of a
 #' bibliography and adds two columns: `country`, in which a country is
 #' written once for every author who is there, and `corresponding_country`,
 #' the corresponding author's. A Scopus or Web of Science record states
 #' addresses, not countries, so this is the step that the country counts of
-#' [frequencies()] and [countries()] need. An ending that is not the name of
+#' [keyword_descriptives()] and [country_collaboration()] need. An ending that is not the name of
 #' a country is left out and reported.
 #'
 #' @details
@@ -190,11 +190,11 @@
 #' `country` has one entry per author, in the order of `authors`: for three
 #' authors in Switzerland, Germany and Germany it is
 #' `Switzerland; Germany; Germany`. It is what fractional counting shares a
-#' paper among (`frequencies(what = "countries", counting = "fractional")`).
+#' paper among (`keyword_descriptives(what = "countries", counting = "fractional")`).
 #' An author at addresses in two countries has both (`Finland | Sweden`);
 #' an author without a stated country has an empty entry. That needs the
 #' data to state which author is at which address (the columns
-#' `authors_with_addresses` and `authors_short`, which [read_data()] makes
+#' `authors_with_addresses` and `authors_short`, which [data_read()] makes
 #' where the export states it; see its help). Without them `country` has
 #' one entry per address, in the order of the addresses, and a message says
 #' so.
@@ -208,7 +208,7 @@
 #' corresponding author's: in one Scopus corpus of 5,602 papers that state
 #' both, they agreed in 97 percent of them.
 #'
-#' @param data A bibliography with `addresses` (`C1`), as [read_data()]
+#' @param data A bibliography with `addresses` (`C1`), as [data_read()]
 #'   returns it, or a bibliometrix data frame.
 #' @param corresponding `TRUE` (default) or `FALSE`: add the corresponding
 #'   author's country as well.
@@ -234,23 +234,23 @@
 #' 959-975. \doi{10.1016/j.joi.2017.08.007}
 #'
 #' @examples
-#' papers <- as_tidy(data.frame(
+#' papers <- data_tidy(data.frame(
 #'   addresses = c("University of Eastern Finland, Joensuu, Finland; UPM, Madrid, Spain",
 #'                 "Stockholm University, Stockholm, Sweden"),
 #'   correspondence = c(paste("M. Saqr; University of Eastern Finland, Joensuu, Finland;",
 #'                            "email: m@example.org"), NA)
 #' ))
-#' extract_countries(papers)
-#' extract_countries(papers, corresponding = FALSE)
+#' country_extract(papers)
+#' country_extract(papers, corresponding = FALSE)
 #' # A name the list does not hold is accepted when it is given.
 #' address <- data.frame(addresses = "Station, Ross Island, Antarctica")
-#' station <- as_tidy(address)
-#' extract_countries(station, known = "Antarctica")
-#' @seealso [read_data()]; [frequencies()] and [countries()], which count
-#'   the countries; [clean_data()], which runs this step.
+#' station <- data_tidy(address)
+#' country_extract(station, known = "Antarctica")
+#' @seealso [data_read()]; [keyword_descriptives()] and [country_collaboration()], which count
+#'   the countries; [data_clean()], which runs this step.
 #' @export
-extract_countries <- function(data, corresponding = TRUE, infer = TRUE, known = NULL, sep = ";") {
-  papers <- as_tidy(data)
+country_extract <- function(data, corresponding = TRUE, infer = TRUE, known = NULL, sep = ";") {
+  papers <- data_tidy(data)
   .bb_needs(papers, "addresses")
   .bb_one_string(sep, "sep")
   if (!isTRUE(corresponding) && !isFALSE(corresponding)) .bad_input("`corresponding` must be TRUE or FALSE")
@@ -314,7 +314,7 @@ extract_countries <- function(data, corresponding = TRUE, infer = TRUE, known = 
 #' List the records that may be one paper twice
 #'
 #' @description
-#' `duplicates()` lists the pairs of records that share a DOI, or a title
+#' `data_duplicates()` lists the pairs of records that share a DOI, or a title
 #' and a year, with what they agree and differ on, so that a person can
 #' decide. Nothing is removed or marked in the data. A shared DOI is not
 #' proof: the chapters of a book can carry the book's DOI, which is why the
@@ -329,7 +329,7 @@ extract_countries <- function(data, corresponding = TRUE, infer = TRUE, known = 
 #' DOI give two pairs, the second and the third each with the first. A pair
 #' found both by DOI and by title and year is listed once, under `"doi"`.
 #'
-#' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
+#' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
 #'   data frame, with `doi`, `title` or both.
 #'
 #' @return A base `data.frame`, one row per pair: `id` (the first record)
@@ -343,16 +343,16 @@ extract_countries <- function(data, corresponding = TRUE, infer = TRUE, known = 
 #'   `doi` nor `title`.
 #'
 #' @examples
-#' papers <- as_tidy(data.frame(
+#' papers <- data_tidy(data.frame(
 #'   title = c("A study", "A study", "Another"), year = c(2020, 2020, 2021),
 #'   doi = c("10.1/a", "10.1/A", NA), pages = c("1-9", "1-9", "3-5")
 #' ))
-#' duplicates(papers)
-#' @seealso [read_data()]; [remove_duplicates()] and [clean_data()], which
+#' data_duplicates(papers)
+#' @seealso [data_read()]; [data_deduplicate()] and [data_clean()], which
 #'   remove repeated records.
 #' @export
-duplicates <- function(data) {
-  papers <- as_tidy(data)
+data_duplicates <- function(data) {
+  papers <- data_tidy(data)
   if (!any(c("doi", "title") %in% names(papers))) .bad_input("`data` needs `doi` or `title` to find repeated records")
   have <- \(column) if (column %in% names(papers)) as.character(papers[[column]]) else rep(NA_character_, nrow(papers))
   letters_of <- \(text) toupper(gsub("[^\\p{L}\\p{N}]", "", text, perl = TRUE))

@@ -1,7 +1,7 @@
 # The four cleaners, one design. A way two written values can differ is a
 # "kind" (accents, a hyphen, a plural, a shared DOI). A kind named in `include`
 # is merged; every other kind, and whatever the finders of `find` turn up, is
-# only proposed, in a sheet a person answers and replace_data() applies.
+# only proposed, in a sheet a person answers and data_replace() applies.
 # Nothing is merged that was not asked for, and nothing is passed over in silence.
 
 # ---- arguments ---------------------------------------------------------------------
@@ -211,7 +211,7 @@
   message(sprintf("%s: %s pairs to decide written to %s%s", caller, format(nrow(sheet), big.mark = ","), path,
                   if (nrow(sheet) > 0L) sprintf(" (%s)", paste(sprintf("%s %s", format(as.integer(found_by), big.mark = ","),
                                                                     names(found_by)), collapse = ", ")) else ""))
-  message(sprintf("%s: answer yes or no in `merge`, then replace_data(data, \"%s\", \"%s\")", caller, column, path))
+  message(sprintf("%s: answer yes or no in `merge`, then data_replace(data, \"%s\", \"%s\")", caller, column, path))
 }
 
 # The countries each institution of a pair is written from: the country that
@@ -360,7 +360,7 @@
   if (!is.null(ids)) return(.au_verb(papers, ids = ids))
   table <- .au_id_table(papers, column, sep)
   if (is.null(table)) {
-    .bad_input("`include = \"ids\"` needs the column `author_ids` (a Scopus CSV export read by read_data()), or `ids`")
+    .bad_input("`include = \"ids\"` needs the column `author_ids` (a Scopus CSV export read by data_read()), or `ids`")
   }
   usable <- !is.na(table$id) & nzchar(table$id) & !is.na(table$name) & nzchar(table$name)
   counted <- stats::aggregate(list(n = rep(1L, sum(usable))), list(id = table$id[usable], name = table$name[usable]), sum)
@@ -428,7 +428,7 @@
 
 #' Give each author one written name
 #'
-#' `clean_authors()` rewrites the author names of every paper so that one
+#' `author_clean()` rewrites the author names of every paper so that one
 #' person is written one way, and keeps the names as they were beside them.
 #' It answers the question a count of authors depends on: which written forms
 #' are one person? By default a name is one whatever its capitals, its spacing
@@ -436,7 +436,7 @@
 #' `Gašević`). Every other way two names can differ is a kind that is merged
 #' only when named in `include`. With `decisions`, the pairs that may be one
 #' person and were not merged are written to a sheet for a person to answer;
-#' [replace_data()] applies the answers. Nothing is merged that was not asked
+#' [data_replace()] applies the answers. Nothing is merged that was not asked
 #' for.
 #'
 #' A name is read as written: `Family, Given`, the short form of Scopus
@@ -451,7 +451,7 @@
 #'   Danijela); the names left as written are counted in a message;
 #' * `"ids"`: the names written under one Scopus author ID take the name most
 #'   of its papers use. The IDs are read from the column `author_ids` (a
-#'   Scopus CSV export read by [read_data()]) or from `ids`.
+#'   Scopus CSV export read by [data_read()]) or from `ids`.
 #'
 #' Of the forms that are one name, the one kept is a spelled-out name before
 #' initials, then the form in most papers, then the form with fewer capital
@@ -477,7 +477,7 @@
 #' are not proof. Short names are the weak point of every measure here
 #' (`Chen, Li` and `Chen, Xi` are 0.86 alike).
 #'
-#' @param data A bibliography ([as_tidy()], [read_data()]) or a
+#' @param data A bibliography ([data_tidy()], [data_read()]) or a
 #'   bibliometrix data frame, one row per paper.
 #' @param include The kinds of difference merged without asking: one or
 #'   more of `"punctuation"`, `"hyphens"`, `"accents"`, `"initials"`,
@@ -531,32 +531,32 @@
 #' IEEE. \doi{10.1109/SEQUEN.1997.666900}
 #'
 #' @examples
-#' papers <- as_tidy(data.frame(
+#' papers <- data_tidy(data.frame(
 #'   authors = c("Gašević, Dragan; Saqr, Mohammed", "Gasevic, Dragan; SAQR, Mohammed",
 #'               "Gašević, Dragan; Saqr, M."),
 #'   year = c(2021, 2022, 2023)
 #' ))
 #' # Five written forms, three names: Gašević and Gasevic are one, and so
 #' # are Saqr and SAQR.
-#' clean_authors(papers)
-#' clean_authors(papers, include = "conservative")
-#' clean_authors(papers, include = c("accents", "initials"))
+#' author_clean(papers)
+#' author_clean(papers, include = "conservative")
+#' author_clean(papers, include = c("accents", "initials"))
 #'
 #' # The pairs left to decide go to a sheet. Answer yes or no in `merge`,
 #' # then apply the answers; a row left empty changes nothing.
 #' sheet <- tempfile(fileext = ".csv")
-#' cleaned <- clean_authors(papers, decisions = sheet)
+#' cleaned <- author_clean(papers, decisions = sheet)
 #' pairs <- utils::read.csv(sheet)
 #' answered <- transform(pairs, merge = "yes")
 #' answered
-#' replace_data(cleaned, "authors", answered)
-#' @seealso [replace_data()] to apply the answers of the sheet;
-#'   [clean_keywords()], [clean_institutions()] and [clean_references()],
+#' data_replace(cleaned, "authors", answered)
+#' @seealso [data_replace()] to apply the answers of the sheet;
+#'   [keyword_clean()], [institution_clean()] and [reference_clean()],
 #'   the other cleaners.
 #' @export
-clean_authors <- function(data, include = "accents", decisions = NULL, find = "all", threshold = NULL,
+author_clean <- function(data, include = "accents", decisions = NULL, find = "all", threshold = NULL,
                           min_papers = 1, ids = NULL, column = "authors", sep = ";") {
-  papers <- as_tidy(data)
+  papers <- data_tidy(data)
   .bb_one_string(column, "column")
   .bb_one_string(sep, "sep")
   if (!column %in% names(papers)) column <- .bb_tidy_names(column)
@@ -610,14 +610,14 @@ clean_authors <- function(data, include = "accents", decisions = NULL, find = "a
 
 #' Give each keyword one written form
 #'
-#' `clean_keywords()` rewrites the keywords of every paper so that one keyword
+#' `keyword_clean()` rewrites the keywords of every paper so that one keyword
 #' is written one way, and keeps the keywords as they were beside them. It
 #' answers the question every count of keywords depends on: which written
 #' forms are one keyword? By default only what carries no meaning is merged:
 #' capitals and spacing, and every keyword is written in capitals. Every other
 #' way two keywords can differ is a kind that is merged only when named in
 #' `include`. With `decisions`, the pairs that may be one keyword and were not
-#' merged are written to a sheet for a person to answer; [replace_data()]
+#' merged are written to a sheet for a person to answer; [data_replace()]
 #' applies the answers.
 #'
 #' The kinds of `include` are `"punctuation"` (`E-LEARNING.` and
@@ -643,7 +643,7 @@ clean_authors <- function(data, include = "accents", decisions = NULL, find = "a
 #' Spelled alike is not the same concept (`JUSTICE` and `INJUSTICE`), which is
 #' why a pair is never merged without an answer.
 #'
-#' @inheritParams clean_authors
+#' @inheritParams author_clean
 #' @param find The finders that look for pairs for the sheet: one or more of
 #'   `"spelling"`, `"word_order"`, `"fingerprint"`, `"stem"`, `"acronym"` and
 #'   `"edit"`, `"all"` (the default) or `"none"` (the kinds not included are
@@ -659,8 +659,8 @@ clean_authors <- function(data, include = "accents", decisions = NULL, find = "a
 #'   and `"ID"` are read too.
 #' @param replace A table of replacements applied before anything else: a
 #'   data frame with the columns `OLD` and `NEW`, the path of a `.csv`,
-#'   `.xlsx` or `.xls` file holding one, an [ask_ai()] result or a
-#'   [review_sheet()] file (its accepted pairs are applied), or a list of
+#'   `.xlsx` or `.xls` file holding one, an [review_ai()] result or a
+#'   [review_write()] file (its accepted pairs are applied), or a list of
 #'   them, applied in order so that a later table corrects an earlier one.
 #'   Default `NULL`: none.
 #' @param remove Keywords to take out after the cleaning: the search terms of
@@ -706,27 +706,27 @@ clean_authors <- function(data, include = "accents", decisions = NULL, find = "a
 #' 130-137. \doi{10.1108/eb046814}
 #'
 #' @examples
-#' papers <- as_tidy(data.frame(
+#' papers <- data_tidy(data.frame(
 #'   keywords = c("MOOC; Chat-bots; Learning analytics", "moocs; Chatbot", "MOOC; NLP",
 #'                "Moocs; chatbot; natural language processing"),
 #'   year = 2020:2023
 #' ))
 #' # Nine written forms, seven keywords: only capitals are set aside.
-#' clean_keywords(papers)
-#' clean_keywords(papers, include = c("plurals", "hyphens"))
-#' clean_keywords(papers, replace = data.frame(OLD = "NLP", NEW = "NATURAL LANGUAGE PROCESSING"))
-#' clean_keywords(papers, remove = "learning analytics")
+#' keyword_clean(papers)
+#' keyword_clean(papers, include = c("plurals", "hyphens"))
+#' keyword_clean(papers, replace = data.frame(OLD = "NLP", NEW = "NATURAL LANGUAGE PROCESSING"))
+#' keyword_clean(papers, remove = "learning analytics")
 #'
 #' # The pairs left to decide, for a person to answer.
 #' sheet <- tempfile(fileext = ".csv")
-#' cleaned <- clean_keywords(papers, decisions = sheet, min_papers = 1)
+#' cleaned <- keyword_clean(papers, decisions = sheet, min_papers = 1)
 #' utils::read.csv(sheet)
-#' @seealso [replace_data()] to apply the answers of the sheet;
-#'   [suggest_merges()] for pairs judged by a language model;
-#'   [extract_keywords()]; [clean_authors()], [clean_institutions()] and
-#'   [clean_references()], the other cleaners.
+#' @seealso [data_replace()] to apply the answers of the sheet;
+#'   [review_suggest()] for pairs judged by a language model;
+#'   [keyword_extract()]; [author_clean()], [institution_clean()] and
+#'   [reference_clean()], the other cleaners.
 #' @export
-clean_keywords <- function(data, include = "conservative", decisions = NULL, find = "all", threshold = NULL,
+keyword_clean <- function(data, include = "conservative", decisions = NULL, find = "all", threshold = NULL,
                            min_papers = 5, columns = "keywords", replace = NULL, remove = NULL) {
   kinds <- .kw_include(include)
   finders <- .cd_find(find, .kw_finders)
@@ -759,7 +759,7 @@ clean_keywords <- function(data, include = "conservative", decisions = NULL, fin
 
 #' Read the institutions of each paper from its addresses and give each one name
 #'
-#' `clean_institutions()` reads the institution of every address of a paper
+#' `institution_clean()` reads the institution of every address of a paper
 #' and writes the institutions of the paper, one name each, to the column
 #' `institutions`. It answers the question a count of institutions depends
 #' on: which part of an address names the institution, and which written
@@ -768,19 +768,19 @@ clean_keywords <- function(data, include = "conservative", decisions = NULL, fin
 #' without it are both written from one country. Every other difference is a
 #' kind that is merged only when named in `include`. With `decisions`, the
 #' pairs that may be one institution and were not merged are written to a
-#' sheet for a person to answer; [replace_data()] applies the answers.
+#' sheet for a person to answer; [data_replace()] applies the answers.
 #'
 #' The institution of an address is its first part of the strongest kind, in
 #' capitals: a university, then a college, academy or hospital, then an
 #' institute or another organisation; with none of these, its first part
 #' longer than three letters. A part that is only a unit, a title, a place or
 #' a bare word gives no institution (`Department of Medicine, Springfield,
-#' United States`), and is counted in a message. [list_institutions()] shows
+#' United States`), and is counted in a message. [institution_list()] shows
 #' what each address became and why. The kinds of `include` are those of
-#' [clean_keywords()] (`"punctuation"`, `"hyphens"`, `"accents"`,
+#' [keyword_clean()] (`"punctuation"`, `"hyphens"`, `"accents"`,
 #' `"plurals"`, `"brackets"`) and `"units"`, which keeps the parts the default
 #' leaves out. Of the forms that are one name, the one in most papers is kept.
-#' The finders of `find` are those of [clean_keywords()] but `"acronym"`, and
+#' The finders of `find` are those of [keyword_clean()] but `"acronym"`, and
 #' merge nothing; a leading "The" not joined by the country rule is proposed
 #' as the kind `article`. One name written from two countries is often two
 #' institutions, which is why the sheet gives the countries of each name.
@@ -790,7 +790,7 @@ clean_keywords <- function(data, include = "conservative", decisions = NULL, fin
 #' identifies the institutions, and its answers are kept in a cache folder
 #' under [tools::R_user_dir()], so a second run asks nothing again.
 #'
-#' @inheritParams clean_keywords
+#' @inheritParams keyword_clean
 #' @param include The kinds of difference merged without asking: one or more
 #'   of `"punctuation"`, `"hyphens"`, `"accents"`, `"plurals"`, `"brackets"`
 #'   and `"units"`, or `"all"` for every one. Default `"conservative"`:
@@ -805,7 +805,7 @@ clean_keywords <- function(data, include = "conservative", decisions = NULL, fin
 #'   A Web of Science list of authors in square brackets before an address
 #'   is dropped.
 #' @param replace A table of replacements for the names read from the
-#'   addresses, as in [clean_keywords()]: a data frame with the columns `OLD`
+#'   addresses, as in [keyword_clean()]: a data frame with the columns `OLD`
 #'   and `NEW`, or the path of a `.csv`, `.xlsx` or `.xls` file holding one.
 #'   It never renames an institution OpenAlex identified. Default `NULL`.
 #' @param openalex `TRUE` asks OpenAlex, which needs httr2 and the column
@@ -846,7 +846,7 @@ clean_keywords <- function(data, include = "conservative", decisions = NULL, fin
 #' 2205.01833). arXiv. \doi{10.48550/arXiv.2205.01833}
 #'
 #' @examples
-#' papers <- as_tidy(data.frame(
+#' papers <- data_tidy(data.frame(
 #'   addresses = c("Department of Computing, University of Turku, Turku, Finland",
 #'                 "UNIVERSITY OF TURKU, Turku, Finland; Universty of Oulu, Oulu, Finland",
 #'                 "The University of Oulu, Oulu, Finland",
@@ -854,20 +854,20 @@ clean_keywords <- function(data, include = "conservative", decisions = NULL, fin
 #'   year = 2020:2023
 #' ))
 #' # The department is set aside, capitals and the leading "The" are one name.
-#' cleaned <- clean_institutions(papers)
-#' to_long(cleaned, what = "institutions")
+#' cleaned <- institution_clean(papers)
+#' data_long(cleaned, what = "institutions")
 #'
 #' # The typo in "Universty" is left for a person to decide.
 #' sheet <- tempfile(fileext = ".csv")
-#' cleaned <- clean_institutions(papers, decisions = sheet)
+#' cleaned <- institution_clean(papers, decisions = sheet)
 #' utils::read.csv(sheet)
-#' @seealso [list_institutions()] for what each address became;
-#'   [replace_data()] to apply the answers of the sheet;
-#'   [institutions_merge()] for sheets in the earlier format;
-#'   [clean_authors()], [clean_keywords()] and [clean_references()], the
+#' @seealso [institution_list()] for what each address became;
+#'   [data_replace()] to apply the answers of the sheet;
+#'   [institution_merge()] for sheets in the earlier format;
+#'   [author_clean()], [keyword_clean()] and [reference_clean()], the
 #'   other cleaners.
 #' @export
-clean_institutions <- function(data, include = "conservative", decisions = NULL, find = "all", threshold = NULL,
+institution_clean <- function(data, include = "conservative", decisions = NULL, find = "all", threshold = NULL,
                                min_papers = 1, affiliations = "addresses", replace = NULL, openalex = FALSE,
                                mailto = NULL) {
   kinds <- .in_include(include)
@@ -899,7 +899,7 @@ clean_institutions <- function(data, include = "conservative", decisions = NULL,
 
 #' Give each cited work one written form
 #'
-#' `clean_references()` rewrites the cited references of every paper so that
+#' `reference_clean()` rewrites the cited references of every paper so that
 #' one work is written one way, and keeps the references as they were beside
 #' them. A work cited in many spellings (an abbreviated journal, a missing
 #' issue, a typo in the title) is otherwise many lines of a ranking and many
@@ -907,7 +907,7 @@ clean_institutions <- function(data, include = "conservative", decisions = NULL,
 #' merged: capitals and spacing. Every other sign that two references are one
 #' work is a kind that is merged only when named in `include`. With
 #' `decisions`, the pairs that may be one work and were not merged are written
-#' to a sheet for a person to answer; [replace_data()] applies the answers.
+#' to a sheet for a person to answer; [data_replace()] applies the answers.
 #'
 #' A reference is read as Scopus, Web of Science and bibliometrix write it:
 #' the authors first, then title, source and numbers, with the year; a title
@@ -932,7 +932,7 @@ clean_institutions <- function(data, include = "conservative", decisions = NULL,
 #' 330 such pairs against Crossref, the pairs 0.9 or more alike were all one
 #' work, and of those between 0.75 and 0.9, 95 in 100.
 #'
-#' @inheritParams clean_authors
+#' @inheritParams author_clean
 #' @param include The kinds of evidence merged without asking: one or more of
 #'   `"doi"`, `"title"` and `"page"`, or `"all"` for every one. Default
 #'   `"conservative"`: capitals and spacing only.
@@ -982,7 +982,7 @@ clean_institutions <- function(data, include = "conservative", decisions = NULL,
 #' Informetrics, 10*(2), 503-515. \doi{10.1016/j.joi.2016.02.005}
 #'
 #' @examples
-#' papers <- as_tidy(data.frame(
+#' papers <- data_tidy(data.frame(
 #'   references = c(
 #'     paste("SAQR M., LOPEZ-PERNAS S., THE LONGITUDINAL TRAJECTORIES OF ONLINE ENGAGEMENT,",
 #'           "COMPUTERS & EDUCATION, 175, (2021);",
@@ -992,24 +992,24 @@ clean_institutions <- function(data, include = "conservative", decisions = NULL,
 #'   year = c(2022, 2023)
 #' ))
 #' # Four spellings, three works: the two of Tedre differ only by capitals.
-#' clean_references(papers)
+#' reference_clean(papers)
 #'
 #' # By first author, year and title, the two of Saqr are one work too.
-#' cleaned <- clean_references(papers, include = "title")
-#' to_long(cleaned, what = "references")
+#' cleaned <- reference_clean(papers, include = "title")
+#' data_long(cleaned, what = "references")
 #'
 #' # Or the pair is left for a person to decide.
 #' sheet <- tempfile(fileext = ".csv")
-#' cleaned <- clean_references(papers, decisions = sheet)
+#' cleaned <- reference_clean(papers, decisions = sheet)
 #' utils::read.csv(sheet)
-#' @seealso [list_references()] for the references with their counts;
-#'   [replace_data()] to apply the answers of the sheet; [clean_authors()],
-#'   [clean_keywords()] and [clean_institutions()], the other cleaners.
+#' @seealso [reference_list()] for the references with their counts;
+#'   [data_replace()] to apply the answers of the sheet; [author_clean()],
+#'   [keyword_clean()] and [institution_clean()], the other cleaners.
 #' @export
-clean_references <- function(data, include = "conservative", decisions = NULL, find = "all", threshold = NULL,
+reference_clean <- function(data, include = "conservative", decisions = NULL, find = "all", threshold = NULL,
                              min_papers = 1, sep = ";", block_limit = 500) {
   .bb_one_string(sep, "sep")
-  papers <- as_tidy(data)
+  papers <- data_tidy(data)
   .bb_needs(papers, "references")
   kinds <- .cd_include(include, .rf_kinds)
   finders <- .cd_find(find, "edit")

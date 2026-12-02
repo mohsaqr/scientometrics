@@ -87,14 +87,14 @@ search_terms <- c("learning analytics", "learning analytics (la)")
 
 ## Strategic diagram of research themes
 
-`thematic_map()` builds the co-word network of the 250 most frequent keywords with association strength,
+`theme_map()` builds the co-word network of the 250 most frequent keywords with association strength,
 clusters it with the Louvain method from ten seeds and keeps the partition of highest modularity; the
 centrality and density of a theme count only its keywords with at least five papers per thousand papers
 of the corpus.
 
 ```{r themes, message = TRUE}
-themes <- thematic_map(la, remove = search_terms)
-theme_table <- get_results(themes, "themes")
+themes <- theme_map(la, remove = search_terms)
+theme_table <- result_get(themes, "themes")
 theme_table
 ```
 
@@ -111,7 +111,7 @@ plot(themes)
 The niche theme joins assessment with game-based learning and dashboards.
 
 ```{r themes-words}
-theme_words <- get_results(themes, "words")
+theme_words <- result_get(themes, "words")
 assessment <- subset(theme_words, name == "ASSESSMENT")
 head(assessment, 8)
 ```
@@ -127,7 +127,7 @@ ten runs are compared with the partition kept by the adjusted Rand index and the
 information, both 1 for an identical partition.
 
 ```{r themes-stability}
-stability <- get_results(themes, "stability")
+stability <- result_get(themes, "stability")
 stability
 ```
 
@@ -140,13 +140,13 @@ of the basic theme is not.
 
 ## Thematic evolution across periods
 
-`thematic_evolution()` maps the themes of three periods, cut after 2015 and after 2020, each on its own
+`theme_evolution()` maps the themes of three periods, cut after 2015 and after 2020, each on its own
 papers, and links each theme to the themes of the next period that share keywords with it.
 
 ```{r evolution}
 period_cuts <- c(2015, 2020)
-evolution <- thematic_evolution(la, years = period_cuts, remove = search_terms)
-periods <- get_results(evolution, "periods")
+evolution <- theme_evolution(la, years = period_cuts, remove = search_terms)
+periods <- result_get(evolution, "periods")
 periods
 ```
 
@@ -155,7 +155,7 @@ number of themes falls from 12 to 7 and 6: the early literature is fragmented in
 and the later one is organised around fewer, larger ones.
 
 ```{r evolution-themes}
-period_themes <- get_results(evolution, "themes")
+period_themes <- result_get(evolution, "themes")
 period_themes
 ```
 
@@ -165,7 +165,7 @@ feedback are motor themes. In 2021-2025 machine learning is the largest theme (2
 self-regulated learning and artificial intelligence are the motor themes.
 
 ```{r evolution-links}
-theme_links <- get_results(evolution, "evolution")
+theme_links <- result_get(evolution, "evolution")
 strong_links <- subset(theme_links, inclusion >= 0.25)
 strong_links
 ```
@@ -186,7 +186,7 @@ learning in 2021-2025. The renewal of the whole vocabulary of keywords is
 measured on all the distinct keywords of consecutive periods.
 
 ```{r evolution-overlap}
-vocabulary <- get_results(evolution, "overlap")
+vocabulary <- result_get(evolution, "overlap")
 vocabulary
 ```
 
@@ -196,14 +196,14 @@ the terminology of the field consolidates slowly while most keywords of each per
 
 ## Conceptual structure by multiple correspondence analysis
 
-`conceptual_structure()` runs the multiple correspondence analysis on the keywords written on at least
+`theme_structure()` runs the multiple correspondence analysis on the keywords written on at least
 100 papers (`min_degree = 100`) and clusters the keywords on the first two dimensions by Ward's
 criterion (Ward, 1963), which joins at each step the two groups whose merger least increases the
 within-group variance (`linkage = "ward.D2"`).
 
 ```{r mca, message = TRUE}
-concepts <- conceptual_structure(la, min_degree = 100, linkage = "ward.D2", remove = search_terms)
-dimensions <- get_results(concepts, "dimensions")
+concepts <- theme_structure(la, min_degree = 100, linkage = "ward.D2", remove = search_terms)
+dimensions <- result_get(concepts, "dimensions")
 head(dimensions, 4)
 ```
 
@@ -213,7 +213,7 @@ dimensions hold 28.3% and 26.2%, and the third 13.5%: the plane of the first two
 than half of the corrected inertia.
 
 ```{r mca-clusters}
-keyword_clusters <- get_results(concepts, "clusters")
+keyword_clusters <- result_get(concepts, "clusters")
 keyword_clusters
 ```
 
@@ -232,7 +232,7 @@ pedagogical cluster (positive) from the methods cluster (negative).
 
 ## Bibliographic coupling clusters of papers
 
-`coupling_map()` builds the coupling network of the 500 papers with most coupling links, finds its
+`network_coupling()` builds the coupling network of the 500 papers with most coupling links, finds its
 communities with the walktrap algorithm, which is deterministic, and labels each cluster by its three
 most frequent keywords. The centrality of a cluster is 100 times the mean PageRank of its papers in the
 coupling network. Its impact is the mean normalised citation score of its papers, the citations of a
@@ -240,8 +240,8 @@ paper divided by the mean citations of the papers of its year (Waltman et al., 2
 whose score is at least 1, as in bibliometrix.
 
 ```{r coupling, message = TRUE}
-coupled <- coupling_map(la, remove = search_terms)
-paper_clusters <- get_results(coupled, "coupling_clusters")
+coupled <- network_coupling(la, remove = search_terms)
+paper_clusters <- result_get(coupled, "coupling_clusters")
 paper_clusters
 ```
 
@@ -264,15 +264,15 @@ references their papers cite.
 ## Relations among countries, keywords and sources
 
 A three-field diagram follows the ten countries with most papers, by the country of the corresponding
-author (`extract_countries()`), through the ten most frequent keywords to the eight sources with most
+author (`country_extract()`), through the ten most frequent keywords to the eight sources with most
 papers. A link joins two entries of neighbouring fields, and its width is the number of papers that
 carry both.
 
 ```{r three-fields}
-la_countries <- extract_countries(la)
+la_countries <- country_extract(la)
 fields <- three_fields(la_countries, left = "countries", middle = "keywords", right = "sources",
                        n_left = 10, n_middle = 10, n_right = 8, remove = search_terms)
-flows <- get_results(fields, "flows")
+flows <- result_get(fields, "flows")
 head(flows, 10)
 ```
 

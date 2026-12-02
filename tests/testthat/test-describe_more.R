@@ -8,8 +8,8 @@ papers <- data.frame(
   PY = c(2020, 2021, 2021, 2022), TC = c(4, 2, 1, 0), stringsAsFactors = FALSE
 )
 
-test_that("cooccurrence() counts the papers that carry both entries", {
-  pairs <- as.data.frame(cooccurrence(papers, what = "keywords", by = "countries"))
+test_that(".cooccurrence() counts the papers that carry both entries", {
+  pairs <- as.data.frame(.cooccurrence(papers, what = "keywords", by = "countries"))
   expect_identical(names(pairs), c("name", "by", "papers", "percent_name", "percent_by", "expected", "residual"))
   # Hand-counted: Learning Analytics is in papers 1 (Finland), 2 (Spain), 4 (United Kingdom);
   # MOOCs in 1 (Finland), 3 (Finland), 4 (United Kingdom).
@@ -23,19 +23,19 @@ test_that("cooccurrence() counts the papers that carry both entries", {
   expect_equal(pairs$papers, sort(pairs$papers, decreasing = TRUE))
 })
 
-test_that("cooccurrence() is the same with the two fields swapped", {
-  one <- as.data.frame(cooccurrence(papers, what = "keywords", by = "countries"))
-  two <- as.data.frame(cooccurrence(papers, what = "countries", by = "keywords"))
+test_that(".cooccurrence() is the same with the two fields swapped", {
+  one <- as.data.frame(.cooccurrence(papers, what = "keywords", by = "countries"))
+  two <- as.data.frame(.cooccurrence(papers, what = "countries", by = "keywords"))
   key <- \(a, b, n) sort(paste(a, b, n))
   expect_identical(key(one$name, one$by, one$papers), key(two$by, two$name, two$papers))
-  expect_s3_class(plot(cooccurrence(papers)), "ggplot")
+  expect_s3_class(plot(.cooccurrence(papers)), "ggplot")
 })
 
-test_that("cooccurrence() refuses bad input by class", {
-  expect_error(cooccurrence(papers, what = "keywords", by = "keywords"), class = "scientometrics_bad_input")
-  expect_error(cooccurrence(papers, what = "titles"), class = "scientometrics_bad_input")
-  expect_error(cooccurrence(papers, n = 0), class = "scientometrics_bad_input")
-  expect_error(cooccurrence(1), class = "scientometrics_bad_input")
+test_that(".cooccurrence() refuses bad input by class", {
+  expect_error(.cooccurrence(papers, what = "keywords", by = "keywords"), class = "scientometrics_bad_input")
+  expect_error(.cooccurrence(papers, what = "titles"), class = "scientometrics_bad_input")
+  expect_error(.cooccurrence(papers, n = 0), class = "scientometrics_bad_input")
+  expect_error(.cooccurrence(1), class = "scientometrics_bad_input")
 })
 
 test_that("network_of() gives the collaboration links bibnets counts", {
@@ -54,9 +54,9 @@ test_that("network_of() gives the collaboration links bibnets counts", {
 })
 
 test_that("plot(type =) draws a ranking as a map or an alluvial, and refuses what it cannot", {
-  top <- frequencies(papers, what = "countries")
+  top <- .frequencies(papers, what = "countries")
   expect_error(plot(top, type = "pie"), class = "scientometrics_bad_input")
-  expect_error(plot(frequencies(papers, what = "sources"), type = "map"), class = "scientometrics_bad_input")
+  expect_error(plot(.frequencies(papers, what = "sources"), type = "map"), class = "scientometrics_bad_input")
   expect_error(plot(top, type = "alluvial"), class = "scientometrics_bad_input")
   expect_error(plot(top, type = "bars", measure = "rank"), class = "scientometrics_bad_input")
   expect_s3_class(plot(top, type = "bars"), "ggplot")
@@ -68,24 +68,24 @@ test_that("plot(type =) draws a ranking as a map or an alluvial, and refuses wha
   expect_equal(on_map$papers[on_map$region == "Finland"], 2)
   expect_equal(on_map$papers[on_map$region == "UK"], 1)
   odd <- data.frame(AU1_CO = c("FINLAND", "ATLANTIS"), SR = c("A", "B"), stringsAsFactors = FALSE)
-  expect_warning(plot(frequencies(odd, what = "countries"), type = "map"), class = "scientometrics_map_unmatched")
+  expect_warning(plot(.frequencies(odd, what = "countries"), type = "map"), class = "scientometrics_map_unmatched")
   skip_if_not_installed("ggalluvial")
-  expect_s3_class(plot(frequencies(papers, what = "keywords", every = 1), type = "alluvial"), "ggplot")
+  expect_s3_class(plot(.frequencies(papers, what = "keywords", every = 1), type = "alluvial"), "ggplot")
 })
 
-test_that("export_table() formats a result as gt or LaTeX", {
+test_that("result_format() formats a result as gt or LaTeX", {
   skip_if_not_installed("gt")
-  top <- frequencies(papers, what = "sources")
-  expect_s3_class(export_table(top), "gt_tbl")
-  latex <- export_table(top, n = 1, format = "latex")
+  top <- .frequencies(papers, what = "sources")
+  expect_s3_class(result_format(top), "gt_tbl")
+  latex <- result_format(top, n = 1, format = "latex")
   expect_type(latex, "character")
   expect_match(latex, "Journal A", fixed = TRUE)
   expect_false(grepl("Journal B", latex, fixed = TRUE))
-  expect_match(export_table(top, format = "latex", case = "asis"), "JOURNAL A", fixed = TRUE)
+  expect_match(result_format(top, format = "latex", case = "asis"), "JOURNAL A", fixed = TRUE)
   expect_identical(.bb_heading(c("percent_papers", "name", "citations_per_paper")),
                    c("% papers", "Name", "Citations per paper"))
-  expect_error(export_table(papers), class = "scientometrics_bad_input")
-  expect_error(export_table(top, n = 0), class = "scientometrics_bad_input")
+  expect_error(result_format(papers), class = "scientometrics_bad_input")
+  expect_error(result_format(top, n = 0), class = "scientometrics_bad_input")
 })
 
 # ---- hand counts, errors by class and invariants ------------------------------------
@@ -96,8 +96,8 @@ two_fields <- function() {
              SR = c("A, 2020", "B, 2021", "C, 2021"), stringsAsFactors = FALSE)
 }
 
-test_that("cooccurrence() gives the expected counts and Pearson residuals of a hand count", {
-  pairs <- get_results(cooccurrence(two_fields(), what = "keywords", by = "countries"), "cooccurrence")
+test_that(".cooccurrence() gives the expected counts and Pearson residuals of a hand count", {
+  pairs <- result_get(.cooccurrence(two_fields(), what = "keywords", by = "countries"), "cooccurrence")
   # MOOCS-FINLAND 2 papers, LEARNING ANALYTICS-FINLAND 1, LEARNING ANALYTICS-SPAIN 1 (MOOCS-SPAIN 0, dropped).
   # Row sums 2 and 2, column sums 3 (FINLAND) and 1 (SPAIN), table sum 4.
   expect_identical(pairs$name, c("MOOCS", "LEARNING ANALYTICS", "LEARNING ANALYTICS"))
@@ -106,22 +106,22 @@ test_that("cooccurrence() gives the expected counts and Pearson residuals of a h
   expect_equal(pairs$residual, c((2 - 1.5) / sqrt(1.5), (1 - 1.5) / sqrt(1.5), (1 - 0.5) / sqrt(0.5)))
   expect_equal(pairs$percent_by, c(200 / 3, 100 / 3, 100))
   # Following only the most frequent country leaves FINLAND, and each keyword is all of its row.
-  one <- get_results(cooccurrence(two_fields(), what = "keywords", by = "countries", by_n = 1), "cooccurrence")
+  one <- result_get(.cooccurrence(two_fields(), what = "keywords", by = "countries", by_n = 1), "cooccurrence")
   expect_identical(one$by, c("FINLAND", "FINLAND"))
   expect_equal(one$percent_name, c(100, 100))
 })
 
-test_that("cooccurrence() refuses more bad input by class", {
-  expect_error(cooccurrence(two_fields(), by_n = 0), class = "scientometrics_bad_input")
-  expect_error(cooccurrence(two_fields(), what = "keywords", by = "countries", by_column = "XX"),
+test_that(".cooccurrence() refuses more bad input by class", {
+  expect_error(.cooccurrence(two_fields(), by_n = 0), class = "scientometrics_bad_input")
+  expect_error(.cooccurrence(two_fields(), what = "keywords", by = "countries", by_column = "XX"),
                class = "scientometrics_bad_input")
-  expect_error(cooccurrence(two_fields(), sep = 1), class = "scientometrics_bad_input")
+  expect_error(.cooccurrence(two_fields(), sep = 1), class = "scientometrics_bad_input")
 })
 
-test_that("cooccurrence() does not depend on the order of the papers, and each column's shares add to 100", {
+test_that(".cooccurrence() does not depend on the order of the papers, and each column's shares add to 100", {
   papers <- two_fields()
-  pairs <- get_results(cooccurrence(papers, what = "keywords", by = "countries"), "cooccurrence")
-  backward <- get_results(cooccurrence(papers[rev(seq_len(nrow(papers))), ], what = "keywords", by = "countries"),
+  pairs <- result_get(.cooccurrence(papers, what = "keywords", by = "countries"), "cooccurrence")
+  backward <- result_get(.cooccurrence(papers[rev(seq_len(nrow(papers))), ], what = "keywords", by = "countries"),
                           "cooccurrence")
   expect_identical(pairs, backward)
   expect_equal(unname(c(tapply(pairs$percent_by, pairs$by, sum))), c(100, 100))
@@ -140,16 +140,16 @@ test_that("network_of() refuses bad input by class and does not depend on the or
   expect_equal(links$count[links$from == "SAQR M" & links$to == "TEDRE M"], 2)
 })
 
-test_that("export_table() writes the title, headings and one-decimal shares, and refuses bad input by class", {
+test_that("result_format() writes the title, headings and one-decimal shares, and refuses bad input by class", {
   skip_if_not_installed("gt")
-  top <- frequencies(data.frame(SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B"), PY = c(2020, 2020, 2021)),
+  top <- .frequencies(data.frame(SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B"), PY = c(2020, 2020, 2021)),
                      what = "sources")
-  latex <- export_table(top, format = "latex", title = TRUE)
+  latex <- result_format(top, format = "latex", title = TRUE)
   # JOURNAL A has 2 of 3 papers: 66.7%.
   expect_match(latex, "Top sources: 2 of 2", fixed = TRUE)
   expect_match(latex, "Journal A & 2 & 66.7", fixed = TRUE)
-  expect_false(grepl("Top sources", export_table(top, format = "latex"), fixed = TRUE))
+  expect_false(grepl("Top sources", result_format(top, format = "latex"), fixed = TRUE))
   expect_identical(.bb_heading(c("percent", "cumulative_percent", "year")), c("%", "Cumulative percent", "Year"))
-  expect_error(export_table(top, title = NA), class = "scientometrics_bad_input")
-  expect_error(export_table(top, n = 1.5), class = "scientometrics_bad_input")
+  expect_error(result_format(top, title = NA), class = "scientometrics_bad_input")
+  expect_error(result_format(top, n = 1.5), class = "scientometrics_bad_input")
 })

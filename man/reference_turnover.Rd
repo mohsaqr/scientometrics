@@ -10,13 +10,14 @@ reference_turnover(
   top = 50,
   identity = c("work", "text"),
   sep = ";",
-  span = NULL
+  span = NULL,
+  plot = FALSE
 )
 }
 \arguments{
 \item{data}{A bibliography with one row per paper (tidy columns
 \code{references} and \code{year}, or bibliometrix's \code{CR} and \code{PY}), or the table
-of \code{\link[=reference_table]{reference_table()}}, which is read once for every \code{reference_} verb.}
+of \code{\link[=reference_extract]{reference_extract()}}, which is read once for every \code{reference_} verb.}
 
 \item{window}{How many years before and after count as "before" and
 "later": one whole number, 1 or more. Default \code{NULL} (or \code{Inf}): all of
@@ -27,7 +28,7 @@ them.}
 1, -1 or undefined). Default 50.}
 
 \item{identity}{How a cited work is known: \code{"work"} (default) or \code{"text"};
-see \code{\link[=reference_table]{reference_table()}}. A table of \code{\link[=reference_table]{reference_table()}} keeps the
+see \code{\link[=reference_extract]{reference_extract()}}. A table of \code{\link[=reference_extract]{reference_extract()}} keeps the
 identity it was read with.}
 
 \item{sep}{The separator between the references of a paper. Default
@@ -35,9 +36,12 @@ identity it was read with.}
 
 \item{span}{The citing years to keep, such as \code{c(1990, 2025)}; \code{NA} leaves
 an end open. Default \code{NULL}: every year.}
+
+\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
+figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
 }
 \value{
-A \code{scientometrics_result} with one table, \code{get_results(x, "turnover")}, one row per citing year with a named work:
+A \code{scientometrics_result} with one table, \code{result_get(x, "turnover")}, one row per citing year with a named work:
 \itemize{
 \item \code{year}: the citing year;
 \item \code{works}: the distinct works cited that year;
@@ -66,7 +70,7 @@ same works or keeps replacing them.
 }
 \details{
 Each cited work falls, in each citing year in which it is cited, in one of
-four classes, as authors do in \code{\link[=author_turnover]{author_turnover()}}:
+four classes, as authors do in \code{\link[=authorship_turnover]{authorship_turnover()}}:
 \itemize{
 \item \code{newcomers}: cited that year for the first time, and again later;
 \item \code{transients}: cited that year and in no other;
@@ -126,7 +130,7 @@ years of each kind.
 All of these depend on the size of the citing literature: a larger year
 cites more works and retains more of them (Zhou and colleagues show it). A
 work written two ways counts as two works, which inflates the transients:
-clean the references first (\code{\link[=clean_references]{clean_references()}}).
+clean the references first (\code{\link[=reference_clean]{reference_clean()}}).
 }
 \section{Status}{
 
@@ -147,7 +151,7 @@ papers <- data.frame(
 # 2011: Kim is a newcomer (cited again in 2012), Lee a terminator (cited in
 # 2010, not after 2011). 2012 cites one of the two works of 2011 again.
 turnover <- reference_turnover(papers)
-get_results(turnover, "turnover")
+result_get(turnover, "turnover")
 }
 \references{
 Chu, J. S. G., & Evans, J. A. (2021). Slowed canonical progress in large
@@ -168,7 +172,7 @@ disciplines: Quantifying the successive and distant reuse of references.
 74(13), 1515-1531. \doi{10.1002/asi.24833}
 }
 \seealso{
-\code{\link[=reference_table]{reference_table()}}, \code{\link[=reference_survival]{reference_survival()}} for how long works go
-on being cited, \code{\link[=reference_concentration]{reference_concentration()}}, \code{\link[=author_turnover]{author_turnover()}} for the
+\code{\link[=reference_extract]{reference_extract()}}, \code{\link[=reference_survival]{reference_survival()}} for how long works go
+on being cited, \code{\link[=reference_concentration]{reference_concentration()}}, \code{\link[=authorship_turnover]{authorship_turnover()}} for the
 same classes of authors.
 }

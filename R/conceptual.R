@@ -13,7 +13,7 @@
 
 # The terms of each paper, one element per appearance: `row` (the row of the
 # paper in `data`) and `term`. Keywords are split on `sep` and trimmed; the
-# words of a text are read as extract_keywords(method = "ngrams") reads them.
+# words of a text are read as keyword_extract(method = "ngrams") reads them.
 .cs_terms <- function(data, field, column, sep, ngrams, stemming, stop_words, remove, caller) {
   values <- as.character(data[[column]])
   if (field %in% c("keywords", "keywords_plus") || !identical(column, .cs_fields[[field]])) {
@@ -28,7 +28,7 @@
     kept <- kept & !written_na
     row <- row[kept]
     # Spellings that differ only in capitals are one term, written as most papers write it,
-    # as frequencies() counts them; data all in capitals (bibliometrix) is read as it is.
+    # as keyword_descriptives() counts them; data all in capitals (bibliometrix) is read as it is.
     term <- .bb_one_spelling(term[kept])
   } else {
     tokens <- .kx_tokens(values, unique(c(.kx_stop_words, tolower(stop_words))))
@@ -115,7 +115,7 @@
 #' Map the terms of a field on a plane and cluster them: its conceptual structure
 #'
 #' @description
-#' `conceptual_structure()` places the terms of a field (keywords, keywords
+#' `theme_structure()` places the terms of a field (keywords, keywords
 #' plus, or the words of titles or abstracts) on a plane, so that terms
 #' written in the same papers stand together and terms rarely written
 #' together stand apart, and groups the terms of the plane into clusters. It
@@ -183,7 +183,7 @@
 #' are named.
 #'
 #' **Titles and abstracts.** Their terms are every stretch of exactly
-#' `ngrams` words, read as [extract_keywords()] reads them with
+#' `ngrams` words, read as [keyword_extract()] reads them with
 #' `method = "ngrams"`: English stop words, numbers and punctuation end a
 #' stretch. bibliometrix uses the stop words of the tidytext package and
 #' lets a stretch run over punctuation, so its terms of titles and abstracts
@@ -195,10 +195,10 @@
 #' depend on the rule that cuts the tree, and on the terms kept: try another
 #' `min_degree`. A keyword is read as it is written, except that spellings
 #' differing only in capitals are one keyword, shown as most papers write it
-#' (as [frequencies()] counts them; data all in capitals is read as it is).
-#' Clean the keywords first ([clean_keywords()]).
+#' (as [keyword_descriptives()] counts them; data all in capitals is read as it is).
+#' Clean the keywords first ([keyword_clean()]).
 #'
-#' @inheritParams frequencies
+#' @inheritParams keyword_descriptives
 #' @param field The terms: `"keywords"` (default, `DE`), `"keywords_plus"`
 #'   (`ID`), `"titles"` (`TI`) or `"abstracts"` (`AB`).
 #' @param method `"MCA"` (default), `"CA"` or `"MDS"`.
@@ -224,31 +224,33 @@
 #'   to the English stop words. Default `NULL`.
 #' @param column A column to read the terms from, split on `sep`, in place
 #'   of the column of `field`; for instance one written by
-#'   [extract_keywords()]. Default `NULL`.
+#'   [keyword_extract()]. Default `NULL`.
 #'
-#' @return A `scientometrics_result`. [get_results()] gives its tables by
+#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
+#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
+#' @return A `scientometrics_result`. [result_get()] gives its tables by
 #'   name, each a data frame:
-#'   * `get_results(x, "term_map")` (also `as.data.frame(x)`): one row per
+#'   * `result_get(x, "term_map")` (also `as.data.frame(x)`): one row per
 #'     term kept, most written first: `term`, `papers` (papers with it),
 #'     `occurrences` (times written), `dim1`, `dim2`, `contribution` (its
 #'     share of the inertia of the two dimensions; `NA` for `"MDS"`) and
 #'     `cluster`.
-#'   * `get_results(x, "dimensions")`: one row per dimension: `dimension`,
+#'   * `result_get(x, "dimensions")`: one row per dimension: `dimension`,
 #'     `eigenvalue`, `percent`, `cumulative_percent` and, for `"CA"` and
 #'     `"MCA"`, `benzecri_eigenvalue` and `benzecri_percent`. For `"MDS"`,
 #'     the eigenvalues of [stats::cmdscale()] above 0, `percent` their share
 #'     of the sum of those.
-#'   * `get_results(x, "clusters")`: one row per cluster: `cluster`,
+#'   * `result_get(x, "clusters")`: one row per cluster: `cluster`,
 #'     `terms`, `dim1` and `dim2` (the centre) and `top_terms` (the three
 #'     terms with most papers).
-#'   * `get_results(x, "documents")` (not for `"MDS"`): one row per paper on
+#'   * `result_get(x, "documents")` (not for `"MDS"`): one row per paper on
 #'     the map: `paper` (the `SR` of the paper, or its row), `row`, `dim1`,
 #'     `dim2`, `contribution`, `cited` (`TC`, `NA` without it) and
 #'     `cluster`.
-#'   * `get_results(x, "contributing")` and `get_results(x, "cited")` (not
+#'   * `result_get(x, "contributing")` and `result_get(x, "cited")` (not
 #'     for `"MDS"`; `"cited"` only with `TC`): the papers named in each
 #'     cluster: `cluster`, `rank` and the columns of `"documents"`.
-#'   * `get_results(x, "dendrogram")`: one row per merge of the tree: `step`,
+#'   * `result_get(x, "dendrogram")`: one row per merge of the tree: `step`,
 #'     `left`, `right` (a term, or `"step k"` for the group made at step k),
 #'     `height` and `clusters` (the clusters after the merge).
 #'
@@ -295,18 +297,18 @@
 #'   TC = c(10, 4, 7, 12, 1, 3, 9, 2),
 #'   PY = 2017:2024
 #' )
-#' map <- conceptual_structure(papers, method = "CA", clusters = 2)
+#' map <- theme_structure(papers, method = "CA", clusters = 2)
 #' map
-#' get_results(map, "dimensions")
-#' get_results(map, "contributing")
+#' result_get(map, "dimensions")
+#' result_get(map, "contributing")
 #' plot(map)
 #' plot(map, type = "dendrogram")
-#' conceptual_structure(papers, method = "MCA", clusters = 2)
-#' @seealso [thematic_map()] for themes from the keyword network,
-#'   [extract_keywords()] for terms of titles and abstracts, [network_of()],
-#'   [clean_keywords()].
+#' theme_structure(papers, method = "MCA", clusters = 2)
+#' @seealso [theme_map()] for themes from the keyword network,
+#'   [keyword_extract()] for terms of titles and abstracts, [network_of()],
+#'   [keyword_clean()].
 #' @export
-conceptual_structure <- function(data, field = c("keywords", "keywords_plus", "titles", "abstracts"),
+theme_structure <- function(data, field = c("keywords", "keywords_plus", "titles", "abstracts"),
                                  method = c("MCA", "CA", "MDS"), min_degree = 2, clusters = "auto", k_max = 5,
                                  linkage = "average", coordinates = NULL, binary = FALSE, top_documents = 2,
                                  ngrams = 1, stemming = FALSE, stop_words = NULL, column = NULL, sep = ";",

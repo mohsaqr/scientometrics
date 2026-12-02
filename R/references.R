@@ -66,7 +66,7 @@
 # One row for each cited work in each citing paper: `paper` (the row of the data), `citing_year`,
 # `reference` (as written), `cited_year`, `work` (the key). A work cited twice in one paper counts once.
 .rf_long <- function(data, identity, sep, caller, cores = 1) {
-  # A table made by reference_table() is taken as it is.
+  # A table made by reference_extract() is taken as it is.
   if (inherits(data, "scientometrics_result") && identical(attr(data, "describe")$kind, "reference_table")) {
     return(unclass(data)$references)
   }
@@ -122,7 +122,7 @@
 #' Read the cited references of a corpus into one table, once
 #'
 #' @description
-#' `reference_table()` reads the references of every paper into one table, one
+#' `reference_extract()` reads the references of every paper into one table, one
 #' row per citing paper and cited work, with the year of each and the key that
 #' tells cited works apart. It answers which works each paper cites, and when.
 #' Every `reference_` verb takes this table in place of the papers, so that a
@@ -204,7 +204,7 @@
 #' by hand, a separator they never hold (such as `" | "`) is safest.
 #'
 #' @param data A bibliography with one row per paper: a tidy one (columns
-#'   `references` and `year`, as [read_data()] gives) or a bibliometrix data
+#'   `references` and `year`, as [data_read()] gives) or a bibliometrix data
 #'   frame (`CR` and `PY`).
 #' @param identity How a cited work is known: `"work"` (default; first author,
 #'   year and first page) or `"text"` (the whole reference). See *Details*.
@@ -221,7 +221,7 @@
 #'   every row of `data` (also the rows outside `span`). Given, the table has a
 #'   column `id` beside `paper`. Default `NULL`: no `id` column.
 #'
-#' @return A `scientometrics_result` with one table, `get_results(x,
+#' @return A `scientometrics_result` with one table, `result_get(x,
 #'   "references")`, one row per citing paper and cited work:
 #'   * `paper`: the row of the paper in `data` (as given, before `span`);
 #'   * `id`: the paper's identifier, only when `id` is given;
@@ -246,8 +246,8 @@
 #'
 #' @seealso [reference_age()], [reference_turnover()], [reference_survival()],
 #'   [reference_trajectories()], [reference_concentration()],
-#'   [reference_bursts()], [reference_years_by_period()] take the table;
-#'   [clean_references()] merges spellings of one work first.
+#'   [reference_bursts()], [reference_periods()] take the table;
+#'   [reference_clean()] merges spellings of one work first.
 #'
 #' @examples
 #' papers <- data.frame(
@@ -259,20 +259,20 @@
 #'   year = c(2010, 2011)
 #' )
 #' # The two spellings of Lee (2001) are one work, LEE|2001|P1.
-#' cited <- reference_table(papers, id = "id")
-#' get_results(cited, "references")
+#' cited <- reference_extract(papers, id = "id")
+#' result_get(cited, "references")
 #' # Under "text" they are two works.
-#' as_written <- reference_table(papers, identity = "text")
-#' get_results(as_written, "references")
+#' as_written <- reference_extract(papers, identity = "text")
+#' result_get(as_written, "references")
 #' # The table is read once and given to the other reference_ verbs.
 #' aged <- reference_age(cited)
-#' get_results(aged, "ages")
+#' result_get(aged, "ages")
 #' @section Status:
 #' **Experimental.** Under review: its arguments, columns and results may
 #'   change without notice. Do not rely on it in published work yet.
 #'
 #' @export
-reference_table <- function(data, identity = c("work", "text"), cores = 1, sep = ";", span = NULL, id = NULL) {
+reference_extract <- function(data, identity = c("work", "text"), cores = 1, sep = ";", span = NULL, id = NULL) {
   identity <- .rf_identity(identity)
   .bb_whole(cores, "cores")
   if (!is.finite(cores)) .bad_input("`cores` must be one whole number, 1 or more")
@@ -298,7 +298,7 @@ reference_table <- function(data, identity = c("work", "text"), cores = 1, sep =
 }
 
 # The references a verb counts, one row per citing paper and cited work (see .rf_long()): read from the papers,
-# or taken from a table of reference_table(). `paper` is the row of the paper in the data as given. The keys are
+# or taken from a table of reference_extract(). `paper` is the row of the paper in the data as given. The keys are
 # made from every paper of the data and `span` then keeps the citing years inside it, from the papers as from a
 # table, so both give the same keys and the same rows (the volumes of a key are compared over the whole data).
 # From a table, an `identity` given (`given_identity`) must be the table's own: the keys cannot be made again
@@ -307,10 +307,10 @@ reference_table <- function(data, identity = c("work", "text"), cores = 1, sep =
   if (.rf_is_table(data)) {
     built <- attr(data, "describe")$identity
     if (given_identity && !identical(identity, built)) {
-      .bad_input(sprintf("the table was read with identity \"%s\"; read the papers again with reference_table(identity = \"%s\")",
+      .bad_input(sprintf("the table was read with identity \"%s\"; read the papers again with reference_extract(identity = \"%s\")",
                          built, identity))
     }
-    if (!is.null(id)) .bad_input("`id` is set when the table is read: reference_table(id = )")
+    if (!is.null(id)) .bad_input("`id` is set when the table is read: reference_extract(id = )")
     .rf_check_span(span)
     stored <- unclass(data)$references
     # A table saved by an earlier version, or edited, can hold years the papers would not give: they are checked
@@ -442,7 +442,7 @@ reference_table <- function(data, identity = c("work", "text"), cores = 1, sep =
 #'
 #' @param data A bibliography with one row per paper (tidy columns
 #'   `references` and `year`, or bibliometrix's `CR` and `PY`), or the table
-#'   of [reference_table()], which is read once for every `reference_` verb.
+#'   of [reference_extract()], which is read once for every `reference_` verb.
 #' @param recent The age up to which a reference counts as recent, for
 #'   `price_index`: one whole number, 0 or more. Default 5.
 #' @param old The age from which a reference counts as old, for
@@ -450,11 +450,11 @@ reference_table <- function(data, identity = c("work", "text"), cores = 1, sep =
 #' @param window The largest age counted: one whole number, 1 or more (`Inf`
 #'   for no limit). Default 100.
 #' @param identity How a cited work is known: `"work"` (default) or `"text"`;
-#'   see [reference_table()]. The age of a reference does not depend on it,
+#'   see [reference_extract()]. The age of a reference does not depend on it,
 #'   but the measures do: two spellings of one work in a paper are one
 #'   reference under an identity that merges them and two under one that does
 #'   not, so they weigh once or twice in that paper's year. A table of
-#'   [reference_table()] keeps the identity it was read with; another
+#'   [reference_extract()] keeps the identity it was read with; another
 #'   `identity` given with it is refused.
 #' @param sep The separator between the references of a paper. Default
 #'   `";"`.
@@ -463,11 +463,13 @@ reference_table <- function(data, identity = c("work", "text"), cores = 1, sep =
 #' @param id The column of `data` that names each paper, such as `"id"`; its
 #'   values must be present, not blank, and differ from paper to paper.
 #'   Given, the `papers` table has a column `id` beside `paper`. For a table
-#'   of [reference_table()], give `id` there. Default `NULL`.
+#'   of [reference_extract()], give `id` there. Default `NULL`.
 #'
+#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
+#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
 #' @return A `scientometrics_result` with two tables.
 #'
-#'   `get_results(x, "ages")`: one row per citing year:
+#'   `result_get(x, "ages")`: one row per citing year:
 #'   * `year`: the citing year;
 #'   * `papers`: papers of the year with at least one reference;
 #'   * `references`: their references (distinct works per paper, with or
@@ -480,7 +482,7 @@ reference_table <- function(data, identity = c("work", "text"), cores = 1, sep =
 #'     old;
 #'   * `percent_old`: percent at least `old` years old.
 #'
-#'   `get_results(x, "papers")`: one row per citing paper with a dated
+#'   `result_get(x, "papers")`: one row per citing paper with a dated
 #'   reference: `paper` (its row in `data`), `id` (when `id` is given),
 #'   `year`, `references` (its dated references), `mean_age`, `sd_age` (the
 #'   sample standard deviation, `NA` for one reference) and `cov_age`
@@ -490,7 +492,7 @@ reference_table <- function(data, identity = c("work", "text"), cores = 1, sep =
 #'   Raises `scientometrics_bad_input` for a bad argument, when `data` has no
 #'   column of references or of years, when a year is infinite or not a whole
 #'   number, when no paper with a year has a reference, or when a table of
-#'   [reference_table()] is given with another `identity` or with `id`.
+#'   [reference_extract()] is given with another `identity` or with `id`.
 #'
 #' @references
 #' Egghe, L. (1997). Price index and its relation to the mean and median
@@ -516,7 +518,7 @@ reference_table <- function(data, identity = c("work", "text"), cores = 1, sep =
 #' C. Y., & Shetty, N. (2014). On the shoulders of giants: The growing impact
 #' of older articles. arXiv:1411.0275. \doi{10.48550/arXiv.1411.0275}
 #'
-#' @seealso [reference_table()] to read the references once,
+#' @seealso [reference_extract()] to read the references once,
 #'   [reference_years()] for the spectrogram of the cited years,
 #'   [reference_turnover()], [reference_survival()].
 #'
@@ -531,8 +533,8 @@ reference_table <- function(data, identity = c("work", "text"), cores = 1, sep =
 #' )
 #' # 2015: ages 14 and 5 (mean 9.5, half of them recent); 2020: age 19.
 #' aged <- reference_age(papers, id = "id")
-#' get_results(aged, "ages")
-#' get_results(aged, "papers")
+#' result_get(aged, "ages")
+#' result_get(aged, "papers")
 #' @section Status:
 #' **Experimental.** Under review: its arguments, columns and results may
 #'   change without notice. Do not rely on it in published work yet.
@@ -590,7 +592,7 @@ reference_age <- function(data, recent = 5, old = 10, window = 100, identity = c
              list(tables = list(papers = papers)))
 }
 
-# The class of each unit in each year it appears (as author_turnover() reads authors): `newcomer` (first
+# The class of each unit in each year it appears (as authorship_turnover() reads authors): `newcomer` (first
 # year, seen later), `transient` (one year only), `terminator` (seen before, not after), `continuant`.
 .rf_demography <- function(unit, year, window) {
   seen <- unique(data.frame(unit = unit, year = year, stringsAsFactors = FALSE))
@@ -617,7 +619,7 @@ reference_age <- function(data, recent = 5, old = 10, window = 100, identity = c
 #'
 #' @details
 #' Each cited work falls, in each citing year in which it is cited, in one of
-#' four classes, as authors do in [author_turnover()]:
+#' four classes, as authors do in [authorship_turnover()]:
 #'
 #' * `newcomers`: cited that year for the first time, and again later;
 #' * `transients`: cited that year and in no other;
@@ -675,7 +677,7 @@ reference_age <- function(data, recent = 5, old = 10, window = 100, identity = c
 #' All of these depend on the size of the citing literature: a larger year
 #' cites more works and retains more of them (Zhou and colleagues show it). A
 #' work written two ways counts as two works, which inflates the transients:
-#' clean the references first ([clean_references()]).
+#' clean the references first ([reference_clean()]).
 #'
 #' @inheritParams reference_age
 #' @param window How many years before and after count as "before" and
@@ -685,10 +687,12 @@ reference_age <- function(data, recent = 5, old = 10, window = 100, identity = c
 #'   `top_rank_correlation`: one whole number, 3 or more (with two works rho is
 #'   1, -1 or undefined). Default 50.
 #' @param identity How a cited work is known: `"work"` (default) or `"text"`;
-#'   see [reference_table()]. A table of [reference_table()] keeps the
+#'   see [reference_extract()]. A table of [reference_extract()] keeps the
 #'   identity it was read with.
 #'
-#' @return A `scientometrics_result` with one table, `get_results(x,
+#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
+#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
+#' @return A `scientometrics_result` with one table, `result_get(x,
 #'   "turnover")`, one row per citing year with a named work:
 #'   * `year`: the citing year;
 #'   * `works`: the distinct works cited that year;
@@ -724,8 +728,8 @@ reference_age <- function(data, recent = 5, old = 10, window = 100, identity = c
 #' *Journal of the Association for Information Science and Technology*,
 #' 74(13), 1515-1531. \doi{10.1002/asi.24833}
 #'
-#' @seealso [reference_table()], [reference_survival()] for how long works go
-#'   on being cited, [reference_concentration()], [author_turnover()] for the
+#' @seealso [reference_extract()], [reference_survival()] for how long works go
+#'   on being cited, [reference_concentration()], [authorship_turnover()] for the
 #'   same classes of authors.
 #'
 #' @examples
@@ -741,7 +745,7 @@ reference_age <- function(data, recent = 5, old = 10, window = 100, identity = c
 #' # 2011: Kim is a newcomer (cited again in 2012), Lee a terminator (cited in
 #' # 2010, not after 2011). 2012 cites one of the two works of 2011 again.
 #' turnover <- reference_turnover(papers)
-#' get_results(turnover, "turnover")
+#' result_get(turnover, "turnover")
 #' @section Status:
 #' **Experimental.** Under review: its arguments, columns and results may
 #'   change without notice. Do not rely on it in published work yet.
@@ -899,10 +903,12 @@ reference_turnover <- function(data, window = NULL, top = 50, identity = c("work
 #' @param conf_level The confidence level of the limits, above 0 and below 1.
 #'   Default 0.95.
 #'
+#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
+#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
 #' @return A `scientometrics_result` with two tables. `plot(x)` draws the
 #'   share still cited of each cohort.
 #'
-#'   `get_results(x, "cohorts")`, one row per cohort (first citing year):
+#'   `result_get(x, "cohorts")`, one row per cohort (first citing year):
 #'   `cohort`; `works`, the works first cited that year; `percent_once`, the
 #'   percentage of them cited in one year only; `followed`, those with
 #'   `min_citations` citing papers or more; `ended` and `still_cited`, the
@@ -911,7 +917,7 @@ reference_turnover <- function(data, window = NULL, top = 50, identity = c("work
 #'   can be seen yet, or no work of it is followed); `median_years`,
 #'   `median_lower` and `median_upper`, in years.
 #'
-#'   `get_results(x, "survival")`, one row per cohort and year since the first
+#'   `result_get(x, "survival")`, one row per cohort and year since the first
 #'   citation, for the years in which an exit can be seen (no rows when there
 #'   are none): `cohort`, `years`, `at_risk`, `exits`, `survival` (`S(t)`, a
 #'   share from 0 to 1), `lower` and `upper` (its limits).
@@ -935,7 +941,7 @@ reference_turnover <- function(data, window = NULL, top = 50, identity = c("work
 #' \doi{10.1073/pnas.1800478115}
 #'
 #' @seealso [reference_turnover()] for the year-to-year classes,
-#'   [reference_trajectories()], [author_survival()] for the same estimate of
+#'   [reference_trajectories()], [authorship_survival()] for the same estimate of
 #'   authors.
 #'
 #' @examples
@@ -950,8 +956,8 @@ reference_turnover <- function(data, window = NULL, top = 50, identity = c("work
 #' )
 #' # Lee (cohort 2010) leaves after 2 years; Kim (cohort 2011) after 2 years.
 #' lasting <- reference_survival(papers)
-#' get_results(lasting, "cohorts")
-#' get_results(lasting, "survival")
+#' result_get(lasting, "cohorts")
+#' result_get(lasting, "survival")
 #' @section Status:
 #' **Experimental.** Under review: its arguments, columns and results may
 #'   change without notice. Do not rely on it in published work yet.
@@ -1152,18 +1158,20 @@ reference_survival <- function(data, buffer = 3, min_citations = 1, conf_level =
 #'   whole number, 1 or more. Default 10. Works below it are still listed when
 #'   they are among the `n` most cited, with `sequence` and `type` `NA`.
 #'
+#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
+#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
 #' @return A `scientometrics_result` with two tables. `plot(x)` draws the
 #'   citations of each work by year, one panel each.
 #'
-#'   `get_results(x, "trajectories")`, one row per work, most cited first
+#'   `result_get(x, "trajectories")`, one row per work, most cited first
 #'   (ties by key): `reference` (the most frequent text of the work),
 #'   `cited_year` (its year), `citations` (citing papers, from its year on),
 #'   `first_cited`, `last_cited`, `peak_year`, `peak_citations`,
 #'   `years_to_peak`, `beauty` (B), `awakening_year`, `sequence` (the codes,
 #'   one per coded year, `NA` when not typed), `type` (`NA` when not typed)
-#'   and `work` (the key of the work, see [reference_table()]).
+#'   and `work` (the key of the work, see [reference_extract()]).
 #'
-#'   `get_results(x, "counts")`, one row per work and citing year in which it
+#'   `result_get(x, "counts")`, one row per work and citing year in which it
 #'   is cited: `work`, `citing_year`, `citations`.
 #'
 #'   Raises `scientometrics_bad_input` for a bad argument, when `data` has no
@@ -1182,7 +1190,7 @@ reference_survival <- function(data, buffer = 3, min_citations = 1, conf_level =
 #' \doi{10.1007/s11192-018-2733-7}
 #'
 #' @seealso [reference_bursts()] for the years of sudden attention,
-#'   [reference_years()], [cited_references()], [reference_table()].
+#'   [reference_years()], [reference_ranking()], [reference_extract()].
 #'
 #' @examples
 #' cites <- c(rep("Lee A., T1, J, 1, pp. 1-9, (2002)", 6),
@@ -1193,8 +1201,8 @@ reference_survival <- function(data, buffer = 3, min_citations = 1, conf_level =
 #' # Lee is cited once in 2002, then sleeps until 2010: beauty 11, awakening
 #' # in 2009. Kim rises from 2006 and fades: beauty 3.
 #' paths <- reference_trajectories(papers, min_citations = 2)
-#' get_results(paths, "trajectories")
-#' get_results(paths, "counts")
+#' result_get(paths, "trajectories")
+#' result_get(paths, "counts")
 #' @section Status:
 #' **Experimental.** Under review: its arguments, columns and results may
 #'   change without notice. Do not rely on it in published work yet.
@@ -1300,14 +1308,14 @@ reference_trajectories <- function(data, n = 20, min_citations = 10, identity = 
 #' * `entries_for_half`: the fewest works holding half of the citations;
 #'   `percent_entries_for_half` as a percent of \eqn{n}.
 #'
-#' These are the measures of [concentration()], year by year. Works never
+#' These are the measures of [keyword_concentration()], year by year. Works never
 #' cited in the year are not seen, so the shares are among cited works only
 #' (Chu and Evans measure all papers of a field, cited or not); as most works
 #' are cited once a year, the Gini of cited works is small. A work written two
 #' ways is two works and distorts the distribution, in no one direction:
 #' splitting counts (2, 2) into (2, 1, 1) raises the Gini from 0 to 1/6 and
 #' lowers the HHI from 1/2 to 3/8. Clean the references first
-#' ([clean_references()]).
+#' ([reference_clean()]).
 #'
 #' A year whose references name no work (each is a year alone) has no row.
 #'
@@ -1317,7 +1325,9 @@ reference_trajectories <- function(data, n = 20, min_citations = 10, identity = 
 #'   10%. They are sorted and each is one column; values whose percents are
 #'   equal to 15 significant digits are one column.
 #'
-#' @return A `scientometrics_result` with one table, `get_results(x,
+#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
+#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
+#' @return A `scientometrics_result` with one table, `result_get(x,
 #'   "concentration")`, one row per citing year with a named work:
 #'   * `year`: the citing year;
 #'   * `works`: the distinct works cited that year (\eqn{n});
@@ -1351,8 +1361,8 @@ reference_trajectories <- function(data, n = 20, min_citations = 10, identity = 
 #' measure with application to West Europe. *Comparative Political Studies*,
 #' 12(1), 3-27. \doi{10.1177/001041407901200101}
 #'
-#' @seealso [concentration()] for the same measures of any count,
-#'   [reference_turnover()], [reference_table()].
+#' @seealso [keyword_concentration()] for the same measures of any count,
+#'   [reference_turnover()], [reference_extract()].
 #'
 #' @examples
 #' papers <- data.frame(
@@ -1366,7 +1376,7 @@ reference_trajectories <- function(data, n = 20, min_citations = 10, identity = 
 #' # 2010: Lee cited twice, Kim once: Gini 1/6, HHI 5/9, top work 2/3 of the
 #' # citations.
 #' concentrated <- reference_concentration(papers, top = 0.5)
-#' get_results(concentrated, "concentration")
+#' result_get(concentrated, "concentration")
 #' @section Status:
 #' **Experimental.** Under review: its arguments, columns and results may
 #'   change without notice. Do not rely on it in published work yet.
@@ -1502,13 +1512,15 @@ reference_concentration <- function(data, top = c(0.001, 0.01, 0.1), identity = 
 #' @param min_citations The fewest citing papers a work needs to be searched
 #'   for bursts: one whole number, 1 or more. Default 10.
 #'
-#' @return A `scientometrics_result` with one table, `get_results(x,
+#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
+#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
+#' @return A `scientometrics_result` with one table, `result_get(x,
 #'   "bursts")`, one row per burst, by decreasing weight (ties by work and
 #'   start): `reference` (the most frequent text of the work), `cited_year`
 #'   (the year the references give most often), `start` and `end` (the first
 #'   and last citing year of the burst), `years` (its length), `citations`
 #'   (its citing papers in those years), `weight` (in natural-log units) and
-#'   `work` (the key of the work, see [reference_table()]). `plot(x)` draws
+#'   `work` (the key of the work, see [reference_extract()]). `plot(x)` draws
 #'   each burst as a bar over the years of the corpus.
 #'
 #'   Raises `scientometrics_bad_input` for a bad argument, when `data` has no
@@ -1527,7 +1539,7 @@ reference_concentration <- function(data, top = c(0.001, 0.01, 0.1), identity = 
 #' \doi{10.1023/A:1024940629314}
 #'
 #' @seealso [reference_trajectories()] for the yearly citations of the most
-#'   cited works, [reference_table()].
+#'   cited works, [reference_extract()].
 #'
 #' @examples
 #' # Ten papers a year; one of them cites Lee (2001), except in 2010 and 2011,
@@ -1540,7 +1552,7 @@ reference_concentration <- function(data, top = c(0.001, 0.01, 0.1), identity = 
 #' )
 #' papers <- data.frame(references = cites, year = rep(2006:2014, each = 10))
 #' bursts <- reference_bursts(papers, min_citations = 5)
-#' get_results(bursts, "bursts")
+#' result_get(bursts, "bursts")
 #' @section Status:
 #' **Experimental.** Under review: its arguments, columns and results may
 #'   change without notice. Do not rely on it in published work yet.
@@ -1598,7 +1610,7 @@ reference_bursts <- function(data, n = 20, s = 2, gamma = 1, min_citations = 10,
 #' Find the cited years a field keeps citing, period by period (multi-RPYS)
 #'
 #' @description
-#' `reference_years_by_period()` draws the spectrogram of [reference_years()]
+#' `reference_periods()` draws the spectrogram of [reference_years()]
 #' for each period of citing years and ranks the cited years within each
 #' period. It answers which historical roots a field keeps citing ("sticky")
 #' and which it cites only for a while ("transient"): the multi-RPYS of
@@ -1664,16 +1676,18 @@ reference_bursts <- function(data, n = 20, s = 2, gamma = 1, min_citations = 10,
 #' @param cited_span The first and last cited years kept, such as
 #'   `c(1850, 2000)`, both included; `NULL` (default) keeps all.
 #'
+#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
+#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
 #' @return A `scientometrics_result` with two tables. `plot(x)` draws the
 #'   ranks as a heatmap of period by cited year, with a point on each peak.
 #'
-#'   `get_results(x, "periods")`, one row per period and cited year: `period`
+#'   `result_get(x, "periods")`, one row per period and cited year: `period`
 #'   (its first and last citing year, such as "1990-1994"; one year alone for
 #'   a period of one year), `cited_year`, `references` (\eqn{n_y}), `median`
 #'   (of the five years around), `deviation`, `rank` and `peak` (`TRUE` or
 #'   `FALSE`).
 #'
-#'   `get_results(x, "peaks")`, one row per cited year that is a peak of at
+#'   `result_get(x, "peaks")`, one row per cited year that is a peak of at
 #'   least one period: `cited_year`, `periods` (in how many), `first_period`
 #'   and `last_period`, `years_spanned` (citing years from the start of the
 #'   first to the end of the last) and `sticky`.
@@ -1702,7 +1716,7 @@ reference_bursts <- function(data, n = 20, s = 2, gamma = 1, min_citations = 10,
 #' and Technology*, 65(4), 751-764. \doi{10.1002/asi.23089}
 #'
 #' @seealso [reference_years()] for the spectrogram of the whole corpus,
-#'   [reference_trajectories()], [reference_table()].
+#'   [reference_trajectories()], [reference_extract()].
 #'
 #' @examples
 #' old <- "Pavlov I., Conditioned reflexes, (1927)"
@@ -1713,16 +1727,16 @@ reference_bursts <- function(data, n = 20, s = 2, gamma = 1, min_citations = 10,
 #'                      sep = "; ")
 #' )
 #' # Pavlov (1927) peaks in all four periods, 1990 to 2005: a sticky year.
-#' roots <- reference_years_by_period(papers, width = 5, top = 1)
-#' get_results(roots, "peaks")
-#' periods <- get_results(roots, "periods")
+#' roots <- reference_periods(papers, width = 5, top = 1)
+#' result_get(roots, "peaks")
+#' periods <- result_get(roots, "periods")
 #' subset(periods, peak)
 #' @section Status:
 #' **Experimental.** Under review: its arguments, columns and results may
 #'   change without notice. Do not rely on it in published work yet.
 #'
 #' @export
-reference_years_by_period <- function(data, width = 5, top = 10, cited_span = NULL, identity = c("work", "text"),
+reference_periods <- function(data, width = 5, top = 10, cited_span = NULL, identity = c("work", "text"),
                                       sep = ";", span = NULL) {
   given_identity <- !missing(identity)
   identity <- .rf_identity(identity)

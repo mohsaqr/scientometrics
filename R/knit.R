@@ -48,7 +48,7 @@
 # words, every other table as it is.
 .kn_result_tables <- function(x, n = 20) {
   about <- attr(x, "describe")
-  tables <- get_results(x)
+  tables <- result_get(x)
   if (is.data.frame(tables)) tables <- stats::setNames(list(tables), names(x)[1L])
   if (identical(about$kind, "describe") && "section" %in% names(tables[[1L]])) {
     corpus <- tables[[1L]]
@@ -76,22 +76,22 @@
 #' In a document, a result of this package is shown as tables, one for each
 #' of its data frames, with its title above; the console keeps the text
 #' print methods. knitr calls these methods itself: a chunk that ends with
-#' `describe(papers)` or `analysis(papers)` shows tables, with no `##` text,
+#' `field_descriptives(papers)` or `data_descriptives(papers)` shows tables, with no `##` text,
 #' and nothing needs to be written in the document to have them.
 #'
 #' @details
-#' Each table of the result ([get_results()]) is one HTML table: the first
+#' Each table of the result ([result_get()]) is one HTML table: the first
 #' under the title of the result, the others under their names. The numbers
 #' are written for reading: whole numbers with a comma between thousands
 #' (but not in a column of years), other numbers at two decimals, and
 #' numbers below one at three significant digits; `TRUE` and `FALSE` are
 #' `yes` and `no`, a missing value is an empty cell, and text is cut at 80
 #' characters. A table longer than `n` rows shows its first `n` and says how
-#' many there are. The corpus summary of [describe()] is shown by its
-#' sections, [growth()] in words with the fitted counts as a second table,
+#' many there are. The corpus summary of [keyword_descriptives()] is shown by its
+#' sections, [field_growth()] in words with the fitted counts as a second table,
 #' and a status verb by its lines.
 #'
-#' An analysis ([analysis()]) is shown as its print method shows it, in
+#' An analysis ([data_descriptives()]) is shown as its print method shows it, in
 #' brief: the first result of each of its parts (the corpus, the
 #' citations, the sources, the authors, ...) with its tables, then a line
 #' naming the parts. The HTML is written as raw
@@ -111,14 +111,14 @@
 #'
 #' @examples
 #' papers <- data.frame(PY = rep(2015:2024, times = c(2, 3, 3, 5, 6, 8, 11, 13, 18, 22)))
-#' grown <- growth(papers)
+#' grown <- field_growth(papers)
 #' if (requireNamespace("knitr", quietly = TRUE)) knitr::knit_print(grown)
 #' if (requireNamespace("knitr", quietly = TRUE)) {
 #'   authors <- data.frame(AU = c("KIM J;LEE A", "KIM J", "PARK S"), PY = c(2020, 2021, 2022))
-#'   top <- frequencies(authors, what = "authors")
+#'   top <- author_descriptives(authors)
 #'   knitr::knit_print(top, n = 2)
 #' }
-#' @seealso [get_results()] for the tables of a result as data frames.
+#' @seealso [result_get()] for the tables of a result as data frames.
 #' @name knit_print
 #' @exportS3Method knitr::knit_print
 knit_print.scientometrics_result <- function(x, options = list(), n = 20, ...) {
@@ -128,7 +128,7 @@ knit_print.scientometrics_result <- function(x, options = list(), n = 20, ...) {
 #' @rdname knit_print
 #' @exportS3Method knitr::knit_print
 knit_print.scientometrics_table <- function(x, options = list(), ...) {
-  # A table of get_results(): every row up to 50, the first 20 of a longer one (chunk option `rows` says
+  # A table of result_get(): every row up to 50, the first 20 of a longer one (chunk option `rows` says
   # otherwise); a wide table scrolls sideways.
   class(x) <- "data.frame"
   rows <- options$rows %||% (if (nrow(x) <= 50L) Inf else 20L)

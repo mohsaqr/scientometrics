@@ -3,7 +3,7 @@
 # Five verbs on the same reading of the data: one row per author of a paper,
 # with the place on the byline, the number of authors and the year. An author
 # is a name as it is written in the data; two spellings are two authors, so
-# clean_authors() comes first.
+# author_clean() comes first.
 
 # One row per author of a paper, in the order of the byline: `paper` (the row
 # of the data), `author`, `position`, `size` (authors of the paper) and, with
@@ -105,7 +105,7 @@
 #' (Milojevic, Radicchi & Walsh, 2018); their further rule for bylines in
 #' alphabetical order needs the corresponding author, which the data does
 #' not hold, and is not applied. In a field that lists authors
-#' alphabetically the place says nothing: see [author_order()] first.
+#' alphabetically the place says nothing: see [authorship_order()] first.
 #'
 #' `counting` sets the credit an author takes for a paper of `n` authors, in
 #' which the author holds place `i`. Every method but `"full"` gives the
@@ -140,8 +140,8 @@
 #' leaves any out. The papers are those in the data: on an export about one
 #' topic they are the author's papers on that topic, not the author's work.
 #'
-#' @inheritParams frequencies
-#' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
+#' @inheritParams keyword_descriptives
+#' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
 #'   data frame, one row per paper, with authors (`AU`) in the order of the
 #'   byline. A year (`PY`) is needed only with `span`, and a `gender` column
 #'   only with `gender`.
@@ -159,19 +159,21 @@
 #'   men alone. `"compared"`: the table of all, with a column `gender` and a
 #'   further table `gender` that sets women, men and the authors left
 #'   unassigned side by side. The genders are read from the `gender` column
-#'   that [infer_gender()] adds. Default `NULL`: gender is not looked at.
+#'   that [gender_infer()] adds. Default `NULL`: gender is not looked at.
 #'
+#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
+#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
 #' @return A `scientometrics_result` of kind `"positions"`, a list of data
 #'   frames.
 #'
-#'   `get_results(x, "positions")`, one row per author, at most `n`: `author`,
+#'   `result_get(x, "positions")`, one row per author, at most `n`: `author`,
 #'   `papers`, `credit` (under `counting`), `sole`, `first`, `last`,
 #'   `middle`, `multi_authored` (papers with two authors or more),
 #'   `percent_first`, `percent_last` and `percent_middle` (of
 #'   `multi_authored`; `NA` without any), `lead`, and with
 #'   `gender = "compared"` the author's `gender`.
 #'
-#'   With `gender = "compared"`, `get_results(x, "gender")`, one row per
+#'   With `gender = "compared"`, `result_get(x, "gender")`, one row per
 #'   gender over all its authors, not the first `n`: `gender`, `authors`,
 #'   `papers`, `papers_per_author`, `median_papers`, `credit_per_author`,
 #'   `percent_sole` (of its authorships), `percent_first`, `percent_last`,
@@ -214,8 +216,8 @@
 #' indicators. *Journal of Informetrics, 10*(2), 365-391.
 #' \doi{10.1016/j.joi.2016.02.007}
 #'
-#' @seealso [author_order()] to check the bylines for alphabetical order
-#'   first; [author_status()], [dominance_factor()], [hindex()].
+#' @seealso [authorship_order()] to check the bylines for alphabetical order
+#'   first; [authorship_trends()], [author_dominance()], [author_hindex()].
 #'
 #' @examples
 #' papers <- data.frame(
@@ -286,7 +288,7 @@ author_positions <- function(data, n = 20,
 #' Count the bylines in alphabetical order against those in order by chance
 #'
 #' @description
-#' `author_order()` counts, for each number of authors, the papers whose
+#' `authorship_order()` counts, for each number of authors, the papers whose
 #' authors are in alphabetical order of family name, beside the share that
 #' would be in order by chance. It answers whether a field lists its authors
 #' alphabetically. Where it does, the place on the byline says nothing about
@@ -317,15 +319,17 @@ author_positions <- function(data, n = 20,
 #' is why it is not in the table by default. It is an estimate, and falls
 #' below zero where fewer papers are in order than chance gives.
 #'
-#' @inheritParams frequencies
-#' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
+#' @inheritParams keyword_descriptives
+#' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
 #'   data frame, one row per paper, with authors (`AU`) in the order of the
 #'   byline. A year (`PY`) is needed only with `span`.
 #' @param intentional Add `percent_intentional`, the estimate of the share
 #'   ordered on purpose? `TRUE` or `FALSE` (default).
 #'
+#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
+#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
 #' @return A `scientometrics_result` of kind `"alphabetical"`, a list of one
-#'   data frame, `get_results(x, "order")`: one row for all the papers with
+#'   data frame, `result_get(x, "order")`: one row for all the papers with
 #'   two authors or more (`authors` is `"all"`) and one per number of
 #'   authors, with `authors`, `papers`, `alphabetical` (the papers in
 #'   order), `percent_alphabetical`, `percent_by_chance` and, when asked,
@@ -342,7 +346,7 @@ author_positions <- function(data, n = 20,
 #' 700-711. \doi{10.1016/j.joi.2012.07.008}
 #'
 #' @seealso [author_positions()] for the places on the byline;
-#'   [author_status()], whose detailed indicators follow the alphabetical
+#'   [authorship_trends()], whose detailed indicators follow the alphabetical
 #'   bylines year by year.
 #'
 #' @examples
@@ -350,10 +354,10 @@ author_positions <- function(data, n = 20,
 #'   AU = c("Ada Abel; Bo Chen", "Carl Young; Dan Adams", "Eve Baker; Finn Cole; Gia Dunn"),
 #'   PY = 2020:2022
 #' )
-#' author_order(papers)
-#' author_order(papers, intentional = TRUE)
+#' authorship_order(papers)
+#' authorship_order(papers, intentional = TRUE)
 #' @export
-author_order <- function(data, intentional = FALSE, sep = ";", span = NULL) {
+authorship_order <- function(data, intentional = FALSE, sep = ";", span = NULL) {
   if (!(isTRUE(intentional) || isFALSE(intentional))) .bad_input("`intentional` must be TRUE or FALSE")
   data <- .bb_span(.bb_check(data), span)
   long <- .ay_long(data, sep, "author_order", years = FALSE)
@@ -390,7 +394,7 @@ author_order <- function(data, intentional = FALSE, sep = ";", span = NULL) {
 #' Sort the authors of each year into newcomers, transients, terminators and continuants
 #'
 #' @description
-#' `author_turnover()` puts the authors of each year in the four classes of
+#' `authorship_turnover()` puts the authors of each year in the four classes of
 #' Price and Gursey (1975): `newcomers`, who publish for the first time that
 #' year and publish again later; `transients`, who publish that year and in
 #' no other; `terminators`, who published before and publish for the last
@@ -417,10 +421,10 @@ author_order <- function(data, intentional = FALSE, sep = ";", span = NULL) {
 #' The classes describe presence in the data. On an export about one topic,
 #' a newcomer is new to the topic, not to science, and a terminator has left
 #' the topic. An author is a name as it is written: merge spellings first
-#' ([clean_authors()]).
+#' ([author_clean()]).
 #'
-#' @inheritParams frequencies
-#' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
+#' @inheritParams keyword_descriptives
+#' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
 #'   data frame, one row per paper, with authors (`AU`) and a year (`PY`).
 #' @param window The number of years before and after a year that count as
 #'   "earlier" and "later", a whole number. Default `NULL`: all of them.
@@ -428,18 +432,20 @@ author_order <- function(data, intentional = FALSE, sep = ";", span = NULL) {
 #'   each still classed among all the authors. `"compared"`: the table of
 #'   all, with a further table `gender` with the same columns for each
 #'   gender and year. The genders are read from the `gender` column that
-#'   [infer_gender()] adds. Default `NULL`: gender is not looked at.
+#'   [gender_infer()] adds. Default `NULL`: gender is not looked at.
 #'
+#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
+#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
 #' @return A `scientometrics_result` of kind `"turnover"`, a list of data
 #'   frames.
 #'
-#'   `get_results(x, "turnover")`, one row per year with a paper: `year`,
+#'   `result_get(x, "turnover")`, one row per year with a paper: `year`,
 #'   `authors`, `newcomers`, `transients`, `terminators`, `continuants`, and
 #'   `percent_newcomers`, `percent_transients`, `percent_terminators` and
 #'   `percent_continuants` of the authors of the year. The classes are `NA`
 #'   in the years that cannot be classed.
 #'
-#'   With `gender = "compared"`, `get_results(x, "gender")`, the same
+#'   With `gender = "compared"`, `result_get(x, "gender")`, the same
 #'   columns for each gender and year, under a first column `gender`.
 #'   `plot(x)` draws the four shares by year, `plot(x, type = "gender")`
 #'   the comparison.
@@ -454,19 +460,19 @@ author_order <- function(data, intentional = FALSE, sep = ";", span = NULL) {
 #' Transience and continuance in scientific authorship. *Ciencia da
 #' Informacao, 4*(1), 27-40.
 #'
-#' @seealso [author_joiners()] for the newcomers among the authorships and
-#'   the freshness of teams; [author_survival()] for how long cohorts stay;
-#'   [author_status()], which tests the classes for a trend.
+#' @seealso [authorship_joiners()] for the newcomers among the authorships and
+#'   the freshness of teams; [authorship_survival()] for how long cohorts stay;
+#'   [authorship_trends()], which tests the classes for a trend.
 #'
 #' @examples
 #' papers <- data.frame(
 #'   AU = c("KIM J;LEE A", "KIM J;PARK S", "KIM J;LEE A;CHO M", "LEE A", "PARK S;CHO M"),
 #'   PY = c(2020, 2021, 2022, 2023, 2024)
 #' )
-#' author_turnover(papers)
-#' author_turnover(papers, window = 1)
+#' authorship_turnover(papers)
+#' authorship_turnover(papers, window = 1)
 #' @export
-author_turnover <- function(data, window = NULL, gender = NULL, sep = ";", span = NULL) {
+authorship_turnover <- function(data, window = NULL, gender = NULL, sep = ";", span = NULL) {
   if (!is.null(window)) .bb_whole(window, "window")
   data <- .bb_span(.bb_check(data), span)
   long <- .ay_long(data, sep, "author_turnover")
@@ -528,7 +534,7 @@ author_turnover <- function(data, window = NULL, gender = NULL, sep = ";", span 
 #' Measure the newcomers and the freshness of the teams of each year
 #'
 #' @description
-#' `author_joiners()` measures how far the papers of each year are written
+#' `authorship_joiners()` measures how far the papers of each year are written
 #' by people new to the data, and by people who had not written together
 #' before: the newcomers among the authorships (Guimera, Uzzi, Spiro &
 #' Amaral, 2005) and the node and link freshness of the teams (Zeng, Fan,
@@ -570,8 +576,8 @@ author_turnover <- function(data, window = NULL, gender = NULL, sep = ";", span 
 #' links or by those between incumbents was not checked, which is why it is
 #' not in the table by default.
 #'
-#' @inheritParams frequencies
-#' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
+#' @inheritParams keyword_descriptives
+#' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
 #'   data frame, one row per paper, with authors (`AU`) and a year (`PY`).
 #' @param burn_in How many first years serve as history only, their measures
 #'   `NA`, a whole number, 0 or more. Default 1.
@@ -581,13 +587,15 @@ author_turnover <- function(data, window = NULL, gender = NULL, sep = ";", span 
 #'   the newcomers among them, alone. `"compared"`: the table of all, with a
 #'   further table `gender` with those counts for each gender and year.
 #'   Freshness belongs to a team and is not split. The genders are read from
-#'   the `gender` column that [infer_gender()] adds. Default `NULL`: gender is
+#'   the `gender` column that [gender_infer()] adds. Default `NULL`: gender is
 #'   not looked at.
 #'
+#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
+#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
 #' @return A `scientometrics_result` of kind `"teams"`, a list of data
 #'   frames.
 #'
-#'   `get_results(x, "joiners")`, one row per year with a paper: `year`,
+#'   `result_get(x, "joiners")`, one row per year with a paper: `year`,
 #'   `papers`, `authorships`, `newcomers`, `percent_newcomers`,
 #'   `multi_authored` (papers with two authors or more), `node_freshness`,
 #'   `link_freshness`, `percent_fully_fresh` and, when asked,
@@ -596,7 +604,7 @@ author_turnover <- function(data, window = NULL, gender = NULL, sep = ";", span 
 #'   `year`, `authorships`, `newcomers` and `percent_newcomers` for that
 #'   gender.
 #'
-#'   With `gender = "compared"`, `get_results(x, "gender")`, one row per
+#'   With `gender = "compared"`, `result_get(x, "gender")`, one row per
 #'   gender and year: `gender`, `year`, `authorships`, `newcomers` and
 #'   `percent_newcomers`. `plot(x)` draws the newcomers and the two
 #'   freshness measures by year, `plot(x, type = "gender")` the comparison.
@@ -616,19 +624,19 @@ author_turnover <- function(data, window = NULL, gender = NULL, sep = ";", span 
 #' are associated with original and multidisciplinary research. *Nature
 #' Human Behaviour, 5*(10), 1314-1322. \doi{10.1038/s41562-021-01084-x}
 #'
-#' @seealso [author_turnover()] for the four classes of authors,
-#'   [author_survival()] for how long cohorts stay, [author_status()], which
-#'   tests these measures for a trend, and [collaboration()].
+#' @seealso [authorship_turnover()] for the four classes of authors,
+#'   [authorship_survival()] for how long cohorts stay, [authorship_trends()], which
+#'   tests these measures for a trend, and [authorship_collaboration()].
 #'
 #' @examples
 #' papers <- data.frame(
 #'   AU = c("KIM J;LEE A", "KIM J;LEE A;PARK S", "PARK S;CHO M", "KIM J;CHO M"),
 #'   PY = c(2020, 2021, 2021, 2022)
 #' )
-#' author_joiners(papers)
-#' author_joiners(papers, burn_in = 0, repeat_links = TRUE)
+#' authorship_joiners(papers)
+#' authorship_joiners(papers, burn_in = 0, repeat_links = TRUE)
 #' @export
-author_joiners <- function(data, burn_in = 1, repeat_links = FALSE, gender = NULL, sep = ";", span = NULL) {
+authorship_joiners <- function(data, burn_in = 1, repeat_links = FALSE, gender = NULL, sep = ";", span = NULL) {
   .bb_whole(burn_in, "burn_in", least = 0)
   if (!(isTRUE(repeat_links) || isFALSE(repeat_links))) .bad_input("`repeat_links` must be TRUE or FALSE")
   data <- .bb_span(.bb_check(data), span)
@@ -717,7 +725,7 @@ author_joiners <- function(data, burn_in = 1, repeat_links = FALSE, gender = NUL
 #' Follow cohorts of authors from their first paper until they stop publishing
 #'
 #' @description
-#' `author_survival()` groups the authors by the year of their first paper
+#' `authorship_survival()` groups the authors by the year of their first paper
 #' and follows each cohort: how many publish once and never again, how many
 #' ever lead a paper, how many have stopped, and the share still publishing
 #' after each number of years. It answers how long the authors of a field
@@ -755,8 +763,8 @@ author_joiners <- function(data, burn_in = 1, repeat_links = FALSE, gender = NUL
 #' the topic: entering it, staying in it, leaving it. It does not measure
 #' careers.
 #'
-#' @inheritParams frequencies
-#' @param data A bibliography ([as_tidy()], [read_data()]) or a bibliometrix
+#' @inheritParams keyword_descriptives
+#' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
 #'   data frame, one row per paper, with authors (`AU`) and a year (`PY`).
 #' @param buffer The number of last years of the data in which a last paper
 #'   is not taken as an exit, a whole number, 0 or more. Default 3.
@@ -770,27 +778,29 @@ author_joiners <- function(data, burn_in = 1, repeat_links = FALSE, gender = NUL
 #'   men alone. `"compared"`: the cohorts of all, with further tables
 #'   `gender` and `gender_survival` that set women, men and the authors left
 #'   unassigned side by side. The genders are read from the `gender` column
-#'   that [infer_gender()] adds. Default `NULL`: gender is not looked at.
+#'   that [gender_infer()] adds. Default `NULL`: gender is not looked at.
 #'
+#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
+#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
 #' @return A `scientometrics_result` of kind `"cohorts"`, a list of data
 #'   frames.
 #'
-#'   `get_results(x, "cohorts")`, one row per cohort: `cohort` (the year of
+#'   `result_get(x, "cohorts")`, one row per cohort: `cohort` (the year of
 #'   the first paper), `authors`, `percent_transients`, `percent_lead`,
 #'   `followed`, `exited`, `active`, `percent_exited` (of `followed`; `NA`
 #'   for a cohort too recent for an exit to be seen), `median_years`,
 #'   `median_lower` and `median_upper`.
 #'
-#'   `get_results(x, "survival")`, one row per cohort and year since the
+#'   `result_get(x, "survival")`, one row per cohort and year since the
 #'   first paper, for the years in which an exit can be seen: `cohort`,
 #'   `years`, `at_risk`, `exits`, `survival`, `lower` and `upper`. The table
 #'   is absent when no cohort is old enough for an exit to be seen.
 #'
-#'   With `gender = "compared"`, `get_results(x, "gender")`, one row per
+#'   With `gender = "compared"`, `result_get(x, "gender")`, one row per
 #'   gender, all its cohorts together (`gender`, `authors`,
 #'   `percent_transients`, `percent_lead`, `followed`, `exited`, `active`,
 #'   `median_years`, `median_lower`, `median_upper`), and
-#'   `get_results(x, "gender_survival")`, the share still publishing by
+#'   `result_get(x, "gender_survival")`, the share still publishing by
 #'   gender and years since the first paper. `plot(x)` draws the survival of
 #'   each cohort, `plot(x, type = "gender")` the comparison.
 #'
@@ -811,8 +821,8 @@ author_joiners <- function(data, burn_in = 1, repeat_links = FALSE, gender = NUL
 #' of the National Academy of Sciences, 115*(50), 12616-12623.
 #' \doi{10.1073/pnas.1800478115}
 #'
-#' @seealso [author_turnover()] and [author_joiners()] for the authors of
-#'   each year; [author_status()], whose cohort table this verb gives in
+#' @seealso [authorship_turnover()] and [authorship_joiners()] for the authors of
+#'   each year; [authorship_trends()], whose cohort table this verb gives in
 #'   full.
 #'
 #' @examples
@@ -820,12 +830,12 @@ author_joiners <- function(data, burn_in = 1, repeat_links = FALSE, gender = NUL
 #'   AU = c("KIM J;LEE A", "KIM J;PARK S", "KIM J;LEE A;CHO M", "LEE A", "KIM J"),
 #'   PY = c(2015, 2016, 2018, 2019, 2024)
 #' )
-#' stay <- author_survival(papers)
+#' stay <- authorship_survival(papers)
 #' stay
-#' get_results(stay, "survival")
-#' author_survival(papers, buffer = 1, transients = FALSE)
+#' result_get(stay, "survival")
+#' authorship_survival(papers, buffer = 1, transients = FALSE)
 #' @export
-author_survival <- function(data, buffer = 3, burn_in = 0, transients = TRUE, conf_level = 0.95, gender = NULL,
+authorship_survival <- function(data, buffer = 3, burn_in = 0, transients = TRUE, conf_level = 0.95, gender = NULL,
                             sep = ";", span = NULL) {
   .bb_whole(buffer, "buffer", least = 0)
   .bb_whole(burn_in, "burn_in", least = 0)
