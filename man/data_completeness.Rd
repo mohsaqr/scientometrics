@@ -29,14 +29,14 @@ missing for every paper? Default \code{TRUE}, as bibliometrix does.}
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
 }
 \value{
-A \code{scientometrics_result}. \code{\link[=result_get]{result_get()}} gives its tables by
+A \code{scientometrics_result}. \code{\link[=get_results]{get_results()}} gives its tables by
 name, each a data frame:
 \itemize{
-\item \code{result_get(x, "completeness")} (also \code{as.data.frame(x)}): one row
+\item \code{get_results(x, "completeness")} (also \code{as.data.frame(x)}): one row
 per column of the data, the least missing first (then by name):
 \code{field} (its tidy name), \code{tag} (bibliometrix's, \code{NA} for a column it
 has no tag for), \code{papers}, \code{missing}, \code{percent_missing} and \code{rating}.
-\item \code{result_get(x, "key_fields")}: one row per field bibliometrix rates
+\item \code{get_results(x, "key_fields")}: one row per field bibliometrix rates
 in its main information (\code{AB}, \code{AU}, \code{C1}, \code{CR}, \code{DE}, \code{DI}, \code{DT},
 \code{ID}, \code{LA}, \code{PY}, \code{RP}, \code{SO}, \code{TC}, \code{TI}, \code{WC}), the least missing
 first, a field the data lacks counted all missing: \code{tag}, \code{field},
@@ -79,7 +79,7 @@ papers <- data_tidy(data.frame(
 # doi: "" and NA are missing, 2 of 4 papers (50\%, Poor).
 complete <- data_completeness(papers)
 complete
-result_get(complete, "key_fields")
+get_results(complete, "key_fields")
 data_completeness(papers, missing_values = character(0))
 plot(complete)
 }

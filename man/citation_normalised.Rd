@@ -6,7 +6,7 @@
 \usage{
 citation_normalised(
   data,
-  what = c("papers", "authors", "sources", "countries"),
+  by = c("papers", "authors", "sources", "countries"),
   n = 20,
   min_papers = 1,
   counting = c("flae_normalized", "full", "fractional", "harmonic_parabolic", "first",
@@ -26,7 +26,7 @@ columns of \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}
 a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
 one paper share a cell, separated by \code{sep}.}
 
-\item{what}{What the ratios are given for: \code{"papers"} (default),
+\item{by}{What the ratios are given for: \code{"papers"} (default),
 \code{"authors"}, \code{"sources"} or \code{"countries"}.}
 
 \item{n}{How many rows are returned, in the order of \code{order_by} (for
@@ -64,7 +64,7 @@ to add to 1; the last weight serves every later place. Default \code{NULL}.}
 (\code{cited_by_count} in a bibliography).}
 
 \item{column}{Another column whose entries are described, in place of the
-field's own, read as a keyword field is read. Needs \code{what}. Default
+field's own, read as a keyword field is read. Default
 \code{NULL}.}
 
 \item{sep}{The separator between the values of one cell. Default \code{";"}.}
@@ -79,9 +79,9 @@ on those papers alone. Default \code{NULL}: every paper.}
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
 }
 \value{
-A \code{scientometrics_result}, each table read with \code{\link[=result_get]{result_get()}}:
+A \code{scientometrics_result}, each table read with \code{\link[=get_results]{get_results()}}:
 \itemize{
-\item \code{result_get(x, "normalized_citations")} (the main table). For
+\item \code{get_results(x, "normalized_citations")} (the main table). For
 \code{"papers"}, one row per paper with a year and citations, highest ratio
 first: \code{paper} (\code{SR}), \code{year}, \code{citations}, \code{year_mean_citations} (the
 mean of the papers of its year in the data) and \code{ncs_within_data}. For
@@ -95,10 +95,10 @@ citations are the citations. For authors there are also
 and last on among those with two authors or more), and the total
 under the counting asked for beside the two every reader knows:
 \verb{ncs_<counting>}, \code{ncs_full} and \code{ncs_fractional}.
-\item \code{result_get(x, "years")}: one row per year, \code{year}, \code{papers} and
+\item \code{get_results(x, "years")}: one row per year, \code{year}, \code{papers} and
 \code{mean_citations} (the reference of each paper of that year).
-\item For authors only, \code{result_get(x, "credit")} and
-\code{result_get(x, "credited_citations")}: one row per author shown, in
+\item For authors only, \code{get_results(x, "credit")} and
+\code{get_results(x, "credited_citations")}: one row per author shown, in
 the same order, with \code{name} and the papers or the citations of the
 author under the counting asked for, \code{full} and \code{fractional}. No way of
 sharing a paper is the right one, which is why they stand beside each
@@ -113,7 +113,7 @@ Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{n}, \code{mi
 \code{counting}, \code{position_weights}, \code{citations} or \code{sep}; when \code{SR}, the
 year, the citations or the field's column is absent; when no paper has
 both a year and citations; and when no entry has \code{min_papers} papers. A
-\code{what} or \code{order_by} outside the choices is refused by \code{match.arg()},
+\code{by} or \code{order_by} outside the choices is refused by \code{match.arg()},
 with an unclassed error.
 }
 \description{
@@ -172,9 +172,9 @@ papers <- data.frame(
   TC = c(30, 10, 4, 12)
 )
 citation_normalised(papers)
-by_author <- citation_normalised(papers, what = "authors")
-result_get(by_author, "normalized_citations")
-result_get(by_author, "credit")
+by_author <- citation_normalised(papers, by = "authors")
+get_results(by_author, "normalized_citations")
+get_results(by_author, "credit")
 }
 \references{
 Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for

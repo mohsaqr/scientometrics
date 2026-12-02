@@ -8,7 +8,7 @@
   x,
   row.names = NULL,
   optional = FALSE,
-  what = c("pairs", "evidence"),
+  table = c("pairs", "evidence"),
   ...
 )
 }
@@ -17,20 +17,20 @@
 
 \item{row.names, optional}{Not used; present for the generic.}
 
-\item{what}{\code{"pairs"} (the default) or \code{"evidence"}.}
+\item{table}{\code{"pairs"} (the default) or \code{"evidence"}.}
 
 \item{...}{Not used.}
 }
 \value{
 A \code{data.frame} with one row per pair, in the order of the result.
-With \code{what = "pairs"}: \code{pair} (its number), \code{keyword} (the suggested
+With \code{table = "pairs"}: \code{pair} (its number), \code{keyword} (the suggested
 name), \code{variant}, \code{decision} (\code{accept}, \code{reject} or \code{check}),
 \code{found_by}, \code{keyword_papers}, \code{variant_papers}, \code{cosine}, \code{ai_verdict},
-\code{ai_name}, \code{ai_confidence} and \code{ai_reason}. With \code{what = "evidence"}:
+\code{ai_name}, \code{ai_confidence} and \code{ai_reason}. With \code{table = "evidence"}:
 \code{pair}, \code{column}, \code{together}, \code{shared_keywords}, \code{similarity},
 \code{example_keyword}, \code{example_variant} and \code{ai_model}. \code{\link[=review_suggest]{review_suggest()}}
 says what each column holds. Raises an error from \code{\link[=match.arg]{match.arg()}} for
-another \code{what}.
+another \code{table}.
 }
 \description{
 \code{as.data.frame()} on a \code{\link[=review_suggest]{review_suggest()}} or \code{\link[=review_ai]{review_ai()}} result gives its
@@ -47,7 +47,7 @@ papers <- data_tidy(data.frame(
 ))
 merges <- review_suggest(papers, meaning = FALSE)
 as.data.frame(merges)
-as.data.frame(merges, what = "evidence")
+as.data.frame(merges, table = "evidence")
 }
 \seealso{
 \code{\link[=review_suggest]{review_suggest()}}, \code{\link[=review_ai]{review_ai()}}

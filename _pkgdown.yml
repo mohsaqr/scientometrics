@@ -1,0 +1,98 @@
+url: https://pak.dynasite.org/scientometrics
+
+template:
+  bootstrap: 5
+
+navbar:
+  structure:
+    left:  [intro, reference, articles, news]
+    right: [search]
+
+articles:
+- title: Tutorial
+  navbar: ~
+  contents:
+  - articles/reading-data
+  - articles/describing-literature
+  - articles/field-development
+  - articles/authors
+  - articles/teams-and-gender
+  - articles/conceptual-structure
+  - articles/cited-references
+  - articles/citation-indicators
+  - articles/networks
+
+reference:
+- title: Overview
+  contents:
+  - scientometrics-package
+  - renamed
+- title: Subjects
+  desc: "The name of a subject alone runs its analyses: `authors(data)`, `authorship(data)`, `keywords(data)`. Each page lists the analyses of the subject and the function of each."
+  contents:
+  - authors
+  - authorship
+  - keywords
+  - vocabulary
+  - themes
+  - references
+  - citations
+  - sources
+  - countries
+  - institutions
+  - field
+  - networks
+  - print.scientometrics_bundle
+- title: Data
+  desc: Read, clean, filter and reshape a bibliography.
+  contents:
+  - starts_with("data_")
+  - starts_with("key_")
+- title: Field
+  desc: The corpus as a whole and its development.
+  contents:
+  - starts_with("field_")
+- title: Authors and authorship
+  desc: "`author_` functions describe single authors; `authorship_` functions describe the community."
+  contents:
+  - starts_with("author_")
+  - starts_with("authorship_")
+  - starts_with("gender_")
+  - starts_with("team_")
+- title: Keywords, vocabulary and themes
+  contents:
+  - starts_with("keyword_")
+  - starts_with("vocabulary_")
+  - starts_with("theme_")
+  - starts_with("review_")
+  - contains("saqr_proposals")
+  - contains("saqr_review")
+- title: Sources, countries, institutions and document types
+  contents:
+  - starts_with("source_")
+  - starts_with("country_")
+  - starts_with("institution_")
+  - starts_with("type_")
+- title: References and citations
+  contents:
+  - starts_with("reference_")
+  - starts_with("citation_")
+  - starts_with("paper_")
+- title: Networks
+  contents:
+  - starts_with("network_")
+  - three_fields
+- title: Figures
+  contents:
+  - starts_with("figure_")
+  - plot_alluvials
+- title: Results
+  desc: Take the tables of a result, format them and print them.
+  contents:
+  - get_results
+  - fun
+  - starts_with("result_")
+  - scientometrics_result
+  - scientometrics_tables
+  - contains("scientometrics_")
+  - knit_print

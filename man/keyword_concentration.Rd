@@ -125,7 +125,7 @@ one process.}
 Default \code{NULL}: a seed is drawn from the session's generator.}
 
 \item{column}{Another column whose entries are described, in place of the
-field's own, read as a keyword field is read. Needs \code{what}. Default
+field's own, read as a keyword field is read. Default
 \code{NULL}.}
 
 \item{sep}{The separator between the values of one cell. Default \code{";"}.}
@@ -143,7 +143,7 @@ years the data holds. The result is the same table for each period,
 stacked under a first column \code{period}; papers without a year are left
 out. Default \code{NULL}: all years together.}
 
-\item{remove}{Values left out of the entries described (needs \code{what}): the
+\item{remove}{Values left out of the entries described: the
 search terms of the study or words too general to say anything. A
 character vector, or a data frame or file whose first column holds them.
 Only a whole value is left out, never part of one; capitals and spacing
@@ -158,23 +158,21 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 }
 \value{
 A \code{scientometrics_result}. Its table
-\code{result_get(x, "concentration")} (also \code{as.data.frame(x)}) has one row
+\code{get_results(x, "concentration")} (also \code{as.data.frame(x)}) has one row
 per measure: \code{measure} (\code{entries}, \code{papers} (all appearances), \code{gini},
 \code{hhi}, \code{effective_entries}, one \verb{top_<p>_percent_share} per value of
 \code{top}, \code{entries_for_half} and \code{percent_entries_for_half}), \code{value}, and
 \code{conf_low} and \code{conf_high} (the bootstrap interval; \code{NA} without \code{boot}
 and for the measures that get none). A field without any entry has
 \code{entries} and \code{papers} of 0 and the other measures \code{NA}. With \code{every}, a
-first column \code{period}. Without \code{what}, a \code{scientometrics_tables}: one
-such result per field, named by the field. \code{plot()} draws the Lorenz
+first column \code{period}. \code{plot()} draws the Lorenz
 curve.
 
 Raises \code{scientometrics_bad_input} when \code{data} is not a data frame with
-rows; \code{what} is not one of the fields; the field's column (or \code{column})
+rows; the field's column (or \code{column})
 is absent; \code{top} is not proportions above 0 and up to 1; \code{boot}, \code{cores}
 or \code{seed} is not a whole number in its range; \code{conf_level} is not between
-0 and 1; \code{sep}, \code{span} or \code{every} is not valid; or \code{column} is given
-without \code{what}. Warns \code{scientometrics_boot_undefined} when some draws hold
+0 and 1; or \code{sep}, \code{span} or \code{every} is not valid. Warns \code{scientometrics_boot_undefined} when some draws hold
 no entry (they are left out of the intervals) and \code{scientometrics_serial}
 when \code{cores} is above 1 on Windows. Raises \code{scientometrics_boot_failed}
 when a draw fails on another process.
@@ -185,8 +183,7 @@ spread over its entries: whether a few journals, authors or keywords hold
 most of the corpus, or many share it evenly. It returns the Gini
 coefficient, the Herfindahl-Hirschman index and its number of equivalent
 entries, the share held by the top entries, and the fewest entries that
-hold half of the appearances. Without \code{what} it measures every field the
-data has.
+hold half of the appearances.
 
 The entries are counted as \code{\link[=keyword_descriptives]{keyword_descriptives()}} counts them. With \code{x_i} the
 appearances of entry \code{i}, sorted from least to most, \code{n} entries and \code{T}

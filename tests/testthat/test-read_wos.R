@@ -78,7 +78,7 @@ test_that("C1 gives the addresses and which author is at which, RP the reprint a
 
 test_that("references are one per line, kept as written; a \";\" inside one is written \",\"", {
   papers <- read_quietly(wos_file("wos_plaintext.txt"))
-  long <- data_long(papers, what = "references")
+  long <- data_long(papers, field = "references")
   expect_identical(as.vector(table(factor(long$id, levels = papers$id))), c(3L, 3L, 7L, 0L))
   expect_identical(long$reference[long$id == "P00002"][1],
                    "Siadaty M, 2016, COMPUT HUM BEHAV, V59, P469, DOI 10.1016/j.chb.2016.02.025")

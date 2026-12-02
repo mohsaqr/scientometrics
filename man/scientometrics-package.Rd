@@ -24,7 +24,7 @@ data, a bibliography with one row per paper and plain columns
 \item describe: \code{\link[=data_descriptives]{data_descriptives()}} and the describing verbs (\code{\link[=keyword_descriptives]{keyword_descriptives()}},
 \code{\link[=keyword_trends]{keyword_trends()}}, \code{\link[=author_hindex]{author_hindex()}}, \code{\link[=citation_percentiles]{citation_percentiles()}}, \code{\link[=citation_disruption]{citation_disruption()}},
 the \code{author_} and \code{reference_} verbs, and more), each returning a
-result whose tables \code{\link[=result_get]{result_get()}} gives as data frames;
+result whose tables \code{\link[=get_results]{get_results()}} gives as data frames;
 \item map: \code{\link[=three_fields]{three_fields()}}, \code{\link[=network_coupling]{network_coupling()}} and the network verbs;
 \item draw for print: \code{plot()} and \code{\link[=figure_save]{figure_save()}}; in a Quarto or R
 Markdown document a result is shown as tables (\link{knit_print}).
@@ -32,7 +32,7 @@ Markdown document a result is shown as tables (\link{knit_print}).
 }
 \section{How the functions are named}{
 
-Every function starts with its subject.
+Every function starts with its subject, except \code{\link[=get_results]{get_results()}}, which takes the tables of any result.
 \itemize{
 \item The name of a subject alone runs its analyses: \code{\link[=authors]{authors()}},
 \code{\link[=authorship]{authorship()}}, \code{\link[=keywords]{keywords()}}, \code{\link[=vocabulary]{vocabulary()}}, \code{\link[=themes]{themes()}}, \code{\link[=references]{references()}},
@@ -50,7 +50,7 @@ tests of trend. \code{author_} and \code{keyword_} follow single entries;
 \item \code{plot = TRUE} in an analysis draws its default figure; the \code{figure_}
 functions (\code{\link[=figure_bar]{figure_bar()}}, \code{\link[=figure_bands]{figure_bands()}}, \code{\link[=figure_lines]{figure_lines()}} and more)
 choose another. Printing a result names the figures that apply to it.
-\item \code{\link[=result_get]{result_get()}} takes the tables of a result.
+\item \code{\link[=get_results]{get_results()}} takes the tables of a result.
 }
 
 The earlier names work for one more version with a warning: see
@@ -67,6 +67,7 @@ Education Research} (pp. 79-99). Springer.
 \seealso{
 Useful links:
 \itemize{
+  \item \url{https://pak.dynasite.org/scientometrics}
   \item \url{https://github.com/mohsaqr/scientometrics}
   \item Report bugs at \url{https://github.com/mohsaqr/scientometrics/issues}
 }

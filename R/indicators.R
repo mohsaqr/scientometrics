@@ -82,14 +82,14 @@
 #'   (`timespan`). `span` is different: it chooses the papers that are read.
 #'
 #' @return A `scientometrics_result` with two tables, each read with
-#'   [result_get()]:
+#'   [get_results()]:
 #'
-#'   * `result_get(x, "trend_topics")` (the main table): one row per term
+#'   * `get_results(x, "trend_topics")` (the main table): one row per term
 #'     shown, earliest median year first, then most appearances, then name.
 #'     `term`, `frequency` (appearances), `year_q1`, `year_median`, `year_q3`
 #'     (the quartiles of the years of its appearances, rounded) and `rank`
 #'     (its place by `frequency` among all the terms of its median year).
-#'   * `result_get(x, "terms")`: one row per term of the field with a year,
+#'   * `get_results(x, "terms")`: one row per term of the field with a year,
 #'     in the same order and with the same columns, and `status`: `"shown"`,
 #'     `"beyond_n_per_year"`, `"below_min_freq"` or `"outside_median_years"`
 #'     (the first reason that applies, in that order).
@@ -100,8 +100,7 @@
 #'   Raises `scientometrics_bad_input` for a bad `data`, `min_freq`,
 #'   `n_per_year`, `median_years`, `sep` or `column`; when the data has no
 #'   year column or no column for the field; when no term has a year; and
-#'   when no term is left to show. A `what` outside the choices is refused
-#'   by `match.arg()`, with an unclassed error.
+#'   when no term is left to show.
 #'
 #' @references
 #' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
@@ -121,9 +120,9 @@
 #'   year = c(2015, 2016, 2017, 2021, 2022, 2023)
 #' )
 #' topics <- keyword_timing(papers)
-#' result_get(topics, "trend_topics")
+#' get_results(topics, "trend_topics")
 #' frequent <- keyword_timing(papers, min_freq = 3)
-#' result_get(frequent, "terms")
+#' get_results(frequent, "terms")
 #' plot(topics)
 #' @seealso [keyword_trends()] for the papers of each year by term; [keyword_descriptives()]
 #'   for how the terms are read and counted.
@@ -254,7 +253,7 @@
 #' column of local citations as `citations` to normalise those instead.
 #'
 #' @inheritParams keyword_descriptives
-#' @param what What the ratios are given for: `"papers"` (default),
+#' @param by What the ratios are given for: `"papers"` (default),
 #'   `"authors"`, `"sources"` or `"countries"`.
 #' @param n How many rows are returned, in the order of `order_by` (for
 #'   papers, highest ratio first): one whole number, 1 or more. Default 20;
@@ -287,9 +286,9 @@
 #'
 #' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
 #'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
-#' @return A `scientometrics_result`, each table read with [result_get()]:
+#' @return A `scientometrics_result`, each table read with [get_results()]:
 #'
-#'   * `result_get(x, "normalized_citations")` (the main table). For
+#'   * `get_results(x, "normalized_citations")` (the main table). For
 #'     `"papers"`, one row per paper with a year and citations, highest ratio
 #'     first: `paper` (`SR`), `year`, `citations`, `year_mean_citations` (the
 #'     mean of the papers of its year in the data) and `ncs_within_data`. For
@@ -303,10 +302,10 @@
 #'     and last on among those with two authors or more), and the total
 #'     under the counting asked for beside the two every reader knows:
 #'     `ncs_<counting>`, `ncs_full` and `ncs_fractional`.
-#'   * `result_get(x, "years")`: one row per year, `year`, `papers` and
+#'   * `get_results(x, "years")`: one row per year, `year`, `papers` and
 #'     `mean_citations` (the reference of each paper of that year).
-#'   * For authors only, `result_get(x, "credit")` and
-#'     `result_get(x, "credited_citations")`: one row per author shown, in
+#'   * For authors only, `get_results(x, "credit")` and
+#'     `get_results(x, "credited_citations")`: one row per author shown, in
 #'     the same order, with `name` and the papers or the citations of the
 #'     author under the counting asked for, `full` and `fractional`. No way of
 #'     sharing a paper is the right one, which is why they stand beside each
@@ -320,7 +319,7 @@
 #'   `counting`, `position_weights`, `citations` or `sep`; when `SR`, the
 #'   year, the citations or the field's column is absent; when no paper has
 #'   both a year and citations; and when no entry has `min_papers` papers. A
-#'   `what` or `order_by` outside the choices is refused by `match.arg()`,
+#'   `by` or `order_by` outside the choices is refused by `match.arg()`,
 #'   with an unclassed error.
 #'
 #' @references
@@ -349,30 +348,30 @@
 #'   TC = c(30, 10, 4, 12)
 #' )
 #' citation_normalised(papers)
-#' by_author <- citation_normalised(papers, what = "authors")
-#' result_get(by_author, "normalized_citations")
-#' result_get(by_author, "credit")
+#' by_author <- citation_normalised(papers, by = "authors")
+#' get_results(by_author, "normalized_citations")
+#' get_results(by_author, "credit")
 #' @seealso [citation_percentiles()] for percentiles within reference sets;
 #'   [citation_ranking()] and [author_hindex()] for citation counts; [author_positions()] for
 #'   the ways of sharing a paper.
 #' @export
-citation_normalised <- function(data, what = c("papers", "authors", "sources", "countries"), n = 20, min_papers = 1,
+citation_normalised <- function(data, by = c("papers", "authors", "sources", "countries"), n = 20, min_papers = 1,
                                  counting = c("flae_normalized", "full", "fractional", "harmonic_parabolic", "first",
                                               "last", "harmonic", "position_weighted"),
                                  order_by = c("total", "mean"), position_weights = NULL,
                                  citations = "TC", column = NULL,
                                  sep = ";", span = NULL) {
-  what <- match.arg(what)
+  by <- match.arg(by)
   counting_given <- !missing(counting)
   counting <- .ay_counting(counting, eval(formals(citation_normalised)$counting))
   if (!is.null(position_weights)) {
     if (!(is.numeric(position_weights) && length(position_weights) >= 1L && !anyNA(position_weights) &&
           all(position_weights > 0))) .bad_input("`position_weights` must be positive numbers, the first author's first")
-    if (what != "authors") .bad_input("`position_weights` share a paper among its authors: they are for the authors")
+    if (by != "authors") .bad_input("`position_weights` share a paper among its authors: they are for the authors")
   }
   order_by <- match.arg(order_by)
   # A source or a country has no byline to share by: its papers are counted whole.
-  if (what != "authors") {
+  if (by != "authors") {
     if (counting_given && counting != "full") .bad_input("`counting` shares a paper among its authors: it is for the authors")
     counting <- "full"
   }
@@ -407,26 +406,26 @@ citation_normalised <- function(data, what = c("papers", "authors", "sources", "
   reference <- ifelse(usable, year_mean[slot], NA_real_)
   ratio <- ifelse(usable & reference > 0, cited_by / reference, NA_real_)
   years_table <- data.frame(year = year_list, papers = per_year, mean_citations = year_mean)
-  title_of <- \(entries) sprintf("Citations over the mean of the year in the data, by %s: %s of %s", what,
+  title_of <- \(entries) sprintf("Citations over the mean of the year in the data, by %s: %s of %s", by,
                                  format(min(n, entries), big.mark = ","), format(entries, big.mark = ","))
-  if (what == "papers") {
+  if (by == "papers") {
     table <- data.frame(paper = as.character(data$SR), year = years, citations = cited_by,
                         year_mean_citations = reference, ncs_within_data = ratio, stringsAsFactors = FALSE)
     table <- table[usable, , drop = FALSE]
     table <- table[order(-table$ncs_within_data, table$paper, method = "radix", na.last = TRUE), ]
-    return(.bb_result(utils::head(table, n), "normalized_citations", what, title_of(nrow(table)),
+    return(.bb_result(utils::head(table, n), "normalized_citations", by, title_of(nrow(table)),
                       list(tables = list(years = years_table))))
   }
   # One row per entry of a paper, the entry once per paper.
-  held <- if (what == "countries") {
+  held <- if (by == "countries") {
     field <- column %||% "AU_CO"
     .bb_needs(data, field)
     parts <- strsplit(as.character(data[[field]]), sep, fixed = TRUE)
     data.frame(row = rep.int(seq_along(parts), lengths(parts)), term = trimws(unlist(parts, use.names = FALSE)))
   } else {
-    tokens <- .bb_tokens(data, what, column, sep)
+    tokens <- .bb_tokens(data, by, column, sep)
     entries <- data.frame(row = tokens$row, term = tokens$term)
-    if (what == "authors") {
+    if (by == "authors") {
       # The credit of each author for the paper, by the place on the byline, among all its authors.
       size <- tabulate(entries$row, nbins = nrow(data))[entries$row]
       place <- sequence(tabulate(entries$row, nbins = nrow(data))[unique(entries$row)])
@@ -445,9 +444,9 @@ citation_normalised <- function(data, what = c("papers", "authors", "sources", "
   without <- sum(usable) - length(unique(held$row))
   if (without > 0L) {
     message(sprintf("normalized_citations: %d papers without an entry of %s are left out of the %s (they stay in the means of their years)",
-                    without, what, what))
+                    without, by, by))
   }
-  if (nrow(held) == 0L) .bad_input(sprintf("no paper with a year and citations has an entry of %s", what))
+  if (nrow(held) == 0L) .bad_input(sprintf("no paper with a year and citations has an entry of %s", by))
   names_list <- sort(unique(held$term), method = "radix")
   code <- match(held$term, names_list)
   bins <- length(names_list)
@@ -465,7 +464,7 @@ citation_normalised <- function(data, what = c("papers", "authors", "sources", "
                       stringsAsFactors = FALSE)
   table$mean_ncs_within_data[is.nan(table$mean_ncs_within_data)] <- NA_real_
   by_counting <- NULL
-  if (what == "authors") {
+  if (by == "authors") {
     # No way of sharing a paper is the right one: the papers, the citations and the score of each author are
     # given under every one of them, side by side.
     table$first_author <- .bb_sum_by(as.numeric(held$place == 1L), code, bins)
@@ -484,7 +483,7 @@ citation_normalised <- function(data, what = c("papers", "authors", "sources", "
   few <- table$papers < min_papers
   if (any(few)) {
     message(sprintf("normalized_citations: %s of %s %s with fewer than %s papers are left out (min_papers)",
-                    format(sum(few), big.mark = ","), format(bins, big.mark = ","), what, format(min_papers)))
+                    format(sum(few), big.mark = ","), format(bins, big.mark = ","), by, format(min_papers)))
     table <- table[!few, , drop = FALSE]
   }
   if (nrow(table) == 0L) .bad_input("no entry has `min_papers` papers")
@@ -497,7 +496,7 @@ citation_normalised <- function(data, what = c("papers", "authors", "sources", "
     rownames(kept) <- NULL
     kept
   })
-  .bb_result(shown, "normalized_citations", what, title_of(nrow(table)),
+  .bb_result(shown, "normalized_citations", by, title_of(nrow(table)),
              list(tables = c(list(years = years_table), by_counting), order_by = order_by))
 }
 
@@ -669,9 +668,9 @@ citation_normalised <- function(data, what = c("papers", "authors", "sources", "
 #'   [network_of()]; not used when `data` is already a network.
 #'
 #' @return A `scientometrics_result` with four tables, each read with
-#'   [result_get()]:
+#'   [get_results()]:
 #'
-#'   * `result_get(x, "network_measures")` (the main table): one row per
+#'   * `get_results(x, "network_measures")` (the main table): one row per
 #'     measure, `measure` and `value`. The measures: `nodes`, `links`,
 #'     `density`, `transitivity` (global), `diameter`, `mean_path_length`,
 #'     `components`, `largest_component` (its nodes),
@@ -680,16 +679,16 @@ citation_normalised <- function(data, what = c("papers", "authors", "sources", "
 #'     `communities`, `modularity` and, for a stochastic algorithm,
 #'     `community_runs`, `community_partitions` (distinct partitions among
 #'     the runs) and `community_agreement`.
-#'   * `result_get(x, "nodes")`: one row per node, most links first, then
+#'   * `get_results(x, "nodes")`: one row per node, most links first, then
 #'     largest strength, then name. `node`, `community`, `degree`, `strength`
 #'     (sum of weights), `degree_centrality`, `closeness`, `betweenness`,
 #'     `eigenvector`, `pagerank`, `hub`, `authority`.
-#'   * `result_get(x, "communities")`: one row per community, largest first
+#'   * `get_results(x, "communities")`: one row per community, largest first
 #'     (communities of one size in the algorithm's own order). `community`,
 #'     `nodes`, `links_within`, `links_out`, `top_nodes` (its first three
 #'     nodes in the order of the `nodes` table). Absent with
 #'     `communities = "none"`.
-#'   * `result_get(x, "degree_distribution")`: one row per degree. `degree`,
+#'   * `get_results(x, "degree_distribution")`: one row per degree. `degree`,
 #'     `nodes`, `proportion` and `cumulative` (the share of nodes with that
 #'     degree or more).
 #'
@@ -699,7 +698,7 @@ citation_normalised <- function(data, what = c("papers", "authors", "sources", "
 #'   `starts` or `seed`; when the papers lack the column of the field; when
 #'   the network has no link; and when `weighted = TRUE` meets a weight that
 #'   is not positive and finite. Raises `scientometrics_missing_package`
-#'   without igraph or bibnets. A `what` or `communities` outside the choices
+#'   without igraph or bibnets. A `network` or `communities` outside the choices
 #'   is refused by `match.arg()`, with an unclassed error.
 #'
 #' @references
@@ -733,24 +732,24 @@ citation_normalised <- function(data, what = c("papers", "authors", "sources", "
 #'   PY = 2019:2023
 #' )
 #' if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", quietly = TRUE)) {
-#'   measured <- network_measures(papers, what = "authors")
+#'   measured <- network_measures(papers, network = "authors")
 #'   print(measured)
-#'   nodes <- result_get(measured, "nodes")
+#'   nodes <- get_results(measured, "nodes")
 #'   print(nodes)
-#'   result_get(measured, "communities")
+#'   get_results(measured, "communities")
 #' }
 #' @seealso [networks()] for networks built and measured with
 #'   cograph; [network_of()] for the network; [figure_network()] to draw it.
 #' @export
 network_measures <- function(data,
-                             what = c("authors", "keywords", "keywords_plus", "countries", "institutions", "sources",
+                             network = c("authors", "keywords", "keywords_plus", "countries", "institutions", "sources",
                                       "references"),
                              counting = "full", similarity = "none", threshold = 0, min_occur = 1L, top_n = NULL,
                              weighted = FALSE, communities = c("walktrap", "louvain", "leiden", "fast_greedy", "infomap",
                                                                "label_propagation", "leading_eigen", "edge_betweenness",
                                                                "none"),
                              starts = 10, seed = 1, column = NULL, sep = ";", span = NULL, remove = NULL, ...) {
-  what <- match.arg(what)
+  network <- match.arg(network)
   communities <- match.arg(communities)
   if (!(isTRUE(weighted) || isFALSE(weighted))) .bad_input("`weighted` must be TRUE or FALSE")
   .bb_whole(starts, "starts")
@@ -761,7 +760,7 @@ network_measures <- function(data,
   edges <- if (inherits(data, "bibnets_network")) {
     data
   } else {
-    network_of(data, what, counting = counting, similarity = similarity, threshold = threshold, min_occur = min_occur,
+    network_of(data, network, counting = counting, similarity = similarity, threshold = threshold, min_occur = min_occur,
                top_n = top_n, column = column, sep = sep, span = span, remove = remove, ...)
   }
   edges <- as.data.frame(edges)
@@ -769,8 +768,8 @@ network_measures <- function(data,
     .bad_input("`data` must be papers or a network with the columns from, to and weight")
   }
   found <- .nm_measure(edges, weighted, communities, starts, seed, "network_measures")
-  .bb_result(found$network, "network_measures", what,
-             sprintf("Network of %s: %s nodes, %s links, %s%s", if (inherits(data, "bibnets_network")) "the given edges" else what,
+  .bb_result(found$network, "network_measures", network,
+             sprintf("Network of %s: %s nodes, %s links, %s%s", if (inherits(data, "bibnets_network")) "the given edges" else network,
                      format(found$nodes_n, big.mark = ","), format(found$links_n, big.mark = ","),
                      if (weighted) "weighted" else "unweighted",
                      if (is.na(found$communities_n)) "" else sprintf(", %d communities (%s)", found$communities_n, communities)),
@@ -986,20 +985,20 @@ network_measures <- function(data,
 #' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
 #'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
 #' @return A `scientometrics_result` with three tables, each read with
-#'   [result_get()]:
+#'   [get_results()]:
 #'
-#'   * `result_get(x, "life_cycle")` (the main table): one row per
+#'   * `get_results(x, "life_cycle")` (the main table): one row per
 #'     parameter, `parameter`, `estimate`, `std_error`, `conf_low`,
 #'     `conf_high`. The parameters: `K`, `peak_year`, `delta_t`, and, derived
 #'     from them without an interval, `peak_papers`, `year_10_percent`,
 #'     `year_90_percent` and `year_99_percent`.
-#'   * `result_get(x, "fit")`: one row per measure, `measure` and `value`.
+#'   * `get_results(x, "fit")`: one row per measure, `measure` and `value`.
 #'     `converged` (1 or 0), `iterations` (of `nls()`), `years`,
 #'     `peak_in_data` (1 when the fitted peak is within the years of the
 #'     data, 0 when it is an extrapolation), `r_squared` (`NA` when every
 #'     year has the same papers), `rmse`, `aic`, `bic` (as bibliometrix
 #'     computes them, with three parameters).
-#'   * `result_get(x, "fitted")`: one row per year, forecast years last.
+#'   * `get_results(x, "fitted")`: one row per year, forecast years last.
 #'     `year`, `papers` and `cumulative` (`NA` for a forecast year),
 #'     `fitted` (papers of the year on the curve) and `fitted_cumulative`
 #'     (the cumulative curve).
@@ -1029,7 +1028,7 @@ network_measures <- function(data,
 #' papers <- data.frame(year = rep(2005:2020, times = per_year))
 #' cycle <- field_lifecycle(papers)
 #' cycle
-#' result_get(cycle, "fit")
+#' get_results(cycle, "fit")
 #' plot(cycle)
 #' @seealso [field_growth()] for the growth of the papers per year; [keyword_trends()].
 #' @export

@@ -303,12 +303,12 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, ...) {
 #'
 #' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
 #'   data frame.
-#' @param what The field: `"authors"` (default), `"keywords"`,
+#' @param field The field: `"authors"` (default), `"keywords"`,
 #'   `"keywords_plus"`, `"institutions"`, `"countries"` (the column
 #'   `country`) or `"references"`.
 #' @param sep The separator of the values, one string. Default `";"`.
 #' @param long A data frame with `id` and the value column `data_long()` names
-#'   for `what` (`author`, `keyword`, ...), and optionally `position`; most
+#'   for `field` (`author`, `keyword`, ...), and optionally `position`; most
 #'   often the result of `data_long()`, edited.
 #'
 #' @return `data_long()`: a base `data.frame`, one row per paper and value,
@@ -319,7 +319,7 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, ...) {
 #'   replaced by the values of `long`. Raises `scientometrics_bad_input` for
 #'   a bad `data` or `sep`, a field `data` does not have, a `long` that is
 #'   not a data frame with `id` and the value column, or an `id` of `long`
-#'   that `data` does not have. A `what` outside the list is refused by
+#'   that `data` does not have. A `field` outside the list is refused by
 #'   [match.arg()], with an error of base R's class.
 #'
 #' @examples
@@ -327,22 +327,22 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, ...) {
 #'   AU = c("SAQR M;LOPEZ-PERNAS S", "TEDRE M"),
 #'   PY = c(2023, 2024)
 #' ))
-#' long <- data_long(papers, what = "authors")
+#' long <- data_long(papers, field = "authors")
 #' long
-#' data_wide(papers, long, what = "authors")
+#' data_wide(papers, long, field = "authors")
 #' # Edit in the long form, then return it: the second author of the first paper goes.
 #' first_authors <- subset(long, position == 1)
-#' data_wide(papers, first_authors, what = "authors")
+#' data_wide(papers, first_authors, field = "authors")
 #' @seealso [data_tidy()]; [data_replace()] to replace values by a table.
 #' @export
-data_long <- function(data, what = c("authors", "keywords", "keywords_plus", "institutions", "countries",
+data_long <- function(data, field = c("authors", "keywords", "keywords_plus", "institutions", "countries",
                                        "references"), sep = ";") {
-  what <- match.arg(what)
+  field <- match.arg(field)
   .bb_one_string(sep, "sep")
   papers <- data_tidy(data)
-  column <- .bb_long_columns[[what]]
+  column <- .bb_long_columns[[field]]
   .bb_needs(papers, column)
-  long <- if (what == "references") {
+  long <- if (field == "references") {
     # A title may hold the separator: references are split where one begins.
     cited <- .rf_split(papers[[column]], sep)
     data.frame(id = papers$id[cited$paper], value = cited$reference, position = sequence(tabulate(cited$paper)),
@@ -355,19 +355,19 @@ data_long <- function(data, what = c("authors", "keywords", "keywords_plus", "in
   long <- long[!is.na(long$value) & nzchar(long$value), ]
   # The place among the values kept, so an empty piece leaves no gap.
   long$position <- as.integer(stats::ave(long$position, long$id, FUN = seq_along))
-  names(long)[2L] <- .bb_long_fields[[what]]
+  names(long)[2L] <- .bb_long_fields[[field]]
   rownames(long) <- NULL
   long
 }
 
 #' @rdname data_long
 #' @export
-data_wide <- function(data, long, what = c("authors", "keywords", "keywords_plus", "institutions", "countries",
+data_wide <- function(data, long, field = c("authors", "keywords", "keywords_plus", "institutions", "countries",
                                              "references"), sep = ";") {
-  what <- match.arg(what)
+  field <- match.arg(field)
   .bb_one_string(sep, "sep")
   papers <- data_tidy(data)
-  value <- .bb_long_fields[[what]]
+  value <- .bb_long_fields[[field]]
   if (!(is.data.frame(long) && all(c("id", value) %in% names(long)))) {
     .bad_input(sprintf("`long` must be a data frame with the columns `id` and `%s`", value))
   }
@@ -378,7 +378,7 @@ data_wide <- function(data, long, what = c("authors", "keywords", "keywords_plus
   ordered <- long[order(match(long$id, papers$id), place), ]
   joined <- tapply(as.character(ordered[[value]]), factor(ordered$id, levels = papers$id),
                    paste, collapse = paste0(sep, " "))
-  papers[[.bb_long_columns[[what]]]] <- unname(as.vector(joined))
+  papers[[.bb_long_columns[[field]]]] <- unname(as.vector(joined))
   papers
 }
 

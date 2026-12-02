@@ -78,7 +78,7 @@ test_that("reference_clean() brings the spellings of one work to one form", {
   cleaned <- suppressMessages(reference_clean(papers, include = "all"))
   expect_identical(class(cleaned), "data.frame")
   expect_identical(cleaned$references_original, papers$CR)
-  long <- data_long(cleaned, what = "references")
+  long <- data_long(cleaned, field = "references")
   # The three spellings of the Gabadinho paper are one reference, cited by three papers.
   gabadinho <- unique(long$reference[grepl("GABADINHO", long$reference)])
   expect_length(gabadinho, 1L)
@@ -93,7 +93,7 @@ test_that("cleaning twice changes nothing, and the order of the papers does not 
   once <- suppressMessages(reference_clean(papers, include = "all"))
   twice <- suppressMessages(reference_clean(once, include = "all"))
   expect_identical(twice$references, once$references)
-  count <- \(data) sort(table(data_long(data, what = "references")$reference))
+  count <- \(data) sort(table(data_long(data, field = "references")$reference))
   reversed <- suppressMessages(reference_clean(papers[4:1, ], include = "all"))
   expect_identical(unname(c(count(reversed))), unname(c(count(once))))
 })
@@ -375,7 +375,7 @@ test_that("reference_list() counts by hand, shares ties, and does not depend on 
                          "KIM J., A STUDY, NATURE, 1, PP. 5-6, (2018)"),
                    NA),
     year = 2021:2024, stringsAsFactors = FALSE))
-  table <- result_get(reference_list(cited_twice), "frequencies")
+  table <- get_results(reference_list(cited_twice), "frequencies")
   # Hand-counted: three papers have references. Saqr is cited by papers 2 and 3, Tedre by 1 and 2, Kim by 3.
   expect_identical(table$first_author, c("SAQR M.", "TEDRE M.", "KIM J."))
   expect_equal(table$papers, c(2, 2, 1))
@@ -387,7 +387,7 @@ test_that("reference_list() counts by hand, shares ties, and does not depend on 
   expect_identical(table$doi, c("10.1371/JOURNAL.PONE.0001", NA, NA))
   # Invariants: the citations add to the five references of the lists, and the order of the papers changes nothing.
   expect_equal(sum(table$papers), 5)
-  expect_identical(result_get(reference_list(cited_twice[4:1, ]), "frequencies"), table)
+  expect_identical(get_results(reference_list(cited_twice[4:1, ]), "frequencies"), table)
   expect_error(reference_list(cited_twice, n = 0), class = "scientometrics_bad_input")
   expect_error(reference_list(cited_twice, sep = ""), class = "scientometrics_bad_input")
 })

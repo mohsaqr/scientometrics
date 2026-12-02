@@ -102,7 +102,7 @@ whose median year is between them (both included) are shown. Default
 (\code{timespan}). \code{span} is different: it chooses the papers that are read.}
 
 \item{column}{Another column whose entries are described, in place of the
-field's own, read as a keyword field is read. Needs \code{what}. Default
+field's own, read as a keyword field is read. Default
 \code{NULL}.}
 
 \item{sep}{The separator between the values of one cell. Default \code{";"}.}
@@ -113,7 +113,7 @@ field's own, read as a keyword field is read. Needs \code{what}. Default
 out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
 
-\item{remove}{Values left out of the entries described (needs \code{what}): the
+\item{remove}{Values left out of the entries described: the
 search terms of the study or words too general to say anything. A
 character vector, or a data frame or file whose first column holds them.
 Only a whole value is left out, never part of one; capitals and spacing
@@ -128,14 +128,14 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 }
 \value{
 A \code{scientometrics_result} with two tables, each read with
-\code{\link[=result_get]{result_get()}}:
+\code{\link[=get_results]{get_results()}}:
 \itemize{
-\item \code{result_get(x, "trend_topics")} (the main table): one row per term
+\item \code{get_results(x, "trend_topics")} (the main table): one row per term
 shown, earliest median year first, then most appearances, then name.
 \code{term}, \code{frequency} (appearances), \code{year_q1}, \code{year_median}, \code{year_q3}
 (the quartiles of the years of its appearances, rounded) and \code{rank}
 (its place by \code{frequency} among all the terms of its median year).
-\item \code{result_get(x, "terms")}: one row per term of the field with a year,
+\item \code{get_results(x, "terms")}: one row per term of the field with a year,
 in the same order and with the same columns, and \code{status}: \code{"shown"},
 \code{"beyond_n_per_year"}, \code{"below_min_freq"} or \code{"outside_median_years"}
 (the first reason that applies, in that order).
@@ -147,8 +147,7 @@ quartile, with a point at the median as large as its frequency.
 Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{min_freq},
 \code{n_per_year}, \code{median_years}, \code{sep} or \code{column}; when the data has no
 year column or no column for the field; when no term has a year; and
-when no term is left to show. A \code{what} outside the choices is refused
-by \code{match.arg()}, with an unclassed error.
+when no term is left to show.
 }
 \description{
 \code{keyword_timing()} gives, for each term of a field (author keywords by
@@ -200,9 +199,9 @@ papers <- data.frame(
   year = c(2015, 2016, 2017, 2021, 2022, 2023)
 )
 topics <- keyword_timing(papers)
-result_get(topics, "trend_topics")
+get_results(topics, "trend_topics")
 frequent <- keyword_timing(papers, min_freq = 3)
-result_get(frequent, "terms")
+get_results(frequent, "terms")
 plot(topics)
 }
 \references{

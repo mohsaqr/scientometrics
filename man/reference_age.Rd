@@ -55,7 +55,7 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 \value{
 A \code{scientometrics_result} with two tables.
 
-\code{result_get(x, "ages")}: one row per citing year:
+\code{get_results(x, "ages")}: one row per citing year:
 \itemize{
 \item \code{year}: the citing year;
 \item \code{papers}: papers of the year with at least one reference;
@@ -70,7 +70,7 @@ old;
 \item \code{percent_old}: percent at least \code{old} years old.
 }
 
-\code{result_get(x, "papers")}: one row per citing paper with a dated
+\code{get_results(x, "papers")}: one row per citing paper with a dated
 reference: \code{paper} (its row in \code{data}), \code{id} (when \code{id} is given),
 \code{year}, \code{references} (its dated references), \code{mean_age}, \code{sd_age} (the
 sample standard deviation, \code{NA} for one reference) and \code{cov_age}
@@ -155,8 +155,8 @@ papers <- data.frame(
 )
 # 2015: ages 14 and 5 (mean 9.5, half of them recent); 2020: age 19.
 aged <- reference_age(papers, id = "id")
-result_get(aged, "ages")
-result_get(aged, "papers")
+get_results(aged, "ages")
+get_results(aged, "papers")
 }
 \references{
 Egghe, L. (1997). Price index and its relation to the mean and median

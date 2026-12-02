@@ -394,7 +394,7 @@
 #'   `NULL`.
 #'
 #' @return A `scientometrics_result`. Its table,
-#'   `result_get(x, "combinations")` (or `as.data.frame(x)`), has one row per
+#'   `get_results(x, "combinations")` (or `as.data.frame(x)`), has one row per
 #'   combination, most papers first: `rank` (ties share the lowest rank),
 #'   `combination` (the entries, joined by `" + "`, most frequent first),
 #'   `entries` (how many), `papers` and `percent_papers` (of all the papers of
@@ -641,7 +641,7 @@ figure_map <- function(data, measure = c("papers", "percent"), links = FALSE, co
 #' [cograph::splot()], with the communities of the nodes when asked.
 #'
 #' @details
-#' **From the papers.** The network is `network_of(data, what, ...)`, built
+#' **From the papers.** The network is `network_of(data, network, ...)`, built
 #' by bibnets with the `counting`, `similarity`, `threshold`, `min_occur` and
 #' `top_n` given here, under the same names and with the same meaning, and
 #' drawn as it comes back: every link is a line as wide as its `weight`, and
@@ -659,7 +659,7 @@ figure_map <- function(data, measure = c("papers", "percent"), links = FALSE, co
 #' links, or by the times they are cited in a citation network, names below
 #' the nodes, links as wide as their weight), and cograph reads it; an
 #' argument given in `...` replaces the part of the style it names. The other
-#' arguments (`what`, `counting` and the rest) are not used: the network is
+#' arguments (`network`, `counting` and the rest) are not used: the network is
 #' already built. With `communities`, cograph finds the communities
 #' ([cograph::communities()], Louvain by default; Blondel et al., 2008) with
 #' the seed 1, and each is drawn in its own colour, with a legend.
@@ -675,7 +675,7 @@ figure_map <- function(data, measure = c("papers", "percent"), links = FALSE, co
 #'   bibliometrix data frame. Or a network to draw: one built by
 #'   [networks()], links (a data frame with `from` and `to`), a
 #'   matrix of weights or an igraph graph.
-#' @param what For papers, the nodes: `"authors"` (default), `"keywords"`,
+#' @param network For papers, the nodes: `"authors"` (default), `"keywords"`,
 #'   `"keywords_plus"`, `"countries"`, `"institutions"` or `"sources"`, each
 #'   built by its bibnets function as in [network_of()].
 #' @param top_n Keep the `top_n` entries with most papers and the links
@@ -727,7 +727,7 @@ figure_map <- function(data, measure = c("papers", "percent"), links = FALSE, co
 #' @seealso [networks()] to build and measure a network,
 #'   [network_of()] for the links alone, [figure_map()] for countries on a map.
 #' @export
-figure_network <- function(data, what = c("authors", "keywords", "keywords_plus", "countries", "institutions", "sources"),
+figure_network <- function(data, network = c("authors", "keywords", "keywords_plus", "countries", "institutions", "sources"),
                          counting = "full", similarity = "none", threshold = 0, min_occur = 1L, top_n = 20, column = NULL,
                          sep = ";", span = NULL, remove = NULL, communities = FALSE, ...) {
   # A network is drawn by cograph::splot(), in the style it carries; any argument of splot() given here comes
@@ -753,12 +753,12 @@ figure_network <- function(data, what = c("authors", "keywords", "keywords_plus"
                               list(...), keep.null = TRUE)
     return(invisible(do.call(cograph::splot, c(list(data), asked))))
   }
-  what <- match.arg(what)
-  edges <- as.data.frame(network_of(data, what, counting = counting, similarity = similarity, threshold = threshold,
+  network <- match.arg(network)
+  edges <- as.data.frame(network_of(data, network, counting = counting, similarity = similarity, threshold = threshold,
                                  min_occur = min_occur, top_n = top_n, column = column, sep = sep, span = span,
                                  remove = remove))
   if (nrow(edges) == 0L) .bad_input("the network has no link to draw")
-  .bb_say_network("plot_network", what, counting, similarity, threshold, min_occur, top_n, edges)
+  .bb_say_network("plot_network", network, counting, similarity, threshold, min_occur, top_n, edges)
   .bb_uniform(.bb_circle(edges, .bb_weight_name(counting, similarity)))
 }
 
@@ -796,8 +796,7 @@ figure_network <- function(data, what = c("authors", "keywords", "keywords_plus"
 #' part is numbered, and the number is written on the figure and in the
 #' legend, so that no part is read by colour alone.
 #'
-#' @param x A ranking: the result of [keyword_descriptives()] with `what`,
-#'   [keyword_descriptives()] or [country_collaboration()], with or without `every`.
+#' @param x A ranking: the result of [keyword_descriptives()] or [country_collaboration()], with or without `every`.
 #' @param ... Further arguments of [plot()], such as `case`, `label` (for a
 #'   marimekko: `"percent"`, `"count"` or `"none"`) or `measure` (for bars:
 #'   `"papers"` or `"percent"`).

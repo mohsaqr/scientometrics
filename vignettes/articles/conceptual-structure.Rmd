@@ -85,6 +85,27 @@ la <- readRDS("../../tmp/functions/data/lak.rds")
 search_terms <- c("learning analytics", "learning analytics (la)")
 ```
 
+## All the analyses in one call
+
+The package names every function by its subject, and three subjects concern the concepts of a
+field. `keywords()` runs the analyses of the individual keywords, `vocabulary()` those of the
+keywords as a whole, and `themes()` those of the groups of keywords that are used together. Called
+with the data alone, each runs its core analyses and returns them together; `analysis = "all"` runs
+every one. Printing the result lists the analyses, and `get_results()` takes the table of one.
+
+```{r subjects, fig.height = 5.5}
+by_keyword <- keywords(la, plot = TRUE)
+by_keyword
+get_results(by_keyword, analysis = "descriptives")
+whole_vocabulary <- vocabulary(la, plot = TRUE)
+whole_vocabulary
+by_theme <- themes(la, plot = TRUE)
+by_theme
+```
+
+Every analysis is also a function of its own: `themes(la, analysis = "map")` is `theme_map(la)`.
+The sections below use these functions, since each takes the arguments of its analysis.
+
 ## Strategic diagram of research themes
 
 `theme_map()` builds the co-word network of the 250 most frequent keywords with association strength,
@@ -94,7 +115,7 @@ of the corpus.
 
 ```{r themes, message = TRUE}
 themes <- theme_map(la, remove = search_terms)
-theme_table <- result_get(themes, "themes")
+theme_table <- get_results(themes, "themes")
 theme_table
 ```
 
@@ -111,7 +132,7 @@ plot(themes)
 The niche theme joins assessment with game-based learning and dashboards.
 
 ```{r themes-words}
-theme_words <- result_get(themes, "words")
+theme_words <- get_results(themes, "words")
 assessment <- subset(theme_words, name == "ASSESSMENT")
 head(assessment, 8)
 ```
@@ -127,7 +148,7 @@ ten runs are compared with the partition kept by the adjusted Rand index and the
 information, both 1 for an identical partition.
 
 ```{r themes-stability}
-stability <- result_get(themes, "stability")
+stability <- get_results(themes, "stability")
 stability
 ```
 
@@ -146,7 +167,7 @@ papers, and links each theme to the themes of the next period that share keyword
 ```{r evolution}
 period_cuts <- c(2015, 2020)
 evolution <- theme_evolution(la, years = period_cuts, remove = search_terms)
-periods <- result_get(evolution, "periods")
+periods <- get_results(evolution, "periods")
 periods
 ```
 
@@ -155,7 +176,7 @@ number of themes falls from 12 to 7 and 6: the early literature is fragmented in
 and the later one is organised around fewer, larger ones.
 
 ```{r evolution-themes}
-period_themes <- result_get(evolution, "themes")
+period_themes <- get_results(evolution, "themes")
 period_themes
 ```
 
@@ -165,7 +186,7 @@ feedback are motor themes. In 2021-2025 machine learning is the largest theme (2
 self-regulated learning and artificial intelligence are the motor themes.
 
 ```{r evolution-links}
-theme_links <- result_get(evolution, "evolution")
+theme_links <- get_results(evolution, "evolution")
 strong_links <- subset(theme_links, inclusion >= 0.25)
 strong_links
 ```
@@ -186,7 +207,7 @@ learning in 2021-2025. The renewal of the whole vocabulary of keywords is
 measured on all the distinct keywords of consecutive periods.
 
 ```{r evolution-overlap}
-vocabulary <- result_get(evolution, "overlap")
+vocabulary <- get_results(evolution, "overlap")
 vocabulary
 ```
 
@@ -203,7 +224,7 @@ within-group variance (`linkage = "ward.D2"`).
 
 ```{r mca, message = TRUE}
 concepts <- theme_structure(la, min_degree = 100, linkage = "ward.D2", remove = search_terms)
-dimensions <- result_get(concepts, "dimensions")
+dimensions <- get_results(concepts, "dimensions")
 head(dimensions, 4)
 ```
 
@@ -213,7 +234,7 @@ dimensions hold 28.3% and 26.2%, and the third 13.5%: the plane of the first two
 than half of the corrected inertia.
 
 ```{r mca-clusters}
-keyword_clusters <- result_get(concepts, "clusters")
+keyword_clusters <- get_results(concepts, "clusters")
 keyword_clusters
 ```
 
@@ -241,7 +262,7 @@ whose score is at least 1, as in bibliometrix.
 
 ```{r coupling, message = TRUE}
 coupled <- network_coupling(la, remove = search_terms)
-paper_clusters <- result_get(coupled, "coupling_clusters")
+paper_clusters <- get_results(coupled, "coupling_clusters")
 paper_clusters
 ```
 
@@ -272,7 +293,7 @@ carry both.
 la_countries <- country_extract(la)
 fields <- three_fields(la_countries, left = "countries", middle = "keywords", right = "sources",
                        n_left = 10, n_middle = 10, n_right = 8, remove = search_terms)
-flows <- result_get(fields, "flows")
+flows <- get_results(fields, "flows")
 head(flows, 10)
 ```
 

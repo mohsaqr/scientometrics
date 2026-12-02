@@ -78,7 +78,7 @@ of the column of \code{field}; for instance one written by
 out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
 
-\item{remove}{Values left out of the entries described (needs \code{what}): the
+\item{remove}{Values left out of the entries described: the
 search terms of the study or words too general to say anything. A
 character vector, or a data frame or file whose first column holds them.
 Only a whole value is left out, never part of one; capitals and spacing
@@ -89,30 +89,30 @@ left out. Default \code{NULL}: nothing.}
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
 }
 \value{
-A \code{scientometrics_result}. \code{\link[=result_get]{result_get()}} gives its tables by
+A \code{scientometrics_result}. \code{\link[=get_results]{get_results()}} gives its tables by
 name, each a data frame:
 \itemize{
-\item \code{result_get(x, "term_map")} (also \code{as.data.frame(x)}): one row per
+\item \code{get_results(x, "term_map")} (also \code{as.data.frame(x)}): one row per
 term kept, most written first: \code{term}, \code{papers} (papers with it),
 \code{occurrences} (times written), \code{dim1}, \code{dim2}, \code{contribution} (its
 share of the inertia of the two dimensions; \code{NA} for \code{"MDS"}) and
 \code{cluster}.
-\item \code{result_get(x, "dimensions")}: one row per dimension: \code{dimension},
+\item \code{get_results(x, "dimensions")}: one row per dimension: \code{dimension},
 \code{eigenvalue}, \code{percent}, \code{cumulative_percent} and, for \code{"CA"} and
 \code{"MCA"}, \code{benzecri_eigenvalue} and \code{benzecri_percent}. For \code{"MDS"},
 the eigenvalues of \code{\link[stats:cmdscale]{stats::cmdscale()}} above 0, \code{percent} their share
 of the sum of those.
-\item \code{result_get(x, "clusters")}: one row per cluster: \code{cluster},
+\item \code{get_results(x, "clusters")}: one row per cluster: \code{cluster},
 \code{terms}, \code{dim1} and \code{dim2} (the centre) and \code{top_terms} (the three
 terms with most papers).
-\item \code{result_get(x, "documents")} (not for \code{"MDS"}): one row per paper on
+\item \code{get_results(x, "documents")} (not for \code{"MDS"}): one row per paper on
 the map: \code{paper} (the \code{SR} of the paper, or its row), \code{row}, \code{dim1},
 \code{dim2}, \code{contribution}, \code{cited} (\code{TC}, \code{NA} without it) and
 \code{cluster}.
-\item \code{result_get(x, "contributing")} and \code{result_get(x, "cited")} (not
+\item \code{get_results(x, "contributing")} and \code{get_results(x, "cited")} (not
 for \code{"MDS"}; \code{"cited"} only with \code{TC}): the papers named in each
 cluster: \code{cluster}, \code{rank} and the columns of \code{"documents"}.
-\item \code{result_get(x, "dendrogram")}: one row per merge of the tree: \code{step},
+\item \code{get_results(x, "dendrogram")}: one row per merge of the tree: \code{step},
 \code{left}, \code{right} (a term, or \code{"step k"} for the group made at step k),
 \code{height} and \code{clusters} (the clusters after the merge).
 }
@@ -222,8 +222,8 @@ papers <- data.frame(
 )
 map <- theme_structure(papers, method = "CA", clusters = 2)
 map
-result_get(map, "dimensions")
-result_get(map, "contributing")
+get_results(map, "dimensions")
+get_results(map, "contributing")
 plot(map)
 plot(map, type = "dendrogram")
 theme_structure(papers, method = "MCA", clusters = 2)

@@ -367,13 +367,13 @@
 #'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
 #' @return A `scientometrics_result` with two tables.
 #'
-#'   `result_get(x, "production")` (also `as.data.frame(x)`) has one row per
+#'   `get_results(x, "production")` (also `as.data.frame(x)`) has one row per
 #'   followed author and year with at least one paper, sorted by rank, then
 #'   year: `author`; `rank` (the author's place by papers, 1 for most);
 #'   `year`; `papers`; `citations` (the sum of `TC`); and
 #'   `citations_per_year`.
 #'
-#'   `result_get(x, "papers")` has one row per paper of a followed author (a
+#'   `get_results(x, "papers")` has one row per paper of a followed author (a
 #'   paper with two followed authors gives two rows), sorted by rank, then
 #'   latest year first: `author`; `year`; `paper` (the `SR` label of the
 #'   paper, `NA` without the column); `title` (`TI`); `source` (`SO`); `doi`
@@ -401,7 +401,7 @@
 #' # 4 + 6 = 10 citations, and 4 / 5 + 6 / 5 = 2 citations per year.
 #' production <- author_production(papers, n = 2, current_year = 2025)
 #' production
-#' result_get(production, "papers")
+#' get_results(production, "papers")
 #' @seealso [author_positions()] for the places of the authors on their
 #'   papers, [author_hindex()] for their h-index, [keyword_descriptives()] for the counts of
 #'   papers alone.
@@ -613,7 +613,7 @@ author_production <- function(data, n = 10, current_year = as.numeric(format(Sys
 #' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
 #'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
 #' @return A `scientometrics_result` with one table,
-#'   `result_get(x, "cited_references")` (also `as.data.frame(x)`): the
+#'   `get_results(x, "cited_references")` (also `as.data.frame(x)`): the
 #'   first `n` rows, most cited first.
 #'
 #'   For `field = "article"`, one row per cited work:
@@ -1004,13 +1004,13 @@ reference_ranking <- function(data, field = c("article", "author", "source"), n 
 #'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
 #' @return A `scientometrics_result` with two tables.
 #'
-#'   `result_get(x, "reference_years")` (also `as.data.frame(x)`) has one
+#'   `get_results(x, "reference_years")` (also `as.data.frame(x)`) has one
 #'   row per cited year: `year`; `references` (appearances of references of
 #'   that year); `median` (the median of the window); `deviation`
 #'   (`references` minus `median`); and `peak` (`TRUE` for a local maximum of
 #'   `deviation`).
 #'
-#'   `result_get(x, "references")` has one row per distinct reference with a
+#'   `get_results(x, "references")` has one row per distinct reference with a
 #'   year in `cited_span`, sorted by year, then most cited: `year`,
 #'   `reference` (the text), `citations` (appearances) and `papers` (citing
 #'   papers). `plot(x)` draws the references and the deviation by year, with
@@ -1041,7 +1041,7 @@ reference_ranking <- function(data, field = c("article", "author", "source"), n 
 #' # 2010 is cited twice, 2011, 2012 and 2014 once each, 2013 never.
 #' spectrum <- reference_years(papers)
 #' spectrum
-#' result_get(spectrum, "references")
+#' get_results(spectrum, "references")
 #' reference_years(papers, median_window = "backward", cited_span = c(2011, NA))
 #' @seealso [reference_ranking()] for the most cited works,
 #'   [reference_periods()] for the spectrum of each period of the
@@ -1514,14 +1514,14 @@ reference_years <- function(data, cited_span = NULL, median_window = c("centered
 #'
 #' @return A `scientometrics_result` with two tables.
 #'
-#'   `result_get(x, "matches")` (also `as.data.frame(x)`) has one row per
+#'   `get_results(x, "matches")` (also `as.data.frame(x)`) has one row per
 #'   appearance of a reference that points to another paper of the data:
 #'   `citing` and `cited` (the identifiers of the two papers); `reference`
 #'   (the text); `rule` (`"doi"` or `"title"`, the rule that matched it); and
 #'   `candidates` (the number of papers the reference matched; above 1 for a
 #'   tie).
 #'
-#'   `result_get(x, "matching")` has one row per rule of `by`, in order, and
+#'   `get_results(x, "matching")` has one row per rule of `by`, in order, and
 #'   one for the references no rule matched (`"none"`): `rule`; `references`
 #'   (appearances of references); `percent_references` (their share of all
 #'   appearances, summing to 100); `own_paper` (of them, those pointing only
@@ -1562,7 +1562,7 @@ reference_years <- function(data, cited_span = NULL, median_window = c("centered
 #' # Papers 2 and 3 cite paper 1 by its title; paper 3 cites paper 2 by its DOI.
 #' links <- reference_match(papers)
 #' links
-#' result_get(links, "matching")
+#' get_results(links, "matching")
 #' # Without the DOI rule, paper 3's citation of paper 2 is lost.
 #' reference_match(papers, by = "title")
 #' @seealso [citation_local()] and [citation_historiograph()], built on these
@@ -1649,19 +1649,19 @@ reference_match <- function(data, by = c("doi", "title"), id = NULL, strip_quote
 #'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
 #' @return A `scientometrics_result` with three tables.
 #'
-#'   `result_get(x, "local_citations")` (also `as.data.frame(x)`) is the
+#'   `get_results(x, "local_citations")` (also `as.data.frame(x)`) is the
 #'   table of [bibnets::local_citations()] as bibnets returns it: one row per
 #'   paper, most locally cited first, ties in the order of the data. Its
 #'   columns are `id` (the identifier of the paper, see `id`) and `lcs`, then
 #'   those the data allows: `gcs` (the `TC` of the data), `year` (`PY`),
 #'   `title` (`TI`), `journal` (`SO`) and `doi` (`DI`).
 #'
-#'   `result_get(x, "authors")` has one row per author (`AU`, as written),
+#'   `get_results(x, "authors")` has one row per author (`AU`, as written),
 #'   most local citations first, then most papers, then by name: `author`,
 #'   `papers` (the author's papers in the data) and `local_citations` (the
 #'   sum of the LCS of those papers).
 #'
-#'   `result_get(x, "matching")` counts the references by matching rule, as
+#'   `get_results(x, "matching")` counts the references by matching rule, as
 #'   in [reference_match()]. `plot(x)` draws the 30 most locally cited
 #'   papers.
 #'
@@ -1693,7 +1693,7 @@ reference_match <- function(data, by = c("doi", "title"), id = NULL, strip_quote
 #' if (requireNamespace("bibnets", quietly = TRUE)) {
 #'   scores <- citation_local(papers)
 #'   print(scores)
-#'   authors <- result_get(scores, "authors")
+#'   authors <- get_results(scores, "authors")
 #'   print(authors)
 #' }
 #' @seealso [citation_historiograph()] for the citations among the most locally
@@ -1775,16 +1775,16 @@ citation_local <- function(data, references = "references", sep = ";", strip_quo
 #' @return A `scientometrics_result` with three tables; the first two are
 #'   those of [bibnets::historiograph()] as bibnets returns them.
 #'
-#'   `result_get(x, "historiograph")` (bibnets' `nodes`; also
+#'   `get_results(x, "historiograph")` (bibnets' `nodes`; also
 #'   `as.data.frame(x)`) has one row per paper kept, most locally cited
 #'   first: `id` and `lcs`, then those the data allows: `gcs` (`TC`), `year`,
 #'   `title`, `journal` and `doi`.
 #'
-#'   `result_get(x, "edges")` has one row per citation of a paper kept:
+#'   `get_results(x, "edges")` has one row per citation of a paper kept:
 #'   `from` (the citing paper), `to` (the cited paper), `year_from` and
 #'   `year_to` (their years).
 #'
-#'   `result_get(x, "matching")` counts the references by matching rule, as
+#'   `get_results(x, "matching")` counts the references by matching rule, as
 #'   in [reference_match()]. `plot(x)` draws the papers by year and the
 #'   citations among them.
 #'
@@ -1823,7 +1823,7 @@ citation_local <- function(data, references = "references", sep = ";", strip_quo
 #' if (requireNamespace("bibnets", quietly = TRUE)) {
 #'   history <- citation_historiograph(papers, n = 5)
 #'   print(history)
-#'   edges <- result_get(history, "edges")
+#'   edges <- get_results(history, "edges")
 #'   print(edges)
 #' }
 #' @seealso [citation_local()] for the scores of every paper and author,

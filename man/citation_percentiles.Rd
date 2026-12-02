@@ -56,9 +56,9 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 }
 \value{
 A \code{scientometrics_result} with three tables, each read with
-\code{\link[=result_get]{result_get()}}:
+\code{\link[=get_results]{get_results()}}:
 \itemize{
-\item \code{result_get(x, "papers")} (the main table): one row per paper with a
+\item \code{get_results(x, "papers")} (the main table): one row per paper with a
 count and a year, in the order of the data. \code{paper} (its identifier,
 see \code{id}), \code{year}, \code{type} (when \code{by} holds it), \code{journal} (\code{NA} when
 the data has none), \code{citations}, \code{set_size} (papers in its reference
@@ -66,13 +66,13 @@ set), \code{percentile} (0 to 100, see Details), \code{top_10} and \code{top_1} 
 share in the top 10\% or 1\% of its set, 0 to 1) and \code{class} (a factor
 of \code{"poorly"}, \code{"fairly"}, \code{"remarkably"}, \code{"outstandingly"}; \code{NA} in
 a set without classes).
-\item \code{result_get(x, "sets")}: one row per reference set, sorted by the
+\item \code{get_results(x, "sets")}: one row per reference set, sorted by the
 \code{by} columns in the order of \code{by}. The \code{by} columns, \code{papers},
 \code{mean_citations}, the characteristic scores \code{b1}, \code{b2}, \code{b3}, and the
 percent of its papers in each class (\code{percent_poorly},
 \code{percent_fairly}, \code{percent_remarkably}, \code{percent_outstandingly}; \code{NA}
 when the set has no classes).
-\item \code{result_get(x, "units")}: one row per value of \code{unit} with at least
+\item \code{get_results(x, "units")}: one row per value of \code{unit} with at least
 \code{min_papers} papers, most papers first. The unit (a column named
 \code{journal}, \code{year} or \code{type}), \code{papers}, \code{mean_percentile}, \code{pp_top_10}
 and \code{pp_top_1} (percent of its papers in the top 10\% or 1\%, ties
@@ -190,10 +190,10 @@ papers <- data.frame(
   cited_by_count = c(rep(0, 90), rep(10, 10), rep(20, 5))
 )
 shares <- citation_percentiles(papers)
-result_get(shares, "units")
-result_get(shares, "sets")
+get_results(shares, "units")
+get_results(shares, "sets")
 # Each paper cited 10 times holds 0.55 of a place in the top 10\%.
-each_paper <- result_get(shares, "papers")
+each_paper <- get_results(shares, "papers")
 subset(each_paper, citations > 0)
 }
 \references{
@@ -239,5 +239,5 @@ Society for Information Science and Technology}, 64(2), 372-379.
 }
 \seealso{
 \code{\link[=citation_normalised]{citation_normalised()}} for citations over the mean of the
-year; \code{\link[=result_get]{result_get()}} for the tables.
+year; \code{\link[=get_results]{get_results()}} for the tables.
 }

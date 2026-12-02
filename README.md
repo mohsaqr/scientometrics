@@ -18,12 +18,12 @@ as set out by López-Pernas, Saqr and Apiola (2023):
 
 Every analysis returns a `scientometrics_result`: a list of plain data
 frames, the main table first. Print it, take its tables with
-`result_get(x)`, and draw it with `plot(x)` or with `plot = TRUE` in the
+`get_results(x)`, and draw it with `plot(x)` or with `plot = TRUE` in the
 call that made it.
 
 ## How the functions are named
 
-Every function starts with its subject.
+Every function starts with its subject, except `get_results()`, which takes the tables of any result.
 
 - **`subject()`** runs the analyses of a subject: `authors()`,
   `authorship()`, `keywords()`, `vocabulary()`, `themes()`, `references()`,
@@ -41,14 +41,14 @@ Every function starts with its subject.
 - **Figures**: `plot = TRUE` draws the default figure of an analysis; the
   `figure_` functions (`figure_bar()`, `figure_bands()`, `figure_lines()` and
   more) choose another. Printing a result names the figures that apply.
-- **Tables**: `result_get(x)`.
+- **Tables**: `get_results(x)`.
 
 ```r
 la <- data_read("scopus.csv")
 topics <- keyword_trends(la, plot = TRUE)
-tests <- result_get(topics, analysis = "tests")
+tests <- get_results(topics, analysis = "tests")
 community <- authorship(la)
-survival <- result_get(community, analysis = "survival")
+survival <- get_results(community, analysis = "survival")
 ```
 
 The names of earlier versions work for one more version, with a warning
@@ -150,7 +150,7 @@ figure_save(everything, "figures")
 | Citation impact | `citation_normalised()`, `citation_percentiles()`, `citation_disruption()`, `paper_novelty()` |
 | Cited references | `reference_ranking()`, `reference_years()`, `reference_periods()`, `reference_extract()`, `reference_age()`, `reference_turnover()`, `reference_survival()`, `reference_trajectories()`, `reference_concentration()`, `reference_bursts()`, `reference_match()`, `citation_local()`, `citation_historiograph()` |
 | Structure and networks | `network_of()`, `network_measures()`, `figure_network()`, `figure_map()`, `theme_structure()`, `theme_map()`, `theme_evolution()`, `three_fields()`, `network_coupling()` |
-| Results and output | `result_get()`, `figure_save()`, `result_format()` |
+| Results and output | `get_results()`, `figure_save()`, `result_format()` |
 
 Each help page states the method, cites its source and lists the choices
 that change the values.

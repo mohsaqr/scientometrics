@@ -14,7 +14,7 @@ answers, when it is there.}
 \value{
 A \code{saqr_review} object. Print it for the report. \code{summary()} gives
 the counts as a data frame (\code{\link[=summary.saqr_review]{summary.saqr_review()}}); \code{as.data.frame()}
-gives the decisions, one row per pair, or, with \code{what = "replace"}, the
+gives the decisions, one row per pair, or, with \code{table = "replace"}, the
 table of replacements that \code{\link[=keyword_clean]{keyword_clean()}} applies
 (\code{\link[=as.data.frame.saqr_review]{as.data.frame.saqr_review()}}).
 
@@ -62,7 +62,7 @@ utils::write.csv(answered, sheet, row.names = FALSE, na = "")
 report <- review_read(sheet)
 report
 summary(report)
-as.data.frame(report, what = "replace")
+as.data.frame(report, table = "replace")
 keyword_clean(papers, replace = report)
 }
 \references{

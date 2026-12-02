@@ -60,7 +60,7 @@ keywords this package counts beside the authors' keywords.
 countries as the database lists them, one entry per affiliation, not
 one per author; OpenAlex writes two-letter codes (\code{"GB"}). No
 corresponding author's country is stated by these exports, so the
-counts that rest on it (\code{\link[=country_collaboration]{country_collaboration()}}, \code{keyword_descriptives(what = "countries")}) need \code{corresponding_country}, which is not made up here.
+counts that rest on it (\code{\link[=country_collaboration]{country_collaboration()}}, \code{\link[=country_descriptives]{country_descriptives()}}) need \code{corresponding_country}, which is not made up here.
 \item \code{database}, when given, names the database of every record.
 }
 

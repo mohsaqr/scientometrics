@@ -396,7 +396,7 @@ help_papers <- function() {
 
 test_that("the example of the help page gives D = (2 - 1) / 4, and the counts of every paper, by hand", {
   result <- quiet(citation_disruption(help_papers(), shared = 1))
-  table <- result_get(result, "disruption")
+  table <- get_results(result, "disruption")
   # F: i = P1, P2; j = P3; k = P4. D = 1 / 4; without k, 1 / 3.
   focal <- subset(table, paper == "F")
   expect_equal(c(focal$citations, focal$n_i, focal$n_j, focal$n_k), c(3, 2, 1, 1))
@@ -407,7 +407,7 @@ test_that("the example of the help page gives D = (2 - 1) / 4, and the counts of
   expect_true(all(is.na(table$disruption[-1L])))
   # 2004 + 5 runs past the last year, 2004: no window is complete.
   expect_false(any(table$window_complete))
-  years <- result_get(result, "years")
+  years <- get_results(result, "years")
   expect_equal(years$scored, c(1, 0, 0, 0, 0))
   expect_equal(years$percent_disruptive[1L], 100)
 })
@@ -420,8 +420,8 @@ test_that("citation_disruption() refuses a window of 0, a fractional window and 
 })
 
 test_that("the counts of each paper do not depend on the order of the rows", {
-  forward <- result_get(quiet(citation_disruption(help_papers(), shared = 1)), "disruption")
-  backward <- result_get(quiet(citation_disruption(help_papers()[5:1, ], shared = 1)), "disruption")
+  forward <- get_results(quiet(citation_disruption(help_papers(), shared = 1)), "disruption")
+  backward <- get_results(quiet(citation_disruption(help_papers()[5:1, ], shared = 1)), "disruption")
   backward <- backward[match(forward$paper, backward$paper), ]
   rownames(backward) <- NULL
   expect_equal(backward, forward)

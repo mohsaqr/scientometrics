@@ -109,7 +109,7 @@ and Completely missing at 100%. The 15 fields that bibliometrix rates are the fo
 
 ```{r completeness}
 complete <- data_completeness(la_raw)
-key_fields <- result_get(complete, "key_fields")
+key_fields <- get_results(complete, "key_fields")
 key_fields
 ```
 
@@ -151,7 +151,7 @@ pairs that a rule finds but does not settle are kept for review.
 
 ```{r dedup, message = TRUE}
 checked <- data_deduplicate(la_raw)
-checked_rules <- result_get(checked, "rules")
+checked_rules <- get_results(checked, "rules")
 checked_rules
 ```
 
@@ -159,7 +159,7 @@ The two rules remove 12 of 12,206 records (0.1%), 8 by DOI and 4 by title and ye
 pairs unsettled.
 
 ```{r dedup-review}
-review <- result_get(checked, "review")
+review <- get_results(checked, "review")
 head(review, 8)
 ```
 
@@ -172,7 +172,7 @@ of the abstract; the rule `"id"` takes a repeated Scopus identifier as one recor
 
 ```{r dedup-strict, message = TRUE}
 strict <- data_deduplicate(la_raw, rules = c("id", "doi", "abstract"))
-strict_rules <- result_get(strict, "rules")
+strict_rules <- get_results(strict, "rules")
 strict_rules
 ```
 
@@ -380,7 +380,7 @@ Of each group of duplicates, the record of the CSV export is kept, because it ho
 
 ```{r stack-dedup, message = TRUE}
 joined <- data_deduplicate(both, prefer = "csv")
-joined_rules <- result_get(joined, "rules")
+joined_rules <- get_results(joined, "rules")
 joined_rules
 ```
 

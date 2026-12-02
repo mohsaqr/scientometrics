@@ -1,6 +1,6 @@
 Package: scientometrics
 Title: Cleaning, Describing and Mapping Scholarly Literature
-Version: 0.1.7
+Version: 0.1.8
 Authors@R: c(
     person("Sonsoles", "López-Pernas", role = c("aut", "cph"),
            comment = c(ORCID = "0000-0002-9621-1392")),
@@ -16,7 +16,7 @@ Description: A workflow for scientometric studies of a bibliometric data frame,
     Runs on millions of papers and on several cores.
 License: MIT + file LICENSE
 Encoding: UTF-8
-URL: https://github.com/mohsaqr/scientometrics
+URL: https://pak.dynasite.org/scientometrics, https://github.com/mohsaqr/scientometrics
 BugReports: https://github.com/mohsaqr/scientometrics/issues
 Depends:
     R (>= 4.4.0)

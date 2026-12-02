@@ -103,17 +103,17 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 }
 \value{
 A \code{scientometrics_result} with three tables.
-\code{result_get(x, "coupling_clusters")} (also \code{as.data.frame(x)}), one
+\code{get_results(x, "coupling_clusters")} (also \code{as.data.frame(x)}), one
 row per cluster in the order of their numbers: \code{cluster}, \code{label},
 \code{size} (members), \code{centrality}, \code{impact}, \code{rank_centrality},
 \code{rank_impact} (their ranks among all clusters, ties averaged) and
-\code{shown} (drawn on the map). \code{result_get(x, "documents")} (or
+\code{shown} (drawn on the map). \code{get_results(x, "documents")} (or
 \code{"authors"}, \code{"sources"}), one row per entry of the network, by
 cluster and then most PageRank first: \code{name} (the paper's \code{SR}, the
 author, the source), \code{cluster}, \code{pagerank}, \code{papers} (of the entry),
 \code{citations} (\code{TC}, or the local citations; for an author or a source
 their mean) and \code{impact} (the normalised score; \code{NA} without a year or
-a count). \code{result_get(x, "stability")}, one row per run of the
+a count). \code{get_results(x, "stability")}, one row per run of the
 algorithm: \code{run}, \code{seed}, \code{clusters}, \code{modularity}, \code{nmi} and
 \code{adjusted_rand} (the agreement of the run with the kept partition, 1
 for the same) and \code{kept}. The numbers of the clusters follow igraph's
@@ -219,8 +219,8 @@ papers <- data.frame(
 if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", quietly = TRUE)) {
   map <- network_coupling(papers, minfreq = 0)
   map
-  result_get(map, "documents")
-  result_get(map, "stability")
+  get_results(map, "documents")
+  get_results(map, "stability")
   network_coupling(papers, analysis = "sources", minfreq = 0)
 }
 }
@@ -245,5 +245,5 @@ considerations. \emph{Journal of Informetrics}, 5(1), 37-47.
 \seealso{
 \code{\link[=three_fields]{three_fields()}}; \code{\link[=network_of]{network_of()}} for the coupling network
 itself; \code{\link[=reference_clean]{reference_clean()}} to merge the variants of a reference
-first; \code{\link[=result_get]{result_get()}}.
+first; \code{\link[=get_results]{get_results()}}.
 }

@@ -51,6 +51,27 @@ la <- readRDS("../../tmp/functions/data/lak.rds")
 la <- country_extract(la)
 ```
 
+## All the analyses in one call
+
+The package names every function by its subject. `authors()` runs the analyses of the individual
+authors, and `authorship()` those of the community as a whole: its size, its collaboration and the
+flows of authors into and out of the field. Called with the data alone, each runs its core analyses
+and returns them together; `analysis = "all"` runs every one, and `plot = TRUE` draws the figure
+of each analysis as well. Printing the result lists the analyses
+and the rows of each, and `get_results()` takes the table of one.
+
+```{r subjects, fig.height = 5.5}
+by_author <- authors(la, plot = TRUE)
+by_author
+community <- authorship(la, plot = TRUE)
+community
+get_results(community, analysis = "collaboration")
+```
+
+Every analysis is also a function of its own, named by the subject and the analysis:
+`authorship(la, analysis = "survival")` is `authorship_survival(la)`. The sections below use these
+functions, since each takes the arguments of its analysis, such as the span of years.
+
 ## Statistical testing of temporal trends
 
 Each quantity is computed for every year from 2013 to 2025, and each yearly series is tested for a
@@ -76,7 +97,7 @@ the number of authorships is the number of names on the bylines, and a first-tim
 with no earlier paper in the data (Price & Gürsey, 1975).
 
 ```{r size}
-size <- result_get(authors, "status", measure = "size")
+size <- get_results(authors, "status", measure = "size")
 size
 ```
 
@@ -114,7 +135,7 @@ Nicholls, 1988). Within one year nearly every author has one paper, so the distr
 over the papers of the five years up to each year.
 
 ```{r concentration}
-concentration <- result_get(authors, "status", measure = c("productivity", "concentration"))
+concentration <- get_results(authors, "status", measure = c("productivity", "concentration"))
 concentration
 ```
 
@@ -141,7 +162,7 @@ classes sum to the authors of the year, and the share of continuants measures th
 community that lasts.
 
 ```{r flows}
-flows <- result_get(authors, "status", measure = "flows")
+flows <- get_results(authors, "status", measure = "flows")
 flows
 ```
 
@@ -183,7 +204,7 @@ team members with no earlier paper with another member and of pairs of members w
 paper together (Zeng et al., 2021).
 
 ```{r teams}
-teams <- result_get(authors, "status", measure = c("teams", "freshness"))
+teams <- get_results(authors, "status", measure = c("teams", "freshness"))
 teams
 ```
 
@@ -207,7 +228,7 @@ that component (Newman, 2001), and the global clustering coefficient, the share 
 triples that are closed (Watts & Strogatz, 1998).
 
 ```{r network}
-network <- result_get(authors, "status", measure = "network")
+network <- get_results(authors, "status", measure = "network")
 network
 ```
 
@@ -229,7 +250,7 @@ International collaboration is measured by the share of papers with authors in s
 Wagner, 2008).
 
 ```{r geography}
-geography <- result_get(authors, "status", measure = "geography")
+geography <- get_results(authors, "status", measure = "geography")
 geography
 ```
 
@@ -251,7 +272,7 @@ change of the share of each year's papers that carry them (Sen's slope, in perce
 year, tested as above).
 
 ```{r top-authors}
-top_authors <- result_get(authors, "authors")
+top_authors <- get_results(authors, "authors")
 top_authors
 ```
 
@@ -271,7 +292,7 @@ and how many still publish, that is, have a paper in the last three years of the
 2025).
 
 ```{r cohorts}
-cohorts <- result_get(authors, "cohorts")
+cohorts <- get_results(authors, "cohorts")
 cohorts
 ```
 
@@ -301,7 +322,7 @@ published on the topic before the data begin.
 
 ```{r survival}
 survival <- authorship_survival(la, burn_in = 3)
-cohort_survival <- result_get(survival, "cohorts")
+cohort_survival <- get_results(survival, "cohorts")
 cohort_survival
 ```
 
@@ -310,7 +331,7 @@ from 2014 to 2022. For the cohorts of 2015 to 2021, between 83.2% and 89.0% of t
 left.
 
 ```{r survival-first-year}
-curves <- result_get(survival, "survival")
+curves <- get_results(survival, "survival")
 first_year <- subset(curves, years == 1)
 first_year
 ```
@@ -347,12 +368,12 @@ $(o - c)/(1 - c)$, where $o$ is the observed and $c$ the chance share.
 
 ```{r order}
 alphabetical <- authorship_order(la, intentional = TRUE, span = c(2013, 2025))
-order_by_size <- result_get(alphabetical, "order")
+order_by_size <- get_results(alphabetical, "order")
 head(order_by_size, 7)
 ```
 
 ```{r order-trend}
-bylines <- result_get(authors, "status", measure = "byline")
+bylines <- get_results(authors, "status", measure = "byline")
 bylines
 ```
 

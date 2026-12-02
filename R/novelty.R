@@ -188,16 +188,16 @@
 #' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
 #'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
 #' @return A `scientometrics_result` with two tables, each read with
-#'   [result_get()]:
+#'   [get_results()]:
 #'
-#'   * `result_get(x, "novelty")` (the main table): one row per paper with
+#'   * `get_results(x, "novelty")` (the main table): one row per paper with
 #'     a year, in the order of the data. `paper` (its identifier, see `id`),
 #'     `year`, `sources` (distinct sources its references name that can be
 #'     read), `pairs` (the pairs its percentile is taken over, pairs of
 #'     sources or of references; 0 when it has none), `commonness` (the
 #'     `percentile` of the commonness of its pairs; `NA` without pairs) and
 #'     `novelty` (`-log(commonness)`; `NA` without pairs).
-#'   * `result_get(x, "years")`: one row per year with papers. `year`,
+#'   * `get_results(x, "years")`: one row per year with papers. `year`,
 #'     `papers` (papers of that year in the data), `scored` (of these, papers
 #'     with a novelty), `mean_novelty` and `median_novelty` (over the scored
 #'     papers; `NA` when none is scored).
@@ -259,10 +259,10 @@
 #' )
 #' x <- paper_novelty(papers)
 #' # P3's one pair, A and D: commonness 1 x 5 / (4 x 1) = 1.25.
-#' result_get(x, "novelty")
-#' result_get(x, "years")
+#' get_results(x, "novelty")
+#' get_results(x, "years")
 #' median_pair <- paper_novelty(papers, percentile = 0.5)
-#' result_get(median_pair, "novelty")
+#' get_results(median_pair, "novelty")
 #' @seealso [citation_disruption()] for whether later papers cite a paper in
 #'   place of its references; [reference_ranking()] for the sources cited.
 #' @section Status:

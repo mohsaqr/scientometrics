@@ -68,12 +68,12 @@
 #'   followed, the most frequent first: whole numbers of 1 or more. Default
 #'   20 each, as in bibliometrix.
 #'
-#' @return A `scientometrics_result` with two tables. `result_get(x,
+#' @return A `scientometrics_result` with two tables. `get_results(x,
 #'   "flows")` (also `as.data.frame(x)`), one row per pair of entries that
 #'   share at least one paper: `from_field`, `from`, `to_field`, `to` and
 #'   `papers` (the papers with both); the links of the left field to the
 #'   middle come first, then those of the middle to the right, each most
-#'   papers first. `result_get(x, "entries")`, one row per entry followed:
+#'   papers first. `get_results(x, "entries")`, one row per entry followed:
 #'   `field`, `rank` (within its field), `name`, `papers` (its appearances,
 #'   as [keyword_descriptives()] counts them) and `linked` (whether it shares a paper
 #'   with the field next to it). Raises `scientometrics_bad_input` for a bad
@@ -96,10 +96,10 @@
 #' )
 #' fields <- three_fields(papers)
 #' fields
-#' result_get(fields, "entries")
+#' get_results(fields, "entries")
 #' three_fields(papers, left = "keywords", middle = "authors", right = "sources", n_middle = 2)
 #' @seealso [keyword_cooccurrence()] and [keyword_descriptives()], which count the links and
-#'   the entries; [network_coupling()]; [result_get()].
+#'   the entries; [network_coupling()]; [get_results()].
 #' @export
 three_fields <- function(data, left = "authors", middle = "keywords", right = "sources", n_left = 20, n_middle = 20,
                          n_right = 20, sep = ";", span = NULL, remove = NULL) {
@@ -362,17 +362,17 @@ three_fields <- function(data, left = "authors", middle = "keywords", right = "s
 #' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
 #'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
 #' @return A `scientometrics_result` with three tables.
-#'   `result_get(x, "coupling_clusters")` (also `as.data.frame(x)`), one
+#'   `get_results(x, "coupling_clusters")` (also `as.data.frame(x)`), one
 #'   row per cluster in the order of their numbers: `cluster`, `label`,
 #'   `size` (members), `centrality`, `impact`, `rank_centrality`,
 #'   `rank_impact` (their ranks among all clusters, ties averaged) and
-#'   `shown` (drawn on the map). `result_get(x, "documents")` (or
+#'   `shown` (drawn on the map). `get_results(x, "documents")` (or
 #'   `"authors"`, `"sources"`), one row per entry of the network, by
 #'   cluster and then most PageRank first: `name` (the paper's `SR`, the
 #'   author, the source), `cluster`, `pagerank`, `papers` (of the entry),
 #'   `citations` (`TC`, or the local citations; for an author or a source
 #'   their mean) and `impact` (the normalised score; `NA` without a year or
-#'   a count). `result_get(x, "stability")`, one row per run of the
+#'   a count). `get_results(x, "stability")`, one row per run of the
 #'   algorithm: `run`, `seed`, `clusters`, `modularity`, `nmi` and
 #'   `adjusted_rand` (the agreement of the run with the kept partition, 1
 #'   for the same) and `kept`. The numbers of the clusters follow igraph's
@@ -421,13 +421,13 @@ three_fields <- function(data, left = "authors", middle = "keywords", right = "s
 #' if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", quietly = TRUE)) {
 #'   map <- network_coupling(papers, minfreq = 0)
 #'   map
-#'   result_get(map, "documents")
-#'   result_get(map, "stability")
+#'   get_results(map, "documents")
+#'   get_results(map, "stability")
 #'   network_coupling(papers, analysis = "sources", minfreq = 0)
 #' }
 #' @seealso [three_fields()]; [network_of()] for the coupling network
 #'   itself; [reference_clean()] to merge the variants of a reference
-#'   first; [result_get()].
+#'   first; [get_results()].
 #' @export
 network_coupling <- function(data, analysis = c("documents", "authors", "sources"),
                          field = c("references", "keywords", "keywords_plus"), n = 500, minfreq = 5,

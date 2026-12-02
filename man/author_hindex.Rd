@@ -70,7 +70,7 @@ nothing.}
 
 \item{gender}{For authors. \code{"female"} or \code{"male"}: the table of the women
 or the men alone. \code{"compared"}: the table of all with a \code{gender}
-column, and a further table, \code{result_get(x, "gender")}, that sets women,
+column, and a further table, \code{get_results(x, "gender")}, that sets women,
 men and the authors left unassigned side by side, over all authors and
 not only the first \code{n}: \code{authors}, \code{papers_per_author},
 \code{citations_per_author}, \code{citations_per_paper}, and the mean and
@@ -82,7 +82,7 @@ counted at. \code{"first"}, \code{"last"}, \code{"middle"}: the indices of an au
 on the papers with two authors or more where the author stands there.
 \code{"sole"}: on the papers the author wrote alone. \code{"lead"}: as the first
 or the only author. \code{"compared"}: the indices on all papers, with a
-further table, \code{result_get(x, "position")}, that gives, for each author
+further table, \code{get_results(x, "position")}, that gives, for each author
 shown and each of the four places (\code{"first"}, \code{"last"}, \code{"middle"},
 \code{"sole"}) the author holds, \code{papers}, \code{citations}, \code{h_index}, \code{h_frac},
 \code{i10_index}, \code{percent_papers} and \code{percent_citations} (the share of the
@@ -96,7 +96,7 @@ nothing (\code{\link[=authorship_order]{authorship_order()}}). Default \code{NUL
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
 }
 \value{
-A \code{scientometrics_result}. \code{result_get(x, "hindex")} has one row
+A \code{scientometrics_result}. \code{get_results(x, "hindex")} has one row
 per author or source, the first \code{n}, highest \code{h_index} first (then
 \code{g_index}, \code{citations}, \code{name}): \code{name}, \code{h_index}, for authors
 \code{h_frac}, then \code{g_index}, \code{m_index}, \code{i10_index}, \code{citations} (the sum

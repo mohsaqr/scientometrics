@@ -55,9 +55,9 @@ test_that("a subject runs its analyses: the core, all, or those named", {
   named <- unlist(lapply(.subjects, \(entry) paste0(entry$prefix, "_", c(entry$core, entry$more))))
   expect_true(all(vapply(named, exists, logical(1), mode = "function")))
   # The tables: the main table of each analysis, of one, or another table of one.
-  expect_identical(names(result_get(core)), names(core))
-  expect_identical(as.data.frame(result_get(core, analysis = "trends")), table_of(keyword_trends(yearly)))
-  expect_true("slope" %in% names(result_get(core, analysis = "trends", table = "tests")))
+  expect_identical(names(get_results(core)), names(core))
+  expect_identical(as.data.frame(get_results(core, analysis = "trends")), table_of(keyword_trends(yearly)))
+  expect_true("slope" %in% names(get_results(core, analysis = "trends", table = "tests")))
   expect_output(print(core), "keywords\\(\\): 2 analyses")
   # An analysis the data cannot support is left out and named, not silently dropped.
   partly <- suppressWarnings(quiet(citations(yearly, analysis = "all")))
@@ -70,7 +70,7 @@ test_that("a subject runs its analyses: the core, all, or those named", {
   expect_error(keywords(yearly, analysis = "survival"), class = "scientometrics_bad_input")
   expect_error(keywords(yearly, n = 3), class = "scientometrics_bad_input")
   expect_error(keywords(yearly, analysis = 1), class = "scientometrics_bad_input")
-  expect_error(result_get(core, analysis = "none"), class = "scientometrics_bad_input")
+  expect_error(get_results(core, analysis = "none"), class = "scientometrics_bad_input")
 })
 
 test_that("`plot` draws and gives the same result back", {
@@ -100,8 +100,8 @@ test_that("an earlier name still works, with a warning of its class once in a se
   expect_no_warning(trends(yearly, what = "keywords", n = 3))
   expect_warning(old <- author_survival(yearly), class = "scientometrics_renamed")
   expect_identical(table_of(old), table_of(authorship_survival(yearly)))
-  expect_warning(tables <- get_results(first), class = "scientometrics_renamed")
-  expect_identical(tables, result_get(first))
+  expect_warning(tables <- result_get(first), class = "scientometrics_renamed")
+  expect_identical(tables, get_results(first))
   # Every earlier name is a function, and the name it stands for exists.
   held <- \(names) names[!vapply(names, exists, logical(1), envir = asNamespace("scientometrics"), mode = "function")]
   expect_identical(held(names(.earlier_names)), character(0))
@@ -113,8 +113,55 @@ test_that("no exported function starts with a verb: each starts with a subject o
                 "source", "country", "institution", "type", "team", "gender", "field", "network", "figure", "result",
                 "key", "review")
   kept <- c(names(.subjects), "networks", names(.earlier_names), "network_of", "network_measures", "three_fields",
-            "plot_alluvials", "knit_print")
+            "plot_alluvials", "knit_print", "get_results", "fun")
   exported <- setdiff(getNamespaceExports("scientometrics"), kept)
   exported <- exported[!grepl("^\\.__", exported)]
   expect_identical(exported[!(sub("_.*$", "", exported) %in% subjects)], character(0))
+})
+
+test_that("no exported function has an argument `what`, and an earlier name still takes it", {
+  exported <- getNamespaceExports("scientometrics")
+  current <- setdiff(exported, names(.earlier_names))
+  holds <- vapply(current, \(name) "what" %in% names(formals(get(name, envir = asNamespace("scientometrics")))), logical(1))
+  expect_identical(current[holds], character(0))
+  expect_identical(.earlier_given(list(1, what = "keywords_plus"), "plus"), list(1, plus = TRUE))
+  expect_identical(.earlier_given(list(1, what = "keywords"), "plus"), list(1, plus = FALSE))
+  expect_identical(.earlier_given(list(1, what = "authors", n = 3), "by"), list(1, by = "authors", n = 3))
+  expect_error(theme_map(data.frame(DE = "a; b", PY = 2020), plus = "yes"), class = "scientometrics_bad_input")
+})
+
+test_that("fun() names the calls that take the tables and figures of a result, and they run", {
+  yearly <- data.frame(PY = rep(2018:2022, each = 4), AU = rep(c("KIM J; LEE A", "LEE A", "CHO M; KIM J", "PARK S"), 5),
+                       DE = rep(c("MOOC", "AI; MOOC", "AI", "LMS"), 5))
+  topics <- suppressMessages(keyword_trends(yearly, n = 3))
+  utils::capture.output(calls <- fun(topics))
+  expect_named(calls, c("does", "call"))
+  expect_identical(calls$call[1L], "get_results(topics)")
+  expect_true("figure_bands(topics)" %in% calls$call)
+  # The calls it names run as written (some figures need more data than this example has).
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
+  runs <- c(grep("^get_results", calls$call, value = TRUE), "plot(topics)", "figure_bands(topics)")
+  expect_true(all(runs %in% calls$call))
+  ran <- lapply(runs, \(call) suppressWarnings(suppressMessages(eval(parse(text = call)))))
+  expect_length(ran, length(runs))
+  found <- suppressMessages(keywords(yearly))
+  utils::capture.output(inside <- fun(found))
+  expect_identical(eval(parse(text = inside$call[1L])), get_results(found, analysis = "descriptives"))
+  utils::capture.output(listed <- fun())
+  expect_setequal(unique(listed$subject), names(.subjects))
+  expect_error(fun(1), class = "scientometrics_bad_input")
+})
+
+test_that("the greeting is printed once in a session, before the first result printed", {
+  yearly <- data.frame(PY = rep(2018:2022, each = 4), DE = rep(c("MOOC", "AI; MOOC", "AI", "LMS"), 5))
+  topics <- suppressMessages(keyword_descriptives(yearly))
+  before <- options(scientometrics.love = TRUE)
+  rm(list = ls(.love_seen), envir = .love_seen)
+  first <- utils::capture.output(print(topics))
+  again <- utils::capture.output(print(topics))
+  expect_true(any(grepl("#####", first, fixed = TRUE)))
+  expect_false(any(grepl("#####", again, fixed = TRUE)))
+  options(before)
+  expect_identical(first[-seq_len(length(first) - length(again))], again)
 })

@@ -68,26 +68,26 @@ test_that("data_bibliometrix() is the way back", {
 
 test_that("data_long() gives one row per value and data_wide() puts it back", {
   papers <- data_tidy(M)
-  long <- data_long(papers, what = "authors")
+  long <- data_long(papers, field = "authors")
   # Hand-written: four author rows, in the order of each paper's list.
   expect_identical(long, data.frame(id = c("P00001", "P00001", "P00002", "P00003"),
                                     author = c("SAQR M", "LOPEZ-PERNAS S", "TEDRE M", "SAQR M"),
                                     position = c(1L, 2L, 1L, 1L)))
-  keywords <- data_long(papers, what = "keywords")
+  keywords <- data_long(papers, field = "keywords")
   expect_identical(keywords$id, c("P00001", "P00001", "P00002"))
   expect_identical(names(keywords), c("id", "keyword", "position"))
-  wide <- data_wide(papers, long, what = "authors")
+  wide <- data_wide(papers, long, field = "authors")
   expect_identical(wide$authors, c("SAQR M; LOPEZ-PERNAS S", "TEDRE M", "SAQR M"))
   # An edit in the long form reaches the bibliography; a paper without rows gets NA.
   long$author[long$author == "TEDRE M"] <- "TEDRE MATTI"
-  expect_identical(data_wide(papers, long[long$id != "P00003", ], what = "authors")$authors,
+  expect_identical(data_wide(papers, long[long$id != "P00003", ], field = "authors")$authors,
                    c("SAQR M; LOPEZ-PERNAS S", "TEDRE MATTI", NA))
-  expect_identical(data_long(M, what = "authors"), data_long(papers, what = "authors"))
+  expect_identical(data_long(M, field = "authors"), data_long(papers, field = "authors"))
 })
 
 test_that("the long form refuses bad input by class", {
   papers <- data_tidy(M)
-  expect_error(data_long(papers, what = "references"), class = "scientometrics_bad_input")
+  expect_error(data_long(papers, field = "references"), class = "scientometrics_bad_input")
   expect_error(data_wide(papers, data.frame(id = "P00001")), class = "scientometrics_bad_input")
   expect_error(data_wide(papers, data.frame(id = "P99999", author = "X")), class = "scientometrics_bad_input")
   expect_error(data_long(papers, sep = c(";", ",")), class = "scientometrics_bad_input")
@@ -174,27 +174,27 @@ test_that("data_bibliometrix() writes the fields in capitals with \";\" and goes
 
 test_that("data_long() drops empty pieces and numbers the values that remain, by hand", {
   papers <- data_tidy(data.frame(authors = c("A; ;B", NA, " C "), year = 1:3, stringsAsFactors = FALSE))
-  expect_identical(data_long(papers, what = "authors"),
+  expect_identical(data_long(papers, field = "authors"),
                    data.frame(id = c("P00001", "P00001", "P00003"), author = c("A", "B", "C"), position = c(1L, 2L, 1L)))
   # Another separator.
   piped <- data_tidy(data.frame(keywords = "x|y|z", year = 1, stringsAsFactors = FALSE))
-  expect_identical(data_long(piped, what = "keywords", sep = "|")$keyword, c("x", "y", "z"))
+  expect_identical(data_long(piped, field = "keywords", sep = "|")$keyword, c("x", "y", "z"))
 })
 
 test_that("data_long() gives one row per value, and data_wide() of it changes nothing more", {
   papers <- data_tidy(M)
-  long <- data_long(papers, what = "authors")
+  long <- data_long(papers, field = "authors")
   pieces <- strsplit(papers$authors, ";", fixed = TRUE)
   expect_equal(nrow(long), sum(lengths(pieces)))
-  wide <- data_wide(papers, long, what = "authors")
-  expect_identical(data_wide(wide, data_long(wide, what = "authors"), what = "authors"), wide)
+  wide <- data_wide(papers, long, field = "authors")
+  expect_identical(data_wide(wide, data_long(wide, field = "authors"), field = "authors"), wide)
   # The order of the rows of `long` does not matter: `position` orders the values.
-  expect_identical(data_wide(papers, long[rev(seq_len(nrow(long))), ], what = "authors"), wide)
+  expect_identical(data_wide(papers, long[rev(seq_len(nrow(long))), ], field = "authors"), wide)
   # `position` decides the order within a paper.
   swapped <- data.frame(id = c("P00001", "P00001"), author = c("X", "Y"), position = c(2L, 1L))
-  expect_identical(data_wide(papers, swapped, what = "authors")$authors, c("Y; X", NA, NA))
-  expect_error(data_wide(papers, "not a table", what = "authors"), class = "scientometrics_bad_input")
-  expect_error(data_long(papers, what = "authors", sep = NA_character_), class = "scientometrics_bad_input")
+  expect_identical(data_wide(papers, swapped, field = "authors")$authors, c("Y; X", NA, NA))
+  expect_error(data_wide(papers, "not a table", field = "authors"), class = "scientometrics_bad_input")
+  expect_error(data_long(papers, field = "authors", sep = NA_character_), class = "scientometrics_bad_input")
 })
 
 test_that("data_filter() reads years written as text, and leaves out a year in both lists", {

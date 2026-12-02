@@ -50,7 +50,7 @@ that \code{\link[=gender_infer]{gender_infer()}} adds. Default \code{NULL}: gend
 out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
 
-\item{remove}{Values left out of the entries described (needs \code{what}): the
+\item{remove}{Values left out of the entries described: the
 search terms of the study or words too general to say anything. A
 character vector, or a data frame or file whose first column holds them.
 Only a whole value is left out, never part of one; capitals and spacing
@@ -64,14 +64,14 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 A \code{scientometrics_result} of kind \code{"positions"}, a list of data
 frames.
 
-\code{result_get(x, "positions")}, one row per author, at most \code{n}: \code{author},
+\code{get_results(x, "positions")}, one row per author, at most \code{n}: \code{author},
 \code{papers}, \code{credit} (under \code{counting}), \code{sole}, \code{first}, \code{last},
 \code{middle}, \code{multi_authored} (papers with two authors or more),
 \code{percent_first}, \code{percent_last} and \code{percent_middle} (of
 \code{multi_authored}; \code{NA} without any), \code{lead}, and with
 \code{gender = "compared"} the author's \code{gender}.
 
-With \code{gender = "compared"}, \code{result_get(x, "gender")}, one row per
+With \code{gender = "compared"}, \code{get_results(x, "gender")}, one row per
 gender over all its authors, not the first \code{n}: \code{gender}, \code{authors},
 \code{papers}, \code{papers_per_author}, \code{median_papers}, \code{credit_per_author},
 \code{percent_sole} (of its authorships), \code{percent_first}, \code{percent_last},

@@ -7,18 +7,18 @@ test_that(".distribution() gives each value's count and the quantiles of stats::
   papers <- data.frame(AU = c("A;B", "A", "A;C", "D"), TC = c(5, 0, 2, NA))
   # Authors: A 3 papers, B, C and D 1 each -> value 1 three times, value 3 once.
   spread <- .distribution(papers, what = "authors")
-  main <- result_get(spread, "distribution")
+  main <- get_results(spread, "distribution")
   expect_identical(main$value, c(1L, 3L))
   expect_identical(main$count, c(3L, 1L))
   expect_equal(main$percent, c(75, 25))
-  statistics <- result_get(spread, "summary")
+  statistics <- get_results(spread, "summary")
   value <- stats::setNames(statistics$value, statistics$measure)
   # Values 1, 1, 1, 3: mean 1.5, sd 1, type-7 quantiles q75 = 1.5, p90 = 2.4.
   expect_equal(value[c("n", "mean", "sd", "median", "q25", "q75", "p90", "p99", "max")],
                c(n = 4, mean = 1.5, sd = 1, median = 1, q25 = 1, q75 = 1.5, p90 = 2.4, p99 = 2.94, max = 3))
   # Citations 5, 0, 2 (one missing, left out with a message): mean 7 / 3, q75 3.5.
   expect_message(cited <- .distribution(papers, what = "citations"), "1 papers without a citation count")
-  cited_values <- result_get(cited, "summary")
+  cited_values <- get_results(cited, "summary")
   expect_equal(subset(cited_values, measure %in% c("n", "mean", "q75"))$value, c(3, 7 / 3, 3.5))
 })
 
@@ -35,8 +35,8 @@ test_that(".distribution() does not depend on the order of the papers, and its s
   papers <- data.frame(AU = c("A;B", "A", "A;C", "D;B", "E"), TC = c(5, 0, 2, 7, 1))
   forward <- .distribution(papers, what = "authors")
   backward <- .distribution(papers[rev(seq_len(nrow(papers))), ], what = "authors")
-  expect_identical(result_get(forward), result_get(backward))
-  main <- result_get(forward, "distribution")
+  expect_identical(get_results(forward), get_results(backward))
+  main <- get_results(forward, "distribution")
   expect_equal(sum(main$percent), 100)
   expect_equal(main$cumulative_percent[nrow(main)], 100)
   # The counts add to the number of distinct authors.
@@ -49,13 +49,13 @@ test_that("authorship_lotka() fits the log-log line and the maximum-likelihood e
   # Authors: A 3 papers, B, C and D 1 each. Proportions 3/4 at x = 1 and 1/4 at x = 3:
   # the line through log10(3/4) and log10(1/4) has slope log10(1/3) / log10(3) = -1.
   law <- authorship_lotka(data.frame(AU = c("A;B", "A", "A;C", "D")))
-  main <- result_get(law, "lotka")
+  main <- get_results(law, "lotka")
   expect_identical(main$papers_written, c(1L, 3L))
   expect_identical(main$authors, c(3L, 1L))
   # Lotka with beta = 2: 0.75 * c(1, 1/9), rescaled to sum to 1 -> 0.9 and 0.1.
   expect_equal(main$theoretical, c(0.9, 0.1))
   expect_equal(main$fitted, c(0.75, 0.25))
-  fit <- result_get(law, "fit")
+  fit <- get_results(law, "fit")
   value <- stats::setNames(fit$value, fit$measure)
   expect_equal(value[["beta"]], 1)
   expect_equal(value[["constant"]], 0.75)
@@ -78,14 +78,14 @@ test_that("authorship_lotka() refuses bad input by class", {
 test_that("authorship_lotka() does not depend on the order of the papers, and its shares add to 1", {
   papers <- data.frame(AU = c("A;B", "A", "A;C", "D", "B;E", "A;B"))
   law <- authorship_lotka(papers)
-  expect_identical(result_get(law), result_get(authorship_lotka(papers[rev(seq_len(nrow(papers))), , drop = FALSE])))
-  main <- result_get(law, "lotka")
+  expect_identical(get_results(law), get_results(authorship_lotka(papers[rev(seq_len(nrow(papers))), , drop = FALSE])))
+  main <- get_results(law, "lotka")
   expect_equal(c(sum(main$proportion), sum(main$theoretical), sum(main$fitted)), c(1, 1, 1))
-  fit <- subset(result_get(law, "fit"), measure == "beta_mle")
+  fit <- subset(get_results(law, "fit"), measure == "beta_mle")
   expect_lt(fit$conf_low, fit$value)
   expect_gt(fit$conf_high, fit$value)
   # A wider interval at a higher level.
-  wider <- subset(result_get(authorship_lotka(papers, conf_level = 0.99), "fit"), measure == "beta_mle")
+  wider <- subset(get_results(authorship_lotka(papers, conf_level = 0.99), "fit"), measure == "beta_mle")
   expect_gt(wider$conf_high - wider$conf_low, fit$conf_high - fit$conf_low)
 })
 
@@ -96,13 +96,13 @@ test_that("source_bradford() cuts the zones where the running sum passes a third
   # zone 1, so it ends at the second source (7); zone 2 ends where 9 passes 8.
   papers <- data.frame(SO = c(rep("A", 4), rep("B", 3), rep("C", 2), "D", "E", "F"))
   core <- source_bradford(papers)
-  main <- result_get(core, "sources")
+  main <- get_results(core, "sources")
   expect_identical(main$cumulative_papers, c(4, 7, 9, 10, 11, 12))
   expect_identical(main$zone, c("Zone 1", "Zone 1", "Zone 2", "Zone 3", "Zone 3", "Zone 3"))
-  zones <- result_get(core, "zones")
+  zones <- get_results(core, "zones")
   expect_identical(zones$sources, c(2L, 1L, 3L))
   expect_equal(zones$papers, c(7, 2, 3))
-  fit <- result_get(core, "fit")
+  fit <- get_results(core, "fit")
   value <- stats::setNames(fit$value, fit$measure)
   # k: the mean of 1 / 2 and 3 / 1.
   expect_equal(value[["multiplier"]], (1 / 2 + 3 / 1) / 2)
@@ -120,14 +120,14 @@ test_that("source_bradford() refuses bad input by class", {
 test_that("source_bradford() does not depend on the order of the papers, and its zones hold everything", {
   papers <- data.frame(SO = c("B", "A", "A", "B", "C", "D", "A", "E", "C", "A"))
   core <- source_bradford(papers)
-  expect_identical(result_get(core), result_get(source_bradford(papers[rev(seq_len(nrow(papers))), , drop = FALSE])))
-  zones <- result_get(core, "zones")
+  expect_identical(get_results(core), get_results(source_bradford(papers[rev(seq_len(nrow(papers))), , drop = FALSE])))
+  zones <- get_results(core, "zones")
   expect_identical(sum(zones$sources), 5L)
   expect_equal(sum(zones$papers), 10)
   expect_equal(sum(zones$percent_papers), 100)
   expect_equal(sum(zones$percent_sources), 100)
   # Ties in papers are ranked in alphabetical order.
-  expect_identical(result_get(core, "sources")$source, c("A", "B", "C", "D", "E"))
+  expect_identical(get_results(core, "sources")$source, c("A", "B", "C", "D", "E"))
 })
 
 # ---- .hindex() ---------------------------------------------------------------------
@@ -138,7 +138,7 @@ hindex_papers <- function() {
 }
 
 test_that(".hindex() follows Hirsch, Egghe and Koltun and Hafner on a hand count", {
-  indices <- result_get(.hindex(hindex_papers(), current_year = 2025), "hindex")
+  indices <- get_results(.hindex(hindex_papers(), current_year = 2025), "hindex")
   x <- subset(indices, name == "X")
   # X: 10, 1, 1, 0 -> h = 1 (the second paper has 1 < 2); g = 3 (10 >= 1, 11 >= 4, 12 >= 9, 12 < 16);
   # m = 1 / (2025 - 2018 + 1); i10 = 1; per author 5, 1, 1/3, 0 -> h_frac = 1.
@@ -150,15 +150,15 @@ test_that(".hindex() follows Hirsch, Egghe and Koltun and Hafner on a hand count
   expect_identical(c(y$h_index, y$g_index, z$h_index, z$g_index), c(1L, 2L, 1L, 2L))
   expect_equal(z$m_index, 1 / 5)
   # Sources: J1 10, 1, 0 -> h 1, g 3; J2 3, 1 -> h 1, g 2.
-  sources <- result_get(.hindex(hindex_papers(), what = "sources", current_year = 2025), "hindex")
+  sources <- get_results(.hindex(hindex_papers(), what = "sources", current_year = 2025), "hindex")
   expect_identical(sources$name, c("J1", "J2"))
   expect_identical(c(sources$h_index, sources$g_index), c(1L, 1L, 3L, 2L))
   # As first author, X has papers 1 and 3 (10 and 1 citations): h 1, g 2.
-  first <- result_get(.hindex(hindex_papers(), position = "first", current_year = 2025), "hindex")
+  first <- get_results(.hindex(hindex_papers(), position = "first", current_year = 2025), "hindex")
   expect_identical(first$name, "X")
   expect_equal(c(first$h_index, first$g_index, first$citations), c(1, 2, 11))
   # Y is the middle author of paper 3, which has 1 of Y's 11 citations.
-  places <- result_get(.hindex(hindex_papers(), position = "compared", current_year = 2025), "position")
+  places <- get_results(.hindex(hindex_papers(), position = "compared", current_year = 2025), "position")
   middle <- subset(places, name == "Y" & position == "middle")
   expect_equal(c(middle$papers, middle$citations, middle$percent_citations), c(1, 1, 100 / 11))
 })
@@ -177,8 +177,8 @@ test_that(".hindex() refuses bad input by class", {
 
 test_that(".hindex() does not depend on the order of the papers, and h never exceeds g or the papers", {
   papers <- hindex_papers()
-  forward <- result_get(.hindex(papers, current_year = 2025), "hindex")
-  backward <- result_get(.hindex(papers[rev(seq_len(nrow(papers))), ], current_year = 2025), "hindex")
+  forward <- get_results(.hindex(papers, current_year = 2025), "hindex")
+  backward <- get_results(.hindex(papers[rev(seq_len(nrow(papers))), ], current_year = 2025), "hindex")
   expect_identical(forward, backward)
   expect_true(all(forward$h_index <= forward$g_index))
   expect_true(all(forward$g_index <= forward$papers))
@@ -193,7 +193,7 @@ collaboration_papers <- function() {
 }
 
 test_that("authorship_collaboration() follows Subramanyam, Ajiferuke et al. and Savanur and Srikanth", {
-  table <- result_get(authorship_collaboration(collaboration_papers()), "collaboration")
+  table <- get_results(authorship_collaboration(collaboration_papers()), "collaboration")
   expect_identical(table$period, c("all", "2020", "2021"))
   all_years <- subset(table, period == "all")
   # Authors per paper 2, 1, 3, 1, 2: three of five papers multi-authored.
@@ -219,21 +219,21 @@ test_that("authorship_collaboration() refuses bad input by class", {
 
 test_that("authorship_collaboration() does not depend on the order of the papers, and its counts agree", {
   papers <- collaboration_papers()
-  table <- result_get(authorship_collaboration(papers), "collaboration")
-  expect_identical(table, result_get(authorship_collaboration(papers[rev(seq_len(nrow(papers))), ]), "collaboration"))
+  table <- get_results(authorship_collaboration(papers), "collaboration")
+  expect_identical(table, get_results(authorship_collaboration(papers[rev(seq_len(nrow(papers))), ]), "collaboration"))
   expect_identical(table$single_authored + table$multi_authored, table$papers)
   expect_true(all(table$degree_of_collaboration >= 0 & table$degree_of_collaboration <= 1))
   # The papers of the years add to those of the whole corpus.
   expect_identical(sum(subset(table, period != "all")$papers), subset(table, period == "all")$papers)
   # Without a year column, only the row for the whole corpus.
-  expect_identical(result_get(authorship_collaboration(papers, year = NULL), "collaboration")$period, "all")
+  expect_identical(get_results(authorship_collaboration(papers, year = NULL), "collaboration")$period, "all")
 })
 
 # ---- field_growth() -----------------------------------------------------------------------
 
 test_that("field_growth() gives the rate, doubling time, CAGR and mean change of a doubling series", {
   # 1, 2, 4, 8 papers: exactly 100% a year, doubling every year.
-  measures <- result_get(field_growth(data.frame(PY = rep(2020:2023, times = c(1, 2, 4, 8)))), "growth")
+  measures <- get_results(field_growth(data.frame(PY = rep(2020:2023, times = c(1, 2, 4, 8)))), "growth")
   value <- stats::setNames(measures$value, measures$measure)
   expect_equal(value[["growth_percent_per_year"]], 100, tolerance = 1e-8)
   expect_equal(value[["doubling_time_years"]], 1, tolerance = 1e-8)
@@ -246,7 +246,7 @@ test_that("field_growth() reproduces a quasi-Poisson fit and the simpler rates b
   counts <- c(3, 5, 4, 9, 2)
   years <- 2020:2024
   grown <- field_growth(data.frame(PY = rep(years, times = counts)))
-  measures <- result_get(grown, "growth")
+  measures <- get_results(grown, "growth")
   value <- stats::setNames(measures$value, measures$measure)
   model <- stats::glm(counts ~ years, family = stats::quasipoisson())
   slope <- stats::coef(model)[[2]]
@@ -259,7 +259,7 @@ test_that("field_growth() reproduces a quasi-Poisson fit and the simpler rates b
   expect_equal(value[["cagr_percent"]], -9.64)
   expect_equal(value[["average_growth_percent"]], mean(100 * (counts[-1] / counts[-5] - 1)))
   # Without the last year: four years, 21 papers.
-  trimmed <- result_get(field_growth(data.frame(PY = rep(years, times = counts)), drop_last = TRUE), "growth")
+  trimmed <- get_results(field_growth(data.frame(PY = rep(years, times = counts)), drop_last = TRUE), "growth")
   expect_equal(subset(trimmed, measure %in% c("years", "papers"))$value, c(4, 21))
 })
 
@@ -277,13 +277,13 @@ test_that("field_growth() does not depend on the order of the papers, and the fi
   papers <- data.frame(PY = rep(2015:2024, times = c(2, 3, 3, 5, 6, 8, 11, 13, 18, 22)))
   grown <- field_growth(papers)
   shuffled <- field_growth(papers[rev(seq_len(nrow(papers))), , drop = FALSE])
-  expect_identical(result_get(grown), result_get(shuffled))
+  expect_identical(get_results(grown), get_results(shuffled))
   # A Poisson-type fit with an intercept gives fitted counts that add to the observed ones.
-  curve <- result_get(grown, "fitted")
+  curve <- get_results(grown, "fitted")
   expect_equal(sum(curve$fitted), sum(curve$papers))
   expect_identical(sum(curve$papers), 91L)
   # The interval of the rate holds the rate.
-  rate <- subset(result_get(grown, "growth"), measure == "growth_percent_per_year")
+  rate <- subset(get_results(grown, "growth"), measure == "growth_percent_per_year")
   expect_true(rate$conf_low < rate$value && rate$value < rate$conf_high)
 })
 
@@ -304,16 +304,16 @@ test_that("data_descriptives() holds the tables of its verbs, and its methods re
   expect_message(report <- data_descriptives(analysis_papers(), current_year = 2026), "2 table\\(s\\) left out")
   expect_s3_class(report, "scientometrics_analysis")
   expect_identical(names(report), c("corpus", "citations", "sources", "authors", "keywords"))
-  expect_identical(as.data.frame(report, what = "lotka"), as.data.frame(authorship_lotka(analysis_papers())))
-  expect_identical(as.data.frame(report, what = "growth"), as.data.frame(field_growth(analysis_papers())))
-  expect_identical(result_get(source_bradford(report)), result_get(source_bradford(analysis_papers())))
+  expect_identical(as.data.frame(report, table = "lotka"), as.data.frame(authorship_lotka(analysis_papers())))
+  expect_identical(as.data.frame(report, table = "growth"), as.data.frame(field_growth(analysis_papers())))
+  expect_identical(get_results(source_bradford(report)), get_results(source_bradford(analysis_papers())))
   # KIM J has four papers: the top of the ranking of authors.
-  expect_identical(head(as.data.frame(report, what = "frequencies_authors"), 1)$papers, 4L)
+  expect_identical(head(as.data.frame(report, table = "frequencies_authors"), 1)$papers, 4L)
   listed <- summary(report)
   expect_named(listed, c("part", "table", "result", "what", "rows", "title"))
-  # One row per table; result_get() adds the further tables of each.
+  # One row per table; get_results() adds the further tables of each.
   expect_identical(nrow(listed), 28L)
-  expect_true(all(listed$table %in% names(result_get(report))))
+  expect_true(all(listed$table %in% names(get_results(report))))
   expect_s3_class(summary(report, "authors"), "scientometrics_tables")
   expect_identical(summary(report, authors), summary(report, "authors"))
   expect_output(printed <- withVisible(print(report)), "Analysis of 5 papers")
@@ -322,13 +322,13 @@ test_that("data_descriptives() holds the tables of its verbs, and its methods re
 
 test_that("data_descriptives() and its methods refuse bad input by class", {
   papers <- analysis_papers()
-  expect_error(data_descriptives(papers, what = "titles"), class = "scientometrics_bad_input")
+  expect_error(data_descriptives(papers, fields = "titles"), class = "scientometrics_bad_input")
   expect_error(data_descriptives(papers, references = NA), class = "scientometrics_bad_input")
   expect_error(data_descriptives(papers, current_year = 2026.5), class = "scientometrics_bad_input")
   expect_error(data_descriptives(papers, every = 0), class = "scientometrics_bad_input")
   report <- suppressMessages(data_descriptives(papers, current_year = 2026))
   expect_error(summary(report, "nothing"), class = "scientometrics_bad_input")
-  expect_error(as.data.frame(report, what = c("lotka", "bradford")), class = "scientometrics_bad_input")
+  expect_error(as.data.frame(report, table = c("lotka", "bradford")), class = "scientometrics_bad_input")
   expect_error(print(report, detailed = NA), class = "scientometrics_bad_input")
   expect_error(plot(report, detailed = 2), class = "scientometrics_bad_input")
   expect_error(authorship_lotka(report, sep = ","), class = "scientometrics_bad_input")
@@ -340,7 +340,7 @@ test_that("data_descriptives() does not depend on the order of the papers", {
   backward <- suppressMessages(data_descriptives(papers[rev(seq_len(nrow(papers))), ], current_year = 2026))
   same <- c("lotka", "lotka_fit", "bradford", "bradford_zones", "collaboration", "growth", "growth_fitted",
             "hindex_authors", "distribution_authors")
-  expect_identical(result_get(forward)[same], result_get(backward)[same])
+  expect_identical(get_results(forward)[same], get_results(backward)[same])
 })
 
 # ---- figure_save() and print() of a set of figures ----------------------------------------

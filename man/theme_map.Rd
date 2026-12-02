@@ -6,7 +6,7 @@
 \usage{
 theme_map(
   data,
-  what = c("keywords", "keywords_plus"),
+  plus = FALSE,
   column = NULL,
   min_freq = 5,
   per_thousand = TRUE,
@@ -39,8 +39,9 @@ columns of \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}
 a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
 one paper share a cell, separated by \code{sep}.}
 
-\item{what}{The terms: \code{"keywords"} (default, the authors' keywords, \code{DE})
-or \code{"keywords_plus"} (\code{ID}, bibliometrix's default).}
+\item{plus}{\code{TRUE} reads the Keywords Plus of the database (\code{ID},
+bibliometrix's default) in place of the authors' keywords (\code{DE}). Default
+\code{FALSE}.}
 
 \item{column}{The column that holds the terms, in place of the field's own:
 for instance a column written by \code{\link[=keyword_extract]{keyword_extract()}}. Default \code{NULL}.}
@@ -105,7 +106,7 @@ installed)? Default \code{TRUE}.}
 out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
 
-\item{remove}{Values left out of the entries described (needs \code{what}): the
+\item{remove}{Values left out of the entries described: the
 search terms of the study or words too general to say anything. A
 character vector, or a data frame or file whose first column holds them.
 Only a whole value is left out, never part of one; capitals and spacing
@@ -116,30 +117,30 @@ left out. Default \code{NULL}: nothing.}
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
 }
 \value{
-A \code{scientometrics_result}. \code{\link[=result_get]{result_get()}} gives its tables by
+A \code{scientometrics_result}. \code{\link[=get_results]{get_results()}} gives its tables by
 name, each a data frame:
 \itemize{
-\item \code{result_get(x, "themes")} (also \code{as.data.frame(x)}): one row per
+\item \code{get_results(x, "themes")} (also \code{as.data.frame(x)}): one row per
 theme, most papers first: \code{cluster} (its number), \code{name}, \code{label},
 \code{words} (its kept words), \code{frequency} (the sum of their papers),
 \code{centrality}, \code{density}, \code{rank_centrality}, \code{rank_density} (average
 ranks, 1 = lowest), \code{quadrant} (\code{"motor"}, \code{"niche"}, \code{"emerging or declining"} or \code{"basic"}) and \code{seed_stability}.
-\item \code{result_get(x, "words")}: one row per word of the network: \code{word},
+\item \code{get_results(x, "words")}: one row per word of the network: \code{word},
 \code{cluster}, \code{name} (of its theme; both \code{NA} for a cluster whose words
 are all left out), \code{papers}, \code{share_of_cluster}, \code{pagerank}, \code{score}
 and \code{kept} (has \code{min_freq} papers).
-\item \code{result_get(x, "links")}: one row per link of the network: \code{from},
+\item \code{get_results(x, "links")}: one row per link of the network: \code{from},
 \code{to}, \code{weight}, \code{count} (as bibnets returns them), \code{from_cluster},
 \code{to_cluster}, \code{kept} (both ends kept) and \code{within} (both ends in one
 theme).
-\item \code{result_get(x, "papers")}: one row per paper: \code{paper} (its row),
+\item \code{get_results(x, "papers")}: one row per paper: \code{paper} (its row),
 \code{label} (\code{SR}), \code{doi}, \code{year}, \code{citations}, \code{terms} (its kept words),
 \code{pagerank} (theirs, summed), \code{cluster}, \code{name} and \code{share} (\code{NA} when
 not assigned).
-\item \code{result_get(x, "shares")}: one row per paper and theme it has words
+\item \code{get_results(x, "shares")}: one row per paper and theme it has words
 of: \code{paper}, \code{cluster}, \code{name} and \code{share} (the shares of a paper add
 to 1).
-\item \code{result_get(x, "stability")}: one row per run: \code{run}, \code{seed},
+\item \code{get_results(x, "stability")}: one row per run: \code{run}, \code{seed},
 \code{clusters}, \code{modularity}, \code{adjusted_rand} and \code{nmi} (agreement with
 the kept partition) and \code{kept}.
 }
@@ -244,11 +245,11 @@ papers <- data.frame(
 if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", quietly = TRUE)) {
   themes <- theme_map(papers, min_freq = 1, per_thousand = FALSE)
   themes
-  result_get(themes, "words")
-  result_get(themes, "papers")
+  get_results(themes, "words")
+  get_results(themes, "papers")
   # The raw counts in place of the association strength.
   counted <- theme_map(papers, min_freq = 1, per_thousand = FALSE, similarity = "none")
-  result_get(counted, "themes")
+  get_results(counted, "themes")
   plot(themes)
 }
 }

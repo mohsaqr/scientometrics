@@ -48,7 +48,7 @@
 # words, every other table as it is.
 .kn_result_tables <- function(x, n = 20) {
   about <- attr(x, "describe")
-  tables <- result_get(x)
+  tables <- get_results(x)
   if (is.data.frame(tables)) tables <- stats::setNames(list(tables), names(x)[1L])
   if (identical(about$kind, "describe") && "section" %in% names(tables[[1L]])) {
     corpus <- tables[[1L]]
@@ -80,7 +80,7 @@
 #' and nothing needs to be written in the document to have them.
 #'
 #' @details
-#' Each table of the result ([result_get()]) is one HTML table: the first
+#' Each table of the result ([get_results()]) is one HTML table: the first
 #' under the title of the result, the others under their names. The numbers
 #' are written for reading: whole numbers with a comma between thousands
 #' (but not in a column of years), other numbers at two decimals, and
@@ -118,7 +118,7 @@
 #'   top <- author_descriptives(authors)
 #'   knitr::knit_print(top, n = 2)
 #' }
-#' @seealso [result_get()] for the tables of a result as data frames.
+#' @seealso [get_results()] for the tables of a result as data frames.
 #' @name knit_print
 #' @exportS3Method knitr::knit_print
 knit_print.scientometrics_result <- function(x, options = list(), n = 20, ...) {
@@ -128,7 +128,7 @@ knit_print.scientometrics_result <- function(x, options = list(), n = 20, ...) {
 #' @rdname knit_print
 #' @exportS3Method knitr::knit_print
 knit_print.scientometrics_table <- function(x, options = list(), ...) {
-  # A table of result_get(): every row up to 50, the first 20 of a longer one (chunk option `rows` says
+  # A table of get_results(): every row up to 50, the first 20 of a longer one (chunk option `rows` says
   # otherwise); a wide table scrolls sideways.
   class(x) <- "data.frame"
   rows <- options$rows %||% (if (nrow(x) <= 50L) Inf else 20L)

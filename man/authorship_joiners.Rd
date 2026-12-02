@@ -46,7 +46,7 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 A \code{scientometrics_result} of kind \code{"teams"}, a list of data
 frames.
 
-\code{result_get(x, "joiners")}, one row per year with a paper: \code{year},
+\code{get_results(x, "joiners")}, one row per year with a paper: \code{year},
 \code{papers}, \code{authorships}, \code{newcomers}, \code{percent_newcomers},
 \code{multi_authored} (papers with two authors or more), \code{node_freshness},
 \code{link_freshness}, \code{percent_fully_fresh} and, when asked,
@@ -55,7 +55,7 @@ freshness (\code{NA}). With \code{gender = "female"} or \code{"male"} the table 
 \code{year}, \code{authorships}, \code{newcomers} and \code{percent_newcomers} for that
 gender.
 
-With \code{gender = "compared"}, \code{result_get(x, "gender")}, one row per
+With \code{gender = "compared"}, \code{get_results(x, "gender")}, one row per
 gender and year: \code{gender}, \code{year}, \code{authorships}, \code{newcomers} and
 \code{percent_newcomers}. \code{plot(x)} draws the newcomers and the two
 freshness measures by year, \code{plot(x, type = "gender")} the comparison.

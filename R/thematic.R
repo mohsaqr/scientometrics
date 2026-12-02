@@ -373,8 +373,9 @@
 #' `synonyms` merges them first.
 #'
 #' @inheritParams keyword_descriptives
-#' @param what The terms: `"keywords"` (default, the authors' keywords, `DE`)
-#'   or `"keywords_plus"` (`ID`, bibliometrix's default).
+#' @param plus `TRUE` reads the Keywords Plus of the database (`ID`,
+#'   bibliometrix's default) in place of the authors' keywords (`DE`). Default
+#'   `FALSE`.
 #' @param column The column that holds the terms, in place of the field's own:
 #'   for instance a column written by [keyword_extract()]. Default `NULL`.
 #' @param min_freq The fewest papers a word is kept with in the measures and
@@ -418,30 +419,30 @@
 #'
 #' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
 #'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
-#' @return A `scientometrics_result`. [result_get()] gives its tables by
+#' @return A `scientometrics_result`. [get_results()] gives its tables by
 #'   name, each a data frame:
-#'   * `result_get(x, "themes")` (also `as.data.frame(x)`): one row per
+#'   * `get_results(x, "themes")` (also `as.data.frame(x)`): one row per
 #'     theme, most papers first: `cluster` (its number), `name`, `label`,
 #'     `words` (its kept words), `frequency` (the sum of their papers),
 #'     `centrality`, `density`, `rank_centrality`, `rank_density` (average
 #'     ranks, 1 = lowest), `quadrant` (`"motor"`, `"niche"`, `"emerging or
 #'     declining"` or `"basic"`) and `seed_stability`.
-#'   * `result_get(x, "words")`: one row per word of the network: `word`,
+#'   * `get_results(x, "words")`: one row per word of the network: `word`,
 #'     `cluster`, `name` (of its theme; both `NA` for a cluster whose words
 #'     are all left out), `papers`, `share_of_cluster`, `pagerank`, `score`
 #'     and `kept` (has `min_freq` papers).
-#'   * `result_get(x, "links")`: one row per link of the network: `from`,
+#'   * `get_results(x, "links")`: one row per link of the network: `from`,
 #'     `to`, `weight`, `count` (as bibnets returns them), `from_cluster`,
 #'     `to_cluster`, `kept` (both ends kept) and `within` (both ends in one
 #'     theme).
-#'   * `result_get(x, "papers")`: one row per paper: `paper` (its row),
+#'   * `get_results(x, "papers")`: one row per paper: `paper` (its row),
 #'     `label` (`SR`), `doi`, `year`, `citations`, `terms` (its kept words),
 #'     `pagerank` (theirs, summed), `cluster`, `name` and `share` (`NA` when
 #'     not assigned).
-#'   * `result_get(x, "shares")`: one row per paper and theme it has words
+#'   * `get_results(x, "shares")`: one row per paper and theme it has words
 #'     of: `paper`, `cluster`, `name` and `share` (the shares of a paper add
 #'     to 1).
-#'   * `result_get(x, "stability")`: one row per run: `run`, `seed`,
+#'   * `get_results(x, "stability")`: one row per run: `run`, `seed`,
 #'     `clusters`, `modularity`, `adjusted_rand` and `nmi` (agreement with
 #'     the kept partition) and `kept`.
 #'
@@ -490,11 +491,11 @@
 #' if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", quietly = TRUE)) {
 #'   themes <- theme_map(papers, min_freq = 1, per_thousand = FALSE)
 #'   themes
-#'   result_get(themes, "words")
-#'   result_get(themes, "papers")
+#'   get_results(themes, "words")
+#'   get_results(themes, "papers")
 #'   # The raw counts in place of the association strength.
 #'   counted <- theme_map(papers, min_freq = 1, per_thousand = FALSE, similarity = "none")
-#'   result_get(counted, "themes")
+#'   get_results(counted, "themes")
 #'   plot(themes)
 #' }
 #' @seealso [theme_evolution()] for the themes period by period,
@@ -502,14 +503,14 @@
 #'   analysis, [networks()] and [network_of()] for the keyword
 #'   network, [keyword_clean()] to merge spellings first.
 #' @export
-theme_map <- function(data, what = c("keywords", "keywords_plus"), column = NULL, min_freq = 5,
+theme_map <- function(data, plus = FALSE, column = NULL, min_freq = 5,
                          per_thousand = TRUE, top_n = 250, counting = "full", similarity = "association",
                          threshold = 0, min_occur = 1L, cluster = c("louvain", "leiden", "walktrap", "fast_greedy", "leading_eigen", "infomap",
                                      "spinglass", "edge_betweenness", "optimal", "none"), cluster_on = c("count", "weight"),
                          resolution = NULL, runs = 10, seed = 1234, label_weight = 0.5, n_labels = 1,
                          assign_threshold = 0.5, synonyms = NULL, size = 0.5, repel = TRUE, sep = ";", span = NULL,
                          remove = NULL) {
-  what <- match.arg(what)
+  what <- .bb_plus_field(plus)
   cluster <- match.arg(cluster)
   cluster_on <- match.arg(cluster_on)
   .tm_check_arguments(min_freq, per_thousand, cluster_on, resolution, runs, seed, label_weight, n_labels,
@@ -696,23 +697,23 @@ theme_map <- function(data, what = c("keywords", "keywords_plus"), column = NULL
 #'
 #' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
 #'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
-#' @return A `scientometrics_result`. [result_get()] gives its tables by
+#' @return A `scientometrics_result`. [get_results()] gives its tables by
 #'   name, each a data frame:
-#'   * `result_get(x, "evolution")` (also `as.data.frame(x)`): one row per
+#'   * `get_results(x, "evolution")` (also `as.data.frame(x)`): one row per
 #'     link between a theme of a period and a theme of the next:
 #'     `period_from`, `from` (the theme's `cluster` in that period),
 #'     `period_to`, `to`, `from_name`, `to_name`, `shared` (words in common),
 #'     `words` (them, joined by `"; "`), `occurrences` (the sum of the
 #'     smaller papers of each shared word), `inclusion`, `inc_weighted`,
 #'     `stability`, `pagerank_index` and `lineage_strength`.
-#'   * `result_get(x, "periods")`: one row per period: `period`, `first`,
+#'   * `get_results(x, "periods")`: one row per period: `period`, `first`,
 #'     `last` (years), `papers`, `keywords` (all the distinct keywords of the
 #'     period), `themes`, and the themes of each kind: `motor`, `niche`,
 #'     `emerging_or_declining` and `basic`.
-#'   * `result_get(x, "themes")`, `"words"`, `"papers"` and `"stability"`:
+#'   * `get_results(x, "themes")`, `"words"`, `"papers"` and `"stability"`:
 #'     the tables of [theme_map()] for every period, stacked, with a first
 #'     column `period`.
-#'   * `result_get(x, "overlap")`: one row per pair of consecutive periods:
+#'   * `get_results(x, "overlap")`: one row per pair of consecutive periods:
 #'     `period_from`, `period_to`, `keywords_from`, `keywords_to`, `shared`
 #'     (keywords of both), `discontinued` (of the first only), `new` (of the
 #'     second only), `stability` and `percent_new` (of the keywords of the
@@ -755,14 +756,14 @@ theme_map <- function(data, what = c("keywords", "keywords_plus"), column = NULL
 #' if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", quietly = TRUE)) {
 #'   evolution <- theme_evolution(papers, years = 2020, min_freq = 1, per_thousand = FALSE)
 #'   evolution
-#'   result_get(evolution, "periods")
-#'   result_get(evolution, "overlap")
+#'   get_results(evolution, "periods")
+#'   get_results(evolution, "overlap")
 #'   plot(evolution)
 #' }
 #' @seealso [theme_map()] for the map of one period, [keyword_trends()] for the
 #'   keywords year by year.
 #' @export
-theme_evolution <- function(data, years, what = c("keywords", "keywords_plus"), column = NULL, min_freq = 2,
+theme_evolution <- function(data, years, plus = FALSE, column = NULL, min_freq = 2,
                                per_thousand = TRUE, top_n = 250, counting = "full", similarity = "association",
                                threshold = 0, min_occur = 1L, cluster = c("louvain", "leiden", "walktrap", "fast_greedy", "leading_eigen", "infomap",
                                      "spinglass", "edge_betweenness", "optimal", "none"),
@@ -771,7 +772,7 @@ theme_evolution <- function(data, years, what = c("keywords", "keywords_plus"), 
                                flow = c("lineage_strength", "inc_weighted", "inclusion", "stability", "pagerank_index"),
                                min_flow = 0, synonyms = NULL, size = 0.5, repel = TRUE, sep = ";", span = NULL,
                                remove = NULL) {
-  what <- match.arg(what)
+  what <- .bb_plus_field(plus)
   cluster <- match.arg(cluster)
   cluster_on <- match.arg(cluster_on)
   flow <- match.arg(flow)

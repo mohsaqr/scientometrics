@@ -68,6 +68,23 @@ la <- readRDS("../../tmp/functions/data/lak.rds")
 nrow(la)
 ```
 
+## All the analyses in one call
+
+The package names every function by its subject. `references()` runs the analyses of the cited
+references: called with the data alone it runs the core ones (the most cited works, their age and
+their years) and returns them together, and `analysis = "all"` runs every one. Printing the result
+lists the analyses, and `get_results()` takes the table of one.
+
+```{r subjects, fig.height = 5.5}
+knowledge_base <- references(la, plot = TRUE)
+knowledge_base
+get_results(knowledge_base, analysis = "ranking")
+```
+
+Every analysis is also a function of its own: `references(la, analysis = "bursts")` is
+`reference_bursts(la)`. The sections below use these functions, since each takes the arguments of
+its analysis.
+
 ## Identification of cited works
 
 A cited work is known only through the text of the references that name it, and one work is
@@ -138,7 +155,7 @@ with $r = 5$ (the citing year and the five years before it) and $o = 10$. Ages b
 
 ```{r age}
 ages <- reference_age(cited)
-age_by_year <- result_get(ages, "ages")
+age_by_year <- get_results(ages, "ages")
 age_by_year
 ```
 
@@ -156,7 +173,7 @@ The same measures for each citing paper include the coefficient of variation of 
 references, the spread of the ages relative to their mean (Mukherjee et al., 2017).
 
 ```{r age-papers}
-age_by_paper <- result_get(ages, "papers")
+age_by_paper <- get_results(ages, "papers")
 summary(age_by_paper)
 ```
 
@@ -180,7 +197,7 @@ yearly count; the medians at the ends of the span still see the years outside it
 
 ```{r rpys, cache = TRUE}
 roots <- reference_years(la, cited_span = c(1900, 1990))
-spectrum <- result_get(roots, "reference_years")
+spectrum <- get_results(roots, "reference_years")
 subset(spectrum, peak)
 ```
 
@@ -218,7 +235,7 @@ three periods spanning ten citing years or more is sticky. The computation, by
 
 ```{r periods}
 by_period <- reference_periods(cited, cited_span = c(1900, 2025))
-period_peaks <- result_get(by_period, "peaks")
+period_peaks <- get_results(by_period, "peaks")
 period_peaks
 ```
 
@@ -260,7 +277,7 @@ completes the measures.
 
 ```{r concentration}
 concentration <- reference_concentration(cited)
-concentration_by_year <- result_get(concentration, "concentration")
+concentration_by_year <- get_results(concentration, "concentration")
 concentration_by_year
 ```
 
@@ -295,7 +312,7 @@ Evans, 2021). The classes cannot be told apart in the first and the last year. A
 
 ```{r turnover}
 turnover <- reference_turnover(cited)
-turnover_by_year <- result_get(turnover, "turnover")
+turnover_by_year <- get_results(turnover, "turnover")
 turnover_by_year
 ```
 
@@ -327,7 +344,7 @@ in the final three years of the data has not left, since a pause cannot yet be t
 
 ```{r survival}
 survival <- reference_survival(cited)
-cohorts <- result_get(survival, "cohorts")
+cohorts <- get_results(survival, "cohorts")
 cohorts
 ```
 
@@ -337,7 +354,7 @@ The median time in use is one year for every cohort from 2010 to 2022. The curve
 2012, the longest after the first years, gives the share still cited after longer times.
 
 ```{r survival-curves}
-curves <- result_get(survival, "survival")
+curves <- get_results(survival, "survival")
 subset(curves, cohort == 2012)
 ```
 

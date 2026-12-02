@@ -245,7 +245,7 @@ test_that("Benzecri's correction, worked by hand and on a map", {
   # Q = 3 dimensions, 1 / Q = 1/3: 0.5 becomes (3/2)^2 (0.5 - 1/3)^2 = 1/16; 0.3 and 0.2 are below 1/3 and become 0.
   expect_equal(.cs_benzecri(c(0.5, 0.3, 0.2)), c(1 / 16, 0, 0))
   x <- suppressMessages(theme_structure(eight, method = "MCA", clusters = 2))
-  dims <- result_get(x, "dimensions")
+  dims <- get_results(x, "dimensions")
   q <- nrow(dims)
   above <- dims$eigenvalue > 1 / q
   expect_equal(dims$benzecri_eigenvalue[above], (q / (q - 1))^2 * (dims$eigenvalue[above] - 1 / q)^2)
@@ -258,13 +258,13 @@ test_that("Benzecri's correction, worked by hand and on a map", {
 test_that("MCA does not depend on the order of the papers", {
   x <- suppressMessages(theme_structure(eight, method = "MCA", clusters = 2))
   y <- suppressMessages(theme_structure(eight[c(8, 3, 5, 1, 7, 2, 6, 4), ], method = "MCA", clusters = 2))
-  expect_equal(result_get(y, "dimensions"), result_get(x, "dimensions"))
-  a <- as.matrix(result_get(x, "term_map")[c("dim1", "dim2")])
-  b <- as.matrix(result_get(y, "term_map")[match(result_get(x, "term_map")$term, result_get(y, "term_map")$term),
+  expect_equal(get_results(y, "dimensions"), get_results(x, "dimensions"))
+  a <- as.matrix(get_results(x, "term_map")[c("dim1", "dim2")])
+  b <- as.matrix(get_results(y, "term_map")[match(get_results(x, "term_map")$term, get_results(y, "term_map")$term),
                                              c("dim1", "dim2")])
   expect_equal(unname(aligned(a, b)), unname(b))
   # The contributions of the papers add to 2 whatever their order.
-  expect_equal(sum(result_get(y, "documents")$contribution), 2)
+  expect_equal(sum(get_results(y, "documents")$contribution), 2)
 })
 
 test_that("more bad arguments are refused by class", {

@@ -14,7 +14,7 @@
 
 \method{tail}{scientometrics_result}(x, n = 6L, ...)
 
-\method{as.data.frame}{scientometrics_result}(x, row.names = NULL, optional = FALSE, ..., what = NULL)
+\method{as.data.frame}{scientometrics_result}(x, row.names = NULL, optional = FALSE, ..., table = NULL)
 
 \method{print}{scientometrics_result}(x, n = 20, ...)
 
@@ -41,7 +41,7 @@ For \code{head()} and \code{tail()}, the rows of the main table, default 6.}
 
 \item{row.names, optional}{Unused; present for the generic.}
 
-\item{what}{For \code{as.data.frame()}: the name of a table of the result, as
+\item{table}{For \code{as.data.frame()}: the name of a table of the result, as
 \code{summary()} lists them, such as \code{"fit"} and \code{"zones"} for
 \code{\link[=source_bradford]{source_bradford()}}, \code{"fit"} for \code{\link[=authorship_lotka]{authorship_lotka()}}, \code{"fit"} and \code{"fitted"} for
 \code{\link[=field_growth]{field_growth()}}, or \code{"tests"} for \code{\link[=keyword_trends]{keyword_trends()}}. Default \code{NULL}: the main table.}
@@ -105,14 +105,14 @@ one after the other.}
 \value{
 \code{print()}: \code{x}, invisibly. \code{summary()}: a base data frame, one row
 per table of the result, with \code{result} (the kind of result, such as
-\code{"top"} or \code{"trend"}), \code{what} (what was counted, such as \code{"authors"}),
-\code{table} (the name of the table, as \code{\link[=result_get]{result_get()}} and
-\code{as.data.frame(what =)} take it), \code{rows} and \code{columns} (the names of its
+\code{"top"} or \code{"trend"}), \code{table} (what was counted, such as \code{"authors"}),
+\code{table} (the name of the table, as \code{\link[=get_results]{get_results()}} and
+\code{as.data.frame(table =)} take it), \code{rows} and \code{columns} (the names of its
 columns, separated by commas). \code{head()} and \code{tail()}: a base data frame,
 the first or last \code{n} rows of the main table. \code{as.data.frame()}: a base
-data frame, the main table or the table named by \code{what}. \code{plot()}: a
+data frame, the main table or the table named by \code{table}. \code{plot()}: a
 \code{ggplot} object; with \code{combined = FALSE}, a list of them, one per section.
-\code{as.data.frame()} raises \code{scientometrics_bad_input} when \code{what} is not one
+\code{as.data.frame()} raises \code{scientometrics_bad_input} when \code{table} is not one
 non-empty string or names no table of the result.
 }
 \description{
@@ -121,7 +121,7 @@ base data frames, each with one row per observation. The main table comes
 first, under the name of what it holds (\code{"frequencies"}, \code{"trends"},
 \code{"concentration"} ...); further tables follow it (\code{"tests"} for
 \code{\link[=keyword_trends]{keyword_trends()}}, \code{"summary"} for \code{\link[=keyword_distribution]{keyword_distribution()}}). These methods show the
-result and hand over its tables; \code{\link[=result_get]{result_get()}} hands over all of them at
+result and hand over its tables; \code{\link[=get_results]{get_results()}} hands over all of them at
 once.
 
 \code{print()} writes the title of the result, then the first \code{n} rows of each
@@ -150,10 +150,10 @@ as.data.frame(top)
 # A result with a second table: the distribution and its summary statistics.
 spread <- citation_distribution(papers)
 summary(spread)
-as.data.frame(spread, what = "summary")
+as.data.frame(spread, table = "summary")
 plot(top)
 }
 \seealso{
-\code{\link[=result_get]{result_get()}} for every table at once; \code{\link[=figure_save]{figure_save()}} to
+\code{\link[=get_results]{get_results()}} for every table at once; \code{\link[=figure_save]{figure_save()}} to
 write the figure to a file.
 }

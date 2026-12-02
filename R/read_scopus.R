@@ -190,7 +190,7 @@
 #' `country` has one entry per author, in the order of `authors`: for three
 #' authors in Switzerland, Germany and Germany it is
 #' `Switzerland; Germany; Germany`. It is what fractional counting shares a
-#' paper among (`keyword_descriptives(what = "countries", counting = "fractional")`).
+#' paper among (`country_descriptives(counting = "fractional")`).
 #' An author at addresses in two countries has both (`Finland | Sweden`);
 #' an author without a stated country has an empty entry. That needs the
 #' data to state which author is at which address (the columns

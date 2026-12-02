@@ -48,7 +48,7 @@ an end open. Default \code{NULL}: every year.}
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
 }
 \value{
-A \code{scientometrics_result} with one table, \code{result_get(x, "bursts")}, one row per burst, by decreasing weight (ties by work and
+A \code{scientometrics_result} with one table, \code{get_results(x, "bursts")}, one row per burst, by decreasing weight (ties by work and
 start): \code{reference} (the most frequent text of the work), \code{cited_year}
 (the year the references give most often), \code{start} and \code{end} (the first
 and last citing year of the burst), \code{years} (its length), \code{citations}
@@ -117,7 +117,7 @@ cites <- ifelse(
 )
 papers <- data.frame(references = cites, year = rep(2006:2014, each = 10))
 bursts <- reference_bursts(papers, min_citations = 5)
-result_get(bursts, "bursts")
+get_results(bursts, "bursts")
 }
 \references{
 Chen, C. (2006). CiteSpace II: Detecting and visualizing emerging trends

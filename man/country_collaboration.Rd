@@ -31,7 +31,7 @@ out. Default \code{NULL}: all years together.}
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
 }
 \value{
-A \code{scientometrics_result}. Its table \code{result_get(x, "countries")}
+A \code{scientometrics_result}. Its table \code{get_results(x, "countries")}
 (also \code{as.data.frame(x)}) has one row per country, most papers first, at
 most \code{n} rows: \code{rank} (ties share the lowest rank), \code{country}, \code{papers}
 (papers with a corresponding author in the country), \code{share} (of all
@@ -91,6 +91,6 @@ comprehensive science mapping analysis. \emph{Journal of Informetrics, 11}(4),
 }
 \seealso{
 \code{\link[=country_extract]{country_extract()}} to read the countries from the addresses;
-\code{\link[=keyword_descriptives]{keyword_descriptives()}} with \code{what = "countries"} and a \code{counting} for shares of
-papers; \code{\link[=figure_map]{figure_map()}}; \code{\link[=keyword_descriptives]{keyword_descriptives()}}.
+\code{\link[=country_descriptives]{country_descriptives()}} and its \code{counting} for shares of
+papers; \code{\link[=figure_map]{figure_map()}}.
 }

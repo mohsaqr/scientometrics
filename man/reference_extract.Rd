@@ -38,7 +38,7 @@ every row of \code{data} (also the rows outside \code{span}). Given, the table h
 column \code{id} beside \code{paper}. Default \code{NULL}: no \code{id} column.}
 }
 \value{
-A \code{scientometrics_result} with one table, \code{result_get(x, "references")}, one row per citing paper and cited work:
+A \code{scientometrics_result} with one table, \code{get_results(x, "references")}, one row per citing paper and cited work:
 \itemize{
 \item \code{paper}: the row of the paper in \code{data} (as given, before \code{span});
 \item \code{id}: the paper's identifier, only when \code{id} is given;
@@ -157,13 +157,13 @@ papers <- data.frame(
 )
 # The two spellings of Lee (2001) are one work, LEE|2001|P1.
 cited <- reference_extract(papers, id = "id")
-result_get(cited, "references")
+get_results(cited, "references")
 # Under "text" they are two works.
 as_written <- reference_extract(papers, identity = "text")
-result_get(as_written, "references")
+get_results(as_written, "references")
 # The table is read once and given to the other reference_ verbs.
 aged <- reference_age(cited)
-result_get(aged, "ages")
+get_results(aged, "ages")
 }
 \references{
 Thor, A., Marx, W., Leydesdorff, L., & Bornmann, L. (2016). Introducing

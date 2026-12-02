@@ -6,7 +6,7 @@
 \usage{
 vocabulary_trends(
   data,
-  what = c("keywords", "keywords_plus"),
+  plus = FALSE,
   n = 50,
   span = NULL,
   conf_level = 0.95,
@@ -28,8 +28,8 @@ data frame, one row per paper, with a year (\code{PY}) and keywords. With
 authors (\code{AU}), the emergence of a keyword asks for more than one group
 of authors.}
 
-\item{what}{\code{"keywords"} (author keywords, \code{DE}; the default) or
-\code{"keywords_plus"} (\code{ID}).}
+\item{plus}{\code{TRUE} reads the Keywords Plus of the database (\code{ID}) in place of
+the authors' keywords (\code{DE}). Default \code{FALSE}.}
 
 \item{n}{The number of keywords followed one by one, the most used in the
 span, a whole number. Default 50. With \code{adjust}, the p-values of their
@@ -71,7 +71,7 @@ fewer bursts.}
 whole number. Default 10.}
 
 \item{column}{The name of a column of keywords to read in place of that
-of \code{what}. Default \code{NULL}.}
+of the field. Default \code{NULL}.}
 
 \item{sep}{The separator between the values of one cell. Default \code{";"}.}
 
@@ -82,20 +82,20 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 A \code{scientometrics_result} of kind \code{"keyword_status"}, a list of
 five data frames.
 
-\code{result_get(x, "status")}, one row per indicator of the field, with
+\code{get_results(x, "status")}, one row per indicator of the field, with
 the columns of the status table of \code{\link[=field_trends]{field_trends()}}: \code{section},
 \code{indicator}, \code{label}, \code{kind}, \code{years}, \code{first_year}, \code{last_year},
 \code{first}, \code{last}, \code{slope}, \code{slope_low}, \code{slope_high}, \code{intercept},
 \code{tau}, \code{p_value}, \code{exact}, \code{p_adjusted} (only with \code{adjust}),
 \code{serial_ratio}, \code{serial_p}, \code{trend}, \code{holds} and \code{source}.
 
-\code{result_get(x, "years")}, one row per indicator and year, as in
+\code{get_results(x, "years")}, one row per indicator and year, as in
 \code{\link[=field_trends]{field_trends()}} (\code{value}, with \code{conf_low} and \code{conf_high} for a share
 or a mean, \code{n}, \code{basis}, and \code{count}, \code{out_of} and \code{counted} for a
-share); \code{result_get(x, "shares")}, one row per share tested on its
+share); \code{get_results(x, "shares")}, one row per share tested on its
 units (the odds ratio a year and the Cochran-Armitage test).
 
-\code{result_get(x, "keywords")}, one row per keyword followed, the fastest
+\code{get_results(x, "keywords")}, one row per keyword followed, the fastest
 risers first: \code{keyword} (as first written), \code{papers} in the span,
 \code{first_used}, \code{year_q1}, \code{year_median}, \code{year_q3} and \code{year_mean} (the
 years of its papers), \code{first_percent} and \code{last_percent} (its share of
@@ -107,7 +107,7 @@ the papers with keywords in the first and last year), \code{slope},
 \code{emergence_score} and \code{emergent} (\code{NA} when the span has fewer than ten
 years in a row).
 
-\code{result_get(x, "survival")}, one row per number of years: \code{years},
+\code{get_results(x, "survival")}, one row per number of years: \code{years},
 \code{keywords_at_risk}, \code{left}, \code{percent_in_use}, \code{conf_low}, \code{conf_high}.
 The table is absent when no keyword enters after the first year of the
 data.
@@ -240,8 +240,8 @@ papers <- data.frame(
 )
 status <- vocabulary_trends(papers, n = 8, top = 3)
 status
-result_get(status, "keywords")
-stability <- result_get(status, "years", measure = "keyword_stability")
+get_results(status, "keywords")
+stability <- get_results(status, "years", measure = "keyword_stability")
 stability
 }
 \references{

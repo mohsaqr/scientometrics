@@ -376,7 +376,7 @@ test_that("network_coupling() equals bibliometrix's couplingMap() on the same ne
 
 test_that("three_fields(): when every entry is followed, the links add up to the pairs of each paper", {
   x <- three_fields(three_papers)
-  flows <- result_get(x, "flows")
+  flows <- get_results(x, "flows")
   # Authors x keywords per paper: 2 x 2 + 1 x 1 + 2 x 2 + 2 x 1 = 11; keywords x sources: 2 + 1 + 2 + 1 = 6.
   expect_equal(sum(subset(flows, from_field == "authors")$papers), 11)
   expect_equal(sum(subset(flows, from_field == "keywords")$papers), 6)
@@ -390,8 +390,8 @@ test_that("three_fields(): when every entry is followed, the links add up to the
 
 test_that("three_fields() gives the same flows whatever the order of the rows", {
   sorted <- \(table) `rownames<-`(table[order(table$from_field, table$from, table$to), ], NULL)
-  forward <- result_get(three_fields(three_papers), "flows")
-  backward <- result_get(three_fields(three_papers[4:1, ]), "flows")
+  forward <- get_results(three_fields(three_papers), "flows")
+  backward <- get_results(three_fields(three_papers[4:1, ]), "flows")
   expect_identical(sorted(backward), sorted(forward))
 })
 
@@ -401,20 +401,20 @@ test_that("network_coupling() finds the same clusters and measures whatever the 
   forward <- network_coupling(coupled, minfreq = 0)
   backward <- network_coupling(coupled[6:1, ], minfreq = 0)
   members <- \(x) {
-    documents <- result_get(x, "documents")
+    documents <- get_results(x, "documents")
     sort(vapply(split(documents$name, documents$cluster), \(names) paste(sort(names), collapse = " | "), character(1),
                 USE.NAMES = FALSE))
   }
   expect_identical(members(backward), members(forward))
   by_name <- \(x) {
-    documents <- result_get(x, "documents")
+    documents <- get_results(x, "documents")
     documents[order(documents$name), c("name", "pagerank", "impact")]
   }
   expect_equal(by_name(backward), by_name(forward), ignore_attr = TRUE, tolerance = 1e-12)
-  expect_equal(sort(result_get(backward, "coupling_clusters")$impact),
-               sort(result_get(forward, "coupling_clusters")$impact), tolerance = 1e-12)
+  expect_equal(sort(get_results(backward, "coupling_clusters")$impact),
+               sort(get_results(forward, "coupling_clusters")$impact), tolerance = 1e-12)
   # A deterministic algorithm runs once, and its one run is the kept partition.
-  stability <- result_get(forward, "stability")
+  stability <- get_results(forward, "stability")
   expect_identical(c(nrow(stability), stability$kept, stability$nmi), c(1, 1, 1))
   expect_error(network_coupling(coupled, impact_floor = NA), class = "scientometrics_bad_input")
   expect_error(network_coupling(coupled, resolution = 0), class = "scientometrics_bad_input")

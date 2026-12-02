@@ -50,19 +50,19 @@ the bibliography without the duplicates, ready for the next step, as
 }
 \value{
 With \code{output = "data"}, a data frame, one row per record kept, as
-it came in. Otherwise a \code{scientometrics_result}; \code{\link[=result_get]{result_get()}} gives
+it came in. Otherwise a \code{scientometrics_result}; \code{\link[=get_results]{get_results()}} gives
 its tables by name, each a data frame:
 \itemize{
-\item \code{result_get(x, "rules")} (also \code{as.data.frame(x)}): one row per rule
+\item \code{get_results(x, "rules")} (also \code{as.data.frame(x)}): one row per rule
 used: \code{rule}, \code{description}, \code{removed} (records it removed) and
 \code{review} (pairs it put in review).
-\item \code{result_get(x, "papers")}: the bibliography without the removed
+\item \code{get_results(x, "papers")}: the bibliography without the removed
 records, as it came in otherwise. This is the data to analyse next.
-\item \code{result_get(x, "removed")}: one row per removed record: \code{id},
+\item \code{get_results(x, "removed")}: one row per removed record: \code{id},
 \code{rule}, \code{duplicate_of} (the record it was paired with by that rule)
 and \code{kept} (the record of its group that is kept), then all its
 fields.
-\item \code{result_get(x, "review")}: one row per pair not applied: \code{id},
+\item \code{get_results(x, "review")}: one row per pair not applied: \code{id},
 \code{other_id}, \code{reason}, \code{similarity} (for similar titles), \code{title},
 \code{other_title}, \code{year}, \code{other_year}, \code{doi}, \code{other_doi} and, with
 sources, \code{origin} and \code{other_origin}.
@@ -152,11 +152,11 @@ papers <- data_deduplicate(both, output = "data")
 papers
 deduplicated <- data_deduplicate(both)
 deduplicated
-result_get(deduplicated, "removed")
+get_results(deduplicated, "removed")
 data_deduplicate(both, prefer = "wos")
 # Similar titles are put in review, not removed.
 by_doi <- data_deduplicate(both, rules = "doi", tolerance = 0.8)
-result_get(by_doi, "review")
+get_results(by_doi, "review")
 }
 \references{
 Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for

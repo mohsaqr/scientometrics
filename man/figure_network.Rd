@@ -6,7 +6,7 @@
 \usage{
 figure_network(
   data,
-  what = c("authors", "keywords", "keywords_plus", "countries", "institutions",
+  network = c("authors", "keywords", "keywords_plus", "countries", "institutions",
     "sources"),
   counting = "full",
   similarity = "none",
@@ -27,7 +27,7 @@ bibliometrix data frame. Or a network to draw: one built by
 \code{\link[=networks]{networks()}}, links (a data frame with \code{from} and \code{to}), a
 matrix of weights or an igraph graph.}
 
-\item{what}{For papers, the nodes: \code{"authors"} (default), \code{"keywords"},
+\item{network}{For papers, the nodes: \code{"authors"} (default), \code{"keywords"},
 \code{"keywords_plus"}, \code{"countries"}, \code{"institutions"} or \code{"sources"}, each
 built by its bibnets function as in \code{\link[=network_of]{network_of()}}.}
 
@@ -59,7 +59,7 @@ among them, as in bibnets. Default 20, so that the figure can be read;
 out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
 
-\item{remove}{Values left out of the entries described (needs \code{what}): the
+\item{remove}{Values left out of the entries described: the
 search terms of the study or words too general to say anything. A
 character vector, or a data frame or file whose first column holds them.
 Only a whole value is left out, never part of one; capitals and spacing
@@ -99,7 +99,7 @@ collaborate) on a circle, as a \code{ggplot}. Given a network, as
 \code{\link[cograph:splot]{cograph::splot()}}, with the communities of the nodes when asked.
 }
 \details{
-\strong{From the papers.} The network is \code{network_of(data, what, ...)}, built
+\strong{From the papers.} The network is \code{network_of(data, network, ...)}, built
 by bibnets with the \code{counting}, \code{similarity}, \code{threshold}, \code{min_occur} and
 \code{top_n} given here, under the same names and with the same meaning, and
 drawn as it comes back: every link is a line as wide as its \code{weight}, and
@@ -117,7 +117,7 @@ figure (cograph's Gephi layout, small nodes sized by the weight of their
 links, or by the times they are cited in a citation network, names below
 the nodes, links as wide as their weight), and cograph reads it; an
 argument given in \code{...} replaces the part of the style it names. The other
-arguments (\code{what}, \code{counting} and the rest) are not used: the network is
+arguments (\code{network}, \code{counting} and the rest) are not used: the network is
 already built. With \code{communities}, cograph finds the communities
 (\code{\link[cograph:communities]{cograph::communities()}}, Louvain by default; Blondel et al., 2008) with
 the seed 1, and each is drawn in its own colour, with a legend.

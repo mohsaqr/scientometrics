@@ -342,7 +342,7 @@
 #' with_gender <- gender_infer(papers, method = NULL, known = settled)
 #' subset(with_gender, select = c(authors, gender))
 #' positions <- author_positions(with_gender, gender = "compared")
-#' result_get(positions, "gender")
+#' get_results(positions, "gender")
 #' # The name list is read on the computer; it needs gender and genderdata.
 #' if (requireNamespace("gender", quietly = TRUE) &&
 #'     requireNamespace("genderdata", quietly = TRUE)) {
@@ -474,16 +474,16 @@ gender_infer <- function(data, method = "names", threshold = 0.95, known = NULL,
 #' @return A `scientometrics_result` of kind `"gender"`, a list of data
 #'   frames.
 #'
-#'   `result_get(x, "positions")`, one row per place on the byline (`all`,
+#'   `get_results(x, "positions")`, one row per place on the byline (`all`,
 #'   `first`, `last`, `middle`, `sole`): `position`, `authorships`,
 #'   `assigned`, `percent_assigned`, `women`, `men`, `percent_women` (`NA`
 #'   when none is assigned) and `percent_women_fractional` (for `all` only).
 #'
-#'   `result_get(x, "years")`, one row per year: `year` and the same counts
+#'   `get_results(x, "years")`, one row per year: `year` and the same counts
 #'   as the positions, over all the authorships of the year (no fractional
 #'   share). The table is absent when the data has no year.
 #'
-#'   `result_get(x, "authors")`, one row per author, most papers first:
+#'   `get_results(x, "authors")`, one row per author, most papers first:
 #'   `author`, `papers` and `gender` (`"female"`, `"male"` or
 #'   `"unassigned"`). `plot(x)` draws the share of women by place.
 #'
@@ -511,8 +511,8 @@ gender_infer <- function(data, method = "names", threshold = 0.95, known = NULL,
 #' with_gender <- gender_infer(papers, method = NULL, known = settled)
 #' women <- gender_authorship(with_gender)
 #' women
-#' result_get(women, "years")
-#' result_get(women, "authors")
+#' get_results(women, "years")
+#' get_results(women, "authors")
 #' @export
 gender_authorship <- function(data, sep = ";", span = NULL) {
   data <- .bb_span(.bb_check(data), span)

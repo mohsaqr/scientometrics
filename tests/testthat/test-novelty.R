@@ -243,7 +243,7 @@ test_that("the years table holds the mean and the median of the scored papers, b
   ac <- 1 * 5 / (4 * 2)
   ad <- 1 * 5 / (4 * 1)
   novelty <- -log(c(ac + 0.2 * (ab - ac), ab, ad))
-  years <- result_get(quiet(paper_novelty(papers)), "years")
+  years <- get_results(quiet(paper_novelty(papers)), "years")
   expect_equal(c(years$papers, years$scored), c(4, 3))
   expect_equal(years$mean_novelty, mean(novelty))
   expect_equal(years$median_novelty, -log(ab))
@@ -258,7 +258,7 @@ test_that("paper_novelty() refuses an unknown method, a percentile above 1 and a
 
 test_that("a higher percentile never gives a higher novelty", {
   # The commonness of a paper is a quantile of its pairs' values, which does not fall as the percentile rises.
-  novelty_at <- \(p) result_get(quiet(paper_novelty(papers, percentile = p)), "novelty")$novelty
+  novelty_at <- \(p) get_results(quiet(paper_novelty(papers, percentile = p)), "novelty")$novelty
   rarest <- novelty_at(0)
   tenth <- novelty_at(0.1)
   median <- novelty_at(0.5)

@@ -27,16 +27,16 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 A \code{scientometrics_result} of kind \code{"gender"}, a list of data
 frames.
 
-\code{result_get(x, "positions")}, one row per place on the byline (\code{all},
+\code{get_results(x, "positions")}, one row per place on the byline (\code{all},
 \code{first}, \code{last}, \code{middle}, \code{sole}): \code{position}, \code{authorships},
 \code{assigned}, \code{percent_assigned}, \code{women}, \code{men}, \code{percent_women} (\code{NA}
 when none is assigned) and \code{percent_women_fractional} (for \code{all} only).
 
-\code{result_get(x, "years")}, one row per year: \code{year} and the same counts
+\code{get_results(x, "years")}, one row per year: \code{year} and the same counts
 as the positions, over all the authorships of the year (no fractional
 share). The table is absent when the data has no year.
 
-\code{result_get(x, "authors")}, one row per author, most papers first:
+\code{get_results(x, "authors")}, one row per author, most papers first:
 \code{author}, \code{papers} and \code{gender} (\code{"female"}, \code{"male"} or
 \code{"unassigned"}). \code{plot(x)} draws the share of women by place.
 
@@ -77,8 +77,8 @@ settled <- data.frame(author = c("Maria Silva", "John Smith", "Anna Berg"),
 with_gender <- gender_infer(papers, method = NULL, known = settled)
 women <- gender_authorship(with_gender)
 women
-result_get(women, "years")
-result_get(women, "authors")
+get_results(women, "years")
+get_results(women, "authors")
 }
 \references{
 Lariviere, V., Ni, C., Gingras, Y., Cronin, B., & Sugimoto, C. R. (2013).

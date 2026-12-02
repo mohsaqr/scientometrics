@@ -271,7 +271,7 @@
 #' @return A `scientometrics_result` of kind `"gender_homophily"`, a list of
 #'   two data frames.
 #'
-#'   `result_get(x, "homophily")`, one row per set of authors:
+#'   `get_results(x, "homophily")`, one row per set of authors:
 #'   * `authors`: `"all"`, `"first"` or `"last"`.
 #'   * `papers`: papers measured (two authors or more, each with a gender),
 #'     the same on the three rows.
@@ -297,7 +297,7 @@
 #'   and the intervals; its `null_median` can still have a value, since the
 #'   shuffles can put a woman first.
 #'
-#'   `result_get(x, "strata")`, one row per stratum of the shuffle: the
+#'   `get_results(x, "strata")`, one row per stratum of the shuffle: the
 #'   columns of `within` the data has (`journal`, `year`), `papers` (with
 #'   two authors or more, each with a gender, counted before `min_stratum`),
 #'   `authorships`, `women` (their share of the authorships, not of distinct
@@ -345,7 +345,7 @@
 #' homophily <- gender_homophily(papers, within = NULL, permutations = 200,
 #'                               bootstrap = 200, interval_shuffles = 20)
 #' homophily
-#' result_get(homophily, "strata")
+#' get_results(homophily, "strata")
 #' @export
 gender_homophily <- function(data, within = c("journal", "year"), permutations = 1000, bootstrap = 1000, seed = 1,
                              sep = ";", span = NULL, interval_shuffles = 50, min_stratum = 1, adjust = "none") {

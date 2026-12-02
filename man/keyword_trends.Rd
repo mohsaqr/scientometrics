@@ -116,7 +116,7 @@ whole number, 1 or more. Default 10. Not used for \code{"documents"}.}
 finds the tidy \code{year} column.}
 
 \item{column}{Another column whose entries are described, in place of the
-field's own, read as a keyword field is read. Needs \code{what}. Default
+field's own, read as a keyword field is read. Default
 \code{NULL}.}
 
 \item{sep}{The separator between the values of one cell. Default \code{";"}.}
@@ -150,7 +150,7 @@ authors' keywords. Default \code{FALSE}.}
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
 }
 \value{
-A \code{scientometrics_result}. Its table \code{result_get(x, "trends")}
+A \code{scientometrics_result}. Its table \code{get_results(x, "trends")}
 (also \code{as.data.frame(x)}) has, for \code{"documents"}, one row per year with
 papers, and for a field, one row per entry and year, every year from the
 first to the last of the data. Its columns: \code{year}; \code{name} (the entry, or
@@ -164,7 +164,7 @@ entries that year, ties sharing the lowest; \code{NA} without papers; 1 for
 papers, or when one of the papers has no count).
 
 For a field with four years of papers or more, a second table
-\code{result_get(x, "tests")} has one row per entry, the fastest risers
+\code{get_results(x, "tests")} has one row per entry, the fastest risers
 first: \code{name}, \code{papers} (the papers that name it), \code{first_year},
 \code{last_year}, \code{first_percent} and \code{last_percent} (its share of the papers
 of these years), \code{slope} (Sen's slope, in percentage points a year),
@@ -186,7 +186,7 @@ year, which are left out. Warns \code{scientometrics_no_converge} when the
 logistic regression of an entry does not converge.
 }
 \description{
-\code{keyword_trends()} follows a corpus over the years. With \code{what = "documents"} it
+\code{keyword_trends()} follows a corpus over the years. \code{\link[=field_production]{field_production()}}
 gives the annual production, the papers of each year, as bibliometrix's
 \code{summary()} reports it. With a field, it follows the \code{n} most frequent
 entries of that field (as \code{\link[=keyword_descriptives]{keyword_descriptives()}} ranks them over all years) and
@@ -228,7 +228,7 @@ papers <- data.frame(
 field_production(papers)
 topics <- keyword_trends(papers, n = 3)
 topics
-result_get(topics, analysis = "tests")
+get_results(topics, analysis = "tests")
 }
 \references{
 Curiac, C.-D., Banias, O., & Micea, M. (2022). Evaluating research trends

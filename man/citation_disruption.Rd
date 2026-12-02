@@ -75,9 +75,9 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 }
 \value{
 A \code{scientometrics_result} with two tables, each read with
-\code{\link[=result_get]{result_get()}}:
+\code{\link[=get_results]{get_results()}}:
 \itemize{
-\item \code{result_get(x, "disruption")} (the main table): one row per paper
+\item \code{get_results(x, "disruption")} (the main table): one row per paper
 with a year, in the order of the data. \code{paper} (its identifier, see
 \code{id}), \code{year}, \code{references} (the distinct works it cites, a reference
 to itself left out), \code{citations} (the papers of the corpus citing it
@@ -91,7 +91,7 @@ see \code{shared_variant}) and \code{window_complete} (\code{TRUE} when every ye
 the window is in the data and holds papers with references). The three
 scores are \code{NA} under the floors \code{min_references} and \code{min_citations}
 and when their own denominator is 0.
-\item \code{result_get(x, "years")}: one row per year with papers. \code{year},
+\item \code{get_results(x, "years")}: one row per year with papers. \code{year},
 \code{papers}, \code{with_references} (of them, papers holding references),
 \code{scored} (papers with a \code{disruption}), \code{mean_disruption} and
 \code{median_disruption} (of the scored papers), \code{percent_disruptive} and
@@ -250,8 +250,8 @@ papers <- data.frame(
   references = c(a_ref, f_ref, f_ref, paste(f_ref, a_ref, sep = "; "), a_ref)
 )
 result <- citation_disruption(papers, shared = 1)
-result_get(result, "disruption")
-result_get(result, "years")
+get_results(result, "disruption")
+get_results(result, "years")
 }
 \references{
 Bornmann, L., Devarakonda, S., Tekles, A., & Chacko, G. (2020). Are

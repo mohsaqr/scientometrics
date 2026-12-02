@@ -70,7 +70,7 @@
 \alias{plot_marimekko}
 \alias{plot_waffle}
 \alias{save_figures}
-\alias{get_results}
+\alias{result_get}
 \alias{export_table}
 \alias{get_key}
 \alias{set_key}
@@ -131,7 +131,8 @@ next.\tabular{ll}{
    \code{coupling_map()}, \code{analyse_networks()} \tab \code{\link[=network_coupling]{network_coupling()}}, \code{\link[=networks]{networks()}} \cr
    \code{plot_bands()}, \code{plot_bar()}, \code{plot_map()}, \code{plot_network()} \tab \code{\link[=figure_bands]{figure_bands()}}, \code{\link[=figure_bar]{figure_bar()}}, \code{\link[=figure_map]{figure_map()}}, \code{\link[=figure_network]{figure_network()}} \cr
    \code{plot_alluvial()}, \code{plot_alluvials()}, \code{plot_treemap()}, \code{plot_marimekko()}, \code{plot_waffle()} \tab \code{\link[=figure_alluvial]{figure_alluvial()}}, \code{\link[=figure_treemap]{figure_treemap()}}, \code{\link[=figure_marimekko]{figure_marimekko()}}, \code{\link[=figure_waffle]{figure_waffle()}} \cr
-   \code{save_figures()}, \code{get_results()}, \code{export_table()} \tab \code{\link[=figure_save]{figure_save()}}, \code{\link[=result_get]{result_get()}}, \code{\link[=result_format]{result_format()}} \cr
+   \code{save_figures()}, \code{export_table()} \tab \code{\link[=figure_save]{figure_save()}}, \code{\link[=result_format]{result_format()}} \cr
+   \code{result_get()} (version 0.1.7 only) \tab \code{\link[=get_results]{get_results()}} \cr
    \code{get_key()}, \code{set_key()}, \code{remove_key()}, \code{keys()} \tab \code{\link[=key_get]{key_get()}}, \code{\link[=key_set]{key_set()}}, \code{\link[=key_remove]{key_remove()}}, \code{\link[=key_list]{key_list()}} \cr
 }
 

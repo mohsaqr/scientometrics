@@ -166,14 +166,14 @@
 #' @return A `scientometrics_result` of kind `"positions"`, a list of data
 #'   frames.
 #'
-#'   `result_get(x, "positions")`, one row per author, at most `n`: `author`,
+#'   `get_results(x, "positions")`, one row per author, at most `n`: `author`,
 #'   `papers`, `credit` (under `counting`), `sole`, `first`, `last`,
 #'   `middle`, `multi_authored` (papers with two authors or more),
 #'   `percent_first`, `percent_last` and `percent_middle` (of
 #'   `multi_authored`; `NA` without any), `lead`, and with
 #'   `gender = "compared"` the author's `gender`.
 #'
-#'   With `gender = "compared"`, `result_get(x, "gender")`, one row per
+#'   With `gender = "compared"`, `get_results(x, "gender")`, one row per
 #'   gender over all its authors, not the first `n`: `gender`, `authors`,
 #'   `papers`, `papers_per_author`, `median_papers`, `credit_per_author`,
 #'   `percent_sole` (of its authorships), `percent_first`, `percent_last`,
@@ -329,7 +329,7 @@ author_positions <- function(data, n = 20,
 #' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
 #'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
 #' @return A `scientometrics_result` of kind `"alphabetical"`, a list of one
-#'   data frame, `result_get(x, "order")`: one row for all the papers with
+#'   data frame, `get_results(x, "order")`: one row for all the papers with
 #'   two authors or more (`authors` is `"all"`) and one per number of
 #'   authors, with `authors`, `papers`, `alphabetical` (the papers in
 #'   order), `percent_alphabetical`, `percent_by_chance` and, when asked,
@@ -439,13 +439,13 @@ authorship_order <- function(data, intentional = FALSE, sep = ";", span = NULL) 
 #' @return A `scientometrics_result` of kind `"turnover"`, a list of data
 #'   frames.
 #'
-#'   `result_get(x, "turnover")`, one row per year with a paper: `year`,
+#'   `get_results(x, "turnover")`, one row per year with a paper: `year`,
 #'   `authors`, `newcomers`, `transients`, `terminators`, `continuants`, and
 #'   `percent_newcomers`, `percent_transients`, `percent_terminators` and
 #'   `percent_continuants` of the authors of the year. The classes are `NA`
 #'   in the years that cannot be classed.
 #'
-#'   With `gender = "compared"`, `result_get(x, "gender")`, the same
+#'   With `gender = "compared"`, `get_results(x, "gender")`, the same
 #'   columns for each gender and year, under a first column `gender`.
 #'   `plot(x)` draws the four shares by year, `plot(x, type = "gender")`
 #'   the comparison.
@@ -595,7 +595,7 @@ authorship_turnover <- function(data, window = NULL, gender = NULL, sep = ";", s
 #' @return A `scientometrics_result` of kind `"teams"`, a list of data
 #'   frames.
 #'
-#'   `result_get(x, "joiners")`, one row per year with a paper: `year`,
+#'   `get_results(x, "joiners")`, one row per year with a paper: `year`,
 #'   `papers`, `authorships`, `newcomers`, `percent_newcomers`,
 #'   `multi_authored` (papers with two authors or more), `node_freshness`,
 #'   `link_freshness`, `percent_fully_fresh` and, when asked,
@@ -604,7 +604,7 @@ authorship_turnover <- function(data, window = NULL, gender = NULL, sep = ";", s
 #'   `year`, `authorships`, `newcomers` and `percent_newcomers` for that
 #'   gender.
 #'
-#'   With `gender = "compared"`, `result_get(x, "gender")`, one row per
+#'   With `gender = "compared"`, `get_results(x, "gender")`, one row per
 #'   gender and year: `gender`, `year`, `authorships`, `newcomers` and
 #'   `percent_newcomers`. `plot(x)` draws the newcomers and the two
 #'   freshness measures by year, `plot(x, type = "gender")` the comparison.
@@ -785,22 +785,22 @@ authorship_joiners <- function(data, burn_in = 1, repeat_links = FALSE, gender =
 #' @return A `scientometrics_result` of kind `"cohorts"`, a list of data
 #'   frames.
 #'
-#'   `result_get(x, "cohorts")`, one row per cohort: `cohort` (the year of
+#'   `get_results(x, "cohorts")`, one row per cohort: `cohort` (the year of
 #'   the first paper), `authors`, `percent_transients`, `percent_lead`,
 #'   `followed`, `exited`, `active`, `percent_exited` (of `followed`; `NA`
 #'   for a cohort too recent for an exit to be seen), `median_years`,
 #'   `median_lower` and `median_upper`.
 #'
-#'   `result_get(x, "survival")`, one row per cohort and year since the
+#'   `get_results(x, "survival")`, one row per cohort and year since the
 #'   first paper, for the years in which an exit can be seen: `cohort`,
 #'   `years`, `at_risk`, `exits`, `survival`, `lower` and `upper`. The table
 #'   is absent when no cohort is old enough for an exit to be seen.
 #'
-#'   With `gender = "compared"`, `result_get(x, "gender")`, one row per
+#'   With `gender = "compared"`, `get_results(x, "gender")`, one row per
 #'   gender, all its cohorts together (`gender`, `authors`,
 #'   `percent_transients`, `percent_lead`, `followed`, `exited`, `active`,
 #'   `median_years`, `median_lower`, `median_upper`), and
-#'   `result_get(x, "gender_survival")`, the share still publishing by
+#'   `get_results(x, "gender_survival")`, the share still publishing by
 #'   gender and years since the first paper. `plot(x)` draws the survival of
 #'   each cohort, `plot(x, type = "gender")` the comparison.
 #'
@@ -832,7 +832,7 @@ authorship_joiners <- function(data, burn_in = 1, repeat_links = FALSE, gender =
 #' )
 #' stay <- authorship_survival(papers)
 #' stay
-#' result_get(stay, "survival")
+#' get_results(stay, "survival")
 #' authorship_survival(papers, buffer = 1, transients = FALSE)
 #' @export
 authorship_survival <- function(data, buffer = 3, burn_in = 0, transients = TRUE, conf_level = 0.95, gender = NULL,

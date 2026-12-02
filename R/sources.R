@@ -44,8 +44,7 @@
 #'   countries as the database lists them, one entry per affiliation, not
 #'   one per author; OpenAlex writes two-letter codes (`"GB"`). No
 #'   corresponding author's country is stated by these exports, so the
-#'   counts that rest on it ([country_collaboration()], `keyword_descriptives(what =
-#'   "countries")`) need `corresponding_country`, which is not made up here.
+#'   counts that rest on it ([country_collaboration()], [country_descriptives()]) need `corresponding_country`, which is not made up here.
 #' * `database`, when given, names the database of every record.
 #'
 #' A column is renamed only when the new name is not already taken. The
@@ -442,18 +441,18 @@ data_merge <- function(...) {
 #'   [data_clean()] returns it.
 #'
 #' @return With `output = "data"`, a data frame, one row per record kept, as
-#'   it came in. Otherwise a `scientometrics_result`; [result_get()] gives
+#'   it came in. Otherwise a `scientometrics_result`; [get_results()] gives
 #'   its tables by name, each a data frame:
-#'   * `result_get(x, "rules")` (also `as.data.frame(x)`): one row per rule
+#'   * `get_results(x, "rules")` (also `as.data.frame(x)`): one row per rule
 #'     used: `rule`, `description`, `removed` (records it removed) and
 #'     `review` (pairs it put in review).
-#'   * `result_get(x, "papers")`: the bibliography without the removed
+#'   * `get_results(x, "papers")`: the bibliography without the removed
 #'     records, as it came in otherwise. This is the data to analyse next.
-#'   * `result_get(x, "removed")`: one row per removed record: `id`,
+#'   * `get_results(x, "removed")`: one row per removed record: `id`,
 #'     `rule`, `duplicate_of` (the record it was paired with by that rule)
 #'     and `kept` (the record of its group that is kept), then all its
 #'     fields.
-#'   * `result_get(x, "review")`: one row per pair not applied: `id`,
+#'   * `get_results(x, "review")`: one row per pair not applied: `id`,
 #'     `other_id`, `reason`, `similarity` (for similar titles), `title`,
 #'     `other_title`, `year`, `other_year`, `doi`, `other_doi` and, with
 #'     sources, `origin` and `other_origin`.
@@ -485,11 +484,11 @@ data_merge <- function(...) {
 #' papers
 #' deduplicated <- data_deduplicate(both)
 #' deduplicated
-#' result_get(deduplicated, "removed")
+#' get_results(deduplicated, "removed")
 #' data_deduplicate(both, prefer = "wos")
 #' # Similar titles are put in review, not removed.
 #' by_doi <- data_deduplicate(both, rules = "doi", tolerance = 0.8)
-#' result_get(by_doi, "review")
+#' get_results(by_doi, "review")
 #' @seealso [data_duplicates()] for the pairs, [data_merge()] for the step
 #'   before, [data_completeness()].
 #' @export
@@ -711,13 +710,13 @@ data_deduplicate <- function(data, rules = c("doi", "title_year"), keep = c("fil
 #'
 #' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
 #'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
-#' @return A `scientometrics_result`. [result_get()] gives its tables by
+#' @return A `scientometrics_result`. [get_results()] gives its tables by
 #'   name, each a data frame:
-#'   * `result_get(x, "completeness")` (also `as.data.frame(x)`): one row
+#'   * `get_results(x, "completeness")` (also `as.data.frame(x)`): one row
 #'     per column of the data, the least missing first (then by name):
 #'     `field` (its tidy name), `tag` (bibliometrix's, `NA` for a column it
 #'     has no tag for), `papers`, `missing`, `percent_missing` and `rating`.
-#'   * `result_get(x, "key_fields")`: one row per field bibliometrix rates
+#'   * `get_results(x, "key_fields")`: one row per field bibliometrix rates
 #'     in its main information (`AB`, `AU`, `C1`, `CR`, `DE`, `DI`, `DT`,
 #'     `ID`, `LA`, `PY`, `RP`, `SO`, `TC`, `TI`, `WC`), the least missing
 #'     first, a field the data lacks counted all missing: `tag`, `field`,
@@ -740,7 +739,7 @@ data_deduplicate <- function(data, rules = c("doi", "title_year"), keep = c("fil
 #' # doi: "" and NA are missing, 2 of 4 papers (50%, Poor).
 #' complete <- data_completeness(papers)
 #' complete
-#' result_get(complete, "key_fields")
+#' get_results(complete, "key_fields")
 #' data_completeness(papers, missing_values = character(0))
 #' plot(complete)
 #' @seealso [keyword_descriptives()] for the main information, [data_deduplicate()].

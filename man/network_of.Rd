@@ -6,7 +6,7 @@
 \usage{
 network_of(
   data,
-  what = c("authors", "keywords", "keywords_plus", "countries", "institutions",
+  network = c("authors", "keywords", "keywords_plus", "countries", "institutions",
     "sources", "references"),
   counting = "full",
   similarity = "none",
@@ -26,7 +26,7 @@ columns of \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}
 a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
 one paper share a cell, separated by \code{sep}.}
 
-\item{what}{The nodes: \code{"authors"} (default), \code{"keywords"},
+\item{network}{The nodes: \code{"authors"} (default), \code{"keywords"},
 \code{"keywords_plus"}, \code{"countries"}, \code{"institutions"}, \code{"sources"} or
 \code{"references"}. Each goes to its bibnets function:
 \code{\link[bibnets:author_network]{bibnets::author_network()}}, \code{\link[bibnets:keyword_network]{bibnets::keyword_network()}},
@@ -60,7 +60,7 @@ among them. Default \code{NULL}: every entry.}
 out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
 
-\item{remove}{Values left out of the entries described (needs \code{what}): the
+\item{remove}{Values left out of the entries described: the
 search terms of the study or words too general to say anything. A
 character vector, or a data frame or file whose first column holds them.
 Only a whole value is left out, never part of one; capitals and spacing
@@ -106,9 +106,9 @@ papers <- data.frame(
 )
 if (requireNamespace("bibnets", quietly = TRUE)) {
   # SAQR M shares two papers with each of the others: a weight of 2.
-  links <- network_of(papers, what = "authors")
+  links <- network_of(papers, network = "authors")
   print(links)
-  jaccard <- network_of(papers, what = "authors", counting = "fractional",
+  jaccard <- network_of(papers, network = "authors", counting = "fractional",
                         similarity = "jaccard")
   print(jaccard)
 }

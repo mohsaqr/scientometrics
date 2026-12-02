@@ -41,7 +41,7 @@ followed, the most frequent first: whole numbers of 1 or more. Default
 out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
 
-\item{remove}{Values left out of the entries described (needs \code{what}): the
+\item{remove}{Values left out of the entries described: the
 search terms of the study or words too general to say anything. A
 character vector, or a data frame or file whose first column holds them.
 Only a whole value is left out, never part of one; capitals and spacing
@@ -49,11 +49,11 @@ are overlooked. The data is not changed, and a message counts what was
 left out. Default \code{NULL}: nothing.}
 }
 \value{
-A \code{scientometrics_result} with two tables. \code{result_get(x, "flows")} (also \code{as.data.frame(x)}), one row per pair of entries that
+A \code{scientometrics_result} with two tables. \code{get_results(x, "flows")} (also \code{as.data.frame(x)}), one row per pair of entries that
 share at least one paper: \code{from_field}, \code{from}, \code{to_field}, \code{to} and
 \code{papers} (the papers with both); the links of the left field to the
 middle come first, then those of the middle to the right, each most
-papers first. \code{result_get(x, "entries")}, one row per entry followed:
+papers first. \code{get_results(x, "entries")}, one row per entry followed:
 \code{field}, \code{rank} (within its field), \code{name}, \code{papers} (its appearances,
 as \code{\link[=keyword_descriptives]{keyword_descriptives()}} counts them) and \code{linked} (whether it shares a paper
 with the field next to it). Raises \code{scientometrics_bad_input} for a bad
@@ -112,7 +112,7 @@ papers <- data.frame(
 )
 fields <- three_fields(papers)
 fields
-result_get(fields, "entries")
+get_results(fields, "entries")
 three_fields(papers, left = "keywords", middle = "authors", right = "sources", n_middle = 2)
 }
 \references{
@@ -122,5 +122,5 @@ comprehensive science mapping analysis. \emph{Journal of Informetrics}, 11(4),
 }
 \seealso{
 \code{\link[=keyword_cooccurrence]{keyword_cooccurrence()}} and \code{\link[=keyword_descriptives]{keyword_descriptives()}}, which count the links and
-the entries; \code{\link[=network_coupling]{network_coupling()}}; \code{\link[=result_get]{result_get()}}.
+the entries; \code{\link[=network_coupling]{network_coupling()}}; \code{\link[=get_results]{get_results()}}.
 }

@@ -309,7 +309,7 @@
 #' (every paper counts 1, no normalisation), except one: the network holds
 #' the 50 entries on most papers (`top_n`), where bibnets keeps all; `top_n =
 #' Inf` or `"all"` keeps all. Every decision is kept in the result, in words:
-#' `result_get(x, "construction")`.
+#' `get_results(x, "construction")`.
 #'
 #' **The links by kind of node** (`type`; the first is the default):
 #'
@@ -442,25 +442,25 @@
 #'
 #' @return A `scientometrics_network`, which is also a `cograph_network` as
 #'   [bibnets::to_cograph()] makes it from the links bibnets built; a
-#'   citation network has directed links. [result_get()] gives its tables
+#'   citation network has directed links. [get_results()] gives its tables
 #'   by name, each a data frame:
-#'   * `result_get(x, "measures")`: one row per node, by the first
+#'   * `get_results(x, "measures")`: one row per node, by the first
 #'     centrality, highest first (ties by name): `node`, `paper` (for
 #'     documents, the short reference of the paper) and
 #'     one column per centrality asked for in `measures`, as
 #'     [cograph::centrality()] names it (`degree_all`, `strength_all`,
 #'     `eigenvector`, `betweenness`).
-#'   * `result_get(x, "nodes")`: one row per node: `node` and, for
+#'   * `get_results(x, "nodes")`: one row per node: `node` and, for
 #'     documents, `paper`.
-#'   * `result_get(x, "edges")`: one row per link: `from`, `to`, `weight`
+#'   * `get_results(x, "edges")`: one row per link: `from`, `to`, `weight`
 #'     (after `counting` and `similarity`) and `count` (the papers or shared
 #'     references behind it).
-#'   * `result_get(x, "properties")`: one row for the whole network, as
+#'   * `get_results(x, "properties")`: one row for the whole network, as
 #'     [cograph::network_summary()] gives it: `node_count`, `edge_count`,
 #'     `density`, `component_count`, `diameter`, `mean_distance`, the
 #'     centralisations, `transitivity`, `reciprocity` and
 #'     `assortativity_degree`, among others.
-#'   * `result_get(x, "construction")`: one row per decision that built
+#'   * `get_results(x, "construction")`: one row per decision that built
 #'     the network: `step`, `setting` (the argument and its value) and
 #'     `meaning` (what it does, in words).
 #'
@@ -537,16 +537,16 @@
 #' if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("cograph", quietly = TRUE)) {
 #'   authors <- networks(papers, network = "authors")
 #'   authors
-#'   result_get(authors, "measures")
-#'   result_get(authors, "edges")
-#'   result_get(authors, "properties")
-#'   result_get(authors, "construction")
+#'   get_results(authors, "measures")
+#'   get_results(authors, "edges")
+#'   get_results(authors, "properties")
+#'   get_results(authors, "construction")
 #'   figure_network(authors, communities = TRUE)
 #'   # Each paper adds 1 in all: 1/3 to each link of the paper of three authors.
 #'   shared <- networks(papers, network = "authors", counting = "paper")
-#'   result_get(shared, "edges")
+#'   get_results(shared, "edges")
 #'   keywords <- networks(papers, network = "keywords", similarity = "association")
-#'   result_get(keywords, "edges")
+#'   get_results(keywords, "edges")
 #'   networks(papers, network = "authors", by = "keywords")
 #'   networks(papers, network = "authors", window = 3)
 #' }
@@ -658,7 +658,7 @@ networks <- function(data,
     # What cograph measures: the network as a whole, and each node.
     made$meta$properties <- cograph::network_summary(made)
     if (!is.null(measures)) {
-      # The centralities of cograph, as columns of the node table: as.data.frame(x, what = "nodes") holds them.
+      # The centralities of cograph, as columns of the node table: as.data.frame(x, table = "nodes") holds them.
       measured <- cograph::centrality(made, measures = measures)
       nodes <- cograph::get_nodes(made)
       nodes[setdiff(names(measured), "node")] <- measured[match(nodes$label, measured$node), setdiff(names(measured), "node"),
@@ -768,7 +768,7 @@ networks <- function(data,
   table
 }
 
-# The tables of a network, by name, each a data frame: result_get(x, "measures") and the others.
+# The tables of a network, by name, each a data frame: get_results(x, "measures") and the others.
 .an_tables <- function(x) {
   about <- cograph::get_meta(x)
   measured <- .an_nodes(x)
@@ -788,7 +788,7 @@ networks <- function(data,
 #' `print()` on a network built by [networks()] writes its title
 #' (the nodes, the link and their numbers), each decision that built it, in
 #' words, and the `n` nodes ranked first by the first centrality computed.
-#' The tables themselves, each a data frame, are given by [result_get()]:
+#' The tables themselves, each a data frame, are given by [get_results()]:
 #' `"measures"`, `"nodes"`, `"edges"`, `"properties"` and `"construction"`.
 #'
 #' @param x A network built by [networks()].
@@ -798,7 +798,7 @@ networks <- function(data,
 #' @return `x`, invisibly, unchanged. Called for what it writes to the
 #'   console.
 #'
-#' @seealso [networks()], [result_get()], [figure_network()]
+#' @seealso [networks()], [get_results()], [figure_network()]
 #' @examples
 #' papers <- data.frame(
 #'   AU = c("SAQR M;LOPEZ-PERNAS S", "SAQR M;TEDRE M", "LOPEZ-PERNAS S;TEDRE M;SAQR M"),
@@ -807,10 +807,11 @@ networks <- function(data,
 #' if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("cograph", quietly = TRUE)) {
 #'   authors <- networks(papers, network = "authors")
 #'   print(authors, n = 2)
-#'   result_get(authors, "measures")
+#'   get_results(authors, "measures")
 #' }
 #' @export
 print.scientometrics_network <- function(x, n = 10, ...) {
+  .love()
   about <- cograph::get_meta(x)
   cat(about$title, "\n", sep = "")
   built <- about$construction
@@ -818,6 +819,6 @@ print.scientometrics_network <- function(x, n = 10, ...) {
   nodes <- utils::head(.an_nodes(x), n)
   cat(sprintf("\nThe %d nodes with most links:\n", nrow(nodes)))
   print(nodes, row.names = FALSE, digits = 3)
-  cat("\nTables: result_get(x, \"measures\"), \"nodes\", \"edges\", \"properties\", \"construction\"\n")
+  cat("\nTables: get_results(x, \"measures\"), \"nodes\", \"edges\", \"properties\", \"construction\"\n")
   invisible(x)
 }

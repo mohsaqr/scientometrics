@@ -21,3 +21,6 @@
 ^audit\.zip$
 ^\.ci$
 ^vignettes$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$

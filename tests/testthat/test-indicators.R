@@ -126,20 +126,20 @@ test_that("citation_normalised() divides by the mean of the year, by hand", {
 })
 
 test_that("citation_normalised() gives the mean ratio of authors, sources and countries, by hand", {
-  authors <- citation_normalised(cited_papers, what = "authors", order_by = "mean")$normalized_citations
+  authors <- citation_normalised(cited_papers, by = "authors", order_by = "mean")$normalized_citations
   # CHO M: 1.5. KIM J: (1.5 + 0.5) / 2 = 1, citations 30 + 4. LEE A: (1.5 + 0.5) / 2 = 1, citations 30 + 10.
   expect_identical(authors$name, c("CHO M", "KIM J", "LEE A"))
   expect_equal(authors$mean_ncs_within_data, c(1.5, 1, 1))
   expect_equal(authors$citations, c(12, 34, 40))
   expect_equal(authors$mean_citations, c(12, 17, 20))
-  sources <- citation_normalised(cited_papers, what = "sources")$normalized_citations
+  sources <- citation_normalised(cited_papers, by = "sources")$normalized_citations
   expect_equal(sources$mean_ncs_within_data, c(1, 1))
   # FINLAND twice on one paper is that paper once: papers 1 (1.5) and 3 (0.5).
-  countries <- citation_normalised(cited_papers, what = "countries")$normalized_citations
+  countries <- citation_normalised(cited_papers, by = "countries")$normalized_citations
   expect_equal(countries$papers[countries$name == "FINLAND"], 2)
   expect_equal(countries$mean_ncs_within_data[countries$name == "FINLAND"], 1)
   expect_equal(countries$mean_ncs_within_data[countries$name == "SPAIN"], 1)
-  expect_message(few <- citation_normalised(cited_papers, what = "authors", min_papers = 2), "1 of 3 authors")
+  expect_message(few <- citation_normalised(cited_papers, by = "authors", min_papers = 2), "1 of 3 authors")
   expect_identical(few$normalized_citations$name, c("KIM J", "LEE A"))
 })
 
@@ -163,7 +163,7 @@ test_that("citation_normalised() says what it leaves out", {
   expect_message(scored <- citation_normalised(uncited, n = Inf), "no paper of 2020 is cited")
   expect_true(all(is.na(scored$normalized_citations$ncs_within_data[scored$normalized_citations$year == 2020])))
   no_source <- within(cited_papers, SO <- c("J A", NA, "J A", "J B"))
-  expect_message(citation_normalised(no_source, what = "sources"), "1 papers without an entry of sources")
+  expect_message(citation_normalised(no_source, by = "sources"), "1 papers without an entry of sources")
 })
 
 test_that("citation_normalised() refuses bad arguments by class", {
@@ -189,7 +189,7 @@ test_that("citation_normalised() equals bibliometrix::normalizeCitationScore() o
   expect_equal(ours$paper, theirs$documents)
   # Authors: in this data no name is part of another, so bibliometrix's regexpr() finds the same papers.
   theirs <- bibliometrix::normalizeCitationScore(dated, field = "authors", impact.measure = "global")
-  ours <- citation_normalised(dated, what = "authors", n = Inf)$normalized_citations
+  ours <- citation_normalised(dated, by = "authors", n = Inf)$normalized_citations
   both <- merge(theirs, ours, by.x = "authors", by.y = "name")
   expect_equal(nrow(both), nrow(theirs))
   expect_equal(both$papers, both$NP)
@@ -199,7 +199,7 @@ test_that("citation_normalised() equals bibliometrix::normalizeCitationScore() o
   theirs <- bibliometrix::normalizeCitationScore(dated, field = "sources", impact.measure = "global")
   theirs <- theirs[!is.na(theirs$sources), ]
   theirs$sources <- gsub(",", "", theirs$sources, fixed = TRUE)
-  ours <- suppressMessages(citation_normalised(dated, what = "sources", n = Inf))$normalized_citations
+  ours <- suppressMessages(citation_normalised(dated, by = "sources", n = Inf))$normalized_citations
   both <- merge(theirs, ours, by.x = "sources", by.y = "name")
   expect_equal(nrow(both), nrow(theirs))
   expect_equal(both$papers, both$NP)
@@ -209,7 +209,7 @@ test_that("citation_normalised() equals bibliometrix::normalizeCitationScore() o
 test_that("citation_normalised() reads an author's papers exactly, where bibliometrix matches part of a name", {
   skip_if_not_installed("bibliometrix")
   overlap <- data.frame(SR = c("a", "b", "c"), AU = c("LI J", "LI JX", "LI J;KIM A"), PY = 2020, TC = c(10, 2, 0))
-  ours <- citation_normalised(overlap, what = "authors")$normalized_citations
+  ours <- citation_normalised(overlap, by = "authors")$normalized_citations
   theirs <- bibliometrix::normalizeCitationScore(overlap, field = "authors", impact.measure = "global")
   # LI J writes papers a and c; bibliometrix's regexpr("LI J") also takes LI JX's paper b.
   expect_equal(ours$papers[ours$name == "LI J"], 2)
@@ -217,7 +217,7 @@ test_that("citation_normalised() reads an author's papers exactly, where bibliom
 })
 
 test_that("citation_normalised() draws its figure", {
-  figure <- plot(citation_normalised(cited_papers, what = "authors"))
+  figure <- plot(citation_normalised(cited_papers, by = "authors"))
   expect_s3_class(figure, "ggplot")
   expect_no_error(ggplot2::ggplot_build(figure))
 })
@@ -274,7 +274,7 @@ test_that("network_measures() uses the weights only when asked: as strengths, an
 test_that("network_measures() invariants: PageRank adds to 1, communities cover every node", {
   skip_if_not_installed("igraph")
   skip_if_not_installed("bibnets")
-  measured <- suppressMessages(network_measures(reference_papers(), what = "authors"))
+  measured <- suppressMessages(network_measures(reference_papers(), network = "authors"))
   expect_equal(sum(measured$nodes$pagerank), 1)
   expect_equal(sum(measured$communities$nodes), nrow(measured$nodes))
   expect_equal(sum(measured$degree_distribution$proportion), 1)
@@ -368,7 +368,7 @@ test_that("network_measures() equals bibliometrix::networkStat() on the same igr
     matrix_of <- bibliometrix::biblioNetwork(papers, analysis = spec[1L], network = spec[2L], sep = ";")
     theirs <- suppressWarnings(bibliometrix::networkStat(matrix_of, stat = "all", type = "all"))
     # Each package's own network from the same papers.
-    compare(theirs, suppressMessages(network_measures(papers, what = spec[3L])))
+    compare(theirs, suppressMessages(network_measures(papers, network = spec[3L])))
     # bibliometrix's own graph given to network_measures(): the same igraph object.
     links <- igraph::as_data_frame(theirs$graph, what = "edges")
     edges <- structure(data.frame(from = links$from, to = links$to, weight = 1, count = 1),
@@ -482,7 +482,7 @@ test_that("field_lifecycle() draws its figure", {
 
 test_that("citation_normalised() adds impact up, and shares a paper among its authors when asked", {
   # Means of the years: 2020 (30 + 10) / 2 = 20; 2021 (4 + 12) / 2 = 8. Ratios of the four papers: 1.5, 0.5, 0.5, 1.5.
-  full <- citation_normalised(cited_papers, what = "authors", counting = "full")$normalized_citations
+  full <- citation_normalised(cited_papers, by = "authors", counting = "full")$normalized_citations
   # By the total, the two authors of two papers come before the author of one, whose mean is the highest.
   expect_identical(full$name, c("KIM J", "LEE A", "CHO M"))
   expect_equal(full$total_ncs_within_data, c(1.5 + 0.5, 1.5 + 0.5, 1.5))
@@ -490,7 +490,7 @@ test_that("citation_normalised() adds impact up, and shares a paper among its au
   expect_equal(full$credit, full$papers)
   expect_equal(full$credited_citations, full$citations)
   # Equal shares: KIM J has half of paper 1 and all of paper 3; LEE A the other half of paper 1 and all of paper 2.
-  half <- citation_normalised(cited_papers, what = "authors", counting = "fractional")$normalized_citations
+  half <- citation_normalised(cited_papers, by = "authors", counting = "fractional")$normalized_citations
   kim <- subset(half, name == "KIM J")
   expect_equal(c(kim$credit, kim$credited_citations, kim$total_ncs_within_data), c(1.5, 30 / 2 + 4, 1.5 / 2 + 0.5))
   lee <- subset(half, name == "LEE A")
@@ -498,19 +498,19 @@ test_that("citation_normalised() adds impact up, and shares a paper among its au
   # Shared, every paper is given away once: the credits add to the papers, the credited citations to the citations.
   expect_equal(sum(half$credit), nrow(cited_papers))
   expect_equal(sum(half$credited_citations), sum(cited_papers$TC))
-  expect_equal(sum(citation_normalised(cited_papers, what = "authors", counting = "harmonic")[[1]]$credited_citations),
+  expect_equal(sum(citation_normalised(cited_papers, by = "authors", counting = "harmonic")[[1]]$credited_citations),
                sum(cited_papers$TC))
   # The means do not move with the counting.
   expect_equal(half$mean_ncs_within_data[match(full$name, half$name)], full$mean_ncs_within_data)
   # Sources and countries have no byline to share by.
-  expect_error(citation_normalised(cited_papers, what = "sources", counting = "fractional"), class = "scientometrics_bad_input")
-  expect_error(citation_normalised(cited_papers, what = "authors", order_by = "median"))
+  expect_error(citation_normalised(cited_papers, by = "sources", counting = "fractional"), class = "scientometrics_bad_input")
+  expect_error(citation_normalised(cited_papers, by = "authors", order_by = "median"))
 })
 
 test_that("citation_normalised() sets the counting asked for beside full and fractional counting", {
   # Three authors on one paper cited 30 in a year whose mean is 20 (ratio 1.5), and a paper of one author (ratio 0.5).
   three <- data.frame(SR = c("A, 2020", "B, 2020"), AU = c("KIM J;LEE A;CHO M", "LEE A"), PY = 2020, TC = c(30, 10))
-  scored <- citation_normalised(three, what = "authors")
+  scored <- citation_normalised(three, by = "authors")
   expect_named(scored, c("normalized_citations", "years", "credit", "credited_citations"))
   by <- scored$normalized_citations
   # By default the first-last-author-emphasis, normalised: 1, 1/3 and 1/2 of the paper, over their sum 11/6.
@@ -527,7 +527,7 @@ test_that("citation_normalised() sets the counting asked for beside full and fra
   expect_equal(c(of("LEE A")$first_author, of("LEE A")$last_author), c(1, 0))
   # Every other counting, asked for by name: the share of KIM J, first of three, and of CHO M, last of three.
   share_of <- \(counting, name, ...) {
-    table <- citation_normalised(three, what = "authors", counting = counting, ...)$normalized_citations
+    table <- citation_normalised(three, by = "authors", counting = counting, ...)$normalized_citations
     table[[paste0("ncs_", counting)]][table$name == name] / 1.5
   }
   others <- c("harmonic_parabolic", "harmonic", "first", "last")
@@ -544,12 +544,12 @@ test_that("citation_normalised() sets the counting asked for beside full and fra
   expect_equal(sum(scored$credit$full), 4)
   expect_identical(scored$credit$name, by$name)
   # Sources and countries have no byline: no shares, and no counting to ask for.
-  expect_false("ncs_full" %in% names(citation_normalised(transform(three, SO = "J"), what = "sources")[[1]]))
-  expect_error(citation_normalised(three, what = "authors", counting = "position_weighted"), class = "scientometrics_bad_input")
-  expect_error(citation_normalised(three, what = "authors", counting = "flae"), class = "scientometrics_bad_input")
-  expect_error(citation_normalised(three, what = "authors", counting = "position_weighted", position_weights = c(1, -1)),
+  expect_false("ncs_full" %in% names(citation_normalised(transform(three, SO = "J"), by = "sources")[[1]]))
+  expect_error(citation_normalised(three, by = "authors", counting = "position_weighted"), class = "scientometrics_bad_input")
+  expect_error(citation_normalised(three, by = "authors", counting = "flae"), class = "scientometrics_bad_input")
+  expect_error(citation_normalised(three, by = "authors", counting = "position_weighted", position_weights = c(1, -1)),
                class = "scientometrics_bad_input")
-  expect_error(citation_normalised(transform(three, SO = "J"), what = "sources", position_weights = 1),
+  expect_error(citation_normalised(transform(three, SO = "J"), by = "sources", position_weights = 1),
                class = "scientometrics_bad_input")
 })
 
@@ -557,8 +557,8 @@ test_that("citation_normalised() sets the counting asked for beside full and fra
 
 test_that(".trend_topics() reads tidy column names as bibliometrix tags", {
   tidy <- data.frame(keywords = topic_papers$DE, year = topic_papers$PY)
-  expect_equal(result_get(suppressMessages(.trend_topics(tidy)), "terms"),
-               result_get(suppressMessages(.trend_topics(topic_papers)), "terms"))
+  expect_equal(get_results(suppressMessages(.trend_topics(tidy)), "terms"),
+               get_results(suppressMessages(.trend_topics(topic_papers)), "terms"))
 })
 
 test_that(".trend_topics() refuses a median_years with a missing year by class", {
@@ -572,8 +572,8 @@ test_that(".trend_topics(): every paper written twice doubles each frequency and
   # Each copy has its own SR, so the copies are not read as repeated records.
   doubled <- data.frame(DE = rep(topic_papers$DE, 2), PY = rep(topic_papers$PY, 2),
                         SR = paste0("P", seq_len(2 * nrow(topic_papers))))
-  once <- result_get(suppressMessages(.trend_topics(topic_papers)), "terms")
-  twice <- result_get(suppressMessages(.trend_topics(doubled)), "terms")
+  once <- get_results(suppressMessages(.trend_topics(topic_papers)), "terms")
+  twice <- get_results(suppressMessages(.trend_topics(doubled)), "terms")
   twice <- twice[match(once$term, twice$term), ]
   expect_equal(twice$frequency, 2 * once$frequency)
   expect_equal(twice$year_median, once$year_median)
@@ -583,7 +583,7 @@ test_that("citation_normalised(): first-last-author-emphasis credit and the tota
   papers <- data.frame(SR = c("KIM J, 2020, J A", "LEE A, 2020, J B", "KIM J, 2021, J A", "CHO M, 2021, J B"),
                        AU = c("KIM J;LEE A", "LEE A", "KIM J", "CHO M"), PY = c(2020, 2020, 2021, 2021),
                        TC = c(30, 10, 4, 12))
-  authors <- result_get(citation_normalised(papers, what = "authors"), "normalized_citations")
+  authors <- get_results(citation_normalised(papers, by = "authors"), "normalized_citations")
   # Paper 1 (ratio 30 / 20 = 1.5) has two authors: weights 1 and 1/2, made to add to 1: 2/3 and 1/3.
   # KIM J: 2/3 of paper 1 and all of paper 3 (4 / 8 = 0.5). LEE A: 1/3 of paper 1 and all of paper 2 (0.5).
   # CHO M: paper 4 (12 / 8 = 1.5). By total, KIM J (1.5, 2 papers) before CHO M (1.5, 1 paper).
@@ -593,36 +593,36 @@ test_that("citation_normalised(): first-last-author-emphasis credit and the tota
   expect_equal(authors$credited_citations, c(2 / 3 * 30 + 4, 12, 1 / 3 * 30 + 10))
   expect_equal(authors$ncs_fractional, c(0.5 * 1.5 + 0.5, 1.5, 0.5 * 1.5 + 0.5))
   expect_equal(authors$ncs_full, c(2, 1.5, 2))
-  credit <- result_get(citation_normalised(papers, what = "authors"), "credit")
+  credit <- get_results(citation_normalised(papers, by = "authors"), "credit")
   expect_identical(names(credit), c("name", "flae_normalized", "full", "fractional"))
   expect_equal(credit$full, c(2, 1, 2))
 })
 
 test_that("citation_normalised() refuses an author counting for sources by class", {
   papers <- data.frame(SR = c("A", "B"), SO = c("J A", "J B"), PY = 2020, TC = c(1, 3))
-  expect_error(citation_normalised(papers, what = "sources", counting = "fractional"),
+  expect_error(citation_normalised(papers, by = "sources", counting = "fractional"),
                class = "scientometrics_bad_input")
-  expect_error(suppressMessages(citation_normalised(papers, what = "sources", min_papers = 5)),
+  expect_error(suppressMessages(citation_normalised(papers, by = "sources", min_papers = 5)),
                class = "scientometrics_bad_input")
 })
 
 test_that("citation_normalised(): the full credit of every author adds up to the papers times their authors", {
   papers <- data.frame(SR = c("P1", "P2", "P3", "P4"), AU = c("KIM J;LEE A;PARK S", "LEE A", "KIM J;CHO M", "CHO M"),
                        PY = c(2020, 2020, 2021, 2021), TC = c(30, 10, 4, 12))
-  authors <- result_get(citation_normalised(papers, what = "authors"), "normalized_citations")
+  authors <- get_results(citation_normalised(papers, by = "authors"), "normalized_citations")
   # A paper is given away once under every sharing but the full one, which gives it to each of its authors.
   expect_equal(sum(authors$credit), 4)
   expect_equal(sum(authors$ncs_fractional), sum(c(1.5, 0.5, 0.5, 1.5)))
   expect_equal(sum(authors$ncs_full), 3 * 1.5 + 0.5 + 2 * 0.5 + 1.5)
   # The order of the rows changes nothing.
-  again <- result_get(citation_normalised(papers[4:1, ], what = "authors"), "normalized_citations")
+  again <- get_results(citation_normalised(papers[4:1, ], by = "authors"), "normalized_citations")
   expect_equal(again, authors)
 })
 
 test_that("network_measures() gives closeness and PageRank of the small network, by hand", {
   skip_if_not_installed("igraph")
   skip_if_not_installed("bibnets")
-  nodes <- result_get(network_measures(small_network()), "nodes")
+  nodes <- get_results(network_measures(small_network()), "nodes")
   # Closeness (n - 1) / sum of distances: C 3 / 3, A and B 3 / (1 + 1 + 2), D 3 / (1 + 2 + 2).
   expect_identical(nodes$node, c("C", "A", "B", "D"))
   expect_equal(nodes$closeness, c(1, 0.75, 0.75, 0.6))
@@ -649,15 +649,15 @@ test_that("network_measures() does not depend on the order or the direction of t
                         class = c("bibnets_network", "data.frame"))
   forward <- network_measures(small_network())
   backward <- network_measures(reversed)
-  expect_equal(result_get(backward, "network_measures"), result_get(forward, "network_measures"))
-  expect_equal(result_get(backward, "nodes"), result_get(forward, "nodes"))
-  expect_equal(result_get(backward, "degree_distribution"), result_get(forward, "degree_distribution"))
+  expect_equal(get_results(backward, "network_measures"), get_results(forward, "network_measures"))
+  expect_equal(get_results(backward, "nodes"), get_results(forward, "nodes"))
+  expect_equal(get_results(backward, "degree_distribution"), get_results(forward, "degree_distribution"))
 })
 
 test_that("field_lifecycle(): the derived parameters follow from K, the peak and delta_t", {
   per_year <- c(1, 2, 4, 7, 12, 19, 27, 34, 38, 37, 32, 25, 17, 11, 7, 4)
   cycle <- field_lifecycle(data.frame(year = rep(2005:2020, times = per_year)))
-  table <- result_get(cycle, "life_cycle")
+  table <- get_results(cycle, "life_cycle")
   estimate <- stats::setNames(table$estimate, table$parameter)
   k <- estimate[["K"]]
   peak <- estimate[["peak_year"]]
@@ -667,9 +667,9 @@ test_that("field_lifecycle(): the derived parameters follow from K, the peak and
   expect_equal(estimate[["year_99_percent"]], peak + log(99) * delta / log(81))
   # On the log scale, the interval of K is symmetric: estimate^2 = low * high.
   expect_equal(table$conf_low[1L] * table$conf_high[1L], k^2)
-  fit <- result_get(cycle, "fit")
+  fit <- get_results(cycle, "fit")
   expect_equal(fit$value[fit$measure == "years"], 16)
-  fitted <- result_get(cycle, "fitted")
+  fitted <- get_results(cycle, "fitted")
   expect_equal(fitted$cumulative, cumsum(per_year))
   # The sum of squares behind rmse, by hand from the table.
   expect_equal(fit$value[fit$measure == "rmse"], sqrt(mean((fitted$papers - fitted$fitted)^2)))
@@ -688,6 +688,6 @@ test_that("field_lifecycle() does not depend on the order of the papers", {
   papers <- data.frame(PY = rep(2005:2020, times = per_year))
   forward <- field_lifecycle(papers)
   backward <- field_lifecycle(papers[rev(seq_len(nrow(papers))), , drop = FALSE])
-  expect_equal(result_get(backward, "life_cycle"), result_get(forward, "life_cycle"))
-  expect_equal(result_get(backward, "fitted"), result_get(forward, "fitted"))
+  expect_equal(get_results(backward, "life_cycle"), get_results(forward, "life_cycle"))
+  expect_equal(get_results(backward, "fitted"), get_results(forward, "fitted"))
 })

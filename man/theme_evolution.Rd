@@ -7,7 +7,7 @@
 theme_evolution(
   data,
   years,
-  what = c("keywords", "keywords_plus"),
+  plus = FALSE,
   column = NULL,
   min_freq = 2,
   per_thousand = TRUE,
@@ -47,8 +47,9 @@ one paper share a cell, separated by \code{sep}.}
 \item{years}{The years that cut the periods: one or more, increasing,
 each from the first year of the papers to the year before the last.}
 
-\item{what}{The terms: \code{"keywords"} (default, the authors' keywords, \code{DE})
-or \code{"keywords_plus"} (\code{ID}, bibliometrix's default).}
+\item{plus}{\code{TRUE} reads the Keywords Plus of the database (\code{ID},
+bibliometrix's default) in place of the authors' keywords (\code{DE}). Default
+\code{FALSE}.}
 
 \item{column}{The column that holds the terms, in place of the field's own:
 for instance a column written by \code{\link[=keyword_extract]{keyword_extract()}}. Default \code{NULL}.}
@@ -123,7 +124,7 @@ installed)? Default \code{TRUE}.}
 out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
 
-\item{remove}{Values left out of the entries described (needs \code{what}): the
+\item{remove}{Values left out of the entries described: the
 search terms of the study or words too general to say anything. A
 character vector, or a data frame or file whose first column holds them.
 Only a whole value is left out, never part of one; capitals and spacing
@@ -134,24 +135,24 @@ left out. Default \code{NULL}: nothing.}
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
 }
 \value{
-A \code{scientometrics_result}. \code{\link[=result_get]{result_get()}} gives its tables by
+A \code{scientometrics_result}. \code{\link[=get_results]{get_results()}} gives its tables by
 name, each a data frame:
 \itemize{
-\item \code{result_get(x, "evolution")} (also \code{as.data.frame(x)}): one row per
+\item \code{get_results(x, "evolution")} (also \code{as.data.frame(x)}): one row per
 link between a theme of a period and a theme of the next:
 \code{period_from}, \code{from} (the theme's \code{cluster} in that period),
 \code{period_to}, \code{to}, \code{from_name}, \code{to_name}, \code{shared} (words in common),
 \code{words} (them, joined by \code{"; "}), \code{occurrences} (the sum of the
 smaller papers of each shared word), \code{inclusion}, \code{inc_weighted},
 \code{stability}, \code{pagerank_index} and \code{lineage_strength}.
-\item \code{result_get(x, "periods")}: one row per period: \code{period}, \code{first},
+\item \code{get_results(x, "periods")}: one row per period: \code{period}, \code{first},
 \code{last} (years), \code{papers}, \code{keywords} (all the distinct keywords of the
 period), \code{themes}, and the themes of each kind: \code{motor}, \code{niche},
 \code{emerging_or_declining} and \code{basic}.
-\item \code{result_get(x, "themes")}, \code{"words"}, \code{"papers"} and \code{"stability"}:
+\item \code{get_results(x, "themes")}, \code{"words"}, \code{"papers"} and \code{"stability"}:
 the tables of \code{\link[=theme_map]{theme_map()}} for every period, stacked, with a first
 column \code{period}.
-\item \code{result_get(x, "overlap")}: one row per pair of consecutive periods:
+\item \code{get_results(x, "overlap")}: one row per pair of consecutive periods:
 \code{period_from}, \code{period_to}, \code{keywords_from}, \code{keywords_to}, \code{shared}
 (keywords of both), \code{discontinued} (of the first only), \code{new} (of the
 second only), \code{stability} and \code{percent_new} (of the keywords of the
@@ -228,8 +229,8 @@ papers <- data.frame(
 if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", quietly = TRUE)) {
   evolution <- theme_evolution(papers, years = 2020, min_freq = 1, per_thousand = FALSE)
   evolution
-  result_get(evolution, "periods")
-  result_get(evolution, "overlap")
+  get_results(evolution, "periods")
+  get_results(evolution, "overlap")
   plot(evolution)
 }
 }

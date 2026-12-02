@@ -21,7 +21,7 @@ console.
 \code{print()} on a network built by \code{\link[=networks]{networks()}} writes its title
 (the nodes, the link and their numbers), each decision that built it, in
 words, and the \code{n} nodes ranked first by the first centrality computed.
-The tables themselves, each a data frame, are given by \code{\link[=result_get]{result_get()}}:
+The tables themselves, each a data frame, are given by \code{\link[=get_results]{get_results()}}:
 \code{"measures"}, \code{"nodes"}, \code{"edges"}, \code{"properties"} and \code{"construction"}.
 }
 \examples{
@@ -32,9 +32,9 @@ papers <- data.frame(
 if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("cograph", quietly = TRUE)) {
   authors <- networks(papers, network = "authors")
   print(authors, n = 2)
-  result_get(authors, "measures")
+  get_results(authors, "measures")
 }
 }
 \seealso{
-\code{\link[=networks]{networks()}}, \code{\link[=result_get]{result_get()}}, \code{\link[=figure_network]{figure_network()}}
+\code{\link[=networks]{networks()}}, \code{\link[=get_results]{get_results()}}, \code{\link[=figure_network]{figure_network()}}
 }

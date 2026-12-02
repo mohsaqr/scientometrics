@@ -10,7 +10,7 @@
 \usage{
 data_descriptives(
   data,
-  what = NULL,
+  fields = NULL,
   n = 20,
   min_papers = c(1, 2, 5, 10, 20, 50, 100),
   top = c(0.01, 0.05, 0.1),
@@ -24,13 +24,13 @@ data_descriptives(
   plot = FALSE
 )
 
-\method{as.data.frame}{scientometrics_analysis}(x, row.names = NULL, optional = FALSE, ..., what = "describe")
+\method{as.data.frame}{scientometrics_analysis}(x, row.names = NULL, optional = FALSE, ..., table = "describe")
 
-\method{summary}{scientometrics_analysis}(object, what = NULL, ...)
+\method{summary}{scientometrics_analysis}(object, analysis = NULL, ...)
 
 \method{print}{scientometrics_analysis}(x, detailed = FALSE, ...)
 
-\method{plot}{scientometrics_analysis}(x, what = NULL, detailed = FALSE, ...)
+\method{plot}{scientometrics_analysis}(x, table = NULL, detailed = FALSE, ...)
 }
 \arguments{
 \item{data}{A bibliography, one row per paper: a data frame with the tidy
@@ -38,14 +38,8 @@ columns of \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}
 a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
 one paper share a cell, separated by \code{sep}.}
 
-\item{what}{For \code{data_descriptives()}, the fields to describe, among those of
-\code{\link[=keyword_descriptives]{keyword_descriptives()}}. Default \code{NULL}: every field whose column \code{data} has.
-For \code{as.data.frame()}, the name of one table, as \code{summary(x)} lists it
-in its column \code{table} (\code{"frequencies_authors"}, \code{"lotka"}); default
-\code{"describe"}. For \code{summary()}, one part of the analysis (\code{"corpus"},
-\code{"citations"} or a field such as \code{"authors"}), which may be written
-without quotes; default \code{NULL}, the list of all tables. For \code{plot()},
-the name of one table to draw; default \code{NULL}, a figure for each part.}
+\item{fields}{The fields to describe, such as \code{c("authors", "sources")}.
+Default \code{NULL}: every field whose column \code{data} has.}
 
 \item{n}{Rows in each ranking. Default 20.}
 
@@ -97,6 +91,14 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 \item{...}{For \code{print()} and \code{plot()}, passed to the print or plot method
 of each table; otherwise unused.}
 
+\item{table}{For \code{as.data.frame()} and \code{plot()}, the name of one table, as
+\code{summary(x)} lists it in its column \code{table} (\code{"frequencies_authors"},
+\code{"lotka"}). For \code{as.data.frame()} the default is \code{"describe"}.}
+
+\item{analysis}{For \code{summary()}, one part of the analysis (\code{"corpus"},
+\code{"citations"} or a field such as \code{"authors"}), which may be written
+without quotes; default \code{NULL}, the list of all tables.}
+
 \item{detailed}{For \code{print()} and \code{plot()}: \code{TRUE} prints every table, or
 draws every figure. Default \code{FALSE}: one for each part. In print, the
 first table of each part (the corpus, the most cited papers, each field
@@ -109,22 +111,22 @@ first table of each field.}
 the \code{scientometrics_result} its own verb returns, and the verb takes it
 back from the analysis without computing it again:
 \code{keyword_descriptives(x)}, \code{keyword_trends(x)}, \code{field_growth(x)}.
-\code{result_get(x)} gives every table as one named list of data frames,
-and \code{result_get(x, "lotka_fit")} one of them.
+\code{get_results(x)} gives every table as one named list of data frames,
+and \code{get_results(x, "lotka_fit")} one of them.
 
 \code{summary(x)} returns a data frame with one row per table: \code{part},
 \code{table} (its name), \code{result} (its kind), \code{what}, \code{rows} and \code{title}.
 \code{summary(x, "authors")} returns the tables of that part, a
-\code{scientometrics_tables}. \code{as.data.frame(x, what = )} returns the main
+\code{scientometrics_tables}. \code{as.data.frame(x, table = )} returns the main
 data frame of one table. \code{print(x)} returns \code{x}, invisibly. \code{plot(x)}
 draws the figures and returns them, invisibly, as a named list of
 \code{ggplot} objects; a message names the tables that have no figure.
-\code{plot(x, what = )} returns the \code{ggplot} of one table.
+\code{plot(x, table = )} returns the \code{ggplot} of one table.
 
-Raises \code{scientometrics_bad_input} when \code{data} is not a data frame, \code{what}
+Raises \code{scientometrics_bad_input} when \code{data} is not a data frame, \code{fields}
 is not a field, \code{n}, \code{cores} or \code{current_year} is not a whole number,
 \code{min_papers}, \code{top}, \code{references} or \code{every} is not valid, or, for the
-methods, \code{what} names no table or part of \code{x} or \code{detailed} is not
+methods, \code{table} or \code{analysis} names no table or part of \code{x} or \code{detailed} is not
 \code{TRUE} or \code{FALSE}. Raises \code{scientometrics_parallel_failed} when a
 process fails or returns nothing. Warns \code{scientometrics_serial} when
 \code{cores} is above 1 on Windows.
@@ -158,7 +160,7 @@ papers <- data.frame(
 report <- data_descriptives(papers, current_year = 2026)
 report
 summary(report)
-as.data.frame(report, what = "lotka")
+as.data.frame(report, table = "lotka")
 summary(report, "authors")
 keyword_descriptives(report)
 keyword_descriptives(report, n = 10)

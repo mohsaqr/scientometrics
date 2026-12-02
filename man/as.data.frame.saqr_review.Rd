@@ -8,7 +8,7 @@
   x,
   row.names = NULL,
   optional = FALSE,
-  what = c("decisions", "replace"),
+  table = c("decisions", "replace"),
   ...
 )
 }
@@ -17,20 +17,20 @@
 
 \item{row.names, optional}{Not used; present for the generic.}
 
-\item{what}{\code{"decisions"} (the default) or \code{"replace"}.}
+\item{table}{\code{"decisions"} (the default) or \code{"replace"}.}
 
 \item{...}{Not used.}
 }
 \value{
-A \code{data.frame}. With \code{what = "decisions"}, one row per pair, in the
+A \code{data.frame}. With \code{table = "decisions"}, one row per pair, in the
 order of \code{pair}: \code{pair}, \code{keyword}, \code{variant}, \code{decision} (the AI's),
 \code{decision_2} (the person's, \code{NA} where none), \code{final} (\code{decision_2}
 where given, else \code{decision}), \code{name}, \code{ai_verdict} (\code{NA} when the AI's
 answers are not at hand) and \code{blind} (\code{TRUE} for a blind pair). With
-\code{what = "replace"}, one row per keyword of an accepted pair that is not
+\code{table = "replace"}, one row per keyword of an accepted pair that is not
 already its \code{name}: \code{OLD} (the keyword) and \code{NEW} (the name), the table
 \code{\link[=keyword_clean]{keyword_clean()}} applies through \code{replace}. Raises an error from
-\code{\link[=match.arg]{match.arg()}} for another \code{what}.
+\code{\link[=match.arg]{match.arg()}} for another \code{table}.
 }
 \description{
 \code{as.data.frame()} on a \code{\link[=review_read]{review_read()}} result gives the decisions on the
@@ -51,7 +51,7 @@ answered <- transform(pairs, decision_2 = c("accept", "reject", "accept"))
 utils::write.csv(answered, sheet, row.names = FALSE, na = "")
 report <- review_read(sheet)
 as.data.frame(report)
-as.data.frame(report, what = "replace")
+as.data.frame(report, table = "replace")
 }
 \seealso{
 \code{\link[=review_read]{review_read()}}

@@ -38,17 +38,17 @@
 #'
 #' @param x A [review_suggest()] or [review_ai()] result.
 #' @param row.names,optional Not used; present for the generic.
-#' @param what `"pairs"` (the default) or `"evidence"`.
+#' @param table `"pairs"` (the default) or `"evidence"`.
 #' @param ... Not used.
 #' @return A `data.frame` with one row per pair, in the order of the result.
-#'   With `what = "pairs"`: `pair` (its number), `keyword` (the suggested
+#'   With `table = "pairs"`: `pair` (its number), `keyword` (the suggested
 #'   name), `variant`, `decision` (`accept`, `reject` or `check`),
 #'   `found_by`, `keyword_papers`, `variant_papers`, `cosine`, `ai_verdict`,
-#'   `ai_name`, `ai_confidence` and `ai_reason`. With `what = "evidence"`:
+#'   `ai_name`, `ai_confidence` and `ai_reason`. With `table = "evidence"`:
 #'   `pair`, `column`, `together`, `shared_keywords`, `similarity`,
 #'   `example_keyword`, `example_variant` and `ai_model`. [review_suggest()]
 #'   says what each column holds. Raises an error from [match.arg()] for
-#'   another `what`.
+#'   another `table`.
 #' @examples
 #' papers <- data_tidy(data.frame(
 #'   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
@@ -58,13 +58,13 @@
 #' ))
 #' merges <- review_suggest(papers, meaning = FALSE)
 #' as.data.frame(merges)
-#' as.data.frame(merges, what = "evidence")
+#' as.data.frame(merges, table = "evidence")
 #' @seealso [review_suggest()], [review_ai()]
 #' @export
 as.data.frame.saqr_proposals <- function(x, row.names = NULL, optional = FALSE,
-                                         what = c("pairs", "evidence"), ...) {
-  what <- match.arg(what)
-  columns <- switch(what,
+                                         table = c("pairs", "evidence"), ...) {
+  table <- match.arg(table)
+  columns <- switch(table,
     pairs = c("pair", "keyword", "variant", "decision", "found_by", "keyword_papers", "variant_papers",
               "cosine", "ai_verdict", "ai_name", "ai_confidence", "ai_reason"),
     evidence = c("pair", "column", "together", "shared_keywords", "similarity",
@@ -532,7 +532,7 @@ review_write.saqr_proposals <- function(x, file) {
 #'
 #' @return A `saqr_review` object. Print it for the report. `summary()` gives
 #'   the counts as a data frame ([summary.saqr_review()]); `as.data.frame()`
-#'   gives the decisions, one row per pair, or, with `what = "replace"`, the
+#'   gives the decisions, one row per pair, or, with `table = "replace"`, the
 #'   table of replacements that [keyword_clean()] applies
 #'   ([as.data.frame.saqr_review()]).
 #'
@@ -565,7 +565,7 @@ review_write.saqr_proposals <- function(x, file) {
 #' report <- review_read(sheet)
 #' report
 #' summary(report)
-#' as.data.frame(report, what = "replace")
+#' as.data.frame(report, table = "replace")
 #' keyword_clean(papers, replace = report)
 #' @seealso [review_write()] for the sheet; [keyword_clean()] to apply it.
 #' @export
@@ -599,17 +599,17 @@ review_read <- function(file) {
 #'
 #' @param x A [review_read()] result.
 #' @param row.names,optional Not used; present for the generic.
-#' @param what `"decisions"` (the default) or `"replace"`.
+#' @param table `"decisions"` (the default) or `"replace"`.
 #' @param ... Not used.
-#' @return A `data.frame`. With `what = "decisions"`, one row per pair, in the
+#' @return A `data.frame`. With `table = "decisions"`, one row per pair, in the
 #'   order of `pair`: `pair`, `keyword`, `variant`, `decision` (the AI's),
 #'   `decision_2` (the person's, `NA` where none), `final` (`decision_2`
 #'   where given, else `decision`), `name`, `ai_verdict` (`NA` when the AI's
 #'   answers are not at hand) and `blind` (`TRUE` for a blind pair). With
-#'   `what = "replace"`, one row per keyword of an accepted pair that is not
+#'   `table = "replace"`, one row per keyword of an accepted pair that is not
 #'   already its `name`: `OLD` (the keyword) and `NEW` (the name), the table
 #'   [keyword_clean()] applies through `replace`. Raises an error from
-#'   [match.arg()] for another `what`.
+#'   [match.arg()] for another `table`.
 #' @examples
 #' papers <- data_tidy(data.frame(
 #'   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
@@ -625,14 +625,14 @@ review_read <- function(file) {
 #' utils::write.csv(answered, sheet, row.names = FALSE, na = "")
 #' report <- review_read(sheet)
 #' as.data.frame(report)
-#' as.data.frame(report, what = "replace")
+#' as.data.frame(report, table = "replace")
 #' @seealso [review_read()]
 #' @export
 as.data.frame.saqr_review <- function(x, row.names = NULL, optional = FALSE,
-                                      what = c("decisions", "replace"), ...) {
-  what <- match.arg(what)
+                                      table = c("decisions", "replace"), ...) {
+  table <- match.arg(table)
   review <- x$review
-  if (identical(what, "replace")) return(.kr_replace_table(review))
+  if (identical(table, "replace")) return(.kr_replace_table(review))
   data.frame(pair = review$pair, keyword = review$keyword, variant = review$variant,
              decision = review$decision, decision_2 = review$decision_2, final = review$final,
              name = review$name,
@@ -1339,7 +1339,7 @@ print.saqr_review <- function(x, ...) {
 #'   `meaning`, or several joined by `" + "`), `keyword_papers`,
 #'   `variant_papers`, `cosine` (-1 to 1, `NA` without `meaning`), and the
 #'   AI's `ai_verdict`, `ai_name`, `ai_confidence` and `ai_reason` (`NA`
-#'   until [review_ai()]). `as.data.frame(x, what = "evidence")` gives, per
+#'   until [review_ai()]). `as.data.frame(x, table = "evidence")` gives, per
 #'   `pair`: `column`, `together` (the papers that list both: a hint that the
 #'   two differ), `shared_keywords` (the share of the other keywords of the
 #'   two that they have in common, `NA` when they have none), `similarity`
@@ -1375,7 +1375,7 @@ print.saqr_review <- function(x, ...) {
 #' # the sbert model, once downloaded.
 #' merges
 #' as.data.frame(merges)
-#' as.data.frame(merges, what = "evidence")
+#' as.data.frame(merges, table = "evidence")
 #' summary(merges)
 #' @seealso [review_ai()] to have a language model judge the pairs;
 #'   [review_write()] and [review_read()] for a person to check them;

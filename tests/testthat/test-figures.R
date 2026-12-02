@@ -175,7 +175,7 @@ test_that(".combinations() follows only the n most frequent entries, counted by 
   expect_identical(two$combination, c("MOOC + Chatbot", "MOOC"))
   expect_equal(two$papers, c(3L, 1L))
   expect_equal(two$percent_papers, 100 * c(3, 1) / 6)
-  expect_equal(result_get(.combinations(papers, n = 2), "combinations"), two, ignore_attr = "class")
+  expect_equal(get_results(.combinations(papers, n = 2), "combinations"), two, ignore_attr = "class")
   expect_error(.combinations(papers, top = 0), class = "scientometrics_bad_input")
   expect_error(.combinations(papers, column = "no_such_column"), class = "scientometrics_bad_input")
   expect_error(.combinations(papers, span = c(2030, 2031)), class = "scientometrics_bad_input")

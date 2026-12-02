@@ -99,7 +99,7 @@
 #' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
 #'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
 #' @return A `scientometrics_result` of kind `"team_impact"`, a list of one
-#'   data frame, `result_get(x, "teams")`: one row per year (with
+#'   data frame, `get_results(x, "teams")`: one row per year (with
 #'   `by = "journal"`, per journal and year), sorted by year (and journal),
 #'   with the columns
 #'   \describe{

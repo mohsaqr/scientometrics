@@ -489,7 +489,7 @@
 #'   number of at least 1. Default `NULL`: all of them.
 #'
 #' @return A `scientometrics_result` holding one table,
-#'   `result_get(x, "frequencies")`, with one row per distinct spelling of a
+#'   `get_results(x, "frequencies")`, with one row per distinct spelling of a
 #'   reference, the most cited first (then in the order of the alphabet):
 #'   `rank` (1 for the most cited; tied references share the lowest rank),
 #'   `name` (the reference as written), `first_author` (as written, such as
@@ -514,7 +514,7 @@
 #' # Two papers have references: Tedre is cited by both (100%), Saqr by one.
 #' cited <- reference_list(papers)
 #' cited
-#' result_get(cited, "frequencies")
+#' get_results(cited, "frequencies")
 #' reference_list(papers, n = 1)
 #' @seealso [reference_clean()] to give each work one form; [citation_ranking()].
 #' @export

@@ -64,7 +64,7 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 A \code{scientometrics_result} of kind \code{"field_status"}, a list of
 three data frames.
 
-\code{result_get(x, "status")}, one row per indicator the data gives:
+\code{get_results(x, "status")}, one row per indicator the data gives:
 \code{section}, \code{indicator} (its name in code), \code{label} (in words), \code{kind}
 (\code{"count"}, \code{"share"}, \code{"mean"}, \code{"ratio"}, \code{"median"} or \code{"index"}),
 \code{years} (the years with a value), \code{first_year} and \code{last_year},
@@ -78,7 +78,7 @@ line through the middle of the points), \code{tau} (Kendall's tau-b),
 four values), \code{holds} (does a trend stay with Hamed and Rao's
 correction? \code{NA} without a trend) and \code{source}.
 
-\code{result_get(x, "years")}, one row per indicator and year: \code{section},
+\code{get_results(x, "years")}, one row per indicator and year: \code{section},
 \code{indicator}, \code{label}, \code{year}, \code{value}, \code{conf_low}, \code{conf_high}, \code{n}
 (the papers, authors, references or keywords the value rests on),
 \code{basis} (which of these \code{n} counts) and, for an indicator made of
@@ -86,7 +86,7 @@ counts, the raw numbers: \code{count}, \code{out_of} and \code{counted}, which s
 words what they count (330 papers with authors in several countries of
 1,297 papers with a country).
 
-\code{result_get(x, "shares")}, one row per indicator that is a share:
+\code{get_results(x, "shares")}, one row per indicator that is a share:
 \code{indicator}, \code{label}, \code{odds_ratio} (a year), \code{or_low}, \code{or_high},
 \code{dispersion} (of the quasi-binomial fit), \code{chi_squared} and \code{p_value}
 (Cochran-Armitage, one degree of freedom).
@@ -211,7 +211,7 @@ with it. On a short series the correction is itself uncertain: it is a
 check, not the test.
 
 \strong{Shares, on the papers.} A share is also tested on the papers
-themselves (\code{result_get(x, "shares")}): the Cochran-Armitage test of a
+themselves (\code{get_results(x, "shares")}): the Cochran-Armitage test of a
 linear trend in proportions, with the years as scores (Cochran, 1954;
 Armitage, 1955), and the odds ratio a year from a logistic regression on
 the years. Its standard error is scaled by the dispersion of the years
@@ -248,11 +248,11 @@ papers <- data.frame(
 )
 status <- field_trends(papers)
 status
-result_get(status, "status")
+get_results(status, "status")
 # One indicator year by year: the mean number of authors per paper.
-team_size <- result_get(status, "years", measure = "collaborative_index")
+team_size <- get_results(status, "years", measure = "collaborative_index")
 team_size
-result_get(status, "shares")
+get_results(status, "shares")
 }
 \references{
 Ajiferuke, I., Burrell, Q., & Tague, J. (1988). Collaborative coefficient:

@@ -50,16 +50,16 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 }
 \value{
 A \code{scientometrics_result} with two tables, each read with
-\code{\link[=result_get]{result_get()}}:
+\code{\link[=get_results]{get_results()}}:
 \itemize{
-\item \code{result_get(x, "novelty")} (the main table): one row per paper with
+\item \code{get_results(x, "novelty")} (the main table): one row per paper with
 a year, in the order of the data. \code{paper} (its identifier, see \code{id}),
 \code{year}, \code{sources} (distinct sources its references name that can be
 read), \code{pairs} (the pairs its percentile is taken over, pairs of
 sources or of references; 0 when it has none), \code{commonness} (the
 \code{percentile} of the commonness of its pairs; \code{NA} without pairs) and
 \code{novelty} (\code{-log(commonness)}; \code{NA} without pairs).
-\item \code{result_get(x, "years")}: one row per year with papers. \code{year},
+\item \code{get_results(x, "years")}: one row per year with papers. \code{year},
 \code{papers} (papers of that year in the data), \code{scored} (of these, papers
 with a novelty), \code{mean_novelty} and \code{median_novelty} (over the scored
 papers; \code{NA} when none is scored).
@@ -190,10 +190,10 @@ papers <- data.frame(
 )
 x <- paper_novelty(papers)
 # P3's one pair, A and D: commonness 1 x 5 / (4 x 1) = 1.25.
-result_get(x, "novelty")
-result_get(x, "years")
+get_results(x, "novelty")
+get_results(x, "years")
 median_pair <- paper_novelty(papers, percentile = 0.5)
-result_get(median_pair, "novelty")
+get_results(median_pair, "novelty")
 }
 \references{
 Bornmann, L., Tekles, A., Zhang, H. H., & Ye, F. Y. (2019). Do we measure

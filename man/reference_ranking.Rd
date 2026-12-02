@@ -52,7 +52,7 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 }
 \value{
 A \code{scientometrics_result} with one table,
-\code{result_get(x, "cited_references")} (also \code{as.data.frame(x)}): the
+\code{get_results(x, "cited_references")} (also \code{as.data.frame(x)}): the
 first \code{n} rows, most cited first.
 
 For \code{field = "article"}, one row per cited work:

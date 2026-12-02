@@ -55,7 +55,7 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 }
 \value{
 A \code{scientometrics_result} of kind \code{"team_impact"}, a list of one
-data frame, \code{result_get(x, "teams")}: one row per year (with
+data frame, \code{get_results(x, "teams")}: one row per year (with
 \code{by = "journal"}, per journal and year), sorted by year (and journal),
 with the columns
 \describe{

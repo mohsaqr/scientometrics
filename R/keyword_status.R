@@ -468,8 +468,8 @@
 #'   data frame, one row per paper, with a year (`PY`) and keywords. With
 #'   authors (`AU`), the emergence of a keyword asks for more than one group
 #'   of authors.
-#' @param what `"keywords"` (author keywords, `DE`; the default) or
-#'   `"keywords_plus"` (`ID`).
+#' @param plus `TRUE` reads the Keywords Plus of the database (`ID`) in place of
+#'   the authors' keywords (`DE`). Default `FALSE`.
 #' @param n The number of keywords followed one by one, the most used in the
 #'   span, a whole number. Default 50. With `adjust`, the p-values of their
 #'   trends are adjusted over them.
@@ -487,27 +487,27 @@
 #' @param survival_years The number of years the survival is given for, a
 #'   whole number. Default 10.
 #' @param column The name of a column of keywords to read in place of that
-#'   of `what`. Default `NULL`.
+#'   of the field. Default `NULL`.
 #'
 #' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
 #'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
 #' @return A `scientometrics_result` of kind `"keyword_status"`, a list of
 #'   five data frames.
 #'
-#'   `result_get(x, "status")`, one row per indicator of the field, with
+#'   `get_results(x, "status")`, one row per indicator of the field, with
 #'   the columns of the status table of [field_trends()]: `section`,
 #'   `indicator`, `label`, `kind`, `years`, `first_year`, `last_year`,
 #'   `first`, `last`, `slope`, `slope_low`, `slope_high`, `intercept`,
 #'   `tau`, `p_value`, `exact`, `p_adjusted` (only with `adjust`),
 #'   `serial_ratio`, `serial_p`, `trend`, `holds` and `source`.
 #'
-#'   `result_get(x, "years")`, one row per indicator and year, as in
+#'   `get_results(x, "years")`, one row per indicator and year, as in
 #'   [field_trends()] (`value`, with `conf_low` and `conf_high` for a share
 #'   or a mean, `n`, `basis`, and `count`, `out_of` and `counted` for a
-#'   share); `result_get(x, "shares")`, one row per share tested on its
+#'   share); `get_results(x, "shares")`, one row per share tested on its
 #'   units (the odds ratio a year and the Cochran-Armitage test).
 #'
-#'   `result_get(x, "keywords")`, one row per keyword followed, the fastest
+#'   `get_results(x, "keywords")`, one row per keyword followed, the fastest
 #'   risers first: `keyword` (as first written), `papers` in the span,
 #'   `first_used`, `year_q1`, `year_median`, `year_q3` and `year_mean` (the
 #'   years of its papers), `first_percent` and `last_percent` (its share of
@@ -519,7 +519,7 @@
 #'   `emergence_score` and `emergent` (`NA` when the span has fewer than ten
 #'   years in a row).
 #'
-#'   `result_get(x, "survival")`, one row per number of years: `years`,
+#'   `get_results(x, "survival")`, one row per number of years: `years`,
 #'   `keywords_at_risk`, `left`, `percent_in_use`, `conf_low`, `conf_high`.
 #'   The table is absent when no keyword enters after the first year of the
 #'   data.
@@ -652,14 +652,14 @@
 #' )
 #' status <- vocabulary_trends(papers, n = 8, top = 3)
 #' status
-#' result_get(status, "keywords")
-#' stability <- result_get(status, "years", measure = "keyword_stability")
+#' get_results(status, "keywords")
+#' stability <- get_results(status, "years", measure = "keyword_stability")
 #' stability
 #' @export
-vocabulary_trends <- function(data, what = c("keywords", "keywords_plus"), n = 50, span = NULL, conf_level = 0.95,
+vocabulary_trends <- function(data, plus = FALSE, n = 50, span = NULL, conf_level = 0.95,
                            adjust = "none", top = 10, min_papers = 1, sample_papers = NULL, s = 2, gamma = 1,
                            survival_years = 10, column = NULL, sep = ";") {
-  what <- match.arg(what)
+  what <- .bb_plus_field(plus)
   data <- .bb_check(data)
   .bb_needs(data, "PY")
   .rf_check_span(span)

@@ -40,17 +40,17 @@ test_that(".cooccurrence() refuses bad input by class", {
 
 test_that("network_of() gives the collaboration links bibnets counts", {
   skip_if_not_installed("bibnets")
-  links <- network_of(papers, what = "authors")
+  links <- network_of(papers, network = "authors")
   expect_s3_class(links, "bibnets_network")
   # Hand-counted: Saqr and Lopez-Pernas share papers 1 and 3; Saqr and Tedre 2 and 3.
   weight <- \(a, b) links$count[(links$from == a & links$to == b) | (links$from == b & links$to == a)]
   expect_equal(weight("SAQR M", "LOPEZ-PERNAS S"), 2)
   expect_equal(weight("SAQR M", "TEDRE M"), 2)
   expect_equal(weight("LOPEZ-PERNAS S", "TEDRE M"), 1)
-  expect_equal(nrow(network_of(papers, what = "keywords")), 1L)
+  expect_equal(nrow(network_of(papers, network = "keywords")), 1L)
   # The span is applied before the network is built: 2020 alone has one link.
-  expect_equal(nrow(network_of(papers, what = "authors", span = c(2020, 2020))), 1L)
-  expect_error(network_of(papers, what = "references"), class = "scientometrics_bad_input")
+  expect_equal(nrow(network_of(papers, network = "authors", span = c(2020, 2020))), 1L)
+  expect_error(network_of(papers, network = "references"), class = "scientometrics_bad_input")
 })
 
 test_that("plot(type =) draws a ranking as a map or an alluvial, and refuses what it cannot", {
@@ -97,7 +97,7 @@ two_fields <- function() {
 }
 
 test_that(".cooccurrence() gives the expected counts and Pearson residuals of a hand count", {
-  pairs <- result_get(.cooccurrence(two_fields(), what = "keywords", by = "countries"), "cooccurrence")
+  pairs <- get_results(.cooccurrence(two_fields(), what = "keywords", by = "countries"), "cooccurrence")
   # MOOCS-FINLAND 2 papers, LEARNING ANALYTICS-FINLAND 1, LEARNING ANALYTICS-SPAIN 1 (MOOCS-SPAIN 0, dropped).
   # Row sums 2 and 2, column sums 3 (FINLAND) and 1 (SPAIN), table sum 4.
   expect_identical(pairs$name, c("MOOCS", "LEARNING ANALYTICS", "LEARNING ANALYTICS"))
@@ -106,7 +106,7 @@ test_that(".cooccurrence() gives the expected counts and Pearson residuals of a 
   expect_equal(pairs$residual, c((2 - 1.5) / sqrt(1.5), (1 - 1.5) / sqrt(1.5), (1 - 0.5) / sqrt(0.5)))
   expect_equal(pairs$percent_by, c(200 / 3, 100 / 3, 100))
   # Following only the most frequent country leaves FINLAND, and each keyword is all of its row.
-  one <- result_get(.cooccurrence(two_fields(), what = "keywords", by = "countries", by_n = 1), "cooccurrence")
+  one <- get_results(.cooccurrence(two_fields(), what = "keywords", by = "countries", by_n = 1), "cooccurrence")
   expect_identical(one$by, c("FINLAND", "FINLAND"))
   expect_equal(one$percent_name, c(100, 100))
 })
@@ -120,8 +120,8 @@ test_that(".cooccurrence() refuses more bad input by class", {
 
 test_that(".cooccurrence() does not depend on the order of the papers, and each column's shares add to 100", {
   papers <- two_fields()
-  pairs <- result_get(.cooccurrence(papers, what = "keywords", by = "countries"), "cooccurrence")
-  backward <- result_get(.cooccurrence(papers[rev(seq_len(nrow(papers))), ], what = "keywords", by = "countries"),
+  pairs <- get_results(.cooccurrence(papers, what = "keywords", by = "countries"), "cooccurrence")
+  backward <- get_results(.cooccurrence(papers[rev(seq_len(nrow(papers))), ], what = "keywords", by = "countries"),
                           "cooccurrence")
   expect_identical(pairs, backward)
   expect_equal(unname(c(tapply(pairs$percent_by, pairs$by, sum))), c(100, 100))
@@ -131,11 +131,11 @@ test_that("network_of() refuses bad input by class and does not depend on the or
   skip_if_not_installed("bibnets")
   expect_error(network_of("papers"), class = "scientometrics_bad_input")
   expect_error(network_of(papers, sep = c(";", ",")), class = "scientometrics_bad_input")
-  expect_identical(as.data.frame(network_of(papers, what = "authors")),
-                   as.data.frame(network_of(papers[rev(seq_len(nrow(papers))), ], what = "authors")))
+  expect_identical(as.data.frame(network_of(papers, network = "authors")),
+                   as.data.frame(network_of(papers[rev(seq_len(nrow(papers))), ], network = "authors")))
   # 2021 and 2022 alone (papers 2 to 4): SAQR M and TEDRE M share papers 2 and 3;
   # paper 3 also links LOPEZ-PERNAS S to each of them once.
-  links <- as.data.frame(network_of(papers, what = "authors", span = c(2021, 2022)))
+  links <- as.data.frame(network_of(papers, network = "authors", span = c(2021, 2022)))
   expect_equal(sum(links$count), 4)
   expect_equal(links$count[links$from == "SAQR M" & links$to == "TEDRE M"], 2)
 })

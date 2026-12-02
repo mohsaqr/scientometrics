@@ -68,6 +68,24 @@ la <- readRDS("../../tmp/functions/data/lak.rds")
 nrow(la)
 ```
 
+## All the analyses in one call
+
+The package names every function by its subject. `citations()` runs the analyses of the citations
+the papers receive: called with the data alone it runs the core ones (the most cited papers and the
+distribution of citations) and returns them together, and `analysis = "all"` adds the percentiles,
+the normalised scores, the disruption index and the citations within the collection. Printing the
+result lists the analyses, and `get_results()` takes the table of one.
+
+```{r subjects, fig.height = 5.5}
+cited_papers <- citations(la, plot = TRUE)
+cited_papers
+get_results(cited_papers, analysis = "ranking")
+```
+
+Every analysis is also a function of its own: `citations(la, analysis = "percentiles")` is
+`citation_percentiles(la)`. The sections below use these functions, since each takes the arguments
+of its analysis.
+
 ## Dependence of citation counts on age and document type
 
 The reference sets of the percentile indicators are the papers of one year and one document type,
@@ -76,7 +94,7 @@ mean citations of the sets show how far raw counts differ between years and type
 
 ```{r sets}
 percentiles <- citation_percentiles(la, min_papers = 50)
-sets <- result_get(percentiles, "sets")
+sets <- get_results(percentiles, "sets")
 head(sets, 9)
 tail(sets, 9)
 ```
@@ -108,7 +126,7 @@ the indicator of the Leiden Ranking (Waltman et al., 2012), expected to be 10 fo
 often as its sets.
 
 ```{r papers}
-papers <- result_get(percentiles, "papers")
+papers <- get_results(percentiles, "papers")
 head(papers)
 ```
 
@@ -118,7 +136,7 @@ citations has 95.16 and lies wholly in the top 10%. The journals with 50 papers 
 compared by their share of papers in the top 10%.
 
 ```{r units}
-units <- result_get(percentiles, "units")
+units <- get_results(percentiles, "units")
 head(units, 15)
 ```
 
@@ -164,7 +182,7 @@ The mean scores of the journals with 50 papers or more rank them by their citati
 the year of each paper.
 
 ```{r ncs-sources}
-by_source <- citation_normalised(la, what = "sources", min_papers = 50, order_by = "mean")
+by_source <- citation_normalised(la, by = "sources", min_papers = 50, order_by = "mean")
 by_source
 ```
 
@@ -189,7 +207,7 @@ use (Leibel & Bornmann, 2024).
 
 ```{r disruption, cache = TRUE}
 disruption <- citation_disruption(la, min_citations = 10, min_references = 10)
-disruption_by_year <- result_get(disruption, "years")
+disruption_by_year <- get_results(disruption, "years")
 disruption_by_year
 ```
 
@@ -209,7 +227,7 @@ plot(disruption)
 Few papers reach an index of 0.4 or more.
 
 ```{r disruption-papers, cache = TRUE}
-scores <- result_get(disruption, "disruption")
+scores <- get_results(disruption, "disruption")
 subset(scores, disruption >= 0.4)
 ```
 
@@ -236,7 +254,7 @@ computed by `paper_novelty()` for the papers from 2011, the first year with more
 
 ```{r novelty, cache = TRUE}
 novelty <- paper_novelty(la, span = c(2011, 2025))
-novelty_by_year <- result_get(novelty, "years")
+novelty_by_year <- get_results(novelty, "years")
 novelty_by_year
 ```
 

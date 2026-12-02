@@ -115,7 +115,7 @@ links. DRAGAN GASEVIC has the most co-authors (24) and the largest strength (303
 other authors of the network), followed by ROBERTO MARTINEZ-MALDONADO (20 co-authors, 194 joint papers).
 
 ```{r collaboration-measures}
-author_measures <- result_get(together, "measures")
+author_measures <- get_results(together, "measures")
 head(author_measures, 12)
 ```
 
@@ -125,7 +125,7 @@ joint papers. Eigenvector centrality is 1 for DRAGAN GASEVIC and 0.79 for ROBERT
 whose strongest ties are with each other and with other central authors.
 
 ```{r collaboration-edges}
-author_edges <- result_get(together, "edges")
+author_edges <- get_results(together, "edges")
 head(author_edges, 8)
 ```
 
@@ -134,7 +134,7 @@ OGATA and RWITAJIT MAJUMDAR (71) and CARLOS DELGADO KLOOS and PEDRO J. MUNOZ-MER
 counting without normalisation, the weight of a tie is its number of joint papers.
 
 ```{r collaboration-properties}
-author_properties <- result_get(together, "properties")
+author_properties <- get_results(together, "properties")
 author_properties
 ```
 
@@ -146,7 +146,7 @@ diameter (37) and the mean distance (5.29), which are therefore sums of joint pa
 paths rather than numbers of steps. The decisions that built the network are recorded with it.
 
 ```{r collaboration-construction}
-construction <- result_get(together, "construction")
+construction <- get_results(together, "construction")
 construction
 ```
 
@@ -299,7 +299,7 @@ references, each keeping its three heaviest links. Scopus records 88 references 
 ```{r references, message = TRUE}
 references <- networks(la, network = "references", prune = 3, remove = "(2016)",
                                measures = centralities)
-reference_measures <- result_get(references, "measures")
+reference_measures <- get_results(references, "measures")
 top_references <- head(reference_measures, 6)
 top_references
 ```
@@ -355,7 +355,7 @@ MARTINEZ-MALDONADO keep the most links (15 each), and HIROAKI OGATA has the larg
 ten listed (73.3).
 
 ```{r fractional-edges}
-fractional_edges <- result_get(fractional, "edges")
+fractional_edges <- get_results(fractional, "edges")
 head(fractional_edges, 8)
 ```
 
@@ -372,7 +372,7 @@ its two authors, the association strength.
 ```{r association}
 association <- networks(la, network = "authors", similarity = "association",
                                 measures = centralities)
-association_edges <- result_get(association, "edges")
+association_edges <- get_results(association, "edges")
 head(association_edges, 8)
 ```
 
@@ -390,7 +390,7 @@ authors with most papers, the co-authorship network is larger than a figure can 
 
 ```{r top-100}
 wide <- networks(la, network = "authors", top_n = 100, measures = centralities)
-wide_properties <- result_get(wide, "properties")
+wide_properties <- get_results(wide, "properties")
 wide_properties
 ```
 
@@ -398,7 +398,7 @@ Of the 100 authors, 97 have a co-author among the others, with 508 links in thre
 
 ```{r threshold}
 strong <- networks(la, network = "authors", top_n = 100, threshold = 10, measures = centralities)
-strong_properties <- result_get(strong, "properties")
+strong_properties <- get_results(strong, "properties")
 strong_properties
 ```
 
@@ -407,7 +407,7 @@ falls apart into stable teams.
 
 ```{r prune}
 pruned <- networks(la, network = "authors", top_n = 100, prune = 2, measures = centralities)
-pruned_properties <- result_get(pruned, "properties")
+pruned_properties <- get_results(pruned, "properties")
 pruned_properties
 ```
 

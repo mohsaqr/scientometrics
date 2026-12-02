@@ -136,7 +136,7 @@ one paper share a cell, separated by \code{sep}.}
 or more. Default 20; \code{Inf} for all. Not used for the corpus.}
 
 \item{column}{Another column whose entries are described, in place of the
-field's own, read as a keyword field is read. Needs \code{what}. Default
+field's own, read as a keyword field is read. Default
 \code{NULL}.}
 
 \item{sep}{The separator between the values of one cell. Default \code{";"}.}
@@ -161,7 +161,7 @@ years the data holds. The result is the same table for each period,
 stacked under a first column \code{period}; papers without a year are left
 out. Default \code{NULL}: all years together.}
 
-\item{remove}{Values left out of the entries described (needs \code{what}): the
+\item{remove}{Values left out of the entries described: the
 search terms of the study or words too general to say anything. A
 character vector, or a data frame or file whose first column holds them.
 Only a whole value is left out, never part of one; capitals and spacing
@@ -186,14 +186,14 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 }
 \value{
 A \code{scientometrics_result}. For the corpus, its table
-\code{result_get(x, "description")} (also \code{as.data.frame(x)}) has one row
+\code{get_results(x, "description")} (also \code{as.data.frame(x)}) has one row
 per measure: \code{section}, \code{measure} (what is measured, in words), \code{value},
 and \code{percent} (the value as a percentage of what it is a part of: the
 papers, the papers that have the field, the authors or the citations;
 \code{NA} for a measure that is not a part). \code{print()} shows it section by
 section.
 
-For a field, its table \code{result_get(x, "entries")} has one row per entry,
+For a field, its table \code{get_results(x, "entries")} has one row per entry,
 most papers first (equal counts in alphabetical order), at most \code{n} rows:
 \code{rank} (ties share the lowest rank), \code{name}, \code{papers}, \code{percent_papers}
 (of all papers); with a year column, \code{first_year}, \code{last_year} and
@@ -204,8 +204,8 @@ with citation counts, \code{citations} (a missing count taken as 0),
 count) and \code{h_index}. With \code{every}, a first column \code{period}.
 
 Raises \code{scientometrics_bad_input} when \code{data} is not a data frame with
-rows; \code{what} is not one of the fields; the field's column (or \code{column})
-is absent; \code{column} or \code{remove} is given without \code{what}; \code{n}, \code{sep},
+rows; the field's column (or \code{column})
+is absent; \code{n}, \code{sep},
 \code{current_year}, \code{span} or \code{every} is not valid; or \code{references} is not
 \code{TRUE} or \code{FALSE}. A message says when the data has addresses but no
 \code{country} column, and counts the papers dated after \code{current_year},
@@ -213,10 +213,10 @@ which have no citations per year. Warns \code{scientometrics_no_converge} when
 the growth model does not converge.
 }
 \description{
-\code{keyword_descriptives()} summarises a bibliography in one table. Without \code{what} it
+\code{keyword_descriptives()} summarises a bibliography in one table. \code{\link[=field_descriptives]{field_descriptives()}}
 describes the corpus: how large and how recent it is, how fast it grows,
 who writes it and with whom, how it is cited, and how complete its data
-is. With \code{what} it describes the entries of one field instead, one row
+is. The function of a subject describes the entries of one field instead, one row
 each: \code{source_descriptives(data)} gives each venue's papers, the years it
 was active, its authors and its citations. It answers "what is in this
 corpus?" before any analysis is made.

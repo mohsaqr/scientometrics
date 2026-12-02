@@ -143,7 +143,7 @@ test_that("the share still publishing is the product-limit estimate of the survi
   # 300 papers of 40 authors over 20 years.
   drawn <- data.frame(AU = vapply(seq_len(300), \(i) paste(sprintf("A%02d", sort(sample(40, sample(1:4, 1)))), collapse = ";"),
                                   character(1)), PY = sample(2000:2019, 300, replace = TRUE), stringsAsFactors = FALSE)
-  curve <- flat(quietly(authorship_survival(drawn)), what = "survival")
+  curve <- flat(quietly(authorship_survival(drawn)), table = "survival")
   long <- .ay_long(drawn, ";", "test")
   first <- tapply(long$year, long$author, min)
   last <- tapply(long$year, long$author, max)
@@ -292,6 +292,6 @@ test_that("the five author verbs do not depend on the order of the papers", {
   same(\(data) authorship_turnover(data, window = 2))
   same(\(data) authorship_joiners(data, repeat_links = TRUE))
   same(\(data) authorship_survival(data, buffer = 2))
-  expect_equal(result_get(quietly(authorship_survival(turned)), "survival"),
-               result_get(quietly(authorship_survival(papers)), "survival"))
+  expect_equal(get_results(quietly(authorship_survival(turned)), "survival"),
+               get_results(quietly(authorship_survival(papers)), "survival"))
 })

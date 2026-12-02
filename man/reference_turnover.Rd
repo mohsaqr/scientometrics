@@ -41,7 +41,7 @@ an end open. Default \code{NULL}: every year.}
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
 }
 \value{
-A \code{scientometrics_result} with one table, \code{result_get(x, "turnover")}, one row per citing year with a named work:
+A \code{scientometrics_result} with one table, \code{get_results(x, "turnover")}, one row per citing year with a named work:
 \itemize{
 \item \code{year}: the citing year;
 \item \code{works}: the distinct works cited that year;
@@ -151,7 +151,7 @@ papers <- data.frame(
 # 2011: Kim is a newcomer (cited again in 2012), Lee a terminator (cited in
 # 2010, not after 2011). 2012 cites one of the two works of 2011 again.
 turnover <- reference_turnover(papers)
-result_get(turnover, "turnover")
+get_results(turnover, "turnover")
 }
 \references{
 Chu, J. S. G., & Evans, J. A. (2021). Slowed canonical progress in large

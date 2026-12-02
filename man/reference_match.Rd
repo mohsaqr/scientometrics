@@ -42,14 +42,14 @@ on those papers alone. Default \code{NULL}: every paper.}
 \value{
 A \code{scientometrics_result} with two tables.
 
-\code{result_get(x, "matches")} (also \code{as.data.frame(x)}) has one row per
+\code{get_results(x, "matches")} (also \code{as.data.frame(x)}) has one row per
 appearance of a reference that points to another paper of the data:
 \code{citing} and \code{cited} (the identifiers of the two papers); \code{reference}
 (the text); \code{rule} (\code{"doi"} or \code{"title"}, the rule that matched it); and
 \code{candidates} (the number of papers the reference matched; above 1 for a
 tie).
 
-\code{result_get(x, "matching")} has one row per rule of \code{by}, in order, and
+\code{get_results(x, "matching")} has one row per rule of \code{by}, in order, and
 one for the references no rule matched (\code{"none"}): \code{rule}; \code{references}
 (appearances of references); \code{percent_references} (their share of all
 appearances, summing to 100); \code{own_paper} (of them, those pointing only
@@ -171,7 +171,7 @@ papers <- data.frame(
 # Papers 2 and 3 cite paper 1 by its title; paper 3 cites paper 2 by its DOI.
 links <- reference_match(papers)
 links
-result_get(links, "matching")
+get_results(links, "matching")
 # Without the DOI rule, paper 3's citation of paper 2 is lost.
 reference_match(papers, by = "title")
 }

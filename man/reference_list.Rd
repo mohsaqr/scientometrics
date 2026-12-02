@@ -17,7 +17,7 @@ number of at least 1. Default \code{NULL}: all of them.}
 }
 \value{
 A \code{scientometrics_result} holding one table,
-\code{result_get(x, "frequencies")}, with one row per distinct spelling of a
+\code{get_results(x, "frequencies")}, with one row per distinct spelling of a
 reference, the most cited first (then in the order of the alphabet):
 \code{rank} (1 for the most cited; tied references share the lowest rank),
 \code{name} (the reference as written), \code{first_author} (as written, such as
@@ -55,7 +55,7 @@ papers <- data_tidy(data.frame(
 # Two papers have references: Tedre is cited by both (100\%), Saqr by one.
 cited <- reference_list(papers)
 cited
-result_get(cited, "frequencies")
+get_results(cited, "frequencies")
 reference_list(papers, n = 1)
 }
 \seealso{

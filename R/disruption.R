@@ -239,9 +239,9 @@
 #' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
 #'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
 #' @return A `scientometrics_result` with two tables, each read with
-#'   [result_get()]:
+#'   [get_results()]:
 #'
-#'   * `result_get(x, "disruption")` (the main table): one row per paper
+#'   * `get_results(x, "disruption")` (the main table): one row per paper
 #'     with a year, in the order of the data. `paper` (its identifier, see
 #'     `id`), `year`, `references` (the distinct works it cites, a reference
 #'     to itself left out), `citations` (the papers of the corpus citing it
@@ -255,7 +255,7 @@
 #'     the window is in the data and holds papers with references). The three
 #'     scores are `NA` under the floors `min_references` and `min_citations`
 #'     and when their own denominator is 0.
-#'   * `result_get(x, "years")`: one row per year with papers. `year`,
+#'   * `get_results(x, "years")`: one row per year with papers. `year`,
 #'     `papers`, `with_references` (of them, papers holding references),
 #'     `scored` (papers with a `disruption`), `mean_disruption` and
 #'     `median_disruption` (of the scored papers), `percent_disruptive` and
@@ -331,8 +331,8 @@
 #'   references = c(a_ref, f_ref, f_ref, paste(f_ref, a_ref, sep = "; "), a_ref)
 #' )
 #' result <- citation_disruption(papers, shared = 1)
-#' result_get(result, "disruption")
-#' result_get(result, "years")
+#' get_results(result, "disruption")
+#' get_results(result, "years")
 #' @seealso [paper_novelty()] for unusual combinations of cited sources;
 #'   [reference_match()] and [reference_extract()] for the citation graph.
 #' @section Status:

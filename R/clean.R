@@ -855,7 +855,7 @@ keyword_clean <- function(data, include = "conservative", decisions = NULL, find
 #' ))
 #' # The department is set aside, capitals and the leading "The" are one name.
 #' cleaned <- institution_clean(papers)
-#' data_long(cleaned, what = "institutions")
+#' data_long(cleaned, field = "institutions")
 #'
 #' # The typo in "Universty" is left for a person to decide.
 #' sheet <- tempfile(fileext = ".csv")
@@ -996,7 +996,7 @@ institution_clean <- function(data, include = "conservative", decisions = NULL, 
 #'
 #' # By first author, year and title, the two of Saqr are one work too.
 #' cleaned <- reference_clean(papers, include = "title")
-#' data_long(cleaned, what = "references")
+#' data_long(cleaned, field = "references")
 #'
 #' # Or the pair is left for a person to decide.
 #' sheet <- tempfile(fileext = ".csv")

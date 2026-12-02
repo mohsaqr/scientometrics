@@ -66,7 +66,7 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 A \code{scientometrics_result} of kind \code{"gender_homophily"}, a list of
 two data frames.
 
-\code{result_get(x, "homophily")}, one row per set of authors:
+\code{get_results(x, "homophily")}, one row per set of authors:
 \itemize{
 \item \code{authors}: \code{"all"}, \code{"first"} or \code{"last"}.
 \item \code{papers}: papers measured (two authors or more, each with a gender),
@@ -94,7 +94,7 @@ in \code{p} or \code{q} and in \code{alpha}, \code{alpha_prime}, \code{p_value},
 and the intervals; its \code{null_median} can still have a value, since the
 shuffles can put a woman first.
 
-\code{result_get(x, "strata")}, one row per stratum of the shuffle: the
+\code{get_results(x, "strata")}, one row per stratum of the shuffle: the
 columns of \code{within} the data has (\code{journal}, \code{year}), \code{papers} (with
 two authors or more, each with a gender, counted before \code{min_stratum}),
 \code{authorships}, \code{women} (their share of the authorships, not of distinct
@@ -242,7 +242,7 @@ papers <- data.frame(
 homophily <- gender_homophily(papers, within = NULL, permutations = 200,
                               bootstrap = 200, interval_shuffles = 20)
 homophily
-result_get(homophily, "strata")
+get_results(homophily, "strata")
 }
 \references{
 Benjamini, Y., & Hochberg, Y. (1995). Controlling the false discovery

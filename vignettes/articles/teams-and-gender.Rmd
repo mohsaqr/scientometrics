@@ -127,7 +127,7 @@ their assigned authors (Larivière et al., 2013).
 
 ```{r women}
 women <- gender_authorship(gendered, span = c(2013, 2025))
-by_position <- result_get(women, "positions")
+by_position <- get_results(women, "positions")
 by_position
 ```
 
@@ -142,7 +142,7 @@ plot(women)
 ```
 
 ```{r women-years}
-by_year_women <- result_get(women, "years")
+by_year_women <- get_results(women, "years")
 by_year_women
 ```
 
@@ -176,7 +176,7 @@ percentile intervals over the papers.
 
 ```{r homophily, message = TRUE}
 homophily <- gender_homophily(gendered, span = c(2013, 2025), seed = 1)
-homophily_table <- result_get(homophily, "homophily")
+homophily_table <- get_results(homophily, "homophily")
 homophily_table
 ```
 
@@ -206,7 +206,7 @@ in the null, at the risk that venues which differ in their share of women appear
 
 ```{r homophily-year}
 by_year <- gender_homophily(gendered, span = c(2013, 2025), within = "year", seed = 1)
-by_year_table <- result_get(by_year, "homophily")
+by_year_table <- get_results(by_year, "homophily")
 by_year_table
 ```
 
@@ -224,7 +224,7 @@ with a second seed.
 
 ```{r homophily-seed}
 second_seed <- gender_homophily(gendered, span = c(2013, 2025), seed = 2)
-second_seed_table <- result_get(second_seed, "homophily")
+second_seed_table <- get_results(second_seed, "homophily")
 second_seed_table
 ```
 

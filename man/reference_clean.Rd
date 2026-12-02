@@ -118,7 +118,7 @@ reference_clean(papers)
 
 # By first author, year and title, the two of Saqr are one work too.
 cleaned <- reference_clean(papers, include = "title")
-data_long(cleaned, what = "references")
+data_long(cleaned, field = "references")
 
 # Or the pair is left for a person to decide.
 sheet <- tempfile(fileext = ".csv")

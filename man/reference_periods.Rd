@@ -46,13 +46,13 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 A \code{scientometrics_result} with two tables. \code{plot(x)} draws the
 ranks as a heatmap of period by cited year, with a point on each peak.
 
-\code{result_get(x, "periods")}, one row per period and cited year: \code{period}
+\code{get_results(x, "periods")}, one row per period and cited year: \code{period}
 (its first and last citing year, such as "1990-1994"; one year alone for
 a period of one year), \code{cited_year}, \code{references} (\eqn{n_y}), \code{median}
 (of the five years around), \code{deviation}, \code{rank} and \code{peak} (\code{TRUE} or
 \code{FALSE}).
 
-\code{result_get(x, "peaks")}, one row per cited year that is a peak of at
+\code{get_results(x, "peaks")}, one row per cited year that is a peak of at
 least one period: \code{cited_year}, \code{periods} (in how many), \code{first_period}
 and \code{last_period}, \code{years_spanned} (citing years from the start of the
 first to the end of the last) and \code{sticky}.
@@ -138,8 +138,8 @@ papers <- data.frame(
 )
 # Pavlov (1927) peaks in all four periods, 1990 to 2005: a sticky year.
 roots <- reference_periods(papers, width = 5, top = 1)
-result_get(roots, "peaks")
-periods <- result_get(roots, "periods")
+get_results(roots, "peaks")
+periods <- get_results(roots, "periods")
 subset(periods, peak)
 }
 \references{

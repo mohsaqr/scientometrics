@@ -580,7 +580,7 @@
 #' check, not the test.
 #'
 #' **Shares, on the papers.** A share is also tested on the papers
-#' themselves (`result_get(x, "shares")`): the Cochran-Armitage test of a
+#' themselves (`get_results(x, "shares")`): the Cochran-Armitage test of a
 #' linear trend in proportions, with the years as scores (Cochran, 1954;
 #' Armitage, 1955), and the odds ratio a year from a logistic regression on
 #' the years. Its standard error is scaled by the dispersion of the years
@@ -642,7 +642,7 @@
 #' @return A `scientometrics_result` of kind `"field_status"`, a list of
 #'   three data frames.
 #'
-#'   `result_get(x, "status")`, one row per indicator the data gives:
+#'   `get_results(x, "status")`, one row per indicator the data gives:
 #'   `section`, `indicator` (its name in code), `label` (in words), `kind`
 #'   (`"count"`, `"share"`, `"mean"`, `"ratio"`, `"median"` or `"index"`),
 #'   `years` (the years with a value), `first_year` and `last_year`,
@@ -656,7 +656,7 @@
 #'   four values), `holds` (does a trend stay with Hamed and Rao's
 #'   correction? `NA` without a trend) and `source`.
 #'
-#'   `result_get(x, "years")`, one row per indicator and year: `section`,
+#'   `get_results(x, "years")`, one row per indicator and year: `section`,
 #'   `indicator`, `label`, `year`, `value`, `conf_low`, `conf_high`, `n`
 #'   (the papers, authors, references or keywords the value rests on),
 #'   `basis` (which of these `n` counts) and, for an indicator made of
@@ -664,7 +664,7 @@
 #'   words what they count (330 papers with authors in several countries of
 #'   1,297 papers with a country).
 #'
-#'   `result_get(x, "shares")`, one row per indicator that is a share:
+#'   `get_results(x, "shares")`, one row per indicator that is a share:
 #'   `indicator`, `label`, `odds_ratio` (a year), `or_low`, `or_high`,
 #'   `dispersion` (of the quasi-binomial fit), `chi_squared` and `p_value`
 #'   (Cochran-Armitage, one degree of freedom).
@@ -882,11 +882,11 @@
 #' )
 #' status <- field_trends(papers)
 #' status
-#' result_get(status, "status")
+#' get_results(status, "status")
 #' # One indicator year by year: the mean number of authors per paper.
-#' team_size <- result_get(status, "years", measure = "collaborative_index")
+#' team_size <- get_results(status, "years", measure = "collaborative_index")
 #' team_size
-#' result_get(status, "shares")
+#' get_results(status, "shares")
 #' @export
 field_trends <- function(data, span = NULL, conf_level = 0.95, adjust = "none", recent = 5, references = TRUE,
                          min_papers = 1, sample_papers = NULL, sep = ";") {
@@ -1065,7 +1065,7 @@ field_trends <- function(data, span = NULL, conf_level = 0.95, adjust = "none", 
     cat(vapply(which(inside), \(i) row(unlist(body[i, ], use.names = FALSE)), character(1)), sep = "\n")
   }))
   further <- setdiff(names(x), names(x)[1L])
-  cat(sprintf("\nEvery number: result_get(x, \"%s\") or x$%s; also %s.\n", names(x)[1L], names(x)[1L],
+  cat(sprintf("\nEvery number: get_results(x, \"%s\") or x$%s; also %s.\n", names(x)[1L], names(x)[1L],
               paste(sprintf("x$%s", further), collapse = ", ")))
   invisible(x)
 }

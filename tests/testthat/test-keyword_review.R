@@ -90,7 +90,7 @@ test_that("the evidence table is counted by hand", {
   papers <- data.frame(DE = c("CHATBOT; USER TRUST; DESIGN", "CHATBOOT; USER TRUST", "CHATBOT; CHATBOOT"))
   merges <- spelled(papers)
   expect_identical(as.data.frame(merges)$keyword, "CHATBOT")
-  evidence <- as.data.frame(merges, what = "evidence")
+  evidence <- as.data.frame(merges, table = "evidence")
   expect_named(evidence, c("pair", "column", "together", "shared_keywords", "similarity",
                            "example_keyword", "example_variant", "ai_model"))
   expect_identical(evidence$together, 1L)
@@ -200,7 +200,7 @@ test_that("ask_ai talks to an OpenAI-compatible server", {
   x <- as.data.frame(run$value)
   expect_true(all(x$ai_verdict == "same"))
   expect_true(all(x$ai_name == "MERGED NAME"))
-  expect_true(all(as.data.frame(run$value, what = "evidence")$ai_model == "llama3.1"))
+  expect_true(all(as.data.frame(run$value, table = "evidence")$ai_model == "llama3.1"))
   expect_false(grepl("secret", paste(deparse(run$value), collapse = ""), fixed = TRUE))
 })
 
@@ -290,7 +290,7 @@ test_that("again asks only about the chosen verdicts", {
   httr2::local_mocked_responses(fake_server(all_same))
   second <- asked(first, model = "big", key = "k", again = "unsure")
   expect_match(second$messages[1], "about 2 pair")
-  models <- as.data.frame(second$value, what = "evidence")$ai_model
+  models <- as.data.frame(second$value, table = "evidence")$ai_model
   expect_identical(models, c("big", "big", "small", "small", "small"))
 })
 
@@ -413,7 +413,7 @@ test_that("keywords_clean applies the accepted pairs only and warns about open o
   expect_identical(de[2], "BEHAVIOR CHANGE; SOCIAL NETWORK; WEB 3.0")
   expect_match(de[4], "RNN; ANALYSIS OF DATA", fixed = TRUE)
   expect_identical(de[6], "MEDITATION")
-  expect_setequal(as.data.frame(review_read(file), what = "replace")$OLD,
+  expect_setequal(as.data.frame(review_read(file), table = "replace")$OLD,
                   c("BEHAVIOUR CHANGE", "SOCIAL NETWORKING"))
 })
 
@@ -470,7 +470,7 @@ test_that("decision_2 overrules decision, and an empty decision_2 keeps the AI's
   expect_identical(x$final, c("accept", "reject", "reject", "accept", "reject"))
   expect_identical(x$decision_2, c(NA, NA, "reject", "accept", "reject"))
   expect_output(print(review_read(file)), "overruling the AI on 1")
-  expect_setequal(as.data.frame(review_read(file), what = "replace")$OLD, c("BEHAVIOUR CHANGE", "RNN"))
+  expect_setequal(as.data.frame(review_read(file), table = "replace")$OLD, c("BEHAVIOUR CHANGE", "RNN"))
   expect_no_warning(.keywords_clean(review_papers(), replace = file))
 
   edit_sheet(file, c(`2` = "maybe"))
@@ -518,7 +518,7 @@ test_that("a .csv review sheet round-trips, also when saved back with ;", {
   x <- as.data.frame(review_read(file))
   expect_identical(x$final[x$pair == 5L], "reject")
   expect_false(anyNA(x$ai_verdict))
-  expect_false("SOCIAL NETWORKING" %in% as.data.frame(review_read(file), what = "replace")$OLD)
+  expect_false("SOCIAL NETWORKING" %in% as.data.frame(review_read(file), table = "replace")$OLD)
   de <- suppressWarnings(.keywords_clean(review_papers(), replace = file))$DE
   expect_identical(de[2], "BEHAVIOR CHANGE; SOCIAL NETWORKING; WEB 3.0")
 })
@@ -585,7 +585,7 @@ test_that("review_read() reads a checked .csv sheet counted by hand, in any row 
   # Without the AI's answers there is no agreement to measure.
   expect_true(all(is.na(counts$agreement)))
   expect_identical(as.data.frame(report)$final, c("accept", "accept", "reject", "check", "check"))
-  replace <- as.data.frame(report, what = "replace")
+  replace <- as.data.frame(report, table = "replace")
   expect_identical(replace$OLD, c("BEHAVIOUR CHANGE", "ANALYSIS OF DATA"))
   expect_identical(replace$NEW, c("BEHAVIOR CHANGE", "DATA ANALYSIS"))
   # Invariant: the rows of the sheet in another order give the same report.

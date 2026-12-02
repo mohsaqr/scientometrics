@@ -55,7 +55,7 @@ test_that("`remove` is in every verb that counts entries", {
   expect_message(by_year <- .frequencies(papers, "keywords", every = 1, remove = "mooc"), "3 entries left out")
   expect_false("MOOC" %in% shown(by_year)$name)
   whole <- quiet(data_descriptives(papers, remove = "mooc"))
-  expect_false("MOOC" %in% as.data.frame(whole, what = "frequencies_keywords")$name)
+  expect_false("MOOC" %in% as.data.frame(whole, table = "frequencies_keywords")$name)
 })
 
 test_that("a network is built without the values removed", {
@@ -79,8 +79,8 @@ test_that("without a field, every field is counted: a tidy table each", {
   expect_s3_class(every, "scientometrics_tables")
   expect_identical(names(every), c("sources", "authors", "keywords"))
   # Each table is the one the function returns for that field alone.
-  expect_identical(as.data.frame(every, what = "keywords"), as.data.frame(.frequencies(papers, "keywords")))
-  expect_identical(as.data.frame(every, what = "authors"), as.data.frame(.frequencies(papers, "authors")))
+  expect_identical(as.data.frame(every, table = "keywords"), as.data.frame(.frequencies(papers, "keywords")))
+  expect_identical(as.data.frame(every, table = "authors"), as.data.frame(.frequencies(papers, "authors")))
   # Printing shows every table.
   expect_output(print(every), "Top sources.*Top authors.*Top keywords")
   # One data frame of all of them on request: the field first; a column one field has not is NA.
@@ -96,7 +96,7 @@ test_that("without a field, every field is counted: a tidy table each", {
   # What `remove` leaves out is said once, for the field that holds it.
   expect_message(.frequencies(papers, remove = "mooc"), "1 of 1 values found in keywords")
   expect_false("MOOC" %in% toupper(as.data.frame(quiet(.frequencies(papers, remove = "mooc")))$name))
-  expect_error(as.data.frame(every, what = "nothing"), class = "scientometrics_bad_input")
+  expect_error(as.data.frame(every, table = "nothing"), class = "scientometrics_bad_input")
   expect_error(.frequencies(papers, "nothing"), class = "scientometrics_bad_input")
   expect_error(.frequencies(papers, column = "DE"), class = "scientometrics_bad_input")
 })
@@ -123,7 +123,7 @@ test_that("an analysis prints one table for each part, and every table when aske
   expect_identical(names(figures), names(all))
   expect_true(length(every) > length(figures))
   expect_true(all(vapply(c(figures, every), inherits, logical(1), "ggplot")))
-  expect_s3_class(plot(all, what = "frequencies_keywords"), "ggplot")
+  expect_s3_class(plot(all, table = "frequencies_keywords"), "ggplot")
 })
 
 test_that("an analysis is a list of parts, and a part a list of tables", {
@@ -147,7 +147,7 @@ test_that("an analysis is a list of parts, and a part a list of tables", {
   expect_named(listed, c("part", "table", "result", "what", "rows", "title"))
   expect_equal(nrow(listed), sum(lengths(unclass(all))))
   # A table is still asked for by its one name.
-  expect_identical(as.data.frame(all, what = "frequencies_keywords"), as.data.frame(.frequencies(dated, "keywords")))
+  expect_identical(as.data.frame(all, table = "frequencies_keywords"), as.data.frame(.frequencies(dated, "keywords")))
   expect_error(summary(all, "nothing"), class = "scientometrics_bad_input")
 })
 
@@ -176,12 +176,12 @@ test_that("a function given the analysis returns the table the analysis holds", 
   expect_error(.frequencies(all, "keywords", remove = "mooc"), class = "scientometrics_bad_input")
   expect_error(field_growth(all, span = c(2020, 2021)), class = "scientometrics_bad_input")
   expect_error(.frequencies(all, "institutions"), class = "scientometrics_bad_input")
-  # Every result is a list of data frames: reached by name, or handed over by result_get().
+  # Every result is a list of data frames: reached by name, or handed over by get_results().
   one <- .frequencies(all, "keywords", n = 2)
-  expect_equal(result_get(one), list(frequencies = one$frequencies), ignore_attr = "class")
+  expect_equal(get_results(one), list(frequencies = one$frequencies), ignore_attr = "class")
   expect_true(is.data.frame(one$frequencies))
-  expect_true(all(vapply(result_get(all), is.data.frame, logical(1))))
-  expect_equal(result_get(all, "hindex_authors"), all$authors$hindex$hindex, ignore_attr = "class")
-  expect_error(result_get(one, "nothing"), class = "scientometrics_bad_input")
-  expect_error(result_get(data.frame()), class = "scientometrics_bad_input")
+  expect_true(all(vapply(get_results(all), is.data.frame, logical(1))))
+  expect_equal(get_results(all, "hindex_authors"), all$authors$hindex$hindex, ignore_attr = "class")
+  expect_error(get_results(one, "nothing"), class = "scientometrics_bad_input")
+  expect_error(get_results(data.frame()), class = "scientometrics_bad_input")
 })

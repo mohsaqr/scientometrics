@@ -132,10 +132,10 @@ authors' keywords. Default \code{FALSE}.}
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
 }
 \value{
-A \code{scientometrics_result}. \code{result_get(x, "cooccurrence")} has
+A \code{scientometrics_result}. \code{get_results(x, "cooccurrence")} has
 one row per pair of followed entries that share at least one paper,
 most papers first (then \code{name}, then \code{by}): \code{name} (the entry of
-\code{what}), \code{by} (the entry of \code{by}), \code{papers} (papers with both),
+the subject), \code{by} (the entry of \code{by}), \code{papers} (papers with both),
 \code{percent_name} (the pair's percent of the papers of \code{name} over the
 pairs followed), \code{percent_by} (the same for \code{by}), \code{expected} (the
 papers the totals give the pair, were the two unrelated) and \code{residual}
@@ -144,7 +144,7 @@ papers the totals give the pair, were the two unrelated) and \code{residual}
 heatmap and other figures listed in \code{\link[=plot.scientometrics_result]{plot.scientometrics_result()}}.
 
 Raises \code{scientometrics_bad_input} when \code{data} is not a data frame,
-\code{what} or \code{by} is not a field, the two are the same field read from the
+\code{by} is not a field, the two are the same field read from the
 same column, \code{n} or \code{by_n} is not a whole number of 1 or more, \code{sep} is
 not one string, or a column is missing.
 }

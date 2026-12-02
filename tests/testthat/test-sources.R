@@ -412,15 +412,15 @@ test_that("data_completeness() gives each field its share missing by hand, whate
   papers <- data_tidy(data.frame(title = c("A", "B", "C", "D"), year = c(2020, 2021, NA, 2022),
                                doi = c("10.1/a", "", NA, "10.1/d"), cited_by_count = c(3, 0, 1, 2),
                                stringsAsFactors = FALSE))
-  table <- result_get(quiet(data_completeness(papers)), "completeness")
+  table <- get_results(quiet(data_completeness(papers)), "completeness")
   # doi: "" and NA, 2 of 4 papers (50%, Poor); year: NA, 1 of 4 (25%, Poor).
   expect_equal(table$missing[table$field == "doi"], 2L)
   expect_equal(table$percent_missing[table$field == "doi"], 50)
   expect_equal(table$percent_missing, 100 * table$missing / table$papers)
   # With no text counted as missing, only the NA of doi is.
-  strict <- result_get(quiet(data_completeness(papers, missing_values = character(0))), "completeness")
+  strict <- get_results(quiet(data_completeness(papers, missing_values = character(0))), "completeness")
   expect_equal(strict$missing[strict$field == "doi"], 1L)
-  reversed <- result_get(quiet(data_completeness(papers[4:1, ])), "completeness")
+  reversed <- get_results(quiet(data_completeness(papers[4:1, ])), "completeness")
   expect_equal(reversed, table)
   expect_equal(as.data.frame(quiet(data_completeness(papers))), table, ignore_attr = "class")
 })
@@ -455,10 +455,10 @@ test_that("data_deduplicate() keeps and removes every record once, whatever the 
   stacked <- quiet(data_merge(scopus = sources$scopus, wos = sources$wos))
   invisible(lapply(list(NULL, "wos", "scopus"), \(preferred) {
     result <- quiet(data_deduplicate(stacked, prefer = preferred))
-    kept <- result_get(result, "papers")
-    removed <- result_get(result, "removed")
+    kept <- get_results(result, "papers")
+    removed <- get_results(result, "removed")
     expect_setequal(c(kept$id, removed$id), stacked$id)
-    expect_equal(sum(result_get(result, "rules")$removed), nrow(removed))
+    expect_equal(sum(get_results(result, "rules")$removed), nrow(removed))
   }))
   expect_error(data_deduplicate(stacked, rules = c("doi", "doi")), class = "scientometrics_bad_input")
   expect_error(data_deduplicate(stacked, rules = "abstract"), class = "scientometrics_bad_input")

@@ -548,23 +548,23 @@
 #' @return A `scientometrics_result` of kind `"author_status"`, a list of
 #'   five data frames.
 #'
-#'   `result_get(x, "status")`, one row per indicator: `section`, `set`
+#'   `get_results(x, "status")`, one row per indicator: `section`, `set`
 #'   (`"core"` or `"detailed"`), then the columns of the status table of
 #'   [field_trends()]: `indicator`, `label`, `kind`, `years`, `first_year`,
 #'   `last_year`, `first`, `last`, `slope`, `slope_low`, `slope_high`,
 #'   `intercept`, `tau`, `p_value`, `exact`, `p_adjusted` (only with
 #'   `adjust`), `serial_ratio`, `serial_p`, `trend`, `holds` and `source`.
 #'
-#'   `result_get(x, "years")`, one row per indicator and year: `section`,
+#'   `get_results(x, "years")`, one row per indicator and year: `section`,
 #'   `indicator`, `label`, `year`, `value`, `conf_low`, `conf_high`, `n`,
 #'   `basis`, and for an indicator made of counts `count`, `out_of` and
 #'   `counted`, which says in words what they count.
 #'
-#'   `result_get(x, "shares")`, one row per indicator that is a share: the
+#'   `get_results(x, "shares")`, one row per indicator that is a share: the
 #'   odds ratio a year with its interval, the dispersion and the
 #'   Cochran-Armitage test, as in [field_trends()].
 #'
-#'   `result_get(x, "authors")`, one row per author followed, most papers
+#'   `get_results(x, "authors")`, one row per author followed, most papers
 #'   first: `author`, `papers` (in the years tested), `papers_fractional` (a
 #'   paper of four authors gives each a quarter), `first_year`, `last_year`
 #'   and `active_years` (the distinct years with a paper, in the whole
@@ -574,7 +574,7 @@
 #'   `share_change_low` and `share_change_high`, `tau`, `p_value`,
 #'   `p_adjusted` (only with `adjust`), `trend`, `serial_p` and `holds`.
 #'
-#'   `result_get(x, "cohorts")`, one row per year tested in which an author
+#'   `get_results(x, "cohorts")`, one row per year tested in which an author
 #'   published a first paper: `entered` (the year), `authors`,
 #'   `one_paper_only` and `percent_one_paper_only`, `led_a_paper` (first or
 #'   only author at least once) and `percent_led_a_paper`, and
@@ -722,11 +722,11 @@
 #' )
 #' status <- authorship_trends(papers, n = 5, period = 3, window = 2)
 #' status
-#' result_get(status, "authors")
-#' result_get(status, "cohorts")
+#' get_results(status, "authors")
+#' get_results(status, "cohorts")
 #' detailed <- authorship_trends(papers, n = 5, period = 3, window = 2, detailed = TRUE)
 #' # Two sections the detailed indicators fill.
-#' added <- result_get(detailed, "status", measure = c("freshness", "network"))
+#' added <- get_results(detailed, "status", measure = c("freshness", "network"))
 #' added
 #' @export
 authorship_trends <- function(data, n = 20, span = NULL, conf_level = 0.95, adjust = "none", period = 5, window = 3,

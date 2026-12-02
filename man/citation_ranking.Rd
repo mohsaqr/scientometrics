@@ -43,7 +43,7 @@ out. Default \code{NULL}: all years together.}
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
 }
 \value{
-A \code{scientometrics_result}. Its table \code{result_get(x, "cited")}
+A \code{scientometrics_result}. Its table \code{get_results(x, "cited")}
 (also \code{as.data.frame(x)}) has one row per paper, most citations first
 (papers without a count last), at most \code{n} rows: \code{paper} (the label),
 \code{doi} (empty when the data has no DOI column), \code{citations},

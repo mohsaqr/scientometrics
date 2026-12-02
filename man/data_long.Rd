@@ -7,7 +7,7 @@
 \usage{
 data_long(
   data,
-  what = c("authors", "keywords", "keywords_plus", "institutions", "countries",
+  field = c("authors", "keywords", "keywords_plus", "institutions", "countries",
     "references"),
   sep = ";"
 )
@@ -15,7 +15,7 @@ data_long(
 data_wide(
   data,
   long,
-  what = c("authors", "keywords", "keywords_plus", "institutions", "countries",
+  field = c("authors", "keywords", "keywords_plus", "institutions", "countries",
     "references"),
   sep = ";"
 )
@@ -24,14 +24,14 @@ data_wide(
 \item{data}{A bibliography (\code{\link[=data_tidy]{data_tidy()}}, \code{\link[=data_read]{data_read()}}) or a bibliometrix
 data frame.}
 
-\item{what}{The field: \code{"authors"} (default), \code{"keywords"},
+\item{field}{The field: \code{"authors"} (default), \code{"keywords"},
 \code{"keywords_plus"}, \code{"institutions"}, \code{"countries"} (the column
 \code{country}) or \code{"references"}.}
 
 \item{sep}{The separator of the values, one string. Default \code{";"}.}
 
 \item{long}{A data frame with \code{id} and the value column \code{data_long()} names
-for \code{what} (\code{author}, \code{keyword}, ...), and optionally \code{position}; most
+for \code{field} (\code{author}, \code{keyword}, ...), and optionally \code{position}; most
 often the result of \code{data_long()}, edited.}
 }
 \value{
@@ -43,7 +43,7 @@ row. \code{data_wide()}: \code{data}, tidy, one row per paper, with the field
 replaced by the values of \code{long}. Raises \code{scientometrics_bad_input} for
 a bad \code{data} or \code{sep}, a field \code{data} does not have, a \code{long} that is
 not a data frame with \code{id} and the value column, or an \code{id} of \code{long}
-that \code{data} does not have. A \code{what} outside the list is refused by
+that \code{data} does not have. A \code{field} outside the list is refused by
 \code{\link[=match.arg]{match.arg()}}, with an error of base R's class.
 }
 \description{
@@ -70,12 +70,12 @@ papers <- data_tidy(data.frame(
   AU = c("SAQR M;LOPEZ-PERNAS S", "TEDRE M"),
   PY = c(2023, 2024)
 ))
-long <- data_long(papers, what = "authors")
+long <- data_long(papers, field = "authors")
 long
-data_wide(papers, long, what = "authors")
+data_wide(papers, long, field = "authors")
 # Edit in the long form, then return it: the second author of the first paper goes.
 first_authors <- subset(long, position == 1)
-data_wide(papers, first_authors, what = "authors")
+data_wide(papers, first_authors, field = "authors")
 }
 \seealso{
 \code{\link[=data_tidy]{data_tidy()}}; \code{\link[=data_replace]{data_replace()}} to replace values by a table.

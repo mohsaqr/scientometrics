@@ -9,13 +9,13 @@
 \usage{
 \method{print}{scientometrics_tables}(x, ...)
 
-\method{as.data.frame}{scientometrics_tables}(x, row.names = NULL, optional = FALSE, ..., what = NULL)
+\method{as.data.frame}{scientometrics_tables}(x, row.names = NULL, optional = FALSE, ..., table = NULL)
 
 \method{plot}{scientometrics_tables}(x, ...)
 }
 \arguments{
 \item{x}{A \code{scientometrics_tables}, from one of the verbs above called
-without \code{what}.}
+for every field.}
 
 \item{...}{For \code{print()}, passed to the print method of each result (for
 example \code{n}, the rows shown of each). For \code{plot()}, passed to the plot
@@ -23,22 +23,22 @@ method of each result (for example \code{type} or \code{measure}).}
 
 \item{row.names, optional}{Unused; present for the generic.}
 
-\item{what}{For \code{as.data.frame()}: the field whose table is wanted, such as
+\item{table}{For \code{as.data.frame()}: the field whose table is wanted, such as
 \code{"keywords"}. Default \code{NULL}: every table, stacked.}
 }
 \value{
 \code{print()} prints the result of each field, a blank line after each,
 and returns \code{x} invisibly. \code{as.data.frame()} returns a base data frame:
-without \code{what}, one row per entry of each field, with a first column
-\code{what} (the field) before the columns of the tables; with \code{what}, the main
+without \code{table}, one row per entry of each field, with a first column
+\code{what} (the field) before the columns of the tables; with \code{table}, the main
 table of that field alone. \code{plot()} prints the figure of each field and
 returns the figures invisibly, a list of \code{ggplot} objects named by field.
-Raises \code{scientometrics_bad_input} when \code{what} is not one non-empty string
+Raises \code{scientometrics_bad_input} when \code{table} is not one non-empty string
 or names a field the set does not hold.
 }
 \description{
 \code{\link[=keyword_descriptives]{keyword_descriptives()}}, \code{\link[=keyword_thresholds]{keyword_thresholds()}}, \code{\link[=keyword_concentration]{keyword_concentration()}} and \code{\link[=keyword_distribution]{keyword_distribution()}},
-called without \code{what}, count every field the data has and return a
+called for every field, count every field the data has and return a
 \code{scientometrics_tables}: one result per field, named by the field
 (\code{"sources"}, \code{"authors"}, \code{"institutions"}, \code{"countries"}, \code{"keywords"},
 \code{"keywords_plus"}, \code{"document_types"}), each the result the verb returns
@@ -48,7 +48,7 @@ frame, and draw it.
 \code{as.data.frame()} puts the main tables one under the other, the field in a
 first column \code{what}. A column that one field's table lacks (such as
 \code{papers_fractional}, which only the authors have) is \code{NA} for the other
-fields. With \code{what}, it returns the main table of one field. \code{\link[=result_get]{result_get()}}
+fields. With \code{table}, it returns the main table of one field. \code{\link[=get_results]{get_results()}}
 hands over every table of the set, further tables included, as a named
 list.
 }
@@ -62,9 +62,9 @@ papers <- data.frame(
 # A set of tables comes from an earlier name used without a field.
 every_field <- suppressWarnings(frequencies(papers))
 every_field
-result_get(every_field, analysis = "keywords")
+get_results(every_field, analysis = "keywords")
 }
 \seealso{
-\code{\link[=result_get]{result_get()}} for every table of the set; \code{\link[=keyword_descriptives]{keyword_descriptives()}},
+\code{\link[=get_results]{get_results()}} for every table of the set; \code{\link[=keyword_descriptives]{keyword_descriptives()}},
 \code{\link[=keyword_thresholds]{keyword_thresholds()}}, \code{\link[=keyword_concentration]{keyword_concentration()}} and \code{\link[=keyword_distribution]{keyword_distribution()}}, which make it.
 }

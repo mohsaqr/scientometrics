@@ -434,7 +434,7 @@ test_that("on the eight equally likely three-author papers, alpha for all author
     gender = gsub("M", "male", gsub("F", "female", mixes, fixed = TRUE), fixed = TRUE),
     PY = 2020
   )
-  found <- result_get(quiet(gender_homophily(papers, within = NULL, permutations = 20, bootstrap = 20,
+  found <- get_results(quiet(gender_homophily(papers, within = NULL, permutations = 20, bootstrap = 20,
                                               interval_shuffles = 0)), "homophily")
   # p: (m - 1) / 2 over the seven papers with a man, 0 (x3), 1/2 (x3), 1: 2.5 / 7.
   # q: m / 2 over the seven papers with a woman, 0, 1/2 (x3), 1 (x3): 4.5 / 7.

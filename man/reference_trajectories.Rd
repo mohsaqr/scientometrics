@@ -43,7 +43,7 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 A \code{scientometrics_result} with two tables. \code{plot(x)} draws the
 citations of each work by year, one panel each.
 
-\code{result_get(x, "trajectories")}, one row per work, most cited first
+\code{get_results(x, "trajectories")}, one row per work, most cited first
 (ties by key): \code{reference} (the most frequent text of the work),
 \code{cited_year} (its year), \code{citations} (citing papers, from its year on),
 \code{first_cited}, \code{last_cited}, \code{peak_year}, \code{peak_citations},
@@ -51,7 +51,7 @@ citations of each work by year, one panel each.
 one per coded year, \code{NA} when not typed), \code{type} (\code{NA} when not typed)
 and \code{work} (the key of the work, see \code{\link[=reference_extract]{reference_extract()}}).
 
-\code{result_get(x, "counts")}, one row per work and citing year in which it
+\code{get_results(x, "counts")}, one row per work and citing year in which it
 is cited: \code{work}, \code{citing_year}, \code{citations}.
 
 Raises \code{scientometrics_bad_input} for a bad argument, when \code{data} has no
@@ -135,8 +135,8 @@ papers <- data.frame(references = cites,
 # Lee is cited once in 2002, then sleeps until 2010: beauty 11, awakening
 # in 2009. Kim rises from 2006 and fades: beauty 3.
 paths <- reference_trajectories(papers, min_citations = 2)
-result_get(paths, "trajectories")
-result_get(paths, "counts")
+get_results(paths, "trajectories")
+get_results(paths, "counts")
 }
 \references{
 Ke, Q., Ferrara, E., Radicchi, F., & Flammini, A. (2015). Defining and

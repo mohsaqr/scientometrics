@@ -16,13 +16,13 @@
 #' * describe: [data_descriptives()] and the describing verbs ([keyword_descriptives()],
 #'   [keyword_trends()], [author_hindex()], [citation_percentiles()], [citation_disruption()],
 #'   the `author_` and `reference_` verbs, and more), each returning a
-#'   result whose tables [result_get()] gives as data frames;
+#'   result whose tables [get_results()] gives as data frames;
 #' * map: [three_fields()], [network_coupling()] and the network verbs;
 #' * draw for print: `plot()` and [figure_save()]; in a Quarto or R
 #'   Markdown document a result is shown as tables ([knit_print]).
 #'
 #' @section How the functions are named:
-#' Every function starts with its subject.
+#' Every function starts with its subject, except [get_results()], which takes the tables of any result.
 #'
 #' * The name of a subject alone runs its analyses: [authors()],
 #'   [authorship()], [keywords()], [vocabulary()], [themes()], [references()],
@@ -40,7 +40,7 @@
 #' * `plot = TRUE` in an analysis draws its default figure; the `figure_`
 #'   functions ([figure_bar()], [figure_bands()], [figure_lines()] and more)
 #'   choose another. Printing a result names the figures that apply to it.
-#' * [result_get()] takes the tables of a result.
+#' * [get_results()] takes the tables of a result.
 #'
 #' The earlier names work for one more version with a warning: see
 #' [renamed].

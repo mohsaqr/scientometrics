@@ -38,13 +38,13 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 }
 \value{
 A \code{scientometrics_result} with two tables.
-\code{result_get(x, "growth")} has one row per measure: \code{measure}, \code{value},
+\code{get_results(x, "growth")} has one row per measure: \code{measure}, \code{value},
 \code{conf_low}, \code{conf_high} and \code{note} (what the measure is and what it
 rests on). The measures are \code{years} (in the fit), \code{papers},
 \code{growth_percent_per_year}, \code{doubling_time_years} (an interval reaching
 \code{Inf} when no growth cannot be ruled out), \code{cagr_percent},
 \code{average_growth_percent} and \code{dispersion} (1 for Poisson scatter).
-\code{result_get(x, "fitted")} has one row per year: \code{year}, \code{papers} and
+\code{get_results(x, "fitted")} has one row per year: \code{year}, \code{papers} and
 \code{fitted} (the papers the model gives).
 
 Raises \code{scientometrics_bad_input} when \code{data} is not a data frame, the
@@ -98,7 +98,7 @@ like) is then refused: it is set in \code{\link[=data_descriptives]{data_descrip
 papers <- data.frame(PY = rep(2015:2024, times = c(2, 3, 3, 5, 6, 8, 11, 13, 18, 22)))
 grown <- field_growth(papers)
 grown
-result_get(grown, "fitted")
+get_results(grown, "fitted")
 # Without the last year, which may be incomplete.
 field_growth(papers, drop_last = TRUE)
 }

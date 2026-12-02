@@ -47,7 +47,7 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 A \code{scientometrics_result} with two tables. \code{plot(x)} draws the
 share still cited of each cohort.
 
-\code{result_get(x, "cohorts")}, one row per cohort (first citing year):
+\code{get_results(x, "cohorts")}, one row per cohort (first citing year):
 \code{cohort}; \code{works}, the works first cited that year; \code{percent_once}, the
 percentage of them cited in one year only; \code{followed}, those with
 \code{min_citations} citing papers or more; \code{ended} and \code{still_cited}, the
@@ -56,7 +56,7 @@ as a percentage of \code{followed} (\code{NA} when the cohort has no curve: no e
 can be seen yet, or no work of it is followed); \code{median_years},
 \code{median_lower} and \code{median_upper}, in years.
 
-\code{result_get(x, "survival")}, one row per cohort and year since the first
+\code{get_results(x, "survival")}, one row per cohort and year since the first
 citation, for the years in which an exit can be seen (no rows when there
 are none): \code{cohort}, \code{years}, \code{at_risk}, \code{exits}, \code{survival} (\code{S(t)}, a
 share from 0 to 1), \code{lower} and \code{upper} (its limits).
@@ -141,8 +141,8 @@ papers <- data.frame(
 )
 # Lee (cohort 2010) leaves after 2 years; Kim (cohort 2011) after 2 years.
 lasting <- reference_survival(papers)
-result_get(lasting, "cohorts")
-result_get(lasting, "survival")
+get_results(lasting, "cohorts")
+get_results(lasting, "survival")
 }
 \references{
 Greenwood, M. (1926). \emph{The natural duration of cancer} (Reports on Public

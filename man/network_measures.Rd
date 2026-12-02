@@ -6,7 +6,7 @@
 \usage{
 network_measures(
   data,
-  what = c("authors", "keywords", "keywords_plus", "countries", "institutions",
+  network = c("authors", "keywords", "keywords_plus", "countries", "institutions",
     "sources", "references"),
   counting = "full",
   similarity = "none",
@@ -30,7 +30,7 @@ network_measures(
 \code{bibnets_network} edge list as \code{\link[=network_of]{network_of()}} or bibnets returns it
 (\code{from}, \code{to}, \code{weight}, \code{count}).}
 
-\item{what}{The nodes: \code{"authors"} (default), \code{"keywords"},
+\item{network}{The nodes: \code{"authors"} (default), \code{"keywords"},
 \code{"keywords_plus"}, \code{"countries"}, \code{"institutions"}, \code{"sources"} or
 \code{"references"}. Each goes to its bibnets function:
 \code{\link[bibnets:author_network]{bibnets::author_network()}}, \code{\link[bibnets:keyword_network]{bibnets::keyword_network()}},
@@ -80,7 +80,7 @@ hub and authority scores: one whole number, 0 or more. Default 1.}
 out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
 
-\item{remove}{Values left out of the entries described (needs \code{what}): the
+\item{remove}{Values left out of the entries described: the
 search terms of the study or words too general to say anything. A
 character vector, or a data frame or file whose first column holds them.
 Only a whole value is left out, never part of one; capitals and spacing
@@ -92,9 +92,9 @@ left out. Default \code{NULL}: nothing.}
 }
 \value{
 A \code{scientometrics_result} with four tables, each read with
-\code{\link[=result_get]{result_get()}}:
+\code{\link[=get_results]{get_results()}}:
 \itemize{
-\item \code{result_get(x, "network_measures")} (the main table): one row per
+\item \code{get_results(x, "network_measures")} (the main table): one row per
 measure, \code{measure} and \code{value}. The measures: \code{nodes}, \code{links},
 \code{density}, \code{transitivity} (global), \code{diameter}, \code{mean_path_length},
 \code{components}, \code{largest_component} (its nodes),
@@ -103,16 +103,16 @@ measure, \code{measure} and \code{value}. The measures: \code{nodes}, \code{link
 \code{communities}, \code{modularity} and, for a stochastic algorithm,
 \code{community_runs}, \code{community_partitions} (distinct partitions among
 the runs) and \code{community_agreement}.
-\item \code{result_get(x, "nodes")}: one row per node, most links first, then
+\item \code{get_results(x, "nodes")}: one row per node, most links first, then
 largest strength, then name. \code{node}, \code{community}, \code{degree}, \code{strength}
 (sum of weights), \code{degree_centrality}, \code{closeness}, \code{betweenness},
 \code{eigenvector}, \code{pagerank}, \code{hub}, \code{authority}.
-\item \code{result_get(x, "communities")}: one row per community, largest first
+\item \code{get_results(x, "communities")}: one row per community, largest first
 (communities of one size in the algorithm's own order). \code{community},
 \code{nodes}, \code{links_within}, \code{links_out}, \code{top_nodes} (its first three
 nodes in the order of the \code{nodes} table). Absent with
 \code{communities = "none"}.
-\item \code{result_get(x, "degree_distribution")}: one row per degree. \code{degree},
+\item \code{get_results(x, "degree_distribution")}: one row per degree. \code{degree},
 \code{nodes}, \code{proportion} and \code{cumulative} (the share of nodes with that
 degree or more).
 }
@@ -123,7 +123,7 @@ Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{weighted},
 \code{starts} or \code{seed}; when the papers lack the column of the field; when
 the network has no link; and when \code{weighted = TRUE} meets a weight that
 is not positive and finite. Raises \code{scientometrics_missing_package}
-without igraph or bibnets. A \code{what} or \code{communities} outside the choices
+without igraph or bibnets. A \code{network} or \code{communities} outside the choices
 is refused by \code{match.arg()}, with an unclassed error.
 }
 \description{
@@ -200,11 +200,11 @@ papers <- data.frame(
   PY = 2019:2023
 )
 if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", quietly = TRUE)) {
-  measured <- network_measures(papers, what = "authors")
+  measured <- network_measures(papers, network = "authors")
   print(measured)
-  nodes <- result_get(measured, "nodes")
+  nodes <- get_results(measured, "nodes")
   print(nodes)
-  result_get(measured, "communities")
+  get_results(measured, "communities")
 }
 }
 \references{

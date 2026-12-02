@@ -37,7 +37,7 @@ an end open. Default \code{NULL}: every year.}
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
 }
 \value{
-A \code{scientometrics_result} with one table, \code{result_get(x, "concentration")}, one row per citing year with a named work:
+A \code{scientometrics_result} with one table, \code{get_results(x, "concentration")}, one row per citing year with a named work:
 \itemize{
 \item \code{year}: the citing year;
 \item \code{works}: the distinct works cited that year (\eqn{n});
@@ -118,7 +118,7 @@ papers <- data.frame(
 # 2010: Lee cited twice, Kim once: Gini 1/6, HHI 5/9, top work 2/3 of the
 # citations.
 concentrated <- reference_concentration(papers, top = 0.5)
-result_get(concentrated, "concentration")
+get_results(concentrated, "concentration")
 }
 \references{
 Chu, J. S. G., & Evans, J. A. (2021). Slowed canonical progress in large

@@ -291,14 +291,14 @@ test_that("distribution gives the frequency of each count and its summary", {
   expect_identical(plain(spread)$count, c(2L, 1L, 1L))
   expect_equal(plain(spread)$percent, c(50, 25, 25))
   expect_equal(plain(spread)$cumulative_percent, c(50, 75, 100))
-  statistics <- as.data.frame(spread, what = "summary")
+  statistics <- as.data.frame(spread, table = "summary")
   value <- stats::setNames(statistics$value, statistics$measure)
   expect_equal(value[c("n", "mean", "median", "max")], c(n = 4, mean = 7 / 4, median = 1.5, max = 3))
   cited <- plain(.distribution(hand_papers(), what = "citations"))
   expect_identical(cited$value, c(0, 4, 10, 30))
   expect_message(.distribution(transform(hand_papers(), TC = c(1, NA, 2, 3)), what = "citations"),
                  "1 papers without a citation count")
-  expect_error(as.data.frame(spread, what = "nothing"), class = "scientometrics_bad_input")
+  expect_error(as.data.frame(spread, table = "nothing"), class = "scientometrics_bad_input")
 })
 
 test_that("hindex follows Hirsch and Egghe", {
@@ -346,7 +346,7 @@ test_that("fit_lotka gives the productivity table and both exponents", {
   expect_identical(main$authors, c(2L, 1L, 1L))
   expect_equal(sum(main$theoretical), 1)
   expect_equal(sum(main$fitted), 1)
-  fit <- as.data.frame(law, what = "fit")
+  fit <- as.data.frame(law, table = "fit")
   expect_named(fit, c("measure", "value", "conf_low", "conf_high"))
   expect_false(is.na(subset(fit, measure == "beta_mle")$conf_low))
   expect_error(authorship_lotka(data.frame(AU = c("A", "B"))), class = "scientometrics_bad_input")
@@ -361,10 +361,10 @@ test_that("fit_bradford cuts the sources into three zones", {
   # A third of 12 papers is 4: no source stays under it, so the first alone is the core;
   # two thirds is 8: one source stays under it, so zone 2 ends at the second.
   expect_identical(main$zone, c("Zone 1", "Zone 2", "Zone 3", "Zone 3", "Zone 3"))
-  zones <- as.data.frame(core, what = "zones")
+  zones <- as.data.frame(core, table = "zones")
   expect_identical(zones$sources, c(1L, 1L, 3L))
   expect_equal(zones$percent_papers, 100 * c(6, 3, 3) / 12)
-  fit <- as.data.frame(core, what = "fit")
+  fit <- as.data.frame(core, table = "fit")
   expect_equal(subset(fit, measure == "multiplier")$value, (1 / 1 + 3 / 1) / 2)
   # A core that already holds two thirds of the papers stays the core.
   expect_identical(plain(source_bradford(data.frame(SO = c("A", "A", "A", "B"))))$zone, c("Zone 1", "Zone 3"))
@@ -430,14 +430,14 @@ test_that("growth recovers a known growth rate", {
   expect_lt(rate$conf_low, 20)
   expect_gt(rate$conf_high, 20)
   expect_equal(subset(measures, measure == "doubling_time_years")$value, log(2) / log(1.2), tolerance = 0.01)
-  curve <- as.data.frame(grown, what = "fitted")
+  curve <- as.data.frame(grown, table = "fitted")
   expect_identical(curve$papers, as.integer(counts))
   # Without the last year the fit covers one year fewer.
   expect_identical(nrow(as.data.frame(field_growth(data.frame(PY = rep(years, times = counts)), drop_last = TRUE),
-                                      what = "fitted")), length(years) - 1L)
+                                      table = "fitted")), length(years) - 1L)
   # The average rate is taken over the same years as the fit: 1, 2, 0 papers -> +100% and -100%.
   trimmed <- field_growth(data.frame(PY = c(2020, 2021, 2021, 2023)), drop_last = TRUE)
-  expect_identical(as.data.frame(trimmed, what = "fitted")$papers, c(1L, 2L, 0L))
+  expect_identical(as.data.frame(trimmed, table = "fitted")$papers, c(1L, 2L, 0L))
   expect_equal(subset(plain(trimmed), measure == "average_growth_percent")$value, 0)
   # No growth: an interval that reaches no doubling at all.
   flat <- plain(field_growth(data.frame(PY = rep(2010:2019, each = 5))))
@@ -450,7 +450,7 @@ test_that("the laws and indices are those of bibliometrix", {
   laws <- reference$expected$laws
   law <- authorship_lotka(reference$M)
   expect_equal(plain(law)[names(laws$lotka)], laws$lotka, tolerance = 1e-12, ignore_attr = TRUE)
-  fit <- as.data.frame(law, what = "fit")
+  fit <- as.data.frame(law, table = "fit")
   expect_equal(stats::setNames(fit$value, fit$measure)[names(laws$lotka_fit)], laws$lotka_fit, tolerance = 1e-10)
   core <- source_bradford(reference$M)
   main <- plain(core)
@@ -458,7 +458,7 @@ test_that("the laws and indices are those of bibliometrix", {
   expect_equal(main$papers[match(laws$bradford$source, main$source)], laws$bradford$papers)
   expect_equal(main$cumulative_papers, laws$bradford$cumulative_papers)
   expect_identical(main$zone, laws$bradford$zone)
-  fit <- as.data.frame(core, what = "fit")
+  fit <- as.data.frame(core, table = "fit")
   expect_equal(stats::setNames(fit$value, fit$measure), laws$bradford_fit, tolerance = 1e-10)
   for_index <- function(what, theirs) {
     ours <- plain(.hindex(reference$M, what = what, n = Inf, current_year = reference$current_year))
@@ -491,20 +491,20 @@ test_that("data_descriptives() returns every table, each equal to its own verb",
                     listed$table))
   expect_identical(as.data.frame(full),
                    plain(.describe(reference$M, current_year = reference$current_year)))
-  expect_identical(as.data.frame(full, what = "frequencies_authors"), plain(.frequencies(reference$M, what = "authors")))
-  expect_identical(as.data.frame(full, what = "thresholds_keywords"),
+  expect_identical(as.data.frame(full, table = "frequencies_authors"), plain(.frequencies(reference$M, what = "authors")))
+  expect_identical(as.data.frame(full, table = "thresholds_keywords"),
                    plain(.thresholds(reference$M, what = "keywords")))
-  expect_identical(as.data.frame(full, what = "concentration_sources"), plain(.concentration(reference$M, "sources")))
-  expect_identical(as.data.frame(full, what = "trends_sources"),
+  expect_identical(as.data.frame(full, table = "concentration_sources"), plain(.concentration(reference$M, "sources")))
+  expect_identical(as.data.frame(full, table = "trends_sources"),
                    suppressMessages(plain(.trends(reference$M, what = "sources"))))
-  expect_identical(as.data.frame(full, what = "hindex_authors"),
+  expect_identical(as.data.frame(full, table = "hindex_authors"),
                    plain(.hindex(reference$M, current_year = reference$current_year)))
-  only <- suppressMessages(data_descriptives(reference$M, what = "sources", current_year = reference$current_year))
+  only <- suppressMessages(data_descriptives(reference$M, fields = "sources", current_year = reference$current_year))
   expect_false(any(grepl("_authors$", setdiff(summary(only)$table, "hindex_authors"))))
   expect_output(print(full), "Analysis of 401 papers")
-  expect_s3_class(plot(full, what = "bradford"), "ggplot")
-  expect_error(as.data.frame(full, what = "nothing"), class = "scientometrics_bad_input")
-  expect_error(data_descriptives(reference$M, what = "nothing"), class = "scientometrics_bad_input")
+  expect_s3_class(plot(full, table = "bradford"), "ggplot")
+  expect_error(as.data.frame(full, table = "nothing"), class = "scientometrics_bad_input")
+  expect_error(data_descriptives(reference$M, fields = "nothing"), class = "scientometrics_bad_input")
   expect_error(data_descriptives(reference$M, cores = 0), class = "scientometrics_bad_input")
   # A bad argument stops the report; it is not a table "left out".
   expect_error(data_descriptives(reference$M, min_papers = 0), class = "scientometrics_bad_input")
@@ -553,7 +553,7 @@ test_that("span gives the result of the same call on the papers of those years",
   expect_identical(plain(field_growth(reference$M, span = c(2015, 2020))), plain(field_growth(inside)))
   expect_identical(range(plain(.trends(reference$M, span = c(2015, 2020)))$year), c(2015L, 2020L))
   report <- suppressMessages(data_descriptives(reference$M, current_year = year_now, span = c(2015, 2020)))
-  expect_identical(as.data.frame(report, what = "frequencies_keywords"), plain(.frequencies(inside, what = "keywords")))
+  expect_identical(as.data.frame(report, table = "frequencies_keywords"), plain(.frequencies(inside, what = "keywords")))
   expect_output(print(report), sprintf("%d papers", nrow(inside)))
   # An open end, and the whole range, change nothing they should not.
   expect_identical(range(plain(.trends(reference$M, span = c(2020, NA)))$year), c(2020L, 2025L))
@@ -595,7 +595,7 @@ test_that("every gives each period the result of the same call on its papers", {
   expect_identical(of_decade(author_dominance(reference$M, n = 5, every = 10)),
                    plain(author_dominance(decade, n = 5)))
   # The second tables are stacked by period too.
-  statistics <- as.data.frame(.distribution(reference$M, "authors", every = 10), what = "summary")
+  statistics <- as.data.frame(.distribution(reference$M, "authors", every = 10), table = "summary")
   expect_identical(names(statistics), c("period", "measure", "value"))
   # Periods of 5 years start at multiples of 5; of 1 year they are the years.
   expect_true(all(c("2010-2014", "2015-2019") %in% plain(.frequencies(reference$M, "sources", n = 1, every = 5))$period))
@@ -604,9 +604,9 @@ test_that("every gives each period the result of the same call on its papers", {
   dated <- sum(!is.na(reference$M$PY))
   documents <- subset(plain(.describe(reference$M, every = 10, references = FALSE)), measure == "Papers")
   expect_equal(sum(documents$value), dated)
-  report <- suppressMessages(data_descriptives(reference$M, what = "sources", current_year = year_now, every = 10))
+  report <- suppressMessages(data_descriptives(reference$M, fields = "sources", current_year = year_now, every = 10))
   expect_true(all(c("periods_describe", "periods_frequencies_sources") %in% summary(report)$table))
-  expect_identical(as.data.frame(report, what = "periods_frequencies_sources"),
+  expect_identical(as.data.frame(report, table = "periods_frequencies_sources"),
                    plain(.frequencies(reference$M, what = "sources", every = 10)))
   periodic <- list(by_decade, .describe(reference$M, every = 10, references = FALSE),
                    .thresholds(reference$M, "sources", every = 10), .concentration(reference$M, "sources", every = 10),
@@ -1012,12 +1012,12 @@ test_that(".describe() says once that the countries are left out, when addresses
   expect_no_message(.describe(spaced_papers(), current_year = 2026), message = "country_extract")
 })
 
-test_that("a cut table says where all of it is: result_get(), or the table by its name", {
+test_that("a cut table says where all of it is: get_results(), or the table by its name", {
   top <- .frequencies(hand_papers(), what = "authors")
   shown <- capture.output(print(top, n = 2))
-  expect_true(any(grepl("2 more rows; result_get(x, \"frequencies\") gives all", shown, fixed = TRUE)))
+  expect_true(any(grepl("2 more rows; get_results(x, \"frequencies\") gives all", shown, fixed = TRUE)))
   fitted <- capture.output(print(suppressMessages(field_lifecycle(data.frame(year = rep(2010:2020, times = 1:11)))), n = 3))
-  expect_true(any(grepl("result_get(x, \"fitted\") gives all", fitted, fixed = TRUE)))
+  expect_true(any(grepl("get_results(x, \"fitted\") gives all", fitted, fixed = TRUE)))
 })
 
 # ---- .trends(): the trend of each entry, tested (2026-12-01) -----------------------
@@ -1036,7 +1036,7 @@ tested_papers <- function() {
 test_that(".trends() tests the yearly share of each entry: by hand", {
   followed <- .trends(tested_papers(), "keywords", n = 4)
   expect_named(followed, c("trends", "tests"))
-  tests <- result_get(followed, "tests")
+  tests <- get_results(followed, "tests")
   expect_named(tests, c("name", "papers", "first_year", "last_year", "first_percent", "last_percent", "slope",
                         "slope_low", "slope_high", "tau", "p_value", "trend", "serial_p", "holds",
                         "odds_ratio", "or_low", "or_high"))
@@ -1063,18 +1063,18 @@ test_that(".trends() tests the yearly share of each entry: by hand", {
 
 test_that("the tests of .trends() follow their arguments, and not the order of the papers", {
   papers <- tested_papers()
-  tests <- result_get(.trends(papers, "keywords", n = 4), "tests")
+  tests <- get_results(.trends(papers, "keywords", n = 4), "tests")
   set.seed(8)
-  expect_equal(result_get(.trends(papers[sample(nrow(papers)), ], "keywords", n = 4), "tests"), tests)
+  expect_equal(get_results(.trends(papers[sample(nrow(papers)), ], "keywords", n = 4), "tests"), tests)
   # Fewer entries followed: the same test of each, fewer to adjust over.
-  fewer <- result_get(.trends(papers, "keywords", n = 2), "tests")
+  fewer <- get_results(.trends(papers, "keywords", n = 2), "tests")
   expect_equal(fewer$p_value, tests$p_value[match(fewer$name, tests$name)])
-  adjusted <- result_get(.trends(papers, "keywords", n = 4, adjust = "BH"), "tests")
+  adjusted <- get_results(.trends(papers, "keywords", n = 4, adjust = "BH"), "tests")
   expect_equal(adjusted$p_adjusted, stats::p.adjust(adjusted$p_value, "BH"))
   expect_equal(adjusted$p_value, tests$p_value)
   expect_identical(setdiff(names(adjusted), names(tests)), "p_adjusted")
   # 2/720 is above 0.001: at that level nothing is called.
-  strict <- result_get(.trends(papers, "keywords", n = 4, conf_level = 0.999), "tests")
+  strict <- get_results(.trends(papers, "keywords", n = 4, conf_level = 0.999), "tests")
   expect_true(all(strict$trend == "no trend shown"))
   expect_true(all(is.na(strict$holds)))
   expect_error(.trends(papers, "keywords", conf_level = 0), class = "scientometrics_bad_input")
@@ -1086,7 +1086,7 @@ test_that(".trends() has no test with fewer than four years, nor for the product
   expect_named(.trends(subset(tested_papers(), year <= 2013), "keywords"), "trends")
   expect_named(.trends(tested_papers()), "trends")
   # A year without papers is no year of the test.
-  gapped <- result_get(.trends(subset(tested_papers(), year != 2013), "keywords", n = 4), "tests")
+  gapped <- get_results(.trends(subset(tested_papers(), year != 2013), "keywords", n = 4), "tests")
   expect_equal(gapped$slope[toupper(gapped$name) == "RISE"], 10)
   expect_true(all(is.na(gapped$serial_p)))
 })
@@ -1103,7 +1103,7 @@ byline_papers <- function() {
 test_that("the set of tables of every field prints, stacks and draws each field", {
   every_field <- .frequencies(hand_papers())
   expect_s3_class(every_field, "scientometrics_tables")
-  expect_identical(names(result_get(every_field)), c("sources", "authors", "countries", "keywords", "document_types"))
+  expect_identical(names(get_results(every_field)), c("sources", "authors", "countries", "keywords", "document_types"))
   printed <- capture.output(shown <- print(every_field))
   expect_identical(shown, every_field)
   expect_true(any(grepl("Top sources: 2 of 2", printed, fixed = TRUE)))
@@ -1117,39 +1117,39 @@ test_that("the set of tables of every field prints, stacks and draws each field"
   # Only the authors have a fractional count; the other fields have NA there.
   expect_identical(sum(!is.na(stacked$papers_fractional)), 4L)
   # One field is the result of the verb on that field alone.
-  expect_identical(as.data.frame(every_field, what = "keywords"), plain(.frequencies(hand_papers(), what = "keywords")))
-  expect_error(as.data.frame(every_field, what = "nothing"), class = "scientometrics_bad_input")
-  expect_error(as.data.frame(every_field, what = 1), class = "scientometrics_bad_input")
+  expect_identical(as.data.frame(every_field, table = "keywords"), plain(.frequencies(hand_papers(), what = "keywords")))
+  expect_error(as.data.frame(every_field, table = "nothing"), class = "scientometrics_bad_input")
+  expect_error(as.data.frame(every_field, table = 1), class = "scientometrics_bad_input")
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off(), add = TRUE)
   figures <- plot(every_field)
-  expect_identical(names(figures), names(result_get(every_field)))
+  expect_identical(names(figures), names(get_results(every_field)))
   expect_true(all(vapply(figures, inherits, logical(1), what = "ggplot")))
 })
 
-test_that("result_get() names the tables of a result, a set, an analysis and a network", {
+test_that("get_results() names the tables of a result, a set, an analysis and a network", {
   followed <- .trends(tested_papers(), "keywords", n = 4)
-  expect_identical(names(result_get(followed)), c("trends", "tests"))
+  expect_identical(names(get_results(followed)), c("trends", "tests"))
   # Each table by its name is the table as.data.frame() gives by the same name.
   invisible(lapply(c("trends", "tests"), \(name) {
-    # result_get() marks its tables for documents (class scientometrics_table); the data are the same.
-    expect_equal(result_get(followed, analysis = name), as.data.frame(followed, what = name), ignore_attr = "class")
-    expect_s3_class(result_get(followed, analysis = name), c("scientometrics_table", "data.frame"), exact = TRUE)
+    # get_results() marks its tables for documents (class scientometrics_table); the data are the same.
+    expect_equal(get_results(followed, analysis = name), as.data.frame(followed, table = name), ignore_attr = "class")
+    expect_s3_class(get_results(followed, analysis = name), c("scientometrics_table", "data.frame"), exact = TRUE)
   }))
-  expect_true(all(vapply(result_get(followed), is.data.frame, logical(1))))
+  expect_true(all(vapply(get_results(followed), is.data.frame, logical(1))))
   # A set: the main table of each field under the field, a further table under field_table.
   spread <- .distribution(hand_papers())
-  expect_true(all(c("authors", "authors_summary", "sources", "sources_summary") %in% names(result_get(spread))))
+  expect_true(all(c("authors", "authors_summary", "sources", "sources_summary") %in% names(get_results(spread))))
   report <- suppressMessages(data_descriptives(hand_papers(), references = FALSE, current_year = 2026))
-  expect_equal(result_get(report, "frequencies_authors"), plain(.frequencies(hand_papers(), what = "authors")),
+  expect_equal(get_results(report, "frequencies_authors"), plain(.frequencies(hand_papers(), what = "authors")),
                ignore_attr = "class")
-  expect_error(result_get(hand_papers()), class = "scientometrics_bad_input")
-  expect_error(result_get(followed, analysis = "nothing"), class = "scientometrics_bad_input")
-  expect_error(result_get(followed, analysis = c("trends", "tests")), class = "scientometrics_bad_input")
+  expect_error(get_results(hand_papers()), class = "scientometrics_bad_input")
+  expect_error(get_results(followed, analysis = "nothing"), class = "scientometrics_bad_input")
+  expect_error(get_results(followed, analysis = c("trends", "tests")), class = "scientometrics_bad_input")
   skip_if_not_installed("cograph")
   network <- networks(hand_papers(), network = "authors")
-  expect_identical(names(result_get(network)), c("nodes", "edges", "measures", "properties", "construction"))
-  expect_error(result_get(network, analysis = "nothing"), class = "scientometrics_bad_input")
+  expect_identical(names(get_results(network)), c("nodes", "edges", "measures", "properties", "construction"))
+  expect_error(get_results(network, analysis = "nothing"), class = "scientometrics_bad_input")
 })
 
 test_that("head(), tail(), as.data.frame(), print() and summary() of a result follow their arguments", {
@@ -1159,8 +1159,8 @@ test_that("head(), tail(), as.data.frame(), print() and summary() of a result fo
   expect_identical(nrow(head(top)), 4L)
   # Invariant: all the rows of head() are the main table.
   expect_identical(head(top, n = Inf), as.data.frame(top))
-  expect_error(as.data.frame(top, what = "tests"), class = "scientometrics_bad_input")
-  expect_error(as.data.frame(top, what = NA_character_), class = "scientometrics_bad_input")
+  expect_error(as.data.frame(top, table = "tests"), class = "scientometrics_bad_input")
+  expect_error(as.data.frame(top, table = NA_character_), class = "scientometrics_bad_input")
   printed <- capture.output(shown <- print(top, n = 3))
   expect_identical(shown, top)
   expect_true(any(grepl("1 more rows", printed, fixed = TRUE)))

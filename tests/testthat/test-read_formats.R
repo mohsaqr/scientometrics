@@ -249,7 +249,7 @@ test_that("PubMed: the MEDLINE format and XML give the same records; authors at 
   # XML: the abstract with its labels, the references with the PubMed IDs they state.
   expect_identical(xml$abstract[1], "PURPOSE: To compare outcomes after endovascular treatment. CONCLUSIONS: No positive effect on long-term outcome.")
   expect_identical(xml$authors_raw[1], "Goldhoorn, Robert-Jan B; Müller, Jürgen; MR CLEAN Registry Investigators")
-  cited <- data_long(xml, what = "references")
+  cited <- data_long(xml, field = "references")
   expect_identical(nrow(cited), 2L)
   parsed <- .rf_parse(cited$reference)
   expect_identical(parsed$year, c(2019L, 2015L))

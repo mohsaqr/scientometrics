@@ -42,7 +42,7 @@ name), \code{variant}, \code{decision} (\code{check} until \code{\link[=review_a
 \code{meaning}, or several joined by \code{" + "}), \code{keyword_papers},
 \code{variant_papers}, \code{cosine} (-1 to 1, \code{NA} without \code{meaning}), and the
 AI's \code{ai_verdict}, \code{ai_name}, \code{ai_confidence} and \code{ai_reason} (\code{NA}
-until \code{\link[=review_ai]{review_ai()}}). \code{as.data.frame(x, what = "evidence")} gives, per
+until \code{\link[=review_ai]{review_ai()}}). \code{as.data.frame(x, table = "evidence")} gives, per
 \code{pair}: \code{column}, \code{together} (the papers that list both: a hint that the
 two differ), \code{shared_keywords} (the share of the other keywords of the
 two that they have in common, \code{NA} when they have none), \code{similarity}
@@ -111,7 +111,7 @@ merges <- review_suggest(papers, meaning = FALSE)
 # the sbert model, once downloaded.
 merges
 as.data.frame(merges)
-as.data.frame(merges, what = "evidence")
+as.data.frame(merges, table = "evidence")
 summary(merges)
 }
 \references{

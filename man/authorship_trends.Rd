@@ -78,23 +78,23 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 A \code{scientometrics_result} of kind \code{"author_status"}, a list of
 five data frames.
 
-\code{result_get(x, "status")}, one row per indicator: \code{section}, \code{set}
+\code{get_results(x, "status")}, one row per indicator: \code{section}, \code{set}
 (\code{"core"} or \code{"detailed"}), then the columns of the status table of
 \code{\link[=field_trends]{field_trends()}}: \code{indicator}, \code{label}, \code{kind}, \code{years}, \code{first_year},
 \code{last_year}, \code{first}, \code{last}, \code{slope}, \code{slope_low}, \code{slope_high},
 \code{intercept}, \code{tau}, \code{p_value}, \code{exact}, \code{p_adjusted} (only with
 \code{adjust}), \code{serial_ratio}, \code{serial_p}, \code{trend}, \code{holds} and \code{source}.
 
-\code{result_get(x, "years")}, one row per indicator and year: \code{section},
+\code{get_results(x, "years")}, one row per indicator and year: \code{section},
 \code{indicator}, \code{label}, \code{year}, \code{value}, \code{conf_low}, \code{conf_high}, \code{n},
 \code{basis}, and for an indicator made of counts \code{count}, \code{out_of} and
 \code{counted}, which says in words what they count.
 
-\code{result_get(x, "shares")}, one row per indicator that is a share: the
+\code{get_results(x, "shares")}, one row per indicator that is a share: the
 odds ratio a year with its interval, the dispersion and the
 Cochran-Armitage test, as in \code{\link[=field_trends]{field_trends()}}.
 
-\code{result_get(x, "authors")}, one row per author followed, most papers
+\code{get_results(x, "authors")}, one row per author followed, most papers
 first: \code{author}, \code{papers} (in the years tested), \code{papers_fractional} (a
 paper of four authors gives each a quarter), \code{first_year}, \code{last_year}
 and \code{active_years} (the distinct years with a paper, in the whole
@@ -104,7 +104,7 @@ the test of the share of each year's papers that carry the author:
 \code{share_change_low} and \code{share_change_high}, \code{tau}, \code{p_value},
 \code{p_adjusted} (only with \code{adjust}), \code{trend}, \code{serial_p} and \code{holds}.
 
-\code{result_get(x, "cohorts")}, one row per year tested in which an author
+\code{get_results(x, "cohorts")}, one row per year tested in which an author
 published a first paper: \code{entered} (the year), \code{authors},
 \code{one_paper_only} and \code{percent_one_paper_only}, \code{led_a_paper} (first or
 only author at least once) and \code{percent_led_a_paper}, and
@@ -262,11 +262,11 @@ papers <- data.frame(
 )
 status <- authorship_trends(papers, n = 5, period = 3, window = 2)
 status
-result_get(status, "authors")
-result_get(status, "cohorts")
+get_results(status, "authors")
+get_results(status, "cohorts")
 detailed <- authorship_trends(papers, n = 5, period = 3, window = 2, detailed = TRUE)
 # Two sections the detailed indicators fill.
-added <- result_get(detailed, "status", measure = c("freshness", "network"))
+added <- get_results(detailed, "status", measure = c("freshness", "network"))
 added
 }
 \references{

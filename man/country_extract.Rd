@@ -60,7 +60,7 @@ Names are kept as written: \code{Turkey} and \code{Türkiye} stay two names, as 
 \code{country} has one entry per author, in the order of \code{authors}: for three
 authors in Switzerland, Germany and Germany it is
 \verb{Switzerland; Germany; Germany}. It is what fractional counting shares a
-paper among (\code{keyword_descriptives(what = "countries", counting = "fractional")}).
+paper among (\code{country_descriptives(counting = "fractional")}).
 An author at addresses in two countries has both (\code{Finland | Sweden});
 an author without a stated country has an empty entry. That needs the
 data to state which author is at which address (the columns

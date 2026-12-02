@@ -82,7 +82,7 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 }
 \value{
 A \code{scientometrics_result}. Its table,
-\code{result_get(x, "combinations")} (or \code{as.data.frame(x)}), has one row per
+\code{get_results(x, "combinations")} (or \code{as.data.frame(x)}), has one row per
 combination, most papers first: \code{rank} (ties share the lowest rank),
 \code{combination} (the entries, joined by \code{" + "}, most frequent first),
 \code{entries} (how many), \code{papers} and \code{percent_papers} (of all the papers of

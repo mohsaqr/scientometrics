@@ -89,7 +89,7 @@ a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Seve
 one paper share a cell, separated by \code{sep}.}
 
 \item{column}{Another column to read for the field, as in
-\code{\link[=keyword_descriptives]{keyword_descriptives()}}. It needs a \code{what}. Default \code{NULL}.}
+\code{\link[=keyword_descriptives]{keyword_descriptives()}}. Default \code{NULL}.}
 
 \item{sep}{The separator between the values of one cell. Default \code{";"}.}
 
@@ -109,7 +109,7 @@ general to say anything. A character vector, or a data frame or file
 whose first column holds them. Only a whole value is left out, never
 part of one; capitals and spacing are overlooked. The data is not
 changed, and a message counts what was left out. Default \code{NULL}:
-nothing. Not used with \code{what = "citations"}.}
+nothing. Not used by \code{\link[=citation_distribution]{citation_distribution()}}.}
 
 \item{plus}{For keywords only: \code{TRUE} counts the Keywords Plus of the database in place of the
 authors' keywords. Default \code{FALSE}.}
@@ -119,17 +119,16 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 }
 \value{
 A \code{scientometrics_result} with two tables.
-\code{result_get(x, "distribution")} has one row per distinct value:
+\code{get_results(x, "distribution")} has one row per distinct value:
 \code{value} (papers per entry, or citations per paper), \code{count} (entries,
 or papers, with that value), \code{percent} (of all entries, or papers) and
-\code{cumulative_percent}. \code{result_get(x, "summary")} has one row per
+\code{cumulative_percent}. \code{get_results(x, "summary")} has one row per
 statistic, \code{measure} and \code{value}: \code{n}, \code{mean}, \code{sd}, \code{median}, \code{q25},
 \code{q75}, \code{p90}, \code{p99} and \code{max}. Papers without a citation count are left
 out of \code{"citations"}, and a message says how many.
 
 Raises \code{scientometrics_bad_input} when \code{data} is not a data frame, a
-column is missing, \code{what} is not a field or \code{"citations"}, \code{column} is
-given without \code{what}, or \code{remove} is given with \code{what = "citations"}.
+column is missing, or \code{remove} is given to \code{\link[=citation_distribution]{citation_distribution()}}.
 }
 \description{
 \code{keyword_distribution()} gives the frequency distribution behind a count: how many
@@ -146,14 +145,6 @@ entry (or per paper): the mean, the standard deviation, the median, the
 quartiles and the 90th and 99th percentiles, all quantiles as
 \code{\link[stats:quantile]{stats::quantile()}} computes them by default (type 7).
 }
-\section{Every field}{
-
-Without \code{what}, every field the data has is tabulated, and the result is a
-\code{scientometrics_tables}: one result per field, each the result of the
-same call with that field as \code{what}. Citations are tabulated only when
-asked for with \code{what = "citations"}.
-}
-
 \section{On an analysis}{
 
 Given the result of \code{\link[=data_descriptives]{data_descriptives()}} in place of the papers, the function
@@ -170,7 +161,7 @@ papers <- data.frame(
 # KIM J has 3 papers, LEE A 2, PARK S and CHO M 1 each.
 spread <- author_distribution(papers)
 spread
-result_get(spread, "summary")
+get_results(spread, "summary")
 citation_distribution(papers)
 }
 \seealso{

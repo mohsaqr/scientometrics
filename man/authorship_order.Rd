@@ -33,7 +33,7 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 }
 \value{
 A \code{scientometrics_result} of kind \code{"alphabetical"}, a list of one
-data frame, \code{result_get(x, "order")}: one row for all the papers with
+data frame, \code{get_results(x, "order")}: one row for all the papers with
 two authors or more (\code{authors} is \code{"all"}) and one per number of
 authors, with \code{authors}, \code{papers}, \code{alphabetical} (the papers in
 order), \code{percent_alphabetical}, \code{percent_by_chance} and, when asked,

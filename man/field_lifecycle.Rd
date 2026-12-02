@@ -44,20 +44,20 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 }
 \value{
 A \code{scientometrics_result} with three tables, each read with
-\code{\link[=result_get]{result_get()}}:
+\code{\link[=get_results]{get_results()}}:
 \itemize{
-\item \code{result_get(x, "life_cycle")} (the main table): one row per
+\item \code{get_results(x, "life_cycle")} (the main table): one row per
 parameter, \code{parameter}, \code{estimate}, \code{std_error}, \code{conf_low},
 \code{conf_high}. The parameters: \code{K}, \code{peak_year}, \code{delta_t}, and, derived
 from them without an interval, \code{peak_papers}, \code{year_10_percent},
 \code{year_90_percent} and \code{year_99_percent}.
-\item \code{result_get(x, "fit")}: one row per measure, \code{measure} and \code{value}.
+\item \code{get_results(x, "fit")}: one row per measure, \code{measure} and \code{value}.
 \code{converged} (1 or 0), \code{iterations} (of \code{nls()}), \code{years},
 \code{peak_in_data} (1 when the fitted peak is within the years of the
 data, 0 when it is an extrapolation), \code{r_squared} (\code{NA} when every
 year has the same papers), \code{rmse}, \code{aic}, \code{bic} (as bibliometrix
 computes them, with three parameters).
-\item \code{result_get(x, "fitted")}: one row per year, forecast years last.
+\item \code{get_results(x, "fitted")}: one row per year, forecast years last.
 \code{year}, \code{papers} and \code{cumulative} (\code{NA} for a forecast year),
 \code{fitted} (papers of the year on the curve) and \code{fitted_cumulative}
 (the cumulative curve).
@@ -125,7 +125,7 @@ per_year <- c(1, 2, 4, 7, 12, 19, 27, 34, 38, 37, 32, 25, 17, 11, 7, 4)
 papers <- data.frame(year = rep(2005:2020, times = per_year))
 cycle <- field_lifecycle(papers)
 cycle
-result_get(cycle, "fit")
+get_results(cycle, "fit")
 plot(cycle)
 }
 \references{

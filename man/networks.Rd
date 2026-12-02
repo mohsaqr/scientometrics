@@ -116,7 +116,7 @@ references and documents).}
 out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
 
-\item{remove}{Values left out of the entries described (needs \code{what}): the
+\item{remove}{Values left out of the entries described: the
 search terms of the study or words too general to say anything. A
 character vector, or a data frame or file whose first column holds them.
 Only a whole value is left out, never part of one; capitals and spacing
@@ -130,26 +130,26 @@ network, such as \code{self_loops}, \code{position_weights} or
 \value{
 A \code{scientometrics_network}, which is also a \code{cograph_network} as
 \code{\link[bibnets:to_cograph]{bibnets::to_cograph()}} makes it from the links bibnets built; a
-citation network has directed links. \code{\link[=result_get]{result_get()}} gives its tables
+citation network has directed links. \code{\link[=get_results]{get_results()}} gives its tables
 by name, each a data frame:
 \itemize{
-\item \code{result_get(x, "measures")}: one row per node, by the first
+\item \code{get_results(x, "measures")}: one row per node, by the first
 centrality, highest first (ties by name): \code{node}, \code{paper} (for
 documents, the short reference of the paper) and
 one column per centrality asked for in \code{measures}, as
 \code{\link[cograph:centrality]{cograph::centrality()}} names it (\code{degree_all}, \code{strength_all},
 \code{eigenvector}, \code{betweenness}).
-\item \code{result_get(x, "nodes")}: one row per node: \code{node} and, for
+\item \code{get_results(x, "nodes")}: one row per node: \code{node} and, for
 documents, \code{paper}.
-\item \code{result_get(x, "edges")}: one row per link: \code{from}, \code{to}, \code{weight}
+\item \code{get_results(x, "edges")}: one row per link: \code{from}, \code{to}, \code{weight}
 (after \code{counting} and \code{similarity}) and \code{count} (the papers or shared
 references behind it).
-\item \code{result_get(x, "properties")}: one row for the whole network, as
+\item \code{get_results(x, "properties")}: one row for the whole network, as
 \code{\link[cograph:network_summary]{cograph::network_summary()}} gives it: \code{node_count}, \code{edge_count},
 \code{density}, \code{component_count}, \code{diameter}, \code{mean_distance}, the
 centralisations, \code{transitivity}, \code{reciprocity} and
 \code{assortativity_degree}, among others.
-\item \code{result_get(x, "construction")}: one row per decision that built
+\item \code{get_results(x, "construction")}: one row per decision that built
 the network: \code{step}, \code{setting} (the argument and its value) and
 \code{meaning} (what it does, in words).
 }
@@ -185,7 +185,7 @@ their own names and meanings: \code{counting}, \code{similarity}, \code{threshol
 \code{min_occur}, \code{top_n} and \code{attention}. The defaults are those of bibnets
 (every paper counts 1, no normalisation), except one: the network holds
 the 50 entries on most papers (\code{top_n}), where bibnets keeps all; \code{top_n = Inf} or \code{"all"} keeps all. Every decision is kept in the result, in words:
-\code{result_get(x, "construction")}.
+\code{get_results(x, "construction")}.
 
 \strong{The links by kind of node} (\code{type}; the first is the default):\tabular{ll}{
    \code{network} \tab \code{type} \cr
@@ -269,16 +269,16 @@ papers <- data.frame(
 if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("cograph", quietly = TRUE)) {
   authors <- networks(papers, network = "authors")
   authors
-  result_get(authors, "measures")
-  result_get(authors, "edges")
-  result_get(authors, "properties")
-  result_get(authors, "construction")
+  get_results(authors, "measures")
+  get_results(authors, "edges")
+  get_results(authors, "properties")
+  get_results(authors, "construction")
   figure_network(authors, communities = TRUE)
   # Each paper adds 1 in all: 1/3 to each link of the paper of three authors.
   shared <- networks(papers, network = "authors", counting = "paper")
-  result_get(shared, "edges")
+  get_results(shared, "edges")
   keywords <- networks(papers, network = "keywords", similarity = "association")
-  result_get(keywords, "edges")
+  get_results(keywords, "edges")
   networks(papers, network = "authors", by = "keywords")
   networks(papers, network = "authors", window = 3)
 }

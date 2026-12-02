@@ -48,13 +48,13 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 \value{
 A \code{scientometrics_result} with two tables.
 
-\code{result_get(x, "production")} (also \code{as.data.frame(x)}) has one row per
+\code{get_results(x, "production")} (also \code{as.data.frame(x)}) has one row per
 followed author and year with at least one paper, sorted by rank, then
 year: \code{author}; \code{rank} (the author's place by papers, 1 for most);
 \code{year}; \code{papers}; \code{citations} (the sum of \code{TC}); and
 \code{citations_per_year}.
 
-\code{result_get(x, "papers")} has one row per paper of a followed author (a
+\code{get_results(x, "papers")} has one row per paper of a followed author (a
 paper with two followed authors gives two rows), sorted by rank, then
 latest year first: \code{author}; \code{year}; \code{paper} (the \code{SR} label of the
 paper, \code{NA} without the column); \code{title} (\code{TI}); \code{source} (\code{SO}); \code{doi}
@@ -108,7 +108,7 @@ papers <- data.frame(
 # 4 + 6 = 10 citations, and 4 / 5 + 6 / 5 = 2 citations per year.
 production <- author_production(papers, n = 2, current_year = 2025)
 production
-result_get(production, "papers")
+get_results(production, "papers")
 }
 \references{
 Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for

@@ -83,7 +83,7 @@ test_that("authorship_trends() gives one row per indicator, per indicator and ye
   expect_equal(cohorts$percent_one_paper_only, 100 * cohorts$one_paper_only / cohorts$authors)
   expect_equal(cohorts$percent_led_a_paper, 100 * cohorts$led_a_paper / cohorts$authors)
   expect_identical(is.na(cohorts$still_publishing), cohorts$entered > 2018)
-  survival <- result_get(quiet(authorship_survival(status_papers())), "cohorts")
+  survival <- get_results(quiet(authorship_survival(status_papers())), "cohorts")
   expect_equal(cohorts$authors, survival$authors)
   expect_equal(cohorts$still_publishing[1:11], survival$active[1:11])
   first_years <- tapply(rep(status_papers()$year, lengths(strsplit(status_papers()$authors, "; "))),
@@ -100,31 +100,31 @@ test_that("authorship_trends() gives one row per indicator, per indicator and ye
 
 test_that("authorship_trends() agrees with the verbs that measure the same thing", {
   papers <- status_papers()
-  years <- result_get(quiet(authorship_trends(papers, detailed = TRUE, window = 2, period = 3)), "years")
+  years <- get_results(quiet(authorship_trends(papers, detailed = TRUE, window = 2, period = 3)), "years")
   of <- \(name, column = "value") years[[column]][years$indicator == name]
-  turnover <- result_get(quiet(authorship_turnover(papers, window = 2)), "turnover")
+  turnover <- get_results(quiet(authorship_turnover(papers, window = 2)), "turnover")
   expect_equal(of("authors"), turnover$authors)
   expect_equal(of("transients", "count"), turnover$transients)
   expect_equal(of("recruits", "count"), turnover$newcomers)
   expect_equal(of("terminators", "count"), turnover$terminators)
   expect_equal(of("continuants", "count"), turnover$continuants)
-  joiners <- result_get(quiet(authorship_joiners(papers)), "joiners")
+  joiners <- get_results(quiet(authorship_joiners(papers)), "joiners")
   expect_equal(of("authorships"), joiners$authorships)
   expect_equal(of("incumbents", "count"), joiners$authorships - joiners$newcomers)
   expect_equal(of("node_freshness"), joiners$node_freshness)
   expect_equal(of("link_freshness"), joiners$link_freshness)
-  together <- subset(result_get(quiet(authorship_collaboration(papers)), "collaboration"), period != "all")
+  together <- subset(get_results(quiet(authorship_collaboration(papers)), "collaboration"), period != "all")
   expect_equal(of("authors_per_paper"), together$authors_per_paper)
   expect_equal(of("multi_authored"), 100 * together$degree_of_collaboration)
   expect_equal(of("collaborative_coefficient"), together$collaboration_coefficient)
-  field <- result_get(quiet(field_trends(papers)), "years")
+  field <- get_results(quiet(field_trends(papers)), "years")
   expect_equal(of("first_time_authors"), field$value[field$indicator == "first_time_authors"])
   # The whole data as one period: the byline and Lotka's exponent of the verbs made for them.
-  all_years <- result_get(quiet(authorship_trends(papers, detailed = TRUE, period = 14)), "years")
+  all_years <- get_results(quiet(authorship_trends(papers, detailed = TRUE, period = 14)), "years")
   last <- \(name) utils::tail(all_years$value[all_years$indicator == name], 1L)
-  lotka <- result_get(quiet(authorship_lotka(papers)), "fit")
+  lotka <- get_results(quiet(authorship_lotka(papers)), "fit")
   expect_equal(last("lotka_exponent"), lotka$value[lotka$measure == "beta_mle"])
-  order <- result_get(quiet(authorship_order(papers, intentional = TRUE)), "order")
+  order <- get_results(quiet(authorship_order(papers, intentional = TRUE)), "order")
   alphabetical <- subset(all_years, indicator == "alphabetical")
   expect_equal(sum(alphabetical$count), order$alphabetical[1L])
   expect_equal(sum(alphabetical$out_of), order$papers[1L])
@@ -132,7 +132,7 @@ test_that("authorship_trends() agrees with the verbs that measure the same thing
 
 test_that("the indicators of a period need that many years behind them, and follow `period` and `top`", {
   papers <- status_papers()
-  years <- result_get(quiet(authorship_trends(papers, detailed = TRUE, period = 4)), "years")
+  years <- get_results(quiet(authorship_trends(papers, detailed = TRUE, period = 4)), "years")
   gini <- subset(years, indicator == "gini")
   expect_identical(is.na(gini$value), gini$year < 2011)
   # The Gini of the last four years, by hand.
@@ -142,7 +142,7 @@ test_that("the indicators of a period need that many years behind them, and foll
   expect_equal(utils::tail(top$value, 1L), .as_top(counts, ceiling(length(counts) / 10)))
   elite <- subset(years, indicator == "price_elite")
   expect_equal(utils::tail(elite$value, 1L), .as_top(counts, round(sqrt(length(counts)))))
-  wider <- result_get(quiet(authorship_trends(papers, detailed = TRUE, period = 4, top = 50)), "years")
+  wider <- get_results(quiet(authorship_trends(papers, detailed = TRUE, period = 4, top = 50)), "years")
   expect_true(all(subset(wider, indicator == "top_share")$value >= top$value, na.rm = TRUE))
 })
 
@@ -150,9 +150,9 @@ test_that("authorship_trends() does not depend on the order of the papers, and r
   papers <- status_papers()
   set.seed(5)
   shuffled <- papers[sample(nrow(papers)), ]
-  expect_equal(result_get(quiet(authorship_trends(shuffled, detailed = TRUE)), "years"), result_get(quiet(authorship_trends(papers, detailed = TRUE)), "years"))
-  whole <- result_get(quiet(authorship_trends(papers, detailed = TRUE)), "years")
-  later <- result_get(quiet(authorship_trends(papers, detailed = TRUE, span = c(2012, 2021))), "years")
+  expect_equal(get_results(quiet(authorship_trends(shuffled, detailed = TRUE)), "years"), get_results(quiet(authorship_trends(papers, detailed = TRUE)), "years"))
+  whole <- get_results(quiet(authorship_trends(papers, detailed = TRUE)), "years")
+  later <- get_results(quiet(authorship_trends(papers, detailed = TRUE, span = c(2012, 2021))), "years")
   same <- \(name) expect_equal(later$value[later$indicator == name], whole$value[whole$indicator == name & whole$year >= 2012])
   same("first_time_authors")
   same("transients")
@@ -191,7 +191,7 @@ test_that("authorship_trends() refuses what it cannot test", {
 test_that("the network of a period is that of igraph on the same pairs", {
   skip_if_not_installed("igraph")
   papers <- status_papers()
-  years <- result_get(quiet(authorship_trends(papers, detailed = TRUE, period = 3)), "years")
+  years <- get_results(quiet(authorship_trends(papers, detailed = TRUE, period = 3)), "years")
   last <- \(name) utils::tail(years$value[years$indicator == name], 1L)
   bylines <- lapply(strsplit(papers$authors[papers$year >= 2019], "; "), unique)
   pairs <- do.call(rbind, lapply(bylines[lengths(bylines) > 1L], \(a) t(utils::combn(sort(a), 2L))))
@@ -220,15 +220,15 @@ test_that("the countries of the authors add the geography of the year", {
   expect_identical(of("multilateral", "count"), as.numeric(sum(lengths(mine) > 2L)))
   expect_equal(of("countries_per_paper"), mean(lengths(mine)))
   expect_identical(of("countries"), as.numeric(length(unique(unlist(mine)))))
-  field <- result_get(quiet(field_trends(papers)), "years")
+  field <- get_results(quiet(field_trends(papers)), "years")
   expect_equal(found$years$value[found$years$indicator == "international_collaboration"],
                field$value[field$indicator == "international_collaboration"])
 })
 
 test_that("authorship_trends() gives the core indicators unless the detailed ones are asked for", {
   papers <- status_papers()
-  core <- result_get(quiet(authorship_trends(papers)), "status")
-  all <- result_get(quiet(authorship_trends(papers, detailed = TRUE)), "status")
+  core <- get_results(quiet(authorship_trends(papers)), "status")
+  all <- get_results(quiet(authorship_trends(papers, detailed = TRUE)), "status")
   expect_true(all(core$set == "core"))
   expect_identical(core$indicator, all$indicator[all$set == "core"])
   expect_true(all(c("gini", "transients", "clustering") %in% all$indicator))
@@ -239,7 +239,7 @@ test_that("authorship_trends() gives the core indicators unless the detailed one
   expect_identical(nrow(.as_indicators), 33L)
   expect_identical(sum(.as_indicators$set == "core"), 12L)
   # The active years of an author are the distinct years with a paper, between the first and the last.
-  followed <- result_get(quiet(authorship_trends(papers, n = 3)), "authors")
+  followed <- get_results(quiet(authorship_trends(papers, n = 3)), "authors")
   by_hand <- vapply(followed$author, \(name) {
     length(unique(papers$year[vapply(strsplit(papers$authors, ";"), \(byline) name %in% trimws(byline), logical(1))]))
   }, integer(1))
@@ -262,7 +262,7 @@ nine_papers <- function() {
 
 test_that("authorship_trends() on nine papers: the core and the detailed indicators counted by hand", {
   found <- quiet(authorship_trends(nine_papers(), n = 3, period = 3, window = 1, buffer = 1, detailed = TRUE))
-  years <- result_get(found, "years")
+  years <- get_results(found, "years")
   of <- \(name) subset(years, indicator == name)$value
   expect_equal(of("authors"), c(1, 3, 3, 4, 2, 1))
   # New: Berg and Cruz of three in 2017, Diaz of three in 2018, Eko and Fox of four in 2019.
@@ -287,13 +287,13 @@ test_that("authorship_trends() on nine papers: the core and the detailed indicat
   expect_equal(of("intentional_alphabetical")[4], -20)
   # 2017 to 2019: Ahn-Berg, Berg-Diaz, Berg-Eko, Ahn-Eko among six authors.
   expect_equal(of("collaborators_per_author")[4], 2 * 4 / 6)
-  authors <- result_get(found, "authors")
+  authors <- get_results(found, "authors")
   expect_identical(authors$author, c("Ahn, J.", "Berg, K.", "Fox, R."))
   expect_equal(authors$papers, c(5, 4, 2))
   expect_equal(authors$papers_fractional, c(1 + 1 / 2 + 1 + 1 / 3 + 1 / 2, 1 / 2 + 1 / 2 + 1 / 3 + 1, 1 + 1 / 2))
   expect_equal(authors$active_years, c(5, 4, 2))
   expect_equal(c(authors$sole[1], authors$first[1], authors$last[1], authors$middle[1]), c(2, 2, 0, 1))
-  cohorts <- result_get(found, "cohorts")
+  cohorts <- get_results(found, "cohorts")
   expect_equal(cohorts$entered, c(2016, 2017, 2018, 2019))
   expect_equal(cohorts$authors, c(1, 2, 1, 2))
   expect_equal(cohorts$one_paper_only, c(0, 1, 1, 1))
@@ -319,8 +319,8 @@ test_that("authorship_trends() refuses a bad `n`, `buffer`, `min_papers`, `windo
 test_that("renaming the authors one for one changes no core indicator", {
   papers <- status_papers()
   renamed <- transform(papers, authors = gsub("Author ", "Writer ", authors, fixed = TRUE))
-  straight <- result_get(quiet(authorship_trends(papers)), "status")
-  moved <- result_get(quiet(authorship_trends(renamed)), "status")
+  straight <- get_results(quiet(authorship_trends(papers)), "status")
+  moved <- get_results(quiet(authorship_trends(renamed)), "status")
   expect_equal(moved, straight)
-  expect_equal(result_get(quiet(authorship_trends(renamed)), "years"), result_get(quiet(authorship_trends(papers)), "years"))
+  expect_equal(get_results(quiet(authorship_trends(renamed)), "years"), get_results(quiet(authorship_trends(papers)), "years"))
 })

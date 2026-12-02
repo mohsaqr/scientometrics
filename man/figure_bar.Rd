@@ -19,8 +19,7 @@ figure_waffle(x, ...)
 plot_alluvials(x, ...)
 }
 \arguments{
-\item{x}{A ranking: the result of \code{\link[=keyword_descriptives]{keyword_descriptives()}} with \code{what},
-\code{\link[=keyword_descriptives]{keyword_descriptives()}} or \code{\link[=country_collaboration]{country_collaboration()}}, with or without \code{every}.}
+\item{x}{A ranking: the result of \code{\link[=keyword_descriptives]{keyword_descriptives()}} or \code{\link[=country_collaboration]{country_collaboration()}}, with or without \code{every}.}
 
 \item{...}{Further arguments of \code{\link[=plot]{plot()}}, such as \code{case}, \code{label} (for a
 marimekko: \code{"percent"}, \code{"count"} or \code{"none"}) or \code{measure} (for bars:

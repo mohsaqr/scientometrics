@@ -37,7 +37,7 @@ print methods. knitr calls these methods itself: a chunk that ends with
 and nothing needs to be written in the document to have them.
 }
 \details{
-Each table of the result (\code{\link[=result_get]{result_get()}}) is one HTML table: the first
+Each table of the result (\code{\link[=get_results]{get_results()}}) is one HTML table: the first
 under the title of the result, the others under their names. The numbers
 are written for reading: whole numbers with a comma between thousands
 (but not in a column of years), other numbers at two decimals, and
@@ -66,5 +66,5 @@ if (requireNamespace("knitr", quietly = TRUE)) {
 }
 }
 \seealso{
-\code{\link[=result_get]{result_get()}} for the tables of a result as data frames.
+\code{\link[=get_results]{get_results()}} for the tables of a result as data frames.
 }

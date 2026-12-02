@@ -60,6 +60,23 @@ field <- field_trends(la, span = c(2013, 2025))
 keywords <- vocabulary_trends(la, span = c(2013, 2025))
 ```
 
+## All the analyses in one call
+
+The package names every function by its subject. `field()` runs the analyses of the field as a
+whole: called with the data alone it runs the core ones (the description of the corpus, the papers
+of each year, the rate of growth and the yearly indicators with their trends) and returns them
+together. Printing the result lists the analyses, and `get_results()` takes the table of one.
+
+```{r subjects, fig.height = 5.5}
+whole_field <- field(la, plot = TRUE)
+whole_field
+get_results(whole_field, analysis = "growth")
+```
+
+Every analysis is also a function of its own: `field(la, analysis = "trends")` is
+`field_trends(la)`. The sections below use these functions, since each takes the arguments of its
+analysis, such as the span of years.
+
 ## Statistical testing of temporal trends
 
 The Mann-Kendall test (Mann, 1945; Kendall, 1975) asks whether a series rises or falls without
@@ -116,9 +133,9 @@ The share of first-time authors, the authors of a year with no earlier paper in 
 three tests on one series.
 
 ```{r trend-example}
-first_time <- result_get(field, "status", measure = "first_time_authors")
+first_time <- get_results(field, "status", measure = "first_time_authors")
 first_time
-first_time_shares <- result_get(field, "shares", measure = "first_time_authors")
+first_time_shares <- get_results(field, "shares", measure = "first_time_authors")
 first_time_shares
 ```
 
@@ -136,7 +153,7 @@ Mann-Kendall test and the odds ratio are read together for every share below.
 The output of a field is its number of papers a year (Price, 1963; Bornmann & Mutz, 2015).
 
 ```{r output}
-output <- result_get(field, "status", measure = "output")
+output <- get_results(field, "status", measure = "output")
 output
 plot(field, measure = "output")
 ```
@@ -170,9 +187,9 @@ several countries (Luukkonen et al., 1992; Glänzel, 2001). Shares have Wilson's
 interval.
 
 ```{r collaboration, fig.height = 6}
-collaboration <- result_get(field, "status", measure = "collaboration")
+collaboration <- get_results(field, "status", measure = "collaboration")
 collaboration
-collaboration_shares <- result_get(field, "shares", measure = "collaboration")
+collaboration_shares <- get_results(field, "shares", measure = "collaboration")
 collaboration_shares
 plot(field, measure = "collaboration")
 ```
@@ -193,7 +210,7 @@ most five years old, and the mean and median age of the references (Burton & Keb
 et al., 2008).
 
 ```{r references, fig.height = 6}
-knowledge_base <- result_get(field, "status", measure = "references")
+knowledge_base <- get_results(field, "status", measure = "references")
 knowledge_base
 plot(field, measure = "references")
 ```
@@ -210,9 +227,9 @@ Openness is measured by the share of papers that are open access (Piwowar et al.
 share that acknowledge funding (Costas & van Leeuwen, 2012).
 
 ```{r openness, fig.height = 4}
-openness <- result_get(field, "status", measure = "openness")
+openness <- get_results(field, "status", measure = "openness")
 openness
-openness_shares <- result_get(field, "shares", measure = "openness")
+openness_shares <- get_results(field, "shares", measure = "openness")
 openness_shares
 plot(field, measure = "openness")
 ```
@@ -240,7 +257,7 @@ with $m$ the papers with keywords of the smallest year, the quota by which Miloj
 the cognitive extent of a field.
 
 ```{r size, fig.height = 6}
-size <- result_get(keywords, "status", measure = "size")
+size <- get_results(keywords, "status", measure = "size")
 size
 plot(keywords, measure = "size")
 ```
@@ -258,7 +275,7 @@ of the frequencies (Leydesdorff & Rafols, 2011), the repeat rate, consensus (Eva
 the effective numbers of keywords of order 1 and 2 (Hill, 1973; Jost, 2006).
 
 ```{r concentration, fig.height = 7}
-concentration <- result_get(keywords, "status", measure = c("distribution", "concentration"))
+concentration <- get_results(keywords, "status", measure = c("distribution", "concentration"))
 concentration
 plot(keywords, measure = c("distribution", "concentration"))
 ```
@@ -279,7 +296,7 @@ discovery and the stability of the core (Evans et al., 2016), and the Jensen-Sha
 the year before.
 
 ```{r continuity, fig.height = 7}
-continuity <- result_get(keywords, "status", measure = "continuity")
+continuity <- get_results(keywords, "status", measure = "continuity")
 continuity
 plot(keywords, measure = "continuity")
 ```
@@ -299,7 +316,7 @@ coefficient (Watts & Strogatz, 1998), the share of keywords in its largest compo
 of pairs new to the field.
 
 ```{r network, fig.height = 7}
-network <- result_get(keywords, "status", measure = "network")
+network <- get_results(keywords, "status", measure = "network")
 network
 plot(keywords, measure = "network")
 ```
@@ -317,7 +334,7 @@ a keyword is emergent by the rules and score of Porter et al. (2019). The 50 mos
 ordered from the fastest rise to the fastest fall; the first fifteen and the last thirteen are:
 
 ```{r topics}
-topics <- result_get(keywords, "keywords")
+topics <- get_results(keywords, "keywords")
 rising <- head(topics, 15)
 rising
 falling <- tail(topics, 13)
@@ -337,7 +354,7 @@ The persistence of a keyword is the time from its first year in the field to its
 the product-limit method (Peset et al., 2020).
 
 ```{r persistence}
-persistence <- result_get(keywords, "survival")
+persistence <- get_results(keywords, "survival")
 persistence
 ```
 

@@ -127,7 +127,7 @@ papers <- data_tidy(data.frame(
 ))
 # The department is set aside, capitals and the leading "The" are one name.
 cleaned <- institution_clean(papers)
-data_long(cleaned, what = "institutions")
+data_long(cleaned, field = "institutions")
 
 # The typo in "Universty" is left for a person to decide.
 sheet <- tempfile(fileext = ".csv")

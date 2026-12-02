@@ -53,22 +53,22 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 A \code{scientometrics_result} of kind \code{"cohorts"}, a list of data
 frames.
 
-\code{result_get(x, "cohorts")}, one row per cohort: \code{cohort} (the year of
+\code{get_results(x, "cohorts")}, one row per cohort: \code{cohort} (the year of
 the first paper), \code{authors}, \code{percent_transients}, \code{percent_lead},
 \code{followed}, \code{exited}, \code{active}, \code{percent_exited} (of \code{followed}; \code{NA}
 for a cohort too recent for an exit to be seen), \code{median_years},
 \code{median_lower} and \code{median_upper}.
 
-\code{result_get(x, "survival")}, one row per cohort and year since the
+\code{get_results(x, "survival")}, one row per cohort and year since the
 first paper, for the years in which an exit can be seen: \code{cohort},
 \code{years}, \code{at_risk}, \code{exits}, \code{survival}, \code{lower} and \code{upper}. The table
 is absent when no cohort is old enough for an exit to be seen.
 
-With \code{gender = "compared"}, \code{result_get(x, "gender")}, one row per
+With \code{gender = "compared"}, \code{get_results(x, "gender")}, one row per
 gender, all its cohorts together (\code{gender}, \code{authors},
 \code{percent_transients}, \code{percent_lead}, \code{followed}, \code{exited}, \code{active},
 \code{median_years}, \code{median_lower}, \code{median_upper}), and
-\code{result_get(x, "gender_survival")}, the share still publishing by
+\code{get_results(x, "gender_survival")}, the share still publishing by
 gender and years since the first paper. \code{plot(x)} draws the survival of
 each cohort, \code{plot(x, type = "gender")} the comparison.
 
@@ -125,7 +125,7 @@ papers <- data.frame(
 )
 stay <- authorship_survival(papers)
 stay
-result_get(stay, "survival")
+get_results(stay, "survival")
 authorship_survival(papers, buffer = 1, transients = FALSE)
 }
 \references{

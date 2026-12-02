@@ -59,16 +59,16 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 A \code{scientometrics_result} with three tables; the first two are
 those of \code{\link[bibnets:historiograph]{bibnets::historiograph()}} as bibnets returns them.
 
-\code{result_get(x, "historiograph")} (bibnets' \code{nodes}; also
+\code{get_results(x, "historiograph")} (bibnets' \code{nodes}; also
 \code{as.data.frame(x)}) has one row per paper kept, most locally cited
 first: \code{id} and \code{lcs}, then those the data allows: \code{gcs} (\code{TC}), \code{year},
 \code{title}, \code{journal} and \code{doi}.
 
-\code{result_get(x, "edges")} has one row per citation of a paper kept:
+\code{get_results(x, "edges")} has one row per citation of a paper kept:
 \code{from} (the citing paper), \code{to} (the cited paper), \code{year_from} and
 \code{year_to} (their years).
 
-\code{result_get(x, "matching")} counts the references by matching rule, as
+\code{get_results(x, "matching")} counts the references by matching rule, as
 in \code{\link[=reference_match]{reference_match()}}. \code{plot(x)} draws the papers by year and the
 citations among them.
 
@@ -117,7 +117,7 @@ papers <- data.frame(
 if (requireNamespace("bibnets", quietly = TRUE)) {
   history <- citation_historiograph(papers, n = 5)
   print(history)
-  edges <- result_get(history, "edges")
+  edges <- get_results(history, "edges")
   print(edges)
 }
 }

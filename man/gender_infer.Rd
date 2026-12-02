@@ -134,7 +134,7 @@ settled <- data.frame(author = c("Silva, Maria", "Smith, John", "Berg, Anna"),
 with_gender <- gender_infer(papers, method = NULL, known = settled)
 subset(with_gender, select = c(authors, gender))
 positions <- author_positions(with_gender, gender = "compared")
-result_get(positions, "gender")
+get_results(positions, "gender")
 # The name list is read on the computer; it needs gender and genderdata.
 if (requireNamespace("gender", quietly = TRUE) &&
     requireNamespace("genderdata", quietly = TRUE)) {

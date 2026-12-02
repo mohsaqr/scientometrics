@@ -41,13 +41,13 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 \value{
 A \code{scientometrics_result} with two tables.
 
-\code{result_get(x, "reference_years")} (also \code{as.data.frame(x)}) has one
+\code{get_results(x, "reference_years")} (also \code{as.data.frame(x)}) has one
 row per cited year: \code{year}; \code{references} (appearances of references of
 that year); \code{median} (the median of the window); \code{deviation}
 (\code{references} minus \code{median}); and \code{peak} (\code{TRUE} for a local maximum of
 \code{deviation}).
 
-\code{result_get(x, "references")} has one row per distinct reference with a
+\code{get_results(x, "references")} has one row per distinct reference with a
 year in \code{cited_span}, sorted by year, then most cited: \code{year},
 \code{reference} (the text), \code{citations} (appearances) and \code{papers} (citing
 papers). \code{plot(x)} draws the references and the deviation by year, with
@@ -109,7 +109,7 @@ papers <- data.frame(
 # 2010 is cited twice, 2011, 2012 and 2014 once each, 2013 never.
 spectrum <- reference_years(papers)
 spectrum
-result_get(spectrum, "references")
+get_results(spectrum, "references")
 reference_years(papers, median_window = "backward", cited_span = c(2011, NA))
 }
 \references{

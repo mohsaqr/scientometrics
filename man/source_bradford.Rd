@@ -23,11 +23,11 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 }
 \value{
 A \code{scientometrics_result} with three tables.
-\code{result_get(x, "sources")} has one row per source, in rank order:
+\code{get_results(x, "sources")} has one row per source, in rank order:
 \code{source}, \code{rank}, \code{papers}, \code{cumulative_papers} (the running sum) and
-\code{zone} (\code{"Zone 1"}, \code{"Zone 2"} or \code{"Zone 3"}). \code{result_get(x, "zones")}
+\code{zone} (\code{"Zone 1"}, \code{"Zone 2"} or \code{"Zone 3"}). \code{get_results(x, "zones")}
 has one row per zone: \code{zone}, \code{sources}, \code{percent_sources}, \code{papers}
-and \code{percent_papers}. \code{result_get(x, "fit")} has one row per statistic,
+and \code{percent_papers}. \code{get_results(x, "fit")} has one row per statistic,
 \code{measure} and \code{value}: \code{intercept}, \code{slope}, \code{r_squared}, \code{multiplier}
 (Bradford's \eqn{k}; \code{NA} when a zone is empty), \code{ks_statistic} and
 \code{ks_p_value}.
@@ -73,7 +73,7 @@ papers <- data.frame(SO = c(rep("JOURNAL A", 6), rep("JOURNAL B", 3),
 # 12 papers: JOURNAL A holds 6, past a third, so it alone is the core.
 core <- source_bradford(papers)
 core
-result_get(core, "zones")
+get_results(core, "zones")
 }
 \references{
 Bradford, S. C. (1934). Sources of information on specific subjects.

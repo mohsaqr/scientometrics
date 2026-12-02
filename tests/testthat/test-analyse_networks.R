@@ -38,14 +38,14 @@ citing_papers <- function() {
 edge_weight <- function(edges, a, b) edges$weight[(edges$from == a & edges$to == b) | (edges$from == b & edges$to == a)]
 
 test_that("the edges of a collaboration network are those counted by hand", {
-  full <- result_get(hush(networks(team_papers(), network = "authors")), "edges")
+  full <- get_results(hush(networks(team_papers(), network = "authors")), "edges")
   expect_equal(edge_weight(full, "ADA A", "BOB B"), 2)
   expect_equal(edge_weight(full, "ADA A", "CY C"), 2)
   expect_equal(edge_weight(full, "BOB B", "CY C"), 1)
   expect_equal(edge_weight(full, "KIM J", "LEE A"), 1)
   expect_equal(nrow(full), 6)
   # Fractional: a paper with n authors adds 1 / (n - 1) to each of its edges (Newman, 2001).
-  fractional <- result_get(hush(networks(team_papers(), network = "authors", counting = "fractional")), "edges")
+  fractional <- get_results(hush(networks(team_papers(), network = "authors", counting = "fractional")), "edges")
   expect_equal(edge_weight(fractional, "ADA A", "BOB B"), 1 + 1 / 2)
   expect_equal(edge_weight(fractional, "BOB B", "CY C"), 1 / 2)
   expect_equal(sort(fractional$count), sort(full$count))
@@ -55,7 +55,7 @@ test_that("the network is a cograph network with its tables as data frames", {
   network <- hush(networks(team_papers(), network = "authors"))
   expect_s3_class(network, "cograph_network")
   expect_s3_class(network, "scientometrics_network")
-  tables <- result_get(network)
+  tables <- get_results(network)
   expect_named(tables, c("nodes", "edges", "measures", "properties", "construction"))
   expect_true(all(vapply(tables, is.data.frame, logical(1))))
   expect_named(tables$edges, c("from", "to", "weight", "count"))
@@ -71,17 +71,17 @@ test_that("the network is a cograph network with its tables as data frames", {
   asked <- cograph::centrality(network, measures = c("degree", "strength", "eigenvector", "betweenness"))
   expect_equal(tables$measures$betweenness, asked$betweenness[match(tables$measures$node, asked$node)])
   # Other measures can be named, and none.
-  expect_true("pagerank" %in% names(result_get(hush(networks(team_papers(), measures = "pagerank")), "measures")))
-  expect_false("measures" %in% names(result_get(hush(networks(team_papers(), measures = NULL)))))
+  expect_true("pagerank" %in% names(get_results(hush(networks(team_papers(), measures = "pagerank")), "measures")))
+  expect_false("measures" %in% names(get_results(hush(networks(team_papers(), measures = NULL)))))
   expect_output(print(network), "Network of authors (collaboration): 6 nodes, 6 links", fixed = TRUE)
 })
 
 test_that("the network holds the entries asked for: 50 by default, all with Inf or \"all\"", {
   papers <- team_papers()
   expect_equal(formals(networks)$top_n, 50)
-  expect_equal(nrow(result_get(hush(networks(papers, top_n = Inf)), "edges")), 6)
-  expect_equal(nrow(result_get(hush(networks(papers, top_n = "all")), "edges")), 6)
-  expect_equal(result_get(hush(networks(papers, top_n = 3)), "edges"),
+  expect_equal(nrow(get_results(hush(networks(papers, top_n = Inf)), "edges")), 6)
+  expect_equal(nrow(get_results(hush(networks(papers, top_n = "all")), "edges")), 6)
+  expect_equal(get_results(hush(networks(papers, top_n = 3)), "edges"),
                as.data.frame(bibnets::author_network(.bb_check(papers), authors = "AU", top_n = 3)), ignore_attr = TRUE)
   expect_error(networks(papers, top_n = NULL), class = "scientometrics_bad_input")
   expect_error(networks(papers, top_n = "many"), class = "scientometrics_bad_input")
@@ -91,38 +91,38 @@ test_that("the other kinds of link are those of bibnets", {
   papers <- citing_papers()
   # Papers 1 and 2 share SMITH; 1 and 3 share BROWN; 1 and 4, and 2 and 4, share SMITH; 2 and 3 share nothing.
   coupled <- hush(networks(papers, network = "documents"))
-  expect_equal(nrow(result_get(coupled, "edges")), 4)
-  expect_true("paper" %in% names(result_get(coupled, "nodes")))
+  expect_equal(nrow(get_results(coupled, "edges")), 4)
+  expect_true("paper" %in% names(get_results(coupled, "nodes")))
   # A citation network keeps the direction of its edges: 2 cites 1; 3 cites 1 and 2; 4 cites 3.
   cited <- hush(networks(papers, network = "documents", type = "citation"))
   expect_true(isTRUE(cited$directed))
-  expect_equal(nrow(result_get(cited, "edges")), 4)
+  expect_equal(nrow(get_results(cited, "edges")), 4)
   # The cited first authors and the cited sources are read from the references.
-  authors <- result_get(hush(networks(papers, network = "authors", type = "co_citation")), "edges")
+  authors <- get_results(hush(networks(papers, network = "authors", type = "co_citation")), "edges")
   expect_equal(edge_weight(authors, "SMITH J.", "BROWN K."), 1)
-  sources <- result_get(hush(networks(papers, network = "sources", type = "co_citation")), "edges")
+  sources <- get_results(hush(networks(papers, network = "sources", type = "co_citation")), "edges")
   expect_equal(edge_weight(sources, "J X", "J Y"), 1)
 })
 
 test_that("by, prune and filter_top are those of bibnets, and the construction says what was done", {
   papers <- team_papers()
   linked <- hush(networks(papers, network = "authors", by = "keywords"))
-  expect_equal(result_get(linked, "edges"), as.data.frame(bibnets::conetwork(.bb_check(papers), field = "AU", by = "DE")),
+  expect_equal(get_results(linked, "edges"), as.data.frame(bibnets::conetwork(.bb_check(papers), field = "AU", by = "DE")),
                ignore_attr = TRUE)
-  expect_equal(result_get(linked, "construction")$setting[3], "by = \"keywords\"")
+  expect_equal(get_results(linked, "construction")$setting[3], "by = \"keywords\"")
   built <- bibnets::author_network(.bb_check(papers), authors = "AU")
   pruned <- hush(networks(papers, network = "authors", prune = 1))
-  expect_equal(result_get(pruned, "edges"), as.data.frame(bibnets::prune(built, top_n = 1)), ignore_attr = TRUE)
-  expect_true("prune" %in% result_get(pruned, "construction")$step)
+  expect_equal(get_results(pruned, "edges"), as.data.frame(bibnets::prune(built, top_n = 1)), ignore_attr = TRUE)
+  expect_true("prune" %in% get_results(pruned, "construction")$step)
   topped <- hush(networks(papers, network = "authors", filter_top = 3))
-  expect_equal(result_get(topped, "edges"), as.data.frame(bibnets::filter_top(built, 3)), ignore_attr = TRUE)
+  expect_equal(get_results(topped, "edges"), as.data.frame(bibnets::filter_top(built, 3)), ignore_attr = TRUE)
 })
 
 test_that("periods give one network each", {
   periods <- hush(networks(team_papers(), network = "authors", window = 3))
   expect_named(periods, c("2018-2020", "2021-2023"))
   expect_true(all(vapply(periods, inherits, logical(1), what = "cograph_network")))
-  expect_equal(nrow(result_get(periods[["2018-2020"]], "edges")), 3)
+  expect_equal(nrow(get_results(periods[["2018-2020"]], "edges")), 3)
 })
 
 test_that("bad input is refused by class", {
@@ -149,7 +149,7 @@ test_that("figure_network() draws a network with cograph, in the style the netwo
   expect_s3_class(figure_network(network, communities = "walktrap", layout = "circle"), "cograph_network")
   expect_s3_class(hush(networks(team_papers(), network = "authors", plot = TRUE)), "cograph_network")
   # Any network: edges as a table, and a matrix of weights.
-  expect_s3_class(figure_network(result_get(network, "edges")), "cograph_network")
+  expect_s3_class(figure_network(get_results(network, "edges")), "cograph_network")
   expect_s3_class(figure_network(data.frame(from = c("a", "a"), to = c("b", "c"))), "cograph_network")
 })
 
@@ -157,7 +157,7 @@ test_that("figure_network() draws a network with cograph, in the style the netwo
 
 test_that("counting = \"paper\" makes each paper add 1 in all, counted by hand", {
   # Papers of two authors add 1 to their one link; paper 3 (ADA, BOB, CY) adds 2 / (3 * 2) = 1/3 to each of its three.
-  edges <- result_get(hush(networks(team_papers(), network = "authors", counting = "paper")), "edges")
+  edges <- get_results(hush(networks(team_papers(), network = "authors", counting = "paper")), "edges")
   expect_equal(edge_weight(edges, "ADA A", "BOB B"), 1 + 1 / 3)
   expect_equal(edge_weight(edges, "ADA A", "CY C"), 1 + 1 / 3)
   expect_equal(edge_weight(edges, "BOB B", "CY C"), 1 / 3)
@@ -172,7 +172,7 @@ test_that("each similarity of a keyword network is the formula of van Eck and Wa
   # Papers: MOOC 4 (1, 2, 3, 5), CHATBOT 3 (1, 3, 6), FEEDBACK 3 (2, 3, 4), DASHBOARD 3 (4, 5, 6).
   # CHATBOT and MOOC share papers 1 and 3 (c = 2); DASHBOARD and MOOC share paper 5 (c = 1).
   weight <- \(similarity, a, b) {
-    edges <- result_get(hush(networks(team_papers(), network = "keywords", similarity = similarity)), "edges")
+    edges <- get_results(hush(networks(team_papers(), network = "keywords", similarity = similarity)), "edges")
     edge_weight(edges, a, b)
   }
   expect_equal(weight("association", "CHATBOT", "MOOC"), 2 / (3 * 4))
@@ -183,7 +183,7 @@ test_that("each similarity of a keyword network is the formula of van Eck and Wa
   expect_equal(weight("equivalence", "CHATBOT", "MOOC"), 2^2 / (3 * 4))
   expect_equal(weight("none", "CHATBOT", "MOOC"), 2)
   # Jaccard and inclusion are shares: never above 1.
-  jaccard <- result_get(hush(networks(team_papers(), network = "keywords", similarity = "jaccard")),
+  jaccard <- get_results(hush(networks(team_papers(), network = "keywords", similarity = "jaccard")),
                          "edges")
   expect_true(all(jaccard$weight > 0 & jaccard$weight <= 1))
 })
@@ -192,21 +192,21 @@ test_that("fractional coupling of papers is the cosine of their reference lists,
   # P1 cites R1 R2 R3, P2 R2 R3 R4 R5, P3 R3 R6. Shared: P1-P2 2, P1-P3 1, P2-P3 1.
   cited <- data.frame(AU = c("A", "B", "C"), CR = c("R1;R2;R3", "R2;R3;R4;R5", "R3;R6"), PY = 2020:2022,
                       SR = c("P1", "P2", "P3"), stringsAsFactors = FALSE)
-  full <- result_get(hush(networks(cited, network = "documents")), "edges")
+  full <- get_results(hush(networks(cited, network = "documents")), "edges")
   expect_equal(c(edge_weight(full, "P1", "P2"), edge_weight(full, "P1", "P3"), edge_weight(full, "P2", "P3")),
                c(2, 1, 1))
-  fractional <- result_get(hush(networks(cited, network = "documents", counting = "fractional")), "edges")
+  fractional <- get_results(hush(networks(cited, network = "documents", counting = "fractional")), "edges")
   expect_equal(edge_weight(fractional, "P1", "P2"), 2 / sqrt(3 * 4))
   expect_equal(edge_weight(fractional, "P1", "P3"), 1 / sqrt(3 * 2))
   expect_equal(edge_weight(fractional, "P2", "P3"), 1 / sqrt(4 * 2))
   # Co-citation of the references: R2 and R3 are cited together by P1 and P2.
-  references <- result_get(hush(networks(cited, network = "references")), "edges")
+  references <- get_results(hush(networks(cited, network = "references")), "edges")
   expect_equal(edge_weight(references, "R2", "R3"), 2)
   expect_equal(nrow(references), 9L)
 })
 
 test_that("the properties of the network are counted by hand", {
-  properties <- result_get(hush(networks(team_papers(), network = "authors")), "properties")
+  properties <- get_results(hush(networks(team_papers(), network = "authors")), "properties")
   # Six nodes in two triangles: 6 links of the 15 possible, two components, every triangle closed.
   expect_equal(properties$node_count, 6)
   expect_equal(properties$edge_count, 6)
@@ -219,13 +219,13 @@ test_that("the network does not depend on the order of the papers", {
   papers <- team_papers()
   straight <- hush(networks(papers, network = "authors"))
   reversed <- hush(networks(papers[rev(seq_len(nrow(papers))), ], network = "authors"))
-  expect_equal(result_get(reversed, "measures"), result_get(straight, "measures"))
+  expect_equal(get_results(reversed, "measures"), get_results(straight, "measures"))
   # The eigenvector centralisation is left out: the two triangles tie for the leading eigenvalue of the
   # unweighted graph, and igraph then puts the eigenvector on one or the other by the order of the links.
-  stable <- \(network) subset(result_get(network, "properties"), select = -centralization_eigen)
+  stable <- \(network) subset(get_results(network, "properties"), select = -centralization_eigen)
   expect_equal(stable(reversed), stable(straight))
   key <- \(edges) sort(paste(pmin(edges$from, edges$to), pmax(edges$from, edges$to), edges$weight))
-  expect_identical(key(result_get(reversed, "edges")), key(result_get(straight, "edges")))
+  expect_identical(key(get_results(reversed, "edges")), key(get_results(straight, "edges")))
 })
 
 test_that("more bad arguments are refused by class", {
@@ -251,10 +251,10 @@ test_that("several kinds of node give a multipartite network, with the links cou
   three <- hush(networks(papers, network = c("countries", "keywords", "sources")))
   expect_s3_class(three, c("scientometrics_network", "cograph_network"))
   expect_output(print(three), "(tripartite)", fixed = TRUE)
-  nodes <- result_get(three, "nodes")
+  nodes <- get_results(three, "nodes")
   expect_named(nodes, c("node", "layer", "papers"))
   expect_setequal(nodes$layer, c("countries", "keywords", "sources"))
-  edges <- result_get(three, "edges")
+  edges <- get_results(three, "edges")
   weight <- \(a, b) edges$weight[tolower(edges$from) == a & tolower(edges$to) == b]
   # Finland with mooc: papers 1, 2 and 4. Spain with feedback: papers 1 and 3. Mooc in journal A: papers 1 and 2.
   expect_equal(weight("finland", "mooc"), 3)
@@ -265,14 +265,14 @@ test_that("several kinds of node give a multipartite network, with the links cou
   expect_true(all(layer_of(edges$from) != layer_of(edges$to)))
   expect_false(any(layer_of(edges$from) == "countries" & layer_of(edges$to) == "sources"))
   # Degree and strength are measured; the order of the papers changes nothing.
-  expect_true(all(c("degree_all", "strength_all") %in% names(result_get(three, "measures"))))
+  expect_true(all(c("degree_all", "strength_all") %in% names(get_results(three, "measures"))))
   reversed <- hush(networks(papers[5:1, ], network = c("countries", "keywords", "sources")))
   key <- \(table) sort(paste(table$from, table$to, table$weight))
-  expect_identical(key(result_get(reversed, "edges")), key(edges))
+  expect_identical(key(get_results(reversed, "edges")), key(edges))
   # Two kinds are a bipartite network; top_n keeps the entries on most papers of each layer.
   two <- hush(networks(papers, network = c("countries", "keywords"), top_n = c(2, 1)))
   expect_output(print(two), "(bipartite)", fixed = TRUE)
-  kept <- result_get(two, "nodes")
+  kept <- get_results(two, "nodes")
   expect_setequal(tolower(kept$node[kept$layer == "countries"]), c("finland", "spain"))
   expect_identical(sum(kept$layer == "keywords"), 1L)
   # A country is that of any author of the paper: Spain is on papers 1, 3 and 4.

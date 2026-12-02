@@ -34,7 +34,7 @@ on those papers alone. Default \code{NULL}: every paper.}
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
 }
 \value{
-A \code{scientometrics_result}. \code{result_get(x, "collaboration")} has
+A \code{scientometrics_result}. \code{get_results(x, "collaboration")} has
 one row for the whole corpus (\code{period} \code{"all"}) and then one per year
 with papers, in order: \code{period}, \code{papers} (with at least one author),
 \code{single_authored}, \code{multi_authored}, \code{authors} (distinct),

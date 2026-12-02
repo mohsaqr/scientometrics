@@ -41,13 +41,13 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 A \code{scientometrics_result} of kind \code{"turnover"}, a list of data
 frames.
 
-\code{result_get(x, "turnover")}, one row per year with a paper: \code{year},
+\code{get_results(x, "turnover")}, one row per year with a paper: \code{year},
 \code{authors}, \code{newcomers}, \code{transients}, \code{terminators}, \code{continuants}, and
 \code{percent_newcomers}, \code{percent_transients}, \code{percent_terminators} and
 \code{percent_continuants} of the authors of the year. The classes are \code{NA}
 in the years that cannot be classed.
 
-With \code{gender = "compared"}, \code{result_get(x, "gender")}, the same
+With \code{gender = "compared"}, \code{get_results(x, "gender")}, the same
 columns for each gender and year, under a first column \code{gender}.
 \code{plot(x)} draws the four shares by year, \code{plot(x, type = "gender")}
 the comparison.

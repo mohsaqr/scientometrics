@@ -62,6 +62,26 @@ A country was read for 35,611 of 35,865 authorships, in 9,707 of the 9,766 paper
 the corresponding author comes from the correspondence address in 5,609 papers and from the first
 address in 4,097, and is missing in 60.
 
+## All the analyses in one call
+
+The package names every function by its subject: `sources()`, `countries()`, `authors()`,
+`keywords()`, `citations()` and `field()` each run the analyses of one subject. Called with the data
+alone, a subject runs its core analyses and returns them together; `analysis = "all"` runs every
+one. Printing the result lists the analyses, and `get_results()` takes the table of one.
+
+```{r subjects, fig.height = 5.5}
+all_sources <- sources(la, plot = TRUE)
+all_sources
+get_results(all_sources, analysis = "descriptives")
+all_countries <- countries(la, plot = TRUE)
+all_countries
+get_results(all_countries, analysis = "collaboration")
+```
+
+Every analysis is also a function of its own, named by the subject and the analysis:
+`sources(la, analysis = "bradford")` is `source_bradford(la)`. The sections below use these
+functions, since each takes the arguments of its analysis.
+
 ## Composition of the corpus
 
 The composition of the corpus is described by its size and time span, its sources and document

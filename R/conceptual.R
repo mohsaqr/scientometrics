@@ -228,29 +228,29 @@
 #'
 #' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
 #'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
-#' @return A `scientometrics_result`. [result_get()] gives its tables by
+#' @return A `scientometrics_result`. [get_results()] gives its tables by
 #'   name, each a data frame:
-#'   * `result_get(x, "term_map")` (also `as.data.frame(x)`): one row per
+#'   * `get_results(x, "term_map")` (also `as.data.frame(x)`): one row per
 #'     term kept, most written first: `term`, `papers` (papers with it),
 #'     `occurrences` (times written), `dim1`, `dim2`, `contribution` (its
 #'     share of the inertia of the two dimensions; `NA` for `"MDS"`) and
 #'     `cluster`.
-#'   * `result_get(x, "dimensions")`: one row per dimension: `dimension`,
+#'   * `get_results(x, "dimensions")`: one row per dimension: `dimension`,
 #'     `eigenvalue`, `percent`, `cumulative_percent` and, for `"CA"` and
 #'     `"MCA"`, `benzecri_eigenvalue` and `benzecri_percent`. For `"MDS"`,
 #'     the eigenvalues of [stats::cmdscale()] above 0, `percent` their share
 #'     of the sum of those.
-#'   * `result_get(x, "clusters")`: one row per cluster: `cluster`,
+#'   * `get_results(x, "clusters")`: one row per cluster: `cluster`,
 #'     `terms`, `dim1` and `dim2` (the centre) and `top_terms` (the three
 #'     terms with most papers).
-#'   * `result_get(x, "documents")` (not for `"MDS"`): one row per paper on
+#'   * `get_results(x, "documents")` (not for `"MDS"`): one row per paper on
 #'     the map: `paper` (the `SR` of the paper, or its row), `row`, `dim1`,
 #'     `dim2`, `contribution`, `cited` (`TC`, `NA` without it) and
 #'     `cluster`.
-#'   * `result_get(x, "contributing")` and `result_get(x, "cited")` (not
+#'   * `get_results(x, "contributing")` and `get_results(x, "cited")` (not
 #'     for `"MDS"`; `"cited"` only with `TC`): the papers named in each
 #'     cluster: `cluster`, `rank` and the columns of `"documents"`.
-#'   * `result_get(x, "dendrogram")`: one row per merge of the tree: `step`,
+#'   * `get_results(x, "dendrogram")`: one row per merge of the tree: `step`,
 #'     `left`, `right` (a term, or `"step k"` for the group made at step k),
 #'     `height` and `clusters` (the clusters after the merge).
 #'
@@ -299,8 +299,8 @@
 #' )
 #' map <- theme_structure(papers, method = "CA", clusters = 2)
 #' map
-#' result_get(map, "dimensions")
-#' result_get(map, "contributing")
+#' get_results(map, "dimensions")
+#' get_results(map, "contributing")
 #' plot(map)
 #' plot(map, type = "dendrogram")
 #' theme_structure(papers, method = "MCA", clusters = 2)

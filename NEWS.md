@@ -1,3 +1,15 @@
+# scientometrics 0.1.8
+
+* No function takes `what` any more. `theme_map()`, `theme_evolution()` and `vocabulary_trends()` take
+  `plus = TRUE` for Keywords Plus; `citation_normalised()` takes `by`; `figure_network()`, `network_of()` and
+  `network_measures()` take `network`; `data_long()` and `data_wide()` take `field`; `data_descriptives()` takes
+  `fields`. `as.data.frame()` and `plot()` of a result take `table`, and `summary()` of `data_descriptives()`
+  takes `analysis`. A call by an earlier name with `what` still runs.
+* The tables of a result are taken with `get_results(x, analysis = , measure = , table = )`, the one name that
+  starts with its verb. `result_get()`, its name in 0.1.7, works in this version with a warning.
+* Each subject has a help page of its own (`?authors`, `?authorship`, `?keywords` and the others) that lists its
+  analyses with the function of each, and its examples draw the figures with `plot = TRUE`.
+
 # scientometrics 0.1.7
 
 ## Every function is named by its subject

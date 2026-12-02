@@ -37,7 +37,7 @@ years the data holds. The result is the same table for each period,
 stacked under a first column \code{period}; papers without a year are left
 out. Default \code{NULL}: all years together.}
 
-\item{remove}{Values left out of the entries described (needs \code{what}): the
+\item{remove}{Values left out of the entries described: the
 search terms of the study or words too general to say anything. A
 character vector, or a data frame or file whose first column holds them.
 Only a whole value is left out, never part of one; capitals and spacing
@@ -49,7 +49,7 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 }
 \value{
 A \code{scientometrics_result}. Its table
-\code{result_get(x, "dominance_factor")} (also \code{as.data.frame(x)}) has one
+\code{get_results(x, "dominance_factor")} (also \code{as.data.frame(x)}) has one
 row per author, highest dominance factor first: \code{author},
 \code{dominance_factor} (\code{first_authored / multi_authored}, from 0 to 1),
 \code{papers} (all the author's papers), \code{single_authored}, \code{multi_authored}

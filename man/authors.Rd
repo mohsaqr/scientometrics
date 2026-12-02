@@ -2,108 +2,96 @@
 % Please edit documentation in R/zzz_convention.R
 \name{authors}
 \alias{authors}
-\alias{authorship}
-\alias{keywords}
-\alias{vocabulary}
-\alias{themes}
-\alias{references}
-\alias{citations}
-\alias{sources}
-\alias{countries}
-\alias{institutions}
-\alias{field}
-\alias{print.scientometrics_bundle}
-\title{Run the analyses of a subject in one call}
+\title{authors(): the analyses of the individual authors of a field}
 \usage{
 authors(data, analysis = "core", plot = FALSE, ...)
-
-authorship(data, analysis = "core", plot = FALSE, ...)
-
-keywords(data, analysis = "core", plot = FALSE, ...)
-
-vocabulary(data, analysis = "core", plot = FALSE, ...)
-
-themes(data, analysis = "core", plot = FALSE, ...)
-
-references(data, analysis = "core", plot = FALSE, ...)
-
-citations(data, analysis = "core", plot = FALSE, ...)
-
-sources(data, analysis = "core", plot = FALSE, ...)
-
-countries(data, analysis = "core", plot = FALSE, ...)
-
-institutions(data, analysis = "core", plot = FALSE, ...)
-
-field(data, analysis = "core", plot = FALSE, ...)
-
-\method{print}{scientometrics_bundle}(x, ...)
 }
 \arguments{
-\item{data}{A bibliography, one row per paper.}
+\item{data}{A bibliography, one row per paper, as \code{\link[=data_read]{data_read()}} returns it.}
 
 \item{analysis}{Which analyses to run: \code{"core"} (the default), \code{"all"}, or
-the names of analyses of the subject, as in the table above.}
+the names in the first column of the table above.}
 
 \item{plot}{Whether to draw as well: \code{FALSE} (the default), \code{TRUE} for
 the default figure of each analysis that has one, or the kind of a
-figure when one analysis is named.}
+figure (such as \code{"bands"}) when one analysis is named.}
 
-\item{...}{With one analysis named: the arguments of that analysis.}
-
-\item{x}{A \code{scientometrics_bundle}.}
+\item{...}{With one analysis named: the arguments of its function.}
 }
 \value{
 With one analysis named: the result of its function. Otherwise a
 \code{scientometrics_bundle}, a list of results named by their analysis.
-\code{result_get(x, analysis = "trends")} takes the main table of one; with
-\code{table}, another of its tables. An analysis the data cannot support
-(no references, no gender, too few years) is left out; printing the
-bundle names it with the reason.
+Printing it lists the analyses and their rows.
+\code{get_results(x, analysis = "descriptives")} takes the main table of one; with
+\code{table}, another of its tables. An analysis the data cannot support is
+left out, and printing the bundle names it with the reason.
 
 Raises \code{scientometrics_bad_input} when \code{analysis} names no analysis of
 the subject, when further arguments are given without one analysis
 named, or when no analysis could be run.
 }
 \description{
-The name of a subject alone runs its analyses: \code{authors()} describes the
-individual authors, \code{authorship()} the way the field authors its papers,
-\code{keywords()} the individual keywords, \code{vocabulary()} the keywords as a
-whole, and so on for \code{themes()}, \code{references()}, \code{citations()},
-\code{sources()}, \code{countries()}, \code{institutions()} and the \code{field()} itself.
+\code{authors()} runs the analyses of the individual authors of a field: who writes most, how their output changes over the years, and how they are cited.
+Called with the data alone it runs the core analyses and returns them together;
+\code{analysis = "all"} runs every one, and the name of one analysis runs that one
+with its own arguments.
 
-Every analysis is also a function of its own, named by the subject and
-the analysis: \code{authorship(data, analysis = "survival")} is
-\code{authorship_survival(data)}. The function of its own takes the arguments
-of that analysis; the subject runs each analysis as it is by default.\tabular{lll}{
-   Subject \tab Core analyses \tab Added by \code{"all"} \cr
-   \code{authors()} \tab descriptives, trends, production, hindex \tab positions, dominance, distribution, concentration, thresholds, combinations, timing \cr
-   \code{authorship()} \tab trends, collaboration, turnover \tab lotka, survival, joiners, order \cr
-   \code{keywords()} \tab descriptives, trends \tab distribution, concentration, thresholds, combinations, timing \cr
-   \code{vocabulary()} \tab trends \tab  \cr
-   \code{themes()} \tab map \tab structure, evolution \cr
-   \code{references()} \tab ranking, age, years \tab bursts, concentration, survival, trajectories, turnover, periods \cr
-   \code{citations()} \tab ranking, distribution \tab percentiles, normalised, disruption, local, historiograph \cr
-   \code{sources()} \tab descriptives, trends, bradford \tab hindex, distribution, concentration, thresholds, timing \cr
-   \code{countries()} \tab descriptives, trends, collaboration \tab distribution, concentration, thresholds, combinations, timing \cr
-   \code{institutions()} \tab descriptives, trends \tab distribution, concentration, thresholds, combinations, timing \cr
-   \code{field()} \tab descriptives, production, growth, trends \tab lifecycle \cr
+Every analysis is also a function of its own: \code{authors(data, analysis = "descriptives")}
+is \code{author_descriptives(data)}.\tabular{llll}{
+   \code{analysis} \tab Run by \tab Its function \tab What it gives \cr
+   \code{"descriptives"} \tab \code{"core"}, \code{"all"} \tab \code{\link[=author_descriptives]{author_descriptives()}} \tab One row per entry: papers, years of activity, citations and shares. \cr
+   \code{"trends"} \tab \code{"core"}, \code{"all"} \tab \code{\link[=author_trends]{author_trends()}} \tab The use of each entry year by year, with tests of trend. \cr
+   \code{"production"} \tab \code{"core"}, \code{"all"} \tab \code{\link[=author_production]{author_production()}} \tab The papers and citations of the leading entries in each year. \cr
+   \code{"hindex"} \tab \code{"core"}, \code{"all"} \tab \code{\link[=author_hindex]{author_hindex()}} \tab The h-index and the indices built on it. \cr
+   \code{"positions"} \tab \code{"all"} \tab \code{\link[=author_positions]{author_positions()}} \tab The places of each author on the byline. \cr
+   \code{"dominance"} \tab \code{"all"} \tab \code{\link[=author_dominance]{author_dominance()}} \tab The dominance factor: how often an author leads the papers written with others. \cr
+   \code{"distribution"} \tab \code{"all"} \tab \code{\link[=author_distribution]{author_distribution()}} \tab How many entries have one paper, two papers and so on. \cr
+   \code{"concentration"} \tab \code{"all"} \tab \code{\link[=author_concentration]{author_concentration()}} \tab How unequally the papers are shared among the entries. \cr
+   \code{"thresholds"} \tab \code{"all"} \tab \code{\link[=author_thresholds]{author_thresholds()}} \tab How many entries have at least a given number of papers. \cr
+   \code{"combinations"} \tab \code{"all"} \tab \code{\link[=author_combinations]{author_combinations()}} \tab The papers that carry each combination of the most frequent entries. \cr
+   \code{"timing"} \tab \code{"all"} \tab \code{\link[=author_timing]{author_timing()}} \tab The years in which each entry is used. \cr
 }
 }
 \examples{
+siemens <- "SIEMENS G, 2013, AM BEHAV SCI, V57, P1380"
+ferguson <- "FERGUSON R, 2012, INT J TECHNOL ENHAN, V4, P304"
+gasevic <- "GASEVIC D, 2015, TECHTRENDS, V59, P64"
+first_two <- paste(siemens, ferguson, sep = "; ")
+last_two <- paste(ferguson, gasevic, sep = "; ")
 papers <- data.frame(
   PY = rep(2018:2022, each = 4),
   AU = rep(c("KIM J; LEE A", "LEE A", "CHO M; KIM J", "PARK S"), 5),
   DE = c("MOOC", "MOOC", "MOOC", "MOOC", "AI; MOOC", "MOOC", "MOOC", "LMS",
          "AI; MOOC", "AI", "MOOC", "LMS", "AI", "AI; MOOC", "AI", "LMS",
-         "AI", "AI", "AI", "AI; LMS")
+         "AI", "AI", "AI", "AI; LMS"),
+  SO = rep(c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL C"), 5),
+  TC = c(12, 3, 0, 7, 9, 1, 4, 0, 6, 2, 8, 1, 5, 0, 3, 2, 1, 0, 2, 0),
+  AU_UN = rep(c("UNIV SEOUL; UNIV OSLO", "UNIV OSLO", "UNIV SEOUL", "UNIV TURKU"), 5),
+  AU_CO = rep(c("KOREA; NORWAY", "NORWAY", "KOREA", "FINLAND"), 5),
+  AU1_CO = rep(c("KOREA", "NORWAY", "KOREA", "FINLAND"), 5),
+  CR = rep(c(first_two, siemens, last_two, gasevic), 5)
 )
-topics <- keywords(papers)
-topics
-result_get(topics, analysis = "descriptives")
-keywords(papers, analysis = "trends", n = 3)
+found <- authors(papers)
+found
+get_results(found, analysis = "descriptives")
+# One analysis, with its figure
+authors(papers, analysis = "descriptives", plot = TRUE)
+# Every core analysis, each with its figure
+authors(papers, plot = TRUE)
 }
 \seealso{
-\code{\link[=result_get]{result_get()}} for the tables; \code{\link[=figure_lines]{figure_lines()}} and
-\code{\link[=figure_bar]{figure_bar()}} for the figures.
+\code{\link[=get_results]{get_results()}} for the tables of the result; \code{\link[=authorship]{authorship()}}, \code{\link[=keywords]{keywords()}}, \code{\link[=vocabulary]{vocabulary()}}, \code{\link[=themes]{themes()}}, \code{\link[=references]{references()}}, \code{\link[=citations]{citations()}}, \code{\link[=sources]{sources()}}, \code{\link[=countries]{countries()}}, \code{\link[=institutions]{institutions()}}, \code{\link[=field]{field()}} for the other subjects.
+
+Other subjects:
+\code{\link[=authorship]{authorship()}},
+\code{\link[=citations]{citations()}},
+\code{\link[=countries]{countries()}},
+\code{\link[=field]{field()}},
+\code{\link[=institutions]{institutions()}},
+\code{\link[=keywords]{keywords()}},
+\code{\link[=references]{references()}},
+\code{\link[=sources]{sources()}},
+\code{\link[=themes]{themes()}},
+\code{\link[=vocabulary]{vocabulary()}}
 }
+\concept{subjects}

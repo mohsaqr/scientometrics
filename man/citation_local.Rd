@@ -51,19 +51,19 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 \value{
 A \code{scientometrics_result} with three tables.
 
-\code{result_get(x, "local_citations")} (also \code{as.data.frame(x)}) is the
+\code{get_results(x, "local_citations")} (also \code{as.data.frame(x)}) is the
 table of \code{\link[bibnets:local_citations]{bibnets::local_citations()}} as bibnets returns it: one row per
 paper, most locally cited first, ties in the order of the data. Its
 columns are \code{id} (the identifier of the paper, see \code{id}) and \code{lcs}, then
 those the data allows: \code{gcs} (the \code{TC} of the data), \code{year} (\code{PY}),
 \code{title} (\code{TI}), \code{journal} (\code{SO}) and \code{doi} (\code{DI}).
 
-\code{result_get(x, "authors")} has one row per author (\code{AU}, as written),
+\code{get_results(x, "authors")} has one row per author (\code{AU}, as written),
 most local citations first, then most papers, then by name: \code{author},
 \code{papers} (the author's papers in the data) and \code{local_citations} (the
 sum of the LCS of those papers).
 
-\code{result_get(x, "matching")} counts the references by matching rule, as
+\code{get_results(x, "matching")} counts the references by matching rule, as
 in \code{\link[=reference_match]{reference_match()}}. \code{plot(x)} draws the 30 most locally cited
 papers.
 
@@ -113,7 +113,7 @@ papers <- data.frame(
 if (requireNamespace("bibnets", quietly = TRUE)) {
   scores <- citation_local(papers)
   print(scores)
-  authors <- result_get(scores, "authors")
+  authors <- get_results(scores, "authors")
   print(authors)
 }
 }

@@ -32,7 +32,7 @@
 #' and [figure_map()] take the same arguments.
 #'
 #' @inheritParams keyword_descriptives
-#' @param what The nodes: `"authors"` (default), `"keywords"`,
+#' @param network The nodes: `"authors"` (default), `"keywords"`,
 #'   `"keywords_plus"`, `"countries"`, `"institutions"`, `"sources"` or
 #'   `"references"`. Each goes to its bibnets function:
 #'   [bibnets::author_network()], [bibnets::keyword_network()],
@@ -73,9 +73,9 @@
 #' )
 #' if (requireNamespace("bibnets", quietly = TRUE)) {
 #'   # SAQR M shares two papers with each of the others: a weight of 2.
-#'   links <- network_of(papers, what = "authors")
+#'   links <- network_of(papers, network = "authors")
 #'   print(links)
-#'   jaccard <- network_of(papers, what = "authors", counting = "fractional",
+#'   jaccard <- network_of(papers, network = "authors", counting = "fractional",
 #'                         similarity = "jaccard")
 #'   print(jaccard)
 #' }
@@ -84,23 +84,23 @@
 #'   [bibnets::author_network()].
 #' @export
 network_of <- function(data,
-                    what = c("authors", "keywords", "keywords_plus", "countries", "institutions", "sources", "references"),
+                    network = c("authors", "keywords", "keywords_plus", "countries", "institutions", "sources", "references"),
                     counting = "full", similarity = "none", threshold = 0, min_occur = 1L, top_n = NULL,
                     column = NULL, sep = ";", span = NULL, remove = NULL, ...) {
-  what <- match.arg(what)
+  network <- match.arg(network)
   remove <- .bb_remove_list(remove)
   data <- .bb_check(data)
   .bb_needs_package("bibnets", "network_of()")
   data <- .bb_span(data, span)
   .bb_one_string(sep, "sep")
-  column <- column %||% .bb_network_columns[[what]]
+  column <- column %||% .bb_network_columns[[network]]
   .bb_needs(data, column)
   # A network is built from the cells, so the values go from the copy it is built from.
   if (!is.null(remove)) data <- .rp_remove(data, column, remove, sep, "network_of", keep_original = FALSE)
   # The grammar of bibnets, handed to bibnets as it is given.
   grammar <- list(counting = counting, similarity = similarity, threshold = threshold, min_occur = min_occur,
                   top_n = top_n, sep = sep, ...)
-  build <- switch(what,
+  build <- switch(network,
                   authors = \(...) bibnets::author_network(data, authors = column, ...),
                   keywords = ,
                   keywords_plus = \(...) bibnets::keyword_network(data, keywords = column, ...),
@@ -151,10 +151,10 @@ network_of <- function(data,
 #'   nothing.
 #' @param by_n How many of the most frequent entries of `by` to follow: one
 #'   whole number. Default: `n`.
-#' @return A `scientometrics_result`. `result_get(x, "cooccurrence")` has
+#' @return A `scientometrics_result`. `get_results(x, "cooccurrence")` has
 #'   one row per pair of followed entries that share at least one paper,
 #'   most papers first (then `name`, then `by`): `name` (the entry of
-#'   `what`), `by` (the entry of `by`), `papers` (papers with both),
+#'   the subject), `by` (the entry of `by`), `papers` (papers with both),
 #'   `percent_name` (the pair's percent of the papers of `name` over the
 #'   pairs followed), `percent_by` (the same for `by`), `expected` (the
 #'   papers the totals give the pair, were the two unrelated) and `residual`
@@ -163,7 +163,7 @@ network_of <- function(data,
 #'   heatmap and other figures listed in [plot.scientometrics_result()].
 #'
 #'   Raises `scientometrics_bad_input` when `data` is not a data frame,
-#'   `what` or `by` is not a field, the two are the same field read from the
+#'   `by` is not a field, the two are the same field read from the
 #'   same column, `n` or `by_n` is not a whole number of 1 or more, `sep` is
 #'   not one string, or a column is missing.
 #'

@@ -285,6 +285,6 @@ test_that("the genders written follow the authors, whatever the order of the pap
   expect_equal(people(turned), people(gender_papers()))
   # Without a year there are no shares by year, and the rest is unchanged.
   undated <- calm(gender_authorship(subset(straight, select = -year)))
-  expect_false("years" %in% names(result_get(undated)))
-  expect_equal(result_get(undated, "positions"), result_get(gender_authorship(straight), "positions"))
+  expect_false("years" %in% names(get_results(undated)))
+  expect_equal(get_results(undated, "positions"), get_results(gender_authorship(straight), "positions"))
 })

@@ -28,12 +28,12 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 }
 \value{
 A \code{scientometrics_result} with two tables.
-\code{result_get(x, "lotka")} has one row per number of papers written:
+\code{get_results(x, "lotka")} has one row per number of papers written:
 \code{papers_written}, \code{authors} (the authors who wrote that many),
 \code{proportion} (their share of all authors), \code{theoretical} (the share
 Lotka's law gives with \eqn{\beta = 2}) and \code{fitted} (the share it
 gives with the regression \eqn{\beta}); \code{theoretical} and
-\code{fitted} are rescaled to sum to 1 over the rows. \code{result_get(x, "fit")}
+\code{fitted} are rescaled to sum to 1 over the rows. \code{get_results(x, "fit")}
 has one row per statistic, \code{measure}, \code{value}, \code{conf_low} and
 \code{conf_high}: \code{beta}, \code{constant}, \code{r_squared}, \code{ks_beta2_statistic},
 \code{ks_beta2_p_value}, \code{ks_fitted_statistic}, \code{ks_fitted_p_value} and
@@ -88,7 +88,7 @@ papers <- data.frame(
 # KIM J wrote 4 papers, LEE A 2, and PARK S, CHO M and RAO P 1 each.
 law <- authorship_lotka(papers)
 law
-result_get(law, "fit")
+get_results(law, "fit")
 }
 \references{
 Lotka, A. J. (1926). The frequency distribution of scientific
