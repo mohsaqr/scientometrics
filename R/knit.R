@@ -46,10 +46,12 @@
 
 # The tables of one result as a reader should see them: the corpus summary as sections, growth in
 # words, every other table as it is.
-.kn_result_tables <- function(x, n = 20) {
+.kn_result_tables <- function(x, n = NULL) {
   about <- attr(x, "describe")
-  tables <- get_results(x)
-  if (is.data.frame(tables)) tables <- stats::setNames(list(tables), names(x)[1L])
+  tables <- .bb_tables(x)
+  # A ranking is shown whole: the entries asked for are the entries shown. Any other table shows 20 rows.
+  if (!is.null(n)) n <- .bb_n(n)
+  rows <- c(n %||% if (.bb_is_ranking(x)) Inf else 20, rep(n %||% 20, length(tables) - 1L))
   if (identical(about$kind, "describe") && "section" %in% names(tables[[1L]])) {
     corpus <- tables[[1L]]
     corpus$value <- .bb_corpus_values(corpus)
@@ -66,8 +68,8 @@
   if (about$kind %in% c("field_status", "keyword_status", "author_status") && "trend" %in% names(tables[[1L]])) {
     return(c(.kn_table(.ft_lines(x), about$title, n = Inf)))
   }
-  unlist(Map(\(table, name, first) .kn_table(table, if (first) about$title else name, n),
-             tables, names(tables), seq_along(tables) == 1L), use.names = FALSE)
+  unlist(Map(\(table, name, first, shown) .kn_table(table, if (first) about$title else name, shown),
+             tables, names(tables), seq_along(tables) == 1L, rows), use.names = FALSE)
 }
 
 #' Show a result as HTML tables in a Quarto or R Markdown document
@@ -86,8 +88,8 @@
 #' (but not in a column of years), other numbers at two decimals, and
 #' numbers below one at three significant digits; `TRUE` and `FALSE` are
 #' `yes` and `no`, a missing value is an empty cell, and text is cut at 80
-#' characters. A table longer than `n` rows shows its first `n` and says how
-#' many there are. The corpus summary of [keyword_descriptives()] is shown by its
+#' characters. A ranking of entries is shown whole; any other table longer
+#' than 20 rows (or `n`) shows its first rows and says how many there are. The corpus summary of [keyword_descriptives()] is shown by its
 #' sections, [field_growth()] in words with the fitted counts as a second table,
 #' and a status verb by its lines.
 #'
@@ -102,7 +104,8 @@
 #'   `scientometrics_analysis`.
 #' @param options The chunk options, given by knitr. Not used.
 #' @param n The number of rows shown of each table, a whole number. Default
-#'   20.
+#'   `NULL`: every row of a ranking (the entries asked for are the entries shown)
+#'   and the first 20 rows of any other table.
 #' @param ... Not used.
 #'
 #' @return A `knit_asis` object, the HTML of the tables as one string,
@@ -121,23 +124,25 @@
 #' @seealso [get_results()] for the tables of a result as data frames.
 #' @name knit_print
 #' @exportS3Method knitr::knit_print
-knit_print.scientometrics_result <- function(x, options = list(), n = 20, ...) {
+knit_print.scientometrics_result <- function(x, options = list(), n = NULL, ...) {
   .kn_output(.kn_result_tables(x, n))
 }
 
 #' @rdname knit_print
 #' @exportS3Method knitr::knit_print
 knit_print.scientometrics_table <- function(x, options = list(), ...) {
-  # A table of get_results(): every row up to 50, the first 20 of a longer one (chunk option `rows` says
-  # otherwise); a wide table scrolls sideways.
+  # A table of get_results(): the ranking of a result whole, since its rows are the entries asked for; of any
+  # other table every row up to 50, the first 20 of a longer one (chunk option `rows` says otherwise). A wide
+  # table scrolls sideways.
+  ranking <- isTRUE(attr(x, "ranking"))
   class(x) <- "data.frame"
-  rows <- options$rows %||% (if (nrow(x) <= 50L) Inf else 20L)
+  rows <- options$rows %||% (if (ranking || nrow(x) <= 50L) Inf else 20L)
   .kn_output(c("<div style=\"overflow-x: auto;\">", .kn_table(x, n = rows, chars = options$chars %||% 80L), "</div>"))
 }
 
 #' @rdname knit_print
 #' @exportS3Method knitr::knit_print
-knit_print.scientometrics_analysis <- function(x, options = list(), n = 20, ...) {
+knit_print.scientometrics_analysis <- function(x, options = list(), n = NULL, ...) {
   # As print() shows it in brief: the corpus, the most cited papers and the first table of each field.
   parts <- unclass(x)
   shown <- lapply(parts, \(part) unclass(part)[[1L]])

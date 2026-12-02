@@ -19,13 +19,13 @@ test_that(".combinations() counts the papers of each whole set of entries", {
   expect_equal(sets$rank, c(1L, 2L, 2L, 2L))
   # Every paper with a followed entry is in one combination and one only.
   expect_equal(sum(sets$papers), 5L)
-  # `top` cuts the table; `remove` leaves an entry out of the sets.
-  expect_equal(nrow(as.data.frame(.combinations(papers, top = 2))), 2L)
+  # `n` cuts the table; `remove` leaves an entry out of the sets.
+  expect_equal(nrow(as.data.frame(.combinations(papers, n = 2))), 2L)
   expect_false(any(grepl("Feedback", as.data.frame(quiet(.combinations(papers, remove = "feedback")))$combination)))
   # The order of the papers does not matter.
   expect_identical(as.data.frame(.combinations(papers[6:1, ])), sets)
   expect_true(drawn(plot(.combinations(papers))))
-  expect_error(.combinations(papers, n = 1), class = "scientometrics_bad_input")
+  expect_error(.combinations(papers, entries = 1), class = "scientometrics_bad_input")
   expect_error(.combinations(papers, what = "sources"), class = "error")
   expect_error(.combinations(data.frame(year = 2020)), class = "scientometrics_bad_input")
 })
@@ -107,17 +107,18 @@ test_that("network_of() speaks the grammar of bibnets and returns what bibnets r
   written <- data_tidy(data.frame(
     authors = c("Mohammed Saqr; Sonsoles Lopez-Pernas", "Mohammed Saqr", "Sonsoles Lopez-Pernas; Mohammed Saqr; Matti Tedre",
                 "Matti Tedre"), year = 2020:2023, stringsAsFactors = FALSE))
-  # The arguments of bibnets, under their own names and with their own defaults.
-  shared <- c("counting", "similarity", "threshold", "min_occur", "top_n")
-  expect_true(all(shared %in% names(formals(network_of))))
+  # The arguments of bibnets, under their own names and with their own defaults; its `top_n` is `n` here.
+  shared <- c("counting", "similarity", "threshold", "min_occur")
+  expect_true(all(c(shared, "n") %in% names(formals(network_of))))
   expect_identical(formals(network_of)[shared], formals(bibnets::author_network)[shared])
-  expect_true(all(shared %in% names(formals(figure_network))) && all(shared %in% names(formals(figure_map))))
+  expect_identical(formals(network_of)$n, formals(bibnets::author_network)$top_n)
+  expect_true(all(c(shared, "n") %in% names(formals(figure_network))) && all(c(shared, "n") %in% names(formals(figure_map))))
   # Whatever is asked, the answer is the one bibnets gives for the same arguments.
   same <- \(...) expect_identical(as.data.frame(network_of(written, "authors", ...)), as.data.frame(bibnets::author_network(written, ...)))
   same()
   same(similarity = "jaccard")
   same(counting = "fractional", similarity = "cosine", threshold = 0.1)
-  same(top_n = 2)
+  expect_identical(as.data.frame(network_of(written, "authors", n = 2)), as.data.frame(bibnets::author_network(written, top_n = 2)))
   # Hand-counted: Saqr and Lopez-Pernas share papers 1 and 3; Jaccard is 2 over the 3 papers that have either.
   plain <- as.data.frame(network_of(written, "authors"))
   expect_named(plain, c("from", "to", "weight", "count"))
@@ -132,7 +133,7 @@ test_that("figure_network() draws the network bibnets returns, and says what was
   worded <- data_tidy(data.frame(keywords = c("MOOC; Chatbot", "MOOC; Feedback", "Chatbot; MOOC; Feedback", "Dashboard"),
                                year = 2020:2023, stringsAsFactors = FALSE))
   expect_message(figure <- figure_network(worded, "keywords"),
-                 "counting = \"full\", similarity = \"none\", threshold = 0, min_occur = 1, top_n = 20: 3 entries, 3 links")
+                 "counting = \"full\", similarity = \"none\", threshold = 0, min_occur = 1, n = 20: 3 entries, 3 links")
   expect_true(drawn(figure))
   built <- ggplot2::ggplot_build(figure)
   edges <- as.data.frame(network_of(worded, "keywords"))
@@ -168,15 +169,15 @@ test_that("figure_map() draws the countries, and the country network of bibnets 
 
 # ---- the figure verbs, by hand (2026-12-01) ----------------------------------------------------------
 
-test_that(".combinations() follows only the n most frequent entries, counted by hand", {
-  # n = 2 follows MOOC (4 papers) and Chatbot (3). Papers 1, 3 and 5 carry both (Feedback is not followed on 3);
+test_that(".combinations() follows only the `entries` most frequent entries, counted by hand", {
+  # entries = 2 follows MOOC (4 papers) and Chatbot (3). Papers 1, 3 and 5 carry both (Feedback is not followed on 3);
   # paper 2 carries MOOC alone; paper 4 carries only Feedback and paper 6 nothing: neither is counted.
-  two <- as.data.frame(.combinations(papers, n = 2))
+  two <- as.data.frame(.combinations(papers, entries = 2))
   expect_identical(two$combination, c("MOOC + Chatbot", "MOOC"))
   expect_equal(two$papers, c(3L, 1L))
   expect_equal(two$percent_papers, 100 * c(3, 1) / 6)
-  expect_equal(get_results(.combinations(papers, n = 2), "combinations"), two, ignore_attr = "class")
-  expect_error(.combinations(papers, top = 0), class = "scientometrics_bad_input")
+  expect_equal(get_results(.combinations(papers, entries = 2), "combinations"), two, ignore_attr = TRUE)
+  expect_error(.combinations(papers, n = 0), class = "scientometrics_bad_input")
   expect_error(.combinations(papers, column = "no_such_column"), class = "scientometrics_bad_input")
   expect_error(.combinations(papers, span = c(2030, 2031)), class = "scientometrics_bad_input")
 })

@@ -7,7 +7,7 @@ out in time}
 \usage{
 citation_historiograph(
   data,
-  n = 30,
+  n = 20,
   min_lcs = 1,
   references = "references",
   sep = ";",
@@ -23,8 +23,8 @@ citation_historiograph(
 references and the publication years (\code{PY}), and for the matching the
 first authors (\code{AU}), titles (\code{TI}) and DOIs (\code{DI}).}
 
-\item{n}{The number of most locally cited papers to keep. Default 30.
-It is checked by bibnets, not here: \code{0} keeps none.}
+\item{n}{How many of the most locally cited papers to keep: a whole number
+of 1 or more, or \code{Inf} or \code{"all"} for every one. Default 20.}
 
 \item{min_lcs}{The smallest local citation score of a paper kept.
 Default 1, so papers no other paper of the data cites are left out.}

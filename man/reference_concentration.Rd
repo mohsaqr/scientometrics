@@ -6,10 +6,11 @@
 \usage{
 reference_concentration(
   data,
-  top = c(0.001, 0.01, 0.1),
+  share = c(0.001, 0.01, 0.1),
   identity = c("work", "text"),
   sep = ";",
   span = NULL,
+  ...,
   plot = FALSE
 )
 }
@@ -18,10 +19,10 @@ reference_concentration(
 \code{references} and \code{year}, or bibliometrix's \code{CR} and \code{PY}), or the table
 of \code{\link[=reference_extract]{reference_extract()}}, which is read once for every \code{reference_} verb.}
 
-\item{top}{The shares of the most cited works to report, as proportions
+\item{share}{The shares of the most cited works to report, as proportions
 above 0 and up to 1. Default \code{c(0.001, 0.01, 0.1)}: the top 0.1\%, 1\% and
-10\%. They are sorted and each is one column; values whose percents are
-equal to 15 significant digits are one column.}
+10\%. They are sorted and each is one column; values whose percents are equal
+to 15 significant digits are one column.}
 
 \item{identity}{How a cited work is known: \code{"work"} (default) or \code{"text"};
 see \code{\link[=reference_extract]{reference_extract()}}. A table of \code{\link[=reference_extract]{reference_extract()}} keeps the
@@ -33,6 +34,10 @@ identity it was read with.}
 \item{span}{The citing years to keep, such as \code{c(1990, 2025)}; \code{NA} leaves
 an end open. Default \code{NULL}: every year.}
 
+\item{...}{An argument under its earlier name, taken for this version with a
+warning of class \code{scientometrics_renamed}: \code{top} for \code{share}. Any other
+argument is refused.}
+
 \item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
 }
@@ -43,14 +48,14 @@ A \code{scientometrics_result} with one table, \code{get_results(x, "concentrati
 \item \code{works}: the distinct works cited that year (\eqn{n});
 \item \code{citations}: the citations made to them (\eqn{C});
 \item \code{gini}, \code{hhi}, \code{effective_entries}: as in \emph{Details};
-\item \verb{top_<x>_percent_share}: one column per value of \code{top}, in increasing
+\item \verb{top_<x>_percent_share}: one column per value of \code{share}, in increasing
 order, named by its percent to 15 significant digits whatever
 \code{options(digits)} is (\code{top_0.1_percent_share}, \code{top_1_percent_share},
 ...);
 \item \code{entries_for_half}, \code{percent_entries_for_half}.
 }
 
-Raises \code{scientometrics_bad_input} for a bad argument (\code{top} must be
+Raises \code{scientometrics_bad_input} for a bad argument (\code{share} must be
 proportions above 0 and up to 1), when \code{data} has no column of
 references or of years, when a year is infinite or not a whole number,
 when no paper has a reference, or when no reference names a work.
@@ -80,7 +85,7 @@ independently, with replacement, go to the same work.
 works with the same HHI (Laakso and Taagepera, 1979).
 \item \verb{top_<x>_percent_share}: percent of the citations held by the
 \eqn{\lceil x n / 100 \rceil} most cited works (at least one), one column
-for each value of \code{top} (Chu and Evans, 2021, report the top 0.1\% and
+for each value of \code{share} (Chu and Evans, 2021, report the top 0.1\% and
 1\%). A product \eqn{x n / 100} that is a whole number up to rounding is
 that number (the top 7\% of 100 works is 7 works, though 0.07 x 100 is
 7.000000000000001 in floating point). Ties at the cut-off do not change
@@ -117,7 +122,7 @@ papers <- data.frame(
 )
 # 2010: Lee cited twice, Kim once: Gini 1/6, HHI 5/9, top work 2/3 of the
 # citations.
-concentrated <- reference_concentration(papers, top = 0.5)
+concentrated <- reference_concentration(papers, share = 0.5)
 get_results(concentrated, "concentration")
 }
 \references{

@@ -13,7 +13,7 @@ data_descriptives(
   fields = NULL,
   n = 20,
   min_papers = c(1, 2, 5, 10, 20, 50, 100),
-  top = c(0.01, 0.05, 0.1),
+  share = c(0.01, 0.05, 0.1),
   current_year = as.numeric(format(Sys.Date(), "\%Y")),
   references = TRUE,
   cores = 1,
@@ -21,6 +21,7 @@ data_descriptives(
   span = NULL,
   every = NULL,
   remove = NULL,
+  ...,
   plot = FALSE
 )
 
@@ -41,14 +42,15 @@ one paper share a cell, separated by \code{sep}.}
 \item{fields}{The fields to describe, such as \code{c("authors", "sources")}.
 Default \code{NULL}: every field whose column \code{data} has.}
 
-\item{n}{Rows in each ranking. Default 20.}
+\item{n}{How many entries each ranking holds: a whole number of 1 or more,
+or \code{Inf} or \code{"all"} for every one. Default 20.}
 
 \item{min_papers}{The thresholds: whole numbers of 1 or more, in any order;
 repeated values are counted once. Default \code{c(1, 2, 5, 10, 20, 50, 100)}.}
 
-\item{top}{The top shares to report, as proportions of the entries: numbers
-above 0 and up to 1. Default \code{c(0.01, 0.05, 0.10)}: the top 1, 5 and 10
-percent of entries.}
+\item{share}{The shares of the largest entries to report, as proportions of
+the entries: numbers above 0 and up to 1. Default \code{c(0.01, 0.05, 0.10)}: the
+top 1, 5 and 10 percent of entries.}
 
 \item{current_year}{The year ages, citations per year and the m-index
 are counted to: one whole number. Default: the current year. Set it to
@@ -81,15 +83,17 @@ part of one; capitals and spacing are overlooked. The data is not
 changed, and a message counts what was left out. Default \code{NULL}:
 nothing.}
 
+\item{...}{For \code{print()} and \code{plot()}, passed to the print or plot method
+of each table. For \code{data_descriptives()}: \code{top}, the earlier name of
+\code{share}, taken for this version with a warning of class
+\code{scientometrics_renamed}; any other argument is refused.}
+
 \item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
 
 \item{x, object}{A \code{scientometrics_analysis}.}
 
 \item{row.names, optional}{Unused; present for the generic.}
-
-\item{...}{For \code{print()} and \code{plot()}, passed to the print or plot method
-of each table; otherwise unused.}
 
 \item{table}{For \code{as.data.frame()} and \code{plot()}, the name of one table, as
 \code{summary(x)} lists it in its column \code{table} (\code{"frequencies_authors"},
@@ -125,7 +129,7 @@ draws the figures and returns them, invisibly, as a named list of
 
 Raises \code{scientometrics_bad_input} when \code{data} is not a data frame, \code{fields}
 is not a field, \code{n}, \code{cores} or \code{current_year} is not a whole number,
-\code{min_papers}, \code{top}, \code{references} or \code{every} is not valid, or, for the
+\code{min_papers}, \code{share}, \code{references} or \code{every} is not valid, or, for the
 methods, \code{table} or \code{analysis} names no table or part of \code{x} or \code{detailed} is not
 \code{TRUE} or \code{FALSE}. Raises \code{scientometrics_parallel_failed} when a
 process fails or returns nothing. Warns \code{scientometrics_serial} when

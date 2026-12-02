@@ -351,9 +351,9 @@
 #' topic, not the author's whole work.
 #'
 #' @inheritParams keyword_descriptives
-#' @param n How many authors to follow, those with most papers first: one
-#'   whole number, 1 or more, or `Inf` for every author. Default 10, as in
-#'   bibliometrix.
+#' @param n How many authors to follow over the years, those with most papers
+#'   first: a whole number of 1 or more, or `Inf` or `"all"` for every one.
+#'   Default 10, the rows a figure of authors by year still reads well with.
 #' @param current_year The year to which citations per year are counted: one
 #'   whole number. Default: the year of today's date, as in bibliometrix, so
 #'   `citations_per_year` changes from one year to the next; pass a year for a
@@ -410,7 +410,7 @@ author_production <- function(data, n = 10, current_year = as.numeric(format(Sys
                               span = NULL, remove = NULL) {
   remove <- .bb_remove_list(remove)
   data <- .bb_span(.bb_check(data), span)
-  .bb_whole(n, "n")
+  n <- .bb_n(n)
   .bb_whole(current_year, "current_year")
   long <- .ay_long(data, sep, "author_production")
   if (!is.null(remove)) {
@@ -420,7 +420,7 @@ author_production <- function(data, n = 10, current_year = as.numeric(format(Sys
   authors <- unique(long$author)
   papers_of <- tabulate(match(long$author, authors), nbins = length(authors))
   ranked <- authors[order(-papers_of, authors, method = "radix")]
-  followed <- utils::head(ranked, n)
+  followed <- .bb_head(ranked, n)
   long <- long[long$author %in% followed, , drop = FALSE]
   column <- \(tag) if (tag %in% names(data)) as.character(data[[tag]])[long$paper] else rep(NA_character_, nrow(long))
   citations <- if ("TC" %in% names(data)) .bb_number(data$TC)[long$paper] else rep(NA_real_, nrow(long))
@@ -598,8 +598,8 @@ author_production <- function(data, n = 10, current_year = as.numeric(format(Sys
 #' @param field What is counted. `"article"` (default): the cited works.
 #'   `"author"`: the authors of the cited works. `"source"`: the sources the
 #'   cited works appeared in (journals, mostly).
-#' @param n How many rows to return, most cited first: one whole number, 1
-#'   or more. Default 20; `Inf` for all.
+#' @param n How many rows to return, most cited first: a whole number of 1 or
+#'   more, or `Inf` or `"all"` for every one. Default 20.
 #' @param authors With `field = "author"` only: `"all"` (default) counts
 #'   every author of a reference, `"first"` its first author alone. Any other
 #'   field with `"first"` is refused.
@@ -637,7 +637,7 @@ author_production <- function(data, n = 10, current_year = as.numeric(format(Sys
 #'   capitals), `citations` (appearances of its works), `references`
 #'   (distinct works of the source), `papers` and `percent_papers`.
 #'
-#'   `print(x)` shows the table, `plot(x)` draws the first 30 rows as bars.
+#'   `print(x)` shows the table, `plot(x)` draws its rows as bars.
 #'
 #'   Raises `scientometrics_bad_input` for a bad `data`, `field`, `authors`,
 #'   `n`, `sep`, `span` or `remove`; for `authors = "first"` with a field
@@ -722,7 +722,7 @@ reference_ranking <- function(data, field = c("article", "author", "source"), n 
   if (authors == "first" && field != "author") {
     .bad_input("`authors = \"first\"` applies to `field = \"author\"` only")
   }
-  .bb_whole(n, "n")
+  n <- .bb_n(n)
   .bb_one_string(sep, "sep")
   remove <- .bb_remove_list(remove)
   # The user's name for the column: tidy data calls it `references`, bibliometrix `CR`.
@@ -772,7 +772,7 @@ reference_ranking <- function(data, field = c("article", "author", "source"), n 
   counted$percent_papers <- 100 * counted$papers / citing
   counted <- counted[order(-counted$citations, -counted$papers, counted[[label]], method = "radix"), , drop = FALSE]
   counted <- data.frame(rank = as.integer(rank(-counted$citations, ties.method = "min")), counted, stringsAsFactors = FALSE)
-  shown <- utils::head(counted, n)
+  shown <- .bb_head(counted, n)
   # The first author, year and DOI of a work are read for the rows shown only: reading every work is slow.
   if (field == "article") shown <- .cr_describe_works(shown)
   stopifnot("each row is cited at least once by at most every paper" =
@@ -782,7 +782,7 @@ reference_ranking <- function(data, field = c("article", "author", "source"), n 
   .bb_result(shown, "cited_references", what,
              sprintf("Most cited %s: %s of %s, in the references of %s papers", what,
                      format(nrow(shown), big.mark = ","), format(nrow(counted), big.mark = ","),
-                     format(citing, big.mark = ",")))
+                     format(citing, big.mark = ",")), ranking = TRUE)
 }
 
 # One of a few choices, by its whole name, or a classed refusal naming them.
@@ -1765,8 +1765,8 @@ citation_local <- function(data, references = "references", sep = ";", strip_quo
 #' @param data A data frame of papers, one row per paper, with the cited
 #'   references and the publication years (`PY`), and for the matching the
 #'   first authors (`AU`), titles (`TI`) and DOIs (`DI`).
-#' @param n The number of most locally cited papers to keep. Default 30.
-#'   It is checked by bibnets, not here: `0` keeps none.
+#' @param n How many of the most locally cited papers to keep: a whole number
+#'   of 1 or more, or `Inf` or `"all"` for every one. Default 20.
 #' @param min_lcs The smallest local citation score of a paper kept.
 #'   Default 1, so papers no other paper of the data cites are left out.
 #'
@@ -1829,9 +1829,10 @@ citation_local <- function(data, references = "references", sep = ";", strip_quo
 #' @seealso [citation_local()] for the scores of every paper and author,
 #'   [reference_match()] for the links, [bibnets::historiograph()].
 #' @export
-citation_historiograph <- function(data, n = 30, min_lcs = 1, references = "references", sep = ";", strip_quotes = TRUE,
+citation_historiograph <- function(data, n = 20, min_lcs = 1, references = "references", sep = ";", strip_quotes = TRUE,
                              id = NULL, by = c("doi", "title"), span = NULL) {
   by <- .ct_by(by)
+  n <- .bb_n(n)
   if (!(isTRUE(strip_quotes) || isFALSE(strip_quotes))) .bad_input("`strip_quotes` must be TRUE or FALSE")
   data <- .bb_check(data)
   .bb_needs_package("bibnets", "citation_historiograph()")
@@ -1844,7 +1845,8 @@ citation_historiograph <- function(data, n = 30, min_lcs = 1, references = "refe
              sprintf("Historiograph: %s papers with %s local citations or more, %s citations",
                      format(nrow(history$nodes), big.mark = ","), format(min_lcs),
                      format(nrow(history$edges), big.mark = ",")),
-             list(tables = list(edges = history$edges, matching = handed$matching), labels = handed$label))
+             list(tables = list(edges = history$edges, matching = handed$matching), labels = handed$label),
+             ranking = TRUE)
 }
 
 # The papers by year from left to right, those of one year one above the other;

@@ -73,6 +73,11 @@
 #' @inheritParams keyword_descriptives
 #' @param min_freq The fewest appearances a term is shown with: one whole
 #'   number, 1 or more. Default 2, as bibliometrix (`min.freq`).
+#' @param n How many terms to return: a whole number of 1 or more, or `Inf` or
+#'   `"all"` for every one. Default 20. Of the terms that pass `min_freq`,
+#'   `n_per_year` and `median_years`, the `n` with most appearances are kept
+#'   (ties by the name), in the order of the table, by median year; the table
+#'   `terms` marks the others `beyond_n`.
 #' @param n_per_year How many terms are shown for each median year, those
 #'   with most appearances: one whole number, 1 or more. Default 5, as
 #'   bibliometrix (`n.items`).
@@ -130,11 +135,12 @@
 #' @usage NULL
 .trend_topics <- function(data, what = c("keywords", "keywords_plus", "authors", "sources", "institutions", "countries",
                                         "document_types"),
-                         min_freq = 2, n_per_year = 5, median_years = NULL, column = NULL, sep = ";", span = NULL,
-                         remove = NULL) {
+                         n = 20, min_freq = 2, n_per_year = 5, median_years = NULL, column = NULL, sep = ";",
+                         span = NULL, remove = NULL) {
   what <- match.arg(what)
   remove <- .bb_remove_list(remove)
   data <- .bb_span(.bb_check(data), span)
+  n <- .bb_n(n)
   .bb_whole(min_freq, "min_freq")
   .bb_whole(n_per_year, "n_per_year")
   .bb_one_string(sep, "sep")
@@ -173,19 +179,25 @@
                                 ifelse(terms$year_median < limits[1L] | terms$year_median > limits[2L],
                                        "outside_median_years", "shown")))
   rownames(terms) <- NULL
-  left <- table(factor(terms$status, levels = c("beyond_n_per_year", "below_min_freq", "outside_median_years")))
+  # Of the terms that pass the three rules, the `n` with most appearances (ties by the name) are returned, in
+  # the order of the table: by median year. The earliest `n` would show the first years of the field alone.
+  passing <- which(terms$status == "shown")
+  beyond <- passing[order(-terms$frequency[passing], tolower(terms$term[passing]), method = "radix")]
+  if (length(beyond) > n) terms$status[beyond[-seq_len(n)]] <- "beyond_n"
+  left <- table(factor(terms$status, levels = c("beyond_n_per_year", "below_min_freq", "outside_median_years", "beyond_n")))
   message(sprintf(paste("trend_topics: %s of %s terms shown; left out: %s beyond n_per_year = %s in their median year,",
-                        "%s below min_freq = %s, %s outside median_years %s to %s"),
+                        "%s below min_freq = %s, %s outside median_years %s to %s, %s beyond n = %s"),
                   format(sum(terms$status == "shown"), big.mark = ","), format(nrow(terms), big.mark = ","),
                   format(left[["beyond_n_per_year"]], big.mark = ","), format(n_per_year),
                   format(left[["below_min_freq"]], big.mark = ","), format(min_freq),
-                  format(left[["outside_median_years"]], big.mark = ","), format(limits[1L]), format(limits[2L])))
+                  format(left[["outside_median_years"]], big.mark = ","), format(limits[1L]), format(limits[2L]),
+                  format(left[["beyond_n"]], big.mark = ","), format(n)))
   shown <- terms[terms$status == "shown", setdiff(names(terms), "status"), drop = FALSE]
   if (nrow(shown) == 0L) .bad_input("no term is left to show: lower `min_freq` or widen `median_years`")
   .bb_result(shown, "trend_topics", what,
              sprintf("Trend topics of %s: %s terms, median years %s to %s", .bb_label(what, column),
                      format(nrow(shown), big.mark = ","), format(min(shown$year_median)), format(max(shown$year_median))),
-             list(tables = list(terms = terms)))
+             list(tables = list(terms = terms)), ranking = TRUE)
 }
 
 # Each term a line from its first to its third quartile, its median a point as large as its frequency.
@@ -255,9 +267,9 @@
 #' @inheritParams keyword_descriptives
 #' @param by What the ratios are given for: `"papers"` (default),
 #'   `"authors"`, `"sources"` or `"countries"`.
-#' @param n How many rows are returned, in the order of `order_by` (for
-#'   papers, highest ratio first): one whole number, 1 or more. Default 20;
-#'   `Inf` for all.
+#' @param n How many rows to return, in the order of `order_by` (for papers,
+#'   the highest ratio first): a whole number of 1 or more, or `Inf` or `"all"`
+#'   for every one. Default 20.
 #' @param min_papers The fewest papers an author, source or country is shown
 #'   with: one whole number, 1 or more. Default 1: all. Not used for
 #'   `"papers"`.
@@ -311,7 +323,7 @@
 #'     sharing a paper is the right one, which is why they stand beside each
 #'     other.
 #'
-#'   `plot(x)` draws the first 30 rows: the totals, or with
+#'   `plot(x)` draws the rows of the result: the totals, or with
 #'   `order_by = "mean"` the means against a dashed line at 1, the mean of
 #'   the year.
 #'
@@ -379,7 +391,7 @@ citation_normalised <- function(data, by = c("papers", "authors", "sources", "co
     .bad_input("`counting = \"position_weighted\"` needs `position_weights`, such as c(0.5, 0.3, 0.2)")
   }
   data <- .bb_span(.bb_check(data), span)
-  .bb_whole(n, "n")
+  n <- .bb_n(n)
   .bb_whole(min_papers, "min_papers")
   .bb_one_string(citations, "citations")
   .bb_one_string(sep, "sep")
@@ -413,8 +425,8 @@ citation_normalised <- function(data, by = c("papers", "authors", "sources", "co
                         year_mean_citations = reference, ncs_within_data = ratio, stringsAsFactors = FALSE)
     table <- table[usable, , drop = FALSE]
     table <- table[order(-table$ncs_within_data, table$paper, method = "radix", na.last = TRUE), ]
-    return(.bb_result(utils::head(table, n), "normalized_citations", by, title_of(nrow(table)),
-                      list(tables = list(years = years_table))))
+    return(.bb_result(.bb_head(table, n), "normalized_citations", by, title_of(nrow(table)),
+                      list(tables = list(years = years_table)), ranking = TRUE))
   }
   # One row per entry of a paper, the entry once per paper.
   held <- if (by == "countries") {
@@ -489,7 +501,7 @@ citation_normalised <- function(data, by = c("papers", "authors", "sources", "co
   if (nrow(table) == 0L) .bad_input("no entry has `min_papers` papers")
   first_key <- if (order_by == "total") table$total_ncs_within_data else table$mean_ncs_within_data
   table <- table[order(-first_key, -table$papers, table$name, method = "radix", na.last = TRUE), ]
-  shown <- utils::head(table, n)
+  shown <- .bb_head(table, n)
   # The further tables follow the authors shown, in their order.
   by_counting <- lapply(by_counting, \(one) {
     kept <- one[match(shown$name, one$name), , drop = FALSE]
@@ -497,12 +509,12 @@ citation_normalised <- function(data, by = c("papers", "authors", "sources", "co
     kept
   })
   .bb_result(shown, "normalized_citations", by, title_of(nrow(table)),
-             list(tables = c(list(years = years_table), by_counting), order_by = order_by))
+             list(tables = c(list(years = years_table), by_counting), order_by = order_by), ranking = TRUE)
 }
 
 # Dots on a line from 1, the mean of the year: above 1, more cited than an average paper of its year in the data.
 .bb_plot_normalized_citations <- function(table, about) {
-  shown <- utils::head(table, 30L)
+  shown <- table
   shown$label <- if ("paper" %in% names(shown)) shown$paper else shown$name
   total <- identical(about$order_by, "total") && "total_ncs_within_data" %in% names(shown)
   shown$value <- if ("ncs_within_data" %in% names(shown)) shown$ncs_within_data else if (total) {
@@ -512,19 +524,27 @@ citation_normalised <- function(data, by = c("papers", "authors", "sources", "co
   }
   shown <- shown[!is.na(shown$value), , drop = FALSE]
   if (nrow(shown) == 0L) .bad_input("this result has no ratio to plot")
+  # Every entry of the result is drawn, in columns as a figure of bars sets them.
+  shown <- .bb_bars_cut(shown)
+  layout <- .bb_bar_layout(nrow(shown))
+  dense <- layout$columns > 1L
+  shown$column <- layout$column
   shown$key <- factor(seq_len(nrow(shown)), levels = rev(seq_len(nrow(shown))))
-  ggplot2::ggplot(shown, ggplot2::aes(x = .data$value, y = .data$key)) +
+  dots <- ggplot2::ggplot(shown, ggplot2::aes(x = .data$value, y = .data$key)) +
     ggplot2::geom_vline(xintercept = if (total) 0 else 1, linetype = "dashed", colour = .bb_palette[8L],
                         linewidth = .bb_lw(0.5)) +
     ggplot2::geom_segment(ggplot2::aes(x = if (total) 0 else 1, xend = .data$value, yend = .data$key), colour = .bb_palette[1L],
                           linewidth = .bb_lw(0.6)) +
     ggplot2::geom_point(colour = .bb_palette[1L], size = .bb_lw(2)) +
-    ggplot2::scale_y_discrete(labels = stats::setNames(.bb_short(shown$label, 45L), shown$key)) +
+    ggplot2::scale_y_discrete(labels = stats::setNames(.bb_short(shown$label, if (dense) 30L else 45L), shown$key)) +
     ggplot2::labs(x = if (total) "Citations over the mean of the same year in the data, added over the papers" else {
       "Citations over the mean of the same year in the data (dashed: 1)"
     }, y = NULL) +
     .bb_theme() +
-    ggplot2::theme(panel.grid.major.y = ggplot2::element_blank())
+    ggplot2::theme(panel.grid.major.y = ggplot2::element_blank(),
+                   axis.text.y = ggplot2::element_text(size = ggplot2::rel((if (dense) 0.8 else 1) * layout$scale)))
+  if (dense) dots <- dots + ggplot2::facet_wrap(ggplot2::vars(.data$column), nrow = 1L, scales = "free_y")
+  dots
 }
 
 # ---- network measures ---------------------------------------------------------------
@@ -593,7 +613,7 @@ citation_normalised <- function(data, by = c("papers", "authors", "sources", "co
 #' @details
 #' The network is a `bibnets_network` given as `data`, or the one
 #' [network_of()] builds from the papers with the bibnets arguments given
-#' here (`counting`, `similarity`, `threshold`, `min_occur`, `top_n`, and
+#' here (`counting`, `similarity`, `threshold`, `min_occur`, `n`, and
 #' further ones in `...`), under bibnets' names and meanings. It is turned
 #' into an undirected igraph graph by `bibnets::to_igraph()`; links of a node
 #' to itself are left out, with a message, and repeated links between the
@@ -744,11 +764,13 @@ citation_normalised <- function(data, by = c("papers", "authors", "sources", "co
 network_measures <- function(data,
                              network = c("authors", "keywords", "keywords_plus", "countries", "institutions", "sources",
                                       "references"),
-                             counting = "full", similarity = "none", threshold = 0, min_occur = 1L, top_n = NULL,
+                             counting = "full", similarity = "none", threshold = 0, min_occur = 1L, n = NULL,
                              weighted = FALSE, communities = c("walktrap", "louvain", "leiden", "fast_greedy", "infomap",
                                                                "label_propagation", "leading_eigen", "edge_betweenness",
                                                                "none"),
                              starts = 10, seed = 1, column = NULL, sep = ";", span = NULL, remove = NULL, ...) {
+  earlier <- .earlier_arguments(list(...), c(top_n = "n"), if (!missing(n)) "n", others = TRUE)
+  if ("n" %in% names(earlier$now)) n <- earlier$now$n
   network <- match.arg(network)
   communities <- match.arg(communities)
   if (!(isTRUE(weighted) || isFALSE(weighted))) .bad_input("`weighted` must be TRUE or FALSE")
@@ -760,8 +782,9 @@ network_measures <- function(data,
   edges <- if (inherits(data, "bibnets_network")) {
     data
   } else {
-    network_of(data, network, counting = counting, similarity = similarity, threshold = threshold, min_occur = min_occur,
-               top_n = top_n, column = column, sep = sep, span = span, remove = remove, ...)
+    do.call(network_of, c(list(data, network, counting = counting, similarity = similarity, threshold = threshold,
+                               min_occur = min_occur, n = n, column = column, sep = sep, span = span, remove = remove),
+                          earlier$rest))
   }
   edges <- as.data.frame(edges)
   if (!all(c("from", "to", "weight") %in% names(edges))) {

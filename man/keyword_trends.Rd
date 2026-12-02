@@ -109,8 +109,11 @@ columns of \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}
 a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
 one paper share a cell, separated by \code{sep}.}
 
-\item{n}{How many entries to follow, the most frequent over all years: a
-whole number, 1 or more. Default 10. Not used for \code{"documents"}.}
+\item{n}{How many entries to follow over the years, the most frequent over
+all years: a whole number of 1 or more, or \code{Inf} or \code{"all"} for every one.
+Default 10, the number of lines or panels a figure of entries by year still
+reads well with; the table has one row per entry and year, so it is \code{n}
+times the years long.}
 
 \item{year}{The column of publication years. Default \code{"PY"}, which also
 finds the tidy \code{year} column.}

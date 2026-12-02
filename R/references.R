@@ -656,9 +656,9 @@ reference_age <- function(data, recent = 5, old = 10, window = 100, identity = c
 #'   the two years (the stability of Small, 1977, here over all cited works,
 #'   not a cluster).
 #' * `top_rank_correlation`: the Spearman correlation between the citation
-#'   counts in year \eqn{t} and in year \eqn{t+1} of the `top` works most
+#'   counts in year \eqn{t} and in year \eqn{t+1} of the `n` works most
 #'   cited in \eqn{t} (a work not cited in \eqn{t+1} counts 0), ranked among
-#'   those `top` works only, ties sharing the average rank. Chu and Evans
+#'   those `n` works only, ties sharing the average rank. Chu and Evans
 #'   (2021) compare the top 50 of a year with the next year by Spearman's rho;
 #'   how they treat ties at the cut-off and works not cited in the next year
 #'   is not stated, so these are choices of this package: works tied at the
@@ -683,12 +683,17 @@ reference_age <- function(data, recent = 5, old = 10, window = 100, identity = c
 #' @param window How many years before and after count as "before" and
 #'   "later": one whole number, 1 or more. Default `NULL` (or `Inf`): all of
 #'   them.
-#' @param top How many of the most cited works of a year enter
-#'   `top_rank_correlation`: one whole number, 3 or more (with two works rho is
-#'   1, -1 or undefined). Default 50.
+#' @param n How many of the most cited works of a year enter
+#'   `top_rank_correlation`: a whole number of 3 or more (with two works rho is
+#'   1, -1 or undefined), or `Inf` or `"all"` for every work. Default 50. It is
+#'   part of the definition of the indicator, not a number of rows returned: the
+#'   table has one row per year.
 #' @param identity How a cited work is known: `"work"` (default) or `"text"`;
 #'   see [reference_extract()]. A table of [reference_extract()] keeps the
 #'   identity it was read with.
+#' @param ... An argument under its earlier name, taken for this version with a
+#'   warning of class `scientometrics_renamed`: `top` for `n`. Any other argument
+#'   is refused.
 #'
 #' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
 #'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
@@ -705,7 +710,7 @@ reference_age <- function(data, recent = 5, old = 10, window = 100, identity = c
 #'   * `jaccard`: the overlap with the previous year, 0 to 1;
 #'   * `top_rank_correlation`: Spearman's rho with the next year, -1 to 1.
 #'
-#'   Raises `scientometrics_bad_input` for a bad argument (`top` below 3 or
+#'   Raises `scientometrics_bad_input` for a bad argument (`n` below 3 or
 #'   infinite, `window` below 1), when `data` has no column of references or
 #'   of years, when a year is infinite or not a whole number, when no paper
 #'   has a reference, or when no reference names a work.
@@ -751,13 +756,14 @@ reference_age <- function(data, recent = 5, old = 10, window = 100, identity = c
 #'   change without notice. Do not rely on it in published work yet.
 #'
 #' @export
-reference_turnover <- function(data, window = NULL, top = 50, identity = c("work", "text"), sep = ";", span = NULL) {
+reference_turnover <- function(data, window = NULL, n = 50, identity = c("work", "text"), sep = ";", span = NULL, ...) {
+  n <- .earlier_arguments(list(...), c(top = "n"), if (!missing(n)) "n")$now$n %||% n
   given_identity <- !missing(identity)
   identity <- .rf_identity(identity)
   if (!is.null(window)) .bb_whole(window, "window")
-  # Spearman's rho of two works is always 1 or -1, or undefined: three works at least.
-  .bb_whole(top, "top", least = 3)
-  if (!is.finite(top)) .bad_input("`top` must be one whole number, 3 or more")
+  # Spearman's rho of two works is always 1 or -1, or undefined: three works at least. Every work (Inf, "all")
+  # is no cut-off.
+  top <- .bb_n(n, least = 3)
   # An unbounded window is no window.
   if (!is.null(window) && is.infinite(window)) window <- NULL
   long <- .rf_input(data, identity, sep, span, "reference_turnover", given_identity)
@@ -798,7 +804,7 @@ reference_turnover <- function(data, window = NULL, top = 50, identity = c("work
     this <- this[order(-this$papers, this$work, method = "radix"), , drop = FALSE]
     tied <- nrow(this) > top && this$papers[top] == this$papers[top + 1L]
     if (is.na(following[i])) return(c(NA_real_, tied))
-    leaders <- utils::head(this, top)
+    leaders <- .bb_head(this, top)
     if (nrow(leaders) < 3L) return(c(NA_real_, tied))
     nxt <- by_year[[following[i]]]
     later <- nxt$papers[match(leaders$work, nxt$work)]
@@ -1152,8 +1158,8 @@ reference_survival <- function(data, buffer = 3, min_citations = 1, conf_level =
 #'   of an old or rarely coded work with care.
 #'
 #' @inheritParams reference_turnover
-#' @param n How many of the most cited works: one whole number, 1 or more, or
-#'   `Inf` for all. Default 20.
+#' @param n How many works to return, the most cited first: a whole number of 1
+#'   or more, or `Inf` or `"all"` for every one. Default 20.
 #' @param min_citations The fewest citing papers a work needs to be typed: one
 #'   whole number, 1 or more. Default 10. Works below it are still listed when
 #'   they are among the `n` most cited, with `sequence` and `type` `NA`.
@@ -1211,7 +1217,7 @@ reference_survival <- function(data, buffer = 3, min_citations = 1, conf_level =
 reference_trajectories <- function(data, n = 20, min_citations = 10, identity = c("work", "text"), sep = ";", span = NULL) {
   given_identity <- !missing(identity)
   identity <- .rf_identity(identity)
-  .bb_whole(n, "n")
+  n <- .bb_n(n)
   .bb_whole(min_citations, "min_citations")
   long <- .rf_input(data, identity, sep, span, "reference_trajectories", given_identity)
   # The years of the corpus whose papers have references: the years in which a work can be seen cited.
@@ -1228,7 +1234,7 @@ reference_trajectories <- function(data, n = 20, min_citations = 10, identity = 
   if (nrow(long) == 0L) .bad_input("no reference has a year at or before the year of the paper that cites it")
   counted <- .rf_by_year(long)
   totals <- tapply(counted$papers, counted$work, sum)
-  leaders <- utils::head(names(totals)[order(-totals, names(totals), method = "radix")], n)
+  leaders <- .bb_head(names(totals)[order(-totals, names(totals), method = "radix")], n)
   # The year of a work is the year its references give most often.
   work_year <- .rf_mode_of(long$work, long$cited_year, leaders)
   # The margins of each cited year's table: the citations of all its works in each citing year. A work alone in
@@ -1270,7 +1276,8 @@ reference_trajectories <- function(data, n = 20, min_citations = 10, identity = 
   counts <- counts[order(match(counts$work, leaders), counts$citing_year), , drop = FALSE]
   rownames(counts) <- NULL
   .bb_result(table, "reference_trajectories", "references",
-             sprintf("Trajectories of the %d most cited works", nrow(table)), list(tables = list(counts = counts)))
+             sprintf("Trajectories of the %d most cited works", nrow(table)), list(tables = list(counts = counts)),
+             ranking = TRUE)
 }
 
 #' Measure how concentrated the citations to cited works are, year by year
@@ -1300,7 +1307,7 @@ reference_trajectories <- function(data, n = 20, min_citations = 10, identity = 
 #'   works with the same HHI (Laakso and Taagepera, 1979).
 #' * `top_<x>_percent_share`: percent of the citations held by the
 #'   \eqn{\lceil x n / 100 \rceil} most cited works (at least one), one column
-#'   for each value of `top` (Chu and Evans, 2021, report the top 0.1% and
+#'   for each value of `share` (Chu and Evans, 2021, report the top 0.1% and
 #'   1%). A product \eqn{x n / 100} that is a whole number up to rounding is
 #'   that number (the top 7% of 100 works is 7 works, though 0.07 x 100 is
 #'   7.000000000000001 in floating point). Ties at the cut-off do not change
@@ -1320,10 +1327,13 @@ reference_trajectories <- function(data, n = 20, min_citations = 10, identity = 
 #' A year whose references name no work (each is a year alone) has no row.
 #'
 #' @inheritParams reference_turnover
-#' @param top The shares of the most cited works to report, as proportions
+#' @param share The shares of the most cited works to report, as proportions
 #'   above 0 and up to 1. Default `c(0.001, 0.01, 0.1)`: the top 0.1%, 1% and
-#'   10%. They are sorted and each is one column; values whose percents are
-#'   equal to 15 significant digits are one column.
+#'   10%. They are sorted and each is one column; values whose percents are equal
+#'   to 15 significant digits are one column.
+#' @param ... An argument under its earlier name, taken for this version with a
+#'   warning of class `scientometrics_renamed`: `top` for `share`. Any other
+#'   argument is refused.
 #'
 #' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
 #'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
@@ -1333,13 +1343,13 @@ reference_trajectories <- function(data, n = 20, min_citations = 10, identity = 
 #'   * `works`: the distinct works cited that year (\eqn{n});
 #'   * `citations`: the citations made to them (\eqn{C});
 #'   * `gini`, `hhi`, `effective_entries`: as in *Details*;
-#'   * `top_<x>_percent_share`: one column per value of `top`, in increasing
+#'   * `top_<x>_percent_share`: one column per value of `share`, in increasing
 #'     order, named by its percent to 15 significant digits whatever
 #'     `options(digits)` is (`top_0.1_percent_share`, `top_1_percent_share`,
 #'     ...);
 #'   * `entries_for_half`, `percent_entries_for_half`.
 #'
-#'   Raises `scientometrics_bad_input` for a bad argument (`top` must be
+#'   Raises `scientometrics_bad_input` for a bad argument (`share` must be
 #'   proportions above 0 and up to 1), when `data` has no column of
 #'   references or of years, when a year is infinite or not a whole number,
 #'   when no paper has a reference, or when no reference names a work.
@@ -1375,21 +1385,22 @@ reference_trajectories <- function(data, n = 20, min_citations = 10, identity = 
 #' )
 #' # 2010: Lee cited twice, Kim once: Gini 1/6, HHI 5/9, top work 2/3 of the
 #' # citations.
-#' concentrated <- reference_concentration(papers, top = 0.5)
+#' concentrated <- reference_concentration(papers, share = 0.5)
 #' get_results(concentrated, "concentration")
 #' @section Status:
 #' **Experimental.** Under review: its arguments, columns and results may
 #'   change without notice. Do not rely on it in published work yet.
 #'
 #' @export
-reference_concentration <- function(data, top = c(0.001, 0.01, 0.1), identity = c("work", "text"), sep = ";",
-                                    span = NULL) {
+reference_concentration <- function(data, share = c(0.001, 0.01, 0.1), identity = c("work", "text"), sep = ";",
+                                    span = NULL, ...) {
+  share <- .earlier_arguments(list(...), c(top = "share"), if (!missing(share)) "share")$now$share %||% share
   given_identity <- !missing(identity)
   identity <- .rf_identity(identity)
-  .bb_check_top(top)
+  .bb_check_share(share)
   # One column per share, in increasing order: a share asked twice is one column, and so are two shares whose
   # percents are the same to 15 significant digits (they would have the same column name).
-  top <- sort(unique(top))
+  top <- sort(unique(share))
   top <- top[!duplicated(names(.bb_concentration(1, top)))[seq_along(top) + 5L]]
   long <- .rf_input(data, identity, sep, span, "reference_concentration", given_identity)
   # A reference that names no work is not a work here.
@@ -1502,8 +1513,8 @@ reference_concentration <- function(data, top = c(0.001, 0.01, 0.1), identity = 
 #' with no rows, and a message.
 #'
 #' @inheritParams reference_turnover
-#' @param n How many bursts, strongest first: one whole number, 1 or more, or
-#'   `Inf` for all. Default 20.
+#' @param n How many bursts to return, the strongest first: a whole number of 1
+#'   or more, or `Inf` or `"all"` for every one. Default 20.
 #' @param s How many times the base rate the burst state is: one finite
 #'   number above 1. Default 2.
 #' @param gamma The cost of entering a burst, in units of \eqn{\ln n}: one
@@ -1562,7 +1573,7 @@ reference_bursts <- function(data, n = 20, s = 2, gamma = 1, min_citations = 10,
                              sep = ";", span = NULL) {
   given_identity <- !missing(identity)
   identity <- .rf_identity(identity)
-  .bb_whole(n, "n")
+  n <- .bb_n(n)
   .bb_whole(min_citations, "min_citations")
   if (!(is.numeric(s) && length(s) == 1L && is.finite(s) && s > 1)) .bad_input("`s` must be one number above 1")
   if (!(is.numeric(gamma) && length(gamma) == 1L && is.finite(gamma) && gamma > 0)) {
@@ -1602,9 +1613,9 @@ reference_bursts <- function(data, n = 20, s = 2, gamma = 1, min_citations = 10,
                     sprintf("; %s works are cited so often that s times their rate is above 1: they have no burst state",
                             format(sum(!found$allowed), big.mark = ","))
                   } else ""))
-  .bb_result(utils::head(table, n), "reference_bursts", "references",
+  .bb_result(.bb_head(table, n), "reference_bursts", "references",
              sprintf("Bursts of citation, %s to %s", format(min(years)), format(max(years))),
-             list(first_year = min(years), last_year = max(years)))
+             list(first_year = min(years), last_year = max(years)), ranking = TRUE)
 }
 
 #' Find the cited years a field keeps citing, period by period (multi-RPYS)
@@ -1651,8 +1662,8 @@ reference_bursts <- function(data, n = 20, s = 2, gamma = 1, min_citations = 10,
 #' deviations, while Comins and Leydesdorff speak of "absolute deviation",
 #' which may mean the deviation in counts (not in percent) rather than its
 #' size. A cited year is a `peak` of a period when its deviation is above 0
-#' and among the `top` largest of the period (ties at the cut-off included);
-#' `top`, the positive sign and the handling of ties are choices of this
+#' and among the `n` largest of the period (ties at the cut-off included);
+#' `n`, the positive sign and the handling of ties are choices of this
 #' package, since Comins and Leydesdorff's "highly referenced" has no number.
 #'
 #' A cited year is `sticky` when it is a peak in at least three periods whose
@@ -1671,8 +1682,13 @@ reference_bursts <- function(data, n = 20, s = 2, gamma = 1, min_citations = 10,
 #' @inheritParams reference_turnover
 #' @param width The citing years in each period: one whole number, 1 or more.
 #'   Default 5.
-#' @param top How many of the largest deviations of a period are its peaks:
-#'   one whole number, 1 or more. Default 10.
+#' @param n How many of the largest deviations of a period are its peaks: a
+#'   whole number of 1 or more, or `Inf` or `"all"` for every positive deviation.
+#'   Default 10. It defines the peaks, not the rows returned: the table has one
+#'   row per cited year and period.
+#' @param ... An argument under its earlier name, taken for this version with a
+#'   warning of class `scientometrics_renamed`: `top` for `n`. Any other argument
+#'   is refused.
 #' @param cited_span The first and last cited years kept, such as
 #'   `c(1850, 2000)`, both included; `NULL` (default) keeps all.
 #'
@@ -1727,7 +1743,7 @@ reference_bursts <- function(data, n = 20, s = 2, gamma = 1, min_citations = 10,
 #'                      sep = "; ")
 #' )
 #' # Pavlov (1927) peaks in all four periods, 1990 to 2005: a sticky year.
-#' roots <- reference_periods(papers, width = 5, top = 1)
+#' roots <- reference_periods(papers, width = 5, n = 1)
 #' get_results(roots, "peaks")
 #' periods <- get_results(roots, "periods")
 #' subset(periods, peak)
@@ -1736,13 +1752,14 @@ reference_bursts <- function(data, n = 20, s = 2, gamma = 1, min_citations = 10,
 #'   change without notice. Do not rely on it in published work yet.
 #'
 #' @export
-reference_periods <- function(data, width = 5, top = 10, cited_span = NULL, identity = c("work", "text"),
-                                      sep = ";", span = NULL) {
+reference_periods <- function(data, width = 5, n = 10, cited_span = NULL, identity = c("work", "text"),
+                                      sep = ";", span = NULL, ...) {
+  n <- .earlier_arguments(list(...), c(top = "n"), if (!missing(n)) "n")$now$n %||% n
   given_identity <- !missing(identity)
   identity <- .rf_identity(identity)
   .bb_whole(width, "width")
   if (!is.finite(width)) .bad_input("`width` must be a number of years, such as 5")
-  .bb_whole(top, "top")
+  top <- .bb_n(n)
   if (!is.null(cited_span) && !(is.numeric(cited_span) && length(cited_span) == 2L && !anyNA(cited_span) &&
                                 cited_span[1L] <= cited_span[2L])) {
     .bad_input("`cited_span` must be two years, the first and the last, such as c(1850, 2000)")

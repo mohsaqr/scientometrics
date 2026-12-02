@@ -12,7 +12,7 @@ figure_network(
   similarity = "none",
   threshold = 0,
   min_occur = 1L,
-  top_n = 20,
+  n = 20,
   column = NULL,
   sep = ";",
   span = NULL,
@@ -44,9 +44,10 @@ bibnets: \code{"none"} (default), \code{"association"}, \code{"cosine"}, \code{"
 
 \item{min_occur}{The fewest papers an entry is kept with. Default 1.}
 
-\item{top_n}{Keep the \code{top_n} entries with most papers and the links
-among them, as in bibnets. Default 20, so that the figure can be read;
-\code{NULL} draws every entry. For papers only.}
+\item{n}{Keep the \code{n} entries with most papers and the links among them (the
+\code{top_n} of bibnets): a whole number of 1 or more; \code{NULL}, \code{Inf} or \code{"all"}
+keeps every entry. Default 20, so that the figure can be read. For papers
+only.}
 
 \item{column}{The column that holds the nodes. Default \code{NULL}: \code{AU}, \code{DE},
 \code{ID}, \code{AU_CO}, \code{AU_UN}, \code{SO} or \code{CR}.}
@@ -72,9 +73,11 @@ left out. Default \code{NULL}: nothing.}
 of its methods, such as \code{"walktrap"}, \code{"fast_greedy"}, \code{"leiden"} or
 \code{"infomap"}. Not used for papers.}
 
-\item{...}{For a network or links: any argument of \code{\link[cograph:splot]{cograph::splot()}},
-such as \code{layout}, \code{groups}, \code{node_size_range} or \code{edge_alpha}; it comes
-before the style the network carries. Not used for papers.}
+\item{...}{For a network or links: any argument of \code{\link[cograph:splot]{cograph::splot()}}, such
+as \code{layout}, \code{groups}, \code{node_size_range} or \code{edge_alpha}; it comes before
+the style the network carries. Not used for papers. \code{top_n}, the earlier
+name of \code{n}, is taken for this version with a warning of class
+\code{scientometrics_renamed}.}
 }
 \value{
 From the papers, a \code{ggplot} of three layers: the links as paths
@@ -101,7 +104,7 @@ collaborate) on a circle, as a \code{ggplot}. Given a network, as
 \details{
 \strong{From the papers.} The network is \code{network_of(data, network, ...)}, built
 by bibnets with the \code{counting}, \code{similarity}, \code{threshold}, \code{min_occur} and
-\code{top_n} given here, under the same names and with the same meaning, and
+\code{n} (the \code{top_n} of bibnets) given here, with the same meaning, and
 drawn as it comes back: every link is a line as wide as its \code{weight}, and
 every entry that has a link is a point. A message states the arguments
 used and what was drawn. The entry with most weight (the sum of the

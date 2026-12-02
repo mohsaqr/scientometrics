@@ -34,16 +34,16 @@ A \code{scientometrics_result} with two tables.
 Lotka's law gives with \eqn{\beta = 2}) and \code{fitted} (the share it
 gives with the regression \eqn{\beta}); \code{theoretical} and
 \code{fitted} are rescaled to sum to 1 over the rows. \code{get_results(x, "fit")}
-has one row per statistic, \code{measure}, \code{value}, \code{conf_low} and
-\code{conf_high}: \code{beta}, \code{constant}, \code{r_squared}, \code{ks_beta2_statistic},
-\code{ks_beta2_p_value}, \code{ks_fitted_statistic}, \code{ks_fitted_p_value} and
-\code{beta_mle}, the last with its interval.
+has one row per statistic, \code{measure} and \code{value}: \code{beta}, \code{constant},
+\code{r_squared}, \code{ks_beta2_statistic}, \code{ks_beta2_p_value},
+\code{ks_fitted_statistic}, \code{ks_fitted_p_value}, \code{beta_mle} and, after it, the
+two ends of its interval, \code{beta_mle_low} and \code{beta_mle_high}.
 
 Raises \code{scientometrics_bad_input} when \code{data} is not a data frame, \code{AU}
 is missing, \code{sep} is not one string, \code{conf_level} is not one number
 between 0 and 1, or every author has the same number of papers. Warns
 \code{scientometrics_no_converge} when the maximum-likelihood exponent does not
-settle inside (1, 200); its interval is then \code{NA}.
+settle inside (1, 200); \code{beta_mle_low} and \code{beta_mle_high} are then \code{NA}.
 }
 \description{
 \code{authorship_lotka()} counts the authors who wrote 1, 2, 3 ... papers and fits

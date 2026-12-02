@@ -16,7 +16,7 @@
 
 \method{as.data.frame}{scientometrics_result}(x, row.names = NULL, optional = FALSE, ..., table = NULL)
 
-\method{print}{scientometrics_result}(x, n = 20, ...)
+\method{print}{scientometrics_result}(x, n = NULL, ...)
 
 \method{summary}{scientometrics_result}(object, ...)
 
@@ -27,14 +27,19 @@
   case = c("title", "asis"),
   label = c("percent", "count", "none"),
   combined = TRUE,
+  n = NULL,
   ...
 )
 }
 \arguments{
 \item{x, object}{A \code{scientometrics_result}.}
 
-\item{n}{The rows shown. For \code{print()}, the rows of each table, default 20.
-For \code{head()} and \code{tail()}, the rows of the main table, default 6.}
+\item{n}{For \code{print()}: the rows shown of each table. Default \code{NULL}: every
+row of a ranking (the \code{n} entries asked for when the result was made are the
+entries printed) and the first 20 rows of any other table, with a line that
+says how many more there are. For \code{plot()}: draw only the first \code{n} entries
+of the result; default \code{NULL}, every entry the result holds. For \code{head()}
+and \code{tail()}: the rows of the main table, default 6.}
 
 \item{...}{For \code{head()} and \code{tail()}, passed to \code{\link[utils:head]{utils::head()}} and
 \code{\link[utils:tail]{utils::tail()}}. Otherwise unused.}
@@ -55,17 +60,20 @@ entry and a point per year, sized by the papers and coloured by their
 total citations. \code{"index"}: a row per
 entry and a circle per year, whose area and shade are the entry's share
 of that year's papers. \code{"distribution"}: a
-stacked bar per year, each entry's share among the entries shown (at
-most nine entries). For a \code{\link[=keyword_descriptives]{keyword_descriptives()}} or \code{\link[=country_collaboration]{country_collaboration()}}
+stacked bar per year, each entry's share among the entries of the
+result (past nine entries, the eight most frequent and the others
+together as "Other"). For a \code{\link[=keyword_descriptives]{keyword_descriptives()}} or \code{\link[=country_collaboration]{country_collaboration()}}
 result: \code{"bars"} (default), \code{"treemap"} (needs treemapify), \code{"map"} (a
 world map, for countries; needs maps) or, for a table by period
 (\code{every}), \code{"alluvial"} (the entries' shares flowing across the periods;
-needs ggalluvial; at most nine entries); for a result computed with
+needs ggalluvial; past nine entries, the eight that rank highest and the
+others together as "Other"); for a result computed with
 \code{gender = "compared"} (\code{\link[=author_positions]{author_positions()}}, \code{\link[=authorship_survival]{authorship_survival()}},
 \code{\link[=authorship_turnover]{authorship_turnover()}}, \code{\link[=authorship_joiners]{authorship_joiners()}}, \code{\link[=author_hindex]{author_hindex()}}), \code{"gender"}
-draws women, men and the unassigned side by side; also \code{"marimekko"} (a tile per
-entry, its area the entry's share, for the nine most frequent) and
-\code{"waffle"} (a hundred squares, for the eight most frequent). For a trend, also \code{"citations"}: a line per entry
+draws women, men and the unassigned side by side; also \code{"marimekko"} (tiles whose
+areas are the shares of the entries) and \code{"waffle"} (a hundred squares);
+both draw every entry of the result, the eight most frequent each as a
+part of its own and the others together as "Other". For a trend, also \code{"citations"}: a line per entry
 with a white bubble on each year, sized by the citations of that year's
 papers. For a \code{\link[=keyword_cooccurrence]{keyword_cooccurrence()}} result: \code{"matrix"} (default, bubbles),
 \code{"heatmap"}, \code{"stacked"} (a bar per entry cut by the eight most frequent groups),
@@ -124,9 +132,15 @@ first, under the name of what it holds (\code{"frequencies"}, \code{"trends"},
 result and hand over its tables; \code{\link[=get_results]{get_results()}} hands over all of them at
 once.
 
-\code{print()} writes the title of the result, then the first \code{n} rows of each
-table under its name; a long name is cut to 60 characters on the screen
-only. A table of measures (one with a \code{measure} column) is shown whole. The
+\code{print()} writes the title of the result, then each table under its name.
+A ranking of entries is shown whole: the \code{n} entries asked for when the
+result was made are the entries the result holds, the entries printed and
+the entries drawn, so \code{n = 100} prints 100 rows. A long table that is not a
+ranking (entries by year, a yearly series, bins) shows its first 20 rows
+and a line that says how many more there are; \code{print(x, n = )} shows
+another number of rows of every table. A long name is cut to 60 characters
+on the screen only. A table of measures (one with a \code{measure} column) is
+shown whole. The
 corpus of \code{\link[=keyword_descriptives]{keyword_descriptives()}} is printed by section, and a \code{\link[=field_growth]{field_growth()}} result in
 words. \code{summary()} lists the tables, their sizes and their columns.
 \code{as.data.frame()} returns the main table, or another table by its name;

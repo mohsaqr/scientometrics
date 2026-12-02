@@ -10,7 +10,7 @@ figure_bands(
   unit = c("papers", "rate"),
   colour = c("trend", "year", "none"),
   background = c("light", "dark"),
-  n = 20,
+  n = NULL,
   thickness = NULL,
   size = NULL,
   jitter = 1,
@@ -45,7 +45,10 @@ first to the last) or \code{"none"} (one colour).}
 
 \item{background}{The band behind the marks: \code{"light"} or \code{"dark"}.}
 
-\item{n}{How many entries to draw: a whole number, 1 or more. Default 20.}
+\item{n}{How many entries to draw: a whole number of 1 or more. Default
+\code{NULL}: every entry the result holds. With a number, the entries drawn are
+those with the highest mean share of the papers in the first, the middle or
+the last third of the years.}
 
 \item{thickness}{The width of a tick or of a line, in the line widths of
 ggplot2: a number from 0.05 to 10. Default: 0.3 for ticks, 4.2 for

@@ -11,8 +11,8 @@ get_results(x, analysis = NULL, measure = NULL, table = NULL)
 \code{scientometrics_tables}, the result of a subject such as \code{\link[=keywords]{keywords()}}, the
 result of \code{\link[=data_descriptives]{data_descriptives()}} or a network built by \code{\link[=networks]{networks()}}.}
 
-\item{analysis}{The name of one table, as \code{names(get_results(x))} lists
-them; for the result of a subject, such as \code{\link[=keywords]{keywords()}}, the name of one
+\item{analysis}{The name of one table, as \code{summary(x)} lists the tables of
+a single result in its column \code{table}; for the result of a subject, such as \code{\link[=keywords]{keywords()}}, the name of one
 of its analyses. Default \code{NULL}: every table.}
 
 \item{measure}{For a table of indicators (\code{\link[=field_trends]{field_trends()}},
@@ -29,10 +29,13 @@ Each table is a base data frame that also has the class
 \code{scientometrics_table}, so that a Quarto or R Markdown document shows it
 as a table (numbers rounded, long text shortened, a wide table scrolling)
 and not as console text; in the console and in code it is a data frame
-like any other. Without \code{table}, a named list of these, one per table,
-named as above. With \code{table}, the one data frame of that name, as the verb
-made it: for a single result, one row per entry, year or measure, as the
-help of the verb describes. Raises \code{scientometrics_bad_input} when \code{x} is
+like any other, and printing it shows every row. With \code{x} alone: for a
+single result that holds one table, that data frame; for a single result
+that holds several tables, and for every other kind of result (a set of
+results, an analysis, a network, the result of a subject), a named list of
+data frames, one per table, named as above. With \code{analysis}, the one data
+frame of that name, as the verb made it: for a single result, one row per
+entry, year or measure, as the help of the verb describes. Raises \code{scientometrics_bad_input} when \code{x} is
 not a result of the package, when \code{table} is not one non-empty string,
 when \code{x} has no table of that name (the message lists the names there
 are), or when \code{measure} is given for a table without indicators or names
@@ -40,9 +43,11 @@ no indicator or section.
 }
 \description{
 \code{get_results()} returns the tables of any result of the package as base
-data frames: all of them in a named list, or the one asked for by name. It
-answers two questions without reaching into the object: which tables a
-result holds, and what is in each.
+data frames. Called with the result alone it returns the data frame itself
+when the result holds one table, and a named list of data frames when it
+holds several; with the name of a table it returns that table. It answers
+two questions without reaching into the object: which tables a result
+holds, and what is in each.
 
 It takes four kinds of object. A single result (\code{scientometrics_result},
 from any verb) gives its own tables: the main table first, under the name
@@ -61,12 +66,17 @@ each further table under the name of the result and of the table joined by
 papers <- data.frame(
   AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M"),
   SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A"),
-  PY = c(2020, 2020, 2021, 2022)
+  PY = c(2020, 2020, 2021, 2022),
+  TC = c(10, 0, 5, 2)
 )
+# One table: the data frame itself.
 top <- author_descriptives(papers)
-tables <- get_results(top)
+get_results(top)
+# Several tables: a named list, or one of them by name.
+spread <- citation_distribution(papers)
+tables <- get_results(spread)
 names(tables)
-get_results(top, analysis = "entries")
+get_results(spread, analysis = "summary")
 # The analyses of a subject: each table is named by its analysis.
 writers <- authors(papers, analysis = c("descriptives", "trends"))
 tables <- get_results(writers)

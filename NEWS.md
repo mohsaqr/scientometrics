@@ -1,3 +1,84 @@
+# scientometrics 0.2.3
+
+## One argument, `n`, says how many entries
+
+What is asked for with `n` is what the result holds, what printing shows and what the figures draw. The
+default is 20; every entry is `n = Inf` or `n = "all"`.
+
+* **`n` on every ranking.** Every analysis whose main table has one row per entry (author, keyword, source,
+  country, institution, document type, reference or paper) takes `n`, default 20: the first `n` entries in the
+  order of the ranking. `n` is a whole number of 1 or more, `Inf` or `"all"`; anything else is refused with a
+  `scientometrics_bad_input`. It only cuts the table: totals, shares, zones and fits are still computed over
+  every entry.
+  * Gained `n`: `source_bradford()` (it returned every source; the zones, the fit and the curve are those of
+    every source whatever `n`) and the six `_timing()` functions (`keyword_timing()`, `author_timing()`,
+    `source_timing()`, `country_timing()`, `institution_timing()`, `type_timing()`), which return the `n` terms
+    with most appearances among those that pass `min_freq`, `n_per_year` and `median_years`, in the order of
+    their median years; the table `terms` marks the others `beyond_n`.
+  * Default now 20: `author_dominance()` (was 10), `citation_historiograph()` (was 30), `reference_list()` (was
+    every reference), `vocabulary_trends()` (the keywords followed in its table `keywords`; was 50).
+  * Defaults kept where `n` is the number of entries followed and not the rows returned: the `_trends()`
+    functions and `author_production()` follow 10 entries (the table has one row per entry and year, and ten
+    lines or panels are what a figure of entries by year reads well with); the `_cooccurrence()` functions follow
+    15 entries of each field (a matrix of 15 by 15); the networks keep their own sizes (`networks()` 50,
+    `figure_network()` and `figure_map()` 20, `theme_map()` and `theme_evolution()` 250, `network_coupling()`
+    500), since a network of 20 entries is not the default any of them was built for.
+  * No `n`: the tables with one row per bin, threshold, year or measure (`_distribution()`, `_thresholds()`,
+    `_concentration()`, `authorship_lotka()`, growth and tests of trend), and the tables of one row per paper in
+    the order of the data, which are indicators to join to the papers and not rankings
+    (`citation_percentiles()`, `citation_disruption()`, `citation_local()`, `paper_novelty()`).
+* **Printing shows what was asked.** `print()` of a result, and its table in a Quarto or R Markdown document,
+  shows every row of a ranking: `source_hindex(data, n = 100)` prints 100 rows (it printed 20). A long table that
+  is not a ranking of `n` entries (entries by year, a yearly series, bins) still shows its first 20 rows and the
+  line that says how many more there are. `print(x, n = )` still says otherwise.
+* **Figures draw what the result holds.** `plot()` and every `figure_` function draw the entries of the result,
+  the same set in every kind, and each takes `n` to draw only the first `n` (default `NULL`: all of them).
+  Before, bars drew 30 entries at most, a treemap all of them, a marimekko 9 and a waffle 8.
+  * `figure_bar()` draws every entry: up to 40 in one column, more in two, three or four columns side by side
+    on the same axis, with smaller text. Past 160 entries it draws the first 160, the most whose names can be
+    read, and says so in a message; `figure_treemap()` draws all of them.
+  * `figure_marimekko()` and `figure_waffle()` give the eight most frequent entries a part each and gather the
+    other entries of the result as one part, "Other", named with how many they are; the shares are of all the
+    entries of the result. `plot_alluvials()` and `figure_distribution()` do the same past nine entries
+    (`figure_distribution()` refused a result of more than nine).
+  * `figure_bands()` draws every entry of the result by default (`n = NULL`; it was 20).
+* **One name.** No function has an argument `top` or `top_n` any more. The earlier names still work in this
+  version, with a warning of class `scientometrics_renamed`, and go in the next.
+
+  | Function | Earlier | Now |
+  |---|---|---|
+  | `networks()`, `network_of()`, `network_measures()`, `theme_map()`, `theme_evolution()`, `figure_network()`, `figure_map()` | `top_n` | `n` |
+  | `reference_periods()`, `reference_turnover()` | `top` | `n` |
+  | `keyword_combinations()`, `author_combinations()`, `country_combinations()`, `institution_combinations()` | `top` (combinations returned), `n` (entries followed) | `n` (combinations returned, default 20), `entries` (entries followed, default 8) |
+  | `vocabulary_trends()` | `top` (the list of most used keywords whose turnover is followed) | `leading` |
+  | `authorship_trends()` | `top` (a percentage, 10) | `share` (a proportion, 0.1) |
+  | the `_concentration()` functions, `reference_concentration()`, `data_descriptives()` | `top` | `share` |
+
+  In the combinations the table ranks combinations, so `n` is now the number of combinations returned, as in
+  every other ranking, and the entries followed have a name of their own. A call written with `top` is read as
+  it was written (its `n` is the entries followed); **a call that gives `n` alone now asks for `n`
+  combinations**, where it asked for the combinations of `n` entries. In `reference_periods()` and
+  `reference_turnover()` `n` is part of the definition of an indicator (the peaks marked, the works compared),
+  not a number of rows, and keeps its default (10 and 50); `Inf` and `"all"` are taken there too.
+* **Subjects pass `n` on.** `authors(data, n = 100)` and `sources(data, analysis = "all", n = Inf)` give `n` to
+  each of their analyses that takes it and run the others as they are (they were refused). Any other argument
+  still needs one analysis named. `reference_turnover()` and `reference_periods()`, where `n` defines an
+  indicator, are left at their own `n`.
+* **`get_results(x)` gives the data frame when there is one.** For a result with one table `get_results(x)` is
+  that data frame, to be used as one (it was a list of one). A result with several tables, and the result of a
+  subject, give a named list as before. A data frame printed in the console shows all its rows.
+* **Interval columns only where there are intervals.** The `fit` table of `authorship_lotka()` has the columns
+  `measure` and `value` alone; the interval of the maximum-likelihood exponent is the rows `beta_mle_low` and
+  `beta_mle_high` after `beta_mle` (it was two columns filled for one row). The `_concentration()` functions
+  have `conf_low` and `conf_high` only with `boot` above 0, when intervals are computed (the columns were there
+  and empty).
+
+## Authors joined by their identifiers: corrections
+
+* An identifier renames the author at its own place on the byline; the same number in two databases is two
+  authors; and an ORCID of Web of Science is matched on the family name of the author, with the given names
+  starting alike.
+
 # scientometrics 0.2.2
 
 ## Searching a bibliography

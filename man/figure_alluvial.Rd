@@ -4,12 +4,15 @@
 \alias{figure_alluvial}
 \title{Draw the flows between the layers of a network as an alluvial diagram}
 \usage{
-figure_alluvial(x, ...)
+figure_alluvial(x, n = NULL, ...)
 }
 \arguments{
 \item{x}{A network of several kinds of node from \code{\link[=networks]{networks()}}.
 A ranking of \code{\link[=keyword_descriptives]{keyword_descriptives()}}, \code{\link[=keyword_descriptives]{keyword_descriptives()}} or \code{\link[=country_collaboration]{country_collaboration()}} is drawn as
 \code{\link[=plot_alluvials]{plot_alluvials()}} draws it.}
+
+\item{n}{For a ranking by period only, as in \code{\link[=plot_alluvials]{plot_alluvials()}}. A network
+is drawn with the entries it was built with.}
 
 \item{...}{Arguments of \code{cograph::plot_transitions()}, such as \code{label_size},
 \code{flow_fill}, \code{flow_color_by}, \code{show_values}, \code{min_flow} or \code{title}.}

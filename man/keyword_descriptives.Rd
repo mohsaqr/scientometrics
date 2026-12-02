@@ -132,8 +132,9 @@ columns of \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}
 a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
 one paper share a cell, separated by \code{sep}.}
 
-\item{n}{How many entries to describe, most papers first: a whole number, 1
-or more. Default 20; \code{Inf} for all. Not used for the corpus.}
+\item{n}{How many entries to return, most papers first: a whole number of 1
+or more, or \code{Inf} or \code{"all"} for every one. Default 20. What is asked for is
+what the result holds, what printing shows and what the figures draw.}
 
 \item{column}{Another column whose entries are described, in place of the
 field's own, read as a keyword field is read. Default

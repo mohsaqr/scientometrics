@@ -11,7 +11,7 @@ theme_evolution(
   column = NULL,
   min_freq = 2,
   per_thousand = TRUE,
-  top_n = 250,
+  n = 250,
   counting = "full",
   similarity = "association",
   threshold = 0,
@@ -35,6 +35,7 @@ theme_evolution(
   sep = ";",
   span = NULL,
   remove = NULL,
+  ...,
   plot = FALSE
 )
 }
@@ -60,8 +61,8 @@ Default 2, per thousand papers of the period.}
 \item{per_thousand}{Read \code{min_freq} per thousand papers, with a floor of 2,
 as bibliometrix does? Default \code{TRUE}. \code{FALSE} reads it as papers.}
 
-\item{top_n, counting, similarity, threshold, min_occur}{The network, as in
-\code{\link[bibnets:keyword_network]{bibnets::keyword_network()}}: the \code{top_n} terms with most papers
+\item{n, counting, similarity, threshold, min_occur}{The network, as in
+\code{\link[bibnets:keyword_network]{bibnets::keyword_network()}}: the \code{n} terms with most papers (its \code{top_n})
 (default 250, bibliometrix's \code{n}), how a paper counts (default
 \code{"full"}), the proportion a link is put in (default \code{"association"};
 \code{"none"} keeps the counts), the smallest weight kept (default 0) and the
@@ -130,6 +131,10 @@ character vector, or a data frame or file whose first column holds them.
 Only a whole value is left out, never part of one; capitals and spacing
 are overlooked. The data is not changed, and a message counts what was
 left out. Default \code{NULL}: nothing.}
+
+\item{...}{An argument under its earlier name, taken for this version with a
+warning of class \code{scientometrics_renamed}: \code{top_n} for \code{n}. Any other
+argument is refused.}
 
 \item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}

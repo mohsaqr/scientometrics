@@ -19,8 +19,8 @@ reference_trajectories(
 \code{references} and \code{year}, or bibliometrix's \code{CR} and \code{PY}), or the table
 of \code{\link[=reference_extract]{reference_extract()}}, which is read once for every \code{reference_} verb.}
 
-\item{n}{How many of the most cited works: one whole number, 1 or more, or
-\code{Inf} for all. Default 20.}
+\item{n}{How many works to return, the most cited first: a whole number of 1
+or more, or \code{Inf} or \code{"all"} for every one. Default 20.}
 
 \item{min_citations}{The fewest citing papers a work needs to be typed: one
 whole number, 1 or more. Default 10. Works below it are still listed when

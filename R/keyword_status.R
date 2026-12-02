@@ -395,10 +395,10 @@
 #' 2008); the Zipf exponent, the slope of the logarithm of use on the
 #' logarithm of rank by least squares, given for three keywords or more
 #' (Zhang et al., 2008; a rough estimate: a slope on logarithms is no test of
-#' a power law); and the turnover of the `top` most used keywords, the share
+#' a power law); and the turnover of the `leading` most used keywords, the share
 #' of the list that was not on the list of the year before (Bentley, 2008),
 #' ties broken by the alphabet and no value when either year has fewer than
-#' `top` keywords.
+#' `leading` keywords.
 #'
 #' **Concentration.** The Gini coefficient of the uses
 #' (Leydesdorff & Rafols, 2011) and the repeat rate, the sum of the squared
@@ -470,16 +470,16 @@
 #'   of authors.
 #' @param plus `TRUE` reads the Keywords Plus of the database (`ID`) in place of
 #'   the authors' keywords (`DE`). Default `FALSE`.
-#' @param n The number of keywords followed one by one, the most used in the
-#'   span, a whole number. Default 50. With `adjust`, the p-values of their
-#'   trends are adjusted over them.
+#' @param n How many keywords are followed one by one in the table `keywords`,
+#'   the most used first: a whole number of 1 or more, or `Inf` or `"all"` for
+#'   every one. Default 20.
 #' @param span The years reported and tested: the first and the last, such
 #'   as `c(2011, 2025)`, both included; `NA` leaves an end open. Default
 #'   `NULL`: every year with a paper. The papers before the span are still
 #'   read as the history of the keywords (new keywords, new pairs, survival);
 #'   the papers after it are not read.
-#' @param top The length of the list of most used keywords whose turnover is
-#'   followed, a whole number. Default 10.
+#' @param leading The length of the list of most used keywords whose turnover
+#'   is followed, a whole number of 1 or more. Default 10.
 #' @param s,gamma Kleinberg's burst model: `s` is the rate of a burst over
 #'   the base rate, a number above 1 (default 2), and `gamma` the cost of
 #'   entering a burst, 0 or more (default 1). A larger value of either finds
@@ -488,6 +488,9 @@
 #'   whole number. Default 10.
 #' @param column The name of a column of keywords to read in place of that
 #'   of the field. Default `NULL`.
+#' @param ... An argument under its earlier name, taken for this version with a
+#'   warning of class `scientometrics_renamed`: `top` for `leading`. Any other
+#'   argument is refused.
 #'
 #' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
 #'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
@@ -650,22 +653,25 @@
 #'   year = rep(2012:2021, each = 12),
 #'   keywords = vapply(seq_len(120), \(i) paste(sample(words, 3), collapse = "; "), character(1))
 #' )
-#' status <- vocabulary_trends(papers, n = 8, top = 3)
+#' status <- vocabulary_trends(papers, n = 8, leading = 3)
 #' status
 #' get_results(status, "keywords")
 #' stability <- get_results(status, "years", measure = "keyword_stability")
 #' stability
 #' @export
-vocabulary_trends <- function(data, plus = FALSE, n = 50, span = NULL, conf_level = 0.95,
-                           adjust = "none", top = 10, min_papers = 1, sample_papers = NULL, s = 2, gamma = 1,
-                           survival_years = 10, column = NULL, sep = ";") {
+vocabulary_trends <- function(data, plus = FALSE, n = 20, span = NULL, conf_level = 0.95,
+                           adjust = "none", leading = 10, min_papers = 1, sample_papers = NULL, s = 2, gamma = 1,
+                           survival_years = 10, column = NULL, sep = ";", ...) {
+  leading <- .earlier_arguments(list(...), c(top = "leading"), if (!missing(leading)) "leading")$now$leading %||% leading
+  top <- leading
   what <- .bb_plus_field(plus)
   data <- .bb_check(data)
   .bb_needs(data, "PY")
   .rf_check_span(span)
   .bb_one_string(sep, "sep")
-  .bb_whole(n, "n")
-  .bb_whole(top, "top")
+  n <- .bb_n(n)
+  .bb_whole(leading, "leading")
+  if (!is.finite(leading)) .bad_input("`leading` must be one whole number, 1 or more")
   .bb_whole(min_papers, "min_papers")
   .bb_whole(survival_years, "survival_years")
   if (!is.null(sample_papers)) .bb_whole(sample_papers, "sample_papers")

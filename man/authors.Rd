@@ -16,7 +16,10 @@ the names in the first column of the table above.}
 the default figure of each analysis that has one, or the kind of a
 figure (such as \code{"bands"}) when one analysis is named.}
 
-\item{...}{With one analysis named: the arguments of its function.}
+\item{...}{With one analysis named: the arguments of its function. With
+several: \code{n} alone, which goes to each analysis that takes it (how many
+entries it returns or follows: a whole number of 1 or more, or \code{Inf} or
+\code{"all"}); the other analyses run as they are.}
 }
 \value{
 With one analysis named: the result of its function. Otherwise a
@@ -27,8 +30,8 @@ Printing it lists the analyses and their rows.
 left out, and printing the bundle names it with the reason.
 
 Raises \code{scientometrics_bad_input} when \code{analysis} names no analysis of
-the subject, when further arguments are given without one analysis
-named, or when no analysis could be run.
+the subject, when an argument other than \code{n} is given without one
+analysis named, or when no analysis could be run.
 }
 \description{
 \code{authors()} runs the analyses of the individual authors of a field: who writes most, how their output changes over the years, and how they are cited.

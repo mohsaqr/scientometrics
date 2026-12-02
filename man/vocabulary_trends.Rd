@@ -7,11 +7,11 @@
 vocabulary_trends(
   data,
   plus = FALSE,
-  n = 50,
+  n = 20,
   span = NULL,
   conf_level = 0.95,
   adjust = "none",
-  top = 10,
+  leading = 10,
   min_papers = 1,
   sample_papers = NULL,
   s = 2,
@@ -19,6 +19,7 @@ vocabulary_trends(
   survival_years = 10,
   column = NULL,
   sep = ";",
+  ...,
   plot = FALSE
 )
 }
@@ -31,9 +32,9 @@ of authors.}
 \item{plus}{\code{TRUE} reads the Keywords Plus of the database (\code{ID}) in place of
 the authors' keywords (\code{DE}). Default \code{FALSE}.}
 
-\item{n}{The number of keywords followed one by one, the most used in the
-span, a whole number. Default 50. With \code{adjust}, the p-values of their
-trends are adjusted over them.}
+\item{n}{How many keywords are followed one by one in the table \code{keywords},
+the most used first: a whole number of 1 or more, or \code{Inf} or \code{"all"} for
+every one. Default 20.}
 
 \item{span}{The years reported and tested: the first and the last, such
 as \code{c(2011, 2025)}, both included; \code{NA} leaves an end open. Default
@@ -50,8 +51,8 @@ tested, if wanted: a method of \code{\link[stats:p.adjust]{stats::p.adjust()}} s
 for, the status table gains \code{p_adjusted} and the trends are called on
 it.}
 
-\item{top}{The length of the list of most used keywords whose turnover is
-followed, a whole number. Default 10.}
+\item{leading}{The length of the list of most used keywords whose turnover
+is followed, a whole number of 1 or more. Default 10.}
 
 \item{min_papers}{The papers, a whole number, a year needs to be among
 the years tested. Default 1: every year with a paper. The years left out
@@ -74,6 +75,10 @@ whole number. Default 10.}
 of the field. Default \code{NULL}.}
 
 \item{sep}{The separator between the values of one cell. Default \code{";"}.}
+
+\item{...}{An argument under its earlier name, taken for this version with a
+warning of class \code{scientometrics_renamed}: \code{top} for \code{leading}. Any other
+argument is refused.}
 
 \item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
@@ -161,10 +166,10 @@ of a field on title phrases.
 2008); the Zipf exponent, the slope of the logarithm of use on the
 logarithm of rank by least squares, given for three keywords or more
 (Zhang et al., 2008; a rough estimate: a slope on logarithms is no test of
-a power law); and the turnover of the \code{top} most used keywords, the share
+a power law); and the turnover of the \code{leading} most used keywords, the share
 of the list that was not on the list of the year before (Bentley, 2008),
 ties broken by the alphabet and no value when either year has fewer than
-\code{top} keywords.
+\code{leading} keywords.
 
 \strong{Concentration.} The Gini coefficient of the uses
 (Leydesdorff & Rafols, 2011) and the repeat rate, the sum of the squared
@@ -238,7 +243,7 @@ papers <- data.frame(
   year = rep(2012:2021, each = 12),
   keywords = vapply(seq_len(120), \(i) paste(sample(words, 3), collapse = "; "), character(1))
 )
-status <- vocabulary_trends(papers, n = 8, top = 3)
+status <- vocabulary_trends(papers, n = 8, leading = 3)
 status
 get_results(status, "keywords")
 stability <- get_results(status, "years", measure = "keyword_stability")

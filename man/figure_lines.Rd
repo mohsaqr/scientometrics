@@ -15,32 +15,38 @@
 \alias{figure_rose}
 \title{Draw a result as one kind of figure}
 \usage{
-figure_lines(x, ...)
+figure_lines(x, n = NULL, ...)
 
-figure_highlight(x, ...)
+figure_highlight(x, n = NULL, ...)
 
-figure_panels(x, ...)
+figure_panels(x, n = NULL, ...)
 
-figure_bubble(x, ...)
+figure_bubble(x, n = NULL, ...)
 
-figure_index(x, ...)
+figure_index(x, n = NULL, ...)
 
-figure_distribution(x, ...)
+figure_distribution(x, n = NULL, ...)
 
-figure_citations(x, ...)
+figure_citations(x, n = NULL, ...)
 
-figure_matrix(x, ...)
+figure_matrix(x, n = NULL, ...)
 
-figure_heatmap(x, ...)
+figure_heatmap(x, n = NULL, ...)
 
-figure_stacked(x, ...)
+figure_stacked(x, n = NULL, ...)
 
-figure_contrast(x, ...)
+figure_contrast(x, n = NULL, ...)
 
-figure_rose(x, ...)
+figure_rose(x, n = NULL, ...)
 }
 \arguments{
 \item{x}{A result of the package that the figure applies to.}
+
+\item{n}{Draw only the first \code{n} entries of the result: a whole number of
+1 or more. Default \code{NULL}: every entry the result holds, the same set in
+every kind of figure. \code{figure_distribution()} gives each of up to nine
+entries a band; past nine, the eight most frequent a band each and the
+others one band together, "Other".}
 
 \item{...}{Further arguments of \code{\link[=plot]{plot()}}, such as \code{measure} or \code{case}.}
 }

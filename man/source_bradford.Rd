@@ -4,13 +4,17 @@
 \alias{source_bradford}
 \title{Cut the sources into Bradford's zones and find the core}
 \usage{
-source_bradford(data, span = NULL, plot = FALSE)
+source_bradford(data, n = 20, span = NULL, plot = FALSE)
 }
 \arguments{
 \item{data}{A bibliography, one row per paper: a data frame with the tidy
 columns of \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
 a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
 one paper share a cell, separated by \code{sep}.}
+
+\item{n}{How many sources the table lists, most papers first: a whole
+number of 1 or more, or \code{Inf} or \code{"all"} for every one. Default 20. The
+zones, the fit and the figure are those of every source whatever \code{n}.}
 
 \item{span}{The years to describe: the first and the last, such as
 \code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
@@ -23,7 +27,7 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 }
 \value{
 A \code{scientometrics_result} with three tables.
-\code{get_results(x, "sources")} has one row per source, in rank order:
+\code{get_results(x, "sources")} has one row per source listed, in rank order:
 \code{source}, \code{rank}, \code{papers}, \code{cumulative_papers} (the running sum) and
 \code{zone} (\code{"Zone 1"}, \code{"Zone 2"} or \code{"Zone 3"}). \code{get_results(x, "zones")}
 has one row per zone: \code{zone}, \code{sources}, \code{percent_sources}, \code{papers}
@@ -33,7 +37,7 @@ and \code{percent_papers}. \code{get_results(x, "fit")} has one row per statisti
 \code{ks_p_value}.
 
 Raises \code{scientometrics_bad_input} when \code{data} is not a data frame, \code{SO}
-is missing, or there are fewer than two sources.
+is missing, \code{n} is not valid, or there are fewer than two sources.
 }
 \description{
 \code{source_bradford()} ranks the sources (journals, proceedings) by their papers

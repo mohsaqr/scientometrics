@@ -7,10 +7,11 @@
 reference_turnover(
   data,
   window = NULL,
-  top = 50,
+  n = 50,
   identity = c("work", "text"),
   sep = ";",
   span = NULL,
+  ...,
   plot = FALSE
 )
 }
@@ -23,9 +24,11 @@ of \code{\link[=reference_extract]{reference_extract()}}, which is read once for
 "later": one whole number, 1 or more. Default \code{NULL} (or \code{Inf}): all of
 them.}
 
-\item{top}{How many of the most cited works of a year enter
-\code{top_rank_correlation}: one whole number, 3 or more (with two works rho is
-1, -1 or undefined). Default 50.}
+\item{n}{How many of the most cited works of a year enter
+\code{top_rank_correlation}: a whole number of 3 or more (with two works rho is
+1, -1 or undefined), or \code{Inf} or \code{"all"} for every work. Default 50. It is
+part of the definition of the indicator, not a number of rows returned: the
+table has one row per year.}
 
 \item{identity}{How a cited work is known: \code{"work"} (default) or \code{"text"};
 see \code{\link[=reference_extract]{reference_extract()}}. A table of \code{\link[=reference_extract]{reference_extract()}} keeps the
@@ -36,6 +39,10 @@ identity it was read with.}
 
 \item{span}{The citing years to keep, such as \code{c(1990, 2025)}; \code{NA} leaves
 an end open. Default \code{NULL}: every year.}
+
+\item{...}{An argument under its earlier name, taken for this version with a
+warning of class \code{scientometrics_renamed}: \code{top} for \code{n}. Any other argument
+is refused.}
 
 \item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
@@ -55,7 +62,7 @@ apart; the four sum to \code{works} otherwise);
 \item \code{top_rank_correlation}: Spearman's rho with the next year, -1 to 1.
 }
 
-Raises \code{scientometrics_bad_input} for a bad argument (\code{top} below 3 or
+Raises \code{scientometrics_bad_input} for a bad argument (\code{n} below 3 or
 infinite, \code{window} below 1), when \code{data} has no column of references or
 of years, when a year is infinite or not a whole number, when no paper
 has a reference, or when no reference names a work.
@@ -108,9 +115,9 @@ Zhou, Dong and Xia, 2023, whose denominator is the prior year).
 the two years (the stability of Small, 1977, here over all cited works,
 not a cluster).
 \item \code{top_rank_correlation}: the Spearman correlation between the citation
-counts in year \eqn{t} and in year \eqn{t+1} of the \code{top} works most
+counts in year \eqn{t} and in year \eqn{t+1} of the \code{n} works most
 cited in \eqn{t} (a work not cited in \eqn{t+1} counts 0), ranked among
-those \code{top} works only, ties sharing the average rank. Chu and Evans
+those \code{n} works only, ties sharing the average rank. Chu and Evans
 (2021) compare the top 50 of a year with the next year by Spearman's rho;
 how they treat ties at the cut-off and works not cited in the next year
 is not stated, so these are choices of this package: works tied at the

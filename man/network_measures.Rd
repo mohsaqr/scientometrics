@@ -12,7 +12,7 @@ network_measures(
   similarity = "none",
   threshold = 0,
   min_occur = 1L,
-  top_n = NULL,
+  n = NULL,
   weighted = FALSE,
   communities = c("walktrap", "louvain", "leiden", "fast_greedy", "infomap",
     "label_propagation", "leading_eigen", "edge_betweenness", "none"),
@@ -50,8 +50,9 @@ bibnets: \code{"none"} (default), \code{"association"}, \code{"cosine"}, \code{"
 
 \item{min_occur}{The fewest papers an entry is kept with. Default 1.}
 
-\item{top_n}{Keep the \code{top_n} entries with most papers and the links
-among them. Default \code{NULL}: every entry.}
+\item{n}{Keep the \code{n} entries with most papers and the links among them (the
+\code{top_n} of bibnets): a whole number of 1 or more; \code{NULL}, \code{Inf} or \code{"all"}
+keeps every entry. Default \code{NULL}: every entry.}
 
 \item{weighted}{Whether the weights of the links are used: \code{TRUE} or
 \code{FALSE} (default). With \code{TRUE} every weight must be positive and
@@ -138,7 +139,7 @@ its degree distribution. It is \code{bibliometrix::networkStat(stat = "all", typ
 \details{
 The network is a \code{bibnets_network} given as \code{data}, or the one
 \code{\link[=network_of]{network_of()}} builds from the papers with the bibnets arguments given
-here (\code{counting}, \code{similarity}, \code{threshold}, \code{min_occur}, \code{top_n}, and
+here (\code{counting}, \code{similarity}, \code{threshold}, \code{min_occur}, \code{n}, and
 further ones in \code{...}), under bibnets' names and meanings. It is turned
 into an undirected igraph graph by \code{bibnets::to_igraph()}; links of a node
 to itself are left out, with a message, and repeated links between the

@@ -21,8 +21,8 @@ reference_bursts(
 \code{references} and \code{year}, or bibliometrix's \code{CR} and \code{PY}), or the table
 of \code{\link[=reference_extract]{reference_extract()}}, which is read once for every \code{reference_} verb.}
 
-\item{n}{How many bursts, strongest first: one whole number, 1 or more, or
-\code{Inf} for all. Default 20.}
+\item{n}{How many bursts to return, the strongest first: a whole number of 1
+or more, or \code{Inf} or \code{"all"} for every one. Default 20.}
 
 \item{s}{How many times the base rate the burst state is: one finite
 number above 1. Default 2.}

@@ -384,12 +384,12 @@ exclusive a collaboration is, and the count how productive it is.
 
 ## Reduction of network size: node selection, thresholds and pruning
 
-Three decisions set the size of a network: the number of nodes (`top_n`), the smallest weight at which a
+Three decisions set the size of a network: the number of nodes (`n`), the smallest weight at which a
 link is kept (`threshold`) and the number of heaviest links each node keeps (`prune`). With the 100
 authors with most papers, the co-authorship network is larger than a figure can show.
 
 ```{r top-100}
-wide <- networks(la, network = "authors", top_n = 100, measures = centralities)
+wide <- networks(la, network = "authors", n = 100, measures = centralities)
 wide_properties <- get_results(wide, "properties")
 wide_properties
 ```
@@ -397,7 +397,7 @@ wide_properties
 Of the 100 authors, 97 have a co-author among the others, with 508 links in three components.
 
 ```{r threshold}
-strong <- networks(la, network = "authors", top_n = 100, threshold = 10, measures = centralities)
+strong <- networks(la, network = "authors", n = 100, threshold = 10, measures = centralities)
 strong_properties <- get_results(strong, "properties")
 strong_properties
 ```
@@ -406,7 +406,7 @@ With a threshold of ten joint papers, 76 authors and 100 links remain, in 14 com
 falls apart into stable teams.
 
 ```{r prune}
-pruned <- networks(la, network = "authors", top_n = 100, prune = 2, measures = centralities)
+pruned <- networks(la, network = "authors", n = 100, prune = 2, measures = centralities)
 pruned_properties <- get_results(pruned, "properties")
 pruned_properties
 ```

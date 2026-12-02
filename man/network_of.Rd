@@ -12,7 +12,7 @@ network_of(
   similarity = "none",
   threshold = 0,
   min_occur = 1L,
-  top_n = NULL,
+  n = NULL,
   column = NULL,
   sep = ";",
   span = NULL,
@@ -46,8 +46,9 @@ bibnets: \code{"none"} (default), \code{"association"}, \code{"cosine"}, \code{"
 
 \item{min_occur}{The fewest papers an entry is kept with. Default 1.}
 
-\item{top_n}{Keep the \code{top_n} entries with most papers and the links
-among them. Default \code{NULL}: every entry.}
+\item{n}{Keep the \code{n} entries with most papers and the links among them (the
+\code{top_n} of bibnets): a whole number of 1 or more; \code{NULL}, \code{Inf} or \code{"all"}
+keeps every entry. Default \code{NULL}: every entry.}
 
 \item{column}{The column that holds the nodes. Default \code{NULL}: \code{AU}, \code{DE},
 \code{ID}, \code{AU_CO}, \code{AU_UN}, \code{SO} or \code{CR}.}
@@ -68,7 +69,8 @@ are overlooked. The data is not changed, and a message counts what was
 left out. Default \code{NULL}: nothing.}
 
 \item{...}{Further arguments of the bibnets function, such as \code{type},
-\code{attention} or \code{self_loops}.}
+\code{attention} or \code{self_loops}. \code{top_n}, the earlier name of \code{n}, is taken for
+this version with a warning of class \code{scientometrics_renamed}.}
 }
 \value{
 A \code{bibnets_network}, a data frame as bibnets returns it, one row
@@ -92,8 +94,8 @@ papers, and how strongly, and returns the links as a data frame that the
 functions of bibnets take as it is.
 
 Two entries are linked when they appear in the same paper. The arguments
-\code{counting}, \code{similarity}, \code{threshold}, \code{min_occur} and \code{top_n} are those
-of bibnets, under the same names, with the same defaults and the same
+\code{counting}, \code{similarity}, \code{threshold}, \code{min_occur} and \code{n} (the \code{top_n} of
+bibnets) are those of bibnets, with the same defaults and the same
 meaning; nothing is added to them and nothing is chosen for them. The
 data is first cut to \code{span} and, with \code{remove}, the values to leave out
 are taken from the column the network is built from. \code{\link[=figure_network]{figure_network()}}

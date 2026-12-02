@@ -8,18 +8,22 @@
 \alias{plot_alluvials}
 \title{Draw a ranking of entries as bars, a treemap, a marimekko, a waffle or alluvials}
 \usage{
-figure_bar(x, ...)
+figure_bar(x, n = NULL, ...)
 
-figure_treemap(x, ...)
+figure_treemap(x, n = NULL, ...)
 
-figure_marimekko(x, ...)
+figure_marimekko(x, n = NULL, ...)
 
-figure_waffle(x, ...)
+figure_waffle(x, n = NULL, ...)
 
-plot_alluvials(x, ...)
+plot_alluvials(x, n = NULL, ...)
 }
 \arguments{
 \item{x}{A ranking: the result of \code{\link[=keyword_descriptives]{keyword_descriptives()}} or \code{\link[=country_collaboration]{country_collaboration()}}, with or without \code{every}.}
+
+\item{n}{Draw only the first \code{n} entries of the result (of each period, for
+a table by period): a whole number of 1 or more. Default \code{NULL}: every
+entry the result holds.}
 
 \item{...}{Further arguments of \code{\link[=plot]{plot()}}, such as \code{case}, \code{label} (for a
 marimekko: \code{"percent"}, \code{"count"} or \code{"none"}) or \code{measure} (for bars:
@@ -28,7 +32,7 @@ marimekko: \code{"percent"}, \code{"count"} or \code{"none"}) or \code{measure} 
 \value{
 A \code{ggplot}. A bar figure has a layer of bars and one of counts; a
 waffle a layer of a hundred tiles per panel; a marimekko a layer of one
-rectangle per entry drawn.
+rectangle per part drawn.
 
 Raises \code{scientometrics_bad_input} when \code{x} is not a result of the
 package, when the figure does not apply to it (a ranking of another
@@ -43,19 +47,32 @@ needed and not installed.
 countries, keywords, document types and the like) as one kind of figure.
 Each is \code{plot(x, type = ...)} under a name of its own, and takes the same
 further arguments.
+
+Every kind draws the entries the result holds, the same set in each: the
+\code{n} entries asked for when the result was made. \code{n} here draws only the
+first \code{n} of them.
 \itemize{
 \item \code{figure_bar()}: a bar per entry, as long as its papers, the count written
-at its end; a table by period has a panel per period.
+at its end; a table by period has a panel per period. Up to 40 entries
+are one column of bars; more are set in columns side by side (two up to
+80 entries, three up to 120, four up to 160), each continuing the ranking
+of the one before on the same axis, with smaller text. Past 160 entries
+the first 160 are drawn, the most whose names can be read, and a message
+says so.
 \item \code{figure_treemap()}: a tile per entry, its area the papers; a panel per
 period. Needs treemapify.
-\item \code{figure_marimekko()}: the nine most frequent entries (eight by period,
-the rest as "Other") as tiles, each tile's area its share of the papers
-of the entries drawn; a panel per period, an entry in the same colour in
-each.
-\item \code{figure_waffle()}: a hundred squares shared among the eight most frequent
-entries in proportion to their papers; a panel per period.
+\item \code{figure_marimekko()}: tiles whose areas are shares of the papers of the
+entries of the result. The eight most frequent entries are a tile each;
+the other entries of the result are one tile together, "Other", named
+with how many they are. A panel per period, an entry in the same colour
+in each.
+\item \code{figure_waffle()}: a hundred squares shared among the same parts (the
+eight most frequent entries and "Other" for the others of the result) in
+proportion to their papers; a panel per period.
 \item \code{plot_alluvials()}: the entries' shares flowing from period to period.
-It needs a table by period (\verb{every =}). Needs ggalluvial.
+It needs a table by period (\verb{every =}). Needs ggalluvial. Past nine
+entries, the eight that rank highest in any period flow each on its own
+and the others together as "Other".
 }
 }
 \details{

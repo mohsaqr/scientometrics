@@ -6,7 +6,7 @@
 \usage{
 author_dominance(
   data,
-  n = 10,
+  n = 20,
   sep = ";",
   span = NULL,
   every = NULL,
@@ -18,9 +18,8 @@ author_dominance(
 \item{data}{A bibliography, one row per paper, with an \code{authors} (\code{AU})
 column in byline order.}
 
-\item{n}{How many authors, taken by number of papers: a whole number, 1 or
-more. Default 10. Asking for more authors than there are returns those
-there are.}
+\item{n}{How many authors, those with most papers: a whole number of 1 or
+more, or \code{Inf} or \code{"all"} for every one. Default 20.}
 
 \item{sep}{The separator between the values of one cell. Default \code{";"}.}
 

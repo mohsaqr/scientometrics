@@ -10,7 +10,7 @@ theme_map(
   column = NULL,
   min_freq = 5,
   per_thousand = TRUE,
-  top_n = 250,
+  n = 250,
   counting = "full",
   similarity = "association",
   threshold = 0,
@@ -30,6 +30,7 @@ theme_map(
   sep = ";",
   span = NULL,
   remove = NULL,
+  ...,
   plot = FALSE
 )
 }
@@ -52,8 +53,8 @@ the names. Default 5, per thousand papers (see \code{per_thousand}).}
 \item{per_thousand}{Read \code{min_freq} per thousand papers, with a floor of 2,
 as bibliometrix does? Default \code{TRUE}. \code{FALSE} reads it as papers.}
 
-\item{top_n, counting, similarity, threshold, min_occur}{The network, as in
-\code{\link[bibnets:keyword_network]{bibnets::keyword_network()}}: the \code{top_n} terms with most papers
+\item{n, counting, similarity, threshold, min_occur}{The network, as in
+\code{\link[bibnets:keyword_network]{bibnets::keyword_network()}}: the \code{n} terms with most papers (its \code{top_n})
 (default 250, bibliometrix's \code{n}), how a paper counts (default
 \code{"full"}), the proportion a link is put in (default \code{"association"};
 \code{"none"} keeps the counts), the smallest weight kept (default 0) and the
@@ -113,6 +114,10 @@ Only a whole value is left out, never part of one; capitals and spacing
 are overlooked. The data is not changed, and a message counts what was
 left out. Default \code{NULL}: nothing.}
 
+\item{...}{An argument under its earlier name, taken for this version with a
+warning of class \code{scientometrics_renamed}: \code{top_n} for \code{n}. Any other
+argument is refused.}
+
 \item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
 }
@@ -166,13 +171,13 @@ with every choice it makes inside as an argument here.
 \details{
 \strong{The network.} \code{\link[bibnets:keyword_network]{bibnets::keyword_network()}} builds it, with bibnets'
 own arguments under their own names: \code{counting}, \code{similarity},
-\code{threshold}, \code{min_occur} and \code{top_n}. bibliometrix takes the \code{n} = 250
-most frequent terms (\code{top_n = 250} here) and puts each co-occurrence
+\code{threshold}, \code{min_occur} and \code{top_n}, which is \code{n} here. bibliometrix takes the
+250 most frequent terms (\code{n = 250} here) and puts each co-occurrence
 \code{c_ij} in proportion to the papers of the two terms, \verb{c_ij / (c_i c_j)}:
 that is bibnets' \code{similarity = "association"} with \code{counting = "full"},
 the defaults here, which give the same weights to the last digit. bibnets'
 \code{"equivalence"}, \verb{c_ij^2 / (c_i c_j)}, is bibliometrix's \code{"equivalence"}.
-bibnets ranks the terms for \code{top_n} by their papers; bibliometrix by
+bibnets ranks the terms for \code{n} by their papers; bibliometrix by
 their appearances, so a term written twice in one paper counts twice
 there: near the 250th term the two may keep different terms.
 

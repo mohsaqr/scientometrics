@@ -12,11 +12,12 @@ authorship_trends(
   adjust = "none",
   period = 5,
   window = 3,
-  top = 10,
+  share = 0.1,
   buffer = 3,
   min_papers = 1,
   detailed = FALSE,
   sep = ";",
+  ...,
   plot = FALSE
 )
 }
@@ -26,8 +27,9 @@ data frame, one row per paper, with authors (\code{AU}) and a year (\code{PY}).
 Countries (\code{AU_CO}) add the geography, and a \code{gender} column the shares
 of women.}
 
-\item{n}{The number of authors described one by one, the most productive
-in the years tested, a whole number. Default 20.}
+\item{n}{How many authors are described one by one in the table \code{authors},
+the most productive first: a whole number of 1 or more, or \code{Inf} or \code{"all"}
+for every one. Default 20.}
 
 \item{span}{The years reported and tested: the first and the last, such
 as \code{c(2011, 2025)}, both included; \code{NA} leaves an end open. Default
@@ -54,9 +56,9 @@ paper makes an author known before or active later, for the four
 classes of flows, a whole number. Default 3. \code{NULL}: all earlier and all
 later years.}
 
-\item{top}{The percent of most productive authors whose share of the
-authorships is followed, above 0 and below 100. Default 10. It matters
-to a detailed indicator only.}
+\item{share}{The proportion of the most productive authors whose share of
+the authorships is followed, above 0 and below 1. Default 0.1, the most
+productive tenth. It matters to a detailed indicator only.}
 
 \item{buffer}{The number of last years of the data in which a paper
 makes an author still publishing, in the cohorts, a whole number, 0 or
@@ -70,6 +72,10 @@ are named in a message.}
 \code{TRUE} gives the detailed ones as well.}
 
 \item{sep}{The separator between the values of one cell. Default \code{";"}.}
+
+\item{...}{An argument under its earlier name, taken for this version with a
+warning of class \code{scientometrics_renamed}: \code{top}, a percentage (10), for
+\code{share}, a proportion (0.1). Any other argument is refused.}
 
 \item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
@@ -172,7 +178,7 @@ of authors with one paper (Lotka, 1926; the transience index of
 Valderrama-Zurian et al., 2017); the exponent of Lotka's law by maximum
 likelihood, with its Wald interval (Clauset, Shalizi & Newman, 2009); the
 Gini coefficient of the papers per author (Allison, 1978; Nielsen &
-Andersen, 2021); the share of the authorships held by the \code{top} percent
+Andersen, 2021); the share of the authorships held by the \code{share}
 most productive authors (Kwiek, 2016, 2018); and the share held by as
 many of the most productive authors as the square root of all, which
 Price's law puts at one half (Price, 1963; Nicholls, 1988). Authorships

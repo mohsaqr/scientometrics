@@ -4,14 +4,15 @@
 \alias{reference_list}
 \title{List the cited references of a bibliography with the papers citing each}
 \usage{
-reference_list(data, n = NULL, sep = ";")
+reference_list(data, n = 20, sep = ";")
 }
 \arguments{
 \item{data}{A bibliography (\code{\link[=data_tidy]{data_tidy()}}, \code{\link[=data_read]{data_read()}}) or a
 bibliometrix data frame, one row per paper.}
 
-\item{n}{The number of rows to return, the most cited first: a whole
-number of at least 1. Default \code{NULL}: all of them.}
+\item{n}{How many references to return, the most cited first: a whole number
+of 1 or more, or \code{Inf} or \code{"all"} for every one. Default 20 (until 0.2.2
+every reference was returned).}
 
 \item{sep}{The separator of the references of a paper. Default \code{";"}.}
 }

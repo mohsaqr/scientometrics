@@ -176,9 +176,10 @@ test_that("a function given the analysis returns the table the analysis holds", 
   expect_error(.frequencies(all, "keywords", remove = "mooc"), class = "scientometrics_bad_input")
   expect_error(field_growth(all, span = c(2020, 2021)), class = "scientometrics_bad_input")
   expect_error(.frequencies(all, "institutions"), class = "scientometrics_bad_input")
-  # Every result is a list of data frames: reached by name, or handed over by get_results().
+  # Every result is a list of data frames: reached by name, or handed over by get_results(), which gives the
+  # data frame itself when the result holds one table.
   one <- .frequencies(all, "keywords", n = 2)
-  expect_equal(get_results(one), list(frequencies = one$frequencies), ignore_attr = "class")
+  expect_equal(get_results(one), one$frequencies, ignore_attr = TRUE)
   expect_true(is.data.frame(one$frequencies))
   expect_true(all(vapply(get_results(all), is.data.frame, logical(1))))
   expect_equal(get_results(all, "hindex_authors"), all$authors$hindex$hindex, ignore_attr = "class")

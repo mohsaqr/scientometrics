@@ -382,6 +382,11 @@ source_hindex <- .for_subject(.hindex, "sources")
 #' For a ranking of entries see [figure_bar()].
 #'
 #' @param x A result of the package that the figure applies to.
+#' @param n Draw only the first `n` entries of the result: a whole number of
+#'   1 or more. Default `NULL`: every entry the result holds, the same set in
+#'   every kind of figure. `figure_distribution()` gives each of up to nine
+#'   entries a band; past nine, the eight most frequent a band each and the
+#'   others one band together, "Other".
 #' @param ... Further arguments of [plot()], such as `measure` or `case`.
 #'
 #' @return A `ggplot`.
@@ -401,51 +406,51 @@ source_hindex <- .for_subject(.hindex, "sources")
 #' figure_panels(topics)
 #' @seealso [figure_bar()], [figure_bands()], [figure_save()]
 #' @export
-figure_lines <- function(x, ...) .bb_plot_kind(x, "lines", ...)
+figure_lines <- function(x, n = NULL, ...) .bb_plot_kind(x, "lines", n = n, ...)
 
 #' @rdname figure_lines
 #' @export
-figure_highlight <- function(x, ...) .bb_plot_kind(x, "highlight", ...)
+figure_highlight <- function(x, n = NULL, ...) .bb_plot_kind(x, "highlight", n = n, ...)
 
 #' @rdname figure_lines
 #' @export
-figure_panels <- function(x, ...) .bb_plot_kind(x, "panels", ...)
+figure_panels <- function(x, n = NULL, ...) .bb_plot_kind(x, "panels", n = n, ...)
 
 #' @rdname figure_lines
 #' @export
-figure_bubble <- function(x, ...) .bb_plot_kind(x, "bubble", ...)
+figure_bubble <- function(x, n = NULL, ...) .bb_plot_kind(x, "bubble", n = n, ...)
 
 #' @rdname figure_lines
 #' @export
-figure_index <- function(x, ...) .bb_plot_kind(x, "index", ...)
+figure_index <- function(x, n = NULL, ...) .bb_plot_kind(x, "index", n = n, ...)
 
 #' @rdname figure_lines
 #' @export
-figure_distribution <- function(x, ...) .bb_plot_kind(x, "distribution", ...)
+figure_distribution <- function(x, n = NULL, ...) .bb_plot_kind(x, "distribution", n = n, ...)
 
 #' @rdname figure_lines
 #' @export
-figure_citations <- function(x, ...) .bb_plot_kind(x, "citations", ...)
+figure_citations <- function(x, n = NULL, ...) .bb_plot_kind(x, "citations", n = n, ...)
 
 #' @rdname figure_lines
 #' @export
-figure_matrix <- function(x, ...) .bb_plot_kind(x, "matrix", ...)
+figure_matrix <- function(x, n = NULL, ...) .bb_plot_kind(x, "matrix", n = n, ...)
 
 #' @rdname figure_lines
 #' @export
-figure_heatmap <- function(x, ...) .bb_plot_kind(x, "heatmap", ...)
+figure_heatmap <- function(x, n = NULL, ...) .bb_plot_kind(x, "heatmap", n = n, ...)
 
 #' @rdname figure_lines
 #' @export
-figure_stacked <- function(x, ...) .bb_plot_kind(x, "stacked", ...)
+figure_stacked <- function(x, n = NULL, ...) .bb_plot_kind(x, "stacked", n = n, ...)
 
 #' @rdname figure_lines
 #' @export
-figure_contrast <- function(x, ...) .bb_plot_kind(x, "contrast", ...)
+figure_contrast <- function(x, n = NULL, ...) .bb_plot_kind(x, "contrast", n = n, ...)
 
 #' @rdname figure_lines
 #' @export
-figure_rose <- function(x, ...) .bb_plot_kind(x, "rose", ...)
+figure_rose <- function(x, n = NULL, ...) .bb_plot_kind(x, "rose", n = n, ...)
 
 # ---- subjects ----------------------------------------------------------------------------------
 
@@ -489,14 +494,25 @@ figure_rose <- function(x, ...) .bb_plot_kind(x, "rose", ...)
   run <- \(name) get(paste0(entry$prefix, "_", name), envir = environment(.subject), mode = "function")
   # One analysis asked for by name is the call of its own function, with its own arguments.
   if (length(chosen) == 1L && !(analysis[1L] %in% c("core", "all"))) return(run(chosen)(data, ..., plot = plot))
-  if (...length() > 0L) .bad_input("further arguments belong to one analysis: name it in `analysis`")
+  # `n` is the one argument the analyses share: it goes to each analysis that takes it, and the others run as
+  # they are. Any other argument belongs to one analysis.
+  given <- list(...)
+  if (length(given) > 0L && !identical(names(given), "n")) {
+    .bad_input("further arguments belong to one analysis: name it in `analysis`; `n` alone goes to every analysis that takes it")
+  }
+  with_n <- length(given) == 1L
+  if (with_n) given$n <- .bb_n(given$n)
+  takes_n <- \(name) {
+    with_n && "n" %in% names(formals(run(name))) && !(paste0(entry$prefix, "_", name) %in% .subject_n_apart)
+  }
   # An analysis the data cannot support is left out and named with its reason; any other error stops.
   # One that needs an argument of its own cannot be run here: it is named with the argument it needs.
   made <- lapply(chosen, \(name) {
     if (name %in% names(entry$needs)) {
       return(simpleCondition(sprintf("needs `%s`: call %s_%s()", entry$needs[[name]], entry$prefix, name)))
     }
-    tryCatch(run(name)(data), scientometrics_bad_input = \(refusal) refusal)
+    tryCatch(if (takes_n(name)) run(name)(data, n = given$n) else run(name)(data),
+             scientometrics_bad_input = \(refusal) refusal)
   })
   names(made) <- chosen
   refused <- vapply(made, inherits, logical(1), what = "condition")
@@ -508,6 +524,10 @@ figure_rose <- function(x, ...) .bb_plot_kind(x, "rose", ...)
   if (!isFALSE(plot)) lapply(unclass(results)[vapply(unclass(results), .has_figure, logical(1))], .drawn, plot = plot)
   results
 }
+
+# The analyses whose `n` is part of the definition of an indicator (the works compared from year to year, the
+# peaks marked), not the number of entries returned: the `n` of a subject does not reach them.
+.subject_n_apart <- c("reference_turnover", "reference_periods")
 
 .has_figure <- function(result) {
   inherits(result, "scientometrics_result") &&
@@ -591,7 +611,10 @@ figure_rose <- function(x, ...) .bb_plot_kind(x, "rose", ...)
     "#' @param plot Whether to draw as well: `FALSE` (the default), `TRUE` for",
     "#'   the default figure of each analysis that has one, or the kind of a",
     "#'   figure (such as `\"bands\"`) when one analysis is named.",
-    "#' @param ... With one analysis named: the arguments of its function.", "#'",
+    "#' @param ... With one analysis named: the arguments of its function. With",
+    "#'   several: `n` alone, which goes to each analysis that takes it (how many",
+    "#'   entries it returns or follows: a whole number of 1 or more, or `Inf` or",
+    "#'   `\"all\"`); the other analyses run as they are.", "#'",
     "#' @return With one analysis named: the result of its function. Otherwise a",
     "#'   `scientometrics_bundle`, a list of results named by their analysis.",
     "#'   Printing it lists the analyses and their rows.",
@@ -599,8 +622,8 @@ figure_rose <- function(x, ...) .bb_plot_kind(x, "rose", ...)
     "#'   `table`, another of its tables. An analysis the data cannot support is",
     "#'   left out, and printing the bundle names it with the reason.", "#'",
     "#'   Raises `scientometrics_bad_input` when `analysis` names no analysis of",
-    "#'   the subject, when further arguments are given without one analysis",
-    "#'   named, or when no analysis could be run.", "#'",
+    "#'   the subject, when an argument other than `n` is given without one",
+    "#'   analysis named, or when no analysis could be run.", "#'",
     "#' @examples",
     "#' siemens <- \"SIEMENS G, 2013, AM BEHAV SCI, V57, P1380\"",
     "#' ferguson <- \"FERGUSON R, 2012, INT J TECHNOL ENHAN, V4, P304\"",
@@ -859,7 +882,7 @@ NULL
 .bundle_get <- function(x, analysis, measure, table) {
   held <- unclass(x)
   attributes(held) <- list(names = names(x))
-  main <- \(one) if (inherits(one, "scientometrics_result")) get_results(one)[[1L]] else .bb_as_table(one)
+  main <- \(one) if (inherits(one, "scientometrics_result")) .bb_tables(one)[[1L]] else .bb_as_table(one)
   if (is.null(analysis)) {
     if (!(is.null(measure) && is.null(table))) .bad_input("`measure` and `table` choose within one analysis: name it in `analysis`")
     return(lapply(held, main))
@@ -873,7 +896,7 @@ NULL
     if (!(is.null(measure) && is.null(table))) .bad_input(sprintf("the analysis \"%s\" is one table", analysis))
     return(.bb_as_table(one))
   }
-  get_results(one, analysis = table %||% names(get_results(one))[1L], measure = measure)
+  get_results(one, analysis = table %||% names(.bb_tables(one))[1L], measure = measure)
 }
 
 # ---- fun(): what can be done with a result (a helper for the time being) ------------------------
@@ -884,7 +907,7 @@ NULL
     given <- c(...)
     sprintf("get_results(%s)", paste(c(name, sprintf("%s = \"%s\"", names(given), given)), collapse = ", "))
   }
-  tables <- get_results(x)
+  tables <- .bb_tables(x)
   held <- names(tables)
   chosen <- \(table) if (is.null(within)) c(analysis = table) else c(analysis = within, table = table)
   first <- if (is.null(within)) taken() else taken(analysis = within)

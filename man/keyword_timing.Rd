@@ -12,6 +12,7 @@
 \usage{
 keyword_timing(
   data,
+  n = 20,
   min_freq = 2,
   n_per_year = 5,
   median_years = NULL,
@@ -25,6 +26,7 @@ keyword_timing(
 
 author_timing(
   data,
+  n = 20,
   min_freq = 2,
   n_per_year = 5,
   median_years = NULL,
@@ -37,6 +39,7 @@ author_timing(
 
 source_timing(
   data,
+  n = 20,
   min_freq = 2,
   n_per_year = 5,
   median_years = NULL,
@@ -49,6 +52,7 @@ source_timing(
 
 country_timing(
   data,
+  n = 20,
   min_freq = 2,
   n_per_year = 5,
   median_years = NULL,
@@ -61,6 +65,7 @@ country_timing(
 
 institution_timing(
   data,
+  n = 20,
   min_freq = 2,
   n_per_year = 5,
   median_years = NULL,
@@ -73,6 +78,7 @@ institution_timing(
 
 type_timing(
   data,
+  n = 20,
   min_freq = 2,
   n_per_year = 5,
   median_years = NULL,
@@ -88,6 +94,12 @@ type_timing(
 columns of \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
 a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
 one paper share a cell, separated by \code{sep}.}
+
+\item{n}{How many terms to return: a whole number of 1 or more, or \code{Inf} or
+\code{"all"} for every one. Default 20. Of the terms that pass \code{min_freq},
+\code{n_per_year} and \code{median_years}, the \code{n} with most appearances are kept
+(ties by the name), in the order of the table, by median year; the table
+\code{terms} marks the others \code{beyond_n}.}
 
 \item{min_freq}{The fewest appearances a term is shown with: one whole
 number, 1 or more. Default 2, as bibliometrix (\code{min.freq}).}

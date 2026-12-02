@@ -20,9 +20,9 @@ columns of \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}
 a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
 one paper share a cell, separated by \code{sep}.}
 
-\item{n}{How many authors to follow, those with most papers first: one
-whole number, 1 or more, or \code{Inf} for every author. Default 10, as in
-bibliometrix.}
+\item{n}{How many authors to follow over the years, those with most papers
+first: a whole number of 1 or more, or \code{Inf} or \code{"all"} for every one.
+Default 10, the rows a figure of authors by year still reads well with.}
 
 \item{current_year}{The year to which citations per year are counted: one
 whole number. Default: the year of today's date, as in bibliometrix, so

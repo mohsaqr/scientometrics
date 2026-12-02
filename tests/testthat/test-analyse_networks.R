@@ -78,13 +78,13 @@ test_that("the network is a cograph network with its tables as data frames", {
 
 test_that("the network holds the entries asked for: 50 by default, all with Inf or \"all\"", {
   papers <- team_papers()
-  expect_equal(formals(networks)$top_n, 50)
-  expect_equal(nrow(get_results(hush(networks(papers, top_n = Inf)), "edges")), 6)
-  expect_equal(nrow(get_results(hush(networks(papers, top_n = "all")), "edges")), 6)
-  expect_equal(get_results(hush(networks(papers, top_n = 3)), "edges"),
+  expect_equal(formals(networks)$n, 50)
+  expect_equal(nrow(get_results(hush(networks(papers, n = Inf)), "edges")), 6)
+  expect_equal(nrow(get_results(hush(networks(papers, n = "all")), "edges")), 6)
+  expect_equal(get_results(hush(networks(papers, n = 3)), "edges"),
                as.data.frame(bibnets::author_network(.bb_check(papers), authors = "AU", top_n = 3)), ignore_attr = TRUE)
-  expect_error(networks(papers, top_n = NULL), class = "scientometrics_bad_input")
-  expect_error(networks(papers, top_n = "many"), class = "scientometrics_bad_input")
+  expect_error(networks(papers, n = NULL), class = "scientometrics_bad_input")
+  expect_error(networks(papers, n = "many"), class = "scientometrics_bad_input")
 })
 
 test_that("the other kinds of link are those of bibnets", {
@@ -270,7 +270,7 @@ test_that("several kinds of node give a multipartite network, with the links cou
   key <- \(table) sort(paste(table$from, table$to, table$weight))
   expect_identical(key(get_results(reversed, "edges")), key(edges))
   # Two kinds are a bipartite network; top_n keeps the entries on most papers of each layer.
-  two <- hush(networks(papers, network = c("countries", "keywords"), top_n = c(2, 1)))
+  two <- hush(networks(papers, network = c("countries", "keywords"), n = c(2, 1)))
   expect_output(print(two), "(bipartite)", fixed = TRUE)
   kept <- get_results(two, "nodes")
   expect_setequal(tolower(kept$node[kept$layer == "countries"]), c("finland", "spain"))
@@ -280,7 +280,7 @@ test_that("several kinds of node give a multipartite network, with the links cou
   bad <- "scientometrics_bad_input"
   expect_error(networks(papers, network = c("countries", "nothing")), class = bad)
   expect_error(networks(papers, network = c("countries", "countries")), class = bad)
-  expect_error(networks(papers, network = c("countries", "keywords"), top_n = 0), class = bad)
+  expect_error(networks(papers, network = c("countries", "keywords"), n = 0), class = bad)
 })
 
 test_that("figure_alluvial() draws a multipartite network with blocks as tall as their papers in the figure", {

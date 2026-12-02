@@ -29,9 +29,9 @@ one paper share a cell, separated by \code{sep}.}
 \item{by}{What the ratios are given for: \code{"papers"} (default),
 \code{"authors"}, \code{"sources"} or \code{"countries"}.}
 
-\item{n}{How many rows are returned, in the order of \code{order_by} (for
-papers, highest ratio first): one whole number, 1 or more. Default 20;
-\code{Inf} for all.}
+\item{n}{How many rows to return, in the order of \code{order_by} (for papers,
+the highest ratio first): a whole number of 1 or more, or \code{Inf} or \code{"all"}
+for every one. Default 20.}
 
 \item{min_papers}{The fewest papers an author, source or country is shown
 with: one whole number, 1 or more. Default 1: all. Not used for
@@ -105,7 +105,7 @@ sharing a paper is the right one, which is why they stand beside each
 other.
 }
 
-\code{plot(x)} draws the first 30 rows: the totals, or with
+\code{plot(x)} draws the rows of the result: the totals, or with
 \code{order_by = "mean"} the means against a dashed line at 1, the mean of
 the year.
 

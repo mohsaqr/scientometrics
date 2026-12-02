@@ -19,8 +19,8 @@ citation_ranking(
 is used when present. Tidy data with an \code{id} column and no \code{label} gets a
 label made of the first author, the year and the journal.}
 
-\item{n}{How many papers, the most cited first: a whole number, 1 or more.
-Default 20; \code{Inf} for all.}
+\item{n}{How many papers to return, the most cited first: a whole number of
+1 or more, or \code{Inf} or \code{"all"} for every one. Default 20.}
 
 \item{current_year}{The year citations per year are counted to: a whole
 number. Default: this year, as bibliometrix does. Set it to make a result

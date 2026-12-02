@@ -11,8 +11,8 @@ country_collaboration(data, n = 20, span = NULL, every = NULL, plot = FALSE)
 \code{corresponding_country} (\code{AU1_CO}) and \code{country} (\code{AU_CO}), which
 \code{\link[=country_extract]{country_extract()}} adds; \code{cited_by_count} (\code{TC}) is used when present.}
 
-\item{n}{How many countries, most papers first: a whole number, 1 or more.
-Default 20; \code{Inf} for all.}
+\item{n}{How many countries to return, most papers first: a whole number of
+1 or more, or \code{Inf} or \code{"all"} for every one. Default 20.}
 
 \item{span}{The years to describe: the first and the last, such as
 \code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in

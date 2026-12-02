@@ -12,8 +12,9 @@ figure_map(
   similarity = "none",
   threshold = 0,
   min_occur = 1L,
-  top_n = 20,
-  span = NULL
+  n = 20,
+  span = NULL,
+  ...
 )
 }
 \arguments{
@@ -39,15 +40,20 @@ bibnets: \code{"none"} (default), \code{"association"}, \code{"cosine"}, \code{"
 
 \item{min_occur}{The fewest papers an entry is kept with. Default 1.}
 
-\item{top_n}{With \code{links = TRUE}, keep the \code{top_n} countries with most
-papers and the links among them, as in bibnets. Default 20, so that the
-lines can be told apart; \code{NULL} draws every link.}
+\item{n}{With \code{links = TRUE}, keep the \code{n} countries with most papers and
+the links among them (the \code{top_n} of bibnets): a whole number of 1 or more;
+\code{NULL}, \code{Inf} or \code{"all"} keeps every entry. Default 20, so that the lines
+can be told apart.}
 
 \item{span}{The years to describe: the first and the last, such as
 \code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
 \code{c(2000, NA)}. Papers outside it, and papers without a year, are left
 out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
+
+\item{...}{An argument under its earlier name, taken for this version with a
+warning of class \code{scientometrics_renamed}: \code{top_n} for \code{n}. Any other
+argument is refused.}
 }
 \value{
 A \code{ggplot}: one polygon layer of the countries (the shading in the
@@ -74,7 +80,7 @@ A country is shaded by the papers of its corresponding authors, as
 those papers, in percent (\code{measure = "percent"}). Names that are one
 region of the map (England and Scotland) add up. The links are the
 country network of bibnets, \code{network_of(data, "countries", ...)}, built
-with the \code{counting}, \code{similarity}, \code{threshold}, \code{min_occur} and \code{top_n}
+with the \code{counting}, \code{similarity}, \code{threshold}, \code{min_occur} and \code{n}
 given here, and drawn as they come back: each link is a line between the
 middles of the two countries, as wide as its \code{weight}. A message states the
 arguments used and the links drawn.

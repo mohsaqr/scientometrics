@@ -301,13 +301,13 @@
 #' @details
 #' **The network.** [bibnets::keyword_network()] builds it, with bibnets'
 #' own arguments under their own names: `counting`, `similarity`,
-#' `threshold`, `min_occur` and `top_n`. bibliometrix takes the `n` = 250
-#' most frequent terms (`top_n = 250` here) and puts each co-occurrence
+#' `threshold`, `min_occur` and `top_n`, which is `n` here. bibliometrix takes the
+#' 250 most frequent terms (`n = 250` here) and puts each co-occurrence
 #' `c_ij` in proportion to the papers of the two terms, `c_ij / (c_i c_j)`:
 #' that is bibnets' `similarity = "association"` with `counting = "full"`,
 #' the defaults here, which give the same weights to the last digit. bibnets'
 #' `"equivalence"`, `c_ij^2 / (c_i c_j)`, is bibliometrix's `"equivalence"`.
-#' bibnets ranks the terms for `top_n` by their papers; bibliometrix by
+#' bibnets ranks the terms for `n` by their papers; bibliometrix by
 #' their appearances, so a term written twice in one paper counts twice
 #' there: near the 250th term the two may keep different terms.
 #'
@@ -382,12 +382,15 @@
 #'   the names. Default 5, per thousand papers (see `per_thousand`).
 #' @param per_thousand Read `min_freq` per thousand papers, with a floor of 2,
 #'   as bibliometrix does? Default `TRUE`. `FALSE` reads it as papers.
-#' @param top_n,counting,similarity,threshold,min_occur The network, as in
-#'   [bibnets::keyword_network()]: the `top_n` terms with most papers
+#' @param n,counting,similarity,threshold,min_occur The network, as in
+#'   [bibnets::keyword_network()]: the `n` terms with most papers (its `top_n`)
 #'   (default 250, bibliometrix's `n`), how a paper counts (default
 #'   `"full"`), the proportion a link is put in (default `"association"`;
 #'   `"none"` keeps the counts), the smallest weight kept (default 0) and the
 #'   fewest papers a term is read with (default 1).
+#' @param ... An argument under its earlier name, taken for this version with a
+#'   warning of class `scientometrics_renamed`: `top_n` for `n`. Any other
+#'   argument is refused.
 #' @param cluster The algorithm of igraph: `"louvain"` (default),
 #'   `"leiden"`, `"walktrap"`, `"fast_greedy"`, `"leading_eigen"`,
 #'   `"infomap"`, `"spinglass"`, `"edge_betweenness"`, `"optimal"` or
@@ -504,12 +507,15 @@
 #'   network, [keyword_clean()] to merge spellings first.
 #' @export
 theme_map <- function(data, plus = FALSE, column = NULL, min_freq = 5,
-                         per_thousand = TRUE, top_n = 250, counting = "full", similarity = "association",
+                         per_thousand = TRUE, n = 250, counting = "full", similarity = "association",
                          threshold = 0, min_occur = 1L, cluster = c("louvain", "leiden", "walktrap", "fast_greedy", "leading_eigen", "infomap",
                                      "spinglass", "edge_betweenness", "optimal", "none"), cluster_on = c("count", "weight"),
                          resolution = NULL, runs = 10, seed = 1234, label_weight = 0.5, n_labels = 1,
                          assign_threshold = 0.5, synonyms = NULL, size = 0.5, repel = TRUE, sep = ";", span = NULL,
-                         remove = NULL) {
+                         remove = NULL, ...) {
+  earlier <- .earlier_arguments(list(...), c(top_n = "n"), if (!missing(n)) "n")$now
+  if ("n" %in% names(earlier)) n <- earlier$n
+  top_n <- .bb_n_network(n)
   what <- .bb_plus_field(plus)
   cluster <- match.arg(cluster)
   cluster_on <- match.arg(cluster_on)
@@ -764,14 +770,17 @@ theme_map <- function(data, plus = FALSE, column = NULL, min_freq = 5,
 #'   keywords year by year.
 #' @export
 theme_evolution <- function(data, years, plus = FALSE, column = NULL, min_freq = 2,
-                               per_thousand = TRUE, top_n = 250, counting = "full", similarity = "association",
+                               per_thousand = TRUE, n = 250, counting = "full", similarity = "association",
                                threshold = 0, min_occur = 1L, cluster = c("louvain", "leiden", "walktrap", "fast_greedy", "leading_eigen", "infomap",
                                      "spinglass", "edge_betweenness", "optimal", "none"),
                                cluster_on = c("count", "weight"), resolution = NULL, runs = 10, seed = 1234,
                                label_weight = 0.5, n_labels = 1, assign_threshold = 0.5, lineage_weight = 0.5,
                                flow = c("lineage_strength", "inc_weighted", "inclusion", "stability", "pagerank_index"),
                                min_flow = 0, synonyms = NULL, size = 0.5, repel = TRUE, sep = ";", span = NULL,
-                               remove = NULL) {
+                               remove = NULL, ...) {
+  earlier <- .earlier_arguments(list(...), c(top_n = "n"), if (!missing(n)) "n")$now
+  if ("n" %in% names(earlier)) n <- earlier$n
+  top_n <- .bb_n_network(n)
   what <- .bb_plus_field(plus)
   cluster <- match.arg(cluster)
   cluster_on <- match.arg(cluster_on)

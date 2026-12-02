@@ -41,7 +41,13 @@ Every function starts with its subject, except `get_results()`, which takes the 
 - **Figures**: `plot = TRUE` draws the default figure of an analysis; the
   `figure_` functions (`figure_bar()`, `figure_bands()`, `figure_lines()` and
   more) choose another. Printing a result names the figures that apply.
-- **Tables**: `get_results(x)`.
+- **Tables**: `get_results(x)` is the data frame of a result with one table,
+  and a named list of data frames when it has several.
+- **`n`** says how many entries a ranking returns, 20 by default; `n = Inf`
+  or `n = "all"` gives every one. What is asked for is what the result
+  holds, what printing shows and what every figure draws:
+  `source_hindex(la, n = 100)` prints 100 rows and `figure_bar()` of it
+  draws 100 bars. A subject passes it on: `authors(la, n = 100)`.
 
 ```r
 la <- data_read("scopus.csv")

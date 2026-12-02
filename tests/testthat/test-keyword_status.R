@@ -133,7 +133,7 @@ test_that("the survival of the keywords: by hand", {
 # ---- the verb -------------------------------------------------------------------------
 
 test_that("vocabulary_trends() gives the field by year, the keywords one by one and their survival", {
-  status <- quiet(vocabulary_trends(status_papers(), n = 8, top = 3))
+  status <- quiet(vocabulary_trends(status_papers(), n = 8, leading = 3))
   expect_s3_class(status, "scientometrics_result")
   expect_named(status, c("status", "years", "shares", "keywords", "survival"))
   field <- get_results(status, "status")
@@ -256,7 +256,7 @@ test_that("vocabulary_trends() on eight papers: the values counted by hand", {
     year = c(2018, 2018, 2019, 2019, 2020, 2020, 2021, 2021),
     keywords = c("a; b", "a; c", "a; b", "b; d", "a; d", "d; e", "a; d; e", NA)
   )
-  found <- quiet(vocabulary_trends(papers, n = 5, top = 2))
+  found <- quiet(vocabulary_trends(papers, n = 5, leading = 2))
   years <- get_results(found, "years")
   of <- \(name) subset(years, indicator == name)$value
   expect_equal(of("keywords"), c(3, 3, 3, 3))
@@ -300,7 +300,7 @@ test_that("vocabulary_trends() on eight papers: the values counted by hand", {
 
 test_that("vocabulary_trends() refuses a bad `top`, `survival_years`, `sample_papers` or `sep` by class", {
   papers <- status_papers()
-  expect_error(vocabulary_trends(papers, top = 0), class = "scientometrics_bad_input")
+  expect_error(vocabulary_trends(papers, leading = 0), class = "scientometrics_bad_input")
   expect_error(vocabulary_trends(papers, survival_years = 0), class = "scientometrics_bad_input")
   expect_error(vocabulary_trends(papers, sample_papers = 0), class = "scientometrics_bad_input")
   expect_error(vocabulary_trends(papers, min_papers = 0), class = "scientometrics_bad_input")

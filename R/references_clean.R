@@ -485,8 +485,9 @@
 #' papers over the papers that have references, times 100.
 #'
 #' @inheritParams reference_clean
-#' @param n The number of rows to return, the most cited first: a whole
-#'   number of at least 1. Default `NULL`: all of them.
+#' @param n How many references to return, the most cited first: a whole number
+#'   of 1 or more, or `Inf` or `"all"` for every one. Default 20 (until 0.2.2
+#'   every reference was returned).
 #'
 #' @return A `scientometrics_result` holding one table,
 #'   `get_results(x, "frequencies")`, with one row per distinct spelling of a
@@ -518,19 +519,19 @@
 #' reference_list(papers, n = 1)
 #' @seealso [reference_clean()] to give each work one form; [citation_ranking()].
 #' @export
-reference_list <- function(data, n = NULL, sep = ";") {
+reference_list <- function(data, n = 20, sep = ";") {
   papers <- .rf_check(data, 1, 1, sep)
-  if (!is.null(n)) .bb_whole(n, "n")
+  n <- .bb_n(n %||% Inf)
   parsed <- .rf_distinct(papers, sep)$parsed
   citing <- sum(!is.na(papers$references) & nzchar(papers$references))
   parsed <- parsed[order(-parsed$papers, parsed$reference), ]
   table <- data.frame(rank = rank(-parsed$papers, ties.method = "min"), name = parsed$reference,
                       first_author = parsed$first_author, year = parsed$year, page = parsed$page, doi = parsed$doi,
                       papers = parsed$papers, percent_papers = 100 * parsed$papers / citing, stringsAsFactors = FALSE)
-  shown <- if (is.null(n)) table else utils::head(table, n)
+  shown <- .bb_head(table, n)
   .bb_result(shown, "top", "references",
              sprintf("Cited references: %s of %s, cited by %s papers", format(nrow(shown), big.mark = ","),
-                     format(nrow(table), big.mark = ","), format(citing, big.mark = ",")))
+                     format(nrow(table), big.mark = ","), format(citing, big.mark = ",")), ranking = TRUE)
 }
 
 .rf_read_sheet <- function(path) {

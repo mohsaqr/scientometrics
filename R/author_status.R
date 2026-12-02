@@ -435,7 +435,7 @@
 #' Valderrama-Zurian et al., 2017); the exponent of Lotka's law by maximum
 #' likelihood, with its Wald interval (Clauset, Shalizi & Newman, 2009); the
 #' Gini coefficient of the papers per author (Allison, 1978; Nielsen &
-#' Andersen, 2021); the share of the authorships held by the `top` percent
+#' Andersen, 2021); the share of the authorships held by the `share`
 #' most productive authors (Kwiek, 2016, 2018); and the share held by as
 #' many of the most productive authors as the square root of all, which
 #' Price's law puts at one half (Price, 1963; Nicholls, 1988). Authorships
@@ -519,8 +519,9 @@
 #'   data frame, one row per paper, with authors (`AU`) and a year (`PY`).
 #'   Countries (`AU_CO`) add the geography, and a `gender` column the shares
 #'   of women.
-#' @param n The number of authors described one by one, the most productive
-#'   in the years tested, a whole number. Default 20.
+#' @param n How many authors are described one by one in the table `authors`,
+#'   the most productive first: a whole number of 1 or more, or `Inf` or `"all"`
+#'   for every one. Default 20.
 #' @param span The years reported and tested: the first and the last, such
 #'   as `c(2011, 2025)`, both included; `NA` leaves an end open. Default
 #'   `NULL`: every year with a paper. Every dated paper is still read: the
@@ -534,14 +535,17 @@
 #'   paper makes an author known before or active later, for the four
 #'   classes of flows, a whole number. Default 3. `NULL`: all earlier and all
 #'   later years.
-#' @param top The percent of most productive authors whose share of the
-#'   authorships is followed, above 0 and below 100. Default 10. It matters
-#'   to a detailed indicator only.
+#' @param share The proportion of the most productive authors whose share of
+#'   the authorships is followed, above 0 and below 1. Default 0.1, the most
+#'   productive tenth. It matters to a detailed indicator only.
 #' @param buffer The number of last years of the data in which a paper
 #'   makes an author still publishing, in the cohorts, a whole number, 0 or
 #'   more. Default 3.
 #' @param detailed `FALSE` (default) gives the twelve core indicators;
 #'   `TRUE` gives the detailed ones as well.
+#' @param ... An argument under its earlier name, taken for this version with a
+#'   warning of class `scientometrics_renamed`: `top`, a percentage (10), for
+#'   `share`, a proportion (0.1). Any other argument is refused.
 #'
 #' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
 #'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
@@ -730,19 +734,29 @@
 #' added
 #' @export
 authorship_trends <- function(data, n = 20, span = NULL, conf_level = 0.95, adjust = "none", period = 5, window = 3,
-                          top = 10, buffer = 3, min_papers = 1, detailed = FALSE, sep = ";") {
+                          share = 0.1, buffer = 3, min_papers = 1, detailed = FALSE, sep = ";", ...) {
+  # The earlier `top` was a percentage (10); `share` is a proportion (0.1), as everywhere in the package.
+  earlier <- .earlier_arguments(list(...), c(top = "share"), if (!missing(share)) "share")$now
+  if (!is.null(earlier$share)) {
+    if (!(is.numeric(earlier$share) && length(earlier$share) == 1L && !is.na(earlier$share))) {
+      .bad_input("`share` must be one proportion above 0 and below 1, such as 0.1")
+    }
+    share <- earlier$share / 100
+  }
   data <- .bb_check(data)
   .bb_needs(data, c("AU", "PY"))
   .rf_check_span(span)
   .bb_one_string(sep, "sep")
-  .bb_whole(n, "n")
+  n <- .bb_n(n)
   .bb_whole(period, "period")
   if (!is.null(window)) .bb_whole(window, "window")
   .bb_whole(buffer, "buffer", least = 0)
   .bb_whole(min_papers, "min_papers")
-  if (!is.numeric(top) || length(top) != 1L || is.na(top) || top <= 0 || top >= 100) {
-    .bad_input("`top` must be one percentage above 0 and below 100, such as 10")
+  if (!is.numeric(share) || length(share) != 1L || is.na(share) || share <= 0 || share >= 1) {
+    .bad_input("`share` must be one proportion above 0 and below 1, such as 0.1")
   }
+  # The indicator is defined on a percentage of the authors.
+  top <- 100 * share
   if (!(isTRUE(detailed) || isFALSE(detailed))) .bad_input("`detailed` must be TRUE or FALSE")
   .ft_check_test(conf_level, adjust)
   year <- .bb_years(data$PY)

@@ -60,7 +60,7 @@ test_that("reference_turnover() classes the cited works of each year", {
   expect_equal(moving$jaccard, c(NA, 0.5, 1, 0))
   known <- subset(moving, !is.na(newcomers))
   expect_equal(known$newcomers + known$transients + known$terminators + known$continuants, known$works)
-  expect_error(reference_turnover(cited_papers(), top = 1), class = "scientometrics_bad_input")
+  expect_error(reference_turnover(cited_papers(), n = 1), class = "scientometrics_bad_input")
 })
 
 test_that("reference_survival() follows each cohort of cited works", {
@@ -127,7 +127,7 @@ test_that("reference_trajectories() counts each top work by year and types the w
 })
 
 test_that("reference_concentration() gives the inequality of citations to works by year", {
-  spread <- quiet_refs(reference_concentration(cited_papers(), top = 0.5))$concentration
+  spread <- quiet_refs(reference_concentration(cited_papers(), share = 0.5))$concentration
   expect_equal(spread$year, 2010:2013)
   expect_equal(spread$works, c(1, 2, 2, 1))
   # Every work of a year is cited by one paper: no inequality.
@@ -248,7 +248,7 @@ test_that("multi-RPYS ranks the deviations of each period and finds the sticky y
   years <- rep(1990:2009, each = 2)
   papers <- data.frame(PY = years, CR = paste(old, sprintf("Lee A., T%d, J, 1, pp. 1-9, (%d)", seq_along(years), years - 5),
                                               sep = "; "))
-  result <- quiet_refs(reference_periods(papers, width = 5, top = 1))
+  result <- quiet_refs(reference_periods(papers, width = 5, n = 1))
   periods <- result$periods
   expect_named(periods, c("period", "cited_year", "references", "median", "deviation", "rank", "peak"))
   expect_equal(unique(periods$period), c("1990-1994", "1995-1999", "2000-2004", "2005-2009"))
@@ -379,10 +379,10 @@ test_that("the reference verbs refuse bad input by class and name the user's col
   lapply(list(list(recent = -1), list(old = 0), list(window = NA), list(window = 0), list(recent = 1.5)),
          \(arguments) expect_error(quiet_refs(do.call(reference_age, c(list(papers), arguments))),
                                    class = "scientometrics_bad_input"))
-  lapply(list(list(top = 1), list(top = Inf), list(window = 0), list(window = -2)),
+  lapply(list(list(n = 1), list(n = 2.5), list(window = 0), list(window = -2)),
          \(arguments) expect_error(quiet_refs(do.call(reference_turnover, c(list(papers), arguments))),
                                    class = "scientometrics_bad_input"))
-  lapply(list(list(top = 0), list(top = 1.5), list(top = NA_real_), list(top = "a")),
+  lapply(list(list(share = 0), list(share = 1.5), list(share = NA_real_), list(share = "a")),
          \(arguments) expect_error(quiet_refs(do.call(reference_concentration, c(list(papers), arguments))),
                                    class = "scientometrics_bad_input"))
   expect_error(reference_age(list(a = 1)), class = "scientometrics_bad_input")
@@ -516,12 +516,12 @@ test_that("reference_turnover() compares adjacent years only, and its rank corre
   second <- c(1, 2, 3, 5, 4)
   cites <- c(lapply(seq_len(5), \(p) which(first >= p)), lapply(seq_len(5), \(p) which(second >= p)))
   ranked <- built_corpus(rep(c(2010, 2011), each = 5), cites, rep(2000, 5))
-  rho <- quiet_refs(reference_turnover(ranked, top = 5))$turnover$top_rank_correlation
+  rho <- quiet_refs(reference_turnover(ranked, n = 5))$turnover$top_rank_correlation
   expect_equal(rho[1], cor(first, second, method = "spearman"))
   expect_equal(rho[1], -0.9)
   expect_true(is.na(rho[2]))
   # With top = 3 only the three most cited of 2010 enter: counts 5, 4, 3 against 1, 2, 3.
-  expect_equal(quiet_refs(reference_turnover(ranked, top = 3))$turnover$top_rank_correlation[1], -1)
+  expect_equal(quiet_refs(reference_turnover(ranked, n = 3))$turnover$top_rank_correlation[1], -1)
 })
 
 test_that("reference_concentration() agrees with the textbook Gini, HHI and shares, and is scale-free", {
@@ -530,7 +530,7 @@ test_that("reference_concentration() agrees with the textbook Gini, HHI and shar
   # Each paper of 2010 cites one work; work k is cited by counts[k] papers.
   cites <- as.list(rep(seq_along(counts), counts))
   papers <- built_corpus(rep(2010, length(cites)), cites, rep(2000, length(counts)))
-  measured <- quiet_refs(reference_concentration(papers, top = c(0.05, 0.1, 0.5)))$concentration
+  measured <- quiet_refs(reference_concentration(papers, share = c(0.05, 0.1, 0.5)))$concentration
   n <- length(counts)
   gini <- sum(abs(outer(counts, counts, "-"))) / (2 * n^2 * mean(counts))
   shares <- counts / sum(counts)
@@ -544,11 +544,11 @@ test_that("reference_concentration() agrees with the textbook Gini, HHI and shar
   expect_equal(measured$top_50_percent_share, 100 * sum(descending[seq_len(ceiling(0.5 * n))]) / sum(counts))
   expect_equal(measured$entries_for_half, which(cumsum(descending) >= sum(counts) / 2)[1])
   # Every paper twice (each citation doubled) leaves every share unchanged; the order of the papers too.
-  doubled <- quiet_refs(reference_concentration(rbind(papers, papers), top = c(0.05, 0.1, 0.5)))$concentration
+  doubled <- quiet_refs(reference_concentration(rbind(papers, papers), share = c(0.05, 0.1, 0.5)))$concentration
   expect_equal(doubled[c("gini", "hhi", "top_5_percent_share", "entries_for_half")],
                measured[c("gini", "hhi", "top_5_percent_share", "entries_for_half")])
-  expect_equal(quiet_refs(reference_concentration(papers[sample(nrow(papers)), ], top = c(0.05, 0.1, 0.5))),
-               quiet_refs(reference_concentration(papers, top = c(0.05, 0.1, 0.5))))
+  expect_equal(quiet_refs(reference_concentration(papers[sample(nrow(papers)), ], share = c(0.05, 0.1, 0.5))),
+               quiet_refs(reference_concentration(papers, share = c(0.05, 0.1, 0.5))))
   # Bounds: Gini at most (n - 1) / n; the shares rise with `top` and stay within 0-100.
   expect_lte(measured$gini, (n - 1) / n)
   expect_true(measured$top_5_percent_share <= measured$top_10_percent_share &&
@@ -564,7 +564,7 @@ test_that("reference_concentration() names one column per share, as its percent"
   measured <- quiet_refs(reference_concentration(cited_papers()))$concentration
   expect_named(measured, c("year", "works", "citations", "gini", "hhi", "effective_entries", "top_0.1_percent_share",
                            "top_1_percent_share", "top_10_percent_share", "entries_for_half", "percent_entries_for_half"))
-  twice <- quiet_refs(reference_concentration(cited_papers(), top = c(0.5, 0.1, 0.5)))$concentration
+  twice <- quiet_refs(reference_concentration(cited_papers(), share = c(0.5, 0.1, 0.5)))$concentration
   expect_named(twice, c("year", "works", "citations", "gini", "hhi", "effective_entries", "top_10_percent_share",
                         "top_50_percent_share", "entries_for_half", "percent_entries_for_half"))
 })
@@ -753,7 +753,7 @@ test_that("multi-RPYS deviations and ranks agree with the five-year median compu
   counts <- c(1, 5, 1, 1, 9, 1, 1)
   cites <- data.frame(k = seq_len(sum(counts)), cited = rep(2000:2006, counts), year = 2006)
   cites$year[1] <- 2005
-  roots <- quiet_refs(reference_periods(one_per_citation(cites), width = 5, top = 2))
+  roots <- quiet_refs(reference_periods(one_per_citation(cites), width = 5, n = 2))
   periods <- roots$periods
   expect_equal(unique(periods$period), "2005-2006")
   expect_equal(periods$references, counts)
@@ -762,7 +762,7 @@ test_that("multi-RPYS deviations and ranks agree with the five-year median compu
   # Ranks: the largest deviation is 7, the next 6, the five zeros share 1 to 5 (3 each).
   expect_equal(periods$rank, c(3, 6, 3, 3, 7, 3, 3))
   expect_equal(subset(periods, peak)$cited_year, c(2001, 2004))
-  expect_identical(quiet_refs(reference_periods(shuffled(one_per_citation(cites), 4), width = 5, top = 2)), roots)
+  expect_identical(quiet_refs(reference_periods(shuffled(one_per_citation(cites), 4), width = 5, n = 2)), roots)
 })
 
 test_that("multi-RPYS names a short last period by its years and counts only the years it spans", {
@@ -772,7 +772,7 @@ test_that("multi-RPYS names a short last period by its years and counts only the
   papers <- data.frame(year = years, references = paste("Pavlov I., Conditioned reflexes, (1927)",
                                                         sprintf("Lee A., T%d, J, 1, pp. 1-9, (%d)", seq_along(years), years - 5),
                                                         sep = "; "))
-  roots <- quiet_refs(reference_periods(papers, width = 5, top = 1))
+  roots <- quiet_refs(reference_periods(papers, width = 5, n = 1))
   expect_equal(unique(roots$periods$period), c("1990-1994", "1995-1999", "2000-2004", "2005-2009", "2010"))
   pavlov <- subset(roots$peaks, cited_year == 1927)
   expect_equal(c(pavlov$periods, pavlov$years_spanned), c(5, 21))
@@ -796,7 +796,7 @@ test_that("the four verbs refuse bad arguments and data by class", {
          \(a) refuse(reference_trajectories, a))
   lapply(list(list(s = 1), list(s = Inf), list(s = "2"), list(gamma = 0), list(gamma = Inf), list(n = 0),
               list(min_citations = 1.5)), \(a) refuse(reference_bursts, a))
-  lapply(list(list(width = 0), list(width = Inf), list(top = 0), list(cited_span = c(2000, 1990)),
+  lapply(list(list(width = 0), list(width = Inf), list(n = 0), list(cited_span = c(2000, 1990)),
               list(cited_span = c(1800, 1810)), list(cited_span = "1990")), \(a) refuse(reference_periods, a))
   verbs <- list(reference_survival, reference_trajectories, reference_bursts, reference_periods)
   lapply(verbs, \(verb) {
@@ -878,10 +878,10 @@ test_that("Codex A-age-4: cov_age is a number also when no paper has a dated ref
 })
 
 test_that("Codex A-turnover: top is 3 or more, cut-off ties and missing neighbours are said, and the ends are the years observed", {
-  expect_error(quiet_refs(reference_turnover(cited_papers(), top = 2)), class = "scientometrics_bad_input")
+  expect_error(quiet_refs(reference_turnover(cited_papers(), n = 2)), class = "scientometrics_bad_input")
   # 2010 cites works 1-4 three, two, one and one times; with top = 3 works 3 and 4 tie at the cut-off.
   ranked <- built_corpus(c(rep(2010, 3), rep(2011, 3)), list(1:4, 1:2, 1, c(1, 3), c(2, 4), 1), rep(2000, 4))
-  expect_message(reference_turnover(ranked, top = 3), "2010: works tied at the cut-off of the top 3")
+  expect_message(reference_turnover(ranked, n = 3), "2010: works tied at the cut-off of the top 3")
   # 2010, 2011 and 2013: 2011 has no next year, 2013 no previous one; each is said with the measure it loses.
   gap <- data.frame(references = c("Lee A., T1, J, 1, pp. 1-9, (2001)", "Lee A., T1, J, 1, pp. 1-9, (2001)",
                                    "Lee A., T1, J, 1, pp. 1-9, (2001)"), year = c(2010, 2011, 2013))
@@ -904,11 +904,11 @@ test_that("Codex A-concentration: the top 7% of 100 works is 7 works, and close 
   shares <- .bb_concentration(rep(1, 100), seq_len(100) / 100)
   expect_equal(unname(shares[grep("^top_", names(shares))]), as.numeric(seq_len(100)))
   even <- built_corpus(rep(2010, 100), as.list(seq_len(100)), rep(2000, 100))
-  expect_equal(quiet_refs(reference_concentration(even, top = 0.07))$concentration$top_7_percent_share, 7)
+  expect_equal(quiet_refs(reference_concentration(even, share = 0.07))$concentration$top_7_percent_share, 7)
   # Names do not depend on options(digits), and two shares that differ in the 11th digit are two columns.
   old <- options(digits = 3)
   on.exit(options(old), add = TRUE)
-  named <- names(quiet_refs(reference_concentration(cited_papers(), top = c(0.1, 0.10000000001)))$concentration)
+  named <- names(quiet_refs(reference_concentration(cited_papers(), share = c(0.1, 0.10000000001)))$concentration)
   expect_equal(grep("^top_", named, value = TRUE), c("top_10_percent_share", "top_10.000000001_percent_share"))
   expect_false(anyDuplicated(named) > 0L)
   # The documented example: splitting (2, 2) into (2, 1, 1) raises the Gini and lowers the HHI.
@@ -1044,7 +1044,7 @@ test_that("Codex N5: a cut-off tie is said also when rho is NA", {
   # leaders by key are works 1-3, whose 2011 counts are all 1: rho is NA, but taking work 4 would define it.
   ranked <- built_corpus(c(rep(2010, 3), rep(2011, 3)), list(1:4, 1:2, 1, 1:4, 4, 4), rep(2000, 4))
   heard <- character()
-  rho <- withCallingHandlers(reference_turnover(ranked, top = 3), message = \(m) {
+  rho <- withCallingHandlers(reference_turnover(ranked, n = 3), message = \(m) {
     heard <<- c(heard, conditionMessage(m))
     invokeRestart("muffleMessage")
   })$turnover$top_rank_correlation
@@ -1158,7 +1158,7 @@ test_that("reference_turnover() classes, retention and Jaccard match a count by 
   papers <- data.frame(references = c(doc_lee, paste(doc_lee, doc_kim, doc_park, sep = "; "),
                                       paste(doc_kim, doc_park, sep = "; "), paste(doc_kim, doc_cho, sep = "; ")),
                        year = 2010:2013)
-  moving <- get_results(quiet_refs(reference_turnover(papers, top = 3)), "turnover")
+  moving <- get_results(quiet_refs(reference_turnover(papers, n = 3)), "turnover")
   # 2011: Kim and Park new and seen again (newcomers), Lee last seen (terminator). 2012: Kim seen before and after
   # (continuant), Park last seen (terminator).
   classes <- c("newcomers", "transients", "terminators", "continuants")
@@ -1169,10 +1169,10 @@ test_that("reference_turnover() classes, retention and Jaccard match a count by 
   expect_equal(moving$jaccard, c(NA, 1 / 3, 2 / 3, 1 / 3))
   # Every work is cited by one paper a year: the counts are constant and rho is not defined.
   expect_true(all(is.na(moving$top_rank_correlation)))
-  expect_identical(get_results(quiet_refs(reference_turnover(papers[4:1, ], top = 3)), "turnover"), moving)
+  expect_identical(get_results(quiet_refs(reference_turnover(papers[4:1, ], n = 3)), "turnover"), moving)
   # Here every gap between citations is one year, so a window of one year changes nothing.
-  expect_identical(get_results(quiet_refs(reference_turnover(papers, window = 1, top = 3)), "turnover"), moving)
-  expect_error(quiet_refs(reference_turnover(papers, top = 2)), class = "scientometrics_bad_input")
+  expect_identical(get_results(quiet_refs(reference_turnover(papers, window = 1, n = 3)), "turnover"), moving)
+  expect_error(quiet_refs(reference_turnover(papers, n = 2)), class = "scientometrics_bad_input")
 })
 
 test_that("reference_survival() gives the Kaplan-Meier curve of a cohort counted by hand", {
@@ -1230,7 +1230,7 @@ test_that("reference_trajectories() gives the beauty coefficient and awakening y
 test_that("reference_concentration() gives the Gini, HHI and top share of a small year by hand", {
   papers <- data.frame(references = c(paste(doc_lee, doc_kim, sep = "; "), doc_lee, doc_lee),
                        year = c(2010, 2010, 2011))
-  spread <- get_results(quiet_refs(reference_concentration(papers, top = 0.5)), "concentration")
+  spread <- get_results(quiet_refs(reference_concentration(papers, share = 0.5)), "concentration")
   # 2010: counts 2 and 1. Gini = (1 + 1) / (2 * 2^2 * 1.5) = 1/6; HHI = (4 + 1) / 9; the top work holds 2 of 3.
   expect_equal(spread$works, c(2, 1))
   expect_equal(spread$citations, c(3, 1))
@@ -1239,8 +1239,8 @@ test_that("reference_concentration() gives the Gini, HHI and top share of a smal
   expect_equal(spread$effective_entries, c(9 / 5, 1))
   expect_equal(spread$top_50_percent_share, c(200 / 3, 100))
   expect_equal(spread$entries_for_half, c(1, 1))
-  expect_identical(get_results(quiet_refs(reference_concentration(papers[3:1, ], top = 0.5)), "concentration"), spread)
-  expect_error(quiet_refs(reference_concentration(papers, top = 2)), class = "scientometrics_bad_input")
+  expect_identical(get_results(quiet_refs(reference_concentration(papers[3:1, ], share = 0.5)), "concentration"), spread)
+  expect_error(quiet_refs(reference_concentration(papers, share = 2)), class = "scientometrics_bad_input")
 })
 
 test_that("reference_bursts() weighs the burst of the help example as Kleinberg's cost difference by hand", {
@@ -1270,7 +1270,7 @@ test_that("reference_periods() finds the sticky year of the help example and ran
   papers <- data.frame(year = rep(c(1990, 1995, 2000, 2005), each = 2),
                        references = paste(old, sprintf("Lee A., T%d, J, 1, pp. 1-9, (%d)", 1:8,
                                                        rep(c(1985, 1990, 1995, 2000), each = 2)), sep = "; "))
-  roots <- quiet_refs(reference_periods(papers, width = 5, top = 1))
+  roots <- quiet_refs(reference_periods(papers, width = 5, n = 1))
   peaks <- get_results(roots, "peaks")
   pavlov <- subset(peaks, cited_year == 1927)
   # A peak in all four periods, from 1990 to 2005: 16 citing years, sticky. Each recent year peaks once.
@@ -1283,6 +1283,6 @@ test_that("reference_periods() finds the sticky year of the help example and ran
   first <- subset(get_results(roots, "periods"), period == "1990-1994")
   expect_equal(nrow(first), 68L)
   expect_equal(subset(first, cited_year %in% c(1927, 1985))$rank, c(67.5, 67.5))
-  expect_identical(quiet_refs(reference_periods(papers[8:1, ], width = 5, top = 1)), roots)
+  expect_identical(quiet_refs(reference_periods(papers[8:1, ], width = 5, n = 1)), roots)
   expect_error(quiet_refs(reference_periods(papers, width = 0)), class = "scientometrics_bad_input")
 })

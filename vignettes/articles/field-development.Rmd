@@ -57,7 +57,7 @@ paper in 2011 is not a first-time author in 2013, and a keyword used in 2011 is 
 
 ```{r status}
 field <- field_trends(la, span = c(2013, 2025))
-keywords <- vocabulary_trends(la, span = c(2013, 2025))
+keywords <- vocabulary_trends(la, span = c(2013, 2025), n = 50)
 ```
 
 ## All the analyses in one call

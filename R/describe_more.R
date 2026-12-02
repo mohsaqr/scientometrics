@@ -24,8 +24,8 @@
 #' functions of bibnets take as it is.
 #'
 #' Two entries are linked when they appear in the same paper. The arguments
-#' `counting`, `similarity`, `threshold`, `min_occur` and `top_n` are those
-#' of bibnets, under the same names, with the same defaults and the same
+#' `counting`, `similarity`, `threshold`, `min_occur` and `n` (the `top_n` of
+#' bibnets) are those of bibnets, with the same defaults and the same
 #' meaning; nothing is added to them and nothing is chosen for them. The
 #' data is first cut to `span` and, with `remove`, the values to leave out
 #' are taken from the column the network is built from. [figure_network()]
@@ -47,12 +47,14 @@
 #'   `"inclusion"` or `"equivalence"`.
 #' @param threshold The smallest weight a link is kept at. Default 0: all.
 #' @param min_occur The fewest papers an entry is kept with. Default 1.
-#' @param top_n Keep the `top_n` entries with most papers and the links
-#'   among them. Default `NULL`: every entry.
+#' @param n Keep the `n` entries with most papers and the links among them (the
+#'   `top_n` of bibnets): a whole number of 1 or more; `NULL`, `Inf` or `"all"`
+#'   keeps every entry. Default `NULL`: every entry.
 #' @param column The column that holds the nodes. Default `NULL`: `AU`, `DE`,
 #'   `ID`, `AU_CO`, `AU_UN`, `SO` or `CR`.
 #' @param ... Further arguments of the bibnets function, such as `type`,
-#'   `attention` or `self_loops`.
+#'   `attention` or `self_loops`. `top_n`, the earlier name of `n`, is taken for
+#'   this version with a warning of class `scientometrics_renamed`.
 #'
 #' @return A `bibnets_network`, a data frame as bibnets returns it, one row
 #'   per link: `from`, `to`, `weight` (after `counting` and `similarity`) and
@@ -85,8 +87,11 @@
 #' @export
 network_of <- function(data,
                     network = c("authors", "keywords", "keywords_plus", "countries", "institutions", "sources", "references"),
-                    counting = "full", similarity = "none", threshold = 0, min_occur = 1L, top_n = NULL,
+                    counting = "full", similarity = "none", threshold = 0, min_occur = 1L, n = NULL,
                     column = NULL, sep = ";", span = NULL, remove = NULL, ...) {
+  earlier <- .earlier_arguments(list(...), c(top_n = "n"), if (!missing(n)) "n", others = TRUE)
+  if ("n" %in% names(earlier$now)) n <- earlier$now$n
+  top_n <- .bb_n_network(n)
   network <- match.arg(network)
   remove <- .bb_remove_list(remove)
   data <- .bb_check(data)
@@ -98,8 +103,8 @@ network_of <- function(data,
   # A network is built from the cells, so the values go from the copy it is built from.
   if (!is.null(remove)) data <- .rp_remove(data, column, remove, sep, "network_of", keep_original = FALSE)
   # The grammar of bibnets, handed to bibnets as it is given.
-  grammar <- list(counting = counting, similarity = similarity, threshold = threshold, min_occur = min_occur,
-                  top_n = top_n, sep = sep, ...)
+  grammar <- c(list(counting = counting, similarity = similarity, threshold = threshold, min_occur = min_occur,
+                    top_n = top_n, sep = sep), earlier$rest)
   build <- switch(network,
                   authors = \(...) bibnets::author_network(data, authors = column, ...),
                   keywords = ,
@@ -137,8 +142,9 @@ network_of <- function(data,
 #'   `"keywords"`, `"authors"`, `"sources"`, `"institutions"`,
 #'   `"keywords_plus"` or `"document_types"`; not the field of the function
 #'   itself.
-#' @param n How many of the most frequent entries of the field to follow: one
-#'   whole number. Default 15.
+#' @param n How many of the most frequent entries of the field to follow: a
+#'   whole number of 1 or more, or `Inf` or `"all"` for every one. Default 15,
+#'   the rows a matrix of two fields still reads well with.
 #' @param column,by_column A column to read in place of the field's own, for
 #'   the field and for `by`. Default `NULL`: the field's own column.
 #'
@@ -193,8 +199,8 @@ network_of <- function(data,
   if (identical(what, by) && identical(column, by_column)) .bad_input("`what` and `by` must be two different fields")
   data <- .bb_check(data)
   data <- .bb_span(data, span)
-  .bb_whole(n, "n")
-  .bb_whole(by_n, "by_n")
+  n <- .bb_n(n)
+  by_n <- .bb_n(by_n, "by_n")
   .bb_one_string(sep, "sep")
   first <- .bb_table(data, what, column, sep, remove, "cooccurrence")
   second <- .bb_table(data, by, by_column, sep, remove, "cooccurrence", only_found = TRUE)
@@ -381,11 +387,21 @@ network_of <- function(data,
   .bb_needs_package("ggalluvial", "an alluvial plot")
   if (!"period" %in% names(table)) .bad_input("an alluvial plot needs a table by period; use `every`")
   entries <- unique(table$name[order(-table$papers)])
+  colours <- .bb_palette[seq_along(entries)]
   if (length(entries) > length(.bb_palette)) {
-    # The entries that rank highest in any period keep their own colour; nine can be told apart.
+    # The eight entries that rank highest in any period keep their own colour; the others of the result flow
+    # together as "Other", so that every entry of the result is in the figure.
     best <- vapply(entries, \(entry) min(table$rank[table$name == entry]), numeric(1))
-    entries <- entries[order(best)][seq_along(.bb_palette)]
-    table <- table[table$name %in% entries, ]
+    kept <- entries[order(best)][seq_len(8L)]
+    other <- sprintf("Other: %d entries", length(entries) - 8L)
+    rest <- !(table$name %in% kept)
+    gathered <- stats::aggregate(list(percent_papers = table$percent_papers[rest]), list(period = table$period[rest]), sum)
+    periods <- unique(table$period)
+    table <- rbind(table[!rest, c("period", "name", "percent_papers")],
+                   data.frame(period = gathered$period, name = other, percent_papers = gathered$percent_papers))
+    table <- table[order(match(table$period, periods)), , drop = FALSE]
+    entries <- c(kept, other)
+    colours <- .bb_palette[c(1:7, 9, 8)]
   }
   table$name <- factor(table$name, levels = entries)
   table$period <- factor(table$period, levels = unique(table$period))
@@ -393,7 +409,7 @@ network_of <- function(data,
                                       alluvium = .data$name, fill = .data$name)) +
     ggalluvial::geom_flow(alpha = 0.35, width = 0.4) +
     ggalluvial::geom_stratum(colour = "white", linewidth = .bb_lw(0.4), width = 0.4) +
-    ggplot2::scale_fill_manual(values = .bb_palette[seq_along(entries)], name = NULL) +
+    ggplot2::scale_fill_manual(values = colours, name = NULL) +
     ggplot2::scale_y_continuous(labels = \(v) paste0(v, "%")) +
     ggplot2::labs(title = about$title, x = NULL, y = "% of the period's papers") +
     .bb_theme() +

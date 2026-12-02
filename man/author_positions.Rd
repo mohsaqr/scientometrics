@@ -23,8 +23,9 @@ data frame, one row per paper, with authors (\code{AU}) in the order of the
 byline. A year (\code{PY}) is needed only with \code{span}, and a \code{gender} column
 only with \code{gender}.}
 
-\item{n}{How many authors to return, those with most papers first (then
-most credit, then by name), a whole number. Default 20; \code{Inf} for all.}
+\item{n}{How many authors to return, those with most papers first (then most
+credit): a whole number of 1 or more, or \code{Inf} or \code{"all"} for every one.
+Default 20.}
 
 \item{counting}{The credit an author takes for a paper:
 \code{"flae_normalized"} (default), \code{"fractional"}, \code{"full"},

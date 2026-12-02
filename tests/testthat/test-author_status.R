@@ -142,7 +142,7 @@ test_that("the indicators of a period need that many years behind them, and foll
   expect_equal(utils::tail(top$value, 1L), .as_top(counts, ceiling(length(counts) / 10)))
   elite <- subset(years, indicator == "price_elite")
   expect_equal(utils::tail(elite$value, 1L), .as_top(counts, round(sqrt(length(counts)))))
-  wider <- get_results(quiet(authorship_trends(papers, detailed = TRUE, period = 4, top = 50)), "years")
+  wider <- get_results(quiet(authorship_trends(papers, detailed = TRUE, period = 4, share = 0.5)), "years")
   expect_true(all(subset(wider, indicator == "top_share")$value >= top$value, na.rm = TRUE))
 })
 
@@ -182,7 +182,7 @@ test_that("authorship_trends() refuses what it cannot test", {
   expect_error(authorship_trends(subset(papers, year <= 2010)), class = "scientometrics_bad_input")
   expect_error(authorship_trends(papers, detailed = TRUE, period = 0), class = "scientometrics_bad_input")
   expect_error(authorship_trends(papers, detailed = TRUE, window = 0), class = "scientometrics_bad_input")
-  expect_error(authorship_trends(papers, detailed = TRUE, top = 100), class = "scientometrics_bad_input")
+  expect_error(authorship_trends(papers, detailed = TRUE, share = 1), class = "scientometrics_bad_input")
   expect_error(authorship_trends(papers, detailed = TRUE, adjust = "mine"), class = "scientometrics_bad_input")
   expect_error(authorship_trends(papers, detailed = TRUE, conf_level = 1), class = "scientometrics_bad_input")
   expect_error(authorship_trends("papers"), class = "scientometrics_bad_input")

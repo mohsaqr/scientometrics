@@ -198,7 +198,7 @@
   if (anyDuplicated(layers) > 0L) .bad_input("each kind of node is one layer: name it once")
   if (!(is.numeric(top_n) && length(top_n) %in% c(1L, length(layers)) && !anyNA(top_n) && all(top_n >= 1) &&
         all(top_n == round(top_n)))) {
-    .bad_input("`top_n` must be one whole number of entries for every layer, or one for each layer")
+    .bad_input("`n` must be one whole number of entries for every layer, or one for each layer")
   }
   if (!(is.null(measures) || is.character(measures))) .bad_input("`measures` must be names of centralities of cograph, or NULL")
   .bb_one_string(sep, "sep")
@@ -253,7 +253,7 @@
   made$meta$construction <- data.frame(
     step = c("papers", "layers", "link", "kept"),
     setting = c(format(nrow(data), big.mark = ","), paste(layers, collapse = ", "), "shared papers",
-                paste(sprintf("top_n = %s", format(kept)), collapse = ", ")),
+                paste(sprintf("n = %s", format(kept)), collapse = ", ")),
     meaning = c("the papers read", sprintf("one layer for each kind of node, in this order: %s", paste(described, collapse = ", ")),
                 "two entries of neighbouring layers are linked by the papers that hold both; the weight is that number of papers",
                 "the entries on most papers of each layer; an entry with no link to a neighbouring layer is not a node"),
@@ -305,10 +305,10 @@
 #' @details
 #' **Building.** bibnets builds the network, with its own arguments under
 #' their own names and meanings: `counting`, `similarity`, `threshold`,
-#' `min_occur`, `top_n` and `attention`. The defaults are those of bibnets
+#' `min_occur`, `top_n` (here `n`) and `attention`. The defaults are those of bibnets
 #' (every paper counts 1, no normalisation), except one: the network holds
-#' the 50 entries on most papers (`top_n`), where bibnets keeps all; `top_n =
-#' Inf` or `"all"` keeps all. Every decision is kept in the result, in words:
+#' the 50 entries on most papers (`n`), where bibnets keeps all; `n = Inf`
+#' or `"all"` keeps all. Every decision is kept in the result, in words:
 #' `get_results(x, "construction")`.
 #'
 #' **The links by kind of node** (`type`; the first is the default):
@@ -399,9 +399,9 @@
 #'   `"cosine"`, `"jaccard"`, `"inclusion"` or `"equivalence"`. See Details.
 #' @param threshold The smallest weight a link is kept at. Default 0: all.
 #' @param min_occur The fewest papers an entry is kept with. Default 1.
-#' @param top_n How many entries the network holds: the `top_n` on most
-#'   papers, and the links among them. Default 50. `Inf` or `"all"` keeps
-#'   every entry, which for the authors or the references of a field is
+#' @param n How many entries the network holds: the `n` on most papers, and the
+#'   links among them (the `top_n` of bibnets). Default 50. `Inf` or `"all"`
+#'   keeps every entry, which for the authors or the references of a field is
 #'   thousands of nodes; betweenness then takes long (`measures`).
 #' @param attention Weights each entry by its place in the paper, as in
 #'   bibnets: `"proximity"`, `"lead"`, `"last"` or `"circular"`; `type` and
@@ -421,7 +421,7 @@
 #'   `"eigenvector"` and `"betweenness"`. Others of cograph can be named,
 #'   such as `"closeness"` or `"pagerank"`. `NULL`: none, and the result has
 #'   no table `"measures"`. On thousands of nodes betweenness takes minutes;
-#'   `top_n` keeps a network small.
+#'   `n` keeps a network small.
 #' @param plot Draw the network as well, with [figure_network()]? Default
 #'   `FALSE`.
 #' @param window The years of a period, to build one network per period.
@@ -437,8 +437,8 @@
 #'   of `network` (`AU`, `DE`, `ID`, `AU_CO`, `AU_UN`, `SO`, or `CR` for
 #'   references and documents).
 #' @param ... Further arguments of the bibnets function that builds the
-#'   network, such as `self_loops`, `position_weights` or
-#'   `first_last_weight`.
+#'   network. `top_n`, the earlier name of `n`, is taken for this version with a
+#'   warning of class `scientometrics_renamed`.
 #'
 #' @return A `scientometrics_network`, which is also a `cograph_network` as
 #'   [bibnets::to_cograph()] makes it from the links bibnets built; a
@@ -559,14 +559,18 @@ networks <- function(data,
                              network = c("authors", "keywords", "keywords_plus", "countries", "institutions", "sources",
                                          "references", "documents"),
                              type = NULL, counting = "full", similarity = "none", threshold = 0, min_occur = 1L,
-                             top_n = 50, attention = NULL, by = NULL, prune = NULL, filter_top = NULL,
+                             n = 50, attention = NULL, by = NULL, prune = NULL, filter_top = NULL,
                              measures = c("degree", "strength", "eigenvector", "betweenness"), plot = FALSE, window = NULL, step = NULL,
                              strategy = c("fixed", "sliding", "cumulative"), match_by = c("doi", "title"),
                              column = NULL, sep = ";", span = NULL, remove = NULL, ...) {
+  earlier <- .earlier_arguments(list(...), c(top_n = "n"), if (!missing(n)) "n", others = TRUE)
+  n_given <- !missing(n) || "n" %in% names(earlier$now)
+  top_n <- if ("n" %in% names(earlier$now)) earlier$now$n else n
+  if (identical(top_n, "all")) top_n <- Inf
   # The kind of node, under the name the rest of the package gives it.
   # Several kinds of node: a bipartite, tripartite or n-partite network of the entries that share a paper.
   if (!missing(network) && is.character(network) && length(network) > 1L) {
-    made <- .an_multipartite(data, network, if (missing(top_n)) 15 else top_n,
+    made <- .an_multipartite(data, network, if (!n_given) 15 else top_n,
                              if (missing(measures)) c("degree", "strength") else measures, sep, span, remove)
     if (!(isTRUE(plot) || isFALSE(plot))) .bad_input("`plot` must be TRUE or FALSE")
     if (plot) print(figure_alluvial(made))
@@ -597,14 +601,9 @@ networks <- function(data,
   }
   if (!(is.null(measures) || is.character(measures))) .bad_input("`measures` must be names of centralities of cograph, or NULL")
   if (!(isTRUE(plot) || isFALSE(plot))) .bad_input("`plot` must be TRUE or FALSE")
-  # Every entry is asked for in words, `top_n = Inf` or `top_n = "all"`; bibnets takes it as no limit (NULL).
-  every_entry <- identical(top_n, "all") || (is.numeric(top_n) && length(top_n) == 1L && is.infinite(top_n) && top_n > 0)
-  if (every_entry) {
-    top_n <- NULL
-  } else {
-    if (is.null(top_n) || is.character(top_n)) .bad_input("`top_n` must be a number of entries, such as 50, or Inf or \"all\" for every entry")
-    .bb_whole(top_n, "top_n")
-  }
+  # Every entry is asked for in words, `n = Inf` or `n = "all"`; bibnets takes it as no limit (NULL).
+  if (is.null(top_n)) .bad_input("`n` must be a number of entries, such as 50, or Inf or \"all\" for every entry")
+  top_n <- .bb_n_network(top_n)
   if (!is.null(prune)) .bb_whole(prune, "prune")
   if (!is.null(filter_top)) .bb_whole(filter_top, "filter_top")
   if (!is.null(window)) .bb_whole(window, "window")
@@ -672,7 +671,7 @@ networks <- function(data,
     class(made) <- c("scientometrics_network", class(made))
     made
   }
-  build <- .an_builder(what, type, column, grammar, attention, NULL, list(...), by_column)
+  build <- .an_builder(what, type, column, grammar, attention, NULL, earlier$rest, by_column)
   if (is.null(window)) {
     made <- as_network(build(prepared$data), data)
     if (plot) figure_network(made)
@@ -737,7 +736,7 @@ networks <- function(data,
                          .an_similarity_words(grammar$similarity)),
     if (!applies && is.null(attention)) step_of("counting", "not applied",
                                                 sprintf("`counting` and `similarity` are not used for type = %s", quoted(type))),
-    step_of("kept", sprintf("min_occur = %s, top_n = %s, threshold = %s", quoted(grammar$min_occur), quoted(grammar$top_n),
+    step_of("kept", sprintf("min_occur = %s, n = %s, threshold = %s", quoted(grammar$min_occur), quoted(grammar$top_n),
                             quoted(grammar$threshold)),
             sprintf("entries on at least %s of the papers%s; links with a weight of at least %s: %s links", quoted(grammar$min_occur),
                     if (is.null(grammar$top_n)) "" else sprintf(", the %s with most papers", quoted(grammar$top_n)),

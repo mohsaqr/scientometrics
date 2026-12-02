@@ -81,12 +81,13 @@ test_that("authorship_lotka() does not depend on the order of the papers, and it
   expect_identical(get_results(law), get_results(authorship_lotka(papers[rev(seq_len(nrow(papers))), , drop = FALSE])))
   main <- get_results(law, "lotka")
   expect_equal(c(sum(main$proportion), sum(main$theoretical), sum(main$fitted)), c(1, 1, 1))
-  fit <- subset(get_results(law, "fit"), measure == "beta_mle")
-  expect_lt(fit$conf_low, fit$value)
-  expect_gt(fit$conf_high, fit$value)
+  fit <- get_results(law, "fit")
+  mle <- \(table, measure) table$value[table$measure == measure]
+  expect_lt(mle(fit, "beta_mle_low"), mle(fit, "beta_mle"))
+  expect_gt(mle(fit, "beta_mle_high"), mle(fit, "beta_mle"))
   # A wider interval at a higher level.
-  wider <- subset(get_results(authorship_lotka(papers, conf_level = 0.99), "fit"), measure == "beta_mle")
-  expect_gt(wider$conf_high - wider$conf_low, fit$conf_high - fit$conf_low)
+  wider <- get_results(authorship_lotka(papers, conf_level = 0.99), "fit")
+  expect_gt(mle(wider, "beta_mle_high") - mle(wider, "beta_mle_low"), mle(fit, "beta_mle_high") - mle(fit, "beta_mle_low"))
 })
 
 # ---- source_bradford() -------------------------------------------------------------------

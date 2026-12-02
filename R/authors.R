@@ -145,8 +145,9 @@
 #'   data frame, one row per paper, with authors (`AU`) in the order of the
 #'   byline. A year (`PY`) is needed only with `span`, and a `gender` column
 #'   only with `gender`.
-#' @param n How many authors to return, those with most papers first (then
-#'   most credit, then by name), a whole number. Default 20; `Inf` for all.
+#' @param n How many authors to return, those with most papers first (then most
+#'   credit): a whole number of 1 or more, or `Inf` or `"all"` for every one.
+#'   Default 20.
 #' @param counting The credit an author takes for a paper:
 #'   `"flae_normalized"` (default), `"fractional"`, `"full"`,
 #'   `"harmonic_parabolic"`, `"first"`, `"last"`, `"harmonic"` or
@@ -235,7 +236,7 @@ author_positions <- function(data, n = 20,
   counting <- .ay_counting(counting, eval(formals(author_positions)$counting))
   remove <- .bb_remove_list(remove)
   data <- .bb_span(.bb_check(data), span)
-  .bb_whole(n, "n")
+  n <- .bb_n(n)
   positive <- \(value) is.numeric(value) && length(value) >= 1L && !anyNA(value) && all(value > 0)
   if (!positive(position_weights)) .bad_input("`position_weights` must be positive numbers")
   long <- .ay_long(data, sep, "author_positions", years = FALSE)
@@ -278,11 +279,11 @@ author_positions <- function(data, n = 20,
                  percent_lead = 100 * mean(of$lead), stringsAsFactors = FALSE)
     })
   }
-  shown <- utils::head(table, n)
+  shown <- .bb_head(table, n)
   .bb_result(shown, "positions", "authors",
              sprintf("Byline positions, %s counting: %s of %s authors", gsub("_", "-", counting, fixed = TRUE),
                      format(nrow(shown), big.mark = ","), format(nrow(table), big.mark = ",")),
-             list(tables = list(gender = compared)))
+             list(tables = list(gender = compared)), ranking = TRUE)
 }
 
 #' Count the bylines in alphabetical order against those in order by chance

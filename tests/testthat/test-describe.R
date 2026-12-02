@@ -51,7 +51,7 @@ test_that("thresholds counts the entries at or above each threshold", {
 
 test_that("concentration gives the Gini, the Herfindahl index and the top shares", {
   # Sources 3 and 1: Gini = (2 * (1 * 1 + 2 * 3)) / (2 * 4) - 3 / 2 = 0.25; HHI = 0.75^2 + 0.25^2.
-  measures <- plain(.concentration(hand_papers(), "sources", top = c(0.5, 1)))
+  measures <- plain(.concentration(hand_papers(), "sources", share = c(0.5, 1)))
   value <- stats::setNames(measures$value, measures$measure)
   expect_identical(measures$measure, c("entries", "papers", "gini", "hhi", "effective_entries",
                                        "top_50_percent_share", "top_100_percent_share", "entries_for_half",
@@ -347,8 +347,10 @@ test_that("fit_lotka gives the productivity table and both exponents", {
   expect_equal(sum(main$theoretical), 1)
   expect_equal(sum(main$fitted), 1)
   fit <- as.data.frame(law, table = "fit")
-  expect_named(fit, c("measure", "value", "conf_low", "conf_high"))
-  expect_false(is.na(subset(fit, measure == "beta_mle")$conf_low))
+  # One row per statistic, the interval of the maximum-likelihood exponent in two rows after it.
+  expect_named(fit, c("measure", "value"))
+  expect_identical(tail(fit$measure, 3L), c("beta_mle", "beta_mle_low", "beta_mle_high"))
+  expect_false(anyNA(tail(fit$value, 3L)))
   expect_error(authorship_lotka(data.frame(AU = c("A", "B"))), class = "scientometrics_bad_input")
 })
 
@@ -508,7 +510,7 @@ test_that("data_descriptives() returns every table, each equal to its own verb",
   expect_error(data_descriptives(reference$M, cores = 0), class = "scientometrics_bad_input")
   # A bad argument stops the report; it is not a table "left out".
   expect_error(data_descriptives(reference$M, min_papers = 0), class = "scientometrics_bad_input")
-  expect_error(data_descriptives(reference$M, top = 2), class = "scientometrics_bad_input")
+  expect_error(data_descriptives(reference$M, share = 2), class = "scientometrics_bad_input")
   expect_error(data_descriptives(reference$M, every = Inf), class = "scientometrics_bad_input")
   expect_error(.bb_delivered(list(1, NULL)), class = "scientometrics_parallel_failed")
   skip_on_os("windows")
@@ -717,7 +719,7 @@ test_that("bad input is refused by class", {
   expect_error(.frequencies(papers, "sources", sep = ""), class = "scientometrics_bad_input")
   expect_error(.thresholds(papers, "sources", min_papers = c(1, 0)), class = "scientometrics_bad_input")
   expect_error(.thresholds(papers, "sources", min_papers = 1.5), class = "scientometrics_bad_input")
-  expect_error(.concentration(papers, "sources", top = c(0.1, 1.2)), class = "scientometrics_bad_input")
+  expect_error(.concentration(papers, "sources", share = c(0.1, 1.2)), class = "scientometrics_bad_input")
   expect_error(.concentration(papers, "sources", boot = -1), class = "scientometrics_bad_input")
   expect_error(.concentration(papers, "sources", boot = 5, conf_level = 1), class = "scientometrics_bad_input")
   expect_error(.concentration(papers, "sources", cores = 0), class = "scientometrics_bad_input")
@@ -752,8 +754,10 @@ test_that("plot(type =) draws a trend as a sequence index or distribution plot",
 test_that("plot(type =) refuses what it cannot draw", {
   papers <- data.frame(SO = sprintf("JOURNAL %02d", rep(1:10, each = 2)), PY = rep(2020:2021, 10),
                        stringsAsFactors = FALSE)
-  expect_error(plot(.trends(papers, what = "sources", n = 10), type = "distribution"),
-               class = "scientometrics_bad_input")
+  # Past nine entries a distribution gathers the others as "Other": every entry of the result is drawn.
+  many <- plot(.trends(papers, what = "sources", n = 10), type = "distribution")
+  expect_identical(nlevels(many$data$name), 9L)
+  expect_identical(levels(many$data$name)[9L], "Other: 2 entries")
   expect_error(plot(.trends(papers, what = "sources", n = 3), type = "tiles"), class = "scientometrics_bad_input")
   expect_error(plot(.trends(papers), type = "index"), class = "scientometrics_bad_input")
   expect_error(plot(.frequencies(papers, what = "sources"), type = "index"), class = "scientometrics_bad_input")
@@ -1254,7 +1258,7 @@ test_that(".concentration() gives the Gini, Herfindahl and top shares of uneven 
   # Counts 4, 2, 1, 1 (eight appearances): Gini = (-3 * 1 - 1 * 1 + 1 * 2 + 3 * 4) / (4 * 8) = 0.3125;
   # HHI = 0.5^2 + 0.25^2 + 2 * 0.125^2 = 0.34375.
   papers <- data.frame(SO = c("A", "A", "A", "A", "B", "B", "C", "D"))
-  measured <- plain(.concentration(papers, "sources", top = c(0.25, 0.5)))
+  measured <- plain(.concentration(papers, "sources", share = c(0.25, 0.5)))
   value <- stats::setNames(measured$value, measured$measure)
   expect_equal(value[["gini"]], 0.3125)
   expect_equal(value[["hhi"]], 0.34375)
@@ -1266,11 +1270,11 @@ test_that(".concentration() gives the Gini, Herfindahl and top shares of uneven 
   alone <- plain(.concentration(data.frame(SO = c("A", "A")), "sources"))
   expect_equal(alone$value[alone$measure %in% c("gini", "hhi", "effective_entries")], c(0, 1, 1))
   # Invariant: the order of the papers changes nothing, and the intervals repeat with a seed.
-  expect_identical(plain(.concentration(papers[8:1, , drop = FALSE], "sources", top = c(0.25, 0.5))), measured)
+  expect_identical(plain(.concentration(papers[8:1, , drop = FALSE], "sources", share = c(0.25, 0.5))), measured)
   expect_identical(plain(.concentration(papers, "sources", boot = 40, seed = 3)),
                    plain(.concentration(papers, "sources", boot = 40, seed = 3)))
   expect_error(.concentration(papers, "sources", seed = 1.5), class = "scientometrics_bad_input")
-  expect_error(.concentration(papers, "sources", top = 0), class = "scientometrics_bad_input")
+  expect_error(.concentration(papers, "sources", share = 0), class = "scientometrics_bad_input")
   expect_error(.concentration(papers, "sources", conf_level = 0), class = "scientometrics_bad_input")
 })
 

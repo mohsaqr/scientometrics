@@ -8,20 +8,6 @@
 
 # ---- a ranking as a marimekko or a waffle --------------------------------------
 
-# The entries a figure of parts can tell apart: the first eight, each named with
-# its count in the legend. Nothing is written inside the figure.
-.bb_parts <- function(table) {
-  shown <- utils::head(table, 8L)
-  shown$part <- seq_len(nrow(shown))
-  shown$label <- sprintf("%s (%s)", .bb_short(shown$name, 34L), trimws(format(shown$papers, big.mark = ",")))
-  shown$label <- factor(shown$label, levels = shown$label)
-  shown
-}
-
-.bb_parts_note <- function(table, shown) {
-  if (nrow(table) > nrow(shown)) sprintf("The %d most frequent of %d shown", nrow(shown), nrow(table)) else NULL
-}
-
 # The tiles of a marimekko: the first value takes its share of the longer side of
 # the space, and the rest are laid out in what is left (the layout of Nestimate's
 # plot of state frequencies). One row per value: xmin, xmax, ymin, ymax.
@@ -53,11 +39,15 @@
 .bb_share_parts <- function(table, most) {
   periodic <- "period" %in% names(table)
   if (!periodic) {
-    shown <- utils::head(table, most)
-    parts <- data.frame(period = factor(""), name = as.character(shown$name), papers = shown$papers,
-                        stringsAsFactors = FALSE)
+    # Every entry of the result is in the figure: the `most` most frequent each as a part of its own, the
+    # others together as one part, "Other", named with how many they are.
+    own <- seq_len(nrow(table)) <= most
+    rest <- sum(!own)
+    other <- sprintf("Other: %d entries", rest)
+    parts <- data.frame(period = factor(""), name = c(as.character(table$name[own]), if (rest > 0L) other),
+                        papers = c(table$papers[own], if (rest > 0L) sum(table$papers[!own])), stringsAsFactors = FALSE)
     levels <- parts$name
-    colours <- .bb_palette[c(1, 4, 3, 6, 5, 2, 7, 9, 8)][seq_along(levels)]
+    colours <- c(.bb_palette[c(1, 4, 3, 6, 5, 2, 7, 9)][seq_len(sum(own))], if (rest > 0L) .bb_palette[8L])
   } else {
     totals <- vapply(split(table$papers, table$name), sum, numeric(1))
     first_seen <- match(names(totals), table$name)
@@ -81,7 +71,7 @@
 
 .bb_plot_marimekko <- function(table, about, label = "percent") {
   wide <- 2.2
-  shared <- .bb_share_parts(table, if ("period" %in% names(table)) 8L else 9L)
+  shared <- .bb_share_parts(table, 8L)
   tiles <- do.call(rbind, lapply(split(shared$parts, shared$parts$period, drop = TRUE),
                                  \(one) cbind(one, .bb_tiles(one$papers, width = wide))))
   across <- tiles$xmax - tiles$xmin
@@ -134,8 +124,7 @@
     ggplot2::scale_y_reverse() +
     ggplot2::coord_equal() +
     ggplot2::scale_fill_manual(values = shared$colours, name = NULL, drop = FALSE) +
-    ggplot2::labs(title = about$title, subtitle = if (!shared$periodic) .bb_parts_note(table, utils::head(table, 8L)),
-                  x = NULL, y = NULL) +
+    ggplot2::labs(title = about$title, x = NULL, y = NULL) +
     ggplot2::theme_void(base_size = 12) +
     ggplot2::theme(legend.position = if (shared$periodic) "bottom" else "right", plot.title.position = "plot")
 }
@@ -370,21 +359,23 @@
 #' 2014).
 #'
 #' @details
-#' The `n` entries on most papers are followed. A paper's combination is the
+#' The `entries` entries on most papers are followed. A paper's combination is the
 #' set of followed entries it carries, whatever else it carries; a paper
 #' with none of them is not counted. A combination of one entry is a paper
 #' with that entry and none of the other followed ones. Each counted paper
 #' is in exactly one combination, so `papers` adds to the papers with a
-#' followed entry (before `top` cuts the table). Combinations are ranked by
+#' followed entry (before `n` cuts the table). Combinations are ranked by
 #' their papers; among equals the smaller combination comes first, then the
 #' one of the more frequent entries.
 #'
 #' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
 #'   data frame.
-#' @param n The number of most frequent entries followed, 2 or more. Default
-#'   8.
-#' @param top The number of combinations returned, most papers first.
-#'   Default 15.
+#' @param n How many combinations to return, most papers first: a whole number
+#'   of 1 or more, or `Inf` or `"all"` for every one. Default 20. Until 0.2.2
+#'   this was `top`, and `n` was what `entries` is now.
+#' @param entries How many of the most frequent entries are followed: a whole
+#'   number of 2 or more, or `Inf` or `"all"`. Default 8, the rows a figure of
+#'   dots under the bars still reads well with.
 #' @param column A column to count in place of the field's own. Default
 #'   `NULL`.
 #' @param sep The separator of the entries of a paper. Default `";"`.
@@ -392,6 +383,10 @@
 #'   all.
 #' @param remove Values left out of the count, as in [keyword_descriptives()]. Default
 #'   `NULL`.
+#' @param ... An argument under its earlier name, taken for this version with a
+#'   warning of class `scientometrics_renamed`: `top` for `n`. A call that gives
+#'   `top` is read as it was written: its `n`, if any, is the present `entries`.
+#'   Any other argument is refused.
 #'
 #' @return A `scientometrics_result`. Its table,
 #'   `get_results(x, "combinations")` (or `as.data.frame(x)`), has one row per
@@ -400,8 +395,8 @@
 #'   `entries` (how many), `papers` and `percent_papers` (of all the papers of
 #'   `data`, with or without a followed entry). `plot(x)` draws it.
 #'
-#'   Raises `scientometrics_bad_input` for a bad `data`, `n` below 2, a bad
-#'   `top` or `sep`, no paper in `span`, and a field or column that is not in
+#'   Raises `scientometrics_bad_input` for a bad `data`, `entries` below 2, a bad
+#'   `n` or `sep`, no paper in `span`, and a field or column that is not in
 #'   the data.
 #'
 #' @references
@@ -418,23 +413,33 @@
 #' pairs <- keyword_combinations(papers)
 #' pairs
 #' # Following the two most frequent keywords only: paper 3 counts as MOOC + Chatbot.
-#' keyword_combinations(papers, n = 2)
+#' keyword_combinations(papers, entries = 2)
 #' plot(pairs)
 #' @seealso [keyword_cooccurrence()] for two fields crossed, [network_of()] and
 #'   [networks()] for pairs, [keyword_descriptives()] for single entries.
 #' @name keyword_combinations
 #' @usage NULL
-.combinations <- function(data, what = c("keywords", "keywords_plus", "authors", "institutions", "countries"), n = 8,
-                         top = 15, column = NULL, sep = ";", span = NULL, remove = NULL) {
+.combinations <- function(data, what = c("keywords", "keywords_plus", "authors", "institutions", "countries"), n = 20,
+                         entries = 8, column = NULL, sep = ";", span = NULL, remove = NULL, ...) {
+  # Until 0.2.2 `n` was the entries followed and `top` the combinations returned. A call that gives `top` is
+  # a call written then: its `top` is the present `n`, and an `n` beside it is the present `entries`.
+  earlier <- .earlier_arguments(list(...), c(top = "n"))$now
+  if ("n" %in% names(earlier)) {
+    if (!missing(n)) {
+      if (!missing(entries)) .bad_input("`top` is the earlier name of `n`: give `n` and `entries` alone")
+      entries <- n
+    }
+    n <- earlier$n
+  }
   what <- match.arg(what)
   remove <- .bb_remove_list(remove)
   data <- .bb_check(data)
   data <- .bb_span(data, span)
-  .bb_whole(n, "n", least = 2)
-  .bb_whole(top, "top")
+  n <- .bb_n(n)
+  entries <- .bb_n(entries, "entries", least = 2)
   .bb_one_string(sep, "sep")
   counted <- .bb_table(data, what, column, sep, remove, "combinations")
-  kept <- min(n, length(counted$name))
+  kept <- min(entries, length(counted$name))
   held <- unique(data.frame(row = counted$row, code = counted$code)[counted$code <= kept, ])
   held <- held[order(held$row, held$code), ]
   set <- vapply(split(held$code, held$row), paste, character(1), collapse = " ")
@@ -448,12 +453,12 @@
                       combination = vapply(members, \(codes) paste(counted$name[codes], collapse = " + "), character(1)),
                       entries = lengths(members), papers = papers, percent_papers = 100 * papers / nrow(data),
                       stringsAsFactors = FALSE)
-  shown <- utils::head(table, top)
+  shown <- .bb_head(table, n)
   .bb_result(shown, "combinations", what,
              sprintf("Combinations of the %d most frequent %s: %s of %s, in %s papers", kept, .bb_label(what, column),
                      format(nrow(shown), big.mark = ","), format(nrow(table), big.mark = ","),
                      format(sum(papers), big.mark = ",")),
-             list(members = utils::head(members, top), followed = counted$name[seq_len(kept)]))
+             list(members = .bb_head(members, n), followed = counted$name[seq_len(kept)]), ranking = TRUE)
 }
 
 # Bars for the papers of each combination, over a matrix of dots: a filled dot for
@@ -565,7 +570,7 @@
 #' those papers, in percent (`measure = "percent"`). Names that are one
 #' region of the map (England and Scotland) add up. The links are the
 #' country network of bibnets, `network_of(data, "countries", ...)`, built
-#' with the `counting`, `similarity`, `threshold`, `min_occur` and `top_n`
+#' with the `counting`, `similarity`, `threshold`, `min_occur` and `n`
 #' given here, and drawn as they come back: each link is a line between the
 #' middles of the two countries, as wide as its `weight`. A message states the
 #' arguments used and the links drawn.
@@ -577,9 +582,13 @@
 #'   count, or `"percent"`, the share of the papers.
 #' @param links `TRUE` draws the links between the countries. Default
 #'   `FALSE`: the countries alone.
-#' @param top_n With `links = TRUE`, keep the `top_n` countries with most
-#'   papers and the links among them, as in bibnets. Default 20, so that the
-#'   lines can be told apart; `NULL` draws every link.
+#' @param n With `links = TRUE`, keep the `n` countries with most papers and
+#'   the links among them (the `top_n` of bibnets): a whole number of 1 or more;
+#'   `NULL`, `Inf` or `"all"` keeps every entry. Default 20, so that the lines
+#'   can be told apart.
+#' @param ... An argument under its earlier name, taken for this version with a
+#'   warning of class `scientometrics_renamed`: `top_n` for `n`. Any other
+#'   argument is refused.
 #'
 #' @return A `ggplot`: one polygon layer of the countries (the shading in the
 #'   column `papers` of its data, `NA` for a country without papers) and,
@@ -606,7 +615,10 @@
 #'   [figure_network()] for a network without a map.
 #' @export
 figure_map <- function(data, measure = c("papers", "percent"), links = FALSE, counting = "full", similarity = "none",
-                     threshold = 0, min_occur = 1L, top_n = 20, span = NULL) {
+                     threshold = 0, min_occur = 1L, n = 20, span = NULL, ...) {
+  earlier <- .earlier_arguments(list(...), c(top_n = "n"), if (!missing(n)) "n")$now
+  if ("n" %in% names(earlier)) n <- earlier$n
+  top_n <- .bb_n_network(n)
   measure <- match.arg(measure)
   if (!(isTRUE(links) || isFALSE(links))) .bad_input("`links` must be TRUE or FALSE")
   data <- .bb_span(.bb_check(data), span)
@@ -614,7 +626,7 @@ figure_map <- function(data, measure = c("papers", "percent"), links = FALSE, co
   names(shaded)[names(shaded) == "country"] <- "name"
   edges <- if (links) {
     as.data.frame(network_of(data, "countries", counting = counting, similarity = similarity, threshold = threshold,
-                          min_occur = min_occur, top_n = top_n))
+                          min_occur = min_occur, n = top_n))
   }
   if (links) .bb_say_network("plot_map", "countries", counting, similarity, threshold, min_occur, top_n, edges)
   .bb_uniform(.bb_plot_map(shaded, list(kind = "countries", what = "countries", title = NULL), links = edges,
@@ -624,9 +636,9 @@ figure_map <- function(data, measure = c("papers", "percent"), links = FALSE, co
 
 # What was asked of bibnets and what came back, in one line: nothing is drawn that is not said here.
 .bb_say_network <- function(caller, what, counting, similarity, threshold, min_occur, top_n, edges) {
-  message(sprintf("%s: %s network of bibnets: counting = \"%s\", similarity = \"%s\", threshold = %s, min_occur = %s, top_n = %s: %s entries, %s links",
+  message(sprintf("%s: %s network of bibnets: counting = \"%s\", similarity = \"%s\", threshold = %s, min_occur = %s, n = %s: %s entries, %s links",
                   caller, what, counting, similarity, format(threshold), format(min_occur),
-                  if (is.null(top_n)) "NULL" else format(top_n), format(length(unique(c(edges$from, edges$to))), big.mark = ","),
+                  if (is.null(top_n)) "all" else format(top_n), format(length(unique(c(edges$from, edges$to))), big.mark = ","),
                   format(nrow(edges), big.mark = ",")))
 }
 
@@ -643,7 +655,7 @@ figure_map <- function(data, measure = c("papers", "percent"), links = FALSE, co
 #' @details
 #' **From the papers.** The network is `network_of(data, network, ...)`, built
 #' by bibnets with the `counting`, `similarity`, `threshold`, `min_occur` and
-#' `top_n` given here, under the same names and with the same meaning, and
+#' `n` (the `top_n` of bibnets) given here, with the same meaning, and
 #' drawn as it comes back: every link is a line as wide as its `weight`, and
 #' every entry that has a link is a point. A message states the arguments
 #' used and what was drawn. The entry with most weight (the sum of the
@@ -678,17 +690,20 @@ figure_map <- function(data, measure = c("papers", "percent"), links = FALSE, co
 #' @param network For papers, the nodes: `"authors"` (default), `"keywords"`,
 #'   `"keywords_plus"`, `"countries"`, `"institutions"` or `"sources"`, each
 #'   built by its bibnets function as in [network_of()].
-#' @param top_n Keep the `top_n` entries with most papers and the links
-#'   among them, as in bibnets. Default 20, so that the figure can be read;
-#'   `NULL` draws every entry. For papers only.
+#' @param n Keep the `n` entries with most papers and the links among them (the
+#'   `top_n` of bibnets): a whole number of 1 or more; `NULL`, `Inf` or `"all"`
+#'   keeps every entry. Default 20, so that the figure can be read. For papers
+#'   only.
 #' @param communities For a network: colour the nodes by their community?
 #'   `FALSE` (default): one colour. `TRUE`: the communities
 #'   [cograph::communities()] finds with `"louvain"`. Or the name of another
 #'   of its methods, such as `"walktrap"`, `"fast_greedy"`, `"leiden"` or
 #'   `"infomap"`. Not used for papers.
-#' @param ... For a network or links: any argument of [cograph::splot()],
-#'   such as `layout`, `groups`, `node_size_range` or `edge_alpha`; it comes
-#'   before the style the network carries. Not used for papers.
+#' @param ... For a network or links: any argument of [cograph::splot()], such
+#'   as `layout`, `groups`, `node_size_range` or `edge_alpha`; it comes before
+#'   the style the network carries. Not used for papers. `top_n`, the earlier
+#'   name of `n`, is taken for this version with a warning of class
+#'   `scientometrics_renamed`.
 #'
 #' @return From the papers, a `ggplot` of three layers: the links as paths
 #'   (two halves per link, their data holding `value`, the weight of the
@@ -728,8 +743,13 @@ figure_map <- function(data, measure = c("papers", "percent"), links = FALSE, co
 #'   [network_of()] for the links alone, [figure_map()] for countries on a map.
 #' @export
 figure_network <- function(data, network = c("authors", "keywords", "keywords_plus", "countries", "institutions", "sources"),
-                         counting = "full", similarity = "none", threshold = 0, min_occur = 1L, top_n = 20, column = NULL,
+                         counting = "full", similarity = "none", threshold = 0, min_occur = 1L, n = 20, column = NULL,
                          sep = ";", span = NULL, remove = NULL, communities = FALSE, ...) {
+  earlier <- .earlier_arguments(list(...), c(top_n = "n"), if (!missing(n)) "n", others = TRUE)
+  if ("n" %in% names(earlier$now)) n <- earlier$now$n
+  top_n <- .bb_n_network(n)
+  # What cograph::splot() is given: everything in `...` but an earlier name.
+  splot <- \(network, more = list()) do.call(cograph::splot, c(list(network), utils::modifyList(more, earlier$rest, keep.null = TRUE)))
   # A network is drawn by cograph::splot(), in the style it carries; any argument of splot() given here comes
   # before that style. Links (a network of bibnets, or any table with the columns from and to) are a network too,
   # drawn in the same style; a matrix or an igraph graph is drawn as cograph draws it.
@@ -743,19 +763,17 @@ figure_network <- function(data, network = c("authors", "keywords", "keywords_pl
       data <- bibnets::to_cograph(links)
       data$meta$splot <- list(renderer = "network", defaults = .an_style(data, links, FALSE))
     }
-    if (isFALSE(communities)) return(invisible(cograph::splot(data, ...)))
+    if (isFALSE(communities)) return(invisible(splot(data)))
     # The communities cograph finds, each in a colour of its own, with a legend.
     method <- if (isTRUE(communities)) "louvain" else communities
     .bb_one_string(method, "communities")
     found <- cograph::communities(data, method = method, seed = 1)
-    asked <- utils::modifyList(list(groups = paste("Community", found$community), legend = TRUE,
-                                    legend_position = "bottomleft", legend_size = 0.7, legend_edge_colors = FALSE),
-                              list(...), keep.null = TRUE)
-    return(invisible(do.call(cograph::splot, c(list(data), asked))))
+    return(invisible(splot(data, list(groups = paste("Community", found$community), legend = TRUE,
+                                      legend_position = "bottomleft", legend_size = 0.7, legend_edge_colors = FALSE))))
   }
   network <- match.arg(network)
   edges <- as.data.frame(network_of(data, network, counting = counting, similarity = similarity, threshold = threshold,
-                                 min_occur = min_occur, top_n = top_n, column = column, sep = sep, span = span,
+                                 min_occur = min_occur, n = top_n, column = column, sep = sep, span = span,
                                  remove = remove))
   if (nrow(edges) == 0L) .bad_input("the network has no link to draw")
   .bb_say_network("plot_network", network, counting, similarity, threshold, min_occur, top_n, edges)
@@ -773,18 +791,31 @@ figure_network <- function(data, network = c("authors", "keywords", "keywords_pl
 #' Each is `plot(x, type = ...)` under a name of its own, and takes the same
 #' further arguments.
 #'
+#' Every kind draws the entries the result holds, the same set in each: the
+#' `n` entries asked for when the result was made. `n` here draws only the
+#' first `n` of them.
+#'
 #' * `figure_bar()`: a bar per entry, as long as its papers, the count written
-#'   at its end; a table by period has a panel per period.
+#'   at its end; a table by period has a panel per period. Up to 40 entries
+#'   are one column of bars; more are set in columns side by side (two up to
+#'   80 entries, three up to 120, four up to 160), each continuing the ranking
+#'   of the one before on the same axis, with smaller text. Past 160 entries
+#'   the first 160 are drawn, the most whose names can be read, and a message
+#'   says so.
 #' * `figure_treemap()`: a tile per entry, its area the papers; a panel per
 #'   period. Needs treemapify.
-#' * `figure_marimekko()`: the nine most frequent entries (eight by period,
-#'   the rest as "Other") as tiles, each tile's area its share of the papers
-#'   of the entries drawn; a panel per period, an entry in the same colour in
-#'   each.
-#' * `figure_waffle()`: a hundred squares shared among the eight most frequent
-#'   entries in proportion to their papers; a panel per period.
+#' * `figure_marimekko()`: tiles whose areas are shares of the papers of the
+#'   entries of the result. The eight most frequent entries are a tile each;
+#'   the other entries of the result are one tile together, "Other", named
+#'   with how many they are. A panel per period, an entry in the same colour
+#'   in each.
+#' * `figure_waffle()`: a hundred squares shared among the same parts (the
+#'   eight most frequent entries and "Other" for the others of the result) in
+#'   proportion to their papers; a panel per period.
 #' * `plot_alluvials()`: the entries' shares flowing from period to period.
-#'   It needs a table by period (`every =`). Needs ggalluvial.
+#'   It needs a table by period (`every =`). Needs ggalluvial. Past nine
+#'   entries, the eight that rank highest in any period flow each on its own
+#'   and the others together as "Other".
 #'
 #' @details
 #' The squares of a waffle are shared by largest remainders: each entry
@@ -797,13 +828,16 @@ figure_network <- function(data, network = c("authors", "keywords", "keywords_pl
 #' legend, so that no part is read by colour alone.
 #'
 #' @param x A ranking: the result of [keyword_descriptives()] or [country_collaboration()], with or without `every`.
+#' @param n Draw only the first `n` entries of the result (of each period, for
+#'   a table by period): a whole number of 1 or more. Default `NULL`: every
+#'   entry the result holds.
 #' @param ... Further arguments of [plot()], such as `case`, `label` (for a
 #'   marimekko: `"percent"`, `"count"` or `"none"`) or `measure` (for bars:
 #'   `"papers"` or `"percent"`).
 #'
 #' @return A `ggplot`. A bar figure has a layer of bars and one of counts; a
 #'   waffle a layer of a hundred tiles per panel; a marimekko a layer of one
-#'   rectangle per entry drawn.
+#'   rectangle per part drawn.
 #'
 #'   Raises `scientometrics_bad_input` when `x` is not a result of the
 #'   package, when the figure does not apply to it (a ranking of another
@@ -830,23 +864,23 @@ figure_network <- function(data, network = c("authors", "keywords", "keywords_pl
 #'   [figure_map()] for countries on a world map; [keyword_descriptives()],
 #'   [keyword_descriptives()].
 #' @export
-figure_bar <- function(x, ...) .bb_plot_kind(x, "bars", ...)
+figure_bar <- function(x, n = NULL, ...) .bb_plot_kind(x, "bars", n = n, ...)
 
 #' @rdname figure_bar
 #' @export
-figure_treemap <- function(x, ...) .bb_plot_kind(x, "treemap", ...)
+figure_treemap <- function(x, n = NULL, ...) .bb_plot_kind(x, "treemap", n = n, ...)
 
 #' @rdname figure_bar
 #' @export
-figure_marimekko <- function(x, ...) .bb_plot_kind(x, "marimekko", ...)
+figure_marimekko <- function(x, n = NULL, ...) .bb_plot_kind(x, "marimekko", n = n, ...)
 
 #' @rdname figure_bar
 #' @export
-figure_waffle <- function(x, ...) .bb_plot_kind(x, "waffle", ...)
+figure_waffle <- function(x, n = NULL, ...) .bb_plot_kind(x, "waffle", n = n, ...)
 
 #' @rdname figure_bar
 #' @export
-plot_alluvials <- function(x, ...) .bb_plot_kind(x, "alluvial", ...)
+plot_alluvials <- function(x, n = NULL, ...) .bb_plot_kind(x, "alluvial", n = n, ...)
 
 #' Draw the flows between the layers of a network as an alluvial diagram
 #'
@@ -868,6 +902,8 @@ plot_alluvials <- function(x, ...) .bb_plot_kind(x, "alluvial", ...)
 #' @param x A network of several kinds of node from [networks()].
 #'   A ranking of [keyword_descriptives()], [keyword_descriptives()] or [country_collaboration()] is drawn as
 #'   [plot_alluvials()] draws it.
+#' @param n For a ranking by period only, as in [plot_alluvials()]. A network
+#'   is drawn with the entries it was built with.
 #' @param ... Arguments of `cograph::plot_transitions()`, such as `label_size`,
 #'   `flow_fill`, `flow_color_by`, `show_values`, `min_flow` or `title`.
 #'
@@ -890,8 +926,9 @@ plot_alluvials <- function(x, ...) .bb_plot_kind(x, "alluvial", ...)
 #'   figure_alluvial(flows)
 #' }
 #' @export
-figure_alluvial <- function(x, ...) {
-  if (inherits(x, "scientometrics_result")) return(.bb_plot_kind(x, "alluvial", ...))
+figure_alluvial <- function(x, n = NULL, ...) {
+  if (inherits(x, "scientometrics_result")) return(.bb_plot_kind(x, "alluvial", n = n, ...))
+  if (!is.null(n)) .bad_input("`n` is for a ranking by period; a network is drawn with the entries it was built with")
   layers <- if (inherits(x, "scientometrics_network")) x$meta$layers
   if (is.null(layers)) {
     .bad_input(paste("`x` must be a network of several kinds of node, as",
@@ -920,11 +957,11 @@ figure_alluvial <- function(x, ...) {
   do.call(cograph::plot_transitions, c(list(flows), asked))
 }
 
-.bb_plot_kind <- function(x, type, ...) {
+.bb_plot_kind <- function(x, type, n = NULL, ...) {
   if (!inherits(x, "scientometrics_result")) {
     .bad_input(sprintf("`x` must be a result of the package, not %s", class(x)[1L]))
   }
-  plot(x, type = type, ...)
+  plot(x, type = type, n = n, ...)
 }
 
 # ---- bands: one band per entry, one mark per paper ----------------------------------------
@@ -1056,7 +1093,10 @@ figure_alluvial <- function(x, ...) {
 #'   the trend test, also written at the right), `"year"` (the year, from the
 #'   first to the last) or `"none"` (one colour).
 #' @param background The band behind the marks: `"light"` or `"dark"`.
-#' @param n How many entries to draw: a whole number, 1 or more. Default 20.
+#' @param n How many entries to draw: a whole number of 1 or more. Default
+#'   `NULL`: every entry the result holds. With a number, the entries drawn are
+#'   those with the highest mean share of the papers in the first, the middle or
+#'   the last third of the years.
 #' @param thickness The width of a tick or of a line, in the line widths of
 #'   ggplot2: a number from 0.05 to 10. Default: 0.3 for ticks, 4.2 for
 #'   lines.
@@ -1106,7 +1146,7 @@ figure_alluvial <- function(x, ...) {
 #'   [plot.scientometrics_result()] for its other figures.
 #' @export
 figure_bands <- function(x, marks = c("ticks", "dots", "points", "lines"), unit = c("papers", "rate"),
-                       colour = c("trend", "year", "none"), background = c("light", "dark"), n = 20,
+                       colour = c("trend", "year", "none"), background = c("light", "dark"), n = NULL,
                        thickness = NULL, size = NULL, jitter = 1, height = 0.72, diamond = TRUE, labels = FALSE,
                        counts = TRUE, colours = NULL, case = c("title", "asis"), seed = 1) {
   about <- attr(x, "describe")
@@ -1118,7 +1158,7 @@ figure_bands <- function(x, marks = c("ticks", "dots", "points", "lines"), unit 
   colour <- .bb_choice(colour, c("trend", "year", "none"), "colour")
   background <- .bb_choice(background, c("light", "dark"), "background")
   case <- .bb_choice(case, c("title", "asis"), "case")
-  .bb_whole(n, "n")
+  n <- .bb_n(n %||% Inf)
   .bb_whole(seed, "seed", least = 0)
   thickness <- thickness %||% if (marks == "lines") 4.2 else 0.3
   .bb_amount(thickness, "thickness", 0.05, 10)
@@ -1140,7 +1180,7 @@ figure_bands <- function(x, marks = c("ticks", "dots", "points", "lines"), unit 
   third <- pmin(3L, 1L + (3L * (table$year - first)) %/% (last - first + 1L))
   best <- apply(tapply(table$percent, list(table$name, third), mean), 1L, max, na.rm = TRUE)
   best <- best[order(-best, names(best))]
-  shown <- table[table$name %in% names(utils::head(best, n)), ]
+  shown <- table[table$name %in% names(.bb_head(best, n)), ]
   # What is counted along a band: papers, or papers in every 1,000 of the year.
   shown$count <- if (unit == "papers" && !(marks %in% c("points", "lines"))) shown$papers else round(10 * shown$percent)
   totals <- tapply(shown$count, shown$name, sum)

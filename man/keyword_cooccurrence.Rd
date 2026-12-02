@@ -100,8 +100,9 @@ one paper share a cell, separated by \code{sep}.}
 \code{"keywords_plus"} or \code{"document_types"}; not the field of the function
 itself.}
 
-\item{n}{How many of the most frequent entries of the field to follow: one
-whole number. Default 15.}
+\item{n}{How many of the most frequent entries of the field to follow: a
+whole number of 1 or more, or \code{Inf} or \code{"all"} for every one. Default 15,
+the rows a matrix of two fields still reads well with.}
 
 \item{column, by_column}{A column to read in place of the field's own, for
 the field and for \code{by}. Default \code{NULL}: the field's own column.}

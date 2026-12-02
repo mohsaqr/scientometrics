@@ -7,11 +7,11 @@
 \alias{knit_print.scientometrics_analysis}
 \title{Show a result as HTML tables in a Quarto or R Markdown document}
 \usage{
-\method{knit_print}{scientometrics_result}(x, options = list(), n = 20, ...)
+\method{knit_print}{scientometrics_result}(x, options = list(), n = NULL, ...)
 
 \method{knit_print}{scientometrics_table}(x, options = list(), ...)
 
-\method{knit_print}{scientometrics_analysis}(x, options = list(), n = 20, ...)
+\method{knit_print}{scientometrics_analysis}(x, options = list(), n = NULL, ...)
 }
 \arguments{
 \item{x}{A result of the package: a \code{scientometrics_result} or a
@@ -20,7 +20,8 @@
 \item{options}{The chunk options, given by knitr. Not used.}
 
 \item{n}{The number of rows shown of each table, a whole number. Default
-20.}
+\code{NULL}: every row of a ranking (the entries asked for are the entries shown)
+and the first 20 rows of any other table.}
 
 \item{...}{Not used.}
 }
@@ -43,8 +44,8 @@ are written for reading: whole numbers with a comma between thousands
 (but not in a column of years), other numbers at two decimals, and
 numbers below one at three significant digits; \code{TRUE} and \code{FALSE} are
 \code{yes} and \code{no}, a missing value is an empty cell, and text is cut at 80
-characters. A table longer than \code{n} rows shows its first \code{n} and says how
-many there are. The corpus summary of \code{\link[=keyword_descriptives]{keyword_descriptives()}} is shown by its
+characters. A ranking of entries is shown whole; any other table longer
+than 20 rows (or \code{n}) shows its first rows and says how many there are. The corpus summary of \code{\link[=keyword_descriptives]{keyword_descriptives()}} is shown by its
 sections, \code{\link[=field_growth]{field_growth()}} in words with the fitted counts as a second table,
 and a status verb by its lines.
 

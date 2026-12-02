@@ -7,11 +7,12 @@
 reference_periods(
   data,
   width = 5,
-  top = 10,
+  n = 10,
   cited_span = NULL,
   identity = c("work", "text"),
   sep = ";",
   span = NULL,
+  ...,
   plot = FALSE
 )
 }
@@ -23,8 +24,10 @@ of \code{\link[=reference_extract]{reference_extract()}}, which is read once for
 \item{width}{The citing years in each period: one whole number, 1 or more.
 Default 5.}
 
-\item{top}{How many of the largest deviations of a period are its peaks:
-one whole number, 1 or more. Default 10.}
+\item{n}{How many of the largest deviations of a period are its peaks: a
+whole number of 1 or more, or \code{Inf} or \code{"all"} for every positive deviation.
+Default 10. It defines the peaks, not the rows returned: the table has one
+row per cited year and period.}
 
 \item{cited_span}{The first and last cited years kept, such as
 \code{c(1850, 2000)}, both included; \code{NULL} (default) keeps all.}
@@ -38,6 +41,10 @@ identity it was read with.}
 
 \item{span}{The citing years to keep, such as \code{c(1990, 2025)}; \code{NA} leaves
 an end open. Default \code{NULL}: every year.}
+
+\item{...}{An argument under its earlier name, taken for this version with a
+warning of class \code{scientometrics_renamed}: \code{top} for \code{n}. Any other argument
+is refused.}
 
 \item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
@@ -105,8 +112,8 @@ below its median ranks lowest: Marx and colleagues use signed count
 deviations, while Comins and Leydesdorff speak of "absolute deviation",
 which may mean the deviation in counts (not in percent) rather than its
 size. A cited year is a \code{peak} of a period when its deviation is above 0
-and among the \code{top} largest of the period (ties at the cut-off included);
-\code{top}, the positive sign and the handling of ties are choices of this
+and among the \code{n} largest of the period (ties at the cut-off included);
+\code{n}, the positive sign and the handling of ties are choices of this
 package, since Comins and Leydesdorff's "highly referenced" has no number.
 
 A cited year is \code{sticky} when it is a peak in at least three periods whose
@@ -137,7 +144,7 @@ papers <- data.frame(
                      sep = "; ")
 )
 # Pavlov (1927) peaks in all four periods, 1990 to 2005: a sticky year.
-roots <- reference_periods(papers, width = 5, top = 1)
+roots <- reference_periods(papers, width = 5, n = 1)
 get_results(roots, "peaks")
 periods <- get_results(roots, "periods")
 subset(periods, peak)

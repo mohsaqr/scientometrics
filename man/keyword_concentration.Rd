@@ -12,7 +12,7 @@
 \usage{
 keyword_concentration(
   data,
-  top = c(0.01, 0.05, 0.1),
+  share = c(0.01, 0.05, 0.1),
   boot = 0,
   conf_level = 0.95,
   cores = 1,
@@ -22,13 +22,14 @@ keyword_concentration(
   span = NULL,
   every = NULL,
   remove = NULL,
+  ...,
   plus = FALSE,
   plot = FALSE
 )
 
 author_concentration(
   data,
-  top = c(0.01, 0.05, 0.1),
+  share = c(0.01, 0.05, 0.1),
   boot = 0,
   conf_level = 0.95,
   cores = 1,
@@ -38,12 +39,13 @@ author_concentration(
   span = NULL,
   every = NULL,
   remove = NULL,
+  ...,
   plot = FALSE
 )
 
 source_concentration(
   data,
-  top = c(0.01, 0.05, 0.1),
+  share = c(0.01, 0.05, 0.1),
   boot = 0,
   conf_level = 0.95,
   cores = 1,
@@ -53,12 +55,13 @@ source_concentration(
   span = NULL,
   every = NULL,
   remove = NULL,
+  ...,
   plot = FALSE
 )
 
 country_concentration(
   data,
-  top = c(0.01, 0.05, 0.1),
+  share = c(0.01, 0.05, 0.1),
   boot = 0,
   conf_level = 0.95,
   cores = 1,
@@ -68,12 +71,13 @@ country_concentration(
   span = NULL,
   every = NULL,
   remove = NULL,
+  ...,
   plot = FALSE
 )
 
 institution_concentration(
   data,
-  top = c(0.01, 0.05, 0.1),
+  share = c(0.01, 0.05, 0.1),
   boot = 0,
   conf_level = 0.95,
   cores = 1,
@@ -83,12 +87,13 @@ institution_concentration(
   span = NULL,
   every = NULL,
   remove = NULL,
+  ...,
   plot = FALSE
 )
 
 type_concentration(
   data,
-  top = c(0.01, 0.05, 0.1),
+  share = c(0.01, 0.05, 0.1),
   boot = 0,
   conf_level = 0.95,
   cores = 1,
@@ -98,6 +103,7 @@ type_concentration(
   span = NULL,
   every = NULL,
   remove = NULL,
+  ...,
   plot = FALSE
 )
 }
@@ -107,9 +113,9 @@ columns of \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}
 a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
 one paper share a cell, separated by \code{sep}.}
 
-\item{top}{The top shares to report, as proportions of the entries: numbers
-above 0 and up to 1. Default \code{c(0.01, 0.05, 0.10)}: the top 1, 5 and 10
-percent of entries.}
+\item{share}{The shares of the largest entries to report, as proportions of
+the entries: numbers above 0 and up to 1. Default \code{c(0.01, 0.05, 0.10)}: the
+top 1, 5 and 10 percent of entries.}
 
 \item{boot}{Bootstrap draws for the intervals: a whole number, 0 or more.
 Default 0, no intervals.}
@@ -150,6 +156,10 @@ Only a whole value is left out, never part of one; capitals and spacing
 are overlooked. The data is not changed, and a message counts what was
 left out. Default \code{NULL}: nothing.}
 
+\item{...}{An argument under its earlier name, taken for this version with a
+warning of class \code{scientometrics_renamed}: \code{top} for \code{share}. Any other
+argument is refused.}
+
 \item{plus}{For keywords only: \code{TRUE} counts the Keywords Plus of the database in place of the
 authors' keywords. Default \code{FALSE}.}
 
@@ -161,16 +171,17 @@ A \code{scientometrics_result}. Its table
 \code{get_results(x, "concentration")} (also \code{as.data.frame(x)}) has one row
 per measure: \code{measure} (\code{entries}, \code{papers} (all appearances), \code{gini},
 \code{hhi}, \code{effective_entries}, one \verb{top_<p>_percent_share} per value of
-\code{top}, \code{entries_for_half} and \code{percent_entries_for_half}), \code{value}, and
-\code{conf_low} and \code{conf_high} (the bootstrap interval; \code{NA} without \code{boot}
-and for the measures that get none). A field without any entry has
+\code{share}, \code{entries_for_half} and \code{percent_entries_for_half}) and \code{value}.
+With \code{boot} above 0 it also has \code{conf_low} and \code{conf_high}, the bootstrap
+interval (\code{NA} for the measures that get none); without \code{boot} no interval
+is computed and the two columns are absent. A field without any entry has
 \code{entries} and \code{papers} of 0 and the other measures \code{NA}. With \code{every}, a
 first column \code{period}. \code{plot()} draws the Lorenz
 curve.
 
 Raises \code{scientometrics_bad_input} when \code{data} is not a data frame with
 rows; the field's column (or \code{column})
-is absent; \code{top} is not proportions above 0 and up to 1; \code{boot}, \code{cores}
+is absent; \code{share} is not proportions above 0 and up to 1; \code{boot}, \code{cores}
 or \code{seed} is not a whole number in its range; \code{conf_level} is not between
 0 and 1; or \code{sep}, \code{span} or \code{every} is not valid. Warns \code{scientometrics_boot_undefined} when some draws hold
 no entry (they are left out of the intervals) and \code{scientometrics_serial}
@@ -198,7 +209,7 @@ entry holds nearly all;
 squared shares \eqn{\sum (x_i / T)^2}{sum((x_i / T)^2)}, from \code{1 / n} to 1;
 \item \code{effective_entries}, \code{1 / hhi}: the number of entries of equal size that
 would be as concentrated;
-\item \verb{top_<p>_percent_share}, for each proportion \code{p} of \code{top}: the percentage
+\item \verb{top_<p>_percent_share}, for each proportion \code{p} of \code{share}: the percentage
 of appearances held by the \verb{ceiling(p n)} largest entries, at least one;
 \item \code{entries_for_half}, the fewest entries that hold half of the
 appearances, and \code{percent_entries_for_half}, the same as a percentage of
@@ -228,7 +239,7 @@ papers <- data.frame(
   SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A", "JOURNAL C", "JOURNAL B")
 )
 source_concentration(papers)
-source_concentration(papers, top = c(0.5, 1))
+source_concentration(papers, share = c(0.5, 1))
 source_concentration(papers, boot = 50, seed = 1)
 }
 \references{

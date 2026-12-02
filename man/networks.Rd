@@ -13,7 +13,7 @@ networks(
   similarity = "none",
   threshold = 0,
   min_occur = 1L,
-  top_n = 50,
+  n = 50,
   attention = NULL,
   by = NULL,
   prune = NULL,
@@ -59,9 +59,9 @@ bibnets: \code{"none"} (default, the count as it is), \code{"association"},
 
 \item{min_occur}{The fewest papers an entry is kept with. Default 1.}
 
-\item{top_n}{How many entries the network holds: the \code{top_n} on most
-papers, and the links among them. Default 50. \code{Inf} or \code{"all"} keeps
-every entry, which for the authors or the references of a field is
+\item{n}{How many entries the network holds: the \code{n} on most papers, and the
+links among them (the \code{top_n} of bibnets). Default 50. \code{Inf} or \code{"all"}
+keeps every entry, which for the authors or the references of a field is
 thousands of nodes; betweenness then takes long (\code{measures}).}
 
 \item{attention}{Weights each entry by its place in the paper, as in
@@ -86,7 +86,7 @@ as \code{\link[bibnets:filter_top]{bibnets::filter_top()}} does. Default \code{N
 \code{"eigenvector"} and \code{"betweenness"}. Others of cograph can be named,
 such as \code{"closeness"} or \code{"pagerank"}. \code{NULL}: none, and the result has
 no table \code{"measures"}. On thousands of nodes betweenness takes minutes;
-\code{top_n} keeps a network small.}
+\code{n} keeps a network small.}
 
 \item{plot}{Draw the network as well, with \code{\link[=figure_network]{figure_network()}}? Default
 \code{FALSE}.}
@@ -124,8 +124,8 @@ are overlooked. The data is not changed, and a message counts what was
 left out. Default \code{NULL}: nothing.}
 
 \item{...}{Further arguments of the bibnets function that builds the
-network, such as \code{self_loops}, \code{position_weights} or
-\code{first_last_weight}.}
+network. \code{top_n}, the earlier name of \code{n}, is taken for this version with a
+warning of class \code{scientometrics_renamed}.}
 }
 \value{
 A \code{scientometrics_network}, which is also a \code{cograph_network} as
@@ -182,9 +182,10 @@ The result is a \code{cograph_network}: every function of cograph takes it, and
 \details{
 \strong{Building.} bibnets builds the network, with its own arguments under
 their own names and meanings: \code{counting}, \code{similarity}, \code{threshold},
-\code{min_occur}, \code{top_n} and \code{attention}. The defaults are those of bibnets
+\code{min_occur}, \code{top_n} (here \code{n}) and \code{attention}. The defaults are those of bibnets
 (every paper counts 1, no normalisation), except one: the network holds
-the 50 entries on most papers (\code{top_n}), where bibnets keeps all; \code{top_n = Inf} or \code{"all"} keeps all. Every decision is kept in the result, in words:
+the 50 entries on most papers (\code{n}), where bibnets keeps all; \code{n = Inf}
+or \code{"all"} keeps all. Every decision is kept in the result, in words:
 \code{get_results(x, "construction")}.
 
 \strong{The links by kind of node} (\code{type}; the first is the default):\tabular{ll}{

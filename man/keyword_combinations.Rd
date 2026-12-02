@@ -10,46 +10,50 @@
 \usage{
 keyword_combinations(
   data,
-  n = 8,
-  top = 15,
+  n = 20,
+  entries = 8,
   column = NULL,
   sep = ";",
   span = NULL,
   remove = NULL,
+  ...,
   plus = FALSE,
   plot = FALSE
 )
 
 author_combinations(
   data,
-  n = 8,
-  top = 15,
+  n = 20,
+  entries = 8,
   column = NULL,
   sep = ";",
   span = NULL,
   remove = NULL,
+  ...,
   plot = FALSE
 )
 
 country_combinations(
   data,
-  n = 8,
-  top = 15,
+  n = 20,
+  entries = 8,
   column = NULL,
   sep = ";",
   span = NULL,
   remove = NULL,
+  ...,
   plot = FALSE
 )
 
 institution_combinations(
   data,
-  n = 8,
-  top = 15,
+  n = 20,
+  entries = 8,
   column = NULL,
   sep = ";",
   span = NULL,
   remove = NULL,
+  ...,
   plot = FALSE
 )
 }
@@ -57,11 +61,13 @@ institution_combinations(
 \item{data}{A bibliography (\code{\link[=data_tidy]{data_tidy()}}, \code{\link[=data_read]{data_read()}}) or a bibliometrix
 data frame.}
 
-\item{n}{The number of most frequent entries followed, 2 or more. Default
-8.}
+\item{n}{How many combinations to return, most papers first: a whole number
+of 1 or more, or \code{Inf} or \code{"all"} for every one. Default 20. Until 0.2.2
+this was \code{top}, and \code{n} was what \code{entries} is now.}
 
-\item{top}{The number of combinations returned, most papers first.
-Default 15.}
+\item{entries}{How many of the most frequent entries are followed: a whole
+number of 2 or more, or \code{Inf} or \code{"all"}. Default 8, the rows a figure of
+dots under the bars still reads well with.}
 
 \item{column}{A column to count in place of the field's own. Default
 \code{NULL}.}
@@ -73,6 +79,11 @@ all.}
 
 \item{remove}{Values left out of the count, as in \code{\link[=keyword_descriptives]{keyword_descriptives()}}. Default
 \code{NULL}.}
+
+\item{...}{An argument under its earlier name, taken for this version with a
+warning of class \code{scientometrics_renamed}: \code{top} for \code{n}. A call that gives
+\code{top} is read as it was written: its \code{n}, if any, is the present \code{entries}.
+Any other argument is refused.}
 
 \item{plus}{For keywords only: \code{TRUE} counts the Keywords Plus of the database in place of the
 authors' keywords. Default \code{FALSE}.}
@@ -88,8 +99,8 @@ combination, most papers first: \code{rank} (ties share the lowest rank),
 \code{entries} (how many), \code{papers} and \code{percent_papers} (of all the papers of
 \code{data}, with or without a followed entry). \code{plot(x)} draws it.
 
-Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{n} below 2, a bad
-\code{top} or \code{sep}, no paper in \code{span}, and a field or column that is not in
+Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{entries} below 2, a bad
+\code{n} or \code{sep}, no paper in \code{span}, and a field or column that is not in
 the data.
 }
 \description{
@@ -102,12 +113,12 @@ the result as bars over a matrix of dots (an UpSet plot; Lex et al.,
 2014).
 }
 \details{
-The \code{n} entries on most papers are followed. A paper's combination is the
+The \code{entries} entries on most papers are followed. A paper's combination is the
 set of followed entries it carries, whatever else it carries; a paper
 with none of them is not counted. A combination of one entry is a paper
 with that entry and none of the other followed ones. Each counted paper
 is in exactly one combination, so \code{papers} adds to the papers with a
-followed entry (before \code{top} cuts the table). Combinations are ranked by
+followed entry (before \code{n} cuts the table). Combinations are ranked by
 their papers; among equals the smaller combination comes first, then the
 one of the more frequent entries.
 }
@@ -119,7 +130,7 @@ papers <- data_tidy(data.frame(
 pairs <- keyword_combinations(papers)
 pairs
 # Following the two most frequent keywords only: paper 3 counts as MOOC + Chatbot.
-keyword_combinations(papers, n = 2)
+keyword_combinations(papers, entries = 2)
 plot(pairs)
 }
 \references{

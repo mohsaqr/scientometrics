@@ -25,8 +25,8 @@ data frame).}
 \code{"author"}: the authors of the cited works. \code{"source"}: the sources the
 cited works appeared in (journals, mostly).}
 
-\item{n}{How many rows to return, most cited first: one whole number, 1
-or more. Default 20; \code{Inf} for all.}
+\item{n}{How many rows to return, most cited first: a whole number of 1 or
+more, or \code{Inf} or \code{"all"} for every one. Default 20.}
 
 \item{authors}{With \code{field = "author"} only: \code{"all"} (default) counts
 every author of a reference, \code{"first"} its first author alone. Any other
@@ -76,7 +76,7 @@ For \code{field = "source"}, one row per source: \code{rank}, \code{source} (in
 capitals), \code{citations} (appearances of its works), \code{references}
 (distinct works of the source), \code{papers} and \code{percent_papers}.
 
-\code{print(x)} shows the table, \code{plot(x)} draws the first 30 rows as bars.
+\code{print(x)} shows the table, \code{plot(x)} draws its rows as bars.
 
 Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{field}, \code{authors},
 \code{n}, \code{sep}, \code{span} or \code{remove}; for \code{authors = "first"} with a field

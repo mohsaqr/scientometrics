@@ -441,7 +441,7 @@ network_coupling <- function(data, analysis = c("documents", "authors", "sources
   if (analysis != "documents" && field != "references") {
     .bad_input("authors and sources are coupled by their references only: `field` must be \"references\"")
   }
-  .bb_whole(n, "n")
+  n <- .bb_n(n)
   if (!(is.numeric(minfreq) && length(minfreq) == 1L && !is.na(minfreq) && minfreq >= 0)) {
     .bad_input("`minfreq` must be one number, 0 or more")
   }

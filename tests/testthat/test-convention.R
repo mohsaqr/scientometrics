@@ -68,7 +68,7 @@ test_that("a subject runs its analyses: the core, all, or those named", {
   expect_true("evolution" %in% attr(suppressWarnings(quiet(themes(yearly, analysis = c("map", "evolution")))), "skipped")$analysis)
   expect_error(suppressWarnings(quiet(references(yearly, analysis = "all"))), class = "scientometrics_bad_input")
   expect_error(keywords(yearly, analysis = "survival"), class = "scientometrics_bad_input")
-  expect_error(keywords(yearly, n = 3), class = "scientometrics_bad_input")
+  expect_error(keywords(yearly, span = c(2018, 2020)), class = "scientometrics_bad_input")
   expect_error(keywords(yearly, analysis = 1), class = "scientometrics_bad_input")
   expect_error(get_results(core, analysis = "none"), class = "scientometrics_bad_input")
 })
