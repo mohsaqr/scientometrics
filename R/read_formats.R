@@ -177,8 +177,11 @@ data_formats <- function() .rd_formats
         !(point >= 0x7FL & point <= 0x9FL)
       letters <- codes
       letters[usable] <- vapply(point[usable], intToUtf8, character(1))
-      # A tab or a line end written as a code ("&#13;" in OpenAlex abstracts) is a space.
+      # A tab or a line end written as a code ("&#13;" in OpenAlex abstracts) is a space. The two signs that part
+      # the values of a cell are not written out as themselves, or one name would become two: ";" is ",", "|" is "/".
       letters[!is.na(point) & point %in% c(9L, 10L, 13L)] <- " "
+      letters[!is.na(point) & point == 59L] <- ","
+      letters[!is.na(point) & point == 124L] <- "/"
       letters
     })
   }

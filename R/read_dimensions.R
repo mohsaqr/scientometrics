@@ -47,6 +47,8 @@
 # field "&NA;" is empty. A volume without a digit ("Publish Ahead of Print") is left out.
 .dim_references <- function(cells) {
   cells <- as.character(cells)
+  # A space after the ";" that parts two references (some exports write "; ") is no part of the reference.
+  cells <- gsub(";[[:space:]]+(?=\\[|pub\\.[0-9]|(?:[A-Za-z0-9.]\\|){5})", ";", cells, perl = TRUE)
   # The spelled-out identifiers, each written as one word again.
   spelled <- "(?<=^|;)(?:[A-Za-z0-9.]\\|){5,}[A-Za-z0-9.](?=;|$)"
   has_spelled <- !is.na(cells) & grepl(spelled, cells, perl = TRUE)

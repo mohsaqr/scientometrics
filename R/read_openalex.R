@@ -22,8 +22,12 @@
   raw <- .rd_csv(file)
   if (nrow(raw) == 0L) .bad_input(sprintf("no OpenAlex record found in %s", file))
   fields <- ncol(raw)
-  text_columns <- c("title", "display_name", "abstract")
-  listed <- !names(raw) %in% text_columns & vapply(raw, \(column) any(grepl("|", column, fixed = TRUE)), logical(1))
+  # A column is a list when OpenAlex writes several values in it; the fields that hold one value for a work (its
+  # title, DOI, identifiers, year, pages, access) are never lists, whatever signs a value holds.
+  single <- names(raw) %in% c("id", "doi", "title", "display_name", "abstract", "publication_year", "publication_date",
+                              "type", "language", "cited_by_count") |
+    grepl("^(ids|biblio|open_access|primary_location|best_oa_location)[.]", names(raw))
+  listed <- !single & vapply(raw, \(column) any(grepl("|", column, fixed = TRUE)), logical(1))
   raw[listed] <- lapply(raw[listed], \(column) gsub("[[:space:]]*\\|[[:space:]]*", "; ", gsub(";", ",", column, fixed = TRUE)))
   raw[] <- lapply(raw, .sc_blank_to_na)
   papers <- raw
@@ -181,12 +185,21 @@
 # (one work per line, as the OpenAlex snapshot writes them). Crossref's {"message": {"items": [...]}} too.
 .oa_json_works <- function(file, what) {
   .bb_needs_package("jsonlite", sprintf("reading %s JSON", what))
-  lines <- .rd_lines(file)
+  # The text is repaired after the JSON is read, value by value: a letter written as a code may be a quotation
+  # mark ("&#34;"), which would end the value it is in if it were written out before.
+  lines <- .rd_lines(file, repair = FALSE)
   lines <- lines[nzchar(trimws(lines))]
   json_lines <- length(lines) > 1L && all(grepl("^\\{.*\\}$", trimws(lines)))
   parsed <- if (json_lines) lapply(lines, jsonlite::fromJSON, simplifyVector = FALSE) else {
     jsonlite::fromJSON(paste(lines, collapse = "\n"), simplifyVector = FALSE)
   }
+  changed <- 0L
+  parsed <- rapply(parsed, \(value) {
+    repaired <- .rd_repair(value)
+    changed <<- changed + attr(repaired, "repaired")
+    as.character(repaired)
+  }, classes = "character", how = "replace")
+  .rd_repair_said(changed, file, "values")
   if (!is.null(parsed$message)) parsed <- parsed$message
   if (!is.null(parsed$items)) parsed <- parsed$items
   if (!is.null(parsed$results)) parsed <- parsed$results
