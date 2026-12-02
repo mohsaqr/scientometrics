@@ -79,6 +79,22 @@ default is 20; every entry is `n = Inf` or `n = "all"`.
   authors; and an ORCID of Web of Science is matched on the family name of the author, with the given names
   starting alike.
 
+## Corrections after an outside review of 0.2.2
+
+* A keyword written several times on one paper is one paper of the keyword in `keyword_trends()` and the other
+  `_trends()`: a share of the papers of a year no longer passes 100%.
+* Papers without a label (`SR` missing or empty) are no longer taken for repeats of one another and dropped from the
+  keyword analyses.
+* An author written twice on one byline has that paper once in `author_hindex()`. bibliometrix counts it twice, so
+  such authors can have a lower index here.
+* In `networks()` the measures that follow paths (betweenness, closeness) read a stronger tie as a shorter way, as
+  `network_measures()` does.
+* `citation_normalised(by = "countries")` gives each country its paper when an author has institutions in two
+  countries, instead of a country named for both.
+* Reading: a Dimensions reference written after `"; "` is kept; an OpenAlex field that holds one value (the DOI,
+  the title) is never rewritten as a list; an OpenAlex or Crossref JSON file whose text holds `&#34;` is read; the
+  codes of `;` and `|` are written `,` and `/`, so that a name does not become two.
+
 # scientometrics 0.2.2
 
 ## Searching a bibliography

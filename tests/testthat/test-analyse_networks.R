@@ -68,7 +68,9 @@ test_that("the network is a cograph network with its tables as data frames", {
   expect_equal(tables$measures$strength_all[tables$measures$node == "ADA A"], 4)
   expect_equal(nrow(tables$properties), 1)
   # The measures are those cograph gives for the same network.
-  asked <- cograph::centrality(network, measures = c("degree", "strength", "eigenvector", "betweenness"))
+  # The measures that follow paths read a stronger tie as a shorter way.
+  asked <- suppressMessages(cograph::centrality(network, measures = c("degree", "strength", "eigenvector", "betweenness"),
+                                                invert_weights = TRUE))
   expect_equal(tables$measures$betweenness, asked$betweenness[match(tables$measures$node, asked$node)])
   # Other measures can be named, and none.
   expect_true("pagerank" %in% names(get_results(hush(networks(team_papers(), measures = "pagerank")), "measures")))

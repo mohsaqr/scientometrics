@@ -432,8 +432,11 @@ citation_normalised <- function(data, by = c("papers", "authors", "sources", "co
   held <- if (by == "countries") {
     field <- column %||% "AU_CO"
     .bb_needs(data, field)
-    parts <- strsplit(as.character(data[[field]]), sep, fixed = TRUE)
-    data.frame(row = rep.int(seq_along(parts), lengths(parts)), term = trimws(unlist(parts, use.names = FALSE)))
+    # An author with institutions in two countries has them written "A | B": each is a country of the paper.
+    parts <- lapply(strsplit(as.character(data[[field]]), sep, fixed = TRUE), \(written) {
+      trimws(unlist(strsplit(written, "|", fixed = TRUE), use.names = FALSE))
+    })
+    data.frame(row = rep.int(seq_along(parts), lengths(parts)), term = unlist(parts, use.names = FALSE))
   } else {
     tokens <- .bb_tokens(data, by, column, sep)
     entries <- data.frame(row = tokens$row, term = tokens$term)

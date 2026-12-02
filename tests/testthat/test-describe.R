@@ -466,7 +466,13 @@ test_that("the laws and indices are those of bibliometrix", {
     ours <- plain(.hindex(reference$M, what = what, n = Inf, current_year = reference$current_year))
     expect_true(all(theirs$name %in% ours$name))
     matched <- ours[match(theirs$name, ours$name), names(theirs)]
-    expect_equal(as.list(matched), as.list(theirs), tolerance = 1e-12)
+    # An author written twice on one byline has that paper once here and twice in bibliometrix: the authors of
+    # such bylines are compared apart, and have no more papers here than there.
+    bylines <- lapply(strsplit(gsub("\\s+", " ", gsub(",", " ", as.character(reference$M$AU), fixed = TRUE)), ";"), trimws)
+    twice <- if (what == "authors") unique(unlist(lapply(bylines, \(names) names[duplicated(names)]))) else character()
+    same <- !theirs$name %in% twice
+    expect_equal(as.list(matched[same, ]), as.list(theirs[same, ]), tolerance = 1e-12)
+    expect_true(all(matched$h_index[!same] <= theirs$h_index[!same]))
     # bibliometrix leaves out the entries without any citation; here they have index 0.
     expect_true(all(subset(ours, !name %in% theirs$name)$h_index == 0L))
   }

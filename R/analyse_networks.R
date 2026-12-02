@@ -658,7 +658,9 @@ networks <- function(data,
     made$meta$properties <- cograph::network_summary(made)
     if (!is.null(measures)) {
       # The centralities of cograph, as columns of the node table: as.data.frame(x, table = "nodes") holds them.
-      measured <- cograph::centrality(made, measures = measures)
+      # A stronger tie is a shorter way: the measures that follow paths read the weight as closeness, as
+      # network_measures() does, not as a distance.
+      measured <- suppressMessages(cograph::centrality(made, measures = measures, invert_weights = TRUE))
       nodes <- cograph::get_nodes(made)
       nodes[setdiff(names(measured), "node")] <- measured[match(nodes$label, measured$node), setdiff(names(measured), "node"),
                                                           drop = FALSE]

@@ -239,7 +239,9 @@
     return(list(row = rows[keep], term = term[keep], per_paper = NULL, frame = rows))
   }
   if (rule == "tag" && "SR" %in% names(data)) {
-    once <- !duplicated(data$SR)
+    # A label that is missing or empty names no record, so it is no repeat of another.
+    labelled <- !is.na(data$SR) & nzchar(as.character(data$SR))
+    once <- !labelled | !duplicated(data$SR)
     values <- values[once]
     rows <- rows[once]
   }
@@ -2108,7 +2110,9 @@ author_dominance <- function(data, n = 20, sep = ";", span = NULL, every = NULL,
                       sprintf("Annual production: %s papers, %d to %d", format(sum(per_year), big.mark = ","),
                               min(span), max(span))))
   }
-  kept <- counted$code <= followed & dated[counted$row]
+  # An entry written twice on one paper is one paper of the entry.
+  once <- !duplicated(counted$row * (max(counted$code, 0) + 1) + counted$code)
+  kept <- counted$code <= followed & dated[counted$row] & once
   cell <- (counted$code[kept] - 1L) * length(span) + match(years[counted$row[kept]], span)
   papers <- tabulate(cell, nbins = followed * length(span))
   table <- data.frame(year = rep(span, times = followed),
@@ -3194,6 +3198,8 @@ source_bradford <- function(data, n = 20, span = NULL) {
     attributes(plain) <- attributes(remove)
     known <- known & !.bb_removed(term, plain, "plain", what, "hindex")
   }
+  # An author written twice on one byline has that paper once.
+  known <- known & !duplicated(paste(row, term, sep = "\r"))
   row <- row[known]
   term <- term[known]
   team <- team[known]
