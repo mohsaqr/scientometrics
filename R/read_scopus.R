@@ -23,7 +23,7 @@
 # line with its name and " = {", and may run over several lines; a record ends
 # with a line that is "}" and is followed by the next record or by nothing.
 .sc_parse <- function(file) {
-  lines <- enc2utf8(readLines(file, warn = FALSE, encoding = "UTF-8"))
+  lines <- .rd_repaired(enc2utf8(readLines(file, warn = FALSE, encoding = "UTF-8")), file, "lines")
   entry_start <- grepl("^@[A-Za-z]+\\{", lines)
   if (!any(entry_start)) .bad_input(sprintf("no BibTeX record found in %s", file))
   # A field name may hold digits and spaces ("funding_text 1").
@@ -92,8 +92,16 @@
   papers$year <- suppressWarnings(as.integer(written_year))
   unread <- sum(!is.na(written_year) & is.na(papers$year))
   if (unread > 0L) papers$year_raw <- written_year
-  # Each person under the full name, given names first; the names as exported stay in `authors_raw`.
-  papers$authors <- .bb_plain_names(.bb_full_names(gsub(" and ", "; ", have("authors_raw"), fixed = TRUE)))
+  # Each person under the full name, given names first; the names as exported stay in `authors_raw`, the names
+  # with initials as Scopus writes them ("Saqr M.") in `authors_short`, as the CSV reader gives them.
+  listed <- gsub(" and ", "; ", have("authors_raw"), fixed = TRUE)
+  papers$authors <- .bb_plain_names(.bb_full_names(listed))
+  papers$authors_short <- .rd_short_names(listed)
+  # The first and last pages of "469-482", and the article number under the name the other readers give it.
+  pages <- have("pages")
+  papers$page_start <- ifelse(is.na(pages), NA_character_, trimws(sub("[-\u2013].*$", "", pages)))
+  papers$page_end <- ifelse(!is.na(pages) & grepl("[-\u2013]", pages), trimws(sub("^.*[-\u2013]", "", pages)), NA_character_)
+  if ("art_number" %in% names(papers)) papers$article_number <- papers$art_number
   note <- have("note")
   counted <- grepl("Cited by: [0-9]+", note)
   # ifelse() converts every note, also those without a count (NA, and a warning), then keeps only the counted.
@@ -103,11 +111,11 @@
   papers$open_access <- ifelse(!is.na(open) & nzchar(open), open, NA_character_)
   papers$file <- basename(file)
   if ("references" %in% names(papers)) papers$references <- .rf_scopus_repair(papers$references)$references
-  order <- c("title", "year", "journal", "type", "authors", "keywords", "keywords_plus", "addresses",
+  order <- c("title", "year", "journal", "type", "authors", "authors_short", "keywords", "keywords_plus", "addresses",
              "correspondence", "cited_by_count", "open_access", "doi", "abstract")
   papers <- papers[c(intersect(order, names(papers)), setdiff(names(papers), order))]
   uncounted <- sum(!counted & !is.na(note))
-  message(sprintf("read_data: %s: %s%s%s%s", basename(file), .rd_summary(papers, fields, "fields"),
+  message(sprintf("data_read: %s: %s%s%s%s", basename(file), .rd_summary(papers, fields, "fields"),
                   if (unread > 0L) sprintf("; %d years not a number, kept in year_raw", unread) else "",
                   if (repeated > 0L) sprintf("; %d fields written twice, both values kept", repeated) else "",
                   if (uncounted > 0L) sprintf("; %d notes without a citation count", uncounted) else ""))
@@ -267,7 +275,7 @@ country_extract <- function(data, corresponding = TRUE, infer = TRUE, known = NU
     # One entry per author, where the data states which author is at which address.
     by_author <- .sc_author_countries(papers, is_country, sep)
     papers$country <- by_author$countries
-    message(sprintf(paste0("extract_countries: `country` has one entry per author, in the order of the authors: ",
+    message(sprintf(paste0("country_extract: `country` has one entry per author, in the order of the authors: ",
                            "the country of %s of %s authorships, in %s of %s papers"),
                     format(by_author$placed, big.mark = ","), format(by_author$authors, big.mark = ","),
                     format(sum(!is.na(papers$country)), big.mark = ","), format(nrow(papers), big.mark = ",")))
@@ -278,7 +286,7 @@ country_extract <- function(data, corresponding = TRUE, infer = TRUE, known = NU
     joined <- vapply(split(entry, paper), paste, character(1), collapse = "; ")
     papers$country[as.integer(names(joined))] <- joined
     papers$country[!grepl("[[:alpha:]]", papers$country)] <- NA_character_
-    message(sprintf(paste0("extract_countries: the data does not state which author is at which address: `country` ",
+    message(sprintf(paste0("country_extract: the data does not state which author is at which address: `country` ",
                            "has one entry per address, not per author; %s of %s papers have a country"),
                     format(sum(!is.na(papers$country)), big.mark = ","), format(nrow(papers), big.mark = ",")))
   }
@@ -294,7 +302,7 @@ country_extract <- function(data, corresponding = TRUE, infer = TRUE, known = NU
     first <- .sc_last_part(trimws(vapply(pieces, \(piece) if (length(piece)) piece[1L] else NA_character_, character(1))))
     from_first <- infer & !from_correspondence & is_country(first)
     papers$corresponding_country <- ifelse(from_correspondence, stated, ifelse(from_first, first, NA_character_))
-    message(sprintf("extract_countries: `corresponding_country`: from the correspondence address in %s papers%s, missing in %s",
+    message(sprintf("country_extract: `corresponding_country`: from the correspondence address in %s papers%s, missing in %s",
                     format(sum(from_correspondence), big.mark = ","),
                     if (infer) sprintf(", inferred from the first address in %s", format(sum(from_first), big.mark = ",")) else "",
                     format(sum(is.na(papers$corresponding_country)), big.mark = ",")))
@@ -302,7 +310,7 @@ country_extract <- function(data, corresponding = TRUE, infer = TRUE, known = NU
   unread <- address[!read & !is.na(address) & nzchar(address)]
   if (length(unread) > 0L) {
     examples <- utils::head(unique(unread), 3L)
-    message(sprintf("extract_countries: %s of %s addresses do not end in a country and give none, such as: %s",
+    message(sprintf("country_extract: %s of %s addresses do not end in a country and give none, such as: %s",
                     format(length(unread), big.mark = ","), format(length(address), big.mark = ","),
                     paste(substr(examples, 1L, 70L), collapse = " | ")))
   }

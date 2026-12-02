@@ -147,7 +147,7 @@ data_clean <- function(data, duplicates = TRUE, countries = TRUE, authors = TRUE
                  unit = about$unit, seconds = seconds, said = said, stringsAsFactors = FALSE)
     }
     if (!is.null(left_out)) {
-      if (asked[[step]]) message(sprintf("clean_data: %s: %s", step, left_out))
+      if (asked[[step]]) message(sprintf("data_clean: %s: %s", step, left_out))
       return(list(papers = before, report = rbind(state$report, line(FALSE, before, NA_real_, NA_real_, left_out))))
     }
     said <- character()
@@ -166,7 +166,7 @@ data_clean <- function(data, duplicates = TRUE, countries = TRUE, authors = TRUE
     # Each count with its share of the papers the step was given.
     did <- vapply(seq_len(nrow(ran)), \(i) sprintf(.cl_steps[[ran$step[i]]]$says,
                                                    .bb_count_share(ran$changed[i], ran$papers_before[i])), character(1))
-    message(sprintf("clean_data: %s papers; %s; details with output = \"report\"", format(nrow(done$papers), big.mark = ","),
+    message(sprintf("data_clean: %s papers; %s; details with output = \"report\"", format(nrow(done$papers), big.mark = ","),
                     paste(did, collapse = ", ")))
   }
   if (output == "report") return(done$report)

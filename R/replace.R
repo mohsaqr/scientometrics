@@ -29,7 +29,7 @@
       .bad_input(sprintf("an answer must be yes, no or empty; found: %s",
                          paste(utils::head(unique(answer[!answer %in% c("yes", "no", "")]), 5L), collapse = ", ")))
     }
-    message(sprintf("replace_data: %d rows answered yes, %d no, %d left open: the rows answered yes are applied",
+    message(sprintf("data_replace: %d rows answered yes, %d no, %d left open: the rows answered yes are applied",
                     sum(answer == "yes"), sum(answer == "no"), sum(answer == "")))
     replace <- replace[answer == "yes", , drop = FALSE]
   }
@@ -166,12 +166,12 @@ data_replace <- function(data, column, replace, from = "from", to = "to", merge 
     papers[[column]][as.integer(names(rewritten))] <- rewritten
   }
   found <- seq_len(nrow(table)) %in% hit
-  message(sprintf("replace_data: %s: %d of %d values found; %s entries replaced in %s papers%s", column,
+  message(sprintf("data_replace: %s: %d of %d values found; %s entries replaced in %s papers%s", column,
                   sum(found), nrow(table), format(sum(replaced), big.mark = ","),
                   format(length(changed), big.mark = ","),
                   if (given$skipped > 0L) sprintf("; %d rows without a `%s` or a `%s` left out", given$skipped, from, to) else ""))
   if (any(!found)) {
-    message(sprintf("replace_data: not in the data: %s%s", paste(utils::head(table$from[!found], 5L), collapse = " | "),
+    message(sprintf("data_replace: not in the data: %s%s", paste(utils::head(table$from[!found], 5L), collapse = " | "),
                     if (sum(!found) > 5L) sprintf(" and %d more", sum(!found) - 5L) else ""))
   }
   papers

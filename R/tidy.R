@@ -118,7 +118,32 @@ data_bibliometrix <- function(data) {
 #'   characters; the names as exported are in `authors_raw`, the names with
 #'   initials (where the export gives them) in `authors_short`.
 #' * `year` and `cited_by_count` are numbers; a year that is not a number,
-#'   or a date, is kept as written in `year_raw`.
+#'   or a date, is kept as written in `year_raw`. The year of a date is a
+#'   word of four digits ("Article em1881 2020", as ERIC writes it, is
+#'   2020). A record without a year whose `publication_date` states one
+#'   takes the year of the date, and the message counts them.
+#' * Letters written twice in UTF-8 (`"LÃ³pez"` for `"López"`,
+#'   `"studentsâ€™"` for `"students’"`), which every database exports in a
+#'   few cells, are written once, in every field, and the message counts
+#'   the cells; a run of signs whose bytes are no Latin letter or common
+#'   sign stays as written. A letter written as an HTML numeric code
+#'   (`"Ga&#x0161;evi&#x0107;"`, whose `";"` would cut a list of names) is
+#'   written as the letter. The sign U+FFFE, which makes [toupper()] fail,
+#'   is dropped.
+#' * A role after a name (ERIC's `"Prinsloo, Paul, Ed."`, `"Anu Gokhale,
+#'   Editor"`) is left out of `authors` and the editors are listed in
+#'   `editors`; a generational suffix stays last (`"Willis, James E., III"`
+#'   is `"James E. Willis III"`).
+#' * Where the export gives full names only (Lens, Scopus BibTeX), the names
+#'   with initials are worked out into `authors_short`.
+#' * OpenAlex writes the countries as two-letter codes: `country` names them
+#'   (`"GB"` is `"United Kingdom"`) and `country_codes` keeps the codes;
+#'   `corresponding_authors` and `corresponding_institutions` are read from
+#'   OpenAlex's flags and identifiers.
+#' * RIS: authors written in both `AU` and `A1` are all kept (Web of Science
+#'   writes a group author in `A1`), and a record without a document type
+#'   (`M3`) takes the reference type of `TY` in words (`"JOUR"` is
+#'   `"Journal Article"`).
 #' * Where the export states which author is at which address (Scopus CSV,
 #'   Web of Science C1, PubMed, Dimensions raw affiliations), the pairs are
 #'   in `authors_with_addresses`, in the form [country_extract()] reads;
@@ -156,7 +181,10 @@ data_bibliometrix <- function(data) {
 #' read, `P00001` onwards over the whole result.
 #'
 #' Duplicates are not removed here: [data_duplicates()] lists them and
-#' [data_deduplicate()] or [data_clean()] removes them.
+#' [data_deduplicate()] or [data_clean()] removes them. When several files
+#' are read, a message counts the records whose record ID (`source_id`) is
+#' that of a record of another file of the same database (two searches
+#' that overlap, or one export saved twice).
 #'
 #' @param path A character vector: a file, several files, or a folder.
 #' @param format The format, one string. `"auto"` (default) detects it for
@@ -231,7 +259,7 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, ...) {
                        paste(basename(files[unknown & found$named]), collapse = ", ")))
   }
   if (any(unknown)) {
-    message(sprintf("read_data: %d files in the folder are no export read here and are passed over: %s", sum(unknown),
+    message(sprintf("data_read: %d files in the folder are no export read here and are passed over: %s", sum(unknown),
                     paste(basename(files[unknown]), collapse = ", ")))
     files <- files[!unknown]
     formats <- formats[!unknown]
@@ -259,7 +287,27 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, ...) {
   # A sentence that is the same for every file is said once.
   invisible(lapply(unique(unlist(lapply(read, `[[`, "said"))), message))
   read <- lapply(read, `[[`, "papers")
-  data_tidy(.bb_stack_frames(read))
+  stacked <- .bb_stack_frames(read)
+  .rd_repeats_said(stacked)
+  data_tidy(stacked)
+}
+
+# Files of one database read together often overlap (two searches, one export saved twice): the records whose
+# database key (`source_id`) is that of a record of another file are counted and said. Nothing is removed.
+.rd_repeats_said <- function(papers) {
+  if (!all(c("source_id", "file") %in% names(papers)) || length(unique(papers$file)) < 2L) return(invisible())
+  database <- if ("database" %in% names(papers)) as.character(papers$database) else rep("", nrow(papers))
+  key <- ifelse(is.na(papers$source_id), NA_character_, paste(database, toupper(trimws(papers$source_id)), sep = "\r"))
+  first_file <- papers$file[match(key, key)]
+  repeated <- !is.na(key) & duplicated(key) & first_file != papers$file
+  if (any(repeated)) {
+    message(sprintf(paste0("data_read: %s records repeat the record ID of a record of another file read here (%s); ",
+                           "kept: data_duplicates() lists them, data_deduplicate() removes them"),
+                    format(sum(repeated), big.mark = ","),
+                    paste(sprintf("%s in %s", tabulate(factor(papers$file[repeated])),
+                                  levels(factor(papers$file[repeated]))), collapse = ", ")))
+  }
+  invisible()
 }
 
 # Several data frames as one, a column at a time: the rows of the first, then of the second, and so on.
@@ -433,7 +481,7 @@ data_filter <- function(data, include = NULL, exclude = NULL) {
   if (!is.null(exclude)) kept <- kept & !(year %in% exclude)
   if (!any(kept)) .bad_input("no paper would remain")
   left <- table(ifelse(is.na(year[!kept]), "no year", format(year[!kept], trim = TRUE)))
-  message(sprintf("filter_years: %s of %s papers kept (%s), %s%s", format(sum(kept), big.mark = ","),
+  message(sprintf("data_filter: %s of %s papers kept (%s), %s%s", format(sum(kept), big.mark = ","),
                   format(length(kept), big.mark = ","), sprintf("%.1f%%", 100 * sum(kept) / length(kept)),
                   paste(range(year[kept], na.rm = TRUE), collapse = "-"),
                   if (sum(!kept) > 0L) sprintf("; left out: %s", paste(sprintf("%s (%s)", names(left),
@@ -445,15 +493,22 @@ data_filter <- function(data, include = NULL, exclude = NULL) {
 
 
 # Every person under the full name, given names first: "Saqr, Mohammed" becomes
-# "Mohammed Saqr". A name written without a comma (a group, a single name) or with
-# more than one (a suffix after the family name) is left as it is written.
+# "Mohammed Saqr", and a generational suffix after the given names stays last
+# ("Willis, James E., III" becomes "James E. Willis III"). A name written without a
+# comma (a group, a single name) or with more than one otherwise (a suffix after
+# the family name, "Smith, Jr., John") is left as it is written.
 .bb_full_names <- function(cells, sep = ";") {
   cells <- as.character(cells)
   pieces <- strsplit(cells, sep, fixed = TRUE)
   paper <- rep.int(seq_along(pieces), lengths(pieces))
   name <- trimws(unlist(pieces, use.names = FALSE))
-  one_comma <- !is.na(name) & lengths(regmatches(name, gregexpr(",", name, fixed = TRUE))) == 1L
+  commas <- lengths(regmatches(name, gregexpr(",", name, fixed = TRUE)))
+  suffixed <- !is.na(name) & commas == 2L & grepl(",[[:space:]]*(?:Jr|Sr|II|III|IV|V)\\.?$", name, perl = TRUE)
+  suffix <- sub("^.*,[[:space:]]*", "", name[suffixed])
+  name[suffixed] <- sub(",[^,]*$", "", name[suffixed])
+  one_comma <- !is.na(name) & (commas == 1L | suffixed)
   name[one_comma] <- trimws(paste(sub("^[^,]*,[[:space:]]*", "", name[one_comma]), sub("[[:space:]]*,.*$", "", name[one_comma])))
+  name[suffixed] <- paste(name[suffixed], suffix)
   keep <- !is.na(name) & nzchar(name)
   joined <- vapply(split(name[keep], paper[keep]), paste, character(1), collapse = paste0(sep, " "))
   full <- rep(NA_character_, length(cells))

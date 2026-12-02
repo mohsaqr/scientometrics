@@ -35,9 +35,135 @@
   })
   papers$doi <- .rd_bare_doi(papers$doi %||% rep(NA_character_, nrow(papers)))
   if (!is.null(papers$pmid)) papers$pmid <- sub("^.*/", "", papers$pmid)
-  notes <- c("`doi` without https://doi.org/",
-             if ("country" %in% names(papers)) "`country` holds the two-letter codes OpenAlex writes, one per institution of an author")
-  .rd_finish(papers, file, "OpenAlex", fields, notes)
+  notes <- "`doi` without https://doi.org/"
+  if ("country" %in% names(papers)) {
+    papers$country_codes <- papers$country
+    papers$country <- .oa_country_names(papers$country)
+    notes <- c(notes, "`country` names the countries of the two-letter codes OpenAlex writes (as exported in `country_codes`), one per institution of an author")
+  }
+  # The corresponding authors, flagged one place per author in `corresponding`, and their institutions, named
+  # by the identifiers of `corresponding_institution_ids`.
+  if (all(c("authors_raw", "corresponding") %in% names(papers))) {
+    papers$corresponding_authors <- .oa_flagged(papers$authors_raw, papers$corresponding)
+  }
+  if (all(c("corresponding_institution_ids", "institution_ids", "institutions") %in% names(papers))) {
+    papers$corresponding_institutions <- .oa_named(papers$corresponding_institution_ids, papers$institution_ids,
+                                                   papers$institutions)
+  }
+  if (!is.null(papers$corresponding_authors) || !is.null(papers$corresponding_institutions)) {
+    notes <- c(notes, "`corresponding_authors` and `corresponding_institutions` from the flags and identifiers OpenAlex gives")
+  }
+  named <- .oa_authors(papers$authors_raw)
+  papers$authors <- named$authors
+  .rd_finish(papers, file, "OpenAlex", fields, c(notes, named$note))
+}
+
+# The authors of OpenAlex records under their full names, given names first. OpenAlex takes some names from
+# library catalogues and repositories as they write them: with the years of life ("Trajkovski, Goran 1972-",
+# "Ertl, Hubert 196X-", "Corrin, Linda ca. 20./21. Jh."), a repository's number ("Bart Rienties (5183675)"), an
+# ORCID ("Jay, Caroline, id_orcid 0000-0002-6080-1382"), a footnote mark ("Jiangbo Li1") or HTML. These are no
+# part of the name and are left out of `authors`, so that one person is one name; `authors_raw` keeps the names
+# as exported. `note` counts the names cleaned.
+.oa_authors <- function(cells) {
+  pieces <- .rd_pieces(cells, ";")
+  name <- gsub("<[^>]*>", "", pieces$value)
+  name <- gsub(",?[[:space:]]*id_orcid[[:space:]]+[0-9X-]+", "", name, perl = TRUE)
+  name <- gsub("[[:space:]]*\\([0-9]{5,}\\)", "", name, perl = TRUE)
+  name <- gsub("[[:space:]]+(?:ca\\.[[:space:]]*)?[0-9]{1,2}\\./[0-9]{1,2}\\.[[:space:]]*Jh\\.$", "", name, perl = TRUE)
+  name <- gsub("(?:,|[[:space:]])[[:space:]]*[0-9]{2}[0-9X]{2}-?(?:[0-9]{4})?$", "", name, perl = TRUE)
+  # A footnote mark after a name ("Jiangbo Li1").
+  name <- gsub("(?<=[a-z])[0-9]{1,2}\\b", "", name, perl = TRUE)
+  name <- trimws(name)
+  cleaned <- sum(name != pieces$value)
+  list(authors = .bb_plain_names(.bb_full_names(.rd_collect(pieces$cell, name, length(cells)))),
+       note = if (cleaned > 0L) sprintf("%d author names without the years of life, repository numbers, ORCIDs or HTML OpenAlex wrote in them (as exported in `authors_raw`)", cleaned))
+}
+
+# The names of the authors whose flag is "true", in each record: `names` and `flags` hold one value per author,
+# "; " between them. A record whose two lists differ in length gives NA (its flags cannot be placed).
+.oa_flagged <- function(names, flags) {
+  listed <- strsplit(as.character(names), ";", fixed = TRUE)
+  flagged <- strsplit(as.character(flags), ";", fixed = TRUE)
+  same <- !is.na(names) & !is.na(flags) & lengths(listed) == lengths(flagged)
+  cell <- rep.int(which(same), lengths(listed[same]))
+  name <- trimws(unlist(listed[same], use.names = FALSE))
+  true <- toupper(trimws(unlist(flagged[same], use.names = FALSE))) == "TRUE"
+  .rd_collect(cell[true], name[true], length(names))
+}
+
+# The names of the identifiers `wanted` in each record, looked up in the record's own `ids` and `names` (one
+# name per identifier, "; " between them), each once. NA where none is found.
+.oa_named <- function(wanted, ids, names) {
+  wanted_long <- .rd_pieces(wanted, ";")
+  id_list <- strsplit(as.character(ids), ";", fixed = TRUE)
+  name_list <- strsplit(as.character(names), ";", fixed = TRUE)
+  aligned <- !is.na(ids) & !is.na(names) & lengths(id_list) == lengths(name_list)
+  key <- paste(rep.int(which(aligned), lengths(id_list[aligned])), trimws(unlist(id_list[aligned], use.names = FALSE)))
+  value <- trimws(unlist(name_list[aligned], use.names = FALSE))
+  found <- value[match(paste(wanted_long$cell, wanted_long$value), key)]
+  keep <- !is.na(found) & !duplicated(paste(wanted_long$cell, found))
+  .rd_collect(wanted_long$cell[keep], found[keep], length(wanted))
+}
+
+# The two-letter codes of ISO 3166-1 that OpenAlex writes for a country, in the names the other databases and
+# country_extract() use.
+.oa_countries <- c(
+  AD = "Andorra", AE = "United Arab Emirates", AF = "Afghanistan", AG = "Antigua and Barbuda", AI = "Anguilla",
+  AL = "Albania", AM = "Armenia", AO = "Angola", AQ = "Antarctica", AR = "Argentina", AS = "American Samoa",
+  AT = "Austria", AU = "Australia", AW = "Aruba", AX = "Aland Islands", AZ = "Azerbaijan",
+  BA = "Bosnia and Herzegovina", BB = "Barbados", BD = "Bangladesh", BE = "Belgium", BF = "Burkina Faso",
+  BG = "Bulgaria", BH = "Bahrain", BI = "Burundi", BJ = "Benin", BL = "Saint Barthelemy", BM = "Bermuda",
+  BN = "Brunei", BO = "Bolivia", BQ = "Bonaire", BR = "Brazil", BS = "Bahamas", BT = "Bhutan", BV = "Bouvet Island",
+  BW = "Botswana", BY = "Belarus", BZ = "Belize", CA = "Canada", CC = "Cocos Islands",
+  CD = "Democratic Republic of the Congo", CF = "Central African Republic", CG = "Congo", CH = "Switzerland",
+  CI = "Cote d'Ivoire", CK = "Cook Islands", CL = "Chile", CM = "Cameroon", CN = "China", CO = "Colombia",
+  CR = "Costa Rica", CU = "Cuba", CV = "Cape Verde", CW = "Curacao", CX = "Christmas Island", CY = "Cyprus",
+  CZ = "Czech Republic", DE = "Germany", DJ = "Djibouti", DK = "Denmark", DM = "Dominica", DO = "Dominican Republic",
+  DZ = "Algeria", EC = "Ecuador", EE = "Estonia", EG = "Egypt", EH = "Western Sahara", ER = "Eritrea", ES = "Spain",
+  ET = "Ethiopia", FI = "Finland", FJ = "Fiji", FK = "Falkland Islands", FM = "Micronesia", FO = "Faroe Islands",
+  FR = "France", GA = "Gabon", GB = "United Kingdom", GD = "Grenada", GE = "Georgia", GF = "French Guiana",
+  GG = "Guernsey", GH = "Ghana", GI = "Gibraltar", GL = "Greenland", GM = "Gambia", GN = "Guinea", GP = "Guadeloupe",
+  GQ = "Equatorial Guinea", GR = "Greece", GS = "South Georgia and the South Sandwich Islands", GT = "Guatemala",
+  GU = "Guam", GW = "Guinea-Bissau", GY = "Guyana", HK = "Hong Kong", HM = "Heard Island and McDonald Islands",
+  HN = "Honduras", HR = "Croatia", HT = "Haiti", HU = "Hungary", ID = "Indonesia", IE = "Ireland", IL = "Israel",
+  IM = "Isle of Man", IN = "India", IO = "British Indian Ocean Territory", IQ = "Iraq", IR = "Iran", IS = "Iceland",
+  IT = "Italy", JE = "Jersey", JM = "Jamaica", JO = "Jordan", JP = "Japan", KE = "Kenya", KG = "Kyrgyzstan",
+  KH = "Cambodia", KI = "Kiribati", KM = "Comoros", KN = "Saint Kitts and Nevis", KP = "North Korea",
+  KR = "South Korea", KW = "Kuwait", KY = "Cayman Islands", KZ = "Kazakhstan", LA = "Laos", LB = "Lebanon",
+  LC = "Saint Lucia", LI = "Liechtenstein", LK = "Sri Lanka", LR = "Liberia", LS = "Lesotho", LT = "Lithuania",
+  LU = "Luxembourg", LV = "Latvia", LY = "Libya", MA = "Morocco", MC = "Monaco", MD = "Moldova", ME = "Montenegro",
+  MF = "Saint Martin", MG = "Madagascar", MH = "Marshall Islands", MK = "North Macedonia", ML = "Mali",
+  MM = "Myanmar", MN = "Mongolia", MO = "Macao", MP = "Northern Mariana Islands", MQ = "Martinique",
+  MR = "Mauritania", MS = "Montserrat", MT = "Malta", MU = "Mauritius", MV = "Maldives", MW = "Malawi",
+  MX = "Mexico", MY = "Malaysia", MZ = "Mozambique", "NA" = "Namibia", NC = "New Caledonia", NE = "Niger",
+  NF = "Norfolk Island", NG = "Nigeria", NI = "Nicaragua", NL = "Netherlands", NO = "Norway", NP = "Nepal",
+  NR = "Nauru", NU = "Niue", NZ = "New Zealand", OM = "Oman", PA = "Panama", PE = "Peru", PF = "French Polynesia",
+  PG = "Papua New Guinea", PH = "Philippines", PK = "Pakistan", PL = "Poland", PM = "Saint Pierre and Miquelon",
+  PN = "Pitcairn", PR = "Puerto Rico", PS = "Palestine", PT = "Portugal", PW = "Palau", PY = "Paraguay",
+  QA = "Qatar", RE = "Reunion", RO = "Romania", RS = "Serbia", RU = "Russia", RW = "Rwanda", SA = "Saudi Arabia",
+  SB = "Solomon Islands", SC = "Seychelles", SD = "Sudan", SE = "Sweden", SG = "Singapore", SH = "Saint Helena",
+  SI = "Slovenia", SJ = "Svalbard and Jan Mayen", SK = "Slovakia", SL = "Sierra Leone", SM = "San Marino",
+  SN = "Senegal", SO = "Somalia", SR = "Suriname", SS = "South Sudan", ST = "Sao Tome and Principe",
+  SV = "El Salvador", SX = "Sint Maarten", SY = "Syria", SZ = "Eswatini", TC = "Turks and Caicos Islands",
+  TD = "Chad", TF = "French Southern Territories", TG = "Togo", TH = "Thailand", TJ = "Tajikistan", TK = "Tokelau",
+  TL = "Timor-Leste", TM = "Turkmenistan", TN = "Tunisia", TO = "Tonga", TR = "Turkey", TT = "Trinidad and Tobago",
+  TV = "Tuvalu", TW = "Taiwan", TZ = "Tanzania", UA = "Ukraine", UG = "Uganda",
+  UM = "United States Minor Outlying Islands", US = "United States", UY = "Uruguay", UZ = "Uzbekistan",
+  VA = "Vatican City", VC = "Saint Vincent and the Grenadines", VE = "Venezuela", VG = "Virgin Islands (British)",
+  VI = "Virgin Islands (U.S.)", VN = "Vietnam", VU = "Vanuatu", WF = "Wallis and Futuna", WS = "Samoa",
+  XK = "Kosovo", YE = "Yemen", YT = "Mayotte", ZA = "South Africa", ZM = "Zambia", ZW = "Zimbabwe")
+
+# Each two-letter code of a cell written as the name of its country; the separators ("; ", " | ") and a code
+# that is no country stay as written.
+.oa_country_names <- function(cells) {
+  cells <- as.character(cells)
+  coded <- !is.na(cells) & grepl("\\b[A-Z]{2}\\b", cells, perl = TRUE)
+  if (!any(coded)) return(cells)
+  found <- regmatches(cells[coded], gregexpr("\\b[A-Z]{2}\\b", cells[coded], perl = TRUE))
+  regmatches(cells[coded], gregexpr("\\b[A-Z]{2}\\b", cells[coded], perl = TRUE)) <- lapply(found, \(codes) {
+    ifelse(codes %in% names(.oa_countries), .oa_countries[codes], codes)
+  })
+  cells
 }
 
 # ---- JSON --------------------------------------------------------------------------------
@@ -120,9 +246,14 @@
   }
   papers <- as.data.frame(do.call(rbind, lapply(works, \(w) unlist(one(w)))), stringsAsFactors = FALSE)
   papers$doi <- .rd_bare_doi(papers$doi)
+  papers$country_codes <- papers$country
+  papers$country <- .oa_country_names(papers$country)
+  named <- .oa_authors(papers$authors_raw)
+  papers$authors <- named$authors
   .rd_finish(papers, file, "OpenAlex", length(unique(unlist(lapply(works, names)))),
              c("`references` are the OpenAlex IDs of the cited works", "`doi` without https://doi.org/",
-               "`country` has one entry per author, the two-letter codes OpenAlex writes"))
+               "`country` has one entry per author, the names of the two-letter codes OpenAlex writes (as exported in `country_codes`)",
+               named$note))
 }
 
 # The first value that is not missing.

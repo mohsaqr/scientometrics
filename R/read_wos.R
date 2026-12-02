@@ -176,8 +176,9 @@
   unique_address <- !duplicated(paste(addresses$paper, addresses$text))
   papers$addresses <- .rd_collect(addresses$paper[unique_address], addresses$text[unique_address], n)
   papers$authors_with_addresses <- .wos_authors_with_addresses(addresses, full, short)
-  # The reprint address, each corresponding author's without its final full stop.
-  rp <- .rd_pieces(have("RP"), ";[[:space:]]*(?=[^;]*\\(corresponding author\\))", fixed = FALSE, perl = TRUE)
+  # The reprint address, each corresponding author's without its final full stop. Web of Science has written
+  # "(corresponding author)", "(Corresponding Author)" and, before 2020, "(reprint author)".
+  rp <- .rd_pieces(have("RP"), "(?i);[[:space:]]*(?=[^;]*\\((?:corresponding|reprint) author\\))", fixed = FALSE, perl = TRUE)
   papers$correspondence <- .rd_collect(rp$cell, sub("\\.$", "", rp$value), n)
   .rd_finish(papers, file, "Web of Science", fields, notes)
 }

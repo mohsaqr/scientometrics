@@ -13,6 +13,17 @@
   PB = "publisher", SN = "issn", LA = "language", M3 = "type", DB = "database", N1 = "note", AN = "source_id",
   CR = "references", CY = "place", ET = "edition", ST = "short_title", L1 = "file_link", L2 = "link")
 
+# The reference types of RIS (TY) in words, as the RIS specification names them.
+.ris_types <- c(JOUR = "Journal Article", EJOUR = "Electronic Article", JFULL = "Journal", MGZN = "Magazine Article",
+                NEWS = "Newspaper Article", CONF = "Conference Proceeding", CPAPER = "Conference Paper", BOOK = "Book",
+                EBOOK = "Electronic Book", EDBOOK = "Edited Book", CHAP = "Book Chapter", ECHAP = "Electronic Book Section",
+                THES = "Thesis", RPRT = "Report", GEN = "Generic", ELEC = "Web Page", DATA = "Dataset", PAT = "Patent",
+                ABST = "Abstract", SER = "Serial", UNPB = "Unpublished Work", INPR = "In Press", MANSCPT = "Manuscript",
+                ENCYC = "Encyclopedia", DICT = "Dictionary", GOVDOC = "Government Document", STAND = "Standard",
+                COMP = "Computer Program", BLOG = "Blog", PCOMM = "Personal Communication", CASE = "Case", BILL = "Bill",
+                GRANT = "Grant", HEAR = "Hearing", LEGAL = "Legal Rule or Regulation", STAT = "Statute", MAP = "Map",
+                PAMP = "Pamphlet", ADVS = "Audiovisual Material", VIDEO = "Video Recording", SOUND = "Sound Recording")
+
 # The labels Scopus writes in N1, each followed by ":" and its text up to the next label.
 .ris_scopus_notes <- c(export_date = "Export Date", cited_by_count = "Cited By", correspondence = "Correspondence Address",
                        references = "References", funding_details = "Funding details", funding_texts = "Funding text [0-9]+",
@@ -69,22 +80,30 @@
   raw <- .ris_parse(file)
   fields <- ncol(raw)
   notes <- character()
-  # Two tags of one meaning (TI and T1, JO and JF) are one column: the first that has a value.
+  # Two tags of one meaning (TI and T1, JO and JF) are one column: the first that has a value. Authors are
+  # the exception: AU and A1 in one record are different people (Web of Science writes the group author in
+  # A1 beside the persons in AU), so both are kept, AU first.
   tidy <- .rd_names(names(raw), .ris_fields)
   meaning <- sub("_[0-9]+$", "", tidy)
   meaning[!names(raw) %in% names(.ris_fields)] <- tidy[!names(raw) %in% names(.ris_fields)]
-  papers <- as.data.frame(lapply(split(seq_along(meaning), factor(meaning, levels = unique(meaning))),
-                                 \(columns) Reduce(\(a, b) ifelse(is.na(a), b, a), raw[columns])),
-                          stringsAsFactors = FALSE, check.names = FALSE)
+  first_of <- \(a, b) ifelse(is.na(a), b, a)
+  both_of <- \(a, b) ifelse(is.na(a), b, ifelse(is.na(b), a, paste(a, b, sep = "; ")))
+  groups <- split(seq_along(meaning), factor(meaning, levels = unique(meaning)))
+  papers <- as.data.frame(lapply(stats::setNames(names(groups), names(groups)), \(name) {
+    Reduce(if (name == "authors_raw") both_of else first_of, raw[groups[[name]]])
+  }), stringsAsFactors = FALSE, check.names = FALSE)
   have <- \(column) if (column %in% names(papers)) papers[[column]] else rep(NA_character_, nrow(papers))
   if (!"source_id" %in% names(papers) && "id" %in% names(papers)) names(papers)[names(papers) == "id"] <- "source_id"
-  # The names with initials: as written without the comma when the export writes initials ("Saqr, M." is
-  # "Saqr M."), worked out from a full name otherwise ("Saqr, Mohammed" is "Saqr M").
-  written <- .rd_pieces(have("authors_raw"), ";")
-  initials_only <- grepl(",[[:space:]]*(?:\\p{Lu}\\.?[ -]?)+$", written$value, perl = TRUE)
-  short <- ifelse(initials_only, sub(",[[:space:]]*", " ", written$value), .rd_short_name(written$value))
-  papers$authors_short <- .rd_collect(written$cell, short, nrow(papers))
+  papers$authors_short <- .rd_short_names(have("authors_raw"))
   papers$doi <- .rd_bare_doi(have("doi"))
+  # The document type: M3 where the export writes it, else the reference type of TY in words ("JOUR" is
+  # "Journal Article"); the code is kept in `entry_type`.
+  from_entry <- is.na(have("type")) & have("entry_type") %in% names(.ris_types)
+  if (any(from_entry)) {
+    papers$type <- have("type")
+    papers$type[from_entry] <- .ris_types[have("entry_type")[from_entry]]
+    notes <- c(notes, sprintf("`type` of %d records from the reference type (TY), as exported in `entry_type`", sum(from_entry)))
+  }
   if (identical(database, "Scopus")) {
     # Scopus writes the citation count, the references, the correspondence address and the funding in N1.
     parts <- .ris_note_parts(have("note"), .ris_scopus_notes)

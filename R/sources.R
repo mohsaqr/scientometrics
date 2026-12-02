@@ -42,7 +42,8 @@
 #'   `addresses`.
 #' * `countries` (Dimensions, OpenAlex) becomes `country`. It holds the
 #'   countries as the database lists them, one entry per affiliation, not
-#'   one per author; OpenAlex writes two-letter codes (`"GB"`). No
+#'   one per author; OpenAlex writes two-letter codes (`"GB"`), which bibnets
+#'   keeps (where [data_read()] names the country). No
 #'   corresponding author's country is stated by these exports, so the
 #'   counts that rest on it ([country_collaboration()], [country_descriptives()]) need `corresponding_country`, which is not made up here.
 #' * `database`, when given, names the database of every record.
@@ -124,10 +125,10 @@ data_bibnets <- function(data, database = NULL) {
   order <- c("title", "year", "journal", "doi", "cited_by_count", "abstract", "type", "authors", "authors_raw",
              "references", "keywords", "keywords_plus", "institutions", "addresses", "country", "language", "database")
   records <- records[c(intersect(order, names(records)), setdiff(names(records), order))]
-  message(sprintf("from_bibnets: %s records, %d fields; %s", format(nrow(records), big.mark = ","), ncol(records),
+  message(sprintf("data_bibnets: %s records, %d fields; %s", format(nrow(records), big.mark = ","), ncol(records),
                   if (length(done)) paste(done, collapse = "; ") else "no field renamed"))
   if ("country" %in% names(records)) {
-    message("from_bibnets: `country` lists the countries as the database states them, one per affiliation, not one per author; no `corresponding_country` is made")
+    message("data_bibnets: `country` lists the countries as the database states them, one per affiliation, not one per author; no `corresponding_country` is made")
   }
   data_tidy(records)
 }
@@ -226,18 +227,18 @@ data_merge <- function(...) {
   stacked <- stacked[c(setdiff(columns, c("origin", "origin_id")), "origin", "origin_id")]
   rownames(stacked) <- NULL
   counts <- table(factor(stacked$origin, levels = labels))
-  message(sprintf("stack_sources: %s records (%s); nothing removed: data_deduplicate() removes the records that repeat",
+  message(sprintf("data_merge: %s records (%s); nothing removed: data_deduplicate() removes the records that repeat",
                   format(nrow(stacked), big.mark = ","),
                   paste(sprintf("%s: %s", labels, format(as.integer(counts), big.mark = ",", trim = TRUE)), collapse = ", ")))
   if (length(lacking)) {
-    message(sprintf("stack_sources: fields empty for the records of a source that lacks them: %s",
+    message(sprintf("data_merge: fields empty for the records of a source that lacks them: %s",
                     paste(vapply(names(lacking), \(label) {
                       shown <- utils::head(lacking[[label]], 8L)
                       sprintf("%s has no %s%s", label, paste(shown, collapse = ", "),
                               if (length(lacking[[label]]) > 8L) sprintf(" and %d more", length(lacking[[label]]) - 8L) else "")
                     }, character(1)), collapse = "; ")))
   }
-  message("stack_sources: authors and references are as each database writes them; the same author or reference can be written two ways across the sources (author_clean(), reference_clean())")
+  message("data_merge: authors and references are as each database writes them; the same author or reference can be written two ways across the sources (author_clean(), reference_clean())")
   data_tidy(stacked)
 }
 
@@ -623,7 +624,7 @@ data_deduplicate <- function(data, rules = c("doi", "title_year"), keep = c("fil
                            stringsAsFactors = FALSE)
   kept_papers <- papers[setdiff(seq_len(nrow(papers)), gone), , drop = FALSE]
   rownames(kept_papers) <- NULL
-  message(sprintf("remove_duplicates: %s of %s records removed (%s; %s); %s papers remain%s",
+  message(sprintf("data_deduplicate: %s of %s records removed (%s; %s); %s papers remain%s",
                   format(length(gone), big.mark = ","), format(nrow(papers), big.mark = ","),
                   sprintf("%.1f%%", 100 * length(gone) / nrow(papers)),
                   paste(sprintf("%s: %s", rule_table$rule, format(rule_table$removed, big.mark = ",", trim = TRUE)), collapse = ", "),
@@ -764,7 +765,7 @@ data_completeness <- function(data, missing_values = c("", "NA", "none", "NA,000
     counts <- .bb_number(fields[[citations[1L]]])
     if (isTRUE(all(counts[!is.na(counts)] == 0))) {
       missing[citations] <- papers
-      message("completeness: every citation count is 0: counted as missing for every paper (zero_citations = TRUE)")
+      message("data_completeness: every citation count is 0: counted as missing for every paper (zero_citations = TRUE)")
     }
   }
   percent <- 100 * missing / papers
@@ -778,7 +779,7 @@ data_completeness <- function(data, missing_values = c("", "NA", "none", "NA,000
   key$rating <- .so_rating(key$percent_missing)
   key <- key[order(key$percent_missing, key$description, method = "radix"), , drop = FALSE]
   rownames(key) <- NULL
-  message(sprintf("completeness: %d fields of %s papers; %d of the %d key fields of bibliometrix are not in the data",
+  message(sprintf("data_completeness: %d fields of %s papers; %d of the %d key fields of bibliometrix are not in the data",
                   nrow(table), format(papers, big.mark = ","), sum(is.na(at)), length(at)))
   .bb_result(table, "completeness", "fields", sprintf("Completeness of %d fields, %s papers", nrow(table), format(papers, big.mark = ",")),
              list(tables = list(key_fields = key)))

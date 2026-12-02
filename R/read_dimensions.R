@@ -23,9 +23,9 @@
 # The export as a table of text. Dimensions writes a line "About the data: ..." above the header.
 .dim_raw <- function(file, excel) {
   if (excel) {
-    top <- .rd_excel(file)
+    top <- .rd_excel(file, repair = FALSE)
     about <- length(names(top)) > 0L && grepl("^About the data", names(top)[1L])
-    raw <- if (about) .rd_excel(file, skip = 1L) else top
+    raw <- if (about) .rd_excel(file, skip = 1L) else .rd_repair_table(top, file)
   } else {
     first <- .rd_lines(file, n = 1L)
     raw <- .rd_csv(file, skip = if (length(first) && grepl("^\"?About the data", first)) 1L else 0L)
@@ -39,19 +39,62 @@
 # ";" and the authors inside the first brackets by "; " ("[Loftus, Stephen; Gerzina, Tania]"). A reference is
 # written "LOFTUS S, 2013, SOURCE, V4, P206, DOI 10.1/X", with its first author only, as Web of Science writes
 # it; a reference with no author opens with its year.
+#
+# Three faults of real exports are mended: a source title may hold "|" ("merz | medien + erziehung"), so the
+# fields are read from the right, where the last seven are always the same; a cited work known by its
+# publication ID alone is written with "|" between its letters (";p|u|b|.|1|1|5|2|5|7|4|7|8|0"), which is
+# written back as the ID ("pub.1152574780", a reference that reference_match() matches by identifier); and a
+# field "&NA;" is empty. A volume without a digit ("Publish Ahead of Print") is left out.
 .dim_references <- function(cells) {
-  pieces <- .rd_pieces(cells, ";(?=\\[)", fixed = FALSE, perl = TRUE)
+  cells <- as.character(cells)
+  # The spelled-out identifiers, each written as one word again.
+  spelled <- "(?<=^|;)(?:[A-Za-z0-9.]\\|){5,}[A-Za-z0-9.](?=;|$)"
+  has_spelled <- !is.na(cells) & grepl(spelled, cells, perl = TRUE)
+  if (any(has_spelled)) {
+    found <- regmatches(cells[has_spelled], gregexpr(spelled, cells[has_spelled], perl = TRUE))
+    regmatches(cells[has_spelled], gregexpr(spelled, cells[has_spelled], perl = TRUE)) <-
+      lapply(found, \(id) gsub("|", "", id, fixed = TRUE))
+  }
+  pieces <- .rd_pieces(cells, ";(?=\\[|pub\\.[0-9]+(?:;|$))", fixed = FALSE, perl = TRUE)
   if (nrow(pieces) == 0L) return(rep(NA_character_, length(cells)))
-  parts <- strsplit(pieces$value, "|", fixed = TRUE)
-  part <- \(k) vapply(parts, \(p) if (length(p) >= k) trimws(p[k]) else "", character(1))
+  identifier_alone <- grepl("^pub\\.[0-9]+$", pieces$value)
+  # A sentinel after the last field keeps an empty last field (strsplit() drops a trailing empty piece).
+  parts <- strsplit(paste0(pieces$value, "|\u0001"), "|", fixed = TRUE)
+  widths <- lengths(parts) - 1L
+  flat <- trimws(unlist(parts, use.names = FALSE))
+  flat[grepl("^&NA;?$", flat, ignore.case = TRUE)] <- ""
+  before <- cumsum(c(0L, lengths(parts)[-length(parts)]))
+  # The k-th field of every reference at once ("" where a reference has fewer fields), counted from the left,
+  # or from the right with `right = TRUE` (1 is the last field): one vector operation, not one call per
+  # reference, since a corpus holds hundreds of thousands of references.
+  part <- \(k, right = FALSE) {
+    at <- if (right) widths - k + 1L else rep(k, length(parts))
+    value <- rep("", length(parts))
+    has <- at >= 1L & at <= widths
+    value[has] <- flat[before[has] + at[has]]
+    value
+  }
+  # Fields 3 to (n - 7) are the source: one field, or several where its title held "|", joined again.
+  well_formed <- widths >= 10L
+  source <- part(3L)
+  longer <- which(widths > 10L)
+  source[longer] <- vapply(longer, \(i) {
+    pieces_of <- flat[before[i] + seq.int(3L, widths[i] - 7L)]
+    paste(pieces_of[nzchar(pieces_of)], collapse = " | ")
+  }, character(1))
   authors <- gsub("^\\[|\\]$", "", part(1L))
   first <- trimws(sub(";.*$", "", authors))
   author <- ifelse(nzchar(first), .rd_short_name(first), "")
   tag <- \(prefix, value) ifelse(nzchar(value), paste0(", ", prefix, value), "")
-  page <- sub("[-\u2013].*$", "", part(7L))
-  source <- gsub("[;,]", "", part(3L))
-  text <- paste0(ifelse(nzchar(author), paste0(author, ", "), ""), part(4L), ifelse(nzchar(source), paste0(", ", source), ""),
-                 tag("V", part(5L)), tag("P", page), tag("DOI ", part(8L)))
+  year <- ifelse(well_formed, part(7L, right = TRUE), part(4L))
+  volume <- ifelse(well_formed, part(6L, right = TRUE), part(5L))
+  volume[!grepl("[0-9]", volume)] <- ""
+  page <- sub("[-\u2013].*$", "", ifelse(well_formed, part(4L, right = TRUE), part(7L)))
+  doi <- ifelse(well_formed, part(3L, right = TRUE), part(8L))
+  source <- gsub("[;,]", "", source)
+  text <- paste0(ifelse(nzchar(author), paste0(author, ", "), ""), year, ifelse(nzchar(source), paste0(", ", source), ""),
+                 tag("V", volume), tag("P", page), tag("DOI ", doi))
+  text[identifier_alone] <- pieces$value[identifier_alone]
   .rd_collect(pieces$cell, gsub(";", ",", text, fixed = TRUE), length(cells))
 }
 
@@ -136,5 +179,10 @@
   notes <- character()
   if ("references" %in% names(papers)) notes <- c(notes, "`references` are the Lens IDs of the cited works")
   papers$doi <- .rd_bare_doi(papers$doi %||% rep(NA_character_, nrow(papers)))
+  # Lens writes the full names, given names first ("Mohammed Saqr"): the names with initials are worked out.
+  if ("authors_raw" %in% names(papers)) {
+    papers$authors_short <- .rd_short_names(papers$authors_raw)
+    notes <- c(notes, "`authors_short` worked out from the full names")
+  }
   .rd_finish(papers, file, "Lens", ncol(raw), notes)
 }

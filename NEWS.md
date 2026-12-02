@@ -1,3 +1,64 @@
+# scientometrics 0.2.2
+
+## Searching a bibliography
+
+* `data_search()` keeps the papers that hold given terms in their title, abstract, author keywords or indexed
+  keywords, and on request in the source, the authors, the affiliations or the countries (`fields`). `terms` keeps
+  the papers with any of them, `all` those with every one, `exclude` leaves out those with any. Terms follow the
+  conventions of a Scopus search: a word with its singular and plural, a phrase, `*` and `?`, `{an exact phrase}`,
+  `W/n` and `PRE/n`; capitals and accents are overlooked.
+* `data_search(data, query = )` runs a search written as in Scopus: `AND`, `OR`, `AND NOT`, brackets, field codes
+  such as `TITLE-ABS-KEY()`, `AUTH()` and `SRCTITLE()`, and `PUBYEAR`.
+
+## Authors joined by their identifiers
+
+* `author_clean()` uses the author identifiers of the data whenever it has them and `include` is left at its
+  default: the spellings written under one Scopus author ID, or under one ORCID of a Web of Science export, take
+  the name most papers use. An ORCID of Web of Science is used only where its family name is in the name of
+  exactly one author of the paper. Give `include` without `"ids"` to leave identifiers unused. On real exports
+  this joins 1,049 Scopus authors and 181 Web of Science authors written in more than one way.
+
+## Reading the exports: checked against bibliometrix on real exports
+
+Every real export at hand (Web of Science Excel and RIS, Dimensions, Lens, Scopus, OpenAlex, ERIC) was read with
+`data_read()` and with `bibliometrix::convert2df()` 5.5.0, field by field. What was read wrongly or not at all is
+fixed:
+
+* Letters written twice in UTF-8 (`"LÃ³pez"` for `"López"`, `"studentsâ€™"`), which every database exports in a
+  few cells, are written once in every field, and the message counts the cells. On the Dimensions data one author
+  became two (`"Sonsoles LA3pez-Pernas"` beside `"Sonsoles Lopez-Pernas"`). The sign U+FFFE, which made
+  `toupper()` fail on an OpenAlex abstract, is dropped. A letter written as an HTML numeric code
+  (`"Ga&#x0161;evi&#x0107;"`; 741 codes in the OpenAlex export, 62 in Dimensions, 20 in Scopus, 6 in ERIC, 4 in
+  Lens) is written as the letter: its `";"` cut ERIC's "Dragan Ga&#x0161;evi&#x0107;" into a name with commas. A
+  tab or line end written as a code (`"&#13;"`) is a space.
+* A year is a word of four digits: ERIC's `"Article em1881 2020"` was read as 1881, now 2020. A record without a
+  year whose `publication_date` states one takes the year of the date.
+* ERIC: a role after a name (`"Prinsloo, Paul, Ed."`, `"Anu Gokhale, Editor"`, `"Piet Kommers Ed."`) made
+  `authors` read `"Editor Anu Gokhale"` or kept the name as written; the role is left out and the editors are
+  listed in the new column `editors`. A generational suffix stays last in any reader (`"Willis, James E., III"`
+  is `"James E. Willis III"`). The message no longer speaks of MeSH headings or addresses a file does not have.
+* Dimensions references: a source title holding `"|"` shifted every field after it (the year became the second
+  half of the title); a cited work known by its publication ID alone, which Dimensions writes with `"|"` between
+  its letters, was glued to the reference before it; `"&NA;"` and a volume without a digit (`"Publish Ahead of
+  Print"`) were written as volume and page. All four are mended: the references counted now equal the references
+  exported in every record, and a reference by publication ID is matched by `reference_match()`. Reading the
+  references was the slow step: the seven real Dimensions exports (13,436 records) are read in 6 seconds, not 30.
+* OpenAlex: `country` names the countries (`"GB"` is `"United Kingdom"`, as in the other databases), the codes
+  are kept in the new column `country_codes`; the new columns `corresponding_authors` and
+  `corresponding_institutions` are read from OpenAlex's flags and identifiers. **The values of `country` change**
+  for OpenAlex data read before.
+* RIS: a group author in `A1` beside the persons in `AU` (Web of Science) was dropped; both are kept. A record
+  without `M3` takes the reference type of `TY` in words as its `type` (`"JOUR"` is `"Journal Article"`).
+* Lens and Scopus BibTeX: `authors_short` (the names with initials, bibliometrix's AU) is worked out. Scopus
+  BibTeX gives `page_start`, `page_end` and `article_number` as the other readers do.
+* Web of Science: the reprint address is read whatever its capitals (`"(Corresponding Author)"`) and in the form
+  before 2020 (`"(Reprint Author)"`), in the plain text, tab-delimited, Excel and BibTeX exports.
+* Several files read together: a message counts the records whose record ID is that of a record of another file
+  (the real Web of Science folder held one export saved twice). Nothing is removed.
+* Messages name the functions by their present names (`data_read:`, `country_extract:`, `data_merge:`,
+  `data_deduplicate:`, `data_completeness:`, `data_bibnets:`, `data_filter:`, `data_replace:`, `data_clean:`),
+  not by the names before 0.1.7.
+
 # scientometrics 0.2.1
 
 * Printing a result no longer prints a greeting before the first result of a session.

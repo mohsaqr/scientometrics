@@ -24,21 +24,22 @@
   length(top) == 1L && all(vapply(c("EID", "Authors", "Source title"), grepl, logical(1), x = top, fixed = TRUE))
 }
 
-# The export as a table of text, every cell as it is written. With the data.table
+# The export as a table of text, every cell as it is written (letters written twice in UTF-8 repaired, see
+# .rd_repair()). With the data.table
 # package the file is parsed several times faster; the table is the same either
 # way (a test holds the two to be identical). fread() leaves a quotation mark
 # written inside a quoted cell doubled, as it is in the file: it is made single.
 .sc_csv_raw <- function(file, threads = 1L) {
   if (!requireNamespace("data.table", quietly = TRUE)) {
-    return(utils::read.csv(file, stringsAsFactors = FALSE, check.names = FALSE, colClasses = "character",
-                           encoding = "UTF-8", fileEncoding = "UTF-8-BOM", na.strings = character()))
+    return(.rd_repair_table(utils::read.csv(file, stringsAsFactors = FALSE, check.names = FALSE, colClasses = "character",
+                                            encoding = "UTF-8", fileEncoding = "UTF-8-BOM", na.strings = character()), file))
   }
   raw <- data.table::fread(file, colClasses = "character", encoding = "UTF-8", na.strings = NULL, showProgress = FALSE,
                            data.table = FALSE, nThread = if (threads < 1L) data.table::getDTthreads() else threads, header = TRUE, sep = ",", quote = "\"")
   if (ncol(raw) > 0L) names(raw)[1L] <- sub("^\ufeff", "", names(raw)[1L])
   doubled <- vapply(raw, \(column) any(grepl("\"\"", column, fixed = TRUE)), logical(1))
   raw[doubled] <- lapply(raw[doubled], \(column) gsub("\"\"", "\"", column, fixed = TRUE))
-  raw
+  .rd_repair_table(raw, file)
 }
 
 # A cell with nothing in it, or with white space alone, is a missing value. Only a
@@ -94,7 +95,7 @@
              "cited_by_count", "open_access", "doi", "abstract")
   papers <- papers[c(intersect(order, names(papers)), setdiff(names(papers), order))]
   papers <- papers[setdiff(names(papers), drop)]
-  message(sprintf("read_data: %s: %s%s%s", basename(file), .rd_summary(papers, fields, "columns"),
+  message(sprintf("data_read: %s: %s%s%s", basename(file), .rd_summary(papers, fields, "columns"),
                   if (unread > 0L) sprintf("; %d years not a number, kept in year_raw", unread) else "",
                   if (repeated > 0L) sprintf("; %s records repeat the record ID of another (kept; data_duplicates() lists them)",
                                             format(repeated, big.mark = ",")) else ""))

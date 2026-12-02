@@ -164,14 +164,14 @@
 }
 
 # The addresses of a Web of Science BibTeX record. Its "Affiliation" holds, one per line, the reprint address
-# ("Gasevic, D (Corresponding Author), Univ Edinburgh, ...") and each address with the full names of its authors
+# ("Gasevic, D (Corresponding Author), Univ Edinburgh, ...", in any capitals, or "(Reprint Author)" before 2020) and each address with the full names of its authors
 # in front ("Siadaty, Melody; Hatala, Marek, Simon Fraser Univ, ..."). The last name in front of an address is
 # told from the address by the names of `author`. Returns the four columns, one value per paper.
 .bib_wos_addresses <- function(papers) {
   n <- nrow(papers)
   lines <- .rd_pieces(papers$addresses_raw, "\n")
   text <- sub("\\.$", "", lines$value)
-  corresponding <- grepl("(Corresponding Author)", text, fixed = TRUE)
+  corresponding <- grepl("\\((corresponding|reprint) author\\)", text, ignore.case = TRUE)
   full <- .rd_pieces(papers$authors_raw, ";")
   pieces <- strsplit(text, "; ", fixed = TRUE)
   last <- vapply(pieces, \(piece) piece[length(piece)], character(1))

@@ -85,16 +85,40 @@
   papers$authors_with_addresses <- .rd_collect(at$record[placed], paste0(at$name[placed], ", ", gsub(";", ",", at$text[placed])), n)
   once_address <- !duplicated(paste(at$record, at$text))
   papers$addresses <- .rd_collect(at$record[once_address], gsub(";", ",", at$text[once_address]), n)
-  if ("authors_raw" %in% names(papers)) {
-    papers$authors <- .bb_plain_names(.bb_full_names(papers$authors_raw))
-  } else if ("authors_short" %in% names(papers)) {
+  if (!"authors_raw" %in% names(papers) && "authors_short" %in% names(papers)) {
     papers$authors_raw <- papers$authors_short
-    papers$authors <- .bb_plain_names(.bb_full_names(papers$authors_short))
     papers$authors_short <- NULL
   }
+  notes <- character()
+  if ("authors_raw" %in% names(papers)) {
+    # ERIC writes a person's role after the name ("Prinsloo, Paul, Ed.", "Anu Gokhale, Editor"): the role is no
+    # part of the name, and the editors are listed in `editors` as well.
+    roles <- .pm_roles(papers$authors_raw)
+    papers$authors <- .bb_plain_names(.bb_full_names(roles$names))
+    if (roles$count > 0L) {
+      if (!"editors" %in% names(papers)) papers$editors <- roles$editors
+      notes <- c(notes, sprintf("%d names written with a role (\", Ed.\", \", Editor\"): the role is left out of `authors`, the editors also listed in `editors`; `authors_raw` as exported",
+                                roles$count))
+    }
+  }
   .rd_finish(papers, file, papers$database[1L], fields,
-             c("`keywords_plus` are the MeSH descriptors, `mesh_terms` the headings as written",
-               "`addresses` and `authors_with_addresses` from AD, without the e-mail address"))
+             c(notes, if ("mesh_terms" %in% names(papers)) "`keywords_plus` are the MeSH descriptors, `mesh_terms` the headings as written",
+               if ("addresses_raw" %in% names(papers)) "`addresses` and `authors_with_addresses` from AD, without the e-mail address"))
+}
+
+# The names of each cell without the role ERIC writes after a name (", Ed.", ", Eds.", ", Editor", " Ed.",
+# ", Comp.", ", Trans.", ", Ill."), the editors of each cell, and how many names had a role. "Ed" without a full
+# stop is a given name ("Smith, Ed"); "Kinshuk, Ed." is the editor Kinshuk.
+.pm_roles <- function(cells) {
+  pieces <- .rd_pieces(cells, ";")
+  role <- paste0("(?i)(?:,[[:space:]]*|[[:space:]]+)",
+                 "(?:eds?\\.|editors?|comps?\\.|compilers?|trans\\.|translators?|ill\\.|illustrators?)$")
+  has_role <- grepl(role, pieces$value, perl = TRUE)
+  name <- ifelse(has_role, trimws(sub(role, "", pieces$value, perl = TRUE)), pieces$value)
+  editor <- has_role & grepl("(?i)(?:eds?\\.|editors?)$", pieces$value, perl = TRUE)
+  list(names = .rd_collect(pieces$cell, name, length(cells)),
+       editors = .rd_collect(pieces$cell[editor], name[editor], length(cells)),
+       count = sum(has_role))
 }
 
 # ---- PubMed XML ---------------------------------------------------------------------

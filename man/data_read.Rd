@@ -66,7 +66,31 @@ is kept beside it:
 characters; the names as exported are in \code{authors_raw}, the names with
 initials (where the export gives them) in \code{authors_short}.
 \item \code{year} and \code{cited_by_count} are numbers; a year that is not a number,
-or a date, is kept as written in \code{year_raw}.
+or a date, is kept as written in \code{year_raw}. The year of a date is a
+word of four digits ("Article em1881 2020", as ERIC writes it, is
+2020). A record without a year whose \code{publication_date} states one
+takes the year of the date, and the message counts them.
+\item Letters written twice in UTF-8 (\code{"LÃ³pez"} for \code{"López"},
+\code{"studentsâ€™"} for \code{"students’"}), which every database exports in a
+few cells, are written once, in every field, and the message counts
+the cells; a run of signs whose bytes are no Latin letter or common
+sign stays as written. A letter written as an HTML numeric code
+(\code{"Ga&#x0161;evi&#x0107;"}, whose \code{";"} would cut a list of names) is
+written as the letter. The sign U+FFFE, which makes \code{\link[=toupper]{toupper()}} fail,
+is dropped.
+\item A role after a name (ERIC's \code{"Prinsloo, Paul, Ed."}, \code{"Anu Gokhale, Editor"}) is left out of \code{authors} and the editors are listed in
+\code{editors}; a generational suffix stays last (\code{"Willis, James E., III"}
+is \code{"James E. Willis III"}).
+\item Where the export gives full names only (Lens, Scopus BibTeX), the names
+with initials are worked out into \code{authors_short}.
+\item OpenAlex writes the countries as two-letter codes: \code{country} names them
+(\code{"GB"} is \code{"United Kingdom"}) and \code{country_codes} keeps the codes;
+\code{corresponding_authors} and \code{corresponding_institutions} are read from
+OpenAlex's flags and identifiers.
+\item RIS: authors written in both \code{AU} and \code{A1} are all kept (Web of Science
+writes a group author in \code{A1}), and a record without a document type
+(\code{M3}) takes the reference type of \code{TY} in words (\code{"JOUR"} is
+\code{"Journal Article"}).
 \item Where the export states which author is at which address (Scopus CSV,
 Web of Science C1, PubMed, Dimensions raw affiliations), the pairs are
 in \code{authors_with_addresses}, in the form \code{\link[=country_extract]{country_extract()}} reads;
@@ -104,7 +128,10 @@ are stacked in the order they are found; the \code{id} is given once all are
 read, \code{P00001} onwards over the whole result.
 
 Duplicates are not removed here: \code{\link[=data_duplicates]{data_duplicates()}} lists them and
-\code{\link[=data_deduplicate]{data_deduplicate()}} or \code{\link[=data_clean]{data_clean()}} removes them.
+\code{\link[=data_deduplicate]{data_deduplicate()}} or \code{\link[=data_clean]{data_clean()}} removes them. When several files
+are read, a message counts the records whose record ID (\code{source_id}) is
+that of a record of another file of the same database (two searches
+that overlap, or one export saved twice).
 }
 \examples{
 records <- system.file("extdata", "wos_records.txt", package = "scientometrics")

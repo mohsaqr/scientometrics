@@ -58,7 +58,8 @@ keywords this package counts beside the authors' keywords.
 \code{addresses}.
 \item \code{countries} (Dimensions, OpenAlex) becomes \code{country}. It holds the
 countries as the database lists them, one entry per affiliation, not
-one per author; OpenAlex writes two-letter codes (\code{"GB"}). No
+one per author; OpenAlex writes two-letter codes (\code{"GB"}), which bibnets
+keeps (where \code{\link[=data_read]{data_read()}} names the country). No
 corresponding author's country is stated by these exports, so the
 counts that rest on it (\code{\link[=country_collaboration]{country_collaboration()}}, \code{\link[=country_descriptives]{country_descriptives()}}) need \code{corresponding_country}, which is not made up here.
 \item \code{database}, when given, names the database of every record.

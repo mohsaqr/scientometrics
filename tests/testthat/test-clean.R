@@ -15,8 +15,10 @@ sheet_of <- function(expr_path) utils::read.csv(expr_path, stringsAsFactors = FA
                                                colClasses = c(merge = "character"))
 
 test_that("by default a name is one with or without its special characters, and is written without", {
-  expect_message(cleaned <- author_clean(papers), "14 written forms are 12 names; 3 papers changed")
-  expect_message(author_clean(papers), "differ only by capitals, spacing, accents\n?$")
+  # Without identifiers in the data, so that the names alone are read.
+  unidentified <- papers[setdiff(names(papers), "author_ids")]
+  expect_message(cleaned <- author_clean(unidentified), "14 written forms are 12 names; 3 papers changed")
+  expect_message(author_clean(unidentified), "differ only by capitals, spacing, accents\n?$")
   # Hand-read: the two spellings of Gasevic are one name, written plainly; so is Lopez-Pernas.
   expect_identical(cleaned$authors[1:3], c("Gasevic, Dragan; Saqr, Mohammed; Tedre, Matti", "Gasevic, Dragan; Saqr, Mohammed",
                                            "Gasevic, Dragan; Lopez-Pernas, Sonsoles"))
@@ -333,4 +335,37 @@ test_that("keyword_clean() on four papers, counted by hand, in any order and twi
   expect_identical(quiet(keyword_clean(keyworded, include = c("plurals", "hyphens")))$keywords,
                    quiet(keyword_clean(keyworded, include = c("hyphens", "plurals")))$keywords)
   expect_error(keyword_clean(keyworded, columns = "nowhere"), class = "scientometrics_bad_input")
+})
+
+test_that("identifiers are used when the data has them and `include` is left at its default", {
+  # Hand-read: ID 1 is written three ways; with the default it takes the name of most papers, as with "ids".
+  expect_message(by_default <- author_clean(papers), "Scopus author IDs written in more than one way")
+  expect_identical(by_default$authors[c(2, 7)], quiet(author_clean(papers, include = c("accents", "ids")))$authors[c(2, 7)])
+  # `include` given without "ids" leaves the identifiers unused, and data without identifiers says nothing of them.
+  expect_no_message(author_clean(papers, include = "accents"), message = "ids:")
+  expect_no_message(author_clean(papers[c("id", "authors", "year")]), message = "ids:")
+})
+
+test_that("an ORCID of Web of Science joins the spellings of the one author its name fits", {
+  wos <- data_tidy(data.frame(
+    authors = c("Dragan Gasevic; Mohammed Saqr", "D. Gasevic; Mohammed Saqr", "Dragan Gasevic; Danijela Gasevic",
+                "Dragan Gasevic; Sonsoles Lopez-Pernas", "S. Lopez-Pernas; Mohammed Saqr"),
+    orcids = c("Gasevic, Dragan/0000-0001-0000-0001; Saqr, Mohammed/0000-0002-0000-0002",
+               "Saqr, Mohammed/0000-0002-0000-0002; Gasevic, Dragan/0000-0001-0000-0001",
+               "Gasevic, Dragan/0000-0001-0000-0001",
+               "Lopes-Pernas, Sonsoles/0000-0003-0000-0003; Gasevic, Dragan/0000-0001-0000-0001",
+               "Lopez-Pernas, Sonsoles/0000-0003-0000-0003; Sacr, Mohamed/0000-0002-0000-0002"),
+    year = 2020:2024, stringsAsFactors = FALSE))
+  expect_message(joined <- author_clean(wos, include = "ids"), "1 ORCIDs written in more than one way")
+  # The ORCID is not in the order of the byline: paper 2 has it second and its author first.
+  expect_identical(joined$authors[2], "Dragan Gasevic; Mohammed Saqr")
+  # In paper 3 the family name fits two authors: the ORCID is not used, and nobody is renamed.
+  expect_identical(joined$authors[3], wos$authors[3])
+  # A name of the ORCID record that fits no author (paper 4 "Lopes", paper 5 "Sacr") is not used.
+  expect_identical(joined$authors[4:5], wos$authors[4:5])
+  expect_message(author_clean(wos, include = "ids"), "ORCIDs not used")
+  # By default too, and the order of the papers does not change the names.
+  expect_identical(quiet(author_clean(wos))$authors[2], "Dragan Gasevic; Mohammed Saqr")
+  expect_identical(quiet(author_clean(wos[5:1, ], include = "ids"))$authors[4], "Dragan Gasevic; Mohammed Saqr")
+  expect_identical(joined$authors_original, wos$authors)
 })

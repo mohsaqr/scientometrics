@@ -78,8 +78,9 @@ data_formats <- function() .rd_formats
 # ---- reading text, whatever its encoding ---------------------------------------------
 
 # The lines of a text file in UTF-8: a byte-order mark is dropped, a file in UTF-16 (the "Win" tab-delimited
-# export of Web of Science) is read as UTF-16, and the "\r" of Windows line ends goes.
-.rd_lines <- function(file, n = -1L) {
+# export of Web of Science) is read as UTF-16, and the "\r" of Windows line ends goes. The whole file read
+# (`repair`, by default when every line is read) has its letters written twice in UTF-8 repaired (.rd_repair()).
+.rd_lines <- function(file, n = -1L, repair = n < 0L) {
   start <- readBin(file, "raw", n = 2L)
   utf16 <- length(start) == 2L && ((start[1L] == as.raw(0xff) && start[2L] == as.raw(0xfe)) ||
                                      (start[1L] == as.raw(0xfe) && start[2L] == as.raw(0xff)))
@@ -91,11 +92,13 @@ data_formats <- function() .rd_formats
     readLines(file, n = n, warn = FALSE, encoding = "UTF-8")
   }
   if (length(lines)) lines[1L] <- sub("^\ufeff", "", lines[1L])
-  enc2utf8(sub("\r$", "", lines))
+  lines <- enc2utf8(sub("\r$", "", lines))
+  if (repair) .rd_repaired(lines, file, "lines") else lines
 }
 
-# A comma-separated export as a table of text, every cell as written, after `skip` lines. data.table reads it
-# several times faster when it is installed; the table is the same (as in .sc_csv_raw()).
+# A comma-separated export as a table of text, every cell as written (but for letters written twice in UTF-8,
+# repaired by .rd_repair()), after `skip` lines. data.table reads it several times faster when it is installed;
+# the table is the same (as in .sc_csv_raw()).
 .rd_csv <- function(file, skip = 0L) {
   raw <- if (requireNamespace("data.table", quietly = TRUE)) {
     read <- data.table::fread(file, colClasses = "character", encoding = "UTF-8", na.strings = NULL, showProgress = FALSE,
@@ -108,15 +111,119 @@ data_formats <- function() .rd_formats
                     fileEncoding = "UTF-8-BOM", na.strings = character(), skip = skip)
   }
   if (ncol(raw) > 0L) names(raw)[1L] <- sub("^\ufeff", "", names(raw)[1L])
-  raw
+  .rd_repair_table(raw, file)
 }
 
-# A sheet of an Excel export as a table of text, after `skip` rows.
-.rd_excel <- function(file, skip = 0L) {
+# A sheet of an Excel export as a table of text, after `skip` rows; `repair` as in .rd_lines().
+.rd_excel <- function(file, skip = 0L, repair = TRUE) {
   .bb_needs_package("readxl", "reading an Excel export")
   sheet <- as.data.frame(readxl::read_excel(file, col_types = "text", skip = skip, .name_repair = "minimal"))
   sheet[] <- lapply(sheet, as.character)
-  sheet
+  if (repair) .rd_repair_table(sheet, file) else sheet
+}
+
+# ---- text written twice in UTF-8 ----------------------------------------------------------
+
+# The byte Windows-1252 gives each of these signs (the others of 0x80-0xFF are their own code point). A text
+# written in UTF-8 and read again as Windows-1252 or Latin-1 shows a letter as two or three signs: "LÃ³pez" for
+# "López", "studentsâ€™" for "students’". Every database exports some such cells.
+.rd_cp1252 <- c("\u20ac" = 0x80, "\u201a" = 0x82, "\u0192" = 0x83, "\u201e" = 0x84, "\u2026" = 0x85, "\u2020" = 0x86,
+                "\u2021" = 0x87, "\u02c6" = 0x88, "\u2030" = 0x89, "\u0160" = 0x8a, "\u2039" = 0x8b, "\u0152" = 0x8c,
+                "\u017d" = 0x8e, "\u2018" = 0x91, "\u2019" = 0x92, "\u201c" = 0x93, "\u201d" = 0x94, "\u2022" = 0x95,
+                "\u2013" = 0x96, "\u2014" = 0x97, "\u02dc" = 0x98, "\u2122" = 0x99, "\u0161" = 0x9a, "\u203a" = 0x9b,
+                "\u0153" = 0x9c, "\u017e" = 0x9e, "\u0178" = 0x9f)
+# Letters written twice, one after the other: each the sign of a UTF-8 lead byte followed by the signs of its
+# continuation bytes.
+.rd_twice <- local({
+  continuation <- sprintf("[\u0080-\u00bf%s]", paste(names(.rd_cp1252), collapse = ""))
+  sprintf("(?:[\u00c2-\u00df]%1$s|[\u00e0-\u00ef]%1$s{2}|[\u00f0-\u00f4]%1$s{3})+", continuation)
+})
+
+# The signs of a run as the bytes they were read from, decoded as UTF-8; a run written three times decodes to
+# another run and is decoded again (at most `depth` times). NA when the bytes are no readable text.
+.rd_decode_run <- function(run, depth = 3L) {
+  points <- utf8ToInt(run)
+  bytes <- ifelse(points <= 255L, points, .rd_cp1252[intToUtf8(points, multiple = TRUE)])
+  text <- rawToChar(as.raw(bytes))
+  Encoding(text) <- "UTF-8"
+  if (!validUTF8(text)) return(NA_character_)
+  if (depth > 1L && grepl(sprintf("^%s$", .rd_twice), text, perl = TRUE)) return(.rd_decode_run(text, depth - 1L))
+  # Only Latin letters and the common signs count as readable: a legitimate pair such as "×" or "Ó"
+  # before a no-break space decodes to a Hebrew or Cyrillic letter and is left as written.
+  if (grepl("^[\u00a0-\u024f\u2000-\u206f\u20a0-\u20cf\u2100-\u214f]+$", text, perl = TRUE)) {
+    text
+  } else NA_character_
+}
+
+# The text of each cell with every letter written twice in UTF-8 written once, every letter written as an HTML
+# numeric code written as the letter, and without the noncharacters U+FFFE and U+FFFF (which make toupper() fail).
+# A run of signs is replaced only when its bytes are Latin letters or common signs (.rd_decode_run()); a run that
+# is not stays as written. `repaired` (an attribute) counts the cells changed.
+.rd_repair <- function(text) {
+  text <- as.character(text)
+  original <- text
+  odd <- !is.na(text) & grepl("[\ufffe\uffff]", text, perl = TRUE)
+  text[odd] <- gsub("[\ufffe\uffff]", "", text[odd], perl = TRUE)
+  # A letter written as an HTML numeric code ("Ga&#x0161;evi&#x0107;", "L&#x00F3;pez"): the letter itself. Its ";"
+  # would otherwise cut a list of names in the middle of a name.
+  coded <- !is.na(text) & grepl("&#(?:[xX][0-9A-Fa-f]{2,6}|[0-9]{2,7});", text, perl = TRUE)
+  if (any(coded)) {
+    pattern <- "&#(?:[xX][0-9A-Fa-f]{2,6}|[0-9]{2,7});"
+    found <- regmatches(text[coded], gregexpr(pattern, text[coded], perl = TRUE))
+    regmatches(text[coded], gregexpr(pattern, text[coded], perl = TRUE)) <- lapply(found, \(codes) {
+      digits <- gsub("^&#[xX]?|;$", "", codes)
+      point <- ifelse(grepl("^&#[xX]", codes), strtoi(digits, 16L), strtoi(digits, 10L))
+      usable <- !is.na(point) & point >= 32L & point <= 0x10FFFFL & !(point >= 0xD800L & point <= 0xDFFFL) &
+        !(point >= 0x7FL & point <= 0x9FL)
+      letters <- codes
+      letters[usable] <- vapply(point[usable], intToUtf8, character(1))
+      # A tab or a line end written as a code ("&#13;" in OpenAlex abstracts) is a space.
+      letters[!is.na(point) & point %in% c(9L, 10L, 13L)] <- " "
+      letters
+    })
+  }
+  twice <- !is.na(text) & grepl(.rd_twice, text, perl = TRUE)
+  if (any(twice)) {
+    cells <- text[twice]
+    found <- regmatches(cells, gregexpr(.rd_twice, cells, perl = TRUE))
+    runs <- unique(unlist(found, use.names = FALSE))
+    decoded <- vapply(runs, .rd_decode_run, character(1), USE.NAMES = FALSE)
+    regmatches(cells, gregexpr(.rd_twice, cells, perl = TRUE)) <- lapply(found, \(r) {
+      at <- match(r, runs)
+      ifelse(is.na(decoded[at]), r, decoded[at])
+    })
+    text[twice] <- cells
+  }
+  structure(text, repaired = sum(!is.na(text) & text != original))
+}
+
+# A text with .rd_repair() applied, and a message that names the file and counts the `unit`s repaired.
+.rd_repaired <- function(text, file, unit = "cells") {
+  repaired <- .rd_repair(text)
+  .rd_repair_said(attr(repaired, "repaired"), file, unit)
+  attr(repaired, "repaired") <- NULL
+  repaired
+}
+
+# A table of text with .rd_repair() applied to every column; one message for the table.
+.rd_repair_table <- function(table, file) {
+  if (ncol(table) == 0L) return(table)
+  repaired <- lapply(table, \(column) if (is.character(column)) .rd_repair(column) else column)
+  .rd_repair_said(sum(vapply(repaired, \(column) attr(column, "repaired") %||% 0L, integer(1))), file, "cells")
+  table[] <- lapply(repaired, \(column) {
+    attr(column, "repaired") <- NULL
+    column
+  })
+  table
+}
+
+# The message of a repair, when there was one.
+.rd_repair_said <- function(count, file, unit) {
+  if (count > 0L) {
+    message(sprintf(paste0("data_read: %s: %d %s held letters written twice in UTF-8 (\"L\u00c3\u00b3pez\" for ",
+                           "\"L\u00f3pez\"), as HTML codes (\"L&#x00F3;pez\") or the sign U+FFFE; repaired"),
+                    basename(file), count, unit))
+  }
 }
 
 # ---- names and values ---------------------------------------------------------------
@@ -185,6 +292,16 @@ data_formats <- function() .rd_formats
   ifelse(is.na(name), NA_character_, trimws(paste(family, toupper(initials))))
 }
 
+# The names with initials of each cell of names ("; " between them): as written without the comma when the
+# export writes initials ("Saqr, M." is "Saqr M."), worked out from a full name otherwise ("Saqr, Mohammed" and
+# "Mohammed Saqr" are "Saqr M").
+.rd_short_names <- function(cells) {
+  written <- .rd_pieces(cells, ";")
+  initials_only <- grepl(",[[:space:]]*(?:\\p{Lu}\\.?[ -]?)+$", written$value, perl = TRUE)
+  short <- ifelse(initials_only, sub(",[[:space:]]*", " ", written$value), .rd_short_name(written$value))
+  .rd_collect(written$cell, short, length(cells))
+}
+
 # ---- the end of every reader ----------------------------------------------------------
 
 # The columns every reader puts first, in this order, when the export has them.
@@ -203,6 +320,18 @@ data_formats <- function() .rd_formats
   sprintf("%s records%s, %d %s%s", format(nrow(papers), big.mark = ","), span, fields, what, with_references)
 }
 
+# The year of a date as written: the first number of four digits from 1500 to 2099 that stands as a word of its
+# own ("2019 Nov", "2016/06/01/", "Article 12 2017"). A number inside a word is not a year: ERIC writes an article
+# number before the year ("Article em1881 2020" is 2020). NA where the text states no year.
+.rd_year <- function(text) {
+  text <- as.character(text)
+  pattern <- "(?:^|[^0-9A-Za-z])((?:1[5-9]|20)[0-9]{2})(?:[^0-9A-Za-z]|$)"
+  dated <- !is.na(text) & grepl(pattern, text, perl = TRUE)
+  year <- rep(NA_integer_, length(text))
+  year[dated] <- as.integer(sub(paste0("^.*?", pattern, ".*$"), "\\1", text[dated], perl = TRUE))
+  year
+}
+
 # Every reader ends here: a blank cell is NA, the year and the citation count are numbers (a year that is not a
 # number is kept as written in `year_raw` and counted), `authors` holds the full names, given names first,
 # without special characters, the file and the database are named, and one message says what was read.
@@ -210,13 +339,15 @@ data_formats <- function() .rd_formats
   papers[] <- lapply(papers, \(column) if (is.character(column)) .sc_blank_to_na(column) else column)
   have <- \(column) if (column %in% names(papers)) as.character(papers[[column]]) else rep(NA_character_, nrow(papers))
   written_year <- have("year")
-  # The first year of a date ("2019 Nov", "2016/06/01/", "Article 12 2017") is the year.
-  dated <- grepl("(?:^|[^0-9])(?:1[5-9]|20)[0-9]{2}(?:[^0-9]|$)", written_year, perl = TRUE)
-  papers$year <- rep(NA_integer_, nrow(papers))
-  papers$year[dated] <- as.integer(sub("^.*?(?:^|[^0-9])((?:1[5-9]|20)[0-9]{2})(?:[^0-9].*)?$", "\\1", written_year[dated],
-                                       perl = TRUE))
+  papers$year <- .rd_year(written_year)
   unread <- sum(!is.na(written_year) & is.na(papers$year))
   if (unread > 0L || any(!is.na(written_year) & !grepl("^[0-9]{4}$", written_year))) papers$year_raw <- written_year
+  # A record without a year whose publication date states one takes the year of the date.
+  from_date <- is.na(papers$year) & !is.na(.rd_year(have("publication_date")))
+  if (any(from_date)) {
+    papers$year[from_date] <- .rd_year(have("publication_date")[from_date])
+    notes <- c(notes, sprintf("%d records without a year take the year of `publication_date`", sum(from_date)))
+  }
   if ("cited_by_count" %in% names(papers)) {
     # A count that is not a whole number is left missing, counted, and kept as written in `cited_by_count_raw`.
     count <- trimws(have("cited_by_count"))
@@ -235,7 +366,7 @@ data_formats <- function() .rd_formats
   if (!"database" %in% names(papers)) papers$database <- database
   papers <- papers[c(intersect(.rd_order, names(papers)), setdiff(names(papers), .rd_order))]
   rownames(papers) <- NULL
-  message(sprintf("read_data: %s (%s): %s%s%s", basename(file), database, .rd_summary(papers, fields, "fields"),
+  message(sprintf("data_read: %s (%s): %s%s%s", basename(file), database, .rd_summary(papers, fields, "fields"),
                   if (unread > 0L) sprintf("; %d years not a number, kept in year_raw", unread) else "",
                   if (length(notes)) paste0("; ", paste(notes, collapse = "; ")) else ""))
   papers
@@ -337,7 +468,7 @@ data_formats <- function() .rd_formats
 .rd_bibnets <- function(file, ...) {
   .bb_needs_package("bibnets", "data_read(format = \"generic\")")
   other <- bibnets::read_biblio(file, format = "generic", ...)
-  message(sprintf("read_data: %s: %s records read by bibnets, which keeps its standard fields only",
+  message(sprintf("data_read: %s: %s records read by bibnets, which keeps its standard fields only",
                   basename(file), format(nrow(other), big.mark = ",")))
   other$file <- basename(file)
   papers <- data_bibnets(other)

@@ -181,10 +181,13 @@ test_that("OpenAlex: the web CSV and a page of the API", {
   }))
   # The CSV writes several values with "|": one place per author, an empty place where an author has none.
   expect_identical(csv$orcids[1], "; https://orcid.org/0000-0001-9265-1908; https://orcid.org/0000-0001-7418-9529")
-  expect_identical(csv$country[1], "CA; GB; CA")
+  # The countries under their names, the two-letter codes OpenAlex writes kept beside them.
+  expect_identical(csv$country[1], "Canada; United Kingdom; Canada")
+  expect_identical(csv$country_codes[1], "CA; GB; CA")
   expect_identical(csv$authors_raw[3], "Mohammed Saqr; Sonsoles López-Pernas")
   # The API: the countries of each author, the references as OpenAlex IDs, the abstract written out again.
-  expect_identical(api$country[1], "CA; GB | AU; CA")
+  expect_identical(api$country[1], "Canada; United Kingdom | Australia; Canada")
+  expect_identical(api$country_codes[1], "CA; GB | AU; CA")
   expect_identical(api$references[2], "W2290000001; W1500000011")
   expect_identical(api$abstract[1], "This paper reports on the findings.")
   expect_identical(api$volume, c("59", "33", "175"))
@@ -471,4 +474,185 @@ test_that("data_read(): a file read twice is its records twice, and `drop` takes
   expect_error(data_read(records, cores = 0), class = "scientometrics_bad_input")
   expect_error(data_read(records, drop = 1), class = "scientometrics_bad_input")
   expect_error(data_read(records, format = c("wos", "scopus")), class = "scientometrics_bad_input")
+})
+
+# ---- 2026-12-02: what the real exports showed, against bibliometrix ------------------------------------------
+# Each test writes a few synthetic records in the layout of a real export that the reader got wrong, and
+# checks the fixed reading by hand-written values.
+
+write_utf8 <- \(lines, ext) {
+  path <- tempfile(fileext = ext)
+  writeBin(charToRaw(enc2utf8(paste0(paste(lines, collapse = "\n"), "\n"))), path)
+  path
+}
+said_by <- \(expr) {
+  said <- character()
+  withCallingHandlers(expr, message = \(m) {
+    said <<- c(said, conditionMessage(m))
+    invokeRestart("muffleMessage")
+  })
+  said
+}
+
+test_that("every message names the function by its present name", {
+  said <- said_by({
+    data_read(fixture("lens.csv"))
+    country_extract(data_read(fixture("wos_plaintext.txt")))
+  })
+  expect_true(all(grepl("^(data_read|country_extract): ", said)))
+  expect_false(any(grepl("read_data|extract_countries", said)))
+})
+
+test_that("a year is a word of four digits: ERIC's article number before the year is no year", {
+  expect_identical(.rd_year(c("Article em1881 2020", "2019 Nov", "2016/06/01/", "Article 12 2017", "in press", NA, "c2019")),
+                   c(2020L, 2019L, 2016L, 2017L, NA, NA, NA))
+  eric <- write_utf8(c("", "OWN - ERIC", "TI  - A study", "AU  - Doe, Jane", "OID - EJ1000001", "DP  - Article em1881 2020",
+                       "LID - http://eric.ed.gov/?id=EJ1000001", ""), ".nbib")
+  papers <- read_quietly(eric)
+  expect_identical(papers$year, 2020L)
+  expect_identical(papers$year_raw, "Article em1881 2020")
+})
+
+test_that("a record without a year takes the year of its publication date, and says so", {
+  lens <- write_utf8(c("Lens ID,Title,Date Published,Publication Year,Author/s,Citing Works Count",
+                       "\"001-002-003-004-005\",\"A study\",\"2019-05-01\",\"\",\"Ann Lee\",\"4\"",
+                       "\"001-002-003-004-006\",\"Another\",\"\",\"2021\",\"Bo Kim\",\"1\""), ".csv")
+  expect_message(papers <- data_read(lens), "1 records without a year take the year of `publication_date`")
+  expect_identical(papers$year, c(2019L, 2021L))
+  expect_identical(papers$publication_date, c("2019-05-01", NA))
+})
+
+test_that("letters written twice in UTF-8 are written once; a legitimate pair is left as written", {
+  written <- c("L\u00c3\u00b3pez", "Metzner\u00c3\u00a2\u00c2\u0080\u00c2\u0099s", "3 \u00d7\u00a02", "\u00d3\u00a0x", "S\u00e3o",
+               "plain", NA, "self\ufffeloop")
+  repaired <- .rd_repair(written)
+  expect_identical(as.vector(repaired), c("L\u00f3pez", "Metzner\u2019s", "3 \u00d7\u00a02", "\u00d3\u00a0x", "S\u00e3o", "plain",
+                                          NA, "selfloop"))
+  expect_identical(attr(repaired, "repaired"), 3L)
+  # Invariant: repairing twice changes nothing more.
+  expect_identical(as.vector(.rd_repair(as.vector(repaired))), as.vector(repaired))
+  # In an export: the author is one person, not "LA3pez-Pernas"; the raw names keep the letter written once.
+  lens <- write_utf8(c("Lens ID,Title,Publication Year,Author/s,Abstract",
+                       "\"001-002-003-004-005\",\"A study\",\"2019\",\"Sonsoles L\u00c3\u00b3pez-Pernas; Mohammed Saqr\",\"On students\u00e2\u20ac\u2122 work.\""), ".csv")
+  expect_message(papers <- data_read(lens), "2 cells held letters written twice in UTF-8")
+  expect_identical(papers$authors, "Sonsoles Lopez-Pernas; Mohammed Saqr")
+  expect_identical(papers$authors_raw, "Sonsoles L\u00f3pez-Pernas; Mohammed Saqr")
+  expect_identical(papers$abstract, "On students\u2019 work.")
+  # A letter written as an HTML numeric code is the letter; its ";" no longer cuts the list of names.
+  expect_identical(as.vector(.rd_repair(c("Dragan Ga&#x0161;evi&#x0107;", "L&#x00F3;pez", "&#233;t&#233;", "&#x0;kept", "one&#13;two"))),
+                   c("Dragan Ga\u0161evi\u0107", "L\u00f3pez", "\u00e9t\u00e9", "&#x0;kept", "one two"))
+  eric <- write_utf8(c("", "OWN - ERIC", "TI  - A study", "AU  - Dragan Ga&#x0161;evi&#x0107;", "AU  - Sonsoles L&#x00F3;pez-Pernas",
+                       "OID - EJ1000002", "DP  - 2021", ""), ".nbib")
+  expect_identical(read_quietly(eric)$authors, "Dragan Gasevic; Sonsoles Lopez-Pernas")
+})
+
+test_that("Dimensions references: a source with \"|\", an identifier spelled out, \"&NA;\" fields", {
+  dimensions <- write_utf8(c(
+    "\"About the data: Exported on Dec 2, 2026.\",,",
+    paste0("Publication ID,DOI,Title,Abstract,Source title/Anthology title,PubYear,Volume,Issue,Pagination,Authors,",
+           "Authors Affiliations - Name of Research organization,Authors Affiliations - Country of Research organization,",
+           "Dimensions URL,Times cited,Cited references"),
+    paste0("\"pub.1000001\",\"10.1/a\",\"Paper A\",\"An abstract.\",\"Journal A\",\"2020\",\"1\",\"\",\"1-10\",\"Doe, Jane\",",
+           "\"Univ A\",\"Finland\",\"https://app.dimensions.ai/details/publication/pub.1000001\",\"3\",",
+           "\"[Roe, Richard]|[]|Journal B|2019|5|2|11-20|10.1/b|pub.9|7;p|u|b|.|2|0|0|0|0|0|2;",
+           "[]|[]|merz | medien + erziehung|2020|64|5|29|10.2/m|pub.8|36;",
+           "[]|[]|Academic Medicine|2019|Publish Ahead of Print|&NA;|&na;|10.3/c|pub.7|45\""),
+    paste0("\"pub.2000002\",\"10.1/z\",\"Paper Z\",\"Another.\",\"Journal Z\",\"2018\",\"2\",\"1\",\"5-9\",\"Poe, Edgar\",",
+           "\"Univ Z\",\"Spain\",\"https://app.dimensions.ai/details/publication/pub.2000002\",\"9\",\"\"")), ".csv")
+  papers <- read_quietly(dimensions)
+  expect_identical(papers$references[1], paste(
+    "Roe R, 2019, Journal B, V5, P11, DOI 10.1/b; pub.2000002;",
+    "2020, merz | medien + erziehung, V64, P29, DOI 10.2/m; 2019, Academic Medicine, DOI 10.3/c"))
+  # Four references, as the export holds four; the one known by its identifier is matched to the paper it is.
+  expect_identical(nrow(data_long(papers, field = "references")), 4L)
+  links <- suppressMessages(reference_match(papers))$matches
+  expect_identical(paste(links$citing, links$cited, links$reference), "P00001 P00002 pub.2000002")
+})
+
+test_that("ERIC: a role after a name is no part of it; a generational suffix stays last", {
+  eric <- write_utf8(c("", "OWN - ERIC", "TI  - Learning Analytics in Higher Education", "AU  - Prinsloo, Paul, Ed.",
+                       "AU  - Anu Gokhale, Editor", "AU  - Piet Kommers Ed.", "AU  - Willis, James E., III", "AU  - Smith, Ed",
+                       "OID - EJ1000001", "DP  - 2020", "LID - http://eric.ed.gov/?id=EJ1000001", "PT  - Books", ""), ".nbib")
+  expect_message(papers <- data_read(eric), "3 names written with a role")
+  expect_identical(papers$authors, "Paul Prinsloo; Anu Gokhale; Piet Kommers; James E. Willis III; Ed Smith")
+  expect_identical(papers$editors, "Prinsloo, Paul; Anu Gokhale; Piet Kommers")
+  expect_identical(papers$authors_raw, "Prinsloo, Paul, Ed.; Anu Gokhale, Editor; Piet Kommers Ed.; Willis, James E., III; Smith, Ed")
+  expect_identical(.bb_full_names("Willis, James E., III; Smith, Jr., John; Boothe, Michael, Jr."),
+                   "James E. Willis III; Smith, Jr., John; Michael Boothe Jr.")
+  # A file without MeSH headings or addresses says nothing about them.
+  expect_false(any(grepl("MeSH|AD,", said_by(data_read(eric)))))
+})
+
+test_that("RIS: a group author in A1 beside the persons in AU is kept; the type is read from TY", {
+  ris <- write_utf8(c("TY  - JOUR", "AU  - Lang, SG", "AU  - Vitale, J", "A1  - ESSG European Spine Study Grp",
+                      "TI  - A study of spines", "T2  - SPINE DEFORMITY", "PY  - 2024", "AN  - WOS:001", "ER  - ", ""), ".ris")
+  expect_message(papers <- data_read(ris), "`type` of 1 records from the reference type")
+  expect_identical(papers$authors_raw, "Lang, SG; Vitale, J; ESSG European Spine Study Grp")
+  expect_identical(papers$authors, "SG Lang; J Vitale; ESSG European Spine Study Grp")
+  expect_identical(papers$type, "Journal Article")
+  expect_identical(papers$entry_type, "JOUR")
+  expect_identical(read_quietly(fixture("generic.ris"))$type, c("Journal Article", "Book"))
+})
+
+test_that("Scopus BibTeX and Lens give the names with initials; Scopus BibTeX the first and last pages", {
+  bib <- read_quietly(fixture("scopus_bibtex.bib"))
+  expect_identical(bib$authors_short[3], "Saqr M.; L\u00f3pez-Pernas S.")
+  expect_identical(bib$page_start, c("469", "74", NA))
+  expect_identical(bib$page_end, c("482", "85", NA))
+  expect_identical(bib$article_number, c(NA, NA, "104325"))
+  lens <- read_quietly(fixture("lens.csv"))
+  expect_identical(lens$authors_short[3], "Saqr M; L\u00f3pez-Pernas S")
+  # Invariant: one name with initials per author.
+  expect_identical(lengths(strsplit(lens$authors_short, ";")), lengths(strsplit(lens$authors, ";")))
+})
+
+test_that("OpenAlex: the corresponding authors from their flags, the corresponding institutions from their IDs", {
+  papers <- read_quietly(fixture("openalex.csv"))
+  expect_identical(papers$corresponding_authors, c("Dragan Ga\u0161evi\u0107", "Jelena Jovanovi\u0107", "Mohammed Saqr"))
+  expect_identical(.oa_named(c("I2; I1", NA, "I9"), c("I1; I2; I1", "I3", "I1"), c("Univ One; Univ Two; Univ One", "Univ Three", "Univ One")),
+                   c("Univ Two; Univ One", NA, NA))
+  # Flags that cannot be placed (one more flag than authors) give no name.
+  expect_identical(.oa_flagged(c("A; B", "C"), c("False; True", "True; False")), c("B", NA))
+  expect_identical(.oa_country_names(c("CA; GB | AU; CA", "; ; ", NA, "NA; XX")), c("Canada; United Kingdom | Australia; Canada", "; ; ", NA, "Namibia; XX"))
+})
+
+test_that("Web of Science: the reprint address is read in any capitals, and as \"(Reprint Author)\"", {
+  lines <- readLines(fixture("wos_plaintext.txt"), encoding = "UTF-8")
+  capitals <- write_utf8(gsub("(corresponding author)", "(Corresponding Author)", lines, fixed = TRUE), ".txt")
+  plain <- read_quietly(fixture("wos_plaintext.txt"))
+  capital <- read_quietly(capitals)
+  expect_identical(capital$correspondence[3], paste(
+    "Saqr, M (Corresponding Author), Univ Eastern Finland, Sch Comp, Joensuu, Finland;",
+    "Lopez-Pernas, S (Corresponding Author), Univ Politecn Madrid, Madrid, Spain"))
+  expect_identical(tolower(capital$correspondence), tolower(plain$correspondence))
+  bib_lines <- readLines(fixture("wos_bibtex.bib"), encoding = "UTF-8")
+  lower <- write_utf8(gsub("(Corresponding Author)", "(reprint author)", bib_lines, fixed = TRUE), ".bib")
+  bib <- read_quietly(fixture("wos_bibtex.bib"))
+  reprint <- read_quietly(lower)
+  expect_identical(reprint$addresses, bib$addresses)
+  expect_identical(reprint$authors_with_addresses, bib$authors_with_addresses)
+  expect_identical(reprint$correspondence, gsub("(Corresponding Author)", "(reprint author)", bib$correspondence, fixed = TRUE))
+})
+
+test_that("files of one database read together: the records that repeat a record ID of another file are counted", {
+  folder <- tempfile("overlap")
+  dir.create(folder)
+  file.copy(fixture("lens.csv"), file.path(folder, "a.csv"))
+  file.copy(fixture("lens.csv"), file.path(folder, "b.csv"))
+  expect_message(papers <- data_read(folder), "3 records repeat the record ID of a record of another file read here \\(3 in b.csv\\)")
+  # Nothing is removed.
+  expect_identical(nrow(papers), 6L)
+  # A folder of several databases with no overlap says nothing of it.
+  expect_false(any(grepl("repeat the record ID", said_by(data_read(fixture(c("lens.csv", "wos_plaintext.txt")))))))
+})
+
+test_that("OpenAlex: catalogue additions to a name (years of life, repository numbers, ORCIDs, HTML) are no part of it", {
+  cleaned <- .oa_authors(c("Trajkovski, Goran 1972-; Corrin, Linda ca. 20./21. Jh.; Bart Rienties (5183675)",
+                           "Jay, Caroline, id_orcid 0000-0002-6080-1382; Danny Toohey<a href='x'><img src='y'/></a>; Jiangbo Li1",
+                           "Mohammed Saqr", NA))
+  expect_identical(cleaned$authors, c("Goran Trajkovski; Linda Corrin; Bart Rienties", "Caroline Jay; Danny Toohey; Jiangbo Li",
+                                      "Mohammed Saqr", NA))
+  expect_match(cleaned$note, "^6 author names")
+  # Names with nothing to clean give no note.
+  expect_null(.oa_authors("Mohammed Saqr; Sonsoles L\u00f3pez-Pernas")$note)
 })
