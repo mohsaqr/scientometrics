@@ -1,3 +1,7 @@
+# scientometrics 0.2.0
+
+The first version on the main branch since 0.1.3. It holds everything of 0.1.4 to 0.1.8, listed below.
+
 # scientometrics 0.1.8
 
 * No function takes `what` any more. `theme_map()`, `theme_evolution()` and `vocabulary_trends()` take
