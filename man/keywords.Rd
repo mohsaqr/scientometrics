@@ -17,9 +17,12 @@ the default figure of each analysis that has one, or the kind of a
 figure (such as \code{"bands"}) when one analysis is named.}
 
 \item{...}{With one analysis named: the arguments of its function. With
-several: \code{n} alone, which goes to each analysis that takes it (how many
-entries it returns or follows: a whole number of 1 or more, or \code{Inf} or
-\code{"all"}); the other analyses run as they are.}
+several: arguments they share, each given to every analysis asked for
+that has it. \code{n} goes to all of them: how many entries an analysis
+returns or follows and, for one that returns no ranking, how many rows
+of its tables are shown (a whole number of 1 or more, or \code{Inf} or
+\code{"all"}). A filter such as \code{span} or \code{remove} goes to the analyses
+that have it, and a message names those that have not.}
 }
 \value{
 With one analysis named: the result of its function. Otherwise a
@@ -30,8 +33,11 @@ Printing it lists the analyses and their rows.
 left out, and printing the bundle names it with the reason.
 
 Raises \code{scientometrics_bad_input} when \code{analysis} names no analysis of
-the subject, when an argument other than \code{n} is given without one
-analysis named, or when no analysis could be run.
+the subject, when an argument is one of none of the analyses asked for
+(the message names it), or when no analysis could be run. With
+\code{plot = TRUE}, an analysis without a figure is passed over; an error in
+drawing a figure stops with \code{scientometrics_figure_failed}, naming the
+analysis.
 }
 \description{
 \code{keywords()} runs the analyses of the individual keywords of a field: which are used most and how the use of each changes over the years.

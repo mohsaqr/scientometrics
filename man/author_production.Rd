@@ -6,7 +6,7 @@
 \usage{
 author_production(
   data,
-  n = 10,
+  n = 20,
   current_year = as.numeric(format(Sys.Date(), "\%Y")),
   sep = ";",
   span = NULL,

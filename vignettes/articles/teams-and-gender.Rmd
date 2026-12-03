@@ -1,5 +1,5 @@
 ---
-title: "Team size, citation impact and gender"
+title: "How a field authors its papers"
 output:
   rmarkdown::html_document:
     toc: true
@@ -9,152 +9,473 @@ output:
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 5,
-                      fig.align = "center", dpi = 96, message = FALSE)
+                      fig.align = "center", dpi = 96)
 options(digits = 3, width = 100)
 suppressMessages(devtools::load_all("../..", quiet = TRUE))
 ```
 
-Science is increasingly written by teams. Wuchty, Jones and Uzzi (2007) followed the papers of the
-Web of Science over several decades and found that the share of papers written by teams and the
-number of authors per paper grew in nearly every field, and that team papers came to be cited more
-than papers written alone. They measured the citation advantage of teams by the relative team
-impact, the ratio of the mean citations of team papers to the mean citations of solo papers. For
-year $t$,
+Authorship is the way a field writes its papers: how large its community of authors is, how many
+authors share a paper, who enters, who stays and who leaves, how unequally the papers are spread over
+the authors, and how the names are ordered on the byline. It is a question about the papers and the
+community, not about any one author; the authors one by one are the subject of the chapter on
+authors.
 
-$$
-\mathrm{RTI}_t = \frac{\bar c_{T,t}}{\bar c_{S,t}}
-= \frac{\frac{1}{|T_t|} \sum_{i \in T_t} c_i}{\frac{1}{|S_t|} \sum_{i \in S_t} c_i},
-$$
+Each analysis rests on a measure from the literature. The share of papers with more than one author
+is the degree of collaboration (Subramanyam, 1983), and the collaborative coefficient weighs each
+paper by its number of authors (Ajiferuke, Burell & Tague, 1988). Price and Gursey (1975) sorted the
+authors of each year into newcomers, transients, terminators and continuants; the newcomers on a
+team and the freshness of its links follow Guimerà et al. (2005) and Zeng et al. (2021); how long
+authors keep publishing is followed by cohort, as Milojević, Radicchi and Walsh (2018) and Kwiek and
+Szymula (2024) did for science as a whole. Lotka (1926) found that the number of authors with $x$
+papers falls as $1/x^2$, and alphabetical bylines are compared with the share chance would give
+(Waltman, 2012). Teams came to dominate the production of knowledge in nearly every field (Wuchty,
+Jones & Uzzi, 2007), which is why the change of these measures over the years is tested.
 
-where $T_t$ is the set of papers of year $t$ with two authors or more, $S_t$ the set with one
-author, and $c_i$ the citations of paper $i$. A ratio above 1 means that team papers are cited more.
-Comparing papers of the same year gives them about the same time to be cited. Larivière et al.
-(2015) followed the same question back to 1900 and found that the citation advantage of larger
-teams holds throughout, with diminishing returns. The ratio is given here with a percentile
-bootstrap interval (Efron & Tibshirani, 1993) in which team and solo papers are resampled
-separately (Davison & Hinkley, 1997), because a field in which nearly every paper is co-authored
-has few solo papers to compare with.
+The chapter follows the methodology that López-Pernas, Saqr and Apiola (2023) set out for the
+scientometric study of a field, as applied to computing education research (Apiola et al., 2022;
+Apiola et al., 2023) and to other fields (Saqr et al., 2022; Bobrowicz et al., 2024). Its data
+follow the scientometric study of computational thinking by Saqr, Ng, Oyelere and Tedre (2021),
+whose question of who writes the field is the question of this chapter.
 
-Who the authors are is the second question. Bibliometric studies of gender assign a gender to each
-author from the given name and count the women among authorships, overall and by place on the
-byline (Larivière et al., 2013; West et al., 2013). The share of women among the authorships of
-a set of papers is
+Everything in this chapter is one subject, authorship, and is run in one way: `authorship()` with
+the data runs the core analyses of authorship, and `analysis =` names one of them.
 
-$$
-w = \frac{W}{W + M},
-$$
+```{r pattern, eval = FALSE}
+whole <- authorship(ct)                                      # the core analyses of authorship, together
+collaboration <- authorship(ct, analysis = "collaboration")  # one analysis of authorship
+collaboration                                                # its tables
+plot(collaboration)                                          # its figure
+```
 
-where $W$ and $M$ are the authorships assigned to women and to men; authorships whose names cannot
-be assigned are left out of both counts and reported beside the share.
+The arguments of `authorship()` are four.
 
-The third question is whether men and women write with colleagues of their own gender more often
-than chance would have them. Holman and Morandin (2019) measured this homophily in the life
-sciences with a coefficient that compares the share of men among the co-authors of men with the
-share of men among the co-authors of women, and found that researchers collaborate with colleagues
-of their own gender more often than expected. Their coefficient is defined, with its null, in the
-section on homophily. The analysis below first compares team and solo papers, then assigns
-genders, describes the share of women by year and by place on the byline, and tests for homophily
-in co-authorship, with a check of its strata and of its seed.
+| Argument | What it says | Values |
+|---|---|---|
+| `data` | The papers, one row per paper | a bibliography read by `data_read()` |
+| `analysis` | Which analyses to run | `"core"` (the default: `"trends"`, `"collaboration"`, `"turnover"`), `"all"`, or one or more of these and `"lotka"`, `"survival"`, `"joiners"`, `"order"` |
+| `plot` | Whether to draw as well | `FALSE` (the default) or `TRUE` |
+| `...` | With one analysis named, the arguments of that analysis; with several, `n`, `span` and `remove`, which go to each analysis that has them | see the next table |
+
+Each analysis has arguments of its own, given after `analysis =`.
+
+| Analysis | Argument | What it says | Default |
+|---|---|---|---|
+| every one | `span` | The first and the last year read, as `c(2009, 2026)` | every year |
+| | `sep` | The separator of the authors | `";"` |
+| | `n` | How many rows of a table are shown; in `"trends"`, the most productive authors described one by one | 20 |
+| `"trends"` | `period` | The years up to each year whose papers make its productivity and its co-authorship network | 5 |
+| | `window` | The years before and after a year that make an author known before or active later | 3 |
+| | `share` | The proportion of the most productive authors whose share of authorships is followed | 0.1 |
+| | `buffer` | The last years in which a paper makes an author still publishing | 3 |
+| | `conf_level` | The level of the intervals; a trend is called when p is below 1 less this | 0.95 |
+| | `adjust` | An adjustment of the p-values for the number of indicators, if wanted | `"none"` |
+| | `min_papers` | The papers a year needs to be among the years tested | 1 |
+| | `detailed` | Add the detailed indicators (freshness, byline, network, gender) | `FALSE` |
+| `"collaboration"` | `year` | The column of the year; `NULL` gives the whole corpus alone | `"PY"` |
+| `"turnover"` | `window` | The years before and after that count as earlier and later | every year |
+| | `gender` | `"female"`, `"male"` or `"compared"`, with a `gender` column | none |
+| `"lotka"` | `conf_level` | The level of the interval of the fitted exponent | 0.95 |
+| | `boot` | The sets of authors drawn from the law for the p-values of the tests of fit | 1000 |
+| | `seed` | The seed of those draws | 1 |
+| `"survival"` | `buffer` | The last years in which a last paper is not taken as an exit | 3 |
+| | `burn_in` | The first years whose cohorts are left out | 0 |
+| | `transients` | Follow the authors with one paper too | `TRUE` |
+| | `conf_level` | The level of the limits | 0.95 |
+| | `gender` | `"female"`, `"male"` or `"compared"` | none |
+| `"joiners"` | `burn_in` | The first years that serve as history only | 1 |
+| | `repeat_links` | Add the share of pairs of authors who wrote together before | `FALSE` |
+| | `gender` | `"female"`, `"male"` or `"compared"` | none |
+| `"order"` | `intentional` | Add the estimate of the share ordered alphabetically on purpose | `FALSE` |
 
 ## Data and corpus
 
-The data are the learning analytics literature exported from Scopus: 9,766 papers published from
-2010 to 2025, with duplicates removed. The analysis uses the authors in the order of the byline,
-the year, the journal and the citation count of each paper, and is restricted to 2013 to 2025.
-Citation counts are those at the date of the export, so the papers of recent years have had less
-time to be cited. Authors are identified by name as recorded; names were not disambiguated.
+The data are `computational_thinking`, the bibliography that ships with the package: 760 papers
+with "computational thinking" in their title or abstract, published from 2007 to 2026 in the venues
+dedicated to computing education research. It follows the study of Saqr et al. (2021) and was taken
+from OpenAlex (Priem et al., 2022) on 3 December 2026. The analyses use the authors in the order of
+the byline, the year, the venue, the citation count and the country of each author.
 
 ```{r library, eval = FALSE}
 library(scientometrics)
 ```
 
 ```{r data}
-la <- readRDS("../../tmp/functions/data/lak.rds")
+ct <- computational_thinking
 ```
+
+An author is a name as OpenAlex writes it, and names were not disambiguated: two spellings of one
+person are two authors, which adds to the newcomers, the transients and the authors with one paper.
+An author new to these venues is not new to science, and one who leaves them may publish elsewhere.
+The first year, 2007, has three papers, and 2008 has none.
+
+## Trends
+
+The community is described year by year by twelve indicators: its size, its productivity, the
+concentration of its papers, the flows of its authors, its teams and its geography. Each yearly
+series is tested for a trend by the Mann-Kendall test with Sen's slope as the change a year (Mann,
+1945; Sen, 1968). Since years that follow each other are seldom independent, the test is repeated
+with the correction of Hamed and Rao (1998), which needs every year between the first and the last.
+The years tested are therefore 2009 to 2026; the papers of 2007 are still read as the history of the
+authors.
+
+```{r authorship-trends}
+trends <- authorship(ct, analysis = "trends", span = c(2009, 2026))
+trends
+```
+
+Of the 12 indicators, 4 rise, 3 fall and 5 show no trend. The community grew from 26 authors in 2009
+to 240 in 2026, by 13.2 authors a year (95% interval 8.33 to 17.8), and drew them from more
+countries: from 2 to 29, and the papers with authors in several countries rose from 12.5% to 20.0%
+(0.847 points a year, p = 0.003). The share of first-time authors fell from 100% to 70.0%, by 1.59
+points a year (p = 0.003). The teams show no trend: 3.75 authors per paper in 2009 and 3.49 in 2026
+(p = 0.201), and the share of multi-authored papers from 75.0% to 83.1% (p = 0.129). Productivity
+stays low, near 0.3 papers per author a year (p = 0.063). Over five-year periods the share of
+authors with one paper falls by 0.427 points a year (p = 0.015), although it is 83.3% in 2011 and
+83.0% in 2026, and the exponent of Lotka's law of the period falls from 3.07 to 3.01 (p = 0.002): a
+slow move towards a longer tail of more productive authors.
+
+Each indicator has a figure of its own, asked for by its name in `measure`:
+
+| Section | Indicator | Its figure |
+|---|---|---|
+| Size | Authors | `plot(trends, measure = "authors")` |
+| Size | First-time authors, percent of the year's authors | `plot(trends, measure = "first_time_authors")` |
+| Productivity | Papers per author | `plot(trends, measure = "papers_per_author")` |
+| Concentration | Authors with one paper in 5 years, percent | `plot(trends, measure = "one_paper_authors")` |
+| Concentration | Lotka exponent of the papers per author in 5 years | `plot(trends, measure = "lotka_exponent")` |
+| Flows | Continuants (papers before and later), percent of the year's authors | `plot(trends, measure = "continuants")` |
+| Teams | Authors per paper | `plot(trends, measure = "authors_per_paper")` |
+| Teams | Multi-authored papers, percent | `plot(trends, measure = "multi_authored")` |
+| Teams | Collaborative coefficient | `plot(trends, measure = "collaborative_coefficient")` |
+| Geography | Papers with authors in several countries, percent | `plot(trends, measure = "international_collaboration")` |
+| Geography | Countries per paper | `plot(trends, measure = "countries_per_paper")` |
+| Geography | Countries with an author | `plot(trends, measure = "countries")` |
+
+One of them, the authors per paper:
+
+```{r authorship-trends-one, fig.height = 3.5}
+plot(trends, measure = "authors_per_paper")
+```
+
+The figure of the trends draws every indicator with its interval and Sen's line:
+
+```{r authorship-trends-plot, fig.height = 8}
+plot(trends)
+```
+
+## Collaboration
+
+Collaboration is measured on the whole corpus and on each year: the papers with one author and with
+several, the authors per paper, the degree of collaboration (Subramanyam, 1983), the collaboration
+index, the collaborative coefficient (Ajiferuke, Burell & Tague, 1988) and its modified form
+(Savanur & Srikanth, 2010).
+
+```{r authorship-collaboration}
+collaboration <- authorship(ct, analysis = "collaboration")
+collaboration
+```
+
+Of the 760 papers, 637 have more than one author, a degree of collaboration of 0.838, and the papers
+have 3.56 authors on average, written by 1,756 distinct authors. The collaborative coefficient is
+0.584. The degree was lowest in 2012 (0.545, 6 of 11 papers) and 0.8 or more in every year from 2018,
+with its highest value, 0.903, in 2021, the year with the most authors per paper (4.21).
+
+```{r authorship-collaboration-plot}
+plot(collaboration)
+```
+
+## Turnover
+
+Each author of a year is a newcomer (first paper, and more later), a transient (a paper in that year
+alone), a terminator (earlier papers, and none later) or a continuant (papers before and after)
+(Price & Gursey, 1975). The first and the last year cannot be classed.
+
+```{r authorship-turnover}
+turnover <- authorship(ct, analysis = "turnover")
+turnover
+```
+
+Transients are the largest class in every year: between 44.1% (2015) and 69.2% (2009) of the
+authors of a year publish in these venues in that year only. Continuants are between 0% and 25.6%.
+Newcomers fall from 30.8% in 2009 to 4.5% in 2025, and terminators rise to between 20.5% and 21.4%
+in 2023 to 2025; both are pulled by the end of the data, since an author of the last years has had
+little time to publish again.
+
+```{r authorship-turnover-plot}
+plot(turnover)
+```
+
+The classes move with the rule for gaps. With `window = 3`, earlier and later mean within three
+years, an author who returns after a longer gap is a newcomer again, and the years 2010 to 2023 are
+classed:
+
+```{r authorship-turnover-window}
+turnover_window <- authorship(ct, analysis = "turnover", window = 3)
+turnover_window
+```
+
+With the window, transients are between 54.65% (2021) and 72.55% (2010) of the authors of a year,
+and newcomers fall from 22.1% in 2018 to 6.5% in 2023. With either rule, transients are the largest
+class in every year.
+
+## Lotka's law
+
+Lotka's law says that the number of authors with $x$ papers falls as $1/x^{\beta}$, with $\beta$
+near 2 (Lotka, 1926). The exponent is fitted by the least-squares line of the log proportions, and
+by maximum likelihood on the papers of every author (Clauset, Shalizi & Newman, 2009). The distance
+of the data from the law is the Kolmogorov-Smirnov statistic, for Lotka's own law ($\beta = 2$) and
+for the fitted law. Its p-value is found by simulation: `boot` sets of as many authors are drawn
+from the law, the exponent refitted to each for the fitted law, and the p-value is the share of the
+sets at least as far from the law as the data. `seed` fixes the draws.
+
+```{r authorship-lotka}
+lotka <- authorship(ct, analysis = "lotka")
+lotka
+```
+
+Of the 1,756 authors, 1,361 (77.5%) wrote one paper, 195 two and 98 three; one author wrote 20.
+Lotka's law with $\beta = 2$ expects 63.5% of the authors to have one paper; the field has more
+authors with one paper and fewer with many. The regression gives $\beta$ = 2.47 ($R^2$ = 0.926) and
+maximum likelihood 2.65 (95% interval 2.56 to 2.74). The data is far from Lotka's own law (KS
+statistic 0.167, p = 0.000999, the smallest value 1,000 draws can give), and also farther from the
+fitted law than chance explains (statistic 0.0133, p = 0.013). The p-values are not adjusted for the
+two tests.
+
+```{r authorship-lotka-plot}
+plot(lotka)
+```
+
+The p-values rest on random draws, so the tests are repeated with another seed and twice the draws:
+
+```{r authorship-lotka-seed}
+lotka_again <- authorship(ct, analysis = "lotka", boot = 2000, seed = 2)
+fit_again <- get_results(lotka_again, table = "fit")
+fit_again
+```
+
+With 2,000 draws and seed 2 the p-values are 0.0005 for Lotka's own law and 0.012 for the fitted
+law: both conclusions stay.
+
+## Survival
+
+The authors are grouped by the year of their first paper, and each cohort is followed until it
+stops publishing: an author leaves the year after the last paper, and a last paper in the last three
+years of the data (`buffer`) is not yet an exit (Milojević, Radicchi & Walsh, 2018; Kwiek & Szymula,
+2024). The share still publishing is the product-limit estimate with Greenwood's limits. The first
+year, with its 4 authors, is left out with `burn_in = 1`, since its cohort holds authors who
+published before the data starts.
+
+```{r authorship-survival}
+survival <- authorship(ct, analysis = "survival", burn_in = 1)
+survival
+```
+
+In every cohort from 2009 to 2023 the median author publishes for one year, and between 63.0% (2015)
+and 89.5% (2023) of a cohort are transients, with one paper. After one year, 30.8% of the cohort of
+2009 and 33.3% of that of 2010 were still publishing. Of the cohorts old enough to be judged, between 86.0% (2020) and 100% (2009, 2012) have left. The cohorts
+of 2024 to 2026 are too recent for an exit to be seen: as the message says, 547 of the 1,752
+authors followed have a paper in 2024 or later and count as still active.
+
+```{r authorship-survival-plot}
+plot(survival)
+```
+
+The curves fall steeply after the first year in every cohort; the labels of the cohorts overlap the
+curves of others where the curves meet.
+
+## Newcomers and fresh teams
+
+The newcomers among the authorships of a year are those of people with no paper in an earlier year
+of the data (Guimerà et al., 2005). On a paper of two authors or more, node freshness is the share of
+its authors with no earlier paper with another of its authors, and link freshness the share of its
+pairs of authors who have not written together before (Zeng et al., 2021). Both run from 0, a team
+that has all written together, to 1, a team in which nobody has.
+
+```{r authorship-joiners}
+joiners <- authorship(ct, analysis = "joiners")
+joiners
+```
+
+The share of newcomers among the authorships fell from 100% in 2009 and 92.7% in 2010 to between
+58.4% (2023) and 69.4% (2026) from 2021 on. The teams stay fresh: node freshness was between
+0.684 (2023) and 0.895 (2016) from 2011 on, and link freshness between 0.744 (2023) and 0.947
+(2016). In every year from 2011 at least 60% of the team papers were written by people none of whom
+had written with another before.
+
+```{r authorship-joiners-plot}
+plot(joiners)
+```
+
+## Order of the names on the byline
+
+A field that lists its authors alphabetically gives the place on the byline no meaning. By chance,
+authors listed by contribution are in alphabetical order on one paper in $n!$ with $n$ authors: half
+of the papers with two, one in six with three (Waltman, 2012). `intentional = TRUE` estimates the
+share listed alphabetically on purpose, $(\text{observed} - c)/(1 - c)$ with $c$ the share by
+chance.
+
+```{r authorship-order}
+order_of_names <- authorship(ct, analysis = "order", intentional = TRUE)
+order_of_names
+```
+
+Of the 637 papers with two authors or more, 19.5% list their authors alphabetically, against 16.9%
+by chance, so about 3.1% are ordered on purpose. Papers with two authors are in order in 53.7% of
+cases against 50% by chance, and papers with four in 9.9% against 4.2%; the peak of the figure at
+eight authors is one paper of ten. Computing education research
+on computational thinking orders its bylines by contribution, so the first and the last place can be
+read.
+
+```{r authorship-order-plot}
+plot(order_of_names)
+```
+
+## The authorship in one call
+
+The analyses above are also run together: `authorship()` with `analysis = "all"` runs every one and
+returns them in one result. Run together, each analysis takes its defaults, so the trends cover
+every year from 2007 and the survival includes the cohort of 2007.
+
+```{r authorship}
+whole <- authorship(ct, analysis = "all")
+whole
+```
+
+The figures of all the analyses together:
+
+```{r authorship-plot, fig.height = 6.5}
+plot(whole)
+```
+
+## Part two: team impact and gender, each by its own function
+
+The analyses that follow are not analyses of `authorship()`: each is run by a function of its own.
+`team_impact()` sets the citations of team papers against those of solo papers, `gender_infer()`
+adds the gender of each author to the data, `gender_authorship()` counts the women among the
+authorships, and `gender_homophily()` tests whether men and women write with their own gender more
+often than chance. The gender that `gender_infer()` adds is then read by the analyses of authorship
+themselves, through their `gender` argument.
 
 ## Team size and citation impact
 
-The share of team papers, the mean number of authors per paper and the relative team impact are
-computed for each year, the ratio with a 95% interval from 1,000 bootstrap resamples (`seed` makes
-them reproducible).
+Wuchty, Jones and Uzzi (2007) measured the citation advantage of teams by the relative team impact,
+the mean citations of the team papers of a year over the mean citations of its solo papers,
 
-```{r teams}
-teams <- team_impact(la, span = c(2013, 2025), seed = 2026)
-teams
+$$
+\mathrm{RTI}_t = \frac{\bar c_{T,t}}{\bar c_{S,t}} ,
+$$
+
+where $T_t$ are the papers of year $t$ with two authors or more and $S_t$ those with one. A ratio
+above 1 means that team papers are cited more; comparing papers of the same year gives them about
+the same time to be cited. Larivière et al. (2015) found the advantage of larger teams throughout
+the twentieth century. The interval is a percentile bootstrap in which team and solo papers are
+resampled separately (Efron & Tibshirani, 1993; Davison & Hinkley, 1997). This field has few solo
+papers in a year, so a ratio is given only for the years with five or more (`min_solo = 5`).
+
+```{r team-impact}
+impact <- team_impact(ct, min_solo = 5, seed = 2026)
+impact
 ```
 
-Team papers were 85.9% of the papers of 2013 and between 89.0% and 92.9% of those of every later
-year; the mean number of authors per paper rose from 3.22 to 3.92. The relative team impact ranged
-from 0.40 (2013) to 2.15 (2025), and each year's ratio rests on 27 to 117 solo papers. The ratios
-of 2018, 2020, 2023, 2024 and 2025 have intervals wholly above 1, and no interval lies wholly below
-1. In 2013, 27 solo papers averaged 97.78 citations against 39.10 for 165 team papers; that ratio,
-0.40, has an interval from 0.17 to 1.28, which includes 1.
+A ratio is given for 13 years, 2012 and 2015 to 2026, each on 5 to 13 solo papers. It ranges from
+1.41 (2024) to 10.29 (2019), and in 10 of the 13 years its interval lies wholly above 1; in 2015,
+2021 and 2024 it includes 1. The intervals are wide: the solo papers of a year are few, and in 2026,
+whose 12 solo papers have 0.167 citations on average, 114 of the 1,000 resamples have no cited solo
+paper and an infinite ratio, so the interval has no upper end. Team papers in these venues are cited
+more than solo papers, by a factor the data cannot pin down.
 
-```{r teams-plot, fig.height = 4.5}
-plot(teams)
+```{r team-impact-plot, fig.height = 4.5}
+plot(impact)
 ```
 
-From 2018 to 2025 the ratio has an interval
-wholly above 1 in five of the eight years, with team papers cited up to about twice as often as
-solo papers; in 2019 and 2022 it is below 1, with intervals that include 1.
+## Gender inferred from first names
 
-## Inference of gender from first names
+Each author is assigned a gender, female or male, from the first given name, or left unassigned. The
+method assigns the gender with which a name was most often registered in the records of the United
+States Social Security Administration, read from the genderdata package on the computer, and only
+when at least 95% of the registrations agree (`threshold = 0.95`; West et al., 2013; Holman,
+Stuart-Fox & Hauser, 2018). It describes the shares of women and men among many authors; it cannot
+say how any person identifies, it is wrong for some people, and it leaves unassigned, or assigns
+wrongly, more names from East and South Asia than from Europe (Santamaría & Mihaljević, 2018).
+OpenAlex gives the full names of the authors, so the first names are there to be read.
 
-Each author is assigned a gender, female or male, from the first given name, or left unassigned.
-The method assigns the gender with which
-a name was most often registered in the records of the United States Social Security
-Administration, read from the genderdata package on the computer, and assigns
-it only when at least 95% of the registrations agree (`threshold = 0.95`; West et al., 2013;
-Holman et al., 2018). It can describe the shares of women and men among many authors whose names
-are common in those records; it cannot say how any person identifies, it is wrong for some people,
-and it leaves unassigned, or assigns wrongly, more names from East and South Asia than from Europe
-(Santamaría & Mihaljević, 2018).
-
-```{r gender, message = TRUE}
-gendered <- gender_infer(la)
+```{r gender}
+gendered <- gender_infer(ct)
 ```
 
-Of 19,233 authors, 11,963 (62.2%) are assigned a gender, holding 65.9% of the authorships. Of the
-others, 4,741 have a given name that is not in the list, 1,441 a name below the threshold and 1,088
-initials only. The shares below are therefore shares among the assigned authorships.
+Of the 1,756 authors, 1,327 (75.6%) are assigned a gender, holding 76.6% of the authorships. Of the
+others, 301 have a first name that is not in the list, 108 a name below the threshold and 20
+initials only. The shares below are shares among the assigned authorships.
 
-## Representation of women in authorship
+## Women in authorship
 
-The share of women $w$ is measured among the assigned authorships, over all and by place on the
-byline: first, last and middle authors of multi-authored papers, and sole authors. A fractional
-share gives every paper the same weight, as the mean over the papers of the share of women among
-their assigned authors (Larivière et al., 2013).
+The share of women is the number of authorships assigned to women over those assigned a gender,
+$w = W/(W + M)$, over all and by place on the byline: first, last and middle authors of
+multi-authored papers, and sole authors (Larivière et al., 2013; West et al., 2013). The fractional
+share gives every paper the same weight.
 
 ```{r women}
-women <- gender_authorship(gendered, span = c(2013, 2025))
-by_position <- get_results(women, "positions")
-by_position
+women <- gender_authorship(gendered)
+women
 ```
 
-Women hold 34.8% of the 23,291 assigned authorships, and 34.9% when every paper counts once.
-They are 37.0% of the first authors and 30.9% of the last authors of multi-authored papers, and
-35.9% of the middle authors. Women are first authors about as often as their share of the
-authorships gives, and last authors less often. The share assigned a gender lies between 63.1%
-(first authors) and 69.3% (sole authors) at every place.
+Women hold 54.4% of the assigned authorships, and 51.9% when every paper counts once. They are 58.8%
+of the first authors and 47.2% of the last authors of multi-authored papers, 56.3% of the middle
+authors and 50.5% of the sole authors. Women are first authors more often, and last authors less
+often, than their share of the authorships gives. The share assigned a gender lies between 71.3%
+(first authors) and 82.1% (sole authors). By year, the share of women was 33.3% in 2009 and between
+51.7% and 62.2% from 2018 on.
 
 ```{r women-plot, fig.height = 3.5}
 plot(women)
 ```
 
-```{r women-years}
-by_year_women <- get_results(women, "years")
-by_year_women
+## Authorship by gender
+
+The analyses of authorship read the `gender` column that `gender_infer()` adds, so the trend of the
+share of women is an indicator of `authorship(analysis = "trends")` with `detailed = TRUE`, tested
+as the others are:
+
+```{r gender-trends}
+gender_trends <- authorship(gendered, analysis = "trends", span = c(2009, 2026), detailed = TRUE)
+women_by_year <- get_results(gender_trends, table = "status", measure = "gender")
+women_by_year
 ```
 
-The share of women rose from 30.2% of the assigned authorships of 2013 and 24.5% of those of 2014
-to between 37.7% and 39.9% from 2022 to 2025. Over the same years the share of authorships with a
-gender fell from 77.7% to 56.0%, so the later shares rest on a smaller part of the authors.
+The share of women among the authorships with a gender rose from 33.3% in 2009 to 58.3% in 2026, by
+1.27 points a year (95% interval 0.595 to 1.92, p = 0.00275), and among first authors from 40% to
+55.6%, by 1.50 points a year (0 to 2.89, p = 0.0442). Among last authors it shows no trend (20% to
+47.5%, p = 0.471).
+
+```{r gender-trends-plot, fig.height = 3}
+plot(gender_trends, measure = "gender")
+```
+
+The cohorts of `"survival"` are compared by gender with `gender = "compared"`:
+
+```{r gender-survival}
+survival_by_gender <- authorship(gendered, analysis = "survival", gender = "compared")
+stay_by_gender <- get_results(survival_by_gender, table = "gender")
+stay_by_gender
+```
+
+Of the 694 women, 74.8% have one paper and 34.4% led a paper at least once; of the 633 men, 78.5%
+have one paper and 28.9% led one. For women, men and the unassigned alike, the median author
+publishes for one year.
+
+```{r gender-survival-plot}
+plot(survival_by_gender, type = "gender")
+```
+
+The turnover and the newcomers of each year are compared in the same way, with
+`authorship(gendered, analysis = "turnover", gender = "compared")` and `analysis = "joiners"`, each
+drawn with `plot(x, type = "gender")`.
 
 ## Gender homophily in co-authorship
 
-Homophily is measured by the coefficient of Holman and Morandin (2019). On a paper of
-$n$ authors, $m$ of them men, the share of men among the co-authors of a man is
-$(m - 1)/(n - 1)$ and among the co-authors of a woman $m/(n - 1)$. Averaged over the papers,
+Homophily is measured by the coefficient of Holman and Morandin (2019). On a paper of $n$ authors,
+$m$ of them men, the share of men among the co-authors of a man is $(m - 1)/(n - 1)$ and among the
+co-authors of a woman $m/(n - 1)$. Averaged over the papers,
 
 $$
 p = \frac{1}{|P_M|} \sum_{i \in P_M} \frac{m_i - 1}{n_i - 1}, \qquad
@@ -166,80 +487,156 @@ where $P_M$ is the set of papers with at least one man and $P_W$ the set with at
 Because nobody is their own co-author, $\alpha$ is negative under chance on small teams, so the
 measure is $\alpha' = \alpha - \alpha_0$, where $\alpha_0$ is the median of $\alpha$ over corpora in
 which the genders are shuffled among the author places, each paper keeping its number of authors;
-$\alpha' > 0$ is homophily. The same is computed for first and for last authors, with $p$ and $q$
-taken over the papers whose first (or last) author is a man or a woman. A paper counts when it has
-two authors or more, each with a gender. By default the shuffles run within each journal and year,
-so that a venue or a year with more women does not appear as homophily. The p-value is two-sided,
+$\alpha' > 0$ is homophily. The same is computed for first and for last authors. A paper counts when
+it has two authors or more, each with a gender. The shuffles run within each venue and year, so that
+a venue or a year with more women does not appear as homophily. The p-value is two-sided,
 $(1 + b)/(1 + B)$ for $b$ of $B$ shuffles at least as far from the centre of the null as the data
-(Phipson & Smyth, 2010), and is not adjusted for the three rows. The intervals are bootstrap
-percentile intervals over the papers.
+(Phipson & Smyth, 2010), and is not adjusted for the three rows.
 
-```{r homophily, message = TRUE}
-homophily <- gender_homophily(gendered, span = c(2013, 2025), seed = 1)
-homophily_table <- get_results(homophily, "homophily")
-homophily_table
+```{r homophily}
+homophily <- gender_homophily(gendered, seed = 1)
+homophily
 ```
 
-Of the papers with authors, 2,849 have two authors or more, each with a gender. On these, the
-co-authors of a man are on average 54.3% men ($p$) and those of a woman 73.7% men ($q$), so
-$\alpha$ for all authors is $-0.1945$. The shuffles give $-0.206$, and $\alpha'$ is 0.012 (95%
-interval $-0.004$ to 0.028, p = 0.076). For first authors $\alpha'$ is 0.022 ($-0.003$ to 0.044,
-p = 0.046) and for last authors 0.023 ($-0.002$ to 0.048, p = 0.028). The three estimates are
-small and positive; the intervals include 0 while two of the p-values fall below 0.05, so the
-evidence for homophily within journals and years is weak.
+Of the 760 papers, 253 have two authors or more, each with a gender. On these, the co-authors of a
+man are on average 34.7% men ($p$) and those of a woman 58.7% men ($q$), so $\alpha$ for all authors
+is $-0.24$; the shuffles give $-0.254$, and $\alpha'$ is 0.0134 (95% interval $-0.0477$ to 0.0699,
+p = 0.601). For first authors $\alpha'$ is 0.0295 ($-0.057$ to 0.119, p = 0.453) and for last
+authors 0.0339 ($-0.0679$ to 0.113, p = 0.393). No set of authors shows homophily: the observed
+$\alpha$ lies close to the median of the shuffled corpora, and every interval of $\alpha'$ includes
+0.
 
 ```{r homophily-plot, fig.height = 3}
-plot(homophily)
+plot(homophily, case = "asis")
 ```
 
-For all three sets of authors the median of the shuffled corpora lies inside the interval of the
-observed $\alpha$: near $-0.2$ for all authors, where the shared null reflects the small size of
-teams, and near 0.06 for first and last authors.
-
-## Choice of the null model: strata of the permutation
-
-Of the 2,849 papers, 1,001 (35%) are alone in their journal and year, and 590 more lie in strata of
-two or three papers. The genders of a paper alone in its stratum cannot be exchanged with those of
-another paper, so for all authors its part of $\alpha$ is the same in the data and in the null.
-Shuffling the genders among all the papers of a year instead (`within = "year"`) keeps these papers
-in the null, at the risk that venues which differ in their share of women appear as homophily.
+Of the 253 papers, 40 are alone in their venue and year, so their genders cannot be exchanged with
+another paper's. Shuffling within years alone keeps them in the null:
 
 ```{r homophily-year}
-by_year <- gender_homophily(gendered, span = c(2013, 2025), within = "year", seed = 1)
-by_year_table <- get_results(by_year, "homophily")
-by_year_table
+homophily_year <- gender_homophily(gendered, within = "year", seed = 1)
+homophily_year_table <- get_results(homophily_year, table = "homophily")
+homophily_year_table
 ```
 
-Within years, $\alpha'$ is 0.046 for all authors (0.0255 to 0.0669), 0.075 for first authors (0.0452
-to 0.1032) and 0.077 for last authors (0.0464 to 0.1104), each with p = 0.001, the smallest value
-1,000 shuffles can give. The observed $\alpha$ is the same in both runs; only the null moves. The
-choice of strata thus decides the reading: within years, co-authorship in learning analytics shows a
-clear homophily; within journals and years, the estimates are about a quarter to under a third as
-large and their intervals include 0.
-
-## Stability of the permutation test
-
-The shuffles and the resamples are random, and the analysis within journals and years is repeated
-with a second seed.
+Within years, $\alpha'$ is 0.0194 for all authors (p = 0.518), 0.0402 for first authors (p = 0.382)
+and 0.0448 for last authors (p = 0.329), and every interval still includes 0. The shuffles are
+random, so the analysis within venues and years is repeated with a second seed:
 
 ```{r homophily-seed}
-second_seed <- gender_homophily(gendered, span = c(2013, 2025), seed = 2)
-second_seed_table <- get_results(second_seed, "homophily")
-second_seed_table
+homophily_seed <- gender_homophily(gendered, seed = 2)
+homophily_seed_table <- get_results(homophily_seed, table = "homophily")
+homophily_seed_table
 ```
 
-With seed 2, $\alpha'$ is 0.012, 0.022 and 0.023 as with seed 1, while the p-values are 0.097,
-0.051 and 0.040 against 0.076, 0.046 and 0.028 and the lower end of the last-author interval moves
-from $-0.002$ to 0.001, so the estimates are stable but the side of 0.05 on which the first-author
-p-value falls depends on the seed.
+With seed 2, $\alpha'$ is 0.0138, 0.0297 and 0.0326, with p-values of 0.581, 0.451 and 0.391: the
+conclusion does not depend on the seed or on the strata. In this corpus men and women write with
+each other about as often as chance would have them.
+
+## Every table and figure of the authorship
+
+Every table and every figure of authorship is taken from the one result of `authorship()`, in the
+same way.
+
+```{r authorship-reference, eval = FALSE}
+# Run: authorship(data, analysis = )
+whole <- authorship(ct)                                 # the three core analyses
+whole <- authorship(ct, analysis = "all")               # every analysis
+whole <- authorship(ct, n = 10)                         # the core analyses, 10 authors followed one by one
+trends <- authorship(ct, analysis = "trends", span = c(2009, 2026))  # one analysis, with its own arguments
+whole <- authorship(ct, plot = TRUE)                    # run and draw in one call
+
+# Tables: get_results(whole, analysis = , table = , measure = )
+get_results(whole)                                                   # the main table of each analysis, as a named list
+get_results(whole, analysis = "trends")                              # one row per indicator: first, last, slope, test, trend
+get_results(whole, analysis = "trends", table = "years")             # one row per indicator and year
+get_results(whole, analysis = "trends", table = "shares")            # the counts behind the indicators that are shares
+get_results(whole, analysis = "trends", table = "authors")           # the most productive authors, one by one
+get_results(whole, analysis = "trends", table = "cohorts")           # the authors of each first year, and who stays
+get_results(whole, analysis = "trends", measure = "teams")           # one section, or one indicator by its name
+get_results(whole, analysis = "collaboration")                       # single- and multi-authored papers, whole and by year
+get_results(whole, analysis = "turnover")                            # newcomers, transients, terminators, continuants by year
+get_results(whole, analysis = "lotka")                               # authors by papers written, with the law
+get_results(whole, analysis = "lotka", table = "fit")                # the exponents and the tests of fit
+get_results(whole, analysis = "survival")                            # one row per cohort
+get_results(whole, analysis = "survival", table = "survival")        # the share still publishing, by cohort and year
+get_results(whole, analysis = "joiners")                             # newcomers and freshness of teams by year
+get_results(whole, analysis = "order")                               # alphabetical bylines against chance
+
+# Figures: plot(whole, analysis = )
+plot(whole)                                                          # the figure of every analysis
+plot(whole, analysis = "trends")                                     # every indicator, year by year
+plot(whole, analysis = "trends", measure = "teams")                  # one section, or one indicator by its name
+plot(whole, analysis = "trends", combined = FALSE)                   # one figure per section
+plot(whole, analysis = "collaboration")                              # multi-authored papers and the coefficient
+plot(whole, analysis = "turnover")                                   # the four classes of authors by year
+plot(whole, analysis = "lotka")                                      # the law against the data, on log scales
+plot(whole, analysis = "survival")                                   # the survival of each cohort
+plot(whole, analysis = "joiners")                                    # newcomers and freshness by year
+plot(whole, analysis = "order")                                      # alphabetical bylines against chance
+
+# By gender: the data with gender_infer(), then gender = "compared"
+gendered <- gender_infer(ct)
+gender_trends <- authorship(gendered, analysis = "trends", detailed = TRUE)
+plot(gender_trends, measure = "gender")                              # the share of women, of first and of last authors
+turnover_by_gender <- authorship(gendered, analysis = "turnover", gender = "compared")
+get_results(turnover_by_gender, table = "gender")                    # the four classes by gender and year
+plot(turnover_by_gender, type = "gender")
+joiners_by_gender <- authorship(gendered, analysis = "joiners", gender = "compared")
+get_results(joiners_by_gender, table = "gender")                     # newcomers by gender and year
+plot(joiners_by_gender, type = "gender")
+survival_by_gender <- authorship(gendered, analysis = "survival", gender = "compared")
+get_results(survival_by_gender, table = "gender")                    # the cohorts of each gender, together
+get_results(survival_by_gender, table = "gender_survival")           # the share still publishing by gender
+plot(survival_by_gender, type = "gender")
+
+# The functions of their own
+impact <- team_impact(ct, seed = 2026)                               # team and solo papers by year, with the RTI
+plot(impact)
+impact_by_venue <- team_impact(ct, by = "journal", seed = 2026)      # by venue and year (no figure)
+names_read <- gender_infer(ct, output = "authors")                   # one row per author: name read, gender, why not
+women <- gender_authorship(gendered)
+get_results(women, table = "positions")                              # the share of women by place on the byline
+get_results(women, table = "years")                                  # the share of women by year
+plot(women)
+homophily <- gender_homophily(gendered, seed = 1)
+get_results(homophily, table = "homophily")                          # alpha, its null and alpha prime
+get_results(homophily, table = "strata")                             # the venues and years shuffled within
+plot(homophily, case = "asis")
+```
 
 ## References
+
+Ajiferuke, I., Burell, Q., & Tague, J. (1988). Collaborative coefficient: A single measure of the
+degree of collaboration in research. *Scientometrics, 14*(5--6), 421--433.
+<https://doi.org/10.1007/BF02017100>
+
+Apiola, M., López-Pernas, S., & Saqr, M. (Eds.). (2023). *Past, present and future of computing education research: A global perspective*.
+Springer. <https://doi.org/10.1007/978-3-031-25336-2>
+
+Apiola, M., Saqr, M., López-Pernas, S., & Tedre, M. (2022). Computing education research compiled:
+Keyword trends, building blocks, creators, and dissemination. *IEEE Access, 10*, 27041--27068.
+<https://doi.org/10.1109/ACCESS.2022.3157609>
+
+Bobrowicz, K., López-Pernas, S., Teuber, Z., Saqr, M., & Greiff, S. (2024). Prospects in the field of
+learning and individual differences: Examining the past to forecast the future using bibliometrics.
+*Learning and Individual Differences, 109*, 102399. <https://doi.org/10.1016/j.lindif.2023.102399>
+
+Clauset, A., Shalizi, C. R., & Newman, M. E. J. (2009). Power-law distributions in empirical data.
+*SIAM Review, 51*(4), 661--703. <https://doi.org/10.1137/070710111>
 
 Davison, A. C., & Hinkley, D. V. (1997). *Bootstrap methods and their application*. Cambridge
 University Press. <https://doi.org/10.1017/CBO9780511802843>
 
 Efron, B., & Tibshirani, R. J. (1993). *An introduction to the bootstrap*. Chapman & Hall.
 <https://doi.org/10.1201/9780429246593>
+
+Guimerà, R., Uzzi, B., Spiro, J., & Amaral, L. A. N. (2005). Team assembly mechanisms determine
+collaboration network structure and team performance. *Science, 308*(5722), 697--702.
+<https://doi.org/10.1126/science.1106340>
+
+Hamed, K. H., & Rao, A. R. (1998). A modified Mann-Kendall trend test for autocorrelated data.
+*Journal of Hydrology, 204*(1--4), 182--196. <https://doi.org/10.1016/S0022-1694(97)00125-X>
 
 Holman, L., & Morandin, C. (2019). Researchers collaborate with same-gendered colleagues more
 often than expected across the life sciences. *PLOS ONE, 14*(4), e0216128.
@@ -249,23 +646,73 @@ Holman, L., Stuart-Fox, D., & Hauser, C. E. (2018). The gender gap in science: H
 women are equally represented? *PLOS Biology, 16*(4), e2004956.
 <https://doi.org/10.1371/journal.pbio.2004956>
 
+Kwiek, M., & Szymula, L. (2024). Quantifying attrition in science: A cohort-based, longitudinal
+study of scientists in 38 OECD countries. *Higher Education, 89*(6), 1465--1493.
+<https://doi.org/10.1007/s10734-024-01284-0>
+
 Larivière, V., Gingras, Y., Sugimoto, C. R., & Tsou, A. (2015). Team size matters: Collaboration
 and scientific impact since 1900. *Journal of the Association for Information Science and
-Technology, 66*(7), 1323-1332. <https://doi.org/10.1002/asi.23266>
+Technology, 66*(7), 1323--1332. <https://doi.org/10.1002/asi.23266>
 
 Larivière, V., Ni, C., Gingras, Y., Cronin, B., & Sugimoto, C. R. (2013). Bibliometrics: Global
-gender disparities in science. *Nature, 504*(7479), 211-213. <https://doi.org/10.1038/504211a>
+gender disparities in science. *Nature, 504*(7479), 211--213. <https://doi.org/10.1038/504211a>
+
+López-Pernas, S., Saqr, M., & Apiola, M. (2023). Scientometrics: A concise introduction and a detailed
+methodology for mapping the scientific field of computing education research. In M. Apiola, S.
+López-Pernas, & M. Saqr (Eds.), *Past, present and future of computing education research: A global perspective* (pp. 79--99). Springer.
+<https://doi.org/10.1007/978-3-031-25336-2_5>
+
+Lotka, A. J. (1926). The frequency distribution of scientific productivity. *Journal of the
+Washington Academy of Sciences, 16*(12), 317--323.
+
+Mann, H. B. (1945). Nonparametric tests against trend. *Econometrica, 13*(3), 245--259.
+<https://doi.org/10.2307/1907187>
+
+Milojević, S., Radicchi, F., & Walsh, J. P. (2018). Changing demographics of scientific careers: The
+rise of the temporary workforce. *Proceedings of the National Academy of Sciences, 115*(50),
+12616--12623. <https://doi.org/10.1073/pnas.1800478115>
 
 Phipson, B., & Smyth, G. K. (2010). Permutation p-values should never be zero: Calculating exact
 p-values when permutations are randomly drawn. *Statistical Applications in Genetics and
 Molecular Biology, 9*(1), Article 39. <https://doi.org/10.2202/1544-6115.1585>
 
+Price, D. J. de S., & Gursey, S. (1975). Studies in scientometrics I: Transience and continuance in
+scientific authorship. *Ciencia da Informacao, 4*(1), 27--40.
+
+Priem, J., Piwowar, H., & Orr, R. (2022). OpenAlex: A fully-open index of scholarly works, authors,
+venues, institutions, and concepts. <https://doi.org/10.48550/arXiv.2205.01833>
+
 Santamaría, L., & Mihaljević, H. (2018). Comparison and benchmark of name-to-gender inference
 services. *PeerJ Computer Science, 4*, e156. <https://doi.org/10.7717/peerj-cs.156>
+
+Saqr, M., Ng, K., Oyelere, S. S., & Tedre, M. (2021). People, ideas, milestones: A scientometric study
+of computational thinking. *ACM Transactions on Computing Education, 21*(3), 1--17.
+<https://doi.org/10.1145/3445984>
+
+Saqr, M., Poquet, O., & López-Pernas, S. (2022). Networks in education: A travelogue through five
+decades. *IEEE Access, 10*, 32361--32380. <https://doi.org/10.1109/ACCESS.2022.3159674>
+
+Savanur, K., & Srikanth, R. (2010). Modified collaborative coefficient: A new measure for quantifying
+the degree of research collaboration. *Scientometrics, 84*(2), 365--371.
+<https://doi.org/10.1007/s11192-009-0100-4>
+
+Sen, P. K. (1968). Estimates of the regression coefficient based on Kendall's tau. *Journal of the
+American Statistical Association, 63*(324), 1379--1389.
+<https://doi.org/10.1080/01621459.1968.10480934>
+
+Subramanyam, K. (1983). Bibliometric studies of research collaboration: A review. *Journal of
+Information Science, 6*(1), 33--38. <https://doi.org/10.1177/016555158300600105>
+
+Waltman, L. (2012). An empirical analysis of the use of alphabetical authorship in scientific
+publishing. *Journal of Informetrics, 6*(4), 700--711. <https://doi.org/10.1016/j.joi.2012.07.008>
 
 West, J. D., Jacquet, J., King, M. M., Correll, S. J., & Bergstrom, C. T. (2013). The role of
 gender in scholarly authorship. *PLOS ONE, 8*(7), e66212.
 <https://doi.org/10.1371/journal.pone.0066212>
 
 Wuchty, S., Jones, B. F., & Uzzi, B. (2007). The increasing dominance of teams in production of
-knowledge. *Science, 316*(5827), 1036-1039. <https://doi.org/10.1126/science.1136099>
+knowledge. *Science, 316*(5827), 1036--1039. <https://doi.org/10.1126/science.1136099>
+
+Zeng, A., Fan, Y., Di, Z., Wang, Y., & Havlin, S. (2021). Fresh teams are associated with original
+and multidisciplinary research. *Nature Human Behaviour, 5*(10), 1314--1322.
+<https://doi.org/10.1038/s41562-021-01084-x>

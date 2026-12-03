@@ -356,3 +356,72 @@ test_that("more bad arguments of the thematic verbs are refused by class", {
   expect_error(theme_evolution(subset(period_papers(), select = DE), years = 2020),
                class = "scientometrics_bad_input")
 })
+
+# ---- review of 0.2.5: `n` is the rows shown, `terms` the size of the network --------------------
+
+test_that("n is the rows shown and never the size of the network: themes(n = 1) runs and holds every theme", {
+  needs_network()
+  skip_on_cran()
+  # 0.2.5: themes(computational_thinking, n = 1) stopped with "'A' must be a matrix or Matrix object".
+  one <- quietly(themes(computational_thinking, n = 1))
+  default <- quietly(theme_map(computational_thinking))
+  expect_named(one, "map")
+  expect_identical(attr(one$map, "describe")$asked, 1)
+  expect_identical(attr(default, "describe")$asked, 20)
+  # The same map, theme by theme and word by word, whatever `n`.
+  by_name <- \(result) {
+    table <- as.data.frame(result)
+    table[order(table$name), ]
+  }
+  expect_equal(by_name(one$map), by_name(default), ignore_attr = TRUE)
+  expect_equal(get_results(one$map, "words"), get_results(default, "words"), ignore_attr = TRUE)
+  expect_gt(nrow(as.data.frame(one$map)), 1L)
+})
+
+test_that("terms is the size of the network: the terms with most papers, two at the least", {
+  needs_network()
+  expect_identical(formals(theme_map)$terms, 250)
+  expect_identical(formals(theme_evolution)$terms, 250)
+  expect_identical(formals(theme_map)$n, 20)
+  expect_identical(formals(theme_evolution)$n, 20)
+  # MOOC is in 4 papers, DROPOUT and FEEDBACK in 3: the three terms with most papers are the network.
+  three <- small_map(terms = 3)
+  expect_setequal(get_results(three, "words")$word, c("MOOC", "DROPOUT", "FEEDBACK"))
+  expect_setequal(get_results(small_map(), "words")$word,
+                  c("MOOC", "DROPOUT", "PREDICTION", "FEEDBACK", "ASSESSMENT", "WRITING"))
+  # Every term: NULL, Inf and "all" are the default here, where six terms are fewer than 250.
+  expect_equal(get_results(small_map(terms = "all"), "words"), get_results(small_map(), "words"))
+  expect_equal(get_results(small_map(terms = Inf), "words"), get_results(small_map(), "words"))
+  expect_equal(get_results(small_map(terms = NULL), "words"), get_results(small_map(), "words"))
+  # `n` changes nothing in the map; the order of the papers neither.
+  expect_equal(as.data.frame(small_map(n = 1)), as.data.frame(small_map(n = "all")), ignore_attr = TRUE)
+  expect_equal(get_results(quietly(theme_map(theme_papers()[6:1, ], min_freq = 1, per_thousand = FALSE, terms = 3)), "words")$word |> sort(),
+               sort(get_results(three, "words")$word))
+  # Refused by class: fewer than two terms, a part of a term, a word that is not "all".
+  expect_error(small_map(terms = 1), class = "scientometrics_bad_input")
+  expect_error(small_map(terms = 0), class = "scientometrics_bad_input")
+  expect_error(small_map(terms = 2.5), class = "scientometrics_bad_input")
+  expect_error(small_map(terms = "many"), class = "scientometrics_bad_input")
+  expect_error(small_map(n = 0), class = "scientometrics_bad_input")
+  expect_error(quietly(theme_evolution(period_papers(), years = 2020, min_freq = 1, per_thousand = FALSE, terms = 1)),
+               class = "scientometrics_bad_input")
+})
+
+test_that("a network of fewer than two terms is refused by class, in the name of the function called", {
+  needs_network()
+  # Only MOOC is in four papers: one term is no network (0.2.5: an error of bibnets, without a class).
+  alone <- expect_error(small_map(min_occur = 4), class = "scientometrics_bad_input")
+  expect_match(conditionMessage(alone), "^theme_map: the network would have 1 term and a network needs two")
+  none <- expect_error(small_map(min_occur = 50), class = "scientometrics_bad_input")
+  expect_match(conditionMessage(none), "^theme_map: the network would have 0 terms")
+  # The diagnostics name the function as it is exported (0.2.5: "thematic_map", "thematic_evolution").
+  expect_message(theme_map(theme_papers(), min_freq = 1, per_thousand = FALSE), "^theme_map: 6 words in 2 clusters")
+  expect_message(theme_evolution(period_papers(), years = 2020, min_freq = 1, per_thousand = FALSE),
+                 "^theme_evolution, 2018-2019: ")
+  unlinked <- expect_error(theme_map(data.frame(DE = c("A", "B"), PY = 2020:2021)), class = "scientometrics_bad_input")
+  expect_match(conditionMessage(unlinked), "^theme_map: ")
+  period <- expect_error(quietly(theme_evolution(period_papers(), years = 2020, min_freq = 1, per_thousand = FALSE, min_occur = 4)),
+                         class = "scientometrics_bad_input")
+  expect_match(conditionMessage(period), "^theme_evolution, 20[0-9]{2}-20[0-9]{2}: the network would have")
+  expect_false(any(grepl("thematic_", c(conditionMessage(alone), conditionMessage(unlinked), conditionMessage(period)))))
+})

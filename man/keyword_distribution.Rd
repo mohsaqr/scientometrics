@@ -19,6 +19,7 @@ keyword_distribution(
   every = NULL,
   remove = NULL,
   plus = FALSE,
+  n = 20,
   plot = FALSE
 )
 
@@ -29,6 +30,7 @@ author_distribution(
   span = NULL,
   every = NULL,
   remove = NULL,
+  n = 20,
   plot = FALSE
 )
 
@@ -39,6 +41,7 @@ source_distribution(
   span = NULL,
   every = NULL,
   remove = NULL,
+  n = 20,
   plot = FALSE
 )
 
@@ -49,6 +52,7 @@ country_distribution(
   span = NULL,
   every = NULL,
   remove = NULL,
+  n = 20,
   plot = FALSE
 )
 
@@ -59,6 +63,7 @@ institution_distribution(
   span = NULL,
   every = NULL,
   remove = NULL,
+  n = 20,
   plot = FALSE
 )
 
@@ -69,6 +74,7 @@ type_distribution(
   span = NULL,
   every = NULL,
   remove = NULL,
+  n = 20,
   plot = FALSE
 )
 
@@ -79,6 +85,7 @@ citation_distribution(
   span = NULL,
   every = NULL,
   remove = NULL,
+  n = 20,
   plot = FALSE
 )
 }
@@ -113,6 +120,13 @@ nothing. Not used by \code{\link[=citation_distribution]{citation_distribution()
 
 \item{plus}{For keywords only: \code{TRUE} counts the Keywords Plus of the database in place of the
 authors' keywords. Default \code{FALSE}.}
+
+\item{n}{How many rows of each table are shown when the result is printed or
+shown in a document: a whole number of 1 or more, or \code{Inf} or \code{"all"} for
+every row. Default 20. The analysis returns no ranking of entries, so \code{n}
+changes nothing in what is computed or returned: a table of at most 50 rows
+(or \code{n}, when that is more) is shown whole, a longer one to its first 20
+rows (or \code{n}).}
 
 \item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}

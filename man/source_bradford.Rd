@@ -13,8 +13,10 @@ a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Seve
 one paper share a cell, separated by \code{sep}.}
 
 \item{n}{How many sources the table lists, most papers first: a whole
-number of 1 or more, or \code{Inf} or \code{"all"} for every one. Default 20. The
-zones, the fit and the figure are those of every source whatever \code{n}.}
+number of 1 or more, or \code{Inf} or \code{"all"} for every one. Default 20. \code{n}
+is the sources listed in the table and nothing else: the zones and the
+fit are computed from every source, and the figure always draws the
+whole curve, every source of the data, whatever \code{n}.}
 
 \item{span}{The years to describe: the first and the last, such as
 \code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in

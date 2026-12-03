@@ -1286,3 +1286,18 @@ test_that("reference_periods() finds the sticky year of the help example and ran
   expect_identical(quiet_refs(reference_periods(papers[8:1, ], width = 5, n = 1)), roots)
   expect_error(quiet_refs(reference_periods(papers, width = 0)), class = "scientometrics_bad_input")
 })
+
+test_that("the figure of the trajectories draws the `n` works asked for, and no panel without a work (review 17)", {
+  papers <- cited_papers()
+  paths <- quiet_refs(reference_trajectories(papers, min_citations = 1))
+  works <- nrow(get_results(paths, "trajectories"))
+  expect_gt(works, 1L)
+  panels <- \(figure) as.character(ggplot2::ggplot_build(figure)$layout$layout$name)
+  expect_length(panels(plot(paths)), works)
+  one <- plot(paths, n = 1)
+  # One work asked for: its counts alone, in one panel with its name.
+  expect_identical(unique(one$data$work), get_results(paths, "trajectories")$work[1L])
+  expect_length(panels(one), 1L)
+  expect_false(anyNA(panels(one)))
+  expect_length(panels(plot(paths, n = works)), works)
+})

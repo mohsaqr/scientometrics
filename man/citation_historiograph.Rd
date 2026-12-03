@@ -15,6 +15,10 @@ citation_historiograph(
   id = NULL,
   by = c("doi", "title"),
   span = NULL,
+  outside = TRUE,
+  cited_span = NULL,
+  fetch = FALSE,
+  key = NULL,
   plot = FALSE
 )
 }
@@ -23,14 +27,17 @@ citation_historiograph(
 references and the publication years (\code{PY}), and for the matching the
 first authors (\code{AU}), titles (\code{TI}) and DOIs (\code{DI}).}
 
-\item{n}{How many of the most locally cited papers to keep: a whole number
-of 1 or more, or \code{Inf} or \code{"all"} for every one. Default 20.}
+\item{n}{How many of the most locally cited works to keep: a whole number
+of 1 or more, or \code{Inf} or \code{"all"} for every one. Default 20. Works
+without a year are not counted in \code{n} (see Details).}
 
-\item{min_lcs}{The smallest local citation score of a paper kept.
-Default 1, so papers no other paper of the data cites are left out.}
+\item{min_lcs}{The smallest local citation score of a work kept: one
+whole number of 0 or more. Default 1, so papers no other paper of the
+data cites are left out; 0 keeps them too.}
 
-\item{references}{The column of the cited references: one string.
-Default \code{"references"} (\code{CR} in a bibliometrix data frame).}
+\item{references}{The column of the cited references: one string, the
+name of any column of \code{data}. Default \code{"references"} (\code{CR} in a
+bibliometrix data frame).}
 
 \item{sep}{The separator between the values of one cell. Default \code{";"}.}
 
@@ -52,55 +59,146 @@ of bibliometrix alone, with the differences of the details.}
 out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{outside}{Whether the most cited works are kept whether or not they
+are papers of the data (\code{TRUE}, the default), or only the papers of the
+data (\code{FALSE}, the historiograph of Garfield). A field stands on works
+that a collection of its own journals cites and does not hold: with
+\code{outside = TRUE} they are in the figure, where the history begins.}
+
+\item{cited_span}{With \code{outside = TRUE}, the first and the last year of
+publication of the works outside the data that are kept, as
+\code{c(2000, 2026)}; \code{NA} leaves an end open, so \code{c(NA, 2000)} keeps the
+works up to 2000. Default \code{NULL}: every year. One early classic sets the
+years of the figure far apart. A work outside the data without a year
+lies in no span and is left out when one is given; a paper of the data
+is never left out.}
+
+\item{fetch}{With \code{outside = TRUE}, whether OpenAlex is asked what the
+works outside the data cite (\code{TRUE}), so that the citations between
+them are drawn. Default \code{FALSE}: only the citations by the papers of
+the data are known. For data read from OpenAlex, with the identifiers
+of the cited works in \code{references_raw} (see \code{\link[=reference_resolve]{reference_resolve()}}). A
+request that fails for a time (too many requests, a busy server, a
+dropped connection) is made again, up to five times. A request that
+still fails is not an empty reference list: the work is marked as not
+read in the column \code{references_read}, and a warning says how many works
+could not be read and why.}
+
+\item{key}{With \code{fetch = TRUE}, an OpenAlex API key. Default \code{NULL}: the
+key stored by \code{\link[=key_set]{key_set()}} when there is one.}
+
+\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), or
+\code{TRUE} for its figure. The result is returned either way.}
 }
 \value{
 A \code{scientometrics_result} with three tables; the first two are
-those of \code{\link[bibnets:historiograph]{bibnets::historiograph()}} as bibnets returns them.
+those of \code{\link[bibnets:historiograph]{bibnets::historiograph()}}.
 
 \code{get_results(x, "historiograph")} (bibnets' \code{nodes}; also
-\code{as.data.frame(x)}) has one row per paper kept, most locally cited
-first: \code{id} and \code{lcs}, then those the data allows: \code{gcs} (\code{TC}), \code{year},
-\code{title}, \code{journal} and \code{doi}.
+\code{as.data.frame(x)}) has one row per work kept, most locally cited
+first: \code{id} (the identifier of a paper of the data; \verb{doi:}, \verb{id:} or
+\verb{work:} and the identity of a work outside it, see Details) and \code{lcs},
+\code{in_data} (whether the work is a paper of the data), then those the data
+allows: \code{gcs} (\code{TC}), \code{year} (\code{NA} when it is not known), \code{title},
+\code{journal} and \code{doi}. With \code{fetch = TRUE}, \code{references_read} says whether
+the references of the work are known: \code{TRUE} for a paper of the data and
+for a work whose reference list OpenAlex gave, \code{FALSE} for a work whose
+list could not be read (the request failed, or the data holds no
+OpenAlex identifier for it).
 
-\code{get_results(x, "edges")} has one row per citation of a paper kept:
-\code{from} (the citing paper), \code{to} (the cited paper), \code{year_from} and
+\code{get_results(x, "edges")} has one row per citation of a work kept:
+\code{from} (the citing work), \code{to} (the cited work), \code{year_from} and
 \code{year_to} (their years).
 
 \code{get_results(x, "matching")} counts the references by matching rule, as
-in \code{\link[=reference_match]{reference_match()}}. \code{plot(x)} draws the papers by year and the
-citations among them.
+in \code{\link[=reference_match]{reference_match()}}. \code{plot(x)} draws the works by year and the
+citations among them; the works without a year are not drawn and are
+counted under the figure.
 
 Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{by}, \code{id},
-\code{references}, \code{strip_quotes} or \code{sep}, or when \code{PY} is absent, and
-\code{scientometrics_missing_package} when bibnets is not installed. An \code{n}
-or \code{min_lcs} bibnets refuses is refused by bibnets, with its own,
-unclassed error.
+\code{references}, \code{strip_quotes}, \code{sep}, \code{n}, \code{min_lcs}, \code{outside},
+\code{cited_span}, \code{fetch} or \code{plot}, or when \code{PY} is absent, and
+\code{scientometrics_missing_package} when bibnets is not installed.
+\code{plot(x)} raises \code{scientometrics_bad_input} when no work kept has a
+year. With \code{fetch = TRUE}, warns \code{scientometrics_openalex_failed} when
+the reference list of a work could not be read.
 }
 \description{
-\code{citation_historiograph()} keeps the \code{n} papers of the data most cited by the
-other papers of the data and lists the citations they receive, each with
-the years of the citing and the cited paper. Laid out by year, these
-papers and links form the historiograph of a field (Garfield, 2004;
-Garfield, Pudovkin & Istomin, 2003): which works the later papers of the
-collection build on, and in what order. It returns what
-\code{bibliometrix::histNetwork()} and \code{histPlot()} show (Aria & Cuccurullo,
-2017). The tables are built by \code{\link[bibnets:historiograph]{bibnets::historiograph()}}, on the links
-that \code{\link[=reference_match]{reference_match()}} finds.
+\code{citation_historiograph()} keeps the \code{n} works most cited by the papers of
+the data and lists the citations they receive, each with the years of the
+citing and the cited work. Laid out by year, these works and links form
+the historiograph of a field (Garfield, 2004; Garfield, Pudovkin &
+Istomin, 2003): which works the later papers of the collection build on,
+and in what order. It returns what \code{bibliometrix::histNetwork()} and
+\code{histPlot()} show (Aria & Cuccurullo, 2017). The tables are built by
+\code{\link[bibnets:historiograph]{bibnets::historiograph()}}, on the links that \code{\link[=reference_match]{reference_match()}} finds.
 }
 \details{
-The references are matched to the papers as in \code{\link[=citation_local]{citation_local()}},
-and the papers are handed to bibnets with, as references, the
-identifiers of the papers they cite, each once. The papers are ranked by
-their local citation score (LCS), those below \code{min_lcs} are dropped and
-the first \code{n} are kept; papers tied at the \code{n}-th place are taken in the
-order of the data, so reordering the rows can change which of them is
-kept. \code{n}, \code{min_lcs}, \code{references}, \code{sep},
-\code{strip_quotes} and \code{id} are the arguments of bibnets, with its names,
-defaults and meaning. As in bibnets, the cited paper of a link is a paper
-kept, but the citing paper may be any paper of the data; the figure draws
-the links between the papers kept.
+\strong{The links.} The references are matched to the papers as in
+\code{\link[=citation_local]{citation_local()}}, once, under the rules of \code{by} and with \code{strip_quotes}
+as given, and the papers are handed to bibnets with, as references, the
+identifiers of the works they cite, each once. \code{references}, \code{sep},
+\code{strip_quotes} and \code{id} say how the data is read. A paper does not cite
+itself: a reference of a paper to itself gives no link, however it is
+written.
+
+\strong{Which work a reference is} (\code{outside = TRUE}). A reference matched to
+a paper of the data is that paper. A reference that fits two papers of
+the data or more (two records of one work, two papers with one DOI) is
+read as the paper whose identifier comes first when the identifiers are
+sorted as text in code-point order, so the order of the rows does not
+decide; a message counts these references. Any other reference is a work
+outside the data, known by:
+\enumerate{
+\item its DOI, in lower case and without \verb{https://doi.org/}, when it states
+one (\code{doi:10.1145/1118178.1118215}): references with one DOI are one
+work whatever pages they give;
+\item else its identifier, when the reference is an identifier (an OpenAlex
+work, \code{id:W2162700863});
+\item else the key \code{\link[=references]{references()}} uses, the first author, the year and the
+first page or the start of the title (\code{work:WING|2006|P33}). Two
+references with one such key and different DOIs are two works. A
+reference without a DOI is the work of the one DOI the references of
+its key state, when they state one and only one.
+}
+
+A reference that the rules of \code{by} did not match is still the paper of
+the data when it is the same work, by the three steps above, as
+references that were matched to one paper: a paper of the data is one
+work in the result, never two. With a \code{by} that leaves out \code{"doi"}, a
+reference that states the DOI or the identifier of a paper of the data
+and is not matched to it is left out, and a message counts these
+references: the rule asked for does not make it that paper, and it is no
+other work.
+
+\strong{Which works are kept.} The works are ranked by their local citation
+score (LCS), the number of papers of the data that cite them; those below
+\code{min_lcs} are dropped. Works tied are taken in the order in which the
+data first cites them (the papers of the data alone, with
+\code{outside = FALSE}: in the order of the data), so reordering the rows can
+change which of the works tied at the last place is kept. The score of a
+work does not depend on whether its year, or the year of the papers citing
+it, is known.
+
+\code{min_lcs = 0} also keeps the papers of the data that no paper cites, after
+the works that are cited, with \code{outside = TRUE} as with \code{outside = FALSE}.
+A work outside the data is known only because a paper cites it, so its
+score is 1 at the least.
+
+\strong{Works without a year.} A work whose year is not known cannot be set on
+the axis of the years: it stays in the table with \code{year = NA} and is not
+drawn. Such a work does not take the place of a work that can be drawn:
+the table holds the ranking down to the \code{n}-th work with a year, so the
+figure draws \code{n} works when the data has them, and the works without a
+year that rank before the last of them are rows besides. When fewer than
+\code{n} works have a year, the table holds the first \code{n} works of the ranking
+and every work with a year. A message counts the works without a year and
+the citations between two works kept that are not drawn for it; the
+figure says the same under its axis.
+
+As in bibnets, the cited work of a link is a work kept, but the citing
+paper may be any paper of the data; the figure draws the links between
+the works kept.
 }
 \examples{
 papers <- data.frame(
@@ -114,7 +212,9 @@ papers <- data.frame(
                "LEE A., KIM J., MAPS OF SCIENCE, J B, (2020)", sep = "; "))
 )
 # Papers 1 and 2 are cited; paper 3 cites both and is kept only as a citer.
-if (requireNamespace("bibnets", quietly = TRUE)) {
+# The works outside the data need a bibnets that reads them.
+if (requireNamespace("bibnets", quietly = TRUE) &&
+    "outside" \%in\% names(formals(bibnets::historiograph))) {
   history <- citation_historiograph(papers, n = 5)
   print(history)
   edges <- get_results(history, "edges")

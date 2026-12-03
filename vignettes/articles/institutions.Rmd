@@ -1,0 +1,368 @@
+---
+title: "The institutions of a field"
+output:
+  rmarkdown::html_document:
+    toc: true
+    toc_depth: 2
+    df_print: kable
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 5,
+                      fig.align = "center", dpi = 96)
+options(digits = 3, width = 100)
+suppressMessages(devtools::load_all("../..", quiet = TRUE))
+```
+
+The institutions of a field are the universities, institutes and other organisations its authors work
+in. A study of them asks which institutions publish most, how unequally the output is shared among
+them, how the output of each changes over the years, and whether the leading institutions write
+together. Output in science is highly skewed: a few producers hold a large share of the papers and
+most appear once (Seglen, 1992). The inequality is measured by the Gini coefficient (Gini, 1912) on
+the Lorenz curve (Lorenz, 1905) and by the Herfindahl-Hirschman index (Hirschman, 1964); the change
+of each institution over the years is tested with the Mann-Kendall test (Mann, 1945) and sized by
+Sen's (1968) slope.
+
+The chapter follows the methodology that López-Pernas, Saqr and Apiola (2023) set out for the
+scientometric study of a field, as applied to computing education research (Apiola et al., 2022;
+Apiola et al., 2023) and to other fields (Saqr et al., 2022; Bobrowicz et al., 2024). Its data
+follow the scientometric study of computational thinking by Saqr, Ng, Oyelere and Tedre (2021).
+
+Everything in this chapter is one subject, the institutions, and is run in one way: `institutions()`
+with the data runs the core analyses of the institutions, and `analysis =` names one of them.
+
+```{r pattern, eval = FALSE}
+whole <- institutions(ct)                          # the core analyses of the institutions, together
+leading <- institutions(ct, analysis = "trends")   # one analysis of the institutions
+leading                                            # its tables
+plot(leading)                                      # its figure
+```
+
+The arguments of `institutions()` are four.
+
+| Argument | What it says | Values |
+|---|---|---|
+| `data` | The papers, one row per paper | a bibliography read by `data_read()` |
+| `analysis` | Which analyses to run | `"core"` (the default: `"descriptives"` and `"trends"`), `"all"`, or one or more of `"descriptives"`, `"trends"`, `"distribution"`, `"concentration"`, `"thresholds"`, `"combinations"`, `"timing"` |
+| `plot` | Whether to draw as well | `FALSE` (the default) or `TRUE` |
+| `...` | With one analysis named, the arguments of that analysis; with several, `n`, `span` and `remove`, which go to each analysis that has them | see the next table |
+
+Each analysis has arguments of its own, given after `analysis =`.
+
+| Analysis | Argument | What it says | Default |
+|---|---|---|---|
+| every one | `span` | The first and the last year read, as `c(2009, 2026)` | every year |
+| | `remove` | Institutions left out of the count, as a character vector | none |
+| | `n` | How many institutions, or rows of the table, are shown and drawn; `Inf` or `"all"` for every one | 20 |
+| `"descriptives"` | `current_year` | The year that ages and citations per year are counted to | this year |
+| | `every` | Describe each period of this many years on its own | the whole corpus |
+| `"trends"` | `n` | The institutions followed over the years, the most productive first | 20 |
+| | `conf_level` | The level of the intervals; a trend is called when p is below 1 less this | 0.95 |
+| | `adjust` | An adjustment of the p-values for the number of institutions, if wanted | `"none"` |
+| `"distribution"` | `every` | Count each period of this many years on its own | the whole corpus |
+| `"concentration"` | `share` | The shares of the largest institutions whose part of the output is reported | `c(0.01, 0.05, 0.10)` |
+| | `every` | Measure each period of this many years on its own | the whole corpus |
+| `"thresholds"` | `min_papers` | The numbers of papers counted up to | `c(1, 2, 5, 10, 20, 50, 100)` |
+| | `every` | Count each period of this many years on its own | the whole corpus |
+| `"combinations"` | `entries` | How many of the most productive institutions are followed | 8 |
+| `"timing"` | `min_freq` | The fewest papers an institution is shown with | 2 |
+| | `n_per_year` | How many institutions are shown for each median year | 5 |
+| | `median_years` | The first and the last median year shown | the range of the data |
+
+## Data and corpus
+
+The data are the papers on computational thinking published from 2007 to 2026 in the venues of
+computing education research, as OpenAlex holds them (Priem et al., 2022): 760 papers, shipped with
+the package as `computational_thinking`.
+
+```{r library, eval = FALSE}
+library(scientometrics)
+```
+
+```{r data}
+ct <- computational_thinking
+```
+
+The institutions are in the column `institutions`: the institutions OpenAlex links to the authors of
+each paper, under the names OpenAlex gives them, each once per paper, with `"; "` between them.
+OpenAlex has already given each institution one identifier and one name, so these names need no
+cleaning. `institution_clean()` is for data that holds only the addresses as the authors wrote them,
+such as an export from Scopus or the Web of Science: it reads the institution from each address. Run
+on these papers, it reads the addresses and replaces OpenAlex's institutions with what it finds:
+
+```{r data-clean}
+from_addresses <- institution_clean(ct)
+```
+
+The messages say what was read: the addresses give 709 names in 752 of the 760 papers, read from the text
+of the addresses and not from a link by OpenAlex, and 33 addresses name no institution. The institutions as
+OpenAlex names them are 516 (see the next section). The chapter therefore uses `ct`, with
+OpenAlex's institutions as they are. They were not checked further, and the names are not perfect.
+Each institution counts once in a paper, however many of the paper's authors it has.
+
+## Description
+
+The description of the institutions ranks them by their papers and gives, for each, its share of the
+papers, its years of activity, its authors, its citations and its h-index. Ages and citations per year
+are counted to 2026.
+
+```{r institutions-descriptives}
+described <- institutions(ct, analysis = "descriptives", n = 15, current_year = 2026)
+described
+```
+
+Of the 516 institutions, the University of Florida has most papers, 32 (4.21% of the 760 papers),
+followed by North Carolina State University (25), Michigan State University (23), the University of
+Colorado Boulder (21) and the University of Chicago (18). Five institutions share the eleventh
+place with 11 papers each. The fifteen together hold 19.2% of all the appearances of institutions
+(`cumulative_percent`): no institution has a large part of this field. Their citations per paper range
+from 6.53 (Digital Promise, first paper in 2019) to 129.08 (Purdue University West Lafayette, first
+paper in 2009); these means are not adjusted for the age of the papers, and the older institutions
+have had longer to be cited. The University of Colorado Boulder has the highest h-index among them,
+17.
+
+```{r institutions-descriptives-plot}
+plot(described)
+```
+
+## Trends
+
+The trends follow the share of the papers of each year that each of the most productive institutions
+holds. A trend is tested with the Mann-Kendall test (Mann, 1945), its size is Sen's (1968) slope in
+percentage points a year, and the test is repeated after Hamed and Rao's (1998) correction for years
+that depend on each other. The correction is computed only when every year of the span has papers,
+and the trends are read from 2009 for that reason.
+
+```{r institutions-trends}
+trends <- institutions(ct, analysis = "trends", n = 10, span = c(2009, 2026))
+trends
+```
+
+Of the ten institutions, three rise and two fall from 2009 to 2026; the p-values are not adjusted for
+the ten tests. Digital Promise rises most clearly (Sen's slope 0.198 percentage points a year,
+p = 0.000142; an odds ratio of 1.31 a year, 95% interval 1.17 to 1.46). The University of Florida
+(0.25 points a year, p = 0.00873) and Michigan State University (0.217, p = 0.00682) rise by the
+Mann-Kendall test, but their odds ratios have intervals that include 1 (0.957 to 1.20 and 0.993 to
+1.23), and the intervals of their slopes start at 0: neither has a paper before 2016 (`first_year`
+in the description above). The
+University of Colorado Boulder (-0.699 points a year, p = 0.00682) and Purdue University West
+Lafayette (-0.237, p = 0.0135) fall, and their odds ratios agree (0.644 to 0.845 and 0.651 to 0.987).
+All five trends hold after the correction for dependent years.
+
+```{r institutions-trends-plot, fig.height = 6}
+plot(trends)
+```
+
+## Distribution
+
+The distribution counts how many institutions have one paper, two papers and so on.
+
+```{r institutions-distribution}
+spread <- institutions(ct, analysis = "distribution")
+spread
+```
+
+Of the 516 institutions, 317 (61.4%) have one paper and 65 have two; the median is 1 paper, the mean
+2.40, and the largest is 32. Most institutions in this field appear once. The figure stops at 13
+papers, and its caption says what is left out: 6 of the 516 institutions, with 15 to 32 papers, are
+not drawn; the figure draws the smallest values, which hold up to 99% of the institutions.
+
+```{r institutions-distribution-plot}
+plot(spread)
+```
+
+## Concentration
+
+The concentration measures how unequally the papers are shared among the institutions: the Gini
+coefficient (Gini, 1912), twice the area between the Lorenz curve (Lorenz, 1905) and the line of equal
+shares; the Herfindahl-Hirschman index (Hirschman, 1964), the sum of the squared shares, and its
+inverse, the number of institutions of equal size that would be as concentrated; the share of the
+largest institutions; and the fewest institutions that hold half of the appearances.
+
+```{r institutions-concentration}
+uneven <- institutions(ct, analysis = "concentration")
+uneven
+```
+
+The Gini coefficient is 0.467. The 1,238 appearances are as concentrated as 191.10 institutions of
+equal size would be (HHI 0.00523). The largest 1% of the institutions hold 10.82% of the appearances,
+the largest 5% hold 27.38% and the largest 10% hold 41.03%; half of the appearances come from 79
+institutions, 15.31% of all. The output is unequal, but no small group of institutions dominates the
+field.
+
+```{r institutions-concentration-plot, fig.height = 5.5}
+plot(uneven)
+```
+
+## Thresholds
+
+The thresholds count the institutions with at least a given number of papers, and the share of the
+appearances they hold.
+
+```{r institutions-thresholds}
+counted <- institutions(ct, analysis = "thresholds")
+counted
+```
+
+Of the 516 institutions, 199 (38.57%) have two papers or more, and they hold 74.39% of the
+appearances; 57 (11.05%) have five or more and hold 43.05%; 18 (3.49%) have ten or more and hold
+21.73%. Four
+institutions have twenty papers or more, and none has fifty.
+
+```{r institutions-thresholds-plot}
+plot(counted)
+```
+
+## Combinations
+
+The combinations follow the most productive institutions and count the papers that carry each
+combination of them: a paper with one of them and none of the others, or with two or more of them
+together. They are drawn as an UpSet figure (Lex et al., 2014).
+
+```{r institutions-combinations}
+together <- institutions(ct, analysis = "combinations", n = 15)
+together
+```
+
+Of the eight most productive institutions, at least one is on 145 papers. Most of these papers carry
+one of them alone: the University of Florida alone is on 24 papers, North Carolina State University
+alone on 23. The most frequent pair is the University of Florida with Carnegie Mellon University, on 4
+papers, then Michigan State University with the University of Chicago, on 3. The leading
+institutions of the field seldom publish together.
+
+```{r institutions-combinations-plot, fig.height = 5.5}
+plot(together)
+```
+
+## Timing
+
+The timing places each institution in time by the years of its papers: the first quartile, the
+median and the third quartile. The institutions are shown by their median year, up to `n_per_year`
+for each year.
+
+```{r institutions-timing}
+timed <- institutions(ct, analysis = "timing", n = 15)
+timed
+```
+
+The message counts the institutions left out, each under one rule (`n_per_year`, `min_freq`,
+`median_years` or `n`), and the table `terms` lists every institution with its status.
+The median years of the fifteen institutions shown run from 2013 to 2024. The University of Colorado
+Boulder (2013), Purdue University West Lafayette (2014) and Carnegie Mellon University (2016) belong
+to the first years of the field. North Carolina State University, the University of Chicago, the
+University of Eastern Finland, SRI International and Stanford University have their median in 2020.
+The University of Florida (2021), Michigan State University (2022), Utrecht University (2022), the
+University of Tübingen (2023) and Digital Promise (2024) are the institutions of the recent years.
+
+```{r institutions-timing-plot}
+plot(timed)
+```
+
+## The institutions in one call
+
+The analyses above are also run together: `institutions()` with `analysis = "all"` runs every one
+and returns them in one result. `n`, `span` and `remove` go to each analysis that has them. The
+message is that of the timing.
+
+```{r institutions}
+whole <- institutions(ct, analysis = "all", n = 15)
+whole
+```
+
+The figures of all the analyses together:
+
+```{r institutions-plot, fig.height = 5.5}
+plot(whole)
+```
+
+## Every table and figure of the institutions
+
+Every table and every figure of the institutions is taken from the one result of `institutions()`,
+in the same way.
+
+```{r institutions-reference, eval = FALSE}
+# Run: institutions(data, analysis = )
+whole <- institutions(ct)                                     # the two core analyses
+whole <- institutions(ct, analysis = "all")                   # every analysis
+whole <- institutions(ct, analysis = "all", n = 15)           # every analysis; n, span and remove go to each
+trends <- institutions(ct, analysis = "trends", n = 10)       # one analysis, with its own arguments
+whole <- institutions(ct, plot = TRUE)                        # run and draw in one call
+
+# Tables: get_results(whole, analysis = , table = )
+get_results(whole)                                                  # the main table of each analysis, as a named list
+get_results(whole, analysis = "descriptives")                       # one row per institution: papers, years, citations, h-index
+get_results(whole, analysis = "trends")                             # one row per institution and year
+get_results(whole, analysis = "trends", table = "tests")            # one row per institution: slope, test, trend
+get_results(whole, analysis = "distribution")                       # institutions with 1, 2, 3 ... papers
+get_results(whole, analysis = "distribution", table = "summary")    # mean, median and quantiles of the papers
+get_results(whole, analysis = "concentration")                      # Gini, HHI, top shares, institutions for half
+get_results(whole, analysis = "thresholds")                         # institutions with at least 1, 2, 5 ... papers
+get_results(whole, analysis = "combinations")                       # papers of each combination of the leaders
+get_results(whole, analysis = "timing")                             # the institutions shown, by median year
+get_results(whole, analysis = "timing", table = "terms")            # every institution, with why it is shown or not
+
+# Figures: plot(whole, analysis = )
+plot(whole)                                                         # the figure of every analysis
+plot(whole, analysis = "descriptives")                              # papers of each institution, as bars
+plot(whole, analysis = "descriptives", type = "treemap")            # the same as a treemap
+plot(whole, analysis = "trends")                                    # a panel for each institution
+plot(whole, analysis = "trends", type = "lines")                    # every institution in one panel
+plot(whole, analysis = "trends", type = "highlight")                # each institution over the others in grey
+plot(whole, analysis = "distribution")                              # institutions by their number of papers
+plot(whole, analysis = "concentration")                             # the Lorenz curve
+plot(whole, analysis = "thresholds")                                # shares of institutions and appearances
+plot(whole, analysis = "combinations")                              # the UpSet figure
+plot(whole, analysis = "timing")                                    # quartiles of the years of each institution
+```
+
+## References
+
+Apiola, M., López-Pernas, S., & Saqr, M. (Eds.). (2023). *Past, present and future of computing education research: A global perspective*.
+Springer. <https://doi.org/10.1007/978-3-031-25336-2>
+
+Apiola, M., Saqr, M., López-Pernas, S., & Tedre, M. (2022). Computing education research compiled:
+Keyword trends, building blocks, creators, and dissemination. *IEEE Access, 10*, 27041--27068.
+<https://doi.org/10.1109/ACCESS.2022.3157609>
+
+Bobrowicz, K., López-Pernas, S., Teuber, Z., Saqr, M., & Greiff, S. (2024). Prospects in the field of
+learning and individual differences: Examining the past to forecast the future using bibliometrics.
+*Learning and Individual Differences, 109*, 102399. <https://doi.org/10.1016/j.lindif.2023.102399>
+
+Gini, C. (1912). *Variabilità e mutabilità*. Tipografia di Paolo Cuppini.
+
+Hamed, K. H., & Rao, A. R. (1998). A modified Mann-Kendall trend test for autocorrelated data.
+*Journal of Hydrology, 204*(1--4), 182--196. <https://doi.org/10.1016/S0022-1694(97)00125-X>
+
+Hirschman, A. O. (1964). The paternity of an index. *The American Economic Review, 54*(5), 761--762.
+
+Lex, A., Gehlenborg, N., Strobelt, H., Vuillemot, R., & Pfister, H. (2014). UpSet: Visualization of
+intersecting sets. *IEEE Transactions on Visualization and Computer Graphics, 20*(12), 1983--1992.
+<https://doi.org/10.1109/TVCG.2014.2346248>
+
+López-Pernas, S., Saqr, M., & Apiola, M. (2023). Scientometrics: A concise introduction and a detailed
+methodology for mapping the scientific field of computing education research. In M. Apiola, S.
+López-Pernas, & M. Saqr (Eds.), *Past, present and future of computing education research: A global perspective* (pp. 79--99). Springer.
+<https://doi.org/10.1007/978-3-031-25336-2_5>
+
+Lorenz, M. O. (1905). Methods of measuring the concentration of wealth. *Publications of the American
+Statistical Association, 9*(70), 209--219. <https://doi.org/10.1080/15225437.1905.10503443>
+
+Mann, H. B. (1945). Nonparametric tests against trend. *Econometrica, 13*(3), 245--259.
+<https://doi.org/10.2307/1907187>
+
+Priem, J., Piwowar, H., & Orr, R. (2022). *OpenAlex: A fully-open index of scholarly works, authors,
+venues, institutions, and concepts* (arXiv 2205.01833). arXiv.
+<https://doi.org/10.48550/arXiv.2205.01833>
+
+Saqr, M., Ng, K., Oyelere, S. S., & Tedre, M. (2021). People, ideas, milestones: A scientometric study
+of computational thinking. *ACM Transactions on Computing Education, 21*(3), 1--17.
+<https://doi.org/10.1145/3445984>
+
+Saqr, M., Poquet, O., & López-Pernas, S. (2022). Networks in education: A travelogue through five
+decades. *IEEE Access, 10*, 32361--32380. <https://doi.org/10.1109/ACCESS.2022.3159674>
+
+Seglen, P. O. (1992). The skewness of science. *Journal of the American Society for Information
+Science, 43*(9), 628--638. <https://doi.org/10.1002/(SICI)1097-4571(199210)43:9%3C628::AID-ASI5%3E3.0.CO;2-0>
+
+Sen, P. K. (1968). Estimates of the regression coefficient based on Kendall's tau. *Journal of the
+American Statistical Association, 63*(324), 1379--1389. <https://doi.org/10.1080/01621459.1968.10480934>

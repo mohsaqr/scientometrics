@@ -308,7 +308,7 @@
 
 # A DOI as both sides write it: capitals, no resolver or "doi:" in front.
 .ct_doi <- function(doi) {
-  doi <- toupper(trimws(as.character(doi)))
+  doi <- toupper(trimws(.rf_doi_signs(as.character(doi))))
   doi <- sub("^HTTPS?://(DX\\.)?DOI\\.ORG/", "", doi)
   doi <- sub("^DOI:? *", "", doi)
   doi[!is.na(doi) & !grepl("^10\\.", doi)] <- NA_character_
@@ -406,7 +406,7 @@
 #'   papers, [author_hindex()] for their h-index, [keyword_descriptives()] for the counts of
 #'   papers alone.
 #' @export
-author_production <- function(data, n = 10, current_year = as.numeric(format(Sys.Date(), "%Y")), sep = ";",
+author_production <- function(data, n = 20, current_year = as.numeric(format(Sys.Date(), "%Y")), sep = ";",
                               span = NULL, remove = NULL) {
   remove <- .bb_remove_list(remove)
   data <- .bb_span(.bb_check(data), span)
@@ -735,7 +735,7 @@ reference_ranking <- function(data, field = c("article", "author", "source"), n 
   if (!any(!is.na(cells) & grepl("[^[:space:]]", gsub(sep, "", cells, fixed = TRUE), perl = TRUE))) {
     .bad_input(sprintf("`%s` holds no reference%s", column, if (is.null(span)) "" else " in `span`"))
   }
-  cited <- .ct_references(data, "CR", sep, "cited_references")
+  cited <- .ct_references(data, "CR", sep, "reference_ranking")
   citing <- length(unique(cited$paper))
   # A piece that names no work is left out: see .cr_fragments(). One work however its capitals and spacing are written.
   spellings <- unique(cited$reference)
@@ -765,7 +765,7 @@ reference_ranking <- function(data, field = c("article", "author", "source"), n 
     read_as <- switch(field, article = .cr_key, author = .ct_author_key, source = .cr_source_key)
     gone <- .bb_removed(read_as(counted[[label]]), read_as(remove), "plain",
                         switch(field, article = "references", source = "cited sources", author = "cited authors"),
-                        "cited_references")
+                        "reference_ranking")
     counted <- counted[!gone, , drop = FALSE]
     if (nrow(counted) == 0L) .bad_input("nothing is left after `remove`")
   }
@@ -1573,8 +1573,8 @@ reference_match <- function(data, by = c("doi", "title"), id = NULL, strip_quote
   by <- .ct_by(by)
   if (!(isTRUE(strip_quotes) || isFALSE(strip_quotes))) .bad_input("`strip_quotes` must be TRUE or FALSE")
   data <- .bb_span(.bb_check(data), span)
-  ids <- .ct_ids(data, id, "match_references")
-  found <- .ct_match(data, by, sep, strip_quotes, ids, "match_references")
+  ids <- .ct_ids(data, id, "reference_match")
+  found <- .ct_match(data, by, sep, strip_quotes, ids, "reference_match")
   links <- found$links
   table <- data.frame(citing = ids[links$citing], cited = ids[links$cited], reference = links$reference,
                       rule = links$rule, candidates = links$candidates, stringsAsFactors = FALSE)
@@ -1608,7 +1608,7 @@ reference_match <- function(data, by = c("doi", "title"), id = NULL, strip_quote
   if (have("DI")) papers$doi <- as.character(data$DI)
   if (have("TC")) papers$cited_by_count <- .bb_number(data$TC)
   label <- if (have("SR")) as.character(data$SR) else ids
-  list(papers = papers, matching = found$summary, label = stats::setNames(label, ids))
+  list(papers = papers, matching = found$summary, label = stats::setNames(label, ids), found = found, ids = ids)
 }
 
 #' Count how often each paper and each author is cited by the other papers of
@@ -1644,17 +1644,21 @@ reference_match <- function(data, by = c("doi", "title"), id = NULL, strip_quote
 #' @inheritParams reference_match
 #' @param references The column of the cited references: one string.
 #'   Default `"references"` (`CR` in a bibliometrix data frame).
+#' @param n How many papers to return, most locally cited first: a whole
+#'   number of 1 or more, or `Inf` or `"all"` for every paper. Default 20.
+#'   The papers returned are the papers printed and the papers drawn. The
+#'   scores of the authors are counted on every paper, whatever `n`.
 #'
 #' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
 #'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
 #' @return A `scientometrics_result` with three tables.
 #'
-#'   `get_results(x, "local_citations")` (also `as.data.frame(x)`) is the
-#'   table of [bibnets::local_citations()] as bibnets returns it: one row per
-#'   paper, most locally cited first, ties in the order of the data. Its
-#'   columns are `id` (the identifier of the paper, see `id`) and `lcs`, then
-#'   those the data allows: `gcs` (the `TC` of the data), `year` (`PY`),
-#'   `title` (`TI`), `journal` (`SO`) and `doi` (`DI`).
+#'   `get_results(x, "local_citations")` (also `as.data.frame(x)`) holds the
+#'   first `n` rows of the table of [bibnets::local_citations()] as bibnets
+#'   returns it: one row per paper, most locally cited first, ties in the
+#'   order of the data. Its columns are `id` (the identifier of the paper,
+#'   see `id`) and `lcs`, then those the data allows: `gcs` (the `TC` of the
+#'   data), `year` (`PY`), `title` (`TI`), `journal` (`SO`) and `doi` (`DI`).
 #'
 #'   `get_results(x, "authors")` has one row per author (`AU`, as written),
 #'   most local citations first, then most papers, then by name: `author`,
@@ -1662,12 +1666,14 @@ reference_match <- function(data, by = c("doi", "title"), id = NULL, strip_quote
 #'   sum of the LCS of those papers).
 #'
 #'   `get_results(x, "matching")` counts the references by matching rule, as
-#'   in [reference_match()]. `plot(x)` draws the 30 most locally cited
-#'   papers.
+#'   in [reference_match()]. `plot(x)` draws one bar for each paper of the
+#'   table, and `plot(x, n = 5)` the first five.
 #'
 #'   Raises `scientometrics_bad_input` for a bad `data`, `by`, `id`,
-#'   `references`, `strip_quotes` or `sep`, and
+#'   `references`, `strip_quotes`, `sep` or `n`, and
 #'   `scientometrics_missing_package` when bibnets is not installed.
+#'   `plot(x)` raises `scientometrics_bad_input` when no paper of the data is
+#'   cited by another.
 #'
 #' @references
 #' Garfield, E. (2004). Historiographic mapping of knowledge domains
@@ -1701,17 +1707,18 @@ reference_match <- function(data, by = c("doi", "title"), id = NULL, strip_quote
 #'   [bibnets::local_citations()].
 #' @export
 citation_local <- function(data, references = "references", sep = ";", strip_quotes = TRUE, id = NULL,
-                               by = c("doi", "title"), span = NULL) {
+                               by = c("doi", "title"), span = NULL, n = 20) {
   by <- .ct_by(by)
+  n <- .bb_n(n)
   if (!(isTRUE(strip_quotes) || isFALSE(strip_quotes))) .bad_input("`strip_quotes` must be TRUE or FALSE")
   data <- .bb_check(data)
   .bb_needs_package("bibnets", "citation_local()")
   data <- .bb_span(data, span)
-  handed <- .ct_bibnets_data(data, references, by, sep, strip_quotes, id, "local_citations_of")
+  handed <- .ct_bibnets_data(data, references, by, sep, strip_quotes, id, "citation_local")
   scores <- bibnets::local_citations(handed$papers, references = "references", sep = sep,
                                      strip_quotes = strip_quotes, id = "id")
   # The score of each paper given to each of its authors.
-  long <- .ay_long(data, sep, "local_citations_of", years = FALSE)
+  long <- .ay_long(data, sep, "citation_local", years = FALSE)
   lcs <- scores$lcs[match(names(handed$label), scores$id)][long$paper]
   authors <- unique(long$author)
   code <- match(long$author, authors)
@@ -1720,15 +1727,19 @@ citation_local <- function(data, references = "references", sep = ";", strip_quo
   per_author <- per_author[order(-per_author$local_citations, -per_author$papers, per_author$author,
                                  method = "radix"), , drop = FALSE]
   rownames(per_author) <- NULL
-  .bb_result(scores, "local_citations", "papers",
+  # The `n` papers most cited are the table: the papers asked for are the papers printed and drawn.
+  .bb_result(.bb_head(scores, n), "local_citations", "papers",
              sprintf("Local citations: %s of %s papers are cited by another paper of the data",
                      format(sum(scores$lcs > 0L), big.mark = ","), format(nrow(scores), big.mark = ",")),
-             list(tables = list(authors = per_author, matching = handed$matching), labels = handed$label))
+             list(tables = list(authors = per_author, matching = handed$matching), labels = handed$label),
+             ranking = TRUE)
 }
 
+# One bar for each paper of the table: the papers asked for with `n`, those no paper cites included (a bar of
+# no length, with its 0). A table in which no paper is cited has nothing to show.
 .bb_plot_local_citations <- function(table, about) {
-  shown <- utils::head(table[table$lcs > 0L, , drop = FALSE], 30L)
-  if (nrow(shown) == 0L) .bad_input("no paper is cited by another paper of the data")
+  if (!any(table$lcs > 0L)) .bad_input("no paper is cited by another paper of the data")
+  shown <- table
   shown$name <- make.unique(unname(about$labels[shown$id]))
   shown$value <- shown$lcs
   .bb_bars(shown, format(shown$lcs, big.mark = ",", trim = TRUE), NULL, "Local citations")
@@ -1738,61 +1749,151 @@ citation_local <- function(data, references = "references", sep = ";", strip_quo
 #' out in time
 #'
 #' @description
-#' `citation_historiograph()` keeps the `n` papers of the data most cited by the
-#' other papers of the data and lists the citations they receive, each with
-#' the years of the citing and the cited paper. Laid out by year, these
-#' papers and links form the historiograph of a field (Garfield, 2004;
-#' Garfield, Pudovkin & Istomin, 2003): which works the later papers of the
-#' collection build on, and in what order. It returns what
-#' `bibliometrix::histNetwork()` and `histPlot()` show (Aria & Cuccurullo,
-#' 2017). The tables are built by [bibnets::historiograph()], on the links
-#' that [reference_match()] finds.
+#' `citation_historiograph()` keeps the `n` works most cited by the papers of
+#' the data and lists the citations they receive, each with the years of the
+#' citing and the cited work. Laid out by year, these works and links form
+#' the historiograph of a field (Garfield, 2004; Garfield, Pudovkin &
+#' Istomin, 2003): which works the later papers of the collection build on,
+#' and in what order. It returns what `bibliometrix::histNetwork()` and
+#' `histPlot()` show (Aria & Cuccurullo, 2017). The tables are built by
+#' [bibnets::historiograph()], on the links that [reference_match()] finds.
 #'
 #' @details
-#' The references are matched to the papers as in [citation_local()],
-#' and the papers are handed to bibnets with, as references, the
-#' identifiers of the papers they cite, each once. The papers are ranked by
-#' their local citation score (LCS), those below `min_lcs` are dropped and
-#' the first `n` are kept; papers tied at the `n`-th place are taken in the
-#' order of the data, so reordering the rows can change which of them is
-#' kept. `n`, `min_lcs`, `references`, `sep`,
-#' `strip_quotes` and `id` are the arguments of bibnets, with its names,
-#' defaults and meaning. As in bibnets, the cited paper of a link is a paper
-#' kept, but the citing paper may be any paper of the data; the figure draws
-#' the links between the papers kept.
+#' **The links.** The references are matched to the papers as in
+#' [citation_local()], once, under the rules of `by` and with `strip_quotes`
+#' as given, and the papers are handed to bibnets with, as references, the
+#' identifiers of the works they cite, each once. `references`, `sep`,
+#' `strip_quotes` and `id` say how the data is read. A paper does not cite
+#' itself: a reference of a paper to itself gives no link, however it is
+#' written.
+#'
+#' **Which work a reference is** (`outside = TRUE`). A reference matched to
+#' a paper of the data is that paper. A reference that fits two papers of
+#' the data or more (two records of one work, two papers with one DOI) is
+#' read as the paper whose identifier comes first when the identifiers are
+#' sorted as text in code-point order, so the order of the rows does not
+#' decide; a message counts these references. Any other reference is a work
+#' outside the data, known by:
+#' 1. its DOI, in lower case and without `https://doi.org/`, when it states
+#'    one (`doi:10.1145/1118178.1118215`): references with one DOI are one
+#'    work whatever pages they give;
+#' 2. else its identifier, when the reference is an identifier (an OpenAlex
+#'    work, `id:W2162700863`);
+#' 3. else the key [references()] uses, the first author, the year and the
+#'    first page or the start of the title (`work:WING|2006|P33`). Two
+#'    references with one such key and different DOIs are two works. A
+#'    reference without a DOI is the work of the one DOI the references of
+#'    its key state, when they state one and only one.
+#'
+#' A reference that the rules of `by` did not match is still the paper of
+#' the data when it is the same work, by the three steps above, as
+#' references that were matched to one paper: a paper of the data is one
+#' work in the result, never two. With a `by` that leaves out `"doi"`, a
+#' reference that states the DOI or the identifier of a paper of the data
+#' and is not matched to it is left out, and a message counts these
+#' references: the rule asked for does not make it that paper, and it is no
+#' other work.
+#'
+#' **Which works are kept.** The works are ranked by their local citation
+#' score (LCS), the number of papers of the data that cite them; those below
+#' `min_lcs` are dropped. Works tied are taken in the order in which the
+#' data first cites them (the papers of the data alone, with
+#' `outside = FALSE`: in the order of the data), so reordering the rows can
+#' change which of the works tied at the last place is kept. The score of a
+#' work does not depend on whether its year, or the year of the papers citing
+#' it, is known.
+#'
+#' `min_lcs = 0` also keeps the papers of the data that no paper cites, after
+#' the works that are cited, with `outside = TRUE` as with `outside = FALSE`.
+#' A work outside the data is known only because a paper cites it, so its
+#' score is 1 at the least.
+#'
+#' **Works without a year.** A work whose year is not known cannot be set on
+#' the axis of the years: it stays in the table with `year = NA` and is not
+#' drawn. Such a work does not take the place of a work that can be drawn:
+#' the table holds the ranking down to the `n`-th work with a year, so the
+#' figure draws `n` works when the data has them, and the works without a
+#' year that rank before the last of them are rows besides. When fewer than
+#' `n` works have a year, the table holds the first `n` works of the ranking
+#' and every work with a year. A message counts the works without a year and
+#' the citations between two works kept that are not drawn for it; the
+#' figure says the same under its axis.
+#'
+#' As in bibnets, the cited work of a link is a work kept, but the citing
+#' paper may be any paper of the data; the figure draws the links between
+#' the works kept.
 #'
 #' @inheritParams citation_local
 #' @param data A data frame of papers, one row per paper, with the cited
 #'   references and the publication years (`PY`), and for the matching the
 #'   first authors (`AU`), titles (`TI`) and DOIs (`DI`).
-#' @param n How many of the most locally cited papers to keep: a whole number
-#'   of 1 or more, or `Inf` or `"all"` for every one. Default 20.
-#' @param min_lcs The smallest local citation score of a paper kept.
-#'   Default 1, so papers no other paper of the data cites are left out.
+#' @param references The column of the cited references: one string, the
+#'   name of any column of `data`. Default `"references"` (`CR` in a
+#'   bibliometrix data frame).
+#' @param n How many of the most locally cited works to keep: a whole number
+#'   of 1 or more, or `Inf` or `"all"` for every one. Default 20. Works
+#'   without a year are not counted in `n` (see Details).
+#' @param min_lcs The smallest local citation score of a work kept: one
+#'   whole number of 0 or more. Default 1, so papers no other paper of the
+#'   data cites are left out; 0 keeps them too.
 #'
-#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
-#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
+#' @param plot Whether to draw the result as well: `FALSE` (the default), or
+#'   `TRUE` for its figure. The result is returned either way.
+#' @param outside Whether the most cited works are kept whether or not they
+#'   are papers of the data (`TRUE`, the default), or only the papers of the
+#'   data (`FALSE`, the historiograph of Garfield). A field stands on works
+#'   that a collection of its own journals cites and does not hold: with
+#'   `outside = TRUE` they are in the figure, where the history begins.
+#' @param cited_span With `outside = TRUE`, the first and the last year of
+#'   publication of the works outside the data that are kept, as
+#'   `c(2000, 2026)`; `NA` leaves an end open, so `c(NA, 2000)` keeps the
+#'   works up to 2000. Default `NULL`: every year. One early classic sets the
+#'   years of the figure far apart. A work outside the data without a year
+#'   lies in no span and is left out when one is given; a paper of the data
+#'   is never left out.
+#' @param fetch With `outside = TRUE`, whether OpenAlex is asked what the
+#'   works outside the data cite (`TRUE`), so that the citations between
+#'   them are drawn. Default `FALSE`: only the citations by the papers of
+#'   the data are known. For data read from OpenAlex, with the identifiers
+#'   of the cited works in `references_raw` (see [reference_resolve()]). A
+#'   request that fails for a time (too many requests, a busy server, a
+#'   dropped connection) is made again, up to five times. A request that
+#'   still fails is not an empty reference list: the work is marked as not
+#'   read in the column `references_read`, and a warning says how many works
+#'   could not be read and why.
+#' @param key With `fetch = TRUE`, an OpenAlex API key. Default `NULL`: the
+#'   key stored by [key_set()] when there is one.
 #' @return A `scientometrics_result` with three tables; the first two are
-#'   those of [bibnets::historiograph()] as bibnets returns them.
+#'   those of [bibnets::historiograph()].
 #'
 #'   `get_results(x, "historiograph")` (bibnets' `nodes`; also
-#'   `as.data.frame(x)`) has one row per paper kept, most locally cited
-#'   first: `id` and `lcs`, then those the data allows: `gcs` (`TC`), `year`,
-#'   `title`, `journal` and `doi`.
+#'   `as.data.frame(x)`) has one row per work kept, most locally cited
+#'   first: `id` (the identifier of a paper of the data; `doi:`, `id:` or
+#'   `work:` and the identity of a work outside it, see Details) and `lcs`,
+#'   `in_data` (whether the work is a paper of the data), then those the data
+#'   allows: `gcs` (`TC`), `year` (`NA` when it is not known), `title`,
+#'   `journal` and `doi`. With `fetch = TRUE`, `references_read` says whether
+#'   the references of the work are known: `TRUE` for a paper of the data and
+#'   for a work whose reference list OpenAlex gave, `FALSE` for a work whose
+#'   list could not be read (the request failed, or the data holds no
+#'   OpenAlex identifier for it).
 #'
-#'   `get_results(x, "edges")` has one row per citation of a paper kept:
-#'   `from` (the citing paper), `to` (the cited paper), `year_from` and
+#'   `get_results(x, "edges")` has one row per citation of a work kept:
+#'   `from` (the citing work), `to` (the cited work), `year_from` and
 #'   `year_to` (their years).
 #'
 #'   `get_results(x, "matching")` counts the references by matching rule, as
-#'   in [reference_match()]. `plot(x)` draws the papers by year and the
-#'   citations among them.
+#'   in [reference_match()]. `plot(x)` draws the works by year and the
+#'   citations among them; the works without a year are not drawn and are
+#'   counted under the figure.
 #'
 #'   Raises `scientometrics_bad_input` for a bad `data`, `by`, `id`,
-#'   `references`, `strip_quotes` or `sep`, or when `PY` is absent, and
-#'   `scientometrics_missing_package` when bibnets is not installed. An `n`
-#'   or `min_lcs` bibnets refuses is refused by bibnets, with its own,
-#'   unclassed error.
+#'   `references`, `strip_quotes`, `sep`, `n`, `min_lcs`, `outside`,
+#'   `cited_span`, `fetch` or `plot`, or when `PY` is absent, and
+#'   `scientometrics_missing_package` when bibnets is not installed.
+#'   `plot(x)` raises `scientometrics_bad_input` when no work kept has a
+#'   year. With `fetch = TRUE`, warns `scientometrics_openalex_failed` when
+#'   the reference list of a work could not be read.
 #'
 #' @references
 #' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
@@ -1820,7 +1921,9 @@ citation_local <- function(data, references = "references", sep = ";", strip_quo
 #'                "LEE A., KIM J., MAPS OF SCIENCE, J B, (2020)", sep = "; "))
 #' )
 #' # Papers 1 and 2 are cited; paper 3 cites both and is kept only as a citer.
-#' if (requireNamespace("bibnets", quietly = TRUE)) {
+#' # The works outside the data need a bibnets that reads them.
+#' if (requireNamespace("bibnets", quietly = TRUE) &&
+#'     "outside" %in% names(formals(bibnets::historiograph))) {
 #'   history <- citation_historiograph(papers, n = 5)
 #'   print(history)
 #'   edges <- get_results(history, "edges")
@@ -1830,52 +1933,430 @@ citation_local <- function(data, references = "references", sep = ";", strip_quo
 #'   [reference_match()] for the links, [bibnets::historiograph()].
 #' @export
 citation_historiograph <- function(data, n = 20, min_lcs = 1, references = "references", sep = ";", strip_quotes = TRUE,
-                             id = NULL, by = c("doi", "title"), span = NULL) {
+                                   id = NULL, by = c("doi", "title"), span = NULL, outside = TRUE, cited_span = NULL,
+                                   fetch = FALSE, key = NULL, plot = FALSE) {
   by <- .ct_by(by)
   n <- .bb_n(n)
+  min_lcs <- .ch_min_lcs(min_lcs)
   if (!(isTRUE(strip_quotes) || isFALSE(strip_quotes))) .bad_input("`strip_quotes` must be TRUE or FALSE")
+  if (!(isTRUE(outside) || isFALSE(outside))) .bad_input("`outside` must be TRUE or FALSE")
+  if (!(isTRUE(fetch) || isFALSE(fetch))) .bad_input("`fetch` must be TRUE or FALSE")
   data <- .bb_check(data)
   .bb_needs_package("bibnets", "citation_historiograph()")
   data <- .bb_span(data, span)
   .bb_needs(data, "PY")
-  handed <- .ct_bibnets_data(data, references, by, sep, strip_quotes, id, "historiograph_of")
-  history <- bibnets::historiograph(handed$papers, n = n, min_lcs = min_lcs, references = "references", sep = sep,
-                                    strip_quotes = strip_quotes, id = "id")
+  # The column of the references is read once, here: the matching, the works outside the data and what is
+  # asked of OpenAlex all read `CR` from now on, whatever the column is called.
+  .bb_one_string(references, "references")
+  column <- .bb_tag_names(references)
+  .bb_needs(data, column)
+  data$CR <- data[[column]]
+  handed <- .ct_bibnets_data(data, "CR", by, sep, strip_quotes, id, "citation_historiograph")
+  # bibnets is asked for every work, in its order; how many of them are kept is decided here, once the years
+  # are known (.ch_keep()).
+  every <- .Machine$integer.max
+  if (!outside) {
+    history <- bibnets::historiograph(handed$papers, n = every, min_lcs = min_lcs, references = "references",
+                                      sep = sep, strip_quotes = strip_quotes, id = "id")
+    history$nodes$in_data <- rep(TRUE, nrow(history$nodes))
+    history <- .ch_keep(history, n)
+    labels <- .ch_labels(history$nodes$id, handed$label[history$nodes$id], history$nodes$year)
+    return(.drawn(.ch_result(history, handed$matching, labels, min_lcs, n), plot))
+  }
+  if (!"outside" %in% names(formals(bibnets::historiograph))) {
+    .bad_input("the works outside the data need bibnets 0.7.1 or later; `outside = FALSE` reads the papers of the data alone")
+  }
+  if (!is.null(cited_span)) .rf_check_span(cited_span)
+  cited <- .ch_cited(data, handed, cited_span)
+  ranked <- \(works) {
+    history <- bibnets::historiograph(cited$papers, n = every, min_lcs = min_lcs, references = "references", id = "id",
+                                      strip_quotes = FALSE, outside = TRUE, works = works)
+    .ch_keep(.ch_dated(.ch_uncited(history, handed$papers, min_lcs), cited), n)
+  }
+  history <- ranked(cited$works)
+  fetched <- NULL
+  if (fetch) {
+    fetched <- .ch_fetch(data, cited, history$nodes$id[!history$nodes$in_data], key, sep, strip_quotes)
+    known <- cited$works
+    known$references <- rep(list(character()), nrow(known))
+    known$references[match(fetched$id, known$id)] <- fetched$references
+    history <- ranked(known)
+    history$nodes$references_read <- history$nodes$in_data | history$nodes$id %in% fetched$id[fetched$read]
+  }
+  written <- ifelse(history$nodes$in_data, handed$label[history$nodes$id], cited$written[history$nodes$id])
+  labels <- .ch_labels(history$nodes$id, written, history$nodes$year)
+  among <- sum(history$edges$from %in% history$nodes$id)
+  message(sprintf("citation_historiograph: %s of the %s works kept are outside the data; %s citations join two of the works kept%s",
+                  format(sum(!history$nodes$in_data)), format(nrow(history$nodes)), format(among, big.mark = ","),
+                  if (fetch) {
+                    sprintf(", %s of them read from the reference lists OpenAlex holds of %s works outside the data",
+                            format(sum(history$edges$from %in% history$nodes$id[!history$nodes$in_data]), big.mark = ","),
+                            format(sum(fetched$read)))
+                  } else if (any(!history$nodes$in_data)) {
+                    "; what a work outside the data cites is not known without `fetch = TRUE`"
+                  } else ""))
+  .drawn(.ch_result(history, handed$matching, labels, min_lcs, n), plot)
+}
+
+# `min_lcs` as the historiograph takes it: one whole number of 0 or more.
+.ch_min_lcs <- function(min_lcs) {
+  ok <- is.numeric(min_lcs) && length(min_lcs) == 1L && is.finite(min_lcs) && min_lcs >= 0 &&
+    isTRUE(all.equal(min_lcs, round(min_lcs)))
+  if (!ok) .bad_input("`min_lcs` must be one whole number, 0 or more")
+  min_lcs
+}
+
+# The result of the historiograph: the works kept, the citations of them, and how the references were matched.
+# The works without a year, and the citations between two works kept that cannot be drawn for it, are counted
+# in a message and kept with the result (`unplaced`).
+.ch_result <- function(history, matching, labels, min_lcs, n) {
+  unplaced <- .ch_unplaced(history$nodes, history$edges)
+  if (unplaced[["works"]] > 0L) {
+    message(sprintf(paste0("citation_historiograph: %s of the %s works kept %s no year: %s in the table with `year = NA` ",
+                           "and cannot be set on the axis of the years; %s between two works kept %s not drawn for it"),
+                    format(unplaced[["works"]]), format(nrow(history$nodes)), if (unplaced[["works"]] == 1L) "has" else "have",
+                    if (unplaced[["works"]] == 1L) "it stays" else "they stay",
+                    .ch_count(unplaced[["links"]], "citation"), if (unplaced[["links"]] == 1L) "is" else "are"))
+  }
   .bb_result(history$nodes, "historiograph", "papers",
-             sprintf("Historiograph: %s papers with %s local citations or more, %s citations",
-                     format(nrow(history$nodes), big.mark = ","), format(min_lcs),
+             sprintf("Historiograph: %s works cited by %s of the data or more, %s citations of them",
+                     format(nrow(history$nodes), big.mark = ","),
+                     if (min_lcs == 1) "1 paper" else paste(format(min_lcs), "papers"),
                      format(nrow(history$edges), big.mark = ",")),
-             list(tables = list(edges = history$edges, matching = handed$matching), labels = handed$label),
+             list(tables = list(edges = history$edges, matching = matching), labels = labels, asked = n,
+                  unplaced = unplaced),
              ranking = TRUE)
 }
 
-# The papers by year from left to right, those of one year one above the other;
-# a curve for each citation between two papers kept, from the citing paper.
+# A count with its noun: "1 citation", "2 citations".
+.ch_count <- function(count, noun) sprintf("%s %s%s", format(count, big.mark = ","), noun, if (count == 1L) "" else "s")
+
+# What cannot be set on the axis of the years: the `works` of the table without a year, and the `links` between
+# two works of the table of which one has no year.
+.ch_unplaced <- function(nodes, edges) {
+  undated <- nodes$id[is.na(nodes$year)]
+  between <- edges$from %in% nodes$id & edges$to %in% nodes$id
+  c(works = length(undated), links = sum(between & (edges$from %in% undated | edges$to %in% undated)))
+}
+
+# The works kept, of a ranking of every work: the ranking down to the `n`-th work with a year, so that a work
+# without a year, which cannot be drawn, does not take the place of one that can. When fewer than `n` works
+# have a year: the first `n` works and every work with a year. The citations kept are those of the works kept.
+.ch_keep <- function(history, n) {
+  dated <- which(!is.na(history$nodes$year))
+  count <- nrow(history$nodes)
+  rows <- if (is.infinite(n)) count else if (length(dated) >= n) dated[n] else min(count, max(n, dated))
+  nodes <- history$nodes[seq_len(rows), , drop = FALSE]
+  edges <- history$edges[history$edges$to %in% nodes$id, , drop = FALSE]
+  rownames(nodes) <- NULL
+  rownames(edges) <- NULL
+  list(nodes = nodes, edges = edges)
+}
+
+# `min_lcs = 0` keeps the papers of the data that nobody cites, as it does for the papers of the data alone:
+# bibnets ranks the works that are cited, and the uncited papers follow them here, in the order of the data.
+.ch_uncited <- function(history, papers, min_lcs) {
+  uncited <- papers[!papers$id %in% history$nodes$id, , drop = FALSE]
+  if (min_lcs > 0 || nrow(uncited) == 0L) return(history)
+  held <- c(id = "id", gcs = "cited_by_count", year = "year", title = "title", journal = "journal", doi = "doi")
+  rows <- data.frame(id = uncited$id, lcs = rep(0L, nrow(uncited)), in_data = rep(TRUE, nrow(uncited)),
+                     stringsAsFactors = FALSE)
+  filled <- lapply(stats::setNames(nm = setdiff(names(history$nodes), names(rows))), \(column) {
+    value <- uncited[[held[[column]]]]
+    if (column %in% c("gcs", "year")) as.integer(value) else as.character(value)
+  })
+  history$nodes <- rbind(history$nodes, data.frame(rows, filled, stringsAsFactors = FALSE)[names(history$nodes)])
+  history
+}
+
+# The years of the works as they are known here. bibnets reads the year of a work it was given none for out of
+# its identifier, which is right for a key ("WING|2006|P33") and wrong for a DOI that holds four digits.
+.ch_dated <- function(history, cited) {
+  year_of <- c(stats::setNames(cited$papers$year, cited$papers$id), stats::setNames(cited$works$year, cited$works$id))
+  history$nodes$year <- as.integer(unname(year_of[history$nodes$id]))
+  history$edges$year_from <- as.integer(unname(year_of[history$edges$from]))
+  history$edges$year_to <- as.integer(unname(year_of[history$edges$to]))
+  history$edges <- history$edges[order(history$edges$year_from, history$edges$year_to, history$edges$from,
+                                       history$edges$to, method = "radix"), , drop = FALSE]
+  history
+}
+
+# The name a work has in the figure: the family name of its first author and its year, "Wing, 2006". `written`
+# is the label of a paper of the data ("WING JM, 2006, COMMUN ACM") or a reference as written.
+.ch_labels <- function(ids, written, years) {
+  # Signs that are not of a name are left out first: OpenAlex writes some names with invisible marks of direction.
+  author <- trimws(gsub("[^[:alnum:][:space:]'.-]", "", sub(",.*$", "", as.character(written))))
+  # A name written in full ends with the family name; one written with initials begins with it. An identifier
+  # that was never written as a reference ("W7097357612") stays as it is.
+  initials <- grepl(" ([[:upper:]]\\.?-?){1,3}$", author)
+  family <- ifelse(initials, sub(" ([[:upper:]]\\.?-?){1,3}$", "", author), sub("^.* ", "", author))
+  family <- ifelse(family == toupper(family), .bb_title_case(tolower(family)), family)
+  stats::setNames(ifelse(is.na(years), family, sprintf("%s, %s", family, years)), ids)
+}
+
+# A DOI as the identity of a work: lower case, no resolver in front.
+.ch_doi <- function(doi) tolower(.ct_doi(doi))
+
+# Which work each distinct reference is, apart from the matching: `doi`, `token` (the identity of the work:
+# "doi:" and its DOI, else "id:" and the identifier the reference is, else "work:" and the key of
+# `references()`; NA when the reference names no work) and `year`. A reference without a DOI is the work of the
+# one DOI the references of its key state, when they state one and only one: under a key with two DOIs it
+# cannot be placed and keeps the key. The key is made without the DOIs, which are an identity of their own here.
+.ch_identity <- function(spellings) {
+  parsed <- .rf_parse(spellings)
+  doi <- .ch_doi(parsed$doi)
+  identifier <- .ct_identifier(spellings)
+  parsed$doi <- rep(NA_character_, nrow(parsed))
+  key <- as.vector(.rf_work(parsed, "work"))
+  token <- ifelse(!is.na(doi), paste0("doi:", doi),
+                  ifelse(!is.na(identifier), paste0("id:", identifier),
+                         ifelse(is.na(key), NA_character_, paste0("work:", key))))
+  stated <- !is.na(doi) & !is.na(key)
+  one_doi <- vapply(split(token[stated], key[stated]), \(tokens) {
+    if (length(unique(tokens)) == 1L) tokens[1L] else NA_character_
+  }, character(1))
+  bare <- which(is.na(doi) & is.na(identifier) & !is.na(key))
+  joined <- unname(one_doi[key[bare]])
+  token[bare[!is.na(joined)]] <- joined[!is.na(joined)]
+  data.frame(doi = doi, token = token, year = parsed$year, stringsAsFactors = FALSE)
+}
+
+# The papers with every work they cite, in the data or not, from the one matching of the call (`handed$found`,
+# made under the caller's `by` and `strip_quotes`). See "Which work a reference is" in citation_historiograph().
+.ch_cited <- function(data, handed, cited_span = NULL) {
+  ids <- handed$ids
+  found <- handed$found
+  long <- found$cited
+  spellings <- unique(long$reference)
+  # Every paper a reference fits, the paper that holds it included. Of several, the one whose identifier comes
+  # first in sorted order is the paper cited: the order of the rows decides nothing.
+  fits <- unique(rbind(found$links[c("reference", "cited")],
+                       data.frame(reference = found$itself$reference, cited = found$itself$citing,
+                                  stringsAsFactors = FALSE)))
+  fits <- fits[order(fits$reference, ids[fits$cited], method = "radix"), , drop = FALSE]
+  several <- unique(fits$reference[duplicated(fits$reference)])
+  fits <- fits[!duplicated(fits$reference), , drop = FALSE]
+  paper <- fits$cited[match(spellings, fits$reference)]
+  identity <- .ch_identity(spellings)
+  # A reference that was not matched is the paper of the data when it is the same work as references matched
+  # to one paper, and only one.
+  matched <- !is.na(paper) & !is.na(identity$token)
+  one_paper <- vapply(split(paper[matched], identity$token[matched]), \(papers) {
+    if (length(unique(papers)) == 1L) papers[1L] else NA_integer_
+  }, integer(1))
+  open <- which(is.na(paper) & !is.na(identity$token))
+  paper[open] <- unname(one_paper[identity$token[open]])
+  # A reference that states the DOI or the identifier of a paper of the data, and that the rules asked for do
+  # not make that paper, is neither that paper nor another work.
+  column <- \(tag) if (tag %in% names(data)) as.character(data[[tag]]) else character()
+  of_papers <- c(paste0("doi:", stats::na.omit(.ch_doi(column("DI")))),
+                 paste0("id:", stats::na.omit(.ct_identifier(column("UT")))))
+  unmatched <- is.na(paper) & identity$token %in% of_papers
+  at <- match(long$reference, spellings)
+  long$cited_year <- identity$year[at]
+  long$work <- ifelse(is.na(paper[at]), identity$token[at], ids[paper[at]])
+  long$in_data <- !is.na(paper[at])
+  if (length(several) > 0L) {
+    message(sprintf(paste0("citation_historiograph: %s fit two papers of the data or more; each is read as the paper ",
+                           "whose identifier comes first in sorted order"),
+                    .ch_count(sum(long$reference %in% several), "reference")))
+  }
+  if (any(unmatched[at])) {
+    message(sprintf(paste0("citation_historiograph: %s the DOI or the identifier of a paper of the data that `by` does not ",
+                           "match %s to; left out"),
+                    sub("s$", "s state", sub("e$", "e states", .ch_count(sum(unmatched[at]), "reference"))),
+                    if (sum(unmatched[at]) == 1L) "it" else "them"))
+  }
+  # Every appearance with the work it is, kept for what is asked of OpenAlex.
+  appearances <- long[!is.na(long$work) & !unmatched[at], , drop = FALSE]
+  # A paper does not cite itself, and cites a work once.
+  long <- appearances[!(appearances$in_data & appearances$work == ids[appearances$paper]), , drop = FALSE]
+  long <- long[!duplicated(long[c("paper", "work")]), , drop = FALSE]
+  outside <- long[!long$in_data, , drop = FALSE]
+  # The year of a work outside the data: the year its references give most often, the earliest of those level.
+  year_of <- vapply(split(outside$cited_year, outside$work), \(year) {
+    year <- year[!is.na(year)]
+    if (length(year)) as.integer(names(which.max(table(year)))) else NA_integer_
+  }, integer(1))
+  # A work outside the data published before or after `cited_span` is left out; a paper of the data never is.
+  # An open end (NA) is no bound; a work without a year lies in no span.
+  if (!is.null(cited_span)) {
+    year <- unname(year_of[long$work])
+    within <- !is.na(year) & (is.na(cited_span[1L]) | year >= cited_span[1L]) &
+      (is.na(cited_span[2L]) | year <= cited_span[2L])
+    long <- long[long$in_data | within, , drop = FALSE]
+    outside <- long[!long$in_data, , drop = FALSE]
+  }
+  papers <- handed$papers
+  papers$references <- unname(split(long$work, factor(long$paper, levels = seq_len(nrow(papers)))))
+  works <- data.frame(id = unique(outside$work), stringsAsFactors = FALSE)
+  works$year <- as.integer(unname(year_of[works$id]))
+  # A work is shown under the reference written most often, the first in code-point order of those level.
+  uses <- unique(outside[c("work", "reference")])
+  written_as <- \(rows) paste(rows$work, rows$reference, sep = "\r")
+  uses$times <- tabulate(match(written_as(outside), written_as(uses)), nbins = nrow(uses))
+  uses <- uses[order(uses$work, -uses$times, uses$reference, method = "radix"), , drop = FALSE]
+  uses <- uses[!duplicated(uses$work), , drop = FALSE]
+  list(papers = papers, works = works, written = stats::setNames(uses$reference, uses$work), appearances = appearances)
+}
+
+# What the works outside the data cite, from OpenAlex: for data whose references were OpenAlex identifiers
+# (`references_raw`), the reference lists of `wanted` are asked for and written with the names of the works here.
+# One row per work of `wanted`: `id`, `references` (a list of the works it cites, as they are named here) and
+# `read` (whether OpenAlex gave its list). A work whose request failed, or that the data holds no OpenAlex
+# identifier for, is not read: its list is empty and `read` is FALSE, which is not a work that cites nothing.
+.ch_fetch <- function(data, cited, wanted, key, sep = ";", strip_quotes = TRUE) {
+  .bb_needs_package("httr2", "reading from OpenAlex what the works outside the data cite")
+  raw <- if ("references_raw" %in% names(data)) as.character(data$references_raw) else NULL
+  own <- if ("source_id" %in% names(data)) sub("^.*/", "", as.character(data$source_id)) else NULL
+  if (is.null(raw) || !any(grepl("W[0-9]+", raw))) {
+    .bad_input("`fetch = TRUE` needs data read from OpenAlex, with the identifiers of the cited works in `references_raw`")
+  }
+  cut <- \(cells, at) lapply(strsplit(cells, at, fixed = TRUE), \(piece) sub("^https?://openalex\\.org/", "", trimws(piece)))
+  identifiers <- cut(raw, ";")
+  as_written <- cut(as.character(data$CR), sep)
+  if (isTRUE(strip_quotes)) as_written <- lapply(as_written, \(piece) trimws(gsub(.ct_quotes, "", piece, perl = TRUE)))
+  lined <- !is.na(raw) & lengths(identifiers) == lengths(as_written)
+  # Each identifier and the work it is here: by the reference it was written as, in the same place of the list.
+  pairs <- data.frame(paper = rep.int(which(lined), lengths(identifiers[lined])), openalex = unlist(identifiers[lined]),
+                      reference = unlist(as_written[lined]), stringsAsFactors = FALSE)
+  at <- match(paste(pairs$paper, pairs$reference, sep = "\r"),
+              paste(cited$appearances$paper, cited$appearances$reference, sep = "\r"))
+  pairs$work <- cited$appearances$work[at]
+  pairs <- pairs[!is.na(pairs$work), , drop = FALSE]
+  pairs <- pairs[order(pairs$openalex, pairs$work, method = "radix"), , drop = FALSE]
+  pairs <- pairs[!duplicated(pairs$openalex), , drop = FALSE]
+  here <- c(stats::setNames(pairs$work, pairs$openalex), if (!is.null(own)) stats::setNames(cited$papers$id, own))
+  asked <- pairs[pairs$work %in% wanted & grepl("^W[0-9]+$", pairs$openalex), , drop = FALSE]
+  asked <- asked[!duplicated(asked$work), , drop = FALSE]
+  if (is.null(key)) key <- tryCatch(key_get(provider = "openalex", ask = FALSE), scientometrics_no_key = \(none) NULL)
+  answers <- .ch_reference_lists(asked$openalex, key)
+  failed <- answers$status[is.na(answers$status) | answers$status != 200L]
+  unknown <- setdiff(wanted, asked$work)
+  if (length(failed) > 0L) {
+    reasons <- table(ifelse(is.na(failed), "no answer", sprintf("HTTP %d", failed)))
+    warning(warningCondition(
+      sprintf(paste0("citation_historiograph: the reference lists of %d of %d works could not be read from OpenAlex (%s); ",
+                     "they are marked as not read (`references_read`): what they cite is not known, which is not ",
+                     "the same as citing nothing"),
+              length(failed), nrow(asked), paste(sprintf("%s: %d", names(reasons), as.integer(reasons)), collapse = ", ")),
+      class = "scientometrics_openalex_failed", call = NULL))
+  }
+  if (length(unknown) > 0L) {
+    message(sprintf("citation_historiograph: the data holds no OpenAlex identifier for %d of the works outside it; their reference lists are not read",
+                    length(unknown)))
+  }
+  listed <- lapply(answers$lists, \(openalex) unname(stats::na.omit(unique(here[openalex]))))
+  at <- match(wanted, asked$work)
+  references <- rep(list(character()), length(wanted))
+  references[!is.na(at)] <- unname(listed[at[!is.na(at)]])
+  data.frame(id = wanted, read = !is.na(at) & unname(answers$status[at]) %in% 200L, stringsAsFactors = FALSE) |>
+    within(references <- references)
+}
+
+# The seconds waited before a request to OpenAlex that failed for a time is made again.
+.ch_backoff <- function(attempt) 2 * attempt
+
+# The reference lists OpenAlex holds of the works `ids`, each asked for by itself, since the list of works
+# leaves some out: `lists` (named by identifier: the identifiers a work cites, character(0) for a work that
+# cites nothing, NULL for a work that could not be read) and `status` (the HTTP status of the last answer, NA
+# when there was none). A request that fails for a time (429 with a short wait asked for, 5xx, a dropped
+# connection) is made again, five times at most; a failure is never an empty list.
+.ch_reference_lists <- function(ids, key) {
+  answers <- lapply(ids, \(id) {
+    request <- httr2::request(paste0("https://api.openalex.org/works/", id))
+    request <- httr2::req_url_query(request, select = "id,referenced_works", api_key = key)
+    request <- httr2::req_user_agent(request, "scientometrics (R package)")
+    request <- httr2::req_timeout(request, .au_timeout)
+    request <- httr2::req_retry(request, max_tries = 5, retry_on_failure = TRUE, backoff = .ch_backoff,
+                                is_transient = \(response) {
+                                  status <- httr2::resp_status(response)
+                                  status >= 500L || (status == 429L && .au_wait(response) <= .au_timeout)
+                                })
+    request <- httr2::req_throttle(request, capacity = 8, fill_time_s = 1, realm = "api.openalex.org")
+    request <- httr2::req_error(request, is_error = \(response) FALSE)
+    # A connection that fails every time gives no answer: it is recorded as such, with the works not read.
+    response <- tryCatch(httr2::req_perform(request), httr2_failure = \(failure) NULL)
+    if (is.null(response)) return(list(status = NA_integer_, listed = NULL))
+    status <- httr2::resp_status(response)
+    if (status != 200L) return(list(status = status, listed = NULL))
+    cited <- unlist(httr2::resp_body_json(response)$referenced_works, use.names = FALSE)
+    list(status = status, listed = sub("^.*/", "", as.character(cited %||% character())))
+  })
+  list(lists = stats::setNames(lapply(answers, \(answer) answer$listed), ids),
+       status = stats::setNames(vapply(answers, \(answer) as.integer(answer$status), integer(1)), ids))
+}
+
+# The level of each work in the figure, 1 to the number of works: each has a level of its own, so that the
+# height is used evenly, and works that cite each other are set near. Begun from the most cited in the middle,
+# each work is moved toward the mean level of the works it is joined to, and the levels are ranked again.
+# The works are taken in the order of their identifiers, whatever their number, so that the levels do not
+# depend on the order given.
+.ch_levels <- function(ids, from, to, cited) {
+  count <- length(ids)
+  if (count == 0L) return(integer())
+  given <- ids
+  sorted <- order(ids, method = "radix")
+  ids <- ids[sorted]
+  cited <- cited[sorted]
+  # The most cited in the middle, the next above and below it in turn.
+  by_cited <- order(-cited, ids, method = "radix")
+  side <- rep_len(c(1, -1), count) * ceiling((seq_len(count) - 1) / 2)
+  level <- numeric(count)
+  level[by_cited] <- rank(side, ties.method = "first")
+  a <- match(from, ids)
+  b <- match(to, ids)
+  joined <- lapply(seq_len(count), \(i) c(b[a == i], a[b == i]))
+  settled <- Reduce(\(level, pass) {
+    toward <- vapply(seq_len(count), \(i) if (length(joined[[i]])) mean(level[joined[[i]]]) else level[i], numeric(1))
+    rank(0.5 * level + 0.5 * toward, ties.method = "first")
+  }, seq_len(30L), level)
+  as.integer(settled[match(given, ids)])
+}
+
+# The historiograph: the years from left to right, each work on a level of its own with its name on it, and a
+# curve for each citation between two works kept. A work of the data has a dark rim; one outside it has none.
+# A work without a year cannot be set on the axis: it is not drawn, and a note under the figure counts these
+# works and the citations between two works kept that are not drawn for it.
 .bb_plot_historiograph <- function(table, about) {
+  unplaced <- .ch_unplaced(table, about$tables$edges)
   table <- table[!is.na(table$year), , drop = FALSE]
-  if (nrow(table) == 0L) .bad_input("no paper is kept in the historiograph")
-  table <- table[order(table$year, -table$lcs, table$id, method = "radix"), , drop = FALSE]
-  table$place <- stats::ave(seq_len(nrow(table)), table$year, FUN = seq_along)
-  table$label <- .bb_short(unname(about$labels[table$id]), 24L)
+  if (nrow(table) == 0L) .bad_input("no work with a year is kept in the historiograph")
+  note <- if (unplaced[["works"]] > 0L) {
+    sprintf("Not drawn: %s without a year, and %s between two works kept.", .ch_count(unplaced[["works"]], "work"),
+            .ch_count(unplaced[["links"]], "citation"))
+  }
   edges <- about$tables$edges
   edges <- edges[edges$from %in% table$id & edges$to %in% table$id, , drop = FALSE]
-  edges$x <- table$year[match(edges$from, table$id)]
-  edges$y <- table$place[match(edges$from, table$id)]
-  edges$xend <- table$year[match(edges$to, table$id)]
-  edges$yend <- table$place[match(edges$to, table$id)]
-  ggplot2::ggplot(table, ggplot2::aes(x = .data$year, y = .data$place)) +
+  table$level <- .ch_levels(table$id, edges$from, edges$to, table$lcs)
+  table$label <- unname(about$labels[table$id])
+  table$where <- factor(ifelse(table$in_data %||% TRUE, "In the data", "Outside the data"),
+                        levels = c("In the data", "Outside the data"))
+  edges$x <- table$year[match(edges$to, table$id)]
+  edges$y <- table$level[match(edges$to, table$id)]
+  edges$xend <- table$year[match(edges$from, table$id)]
+  edges$yend <- table$level[match(edges$from, table$id)]
+  # A citation within one year and one level has no length to draw.
+  edges <- edges[edges$x != edges$xend | edges$y != edges$yend, , drop = FALSE]
+  years <- seq(min(table$year), max(table$year))
+  ggplot2::ggplot(table, ggplot2::aes(x = .data$year, y = .data$level)) +
     ggplot2::geom_curve(data = edges, ggplot2::aes(x = .data$x, y = .data$y, xend = .data$xend, yend = .data$yend),
-                        inherit.aes = FALSE, curvature = 0.2, colour = .bb_palette[8L], linewidth = .bb_lw(0.3),
-                        arrow = ggplot2::arrow(length = ggplot2::unit(1.5, "mm"))) +
-    ggplot2::geom_point(ggplot2::aes(size = .data$lcs), colour = .bb_palette[1L]) +
-    # Each name to the right of its paper, on its line, so that the papers of one year do not cover each other.
-    ggplot2::geom_text(ggplot2::aes(label = .data$label), hjust = 0, nudge_x = 0.06, size = .bb_label_size * 0.8) +
-    ggplot2::scale_size_area(max_size = 5, name = "Local citations") +
-    # Room on the right for the names of the latest papers: a name is about a third of the width.
-    ggplot2::scale_x_continuous(breaks = .bb_whole_breaks(8L), expand = ggplot2::expansion(mult = c(0.05, 0.45))) +
+                        inherit.aes = FALSE, curvature = 0.12, colour = "#B5B5B5", linewidth = .bb_lw(0.5)) +
+    ggplot2::geom_point(ggplot2::aes(colour = .data$where), shape = 21, size = 10, fill = "#56B4E9",
+                        stroke = .bb_lw(1.1)) +
+    ggplot2::scale_colour_manual(values = c("In the data" = "#000000", "Outside the data" = "#56B4E9"),
+                                 name = NULL, drop = FALSE) +
+    ggplot2::geom_text(ggplot2::aes(label = .data$label), size = .bb_label_size, colour = "#D55E00",
+                       fontface = "bold") +
+    ggplot2::scale_x_continuous(breaks = if (length(years) <= 20L) years else .bb_whole_breaks(10L),
+                                expand = ggplot2::expansion(mult = 0.08)) +
+    ggplot2::scale_y_continuous(breaks = NULL, expand = ggplot2::expansion(mult = 0.08)) +
     ggplot2::coord_cartesian(clip = "off") +
-    ggplot2::scale_y_continuous(breaks = NULL, expand = ggplot2::expansion(mult = c(0.05, 0.15))) +
-    ggplot2::labs(x = NULL, y = NULL) +
+    ggplot2::labs(x = NULL, y = NULL, caption = note) +
     .bb_theme() +
-    ggplot2::theme(legend.position = "top")
+    ggplot2::theme(legend.position = if (all(table$in_data %||% TRUE)) "none" else "top",
+                   panel.grid.major.y = ggplot2::element_blank(),
+                   panel.background = ggplot2::element_rect(fill = "#F4F5F7", colour = NA),
+                   axis.text.x = ggplot2::element_text(face = "bold"),
+                   axis.line.x = ggplot2::element_line(colour = "#B5B5B5", linewidth = .bb_lw(2)))
 }

@@ -9,7 +9,9 @@ get_results(x, analysis = NULL, measure = NULL, table = NULL)
 \arguments{
 \item{x}{A result of the package: a \code{scientometrics_result}, a
 \code{scientometrics_tables}, the result of a subject such as \code{\link[=keywords]{keywords()}}, the
-result of \code{\link[=data_descriptives]{data_descriptives()}} or a network built by \code{\link[=networks]{networks()}}.}
+result of \code{\link[=data_descriptives]{data_descriptives()}} or a network built by \code{\link[=networks]{networks()}}; or
+the list of tables \code{get_results()} itself returned, to take one of them
+by its name.}
 
 \item{analysis}{The name of one table, as \code{summary(x)} lists the tables of
 a single result in its column \code{table}; for the result of a subject, such as \code{\link[=keywords]{keywords()}}, the name of one
@@ -28,8 +30,11 @@ named, such as \code{"tests"}, in place of its main table. Default \code{NULL}.}
 Each table is a base data frame that also has the class
 \code{scientometrics_table}, so that a Quarto or R Markdown document shows it
 as a table (numbers rounded, long text shortened, a wide table scrolling)
-and not as console text; in the console and in code it is a data frame
-like any other, and printing it shows every row. With \code{x} alone: for a
+and not as console text; in code it is a data frame like any other. It
+holds every row; printed, it is shown by the rule of
+\code{\link[=print.scientometrics_table_list]{print.scientometrics_table_list()}}, as the result itself is: whole up
+to 50 rows, a longer one to its first 20 rows (or the \code{n} asked for) with
+the call that shows them all, \code{print(x, n = "all")}. With \code{x} alone: for a
 single result that holds one table, that data frame; for a single result
 that holds several tables, and for every other kind of result (a set of
 results, an analysis, a network, the result of a subject), a named list of

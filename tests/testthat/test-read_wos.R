@@ -170,7 +170,7 @@ test_that("downstream verbs run on Web of Science data", {
   local <- main_table(suppressMessages(citation_local(papers)))
   # The 2016 paper is cited by the 2017 paper (by DOI) and by the 2021 paper (no DOI: author, year, source, volume, page).
   expect_identical(local$lcs, c(2L, 1L, 0L, 0L))
-  expect_gt(nrow(main_table(suppressMessages(citation_historiograph(papers)))), 0L)
+  expect_gt(nrow(main_table(suppressMessages(citation_historiograph(papers, outside = FALSE)))), 0L)
   expect_identical(nrow(main_table(suppressMessages(citation_disruption(papers)))), 4L)
 })
 

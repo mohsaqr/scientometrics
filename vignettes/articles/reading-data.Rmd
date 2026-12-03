@@ -8,13 +8,10 @@ output:
 ---
 
 ```{r setup, include = FALSE}
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8,
-                      fig.height = 5, fig.align = "center", dpi = 96, message = FALSE,
-                      cache.path = "../../tmp/articles/reading-data_cache/")
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 5,
+                      fig.align = "center", dpi = 96, message = FALSE)
 options(digits = 3, width = 100)
 suppressMessages(devtools::load_all("../..", quiet = TRUE))
-export_file <- "~/Downloads/export_f32e4714-f1ad-4f80-80b4-e311ea484c66_2026-11-30T092157.740898382.csv"
-bibtex_file <- "~/Downloads/export_54613837-8143-4df6-af35-9a5d7beb82c3_2026-11-28T085526.200705112.bib"
 ```
 
 A bibliometric indicator counts entities: papers, authors, keywords, institutions, countries and cited
@@ -22,7 +19,7 @@ works. A database export identifies none of these entities. It records how each 
 record. One person appears under several spellings and two people can share one name; one concept is
 written in the singular and in the plural, with and without a hyphen; one cited work is written by each
 citing paper in its own way; and one paper can be recorded twice in one export, or once in each of two
-databases. The decision about which written forms are one entity is made before any indicator is
+searches. The decision about which written forms are one entity is made before any indicator is
 computed, and it fixes the counts that every later analysis reports.
 
 The size of these effects is documented. When authors are identified by family name and first
@@ -34,394 +31,672 @@ identification by name distorts the statistics of large co-authorship networks, 
 method: on simulated data, Milojević (2013) found that the first initial identified 97% of authors
 correctly. Keywords show the same problem at a smaller scale: in 1,039 visualisation papers, merging
 singulars and plurals, spelling mistakes and acronyms reduced 2,823 distinct keywords to 2,629
-(Isenberg et al., 2017).
+(Isenberg et al., 2017). The common inaccuracies of a cited reference are in the author name, the
+journal title, the publication year, the volume and the starting page (Olensky et al., 2016), and
+programs that analyse reference years first group the variants of one reference (Thor et al., 2016).
+Duplicate records are a further source of error: in a sample of references that Scopus failed to link
+to the cited paper, van Eck and Waltman (2019) traced 30% to duplicate publications.
 
-Cited references are the least uniform field. The common inaccuracies of a reference are in the author
-name, the journal title, the publication year, the volume and the starting page (Olensky et al., 2016),
-and programs that analyse reference years first group the variants of one reference by their
-similarity (Thor et al., 2016). Duplicate records are a further source of error: in a sample of
-references that Scopus failed to link to the cited paper, van Eck and Waltman (2019) traced 30% to
-duplicate publications. Across databases the problem grows, because each database writes authors and
-references in its own way; the bibliometrix package therefore removes the cited references of a
-collection merged from several databases (Aria & Cuccurullo, 2017).
+The retrieval and the cleaning of the data are the first steps of the methodology that López-Pernas,
+Saqr and Apiola (2023) set out for the scientometric study of computing education research, and the
+steps on which the study of computational thinking by Saqr et al. (2021), which the data of these
+chapters follows, rests. Each problem above is treated here as a set of named rules. By default only
+differences that carry no meaning are merged: capitals and spacing, and for author names also accents.
+Every other kind of difference is merged only when it is named, or when a person answers on a
+decisions sheet that two forms are one. A rewritten field keeps its original content beside it.
 
-Each of these problems is treated here as a set of named rules. By default only differences that carry
-no meaning are merged: capitals and spacing, and for author names also accents. Every other kind of
-difference is merged only when it is named, or is listed as a pair on a decisions sheet on which a
-person answers whether two forms are one. A rewritten field keeps its original content beside it, so
-that every merge can be traced.
+This chapter is not about one subject of a field but about the data every subject is computed from.
+Its functions are the `data_*` and `*_clean` family, and each is run in one way: one call with named
+arguments, its result assigned to a name, then printed.
 
-The preparation proceeds in the order of a study: the export formats and their coverage of cited
-references, the import of the export, the completeness of its fields, duplicate records, the
-publication period, the attribution of countries, the standardisation of author names, keywords,
-institutions and cited references, the conservative cleaning as a single procedure, and the
-integration of several exports.
+```{r pattern, eval = FALSE}
+works <- data_read(works_file, format = "openalex_json")  # read an export
+complete <- data_completeness(ct)                          # check the fields
+both <- data_merge(venues = ct, export = works)            # stack two exports
+checked <- data_deduplicate(both)                          # remove the duplicates
+found <- data_search(ct, terms = "unplugged")              # keep the papers on a topic
+named <- author_clean(ct, include = "all")                 # give each author one name
+complete                                                   # print the result
+plot(complete)                                             # and its figure, where it has one
+```
+
+The steps of the preparation and their functions:
+
+| Step | Function | What it returns | Figure |
+|---|---|---|---|
+| The formats read | `data_formats()` | One row per export format | none |
+| Reading | `data_read()` | The bibliography, one row per paper | none |
+| References of OpenAlex | `reference_resolve()` | The bibliography, its references written as text | none |
+| Completeness | `data_completeness()` | The share of papers missing each field | `plot()` |
+| Several exports | `data_merge()` | The exports stacked, each record with its origin | none |
+| Duplicates | `data_duplicates()`, `data_deduplicate()` | The candidate pairs; the records removed by each rule | `plot()` of `data_deduplicate()` |
+| Years | `data_filter()` | The papers of the years kept | none |
+| Search | `data_search()` | The papers that hold given terms | none |
+| Authors | `author_clean()` | The bibliography with one name per author, and a sheet of pairs | none |
+| Keywords | `keyword_clean()` | The bibliography with one spelling per keyword, and a sheet of pairs | none |
+| Cited references | `reference_clean()` | The bibliography with one spelling per cited work, and a sheet of pairs | none |
+| Institutions | `institution_clean()` | The bibliography with the institutions read from the addresses | none |
+| Decisions | `data_replace()` | The bibliography with the answers of a sheet applied | none |
+| All conservative steps | `data_clean()` | The cleaned bibliography, or the report of each step | none |
+| Other shapes | `data_tidy()`, `data_bibliometrix()`, `data_bibnets()`, `data_long()`, `data_wide()` | The bibliography in another shape | none |
 
 ## Data and corpus
 
-The corpus is the CSV export of Scopus of a search for learning analytics, made on 30 November 2026
-with every field selected. It holds 12,206 records published from 2010 to 2027, with the authors and
-their Scopus author identifiers, the addresses, the author and index keywords, the cited references,
-the abstract, the DOI and the citation count of each record. A BibTeX export of Scopus for the same
-field, made on 28 November 2026, is used for the integration of two exports. The cleaning uses the text
-of the exports only. Online steps exist for institutions (OpenAlex) and for the judgement of keyword
-pairs (a language model); they are not run here.
+Two data sets are used, and both ship with the package. The reading step reads a raw OpenAlex export
+(Priem et al., 2022), `openalex_works.jsonl`: 40 works on computational thinking from the venues of
+computing education research, as the OpenAlex API returns them, one JSON record per line. Every other
+step uses the bibliography `computational_thinking`: the 760 papers on computational thinking
+published in those venues, read from OpenAlex by `data_read()` and with their references resolved by
+`reference_resolve()`. The 40 works of the export are among the 760. The keywords are those OpenAlex
+assigns, not those of the authors.
 
 ```{r library, eval = FALSE}
 library(scientometrics)
 ```
 
-## Export formats and coverage of cited references
+```{r data}
+ct <- computational_thinking
+works_file <- system.file("extdata", "openalex_works.jsonl", package = "scientometrics")
+```
 
-The formats that `data_read()` reads differ in what they hold of the cited references, the field on
-which citation, co-citation and coupling analyses rest.
+## Export formats
+
+`data_read()` reads the exports of eight databases and three formats that any source writes. The
+formats differ in what they hold of the cited references, the field on which citation, co-citation
+and coupling analyses rest.
 
 ```{r formats}
-data_formats()
+formats <- data_formats()
+formats
 ```
 
-Twenty-two formats are read: 19 exports of eight databases and three formats that any source writes
-(BibTeX, RIS and a table of named columns), which hold the references as the file writes them. Ten
-formats hold the cited references as text, three of them rebuilt as text from the parts of a reference
-that the database gives. Three hold only identifiers of the cited works, without a year, and six hold
-no references, among them the Excel and RIS exports of Web of Science and the MEDLINE format of
-PubMed. A format can hold references only when the field was selected at export.
+`data_read()` has four arguments.
 
-## Import of the database export
+| Argument | What it says | Default |
+|---|---|---|
+| `path` | A file, several files, or a folder | (required) |
+| `format` | The format, a value of the `format` column above; `"auto"` tells each file's format by its first lines | `"auto"` |
+| `cores` | How many files are read at the same time | 1 |
+| `drop` | Columns left out, such as `"references"`, for a corpus that does not fit in memory | none |
+| `...` | Arguments of `bibnets::read_biblio()`, for `format = "generic"` | |
 
-The export is read into one row per record, and every field of the export is kept.
+The call is the same for every database; only `format` changes, and it can be left at `"auto"`. A
+folder holding the exports of several databases is read in one call.
 
-```{r read, cache = TRUE, message = TRUE}
-la_raw <- data_read(export_file)
+```{r formats-calls, eval = FALSE}
+papers <- data_read("scopus.csv", format = "scopus_csv")             # Scopus CSV
+papers <- data_read("scopus.bib", format = "scopus_bibtex")          # Scopus BibTeX
+papers <- data_read("scopus.ris", format = "scopus_ris")             # Scopus RIS
+papers <- data_read("savedrecs.txt", format = "wos_plaintext")       # Web of Science plain text
+papers <- data_read("savedrecs.txt", format = "wos_tab")             # Web of Science tab delimited
+papers <- data_read("savedrecs.xls", format = "wos_excel")           # Web of Science Excel
+papers <- data_read("savedrecs.bib", format = "wos_bibtex")          # Web of Science BibTeX
+papers <- data_read("savedrecs.ris", format = "wos_ris")             # Web of Science RIS
+papers <- data_read("dimensions.csv", format = "dimensions_csv")     # Dimensions CSV
+papers <- data_read("dimensions.xlsx", format = "dimensions_excel")  # Dimensions Excel
+papers <- data_read("lens.csv", format = "lens_csv")                 # Lens CSV
+papers <- data_read("lens.ris", format = "lens_ris")                 # Lens RIS
+papers <- data_read("lens.bib", format = "lens_bibtex")              # Lens BibTeX
+papers <- data_read("openalex.csv", format = "openalex_csv")         # OpenAlex CSV (web export)
+papers <- data_read("works.jsonl", format = "openalex_json")         # OpenAlex JSON (API)
+papers <- data_read("pubmed.nbib", format = "pubmed_medline")        # PubMed MEDLINE; also ERIC .nbib
+papers <- data_read("pubmed.xml", format = "pubmed_xml")             # PubMed XML
+papers <- data_read("central.txt", format = "cochrane")              # Cochrane Library
+papers <- data_read("crossref.json", format = "crossref_json")       # Crossref JSON
+papers <- data_read("library.bib", format = "bibtex")                # BibTeX of any source
+papers <- data_read("library.ris", format = "ris")                   # RIS of any source
+papers <- data_read("table.csv", format = "generic")                 # a table of named columns
+papers <- data_read("exports", format = "auto")                      # a folder of exports
 ```
 
-The export holds 12,206 records from 2010 to 2027 in 45 columns, and 12,146 records (99.5%) have
-cited references. Each record receives an identifier (`id`) in the order of the file. Author names are held as full
-names, given name first and without special characters; the names as exported and the names with
-initials are kept beside them.
+Of the 22 formats, ten hold the cited references as text, three of them rebuilt as text from the
+parts of a reference the database gives (`"text, rewritten"`). Three hold only the identifiers of
+the cited works, among them both formats of OpenAlex, and six hold no references, among them the
+Excel and RIS exports of Web of Science and the MEDLINE format of PubMed. A format holds references
+only when the field was selected at export.
 
-## Completeness of the bibliographic fields
+## Reading an export
+
+The raw OpenAlex file is read into one row per record, and every field is kept.
+
+```{r read, message = TRUE}
+works <- data_read(works_file, format = "openalex_json")
+```
+
+The file holds 40 records from 2007 to 2024 in 23 fields, of which 37 (92.5%) have references. The
+reader writes the two-letter country codes of OpenAlex as names, one per author, and takes the
+corresponding country from the author OpenAlex flags as corresponding in 22 papers and from the first
+author with a country in 17.
+
+The references of OpenAlex are the identifiers of the cited works (`W2339183141`), which hold no
+author, year or source, so the analyses of references cannot read them. `reference_resolve()` looks
+each cited work up on OpenAlex and writes it as a reference in the form the other readers write. It
+needs the internet, so the call is shown and not run here; the references of
+`computational_thinking` were written this way, and the identifiers are kept in `references_raw`.
+
+```{r resolve, eval = FALSE}
+resolved <- reference_resolve(works)
+```
+
+## Completeness of the fields
 
 A count that rests on a field can be no more complete than the field. The completeness of a field is
-the share of records in which it is missing, rated as bibliometrix rates it (Aria & Cuccurullo, 2017):
-Excellent with none missing, Good up to 10%, Acceptable up to 20%, Poor up to 50%, Critical above 50%
-and Completely missing at 100%. The 15 fields that bibliometrix rates are the following.
+the share of papers in which it is missing, rated Excellent with none missing, Good up to 10%,
+Acceptable up to 20%, Poor up to 50% and Critical above 50%, and Completely missing at 100%.
 
-```{r completeness}
-complete <- data_completeness(la_raw)
-key_fields <- get_results(complete, "key_fields")
-key_fields
+| Argument | What it says | Default |
+|---|---|---|
+| `missing_values` | The texts counted as missing besides `NA` | `c("", "NA", "none", "NA,0000,NA")` |
+| `zero_citations` | Count the citations as missing when every count is 0 | `TRUE` |
+| `span` | The first and the last year read, as `c(2010, 2025)` | every year |
+| `plot` | Whether to draw as well | `FALSE` |
+
+```{r completeness, message = TRUE}
+complete <- data_completeness(ct)
+complete
 ```
 
-Seven of the key fields are complete, among them the year, the title, the abstract and the citation
-count. Authors are missing in 7 records, addresses in 44 and cited references in 60, each below 0.5%.
-The author keywords are missing in 1,061 records (8.7%), which every keyword analysis loses. The DOI is
-missing in 1,622 records (13.3%), which a search for duplicates by DOI cannot see. The correspondence
-address is missing in 4,671 records (38.3%) and the index keywords in 3,943 (32.3%). The Web of
-Science categories (`WC`) are not part of a Scopus export.
+The fields that the analyses of the field need are nearly complete. The authors, the year, the title,
+the source, the type, the keywords and the citation counts are present in all 760 papers. The
+addresses are missing in 1 paper, the DOI in 3, the abstract in 7 and the cited references in 15
+(2.0%). The correspondence address, the indexed keywords and the subject categories are fields of
+Scopus and Web of Science that OpenAlex does not have.
 
 ```{r completeness-plot, fig.height = 9}
 plot(complete)
 ```
 
-Over all columns of the data, the fields that describe a conference are missing in about half of
-the records, those that are not conference papers, and the funding fields in more than half. The
-fields that most analyses need, the authors, addresses, references and keywords, are among the most
-complete.
+Of the other fields, the volume, the issue, the ISSN and the corresponding authors are missing in
+about three quarters of the papers, and the funding in more than half. The dashed lines mark 10%, 20%
+and 50%, the limits of the ratings. The table of
+the key fields alone:
+
+```{r completeness-key}
+key_fields <- get_results(complete, table = "key_fields")
+key_fields
+```
+
+## Several exports
+
+A study that searches several databases, or runs several searches, stacks the exports into one
+corpus and then removes the records that repeat across them. `data_merge()` takes each export under a
+name, and each record keeps that name in `origin`. Here the venue data and the small export are
+stacked.
+
+```{r merge, message = TRUE}
+both <- data_merge(venues = ct, export = works)
+```
+
+The two hold 800 records together, 760 and 40, and nothing is removed yet. The second message names
+the fields one source lacks: the venue data has no `file` and the export no `references_raw`. The
+third warns that authors and references are as each source writes them: here the references of the
+venue data were resolved and those of the export are identifiers, and a field must be written the
+same way in every source before it is counted.
 
 ## Duplicate records
 
 Two records are candidate duplicates when they share a DOI, or a title and a year.
 
-```{r duplicates}
-pairs <- data_duplicates(la_raw)
-n_pairs <- nrow(pairs)
-n_pairs
-head(pairs)
+```{r duplicates-ct}
+pairs <- data_duplicates(ct)
+pairs
 ```
 
-The export holds 66 candidate pairs; the first share a DOI. A
-shared DOI is not proof of a duplicate, because the chapters of a book can carry the DOI of the book;
-the agreement of the titles, pages and journals is the evidence for each pair.
+The venue data holds no candidate pair. The stacked corpus does, since the works of the export are
+also in the venue data.
 
-The removal of duplicates follows named rules. Under the rule `"doi"`, two records are one paper when
+```{r duplicates-both}
+pairs <- data_duplicates(both)
+head(pairs, n = 8)
+```
+
+Each pair shown shares a DOI (`by`) and its title, and its two records have the same citation count,
+as two copies of one record do. A pair that shares only a title and a year is weaker evidence than a
+shared DOI, and is a candidate, not yet a duplicate.
+
+`data_deduplicate()` removes duplicates by named rules. Under `"doi"`, two records are one paper when
 they share a DOI and their titles do not differ; under `"title_year"`, when they share a title and a
-year in the same journal. Of each group of duplicates, the record with most fields filled is kept, and
-pairs that a rule finds but does not settle are kept for review.
+year and, within one source, the journal. Of each group of duplicates the record with most fields
+filled is kept, and the pairs a rule finds but does not settle are kept for review.
+
+| Argument | What it says | Default |
+|---|---|---|
+| `rules` | The rules a record is removed by: `"doi"`, `"title_year"`, `"id"` (the same record ID of the database), `"abstract"` (the same title, year, first author and start of the abstract), `"doi_any_title"` | `c("doi", "title_year")` |
+| `keep` | The record kept of each group: `"filled"` (most fields filled) or `"first"` | `"filled"` |
+| `prefer` | The sources preferred, by their names in `data_merge()` | none |
+| `tolerance` | A similarity of titles, such as 0.95, at which pairs are put in review | none |
+| `within_year` | With `tolerance`, compare only titles of the same year | `TRUE` |
+| `confirmed` | Pairs to remove besides the rules, such as checked rows of the review | none |
+| `output` | `"result"`, or `"data"` for the bibliography without the duplicates | `"result"` |
+
+With `prefer`, the record of the venue data is kept of each group of duplicates, because it holds the
+resolved references.
 
 ```{r dedup, message = TRUE}
-checked <- data_deduplicate(la_raw)
-checked_rules <- get_results(checked, "rules")
-checked_rules
+checked <- data_deduplicate(both, prefer = "venues")
+rules <- get_results(checked, table = "rules")
+rules
 ```
 
-The two rules remove 12 of 12,206 records (0.1%), 8 by DOI and 4 by title and year, and leave 54
-pairs unsettled.
+The rule of the DOI removes 40 of the 800 records (5.0%), the rule of title and year none, and 760
+papers remain. No pair is left for review here. A pair goes to review when a rule finds it and cannot
+settle it, such as two records with one title and year in different journals; whether such a pair is
+one paper is a decision for the study, and the rows a person has checked are removed with `confirmed`.
+The figure shows the records removed by each rule and source: all 40 are records of the export.
 
-```{r dedup-review}
-review <- get_results(checked, "review")
-head(review, 8)
+```{r dedup-plot, fig.height = 3}
+plot(checked)
 ```
 
-Five unsettled pairs share a DOI under different titles; four of the records share one DOI, as the
-chapters of an edited book do. The other 49 pairs share a title and a year but were recorded in two
-different journals; among them are papers of one conference recorded under two names of its
-proceedings, which the rule cannot tell from two papers. A stricter rule, `"abstract"`, takes two
-records to be one paper when they share the title, the year, the first author and the first 50 words
-of the abstract; the rule `"id"` takes a repeated Scopus identifier as one record exported twice.
+`output = "data"` returns the bibliography itself, ready for the next step.
 
-```{r dedup-strict, message = TRUE}
-strict <- data_deduplicate(la_raw, rules = c("id", "doi", "abstract"))
-strict_rules <- get_results(strict, "rules")
-strict_rules
+```{r dedup-data, message = TRUE}
+corpus <- data_deduplicate(both, prefer = "venues", output = "data")
 ```
 
-No Scopus identifier repeats, so no record was exported twice. The abstract rule removes 36 records,
-and with the DOI rule 44 of 12,206 records (0.4%) are removed, leaving 5 pairs unsettled. The size of
-the corpus therefore depends on the rule by 32 records, 0.3% of the export. The preparation continues
-with the default rules.
+## Publication years
 
-```{r dedup-data}
-la <- data_deduplicate(la_raw, output = "data")
-```
-
-## Delimitation of the publication period
-
-The export was made on 30 November 2026: the year 2026 was not complete, and the records of 2027 are
-papers published ahead of their issue. Counts for these two years are incomplete, and a trend that
-included them would end in a fall that is an artefact of the export date. Both years are excluded.
+The last year of an export may be incomplete, and a trend that included it would end in a fall that is
+an artefact of the date of the export. `data_filter()` keeps the years asked for (`include`) or leaves
+some out (`exclude`).
 
 ```{r years, message = TRUE}
-la <- data_filter(la, exclude = 2026:2027)
+ct_years <- data_filter(ct, include = 2010:2025)
 ```
 
-The corpus keeps 9,766 of 12,194 papers (80.1%), published from 2010 to 2025. The two years excluded
-hold 2,299 papers (2026) and 129 papers (2027).
+The venue data spans 2007 to 2026. Keeping 2010 to 2025 leaves 678 of the 760 papers (89.2%), and
+leaves out 3 papers of 2007, 8 of 2009 and 71 of 2026, the year in which the data were taken.
 
-## Attribution of countries
+## Searching the bibliography
 
-A Scopus record states addresses, not countries. The country of an address is read from its last part,
-and each author receives the country of the address the record assigns to that author. The country of
-the corresponding author, which bibliometrix counts (Aria & Cuccurullo, 2017), is read from the
-correspondence address.
+`data_search()` keeps the papers whose title, abstract or keywords hold given words or phrases. It
+makes a subset to analyse on its own, and it can apply the search string of the study to a broader
+export. Capitals and accents are overlooked, a word finds its singular and its plural, and a term is
+matched as whole words. The terms are written as in a Scopus search: `*` for any ending, `?` for one
+letter, a phrase in braces taken exactly as written, `W/n` for two terms within n words and `PRE/n`
+for the first before the second.
 
-```{r countries, message = TRUE}
-la <- country_extract(la)
+| Argument | What it says | Default |
+|---|---|---|
+| `terms` | Words or phrases: a paper is kept when it holds any of them | none |
+| `all` | Words or phrases that a paper must hold, every one of them | none |
+| `exclude` | Words or phrases: a paper that holds any of them is left out | none |
+| `query` | A whole search written as in Scopus, in place of the three above | none |
+| `fields` | The fields searched: `"title"`, `"abstract"`, `"keywords"`, `"keywords_plus"`, `"source"`, `"authors"`, `"affiliation"`, `"country"` | the first four the data has |
+| `whole` | Whether a term is matched as a whole word | `TRUE` |
+
+The message of each search counts the papers kept, and how many of them hold each term.
+
+### Terms, all and exclude
+
+A paper is kept when it holds any of the `terms`.
+
+```{r search-terms, message = TRUE}
+unplugged <- data_search(ct, terms = "unplugged")
+blocks <- data_search(ct, terms = c("scratch", "block-based"))
 ```
 
-A country was found for 35,611 of 35,865 authorships, in 9,707 of 9,766 papers. The country of the
-corresponding author is stated in the correspondence address of 5,609 papers. In 4,097 papers that
-address is missing and the country of the first address is taken instead (`infer = TRUE`, the
-default), so that the corresponding country is inferred for 42% of the corpus. Sixty papers have no
-corresponding country, and 67 of 20,971 addresses do not end in the name of a country.
+`unplugged`, computing taught without computers, is in 49 of the 760 papers (6.4%). Scratch or
+block-based programming is in 106 papers (13.9%): 63 hold the first term and 51 the second, so some
+hold both.
 
-## Author name disambiguation
+`all` keeps the papers that hold every one of its terms, and `exclude` leaves out the papers that hold
+any of its terms.
 
-Author names are first merged when they differ only in capitals, spacing or accents. The pairs of
-names that may still be one person, found by initials, hyphens, punctuation, word order, spelling, a
-shared Scopus author identifier and the edit similarity, are listed for decision with the number of
-co-authors the two names share. The edit similarity of two names $a$ and $b$ is
+```{r search-all, message = TRUE}
+development <- data_search(ct, all = c("teacher*", "professional development"))
+in_service <- data_search(ct, terms = "teacher*", exclude = c("pre-service", "preservice"))
+```
 
-$$
-s(a, b) = 1 - \frac{d(a, b)}{\max(|a|, |b|)},
-$$
+127 papers (16.7%) speak of teachers and of professional development. Of the papers that speak of
+teachers, 41 are about pre-service teachers and are left out, which leaves 256 (33.7%).
 
-where $d(a, b)$ is the number of insertions, deletions and substitutions of single characters that
-turn one name into the other, and $|a|$ is the number of characters of $a$.
+`fields` limits the search to some fields, or extends it to the source, the authors, the affiliations
+or the countries.
+
+```{r search-fields, message = TRUE}
+unplugged_titles <- data_search(ct, terms = "unplugged", fields = "title")
+finland <- data_search(ct, terms = "Finland", fields = "country")
+```
+
+`unplugged` is in the title of 18 papers, against 49 in title, abstract or keywords. 28 papers have an
+author in Finland.
+
+### A query written as in Scopus
+
+`query` takes the advanced search of Scopus, so that a search string can be pasted from a study and run
+on the data. The field codes are `TITLE-ABS-KEY()`, `TITLE-ABS()`, `TITLE()`, `ABS()`, `KEY()`,
+`AUTHKEY()`, `INDEXTERMS()`, `AUTH()`, `SRCTITLE()`, `AFFIL()`, `AFFILCOUNTRY()`, `DOCTYPE()`,
+`LANGUAGE()`, `REF()`, `DOI()` and `ALL()`. `OR` is read first, then `AND`, then `AND NOT`, and
+brackets group. `PUBYEAR >`, `<`, `=`, `AFT` and `BEF` limit the years.
+
+```{r query-or, message = TRUE}
+blocks_query <- data_search(ct, query = 'TITLE-ABS-KEY(scratch OR "block-based")')
+```
+
+The query keeps 106 papers, as many as the two `terms` above.
+
+```{r query-and-not, message = TRUE}
+assessed <- data_search(ct, query = 'TITLE-ABS-KEY(assess* AND (primary OR elementary)) AND NOT TITLE(teacher*)')
+```
+
+54 papers (7.1%) are about assessment in primary or elementary school, without teachers in the title.
+
+```{r query-pubyear, message = TRUE}
+unplugged_recent <- data_search(ct, query = "TITLE-ABS-KEY(unplugged) AND PUBYEAR > 2019")
+```
+
+32 of the 49 papers on unplugged activities were published after 2019.
+
+```{r query-proximity, message = TRUE}
+gender_within <- data_search(ct, query = "ABS(gender W/3 difference*)")
+gender_before <- data_search(ct, query = "ABS(gender PRE/3 difference*)")
+```
+
+`gender` within three words of `difference` or `differences`, in either order, is in the abstracts of
+8 papers; with `gender` first, of 5.
+
+```{r query-source, message = TRUE}
+toce_recent <- data_search(ct, query = 'SRCTITLE("Transactions on Computing Education") AND PUBYEAR AFT 2020')
+finland_teachers <- data_search(ct, query = "AFFILCOUNTRY(Finland) AND TITLE-ABS-KEY(teacher*)")
+```
+
+ACM Transactions on Computing Education published 29 of the papers after 2020, and 7 papers with an
+author in Finland speak of teachers. A search that keeps no paper is an error of class
+`scientometrics_bad_input`, as is a field code that is not read.
+
+## Author names
+
+`author_clean()` rewrites the author names of every paper so that one person is written one way, and
+keeps the names as they were in `authors_original`. By default a name is one whatever its capitals,
+its spacing and its accents. Author identifiers are used whenever the data has them and `include` is
+left at its default: the names written under one identifier take the name most of its papers use. The
+identifiers are the author IDs of a Scopus CSV export, the ORCIDs of a Web of Science export, and the
+author IDs of OpenAlex. Scopus reports a precision of 98.1% for its author IDs (Baas et al., 2020).
+
+| Argument | What it says | Default |
+|---|---|---|
+| `include` | The kinds of difference merged without asking: `"punctuation"`, `"hyphens"`, `"accents"`, `"initials"`, `"ids"`, or `"conservative"` (capitals and spacing only) or `"all"` | `"accents"`, and `"ids"` when the data has identifiers |
+| `decisions` | The path of a new `.csv` or `.xlsx` sheet to which the pairs left to decide are written | none |
+| `find` | The finders that look for pairs for the sheet: `"spelling"`, `"word_order"`, `"fingerprint"`, `"edit"`, `"all"` or `"none"` | `"all"` |
+| `threshold` | How alike two names must be for `"spelling"` and `"edit"` | 0.7 and 0.9 |
+| `min_papers` | Only names in at least this many papers go to the sheet | 1 |
+| `ids` | Scopus exports with `EID` and `Author(s) ID`, for data without `author_ids` | none |
+| `column` | The column of author names | `"authors"` |
+| `sep` | The separator of the names of a paper | `";"` |
 
 ```{r authors, message = TRUE}
+named <- author_clean(ct)
+```
+
+The identifiers were used, and changed nothing: no OpenAlex author ID is written in more than one
+way, because OpenAlex writes the name of its author record, not the name printed on the paper. For
+the same reason capitals, spacing and accents leave the 1,756 written forms as 1,756 names. In a Scopus
+export the same step joins the spellings of one author ID. What OpenAlex cannot repair is one person
+split over two records, or two people joined in one, and these are found by the name.
+
+`include` names the further kinds of difference that are merged without asking. `"conservative"`
+merges capitals and spacing only, and `"all"` every kind.
+
+```{r authors-include, message = TRUE}
+named_all <- author_clean(ct, include = "all")
+```
+
+Every kind together joins two of the 1,756 written forms into one name, in 1 paper. The other pairs
+that may be one person are written to a decisions sheet, with the evidence for each.
+
+```{r authors-sheet, message = TRUE}
 author_sheet <- tempfile(fileext = ".csv")
-la <- author_clean(la, decisions = author_sheet)
+named <- author_clean(ct, decisions = author_sheet)
 author_pairs <- read.csv(author_sheet)
-head(author_pairs, 8)
+author_pairs
 ```
 
-Capitals, spacing and accents turn 19,233 written forms into 19,157 names and change 92 papers. A
-further 1,782 pairs of names may be one person. Shared co-authors are the strongest evidence for a
-pair: `Miguel Angel Conde` (18 papers) and `Miguel A. Conde` (31 papers) share one author identifier
-and 18 co-authors. A pair can be found by several kinds of difference, so the counts by kind add up to
-more than 1,782.
+The sheet holds 4 pairs. The first is a name OpenAlex wrote with a leading hyphen. Shared co-authors
+are the strongest evidence: `KyuHan Koh` (1 paper) and
+`Kyu Han Koh` (9 papers) differ by a space and share a co-author. `Wendy Smith` and `Andy Smith` are
+0.82 alike and share no co-author, which is why a similar spelling is proposed, never merged. The
+answers are given in `merge`; `data_replace()` applies the rows answered `yes`, or a table of names
+written by hand.
 
-A Scopus CSV export holds the author identifier of every name, which offers a second criterion: the
-names written under one identifier are one person.
-
-```{r authors-ids, message = TRUE}
-la_ids <- author_clean(la, include = c("accents", "ids"))
+```{r authors-replace, message = TRUE}
+decided <- data.frame(from = "KyuHan Koh", to = "Kyu Han Koh")
+renamed <- data_replace(ct, column = "authors", replace = decided)
 ```
 
-In this corpus 922 author identifiers are written in more than one way, and merging them rewrites
-1,616 author entries in 1,202 papers. The corpus then holds 18,054 authors, against 19,157 when names
-are merged by their spelling alone: the number of authors depends on the criterion by 1,103, or 5.8%.
-The identifiers of Scopus can themselves split one person or join two. The preparation continues with
-the spelling criterion.
+## Keywords
 
-## Standardisation of keywords
+`keyword_clean()` merges keywords that differ only in capitals and spacing and writes them in
+capitals. Plurals, hyphens, punctuation, accents and brackets are merged when named in `include`, and
+`remove` takes out keywords that say nothing, such as the search term of the study.
 
-Keywords are first merged when they differ only in capitals and spacing, and are written in capitals.
-The pairs that may still be one keyword, found by hyphens, plurals, punctuation, acronyms, word stems,
-word order and spelling, are listed for decision when both keywords occur in at least five papers.
+| Argument | What it says | Default |
+|---|---|---|
+| `include` | The kinds merged without asking: `"punctuation"`, `"hyphens"`, `"accents"`, `"plurals"`, `"brackets"` or `"all"` | `"conservative"` (capitals and spacing) |
+| `decisions` | The path of a new sheet for the pairs left to decide | none |
+| `find` | The finders for the sheet: `"spelling"`, `"word_order"`, `"fingerprint"`, `"stem"`, `"acronym"`, `"edit"`, `"all"` or `"none"` | `"all"` |
+| `threshold` | How alike two keywords must be for `"spelling"` and `"edit"` | 0.7 and 0.9 |
+| `min_papers` | Only keywords in at least this many papers go to the sheet | 5 |
+| `columns` | The keyword columns, cleaned together | `"keywords"` |
+| `replace` | A table of replacements applied first | none |
+| `remove` | Keywords taken out after the cleaning | none |
 
 ```{r keywords, message = TRUE}
 keyword_sheet <- tempfile(fileext = ".csv")
-la <- keyword_clean(la, decisions = keyword_sheet)
+keyworded <- keyword_clean(ct, decisions = keyword_sheet)
 keyword_pairs <- read.csv(keyword_sheet)
-head(keyword_pairs, 8)
+keyword_pairs
 ```
 
-Capitals and spacing turn 17,616 written forms of the author keywords into 14,250 keywords and change
-8,860 papers. A further 270 pairs may be one keyword. The first pairs differ only by a hyphen, such as
-`GAME BASED LEARNING` (10 papers) and `GAME-BASED LEARNING` (95 papers). Plurals, hyphens and
-punctuation carry no meaning in a keyword and can be merged as a rule. The keyword `learning
-analytics` describes the search that retrieved the corpus, not the content of a paper, and is removed.
+The keywords of OpenAlex are already one spelling each: the 2,286 written forms stay 2,286 keywords,
+and every paper counts as changed only because the keywords are now in capitals. Of the keywords in
+at least five papers, 9 pairs are alike in spelling, and the sheet shows why none is merged without an
+answer: `IN-SERVICE TEACHERS` and `PRE-SERVICE TEACHERS` are 0.85 alike and are two groups of
+teachers, and `SCRATCHJR` is a language of its own beside `SCRATCH`.
 
 ```{r keywords-include, message = TRUE}
-la_topics <- keyword_clean(la, include = c("plurals", "hyphens", "punctuation"),
-                            remove = "learning analytics")
+keyworded <- keyword_clean(ct, include = c("plurals", "hyphens", "punctuation"),
+                           remove = "computational thinking")
 ```
 
-Merging plurals, hyphens and punctuation reduces the 14,250 keywords to 13,131 (7.9% fewer) and
-changes 2,440 papers. The keyword `learning analytics` is removed from 5,868 papers, and one paper is
+Plurals, hyphens and punctuation join one more pair. `computational thinking` describes the search
+that retrieved the corpus, not the content of a paper: it is removed from 731 papers, and one paper is
 left without a keyword.
 
-## Identification of institutions from addresses
+## Cited references
 
-An address names a department, an institution, a city and a country. The institution of an address is
-taken to be its first part that names a university, then a college, academy or hospital, then an
-institute or another organisation; a part that names only a unit, a title or a place gives no
-institution. Names that differ only in capitals and spacing are one institution, and so are names that
-differ only by a leading "The" when both are written from one country.
+`reference_clean()` merges references that differ only in capitals and spacing. Three further kinds of
+evidence identify one work: the same DOI; the same first author, year and first 40 characters after
+the authors (`"title"`); and the same first author, year and first page with texts at least 0.7 alike
+(`"page"`).
 
-```{r institutions, message = TRUE}
-la <- institution_clean(la)
-```
+| Argument | What it says | Default |
+|---|---|---|
+| `include` | The kinds of evidence merged without asking: `"doi"`, `"title"`, `"page"` or `"all"` | `"conservative"` (capitals and spacing) |
+| `decisions` | The path of a new sheet for the pairs left to decide | none |
+| `find` | `"all"` or `"edit"` looks for similar references for the sheet; `"none"` does not | `"all"` |
+| `threshold` | How alike two references must be for `"edit"` | 0.75 |
+| `min_papers` | Only references cited by at least this many papers go to the sheet | 1 |
+| `sep` | The separator of the references of a paper | `";"` |
+| `block_limit` | The largest group of spellings by one first author and year that is compared | 500 |
 
-The corpus holds 6,016 institutions, identified in 9,640 of 9,766 papers. Eighty-two names were merged
-with the same name without a leading "The", and 475 addresses named no institution. The addresses left
-out show where the rules fail.
-
-```{r institutions-list}
-addresses <- institution_list(la)
-dropped <- subset(addresses, !kept)
-head(dropped, 6)
-```
-
-In `Department of Computer Science, KU Leuven, Leuven, Belgium` (7 papers) the university is written
-as `KU Leuven`, which none of the rules recognises, so the department is read and left out. An
-institution written in this way is missing from every count of institutions. With `openalex = TRUE`
-the institutions of each paper with a DOI are taken from OpenAlex (Priem et al., 2022), an online step
-that is not run here.
-
-## Standardisation of cited references
-
-Cited references are first merged when they differ only in capitals and spacing. Three further kinds of
-evidence identify one work: the same DOI; the same first author, year and first 40 characters after the
-authors (`"title"`); and the same first author, year and first page with texts at least 0.7 alike
-(`"page"`). The pairs that this evidence finds can instead be listed for decision, here for the
-references cited by at least 20 papers.
-
-```{r references, cache = TRUE, message = TRUE}
+```{r references, message = TRUE}
 reference_sheet <- tempfile(fileext = ".csv")
-la_references <- reference_clean(la, decisions = reference_sheet, min_papers = 20)
+referenced <- reference_clean(ct, decisions = reference_sheet, min_papers = 5)
 reference_pairs <- read.csv(reference_sheet)
-head(reference_pairs, 4)
+reference_pairs
 ```
 
-Capitals and spacing merge 15,990 spellings, so that 283,957 spellings become 267,967 cited works.
-Among the references cited by at least 20 papers, 68 pairs may still be one work. Three of the first
-four are spellings of one article by Ferguson (2012), written with the issue as "5", "5-6" or not at
-all, and with or without its pages; the second differs only in an apostrophe. The spelling cited by
-262 papers is proposed for all three.
+The references written by `reference_resolve()` come from one record per cited work, so capitals and
+spacing merge none of the 10,090 spellings. Among the references cited by at least five papers, 4
+pairs may be one work. The first two are two papers of one author and year with different DOIs and
+pages, and are two works; the third, by Sorva (2013), has the same first page under two DOIs.
 
-```{r references-include, cache = TRUE, message = TRUE}
-la_references <- reference_clean(la, include = c("doi", "title", "page"))
+```{r references-include, message = TRUE}
+referenced <- reference_clean(ct, include = c("doi", "title", "page"))
 ```
 
-With the three kinds of evidence, the 283,957 spellings become 178,206 works: 100,500 pairs of
-spellings are joined by title and 437,001 by page, and none by DOI. One work cited in many spellings
-gives many pairs. One group of references by one first author and year was too large to compare (more
-than 500 spellings). The number of distinct cited works falls by a third between the two procedures,
-and every count of cited works, ranking of cited references and co-citation network depends on which
-of them is used.
+With the three kinds of evidence, the 10,090 spellings become 10,070 works: 18 pairs are joined by
+title and 9 by page, none by DOI.
 
-## Conservative cleaning as a single procedure
+## Institutions and countries
 
-The steps that need no judgement can be run as one procedure: duplicate records, countries, author
-names, keywords and institutions, each at its conservative default. In this procedure duplicates are
-removed by the repeated Scopus identifier, the DOI and the abstract, never by a title and a year alone.
-The years are excluded first.
+`institution_clean()` reads the institution of each author from the text of the address, and
+`country_extract()` reads the country from its last part. They are for the exports that give
+addresses only, such as Scopus and Web of Science. OpenAlex states the institution and the country of
+each author itself, and `computational_thinking` holds them in `institutions` and `country`; read from
+the address text, they would be replaced by one entry per address. The institutions and the countries
+are the subjects of chapters of their own.
+
+```{r institutions-calls, eval = FALSE}
+placed <- institution_clean(papers)          # institutions from the addresses
+addresses <- institution_list(papers)        # each address and the institution read from it
+located <- country_extract(papers)           # countries from the addresses
+```
+
+## Every conservative step in one call
+
+`data_clean()` runs the steps that need no judgement as one procedure, each at its default: duplicate
+records (by the record ID of the database, the DOI and the abstract, never by a title and a year
+alone), countries, author names, keywords and institutions; the cited references when asked. Each
+step can be switched off, and `output = "report"` returns what each step did. For OpenAlex data the
+countries and the institutions are switched off, for the reason given above.
+
+| Argument | What it says | Default |
+|---|---|---|
+| `duplicates`, `countries`, `authors`, `keywords`, `institutions` | Run the step | `TRUE` |
+| `references` | Run the cleaning of the cited references, slow on a large corpus | `FALSE` |
+| `output` | `"data"`, the cleaned bibliography, or `"report"`, the table of what each step did | `"data"` |
 
 ```{r clean-data, message = TRUE}
-la_years <- data_filter(la_raw, exclude = 2026:2027)
-la_clean <- data_clean(la_years)
+report <- data_clean(ct, countries = FALSE, institutions = FALSE, output = "report")
+report
 ```
 
-The procedure starts from 9,776 papers of 2010 to 2025. Its rules for duplicates remove 44 records
-and leave 9,732 papers, 34 fewer than the step-by-step preparation, whose default rules removed 12. A
-country is found in 9,673 papers and an institution in 9,606; an author name is rewritten in 92 papers
-and a keyword in 8,837.
+No record of the venue data is a duplicate, no author name is rewritten, and the keywords of all 760
+papers are rewritten in capitals. With `output = "data"` the same call returns the cleaned
+bibliography.
 
-## Integration of several exports
-
-A study that searches several databases, or exports one search in parts, stacks the exports into one
-corpus and then removes the records that repeat across them. Each record keeps the name of the export it
-came from.
-
-```{r stack-read, cache = TRUE, message = TRUE}
-la_bibtex <- data_read(bibtex_file)
+```{r clean-data-data, message = TRUE}
+ct_clean <- data_clean(ct, countries = FALSE, institutions = FALSE)
 ```
 
-```{r stack, message = TRUE}
-both <- data_merge(csv = la_raw, bibtex = la_bibtex)
+## Other shapes of a bibliography
+
+Every verb of the package reads a tidy bibliography: one row per paper, plain column names and an
+`id`. `data_tidy()` makes one from a bibliometrix data frame, `data_bibliometrix()` is the way back
+for bibliometrix and biblioshiny, and `data_bibnets()` takes the result of a reader of bibnets.
+`data_long()` splits a field of several values into one row per paper and value, so that the field can
+be counted or edited, and `data_wide()` joins it back.
+
+```{r long}
+authorships <- data_long(ct, field = "authors")
+head(authorships, n = 8)
 ```
 
-The BibTeX export holds 12,569 records from 2004 to 2027 and no cited references, no author
-identifiers and no record of which author is at which address. The stacked corpus holds 24,775 records.
-Of each group of duplicates, the record of the CSV export is kept, because it holds the references.
-
-```{r stack-dedup, message = TRUE}
-joined <- data_deduplicate(both, prefer = "csv")
-joined_rules <- get_results(joined, "rules")
-joined_rules
+```{r shapes-calls, eval = FALSE}
+tagged <- data_bibliometrix(ct)                              # bibliometrix tags (AU, DE, PY, ...)
+tidied <- data_tidy(tagged)                                  # and back to plain names
+rejoined <- data_wide(ct, long = authorships, field = "authors")  # a long table joined back
 ```
 
-The two rules remove 12,213 records (49.3%): 10,569 by DOI and 1,644 by title and year. The 12,562
-records that remain are more than the 12,206 of the CSV export, so the BibTeX export holds records that
-the CSV export does not. Forty-seven pairs are left unsettled.
+## Every call of the chapter
+
+```{r reference, eval = FALSE}
+# Read
+formats <- data_formats()                                         # the formats read
+works <- data_read(works_file, format = "openalex_json")          # one export; format = "auto" detects it
+resolved <- reference_resolve(works)                              # OpenAlex references as text (online)
+
+# Check
+complete <- data_completeness(ct)                                 # the share of papers missing each field
+get_results(complete, table = "completeness")                     # every field
+get_results(complete, table = "key_fields")                       # the fields the analyses need
+plot(complete)                                                    # its figure
+
+# Several exports and duplicates
+both <- data_merge(venues = ct, export = works)                   # stack exports under names
+pairs <- data_duplicates(both)                                    # candidate pairs
+checked <- data_deduplicate(both)                                 # removed by the default rules
+checked <- data_deduplicate(both, prefer = "venues")              # keep the record of one source
+checked <- data_deduplicate(both, rules = c("id", "doi", "abstract"))    # other rules
+get_results(checked, table = "rules")                             # records removed by each rule
+get_results(checked, table = "removed")                           # the records removed
+get_results(checked, table = "review")                            # pairs left for review
+get_results(checked, table = "papers")                            # the papers kept
+plot(checked)                                                     # records removed by rule and source
+corpus <- data_deduplicate(both, prefer = "venues", output = "data")   # the bibliography without duplicates
+
+# Years and search
+ct_years <- data_filter(ct, include = 2010:2025)                  # keep years; exclude = leaves out
+found <- data_search(ct, terms = "unplugged")                     # any of the terms
+found <- data_search(ct, all = c("teacher*", "professional development"))   # every term
+found <- data_search(ct, terms = "teacher*", exclude = "pre-service")       # leave some out
+found <- data_search(ct, terms = "unplugged", fields = "title")             # in some fields
+found <- data_search(ct, query = "TITLE-ABS-KEY(unplugged) AND PUBYEAR > 2019")   # as in Scopus
+
+# Clean
+named <- author_clean(ct)                                         # capitals, spacing, accents, identifiers
+named <- author_clean(ct, include = "all", decisions = "authors.csv")       # more kinds, and a sheet
+keyworded <- keyword_clean(ct, include = "plurals", remove = "computational thinking")
+referenced <- reference_clean(ct, include = "all", decisions = "references.csv")
+placed <- institution_clean(papers)                               # for exports that give addresses only
+located <- country_extract(papers)                                # for exports that give addresses only
+renamed <- data_replace(ct, column = "authors", replace = "authors.csv")    # apply a sheet's answers
+ct_clean <- data_clean(ct, countries = FALSE, institutions = FALSE)          # every conservative step
+report <- data_clean(ct, countries = FALSE, institutions = FALSE, output = "report")
+
+# Other shapes
+tagged <- data_bibliometrix(ct)                                   # to bibliometrix
+tidied <- data_tidy(tagged)                                       # from bibliometrix
+authorships <- data_long(ct, field = "authors")                   # one row per paper and author
+rejoined <- data_wide(ct, long = authorships, field = "authors")  # and back
+```
 
 ## References
 
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for comprehensive science mapping analysis.
-*Journal of Informetrics, 11*(4), 959–975. <https://doi.org/10.1016/j.joi.2017.08.007>
+Baas, J., Schotten, M., Plume, A., Côté, G., & Karimi, R. (2020). Scopus as a curated, high-quality
+bibliometric data source for academic research in quantitative science studies. *Quantitative Science
+Studies, 1*(1), 377--386. <https://doi.org/10.1162/qss_a_00019>
 
 Fegley, B. D., & Torvik, V. I. (2013). Has large-scale named-entity network analysis been resting on a
 flawed assumption? *PLoS ONE, 8*(7), e70299. <https://doi.org/10.1371/journal.pone.0070299>
 
 Isenberg, P., Isenberg, T., Sedlmair, M., Chen, J., & Möller, T. (2017). Visualization as seen through
 its research paper keywords. *IEEE Transactions on Visualization and Computer Graphics, 23*(1),
-771–780. <https://doi.org/10.1109/TVCG.2016.2598827>
+771--780. <https://doi.org/10.1109/TVCG.2016.2598827>
 
 Kim, J., & Diesner, J. (2016). Distortive effects of initial-based name disambiguation on measurements
 of large-scale coauthorship networks. *Journal of the Association for Information Science and
-Technology, 67*(6), 1446–1461. <https://doi.org/10.1002/asi.23489>
+Technology, 67*(6), 1446--1461. <https://doi.org/10.1002/asi.23489>
+
+López-Pernas, S., Saqr, M., & Apiola, M. (2023). Scientometrics: A concise introduction and a detailed
+methodology for mapping the scientific field of computing education research. In M. Apiola, S.
+López-Pernas, & M. Saqr (Eds.), *Past, present and future of computing education research: A global perspective* (pp. 79--99). Springer.
+<https://doi.org/10.1007/978-3-031-25336-2_5>
 
 Milojević, S. (2013). Accuracy of simple, initials-based methods for author name disambiguation.
-*Journal of Informetrics, 7*(4), 767–773. <https://doi.org/10.1016/j.joi.2013.06.006>
+*Journal of Informetrics, 7*(4), 767--773. <https://doi.org/10.1016/j.joi.2013.06.006>
 
 Olensky, M., Schmidt, M., & van Eck, N. J. (2016). Evaluation of the citation matching algorithms of
 CWTS and iFQ in comparison to the Web of Science. *Journal of the Association for Information Science
-and Technology, 67*(10), 2550–2564. <https://doi.org/10.1002/asi.23590>
+and Technology, 67*(10), 2550--2564. <https://doi.org/10.1002/asi.23590>
 
 Priem, J., Piwowar, H., & Orr, R. (2022). *OpenAlex: A fully-open index of scholarly works, authors,
 venues, institutions, and concepts* (arXiv:2205.01833). arXiv.
 <https://doi.org/10.48550/arXiv.2205.01833>
 
+Saqr, M., Ng, K., Oyelere, S. S., & Tedre, M. (2021). People, ideas, milestones: A scientometric study
+of computational thinking. *ACM Transactions on Computing Education, 21*(3), 1--17.
+<https://doi.org/10.1145/3445984>
+
 Strotmann, A., & Zhao, D. (2012). Author name disambiguation: What difference does it make in
 author-based citation analysis? *Journal of the American Society for Information Science and
-Technology, 63*(9), 1820–1833. <https://doi.org/10.1002/asi.22695>
+Technology, 63*(9), 1820--1833. <https://doi.org/10.1002/asi.22695>
 
 Thor, A., Marx, W., Leydesdorff, L., & Bornmann, L. (2016). Introducing CitedReferencesExplorer
 (CRExplorer): A program for reference publication year spectroscopy with cited references
-standardization. *Journal of Informetrics, 10*(2), 503–515. <https://doi.org/10.1016/j.joi.2016.02.005>
+standardization. *Journal of Informetrics, 10*(2), 503--515. <https://doi.org/10.1016/j.joi.2016.02.005>
 
 van Eck, N. J., & Waltman, L. (2019). *Accuracy of citation data in Web of Science and Scopus*
 (arXiv:1906.07011). arXiv. <https://doi.org/10.48550/arXiv.1906.07011>

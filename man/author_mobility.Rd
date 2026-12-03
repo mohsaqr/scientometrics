@@ -11,6 +11,7 @@ author_mobility(
   min_papers = 2,
   span = NULL,
   sep = ";",
+  by_name = TRUE,
   plot = FALSE
 )
 }
@@ -23,8 +24,15 @@ that \code{\link[=country_extract]{country_extract()}} adds (or \code{AU_CO}).}
 \code{"institution"}, which needs a column \code{institutions} with one entry per
 author.}
 
-\item{n}{The number of mobile authors in the main table, those with most
-papers first: a whole number, \code{Inf} or \code{"all"}. Default 20.}
+\item{n}{The mobile authors shown, those with most papers first: a whole
+number, or \code{Inf} or \code{"all"} for every one. Default 20. It is the same
+authors everywhere: the table \code{authors} lists them, and both figures
+(the flows, and the map) draw the moves of those authors and of no
+other, so \code{n = 1} is one author and that author's one move. A figure
+that does not draw every mobile author says so in its caption: a
+traveller with no one origin is in no flow, and a country the map does
+not hold has no arrow. The tables \code{types}, \code{flows} and \code{places} always
+count every author read.}
 
 \item{min_papers}{The fewest papers with a place and a year an author
 needs to be read: a whole number of 2 or more, since one paper shows no
@@ -34,9 +42,15 @@ move. Default 2.}
 
 \item{sep}{The separator between the authors of a paper. Default \code{";"}.}
 
+\item{by_name}{Whether an author with no identifier is followed by the
+written name: \code{TRUE} (the default) or \code{FALSE}, which leaves those
+authorships out and counts them in the message. With \code{FALSE}, data
+that has no identifiers at all has no author to follow and is refused.}
+
 \item{plot}{Whether to draw as well: \code{FALSE} (the default) or \code{TRUE}, the
-flows with most authors, migrants and travellers apart. \code{plot(x, type = "map")} and \code{\link[=figure_map]{figure_map()}} draw the flows as arrows on a map of the
-world, each country shaded by its migrants in less its migrants out.}
+flows of the authors shown, migrants and travellers apart. \code{plot(x, type = "map")} and \code{\link[=figure_map]{figure_map()}} draw those flows as arrows on a map of the
+world, each country shaded by its migrants in less its migrants out
+among the authors shown.}
 }
 \value{
 A \code{scientometrics_result}. Its main table \code{authors} has one row
@@ -45,8 +59,10 @@ per mobile author, most papers first: \code{rank}, \code{name}, \code{type}
 \code{origin} (the places of the first year), \code{destination} (the first new
 place), \code{destinations} (every new place, in the order of the first
 paper from each), \code{first_year}, \code{move_year} (the year of the first
-paper from a new place), \code{last_year}, \code{papers}, \code{places} and \code{returned}
-(of a migrant). Further tables, taken with \code{\link[=get_results]{get_results()}}:
+paper from a new place), \code{last_year}, \code{papers}, \code{places}, \code{returned}
+(of a migrant) and \code{followed_by} (\code{"identifier"} or \code{"name"}: how the
+author was followed from paper to paper). Further tables, taken with
+\code{\link[=get_results]{get_results()}}:
 \itemize{
 \item \code{types}: the authors of each type and their percent of the authors read;
 \item \code{flows}: one row per pair \code{from} and \code{to}, with \code{migrants},
@@ -58,10 +74,15 @@ traveller has no origin and is in no flow;
 emigrants).
 }
 
-Messages say how the authors were told apart and count the papers left
-out. Raises \code{scientometrics_bad_input} when \code{data} has no place of each
-author for the \code{level}, no author has \code{min_papers} papers, or an
-argument is outside the values above.
+A message counts the authors followed by their identifiers and those
+followed by name only, the authorships left out by \code{by_name = FALSE},
+and the papers left out because their authors and places do not line
+up. An empty entry at the end of a list (\code{"A1;"} beside two authors) is
+an author whose identifier or place is not known, and such a paper is
+read. Raises \code{scientometrics_bad_input} when \code{data} has no place of each
+author for the \code{level}, no author has \code{min_papers} papers, no author
+has an identifier and \code{by_name = FALSE}, or an argument is outside the
+values above.
 }
 \description{
 \code{author_mobility()} reads the affiliation of every author on every paper
@@ -84,11 +105,16 @@ that no one place is the origin;
 
 Only what the papers show is seen: a move that leaves no paper before or
 after it is not found, and the year of a move is the year of the first
-paper from the new place. Authors are told apart by their identifiers
-when the data lines one up with each author (a Scopus or OpenAlex export),
-and by their written names otherwise; names split one author written two
-ways and join two authors written alike, so clean them first with
-\code{\link[=author_clean]{author_clean()}} and read the result with that in mind.
+paper from the new place.
+
+An author is followed from paper to paper by the identifier the data gives
+(the column \code{author_ids} of a Scopus or OpenAlex export, one entry per
+author), and an author with no identifier is followed by the written name.
+A name is a weaker thread: it splits one author written two ways and joins
+two people written alike, who then look like one author who moved. The
+message counts the authors followed each way, the column \code{followed_by}
+says which for every author listed, and \code{by_name = FALSE} leaves out the
+authors with no identifier. Clean the names first with \code{\link[=author_clean]{author_clean()}}.
 }
 \examples{
 papers <- data.frame(

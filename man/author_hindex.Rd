@@ -40,7 +40,9 @@ one paper share a cell, separated by \code{sep}.}
 
 \item{n}{How many entries to return, most papers first: a whole number of 1
 or more, or \code{Inf} or \code{"all"} for every one. Default 20. What is asked for is
-what the result holds, what printing shows and what the figures draw.}
+what the result holds, what printing shows and what the figures draw. For
+\code{field_descriptives()}, which describes the corpus and ranks nothing, \code{n}
+is how many rows of a table are shown.}
 
 \item{sep}{The separator between the values of one cell. Default \code{";"}.}
 

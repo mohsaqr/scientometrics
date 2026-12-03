@@ -91,7 +91,9 @@ test_that("authorship_trends() gives one row per indicator, per indicator and ye
   expect_equal(cohorts$authors, as.numeric(table(factor(first_years, levels = 2008:2021))))
   shown <- utils::capture.output(print(found))
   expect_match(shown[1L], "^Author status, 2008 to 2021: 26 indicators over 14 years")
-  expect_true(any(grepl("x$authors, x$cohorts", shown, fixed = TRUE)))
+  # The further tables are named as calls of get_results(), never as `x$name`.
+  expect_true(any(grepl("get_results(x, \"authors\"), get_results(x, \"cohorts\")", shown, fixed = TRUE)))
+  expect_false(any(grepl("x$", shown, fixed = TRUE)))
   expect_s3_class(plot(found, measure = "Flows"), "ggplot")
   expect_identical(names(plot(found, combined = FALSE)), unique(status$section))
   asked <- quiet(authorship_trends(status_papers(), detailed = TRUE, n = 6, adjust = "BH"))

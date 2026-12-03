@@ -87,3 +87,26 @@ test_that("a table of get_results() is shown as a table in a document, and is a 
   written <- .kn_written(data.frame(p = c(5.97e-10, 3, 0.25, 12206)))
   expect_identical(written$p, c("5.97e-10", "3", "0.25", "12,206"))
 })
+
+test_that("the chunk options rows and chars are read, and a year or a seed is never written with a separator", {
+  # The help said `options` was not used; `rows` and `chars` are (review of 0.2.5).
+  long <- .bb_as_table(data.frame(year = 1901:2000, text = strrep("a", 100), stringsAsFactors = FALSE))
+  cells <- \(shown) lengths(regmatches(shown, gregexpr("<tr>\\s*<td", shown)))
+  expect_identical(cells(knitr::knit_print(long)), 20L)
+  expect_identical(cells(knitr::knit_print(long, options = list(rows = 3))), 3L)
+  expect_identical(cells(knitr::knit_print(long, options = list(rows = "all"))), 100L)
+  # `n` of the call comes before the option of the chunk.
+  expect_identical(cells(knitr::knit_print(long, options = list(rows = 3), n = 5)), 5L)
+  expect_match(knitr::knit_print(long, options = list(chars = 10)), "> aaaaaaa... <", fixed = TRUE)
+  expect_false(grepl("> aaaaaaa... <", knitr::knit_print(long), fixed = TRUE))
+  # A result reads `rows` as its table does.
+  series <- field_production(data.frame(PY = rep(1901:2000, each = 2)))
+  expect_identical(cells(knitr::knit_print(series)), 20L)
+  expect_identical(cells(knitr::knit_print(series, options = list(rows = "all"))), 100L)
+  expect_error(knitr::knit_print(series, options = list(rows = -1)), class = "scientometrics_bad_input")
+  # A seed and a year are numbers that name something; a count beside them keeps its separator.
+  by_column <- .kn_written(data.frame(seed = 2026, start_year = 2026, papers = 2026, papers_per_year = 2026))
+  expect_identical(unlist(by_column, use.names = FALSE), c("2026", "2026", "2,026", "2,026"))
+  by_measure <- .kn_written(data.frame(measure = c("seed", "First year", "papers"), value = c(2026, 2026, 2026)))
+  expect_identical(by_measure$value[match(c("seed", "First year", "papers"), by_measure$measure)], c("2026", "2026", "2,026"))
+})

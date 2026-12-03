@@ -24,6 +24,7 @@ keyword_concentration(
   remove = NULL,
   ...,
   plus = FALSE,
+  n = 20,
   plot = FALSE
 )
 
@@ -40,6 +41,7 @@ author_concentration(
   every = NULL,
   remove = NULL,
   ...,
+  n = 20,
   plot = FALSE
 )
 
@@ -56,6 +58,7 @@ source_concentration(
   every = NULL,
   remove = NULL,
   ...,
+  n = 20,
   plot = FALSE
 )
 
@@ -72,6 +75,7 @@ country_concentration(
   every = NULL,
   remove = NULL,
   ...,
+  n = 20,
   plot = FALSE
 )
 
@@ -88,6 +92,7 @@ institution_concentration(
   every = NULL,
   remove = NULL,
   ...,
+  n = 20,
   plot = FALSE
 )
 
@@ -104,6 +109,7 @@ type_concentration(
   every = NULL,
   remove = NULL,
   ...,
+  n = 20,
   plot = FALSE
 )
 }
@@ -163,6 +169,13 @@ argument is refused.}
 \item{plus}{For keywords only: \code{TRUE} counts the Keywords Plus of the database in place of the
 authors' keywords. Default \code{FALSE}.}
 
+\item{n}{How many rows of each table are shown when the result is printed or
+shown in a document: a whole number of 1 or more, or \code{Inf} or \code{"all"} for
+every row. Default 20. The analysis returns no ranking of entries, so \code{n}
+changes nothing in what is computed or returned: a table of at most 50 rows
+(or \code{n}, when that is more) is shown whole, a longer one to its first 20
+rows (or \code{n}).}
+
 \item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
 }
@@ -173,8 +186,10 @@ per measure: \code{measure} (\code{entries}, \code{papers} (all appearances), \c
 \code{hhi}, \code{effective_entries}, one \verb{top_<p>_percent_share} per value of
 \code{share}, \code{entries_for_half} and \code{percent_entries_for_half}) and \code{value}.
 With \code{boot} above 0 it also has \code{conf_low} and \code{conf_high}, the bootstrap
-interval (\code{NA} for the measures that get none); without \code{boot} no interval
-is computed and the two columns are absent. A field without any entry has
+interval of \code{hhi} and \code{effective_entries} (\code{NA} for the measures that get
+none, and for these two when fewer than two papers name an entry), and
+\code{note}, which says what the interval is for or why there is none; without
+\code{boot} no interval is computed and the three columns are absent. A field without any entry has
 \code{entries} and \code{papers} of 0 and the other measures \code{NA}. With \code{every}, a
 first column \code{period}. \code{plot()} draws the Lorenz
 curve.
@@ -216,11 +231,34 @@ appearances, and \code{percent_entries_for_half}, the same as a percentage of
 all entries.
 }
 
-With \code{boot} above 0, the papers are drawn with replacement \code{boot} times
-and \code{hhi}, \code{effective_entries} and \code{entries_for_half} get a percentile
-interval. The other measures count the entries, and a resample loses the
-entries with few papers, so they would be biased: they get no interval. A
-corpus that is the whole population needs no interval, so the default is
+With \code{boot} above 0, \code{hhi} and \code{effective_entries} get an interval. It is an
+interval for the concentration of the literature that the papers are a
+sample of (the shares the entries would have in all of it), not for the
+corpus, whose own value has no error. The HHI of a sample is larger than
+that of the literature it is drawn from, by about \code{(1 - hhi) / papers}, and
+a draw of papers with replacement repeats papers, which looks like
+concentration again. So each of the \code{boot} draws is measured with the
+estimate of the HHI that has no such bias, the chance that two different
+papers name the same entry (Simpson, 1949), and the percentile limits of
+the draws are moved by the distance between that estimate and the HHI of
+the corpus, which is the value the draws scatter about (Efron &
+Tibshirani, 1993). The interval can therefore lie below \code{value}
+where the papers are few; its \code{note} gives the estimate it surrounds. The
+limits of \code{effective_entries} are 1 over those of \code{hhi}, with no upper
+limit (\code{Inf}) where the lower limit of \code{hhi} is 0. In samples of 10 to 760
+papers from sources with equal shares (10, 50 or 200 sources) and with
+Zipf shares (500 sources), 1,000 samples each, the 95\% interval held the
+value of the population in 93.5\% to 100\% of the samples; the percentile
+interval of the HHI itself held it in 0\% to 91\% (the simulation is in
+\code{tmp/fix/counting/coverage_sim.R} of the source repository).
+
+\code{entries_for_half} gets no interval: the percentile, basic, BCa,
+bias-shifted and m-out-of-n intervals were tried on the same samples and
+none held the value of the population reliably (0\% of the samples in most
+cases), because a sample misses the entries with few papers. Its limits
+are \code{NA} and its \code{note} says so. The other measures count the entries, and
+a resample loses the entries with few papers: they get no interval either.
+A corpus that is the whole population needs no interval, so the default is
 none. Each draw has its own random stream (L'Ecuyer-CMRG), so the intervals
 are the same on one process or several. The caller's kind of random number
 generator and its state are restored afterwards; with \code{seed = NULL} the
@@ -243,6 +281,9 @@ source_concentration(papers, share = c(0.5, 1))
 source_concentration(papers, boot = 50, seed = 1)
 }
 \references{
+Efron, B., & Tibshirani, R. J. (1993). \emph{An introduction to the bootstrap}.
+Chapman & Hall. \doi{10.1201/9780429246593}
+
 Gini, C. (1912). \emph{Variabilita e mutabilita}. Tipografia di Paolo Cuppini.
 
 Hirschman, A. O. (1964). The paternity of an index. \emph{The American
@@ -251,6 +292,9 @@ Economic Review, 54}(5), 761-762.
 Lorenz, M. O. (1905). Methods of measuring the concentration of wealth.
 \emph{Publications of the American Statistical Association, 9}(70), 209-219.
 \doi{10.1080/15225437.1905.10503443}
+
+Simpson, E. H. (1949). Measurement of diversity. \emph{Nature, 163}, 688.
+\doi{10.1038/163688a0}
 }
 \seealso{
 \code{\link[=keyword_descriptives]{keyword_descriptives()}} for the counts; \code{\link[=keyword_thresholds]{keyword_thresholds()}} and

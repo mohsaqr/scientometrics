@@ -166,7 +166,7 @@
   doi <- rep(NA_character_, length(reference))
   # Web of Science writes two DOIs of one work in brackets ("DOI [10.1/A, 10.2/B]"): the first is read.
   # The DOI token runs to a space or a comma: a ";" inside it ("...3.0.CO;2-O") is kept, one at its end is not.
-  doi[has_doi] <- toupper(.rf_doi_end(sub("^.*?(10\\.[0-9]{4,9}/[^\\s,]+).*$", "\\1", reference[has_doi], perl = TRUE)))
+  doi[has_doi] <- toupper(.rf_doi_signs(.rf_doi_end(sub("^.*?(10\\.[0-9]{4,9}/[^\\s,]+).*$", "\\1", reference[has_doi], perl = TRUE))))
   paged <- !wos & grepl("(?i)PP?\\. ?[A-Z]?[0-9]+", reference, perl = TRUE)
   page <- rep(NA_character_, length(reference))
   page[paged] <- toupper(sub("(?i)^.*PP?\\. ?([A-Z]?[0-9]+).*$", "\\1", reference[paged], perl = TRUE))
@@ -236,6 +236,12 @@
 # The end of a DOI read from a reference: the signs that follow it in the text (a full stop, a comma, the "]"
 # of a Web of Science list) are not part of it, nor is a ")" that closes a bracket the DOI did not open;
 # a balanced one is ("10.1016/0749-5978(91)90020-T", "10.1234/foo(bar)").
+# A DOI as written in a reference by reference_resolve(): the signs that part references and their fields are
+# written as their codes ("%3B" for ";", "%2C" for ","), and read back here as the signs.
+.rf_doi_signs <- function(doi) {
+  gsub("%2C", ",", gsub("%3B", ";", doi, ignore.case = TRUE), ignore.case = TRUE)
+}
+
 .rf_doi_end <- function(doi) {
   trim <- \(d) {
     d <- sub("[].,;]+$", "", d, perl = TRUE)

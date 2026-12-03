@@ -1867,6 +1867,10 @@ reference_periods <- function(data, width = 5, n = 10, cited_span = NULL, identi
   # The counts are in the order of the works of the table; the keys are matched by that order, since the
   # names of the table may have been rewritten for display.
   order_of <- match(counts$work, unique(counts$work))
+  # A figure of fewer works than the result holds (`plot(x, n = )`) keeps the first rows of the table: the
+  # counts of the works beyond them are left out, so that as many panels are drawn as works were asked for.
+  counts <- counts[order_of <= nrow(table), , drop = FALSE]
+  order_of <- order_of[order_of <= nrow(table)]
   label <- make.unique(.bb_short(table$reference, 40L), sep = " #")
   counts$name <- factor(label[order_of], levels = label)
   ggplot2::ggplot(counts, ggplot2::aes(x = .data$citing_year, y = .data$citations)) +

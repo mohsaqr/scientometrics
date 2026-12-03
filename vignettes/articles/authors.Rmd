@@ -9,453 +9,537 @@ output:
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 5,
-                      fig.align = "center", dpi = 96, message = FALSE)
+                      fig.align = "center", dpi = 96)
 options(digits = 3, width = 100)
 suppressMessages(devtools::load_all("../..", quiet = TRUE))
 ```
 
-The authors of a research field are the people who write its papers. How many they are, how much
-each of them writes, whether they stay and with whom they write describe the community behind a
-literature, and these questions are as old as the quantitative study of science. Price (1963)
-followed the growth of the number of scientists and the unequal distribution of their output.
-Lotka (1926) had already shown that the number of authors with a given number of papers falls as a
-power of that number. Price and Gürsey (1975) followed authors from year to year and sorted them by
-whether they had published before and published again, and Wuchty, Jones and Uzzi (2007) showed
-that papers are written by ever larger teams.
+The authors of a field are the people who write its papers. Who writes most, when each of them was
+active, how often they are cited, where they stand on the byline and whether they move between
+countries describe the individuals behind a literature. Price (1963) saw that the output of
+science is spread very unequally over its authors; the inequality is measured here by the Gini
+coefficient and the Lorenz curve (Gini, 1912; Lorenz, 1905). The impact of an author is summarised by
+the h-index (Hirsch, 2005) and the indices built on it (Egghe, 2006; Koltun & Hafner, 2021), the
+place on the byline by the credit of Tscharntke et al. (2007) and the dominance factor of Kumar and
+Kumar (2008), and the movement of authors between countries by the migrants and travellers of
+Robinson-Garcia et al. (2019).
 
-Each of these phenomena can be followed as a yearly series: the size of the community, the
-productivity of its authors and the concentration of their output, the flows of authors into and
-out of the field, the size and assembly of teams, the structure of the co-authorship network, and
-the geography of collaboration. A field that grows can grow by recruiting authors who stay or by
-attracting many who publish once and leave, and its teams can grow by bringing in newcomers or by
-repeating earlier collaborations; the series below separate these possibilities. Beyond the
-yearly series, the most productive authors are described one by one, the authors are followed by
-the year of their first paper, and the order of authors on the byline is examined. The analysis
-below describes the data, the test of temporal trends, and then each phenomenon in turn, from the
-size of the community to the order of authors on the byline.
+The chapter follows the methodology that López-Pernas, Saqr and Apiola (2023) set out for the
+scientometric study of a field, as applied to computing education research (Apiola et al., 2022;
+Apiola et al., 2023) and to other fields (Saqr et al., 2022; Bobrowicz et al., 2024). The data are
+those of a study of the computational thinking literature by Saqr, Ng, Oyelere and Tedre (2021),
+whose "people" were its most productive authors. How the authors of a field work together (teams,
+the community as a whole, Lotka's law, the order of the byline) is the subject of the chapter on
+authorship.
+
+Everything in this chapter is one subject, the authors, and is run in one way: `authors()` with the
+data runs the core analyses of the authors, and `analysis =` names one of them.
+
+```{r pattern, eval = FALSE}
+whole <- authors(ct)                          # the core analyses of the authors, together
+cited <- authors(ct, analysis = "hindex")     # one analysis of the authors
+cited                                         # its tables
+plot(cited)                                   # its figure
+```
+
+The arguments of `authors()` are four.
+
+| Argument | What it says | Values |
+|---|---|---|
+| `data` | The papers, one row per paper | a bibliography read by `data_read()`, such as `computational_thinking` |
+| `analysis` | Which analyses to run | `"core"` (the default: `"descriptives"`, `"trends"`, `"production"`, `"hindex"`), `"all"`, or one or more of these and `"positions"`, `"dominance"`, `"distribution"`, `"concentration"`, `"thresholds"`, `"combinations"`, `"timing"`, `"mobility"` |
+| `plot` | Whether to draw as well | `FALSE` (the default) or `TRUE` |
+| `...` | With one analysis named, the arguments of that analysis; with several, `n`, `span` and `remove`, which go to each analysis that has them | see the next table |
+
+Each analysis has arguments of its own, given after `analysis =`.
+
+| Analysis | Argument | What it says | Default |
+|---|---|---|---|
+| every one | `span` | The first and the last year read, as `c(2013, 2025)` | every year |
+| | `n` | How many authors, or rows of the table, are shown and drawn; `Inf` or `"all"` for every one | 20 |
+| every one but `"mobility"` | `remove` | Names left out before the count | none |
+| `"descriptives"` | `current_year` | The year that citations per year are counted to | this year |
+| | `every` | Describe each period of this many years on its own | the whole corpus |
+| `"trends"` | `n` | The authors followed over the years, most papers first | 20 |
+| | `conf_level` | The level of the intervals; a trend is called when p is below 1 less this | 0.95 |
+| | `adjust` | An adjustment of the p-values for the number of authors, if wanted | `"none"` |
+| `"production"` | `n` | The authors followed over the years, most papers first | 20 |
+| | `current_year` | The year that citations per year are counted to | this year |
+| `"hindex"` | `current_year` | The year the m-index is counted to | this year |
+| | `position` | Count only the papers where the author is `"first"`, `"last"`, `"middle"`, `"sole"` or `"lead"`; `"compared"` gives each place apart | all papers |
+| | `every` | Each period of this many years on its own | the whole corpus |
+| `"positions"` | `counting` | The credit for a place on the byline: `"flae_normalized"`, `"fractional"`, `"full"`, `"harmonic_parabolic"`, `"first"`, `"last"`, `"harmonic"` or `"position_weighted"` | `"flae_normalized"` |
+| | `position_weights` | The weights of the places, for `"position_weighted"` | `c(1, 0.8, 0.6, 0.4)` |
+| `"dominance"` | `every` | Each period of this many years on its own | the whole corpus |
+| `"distribution"` | `every` | Each period of this many years on its own | the whole corpus |
+| `"concentration"` | `share` | The shares of the most productive authors whose papers are reported | `c(0.01, 0.05, 0.10)` |
+| | `boot` | Bootstrap draws for intervals | 0, no intervals |
+| | `seed` | A seed that makes the draws repeatable | none |
+| `"thresholds"` | `min_papers` | The numbers of papers counted up to | `c(1, 2, 5, 10, 20, 50, 100)` |
+| `"combinations"` | `entries` | The authors followed, most papers first | 8 |
+| `"timing"` | `min_freq` | The fewest papers an author is shown with | 2 |
+| | `n_per_year` | The authors shown for each median year | 5 |
+| `"mobility"` | `level` | The places compared: `"country"` or `"institution"` | `"country"` |
+| | `n` | The mobile authors shown, most papers first | 20 |
+| | `min_papers` | The fewest papers an author needs to be read | 2 |
+| | `by_name` | Whether an author with no identifier is followed by the name; `FALSE` leaves such authors out | `TRUE` |
 
 ## Data and corpus
 
-The data are the learning analytics literature exported from Scopus: 9,766 papers published from
-2010 to 2025, with duplicates removed. The analysis uses the authors in the order of the byline,
-the year of publication and the addresses of the authors, from which the country of each author is
-read. Authors are identified by name as recorded; names were not disambiguated. The years tested
-are 2013 to 2025; the papers of earlier years serve as the history of the authors.
+The data are the papers on computational thinking published in the venues of computing education
+research, as the package ships them in `computational_thinking`: 760 papers from 2007 to 2026, taken
+from OpenAlex. The analyses use the authors in the order of the byline, the year, the citations
+OpenAlex counted and the country of each author. Authors are identified by their names as OpenAlex
+writes them; the names were not merged further (`author_clean()`, in the chapter on reading data,
+does that). The mobility alone follows an author by the identifier OpenAlex gives, and by the name
+where there is none.
 
 ```{r library, eval = FALSE}
 library(scientometrics)
 ```
 
 ```{r data}
-la <- readRDS("../../tmp/functions/data/lak.rds")
-la <- country_extract(la)
+ct <- computational_thinking
 ```
 
-## All the analyses in one call
+## Description
 
-The package names every function by its subject. `authors()` runs the analyses of the individual
-authors, and `authorship()` those of the community as a whole: its size, its collaboration and the
-flows of authors into and out of the field. Called with the data alone, each runs its core analyses
-and returns them together; `analysis = "all"` runs every one, and `plot = TRUE` draws the figure
-of each analysis as well. Printing the result lists the analyses
-and the rows of each, and `get_results()` takes the table of one.
+The description lists the authors with most papers, with the years of their first and last paper,
+their citations and h-index, and their papers counted whole and fractionally (a paper of $a$ authors
+counts $1/a$ for each). Citations per paper are counted to 2026, so that the description does not
+change with the year it is computed in.
 
-```{r subjects, fig.height = 5.5}
-by_author <- authors(la, plot = TRUE)
-by_author
-community <- authorship(la, plot = TRUE)
-community
-get_results(community, analysis = "collaboration")
+```{r authors-descriptives}
+described <- authors(ct, analysis = "descriptives", n = 15, current_year = 2026)
+described
 ```
 
-Every analysis is also a function of its own, named by the subject and the analysis:
-`authorship(la, analysis = "survival")` is `authorship_survival(la)`. The sections below use these
-functions, since each takes the arguments of its analysis, such as the span of years.
+The 760 papers carry 1,756 author names. The most productive author, Alexander Repenning, has 20
+papers (2.6% of all papers), from 2010 to 2026; Diana M. Franklin, Maya Israel and Tiffany M.
+Barnes follow with 18 each. Counted fractionally the four are far apart: Repenning's 20 papers are worth 7.57 papers,
+Israel's 18 are worth 4.11, Franklin's 3.63 and Barnes's only 3.02, since Barnes writes in larger
+teams. The 10 most productive authors hold 5.4% of all
+authorships. Maya Israel and Merijke Coenraad published their first paper here in 2020 and 2022.
 
-## Statistical testing of temporal trends
-
-Each quantity is computed for every year from 2013 to 2025, and each yearly series is tested for a
-monotonic trend with the Mann-Kendall test (Mann, 1945), whose size is given by Sen's (1968)
-slope, the median of the slopes between all pairs of years, in the unit of the quantity per year.
-A trend is called rising or falling when p is below 0.05; p-values are not adjusted for the number
-of series. `authorship_trends()` computes twelve core quantities; `detailed = TRUE` adds eighteen that
-express a core quantity in another form, and all thirty are read in the sections of their
-phenomena.
-
-```{r status}
-authors <- authorship_trends(la, span = c(2013, 2025), detailed = TRUE)
+```{r authors-descriptives-plot}
+plot(described)
 ```
 
-Quantities measured on the papers of the five years up to a year (concentration and the
-co-authorship network) start in 2014, the first year with five years of data behind it. The flows
-of authors look three years ahead and end in 2022.
+## Trends
 
-## Size of the author community
+The share of each year's papers that carry an author is tested for a monotonic trend with the
+Mann-Kendall test (Mann, 1945), and the size of the trend is Sen's (1968) slope, in percentage
+points a year. The test is repeated with the correction of Hamed and Rao (1998) for years that
+depend on each other (`serial_p`, `holds`); the correction is computed only when every year of the
+span has papers, so the ten authors with most papers are followed from 2009 to 2026.
 
-The size of a community is the number of distinct authors with a paper in the year (Price, 1963),
-the number of authorships is the number of names on the bylines, and a first-time author is one
-with no earlier paper in the data (Price & Gürsey, 1975).
-
-```{r size}
-size <- get_results(authors, "status", measure = "size")
-size
+```{r authors-trends}
+followed <- authors(ct, analysis = "trends", n = 10, span = c(2009, 2026))
+followed
 ```
 
-```{r size-plot, fig.height = 3}
-plot(authors, measure = "size")
+Three of the ten authors rise: Merijke Coenraad (p = 0.00102), Jennifer L. Albert (p = 0.00258) and
+Maya Israel (p = 0.00317). The rises of Albert and Israel hold after the correction. That of
+Coenraad does not (`serial_p` 0.0619): once the dependence between the years is allowed for, her
+trend is not shown. Two fall, and both falls hold: Alexander Repenning, the most productive author,
+by 0.556 points a year (p = 0.0147), and Ashok Ram Basawapatna (p = 0.0459). Each author carries a
+few papers a year at most, and most years are zero, so most slopes are 0. The odds ratio a year,
+from a logistic regression of the papers that carry the author on the year, says the same of the
+clearest cases: its interval lies below 1 for Repenning (0.806; 0.730 to 0.890) and Basawapatna
+(0.785; 0.682 to 0.905) and above 1 for Coenraad (1.59; 1.30 to 1.96). The p-values are not adjusted
+for the ten tests.
+
+```{r authors-trends-plot, fig.height = 6}
+plot(followed)
 ```
 
-The authors of a year rose from 489 in 2013 to 4,188 in 2025, by about 256 a year (95% interval 224
-to 305), and the authorships from 618 to 5,101. First-time authors fell from 77.5% to 73.2% of the
-year's authors (0.82 points a year, p = 0.010); in both years about three authors in four were new
-to the literature.
+## Production over time
 
-## Productivity and its concentration: Lotka's law
+The production of an author is the papers and citations of each year, for the ten authors with most
+papers. Citations per year divide the citations of a paper by the years it has been out, so that
+older papers do not win by age alone.
 
-Productivity is the number of papers of a year divided by its authors, and the number of
-authorships divided by its authors (Newman, 2001). The first falls when teams grow while each
-author writes as much as before; the second does not. The distribution of output over authors is
-described by Lotka's (1926) law. In its discrete form,
+```{r authors-production}
+produced <- authors(ct, analysis = "production", n = 10, current_year = 2026)
+produced
+```
+
+The figure shows when each author was active. Alexander Repenning published in 2010 and in nearly
+every year after, with his most cited years at the start: the 2 papers of 2010 have 526 citations,
+30.9 a year. Ashok Ram Basawapatna was active from 2010 to 2021, Veronica Catete and Nicholas Lytle
+around 2019, and Maya Israel and Merijke Coenraad from 2020 and 2022 on. The authors of the first
+years are fewer in the data, and their papers have had longer to be cited.
+
+```{r authors-production-plot}
+plot(produced)
+```
+
+## h-index
+
+The h-index of an author is the largest number $h$ of the author's papers that have each been cited
+at least $h$ times (Hirsch, 2005). With the papers sorted by citations, most first, and $c_r$ the
+citations of the paper of rank $r$,
 
 $$
-f(k) = \frac{k^{-\beta}}{\zeta(\beta)}, \qquad k = 1, 2, \dots,
+h = \max \{\, r : c_r \ge r \,\} .
 $$
 
-where $f(k)$ is the share of authors with $k$ papers, $\beta$ is Lotka's exponent and
-$\zeta(\beta) = \sum_{j \ge 1} j^{-\beta}$ is the Riemann zeta function, which makes the shares
-sum to one. Lotka found $\beta$ close to 2; a larger exponent means that output is spread over
-more authors with few papers each. The exponent is estimated by maximum likelihood (Clauset et
-al., 2009). Its simplest companion is the share of authors with one paper, $s_1 = n_1 / N$, where
-$n_1$ is the number of authors with exactly one paper and $N$ the number of authors; under Lotka's
-law $s_1 = 1/\zeta(\beta)$. Three further measures describe the concentration of authorships: the
-Gini coefficient of the papers per author (Allison, 1978), the share of the authorships held by
-the 10% most productive authors (Kwiek, 2016), and the share held by as many of the most
-productive authors as the square root of all, which Price's law puts at one half (Price, 1963;
-Nicholls, 1988). Within one year nearly every author has one paper, so the distribution is taken
-over the papers of the five years up to each year.
+Beside it stand the g-index, the largest $g$ whose $g$ most cited papers have at least $g^2$
+citations together (Egghe, 2006); the fractional h-index `h_frac`, computed on citations divided by
+the number of authors (Koltun & Hafner, 2021); the m-index, $h$ divided by the years since the first
+paper; and the i10-index, the papers with ten citations or more.
 
-```{r concentration}
-concentration <- get_results(authors, "status", measure = c("productivity", "concentration"))
-concentration
+```{r authors-hindex}
+cited <- authors(ct, analysis = "hindex", n = 15, current_year = 2026)
+cited
 ```
 
-```{r concentration-plot, fig.height = 6.5}
-plot(authors, measure = c("productivity", "concentration"))
+Alexander Repenning has the highest h-index, 15, with a g-index of 20 (as large as his papers can
+make it) and a fractional h-index of 10; Diana M. Franklin follows with 13 and Tiffany M. Barnes
+with 11. Maya Israel has 18 papers but an h-index of 8, since her papers are recent; her m-index,
+1.14, is second only to the 1.17 of Mark Warschauer, whose first paper here is of 2021. Kyu Han Koh and Erik Barendsen have an h-index of 9 on 9
+papers: every one of their papers is cited at least 9 times. The indices count the papers of this
+corpus only, so they describe each author within computational thinking in these venues, not a
+career.
+
+```{r authors-hindex-plot}
+plot(cited)
 ```
 
-Papers per author fell from 0.39 to 0.31, while authorships per author stayed near 1.2 (1.26 and
-1.22, no trend): an author appears on as many bylines a year as before, and the papers are shared
-among more authors. Over the five years up to 2014, 75.2% of the authors had one paper; over 2021
-to 2025, 79.0% had one. Lotka's exponent rose with it, from 2.59 to 2.69, above Lotka's value of 2.
-The Gini coefficient (0.31 and 0.34) and the share of the top 10% (31.8% and 37.3%) show no trend,
-and the share of Price's elite fell from 14.8% to 12.7%, far below the half that Price's law
-predicts. Output is spread ever more thinly over a growing number of authors with a single paper
-in five years.
+## Places on the byline
 
-## Continuity of the community: flows of authors
+An author can be the sole author of a paper, its first, its last, or in the middle. The credit of
+an author follows the first-last-author emphasis of Tscharntke et al. (2007): the first author takes
+1, the last author 1/2 and each author between them $1/a$ on a paper of $a$ authors, divided by
+their sum so that each paper gives away one unit of credit. An author who is the first or the only
+author of a paper at least once is a lead author (Milojević et al., 2018). Places on the byline
+carry meaning only where authors are not listed alphabetically; that check is in the chapter on
+authorship.
 
-Price and Gürsey (1975) sorted the authors of a year by whether they have a paper in the years
-before and in the years after it. With a window of $w = 3$ years, an author of year $t$ is a
-continuant with a paper in $[t - w, t - 1]$ and in $[t + 1, t + w]$, a terminator with a paper
-before only, a recruit (newcomer) with a paper after only, and a transient with neither. The four
-classes sum to the authors of the year, and the share of continuants measures the part of the
-community that lasts.
-
-```{r flows}
-flows <- get_results(authors, "status", measure = "flows")
-flows
+```{r authors-positions}
+placed <- authors(ct, analysis = "positions", n = 15)
+placed
 ```
 
-The yearly counts of the four classes, with the same window of three years:
+The most productive authors hold different places. Mark Warschauer is the last author on all 9 of
+his papers, and Tiffany M. Barnes never first: she is last on 8 of her 18 papers and in the middle
+on 10. Ashok Ram Basawapatna is first on 7 of 11 (63.6%), and Jean Salac first on 6 of her 8
+papers with co-authors and sole author of one more. Credit reorders the authors: Alexander Repenning
+takes most (6.94), Aman Kumar Yadav 4.82 on 16 papers, and Barnes 2.50 on 18. Thirteen of the
+fifteen are lead authors.
 
-```{r turnover}
-turnover <- authorship_turnover(la, window = 3)
-turnover
+```{r authors-positions-plot}
+plot(placed)
 ```
 
-```{r turnover-plot, fig.height = 4}
-plot(turnover)
+## Dominance
+
+The dominance factor of an author is the share of the author's multi-authored papers on which the
+author is first (Kumar & Kumar, 2008). It says who leads the teams an author works in and who mostly
+joins them. Only authors who are first on at least one multi-authored paper are read, the most
+productive of them shown.
+
+```{r authors-dominance}
+dominant <- authors(ct, analysis = "dominance", n = 15)
+dominant
 ```
 
-From 2013 to 2022 the transients were the largest class and rose from 45.8% to 54.9% of the
-authors of a year (p = 0.017); they were more than half of the authors in every year but 2013 and
-2015, with a high of 57.1% in 2020. Recruits fell from 31.7% to 14.8%, and terminators rose from
-8.8% to 12.4%. Continuants were 13.7% of the authors of 2013 (67 of 489) and 17.8% of those of
-2022 (475 of 2,662), between 13.7% and 20.1% in every year, with no trend (p = 0.156). The years
-2010 to 2012 and 2023 to 2025 lie within three years of an end of the data and are not classed.
-The growth of the community is carried by authors who publish on the topic in one year only, while
-the lasting core grew in number at the pace of the community and not faster.
+Jean Salac leads 6 of her 8 multi-authored papers (0.75) and Ashok Ram Basawapatna 7 of 11 (0.64).
+The authors with most papers lead few of them: Alexander Repenning 4 of 18 (0.22), Diana M. Franklin
+3 of 18 (0.17) and Maya Israel 2 of 18 (0.11). Tiffany M. Barnes and Mark Warschauer, never first,
+are not in the table.
 
-## Team size and collaboration
-
-Team size is measured by the authors per paper (Wuchty et al., 2007), the share of papers with two
-authors or more, and the collaborative coefficient of Ajiferuke, Burrell and Tague (1988),
-
-$$
-CC = 1 - \frac{1}{P} \sum_{i=1}^{P} \frac{1}{a_i},
-$$
-
-where $P$ is the number of papers of the year and $a_i$ the number of authors of paper $i$. The
-coefficient is 0 when every paper has one author and approaches 1 as teams grow; unlike the mean
-number of authors, it is bounded and is not driven by a few papers with very long bylines. The
-assembly of teams is described by the share of authorships held by incumbents, people with an
-earlier paper in the data (Guimerà et al., 2005), and by team and link freshness, the mean share of
-team members with no earlier paper with another member and of pairs of members with no earlier
-paper together (Zeng et al., 2021).
-
-```{r teams}
-teams <- get_results(authors, "status", measure = c("teams", "freshness"))
-teams
+```{r authors-dominance-plot}
+plot(dominant)
 ```
 
-```{r teams-plot, fig.height = 5.5}
-plot(authors, measure = c("teams", "freshness"))
+## Distribution of papers over authors
+
+The distribution counts the authors with one paper, two papers and so on, and summarises the papers
+per author.
+
+```{r authors-distribution}
+spread <- authors(ct, analysis = "distribution")
+spread
 ```
 
-Authors per paper rose from 3.22 to 3.92 and the collaborative coefficient from 0.58 to 0.64. The
-share of papers with two authors or more was already 85.9% in 2013 and was 91.0% in 2025, with no
-trend (p = 0.129). Incumbents rose from 28.8% to 36.7% of the authorships, and team freshness fell
-from 0.78 to 0.72 (p = 0.022): more team members had written with another member before. Link
-freshness, the share of new pairs, shows no trend (0.85 and 0.80). Teams grew larger and drew more
-on people already in the field, while the solo paper remained a small minority throughout.
+Of the 1,756 authors, 1,361 (77.5%) have one paper and 195 (11.1%) two; the mean is 1.54 papers and
+the median 1. Ninety-nine percent of the authors have 8 papers or fewer, and one has 20. Most people
+who write on computational thinking in these venues do so once. The fit of Lotka's law to this
+distribution is in the chapter on authorship.
 
-## Structure of the co-authorship network
-
-In the network of the five years up to each year, two authors are linked when they share a paper
-(Newman, 2001). Its structure is described by the mean number of collaborators of an author, the
-share of the authors in the largest connected component, the mean distance between the authors of
-that component (Newman, 2001), and the global clustering coefficient, the share of connected
-triples that are closed (Watts & Strogatz, 1998).
-
-```{r network}
-network <- get_results(authors, "status", measure = "network")
-network
+```{r authors-distribution-plot}
+plot(spread)
 ```
 
-```{r network-plot, fig.height = 5.5}
-plot(authors, measure = "network")
+The caption of the figure says what is left out: 23 of the 1,756 authors, with 8 to 20 papers, are
+not drawn; the figure draws the smallest values, which hold up to 99% of the authors.
+
+## Concentration
+
+The concentration of the authorships over the authors is measured by the Gini coefficient, the area
+between the Lorenz curve and the line of equal shares, doubled (Gini, 1912; Lorenz, 1905); by the
+share held by the top 1, 5 and 10 percent of authors; and by the fewest authors who hold half of the
+authorships.
+
+```{r authors-concentration}
+concentrated <- authors(ct, analysis = "concentration")
+concentrated
 ```
 
-Collaborators per author rose from 4.27 to 5.22 and clustering fell from 0.72 to 0.53. The largest
-component held 27.0% of the authors in 2014 and 28.8% in 2025, with no trend, and the mean distance
-within it (5.11 and 5.56) shows no trend either. Most authors of a five-year period are not
-connected to the main group, and the connected share did not grow; collaborations became more
-numerous per author and less closed.
+The Gini coefficient is 0.305. The top 1% of the authors hold 7.99% of the 2,702 authorships, the
+top 5% hold 22.24% and the top 10% hold 32.53%, and 405 authors (23.06%) hold half of them. The
+Gini is moderate because 77.5% of the authors are tied at one paper: the Lorenz curve is a straight
+line over them and bends only for the 22.5% of the authors with more (see the thresholds below).
 
-## International collaboration
-
-International collaboration is measured by the share of papers with authors in several countries
-(Luukkonen et al., 1992) and in three countries or more, the number of countries of a paper
-(Larivière et al., 2015), and the number of countries with an author in the year (Leydesdorff &
-Wagner, 2008).
-
-```{r geography}
-geography <- get_results(authors, "status", measure = "geography")
-geography
+```{r authors-concentration-plot}
+plot(concentrated)
 ```
 
-```{r geography-plot, fig.height = 5.5}
-plot(authors, measure = "geography")
+## Thresholds
+
+The thresholds count the authors with at least 1, 2, 5, 10, 20, 50 and 100 papers, and the share of
+all authorships they hold.
+
+```{r authors-thresholds}
+counted <- authors(ct, analysis = "thresholds")
+counted
 ```
 
-The countries with an author rose from 37 in 2013 to 97 in 2025, by 4.55 a year. The share of
-papers with authors in several countries (25.5% and 25.4%), the share with three countries or more
-(7.29% and 6.86%) and the countries per paper (1.36 and 1.35) show no trend. The field reached many
-more countries, but a paper is no more often international than it was in 2013.
+The 395 authors with two papers or more, 22.5% of all, hold 49.6% of the authorships. The 74 with
+five or more (4.2%) hold 20.2%, the 10 with ten or more hold 5.4%, and one author reaches 20. No
+author has 50 papers on the topic in these venues.
 
-## The most productive authors and their share of the field
-
-The 20 authors with most papers in 2013 to 2025 are described by their papers, whole and
-fractional (a paper with $a_i$ authors counts $1/a_i$ for each), the years of their first and last
-paper and the number of years with a paper in the whole data, their places on the byline, and the
-change of the share of each year's papers that carry them (Sen's slope, in percentage points a
-year, tested as above).
-
-```{r top-authors}
-top_authors <- get_results(authors, "authors")
-top_authors
+```{r authors-thresholds-plot}
+plot(counted)
 ```
 
-The ranking by papers is not the ranking by fractional papers: the second author (181 papers) has
-more fractional papers (45.57) than the first (225 papers, 43.52), who writes in larger teams. The
-places on the byline differ widely among these authors: one is last author on 144 of 181 papers,
-another first author on 59 of 135, and a third last author on 45 of 50 and never first. Seven of
-the twenty have a rising share of the field's papers and four a falling one. Half of the twenty
-had their first paper in the data in 2013 or earlier; one entered in 2021 and has 102 papers in
-five active years.
+## Combinations
 
-## Retention of new authors
+The combinations count the papers that carry each set of the eight most productive authors: a
+paper with two of them and none of the other six counts once, for that pair, and not for each
+author. The figure is an UpSet plot (Lex et al., 2014): bars for the papers of each set above a
+matrix of dots that marks its authors.
 
-The authors are grouped by the year of their first paper in the data, and each cohort is described
-by how many wrote that one paper only, how many led a paper (first or only author at least once),
-and how many still publish, that is, have a paper in the last three years of the data (2023 to
-2025).
-
-```{r cohorts}
-cohorts <- get_results(authors, "cohorts")
-cohorts
+```{r authors-combinations}
+together <- authors(ct, analysis = "combinations")
+together
 ```
 
-Of the 379 authors who entered in 2013, 172 (45.4%) wrote one paper only, and 57 (15.0%) still
-publish. Each later cohort is larger and holds more authors with one paper: 60.1% of the cohort of
-2016 and 76.0% of the cohort of 2022. The share that led a paper fell from 45.4% to 31.4% across
-the same cohorts. The share still publishing lies between 11.0% and 16.8% for the cohorts of 2013
-to 2021. Later cohorts have had less time to write a second paper, which accounts for part of the
-rise in authors with one paper. The cohorts of 2023 to 2025 publish in the last three years by
-definition, so their share still publishing is not defined.
+The eight authors appear on 93 papers. Diana M. Franklin (17), Maya Israel (16) and Aman Kumar Yadav
+(15) write almost all of their papers without the other seven. Alexander Repenning and Ashok Ram
+Basawapatna write 11 papers together, more than Repenning writes without him (9): every paper of
+Basawapatna has Repenning on it. Tiffany M. Barnes, Veronica Catete and Jennifer L. Albert form the
+other group, with 8 papers of Barnes and Catete and 4 of all three.
 
-## Persistence of authors: cohort survival
-
-Each cohort is followed from its first paper until it stops publishing. An author leaves in the
-year after the last paper (Kwiek & Szymula, 2024); a last paper in the last three years of the data
-is not counted as an exit, since a pause cannot yet be told from one (Milojević et al., 2018). The
-share of a cohort still publishing after $t$ years is the product-limit estimate
-
-$$
-S(t) = \prod_{j \le t} \left( 1 - \frac{d_j}{r_j} \right),
-$$
-
-where $d_j$ is the number of authors of the cohort who leave after $j$ years and $r_j$ the number
-still followed at that time, with Greenwood's intervals on the log scale. The cohorts of 2010 to
-2012, the first three years of the data, are left out (`burn_in = 3`), since their authors may have
-published on the topic before the data begin.
-
-```{r survival}
-survival <- authorship_survival(la, burn_in = 3)
-cohort_survival <- get_results(survival, "cohorts")
-cohort_survival
+```{r authors-combinations-plot}
+plot(together)
 ```
 
-The median time in the field was two years for the cohort of 2013 and one year for every cohort
-from 2014 to 2022. For the cohorts of 2015 to 2021, between 83.2% and 89.0% of the authors have
-left.
+## Timing
 
-```{r survival-first-year}
-curves <- get_results(survival, "survival")
-first_year <- subset(curves, years == 1)
-first_year
+The timing of an author is the first quartile, the median and the third quartile of the years of the
+author's papers. The authors are sorted by their median year, and for each median year the five
+with most papers are kept, with two papers at least.
+
+```{r authors-timing}
+timed <- authors(ct, analysis = "timing")
+timed
 ```
 
-```{r survival-plot, fig.height = 6}
-plot(survival)
+The median years run from 2010, for Amber Settle, to 2024, for Merijke Coenraad and Kyle M. Dunbar.
+Kyu Han Koh, Alexander Repenning and Ashok Ram Basawapatna have their median in 2013 and 2014;
+Tiffany M. Barnes, Veronica Catete, Nicholas Lytle and Eric Wiebe in 2019; and Maya Israel, Aman
+Kumar Yadav, Jennifer L. Albert, Deepti Joshi and Mark Warschauer in 2022. Each period of the field
+has its own most active authors, and for 13 of the 20 the middle half of their papers lies within
+three years.
+
+```{r authors-timing-plot, fig.height = 6}
+plot(timed)
 ```
 
-After one year, 52.5% of the cohort of 2013 still published, and 20.8% of the cohort of 2022. In
-general the curves of the later cohorts lie lower from the first year on, because a larger part of
-each cohort never publishes on the topic again.
+## Mobility: migrants and travellers
 
-## Authorship order and alphabetical bylines
+An author moves when the affiliation on the papers changes from one country to another. The
+countries of an author are read year by year, and those of the first year are the origin. Following
+Robinson-Garcia et al. (2019), a **migrant** is later affiliated, in at least one year, without any
+country of the origin: the tie with it is broken. A **traveller** adds a country while every year
+keeps one of the origin; the traveller is directional when the origin is one country and
+non-directional when the first year already holds several. Only authors with two or more papers are
+read, since one paper shows no move. An author is followed by the identifier OpenAlex gives; an
+author with no identifier is followed by the name, and `by_name = FALSE` leaves such authors out.
 
-The places of an author on the byline and the credit the author takes for the papers describe who
-leads the work of a field. Credit is given by the first-last-author emphasis of Tscharntke et al.
-(2007): the first author takes 1, the last author 1/2 and each author between them $1/a$ on a paper
-of $a$ authors, divided by their sum so that each paper gives away one unit of credit.
-
-```{r positions}
-positions <- author_positions(la, span = c(2013, 2025))
-positions
+```{r authors-mobility}
+moved <- authors(ct, analysis = "mobility")
+moved
 ```
 
-Credit reorders the authors. The third author by papers (135) has the most credit (49.97), as first
-author of 44.7% of the multi-authored papers, whereas an author with 71 papers who is first or last
-on 9 of them has 10.52. The share of last authorships ranges from 1.4% to 90% among these twenty
-authors, and one of them has never been first or sole author.
+The message says how the authors were followed: 371 authors with two or more papers were read, 368
+by their identifiers and 3 by name only, and two people who share a name cannot be told apart. The
+column `followed_by` says which for every author listed; all 18 mobile authors are followed by
+their identifier. Of the 371 authors, 353 (95.2%) stay in one country, 9 are migrants and 9
+travellers, 7 of them directional. Among the migrants are Alexander Repenning, from the United
+States to Switzerland in 2017, and Matti Tedre, from Sweden to Finland in 2020. A move is dated by
+the first paper from the new country, and only what the papers of this topic show is seen.
 
-Places on the byline carry meaning only where authors are not listed alphabetically. A byline of
-$a$ authors listed by contribution is in alphabetical order of family name by chance with
-probability $1/a!$ (Waltman, 2012). The share ordered on purpose is estimated as
-$(o - c)/(1 - c)$, where $o$ is the observed and $c$ the chance share.
+The figure of the mobility is the flows between countries, migrants and travellers apart.
 
-```{r order}
-alphabetical <- authorship_order(la, intentional = TRUE, span = c(2013, 2025))
-order_by_size <- get_results(alphabetical, "order")
-head(order_by_size, 7)
+```{r authors-mobility-plot}
+plot(moved)
 ```
 
-```{r order-trend}
-bylines <- get_results(authors, "status", measure = "byline")
-bylines
+Every flow but one has a single author; Sweden to Finland has two, a migrant and a traveller. The
+two non-directional travellers have no one origin and are in no flow, as the caption says.
+
+The same flows are drawn on a map of the world: each arrow is a flow, as wide as its authors, dashed
+where it leaves and solid where it arrives, and each country is shaded by its migrants in less its
+migrants out.
+
+```{r authors-mobility-map, fig.width = 9, fig.height = 5.5}
+plot(moved, type = "map")
 ```
 
-Of the multi-authored papers of 2013 to 2025, 18.4% have their authors in alphabetical order,
-against 16.7% expected by chance, so an estimated 2.0% are ordered on purpose. Two-author papers
-are in order as often as chance gives (49.4% against 50%); the largest excess is on three-author
-papers (20.3% against 16.7%). The share in alphabetical order fell from 23.6% in 2013 to 16.7% in
-2025, while the share ordered on purpose (3.87% and 2.41%) shows no trend. Learning analytics
-orders its bylines by contribution, and the places on the byline can be read as such.
+The United States and Germany each lose 2 migrants, and Switzerland gains 2 (table `places`). Most
+of the flows run between the countries of Europe, where the arrows lie close together at the scale
+of the world; the table of flows above is the exact record.
+
+## The authors in one call
+
+The core analyses are also run together: `authors()` with the data alone runs the description,
+the trends, the production and the h-index and returns them in one result; `analysis = "all"` runs
+all twelve.
+
+```{r authors}
+whole <- authors(ct)
+whole
+```
+
+The figures of the core analyses together:
+
+```{r authors-plot, fig.height = 5.5}
+plot(whole)
+```
+
+## Every table and figure of the authors
+
+Every table and every figure of the authors is taken from the one result of `authors()`, in the same
+way.
+
+```{r authors-reference, eval = FALSE}
+# Run: authors(data, analysis = )
+whole <- authors(ct)                                  # the four core analyses
+whole <- authors(ct, analysis = "all")                # all twelve analyses
+whole <- authors(ct, analysis = "all", n = 10)        # all twelve; n, span and remove go to each
+cited <- authors(ct, analysis = "hindex", n = 15)     # one analysis, with its own arguments
+whole <- authors(ct, plot = TRUE)                     # run and draw in one call
+
+# Tables: get_results(whole, analysis = , table = )
+get_results(whole)                                                  # the main table of each analysis, as a named list
+get_results(whole, analysis = "descriptives")                       # papers, years, citations, h-index of each author
+get_results(whole, analysis = "trends")                             # each author's papers and share of each year
+get_results(whole, analysis = "trends", table = "tests")            # one row per author: Sen's slope, Mann-Kendall test, trend
+get_results(whole, analysis = "production")                         # papers and citations of each author and year
+get_results(whole, analysis = "production", table = "papers")       # the papers of each followed author
+get_results(whole, analysis = "hindex")                             # h, fractional h, g, m and i10 of each author
+get_results(whole, analysis = "positions")                          # sole, first, middle and last papers, and credit
+get_results(whole, analysis = "dominance")                          # the dominance factor of each author
+get_results(whole, analysis = "distribution")                       # authors with 1, 2, 3 ... papers
+get_results(whole, analysis = "distribution", table = "summary")    # mean, median, quantiles of papers per author
+get_results(whole, analysis = "concentration")                      # Gini, HHI, top shares, authors for half
+get_results(whole, analysis = "thresholds")                         # authors with at least 1, 2, 5 ... papers
+get_results(whole, analysis = "combinations")                       # the papers of each set of the leading authors
+get_results(whole, analysis = "timing")                             # the quartiles of the years of each author shown
+get_results(whole, analysis = "timing", table = "terms")            # every author, with why it is shown or not
+get_results(whole, analysis = "mobility")                           # one row per mobile author
+get_results(whole, analysis = "mobility", table = "types")          # authors not mobile, migrants and travellers
+get_results(whole, analysis = "mobility", table = "flows")          # one row per pair of countries
+get_results(whole, analysis = "mobility", table = "places")         # one row per country: emigrants, immigrants, net
+
+# Figures: plot(whole, analysis = )
+plot(whole)                                                         # the figure of every analysis
+plot(whole, analysis = "descriptives")                              # papers of the leading authors
+plot(whole, analysis = "trends")                                    # papers of each followed author, year by year
+plot(whole, analysis = "production")                                # the years of each author, by papers and citations
+plot(whole, analysis = "hindex")                                    # h-index and g-index
+plot(whole, analysis = "positions")                                 # places on the byline
+plot(whole, analysis = "dominance")                                 # the dominance factor
+plot(whole, analysis = "distribution")                              # authors by papers
+plot(whole, analysis = "concentration")                             # the Lorenz curve
+plot(whole, analysis = "thresholds")                                # shares of authors and authorships above each threshold
+plot(whole, analysis = "combinations")                              # the UpSet plot
+plot(whole, analysis = "timing")                                    # the quartiles of the years of each author
+plot(whole, analysis = "mobility")                                  # the flows between countries
+plot(whole, analysis = "mobility", type = "map")                    # the flows on a map of the world
+```
 
 ## References
 
-Ajiferuke, I., Burrell, Q., & Tague, J. (1988). Collaborative coefficient: A single measure of the
-degree of collaboration in research. *Scientometrics, 14*(5-6), 421-433.
-<https://doi.org/10.1007/BF02017100>
+Apiola, M., López-Pernas, S., & Saqr, M. (Eds.). (2023). *Past, present and future of computing education research: A global perspective*.
+Springer. <https://doi.org/10.1007/978-3-031-25336-2>
 
-Allison, P. D. (1978). Measures of inequality. *American Sociological Review, 43*(6), 865-880.
-<https://doi.org/10.2307/2094626>
+Apiola, M., Saqr, M., López-Pernas, S., & Tedre, M. (2022). Computing education research compiled:
+Keyword trends, building blocks, creators, and dissemination. *IEEE Access, 10*, 27041--27068.
+<https://doi.org/10.1109/ACCESS.2022.3157609>
 
-Clauset, A., Shalizi, C. R., & Newman, M. E. J. (2009). Power-law distributions in empirical
-data. *SIAM Review, 51*(4), 661-703. <https://doi.org/10.1137/070710111>
+Bobrowicz, K., López-Pernas, S., Teuber, Z., Saqr, M., & Greiff, S. (2024). Prospects in the field of
+learning and individual differences: Examining the past to forecast the future using bibliometrics.
+*Learning and Individual Differences, 109*, 102399. <https://doi.org/10.1016/j.lindif.2023.102399>
 
-Guimerà, R., Uzzi, B., Spiro, J., & Amaral, L. A. N. (2005). Team assembly mechanisms determine
-collaboration network structure and team performance. *Science, 308*(5722), 697-702.
-<https://doi.org/10.1126/science.1106340>
+Egghe, L. (2006). Theory and practise of the g-index. *Scientometrics, 69*(1), 131--152.
+<https://doi.org/10.1007/s11192-006-0144-7>
 
-Kwiek, M. (2016). The European research elite: A cross-national study of highly productive
-academics in 11 countries. *Higher Education, 71*(3), 379-397.
-<https://doi.org/10.1007/s10734-015-9910-x>
+Gini, C. (1912). *Variabilità e mutabilità*. Tipografia di Paolo Cuppini.
 
-Kwiek, M., & Szymula, L. (2024). Quantifying attrition in science: A cohort-based, longitudinal
-study of scientists in 38 OECD countries. *Higher Education, 89*(6), 1465-1493.
-<https://doi.org/10.1007/s10734-024-01284-0>
+Hamed, K. H., & Rao, A. R. (1998). A modified Mann-Kendall trend test for autocorrelated data.
+*Journal of Hydrology, 204*(1--4), 182--196. <https://doi.org/10.1016/S0022-1694(97)00125-X>
 
-Larivière, V., Gingras, Y., Sugimoto, C. R., & Tsou, A. (2015). Team size matters: Collaboration
-and scientific impact since 1900. *Journal of the Association for Information Science and
-Technology, 66*(7), 1323-1332. <https://doi.org/10.1002/asi.23266>
+Hirsch, J. E. (2005). An index to quantify an individual's scientific research output. *Proceedings
+of the National Academy of Sciences, 102*(46), 16569--16572.
+<https://doi.org/10.1073/pnas.0507655102>
 
-Leydesdorff, L., & Wagner, C. S. (2008). International collaboration in science and the formation
-of a core group. *Journal of Informetrics, 2*(4), 317-325.
-<https://doi.org/10.1016/j.joi.2008.07.003>
+Koltun, V., & Hafner, D. (2021). The h-index is no longer an effective correlate of scientific
+reputation. *PLOS ONE, 16*(6), e0253397. <https://doi.org/10.1371/journal.pone.0253397>
 
-Lotka, A. J. (1926). The frequency distribution of scientific productivity. *Journal of the
-Washington Academy of Sciences, 16*(12), 317-323.
+Kumar, S., & Kumar, S. (2008). Collaboration in research productivity in oil seed research
+institutes of India. In *Proceedings of the Fourth International Conference on Webometrics,
+Informetrics and Scientometrics*.
 
-Luukkonen, T., Persson, O., & Sivertsen, G. (1992). Understanding patterns of international
-scientific collaboration. *Science, Technology, & Human Values, 17*(1), 101-126.
-<https://doi.org/10.1177/016224399201700106>
+Lex, A., Gehlenborg, N., Strobelt, H., Vuillemot, R., & Pfister, H. (2014). UpSet: Visualization of
+intersecting sets. *IEEE Transactions on Visualization and Computer Graphics, 20*(12), 1983--1992.
+<https://doi.org/10.1109/TVCG.2014.2346248>
 
-Mann, H. B. (1945). Nonparametric tests against trend. *Econometrica, 13*(3), 245-259.
+López-Pernas, S., Saqr, M., & Apiola, M. (2023). Scientometrics: A concise introduction and a detailed
+methodology for mapping the scientific field of computing education research. In M. Apiola, S.
+López-Pernas, & M. Saqr (Eds.), *Past, present and future of computing education research: A global perspective* (pp. 79--99). Springer.
+<https://doi.org/10.1007/978-3-031-25336-2_5>
+
+Lorenz, M. O. (1905). Methods of measuring the concentration of wealth. *Publications of the American
+Statistical Association, 9*(70), 209--219. <https://doi.org/10.1080/15225437.1905.10503443>
+
+Mann, H. B. (1945). Nonparametric tests against trend. *Econometrica, 13*(3), 245--259.
 <https://doi.org/10.2307/1907187>
 
 Milojević, S., Radicchi, F., & Walsh, J. P. (2018). Changing demographics of scientific careers:
 The rise of the temporary workforce. *Proceedings of the National Academy of Sciences, 115*(50),
-12616-12623. <https://doi.org/10.1073/pnas.1800478115>
-
-Newman, M. E. J. (2001). The structure of scientific collaboration networks. *Proceedings of the
-National Academy of Sciences, 98*(2), 404-409. <https://doi.org/10.1073/pnas.98.2.404>
-
-Nicholls, P. T. (1988). Price's square root law: Empirical validity and relation to Lotka's law.
-*Information Processing & Management, 24*(4), 469-477.
-<https://doi.org/10.1016/0306-4573(88)90049-0>
+12616--12623. <https://doi.org/10.1073/pnas.1800478115>
 
 Price, D. J. de S. (1963). *Little science, big science*. Columbia University Press.
 
-Price, D. J. de S., & Gürsey, S. (1975). Studies in scientometrics I: Transience and continuance
-in scientific authorship. *Ciência da Informação, 4*(1), 27-40.
-<https://revista.ibict.br/ciinf/article/view/64>
+Robinson-Garcia, N., Sugimoto, C. R., Murray, D., Yegros-Yegros, A., Larivière, V., & Costas, R.
+(2019). The many faces of mobility: Using bibliometric data to measure the movement of scientists.
+*Journal of Informetrics, 13*(1), 50--63. <https://doi.org/10.1016/j.joi.2018.11.002>
+
+Saqr, M., Ng, K., Oyelere, S. S., & Tedre, M. (2021). People, ideas, milestones: A scientometric
+study of computational thinking. *ACM Transactions on Computing Education, 21*(3), 1--17.
+<https://doi.org/10.1145/3445984>
+
+Saqr, M., Poquet, O., & López-Pernas, S. (2022). Networks in education: A travelogue through five
+decades. *IEEE Access, 10*, 32361--32380. <https://doi.org/10.1109/ACCESS.2022.3159674>
 
 Sen, P. K. (1968). Estimates of the regression coefficient based on Kendall's tau. *Journal of
-the American Statistical Association, 63*(324), 1379-1389.
+the American Statistical Association, 63*(324), 1379--1389.
 <https://doi.org/10.1080/01621459.1968.10480934>
 
 Tscharntke, T., Hochberg, M. E., Rand, T. A., Resh, V. H., & Krauss, J. (2007). Author sequence
 and credit for contributions in multiauthored publications. *PLoS Biology, 5*(1), e18.
 <https://doi.org/10.1371/journal.pbio.0050018>
-
-Waltman, L. (2012). An empirical analysis of the use of alphabetical authorship in scientific
-publishing. *Journal of Informetrics, 6*(4), 700-711. <https://doi.org/10.1016/j.joi.2012.07.008>
-
-Watts, D. J., & Strogatz, S. H. (1998). Collective dynamics of "small-world" networks. *Nature,
-393*(6684), 440-442. <https://doi.org/10.1038/30918>
-
-Wuchty, S., Jones, B. F., & Uzzi, B. (2007). The increasing dominance of teams in production of
-knowledge. *Science, 316*(5827), 1036-1039. <https://doi.org/10.1126/science.1136099>

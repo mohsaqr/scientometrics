@@ -4,31 +4,41 @@
 \alias{knit_print}
 \alias{knit_print.scientometrics_result}
 \alias{knit_print.scientometrics_table}
+\alias{knit_print.scientometrics_table_list}
 \alias{knit_print.scientometrics_analysis}
 \title{Show a result as HTML tables in a Quarto or R Markdown document}
 \usage{
 \method{knit_print}{scientometrics_result}(x, options = list(), n = NULL, ...)
 
-\method{knit_print}{scientometrics_table}(x, options = list(), ...)
+\method{knit_print}{scientometrics_table}(x, options = list(), n = NULL, ...)
+
+\method{knit_print}{scientometrics_table_list}(x, options = list(), n = NULL, ...)
 
 \method{knit_print}{scientometrics_analysis}(x, options = list(), n = NULL, ...)
 }
 \arguments{
-\item{x}{A result of the package: a \code{scientometrics_result} or a
-\code{scientometrics_analysis}.}
+\item{x}{A result of the package: a \code{scientometrics_result}, a
+\code{scientometrics_analysis}, or a table or the list of tables that
+\code{\link[=get_results]{get_results()}} returns.}
 
-\item{options}{The chunk options, given by knitr. Not used.}
+\item{options}{The chunk options, given by knitr. Two are read: \code{rows},
+the rows shown of each table, as \code{n} below (in a Quarto chunk,
+\verb{#| rows: all}); and, for a table or a list of tables of
+\code{\link[=get_results]{get_results()}}, \code{chars}, the characters a text is cut at (default 80).}
 
-\item{n}{The number of rows shown of each table, a whole number. Default
-\code{NULL}: every row of a ranking (the entries asked for are the entries shown)
-and the first 20 rows of any other table.}
+\item{n}{The rows shown of each table: a whole number of 1 or more, or
+\code{Inf} or \code{"all"} for every row. Default \code{NULL}: the chunk option \code{rows}
+when there is one, and otherwise every row of a ranking and of a table
+of at most 50 rows, and the first 20 rows of a longer one (50 and 20
+are the \code{n} the result was made with, when that is more).}
 
 \item{...}{Not used.}
 }
 \value{
 A \code{knit_asis} object, the HTML of the tables as one string,
-which knitr writes into the document. Raises no classed error of its
-own.
+which knitr writes into the document. Raises
+\code{scientometrics_bad_input} when \code{n} or the chunk option \code{rows} is not a
+whole number of 1 or more, \code{Inf} or \code{"all"}.
 }
 \description{
 In a document, a result of this package is shown as tables, one for each
@@ -44,10 +54,17 @@ are written for reading: whole numbers with a comma between thousands
 (but not in a column of years), other numbers at two decimals, and
 numbers below one at three significant digits; \code{TRUE} and \code{FALSE} are
 \code{yes} and \code{no}, a missing value is an empty cell, and text is cut at 80
-characters. A ranking of entries is shown whole; any other table longer
-than 20 rows (or \code{n}) shows its first rows and says how many there are. The corpus summary of \code{\link[=keyword_descriptives]{keyword_descriptives()}} is shown by its
-sections, \code{\link[=field_growth]{field_growth()}} in words with the fitted counts as a second table,
-and a status verb by its lines.
+characters. The rows shown are those \code{print()} shows in the console: a
+ranking of entries whole; any other table whole when it has at most 50
+rows (or the \code{n} the result was made with, when that is more), and a
+longer one to its first 20 rows (or that \code{n}), with a line that says how
+many there are and the call that shows them all. A table taken with
+\code{\link[=get_results]{get_results()}}, and the list of them, are shown by the same rule. The
+corpus summary of \code{\link[=keyword_descriptives]{keyword_descriptives()}} is shown by its sections,
+\code{\link[=field_growth]{field_growth()}} in words with the fitted counts as a second table, and a
+status verb (\code{\link[=field_trends]{field_trends()}} and the like) by its lines. What \code{print()}
+says beside the tables in the console, such as a correction that could not
+be computed, is written in the document as well.
 
 An analysis (\code{\link[=data_descriptives]{data_descriptives()}}) is shown as its print method shows it, in
 brief: the first result of each of its parts (the corpus, the

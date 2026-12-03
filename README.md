@@ -60,6 +60,26 @@ survival <- get_results(community, analysis = "survival")
 The names of earlier versions work for one more version, with a warning
 (`?renamed` lists them).
 
+## Where it comes from
+
+The package grows from the scientometric work of its authors: the methodology for mapping a scientific
+field and the studies that applied it, and their work on network analysis.
+
+| Work | What it is |
+|---|---|
+| López-Pernas, Saqr & Apiola (2023), [Scientometrics: A concise introduction and a detailed methodology for mapping the scientific field of computing education research](https://doi.org/10.1007/978-3-031-25336-2_5) | The methodology the package follows |
+| Apiola, Saqr, López-Pernas & Tedre (2022), [Computing education research compiled](https://doi.org/10.1109/ACCESS.2022.3157609) | A field study: keyword trends, building blocks, creators and dissemination |
+| Apiola, López-Pernas & Saqr (Eds.) (2023), [Past, present and future of computing education research](https://doi.org/10.1007/978-3-031-25336-2) | The book: the venues, themes and impact of a field |
+| López-Pernas, Apiola, Saqr, Pears & Tedre (2023), [A scientometric perspective on the evolution of the SIGCSE technical symposium](https://doi.org/10.1007/978-3-031-25336-2_10) | A venue study, 1970 to 2021 |
+| Saqr, Poquet & López-Pernas (2022), [Networks in education: A travelogue through five decades](https://doi.org/10.1109/ACCESS.2022.3159674) | A field study of network research |
+| Bobrowicz, López-Pernas, Teuber, Saqr & Greiff (2024), [Prospects in the field of learning and individual differences](https://doi.org/10.1016/j.lindif.2023.102399) | A field study with bibliometrics |
+| Saqr, López-Pernas, Conde-González & Hernández-García (2024), [Social network analysis: A primer, a guide and a tutorial in R](https://doi.org/10.1007/978-3-031-54464-4_15) | Network methods |
+| Hernández-García, Cuenca-Enrique, Traxler, López-Pernas, Conde-González & Saqr (2024), [Community detection in learning networks using R](https://doi.org/10.1007/978-3-031-54464-4_16) | Network methods: communities |
+| Saqr (2024), [Temporal network analysis: Introduction, methods and analysis with R](https://doi.org/10.1007/978-3-031-54464-4_17) | Network methods: networks over time |
+| Saqr & López-Pernas (2022), [The curious case of centrality measures](https://doi.org/10.18608/jla.2022.7415) | Network methods: centrality compared |
+
+The tutorial chapters cite these works where their methods are used.
+
 ## Installation
 
 The package is not on CRAN. Install it from GitHub; the `Remotes` field

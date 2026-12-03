@@ -123,6 +123,7 @@ field_descriptives(
   span = NULL,
   every = NULL,
   remove = NULL,
+  n = 20,
   plot = FALSE
 )
 }
@@ -134,7 +135,9 @@ one paper share a cell, separated by \code{sep}.}
 
 \item{n}{How many entries to return, most papers first: a whole number of 1
 or more, or \code{Inf} or \code{"all"} for every one. Default 20. What is asked for is
-what the result holds, what printing shows and what the figures draw.}
+what the result holds, what printing shows and what the figures draw. For
+\code{field_descriptives()}, which describes the corpus and ranks nothing, \code{n}
+is how many rows of a table are shown.}
 
 \item{column}{Another column whose entries are described, in place of the
 field's own, read as a keyword field is read. Default
@@ -169,9 +172,11 @@ Only a whole value is left out, never part of one; capitals and spacing
 are overlooked. The data is not changed, and a message counts what was
 left out. Default \code{NULL}: nothing.}
 
-\item{counting}{How the papers of an author are counted in the column \code{papers_fractional}:
-\code{"corresponding"}, \code{"fractional"}, \code{"harmonic"}, \code{"arithmetic"}, \code{"first_last"},
-\code{"geometric"} or \code{"position_weighted"}. Used for authors and countries.}
+\item{counting}{How a paper is counted for its countries, for \code{\link[=country_descriptives]{country_descriptives()}}:
+\code{"corresponding"} (the default) counts it once, for its corresponding author's country;
+\code{"fractional"}, \code{"harmonic"}, \code{"arithmetic"}, \code{"first_last"}, \code{"geometric"} or
+\code{"position_weighted"} share it among the countries of all its authors, and the ranking,
+\code{papers} and its percentages follow. Refused for the other fields.}
 
 \item{first_last_weight}{The weight of the first and the last author with
 \code{counting = "first_last"}. Default 2.}
@@ -203,6 +208,24 @@ than the authors, \code{authors} (distinct authors of the entry's papers);
 with citation counts, \code{citations} (a missing count taken as 0),
 \code{citations_per_paper} and \code{uncited_percent} (both over the papers with a
 count) and \code{h_index}. With \code{every}, a first column \code{period}.
+
+For \code{\link[=country_descriptives]{country_descriptives()}} with a \code{counting} other than
+\code{"corresponding"}, the entries are the countries of all the authors, and
+the ranking follows the counting asked for: \code{rank}, \code{papers} (the sum of
+the country's shares of its papers), \code{percent_papers} and
+\code{cumulative_percent} (both of the papers with a country, so the shares of
+all countries add up to the number of those papers). An author in two
+countries divides the share between them; a country taken out with
+\code{remove} leaves the shares of the others as they were. The other columns
+cannot be shared and are counted whole, over every paper with an author
+in the country: \code{papers_whole} (how many these are), \code{first_year},
+\code{last_year}, \code{active_years}, \code{authors} (all the authors of these papers,
+in whatever country), \code{citations}, \code{citations_per_paper},
+\code{uncited_percent} and \code{h_index}. Under \code{"corresponding"} every column is
+over the papers whose corresponding author is in the country. \code{counting}
+is refused for the other fields, which have no share to give here
+(\code{\link[=author_positions]{author_positions()}} gives the credit of authors under a counting
+method).
 
 Raises \code{scientometrics_bad_input} when \code{data} is not a data frame with
 rows; the field's column (or \code{column})

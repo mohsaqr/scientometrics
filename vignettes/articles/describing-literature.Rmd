@@ -1,5 +1,5 @@
 ---
-title: "Describing a body of literature"
+title: "Describing a field"
 output:
   rmarkdown::html_document:
     toc: true
@@ -9,226 +9,148 @@ output:
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 5,
-                      fig.align = "center", dpi = 96, message = FALSE)
+                      fig.align = "center", dpi = 96)
 options(digits = 3, width = 100)
 suppressMessages(devtools::load_all("../..", quiet = TRUE))
 ```
 
-A body of literature is first described by its size and by the way its papers are spread: over the
-years, over the sources that publish them, over the authors who write them, over the countries of
-those authors and over the citations they receive. These descriptions form the descriptive part of a
-bibliometric study, which precedes the mapping of the structure of a field (Aria & Cuccurullo,
-2017). Each of them reduces the corpus to counts of papers per entry, and most of the questions they
-answer concern how unequal those counts are.
+A field is first described as a whole: how large it is, what it is made of, how its output is
+spread over the years and how fast it grows. These descriptions form the first part of a
+bibliometric study and precede the study of its sources, authors, keywords and citations, each of
+which has a chapter of its own. The growth of a literature is described by an exponential rate and
+its doubling time, the measures with which Price (1963) described the growth of science and Bornmann
+and Mutz (2015) estimated its long-run rates; a logistic curve describes growth that slows towards a
+ceiling (Meyer et al., 1999).
 
-Two regularities have described this inequality for nearly a century. Lotka (1926) found that the
-number of authors who write $x$ papers falls as an inverse power of $x$, with an exponent near 2, so
-that most authors write one paper and a few write many. Bradford (1934) found that when the journals
-of a subject are ranked by their papers and cut into zones that hold equal numbers of papers, the
-numbers of journals in successive zones grow geometrically: a small core holds as many papers as a
-long tail. Both laws describe skewed distributions with a few productive entries and many marginal
-ones.
+The chapter follows the methodology that López-Pernas, Saqr and Apiola (2023) set out for the
+scientometric study of a field, as applied to computing education research (Apiola et al., 2022;
+Apiola et al., 2023) and to other fields (Saqr et al., 2022; Bobrowicz et al., 2024). Its data
+follow the scientometric study of computational thinking by Saqr, Ng, Oyelere and Tedre (2021). The
+description of the field as a whole is where such a study begins.
 
-Citations are spread unequally as well. The inequality of any such distribution is summarised by the
-Lorenz curve (Lorenz, 1905) and the Gini coefficient (Gini, 1912), which Burrell (1992) set out for
-bibliometric distributions. The growth of a literature is described by an exponential rate and its
-doubling time, the measures with which Price (1963) described the growth of science and Bornmann and
-Mutz (2015) estimated its long-run rates. The h-index (Hirsch, 2005) joins the number of papers and
-their citations in one number for an author, a source or a corpus.
+Everything in this chapter is one subject, the field, and is run in one way: `field()` with the data
+runs the core analyses of the field, and `analysis =` names one of them.
 
-The chapter treats in turn the composition of the corpus, its research topics, the scattering of
-papers over sources and their concentration, the productivity of authors, the growth of the
-literature, the distribution of citations, the geography of research, the highly cited papers, the
-h-index of authors and sources, and the concentration of the corpus compared across its fields.
+```{r pattern, eval = FALSE}
+whole <- field(ct)                          # the core analyses of the field, together
+grown <- field(ct, analysis = "growth")     # one analysis of the field
+grown                                       # its tables
+plot(grown)                                 # its figure
+```
+
+The arguments of `field()` are four.
+
+| Argument | What it says | Values |
+|---|---|---|
+| `data` | The papers, one row per paper | a bibliography read by `data_read()` |
+| `analysis` | Which analyses to run | `"core"` (the default), `"all"`, or one or more of `"descriptives"`, `"production"`, `"growth"`, `"trends"`, `"lifecycle"` |
+| `plot` | Whether to draw as well | `FALSE` (the default) or `TRUE` |
+| `...` | With one analysis named, the arguments of that analysis | see the next table |
+
+Each analysis has arguments of its own, given after `analysis =`.
+
+| Analysis | Argument | What it says | Default |
+|---|---|---|---|
+| every one | `span` | The first and the last year read, as `c(2013, 2025)` | every year |
+| | `n` | The rows of a long table that are printed; `Inf` for all | 20 |
+| `"descriptives"` | `current_year` | The year that ages and citations per year are counted to | this year |
+| | `references` | Whether the cited references are counted (the slow part) | `TRUE` |
+| | `every` | Describe each period of this many years on its own | the whole corpus |
+| `"production"` | none beside `span` | | |
+| `"growth"` | `drop_last` | Leave the last year out of the fit, as an incomplete year | `FALSE` |
+| | `conf_level` | The level of the intervals | 0.95 |
+| `"lifecycle"` | `drop_last` | Leave the last year out of the fit | `FALSE` |
+| | `forecast` | The years after the last that the fitted curve is drawn to | 0 |
+| | `conf_level` | The level of the intervals | 0.95 |
+| `"trends"` | `conf_level` | The level of the intervals; a trend is called when p is below 1 less this | 0.95 |
+| | `adjust` | An adjustment of the p-values for the number of indicators, if wanted | `"none"` |
+| | `recent` | The age up to which a reference is recent, for Price's index | 5 |
+| | `references` | Whether the cited references are read (the slow part) | `TRUE` |
+| | `min_papers` | The papers a year needs to be among the years tested | 1 |
+| | `sample_papers` | The number of papers the rarefied count of keywords is for | the smallest year |
 
 ## Data and corpus
-The data are the learning analytics literature exported from Scopus: 9,766 papers published from
-2010 to 2025, with duplicates removed. The analysis uses the authors, the source, the year, the
-document type, the author keywords, the citation counts recorded by Scopus and the addresses of the
-authors. `country_extract()` reads the country of each author and of the corresponding author from
-the addresses. Authors are identified by name as recorded; names were not disambiguated, and
-spellings of one keyword were not merged.
+
+The data are `computational_thinking`, the bibliography that ships with the package: the papers with
+"computational thinking" in their title or abstract published in the venues dedicated to computing
+education research (SIGCSE, ITiCSE, ICER, Koli Calling, WiPSCE, the Australasian Computing Education
+Conference, CompEd, ACM Transactions on Computing Education, Computer Science Education, Informatics
+in Education and the International Journal of Computer Science Education in Schools). It follows the
+study of Saqr et al. (2021) and was taken from OpenAlex (Priem et al., 2022) on 3 December 2026 and
+read by `data_read()`; editorials, abstracts of talks and the front matter of proceedings were left
+out. The script that builds it is `data-raw/computational_thinking.R` in the source of the package.
 
 ```{r library, eval = FALSE}
 library(scientometrics)
 ```
 
-```{r data, message = TRUE}
-la <- readRDS("../../tmp/functions/data/lak.rds")
-la <- country_extract(la)
+```{r data}
+ct <- computational_thinking
 ```
 
-A country was read for 35,611 of 35,865 authorships, in 9,707 of the 9,766 papers. The country of
-the corresponding author comes from the correspondence address in 5,609 papers and from the first
-address in 4,097, and is missing in 60.
+The data is used as it ships. OpenAlex gives the country of each author's institution, so the
+countries are already in the data, and `country_extract()`, which reads countries from addresses as
+written, is not needed: run on this data it finds fewer countries than OpenAlex gives. The data has
+limits. Authors are identified by name as recorded, and names were not disambiguated. The keywords are
+those OpenAlex assigns to a paper, not those its authors chose, although the description below calls
+them author keywords. The citation counts are those of the day the data was taken, and the year 2026
+ends a month after it, so its papers are nearly, but not certainly, all in.
 
-## All the analyses in one call
-
-The package names every function by its subject: `sources()`, `countries()`, `authors()`,
-`keywords()`, `citations()` and `field()` each run the analyses of one subject. Called with the data
-alone, a subject runs its core analyses and returns them together; `analysis = "all"` runs every
-one. Printing the result lists the analyses, and `get_results()` takes the table of one.
-
-```{r subjects, fig.height = 5.5}
-all_sources <- sources(la, plot = TRUE)
-all_sources
-get_results(all_sources, analysis = "descriptives")
-all_countries <- countries(la, plot = TRUE)
-all_countries
-get_results(all_countries, analysis = "collaboration")
-```
-
-Every analysis is also a function of its own, named by the subject and the analysis:
-`sources(la, analysis = "bradford")` is `source_bradford(la)`. The sections below use these
-functions, since each takes the arguments of its analysis.
-
-## Composition of the corpus
+## Description
 
 The composition of the corpus is described by its size and time span, its sources and document
 types, its authors and their teams, the countries of the authors, its keywords, its citations and
-references, and the completeness of each field. Ages and citations per year are counted to 2026, so
-that the description does not change with the year it is computed in.
+references, and the completeness of each field. Ages and citations per year are counted to 2026, the
+year the data was taken, so that the description does not change with the year it is computed in.
 
-```{r describe}
-corpus <- field_descriptives(la, current_year = 2026)
-corpus
+```{r field-descriptives}
+described <- field(ct, analysis = "descriptives", current_year = 2026)
+described
 ```
 
-The 9,766 papers appeared in 2,432 sources over 16 years; half of them were published in 2021 or
-later, and the largest year is the last, with 1,300 papers (13.3%). Conference papers are 54.2% of
-the corpus, articles 37.7% and book chapters 8.2%. The papers have 19,157 authors, 3.67 per paper on
-average; 9.6% of the papers have one author, and 74.9% of the authors have one paper. The papers
-hold 192,609 citations, a mean of 19.72 and a median of 6 per paper; 15.0% are uncited, and the most
-cited tenth of the papers hold 59.8% of all citations. The fields are nearly complete, with two
-exceptions: 9.2% of the papers have no author keywords, and only 84.6% have a DOI.
+The 760 papers appeared in 11 venues from 2007 to 2026, in 19 years: no paper is from 2008. Half of
+them were published in 2021 or later, and 2021 is the largest year, with 72 papers (9.5%). Conference
+papers are 73.6% of the corpus, articles 25.1% and reviews 1.3%, as fits a field whose venues are
+mostly conferences. The papers have 1,756 authors, 3.56 per paper on average; 16.2% of the papers
+have one author, and 77.5% of the authors have one paper, so most authors pass through the topic
+once. The authors come from 56 countries, and 10.1% of the papers have authors in several countries.
+The papers hold 22,091 citations, a mean of 29.07 and a median of 9 per paper; 14.2% are uncited, and
+the most cited tenth of the papers hold 59.4% of all citations. The h-index of the corpus is 72. The
+fields are nearly complete: 99.1% of the papers have an abstract, 99.6% a DOI and 98.0% a reference
+list; every paper has keywords, because OpenAlex assigns them.
 
-## Research topics: the most frequent keywords
+The figure of the description shows the last of these: the share of the papers that hold each field.
 
-The topics of a literature are first read from the frequencies of its author keywords, counted as
-appearances as in bibliometrix (Aria & Cuccurullo, 2017). The search term of the corpus, learning
-analytics, is left out, since every paper on the topic would carry it.
-
-```{r frequencies}
-keywords <- keyword_descriptives(la, n = 10, remove = "learning analytics")
-keywords
+```{r field-descriptives-plot}
+plot(described)
 ```
 
-Without the search term, the author keywords hold 14,255 distinct keywords and 39,445 appearances.
-The most frequent are educational data mining (649 appearances, in 6.6% of the papers), machine
-learning (564) and higher education (547). The ten most frequent keywords together account for 9.3%
-of all appearances: the vocabulary is wide and no keyword dominates it.
+## Production
 
-```{r frequencies-plot, fig.height = 4.5}
-plot(keywords)
+The production of the field is the number of its papers in each year, with their share of all the
+papers and their mean citations.
+
+```{r field-production}
+produced <- field(ct, analysis = "production")
+produced
 ```
 
-## Scattering of the literature over sources: Bradford's law
+The field has 3 papers in 2007, none in 2008, and between 8 and 26 a year from 2009 to 2016. The output rises to 40 in
+2017 and 45 in 2018, and reaches about 70 a year from 2019 to 2021 (71, 70 and 72). It has not risen
+since: 61 to 66 papers a year from 2022 to 2024, 47 in 2025 and 71 in 2026. A fall in one year of a
+corpus of eleven venues can come from the proceedings of one venue missing from OpenAlex in that year,
+so the low count of 2025 is better checked venue by venue (the chapter on sources) before it is read
+as a fall of the field. The mean citations of a year's papers fall from 98.9 for the papers of 2011 to
+0.5 for those of 2026, since recent papers have had less time to be cited.
 
-Bradford's law is fitted in two forms. In its zonal form, the sources are ranked by their papers and
-cut into three zones that each hold about a third of the papers; the numbers of sources in the zones
-then stand as
+The table has no row for 2008, the year without a paper; the figure below shows the years that have
+papers.
 
-$$
-n_1 : n_2 : n_3 = 1 : k : k^2 ,
-$$
-
-where $n_z$ is the number of sources in zone $z$ and $k$ is the Bradford multiplier. In its
-graphical form, the cumulative number of papers of the $r$ most productive sources grows with the
-logarithm of the rank,
-
-$$
-R(r) = a + b \ln r ,
-$$
-
-where $R(r)$ is the number of papers in the sources of rank 1 to $r$, and $a$ and $b$ are fitted by
-least squares. As in bibliometrix, $k$ is the mean of the two ratios between consecutive zones. The
-fitted line is compared with the observed curve by the largest gap between the two cumulative
-shares at the same rank; this is a distance and not a test, since no distribution of the gap under
-the law is known.
-
-```{r bradford}
-bradford <- source_bradford(la)
-bradford
+```{r field-production-plot}
+plot(produced)
 ```
 
-The core of the field is 19 sources (0.8% of them), which publish 33.6% of the papers. The second
-zone takes 208 sources and the third 2,206 (90.7%) for the same share of papers, a multiplier of
-10.78. The line on the logarithm of the rank explains 99.5% of the variance of the cumulative
-counts, and the largest gap between the observed and the fitted cumulative share is 8.7 percentage
-points. In the figure the observed curve (solid) lies above the fitted line (dashed) among the
-first ten sources and again at the end of the tail.
-
-```{r bradford-plot}
-plot(bradford)
-```
-
-## Concentration of publication in sources
-
-Concentration is the inequality with which papers are spread over the sources. With $x_i$ the papers
-of entry $i$, sorted from fewest to most, $n$ entries and $T$ papers in all, the Gini coefficient
-(Gini, 1912) is
-
-$$
-G = \frac{\sum_{i=1}^{n} (2i - n - 1)\, x_i}{n T} ,
-$$
-
-twice the area between the Lorenz curve (Lorenz, 1905) and the line of equal shares. It is 0 when
-every entry has the same number of papers and approaches 1 when one entry holds them all. Beside it
-stand the Herfindahl-Hirschman index $\sum_i (x_i / T)^2$, its inverse as an effective number of
-entries, the shares of the top entries, and the fewest entries that hold half of the papers.
-
-```{r concentration}
-uneven <- source_concentration(la)
-uneven
-```
-
-The Gini coefficient of the sources is 0.69. Half of the papers appear in 66 of the 2,432 sources
-(2.71%); the top 1% of the sources hold 37.24% of the papers and the top 10% hold 67.66%. The corpus
-is as concentrated as one of 72.89 sources of equal size. The Lorenz curve shows the same
-inequality.
-
-```{r concentration-plot, fig.height = 5.5}
-plot(uneven)
-```
-
-## Productivity of authors: Lotka's law
-
-Lotka's law states that the share of authors who write $x$ papers is
-
-$$
-f(x) = \frac{C}{x^{\beta}}, \qquad x = 1, 2, \ldots ,
-$$
-
-where $C$ is a constant and $\beta$ the exponent, near 2 in Lotka's (1926) data. The exponent is
-estimated in two ways. The regression of bibliometrix fits a least-squares line of $\log_{10} f(x)$
-on $\log_{10} x$, one point per number of papers. The maximum-likelihood estimate fits the discrete
-power law $p(x) = x^{-\beta} / \zeta(\beta)$, where $\zeta$ is the Riemann zeta function, to the
-papers of every author (Clauset et al., 2009). The fit is tested by the Kolmogorov-Smirnov distance
-between the share of authors with $k$ papers or fewer and the share the law gives, for $\beta = 2$
-and for the maximum-likelihood $\beta$; each p-value is the share of 1,000 sets of authors drawn
-from the law that lie at least as far from it as the data, with $\beta$ fitted again to every set
-for the fitted law (Clauset et al., 2009).
-
-```{r lotka}
-lotka <- authorship_lotka(la)
-lotka
-```
-
-Three authors in four (75.1%) wrote one paper, against 61.4% under Lotka's law with $\beta = 2$;
-12.3% wrote two, against 15.4%. The regression gives $\beta = 1.95$ ($R^2 = 0.898$), and the
-maximum-likelihood estimate is 2.50 (95% interval 2.48 to 2.52). The two estimates differ because
-the regression weights every number of papers equally and the likelihood weights every author
-equally, and the authors with one paper dominate the likelihood. The data lies far from the
-inverse-square law (a distance of 0.143) and close to the fitted law (0.006), yet both tests reject
-the law (p = 0.001, the smallest that 1,000 simulations can give): with some 20,000 authors even a
-small departure is more than chance explains. The departure lies at both ends: the corpus has more
-authors with one paper than the law predicts and fewer with two to about a hundred.
-
-```{r lotka-plot}
-plot(lotka)
-```
-
-## Growth of the literature
+## Growth
 
 The growth of the literature is estimated by regressing the papers of each year on the year with a
 log link,
@@ -248,190 +170,218 @@ $$
 with $r$ in percent a year and $T_2$ in years. Two simpler rates stand beside them: the compound
 annual growth rate between the first and the last year, and the mean of the year-to-year changes.
 
-```{r growth}
-grown <- field_growth(la)
+```{r field-growth}
+grown <- field(ct, analysis = "growth")
 grown
 ```
 
-The output grows by 16.3% a year (95% interval 11.8% to 21.0%) and doubles every 4.6 years (3.6 to
-6.2). The two simpler rates rest on the few papers of the first years: from 1 paper in 2010, the
-compound rate is 61.3%, and the mean of the yearly changes is 217.8% with an interval from -164.1%
-to 599.7%. The exponential curve fits poorly. The counts scatter 54.0 times more than Poisson counts
-would; the fitted curve lies above the counts from 2010 to 2013 and from 2022 to 2025 and below them
-from 2014 to 2021, so the growth was faster than exponential at first and slower in the last years.
+The output grows by 12.1% a year (95% interval 8.3% to 15.9%) and doubles every 6.1 years (4.7 to
+8.7). The fit counts 2008 as a year with no paper. The two simpler rates rest on single years: from 3
+papers in 2007 to 71 in 2026, the compound rate is 18.1%, and the mean of the yearly changes is 14.4%
+with an interval from -12.7% to 41.5%. The exponential curve does not describe the shape of the
+growth. The counts scatter 5.1 times more than Poisson counts would; they lie above the fitted curve
+from 2017 to 2023 and below it from 2024 to 2026, where the curve expects 91 papers in 2026 and the
+data has 71. The output grew faster than exponential to 2019 and has not grown since.
 
-```{r growth-plot}
+```{r field-growth-plot}
 plot(grown)
 ```
 
 The last year of an export may be incomplete and pull the rate down, so the fit is repeated without
 it.
 
-```{r growth-drop}
-grown_without_last <- field_growth(la, drop_last = TRUE)
+```{r field-growth-drop}
+grown_without_last <- field(ct, analysis = "growth", drop_last = TRUE)
 grown_without_last
 ```
 
-Without 2025 the rate is 17.4% a year (12.1% to 23.0%). The intervals with and without the last year
-overlap almost entirely.
+Without 2026 the rate is 13.0% a year (8.9% to 17.3%) and the doubling time 5.7 years (4.3 to 8.2).
+The intervals with and without the last year overlap almost entirely.
 
-## The distribution of citations
-
-The citations of a paper are those recorded by Scopus, from all the documents it indexes. Their
-distribution is described by the number of papers with each number of citations and by its
-quantiles.
-
-```{r distribution}
-spread <- citation_distribution(la)
-spread
+```{r field-growth-drop-plot}
+plot(grown_without_last)
 ```
 
-The citations per paper have a mean of 19.72 and a standard deviation of 51.55. A quarter of the
-papers have 2 citations or fewer, half have 6 or fewer and three quarters 18 or fewer; one paper in
-ten has 47 or more and one in a hundred more than 211, up to 1,175. The mean is more than three
-times the median because of this long tail, shown below up to the 99th percentile.
+## Life cycle
 
-```{r distribution-plot}
-plot(spread)
+Exponential growth cannot last. The life cycle of a field is described by a logistic curve of its
+cumulative papers, which grows fastest at its middle and levels off at a ceiling (Meyer et al.,
+1999). The curve has three parameters:
+the ceiling $K$, the papers the field would reach in all; the year of the peak, when the yearly
+output is largest; and the time $\Delta t$ the field takes to grow from 10% to 90% of $K$.
+
+```{r field-lifecycle}
+cycle <- field(ct, analysis = "lifecycle")
+cycle
 ```
 
-## Geographical distribution of research
+The fitted ceiling is 1,026 papers (95% interval 851 to 1,236), of which the 760 published so far
+are about three quarters. The peak of the yearly output falls in 2022.4 (2021.2 to 2023.5) at about 70
+papers a year, and the field takes 16.2 years (13.0 to 20.1) from 10% to 90% of the ceiling, which the
+curve places in 2014 and 2030. The curve explains 90.9% of the variance of the yearly counts. Here,
+unlike in a field still growing, the peak lies inside the data: the curve says that the output of
+these venues on computational thinking passed its peak around 2022. The ceiling is an extrapolation
+all the same, and a few more years of data would move it.
 
-The geography of a literature is read from the country of the corresponding author of each paper.
-The papers of a country are split into single-country papers (`scp`), whose authors are all in that
-country, and multiple-country papers (`mcp`), written with authors abroad (Aria & Cuccurullo, 2017).
-
-```{r countries}
-by_country <- country_collaboration(la, n = 10)
-by_country
+```{r field-lifecycle-plot}
+plot(cycle)
 ```
 
-The corresponding authors are in 114 countries. The United States lead with 1,475 papers (15.2% of
-the papers with a country), followed by Spain (732), Australia (646), and China and Germany (522
-each). The share of papers written with other countries (`mcp_ratio`) ranges from 0.08 in India and
-0.15 in the United States to 0.39 in Finland and 0.46 in the Netherlands. Citations per paper range
-from 7.57 (India) to 37.26 (the United Kingdom); these means are not adjusted for the age or the
-type of the papers.
+## Trends
 
-```{r countries-plot, fig.height = 4.5}
-plot(by_country)
+The yearly indicators of the field (its output, collaboration, community, references, themes and
+openness) are each tested for a trend with the Mann-Kendall test, and the change a year is Sen's
+slope. They are the subject of the chapter on the development of a field over time; here they are run
+to show that they are one more analysis of the same subject.
+
+```{r field-trends}
+trends <- field(ct, analysis = "trends")
+trends
 ```
 
-## Highly cited papers
+Of the 21 indicators, 14 rise, 4 fall and 3 show no trend between 2007 and 2026. The papers grow by
+3.87 a year (Sen's slope; 95% interval 2.88 to 4.83). The share of papers with authors in several
+countries rises from none to 20.0%, the references per paper from 6.67 to 35.13, and the open-access
+papers from none to 90.1%; the references of the last five years fall from 70.0% to 39.3% of all
+references (Price's index), so the field cites an older literature as it ages. The authors per paper
+rise from 2.00 to 3.49, but the rise is not shown (p = 0.068).
 
-The most cited papers are ranked by their citations, with two corrections for age. The citations per
-year divide the citations $c$ of a paper of year $y$ by its age, $c / (Y - y + 1)$, with $Y$ the
-`current_year`. The normalised citations divide $c$ by the mean citations of the papers of the same
-year, so that 1 is the average paper of its year; counts of papers of different years are otherwise
-not comparable (Waltman, 2016).
+The line above the table, which begins `field_status:`, is the message of the package on how the
+cited references were read for the indicators of the references.
 
-```{r cited}
-most_cited <- citation_ranking(la, n = 10, current_year = 2026)
-most_cited
+A trend that the test finds can be checked against the dependence of successive years with the
+correction of Hamed and Rao (1998). A trend that does not hold once that dependence is allowed for is
+marked "not after the correction" in the table. The correction needs a value in every year of the
+span, and this corpus has no paper in 2008, so, as the line under the table says, it was not computed
+for 15 of the trends: for them it could not be worked out, which is not the same as a trend that
+failed it. No trend in the table is marked "not after the correction". Reading from 2009, with
+`span = c(2009, 2026)`, gives the correction for every trend; the chapter on the development of a
+field does that.
+
+Each indicator has a figure of its own, asked for by its name in `measure`. The names are these.
+
+| Section | Indicator | `measure` |
+|---|---|---|
+| Output | Papers | `"papers"` |
+| Collaboration | Multi-authored papers, percent (degree of collaboration) | `"degree_of_collaboration"` |
+| Collaboration | Authors per paper (collaborative index) | `"collaborative_index"` |
+| Collaboration | Collaborative coefficient | `"collaborative_coefficient"` |
+| Collaboration | Papers with authors in several countries, percent | `"international_collaboration"` |
+| Community | First-time authors, percent of the year's authors | `"first_time_authors"` |
+| References | References per paper | `"references_per_paper"` |
+| References | References of the last 5 years, percent (Price's index) | `"price_index"` |
+| References | Age of the references, mean, years | `"mean_reference_age"` |
+| References | Age of the references, median, years | `"median_reference_age"` |
+| Themes | Distinct keywords (size of the vocabulary) | `"keywords"` |
+| Themes | Keywords per paper | `"keywords_per_paper"` |
+| Themes | Distinct keywords per paper | `"distinct_keywords_per_paper"` |
+| Themes | Distinct keywords expected in 3 papers (rarefied) | `"rarefied_keywords"` |
+| Themes | Keyword diversity: effective number (Hill 1) | `"keyword_diversity"` |
+| Themes | Keyword diversity: effective number (Hill 2) | `"keyword_diversity_2"` |
+| Themes | Keyword evenness (Pielou's J) | `"keyword_evenness"` |
+| Themes | Keywords shared with the year before (stability index) | `"keyword_stability"` |
+| Themes | New keywords, percent of the year's keywords | `"new_keywords"` |
+| Openness | Open-access papers, percent | `"open_access"` |
+| Openness | Papers acknowledging funding, percent | `"funding_acknowledged"` |
+
+One of them, the papers of each year:
+
+```{r field-trends-plot, fig.height = 3.5}
+plot(trends, measure = "papers")
 ```
 
-The most cited paper, Siemens (2013), has 1,175 citations, and seven of the ten most cited papers
-appeared between 2012 and 2015. Corrected for age, two recent papers stand out: Romero (2020) with
-158.29 citations a year and 44.58 times the mean of its year, and Yagci (2022) with 148.20 a year
-and 46.32 times the mean of its year.
+## The field in one call
 
-## The h-index of authors and sources
-The h-index of an author or a source is the largest number $h$ of its papers that have each been
-cited at least $h$ times (Hirsch, 2005). With the papers sorted by citations, most first, and $c_r$
-the citations of the paper of rank $r$,
+The analyses above are also run together: `field()` with `analysis = "all"` runs every one and
+returns them in one result.
 
-$$
-h = \max \{\, r : c_r \ge r \,\} .
-$$
-
-Three related indices stand beside it: the g-index, the largest $g$ whose $g$ most cited papers have
-at least $g^2$ citations together (Egghe, 2006); the m-index, $h$ divided by the years since the
-first paper; the fractional h-index `h_frac`, computed on citations divided by the number of authors
-(Koltun & Hafner, 2021); and the i10-index, the papers with ten citations or more.
-
-```{r hindex-authors}
-authors_h <- author_hindex(la, n = 10, current_year = 2026)
-authors_h
+```{r field}
+whole <- field(ct, analysis = "all")
+whole
 ```
 
-The highest h-index within the corpus is 60, for Dragan Gasevic, with 228 papers and a g-index of
-106; on citations shared among co-authors his fractional h-index is 24. The indices count the papers
-of this corpus only and are therefore indices within learning analytics, not of a career. The
-h-index of the whole corpus is 158.
+The figures of all the analyses, one after the other (drawn taller here, so that the panels of the
+trends can be read):
 
-```{r hindex-sources}
-sources_h <- source_hindex(la, n = 10, current_year = 2026)
-sources_h
+```{r field-plot, fig.height = 9}
+plot(whole)
 ```
 
-Among the sources, the ACM International Conference Proceeding Series has the highest h-index, 70,
-from 796 papers. Computers in Human Behavior reaches 51 with 89 papers, while the Journal of
-Learning Analytics reaches 36 with 172; its m-index, 4.50, is the highest of the ten, because its
-first paper in the corpus dates from 2019.
+## Every table and figure of the field
 
-## Concentration compared across the fields of the corpus
+Every table and every figure of the field is taken from the one result of `field()`, in the same way.
 
-The measures above apply to every field of the corpus. Computed together for all fields
-(`data_descriptives()`), they set the concentration of the sources against that of the keywords and of the
-countries.
+```{r field-reference, eval = FALSE}
+# Run: field(data, analysis = )
+whole <- field(ct)                          # the four core analyses
+whole <- field(ct, analysis = "all")        # every analysis, the life cycle too
+grown <- field(ct, analysis = "growth")     # one analysis, with its own arguments
+whole <- field(ct, plot = TRUE)             # run and draw in one call
 
-```{r fields}
-report <- data_descriptives(la, current_year = 2026, remove = "learning analytics")
-keywords_concentration <- keyword_concentration(report)
-keywords_concentration
-countries_concentration <- country_concentration(report)
-countries_concentration
+# Tables: get_results(whole, analysis = , table = , measure = )
+get_results(whole)                                              # the main table of each analysis, as a named list
+get_results(whole, analysis = "descriptives")                   # the corpus: size, years, authors, citations, completeness
+get_results(whole, analysis = "production")                     # papers, share and citations of each year
+get_results(whole, analysis = "growth")                         # growth rate, doubling time, compound and average rates
+get_results(whole, analysis = "growth", table = "fitted")       # papers and fitted papers of each year
+get_results(whole, analysis = "trends")                         # one row per indicator: first, last, slope, test, trend
+get_results(whole, analysis = "trends", table = "years")        # one row per indicator and year
+get_results(whole, analysis = "trends", table = "shares")       # the counts behind the indicators that are shares
+get_results(whole, analysis = "trends", measure = "papers")     # one indicator
+get_results(whole, analysis = "lifecycle")                      # the ceiling, the peak and the duration
+get_results(whole, analysis = "lifecycle", table = "fit")       # how well the curve fits
+get_results(whole, analysis = "lifecycle", table = "fitted")    # papers and fitted papers of each year
+
+# Figures: plot(whole, analysis = )
+plot(whole)                                                     # the figure of every analysis
+plot(whole, analysis = "descriptives")                          # the share of the papers that hold each field
+plot(whole, analysis = "production")                            # papers per year
+plot(whole, analysis = "growth")                                # papers per year with the fitted curve
+plot(whole, analysis = "trends")                                # every indicator, year by year
+plot(whole, analysis = "trends", measure = "papers")            # one indicator
+plot(whole, analysis = "lifecycle")                             # the logistic curve
 ```
-
-The two measures order the fields differently. By the Gini coefficient the keywords are the least
-concentrated (0.591), the sources come next (0.69) and the countries of the corresponding authors
-are the most concentrated (0.759). By the share of entries that hold half of the papers the order is
-reversed for sources and countries: half of the appearances fall on 2.71% of the sources, 4.82% of
-the keywords (687) and 7.02% of the countries (8 of 114). The Gini coefficient weighs the whole
-distribution, including the many sources and keywords with one paper, while the share for half
-describes only its top.
 
 ## References
 
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for comprehensive science mapping
-analysis. *Journal of Informetrics, 11*(4), 959--975. <https://doi.org/10.1016/j.joi.2017.08.007>
+Apiola, M., López-Pernas, S., & Saqr, M. (Eds.). (2023). *Past, present and future of computing education research: A global perspective*.
+Springer. <https://doi.org/10.1007/978-3-031-25336-2>
+
+Apiola, M., Saqr, M., López-Pernas, S., & Tedre, M. (2022). Computing education research compiled:
+Keyword trends, building blocks, creators, and dissemination. *IEEE Access, 10*, 27041--27068.
+<https://doi.org/10.1109/ACCESS.2022.3157609>
+
+Bobrowicz, K., López-Pernas, S., Teuber, Z., Saqr, M., & Greiff, S. (2024). Prospects in the field of
+learning and individual differences: Examining the past to forecast the future using bibliometrics.
+*Learning and Individual Differences, 109*, 102399. <https://doi.org/10.1016/j.lindif.2023.102399>
 
 Bornmann, L., & Mutz, R. (2015). Growth rates of modern science: A bibliometric analysis based on
 the number of publications and cited references. *Journal of the Association for Information Science
 and Technology, 66*(11), 2215--2222. <https://doi.org/10.1002/asi.23329>
 
-Bradford, S. C. (1934). Sources of information on specific subjects. *Engineering, 137*, 85--86.
-Reprinted in *Journal of Information Science, 10*(4), 176--180 (1985).
-<https://doi.org/10.1177/016555158501000407>
+Hamed, K. H., & Rao, A. R. (1998). A modified Mann-Kendall trend test for autocorrelated data.
+*Journal of Hydrology, 204*(1-4), 182--196. <https://doi.org/10.1016/S0022-1694(97)00125-X>
 
-Burrell, Q. L. (1992). The Gini index and the Leimkuhler curve for bibliometric processes.
-*Information Processing & Management, 28*(1), 19--33. <https://doi.org/10.1016/0306-4573(92)90089-I>
+López-Pernas, S., Saqr, M., & Apiola, M. (2023). Scientometrics: A concise introduction and a detailed
+methodology for mapping the scientific field of computing education research. In M. Apiola, S.
+López-Pernas, & M. Saqr (Eds.), *Past, present and future of computing education research: A global perspective* (pp. 79--99). Springer.
+<https://doi.org/10.1007/978-3-031-25336-2_5>
 
-Clauset, A., Shalizi, C. R., & Newman, M. E. J. (2009). Power-law distributions in empirical data.
-*SIAM Review, 51*(4), 661--703. <https://doi.org/10.1137/070710111>
-
-Egghe, L. (2006). Theory and practise of the g-index. *Scientometrics, 69*(1), 131--152.
-<https://doi.org/10.1007/s11192-006-0144-7>
-
-Gini, C. (1912). *Variabilità e mutabilità*. Tipografia di Paolo Cuppini.
-
-Hirsch, J. E. (2005). An index to quantify an individual's scientific research output. *Proceedings
-of the National Academy of Sciences, 102*(46), 16569--16572.
-<https://doi.org/10.1073/pnas.0507655102>
-
-Koltun, V., & Hafner, D. (2021). The h-index is no longer an effective correlate of scientific
-reputation. *PLOS ONE, 16*(6), e0253397. <https://doi.org/10.1371/journal.pone.0253397>
-
-Lorenz, M. O. (1905). Methods of measuring the concentration of wealth. *Publications of the
-American Statistical Association, 9*(70), 209--219. <https://doi.org/10.1080/15225437.1905.10503443>
-
-Lotka, A. J. (1926). The frequency distribution of scientific productivity. *Journal of the
-Washington Academy of Sciences, 16*(12), 317--323.
+Meyer, P. S., Yung, J. W., & Ausubel, J. H. (1999). A primer on logistic growth and substitution:
+The mathematics of the Loglet Lab software. *Technological Forecasting and Social Change, 61*(3),
+247--271. <https://doi.org/10.1016/S0040-1625(99)00021-9>
 
 Price, D. J. de S. (1963). *Little science, big science*. Columbia University Press.
 
-Waltman, L. (2016). A review of the literature on citation impact indicators. *Journal of
-Informetrics, 10*(2), 365--391. <https://doi.org/10.1016/j.joi.2016.02.007>
+Priem, J., Piwowar, H., & Orr, R. (2022). OpenAlex: A fully-open index of scholarly works, authors,
+venues, institutions, and concepts. <https://doi.org/10.48550/arXiv.2205.01833>
+
+Saqr, M., Ng, K., Oyelere, S. S., & Tedre, M. (2021). People, ideas, milestones: A scientometric study
+of computational thinking. *ACM Transactions on Computing Education, 21*(3), 1--17.
+<https://doi.org/10.1145/3445984>
+
+Saqr, M., Poquet, O., & López-Pernas, S. (2022). Networks in education: A travelogue through five
+decades. *IEEE Access, 10*, 32361--32380. <https://doi.org/10.1109/ACCESS.2022.3159674>
 
 Wedderburn, R. W. M. (1974). Quasi-likelihood functions, generalized linear models, and the
 Gauss-Newton method. *Biometrika, 61*(3), 439--447. <https://doi.org/10.1093/biomet/61.3.439>

@@ -56,7 +56,8 @@ test_that("a subject runs its analyses: the core, all, or those named", {
   expect_true(all(vapply(named, exists, logical(1), mode = "function")))
   # The tables: the main table of each analysis, of one, or another table of one.
   expect_identical(names(get_results(core)), names(core))
-  expect_identical(as.data.frame(get_results(core, analysis = "trends")), table_of(keyword_trends(yearly)))
+  # The table of the subject carries the `n` it was asked with, for the rows a document shows; the values are the same.
+  expect_equal(as.data.frame(get_results(core, analysis = "trends")), table_of(keyword_trends(yearly)), ignore_attr = "asked")
   expect_true("slope" %in% names(get_results(core, analysis = "trends", table = "tests")))
   expect_output(print(core), "keywords\\(\\): 2 analyses")
   # An analysis the data cannot support is left out and named, not silently dropped.
@@ -68,7 +69,10 @@ test_that("a subject runs its analyses: the core, all, or those named", {
   expect_true("evolution" %in% attr(suppressWarnings(quiet(themes(yearly, analysis = c("map", "evolution")))), "skipped")$analysis)
   expect_error(suppressWarnings(quiet(references(yearly, analysis = "all"))), class = "scientometrics_bad_input")
   expect_error(keywords(yearly, analysis = "survival"), class = "scientometrics_bad_input")
-  expect_error(keywords(yearly, span = c(2018, 2020)), class = "scientometrics_bad_input")
+  # An argument the analyses share goes to each of them (0.2.5 refused every argument but `n`); one that
+  # none of them has is refused, and named.
+  expect_setequal(get_results(quiet(keywords(yearly, span = c(2018, 2020))), analysis = "trends")$year, 2018:2020)
+  expect_error(quiet(keywords(yearly, nonsense = 1)), "`nonsense`", class = "scientometrics_bad_input")
   expect_error(keywords(yearly, analysis = 1), class = "scientometrics_bad_input")
   expect_error(get_results(core, analysis = "none"), class = "scientometrics_bad_input")
 })
@@ -151,4 +155,85 @@ test_that("fun() names the calls that take the tables and figures of a result, a
   utils::capture.output(listed <- fun())
   expect_setequal(unique(listed$subject), names(.subjects))
   expect_error(fun(1), class = "scientometrics_bad_input")
+})
+
+test_that("plot() of the result of a subject draws every analysis, or the one named", {
+  yearly <- data.frame(PY = rep(2018:2022, each = 4), DE = rep(c("MOOC", "AI; MOOC", "AI", "LMS"), 5))
+  found <- suppressMessages(keywords(yearly))
+  figures <- plot(found)
+  expect_s3_class(figures, "scientometrics_figures")
+  expect_named(figures, names(found))
+  expect_s3_class(plot(found, analysis = "trends"), "ggplot")
+  expect_error(plot(found, analysis = "nothing"), class = "scientometrics_bad_input")
+  expect_error(plot(found, n = 2), class = "scientometrics_bad_input")
+})
+
+# ---- review of 0.2.5: the figures of several analyses never pass over an error ------------------
+
+# A result whose figure fails in a way no plot method means: an error that is not a refusal.
+broken_result <- function() {
+  structure(list(broken = data.frame(value = 1)), class = c("convention_broken", "scientometrics_result", "list"),
+            describe = list(kind = "convention_broken", what = "keywords", title = "A result whose figure fails"))
+}
+# A result of a kind the package draws no figure of.
+figureless_result <- function() {
+  structure(list(plain = data.frame(value = 1)), class = c("scientometrics_result", "list"),
+            describe = list(kind = "convention_plain", what = "keywords", title = "A result without a figure"))
+}
+# A result whose figure refuses these data: a refusal, with its reason.
+refusing_result <- function() {
+  structure(list(refusing = data.frame(value = 1)), class = c("convention_refusing", "scientometrics_result", "list"),
+            describe = list(kind = "convention_refusing", what = "keywords", title = "A result with nothing to draw"))
+}
+bundle_of <- function(...) {
+  structure(list(...), class = "scientometrics_bundle", subject = "keywords",
+            skipped = data.frame(analysis = character(), reason = character()))
+}
+
+test_that("plot() of several analyses passes over an analysis without a figure and over nothing else", {
+  registerS3method("plot", "convention_broken", \(x, ...) stop("simulated failure"))
+  registerS3method("plot", "convention_refusing", \(x, ...) .bad_input("no burst to draw"))
+  drawn <- keyword_descriptives(yearly, current_year = 2026)
+  # A result that has no figure raises the class that says so, and is passed over without a word.
+  expect_error(plot(figureless_result()), class = "scientometrics_no_figure")
+  expect_error(plot(figureless_result()), class = "scientometrics_bad_input")
+  expect_no_warning(figures <- plot(bundle_of(ok = drawn, none = figureless_result())))
+  expect_named(figures, "ok")
+  # 0.2.5: names(plot(bundle)) was "ok", and the error was lost.
+  failed <- expect_error(plot(bundle_of(ok = drawn, broken = broken_result())), class = "scientometrics_figure_failed")
+  expect_match(conditionMessage(failed), "the figure of the analysis \"broken\" failed: simulated failure", fixed = TRUE)
+  expect_identical(failed$analysis, "broken")
+  expect_identical(conditionMessage(failed$parent), "simulated failure")
+  # Whatever the order of the analyses: the error is not passed over because another figure was drawn first or last.
+  expect_error(plot(bundle_of(broken = broken_result(), ok = drawn)), class = "scientometrics_figure_failed")
+  expect_error(plot(bundle_of(none = figureless_result(), broken = broken_result())), class = "scientometrics_figure_failed")
+  # A figure that refuses these data is left out, and a warning names the analysis and the reason.
+  expect_warning(kept <- plot(bundle_of(ok = drawn, refusing = refusing_result())),
+                 "no figure is drawn for the analysis \"refusing\": no burst to draw", class = "scientometrics_no_figure")
+  expect_named(kept, "ok")
+  # Nothing to draw at all is still refused.
+  expect_error(plot(bundle_of(none = figureless_result())), class = "scientometrics_bad_input")
+  # The same error by the analysis named.
+  expect_error(plot(bundle_of(ok = drawn, broken = broken_result()), analysis = "broken"), "simulated failure")
+})
+
+test_that("`plot = TRUE` on several analyses stops on an error of a figure, naming the analysis", {
+  path <- tempfile(fileext = ".pdf")
+  grDevices::pdf(path)
+  on.exit({
+    grDevices::dev.off()
+    unlink(path)
+  }, add = TRUE, after = FALSE)
+  # Every figure drawn: the result comes back as without `plot`.
+  expect_identical(quiet(keywords(yearly, plot = TRUE)), quiet(keywords(yearly)))
+  # 0.2.5: a plot that failed was read as "no figure" by a silent try().
+  expect_true(.has_figure(keyword_descriptives(yearly, current_year = 2026)))
+  expect_false(.has_figure(figureless_result()))
+  registerS3method("plot", "convention_broken", \(x, ...) stop("simulated failure"))
+  expect_error(.has_figure(broken_result()), "simulated failure")
+  failed <- expect_error(.bundle_figures(list(descriptives = keyword_descriptives(yearly, current_year = 2026),
+                                              broken = broken_result()), \(part) .figure_shown(part, TRUE)),
+                         class = "scientometrics_figure_failed")
+  expect_identical(failed$analysis, "broken")
+  expect_error(quiet(keywords(yearly, plot = 3)), class = "scientometrics_bad_input")
 })

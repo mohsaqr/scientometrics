@@ -422,7 +422,7 @@ test_that("data_completeness() gives each field its share missing by hand, whate
   expect_equal(strict$missing[strict$field == "doi"], 1L)
   reversed <- get_results(quiet(data_completeness(papers[4:1, ])), "completeness")
   expect_equal(reversed, table)
-  expect_equal(as.data.frame(quiet(data_completeness(papers))), table, ignore_attr = "class")
+  expect_equal(as.data.frame(quiet(data_completeness(papers))), table, ignore_attr = c("class", "asked"))
 })
 
 test_that("data_merge() keeps every record once, with its origin, for three sources", {

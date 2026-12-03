@@ -1,3 +1,69 @@
+# scientometrics 0.2.5
+
+## A bibliography in the package
+
+* `computational_thinking` ships with the package: the 760 papers with "computational thinking" in their title or
+  abstract published from 2007 to 2026 in the venues dedicated to computing education research, taken from
+  OpenAlex, whose data is in the public domain. Every analysis of the package runs on it, so the examples and the
+  tutorials need no file of the reader.
+* `reference_resolve()` writes the references of OpenAlex data, which are identifiers of the cited works, as
+  references with first author, year, source, volume, page and DOI, by looking the works up on OpenAlex. After it
+  the analyses of references run on OpenAlex data.
+* Reading OpenAlex JSON gives `corresponding_country`, the country of the author flagged as corresponding or of
+  the first author who has one, so that `countries()` runs; and the funders, which OpenAlex now writes under
+  another name.
+
+## Figures and articles
+
+* `plot()` of the result of a subject, such as `plot(field(data))`, draws the figure of every analysis it holds;
+  `plot(x, analysis = "growth")` draws one.
+* The tutorial on describing a body of literature is now "Describing a field" and holds the field alone, every
+  analysis run as `field(data, analysis = )`. The sources, the keywords and the countries have articles of their
+  own, the authors article gains the h-index and the mobility of authors, and the citations article the
+  distribution of citations and the most cited papers.
+
+## One `n`, by every route
+
+* `n` is the rows shown everywhere: on screen, in a document, in a table taken with `get_results()` and in the
+  list of tables `get_results(x)` gives. A ranking is whole; another table is whole up to `max(50, n)` rows and
+  otherwise shows `max(20, n)` with a line saying how to see all of it. Every analysis takes `n`, called by itself
+  or through its subject, and a call of several analyses passes `n`, `span`, `remove` and the other shared
+  arguments to each analysis that has them.
+* The default of `n` is 20 in the trends, the co-occurrences, `author_production()` and the thematic maps.
+* **Changed:** in `theme_map()`, `theme_evolution()` and `themes()`, `n` is the rows shown; the number of terms
+  admitted to the network is `terms` (default 250). `citation_local()` has `n` and draws the `n` papers it lists.
+  In `author_mobility()`, `n` is the mobile authors shown, and the figures draw the moves of those authors.
+* `plot()` of several analyses no longer hides a figure that fails: it stops and names the analysis. An analysis
+  that has no figure is passed over.
+
+## Corrections after an outside review
+
+* `country_descriptives(counting = "fractional")`, and the other countings, rank and count by the shares asked
+  for (they reported the corresponding-author counts); the column `papers_whole` gives the papers behind the
+  other measures. An author with two countries is two countries, in the counts and in the networks, and a
+  country taken out with `remove` no longer hands its share to the others. `counting` is refused for the fields
+  it does not apply to.
+* The interval of `*_concentration(boot = )` was biased towards concentration: resampled papers looked like
+  repeated entries. It is now built on Simpson's unbiased estimate, for the HHI and the effective number of
+  entries, and its coverage was checked by simulation; the entries holding half the papers have no interval, and
+  the table says why in `note`.
+* `citation_historiograph()`: a paper of the data is one work however it is cited, and does not cite itself; a
+  work outside the data is known by its DOI or identifier; `by` and `references` are followed in every path; an
+  open end of `cited_span` is no bound; scores do not depend on the years, and works without a year are counted
+  and said, not drawn; a request OpenAlex refuses is a warning, never an empty reference list. It takes `plot`.
+* `author_mobility()` says how many authors it follows by identifier and how many by name alone (column
+  `followed_by`), and `by_name = FALSE` leaves the latter out; a paper whose last identifier is empty is no
+  longer lost; the arrowheads of the map do not meet.
+* Reading OpenAlex JSON: the corresponding country is that of the flagged author even when that author has no
+  name, and the invisible marks of direction are taken out of names.
+* `reference_resolve()` reads every page of an answer, asks again for what a short answer left out, and lists
+  what OpenAlex does not hold (attribute `not_found`); a work found without author, year or source keeps its
+  identifier; a DOI holding ";" or "," is written and read back whole.
+* The figure of a distribution says how many observations lie beyond what is drawn. Names written with capitals
+  keep them in figures ("ICER", "SRI International"). A year or a seed is never written "2,026". What `print()`
+  says beside a status table is said in a document too, and a trend whose correction for serial dependence could
+  not be worked out is "not computed", not "not after the correction".
+
 # scientometrics 0.2.4
 
 * `author_mobility()` finds the authors who move between countries (or institutions) by reading the affiliation of

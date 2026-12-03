@@ -521,7 +521,7 @@ test_that("citation_local() equals bibliometrix::localCitations() but for the ac
 
 test_that("citation_historiograph() returns bibnets' nodes and edges", {
   skip_if_not_installed("bibnets")
-  history <- quietly(citation_historiograph(cites(), n = 2))
+  history <- quietly(citation_historiograph(cites(), n = 2, outside = FALSE))
   expect_named(history, c("historiograph", "edges", "matching"))
   # The two most locally cited: paper 1 (2), then paper 2 (1, before paper 3 in the data).
   expect_identical(history$historiograph$id, c("KIM J, 2018, J A", "LEE A, 2020, J B"))
@@ -529,7 +529,7 @@ test_that("citation_historiograph() returns bibnets' nodes and edges", {
   expect_equal(nrow(history$edges), 3)
   expect_true(all(history$edges$year_from >= history$edges$year_to))
   # min_lcs = 2 keeps paper 1 alone.
-  expect_equal(nrow(quietly(citation_historiograph(cites(), min_lcs = 2))$historiograph), 1)
+  expect_equal(nrow(quietly(citation_historiograph(cites(), min_lcs = 2, outside = FALSE))$historiograph), 1)
 })
 
 # ---- figures ------------------------------------------------------------------------------
@@ -544,7 +544,7 @@ test_that("every result of the citations has a figure", {
   expect_true(built(quietly(reference_years(cites()))))
   skip_if_not_installed("bibnets")
   expect_true(built(quietly(citation_local(cites()))))
-  expect_true(built(quietly(citation_historiograph(cites()))))
+  expect_true(built(quietly(citation_historiograph(cites(), outside = FALSE))))
 })
 
 test_that("the spectrum names at most five peaks, never two years on top of each other", {
@@ -560,11 +560,57 @@ test_that("the spectrum names at most five peaks, never two years on top of each
   expect_gte(min(diff(sort(as.numeric(named$label)))), 71 / 25)
 })
 
-test_that("the historiograph writes each name to the right of its paper", {
+test_that("the historiograph sets each work on a level of its own, with its name on it", {
   skip_if_not_installed("bibnets")
-  layers <- ggplot2::ggplot_build(plot(quietly(citation_historiograph(cites()))))$data
+  layers <- ggplot2::ggplot_build(plot(quietly(citation_historiograph(cites(), outside = FALSE))))$data
   named <- layers[[which(vapply(layers, \(layer) "label" %in% names(layer), logical(1)))]]
-  expect_true(all(named$hjust == 0))
+  # Three papers, three levels; each named by the family name of its first author and its year.
+  expect_setequal(named$y, 1:3)
+  expect_setequal(named$label, c("Kim, 2018", "Lee, 2020", "Koenig, 2021"))
+})
+
+test_that("the levels of the historiograph are one each, whatever the order of the works", {
+  ids <- c("a", "b", "c", "d", "e")
+  level <- .ch_levels(ids, from = c("b", "c", "d", "e"), to = c("a", "a", "b", "b"), cited = c(9, 5, 2, 2, 1))
+  expect_setequal(level, 1:5)
+  # The same works given in another order have the same levels.
+  turned <- .ch_levels(rev(ids), from = c("e", "d", "c", "b"), to = c("b", "b", "a", "a"), cited = rev(c(9, 5, 2, 2, 1)))
+  expect_identical(turned, rev(level))
+  expect_identical(.ch_levels("a", character(), character(), 1), 1L)
+})
+
+test_that("citation_historiograph() keeps the most cited works outside the data by default", {
+  skip_if_not_installed("bibnets")
+  skip_if(!"outside" %in% names(formals(bibnets::historiograph)), "bibnets without `outside`")
+  papers <- data.frame(
+    SR = c("KIM J, 2018, J A", "LEE A, 2020, J B", "CHO M, 2021, J C"),
+    AU = c("KIM J", "LEE A", "CHO M"), TI = c("LEARNING NETWORKS", "MAPS OF SCIENCE", "A STUDY"),
+    PY = c(2018, 2020, 2021),
+    CR = c("ROOT A., THE FOUNDING WORK, OLD J, 1, pp. 33-35, (2006)",
+           "ROOT A., THE FOUNDING WORK, OLD J, 1, pp. 33-35, (2006); KIM J., LEARNING NETWORKS, J A, 3, (2018)",
+           "ROOT A., THE FOUNDING WORK, OLD J, 1, pp. 33-35, (2006); KIM J., LEARNING NETWORKS, J A, (2018)"),
+    stringsAsFactors = FALSE
+  )
+  history <- quietly(citation_historiograph(papers))
+  nodes <- get_results(history, "historiograph")
+  # Hand count: the founding work is cited by all 3 papers and is not in the data; paper 1 by 2.
+  expect_equal(nodes$lcs, c(3, 2))
+  expect_identical(nodes$in_data, c(FALSE, TRUE))
+  expect_equal(nodes$year, c(2006, 2018))
+  expect_identical(unname(attr(history, "describe")$labels), c("Root, 2006", "Kim, 2018"))
+  # The papers of the data alone: paper 1 only, as before.
+  inside <- get_results(quietly(citation_historiograph(papers, outside = FALSE)), "historiograph")
+  expect_identical(inside$id, "KIM J, 2018, J A")
+  # A work outside the data and outside `cited_span` is left out.
+  late <- get_results(quietly(citation_historiograph(papers, cited_span = c(2010, 2026))), "historiograph")
+  expect_identical(late$id, "KIM J, 2018, J A")
+  expect_true(inherits(ggplot2::ggplot_build(plot(history)), "ggplot_built"))
+  bad <- \(...) expect_error(quietly(citation_historiograph(papers, ...)), class = "scientometrics_bad_input")
+  bad(outside = NA)
+  bad(fetch = "yes")
+  bad(cited_span = 2010)
+  # Asking OpenAlex needs data that came from OpenAlex.
+  bad(fetch = TRUE)
 })
 
 test_that("the source of a reference is read from each of its forms", {
@@ -1045,7 +1091,7 @@ test_that("citation_local() refuses bad input with one classed error", {
 
 test_that("citation_historiograph() keeps the cited end of every link, and each paper's score is its links", {
   skip_if_not_installed("bibnets")
-  history <- quietly(citation_historiograph(cites()))
+  history <- quietly(citation_historiograph(cites(), outside = FALSE))
   nodes <- get_results(history, "historiograph")
   edges <- get_results(history, "edges")
   # Papers 1, 2 and 3 are cited (LCS 2, 1, 1); paper 4 cites paper 3 and is kept only as a citer.
@@ -1054,10 +1100,10 @@ test_that("citation_historiograph() keeps the cited end of every link, and each 
   expect_true("CHO M, 2022, J D" %in% edges$from)
   expect_equal(vapply(nodes$id, \(id) sum(edges$to == id), integer(1), USE.NAMES = FALSE), nodes$lcs)
   # n = 1 keeps paper 1 and the two citations it receives.
-  one <- quietly(citation_historiograph(cites(), n = 1))
+  one <- quietly(citation_historiograph(cites(), n = 1, outside = FALSE))
   expect_identical(get_results(one, "edges")$from, c("LEE A, 2020, J B", "KOENIG J, 2021, J C"))
   # No paper reaches min_lcs = 3: an empty table, and a classed refusal to draw it.
-  empty <- quietly(citation_historiograph(cites(), min_lcs = 3))
+  empty <- quietly(citation_historiograph(cites(), min_lcs = 3, outside = FALSE))
   expect_equal(nrow(get_results(empty, "historiograph")), 0L)
   expect_error(plot(empty), class = "scientometrics_bad_input")
 })
@@ -1072,4 +1118,243 @@ test_that("citation_historiograph() refuses bad input with one classed error", {
   no_years <- cites()
   no_years$PY <- NULL
   bad(no_years)
+})
+
+# ---- the historiograph after the review of 0.2.5 (findings 1 to 5, 14, 17, 22, 23, 33) ----------------------
+
+# Papers for the historiograph: `id`, first author, title, year, DOI and the references as given.
+history_papers <- function(id, year, references, doi = NA_character_) {
+  data.frame(id = id, AU = paste("AUTHOR", id), TI = paste("TITLE OF", id), PY = year, DI = doi, CR = references,
+             stringsAsFactors = FALSE)
+}
+needs_outside <- function() {
+  skip_if_not_installed("bibnets")
+  skip_if(!"outside" %in% names(formals(bibnets::historiograph)), "bibnets without `outside`")
+}
+score_of <- function(nodes, id) nodes$lcs[match(id, nodes$id)]
+
+test_that("a paper of the data is one work of the historiograph and does not cite itself (review 1)", {
+  needs_outside()
+  full <- "SMITH J., ALPHA WORK, J X, 1, pp. 1-9, (2000), DOI 10.1234/abc"
+  papers <- history_papers(c("A", "B", "C"), c(2000, 2005, 2006), c(full, full, "SMITH J, 2000, J X, V1, P1"),
+                           doi = c("10.1234/abc", NA, NA))
+  history <- quietly(citation_historiograph(papers))
+  nodes <- get_results(history, "historiograph")
+  edges <- get_results(history, "edges")
+  # A is cited by B (by DOI) and by C (a shortened reference, the same work): one node, two citations.
+  expect_identical(nodes$id, "A")
+  expect_equal(score_of(nodes, "A"), 2)
+  expect_true(nodes$in_data)
+  expect_setequal(paste(edges$from, edges$to), c("B A", "C A"))
+  expect_false(any(edges$from == edges$to))
+  # The order of the rows changes nothing.
+  turned <- quietly(citation_historiograph(papers[c(3, 1, 2), ]))
+  expect_identical(get_results(turned, "historiograph"), nodes)
+  expect_setequal(paste(get_results(turned, "edges")$from, get_results(turned, "edges")$to), c("B A", "C A"))
+})
+
+test_that("a DOI is the identity of a work outside the data, the key only without one (review 2)", {
+  needs_outside()
+  two <- \(references) get_results(quietly(citation_historiograph(history_papers(c("A", "B"), c(2001, 2002), references))),
+                                   "historiograph")
+  # One DOI, two pages: one work, cited twice.
+  one_doi <- two(c("BLACK J, 1990, J ONE, V1, P1, DOI 10.1234/ex", "BLACK J, 1990, J ONE, V1, P2, DOI https://doi.org/10.1234/EX"))
+  expect_identical(one_doi$id, "doi:10.1234/ex")
+  expect_equal(one_doi$lcs, 2)
+  # One key, two DOIs: two works, each cited once.
+  two_dois <- two(c("BLACK J, 1990, J ONE, V1, P1, DOI 10.1234/one", "BLACK J, 1990, J TWO, V1, P1, DOI 10.1234/two"))
+  expect_setequal(two_dois$id, c("doi:10.1234/one", "doi:10.1234/two"))
+  expect_equal(score_of(two_dois, c("doi:10.1234/one", "doi:10.1234/two")), c(1, 1))
+  # No DOI: the key of references(), as before.
+  no_doi <- two(c("BLACK J, 1990, J ONE, V1, P1", "BLACK J, 1990, J ONE, V1, P1"))
+  expect_identical(no_doi$id, "work:BLACK|1990|P1")
+  # A reference without a DOI is the work of the one DOI its key states.
+  joined <- two(c("BLACK J, 1990, J ONE, V1, P1, DOI 10.1234/ex", "BLACK J, 1990, J ONE, V1, P1"))
+  expect_identical(joined$id, "doi:10.1234/ex")
+  expect_equal(joined$lcs, 2)
+  # The year of a work is not read out of its DOI.
+  undated <- two(c("BLACK J., A TITLE, DOI 10.1234/j.2011.05", "BLACK J., A TITLE, DOI 10.1234/j.2011.05"))
+  expect_identical(undated$id, "doi:10.1234/j.2011.05")
+  expect_true(is.na(undated$year))
+})
+
+test_that("the historiograph follows the rules of `by`, and an ambiguous reference by a rule of its own (review 3)", {
+  needs_outside()
+  # The only link is by DOI: with `by = "title"` paper A is not cited, and its DOI is no second work.
+  papers <- history_papers(c("A", "B"), c(2000, 2005), c(NA, "SOMEONE ELSE, OTHER TITLE, (2000), DOI 10.1234/abc"),
+                           doi = c("10.1234/abc", NA))
+  expect_message(by_title <- citation_historiograph(papers, by = "title"), "does not match it to")
+  expect_equal(nrow(get_results(by_title, "historiograph")), 0L)
+  expect_identical(get_results(quietly(citation_historiograph(papers)), "historiograph")$id, "A")
+  # Two papers with one DOI: the reference is the paper whose identifier sorts first, in any order of the rows.
+  shared <- history_papers(c("B", "A", "C"), c(2000, 2000, 2006), c(NA, NA, "SMITH J., ALPHA, J X, (2000), DOI 10.1234/abc"),
+                           doi = c("10.1234/abc", "10.1234/abc", NA))
+  expect_message(first <- citation_historiograph(shared), "1 reference fit two papers of the data or more")
+  orders <- list(c(1, 2, 3), c(2, 1, 3), c(3, 2, 1), c(3, 1, 2))
+  kept <- vapply(orders, \(rows) {
+    nodes <- get_results(quietly(citation_historiograph(shared[rows, ])), "historiograph")
+    paste(nodes$id, nodes$lcs, collapse = "; ")
+  }, character(1))
+  expect_identical(kept, rep("A 1", length(orders)))
+  # Quotes around a reference are read as the caller asked.
+  quoted <- history_papers(c("A", "B"), c(2000, 2005), c(NA, "\"SMITH J., ALPHA, J X, (2000), DOI 10.1234/abc\""),
+                           doi = c("10.1234/abc", NA))
+  expect_identical(get_results(quietly(citation_historiograph(quoted, strip_quotes = TRUE)), "historiograph")$id, "A")
+})
+
+test_that("the scores do not depend on the years, and works without a year are counted, not drawn (review 4)", {
+  needs_outside()
+  reference <- "SMITH J., ALPHA WORK, J X, (2000), DOI 10.1234/abc"
+  dated <- history_papers(c("A", "B"), c(2000, 2005), c(NA, reference), doi = c("10.1234/abc", NA))
+  undated <- history_papers(c("A", "B"), c(2000, NA), c(NA, reference), doi = c("10.1234/abc", NA))
+  expect_identical(get_results(quietly(citation_historiograph(undated)), "historiograph")[c("id", "lcs")],
+                   get_results(quietly(citation_historiograph(dated)), "historiograph")[c("id", "lcs")])
+  # A work without a year stays in the table and is not drawn; the dated work is, with a note under the figure.
+  papers <- history_papers(c("A", "B", "C"), c(2001, 2002, 2003),
+                           c("BLACK J., J X, V1, P1; WHITE K, 1990, J Y, V2, P7", "BLACK J., J X, V1, P1; WHITE K, 1990, J Y, V2, P7",
+                             "BLACK J., J X, V1, P1"))
+  expect_message(history <- citation_historiograph(papers, n = 1), "1 of the 2 works kept has no year")
+  nodes <- get_results(history, "historiograph")
+  # n = 1 is one work that can be drawn: the undated work ranks first and does not take its place.
+  expect_identical(nodes$id, c("work:BLACKJJXV1P1", "work:WHITE|1990|P7"))
+  expect_equal(nodes$lcs, c(3, 2))
+  expect_identical(is.na(nodes$year), c(TRUE, FALSE))
+  figure <- plot(history)
+  expect_identical(figure$data$id, "work:WHITE|1990|P7")
+  expect_match(figure$labels$caption, "1 work without a year")
+  # Only when no work kept has a year is there nothing to draw.
+  none <- quietly(citation_historiograph(papers[3, ], min_lcs = 1))
+  expect_identical(get_results(none, "historiograph")$id, "work:BLACKJJXV1P1")
+  expect_error(plot(none), class = "scientometrics_bad_input")
+})
+
+test_that("any column of references is read in every path, and an open end of `cited_span` is no bound (review 5)", {
+  needs_outside()
+  full <- "SMITH J., ALPHA WORK, J X, 1, pp. 1-9, (2000), DOI 10.1234/abc"
+  papers <- history_papers(c("A", "B", "C"), c(2000, 2005, 2006), c(NA, paste(full, "BLACK J, 1990, J ONE, V1, P1", sep = "; "),
+                                                                     "BLACK J, 1990, J ONE, V1, P1"),
+                           doi = c("10.1234/abc", NA, NA))
+  usual <- get_results(quietly(citation_historiograph(papers)), "historiograph")
+  renamed <- papers
+  renamed$custom <- renamed$CR
+  renamed$CR <- NULL
+  expect_identical(get_results(quietly(citation_historiograph(renamed, references = "custom")), "historiograph"), usual)
+  expect_identical(get_results(quietly(citation_historiograph(renamed, references = "custom", outside = FALSE)), "historiograph")$id, "A")
+  expect_error(quietly(citation_historiograph(renamed)), class = "scientometrics_bad_input")
+  kept <- \(span) get_results(quietly(citation_historiograph(papers, cited_span = span)), "historiograph")$id
+  expect_setequal(kept(c(NA, 2000)), c("work:BLACK|1990|P1", "A"))
+  expect_setequal(kept(c(1980, NA)), c("work:BLACK|1990|P1", "A"))
+  expect_setequal(kept(c(NA, NA)), c("work:BLACK|1990|P1", "A"))
+  # A paper of the data is never left out; the work of 1990 is, after 1995.
+  expect_identical(kept(c(1995, NA)), "A")
+})
+
+test_that("a request that fails is not an empty reference list (review 14)", {
+  needs_outside()
+  skip_if_not_installed("httr2")
+  local_mocked_bindings(.ch_backoff = \(attempt) 0)
+  asked <- character()
+  httr2::local_mocked_responses(\(req) {
+    work <- sub("^.*/works/([^?]+).*$", "\\1", req$url)
+    asked <<- c(asked, work)
+    switch(work,
+           W1 = httr2::response_json(200, body = list(id = "W1", referenced_works = list("https://openalex.org/W2"))),
+           W2 = httr2::response(429),
+           W3 = httr2::response_json(200, body = list(id = "W3", referenced_works = list())),
+           httr2::response(404))
+  })
+  # A dropped connection gives no answer: it is recorded, not read as an empty list.
+  no_answer <- with_mocked_bindings(.ch_reference_lists("W9", key = "none"), .package = "httr2",
+                                    req_perform = \(...) stop(errorCondition("no connection", class = "httr2_failure")))
+  expect_null(no_answer$lists$W9)
+  expect_identical(no_answer$status, c(W9 = NA_integer_))
+  lists <- .ch_reference_lists(c("W1", "W2", "W3"), key = "none")
+  expect_identical(lists$lists$W1, "W2")
+  expect_null(lists$lists$W2)
+  expect_identical(lists$lists$W3, character())
+  expect_identical(lists$status, c(W1 = 200L, W2 = 429L, W3 = 200L))
+  # Each work is asked for by itself (httr2 answers a mocked request once: the repeats are not seen here).
+  expect_setequal(asked, c("W1", "W2", "W3"))
+  references <- "ROOT A, 2006, OLD J, V1, P33; BASE B, 2000, OLD J, V2, P5; LEAF C, 2010, OLD J, V3, P9"
+  papers <- history_papers(c("A", "B"), c(2018, 2020), c(references, references))
+  papers$references_raw <- "W1; W2; W3"
+  expect_warning(history <- quietly(citation_historiograph(papers, fetch = TRUE, key = "none")),
+                 class = "scientometrics_openalex_failed")
+  nodes <- get_results(history, "historiograph")
+  read <- stats::setNames(nodes$references_read, nodes$id)
+  expect_identical(read[c("work:ROOT|2006|P33", "work:BASE|2000|P5", "work:LEAF|2010|P9")],
+                   c("work:ROOT|2006|P33" = TRUE, "work:BASE|2000|P5" = FALSE, "work:LEAF|2010|P9" = TRUE))
+  edges <- get_results(history, "edges")
+  expect_true("work:ROOT|2006|P33 work:BASE|2000|P5" %in% paste(edges$from, edges$to))
+  expect_warning(quietly(citation_historiograph(papers, fetch = TRUE, key = "none")), "1 of 3 works.*HTTP 429: 1")
+})
+
+test_that("min_lcs is checked and means one thing; two works have levels in any order (review 22)", {
+  needs_outside()
+  papers <- history_papers(c("A", "B"), c(2000, 2005), c(NA, "SMITH J., ALPHA WORK, J X, (2000), DOI 10.1234/abc"),
+                           doi = c("10.1234/abc", NA))
+  bad <- \(value) expect_error(quietly(citation_historiograph(papers, min_lcs = value)), class = "scientometrics_bad_input")
+  bad(NA)
+  bad(NA_real_)
+  bad(-1)
+  bad(1.5)
+  bad(c(1, 2))
+  bad("1")
+  bad(Inf)
+  # 0 keeps the paper nobody cites, with the works outside the data as without them.
+  inside <- get_results(quietly(citation_historiograph(papers, min_lcs = 0, outside = FALSE)), "historiograph")
+  outside <- get_results(quietly(citation_historiograph(papers, min_lcs = 0)), "historiograph")
+  expect_identical(outside$id, c("A", "B"))
+  expect_identical(outside[c("id", "lcs", "year")], inside[c("id", "lcs", "year")])
+  expect_identical(get_results(quietly(citation_historiograph(papers, min_lcs = 1)), "historiograph")$id, "A")
+  # The levels belong to the works, whatever the order they are given in, for any number of them.
+  levels_of <- \(ids, cited) stats::setNames(.ch_levels(ids, character(), character(), cited), ids)
+  expect_identical(levels_of(c("B", "A"), c(1, 1))[c("A", "B")], levels_of(c("A", "B"), c(1, 1)))
+  expect_setequal(levels_of(c("B", "A"), c(1, 1)), 1:2)
+  expect_identical(levels_of(c("B", "A"), c(1, 3))[c("A", "B")], levels_of(c("A", "B"), c(3, 1)))
+  expect_identical(.ch_levels(character(), character(), character(), numeric()), integer())
+  three <- c("c", "a", "b")
+  turned <- lapply(list(c(1, 2, 3), c(3, 2, 1), c(2, 3, 1)), \(rows) {
+    stats::setNames(.ch_levels(three[rows], "b", "a", c(1, 5, 2)[rows]), three[rows])[c("a", "b", "c")]
+  })
+  expect_true(all(vapply(turned, identical, logical(1), y = turned[[1L]])))
+})
+
+test_that("citation_historiograph() takes `plot` as the other analyses do (review 23)", {
+  needs_outside()
+  papers <- history_papers(c("A", "B"), c(2000, 2005), c(NA, "SMITH J., ALPHA WORK, J X, (2000), DOI 10.1234/abc"),
+                           doi = c("10.1234/abc", NA))
+  expect_true("plot" %in% names(formals(citation_historiograph)))
+  quiet <- quietly(citation_historiograph(papers, plot = FALSE))
+  expect_s3_class(quiet, "scientometrics_result")
+  path <- tempfile(fileext = ".pdf")
+  grDevices::pdf(path)
+  drawn <- tryCatch(quietly(citation_historiograph(papers, plot = TRUE)), finally = grDevices::dev.off())
+  expect_identical(drawn, quiet)
+  expect_gt(file.size(path), 0)
+  expect_error(quietly(citation_historiograph(papers, plot = NA)), class = "scientometrics_bad_input")
+})
+
+test_that("citation_local() returns, prints and draws the `n` papers asked for (review 17, 33)", {
+  skip_if_not_installed("bibnets")
+  bars <- \(figure) nrow(ggplot2::ggplot_build(figure)$data[[1L]])
+  every <- quietly(citation_local(cites()))
+  expect_equal(nrow(get_results(every, "local_citations")), 4L)
+  one <- quietly(citation_local(cites(), n = 1))
+  expect_identical(get_results(one, "local_citations")$id, "KIM J, 2018, J A")
+  expect_equal(bars(plot(one)), 1L)
+  expect_equal(bars(plot(every)), 4L)
+  expect_equal(bars(plot(every, n = 2)), 2L)
+  expect_equal(bars(plot(quietly(citations(cites(), analysis = "local", n = 3)))), 3L)
+  # The scores of the authors are counted on every paper, whatever `n`.
+  expect_equal(get_results(one, "authors"), get_results(every, "authors"), ignore_attr = "asked")
+  expect_error(citation_local(cites(), n = 0), class = "scientometrics_bad_input")
+  # The messages name the function as it is called.
+  said <- character()
+  withCallingHandlers(citation_local(cites()), message = \(m) {
+    said <<- c(said, conditionMessage(m))
+    invokeRestart("muffleMessage")
+  })
+  expect_true(any(grepl("^citation_local:", said)))
+  expect_false(any(grepl("local_citations_of", said)))
 })

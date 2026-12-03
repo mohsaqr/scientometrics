@@ -128,11 +128,20 @@
   if (!any(tabulate(terms$paper, nbins = nrow(data)) > 1L)) {
     .bad_input(sprintf("%s: no paper has two terms in `%s`, so the network has no link", caller, column))
   }
+  # A network needs two terms: with fewer, bibnets stops with an error that names neither the terms nor the cause.
+  occurrences <- table(terms$term)
+  least_papers <- if (is.numeric(min_occur) && length(min_occur) == 1L && !is.na(min_occur)) min_occur else 1
+  admitted <- min(sum(occurrences >= least_papers), top_n %||% Inf)
+  if (admitted < 2) {
+    .bad_input(sprintf("%s: the network would have %d term%s and a network needs two: %d of the %s terms of `%s` are in %s paper%s or more (`min_occur`); raise `terms` or lower `min_occur`",
+                       caller, admitted, if (admitted == 1) "" else "s", sum(occurrences >= least_papers),
+                       format(length(occurrences), big.mark = ","), column, format(least_papers, scientific = FALSE, big.mark = ","),
+                       if (least_papers == 1) "" else "s"))
+  }
   network <- bibnets::keyword_network(data, keywords = column, counting = counting, similarity = similarity,
                                       threshold = threshold, min_occur = min_occur, top_n = top_n, sep = sep)
   network <- as.data.frame(network)[c("from", "to", "weight", "count")]
   if (nrow(network) == 0L) .bad_input(sprintf("%s: the co-occurrence network has no link", caller))
-  occurrences <- table(terms$term)
   words <- unique(c(network$from, network$to))
   if (!all(words %in% names(occurrences))) {
     stop(sprintf("%s: bibnets returned terms not read from `%s`", caller, column), call. = FALSE)
@@ -262,6 +271,14 @@
   list(data = data, column = column)
 }
 
+# The terms admitted to the network, as bibnets takes them (its `top_n`): a whole number of 2 or more, since a
+# network needs two terms, or NULL for every term, asked for as NULL, Inf or "all".
+.tm_terms_admitted <- function(terms) {
+  if (is.null(terms)) return(NULL)
+  terms <- .bb_n(terms, "terms", least = 2)
+  if (is.finite(terms)) terms else NULL
+}
+
 .tm_check_arguments <- function(min_freq, per_thousand, cluster_on, resolution, runs, seed, label_weight, n_labels,
                                 assign_threshold, size, repel) {
   number <- \(value) is.numeric(value) && length(value) == 1L && is.finite(value)
@@ -301,13 +318,13 @@
 #' @details
 #' **The network.** [bibnets::keyword_network()] builds it, with bibnets'
 #' own arguments under their own names: `counting`, `similarity`,
-#' `threshold`, `min_occur` and `top_n`, which is `n` here. bibliometrix takes the
-#' 250 most frequent terms (`n = 250` here) and puts each co-occurrence
+#' `threshold`, `min_occur` and `top_n`, which is `terms` here. bibliometrix takes the
+#' 250 most frequent terms (its `n`, `terms = 250` here) and puts each co-occurrence
 #' `c_ij` in proportion to the papers of the two terms, `c_ij / (c_i c_j)`:
 #' that is bibnets' `similarity = "association"` with `counting = "full"`,
 #' the defaults here, which give the same weights to the last digit. bibnets'
 #' `"equivalence"`, `c_ij^2 / (c_i c_j)`, is bibliometrix's `"equivalence"`.
-#' bibnets ranks the terms for `n` by their papers; bibliometrix by
+#' bibnets ranks the terms for `terms` by their papers; bibliometrix by
 #' their appearances, so a term written twice in one paper counts twice
 #' there: near the 250th term the two may keep different terms.
 #'
@@ -382,14 +399,24 @@
 #'   the names. Default 5, per thousand papers (see `per_thousand`).
 #' @param per_thousand Read `min_freq` per thousand papers, with a floor of 2,
 #'   as bibliometrix does? Default `TRUE`. `FALSE` reads it as papers.
-#' @param n,counting,similarity,threshold,min_occur The network, as in
-#'   [bibnets::keyword_network()]: the `n` terms with most papers (its `top_n`)
-#'   (default 250, bibliometrix's `n`), how a paper counts (default
+#' @param n How many rows of each table are shown when the result is printed or
+#'   shown in a document, as everywhere in the package: a whole number of 1 or
+#'   more, or `Inf` or `"all"` for every row. Default 20. Every theme is
+#'   computed, returned and drawn whatever `n`: the map places each theme
+#'   against all the others, so none can be left out of it. The size of the
+#'   network is `terms`.
+#' @param terms How many terms the network is built from: those with most
+#'   papers (the `top_n` of [bibnets::keyword_network()], the `n` of
+#'   bibliometrix). A whole number of 2 or more, or `NULL`, `Inf` or `"all"`
+#'   for every term. Default 250, as bibliometrix. Up to version 0.2.5 this
+#'   was `n`.
+#' @param counting,similarity,threshold,min_occur The network, as in
+#'   [bibnets::keyword_network()]: how a paper counts (default
 #'   `"full"`), the proportion a link is put in (default `"association"`;
 #'   `"none"` keeps the counts), the smallest weight kept (default 0) and the
 #'   fewest papers a term is read with (default 1).
 #' @param ... An argument under its earlier name, taken for this version with a
-#'   warning of class `scientometrics_renamed`: `top_n` for `n`. Any other
+#'   warning of class `scientometrics_renamed`: `top_n` for `terms`. Any other
 #'   argument is refused.
 #' @param cluster The algorithm of igraph: `"louvain"` (default),
 #'   `"leiden"`, `"walktrap"`, `"fast_greedy"`, `"leading_eigen"`,
@@ -450,8 +477,9 @@
 #'     the kept partition) and `kept`.
 #'
 #'   `plot(x)` draws the map. Raises `scientometrics_bad_input` for a bad
-#'   `data` or argument, a missing column, bad `synonyms`, no paper with two
-#'   terms, a network without links, and no word with `min_freq` papers;
+#'   `data` or argument (`terms` below 2 among them), a missing column, bad
+#'   `synonyms`, no paper with two terms, a network of fewer than two terms
+#'   or without links, and no word with `min_freq` papers;
 #'   `scientometrics_missing_package` without bibnets or igraph. A `cluster`
 #'   that is not one of the names is refused by [match.arg()], and an unknown
 #'   `counting` or `similarity` by bibnets.
@@ -507,24 +535,26 @@
 #'   network, [keyword_clean()] to merge spellings first.
 #' @export
 theme_map <- function(data, plus = FALSE, column = NULL, min_freq = 5,
-                         per_thousand = TRUE, n = 250, counting = "full", similarity = "association",
+                         per_thousand = TRUE, n = 20, terms = 250, counting = "full", similarity = "association",
                          threshold = 0, min_occur = 1L, cluster = c("louvain", "leiden", "walktrap", "fast_greedy", "leading_eigen", "infomap",
                                      "spinglass", "edge_betweenness", "optimal", "none"), cluster_on = c("count", "weight"),
                          resolution = NULL, runs = 10, seed = 1234, label_weight = 0.5, n_labels = 1,
                          assign_threshold = 0.5, synonyms = NULL, size = 0.5, repel = TRUE, sep = ";", span = NULL,
                          remove = NULL, ...) {
-  earlier <- .earlier_arguments(list(...), c(top_n = "n"), if (!missing(n)) "n")$now
-  if ("n" %in% names(earlier)) n <- earlier$n
-  top_n <- .bb_n_network(n)
+  earlier <- .earlier_arguments(list(...), c(top_n = "terms"), if (!missing(terms)) "terms")$now
+  if ("terms" %in% names(earlier)) terms <- earlier$terms
+  # `n` is the rows shown, kept on the result by .bb_result(); the network is as large as `terms` says.
+  n <- .bb_n(n)
+  top_n <- .tm_terms_admitted(terms)
   what <- .bb_plus_field(plus)
   cluster <- match.arg(cluster)
   cluster_on <- match.arg(cluster_on)
   .tm_check_arguments(min_freq, per_thousand, cluster_on, resolution, runs, seed, label_weight, n_labels,
                       assign_threshold, size, repel)
-  ready <- .tm_prepare(data, what, column, sep, span, remove, synonyms, "thematic_map")
+  ready <- .tm_prepare(data, what, column, sep, span, remove, synonyms, "theme_map")
   map <- .tm_map(ready$data, ready$column, sep, min_freq, per_thousand, counting, similarity, threshold, min_occur,
                  top_n, cluster, cluster_on, resolution, runs, seed, label_weight, n_labels, assign_threshold,
-                 "thematic_map")
+                 "theme_map")
   .bb_result(map$themes, "themes", what,
              sprintf("Thematic map of %s: %d themes, words with %d papers or more", .bb_label(what, column),
                      nrow(map$themes), map$least),
@@ -689,6 +719,12 @@ theme_map <- function(data, plus = FALSE, column = NULL, min_freq = 5,
 #' measure, and is not built here: each block is named instead.
 #'
 #' @inheritParams theme_map
+#' @param n How many rows of each table are shown when the result is printed or
+#'   shown in a document: a whole number of 1 or more, or `Inf` or `"all"` for
+#'   every row. Default 20. Every link is computed, returned and drawn whatever
+#'   `n`; a theme takes one row per link it has, so the table of links is
+#'   longer than the number of themes. The size of the network of each period
+#'   is `terms`.
 #' @param years The years that cut the periods: one or more, increasing,
 #'   each from the first year of the papers to the year before the last.
 #' @param min_freq The fewest papers a word is kept with in each period.
@@ -727,7 +763,8 @@ theme_map <- function(data, plus = FALSE, column = NULL, min_freq = 5,
 #'
 #'   `plot(x)` draws the flows. Raises `scientometrics_bad_input` for a bad
 #'   `data` or argument, `years` that are not increasing or not inside the
-#'   years of the papers, data without years, a period without a theme, and
+#'   years of the papers, data without years, a period without a theme or with
+#'   fewer than two terms, and
 #'   no theme of a period sharing a word with a theme of the next;
 #'   `scientometrics_missing_package` without bibnets or igraph. A `flow` or
 #'   `cluster` that is not one of the names is refused by [match.arg()].
@@ -770,7 +807,7 @@ theme_map <- function(data, plus = FALSE, column = NULL, min_freq = 5,
 #'   keywords year by year.
 #' @export
 theme_evolution <- function(data, years, plus = FALSE, column = NULL, min_freq = 2,
-                               per_thousand = TRUE, n = 250, counting = "full", similarity = "association",
+                               per_thousand = TRUE, n = 20, terms = 250, counting = "full", similarity = "association",
                                threshold = 0, min_occur = 1L, cluster = c("louvain", "leiden", "walktrap", "fast_greedy", "leading_eigen", "infomap",
                                      "spinglass", "edge_betweenness", "optimal", "none"),
                                cluster_on = c("count", "weight"), resolution = NULL, runs = 10, seed = 1234,
@@ -778,9 +815,11 @@ theme_evolution <- function(data, years, plus = FALSE, column = NULL, min_freq =
                                flow = c("lineage_strength", "inc_weighted", "inclusion", "stability", "pagerank_index"),
                                min_flow = 0, synonyms = NULL, size = 0.5, repel = TRUE, sep = ";", span = NULL,
                                remove = NULL, ...) {
-  earlier <- .earlier_arguments(list(...), c(top_n = "n"), if (!missing(n)) "n")$now
-  if ("n" %in% names(earlier)) n <- earlier$n
-  top_n <- .bb_n_network(n)
+  earlier <- .earlier_arguments(list(...), c(top_n = "terms"), if (!missing(terms)) "terms")$now
+  if ("terms" %in% names(earlier)) terms <- earlier$terms
+  # `n` is the rows shown, kept on the result by .bb_result(); the network of each period is as large as `terms` says.
+  n <- .bb_n(n)
+  top_n <- .tm_terms_admitted(terms)
   what <- .bb_plus_field(plus)
   cluster <- match.arg(cluster)
   cluster_on <- match.arg(cluster_on)
@@ -794,15 +833,15 @@ theme_evolution <- function(data, years, plus = FALSE, column = NULL, min_freq =
   if (!(is.numeric(min_flow) && length(min_flow) == 1L && is.finite(min_flow) && min_flow >= 0)) {
     .bad_input("`min_flow` must be one number, 0 or more")
   }
-  ready <- .tm_prepare(data, what, column, sep, span, remove, synonyms, "thematic_evolution")
+  ready <- .tm_prepare(data, what, column, sep, span, remove, synonyms, "theme_evolution")
   .bb_needs(ready$data, "PY")
-  cut_at <- .tm_periods(ready$data, years, "thematic_evolution")
+  cut_at <- .tm_periods(ready$data, years, "theme_evolution")
   names_of <- cut_at$names
   maps <- lapply(seq_along(names_of), \(k) {
     inside <- ready$data[!is.na(cut_at$period) & cut_at$period == k, , drop = FALSE]
     .tm_map(inside, ready$column, sep, min_freq, per_thousand, counting, similarity, threshold, min_occur, top_n,
             cluster, cluster_on, resolution, runs, seed, label_weight, n_labels, assign_threshold,
-            sprintf("thematic_evolution, %s", names_of[k]))
+            sprintf("theme_evolution, %s", names_of[k]))
   })
   links <- Filter(Negate(is.null), lapply(seq_len(length(maps) - 1L), \(k) {
     .tm_links(maps[[k]], maps[[k + 1L]], names_of[k], names_of[k + 1L], lineage_weight)

@@ -11,7 +11,8 @@ theme_evolution(
   column = NULL,
   min_freq = 2,
   per_thousand = TRUE,
-  n = 250,
+  n = 20,
+  terms = 250,
   counting = "full",
   similarity = "association",
   threshold = 0,
@@ -61,9 +62,21 @@ Default 2, per thousand papers of the period.}
 \item{per_thousand}{Read \code{min_freq} per thousand papers, with a floor of 2,
 as bibliometrix does? Default \code{TRUE}. \code{FALSE} reads it as papers.}
 
-\item{n, counting, similarity, threshold, min_occur}{The network, as in
-\code{\link[bibnets:keyword_network]{bibnets::keyword_network()}}: the \code{n} terms with most papers (its \code{top_n})
-(default 250, bibliometrix's \code{n}), how a paper counts (default
+\item{n}{How many rows of each table are shown when the result is printed or
+shown in a document: a whole number of 1 or more, or \code{Inf} or \code{"all"} for
+every row. Default 20. Every link is computed, returned and drawn whatever
+\code{n}; a theme takes one row per link it has, so the table of links is
+longer than the number of themes. The size of the network of each period
+is \code{terms}.}
+
+\item{terms}{How many terms the network is built from: those with most
+papers (the \code{top_n} of \code{\link[bibnets:keyword_network]{bibnets::keyword_network()}}, the \code{n} of
+bibliometrix). A whole number of 2 or more, or \code{NULL}, \code{Inf} or \code{"all"}
+for every term. Default 250, as bibliometrix. Up to version 0.2.5 this
+was \code{n}.}
+
+\item{counting, similarity, threshold, min_occur}{The network, as in
+\code{\link[bibnets:keyword_network]{bibnets::keyword_network()}}: how a paper counts (default
 \code{"full"}), the proportion a link is put in (default \code{"association"};
 \code{"none"} keeps the counts), the smallest weight kept (default 0) and the
 fewest papers a term is read with (default 1).}
@@ -133,7 +146,7 @@ are overlooked. The data is not changed, and a message counts what was
 left out. Default \code{NULL}: nothing.}
 
 \item{...}{An argument under its earlier name, taken for this version with a
-warning of class \code{scientometrics_renamed}: \code{top_n} for \code{n}. Any other
+warning of class \code{scientometrics_renamed}: \code{top_n} for \code{terms}. Any other
 argument is refused.}
 
 \item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
@@ -166,7 +179,8 @@ second period).
 
 \code{plot(x)} draws the flows. Raises \code{scientometrics_bad_input} for a bad
 \code{data} or argument, \code{years} that are not increasing or not inside the
-years of the papers, data without years, a period without a theme, and
+years of the papers, data without years, a period without a theme or with
+fewer than two terms, and
 no theme of a period sharing a word with a theme of the next;
 \code{scientometrics_missing_package} without bibnets or igraph. A \code{flow} or
 \code{cluster} that is not one of the names is refused by \code{\link[=match.arg]{match.arg()}}.

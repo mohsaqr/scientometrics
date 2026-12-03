@@ -13,7 +13,7 @@
 keyword_cooccurrence(
   data,
   by = "countries",
-  n = 15,
+  n = 20,
   column = NULL,
   by_column = NULL,
   sep = ";",
@@ -27,7 +27,7 @@ keyword_cooccurrence(
 author_cooccurrence(
   data,
   by = "countries",
-  n = 15,
+  n = 20,
   column = NULL,
   by_column = NULL,
   sep = ";",
@@ -40,7 +40,7 @@ author_cooccurrence(
 source_cooccurrence(
   data,
   by = "countries",
-  n = 15,
+  n = 20,
   column = NULL,
   by_column = NULL,
   sep = ";",
@@ -53,7 +53,7 @@ source_cooccurrence(
 country_cooccurrence(
   data,
   by = "keywords",
-  n = 15,
+  n = 20,
   column = NULL,
   by_column = NULL,
   sep = ";",
@@ -66,7 +66,7 @@ country_cooccurrence(
 institution_cooccurrence(
   data,
   by = "countries",
-  n = 15,
+  n = 20,
   column = NULL,
   by_column = NULL,
   sep = ";",
@@ -79,7 +79,7 @@ institution_cooccurrence(
 type_cooccurrence(
   data,
   by = "countries",
-  n = 15,
+  n = 20,
   column = NULL,
   by_column = NULL,
   sep = ";",
@@ -101,8 +101,10 @@ one paper share a cell, separated by \code{sep}.}
 itself.}
 
 \item{n}{How many of the most frequent entries of the field to follow: a
-whole number of 1 or more, or \code{Inf} or \code{"all"} for every one. Default 15,
-the rows a matrix of two fields still reads well with.}
+whole number of 1 or more, or \code{Inf} or \code{"all"} for every one. Default 20,
+as everywhere in the package. \code{n} counts entries, and an entry takes one
+row for each entry of \code{by} it shares a paper with, so the table can be
+up to \code{n} times \code{by_n} rows long.}
 
 \item{column, by_column}{A column to read in place of the field's own, for
 the field and for \code{by}. Default \code{NULL}: the field's own column.}

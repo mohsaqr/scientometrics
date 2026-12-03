@@ -60,7 +60,37 @@
   # An export made without the authors still reads: it has no authors.
   named <- .oa_authors(papers$authors_raw %||% rep(NA_character_, nrow(papers)))
   papers$authors <- named$authors
+  papers <- .oa_unmarked_names(papers)
   .rd_finish(papers, file, "OpenAlex", fields, c(notes, named$note))
+}
+
+# The signs of Unicode that are not seen and are no part of a name: the marks that set the direction of the
+# text (U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069) and the signs of no width (U+200B to U+200D,
+# U+FEFF). OpenAlex holds names with such marks around them, which make two names of one. The signs are named
+# by their numbers, so that this file holds none of them.
+.oa_marks <- "[\\x{200B}-\\x{200F}\\x{202A}-\\x{202E}\\x{2066}-\\x{2069}\\x{FEFF}]"
+.oa_unmarked <- function(text) {
+  # Only a text with a sign beyond the plain ones can hold a mark, and only such a text is read as Unicode.
+  beyond <- !is.na(text) & grepl("[^ -~]", text, perl = TRUE, useBytes = TRUE)
+  if (!any(beyond)) return(text)
+  text[beyond] <- gsub(.oa_marks, "", enc2utf8(text[beyond]), perl = TRUE)
+  text
+}
+
+# The columns of names other than the authors (who are cleaned by .oa_authors()) without those signs.
+.oa_unmarked_names <- function(papers) {
+  named <- intersect(c("corresponding_authors", "institutions", "corresponding_institutions", "journal"), names(papers))
+  papers[named] <- lapply(papers[named], \(column) .oa_unmarked(as.character(column)))
+  papers
+}
+
+# The entries of each cell in their order, the empty ones kept, the last one too ("One; " is two entries, the
+# second empty): the n-th entry is the n-th author's. A missing cell has none.
+.oa_slots <- function(cells, sep = ";") {
+  cells <- as.character(cells)
+  slots <- lapply(strsplit(paste0(cells, sep), sep, fixed = TRUE), trimws)
+  slots[is.na(cells)] <- list(character())
+  slots
 }
 
 # The authors of OpenAlex records under their full names, given names first. OpenAlex takes some names from
@@ -68,10 +98,14 @@
 # "Ertl, Hubert 196X-", "Corrin, Linda ca. 20./21. Jh."), a repository's number ("Bart Rienties (5183675)"), an
 # ORCID ("Jay, Caroline, id_orcid 0000-0002-6080-1382"), a footnote mark ("Jiangbo Li1") or HTML. These are no
 # part of the name and are left out of `authors`, so that one person is one name; `authors_raw` keeps the names
-# as exported. `note` counts the names cleaned.
+# as exported. `note` counts the names cleaned. The marks of Unicode that are not seen (.oa_marks) are left out
+# too. An author OpenAlex gives no name keeps the place, empty ("One; ; Three"), so that the n-th name, the
+# n-th identifier and the n-th country are those of one author.
 .oa_authors <- function(cells) {
-  pieces <- .rd_pieces(cells, ";")
-  name <- gsub("<[^>]*>", "", pieces$value)
+  slots <- .oa_slots(cells)
+  pieces <- data.frame(cell = rep.int(seq_along(slots), lengths(slots)), value = as.character(unlist(slots, use.names = FALSE)),
+                       stringsAsFactors = FALSE)
+  name <- gsub("<[^>]*>", "", .oa_unmarked(pieces$value))
   name <- gsub(",?[[:space:]]*id_orcid[[:space:]]+[0-9X-]+", "", name, perl = TRUE)
   name <- gsub("[[:space:]]*\\([0-9]{5,}\\)", "", name, perl = TRUE)
   name <- gsub("[[:space:]]+(?:ca\\.[[:space:]]*)?[0-9]{1,2}\\./[0-9]{1,2}\\.[[:space:]]*Jh\\.$", "", name, perl = TRUE)
@@ -80,19 +114,26 @@
   name <- gsub("(?<=[a-z])[0-9]{1,2}\\b", "", name, perl = TRUE)
   name <- trimws(name)
   cleaned <- sum(name != pieces$value)
-  list(authors = .bb_plain_names(.bb_full_names(.rd_collect(pieces$cell, name, length(cells)))),
-       note = if (cleaned > 0L) sprintf("%d author names without the years of life, repository numbers, ORCIDs or HTML OpenAlex wrote in them (as exported in `authors_raw`)", cleaned))
+  # Name by name, so that an empty place stays one: .bb_full_names() of a cell would close it.
+  full <- .bb_plain_names(.bb_full_names(name))
+  full[is.na(full)] <- ""
+  authors <- .rd_collect(pieces$cell, full, length(cells))
+  authors[!is.na(authors) & !grepl("[^;[:space:]]", authors)] <- NA_character_
+  list(authors = authors,
+       note = if (cleaned > 0L) sprintf("%d author names without the years of life, repository numbers, ORCIDs, HTML or unseen marks of direction OpenAlex wrote in them (as exported in `authors_raw`)", cleaned))
 }
 
 # The names of the authors whose flag is "true", in each record: `names` and `flags` hold one value per author,
 # "; " between them. A record whose two lists differ in length gives NA (its flags cannot be placed).
+# An author with no name keeps the place in both lists (an empty entry, the last one too), so a flag is never
+# read as that of the next author; a flagged author with no name has no name to give.
 .oa_flagged <- function(names, flags) {
-  listed <- strsplit(as.character(names), ";", fixed = TRUE)
-  flagged <- strsplit(as.character(flags), ";", fixed = TRUE)
+  listed <- .oa_slots(names)
+  flagged <- .oa_slots(flags)
   same <- !is.na(names) & !is.na(flags) & lengths(listed) == lengths(flagged)
   cell <- rep.int(which(same), lengths(listed[same]))
-  name <- trimws(unlist(listed[same], use.names = FALSE))
-  true <- toupper(trimws(unlist(flagged[same], use.names = FALSE))) == "TRUE"
+  name <- as.character(unlist(listed[same], use.names = FALSE))
+  true <- toupper(as.character(unlist(flagged[same], use.names = FALSE))) == "TRUE" & nzchar(name)
   .rd_collect(cell[true], name[true], length(names))
 }
 
@@ -233,8 +274,21 @@
     keywords <- vapply(work$keywords %||% list(), \(k) .oa_get(k, "display_name"), character(1))
     concepts <- vapply(work$concepts %||% list(), \(k) .oa_get(k, "display_name"), character(1))
     topics <- vapply(work$topics %||% list(), \(k) .oa_get(k, "display_name"), character(1))
-    funders <- vapply(work$grants %||% list(), \(g) .oa_get(g, "funder_display_name"), character(1))
-    corresponding <- each(\(a) if (isTRUE(a$is_corresponding)) .oa_get(a, "author", "display_name") else NA_character_)
+    # The funders: `funders` in the works of today, `grants` in those of earlier versions of the API.
+    funders <- c(vapply(work$funders %||% list(), \(g) .oa_get(g, "display_name"), character(1)),
+                 vapply(work$grants %||% list(), \(g) .oa_get(g, "funder_display_name"), character(1)))
+    # The corresponding authors are those OpenAlex flags, by their place among the authors: a flagged author
+    # with no name written is still the corresponding author, and the country is that author's.
+    is_corresponding <- vapply(authorships, \(a) isTRUE(a$is_corresponding), logical(1))
+    display_names <- each(\(a) .oa_get(a, "author", "display_name"))
+    corresponding <- display_names[is_corresponding]
+    # The country of the corresponding author: the first country of the first author flagged as corresponding
+    # who has one; where no such author has a country, that of the first author who has one.
+    first_country <- sub(" [|].*$", "", countries)
+    flagged <- which(is_corresponding & nzchar(first_country))
+    placed <- which(nzchar(first_country))
+    corresponding_country <- if (length(flagged)) first_country[flagged[1L]] else if (length(placed)) first_country[placed[1L]] else NA_character_
+    country_inferred <- length(flagged) == 0L && length(placed) > 0L
     list(source_id = .oa_get(work, "id"), title = .oa_first(.oa_get(work, "title"), .oa_get(work, "display_name")),
          year = .oa_get(work, "publication_year"), publication_date = .oa_get(work, "publication_date"),
          journal = .oa_get(work, "primary_location", "source", "display_name"),
@@ -243,12 +297,14 @@
          cited_by_count = .oa_get(work, "cited_by_count"),
          volume = .oa_get(work, "biblio", "volume"), issue = .oa_get(work, "biblio", "issue"),
          page_start = .oa_get(work, "biblio", "first_page"), page_end = .oa_get(work, "biblio", "last_page"),
-         authors_raw = .rd_join(each(\(a) .oa_get(a, "author", "display_name"))),
+         # One place per author, empty for an author with no name, as for the identifiers and the countries.
+         authors_raw = .rd_positional(display_names),
          author_ids = .rd_positional(each(\(a) .oa_get(a, "author", "id"))),
          orcids = .rd_positional(each(\(a) .oa_get(a, "author", "orcid"))),
          corresponding_authors = .rd_join(corresponding),
          institutions = .rd_join(unique(institutions)),
          country = if (any(nzchar(countries))) paste(countries, collapse = "; ") else NA_character_,
+         corresponding_country = corresponding_country, corresponding_country_inferred = country_inferred,
          addresses = .rd_join(unique(raw_affiliations)),
          keywords = .rd_join(keywords), concepts = .rd_join(concepts), topics = .rd_join(topics),
          funding_details = .rd_join(unique(funders)),
@@ -262,12 +318,19 @@
   papers$doi <- .rd_bare_doi(papers$doi)
   papers$country_codes <- papers$country
   papers$country <- .oa_country_names(papers$country)
+  papers$corresponding_country <- .oa_country_names(papers$corresponding_country)
+  inferred <- sum(papers$corresponding_country_inferred %in% "TRUE")
+  stated <- sum(!is.na(papers$corresponding_country)) - inferred
+  papers$corresponding_country_inferred <- NULL
   # An export made without the authors still reads: it has no authors.
   named <- .oa_authors(papers$authors_raw %||% rep(NA_character_, nrow(papers)))
   papers$authors <- named$authors
+  papers <- .oa_unmarked_names(papers)
   .rd_finish(papers, file, "OpenAlex", length(unique(unlist(lapply(works, names)))),
              c("`references` are the OpenAlex IDs of the cited works", "`doi` without https://doi.org/",
                "`country` has one entry per author, the names of the two-letter codes OpenAlex writes (as exported in `country_codes`)",
+               sprintf("`corresponding_country`: of the author flagged as corresponding in %s papers, of the first author with a country in %s",
+                       format(stated, big.mark = ","), format(inferred, big.mark = ",")),
                named$note))
 }
 

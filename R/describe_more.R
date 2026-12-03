@@ -10,6 +10,13 @@
 
 # ---- networks ------------------------------------------------------------------
 
+# The countries of an author with several (OpenAlex writes them "Finland | Sweden") are countries each: a
+# network of countries is built from the cells, so the bar is written as the separator.
+.bb_country_cells <- function(data, column, sep) {
+  if (column %in% c("AU_CO", "AU1_CO")) data[[column]] <- gsub("[[:space:]]*[|][[:space:]]*", paste0(sep, " "), data[[column]])
+  data
+}
+
 .bb_network_columns <- c(authors = "AU", keywords = "DE", keywords_plus = "ID", countries = "AU_CO",
                          institutions = "AU_UN", sources = "SO", references = "CR")
 
@@ -100,6 +107,7 @@ network_of <- function(data,
   .bb_one_string(sep, "sep")
   column <- column %||% .bb_network_columns[[network]]
   .bb_needs(data, column)
+  data <- .bb_country_cells(data, column, sep)
   # A network is built from the cells, so the values go from the copy it is built from.
   if (!is.null(remove)) data <- .rp_remove(data, column, remove, sep, "network_of", keep_original = FALSE)
   # The grammar of bibnets, handed to bibnets as it is given.
@@ -143,8 +151,10 @@ network_of <- function(data,
 #'   `"keywords_plus"` or `"document_types"`; not the field of the function
 #'   itself.
 #' @param n How many of the most frequent entries of the field to follow: a
-#'   whole number of 1 or more, or `Inf` or `"all"` for every one. Default 15,
-#'   the rows a matrix of two fields still reads well with.
+#'   whole number of 1 or more, or `Inf` or `"all"` for every one. Default 20,
+#'   as everywhere in the package. `n` counts entries, and an entry takes one
+#'   row for each entry of `by` it shares a paper with, so the table can be
+#'   up to `n` times `by_n` rows long.
 #' @param column,by_column A column to read in place of the field's own, for
 #'   the field and for `by`. Default `NULL`: the field's own column.
 #'
@@ -186,7 +196,7 @@ network_of <- function(data,
 #'   links within one field.
 #' @name keyword_cooccurrence
 #' @usage NULL
-.cooccurrence <- function(data, what = "keywords", by = "countries", n = 15, column = NULL, by_column = NULL,
+.cooccurrence <- function(data, what = "keywords", by = "countries", n = 20, column = NULL, by_column = NULL,
                          sep = ";", span = NULL, remove = NULL, by_n = n) {
   remove <- .bb_remove_list(remove)
   fields <- names(.bb_fields)

@@ -400,7 +400,8 @@ test_that("the result prints in words, in a document and as a figure", {
   shown <- capture.output(print(found))
   expect_match(shown[1L], "^Field status, 2011 to 2022: 21 indicators over 12 years")
   expect_true(any(grepl("Authors per paper (collaborative index)", shown, fixed = TRUE)))
-  expect_true(any(grepl("get_results(x, \"status\") or x$status", shown, fixed = TRUE)))
+  expect_true(any(grepl("Every number: get_results(x, \"status\");", shown, fixed = TRUE)))
+  expect_false(any(grepl("x$", shown, fixed = TRUE)))
   lines <- .ft_lines(found)
   # A share is written with the counts it is made of; the labels say "percent" in words.
   years <- found$years
@@ -551,4 +552,63 @@ test_that("get_results(measure = ) gives the rows of the indicators or sections 
   expect_error(get_results(status, "status", measure = "nothing"), class = "scientometrics_bad_input")
   expect_error(get_results(status, "authors", measure = "teams"), class = "scientometrics_bad_input")
   expect_error(get_results(status, measure = "teams"), class = "scientometrics_bad_input")
+})
+
+test_that("a trend whose correction could not be computed is not said to fail it", {
+  # 2014 has no paper: the years are not consecutive, and Hamed and Rao's correction is not computed.
+  papers <- data.frame(PY = rep(c(2010:2013, 2015:2020), times = c(2, 3, 5, 6, 9, 11, 14, 17, 21, 26)),
+                       AU = "KIM J", stringsAsFactors = FALSE)
+  status <- suppressMessages(field_trends(papers, references = FALSE))
+  output <- subset(get_results(status, "status"), indicator == "papers")
+  expect_identical(output$trend, "rising")
+  expect_true(is.na(output$serial_p))
+  # Not FALSE: the correction did not refute the trend, it was not made.
+  expect_true(is.na(output$holds))
+  shown <- utils::capture.output(print(status))
+  expect_false(any(grepl("not after the correction", shown, fixed = TRUE)))
+  expect_true(any(grepl("was not computed", shown, fixed = TRUE)))
+  # With every year present the correction is made and the note is not printed.
+  whole <- suppressMessages(field_trends(papers, references = FALSE, span = c(2015, 2020)))
+  expect_false(any(grepl("was not computed", utils::capture.output(print(whole)), fixed = TRUE)))
+})
+
+test_that("what print() says beside a status table is said in a document too", {
+  skip_if_not_installed("knitr")
+  # 2014 has no paper: Hamed and Rao's correction is not computed (0.2.5: said in the console, not in a document).
+  papers <- data.frame(PY = rep(c(2010:2013, 2015:2020), times = c(2, 3, 5, 6, 9, 11, 14, 17, 21, 26)),
+                       AU = "KIM J", stringsAsFactors = FALSE)
+  status <- suppressMessages(field_trends(papers, references = FALSE))
+  expect_true(is.na(subset(get_results(status, "status"), indicator == "papers")$serial_p))
+  notes <- .bb_notes(status)
+  expect_match(notes$below, "The correction for serial dependence (Hamed and Rao) was not computed", fixed = TRUE)
+  expect_match(notes$above[1L], "Mann-Kendall test of each yearly series", fixed = TRUE)
+  printed <- paste(utils::capture.output(print(status)), collapse = "\n")
+  knitted <- paste(unlist(knitr::knit_print(status)), collapse = "\n")
+  plain <- \(html) gsub("</?code>", "`", html)
+  # Every line of the notes is in both, whole.
+  expect_true(all(vapply(c(notes$above, notes$below), grepl, logical(1), x = printed, fixed = TRUE)))
+  expect_true(all(vapply(c(notes$above, notes$below), grepl, logical(1), x = plain(knitted), fixed = TRUE)))
+  # In the document the title comes first, then how the trends are tested, the table, and what was not computed.
+  places <- vapply(c("<strong>", "Mann-Kendall", "<table", "was not computed"), \(mark) regexpr(mark, knitted, fixed = TRUE)[1L],
+                   numeric(1))
+  expect_true(all(places > 0))
+  expect_false(is.unsorted(places))
+  # With every year present the correction is made: neither says it was not.
+  whole <- suppressMessages(field_trends(papers, references = FALSE, span = c(2015, 2020)))
+  expect_identical(.bb_notes(whole)$below, character())
+  expect_false(grepl("was not computed", paste(unlist(knitr::knit_print(whole)), collapse = ""), fixed = TRUE))
+  expect_false(any(grepl("was not computed", utils::capture.output(print(whole)), fixed = TRUE)))
+  # The same for the status of the authors and of the keywords: one place gives the notes of every kind.
+  words <- data.frame(PY = papers$PY, DE = rep(c("a; b", "b; c", "c; d"), length.out = nrow(papers)), AU = "KIM J; LEE A")
+  kinds <- list(suppressWarnings(suppressMessages(vocabulary_trends(words))), suppressWarnings(suppressMessages(authorship_trends(words))))
+  invisible(lapply(kinds, \(result) {
+    said <- .bb_notes(result)
+    shown <- plain(paste(unlist(knitr::knit_print(result)), collapse = "\n"))
+    on_screen <- paste(utils::capture.output(print(result)), collapse = "\n")
+    expect_gt(length(said$above), 0L)
+    expect_true(all(vapply(c(said$above, said$below), grepl, logical(1), x = shown, fixed = TRUE)))
+    expect_true(all(vapply(c(said$above, said$below), grepl, logical(1), x = on_screen, fixed = TRUE)))
+  }))
+  # A result with nothing to say says nothing.
+  expect_identical(.bb_notes(field_production(papers)), list(above = character(), below = character()))
 })

@@ -53,12 +53,40 @@
                           first_last_weight = 2, position_weights = c(1, 0.8, 0.6, 0.4)) {
   frame <- parent.frame()
   call <- match.call()
-  described <- .forward(call[!(names(call) %in% c("counting", "first_last_weight", "position_weights"))],
-                        .describe, frame)
-  if (is.null(what) || inherits(data, "scientometrics_analysis")) return(described)
+  shares <- c("counting", "first_last_weight", "position_weights")
+  key <- \(table) paste(if ("period" %in% names(table)) table$period else "", table$name, sep = "\r")
+  on_papers <- !is.null(what) && !inherits(data, "scientometrics_analysis")
+  if (on_papers && !identical(match.arg(counting), "corresponding")) {
+    # A paper is shared among the countries of its authors; no other field has a share to give here, and
+    # an argument that would change nothing is refused, not passed over.
+    if (!(identical(what, "countries") && is.null(column))) {
+      .bad_input(paste0("`counting` shares a paper among the countries of its authors: it is for ",
+                        "country_descriptives() without `column`; author_positions() gives the credit of authors"))
+    }
+    # The ranking, `papers` and its percentages are those of the counting asked for. The other measures
+    # cannot be shared: they are those of every paper with an author in the country (`papers_whole`).
+    counted <- .forward(call[!(names(call) %in% c("current_year", "references"))], .frequencies, frame)
+    whole <- .forward(call[!(names(call) %in% shares)], .describe, frame, column = "AU_CO", n = Inf,
+                      remove = .bb_remove_quiet(.bb_remove_list(remove)))
+    ranked <- .bb_with_main(whole, \(main) {
+      counts <- as.data.frame(counted)
+      at <- match(key(counts), key(main))
+      measured <- setdiff(names(main), c(names(counts), "rank", "papers", "percent_papers"))
+      shared <- counts[setdiff(names(counts), "cumulative_percent")]
+      shared$papers_whole <- main$papers[at]
+      shared[measured] <- main[at, measured, drop = FALSE]
+      shared$cumulative_percent <- counts$cumulative_percent
+      shared
+    })
+    about <- attr(ranked, "describe")
+    about[c("title", "asked")] <- attr(counted, "describe")[c("title", "asked")]
+    attr(ranked, "describe") <- about
+    return(ranked)
+  }
+  described <- .forward(call[!(names(call) %in% shares)], .describe, frame)
+  if (!on_papers) return(described)
   counted <- .forward(call[!(names(call) %in% c("current_year", "references"))], .frequencies, frame, n = Inf)
   counts <- as.data.frame(counted)
-  key <- \(table) paste(if ("period" %in% names(table)) table$period else "", table$name, sep = "\r")
   .bb_with_main(described, \(main) {
     further <- setdiff(names(counts), names(main))
     main[further] <- counts[match(key(main), key(counts)), further, drop = FALSE]
@@ -77,9 +105,11 @@
 #'   authors' keywords. Default `FALSE`.
 #' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
 #'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
-#' @param counting How the papers of an author are counted in the column `papers_fractional`:
-#'   `"corresponding"`, `"fractional"`, `"harmonic"`, `"arithmetic"`, `"first_last"`,
-#'   `"geometric"` or `"position_weighted"`. Used for authors and countries.
+#' @param counting How a paper is counted for its countries, for [country_descriptives()]:
+#'   `"corresponding"` (the default) counts it once, for its corresponding author's country;
+#'   `"fractional"`, `"harmonic"`, `"arithmetic"`, `"first_last"`, `"geometric"` or
+#'   `"position_weighted"` share it among the countries of all its authors, and the ranking,
+#'   `papers` and its percentages follow. Refused for the other fields.
 #' @param first_last_weight The weight of the first and the last author with
 #'   `counting = "first_last"`. Default 2.
 #' @param position_weights The weights of the places on the byline with
@@ -342,13 +372,23 @@ source_hindex <- .for_subject(.hindex, "sources")
   if (!(isTRUE(plot) || (is.character(plot) && length(plot) == 1L && !is.na(plot)))) {
     .bad_input("`plot` must be TRUE, FALSE or the kind of a figure, such as \"bar\"")
   }
-  figure <- if (isTRUE(plot)) {
+  if (isTRUE(plot)) {
     # A result that holds nothing to draw (no burst, no flow) is still the result: it is returned, with a warning.
-    tryCatch(graphics::plot(result), scientometrics_bad_input = \(refusal) {
+    tryCatch(.figure_shown(result, plot), scientometrics_bad_input = \(refusal) {
       warning(warningCondition(sprintf("no figure is drawn: %s", conditionMessage(refusal)),
                                class = "scientometrics_no_figure", call = NULL))
-      NULL
     })
+  } else {
+    .figure_shown(result, plot)
+  }
+  result
+}
+
+# The figure `plot` asks for (TRUE: the default figure; a word: that kind), drawn on the device. Every refusal
+# and every error of the figure comes out of here as it is: the caller decides what a refusal means.
+.figure_shown <- function(result, plot) {
+  figure <- if (isTRUE(plot)) {
+    graphics::plot(result)
   } else {
     draw <- get0(paste0("figure_", plot), envir = environment(.drawn), mode = "function")
     kinds <- if (inherits(result, "scientometrics_result")) .figures_of(result) else character()
@@ -359,18 +399,60 @@ source_hindex <- .for_subject(.hindex, "sources")
     draw(result)
   }
   if (inherits(figure, c("ggplot", "scientometrics_figures"))) print(figure)
-  result
+  invisible(figure)
 }
 
-# A function with a further argument `plot`; every other argument goes to the function as the user wrote it.
+# "This result has no figure": what a plot method says of a result there is nothing to draw of. It is a refusal
+# like any other (scientometrics_bad_input) with a class of its own, so that the figures of several analyses
+# can pass over the analyses that have none and over nothing else.
+.no_figure <- function(message) {
+  stop(errorCondition(message, class = c("scientometrics_no_figure", "scientometrics_bad_input"), call = NULL))
+}
+
+# The figure of each analysis of a subject, made by `draw`, as a list named by analysis. An analysis that has
+# no figure is passed over. A figure that refuses these data (nothing to draw in them) is left out with a
+# warning that names the analysis and gives the reason. Any other error stops, naming the analysis: an error
+# of a figure is never passed over because another figure could be drawn.
+.bundle_figures <- function(parts, draw) {
+  figures <- Map(\(part, name) {
+    if (!inherits(part, "scientometrics_result")) return(NULL)
+    tryCatch(draw(part),
+             scientometrics_no_figure = \(none) NULL,
+             scientometrics_bad_input = \(refusal) {
+               warning(warningCondition(sprintf("no figure is drawn for the analysis \"%s\": %s", name,
+                                                conditionMessage(refusal)),
+                                        class = "scientometrics_no_figure", call = NULL))
+               NULL
+             },
+             error = \(failure) {
+               stop(errorCondition(sprintf("the figure of the analysis \"%s\" failed: %s", name, conditionMessage(failure)),
+                                   class = "scientometrics_figure_failed", analysis = name, parent = failure,
+                                   call = conditionCall(failure)))
+             })
+  }, parts, names(parts))
+  Filter(\(figure) inherits(figure, c("ggplot", "scientometrics_figures")), figures)
+}
+
+# An analysis with the two arguments every analysis has: `plot`, and `n` when the function has none of its
+# own. Such a function returns no ranking of entries, so its `n` is what `n` is for any table that is not a
+# ranking: how many rows of its tables are shown (.bb_rows_of()). It is checked before anything is computed and
+# kept on the result. Every other argument goes to the function as the user wrote it.
 .with_plot <- function(inner) {
+  adds_n <- !("n" %in% names(formals(inner)))
   outer <- function() {
     frame <- parent.frame()
     call <- match.call()
     call$plot <- NULL
-    .drawn(.forward(call, inner, frame), plot)
+    if (adds_n) {
+      call$n <- NULL
+      # `n` is a formal given to this function below.
+      rows <- .bb_n(get("n", inherits = FALSE))
+    }
+    result <- .forward(call, inner, frame)
+    if (adds_n) result <- .bb_asked(result, rows)
+    .drawn(result, plot)
   }
-  formals(outer) <- c(formals(inner), alist(plot = FALSE))
+  formals(outer) <- c(formals(inner), if (adds_n) alist(n = 20), alist(plot = FALSE))
   outer
 }
 
@@ -484,7 +566,7 @@ figure_rose <- function(x, n = NULL, ...) .bb_plot_kind(x, "rose", n = n, ...)
   references = list(prefix = "reference", core = c("ranking", "age", "years"),
                     more = c("bursts", "concentration", "survival", "trajectories", "turnover", "periods")),
   citations = list(prefix = "citation", core = c("ranking", "distribution"),
-                   more = c("percentiles", "normalised", "disruption", "local", "historiograph")),
+                   more = c("percentiles", "normalised", "disruption", "local")),
   sources = list(prefix = "source", core = c("descriptives", "trends", "bradford"),
                  more = c("hindex", "distribution", "concentration", "thresholds", "timing")),
   countries = list(prefix = "country", core = c("descriptives", "trends", "collaboration"),
@@ -506,27 +588,44 @@ figure_rose <- function(x, n = NULL, ...) .bb_plot_kind(x, "rose", n = n, ...)
                        paste(dQuote(every, FALSE), collapse = ", ")))
   }
   run <- \(name) get(paste0(entry$prefix, "_", name), envir = environment(.subject), mode = "function")
-  # One analysis asked for by name is the call of its own function, with its own arguments.
+  # One analysis asked for by name is the call of its own function, with its own arguments. Every analysis
+  # takes `n`: how many entries it returns or, when it returns no ranking, how many rows of its tables are shown.
   if (length(chosen) == 1L && !(analysis[1L] %in% c("core", "all"))) return(run(chosen)(data, ..., plot = plot))
-  # `n` is the one argument the analyses share: it goes to each analysis that takes it, and the others run as
-  # they are. Any other argument belongs to one analysis.
+  # Several analyses: an argument goes to every analysis asked for that has it (`n`, which they all have, and
+  # the filters they share, such as `span` and `remove`). One that none of them has is refused by name.
   given <- list(...)
-  if (length(given) > 0L && !identical(names(given), "n")) {
-    .bad_input("further arguments belong to one analysis: name it in `analysis`; `n` alone goes to every analysis that takes it")
+  if (length(given) > 0L && (is.null(names(given)) || !all(nzchar(names(given))))) {
+    .bad_input(sprintf("every argument of %s() after `plot` must be named", subject))
   }
-  with_n <- length(given) == 1L
-  if (with_n) given$n <- .bb_n(given$n)
-  takes_n <- \(name) {
-    with_n && "n" %in% names(formals(run(name))) && !(paste0(entry$prefix, "_", name) %in% .subject_n_apart)
+  if ("n" %in% names(given)) given$n <- .bb_n(given$n)
+  taken <- lapply(stats::setNames(nm = chosen), \(name) setdiff(names(formals(run(name))), c("data", "plot", "...")))
+  unknown <- setdiff(names(given), unlist(taken, use.names = FALSE))
+  if (length(unknown) > 0L) {
+    .bad_input(sprintf("%s is an argument of none of the analyses asked for (%s): name the analysis it belongs to in `analysis`",
+                       paste(sprintf("`%s`", unknown), collapse = ", "), paste(dQuote(chosen, FALSE), collapse = ", ")))
   }
+  # An argument that only some of the analyses have is said: the others are run on the data as they are.
+  invisible(lapply(names(given), \(argument) {
+    without <- chosen[!vapply(taken, \(formals_of) argument %in% formals_of, logical(1))]
+    if (length(without) > 0L) {
+      message(sprintf("%s(): `%s` is given to %s; not to %s, which %s no such argument", subject, argument,
+                      paste(setdiff(chosen, without), collapse = ", "), paste(without, collapse = ", "),
+                      if (length(without) == 1L) "has" else "have"))
+    }
+  }))
+  # In these analyses `n` is part of an indicator: the `n` of the subject is the rows of their tables shown.
+  apart <- \(name) "n" %in% names(given) && paste0(entry$prefix, "_", name) %in% .subject_n_apart
   # An analysis the data cannot support is left out and named with its reason; any other error stops.
-  # One that needs an argument of its own cannot be run here: it is named with the argument it needs.
+  # One that needs an argument of its own that was not given is named with the argument it needs.
   made <- lapply(chosen, \(name) {
-    if (name %in% names(entry$needs)) {
+    if (name %in% names(entry$needs) && !(entry$needs[[name]] %in% names(given))) {
       return(simpleCondition(sprintf("needs `%s`: call %s_%s()", entry$needs[[name]], entry$prefix, name)))
     }
-    tryCatch(if (takes_n(name)) run(name)(data, n = given$n) else run(name)(data),
-             scientometrics_bad_input = \(refusal) refusal)
+    passed <- given[names(given) %in% taken[[name]] & !(names(given) == "n" & apart(name))]
+    tryCatch({
+      result <- do.call(run(name), c(list(data), passed))
+      if (apart(name)) .bb_asked(result, given$n) else result
+    }, scientometrics_bad_input = \(refusal) refusal)
   })
   names(made) <- chosen
   refused <- vapply(made, inherits, logical(1), what = "condition")
@@ -535,17 +634,25 @@ figure_rose <- function(x, n = NULL, ...) .bb_plot_kind(x, "rose", n = n, ...)
                         stringsAsFactors = FALSE)
   if (all(refused)) .bad_input(sprintf("no analysis of %s() could be run: %s", subject, skipped$reason[1L]))
   results <- structure(made[!refused], class = "scientometrics_bundle", subject = subject, skipped = skipped)
-  if (!isFALSE(plot)) lapply(unclass(results)[vapply(unclass(results), .has_figure, logical(1))], .drawn, plot = plot)
+  if (!isFALSE(plot)) {
+    if (!(isTRUE(plot) || (is.character(plot) && length(plot) == 1L && !is.na(plot)))) {
+      .bad_input("`plot` must be TRUE, FALSE or the kind of a figure, such as \"bar\"")
+    }
+    .bundle_figures(made[!refused], \(part) .figure_shown(part, plot))
+  }
   results
 }
 
 # The analyses whose `n` is part of the definition of an indicator (the works compared from year to year, the
-# peaks marked), not the number of entries returned: the `n` of a subject does not reach them.
+# peaks marked), not the number of entries returned: the `n` of a subject is not given to them as that number,
+# and is the rows of their tables that are shown.
 .subject_n_apart <- c("reference_turnover", "reference_periods")
 
+# Whether a result has a default figure: a plot method that refuses it (scientometrics_bad_input) says it has
+# none. Any other error of the figure is an error, and is not read as "no figure".
 .has_figure <- function(result) {
   inherits(result, "scientometrics_result") &&
-    !inherits(try(graphics::plot(result), silent = TRUE), "try-error")
+    !is.null(tryCatch(graphics::plot(result), scientometrics_bad_input = \(refusal) NULL))
 }
 
 # ---- the help page of each subject, written from the list of its analyses ----------------------
@@ -587,7 +694,6 @@ figure_rose <- function(x, n = NULL, ...) .bb_plot_kind(x, "rose", n = n, ...)
   periods = "The cited years the field keeps citing, period by period.", percentiles = "The percentile of each paper among the papers of its year.",
   normalised = "Citations over the mean of the year.", disruption = "The disruption index of each paper.",
   local = "How often each paper and author is cited by the other papers of the data.",
-  historiograph = "The most locally cited papers and the citations among them, laid out in time.",
   bradford = "The zones of Bradford's law.", growth = "The annual growth rate and the doubling time.",
   lifecycle = "The stage of the field on a logistic curve of growth.")
 .subject_words_own <- c(
@@ -627,9 +733,12 @@ figure_rose <- function(x, n = NULL, ...) .bb_plot_kind(x, "rose", n = n, ...)
     "#'   the default figure of each analysis that has one, or the kind of a",
     "#'   figure (such as `\"bands\"`) when one analysis is named.",
     "#' @param ... With one analysis named: the arguments of its function. With",
-    "#'   several: `n` alone, which goes to each analysis that takes it (how many",
-    "#'   entries it returns or follows: a whole number of 1 or more, or `Inf` or",
-    "#'   `\"all\"`); the other analyses run as they are.", "#'",
+    "#'   several: arguments they share, each given to every analysis asked for",
+    "#'   that has it. `n` goes to all of them: how many entries an analysis",
+    "#'   returns or follows and, for one that returns no ranking, how many rows",
+    "#'   of its tables are shown (a whole number of 1 or more, or `Inf` or",
+    "#'   `\"all\"`). A filter such as `span` or `remove` goes to the analyses",
+    "#'   that have it, and a message names those that have not.", "#'",
     "#' @return With one analysis named: the result of its function. Otherwise a",
     "#'   `scientometrics_bundle`, a list of results named by their analysis.",
     "#'   Printing it lists the analyses and their rows.",
@@ -637,8 +746,11 @@ figure_rose <- function(x, n = NULL, ...) .bb_plot_kind(x, "rose", n = n, ...)
     "#'   `table`, another of its tables. An analysis the data cannot support is",
     "#'   left out, and printing the bundle names it with the reason.", "#'",
     "#'   Raises `scientometrics_bad_input` when `analysis` names no analysis of",
-    "#'   the subject, when an argument other than `n` is given without one",
-    "#'   analysis named, or when no analysis could be run.", "#'",
+    "#'   the subject, when an argument is one of none of the analyses asked for",
+    "#'   (the message names it), or when no analysis could be run. With",
+    "#'   `plot = TRUE`, an analysis without a figure is passed over; an error in",
+    "#'   drawing a figure stops with `scientometrics_figure_failed`, naming the",
+    "#'   analysis.", "#'",
     "#' @examples",
     "#' siemens <- \"SIEMENS G, 2013, AM BEHAV SCI, V57, P1380\"",
     "#' ferguson <- \"FERGUSON R, 2012, INT J TECHNOL ENHAN, V4, P304\"",
@@ -732,7 +844,192 @@ print.scientometrics_bundle <- function(x, ...) {
   invisible(x)
 }
 
-# ---- every analysis takes `plot` -------------------------------------------------------------
+#' Draw the figures of the result of a subject
+#'
+#' `plot()` of the result of a subject, such as `field(data)`, draws the
+#' figure of every analysis it holds, or of the one named in `analysis`.
+#'
+#' @param x A `scientometrics_bundle`, the result of a subject such as [field()] or [authors()].
+#' @param analysis The analysis whose figure is wanted, one of the names the
+#'   result prints. Default `NULL`: the figure of every analysis that has one.
+#' @param ... Passed to the figure of the analysis: for instance `measure`
+#'   for the indicators of `field(data, analysis = "trends")`, or `n`.
+#' @return With `analysis`, the `ggplot` of that analysis. Without it, a
+#'   `scientometrics_figures`, a list of the figures named by their analysis,
+#'   which prints each in turn. An analysis that has no figure is passed
+#'   over; one whose figure refuses these data (nothing to draw in them) is
+#'   left out with a warning of class `scientometrics_no_figure` that names
+#'   it. Raises `scientometrics_bad_input` when `analysis` names no analysis
+#'   of the result or no analysis has a figure, and
+#'   `scientometrics_figure_failed`, naming the analysis, when drawing a
+#'   figure fails for any other reason: such an error is never passed over.
+#' @examples
+#' papers <- data.frame(
+#'   PY = rep(2018:2022, each = 4),
+#'   DE = c("MOOC", "MOOC", "MOOC", "MOOC", "AI; MOOC", "MOOC", "MOOC", "LMS",
+#'          "AI; MOOC", "AI", "MOOC", "LMS", "AI", "AI; MOOC", "AI", "LMS",
+#'          "AI", "AI", "AI", "AI; LMS")
+#' )
+#' topics <- keywords(papers)
+#' plot(topics)
+#' plot(topics, analysis = "trends")
+#' @seealso [get_results()] for the tables.
+#' @export
+plot.scientometrics_bundle <- function(x, analysis = NULL, ...) {
+  parts <- unclass(x)
+  attributes(parts) <- list(names = names(x))
+  if (!is.null(analysis)) {
+    .bb_one_string(analysis, "analysis")
+    if (!analysis %in% names(parts)) {
+      .bad_input(sprintf("there is no analysis \"%s\"; there are %s", analysis, paste(dQuote(names(parts), FALSE), collapse = ", ")))
+    }
+    return(graphics::plot(parts[[analysis]], ...))
+  }
+  if (...length() > 0L) .bad_input("further arguments belong to the figure of one analysis: name it in `analysis`")
+  drawn <- .bundle_figures(parts, graphics::plot)
+  if (length(drawn) == 0L) .bad_input("no analysis of this result has a figure")
+  structure(drawn, class = "scientometrics_figures")
+}
+
+# ---- every analysis takes `n` -----------------------------------------------------------------
+
+# An analysis that returns no ranking of entries is given its `n` below, with its `plot`: the rows of its
+# tables that are shown. The help of each such function says so, from here: one text for all of them.
+.shown_n_help <- function() {
+  c("@param n How many rows of each table are shown when the result is printed or",
+    "  shown in a document: a whole number of 1 or more, or `Inf` or `\"all\"` for",
+    "  every row. Default 20. The analysis returns no ranking of entries, so `n`",
+    "  changes nothing in what is computed or returned: a table of at most 50 rows",
+    "  (or `n`, when that is more) is shown whole, a longer one to its first 20",
+    "  rows (or `n`).")
+}
+
+#' @name authorship_collaboration
+#' @rdname authorship_collaboration
+#' @eval .shown_n_help()
+NULL
+
+#' @name authorship_joiners
+#' @rdname authorship_joiners
+#' @eval .shown_n_help()
+NULL
+
+#' @name authorship_lotka
+#' @rdname authorship_lotka
+#' @eval .shown_n_help()
+NULL
+
+#' @name authorship_order
+#' @rdname authorship_order
+#' @eval .shown_n_help()
+NULL
+
+#' @name authorship_survival
+#' @rdname authorship_survival
+#' @eval .shown_n_help()
+NULL
+
+#' @name authorship_turnover
+#' @rdname authorship_turnover
+#' @eval .shown_n_help()
+NULL
+
+#' @name citation_disruption
+#' @rdname citation_disruption
+#' @eval .shown_n_help()
+NULL
+
+#' @name citation_local
+#' @rdname citation_local
+#' @eval .shown_n_help()
+NULL
+
+#' @name citation_percentiles
+#' @rdname citation_percentiles
+#' @eval .shown_n_help()
+NULL
+
+#' @name data_completeness
+#' @rdname data_completeness
+#' @eval .shown_n_help()
+NULL
+
+#' @name field_growth
+#' @rdname field_growth
+#' @eval .shown_n_help()
+NULL
+
+#' @name field_lifecycle
+#' @rdname field_lifecycle
+#' @eval .shown_n_help()
+NULL
+
+#' @name field_trends
+#' @rdname field_trends
+#' @eval .shown_n_help()
+NULL
+
+#' @name gender_authorship
+#' @rdname gender_authorship
+#' @eval .shown_n_help()
+NULL
+
+#' @name gender_homophily
+#' @rdname gender_homophily
+#' @eval .shown_n_help()
+NULL
+
+#' @name keyword_concentration
+#' @rdname keyword_concentration
+#' @eval .shown_n_help()
+NULL
+
+#' @name keyword_distribution
+#' @rdname keyword_distribution
+#' @eval .shown_n_help()
+NULL
+
+#' @name keyword_thresholds
+#' @rdname keyword_thresholds
+#' @eval .shown_n_help()
+NULL
+
+#' @name paper_novelty
+#' @rdname paper_novelty
+#' @eval .shown_n_help()
+NULL
+
+#' @name reference_age
+#' @rdname reference_age
+#' @eval .shown_n_help()
+NULL
+
+#' @name reference_concentration
+#' @rdname reference_concentration
+#' @eval .shown_n_help()
+NULL
+
+#' @name reference_survival
+#' @rdname reference_survival
+#' @eval .shown_n_help()
+NULL
+
+#' @name reference_years
+#' @rdname reference_years
+#' @eval .shown_n_help()
+NULL
+
+#' @name team_impact
+#' @rdname team_impact
+#' @eval .shown_n_help()
+NULL
+
+#' @name theme_structure
+#' @rdname theme_structure
+#' @eval .shown_n_help()
+NULL
+
+# ---- every analysis takes `plot` and `n` -----------------------------------------------------
 
 .analyses <- unique(c(
   unlist(lapply(.subjects, \(entry) paste0(entry$prefix, "_", c(entry$core, entry$more))), use.names = FALSE),

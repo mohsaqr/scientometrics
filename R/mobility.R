@@ -6,37 +6,67 @@
 # a traveller: directional when the origin is one place, non-directional when the first year already holds several
 # (then no place can be called the origin). An author always in one place is not mobile.
 
-# One row per author, paper and place: `key` tells the authors apart (an identifier when the data lines one up
-# with each author, the written name otherwise).
-.mo_authorships <- function(data, place_column, sep) {
-  cut <- \(cells) lapply(strsplit(as.character(cells), sep, fixed = TRUE), trimws)
-  names_of <- cut(data$AU)
-  places_of <- cut(data[[place_column]])
+# The places of each cell, in their order: an empty place is kept, the last one too ("a;" is two places, the
+# second empty), which strsplit() alone would drop. A missing cell has no place.
+.mo_slots <- function(cells, sep) {
+  cells <- as.character(cells)
+  slots <- lapply(strsplit(paste0(cells, sep), sep, fixed = TRUE), trimws)
+  slots[is.na(cells)] <- list(character())
+  slots
+}
+
+# The place of the last entry that is written, 0 when none is.
+.mo_filled <- function(slots) {
+  vapply(slots, \(slot) if (any(nzchar(slot))) max(which(nzchar(slot))) else 0L, integer(1))
+}
+
+# One row per author, paper and place. `key` tells the authors apart and `followed_by` says how: by the
+# "identifier" when the data gives the author one, by the written "name" otherwise.
+#
+# The names, the places and the identifiers of a paper line up when they can be read as the same number of
+# entries: an empty entry at the end ("a;" beside "First; Last") is an author whose identifier, or place, is
+# not known, and a paper with no identifiers at all beside papers that have them is a paper of authors whose
+# identifiers are not known. A paper whose lists differ in what is written (two names, three countries) cannot
+# be placed and is left out, and counted.
+.mo_authorships <- function(data, place_column, sep, by_name = TRUE) {
+  names_of <- .mo_slots(data$AU, sep)
+  places_of <- .mo_slots(data[[place_column]], sep)
   years <- .bb_number(data$PY)
   stated <- !is.na(data$AU) & !is.na(data[[place_column]]) & !is.na(years)
-  lined <- stated & lengths(names_of) == lengths(places_of)
   identified <- "author_ids" %in% names(data) && any(!is.na(data$author_ids))
-  ids_of <- if (identified) cut(data$author_ids)
-  if (identified) lined <- lined & !is.na(data$author_ids) & lengths(ids_of) == lengths(names_of)
+  ids_of <- if (identified) .mo_slots(data$author_ids, sep) else rep(list(character()), nrow(data))
+  no_ids <- if (identified) is.na(data$author_ids) else rep(TRUE, nrow(data))
+  # The entries a paper needs (to its last written one) and those it can have (with the empty ones at the end).
+  needed <- pmax(.mo_filled(names_of), .mo_filled(places_of), .mo_filled(ids_of))
+  room <- pmin(lengths(names_of), lengths(places_of), ifelse(no_ids, Inf, lengths(ids_of)))
+  lined <- stated & needed > 0L & needed <= room
   rows <- which(lined)
-  size <- lengths(names_of[rows])
-  long <- data.frame(paper = rep.int(rows, size), year = rep.int(years[rows], size), name = unlist(names_of[rows]),
-                     place = unlist(places_of[rows]), stringsAsFactors = FALSE)
-  # An identifier is one author within its database.
-  long$key <- if (identified) {
-    source <- if ("DB" %in% names(data)) as.character(data$DB)[long$paper] else ""
-    paste(ifelse(is.na(source), "", source), unlist(ids_of[rows]), sep = ":")
-  } else {
-    toupper(.au_variant_key(long$name, "accents"))
-  }
-  if (nrow(long) == 0L) return(long)
+  size <- needed[rows]
+  padded <- \(slots) unlist(Map(\(slot, entries) c(slot, rep("", entries))[seq_len(entries)], slots[rows], size),
+                            use.names = FALSE)
+  long <- data.frame(paper = rep.int(rows, size), year = rep.int(years[rows], size),
+                     name = as.character(padded(names_of)), place = as.character(padded(places_of)),
+                     stringsAsFactors = FALSE)
+  # An identifier is one author within its database. An author without one is known by the written name
+  # alone, as every author is in data without identifiers: an empty identifier is not one author.
+  id <- as.character(padded(ids_of))
+  source <- if ("DB" %in% names(data)) as.character(data$DB)[long$paper] else rep("", nrow(long))
+  known <- !is.na(id) & nzchar(id) & toupper(id) != "NA"
+  long$followed_by <- ifelse(known, "identifier", "name")
+  long$key <- ifelse(known, paste(ifelse(is.na(source), "", source), id, sep = ":"),
+                     paste0("name:", toupper(.au_variant_key(long$name, "accents"))))
   # An author at two places on one paper has them written "A | B".
   several <- strsplit(long$place, "|", fixed = TRUE)
   long <- long[rep.int(seq_len(nrow(long)), lengths(several)), ]
   long$place <- trimws(unlist(several, use.names = FALSE))
+  # An entry with no name is no author a reader could be shown, and one with no place says nothing of a move.
   long <- long[!is.na(long$place) & nzchar(long$place) & toupper(long$place) != "NA" & nzchar(long$name), ]
+  unnamed <- long$followed_by == "name"
+  no_identifier <- length(unique(paste(long$paper, long$key)[unnamed]))
+  if (!by_name) long <- long[!unnamed, ]
   attr(long, "identified") <- identified
   attr(long, "left_out") <- sum(stated & !lined)
+  attr(long, "no_identifier") <- no_identifier
   long
 }
 
@@ -93,11 +123,16 @@
 #'
 #' Only what the papers show is seen: a move that leaves no paper before or
 #' after it is not found, and the year of a move is the year of the first
-#' paper from the new place. Authors are told apart by their identifiers
-#' when the data lines one up with each author (a Scopus or OpenAlex export),
-#' and by their written names otherwise; names split one author written two
-#' ways and join two authors written alike, so clean them first with
-#' [author_clean()] and read the result with that in mind.
+#' paper from the new place.
+#'
+#' An author is followed from paper to paper by the identifier the data gives
+#' (the column `author_ids` of a Scopus or OpenAlex export, one entry per
+#' author), and an author with no identifier is followed by the written name.
+#' A name is a weaker thread: it splits one author written two ways and joins
+#' two people written alike, who then look like one author who moved. The
+#' message counts the authors followed each way, the column `followed_by`
+#' says which for every author listed, and `by_name = FALSE` leaves out the
+#' authors with no identifier. Clean the names first with [author_clean()].
 #'
 #' @param data A bibliography, one row per paper, with the place of each
 #'   author in the order of the authors: for countries the column `country`
@@ -105,17 +140,29 @@
 #' @param level The places compared: `"country"` (the default) or
 #'   `"institution"`, which needs a column `institutions` with one entry per
 #'   author.
-#' @param n The number of mobile authors in the main table, those with most
-#'   papers first: a whole number, `Inf` or `"all"`. Default 20.
+#' @param n The mobile authors shown, those with most papers first: a whole
+#'   number, or `Inf` or `"all"` for every one. Default 20. It is the same
+#'   authors everywhere: the table `authors` lists them, and both figures
+#'   (the flows, and the map) draw the moves of those authors and of no
+#'   other, so `n = 1` is one author and that author's one move. A figure
+#'   that does not draw every mobile author says so in its caption: a
+#'   traveller with no one origin is in no flow, and a country the map does
+#'   not hold has no arrow. The tables `types`, `flows` and `places` always
+#'   count every author read.
+#' @param by_name Whether an author with no identifier is followed by the
+#'   written name: `TRUE` (the default) or `FALSE`, which leaves those
+#'   authorships out and counts them in the message. With `FALSE`, data
+#'   that has no identifiers at all has no author to follow and is refused.
 #' @param min_papers The fewest papers with a place and a year an author
 #'   needs to be read: a whole number of 2 or more, since one paper shows no
 #'   move. Default 2.
 #' @param span The years read, as `c(first, last)`. Default `NULL`: all.
 #' @param sep The separator between the authors of a paper. Default `";"`.
 #' @param plot Whether to draw as well: `FALSE` (the default) or `TRUE`, the
-#'   flows with most authors, migrants and travellers apart. `plot(x, type =
-#'   "map")` and [figure_map()] draw the flows as arrows on a map of the
-#'   world, each country shaded by its migrants in less its migrants out.
+#'   flows of the authors shown, migrants and travellers apart. `plot(x, type
+#'   = "map")` and [figure_map()] draw those flows as arrows on a map of the
+#'   world, each country shaded by its migrants in less its migrants out
+#'   among the authors shown.
 #'
 #' @return A `scientometrics_result`. Its main table `authors` has one row
 #'   per mobile author, most papers first: `rank`, `name`, `type`
@@ -123,8 +170,10 @@
 #'   `origin` (the places of the first year), `destination` (the first new
 #'   place), `destinations` (every new place, in the order of the first
 #'   paper from each), `first_year`, `move_year` (the year of the first
-#'   paper from a new place), `last_year`, `papers`, `places` and `returned`
-#'   (of a migrant). Further tables, taken with [get_results()]:
+#'   paper from a new place), `last_year`, `papers`, `places`, `returned`
+#'   (of a migrant) and `followed_by` (`"identifier"` or `"name"`: how the
+#'   author was followed from paper to paper). Further tables, taken with
+#'   [get_results()]:
 #'   * `types`: the authors of each type and their percent of the authors read;
 #'   * `flows`: one row per pair `from` and `to`, with `migrants`,
 #'     `travellers` and `authors`, the largest first. A non-directional
@@ -134,10 +183,15 @@
 #'     `travellers_out`, `travellers_in`, and `net` (immigrants less
 #'     emigrants).
 #'
-#'   Messages say how the authors were told apart and count the papers left
-#'   out. Raises `scientometrics_bad_input` when `data` has no place of each
-#'   author for the `level`, no author has `min_papers` papers, or an
-#'   argument is outside the values above.
+#'   A message counts the authors followed by their identifiers and those
+#'   followed by name only, the authorships left out by `by_name = FALSE`,
+#'   and the papers left out because their authors and places do not line
+#'   up. An empty entry at the end of a list (`"A1;"` beside two authors) is
+#'   an author whose identifier or place is not known, and such a paper is
+#'   read. Raises `scientometrics_bad_input` when `data` has no place of each
+#'   author for the `level`, no author has `min_papers` papers, no author
+#'   has an identifier and `by_name = FALSE`, or an argument is outside the
+#'   values above.
 #'
 #' @references
 #' Robinson-Garcia, N., Sugimoto, C. R., Murray, D., Yegros-Yegros, A.,
@@ -165,16 +219,22 @@
 #'   [country_collaboration()] for papers written across countries;
 #'   [authorship_survival()] for how long authors stay in a field.
 #' @export
-author_mobility <- function(data, level = c("country", "institution"), n = 20, min_papers = 2, span = NULL, sep = ";") {
+author_mobility <- function(data, level = c("country", "institution"), n = 20, min_papers = 2, span = NULL, sep = ";",
+                            by_name = TRUE) {
   level <- match.arg(level)
   n <- .bb_n(n)
+  if (!(isTRUE(by_name) || isFALSE(by_name))) .bad_input("`by_name` must be TRUE or FALSE")
   .bb_whole(min_papers, "min_papers", least = 2)
   .bb_one_string(sep, "sep")
   data <- .bb_check(data)
   data <- .bb_span(data, span)
   place_column <- if (level == "country") "AU_CO" else "AU_UN"
   .bb_needs(data, c("AU", "PY", place_column))
-  long <- .mo_authorships(data, place_column, sep)
+  long <- .mo_authorships(data, place_column, sep, by_name)
+  if (nrow(long) == 0L && !by_name && attr(long, "no_identifier") > 0L) {
+    .bad_input(sprintf("no author has an identifier: with `by_name = FALSE` there is no author to follow (%s authorships have a name alone)",
+                       format(attr(long, "no_identifier"), big.mark = ",")))
+  }
   if (nrow(long) == 0L) {
     .bad_input(sprintf("no paper states the %s of each of its authors, one entry per author%s", level,
                        if (level == "country") "; country_extract() adds it" else ""))
@@ -186,12 +246,19 @@ author_mobility <- function(data, level = c("country", "institution"), n = 20, m
   people <- data.frame(lapply(stats::setNames(nm = names(each[[1L]])), \(field) {
     unlist(lapply(each, `[[`, field), use.names = FALSE)
   }), stringsAsFactors = FALSE)
+  # How each author was followed: an author is one key, and a key is of one kind.
+  people$key <- names(each)
+  people$followed_by <- read$followed_by[match(people$key, read$key)]
   mobile <- people[people$type != "not mobile", ]
-  mobile <- mobile[order(-mobile$papers, mobile$name, method = "radix"), ]
+  # The key last, so that two authors alike in papers and name keep one order whatever the order of the papers.
+  mobile <- mobile[order(-mobile$papers, mobile$name, mobile$key, method = "radix"), ]
   shown <- utils::head(mobile, n)
   authors <- data.frame(rank = rank(-shown$papers, ties.method = "min"),
                         shown[c("name", "type", "direction", "origin", "destination", "destinations", "first_year",
-                                "move_year", "last_year", "papers", "places", "returned")], stringsAsFactors = FALSE)
+                                "move_year", "last_year", "papers", "places", "returned", "followed_by")],
+                        stringsAsFactors = FALSE)
+  # The move of every mobile author, in the order of the table: the figures draw those of the authors shown.
+  moves <- data.frame(from = mobile$from, to = mobile$destination, type = mobile$type, stringsAsFactors = FALSE)
   kinds <- data.frame(type = c("not mobile", "migrant", "traveller", "traveller"),
                       direction = c(NA, NA, "directional", "nondirectional"), stringsAsFactors = FALSE)
   kinds$authors <- vapply(seq_len(nrow(kinds)), \(i) {
@@ -221,9 +288,12 @@ author_mobility <- function(data, level = c("country", "institution"), n = 20, m
   places <- places[order(-places$authors, places$place, method = "radix"), ]
   rownames(flows) <- NULL
   rownames(places) <- NULL
-  message(sprintf("author_mobility: %s authors with %s or more papers read, told apart by %s%s",
-                  format(nrow(people), big.mark = ","), format(min_papers),
-                  if (attr(long, "identified")) "their identifiers" else "their written names (clean them first with author_clean())",
+  message(sprintf("author_mobility: %s authors with %s or more papers read, %s%s%s",
+                  format(nrow(people), big.mark = ","), format(min_papers), .mo_followed(people$followed_by),
+                  if (!by_name && attr(long, "no_identifier") > 0L) {
+                    sprintf("; %s authorships with no identifier left out (`by_name = FALSE`)",
+                            format(attr(long, "no_identifier"), big.mark = ","))
+                  } else "",
                   if (attr(long, "left_out") > 0L) sprintf("; %s papers left out (authors and %s do not line up)",
                                                            format(attr(long, "left_out"), big.mark = ","),
                                                            if (level == "country") "countries" else "institutions") else ""))
@@ -232,18 +302,76 @@ author_mobility <- function(data, level = c("country", "institution"), n = 20, m
                    format(sum(people$type == "migrant"), big.mark = ","), format(sum(people$type == "traveller"), big.mark = ","),
                    format(nrow(people), big.mark = ","), format(min_papers))
   .bb_result(authors, "mobility", "authors", title,
-             list(tables = list(types = kinds, flows = flows, places = places), level = level), ranking = TRUE)
+             list(tables = list(types = kinds, flows = flows, places = places), level = level, moves = moves),
+             ranking = TRUE)
 }
 
-# The flows with most authors, migrants and travellers apart; or, with `type = "map"`, the flows on a map of the
-# world.
+# How the authors read were followed, for the message: by their identifiers, by their names, or some by each.
+# "Told apart by their identifiers" is said only when every author has one.
+.mo_followed <- function(followed_by) {
+  by_id <- sum(followed_by == "identifier")
+  named <- sum(followed_by == "name")
+  if (named == 0L) return("told apart by their identifiers")
+  caution <- "two people who share a name cannot be told apart"
+  if (by_id == 0L) {
+    return(sprintf("followed by their written names: %s (clean the names first with author_clean())", caution))
+  }
+  sprintf("%s followed by their identifiers and %s by name only, having no identifier: %s (`by_name = FALSE` leaves them out)",
+          format(by_id, big.mark = ","), format(named, big.mark = ","), caution)
+}
+
+# The moves the figures draw: those of the authors of `table`, the authors shown, who are the first of
+# `about$moves` (every mobile author, in the order of the table). `flows` counts them by origin and end,
+# `listed` and `mobile` say how many authors are shown and how many there are, and `undirected` how many of the
+# authors shown have no one origin, and so no flow.
+.mo_shown <- function(table, about) {
+  moves <- about$moves
+  if (is.null(moves) || nrow(table) > nrow(moves)) {
+    .bad_input("this result of author_mobility() does not hold the moves of its authors: make it again")
+  }
+  listed <- utils::head(moves, nrow(table))
+  directed <- listed[!is.na(listed$from) & !is.na(listed$to), ]
+  flows <- if (nrow(directed) == 0L) {
+    data.frame(from = character(), to = character(), migrants = numeric(), travellers = numeric(), authors = numeric())
+  } else {
+    counted <- stats::aggregate(list(migrants = directed$type == "migrant", travellers = directed$type == "traveller"),
+                                list(from = directed$from, to = directed$to), sum)
+    counted$authors <- counted$migrants + counted$travellers
+    counted[order(-counted$authors, counted$from, counted$to, method = "radix"), ]
+  }
+  rownames(flows) <- NULL
+  list(flows = flows, directed = directed, listed = nrow(listed), mobile = nrow(moves),
+       undirected = nrow(listed) - nrow(directed))
+}
+
+# What a figure says below it when it does not draw every mobile author: how many are shown, and how many of
+# those have no flow or no arrow. NULL when the figure draws all of them. It is the caption of the figure, which
+# stays on a figure that is drawn or saved without its title.
+.mo_note <- function(shown, off_map = 0L) {
+  count <- \(value) format(value, big.mark = ",", trim = TRUE)
+  parts <- c(
+    if (shown$listed < shown$mobile) {
+      sprintf("The %s mobile authors with most papers, of %s", count(shown$listed), count(shown$mobile))
+    },
+    if (shown$undirected > 0L) {
+      sprintf("%s of the authors shown have no one origin and are in no flow", count(shown$undirected))
+    },
+    if (off_map > 0L) sprintf("%s of the authors shown move to or from a place the map does not hold", count(off_map)))
+  if (length(parts) == 0L) NULL else paste(parts, collapse = "; ")
+}
+
+# The flows of the authors shown, migrants and travellers apart; or, with `type = "map"`, those flows on a map
+# of the world.
 .bb_plot_mobility <- function(table, about, type = "flows") {
   if (!(is.character(type) && length(type) == 1L && type %in% c("flows", "map"))) {
     .bad_input("`type` must be \"flows\" or \"map\" for a result of author_mobility()")
   }
-  if (type == "map") return(.mo_map(about))
-  flows <- utils::head(about$tables$flows, 20L)
-  if (is.null(flows) || nrow(flows) == 0L) .bad_input("no author moves from one place to another: there is no flow to draw")
+  shown <- .mo_shown(table, about)
+  if (type == "map") return(.mo_map(about, shown))
+  flows <- shown$flows
+  if (nrow(flows) == 0L) {
+    .no_figure("none of the authors shown moves from one place to another: there is no flow to draw")
+  }
   label <- make.unique(sprintf("%s to %s", .bb_short(flows$from, 22L), .bb_short(flows$to, 22L)))
   order_of <- rev(label)
   long <- data.frame(flow = factor(rep(label, times = 2L), levels = order_of),
@@ -258,20 +386,22 @@ author_mobility <- function(data, level = c("country", "institution"), n = 20, m
     ggplot2::scale_fill_manual(values = c(Migrants = .bb_palette[1L], Travellers = .bb_palette[2L])) +
     ggplot2::scale_linetype_manual(values = c(Migrants = "solid", Travellers = "dashed")) +
     ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult = c(0, 0.12)), labels = \(v) format(v, big.mark = ",")) +
-    ggplot2::labs(title = about$title, x = "Authors", y = NULL, fill = NULL, linetype = NULL) +
+    ggplot2::labs(title = about$title, caption = .mo_note(shown), x = "Authors", y = NULL, fill = NULL, linetype = NULL) +
     .bb_theme() +
     ggplot2::theme(legend.position = "top", panel.grid.major.y = ggplot2::element_blank())
 }
 
-# The world with each country shaded by its net migrants (those who came less those who left) and an arrow for
-# each of the 30 flows with most authors, as wide as its authors. A place the map does not hold (a city, a region
-# written as a country) is left out.
-.mo_map <- function(about) {
+# The world with each country shaded by its net migrants among the authors shown (those who came less those who
+# left) and an arrow for each of their flows, as wide as its authors. A place the map does not hold (a city, a
+# region written as a country) has no arrow, and the figure says how many authors that leaves out.
+.mo_map <- function(about, shown) {
   if (!identical(about$level, "country")) .bad_input("a map shows the mobility between countries")
   .bb_needs_package("maps", "a world map")
-  flows <- about$tables$flows
+  flows <- shown$flows
   places <- about$tables$places
-  if (is.null(flows) || nrow(flows) == 0L) .bad_input("no author moves from one place to another: there is no flow to draw")
+  if (nrow(flows) == 0L) {
+    .no_figure("none of the authors shown moves from one place to another: there is no flow to draw")
+  }
   world <- ggplot2::map_data("world")
   world <- world[world$region != "Antarctica", ]
   regions <- unique(world$region)
@@ -279,10 +409,13 @@ author_mobility <- function(data, level = c("country", "institution"), n = 20, m
     written <- toupper(name)
     ifelse(written %in% names(.bb_map_names), .bb_map_names[written], regions[match(written, toupper(regions))])
   }
-  region <- on_map(places$place)
-  placed <- !is.na(region)
-  net <- .bb_sum_by(places$net[placed], match(region[placed], regions), length(regions))
-  seen <- regions %in% region[placed]
+  # A country is shaded when an author read was ever there; its shade is of the migrants shown.
+  seen <- regions %in% on_map(places$place)
+  migrants <- shown$directed[shown$directed$type == "migrant", ]
+  came <- on_map(migrants$to)
+  left <- on_map(migrants$from)
+  net <- .bb_sum_by(rep(1, sum(!is.na(came))), match(came[!is.na(came)], regions), length(regions)) -
+    .bb_sum_by(rep(1, sum(!is.na(left))), match(left[!is.na(left)], regions), length(regions))
   world$net <- ifelse(seen, net, NA_real_)[match(world$region, regions)]
   # The middle of each country: of its largest piece, so that Alaska does not pull the United States west.
   piece <- stats::aggregate(cbind(long, lat) ~ region + group, data = world,
@@ -293,24 +426,164 @@ author_mobility <- function(data, level = c("country", "institution"), n = 20, m
   at <- \(name, column) largest[[column]][match(on_map(name), largest$region), "middle"]
   arrows <- data.frame(x = at(flows$from, "long"), y = at(flows$from, "lat"), xend = at(flows$to, "long"),
                        yend = at(flows$to, "lat"), authors = flows$authors)
-  arrows <- utils::head(arrows[stats::complete.cases(arrows) & !(arrows$x == arrows$xend & arrows$y == arrows$yend), ], 30L)
-  if (nrow(arrows) == 0L) .bad_input("none of the flows is between two countries of the map")
-  # The smallest first, so that the largest flows lie on top.
-  arrows <- arrows[order(arrows$authors), ]
+  drawable <- stats::complete.cases(arrows) & !(arrows$x == arrows$xend & arrows$y == arrows$yend)
+  off_map <- sum(arrows$authors[!drawable])
+  arrows <- arrows[drawable, ]
+  if (nrow(arrows) == 0L) .no_figure("none of the flows of the authors shown is between two countries of the map")
+  # The smallest first, so that the largest flows lie on top; the place breaks a tie, so that the order is one.
+  arrows <- arrows[order(arrows$authors, arrows$x, arrows$y, arrows$xend, arrows$yend), ]
+  # The head of an arrow is a triangle of its own, longer for a larger flow, so that it stays hollow whatever the
+  # width of the line; the heads are moved apart, and made smaller where that is not enough, until no two meet.
+  share <- if (max(arrows$authors) > min(arrows$authors)) {
+    (arrows$authors - min(arrows$authors)) / (max(arrows$authors) - min(arrows$authors))
+  } else rep(0, nrow(arrows))
+  arrows$head <- 2.4 + 2.2 * share
+  tips <- .mo_apart(arrows)
+  arrows$xend <- tips$x
+  arrows$yend <- tips$y
+  arrows$head <- tips$head
+  drawn <- .mo_curves(arrows)
+  paths <- drawn$paths
+  heads <- drawn$heads
   limit <- max(abs(world$net), 1, na.rm = TRUE)
   ggplot2::ggplot(world, ggplot2::aes(x = .data$long, y = .data$lat)) +
-    ggplot2::geom_polygon(ggplot2::aes(fill = .data$net, group = .data$group), colour = "#FFFFFF", linewidth = .bb_lw(0.2)) +
+    # Every country has an outline: one whose arrivals equal its departures is white, and would not be seen.
+    ggplot2::geom_polygon(ggplot2::aes(fill = .data$net, group = .data$group), colour = "#7A7A7A", linewidth = .bb_lw(0.15)) +
     ggplot2::scale_fill_gradient2(low = "#D33F6A", mid = "#FFFFFF", high = "#4A6FE3", midpoint = 0, limits = c(-limit, limit),
-                                  na.value = "#E6E6E6", name = "Migrants in less migrants out") +
-    ggplot2::geom_curve(data = arrows, ggplot2::aes(x = .data$x, y = .data$y, xend = .data$xend, yend = .data$yend,
-                                                    linewidth = .data$authors), colour = "#000000", curvature = 0.25,
-                        lineend = "round", arrow = grid::arrow(length = grid::unit(2.2, "mm"), type = "closed")) +
+                                  na.value = "#DCDCDC", name = "Migrants in less migrants out",
+                                  breaks = \(limits) unique(round(pretty(limits, n = 5)))) +
+    # Each arrow is dashed where it leaves and solid where it arrives, so that its origin is told from its end.
+    ggplot2::geom_path(data = paths[paths$half == "origin", ],
+                       ggplot2::aes(x = .data$x, y = .data$y, group = .data$flow, linewidth = .data$authors),
+                       colour = .bb_palette[3L], linetype = "22", lineend = "butt") +
+    ggplot2::geom_path(data = paths[paths$half == "end", ],
+                       ggplot2::aes(x = .data$x, y = .data$y, group = .data$flow, linewidth = .data$authors),
+                       colour = .bb_palette[3L], lineend = "butt", linejoin = "round") +
+    ggplot2::geom_polygon(data = heads, ggplot2::aes(x = .data$x, y = .data$y, group = .data$flow), fill = "#FFFFFF",
+                          colour = .bb_palette[3L], linewidth = .bb_lw(0.45), linejoin = "mitre") +
     ggplot2::scale_linewidth_continuous(range = c(.bb_lw(0.3), .bb_lw(1.8)), name = "Authors who moved",
                                         breaks = \(limits) unique(round(pretty(limits, n = 3)))) +
     ggplot2::coord_quickmap() +
-    ggplot2::labs(title = about$title, x = NULL, y = NULL) +
+    ggplot2::labs(title = about$title, caption = .mo_note(shown, off_map), x = NULL, y = NULL) +
     .bb_theme() +
     ggplot2::theme(panel.grid = ggplot2::element_blank(), axis.text = ggplot2::element_blank(),
                    legend.position = "bottom", legend.box = "vertical", legend.margin = ggplot2::margin(0, 0, 0, 0),
                    legend.key.width = ggplot2::unit(10, "mm"), legend.key.height = ggplot2::unit(2.5, "mm"))
+}
+
+# The three corners of the head of an arrow from `from` to `to`: its point on `to`, and its foot across the
+# line, `head` long (and never more than half the arrow). The line is a curve that bends to one side by a
+# quarter of its length, so the head points the way the curve runs where it ends.
+.mo_head <- function(from, to, head) {
+  bend <- (from + to) / 2 + 0.25 * c(to[2L] - from[2L], from[1L] - to[1L])
+  run <- to - bend
+  run <- run / max(sqrt(sum(run^2)), 1e-9)
+  long <- min(head, sqrt(sum((to - from)^2)) / 2)
+  foot <- to - long * run
+  side <- 0.42 * long * c(-run[2L], run[1L])
+  list(corners = rbind(to, foot + side, foot - side, deparse.level = 0L), foot = foot, long = long, bend = bend)
+}
+
+# Whether two triangles meet, each a matrix of three corners (x, y): they do not when a line can be put
+# between them, and for two triangles such a line, if there is one, runs along a side of one of them (the
+# separating axis theorem). Triangles that only touch meet.
+.mo_meet <- function(a, b) {
+  sides <- rbind(a[c(2L, 3L, 1L), , drop = FALSE] - a, b[c(2L, 3L, 1L), , drop = FALSE] - b)
+  across <- cbind(-sides[, 2L], sides[, 1L])
+  on_a <- a %*% t(across)
+  on_b <- b %*% t(across)
+  apart <- apply(on_a, 2L, max) < apply(on_b, 2L, min) | apply(on_b, 2L, max) < apply(on_a, 2L, min)
+  !any(apart)
+}
+
+# The pairs of heads that meet, one row per pair (the two numbers of the heads). `corners` is a list of
+# triangles; `margin` widens each about its middle first, so that heads kept apart with a margin have clear
+# space between them once drawn with the width of their outline.
+.mo_meeting <- function(corners, margin = 1) {
+  none <- matrix(integer(), ncol = 2L)
+  if (length(corners) < 2L) return(none)
+  middle <- t(vapply(corners, colMeans, numeric(2)))
+  wide <- Map(\(triangle, centre) sweep(sweep(triangle, 2L, centre) * margin, 2L, centre, "+"), corners,
+              asplit(middle, 1L))
+  reach <- vapply(seq_along(wide), \(i) max(sqrt(rowSums(sweep(wide[[i]], 2L, middle[i, ])^2))), numeric(1))
+  # Only two heads near enough to meet are looked at corner by corner.
+  near <- which(as.matrix(stats::dist(middle)) <= outer(reach, reach, "+") & upper.tri(diag(length(wide))), arr.ind = TRUE)
+  if (nrow(near) == 0L) return(none)
+  met <- vapply(seq_len(nrow(near)), \(k) .mo_meet(wide[[near[k, 1L]]], wide[[near[k, 2L]]]), logical(1))
+  unname(near[met, , drop = FALSE])
+}
+
+# Where each arrow ends and how long its head is, so that the heads of no two arrows meet.
+#
+# Each arrow first ends short of the middle of its country, on the side it comes from. Then, a bounded number
+# of times: the triangles of the heads are worked out as they will be drawn, and of every two that meet (with a
+# margin) each end is moved a little away from the middle of the other head. An end goes no further from where
+# it started than two and a half times its head, so that an arrow still ends at its country. Heads that still
+# meet after that are made smaller, a tenth at a time, until they do not: the procedure always ends, and what
+# comes back is the same for the same flows.
+.mo_apart <- function(arrows, margin = 1.6, moves = 120L, shrinks = 60L) {
+  from <- cbind(arrows$x, arrows$y)
+  toward <- from - cbind(arrows$xend, arrows$yend)
+  length_of <- pmax(sqrt(rowSums(toward^2)), 1e-9)
+  start <- cbind(arrows$xend, arrows$yend) + toward / length_of * pmin(arrows$head, length_of / 3)
+  heads_at <- \(at, head) lapply(seq_len(nrow(at)), \(i) .mo_head(from[i, ], at[i, ], head[i])$corners)
+  moved <- Reduce(\(at, pass) {
+    if (isTRUE(attr(at, "apart"))) return(at)
+    corners <- heads_at(at, arrows$head)
+    pairs <- .mo_meeting(corners, margin)
+    if (nrow(pairs) == 0L) return(structure(at, apart = TRUE))
+    middle <- t(vapply(corners, colMeans, numeric(2)))
+    away <- middle[pairs[, 1L], , drop = FALSE] - middle[pairs[, 2L], , drop = FALSE]
+    far <- sqrt(rowSums(away^2))
+    # Two heads on the same spot are parted along the direction each arrow comes from, and by their order.
+    same <- far < 1e-9
+    way <- toward / length_of
+    away[same, 1L] <- way[pairs[same, 1L], 1L] - way[pairs[same, 2L], 1L] + 1e-3 * (pairs[same, 1L] - pairs[same, 2L])
+    away[same, 2L] <- way[pairs[same, 1L], 2L] - way[pairs[same, 2L], 2L]
+    far <- pmax(sqrt(rowSums(away^2)), 1e-9)
+    step <- 0.15 * (arrows$head[pairs[, 1L]] + arrows$head[pairs[, 2L]]) / 2
+    push <- away / far * step
+    shift <- rowsum(rbind(push, -push), c(pairs[, 1L], pairs[, 2L]), reorder = TRUE)
+    at[as.integer(rownames(shift)), ] <- at[as.integer(rownames(shift)), , drop = FALSE] + shift
+    # No further from the start than two and a half heads.
+    gone <- at - start
+    reach <- 2.5 * arrows$head
+    over <- pmax(sqrt(rowSums(gone^2)) / reach, 1)
+    start + gone / over
+  }, seq_len(moves), start)
+  attr(moved, "apart") <- NULL
+  head <- Reduce(\(head, pass) {
+    pairs <- .mo_meeting(heads_at(moved, head), margin)
+    if (nrow(pairs) == 0L) return(head)
+    crowded <- unique(as.vector(pairs))
+    head[crowded] <- 0.9 * head[crowded]
+    head
+  }, seq_len(shrinks), arrows$head)
+  data.frame(x = moved[, 1L], y = moved[, 2L], head = head)
+}
+
+# The points of a curved line for each arrow, from its origin to the foot of its head: a quadratic curve that
+# bends to one side by a quarter of its length. `half` says which half of the way a point is on; the middle
+# point is in both. `heads` holds the three corners of the triangle at the end of each, its point on the end of
+# the arrow and its foot across the line.
+.mo_curves <- function(arrows, points = 41L) {
+  along <- seq(0, 1, length.out = points)
+  middle <- (points + 1L) %/% 2L
+  each <- lapply(seq_len(nrow(arrows)), \(i) {
+    from <- c(arrows$x[i], arrows$y[i])
+    to <- c(arrows$xend[i], arrows$yend[i])
+    shape <- .mo_head(from, to, arrows$head[i])
+    bend <- shape$bend
+    x <- (1 - along)^2 * from[1L] + 2 * (1 - along) * along * bend[1L] + along^2 * to[1L]
+    y <- (1 - along)^2 * from[2L] + 2 * (1 - along) * along * bend[2L] + along^2 * to[2L]
+    # The line stops at the foot of the head, that far back from its point.
+    before <- sqrt((x - to[1L])^2 + (y - to[2L])^2) > shape$long
+    before[seq_len(middle)] <- TRUE
+    end_x <- c(x[before & seq_along(x) >= middle], shape$foot[1L])
+    end_y <- c(y[before & seq_along(y) >= middle], shape$foot[2L])
+    list(paths = rbind(data.frame(x = x[seq_len(middle)], y = y[seq_len(middle)], flow = i, half = "origin", authors = arrows$authors[i]),
+                       data.frame(x = end_x, y = end_y, flow = i, half = "end", authors = arrows$authors[i])),
+         heads = data.frame(x = shape$corners[, 1L], y = shape$corners[, 2L], flow = i))
+  })
+  list(paths = do.call(rbind, lapply(each, `[[`, "paths")), heads = do.call(rbind, lapply(each, `[[`, "heads")))
 }

@@ -81,9 +81,9 @@ test_that("a field without entries has counts of 0 and no concentration", {
 
 test_that("bootstrap draws without an entry are named and left out; a repeated record is not a second paper", {
   sparse <- data.frame(DE = c("A", NA))
-  expect_warning(ranged <- plain(.concentration(sparse, what = "keywords", boot = 30, seed = 5)),
-                 class = "scientometrics_boot_undefined")
-  expect_equal(subset(ranged, measure == "hhi")$conf_low, 1)
+  # One paper names an entry: no pair of papers to compare, so no interval, and the table says why.
+  ranged <- plain(.concentration(sparse, what = "keywords", boot = 30, seed = 5))
+  expect_true(is.na(subset(ranged, measure == "hhi")$conf_low))
   papers <- data.frame(SR = c("p", "q", "r", "s"), DE = c("A; B", "A", "B; C", "A"))
   repeated <- rbind(papers, papers[1, ])
   expect_identical(plain(.concentration(repeated, what = "keywords", boot = 40, seed = 3)),
@@ -684,7 +684,7 @@ test_that("bootstrap intervals repeat with a seed, on one process or two, and le
   expect_identical(plain(.concentration(reference$M, what = "authors", boot = 30, seed = 5)), once)
   expect_false(identical(plain(.concentration(reference$M, what = "authors", boot = 30, seed = 6)), once))
   ranged <- subset(once, !is.na(conf_low))
-  expect_setequal(ranged$measure, c("hhi", "effective_entries", "entries_for_half"))
+  expect_setequal(ranged$measure, c("hhi", "effective_entries"))
   expect_true(all(ranged$conf_low <= ranged$conf_high))
   skip_on_os("windows")
   expect_identical(plain(.concentration(reference$M, what = "authors", boot = 30, seed = 5, cores = 2)), once)
@@ -872,6 +872,13 @@ test_that("plot(type = \"bubble\") sizes points by papers and colours them by to
 })
 
 
+test_that("a name written in small letters takes capitals in figures, and what is not a word stays", {
+  expect_identical(.bb_title_case(c("introductory computer science", "assessment of computational thinking", "K-12 education",
+                                    "STEM education", "self-efficacy", "Scratch", "iPad", "learning with the web")),
+                   c("Introductory Computer Science", "Assessment of Computational Thinking", "K-12 Education",
+                     "STEM Education", "Self-Efficacy", "Scratch", "iPad", "Learning with the Web"))
+})
+
 test_that("names read in title case in figures, and the option keeps them as stored", {
   # Hand-written expectations for each rule.
   expect_identical(
@@ -879,8 +886,14 @@ test_that("names read in title case in figures, and the option keeps them as sto
                      "IEEE ACCESS", "BICKMORE TW, 2005, ACM TRANS COMPUT -HUM INTERACT", "document type: ARTICLE",
                      "Already Mixed", "THE FIRST WORD", "PROCEEDINGS OF THE 20TH ACM", NA)),
     c("Machine Learning", "NLP", "AI", "Human-Computer Interaction", "Journal of the Learning Sciences",
-      "IEEE Access", "Bickmore TW, 2005, ACM Trans Comput -Hum Interact", "document type: Article",
-      "Already Mixed", "The First Word", "Proceedings of the 20th ACM", NA))
+      "IEEE ACCESS", "Bickmore TW, 2005, ACM Trans Comput -Hum Interact", "Document Type: ARTICLE",
+      "Already Mixed", "THE FIRST WORD", "PROCEEDINGS OF THE 20TH ACM", NA))
+  # A column all in capitals is re-cased whole, however few of its names are given.
+  expect_identical(.bb_title_case(c("IEEE ACCESS", "THE FIRST WORD", "PROCEEDINGS OF THE 20TH ACM")),
+                   c("IEEE Access", "The First Word", "Proceedings of the 20th ACM"))
+  expect_identical(.bb_title_case("JOURNAL A"), "Journal A")
+  expect_identical(.bb_title_case(c("USA", "CHINA")), c("USA", "China"))
+  expect_identical(.bb_title_case(c("ICER", "SRI")), c("ICER", "SRI"))
   # Letters with accents are letters: the name is not split at them.
   expect_identical(.bb_title_case(c("GA\u0160EVI\u0106 D", "YA\u011eCI M, 2022, SMART LEARN ENVIRON")),
                    c("Ga\u0161evi\u0107 D", "Ya\u011fci M, 2022, Smart Learn Environ"))
@@ -1027,12 +1040,19 @@ test_that(".describe() says once that the countries are left out, when addresses
   expect_no_message(.describe(spaced_papers(), current_year = 2026), message = "country_extract")
 })
 
-test_that("a cut table says where all of it is: get_results(), or the table by its name", {
+test_that("a cut table says how to see all of it: print(x, n = \"all\"), and the table by its name", {
+  # 0.2.5 said `get_results(x, "frequencies") gives all`; the line now names the call that shows every row
+  # and the call that gives the table.
   top <- .frequencies(hand_papers(), what = "authors")
   shown <- capture.output(print(top, n = 2))
-  expect_true(any(grepl("2 more rows; get_results(x, \"frequencies\") gives all", shown, fixed = TRUE)))
-  fitted <- capture.output(print(suppressMessages(field_lifecycle(data.frame(year = rep(2010:2020, times = 1:11)))), n = 3))
-  expect_true(any(grepl("get_results(x, \"fitted\") gives all", fitted, fixed = TRUE)))
+  expect_true(any(grepl("2 more rows; print(x, n = \"all\") shows every row, get_results(x, \"frequencies\") is the table",
+                        shown, fixed = TRUE)))
+  cycle <- suppressMessages(field_lifecycle(data.frame(year = rep(2010:2020, times = 1:11))))
+  fitted <- capture.output(print(cycle, n = 3))
+  expect_true(any(grepl("get_results(x, \"fitted\") is the table", fitted, fixed = TRUE)))
+  # Both calls of the line do what it says.
+  expect_false(any(grepl("more rows", capture.output(print(top, n = "all")), fixed = TRUE)))
+  expect_identical(nrow(get_results(top, "frequencies")), nrow(as.data.frame(top)))
 })
 
 # ---- .trends(): the trend of each entry, tested (2026-12-01) -----------------------
@@ -1148,7 +1168,7 @@ test_that("get_results() names the tables of a result, a set, an analysis and a 
   # Each table by its name is the table as.data.frame() gives by the same name.
   invisible(lapply(c("trends", "tests"), \(name) {
     # get_results() marks its tables for documents (class scientometrics_table); the data are the same.
-    expect_equal(get_results(followed, analysis = name), as.data.frame(followed, table = name), ignore_attr = "class")
+    expect_equal(get_results(followed, analysis = name), as.data.frame(followed, table = name), ignore_attr = c("class", "asked"))
     expect_s3_class(get_results(followed, analysis = name), c("scientometrics_table", "data.frame"), exact = TRUE)
   }))
   expect_true(all(vapply(get_results(followed), is.data.frame, logical(1))))

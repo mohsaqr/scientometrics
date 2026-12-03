@@ -10,7 +10,8 @@ theme_map(
   column = NULL,
   min_freq = 5,
   per_thousand = TRUE,
-  n = 250,
+  n = 20,
+  terms = 250,
   counting = "full",
   similarity = "association",
   threshold = 0,
@@ -53,9 +54,21 @@ the names. Default 5, per thousand papers (see \code{per_thousand}).}
 \item{per_thousand}{Read \code{min_freq} per thousand papers, with a floor of 2,
 as bibliometrix does? Default \code{TRUE}. \code{FALSE} reads it as papers.}
 
-\item{n, counting, similarity, threshold, min_occur}{The network, as in
-\code{\link[bibnets:keyword_network]{bibnets::keyword_network()}}: the \code{n} terms with most papers (its \code{top_n})
-(default 250, bibliometrix's \code{n}), how a paper counts (default
+\item{n}{How many rows of each table are shown when the result is printed or
+shown in a document, as everywhere in the package: a whole number of 1 or
+more, or \code{Inf} or \code{"all"} for every row. Default 20. Every theme is
+computed, returned and drawn whatever \code{n}: the map places each theme
+against all the others, so none can be left out of it. The size of the
+network is \code{terms}.}
+
+\item{terms}{How many terms the network is built from: those with most
+papers (the \code{top_n} of \code{\link[bibnets:keyword_network]{bibnets::keyword_network()}}, the \code{n} of
+bibliometrix). A whole number of 2 or more, or \code{NULL}, \code{Inf} or \code{"all"}
+for every term. Default 250, as bibliometrix. Up to version 0.2.5 this
+was \code{n}.}
+
+\item{counting, similarity, threshold, min_occur}{The network, as in
+\code{\link[bibnets:keyword_network]{bibnets::keyword_network()}}: how a paper counts (default
 \code{"full"}), the proportion a link is put in (default \code{"association"};
 \code{"none"} keeps the counts), the smallest weight kept (default 0) and the
 fewest papers a term is read with (default 1).}
@@ -115,7 +128,7 @@ are overlooked. The data is not changed, and a message counts what was
 left out. Default \code{NULL}: nothing.}
 
 \item{...}{An argument under its earlier name, taken for this version with a
-warning of class \code{scientometrics_renamed}: \code{top_n} for \code{n}. Any other
+warning of class \code{scientometrics_renamed}: \code{top_n} for \code{terms}. Any other
 argument is refused.}
 
 \item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
@@ -151,8 +164,9 @@ the kept partition) and \code{kept}.
 }
 
 \code{plot(x)} draws the map. Raises \code{scientometrics_bad_input} for a bad
-\code{data} or argument, a missing column, bad \code{synonyms}, no paper with two
-terms, a network without links, and no word with \code{min_freq} papers;
+\code{data} or argument (\code{terms} below 2 among them), a missing column, bad
+\code{synonyms}, no paper with two terms, a network of fewer than two terms
+or without links, and no word with \code{min_freq} papers;
 \code{scientometrics_missing_package} without bibnets or igraph. A \code{cluster}
 that is not one of the names is refused by \code{\link[=match.arg]{match.arg()}}, and an unknown
 \code{counting} or \code{similarity} by bibnets.
@@ -171,13 +185,13 @@ with every choice it makes inside as an argument here.
 \details{
 \strong{The network.} \code{\link[bibnets:keyword_network]{bibnets::keyword_network()}} builds it, with bibnets'
 own arguments under their own names: \code{counting}, \code{similarity},
-\code{threshold}, \code{min_occur} and \code{top_n}, which is \code{n} here. bibliometrix takes the
-250 most frequent terms (\code{n = 250} here) and puts each co-occurrence
+\code{threshold}, \code{min_occur} and \code{top_n}, which is \code{terms} here. bibliometrix takes the
+250 most frequent terms (its \code{n}, \code{terms = 250} here) and puts each co-occurrence
 \code{c_ij} in proportion to the papers of the two terms, \verb{c_ij / (c_i c_j)}:
 that is bibnets' \code{similarity = "association"} with \code{counting = "full"},
 the defaults here, which give the same weights to the last digit. bibnets'
 \code{"equivalence"}, \verb{c_ij^2 / (c_i c_j)}, is bibliometrix's \code{"equivalence"}.
-bibnets ranks the terms for \code{n} by their papers; bibliometrix by
+bibnets ranks the terms for \code{terms} by their papers; bibliometrix by
 their appearances, so a term written twice in one paper counts twice
 there: near the 250th term the two may keep different terms.
 

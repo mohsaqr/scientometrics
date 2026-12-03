@@ -445,7 +445,8 @@
   # The direction is that of tau: Sen's slope can be zero in a series that rises by steps.
   tested$trend <- ifelse(found, ifelse(tested$tau > 0, "rising", "falling"), "no trend shown")
   tested$trend[is.na(tested$p_adjusted)] <- NA_character_
-  tested$holds <- ifelse(found, !is.na(tested$serial_p) & tested$serial_p < alpha, NA)
+  # NA when no trend is called, and when the correction was not computed (a year without papers).
+  tested$holds <- ifelse(found, tested$serial_p < alpha, NA)
   trends <- data.frame(about[c("section", "indicator", "label", "kind")],
                        tested[c("years", "first_year", "last_year", "first", "last", "slope", "slope_low",
                                 "slope_high", "intercept", "tau", "p_value", "exact", "p_adjusted", "serial_ratio",
@@ -975,7 +976,7 @@ field_trends <- function(data, span = NULL, conf_level = 0.95, adjust = "none", 
   tests$p_adjusted <- stats::p.adjust(tests$p_value, method = adjust)
   found <- !is.na(tests$p_adjusted) & tests$p_adjusted < alpha
   tests$trend <- ifelse(found, ifelse(tests$tau > 0, "rising", "falling"), "no trend shown")
-  tests$holds <- ifelse(found, !is.na(tests$serial_p) & tests$serial_p < alpha, NA)
+  tests$holds <- ifelse(found, tests$serial_p < alpha, NA)
   # The fastest risers first, the fastest fallers last; equal slopes by name.
   tests <- tests[order(-tests$slope, tests$name, method = "radix"), c("name", "papers", "first_year", "last_year",
                  "first_percent", "last_percent", "slope", "slope_low", "slope_high", "tau", "p_value", "p_adjusted",
@@ -1041,14 +1042,30 @@ field_trends <- function(data, span = NULL, conf_level = 0.95, adjust = "none", 
   lines
 }
 
-.ft_print <- function(x) {
+# What a status result says beside its table, in the console and in a document alike (.bb_notes()): `above`
+# the table how the trends are tested, `below` it what could not be computed.
+.ft_notes <- function(x) {
   about <- attr(x, "describe")
-  lines <- .ft_lines(x)
   adjusted <- !identical(about$adjust %||% "none", "none")
-  cat(sprintf("Mann-Kendall test of each yearly series%s; a trend is called when p is below %s.\n",
-              if (adjusted) sprintf(", p adjusted together (%s)", about$adjust) else ", p not adjusted for the number of tests",
-              format(1 - about$conf_level)))
-  cat("Change a year: Sen's slope. A value of another year than its column says its year.\n")
+  above <- c(sprintf("Mann-Kendall test of each yearly series%s; a trend is called when p is below %s.",
+                     if (adjusted) sprintf(", p adjusted together (%s)", about$adjust) else ", p not adjusted for the number of tests",
+                     format(1 - about$conf_level)),
+             "Change a year: Sen's slope. A value of another year than its column says its year.")
+  # A trend that was found and whose correction for serial dependence could not be computed is said, once.
+  status <- .bb_main(x)
+  called <- !is.na(status$trend) & status$trend %in% c("rising", "falling")
+  unread <- called & is.na(status$serial_p)
+  below <- if (any(unread)) {
+    sprintf("The correction for serial dependence (Hamed and Rao) was not computed for %s: a year in the span has no value. `span` over years that all have one gives it.",
+            if (all(unread[called])) "these trends" else sprintf("%d of the trends", sum(unread)))
+  }
+  list(above = above, below = as.character(below))
+}
+
+.ft_print <- function(x) {
+  lines <- .ft_lines(x)
+  notes <- .bb_notes(x)
+  cat(paste0(notes$above, "\n"), sep = "")
   body <- lines[setdiff(names(lines), "section")]
   widths <- vapply(body, \(column) max(nchar(column)), integer(1))
   widths <- pmax(widths, nchar(names(body)))
@@ -1064,9 +1081,10 @@ field_trends <- function(data, span = NULL, conf_level = 0.95, adjust = "none", 
     cat(row(c("", names(body)[-1L])), sep = "\n")
     cat(vapply(which(inside), \(i) row(unlist(body[i, ], use.names = FALSE)), character(1)), sep = "\n")
   }))
+  if (length(notes$below) > 0L) cat(paste0("\n", notes$below, "\n"), sep = "")
   further <- setdiff(names(x), names(x)[1L])
-  cat(sprintf("\nEvery number: get_results(x, \"%s\") or x$%s; also %s.\n", names(x)[1L], names(x)[1L],
-              paste(sprintf("x$%s", further), collapse = ", ")))
+  cat(sprintf("\nEvery number: get_results(x, \"%s\"); also %s.\n", names(x)[1L],
+              paste(sprintf("get_results(x, \"%s\")", further), collapse = ", ")))
   invisible(x)
 }
 

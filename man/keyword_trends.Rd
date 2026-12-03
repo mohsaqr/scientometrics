@@ -13,7 +13,7 @@
 \usage{
 keyword_trends(
   data,
-  n = 10,
+  n = 20,
   year = "PY",
   column = NULL,
   sep = ";",
@@ -27,7 +27,7 @@ keyword_trends(
 
 author_trends(
   data,
-  n = 10,
+  n = 20,
   year = "PY",
   column = NULL,
   sep = ";",
@@ -40,7 +40,7 @@ author_trends(
 
 source_trends(
   data,
-  n = 10,
+  n = 20,
   year = "PY",
   column = NULL,
   sep = ";",
@@ -53,7 +53,7 @@ source_trends(
 
 country_trends(
   data,
-  n = 10,
+  n = 20,
   year = "PY",
   column = NULL,
   sep = ";",
@@ -66,7 +66,7 @@ country_trends(
 
 institution_trends(
   data,
-  n = 10,
+  n = 20,
   year = "PY",
   column = NULL,
   sep = ";",
@@ -79,7 +79,7 @@ institution_trends(
 
 type_trends(
   data,
-  n = 10,
+  n = 20,
   year = "PY",
   column = NULL,
   sep = ";",
@@ -92,7 +92,7 @@ type_trends(
 
 field_production(
   data,
-  n = 10,
+  n = 20,
   year = "PY",
   column = NULL,
   sep = ";",
@@ -111,9 +111,12 @@ one paper share a cell, separated by \code{sep}.}
 
 \item{n}{How many entries to follow over the years, the most frequent over
 all years: a whole number of 1 or more, or \code{Inf} or \code{"all"} for every one.
-Default 10, the number of lines or panels a figure of entries by year still
-reads well with; the table has one row per entry and year, so it is \code{n}
-times the years long.}
+Default 20, as everywhere in the package. \code{n} counts entries, and an entry
+takes one row for each year, so the table is \code{n} times the years long:
+printed, it is shown whole up to 50 rows (or \code{n}), and a longer one to its
+first 20 rows (or \code{n}) with the call that shows them all. The figures draw
+the \code{n} entries. For \code{field_production()}, which follows the papers and
+no entry, \code{n} is that number of rows shown.}
 
 \item{year}{The column of publication years. Default \code{"PY"}, which also
 finds the tidy \code{year} column.}

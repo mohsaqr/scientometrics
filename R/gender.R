@@ -607,6 +607,6 @@ gender_authorship <- function(data, sep = ";", span = NULL) {
            long$panel <- factor(long$panel, levels = names(classes))
            .ay_lines(long, "% of the authors of the year") + ggplot2::facet_wrap(ggplot2::vars(.data$panel), scales = "free_y")
          },
-         .bad_input("this result has no figure by gender"))
+         .no_figure("this result has no figure by gender"))
 }
 

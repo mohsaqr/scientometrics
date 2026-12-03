@@ -34,10 +34,12 @@
 \arguments{
 \item{x, object}{A \code{scientometrics_result}.}
 
-\item{n}{For \code{print()}: the rows shown of each table. Default \code{NULL}: every
+\item{n}{For \code{print()}: the rows shown of each table, a whole number of 1
+or more, or \code{Inf} or \code{"all"} for every row. Default \code{NULL}: every
 row of a ranking (the \code{n} entries asked for when the result was made are the
-entries printed) and the first 20 rows of any other table, with a line that
-says how many more there are. For \code{plot()}: draw only the first \code{n} entries
+entries printed) and of a table of at most 50 rows, and the first 20 rows
+of a longer one, with a line that says how many more there are (50 and 20
+are \code{n} when the result was made with a larger \code{n}). For \code{plot()}: draw only the first \code{n} entries
 of the result; default \code{NULL}, every entry the result holds. For \code{head()}
 and \code{tail()}: the rows of the main table, default 6.}
 
@@ -135,10 +137,13 @@ once.
 \code{print()} writes the title of the result, then each table under its name.
 A ranking of entries is shown whole: the \code{n} entries asked for when the
 result was made are the entries the result holds, the entries printed and
-the entries drawn, so \code{n = 100} prints 100 rows. A long table that is not a
-ranking (entries by year, a yearly series, bins) shows its first 20 rows
-and a line that says how many more there are; \code{print(x, n = )} shows
-another number of rows of every table. A long name is cut to 60 characters
+the entries drawn, so \code{n = 100} prints 100 rows. Any other table (entries
+by year, a yearly series, bins) is shown whole when it has at most 50 rows
+(or \code{n}, when more were asked for); a longer one shows its first 20 rows
+(or \code{n}) and a line that says how many more there are and the call that
+shows them all. The same rule shows the result in a document, and a table
+taken with \code{\link[=get_results]{get_results()}}. \code{print(x, n = )} shows another number of rows
+of every table, \code{n = "all"} every row. A long name is cut to 60 characters
 on the screen only. A table of measures (one with a \code{measure} column) is
 shown whole. The
 corpus of \code{\link[=keyword_descriptives]{keyword_descriptives()}} is printed by section, and a \code{\link[=field_growth]{field_growth()}} result in

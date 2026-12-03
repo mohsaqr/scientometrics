@@ -624,6 +624,7 @@ networks <- function(data,
   data <- .bb_span(data, span)
   column <- column %||% .an_columns[[what]]
   .bb_needs(data, column)
+  data <- .bb_country_cells(data, column, sep)
   if (!is.null(window)) .bb_needs(data, "PY")
   if (!is.null(remove)) {
     if (what == "documents") .bad_input("`remove` is not for a network of documents")

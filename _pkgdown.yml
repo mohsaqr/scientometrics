@@ -15,9 +15,13 @@ articles:
   - articles/reading-data
   - articles/describing-literature
   - articles/field-development
+  - articles/sources
   - articles/authors
   - articles/teams-and-gender
+  - articles/keywords
   - articles/conceptual-structure
+  - articles/countries
+  - articles/institutions
   - articles/cited-references
   - articles/citation-indicators
   - articles/networks
@@ -47,6 +51,7 @@ reference:
   desc: Read, clean, filter and reshape a bibliography.
   contents:
   - starts_with("data_")
+  - computational_thinking
   - starts_with("key_")
 - title: Field
   desc: The corpus as a whole and its development.
