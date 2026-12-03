@@ -577,7 +577,10 @@
 #'
 #' @inheritParams network_of
 #' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
-#'   data frame, with the countries in it ([country_extract()]).
+#'   data frame, with the countries in it ([country_extract()]). Or the
+#'   result of [author_mobility()]: its flows are drawn as arrows, as wide as
+#'   the authors who moved, and each country is shaded by its migrants in
+#'   less its migrants out; the other arguments are then not used.
 #' @param measure What a country is shaded by: `"papers"` (default), the
 #'   count, or `"percent"`, the share of the papers.
 #' @param links `TRUE` draws the links between the countries. Default
@@ -619,6 +622,10 @@ figure_map <- function(data, measure = c("papers", "percent"), links = FALSE, co
   earlier <- .earlier_arguments(list(...), c(top_n = "n"), if (!missing(n)) "n")$now
   if ("n" %in% names(earlier)) n <- earlier$n
   top_n <- .bb_n_network(n)
+  # A result of author_mobility(): its flows on the map.
+  if (inherits(data, "scientometrics_result") && identical(attr(data, "describe")$kind, "mobility")) {
+    return(graphics::plot(data, type = "map"))
+  }
   measure <- match.arg(measure)
   if (!(isTRUE(links) || isFALSE(links))) .bad_input("`links` must be TRUE or FALSE")
   data <- .bb_span(.bb_check(data), span)

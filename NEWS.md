@@ -1,3 +1,15 @@
+# scientometrics 0.2.4
+
+* `author_mobility()` finds the authors who move between countries (or institutions) by reading the affiliation of
+  each author on each paper, year by year, after Robinson-Garcia et al. (2019). A **migrant** is later affiliated
+  without any place of the first year; a **traveller** adds a place and keeps one of the first year, directional
+  when the first year is one place. The result lists the mobile authors with their origin, destinations and the
+  year of the move, and holds the tables `types`, `flows` (from, to, migrants, travellers) and `places`
+  (emigrants, immigrants, travellers out and in, net). `authors(data, analysis = "mobility")` runs it, and
+  `plot = TRUE` draws the largest flows. Authors are told apart by identifiers when the data has them. `figure_map()` of the
+  result, or `plot(x, type = "map")`, draws the flows as arrows on a map of the world, each country shaded by
+  its migrants in less its migrants out.
+
 # scientometrics 0.2.3
 
 ## One argument, `n`, says how many entries

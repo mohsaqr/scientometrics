@@ -733,7 +733,7 @@ plot.scientometrics_tables <- function(x, ...) {
                     gender = "positions", reference_ages = "ages", reference_turnover = "turnover",
                     reference_cohorts = "cohorts", reference_trajectories = "trajectories",
                     reference_concentration = "concentration", reference_table = "references", reference_bursts = "bursts", disruption = "disruption", novelty = "novelty", reference_years_by_period = "periods", citation_percentiles = "papers", gender_homophily = "homophily", team_impact = "teams",
-                    field_status = "status", keyword_status = "status", author_status = "status")
+                    field_status = "status", keyword_status = "status", author_status = "status", mobility = "authors")
 
 # A result is a list of data frames: the main table first, under the name of
 # what it holds, then the further tables of the result. `result$name` and
@@ -4254,7 +4254,7 @@ print.scientometrics_figures <- function(x, ...) {
                  lotka = .bb_plot_lotka, bradford = .bb_plot_bradford, hindex = .bb_plot_hindex,
                  collaboration = .bb_plot_collaboration, growth = .bb_plot_growth, positions = .bb_plot_positions,
                  alphabetical = .bb_plot_alphabetical, turnover = .bb_plot_turnover, teams = .bb_plot_teams,
-                 cohorts = .bb_plot_cohorts, gender = .bb_plot_gender)
+                 cohorts = .bb_plot_cohorts, gender = .bb_plot_gender, mobility = .bb_plot_mobility)
   # A kind drawn in a file of its own is found by its name: .bb_plot_<kind>().
   if (is.null(draw)) draw <- get0(paste0(".bb_plot_", about$kind), envir = environment(.bb_draw), mode = "function")
   if (is.null(draw)) .bad_input(sprintf("a result of kind \"%s\" has no figure", about$kind))

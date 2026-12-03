@@ -459,7 +459,7 @@ figure_rose <- function(x, n = NULL, ...) .bb_plot_kind(x, "rose", n = n, ...)
 .subjects <- list(
   authors = list(prefix = "author", core = c("descriptives", "trends", "production", "hindex"),
                  more = c("positions", "dominance", "distribution", "concentration", "thresholds", "combinations",
-                          "timing")),
+                          "timing", "mobility")),
   authorship = list(prefix = "authorship", core = c("trends", "collaboration", "turnover"),
                     more = c("lotka", "survival", "joiners", "order")),
   keywords = list(prefix = "keyword", core = c("descriptives", "trends"),
@@ -553,7 +553,8 @@ figure_rose <- function(x, n = NULL, ...) .bb_plot_kind(x, "rose", n = n, ...)
   descriptives = "One row per entry: papers, years of activity, citations and shares.",
   trends = "The use of each entry year by year, with tests of trend.",
   production = "The papers and citations of the leading entries in each year.",
-  hindex = "The h-index and the indices built on it.", positions = "The places of each author on the byline.",
+  hindex = "The h-index and the indices built on it.",
+  mobility = "The authors who move between countries: migrants and travellers, with the flows.", positions = "The places of each author on the byline.",
   dominance = "The dominance factor: how often an author leads the papers written with others.",
   distribution = "How many entries have one paper, two papers and so on.",
   concentration = "How unequally the papers are shared among the entries.",

@@ -19,7 +19,10 @@ figure_map(
 }
 \arguments{
 \item{data}{A bibliography (\code{\link[=data_tidy]{data_tidy()}}, \code{\link[=data_read]{data_read()}}) or a bibliometrix
-data frame, with the countries in it (\code{\link[=country_extract]{country_extract()}}).}
+data frame, with the countries in it (\code{\link[=country_extract]{country_extract()}}). Or the
+result of \code{\link[=author_mobility]{author_mobility()}}: its flows are drawn as arrows, as wide as
+the authors who moved, and each country is shaded by its migrants in
+less its migrants out; the other arguments are then not used.}
 
 \item{measure}{What a country is shaded by: \code{"papers"} (default), the
 count, or \code{"percent"}, the share of the papers.}

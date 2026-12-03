@@ -53,6 +53,7 @@ is \code{author_descriptives(data)}.\tabular{llll}{
    \code{"thresholds"} \tab \code{"all"} \tab \code{\link[=author_thresholds]{author_thresholds()}} \tab How many entries have at least a given number of papers. \cr
    \code{"combinations"} \tab \code{"all"} \tab \code{\link[=author_combinations]{author_combinations()}} \tab The papers that carry each combination of the most frequent entries. \cr
    \code{"timing"} \tab \code{"all"} \tab \code{\link[=author_timing]{author_timing()}} \tab The years in which each entry is used. \cr
+   \code{"mobility"} \tab \code{"all"} \tab \code{\link[=author_mobility]{author_mobility()}} \tab The authors who move between countries: migrants and travellers, with the flows. \cr
 }
 }
 \examples{
