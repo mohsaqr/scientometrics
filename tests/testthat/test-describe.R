@@ -453,7 +453,9 @@ test_that("the laws and indices are those of bibliometrix", {
   law <- authorship_lotka(reference$M)
   expect_equal(plain(law)[names(laws$lotka)], laws$lotka, tolerance = 1e-12, ignore_attr = TRUE)
   fit <- as.data.frame(law, table = "fit")
-  expect_equal(stats::setNames(fit$value, fit$measure)[names(laws$lotka_fit)], laws$lotka_fit, tolerance = 1e-10)
+  # The regression is that of bibliometrix; its two-sample tests of fit are not reproduced (see ?authorship_lotka).
+  regression <- setdiff(names(laws$lotka_fit), grep("^ks_", names(laws$lotka_fit), value = TRUE))
+  expect_equal(stats::setNames(fit$value, fit$measure)[regression], laws$lotka_fit[regression], tolerance = 1e-10)
   core <- source_bradford(reference$M)
   main <- plain(core)
   expect_setequal(main$source, laws$bradford$source)
@@ -461,7 +463,10 @@ test_that("the laws and indices are those of bibliometrix", {
   expect_equal(main$cumulative_papers, laws$bradford$cumulative_papers)
   expect_identical(main$zone, laws$bradford$zone)
   fit <- as.data.frame(core, table = "fit")
-  expect_equal(stats::setNames(fit$value, fit$measure), laws$bradford_fit, tolerance = 1e-10)
+  # The line and the multiplier are those of bibliometrix; its two-sample test is not reproduced.
+  shared <- intersect(fit$measure, names(laws$bradford_fit))
+  expect_setequal(shared, c("intercept", "slope", "r_squared", "multiplier"))
+  expect_equal(stats::setNames(fit$value, fit$measure)[shared], laws$bradford_fit[shared], tolerance = 1e-10)
   for_index <- function(what, theirs) {
     ours <- plain(.hindex(reference$M, what = what, n = Inf, current_year = reference$current_year))
     expect_true(all(theirs$name %in% ours$name))

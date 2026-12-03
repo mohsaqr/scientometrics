@@ -33,8 +33,7 @@ A \code{scientometrics_result} with three tables.
 has one row per zone: \code{zone}, \code{sources}, \code{percent_sources}, \code{papers}
 and \code{percent_papers}. \code{get_results(x, "fit")} has one row per statistic,
 \code{measure} and \code{value}: \code{intercept}, \code{slope}, \code{r_squared}, \code{multiplier}
-(Bradford's \eqn{k}; \code{NA} when a zone is empty), \code{ks_statistic} and
-\code{ks_p_value}.
+(Bradford's \eqn{k}; \code{NA} when a zone is empty) and \code{max_distance}.
 
 Raises \code{scientometrics_bad_input} when \code{data} is not a data frame, \code{SO}
 is missing, \code{n} is not valid, or there are fewer than two sources.
@@ -56,10 +55,12 @@ thirds, and zone 3 holds the rest. One case differs from bibliometrix
 there is no zone 2, where bibliometrix relabels the core as zone 2. The
 multiplier \eqn{k} is the mean of the two ratios of sources between
 consecutive zones. The fit is a least-squares line of the running sum of
-papers on the natural log of the rank, and its fitted line, as shares of
-all papers, is compared with the observed running shares by the
-two-sample Kolmogorov-Smirnov test of \code{\link[stats:ks.test]{stats::ks.test()}} applied to the
-two vectors, as bibliometrix does. A missing source is left out, and
+papers on the natural log of the rank. \code{max_distance} is the largest gap,
+at the same rank, between the running share of the papers the sources
+hold and the share the fitted line gives them. It is a distance, not a
+test: the ranks are made from the data and no distribution of this gap
+under the law is known, so no p-value is given (bibliometrix gives one
+from a two-sample test of the two vectors, which is not valid here). A missing source is left out, and
 when \code{SO} is not all in capitals, names that differ only in capitals are
 one source, as in \code{\link[=keyword_descriptives]{keyword_descriptives()}}.
 }

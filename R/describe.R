@@ -245,7 +245,8 @@
     values <- values[once]
     rows <- rows[once]
   }
-  parts <- if (rule == "affiliation") strsplit(values, sep, fixed = TRUE) else strsplit(values, sep)
+  # `sep` is the separator as written, not a pattern: "|" parts the values at "|".
+  parts <- strsplit(values, sep, fixed = TRUE)
   if (rule == "affiliation") parts[lengths(parts) == 0L] <- "NA"
   per_paper <- lengths(parts)
   row <- rep.int(rows, per_paper)
@@ -434,7 +435,8 @@
   h <- as.vector(rowsum(as.integer(sorted >= place), group, reorder = TRUE))
   table <- data.frame(name = entries, h_index = h,
                       g_index = as.vector(rowsum(as.integer(together >= place^2), group, reorder = TRUE)),
-                      m_index = h / (current_year - first_year + 1),
+                      # An author whose first paper is after `current_year` has no years of career yet.
+                      m_index = ifelse(current_year >= first_year, h / (current_year - first_year + 1), NA_real_),
                       i10_index = as.vector(rowsum(as.integer(sorted >= 10), group, reorder = TRUE)),
                       citations = as.vector(rowsum(sorted, group, reorder = TRUE)),
                       papers = size, first_year = first_year, stringsAsFactors = FALSE)
@@ -2635,7 +2637,7 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
   cited <- as.character(data$CR)[rows]
   blocks <- split(seq_along(cited), ceiling(seq_along(cited) / 50000))
   distinct <- lapply(blocks, \(block) {
-    term <- .bb_on_unique(unlist(strsplit(cited[block], sep), use.names = FALSE), \(written) trimws(.bb_squash(written)))
+    term <- .bb_on_unique(unlist(strsplit(cited[block], sep, fixed = TRUE), use.names = FALSE), \(written) trimws(.bb_squash(written)))
     unique(term[!is.na(term) & nzchar(term)])
   })
   length(unique(unlist(distinct, use.names = FALSE)))
@@ -2776,6 +2778,49 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
 
 # The Riemann zeta function for a > 1: the first terms summed, the tail by
 # the Euler-Maclaurin formula.
+# The Kolmogorov-Smirnov distance between the authors counted at each number of papers (`counts[k]` authors
+# wrote k papers) and Lotka's law with exponent `beta`: the largest gap between the share of authors with k
+# papers or fewer and the share the law gives, P(X <= k) = sum(j^-beta, j = 1..k) / zeta(beta).
+.lk_distance <- function(counts, beta) {
+  level <- seq_along(counts)
+  max(abs(cumsum(counts) / sum(counts) - cumsum(level^-beta) / .bb_zeta(beta)))
+}
+
+# The maximum-likelihood exponent of counts by level, without its interval.
+.lk_exponent <- function(counts) {
+  level <- seq_along(counts)
+  authors <- sum(counts)
+  log_sum <- sum(counts * log(level))
+  stats::optimize(\(a) -authors * log(.bb_zeta(a)) - a * log_sum, interval = c(1.0001, 200), maximum = TRUE)$maximum
+}
+
+# The distances of the counts from the inverse-square law and from the law with the fitted exponent, each with
+# a p-value by simulation (Clauset, Shalizi & Newman, 2009): `boot` sets of as many authors are drawn from the
+# law, and the p-value is the share of them at least as far from the law as the data. For the inverse-square
+# law the exponent is given; for the fitted law it is fitted again to each set, as it was to the data. A draw
+# beyond 100,000 papers is counted at 100,000. NA p-values with `boot = 0`.
+.lk_tests <- function(counts, fitted_beta, boot, seed) {
+  two <- .lk_distance(counts, 2)
+  fitted <- .lk_distance(counts, fitted_beta)
+  if (boot == 0) return(c(two = two, two_p = NA_real_, fitted = fitted, fitted_p = NA_real_))
+  authors <- sum(counts)
+  reach <- 1e5L
+  drawn_from <- \(beta) {
+    steps <- cumsum(seq_len(reach)^-beta) / .bb_zeta(beta)
+    \() tabulate(pmin(findInterval(stats::runif(authors), steps) + 1L, reach))
+  }
+  farther <- .bb_seeded(seed, \() {
+    from_two <- drawn_from(2)
+    from_fitted <- drawn_from(fitted_beta)
+    c(two = sum(vapply(seq_len(boot), \(i) .lk_distance(from_two(), 2) >= two, logical(1))),
+      fitted = sum(vapply(seq_len(boot), \(i) {
+        set <- from_fitted()
+        .lk_distance(set, .lk_exponent(set)) >= fitted
+      }, logical(1))))
+  })
+  c(two = two, two_p = (farther[["two"]] + 1) / (boot + 1), fitted = fitted, fitted_p = (farther[["fitted"]] + 1) / (boot + 1))
+}
+
 .bb_zeta <- function(a, terms = 2000L) {
   k <- seq_len(terms - 1L)
   sum(k^-a) + terms^(1 - a) / (a - 1) + terms^-a / 2 + a * terms^(-a - 1) / 12
@@ -2790,15 +2835,13 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
 #' \eqn{1 / x^\beta}, with \eqn{\beta} near 2, so that most authors write one
 #' paper and few write many.
 #'
-#' Lotka's law (Lotka, 1926) is fitted in two ways. The first is that of
-#' `bibliometrix::lotka()`: a least-squares line of \eqn{\log_{10}} of the
-#' proportion of authors on \eqn{\log_{10} x}, one point per number of
-#' papers, whose slope gives `beta` (its absolute value) and whose intercept
-#' gives `constant` (\eqn{10^{intercept}}), with `r_squared`. The observed
-#' proportions are then compared with those of the law with \eqn{\beta = 2}
-#' and with the fitted \eqn{\beta}, by the two-sample Kolmogorov-Smirnov test
-#' of [stats::ks.test()] applied to the two vectors of proportions, as
-#' bibliometrix does. The second is `beta_mle`, the maximum-likelihood
+#' Lotka's law (Lotka, 1926) is fitted in two ways. The first is the
+#' regression of `bibliometrix::lotka()`: a least-squares line of
+#' \eqn{\log_{10}} of the proportion of authors on \eqn{\log_{10} x}, one
+#' point per number of papers, whose slope with its sign turned gives `beta`
+#' and whose intercept gives `constant` (\eqn{10^{intercept}}), with
+#' `r_squared`. A slope that rises gives a negative `beta`: it is not made
+#' positive, as bibliometrix makes it. The second is `beta_mle`, the maximum-likelihood
 #' exponent of a discrete power law on the papers of every author,
 #' \eqn{p(x) = x^{-\beta} / \zeta(\beta)} for \eqn{x \ge 1} (Clauset et al.,
 #' 2009), found on the interval (1, 200), with a Wald interval from the
@@ -2814,6 +2857,28 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
 #' @inheritParams keyword_descriptives
 #' @param conf_level The level of the interval of `beta_mle`: one number
 #'   between 0 and 1. Default 0.95.
+#' @param boot The number of sets of authors drawn from the law for the
+#'   p-values of the two tests of fit: a whole number, 0 for no p-value.
+#'   Default 1000.
+#' @param seed The seed of those draws, a whole number, so that the p-values
+#'   are the same every time; the random numbers of the session are left as
+#'   they were. Default 1.
+#'
+#' @section The tests of fit:
+#' The distance of the data from the law is the Kolmogorov-Smirnov
+#' statistic: the largest gap between the share of authors with \eqn{k}
+#' papers or fewer and the share the law gives,
+#' \eqn{\sum_{j \le k} j^{-\beta} / \zeta(\beta)}. It is given for Lotka's
+#' own law (\eqn{\beta = 2}, `ks_beta2_statistic`) and for the law with the
+#' maximum-likelihood exponent (`ks_fitted_statistic`). Each p-value is found
+#' by simulation, after Clauset et al. (2009): `boot` sets of as many authors
+#' are drawn from the law, and the p-value is the share of the sets at least
+#' as far from the law as the data. For the fitted law the exponent is
+#' fitted again to every set, as it was to the data; without this the
+#' p-value would be too large. A small p-value says that the data is
+#' farther from the law than chance explains. bibliometrix compares the two
+#' vectors of proportions with a two-sample test, which is not a test of
+#' this: its statistic and p-value are not reproduced.
 #'
 #' @section On an analysis:
 #' Given the result of [data_descriptives()] in place of the papers, the function
@@ -2836,7 +2901,8 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
 #'   two ends of its interval, `beta_mle_low` and `beta_mle_high`.
 #'
 #'   Raises `scientometrics_bad_input` when `data` is not a data frame, `AU`
-#'   is missing, `sep` is not one string, `conf_level` is not one number
+#'   is missing, `sep` is not one string, `boot` or `seed` is not a whole
+#'   number, `conf_level` is not one number
 #'   between 0 and 1, or every author has the same number of papers. Warns
 #'   `scientometrics_no_converge` when the maximum-likelihood exponent does not
 #'   settle inside (1, 200); `beta_mle_low` and `beta_mle_high` are then `NA`.
@@ -2861,7 +2927,7 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
 #' @seealso [keyword_distribution()] for the papers per author without a law,
 #'   [source_bradford()] for the law of the sources.
 #' @export
-authorship_lotka <- function(data, sep = ";", conf_level = 0.95, span = NULL) {
+authorship_lotka <- function(data, sep = ";", conf_level = 0.95, span = NULL, boot = 1000, seed = 1) {
   if (inherits(data, "scientometrics_analysis")) return(.bb_taken(data, "lotka", NULL, match.call(), alone = "lotka"))
   data <- .bb_check(data)
   data <- .bb_span(data, span)
@@ -2870,6 +2936,8 @@ authorship_lotka <- function(data, sep = ";", conf_level = 0.95, span = NULL) {
   if (!(is.numeric(conf_level) && length(conf_level) == 1L && !is.na(conf_level) && conf_level > 0 && conf_level < 1)) {
     .bad_input("`conf_level` must be one number between 0 and 1")
   }
+  .bb_whole(boot, "boot", least = 0)
+  .bb_whole(seed, "seed", least = 0)
   author <- .bb_on_unique(.bb_pieces(data$AU, sep)$term, trimws)
   written <- tabulate(match(author, unique(author)))
   level <- sort(unique(written))
@@ -2878,21 +2946,22 @@ authorship_lotka <- function(data, sep = ";", conf_level = 0.95, span = NULL) {
   proportion <- authors / sum(authors)
   line <- stats::lm(log10(proportion) ~ log10(level))
   intercept <- unname(stats::coef(line)[1L])
-  beta <- abs(unname(stats::coef(line)[2L]))
+  # The exponent of the law is the slope with its sign turned: a slope that rises gives a negative exponent, and
+  # the fitted curve rises with it. It is not made positive.
+  beta <- -unname(stats::coef(line)[2L])
   theoretical <- 10^(intercept - 2 * log10(level))
   fitted <- 10^(intercept - beta * log10(level))
   table <- data.frame(papers_written = level, authors = authors, proportion = proportion,
                       theoretical = theoretical / sum(theoretical), fitted = fitted / sum(fitted))
-  with_two <- .bb_ks(table$proportion, table$theoretical)
-  with_fit <- .bb_ks(table$proportion, table$fitted)
   mle <- .bb_power_law(written, conf_level)
+  tested <- .lk_tests(tabulate(written), mle[["estimate"]], boot, seed)
   # One row per statistic: the interval of the maximum-likelihood exponent is two rows of its own, since no
   # other statistic of the table has one.
   fit <- data.frame(
     measure = c("beta", "constant", "r_squared", "ks_beta2_statistic", "ks_beta2_p_value", "ks_fitted_statistic",
                 "ks_fitted_p_value", "beta_mle", "beta_mle_low", "beta_mle_high"),
-    value = c(beta, 10^intercept, summary(line)$r.squared, unname(with_two$statistic), with_two$p.value,
-              unname(with_fit$statistic), with_fit$p.value, mle[["estimate"]], mle[["low"]], mle[["high"]]),
+    value = c(beta, 10^intercept, summary(line)$r.squared, tested[["two"]], tested[["two_p"]],
+              tested[["fitted"]], tested[["fitted_p"]], mle[["estimate"]], mle[["low"]], mle[["high"]]),
     stringsAsFactors = FALSE)
   .bb_result(table, "lotka", "authors",
              sprintf("Lotka's law: %s authors; beta %.3f (regression), %.3f (maximum likelihood)",
@@ -2942,10 +3011,12 @@ authorship_lotka <- function(data, sep = ";", conf_level = 0.95, span = NULL) {
 #' there is no zone 2, where bibliometrix relabels the core as zone 2. The
 #' multiplier \eqn{k} is the mean of the two ratios of sources between
 #' consecutive zones. The fit is a least-squares line of the running sum of
-#' papers on the natural log of the rank, and its fitted line, as shares of
-#' all papers, is compared with the observed running shares by the
-#' two-sample Kolmogorov-Smirnov test of [stats::ks.test()] applied to the
-#' two vectors, as bibliometrix does. A missing source is left out, and
+#' papers on the natural log of the rank. `max_distance` is the largest gap,
+#' at the same rank, between the running share of the papers the sources
+#' hold and the share the fitted line gives them. It is a distance, not a
+#' test: the ranks are made from the data and no distribution of this gap
+#' under the law is known, so no p-value is given (bibliometrix gives one
+#' from a two-sample test of the two vectors, which is not valid here). A missing source is left out, and
 #' when `SO` is not all in capitals, names that differ only in capitals are
 #' one source, as in [keyword_descriptives()].
 #'
@@ -2969,8 +3040,7 @@ authorship_lotka <- function(data, sep = ";", conf_level = 0.95, span = NULL) {
 #'   has one row per zone: `zone`, `sources`, `percent_sources`, `papers`
 #'   and `percent_papers`. `get_results(x, "fit")` has one row per statistic,
 #'   `measure` and `value`: `intercept`, `slope`, `r_squared`, `multiplier`
-#'   (Bradford's \eqn{k}; `NA` when a zone is empty), `ks_statistic` and
-#'   `ks_p_value`.
+#'   (Bradford's \eqn{k}; `NA` when a zone is empty) and `max_distance`.
 #'
 #'   Raises `scientometrics_bad_input` when `data` is not a data frame, `SO`
 #'   is missing, `n` is not valid, or there are fewer than two sources.
@@ -3021,11 +3091,13 @@ source_bradford <- function(data, n = 20, span = NULL) {
   zones <- data.frame(zone = zone_names, sources = in_zone, percent_sources = 100 * in_zone / sources,
                       papers = papers_in, percent_papers = 100 * papers_in / total, stringsAsFactors = FALSE)
   multiplier <- if (all(in_zone > 0L)) (in_zone[2L] / in_zone[1L] + in_zone[3L] / in_zone[2L]) / 2 else NA_real_
+  # The largest gap between the cumulative share of the papers the sources hold and the share the fitted line
+  # gives them, at the same rank. It is a distance, not a test: the ranks are made from the data, and no
+  # distribution of this gap under the law is known, so no p-value is given.
   expected <- pmin(pmax(unname(stats::fitted(line)) / total, 0), 1)
-  compared <- .bb_ks(held / total, expected)
-  fit <- data.frame(measure = c("intercept", "slope", "r_squared", "multiplier", "ks_statistic", "ks_p_value"),
+  fit <- data.frame(measure = c("intercept", "slope", "r_squared", "multiplier", "max_distance"),
                     value = c(unname(stats::coef(line)), summary(line)$r.squared, multiplier,
-                              unname(compared$statistic), compared$p.value),
+                              max(abs(held / total - expected))),
                     stringsAsFactors = FALSE)
   # The zones and the fit are those of every source; `n` only says how many sources the table lists. The
   # curve of the figure is that of every source too.
@@ -3180,7 +3252,7 @@ source_bradford <- function(data, n = 20, span = NULL) {
   rows <- which(!is.na(cited))
   if (what == "authors") {
     names_written <- gsub("\\s+", " ", gsub(",", " ", as.character(data$AU)[rows], fixed = TRUE))
-    parts <- strsplit(names_written, sep)
+    parts <- strsplit(names_written, sep, fixed = TRUE)
     row <- rep.int(rows, lengths(parts))
     term <- .bb_on_unique(unlist(parts, use.names = FALSE), trimws)
     team <- rep.int(lengths(parts), lengths(parts))
@@ -3500,10 +3572,15 @@ field_growth <- function(data, year = "PY", drop_last = FALSE, conf_level = 0.95
   }
   years <- .bb_number(data[[year]])
   years <- years[!is.na(years)]
+  # A year is a whole number: another value (2021.5) is no year, and its paper is left out and counted.
+  whole <- years == round(years)
+  if (!all(whole)) message(sprintf("field_growth: %d papers whose year is not a whole number are left out", sum(!whole)))
+  years <- years[whole]
   if (length(years) == 0L) .bad_input(sprintf("`%s` holds no year", year))
   period <- seq(min(years), max(years) - if (drop_last) 1 else 0)
   if (length(period) < 3L) .bad_input("the growth of the production needs at least three years")
   papers <- tabulate(match(years, period), nbins = length(period))
+  if (sum(papers > 0L) < 2L) .bad_input("the growth of the production needs papers in at least two years")
   model <- stats::glm(papers ~ period, family = stats::quasipoisson())
   if (!model$converged) {
     warning(warningCondition("the growth regression did not converge", class = "scientometrics_no_converge", call = NULL))

@@ -441,6 +441,9 @@ citation_normalised <- function(data, by = c("papers", "authors", "sources", "co
     tokens <- .bb_tokens(data, by, column, sep)
     entries <- data.frame(row = tokens$row, term = tokens$term)
     if (by == "authors") {
+      # An author written twice on a byline is one author of the paper: the credit is shared among the authors,
+      # not among the entries, so that the credits of a paper still add to one.
+      entries <- entries[!duplicated(paste(entries$row, entries$term, sep = "\r")), , drop = FALSE]
       # The credit of each author for the paper, by the place on the byline, among all its authors.
       size <- tabulate(entries$row, nbins = nrow(data))[entries$row]
       place <- sequence(tabulate(entries$row, nbins = nrow(data))[unique(entries$row)])

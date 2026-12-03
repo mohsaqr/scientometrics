@@ -146,7 +146,9 @@ documents, \code{paper}.
 references behind it).
 \item \code{get_results(x, "properties")}: one row for the whole network, as
 \code{\link[cograph:network_summary]{cograph::network_summary()}} gives it: \code{node_count}, \code{edge_count},
-\code{density}, \code{component_count}, \code{diameter}, \code{mean_distance}, the
+\code{density}, \code{component_count}, \code{diameter}, \code{mean_distance} (the lengths
+of the shortest ways, each a sum of 1 / weight, so that a stronger tie
+is a shorter way), the
 centralisations, \code{transitivity}, \code{reciprocity} and
 \code{assortativity_degree}, among others.
 \item \code{get_results(x, "construction")}: one row per decision that built

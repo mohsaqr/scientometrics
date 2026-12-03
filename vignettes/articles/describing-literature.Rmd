@@ -141,8 +141,10 @@ R(r) = a + b \ln r ,
 $$
 
 where $R(r)$ is the number of papers in the sources of rank 1 to $r$, and $a$ and $b$ are fitted by
-least squares. As in bibliometrix, $k$ is the mean of the two ratios between consecutive zones, and
-the fitted line is compared with the observed curve by a two-sample Kolmogorov-Smirnov test.
+least squares. As in bibliometrix, $k$ is the mean of the two ratios between consecutive zones. The
+fitted line is compared with the observed curve by the largest gap between the two cumulative
+shares at the same rank; this is a distance and not a test, since no distribution of the gap under
+the law is known.
 
 ```{r bradford}
 bradford <- source_bradford(la)
@@ -152,9 +154,9 @@ bradford
 The core of the field is 19 sources (0.8% of them), which publish 33.6% of the papers. The second
 zone takes 208 sources and the third 2,206 (90.7%) for the same share of papers, a multiplier of
 10.78. The line on the logarithm of the rank explains 99.5% of the variance of the cumulative
-counts, yet the Kolmogorov-Smirnov test rejects it (p < 0.001). In the figure the observed curve
-(solid) lies above the fitted line (dashed) among the first ten sources and again at the end of the
-tail.
+counts, and the largest gap between the observed and the fitted cumulative share is 8.7 percentage
+points. In the figure the observed curve (solid) lies above the fitted line (dashed) among the
+first ten sources and again at the end of the tail.
 
 ```{r bradford-plot}
 plot(bradford)
@@ -201,8 +203,11 @@ where $C$ is a constant and $\beta$ the exponent, near 2 in Lotka's (1926) data.
 estimated in two ways. The regression of bibliometrix fits a least-squares line of $\log_{10} f(x)$
 on $\log_{10} x$, one point per number of papers. The maximum-likelihood estimate fits the discrete
 power law $p(x) = x^{-\beta} / \zeta(\beta)$, where $\zeta$ is the Riemann zeta function, to the
-papers of every author (Clauset et al., 2009). The observed shares are compared with those of $\beta
-= 2$ and of the fitted $\beta$ by Kolmogorov-Smirnov tests.
+papers of every author (Clauset et al., 2009). The fit is tested by the Kolmogorov-Smirnov distance
+between the share of authors with $k$ papers or fewer and the share the law gives, for $\beta = 2$
+and for the maximum-likelihood $\beta$; each p-value is the share of 1,000 sets of authors drawn
+from the law that lie at least as far from it as the data, with $\beta$ fitted again to every set
+for the fitted law (Clauset et al., 2009).
 
 ```{r lotka}
 lotka <- authorship_lotka(la)
@@ -213,9 +218,11 @@ Three authors in four (75.1%) wrote one paper, against 61.4% under Lotka's law w
 12.3% wrote two, against 15.4%. The regression gives $\beta = 1.95$ ($R^2 = 0.898$), and the
 maximum-likelihood estimate is 2.50 (95% interval 2.48 to 2.52). The two estimates differ because
 the regression weights every number of papers equally and the likelihood weights every author
-equally, and the authors with one paper dominate the likelihood. Both Kolmogorov-Smirnov tests
-reject the law (p < 0.001). The departure lies at both ends: the corpus has more authors with one
-paper than the law predicts and fewer with two to about a hundred.
+equally, and the authors with one paper dominate the likelihood. The data lies far from the
+inverse-square law (a distance of 0.143) and close to the fitted law (0.006), yet both tests reject
+the law (p = 0.001, the smallest that 1,000 simulations can give): with some 20,000 authors even a
+small departure is more than chance explains. The departure lies at both ends: the corpus has more
+authors with one paper than the law predicts and fewer with two to about a hundred.
 
 ```{r lotka-plot}
 plot(lotka)

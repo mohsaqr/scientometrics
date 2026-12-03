@@ -57,7 +57,8 @@
   if (!is.null(papers$corresponding_authors) || !is.null(papers$corresponding_institutions)) {
     notes <- c(notes, "`corresponding_authors` and `corresponding_institutions` from the flags and identifiers OpenAlex gives")
   }
-  named <- .oa_authors(papers$authors_raw)
+  # An export made without the authors still reads: it has no authors.
+  named <- .oa_authors(papers$authors_raw %||% rep(NA_character_, nrow(papers)))
   papers$authors <- named$authors
   .rd_finish(papers, file, "OpenAlex", fields, c(notes, named$note))
 }
@@ -261,7 +262,8 @@
   papers$doi <- .rd_bare_doi(papers$doi)
   papers$country_codes <- papers$country
   papers$country <- .oa_country_names(papers$country)
-  named <- .oa_authors(papers$authors_raw)
+  # An export made without the authors still reads: it has no authors.
+  named <- .oa_authors(papers$authors_raw %||% rep(NA_character_, nrow(papers)))
   papers$authors <- named$authors
   .rd_finish(papers, file, "OpenAlex", length(unique(unlist(lapply(works, names)))),
              c("`references` are the OpenAlex IDs of the cited works", "`doi` without https://doi.org/",

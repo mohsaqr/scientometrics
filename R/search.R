@@ -300,45 +300,59 @@
     if (kind() %in% c("word", "phrase", "exact")) return(term(inside))
     expected("a term")
   }
-  # Each of the functions below reads on from `left`, which is forced first: the tokens are read in order.
-  # Terms joined by OR in the same fields are one term: one set of alternatives, one pass.
-  either <- \(left, right) {
-    if (left$type == "term" && right$type == "term" && identical(left$fields, right$fields)) {
-      return(list(type = "term", bodies = c(left$bodies, right$bodies), fields = left$fields))
-    }
-    list(type = "or", left = left, right = right)
-  }
+  # The four below read on from what stands to their left, as long as their operator follows. They loop where a
+  # function that called itself would run out of stack on a search of some thousand terms.
   near <- \(left, inside) {
     force(left)
-    if (kind() != "near") return(left)
-    how <- toupper(text())
-    step()
-    right <- unit(inside)
-    if (!(left$type == "term" && right$type == "term")) {
-      .bad_input("W/n and PRE/n join two terms, or two groups of terms joined by OR")
+    while (kind() == "near") {
+      how <- toupper(text())
+      step()
+      right <- unit(inside)
+      if (!(left$type == "term" && right$type == "term")) {
+        .bad_input("W/n and PRE/n join two terms, or two groups of terms joined by OR")
+      }
+      if (!identical(left$fields, right$fields)) .bad_input("W/n and PRE/n join two terms of the same field")
+      whole <- \(bodies) paste(sprintf("(?:%s)", bodies), collapse = "|")
+      body <- .ds_near(whole(left$bodies), whole(right$bodies), as.numeric(sub("^.*/", "", how)), startsWith(how, "PRE"))
+      left <- list(type = "term", bodies = body, fields = left$fields)
     }
-    if (!identical(left$fields, right$fields)) .bad_input("W/n and PRE/n join two terms of the same field")
-    whole <- \(bodies) paste(sprintf("(?:%s)", bodies), collapse = "|")
-    body <- .ds_near(whole(left$bodies), whole(right$bodies), as.numeric(sub("^.*/", "", how)), startsWith(how, "PRE"))
-    near(list(type = "term", bodies = body, fields = left$fields), inside)
+    left
   }
   any_of <- \(left, inside) {
+    # Terms joined by OR are gathered in a list and joined once at the end: joining one by one copies the list
+    # of alternatives at every term.
     force(left)
-    if (kind() != "OR") return(left)
-    step()
-    any_of(either(left, near(unit(inside), inside)), inside)
+    gathered <- list(left)
+    while (kind() == "OR") {
+      step()
+      gathered[[length(gathered) + 1L]] <- near(unit(inside), inside)
+    }
+    if (length(gathered) == 1L) return(left)
+    terms <- vapply(gathered, \(node) node$type == "term" && identical(node$fields, gathered[[1L]]$fields), logical(1))
+    joined <- if (any(terms)) {
+      list(list(type = "term", bodies = unlist(lapply(gathered[terms], `[[`, "bodies"), use.names = FALSE),
+                fields = gathered[[1L]]$fields))
+    }
+    parts <- c(joined, gathered[!terms])
+    if (length(parts) == 1L) parts[[1L]] else list(type = "or", parts = parts)
   }
   every <- \(left, inside) {
     force(left)
-    if (kind() == "AND") step() else if (!starts_unit()) return(left)
-    every(list(type = "and", left = left, right = any_of(near(unit(inside), inside), inside)), inside)
+    parts <- list(left)
+    while (kind() == "AND" || starts_unit()) {
+      if (kind() == "AND") step()
+      parts[[length(parts) + 1L]] <- any_of(near(unit(inside), inside), inside)
+    }
+    if (length(parts) == 1L) left else list(type = "and", parts = parts)
   }
   without <- \(left, inside) {
     force(left)
-    if (kind() != "ANDNOT") return(left)
-    step()
-    first <- any_of(near(unit(inside), inside), inside)
-    without(list(type = "not", left = left, right = every(first, inside)), inside)
+    while (kind() == "ANDNOT") {
+      step()
+      first <- any_of(near(unit(inside), inside), inside)
+      left <- list(type = "not", left = left, right = every(first, inside))
+    }
+    left
   }
   expression_of <- \(inside) {
     first <- any_of(near(unit(inside), inside), inside)
@@ -363,16 +377,14 @@
       held <- switch(tree$how, ">" = years[rows] > tree$value, "<" = years[rows] < tree$value, years[rows] == tree$value)
       !is.na(held) & held
     },
-    and = {
-      held <- .dq_holds(tree$left, rows, papers, text_of, years)
-      held[held] <- .dq_holds(tree$right, rows[held], papers, text_of, years)
+    and = Reduce(\(held, part) {
+      held[held] <- .dq_holds(part, rows[held], papers, text_of, years)
       held
-    },
-    or = {
-      held <- .dq_holds(tree$left, rows, papers, text_of, years)
-      held[!held] <- .dq_holds(tree$right, rows[!held], papers, text_of, years)
+    }, tree$parts, rep(TRUE, length(rows))),
+    or = Reduce(\(held, part) {
+      held[!held] <- .dq_holds(part, rows[!held], papers, text_of, years)
       held
-    },
+    }, tree$parts, rep(FALSE, length(rows))),
     not = {
       held <- .dq_holds(tree$left, rows, papers, text_of, years)
       held[held] <- !.dq_holds(tree$right, rows[held], papers, text_of, years)
@@ -520,8 +532,9 @@ data_search <- function(data, terms = NULL, all = NULL, exclude = NULL, query = 
   papers <- data_tidy(data)
   asked <- lapply(.ds_asked(fields), intersect, y = names(papers))
   held <- names(asked)[lengths(asked) > 0L]
-  # The four fields are searched when the data has them; a field asked for by name has to be there.
-  if (length(held) == 0L || (named && length(held) < length(asked))) {
+  # The four fields are searched when the data has them; a field asked for by name has to be there. A query
+  # names its own fields, so it needs none of the four.
+  if ((named && length(held) < length(asked)) || (is.null(query) && length(held) == 0L)) {
     .bad_input(sprintf("`data` has no %s", paste(sprintf("`%s`", setdiff(names(asked), held)), collapse = ", ")))
   }
   columns <- unlist(asked, use.names = FALSE)

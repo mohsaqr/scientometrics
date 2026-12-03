@@ -10,6 +10,38 @@
   result, or `plot(x, type = "map")`, draws the flows as arrows on a map of the world, each country shaded by
   its migrants in less its migrants out.
 
+## The laws: correct tests of fit in place of those of bibliometrix
+
+* `authorship_lotka()`: the two tests of fit now measure the Kolmogorov-Smirnov distance between the share of
+  authors with k papers or fewer and the share Lotka's law gives, for the inverse-square law and for the law with
+  the maximum-likelihood exponent, with p-values by simulation (Clauset et al., 2009; `boot = 1000` sets,
+  `seed = 1`). bibliometrix compares two vectors of proportions with a two-sample test, which is not a test of
+  the law; its numbers are no longer reproduced, so `ks_beta2_statistic`, `ks_beta2_p_value`,
+  `ks_fitted_statistic` and `ks_fitted_p_value` change. `beta` keeps its sign: a proportion that rises with the
+  papers gives a negative exponent, which bibliometrix makes positive.
+* `source_bradford()`: `max_distance`, the largest gap between the observed and the fitted cumulative share at the
+  same rank, takes the place of `ks_statistic` and `ks_p_value`. It is a distance, not a test.
+* `networks()`: `diameter` and `mean_distance` are measured with the weights inverted (a sum of 1 / weight along
+  the shortest way), as the measures of the nodes that follow paths already were.
+
+## More corrections from the review of 0.2.2
+
+* `data_search(query = )` needs only the fields the query names (a search by `SRCTITLE()` or `PUBYEAR` alone
+  runs), and a chain of thousands of `AND` or `OR` is read.
+* `sep` is the separator as written in every analysis: `sep = "|"` parts the values at `|` (it was read as a
+  pattern in `_trends()`, `_descriptives()` and `author_hindex()`).
+* `country_cooccurrence()` runs with the `by = "keywords"` it shows as its default.
+* `plot = TRUE` on a result with nothing to draw returns the result, with a warning of class
+  `scientometrics_no_figure`.
+* An author written twice on a byline is one author in the fractional credit of `citation_normalised()`, so the
+  credits of a paper add to one.
+* `field_growth()` leaves out and counts a year that is not a whole number, and refuses data with papers in one
+  year only; `author_hindex()` gives no m-index to an author whose first paper is after `current_year`.
+* The running share (`cumulative_percent`) of `_descriptives()` follows the rows as they are shown.
+* Reading: an author written under both `AU` and `A1` of a RIS record is one author; a Scopus year written with
+  more beside it (`"2022 Jun"`) is read; an OpenAlex export without authors is read; `country_extract()` keeps a
+  country the data states where no address gives one; a code of one digit (`&#9;`) is read.
+
 # scientometrics 0.2.3
 
 ## One argument, `n`, says how many entries

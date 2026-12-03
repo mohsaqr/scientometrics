@@ -79,7 +79,8 @@
   })
   written_year <- have("year")
   # A year that is not a number becomes NA; it is counted below and kept as written in `year_raw`.
-  papers$year <- suppressWarnings(as.integer(written_year))
+  # A year written with more beside it ("2022 Jun") is read from the text, as the other readers read it.
+  papers$year <- .rd_year(written_year)
   unread <- sum(!is.na(written_year) & is.na(papers$year))
   if (unread > 0L) papers$year_raw <- written_year
   papers$cited_by_count <- suppressWarnings(as.integer(have("cited_by_count")))

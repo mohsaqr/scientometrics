@@ -4,7 +4,15 @@
 \alias{authorship_lotka}
 \title{Fit Lotka's law to the number of papers per author}
 \usage{
-authorship_lotka(data, sep = ";", conf_level = 0.95, span = NULL, plot = FALSE)
+authorship_lotka(
+  data,
+  sep = ";",
+  conf_level = 0.95,
+  span = NULL,
+  boot = 1000,
+  seed = 1,
+  plot = FALSE
+)
 }
 \arguments{
 \item{data}{A bibliography, one row per paper: a data frame with the tidy
@@ -23,6 +31,14 @@ between 0 and 1. Default 0.95.}
 out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
 
+\item{boot}{The number of sets of authors drawn from the law for the
+p-values of the two tests of fit: a whole number, 0 for no p-value.
+Default 1000.}
+
+\item{seed}{The seed of those draws, a whole number, so that the p-values
+are the same every time; the random numbers of the session are left as
+they were. Default 1.}
+
 \item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
 }
@@ -40,7 +56,8 @@ has one row per statistic, \code{measure} and \code{value}: \code{beta}, \code{c
 two ends of its interval, \code{beta_mle_low} and \code{beta_mle_high}.
 
 Raises \code{scientometrics_bad_input} when \code{data} is not a data frame, \code{AU}
-is missing, \code{sep} is not one string, \code{conf_level} is not one number
+is missing, \code{sep} is not one string, \code{boot} or \code{seed} is not a whole
+number, \code{conf_level} is not one number
 between 0 and 1, or every author has the same number of papers. Warns
 \code{scientometrics_no_converge} when the maximum-likelihood exponent does not
 settle inside (1, 200); \code{beta_mle_low} and \code{beta_mle_high} are then \code{NA}.
@@ -52,15 +69,13 @@ spread: by Lotka's law the number of authors with \eqn{x} papers falls as
 \eqn{1 / x^\beta}, with \eqn{\beta} near 2, so that most authors write one
 paper and few write many.
 
-Lotka's law (Lotka, 1926) is fitted in two ways. The first is that of
-\code{bibliometrix::lotka()}: a least-squares line of \eqn{\log_{10}} of the
-proportion of authors on \eqn{\log_{10} x}, one point per number of
-papers, whose slope gives \code{beta} (its absolute value) and whose intercept
-gives \code{constant} (\eqn{10^{intercept}}), with \code{r_squared}. The observed
-proportions are then compared with those of the law with \eqn{\beta = 2}
-and with the fitted \eqn{\beta}, by the two-sample Kolmogorov-Smirnov test
-of \code{\link[stats:ks.test]{stats::ks.test()}} applied to the two vectors of proportions, as
-bibliometrix does. The second is \code{beta_mle}, the maximum-likelihood
+Lotka's law (Lotka, 1926) is fitted in two ways. The first is the
+regression of \code{bibliometrix::lotka()}: a least-squares line of
+\eqn{\log_{10}} of the proportion of authors on \eqn{\log_{10} x}, one
+point per number of papers, whose slope with its sign turned gives \code{beta}
+and whose intercept gives \code{constant} (\eqn{10^{intercept}}), with
+\code{r_squared}. A slope that rises gives a negative \code{beta}: it is not made
+positive, as bibliometrix makes it. The second is \code{beta_mle}, the maximum-likelihood
 exponent of a discrete power law on the papers of every author,
 \eqn{p(x) = x^{-\beta} / \zeta(\beta)} for \eqn{x \ge 1} (Clauset et al.,
 2009), found on the interval (1, 200), with a Wald interval from the
@@ -73,6 +88,24 @@ Authors are split from \code{AU} at \code{sep} and trimmed, and every piece coun
 as bibliometrix reads them here: all missing author lists together count
 as one author, and so do all empty names.
 }
+\section{The tests of fit}{
+
+The distance of the data from the law is the Kolmogorov-Smirnov
+statistic: the largest gap between the share of authors with \eqn{k}
+papers or fewer and the share the law gives,
+\eqn{\sum_{j \le k} j^{-\beta} / \zeta(\beta)}. It is given for Lotka's
+own law (\eqn{\beta = 2}, \code{ks_beta2_statistic}) and for the law with the
+maximum-likelihood exponent (\code{ks_fitted_statistic}). Each p-value is found
+by simulation, after Clauset et al. (2009): \code{boot} sets of as many authors
+are drawn from the law, and the p-value is the share of the sets at least
+as far from the law as the data. For the fitted law the exponent is
+fitted again to every set, as it was to the data; without this the
+p-value would be too large. A small p-value says that the data is
+farther from the law than chance explains. bibliometrix compares the two
+vectors of proportions with a two-sample test, which is not a test of
+this: its statistic and p-value are not reproduced.
+}
+
 \section{On an analysis}{
 
 Given the result of \code{\link[=data_descriptives]{data_descriptives()}} in place of the papers, the function

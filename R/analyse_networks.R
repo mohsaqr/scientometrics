@@ -270,7 +270,7 @@
   })
   style <- .an_style(made, edges, FALSE)
   made$meta$splot <- list(renderer = "network", defaults = style)
-  made$meta$properties <- cograph::network_summary(made)
+  made$meta$properties <- .an_properties(made)
   if (!is.null(measures)) {
     measured <- cograph::centrality(made, measures = measures)
     nodes <- cograph::get_nodes(made)
@@ -457,7 +457,9 @@
 #'     references behind it).
 #'   * `get_results(x, "properties")`: one row for the whole network, as
 #'     [cograph::network_summary()] gives it: `node_count`, `edge_count`,
-#'     `density`, `component_count`, `diameter`, `mean_distance`, the
+#'     `density`, `component_count`, `diameter`, `mean_distance` (the lengths
+#'     of the shortest ways, each a sum of 1 / weight, so that a stronger tie
+#'     is a shorter way), the
 #'     centralisations, `transitivity`, `reciprocity` and
 #'     `assortativity_degree`, among others.
 #'   * `get_results(x, "construction")`: one row per decision that built
@@ -655,7 +657,7 @@ networks <- function(data,
     # cograph::splot() or figure_network() comes before these, and these before cograph's own defaults.
     made$meta$splot <- list(renderer = "network", defaults = .an_style(made, reduced$links, directed))
     # What cograph measures: the network as a whole, and each node.
-    made$meta$properties <- cograph::network_summary(made)
+    made$meta$properties <- .an_properties(made)
     if (!is.null(measures)) {
       # The centralities of cograph, as columns of the node table: as.data.frame(x, table = "nodes") holds them.
       # A stronger tie is a shorter way: the measures that follow paths read the weight as closeness, as
@@ -821,4 +823,18 @@ print.scientometrics_network <- function(x, n = 10, ...) {
   print(nodes, row.names = FALSE, digits = 3)
   cat("\nTables: get_results(x, \"measures\"), \"nodes\", \"edges\", \"properties\", \"construction\"\n")
   invisible(x)
+}
+
+# What cograph measures of the network as a whole. The lengths of the ways through the network (`diameter`,
+# `mean_distance`) are measured with the weights inverted, so that a stronger tie is a shorter way: each is a
+# sum of 1 / weight along the shortest way, as in the measures of the nodes that follow paths.
+.an_properties <- function(network) {
+  properties <- cograph::network_summary(network)
+  edges <- cograph::get_edges(network)
+  if (!("weight" %in% names(edges)) || nrow(edges) == 0L || any(is.na(edges$weight) | edges$weight <= 0)) return(properties)
+  edges$weight <- 1 / edges$weight
+  by_closeness <- cograph::network_summary(cograph::set_edges(network, edges))
+  lengths_of <- intersect(c("diameter", "mean_distance"), names(properties))
+  properties[lengths_of] <- by_closeness[lengths_of]
+  properties
 }

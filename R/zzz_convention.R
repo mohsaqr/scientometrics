@@ -29,6 +29,9 @@
       if (indexed) field <- "keywords_plus"
       call$plus <- NULL
     }
+    # A default shown here that is not the default of the engine is given to it when the caller gives none.
+    unset <- setdiff(names(defaults), names(call))
+    call[unset] <- defaults[unset]
     .forward(call, engine, frame, what = field)
   }
   shown <- formals(engine)
@@ -59,6 +62,12 @@
   .bb_with_main(described, \(main) {
     further <- setdiff(names(counts), names(main))
     main[further] <- counts[match(key(main), key(counts)), further, drop = FALSE]
+    # The running share is that of the rows as they stand here, not as the counting ordered them.
+    shares <- grep("^percent", names(counts), value = TRUE)
+    summed <- Filter(\(share) isTRUE(all.equal(cumsum(counts[[share]]), counts$cumulative_percent)), shares)
+    if ("cumulative_percent" %in% further && length(summed) > 0L && !("period" %in% names(main))) {
+      main$cumulative_percent <- cumsum(main[[summed[1L]]])
+    }
     main
   })
 }
@@ -334,7 +343,12 @@ source_hindex <- .for_subject(.hindex, "sources")
     .bad_input("`plot` must be TRUE, FALSE or the kind of a figure, such as \"bar\"")
   }
   figure <- if (isTRUE(plot)) {
-    graphics::plot(result)
+    # A result that holds nothing to draw (no burst, no flow) is still the result: it is returned, with a warning.
+    tryCatch(graphics::plot(result), scientometrics_bad_input = \(refusal) {
+      warning(warningCondition(sprintf("no figure is drawn: %s", conditionMessage(refusal)),
+                               class = "scientometrics_no_figure", call = NULL))
+      NULL
+    })
   } else {
     draw <- get0(paste0("figure_", plot), envir = environment(.drawn), mode = "function")
     kinds <- if (inherits(result, "scientometrics_result")) .figures_of(result) else character()

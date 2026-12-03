@@ -166,9 +166,9 @@ data_formats <- function() .rd_formats
   text[odd] <- gsub("[\ufffe\uffff]", "", text[odd], perl = TRUE)
   # A letter written as an HTML numeric code ("Ga&#x0161;evi&#x0107;", "L&#x00F3;pez"): the letter itself. Its ";"
   # would otherwise cut a list of names in the middle of a name.
-  coded <- !is.na(text) & grepl("&#(?:[xX][0-9A-Fa-f]{2,6}|[0-9]{2,7});", text, perl = TRUE)
+  coded <- !is.na(text) & grepl("&#(?:[xX][0-9A-Fa-f]{1,6}|[0-9]{1,7});", text, perl = TRUE)
   if (any(coded)) {
-    pattern <- "&#(?:[xX][0-9A-Fa-f]{2,6}|[0-9]{2,7});"
+    pattern <- "&#(?:[xX][0-9A-Fa-f]{1,6}|[0-9]{1,7});"
     found <- regmatches(text[coded], gregexpr(pattern, text[coded], perl = TRUE))
     regmatches(text[coded], gregexpr(pattern, text[coded], perl = TRUE)) <- lapply(found, \(codes) {
       digits <- gsub("^&#[xX]?|;$", "", codes)

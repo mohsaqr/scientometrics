@@ -87,7 +87,15 @@
   meaning <- sub("_[0-9]+$", "", tidy)
   meaning[!names(raw) %in% names(.ris_fields)] <- tidy[!names(raw) %in% names(.ris_fields)]
   first_of <- \(a, b) ifelse(is.na(a), b, a)
-  both_of <- \(a, b) ifelse(is.na(a), b, ifelse(is.na(b), a, paste(a, b, sep = "; ")))
+  # A name written under both tags is one author, written once, at its first place.
+  both_of <- \(a, b) {
+    joined <- ifelse(is.na(a), b, ifelse(is.na(b), a, paste(a, b, sep = "; ")))
+    twice <- !is.na(a) & !is.na(b)
+    joined[twice] <- vapply(strsplit(joined[twice], ";", fixed = TRUE), \(names) {
+      paste(unique(trimws(names)), collapse = "; ")
+    }, character(1))
+    joined
+  }
   groups <- split(seq_along(meaning), factor(meaning, levels = unique(meaning)))
   papers <- as.data.frame(lapply(stats::setNames(names(groups), names(groups)), \(name) {
     Reduce(if (name == "authors_raw") both_of else first_of, raw[groups[[name]]])

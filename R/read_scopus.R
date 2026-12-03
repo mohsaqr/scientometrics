@@ -266,6 +266,8 @@ country_extract <- function(data, corresponding = TRUE, infer = TRUE, known = NU
   if (!(is.null(known) || (is.character(known) && !anyNA(known)))) .bad_input("`known` must be names of countries")
   accepted <- toupper(c(.sc_countries, known))
   is_country <- \(name) !is.na(name) & toupper(name) %in% accepted
+  # The countries the data already has (those an OpenAlex export states) stay where no address gives one.
+  stated_before <- if ("country" %in% names(papers)) as.character(papers$country) else rep(NA_character_, nrow(papers))
   pieces <- strsplit(as.character(papers$addresses), sep, fixed = TRUE)
   paper <- rep.int(seq_along(pieces), lengths(pieces))
   address <- trimws(unlist(pieces, use.names = FALSE))
@@ -290,6 +292,7 @@ country_extract <- function(data, corresponding = TRUE, infer = TRUE, known = NU
                            "has one entry per address, not per author; %s of %s papers have a country"),
                     format(sum(!is.na(papers$country)), big.mark = ","), format(nrow(papers), big.mark = ",")))
   }
+  papers$country <- ifelse(is.na(papers$country), stated_before, papers$country)
   if (corresponding) {
     # The correspondence field: a name, the address, then an email. The address is
     # the part before the email; its last piece is the country.
