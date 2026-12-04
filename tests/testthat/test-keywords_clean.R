@@ -304,9 +304,10 @@ test_that("level = 'all' merges nothing and writes every merge with its status",
   out <- kc(papers, columns = c("DE", "ID"), level = "all", decisions = sheet, min_papers = 1)
   expect_identical(out, papers)
   written <- .kr_read_csv(sheet)
-  expect_named(written, c("group", "name", "keyword", "keyword_backup", "status", "papers", "source", "example"))
+  expect_named(written, c("group", "name", "keyword", "keyword_backup", "status", "merge", "papers", "source", "example"))
   expect_identical(written$keyword_backup, written$keyword)
-  expect_false("merge" %in% names(written))
+  # The column of the answers is written, empty: the sheet as written is one the merge verb reads.
+  expect_true(all(is.na(written$merge) | !nzchar(written$merge)))
   expect_setequal(written$status, c("single", "confirmed", "needs_revision"))
   expect_identical(subset(written, keyword == "CHAT-BOTS")$status, "confirmed")
   expect_identical(subset(written, keyword == "CHAT-BOTS")$name, "CHATBOT")

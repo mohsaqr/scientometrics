@@ -481,10 +481,29 @@
   }
   backup <- paste0(term, "_backup")
   matched_on <- if (backup %in% names(sheet)) backup else term
+  # The answers are in the column `merge` of the sheet, or in the columns `merge_column` names: a sheet with
+  # neither is refused, with the columns that look like answers named.
+  default <- identical(merge_column, "merge")
+  elsewhere <- setdiff(grep("^merge", names(sheet), value = TRUE), "merge")
+  if (default && !"merge" %in% names(sheet)) {
+    .bad_input(sprintf("the sheet has no column `merge` for the answers (yes or no): add it, or name the column of the answers in `merge_column`%s",
+                       if (length(elsewhere) > 0L) sprintf("; the sheet has %s", paste(sprintf("`%s`", elsewhere), collapse = ", ")) else ""))
+  }
+  blank <- \(cells) all(is.na(cells) | !nzchar(trimws(as.character(cells))))
+  # The column is there and empty, as the sheet is written: answers under another name are not passed over.
+  if (default && blank(sheet$merge) && length(elsewhere) > 0L) {
+    .bad_input(sprintf("the column `merge` of the sheet holds no answer; its answers are in %s: name them in `merge_column`",
+                       paste(sprintf("`%s`", elsewhere), collapse = ", ")))
+  }
+  if (default && blank(sheet$merge)) {
+    message(sprintf("%s_merge: the column `merge` of the sheet holds no answer: %s. Write yes or no in it to decide them",
+                    term, if (by_status) "the `confirmed` rows are merged and the `needs_revision` rows are left as they are"
+                          else "nothing is merged"))
+  }
   absent <- setdiff(c("name", merge_column, matched_on, if (by_status) "status"), names(sheet))
   if (length(absent) > 0L) {
-    .bad_input(sprintf("the sheet has no column(s) %s; use the sheet that level = \"all\" wrote",
-                       paste(absent, collapse = ", ")))
+    .bad_input(sprintf("the sheet has no column(s) %s: give the sheet that %s_clean(decisions = ) wrote, with its columns as written",
+                       paste(sprintf("`%s`", absent), collapse = ", "), term))
   }
   answers <- lapply(merge_column, \(column) {
     given <- tolower(trimws(as.character(sheet[[column]])))
@@ -599,7 +618,7 @@
   example <- rep(NA_character_, nrow(rows))
   if (!is.null(titles)) example[shown] <- titles[first_paper[match(rows$keyword[shown], terms)]]
   sheet <- data.frame(group = match(rows$name, unique(rows$name)), name = rows$name, keyword = rows$keyword,
-                      keyword_backup = rows$keyword, status = rows$status,
+                      keyword_backup = rows$keyword, status = rows$status, merge = rep("", nrow(rows)),
                       papers = rows$papers, source = rows$source, example = .kr_clip(example, 150L),
                       stringsAsFactors = FALSE)
   rownames(sheet) <- NULL
@@ -612,7 +631,7 @@
     writexl::write_xlsx(list(decisions = sheet, prompt = data.frame(prompt = strsplit(prompt, "\n")[[1L]])), path)
   }
   message(sprintf(paste0("%s: %d groups and single keywords, %d confirmed merges and %d to check, keywords in %s or more ",
-                         "papers. Nothing is merged yet: add a column `merge` (yes or no), then ",
+                         "papers. Nothing is merged yet: write yes or no in the column `merge`, then ",
                          "keyword_merge(data, decisions = \"%s\"). A prompt for a model is in %s."),
                   basename(path), length(unique(sheet$group)), sum(sheet$status == "confirmed"),
                   sum(sheet$status == "needs_revision"), format(min_papers), basename(path), basename(prompt_file)))
@@ -625,7 +644,7 @@
     "",
     "Each row proposes merging `keyword` into `name`. `example` is the title of a paper using `keyword`.",
     "",
-    "Add a column `merge` and write yes or no on every row:",
+    "In the column `merge`, write yes or no on every row:",
     "- yes: same concept (spelling variant, plural, translation, abbreviation, or acronym).",
     "- no: different, broader, narrower, opposite, or uncertain meaning.",
     "",

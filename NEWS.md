@@ -1,3 +1,13 @@
+# scientometrics 0.2.9
+
+* `data_deduplicate()` and `data_duplicates()` say each step as it starts, with the seconds so far, for 50,000
+  records or more; `progress = TRUE` or `FALSE` says them always or never. With `tolerance`, the years are said
+  one by one as their titles are compared.
+* The sheet `institution_clean()` and `keyword_clean()` write has its column `merge`, empty, for the answers; it
+  had to be added by hand. `institution_merge()` and `keyword_merge()` read the answers in `merge` or in the
+  columns `merge_column` names; a sheet with neither is refused with both ways out named, and a `merge` with no
+  answer is said.
+
 # scientometrics 0.2.8
 
 * `data_read()` refuses a name in `drop` or `keep` that is no column of the files, before the reading, and names

@@ -169,7 +169,7 @@ test_that("level = 'all' merges nothing and writes the sheet; identified institu
   out <- ic(papers, openalex = TRUE, cache = NULL, level = "all", decisions = sheet, min_papers = 1)
   expect_identical(out, papers)
   written <- .kr_read_csv(sheet)
-  expect_named(written, c("group", "name", "institution", "institution_backup", "status", "papers", "openalex_id",
+  expect_named(written, c("group", "name", "institution", "institution_backup", "status", "merge", "papers", "openalex_id",
                           "source", "example"))
   expect_false("name" %in% written$status)
   expect_identical(subset(written, institution == "UNIVERSITT GTTINGEN")$status, "confirmed")
@@ -354,4 +354,29 @@ test_that("institution_merge() applies a sheet of the earlier format to tidy dat
   expect_error(institution_merge(turku, decisions = checked["name"]), class = "scientometrics_bad_input")
   expect_error(institution_merge(turku, decisions = transform(checked, merge = "perhaps")),
                class = "scientometrics_bad_input")
+})
+
+test_that("the answers are in `merge` or in the column named: a sheet with neither is refused, an empty `merge` is said", {
+  turku <- data_tidy(data.frame(
+    addresses = c("UNIVERSITY OF TURKU, FINLAND", "TURKU UNIVERSITY, FINLAND", "UNIVERSITY OF OULU, FINLAND"),
+    year = 2020:2022, stringsAsFactors = FALSE))
+  without <- data.frame(name = "UNIVERSITY OF TURKU", institution = "TURKU UNIVERSITY",
+                        institution_backup = "TURKU UNIVERSITY", status = "needs_revision")
+  # No column `merge` and none named: refused, and the message says both ways out.
+  refused <- tryCatch(institution_merge(turku, decisions = without), error = \(e) e)
+  expect_s3_class(refused, "scientometrics_bad_input")
+  expect_match(conditionMessage(refused), "add it, or name the column of the answers in `merge_column`", fixed = TRUE)
+  # The sheet as it is written: `merge` is there and empty. It is read, and what that does is said.
+  written <- transform(without, merge = "")
+  expect_message(merged <- institution_merge(turku, decisions = written), "the column `merge` of the sheet holds no answer")
+  # By hand: the one row needs revision and has no answer, so the names stay as institution_clean() reads them.
+  expect_identical(merged$institutions, suppressMessages(institution_clean(turku))$institutions)
+  # Answers under another name are not passed over: they must be named, with or without an empty `merge`.
+  refused <- tryCatch(institution_merge(turku, decisions = transform(without, merge_KB = "yes")), error = \(e) e)
+  expect_s3_class(refused, "scientometrics_bad_input")
+  expect_match(conditionMessage(refused), "merge_KB", fixed = TRUE)
+  expect_error(institution_merge(turku, decisions = transform(written, merge_KB = "yes")), class = "scientometrics_bad_input")
+  named <- suppressMessages(institution_merge(turku, decisions = transform(without, merge_KB = "yes"), merge_column = "merge_KB"))
+  expect_identical(named$institutions, c("UNIVERSITY OF TURKU", "UNIVERSITY OF TURKU", "UNIVERSITY OF OULU"))
+  expect_error(institution_merge(turku, decisions = without, merge_column = "merge_XX"), class = "scientometrics_bad_input")
 })

@@ -563,7 +563,7 @@
                              150L))
   sheet <- data.frame(group = match(sheet$name, unique(sheet$name)), name = sheet$name,
                       institution = sheet$institution, institution_backup = sheet$institution,
-                      status = sheet$status, papers = sheet$papers,
+                      status = sheet$status, merge = rep("", nrow(sheet)), papers = sheet$papers,
                       openalex_id = id_of[match(sheet$institution, terms)], source = sheet$source,
                       example = example, stringsAsFactors = FALSE)
   rownames(sheet) <- NULL
@@ -577,8 +577,8 @@
     writexl::write_xlsx(list(decisions = sheet, prompt = data.frame(prompt = strsplit(prompt, "\n")[[1L]])), path)
   }
   message(sprintf(paste0("%s: %d groups and single institutions, %d confirmed merges and %d to check, ",
-                         "institutions in %s or more papers. Nothing is merged yet: add a column `merge` ",
-                         "(yes or no), then institution_merge(data, decisions = \"%s\"). A prompt for a model is in %s."),
+                         "institutions in %s or more papers. Nothing is merged yet: write yes or no in the column `merge`",
+                         ", then institution_merge(data, decisions = \"%s\"). A prompt for a model is in %s."),
                   basename(path), length(unique(sheet$group)), sum(sheet$status == "confirmed"),
                   sum(sheet$status == "needs_revision"), format(min_papers), basename(path), basename(prompt_file)))
 }
@@ -590,7 +590,7 @@
     "",
     "Each row proposes merging `institution` into `name`. `example` is an author address naming `institution`.",
     "",
-    "Add a column `merge` and write yes or no on every row:",
+    "In the column `merge`, write yes or no on every row:",
     "- yes: the same organisation (spelling variant, abbreviation, acronym, translation, or former name).",
     "- no: a different organisation, a part of it (department, faculty, school or hospital), a parent or",
     "  sister organisation, or uncertain.",

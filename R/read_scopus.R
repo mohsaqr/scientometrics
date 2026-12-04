@@ -440,6 +440,9 @@ country_extract <- function(data, corresponding = TRUE, infer = TRUE, known = NU
 #' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
 #'   data frame, with `doi`, `title` or both.
 #'
+#' @param progress Say each step as it starts, with the seconds so far?
+#'   Default `NULL`: for 50,000 records or more, where the steps take time.
+#'   `TRUE` or `FALSE` to say them always or never.
 #' @return A base `data.frame`, one row per pair: `id` (the first record)
 #'   and `other_id` (the later one), `by` (`"doi"` or `"title and year"`),
 #'   `title` and `other_title`, `same_title`, `same_pages` and
@@ -459,10 +462,14 @@ country_extract <- function(data, corresponding = TRUE, infer = TRUE, known = NU
 #' @seealso [data_read()]; [data_deduplicate()] and [data_clean()], which
 #'   remove repeated records.
 #' @export
-data_duplicates <- function(data) {
+data_duplicates <- function(data, progress = NULL) {
+  say <- .bb_steps("data_duplicates", 3L, .bb_progress_on(progress, NROW(data)))
+  say(sprintf("the %s records are put in tidy form", format(NROW(data), big.mark = ",")))
   papers <- data_tidy(data)
   if (!any(c("doi", "title") %in% names(papers))) .bad_input("`data` needs `doi` or `title` to find repeated records")
+  say("the DOIs, titles and years are compared")
   pairs <- .sc_duplicate_pairs(papers)
+  say(sprintf("the table of the %s pairs is written", format(nrow(pairs), big.mark = ",")))
   have <- \(column) if (column %in% names(papers)) as.character(papers[[column]]) else rep(NA_character_, nrow(papers))
   found <- data.frame(id = papers$id[pairs$from], other_id = papers$id[pairs$to],
                       by = ifelse(pairs$by_doi, "doi", "title and year"),

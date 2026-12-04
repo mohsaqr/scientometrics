@@ -4,11 +4,15 @@
 \alias{data_duplicates}
 \title{List the records that may be one paper twice}
 \usage{
-data_duplicates(data)
+data_duplicates(data, progress = NULL)
 }
 \arguments{
 \item{data}{A bibliography (\code{\link[=data_tidy]{data_tidy()}}, \code{\link[=data_read]{data_read()}}) or a bibliometrix
 data frame, with \code{doi}, \code{title} or both.}
+
+\item{progress}{Say each step as it starts, with the seconds so far?
+Default \code{NULL}: for 50,000 records or more, where the steps take time.
+\code{TRUE} or \code{FALSE} to say them always or never.}
 }
 \value{
 A base \code{data.frame}, one row per pair: \code{id} (the first record)

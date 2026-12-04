@@ -184,3 +184,25 @@
             paste(sprintf("\"%s\" (did you mean \"%s\"?)", unknown, nearest), collapse = ", ")),
     class = c("scientometrics_unknown_column", "scientometrics_bad_input"), unknown = unknown, call = NULL))
 }
+
+# ---- the steps of a long computation, said as they start --------------------------------------------------------
+
+# Is the progress said: as asked for, or, left open (NULL), for `rows` of 50,000 and more.
+.bb_progress_on <- function(progress, rows) {
+  if (!(is.null(progress) || isTRUE(progress) || isFALSE(progress))) .bad_input("`progress` must be TRUE, FALSE or NULL")
+  progress %||% (rows >= 50000L)
+}
+
+# A function that says the next of `of` steps of `caller` with the seconds since the first; silent when not `on`.
+# Given `part = TRUE` it says a part of the step under way, without counting it.
+.bb_steps <- function(caller, of, on) {
+  started <- proc.time()[["elapsed"]]
+  step <- 0L
+  \(text, part = FALSE) {
+    if (!on) return(invisible(NULL))
+    seconds <- proc.time()[["elapsed"]] - started
+    if (part) return(message(sprintf("%s:   %s (%.0f s so far)", caller, text, seconds)))
+    step <<- step + 1L
+    message(sprintf("%s: step %d of %d, %s (%.0f s so far)", caller, step, of, text, seconds))
+  }
+}

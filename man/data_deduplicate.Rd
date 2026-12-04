@@ -12,7 +12,8 @@ data_deduplicate(
   tolerance = NULL,
   within_year = TRUE,
   confirmed = NULL,
-  output = c("result", "data")
+  output = c("result", "data"),
+  progress = NULL
 )
 }
 \arguments{
@@ -47,6 +48,10 @@ as the rows of \code{review} a person has checked. Default \code{NULL}.}
 \item{output}{\code{"result"} (default): the result described below. \code{"data"}:
 the bibliography without the duplicates, ready for the next step, as
 \code{\link[=data_clean]{data_clean()}} returns it.}
+
+\item{progress}{Say each step as it starts, with the seconds so far?
+Default \code{NULL}: for 50,000 records or more, where the steps take time.
+\code{TRUE} or \code{FALSE} to say them always or never.}
 }
 \value{
 With \code{output = "data"}, a data frame, one row per record kept, as

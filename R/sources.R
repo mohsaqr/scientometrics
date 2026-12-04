@@ -324,10 +324,14 @@ data_merge <- function(...) {
 # bibliometrix's duplicatedMatching() measures it, at `tolerance` or more. Two
 # titles can reach it only when the shorter is `tolerance` of the longer or more,
 # so each title is compared with the titles of such lengths only.
-.so_similar <- function(title, year, tolerance, within_year) {
+.so_similar <- function(title, year, tolerance, within_year, say = \(text, part = FALSE) invisible(NULL)) {
   usable <- which(!is.na(title) & nzchar(title))
-  blocks <- if (within_year) split(usable, year[usable]) else list(usable)
-  found <- lapply(blocks[lengths(blocks) > 1L], \(block) {
+  blocks <- if (within_year) split(usable, year[usable]) else list(all = usable)
+  blocks <- blocks[lengths(blocks) > 1L]
+  found <- Map(\(block, name, at) {
+    # Each year is said as its titles are taken up: the largest years take the longest.
+    say(sprintf("%s titles of %s, %d of %d", format(length(block), big.mark = ","), if (within_year) name else "every year",
+                at, length(blocks)), part = TRUE)
     block <- block[order(nchar(title[block]), block, method = "radix")]
     size <- nchar(title[block])
     # A slice of 200 titles at a time against the titles long enough and short enough for it.
@@ -343,7 +347,7 @@ data_merge <- function(...) {
       hit <- hit[slice[hit[, 1L]] < window[hit[, 2L]], , drop = FALSE]
       data.frame(from = block[slice[hit[, 1L]]], to = block[window[hit[, 2L]]], similarity = similarity[hit])
     }))
-  })
+  }, blocks, names(blocks), seq_along(blocks))
   found <- do.call(rbind, c(list(data.frame(from = integer(), to = integer(), similarity = numeric())), unname(found)))
   swap <- found$from > found$to
   found[swap, c("from", "to")] <- found[swap, c("to", "from")]
@@ -514,6 +518,9 @@ data_merge <- function(...) {
 #' @param output `"result"` (default): the result described below. `"data"`:
 #'   the bibliography without the duplicates, ready for the next step, as
 #'   [data_clean()] returns it.
+#' @param progress Say each step as it starts, with the seconds so far?
+#'   Default `NULL`: for 50,000 records or more, where the steps take time.
+#'   `TRUE` or `FALSE` to say them always or never.
 #'
 #' @return With `output = "data"`, a data frame, one row per record kept, as
 #'   it came in. Otherwise a `scientometrics_result`; [get_results()] gives
@@ -569,13 +576,15 @@ data_merge <- function(...) {
 #' @export
 data_deduplicate <- function(data, rules = c("doi", "title_year"), keep = c("filled", "first"), prefer = NULL,
                               tolerance = NULL, within_year = TRUE, confirmed = NULL,
-                              output = c("result", "data")) {
+                              output = c("result", "data"), progress = NULL) {
   keep <- match.arg(keep)
   if (!(is.character(output) && length(output) >= 1L && output[[1L]] %in% c("result", "data"))) {
     .bad_input("`output` must be \"result\" or \"data\"")
   }
   output <- output[[1L]]
   .bb_check(data)
+  say <- .bb_steps("data_deduplicate", if (is.null(tolerance)) 4L else 5L, .bb_progress_on(progress, nrow(data)))
+  say(sprintf("the %s records are put in tidy form", format(nrow(data), big.mark = ",")))
   papers <- data_tidy(data)
   if (!(is.character(rules) && length(rules) >= 1L && all(rules %in% c("id", "doi", "abstract", "doi_any_title", "title_year")) && !anyDuplicated(rules))) {
     .bad_input("`rules` must be some of \"id\", \"doi\", \"abstract\", \"doi_any_title\" and \"title_year\"")
@@ -611,6 +620,7 @@ data_deduplicate <- function(data, rules = c("doi", "title_year"), keep = c("fil
   compared <- papers
   if ("doi" %in% names(compared)) compared$doi <- .so_doi(compared$doi)
   # With the id of the source as the only rule, no title or DOI is compared at all.
+  say("the DOIs, titles and years are compared")
   found <- .sc_duplicate_pairs(if (by_content) compared else compared[0L, , drop = FALSE])
   # A pair is kept under every rule it satisfies, so that a pair with one DOI and one title and
   # year is found by whichever of the two rules is asked for.
@@ -655,6 +665,7 @@ data_deduplicate <- function(data, rules = c("doi", "title_year"), keep = c("fil
     applied <- rbind(applied, data.frame(from = match(confirmed$other_id, papers$id), to = match(confirmed$id, papers$id),
                                          rule = "confirmed"))
   }
+  say(sprintf("%s pairs are put in groups and the record kept of each is chosen", format(nrow(applied), big.mark = ",")))
   group <- .so_groups(nrow(papers), applied$from, applied$to)
   # The record kept in each group: the preferred source, then the most filled (or the first), then the first.
   preference <- if (is.null(prefer)) rep(0L, nrow(papers)) else {
@@ -684,12 +695,14 @@ data_deduplicate <- function(data, rules = c("doi", "title_year"), keep = c("fil
   doubted <- doubts$rule
   doubts <- data.frame(from = doubts$from, to = doubts$to, reason = doubts$doubt, similarity = rep(NA_real_, nrow(doubts)))
   similar <- if (!is.null(tolerance)) {
-    found <- .so_similar(.so_title(have("title")), .bb_number(have("year")), tolerance, within_year)
+    say("similar titles are looked for, the slowest step")
+    found <- .so_similar(.so_title(have("title")), .bb_number(have("year")), tolerance, within_year, say)
     # A pair already one group by the rules needs no review.
     found <- found[group[found$from] != group[found$to] & !paste(found$from, found$to) %in% paste(doubts$from, doubts$to), ,
                    drop = FALSE]
     data.frame(from = found$from, to = found$to, reason = rep("similar titles", nrow(found)), similarity = found$similarity)
   }
+  say("the report is written")
   review <- rbind(doubts, similar)
   review_table <- data.frame(id = papers$id[review$from], other_id = papers$id[review$to], reason = review$reason,
                              similarity = review$similarity, title = have("title")[review$from],
