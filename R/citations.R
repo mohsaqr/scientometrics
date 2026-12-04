@@ -41,6 +41,14 @@
 #     ("Global guidance (2020)") is never such a rest, nor a year alone.
 # Every other piece is a reference. Another `sep` is cut as written.
 .ct_split <- function(references, sep, strip_quotes = FALSE) {
+  # A column of lists holds the references of each paper already apart (.bb_cited()): nothing is split or joined.
+  if (is.list(references)) {
+    paper <- rep.int(seq_along(references), lengths(references))
+    text <- as.character(unlist(references, use.names = FALSE))
+    if (isTRUE(strip_quotes)) text <- trimws(gsub(.ct_quotes, "", text, perl = TRUE))
+    keep <- !is.na(text) & nzchar(text)
+    return(data.frame(paper = paper[keep], reference = text[keep], stringsAsFactors = FALSE))
+  }
   pieces <- strsplit(as.character(references), sep, fixed = TRUE)
   paper <- rep.int(seq_along(pieces), lengths(pieces))
   text <- trimws(unlist(pieces, use.names = FALSE))
@@ -612,6 +620,11 @@ author_production <- function(data, n = 20, current_year = as.numeric(format(Sys
 #'
 #' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
 #'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
+#' @param cited The references of the papers, for papers read without them:
+#'   the table of [reference_read()] (or [reference_extract()]) read with
+#'   `id`, matched to `data` by `id` (see [reference_read()]). The
+#'   references of a paper without a year are not in the table. Default
+#'   `NULL`: the references are in `data`.
 #' @return A `scientometrics_result` with one table,
 #'   `get_results(x, "cited_references")` (also `as.data.frame(x)`): the
 #'   first `n` rows, most cited first.
@@ -716,7 +729,7 @@ author_production <- function(data, n = 20, current_year = as.numeric(format(Sys
 #'
 #' @export
 reference_ranking <- function(data, field = c("article", "author", "source"), n = 20, authors = c("all", "first"), sep = ";",
-                             span = NULL, remove = NULL) {
+                             span = NULL, remove = NULL, cited = NULL) {
   field <- .cr_one_of(field, c("article", "author", "source"), "field")
   authors <- .cr_one_of(authors, c("all", "first"), "authors")
   if (authors == "first" && field != "author") {
@@ -727,12 +740,15 @@ reference_ranking <- function(data, field = c("article", "author", "source"), n 
   remove <- .bb_remove_list(remove)
   # The user's name for the column: tidy data calls it `references`, bibliometrix `CR`.
   column <- if (is.data.frame(data) && "CR" %in% names(data) && !"references" %in% names(data)) "CR" else "references"
-  data <- .bb_span(.bb_check(data), span)
+  data <- .bb_span(.bb_cited(.bb_check(data), cited, "reference_ranking"), span)
   if (!"CR" %in% names(data)) {
     .bad_input("`data` has no column `references`, the cited references of each paper separated by `sep`")
   }
-  cells <- as.character(data$CR)
-  if (!any(!is.na(cells) & grepl("[^[:space:]]", gsub(sep, "", cells, fixed = TRUE), perl = TRUE))) {
+  # References given apart (`cited`) are a list of them for each paper; a cell of text is looked into.
+  cells <- if (is.list(data$CR)) NULL else as.character(data$CR)
+  none <- if (is.null(cells)) !any(lengths(data$CR) > 0L)
+          else !any(!is.na(cells) & grepl("[^[:space:]]", gsub(sep, "", cells, fixed = TRUE), perl = TRUE))
+  if (none) {
     .bad_input(sprintf("`%s` holds no reference%s", column, if (is.null(span)) "" else " in `span`"))
   }
   cited <- .ct_references(data, "CR", sep, "reference_ranking")
@@ -1002,6 +1018,11 @@ reference_ranking <- function(data, field = c("article", "author", "source"), n 
 #'
 #' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
 #'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
+#' @param cited The references of the papers, for papers read without them:
+#'   the table of [reference_read()] (or [reference_extract()]) read with
+#'   `id`, matched to `data` by `id` (see [reference_read()]). The
+#'   references of a paper without a year are not in the table. Default
+#'   `NULL`: the references are in `data`.
 #' @return A `scientometrics_result` with two tables.
 #'
 #'   `get_results(x, "reference_years")` (also `as.data.frame(x)`) has one
@@ -1048,9 +1069,9 @@ reference_ranking <- function(data, field = c("article", "author", "source"), n 
 #'   citing papers, [reference_list()] for every reference as written.
 #' @export
 reference_years <- function(data, cited_span = NULL, median_window = c("centered", "backward"), sep = ";",
-                            span = NULL) {
+                            span = NULL, cited = NULL) {
   median_window <- match.arg(median_window)
-  data <- .bb_span(.bb_check(data), span)
+  data <- .bb_span(.bb_cited(.bb_check(data), cited, "reference_years"), span)
   if (!is.null(cited_span)) {
     ok <- (is.numeric(cited_span) || all(is.na(cited_span))) && length(cited_span) == 2L &&
       !any(is.nan(cited_span)) && (anyNA(cited_span) || cited_span[1L] <= cited_span[2L])
@@ -1512,6 +1533,11 @@ reference_years <- function(data, cited_span = NULL, median_window = c("centered
 #' @param strip_quotes Whether quote characters at the two ends of each
 #'   reference are removed, as bibnets does: `TRUE` (default) or `FALSE`.
 #'
+#' @param cited The references of the papers, for papers read without them:
+#'   the table of [reference_read()] (or [reference_extract()]) read with
+#'   `id`, matched to `data` by `id` (see [reference_read()]). The
+#'   references of a paper without a year are not in the table. Default
+#'   `NULL`: the references are in `data`.
 #' @return A `scientometrics_result` with two tables.
 #'
 #'   `get_results(x, "matches")` (also `as.data.frame(x)`) has one row per
@@ -1569,10 +1595,10 @@ reference_years <- function(data, cited_span = NULL, median_window = c("centered
 #'   links; [citation_disruption()]; [reference_clean()] to make the spellings
 #'   of a work one first.
 #' @export
-reference_match <- function(data, by = c("doi", "title"), id = NULL, strip_quotes = TRUE, sep = ";", span = NULL) {
+reference_match <- function(data, by = c("doi", "title"), id = NULL, strip_quotes = TRUE, sep = ";", span = NULL, cited = NULL) {
   by <- .ct_by(by)
   if (!(isTRUE(strip_quotes) || isFALSE(strip_quotes))) .bad_input("`strip_quotes` must be TRUE or FALSE")
-  data <- .bb_span(.bb_check(data), span)
+  data <- .bb_span(.bb_cited(.bb_check(data), cited, "reference_match"), span)
   ids <- .ct_ids(data, id, "reference_match")
   found <- .ct_match(data, by, sep, strip_quotes, ids, "reference_match")
   links <- found$links
@@ -1651,6 +1677,11 @@ reference_match <- function(data, by = c("doi", "title"), id = NULL, strip_quote
 #'
 #' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
 #'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
+#' @param cited The references of the papers, for papers read without them:
+#'   the table of [reference_read()] (or [reference_extract()]) read with
+#'   `id`, matched to `data` by `id` (see [reference_read()]). The
+#'   references of a paper without a year are not in the table. Default
+#'   `NULL`: the references are in `data`.
 #' @return A `scientometrics_result` with three tables.
 #'
 #'   `get_results(x, "local_citations")` (also `as.data.frame(x)`) holds the
@@ -1707,11 +1738,11 @@ reference_match <- function(data, by = c("doi", "title"), id = NULL, strip_quote
 #'   [bibnets::local_citations()].
 #' @export
 citation_local <- function(data, references = "references", sep = ";", strip_quotes = TRUE, id = NULL,
-                               by = c("doi", "title"), span = NULL, n = 20) {
+                               by = c("doi", "title"), span = NULL, n = 20, cited = NULL) {
   by <- .ct_by(by)
   n <- .bb_n(n)
   if (!(isTRUE(strip_quotes) || isFALSE(strip_quotes))) .bad_input("`strip_quotes` must be TRUE or FALSE")
-  data <- .bb_check(data)
+  data <- .bb_cited(.bb_check(data), cited, "citation_local")
   .bb_needs_package("bibnets", "citation_local()")
   data <- .bb_span(data, span)
   handed <- .ct_bibnets_data(data, references, by, sep, strip_quotes, id, "citation_local")
@@ -1863,6 +1894,11 @@ citation_local <- function(data, references = "references", sep = ";", strip_quo
 #'   could not be read and why.
 #' @param key With `fetch = TRUE`, an OpenAlex API key. Default `NULL`: the
 #'   key stored by [key_set()] when there is one.
+#' @param cited The references of the papers, for papers read without them:
+#'   the table of [reference_read()] (or [reference_extract()]) read with
+#'   `id`, matched to `data` by `id` (see [reference_read()]). The
+#'   references of a paper without a year are not in the table. Default
+#'   `NULL`: the references are in `data`.
 #' @return A `scientometrics_result` with three tables; the first two are
 #'   those of [bibnets::historiograph()].
 #'
@@ -1934,14 +1970,14 @@ citation_local <- function(data, references = "references", sep = ";", strip_quo
 #' @export
 citation_historiograph <- function(data, n = 20, min_lcs = 1, references = "references", sep = ";", strip_quotes = TRUE,
                                    id = NULL, by = c("doi", "title"), span = NULL, outside = TRUE, cited_span = NULL,
-                                   fetch = FALSE, key = NULL, plot = FALSE) {
+                                   fetch = FALSE, key = NULL, plot = FALSE, cited = NULL) {
   by <- .ct_by(by)
   n <- .bb_n(n)
   min_lcs <- .ch_min_lcs(min_lcs)
   if (!(isTRUE(strip_quotes) || isFALSE(strip_quotes))) .bad_input("`strip_quotes` must be TRUE or FALSE")
   if (!(isTRUE(outside) || isFALSE(outside))) .bad_input("`outside` must be TRUE or FALSE")
   if (!(isTRUE(fetch) || isFALSE(fetch))) .bad_input("`fetch` must be TRUE or FALSE")
-  data <- .bb_check(data)
+  data <- .bb_cited(.bb_check(data), cited, "citation_historiograph")
   .bb_needs_package("bibnets", "citation_historiograph()")
   data <- .bb_span(data, span)
   .bb_needs(data, "PY")

@@ -436,6 +436,15 @@
 #' @param column The column that holds the nodes. Default `NULL`: the column
 #'   of `network` (`AU`, `DE`, `ID`, `AU_CO`, `AU_UN`, `SO`, or `CR` for
 #'   references and documents).
+#' @param cited The references of the papers, for papers read without them:
+#'   the table of [reference_read()] (or [reference_extract()]) read with
+#'   `id`, matched to `data` by `id`. A corpus too large to hold with its
+#'   references is read as `data_read(path, drop = "references")` and
+#'   `reference_read(path, id = "id")`; the networks of references, the
+#'   coupling and the co-citation are then those of the papers read whole,
+#'   except that the references of a paper without a year are not in the
+#'   table. `remove` is not applied to them. Default `NULL`: the references
+#'   are in `data`.
 #' @param ... Further arguments of the bibnets function that builds the
 #'   network. `top_n`, the earlier name of `n`, is taken for this version with a
 #'   warning of class `scientometrics_renamed`.
@@ -564,7 +573,7 @@ networks <- function(data,
                              n = 50, attention = NULL, by = NULL, prune = NULL, filter_top = NULL,
                              measures = c("degree", "strength", "eigenvector", "betweenness"), plot = FALSE, window = NULL, step = NULL,
                              strategy = c("fixed", "sliding", "cumulative"), match_by = c("doi", "title"),
-                             column = NULL, sep = ";", span = NULL, remove = NULL, ...) {
+                             column = NULL, sep = ";", span = NULL, remove = NULL, cited = NULL, ...) {
   earlier <- .earlier_arguments(list(...), c(top_n = "n"), if (!missing(n)) "n", others = TRUE)
   n_given <- !missing(n) || "n" %in% names(earlier$now)
   top_n <- if ("n" %in% names(earlier$now)) earlier$now$n else n
@@ -618,7 +627,7 @@ networks <- function(data,
                     counting, type))
   }
   remove <- .bb_remove_list(remove)
-  data <- .bb_check(data)
+  data <- .bb_cited(.bb_check(data), cited, "analyse_networks")
   .bb_needs_package("bibnets", "networks()")
   .bb_needs_package("cograph", "networks()")
   data <- .bb_span(data, span)
@@ -628,6 +637,7 @@ networks <- function(data,
   if (!is.null(window)) .bb_needs(data, "PY")
   if (!is.null(remove)) {
     if (what == "documents") .bad_input("`remove` is not for a network of documents")
+    if (is.list(data[[column]])) .bad_input("`remove` is not for the references of `cited`: leave them out of the table")
     data <- .rp_remove(data, column, remove, sep, "analyse_networks", keep_original = FALSE)
   }
   by_column <- if (!is.null(by)) {

@@ -318,10 +318,15 @@
   papers$doi <- .rd_bare_doi(papers$doi)
   papers$country_codes <- papers$country
   papers$country <- .oa_country_names(papers$country)
+  # The countries are stated author by author: country_extract() keeps them instead of reading the addresses.
+  papers$country_source <- ifelse(is.na(papers$country), NA_character_, "authors")
   papers$corresponding_country <- .oa_country_names(papers$corresponding_country)
-  inferred <- sum(papers$corresponding_country_inferred %in% "TRUE")
+  # Which records take the country of the first author who has one, because no author with a country is flagged:
+  # kept record by record (TRUE, FALSE for a flagged author's country, NA without a country), and counted.
+  papers$corresponding_country_inferred <- ifelse(is.na(papers$corresponding_country), NA,
+                                                  papers$corresponding_country_inferred %in% "TRUE")
+  inferred <- sum(papers$corresponding_country_inferred %in% TRUE)
   stated <- sum(!is.na(papers$corresponding_country)) - inferred
-  papers$corresponding_country_inferred <- NULL
   # An export made without the authors still reads: it has no authors.
   named <- .oa_authors(papers$authors_raw %||% rep(NA_character_, nrow(papers)))
   papers$authors <- named$authors
@@ -329,7 +334,7 @@
   .rd_finish(papers, file, "OpenAlex", length(unique(unlist(lapply(works, names)))),
              c("`references` are the OpenAlex IDs of the cited works", "`doi` without https://doi.org/",
                "`country` has one entry per author, the names of the two-letter codes OpenAlex writes (as exported in `country_codes`)",
-               sprintf("`corresponding_country`: of the author flagged as corresponding in %s papers, of the first author with a country in %s",
+               sprintf("`corresponding_country`: of the author flagged as corresponding in %s papers, of the first author with a country in %s (`corresponding_country_inferred` says which)",
                        format(stated, big.mark = ","), format(inferred, big.mark = ",")),
                named$note))
 }

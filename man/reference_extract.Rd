@@ -172,7 +172,8 @@ year spectroscopy with cited references standardization. \emph{Journal of
 Informetrics}, 10(2), 503-515. \doi{10.1016/j.joi.2016.02.005}
 }
 \seealso{
-\code{\link[=reference_age]{reference_age()}}, \code{\link[=reference_turnover]{reference_turnover()}}, \code{\link[=reference_survival]{reference_survival()}},
+\code{\link[=reference_read]{reference_read()}} for the same table read from the files of a
+corpus too large to hold with its references; \code{\link[=reference_age]{reference_age()}}, \code{\link[=reference_turnover]{reference_turnover()}}, \code{\link[=reference_survival]{reference_survival()}},
 \code{\link[=reference_trajectories]{reference_trajectories()}}, \code{\link[=reference_concentration]{reference_concentration()}},
 \code{\link[=reference_bursts]{reference_bursts()}}, \code{\link[=reference_periods]{reference_periods()}} take the table;
 \code{\link[=reference_clean]{reference_clean()}} merges spellings of one work first.

@@ -40,7 +40,8 @@ with \code{id}, the value (\code{author}, \code{keyword}, \code{keyword_plus},
 \code{institution}, \code{country} or \code{reference}, as text) and \code{position} (an
 integer, its place in the paper's list). A paper without a value has no
 row. \code{data_wide()}: \code{data}, tidy, one row per paper, with the field
-replaced by the values of \code{long}. Raises \code{scientometrics_bad_input} for
+replaced by the values of \code{long} that are neither missing nor blank.
+Raises \code{scientometrics_bad_input} for
 a bad \code{data} or \code{sep}, a field \code{data} does not have, a \code{long} that is
 not a data frame with \code{id} and the value column, or an \code{id} of \code{long}
 that \code{data} does not have. A \code{field} outside the list is refused by
@@ -63,7 +64,11 @@ inside the title of a reference does not cut it in two.
 \code{data_wide()} orders the rows of \code{long} by the papers of \code{data} and then
 by \code{position} (by their order in \code{long} when it has no \code{position}), and
 joins the values of each paper with \code{sep} and a space. The field is
-replaced in every paper: a paper with no row in \code{long} gets \code{NA}.
+replaced in every paper: a paper with no row in \code{long} gets \code{NA}. A row
+of \code{long} whose value is missing (\code{NA}) or blank is no value, as an
+empty piece is none in \code{data_long()}: it is left out before the values
+are joined, a message counts such rows, and a paper whose rows are all
+so gets \code{NA}. The text \code{"NA"} is a value like any other and is kept.
 }
 \examples{
 papers <- data_tidy(data.frame(

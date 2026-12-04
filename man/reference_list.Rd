@@ -8,7 +8,10 @@ reference_list(data, n = 20, sep = ";")
 }
 \arguments{
 \item{data}{A bibliography (\code{\link[=data_tidy]{data_tidy()}}, \code{\link[=data_read]{data_read()}}) or a
-bibliometrix data frame, one row per paper.}
+bibliometrix data frame, one row per paper. Or the table of
+\code{\link[=reference_read]{reference_read()}} or \code{\link[=reference_extract]{reference_extract()}}, for a corpus read without
+its references: the same list, with a work cited twice in one paper
+counted once.}
 
 \item{n}{How many references to return, the most cited first: a whole number
 of 1 or more, or \code{Inf} or \code{"all"} for every one. Default 20 (until 0.2.2

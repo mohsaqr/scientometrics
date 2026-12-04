@@ -9,7 +9,8 @@ country_extract(
   corresponding = TRUE,
   infer = TRUE,
   known = NULL,
-  sep = ";"
+  sep = ";",
+  replace = FALSE
 )
 }
 \arguments{
@@ -28,15 +29,27 @@ beside the list the package holds. Default \code{NULL}.}
 
 \item{sep}{The separator of the addresses of a paper, one string. Default
 \code{";"}.}
+
+\item{replace}{\code{FALSE} (default) or \code{TRUE}. \code{FALSE} keeps the countries
+a database states author by author, and any other country where the
+addresses give none. \code{TRUE} reads the addresses of every paper and
+replaces what the data held.}
 }
 \value{
 The bibliography, tidy (a base \code{data.frame}, one row per paper),
-with \code{country} and \code{corresponding_country} added, or replaced when
-present; with \code{corresponding = FALSE}, \code{country} alone. A paper with no
-country found has \code{NA}. Messages say what \code{country} holds, count what
-was read, and show up to three addresses whose ending is not a country.
+with four columns added, or written again when present: \code{country};
+\code{country_source} (\code{"authors"} for countries a database states author
+by author, \code{"addresses"} for countries read here, \code{"stated"} for other
+countries the data held, \code{NA} for a paper without a country);
+\code{corresponding_country}; and \code{corresponding_country_inferred} (\code{FALSE}
+for a country stated for the corresponding author, \code{TRUE} for one
+inferred, \code{NA} for a paper without one). With \code{corresponding = FALSE}
+the last two are left as they are. A paper with no country found has
+\code{NA}. Messages say what \code{country} holds, count what was read and what
+was kept, and show up to three addresses whose ending is not a country.
 Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{corresponding},
-\code{infer}, \code{known} or \code{sep}, and when there is no \code{addresses} column.
+\code{infer}, \code{known}, \code{sep} or \code{replace}, and when there is no \code{addresses}
+column.
 }
 \description{
 \code{country_extract()} reads the country at the end of each address of a
@@ -77,6 +90,27 @@ country of its first address (\code{infer = TRUE}), and the message counts how
 many were inferred. The first address is usually, but not always, the
 corresponding author's: in one Scopus corpus of 5,602 papers that state
 both, they agreed in 97 percent of them.
+\code{corresponding_country_inferred} says for each paper which of the two it
+is.
+
+Countries a database states author by author are evidence that a list
+of addresses cannot better, and are kept. A record of the OpenAlex API
+(JSON) names the countries of each author and flags the corresponding
+author (\code{\link[=data_read]{data_read()}} marks it \code{"authors"} in \code{country_source}): its
+\code{country} and \code{corresponding_country} stay as read, and the addresses
+are read only for a paper that has no country. One entry is filled
+inside such a list: that of an author without a country, where the data
+states which author is at which address and lists as many authors. A
+corresponding country that was itself inferred (OpenAlex flags no
+corresponding author in some records, and \code{\link[=data_read]{data_read()}} then takes the
+first author with a country) gives way to a correspondence address that
+states one. Other countries the data holds (Dimensions and the OpenAlex
+CSV list them by organisation, not by author) are replaced by what the
+addresses give and stay where the addresses give nothing.
+\code{country_source} says for each paper where its countries come from.
+Countries read from the addresses by an earlier call are read again, so
+calling the function twice gives what calling it once gives.
+\code{replace = TRUE} reads the addresses of every paper instead.
 }
 \examples{
 papers <- data_tidy(data.frame(
@@ -91,6 +125,11 @@ country_extract(papers, corresponding = FALSE)
 address <- data.frame(addresses = "Station, Ross Island, Antarctica")
 station <- data_tidy(address)
 country_extract(station, known = "Antarctica")
+# Countries stated author by author are kept; `replace = TRUE` reads the addresses instead.
+stated <- data_tidy(data.frame(addresses = "Aalto University, Espoo, Finland",
+                               country = "Finland; Sweden", country_source = "authors"))
+country_extract(stated)
+country_extract(stated, replace = TRUE)
 }
 \references{
 Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for

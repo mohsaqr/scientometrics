@@ -88,8 +88,10 @@ leiden.}
 
 \item{runs}{How many seeds the clusters are found from. Default 10.}
 
-\item{seed}{The first seed, one whole number. Default 1234, as
-bibliometrix.}
+\item{seed}{The first seed, one whole number that an integer holds (up
+to 2,147,483,647); the last seed, \code{seed + runs - 1}, must be one too, or
+the call stops with an error of class \code{scientometrics_bad_input}.
+Default 1234, as bibliometrix.}
 
 \item{label_weight}{The weight of the share of papers against the
 PageRank in a word's score, from 0 to 1. Default 0.5, bibliometrix's

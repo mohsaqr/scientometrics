@@ -13,6 +13,7 @@ reference_ranking(
   sep = ";",
   span = NULL,
   remove = NULL,
+  cited = NULL,
   plot = FALSE
 )
 }
@@ -46,6 +47,12 @@ first column holds them. Only a whole value is left out; capitals and
 spacing are overlooked, and a name of an author is read as the names in
 the table are written (\code{"Smith J."} is \verb{SMITH J}). A message counts what
 was left out. Default \code{NULL}: nothing.}
+
+\item{cited}{The references of the papers, for papers read without them:
+the table of \code{\link[=reference_read]{reference_read()}} (or \code{\link[=reference_extract]{reference_extract()}}) read with
+\code{id}, matched to \code{data} by \code{id} (see \code{\link[=reference_read]{reference_read()}}). The
+references of a paper without a year are not in the table. Default
+\code{NULL}: the references are in \code{data}.}
 
 \item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}

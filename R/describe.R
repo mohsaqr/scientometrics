@@ -48,7 +48,8 @@
   .bb_whole(every, "every")
   if (!is.finite(every)) .bad_input("`every` must be a number of years, such as 10")
   .bb_needs(data, year)
-  years <- .bb_number(data[[year]])
+  # The periods are a grid of whole years: a fractional or infinite year is refused, not put in a period.
+  years <- .bb_years(data[[year]], .bb_tidy_names(year))
   dated <- !is.na(years)
   if (!any(dated)) .bad_input(sprintf("`%s` holds no year", year))
   start <- floor(years / every) * every
@@ -114,10 +115,23 @@
   invisible(value)
 }
 
-.bb_whole <- function(value, argument, least = 1) {
-  ok <- is.numeric(value) && length(value) == 1L && !is.na(value) && value >= least &&
-    (is.infinite(value) || isTRUE(all.equal(value, round(value))))
-  if (!ok) .bad_input(sprintf("`%s` must be one whole number, %s or more", argument, format(least)))
+# Whether `value` is one whole number from `least` to `most`. The check is exact (`value == trunc(value)`, on
+# purpose: a comparison within a tolerance lets 1e8 + 0.5 pass), and an infinite value is whole only where `most`
+# is Inf, that is, where the caller reads Inf as "no limit".
+.bb_is_whole <- function(value, least, most) {
+  is.numeric(value) && length(value) == 1L && !is.na(value) && value >= least && value <= most &&
+    (is.infinite(value) || isTRUE(value == trunc(value)))
+}
+
+# A count, a year or a seed: one finite whole number from `least` to `most`. `most` is by default the largest
+# integer, since such a value sizes a loop, a sample or a seed and is coerced to an integer further on; a huge
+# value is refused by class rather than failing on allocation or in set.seed(). `most = Inf` is for the rare
+# argument where Inf means "no limit" (the caller then handles Inf itself).
+.bb_whole <- function(value, argument, least = 1, most = .Machine$integer.max) {
+  if (!.bb_is_whole(value, least, most)) {
+    .bad_input(sprintf("`%s` must be one whole number, %s or more%s", argument, format(least, big.mark = ","),
+                       if (is.finite(most)) sprintf(" and at most %s", format(most, big.mark = ",")) else ""))
+  }
   invisible(value)
 }
 
@@ -125,9 +139,7 @@
 # The one check of every `n` of the package; what comes back is a number, Inf for every entry.
 .bb_n <- function(n, argument = "n", least = 1) {
   if (identical(n, "all")) return(Inf)
-  ok <- is.numeric(n) && length(n) == 1L && !is.na(n) && n >= least &&
-    (is.infinite(n) || isTRUE(all.equal(n, round(n))))
-  if (!ok) {
+  if (!.bb_is_whole(n, least, Inf)) {
     .bad_input(sprintf("`%s` must be one whole number, %s or more, or Inf or \"all\" for every entry", argument,
                        format(least)))
   }
@@ -2316,7 +2328,9 @@ author_dominance <- function(data, n = 20, sep = ";", span = NULL, every = NULL,
   n <- .bb_n(n)
   .bb_one_string(sep, "sep")
   .bb_needs(data, year)
-  years <- .bb_number(data[[year]])
+  # Whole years only, whatever column holds them: a year off the grid (2020.5) would match no year of it and its
+  # paper would be dropped without a word.
+  years <- .bb_years(data[[year]], .bb_tidy_names(year))
   if (all(is.na(years))) .bad_input(sprintf("`%s` holds no year", year))
   if (anyNA(years)) message(sprintf("trends: %d papers without a year are left out", sum(is.na(years))))
   .ft_check_test(conf_level, adjust)
@@ -2325,6 +2339,8 @@ author_dominance <- function(data, n = 20, sep = ";", span = NULL, every = NULL,
 }
 
 .bb_build_trend <- function(counted, years, what, column, n, citations = NULL, conf_level = 0.95, adjust = "none") {
+  # The grid below is of whole years: checked here too, for every caller of the engine.
+  years <- .bb_years(years)
   dated <- !is.na(years)
   # One row per entry and year: sized before anything is made, and as doubles,
   # since the product passes the integer range.
@@ -4010,7 +4026,7 @@ data_descriptives <- function(data, fields = NULL, n = 20, min_papers = c(1, 2, 
   if (!(is.character(fields) && all(fields %in% known))) {
     .bad_input(sprintf("`fields` must be fields among %s", paste(sprintf("\"%s\"", known), collapse = ", ")))
   }
-  years <- if ("PY" %in% names(data)) .bb_number(data$PY) else NULL
+  years <- if ("PY" %in% names(data)) .bb_years(data$PY, .bb_tidy_names("PY")) else NULL
   citations <- if ("TC" %in% names(data)) .bb_number(data$TC) else NULL
   dated <- !is.null(years) && !all(is.na(years))
   # Said once, here, for each field that holds a value to leave out; the tables below count in silence.

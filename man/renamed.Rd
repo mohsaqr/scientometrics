@@ -88,10 +88,17 @@
 \alias{hindex}
 \title{The earlier names of the functions}
 \arguments{
-\item{...}{The arguments of the function under its present name.}
+\item{...}{The arguments of the function under its present name. The
+earlier \code{what} of a function that had it is still read, as the argument
+that took its place: for \code{keyword_status()}, \code{thematic_map()} and
+\code{thematic_evolution()} it must be \code{"keywords"} or \code{"keywords_plus"}.}
 }
 \value{
 What the function under its present name returns.
+
+Raises \code{scientometrics_bad_input} for an earlier \code{what} that is not one
+of its choices, and for \code{what} given beside the argument that took its
+place.
 }
 \description{
 From version 0.1.7 every function is named by its subject first:

@@ -288,7 +288,8 @@ keyword_extract <- function(data, method = c("rake", "tfidf", "textrank", "ngram
   .bb_one_string(column, "column")
   if (!column %in% names(papers)) column <- .bb_tidy_names(column)
   .bb_needs(papers, column)
-  .bb_whole(n, "n")
+  # Every n-gram of a paper is `Inf`: no limit.
+  .bb_whole(n, "n", most = Inf)
   .bb_whole(ngrams, "ngrams")
   .bb_whole(min_papers, "min_papers")
   .bb_whole(window, "window", least = 2)

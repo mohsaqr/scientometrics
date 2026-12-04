@@ -505,7 +505,7 @@ network_coupling <- function(data, analysis = c("documents", "authors", "sources
                     sub("s$", "", field)))
   }
   # The communities, from one seed or several; the partition of highest modularity is kept.
-  seeds <- if (cluster %in% .ff_random) seed + seq_len(runs) - 1 else seed
+  seeds <- .tm_seeds(seed, if (cluster %in% .ff_random) runs else 1L)
   partitions <- lapply(seeds, \(one) igraph::membership(.ff_seeded(one, .ff_communities(graph, cluster, resolution))))
   modularity <- vapply(partitions, \(groups) igraph::modularity(graph, groups), numeric(1))
   best <- which.max(modularity)

@@ -54,15 +54,22 @@ Each step is a verb of the package, run as that verb runs by default,
 and can be switched off:
 \itemize{
 \item \code{duplicates}: \code{\link[=data_deduplicate]{data_deduplicate()}}, in three passes. A record is
-removed when it has the id the source gave to another record
-(\code{source_id}: the EID of Scopus), which is that record exported twice;
-then when it has the DOI of another whose title is not different; then
+removed when it has the id the source gave to another record of the
+same database (\code{source_id}: the EID of Scopus), which is that record
+exported twice; the same id in two databases is two records. Then when it has the DOI of another whose title is not different; then
 when it has the title, the year, the first author and the first 50
 words of the abstract of another. Of each group the record with most
 fields filled is kept. A title and a year alone remove nothing: a
 paper published in parts, and every "Editorial", share them.
 \item \code{countries}: \code{\link[=country_extract]{country_extract()}}. Adds \code{country}, one entry per
-author, and \code{corresponding_country}.
+author, and \code{corresponding_country}, read from the addresses. The
+countries a database states author by author are kept: a record of
+the OpenAlex API names the countries of each author and flags the
+corresponding author, and the addresses are read only for its papers
+without a country.
+\code{country_source} and \code{corresponding_country_inferred} say, paper by
+paper, where each comes from. To read every paper's addresses instead,
+run \code{country_extract(replace = TRUE)} yourself.
 \item \code{authors}: \code{\link[=author_clean]{author_clean()}}. Names that differ only by capitals,
 spacing or accents are one name.
 \item \code{keywords}: \code{\link[=keyword_clean]{keyword_clean()}}. Keywords that differ only by capitals

@@ -25,7 +25,8 @@
                     unit = "papers with a reference rewritten", says = "references unified in %s")
 )
 
-# The repeated records, in three passes, each only where the data has what it needs: the id of the source;
+# The repeated records, in three passes, each only where the data has what it needs: the id of the source,
+# which data_deduplicate() reads within the database of the record, never across two databases;
 # then the same DOI with a title that is not different; then the same title, year, first author and first
 # 50 words of the abstract. A pass says how many records it removed.
 .cl_duplicates <- function(papers) {
@@ -59,15 +60,22 @@
 #' and can be switched off:
 #'
 #' * `duplicates`: [data_deduplicate()], in three passes. A record is
-#'   removed when it has the id the source gave to another record
-#'   (`source_id`: the EID of Scopus), which is that record exported twice;
-#'   then when it has the DOI of another whose title is not different; then
+#'   removed when it has the id the source gave to another record of the
+#'   same database (`source_id`: the EID of Scopus), which is that record
+#'   exported twice; the same id in two databases is two records. Then when it has the DOI of another whose title is not different; then
 #'   when it has the title, the year, the first author and the first 50
 #'   words of the abstract of another. Of each group the record with most
 #'   fields filled is kept. A title and a year alone remove nothing: a
 #'   paper published in parts, and every "Editorial", share them.
 #' * `countries`: [country_extract()]. Adds `country`, one entry per
-#'   author, and `corresponding_country`.
+#'   author, and `corresponding_country`, read from the addresses. The
+#'   countries a database states author by author are kept: a record of
+#'   the OpenAlex API names the countries of each author and flags the
+#'   corresponding author, and the addresses are read only for its papers
+#'   without a country.
+#'   `country_source` and `corresponding_country_inferred` say, paper by
+#'   paper, where each comes from. To read every paper's addresses instead,
+#'   run `country_extract(replace = TRUE)` yourself.
 #' * `authors`: [author_clean()]. Names that differ only by capitals,
 #'   spacing or accents are one name.
 #' * `keywords`: [keyword_clean()]. Keywords that differ only by capitals

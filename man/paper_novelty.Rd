@@ -12,6 +12,7 @@ paper_novelty(
   sep = ";",
   span = NULL,
   pairs = c("sources", "references"),
+  cited = NULL,
   n = 20,
   plot = FALSE
 )
@@ -45,6 +46,12 @@ on those papers alone. Default \code{NULL}: every paper.}
 \item{pairs}{What a pair is: \code{"sources"} (default), each pair of distinct
 sources of a paper once, or \code{"references"}, each pair of references, as
 Lee et al. (2015). See Details.}
+
+\item{cited}{The references of the papers, for papers read without them:
+the table of \code{\link[=reference_read]{reference_read()}} (or \code{\link[=reference_extract]{reference_extract()}}) read with
+\code{id}, matched to \code{data} by \code{id} (see \code{\link[=reference_read]{reference_read()}}). The
+references of a paper without a year are not in the table. Default
+\code{NULL}: the references are in \code{data}.}
 
 \item{n}{How many rows of each table are shown when the result is printed or
 shown in a document: a whole number of 1 or more, or \code{Inf} or \code{"all"} for

@@ -132,7 +132,9 @@
   c(shared = shared,
     stability = shared / (length(now) + length(before) - shared),
     # Evans et al. (2016, eq. 2): one minus the cosine of presence; the cosine of two sets is shared / sqrt(a b).
-    rapid_discovery = 1 - shared / sqrt(length(now) * length(before)),
+    # The two sizes are multiplied as doubles: as integers the product passes the integer range from 46,341
+    # keywords in each year, and the indicator was NA.
+    rapid_discovery = 1 - shared / sqrt(as.numeric(length(now)) * as.numeric(length(before))),
     core_stability = sum(now[both] * before[both]) / sqrt(sum(now^2) * sum(before^2)),
     divergence = (part(p) + part(q)) / 2,
     top_turnover = turnover)

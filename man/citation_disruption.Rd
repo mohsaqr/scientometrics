@@ -17,6 +17,7 @@ citation_disruption(
   cores = 1,
   min_references = 1,
   shared_variant = c("threshold", "crossdi"),
+  cited = NULL,
   n = 20,
   plot = FALSE
 )
@@ -70,6 +71,12 @@ to be given a disruption: one whole number, 1 or more. Default 1.}
 \item{shared_variant}{Which DIl \code{disruption_shared} is: \code{"threshold"}
 (default), the threshold applied to every term, or \code{"crossdi"}, the
 CrossDI formula. See Details.}
+
+\item{cited}{The references of the papers, for papers read without them:
+the table of \code{\link[=reference_read]{reference_read()}} (or \code{\link[=reference_extract]{reference_extract()}}) read with
+\code{id}, matched to \code{data} by \code{id} (see \code{\link[=reference_read]{reference_read()}}). The
+references of a paper without a year are not in the table. Default
+\code{NULL}: the references are in \code{data}.}
 
 \item{n}{How many rows of each table are shown when the result is printed or
 shown in a document: a whole number of 1 or more, or \code{Inf} or \code{"all"} for

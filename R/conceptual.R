@@ -112,6 +112,50 @@
   as.integer(min(length(heights) - which.max(diff(heights)) + 1L, k_max))
 }
 
+# The most cells of a dense table the analysis takes on: 2e8 (1.6 GB a table of doubles, and the analysis
+# holds a few of them at once), or the option `scientometrics.dense_cells`.
+.cs_cells_max <- function() {
+  most <- getOption("scientometrics.dense_cells", 2e8)
+  if (!(is.numeric(most) && length(most) == 1L && !is.na(most) && most >= 1)) {
+    .bad_input("the option `scientometrics.dense_cells` must be one number, 1 or more")
+  }
+  most
+}
+
+# Refuses a table of `papers` by `terms` that the dense analysis cannot take on, before anything of that size
+# is made. The largest table of the analysis is the papers by the terms, or the square the decomposition is
+# taken on: the terms by the terms (MCA, MDS), or the smaller side by itself (CA).
+.cs_fits <- function(papers, terms, method, most = .cs_cells_max()) {
+  side <- if (method == "CA") min(papers, terms) else terms
+  cells <- max(as.numeric(papers) * terms, as.numeric(side) ^ 2)
+  if (cells > most) {
+    stop(errorCondition(
+      sprintf(paste0("%s papers and %s terms are kept: the analysis needs a table of %s cells, more than the %s it takes on; ",
+                     "raise `min_degree` to keep fewer terms (or set options(scientometrics.dense_cells = ) when the memory is there)"),
+              format(papers, big.mark = ","), format(terms, big.mark = ","), format(cells, big.mark = ",", scientific = FALSE),
+              format(most, big.mark = ",", scientific = FALSE)),
+      class = c("scientometrics_too_large", "scientometrics_bad_input"), papers = papers, terms = terms, cells = cells,
+      call = NULL))
+  }
+  invisible(cells)
+}
+
+# The table of papers by terms, only the papers `kept_rows` and the terms `kept_terms` (codes of terms), from
+# the appearances kept: `row` the paper and `code` the term of each. Appearances add up in their cell; with
+# `binary`, a term counts once in a paper. The cells are counted on the long form and written by row and
+# column, so that no index is the product of the two sides.
+.cs_table <- function(row, code, kept_rows, kept_terms, binary) {
+  at_row <- match(row, kept_rows)
+  at_column <- match(code, kept_terms)
+  cell <- (at_column - 1) * length(kept_rows) + at_row
+  filled <- unique(cell)
+  times <- if (binary) rep(1, length(filled)) else tabulate(match(cell, filled), nbins = length(filled))
+  first <- match(filled, cell)
+  counts <- matrix(0, length(kept_rows), length(kept_terms))
+  counts[cbind(at_row[first], at_column[first])] <- times
+  counts
+}
+
 #' Map the terms of a field on a plane and cluster them: its conceptual structure
 #'
 #' @description
@@ -198,6 +242,14 @@
 #' (as [keyword_descriptives()] counts them; data all in capitals is read as it is).
 #' Clean the keywords first ([keyword_clean()]).
 #'
+#' **Size.** The terms and papers kept are settled first, counting on the
+#' list of appearances, and only their table is made: memory follows the
+#' terms kept by `min_degree`, not the vocabulary. The analysis is dense. A
+#' table of more than 200 million cells (the papers kept times the terms
+#' kept, or the terms times the terms when that is more) is refused before
+#' it is made, with the numbers: raise `min_degree`. Where the memory is
+#' there, `options(scientometrics.dense_cells = )` sets another limit.
+#'
 #' @inheritParams keyword_descriptives
 #' @param field The terms: `"keywords"` (default, `DE`), `"keywords_plus"`
 #'   (`ID`), `"titles"` (`TI`) or `"abstracts"` (`AB`).
@@ -258,8 +310,11 @@
 #'   Raises `scientometrics_bad_input` for a bad `data` or argument, a
 #'   missing column, `ngrams`, `stemming` or `stop_words` given for
 #'   keywords, more clusters than terms, and fewer than three terms or three
-#'   papers left; `scientometrics_missing_package` for `stemming = TRUE`
-#'   without SnowballC. A `method` or `field` that is not one of the names is
+#'   papers left; `scientometrics_too_large` (also a
+#'   `scientometrics_bad_input`) when the table of the papers and terms kept
+#'   is larger than the analysis takes on (see Size);
+#'   `scientometrics_missing_package` for `stemming = TRUE` without
+#'   SnowballC. A `method` or `field` that is not one of the names is
 #'   refused by [match.arg()].
 #'
 #' @references
@@ -348,36 +403,34 @@ theme_structure <- function(data, field = c("keywords", "keywords_plus", "titles
   .bb_needs(data, column)
   coordinates <- coordinates %||% if (method == "CA") "standard" else "principal"
 
-  # The table of papers by terms, the terms in order of their appearances (then by name).
+  # The terms in order of their appearances (then by name), counted on the long form, one element per
+  # appearance: which terms and which papers are kept is settled before any table of papers by terms is made.
   found <- .cs_terms(data, field, column, sep, ngrams, stemming, stop_words, remove, caller)
   names_all <- unique(found$term)
   appearances <- tabulate(match(found$term, names_all), nbins = length(names_all))
   names_all <- names_all[order(-appearances, names_all, method = "radix")]
   code <- match(found$term, names_all)
-  once <- !duplicated(paste(found$row, code, sep = "\r"))
-  counts <- matrix(0, nrow(data), length(names_all))
-  # Appearances add up in their cell; with `once`, a term counts once in a paper.
-  cell <- (code - 1L) * nrow(data) + found$row
+  # The cell of an appearance, as a double: papers times terms can be more than an integer holds.
+  cell <- (code - 1) * nrow(data) + found$row
+  once <- !duplicated(cell)
   binary_table <- method == "MCA" || binary
-  counts[] <- tabulate(if (binary_table) cell[once] else cell, nbins = length(counts))
   papers_of <- tabulate(code[once], nbins = length(names_all))
   occurrences_of <- tabulate(code, nbins = length(names_all))
-  degree <- colSums(counts)
+  # What the column of a term adds to: with `once`, a term counts once in a paper.
+  degree <- if (binary_table) papers_of else occurrences_of
   kept_terms <- which(degree >= min_degree)
-  counts <- counts[, kept_terms, drop = FALSE]
-  kept_rows <- which(rowSums(counts) > 0)
-  counts <- counts[kept_rows, , drop = FALSE]
+  in_table <- code %in% kept_terms
+  kept_rows <- sort(unique(found$row[in_table]))
   terms <- names_all[kept_terms]
   if (method == "MCA" && length(kept_rows) > 0L) {
-    everywhere <- colSums(counts) == length(kept_rows)
+    everywhere <- papers_of[kept_terms] == length(kept_rows)
     if (any(everywhere)) {
       message(sprintf("%s: %d terms are in every paper kept and separate none (%s); left out", caller, sum(everywhere),
                       paste(utils::head(terms[everywhere], 5L), collapse = " | ")))
-      counts <- counts[, !everywhere, drop = FALSE]
       kept_terms <- kept_terms[!everywhere]
       terms <- terms[!everywhere]
-      kept_rows <- kept_rows[rowSums(counts) > 0]
-      counts <- counts[rowSums(counts) > 0, , drop = FALSE]
+      in_table <- code %in% kept_terms
+      kept_rows <- sort(unique(found$row[in_table]))
     }
   }
   label <- switch(field, keywords = "author keywords", keywords_plus = "keywords plus", titles = "terms of titles",
@@ -391,6 +444,10 @@ theme_structure <- function(data, field = c("keywords", "keywords_plus", "titles
     .bad_input(sprintf("%d terms and %d papers are left: a map needs three of each; lower `min_degree`",
                        length(terms), length(kept_rows)))
   }
+
+  .cs_fits(length(kept_rows), length(terms), method)
+  # The table of the papers and terms kept, and no other: appearances add up in their cell.
+  counts <- .cs_table(found$row[in_table], code[in_table], kept_rows, kept_terms, binary_table)
 
   # The plane.
   if (method == "MDS") {

@@ -83,17 +83,31 @@
   if (is.null(groups)) rep(1L, igraph::vcount(graph)) else as.integer(igraph::membership(groups))
 }
 
+# The seeds of `runs` runs: seed, seed + 1, ... The offsets start at zero and are added as doubles, so the largest
+# integer is a seed like any other (`seed + 1L - 1L` overflowed there); a last seed past the integers is refused
+# by class, where set.seed() would stop with an error of its own.
+.tm_seeds <- function(seed, runs) {
+  seeds <- as.numeric(seed) + (seq_len(runs) - 1)
+  if (max(seeds) > .Machine$integer.max) {
+    .bad_input(sprintf("`seed` + `runs` - 1 must be at most %s: the last of %s seeds from %s would be %s",
+                       format(.Machine$integer.max, big.mark = ","), format(runs, big.mark = ","),
+                       format(seed, big.mark = ",", scientific = FALSE),
+                       format(max(seeds), big.mark = ",", scientific = FALSE)))
+  }
+  as.integer(seeds)
+}
+
 # The clusters of `graph` from `runs` seeds (seed, seed + 1, ...). For louvain and
 # leiden the partition of highest modularity is kept (the first of equals), as
 # bibliometrix keeps it; for the others the partition of `seed`. The random state
 # of the session is restored on exit.
 .tm_cluster <- function(graph, cluster, resolution, runs, seed) {
+  seeds <- .tm_seeds(seed, if (cluster %in% .tm_fixed) 1L else runs)
   had_seed <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
   old_seed <- if (had_seed) get(".Random.seed", envir = globalenv(), inherits = FALSE)
   on.exit(if (had_seed) assign(".Random.seed", old_seed, envir = globalenv())
           else if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) rm(".Random.seed", envir = globalenv()),
           add = TRUE, after = FALSE)
-  seeds <- as.integer(seed) + seq_len(if (cluster %in% .tm_fixed) 1L else runs) - 1L
   partitions <- lapply(seeds, \(one) .tm_partition(graph, cluster, resolution, one))
   modularity <- vapply(partitions, \(groups) igraph::modularity(graph, groups), numeric(1))
   kept <- if (cluster %in% c("louvain", "leiden")) which.max(modularity) else 1L
@@ -289,7 +303,8 @@
     .bad_input("`resolution` must be NULL or one positive number")
   }
   .bb_whole(runs, "runs")
-  if (!(number(seed) && isTRUE(all.equal(seed, round(seed))))) .bad_input("`seed` must be one whole number")
+  # A seed is an integer of set.seed(): any whole number an integer holds, negative ones too.
+  .bb_whole(seed, "seed", least = -.Machine$integer.max)
   if (!(number(label_weight) && label_weight >= 0 && label_weight <= 1)) {
     .bad_input("`label_weight` must be one number from 0 to 1")
   }
@@ -429,8 +444,10 @@
 #'   number. Default `NULL`: bibliometrix's, 1 for louvain and 0.75 for
 #'   leiden.
 #' @param runs How many seeds the clusters are found from. Default 10.
-#' @param seed The first seed, one whole number. Default 1234, as
-#'   bibliometrix.
+#' @param seed The first seed, one whole number that an integer holds (up
+#'   to 2,147,483,647); the last seed, `seed + runs - 1`, must be one too, or
+#'   the call stops with an error of class `scientometrics_bad_input`.
+#'   Default 1234, as bibliometrix.
 #' @param label_weight The weight of the share of papers against the
 #'   PageRank in a word's score, from 0 to 1. Default 0.5, bibliometrix's
 #'   `alpha`.

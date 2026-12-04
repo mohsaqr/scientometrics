@@ -19,7 +19,8 @@ citation_historiograph(
   cited_span = NULL,
   fetch = FALSE,
   key = NULL,
-  plot = FALSE
+  plot = FALSE,
+  cited = NULL
 )
 }
 \arguments{
@@ -89,6 +90,12 @@ key stored by \code{\link[=key_set]{key_set()}} when there is one.}
 
 \item{plot}{Whether to draw the result as well: \code{FALSE} (the default), or
 \code{TRUE} for its figure. The result is returned either way.}
+
+\item{cited}{The references of the papers, for papers read without them:
+the table of \code{\link[=reference_read]{reference_read()}} (or \code{\link[=reference_extract]{reference_extract()}}) read with
+\code{id}, matched to \code{data} by \code{id} (see \code{\link[=reference_read]{reference_read()}}). The
+references of a paper without a year are not in the table. Default
+\code{NULL}: the references are in \code{data}.}
 }
 \value{
 A \code{scientometrics_result} with three tables; the first two are

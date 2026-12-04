@@ -215,6 +215,27 @@
 #' many were inferred. The first address is usually, but not always, the
 #' corresponding author's: in one Scopus corpus of 5,602 papers that state
 #' both, they agreed in 97 percent of them.
+#' `corresponding_country_inferred` says for each paper which of the two it
+#' is.
+#'
+#' Countries a database states author by author are evidence that a list
+#' of addresses cannot better, and are kept. A record of the OpenAlex API
+#' (JSON) names the countries of each author and flags the corresponding
+#' author ([data_read()] marks it `"authors"` in `country_source`): its
+#' `country` and `corresponding_country` stay as read, and the addresses
+#' are read only for a paper that has no country. One entry is filled
+#' inside such a list: that of an author without a country, where the data
+#' states which author is at which address and lists as many authors. A
+#' corresponding country that was itself inferred (OpenAlex flags no
+#' corresponding author in some records, and [data_read()] then takes the
+#' first author with a country) gives way to a correspondence address that
+#' states one. Other countries the data holds (Dimensions and the OpenAlex
+#' CSV list them by organisation, not by author) are replaced by what the
+#' addresses give and stay where the addresses give nothing.
+#' `country_source` says for each paper where its countries come from.
+#' Countries read from the addresses by an earlier call are read again, so
+#' calling the function twice gives what calling it once gives.
+#' `replace = TRUE` reads the addresses of every paper instead.
 #'
 #' @param data A bibliography with `addresses` (`C1`), as [data_read()]
 #'   returns it, or a bibliometrix data frame.
@@ -228,13 +249,25 @@
 #' @param sep The separator of the addresses of a paper, one string. Default
 #'   `";"`.
 #'
+#' @param replace `FALSE` (default) or `TRUE`. `FALSE` keeps the countries
+#'   a database states author by author, and any other country where the
+#'   addresses give none. `TRUE` reads the addresses of every paper and
+#'   replaces what the data held.
+#'
 #' @return The bibliography, tidy (a base `data.frame`, one row per paper),
-#'   with `country` and `corresponding_country` added, or replaced when
-#'   present; with `corresponding = FALSE`, `country` alone. A paper with no
-#'   country found has `NA`. Messages say what `country` holds, count what
-#'   was read, and show up to three addresses whose ending is not a country.
+#'   with four columns added, or written again when present: `country`;
+#'   `country_source` (`"authors"` for countries a database states author
+#'   by author, `"addresses"` for countries read here, `"stated"` for other
+#'   countries the data held, `NA` for a paper without a country);
+#'   `corresponding_country`; and `corresponding_country_inferred` (`FALSE`
+#'   for a country stated for the corresponding author, `TRUE` for one
+#'   inferred, `NA` for a paper without one). With `corresponding = FALSE`
+#'   the last two are left as they are. A paper with no country found has
+#'   `NA`. Messages say what `country` holds, count what was read and what
+#'   was kept, and show up to three addresses whose ending is not a country.
 #'   Raises `scientometrics_bad_input` for a bad `data`, `corresponding`,
-#'   `infer`, `known` or `sep`, and when there is no `addresses` column.
+#'   `infer`, `known`, `sep` or `replace`, and when there is no `addresses`
+#'   column.
 #'
 #' @references
 #' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
@@ -254,61 +287,101 @@
 #' address <- data.frame(addresses = "Station, Ross Island, Antarctica")
 #' station <- data_tidy(address)
 #' country_extract(station, known = "Antarctica")
+#' # Countries stated author by author are kept; `replace = TRUE` reads the addresses instead.
+#' stated <- data_tidy(data.frame(addresses = "Aalto University, Espoo, Finland",
+#'                                country = "Finland; Sweden", country_source = "authors"))
+#' country_extract(stated)
+#' country_extract(stated, replace = TRUE)
 #' @seealso [data_read()]; [keyword_descriptives()] and [country_collaboration()], which count
 #'   the countries; [data_clean()], which runs this step.
 #' @export
-country_extract <- function(data, corresponding = TRUE, infer = TRUE, known = NULL, sep = ";") {
+country_extract <- function(data, corresponding = TRUE, infer = TRUE, known = NULL, sep = ";", replace = FALSE) {
   papers <- data_tidy(data)
   .bb_needs(papers, "addresses")
   .bb_one_string(sep, "sep")
   if (!isTRUE(corresponding) && !isFALSE(corresponding)) .bad_input("`corresponding` must be TRUE or FALSE")
   if (!isTRUE(infer) && !isFALSE(infer)) .bad_input("`infer` must be TRUE or FALSE")
+  if (!isTRUE(replace) && !isFALSE(replace)) .bad_input("`replace` must be TRUE or FALSE")
   if (!(is.null(known) || (is.character(known) && !anyNA(known)))) .bad_input("`known` must be names of countries")
   accepted <- toupper(c(.sc_countries, known))
   is_country <- \(name) !is.na(name) & toupper(name) %in% accepted
-  # The countries the data already has (those an OpenAlex export states) stay where no address gives one.
-  stated_before <- if ("country" %in% names(papers)) as.character(papers$country) else rep(NA_character_, nrow(papers))
+  held <- \(column) if (column %in% names(papers)) as.character(papers[[column]]) else rep(NA_character_, nrow(papers))
+  # What the data holds before, and where it is from (`country_source`). "authors": a database states the
+  # countries author by author (the JSON of OpenAlex), which no list of addresses can better: kept. "addresses":
+  # read here in an earlier call: read again. Anything else (a list of countries by organisation, as Dimensions
+  # and the CSV of OpenAlex give, or a column of the user's) names no author: it stays where no address gives a
+  # country, as it always did.
+  before <- held("country")
+  before[!is.na(before) & !grepl("[[:alpha:]]", before)] <- NA_character_
+  from_addresses_before <- held("country_source") %in% "addresses"
+  by_authors_before <- !is.na(before) & held("country_source") %in% "authors"
   pieces <- strsplit(as.character(papers$addresses), sep, fixed = TRUE)
   paper <- rep.int(seq_along(pieces), lengths(pieces))
   address <- trimws(unlist(pieces, use.names = FALSE))
   ending <- .sc_last_part(address)
   read <- is_country(ending)
-  if (all(c("authors_with_addresses", "authors_short") %in% names(papers))) {
+  by_author <- all(c("authors_with_addresses", "authors_short") %in% names(papers))
+  if (by_author) {
     # One entry per author, where the data states which author is at which address.
-    by_author <- .sc_author_countries(papers, is_country, sep)
-    papers$country <- by_author$countries
+    placed <- .sc_author_countries(papers, is_country, sep)
+    found <- placed$countries
     message(sprintf(paste0("country_extract: `country` has one entry per author, in the order of the authors: ",
                            "the country of %s of %s authorships, in %s of %s papers"),
-                    format(by_author$placed, big.mark = ","), format(by_author$authors, big.mark = ","),
-                    format(sum(!is.na(papers$country)), big.mark = ","), format(nrow(papers), big.mark = ",")))
+                    format(placed$placed, big.mark = ","), format(placed$authors, big.mark = ","),
+                    format(sum(!is.na(found)), big.mark = ","), format(nrow(papers), big.mark = ",")))
   } else {
     # The data lists the paper's addresses only: one entry per address, in their order.
     entry <- ifelse(read, ending, "")
-    papers$country <- NA_character_
+    found <- rep(NA_character_, nrow(papers))
     joined <- vapply(split(entry, paper), paste, character(1), collapse = "; ")
-    papers$country[as.integer(names(joined))] <- joined
-    papers$country[!grepl("[[:alpha:]]", papers$country)] <- NA_character_
+    found[as.integer(names(joined))] <- joined
+    found[!grepl("[[:alpha:]]", found)] <- NA_character_
     message(sprintf(paste0("country_extract: the data does not state which author is at which address: `country` ",
                            "has one entry per address, not per author; %s of %s papers have a country"),
-                    format(sum(!is.na(papers$country)), big.mark = ","), format(nrow(papers), big.mark = ",")))
+                    format(sum(!is.na(found)), big.mark = ","), format(nrow(papers), big.mark = ",")))
   }
-  papers$country <- ifelse(is.na(papers$country), stated_before, papers$country)
+  kept <- !replace & !is.na(before) & !from_addresses_before & (by_authors_before | is.na(found))
+  # An entry stated for an author is never replaced. An author the database gives no country takes the one of
+  # that author's address, which only the author-by-author reading can place; the countries of a list of
+  # addresses belong to no author.
+  stated <- if (by_author) .sc_fill_entries(before, found, kept & by_authors_before) else before
+  papers$country <- ifelse(kept, stated, found)
+  papers$country_source <- ifelse(is.na(papers$country), NA_character_,
+                                  ifelse(kept, ifelse(by_authors_before, "authors", "stated"), "addresses"))
+  if (any(kept)) {
+    message(sprintf(paste0("country_extract: the countries the data states are kept in %s of %s papers (%s of them stated ",
+                           "author by author), and the addresses are read for the others (`country_source`); ",
+                           "`replace = TRUE` reads every paper's addresses"),
+                    format(sum(kept), big.mark = ","), format(nrow(papers), big.mark = ","),
+                    format(sum(kept & by_authors_before), big.mark = ",")))
+  }
   if (corresponding) {
     # The correspondence field: a name, the address, then an email. The address is
     # the part before the email; its last piece is the country.
-    correspondence <- if ("correspondence" %in% names(papers)) as.character(papers$correspondence) else {
-      rep(NA_character_, nrow(papers))
-    }
-    stated <- .sc_last_part(trimws(sub(";?[^;]*email:.*$", "", correspondence)))
-    from_correspondence <- is_country(stated)
+    correspondence <- held("correspondence")
+    written <- .sc_last_part(trimws(sub(";?[^;]*email:.*$", "", correspondence)))
+    from_correspondence <- is_country(written)
     # The first address of each paper, all papers at once.
     first <- .sc_last_part(trimws(vapply(pieces, \(piece) if (length(piece)) piece[1L] else NA_character_, character(1))))
     from_first <- infer & !from_correspondence & is_country(first)
-    papers$corresponding_country <- ifelse(from_correspondence, stated, ifelse(from_first, first, NA_character_))
-    message(sprintf("country_extract: `corresponding_country`: from the correspondence address in %s papers%s, missing in %s",
-                    format(sum(from_correspondence), big.mark = ","),
-                    if (infer) sprintf(", inferred from the first address in %s", format(sum(from_first), big.mark = ",")) else "",
-                    format(sum(is.na(papers$corresponding_country)), big.mark = ",")))
+    # The country the data holds for the corresponding author. One with its provenance (`corresponding_country_inferred`
+    # is TRUE or FALSE: the JSON of OpenAlex flags the corresponding author) stays, unless it was itself inferred
+    # and a correspondence address now states one, or it came from the addresses in an earlier call. One of
+    # unknown provenance stays where the addresses give none.
+    held_country <- held("corresponding_country")
+    provenance <- held("corresponding_country_inferred")
+    held_inferred <- provenance %in% "TRUE"
+    again <- replace | is.na(held_country) | from_addresses_before | (held_inferred & from_correspondence) |
+      (is.na(provenance) & (from_correspondence | from_first))
+    papers$corresponding_country <- ifelse(again, ifelse(from_correspondence, written, ifelse(from_first, first, NA_character_)),
+                                           held_country)
+    papers$corresponding_country_inferred <- ifelse(is.na(papers$corresponding_country), NA,
+                                                    ifelse(again, from_first, held_inferred))
+    message(sprintf("country_extract: `corresponding_country`: from the correspondence address in %s papers%s, missing in %s%s",
+                    format(sum(again & from_correspondence), big.mark = ","),
+                    if (infer) sprintf(", inferred from the first address in %s", format(sum(again & from_first), big.mark = ",")) else "",
+                    format(sum(is.na(papers$corresponding_country)), big.mark = ","),
+                    if (any(!again)) sprintf("; kept as the data states it in %s", format(sum(!again), big.mark = ",")) else ""))
   }
   unread <- address[!read & !is.na(address) & nzchar(address)]
   if (length(unread) > 0L) {
@@ -318,6 +391,20 @@ country_extract <- function(data, corresponding = TRUE, infer = TRUE, known = NU
                     paste(substr(examples, 1L, 70L), collapse = " | ")))
   }
   papers
+}
+
+# The entries of `stated` (one per author, "; " between them) with each empty one filled by the entry at the same
+# place of `found`, in the cells `fill` marks. A cell is filled only where the two list as many entries, so that
+# the n-th entry of both is the n-th author's; elsewhere the cell stays as stated.
+.sc_fill_entries <- function(stated, found, fill, sep = ";") {
+  ours <- .oa_slots(stated, sep)
+  theirs <- .oa_slots(found, sep)
+  fill <- fill & !is.na(stated) & !is.na(found) & lengths(ours) == lengths(theirs) &
+    vapply(ours, \(entries) any(!nzchar(entries)), logical(1))
+  stated[fill] <- vapply(which(fill), \(i) {
+    paste(ifelse(nzchar(ours[[i]]), ours[[i]], theirs[[i]]), collapse = paste0(sep, " "))
+  }, character(1))
+  stated
 }
 
 # ---- repeated records, listed on request ------------------------------------------
@@ -335,10 +422,20 @@ country_extract <- function(data, corresponding = TRUE, infer = TRUE, known = NU
 #' Two DOIs are the same when they are equal after white space is trimmed
 #' and the letters are put in capitals. Two titles are the same when their
 #' letters and digits are, in capitals, with every other sign and space
-#' left out; a title counts only with a year. Each record is paired with the
-#' first record of the data that shares its key, so three records with one
-#' DOI give two pairs, the second and the third each with the first. A pair
-#' found both by DOI and by title and year is listed once, under `"doi"`.
+#' left out; a title counts only with a year. A title without a letter or a
+#' digit (`"!!!"`) is no title: it is not the same as another, and a
+#' comparison with it is `NA`.
+#'
+#' The records that share a title and a year are each paired with the
+#' first of them. The records that share a DOI are first put together by
+#' their title. Those with one title are each paired with the first of
+#' them; the first records of the different titles are each paired with the
+#' first of those (`same_title` is `FALSE`: the chapters of a book). A
+#' record without a title is paired with the one title of its DOI when
+#' there is one, and with every different title when there are several,
+#' since it can be any of them (`same_title` is `NA`). So the pairs of a DOI
+#' do not depend on which of its records comes first. A pair found both by
+#' DOI and by title and year is listed once, under `"doi"`.
 #'
 #' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
 #'   data frame, with `doi`, `title` or both.
@@ -365,31 +462,77 @@ country_extract <- function(data, corresponding = TRUE, infer = TRUE, known = NU
 data_duplicates <- function(data) {
   papers <- data_tidy(data)
   if (!any(c("doi", "title") %in% names(papers))) .bad_input("`data` needs `doi` or `title` to find repeated records")
+  pairs <- .sc_duplicate_pairs(papers)
   have <- \(column) if (column %in% names(papers)) as.character(papers[[column]]) else rep(NA_character_, nrow(papers))
-  letters_of <- \(text) toupper(gsub("[^\\p{L}\\p{N}]", "", text, perl = TRUE))
-  doi <- toupper(trimws(have("doi")))
-  doi[!nzchar(doi)] <- NA_character_
-  titled <- ifelse(is.na(have("title")) | is.na(have("year")), NA_character_, paste(letters_of(have("title")), have("year")))
-  pairs_of <- \(key, by) {
-    first <- match(key, key)
-    later <- which(!is.na(key) & first != seq_along(key))
-    data.frame(from = first[later], to = later, by = rep(by, length(later)), stringsAsFactors = FALSE)
-  }
-  pairs <- rbind(pairs_of(doi, "doi"), pairs_of(titled, "title and year"))
-  pairs <- pairs[!duplicated(paste(pairs$from, pairs$to)), ]
-  agree <- \(column, fold = identity) {
-    left <- fold(have(column)[pairs$from])
-    right <- fold(have(column)[pairs$to])
-    ifelse(is.na(left) | is.na(right), NA, left == right)
-  }
-  found <- data.frame(id = papers$id[pairs$from], other_id = papers$id[pairs$to], by = pairs$by,
+  found <- data.frame(id = papers$id[pairs$from], other_id = papers$id[pairs$to],
+                      by = ifelse(pairs$by_doi, "doi", "title and year"),
                       title = have("title")[pairs$from], other_title = have("title")[pairs$to],
-                      same_title = agree("title", letters_of), same_pages = agree("pages"),
-                      same_journal = agree("journal", letters_of), stringsAsFactors = FALSE)
+                      same_title = pairs$same_title, same_pages = pairs$same_pages,
+                      same_journal = pairs$same_journal, stringsAsFactors = FALSE)
   if ("cited_by_count" %in% names(papers)) {
     found$cited_by_count <- papers$cited_by_count[pairs$from]
     found$other_cited_by_count <- papers$cited_by_count[pairs$to]
   }
+  rownames(found) <- NULL
+  found
+}
+
+# The pairs of data_duplicates() by the rows of the records, each once, with every rule it satisfies:
+# `by_doi` and `by_title_year` can both be TRUE, so that a caller who asks for one rule only still finds
+# the pair (data_deduplicate()). `undecided` marks a record without a title against one of the several
+# different titles of its DOI: it can be any of them, or none. A key that is empty once written alike (a
+# title of signs only, a blank year, a blank DOI) is no key and agrees with nothing.
+.sc_duplicate_pairs <- function(papers) {
+  have <- \(column) if (column %in% names(papers)) as.character(papers[[column]]) else rep(NA_character_, nrow(papers))
+  written <- \(text) {
+    text[!is.na(text) & !nzchar(text)] <- NA_character_
+    text
+  }
+  letters_of <- \(text) written(toupper(gsub("[^\\p{L}\\p{N}]", "", text, perl = TRUE)))
+  doi <- written(toupper(trimws(have("doi"))))
+  title <- letters_of(have("title"))
+  year <- written(trimws(have("year")))
+  titled <- ifelse(is.na(title) | is.na(year), NA_character_, paste(title, year))
+  # Each later record of a key with the first record of that key; `rows` ascending, `key` theirs.
+  with_first <- \(rows, key) {
+    first <- rows[match(key, key)]
+    later <- first != rows
+    data.frame(from = first[later], to = rows[later])
+  }
+  between <- \(one, other) data.frame(from = pmin(one, other), to = pmax(one, other))
+  with_doi <- which(!is.na(doi))
+  known <- with_doi[!is.na(title[with_doi])]
+  unknown <- with_doi[is.na(title[with_doi])]
+  # One DOI, one title: the same paper. The first record of each title stands for it.
+  same <- with_first(known, paste(doi[known], title[known], sep = "\r"))
+  stands <- setdiff(known, same$to)
+  # One DOI, different titles: the first of each title with the first of them all.
+  different <- with_first(stands, doi[stands])
+  several <- doi[unknown] %in% doi[different$to]
+  # A record without a title: with the one title of its DOI (or the first record without one)...
+  calm <- unknown[!several]
+  anchor <- stands[match(doi[calm], doi[stands])]
+  anchor[is.na(anchor)] <- calm[match(doi[calm], doi[calm])][is.na(anchor)]
+  open <- between(anchor, calm)[anchor != calm, , drop = FALSE]
+  # ... or, where the DOI has several titles, with each of them, the question left open.
+  torn <- unknown[several]
+  crossed <- merge(data.frame(doi = doi[torn], one = torn), data.frame(doi = doi[stands], other = stands), by = "doi")
+  either <- between(crossed$one, crossed$other)
+  by_doi <- rbind(same, different, open, either)
+  by_doi <- by_doi[order(by_doi$to, by_doi$from, method = "radix"), , drop = FALSE]
+  by_title <- with_first(which(!is.na(titled)), titled[!is.na(titled)])
+  name <- \(pairs) paste(pairs$from, pairs$to)
+  pairs <- rbind(by_doi, by_title)
+  pairs <- pairs[!duplicated(name(pairs)), , drop = FALSE]
+  agree <- \(column, fold = written) {
+    left <- fold(have(column)[pairs$from])
+    right <- fold(have(column)[pairs$to])
+    ifelse(is.na(left) | is.na(right), NA, left == right)
+  }
+  found <- data.frame(from = pairs$from, to = pairs$to, by_doi = name(pairs) %in% name(by_doi),
+                      by_title_year = name(pairs) %in% name(by_title), undecided = name(pairs) %in% name(either),
+                      same_title = agree("title", letters_of), same_pages = agree("pages"),
+                      same_journal = agree("journal", letters_of), stringsAsFactors = FALSE)
   rownames(found) <- NULL
   found
 }

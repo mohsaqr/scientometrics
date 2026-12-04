@@ -1020,6 +1020,12 @@ institution_clean <- function(data, include = "conservative", decisions = NULL, 
 #' work, and of those between 0.75 and 0.9, 95 in 100.
 #'
 #' @inheritParams author_clean
+#' @param data A bibliography ([data_tidy()], [data_read()]) or a
+#'   bibliometrix data frame, one row per paper. Or the table of
+#'   [reference_read()] or [reference_extract()], for a corpus read without
+#'   its references: the table is returned with each reference in the form
+#'   of its work and the keys made again from the forms, as
+#'   [reference_extract()] of the cleaned papers gives it.
 #' @param include The kinds of evidence merged without asking: one or more of
 #'   `"doi"`, `"title"` and `"page"`, or `"all"` for every one. Default
 #'   `"conservative"`: capitals and spacing only.
@@ -1096,8 +1102,8 @@ institution_clean <- function(data, include = "conservative", decisions = NULL, 
 reference_clean <- function(data, include = "conservative", decisions = NULL, find = "all", threshold = NULL,
                              min_papers = 1, sep = ";", block_limit = 500) {
   .bb_one_string(sep, "sep")
-  papers <- data_tidy(data)
-  .bb_needs(papers, "references")
+  papers <- if (.rf_is_table(data)) data else data_tidy(data)
+  if (!.rf_is_table(data)) .bb_needs(papers, "references")
   kinds <- .cd_include(include, .rf_kinds)
   finders <- .cd_find(find, "edit")
   least <- .cd_threshold(threshold, c(edit = 0.75))[["edit"]]

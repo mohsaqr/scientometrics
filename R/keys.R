@@ -91,42 +91,176 @@
 
 .key_settings_file <- function() file.path(tools::R_user_dir("scientometrics", "config"), "providers.rds")
 
+# One .rds file, written whole or not at all: to a file of its own in the same
+# folder, then renamed over the target, so that a reader finds the earlier file
+# or the new one and never a part of one. A write that fails leaves the earlier
+# file as it was and raises `scientometrics_not_written`.
+.rds_publish <- function(object, file) {
+  dir.create(dirname(file), recursive = TRUE, showWarnings = FALSE)
+  part <- tempfile(paste0(".", basename(file), "-"), tmpdir = dirname(file), fileext = ".part")
+  on.exit(unlink(part), add = TRUE, after = FALSE)
+  not_written <- \(reason) {
+    stop(errorCondition(sprintf("%s could not be written: %s", file, reason),
+                        class = "scientometrics_not_written", call = NULL))
+  }
+  tryCatch(.rds_write(object, part), error = \(e) not_written(conditionMessage(e)))
+  if (!file.rename(part, file)) not_written("the finished file could not be put in its place")
+  invisible(file)
+}
+
+.rds_write <- function(object, file) saveRDS(object, file)
+
+# The stored settings as the file holds them, or NULL, with a warning that
+# names the file, when it cannot be read: the keys and the settings of the
+# session still work.
+.key_settings_read <- function(file) {
+  unreadable <- \(reason) {
+    warning(warningCondition(
+      sprintf("the settings file %s could not be read (%s): the servers and models stored in it are not used", file, reason),
+      class = "scientometrics_settings_unreadable", call = NULL))
+    NULL
+  }
+  stored <- tryCatch(readRDS(file), error = \(e) e, warning = \(w) w)
+  if (inherits(stored, "condition")) return(unreadable(conditionMessage(stored)))
+  named <- is.list(stored) && !is.data.frame(stored) &&
+    (length(stored) == 0L || (!is.null(names(stored)) && all(nzchar(names(stored)))))
+  if (!named) return(unreadable("it is not a list of providers"))
+  stored
+}
+
 .key_settings_stored <- function() {
   file <- .key_settings_file()
-  if (file.exists(file)) readRDS(file) else list()
+  if (!file.exists(file)) return(list())
+  .key_settings_read(file) %||% list()
 }
 
 # The settings of a provider: `url`, `model` and any further ones; those of the session first.
-.key_settings <- function(provider) {
+.key_settings <- function(provider, stored = NULL) {
   if (exists(provider, envir = .key_settings_session, inherits = FALSE)) {
     return(get(provider, envir = .key_settings_session, inherits = FALSE))
   }
-  .key_settings_stored()[[provider]] %||% list()
+  (stored %||% .key_settings_stored())[[provider]] %||% list()
+}
+
+# Takes the lock of the settings file: a folder beside it, since creating a
+# folder succeeds for one session only, whoever else tries at the same moment.
+# A lock older than `stale` seconds was left by a session that ended before
+# removing it, and is taken over.
+.key_lock <- function(lock, wait = 10, stale = 30) {
+  started <- Sys.time()
+  seconds_since <- \(time) as.numeric(difftime(Sys.time(), time, units = "secs"))
+  # Waiting has no vectorised form: one attempt follows another until the folder is this session's.
+  while (!dir.create(lock, showWarnings = FALSE)) {
+    age <- seconds_since(file.mtime(lock))
+    if (!is.na(age) && age > stale) {
+      unlink(lock, recursive = TRUE)
+    } else if (seconds_since(started) > wait) {
+      stop(errorCondition(
+        sprintf("the settings could not be stored: %s is held by another session, or its folder cannot be written", lock),
+        class = "scientometrics_settings_locked", call = NULL))
+    } else {
+      Sys.sleep(0.02)
+    }
+  }
+  invisible(lock)
+}
+
+# One change of the stored settings: read, changed and written under the lock,
+# so that two sessions storing at once both keep what they stored. A file that
+# cannot be read is kept beside the new one, with `.unreadable` after its name.
+.key_settings_change <- function(change) {
+  file <- .key_settings_file()
+  dir.create(dirname(file), recursive = TRUE, showWarnings = FALSE)
+  lock <- paste0(file, ".lock")
+  .key_lock(lock)
+  on.exit(unlink(lock, recursive = TRUE), add = TRUE, after = FALSE)
+  before <- if (file.exists(file)) .key_settings_read(file) else list()
+  if (is.null(before)) {
+    aside <- paste0(file, ".unreadable")
+    if (file.rename(file, aside)) message(sprintf("set_key: the unreadable settings file is kept as %s", aside))
+    before <- list()
+  }
+  after <- change(before)
+  if (!identical(after, before) || !file.exists(file)) .rds_publish(after, file)
+  invisible(after)
 }
 
 .key_settings_keep <- function(provider, settings, store) {
   assign(provider, settings, envir = .key_settings_session)
   if (store != "keychain") return(invisible(NULL))
-  all <- .key_settings_stored()
-  all[[provider]] <- settings
-  dir.create(dirname(.key_settings_file()), recursive = TRUE, showWarnings = FALSE)
-  saveRDS(all, .key_settings_file())
+  .key_settings_change(\(all) {
+    all[[provider]] <- settings
+    all
+  })
+  invisible(NULL)
 }
 
 .key_settings_drop <- function(provider) {
   if (exists(provider, envir = .key_settings_session, inherits = FALSE)) rm(list = provider, envir = .key_settings_session)
-  all <- .key_settings_stored()
-  if (is.null(all[[provider]])) return(FALSE)
-  all[[provider]] <- NULL
-  saveRDS(all, .key_settings_file())
-  TRUE
+  if (!file.exists(.key_settings_file())) return(FALSE)
+  had <- FALSE
+  .key_settings_change(\(all) {
+    had <<- !is.null(all[[provider]])
+    all[[provider]] <- NULL
+    all
+  })
+  had
+}
+
+# ---- which server may be sent which key ---------------------------------------------
+
+# Where each service the package knows by name is reached: the scheme, the host
+# and the port. A stored key goes to the origin of its provider and to no other.
+.key_origins_known <- list(openai = "https://api.openai.com:443", anthropic = "https://api.anthropic.com:443",
+                           gemini = "https://generativelanguage.googleapis.com:443",
+                           openrouter = "https://openrouter.ai:443", groq = "https://api.groq.com:443",
+                           mistral = "https://api.mistral.ai:443", openalex = "https://api.openalex.org:443")
+
+# An address read strictly, so that the host the package reads is the host the
+# request goes to: no user name before the host, no `?`, `#`, backslash or
+# space, and a host of letters, digits, `.` and `-` or a numeric address.
+# `origin` is scheme://host:port with the port always written; `loopback` is
+# this computer; `keyless` adds the servers named by a numeric address or a
+# .local name, which are sent no stored key.
+.key_endpoint <- function(url) {
+  shape <- paste0("^(https?)://(\\[[0-9A-Fa-f:.]+\\]|[A-Za-z0-9]|[A-Za-z0-9][A-Za-z0-9.-]*[A-Za-z0-9])",
+                  "(:([0-9]{1,5}))?(/[^?#\\\\[:space:][:cntrl:]]*)?$")
+  if (!(is.character(url) && length(url) == 1L && !is.na(url) && grepl(shape, url))) {
+    .bad_input(paste("`url` must be a web address starting with http:// or https://, such as",
+                     "\"https://openrouter.ai/api/v1\", without a user name, `?` or `#`"))
+  }
+  scheme <- sub(shape, "\\1", url)
+  host <- tolower(sub(shape, "\\2", url))
+  given_port <- sub(shape, "\\4", url)
+  port <- if (nzchar(given_port)) as.integer(given_port) else if (scheme == "https") 443L else 80L
+  loopback <- grepl("^(localhost|127(\\.[0-9]{1,3}){3}|\\[::1\\])$", host)
+  numeric <- grepl("^(\\[.*\\]|[0-9]{1,3}(\\.[0-9]{1,3}){3})$", host)
+  list(origin = sprintf("%s://%s:%d", scheme, host, port),
+       shown = sprintf("%s://%s%s", scheme, host, if (nzchar(given_port)) paste0(":", given_port) else ""),
+       scheme = scheme, host = host, loopback = loopback,
+       keyless = loopback || numeric || endsWith(host, ".local"))
 }
 
 .key_url <- function(url) {
-  if (!(is.character(url) && length(url) == 1L && !is.na(url) && grepl("^https?://", url))) {
-    .bad_input("`url` must be a web address starting with http:// or https://")
-  }
+  at <- .key_endpoint(url)
+  if (!at$keyless && at$scheme != "https") .key_refuse_plain(at)
   url
+}
+
+# A key is not sent in the clear to another computer.
+.key_refuse_plain <- function(at) {
+  stop(errorCondition(
+    sprintf("%s is not on this computer and is reached without encryption: a key is sent over https:// only", at$shown),
+    class = c("scientometrics_insecure_endpoint", "scientometrics_bad_input"), call = NULL))
+}
+
+# The origins the stored key of a provider may be sent to: that of the service
+# when the package knows it by name, and that of the server key_set() holds
+# for it. A stored address that cannot be read is no origin.
+.key_trusted <- function(provider, stored = NULL) {
+  configured <- .key_settings(provider, stored)$url
+  held <- if (!is.null(configured)) tryCatch(.key_endpoint(configured)$origin, scientometrics_bad_input = \(e) NULL)
+  unique(c(.key_origins_known[[provider]], held))
 }
 
 # The further settings given in `...`: each named, each one value.
@@ -200,12 +334,28 @@
 #' (`url`, `model` and those of `...`) are not secrets: given with
 #' `store = "keychain"` they are written to one file, `providers.rds`, in
 #' the configuration folder of the package
-#' (`tools::R_user_dir("scientometrics", "config")`).
+#' (`tools::R_user_dir("scientometrics", "config")`). The file is written
+#' whole or not at all (to a file of its own, then renamed), and one session
+#' at a time, so that two sessions storing settings both keep theirs. A file
+#' that cannot be read is said in a warning
+#' (`scientometrics_settings_unreadable`) and kept, with `.unreadable` after
+#' its name, when the settings are next stored.
 #'
-#' When a request is sent, the provider whose key goes with it is read from
-#' the address of the server, so that the key of one service is never sent
-#' to another; a server on this computer (`localhost`, `127.0.0.1`) is
-#' sent no key.
+#' A stored key is sent to one place only: the origin of its provider, which
+#' is the scheme, the host and the port together. For OpenAI
+#' (`https://api.openai.com`), Anthropic (`https://api.anthropic.com`), Gemini
+#' (`https://generativelanguage.googleapis.com`), OpenRouter
+#' (`https://openrouter.ai`), Groq (`https://api.groq.com`), Mistral
+#' (`https://api.mistral.ai`) and OpenAlex (`https://api.openalex.org`) the
+#' package knows it; for any other server it is the `url` given to
+#' `key_set()` with the key. A name is never guessed from an address: a
+#' server no key was set up for is refused
+#' (`scientometrics_untrusted_endpoint`) until `key_set()` names it or a `key`
+#' is given in the call, and so is a `provider` named for a server that is
+#' not its own. A key leaves this computer over `https://` only
+#' (`scientometrics_insecure_endpoint` otherwise). A server on this computer
+#' (`localhost`, `127.0.0.1`), or one named by a numeric address or a `.local`
+#' name, is sent no stored key and needs none.
 #'
 #' @param provider The service the key is for, one name of letters, digits,
 #'   `-` and `_` that starts with a letter, read in lower case: `"openai"`,
@@ -214,10 +364,13 @@
 #'   at a hidden prompt (in an interactive session), which keeps it out of
 #'   the script and of the history. Settings given without a key keep the
 #'   key already there.
-#' @param url The server the key is for, a web address starting with
-#'   `http://` or `https://`, such as `"https://openrouter.ai/api/v1"` or
-#'   `"http://localhost:11434/v1"`. Default `NULL`: the provider's own. A
-#'   server on this computer takes no key, and none is asked for.
+#' @param url The server the key is for, a web address such as
+#'   `"https://openrouter.ai/api/v1"` or `"http://localhost:11434/v1"`,
+#'   without a user name, `?` or `#`. It must start with `https://` unless
+#'   the server is this computer, a numeric address or a `.local` name.
+#'   Default `NULL`: the provider's own. The key of the provider is sent to
+#'   this server and to the provider's own, and to no other. A server on
+#'   this computer takes no key, and none is asked for.
 #' @param model The model to use with this provider, one string, such as
 #'   `"gpt-5-mini"`. Default `NULL`: named in each call.
 #' @param ... In `key_set()`, further settings sent with every request to
@@ -249,9 +402,15 @@
 #'   when the prompt is left empty;
 #'   `scientometrics_no_key` when `key_get()` finds no key and may not ask;
 #'   `scientometrics_missing_package` when `store = "keychain"` and keyring
-#'   is not installed. A `store` outside the two is refused by
-#'   [match.arg()], with an error of base R's class. Warns
-#'   `scientometrics_keychain` when the keychain cannot be read.
+#'   is not installed; `scientometrics_insecure_endpoint` (also a
+#'   `scientometrics_bad_input`) for a `url` on another computer that does
+#'   not start with `https://`; `scientometrics_not_written` when the file
+#'   of settings cannot be written, and `scientometrics_settings_locked`
+#'   when another session holds it for more than ten seconds. A `store`
+#'   outside the two is refused by [match.arg()], with an error of base R's
+#'   class. Warns `scientometrics_keychain` when the keychain cannot be
+#'   read, and `scientometrics_settings_unreadable` when the file of
+#'   settings cannot.
 #'
 #' @examples
 #' key_list()
@@ -277,7 +436,7 @@ key_set <- function(provider, key = NULL, url = NULL, model = NULL, ..., store =
   extras <- .key_extras(list(...))
   if (store == "keychain" && !.key_has_keychain()) .key_no_keychain()
   # A server on this computer takes no key; a key already there is kept when only the settings are given.
-  local <- !is.null(url) && is.null(.key_provider_of(url))
+  local <- !is.null(url) && .key_endpoint(url)$keyless
   given <- !is.null(key)
   if (!given && !local && is.null(.key_find(provider))) {
     if (!interactive()) .bad_input("give `key`, or run key_set() in an interactive session to be asked for it")
@@ -325,9 +484,10 @@ key_get <- function(provider, ask = interactive()) {
 #' @rdname key_list
 #' @export
 key_list <- function() {
-  providers <- unique(c(names(.key_variables_known), ls(.key_session), .key_chain_names(),
-                        ls(.key_settings_session), names(.key_settings_stored())))
+  stored <- .key_settings_stored()
   chained <- .key_chain_names()
+  providers <- unique(c(names(.key_variables_known), ls(.key_session), chained,
+                        ls(.key_settings_session), names(stored)))
   source_of <- \(provider) {
     if (any(nzchar(Sys.getenv(.key_variables(provider))))) return("environment")
     if (exists(provider, envir = .key_session, inherits = FALSE)) {
@@ -338,8 +498,8 @@ key_list <- function() {
   data.frame(provider = providers,
              variable = vapply(providers, \(p) .key_variables(p)[[1L]], character(1), USE.NAMES = FALSE),
              source = vapply(providers, source_of, character(1), USE.NAMES = FALSE),
-             url = vapply(providers, \(p) .key_settings(p)$url %||% NA_character_, character(1), USE.NAMES = FALSE),
-             model = vapply(providers, \(p) .key_settings(p)$model %||% NA_character_, character(1), USE.NAMES = FALSE),
+             url = vapply(providers, \(p) .key_settings(p, stored)$url %||% NA_character_, character(1), USE.NAMES = FALSE),
+             model = vapply(providers, \(p) .key_settings(p, stored)$model %||% NA_character_, character(1), USE.NAMES = FALSE),
              stringsAsFactors = FALSE)
 }
 
@@ -386,17 +546,64 @@ format.scientometrics_key <- function(x, ...) {
   as.character(unclass(key_get(provider)))
 }
 
-# Whose key a server is sent: the provider is read from the address, so that
-# the key of one service is never sent to another. A server on this computer
-# has no provider and is sent no key.
+# Whose stored key a server may be sent: the provider whose origin (scheme,
+# host and port) the address has, a service known by name first, then a
+# provider key_set() holds that server for. A server on this computer, or
+# named by a numeric address or a .local name, has no provider and is sent no
+# stored key; nor has an address no provider was set up for: a name is never
+# guessed from a host.
 .key_provider_of <- function(url) {
-  host <- tolower(sub("^https?://([^/:]+).*$", "\\1", url))
-  if (grepl("^(localhost|127\\.0\\.0\\.1|\\[::1\\]|.*\\.local)$", host) || grepl("^https?://\\[", url)) return(NULL)
-  if (grepl("(^|\\.)openai\\.com$", host)) return("openai")
-  if (grepl("(^|\\.)anthropic\\.com$", host)) return("anthropic")
-  if (grepl("(^|\\.)googleapis\\.com$", host)) return("gemini")
-  # Any other service: the name before the last part of the address (api.groq.com is "groq").
-  labels <- strsplit(host, ".", fixed = TRUE)[[1L]]
-  name <- if (length(labels) >= 2L) labels[[length(labels) - 1L]] else labels[[1L]]
-  if (grepl("^[a-z][a-z0-9-]*$", name)) name else NULL
+  at <- .key_endpoint(url)
+  if (at$keyless) return(NULL)
+  known <- names(.key_origins_known)[vapply(.key_origins_known, identical, logical(1), at$origin)]
+  if (length(known) > 0L) return(known[[1L]])
+  stored <- .key_settings_stored()
+  configured <- sort(unique(c(ls(.key_settings_session), names(stored))))
+  holders <- configured[vapply(configured, \(p) at$origin %in% .key_trusted(p, stored), logical(1))]
+  if (length(holders) > 1L) {
+    .bad_input(sprintf("%s is the server of several providers (%s): name one with `provider`", at$shown,
+                       paste(holders, collapse = ", ")))
+  }
+  if (length(holders) == 1L) holders else NULL
+}
+
+.key_untrusted <- function(message) {
+  stop(errorCondition(message, class = c("scientometrics_untrusted_endpoint", "scientometrics_no_key"), call = NULL))
+}
+
+# The key a request to `url` is sent with, and whose it is. This is the one
+# place that decides which server receives which key:
+# * a key given in the call goes to the address given with it, over https://
+#   unless the server is this computer;
+# * a server on this computer, or named by a numeric address or a .local name,
+#   is sent no stored key;
+# * a stored key goes only to the origin of its provider (.key_trusted()),
+#   over https://. A `provider` named for another address is refused, and so
+#   is an address no provider was set up for.
+.key_route <- function(url, provider = NULL, key = NULL) {
+  at <- .key_endpoint(url)
+  if (!is.null(key)) {
+    if (!at$loopback && at$scheme != "https") .key_refuse_plain(at)
+    return(list(key = .key_value(key), provider = NULL, local = at$keyless))
+  }
+  if (at$keyless) return(list(key = "", provider = NULL, local = TRUE))
+  if (at$scheme != "https") .key_refuse_plain(at)
+  if (!is.null(provider)) {
+    provider <- .key_provider(provider)
+    trusted <- .key_trusted(provider)
+    if (!at$origin %in% trusted) {
+      .key_untrusted(sprintf(
+        "the key of %s is not sent to %s: %s. Give `key`, or store the server with key_set(\"%s\", url = <its address>)",
+        provider, at$shown,
+        if (length(trusted) > 0L) sprintf("it is for %s", paste(sub(":443$", "", trusted), collapse = " and "))
+        else "no server is stored for that provider",
+        provider))
+    }
+  }
+  owner <- provider %||% .key_provider_of(url)
+  if (is.null(owner)) {
+    .key_untrusted(sprintf(paste("no key is set up for %s: give `key`, or store the server with its key once,",
+                                 "key_set(\"a-name\", url = <the address of the server>)"), at$shown))
+  }
+  list(key = .key_for(owner), provider = owner, local = FALSE)
 }

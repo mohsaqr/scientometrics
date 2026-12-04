@@ -243,14 +243,65 @@
   }), names(empty))
 }
 
+# One file of the cache, or the condition that kept it from being read: a
+# file cut short, one that is not R data, or one that does not hold the tables
+# of .in_no_tables().
+.in_cache_shard <- function(file) {
+  part <- tryCatch(readRDS(file), error = \(e) e, warning = \(w) w)
+  if (inherits(part, "condition")) return(simpleError(conditionMessage(part)))
+  empty <- .in_no_tables()
+  tables <- setdiff(names(empty), "asked")
+  whole <- is.list(part) && all(names(empty) %in% names(part)) && is.character(part$asked) &&
+    all(vapply(tables, \(n) is.data.frame(part[[n]]) && all(names(empty[[n]]) %in% names(part[[n]])), logical(1)))
+  if (whole) part else simpleError("it does not hold the tables of OpenAlex's answers")
+}
+
+# The answers the cache holds, file by file in the order of their names. A
+# file that cannot be read is passed over with a warning that names it, and
+# its papers are asked for again; the other files are read. Two runs at the
+# same time may both have asked about a paper: its rows are read from the
+# first file that has it, so that no institution is counted twice.
+.in_cache_read <- function(cache) {
+  if (is.null(cache) || !dir.exists(cache)) return(list())
+  files <- sort(list.files(cache, pattern = "^round-.*\\.rds$", full.names = TRUE))
+  shards <- lapply(files, .in_cache_shard)
+  bad <- vapply(shards, inherits, logical(1), what = "error")
+  if (any(bad)) {
+    warning(warningCondition(
+      sprintf("%d file(s) of the OpenAlex cache could not be read and are passed over; their papers are asked for again: %s",
+              sum(bad), paste(sprintf("%s (%s)", files[bad], vapply(shards[bad], conditionMessage, character(1))),
+                              collapse = "; ")),
+      class = "scientometrics_cache_unreadable", files = files[bad], call = NULL))
+  }
+  Reduce(\(read, part) {
+    seen <- unlist(lapply(read, `[[`, "asked"), use.names = FALSE)
+    fresh <- \(table) table[!table$doi %in% seen, , drop = FALSE]
+    c(read, list(list(asked = setdiff(part$asked, seen), direct = fresh(part$direct), loose = fresh(part$loose),
+                      linked = fresh(part$linked), known = part$known)))
+  }, shards[!bad], list())
+}
+
+# One round of answers, kept as a file of its own: the name carries the time,
+# the round, the process and a random part, so that two runs never choose the
+# same one, and the file appears whole or not at all (.rds_publish()). A round
+# that cannot be kept is said and asked for again next time; the run goes on
+# with the answers it has.
+.in_cache_write <- function(part, cache, stamp, round) {
+  file <- tempfile(sprintf("round-%s-%05d-%d-", stamp, round, Sys.getpid()), tmpdir = cache, fileext = ".rds")
+  tryCatch(.rds_publish(part, file), scientometrics_not_written = \(e) {
+    warning(warningCondition(
+      sprintf("OpenAlex's answers about %d paper(s) are not kept in the cache and will be asked for again: %s",
+              length(part$asked), conditionMessage(e)),
+      class = "scientometrics_cache_not_written", call = NULL))
+  })
+  invisible(file)
+}
+
 # What OpenAlex says about `dois`: from the cache, and asked for those not in
 # it. Each round of requests is saved to the cache as one file before the
 # next starts, so an interrupted run keeps what it fetched.
 .in_fetch <- function(dois, mailto, cache) {
-  saved <- if (!is.null(cache) && dir.exists(cache)) {
-    lapply(list.files(cache, pattern = "^round-.*\\.rds$", full.names = TRUE), readRDS)
-  }
-  store <- .in_bind_tables(saved)
+  store <- .in_bind_tables(.in_cache_read(cache))
   wanted <- setdiff(dois, store$asked)
   if (length(wanted) > 0L) {
     plain <- wanted[!grepl("[,|]", wanted)]
@@ -269,9 +320,7 @@
                       recursive = FALSE)
       part <- .in_tables(works)
       part$asked <- unlist(batches[round][!bad], use.names = FALSE)
-      if (!is.null(cache) && length(part$asked) > 0L) {
-        saveRDS(part, file.path(cache, sprintf("round-%s-%05d.rds", stamp, k)))
-      }
+      if (!is.null(cache) && length(part$asked) > 0L) .in_cache_write(part, cache, stamp, k)
       message(sprintf("institutions: OpenAlex asked about %d of %d papers", done[[k]], length(wanted)))
       list(part = part, failed = sum(bad), reasons = vapply(replies[bad], conditionMessage, character(1)))
     })
@@ -671,7 +720,10 @@
 #'
 #' OpenAlex's answers are kept in `cache`, so a second run, or a run that
 #' stopped, asks only for the papers not asked yet. Requests run ten at a
-#' time, at most ten a second (OpenAlex's limit), 100 DOIs each.
+#' time, at most ten a second (OpenAlex's limit), 100 DOIs each. Each round
+#' of answers is one file of the cache, written whole or not at all under a
+#' name no other run chooses, so that runs at the same time lose nothing; a
+#' paper two runs both asked about is read once.
 #'
 #' `level = "all"` merges nothing: it returns `data` unchanged and writes
 #' every merge to the `decisions` sheet, for a person or a model to check
@@ -740,7 +792,11 @@
 #' `replace` errors of [keyword_clean()]; `scientometrics_missing_package` when
 #' `openalex = TRUE` without httr2, or for `.xlsx` without readxl / writexl.
 #' Failed OpenAlex requests warn `scientometrics_openalex_failed`; those papers
-#' fall back to their addresses and are asked again on the next run.
+#' fall back to their addresses and are asked again on the next run. A file
+#' of the cache that cannot be read warns `scientometrics_cache_unreadable`,
+#' naming it: it is passed over, its papers are asked for again and the other
+#' files are read. Answers that cannot be written to the cache warn
+#' `scientometrics_cache_not_written` and are used for this run.
 #'
 #' @references
 #' Priem, J., Piwowar, H., & Orr, R. (2022). OpenAlex: A fully-open index of

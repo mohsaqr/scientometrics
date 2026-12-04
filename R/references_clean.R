@@ -440,7 +440,8 @@
 
 # The distinct spellings of a bibliography, parsed, with their number of citing papers.
 .rf_distinct <- function(papers, sep) {
-  cited <- .rf_split(papers$references, sep)
+  # From a table of references (reference_read(), reference_extract()) the pairs of paper and reference are there.
+  cited <- if (.rf_is_table(papers)) unclass(papers)$references[c("paper", "reference")] else .rf_split(papers$references, sep)
   if (nrow(cited) == 0L) .bad_input("`references` holds no reference")
   spellings <- unique(cited$reference)
   parsed <- .rf_parse(spellings)
@@ -463,17 +464,25 @@
   kept <- .rf_forms(parsed, group)
   form <- unique(kept)
   cleaned <- kept[distinct$code]
+  said <- \() {
+    message(sprintf("references: %s spellings are %s works (%s merged: %s)",
+                    format(nrow(parsed), big.mark = ","), format(length(form), big.mark = ","),
+                    format(nrow(parsed) - length(form), big.mark = ","), counted))
+    if (skipped > 0L) {
+      message(sprintf("references: %d groups by one first author and year were too large to compare", skipped))
+    }
+  }
+  # A table: each row takes the form of its work, and the keys are made again from the forms.
+  if (.rf_is_table(papers)) {
+    said()
+    return(.rf_rewritten(papers, cleaned, "reference_clean"))
+  }
   once <- !duplicated(paste(distinct$cited$paper, cleaned))
   joined <- vapply(split(cleaned[once], distinct$cited$paper[once]), paste, character(1), collapse = paste0(sep, " "))
   if (!"references_original" %in% names(papers)) papers$references_original <- papers$references
   papers$references <- NA_character_
   papers$references[as.integer(names(joined))] <- joined
-  message(sprintf("references: %s spellings are %s works (%s merged: %s)",
-                  format(nrow(parsed), big.mark = ","), format(length(form), big.mark = ","),
-                  format(nrow(parsed) - length(form), big.mark = ","), counted))
-  if (skipped > 0L) {
-    message(sprintf("references: %d groups by one first author and year were too large to compare", skipped))
-  }
+  said()
   papers
 }
 
@@ -491,6 +500,11 @@
 #' papers over the papers that have references, times 100.
 #'
 #' @inheritParams reference_clean
+#' @param data A bibliography ([data_tidy()], [data_read()]) or a
+#'   bibliometrix data frame, one row per paper. Or the table of
+#'   [reference_read()] or [reference_extract()], for a corpus read without
+#'   its references: the same list, with a work cited twice in one paper
+#'   counted once.
 #' @param n How many references to return, the most cited first: a whole number
 #'   of 1 or more, or `Inf` or `"all"` for every one. Default 20 (until 0.2.2
 #'   every reference was returned).
@@ -526,10 +540,13 @@
 #' @seealso [reference_clean()] to give each work one form; [citation_ranking()].
 #' @export
 reference_list <- function(data, n = 20, sep = ";") {
-  papers <- .rf_check(data, 1, 1, sep)
+  from_table <- .rf_is_table(data)
+  if (from_table) .bb_one_string(sep, "sep")
+  papers <- if (from_table) data else .rf_check(data, 1, 1, sep)
   n <- .bb_n(n %||% Inf)
-  parsed <- .rf_distinct(papers, sep)$parsed
-  citing <- sum(!is.na(papers$references) & nzchar(papers$references))
+  distinct <- .rf_distinct(papers, sep)
+  parsed <- distinct$parsed
+  citing <- if (from_table) length(unique(distinct$cited$paper)) else sum(!is.na(papers$references) & nzchar(papers$references))
   parsed <- parsed[order(-parsed$papers, parsed$reference), ]
   table <- data.frame(rank = rank(-parsed$papers, ties.method = "min"), name = parsed$reference,
                       first_author = parsed$first_author, year = parsed$year, page = parsed$page, doi = parsed$doi,

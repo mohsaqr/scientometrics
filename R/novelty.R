@@ -187,6 +187,11 @@
 #'
 #' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
 #'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
+#' @param cited The references of the papers, for papers read without them:
+#'   the table of [reference_read()] (or [reference_extract()]) read with
+#'   `id`, matched to `data` by `id` (see [reference_read()]). The
+#'   references of a paper without a year are not in the table. Default
+#'   `NULL`: the references are in `data`.
 #' @return A `scientometrics_result` with two tables, each read with
 #'   [get_results()]:
 #'
@@ -271,13 +276,13 @@
 #'
 #' @export
 paper_novelty <- function(data, method = c("commonness"), percentile = 0.1, id = NULL, sep = ";", span = NULL,
-                          pairs = c("sources", "references")) {
+                          pairs = c("sources", "references"), cited = NULL) {
   method <- .nv_one_of(method, "commonness", "method")
   pairs <- .nv_one_of(pairs, c("sources", "references"), "pairs")
   if (!(is.numeric(percentile) && length(percentile) == 1L && !is.na(percentile) && percentile >= 0 && percentile <= 1)) {
     .bad_input("`percentile` must be one number from 0 to 1")
   }
-  data <- .bb_check(data)
+  data <- .bb_cited(.bb_check(data), cited, "paper_novelty")
   absent <- setdiff(c("CR", "PY"), names(data))
   if (length(absent) > 0L) {
     .bad_input(sprintf("`data` has no column %s", paste(sprintf("`%s`", .bb_tidy_names(absent)), collapse = " or ")))

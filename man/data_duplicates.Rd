@@ -32,10 +32,20 @@ pages are shown.
 Two DOIs are the same when they are equal after white space is trimmed
 and the letters are put in capitals. Two titles are the same when their
 letters and digits are, in capitals, with every other sign and space
-left out; a title counts only with a year. Each record is paired with the
-first record of the data that shares its key, so three records with one
-DOI give two pairs, the second and the third each with the first. A pair
-found both by DOI and by title and year is listed once, under \code{"doi"}.
+left out; a title counts only with a year. A title without a letter or a
+digit (\code{"!!!"}) is no title: it is not the same as another, and a
+comparison with it is \code{NA}.
+
+The records that share a title and a year are each paired with the
+first of them. The records that share a DOI are first put together by
+their title. Those with one title are each paired with the first of
+them; the first records of the different titles are each paired with the
+first of those (\code{same_title} is \code{FALSE}: the chapters of a book). A
+record without a title is paired with the one title of its DOI when
+there is one, and with every different title when there are several,
+since it can be any of them (\code{same_title} is \code{NA}). So the pairs of a DOI
+do not depend on which of its records comes first. A pair found both by
+DOI and by title and year is listed once, under \code{"doi"}.
 }
 \examples{
 papers <- data_tidy(data.frame(

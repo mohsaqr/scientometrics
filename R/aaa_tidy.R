@@ -32,6 +32,16 @@
   unname(columns)
 }
 
+# The way back for the names a cleaner writes beside a field: `authors_original` is `AU_ORIGINAL` and
+# `authors_id` is `AU_ID`, every other name as it is. A cleaner looks for the tag: handed the tidy name, it
+# would not see the column it wrote the last time and would write a second one.
+.bb_tagged_names <- function(columns) {
+  stem <- sub("_(original|id)$", "", columns)
+  suffixed <- stem != columns & stem %in% names(.bb_tags)
+  columns[suffixed] <- paste0(.bb_tags[stem[suffixed]], toupper(sub("^.*(_original|_id)$", "\\1", columns[suffixed])))
+  columns
+}
+
 # A cell with several values, as text: a list-column is pasted with "; ".
 .bb_flat <- function(column) {
   if (!is.list(column)) return(column)
@@ -41,11 +51,63 @@
   }, character(1))
 }
 
+# Whether two columns hold the same values: the same object, or the same text once a list-column is
+# flattened and a number is written out (`year` 2020 and `PY` "2020").
+.bb_same_values <- function(first, second) {
+  identical(first, second) || identical(as.character(.bb_flat(first)), as.character(.bb_flat(second)))
+}
+
+# One field under two names (`authors` and `AU`, `authors_original` and `AU_ORIGINAL`). The one rule for
+# every entry (the verbs, the cleaners and data_tidy()): two such columns that hold the same values are
+# one column, and the places of those that say again what an earlier column says are returned; two that
+# differ are refused, since nothing says which of them is the field. Two columns under one and the same
+# name are not looked at here (data_tidy() numbers them). `own = TRUE` is for data this package has
+# aliased itself (.bb_internal()): there the tag is the working copy a verb may have written since, so
+# where the two differ the tag is the field and the place of the tidy column is returned.
+.bb_twice <- function(data, own = FALSE) {
+  columns <- names(data)
+  tidy <- .bb_tidy_names(columns)
+  if (anyDuplicated(tidy) == 0L) return(integer())
+  first <- match(tidy, tidy)
+  again <- which(first != seq_along(tidy) & columns != columns[first])
+  same <- vapply(again, \(place) .bb_same_values(data[[first[place]]], data[[place]]), logical(1))
+  if (own) {
+    tag_later <- columns[again] != tidy[again]
+    return(ifelse(!same & tag_later, first[again], again))
+  }
+  if (!all(same)) {
+    place <- again[!same][1L]
+    one <- as.character(.bb_flat(data[[first[place]]]))
+    other <- as.character(.bb_flat(data[[place]]))
+    differ <- sum(xor(is.na(one), is.na(other)) | (!is.na(one) & !is.na(other) & one != other))
+    stop(errorCondition(
+      sprintf(paste0("`%s` and `%s` are one field under two names and differ in %s of %s papers: ",
+                     "keep the column that holds the field and remove the other"),
+              columns[first[place]], columns[place], format(differ, big.mark = ","), format(nrow(data), big.mark = ",")),
+      class = c("scientometrics_column_conflict", "scientometrics_bad_input"), call = NULL))
+  }
+  again
+}
+
 # The data as the counting code reads it. `alias = TRUE` (the verbs, which only
 # read) adds each tag beside its tidy column, sharing the same vector, so both
 # names work as `column`. `alias = FALSE` (the cleaners, which write) renames.
+# Data that holds a field under both names goes through .bb_twice() first: the
+# same values are one field (a cleaner is handed one column of it, so that it
+# does not write one and leave the other), different values are refused. The
+# tags added here are marked as this package's own and are not checked again.
 .bb_internal <- function(data, alias = TRUE) {
   if (!is.data.frame(data)) return(data)
+  if (!isTRUE(attr(data, "scientometrics_aliased"))) {
+    again <- .bb_twice(data)
+    if (!alias && length(again) > 0L) data <- data[-again]
+  }
+  if (!alias) {
+    # What a cleaner wrote beside a field the last time is under the name it looks for.
+    tagged <- .bb_tagged_names(names(data))
+    back <- tagged != names(data) & !tagged %in% names(data)
+    names(data)[back] <- tagged[back]
+  }
   tidy <- intersect(names(.bb_tags), names(data))
   tidy <- tidy[!.bb_tags[tidy] %in% names(data)]
   if (length(tidy) == 0L) return(data)
@@ -54,6 +116,7 @@
     # A paper is told apart by its id; what a table shows for it is a label made
     # here from what the record states (first author, year, journal), for display only.
     if (!"SR" %in% names(data) && "id" %in% names(data)) data$SR <- .bb_display_label(data)
+    attr(data, "scientometrics_aliased") <- TRUE
     return(data)
   }
   data[tidy] <- lapply(data[tidy], .bb_flat)

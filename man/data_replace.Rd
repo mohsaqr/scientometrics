@@ -47,8 +47,9 @@ written twice in a cell after replacement is written twice (cited
 references apart): nothing else is dropped. Raises
 \code{scientometrics_bad_input} for a bad \code{data}, \code{column}, \code{replace},
 \code{from}, \code{to}, \code{merge} or \code{sep}, a file that is not there, an answer that
-is not \code{yes}, \code{no} or empty, and one value given two different
-replacements.
+is not \code{yes}, \code{no} or empty, one value given two different
+replacements, and a replacement in \code{id} after which the ids would no
+longer be present and different for every paper.
 }
 \description{
 \code{data_replace()} replaces values of one column of a bibliography by a
@@ -74,6 +75,10 @@ reference once replaced are written once.
 
 Only the papers in which a value is replaced are rewritten, their values
 joined with \code{sep} and a space; every other paper keeps its text exactly.
+A column that is a factor is returned as text (a factor cannot hold a
+value that is not one of its levels); \verb{<column>_original} keeps the
+factor. \code{id} tells the papers apart: a replacement in \code{id} that would
+leave two papers with one id, or a paper without one, is refused.
 }
 \examples{
 papers <- data_tidy(data.frame(

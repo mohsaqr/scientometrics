@@ -16,11 +16,15 @@ A base data frame, one row per record of every bibliography, in
 the order given, so that it has as many rows as the bibliographies
 together: \code{id} (new, \code{P00001}, ...), the fields of all the
 bibliographies, then \code{origin} (the name of the bibliography the record
-came from) and \code{origin_id} (its \code{id} there).
+first came from) and \code{origin_id} (its \code{id} there). When a bibliography
+already stated an \code{origin} or an \code{origin_id}, \code{origin_merge} (the name
+of the bibliography of this call the record came in with) comes before
+the two.
 
 Raises \code{scientometrics_bad_input} when fewer than two bibliographies are
 given, one is not a data frame with rows, one cannot be named (no name
-and no single \code{database}), or two have the same name.
+and no single \code{database}), two have the same name, or one is named as
+a source that the records of another already come from.
 }
 \description{
 \code{data_merge()} stacks the bibliographies of several databases, or of
@@ -35,6 +39,16 @@ its \code{database} (or \code{DB}) column when that holds one name. The record's
 \code{id} in its own bibliography is kept as \code{origin_id}, and every record is
 given a new \code{id} in the order of the arguments. A field that one export
 lacks is empty (\code{NA}) for its records; a message names those fields.
+
+A bibliography that was merged before, or that otherwise states where
+its records came from, keeps what it states: a record with an \code{origin}
+keeps it, and one with an \code{origin_id} keeps it, so that a corpus put
+together in several steps still names the first source of every record
+and its \code{id} there. Only a record without one is given the name of its
+bibliography, or its \code{id}. The name such a bibliography has in this call
+is then written into \code{origin_merge}, for every record of the call; a
+message says so. A new bibliography cannot take the name of a source
+that another one already holds.
 
 A bibliography read by bibnets (list-columns) is first made tidy with
 \code{\link[=data_bibnets]{data_bibnets()}}; a bibliometrix data frame with \code{\link[=data_tidy]{data_tidy()}}.

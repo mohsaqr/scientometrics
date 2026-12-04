@@ -10,6 +10,7 @@ reference_years(
   median_window = c("centered", "backward"),
   sep = ";",
   span = NULL,
+  cited = NULL,
   n = 20,
   plot = FALSE
 )
@@ -35,6 +36,12 @@ every year.}
 \code{c(2000, NA)}. Papers outside it, and papers without a year, are left
 out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
+
+\item{cited}{The references of the papers, for papers read without them:
+the table of \code{\link[=reference_read]{reference_read()}} (or \code{\link[=reference_extract]{reference_extract()}}) read with
+\code{id}, matched to \code{data} by \code{id} (see \code{\link[=reference_read]{reference_read()}}). The
+references of a paper without a year are not in the table. Default
+\code{NULL}: the references are in \code{data}.}
 
 \item{n}{How many rows of each table are shown when the result is printed or
 shown in a document: a whole number of 1 or more, or \code{Inf} or \code{"all"} for

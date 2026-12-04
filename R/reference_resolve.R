@@ -149,6 +149,9 @@
 #'
 #' @param data A bibliography read from OpenAlex by [data_read()], with the
 #'   identifiers of the cited works in `references`.
+#'   Or the table of [reference_read()] or [reference_extract()] of such a
+#'   bibliography: the table is returned with each identifier written as a
+#'   reference and the keys made again; it has no `references_raw`.
 #' @param key An OpenAlex API key. Default `NULL`: the key stored by
 #'   [key_set()] when there is one, and none otherwise; OpenAlex answers
 #'   these requests without a key, more slowly.
@@ -175,15 +178,17 @@
 #'   [reference_match()] for the references of other databases.
 #' @export
 reference_resolve <- function(data, key = NULL) {
-  papers <- data_tidy(data)
-  .bb_needs(papers, "references")
+  from_table <- .rf_is_table(data)
+  papers <- if (from_table) data else data_tidy(data)
+  if (!from_table) .bb_needs(papers, "references")
   if (!(is.null(key) || (is.character(key) && length(key) == 1L && !is.na(key) && nzchar(key)))) {
     .bad_input("`key` must be one OpenAlex API key, or NULL")
   }
-  pieces <- lapply(strsplit(as.character(papers$references), ";", fixed = TRUE), \(cited) {
-    sub("^https?://openalex\\.org/", "", trimws(cited))
-  })
-  pieces[is.na(papers$references)] <- list(character())
+  bare <- \(cited) sub("^https?://openalex\\.org/", "", trimws(cited))
+  # A table holds one reference a row; the papers hold those of a paper in one cell.
+  pieces <- if (from_table) as.list(bare(unclass(papers)$references$reference))
+            else lapply(strsplit(as.character(papers$references), ";", fixed = TRUE), bare)
+  if (!from_table) pieces[is.na(papers$references)] <- list(character())
   ids <- unique(unlist(pieces, use.names = FALSE))
   ids <- ids[grepl("^W[0-9]+$", ids)]
   if (length(ids) == 0L) {
@@ -203,12 +208,18 @@ reference_resolve <- function(data, key = NULL) {
     if (length(cited) == 0L) return(NA_character_)
     paste(ifelse(cited %in% names(written), written[cited], cited), collapse = "; ")
   }, character(1))
-  if (!"references_raw" %in% names(papers)) papers$references_raw <- papers$references
-  changed <- sum(!is.na(resolved) & resolved != ifelse(is.na(papers$references), "", papers$references))
-  papers$references <- resolved
+  if (from_table) {
+    before <- unclass(papers)$references
+    changed <- length(unique(before$paper[resolved != before$reference]))
+    papers <- .rf_rewritten(papers, resolved, "reference_resolve")
+  } else {
+    if (!"references_raw" %in% names(papers)) papers$references_raw <- papers$references
+    changed <- sum(!is.na(resolved) & resolved != ifelse(is.na(papers$references), "", papers$references))
+    papers$references <- resolved
+  }
   count <- \(value) format(value, big.mark = ",", trim = TRUE)
   requests <- attr(found, "requests")
-  message(sprintf("reference_resolve: %s of %s cited works found on OpenAlex and written as references, in %s papers%s%s%s; the identifiers as exported are in `references_raw`",
+  message(sprintf("reference_resolve: %s of %s cited works found on OpenAlex and written as references, in %s papers%s%s%s%s",
                   count(length(written)), count(length(ids)), count(changed),
                   if (length(not_described) > 0L) {
                     sprintf("; %s found without a usable description (no author, year or source: the identifier is kept; listed in the attribute `not_described`)",
@@ -218,7 +229,8 @@ reference_resolve <- function(data, key = NULL) {
                     sprintf("; %s not found, also when asked for alone (the identifier is kept; listed in the attribute `not_found`)",
                             count(length(not_found)))
                   } else "",
-                  if (is.null(requests)) "" else sprintf("; %s requests", count(requests))))
+                  if (is.null(requests)) "" else sprintf("; %s requests", count(requests)),
+                  if (from_table) "" else "; the identifiers as exported are in `references_raw`"))
   attr(papers, "not_found") <- data.frame(id = not_found, stringsAsFactors = FALSE)
   attr(papers, "not_described") <- data.frame(id = not_described, stringsAsFactors = FALSE)
   papers

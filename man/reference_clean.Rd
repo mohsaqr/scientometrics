@@ -17,7 +17,11 @@ reference_clean(
 }
 \arguments{
 \item{data}{A bibliography (\code{\link[=data_tidy]{data_tidy()}}, \code{\link[=data_read]{data_read()}}) or a
-bibliometrix data frame, one row per paper.}
+bibliometrix data frame, one row per paper. Or the table of
+\code{\link[=reference_read]{reference_read()}} or \code{\link[=reference_extract]{reference_extract()}}, for a corpus read without
+its references: the table is returned with each reference in the form
+of its work and the keys made again from the forms, as
+\code{\link[=reference_extract]{reference_extract()}} of the cleaned papers gives it.}
 
 \item{include}{The kinds of evidence merged without asking: one or more of
 \code{"doi"}, \code{"title"} and \code{"page"}, or \code{"all"} for every one. Default

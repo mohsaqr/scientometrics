@@ -8,12 +8,15 @@
 # ---- forwarding ----------------------------------------------------------------------------
 
 # The call of a wrapper passed on to `engine`, in the frame of the caller: an argument the caller left out
-# stays left out, so the engine sees what the user wrote and nothing more.
+# stays left out, so the engine sees what the user wrote and nothing more. The engine is the head of the call
+# as the function itself, not under a name: a name would have to be bound where the arguments are evaluated,
+# and would hide a variable of the caller with that name. The arguments are evaluated in the caller's frame
+# and nowhere else.
 .forward <- function(call, engine, frame, ...) {
-  call[[1L]] <- as.name("engine_")
+  call[[1L]] <- engine
   set <- list(...)
   call[names(set)] <- set
-  eval(call, list2env(list(engine_ = engine), parent = frame))
+  eval(call, frame)
 }
 
 # The engine of a shared analysis for one subject: the same arguments without the field, which the name
@@ -1101,10 +1104,12 @@ list2env(stats::setNames(lapply(.analyses, \(name) .with_plot(get(name, envir = 
   force(new)
   said <- if (new %in% names(.earlier_shared)) .earlier_shared[[new]] else paste0(new, "()")
   function(...) {
-    .renamed(old, said)
     now <- get(new, envir = environment(.renamed), mode = "function")
-    if (!(new %in% names(.earlier_what) && "what" %in% ...names())) return(now(...))
-    do.call(now, .earlier_given(list(...), .earlier_what[[new]]))
+    translated <- new %in% names(.earlier_what) && "what" %in% ...names()
+    # An earlier `what` is checked before anything else: a call that is refused is not a call to move.
+    given <- if (translated) .earlier_given(list(...), .earlier_what[[new]], old)
+    .renamed(old, said)
+    if (translated) do.call(now, given) else now(...)
   }
 }
 
@@ -1112,9 +1117,31 @@ list2env(stats::setNames(lapply(.analyses, \(name) .with_plot(get(name, envir = 
 .earlier_what <- c(theme_map = "plus", theme_evolution = "plus", vocabulary_trends = "plus", citation_normalised = "by",
                    figure_network = "network", data_long = "field", data_wide = "field", data_descriptives = "fields")
 
-.earlier_given <- function(given, now) {
+# The two vocabularies the earlier `what` of a function chose between, where `plus` now does.
+.earlier_vocabularies <- c("keywords", "keywords_plus")
+
+# The arguments of a call by an earlier name, its `what` under the present name `now`. `what` beside the present
+# name, or given twice, is refused. Where `plus` took its place, `what` must be one of the two vocabularies it
+# chose between, read as match.arg() read it (the start of a name is enough when it is the start of one only):
+# any other value is refused, not read as the author keywords. Elsewhere the value goes on as it is, and the
+# function checks it as its own argument.
+.earlier_given <- function(given, now, old = NULL) {
   named <- names(given) == "what"
-  if (identical(now, "plus")) given[named] <- list(identical(given[[which(named)]], "keywords_plus"))
+  of <- if (is.null(old)) "" else sprintf(" of %s()", old)
+  if (sum(named) > 1L) .bad_input(sprintf("`what`%s is given more than once", of))
+  if (now %in% names(given)) {
+    .bad_input(sprintf("`what`%s is the earlier name of `%s`: give `%s` alone", of, now, now))
+  }
+  if (identical(now, "plus")) {
+    value <- given[[which(named)]]
+    choice <- if (is.character(value) && length(value) == 1L && !is.na(value)) pmatch(value, .earlier_vocabularies) else NA_integer_
+    if (is.na(choice)) {
+      shown <- if (is.character(value) && length(value) == 1L && !is.na(value)) sprintf(", not \"%s\"", value) else ""
+      .bad_input(sprintf("`what`%s must be \"keywords\" or \"keywords_plus\"%s; it is now `plus`: FALSE for the author keywords, TRUE for keywords plus",
+                         of, shown))
+    }
+    given[named] <- list(identical(.earlier_vocabularies[[choice]], "keywords_plus"))
+  }
   names(given)[named] <- now
   given
 }
@@ -1170,8 +1197,15 @@ list2env(Map(.earlier, names(.earlier_names), .earlier_names), envir = environme
 #' that runs the analyses of countries, and what it gave is
 #' [country_collaboration()].
 #'
-#' @param ... The arguments of the function under its present name.
+#' @param ... The arguments of the function under its present name. The
+#'   earlier `what` of a function that had it is still read, as the argument
+#'   that took its place: for `keyword_status()`, `thematic_map()` and
+#'   `thematic_evolution()` it must be `"keywords"` or `"keywords_plus"`.
 #' @return What the function under its present name returns.
+#'
+#'   Raises `scientometrics_bad_input` for an earlier `what` that is not one
+#'   of its choices, and for `what` given beside the argument that took its
+#'   place.
 #' @name renamed
 #' @aliases read_data read_formats clean_data stack_sources filter_years replace_data duplicates remove_duplicates as_tidy as_bibliometrix from_bibnets to_long to_wide completeness analysis clean_authors dominance_factor author_status collaboration fit_lotka author_turnover author_survival author_joiners author_order infer_gender author_gender clean_keywords extract_keywords keywords_merge keyword_status thematic_map thematic_evolution conceptual_structure suggest_merges review_sheet review_report ask_ai clean_references reference_table list_references match_references cited_references reference_years_by_period cited normalized_citations disruption_index local_citations_of historiograph_of novelty_index fit_bradford extract_countries clean_institutions institutions_merge list_institutions field_status growth life_cycle coupling_map analyse_networks plot_bands plot_bar plot_map plot_network plot_alluvial plot_treemap plot_marimekko plot_waffle save_figures result_get export_table get_key set_key remove_key keys describe frequencies trends distribution concentration thresholds combinations cooccurrence trend_topics hindex
 #' @rawNamespace export(read_data, read_formats, clean_data, stack_sources, filter_years, replace_data, duplicates)

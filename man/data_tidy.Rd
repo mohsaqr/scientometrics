@@ -21,7 +21,9 @@ row names. \code{data_bibliometrix()}: a data frame of class
 bibliometrix's tags, with \code{id} kept beside them. Raises
 \code{scientometrics_bad_input} when \code{data} is not a data frame with at least
 one row, and (in \code{data_tidy()}) when an \code{id} it holds is missing or
-repeated.
+repeated; \code{scientometrics_column_conflict} (which is also a
+\code{scientometrics_bad_input}) when a field is given under both its names
+with different values.
 }
 \description{
 \code{data_tidy()} turns a bibliometrix data frame (\code{AU}, \code{DE}, \code{PY}, ...) or a
@@ -41,8 +43,19 @@ Each bibliometrix tag is renamed by one fixed table: \code{AU} is \code{authors}
 \code{addresses}, \code{RP} \code{correspondence}, \code{LA} \code{language}, \code{DB} \code{database} and
 \code{UT} \code{source_id}. A tag followed by \verb{_ORIGINAL} or \verb{_ID} is renamed the
 same way (\code{AU_ORIGINAL} is \code{authors_original}). A column the table does
-not know keeps its name; when two columns end up with one name, the
-second is given \code{.1} by \code{\link[=make.unique]{make.unique()}}.
+not know keeps its name.
+
+A field given under both names (\code{authors} and \code{AU}, \code{year} and \code{PY},
+\code{authors_original} and \code{AU_ORIGINAL}) is one field. When the two columns
+hold the same values (a number and the same number as text are the same)
+they are one column, at the place of the first and under the tidy name.
+When they differ, nothing says which is the field, and the data is
+refused with an error of class \code{scientometrics_column_conflict}: remove or
+rename one of them. The verbs and the cleaners follow the same rule, so
+the result is the same whether the data is tidied first or not, and
+whatever the order of the two columns. Two columns under one and the
+same name are kept, the second with \code{.1} after its name
+(\code{\link[=make.unique]{make.unique()}}).
 
 A list-column is written as text, its values joined by \code{"; "} and its
 missing values dropped; a cell with no value is \code{NA}. Every other column
@@ -50,7 +63,9 @@ is kept as it is. The \code{id} is made here, \code{P00001}, \code{P00002}, ... 
 order of the rows, unless the data has one, which is then kept.
 \code{\link[=data_long]{data_long()}} gives one row per value of a field of several values.
 
-\code{data_bibliometrix()} renames the tidy columns back to their tags, writes
+\code{data_bibliometrix()} renames the tidy columns back to their tags (and
+\code{authors_original} to \code{AU_ORIGINAL}, \code{authors_id} to \code{AU_ID}, by the same
+table), writes
 the fields \code{AU}, \code{AF}, \code{DE}, \code{ID}, \code{AU_UN}, \code{AU1_UN}, \code{AU_CO}, \code{AU1_CO},
 \code{SO}, \code{JI}, \code{DT}, \code{TI} and \code{SR} in capitals with \code{";"} between values
 (bibliometrix compares in capitals), takes \code{SR} from \code{id} when the data

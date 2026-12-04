@@ -18,8 +18,19 @@
 #' `addresses`, `RP` `correspondence`, `LA` `language`, `DB` `database` and
 #' `UT` `source_id`. A tag followed by `_ORIGINAL` or `_ID` is renamed the
 #' same way (`AU_ORIGINAL` is `authors_original`). A column the table does
-#' not know keeps its name; when two columns end up with one name, the
-#' second is given `.1` by [make.unique()].
+#' not know keeps its name.
+#'
+#' A field given under both names (`authors` and `AU`, `year` and `PY`,
+#' `authors_original` and `AU_ORIGINAL`) is one field. When the two columns
+#' hold the same values (a number and the same number as text are the same)
+#' they are one column, at the place of the first and under the tidy name.
+#' When they differ, nothing says which is the field, and the data is
+#' refused with an error of class `scientometrics_column_conflict`: remove or
+#' rename one of them. The verbs and the cleaners follow the same rule, so
+#' the result is the same whether the data is tidied first or not, and
+#' whatever the order of the two columns. Two columns under one and the
+#' same name are kept, the second with `.1` after its name
+#' ([make.unique()]).
 #'
 #' A list-column is written as text, its values joined by `"; "` and its
 #' missing values dropped; a cell with no value is `NA`. Every other column
@@ -27,7 +38,9 @@
 #' order of the rows, unless the data has one, which is then kept.
 #' [data_long()] gives one row per value of a field of several values.
 #'
-#' `data_bibliometrix()` renames the tidy columns back to their tags, writes
+#' `data_bibliometrix()` renames the tidy columns back to their tags (and
+#' `authors_original` to `AU_ORIGINAL`, `authors_id` to `AU_ID`, by the same
+#' table), writes
 #' the fields `AU`, `AF`, `DE`, `ID`, `AU_UN`, `AU1_UN`, `AU_CO`, `AU1_CO`,
 #' `SO`, `JI`, `DT`, `TI` and `SR` in capitals with `";"` between values
 #' (bibliometrix compares in capitals), takes `SR` from `id` when the data
@@ -44,7 +57,9 @@
 #'   bibliometrix's tags, with `id` kept beside them. Raises
 #'   `scientometrics_bad_input` when `data` is not a data frame with at least
 #'   one row, and (in `data_tidy()`) when an `id` it holds is missing or
-#'   repeated.
+#'   repeated; `scientometrics_column_conflict` (which is also a
+#'   `scientometrics_bad_input`) when a field is given under both its names
+#'   with different values.
 #'
 #' @references
 #' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
@@ -70,10 +85,13 @@ data_tidy <- function(data) {
   if (!(is.data.frame(data) && nrow(data) >= 1L)) .bad_input("`data` must be a data frame with one row per paper")
   # Only a column that holds lists is rewritten: the others are taken as they are, not copied.
   columns <- as.list(data)
+  # A field under both its names is one column when the two agree, and refused when they differ.
+  again <- .bb_twice(data, own = isTRUE(attr(data, "scientometrics_aliased")))
+  if (length(again) > 0L) columns <- columns[-again]
   listed <- vapply(columns, is.list, logical(1))
   columns[listed] <- lapply(columns[listed], .bb_flat)
   papers <- list2DF(columns)
-  names(papers) <- make.unique(.bb_tidy_names(names(data)))
+  names(papers) <- make.unique(.bb_tidy_names(names(columns)))
   if ("id" %in% names(papers)) {
     if (anyNA(papers$id) || anyDuplicated(papers$id) > 0L) .bad_input("`id` must be present and different for every paper")
   } else {
@@ -105,23 +123,32 @@ data_bibliometrix <- function(data) {
 #' Scopus, Web of Science, Dimensions, Lens, OpenAlex, PubMed, ERIC, the
 #' Cochrane Library or Crossref, and returns them as one bibliography in the
 #' shape of [data_tidy()]: one row per record, plain columns, an `id` for
-#' every record. Nothing the export holds is thrown away. [data_formats()]
-#' lists every format read.
+#' every record. An export that is a table or a list of tags is kept whole;
+#' of a JSON or XML export the fields named below are kept (see "What is
+#' kept of each format"). [data_formats()] lists every format read.
 #'
 #' @details
 #' Every export is read by a reader of this package, which copies: every
-#' record and every field is kept, under a tidy name and as it is written.
+#' record is kept, and its fields under tidy names and as they are written.
 #' What a reader works out is said in a message, and the field as exported
 #' is kept beside it:
 #'
 #' * `authors` are the full names, given names first, without special
 #'   characters; the names as exported are in `authors_raw`, the names with
 #'   initials (where the export gives them) in `authors_short`.
-#' * `year` and `cited_by_count` are numbers; a year that is not a number,
-#'   or a date, is kept as written in `year_raw`. The year of a date is a
-#'   word of four digits ("Article em1881 2020", as ERIC writes it, is
-#'   2020). A record without a year whose `publication_date` states one
-#'   takes the year of the date, and the message counts them.
+#' * `year` and `cited_by_count` are numbers, read by the same rules in
+#'   every format. As soon as one year of a file is written as more than
+#'   four digits (a date, `"2020 Jun"`, `"in press"`), the years as written
+#'   are kept in `year_raw`. The year of a date is a word of four digits
+#'   ("Article em1881 2020", as ERIC writes it, is 2020). A record without
+#'   a year whose `publication_date` states one takes the year of the date,
+#'   and the message counts them. A citation count is a whole number of 0
+#'   or more: one that is not (`"1.9"`, `"-2"`, a number too large for an
+#'   integer) is `NA`, never a number made to fit; the message counts them
+#'   and the counts as written are kept in `cited_by_count_raw`.
+#' * Two columns of a table whose names are written the same way under
+#'   tidy names (`"X-Y"` and `"X Y"` are both `x_y`) are both kept, the
+#'   second numbered (`x_y_1`).
 #' * Letters written twice in UTF-8 (`"LÃ³pez"` for `"López"`,
 #'   `"studentsâ€™"` for `"students’"`), which every database exports in a
 #'   few cells, are written once, in every field, and the message counts
@@ -139,7 +166,14 @@ data_bibliometrix <- function(data) {
 #' * OpenAlex writes the countries as two-letter codes: `country` names them
 #'   (`"GB"` is `"United Kingdom"`) and `country_codes` keeps the codes;
 #'   `corresponding_authors` and `corresponding_institutions` are read from
-#'   OpenAlex's flags and identifiers.
+#'   OpenAlex's flags and identifiers. The JSON of the API states the
+#'   countries author by author, so `country` has one entry per author and
+#'   `corresponding_country` is the flagged author's; where no author with
+#'   a country is flagged it is the first author's who has one, and
+#'   `corresponding_country_inferred` is `TRUE` for that record (`FALSE`
+#'   for a flagged author's, `NA` without a country). `country_source` is
+#'   `"authors"` for these records, and [country_extract()] and
+#'   [data_clean()] keep their countries.
 #' * RIS: authors written in both `AU` and `A1` are all kept (Web of Science
 #'   writes a group author in `A1`), and a record without a document type
 #'   (`M3`) takes the reference type of `TY` in words (`"JOUR"` is
@@ -164,14 +198,118 @@ data_bibliometrix <- function(data) {
 #' two `"; "`. Dimensions and Crossref give the parts of a reference as
 #' fields; they are written as text in the Web of Science form (`FAMILY I,
 #' YEAR, SOURCE, Vvolume, Ppage, DOI doi`), which every reference verb
-#' reads, and the export's own is kept in `references_raw`. OpenAlex and
-#' Lens give the identifiers of the cited works, which [reference_match()]
-#' matches to the papers of the data but which hold no year.
+#' reads, and the export's own is kept in `references_raw`: the cell as
+#' written for Dimensions; for Crossref the list of references with every
+#' field Crossref gives (the key, the DOI and who asserted it, the
+#' unstructured text), as JSON text that `jsonlite::fromJSON()` reads
+#' back. OpenAlex and Lens give the identifiers of the cited works, which
+#' [reference_match()] matches to the papers of the data but which hold no
+#' year.
 #'
 #' The Scopus readers repair the references whose authors Scopus separated
 #' with `";"`. A Scopus BibTeX export gives `cited_by_count` and
 #' `open_access` in `note`, which is kept.
 #'
+#' @section What is kept of each format:
+#' * A table (the CSV of Scopus, Dimensions, Lens and OpenAlex, the Excel
+#'   and tab delimited files of Web of Science and Dimensions): every
+#'   column, the ones this package does not name under their own name in
+#'   lower case.
+#' * A list of tags (Web of Science plain text, RIS, BibTeX, MEDLINE of
+#'   PubMed and ERIC, Cochrane): every tag.
+#' * OpenAlex JSON, a nested record: the fields in the result and no
+#'   other. They are the work's identifier, title, year, publication date,
+#'   type, language, DOI, PMID, citation count, volume, issue, pages, open
+#'   access status and abstract; the name and ISSN-L of its primary source;
+#'   of each author the name, identifier, ORCID, countries, institutions'
+#'   names, raw affiliation strings and corresponding flag; the names of
+#'   its keywords, concepts, topics and funders; and the identifiers and
+#'   count of its cited works. The other locations, the institution
+#'   identifiers, the scores of topics and concepts, the counts by year and
+#'   anything else a work holds are not kept.
+#' * Crossref JSON: the DOI, title, container title and its short form,
+#'   year, type, volume, issue, pages, article number, publisher, ISSN,
+#'   language, URL, citation and reference counts, abstract, subjects and
+#'   funders' names; of each author the name, ORCID and affiliations; and
+#'   the references, whole (`references_raw`). Licences, links, assertions,
+#'   the dates other than the year and any other field are not kept.
+#' * PubMed XML: the fields in the result (PMID, DOI, title, abstract,
+#'   journal, year, volume, issue, pages, type, language, authors with
+#'   their affiliations and ORCIDs, keywords, MeSH terms, funding agencies,
+#'   references) and no other.
+#' * `format = "generic"`: the standard fields of bibnets.
+#'
+#' Where a format is not kept whole, keep the file itself with the
+#' analysis: a field left out cannot be recovered from the result. The
+#' message of each file counts the fields the export holds, not the fields
+#' kept.
+#'
+#' @section Memory:
+#' The result is held in memory, and its text takes about as much room
+#' there as in the files. Measured on Scopus CSV exports of made-up text
+#' with the columns and the cell lengths of a real export (4 files of
+#' 123 MB, R 4.5 on macOS; real exports differ with the length of their
+#' abstracts and references), per gigabyte of files:
+#'
+#' | What is read | Result | Peak of the session |
+#' |---|---|---|
+#' | every column | 1.2 GB | 2.2 GB |
+#' | `drop = "references"` | 0.5 GB | 1.3 GB |
+#' | `drop = "references"`, from a `cache` already filled | 0.5 GB | 0.8 GB |
+#' | `keep = ` eight short columns | 0.1 GB | 0.7 GB |
+#'
+#' The peak is above the result because the reading of one file needs
+#' about three times its size while it lasts, and because memory R has
+#' let go of is not at once given back to the system. With many files the
+#' share of one file is small and the peak is nearer the result.
+#'
+#' So that a corpus too large for the machine is refused by `data_read()`
+#' and not ended by the system, which loses the session:
+#'
+#' * the number of files, their size and the free memory are said first;
+#' * every column of files larger than the free memory is refused before
+#'   anything is read;
+#' * after each file the memory the files read so far took is measured,
+#'   and the reading stops with an error when the files to come would not
+#'   fit at that rate. The session and its variables are kept;
+#' * with `cores` above 1, no more files are read side by side than the
+#'   free memory holds at their peak.
+#'
+#' The free memory is read from the system on Linux and macOS, and from
+#' R's own limit where one is set; where it cannot be told (Windows) none
+#' of this is checked. `check_memory = FALSE` reads without asking.
+#'
+#' `drop` and `keep` make the result smaller. For a Scopus CSV the header
+#' is read first and a column that is not wanted is passed over by the
+#' parser: it is never held in memory, nor repaired. The columns the
+#' reading itself needs (the year, the citation count, the names of the
+#' authors and the record ID) are read all the same and left out at the
+#' end. Every other format is parsed whole, as text, and a column is left
+#' out once its file is read. Messages that count repaired cells count the
+#' columns that were read.
+#'
+#' @section A corpus of many gigabytes:
+#' `cache = "folder"` keeps each file in that folder as soon as it is
+#' read, with every column, and a later call takes it from there: a
+#' reading that stops (an error, a refusal for lack of memory, a session
+#' that ends) loses the file it was at and no other, and another choice of
+#' `drop` or `keep` reads no export again. A file is read again when it
+#' changed (its size or its time of change), and after an update of the
+#' package; the earlier files of the folder are then no longer used and
+#' may be deleted. The folder takes less room than the exports (two
+#' thirds, on the files above), and holds their data: keep it where the
+#' exports may be kept.
+#'
+#' The lightest reading of a large corpus is `cache` with `keep`, or with
+#' `drop = "references"`: the result holds the columns asked for alone,
+#' and the peak is the result and one file.
+#'
+#' The references of such a corpus are read apart, by [reference_read()],
+#' from the same files and the same `cache`: it gives the table every
+#' `reference_` verb takes, one row per citing paper and cited work, without
+#' ever holding the text of the references of the whole corpus.
+#'
+#' @details
 #' `format = "auto"` tells each file's format by its first lines (the first
 #' rows of an Excel file). A file named in `path` that is no export read
 #' here is an error; in a folder, such a file (a zip archive, a note) is
@@ -200,10 +338,20 @@ data_bibliometrix <- function(data) {
 #'   Windows it is always 1, with a warning of class
 #'   `scientometrics_serial`.
 #' @param drop A character vector of columns left out, by their names in the
-#'   result, such as `"references"`: in a Scopus export the references are
-#'   about two thirds of the data, and a corpus that does not fit in memory
-#'   with them may fit without. A name the data does not have is passed
-#'   over. Default `NULL`: every column is kept.
+#'   result, such as `"references"`: the references are the largest part of
+#'   a Scopus export, and a corpus that does not fit in memory with them
+#'   may fit without (see "Memory"). A name the data does not have is
+#'   passed over. Default `NULL`: every column is kept.
+#' @param keep A character vector of the columns kept, by their names in the
+#'   result, such as `c("title", "year", "authors", "keywords")`, in place
+#'   of `drop`: every other column is left out. `id` is always there. A
+#'   name the data does not have is passed over. Default `NULL`.
+#' @param cache A folder, one string, in which each file is kept once it is
+#'   read and from which it is taken at the next call (see "A corpus of
+#'   many gigabytes"); it is made when it is not there. Default `NULL`:
+#'   nothing is written.
+#' @param check_memory Whether the reading is refused when the files would
+#'   not fit in the free memory (see "Memory"). Default `TRUE`.
 #' @param ... Further arguments of `bibnets::read_biblio()`, for
 #'   `format = "generic"`.
 #'
@@ -213,34 +361,163 @@ data_bibliometrix <- function(data) {
 #'   its records. A message for each file counts its records, the years
 #'   they span, its fields and how many records hold references. Raises
 #'   `scientometrics_bad_input` for a `path` that holds no file, a file
-#'   whose format cannot be told, a `format` not read here, a bad `cores` or
-#'   `drop`, and a file without a record (a file with no content at all
+#'   whose format cannot be told, a `format` not read here, a bad `cores`,
+#'   `drop`, `keep` (or both of them), `cache` or `check_memory`, and a file without a record (a file with no content at all
 #'   read under a given CSV, JSON or XML `format` is refused by the parser
 #'   instead, with an error of another class);
 #'   `scientometrics_missing_package` when a format needs a package that is
 #'   not installed (readxl for Excel, jsonlite for JSON, xml2 for PubMed XML,
 #'   bibnets for `"generic"`); `scientometrics_parallel_failed` when a file
-#'   read on another core fails.
+#'   read on another core fails; `scientometrics_too_large` (also a
+#'   `scientometrics_bad_input`, with the fields `needed` and `free` in
+#'   bytes) when the files do not fit in the free memory;
+#'   `scientometrics_not_written` when a file of `cache` cannot be written.
+#'   Warns `scientometrics_cache_unreadable` for a file of `cache` that
+#'   cannot be read; its export is read again.
 #'
 #' @examples
 #' records <- system.file("extdata", "wos_records.txt", package = "scientometrics")
 #' papers <- data_read(records)
 #' papers
 #' data_read(records, drop = "references")
-#' @seealso [data_formats()] for the formats read; [data_tidy()] for the
+#' data_read(records, keep = c("title", "year", "authors"))
+#' # Each file is kept in the folder once read; the second call reads no export.
+#' folder <- tempfile("read")
+#' data_read(records, cache = folder)
+#' data_read(records, cache = folder, drop = "references")
+#' @seealso [data_formats()] for the formats read; [reference_read()] for
+#'   the references of a corpus too large to hold with them; [data_tidy()] for the
 #'   shape of the result; [country_extract()], [data_duplicates()] and
 #'   [data_clean()] for the steps that follow.
 #' @export
-data_read <- function(path, format = "auto", cores = 1, drop = NULL, ...) {
+data_read <- function(path, format = "auto", cores = 1, drop = NULL, keep = NULL, cache = NULL, check_memory = TRUE, ...) {
   if (!(is.character(path) && length(path) >= 1L && !anyNA(path))) .bad_input("`path` must name files or a folder")
   .bb_one_string(format, "format")
   .bb_whole(cores, "cores")
   if (!(is.null(drop) || (is.character(drop) && !anyNA(drop)))) .bad_input("`drop` must name columns, such as \"references\"")
+  if (!(is.null(keep) || (is.character(keep) && length(keep) >= 1L && !anyNA(keep)))) {
+    .bad_input("`keep` must name columns, such as c(\"title\", \"year\", \"authors\")")
+  }
+  if (!is.null(drop) && !is.null(keep)) .bad_input("give `drop` (the columns left out) or `keep` (the columns kept), not both")
+  if (!is.null(cache)) .bb_one_string(cache, "cache")
+  if (!isTRUE(check_memory) && !isFALSE(check_memory)) .bad_input("`check_memory` must be TRUE or FALSE")
   if (format %in% names(.rd_aliases)) format <- .rd_aliases[[format]]
   if (!format %in% c("auto", .rd_formats$format)) {
     .bad_input(sprintf("`format` \"%s\" is not one data_read() reads; data_formats() lists them", format))
   }
-  # A folder gives its files; a folder inside it is not a file to read.
+  found <- .rd_files(path, format)
+  files <- found$file
+  formats <- found$format
+  further <- list(...)
+  sizes <- file.size(files)
+  total <- sum(sizes)
+  of <- length(files)
+  free <- if (check_memory) .rd_memory_free() else NA_real_
+  # The size is said before a reading that takes time: several files, or a gigabyte and more.
+  large <- of > 1L || total >= 2^30
+  if (large) {
+    message(sprintf("data_read: %s, %s%s", .rd_files_said(of), .rd_bytes_said(total),
+                    if (is.na(free)) "" else sprintf("; %s of memory are free", .rd_bytes_said(free))))
+  }
+  # With every column the result is at least as large as the files: refused before anything is read.
+  if (is.null(drop) && is.null(keep)) .rd_memory_before(total, of, free, cache)
+  .rd_memory_file_fits(files[which.max(sizes)], max(sizes), free, cache)
+  width <- .rd_cores_fit(min(cores, of), max(sizes), free)
+  if (width < min(cores, of)) {
+    message(sprintf("data_read: the files are read %d at a time, not %d: the free memory holds no more at their peak",
+                    width, min(cores, of)))
+  }
+  # What is said of the whole (the records of one file that repeat those of another) needs these columns.
+  also <- c("source_id", "file", "database")
+  wanted <- if (is.null(keep)) NULL else c(keep, also)
+  # What each file says while it is read is kept and said by this process: a file read on another core cannot
+  # say it itself. `whole` reads every column, for the cache; otherwise a column left out is not parsed.
+  heard <- \(i, whole) {
+    said <- character()
+    papers <- withCallingHandlers({
+      # One file at a time has the cores to itself; files read side by side have one each.
+      read <- if (formats[i] == "scopus_csv") {
+        .sc_csv_tidy(files[i], if (whole) NULL else drop, threads = if (width > 1) 1L else 0L, only = if (whole) NULL else wanted)
+      } else .rd_read(files[i], formats[i], ...)
+      # The ids are given again once every file is read.
+      read$id <- NULL
+      if (whole) read else .rd_columns(read, drop, keep, also)
+    }, message = \(m) {
+      said <<- c(said, sub("\n$", "", conditionMessage(m)))
+      invokeRestart("muffleMessage")
+    })
+    list(papers = papers, said = said)
+  }
+  kept_in <- character()
+  if (!is.null(cache)) {
+    dir.create(cache, recursive = TRUE, showWarnings = FALSE)
+    if (!dir.exists(cache)) .bad_input(sprintf("the folder `cache` (%s) could not be made", cache))
+    kept_in <- vapply(seq_along(files), \(i) .rd_cache_file(cache, files[i], formats[i], further), character(1))
+    there <- sum(file.exists(kept_in))
+    if (there > 0L) {
+      message(sprintf("data_read: %d of %s are in the cache %s and are not read again", there, .rd_files_said(of), cache))
+    }
+  }
+  # A file of the cache holds every column of its export, so that another choice of columns needs no second
+  # reading; the process that reads the export writes it there and hands back no papers.
+  to_cache <- \(i) {
+    .rds_publish(heard(i, TRUE), kept_in[i])
+    TRUE
+  }
+  from_cache <- \(i) {
+    held <- .rd_cache_read(kept_in[i])
+    if (is.null(held)) {
+      to_cache(i)
+      held <- .rd_cache_read(kept_in[i])
+      if (is.null(held)) .bad_input(sprintf("%s could not be kept in the cache %s", basename(files[i]), cache))
+    }
+    list(papers = .rd_columns(held$papers, drop, keep, also), said = held$said)
+  }
+  groups <- split(seq_along(files), ceiling(seq_along(files) / width))
+  read <- vector("list", of)
+  told <- character()
+  used_before <- if (is.na(free)) NA_real_ else .rd_memory_used()
+  # A loop, and not lapply(): each round frees what the last one needed, asks how much memory is left and may stop
+  # the reading there, so the rounds cannot be run as one independent call each.
+  for (group in groups) {
+    if (is.null(cache)) {
+      read[group] <- .bb_parallel(group, \(i) heard(i, FALSE), min(width, length(group)))
+    } else {
+      absent <- group[!file.exists(kept_in[group])]
+      if (length(absent) > 0L) .bb_parallel(absent, to_cache, min(width, length(absent)))
+      read[group] <- lapply(group, from_cache)
+    }
+    # A sentence that is the same for every file is said once.
+    said <- setdiff(unique(unlist(lapply(read[group], `[[`, "said"))), told)
+    invisible(lapply(said, message))
+    told <- c(told, said)
+    read[group] <- lapply(read[group], `[[`, "papers")
+    done <- max(group)
+    if (!is.na(free) && done < of) {
+      left <- seq.int(done + 1L, of)
+      free_now <- .rd_memory_free()
+      held <- .rd_memory_used() - used_before
+      .rd_memory_between(held, sum(sizes[seq_len(done)]), sum(sizes[left]), max(sizes[left]) * width, done, of,
+                         free_now, cache)
+      if (large && done == max(groups[[1L]])) {
+        message(sprintf("data_read: about %s in memory for all %d files, measured on the first %s",
+                        .rd_bytes_said(held / sum(sizes[seq_len(done)]) * total), of,
+                        if (done == 1L) "file" else sprintf("%d files", done)))
+      }
+    }
+  }
+  stacked <- .bb_stack_frames(read)
+  # The tables of the files are let go before the result is made: their text is shared with it, their columns
+  # are not.
+  rm(read)
+  .rd_repeats_said(stacked)
+  if (!is.null(keep)) stacked <- stacked[intersect(names(stacked), keep)]
+  data_tidy(stacked)
+}
+
+# The files of `path` that are exports read here, and the format of each. A folder gives its files; a folder
+# inside it is not a file to read.
+.rd_files <- function(path, format) {
   found <- lapply(path, \(one) {
     if (!dir.exists(one)) return(data.frame(file = one, named = TRUE))
     inside <- list.files(one, full.names = TRUE)
@@ -265,31 +542,7 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, ...) {
     formats <- formats[!unknown]
     if (length(files) == 0L) .bad_input(sprintf("no export read here in %s", paste(path, collapse = ", ")))
   }
-  one_file <- \(i) {
-    # One file at a time has the cores to itself; files read side by side have one each.
-    papers <- if (formats[i] == "scopus_csv") .sc_csv_tidy(files[i], drop, threads = if (cores > 1) 1L else 0L) else {
-      .rd_read(files[i], formats[i], ...)
-    }
-    # The ids are given again once every file is read.
-    papers$id <- NULL
-    papers[setdiff(names(papers), drop)]
-  }
-  # What each file says while it is read is kept and said here: a file read on another core cannot say it itself.
-  heard <- \(i) {
-    said <- character()
-    papers <- withCallingHandlers(one_file(i), message = \(m) {
-      said <<- c(said, sub("\n$", "", conditionMessage(m)))
-      invokeRestart("muffleMessage")
-    })
-    list(papers = papers, said = said)
-  }
-  read <- .bb_parallel(seq_along(files), heard, min(cores, length(files)))
-  # A sentence that is the same for every file is said once.
-  invisible(lapply(unique(unlist(lapply(read, `[[`, "said"))), message))
-  read <- lapply(read, `[[`, "papers")
-  stacked <- .bb_stack_frames(read)
-  .rd_repeats_said(stacked)
-  data_tidy(stacked)
+  data.frame(file = files, format = formats, stringsAsFactors = FALSE)
 }
 
 # Files of one database read together often overlap (two searches, one export saved twice): the records whose
@@ -347,7 +600,11 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, ...) {
 #' `data_wide()` orders the rows of `long` by the papers of `data` and then
 #' by `position` (by their order in `long` when it has no `position`), and
 #' joins the values of each paper with `sep` and a space. The field is
-#' replaced in every paper: a paper with no row in `long` gets `NA`.
+#' replaced in every paper: a paper with no row in `long` gets `NA`. A row
+#' of `long` whose value is missing (`NA`) or blank is no value, as an
+#' empty piece is none in `data_long()`: it is left out before the values
+#' are joined, a message counts such rows, and a paper whose rows are all
+#' so gets `NA`. The text `"NA"` is a value like any other and is kept.
 #'
 #' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
 #'   data frame.
@@ -364,7 +621,8 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, ...) {
 #'   `institution`, `country` or `reference`, as text) and `position` (an
 #'   integer, its place in the paper's list). A paper without a value has no
 #'   row. `data_wide()`: `data`, tidy, one row per paper, with the field
-#'   replaced by the values of `long`. Raises `scientometrics_bad_input` for
+#'   replaced by the values of `long` that are neither missing nor blank.
+#'   Raises `scientometrics_bad_input` for
 #'   a bad `data` or `sep`, a field `data` does not have, a `long` that is
 #'   not a data frame with `id` and the value column, or an `id` of `long`
 #'   that `data` does not have. A `field` outside the list is refused by
@@ -423,10 +681,17 @@ data_wide <- function(data, long, field = c("authors", "keywords", "keywords_plu
     .bad_input(sprintf("%d rows of `long` have an `id` that `data` does not", sum(!long$id %in% papers$id)))
   }
   place <- if ("position" %in% names(long)) long$position else seq_len(nrow(long))
-  ordered <- long[order(match(long$id, papers$id), place), ]
-  joined <- tapply(as.character(ordered[[value]]), factor(ordered$id, levels = papers$id),
-                   paste, collapse = paste0(sep, " "))
-  papers[[.bb_long_columns[[field]]]] <- unname(as.vector(joined))
+  written <- as.character(long[[value]])
+  # A missing or blank value is no value: pasted, it would be the name "NA". The text "NA" is not missing.
+  held <- !is.na(written) & nzchar(trimws(written))
+  if (!all(held)) {
+    message(sprintf("data_wide: %s rows of `long` have no %s (missing or blank) and are left out",
+                    format(sum(!held), big.mark = ","), value))
+  }
+  paper <- match(long$id, papers$id)
+  turn <- order(paper, place)
+  turn <- turn[held[turn]]
+  papers[[.bb_long_columns[[field]]]] <- .rd_collect(paper[turn], written[turn], nrow(papers), paste0(sep, " "))
   papers
 }
 
@@ -446,7 +711,9 @@ data_wide <- function(data, long, field = c("authors", "keywords", "keywords_plu
 #' since it is in none of the years asked for; with `exclude` alone it is
 #' kept. The message counts the papers kept, their share and the years they
 #' span, and the papers left out, year by year: nothing is dropped without
-#' being counted there.
+#' being counted there. When none of the papers kept has a year (an
+#' `exclude` that takes out every dated paper), the message says "no dated
+#' papers" where the years would be.
 #'
 #' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
 #'   data frame, with a `year` (`PY`) column.
@@ -459,7 +726,8 @@ data_wide <- function(data, long, field = c("authors", "keywords", "keywords_plu
 #' @return The bibliography, tidy (a base `data.frame` as [data_tidy()]
 #'   returns it), with the papers of the years that remain, in their order
 #'   and with their `id`. Raises `scientometrics_bad_input` for a bad `data`,
-#'   an `include` or `exclude` that is not whole numbers without `NA`, when
+#'   an `include` or `exclude` that is not finite whole numbers without `NA`
+#'   (`Inf` is no year), when
 #'   neither is given, when the data has no `year`, and when no paper would
 #'   remain.
 #'
@@ -472,7 +740,8 @@ data_wide <- function(data, long, field = c("authors", "keywords", "keywords_plu
 data_filter <- function(data, include = NULL, exclude = NULL) {
   papers <- data_tidy(data)
   .bb_needs(papers, "year")
-  years_given <- \(value) is.numeric(value) && length(value) >= 1L && !anyNA(value) && all(value == round(value))
+  # A year is a finite whole number: Inf is a limit of a ranking, not a year.
+  years_given <- \(value) is.numeric(value) && length(value) >= 1L && all(is.finite(value)) && all(value == round(value))
   if (is.null(include) && is.null(exclude)) .bad_input("give `include`, `exclude` or both: the years to keep or to leave out")
   if (!is.null(include) && !years_given(include)) .bad_input("`include` must be years, such as 2011:2025")
   if (!is.null(exclude) && !years_given(exclude)) .bad_input("`exclude` must be years, such as 2026")
@@ -481,9 +750,11 @@ data_filter <- function(data, include = NULL, exclude = NULL) {
   if (!is.null(exclude)) kept <- kept & !(year %in% exclude)
   if (!any(kept)) .bad_input("no paper would remain")
   left <- table(ifelse(is.na(year[!kept]), "no year", format(year[!kept], trim = TRUE)))
+  dated <- kept & !is.na(year)
+  years <- if (any(dated)) paste(range(year[dated]), collapse = "-") else "no dated papers"
   message(sprintf("data_filter: %s of %s papers kept (%s), %s%s", format(sum(kept), big.mark = ","),
                   format(length(kept), big.mark = ","), sprintf("%.1f%%", 100 * sum(kept) / length(kept)),
-                  paste(range(year[kept], na.rm = TRUE), collapse = "-"),
+                  years,
                   if (sum(!kept) > 0L) sprintf("; left out: %s", paste(sprintf("%s (%s)", names(left),
                                                 format(as.integer(left), big.mark = ",", trim = TRUE)), collapse = ", ")) else ""))
   remaining <- papers[kept, , drop = FALSE]
@@ -496,10 +767,16 @@ data_filter <- function(data, include = NULL, exclude = NULL) {
 # "Mohammed Saqr", and a generational suffix after the given names stays last
 # ("Willis, James E., III" becomes "James E. Willis III"). A name written without a
 # comma (a group, a single name) or with more than one otherwise (a suffix after
-# the family name, "Smith, Jr., John") is left as it is written.
+# the family name, "Smith, Jr., John") is left as it is written. A person with no
+# name keeps the place, empty ("One, Ana; ; Two, Ben" is "Ana One; ; Ben Two", and
+# "One, Ana; " is two places, the second empty), so that the n-th name stays that
+# of the n-th identifier, flag or country of the record; a cell with no name at
+# all is NA.
 .bb_full_names <- function(cells, sep = ";") {
   cells <- as.character(cells)
-  pieces <- strsplit(cells, sep, fixed = TRUE)
+  # With `sep` after the cell, strsplit() keeps an empty last place, which it would drop.
+  pieces <- strsplit(paste0(cells, sep), sep, fixed = TRUE)
+  pieces[is.na(cells)] <- list(character())
   paper <- rep.int(seq_along(pieces), lengths(pieces))
   name <- trimws(unlist(pieces, use.names = FALSE))
   commas <- lengths(regmatches(name, gregexpr(",", name, fixed = TRUE)))
@@ -509,10 +786,8 @@ data_filter <- function(data, include = NULL, exclude = NULL) {
   one_comma <- !is.na(name) & (commas == 1L | suffixed)
   name[one_comma] <- trimws(paste(sub("^[^,]*,[[:space:]]*", "", name[one_comma]), sub("[[:space:]]*,.*$", "", name[one_comma])))
   name[suffixed] <- paste(name[suffixed], suffix)
-  keep <- !is.na(name) & nzchar(name)
-  joined <- vapply(split(name[keep], paper[keep]), paste, character(1), collapse = paste0(sep, " "))
-  full <- rep(NA_character_, length(cells))
-  full[as.integer(names(joined))] <- joined
+  full <- .rd_collect(paper, name, length(cells), paste0(sep, " "))
+  full[!is.na(full) & !nzchar(gsub(sep, "", gsub("[[:space:]]", "", full), fixed = TRUE))] <- NA_character_
   full
 }
 
@@ -521,7 +796,9 @@ data_filter <- function(data, include = NULL, exclude = NULL) {
 # caron and an acute. A letter is written as its plain letter; a name in a script
 # with no plain letters (Chinese, Cyrillic, Greek) is left as it is, and so is such
 # a letter inside a Latin name. An apostrophe that is part of the name (O'Brien)
-# is kept.
+# is kept. Each name is rebuilt at its own place: one left with no letter at all
+# (a name that was only a soft hyphen) is the empty text there, never the letters
+# of another name.
 .bb_plain_names <- function(x) {
   x <- as.character(x)
   special <- !is.na(x) & grepl("[^ -~]", x)
@@ -546,7 +823,11 @@ data_filter <- function(data, include = NULL, exclude = NULL) {
   turned <- gsub("[\"'^~`]", "", turned)
   known <- !is.na(turned) & nzchar(turned) & !grepl("?", turned, fixed = TRUE)
   flat[odd][known] <- turned[known]
-  x[special] <- vapply(split(flat, rep.int(seq_along(letters_of), lengths(letters_of))), paste, character(1),
-                       collapse = "")
+  # One group for every name, in their order, the names with no letter left too: split() by the groups
+  # that are there would give fewer names than places, and R would write them round again.
+  name <- factor(rep.int(seq_along(letters_of), lengths(letters_of)), levels = seq_along(letters_of))
+  rebuilt <- vapply(split(flat, name), paste, character(1), collapse = "", USE.NAMES = FALSE)
+  stopifnot("a name was lost or made while its special characters were written plainly" = length(rebuilt) == sum(special))
+  x[special] <- rebuilt
   x
 }

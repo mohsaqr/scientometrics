@@ -21,7 +21,8 @@ is left out.}
 The bibliography, tidy (a base \code{data.frame} as \code{\link[=data_tidy]{data_tidy()}}
 returns it), with the papers of the years that remain, in their order
 and with their \code{id}. Raises \code{scientometrics_bad_input} for a bad \code{data},
-an \code{include} or \code{exclude} that is not whole numbers without \code{NA}, when
+an \code{include} or \code{exclude} that is not finite whole numbers without \code{NA}
+(\code{Inf} is no year), when
 neither is given, when the data has no \code{year}, and when no paper would
 remain.
 }
@@ -38,7 +39,9 @@ read as a number. With \code{include}, a paper without a year is left out,
 since it is in none of the years asked for; with \code{exclude} alone it is
 kept. The message counts the papers kept, their share and the years they
 span, and the papers left out, year by year: nothing is dropped without
-being counted there.
+being counted there. When none of the papers kept has a year (an
+\code{exclude} that takes out every dated paper), the message says "no dated
+papers" where the years would be.
 }
 \examples{
 papers <- data_tidy(data.frame(journal = c("A", "B", "A", "A"), year = c(2024, 2025, 2026, NA)))

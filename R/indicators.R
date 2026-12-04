@@ -592,7 +592,7 @@ citation_normalised <- function(data, by = c("papers", "authors", "sources", "co
     found <- .nm_cluster(graph, algorithm, weights)
     return(list(membership = as.integer(igraph::membership(found)), runs = 1L, distinct = 1L, agreement = NA_real_))
   }
-  runs <- lapply(seed + seq_len(starts) - 1L, \(s) {
+  runs <- lapply(.tm_seeds(seed, starts), \(s) {
     set.seed(s)
     as.integer(igraph::membership(.nm_cluster(graph, algorithm, weights)))
   })

@@ -61,11 +61,28 @@
 
 .gd_cache_file <- function() file.path(tools::R_user_dir("scientometrics", "cache"), "author_gender_ai.rds")
 
-.gd_cache_read <- function() {
-  file <- .gd_cache_file()
-  if (file.exists(file)) return(readRDS(file))
+.gd_cache_columns <- c("model", "author", "gender", "probability")
+
+.gd_cache_empty <- function() {
   data.frame(model = character(), author = character(), gender = character(), probability = numeric(),
              stringsAsFactors = FALSE)
+}
+
+# The answers kept so far. A file that cannot be read, or that does not hold the table of answers, is
+# passed over with a warning that names it: its authors are asked about again and the next answers
+# replace it.
+.gd_cache_read <- function() {
+  file <- .gd_cache_file()
+  if (!file.exists(file)) return(.gd_cache_empty())
+  kept <- tryCatch(readRDS(file), error = \(e) e, warning = \(w) w)
+  reason <- if (inherits(kept, "condition")) conditionMessage(kept)
+            else if (!is.data.frame(kept) || !all(.gd_cache_columns %in% names(kept))) "it does not hold the table of answers"
+  if (is.null(reason)) return(kept)
+  warning(warningCondition(
+    sprintf("the cache of gender answers %s could not be read (%s) and is passed over; its authors are asked about again",
+            file, reason),
+    class = "scientometrics_cache_unreadable", call = NULL))
+  .gd_cache_empty()
 }
 
 # The authors a model is asked about: `author`, `gender` ("female", "male" or
@@ -74,7 +91,7 @@
 .gd_ai <- function(authors, model, key, url, provider, cache) {
   route <- .ai_route(model, key, url, provider)
   asked_key <- .rp_key(authors)
-  kept <- if (cache) .gd_cache_read() else .gd_cache_read()[0L, ]
+  kept <- if (cache) .gd_cache_read() else .gd_cache_empty()
   known <- kept[kept$model == route$model & kept$author %in% asked_key, , drop = FALSE]
   todo <- which(!asked_key %in% known$author)
   if (length(known$author) > 0L) {
@@ -119,8 +136,9 @@
                stringsAsFactors = FALSE)
   }
   if (cache && nrow(new) > 0L) {
-    dir.create(dirname(.gd_cache_file()), recursive = TRUE, showWarnings = FALSE)
-    saveRDS(rbind(kept[!(kept$model == route$model & kept$author %in% new$author), , drop = FALSE], new), .gd_cache_file())
+    # Written beside the file and put in its place by rename: an interrupted write leaves the earlier answers.
+    .rds_publish(rbind(kept[!(kept$model == route$model & kept$author %in% new$author), , drop = FALSE], new),
+                 .gd_cache_file())
   }
   all <- rbind(known, new)
   at <- match(asked_key, all$author)

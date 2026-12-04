@@ -115,7 +115,7 @@ test_that("several files are read together and say where each record came from",
 test_that("country_extract() adds one column, and says what it holds", {
   papers <- read_quietly(write_bib())
   read <- suppressMessages(country_extract(papers, corresponding = FALSE))
-  expect_identical(setdiff(names(read), names(papers)), "country")
+  expect_identical(setdiff(names(read), names(papers)), c("country", "country_source"))
   # A BibTeX export does not tie authors to addresses: one entry per address, in their order.
   expect_identical(read$country, c("Finland; Spain", "Sweden", NA))
   expect_message(country_extract(papers), "`country` has one entry per address, not per author; 2 of 3 papers have a country")
@@ -150,7 +150,9 @@ test_that("countries are counted by the corresponding author, or by fractions of
 test_that("the corresponding author's country is the second column, by default", {
   papers <- read_quietly(write_bib())
   read <- suppressMessages(country_extract(papers))
-  expect_identical(setdiff(names(read), names(papers)), c("country", "corresponding_country"))
+  # With each of the two, where it comes from (review of 0.2.5, finding 4).
+  expect_identical(setdiff(names(read), names(papers)),
+                   c("country", "country_source", "corresponding_country", "corresponding_country_inferred"))
   # Record 1 states a correspondence address; record 2 has none and takes its first address; record 3 has no address.
   expect_identical(read$corresponding_country, c("Finland", "Sweden", NA))
   expect_message(country_extract(papers, corresponding = TRUE),

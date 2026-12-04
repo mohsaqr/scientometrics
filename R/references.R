@@ -12,9 +12,24 @@
 # `parsed` is .rf_parse() of every distinct reference at once: the volumes of a
 # key are compared across all of them, so the keys must not be made in parts.
 .rf_work <- function(parsed, identity) {
+  parts <- .rf_work_parts(parsed, identity)
+  if (identity == "text") return(parts$key)
+  ambiguous <- .rf_several(parts$key, parts$volume)
+  with_volume <- .rf_work_volumes(parts$key, parts$volume, ambiguous)
+  conflicting <- .rf_several(with_volume, parts$doi)
+  .rf_work_keys(parts, ambiguous, conflicting)
+}
+
+# What the key of each reference is made of, each reference by itself: `key` (family, year and page or start of
+# the title; under "text" the key itself), `volume` (where the reference has a page and states a volume), `doi`
+# (where the reference names a dated work of a known author and states a DOI), `open` (no family or no year: the
+# key is then the letters of the text, `letters`) and `no_work` (see .rf_names_no_work()). What must be compared
+# across all the references of a corpus (the volumes and the DOIs of a key) is left to .rf_work_keys(), so that a
+# corpus read file by file gets the keys of a corpus read at once.
+.rf_work_parts <- function(parsed, identity) {
   letters_of <- .rf_letters(parsed$reference)
-  names_no_work <- .rf_names_no_work(parsed$reference)
-  if (identity == "text") return(replace(letters_of, names_no_work, NA_character_))
+  no_work <- .rf_names_no_work(parsed$reference)
+  if (identity == "text") return(list(key = replace(letters_of, no_work, NA_character_)))
   # A family name holds no digits: where the parser took the year with the name ("AI (2001)" gives "AI2001"),
   # the digits are dropped, so that the key does not hold the year twice.
   family <- gsub("\\p{N}", "", parsed$family, perl = TRUE)
@@ -22,27 +37,44 @@
   paged <- !is.na(parsed$page)
   tail_key <- ifelse(paged, paste0("P", parsed$page), paste0("T", parsed$title_start))
   key <- paste(family, parsed$year, tail_key, sep = "|")
-  # One first author, year and first page in two volumes are two works ("V33, P74" and "V34, P74"; the volume
-  # is read where the reference states it as such, as Web of Science does). A reference without a volume joins
-  # its key's only volume; under a key with several volumes it cannot be placed and keeps the key without one.
   volume <- parsed$volume %||% rep(NA_character_, length(key))
-  with_volume <- paged & !is.na(volume)
-  volumes <- tapply(volume[with_volume], key[with_volume], \(v) length(unique(v)))
-  ambiguous <- with_volume & key %in% names(volumes)[volumes > 1L]
-  key[ambiguous] <- paste0(key[ambiguous], "|V", toupper(volume[ambiguous]))
+  volume[!paged] <- NA_character_
   open <- is.na(family) | is.na(parsed$year)
-  # References under one key that state different DOIs are different works (two papers of one first author, year
-  # and first page in two journals): when the references of a key state two DOIs or more, each DOI is a work of
-  # its own, and a reference without a DOI under that key cannot be placed and keeps the key without one, as for
-  # volumes. A key whose references state one DOI, or none, is not split. The DOIs are those .rf_parse() reads.
   doi <- parsed$doi %||% rep(NA_character_, length(key))
-  with_doi <- !open & !names_no_work & !is.na(doi)
-  dois <- tapply(doi[with_doi], key[with_doi], \(v) length(unique(v)))
-  conflicting <- names(dois)[dois > 1L]
-  split_doi <- with_doi & key %in% conflicting
-  key[split_doi] <- paste0(key[split_doi], "|D", toupper(doi[split_doi]))
-  key[open] <- letters_of[open]
-  key[names_no_work] <- NA_character_
+  doi[open | no_work] <- NA_character_
+  # The letters of the text are the key of an open reference alone: the others do not carry them.
+  list(key = key, volume = volume, doi = doi, open = open, no_work = no_work, letters = replace(letters_of, !open, NA_character_))
+}
+
+# The keys under which more than one distinct `value` is stated (a missing value is none).
+.rf_several <- function(key, value) {
+  stated <- !is.na(value)
+  pairs <- !duplicated(paste(key[stated], value[stated], sep = "\r"))
+  once <- key[stated][pairs]
+  unique(once[duplicated(once)])
+}
+
+# One first author, year and first page in two volumes are two works ("V33, P74" and "V34, P74"; the volume
+# is read where the reference states it as such, as Web of Science does). A reference without a volume joins
+# its key's only volume; under a key with several volumes (`ambiguous`) it cannot be placed and keeps the key
+# without one.
+.rf_work_volumes <- function(key, volume, ambiguous) {
+  split <- !is.na(volume) & key %in% ambiguous
+  key[split] <- paste0(key[split], "|V", toupper(volume[split]))
+  key
+}
+
+# The keys, once the keys with several volumes (`ambiguous`) and with several DOIs (`conflicting`) are known for
+# the whole corpus. References under one key that state different DOIs are different works (two papers of one
+# first author, year and first page in two journals): each DOI is then a work of its own, and a reference without
+# a DOI under that key cannot be placed and keeps the key without one, as for volumes. A key whose references
+# state one DOI, or none, is not split. The DOIs are those .rf_parse() reads.
+.rf_work_keys <- function(parts, ambiguous, conflicting) {
+  key <- .rf_work_volumes(parts$key, parts$volume, ambiguous)
+  split_doi <- !is.na(parts$doi) & key %in% conflicting
+  key[split_doi] <- paste0(key[split_doi], "|D", toupper(parts$doi[split_doi]))
+  key[parts$open] <- parts$letters[parts$open]
+  key[parts$no_work] <- NA_character_
   attr(key, "split_by_doi") <- length(conflicting)
   key
 }
@@ -93,6 +125,14 @@
     pieces <- pieces[!undated, , drop = FALSE]
     if (nrow(pieces) == 0L) .bad_input(sprintf("no paper with a `%s` has a reference", year_column))
   }
+  .rf_keyed(pieces, identity, caller, cores)
+}
+
+# The references of the papers (`paper`, `reference`, `citing_year`, and `id` when the table carries it), each
+# with the year and the key of the work it cites, one row per citing paper and cited work. It is the second half
+# of .rf_long(), apart so that a table whose texts were rewritten (reference_clean(), reference_resolve()) gets
+# its keys as the papers with those texts would.
+.rf_keyed <- function(pieces, identity, caller, cores = 1) {
   # Each distinct reference text is read once; with several cores, in as many parts at once. The keys are
   # made from all of them together (.rf_work() compares the volumes of a key across references).
   texts <- unique(pieces$reference)
@@ -117,6 +157,18 @@
                   if (split_by_doi > 0L) sprintf("; %s keys held references with different DOIs (as parsed) and were split by DOI",
                                                  format(split_by_doi, big.mark = ",")) else ""))
   pieces
+}
+
+# A table of references with its texts rewritten to `reference` (one for each row), keyed again.
+.rf_rewritten <- function(table, reference, caller) {
+  identity <- attr(table, "describe")$identity
+  pieces <- unclass(table)$references
+  pieces$reference <- reference
+  long <- .rf_keyed(pieces[setdiff(names(pieces), c("cited_year", "work"))], identity, caller)
+  .bb_result(long, "reference_table", "references",
+             sprintf("%s references to %s cited works, identity \"%s\"", format(nrow(long), big.mark = ","),
+                     format(length(unique(stats::na.omit(long$work))), big.mark = ","), identity),
+             list(identity = identity))
 }
 
 #' Read the cited references of a corpus into one table, once
@@ -244,7 +296,8 @@
 #' year spectroscopy with cited references standardization. *Journal of
 #' Informetrics*, 10(2), 503-515. \doi{10.1016/j.joi.2016.02.005}
 #'
-#' @seealso [reference_age()], [reference_turnover()], [reference_survival()],
+#' @seealso [reference_read()] for the same table read from the files of a
+#'   corpus too large to hold with its references; [reference_age()], [reference_turnover()], [reference_survival()],
 #'   [reference_trajectories()], [reference_concentration()],
 #'   [reference_bursts()], [reference_periods()] take the table;
 #'   [reference_clean()] merges spellings of one work first.
@@ -546,7 +599,7 @@ reference_age <- function(data, recent = 5, old = 10, window = 100, identity = c
   identity <- .rf_identity(identity)
   .bb_whole(recent, "recent", least = 0)
   .bb_whole(old, "old", least = 1)
-  .bb_whole(window, "window")
+  .bb_whole(window, "window", most = Inf)
   long <- .rf_input(data, identity, sep, span, "reference_age", given_identity, id)
   long$age <- long$citing_year - long$cited_year
   outside <- !is.na(long$age) & (long$age < 0 | long$age > window)
@@ -760,7 +813,7 @@ reference_turnover <- function(data, window = NULL, n = 50, identity = c("work",
   n <- .earlier_arguments(list(...), c(top = "n"), if (!missing(n)) "n")$now$n %||% n
   given_identity <- !missing(identity)
   identity <- .rf_identity(identity)
-  if (!is.null(window)) .bb_whole(window, "window")
+  if (!is.null(window)) .bb_whole(window, "window", most = Inf)
   # Spearman's rho of two works is always 1 or -1, or undefined: three works at least. Every work (Inf, "all")
   # is no cut-off.
   top <- .bb_n(n, least = 3)

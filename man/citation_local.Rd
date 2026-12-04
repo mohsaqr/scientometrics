@@ -14,6 +14,7 @@ citation_local(
   by = c("doi", "title"),
   span = NULL,
   n = 20,
+  cited = NULL,
   plot = FALSE
 )
 }
@@ -52,6 +53,12 @@ every row. Default 20. The analysis returns no ranking of entries, so \code{n}
 changes nothing in what is computed or returned: a table of at most 50 rows
 (or \code{n}, when that is more) is shown whole, a longer one to its first 20
 rows (or \code{n}).}
+
+\item{cited}{The references of the papers, for papers read without them:
+the table of \code{\link[=reference_read]{reference_read()}} (or \code{\link[=reference_extract]{reference_extract()}}) read with
+\code{id}, matched to \code{data} by \code{id} (see \code{\link[=reference_read]{reference_read()}}). The
+references of a paper without a year are not in the table. Default
+\code{NULL}: the references are in \code{data}.}
 
 \item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}

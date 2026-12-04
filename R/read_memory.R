@@ -1,0 +1,169 @@
+# Reading a corpus that may not fit in memory: what data_read() knows of the memory, how it refuses before the
+# machine does, and the folder it keeps each file in once read.
+
+# The memory reading needs, per byte of file, measured on Scopus CSV exports of made-up text with the columns and
+# the cell lengths of a real export (tmp/bigread/, 4 files of 123 MB): the result holds 1.17 bytes per byte of
+# file with every column (0.52 without the references), and the reading of one file 3.1 at its peak. The first is
+# rounded down, for a refusal before any file is read must be certain; the second is rounded as measured.
+.rd_memory_least <- 1
+.rd_memory_file <- 3
+# The reading of the references of one file (splitting them, reading each distinct one) took 5.8 bytes per byte
+# of file at its peak, on the same exports with references drawn from a pool of cited works.
+.rd_memory_references <- 6
+
+# The memory free for this session, in bytes, or NA where it cannot be told (Windows, a system without the files
+# and commands read here). It is the least of what the system can give (on Linux `MemAvailable`, on macOS the
+# pages that are free, inactive, speculative or purgeable) and of what R may still take under its own ceiling.
+.rd_memory_free <- function() {
+  ceiling <- mem.maxVSize()
+  known <- c(.rd_memory_system(), if (is.finite(ceiling)) ceiling * 2^20 - .rd_memory_used())
+  known <- known[!is.na(known)]
+  if (length(known) == 0L) NA_real_ else max(min(known), 0)
+}
+
+.rd_memory_system <- function() {
+  if (file.exists("/proc/meminfo")) return(.rd_memory_linux(readLines("/proc/meminfo", warn = FALSE)))
+  if (identical(Sys.info()[["sysname"]], "Darwin") && nzchar(Sys.which("vm_stat"))) {
+    return(.rd_memory_mac(tryCatch(system2("vm_stat", stdout = TRUE, stderr = FALSE), error = \(e) character())))
+  }
+  NA_real_
+}
+
+# `MemAvailable` of /proc/meminfo, in bytes: what a new workload can take without swapping.
+.rd_memory_linux <- function(lines) {
+  available <- grep("^MemAvailable:", lines, value = TRUE)
+  if (length(available) != 1L) return(NA_real_)
+  as.numeric(sub("^MemAvailable:\\s*([0-9]+)\\s*kB.*$", "\\1", available)) * 1024
+}
+
+# The pages of vm_stat a new workload can take, in bytes.
+.rd_memory_mac <- function(lines) {
+  page <- as.numeric(sub("^.*page size of ([0-9]+) bytes.*$", "\\1", grep("page size of", lines, value = TRUE)))
+  pages <- vapply(c("Pages free", "Pages inactive", "Pages speculative", "Pages purgeable"), \(name) {
+    line <- grep(paste0("^", name, ":"), lines, value = TRUE)
+    if (length(line) == 1L) as.numeric(gsub("[^0-9]", "", line)) else NA_real_
+  }, numeric(1))
+  if (length(page) != 1L || is.na(page) || all(is.na(pages))) return(NA_real_)
+  sum(pages, na.rm = TRUE) * page
+}
+
+# What this session holds, in bytes, once what is no longer used is given back: the larger of what R counts and
+# of what the system counts for the process. Memory R has let go of is not at once given back to the system, and
+# it is by the system's count that a process is ended.
+.rd_memory_used <- function() {
+  counted <- sum(gc()[, 2L]) * 2^20
+  max(counted, .rd_memory_process(), na.rm = TRUE)
+}
+
+# The memory of this process as the system counts it (its resident set), in bytes, or NA where it cannot be told.
+.rd_memory_process <- function() {
+  if (file.exists("/proc/self/status")) {
+    line <- grep("^VmRSS:", readLines("/proc/self/status", warn = FALSE), value = TRUE)
+    if (length(line) == 1L) return(as.numeric(gsub("[^0-9]", "", line)) * 1024)
+  }
+  if (identical(.Platform$OS.type, "unix") && nzchar(Sys.which("ps"))) {
+    said <- tryCatch(system2("ps", c("-o", "rss=", "-p", Sys.getpid()), stdout = TRUE, stderr = FALSE), error = \(e) character())
+    kilobytes <- suppressWarnings(as.numeric(trimws(said)))
+    if (length(kilobytes) == 1L && !is.na(kilobytes)) return(kilobytes * 1024)
+  }
+  NA_real_
+}
+
+# A number of bytes as a person reads it: "21.9 GB", "154 MB".
+.rd_bytes_said <- function(bytes) {
+  if (is.na(bytes)) return("an unknown amount")
+  if (bytes >= 2^30) sprintf("%.1f GB", bytes / 2^30) else sprintf("%.0f MB", max(bytes, 0) / 2^20)
+}
+
+# The ways out of a corpus that does not fit, for the message of a refusal: of the papers (data_read()) or of
+# their references (reference_read()).
+.rd_ways_out <- function(cache, caller) {
+  kept <- if (is.null(cache)) "give `cache = \"folder\"` so that each file is kept on disk once read and no reading is lost; "
+          else "the files read so far are in `cache` and are not read again; "
+  if (caller == "reference_read") {
+    return(paste0("Give `spellings = \"one\"` (one text for each cited work); read fewer files; ", kept,
+                  "or `check_memory = FALSE` to read all the same"))
+  }
+  paste0("Leave columns out with `drop = \"references\"` (the largest of a Scopus export, read apart by reference_read()) ",
+         "or name the ones needed with `keep = `; read fewer files; ", kept, "or `check_memory = FALSE` to read all the same")
+}
+
+.rd_too_large <- function(text, needed, free, cache, caller = "data_read") {
+  stop(errorCondition(sprintf("%s: %s. %s", caller, text, .rd_ways_out(cache, caller)),
+                      class = c("scientometrics_too_large", "scientometrics_bad_input"),
+                      needed = needed, free = free, call = NULL))
+}
+
+# Before any file is read: every column of files of `bytes` in all cannot be held in `free`.
+.rd_memory_before <- function(bytes, files, free, cache) {
+  needed <- bytes * .rd_memory_least
+  if (is.na(free) || needed <= free) return(invisible(needed))
+  .rd_too_large(sprintf("%s in %s with every column need %s of memory or more, and %s are free; nothing was read",
+                        .rd_bytes_said(bytes), .rd_files_said(files), .rd_bytes_said(needed), .rd_bytes_said(free)),
+                needed, free, cache)
+}
+
+# Before a file is parsed: the reading of this one file needs more than is free.
+.rd_memory_file_fits <- function(file, bytes, free, cache, caller = "data_read", by = .rd_memory_file) {
+  needed <- bytes * by
+  if (is.na(free) || needed <= free) return(invisible(needed))
+  .rd_too_large(sprintf("reading %s (%s) needs about %s of memory, and %s are free", basename(file), .rd_bytes_said(bytes),
+                        .rd_bytes_said(needed), .rd_bytes_said(free)), needed, free, cache, caller)
+}
+
+# Between two files: the files read so far (`bytes_done`) left `held` bytes in memory; at that rate the files to
+# come (`bytes_left`) need `needed` more, beside the reading of the largest of them. Refused when `free` is less.
+.rd_memory_between <- function(held, bytes_done, bytes_left, largest_left, done, of, free, cache, caller = "data_read") {
+  if (bytes_left <= 0 || bytes_done <= 0) return(invisible(0))
+  needed <- max(held, 0) / bytes_done * bytes_left + largest_left * .rd_memory_file
+  if (is.na(free) || needed <= free) return(invisible(needed))
+  .rd_too_large(sprintf(paste0("%d of %d files are read and hold %s; at that rate the %d to come need about %s more, and %s ",
+                               "are free. Stopped here, before the memory ran out"),
+                        done, of, .rd_bytes_said(held), of - done, .rd_bytes_said(needed), .rd_bytes_said(free)),
+                needed, free, cache, caller)
+}
+
+.rd_files_said <- function(files) if (files == 1L) "1 file" else sprintf("%s files", format(files, big.mark = ","))
+
+# How many files may be parsed side by side: as many as `cores`, and no more than the free memory holds at the
+# peak of the largest.
+.rd_cores_fit <- function(cores, largest, free, by = .rd_memory_file) {
+  if (cores <= 1 || is.na(free) || largest <= 0) return(cores)
+  max(1, min(cores, floor(free / (largest * by))))
+}
+
+# The columns of `papers` that are asked for: all but `drop`, or `keep` alone (in the order of the data), with
+# the columns `also` needs for what is said of the whole.
+.rd_columns <- function(papers, drop, keep, also = character()) {
+  if (!is.null(keep)) return(papers[intersect(names(papers), c(keep, also))])
+  papers[setdiff(names(papers), drop)]
+}
+
+# ---- the folder of files once read ----------------------------------------------------------------------------
+
+# The file of `cache` that holds the reading of `file`: its name, and a mark of what was read (the file by its
+# place, size and time of change, the format, the further arguments, the version of the package). Another
+# version, or a file changed since, has another mark and is read again.
+.rd_cache_file <- function(cache, file, format, further) {
+  described <- paste(normalizePath(file, winslash = "/", mustWork = TRUE), file.size(file),
+                     format(file.mtime(file), "%Y-%m-%d %H:%M:%OS3", tz = "UTC"), format,
+                     paste(deparse(further), collapse = ""), as.character(utils::packageVersion("scientometrics")), sep = "\n")
+  note <- tempfile("mark")
+  on.exit(unlink(note), add = TRUE, after = FALSE)
+  writeLines(described, note, useBytes = TRUE)
+  mark <- substr(unname(tools::md5sum(note)), 1L, 12L)
+  file.path(cache, sprintf("%s-%s.rds", gsub("[^A-Za-z0-9._-]", "_", basename(file)), mark))
+}
+
+# What a file of the cache holds: the papers and what the reading said, or NULL, with a warning that names the
+# file, when it cannot be read (a file cut short): the export is then read again.
+.rd_cache_read <- function(kept) {
+  held <- tryCatch(readRDS(kept), error = \(e) e, warning = \(w) w)
+  whole <- is.list(held) && is.data.frame(held$papers) && is.character(held$said)
+  if (whole) return(held)
+  warning(warningCondition(
+    sprintf("data_read: the file %s of the cache could not be read (%s) and is passed over; its export is read again", kept,
+            if (inherits(held, "condition")) conditionMessage(held) else "it does not hold the papers of a file"),
+    class = "scientometrics_cache_unreadable", call = NULL))
+  NULL
+}

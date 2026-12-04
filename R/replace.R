@@ -48,6 +48,27 @@
   list(table = table, skipped = sum(empty))
 }
 
+# A column about to be rewritten, as text. A factor holds only its levels: a value written into it that is
+# not one of them would be NA, with a warning. The column as it was is kept beside it by the caller.
+.rp_text <- function(papers, column) {
+  if (is.factor(papers[[column]])) papers[[column]] <- as.character(papers[[column]])
+  papers
+}
+
+# The ids once `id` itself was rewritten: every paper still has one, and no two papers share one, or the
+# result could not be read by any verb (data_tidy() refuses it).
+.rp_ids_kept <- function(papers, column, caller) {
+  if (!identical(column, "id")) return(invisible(papers))
+  missing <- sum(is.na(papers$id) | !nzchar(trimws(as.character(papers$id))))
+  repeated <- unique(papers$id[duplicated(papers$id) & !is.na(papers$id)])
+  if (missing > 0L || length(repeated) > 0L) {
+    .bad_input(sprintf(paste0("%s: `id` tells the papers apart, and this would leave %d papers without one and %d ids ",
+                              "held by several papers%s; nothing is changed"), caller, missing, length(repeated),
+                       if (length(repeated) > 0L) sprintf(" (such as %s)", paste(utils::head(repeated, 3L), collapse = ", ")) else ""))
+  }
+  invisible(papers)
+}
+
 #' Replace the values of a column by a table of old and new values
 #'
 #' @description
@@ -74,6 +95,10 @@
 #'
 #' Only the papers in which a value is replaced are rewritten, their values
 #' joined with `sep` and a space; every other paper keeps its text exactly.
+#' A column that is a factor is returned as text (a factor cannot hold a
+#' value that is not one of its levels); `<column>_original` keeps the
+#' factor. `id` tells the papers apart: a replacement in `id` that would
+#' leave two papers with one id, or a paper without one, is refused.
 #'
 #' @param data A bibliography ([data_tidy()], [data_read()]) or a
 #'   bibliometrix data frame.
@@ -101,8 +126,9 @@
 #'   references apart): nothing else is dropped. Raises
 #'   `scientometrics_bad_input` for a bad `data`, `column`, `replace`,
 #'   `from`, `to`, `merge` or `sep`, a file that is not there, an answer that
-#'   is not `yes`, `no` or empty, and one value given two different
-#'   replacements.
+#'   is not `yes`, `no` or empty, one value given two different
+#'   replacements, and a replacement in `id` after which the ids would no
+#'   longer be present and different for every paper.
 #'
 #' @examples
 #' papers <- data_tidy(data.frame(
@@ -163,7 +189,9 @@ data_replace <- function(data, column, replace, from = "from", to = "to", merge 
     if (!original %in% names(papers)) papers[[original]] <- papers[[column]]
     rewritten <- vapply(split(value[paper %in% changed], paper[paper %in% changed]), paste, character(1),
                         collapse = if (is.null(sep)) "" else paste0(sep, " "))
+    papers <- .rp_text(papers, column)
     papers[[column]][as.integer(names(rewritten))] <- rewritten
+    .rp_ids_kept(papers, column, "data_replace")
   }
   found <- seq_len(nrow(table)) %in% hit
   message(sprintf("data_replace: %s: %d of %d values found; %s entries replaced in %s papers%s", column,
@@ -211,8 +239,10 @@ data_replace <- function(data, column, replace, from = "from", to = "to", merge 
     if (keep_original && !original %in% names(papers)) papers[[original]] <- papers[[column]]
     kept <- !gone & spelled$paper %in% changed
     joined <- vapply(split(spelled$written[kept], spelled$paper[kept]), paste, character(1), collapse = paste0(sep, " "))
+    papers <- .rp_text(papers, column)
     papers[[column]][changed] <- NA_character_
     papers[[column]][as.integer(names(joined))] <- joined
+    .rp_ids_kept(papers, column, caller)
   }
   found <- seq_along(words) %in% hit
   message(sprintf("%s: remove: %s: %d of %d values found; %s entries removed from %s papers; %s papers left with none",

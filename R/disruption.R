@@ -238,6 +238,11 @@
 #'
 #' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
 #'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
+#' @param cited The references of the papers, for papers read without them:
+#'   the table of [reference_read()] (or [reference_extract()]) read with
+#'   `id`, matched to `data` by `id` (see [reference_read()]). The
+#'   references of a paper without a year are not in the table. Default
+#'   `NULL`: the references are in `data`.
 #' @return A `scientometrics_result` with two tables, each read with
 #'   [get_results()]:
 #'
@@ -342,7 +347,7 @@
 #' @export
 citation_disruption <- function(data, window = 5, shared = 5, min_citations = 1, by = c("doi", "title"),
                              identity = c("work", "text"), id = NULL, sep = ";", span = NULL, cores = 1,
-                             min_references = 1, shared_variant = c("threshold", "crossdi")) {
+                             min_references = 1, shared_variant = c("threshold", "crossdi"), cited = NULL) {
   # Every argument is checked before the data is read, each refusal classed.
   .bb_whole(window, "window")
   .bb_whole(shared, "shared")
@@ -358,7 +363,7 @@ citation_disruption <- function(data, window = 5, shared = 5, min_citations = 1,
   shared_variant <- .nv_one_of(shared_variant, c("threshold", "crossdi"), "shared_variant")
   if (identical(identity, c("work", "text"))) identity <- "work"
   identity <- .rf_identity(identity)
-  data <- .bb_span(.bb_check(data), span)
+  data <- .bb_span(.bb_cited(.bb_check(data), cited, "citation_disruption"), span)
   .dr_check_data(data, sep)
   ids <- .ct_ids(data, id, "disruption_index")
   year <- .bb_years(data$PY, .bb_tidy_names("PY"))

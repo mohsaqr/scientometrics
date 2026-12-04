@@ -1,7 +1,9 @@
 # ---- the exports data_read() reads, how each is told apart, and what is shared ------
 #
-# Every reader copies: each record and each field of the export is kept, under a
-# tidy name, as the export writes it. What a reader works out (the full names in
+# Every reader copies: each record is kept, and its fields under tidy names, as the
+# export writes them. A table and a list of tags are kept whole; of a nested export
+# (OpenAlex JSON, Crossref JSON, PubMed XML) the reader keeps the fields it names,
+# which the help of data_read() lists. What a reader works out (the full names in
 # `authors`, a year as a number, the references of Dimensions and Crossref written
 # in one form) is said in a message and the field as exported is kept beside it.
 
@@ -233,13 +235,24 @@ data_formats <- function() .rd_formats
 
 # The tidy names of the columns of an export: those `known` lists by its own name, the others in lower case with
 # "_" for what is not a letter or a digit ("Times Cited, All Databases" is times_cited_all_databases).
+# Two columns never share a name: "X-Y" and "X Y" are x_y and x_y_1, so that neither is lost when the columns are
+# then taken by name. A column `known` lists keeps its name before any other column that would be written the same.
 .rd_names <- function(columns, known) {
+  tidy <- .rd_plain_names(columns, known)
+  listed_first <- order(!columns %in% names(known))
+  tidy[listed_first] <- make.unique(tidy[listed_first], sep = "_")
+  tidy
+}
+
+# The tidy name of each column by itself: two columns can be written the same (see .rd_names()).
+.rd_plain_names <- function(columns, known) {
+  columns <- as.character(columns)
   named <- columns %in% names(known)
   tidy <- columns
   tidy[named] <- known[columns[named]]
   tidy[!named] <- gsub("^_+|_+$", "", gsub("[^a-z0-9]+", "_", tolower(columns[!named])))
-  tidy[!nzchar(tidy)] <- "column"
-  make.unique(tidy, sep = "_")
+  tidy[is.na(tidy) | !nzchar(tidy)] <- "column"
+  unname(tidy)
 }
 
 # Several values in one cell, joined by "; ". A ";" inside a value would cut it in two, so it is written ",".
@@ -250,8 +263,10 @@ data_formats <- function() .rd_formats
 }
 
 # Values that belong to the authors in their order, one per author: a missing one is an empty place ("; ; "),
-# so the n-th value stays the n-th author's. NA when no author has one.
+# so the n-th value stays the n-th author's. NA when no author has one. A value of white space alone is
+# none; every list written by this helper for one record has as many places as the record has authors.
 .rd_positional <- function(values) {
+  values <- trimws(as.character(values))
   if (length(values) == 0L || all(is.na(values) | !nzchar(values))) return(NA_character_)
   paste(ifelse(is.na(values), "", gsub(";", ",", values, fixed = TRUE)), collapse = "; ")
 }
@@ -335,6 +350,32 @@ data_formats <- function() .rd_formats
   year
 }
 
+# What a reader says of the counts .rd_count() could not read.
+.rd_count_said <- "%d citation counts not a whole number of 0 or more, kept in cited_by_count_raw"
+
+# The years of a column as written. `year` is .rd_year() of each cell; `unread` counts the cells that state no
+# year; `keep_raw` says that the column must be kept as written beside the numbers, which is so as soon as one
+# cell is more than four digits ("2020 Jun", "2021a", "in press"): the number alone would not tell what was there.
+.rd_years <- function(text) {
+  text <- as.character(text)
+  year <- .rd_year(text)
+  unread <- sum(!is.na(text) & is.na(year))
+  list(year = year, unread = unread, keep_raw = unread > 0L || any(!is.na(text) & !grepl("^[0-9]{4}$", text)))
+}
+
+# The counts of a column as written (the citations of a record). A count is a whole number of 0 or more that an
+# integer holds: "12", " 12 " and "12.0" are 12. Anything else is no count and is NA, never a number made to fit:
+# "1.9" is not 1, "-2" is not a count, "99999999999" is beyond an integer. `unread` marks those cells, so that
+# the caller keeps the column as written beside the numbers.
+.rd_count <- function(text) {
+  text <- trimws(as.character(text))
+  whole <- !is.na(text) & grepl("^[0-9]+(?:\\.0+)?$", text, perl = TRUE)
+  whole[whole] <- as.numeric(text[whole]) <= .Machine$integer.max
+  count <- rep(NA_integer_, length(text))
+  count[whole] <- as.integer(as.numeric(text[whole]))
+  list(count = count, unread = !is.na(text) & nzchar(text) & !whole)
+}
+
 # Every reader ends here: a blank cell is NA, the year and the citation count are numbers (a year that is not a
 # number is kept as written in `year_raw` and counted), `authors` holds the full names, given names first,
 # without special characters, the file and the database are named, and one message says what was read.
@@ -342,9 +383,10 @@ data_formats <- function() .rd_formats
   papers[] <- lapply(papers, \(column) if (is.character(column)) .sc_blank_to_na(column) else column)
   have <- \(column) if (column %in% names(papers)) as.character(papers[[column]]) else rep(NA_character_, nrow(papers))
   written_year <- have("year")
-  papers$year <- .rd_year(written_year)
-  unread <- sum(!is.na(written_year) & is.na(papers$year))
-  if (unread > 0L || any(!is.na(written_year) & !grepl("^[0-9]{4}$", written_year))) papers$year_raw <- written_year
+  years <- .rd_years(written_year)
+  papers$year <- years$year
+  unread <- years$unread
+  if (years$keep_raw) papers$year_raw <- written_year
   # A record without a year whose publication date states one takes the year of the date.
   from_date <- is.na(papers$year) & !is.na(.rd_year(have("publication_date")))
   if (any(from_date)) {
@@ -352,14 +394,14 @@ data_formats <- function() .rd_formats
     notes <- c(notes, sprintf("%d records without a year take the year of `publication_date`", sum(from_date)))
   }
   if ("cited_by_count" %in% names(papers)) {
-    # A count that is not a whole number is left missing, counted, and kept as written in `cited_by_count_raw`.
-    count <- trimws(have("cited_by_count"))
-    whole <- !is.na(count) & grepl("^[0-9]+$", count)
-    papers$cited_by_count <- rep(NA_integer_, nrow(papers))
-    papers$cited_by_count[whole] <- as.integer(count[whole])
-    if (any(!whole & !is.na(count))) {
-      papers$cited_by_count_raw <- count
-      notes <- c(notes, sprintf("%d citation counts not a whole number, kept in cited_by_count_raw", sum(!whole & !is.na(count))))
+    # A count that is not a whole number of 0 or more is left missing, counted, and kept as written in
+    # `cited_by_count_raw` (see .rd_count()).
+    written_count <- trimws(have("cited_by_count"))
+    counts <- .rd_count(written_count)
+    papers$cited_by_count <- counts$count
+    if (any(counts$unread)) {
+      papers$cited_by_count_raw <- written_count
+      notes <- c(notes, sprintf(.rd_count_said, sum(counts$unread)))
     }
   }
   if (!"authors" %in% names(papers) && "authors_raw" %in% names(papers)) {

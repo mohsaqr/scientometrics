@@ -1122,6 +1122,19 @@ field_trends <- function(data, span = NULL, conf_level = 0.95, adjust = "none", 
   .ft_one_word(indicators) %in% wanted | .ft_one_word(sections) %in% wanted
 }
 
+# The run of consecutive years each row belongs to, one number per row: rows of one `series` whose years follow
+# each other year by year share a run, and a year that is missing (or another series) starts a new one. The rows
+# can come in any order. Used to draw a line or a band that stops at a gap.
+.ft_runs <- function(series, year) {
+  if (length(year) == 0L) return(integer(0))
+  code <- match(series, unique(series))
+  at <- order(code, year, method = "radix")
+  starts <- c(TRUE, code[at][-1L] != code[at][-length(at)] | abs(diff(year[at]) - 1) > 1e-8)
+  runs <- integer(length(at))
+  runs[at] <- cumsum(starts)
+  runs
+}
+
 .bb_plot_field_status <- function(table, about, measure = NULL) {
   years <- about$tables$years
   # The rows of the main table are in the order of the indicators of `years`.
@@ -1136,14 +1149,28 @@ field_trends <- function(data, span = NULL, conf_level = 0.95, adjust = "none", 
   # The panel names the indicator only: whether a series rises is for the reader of the tested table to say.
   years$panel <- factor(years$label, levels = unique(years$label))
   years$fitted <- table$intercept[at] + table$slope[at] * years$year
+  # A year without a value is a gap, not a point on the way from the year before to the year after: the line
+  # joins runs of consecutive measured years only, and so does the band, which has runs of its own, since a year
+  # can have a value and no interval. A year measured alone is a point, and its interval a vertical line.
   measured <- years[!is.na(years$value), , drop = FALSE]
+  measured$run <- .ft_runs(measured$indicator, measured$year)
   banded <- measured[!is.na(measured$conf_low) & !is.na(measured$conf_high), , drop = FALSE]
+  banded$run <- .ft_runs(banded$indicator, banded$year)
+  alone <- \(rows) !(rows$run %in% rows$run[duplicated(rows$run)])
   ggplot2::ggplot(measured, ggplot2::aes(x = .data$year)) +
-    ggplot2::geom_ribbon(data = banded, ggplot2::aes(ymin = .data$conf_low, ymax = .data$conf_high),
+    ggplot2::geom_ribbon(data = banded[!alone(banded), , drop = FALSE],
+                         ggplot2::aes(ymin = .data$conf_low, ymax = .data$conf_high, group = .data$run),
                          fill = .bb_palette[6L], alpha = 0.35) +
+    ggplot2::geom_linerange(data = banded[alone(banded), , drop = FALSE],
+                            ggplot2::aes(ymin = .data$conf_low, ymax = .data$conf_high),
+                            colour = .bb_palette[6L], alpha = 0.6, linewidth = .bb_lw(1.2)) +
+    # The fitted trend is a model's line, straight through every year, measured or not: dashed, in a colour of
+    # its own, so that it is not read as observations.
     ggplot2::geom_line(data = measured[!is.na(measured$fitted), , drop = FALSE], ggplot2::aes(y = .data$fitted),
                        colour = .bb_palette[4L], linewidth = .bb_lw(0.7), linetype = "dashed") +
-    ggplot2::geom_line(ggplot2::aes(y = .data$value), colour = .bb_palette[1L], linewidth = .bb_lw(0.7)) +
+    ggplot2::geom_line(data = measured[!alone(measured), , drop = FALSE],
+                       ggplot2::aes(y = .data$value, group = .data$run), colour = .bb_palette[1L],
+                       linewidth = .bb_lw(0.7)) +
     ggplot2::geom_point(ggplot2::aes(y = .data$value), colour = .bb_palette[1L], size = 1.4) +
     ggplot2::facet_wrap(ggplot2::vars(.data$panel), scales = "free_y", ncol = min(3L, length(indicators)),
                         labeller = ggplot2::label_wrap_gen(width = 34L)) +

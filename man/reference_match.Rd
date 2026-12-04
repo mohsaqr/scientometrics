@@ -10,7 +10,8 @@ reference_match(
   id = NULL,
   strip_quotes = TRUE,
   sep = ";",
-  span = NULL
+  span = NULL,
+  cited = NULL
 )
 }
 \arguments{
@@ -38,6 +39,12 @@ reference are removed, as bibnets does: \code{TRUE} (default) or \code{FALSE}.}
 \code{c(2000, NA)}. Papers outside it, and papers without a year, are left
 out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
+
+\item{cited}{The references of the papers, for papers read without them:
+the table of \code{\link[=reference_read]{reference_read()}} (or \code{\link[=reference_extract]{reference_extract()}}) read with
+\code{id}, matched to \code{data} by \code{id} (see \code{\link[=reference_read]{reference_read()}}). The
+references of a paper without a year are not in the table. Default
+\code{NULL}: the references are in \code{data}.}
 }
 \value{
 A \code{scientometrics_result} with two tables.

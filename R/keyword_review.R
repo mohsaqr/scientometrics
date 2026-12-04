@@ -241,14 +241,19 @@ print.saqr_proposals <- function(x, n = 10, ...) {
 #' @param model The model's name, such as `"gpt-5-mini"`,
 #'   `"claude-haiku-5-5"`, `"gemini-3-flash"` or `"gemma3n"`. Default
 #'   `NULL`: the model `provider` holds; one of the two is needed.
-#' @param key The API key. Default `NULL`: the key of the service the request
-#'   goes to, found as [key_get()] finds it (the environment variable, the key
-#'   stored by [key_set()], or a hidden prompt). The service is read from the
-#'   address, so the key of one service is never sent to another, and a server
-#'   on this computer is sent none.
+#' @param key The API key, sent to the server of this call; it leaves this
+#'   computer over `https://` only. Default `NULL`: the key of the service
+#'   the request goes to, found as [key_get()] finds it (the environment
+#'   variable, the key stored by [key_set()], or a hidden prompt). A stored
+#'   key is sent only to the origin of its provider (scheme, host and port:
+#'   the service's own, or the `url` [key_set()] holds for it), so the key of
+#'   one service is never sent to another, and a server on this computer is
+#'   sent none.
 #' @param url The server, for anything but OpenAI, Anthropic and Gemini, such
-#'   as `"https://openrouter.ai/api/v1"` or `"http://localhost:11434/v1"`. A
-#'   bare address gets `/v1`. Default `NULL`: read from `model`.
+#'   as `"https://openrouter.ai/api/v1"` or `"http://localhost:11434/v1"`,
+#'   without a user name, `?` or `#`. A bare address gets `/v1`. A server
+#'   that is not this computer and that no provider was set up for with
+#'   [key_set()] needs `key`. Default `NULL`: read from `model`.
 #' @param instructions Anything the model should know, in plain words, such
 #'   as `"The papers are on chatbots in education. Prefer AI to ARTIFICIAL
 #'   INTELLIGENCE."` Default `NULL`: the model works out the field from the
@@ -259,8 +264,10 @@ print.saqr_proposals <- function(x, n = 10, ...) {
 #'   yet answered.
 #' @param provider A provider set up with [key_set()], such as
 #'   `"openrouter"` or a name of your own: its key, its `url`, its `model` and
-#'   its further settings are used, unless given here. Default `NULL`: the
-#'   service is read from `model` and `url`.
+#'   its further settings are used, unless given here. Its key is sent to
+#'   its own server only: a `url` given here that is another server is
+#'   refused unless `key` is given too. Default `NULL`: the service is read
+#'   from `model` and `url`.
 #'
 #' @return `x`, a `saqr_proposals` object, with the AI's answers filled in
 #'   for the pairs asked: `ai_verdict` (`same`, `different`, `unsure` or
@@ -274,9 +281,15 @@ print.saqr_proposals <- function(x, n = 10, ...) {
 #'   result, without a `model` (given or held by `provider`), and for a
 #'   `key`, `url`, `instructions` or `again` outside the values above;
 #'   `scientometrics_no_key` when no key is found for the service;
+#'   `scientometrics_untrusted_endpoint` (also a `scientometrics_no_key`)
+#'   when no key was set up for the server, or `provider` is named for a
+#'   server that is not its own; `scientometrics_insecure_endpoint` (also a
+#'   `scientometrics_bad_input`) when a key would leave this computer
+#'   without `https://`;
 #'   `scientometrics_missing_package` without httr2 or jsonlite; and
 #'   `scientometrics_ai_failed` when the first request fails (a wrong key,
-#'   model or server). A later failure, or stopping the run, warns
+#'   model or server, or a server that redirects elsewhere: a redirect is
+#'   not followed). A later failure, or stopping the run, warns
 #'   `scientometrics_ai_failed` and keeps the answers so far; so does a run
 #'   that leaves pairs `failed`.
 #'
@@ -1028,23 +1041,24 @@ print.saqr_review <- function(x, ...) {
     .bad_input("give the model's name, e.g. model = \"gpt-5-mini\", or a `provider` whose model key_set() holds")
   }
   if (!is.null(key) && (!is.character(key) || length(key) != 1L)) .bad_input("`key` must be one string")
-  if (!is.null(url) && (!is.character(url) || length(url) != 1L || !grepl("^https?://", url))) {
-    .bad_input("`url` must be a web address starting with http:// or https://")
-  }
+  # The address is read strictly, once: the host read here is the host the request goes to.
+  host <- if (!is.null(url)) .key_endpoint(url)$host
   .kr_need("httr2")
   .kr_need("jsonlite")
-  service <- if (grepl("anthropic\\.com", url %||% "") || (is.null(url) && grepl("^claude", model))) "anthropic"
-    else if (grepl("generativelanguage\\.googleapis\\.com", url %||% "") || (is.null(url) && grepl("^gemini", model))) "gemini"
+  service <- if (is.null(host)) {
+    if (grepl("^claude", model)) "anthropic" else if (grepl("^gemini", model)) "gemini" else "openai"
+  } else if (grepl("(^|\\.)anthropic\\.com$", host)) "anthropic"
+    else if (identical(host, "generativelanguage.googleapis.com")) "gemini"
     else "openai"
   # Gemini is reached through Google's OpenAI-compatible endpoint.
   api <- if (identical(service, "anthropic")) "anthropic" else "openai"
   if (identical(service, "gemini")) url <- url %||% .ai_gemini_url
   url <- .ai_endpoint(url, api)
-  # The key of the service the request goes to, found as key_get() finds it;
-  # a server on this computer is sent none.
-  on_this_computer <- is.null(.key_provider_of(url))
-  key <- .key_for(if (on_this_computer) NULL else if (!is.null(provider)) .key_provider(provider) else .key_provider_of(url), key)
-  list(model = model, url = url, key = key, api = api, local = on_this_computer,
+  # Which key this address is sent is decided in one place, .key_route(): a
+  # stored key goes only to the origin of its provider, over https://, and a
+  # server on this computer is sent none.
+  sent <- .key_route(url, provider, key)
+  list(model = model, url = url, key = sent$key, api = api, local = sent$local,
        extras = settings[setdiff(names(settings), c("url", "model"))])
 }
 
@@ -1105,10 +1119,13 @@ print.saqr_review <- function(x, ...) {
 # errors (HTTP status, connection) propagate to review_ai(), which stops the run
 # and keeps what was answered.
 .ai_ask <- function(system_prompt, user_prompt, model, url, key, api, n_pairs, extras = list()) {
+  # A redirect is not followed: the key and the prompt go to the address they
+  # were meant for, and an answer that points elsewhere is an error.
   req <- httr2::request(url) |>
     httr2::req_timeout(120) |>
     httr2::req_retry(max_tries = 3) |>
-    httr2::req_error(body = .ai_error_body)
+    httr2::req_options(followlocation = FALSE) |>
+    httr2::req_error(is_error = \(resp) httr2::resp_status(resp) >= 300L, body = .ai_error_body)
   if (identical(api, "anthropic")) {
     req <- httr2::req_headers(req, `x-api-key` = key, `anthropic-version` = "2023-06-01",
                               .redact = "x-api-key")

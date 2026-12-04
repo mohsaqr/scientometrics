@@ -4,7 +4,16 @@
 \alias{data_read}
 \title{Read bibliographic exports into one tidy bibliography}
 \usage{
-data_read(path, format = "auto", cores = 1, drop = NULL, ...)
+data_read(
+  path,
+  format = "auto",
+  cores = 1,
+  drop = NULL,
+  keep = NULL,
+  cache = NULL,
+  check_memory = TRUE,
+  ...
+)
 }
 \arguments{
 \item{path}{A character vector: a file, several files, or a folder.}
@@ -24,10 +33,23 @@ Windows it is always 1, with a warning of class
 \code{scientometrics_serial}.}
 
 \item{drop}{A character vector of columns left out, by their names in the
-result, such as \code{"references"}: in a Scopus export the references are
-about two thirds of the data, and a corpus that does not fit in memory
-with them may fit without. A name the data does not have is passed
-over. Default \code{NULL}: every column is kept.}
+result, such as \code{"references"}: the references are the largest part of
+a Scopus export, and a corpus that does not fit in memory with them
+may fit without (see "Memory"). A name the data does not have is
+passed over. Default \code{NULL}: every column is kept.}
+
+\item{keep}{A character vector of the columns kept, by their names in the
+result, such as \code{c("title", "year", "authors", "keywords")}, in place
+of \code{drop}: every other column is left out. \code{id} is always there. A
+name the data does not have is passed over. Default \code{NULL}.}
+
+\item{cache}{A folder, one string, in which each file is kept once it is
+read and from which it is taken at the next call (see "A corpus of
+many gigabytes"); it is made when it is not there. Default \code{NULL}:
+nothing is written.}
+
+\item{check_memory}{Whether the reading is refused when the files would
+not fit in the free memory (see "Memory"). Default \code{TRUE}.}
 
 \item{...}{Further arguments of \code{bibnets::read_biblio()}, for
 \code{format = "generic"}.}
@@ -39,37 +61,51 @@ the other fields the exports hold; a field one file lacks is \code{NA} for
 its records. A message for each file counts its records, the years
 they span, its fields and how many records hold references. Raises
 \code{scientometrics_bad_input} for a \code{path} that holds no file, a file
-whose format cannot be told, a \code{format} not read here, a bad \code{cores} or
-\code{drop}, and a file without a record (a file with no content at all
+whose format cannot be told, a \code{format} not read here, a bad \code{cores},
+\code{drop}, \code{keep} (or both of them), \code{cache} or \code{check_memory}, and a file without a record (a file with no content at all
 read under a given CSV, JSON or XML \code{format} is refused by the parser
 instead, with an error of another class);
 \code{scientometrics_missing_package} when a format needs a package that is
 not installed (readxl for Excel, jsonlite for JSON, xml2 for PubMed XML,
 bibnets for \code{"generic"}); \code{scientometrics_parallel_failed} when a file
-read on another core fails.
+read on another core fails; \code{scientometrics_too_large} (also a
+\code{scientometrics_bad_input}, with the fields \code{needed} and \code{free} in
+bytes) when the files do not fit in the free memory;
+\code{scientometrics_not_written} when a file of \code{cache} cannot be written.
+Warns \code{scientometrics_cache_unreadable} for a file of \code{cache} that
+cannot be read; its export is read again.
 }
 \description{
 \code{data_read()} reads a file, several files or a folder of exports of
 Scopus, Web of Science, Dimensions, Lens, OpenAlex, PubMed, ERIC, the
 Cochrane Library or Crossref, and returns them as one bibliography in the
 shape of \code{\link[=data_tidy]{data_tidy()}}: one row per record, plain columns, an \code{id} for
-every record. Nothing the export holds is thrown away. \code{\link[=data_formats]{data_formats()}}
-lists every format read.
+every record. An export that is a table or a list of tags is kept whole;
+of a JSON or XML export the fields named below are kept (see "What is
+kept of each format"). \code{\link[=data_formats]{data_formats()}} lists every format read.
 }
 \details{
 Every export is read by a reader of this package, which copies: every
-record and every field is kept, under a tidy name and as it is written.
+record is kept, and its fields under tidy names and as they are written.
 What a reader works out is said in a message, and the field as exported
 is kept beside it:
 \itemize{
 \item \code{authors} are the full names, given names first, without special
 characters; the names as exported are in \code{authors_raw}, the names with
 initials (where the export gives them) in \code{authors_short}.
-\item \code{year} and \code{cited_by_count} are numbers; a year that is not a number,
-or a date, is kept as written in \code{year_raw}. The year of a date is a
-word of four digits ("Article em1881 2020", as ERIC writes it, is
-2020). A record without a year whose \code{publication_date} states one
-takes the year of the date, and the message counts them.
+\item \code{year} and \code{cited_by_count} are numbers, read by the same rules in
+every format. As soon as one year of a file is written as more than
+four digits (a date, \code{"2020 Jun"}, \code{"in press"}), the years as written
+are kept in \code{year_raw}. The year of a date is a word of four digits
+("Article em1881 2020", as ERIC writes it, is 2020). A record without
+a year whose \code{publication_date} states one takes the year of the date,
+and the message counts them. A citation count is a whole number of 0
+or more: one that is not (\code{"1.9"}, \code{"-2"}, a number too large for an
+integer) is \code{NA}, never a number made to fit; the message counts them
+and the counts as written are kept in \code{cited_by_count_raw}.
+\item Two columns of a table whose names are written the same way under
+tidy names (\code{"X-Y"} and \code{"X Y"} are both \code{x_y}) are both kept, the
+second numbered (\code{x_y_1}).
 \item Letters written twice in UTF-8 (\code{"LÃ³pez"} for \code{"López"},
 \code{"studentsâ€™"} for \code{"students’"}), which every database exports in a
 few cells, are written once, in every field, and the message counts
@@ -86,7 +122,14 @@ with initials are worked out into \code{authors_short}.
 \item OpenAlex writes the countries as two-letter codes: \code{country} names them
 (\code{"GB"} is \code{"United Kingdom"}) and \code{country_codes} keeps the codes;
 \code{corresponding_authors} and \code{corresponding_institutions} are read from
-OpenAlex's flags and identifiers.
+OpenAlex's flags and identifiers. The JSON of the API states the
+countries author by author, so \code{country} has one entry per author and
+\code{corresponding_country} is the flagged author's; where no author with
+a country is flagged it is the first author's who has one, and
+\code{corresponding_country_inferred} is \code{TRUE} for that record (\code{FALSE}
+for a flagged author's, \code{NA} without a country). \code{country_source} is
+\code{"authors"} for these records, and \code{\link[=country_extract]{country_extract()}} and
+\code{\link[=data_clean]{data_clean()}} keep their countries.
 \item RIS: authors written in both \code{AU} and \code{A1} are all kept (Web of Science
 writes a group author in \code{A1}), and a record without a document type
 (\code{M3}) takes the reference type of \code{TY} in words (\code{"JOUR"} is
@@ -111,9 +154,13 @@ has its own name (see the reference of \code{\link[=data_formats]{data_formats()
 References are kept as the export writes them, one reference between
 two \code{"; "}. Dimensions and Crossref give the parts of a reference as
 fields; they are written as text in the Web of Science form (\verb{FAMILY I, YEAR, SOURCE, Vvolume, Ppage, DOI doi}), which every reference verb
-reads, and the export's own is kept in \code{references_raw}. OpenAlex and
-Lens give the identifiers of the cited works, which \code{\link[=reference_match]{reference_match()}}
-matches to the papers of the data but which hold no year.
+reads, and the export's own is kept in \code{references_raw}: the cell as
+written for Dimensions; for Crossref the list of references with every
+field Crossref gives (the key, the DOI and who asserted it, the
+unstructured text), as JSON text that \code{jsonlite::fromJSON()} reads
+back. OpenAlex and Lens give the identifiers of the cited works, which
+\code{\link[=reference_match]{reference_match()}} matches to the papers of the data but which hold no
+year.
 
 The Scopus readers repair the references whose authors Scopus separated
 with \code{";"}. A Scopus BibTeX export gives \code{cited_by_count} and
@@ -133,14 +180,128 @@ are read, a message counts the records whose record ID (\code{source_id}) is
 that of a record of another file of the same database (two searches
 that overlap, or one export saved twice).
 }
+\section{What is kept of each format}{
+
+\itemize{
+\item A table (the CSV of Scopus, Dimensions, Lens and OpenAlex, the Excel
+and tab delimited files of Web of Science and Dimensions): every
+column, the ones this package does not name under their own name in
+lower case.
+\item A list of tags (Web of Science plain text, RIS, BibTeX, MEDLINE of
+PubMed and ERIC, Cochrane): every tag.
+\item OpenAlex JSON, a nested record: the fields in the result and no
+other. They are the work's identifier, title, year, publication date,
+type, language, DOI, PMID, citation count, volume, issue, pages, open
+access status and abstract; the name and ISSN-L of its primary source;
+of each author the name, identifier, ORCID, countries, institutions'
+names, raw affiliation strings and corresponding flag; the names of
+its keywords, concepts, topics and funders; and the identifiers and
+count of its cited works. The other locations, the institution
+identifiers, the scores of topics and concepts, the counts by year and
+anything else a work holds are not kept.
+\item Crossref JSON: the DOI, title, container title and its short form,
+year, type, volume, issue, pages, article number, publisher, ISSN,
+language, URL, citation and reference counts, abstract, subjects and
+funders' names; of each author the name, ORCID and affiliations; and
+the references, whole (\code{references_raw}). Licences, links, assertions,
+the dates other than the year and any other field are not kept.
+\item PubMed XML: the fields in the result (PMID, DOI, title, abstract,
+journal, year, volume, issue, pages, type, language, authors with
+their affiliations and ORCIDs, keywords, MeSH terms, funding agencies,
+references) and no other.
+\item \code{format = "generic"}: the standard fields of bibnets.
+}
+
+Where a format is not kept whole, keep the file itself with the
+analysis: a field left out cannot be recovered from the result. The
+message of each file counts the fields the export holds, not the fields
+kept.
+}
+
+\section{Memory}{
+
+The result is held in memory, and its text takes about as much room
+there as in the files. Measured on Scopus CSV exports of made-up text
+with the columns and the cell lengths of a real export (4 files of
+123 MB, R 4.5 on macOS; real exports differ with the length of their
+abstracts and references), per gigabyte of files:\tabular{lll}{
+   What is read \tab Result \tab Peak of the session \cr
+   every column \tab 1.2 GB \tab 2.2 GB \cr
+   \code{drop = "references"} \tab 0.5 GB \tab 1.3 GB \cr
+   \code{drop = "references"}, from a \code{cache} already filled \tab 0.5 GB \tab 0.8 GB \cr
+   \verb{keep = } eight short columns \tab 0.1 GB \tab 0.7 GB \cr
+}
+
+
+The peak is above the result because the reading of one file needs
+about three times its size while it lasts, and because memory R has
+let go of is not at once given back to the system. With many files the
+share of one file is small and the peak is nearer the result.
+
+So that a corpus too large for the machine is refused by \code{data_read()}
+and not ended by the system, which loses the session:
+\itemize{
+\item the number of files, their size and the free memory are said first;
+\item every column of files larger than the free memory is refused before
+anything is read;
+\item after each file the memory the files read so far took is measured,
+and the reading stops with an error when the files to come would not
+fit at that rate. The session and its variables are kept;
+\item with \code{cores} above 1, no more files are read side by side than the
+free memory holds at their peak.
+}
+
+The free memory is read from the system on Linux and macOS, and from
+R's own limit where one is set; where it cannot be told (Windows) none
+of this is checked. \code{check_memory = FALSE} reads without asking.
+
+\code{drop} and \code{keep} make the result smaller. For a Scopus CSV the header
+is read first and a column that is not wanted is passed over by the
+parser: it is never held in memory, nor repaired. The columns the
+reading itself needs (the year, the citation count, the names of the
+authors and the record ID) are read all the same and left out at the
+end. Every other format is parsed whole, as text, and a column is left
+out once its file is read. Messages that count repaired cells count the
+columns that were read.
+}
+
+\section{A corpus of many gigabytes}{
+
+\code{cache = "folder"} keeps each file in that folder as soon as it is
+read, with every column, and a later call takes it from there: a
+reading that stops (an error, a refusal for lack of memory, a session
+that ends) loses the file it was at and no other, and another choice of
+\code{drop} or \code{keep} reads no export again. A file is read again when it
+changed (its size or its time of change), and after an update of the
+package; the earlier files of the folder are then no longer used and
+may be deleted. The folder takes less room than the exports (two
+thirds, on the files above), and holds their data: keep it where the
+exports may be kept.
+
+The lightest reading of a large corpus is \code{cache} with \code{keep}, or with
+\code{drop = "references"}: the result holds the columns asked for alone,
+and the peak is the result and one file.
+
+The references of such a corpus are read apart, by \code{\link[=reference_read]{reference_read()}},
+from the same files and the same \code{cache}: it gives the table every
+\code{reference_} verb takes, one row per citing paper and cited work, without
+ever holding the text of the references of the whole corpus.
+}
+
 \examples{
 records <- system.file("extdata", "wos_records.txt", package = "scientometrics")
 papers <- data_read(records)
 papers
 data_read(records, drop = "references")
+data_read(records, keep = c("title", "year", "authors"))
+# Each file is kept in the folder once read; the second call reads no export.
+folder <- tempfile("read")
+data_read(records, cache = folder)
+data_read(records, cache = folder, drop = "references")
 }
 \seealso{
-\code{\link[=data_formats]{data_formats()}} for the formats read; \code{\link[=data_tidy]{data_tidy()}} for the
+\code{\link[=data_formats]{data_formats()}} for the formats read; \code{\link[=reference_read]{reference_read()}} for
+the references of a corpus too large to hold with them; \code{\link[=data_tidy]{data_tidy()}} for the
 shape of the result; \code{\link[=country_extract]{country_extract()}}, \code{\link[=data_duplicates]{data_duplicates()}} and
 \code{\link[=data_clean]{data_clean()}} for the steps that follow.
 }

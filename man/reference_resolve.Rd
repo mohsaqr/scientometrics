@@ -8,7 +8,10 @@ reference_resolve(data, key = NULL)
 }
 \arguments{
 \item{data}{A bibliography read from OpenAlex by \code{\link[=data_read]{data_read()}}, with the
-identifiers of the cited works in \code{references}.}
+identifiers of the cited works in \code{references}.
+Or the table of \code{\link[=reference_read]{reference_read()}} or \code{\link[=reference_extract]{reference_extract()}} of such a
+bibliography: the table is returned with each identifier written as a
+reference and the keys made again; it has no \code{references_raw}.}
 
 \item{key}{An OpenAlex API key. Default \code{NULL}: the key stored by
 \code{\link[=key_set]{key_set()}} when there is one, and none otherwise; OpenAlex answers

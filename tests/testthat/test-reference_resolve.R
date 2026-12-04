@@ -242,3 +242,19 @@ test_that("a cited author is written without the marks of direction of OpenAlex"
   expect_false(grepl(.oa_marks, written, perl = TRUE))
   expect_match(written, "^Rom\u00e1n-Gonz\u00e1lez M, 2016")
 })
+
+test_that("reference_resolve() of the table of references is the table of the resolved papers", {
+  skip_if_not_installed("httr2")
+  httr2::local_mocked_responses(openalex_mock(cited_works()))
+  papers <- cbind(id = c("a", "b", "c"), openalex_papers())
+  table <- quietly(reference_extract(papers, identity = "text", id = "id"))
+  resolved <- quietly(reference_resolve(table, key = "a-key-for-the-tests"))
+  of_papers <- quietly(reference_extract(quietly(reference_resolve(papers, key = "a-key-for-the-tests")), identity = "text", id = "id"))
+  expect_equal(resolved, of_papers, ignore_attr = TRUE)
+  expect_identical(attr(resolved, "not_found")$id, "W9")
+  expect_identical(get_results(resolved)$reference,
+                   c("Wing JM, 2006, Communications of the ACM, V49, P33, DOI 10.1145/1118178.1118215", "Papert S, 1980",
+                     "Wing JM, 2006, Communications of the ACM, V49, P33, DOI 10.1145/1118178.1118215", "W9"))
+  expect_message(reference_resolve(table, key = "a-key-for-the-tests"), "2 of 3 cited works found")
+  expect_error(reference_resolve(table, key = 1), class = "scientometrics_bad_input")
+})

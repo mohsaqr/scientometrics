@@ -28,6 +28,7 @@ networks(
   sep = ";",
   span = NULL,
   remove = NULL,
+  cited = NULL,
   ...
 )
 }
@@ -122,6 +123,16 @@ character vector, or a data frame or file whose first column holds them.
 Only a whole value is left out, never part of one; capitals and spacing
 are overlooked. The data is not changed, and a message counts what was
 left out. Default \code{NULL}: nothing.}
+
+\item{cited}{The references of the papers, for papers read without them:
+the table of \code{\link[=reference_read]{reference_read()}} (or \code{\link[=reference_extract]{reference_extract()}}) read with
+\code{id}, matched to \code{data} by \code{id}. A corpus too large to hold with its
+references is read as \code{data_read(path, drop = "references")} and
+\code{reference_read(path, id = "id")}; the networks of references, the
+coupling and the co-citation are then those of the papers read whole,
+except that the references of a paper without a year are not in the
+table. \code{remove} is not applied to them. Default \code{NULL}: the references
+are in \code{data}.}
 
 \item{...}{Further arguments of the bibnets function that builds the
 network. \code{top_n}, the earlier name of \code{n}, is taken for this version with a

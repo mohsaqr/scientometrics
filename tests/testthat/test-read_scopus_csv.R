@@ -54,7 +54,9 @@ test_that("a repeated record is kept, said, and listed on request", {
 test_that("country names a country for each author, and a paper is shared among them", {
   read <- read_quietly(write_csv())
   papers <- suppressMessages(country_extract(read))
-  expect_identical(setdiff(names(papers), names(read)), c("country", "corresponding_country"))
+  # With each of the two, where it comes from (review of 0.2.5, finding 4).
+  expect_identical(setdiff(names(papers), names(read)),
+                   c("country", "country_source", "corresponding_country", "corresponding_country_inferred"))
   # One entry per author, in the order of the authors: Finland twice on the first paper.
   expect_identical(papers$country, c("Finland; Spain; Finland", "Sweden", NA))
   expect_identical(papers$corresponding_country, c("Finland", "Sweden", NA))
@@ -66,7 +68,8 @@ test_that("country names a country for each author, and a paper is shared among 
   expect_equal(fractional$papers[fractional$name == "Spain"], 1 / 3)
   expect_equal(sum(fractional$papers), 2)
   expect_message(country_extract(read), "one entry per author, in the order of the authors: the country of 4 of 5 authorships")
-  expect_identical(setdiff(names(suppressMessages(country_extract(read, corresponding = FALSE))), names(read)), "country")
+  expect_identical(setdiff(names(suppressMessages(country_extract(read, corresponding = FALSE))), names(read)),
+                   c("country", "country_source"))
 })
 
 test_that("without the field that ties authors to addresses the entries are per address, and a message says so", {

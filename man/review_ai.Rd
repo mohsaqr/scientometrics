@@ -21,15 +21,20 @@ review_ai(
 \code{"claude-haiku-5-5"}, \code{"gemini-3-flash"} or \code{"gemma3n"}. Default
 \code{NULL}: the model \code{provider} holds; one of the two is needed.}
 
-\item{key}{The API key. Default \code{NULL}: the key of the service the request
-goes to, found as \code{\link[=key_get]{key_get()}} finds it (the environment variable, the key
-stored by \code{\link[=key_set]{key_set()}}, or a hidden prompt). The service is read from the
-address, so the key of one service is never sent to another, and a server
-on this computer is sent none.}
+\item{key}{The API key, sent to the server of this call; it leaves this
+computer over \verb{https://} only. Default \code{NULL}: the key of the service
+the request goes to, found as \code{\link[=key_get]{key_get()}} finds it (the environment
+variable, the key stored by \code{\link[=key_set]{key_set()}}, or a hidden prompt). A stored
+key is sent only to the origin of its provider (scheme, host and port:
+the service's own, or the \code{url} \code{\link[=key_set]{key_set()}} holds for it), so the key of
+one service is never sent to another, and a server on this computer is
+sent none.}
 
 \item{url}{The server, for anything but OpenAI, Anthropic and Gemini, such
-as \code{"https://openrouter.ai/api/v1"} or \code{"http://localhost:11434/v1"}. A
-bare address gets \verb{/v1}. Default \code{NULL}: read from \code{model}.}
+as \code{"https://openrouter.ai/api/v1"} or \code{"http://localhost:11434/v1"},
+without a user name, \verb{?} or \verb{#}. A bare address gets \verb{/v1}. A server
+that is not this computer and that no provider was set up for with
+\code{\link[=key_set]{key_set()}} needs \code{key}. Default \code{NULL}: read from \code{model}.}
 
 \item{instructions}{Anything the model should know, in plain words, such
 as \code{"The papers are on chatbots in education. Prefer AI to ARTIFICIAL INTELLIGENCE."} Default \code{NULL}: the model works out the field from the
@@ -42,8 +47,10 @@ yet answered.}
 
 \item{provider}{A provider set up with \code{\link[=key_set]{key_set()}}, such as
 \code{"openrouter"} or a name of your own: its key, its \code{url}, its \code{model} and
-its further settings are used, unless given here. Default \code{NULL}: the
-service is read from \code{model} and \code{url}.}
+its further settings are used, unless given here. Its key is sent to
+its own server only: a \code{url} given here that is another server is
+refused unless \code{key} is given too. Default \code{NULL}: the service is read
+from \code{model} and \code{url}.}
 }
 \value{
 \code{x}, a \code{saqr_proposals} object, with the AI's answers filled in
@@ -58,9 +65,15 @@ Raises \code{scientometrics_bad_input} when \code{x} is not a \code{\link[=revie
 result, without a \code{model} (given or held by \code{provider}), and for a
 \code{key}, \code{url}, \code{instructions} or \code{again} outside the values above;
 \code{scientometrics_no_key} when no key is found for the service;
+\code{scientometrics_untrusted_endpoint} (also a \code{scientometrics_no_key})
+when no key was set up for the server, or \code{provider} is named for a
+server that is not its own; \code{scientometrics_insecure_endpoint} (also a
+\code{scientometrics_bad_input}) when a key would leave this computer
+without \verb{https://};
 \code{scientometrics_missing_package} without httr2 or jsonlite; and
 \code{scientometrics_ai_failed} when the first request fails (a wrong key,
-model or server). A later failure, or stopping the run, warns
+model or server, or a server that redirects elsewhere: a redirect is
+not followed). A later failure, or stopping the run, warns
 \code{scientometrics_ai_failed} and keeps the answers so far; so does a run
 that leaves pairs \code{failed}.
 }

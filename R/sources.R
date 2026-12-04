@@ -152,6 +152,16 @@ data_bibnets <- function(data, database = NULL) {
 #' given a new `id` in the order of the arguments. A field that one export
 #' lacks is empty (`NA`) for its records; a message names those fields.
 #'
+#' A bibliography that was merged before, or that otherwise states where
+#' its records came from, keeps what it states: a record with an `origin`
+#' keeps it, and one with an `origin_id` keeps it, so that a corpus put
+#' together in several steps still names the first source of every record
+#' and its `id` there. Only a record without one is given the name of its
+#' bibliography, or its `id`. The name such a bibliography has in this call
+#' is then written into `origin_merge`, for every record of the call; a
+#' message says so. A new bibliography cannot take the name of a source
+#' that another one already holds.
+#'
 #' A bibliography read by bibnets (list-columns) is first made tidy with
 #' [data_bibnets()]; a bibliometrix data frame with [data_tidy()].
 #'
@@ -170,11 +180,15 @@ data_bibnets <- function(data, database = NULL) {
 #'   the order given, so that it has as many rows as the bibliographies
 #'   together: `id` (new, `P00001`, ...), the fields of all the
 #'   bibliographies, then `origin` (the name of the bibliography the record
-#'   came from) and `origin_id` (its `id` there).
+#'   first came from) and `origin_id` (its `id` there). When a bibliography
+#'   already stated an `origin` or an `origin_id`, `origin_merge` (the name
+#'   of the bibliography of this call the record came in with) comes before
+#'   the two.
 #'
 #'   Raises `scientometrics_bad_input` when fewer than two bibliographies are
 #'   given, one is not a data frame with rows, one cannot be named (no name
-#'   and no single `database`), or two have the same name.
+#'   and no single `database`), two have the same name, or one is named as
+#'   a source that the records of another already come from.
 #'
 #' @references
 #' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
@@ -216,17 +230,31 @@ data_merge <- function(...) {
   tidied <- Map(\(one, label) {
     bibnets_shaped <- "authors" %in% names(one) && is.list(one$authors)
     papers <- if (bibnets_shaped) data_bibnets(one) else data_tidy(one)
-    names(papers)[names(papers) == "id"] <- "origin_id"
-    papers$origin <- label
-    papers
+    # What a record already says of its source stands: the first source and the id there.
+    papers$origin <- .so_stated(papers, "origin", label)
+    papers$origin_id <- .so_stated(papers, "origin_id", papers$id)
+    papers$origin_merge <- label
+    papers[setdiff(names(papers), "id")]
   }, given, labels)
+  # A bibliography that states a source was merged or labelled before this call.
+  lineage <- vapply(given, \(one) any(c("origin", "origin_id") %in% names(one)), logical(1))
+  held <- lapply(tidied, \(one) unique(one$origin))
+  taken <- vapply(seq_along(labels), \(i) labels[i] %in% unlist(held[-i]), logical(1))
+  if (any(taken)) {
+    .bad_input(sprintf("the bibliography named `%s` has the name of a source that the records of another already come from: give it another name",
+                       labels[taken][1L]))
+  }
+  if (!any(lineage)) tidied <- lapply(tidied, \(one) one[setdiff(names(one), "origin_merge")])
   columns <- unique(unlist(lapply(tidied, names)))
   lacking <- Filter(length, lapply(stats::setNames(tidied, labels), \(one) setdiff(columns, names(one))))
   tidied <- lapply(tidied, \(one) { one[setdiff(columns, names(one))] <- NA; one[columns] })
   stacked <- do.call(rbind, unname(tidied))
-  stacked <- stacked[c(setdiff(columns, c("origin", "origin_id")), "origin", "origin_id")]
+  provenance <- c(if (any(lineage)) "origin_merge", "origin", "origin_id")
+  stacked <- stacked[c(setdiff(columns, provenance), provenance)]
   rownames(stacked) <- NULL
-  counts <- table(factor(stacked$origin, levels = labels))
+  stopifnot("data_merge() must return every record given, each once" = nrow(stacked) == sum(vapply(given, nrow, integer(1))),
+            "data_merge() must name the source of every record" = !anyNA(stacked$origin) && !anyNA(stacked$origin_id))
+  counts <- vapply(tidied, nrow, integer(1))
   message(sprintf("data_merge: %s records (%s); nothing removed: data_deduplicate() removes the records that repeat",
                   format(nrow(stacked), big.mark = ","),
                   paste(sprintf("%s: %s", labels, format(as.integer(counts), big.mark = ",", trim = TRUE)), collapse = ", ")))
@@ -238,8 +266,22 @@ data_merge <- function(...) {
                               if (length(lacking[[label]]) > 8L) sprintf(" and %d more", length(lacking[[label]]) - 8L) else "")
                     }, character(1)), collapse = "; ")))
   }
+  if (any(lineage)) {
+    message(sprintf("data_merge: %s already stated where its records came from: `origin` and `origin_id` are kept as stated (%s), and `origin_merge` names the bibliography of this call",
+                    paste(labels[lineage], collapse = ", "),
+                    paste(utils::head(unique(unlist(held[lineage])), 8L), collapse = ", ")))
+  }
   message("data_merge: authors and references are as each database writes them; the same author or reference can be written two ways across the sources (author_clean(), reference_clean())")
   data_tidy(stacked)
+}
+
+# What each record already states in `column`, as text, and `otherwise` where it states nothing
+# (no such column, NA or blank).
+.so_stated <- function(papers, column, otherwise) {
+  otherwise <- rep_len(as.character(otherwise), nrow(papers))
+  if (!column %in% names(papers)) return(otherwise)
+  stated <- trimws(as.character(papers[[column]]))
+  ifelse(is.na(stated) | !nzchar(stated), otherwise, stated)
 }
 
 # ---- repeated records, removed by named rules ----------------------------------------
@@ -310,7 +352,7 @@ data_merge <- function(...) {
 
 # The fields a record has, for the choice of the record kept.
 .so_filled <- function(papers) {
-  counted <- setdiff(names(papers), c("id", "origin", "origin_id", "source_id", "file", "label"))
+  counted <- setdiff(names(papers), c("id", "origin", "origin_id", "origin_merge", "source_id", "file", "label"))
   if (length(counted) == 0L) return(rep(0L, nrow(papers)))
   as.integer(Reduce(`+`, lapply(papers[counted], \(column) !is.na(column) & nzchar(trimws(as.character(column))))))
 }
@@ -345,7 +387,28 @@ data_merge <- function(...) {
 # FALSE where a comparison is FALSE; not where it is TRUE or NA (a side without the value).
 .so_false <- function(x) !is.na(x) & !x
 
-.so_rules <- c(id = "same record id of the source", doi = "same DOI, titles not different",
+# The id a source gave a record, with the source it counts in: a database numbers its own records
+# only, so "17" of one database is not "17" of another. `key` is the database (capitals) and the id;
+# for a record that names no database, the bibliography it came with (`origin`) and the id; without
+# either, the id among the other such records. `known` is TRUE where the database is named. A blank
+# id is no id (`key` NA).
+.so_source_key <- function(papers) {
+  written <- \(column) {
+    if (!column %in% names(papers)) return(rep(NA_character_, nrow(papers)))
+    text <- trimws(as.character(papers[[column]]))
+    text[!is.na(text) & !nzchar(text)] <- NA_character_
+    text
+  }
+  local <- written("source_id")
+  database <- toupper(written("database"))
+  origin <- written("origin")
+  space <- ifelse(!is.na(database), paste0("database\r", database),
+                  ifelse(!is.na(origin), paste0("origin\r", origin), "unknown"))
+  data.frame(local = local, known = !is.na(database), key = ifelse(is.na(local), NA_character_, paste(space, local, sep = "\r")),
+             stringsAsFactors = FALSE)
+}
+
+.so_rules <- c(id = "same record id in the same database", doi = "same DOI, titles not different",
                abstract = "same title, year, first author and first 50 words of the abstract", doi_any_title = "same DOI, titles different",
                title_year = "same title and year; in one source, journals not different",
                confirmed = "confirmed by hand from the review", similar_title = "similar titles (for review only)")
@@ -362,12 +425,18 @@ data_merge <- function(...) {
 #'
 #' @details
 #' * `"id"`: the same id of the source (`source_id`: the EID of Scopus, the
-#'   accession number of another database). It is the record itself exported
-#'   twice, as happens when yearly exports overlap, and it is the safest
-#'   rule: on 198,991 Scopus records it removed 10,162, and in all 9,029 of
-#'   those pairs that have two abstracts the abstracts are the same. It
-#'   finds nothing between two databases, whose ids differ. A record without
-#'   an id is never taken for another.
+#'   accession number of another database) in the same database. It is the
+#'   record itself exported twice, as happens when yearly exports overlap,
+#'   and it is the safest rule: on 198,991 Scopus records it removed 10,162,
+#'   and in all 9,029 of those pairs that have two abstracts the abstracts
+#'   are the same. A database numbers its own records only, so the id is
+#'   read with the `database` of the record (in capitals): the same id in
+#'   two databases is two records, and nothing is removed between them. A
+#'   record that names no database is read with the bibliography it came
+#'   with (`origin`), and data with neither is taken as one source. The
+#'   same id under two such sources, or with a database on one side only,
+#'   is not removed but put in `review`. A record without an id, or with a
+#'   blank one, is never taken for another.
 #'
 #' * `"abstract"`: the same title, year and first author, and an abstract
 #'   that starts with the same 50 words, each read in capitals with its
@@ -384,15 +453,20 @@ data_merge <- function(...) {
 #' * `"doi"`: the same DOI, read in capitals and without a resolver in front
 #'   (`https://doi.org/`, `doi:`), so that the DOIs of all databases compare.
 #'   The chapters of a book can carry the book's DOI: a pair with the same
-#'   DOI and different titles is not removed but put in `review`. Across
+#'   DOI and different titles is not removed but put in `review`. A record
+#'   without a title takes the one title of its DOI; under a DOI with
+#'   several different titles it can be any of them, and is put in `review`
+#'   with each instead of joining them. Across
 #'   databases such a pair is often one paper whose title one database
 #'   shortens or translates; `"doi_any_title"` removes these pairs too, under
 #'   its own name. On a Scopus and an OpenAlex export of one field (25,649
 #'   records) `"doi"` removed 5,602 records and put 642 such pairs in
 #'   `review`.
 #' * `"title_year"`: the same title, in capitals and with its letters and
-#'   digits only, and the same year; a record without a year is not
-#'   matched. Two records of one source (one `origin`, or data without
+#'   digits only, and the same year; a record without a year, or whose
+#'   title has no letter or digit, is not matched. A pair that also shares
+#'   a DOI is found by this rule too, when it is the only one asked for.
+#'   Two records of one source (one `origin`, or data without
 #'   `origin`) with the same title and year in two different journals are
 #'   not removed but put in `review`: they are most often reviews of one book
 #'   in two journals. Across sources the journal is not compared, since
@@ -537,30 +611,39 @@ data_deduplicate <- function(data, rules = c("doi", "title_year"), keep = c("fil
   compared <- papers
   if ("doi" %in% names(compared)) compared$doi <- .so_doi(compared$doi)
   # With the id of the source as the only rule, no title or DOI is compared at all.
-  pairs <- if (by_content) data_duplicates(compared) else {
-    data.frame(id = character(), other_id = character(), by = character(), same_title = logical(), same_journal = logical(),
-               stringsAsFactors = FALSE)
-  }
-  pairs$rule <- ifelse(pairs$by == "doi", "doi", "title_year")
-  pairs$from <- match(pairs$id, papers$id)
-  pairs$to <- match(pairs$other_id, papers$id)
+  found <- .sc_duplicate_pairs(if (by_content) compared else compared[0L, , drop = FALSE])
+  # A pair is kept under every rule it satisfies, so that a pair with one DOI and one title and
+  # year is found by whichever of the two rules is asked for.
   # Pairs a rule does not settle, for review: a DOI shared by different titles (a book and its
-  # chapters, or a slip), and one title and year under two journals in one source (reviews of
-  # one book in two journals); across sources a journal is often written two ways.
-  one_source <- if ("origin" %in% names(papers)) papers$origin[pairs$from] == papers$origin[pairs$to] else rep(TRUE, nrow(pairs))
-  pairs$doubt <- ifelse(pairs$rule == "doi" & .so_false(pairs$same_title), "same DOI, different titles",
-                        ifelse(pairs$rule == "title_year" & .so_false(pairs$same_journal) & one_source,
-                               "same title and year, different journals in one source", NA_character_))
-  doubtful <- !is.na(pairs$doubt)
+  # chapters, or a slip), a record without a title under such a DOI (it can be any of them), and
+  # one title and year under two journals in one source (reviews of one book in two journals);
+  # across sources a journal is often written two ways.
+  by_doi <- found[found$by_doi, c("from", "to"), drop = FALSE]
+  by_doi$doubt <- ifelse(.so_false(found$same_title[found$by_doi]), "same DOI, different titles",
+                         ifelse(found$undecided[found$by_doi], "same DOI, no title beside different titles", NA_character_))
   # A DOI shared by different titles is removed only under its own rule, when asked for.
-  pairs$rule[pairs$rule == "doi" & doubtful] <- "doi_any_title"
-  doubtful <- doubtful & !(pairs$rule == "doi_any_title" & "doi_any_title" %in% rules)
+  by_doi$rule <- ifelse(is.na(by_doi$doubt), "doi", "doi_any_title")
+  by_title <- found[found$by_title_year, c("from", "to"), drop = FALSE]
+  one_source <- if ("origin" %in% names(papers)) papers$origin[by_title$from] == papers$origin[by_title$to] else rep(TRUE, nrow(by_title))
+  by_title$doubt <- ifelse(.so_false(found$same_journal[found$by_title_year]) & one_source,
+                           "same title and year, different journals in one source", NA_character_)
+  by_title$rule <- rep("title_year", nrow(by_title))
+  pairs <- rbind(by_doi, by_title)
+  doubtful <- !is.na(pairs$doubt) & !(pairs$rule == "doi_any_title" & "doi_any_title" %in% rules)
   applied <- pairs[pairs$rule %in% rules & !doubtful, c("from", "to", "rule")]
-  # The id the source gave: a record that repeats it is the same record, exported twice.
+  # The id the source gave: a record that repeats it in the same database is the same record,
+  # exported twice. The same id in two databases is two records. Where a record names no database,
+  # the same id under two sources is not settled, and is put in review.
+  unsettled <- data.frame(from = integer(), to = integer(), rule = character(), doubt = character(), stringsAsFactors = FALSE)
   if ("id" %in% rules) {
-    given <- as.character(papers$source_id)
-    again <- which(duplicated(given) & !is.na(given) & nzchar(given))
-    applied <- rbind(data.frame(from = match(given[again], given), to = again, rule = rep("id", length(again))), applied)
+    source <- .so_source_key(papers)
+    again <- which(duplicated(source$key) & !is.na(source$key))
+    applied <- rbind(data.frame(from = match(source$key[again], source$key), to = again, rule = rep("id", length(again))), applied)
+    stands <- which(!is.na(source$key) & !duplicated(source$key))
+    first <- stands[match(source$local[stands], source$local[stands])]
+    open <- first != stands & !(source$known[first] & source$known[stands])
+    unsettled <- data.frame(from = first[open], to = stands[open], rule = rep("id", sum(open)),
+                            doubt = rep("same record id, the database of a record not stated", sum(open)), stringsAsFactors = FALSE)
   }
   # The same title, year and first author, and an abstract that starts with the same 50 words.
   if ("abstract" %in% rules) {
@@ -596,6 +679,7 @@ data_deduplicate <- function(data, rules = c("doi", "title_year"), keep = c("fil
   doubts <- pairs[doubtful & pairs$rule %in% c(rules, if ("doi" %in% rules) "doi_any_title"), c("from", "to", "rule", "doubt"),
                   drop = FALSE]
   doubts$rule[doubts$rule == "doi_any_title"] <- "doi"
+  doubts <- rbind(unsettled, doubts)
   doubts <- doubts[group[doubts$from] != group[doubts$to], , drop = FALSE]
   doubted <- doubts$rule
   doubts <- data.frame(from = doubts$from, to = doubts$to, reason = doubts$doubt, similarity = rep(NA_real_, nrow(doubts)))

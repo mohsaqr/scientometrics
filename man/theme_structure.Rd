@@ -129,8 +129,11 @@ cluster: \code{cluster}, \code{rank} and the columns of \code{"documents"}.
 Raises \code{scientometrics_bad_input} for a bad \code{data} or argument, a
 missing column, \code{ngrams}, \code{stemming} or \code{stop_words} given for
 keywords, more clusters than terms, and fewer than three terms or three
-papers left; \code{scientometrics_missing_package} for \code{stemming = TRUE}
-without SnowballC. A \code{method} or \code{field} that is not one of the names is
+papers left; \code{scientometrics_too_large} (also a
+\code{scientometrics_bad_input}) when the table of the papers and terms kept
+is larger than the analysis takes on (see Size);
+\code{scientometrics_missing_package} for \code{stemming = TRUE} without
+SnowballC. A \code{method} or \code{field} that is not one of the names is
 refused by \code{\link[=match.arg]{match.arg()}}.
 }
 \description{
@@ -218,6 +221,14 @@ depend on the rule that cuts the tree, and on the terms kept: try another
 differing only in capitals are one keyword, shown as most papers write it
 (as \code{\link[=keyword_descriptives]{keyword_descriptives()}} counts them; data all in capitals is read as it is).
 Clean the keywords first (\code{\link[=keyword_clean]{keyword_clean()}}).
+
+\strong{Size.} The terms and papers kept are settled first, counting on the
+list of appearances, and only their table is made: memory follows the
+terms kept by \code{min_degree}, not the vocabulary. The analysis is dense. A
+table of more than 200 million cells (the papers kept times the terms
+kept, or the terms times the terms when that is more) is refused before
+it is made, with the numbers: raise \code{min_degree}. Where the memory is
+there, \code{options(scientometrics.dense_cells = )} sets another limit.
 }
 \examples{
 papers <- data.frame(

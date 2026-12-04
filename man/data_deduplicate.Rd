@@ -88,12 +88,18 @@ for review, not applied.
 \details{
 \itemize{
 \item \code{"id"}: the same id of the source (\code{source_id}: the EID of Scopus, the
-accession number of another database). It is the record itself exported
-twice, as happens when yearly exports overlap, and it is the safest
-rule: on 198,991 Scopus records it removed 10,162, and in all 9,029 of
-those pairs that have two abstracts the abstracts are the same. It
-finds nothing between two databases, whose ids differ. A record without
-an id is never taken for another.
+accession number of another database) in the same database. It is the
+record itself exported twice, as happens when yearly exports overlap,
+and it is the safest rule: on 198,991 Scopus records it removed 10,162,
+and in all 9,029 of those pairs that have two abstracts the abstracts
+are the same. A database numbers its own records only, so the id is
+read with the \code{database} of the record (in capitals): the same id in
+two databases is two records, and nothing is removed between them. A
+record that names no database is read with the bibliography it came
+with (\code{origin}), and data with neither is taken as one source. The
+same id under two such sources, or with a database on one side only,
+is not removed but put in \code{review}. A record without an id, or with a
+blank one, is never taken for another.
 \item \code{"abstract"}: the same title, year and first author, and an abstract
 that starts with the same 50 words, each read in capitals with its
 letters and digits only. It finds one paper under two ids or two DOIs.
@@ -110,15 +116,20 @@ on:
 \item \code{"doi"}: the same DOI, read in capitals and without a resolver in front
 (\verb{https://doi.org/}, \verb{doi:}), so that the DOIs of all databases compare.
 The chapters of a book can carry the book's DOI: a pair with the same
-DOI and different titles is not removed but put in \code{review}. Across
+DOI and different titles is not removed but put in \code{review}. A record
+without a title takes the one title of its DOI; under a DOI with
+several different titles it can be any of them, and is put in \code{review}
+with each instead of joining them. Across
 databases such a pair is often one paper whose title one database
 shortens or translates; \code{"doi_any_title"} removes these pairs too, under
 its own name. On a Scopus and an OpenAlex export of one field (25,649
 records) \code{"doi"} removed 5,602 records and put 642 such pairs in
 \code{review}.
 \item \code{"title_year"}: the same title, in capitals and with its letters and
-digits only, and the same year; a record without a year is not
-matched. Two records of one source (one \code{origin}, or data without
+digits only, and the same year; a record without a year, or whose
+title has no letter or digit, is not matched. A pair that also shares
+a DOI is found by this rule too, when it is the only one asked for.
+Two records of one source (one \code{origin}, or data without
 \code{origin}) with the same title and year in two different journals are
 not removed but put in \code{review}: they are most often reviews of one book
 in two journals. Across sources the journal is not compared, since

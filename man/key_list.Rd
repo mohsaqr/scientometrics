@@ -38,10 +38,13 @@ at a hidden prompt (in an interactive session), which keeps it out of
 the script and of the history. Settings given without a key keep the
 key already there.}
 
-\item{url}{The server the key is for, a web address starting with
-\verb{http://} or \verb{https://}, such as \code{"https://openrouter.ai/api/v1"} or
-\code{"http://localhost:11434/v1"}. Default \code{NULL}: the provider's own. A
-server on this computer takes no key, and none is asked for.}
+\item{url}{The server the key is for, a web address such as
+\code{"https://openrouter.ai/api/v1"} or \code{"http://localhost:11434/v1"},
+without a user name, \verb{?} or \verb{#}. It must start with \verb{https://} unless
+the server is this computer, a numeric address or a \code{.local} name.
+Default \code{NULL}: the provider's own. The key of the provider is sent to
+this server and to the provider's own, and to no other. A server on
+this computer takes no key, and none is asked for.}
 
 \item{model}{The model to use with this provider, one string, such as
 \code{"gpt-5-mini"}. Default \code{NULL}: named in each call.}
@@ -80,9 +83,15 @@ finds none and is not in an interactive session to ask for one, and
 when the prompt is left empty;
 \code{scientometrics_no_key} when \code{key_get()} finds no key and may not ask;
 \code{scientometrics_missing_package} when \code{store = "keychain"} and keyring
-is not installed. A \code{store} outside the two is refused by
-\code{\link[=match.arg]{match.arg()}}, with an error of base R's class. Warns
-\code{scientometrics_keychain} when the keychain cannot be read.
+is not installed; \code{scientometrics_insecure_endpoint} (also a
+\code{scientometrics_bad_input}) for a \code{url} on another computer that does
+not start with \verb{https://}; \code{scientometrics_not_written} when the file
+of settings cannot be written, and \code{scientometrics_settings_locked}
+when another session holds it for more than ten seconds. A \code{store}
+outside the two is refused by \code{\link[=match.arg]{match.arg()}}, with an error of base R's
+class. Warns \code{scientometrics_keychain} when the keychain cannot be
+read, and \code{scientometrics_settings_unreadable} when the file of
+settings cannot.
 }
 \description{
 \code{key_set()}, \code{key_get()}, \code{key_list()} and \code{key_remove()} are the one way
@@ -126,12 +135,28 @@ file by the package, and never placed in \code{options()}. The settings
 (\code{url}, \code{model} and those of \code{...}) are not secrets: given with
 \code{store = "keychain"} they are written to one file, \code{providers.rds}, in
 the configuration folder of the package
-(\code{tools::R_user_dir("scientometrics", "config")}).
+(\code{tools::R_user_dir("scientometrics", "config")}). The file is written
+whole or not at all (to a file of its own, then renamed), and one session
+at a time, so that two sessions storing settings both keep theirs. A file
+that cannot be read is said in a warning
+(\code{scientometrics_settings_unreadable}) and kept, with \code{.unreadable} after
+its name, when the settings are next stored.
 
-When a request is sent, the provider whose key goes with it is read from
-the address of the server, so that the key of one service is never sent
-to another; a server on this computer (\code{localhost}, \verb{127.0.0.1}) is
-sent no key.
+A stored key is sent to one place only: the origin of its provider, which
+is the scheme, the host and the port together. For OpenAI
+(\verb{https://api.openai.com}), Anthropic (\verb{https://api.anthropic.com}), Gemini
+(\verb{https://generativelanguage.googleapis.com}), OpenRouter
+(\verb{https://openrouter.ai}), Groq (\verb{https://api.groq.com}), Mistral
+(\verb{https://api.mistral.ai}) and OpenAlex (\verb{https://api.openalex.org}) the
+package knows it; for any other server it is the \code{url} given to
+\code{key_set()} with the key. A name is never guessed from an address: a
+server no key was set up for is refused
+(\code{scientometrics_untrusted_endpoint}) until \code{key_set()} names it or a \code{key}
+is given in the call, and so is a \code{provider} named for a server that is
+not its own. A key leaves this computer over \verb{https://} only
+(\code{scientometrics_insecure_endpoint} otherwise). A server on this computer
+(\code{localhost}, \verb{127.0.0.1}), or one named by a numeric address or a \code{.local}
+name, is sent no stored key and needs none.
 }
 \examples{
 key_list()
