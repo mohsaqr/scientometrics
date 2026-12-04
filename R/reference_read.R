@@ -353,3 +353,10 @@ reference_read <- function(path, format = "auto", identity = c("work", "text"), 
   data$CR <- unname(split(table$reference[inside], factor(at[inside], levels = seq_len(nrow(data)))))
   data
 }
+
+# Which papers hold something in a column: a cell of text that is not blank, or, for references given apart
+# (.bb_cited()), a list that is not empty.
+.bb_cell_filled <- function(cells) {
+  if (is.list(cells)) return(lengths(cells) > 0L)
+  !is.na(.sc_blank_to_na(as.character(cells)))
+}

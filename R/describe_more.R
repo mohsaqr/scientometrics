@@ -63,6 +63,11 @@
 #'   `attention` or `self_loops`. `top_n`, the earlier name of `n`, is taken for
 #'   this version with a warning of class `scientometrics_renamed`.
 #'
+#' @param cited The references of the papers, for papers read without them:
+#'   the table of [reference_read()] (or [reference_extract()]) read with
+#'   `id`, matched to `data` by `id` (see [reference_read()]). The
+#'   references of a paper without a year are not in the table. Default
+#'   `NULL`: the references are in `data`.
 #' @return A `bibnets_network`, a data frame as bibnets returns it, one row
 #'   per link: `from`, `to`, `weight` (after `counting` and `similarity`) and
 #'   `count` (the papers the two share). bibnets writes the entries in
@@ -95,13 +100,13 @@
 network_of <- function(data,
                     network = c("authors", "keywords", "keywords_plus", "countries", "institutions", "sources", "references"),
                     counting = "full", similarity = "none", threshold = 0, min_occur = 1L, n = NULL,
-                    column = NULL, sep = ";", span = NULL, remove = NULL, ...) {
+                    column = NULL, sep = ";", span = NULL, remove = NULL, cited = NULL, ...) {
   earlier <- .earlier_arguments(list(...), c(top_n = "n"), if (!missing(n)) "n", others = TRUE)
   if ("n" %in% names(earlier$now)) n <- earlier$now$n
   top_n <- .bb_n_network(n)
   network <- match.arg(network)
   remove <- .bb_remove_list(remove)
-  data <- .bb_check(data)
+  data <- .bb_cited(.bb_check(data), cited, "network_of")
   .bb_needs_package("bibnets", "network_of()")
   data <- .bb_span(data, span)
   .bb_one_string(sep, "sep")
@@ -109,6 +114,9 @@ network_of <- function(data,
   .bb_needs(data, column)
   data <- .bb_country_cells(data, column, sep)
   # A network is built from the cells, so the values go from the copy it is built from.
+  if (!is.null(remove) && is.list(data[[column]])) {
+    .bad_input("`remove` is not for the references of `cited`: leave them out of the table")
+  }
   if (!is.null(remove)) data <- .rp_remove(data, column, remove, sep, "network_of", keep_original = FALSE)
   # The grammar of bibnets, handed to bibnets as it is given.
   grammar <- c(list(counting = counting, similarity = similarity, threshold = threshold, min_occur = min_occur,

@@ -2779,7 +2779,7 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
 .bb_describe_corpus <- function(data, sep, current_year, references) {
   has <- \(column) column %in% names(data)
   documents <- nrow(data)
-  filled <- \(column) !is.na(.sc_blank_to_na(as.character(data[[column]])))
+  filled <- \(column) .bb_cell_filled(data[[column]])
   # One row of the table: a section, what is measured, its value and, where the
   # value is a number of papers (or of authors), its share.
   row <- \(section, measure, value, percent = NA_real_) {
@@ -2908,10 +2908,12 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
 # block of papers at a time so the split references never sit in memory at once.
 .bb_references <- function(data, sep) {
   rows <- if ("SR" %in% names(data)) which(!duplicated(data$SR)) else seq_len(nrow(data))
-  cited <- as.character(data$CR)[rows]
+  # References given apart (.bb_cited()) are a list for each paper; a cell of text is split.
+  cited <- if (is.list(data$CR)) data$CR[rows] else as.character(data$CR)[rows]
   blocks <- split(seq_along(cited), ceiling(seq_along(cited) / 50000))
   distinct <- lapply(blocks, \(block) {
-    term <- .bb_on_unique(unlist(strsplit(cited[block], sep, fixed = TRUE), use.names = FALSE), \(written) trimws(.bb_squash(written)))
+    apart <- if (is.list(cited)) cited[block] else strsplit(cited[block], sep, fixed = TRUE)
+    term <- .bb_on_unique(unlist(apart, use.names = FALSE), \(written) trimws(.bb_squash(written)))
     unique(term[!is.na(term) & nzchar(term)])
   })
   length(unique(unlist(distinct, use.names = FALSE)))
@@ -3952,6 +3954,11 @@ field_growth <- function(data, year = "PY", drop_last = FALSE, conf_level = 0.95
 #'   nothing.
 #' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
 #'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
+#' @param cited The references of the papers, for papers read without them:
+#'   the table of [reference_read()] (or [reference_extract()]) read with
+#'   `id`, matched to `data` by `id` (see [reference_read()]). The
+#'   references of a paper without a year are not in the table. Default
+#'   `NULL`: the references are in `data`.
 #' @return `data_descriptives()` returns a `scientometrics_analysis`, made of parts:
 #'   `"corpus"`, `"citations"` and one per field described. Each table is
 #'   the `scientometrics_result` its own verb returns, and the verb takes it
@@ -4005,10 +4012,10 @@ field_growth <- function(data, year = "PY", drop_last = FALSE, conf_level = 0.95
 #' @export
 data_descriptives <- function(data, fields = NULL, n = 20, min_papers = c(1, 2, 5, 10, 20, 50, 100), share = c(0.01, 0.05, 0.10),
                    current_year = as.numeric(format(Sys.Date(), "%Y")), references = TRUE, cores = 1, sep = ";",
-                   span = NULL, every = NULL, remove = NULL, ...) {
+                   span = NULL, every = NULL, remove = NULL, cited = NULL, ...) {
   share <- .earlier_arguments(list(...), c(top = "share"), if (!missing(share)) "share")$now$share %||% share
   remove <- .bb_remove_list(remove)
-  data <- .bb_check(data)
+  data <- .bb_cited(.bb_check(data), cited, "data_descriptives")
   data <- .bb_span(data, span)
   n <- .bb_n(n)
   .bb_whole(cores, "cores")

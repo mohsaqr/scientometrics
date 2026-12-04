@@ -1,3 +1,9 @@
+# scientometrics 0.2.7
+
+* `cited = ` also gives the references of papers read without them to `network_of()`, `network_coupling()`,
+  `field_trends()` and `data_descriptives()`, from the table of `reference_read(path, id = "id")`. Each gives
+  what it gives of the papers read whole.
+
 # scientometrics 0.2.6
 
 Corrections after an outside review of 0.2.5 (22 findings). Several change what a cleaned bibliography holds:

@@ -188,3 +188,38 @@ test_that("reference_clean() of the table is the table of the cleaned papers", {
   expect_no_error(quietly(reference_age(cleaned)))
   expect_error(reference_clean(table, threshold = 2), class = "scientometrics_bad_input")
 })
+
+test_that("the coupling, the trends of the field and the descriptives give, with `cited`, what they give of the papers read whole", {
+  skip_if_not_installed("bibnets")
+  skip_if_not_installed("igraph")
+  folder <- citing_folder()
+  whole <- quietly(data_read(folder))
+  papers <- quietly(data_read(folder, drop = "references"))
+  cited <- quietly(reference_read(folder, id = "id"))
+  cases <- list(list(network_of, network = "references"),
+                list(network_coupling, minfreq = 1, runs = 2, label_field = NULL),
+                list(network_coupling, analysis = "sources", minfreq = 1, runs = 2, label_field = NULL),
+                list(network_coupling, minfreq = 1, runs = 2, label_field = NULL, impact = "local"),
+                list(field_trends), list(data_descriptives, current_year = 2026))
+  same <- vapply(cases, \(case) {
+    from_text <- suppressWarnings(quietly(do.call(case[[1L]], c(list(whole), case[-1L]))))
+    from_table <- suppressWarnings(quietly(do.call(case[[1L]], c(list(papers, cited = cited), case[-1L]))))
+    isTRUE(all.equal(from_table, from_text))
+  }, logical(1))
+  expect_true(all(same))
+  refused <- vapply(list(network_of, network_coupling, field_trends, data_descriptives), \(verb) {
+    inherits(tryCatch(quietly(verb(papers, cited = papers)), error = \(e) e), "scientometrics_bad_input")
+  }, logical(1))
+  expect_true(all(refused))
+  expect_error(quietly(network_of(papers, network = "references", cited = cited, remove = "x")), class = "scientometrics_bad_input")
+})
+
+test_that("a cell is filled when its text is not blank, or its list of references is not empty", {
+  expect_identical(.bb_cell_filled(c("a", "", NA, " ")), c(TRUE, FALSE, FALSE, FALSE))
+  expect_identical(.bb_cell_filled(list("a", character(), c("a", "b"))), c(TRUE, FALSE, TRUE))
+  # By hand: three distinct references as written, from a list as from cells of text.
+  apart <- data.frame(id = 1:2)
+  apart$CR <- list(c("A, 2001", "B, 2002"), c("A, 2001", "C, 2003"))
+  expect_identical(.bb_references(apart, ";"), 3L)
+  expect_identical(.bb_references(data.frame(CR = c("A, 2001; B, 2002", "A, 2001; C, 2003")), ";"), 3L)
+})

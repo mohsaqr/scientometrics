@@ -340,7 +340,7 @@
   papers <- nrow(data)
   dated <- !is.na(year)
   has <- \(column) column %in% names(data)
-  filled <- \(column) !is.na(.sc_blank_to_na(as.character(data[[column]])))
+  filled <- \(column) .bb_cell_filled(data[[column]])
   series <- list(papers = .ft_rows(years, .ft_count(year, years, dated), n = .ft_count(year, years, dated)))
 
   if (has("AU")) {
@@ -640,6 +640,11 @@
 #'
 #' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
 #'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
+#' @param cited The references of the papers, for papers read without them:
+#'   the table of [reference_read()] (or [reference_extract()]) read with
+#'   `id`, matched to `data` by `id` (see [reference_read()]). The
+#'   references of a paper without a year are not in the table. Default
+#'   `NULL`: the references are in `data`.
 #' @return A `scientometrics_result` of kind `"field_status"`, a list of
 #'   three data frames.
 #'
@@ -890,8 +895,8 @@
 #' get_results(status, "shares")
 #' @export
 field_trends <- function(data, span = NULL, conf_level = 0.95, adjust = "none", recent = 5, references = TRUE,
-                         min_papers = 1, sample_papers = NULL, sep = ";") {
-  data <- .bb_check(data)
+                         min_papers = 1, sample_papers = NULL, sep = ";", cited = NULL) {
+  data <- .bb_cited(.bb_check(data), cited, "field_trends")
   .bb_needs(data, "PY")
   .rf_check_span(span)
   .bb_one_string(sep, "sep")

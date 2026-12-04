@@ -17,6 +17,7 @@ network_of(
   sep = ";",
   span = NULL,
   remove = NULL,
+  cited = NULL,
   ...
 )
 }
@@ -67,6 +68,12 @@ character vector, or a data frame or file whose first column holds them.
 Only a whole value is left out, never part of one; capitals and spacing
 are overlooked. The data is not changed, and a message counts what was
 left out. Default \code{NULL}: nothing.}
+
+\item{cited}{The references of the papers, for papers read without them:
+the table of \code{\link[=reference_read]{reference_read()}} (or \code{\link[=reference_extract]{reference_extract()}}) read with
+\code{id}, matched to \code{data} by \code{id} (see \code{\link[=reference_read]{reference_read()}}). The
+references of a paper without a year are not in the table. Default
+\code{NULL}: the references are in \code{data}.}
 
 \item{...}{Further arguments of the bibnets function, such as \code{type},
 \code{attention} or \code{self_loops}. \code{top_n}, the earlier name of \code{n}, is taken for

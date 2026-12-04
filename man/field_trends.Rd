@@ -14,6 +14,7 @@ field_trends(
   min_papers = 1,
   sample_papers = NULL,
   sep = ";",
+  cited = NULL,
   n = 20,
   plot = FALSE
 )
@@ -57,6 +58,12 @@ papers with keywords of the smallest year tested. A year with fewer
 papers with keywords has no rarefied count.}
 
 \item{sep}{The separator between the values of one cell. Default \code{";"}.}
+
+\item{cited}{The references of the papers, for papers read without them:
+the table of \code{\link[=reference_read]{reference_read()}} (or \code{\link[=reference_extract]{reference_extract()}}) read with
+\code{id}, matched to \code{data} by \code{id} (see \code{\link[=reference_read]{reference_read()}}). The
+references of a paper without a year are not in the table. Default
+\code{NULL}: the references are in \code{data}.}
 
 \item{n}{How many rows of each table are shown when the result is printed or
 shown in a document: a whole number of 1 or more, or \code{Inf} or \code{"all"} for

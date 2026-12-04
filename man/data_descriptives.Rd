@@ -21,6 +21,7 @@ data_descriptives(
   span = NULL,
   every = NULL,
   remove = NULL,
+  cited = NULL,
   ...,
   plot = FALSE
 )
@@ -82,6 +83,12 @@ whose first column holds them. Only a whole value is left out, never
 part of one; capitals and spacing are overlooked. The data is not
 changed, and a message counts what was left out. Default \code{NULL}:
 nothing.}
+
+\item{cited}{The references of the papers, for papers read without them:
+the table of \code{\link[=reference_read]{reference_read()}} (or \code{\link[=reference_extract]{reference_extract()}}) read with
+\code{id}, matched to \code{data} by \code{id} (see \code{\link[=reference_read]{reference_read()}}). The
+references of a paper without a year are not in the table. Default
+\code{NULL}: the references are in \code{data}.}
 
 \item{...}{For \code{print()} and \code{plot()}, passed to the print or plot method
 of each table. For \code{data_descriptives()}: \code{top}, the earlier name of

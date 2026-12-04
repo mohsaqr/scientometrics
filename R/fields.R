@@ -361,6 +361,11 @@ three_fields <- function(data, left = "authors", middle = "keywords", right = "s
 #'
 #' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
 #'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
+#' @param cited The references of the papers, for papers read without them:
+#'   the table of [reference_read()] (or [reference_extract()]) read with
+#'   `id`, matched to `data` by `id` (see [reference_read()]). The
+#'   references of a paper without a year are not in the table. Default
+#'   `NULL`: the references are in `data`.
 #' @return A `scientometrics_result` with three tables.
 #'   `get_results(x, "coupling_clusters")` (also `as.data.frame(x)`), one
 #'   row per cluster in the order of their numbers: `cluster`, `label`,
@@ -433,7 +438,8 @@ network_coupling <- function(data, analysis = c("documents", "authors", "sources
                          field = c("references", "keywords", "keywords_plus"), n = 500, minfreq = 5,
                          impact = c("global", "local"), impact_floor = 1, cluster = .ff_algorithms, resolution = NULL,
                          seed = 123, runs = 10, label_field = "keywords", n_labels = 3, counting = "full",
-                         similarity = "none", threshold = 0, min_occur = 1L, sep = ";", span = NULL, remove = NULL, ...) {
+                         similarity = "none", threshold = 0, min_occur = 1L, sep = ";", span = NULL, remove = NULL,
+                         cited = NULL, ...) {
   analysis <- match.arg(analysis)
   field <- match.arg(field)
   impact <- match.arg(impact)
@@ -463,7 +469,7 @@ network_coupling <- function(data, analysis = c("documents", "authors", "sources
   remove <- .bb_remove_list(remove)
   .bb_needs_package("bibnets", "network_coupling()")
   .bb_needs_package("igraph", "network_coupling()")
-  data <- .bb_span(.bb_check(data), span)
+  data <- .bb_span(.bb_cited(.bb_check(data), cited, "network_coupling"), span)
   shared <- c(references = "CR", keywords = "DE", keywords_plus = "ID")[[field]]
   .bb_needs(data, c(shared, "PY", if (impact == "global") "TC",
                     switch(analysis, authors = "AU", sources = "SO", NULL)))
