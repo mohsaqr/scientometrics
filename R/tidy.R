@@ -409,6 +409,14 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, keep = NULL
   files <- found$file
   formats <- found$format
   further <- list(...)
+  # What is said of the whole (the records of one file that repeat those of another) needs these columns.
+  also <- c("source_id", "file", "database")
+  # A name in `drop` or `keep` that no file has (a slip of the keyboard) is refused, before the reading where the
+  # header says the columns (Scopus CSV), and after the first files otherwise.
+  asked <- c(drop, keep)
+  csv <- formats == "scopus_csv"
+  in_headers <- if (length(asked) > 0L) unique(unlist(lapply(files[csv], \(file) .rd_names(.sc_csv_header(file), .sc_csv_fields))))
+  if (length(asked) > 0L && all(csv)) .rd_columns_known(asked, in_headers, also)
   sizes <- file.size(files)
   total <- sum(sizes)
   of <- length(files)
@@ -427,8 +435,6 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, keep = NULL
     message(sprintf("data_read: the files are read %d at a time, not %d: the free memory holds no more at their peak",
                     width, min(cores, of)))
   }
-  # What is said of the whole (the records of one file that repeat those of another) needs these columns.
-  also <- c("source_id", "file", "database")
   wanted <- if (is.null(keep)) NULL else c(keep, also)
   # What each file says while it is read is kept and said by this process: a file read on another core cannot
   # say it itself. `whole` reads every column, for the cache; otherwise a column left out is not parsed.
@@ -441,12 +447,13 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, keep = NULL
       } else .rd_read(files[i], formats[i], ...)
       # The ids are given again once every file is read.
       read$id <- NULL
+      columns <- names(read)
       if (whole) read else .rd_columns(read, drop, keep, also)
     }, message = \(m) {
       said <<- c(said, sub("\n$", "", conditionMessage(m)))
       invokeRestart("muffleMessage")
     })
-    list(papers = papers, said = said)
+    list(papers = papers, said = said, columns = columns)
   }
   kept_in <- character()
   if (!is.null(cache)) {
@@ -471,7 +478,7 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, keep = NULL
       held <- .rd_cache_read(kept_in[i])
       if (is.null(held)) .bad_input(sprintf("%s could not be kept in the cache %s", basename(files[i]), cache))
     }
-    list(papers = .rd_columns(held$papers, drop, keep, also), said = held$said)
+    list(papers = .rd_columns(held$papers, drop, keep, also), said = held$said, columns = names(held$papers))
   }
   groups <- split(seq_along(files), ceiling(seq_along(files) / width))
   read <- vector("list", of)
@@ -491,6 +498,9 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, keep = NULL
     said <- setdiff(unique(unlist(lapply(read[group], `[[`, "said"))), told)
     invisible(lapply(said, message))
     told <- c(told, said)
+    if (length(asked) > 0L && !all(csv) && identical(group, groups[[1L]])) {
+      .rd_columns_known(asked, c(in_headers, unlist(lapply(read[group], `[[`, "columns"))), also)
+    }
     read[group] <- lapply(read[group], `[[`, "papers")
     done <- max(group)
     if (!is.na(free) && done < of) {

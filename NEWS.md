@@ -1,3 +1,9 @@
+# scientometrics 0.2.8
+
+* `data_read()` refuses a name in `drop` or `keep` that is no column of the files, before the reading, and names
+  the nearest column (`scientometrics_unknown_column`). A misspelt `drop = "refernces"` was passed over without
+  a word, and every column was read.
+
 # scientometrics 0.2.7
 
 * `cited = ` also gives the references of papers read without them to `network_of()`, `network_coupling()`,

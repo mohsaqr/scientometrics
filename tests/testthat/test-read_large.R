@@ -24,7 +24,8 @@ scopus_folder <- function(files = 3L) {
 test_that("`keep` gives the columns named and `id`, equal to those columns of the whole reading", {
   folder <- scopus_folder()
   whole <- quietly(data_read(folder))
-  few <- quietly(data_read(folder, keep = c("year", "title", "authors", "no_such_column")))
+  few <- quietly(data_read(folder, keep = c("year", "title", "authors", "keywords_plus_raw")))
+  # A name of the package that these exports do not have is passed over.
   expect_setequal(names(few), c("id", "title", "year", "authors"))
   expect_identical(few, whole[names(few)])
   # A column the reading needs but that is not asked for is not in the result.
@@ -224,4 +225,23 @@ test_that("the free memory is read from what Linux and macOS say, and is NA when
   expect_identical(.rd_bytes_said(154 * 2^20), "154 MB")
   free <- .rd_memory_free()
   expect_true(is.na(free) || (is.finite(free) && free >= 0))
+})
+
+test_that("a name in `drop` or `keep` that no file has is refused before the reading, with the nearest name", {
+  folder <- scopus_folder()
+  refused <- tryCatch(data_read(folder, drop = "refernces"), error = \(e) e)
+  expect_s3_class(refused, "scientometrics_unknown_column")
+  expect_s3_class(refused, "scientometrics_bad_input")
+  expect_identical(refused$unknown, "refernces")
+  expect_match(conditionMessage(refused), "did you mean \"references\"", fixed = TRUE)
+  # Before the reading: nothing is said of the files, and nothing is put in a cache.
+  cache <- tempfile("cache")
+  expect_no_message(expect_error(data_read(folder, keep = c("title", "yaer"), cache = cache), class = "scientometrics_unknown_column"))
+  expect_false(dir.exists(cache))
+  expect_error(quietly(data_read(folder, cache = tempfile("cache"), drop = "refernces")), class = "scientometrics_unknown_column")
+  # Invariant: the names of the package and the columns of the files are taken, in any order.
+  expect_identical(.rd_columns_known(c("references", "eid_like"), "eid_like"), c("references", "eid_like"))
+  expect_error(.rd_columns_known(c("references", "eid_like"), character()), class = "scientometrics_unknown_column")
+  expect_identical(names(quietly(data_read(folder, drop = c("references", "abstract")))),
+                   setdiff(names(quietly(data_read(folder))), c("references", "abstract")))
 })

@@ -467,8 +467,8 @@ test_that("data_read(): a file read twice is its records twice, and `drop` takes
   expect_identical(twice$id, sprintf("P%05d", 1:8))
   expect_identical(twice[5:8, setdiff(names(twice), "id")], `rownames<-`(twice[1:4, setdiff(names(twice), "id")], 5:8))
   expect_identical(twice[1:4, ], once)
-  # A name the data does not have is passed over; a name it has goes, and nothing else.
-  expect_identical(read_quietly(records, drop = "no_such_column"), once)
+  # A name that is no column is refused (a slip would leave the column in); a name the data has goes, and nothing else.
+  expect_error(read_quietly(records, drop = "no_such_column"), class = "scientometrics_unknown_column")
   dropped <- read_quietly(records, drop = "references")
   expect_identical(names(dropped), setdiff(names(once), "references"))
   expect_error(data_read(records, cores = 0), class = "scientometrics_bad_input")

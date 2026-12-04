@@ -167,3 +167,20 @@
     class = "scientometrics_cache_unreadable", call = NULL))
   NULL
 }
+
+# The names asked for in `drop` or `keep` are columns: one of the names the package gives (.bb_tags), or a column
+# the files have (`seen`). A name that is neither is refused with the nearest name there is: a misspelt `drop`
+# would leave the column in, and the reading would take the memory the caller meant to spare.
+.rd_columns_known <- function(asked, seen, also = character()) {
+  known <- unique(c(names(.bb_tags), "id", also, seen))
+  # What a reader could not read as a number is kept as written beside the column, in `<column>_raw`.
+  known <- c(known, paste0(known, "_raw"))
+  unknown <- setdiff(asked, known)
+  if (length(unknown) == 0L) return(invisible(asked))
+  nearest <- vapply(unknown, \(name) known[which.min(utils::adist(name, known))], character(1))
+  stop(errorCondition(
+    sprintf("data_read: %s no column of the files: %s. Nothing was left out or kept by that name",
+            if (length(unknown) == 1L) "this name is" else "these names are",
+            paste(sprintf("\"%s\" (did you mean \"%s\"?)", unknown, nearest), collapse = ", ")),
+    class = c("scientometrics_unknown_column", "scientometrics_bad_input"), unknown = unknown, call = NULL))
+}
