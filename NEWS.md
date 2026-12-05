@@ -1,3 +1,43 @@
+# scientometrics 0.3.2
+
+An overview of a corpus, and corrections after an audit of the arguments
+every verb shares.
+
+* A new chapter, "An overview of a corpus".
+
+* `drop` reads the years in the column the verb reads them in: with
+  `year = "other"` it dropped by the standard year column.
+* `plot()` of a subject gives each argument to the figures that take it
+  and keeps the others. A figure that refused one argument was drawn
+  without any, so years left out by `span` came back. A wrong `combined`,
+  `n`, `span` or `drop` is an error of the call.
+* `plot(x, span = , drop = )` chooses the years in the table the figure is
+  drawn from (`year` or `citing_year`); a figure that is not by year is
+  refused, not drawn unchanged. `plot()` of a result refuses an argument
+  it has not.
+* `reference_age()`, `reference_bursts()`, `reference_concentration()`,
+  `reference_periods()`, `reference_survival()`,
+  `reference_trajectories()` and `reference_turnover()` take `cited`, so
+  `references(data, cited = )` runs every analysis.
+* A ranking by period of more than 40 entries a period is drawn; it
+  failed on a missing column.
+* `networks(window = , plot = TRUE)` draws the network of each period and
+  returns a `scientometrics_networks`, which prints its periods.
+  `networks()` of several kinds of node refuses `cited`.
+* `network_measures()` on a network already built refuses `n`, `column`,
+  `span` and `remove`; they were ignored.
+* A value outside the choices of an argument (`output = "bogus"`) is
+  refused with `scientometrics_bad_input` in every verb; some gave an
+  error of base R's class.
+* `drop = Inf` is refused.
+* `data_descriptives()` prints an overview: the summary of the corpus,
+  then one line for each leading paper and entry with its main counts, in
+  place of wide tables that wrapped. `print(x, n = 5)` shows fewer.
+  `plot(x)` draws the papers per year, the most cited papers and one
+  figure with a panel of the leading entries of each field;
+  `combined = FALSE` gives one figure for each field, and `n` fewer bars.
+* The reference to Aria & Cuccurullo (2017) is taken out of the help.
+
 # scientometrics 0.3.0
 
 ## A corpus larger than the memory

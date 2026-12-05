@@ -61,11 +61,6 @@
 #'   `scientometrics_bad_input`) when a field is given under both its names
 #'   with different values.
 #'
-#' @references
-#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-#' comprehensive science mapping analysis. *Journal of Informetrics*, 11(4),
-#' 959-975. \doi{10.1016/j.joi.2017.08.007}
-#'
 #' @examples
 #' M <- data.frame(
 #'   AU = c("SAQR M;LOPEZ-PERNAS S", "TEDRE M"),
@@ -678,8 +673,8 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, keep = NULL
 #'   Raises `scientometrics_bad_input` for
 #'   a bad `data` or `sep`, a field `data` does not have, a `long` that is
 #'   not a data frame with `id` and the value column, or an `id` of `long`
-#'   that `data` does not have. A `field` outside the list is refused by
-#'   [match.arg()], with an error of base R's class.
+#'   that `data` does not have. A `field` outside the list is refused with
+#'   `scientometrics_bad_input`.
 #'
 #' @examples
 #' papers <- data_tidy(data.frame(
@@ -696,7 +691,7 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, keep = NULL
 #' @export
 data_long <- function(data, field = c("authors", "keywords", "keywords_plus", "institutions", "countries",
                                        "references"), sep = ";") {
-  field <- match.arg(field)
+  field <- .bb_arg(field)
   .bb_one_string(sep, "sep")
   papers <- data_tidy(data)
   column <- .bb_long_columns[[field]]
@@ -723,7 +718,7 @@ data_long <- function(data, field = c("authors", "keywords", "keywords_plus", "i
 #' @export
 data_wide <- function(data, long, field = c("authors", "keywords", "keywords_plus", "institutions", "countries",
                                              "references"), sep = ";") {
-  field <- match.arg(field)
+  field <- .bb_arg(field)
   .bb_one_string(sep, "sep")
   papers <- data_tidy(data)
   value <- .bb_long_fields[[field]]

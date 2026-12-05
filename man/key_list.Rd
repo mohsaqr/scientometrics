@@ -88,8 +88,7 @@ is not installed; \code{scientometrics_insecure_endpoint} (also a
 not start with \verb{https://}; \code{scientometrics_not_written} when the file
 of settings cannot be written, and \code{scientometrics_settings_locked}
 when another session holds it for more than ten seconds. A \code{store}
-outside the two is refused by \code{\link[=match.arg]{match.arg()}}, with an error of base R's
-class. Warns \code{scientometrics_keychain} when the keychain cannot be
+outside the two is refused with \code{scientometrics_bad_input}. Warns \code{scientometrics_keychain} when the keychain cannot be
 read, and \code{scientometrics_settings_unreadable} when the file of
 settings cannot.
 }

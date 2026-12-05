@@ -434,7 +434,7 @@
     }
     n <- earlier$n
   }
-  what <- match.arg(what)
+  what <- .bb_arg(what)
   remove <- .bb_remove_list(remove)
   data <- .bb_check(data)
   data <- .bb_span(data, span)
@@ -605,7 +605,7 @@
 #'   `scientometrics_missing_package` when maps, or bibnets for the links, is
 #'   not installed. Warns `scientometrics_map_unmatched` for a country that
 #'   is not on the map (Hong Kong, Macao), which is then not drawn. A
-#'   `measure` other than the two is refused by [match.arg()].
+#'   `measure` other than the two is refused with `scientometrics_bad_input`.
 #'
 #' @examples
 #' papers <- data_tidy(data.frame(
@@ -629,7 +629,7 @@ figure_map <- function(data, measure = c("papers", "percent"), links = FALSE, co
   if (inherits(data, "scientometrics_result") && identical(attr(data, "describe")$kind, "mobility")) {
     return(graphics::plot(data, type = "map"))
   }
-  measure <- match.arg(measure)
+  measure <- .bb_arg(measure)
   if (!(isTRUE(links) || isFALSE(links))) .bad_input("`links` must be TRUE or FALSE")
   data <- .bb_span(.bb_check(data), span)
   shaded <- as.data.frame(country_collaboration(data, n = Inf))
@@ -781,7 +781,7 @@ figure_network <- function(data, network = c("authors", "keywords", "keywords_pl
     return(invisible(splot(data, list(groups = paste("Community", found$community), legend = TRUE,
                                       legend_position = "bottomleft", legend_size = 0.7, legend_edge_colors = FALSE))))
   }
-  network <- match.arg(network)
+  network <- .bb_arg(network)
   edges <- as.data.frame(network_of(data, network, counting = counting, similarity = similarity, threshold = threshold,
                                  min_occur = min_occur, n = top_n, column = column, sep = sep, span = span,
                                  remove = remove))

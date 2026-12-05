@@ -122,8 +122,8 @@
 #'   did not run), `unit` (what `changed` counts), `seconds` (the time the
 #'   step took) and `said` (what the step said, or why it was left out).
 #'   Raises `scientometrics_bad_input` for a bad `data` or a switch that is
-#'   not `TRUE` or `FALSE`; an `output` outside the two is refused by
-#'   [match.arg()], with an error of base R's class. An error in a step is
+#'   not `TRUE` or `FALSE`; an `output` outside the two is refused with
+#'   `scientometrics_bad_input`. An error in a step is
 #'   the error of its verb.
 #'
 #' @examples
@@ -142,7 +142,7 @@
 #' @export
 data_clean <- function(data, duplicates = TRUE, countries = TRUE, authors = TRUE, keywords = TRUE, institutions = TRUE,
                        references = FALSE, output = c("data", "report")) {
-  output <- match.arg(output)
+  output <- .bb_arg(output)
   asked <- list(duplicates = duplicates, countries = countries, authors = authors, keywords = keywords,
                 institutions = institutions, references = references)
   switches <- vapply(asked, \(value) isTRUE(value) || isFALSE(value), logical(1))

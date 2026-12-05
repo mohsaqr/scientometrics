@@ -79,7 +79,7 @@ citations those papers have received. It answers when the main authors of
 a field were active and in which years their most cited work appeared. The
 main table is the one \code{bibliometrix::authorProdOverTime()} returns as
 \code{dfAU}, and the second table lists the papers behind it, as \code{dfPapersAU}
-does (Aria & Cuccurullo, 2017).
+does.
 }
 \details{
 The authors are ranked by their number of papers in the data (full
@@ -114,11 +114,6 @@ papers <- data.frame(
 production <- author_production(papers, n = 2, current_year = 2025)
 production
 get_results(production, "papers")
-}
-\references{
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. \emph{Journal of Informetrics}, 11(4),
-959-975. \doi{10.1016/j.joi.2017.08.007}
 }
 \seealso{
 \code{\link[=author_positions]{author_positions()}} for the places of the authors on their

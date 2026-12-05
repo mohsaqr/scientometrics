@@ -190,15 +190,14 @@ years of the papers, data without years, a period without a theme or with
 fewer than two terms, and
 no theme of a period sharing a word with a theme of the next;
 \code{scientometrics_missing_package} without bibnets or igraph. A \code{flow} or
-\code{cluster} that is not one of the names is refused by \code{\link[=match.arg]{match.arg()}}.
+\code{cluster} that is not one of the names is refused with \code{scientometrics_bad_input}.
 }
 \description{
 \code{theme_evolution()} cuts the papers into periods at \code{years}, maps the
 themes of each period with \code{\link[=theme_map]{theme_map()}}, and links each theme of a
 period to the themes of the next period that share words with it. It
 answers which themes continue, split, merge or vanish over time, with the
-measures of \code{bibliometrix::thematicEvolution()} (Aria & Cuccurullo,
-2017): the inclusion index, the weighted inclusion index, the stability
+measures of \code{bibliometrix::thematicEvolution()}: the inclusion index, the weighted inclusion index, the stability
 index and the PageRank index (Cobo et al., 2011). It also sets the whole
 keyword vocabulary of consecutive periods side by side.
 }
@@ -261,10 +260,6 @@ if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", qu
 }
 }
 \references{
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. \emph{Journal of Informetrics}, 11(4),
-959-975. \doi{10.1016/j.joi.2017.08.007}
-
 Braam, R. R., Moed, H. F., & van Raan, A. F. J. (1991). Mapping of science
 by combined co-citation and word analysis. II: Dynamical aspects. \emph{Journal
 of the American Society for Information Science}, 42(4), 252-266.

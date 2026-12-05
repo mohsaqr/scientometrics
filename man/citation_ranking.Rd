@@ -65,7 +65,7 @@ each, its citations per year since publication and its citations
 normalised by the papers of the same year. It answers "which papers are
 the most cited, and how do they compare with papers of their own age?".
 The table is the one \code{bibliometrix::biblioAnalysis()} returns as
-\verb{$MostCitedPapers} (Aria & Cuccurullo, 2017).
+\verb{$MostCitedPapers}.
 
 The age of a paper counts its year of publication as the first:
 \code{citations_per_year} is \code{citations / (current_year - year + 1)}.
@@ -93,11 +93,6 @@ papers <- data.frame(
 )
 citation_ranking(papers, current_year = 2026)
 citation_ranking(papers, n = 2, current_year = 2026)
-}
-\references{
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. \emph{Journal of Informetrics, 11}(4),
-959-975. \doi{10.1016/j.joi.2017.08.007}
 }
 \seealso{
 \code{\link[=keyword_descriptives]{keyword_descriptives()}} for the citations of the whole corpus; \code{\link[=author_hindex]{author_hindex()}}

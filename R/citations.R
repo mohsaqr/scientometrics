@@ -352,7 +352,7 @@
 #' a field were active and in which years their most cited work appeared. The
 #' main table is the one `bibliometrix::authorProdOverTime()` returns as
 #' `dfAU`, and the second table lists the papers behind it, as `dfPapersAU`
-#' does (Aria & Cuccurullo, 2017).
+#' does.
 #'
 #' @details
 #' The authors are ranked by their number of papers in the data (full
@@ -411,11 +411,6 @@
 #'   papers, when `n` or `current_year` is not one whole number of 1 or more,
 #'   when `sep` is not one string, when `AU` or `PY` is absent, when no paper
 #'   has both an author and a year, or when `remove` leaves no author.
-#'
-#' @references
-#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-#' comprehensive science mapping analysis. *Journal of Informetrics*, 11(4),
-#' 959-975. \doi{10.1016/j.joi.2017.08.007}
 #'
 #' @examples
 #' papers <- data.frame(
@@ -504,7 +499,7 @@ author_production <- function(data, n = 20, current_year = as.numeric(format(Sys
 #' 1955, 1972).
 #'
 #' The counts of works and of authors are those of `bibliometrix::citations()`
-#' (appearances in the reference lists; Aria & Cuccurullo, 2017); the count of
+#' (appearances in the reference lists); the count of
 #' sources is this package's own (bibliometrix gives a source only beside a
 #' cited work).
 #'
@@ -703,10 +698,6 @@ author_production <- function(data, n = 20, current_year = as.numeric(format(Sys
 #'   names no source.
 #'
 #' @references
-#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-#' comprehensive science mapping analysis. *Journal of Informetrics*, 11(4),
-#' 959-975. \doi{10.1016/j.joi.2017.08.007}
-#'
 #' Garfield, E. (1955). Citation indexes for science: A new dimension in
 #' documentation through association of ideas. *Science*, 122(3159),
 #' 108-111. \doi{10.1126/science.122.3159.108}
@@ -987,7 +978,7 @@ reference_ranking <- function(data, field = c("article", "author", "source"), n 
 #' (RPYS; Marx, Bornmann, Barth & Leydesdorff, 2014): the years that stand
 #' out above their neighbours are the years of the works a field goes back
 #' to, its historical roots. The main table is what `bibliometrix::rpys()`
-#' returns as `rpysTable` (Aria & Cuccurullo, 2017), and a second table lists
+#' returns as `rpysTable`, and a second table lists
 #' the references of each year.
 #'
 #' @details
@@ -1031,8 +1022,8 @@ reference_ranking <- function(data, field = c("article", "author", "source"), n 
 #'   second; `NA` leaves an end open, as in `c(1950, NA)`. Default `NULL`:
 #'   every year.
 #' @param median_window The five-year window of the median: `"centered"`
-#'   (default) or `"backward"`. Another value is refused by
-#'   [match.arg()], with R's own error.
+#'   (default) or `"backward"`. Another value is refused with
+#'   `scientometrics_bad_input`.
 #'
 #' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
 #'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
@@ -1066,10 +1057,6 @@ reference_ranking <- function(data, field = c("article", "author", "source"), n 
 #' spectroscopy (RPYS). *Journal of the Association for Information Science
 #' and Technology*, 65(4), 751-764. \doi{10.1002/asi.23089}
 #'
-#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-#' comprehensive science mapping analysis. *Journal of Informetrics*, 11(4),
-#' 959-975. \doi{10.1016/j.joi.2017.08.007}
-#'
 #' @examples
 #' papers <- data.frame(
 #'   CR = c("TEDRE M., COMPUTING EDUCATION, ACM, (2010); SAQR M., NETWORKS, PLOS ONE, (2012)",
@@ -1088,7 +1075,7 @@ reference_ranking <- function(data, field = c("article", "author", "source"), n 
 #' @export
 reference_years <- function(data, cited_span = NULL, median_window = c("centered", "backward"), sep = ";",
                             span = NULL, cited = NULL) {
-  median_window <- match.arg(median_window)
+  median_window <- .bb_arg(median_window)
   data <- .bb_cited(.bb_check(data), cited, "reference_years", span)
   if (!is.null(cited_span)) {
     ok <- (is.numeric(cited_span) || all(is.na(cited_span))) && length(cited_span) == 2L &&
@@ -1452,7 +1439,7 @@ reference_years <- function(data, cited_span = NULL, median_window = c("centered
 #' [citation_historiograph()] and [citation_disruption()] are built. Scopus writes a
 #' reference as text, not as an identifier, so the link is found by
 #' matching: by DOI, then by first author, year and title, the rule of
-#' bibliometrix's historiograph (Garfield, 2004; Aria & Cuccurullo, 2017).
+#' bibliometrix's historiograph (Garfield, 2004).
 #' Matching references to records is error-prone in every database (Olensky,
 #' Schmidt & van Eck, 2016); the second table says how many references each
 #' rule matched.
@@ -1582,10 +1569,6 @@ reference_years <- function(data, cited_span = NULL, median_window = c("centered
 #' literature. *Journal of Information Science*, 30(2), 119-145.
 #' \doi{10.1177/0165551504042802}
 #'
-#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-#' comprehensive science mapping analysis. *Journal of Informetrics*, 11(4),
-#' 959-975. \doi{10.1016/j.joi.2017.08.007}
-#'
 #' Olensky, M., Schmidt, M., & van Eck, N. J. (2016). Evaluation of the
 #' citation matching algorithms of CWTS and iFQ in comparison to the Web of
 #' Science. *Journal of the Association for Information Science and
@@ -1666,7 +1649,7 @@ reference_match <- function(data, by = c("doi", "title"), id = NULL, strip_quote
 #' itself, not only in the whole literature: a paper with many global and few
 #' local citations is cited mostly from outside the field the data covers
 #' (Garfield, 2004). It returns what `bibliometrix::localCitations()` returns,
-#' per paper and per author (Aria & Cuccurullo, 2017). The scores are
+#' per paper and per author. The scores are
 #' computed by [bibnets::local_citations()], on the links that
 #' [reference_match()] finds.
 #'
@@ -1728,10 +1711,6 @@ reference_match <- function(data, by = c("doi", "title"), id = NULL, strip_quote
 #' Garfield, E. (2004). Historiographic mapping of knowledge domains
 #' literature. *Journal of Information Science*, 30(2), 119-145.
 #' \doi{10.1177/0165551504042802}
-#'
-#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-#' comprehensive science mapping analysis. *Journal of Informetrics*, 11(4),
-#' 959-975. \doi{10.1016/j.joi.2017.08.007}
 #'
 #' @examples
 #' papers <- data.frame(
@@ -1804,7 +1783,7 @@ citation_local <- function(data, references = "references", sep = ";", strip_quo
 #' the historiograph of a field (Garfield, 2004; Garfield, Pudovkin &
 #' Istomin, 2003): which works the later papers of the collection build on,
 #' and in what order. It returns what `bibliometrix::histNetwork()` and
-#' `histPlot()` show (Aria & Cuccurullo, 2017). The tables are built by
+#' `histPlot()` show. The tables are built by
 #' [bibnets::historiograph()], on the links that [reference_match()] finds.
 #'
 #' @details
@@ -1950,10 +1929,6 @@ citation_local <- function(data, references = "references", sep = ";", strip_quo
 #'   the reference list of a work could not be read.
 #'
 #' @references
-#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-#' comprehensive science mapping analysis. *Journal of Informetrics*, 11(4),
-#' 959-975. \doi{10.1016/j.joi.2017.08.007}
-#'
 #' Garfield, E. (2004). Historiographic mapping of knowledge domains
 #' literature. *Journal of Information Science*, 30(2), 119-145.
 #' \doi{10.1177/0165551504042802}

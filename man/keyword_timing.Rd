@@ -180,8 +180,7 @@ topics belong to which period of a field. A second table keeps every
 term with the reason it is shown or not.
 }
 \details{
-This is the "trend topics" analysis of \code{bibliometrix::fieldByYear()}
-(Aria & Cuccurullo, 2017), with the selection it makes inside
+This is the "trend topics" analysis of \code{bibliometrix::fieldByYear()}, with the selection it makes inside
 (\code{min.freq}, \code{n.items}, \code{timespan}) as arguments. A term is counted once
 for each time it is written: a paper that gives a keyword twice counts
 twice in \code{frequency} and gives its year twice to the quartiles, as
@@ -227,10 +226,6 @@ get_results(frequent, "terms")
 plot(topics)
 }
 \references{
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. \emph{Journal of Informetrics},
-11(4), 959-975. \doi{10.1016/j.joi.2017.08.007}
-
 Hyndman, R. J., & Fan, Y. (1996). Sample quantiles in statistical
 packages. \emph{The American Statistician}, 50(4), 361-365.
 \doi{10.1080/00031305.1996.10473566}

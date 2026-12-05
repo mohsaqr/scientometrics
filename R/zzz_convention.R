@@ -59,7 +59,7 @@
   shares <- c("counting", "first_last_weight", "position_weights")
   key <- \(table) paste(if ("period" %in% names(table)) table$period else "", table$name, sep = "\r")
   on_papers <- !is.null(what) && !inherits(data, "scientometrics_analysis")
-  if (on_papers && !identical(match.arg(counting), "corresponding")) {
+  if (on_papers && !identical(.bb_arg(counting), "corresponding")) {
     # A paper is shared among the countries of its authors; no other field has a share to give here, and
     # an argument that would change nothing is refused, not passed over.
     if (!(identical(what, "countries") && is.null(column))) {
@@ -440,29 +440,60 @@ source_hindex <- .for_subject(.hindex, "sources")
   }, parts, names(parts))
 }
 
-# The figures of `parts` drawn with the arguments `given`: each goes to the figures that take it, as an argument
-# of a subject goes to the analyses that have it. A figure that refuses them (`combined = FALSE` on a figure that
-# has one panel) is drawn as it is without them, and named; when every figure refuses them, the refusal stands.
+# The figures of `parts` drawn with the arguments `given`: each argument goes to the figures that take it, as an
+# argument of a subject goes to the analyses that have it. A figure that refuses one argument (`combined = FALSE`
+# on a figure of one panel, `measure` on a figure that has none) is drawn with the others, never without them:
+# the years left out by `span` or `drop` stay out of every figure that is by year. An argument that no figure
+# takes is refused, and so is a value that is wrong for every figure.
 .bundle_figures_given <- function(parts, given) {
   if (is.null(names(given)) || !all(nzchar(names(given)))) .bad_input("every argument of plot() after `analysis` must be named")
+  .bundle_given_checked(given)
   parts <- Filter(\(part) inherits(part, "scientometrics_result"), parts)
-  tried <- lapply(parts, \(part) {
-    tryCatch(do.call(graphics::plot, c(list(part), given)),
+  attempt <- \(part, arguments) {
+    tryCatch(do.call(graphics::plot, c(list(part), arguments)),
              scientometrics_no_figure = \(none) NULL,
              scientometrics_bad_input = \(refusal) refusal)
+  }
+  refuses <- \(drawn) inherits(drawn, "condition")
+  tried <- lapply(parts, \(part) {
+    whole <- attempt(part, given)
+    if (!refuses(whole)) return(list(figure = whole, taken = names(given)))
+    # Which of the arguments this figure takes: each is tried alone, and the figure is drawn with those it takes.
+    alone <- !vapply(seq_along(given), \(at) refuses(attempt(part, given[at])), logical(1))
+    some <- if (any(alone) && !all(alone)) attempt(part, given[alone]) else whole
+    if (refuses(some)) return(list(figure = attempt(part, list()), taken = character(), reason = conditionMessage(whole)))
+    list(figure = some, taken = names(given)[alone], reason = conditionMessage(whole))
   })
-  refused <- vapply(tried, inherits, logical(1), what = "condition")
-  said <- paste(sprintf("`%s`", names(given)), collapse = ", ")
-  if (length(tried) > 0L && all(refused)) {
-    .bad_input(sprintf("no figure of this result takes %s: %s", said, conditionMessage(tried[[1L]])))
+  drawn <- !vapply(tried, \(one) is.null(one$figure) || refuses(one$figure), logical(1))
+  invisible(lapply(names(given), \(argument) {
+    with <- names(tried)[drawn & vapply(tried, \(one) argument %in% one$taken, logical(1))]
+    without <- setdiff(names(tried)[drawn], with)
+    if (length(with) == 0L) {
+      reasons <- unlist(lapply(tried, \(one) one$reason), use.names = FALSE)
+      .bad_input(sprintf("no figure of this result takes `%s`%s", argument,
+                         if (length(reasons) > 0L) paste0(": ", reasons[[1L]]) else ""))
+    }
+    if (length(without) > 0L) {
+      message(sprintf("plot(): `%s` is given to the figure of %s; not to %s, drawn without it", argument,
+                      paste(with, collapse = ", "), paste(without, collapse = ", ")))
+    }
+  }))
+  Filter(\(figure) inherits(figure, c("ggplot", "scientometrics_figures")), lapply(tried, \(one) one$figure))
+}
+
+# The arguments every figure reads alike are checked once, before any figure is drawn: a wrong value of one is an
+# error of the call, and is not read as "this figure does not take it".
+.bundle_given_checked <- function(given) {
+  if ("combined" %in% names(given) && !(isTRUE(given$combined) || isFALSE(given$combined))) {
+    .bad_input("`combined` must be TRUE or FALSE")
   }
-  if (any(refused)) {
-    message(sprintf("plot(): %s %s given to the figure of %s; not to %s, drawn without", said,
-                    if (length(given) == 1L) "is" else "are", paste(names(tried)[!refused], collapse = ", "),
-                    paste(names(tried)[refused], collapse = ", ")))
+  if ("n" %in% names(given) && !is.null(given$n)) .bb_n(given$n)
+  if ("span" %in% names(given)) .rf_check_span(given$span)
+  drop <- given$drop
+  if (!is.null(drop) && !(is.numeric(drop) && length(drop) >= 1L && all(is.finite(drop)) && all(drop == round(drop)))) {
+    .bad_input("`drop` must be years, such as 2026 or c(2020, 2021)")
   }
-  tried[refused] <- .bundle_figures_kept(parts[refused], graphics::plot)
-  Filter(\(figure) inherits(figure, c("ggplot", "scientometrics_figures")), tried)
+  invisible(given)
 }
 
 # An analysis with the two arguments every analysis has: `plot`, and `n` when the function has none of its
@@ -1101,20 +1132,33 @@ NULL
 
 # `data` without the papers of the years `drop`: a bibliography by its `year` (or `PY`), the table of
 # reference_read() by the year of the citing paper. A paper without a year is kept: it is of none of the years.
-.bb_drop <- function(data, drop) {
+.bb_drop <- function(data, drop, year = NULL) {
   if (is.null(drop)) return(data)
-  if (!(is.numeric(drop) && length(drop) >= 1L && !anyNA(drop) && all(drop == round(drop)))) {
+  # Whole, finite years, as the years of the papers are: an infinite or fractional year is the year of no paper.
+  if (!(is.numeric(drop) && length(drop) >= 1L && all(is.finite(drop)) && all(drop == round(drop)))) {
     .bad_input("`drop` must be years, such as 2026 or c(2020, 2021)")
   }
   table <- if (.rf_is_table(data)) .bb_main(data) else data
   if (!is.data.frame(table)) .bad_input("`drop` needs the papers as a data frame, or the table of reference_read()")
-  column <- intersect(if (.rf_is_table(data)) "citing_year" else c("year", "PY"), names(table))
-  if (length(column) == 0L) .bad_input("`drop` needs the year of the papers, and the data has no `year`")
-  kept <- !(.bb_number(table[[column[[1L]]]]) %in% drop)
+  column <- .bb_drop_column(table, .rf_is_table(data), year)
+  kept <- !(.bb_number(table[[column]]) %in% drop)
   if (!any(kept)) .bad_input(sprintf("no paper is left once %s is dropped", paste(drop, collapse = ", ")))
   if (all(kept)) return(data)
   if (.rf_is_table(data)) return(.bb_with_main(data, \(rows) rows[kept, , drop = FALSE]))
   data[kept, , drop = FALSE]
+}
+
+# The column the years of `drop` are read in: the year of the citing paper in a table of references; in the
+# papers, the column the verb reads its years in (`year`, when the verb has that argument), so that `drop` and
+# `span` choose among the same years. `"PY"` and `"year"` are one column under its two names.
+.bb_drop_column <- function(table, references, year = NULL) {
+  if (references) return("citing_year")
+  named <- !is.null(year) && is.character(year) && length(year) == 1L && !is.na(year)
+  if (named && year %in% names(table)) return(year)
+  if (named && !(year %in% c("PY", "year"))) .bad_input(sprintf("`drop` needs the years of the papers, and the data has no `%s`", year))
+  column <- intersect(c("year", "PY"), names(table))
+  if (length(column) == 0L) .bad_input("`drop` needs the year of the papers, and the data has no `year`")
+  column[[1L]]
 }
 
 # `data` with the papers of `span` alone, for a verb that has no `span` of its own.
@@ -1130,6 +1174,7 @@ NULL
 # call on the papers left. Every other argument goes to the verb as the user wrote it.
 .with_years <- function(inner, adds_span = FALSE) {
   has_cited <- "cited" %in% names(formals(inner))
+  has_year <- "year" %in% names(formals(inner))
   outer <- function() {
     frame <- parent.frame()
     call <- match.call()
@@ -1141,7 +1186,8 @@ NULL
       if (adds_span) call$span <- NULL
       return(.forward(call, inner, frame))
     }
-    papers <- .bb_drop(.bb_span_first(get("data", inherits = FALSE), span_first), years)
+    papers <- .bb_drop(.bb_span_first(get("data", inherits = FALSE), span_first), years,
+                       if (has_year) get("year", inherits = FALSE))
     call$drop <- NULL
     if (adds_span) call$span <- NULL
     if (has_cited && !is.null(get("cited", inherits = FALSE))) {

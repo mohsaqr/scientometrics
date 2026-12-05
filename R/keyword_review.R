@@ -47,7 +47,7 @@
 #'   `ai_name`, `ai_confidence` and `ai_reason`. With `table = "evidence"`:
 #'   `pair`, `column`, `together`, `shared_keywords`, `similarity`,
 #'   `example_keyword`, `example_variant` and `ai_model`. [review_suggest()]
-#'   says what each column holds. Raises an error from [match.arg()] for
+#'   says what each column holds. Raises `scientometrics_bad_input` for
 #'   another `table`.
 #' @examples
 #' papers <- data_tidy(data.frame(
@@ -63,7 +63,7 @@
 #' @export
 as.data.frame.saqr_proposals <- function(x, row.names = NULL, optional = FALSE,
                                          table = c("pairs", "evidence"), ...) {
-  table <- match.arg(table)
+  table <- .bb_arg(table)
   columns <- switch(table,
     pairs = c("pair", "keyword", "variant", "decision", "found_by", "keyword_papers", "variant_papers",
               "cosine", "ai_verdict", "ai_name", "ai_confidence", "ai_reason"),
@@ -621,8 +621,8 @@ review_read <- function(file) {
 #'   answers are not at hand) and `blind` (`TRUE` for a blind pair). With
 #'   `table = "replace"`, one row per keyword of an accepted pair that is not
 #'   already its `name`: `OLD` (the keyword) and `NEW` (the name), the table
-#'   [keyword_clean()] applies through `replace`. Raises an error from
-#'   [match.arg()] for another `table`.
+#'   [keyword_clean()] applies through `replace`. Raises
+#'   `scientometrics_bad_input` for another `table`.
 #' @examples
 #' papers <- data_tidy(data.frame(
 #'   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
@@ -643,7 +643,7 @@ review_read <- function(file) {
 #' @export
 as.data.frame.saqr_review <- function(x, row.names = NULL, optional = FALSE,
                                       table = c("decisions", "replace"), ...) {
-  table <- match.arg(table)
+  table <- .bb_arg(table)
   review <- x$review
   if (identical(table, "replace")) return(.kr_replace_table(review))
   data.frame(pair = review$pair, keyword = review$keyword, variant = review$variant,

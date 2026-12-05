@@ -27,8 +27,8 @@ second; \code{NA} leaves an end open, as in \code{c(1950, NA)}. Default \code{NU
 every year.}
 
 \item{median_window}{The five-year window of the median: \code{"centered"}
-(default) or \code{"backward"}. Another value is refused by
-\code{\link[=match.arg]{match.arg()}}, with R's own error.}
+(default) or \code{"backward"}. Another value is refused with
+\code{scientometrics_bad_input}.}
 
 \item{sep}{The separator between the values of one cell. Default \code{";"}.}
 
@@ -85,7 +85,7 @@ the five years around it. This is reference publication year spectroscopy
 (RPYS; Marx, Bornmann, Barth & Leydesdorff, 2014): the years that stand
 out above their neighbours are the years of the works a field goes back
 to, its historical roots. The main table is what \code{bibliometrix::rpys()}
-returns as \code{rpysTable} (Aria & Cuccurullo, 2017), and a second table lists
+returns as \code{rpysTable}, and a second table lists
 the references of each year.
 }
 \details{
@@ -137,10 +137,6 @@ Marx, W., Bornmann, L., Barth, A., & Leydesdorff, L. (2014). Detecting
 the historical roots of research fields by reference publication year
 spectroscopy (RPYS). \emph{Journal of the Association for Information Science
 and Technology}, 65(4), 751-764. \doi{10.1002/asi.23089}
-
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. \emph{Journal of Informetrics}, 11(4),
-959-975. \doi{10.1016/j.joi.2017.08.007}
 }
 \seealso{
 \code{\link[=reference_ranking]{reference_ranking()}} for the most cited works,

@@ -101,7 +101,7 @@ from everywhere). It answers which papers matter within the collection
 itself, not only in the whole literature: a paper with many global and few
 local citations is cited mostly from outside the field the data covers
 (Garfield, 2004). It returns what \code{bibliometrix::localCitations()} returns,
-per paper and per author (Aria & Cuccurullo, 2017). The scores are
+per paper and per author. The scores are
 computed by \code{\link[bibnets:local_citations]{bibnets::local_citations()}}, on the links that
 \code{\link[=reference_match]{reference_match()}} finds.
 }
@@ -143,10 +143,6 @@ if (requireNamespace("bibnets", quietly = TRUE)) {
 Garfield, E. (2004). Historiographic mapping of knowledge domains
 literature. \emph{Journal of Information Science}, 30(2), 119-145.
 \doi{10.1177/0165551504042802}
-
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. \emph{Journal of Informetrics}, 11(4),
-959-975. \doi{10.1016/j.joi.2017.08.007}
 }
 \seealso{
 \code{\link[=citation_historiograph]{citation_historiograph()}} for the citations among the most locally

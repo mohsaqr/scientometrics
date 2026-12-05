@@ -327,7 +327,7 @@
 #' which themes drive a field and which are on its margins: motor themes
 #' (central and dense), niche themes (dense, not central), basic themes
 #' (central, not dense) and emerging or declining themes (neither). This is
-#' the analysis of `bibliometrix::thematicMap()` (Aria & Cuccurullo, 2017),
+#' the analysis of `bibliometrix::thematicMap()`,
 #' with every choice it makes inside as an argument here.
 #'
 #' @details
@@ -498,14 +498,10 @@
 #'   `synonyms`, no paper with two terms, a network of fewer than two terms
 #'   or without links, and no word with `min_freq` papers;
 #'   `scientometrics_missing_package` without bibnets or igraph. A `cluster`
-#'   that is not one of the names is refused by [match.arg()], and an unknown
+#'   that is not one of the names is refused with `scientometrics_bad_input`, and an unknown
 #'   `counting` or `similarity` by bibnets.
 #'
 #' @references
-#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-#' comprehensive science mapping analysis. *Journal of Informetrics*, 11(4),
-#' 959-975. \doi{10.1016/j.joi.2017.08.007}
-#'
 #' Blondel, V. D., Guillaume, J.-L., Lambiotte, R., & Lefebvre, E. (2008).
 #' Fast unfolding of communities in large networks. *Journal of Statistical
 #' Mechanics: Theory and Experiment*, 2008(10), P10008.
@@ -564,8 +560,8 @@ theme_map <- function(data, plus = FALSE, column = NULL, min_freq = 5,
   n <- .bb_n(n)
   top_n <- .tm_terms_admitted(terms)
   what <- .bb_plus_field(plus)
-  cluster <- match.arg(cluster)
-  cluster_on <- match.arg(cluster_on)
+  cluster <- .bb_arg(cluster)
+  cluster_on <- .bb_arg(cluster_on)
   .tm_check_arguments(min_freq, per_thousand, cluster_on, resolution, runs, seed, label_weight, n_labels,
                       assign_threshold, size, repel)
   ready <- .tm_prepare(data, what, column, sep, span, remove, synonyms, "theme_map")
@@ -688,8 +684,7 @@ theme_map <- function(data, plus = FALSE, column = NULL, min_freq = 5,
 #' themes of each period with [theme_map()], and links each theme of a
 #' period to the themes of the next period that share words with it. It
 #' answers which themes continue, split, merge or vanish over time, with the
-#' measures of `bibliometrix::thematicEvolution()` (Aria & Cuccurullo,
-#' 2017): the inclusion index, the weighted inclusion index, the stability
+#' measures of `bibliometrix::thematicEvolution()`: the inclusion index, the weighted inclusion index, the stability
 #' index and the PageRank index (Cobo et al., 2011). It also sets the whole
 #' keyword vocabulary of consecutive periods side by side.
 #'
@@ -784,13 +779,9 @@ theme_map <- function(data, plus = FALSE, column = NULL, min_freq = 5,
 #'   fewer than two terms, and
 #'   no theme of a period sharing a word with a theme of the next;
 #'   `scientometrics_missing_package` without bibnets or igraph. A `flow` or
-#'   `cluster` that is not one of the names is refused by [match.arg()].
+#'   `cluster` that is not one of the names is refused with `scientometrics_bad_input`.
 #'
 #' @references
-#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-#' comprehensive science mapping analysis. *Journal of Informetrics*, 11(4),
-#' 959-975. \doi{10.1016/j.joi.2017.08.007}
-#'
 #' Braam, R. R., Moed, H. F., & van Raan, A. F. J. (1991). Mapping of science
 #' by combined co-citation and word analysis. II: Dynamical aspects. *Journal
 #' of the American Society for Information Science*, 42(4), 252-266.
@@ -838,9 +829,9 @@ theme_evolution <- function(data, years, plus = FALSE, column = NULL, min_freq =
   n <- .bb_n(n)
   top_n <- .tm_terms_admitted(terms)
   what <- .bb_plus_field(plus)
-  cluster <- match.arg(cluster)
-  cluster_on <- match.arg(cluster_on)
-  flow <- match.arg(flow)
+  cluster <- .bb_arg(cluster)
+  cluster_on <- .bb_arg(cluster_on)
+  flow <- .bb_arg(flow)
   .tm_check_arguments(min_freq, per_thousand, cluster_on, resolution, runs, seed, label_weight, n_labels,
                       assign_threshold, size, repel)
   if (!(is.numeric(lineage_weight) && length(lineage_weight) == 1L && is.finite(lineage_weight) &&

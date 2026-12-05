@@ -164,8 +164,7 @@
 #' written in the same papers stand together and terms rarely written
 #' together stand apart, and groups the terms of the plane into clusters. It
 #' answers which groups of concepts make up a field. This is the conceptual
-#' structure map of `bibliometrix::conceptualStructure()` (Aria &
-#' Cuccurullo, 2017; Cuccurullo et al., 2016). The papers are placed on the
+#' structure map of `bibliometrix::conceptualStructure()` (Cuccurullo et al., 2016). The papers are placed on the
 #' same plane, and for each cluster the papers that do most to set its
 #' dimensions, and the most cited, are named.
 #'
@@ -315,13 +314,9 @@
 #'   is larger than the analysis takes on (see Size);
 #'   `scientometrics_missing_package` for `stemming = TRUE` without
 #'   SnowballC. A `method` or `field` that is not one of the names is
-#'   refused by [match.arg()].
+#'   refused with `scientometrics_bad_input`.
 #'
 #' @references
-#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-#' comprehensive science mapping analysis. *Journal of Informetrics*,
-#' 11(4), 959-975. \doi{10.1016/j.joi.2017.08.007}
-#'
 #' Benzecri, J.-P. (1979). Sur le calcul des taux d'inertie dans l'analyse
 #' d'un questionnaire, addendum et erratum a \[BIN. MULT.\]. *Les Cahiers
 #' de l'Analyse des Donnees*, 4(3), 377-378.
@@ -369,8 +364,8 @@ theme_structure <- function(data, field = c("keywords", "keywords_plus", "titles
                                  ngrams = 1, stemming = FALSE, stop_words = NULL, column = NULL, sep = ";",
                                  span = NULL, remove = NULL) {
   caller <- "conceptual_structure"
-  field <- match.arg(field)
-  method <- match.arg(method)
+  field <- .bb_arg(field)
+  method <- .bb_arg(method)
   remove <- .bb_remove_list(remove)
   .bb_whole(min_degree, "min_degree")
   .bb_whole(k_max, "k_max")

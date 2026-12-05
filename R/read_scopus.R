@@ -209,7 +209,7 @@
 #'
 #' `corresponding_country` is the country of the correspondence address:
 #' the part of `correspondence` before `email:`, read as an address. It is
-#' the measure bibliometrix uses (Aria & Cuccurullo, 2017) and the default
+#' the measure bibliometrix uses and the default
 #' way of counting countries. A paper without a country there takes the
 #' country of its first address (`infer = TRUE`), and the message counts how
 #' many were inferred. The first address is usually, but not always, the
@@ -274,11 +274,6 @@
 #'   Raises `scientometrics_bad_input` for a bad `data`, `corresponding`,
 #'   `infer`, `known`, `sep` or `replace`, and when there is no `addresses`
 #'   column.
-#'
-#' @references
-#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-#' comprehensive science mapping analysis. *Journal of Informetrics*, 11(4),
-#' 959-975. \doi{10.1016/j.joi.2017.08.007}
 #'
 #' @examples
 #' papers <- data_tidy(data.frame(

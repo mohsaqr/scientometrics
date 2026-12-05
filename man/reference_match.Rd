@@ -80,7 +80,7 @@ others: the local citations, on which \code{\link[=citation_local]{citation_loca
 \code{\link[=citation_historiograph]{citation_historiograph()}} and \code{\link[=citation_disruption]{citation_disruption()}} are built. Scopus writes a
 reference as text, not as an identifier, so the link is found by
 matching: by DOI, then by first author, year and title, the rule of
-bibliometrix's historiograph (Garfield, 2004; Aria & Cuccurullo, 2017).
+bibliometrix's historiograph (Garfield, 2004).
 Matching references to records is error-prone in every database (Olensky,
 Schmidt & van Eck, 2016); the second table says how many references each
 rule matched.
@@ -191,10 +191,6 @@ reference_match(papers, by = "title")
 Garfield, E. (2004). Historiographic mapping of knowledge domains
 literature. \emph{Journal of Information Science}, 30(2), 119-145.
 \doi{10.1177/0165551504042802}
-
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. \emph{Journal of Informetrics}, 11(4),
-959-975. \doi{10.1016/j.joi.2017.08.007}
 
 Olensky, M., Schmidt, M., & van Eck, N. J. (2016). Evaluation of the
 citation matching algorithms of CWTS and iFQ in comparison to the Web of

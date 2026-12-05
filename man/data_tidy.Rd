@@ -92,11 +92,6 @@ papers
 author_descriptives(papers)
 data_bibliometrix(papers)
 }
-\references{
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. \emph{Journal of Informetrics}, 11(4),
-959-975. \doi{10.1016/j.joi.2017.08.007}
-}
 \seealso{
 \code{\link[=data_read]{data_read()}} to read exports into this shape; \code{\link[=data_long]{data_long()}} and
 \code{\link[=data_wide]{data_wide()}} for one row per value; \code{\link[=data_descriptives]{data_descriptives()}}.

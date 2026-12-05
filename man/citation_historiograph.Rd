@@ -142,7 +142,7 @@ citing and the cited work. Laid out by year, these works and links form
 the historiograph of a field (Garfield, 2004; Garfield, Pudovkin &
 Istomin, 2003): which works the later papers of the collection build on,
 and in what order. It returns what \code{bibliometrix::histNetwork()} and
-\code{histPlot()} show (Aria & Cuccurullo, 2017). The tables are built by
+\code{histPlot()} show. The tables are built by
 \code{\link[bibnets:historiograph]{bibnets::historiograph()}}, on the links that \code{\link[=reference_match]{reference_match()}} finds.
 }
 \details{
@@ -234,10 +234,6 @@ if (requireNamespace("bibnets", quietly = TRUE) &&
 }
 }
 \references{
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. \emph{Journal of Informetrics}, 11(4),
-959-975. \doi{10.1016/j.joi.2017.08.007}
-
 Garfield, E. (2004). Historiographic mapping of knowledge domains
 literature. \emph{Journal of Information Science}, 30(2), 119-145.
 \doi{10.1177/0165551504042802}

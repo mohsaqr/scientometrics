@@ -89,7 +89,7 @@ sources, \code{origin} and \code{other_origin}.
 \code{source_id}, for the rule \code{"abstract"} without \code{title}, \code{year},
 \code{authors} and \code{abstract}, and when the data has neither \code{doi} nor
 \code{title} for the other rules. A \code{keep} that is not one of the two is
-refused by \code{\link[=match.arg]{match.arg()}}.
+refused with \code{scientometrics_bad_input}.
 }
 \description{
 \code{data_deduplicate()} removes the records that are one paper twice, as a
@@ -160,7 +160,7 @@ of the removed records are not copied into the kept one. Kept and removed
 records together are the records given, each once.
 
 \code{tolerance} looks for similar titles, as bibliometrix's
-\code{duplicatedMatching()} does (Aria & Cuccurullo, 2017): the similarity of
+\code{duplicatedMatching()} does: the similarity of
 two titles is 1 minus their edit distance (Levenshtein, 1966) over the
 length of the longer one. It is off by default because a similar title is
 not the same paper (a paper and its erratum, two parts of a series). The
@@ -184,10 +184,6 @@ by_doi <- data_deduplicate(both, rules = "doi", tolerance = 0.8)
 get_results(by_doi, "review")
 }
 \references{
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. \emph{Journal of Informetrics}, 11(4),
-959-975. \doi{10.1016/j.joi.2017.08.007}
-
 Levenshtein, V. I. (1966). Binary codes capable of correcting deletions,
 insertions, and reversals. \emph{Soviet Physics Doklady}, 10(8), 707-710.
 }

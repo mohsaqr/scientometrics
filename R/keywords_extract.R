@@ -287,7 +287,7 @@
 keyword_extract <- function(data, method = c("rake", "tfidf", "textrank", "ngrams"), n = 5, ngrams = 3, min_papers = 2,
                              column = "abstract", to = NULL, stop_words = NULL, boilerplate = FALSE, window = 2,
                              scores = FALSE) {
-  method <- match.arg(method)
+  method <- .bb_arg(method)
   # Every n-gram is every one: it is cut to the first `n` only when `n` is asked for.
   if (method == "ngrams" && missing(n)) n <- Inf
   papers <- data_tidy(data)

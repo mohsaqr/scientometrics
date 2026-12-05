@@ -104,7 +104,7 @@ network_of <- function(data,
   earlier <- .earlier_arguments(list(...), c(top_n = "n"), if (!missing(n)) "n", others = TRUE)
   if ("n" %in% names(earlier$now)) n <- earlier$now$n
   top_n <- .bb_n_network(n)
-  network <- match.arg(network)
+  network <- .bb_arg(network)
   remove <- .bb_remove_list(remove)
   data <- .bb_cited(.bb_check(data), cited, "network_of")
   .bb_needs_package("bibnets", "network_of()")
@@ -488,8 +488,8 @@ network_of <- function(data,
 #'   describing verbs for the results.
 #' @export
 result_format <- function(x, n = NULL, format = c("gt", "latex"), case = c("title", "asis"), title = FALSE) {
-  format <- match.arg(format)
-  case <- match.arg(case)
+  format <- .bb_arg(format)
+  case <- .bb_arg(case)
   if (!inherits(x, "scientometrics_result")) .bad_input("`x` must be the result of a describing verb")
   if (!is.null(n)) .bb_whole(n, "n")
   if (!isTRUE(title) && !isFALSE(title)) .bad_input("`title` must be TRUE or FALSE")

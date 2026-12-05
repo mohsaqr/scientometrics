@@ -74,7 +74,7 @@ about, and in which sources those keywords are published. A link joins
 an entry of the left field to an entry of the middle field, or an entry
 of the middle field to one of the right field, and its weight is the
 number of papers that carry both. \code{plot()} draws it as the Sankey diagram
-of bibliometrix's \code{threeFieldsPlot()} (Aria & Cuccurullo, 2017).
+of bibliometrix's \code{threeFieldsPlot()}.
 }
 \details{
 The entries of each field are ranked as \code{\link[=keyword_descriptives]{keyword_descriptives()}} ranks them, and
@@ -119,11 +119,6 @@ fields <- three_fields(papers)
 fields
 get_results(fields, "entries")
 three_fields(papers, left = "keywords", middle = "authors", right = "sources", n_middle = 2)
-}
-\references{
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. \emph{Journal of Informetrics}, 11(4),
-959-975. \doi{10.1016/j.joi.2017.08.007}
 }
 \seealso{
 \code{\link[=keyword_cooccurrence]{keyword_cooccurrence()}} and \code{\link[=keyword_descriptives]{keyword_descriptives()}}, which count the links and

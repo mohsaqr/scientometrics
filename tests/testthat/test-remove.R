@@ -108,7 +108,7 @@ test_that("an analysis prints one table for each part, and every table when aske
   printed <- utils::capture.output(print(all))
   expect_match(printed[1], "Analysis of 3 papers")
   # The corpus, the most cited papers and one table for each field; nothing by year, no law.
-  heads <- printed[!grepl("^ |^$", printed)]
+  heads <- trimws(sub("  +.*$", "", printed[!grepl("^ |^$", printed)]))
   expect_true(all(c("Most cited papers: 3 of 3", "Sources: 2 of 2", "Authors: 3 of 3", "Keywords: 3 of 3") %in% heads))
   expect_false(any(grepl("by year|Growth of the production|Lotka|Bradford|Top keywords", printed)))
   detailed <- utils::capture.output(print(all, detailed = TRUE))
@@ -119,10 +119,12 @@ test_that("an analysis prints one table for each part, and every table when aske
   figures <- quiet(plot(all))
   every <- quiet(plot(all, detailed = TRUE))
   grDevices::dev.off()
-  # In brief, one figure for each part; with `detailed`, every figure.
-  expect_identical(names(figures), names(all))
+  # In brief, the papers per year, the most cited papers and the leading entries of every field in one figure;
+  # with `detailed`, every figure.
+  expect_identical(names(figures), c("production", "citations", "leaders"))
+  expect_identical(levels(figures$leaders$data$field), c("Sources", "Authors", "Keywords"))
   expect_true(length(every) > length(figures))
-  expect_true(all(vapply(c(figures, every), inherits, logical(1), "ggplot")))
+  expect_true(all(vapply(c(unclass(figures), every), inherits, logical(1), "ggplot")))
   expect_s3_class(plot(all, table = "frequencies_keywords"), "ggplot")
 })
 

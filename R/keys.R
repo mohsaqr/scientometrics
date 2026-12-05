@@ -407,8 +407,7 @@
 #'   not start with `https://`; `scientometrics_not_written` when the file
 #'   of settings cannot be written, and `scientometrics_settings_locked`
 #'   when another session holds it for more than ten seconds. A `store`
-#'   outside the two is refused by [match.arg()], with an error of base R's
-#'   class. Warns `scientometrics_keychain` when the keychain cannot be
+#'   outside the two is refused with `scientometrics_bad_input`. Warns `scientometrics_keychain` when the keychain cannot be
 #'   read, and `scientometrics_settings_unreadable` when the file of
 #'   settings cannot.
 #'
@@ -430,7 +429,7 @@ NULL
 #' @export
 key_set <- function(provider, key = NULL, url = NULL, model = NULL, ..., store = c("keychain", "session")) {
   provider <- .key_provider(provider)
-  store <- match.arg(store)
+  store <- .bb_arg(store)
   if (!is.null(url)) url <- .key_url(url)
   if (!is.null(model)) .bb_one_string(model, "model")
   extras <- .key_extras(list(...))

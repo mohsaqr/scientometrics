@@ -175,7 +175,7 @@ the kept partition) and \code{kept}.
 \code{synonyms}, no paper with two terms, a network of fewer than two terms
 or without links, and no word with \code{min_freq} papers;
 \code{scientometrics_missing_package} without bibnets or igraph. A \code{cluster}
-that is not one of the names is refused by \code{\link[=match.arg]{match.arg()}}, and an unknown
+that is not one of the names is refused with \code{scientometrics_bad_input}, and an unknown
 \code{counting} or \code{similarity} by bibnets.
 }
 \description{
@@ -186,7 +186,7 @@ density (how strongly its words are linked to each other). It answers
 which themes drive a field and which are on its margins: motor themes
 (central and dense), niche themes (dense, not central), basic themes
 (central, not dense) and emerging or declining themes (neither). This is
-the analysis of \code{bibliometrix::thematicMap()} (Aria & Cuccurullo, 2017),
+the analysis of \code{bibliometrix::thematicMap()},
 with every choice it makes inside as an argument here.
 }
 \details{
@@ -280,10 +280,6 @@ if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", qu
 }
 }
 \references{
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. \emph{Journal of Informetrics}, 11(4),
-959-975. \doi{10.1016/j.joi.2017.08.007}
-
 Blondel, V. D., Guillaume, J.-L., Lambiotte, R., & Lefebvre, E. (2008).
 Fast unfolding of communities in large networks. \emph{Journal of Statistical
 Mechanics: Theory and Experiment}, 2008(10), P10008.

@@ -1452,8 +1452,7 @@ summary.scientometrics_result <- function(object, ...) {
 #' literature?": the leading journals, the most productive authors, the most
 #' used keywords.
 #'
-#' The counts are those of `bibliometrix::biblioAnalysis()` (Aria &
-#' Cuccurullo, 2017; its `$Sources`, `$Authors`, `$AuthorsFrac`,
+#' The counts are those of `bibliometrix::biblioAnalysis()` (its `$Sources`, `$Authors`, `$AuthorsFrac`,
 #' `$Affiliations`, `$Countries`, `$DE`, `$ID` and `$Documents`), read the
 #' same way:
 #'
@@ -1572,10 +1571,6 @@ summary.scientometrics_result <- function(object, ...) {
 #'   `"corresponding"` finds no `country` column.
 #'
 #' @references
-#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-#' comprehensive science mapping analysis. *Journal of Informetrics, 11*(4),
-#' 959-975. \doi{10.1016/j.joi.2017.08.007}
-#'
 #' Egghe, L., Rousseau, R., & Van Hooydonk, G. (2000). Methods for
 #' accrediting publications to authors or countries: Consequences for
 #' evaluation studies. *Journal of the American Society for Information
@@ -1636,7 +1631,7 @@ summary.scientometrics_result <- function(object, ...) {
                         by_column = if (own) NULL else by, sep = sep, span = span, remove = remove,
                         by_n = if (own) n else Inf))
   }
-  counting <- match.arg(counting)
+  counting <- .bb_arg(counting)
   remove <- .bb_remove_list(remove)
   positive <- \(v) is.numeric(v) && length(v) >= 1L && all(is.finite(v)) && all(v > 0)
   if (!(positive(first_last_weight) && length(first_last_weight) == 1L)) {
@@ -2110,7 +2105,7 @@ summary.scientometrics_result <- function(object, ...) {
 #' least one multi-authored paper, the share of their multi-authored papers
 #' on which they are the first author. It answers "who leads the teams they
 #' work in, and who mostly joins them?". The table is that of
-#' `bibliometrix::dominance()` (Aria & Cuccurullo, 2017).
+#' `bibliometrix::dominance()`.
 #'
 #' The dominance factor of Kumar and Kumar (2008) is the number of
 #' multi-authored papers the author writes as first author over the number
@@ -2149,10 +2144,6 @@ summary.scientometrics_result <- function(object, ...) {
 #'   not valid.
 #'
 #' @references
-#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-#' comprehensive science mapping analysis. *Journal of Informetrics, 11*(4),
-#' 959-975. \doi{10.1016/j.joi.2017.08.007}
-#'
 #' Kumar, S., & Kumar, S. (2008). Collaboration in research productivity in
 #' oil seed research institutes of India. In *Proceedings of the Fourth
 #' International Conference on Webometrics, Informetrics and Scientometrics*.
@@ -2339,7 +2330,7 @@ author_dominance <- function(data, n = 20, sep = ";", span = NULL, every = NULL,
     return(.bb_taken(data, "trends", if (missing(what) || identical(what, "documents")) NULL else what, match.call(),
                      alone = "production"))
   }
-  what <- match.arg(what)
+  what <- .bb_arg(what)
   remove <- .bb_remove_list(remove)
   if (what == "documents" && !is.null(remove)) .bad_input("`remove` needs a `what` that has entries, such as \"keywords\"")
   data <- .bb_check(data)
@@ -2419,7 +2410,7 @@ author_dominance <- function(data, n = 20, sep = ";", span = NULL, every = NULL,
 #' normalised by the papers of the same year. It answers "which papers are
 #' the most cited, and how do they compare with papers of their own age?".
 #' The table is the one `bibliometrix::biblioAnalysis()` returns as
-#' `$MostCitedPapers` (Aria & Cuccurullo, 2017).
+#' `$MostCitedPapers`.
 #'
 #' The age of a paper counts its year of publication as the first:
 #' `citations_per_year` is `citations / (current_year - year + 1)`.
@@ -2459,11 +2450,6 @@ author_dominance <- function(data, n = 20, sep = ";", span = NULL, every = NULL,
 #'   Raises `scientometrics_bad_input` when `data` is not a data frame with
 #'   rows; the label, citation or year column is absent; or `n`,
 #'   `current_year`, `span` or `every` is not valid.
-#'
-#' @references
-#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-#' comprehensive science mapping analysis. *Journal of Informetrics, 11*(4),
-#' 959-975. \doi{10.1016/j.joi.2017.08.007}
 #'
 #' @examples
 #' papers <- data.frame(
@@ -2513,8 +2499,7 @@ citation_ranking <- function(data, n = 20, current_year = as.numeric(format(Sys.
 #' written with authors abroad), with the citations they received. It answers
 #' "which countries publish this literature, and how much of it do they write
 #' with other countries?". The table joins the two that bibliometrix's
-#' `summary()` returns as `$MostProdCountries` and `$TCperCountries` (Aria &
-#' Cuccurullo, 2017).
+#' `summary()` returns as `$MostProdCountries` and `$TCperCountries`.
 #'
 #' A paper is a single-country paper when the countries of its authors
 #' (`country`, `AU_CO`, one entry per author, separated by `;`) name one
@@ -2556,11 +2541,6 @@ citation_ranking <- function(data, n = 20, current_year = as.numeric(format(Sys.
 #'   rows; `corresponding_country` (`AU1_CO`) or `country` (`AU_CO`) is
 #'   absent (the message names [country_extract()], which adds them); or
 #'   `n`, `span` or `every` is not valid.
-#'
-#' @references
-#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-#' comprehensive science mapping analysis. *Journal of Informetrics, 11*(4),
-#' 959-975. \doi{10.1016/j.joi.2017.08.007}
 #'
 #' @examples
 #' # Finland leads three papers, one of them written with Spain.
@@ -3532,7 +3512,7 @@ source_bradford <- function(data, n = 20, span = NULL) {
 .hindex <- function(data, what = c("authors", "sources"), n = 20, sep = ";",
                           current_year = as.numeric(format(Sys.Date(), "%Y")), span = NULL, every = NULL,
                           remove = NULL, gender = NULL, position = NULL) {
-  what <- match.arg(what)
+  what <- .bb_arg(what)
   if (inherits(data, "scientometrics_analysis")) return(.bb_taken(data, "hindex", what, match.call()))
   if (!is.null(gender) && what != "authors") .bad_input("`gender` is for the authors")
   remove <- .bb_remove_list(remove)
@@ -4235,51 +4215,149 @@ summary.scientometrics_analysis <- function(object, analysis = NULL, ...) {
 }
 
 #' @rdname data_descriptives
-#' @param detailed For `print()` and `plot()`: `TRUE` prints every table, or
-#'   draws every figure. Default `FALSE`: one for each part. In print, the
-#'   first table of each part (the corpus, the most cited papers, each field
-#'   described); in plot, the papers per year, the most cited papers and the
-#'   first table of each field.
+#' @param detailed For `print()` and `plot()`: `TRUE` prints every table in
+#'   full, or draws every figure. Default `FALSE`, the overview. In print:
+#'   the summary of the corpus, then the most cited papers and the leading
+#'   entries of each field, each on one line with its main counts. In plot:
+#'   the papers per year, the most cited papers, and one figure with a
+#'   panel of the leading entries of each field.
+#' @param n For `print()` and `plot()` of the overview: how many papers and
+#'   entries of each field are shown, one whole number or `"all"`. Default
+#'   `NULL`: as many as the result holds (the `n` of `data_descriptives()`).
 #' @export
-print.scientometrics_analysis <- function(x, detailed = FALSE, ...) {
+print.scientometrics_analysis <- function(x, detailed = FALSE, n = NULL, ...) {
   if (!(isTRUE(detailed) || isFALSE(detailed))) .bad_input("`detailed` must be TRUE or FALSE")
   parts <- unclass(x)
   cat(sprintf("Analysis of %s papers\n\n", format(attr(x, "papers"), big.mark = ",")))
-  # In brief: the first table of each part (the corpus, the most cited papers, each
-  # field described). Nothing by year, no law.
-  shown <- if (detailed) .bb_flat_analysis(x) else lapply(parts, \(part) unclass(part)[[1L]])
-  invisible(lapply(shown, \(table) {
-    print(table, ...)
-    cat("\n")
-  }))
-  if (!detailed) {
-    cat(sprintf("Every table: print(x, detailed = TRUE). One part: summary(x, \"authors\") or x$authors; parts: %s\n",
-                paste(names(parts), collapse = ", ")))
+  if (detailed) {
+    invisible(lapply(.bb_flat_analysis(x), \(table) {
+      print(table, ...)
+      cat("\n")
+    }))
+    return(invisible(x))
   }
+  shown <- if (is.null(n)) Inf else .bb_n(n)
+  # The overview: the summary of the corpus, then one line for each leading paper and entry.
+  firsts <- lapply(parts, \(part) unclass(part)[[1L]])
+  if ("corpus" %in% names(firsts)) {
+    print(firsts$corpus, ...)
+    cat("\n")
+  }
+  invisible(lapply(setdiff(names(firsts), "corpus"), \(part) {
+    lines <- .bb_overview_lines(as.data.frame(firsts[[part]]), part, shown)
+    if (length(lines) > 0L) cat(lines, "", sep = "\n")
+  }))
+  cat(sprintf("Every table in full: print(x, detailed = TRUE). One part: summary(x, \"authors\"). Figures: plot(x). Parts: %s\n",
+              paste(names(parts), collapse = ", ")))
   invisible(x)
 }
 
-#' @rdname data_descriptives
-#' @export
-plot.scientometrics_analysis <- function(x, table = NULL, detailed = FALSE, ...) {
-  if (!is.null(table)) return(plot(.bb_report_table(x, table), ...))
-  if (!(isTRUE(detailed) || isFALSE(detailed))) .bad_input("`detailed` must be TRUE or FALSE")
-  # In brief, one figure for each part: the papers per year for the corpus, the most
-  # cited papers, and the entries of each field. With `detailed`, every figure.
-  parts <- unclass(x)
-  tables <- if (detailed) .bb_flat_analysis(x) else {
-    lapply(stats::setNames(nm = names(parts)), \(part) {
-      held <- unclass(parts[[part]])
-      if (part == "corpus" && "production" %in% names(held)) held$production else held[[1L]]
-    })
+# The lines of one part of the overview: a heading, then one line for each of its first `n` rows, with the name
+# cut to fit a line and the counts that say most (the papers, their share, the citations and the h-index of an
+# entry; the citations of a paper, in all and per year). A table without those columns gives no line.
+.bb_overview_lines <- function(table, part, n) {
+  if (nrow(table) == 0L) return(character())
+  rows <- utils::head(table, n)
+  number <- \(values, digits = 0L) {
+    ifelse(is.na(values), "-", formatC(as.numeric(values), format = "f", digits = digits, big.mark = ","))
   }
-  # A table that has no figure is named, not passed over.
-  drawn <- lapply(tables, \(table) tryCatch(plot(table, ...), scientometrics_bad_input = \(e) conditionMessage(e)))
+  if (all(c("paper", "citations") %in% names(rows))) {
+    columns <- list(citations = number(rows$citations),
+                    `per year` = if ("citations_per_year" %in% names(rows)) number(rows$citations_per_year, 1L))
+    named <- rows$paper
+    title <- "Most cited papers"
+  } else if (all(c("name", "papers") %in% names(rows))) {
+    columns <- list(papers = number(rows$papers),
+                    `%` = if ("percent_papers" %in% names(rows)) number(rows$percent_papers, 1L),
+                    citations = if ("citations" %in% names(rows)) number(rows$citations),
+                    h = if ("h_index" %in% names(rows)) number(rows$h_index))
+    named <- rows$name
+    title <- paste0(toupper(substr(part, 1L, 1L)), gsub("_", " ", substring(part, 2L), fixed = TRUE))
+  } else {
+    return(character())
+  }
+  columns <- Filter(Negate(is.null), columns)
+  heading <- sprintf("%s: %s of %s", title, format(nrow(rows), big.mark = ","), format(nrow(table), big.mark = ","))
+  named <- .bb_short(as.character(named), 54L)
+  width <- max(nchar(named), nchar(heading))
+  cells <- Map(\(values, label) formatC(c(label, values), width = max(nchar(c(label, values)))), columns, names(columns))
+  # The heading starts the line and holds the names of the counts, each over its column.
+  first <- c(sprintf("%-*s", width + 4L, heading), sprintf("%3d %-*s", seq_len(nrow(rows)), width, named))
+  do.call(paste, c(list(first), cells, sep = "  "))
+}
+
+#' @rdname data_descriptives
+#' @param combined For `plot()` of the overview: `TRUE` (default) draws the
+#'   leading entries of every field in one figure, a panel for each field;
+#'   `FALSE` draws one figure for each field.
+#' @export
+plot.scientometrics_analysis <- function(x, table = NULL, detailed = FALSE, combined = TRUE, n = NULL, ...) {
+  given <- c(if (!isTRUE(combined)) list(combined = combined), if (!is.null(n)) list(n = n))
+  if (!is.null(table)) return(do.call(plot, c(list(.bb_report_table(x, table)), given, list(...))))
+  if (!(isTRUE(detailed) || isFALSE(detailed))) .bad_input("`detailed` must be TRUE or FALSE")
+  if (!(isTRUE(combined) || isFALSE(combined))) .bad_input("`combined` must be TRUE or FALSE")
+  if (...length() > 0L && !is.null(...names())) .bundle_given_checked(list(...))
+  parts <- unclass(x)
+  if (!detailed) {
+    # The overview: the papers per year, the most cited papers, and the leading entries of every field.
+    shown <- if (is.null(n)) Inf else .bb_n(n)
+    held <- lapply(parts, unclass)
+    yearly <- if ("production" %in% names(held$corpus)) held$corpus$production
+    drawn_or_none <- \(table, ...) {
+      if (is.null(table)) return(NULL)
+      tryCatch(plot(table, ...), scientometrics_bad_input = \(refusal) NULL)
+    }
+    leaders <- .bb_overview_leaders(lapply(held[setdiff(names(held), c("corpus", "citations"))], \(part) as.data.frame(part[[1L]])),
+                                    shown)
+    figures <- list(production = drawn_or_none(yearly, ...),
+                    citations = if ("citations" %in% names(held)) {
+                      do.call(drawn_or_none, c(list(held$citations[[1L]]), if (is.finite(shown)) list(n = shown)))
+                    },
+                    leaders = if (!is.null(leaders) && !combined) .bb_figure_apart(leaders) else leaders)
+    figures <- Filter(Negate(is.null), figures)
+    if (length(figures) == 0L) .bad_input("this analysis has no figure to draw")
+    figures <- structure(figures, class = "scientometrics_figures")
+    print(figures)
+    return(invisible(figures))
+  }
+  # With `detailed`, every figure. A table that has no figure is named, not passed over.
+  tables <- .bb_flat_analysis(x)
+  drawn <- lapply(tables, \(table) tryCatch(do.call(plot, c(list(table), list(...))), scientometrics_bad_input = \(e) conditionMessage(e)))
   without <- names(drawn)[vapply(drawn, is.character, logical(1))]
   if (length(without) > 0L) message(sprintf("plot: no figure for %s", paste(without, collapse = ", ")))
   figures <- drawn[!vapply(drawn, is.character, logical(1))]
   invisible(lapply(figures, print))
   invisible(figures)
+}
+
+# The leading entries of every field in one figure: a panel for each field, a bar for each of its first `n`
+# entries by their papers, the count written at the end of the bar. `tables` are the rankings of the fields,
+# named by field. NULL when no field has a ranking.
+.bb_overview_leaders <- function(tables, n) {
+  tables <- Filter(\(table) all(c("name", "papers") %in% names(table)) && nrow(table) > 0L, tables)
+  if (length(tables) == 0L) return(NULL)
+  titled <- \(field) paste0(toupper(substr(field, 1L, 1L)), gsub("_", " ", substring(field, 2L), fixed = TRUE))
+  stacked <- do.call(rbind, Map(\(table, field) {
+    rows <- utils::head(table, n)
+    data.frame(field = titled(field), name = as.character(rows$name), papers = as.numeric(rows$papers),
+               stringsAsFactors = FALSE)
+  }, tables, names(tables)))
+  rownames(stacked) <- NULL
+  stacked$field <- factor(stacked$field, levels = titled(names(tables)))
+  # Keyed on the field and the name: one name in two fields is two bars, each in its panel.
+  key <- paste(stacked$field, stacked$name, sep = "\r")
+  stacked$key <- factor(key, levels = rev(unique(key)))
+  stacked$label <- format(stacked$papers, big.mark = ",", trim = TRUE)
+  ggplot2::ggplot(stacked, ggplot2::aes(x = .data$papers, y = .data$key)) +
+    ggplot2::geom_col(fill = .bb_palette[1L], width = 0.7) +
+    ggplot2::geom_text(ggplot2::aes(label = .data$label), hjust = -0.15, size = 2.8) +
+    ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult = c(0, 0.18)), labels = \(v) format(v, big.mark = ",")) +
+    ggplot2::scale_y_discrete(labels = \(k) .bb_short(sub("^.*\r", "", k), 34L)) +
+    ggplot2::facet_wrap(ggplot2::vars(.data$field), scales = "free", ncol = 2L) +
+    ggplot2::labs(title = "Leading entries of each field", x = "Papers", y = NULL) +
+    .bb_theme() +
+    ggplot2::theme(panel.grid.major.y = ggplot2::element_blank(),
+                   axis.text.y = ggplot2::element_text(size = ggplot2::rel(0.8)))
 }
 
 # ---- figures for print ---------------------------------------------------------
@@ -4355,8 +4433,8 @@ plot.scientometrics_analysis <- function(x, table = NULL, detailed = FALSE, ...)
 figure_save <- function(x, path, type = NULL, measure = NULL, width = 160, height = NULL,
                         format = c("pdf", "svg", "png", "tiff"), dpi = 600, text_size = 9,
                         case = c("title", "asis")) {
-  format <- match.arg(format)
-  case <- match.arg(case)
+  format <- .bb_arg(format)
+  case <- .bb_arg(case)
   .bb_one_string(path, "path")
   positive <- \(v) is.numeric(v) && length(v) == 1L && is.finite(v) && v > 0
   if (!positive(width)) .bad_input("`width` must be one positive number of millimetres")
@@ -4557,9 +4635,13 @@ figure_save <- function(x, path, type = NULL, measure = NULL, width = 160, heigh
 plot.scientometrics_result <- function(x, type = NULL, measure = NULL, case = c("title", "asis"),
                                        label = c("percent", "count", "none"), combined = TRUE, n = NULL, span = NULL,
                                        drop = NULL, ...) {
+  # An argument the figure has not is refused by name: a misspelt one is not passed over.
+  if (...length() > 0L) {
+    .bad_input(sprintf("plot() of a result has no argument %s", paste(sprintf("`%s`", ...names() %||% rep("", ...length())), collapse = ", ")))
+  }
   x <- .bb_years_drawn(x, span, drop)
-  case <- match.arg(case)
-  label <- match.arg(label)
+  case <- .bb_arg(case)
+  label <- .bb_arg(label)
   if (!(isTRUE(combined) || isFALSE(combined))) .bad_input("`combined` must be TRUE or FALSE")
   about <- attr(x, "describe")
   if (!is.null(n)) x <- .bb_first_entries(x, .bb_n(n))
@@ -4631,19 +4713,33 @@ print.scientometrics_figures <- function(x, ...) {
   structure(figures, class = "scientometrics_figures")
 }
 
-# The same result with the years of `span` alone and without the years `drop`, for a figure: every table of the
-# result that is by year (a column `year`) keeps the rows of those years. Nothing is computed again: a share or a
-# running total stays what it was among all the years. A result with no table by year has no years to choose.
+# The same result with the years of `span` alone and without the years `drop`, for a figure: the table the figure
+# is drawn from must be by year (a column `year`, or `citing_year`), and it and every other table by year keep
+# the rows of those years. Nothing is computed again: a share or a running total stays what it was among all the
+# years. A result whose figure is not by year has no years to choose: it is refused, not drawn unchanged.
 .bb_years_drawn <- function(x, span, drop) {
   if (is.null(span) && is.null(drop)) return(x)
+  .rf_check_span(span)
   tables <- unclass(x)
-  by_year <- vapply(tables, \(table) is.data.frame(table) && "year" %in% names(table), logical(1))
-  if (!any(by_year)) .bad_input("`span` and `drop` are for a figure by year; this result has no table by year")
-  x[by_year] <- lapply(tables[by_year], \(table) {
-    kept <- .bb_drop(if (is.null(span)) table else .bb_span(table, span, year = "year"), drop)
+  year_of <- \(table) if (is.data.frame(table)) intersect(c("year", "citing_year"), names(table))[1L] else NA_character_
+  columns <- vapply(tables, year_of, character(1))
+  if (length(columns) == 0L || is.na(columns[[1L]])) {
+    .bad_input("`span` and `drop` are for a figure by year; the figure of this result is not drawn by year")
+  }
+  from <- if (is.null(span) || is.na(span[1L])) -Inf else span[1L]
+  to <- if (is.null(span) || is.na(span[2L])) Inf else span[2L]
+  if (!is.null(drop) && !(is.numeric(drop) && length(drop) >= 1L && all(is.finite(drop)) && all(drop == round(drop)))) {
+    .bad_input("`drop` must be years, such as 2026 or c(2020, 2021)")
+  }
+  by_year <- !is.na(columns)
+  x[by_year] <- Map(\(table, column) {
+    years <- .bb_number(table[[column]])
+    kept <- table[!is.na(years) & years >= from & years <= to & !(years %in% drop), , drop = FALSE]
     rownames(kept) <- NULL
     kept
-  })
+  }, tables[by_year], columns[by_year])
+  # The years asked for must leave something to draw; another table of the result may hold none of them.
+  if (nrow(x[[1L]]) == 0L) .bad_input("no year of the figure is left with this `span` and `drop`")
   x
 }
 
@@ -4794,7 +4890,8 @@ print.scientometrics_figures <- function(x, ...) {
   if (periodic) bars <- bars + ggplot2::facet_wrap(ggplot2::vars(.data$period), scales = "free")
   # Columns of one ranking share the axis of the papers, so that a bar reads the same in each.
   # The last sign of a long count may pass the edge of its column: it is drawn, not cut.
-  if (dense) {
+  # By period the panels are the periods: a long ranking of a period is not laid in columns again.
+  if (dense && !periodic) {
     bars <- bars + ggplot2::facet_wrap(ggplot2::vars(.data$column), nrow = 1L, scales = "free_y") +
       ggplot2::coord_cartesian(clip = "off")
   }

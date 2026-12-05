@@ -29,7 +29,7 @@ name), \code{variant}, \code{decision} (\code{accept}, \code{reject} or \code{ch
 \code{ai_name}, \code{ai_confidence} and \code{ai_reason}. With \code{table = "evidence"}:
 \code{pair}, \code{column}, \code{together}, \code{shared_keywords}, \code{similarity},
 \code{example_keyword}, \code{example_variant} and \code{ai_model}. \code{\link[=review_suggest]{review_suggest()}}
-says what each column holds. Raises an error from \code{\link[=match.arg]{match.arg()}} for
+says what each column holds. Raises \code{scientometrics_bad_input} for
 another \code{table}.
 }
 \description{

@@ -139,7 +139,7 @@ papers left; \code{scientometrics_too_large} (also a
 is larger than the analysis takes on (see Size);
 \code{scientometrics_missing_package} for \code{stemming = TRUE} without
 SnowballC. A \code{method} or \code{field} that is not one of the names is
-refused by \code{\link[=match.arg]{match.arg()}}.
+refused with \code{scientometrics_bad_input}.
 }
 \description{
 \code{theme_structure()} places the terms of a field (keywords, keywords
@@ -147,8 +147,7 @@ plus, or the words of titles or abstracts) on a plane, so that terms
 written in the same papers stand together and terms rarely written
 together stand apart, and groups the terms of the plane into clusters. It
 answers which groups of concepts make up a field. This is the conceptual
-structure map of \code{bibliometrix::conceptualStructure()} (Aria &
-Cuccurullo, 2017; Cuccurullo et al., 2016). The papers are placed on the
+structure map of \code{bibliometrix::conceptualStructure()} (Cuccurullo et al., 2016). The papers are placed on the
 same plane, and for each cluster the papers that do most to set its
 dimensions, and the most cited, are named.
 }
@@ -253,10 +252,6 @@ plot(map, type = "dendrogram")
 theme_structure(papers, method = "MCA", clusters = 2)
 }
 \references{
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. \emph{Journal of Informetrics},
-11(4), 959-975. \doi{10.1016/j.joi.2017.08.007}
-
 Benzecri, J.-P. (1979). Sur le calcul des taux d'inertie dans l'analyse
 d'un questionnaire, addendum et erratum a [BIN. MULT.]. \emph{Les Cahiers
 de l'Analyse des Donnees}, 4(3), 377-378.

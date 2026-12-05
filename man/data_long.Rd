@@ -53,8 +53,8 @@ replaced by the values of \code{long} that are neither missing nor blank.
 Raises \code{scientometrics_bad_input} for
 a bad \code{data} or \code{sep}, a field \code{data} does not have, a \code{long} that is
 not a data frame with \code{id} and the value column, or an \code{id} of \code{long}
-that \code{data} does not have. A \code{field} outside the list is refused by
-\code{\link[=match.arg]{match.arg()}}, with an error of base R's class.
+that \code{data} does not have. A \code{field} outside the list is refused with
+\code{scientometrics_bad_input}.
 }
 \description{
 \code{data_long()} splits a field that holds several values in a cell (the

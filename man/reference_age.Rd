@@ -13,6 +13,7 @@ reference_age(
   sep = ";",
   span = NULL,
   id = NULL,
+  cited = NULL,
   drop = NULL,
   n = 20,
   plot = FALSE
@@ -50,6 +51,12 @@ an end open. Default \code{NULL}: every year.}
 values must be present, not blank, and differ from paper to paper.
 Given, the \code{papers} table has a column \code{id} beside \code{paper}. For a table
 of \code{\link[=reference_extract]{reference_extract()}}, give \code{id} there. Default \code{NULL}.}
+
+\item{cited}{The references of the papers, for papers read without them:
+the table of \code{\link[=reference_read]{reference_read()}} (or \code{\link[=reference_extract]{reference_extract()}}) read with
+\code{id}, matched to \code{data} by \code{id}. The references of the papers of
+\code{data} are counted from it, as from the table given alone. Default
+\code{NULL}: the references are in \code{data}, or \code{data} is the table.}
 
 \item{drop}{Years left out, such as \code{2026} for a year still under way or
 \code{c(2020, 2021)}: their papers are taken out before anything is counted,

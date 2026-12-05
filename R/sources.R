@@ -172,7 +172,7 @@ data_bibnets <- function(data, database = NULL) {
 #' [data_bibnets()]; a bibliometrix data frame with [data_tidy()].
 #'
 #' Each database writes authors and references in its own way. bibliometrix
-#' (`mergeDbSources()`; Aria & Cuccurullo, 2017) empties the cited
+#' (`mergeDbSources()`) empties the cited
 #' references of a merged collection for that reason; here they are kept as
 #' written, and the message says that a reference, or an author, can then be
 #' written two ways across the sources. [author_clean()] and
@@ -195,11 +195,6 @@ data_bibnets <- function(data, database = NULL) {
 #'   given, one is not a data frame with rows, one cannot be named (no name
 #'   and no single `database`), two have the same name, or one is named as
 #'   a source that the records of another already come from.
-#'
-#' @references
-#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-#' comprehensive science mapping analysis. *Journal of Informetrics*, 11(4),
-#' 959-975. \doi{10.1016/j.joi.2017.08.007}
 #'
 #' @examples
 #' scopus <- data_tidy(data.frame(title = c("A study", "Another"), year = c(2020, 2021),
@@ -493,7 +488,7 @@ data_merge <- function(...) {
 #' records together are the records given, each once.
 #'
 #' `tolerance` looks for similar titles, as bibliometrix's
-#' `duplicatedMatching()` does (Aria & Cuccurullo, 2017): the similarity of
+#' `duplicatedMatching()` does: the similarity of
 #' two titles is 1 minus their edit distance (Levenshtein, 1966) over the
 #' length of the longer one. It is off by default because a similar title is
 #' not the same paper (a paper and its erratum, two parts of a series). The
@@ -558,13 +553,9 @@ data_merge <- function(...) {
 #'   `source_id`, for the rule `"abstract"` without `title`, `year`,
 #'   `authors` and `abstract`, and when the data has neither `doi` nor
 #'   `title` for the other rules. A `keep` that is not one of the two is
-#'   refused by [match.arg()].
+#'   refused with `scientometrics_bad_input`.
 #'
 #' @references
-#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-#' comprehensive science mapping analysis. *Journal of Informetrics*, 11(4),
-#' 959-975. \doi{10.1016/j.joi.2017.08.007}
-#'
 #' Levenshtein, V. I. (1966). Binary codes capable of correcting deletions,
 #' insertions, and reversals. *Soviet Physics Doklady*, 10(8), 707-710.
 #'
@@ -589,7 +580,7 @@ data_merge <- function(...) {
 data_deduplicate <- function(data, rules = c("doi", "title_year"), keep = c("filled", "first"), prefer = NULL,
                               tolerance = NULL, within_year = TRUE, confirmed = NULL,
                               output = c("result", "data"), progress = NULL) {
-  keep <- match.arg(keep)
+  keep <- .bb_arg(keep)
   if (!(is.character(output) && length(output) >= 1L && output[[1L]] %in% c("result", "data"))) {
     .bad_input("`output` must be \"result\" or \"data\"")
   }
@@ -787,7 +778,7 @@ data_deduplicate <- function(data, rules = c("doi", "title_year"), keep = c("fil
 #' @description
 #' `data_completeness()` counts, for every field of the data, the papers missing
 #' it and their share, and gives the rating bibliometrix gives it
-#' (`missingData()`; Aria & Cuccurullo, 2017). It answers which counts the
+#' (`missingData()`). It answers which counts the
 #' data can bear: a count that rests on a field is only as good as the field
 #' is full. [keyword_descriptives()] shows the papers that have the main fields; this
 #' shows every field.
@@ -838,11 +829,6 @@ data_deduplicate <- function(data, rules = c("doi", "title_year"), keep = c("fil
 #'   `plot(x)` draws the share missing of each field. Raises
 #'   `scientometrics_bad_input` for a bad `data`, `missing_values`,
 #'   `zero_citations` or `span` (no paper in it).
-#'
-#' @references
-#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-#' comprehensive science mapping analysis. *Journal of Informetrics*, 11(4),
-#' 959-975. \doi{10.1016/j.joi.2017.08.007}
 #'
 #' @examples
 #' papers <- data_tidy(data.frame(

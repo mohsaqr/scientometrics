@@ -38,8 +38,7 @@
 #' term with the reason it is shown or not.
 #'
 #' @details
-#' This is the "trend topics" analysis of `bibliometrix::fieldByYear()`
-#' (Aria & Cuccurullo, 2017), with the selection it makes inside
+#' This is the "trend topics" analysis of `bibliometrix::fieldByYear()`, with the selection it makes inside
 #' (`min.freq`, `n.items`, `timespan`) as arguments. A term is counted once
 #' for each time it is written: a paper that gives a keyword twice counts
 #' twice in `frequency` and gives its year twice to the quartiles, as
@@ -108,10 +107,6 @@
 #'   when no term is left to show.
 #'
 #' @references
-#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-#' comprehensive science mapping analysis. *Journal of Informetrics*,
-#' 11(4), 959-975. \doi{10.1016/j.joi.2017.08.007}
-#'
 #' Hyndman, R. J., & Fan, Y. (1996). Sample quantiles in statistical
 #' packages. *The American Statistician*, 50(4), 361-365.
 #' \doi{10.1080/00031305.1996.10473566}
@@ -137,7 +132,7 @@
                                         "document_types"),
                          n = 20, min_freq = 2, n_per_year = 5, median_years = NULL, column = NULL, sep = ";",
                          span = NULL, remove = NULL) {
-  what <- match.arg(what)
+  what <- .bb_arg(what)
   remove <- .bb_remove_list(remove)
   data <- .bb_span(.bb_check(data), span)
   n <- .bb_n(n)
@@ -247,7 +242,7 @@
 #' papers, each paper counted for the credit the entry has in it
 #' (`counting`).
 #'
-#' Read as bibliometrix reads (Aria & Cuccurullo, 2017): every row of
+#' Read as bibliometrix reads: every row of
 #' `data` is a paper (repeated records are not merged), the citations are
 #' `TC` (or `cited_by_count`), and a year whose papers are all uncited has
 #' no ratio. Differences from bibliometrix, on purpose: papers without a
@@ -331,14 +326,10 @@
 #'   `counting`, `position_weights`, `citations` or `sep`; when `SR`, the
 #'   year, the citations or the field's column is absent; when no paper has
 #'   both a year and citations; and when no entry has `min_papers` papers. A
-#'   `by` or `order_by` outside the choices is refused by `match.arg()`,
-#'   with an unclassed error.
+#'   `by` or `order_by` outside the choices is refused with
+#'   `scientometrics_bad_input`.
 #'
 #' @references
-#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-#' comprehensive science mapping analysis. *Journal of Informetrics*,
-#' 11(4), 959-975. \doi{10.1016/j.joi.2017.08.007}
-#'
 #' Tscharntke, T., Hochberg, M. E., Rand, T. A., Resh, V. H., & Krauss, J.
 #' (2007). Author sequence and credit for contributions in multiauthored
 #' publications. *PLoS Biology*, 5(1), e18.
@@ -373,7 +364,7 @@ citation_normalised <- function(data, by = c("papers", "authors", "sources", "co
                                  order_by = c("total", "mean"), position_weights = NULL,
                                  citations = "TC", column = NULL,
                                  sep = ";", span = NULL) {
-  by <- match.arg(by)
+  by <- .bb_arg(by)
   counting_given <- !missing(counting)
   counting <- .ay_counting(counting, eval(formals(citation_normalised)$counting))
   if (!is.null(position_weights)) {
@@ -381,7 +372,7 @@ citation_normalised <- function(data, by = c("papers", "authors", "sources", "co
           all(position_weights > 0))) .bad_input("`position_weights` must be positive numbers, the first author's first")
     if (by != "authors") .bad_input("`position_weights` share a paper among its authors: they are for the authors")
   }
-  order_by <- match.arg(order_by)
+  order_by <- .bb_arg(order_by)
   # A source or a country has no byline to share by: its papers are counted whole.
   if (by != "authors") {
     if (counting_given && counting != "full") .bad_input("`counting` shares a paper among its authors: it is for the authors")
@@ -627,7 +618,7 @@ citation_normalised <- function(data, by = c("papers", "authors", "sources", "co
 #'
 #' `weighted = FALSE` (default) reads every link as one link whatever its
 #' weight, as `networkStat()` reads the adjacency matrix of
-#' `bibliometrix::biblioNetwork()` (Aria & Cuccurullo, 2017).
+#' `bibliometrix::biblioNetwork()`.
 #' `weighted = TRUE` uses the weights: degree becomes strength in
 #' `strength`, eigenvector, PageRank (Brin & Page, 1998), hub, authority
 #' (Kleinberg, 1999) and the communities use the weight as strength of the
@@ -725,13 +716,9 @@ citation_normalised <- function(data, by = c("papers", "authors", "sources", "co
 #'   the network has no link; and when `weighted = TRUE` meets a weight that
 #'   is not positive and finite. Raises `scientometrics_missing_package`
 #'   without igraph or bibnets. A `network` or `communities` outside the choices
-#'   is refused by `match.arg()`, with an unclassed error.
+#'   is refused with `scientometrics_bad_input`.
 #'
 #' @references
-#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-#' comprehensive science mapping analysis. *Journal of Informetrics*,
-#' 11(4), 959-975. \doi{10.1016/j.joi.2017.08.007}
-#'
 #' Brin, S., & Page, L. (1998). The anatomy of a large-scale hypertextual
 #' Web search engine. *Computer Networks and ISDN Systems*, 30(1-7),
 #' 107-117. \doi{10.1016/S0169-7552(98)00110-X}
@@ -777,8 +764,8 @@ network_measures <- function(data,
                              starts = 10, seed = 1, column = NULL, sep = ";", span = NULL, remove = NULL, ...) {
   earlier <- .earlier_arguments(list(...), c(top_n = "n"), if (!missing(n)) "n", others = TRUE)
   if ("n" %in% names(earlier$now)) n <- earlier$now$n
-  network <- match.arg(network)
-  communities <- match.arg(communities)
+  network <- .bb_arg(network)
+  communities <- .bb_arg(communities)
   if (!(isTRUE(weighted) || isFALSE(weighted))) .bad_input("`weighted` must be TRUE or FALSE")
   .bb_whole(starts, "starts")
   if (!is.finite(starts)) .bad_input("`starts` must be a finite number of runs")
@@ -786,6 +773,13 @@ network_measures <- function(data,
   .bb_needs_package("igraph", "network_measures()")
   .bb_needs_package("bibnets", "network_measures()")
   edges <- if (inherits(data, "bibnets_network")) {
+    # A network already built holds no papers: what chooses among the papers cannot be applied to it.
+    unused <- c(n = !is.null(n), column = !is.null(column), span = !is.null(span), remove = !is.null(remove))
+    if (any(unused)) {
+      .bad_input(sprintf("%s %s for papers; `data` is a network already built: give %s to network_of(), which builds it",
+                         paste(sprintf("`%s`", names(unused)[unused]), collapse = ", "),
+                         if (sum(unused) == 1L) "is" else "are", if (sum(unused) == 1L) "it" else "them"))
+    }
     data
   } else {
     do.call(network_of, c(list(data, network, counting = counting, similarity = similarity, threshold = threshold,
@@ -959,8 +953,7 @@ network_measures <- function(data,
 #' answers how many papers the field will reach in all, in which year its
 #' production peaks, and how long its growth takes. The parameters come with
 #' confidence intervals, and whether the fit converged is part of the
-#' result. The model is that of `bibliometrix::lifeCycle()` (Aria &
-#' Cuccurullo, 2017).
+#' result. The model is that of `bibliometrix::lifeCycle()`.
 #'
 #' @details
 #' The papers of year `t` are the yearly increase of a cumulative logistic
@@ -1042,10 +1035,6 @@ network_measures <- function(data,
 #'   the fit does not converge.
 #'
 #' @references
-#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-#' comprehensive science mapping analysis. *Journal of Informetrics*,
-#' 11(4), 959-975. \doi{10.1016/j.joi.2017.08.007}
-#'
 #' Meyer, P. S., Yung, J. W., & Ausubel, J. H. (1999). A primer on logistic
 #' growth and substitution: The mathematics of the Loglet Lab software.
 #' *Technological Forecasting and Social Change*, 61(3), 247-271.

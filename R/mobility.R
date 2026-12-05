@@ -224,7 +224,7 @@
 #' @export
 author_mobility <- function(data, level = c("country", "institution"), n = 20, min_papers = 2, span = NULL, sep = ";",
                             by_name = TRUE) {
-  level <- match.arg(level)
+  level <- .bb_arg(level)
   n <- .bb_n(n)
   if (!(isTRUE(by_name) || isFALSE(by_name))) .bad_input("`by_name` must be TRUE or FALSE")
   .bb_whole(min_papers, "min_papers", least = 2)

@@ -73,7 +73,7 @@ data has no countries, and when the network has no link;
 \code{scientometrics_missing_package} when maps, or bibnets for the links, is
 not installed. Warns \code{scientometrics_map_unmatched} for a country that
 is not on the map (Hong Kong, Macao), which is then not drawn. A
-\code{measure} other than the two is refused by \code{\link[=match.arg]{match.arg()}}.
+\code{measure} other than the two is refused with \code{scientometrics_bad_input}.
 }
 \description{
 \code{figure_map()} shades each country of the papers on a world map by its

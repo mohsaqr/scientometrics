@@ -392,6 +392,32 @@ reference_extract <- function(data, identity = c("work", "text"), cores = 1, sep
   .rf_span(long, span, caller)
 }
 
+# The references of the papers `data` in the table `cited` (reference_read(), reference_extract()), for the verbs
+# that count from such a table: the rows of the papers of `data`, matched by `id`, as the table itself. Papers
+# left out of `data` since the table was read (a filter, a year dropped) take their references with them.
+.rf_cited <- function(data, cited) {
+  if (is.null(cited)) return(data)
+  if (!.rf_is_table(cited)) .bad_input("`cited` must be the table of reference_read() or reference_extract()")
+  if (.rf_is_table(data)) .bad_input("`data` is already a table of references: give it alone, or the papers with `cited`")
+  papers <- .bb_check(data)
+  table <- .bb_main(cited)
+  if (!"id" %in% names(table)) {
+    .bad_input("`cited` has no `id` to match the papers by: read it with reference_read(id = \"id\") or reference_extract(id = \"id\")")
+  }
+  if (!"id" %in% names(data)) .bad_input("`data` has no `id` to match `cited` by")
+  if ("CR" %in% names(papers) && !all(is.na(papers$CR))) {
+    .bad_input("`data` holds references and `cited` is given: give the papers read without them (data_read(drop = \"references\")), or no `cited`")
+  }
+  inside <- as.character(table$id) %in% as.character(data$id)
+  if (!any(inside)) .bad_input("no paper of `data` is in `cited`: the `id` of the two do not meet")
+  if (all(inside)) return(cited)
+  .bb_with_main(cited, \(rows) {
+    kept <- rows[inside, , drop = FALSE]
+    rownames(kept) <- NULL
+    kept
+  })
+}
+
 # `span` as the verbs take it: two years, the first not after the last, NA for an open end (as .bb_span() checks
 # it), without asking yet which papers it keeps.
 .rf_check_span <- function(span) {
@@ -521,6 +547,11 @@ reference_extract <- function(data, identity = c("work", "text"), cores = 1, sep
 #' @param drop Years left out, such as `2026` for a year still under way or
 #'   `c(2020, 2021)`: their papers are taken out before anything is counted,
 #'   as those outside `span` are. Default `NULL`: none.
+#' @param cited The references of the papers, for papers read without them:
+#'   the table of [reference_read()] (or [reference_extract()]) read with
+#'   `id`, matched to `data` by `id`. The references of the papers of
+#'   `data` are counted from it, as from the table given alone. Default
+#'   `NULL`: the references are in `data`, or `data` is the table.
 #' @param id The column of `data` that names each paper, such as `"id"`; its
 #'   values must be present, not blank, and differ from paper to paper.
 #'   Given, the `papers` table has a column `id` beside `paper`. For a table
@@ -602,13 +633,13 @@ reference_extract <- function(data, identity = c("work", "text"), cores = 1, sep
 #'
 #' @export
 reference_age <- function(data, recent = 5, old = 10, window = 100, identity = c("work", "text"), sep = ";",
-                          span = NULL, id = NULL) {
+                          span = NULL, id = NULL, cited = NULL) {
   given_identity <- !missing(identity)
   identity <- .rf_identity(identity)
   .bb_whole(recent, "recent", least = 0)
   .bb_whole(old, "old", least = 1)
   .bb_whole(window, "window", most = Inf)
-  long <- .rf_input(data, identity, sep, span, "reference_age", given_identity, id)
+  long <- .rf_input(.rf_cited(data, cited), identity, sep, span, "reference_age", given_identity, id)
   long$age <- long$citing_year - long$cited_year
   outside <- !is.na(long$age) & (long$age < 0 | long$age > window)
   if (any(outside)) {
@@ -817,7 +848,8 @@ reference_age <- function(data, recent = 5, old = 10, window = 100, identity = c
 #'   change without notice. Do not rely on it in published work yet.
 #'
 #' @export
-reference_turnover <- function(data, window = NULL, n = 50, identity = c("work", "text"), sep = ";", span = NULL, ...) {
+reference_turnover <- function(data, window = NULL, n = 50, identity = c("work", "text"), sep = ";", span = NULL,
+                               cited = NULL, ...) {
   n <- .earlier_arguments(list(...), c(top = "n"), if (!missing(n)) "n")$now$n %||% n
   given_identity <- !missing(identity)
   identity <- .rf_identity(identity)
@@ -827,7 +859,7 @@ reference_turnover <- function(data, window = NULL, n = 50, identity = c("work",
   top <- .bb_n(n, least = 3)
   # An unbounded window is no window.
   if (!is.null(window) && is.infinite(window)) window <- NULL
-  long <- .rf_input(data, identity, sep, span, "reference_turnover", given_identity)
+  long <- .rf_input(.rf_cited(data, cited), identity, sep, span, "reference_turnover", given_identity)
   # The years observed: the first and the last year in which a paper of the data has a reference, named or not.
   # The classes cannot be told apart near these ends.
   observed <- range(long$citing_year)
@@ -1031,7 +1063,7 @@ reference_turnover <- function(data, window = NULL, n = 50, identity = c("work",
 #'
 #' @export
 reference_survival <- function(data, buffer = 3, min_citations = 1, conf_level = 0.95, identity = c("work", "text"),
-                               sep = ";", span = NULL) {
+                               sep = ";", span = NULL, cited = NULL) {
   given_identity <- !missing(identity)
   identity <- .rf_identity(identity)
   .bb_whole(buffer, "buffer", least = 0)
@@ -1041,7 +1073,7 @@ reference_survival <- function(data, buffer = 3, min_citations = 1, conf_level =
   if (!(is.numeric(conf_level) && length(conf_level) == 1L && !is.na(conf_level) && conf_level > 0 && conf_level < 1)) {
     .bad_input("`conf_level` must be one number between 0 and 1")
   }
-  long <- .rf_input(data, identity, sep, span, "reference_survival", given_identity)
+  long <- .rf_input(.rf_cited(data, cited), identity, sep, span, "reference_survival", given_identity)
   # The end of observation: the last year in which a paper of the data has a reference, named or not. A last year
   # whose papers cite only references that name no work is still a year observed.
   end <- max(long$citing_year)
@@ -1275,12 +1307,13 @@ reference_survival <- function(data, buffer = 3, min_citations = 1, conf_level =
 #'   change without notice. Do not rely on it in published work yet.
 #'
 #' @export
-reference_trajectories <- function(data, n = 20, min_citations = 10, identity = c("work", "text"), sep = ";", span = NULL) {
+reference_trajectories <- function(data, n = 20, min_citations = 10, identity = c("work", "text"), sep = ";", span = NULL,
+                                   cited = NULL) {
   given_identity <- !missing(identity)
   identity <- .rf_identity(identity)
   n <- .bb_n(n)
   .bb_whole(min_citations, "min_citations")
-  long <- .rf_input(data, identity, sep, span, "reference_trajectories", given_identity)
+  long <- .rf_input(.rf_cited(data, cited), identity, sep, span, "reference_trajectories", given_identity)
   # The years of the corpus whose papers have references: the years in which a work can be seen cited.
   corpus_years <- sort(unique(long$citing_year))
   # A reference that names no work is not a work here.
@@ -1454,7 +1487,7 @@ reference_trajectories <- function(data, n = 20, min_citations = 10, identity = 
 #'
 #' @export
 reference_concentration <- function(data, share = c(0.001, 0.01, 0.1), identity = c("work", "text"), sep = ";",
-                                    span = NULL, ...) {
+                                    span = NULL, cited = NULL, ...) {
   share <- .earlier_arguments(list(...), c(top = "share"), if (!missing(share)) "share")$now$share %||% share
   given_identity <- !missing(identity)
   identity <- .rf_identity(identity)
@@ -1463,7 +1496,7 @@ reference_concentration <- function(data, share = c(0.001, 0.01, 0.1), identity 
   # percents are the same to 15 significant digits (they would have the same column name).
   top <- sort(unique(share))
   top <- top[!duplicated(names(.bb_concentration(1, top)))[seq_along(top) + 5L]]
-  long <- .rf_input(data, identity, sep, span, "reference_concentration", given_identity)
+  long <- .rf_input(.rf_cited(data, cited), identity, sep, span, "reference_concentration", given_identity)
   # A reference that names no work is not a work here.
   long <- .rf_named(long)
   counted <- .rf_by_year(long)
@@ -1631,7 +1664,7 @@ reference_concentration <- function(data, share = c(0.001, 0.01, 0.1), identity 
 #'
 #' @export
 reference_bursts <- function(data, n = 20, s = 2, gamma = 1, min_citations = 10, identity = c("work", "text"),
-                             sep = ";", span = NULL) {
+                             sep = ";", span = NULL, cited = NULL) {
   given_identity <- !missing(identity)
   identity <- .rf_identity(identity)
   n <- .bb_n(n)
@@ -1640,7 +1673,7 @@ reference_bursts <- function(data, n = 20, s = 2, gamma = 1, min_citations = 10,
   if (!(is.numeric(gamma) && length(gamma) == 1L && is.finite(gamma) && gamma > 0)) {
     .bad_input("`gamma` must be one positive number")
   }
-  long <- .rf_input(data, identity, sep, span, "reference_bursts", given_identity)
+  long <- .rf_input(.rf_cited(data, cited), identity, sep, span, "reference_bursts", given_identity)
   years <- seq(min(long$citing_year), max(long$citing_year))
   # The papers with references in each year: every paper counts, also one whose references name no work.
   d_year <- tabulate(match(long$citing_year[!duplicated(long$paper)], years), nbins = length(years))
@@ -1814,7 +1847,7 @@ reference_bursts <- function(data, n = 20, s = 2, gamma = 1, min_citations = 10,
 #'
 #' @export
 reference_periods <- function(data, width = 5, n = 10, cited_span = NULL, identity = c("work", "text"),
-                                      sep = ";", span = NULL, ...) {
+                                      sep = ";", span = NULL, cited = NULL, ...) {
   n <- .earlier_arguments(list(...), c(top = "n"), if (!missing(n)) "n")$now$n %||% n
   given_identity <- !missing(identity)
   identity <- .rf_identity(identity)
@@ -1825,7 +1858,7 @@ reference_periods <- function(data, width = 5, n = 10, cited_span = NULL, identi
                                 cited_span[1L] <= cited_span[2L])) {
     .bad_input("`cited_span` must be two years, the first and the last, such as c(1850, 2000)")
   }
-  long <- .rf_input(data, identity, sep, span, "reference_years_by_period", given_identity)
+  long <- .rf_input(.rf_cited(data, cited), identity, sep, span, "reference_years_by_period", given_identity)
   # The periods are cut from the citing years of every paper with a reference, before any reference is left out:
   # leaving out references (without a year, outside `cited_span`, after their period) never moves or drops a
   # period. A period with no paper that has a reference has nothing to show and is not a row.

@@ -15,8 +15,8 @@
                                mailto = NULL,
                                output = c("all", "minimal"),
                                include = "conservative") {
-  level <- match.arg(level)
-  output <- match.arg(output)
+  level <- .bb_arg(level)
+  output <- .bb_arg(output)
   before <- .kw_state$same
   .kw_state$same <- .in_include(include)
   on.exit(.kw_state$same <- before, add = TRUE, after = FALSE)
@@ -45,8 +45,8 @@
 .institutions_merge <- function(data, decisions, by = c("merge", "edit"), affiliations = "C1", doi = "DI",
                                replace = NULL, openalex = FALSE, cache = .in_default_cache(), mailto = NULL,
                                output = c("all", "minimal"), merge_column = "merge", include = "conservative") {
-  by <- match.arg(by)
-  output <- match.arg(output)
+  by <- .bb_arg(by)
+  output <- .bb_arg(output)
   before <- .kw_state$same
   .kw_state$same <- .in_include(include)
   on.exit(.kw_state$same <- before, add = TRUE, after = FALSE)

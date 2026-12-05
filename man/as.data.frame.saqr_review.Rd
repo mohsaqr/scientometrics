@@ -29,8 +29,8 @@ where given, else \code{decision}), \code{name}, \code{ai_verdict} (\code{NA} wh
 answers are not at hand) and \code{blind} (\code{TRUE} for a blind pair). With
 \code{table = "replace"}, one row per keyword of an accepted pair that is not
 already its \code{name}: \code{OLD} (the keyword) and \code{NEW} (the name), the table
-\code{\link[=keyword_clean]{keyword_clean()}} applies through \code{replace}. Raises an error from
-\code{\link[=match.arg]{match.arg()}} for another \code{table}.
+\code{\link[=keyword_clean]{keyword_clean()}} applies through \code{replace}. Raises
+\code{scientometrics_bad_input} for another \code{table}.
 }
 \description{
 \code{as.data.frame()} on a \code{\link[=review_read]{review_read()}} result gives the decisions on the

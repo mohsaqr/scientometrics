@@ -66,8 +66,7 @@ all authors in that one country) and multiple-country papers (\code{mcp},
 written with authors abroad), with the citations they received. It answers
 "which countries publish this literature, and how much of it do they write
 with other countries?". The table joins the two that bibliometrix's
-\code{summary()} returns as \verb{$MostProdCountries} and \verb{$TCperCountries} (Aria &
-Cuccurullo, 2017).
+\code{summary()} returns as \verb{$MostProdCountries} and \verb{$TCperCountries}.
 
 A paper is a single-country paper when the countries of its authors
 (\code{country}, \code{AU_CO}, one entry per author, separated by \verb{;}) name one
@@ -94,11 +93,6 @@ papers <- data.frame(
   TC = c(10, 4, 2, 0)
 )
 country_collaboration(papers)
-}
-\references{
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. \emph{Journal of Informetrics, 11}(4),
-959-975. \doi{10.1016/j.joi.2017.08.007}
 }
 \seealso{
 \code{\link[=country_extract]{country_extract()}} to read the countries from the addresses;

@@ -91,8 +91,7 @@ per year: growth that speeds up, peaks and slows to a saturation. It
 answers how many papers the field will reach in all, in which year its
 production peaks, and how long its growth takes. The parameters come with
 confidence intervals, and whether the fit converged is part of the
-result. The model is that of \code{bibliometrix::lifeCycle()} (Aria &
-Cuccurullo, 2017).
+result. The model is that of \code{bibliometrix::lifeCycle()}.
 }
 \details{
 The papers of year \code{t} are the yearly increase of a cumulative logistic
@@ -142,10 +141,6 @@ get_results(cycle, "fit")
 plot(cycle)
 }
 \references{
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. \emph{Journal of Informetrics},
-11(4), 959-975. \doi{10.1016/j.joi.2017.08.007}
-
 Meyer, P. S., Yung, J. W., & Ausubel, J. H. (1999). A primer on logistic
 growth and substitution: The mathematics of the Loglet Lab software.
 \emph{Technological Forecasting and Social Change}, 61(3), 247-271.

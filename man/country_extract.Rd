@@ -93,7 +93,7 @@ so.
 
 \code{corresponding_country} is the country of the correspondence address:
 the part of \code{correspondence} before \verb{email:}, read as an address. It is
-the measure bibliometrix uses (Aria & Cuccurullo, 2017) and the default
+the measure bibliometrix uses and the default
 way of counting countries. A paper without a country there takes the
 country of its first address (\code{infer = TRUE}), and the message counts how
 many were inferred. The first address is usually, but not always, the
@@ -139,11 +139,6 @@ stated <- data_tidy(data.frame(addresses = "Aalto University, Espoo, Finland",
                                country = "Finland; Sweden", country_source = "authors"))
 country_extract(stated)
 country_extract(stated, replace = TRUE)
-}
-\references{
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. \emph{Journal of Informetrics}, 11(4),
-959-975. \doi{10.1016/j.joi.2017.08.007}
 }
 \seealso{
 \code{\link[=data_read]{data_read()}}; \code{\link[=keyword_descriptives]{keyword_descriptives()}} and \code{\link[=country_collaboration]{country_collaboration()}}, which count

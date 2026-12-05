@@ -54,7 +54,7 @@ A bibliography read by bibnets (list-columns) is first made tidy with
 \code{\link[=data_bibnets]{data_bibnets()}}; a bibliometrix data frame with \code{\link[=data_tidy]{data_tidy()}}.
 
 Each database writes authors and references in its own way. bibliometrix
-(\code{mergeDbSources()}; Aria & Cuccurullo, 2017) empties the cited
+(\code{mergeDbSources()}) empties the cited
 references of a merged collection for that reason; here they are kept as
 written, and the message says that a reference, or an author, can then be
 written two ways across the sources. \code{\link[=author_clean]{author_clean()}} and
@@ -69,11 +69,6 @@ stacked <- data_merge(scopus = scopus, wos = wos)
 stacked
 # The record of both databases is removed next, by a named rule.
 data_deduplicate(stacked)
-}
-\references{
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. \emph{Journal of Informetrics}, 11(4),
-959-975. \doi{10.1016/j.joi.2017.08.007}
 }
 \seealso{
 \code{\link[=data_deduplicate]{data_deduplicate()}}, the next step; \code{\link[=data_bibnets]{data_bibnets()}},

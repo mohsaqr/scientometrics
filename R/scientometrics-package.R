@@ -61,3 +61,13 @@
 .bad_input <- function(message) {
   stop(errorCondition(message, class = "scientometrics_bad_input", call = NULL))
 }
+
+# One of the choices of an argument, read as match.arg() reads it (the default is its first choice; the start of
+# a name is enough when it is the start of one only) and refused with the class of the package, naming the
+# argument, where match.arg() raises an error of base R's class.
+.bb_arg <- function(arg) {
+  name <- deparse(substitute(arg))
+  tryCatch(eval.parent(substitute(match.arg(arg))), error = \(refusal) {
+    .bad_input(sprintf("`%s`: %s", name, sub("'arg'", "it", conditionMessage(refusal), fixed = TRUE)))
+  })
+}

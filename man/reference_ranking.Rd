@@ -107,7 +107,7 @@ field builds on, the starting point of co-citation analysis (Garfield,
 1955, 1972).
 
 The counts of works and of authors are those of \code{bibliometrix::citations()}
-(appearances in the reference lists; Aria & Cuccurullo, 2017); the count of
+(appearances in the reference lists); the count of
 sources is this package's own (bibliometrix gives a source only beside a
 cited work).
 }
@@ -264,10 +264,6 @@ reference_ranking(papers, field = "author", authors = "first")
 reference_ranking(papers, field = "source")
 }
 \references{
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. \emph{Journal of Informetrics}, 11(4),
-959-975. \doi{10.1016/j.joi.2017.08.007}
-
 Garfield, E. (1955). Citation indexes for science: A new dimension in
 documentation through association of ideas. \emph{Science}, 122(3159),
 108-111. \doi{10.1126/science.122.3159.108}

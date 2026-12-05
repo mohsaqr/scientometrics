@@ -24,7 +24,7 @@
 #' an entry of the left field to an entry of the middle field, or an entry
 #' of the middle field to one of the right field, and its weight is the
 #' number of papers that carry both. `plot()` draws it as the Sankey diagram
-#' of bibliometrix's `threeFieldsPlot()` (Aria & Cuccurullo, 2017).
+#' of bibliometrix's `threeFieldsPlot()`.
 #'
 #' @details
 #' The entries of each field are ranked as [keyword_descriptives()] ranks them, and
@@ -81,11 +81,6 @@
 #'   middle field equal to one of the others, and data in which no paper
 #'   carries entries of two neighbouring fields. Drawing the figure raises
 #'   `scientometrics_missing_package` without ggalluvial.
-#'
-#' @references
-#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-#' comprehensive science mapping analysis. *Journal of Informetrics*, 11(4),
-#' 959-975. \doi{10.1016/j.joi.2017.08.007}
 #'
 #' @examples
 #' papers <- data.frame(
@@ -247,8 +242,7 @@ three_fields <- function(data, left = "authors", middle = "keywords", right = "s
 #' that cite the same references, and places each group on a map by how
 #' central it is in the coupling network and by how much it is cited. It
 #' answers which bodies of work a field holds, and which of them are both
-#' central and cited. It is bibliometrix's `couplingMap()` (Aria &
-#' Cuccurullo, 2017; Aria, Misuraca & Spano, 2020) on a network built by
+#' central and cited. It is bibliometrix's `couplingMap()` (Aria, Misuraca & Spano, 2020) on a network built by
 #' bibnets.
 #'
 #' @details
@@ -390,16 +384,12 @@ three_fields <- function(data, left = "authors", middle = "keywords", right = "s
 #'   missing column, or a network without links; and
 #'   `scientometrics_missing_package` without bibnets or igraph. A value of
 #'   `analysis`, `field`, `impact` or `cluster` outside its list is refused
-#'   by [match.arg()], with an error of base R's class. An argument bibnets
+#'   with `scientometrics_bad_input`. An argument bibnets
 #'   refuses is refused by bibnets. With `impact = "local"`, warns
 #'   `scientometrics_no_local_citations` when no paper is cited by another
 #'   of the data.
 #'
 #' @references
-#' Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-#' comprehensive science mapping analysis. *Journal of Informetrics*, 11(4),
-#' 959-975. \doi{10.1016/j.joi.2017.08.007}
-#'
 #' Aria, M., Misuraca, M., & Spano, M. (2020). Mapping the evolution of
 #' social research and data science on 30 years of Social Indicators
 #' Research. *Social Indicators Research*, 149(3), 803-831.
@@ -440,10 +430,10 @@ network_coupling <- function(data, analysis = c("documents", "authors", "sources
                          seed = 123, runs = 10, label_field = "keywords", n_labels = 3, counting = "full",
                          similarity = "none", threshold = 0, min_occur = 1L, sep = ";", span = NULL, remove = NULL,
                          cited = NULL, ...) {
-  analysis <- match.arg(analysis)
-  field <- match.arg(field)
-  impact <- match.arg(impact)
-  cluster <- match.arg(cluster)
+  analysis <- .bb_arg(analysis)
+  field <- .bb_arg(field)
+  impact <- .bb_arg(impact)
+  cluster <- .bb_arg(cluster)
   if (analysis != "documents" && field != "references") {
     .bad_input("authors and sources are coupled by their references only: `field` must be \"references\"")
   }

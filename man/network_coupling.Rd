@@ -138,7 +138,7 @@ Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{n}, \code{mi
 missing column, or a network without links; and
 \code{scientometrics_missing_package} without bibnets or igraph. A value of
 \code{analysis}, \code{field}, \code{impact} or \code{cluster} outside its list is refused
-by \code{\link[=match.arg]{match.arg()}}, with an error of base R's class. An argument bibnets
+with \code{scientometrics_bad_input}. An argument bibnets
 refuses is refused by bibnets. With \code{impact = "local"}, warns
 \code{scientometrics_no_local_citations} when no paper is cited by another
 of the data.
@@ -148,8 +148,7 @@ of the data.
 that cite the same references, and places each group on a map by how
 central it is in the coupling network and by how much it is cited. It
 answers which bodies of work a field holds, and which of them are both
-central and cited. It is bibliometrix's \code{couplingMap()} (Aria &
-Cuccurullo, 2017; Aria, Misuraca & Spano, 2020) on a network built by
+central and cited. It is bibliometrix's \code{couplingMap()} (Aria, Misuraca & Spano, 2020) on a network built by
 bibnets.
 }
 \details{
@@ -237,10 +236,6 @@ if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", qu
 }
 }
 \references{
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. \emph{Journal of Informetrics}, 11(4),
-959-975. \doi{10.1016/j.joi.2017.08.007}
-
 Aria, M., Misuraca, M., & Spano, M. (2020). Mapping the evolution of
 social research and data science on 30 years of Social Indicators
 Research. \emph{Social Indicators Research}, 149(3), 803-831.

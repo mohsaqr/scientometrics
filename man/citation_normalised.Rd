@@ -118,8 +118,8 @@ Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{n}, \code{mi
 \code{counting}, \code{position_weights}, \code{citations} or \code{sep}; when \code{SR}, the
 year, the citations or the field's column is absent; when no paper has
 both a year and citations; and when no entry has \code{min_papers} papers. A
-\code{by} or \code{order_by} outside the choices is refused by \code{match.arg()},
-with an unclassed error.
+\code{by} or \code{order_by} outside the choices is refused with
+\code{scientometrics_bad_input}.
 }
 \description{
 \code{citation_normalised()} divides the citations of each paper by the mean
@@ -149,7 +149,7 @@ adds up: \code{total_ncs_within_data} is the sum of the ratios of an entry's
 papers, each paper counted for the credit the entry has in it
 (\code{counting}).
 
-Read as bibliometrix reads (Aria & Cuccurullo, 2017): every row of
+Read as bibliometrix reads: every row of
 \code{data} is a paper (repeated records are not merged), the citations are
 \code{TC} (or \code{cited_by_count}), and a year whose papers are all uncited has
 no ratio. Differences from bibliometrix, on purpose: papers without a
@@ -182,10 +182,6 @@ get_results(by_author, "normalized_citations")
 get_results(by_author, "credit")
 }
 \references{
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. \emph{Journal of Informetrics},
-11(4), 959-975. \doi{10.1016/j.joi.2017.08.007}
-
 Tscharntke, T., Hochberg, M. E., Rand, T. A., Resh, V. H., & Krauss, J.
 (2007). Author sequence and credit for contributions in multiauthored
 publications. \emph{PLoS Biology}, 5(1), e18.

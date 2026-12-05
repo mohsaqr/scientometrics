@@ -11,6 +11,7 @@ reference_trajectories(
   identity = c("work", "text"),
   sep = ";",
   span = NULL,
+  cited = NULL,
   drop = NULL,
   plot = FALSE
 )
@@ -36,6 +37,12 @@ identity it was read with.}
 
 \item{span}{The citing years to keep, such as \code{c(1990, 2025)}; \code{NA} leaves
 an end open. Default \code{NULL}: every year.}
+
+\item{cited}{The references of the papers, for papers read without them:
+the table of \code{\link[=reference_read]{reference_read()}} (or \code{\link[=reference_extract]{reference_extract()}}) read with
+\code{id}, matched to \code{data} by \code{id}. The references of the papers of
+\code{data} are counted from it, as from the table given alone. Default
+\code{NULL}: the references are in \code{data}, or \code{data} is the table.}
 
 \item{drop}{Years left out, such as \code{2026} for a year still under way or
 \code{c(2020, 2021)}: their papers are taken out before anything is counted,

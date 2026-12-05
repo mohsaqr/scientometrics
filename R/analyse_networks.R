@@ -581,14 +581,15 @@ networks <- function(data,
   # The kind of node, under the name the rest of the package gives it.
   # Several kinds of node: a bipartite, tripartite or n-partite network of the entries that share a paper.
   if (!missing(network) && is.character(network) && length(network) > 1L) {
+    if (!is.null(cited)) .bad_input("`cited` is for a network of one kind of node; a network of several kinds reads the references of the papers")
     made <- .an_multipartite(data, network, if (!n_given) 15 else top_n,
                              if (missing(measures)) c("degree", "strength") else measures, sep, span, remove)
     if (!(isTRUE(plot) || isFALSE(plot))) .bad_input("`plot` must be TRUE or FALSE")
     if (plot) print(figure_alluvial(made))
     return(made)
   }
-  what <- match.arg(network)
-  strategy <- match.arg(strategy)
+  what <- .bb_arg(network)
+  strategy <- .bb_arg(strategy)
   kinds <- .an_types[[what]]
   if (!is.null(by)) {
     # bibnets::conetwork(): the nodes are linked by the entries of another field that they share.
@@ -698,8 +699,38 @@ networks <- function(data,
   if (length(periods) == 0L) .bad_input("no period of `window` years holds a network")
   year <- .bb_number(data$PY)
   ends <- lapply(strsplit(names(periods), "-", fixed = TRUE), as.numeric)
-  Map(\(built, span) as_network(built, data[!is.na(year) & year >= span[1L] & year <= span[2L], , drop = FALSE]),
-      periods, ends)
+  made <- Map(\(built, span) as_network(built, data[!is.na(year) & year >= span[1L] & year <= span[2L], , drop = FALSE]),
+              periods, ends)
+  # The network of each period is drawn in turn, as the one network is.
+  if (plot) invisible(lapply(made, figure_network))
+  structure(made, class = c("scientometrics_networks", "list"))
+}
+
+#' Print the networks of several periods
+#'
+#' `print()` of the result of [networks()] with `window`: the periods and
+#' the size of the network of each. Each element is the network of its
+#' period, as [networks()] returns one.
+#'
+#' @param x A `scientometrics_networks`: a list of networks named by their
+#'   period.
+#' @param ... Unused.
+#' @return `x`, invisibly.
+#' @examples
+#' papers <- data.frame(
+#'   year = rep(2018:2023, each = 2),
+#'   authors = rep(c("Hill A; Cruz B", "Cruz B; Park C"), 6)
+#' )
+#' if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("cograph", quietly = TRUE)) {
+#'   networks(papers, network = "authors", window = 3)
+#' }
+#' @export
+print.scientometrics_networks <- function(x, ...) {
+  titles <- vapply(unclass(x), \(network) cograph::get_meta(network)$title %||% "", character(1))
+  cat(sprintf("Networks of %d periods\n", length(titles)))
+  cat(sprintf("  %-*s  %s", max(nchar(names(titles))), names(titles), titles), sep = "\n")
+  cat("\nOne period: x[[\"", names(titles)[1L], "\"]]\n", sep = "")
+  invisible(x)
 }
 
 # The style of a bibliometric network for cograph::splot(): cograph's defaults suit a network of a few nodes with

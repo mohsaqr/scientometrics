@@ -45,8 +45,8 @@ an institution, or papers with a value rewritten; \code{NA} for a step that
 did not run), \code{unit} (what \code{changed} counts), \code{seconds} (the time the
 step took) and \code{said} (what the step said, or why it was left out).
 Raises \code{scientometrics_bad_input} for a bad \code{data} or a switch that is
-not \code{TRUE} or \code{FALSE}; an \code{output} outside the two is refused by
-\code{\link[=match.arg]{match.arg()}}, with an error of base R's class. An error in a step is
+not \code{TRUE} or \code{FALSE}; an \code{output} outside the two is refused with
+\code{scientometrics_bad_input}. An error in a step is
 the error of its verb.
 }
 \description{

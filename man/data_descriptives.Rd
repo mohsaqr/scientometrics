@@ -31,9 +31,9 @@ data_descriptives(
 
 \method{summary}{scientometrics_analysis}(object, analysis = NULL, ...)
 
-\method{print}{scientometrics_analysis}(x, detailed = FALSE, ...)
+\method{print}{scientometrics_analysis}(x, detailed = FALSE, n = NULL, ...)
 
-\method{plot}{scientometrics_analysis}(x, table = NULL, detailed = FALSE, ...)
+\method{plot}{scientometrics_analysis}(x, table = NULL, detailed = FALSE, combined = TRUE, n = NULL, ...)
 }
 \arguments{
 \item{data}{A bibliography, one row per paper: a data frame with the tidy
@@ -44,8 +44,9 @@ one paper share a cell, separated by \code{sep}.}
 \item{fields}{The fields to describe, such as \code{c("authors", "sources")}.
 Default \code{NULL}: every field whose column \code{data} has.}
 
-\item{n}{How many entries each ranking holds: a whole number of 1 or more,
-or \code{Inf} or \code{"all"} for every one. Default 20.}
+\item{n}{For \code{print()} and \code{plot()} of the overview: how many papers and
+entries of each field are shown, one whole number or \code{"all"}. Default
+\code{NULL}: as many as the result holds (the \code{n} of \code{data_descriptives()}).}
 
 \item{min_papers}{The thresholds: whole numbers of 1 or more, in any order;
 repeated values are counted once. Default \code{c(1, 2, 5, 10, 20, 50, 100)}.}
@@ -115,11 +116,16 @@ figure, or the kind of a figure, such as \code{"bar"}. The result is returned ei
 \code{"citations"} or a field such as \code{"authors"}), which may be written
 without quotes; default \code{NULL}, the list of all tables.}
 
-\item{detailed}{For \code{print()} and \code{plot()}: \code{TRUE} prints every table, or
-draws every figure. Default \code{FALSE}: one for each part. In print, the
-first table of each part (the corpus, the most cited papers, each field
-described); in plot, the papers per year, the most cited papers and the
-first table of each field.}
+\item{detailed}{For \code{print()} and \code{plot()}: \code{TRUE} prints every table in
+full, or draws every figure. Default \code{FALSE}, the overview. In print:
+the summary of the corpus, then the most cited papers and the leading
+entries of each field, each on one line with its main counts. In plot:
+the papers per year, the most cited papers, and one figure with a
+panel of the leading entries of each field.}
+
+\item{combined}{For \code{plot()} of the overview: \code{TRUE} (default) draws the
+leading entries of every field in one figure, a panel for each field;
+\code{FALSE} draws one figure for each field.}
 }
 \value{
 \code{data_descriptives()} returns a \code{scientometrics_analysis}, made of parts:

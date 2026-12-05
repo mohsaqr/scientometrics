@@ -379,7 +379,7 @@
 #' @export
 gender_infer <- function(data, method = "names", threshold = 0.95, known = NULL, model = NULL, provider = NULL,
                            key = NULL, url = NULL, cache = TRUE, output = c("data", "authors"), sep = ";") {
-  output <- match.arg(output)
+  output <- .bb_arg(output)
   methods <- c("names", "ai")
   if (!(is.null(method) || (is.character(method) && length(method) >= 1L && !anyDuplicated(method) &&
                             all(method %in% methods)))) {

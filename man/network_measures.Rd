@@ -130,7 +130,7 @@ Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{weighted},
 the network has no link; and when \code{weighted = TRUE} meets a weight that
 is not positive and finite. Raises \code{scientometrics_missing_package}
 without igraph or bibnets. A \code{network} or \code{communities} outside the choices
-is refused by \code{match.arg()}, with an unclassed error.
+is refused with \code{scientometrics_bad_input}.
 }
 \description{
 \code{network_measures()} builds a network of authors, keywords, countries,
@@ -152,7 +152,7 @@ same two nodes are merged, their weights added, with a message.
 
 \code{weighted = FALSE} (default) reads every link as one link whatever its
 weight, as \code{networkStat()} reads the adjacency matrix of
-\code{bibliometrix::biblioNetwork()} (Aria & Cuccurullo, 2017).
+\code{bibliometrix::biblioNetwork()}.
 \code{weighted = TRUE} uses the weights: degree becomes strength in
 \code{strength}, eigenvector, PageRank (Brin & Page, 1998), hub, authority
 (Kleinberg, 1999) and the communities use the weight as strength of the
@@ -214,10 +214,6 @@ if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", qu
 }
 }
 \references{
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. \emph{Journal of Informetrics},
-11(4), 959-975. \doi{10.1016/j.joi.2017.08.007}
-
 Brin, S., & Page, L. (1998). The anatomy of a large-scale hypertextual
 Web search engine. \emph{Computer Networks and ISDN Systems}, 30(1-7),
 107-117. \doi{10.1016/S0169-7552(98)00110-X}

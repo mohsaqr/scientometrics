@@ -63,7 +63,7 @@ first, a field the data lacks counted all missing: \code{tag}, \code{field},
 \description{
 \code{data_completeness()} counts, for every field of the data, the papers missing
 it and their share, and gives the rating bibliometrix gives it
-(\code{missingData()}; Aria & Cuccurullo, 2017). It answers which counts the
+(\code{missingData()}). It answers which counts the
 data can bear: a count that rests on a field is only as good as the field
 is full. \code{\link[=keyword_descriptives]{keyword_descriptives()}} shows the papers that have the main fields; this
 shows every field.
@@ -95,11 +95,6 @@ complete
 get_results(complete, "key_fields")
 data_completeness(papers, missing_values = character(0))
 plot(complete)
-}
-\references{
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. \emph{Journal of Informetrics}, 11(4),
-959-975. \doi{10.1016/j.joi.2017.08.007}
 }
 \seealso{
 \code{\link[=keyword_descriptives]{keyword_descriptives()}} for the main information, \code{\link[=data_deduplicate]{data_deduplicate()}}.

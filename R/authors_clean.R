@@ -13,8 +13,8 @@
                           doi = "DI",
                           mailto = NULL,
                           output = c("all", "minimal")) {
-  level <- match.arg(level)
-  output <- match.arg(output)
+  level <- .bb_arg(level)
+  output <- .bb_arg(output)
   if (!is.data.frame(data)) .bad_input("`data` must be a data frame")
   if (nrow(data) == 0L) .bad_input("`data` has no papers")
   if (missing(ids)) .bad_input("`ids` is needed: the Scopus CSV exports (or a data frame) holding `EID` and `Author(s) ID`")
