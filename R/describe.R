@@ -33,13 +33,26 @@
   column <- if (is.null(year)) "PY" else year
   .bb_one_string(column, "year")
   .bb_needs(data, column)
-  years <- .bb_number(data[[column]])
-  from <- if (is.na(span[1L])) -Inf else span[1L]
-  to <- if (is.na(span[2L])) Inf else span[2L]
-  inside <- !is.na(years) & years >= from & years <= to
-  if (!any(inside)) .bad_input(sprintf("no paper has a year from %s to %s", format(from), format(to)))
+  inside <- .bb_span_inside(data[[column]], span)
+  if (!any(inside)) .bad_input(sprintf("no paper has a year from %s to %s", .bb_span_said(span)[1L], .bb_span_said(span)[2L]))
   data[inside, , drop = FALSE]
 }
+
+# Which years are inside `span`, for every verb: both ends included, NA an open end, a paper without a year
+# outside. A year within rounding of a whole year is that year, as .bb_years() reads it, so that a paper at an
+# end of the span is in or out for every verb alike. Without a span every year is inside.
+.bb_span_inside <- function(years, span) {
+  years <- .bb_number(years)
+  if (is.null(span)) return(rep(TRUE, length(years)))
+  near <- !is.na(years) & is.finite(years) & abs(years - round(years)) <= sqrt(.Machine$double.eps)
+  years[near] <- round(years[near])
+  from <- if (is.na(span[1L])) -Inf else span[1L]
+  to <- if (is.na(span[2L])) Inf else span[2L]
+  !is.na(years) & years >= from & years <= to
+}
+
+# The two ends of a span as a message writes them.
+.bb_span_said <- function(span) format(c(if (is.na(span[1L])) -Inf else span[1L], if (is.na(span[2L])) Inf else span[2L]))
 
 # `one()` on the papers of each period of `every` years, the tables stacked
 # under a first column `period`. Periods start at multiples of `every`

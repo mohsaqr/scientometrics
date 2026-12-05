@@ -194,3 +194,39 @@ test_that("the overview draws the leading entries of every field in one figure, 
   expect_error(plot(overview, combined = "no"), class = "scientometrics_bad_input")
   expect_error(plot(overview, n = 2.5), class = "scientometrics_bad_input")
 })
+
+test_that("one rule says which years are inside a span, for every verb", {
+  expect_identical(.bb_span_inside(c(2019, 2020, 2021, NA), c(2020, 2021)), c(FALSE, TRUE, TRUE, FALSE))
+  expect_identical(.bb_span_inside(c(2019, 2020, NA), NULL), c(TRUE, TRUE, TRUE))
+  expect_identical(.bb_span_inside(c(2019, 2020, 2025), c(NA, 2020)), c(TRUE, TRUE, FALSE))
+  expect_identical(.bb_span_inside(c(2019, 2025), c(2020, NA)), c(FALSE, TRUE))
+  # A year within rounding of a whole year is that year: at an end of the span it is in.
+  expect_identical(.bb_span_inside(c(2021 - 1e-10, 2020.5, 2025 + 1e-10), c(2021, 2025)), c(TRUE, FALSE, TRUE))
+  papers <- audit_papers()
+  nudged <- transform(papers, year = year - 1e-10)
+  expect_equal(nrow(.bb_span(.bb_check(nudged), c(2021, 2023))), nrow(.bb_span(.bb_check(papers), c(2021, 2023))))
+  expect_equal(as.data.frame(calm(authorship_trends(nudged, span = c(2019, 2023))))$value,
+               as.data.frame(calm(authorship_trends(papers, span = c(2019, 2023))))$value)
+  expect_identical(nrow(calm(reference_extract(nudged, span = c(2021, 2023)))$references),
+                   nrow(calm(reference_extract(papers, span = c(2021, 2023)))$references))
+})
+
+test_that("a span whose papers have no reference is named, where other years have references", {
+  papers <- audit_papers()
+  papers$references[papers$year >= 2022] <- NA
+  expect_error(calm(reference_extract(papers, span = c(2022, 2023))), "span", class = "scientometrics_bad_input")
+  expect_error(calm(reference_age(papers, span = c(2022, 2023))), "span", class = "scientometrics_bad_input")
+  expect_s3_class(calm(reference_extract(papers, span = c(2020, 2023))), "scientometrics_result")
+})
+
+test_that("references of `cited` left out are said for the papers of the span, and not for those outside it", {
+  papers <- audit_papers()
+  bare <- .bb_check(papers[setdiff(names(papers), "references")])
+  cited <- calm(reference_extract(papers, id = "id"))
+  # Every paper of the span is in the data: nothing is said of the papers outside it.
+  expect_no_message(.bb_cited(bare, cited, "verb", span = c(2020, 2021)))
+  # A paper of the span is missing from the data: its references are said.
+  fewer <- bare[bare$id != "p09", , drop = FALSE]
+  expect_message(.bb_cited(fewer, cited, "verb", span = c(2020, 2021)), "not in `data`")
+  expect_message(.bb_cited(fewer, cited, "verb"), "not in `data`")
+})

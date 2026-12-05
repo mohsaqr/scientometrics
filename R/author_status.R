@@ -764,10 +764,7 @@ authorship_trends <- function(data, n = 20, span = NULL, conf_level = 0.95, adju
   if (!(isTRUE(detailed) || isFALSE(detailed))) .bad_input("`detailed` must be TRUE or FALSE")
   .ft_check_test(conf_level, adjust)
   year <- .bb_years(data$PY)
-  from <- if (is.null(span) || is.na(span[1L])) -Inf else span[1L]
-  to <- if (is.null(span) || is.na(span[2L])) Inf else span[2L]
-  inside <- !is.na(year) & year >= from & year <= to
-  per_year <- table(year[inside])
+  per_year <- table(year[!is.na(year)])
   years <- as.numeric(names(per_year))[per_year >= min_papers]
   small <- as.numeric(names(per_year))[per_year < min_papers]
   if (length(small) > 0L) {
@@ -778,7 +775,7 @@ authorship_trends <- function(data, n = 20, span = NULL, conf_level = 0.95, adju
     .bad_input(sprintf("a trend needs four years or more with papers; the data has %d%s", length(years),
                        if (is.null(span)) "" else " in the span"))
   }
-  # Every dated paper is read: the history of an author lies before the span, and the flows look past it.
+  # Every dated paper of the span is read: the flows of a year look at the years around it.
   dated <- data[!is.na(year), , drop = FALSE]
   long <- .ay_long(dated, sep, "author_status")
   yearly <- .as_yearly(long, dated, years, conf_level, period, window, top, sep, detailed)

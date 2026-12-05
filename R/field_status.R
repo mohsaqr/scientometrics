@@ -909,10 +909,7 @@ field_trends <- function(data, span = NULL, conf_level = 0.95, adjust = "none", 
   .ft_check_test(conf_level, adjust)
   if (!(isTRUE(references) || isFALSE(references))) .bad_input("`references` must be TRUE or FALSE")
   year <- .bb_years(data$PY)
-  from <- if (is.null(span) || is.na(span[1L])) -Inf else span[1L]
-  to <- if (is.null(span) || is.na(span[2L])) Inf else span[2L]
-  inside <- !is.na(year) & year >= from & year <= to
-  per_year <- table(year[inside])
+  per_year <- table(year[!is.na(year)])
   years <- as.numeric(names(per_year))[per_year >= min_papers]
   small <- as.numeric(names(per_year))[per_year < min_papers]
   if (length(small) > 0L) {
@@ -923,7 +920,7 @@ field_trends <- function(data, span = NULL, conf_level = 0.95, adjust = "none", 
     .bad_input(sprintf("a trend needs four years or more with papers; the data has %d%s", length(years),
                        if (is.null(span)) "" else " in the span"))
   }
-  # The history of the authors is read in all the papers up to the last year reported.
+  # A last year with fewer than `min_papers` papers is not reported, and is not read.
   kept <- !is.na(year) & year <= max(years)
   yearly <- .ft_yearly(data[kept, , drop = FALSE], year[kept], years, conf_level, recent, references, sep, sample_papers)
   about <- .ft_indicators[match(unique(yearly$indicator), .ft_indicators$indicator), , drop = FALSE]

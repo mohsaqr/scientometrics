@@ -233,9 +233,12 @@
 #'   case, spaces and punctuation are dropped, and any other difference in
 #'   writing (a letter, a digit, a word) makes another work.
 #'
-#' The keys are made from every paper of `data` with a year, and `span` then
-#' keeps the citing years inside it, so a table read once and cut with `span`
-#' later gives the same keys as the papers cut with `span`. A work written
+#' With `span`, the papers of those years are taken first and the keys are
+#' made among their references alone, as in the same call on those papers. A
+#' table read once keeps the keys it was read with: cut with `span` later it
+#' keeps its rows of those citing years, and a work that the references of
+#' other years split in two stays split. Read the table with the `span`
+#' studied when the two must agree. A work written
 #' twice in one paper counts once there. A reference whose year cannot be read
 #' keeps its place with `cited_year` `NA`. A reference that holds no letter,
 #' in any script, besides its numbers and the markers of pages, volumes and
@@ -400,11 +403,14 @@ reference_extract <- function(data, identity = c("work", "text"), cores = 1, sep
 # rounding of a whole year is that year).
 .rf_span_rows <- function(data, span) {
   .bb_needs(data, "PY")
-  years <- .bb_years(data$PY, "year")
-  from <- if (is.na(span[1L])) -Inf else span[1L]
-  to <- if (is.na(span[2L])) Inf else span[2L]
-  inside <- which(!is.na(years) & years >= from & years <= to)
-  if (length(inside) == 0L) .bad_input(sprintf("no paper has a year from %s to %s", format(from), format(to)))
+  inside <- which(.bb_span_inside(.bb_years(data$PY, "year"), span))
+  if (length(inside) == 0L) {
+    .bad_input(sprintf("no paper has a year from %s to %s", .bb_span_said(span)[1L], .bb_span_said(span)[2L]))
+  }
+  # The papers of the span may be the ones that have no reference, while others have: the span is named.
+  if ("CR" %in% names(data) && !any(.bb_cell_filled(data$CR[inside]))) {
+    .bad_input(sprintf("no paper of the `span` (%s to %s) has a reference", .bb_span_said(span)[1L], .bb_span_said(span)[2L]))
+  }
   inside
 }
 

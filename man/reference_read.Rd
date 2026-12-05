@@ -84,8 +84,8 @@ large to hold with its references: the files are read one at a time, and
 the text of the references of the whole corpus is never in memory at once.
 }
 \details{
-The table is the one \code{reference_extract(data_read(path))} gives: the same
-rows in the same order, the same keys. \code{paper} is the row of the paper in
+The table is the one \code{reference_extract(data_read(path))} gives with the
+same \code{span}: the same rows in the same order, the same keys. \code{paper} is the row of the paper in
 \code{data_read(path)}, so the table goes with the papers read by
 \code{data_read(path, drop = "references")}, which fit where the papers with
 their references do not.

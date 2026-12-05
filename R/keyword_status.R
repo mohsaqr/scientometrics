@@ -688,9 +688,7 @@ vocabulary_trends <- function(data, plus = FALSE, n = 20, span = NULL, conf_leve
   }
   field <- .bb_column(data, what, if (is.null(column)) NULL else .bb_tag_names(column))
   year <- .bb_years(data$PY)
-  from <- if (is.null(span) || is.na(span[1L])) -Inf else span[1L]
-  to <- if (is.null(span) || is.na(span[2L])) Inf else span[2L]
-  per_year <- table(year[!is.na(year) & year >= from & year <= to])
+  per_year <- table(year[!is.na(year)])
   years <- as.numeric(names(per_year))[per_year >= min_papers]
   small <- as.numeric(names(per_year))[per_year < min_papers]
   if (length(small) > 0L) {
@@ -701,7 +699,7 @@ vocabulary_trends <- function(data, plus = FALSE, n = 20, span = NULL, conf_leve
     .bad_input(sprintf("a trend needs four years or more with papers; the data has %d%s", length(years),
                        if (is.null(span)) "" else " in the span"))
   }
-  # The history of a keyword is read in all the papers up to the last year reported.
+  # A last year with fewer than `min_papers` papers is not reported, and is not read.
   kept <- !is.na(year) & year <= max(years)
   data <- data[kept, , drop = FALSE]
   year <- year[kept]

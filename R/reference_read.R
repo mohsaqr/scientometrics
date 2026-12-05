@@ -17,8 +17,8 @@
 #' the text of the references of the whole corpus is never in memory at once.
 #'
 #' @details
-#' The table is the one `reference_extract(data_read(path))` gives: the same
-#' rows in the same order, the same keys. `paper` is the row of the paper in
+#' The table is the one `reference_extract(data_read(path))` gives with the
+#' same `span`: the same rows in the same order, the same keys. `paper` is the row of the paper in
 #' `data_read(path)`, so the table goes with the papers read by
 #' `data_read(path, drop = "references")`, which fit where the papers with
 #' their references do not.
@@ -157,13 +157,8 @@ reference_read <- function(path, format = "auto", identity = c("work", "text"), 
   }, character(1))
   papers_in <- vapply(seq_along(files), \(i) .rd_cache_file(folder, files[i], formats[i], further), character(1))
   columns <- c("references", "year", if (!is.null(id) && id != "id") id)
-  # Whether a citing year is inside `span` (every year without one).
-  in_span <- \(years) {
-    if (is.null(span)) return(rep(TRUE, length(years)))
-    from <- if (is.na(span[1L])) -Inf else span[1L]
-    to <- if (is.na(span[2L])) Inf else span[2L]
-    !is.na(years) & years >= from & years <= to
-  }
+  # Whether a citing year is inside `span`, by the rule of every verb.
+  in_span <- \(years) .bb_span_inside(years, span)
   # ---- each file: its references, split and read; what the keys need of the whole corpus is handed back --------
   one_file <- \(i) {
     held <- if (file.exists(read_in[i])) .rr_stored(read_in[i])
@@ -280,7 +275,12 @@ reference_read <- function(path, format = "auto", identity = c("work", "text"), 
   if (!is.null(ids)) {
     long <- data.frame(long["paper"], id = ids[long$paper], long[setdiff(names(long), "paper")], stringsAsFactors = FALSE)
   }
-  long <- .rf_span(long, span, "reference_read")
+  # The rows are those of the span already (each file was cut as it was laid): what is kept is said.
+  if (!is.null(span)) {
+    message(sprintf("reference_read: the citing years %s to %s keep %s references in %s papers",
+                    format(min(long$citing_year)), format(max(long$citing_year)), format(nrow(long), big.mark = ","),
+                    format(length(unique(long$paper)), big.mark = ",")))
+  }
   .bb_result(long, "reference_table", "references",
              sprintf("%s references to %s cited works, identity \"%s\"", format(nrow(long), big.mark = ","),
                      format(length(unique(stats::na.omit(long$work))), big.mark = ","), identity),
@@ -381,10 +381,12 @@ reference_read <- function(path, format = "auto", identity = c("work", "text"), 
   at <- match(table$id, as.character(data$id))
   inside <- !is.na(at)
   if (!any(inside)) .bad_input("no paper of `data` is in `cited`: the `id` of the two do not meet")
-  # Papers outside `span` are left out by the caller's own wish: nothing is said of their references.
-  if (!all(inside) && is.null(span)) {
+  # Papers outside `span` are left out by the caller's own wish: nothing is said of their references. A
+  # reference of a paper of the span that is not in `data` (another id, a filter) is said.
+  unmet <- !inside & .bb_span_inside(table$citing_year, span)
+  if (any(unmet)) {
     message(sprintf("%s: %s references of `cited` are of papers that are not in `data` and are left out", caller,
-                    format(sum(!inside), big.mark = ",")))
+                    format(sum(unmet), big.mark = ",")))
   }
   # The row of each reference's paper is already the code of a factor: none is made from text.
   rows <- structure(at[inside], levels = as.character(seq_len(nrow(data))), class = "factor")

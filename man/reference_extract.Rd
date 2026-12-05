@@ -121,9 +121,12 @@ case, spaces and punctuation are dropped, and any other difference in
 writing (a letter, a digit, a word) makes another work.
 }
 
-The keys are made from every paper of \code{data} with a year, and \code{span} then
-keeps the citing years inside it, so a table read once and cut with \code{span}
-later gives the same keys as the papers cut with \code{span}. A work written
+With \code{span}, the papers of those years are taken first and the keys are
+made among their references alone, as in the same call on those papers. A
+table read once keeps the keys it was read with: cut with \code{span} later it
+keeps its rows of those citing years, and a work that the references of
+other years split in two stays split. Read the table with the \code{span}
+studied when the two must agree. A work written
 twice in one paper counts once there. A reference whose year cannot be read
 keeps its place with \code{cited_year} \code{NA}. A reference that holds no letter,
 in any script, besides its numbers and the markers of pages, volumes and

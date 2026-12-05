@@ -115,23 +115,23 @@ concentration of its papers, the flows of its authors, its teams and its geograp
 series is tested for a trend by the Mann-Kendall test with Sen's slope as the change a year (Mann,
 1945; Sen, 1968). Since years that follow each other are seldom independent, the test is repeated
 with the correction of Hamed and Rao (1998), which needs every year between the first and the last.
-The years tested are therefore 2009 to 2026; the papers of 2007 are still read as the history of the
-authors.
+The years read are therefore 2009 to 2026, and the three papers of 2007 are left out: an author is
+first-time among the papers from 2009 on.
 
 ```{r authorship-trends}
 trends <- authorship(ct, analysis = "trends", span = c(2009, 2026))
 trends
 ```
 
-Of the 12 indicators, 4 rise, 3 fall and 5 show no trend. The community grew from 26 authors in 2009
+Of the 12 indicators, 4 rise, 2 fall and 6 show no trend. The community grew from 26 authors in 2009
 to 240 in 2026, by 13.2 authors a year (95% interval 8.33 to 17.8), and drew them from more
 countries: from 2 to 29, and the papers with authors in several countries rose from 12.5% to 20.0%
-(0.847 points a year, p = 0.003). The share of first-time authors fell from 100% to 70.0%, by 1.59
-points a year (p = 0.003). The teams show no trend: 3.75 authors per paper in 2009 and 3.49 in 2026
+(0.847 points a year, p = 0.003). The share of first-time authors fell from 94.1% in 2010, the first
+year that has a year before it, to 70.0%, by 1.26 points a year (p = 0.013). The teams show no trend: 3.75 authors per paper in 2009 and 3.49 in 2026
 (p = 0.201), and the share of multi-authored papers from 75.0% to 83.1% (p = 0.129). Productivity
-stays low, near 0.3 papers per author a year (p = 0.063). Over five-year periods the share of
-authors with one paper falls by 0.427 points a year (p = 0.015), although it is 83.3% in 2011 and
-83.0% in 2026, and the exponent of Lotka's law of the period falls from 3.07 to 3.01 (p = 0.002): a
+stays low, near 0.3 papers per author a year (p = 0.063). Over five-year periods, the first of
+which ends in 2013, the share of authors with one paper shows no trend (84.2% in 2013, 83.0% in 2026,
+p = 0.101), and the exponent of Lotka's law of the period falls from 3.06 to 3.01 (p = 0.036): a
 slow move towards a longer tail of more productive authors.
 
 Each indicator has a figure of its own, asked for by its name in `measure`:
