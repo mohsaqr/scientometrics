@@ -15,7 +15,7 @@ without a map, see figure_network()."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -27,6 +27,7 @@ without a map, see figure_network()."></head><body>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/reading-data.html">Reading and preparing bibliographic data</a></li>
+    <li><a class="dropdown-item" href="../articles/overview.html">An overview of a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/describing-literature.html">Describing a field</a></li>
     <li><a class="dropdown-item" href="../articles/field-development.html">The development of a field over time</a></li>
     <li><a class="dropdown-item" href="../articles/sources.html">The sources of a field</a></li>
@@ -161,7 +162,7 @@ data has no countries, and when the network has no link;
 <code>scientometrics_missing_package</code> when maps, or bibnets for the links, is
 not installed. Warns <code>scientometrics_map_unmatched</code> for a country that
 is not on the map (Hong Kong, Macao), which is then not drawn. A
-<code>measure</code> other than the two is refused by <code><a href="https://rdrr.io/r/base/match.arg.html" class="external-link">match.arg()</a></code>.</p>
+<code>measure</code> other than the two is refused with <code>scientometrics_bad_input</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>

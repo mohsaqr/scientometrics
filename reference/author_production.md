@@ -7,7 +7,7 @@ authors of a field were active and in which years their most cited work
 appeared. The main table is the one
 [`bibliometrix::authorProdOverTime()`](https://rdrr.io/pkg/bibliometrix/man/authorProdOverTime.html)
 returns as `dfAU`, and the second table lists the papers behind it, as
-`dfPapersAU` does (Aria & Cuccurullo, 2017).
+`dfPapersAU` does.
 
 ## Usage
 
@@ -124,13 +124,6 @@ message, as bibliometrix leaves it out. A paper without `TC` (or data
 without the column) gives `NA` citations. The papers are those of the
 data: on an export about one topic they are the author's papers on that
 topic, not the author's whole work.
-
-## References
-
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. *Journal of Informetrics*,
-11(4), 959-975.
-[doi:10.1016/j.joi.2017.08.007](https://doi.org/10.1016/j.joi.2017.08.007)
 
 ## See also
 

@@ -4,7 +4,7 @@ each, its citations per year since publication and its citations
 normalised by the papers of the same year. It answers &quot;which papers are
 the most cited, and how do they compare with papers of their own age?&quot;.
 The table is the one bibliometrix::biblioAnalysis() returns as
-$MostCitedPapers (Aria &amp;amp; Cuccurullo, 2017).
+$MostCitedPapers.
 The age of a paper counts its year of publication as the first:
 citations_per_year is citations / (current_year - year + 1).
 normalized_citations is the paper's citations over the mean citations of
@@ -17,7 +17,7 @@ each, its citations per year since publication and its citations
 normalised by the papers of the same year. It answers &quot;which papers are
 the most cited, and how do they compare with papers of their own age?&quot;.
 The table is the one bibliometrix::biblioAnalysis() returns as
-$MostCitedPapers (Aria &amp;amp; Cuccurullo, 2017).
+$MostCitedPapers.
 The age of a paper counts its year of publication as the first:
 citations_per_year is citations / (current_year - year + 1).
 normalized_citations is the paper's citations over the mean citations of
@@ -33,7 +33,7 @@ year are NA, and a message counts such papers."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,6 +45,7 @@ year are NA, and a message counts such papers."></head><body>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/reading-data.html">Reading and preparing bibliographic data</a></li>
+    <li><a class="dropdown-item" href="../articles/overview.html">An overview of a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/describing-literature.html">Describing a field</a></li>
     <li><a class="dropdown-item" href="../articles/field-development.html">The development of a field over time</a></li>
     <li><a class="dropdown-item" href="../articles/sources.html">The sources of a field</a></li>
@@ -80,7 +81,7 @@ each, its citations per year since publication and its citations
 normalised by the papers of the same year. It answers "which papers are
 the most cited, and how do they compare with papers of their own age?".
 The table is the one <code><a href="https://rdrr.io/pkg/bibliometrix/man/biblioAnalysis.html" class="external-link">bibliometrix::biblioAnalysis()</a></code> returns as
-<code>$MostCitedPapers</code> (Aria &amp; Cuccurullo, 2017).</p>
+<code>$MostCitedPapers</code>.</p>
 <p>The age of a paper counts its year of publication as the first:
 <code>citations_per_year</code> is <code>citations / (current_year - year + 1)</code>.
 <code>normalized_citations</code> is the paper's citations over the mean citations of
@@ -174,12 +175,6 @@ rows; the label, citation or year column is absent; or <code>n</code>,
 returns the table the analysis already holds and computes nothing. An
 argument that would change the count (<code>span</code>, <code>remove</code>, <code>sep</code> and the
 like) is then refused: it is set in <code><a href="data_descriptives.html">data_descriptives()</a></code>.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Aria, M., &amp; Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. <em>Journal of Informetrics, 11</em>(4),
-959-975. <a href="https://doi.org/10.1016/j.joi.2017.08.007" class="external-link">doi:10.1016/j.joi.2017.08.007</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

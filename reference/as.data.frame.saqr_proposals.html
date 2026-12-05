@@ -13,7 +13,7 @@ the first pairs only."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -25,6 +25,7 @@ the first pairs only."></head><body>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/reading-data.html">Reading and preparing bibliographic data</a></li>
+    <li><a class="dropdown-item" href="../articles/overview.html">An overview of a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/describing-literature.html">Describing a field</a></li>
     <li><a class="dropdown-item" href="../articles/field-development.html">The development of a field over time</a></li>
     <li><a class="dropdown-item" href="../articles/sources.html">The sources of a field</a></li>
@@ -102,7 +103,7 @@ name), <code>variant</code>, <code>decision</code> (<code>accept</code>, <code>r
 <code>ai_name</code>, <code>ai_confidence</code> and <code>ai_reason</code>. With <code>table = "evidence"</code>:
 <code>pair</code>, <code>column</code>, <code>together</code>, <code>shared_keywords</code>, <code>similarity</code>,
 <code>example_keyword</code>, <code>example_variant</code> and <code>ai_model</code>. <code><a href="review_suggest.html">review_suggest()</a></code>
-says what each column holds. Raises an error from <code><a href="https://rdrr.io/r/base/match.arg.html" class="external-link">match.arg()</a></code> for
+says what each column holds. Raises <code>scientometrics_bad_input</code> for
 another <code>table</code>.</p>
     </div>
     <div class="section level2">

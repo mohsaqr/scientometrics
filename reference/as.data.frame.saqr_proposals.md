@@ -53,9 +53,8 @@ A `data.frame` with one row per pair, in the order of the result. With
 `column`, `together`, `shared_keywords`, `similarity`,
 `example_keyword`, `example_variant` and `ai_model`.
 [`review_suggest()`](https://pak.dynasite.org/scientometrics/reference/review_suggest.md)
-says what each column holds. Raises an error from
-[`match.arg()`](https://rdrr.io/r/base/match.arg.html) for another
-`table`.
+says what each column holds. Raises `scientometrics_bad_input` for
+another `table`.
 
 ## See also
 

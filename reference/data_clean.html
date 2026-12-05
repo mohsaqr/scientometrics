@@ -19,7 +19,7 @@ judgement are left to the cleaning verbs run one by one."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -31,6 +31,7 @@ judgement are left to the cleaning verbs run one by one."></head><body>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/reading-data.html">Reading and preparing bibliographic data</a></li>
+    <li><a class="dropdown-item" href="../articles/overview.html">An overview of a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/describing-literature.html">Describing a field</a></li>
     <li><a class="dropdown-item" href="../articles/field-development.html">The development of a field over time</a></li>
     <li><a class="dropdown-item" href="../articles/sources.html">The sources of a field</a></li>
@@ -126,8 +127,8 @@ an institution, or papers with a value rewritten; <code>NA</code> for a step tha
 did not run), <code>unit</code> (what <code>changed</code> counts), <code>seconds</code> (the time the
 step took) and <code>said</code> (what the step said, or why it was left out).
 Raises <code>scientometrics_bad_input</code> for a bad <code>data</code> or a switch that is
-not <code>TRUE</code> or <code>FALSE</code>; an <code>output</code> outside the two is refused by
-<code><a href="https://rdrr.io/r/base/match.arg.html" class="external-link">match.arg()</a></code>, with an error of base R's class. An error in a step is
+not <code>TRUE</code> or <code>FALSE</code>; an <code>output</code> outside the two is refused with
+<code>scientometrics_bad_input</code>. An error in a step is
 the error of its verb.</p>
     </div>
     <div class="section level2">
@@ -214,10 +215,10 @@ the steps; <code><a href="data_duplicates.html">data_duplicates()</a></code> to 
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5 institutions FALSE             2            2      NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6   references FALSE             2            2      NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                unit seconds</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                   records removed   0.052</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                   records removed   0.047</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2            papers given a country      NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3      papers with a name rewritten   0.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4   papers with a keyword rewritten   0.015</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3      papers with a name rewritten   0.001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4   papers with a keyword rewritten   0.013</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5       papers given an institution      NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6 papers with a reference rewritten      NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                    said</span>

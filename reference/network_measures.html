@@ -19,7 +19,7 @@ its degree distribution. It is bibliometrix::networkStat(stat = "all", type = "a
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -31,6 +31,7 @@ its degree distribution. It is bibliometrix::networkStat(stat = "all", type = "a
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/reading-data.html">Reading and preparing bibliographic data</a></li>
+    <li><a class="dropdown-item" href="../articles/overview.html">An overview of a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/describing-literature.html">Describing a field</a></li>
     <li><a class="dropdown-item" href="../articles/field-development.html">The development of a field over time</a></li>
     <li><a class="dropdown-item" href="../articles/sources.html">The sources of a field</a></li>
@@ -232,7 +233,7 @@ degree or more).</p></li>
 the network has no link; and when <code>weighted = TRUE</code> meets a weight that
 is not positive and finite. Raises <code>scientometrics_missing_package</code>
 without igraph or bibnets. A <code>network</code> or <code>communities</code> outside the choices
-is refused by <code><a href="https://rdrr.io/r/base/match.arg.html" class="external-link">match.arg()</a></code>, with an unclassed error.</p>
+is refused with <code>scientometrics_bad_input</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -245,7 +246,7 @@ to itself are left out, with a message, and repeated links between the
 same two nodes are merged, their weights added, with a message.</p>
 <p><code>weighted = FALSE</code> (default) reads every link as one link whatever its
 weight, as <code>networkStat()</code> reads the adjacency matrix of
-<code><a href="https://rdrr.io/pkg/bibliometrix/man/biblioNetwork.html" class="external-link">bibliometrix::biblioNetwork()</a></code> (Aria &amp; Cuccurullo, 2017).
+<code><a href="https://rdrr.io/pkg/bibliometrix/man/biblioNetwork.html" class="external-link">bibliometrix::biblioNetwork()</a></code>.
 <code>weighted = TRUE</code> uses the weights: degree becomes strength in
 <code>strength</code>, eigenvector, PageRank (Brin &amp; Page, 1998), hub, authority
 (Kleinberg, 1999) and the communities use the weight as strength of the
@@ -290,10 +291,7 @@ cograph instead of igraph.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Aria, M., &amp; Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. <em>Journal of Informetrics</em>,
-11(4), 959-975. <a href="https://doi.org/10.1016/j.joi.2017.08.007" class="external-link">doi:10.1016/j.joi.2017.08.007</a></p>
-<p>Brin, S., &amp; Page, L. (1998). The anatomy of a large-scale hypertextual
+    <p>Brin, S., &amp; Page, L. (1998). The anatomy of a large-scale hypertextual
 Web search engine. <em>Computer Networks and ISDN Systems</em>, 30(1-7),
 107-117. <a href="https://doi.org/10.1016/S0169-7552%2898%2900110-X" class="external-link">doi:10.1016/S0169-7552(98)00110-X</a></p>
 <p>Freeman, L. C. (1978). Centrality in social networks: Conceptual

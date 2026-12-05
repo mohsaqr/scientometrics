@@ -4,8 +4,7 @@
 least one multi-authored paper, the share of their multi-authored papers
 on which they are the first author. It answers "who leads the teams they
 work in, and who mostly joins them?". The table is that of
-[`bibliometrix::dominance()`](https://rdrr.io/pkg/bibliometrix/man/dominance.html)
-(Aria & Cuccurullo, 2017).
+[`bibliometrix::dominance()`](https://rdrr.io/pkg/bibliometrix/man/dominance.html).
 
 The dominance factor of Kumar and Kumar (2008) is the number of
 multi-authored papers the author writes as first author over the number
@@ -112,11 +111,6 @@ in
 [`data_descriptives()`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md).
 
 ## References
-
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. *Journal of Informetrics,
-11*(4), 959-975.
-[doi:10.1016/j.joi.2017.08.007](https://doi.org/10.1016/j.joi.2017.08.007)
 
 Kumar, S., & Kumar, S. (2008). Collaboration in research productivity in
 oil seed research institutes of India. In *Proceedings of the Fourth

@@ -166,9 +166,8 @@ Raises `scientometrics_bad_input` for a bad `data`, `n`, `min_papers`,
 `counting`, `position_weights`, `citations` or `sep`; when `SR`, the
 year, the citations or the field's column is absent; when no paper has
 both a year and citations; and when no entry has `min_papers` papers. A
-`by` or `order_by` outside the choices is refused by
-[`match.arg()`](https://rdrr.io/r/base/match.arg.html), with an
-unclassed error.
+`by` or `order_by` outside the choices is refused with
+`scientometrics_bad_input`.
 
 ## Details
 
@@ -184,14 +183,13 @@ adds up: `total_ncs_within_data` is the sum of the ratios of an entry's
 papers, each paper counted for the credit the entry has in it
 (`counting`).
 
-Read as bibliometrix reads (Aria & Cuccurullo, 2017): every row of
-`data` is a paper (repeated records are not merged), the citations are
-`TC` (or `cited_by_count`), and a year whose papers are all uncited has
-no ratio. Differences from bibliometrix, on purpose: papers without a
-year or without a citation count are left out, with a message
-(bibliometrix compares the papers without a year with each other); an
-author's papers are those that list the author's name exactly
-(bibliometrix finds them with
+Read as bibliometrix reads: every row of `data` is a paper (repeated
+records are not merged), the citations are `TC` (or `cited_by_count`),
+and a year whose papers are all uncited has no ratio. Differences from
+bibliometrix, on purpose: papers without a year or without a citation
+count are left out, with a message (bibliometrix compares the papers
+without a year with each other); an author's papers are those that list
+the author's name exactly (bibliometrix finds them with
 [`regexpr()`](https://rdrr.io/r/base/grep.html), so `LI J` also takes
 the papers of `LI JX`); a source is read as
 [`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
@@ -205,11 +203,6 @@ Local citations (bibliometrix's `MNLCS`) are not computed here: give a
 column of local citations as `citations` to normalise those instead.
 
 ## References
-
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. *Journal of Informetrics*,
-11(4), 959-975.
-[doi:10.1016/j.joi.2017.08.007](https://doi.org/10.1016/j.joi.2017.08.007)
 
 Tscharntke, T., Hochberg, M. E., Rand, T. A., Resh, V. H., & Krauss, J.
 (2007). Author sequence and credit for contributions in multiauthored

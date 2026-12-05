@@ -7,8 +7,8 @@ spectroscopy (RPYS; Marx, Bornmann, Barth & Leydesdorff, 2014): the
 years that stand out above their neighbours are the years of the works a
 field goes back to, its historical roots. The main table is what
 [`bibliometrix::rpys()`](https://rdrr.io/pkg/bibliometrix/man/rpys.html)
-returns as `rpysTable` (Aria & Cuccurullo, 2017), and a second table
-lists the references of each year.
+returns as `rpysTable`, and a second table lists the references of each
+year.
 
 ## Usage
 
@@ -43,9 +43,8 @@ reference_years(
 - median_window:
 
   The five-year window of the median: `"centered"` (default) or
-  `"backward"`. Another value is refused by
-  [`match.arg()`](https://rdrr.io/r/base/match.arg.html), with R's own
-  error.
+  `"backward"`. Another value is refused with
+  `scientometrics_bad_input`.
 
 - sep:
 
@@ -154,11 +153,6 @@ the historical roots of research fields by reference publication year
 spectroscopy (RPYS). *Journal of the Association for Information Science
 and Technology*, 65(4), 751-764.
 [doi:10.1002/asi.23089](https://doi.org/10.1002/asi.23089)
-
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. *Journal of Informetrics*,
-11(4), 959-975.
-[doi:10.1016/j.joi.2017.08.007](https://doi.org/10.1016/j.joi.2017.08.007)
 
 ## See also
 

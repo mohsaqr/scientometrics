@@ -7,8 +7,7 @@ papers (`mcp`, written with authors abroad), with the citations they
 received. It answers "which countries publish this literature, and how
 much of it do they write with other countries?". The table joins the two
 that bibliometrix's [`summary()`](https://rdrr.io/r/base/summary.html)
-returns as `$MostProdCountries` and `$TCperCountries` (Aria &
-Cuccurullo, 2017).
+returns as `$MostProdCountries` and `$TCperCountries`.
 
 A paper is a single-country paper when the countries of its authors
 (`country`, `AU_CO`, one entry per author, separated by `;`) name one
@@ -105,13 +104,6 @@ already holds and computes nothing. An argument that would change the
 count (`span`, `remove`, `sep` and the like) is then refused: it is set
 in
 [`data_descriptives()`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md).
-
-## References
-
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. *Journal of Informetrics,
-11*(4), 959-975.
-[doi:10.1016/j.joi.2017.08.007](https://doi.org/10.1016/j.joi.2017.08.007)
 
 ## See also
 

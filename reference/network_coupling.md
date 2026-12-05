@@ -4,9 +4,8 @@
 sources) that cite the same references, and places each group on a map
 by how central it is in the coupling network and by how much it is
 cited. It answers which bodies of work a field holds, and which of them
-are both central and cited. It is bibliometrix's `couplingMap()` (Aria &
-Cuccurullo, 2017; Aria, Misuraca & Spano, 2020) on a network built by
-bibnets.
+are both central and cited. It is bibliometrix's `couplingMap()` (Aria,
+Misuraca & Spano, 2020) on a network built by bibnets.
 
 ## Usage
 
@@ -193,9 +192,8 @@ Raises `scientometrics_bad_input` for a bad `data`, `n`, `minfreq`,
 `sep` or `span`, authors or sources coupled by keywords, a missing
 column, or a network without links; and `scientometrics_missing_package`
 without bibnets or igraph. A value of `analysis`, `field`, `impact` or
-`cluster` outside its list is refused by
-[`match.arg()`](https://rdrr.io/r/base/match.arg.html), with an error of
-base R's class. An argument bibnets refuses is refused by bibnets. With
+`cluster` outside its list is refused with `scientometrics_bad_input`.
+An argument bibnets refuses is refused by bibnets. With
 `impact = "local"`, warns `scientometrics_no_local_citations` when no
 paper is cited by another of the data.
 
@@ -269,11 +267,6 @@ each source; and it gives a paper without a year a score among the other
 papers without one, where this function gives it none.
 
 ## References
-
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. *Journal of Informetrics*,
-11(4), 959-975.
-[doi:10.1016/j.joi.2017.08.007](https://doi.org/10.1016/j.joi.2017.08.007)
 
 Aria, M., Misuraca, M., & Spano, M. (2020). Mapping the evolution of
 social research and data science on 30 years of Social Indicators

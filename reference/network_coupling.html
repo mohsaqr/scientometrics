@@ -3,14 +3,12 @@
 that cite the same references, and places each group on a map by how
 central it is in the coupling network and by how much it is cited. It
 answers which bodies of work a field holds, and which of them are both
-central and cited. It is bibliometrix's couplingMap() (Aria &amp;amp;
-Cuccurullo, 2017; Aria, Misuraca &amp;amp; Spano, 2020) on a network built by
+central and cited. It is bibliometrix's couplingMap() (Aria, Misuraca &amp;amp; Spano, 2020) on a network built by
 bibnets."><meta property="og:description" content="network_coupling() groups the documents (or the authors, or the sources)
 that cite the same references, and places each group on a map by how
 central it is in the coupling network and by how much it is cited. It
 answers which bodies of work a field holds, and which of them are both
-central and cited. It is bibliometrix's couplingMap() (Aria &amp;amp;
-Cuccurullo, 2017; Aria, Misuraca &amp;amp; Spano, 2020) on a network built by
+central and cited. It is bibliometrix's couplingMap() (Aria, Misuraca &amp;amp; Spano, 2020) on a network built by
 bibnets."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -19,7 +17,7 @@ bibnets."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -31,6 +29,7 @@ bibnets."></head><body>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/reading-data.html">Reading and preparing bibliographic data</a></li>
+    <li><a class="dropdown-item" href="../articles/overview.html">An overview of a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/describing-literature.html">Describing a field</a></li>
     <li><a class="dropdown-item" href="../articles/field-development.html">The development of a field over time</a></li>
     <li><a class="dropdown-item" href="../articles/sources.html">The sources of a field</a></li>
@@ -65,8 +64,7 @@ bibnets."></head><body>
 that cite the same references, and places each group on a map by how
 central it is in the coupling network and by how much it is cited. It
 answers which bodies of work a field holds, and which of them are both
-central and cited. It is bibliometrix's <code>couplingMap()</code> (Aria &amp;
-Cuccurullo, 2017; Aria, Misuraca &amp; Spano, 2020) on a network built by
+central and cited. It is bibliometrix's <code>couplingMap()</code> (Aria, Misuraca &amp; Spano, 2020) on a network built by
 bibnets.</p>
     </div>
 
@@ -252,7 +250,7 @@ the clusters, their members and their measures do not.</p>
 missing column, or a network without links; and
 <code>scientometrics_missing_package</code> without bibnets or igraph. A value of
 <code>analysis</code>, <code>field</code>, <code>impact</code> or <code>cluster</code> outside its list is refused
-by <code><a href="https://rdrr.io/r/base/match.arg.html" class="external-link">match.arg()</a></code>, with an error of base R's class. An argument bibnets
+with <code>scientometrics_bad_input</code>. An argument bibnets
 refuses is refused by bibnets. With <code>impact = "local"</code>, warns
 <code>scientometrics_no_local_citations</code> when no paper is cited by another
 of the data.</p>
@@ -322,10 +320,7 @@ function gives it none.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Aria, M., &amp; Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. <em>Journal of Informetrics</em>, 11(4),
-959-975. <a href="https://doi.org/10.1016/j.joi.2017.08.007" class="external-link">doi:10.1016/j.joi.2017.08.007</a></p>
-<p>Aria, M., Misuraca, M., &amp; Spano, M. (2020). Mapping the evolution of
+    <p>Aria, M., Misuraca, M., &amp; Spano, M. (2020). Mapping the evolution of
 social research and data science on 30 years of Social Indicators
 Research. <em>Social Indicators Research</em>, 149(3), 803-831.
 <a href="https://doi.org/10.1007/s11205-020-02281-3" class="external-link">doi:10.1007/s11205-020-02281-3</a></p>

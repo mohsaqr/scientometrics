@@ -4,16 +4,14 @@ plus, or the words of titles or abstracts) on a plane, so that terms
 written in the same papers stand together and terms rarely written
 together stand apart, and groups the terms of the plane into clusters. It
 answers which groups of concepts make up a field. This is the conceptual
-structure map of bibliometrix::conceptualStructure() (Aria &amp;amp;
-Cuccurullo, 2017; Cuccurullo et al., 2016). The papers are placed on the
+structure map of bibliometrix::conceptualStructure() (Cuccurullo et al., 2016). The papers are placed on the
 same plane, and for each cluster the papers that do most to set its
 dimensions, and the most cited, are named."><meta property="og:description" content="theme_structure() places the terms of a field (keywords, keywords
 plus, or the words of titles or abstracts) on a plane, so that terms
 written in the same papers stand together and terms rarely written
 together stand apart, and groups the terms of the plane into clusters. It
 answers which groups of concepts make up a field. This is the conceptual
-structure map of bibliometrix::conceptualStructure() (Aria &amp;amp;
-Cuccurullo, 2017; Cuccurullo et al., 2016). The papers are placed on the
+structure map of bibliometrix::conceptualStructure() (Cuccurullo et al., 2016). The papers are placed on the
 same plane, and for each cluster the papers that do most to set its
 dimensions, and the most cited, are named."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -23,7 +21,7 @@ dimensions, and the most cited, are named."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -35,6 +33,7 @@ dimensions, and the most cited, are named."></head><body>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/reading-data.html">Reading and preparing bibliographic data</a></li>
+    <li><a class="dropdown-item" href="../articles/overview.html">An overview of a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/describing-literature.html">Describing a field</a></li>
     <li><a class="dropdown-item" href="../articles/field-development.html">The development of a field over time</a></li>
     <li><a class="dropdown-item" href="../articles/sources.html">The sources of a field</a></li>
@@ -70,8 +69,7 @@ plus, or the words of titles or abstracts) on a plane, so that terms
 written in the same papers stand together and terms rarely written
 together stand apart, and groups the terms of the plane into clusters. It
 answers which groups of concepts make up a field. This is the conceptual
-structure map of <code><a href="https://rdrr.io/pkg/bibliometrix/man/conceptualStructure.html" class="external-link">bibliometrix::conceptualStructure()</a></code> (Aria &amp;
-Cuccurullo, 2017; Cuccurullo et al., 2016). The papers are placed on the
+structure map of <code><a href="https://rdrr.io/pkg/bibliometrix/man/conceptualStructure.html" class="external-link">bibliometrix::conceptualStructure()</a></code> (Cuccurullo et al., 2016). The papers are placed on the
 same plane, and for each cluster the papers that do most to set its
 dimensions, and the most cited, are named.</p>
     </div>
@@ -254,7 +252,7 @@ papers left; <code>scientometrics_too_large</code> (also a
 is larger than the analysis takes on (see Size);
 <code>scientometrics_missing_package</code> for <code>stemming = TRUE</code> without
 SnowballC. A <code>method</code> or <code>field</code> that is not one of the names is
-refused by <code><a href="https://rdrr.io/r/base/match.arg.html" class="external-link">match.arg()</a></code>.</p>
+refused with <code>scientometrics_bad_input</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -332,10 +330,7 @@ there, <code>options(scientometrics.dense_cells = )</code> sets another limit.</
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Aria, M., &amp; Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. <em>Journal of Informetrics</em>,
-11(4), 959-975. <a href="https://doi.org/10.1016/j.joi.2017.08.007" class="external-link">doi:10.1016/j.joi.2017.08.007</a></p>
-<p>Benzecri, J.-P. (1979). Sur le calcul des taux d'inertie dans l'analyse
+    <p>Benzecri, J.-P. (1979). Sur le calcul des taux d'inertie dans l'analyse
 d'un questionnaire, addendum et erratum a [BIN. MULT.]. <em>Les Cahiers
 de l'Analyse des Donnees</em>, 4(3), 377-378.
 <a href="https://www.numdam.org/item/CAD_1979__4_3_377_0/" class="external-link">https://www.numdam.org/item/CAD_1979__4_3_377_0/</a></p>

@@ -15,7 +15,7 @@ long form and returned to the papers."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -27,6 +27,7 @@ long form and returned to the papers."></head><body>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/reading-data.html">Reading and preparing bibliographic data</a></li>
+    <li><a class="dropdown-item" href="../articles/overview.html">An overview of a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/describing-literature.html">Describing a field</a></li>
     <li><a class="dropdown-item" href="../articles/field-development.html">The development of a field over time</a></li>
     <li><a class="dropdown-item" href="../articles/sources.html">The sources of a field</a></li>
@@ -129,8 +130,8 @@ replaced by the values of <code>long</code> that are neither missing nor blank.
 Raises <code>scientometrics_bad_input</code> for
 a bad <code>data</code> or <code>sep</code>, a field <code>data</code> does not have, a <code>long</code> that is
 not a data frame with <code>id</code> and the value column, or an <code>id</code> of <code>long</code>
-that <code>data</code> does not have. A <code>field</code> outside the list is refused by
-<code><a href="https://rdrr.io/r/base/match.arg.html" class="external-link">match.arg()</a></code>, with an error of base R's class.</p>
+that <code>data</code> does not have. A <code>field</code> outside the list is refused with
+<code>scientometrics_bad_input</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>

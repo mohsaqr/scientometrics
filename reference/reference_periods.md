@@ -18,6 +18,7 @@ reference_periods(
   identity = c("work", "text"),
   sep = ";",
   span = NULL,
+  cited = NULL,
   ...,
   drop = NULL,
   plot = FALSE
@@ -66,6 +67,17 @@ reference_periods(
 
   The citing years to keep, such as `c(1990, 2025)`; `NA` leaves an end
   open. Default `NULL`: every year.
+
+- cited:
+
+  The references of the papers, for papers read without them: the table
+  of
+  [`reference_read()`](https://pak.dynasite.org/scientometrics/reference/reference_read.md)
+  (or
+  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md))
+  read with `id`, matched to `data` by `id`. The references of the
+  papers of `data` are counted from it, as from the table given alone.
+  Default `NULL`: the references are in `data`, or `data` is the table.
 
 - ...:
 

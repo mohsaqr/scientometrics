@@ -85,13 +85,6 @@ with `";"` between values (bibliometrix compares in capitals), takes
 `SR` from `id` when the data has no label, and sets the row names to
 `SR` when every `SR` is present and different.
 
-## References
-
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. *Journal of Informetrics*,
-11(4), 959-975.
-[doi:10.1016/j.joi.2017.08.007](https://doi.org/10.1016/j.joi.2017.08.007)
-
 ## See also
 
 [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md)

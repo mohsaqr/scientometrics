@@ -47,10 +47,10 @@ as.data.frame(x, row.names = NULL, optional = FALSE, ..., table = "describe")
 summary(object, analysis = NULL, ...)
 
 # S3 method for class 'scientometrics_analysis'
-print(x, detailed = FALSE, ...)
+print(x, detailed = FALSE, n = NULL, ...)
 
 # S3 method for class 'scientometrics_analysis'
-plot(x, table = NULL, detailed = FALSE, ...)
+plot(x, table = NULL, detailed = FALSE, combined = TRUE, n = NULL, ...)
 ```
 
 ## Arguments
@@ -71,8 +71,11 @@ plot(x, table = NULL, detailed = FALSE, ...)
 
 - n:
 
-  How many entries each ranking holds: a whole number of 1 or more, or
-  `Inf` or `"all"` for every one. Default 20.
+  For [`print()`](https://rdrr.io/r/base/print.html) and
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of the
+  overview: how many papers and entries of each field are shown, one
+  whole number or `"all"`. Default `NULL`: as many as the result holds
+  (the `n` of `data_descriptives()`).
 
 - min_papers:
 
@@ -193,10 +196,18 @@ plot(x, table = NULL, detailed = FALSE, ...)
 
   For [`print()`](https://rdrr.io/r/base/print.html) and
   [`plot()`](https://rdrr.io/r/graphics/plot.default.html): `TRUE`
-  prints every table, or draws every figure. Default `FALSE`: one for
-  each part. In print, the first table of each part (the corpus, the
-  most cited papers, each field described); in plot, the papers per
-  year, the most cited papers and the first table of each field.
+  prints every table in full, or draws every figure. Default `FALSE`,
+  the overview. In print: the summary of the corpus, then the most cited
+  papers and the leading entries of each field, each on one line with
+  its main counts. In plot: the papers per year, the most cited papers,
+  and one figure with a panel of the leading entries of each field.
+
+- combined:
+
+  For [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of the
+  overview: `TRUE` (default) draws the leading entries of every field in
+  one figure, a panel for each field; `FALSE` draws one figure for each
+  field.
 
 ## Value
 
@@ -307,67 +318,24 @@ report
 #>   Papers with author keywords                              4  80.0%
 #>   Papers with a citation count                             5  100.0%
 #> 
-#> Citations per paper: 5 papers, mean 3.60, median 2, maximum 10
-#>  value count percent cumulative_percent
-#>      0     1      20                 20
-#>      1     1      20                 40
-#>      2     1      20                 60
-#>      5     1      20                 80
-#>     10     1      20                100
+#> Sources: 3 of 3      papers     %  citations  h
+#>   1 JOURNAL A             3  60.0         12  2
+#>   2 JOURNAL B             1  20.0          5  1
+#>   3 JOURNAL C             1  20.0          1  1
 #> 
-#> summary:
-#>  measure value
-#>        n     5
-#>     mean  3.60
-#>       sd  4.04
-#>   median     2
-#>      q25     1
-#>      q75     5
-#>      p90     8
-#>      p99  9.80
-#>      max    10
+#> Authors: 5 of 5      papers     %  citations  h
+#>   1 KIM J                 4  80.0         16  2
+#>   2 LEE A                 2  40.0         15  2
+#>   3 CHO M                 1  20.0          2  1
+#>   4 PARK S                1  20.0          5  1
+#>   5 RAO P                 1  20.0          1  1
 #> 
-#> Sources: 3 of 3
-#>  rank      name papers percent_papers first_year last_year active_years authors
-#>     1 JOURNAL A      3             60       2020      2022            2       3
-#>     2 JOURNAL B      1             20       2021      2021            1       3
-#>     2 JOURNAL C      1             20       2022      2022            1       2
-#>  citations citations_per_paper uncited_percent h_index
-#>         12                   4           33.33       2
-#>          5                   5            0.00       1
-#>          1                   1            0.00       1
+#> Keywords: 3 of 3      papers     %  citations  h
+#>   1 CHATBOT                3  60.0         11  1
+#>   2 LEARNING               2  40.0         12  2
+#>   3 TUTORING               1  20.0          2  1
 #> 
-#> Figures: plot(x), figure_bar(x), figure_treemap(x), figure_marimekko(x), figure_waffle(x)
-#> 
-#> Authors: 5 of 5
-#>  rank   name papers percent_papers first_year last_year active_years citations
-#>     1  KIM J      4             80       2020      2022            3        16
-#>     2  LEE A      2             40       2020      2021            2        15
-#>     3  CHO M      1             20       2022      2022            1         2
-#>     3 PARK S      1             20       2021      2021            1         5
-#>     3  RAO P      1             20       2022      2022            1         1
-#>  citations_per_paper uncited_percent h_index
-#>                  4.0              25       2
-#>                  7.5               0       2
-#>                  2.0               0       1
-#>                  5.0               0       1
-#>                  1.0               0       1
-#> 
-#> Figures: plot(x), figure_bar(x), figure_treemap(x), figure_marimekko(x), figure_waffle(x)
-#> 
-#> Keywords: 3 of 3
-#>  rank     name papers percent_papers first_year last_year active_years authors
-#>     1  CHATBOT      3             60       2020      2022            2       3
-#>     2 LEARNING      2             40       2020      2022            2       3
-#>     3 TUTORING      1             20       2022      2022            1       1
-#>  citations citations_per_paper uncited_percent h_index
-#>         11               3.667           33.33       1
-#>         12               6.000            0.00       2
-#>          2               2.000            0.00       1
-#> 
-#> Figures: plot(x), figure_bar(x), figure_treemap(x), figure_marimekko(x), figure_waffle(x)
-#> 
-#> Every table: print(x, detailed = TRUE). One part: summary(x, "authors") or x$authors; parts: corpus, citations, sources, authors, keywords
+#> Every table in full: print(x, detailed = TRUE). One part: summary(x, "authors"). Figures: plot(x). Parts: corpus, citations, sources, authors, keywords
 summary(report)
 #>         part                  table           result      what rows
 #> 1     corpus               describe         describe    corpus   33

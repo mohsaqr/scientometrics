@@ -35,7 +35,7 @@ depend on cores."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,6 +47,7 @@ depend on cores."></head><body>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/reading-data.html">Reading and preparing bibliographic data</a></li>
+    <li><a class="dropdown-item" href="../articles/overview.html">An overview of a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/describing-literature.html">Describing a field</a></li>
     <li><a class="dropdown-item" href="../articles/field-development.html">The development of a field over time</a></li>
     <li><a class="dropdown-item" href="../articles/sources.html">The sources of a field</a></li>
@@ -122,10 +123,10 @@ depend on <code>cores</code>.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">object</span>, analysis <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'scientometrics_analysis'</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">x</span>, detailed <span class="op">=</span> <span class="cn">FALSE</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">x</span>, detailed <span class="op">=</span> <span class="cn">FALSE</span>, n <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'scientometrics_analysis'</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">x</span>, table <span class="op">=</span> <span class="cn">NULL</span>, detailed <span class="op">=</span> <span class="cn">FALSE</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">x</span>, table <span class="op">=</span> <span class="cn">NULL</span>, detailed <span class="op">=</span> <span class="cn">FALSE</span>, combined <span class="op">=</span> <span class="cn">TRUE</span>, n <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -145,8 +146,9 @@ Default <code>NULL</code>: every field whose column <code>data</code> has.</p></
 
 
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
-<dd><p>How many entries each ranking holds: a whole number of 1 or more,
-or <code>Inf</code> or <code>"all"</code> for every one. Default 20.</p></dd>
+<dd><p>For <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> of the overview: how many papers and
+entries of each field are shown, one whole number or <code>"all"</code>. Default
+<code>NULL</code>: as many as the result holds (the <code>n</code> of <code>data_descriptives()</code>).</p></dd>
 
 
 <dt id="arg-min-papers">min_papers<a class="anchor" aria-label="anchor" href="#arg-min-papers"></a></dt>
@@ -252,11 +254,18 @@ without quotes; default <code>NULL</code>, the list of all tables.</p></dd>
 
 
 <dt id="arg-detailed">detailed<a class="anchor" aria-label="anchor" href="#arg-detailed"></a></dt>
-<dd><p>For <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>: <code>TRUE</code> prints every table, or
-draws every figure. Default <code>FALSE</code>: one for each part. In print, the
-first table of each part (the corpus, the most cited papers, each field
-described); in plot, the papers per year, the most cited papers and the
-first table of each field.</p></dd>
+<dd><p>For <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>: <code>TRUE</code> prints every table in
+full, or draws every figure. Default <code>FALSE</code>, the overview. In print:
+the summary of the corpus, then the most cited papers and the leading
+entries of each field, each on one line with its main counts. In plot:
+the papers per year, the most cited papers, and one figure with a
+panel of the leading entries of each field.</p></dd>
+
+
+<dt id="arg-combined">combined<a class="anchor" aria-label="anchor" href="#arg-combined"></a></dt>
+<dd><p>For <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> of the overview: <code>TRUE</code> (default) draws the
+leading entries of every field in one figure, a panel for each field;
+<code>FALSE</code> draws one figure for each field.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -355,67 +364,24 @@ figure of the analysis to a folder.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Papers with author keywords                              4  80.0%</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Papers with a citation count                             5  100.0%</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Citations per paper: 5 papers, mean 3.60, median 2, maximum 10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  value count percent cumulative_percent</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      0     1      20                 20</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      1     1      20                 40</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      2     1      20                 60</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      5     1      20                 80</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     10     1      20                100</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Sources: 3 of 3      papers     %  citations  h</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   1 JOURNAL A             3  60.0         12  2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   2 JOURNAL B             1  20.0          5  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   3 JOURNAL C             1  20.0          1  1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> summary:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  measure value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        n     5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     mean  3.60</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       sd  4.04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   median     2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      q25     1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      q75     5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      p90     8</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      p99  9.80</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      max    10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Authors: 5 of 5      papers     %  citations  h</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   1 KIM J                 4  80.0         16  2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   2 LEE A                 2  40.0         15  2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   3 CHO M                 1  20.0          2  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   4 PARK S                1  20.0          5  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   5 RAO P                 1  20.0          1  1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Sources: 3 of 3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  rank      name papers percent_papers first_year last_year active_years authors</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     1 JOURNAL A      3             60       2020      2022            2       3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     2 JOURNAL B      1             20       2021      2021            1       3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     2 JOURNAL C      1             20       2022      2022            1       2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  citations citations_per_paper uncited_percent h_index</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         12                   4           33.33       2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          5                   5            0.00       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          1                   1            0.00       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Keywords: 3 of 3      papers     %  citations  h</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   1 CHATBOT                3  60.0         11  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   2 LEARNING               2  40.0         12  2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   3 TUTORING               1  20.0          2  1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Figures: plot(x), figure_bar(x), figure_treemap(x), figure_marimekko(x), figure_waffle(x)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Authors: 5 of 5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  rank   name papers percent_papers first_year last_year active_years citations</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     1  KIM J      4             80       2020      2022            3        16</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     2  LEE A      2             40       2020      2021            2        15</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     3  CHO M      1             20       2022      2022            1         2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     3 PARK S      1             20       2021      2021            1         5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     3  RAO P      1             20       2022      2022            1         1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  citations_per_paper uncited_percent h_index</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                  4.0              25       2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                  7.5               0       2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                  2.0               0       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                  5.0               0       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                  1.0               0       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Figures: plot(x), figure_bar(x), figure_treemap(x), figure_marimekko(x), figure_waffle(x)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Keywords: 3 of 3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  rank     name papers percent_papers first_year last_year active_years authors</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     1  CHATBOT      3             60       2020      2022            2       3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     2 LEARNING      2             40       2020      2022            2       3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     3 TUTORING      1             20       2022      2022            1       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  citations citations_per_paper uncited_percent h_index</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         11               3.667           33.33       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         12               6.000            0.00       2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          2               2.000            0.00       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Figures: plot(x), figure_bar(x), figure_treemap(x), figure_marimekko(x), figure_waffle(x)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Every table: print(x, detailed = TRUE). One part: summary(x, "authors") or x$authors; parts: corpus, citations, sources, authors, keywords</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Every table in full: print(x, detailed = TRUE). One part: summary(x, "authors"). Figures: plot(x). Parts: corpus, citations, sources, authors, keywords</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">report</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         part                  table           result      what rows</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1     corpus               describe         describe    corpus   33</span>

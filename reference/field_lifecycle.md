@@ -6,8 +6,7 @@ It answers how many papers the field will reach in all, in which year
 its production peaks, and how long its growth takes. The parameters come
 with confidence intervals, and whether the fit converged is part of the
 result. The model is that of
-[`bibliometrix::lifeCycle()`](https://rdrr.io/pkg/bibliometrix/man/lifeCycle.html)
-(Aria & Cuccurullo, 2017).
+[`bibliometrix::lifeCycle()`](https://rdrr.io/pkg/bibliometrix/man/lifeCycle.html).
 
 ## Usage
 
@@ -160,11 +159,6 @@ bound without a word when the fit runs into it); no forecast is made
 unless `forecast` asks.
 
 ## References
-
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. *Journal of Informetrics*,
-11(4), 959-975.
-[doi:10.1016/j.joi.2017.08.007](https://doi.org/10.1016/j.joi.2017.08.007)
 
 Meyer, P. S., Yung, J. W., & Ausubel, J. H. (1999). A primer on logistic
 growth and substitution: The mathematics of the Loglet Lab software.

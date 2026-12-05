@@ -72,9 +72,7 @@ of `long` that are neither missing nor blank. Raises
 `scientometrics_bad_input` for a bad `data` or `sep`, a field `data`
 does not have, a `long` that is not a data frame with `id` and the value
 column, or an `id` of `long` that `data` does not have. A `field`
-outside the list is refused by
-[`match.arg()`](https://rdrr.io/r/base/match.arg.html), with an error of
-base R's class.
+outside the list is refused with `scientometrics_bad_input`.
 
 ## Details
 

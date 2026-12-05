@@ -48,8 +48,7 @@ answers are not at hand) and `blind` (`TRUE` for a blind pair). With
 `table = "replace"`, one row per keyword of an accepted pair that is not
 already its `name`: `OLD` (the keyword) and `NEW` (the name), the table
 [`keyword_clean()`](https://pak.dynasite.org/scientometrics/reference/keyword_clean.md)
-applies through `replace`. Raises an error from
-[`match.arg()`](https://rdrr.io/r/base/match.arg.html) for another
+applies through `replace`. Raises `scientometrics_bad_input` for another
 `table`.
 
 ## See also
@@ -68,7 +67,7 @@ papers <- data_tidy(data.frame(
 merges <- review_suggest(papers, meaning = FALSE)
 sheet <- tempfile(fileext = ".csv")
 review_write(merges, sheet)
-#> file1113f4efed38b.csv: 3 pair(s) to check (0 of them blind), 0 accepted and 0 rejected by the AI. Write yours in decision_2.
+#> file59da41ed52d5.csv: 3 pair(s) to check (0 of them blind), 0 accepted and 0 rejected by the AI. Write yours in decision_2.
 pairs <- utils::read.csv(sheet)
 answered <- transform(pairs, decision_2 = c("accept", "reject", "accept"))
 utils::write.csv(answered, sheet, row.names = FALSE, na = "")

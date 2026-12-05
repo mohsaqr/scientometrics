@@ -125,7 +125,7 @@ gives its tables by name, each a data frame:
 `source_id`, for the rule `"abstract"` without `title`, `year`,
 `authors` and `abstract`, and when the data has neither `doi` nor
 `title` for the other rules. A `keep` that is not one of the two is
-refused by [`match.arg()`](https://rdrr.io/r/base/match.arg.html).
+refused with `scientometrics_bad_input`.
 
 ## Details
 
@@ -190,19 +190,13 @@ records are not copied into the kept one. Kept and removed records
 together are the records given, each once.
 
 `tolerance` looks for similar titles, as bibliometrix's
-`duplicatedMatching()` does (Aria & Cuccurullo, 2017): the similarity of
-two titles is 1 minus their edit distance (Levenshtein, 1966) over the
-length of the longer one. It is off by default because a similar title
-is not the same paper (a paper and its erratum, two parts of a series).
-The pairs found are put in `review` and removed only when given back in
-`confirmed`.
+`duplicatedMatching()` does: the similarity of two titles is 1 minus
+their edit distance (Levenshtein, 1966) over the length of the longer
+one. It is off by default because a similar title is not the same paper
+(a paper and its erratum, two parts of a series). The pairs found are
+put in `review` and removed only when given back in `confirmed`.
 
 ## References
-
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. *Journal of Informetrics*,
-11(4), 959-975.
-[doi:10.1016/j.joi.2017.08.007](https://doi.org/10.1016/j.joi.2017.08.007)
 
 Levenshtein, V. I. (1966). Binary codes capable of correcting deletions,
 insertions, and reversals. *Soviet Physics Doklady*, 10(8), 707-710.

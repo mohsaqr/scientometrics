@@ -19,7 +19,7 @@ a country is left out and reported."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -31,6 +31,7 @@ a country is left out and reported."></head><body>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/reading-data.html">Reading and preparing bibliographic data</a></li>
+    <li><a class="dropdown-item" href="../articles/overview.html">An overview of a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/describing-literature.html">Describing a field</a></li>
     <li><a class="dropdown-item" href="../articles/field-development.html">The development of a field over time</a></li>
     <li><a class="dropdown-item" href="../articles/sources.html">The sources of a field</a></li>
@@ -170,7 +171,7 @@ one entry per address, in the order of the addresses, and a message says
 so.</p>
 <p><code>corresponding_country</code> is the country of the correspondence address:
 the part of <code>correspondence</code> before <code>email:</code>, read as an address. It is
-the measure bibliometrix uses (Aria &amp; Cuccurullo, 2017) and the default
+the measure bibliometrix uses and the default
 way of counting countries. A paper without a country there takes the
 country of its first address (<code>infer = TRUE</code>), and the message counts how
 many were inferred. The first address is usually, but not always, the
@@ -196,12 +197,6 @@ addresses give and stay where the addresses give nothing.
 Countries read from the addresses by an earlier call are read again, so
 calling the function twice gives what calling it once gives.
 <code>replace = TRUE</code> reads the addresses of every paper instead.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Aria, M., &amp; Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. <em>Journal of Informetrics</em>, 11(4),
-959-975. <a href="https://doi.org/10.1016/j.joi.2017.08.007" class="external-link">doi:10.1016/j.joi.2017.08.007</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

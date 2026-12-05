@@ -2,9 +2,8 @@
 
 `data_completeness()` counts, for every field of the data, the papers
 missing it and their share, and gives the rating bibliometrix gives it
-(`missingData()`; Aria & Cuccurullo, 2017). It answers which counts the
-data can bear: a count that rests on a field is only as good as the
-field is full.
+(`missingData()`). It answers which counts the data can bear: a count
+that rests on a field is only as good as the field is full.
 [`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
 shows the papers that have the main fields; this shows every field.
 
@@ -103,13 +102,6 @@ up to 10\\ above, and `Completely missing` at 100\\ have. bibliometrix
 rates the percentage rounded to two decimals, so a field with one paper
 missing in more than 200,000 is `Excellent` there; here it is rated as
 it is, `Good`.
-
-## References
-
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. *Journal of Informetrics*,
-11(4), 959-975.
-[doi:10.1016/j.joi.2017.08.007](https://doi.org/10.1016/j.joi.2017.08.007)
 
 ## See also
 

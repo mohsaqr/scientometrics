@@ -7,8 +7,7 @@ an entry of the left field to an entry of the middle field, or an entry
 of the middle field to one of the right field, and its weight is the
 number of papers that carry both.
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws it as the
-Sankey diagram of bibliometrix's `threeFieldsPlot()` (Aria & Cuccurullo,
-2017).
+Sankey diagram of bibliometrix's `threeFieldsPlot()`.
 
 ## Usage
 
@@ -134,13 +133,6 @@ the row numbers), which this function does not.
 
 An entry that shares no paper with the field next to it is in the table
 `entries` with `linked = FALSE` and is not drawn; a message counts them.
-
-## References
-
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. *Journal of Informetrics*,
-11(4), 959-975.
-[doi:10.1016/j.joi.2017.08.007](https://doi.org/10.1016/j.joi.2017.08.007)
 
 ## See also
 

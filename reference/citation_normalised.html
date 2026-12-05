@@ -29,7 +29,7 @@ and the two must not be compared. The columns say so in their names
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,6 +41,7 @@ and the two must not be compared. The columns say so in their names
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/reading-data.html">Reading and preparing bibliographic data</a></li>
+    <li><a class="dropdown-item" href="../articles/overview.html">An overview of a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/describing-literature.html">Describing a field</a></li>
     <li><a class="dropdown-item" href="../articles/field-development.html">The development of a field over time</a></li>
     <li><a class="dropdown-item" href="../articles/sources.html">The sources of a field</a></li>
@@ -227,8 +228,8 @@ the year.</p>
 <code>counting</code>, <code>position_weights</code>, <code>citations</code> or <code>sep</code>; when <code>SR</code>, the
 year, the citations or the field's column is absent; when no paper has
 both a year and citations; and when no entry has <code>min_papers</code> papers. A
-<code>by</code> or <code>order_by</code> outside the choices is refused by <code><a href="https://rdrr.io/r/base/match.arg.html" class="external-link">match.arg()</a></code>,
-with an unclassed error.</p>
+<code>by</code> or <code>order_by</code> outside the choices is refused with
+<code>scientometrics_bad_input</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -243,7 +244,7 @@ of an author, source or country is the mean over its papers
 adds up: <code>total_ncs_within_data</code> is the sum of the ratios of an entry's
 papers, each paper counted for the credit the entry has in it
 (<code>counting</code>).</p>
-<p>Read as bibliometrix reads (Aria &amp; Cuccurullo, 2017): every row of
+<p>Read as bibliometrix reads: every row of
 <code>data</code> is a paper (repeated records are not merged), the citations are
 <code>TC</code> (or <code>cited_by_count</code>), and a year whose papers are all uncited has
 no ratio. Differences from bibliometrix, on purpose: papers without a
@@ -261,10 +262,7 @@ column of local citations as <code>citations</code> to normalise those instead.<
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Aria, M., &amp; Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. <em>Journal of Informetrics</em>,
-11(4), 959-975. <a href="https://doi.org/10.1016/j.joi.2017.08.007" class="external-link">doi:10.1016/j.joi.2017.08.007</a></p>
-<p>Tscharntke, T., Hochberg, M. E., Rand, T. A., Resh, V. H., &amp; Krauss, J.
+    <p>Tscharntke, T., Hochberg, M. E., Rand, T. A., Resh, V. H., &amp; Krauss, J.
 (2007). Author sequence and credit for contributions in multiauthored
 publications. <em>PLoS Biology</em>, 5(1), e18.
 <a href="https://doi.org/10.1371/journal.pbio.0050018" class="external-link">doi:10.1371/journal.pbio.0050018</a></p>

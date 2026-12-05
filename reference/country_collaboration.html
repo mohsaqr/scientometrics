@@ -5,8 +5,7 @@ all authors in that one country) and multiple-country papers (mcp,
 written with authors abroad), with the citations they received. It answers
 &quot;which countries publish this literature, and how much of it do they write
 with other countries?&quot;. The table joins the two that bibliometrix's
-summary() returns as $MostProdCountries and $TCperCountries (Aria &amp;amp;
-Cuccurullo, 2017).
+summary() returns as $MostProdCountries and $TCperCountries.
 A paper is a single-country paper when the countries of its authors
 (country, AU_CO, one entry per author, separated by ;) name one
 country. Spaces around an entry, an author at addresses in two countries
@@ -20,8 +19,7 @@ all authors in that one country) and multiple-country papers (mcp,
 written with authors abroad), with the citations they received. It answers
 &quot;which countries publish this literature, and how much of it do they write
 with other countries?&quot;. The table joins the two that bibliometrix's
-summary() returns as $MostProdCountries and $TCperCountries (Aria &amp;amp;
-Cuccurullo, 2017).
+summary() returns as $MostProdCountries and $TCperCountries.
 A paper is a single-country paper when the countries of its authors
 (country, AU_CO, one entry per author, separated by ;) name one
 country. Spaces around an entry, an author at addresses in two countries
@@ -37,7 +35,7 @@ share of a country's papers written with other countries."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -49,6 +47,7 @@ share of a country's papers written with other countries."></head><body>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/reading-data.html">Reading and preparing bibliographic data</a></li>
+    <li><a class="dropdown-item" href="../articles/overview.html">An overview of a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/describing-literature.html">Describing a field</a></li>
     <li><a class="dropdown-item" href="../articles/field-development.html">The development of a field over time</a></li>
     <li><a class="dropdown-item" href="../articles/sources.html">The sources of a field</a></li>
@@ -85,8 +84,7 @@ all authors in that one country) and multiple-country papers (<code>mcp</code>,
 written with authors abroad), with the citations they received. It answers
 "which countries publish this literature, and how much of it do they write
 with other countries?". The table joins the two that bibliometrix's
-<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> returns as <code>$MostProdCountries</code> and <code>$TCperCountries</code> (Aria &amp;
-Cuccurullo, 2017).</p>
+<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> returns as <code>$MostProdCountries</code> and <code>$TCperCountries</code>.</p>
 <p>A paper is a single-country paper when the countries of its authors
 (<code>country</code>, <code>AU_CO</code>, one entry per author, separated by <code>;</code>) name one
 country. Spaces around an entry, an author at addresses in two countries
@@ -178,12 +176,6 @@ absent (the message names <code><a href="country_extract.html">country_extract()
 returns the table the analysis already holds and computes nothing. An
 argument that would change the count (<code>span</code>, <code>remove</code>, <code>sep</code> and the
 like) is then refused: it is set in <code><a href="data_descriptives.html">data_descriptives()</a></code>.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Aria, M., &amp; Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. <em>Journal of Informetrics, 11</em>(4),
-959-975. <a href="https://doi.org/10.1016/j.joi.2017.08.007" class="external-link">doi:10.1016/j.joi.2017.08.007</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

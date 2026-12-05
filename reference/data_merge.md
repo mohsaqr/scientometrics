@@ -65,21 +65,14 @@ a bibliometrix data frame with
 [`data_tidy()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md).
 
 Each database writes authors and references in its own way. bibliometrix
-(`mergeDbSources()`; Aria & Cuccurullo, 2017) empties the cited
-references of a merged collection for that reason; here they are kept as
-written, and the message says that a reference, or an author, can then
-be written two ways across the sources.
+(`mergeDbSources()`) empties the cited references of a merged collection
+for that reason; here they are kept as written, and the message says
+that a reference, or an author, can then be written two ways across the
+sources.
 [`author_clean()`](https://pak.dynasite.org/scientometrics/reference/author_clean.md)
 and
 [`reference_clean()`](https://pak.dynasite.org/scientometrics/reference/reference_clean.md)
 can bring them together.
-
-## References
-
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. *Journal of Informetrics*,
-11(4), 959-975.
-[doi:10.1016/j.joi.2017.08.007](https://doi.org/10.1016/j.joi.2017.08.007)
 
 ## See also
 

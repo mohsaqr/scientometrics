@@ -125,11 +125,10 @@ no key and may not ask; `scientometrics_missing_package` when
 for a `url` on another computer that does not start with `https://`;
 `scientometrics_not_written` when the file of settings cannot be
 written, and `scientometrics_settings_locked` when another session holds
-it for more than ten seconds. A `store` outside the two is refused by
-[`match.arg()`](https://rdrr.io/r/base/match.arg.html), with an error of
-base R's class. Warns `scientometrics_keychain` when the keychain cannot
-be read, and `scientometrics_settings_unreadable` when the file of
-settings cannot.
+it for more than ten seconds. A `store` outside the two is refused with
+`scientometrics_bad_input`. Warns `scientometrics_keychain` when the
+keychain cannot be read, and `scientometrics_settings_unreadable` when
+the file of settings cannot.
 
 ## Details
 

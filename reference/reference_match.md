@@ -9,10 +9,10 @@ and
 [`citation_disruption()`](https://pak.dynasite.org/scientometrics/reference/citation_disruption.md)
 are built. Scopus writes a reference as text, not as an identifier, so
 the link is found by matching: by DOI, then by first author, year and
-title, the rule of bibliometrix's historiograph (Garfield, 2004; Aria &
-Cuccurullo, 2017). Matching references to records is error-prone in
-every database (Olensky, Schmidt & van Eck, 2016); the second table says
-how many references each rule matched.
+title, the rule of bibliometrix's historiograph (Garfield, 2004).
+Matching references to records is error-prone in every database
+(Olensky, Schmidt & van Eck, 2016); the second table says how many
+references each rule matched.
 
 ## Usage
 
@@ -210,11 +210,6 @@ first to make the spellings of a work one.
 Garfield, E. (2004). Historiographic mapping of knowledge domains
 literature. *Journal of Information Science*, 30(2), 119-145.
 [doi:10.1177/0165551504042802](https://doi.org/10.1177/0165551504042802)
-
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. *Journal of Informetrics*,
-11(4), 959-975.
-[doi:10.1016/j.joi.2017.08.007](https://doi.org/10.1016/j.joi.2017.08.007)
 
 Olensky, M., Schmidt, M., & van Eck, N. J. (2016). Evaluation of the
 citation matching algorithms of CWTS and iFQ in comparison to the Web of

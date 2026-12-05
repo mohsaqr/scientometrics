@@ -27,7 +27,7 @@ figure_network() draws it, with its communities when asked
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,6 +39,7 @@ figure_network() draws it, with its communities when asked
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/reading-data.html">Reading and preparing bibliographic data</a></li>
+    <li><a class="dropdown-item" href="../articles/overview.html">An overview of a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/describing-literature.html">Describing a field</a></li>
     <li><a class="dropdown-item" href="../articles/field-development.html">The development of a field over time</a></li>
     <li><a class="dropdown-item" href="../articles/sources.html">The sources of a field</a></li>
@@ -450,40 +451,11 @@ alone, <code><a href="theme_map.html">theme_map()</a></code> for the themes of a
 <span class="r-in"><span>  <span class="fu">networks</span><span class="op">(</span><span class="va">papers</span>, network <span class="op">=</span> <span class="st">"authors"</span>, window <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-plt img"><img src="networks-1.png" alt="" width="700" height="433"></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`2018-2020`</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Network of authors (collaboration): 3 nodes, 3 links</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   papers      the papers the network is built from, 2018 to 2020</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   nodes       authors, read in the column AU</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   link        two authors are linked when they are on the same paper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   counting    each paper adds 1 to a link</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   similarity  the weight of a link is the count as it is</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   kept        entries on at least 1 of the papers, the 50 with most papers; links with a weight of at least 0: 3 links</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Networks of 2 periods</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   2018-2020  Network of authors (collaboration): 3 nodes, 3 links</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   2021-2023  Network of authors (collaboration): 3 nodes, 3 links</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> The 3 nodes with most links:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            node degree_all strength_all eigenvector betweenness</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  LOPEZ-PERNAS S          2            3       0.843         0.0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          SAQR M          2            4       1.000         0.5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         TEDRE M          2            3       0.843         0.0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Tables: get_results(x, "measures"), "nodes", "edges", "properties", "construction"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`2021-2023`</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Network of authors (collaboration): 3 nodes, 3 links</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   papers      the papers the network is built from, 2021 to 2023</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   nodes       authors, read in the column AU</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   link        two authors are linked when they are on the same paper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   counting    each paper adds 1 to a link</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   similarity  the weight of a link is the count as it is</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   kept        entries on at least 1 of the papers, the 50 with most papers; links with a weight of at least 0: 3 links</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> The 3 nodes with most links:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    node degree_all strength_all eigenvector betweenness</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   KIM J          2            2           1           0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   LEE A          2            2           1           0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  PARK S          2            2           1           0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Tables: get_results(x, "measures"), "nodes", "edges", "properties", "construction"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> One period: x[["2018-2020"]]</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -7,7 +7,7 @@ form the historiograph of a field (Garfield, 2004; Garfield, Pudovkin &
 Istomin, 2003): which works the later papers of the collection build on,
 and in what order. It returns what
 [`bibliometrix::histNetwork()`](https://rdrr.io/pkg/bibliometrix/man/histNetwork.html)
-and `histPlot()` show (Aria & Cuccurullo, 2017). The tables are built by
+and `histPlot()` show. The tables are built by
 [`bibnets::historiograph()`](https://rdrr.io/pkg/bibnets/man/historiograph.html),
 on the links that
 [`reference_match()`](https://pak.dynasite.org/scientometrics/reference/reference_match.md)
@@ -259,11 +259,6 @@ paper may be any paper of the data; the figure draws the links between
 the works kept.
 
 ## References
-
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. *Journal of Informetrics*,
-11(4), 959-975.
-[doi:10.1016/j.joi.2017.08.007](https://doi.org/10.1016/j.joi.2017.08.007)
 
 Garfield, E. (2004). Historiographic mapping of knowledge domains
 literature. *Journal of Information Science*, 30(2), 119-145.

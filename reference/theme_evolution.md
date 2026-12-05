@@ -6,11 +6,10 @@ themes of each period with
 and links each theme of a period to the themes of the next period that
 share words with it. It answers which themes continue, split, merge or
 vanish over time, with the measures of
-[`bibliometrix::thematicEvolution()`](https://rdrr.io/pkg/bibliometrix/man/thematicEvolution.html)
-(Aria & Cuccurullo, 2017): the inclusion index, the weighted inclusion
-index, the stability index and the PageRank index (Cobo et al., 2011).
-It also sets the whole keyword vocabulary of consecutive periods side by
-side.
+[`bibliometrix::thematicEvolution()`](https://rdrr.io/pkg/bibliometrix/man/thematicEvolution.html):
+the inclusion index, the weighted inclusion index, the stability index
+and the PageRank index (Cobo et al., 2011). It also sets the whole
+keyword vocabulary of consecutive periods side by side.
 
 ## Usage
 
@@ -267,8 +266,8 @@ gives its tables by name, each a data frame:
 years of the papers, data without years, a period without a theme or
 with fewer than two terms, and no theme of a period sharing a word with
 a theme of the next; `scientometrics_missing_package` without bibnets or
-igraph. A `flow` or `cluster` that is not one of the names is refused by
-[`match.arg()`](https://rdrr.io/r/base/match.arg.html).
+igraph. A `flow` or `cluster` that is not one of the names is refused
+with `scientometrics_bad_input`.
 
 ## Details
 
@@ -320,11 +319,6 @@ theme without a flow. bibliometrix also colours lineages of themes (its
 measure, and is not built here: each block is named instead.
 
 ## References
-
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. *Journal of Informetrics*,
-11(4), 959-975.
-[doi:10.1016/j.joi.2017.08.007](https://doi.org/10.1016/j.joi.2017.08.007)
 
 Braam, R. R., Moed, H. F., & van Raan, A. F. J. (1991). Mapping of
 science by combined co-citation and word analysis. II: Dynamical

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -19,6 +19,7 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/reading-data.html">Reading and preparing bibliographic data</a></li>
+    <li><a class="dropdown-item" href="../articles/overview.html">An overview of a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/describing-literature.html">Describing a field</a></li>
     <li><a class="dropdown-item" href="../articles/field-development.html">The development of a field over time</a></li>
     <li><a class="dropdown-item" href="../articles/sources.html">The sources of a field</a></li>
@@ -47,6 +48,22 @@
       <small>Source: <a href="https://github.com/mohsaqr/scientometrics/blob/HEAD/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.3.2" id="scientometrics-032">scientometrics 0.3.2<a class="anchor" aria-label="anchor" href="#scientometrics-032"></a></h2>
+<p>An overview of a corpus, and corrections after an audit of the arguments every verb shares.</p>
+<ul><li><p>A new chapter, “An overview of a corpus”.</p></li>
+<li><p><code>drop</code> reads the years in the column the verb reads them in: with <code>year = "other"</code> it dropped by the standard year column.</p></li>
+<li><p><code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> of a subject gives each argument to the figures that take it and keeps the others. A figure that refused one argument was drawn without any, so years left out by <code>span</code> came back. A wrong <code>combined</code>, <code>n</code>, <code>span</code> or <code>drop</code> is an error of the call.</p></li>
+<li><p><code>plot(x, span = , drop = )</code> chooses the years in the table the figure is drawn from (<code>year</code> or <code>citing_year</code>); a figure that is not by year is refused, not drawn unchanged. <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> of a result refuses an argument it has not.</p></li>
+<li><p><code><a href="../reference/reference_age.html">reference_age()</a></code>, <code><a href="../reference/reference_bursts.html">reference_bursts()</a></code>, <code><a href="../reference/reference_concentration.html">reference_concentration()</a></code>, <code><a href="../reference/reference_periods.html">reference_periods()</a></code>, <code><a href="../reference/reference_survival.html">reference_survival()</a></code>, <code><a href="../reference/reference_trajectories.html">reference_trajectories()</a></code> and <code><a href="../reference/reference_turnover.html">reference_turnover()</a></code> take <code>cited</code>, so <code>references(data, cited = )</code> runs every analysis.</p></li>
+<li><p>A ranking by period of more than 40 entries a period is drawn; it failed on a missing column.</p></li>
+<li><p><code>networks(window = , plot = TRUE)</code> draws the network of each period and returns a <code>scientometrics_networks</code>, which prints its periods. <code><a href="../reference/networks.html">networks()</a></code> of several kinds of node refuses <code>cited</code>.</p></li>
+<li><p><code><a href="../reference/network_measures.html">network_measures()</a></code> on a network already built refuses <code>n</code>, <code>column</code>, <code>span</code> and <code>remove</code>; they were ignored.</p></li>
+<li><p>A value outside the choices of an argument (<code>output = "bogus"</code>) is refused with <code>scientometrics_bad_input</code> in every verb; some gave an error of base R’s class.</p></li>
+<li><p><code>drop = Inf</code> is refused.</p></li>
+<li><p><code><a href="../reference/data_descriptives.html">data_descriptives()</a></code> prints an overview: the summary of the corpus, then one line for each leading paper and entry with its main counts, in place of wide tables that wrapped. <code>print(x, n = 5)</code> shows fewer. <code>plot(x)</code> draws the papers per year, the most cited papers and one figure with a panel of the leading entries of each field; <code>combined = FALSE</code> gives one figure for each field, and <code>n</code> fewer bars.</p></li>
+<li><p>The reference to Aria &amp; Cuccurullo (2017) is taken out of the help.</p></li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.0" id="scientometrics-030">scientometrics 0.3.0<a class="anchor" aria-label="anchor" href="#scientometrics-030"></a></h2>
 <div class="section level3">

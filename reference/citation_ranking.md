@@ -6,7 +6,7 @@ citations normalised by the papers of the same year. It answers "which
 papers are the most cited, and how do they compare with papers of their
 own age?". The table is the one
 [`bibliometrix::biblioAnalysis()`](https://rdrr.io/pkg/bibliometrix/man/biblioAnalysis.html)
-returns as `$MostCitedPapers` (Aria & Cuccurullo, 2017).
+returns as `$MostCitedPapers`.
 
 The age of a paper counts its year of publication as the first:
 `citations_per_year` is `citations / (current_year - year + 1)`.
@@ -102,13 +102,6 @@ already holds and computes nothing. An argument that would change the
 count (`span`, `remove`, `sep` and the like) is then refused: it is set
 in
 [`data_descriptives()`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md).
-
-## References
-
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. *Journal of Informetrics,
-11*(4), 959-975.
-[doi:10.1016/j.joi.2017.08.007](https://doi.org/10.1016/j.joi.2017.08.007)
 
 ## See also
 

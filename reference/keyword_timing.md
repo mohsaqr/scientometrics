@@ -203,11 +203,11 @@ when no term is left to show.
 ## Details
 
 This is the "trend topics" analysis of
-[`bibliometrix::fieldByYear()`](https://rdrr.io/pkg/bibliometrix/man/fieldByYear.html)
-(Aria & Cuccurullo, 2017), with the selection it makes inside
-(`min.freq`, `n.items`, `timespan`) as arguments. A term is counted once
-for each time it is written: a paper that gives a keyword twice counts
-twice in `frequency` and gives its year twice to the quartiles, as
+[`bibliometrix::fieldByYear()`](https://rdrr.io/pkg/bibliometrix/man/fieldByYear.html),
+with the selection it makes inside (`min.freq`, `n.items`, `timespan`)
+as arguments. A term is counted once for each time it is written: a
+paper that gives a keyword twice counts twice in `frequency` and gives
+its year twice to the quartiles, as
 [`bibliometrix::fieldByYear()`](https://rdrr.io/pkg/bibliometrix/man/fieldByYear.html)
 counts (it reads the field with `cocMatrix(binary = FALSE)`). The
 quartiles are those of
@@ -242,11 +242,6 @@ middle.
 gives the papers of each year for the most frequent terms.
 
 ## References
-
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. *Journal of Informetrics*,
-11(4), 959-975.
-[doi:10.1016/j.joi.2017.08.007](https://doi.org/10.1016/j.joi.2017.08.007)
 
 Hyndman, R. J., & Fan, Y. (1996). Sample quantiles in statistical
 packages. *The American Statistician*, 50(4), 361-365.

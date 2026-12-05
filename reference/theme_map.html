@@ -6,7 +6,7 @@ density (how strongly its words are linked to each other). It answers
 which themes drive a field and which are on its margins: motor themes
 (central and dense), niche themes (dense, not central), basic themes
 (central, not dense) and emerging or declining themes (neither). This is
-the analysis of bibliometrix::thematicMap() (Aria &amp;amp; Cuccurullo, 2017),
+the analysis of bibliometrix::thematicMap(),
 with every choice it makes inside as an argument here."><meta property="og:description" content="theme_map() finds the themes of a field as clusters of its keyword
 co-occurrence network and places each theme by its centrality (how
 strongly its words are linked to the words of the other themes) and its
@@ -14,7 +14,7 @@ density (how strongly its words are linked to each other). It answers
 which themes drive a field and which are on its margins: motor themes
 (central and dense), niche themes (dense, not central), basic themes
 (central, not dense) and emerging or declining themes (neither). This is
-the analysis of bibliometrix::thematicMap() (Aria &amp;amp; Cuccurullo, 2017),
+the analysis of bibliometrix::thematicMap(),
 with every choice it makes inside as an argument here."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -23,7 +23,7 @@ with every choice it makes inside as an argument here."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -35,6 +35,7 @@ with every choice it makes inside as an argument here."></head><body>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/reading-data.html">Reading and preparing bibliographic data</a></li>
+    <li><a class="dropdown-item" href="../articles/overview.html">An overview of a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/describing-literature.html">Describing a field</a></li>
     <li><a class="dropdown-item" href="../articles/field-development.html">The development of a field over time</a></li>
     <li><a class="dropdown-item" href="../articles/sources.html">The sources of a field</a></li>
@@ -72,7 +73,7 @@ density (how strongly its words are linked to each other). It answers
 which themes drive a field and which are on its margins: motor themes
 (central and dense), niche themes (dense, not central), basic themes
 (central, not dense) and emerging or declining themes (neither). This is
-the analysis of <code><a href="https://rdrr.io/pkg/bibliometrix/man/thematicMap.html" class="external-link">bibliometrix::thematicMap()</a></code> (Aria &amp; Cuccurullo, 2017),
+the analysis of <code><a href="https://rdrr.io/pkg/bibliometrix/man/thematicMap.html" class="external-link">bibliometrix::thematicMap()</a></code>,
 with every choice it makes inside as an argument here.</p>
     </div>
 
@@ -300,7 +301,7 @@ the kept partition) and <code>kept</code>.</p></li>
 <code>synonyms</code>, no paper with two terms, a network of fewer than two terms
 or without links, and no word with <code>min_freq</code> papers;
 <code>scientometrics_missing_package</code> without bibnets or igraph. A <code>cluster</code>
-that is not one of the names is refused by <code><a href="https://rdrr.io/r/base/match.arg.html" class="external-link">match.arg()</a></code>, and an unknown
+that is not one of the names is refused with <code>scientometrics_bad_input</code>, and an unknown
 <code>counting</code> or <code>similarity</code> by bibnets.</p>
     </div>
     <div class="section level2">
@@ -373,10 +374,7 @@ spellings of one keyword are two words unless <code><a href="keyword_clean.html"
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Aria, M., &amp; Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. <em>Journal of Informetrics</em>, 11(4),
-959-975. <a href="https://doi.org/10.1016/j.joi.2017.08.007" class="external-link">doi:10.1016/j.joi.2017.08.007</a></p>
-<p>Blondel, V. D., Guillaume, J.-L., Lambiotte, R., &amp; Lefebvre, E. (2008).
+    <p>Blondel, V. D., Guillaume, J.-L., Lambiotte, R., &amp; Lefebvre, E. (2008).
 Fast unfolding of communities in large networks. <em>Journal of Statistical
 Mechanics: Theory and Experiment</em>, 2008(10), P10008.
 <a href="https://doi.org/10.1088/1742-5468/2008/10/P10008" class="external-link">doi:10.1088/1742-5468/2008/10/P10008</a></p>

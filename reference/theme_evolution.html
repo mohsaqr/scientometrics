@@ -3,15 +3,13 @@
 themes of each period with theme_map(), and links each theme of a
 period to the themes of the next period that share words with it. It
 answers which themes continue, split, merge or vanish over time, with the
-measures of bibliometrix::thematicEvolution() (Aria &amp;amp; Cuccurullo,
-2017): the inclusion index, the weighted inclusion index, the stability
+measures of bibliometrix::thematicEvolution(): the inclusion index, the weighted inclusion index, the stability
 index and the PageRank index (Cobo et al., 2011). It also sets the whole
 keyword vocabulary of consecutive periods side by side."><meta property="og:description" content="theme_evolution() cuts the papers into periods at years, maps the
 themes of each period with theme_map(), and links each theme of a
 period to the themes of the next period that share words with it. It
 answers which themes continue, split, merge or vanish over time, with the
-measures of bibliometrix::thematicEvolution() (Aria &amp;amp; Cuccurullo,
-2017): the inclusion index, the weighted inclusion index, the stability
+measures of bibliometrix::thematicEvolution(): the inclusion index, the weighted inclusion index, the stability
 index and the PageRank index (Cobo et al., 2011). It also sets the whole
 keyword vocabulary of consecutive periods side by side."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -21,7 +19,7 @@ keyword vocabulary of consecutive periods side by side."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,6 +31,7 @@ keyword vocabulary of consecutive periods side by side."></head><body>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/reading-data.html">Reading and preparing bibliographic data</a></li>
+    <li><a class="dropdown-item" href="../articles/overview.html">An overview of a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/describing-literature.html">Describing a field</a></li>
     <li><a class="dropdown-item" href="../articles/field-development.html">The development of a field over time</a></li>
     <li><a class="dropdown-item" href="../articles/sources.html">The sources of a field</a></li>
@@ -67,8 +66,7 @@ keyword vocabulary of consecutive periods side by side."></head><body>
 themes of each period with <code><a href="theme_map.html">theme_map()</a></code>, and links each theme of a
 period to the themes of the next period that share words with it. It
 answers which themes continue, split, merge or vanish over time, with the
-measures of <code><a href="https://rdrr.io/pkg/bibliometrix/man/thematicEvolution.html" class="external-link">bibliometrix::thematicEvolution()</a></code> (Aria &amp; Cuccurullo,
-2017): the inclusion index, the weighted inclusion index, the stability
+measures of <code><a href="https://rdrr.io/pkg/bibliometrix/man/thematicEvolution.html" class="external-link">bibliometrix::thematicEvolution()</a></code>: the inclusion index, the weighted inclusion index, the stability
 index and the PageRank index (Cobo et al., 2011). It also sets the whole
 keyword vocabulary of consecutive periods side by side.</p>
     </div>
@@ -320,7 +318,7 @@ years of the papers, data without years, a period without a theme or with
 fewer than two terms, and
 no theme of a period sharing a word with a theme of the next;
 <code>scientometrics_missing_package</code> without bibnets or igraph. A <code>flow</code> or
-<code>cluster</code> that is not one of the names is refused by <code><a href="https://rdrr.io/r/base/match.arg.html" class="external-link">match.arg()</a></code>.</p>
+<code>cluster</code> that is not one of the names is refused with <code>scientometrics_bad_input</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -362,10 +360,7 @@ measure, and is not built here: each block is named instead.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Aria, M., &amp; Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. <em>Journal of Informetrics</em>, 11(4),
-959-975. <a href="https://doi.org/10.1016/j.joi.2017.08.007" class="external-link">doi:10.1016/j.joi.2017.08.007</a></p>
-<p>Braam, R. R., Moed, H. F., &amp; van Raan, A. F. J. (1991). Mapping of science
+    <p>Braam, R. R., Moed, H. F., &amp; van Raan, A. F. J. (1991). Mapping of science
 by combined co-citation and word analysis. II: Dynamical aspects. <em>Journal
 of the American Society for Information Science</em>, 42(4), 252-266.
 <a href="https://doi.org/10.1002/%28SICI%291097-4571%28199105%2942%3A4%3C252%3A%3AAID-ASI2%3E3.0.CO%3B2-G" class="external-link">doi:10.1002/(SICI)1097-4571(199105)42:4&lt;252::AID-ASI2&gt;3.0.CO;2-G</a></p>

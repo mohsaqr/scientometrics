@@ -19,6 +19,7 @@ reference_age(
   sep = ";",
   span = NULL,
   id = NULL,
+  cited = NULL,
   drop = NULL,
   n = 20,
   plot = FALSE
@@ -77,6 +78,17 @@ reference_age(
   `papers` table has a column `id` beside `paper`. For a table of
   [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md),
   give `id` there. Default `NULL`.
+
+- cited:
+
+  The references of the papers, for papers read without them: the table
+  of
+  [`reference_read()`](https://pak.dynasite.org/scientometrics/reference/reference_read.md)
+  (or
+  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md))
+  read with `id`, matched to `data` by `id`. The references of the
+  papers of `data` are counted from it, as from the table given alone.
+  Default `NULL`: the references are in `data`, or `data` is the table.
 
 - drop:
 

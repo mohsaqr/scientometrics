@@ -109,8 +109,7 @@ data has no countries, and when the network has no link;
 `scientometrics_missing_package` when maps, or bibnets for the links, is
 not installed. Warns `scientometrics_map_unmatched` for a country that
 is not on the map (Hong Kong, Macao), which is then not drawn. A
-`measure` other than the two is refused by
-[`match.arg()`](https://rdrr.io/r/base/match.arg.html).
+`measure` other than the two is refused with `scientometrics_bad_input`.
 
 ## Details
 

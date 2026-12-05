@@ -113,14 +113,13 @@ says so.
 
 `corresponding_country` is the country of the correspondence address:
 the part of `correspondence` before `email:`, read as an address. It is
-the measure bibliometrix uses (Aria & Cuccurullo, 2017) and the default
-way of counting countries. A paper without a country there takes the
-country of its first address (`infer = TRUE`), and the message counts
-how many were inferred. The first address is usually, but not always,
-the corresponding author's: in one Scopus corpus of 5,602 papers that
-state both, they agreed in 97 percent of them.
-`corresponding_country_inferred` says for each paper which of the two it
-is.
+the measure bibliometrix uses and the default way of counting countries.
+A paper without a country there takes the country of its first address
+(`infer = TRUE`), and the message counts how many were inferred. The
+first address is usually, but not always, the corresponding author's: in
+one Scopus corpus of 5,602 papers that state both, they agreed in 97
+percent of them. `corresponding_country_inferred` says for each paper
+which of the two it is.
 
 Countries a database states author by author are evidence that a list of
 addresses cannot better, and are kept. A record of the OpenAlex API
@@ -143,13 +142,6 @@ addresses give nothing. `country_source` says for each paper where its
 countries come from. Countries read from the addresses by an earlier
 call are read again, so calling the function twice gives what calling it
 once gives. `replace = TRUE` reads the addresses of every paper instead.
-
-## References
-
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. *Journal of Informetrics*,
-11(4), 959-975.
-[doi:10.1016/j.joi.2017.08.007](https://doi.org/10.1016/j.joi.2017.08.007)
 
 ## See also
 

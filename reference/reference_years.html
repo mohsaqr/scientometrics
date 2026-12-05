@@ -5,14 +5,14 @@ the five years around it. This is reference publication year spectroscopy
 (RPYS; Marx, Bornmann, Barth &amp;amp; Leydesdorff, 2014): the years that stand
 out above their neighbours are the years of the works a field goes back
 to, its historical roots. The main table is what bibliometrix::rpys()
-returns as rpysTable (Aria &amp;amp; Cuccurullo, 2017), and a second table lists
+returns as rpysTable, and a second table lists
 the references of each year."><meta property="og:description" content="reference_years() counts the cited references of the papers by the year
 the cited works were published, and compares each year with the median of
 the five years around it. This is reference publication year spectroscopy
 (RPYS; Marx, Bornmann, Barth &amp;amp; Leydesdorff, 2014): the years that stand
 out above their neighbours are the years of the works a field goes back
 to, its historical roots. The main table is what bibliometrix::rpys()
-returns as rpysTable (Aria &amp;amp; Cuccurullo, 2017), and a second table lists
+returns as rpysTable, and a second table lists
 the references of each year."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -21,7 +21,7 @@ the references of each year."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,6 +33,7 @@ the references of each year."></head><body>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/reading-data.html">Reading and preparing bibliographic data</a></li>
+    <li><a class="dropdown-item" href="../articles/overview.html">An overview of a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/describing-literature.html">Describing a field</a></li>
     <li><a class="dropdown-item" href="../articles/field-development.html">The development of a field over time</a></li>
     <li><a class="dropdown-item" href="../articles/sources.html">The sources of a field</a></li>
@@ -69,7 +70,7 @@ the five years around it. This is reference publication year spectroscopy
 (RPYS; Marx, Bornmann, Barth &amp; Leydesdorff, 2014): the years that stand
 out above their neighbours are the years of the works a field goes back
 to, its historical roots. The main table is what <code><a href="https://rdrr.io/pkg/bibliometrix/man/rpys.html" class="external-link">bibliometrix::rpys()</a></code>
-returns as <code>rpysTable</code> (Aria &amp; Cuccurullo, 2017), and a second table lists
+returns as <code>rpysTable</code>, and a second table lists
 the references of each year.</p>
     </div>
 
@@ -107,8 +108,8 @@ every year.</p></dd>
 
 <dt id="arg-median-window">median_window<a class="anchor" aria-label="anchor" href="#arg-median-window"></a></dt>
 <dd><p>The five-year window of the median: <code>"centered"</code>
-(default) or <code>"backward"</code>. Another value is refused by
-<code><a href="https://rdrr.io/r/base/match.arg.html" class="external-link">match.arg()</a></code>, with R's own error.</p></dd>
+(default) or <code>"backward"</code>. Another value is refused with
+<code>scientometrics_bad_input</code>.</p></dd>
 
 
 <dt id="arg-sep">sep<a class="anchor" aria-label="anchor" href="#arg-sep"></a></dt>
@@ -204,9 +205,6 @@ the default keeps every year, and that window is one call away:
 the historical roots of research fields by reference publication year
 spectroscopy (RPYS). <em>Journal of the Association for Information Science
 and Technology</em>, 65(4), 751-764. <a href="https://doi.org/10.1002/asi.23089" class="external-link">doi:10.1002/asi.23089</a></p>
-<p>Aria, M., &amp; Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. <em>Journal of Informetrics</em>, 11(4),
-959-975. <a href="https://doi.org/10.1016/j.joi.2017.08.007" class="external-link">doi:10.1016/j.joi.2017.08.007</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

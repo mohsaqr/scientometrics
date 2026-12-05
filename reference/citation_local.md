@@ -8,8 +8,7 @@ collection itself, not only in the whole literature: a paper with many
 global and few local citations is cited mostly from outside the field
 the data covers (Garfield, 2004). It returns what
 [`bibliometrix::localCitations()`](https://rdrr.io/pkg/bibliometrix/man/localCitations.html)
-returns, per paper and per author (Aria & Cuccurullo, 2017). The scores
-are computed by
+returns, per paper and per author. The scores are computed by
 [`bibnets::local_citations()`](https://rdrr.io/pkg/bibnets/man/local_citations.html),
 on the links that
 [`reference_match()`](https://pak.dynasite.org/scientometrics/reference/reference_match.md)
@@ -161,11 +160,6 @@ author is the sum of the LCS of the author's papers, as in bibliometrix
 Garfield, E. (2004). Historiographic mapping of knowledge domains
 literature. *Journal of Information Science*, 30(2), 119-145.
 [doi:10.1177/0165551504042802](https://doi.org/10.1177/0165551504042802)
-
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. *Journal of Informetrics*,
-11(4), 959-975.
-[doi:10.1016/j.joi.2017.08.007](https://doi.org/10.1016/j.joi.2017.08.007)
 
 ## See also
 

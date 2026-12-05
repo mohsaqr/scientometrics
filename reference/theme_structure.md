@@ -7,9 +7,9 @@ together stand apart, and groups the terms of the plane into clusters.
 It answers which groups of concepts make up a field. This is the
 conceptual structure map of
 [`bibliometrix::conceptualStructure()`](https://rdrr.io/pkg/bibliometrix/man/conceptualStructure.html)
-(Aria & Cuccurullo, 2017; Cuccurullo et al., 2016). The papers are
-placed on the same plane, and for each cluster the papers that do most
-to set its dimensions, and the most cited, are named.
+(Cuccurullo et al., 2016). The papers are placed on the same plane, and
+for each cluster the papers that do most to set its dimensions, and the
+most cited, are named.
 
 ## Usage
 
@@ -200,7 +200,7 @@ clusters than terms, and fewer than three terms or three papers left;
 table of the papers and terms kept is larger than the analysis takes on
 (see Size); `scientometrics_missing_package` for `stemming = TRUE`
 without SnowballC. A `method` or `field` that is not one of the names is
-refused by [`match.arg()`](https://rdrr.io/r/base/match.arg.html).
+refused with `scientometrics_bad_input`.
 
 ## Details
 
@@ -296,11 +296,6 @@ it is made, with the numbers: raise `min_degree`. Where the memory is
 there, `options(scientometrics.dense_cells = )` sets another limit.
 
 ## References
-
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. *Journal of Informetrics*,
-11(4), 959-975.
-[doi:10.1016/j.joi.2017.08.007](https://doi.org/10.1016/j.joi.2017.08.007)
 
 Benzecri, J.-P. (1979). Sur le calcul des taux d'inertie dans l'analyse
 d'un questionnaire, addendum et erratum a \[BIN. MULT.\]. *Les Cahiers

@@ -17,7 +17,7 @@ for review, not applied."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -29,6 +29,7 @@ for review, not applied."></head><body>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/reading-data.html">Reading and preparing bibliographic data</a></li>
+    <li><a class="dropdown-item" href="../articles/overview.html">An overview of a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/describing-literature.html">Describing a field</a></li>
     <li><a class="dropdown-item" href="../articles/field-development.html">The development of a field over time</a></li>
     <li><a class="dropdown-item" href="../articles/sources.html">The sources of a field</a></li>
@@ -175,7 +176,7 @@ sources, <code>origin</code> and <code>other_origin</code>.</p></li>
 <code>source_id</code>, for the rule <code>"abstract"</code> without <code>title</code>, <code>year</code>,
 <code>authors</code> and <code>abstract</code>, and when the data has neither <code>doi</code> nor
 <code>title</code> for the other rules. A <code>keep</code> that is not one of the two is
-refused by <code><a href="https://rdrr.io/r/base/match.arg.html" class="external-link">match.arg()</a></code>.</p>
+refused with <code>scientometrics_bad_input</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -232,7 +233,7 @@ the record that comes first in the data (the order of the arguments of
 of the removed records are not copied into the kept one. Kept and removed
 records together are the records given, each once.</p>
 <p><code>tolerance</code> looks for similar titles, as bibliometrix's
-<code>duplicatedMatching()</code> does (Aria &amp; Cuccurullo, 2017): the similarity of
+<code>duplicatedMatching()</code> does: the similarity of
 two titles is 1 minus their edit distance (Levenshtein, 1966) over the
 length of the longer one. It is off by default because a similar title is
 not the same paper (a paper and its erratum, two parts of a series). The
@@ -241,10 +242,7 @@ pairs found are put in <code>review</code> and removed only when given back in
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Aria, M., &amp; Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. <em>Journal of Informetrics</em>, 11(4),
-959-975. <a href="https://doi.org/10.1016/j.joi.2017.08.007" class="external-link">doi:10.1016/j.joi.2017.08.007</a></p>
-<p>Levenshtein, V. I. (1966). Binary codes capable of correcting deletions,
+    <p>Levenshtein, V. I. (1966). Binary codes capable of correcting deletions,
 insertions, and reversals. <em>Soviet Physics Doklady</em>, 10(8), 707-710.</p>
     </div>
     <div class="section level2">

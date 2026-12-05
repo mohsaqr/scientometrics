@@ -454,38 +454,9 @@ if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("cograph", q
   networks(papers, network = "authors", window = 3)
 }
 
-#> $`2018-2020`
-#> Network of authors (collaboration): 3 nodes, 3 links
-#>   papers      the papers the network is built from, 2018 to 2020
-#>   nodes       authors, read in the column AU
-#>   link        two authors are linked when they are on the same paper
-#>   counting    each paper adds 1 to a link
-#>   similarity  the weight of a link is the count as it is
-#>   kept        entries on at least 1 of the papers, the 50 with most papers; links with a weight of at least 0: 3 links
+#> Networks of 2 periods
+#>   2018-2020  Network of authors (collaboration): 3 nodes, 3 links
+#>   2021-2023  Network of authors (collaboration): 3 nodes, 3 links
 #> 
-#> The 3 nodes with most links:
-#>            node degree_all strength_all eigenvector betweenness
-#>  LOPEZ-PERNAS S          2            3       0.843         0.0
-#>          SAQR M          2            4       1.000         0.5
-#>         TEDRE M          2            3       0.843         0.0
-#> 
-#> Tables: get_results(x, "measures"), "nodes", "edges", "properties", "construction"
-#> 
-#> $`2021-2023`
-#> Network of authors (collaboration): 3 nodes, 3 links
-#>   papers      the papers the network is built from, 2021 to 2023
-#>   nodes       authors, read in the column AU
-#>   link        two authors are linked when they are on the same paper
-#>   counting    each paper adds 1 to a link
-#>   similarity  the weight of a link is the count as it is
-#>   kept        entries on at least 1 of the papers, the 50 with most papers; links with a weight of at least 0: 3 links
-#> 
-#> The 3 nodes with most links:
-#>    node degree_all strength_all eigenvector betweenness
-#>   KIM J          2            2           1           0
-#>   LEE A          2            2           1           0
-#>  PARK S          2            2           1           0
-#> 
-#> Tables: get_results(x, "measures"), "nodes", "edges", "properties", "construction"
-#> 
+#> One period: x[["2018-2020"]]
 ```

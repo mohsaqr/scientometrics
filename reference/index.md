@@ -1093,6 +1093,8 @@ Take the tables of a result, format them and print them.
   : Draw a set of figures one after the other
 - [`print(`*`<scientometrics_network>`*`)`](https://pak.dynasite.org/scientometrics/reference/print.scientometrics_network.md)
   : Print how a network was built and its leading nodes
+- [`print(`*`<scientometrics_networks>`*`)`](https://pak.dynasite.org/scientometrics/reference/print.scientometrics_networks.md)
+  : Print the networks of several periods
 - [`print(`*`<scientometrics_table_list>`*`)`](https://pak.dynasite.org/scientometrics/reference/print.scientometrics_table_list.md)
   [`print(`*`<scientometrics_table>`*`)`](https://pak.dynasite.org/scientometrics/reference/print.scientometrics_table_list.md)
   : Show the tables of a result

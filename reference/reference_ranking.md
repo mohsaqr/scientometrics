@@ -10,9 +10,8 @@ field builds on, the starting point of co-citation analysis (Garfield,
 
 The counts of works and of authors are those of
 [`bibliometrix::citations()`](https://rdrr.io/pkg/bibliometrix/man/citations.html)
-(appearances in the reference lists; Aria & Cuccurullo, 2017); the count
-of sources is this package's own (bibliometrix gives a source only
-beside a cited work).
+(appearances in the reference lists); the count of sources is this
+package's own (bibliometrix gives a source only beside a cited work).
 
 ## Usage
 
@@ -318,11 +317,6 @@ The reading of a reference list rests on its text; on unusual inputs:
 change without notice. Do not rely on it in published work yet.
 
 ## References
-
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. *Journal of Informetrics*,
-11(4), 959-975.
-[doi:10.1016/j.joi.2017.08.007](https://doi.org/10.1016/j.joi.2017.08.007)
 
 Garfield, E. (1955). Citation indexes for science: A new dimension in
 documentation through association of ideas. *Science*, 122(3159),

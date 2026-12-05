@@ -183,8 +183,7 @@ or `seed`; when the papers lack the column of the field; when the
 network has no link; and when `weighted = TRUE` meets a weight that is
 not positive and finite. Raises `scientometrics_missing_package` without
 igraph or bibnets. A `network` or `communities` outside the choices is
-refused by [`match.arg()`](https://rdrr.io/r/base/match.arg.html), with
-an unclassed error.
+refused with `scientometrics_bad_input`.
 
 ## Details
 
@@ -201,17 +200,16 @@ message.
 
 `weighted = FALSE` (default) reads every link as one link whatever its
 weight, as `networkStat()` reads the adjacency matrix of
-[`bibliometrix::biblioNetwork()`](https://rdrr.io/pkg/bibliometrix/man/biblioNetwork.html)
-(Aria & Cuccurullo, 2017). `weighted = TRUE` uses the weights: degree
-becomes strength in `strength`, eigenvector, PageRank (Brin & Page,
-1998), hub, authority (Kleinberg, 1999) and the communities use the
-weight as strength of the tie, and closeness, betweenness, the diameter
-and the path lengths use `1 / weight` as the length of a link, so a
-strong tie is a short one. bibliometrix, given an igraph graph with
-weights, uses them as lengths in closeness and betweenness (a strong tie
-is then a long one) and ignores them in the diameter and the hubs; that
-mix is not reproduced. The `strength` column always holds the sum of the
-weights.
+[`bibliometrix::biblioNetwork()`](https://rdrr.io/pkg/bibliometrix/man/biblioNetwork.html).
+`weighted = TRUE` uses the weights: degree becomes strength in
+`strength`, eigenvector, PageRank (Brin & Page, 1998), hub, authority
+(Kleinberg, 1999) and the communities use the weight as strength of the
+tie, and closeness, betweenness, the diameter and the path lengths use
+`1 / weight` as the length of a link, so a strong tie is a short one.
+bibliometrix, given an igraph graph with weights, uses them as lengths
+in closeness and betweenness (a strong tie is then a long one) and
+ignores them in the diameter and the hubs; that mix is not reproduced.
+The `strength` column always holds the sum of the weights.
 
 The centralisations are those of igraph's `centr_*()` functions, which
 read every link as one in both modes (Freeman, 1978). The degree
@@ -253,11 +251,6 @@ builds and measures the networks of the papers with cograph instead of
 igraph.
 
 ## References
-
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. *Journal of Informetrics*,
-11(4), 959-975.
-[doi:10.1016/j.joi.2017.08.007](https://doi.org/10.1016/j.joi.2017.08.007)
 
 Brin, S., & Page, L. (1998). The anatomy of a large-scale hypertextual
 Web search engine. *Computer Networks and ISDN Systems*, 30(1-7),

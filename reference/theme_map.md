@@ -8,9 +8,8 @@ which themes drive a field and which are on its margins: motor themes
 (central and dense), niche themes (dense, not central), basic themes
 (central, not dense) and emerging or declining themes (neither). This is
 the analysis of
-[`bibliometrix::thematicMap()`](https://rdrr.io/pkg/bibliometrix/man/thematicMap.html)
-(Aria & Cuccurullo, 2017), with every choice it makes inside as an
-argument here.
+[`bibliometrix::thematicMap()`](https://rdrr.io/pkg/bibliometrix/man/thematicMap.html),
+with every choice it makes inside as an argument here.
 
 ## Usage
 
@@ -248,9 +247,8 @@ gives its tables by name, each a data frame:
 `synonyms`, no paper with two terms, a network of fewer than two terms
 or without links, and no word with `min_freq` papers;
 `scientometrics_missing_package` without bibnets or igraph. A `cluster`
-that is not one of the names is refused by
-[`match.arg()`](https://rdrr.io/r/base/match.arg.html), and an unknown
-`counting` or `similarity` by bibnets.
+that is not one of the names is refused with `scientometrics_bad_input`,
+and an unknown `counting` or `similarity` by bibnets.
 
 ## Details
 
@@ -334,11 +332,6 @@ written (in capitals); two spellings of one keyword are two words unless
 or `synonyms` merges them first.
 
 ## References
-
-Aria, M., & Cuccurullo, C. (2017). bibliometrix: An R-tool for
-comprehensive science mapping analysis. *Journal of Informetrics*,
-11(4), 959-975.
-[doi:10.1016/j.joi.2017.08.007](https://doi.org/10.1016/j.joi.2017.08.007)
 
 Blondel, V. D., Guillaume, J.-L., Lambiotte, R., & Lefebvre, E. (2008).
 Fast unfolding of communities in large networks. *Journal of Statistical
