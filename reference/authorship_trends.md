@@ -56,11 +56,11 @@ authorship_trends(
 
 - span:
 
-  The years reported and tested: the first and the last, such as
+  The papers read, by their year: the first and the last, such as
   `c(2011, 2025)`, both included; `NA` leaves an end open. Default
-  `NULL`: every year with a paper. Every dated paper is still read: the
-  years before the span are the history of the authors, and the flows,
-  the cohorts and the first and last years of an author look past it.
+  `NULL`: every year with a paper. The papers of other years are taken
+  out first, as in every verb: what is new or first-time is new among
+  the papers of the span.
 
 - conf_level:
 

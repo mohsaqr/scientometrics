@@ -48,11 +48,11 @@ field_trends(
 
 - span:
 
-  The years reported and tested: the first and the last, such as
+  The papers read, by their year: the first and the last, such as
   `c(2011, 2025)`, both included; `NA` leaves an end open. Default
-  `NULL`: every year with a paper. The papers before the span are still
-  read as the history of the authors (first-time authors); the papers
-  after it are not read.
+  `NULL`: every year with a paper. The papers of other years are taken
+  out first, as in every verb: what is new or first-time is new among
+  the papers of the span.
 
 - conf_level:
 
@@ -287,9 +287,8 @@ are still entering the databases (Curiac et al., 2022): leave an
 incomplete year out with `span`. Gilbert's interval of the slope is
 meant for more than ten years; with fewer it is rough. An author is
 "first-time" by the data alone: the first year of the data has no value,
-and in the next years nearly every author is new, so start the `span`
-some years after the data does (the years before it are still read as
-the authors' history).
+and in the next years nearly every author is new, so read the first
+years of the data, or of the `span`, with care.
 
 ## References
 

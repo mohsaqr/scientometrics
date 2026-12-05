@@ -1,5 +1,24 @@
 # Changelog
 
+## scientometrics 0.4.0
+
+`span` means one thing in every verb: the papers of those years are the
+corpus, and nothing of another year is read.
+
+- [`field_trends()`](https://pak.dynasite.org/scientometrics/reference/field_trends.md),
+  [`vocabulary_trends()`](https://pak.dynasite.org/scientometrics/reference/vocabulary_trends.md)
+  and
+  [`authorship_trends()`](https://pak.dynasite.org/scientometrics/reference/authorship_trends.md)
+  read the papers of `span` alone. They read the earlier papers as
+  history before, so a first-time author or a new keyword is now first
+  or new among the papers of the span. Results with `span` change.
+- [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md),
+  [`reference_read()`](https://pak.dynasite.org/scientometrics/reference/reference_read.md)
+  and the `reference_` verbs given papers tell the cited works apart
+  among the references of the papers of `span`. They used the references
+  of every paper before, so a paper outside the span could split a work
+  inside it. A table of references read earlier keeps its own keys.
+
 ## scientometrics 0.3.2
 
 An overview of a corpus, and corrections after an audit of the arguments

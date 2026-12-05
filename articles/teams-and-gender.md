@@ -124,8 +124,8 @@ the history of the authors.
 `trends`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``ct``, analysis ``=`` ``"trends"``, span ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``2009``, ``2026``)``)`\
 `trends`
 
-**Author status, 2009 to 2026: 12 indicators over 18 years; 4 rising, 3
-falling, 5 with no trend shown**
+**Author status, 2009 to 2026: 12 indicators over 18 years; 4 rising, 2
+falling, 6 with no trend shown**
 
 Mann-Kendall test of each yearly series, p not adjusted for the number
 of tests; a trend is called when p is below 0.05.
@@ -136,11 +136,11 @@ its year.
 | section | indicator | 2009 | 2026 | change a year (95% interval) | p | trend |
 |:---|:---|:---|:---|:---|:---|:---|
 | Size | Authors | 26 | 240 | +13.2 (8.33 to 17.8) | \< 0.001 | rising |
-| Size | First-time authors, percent of the year's authors | 26 of 26 (100.0%) | 168 of 240 (70.0%) | -1.59 (-2.34 to -0.53) | 0.003 | falling |
+| Size | First-time authors, percent of the year's authors | 48 of 51 (94.1%), in 2010 | 168 of 240 (70.0%) | -1.26 (-2.14 to -0.276) | 0.013 | falling |
 | Productivity | Papers per author | 0.31 | 0.30 | -0.00334 (-0.00635 to 0.000295) | 0.063 | no trend shown |
-| Concentration | Authors with one paper in 5 years, percent | 90 of 108 (83.3%), in 2011 | 714 of 860 (83.0%) | -0.427 (-0.697 to -0.0761) | 0.015 | falling |
-| Concentration | Lotka exponent of the papers per author in 5 years | 3.07, in 2011 | 3.01 | -0.0241 (-0.0376 to -0.00846) | 0.002 | falling |
-| Flows | Continuants (papers before and later), percent of the year's authors | 2 of 51 (3.9%), in 2010 | 35 of 215 (16.3%), in 2023 | +0.634 (-0.345 to 1.52) | 0.157 | no trend shown |
+| Concentration | Authors with one paper in 5 years, percent | 155 of 184 (84.2%), in 2013 | 714 of 860 (83.0%) | -0.33 (-0.647 to 0.0718) | 0.101 | no trend shown |
+| Concentration | Lotka exponent of the papers per author in 5 years | 3.06, in 2013 | 3.01 | -0.0198 (-0.0366 to -0.000559) | 0.036 | falling |
+| Flows | Continuants (papers before and later), percent of the year's authors | 4 of 30 (13.3%), in 2012 | 35 of 215 (16.3%), in 2023 | +0.802 (-0.0771 to 1.77) | 0.086 | no trend shown |
 | Teams | Authors per paper | 3.75 | 3.49 | +0.0249 (-0.0179 to 0.0732) | 0.201 | no trend shown |
 | Teams | Multi-authored papers, percent | 6 of 8 (75.0%) | 59 of 71 (83.1%) | +0.565 (-0.21 to 1.31) | 0.129 | no trend shown |
 | Teams | Collaborative coefficient | 0.55 | 0.58 | +0.00526 (-0.00116 to 0.0119) | 0.131 | no trend shown |

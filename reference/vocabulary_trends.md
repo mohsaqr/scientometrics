@@ -59,11 +59,11 @@ vocabulary_trends(
 
 - span:
 
-  The years reported and tested: the first and the last, such as
+  The papers read, by their year: the first and the last, such as
   `c(2011, 2025)`, both included; `NA` leaves an end open. Default
-  `NULL`: every year with a paper. The papers before the span are still
-  read as the history of the keywords (new keywords, new pairs,
-  survival); the papers after it are not read.
+  `NULL`: every year with a paper. The papers of other years are taken
+  out first, as in every verb: what is new or first-time is new among
+  the papers of the span.
 
 - conf_level:
 
@@ -191,8 +191,8 @@ or the spaces around it. Spellings are not merged: do that first
 ([`keyword_clean()`](https://pak.dynasite.org/scientometrics/reference/keyword_clean.md)),
 since a variant spelling counts as a new keyword, a single-use keyword
 and a lost one (Isenberg et al., 2017, lose 7% of their vocabulary to
-merging). The history of a keyword is read in all the papers up to the
-last year of the span, the years before the span too.
+merging). The history of a keyword is read in the papers of the span
+alone.
 
 **Size.** The distinct keywords of the year (Zhang et al., 2008), the
 keywords of a paper and the share of papers that have any (Fire &

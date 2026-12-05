@@ -212,8 +212,8 @@ sheet <- tempfile(fileext = ".csv")
 cleaned <- institution_clean(papers, decisions = sheet)
 #> institutions: 3 institutions in 4 of 4 papers (100.0%)
 #> institutions: 1 names made one across a leading "The"
-#> clean_institutions: 1 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//Rtmp2ICemr/file59da4d968d37.csv (1 edit, 1 spelling)
-#> clean_institutions: answer yes or no in `merge`, then data_replace(data, "institutions", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//Rtmp2ICemr/file59da4d968d37.csv")
+#> clean_institutions: 1 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpRwYmmw/file37d0357b9d10.csv (1 edit, 1 spelling)
+#> clean_institutions: answer yes or no in `merge`, then data_replace(data, "institutions", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpRwYmmw/file37d0357b9d10.csv")
 utils::read.csv(sheet)
 #>                from                 to           kind similarity papers
 #> 1 UNIVERSTY OF OULU UNIVERSITY OF OULU spelling, edit      0.944      1

@@ -191,11 +191,11 @@ van Leeuwen, 2012).
 
 \
 `field_trend`` ``<-`` `[`field`](https://pak.dynasite.org/scientometrics/reference/field.md)`(``ct``, analysis ``=`` ``"trends"``, span ``=`` ``years``)`\
-`#> field_status: 17,873 references in 745 papers; 10,088 distinct cited works (identity "work"); 396 references without a year; 0 that name no work (no letter but a year or a page); 69 keys held references with different DOIs (as parsed) and were split by DOI`\
+`#> field_status: 17,776 references in 735 papers; 10,030 distinct cited works (identity "work"); 394 references without a year; 0 that name no work (no letter but a year or a page); 66 keys held references with different DOIs (as parsed) and were split by DOI`\
 `field_trend`
 
-**Field status, 2010 to 2026: 21 indicators over 17 years; 12 rising, 4
-falling, 5 with no trend shown**
+**Field status, 2010 to 2026: 21 indicators over 17 years; 12 rising, 3
+falling, 6 with no trend shown**
 
 Mann-Kendall test of each yearly series, p not adjusted for the number
 of tests; a trend is called when p is below 0.05.
@@ -210,7 +210,7 @@ its year.
 | Collaboration | Authors per paper (collaborative index) | 3.24 | 3.49 | +0.0386 (-0.0135 to 0.0841) | 0.076 | no trend shown |
 | Collaboration | Collaborative coefficient | 0.55 | 0.58 | +0.00572 (-0.0021 to 0.0129) | 0.177 | no trend shown |
 | Collaboration | Papers with authors in several countries, percent | 0 of 17 (0.0%) | 14 of 70 (20.0%) | +1.14 (0.616 to 1.47) | \< 0.001 | rising |
-| Community | First-time authors, percent of the year's authors | 48 of 51 (94.1%) | 168 of 240 (70.0%) | -1.26 (-2.14 to -0.276) | 0.013 | falling |
+| Community | First-time authors, percent of the year's authors | 32 of 43 (74.4%), in 2011 | 168 of 240 (70.0%) | -1.08 (-2.03 to -0.218) | 0.026 | falling |
 | References | References per paper | 7.25 | 35.13 | +1.74 (1.28 to 2.15) | \< 0.001 | rising |
 | References | References of the last 5 years, percent (Price's index) | 67.5% | 39.3% | -1.2 (-1.63 to -0.546) | \< 0.001 | falling |
 | References | Age of the references, mean, years | 7.15 | 9.68 | +0.167 (0.127 to 0.23) | \< 0.001 | rising |
@@ -222,8 +222,8 @@ its year.
 | Themes | Keyword diversity: effective number (Hill 1, exp of Shannon's entropy) | 72.24 | 252.98 | +12.3 (9.31 to 15.1) | \< 0.001 | rising |
 | Themes | Keyword diversity: effective number (Hill 2, inverse of Simpson's index) | 35.61 | 68.37 | +2.07 (1.57 to 2.53) | \< 0.001 | rising |
 | Themes | Keyword evenness (Pielou's J) | 0.94 | 0.92 | -0.00189 (-0.00316 to -0.000615) | 0.022 | falling |
-| Themes | Keywords shared with the year before (stability index) | 0.0862 | 0.13 | +0.00381 (0.002 to 0.00657) | 0.002 | rising |
-| Themes | New keywords, percent of the year's keywords | 85 of 95 (89.5%) | 328 of 408 (80.4%) | -0.809 (-1.22 to -0.143) | 0.013 | falling |
+| Themes | Keywords shared with the year before (stability index) | 0.10, in 2011 | 0.13 | +0.00365 (0.00192 to 0.00702) | 0.009 | rising |
+| Themes | New keywords, percent of the year's keywords | 44 of 58 (75.9%), in 2011 | 328 of 408 (80.4%) | -0.627 (-1.19 to 0.026) | 0.052 | no trend shown |
 | Openness | Open-access papers, percent | 0 of 17 (0.0%) | 64 of 71 (90.1%) | +5.14 (3.69 to 6.82) | \< 0.001 | rising |
 | Openness | Papers acknowledging funding, percent | 8 of 17 (47.1%) | 23 of 71 (32.4%) | -0.159 (-1.16 to 1.13) | 0.839 | no trend shown |
 
@@ -244,8 +244,8 @@ the odds ratio a year:
 |:---|:---|---:|---:|---:|---:|---:|---:|
 | degree_of_collaboration | Multi-authored papers, percent (degree of collaboration) | 1.04 | 0.99 | 1.09 | 1.00 | 2.96 | 0.0853 |
 | international_collaboration | Papers with authors in several countries, percent | 1.15 | 1.08 | 1.24 | 0.827 | 16.73 | 4.32e-05 |
-| first_time_authors | First-time authors, percent of the year's authors | 0.943 | 0.908 | 0.981 | 2.40 | 25.09 | 5.47e-07 |
-| new_keywords | New keywords, percent of the year's keywords | 0.965 | 0.937 | 0.995 | 2.27 | 14.35 | 1.52e-04 |
+| first_time_authors | First-time authors, percent of the year's authors | 0.947 | 0.912 | 0.982 | 1.92 | 19.48 | 1.02e-05 |
+| new_keywords | New keywords, percent of the year's keywords | 0.971 | 0.941 | 1.00 | 2.21 | 8.76 | 0.00308 |
 | open_access | Open-access papers, percent | 1.31 | 1.17 | 1.46 | 4.79 | 146.09 | 1.24e-33 |
 | funding_acknowledged | Papers acknowledging funding, percent | 0.997 | 0.96 | 1.03 | 0.946 | 0.0363 | 0.849 |
 
@@ -321,8 +321,8 @@ concentrated their output is in the five years up to each year (Lotka,
 `community`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``ct``, analysis ``=`` ``"trends"``, span ``=`` ``years``)`\
 `community`
 
-**Author status, 2010 to 2026: 12 indicators over 17 years; 4 rising, 4
-falling, 4 with no trend shown**
+**Author status, 2010 to 2026: 12 indicators over 17 years; 5 rising, 2
+falling, 5 with no trend shown**
 
 Mann-Kendall test of each yearly series, p not adjusted for the number
 of tests; a trend is called when p is below 0.05.
@@ -333,11 +333,11 @@ its year.
 | section | indicator | 2010 | 2026 | change a year (95% interval) | p | trend |
 |:---|:---|:---|:---|:---|:---|:---|
 | Size | Authors | 51 | 240 | +13.9 (8 to 19) | \< 0.001 | rising |
-| Size | First-time authors, percent of the year's authors | 48 of 51 (94.1%) | 168 of 240 (70.0%) | -1.26 (-2.14 to -0.276) | 0.013 | falling |
+| Size | First-time authors, percent of the year's authors | 32 of 43 (74.4%), in 2011 | 168 of 240 (70.0%) | -1.08 (-2.03 to -0.218) | 0.026 | falling |
 | Productivity | Papers per author | 0.33 | 0.30 | -0.00414 (-0.00817 to -0.000674) | 0.032 | falling |
-| Concentration | Authors with one paper in 5 years, percent | 90 of 108 (83.3%), in 2011 | 714 of 860 (83.0%) | -0.427 (-0.697 to -0.0761) | 0.015 | falling |
-| Concentration | Lotka exponent of the papers per author in 5 years | 3.07, in 2011 | 3.01 | -0.0241 (-0.0376 to -0.00846) | 0.002 | falling |
-| Flows | Continuants (papers before and later), percent of the year's authors | 2 of 51 (3.9%) | 35 of 215 (16.3%), in 2023 | +0.634 (-0.345 to 1.52) | 0.157 | no trend shown |
+| Concentration | Authors with one paper in 5 years, percent | 182 of 219 (83.1%), in 2014 | 714 of 860 (83.0%) | -0.259 (-0.637 to 0.17) | 0.306 | no trend shown |
+| Concentration | Lotka exponent of the papers per author in 5 years | 2.96, in 2014 | 3.01 | -0.0192 (-0.0376 to 0.0041) | 0.100 | no trend shown |
+| Flows | Continuants (papers before and later), percent of the year's authors | 4 of 69 (5.8%), in 2013 | 35 of 215 (16.3%), in 2023 | +1.26 (0.261 to 1.88) | 0.017 | rising |
 | Teams | Authors per paper | 3.24 | 3.49 | +0.0386 (-0.0135 to 0.0841) | 0.076 | no trend shown |
 | Teams | Multi-authored papers, percent | 13 of 17 (76.5%) | 59 of 71 (83.1%) | +0.429 (-0.35 to 1.47) | 0.248 | no trend shown |
 | Teams | Collaborative coefficient | 0.55 | 0.58 | +0.00572 (-0.0021 to 0.0129) | 0.177 | no trend shown |
@@ -424,7 +424,7 @@ of the keywords used on one paper (Watts & Strogatz, 1998).
 `vocab`
 
 **Keyword status, 2010 to 2026: 25 indicators over 17 years; 12 rising,
-11 falling, 2 with no trend shown**
+10 falling, 3 with no trend shown**
 
 Mann-Kendall test of each yearly series, p not adjusted for the number
 of tests; a trend is called when p is below 0.05.
@@ -441,24 +441,24 @@ its year.
 | Size | Distinct keywords expected in 11 papers (rarefied) | 64.33 | 79.47 | +0.829 (0.245 to 1.43) | 0.002 | rising |
 | Distribution | Keywords used in one paper only, percent of the year's keywords | 84 of 95 (88.4%) | 343 of 408 (84.1%) | -0.544 (-0.843 to -0.206) | 0.003 | falling |
 | Distribution | Zipf exponent of the keyword frequencies | 0.30 | 0.42 | +0.00845 (0.00164 to 0.0143) | 0.017 | rising |
-| Distribution | Turnover of the 10 most used keywords, percent | 70.0% | 50.0% | -2.07 (-3.33 to 0) | 0.013 | falling |
+| Distribution | Turnover of the 10 most used keywords, percent | 70.0%, in 2011 | 50.0% | -2 (-3.64 to 0) | 0.030 | falling |
 | Concentration | Gini coefficient of the keyword frequencies | 0.21 | 0.31 | +0.00901 (0.00211 to 0.014) | 0.010 | rising |
 | Concentration | Repeat rate (Simpson, Herfindahl) | 0.0281 | 0.0146 | -0.000904 (-0.00118 to -0.000639) | \< 0.001 | falling |
 | Concentration | Consensus (1 - entropy over its largest value) | 0.0602 | 0.0795 | +0.00189 (0.000615 to 0.00316) | 0.022 | rising |
 | Concentration | Effective number of keywords (Hill 1, exp of Shannon's entropy) | 72.24 | 252.98 | +12.3 (9.31 to 15.1) | \< 0.001 | rising |
 | Concentration | Effective number of keywords (Hill 2, inverse of the repeat rate) | 35.61 | 68.37 | +2.07 (1.57 to 2.53) | \< 0.001 | rising |
-| Continuity | Keywords new to the field, percent of the year's keywords | 85 of 95 (89.5%) | 202 of 408 (49.5%) | -2.31 (-3.04 to -1.8) | \< 0.001 | falling |
-| Continuity | Keywords not used the year before, percent of the year's keywords | 85 of 95 (89.5%) | 328 of 408 (80.4%) | -0.809 (-1.22 to -0.143) | 0.013 | falling |
-| Continuity | Keywords shared with the year before (stability index) | 0.0862 | 0.13 | +0.00381 (0.002 to 0.00657) | 0.002 | rising |
-| Continuity | Rapid discovery (1 - cosine of the keywords present, year on year) | 0.82 | 0.76 | -0.00547 (-0.0089 to -0.00279) | 0.005 | falling |
-| Continuity | Stability of the core (cosine of the keyword frequencies, year on year) | 0.72 | 0.88 | +0.0138 (0.00858 to 0.0182) | \< 0.001 | rising |
-| Continuity | Divergence from the year before (Jensen-Shannon, 0 to 1) | 0.69 | 0.58 | -0.0088 (-0.0149 to -0.00537) | \< 0.001 | falling |
+| Continuity | Keywords new to the field, percent of the year's keywords | 44 of 58 (75.9%), in 2011 | 203 of 408 (49.8%) | -2.4 (-2.94 to -1.75) | \< 0.001 | falling |
+| Continuity | Keywords not used the year before, percent of the year's keywords | 44 of 58 (75.9%), in 2011 | 328 of 408 (80.4%) | -0.627 (-1.19 to 0.026) | 0.052 | no trend shown |
+| Continuity | Keywords shared with the year before (stability index) | 0.10, in 2011 | 0.13 | +0.00365 (0.00192 to 0.00702) | 0.009 | rising |
+| Continuity | Rapid discovery (1 - cosine of the keywords present, year on year) | 0.81, in 2011 | 0.76 | -0.00575 (-0.0103 to -0.0023) | 0.009 | falling |
+| Continuity | Stability of the core (cosine of the keyword frequencies, year on year) | 0.74, in 2011 | 0.88 | +0.0127 (0.00684 to 0.0182) | 0.002 | rising |
+| Continuity | Divergence from the year before (Jensen-Shannon, 0 to 1) | 0.67, in 2011 | 0.58 | -0.0088 (-0.0152 to -0.00499) | 0.003 | falling |
 | Network | Pairs of keywords used together (links) | 409 | 2,347 | +134 (94.9 to 156) | \< 0.001 | rising |
 | Network | Links per keyword (average degree) | 8.61 | 11.50 | +0.196 (0.115 to 0.286) | \< 0.001 | rising |
 | Network | Density of the keyword network | 0.0916 | 0.0283 | -0.00456 (-0.00677 to -0.0026) | \< 0.001 | falling |
 | Network | Clustering coefficient of the keyword network | 0.38 | 0.19 | -0.015 (-0.0236 to -0.00842) | \< 0.001 | falling |
 | Network | Keywords in the largest component, percent | 100.0% | 100.0% | 0 (0 to 0) | 0.185 | no trend shown |
-| Network | Pairs new to the field, percent of the year's pairs | 399 of 409 (97.6%) | 1,981 of 2,347 (84.4%) | -0.918 (-1.17 to -0.657) | \< 0.001 | falling |
+| Network | Pairs new to the field, percent of the year's pairs | 213 of 227 (93.8%), in 2011 | 1,981 of 2,347 (84.4%) | -0.923 (-1.21 to -0.657) | \< 0.001 | falling |
 
 \
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``vocab``)`
@@ -627,17 +627,17 @@ most used keywords are drawn in the figure of the keywords above.
 | debugging | 27 | 2017 | 2019.5 | 2022 | 2024 | 2021.81 | 0 | 4.23 | 0.351 | 0 | 0.546 | 0.546 | 0.00407 | rising | 1.02e-04 | yes | 1.12 | 1.03 | 1.23 | 0.657 |  |  |  | 0.31 | no |
 | algorithmic thinking | 44 | 2013 | 2019 | 2021 | 2025 | 2021.23 | 0 | 14.08 | 0.311 | 0 | 0.872 | 0.331 | 0.0744 | no trend shown | 0.002 |  | 1.07 | 0.976 | 1.18 | 2.93 | 2026 | 2026 | 3.00 | 8.95 | yes |
 | high school students | 35 | 2012 | 2019 | 2021 | 2023 | 2021.06 | 0 | 5.63 | 0.281 | 0 | 0.656 | 0.284 | 0.132 | no trend shown | 0.132 |  | 1.06 | 0.964 | 1.17 | 0.55 |  |  |  | -4.63 | no |
-| abstraction | 46 | 2009 | 2017.5 | 2020 | 2022.5 | 2019.7 | 5.88 | 8.45 | 0.0862 | -0.533 | 0.58 | 0.0818 | 0.679 | no trend shown | 0.679 |  | 0.986 | 0.91 | 1.07 | 0.603 |  |  |  | 5.97 | yes |
+| abstraction | 46 | 2010 | 2018 | 2020 | 2022.75 | 2019.93 | 5.88 | 8.45 | 0.0862 | -0.533 | 0.58 | 0.0818 | 0.679 | no trend shown | 0.679 |  | 0.986 | 0.91 | 1.07 | 0.603 |  |  |  | 5.97 | yes |
 | K-12 education | 42 | 2012 | 2018 | 2020 | 2023.75 | 2020.26 | 0 | 7.04 | 0.0549 | -0.34 | 0.469 | 0.0896 | 0.649 | no trend shown | 0.649 |  | 1.01 | 0.936 | 1.08 | 0.356 |  |  |  | 0.285 | no |
-| student motivation | 34 | 2009 | 2015.5 | 2021 | 2024 | 2019.83 | 0 | 2.82 | 0.0217 | -0.417 | 0.303 | 0.0448 | 0.836 | no trend shown | 0.703 |  | 0.999 | 0.887 | 1.13 | -0.504 |  |  |  | 2.95 | yes |
+| student motivation | 34 | 2011 | 2016.25 | 2021 | 2024 | 2020.15 | 0 | 2.82 | 0.0217 | -0.417 | 0.303 | 0.0448 | 0.836 | no trend shown | 0.703 |  | 0.999 | 0.887 | 1.13 | -0.504 |  |  |  | 2.95 | yes |
 | assessment of computational thinking | 38 | 2010 | 2017.25 | 2021 | 2023 | 2020.08 | 5.88 | 1.41 | 0 | -0.464 | 0.476 | 0 | 1 | no trend shown | 1 |  | 0.995 | 0.898 | 1.10 | -0.904 |  |  |  | -5.52 | no |
 | problem solving | 39 | 2010 | 2018 | 2022 | 2023 | 2020.31 | 5.88 | 4.23 | -0.039 | -0.303 | 0.369 | -0.0524 | 0.804 | no trend shown | 0.594 |  | 1.01 | 0.931 | 1.09 | -0.276 |  |  |  | -2.23 | no |
 | Scratch | 48 | 2010 | 2018 | 2020 | 2022 | 2019.56 | 11.76 | 4.23 | -0.146 | -0.732 | 0.613 | -0.112 | 0.563 | no trend shown | 0.563 |  | 0.964 | 0.885 | 1.05 | -0.424 | 2019 | 2020 | 2.99 | -2.81 | no |
 | game-based learning | 33 | 2010 | 2016 | 2020 | 2022 | 2019.24 | 11.76 | 1.41 | -0.191 | -0.732 | 0.189 | -0.174 | 0.361 | no trend shown | 0.361 |  | 0.948 | 0.857 | 1.05 | -0.857 |  |  |  | 0.583 | no |
-| computing education | 36 | 2009 | 2013.25 | 2020 | 2021.75 | 2018.42 | 0 | 1.41 | -0.201 | -1.16 | 0.273 | -0.164 | 0.385 | no trend shown | 0.385 |  | 0.932 | 0.835 | 1.04 | -0.785 | 2011 | 2013 | 3.47 | 0.459 | no |
-| computational thinking | 720 | 2007 | 2017 | 2020 | 2023 | 2019.91 | 100 | 91.55 | -0.398 | -0.626 | -0.0168 | -0.491 | 0.00885 | falling | 0.00885 | yes | 0.876 | 0.779 | 0.985 | -1.85 |  |  |  | -8.58 | no |
+| computing education | 36 | 2011 | 2014.75 | 2020 | 2022 | 2018.94 | 0 | 1.41 | -0.201 | -1.16 | 0.273 | -0.164 | 0.385 | no trend shown | 0.385 |  | 0.932 | 0.835 | 1.04 | -0.785 | 2011 | 2013 | 3.47 | 0.459 | no |
+| computational thinking | 720 | 2010 | 2018 | 2021 | 2023 | 2020.09 | 100 | 91.55 | -0.398 | -0.626 | -0.0168 | -0.491 | 0.00885 | falling | 0.00885 | yes | 0.876 | 0.779 | 0.985 | -1.85 |  |  |  | -8.58 | no |
 | junior high school students | 47 | 2010 | 2015.5 | 2020 | 2022 | 2018.91 | 11.76 | 5.63 | -0.52 | -0.974 | -0.0754 | -0.412 | 0.0217 | falling | 0.0235 | yes | 0.929 | 0.858 | 1.01 | -0.348 |  |  |  | 0.547 | no |
-| computer science education | 109 | 2009 | 2016 | 2019 | 2023 | 2019 | 11.76 | 5.63 | -0.54 | -1.41 | 0.189 | -0.265 | 0.151 | no trend shown | 0.149 |  | 0.943 | 0.888 | 1.00 | -1.36 |  |  |  | -4.95 | no |
+| computer science education | 109 | 2010 | 2016 | 2019 | 2023 | 2019.28 | 11.76 | 5.63 | -0.54 | -1.41 | 0.189 | -0.265 | 0.151 | no trend shown | 0.149 |  | 0.943 | 0.888 | 1.00 | -1.36 |  |  |  | -4.95 | no |
 | curriculum development | 29 | 2010 | 2015 | 2018 | 2020 | 2017.59 | 11.76 | 1.41 | -0.552 | -1.05 | 0 | -0.336 | 0.0724 | no trend shown | 0.0724 |  | 0.868 | 0.784 | 0.96 | -0.751 | 2010 | 2015 | 3.31 | -2.80 | no |
 
 Five keywords are emergent: decomposition (score 4.99), block-based
@@ -663,16 +663,16 @@ to its last year of use, by the product-limit method (Peset et al.,
 
 | years | keywords_at_risk |  left | percent_in_use | conf_low | conf_high |
 |------:|-----------------:|------:|---------------:|---------:|----------:|
-|     1 |            2,276 | 1,465 |          35.63 |    33.72 |     37.66 |
-|     2 |              609 |    46 |          32.94 |    31.03 |     34.97 |
-|     3 |              556 |    48 |          30.10 |    28.20 |     32.12 |
-|     4 |              500 |    45 |          27.39 |    25.52 |     29.39 |
-|     5 |              441 |    37 |          25.09 |    23.25 |     27.07 |
-|     6 |              396 |    38 |          22.68 |    20.89 |     24.63 |
-|     7 |              348 |    34 |          20.47 |    18.72 |     22.38 |
-|     8 |              298 |    36 |          17.99 |    16.30 |     19.86 |
-|     9 |              244 |    28 |          15.93 |    14.29 |     17.76 |
-|    10 |              200 |    19 |          14.42 |    12.82 |     16.22 |
+|     1 |            2,182 | 1,419 |          34.97 |    33.02 |     37.03 |
+|     2 |              560 |    46 |          32.10 |    30.16 |     34.16 |
+|     3 |              507 |    48 |          29.06 |    27.14 |     31.11 |
+|     4 |              451 |    45 |          26.16 |    24.27 |     28.19 |
+|     5 |              392 |    34 |          23.89 |    22.03 |     25.90 |
+|     6 |              350 |    38 |          21.30 |    19.49 |     23.27 |
+|     7 |              302 |    34 |          18.90 |    17.14 |     20.83 |
+|     8 |              252 |    36 |          16.20 |    14.51 |     18.08 |
+|     9 |              198 |    26 |          14.07 |    12.45 |     15.90 |
+|    10 |              155 |    16 |          12.62 |    11.04 |     14.42 |
 
 Of the keywords that enter the field, 35.63% are still in use a year
 after their first (95% interval 33.72% to 37.66%), 25.09% after five
@@ -687,11 +687,11 @@ the p-values. Starting the span in 2013 leaves out the years 2010 to
 
 \
 `later`` ``<-`` `[`field`](https://pak.dynasite.org/scientometrics/reference/field.md)`(``ct``, analysis ``=`` ``"trends"``, span ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``2013``, ``2026``)``)`\
-`#> field_status: 17,873 references in 745 papers; 10,088 distinct cited works (identity "work"); 396 references without a year; 0 that name no work (no letter but a year or a page); 69 keys held references with different DOIs (as parsed) and were split by DOI`\
+`#> field_status: 17,468 references in 698 papers; 9,901 distinct cited works (identity "work"); 389 references without a year; 0 that name no work (no letter but a year or a page); 62 keys held references with different DOIs (as parsed) and were split by DOI`\
 `later`
 
-**Field status, 2013 to 2026: 21 indicators over 14 years; 12 rising, 1
-falling, 8 with no trend shown**
+**Field status, 2013 to 2026: 21 indicators over 14 years; 12 rising, 2
+falling, 7 with no trend shown**
 
 Mann-Kendall test of each yearly series, p not adjusted for the number
 of tests; a trend is called when p is below 0.05.
@@ -706,7 +706,7 @@ its year.
 | Collaboration | Authors per paper (collaborative index) | 3.04 | 3.49 | +0.0518 (0.00152 to 0.107) | 0.047 | rising |
 | Collaboration | Collaborative coefficient | 0.58 | 0.58 | +0.00631 (-0.00159 to 0.013) | 0.127 | no trend shown |
 | Collaboration | Papers with authors in several countries, percent | 0 of 26 (0.0%) | 14 of 70 (20.0%) | +1.26 (0.68 to 1.68) | 0.001 | rising |
-| Community | First-time authors, percent of the year's authors | 54 of 69 (78.3%) | 168 of 240 (70.0%) | -1.08 (-2.74 to 0.0471) | 0.062 | no trend shown |
+| Community | First-time authors, percent of the year's authors | 62 of 74 (83.8%), in 2014 | 169 of 240 (70.4%) | -1.7 (-3.13 to -0.821) | 0.003 | falling |
 | References | References per paper | 9.72 | 35.13 | +1.82 (1.23 to 2.53) | \< 0.001 | rising |
 | References | References of the last 5 years, percent (Price's index) | 56.1% | 39.3% | -0.605 (-1.19 to -0.302) | \< 0.001 | falling |
 | References | Age of the references, mean, years | 7.42 | 9.68 | +0.139 (0.0626 to 0.209) | 0.003 | rising |
@@ -718,8 +718,8 @@ its year.
 | Themes | Keyword diversity: effective number (Hill 1, exp of Shannon's entropy) | 84.18 | 252.98 | +11.2 (8.61 to 16) | \< 0.001 | rising |
 | Themes | Keyword diversity: effective number (Hill 2, inverse of Simpson's index) | 35.49 | 68.37 | +2.05 (1.39 to 2.55) | \< 0.001 | rising |
 | Themes | Keyword evenness (Pielou's J) | 0.92 | 0.92 | -0.000813 (-0.00252 to 0.000951) | 0.388 | no trend shown |
-| Themes | Keywords shared with the year before (stability index) | 0.095 | 0.13 | +0.00281 (-0.0000238 to 0.00674) | 0.062 | no trend shown |
-| Themes | New keywords, percent of the year's keywords | 107 of 124 (86.3%) | 328 of 408 (80.4%) | -0.65 (-1.14 to 0.026) | 0.062 | no trend shown |
+| Themes | Keywords shared with the year before (stability index) | 0.13, in 2014 | 0.13 | +0.00271 (-0.000567 to 0.00674) | 0.204 | no trend shown |
+| Themes | New keywords, percent of the year's keywords | 105 of 135 (77.8%), in 2014 | 328 of 408 (80.4%) | -0.506 (-1.06 to 0.224) | 0.204 | no trend shown |
 | Openness | Open-access papers, percent | 0 of 26 (0.0%) | 64 of 71 (90.1%) | +5.69 (3.72 to 8) | \< 0.001 | rising |
 | Openness | Papers acknowledging funding, percent | 9 of 26 (34.6%) | 23 of 71 (32.4%) | +0.303 (-0.835 to 1.14) | 0.830 | no trend shown |
 
@@ -743,11 +743,11 @@ rate:
 
 \
 `adjusted`` ``<-`` `[`field`](https://pak.dynasite.org/scientometrics/reference/field.md)`(``ct``, analysis ``=`` ``"trends"``, span ``=`` ``years``, adjust ``=`` ``"BH"``)`\
-`#> field_status: 17,873 references in 745 papers; 10,088 distinct cited works (identity "work"); 396 references without a year; 0 that name no work (no letter but a year or a page); 69 keys held references with different DOIs (as parsed) and were split by DOI`\
+`#> field_status: 17,776 references in 735 papers; 10,030 distinct cited works (identity "work"); 394 references without a year; 0 that name no work (no letter but a year or a page); 66 keys held references with different DOIs (as parsed) and were split by DOI`\
 `adjusted`
 
-**Field status, 2010 to 2026: 21 indicators over 17 years; 12 rising, 4
-falling, 5 with no trend shown**
+**Field status, 2010 to 2026: 21 indicators over 17 years; 12 rising, 3
+falling, 6 with no trend shown**
 
 Mann-Kendall test of each yearly series, p adjusted together (BH); a
 trend is called when p is below 0.05.
@@ -762,20 +762,20 @@ its year.
 | Collaboration | Authors per paper (collaborative index) | 3.24 | 3.49 | +0.0386 (-0.0135 to 0.0841) | 0.094 | no trend shown |
 | Collaboration | Collaborative coefficient | 0.55 | 0.58 | +0.00572 (-0.0021 to 0.0129) | 0.206 | no trend shown |
 | Collaboration | Papers with authors in several countries, percent | 0 of 17 (0.0%) | 14 of 70 (20.0%) | +1.14 (0.616 to 1.47) | 0.001 | rising |
-| Community | First-time authors, percent of the year's authors | 48 of 51 (94.1%) | 168 of 240 (70.0%) | -1.26 (-2.14 to -0.276) | 0.020 | falling |
+| Community | First-time authors, percent of the year's authors | 32 of 43 (74.4%), in 2011 | 168 of 240 (70.0%) | -1.08 (-2.03 to -0.218) | 0.038 | falling |
 | References | References per paper | 7.25 | 35.13 | +1.74 (1.28 to 2.15) | \< 0.001 | rising |
 | References | References of the last 5 years, percent (Price's index) | 67.5% | 39.3% | -1.2 (-1.63 to -0.546) | \< 0.001 | falling |
 | References | Age of the references, mean, years | 7.15 | 9.68 | +0.167 (0.127 to 0.23) | \< 0.001 | rising |
 | References | Age of the references, median, years | 4.00 | 7.00 | +0.1 (0 to 0.167) | 0.002 | rising |
 | Themes | Distinct keywords (size of the vocabulary) | 95 | 408 | +21.8 (15 to 26) | \< 0.001 | rising |
-| Themes | Keywords per paper | 7.18 | 8.65 | +0.0844 (0.0118 to 0.126) | 0.036 | rising |
+| Themes | Keywords per paper | 7.18 | 8.65 | +0.0844 (0.0118 to 0.126) | 0.038 | rising |
 | Themes | Distinct keywords per paper | 5.59 | 5.75 | -0.018 (-0.0617 to 0.0385) | 0.592 | no trend shown |
-| Themes | Distinct keywords expected in 11 papers (rarefied) | 64.33 | 79.47 | +0.829 (0.245 to 1.43) | 0.004 | rising |
+| Themes | Distinct keywords expected in 11 papers (rarefied) | 64.33 | 79.47 | +0.829 (0.245 to 1.43) | 0.005 | rising |
 | Themes | Keyword diversity: effective number (Hill 1, exp of Shannon's entropy) | 72.24 | 252.98 | +12.3 (9.31 to 15.1) | \< 0.001 | rising |
 | Themes | Keyword diversity: effective number (Hill 2, inverse of Simpson's index) | 35.61 | 68.37 | +2.07 (1.57 to 2.53) | \< 0.001 | rising |
-| Themes | Keyword evenness (Pielou's J) | 0.94 | 0.92 | -0.00189 (-0.00316 to -0.000615) | 0.030 | falling |
-| Themes | Keywords shared with the year before (stability index) | 0.0862 | 0.13 | +0.00381 (0.002 to 0.00657) | 0.004 | rising |
-| Themes | New keywords, percent of the year's keywords | 85 of 95 (89.5%) | 328 of 408 (80.4%) | -0.809 (-1.22 to -0.143) | 0.020 | falling |
+| Themes | Keyword evenness (Pielou's J) | 0.94 | 0.92 | -0.00189 (-0.00316 to -0.000615) | 0.035 | falling |
+| Themes | Keywords shared with the year before (stability index) | 0.10, in 2011 | 0.13 | +0.00365 (0.00192 to 0.00702) | 0.015 | rising |
+| Themes | New keywords, percent of the year's keywords | 44 of 58 (75.9%), in 2011 | 328 of 408 (80.4%) | -0.627 (-1.19 to 0.026) | 0.068 | no trend shown |
 | Openness | Open-access papers, percent | 0 of 17 (0.0%) | 64 of 71 (90.1%) | +5.14 (3.69 to 6.82) | \< 0.001 | rising |
 | Openness | Papers acknowledging funding, percent | 8 of 17 (47.1%) | 23 of 71 (32.4%) | -0.159 (-1.16 to 1.13) | 0.839 | no trend shown |
 

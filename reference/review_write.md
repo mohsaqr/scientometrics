@@ -97,7 +97,7 @@ papers <- data_tidy(data.frame(
 merges <- review_suggest(papers, meaning = FALSE)
 sheet <- tempfile(fileext = ".csv")
 review_write(merges, sheet)
-#> file59da1435dc40.csv: 3 pair(s) to check (0 of them blind), 0 accepted and 0 rejected by the AI. Write yours in decision_2.
+#> file37d01e8d2e93.csv: 3 pair(s) to check (0 of them blind), 0 accepted and 0 rejected by the AI. Write yours in decision_2.
 utils::read.csv(sheet)
 #>   decision decision_2                        name                     keyword
 #> 1    check         NA              SOCIAL NETWORK              SOCIAL NETWORK

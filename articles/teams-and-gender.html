@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -392,7 +392,7 @@ still read as the history of the authors.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">trends</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/authorship.html">authorship</a></span><span class="op">(</span><span class="va">ct</span>, analysis <span class="op">=</span> <span class="st">"trends"</span>, span <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2009</span>, <span class="fl">2026</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">trends</span></span></code></pre></div>
-<p><strong>Author status, 2009 to 2026: 12 indicators over 18 years; 4 rising, 3 falling, 5 with no trend shown</strong></p>
+<p><strong>Author status, 2009 to 2026: 12 indicators over 18 years; 4 rising, 2 falling, 6 with no trend shown</strong></p>
 <p>Mann-Kendall test of each yearly series, p not adjusted for the number of tests; a trend is called when p is below 0.05.</p>
 <p>Change a year: Sen's slope. A value of another year than its column says its year.</p>
 <table class="table table table-sm table-striped">
@@ -418,10 +418,10 @@ still read as the history of the authors.</p>
 <tr>
 <td style="text-align:left;"> Size </td>
    <td style="text-align:left;"> First-time authors, percent of the year's authors </td>
-   <td style="text-align:left;"> 26 of 26 (100.0%) </td>
+   <td style="text-align:left;"> 48 of 51 (94.1%), in 2010 </td>
    <td style="text-align:left;"> 168 of 240 (70.0%) </td>
-   <td style="text-align:left;"> -1.59 (-2.34 to -0.53) </td>
-   <td style="text-align:left;"> 0.003 </td>
+   <td style="text-align:left;"> -1.26 (-2.14 to -0.276) </td>
+   <td style="text-align:left;"> 0.013 </td>
    <td style="text-align:left;"> falling </td>
   </tr>
 <tr>
@@ -436,28 +436,28 @@ still read as the history of the authors.</p>
 <tr>
 <td style="text-align:left;"> Concentration </td>
    <td style="text-align:left;"> Authors with one paper in 5 years, percent </td>
-   <td style="text-align:left;"> 90 of 108 (83.3%), in 2011 </td>
+   <td style="text-align:left;"> 155 of 184 (84.2%), in 2013 </td>
    <td style="text-align:left;"> 714 of 860 (83.0%) </td>
-   <td style="text-align:left;"> -0.427 (-0.697 to -0.0761) </td>
-   <td style="text-align:left;"> 0.015 </td>
-   <td style="text-align:left;"> falling </td>
+   <td style="text-align:left;"> -0.33 (-0.647 to 0.0718) </td>
+   <td style="text-align:left;"> 0.101 </td>
+   <td style="text-align:left;"> no trend shown </td>
   </tr>
 <tr>
 <td style="text-align:left;"> Concentration </td>
    <td style="text-align:left;"> Lotka exponent of the papers per author in 5 years </td>
-   <td style="text-align:left;"> 3.07, in 2011 </td>
+   <td style="text-align:left;"> 3.06, in 2013 </td>
    <td style="text-align:left;"> 3.01 </td>
-   <td style="text-align:left;"> -0.0241 (-0.0376 to -0.00846) </td>
-   <td style="text-align:left;"> 0.002 </td>
+   <td style="text-align:left;"> -0.0198 (-0.0366 to -0.000559) </td>
+   <td style="text-align:left;"> 0.036 </td>
    <td style="text-align:left;"> falling </td>
   </tr>
 <tr>
 <td style="text-align:left;"> Flows </td>
    <td style="text-align:left;"> Continuants (papers before and later), percent of the year's authors </td>
-   <td style="text-align:left;"> 2 of 51 (3.9%), in 2010 </td>
+   <td style="text-align:left;"> 4 of 30 (13.3%), in 2012 </td>
    <td style="text-align:left;"> 35 of 215 (16.3%), in 2023 </td>
-   <td style="text-align:left;"> +0.634 (-0.345 to 1.52) </td>
-   <td style="text-align:left;"> 0.157 </td>
+   <td style="text-align:left;"> +0.802 (-0.0771 to 1.77) </td>
+   <td style="text-align:left;"> 0.086 </td>
    <td style="text-align:left;"> no trend shown </td>
   </tr>
 <tr>

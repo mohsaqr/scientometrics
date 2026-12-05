@@ -27,7 +27,7 @@ authors gave them; none is made here."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -115,11 +115,11 @@ data frame, one row per paper. It needs a year (<code>PY</code>); the authors
 
 
 <dt id="arg-span">span<a class="anchor" aria-label="anchor" href="#arg-span"></a></dt>
-<dd><p>The years reported and tested: the first and the last, such
+<dd><p>The papers read, by their year: the first and the last, such
 as <code>c(2011, 2025)</code>, both included; <code>NA</code> leaves an end open. Default
-<code>NULL</code>: every year with a paper. The papers before the span are still
-read as the history of the authors (first-time authors); the papers
-after it are not read.</p></dd>
+<code>NULL</code>: every year with a paper. The papers of other years are taken
+out first, as in every verb: what is new or first-time is new among
+the papers of the span.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
@@ -338,9 +338,8 @@ are still entering the databases (Curiac et al., 2022): leave an
 incomplete year out with <code>span</code>. Gilbert's interval of the slope is meant
 for more than ten years; with fewer it is rough. An author is
 "first-time" by the data alone: the first year of the data has no value,
-and in the next years nearly every author is new, so start the <code>span</code>
-some years after the data does (the years before it are still read as
-the authors' history).</p>
+and in the next years nearly every author is new, so read the
+first years of the data, or of the <code>span</code>, with care.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,6 +48,14 @@
       <small>Source: <a href="https://github.com/mohsaqr/scientometrics/blob/HEAD/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.4.0" id="scientometrics-040">scientometrics 0.4.0<a class="anchor" aria-label="anchor" href="#scientometrics-040"></a></h2>
+<p><code>span</code> means one thing in every verb: the papers of those years are the corpus, and nothing of another year is read.</p>
+<ul><li>
+<code><a href="../reference/field_trends.html">field_trends()</a></code>, <code><a href="../reference/vocabulary_trends.html">vocabulary_trends()</a></code> and <code><a href="../reference/authorship_trends.html">authorship_trends()</a></code> read the papers of <code>span</code> alone. They read the earlier papers as history before, so a first-time author or a new keyword is now first or new among the papers of the span. Results with <code>span</code> change.</li>
+<li>
+<code><a href="../reference/reference_extract.html">reference_extract()</a></code>, <code><a href="../reference/reference_read.html">reference_read()</a></code> and the <code>reference_</code> verbs given papers tell the cited works apart among the references of the papers of <code>span</code>. They used the references of every paper before, so a paper outside the span could split a work inside it. A table of references read earlier keeps its own keys.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.2" id="scientometrics-032">scientometrics 0.3.2<a class="anchor" aria-label="anchor" href="#scientometrics-032"></a></h2>
 <p>An overview of a corpus, and corrections after an audit of the arguments every verb shares.</p>
