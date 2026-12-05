@@ -377,8 +377,8 @@
 #' or the spaces around it. Spellings are not merged: do that first
 #' ([keyword_clean()]), since a variant spelling counts as a new keyword, a
 #' single-use keyword and a lost one (Isenberg et al., 2017, lose 7% of
-#' their vocabulary to merging). The history of a keyword is read in all the
-#' papers up to the last year of the span, the years before the span too.
+#' their vocabulary to merging). The history of a keyword is read in the
+#' papers of the span alone.
 #'
 #' **Size.** The distinct keywords of the year (Zhang et al., 2008), the
 #' keywords of a paper and the share of papers that have any (Fire &
@@ -475,11 +475,11 @@
 #' @param n How many keywords are followed one by one in the table `keywords`,
 #'   the most used first: a whole number of 1 or more, or `Inf` or `"all"` for
 #'   every one. Default 20.
-#' @param span The years reported and tested: the first and the last, such
+#' @param span The papers read, by their year: the first and the last, such
 #'   as `c(2011, 2025)`, both included; `NA` leaves an end open. Default
-#'   `NULL`: every year with a paper. The papers before the span are still
-#'   read as the history of the keywords (new keywords, new pairs, survival);
-#'   the papers after it are not read.
+#'   `NULL`: every year with a paper. The papers of other years are taken
+#'   out first, as in every verb: what is new or first-time is new among
+#'   the papers of the span.
 #' @param drop Years left out, such as `2026` for a year still under way or
 #'   `c(2020, 2021)`: their papers are taken out before anything is counted,
 #'   as those outside `span` are. Default `NULL`: none.
@@ -670,9 +670,10 @@ vocabulary_trends <- function(data, plus = FALSE, n = 20, span = NULL, conf_leve
   leading <- .earlier_arguments(list(...), c(top = "leading"), if (!missing(leading)) "leading")$now$leading %||% leading
   top <- leading
   what <- .bb_plus_field(plus)
-  data <- .bb_check(data)
-  .bb_needs(data, "PY")
   .rf_check_span(span)
+  # The papers of `span` are the corpus: nothing of another year is read.
+  data <- .bb_span(.bb_check(data), span)
+  .bb_needs(data, "PY")
   .bb_one_string(sep, "sep")
   n <- .bb_n(n)
   .bb_whole(leading, "leading")

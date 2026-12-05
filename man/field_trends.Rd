@@ -27,11 +27,11 @@ data frame, one row per paper. It needs a year (\code{PY}); the authors
 (\code{DE}), open access (\code{open_access}) and funding (\code{funding_details},
 \code{funding_texts}) each add their indicators.}
 
-\item{span}{The years reported and tested: the first and the last, such
+\item{span}{The papers read, by their year: the first and the last, such
 as \code{c(2011, 2025)}, both included; \code{NA} leaves an end open. Default
-\code{NULL}: every year with a paper. The papers before the span are still
-read as the history of the authors (first-time authors); the papers
-after it are not read.}
+\code{NULL}: every year with a paper. The papers of other years are taken
+out first, as in every verb: what is new or first-time is new among
+the papers of the span.}
 
 \item{conf_level}{The level of the intervals, between 0 and 1; a trend is
 called when its p-value is below \code{1 - conf_level}. Default 0.95.}
@@ -253,9 +253,8 @@ are still entering the databases (Curiac et al., 2022): leave an
 incomplete year out with \code{span}. Gilbert's interval of the slope is meant
 for more than ten years; with fewer it is rough. An author is
 "first-time" by the data alone: the first year of the data has no value,
-and in the next years nearly every author is new, so start the \code{span}
-some years after the data does (the years before it are still read as
-the authors' history).
+and in the next years nearly every author is new, so read the
+first years of the data, or of the \code{span}, with care.
 }
 \examples{
 # Twelve papers a year for ten years, whose teams grow with the years.

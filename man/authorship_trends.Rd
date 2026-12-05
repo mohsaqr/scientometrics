@@ -32,11 +32,11 @@ of women.}
 the most productive first: a whole number of 1 or more, or \code{Inf} or \code{"all"}
 for every one. Default 20.}
 
-\item{span}{The years reported and tested: the first and the last, such
+\item{span}{The papers read, by their year: the first and the last, such
 as \code{c(2011, 2025)}, both included; \code{NA} leaves an end open. Default
-\code{NULL}: every year with a paper. Every dated paper is still read: the
-years before the span are the history of the authors, and the flows,
-the cohorts and the first and last years of an author look past it.}
+\code{NULL}: every year with a paper. The papers of other years are taken
+out first, as in every verb: what is new or first-time is new among
+the papers of the span.}
 
 \item{conf_level}{The level of the intervals, between 0 and 1; a trend is
 called when its p-value is below \code{1 - conf_level}. Default 0.95.}

@@ -522,11 +522,11 @@
 #' @param n How many authors are described one by one in the table `authors`,
 #'   the most productive first: a whole number of 1 or more, or `Inf` or `"all"`
 #'   for every one. Default 20.
-#' @param span The years reported and tested: the first and the last, such
+#' @param span The papers read, by their year: the first and the last, such
 #'   as `c(2011, 2025)`, both included; `NA` leaves an end open. Default
-#'   `NULL`: every year with a paper. Every dated paper is still read: the
-#'   years before the span are the history of the authors, and the flows,
-#'   the cohorts and the first and last years of an author look past it.
+#'   `NULL`: every year with a paper. The papers of other years are taken
+#'   out first, as in every verb: what is new or first-time is new among
+#'   the papers of the span.
 #' @param drop Years left out, such as `2026` for a year still under way or
 #'   `c(2020, 2021)`: their papers are taken out before anything is counted,
 #'   as those outside `span` are. Default `NULL`: none.
@@ -746,9 +746,10 @@ authorship_trends <- function(data, n = 20, span = NULL, conf_level = 0.95, adju
     }
     share <- earlier$share / 100
   }
-  data <- .bb_check(data)
-  .bb_needs(data, c("AU", "PY"))
   .rf_check_span(span)
+  # The papers of `span` are the corpus: nothing of another year is read.
+  data <- .bb_span(.bb_check(data), span)
+  .bb_needs(data, c("AU", "PY"))
   .bb_one_string(sep, "sep")
   n <- .bb_n(n)
   .bb_whole(period, "period")

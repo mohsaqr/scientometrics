@@ -841,21 +841,21 @@ test_that("Codex A-2: a short or non-Latin name is a work; a year or a page alon
   expect_equal(quiet_refs(reference_age(papers))$ages$dated, 4)
 })
 
-test_that("Codex A-3: the keys are made over the whole data, so a span gives the same rows from papers and from a table", {
-  # Lee 2020 page 1 is cited in volumes V1 and V2 (two works) and once without a volume (it cannot be placed).
-  # Before, the papers cut to 2021 saw one volume only and merged the volume-less spelling with V1: 1 row, not 2.
+test_that("a span is the papers of its years: the keys are made among their references alone", {
+  # Lee 2020 page 1 is cited in volumes V1 and V2 (two works) and once without a volume. In the whole data the
+  # volume-less spelling cannot be placed; among the papers of 2021 there is one volume, and it is that work.
   papers <- data.frame(references = c("LEE A, 2020, J, V1, P1; Lee A., T, J, 1, pp. 1-9, (2020)", "LEE A, 2020, J, V2, P1"),
                        year = c(2021, 2022))
-  whole <- quiet_refs(reference_extract(papers))
+  whole <- quiet_refs(reference_extract(papers))$references
+  expect_equal(whole$work, c("LEE|2020|P1|V1", "LEE|2020|P1", "LEE|2020|P1|V2"))
   cut <- quiet_refs(reference_extract(papers, span = c(2021, 2021)))$references
-  expect_equal(nrow(cut), 2L)
-  expect_equal(cut$work, c("LEE|2020|P1|V1", "LEE|2020|P1"))
-  expect_identical(quiet_refs(reference_age(papers, span = c(2021, 2021))),
-                   quiet_refs(reference_age(whole, span = c(2021, 2021))))
-  expect_identical(quiet_refs(reference_concentration(papers, span = c(2021, 2021))),
-                   quiet_refs(reference_concentration(whole, span = c(2021, 2021))))
-  # The rows of a cut table are numbered from 1.
-  expect_equal(rownames(cut), c("1", "2"))
+  alone <- quiet_refs(reference_extract(papers[papers$year == 2021, ]))$references
+  expect_equal(cut, alone)
+  expect_equal(cut$work, "LEE|2020|P1")
+  expect_equal(quiet_refs(reference_age(papers, span = c(2021, 2021)))$ages, quiet_refs(reference_age(papers[papers$year == 2021, ]))$ages)
+  # `paper` stays the row of the data as given.
+  expect_equal(quiet_refs(reference_extract(papers, span = c(2022, 2022)))$references$paper, 2L)
+  expect_equal(rownames(cut), "1")
 })
 
 test_that("Codex A-8: identifiers are checked over every paper, and a blank one is refused", {

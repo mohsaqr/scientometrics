@@ -1,3 +1,18 @@
+# scientometrics 0.4.0
+
+`span` means one thing in every verb: the papers of those years are the
+corpus, and nothing of another year is read.
+
+* `field_trends()`, `vocabulary_trends()` and `authorship_trends()` read
+  the papers of `span` alone. They read the earlier papers as history
+  before, so a first-time author or a new keyword is now first or new
+  among the papers of the span. Results with `span` change.
+* `reference_extract()`, `reference_read()` and the `reference_` verbs
+  given papers tell the cited works apart among the references of the
+  papers of `span`. They used the references of every paper before, so
+  a paper outside the span could split a work inside it. A table of
+  references read earlier keeps its own keys.
+
 # scientometrics 0.3.2
 
 An overview of a corpus, and corrections after an audit of the arguments

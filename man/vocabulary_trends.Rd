@@ -37,11 +37,11 @@ the authors' keywords (\code{DE}). Default \code{FALSE}.}
 the most used first: a whole number of 1 or more, or \code{Inf} or \code{"all"} for
 every one. Default 20.}
 
-\item{span}{The years reported and tested: the first and the last, such
+\item{span}{The papers read, by their year: the first and the last, such
 as \code{c(2011, 2025)}, both included; \code{NA} leaves an end open. Default
-\code{NULL}: every year with a paper. The papers before the span are still
-read as the history of the keywords (new keywords, new pairs, survival);
-the papers after it are not read.}
+\code{NULL}: every year with a paper. The papers of other years are taken
+out first, as in every verb: what is new or first-time is new among
+the papers of the span.}
 
 \item{conf_level}{The level of the intervals, between 0 and 1; a trend is
 called when its p-value is below \code{1 - conf_level}. Default 0.95.}
@@ -151,8 +151,8 @@ A keyword counts once in a paper and is told without regard to capitals
 or the spaces around it. Spellings are not merged: do that first
 (\code{\link[=keyword_clean]{keyword_clean()}}), since a variant spelling counts as a new keyword, a
 single-use keyword and a lost one (Isenberg et al., 2017, lose 7\% of
-their vocabulary to merging). The history of a keyword is read in all the
-papers up to the last year of the span, the years before the span too.
+their vocabulary to merging). The history of a keyword is read in the
+papers of the span alone.
 
 \strong{Size.} The distinct keywords of the year (Zhang et al., 2008), the
 keywords of a paper and the share of papers that have any (Fire &

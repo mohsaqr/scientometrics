@@ -148,14 +148,17 @@ test_that("the indicators of a period need that many years behind them, and foll
   expect_true(all(subset(wider, indicator == "top_share")$value >= top$value, na.rm = TRUE))
 })
 
-test_that("authorship_trends() does not depend on the order of the papers, and reads the history before the span", {
+test_that("authorship_trends() does not depend on the order of the papers, and a span is the papers of its years", {
   papers <- status_papers()
   set.seed(5)
   shuffled <- papers[sample(nrow(papers)), ]
   expect_equal(get_results(quiet(authorship_trends(shuffled, detailed = TRUE)), "years"), get_results(quiet(authorship_trends(papers, detailed = TRUE)), "years"))
   whole <- get_results(quiet(authorship_trends(papers, detailed = TRUE)), "years")
   later <- get_results(quiet(authorship_trends(papers, detailed = TRUE, span = c(2012, 2021))), "years")
-  same <- \(name) expect_equal(later$value[later$indicator == name], whole$value[whole$indicator == name & whole$year >= 2012])
+  years_of <- .bb_number(.bb_internal(papers)$PY)
+  cut <- get_results(quiet(authorship_trends(papers[years_of >= 2012 & years_of <= 2021, ], detailed = TRUE)), "years")
+  expect_equal(later, cut)
+  same <- \(name) expect_equal(later$value[later$indicator == name], cut$value[cut$indicator == name])
   same("first_time_authors")
   same("transients")
   same("gini")

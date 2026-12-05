@@ -205,14 +205,13 @@ test_that("vocabulary_trends() does not depend on the order of the papers, capit
   expect_equal(get_results(loud, "years")$value, get_results(straight, "years")$value)
 })
 
-test_that("a later span keeps the earlier years as the history of the keywords", {
+test_that("a span is the papers of its years, for the history of the keywords too", {
   papers <- status_papers()
   whole <- get_results(quiet(vocabulary_trends(papers, n = 8)), "years")
   later <- get_results(quiet(vocabulary_trends(papers, n = 8, span = c(2014, 2021), sample_papers = 16)), "years")
-  of <- \(table, name) table$value[table$indicator == name & table$year >= 2014]
-  expect_equal(of(later, "new_keywords"), of(whole, "new_keywords"))
-  expect_equal(of(later, "new_pairs"), of(whole, "new_pairs"))
-  expect_equal(of(later, "keyword_stability"), of(whole, "keyword_stability"))
+  years_of <- .bb_number(.bb_internal(papers)$PY)
+  cut <- get_results(quiet(vocabulary_trends(papers[years_of >= 2014 & years_of <= 2021, ], n = 8, sample_papers = 16)), "years")
+  expect_equal(later, cut)
   # Fewer than ten years: no emergence score.
   expect_true(all(is.na(get_results(quiet(vocabulary_trends(papers, n = 8, span = c(2014, 2021))), "keywords")$emergent)))
 })

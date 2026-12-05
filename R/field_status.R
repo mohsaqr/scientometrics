@@ -603,9 +603,8 @@
 #' incomplete year out with `span`. Gilbert's interval of the slope is meant
 #' for more than ten years; with fewer it is rough. An author is
 #' "first-time" by the data alone: the first year of the data has no value,
-#' and in the next years nearly every author is new, so start the `span`
-#' some years after the data does (the years before it are still read as
-#' the authors' history).
+#' and in the next years nearly every author is new, so read the
+#' first years of the data, or of the `span`, with care.
 #'
 #' @inheritParams keyword_descriptives
 #' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
@@ -613,11 +612,11 @@
 #'   (`AU`), countries (`AU_CO`), cited references (`CR`), author keywords
 #'   (`DE`), open access (`open_access`) and funding (`funding_details`,
 #'   `funding_texts`) each add their indicators.
-#' @param span The years reported and tested: the first and the last, such
+#' @param span The papers read, by their year: the first and the last, such
 #'   as `c(2011, 2025)`, both included; `NA` leaves an end open. Default
-#'   `NULL`: every year with a paper. The papers before the span are still
-#'   read as the history of the authors (first-time authors); the papers
-#'   after it are not read.
+#'   `NULL`: every year with a paper. The papers of other years are taken
+#'   out first, as in every verb: what is new or first-time is new among
+#'   the papers of the span.
 #' @param drop Years left out, such as `2026` for a year still under way or
 #'   `c(2020, 2021)`: their papers are taken out before anything is counted,
 #'   as those outside `span` are. Default `NULL`: none.
@@ -899,9 +898,10 @@
 #' @export
 field_trends <- function(data, span = NULL, conf_level = 0.95, adjust = "none", recent = 5, references = TRUE,
                          min_papers = 1, sample_papers = NULL, sep = ";", cited = NULL) {
-  data <- .bb_cited(.bb_check(data), cited, "field_trends")
-  .bb_needs(data, "PY")
   .rf_check_span(span)
+  # The papers of `span` are the corpus: nothing of another year is read.
+  data <- .bb_cited(.bb_check(data), cited, "field_trends", span)
+  .bb_needs(data, "PY")
   .bb_one_string(sep, "sep")
   .bb_whole(recent, "recent", least = 0)
   .bb_whole(min_papers, "min_papers")

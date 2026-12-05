@@ -356,11 +356,10 @@ reference_extract <- function(data, identity = c("work", "text"), cores = 1, sep
 }
 
 # The references a verb counts, one row per citing paper and cited work (see .rf_long()): read from the papers,
-# or taken from a table of reference_extract(). `paper` is the row of the paper in the data as given. The keys are
-# made from every paper of the data and `span` then keeps the citing years inside it, from the papers as from a
-# table, so both give the same keys and the same rows (the volumes of a key are compared over the whole data).
-# From a table, an `identity` given (`given_identity`) must be the table's own: the keys cannot be made again
-# without the papers.
+# or taken from a table of reference_extract(). `paper` is the row of the paper in the data as given. From the
+# papers, `span` keeps the papers of its years first and the keys are made among their references. From a table
+# the keys are the table's own and `span` keeps its rows of those citing years: the keys cannot be made again
+# without the papers, so an `identity` given (`given_identity`) must be the table's own.
 .rf_input <- function(data, identity, sep, span, caller, given_identity, id = NULL, cores = 1) {
   if (.rf_is_table(data)) {
     built <- attr(data, "describe")$identity
@@ -386,10 +385,27 @@ reference_extract <- function(data, identity = c("work", "text"), cores = 1, sep
     .bad_input(sprintf("the identifiers of the papers (`%s`) must be present and differ from paper to paper; %d %s blank",
                        id, sum(!nzchar(trimws(ids))), if (sum(!nzchar(trimws(ids))) == 1L) "is" else "are"))
   }
-  long <- .rf_long(data, identity, sep, caller, cores)
+  # The papers of `span` are taken before the references are read: the works are told apart among the references
+  # of those papers alone, as in the same call on the papers of those years. `paper` stays the row of the data
+  # as given.
+  rows <- if (is.null(span)) seq_len(nrow(data)) else .rf_span_rows(data, span)
+  long <- .rf_long(data[rows, , drop = FALSE], identity, sep, caller, cores)
+  long$paper <- rows[long$paper]
   if (!is.null(ids)) long <- data.frame(long["paper"], id = ids[long$paper], long[setdiff(names(long), "paper")],
                                         stringsAsFactors = FALSE)
-  .rf_span(long, span, caller)
+  long
+}
+
+# The rows of the papers whose year is inside `span`, the years read as .bb_years() gives them (a year within
+# rounding of a whole year is that year).
+.rf_span_rows <- function(data, span) {
+  .bb_needs(data, "PY")
+  years <- .bb_years(data$PY, "year")
+  from <- if (is.na(span[1L])) -Inf else span[1L]
+  to <- if (is.na(span[2L])) Inf else span[2L]
+  inside <- which(!is.na(years) & years >= from & years <= to)
+  if (length(inside) == 0L) .bad_input(sprintf("no paper has a year from %s to %s", format(from), format(to)))
+  inside
 }
 
 # The references of the papers `data` in the table `cited` (reference_read(), reference_extract()), for the verbs

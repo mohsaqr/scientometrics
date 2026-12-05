@@ -157,6 +157,13 @@ reference_read <- function(path, format = "auto", identity = c("work", "text"), 
   }, character(1))
   papers_in <- vapply(seq_along(files), \(i) .rd_cache_file(folder, files[i], formats[i], further), character(1))
   columns <- c("references", "year", if (!is.null(id) && id != "id") id)
+  # Whether a citing year is inside `span` (every year without one).
+  in_span <- \(years) {
+    if (is.null(span)) return(rep(TRUE, length(years)))
+    from <- if (is.na(span[1L])) -Inf else span[1L]
+    to <- if (is.na(span[2L])) Inf else span[2L]
+    !is.na(years) & years >= from & years <= to
+  }
   # ---- each file: its references, split and read; what the keys need of the whole corpus is handed back --------
   one_file <- \(i) {
     held <- if (file.exists(read_in[i])) .rr_stored(read_in[i])
@@ -164,11 +171,13 @@ reference_read <- function(path, format = "auto", identity = c("work", "text"), 
       held <- .rr_file(.rr_papers(files[i], formats[i], papers_in[i], columns, further), identity, sep, id)
       .rds_publish(held, read_in[i])
     }
+    # The works are told apart among the references of the papers of `span` alone, as reference_extract() does.
+    used <- if (is.null(span)) seq_along(held$parts$key) else unique(held$at[in_span(held$citing_year)])
     list(rows = held$rows, undated = held$undated, pieces = length(held$paper), stated = held$stated, ids = held$ids,
-         volumes = .rr_distinct(data.frame(key = held$parts$key, volume = held$parts$volume %||% NA_character_),
+         volumes = .rr_distinct(data.frame(key = held$parts$key[used], volume = (held$parts$volume %||% NA_character_)[used]),
                                 "volume"),
-         dois = .rr_distinct(data.frame(key = held$parts$key, volume = held$parts$volume %||% NA_character_,
-                                        doi = held$parts$doi %||% NA_character_), "doi"))
+         dois = .rr_distinct(data.frame(key = held$parts$key[used], volume = (held$parts$volume %||% NA_character_)[used],
+                                        doi = (held$parts$doi %||% NA_character_)[used]), "doi"))
   }
   groups <- split(seq_along(files), ceiling(seq_along(files) / width))
   seen <- vector("list", of)
@@ -234,6 +243,7 @@ reference_read <- function(path, format = "auto", identity = c("work", "text"), 
     keys <- if (identity == "text") held$parts$key else .rf_work_keys(held$parts, ambiguous, conflicting)
     long <- data.frame(paper = before[i] + held$paper, reference = held$texts[held$at], citing_year = held$citing_year,
                        cited_year = held$cited_year[held$at], work = keys[held$at], stringsAsFactors = FALSE)
+    if (!is.null(span)) long <- long[in_span(long$citing_year), , drop = FALSE]
     again <- duplicated(long[c("paper", "work")]) & !is.na(long$work)
     repeated <- repeated + sum(again)
     long <- long[!again, , drop = FALSE]
@@ -256,7 +266,9 @@ reference_read <- function(path, format = "auto", identity = c("work", "text"), 
   holder$frames <- parts
   rm(parts, known)
   long <- .bb_stack_released(holder)
-  if (nrow(long) == 0L) .bad_input("no paper with a `year` has a reference")
+  if (nrow(long) == 0L) {
+    .bad_input(if (is.null(span)) "no paper with a `year` has a reference" else "no paper of the `span` has a reference")
+  }
   rownames(long) <- NULL
   message(sprintf("reference_read: %s references in %s papers; %s distinct cited works (identity \"%s\"); %s references without a year; %s that name no work (no letter but a year or a page)%s%s",
                   format(nrow(long), big.mark = ","), format(length(unique(long$paper)), big.mark = ","),

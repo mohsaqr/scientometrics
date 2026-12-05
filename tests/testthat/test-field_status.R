@@ -252,9 +252,12 @@ test_that("first-time authors are those authorship_turnover() sees for the first
   inner <- subset(turnover, !is.na(newcomers))
   expect_equal(first_time$value[match(inner$year, first_time$year)],
                100 * (inner$newcomers + inner$transients) / inner$authors)
-  # A span that starts later keeps the earlier years as the authors' history.
-  later <- subset(get_results(quiet(field_trends(papers, span = c(2014, 2022))), "years"), indicator == "first_time_authors")
-  expect_equal(later$value, first_time$value[first_time$year >= 2014])
+  # A span is the papers of its years: an author is first-time among them, as in the same call on those papers.
+  years_of <- .bb_number(.bb_internal(papers)$PY)
+  later <- get_results(quiet(field_trends(papers, span = c(2014, 2022))), "years")
+  cut <- get_results(quiet(field_trends(papers[years_of >= 2014 & years_of <= 2022, ])), "years")
+  expect_equal(later, cut)
+  expect_true(is.na(subset(later, indicator == "first_time_authors" & year == 2014)$value))
 })
 
 test_that("field_trends() does not depend on the order of the papers", {
