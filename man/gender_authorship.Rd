@@ -4,7 +4,14 @@
 \alias{gender_authorship}
 \title{Count the women among the authorships, by place on the byline and by year}
 \usage{
-gender_authorship(data, sep = ";", span = NULL, n = 20, plot = FALSE)
+gender_authorship(
+  data,
+  sep = ";",
+  span = NULL,
+  drop = NULL,
+  n = 20,
+  plot = FALSE
+)
 }
 \arguments{
 \item{data}{A bibliography (\code{\link[=data_tidy]{data_tidy()}}, \code{\link[=data_read]{data_read()}}) or a bibliometrix
@@ -19,6 +26,10 @@ also given by year.}
 \code{c(2000, NA)}. Papers outside it, and papers without a year, are left
 out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
+
+\item{drop}{Years left out, such as \code{2026} for a year still under way or
+\code{c(2020, 2021)}: their papers are taken out before anything is counted,
+as those outside \code{span} are. Default \code{NULL}: none.}
 
 \item{n}{How many rows of each table are shown when the result is printed or
 shown in a document: a whole number of 1 or more, or \code{Inf} or \code{"all"} for

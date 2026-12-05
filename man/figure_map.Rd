@@ -14,7 +14,8 @@ figure_map(
   min_occur = 1L,
   n = 20,
   span = NULL,
-  ...
+  ...,
+  drop = NULL
 )
 }
 \arguments{
@@ -57,6 +58,10 @@ on those papers alone. Default \code{NULL}: every paper.}
 \item{...}{An argument under its earlier name, taken for this version with a
 warning of class \code{scientometrics_renamed}: \code{top_n} for \code{n}. Any other
 argument is refused.}
+
+\item{drop}{Years left out, such as \code{2026} for a year still under way or
+\code{c(2020, 2021)}: their papers are taken out before anything is counted,
+as those outside \code{span} are. Default \code{NULL}: none.}
 }
 \value{
 A \code{ggplot}: one polygon layer of the countries (the shading in the

@@ -13,7 +13,8 @@ test_that("the default is conservative: only capitals and spacing are the same k
                                 "CASE STUDY; CHAT BOT; AI.; VOICE ASSISTANTS"))
   expect_equal(distinct(), 15L)
   expect_identical(cleaned(include = "conservative"), cleaned())
-  expect_message(keyword_clean(papers), "differ only by capitals, spacing\n?$")
+  # Capitals and spacing are always one keyword and are not said; only what was asked for besides is.
+  expect_false(any(grepl("differ only by", testthat::capture_messages(keyword_clean(papers)))))
 })
 
 test_that("each kind of `include` merges its own variants and no other", {
@@ -34,7 +35,7 @@ test_that("each kind of `include` merges its own variants and no other", {
   # Everything: 7 keywords, as before the default became conservative.
   expect_equal(distinct(include = "all"), 7L)
   expect_identical(cleaned(include = "all"), cleaned(include = c("punctuation", "hyphens", "accents", "plurals", "brackets")))
-  expect_message(keyword_clean(papers, include = c("hyphens", "plurals")), "capitals, spacing, hyphens, plurals\n?$")
+  expect_message(keyword_clean(papers, include = c("hyphens", "plurals")), "differ only by hyphens, plurals are one keyword")
 })
 
 test_that("a kind that was not asked for never merges", {

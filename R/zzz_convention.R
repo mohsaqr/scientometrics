@@ -417,7 +417,12 @@ source_hindex <- .for_subject(.hindex, "sources")
 # warning that names the analysis and gives the reason. Any other error stops, naming the analysis: an error
 # of a figure is never passed over because another figure could be drawn.
 .bundle_figures <- function(parts, draw) {
-  figures <- Map(\(part, name) {
+  Filter(\(figure) inherits(figure, c("ggplot", "scientometrics_figures")), .bundle_figures_kept(parts, draw))
+}
+
+# One entry for each of `parts`: its figure, or NULL where it has none.
+.bundle_figures_kept <- function(parts, draw) {
+  Map(\(part, name) {
     if (!inherits(part, "scientometrics_result")) return(NULL)
     tryCatch(draw(part),
              scientometrics_no_figure = \(none) NULL,
@@ -433,7 +438,31 @@ source_hindex <- .for_subject(.hindex, "sources")
                                    call = conditionCall(failure)))
              })
   }, parts, names(parts))
-  Filter(\(figure) inherits(figure, c("ggplot", "scientometrics_figures")), figures)
+}
+
+# The figures of `parts` drawn with the arguments `given`: each goes to the figures that take it, as an argument
+# of a subject goes to the analyses that have it. A figure that refuses them (`combined = FALSE` on a figure that
+# has one panel) is drawn as it is without them, and named; when every figure refuses them, the refusal stands.
+.bundle_figures_given <- function(parts, given) {
+  if (is.null(names(given)) || !all(nzchar(names(given)))) .bad_input("every argument of plot() after `analysis` must be named")
+  parts <- Filter(\(part) inherits(part, "scientometrics_result"), parts)
+  tried <- lapply(parts, \(part) {
+    tryCatch(do.call(graphics::plot, c(list(part), given)),
+             scientometrics_no_figure = \(none) NULL,
+             scientometrics_bad_input = \(refusal) refusal)
+  })
+  refused <- vapply(tried, inherits, logical(1), what = "condition")
+  said <- paste(sprintf("`%s`", names(given)), collapse = ", ")
+  if (length(tried) > 0L && all(refused)) {
+    .bad_input(sprintf("no figure of this result takes %s: %s", said, conditionMessage(tried[[1L]])))
+  }
+  if (any(refused)) {
+    message(sprintf("plot(): %s %s given to the figure of %s; not to %s, drawn without", said,
+                    if (length(given) == 1L) "is" else "are", paste(names(tried)[!refused], collapse = ", "),
+                    paste(names(tried)[refused], collapse = ", ")))
+  }
+  tried[refused] <- .bundle_figures_kept(parts[refused], graphics::plot)
+  Filter(\(figure) inherits(figure, c("ggplot", "scientometrics_figures")), tried)
 }
 
 # An analysis with the two arguments every analysis has: `plot`, and `n` when the function has none of its
@@ -578,8 +607,10 @@ figure_rose <- function(x, n = NULL, ...) .bb_plot_kind(x, "rose", n = n, ...)
                       more = c("distribution", "concentration", "thresholds", "combinations", "timing")),
   field = list(prefix = "field", core = c("descriptives", "production", "growth", "trends"), more = "lifecycle"))
 
-.subject <- function(subject, data, analysis, plot, ...) {
+.subject <- function(subject, data, analysis, plot, span = NULL, drop = NULL, ...) {
   entry <- .subjects[[subject]]
+  # The years asked for go on with the other arguments, as if written among them; left open, they are not given.
+  years <- c(if (!is.null(span)) list(span = span), if (!is.null(drop)) list(drop = drop))
   every <- c(entry$core, entry$more)
   if (!(is.character(analysis) && length(analysis) >= 1L && !anyNA(analysis))) {
     .bad_input("`analysis` must be \"core\", \"all\" or the names of analyses")
@@ -593,12 +624,14 @@ figure_rose <- function(x, n = NULL, ...) .bb_plot_kind(x, "rose", n = n, ...)
   run <- \(name) get(paste0(entry$prefix, "_", name), envir = environment(.subject), mode = "function")
   # One analysis asked for by name is the call of its own function, with its own arguments. Every analysis
   # takes `n`: how many entries it returns or, when it returns no ranking, how many rows of its tables are shown.
-  if (length(chosen) == 1L && !(analysis[1L] %in% c("core", "all"))) return(run(chosen)(data, ..., plot = plot))
+  if (length(chosen) == 1L && !(analysis[1L] %in% c("core", "all"))) {
+    return(do.call(run(chosen), c(list(data), years, list(...), list(plot = plot))))
+  }
   # Several analyses: an argument goes to every analysis asked for that has it (`n`, which they all have, and
   # the filters they share, such as `span` and `remove`). One that none of them has is refused by name.
-  given <- list(...)
+  given <- c(years, list(...))
   if (length(given) > 0L && (is.null(names(given)) || !all(nzchar(names(given))))) {
-    .bad_input(sprintf("every argument of %s() after `plot` must be named", subject))
+    .bad_input(sprintf("every argument of %s() after `drop` must be named", subject))
   }
   if ("n" %in% names(given)) given$n <- .bb_n(given$n)
   taken <- lapply(stats::setNames(nm = chosen), \(name) setdiff(names(formals(run(name))), c("data", "plot", "...")))
@@ -735,6 +768,13 @@ figure_rose <- function(x, n = NULL, ...) .bb_plot_kind(x, "rose", n = n, ...)
     "#' @param plot Whether to draw as well: `FALSE` (the default), `TRUE` for",
     "#'   the default figure of each analysis that has one, or the kind of a",
     "#'   figure (such as `\"bands\"`) when one analysis is named.",
+    "#' @param span The years to describe: the first and the last, such as",
+    "#'   `c(1980, 2025)`, both included; `NA` leaves an end open. Given to every",
+    "#'   analysis asked for that has it; a message names those that have not.",
+    "#'   Default `NULL`: every paper.",
+    "#' @param drop Years left out, such as `2026` for a year still under way or",
+    "#'   `c(2020, 2021)`: their papers are taken out before anything is counted.",
+    "#'   Given as `span` is. Default `NULL`: none.",
     "#' @param ... With one analysis named: the arguments of its function. With",
     "#'   several: arguments they share, each given to every analysis asked for",
     "#'   that has it. `n` goes to all of them: how many entries an analysis",
@@ -792,37 +832,59 @@ figure_rose <- function(x, n = NULL, ...) .bb_plot_kind(x, "rose", n = n, ...)
 }
 
 #' @eval .subject_help("authors")
-authors <- function(data, analysis = "core", plot = FALSE, ...) .subject("authors", data, analysis, plot, ...)
+authors <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...) {
+  .subject("authors", data, analysis, plot, span, drop, ...)
+}
 
 #' @eval .subject_help("authorship")
-authorship <- function(data, analysis = "core", plot = FALSE, ...) .subject("authorship", data, analysis, plot, ...)
+authorship <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...) {
+  .subject("authorship", data, analysis, plot, span, drop, ...)
+}
 
 #' @eval .subject_help("keywords")
-keywords <- function(data, analysis = "core", plot = FALSE, ...) .subject("keywords", data, analysis, plot, ...)
+keywords <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...) {
+  .subject("keywords", data, analysis, plot, span, drop, ...)
+}
 
 #' @eval .subject_help("vocabulary")
-vocabulary <- function(data, analysis = "core", plot = FALSE, ...) .subject("vocabulary", data, analysis, plot, ...)
+vocabulary <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...) {
+  .subject("vocabulary", data, analysis, plot, span, drop, ...)
+}
 
 #' @eval .subject_help("themes")
-themes <- function(data, analysis = "core", plot = FALSE, ...) .subject("themes", data, analysis, plot, ...)
+themes <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...) {
+  .subject("themes", data, analysis, plot, span, drop, ...)
+}
 
 #' @eval .subject_help("references")
-references <- function(data, analysis = "core", plot = FALSE, ...) .subject("references", data, analysis, plot, ...)
+references <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...) {
+  .subject("references", data, analysis, plot, span, drop, ...)
+}
 
 #' @eval .subject_help("citations")
-citations <- function(data, analysis = "core", plot = FALSE, ...) .subject("citations", data, analysis, plot, ...)
+citations <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...) {
+  .subject("citations", data, analysis, plot, span, drop, ...)
+}
 
 #' @eval .subject_help("sources")
-sources <- function(data, analysis = "core", plot = FALSE, ...) .subject("sources", data, analysis, plot, ...)
+sources <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...) {
+  .subject("sources", data, analysis, plot, span, drop, ...)
+}
 
 #' @eval .subject_help("countries")
-countries <- function(data, analysis = "core", plot = FALSE, ...) .subject("countries", data, analysis, plot, ...)
+countries <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...) {
+  .subject("countries", data, analysis, plot, span, drop, ...)
+}
 
 #' @eval .subject_help("institutions")
-institutions <- function(data, analysis = "core", plot = FALSE, ...) .subject("institutions", data, analysis, plot, ...)
+institutions <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...) {
+  .subject("institutions", data, analysis, plot, span, drop, ...)
+}
 
 #' @eval .subject_help("field")
-field <- function(data, analysis = "core", plot = FALSE, ...) .subject("field", data, analysis, plot, ...)
+field <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...) {
+  .subject("field", data, analysis, plot, span, drop, ...)
+}
 
 #' Print the result of a subject
 #'
@@ -855,8 +917,12 @@ print.scientometrics_bundle <- function(x, ...) {
 #' @param x A `scientometrics_bundle`, the result of a subject such as [field()] or [authors()].
 #' @param analysis The analysis whose figure is wanted, one of the names the
 #'   result prints. Default `NULL`: the figure of every analysis that has one.
-#' @param ... Passed to the figure of the analysis: for instance `measure`
-#'   for the indicators of `field(data, analysis = "trends")`, or `n`.
+#' @param ... Named arguments of the figures: for instance `measure` for the
+#'   indicators of `field(data, analysis = "trends")`, `combined`, or `n`.
+#'   With `analysis` they go to that figure. Without it each figure that
+#'   takes them is drawn with them; a figure that refuses them is drawn
+#'   without, and a message names it. When no figure takes them, a
+#'   `scientometrics_bad_input` says why.
 #' @return With `analysis`, the `ggplot` of that analysis. Without it, a
 #'   `scientometrics_figures`, a list of the figures named by their analysis,
 #'   which prints each in turn. An analysis that has no figure is passed
@@ -888,8 +954,7 @@ plot.scientometrics_bundle <- function(x, analysis = NULL, ...) {
     }
     return(graphics::plot(parts[[analysis]], ...))
   }
-  if (...length() > 0L) .bad_input("further arguments belong to the figure of one analysis: name it in `analysis`")
-  drawn <- .bundle_figures(parts, graphics::plot)
+  drawn <- if (...length() == 0L) .bundle_figures(parts, graphics::plot) else .bundle_figures_given(parts, list(...))
   if (length(drawn) == 0L) .bad_input("no analysis of this result has a figure")
   structure(drawn, class = "scientometrics_figures")
 }
@@ -1031,6 +1096,82 @@ NULL
 #' @rdname theme_structure
 #' @eval .shown_n_help()
 NULL
+
+# ---- the years: `drop` wherever `span` is, and both on the verbs that clean or reshape the papers -----------
+
+# `data` without the papers of the years `drop`: a bibliography by its `year` (or `PY`), the table of
+# reference_read() by the year of the citing paper. A paper without a year is kept: it is of none of the years.
+.bb_drop <- function(data, drop) {
+  if (is.null(drop)) return(data)
+  if (!(is.numeric(drop) && length(drop) >= 1L && !anyNA(drop) && all(drop == round(drop)))) {
+    .bad_input("`drop` must be years, such as 2026 or c(2020, 2021)")
+  }
+  table <- if (.rf_is_table(data)) .bb_main(data) else data
+  if (!is.data.frame(table)) .bad_input("`drop` needs the papers as a data frame, or the table of reference_read()")
+  column <- intersect(if (.rf_is_table(data)) "citing_year" else c("year", "PY"), names(table))
+  if (length(column) == 0L) .bad_input("`drop` needs the year of the papers, and the data has no `year`")
+  kept <- !(.bb_number(table[[column[[1L]]]]) %in% drop)
+  if (!any(kept)) .bad_input(sprintf("no paper is left once %s is dropped", paste(drop, collapse = ", ")))
+  if (all(kept)) return(data)
+  if (.rf_is_table(data)) return(.bb_with_main(data, \(rows) rows[kept, , drop = FALSE]))
+  data[kept, , drop = FALSE]
+}
+
+# `data` with the papers of `span` alone, for a verb that has no `span` of its own.
+.bb_span_first <- function(data, span) {
+  if (is.null(span)) return(data)
+  if (.rf_is_table(data)) return(.bb_with_main(data, \(rows) .bb_span(rows, span, year = "citing_year")))
+  if (!is.data.frame(data)) .bad_input("`span` needs the papers as a data frame, or the table of reference_read()")
+  .bb_span(data, span, year = if ("year" %in% names(data)) "year" else "PY")
+}
+
+# A verb with `drop`, and with `span` when it has none (`adds_span`): the papers of those years are taken out of
+# `data` (and of `cited`, the references read apart) before the verb sees them, so the result is that of the same
+# call on the papers left. Every other argument goes to the verb as the user wrote it.
+.with_years <- function(inner, adds_span = FALSE) {
+  has_cited <- "cited" %in% names(formals(inner))
+  outer <- function() {
+    frame <- parent.frame()
+    call <- match.call()
+    # `data`, `drop` and `span` are formals given to this function below.
+    years <- get("drop", inherits = FALSE)
+    span_first <- if (adds_span) get("span", inherits = FALSE)
+    if (is.null(years) && is.null(span_first)) {
+      call$drop <- NULL
+      if (adds_span) call$span <- NULL
+      return(.forward(call, inner, frame))
+    }
+    papers <- .bb_drop(.bb_span_first(get("data", inherits = FALSE), span_first), years)
+    call$drop <- NULL
+    if (adds_span) call$span <- NULL
+    if (has_cited && !is.null(get("cited", inherits = FALSE))) {
+      call$cited <- .bb_drop(.bb_span_first(get("cited", inherits = FALSE), span_first), years)
+    }
+    .forward(call, inner, frame, data = papers)
+  }
+  given <- formals(inner)
+  added <- c(if (adds_span) alist(span = NULL), alist(drop = NULL))
+  # Last, after any `...`: they are given by name, and what a call gives by position goes where it went.
+  formals(outer) <- c(given, added)
+  outer
+}
+
+# Every verb of the package that reads `data` and has `span` takes `drop` beside it.
+.spanned <- Filter(\(name) {
+  held <- get(name, envir = environment(.subject))
+  is.function(held) && !startsWith(name, ".") && identical(names(formals(held))[1L], "data") &&
+    "span" %in% names(formals(held)) && !("drop" %in% names(formals(held)))
+}, setdiff(ls(environment(.subject)), names(.subjects)))
+list2env(stats::setNames(lapply(.spanned, \(name) .with_years(get(name, envir = environment(.subject)))), .spanned),
+         envir = environment(.subject))
+
+# The verbs that clean, list or reshape the papers take both: they work on the papers of the years asked for.
+.cleaners <- c("author_clean", "country_extract", "data_clean", "data_deduplicate", "data_duplicates", "data_long",
+               "data_replace", "data_search", "data_bibliometrix", "data_bibnets", "gender_infer", "institution_clean",
+               "institution_list", "institution_merge", "keyword_clean", "keyword_extract", "keyword_merge",
+               "reference_clean", "reference_list", "reference_resolve", "review_suggest")
+list2env(stats::setNames(lapply(.cleaners, \(name) .with_years(get(name, envir = environment(.subject)), adds_span = TRUE)),
+                         .cleaners), envir = environment(.subject))
 
 # ---- every analysis takes `plot` and `n` -----------------------------------------------------
 

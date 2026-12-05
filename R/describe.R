@@ -105,6 +105,9 @@
   sprintf("%s (%s)", format(n, big.mark = ","), if (of > 0) sprintf("%.1f%%", 100 * n / of) else "-")
 }
 
+# A count as it is written in a message: "1,300".
+.bb_counted <- function(n) format(n, big.mark = ",", scientific = FALSE, trim = TRUE)
+
 # A count of papers in words: "1 paper", "1,300 papers".
 .bb_papers <- function(n) sprintf("%s paper%s", format(n, big.mark = ","), ifelse(n == 1, "", "s"))
 
@@ -850,7 +853,17 @@ plot.scientometrics_tables <- function(x, ...) {
 #'   [source_bradford()], `"fit"` for [authorship_lotka()], `"fit"` and `"fitted"` for
 #'   [field_growth()], or `"tests"` for [keyword_trends()]. Default `NULL`: the main table.
 #' @param row.names,optional Unused; present for the generic.
-#' @param combined For a [field_trends()] or [vocabulary_trends()] result:
+#' @param span,drop For a figure by year: the years drawn. `span` is the
+#'   first and the last, such as `c(NA, 2025)` (`NA` leaves an end open);
+#'   `drop` is years left out, such as `2026`. The rows of those years are
+#'   taken from the result as it was computed: nothing is counted again, so
+#'   a share stays what it was among all the years. To count without the
+#'   years, give `span` or `drop` to the analysis. Default `NULL`: every year.
+#' @param combined For a figure of several panels: `TRUE` (the default) for
+#'   the panels in one figure, `FALSE` for one figure per panel (the periods
+#'   of `every`, the entries of [figure_panels()], the indicators of a
+#'   comparison). A figure of one panel is the same either way. For a
+#'   [field_trends()], [vocabulary_trends()] or [authorship_trends()] result:
 #'   `TRUE` (default) draws one figure with a panel per indicator; `FALSE`
 #'   gives one figure per section, a list named by section that prints them
 #'   one after the other.
@@ -1490,6 +1503,9 @@ summary.scientometrics_result <- function(object, ...) {
 #'   `c(2000, NA)`. Papers outside it, and papers without a year, are left
 #'   out before anything is counted, so the result is that of the same call
 #'   on those papers alone. Default `NULL`: every paper.
+#' @param drop Years left out, such as `2026` for a year still under way or
+#'   `c(2020, 2021)`: their papers are taken out before anything is counted,
+#'   as those outside `span` are. Default `NULL`: none.
 #' @param every Describe each period of this many years on its own: `10` for
 #'   decades (`1980-1989`, `1990-1999` ...), `5`, or `1` for single years.
 #'   Periods start at multiples of `every`, so they do not depend on the
@@ -2060,7 +2076,10 @@ summary.scientometrics_result <- function(object, ...) {
   }, add = TRUE, after = FALSE)
   set.seed(seed, kind = "L'Ecuyer-CMRG")
   first <- get(".Random.seed", envir = globalenv(), inherits = FALSE)
-  streams <- Reduce(\(stream, i) parallel::nextRNGStream(stream), seq_len(reps - 1L), first, accumulate = TRUE)
+  # One draw has the first stream alone: Reduce() over nothing hands back the stream itself, not a list of one.
+  streams <- if (reps == 1L) list(first) else {
+    Reduce(\(stream, i) parallel::nextRNGStream(stream), seq_len(reps - 1L), first, accumulate = TRUE)
+  }
   run <- \(stream) {
     assign(".Random.seed", stream, envir = globalenv())
     one()
@@ -2670,6 +2689,9 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
 #'   `c(2000, NA)`. Papers outside it, and papers without a year, are left
 #'   out before anything is counted, so the result is that of the same call
 #'   on those papers alone. Default `NULL`: every paper.
+#' @param drop Years left out, such as `2026` for a year still under way or
+#'   `c(2020, 2021)`: their papers are taken out before anything is counted,
+#'   as those outside `span` are. Default `NULL`: none.
 #' @param every Describe each period of this many years on its own: `10` for
 #'   decades (`1980-1989`, `1990-1999` ...), `5`, or `1` for single years.
 #'   Periods start at multiples of `every`, so they do not depend on the
@@ -4015,8 +4037,8 @@ data_descriptives <- function(data, fields = NULL, n = 20, min_papers = c(1, 2, 
                    span = NULL, every = NULL, remove = NULL, cited = NULL, ...) {
   share <- .earlier_arguments(list(...), c(top = "share"), if (!missing(share)) "share")$now$share %||% share
   remove <- .bb_remove_list(remove)
-  data <- .bb_cited(.bb_check(data), cited, "data_descriptives")
-  data <- .bb_span(data, span)
+  # References that are not counted are not laid beside the papers.
+  data <- .bb_cited(.bb_check(data), if (isFALSE(references)) NULL else cited, "data_descriptives", span)
   n <- .bb_n(n)
   .bb_whole(cores, "cores")
   .bb_whole(current_year, "current_year")
@@ -4533,16 +4555,18 @@ figure_save <- function(x, path, type = NULL, measure = NULL, width = 160, heigh
 #' @rdname scientometrics_result
 #' @export
 plot.scientometrics_result <- function(x, type = NULL, measure = NULL, case = c("title", "asis"),
-                                       label = c("percent", "count", "none"), combined = TRUE, n = NULL, ...) {
+                                       label = c("percent", "count", "none"), combined = TRUE, n = NULL, span = NULL,
+                                       drop = NULL, ...) {
+  x <- .bb_years_drawn(x, span, drop)
   case <- match.arg(case)
   label <- match.arg(label)
   if (!(isTRUE(combined) || isFALSE(combined))) .bad_input("`combined` must be TRUE or FALSE")
   about <- attr(x, "describe")
   if (!is.null(n)) x <- .bb_first_entries(x, .bb_n(n))
   if (combined) return(.bb_uniform(.bb_draw(x, type, measure, case, label)))
+  # Any other figure of several panels gives its panels, one figure each; a figure of one panel is given as it is.
   if (!(about$kind %in% c("field_status", "keyword_status", "author_status"))) {
-    .bad_input(sprintf("`combined = FALSE` is for a field_trends(), vocabulary_trends() or authorship_trends() result, not a result of kind \"%s\"",
-                       about$kind))
+    return(.bb_figure_apart(.bb_uniform(.bb_draw(x, type, measure, case, label))))
   }
   if (!is.null(type)) .bad_input(sprintf("`type` is not for a result of kind \"%s\"", about$kind))
   # One figure per section, of the sections that hold an indicator asked for.
@@ -4575,6 +4599,52 @@ plot.scientometrics_result <- function(x, type = NULL, measure = NULL, case = c(
 print.scientometrics_figures <- function(x, ...) {
   lapply(unclass(x), print)
   invisible(x)
+}
+
+# The panels of a figure, one figure each, named by their panel: the figure is drawn again on the rows of each
+# value of the column its panels are made of, and keeps the strip that names the panel. A figure without panels
+# is returned as it is. The columns a long ranking is laid in (`column`) are one figure, not panels.
+.bb_figure_apart <- function(figure) {
+  if (!inherits(figure, "ggplot")) return(figure)
+  by <- unique(unlist(lapply(figure$facet$params$facets, \(facet) setdiff(all.vars(facet), ".data"))))
+  by <- setdiff(by, "column")
+  tables <- c(list(figure$data), lapply(figure$layers, \(layer) layer$data))
+  tables <- Filter(\(table) is.data.frame(table) && all(by %in% names(table)), tables)
+  if (length(by) == 0L || length(tables) == 0L) return(figure)
+  panel_of <- \(table) do.call(paste, c(lapply(table[by], as.character), sep = ", "))
+  # The panels in the order the figure lays them: the levels of a factor, or the order of the rows.
+  ordered <- tables[[1L]][do.call(order, lapply(tables[[1L]][by], \(column) {
+    if (is.factor(column)) as.integer(column) else match(column, unique(column))
+  })), , drop = FALSE]
+  panels <- unique(panel_of(ordered))
+  if (length(panels) < 2L) return(figure)
+  rows_of <- \(table, panel) {
+    if (is.data.frame(table) && all(by %in% names(table))) table[panel_of(table) == panel, , drop = FALSE] else table
+  }
+  figures <- lapply(stats::setNames(nm = panels), \(panel) {
+    one <- figure
+    one$data <- rows_of(figure$data, panel)
+    # A layer is shared with the figure it came from: each panel has its own, with its own rows.
+    one$layers <- lapply(figure$layers, \(layer) ggplot2::ggproto(NULL, layer, data = rows_of(layer$data, panel)))
+    one
+  })
+  structure(figures, class = "scientometrics_figures")
+}
+
+# The same result with the years of `span` alone and without the years `drop`, for a figure: every table of the
+# result that is by year (a column `year`) keeps the rows of those years. Nothing is computed again: a share or a
+# running total stays what it was among all the years. A result with no table by year has no years to choose.
+.bb_years_drawn <- function(x, span, drop) {
+  if (is.null(span) && is.null(drop)) return(x)
+  tables <- unclass(x)
+  by_year <- vapply(tables, \(table) is.data.frame(table) && "year" %in% names(table), logical(1))
+  if (!any(by_year)) .bad_input("`span` and `drop` are for a figure by year; this result has no table by year")
+  x[by_year] <- lapply(tables[by_year], \(table) {
+    kept <- .bb_drop(if (is.null(span)) table else .bb_span(table, span, year = "year"), drop)
+    rownames(kept) <- NULL
+    kept
+  })
+  x
 }
 
 # The same result with its first `n` entries alone, for a figure of fewer entries than the result holds. A

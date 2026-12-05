@@ -14,7 +14,9 @@ institution_clean(
   affiliations = "addresses",
   replace = NULL,
   openalex = FALSE,
-  mailto = NULL
+  mailto = NULL,
+  span = NULL,
+  drop = NULL
 )
 }
 \arguments{
@@ -56,6 +58,13 @@ It never renames an institution OpenAlex identified. Default \code{NULL}.}
 
 \item{mailto}{With \code{openalex = TRUE}, an e-mail address for OpenAlex's
 polite pool, sent only to OpenAlex. Default \code{NULL}: none.}
+
+\item{span, drop}{The papers the verb works on, by their year: \code{span} is
+the first and the last year, such as \code{c(2000, 2025)}, both included
+(\code{NA} leaves an end open; papers without a year are then left out);
+\code{drop} is years left out, such as \code{2026}. The papers of other years
+are taken out first, so the result is that of the same call on the
+papers left. Default \code{NULL}: every paper.}
 }
 \value{
 A \code{data.frame}, the bibliography in tidy columns, one row per

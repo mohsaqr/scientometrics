@@ -78,7 +78,10 @@ test_that("the result is the data with AU_UN; without OpenAlex every institution
   expect_identical(out$AU_UN[5], "NANKAI UNIVERSITY; ACME")
   all <- ic(papers, openalex = FALSE, output = "all")
   expect_identical(all$AU_UN_ID[5], "NA; NA")
-  expect_message(.institutions_clean(papers, openalex = FALSE), "from address text 6")
+  expect_message(.institutions_clean(papers, openalex = FALSE), "institutions: [0-9,]+ institutions in [0-9,]+ of [0-9,]+ papers \\([0-9.]+%\\)")
+  # Nothing is said of OpenAlex where it linked nothing.
+  said <- testthat::capture_messages(.institutions_clean(papers, openalex = FALSE))
+  expect_false(any(grepl("OpenAlex", said)))
 })
 
 test_that("OpenAlex identifies institutions and teaches the addresses", {
@@ -91,7 +94,7 @@ test_that("OpenAlex identifies institutions and teaches the addresses", {
   # Paper C by name (accents lost), paper D by the address OpenAlex linked.
   expect_identical(out$AU_UN_ID[3:4], c("I1", "I1"))
   expect_message(.institutions_clean(institution_papers(), openalex = TRUE, cache = NULL),
-                 "by OpenAlex ID 3, by an address OpenAlex linked 1, by OpenAlex name 1")
+                 "linked by OpenAlex ID 3, by an address it linked 1, by its name 1")
 })
 
 test_that("the cache keeps OpenAlex's answers, so a second run asks nothing", {
@@ -202,7 +205,7 @@ test_that("institutions_merge applies yes, and undoes a confirmed match marked n
   expect_false(is.na(out$AU_UN_ID[6]))
   expect_identical(out$AU_UN[3], "UNIVERSITT GTTINGEN")
   expect_identical(out$AU_UN_ID[3], "NA")
-  expect_message(.institutions_merge(papers, decisions = sheet, openalex = TRUE, cache = NULL), "1 merge\\(s\\) applied, 1 confirmed")
+  expect_message(.institutions_merge(papers, decisions = sheet, openalex = TRUE, cache = NULL), "institution_merge: 1 merged, 1 unmerged")
   # The answers under another column name give the same result.
   renamed <- transform(checked, merge_KB = merge, merge = NULL)
   expect_identical(suppressMessages(.institutions_merge(papers, decisions = renamed, openalex = TRUE, cache = NULL, output = "all",
@@ -253,7 +256,7 @@ addressed <- data_tidy(data.frame(addresses = c(
 test_that("by default nothing is sent anywhere and only what names an institution is taken", {
   expect_false(formals(institution_clean)$openalex)
   expect_false(formals(institution_merge)$openalex)
-  expect_message(cleaned <- institution_clean(addressed), "2 addresses name no institution")
+  expect_message(cleaned <- institution_clean(addressed), "2 addresses without an institution left out")
   # Hand-read: Queen's University once (two addresses, one name), nothing for the department and the
   # title, Oulu once whatever its capitals and spacing, the Escuela by its word with an accent, and
   # EPFL, which no word marks, by its first part as written.
@@ -303,7 +306,7 @@ test_that("a name with and without a leading The is one name when both are writt
     "The Open University, Milton Keynes, United Kingdom",
     "The British University, Dubai, United Arab Emirates", "British University, Hanoi, Viet Nam"),
     stringsAsFactors = FALSE))
-  expect_message(cleaned <- institution_clean(articled), "1 names differ from another only by a leading \"The\"")
+  expect_message(cleaned <- institution_clean(articled), "1 names made one across a leading \"The\"")
   # Oulu is written without the article in most papers: that form is kept for all three.
   expect_identical(cleaned$institutions[1:3], rep("UNIVERSITY OF OULU", 3L))
   # The Open University is never written without its article here: it keeps it.
@@ -343,7 +346,7 @@ test_that("institution_merge() applies a sheet of the earlier format to tidy dat
     year = 2020:2022, stringsAsFactors = FALSE))
   checked <- data.frame(name = "UNIVERSITY OF TURKU", institution = "TURKU UNIVERSITY",
                         institution_backup = "TURKU UNIVERSITY", status = "needs_revision", merge = "yes")
-  expect_message(merged <- institution_merge(turku, decisions = checked), "1 merge\\(s\\) applied, 0 confirmed")
+  expect_message(merged <- institution_merge(turku, decisions = checked), "institution_merge: 1 merged, 0 unmerged")
   # Hand-read: yes moves TURKU UNIVERSITY to its name; no leaves the names as institution_clean() reads them.
   expect_identical(merged$institutions, c("UNIVERSITY OF TURKU", "UNIVERSITY OF TURKU", "UNIVERSITY OF OULU"))
   kept <- suppressMessages(institution_merge(turku, decisions = transform(checked, merge = "no")))

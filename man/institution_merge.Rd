@@ -16,7 +16,9 @@ institution_merge(
   mailto = NULL,
   output = c("all", "minimal"),
   merge_column = "merge",
-  include = "conservative"
+  include = "conservative",
+  span = NULL,
+  drop = NULL
 )
 }
 \arguments{
@@ -60,6 +62,13 @@ with an answer decides. Not read with \code{by = "edit"}.}
 
 \item{include}{The kinds of difference merged without asking, as in
 \code{\link[=institution_clean]{institution_clean()}}. Default \code{"conservative"}.}
+
+\item{span, drop}{The papers the verb works on, by their year: \code{span} is
+the first and the last year, such as \code{c(2000, 2025)}, both included
+(\code{NA} leaves an end open; papers without a year are then left out);
+\code{drop} is years left out, such as \code{2026}. The papers of other years
+are taken out first, so the result is that of the same call on the
+papers left. Default \code{NULL}: every paper.}
 }
 \value{
 A \code{data.frame}, the bibliography in tidy columns, one row per

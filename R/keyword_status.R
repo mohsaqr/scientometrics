@@ -480,6 +480,9 @@
 #'   `NULL`: every year with a paper. The papers before the span are still
 #'   read as the history of the keywords (new keywords, new pairs, survival);
 #'   the papers after it are not read.
+#' @param drop Years left out, such as `2026` for a year still under way or
+#'   `c(2020, 2021)`: their papers are taken out before anything is counted,
+#'   as those outside `span` are. Default `NULL`: none.
 #' @param leading The length of the list of most used keywords whose turnover
 #'   is followed, a whole number of 1 or more. Default 10.
 #' @param s,gamma Kleinberg's burst model: `s` is the rate of a burst over

@@ -311,6 +311,12 @@
 #'   such as `"a"` is refused), nor inside an author's name, which it would
 #'   split.
 #'
+#' @param span,drop The papers the verb works on, by their year: `span` is
+#'   the first and the last year, such as `c(2000, 2025)`, both included
+#'   (`NA` leaves an end open; papers without a year are then left out);
+#'   `drop` is years left out, such as `2026`. The papers of other years
+#'   are taken out first, so the result is that of the same call on the
+#'   papers left. Default `NULL`: every paper.
 #' @return With `output = "data"`, the bibliography as [data_tidy()] gives it,
 #'   with `gender` added (replaced if present): `"female"`, `"male"` or
 #'   `"unassigned"` for each author, in the order of the authors and

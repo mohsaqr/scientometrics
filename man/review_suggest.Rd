@@ -9,7 +9,9 @@ review_suggest(
   columns = "DE",
   skip = NULL,
   meaning = TRUE,
-  include = "conservative"
+  include = "conservative",
+  span = NULL,
+  drop = NULL
 )
 }
 \arguments{
@@ -32,6 +34,13 @@ needs the sbert package and its model, downloaded once. \code{FALSE} leaves
 
 \item{include}{What already counts as one keyword, as in \code{\link[=keyword_clean]{keyword_clean()}}:
 forms that are one are not proposed as a pair. Default \code{"conservative"}.}
+
+\item{span, drop}{The papers the verb works on, by their year: \code{span} is
+the first and the last year, such as \code{c(2000, 2025)}, both included
+(\code{NA} leaves an end open; papers without a year are then left out);
+\code{drop} is years left out, such as \code{2026}. The papers of other years
+are taken out first, so the result is that of the same call on the
+papers left. Default \code{NULL}: every paper.}
 }
 \value{
 A \code{saqr_proposals} object: the pairs, with room for the AI's

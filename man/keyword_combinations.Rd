@@ -18,6 +18,7 @@ keyword_combinations(
   remove = NULL,
   ...,
   plus = FALSE,
+  drop = NULL,
   plot = FALSE
 )
 
@@ -30,6 +31,7 @@ author_combinations(
   span = NULL,
   remove = NULL,
   ...,
+  drop = NULL,
   plot = FALSE
 )
 
@@ -42,6 +44,7 @@ country_combinations(
   span = NULL,
   remove = NULL,
   ...,
+  drop = NULL,
   plot = FALSE
 )
 
@@ -54,6 +57,7 @@ institution_combinations(
   span = NULL,
   remove = NULL,
   ...,
+  drop = NULL,
   plot = FALSE
 )
 }
@@ -87,6 +91,10 @@ Any other argument is refused.}
 
 \item{plus}{For keywords only: \code{TRUE} counts the Keywords Plus of the database in place of the
 authors' keywords. Default \code{FALSE}.}
+
+\item{drop}{Years left out, such as \code{2026} for a year still under way or
+\code{c(2020, 2021)}: their papers are taken out before anything is counted,
+as those outside \code{span} are. Default \code{NULL}: none.}
 
 \item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}

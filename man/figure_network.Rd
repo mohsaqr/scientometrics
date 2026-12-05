@@ -18,7 +18,8 @@ figure_network(
   span = NULL,
   remove = NULL,
   communities = FALSE,
-  ...
+  ...,
+  drop = NULL
 )
 }
 \arguments{
@@ -78,6 +79,10 @@ as \code{layout}, \code{groups}, \code{node_size_range} or \code{edge_alpha}; it
 the style the network carries. Not used for papers. \code{top_n}, the earlier
 name of \code{n}, is taken for this version with a warning of class
 \code{scientometrics_renamed}.}
+
+\item{drop}{Years left out, such as \code{2026} for a year still under way or
+\code{c(2020, 2021)}: their papers are taken out before anything is counted,
+as those outside \code{span} are. Default \code{NULL}: none.}
 }
 \value{
 From the papers, a \code{ggplot} of three layers: the links as paths

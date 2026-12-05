@@ -26,6 +26,7 @@ keyword_descriptives(
   first_last_weight = 2,
   position_weights = c(1, 0.8, 0.6, 0.4),
   plus = FALSE,
+  drop = NULL,
   plot = FALSE
 )
 
@@ -43,6 +44,7 @@ author_descriptives(
     "geometric", "position_weighted"),
   first_last_weight = 2,
   position_weights = c(1, 0.8, 0.6, 0.4),
+  drop = NULL,
   plot = FALSE
 )
 
@@ -60,6 +62,7 @@ source_descriptives(
     "geometric", "position_weighted"),
   first_last_weight = 2,
   position_weights = c(1, 0.8, 0.6, 0.4),
+  drop = NULL,
   plot = FALSE
 )
 
@@ -77,6 +80,7 @@ country_descriptives(
     "geometric", "position_weighted"),
   first_last_weight = 2,
   position_weights = c(1, 0.8, 0.6, 0.4),
+  drop = NULL,
   plot = FALSE
 )
 
@@ -94,6 +98,7 @@ institution_descriptives(
     "geometric", "position_weighted"),
   first_last_weight = 2,
   position_weights = c(1, 0.8, 0.6, 0.4),
+  drop = NULL,
   plot = FALSE
 )
 
@@ -111,6 +116,7 @@ type_descriptives(
     "geometric", "position_weighted"),
   first_last_weight = 2,
   position_weights = c(1, 0.8, 0.6, 0.4),
+  drop = NULL,
   plot = FALSE
 )
 
@@ -123,6 +129,7 @@ field_descriptives(
   span = NULL,
   every = NULL,
   remove = NULL,
+  drop = NULL,
   n = 20,
   plot = FALSE
 )
@@ -186,6 +193,10 @@ left out. Default \code{NULL}: nothing.}
 
 \item{plus}{For keywords only: \code{TRUE} counts the Keywords Plus of the database in place of the
 authors' keywords. Default \code{FALSE}.}
+
+\item{drop}{Years left out, such as \code{2026} for a year still under way or
+\code{c(2020, 2021)}: their papers are taken out before anything is counted,
+as those outside \code{span} are. Default \code{NULL}: none.}
 
 \item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}

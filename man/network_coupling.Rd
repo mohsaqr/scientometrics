@@ -27,6 +27,7 @@ network_coupling(
   remove = NULL,
   cited = NULL,
   ...,
+  drop = NULL,
   plot = FALSE
 )
 }
@@ -104,6 +105,10 @@ references of a paper without a year are not in the table. Default
 
 \item{...}{Further arguments of the bibnets builder, such as
 \code{deduplicate} or \code{strip_quotes}.}
+
+\item{drop}{Years left out, such as \code{2026} for a year still under way or
+\code{c(2020, 2021)}: their papers are taken out before anything is counted,
+as those outside \code{span} are. Default \code{NULL}: none.}
 
 \item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}

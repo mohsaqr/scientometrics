@@ -509,6 +509,12 @@
 #'   of 1 or more, or `Inf` or `"all"` for every one. Default 20 (until 0.2.2
 #'   every reference was returned).
 #'
+#' @param span,drop The papers the verb works on, by their year: `span` is
+#'   the first and the last year, such as `c(2000, 2025)`, both included
+#'   (`NA` leaves an end open; papers without a year are then left out);
+#'   `drop` is years left out, such as `2026`. The papers of other years
+#'   are taken out first, so the result is that of the same call on the
+#'   papers left. Default `NULL`: every paper.
 #' @return A `scientometrics_result` holding one table,
 #'   `get_results(x, "frequencies")`, with one row per distinct spelling of a
 #'   reference, the most cited first (then in the order of the alphabet):

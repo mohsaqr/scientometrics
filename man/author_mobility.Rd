@@ -12,6 +12,7 @@ author_mobility(
   span = NULL,
   sep = ";",
   by_name = TRUE,
+  drop = NULL,
   plot = FALSE
 )
 }
@@ -46,6 +47,10 @@ move. Default 2.}
 written name: \code{TRUE} (the default) or \code{FALSE}, which leaves those
 authorships out and counts them in the message. With \code{FALSE}, data
 that has no identifiers at all has no author to follow and is refused.}
+
+\item{drop}{Years left out, such as \code{2026} for a year still under way or
+\code{c(2020, 2021)}: their papers are taken out before anything is counted,
+as those outside \code{span} are. Default \code{NULL}: none.}
 
 \item{plot}{Whether to draw as well: \code{FALSE} (the default) or \code{TRUE}, the
 flows of the authors shown, migrants and travellers apart. \code{plot(x, type = "map")} and \code{\link[=figure_map]{figure_map()}} draw those flows as arrows on a map of the

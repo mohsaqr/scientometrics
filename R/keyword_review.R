@@ -1348,6 +1348,12 @@ print.saqr_review <- function(x, ...) {
 #' @param include What already counts as one keyword, as in [keyword_clean()]:
 #'   forms that are one are not proposed as a pair. Default `"conservative"`.
 #'
+#' @param span,drop The papers the verb works on, by their year: `span` is
+#'   the first and the last year, such as `c(2000, 2025)`, both included
+#'   (`NA` leaves an end open; papers without a year are then left out);
+#'   `drop` is years left out, such as `2026`. The papers of other years
+#'   are taken out first, so the result is that of the same call on the
+#'   papers left. Default `NULL`: every paper.
 #' @return A `saqr_proposals` object: the pairs, with room for the AI's
 #'   answers. Print it for an overview. `as.data.frame(x)` gives one row per
 #'   pair, in the order above: `pair` (its number), `keyword` (the suggested

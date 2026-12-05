@@ -157,6 +157,9 @@
 #'   needs to be read: a whole number of 2 or more, since one paper shows no
 #'   move. Default 2.
 #' @param span The years read, as `c(first, last)`. Default `NULL`: all.
+#' @param drop Years left out, such as `2026` for a year still under way or
+#'   `c(2020, 2021)`: their papers are taken out before anything is counted,
+#'   as those outside `span` are. Default `NULL`: none.
 #' @param sep The separator between the authors of a paper. Default `";"`.
 #' @param plot Whether to draw as well: `FALSE` (the default) or `TRUE`, the
 #'   flows of the authors shown, migrants and travellers apart. `plot(x, type

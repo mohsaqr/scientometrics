@@ -9,7 +9,9 @@ data_long(
   data,
   field = c("authors", "keywords", "keywords_plus", "institutions", "countries",
     "references"),
-  sep = ";"
+  sep = ";",
+  span = NULL,
+  drop = NULL
 )
 
 data_wide(
@@ -29,6 +31,13 @@ data frame.}
 \code{country}) or \code{"references"}.}
 
 \item{sep}{The separator of the values, one string. Default \code{";"}.}
+
+\item{span, drop}{The papers the verb works on, by their year: \code{span} is
+the first and the last year, such as \code{c(2000, 2025)}, both included
+(\code{NA} leaves an end open; papers without a year are then left out);
+\code{drop} is years left out, such as \code{2026}. The papers of other years
+are taken out first, so the result is that of the same call on the
+papers left. Default \code{NULL}: every paper.}
 
 \item{long}{A data frame with \code{id} and the value column \code{data_long()} names
 for \code{field} (\code{author}, \code{keyword}, ...), and optionally \code{position}; most

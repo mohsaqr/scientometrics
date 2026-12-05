@@ -101,6 +101,12 @@ data_tidy <- function(data) {
   papers[c("id", setdiff(names(papers), "id"))]
 }
 
+#' @param span,drop The papers the verb works on, by their year: `span` is
+#'   the first and the last year, such as `c(2000, 2025)`, both included
+#'   (`NA` leaves an end open; papers without a year are then left out);
+#'   `drop` is years left out, such as `2026`. The papers of other years
+#'   are taken out first, so the result is that of the same call on the
+#'   papers left. Default `NULL`: every paper.
 #' @rdname data_tidy
 #' @export
 data_bibliometrix <- function(data) {
@@ -426,6 +432,9 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, keep = NULL
   if (large) {
     message(sprintf("data_read: %s, %s%s", .rd_files_said(of), .rd_bytes_said(total),
                     if (is.na(free)) "" else sprintf("; %s of memory are free", .rd_bytes_said(free))))
+    if (check_memory && is.na(free)) {
+      message("data_read: the free memory cannot be told on this system, so the reading is not checked against it")
+    }
   }
   # With every column the result is at least as large as the files: refused before anything is read.
   if (is.null(drop) && is.null(keep)) .rd_memory_before(total, of, free, cache)
@@ -516,10 +525,12 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, keep = NULL
       }
     }
   }
-  stacked <- .bb_stack_frames(read)
-  # The tables of the files are let go before the result is made: their text is shared with it, their columns
-  # are not.
+  # The tables of the files are let go column by column while the result is made: their text is shared with it,
+  # their columns are not.
+  holder <- new.env(parent = emptyenv())
+  holder$frames <- read
   rm(read)
+  stacked <- .bb_stack_released(holder)
   .rd_repeats_said(stacked)
   if (!is.null(keep)) stacked <- stacked[intersect(names(stacked), keep)]
   data_tidy(stacked)
@@ -585,6 +596,32 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, keep = NULL
   list2DF(stacked)
 }
 
+# The data frames of `holder$frames` as one, as .bb_stack_frames() makes it, with each column taken out of the
+# frames once it is laid in the result: what is held at the most is the frames and one column more, not the frames
+# and the whole result. The frames come in an environment so that no other name keeps their columns alive; they
+# are gone from it afterwards.
+.bb_stack_released <- function(holder) {
+  rows <- vapply(holder$frames, nrow, integer(1))
+  columns <- unique(unlist(lapply(holder$frames, names)))
+  if (length(rows) == 1L) {
+    only <- holder$frames[[1L]]
+    holder$frames <- NULL
+    return(only)
+  }
+  stacked <- stats::setNames(vector("list", length(columns)), columns)
+  # A loop, and not lapply(): each column leaves the frames before the next one is made.
+  for (column in columns) {
+    stacked[[column]] <- unlist(lapply(seq_along(rows), \(i) holder$frames[[i]][[column]] %||% rep(NA, rows[[i]])),
+                                use.names = FALSE)
+    holder$frames <- lapply(holder$frames, \(frame) {
+      frame[[column]] <- NULL
+      frame
+    })
+  }
+  holder$frames <- NULL
+  list2DF(stacked)
+}
+
 # The column each field of several values is held in.
 .bb_long_columns <- c(authors = "authors", keywords = "keywords", keywords_plus = "keywords_plus",
                       institutions = "institutions", countries = "country", references = "references")
@@ -626,6 +663,12 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, keep = NULL
 #'   for `field` (`author`, `keyword`, ...), and optionally `position`; most
 #'   often the result of `data_long()`, edited.
 #'
+#' @param span,drop The papers the verb works on, by their year: `span` is
+#'   the first and the last year, such as `c(2000, 2025)`, both included
+#'   (`NA` leaves an end open; papers without a year are then left out);
+#'   `drop` is years left out, such as `2026`. The papers of other years
+#'   are taken out first, so the result is that of the same call on the
+#'   papers left. Default `NULL`: every paper.
 #' @return `data_long()`: a base `data.frame`, one row per paper and value,
 #'   with `id`, the value (`author`, `keyword`, `keyword_plus`,
 #'   `institution`, `country` or `reference`, as text) and `position` (an

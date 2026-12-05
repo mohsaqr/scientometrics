@@ -579,6 +579,12 @@
 #'   bibliometrix tag such as `"AU"` is read too.
 #' @param sep The separator of the names of a paper. Default `";"`.
 #'
+#' @param span,drop The papers the verb works on, by their year: `span` is
+#'   the first and the last year, such as `c(2000, 2025)`, both included
+#'   (`NA` leaves an end open; papers without a year are then left out);
+#'   `drop` is years left out, such as `2026`. The papers of other years
+#'   are taken out first, so the result is that of the same call on the
+#'   papers left. Default `NULL`: every paper.
 #' @return A `data.frame`, the bibliography in tidy columns, one row per paper
 #'   and in the same order: `column` holds the cleaned names, joined by
 #'   `"<sep> "`, and `<column>_original` the names as they were (kept from an
@@ -759,6 +765,12 @@ author_clean <- function(data, include = "accents", decisions = NULL, find = "al
 #'   left with no keyword gets `NA`. A message counts what was removed and
 #'   names the values the data does not hold. Default `NULL`: nothing.
 #'
+#' @param span,drop The papers the verb works on, by their year: `span` is
+#'   the first and the last year, such as `c(2000, 2025)`, both included
+#'   (`NA` leaves an end open; papers without a year are then left out);
+#'   `drop` is years left out, such as `2026`. The papers of other years
+#'   are taken out first, so the result is that of the same call on the
+#'   papers left. Default `NULL`: every paper.
 #' @return A `data.frame`, the bibliography in tidy columns, one row per
 #'   paper and in the same order: each column of `columns` holds the cleaned
 #'   keywords in capitals, joined by `"; "`, each keyword once per paper, and
@@ -900,6 +912,12 @@ keyword_clean <- function(data, include = "conservative", decisions = NULL, find
 #' @param mailto With `openalex = TRUE`, an e-mail address for OpenAlex's
 #'   polite pool, sent only to OpenAlex. Default `NULL`: none.
 #'
+#' @param span,drop The papers the verb works on, by their year: `span` is
+#'   the first and the last year, such as `c(2000, 2025)`, both included
+#'   (`NA` leaves an end open; papers without a year are then left out);
+#'   `drop` is years left out, such as `2026`. The papers of other years
+#'   are taken out first, so the result is that of the same call on the
+#'   papers left. Default `NULL`: every paper.
 #' @return A `data.frame`, the bibliography in tidy columns, one row per
 #'   paper and in the same order, with two columns added or replaced:
 #'   `institutions` (the institutions of the paper in the order of its
@@ -1042,6 +1060,12 @@ institution_clean <- function(data, include = "conservative", decisions = NULL, 
 #'   Default 500; larger groups are not compared, and are counted in a
 #'   message.
 #'
+#' @param span,drop The papers the verb works on, by their year: `span` is
+#'   the first and the last year, such as `c(2000, 2025)`, both included
+#'   (`NA` leaves an end open; papers without a year are then left out);
+#'   `drop` is years left out, such as `2026`. The papers of other years
+#'   are taken out first, so the result is that of the same call on the
+#'   papers left. Default `NULL`: every paper.
 #' @return A `data.frame`, the bibliography in tidy columns, one row per
 #'   paper and in the same order: `references` holds the cleaned references,
 #'   each work once per paper, joined by `"<sep> "`, and `references_original`

@@ -16,6 +16,7 @@ author_hindex(
   remove = NULL,
   gender = NULL,
   position = NULL,
+  drop = NULL,
   plot = FALSE
 )
 
@@ -29,6 +30,7 @@ source_hindex(
   remove = NULL,
   gender = NULL,
   position = NULL,
+  drop = NULL,
   plot = FALSE
 )
 }
@@ -94,6 +96,10 @@ author without citations). The indices of all papers are the same for every
 author of a paper, whoever led it; this argument is how to tell them
 apart. In a field that lists authors alphabetically the place says
 nothing (\code{\link[=authorship_order]{authorship_order()}}). Default \code{NULL}: all papers.}
+
+\item{drop}{Years left out, such as \code{2026} for a year still under way or
+\code{c(2020, 2021)}: their papers are taken out before anything is counted,
+as those outside \code{span} are. Default \code{NULL}: none.}
 
 \item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}

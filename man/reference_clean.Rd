@@ -12,7 +12,9 @@ reference_clean(
   threshold = NULL,
   min_papers = 1,
   sep = ";",
-  block_limit = 500
+  block_limit = 500,
+  span = NULL,
+  drop = NULL
 )
 }
 \arguments{
@@ -47,6 +49,13 @@ to the sheet. Default 1. It changes nothing in the data.}
 year that are compared with each other, a whole number of at least 2.
 Default 500; larger groups are not compared, and are counted in a
 message.}
+
+\item{span, drop}{The papers the verb works on, by their year: \code{span} is
+the first and the last year, such as \code{c(2000, 2025)}, both included
+(\code{NA} leaves an end open; papers without a year are then left out);
+\code{drop} is years left out, such as \code{2026}. The papers of other years
+are taken out first, so the result is that of the same call on the
+papers left. Default \code{NULL}: every paper.}
 }
 \value{
 A \code{data.frame}, the bibliography in tidy columns, one row per

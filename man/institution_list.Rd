@@ -4,7 +4,13 @@
 \alias{institution_list}
 \title{List what each address became when its institution was read}
 \usage{
-institution_list(data, affiliations = "addresses", sep = ";")
+institution_list(
+  data,
+  affiliations = "addresses",
+  sep = ";",
+  span = NULL,
+  drop = NULL
+)
 }
 \arguments{
 \item{data}{A bibliography (\code{\link[=data_tidy]{data_tidy()}}, \code{\link[=data_read]{data_read()}}) or a
@@ -14,6 +20,13 @@ bibliometrix data frame, one row per paper.}
 bibliometrix tag \code{"C1"} is read too.}
 
 \item{sep}{The separator of the addresses of a paper. Default \code{";"}.}
+
+\item{span, drop}{The papers the verb works on, by their year: \code{span} is
+the first and the last year, such as \code{c(2000, 2025)}, both included
+(\code{NA} leaves an end open; papers without a year are then left out);
+\code{drop} is years left out, such as \code{2026}. The papers of other years
+are taken out first, so the result is that of the same call on the
+papers left. Default \code{NULL}: every paper.}
 }
 \value{
 A \code{data.frame} with one row per distinct address (as written,

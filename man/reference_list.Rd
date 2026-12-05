@@ -4,7 +4,7 @@
 \alias{reference_list}
 \title{List the cited references of a bibliography with the papers citing each}
 \usage{
-reference_list(data, n = 20, sep = ";")
+reference_list(data, n = 20, sep = ";", span = NULL, drop = NULL)
 }
 \arguments{
 \item{data}{A bibliography (\code{\link[=data_tidy]{data_tidy()}}, \code{\link[=data_read]{data_read()}}) or a
@@ -18,6 +18,13 @@ of 1 or more, or \code{Inf} or \code{"all"} for every one. Default 20 (until 0.2
 every reference was returned).}
 
 \item{sep}{The separator of the references of a paper. Default \code{";"}.}
+
+\item{span, drop}{The papers the verb works on, by their year: \code{span} is
+the first and the last year, such as \code{c(2000, 2025)}, both included
+(\code{NA} leaves an end open; papers without a year are then left out);
+\code{drop} is years left out, such as \code{2026}. The papers of other years
+are taken out first, so the result is that of the same call on the
+papers left. Default \code{NULL}: every paper.}
 }
 \value{
 A \code{scientometrics_result} holding one table,

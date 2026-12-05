@@ -10,7 +10,8 @@ reference_extract(
   cores = 1,
   sep = ";",
   span = NULL,
-  id = NULL
+  id = NULL,
+  drop = NULL
 )
 }
 \arguments{
@@ -36,6 +37,10 @@ every paper with a year.}
 values must be present, not blank, and differ from paper to paper, over
 every row of \code{data} (also the rows outside \code{span}). Given, the table has a
 column \code{id} beside \code{paper}. Default \code{NULL}: no \code{id} column.}
+
+\item{drop}{Years left out, such as \code{2026} for a year still under way or
+\code{c(2020, 2021)}: their papers are taken out before anything is counted,
+as those outside \code{span} are. Default \code{NULL}: none.}
 }
 \value{
 A \code{scientometrics_result} with one table, \code{get_results(x, "references")}, one row per citing paper and cited work:

@@ -10,7 +10,9 @@ country_extract(
   infer = TRUE,
   known = NULL,
   sep = ";",
-  replace = FALSE
+  replace = FALSE,
+  span = NULL,
+  drop = NULL
 )
 }
 \arguments{
@@ -34,6 +36,13 @@ beside the list the package holds. Default \code{NULL}.}
 a database states author by author, and any other country where the
 addresses give none. \code{TRUE} reads the addresses of every paper and
 replaces what the data held.}
+
+\item{span, drop}{The papers the verb works on, by their year: \code{span} is
+the first and the last year, such as \code{c(2000, 2025)}, both included
+(\code{NA} leaves an end open; papers without a year are then left out);
+\code{drop} is years left out, such as \code{2026}. The papers of other years
+are taken out first, so the result is that of the same call on the
+papers left. Default \code{NULL}: every paper.}
 }
 \value{
 The bibliography, tidy (a base \code{data.frame}, one row per paper),

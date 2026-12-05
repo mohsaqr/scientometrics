@@ -11,7 +11,9 @@ data_replace(
   from = "from",
   to = "to",
   merge = "merge",
-  sep = ";"
+  sep = ";",
+  span = NULL,
+  drop = NULL
 )
 }
 \arguments{
@@ -38,6 +40,13 @@ decides. A table without such a column is applied whole. Default
 \item{sep}{The separator of the values of a cell, one string. Default
 \code{";"}. \code{NULL} takes each cell as one value (a column such as
 \code{journal}).}
+
+\item{span, drop}{The papers the verb works on, by their year: \code{span} is
+the first and the last year, such as \code{c(2000, 2025)}, both included
+(\code{NA} leaves an end open; papers without a year are then left out);
+\code{drop} is years left out, such as \code{2026}. The papers of other years
+are taken out first, so the result is that of the same call on the
+papers left. Default \code{NULL}: every paper.}
 }
 \value{
 The bibliography, tidy (a base \code{data.frame}, one row per paper),

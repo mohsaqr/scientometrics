@@ -4,7 +4,7 @@
 \alias{data_duplicates}
 \title{List the records that may be one paper twice}
 \usage{
-data_duplicates(data, progress = NULL)
+data_duplicates(data, progress = NULL, span = NULL, drop = NULL)
 }
 \arguments{
 \item{data}{A bibliography (\code{\link[=data_tidy]{data_tidy()}}, \code{\link[=data_read]{data_read()}}) or a bibliometrix
@@ -13,6 +13,13 @@ data frame, with \code{doi}, \code{title} or both.}
 \item{progress}{Say each step as it starts, with the seconds so far?
 Default \code{NULL}: for 50,000 records or more, where the steps take time.
 \code{TRUE} or \code{FALSE} to say them always or never.}
+
+\item{span, drop}{The papers the verb works on, by their year: \code{span} is
+the first and the last year, such as \code{c(2000, 2025)}, both included
+(\code{NA} leaves an end open; papers without a year are then left out);
+\code{drop} is years left out, such as \code{2026}. The papers of other years
+are taken out first, so the result is that of the same call on the
+papers left. Default \code{NULL}: every paper.}
 }
 \value{
 A base \code{data.frame}, one row per pair: \code{id} (the first record)

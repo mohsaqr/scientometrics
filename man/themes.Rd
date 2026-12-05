@@ -4,7 +4,7 @@
 \alias{themes}
 \title{themes(): the analyses of the themes of a field}
 \usage{
-themes(data, analysis = "core", plot = FALSE, ...)
+themes(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...)
 }
 \arguments{
 \item{data}{A bibliography, one row per paper, as \code{\link[=data_read]{data_read()}} returns it.}
@@ -15,6 +15,15 @@ the names in the first column of the table above.}
 \item{plot}{Whether to draw as well: \code{FALSE} (the default), \code{TRUE} for
 the default figure of each analysis that has one, or the kind of a
 figure (such as \code{"bands"}) when one analysis is named.}
+
+\item{span}{The years to describe: the first and the last, such as
+\code{c(1980, 2025)}, both included; \code{NA} leaves an end open. Given to every
+analysis asked for that has it; a message names those that have not.
+Default \code{NULL}: every paper.}
+
+\item{drop}{Years left out, such as \code{2026} for a year still under way or
+\code{c(2020, 2021)}: their papers are taken out before anything is counted.
+Given as \code{span} is. Default \code{NULL}: none.}
 
 \item{...}{With one analysis named: the arguments of its function. With
 several: arguments they share, each given to every analysis asked for

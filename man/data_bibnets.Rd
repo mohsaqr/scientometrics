@@ -4,7 +4,7 @@
 \alias{data_bibnets}
 \title{Turn a bibliography read by bibnets into the tidy bibliography of this package}
 \usage{
-data_bibnets(data, database = NULL)
+data_bibnets(data, database = NULL, span = NULL, drop = NULL)
 }
 \arguments{
 \item{data}{The result of a bibnets reader: a data frame with one row per
@@ -13,6 +13,13 @@ record, with or without list-columns.}
 \item{database}{The name of the database the records come from, such as
 \code{"Web of Science"}, one string written into the column \code{database}.
 Default \code{NULL}: no such column is added (one already there is kept).}
+
+\item{span, drop}{The papers the verb works on, by their year: \code{span} is
+the first and the last year, such as \code{c(2000, 2025)}, both included
+(\code{NA} leaves an end open; papers without a year are then left out);
+\code{drop} is years left out, such as \code{2026}. The papers of other years
+are taken out first, so the result is that of the same call on the
+papers left. Default \code{NULL}: every paper.}
 }
 \value{
 A base data frame, one row per record in the order given, as

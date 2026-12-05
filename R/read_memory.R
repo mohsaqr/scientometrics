@@ -16,9 +16,56 @@
 # pages that are free, inactive, speculative or purgeable) and of what R may still take under its own ceiling.
 .rd_memory_free <- function() {
   ceiling <- mem.maxVSize()
-  known <- c(.rd_memory_system(), if (is.finite(ceiling)) ceiling * 2^20 - .rd_memory_used())
+  # R's ceiling is on its vectors, so what R counts of them is taken from it, not what the system counts for the
+  # process.
+  under_ceiling <- if (is.finite(ceiling)) (ceiling - gc()["Vcells", 2L]) * 2^20
+  known <- c(.rd_memory_system(), .rd_memory_group(), under_ceiling)
   known <- known[!is.na(known)]
   if (length(known) == 0L) NA_real_ else max(min(known), 0)
+}
+
+# What the control group of this process (a container, a job of a scheduler) may still take, in bytes, or NA where
+# there is none or it has no limit. /proc/meminfo speaks of the whole machine; a group and each group above it
+# may hold less, and the least of what they leave is the answer. `lines` are those of /proc/self/cgroup.
+.rd_memory_group <- function(lines = NULL, root = "/sys/fs/cgroup") {
+  if (is.null(lines)) {
+    if (!file.exists("/proc/self/cgroup")) return(NA_real_)
+    lines <- readLines("/proc/self/cgroup", warn = FALSE)
+  }
+  unified <- grep("^0::", lines, value = TRUE)
+  first <- grep("^[0-9]+:([^:]*,)?memory(,[^:]*)?:", lines, value = TRUE)
+  if (length(unified) == 1L) {
+    folders <- .rd_group_folders(root, sub("^0::", "", unified))
+    limit <- "memory.max"
+    usage <- "memory.current"
+  } else if (length(first) == 1L) {
+    folders <- .rd_group_folders(file.path(root, "memory"), sub("^[0-9]+:[^:]*:", "", first))
+    limit <- "memory.limit_in_bytes"
+    usage <- "memory.usage_in_bytes"
+  } else return(NA_real_)
+  left <- vapply(folders, \(folder) .rd_group_left(file.path(folder, limit), file.path(folder, usage)), numeric(1))
+  left <- left[!is.na(left)]
+  if (length(left) == 0L) NA_real_ else max(min(left), 0)
+}
+
+# The folder of a group and of each group above it, up to `top`.
+.rd_group_folders <- function(top, path) {
+  parts <- strsplit(path, "/", fixed = TRUE)[[1L]]
+  parts <- parts[nzchar(parts)]
+  vapply(seq.int(0L, length(parts)), \(n) paste(c(top, parts[seq_len(n)]), collapse = "/"), character(1))
+}
+
+# What one group leaves: its limit less its use, or NA when it states no limit ("max", or the number that stands
+# for none), has no such files, or a file is gone between the look and the reading (a group that just ended).
+.rd_group_left <- function(limit_file, usage_file) {
+  if (!file.exists(limit_file) || !file.exists(usage_file)) return(NA_real_)
+  number <- \(file) {
+    text <- tryCatch(readLines(file, n = 1L, warn = FALSE), error = \(e) character())
+    if (length(text) == 1L && grepl("^[0-9]+$", text)) as.numeric(text) else NA_real_
+  }
+  limit <- number(limit_file)
+  if (is.na(limit) || limit >= 2^60) return(NA_real_)
+  limit - number(usage_file)
 }
 
 .rd_memory_system <- function() {
@@ -51,9 +98,11 @@
 # of what the system counts for the process. Memory R has let go of is not at once given back to the system, and
 # it is by the system's count that a process is ended.
 .rd_memory_used <- function() {
-  counted <- sum(gc()[, 2L]) * 2^20
-  max(counted, .rd_memory_process(), na.rm = TRUE)
+  max(.rd_memory_counted(), .rd_memory_process(), na.rm = TRUE)
 }
+
+# What R counts of this session, in bytes, once what is no longer used is given back.
+.rd_memory_counted <- function() sum(gc()[, 2L]) * 2^20
 
 # The memory of this process as the system counts it (its resident set), in bytes, or NA where it cannot be told.
 .rd_memory_process <- function() {

@@ -12,6 +12,7 @@ reference_turnover(
   sep = ";",
   span = NULL,
   ...,
+  drop = NULL,
   plot = FALSE
 )
 }
@@ -43,6 +44,10 @@ an end open. Default \code{NULL}: every year.}
 \item{...}{An argument under its earlier name, taken for this version with a
 warning of class \code{scientometrics_renamed}: \code{top} for \code{n}. Any other argument
 is refused.}
+
+\item{drop}{Years left out, such as \code{2026} for a year still under way or
+\code{c(2020, 2021)}: their papers are taken out before anything is counted,
+as those outside \code{span} are. Default \code{NULL}: none.}
 
 \item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}

@@ -11,7 +11,9 @@ data_search(
   exclude = NULL,
   query = NULL,
   fields = .ds_fields,
-  whole = TRUE
+  whole = TRUE,
+  span = NULL,
+  drop = NULL
 )
 }
 \arguments{
@@ -37,6 +39,13 @@ keywords of the database), \code{"source"} (the journal or proceedings),
 
 \item{whole}{Whether a term is matched as a whole word. Default \code{TRUE}.
 Not used with \code{query}.}
+
+\item{span, drop}{The papers the verb works on, by their year: \code{span} is
+the first and the last year, such as \code{c(2000, 2025)}, both included
+(\code{NA} leaves an end open; papers without a year are then left out);
+\code{drop} is years left out, such as \code{2026}. The papers of other years
+are taken out first, so the result is that of the same call on the
+papers left. Default \code{NULL}: every paper.}
 }
 \value{
 The rows of \code{data} that are kept, as a tidy bibliography (the

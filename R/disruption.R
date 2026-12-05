@@ -363,7 +363,7 @@ citation_disruption <- function(data, window = 5, shared = 5, min_citations = 1,
   shared_variant <- .nv_one_of(shared_variant, c("threshold", "crossdi"), "shared_variant")
   if (identical(identity, c("work", "text"))) identity <- "work"
   identity <- .rf_identity(identity)
-  data <- .bb_span(.bb_cited(.bb_check(data), cited, "citation_disruption"), span)
+  data <- .bb_cited(.bb_check(data), cited, "citation_disruption", span)
   .dr_check_data(data, sep)
   ids <- .ct_ids(data, id, "disruption_index")
   year <- .bb_years(data$PY, .bb_tidy_names("PY"))

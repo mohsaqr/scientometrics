@@ -527,6 +527,9 @@
 #'   `NULL`: every year with a paper. Every dated paper is still read: the
 #'   years before the span are the history of the authors, and the flows,
 #'   the cohorts and the first and last years of an author look past it.
+#' @param drop Years left out, such as `2026` for a year still under way or
+#'   `c(2020, 2021)`: their papers are taken out before anything is counted,
+#'   as those outside `span` are. Default `NULL`: none.
 #' @param period The number of years, up to and with each year, whose papers
 #'   make the productivity distribution and the co-authorship network of
 #'   that year, a whole number. Default 5, the period most used in the

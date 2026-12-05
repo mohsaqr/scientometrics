@@ -22,7 +22,8 @@ network_measures(
   sep = ";",
   span = NULL,
   remove = NULL,
-  ...
+  ...,
+  drop = NULL
 )
 }
 \arguments{
@@ -90,6 +91,10 @@ left out. Default \code{NULL}: nothing.}
 
 \item{...}{Further arguments of the bibnets function, as in
 \code{\link[=network_of]{network_of()}}; not used when \code{data} is already a network.}
+
+\item{drop}{Years left out, such as \code{2026} for a year still under way or
+\code{c(2020, 2021)}: their papers are taken out before anything is counted,
+as those outside \code{span} are. Default \code{NULL}: none.}
 }
 \value{
 A \code{scientometrics_result} with four tables, each read with

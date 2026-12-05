@@ -22,6 +22,7 @@ keyword_trends(
   conf_level = 0.95,
   adjust = "none",
   plus = FALSE,
+  drop = NULL,
   plot = FALSE
 )
 
@@ -35,6 +36,7 @@ author_trends(
   remove = NULL,
   conf_level = 0.95,
   adjust = "none",
+  drop = NULL,
   plot = FALSE
 )
 
@@ -48,6 +50,7 @@ source_trends(
   remove = NULL,
   conf_level = 0.95,
   adjust = "none",
+  drop = NULL,
   plot = FALSE
 )
 
@@ -61,6 +64,7 @@ country_trends(
   remove = NULL,
   conf_level = 0.95,
   adjust = "none",
+  drop = NULL,
   plot = FALSE
 )
 
@@ -74,6 +78,7 @@ institution_trends(
   remove = NULL,
   conf_level = 0.95,
   adjust = "none",
+  drop = NULL,
   plot = FALSE
 )
 
@@ -87,6 +92,7 @@ type_trends(
   remove = NULL,
   conf_level = 0.95,
   adjust = "none",
+  drop = NULL,
   plot = FALSE
 )
 
@@ -100,6 +106,7 @@ field_production(
   remove = NULL,
   conf_level = 0.95,
   adjust = "none",
+  drop = NULL,
   plot = FALSE
 )
 }
@@ -151,6 +158,10 @@ of tests gains \code{p_adjusted} and the trends are called on it.}
 
 \item{plus}{For keywords only: \code{TRUE} counts the Keywords Plus of the database in place of the
 authors' keywords. Default \code{FALSE}.}
+
+\item{drop}{Years left out, such as \code{2026} for a year still under way or
+\code{c(2020, 2021)}: their papers are taken out before anything is counted,
+as those outside \code{span} are. Default \code{NULL}: none.}
 
 \item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}

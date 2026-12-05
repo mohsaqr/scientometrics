@@ -156,6 +156,12 @@
 #'   [key_set()] when there is one, and none otherwise; OpenAlex answers
 #'   these requests without a key, more slowly.
 #'
+#' @param span,drop The papers the verb works on, by their year: `span` is
+#'   the first and the last year, such as `c(2000, 2025)`, both included
+#'   (`NA` leaves an end open; papers without a year are then left out);
+#'   `drop` is years left out, such as `2026`. The papers of other years
+#'   are taken out first, so the result is that of the same call on the
+#'   papers left. Default `NULL`: every paper.
 #' @return `data` as a tidy bibliography, with `references` rewritten and the
 #'   identifiers as exported in `references_raw`. A message counts the cited
 #'   works found, those found without a usable description and those not

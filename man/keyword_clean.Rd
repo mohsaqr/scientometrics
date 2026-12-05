@@ -13,7 +13,9 @@ keyword_clean(
   min_papers = 5,
   columns = "keywords",
   replace = NULL,
-  remove = NULL
+  remove = NULL,
+  span = NULL,
+  drop = NULL
 )
 }
 \arguments{
@@ -60,6 +62,13 @@ keyword is removed, never part of one (\code{learning} leaves
 \verb{machine learning}); capitals and spacing are overlooked, and a paper
 left with no keyword gets \code{NA}. A message counts what was removed and
 names the values the data does not hold. Default \code{NULL}: nothing.}
+
+\item{span, drop}{The papers the verb works on, by their year: \code{span} is
+the first and the last year, such as \code{c(2000, 2025)}, both included
+(\code{NA} leaves an end open; papers without a year are then left out);
+\code{drop} is years left out, such as \code{2026}. The papers of other years
+are taken out first, so the result is that of the same call on the
+papers left. Default \code{NULL}: every paper.}
 }
 \value{
 A \code{data.frame}, the bibliography in tidy columns, one row per

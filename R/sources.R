@@ -62,6 +62,12 @@
 #'   `"Web of Science"`, one string written into the column `database`.
 #'   Default `NULL`: no such column is added (one already there is kept).
 #'
+#' @param span,drop The papers the verb works on, by their year: `span` is
+#'   the first and the last year, such as `c(2000, 2025)`, both included
+#'   (`NA` leaves an end open; papers without a year are then left out);
+#'   `drop` is years left out, such as `2026`. The papers of other years
+#'   are taken out first, so the result is that of the same call on the
+#'   papers left. Default `NULL`: every paper.
 #' @return A base data frame, one row per record in the order given, as
 #'   [data_tidy()] returns it: `id` first, then `title`, `year`, `journal`,
 #'   `doi`, `cited_by_count`, `abstract`, `type`, `authors`, `authors_raw`,
@@ -522,6 +528,12 @@ data_merge <- function(...) {
 #'   Default `NULL`: for 50,000 records or more, where the steps take time.
 #'   `TRUE` or `FALSE` to say them always or never.
 #'
+#' @param span,drop The papers the verb works on, by their year: `span` is
+#'   the first and the last year, such as `c(2000, 2025)`, both included
+#'   (`NA` leaves an end open; papers without a year are then left out);
+#'   `drop` is years left out, such as `2026`. The papers of other years
+#'   are taken out first, so the result is that of the same call on the
+#'   papers left. Default `NULL`: every paper.
 #' @return With `output = "data"`, a data frame, one row per record kept, as
 #'   it came in. Otherwise a `scientometrics_result`; [get_results()] gives
 #'   its tables by name, each a data frame:
@@ -805,6 +817,9 @@ data_deduplicate <- function(data, rules = c("doi", "title_year"), keep = c("fil
 #'   missing for every paper? Default `TRUE`, as bibliometrix does.
 #' @param span The first and the last year, such as `c(2015, 2024)`. Default
 #'   `NULL`: every paper.
+#' @param drop Years left out, such as `2026` for a year still under way or
+#'   `c(2020, 2021)`: their papers are taken out before anything is counted,
+#'   as those outside `span` are. Default `NULL`: none.
 #'
 #' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
 #'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.

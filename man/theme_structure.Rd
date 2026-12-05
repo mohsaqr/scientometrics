@@ -22,6 +22,7 @@ theme_structure(
   sep = ";",
   span = NULL,
   remove = NULL,
+  drop = NULL,
   n = 20,
   plot = FALSE
 )
@@ -85,6 +86,10 @@ character vector, or a data frame or file whose first column holds them.
 Only a whole value is left out, never part of one; capitals and spacing
 are overlooked. The data is not changed, and a message counts what was
 left out. Default \code{NULL}: nothing.}
+
+\item{drop}{Years left out, such as \code{2026} for a year still under way or
+\code{c(2020, 2021)}: their papers are taken out before anything is counted,
+as those outside \code{span} are. Default \code{NULL}: none.}
 
 \item{n}{How many rows of each table are shown when the result is printed or
 shown in a document: a whole number of 1 or more, or \code{Inf} or \code{"all"} for

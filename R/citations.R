@@ -40,7 +40,20 @@
 #     only a rest opening in lower case ("a history, ...") is joined. A reference without a final ", (year)"
 #     ("Global guidance (2020)") is never such a rest, nor a year alone.
 # Every other piece is a reference. Another `sep` is cut as written.
-.ct_split <- function(references, sep, strip_quotes = FALSE) {
+# The papers are cut `block` at a time: what the cutting and the joins need beside the pieces (some twenty vectors
+# as long as the pieces) is then held for one block, never for the corpus. A join never crosses two papers, so
+# the blocks give what the whole gives.
+.ct_split <- function(references, sep, strip_quotes = FALSE, block = .ct_block) {
+  if (!is.list(references) && length(references) > block) {
+    blocks <- split(seq_along(references), ceiling(seq_along(references) / block))
+    parts <- lapply(blocks, \(rows) {
+      one <- .ct_split(references[rows], sep, strip_quotes, block)
+      one$paper <- rows[one$paper]
+      one
+    })
+    return(data.frame(paper = unlist(lapply(parts, `[[`, "paper"), use.names = FALSE),
+                      reference = unlist(lapply(parts, `[[`, "reference"), use.names = FALSE), stringsAsFactors = FALSE))
+  }
   # A column of lists holds the references of each paper already apart (.bb_cited()): nothing is split or joined.
   if (is.list(references)) {
     paper <- rep.int(seq_along(references), lengths(references))
@@ -65,6 +78,9 @@
   data.frame(paper = paper[keep], reference = text[keep], stringsAsFactors = FALSE)
 }
 
+# How many papers .ct_split() cuts at a time.
+.ct_block <- 50000L
+
 # An author alone between two ";": a family name of up to 60 letters (particles in any case) and initials with
 # stops, also in lower case or run together before one stop ("van der berg a.", "Van der Berg AB."), or initials
 # alone ("J. K.").
@@ -88,7 +104,9 @@
   target <- c(seq_len(n)[-1L], NA_integer_)
   run_end <- lone & !(c(lone[-1L], FALSE) & same_as_next)
   joins_target <- run_end & same_as_next & !c(lone[-1L], FALSE) & c(scopus_end[-1L], FALSE)
-  joined_run <- lone & stats::ave(joins_target, run, FUN = any)
+  # A run of authors alone is joined when its last piece is: told by the number of the run, not by a group per
+  # run (a list of ordinary references is one run per piece).
+  joined_run <- lone & run %in% run[joins_target]
   receives <- c(FALSE, joins_target[-n])
   # Vancouver volume and pages after a year.
   year_end <- grepl("[.] (?:1[5-9]|20)[0-9]{2}(?: [A-Za-z]{3}(?:-[A-Za-z]{3})?(?: [0-9]{1,2})?)?$", text, perl = TRUE)
@@ -107,10 +125,10 @@
     grepl("\\p{L}\\p{L}", text, perl = TRUE) & before(unfinished & !joined_run) & (lower_start | !before(dated))
   # Glue: a run of authors alone goes before its target; a rest goes after the piece before it.
   starts <- !(vancouver_rest | title_rest) & !c(FALSE, joined_run[-n] & same_as_before[-1L])
+  if (all(starts)) return(list(paper = paper, text = text))
   group <- cumsum(starts)
   glue <- ifelse(vancouver_rest, ";", ifelse(title_rest, "; ", ifelse(before(joined_run), ", ", "")))
   glued <- paste0(ifelse(starts, "", glue), text)
-  if (all(starts)) return(list(paper = paper, text = text))
   several <- group %in% group[!starts]
   merged <- vapply(split(glued[several], group[several]), paste, character(1), collapse = "")
   out <- text[starts]
@@ -740,7 +758,7 @@ reference_ranking <- function(data, field = c("article", "author", "source"), n 
   remove <- .bb_remove_list(remove)
   # The user's name for the column: tidy data calls it `references`, bibliometrix `CR`.
   column <- if (is.data.frame(data) && "CR" %in% names(data) && !"references" %in% names(data)) "CR" else "references"
-  data <- .bb_span(.bb_cited(.bb_check(data), cited, "reference_ranking"), span)
+  data <- .bb_cited(.bb_check(data), cited, "reference_ranking", span)
   if (!"CR" %in% names(data)) {
     .bad_input("`data` has no column `references`, the cited references of each paper separated by `sep`")
   }
@@ -1071,7 +1089,7 @@ reference_ranking <- function(data, field = c("article", "author", "source"), n 
 reference_years <- function(data, cited_span = NULL, median_window = c("centered", "backward"), sep = ";",
                             span = NULL, cited = NULL) {
   median_window <- match.arg(median_window)
-  data <- .bb_span(.bb_cited(.bb_check(data), cited, "reference_years"), span)
+  data <- .bb_cited(.bb_check(data), cited, "reference_years", span)
   if (!is.null(cited_span)) {
     ok <- (is.numeric(cited_span) || all(is.na(cited_span))) && length(cited_span) == 2L &&
       !any(is.nan(cited_span)) && (anyNA(cited_span) || cited_span[1L] <= cited_span[2L])
@@ -1598,7 +1616,7 @@ reference_years <- function(data, cited_span = NULL, median_window = c("centered
 reference_match <- function(data, by = c("doi", "title"), id = NULL, strip_quotes = TRUE, sep = ";", span = NULL, cited = NULL) {
   by <- .ct_by(by)
   if (!(isTRUE(strip_quotes) || isFALSE(strip_quotes))) .bad_input("`strip_quotes` must be TRUE or FALSE")
-  data <- .bb_span(.bb_cited(.bb_check(data), cited, "reference_match"), span)
+  data <- .bb_cited(.bb_check(data), cited, "reference_match", span)
   ids <- .ct_ids(data, id, "reference_match")
   found <- .ct_match(data, by, sep, strip_quotes, ids, "reference_match")
   links <- found$links

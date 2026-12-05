@@ -12,8 +12,12 @@
 \item{analysis}{The analysis whose figure is wanted, one of the names the
 result prints. Default \code{NULL}: the figure of every analysis that has one.}
 
-\item{...}{Passed to the figure of the analysis: for instance \code{measure}
-for the indicators of \code{field(data, analysis = "trends")}, or \code{n}.}
+\item{...}{Named arguments of the figures: for instance \code{measure} for the
+indicators of \code{field(data, analysis = "trends")}, \code{combined}, or \code{n}.
+With \code{analysis} they go to that figure. Without it each figure that
+takes them is drawn with them; a figure that refuses them is drawn
+without, and a message names it. When no figure takes them, a
+\code{scientometrics_bad_input} says why.}
 }
 \value{
 With \code{analysis}, the \code{ggplot} of that analysis. Without it, a

@@ -11,7 +11,8 @@ reference_match(
   strip_quotes = TRUE,
   sep = ";",
   span = NULL,
-  cited = NULL
+  cited = NULL,
+  drop = NULL
 )
 }
 \arguments{
@@ -45,6 +46,10 @@ the table of \code{\link[=reference_read]{reference_read()}} (or \code{\link[=re
 \code{id}, matched to \code{data} by \code{id} (see \code{\link[=reference_read]{reference_read()}}). The
 references of a paper without a year are not in the table. Default
 \code{NULL}: the references are in \code{data}.}
+
+\item{drop}{Years left out, such as \code{2026} for a year still under way or
+\code{c(2020, 2021)}: their papers are taken out before anything is counted,
+as those outside \code{span} are. Default \code{NULL}: none.}
 }
 \value{
 A \code{scientometrics_result} with two tables.

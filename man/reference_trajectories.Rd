@@ -11,6 +11,7 @@ reference_trajectories(
   identity = c("work", "text"),
   sep = ";",
   span = NULL,
+  drop = NULL,
   plot = FALSE
 )
 }
@@ -35,6 +36,10 @@ identity it was read with.}
 
 \item{span}{The citing years to keep, such as \code{c(1990, 2025)}; \code{NA} leaves
 an end open. Default \code{NULL}: every year.}
+
+\item{drop}{Years left out, such as \code{2026} for a year still under way or
+\code{c(2020, 2021)}: their papers are taken out before anything is counted,
+as those outside \code{span} are. Default \code{NULL}: none.}
 
 \item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}

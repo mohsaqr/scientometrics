@@ -229,6 +229,12 @@
 #' @param scores `TRUE` returns the keywords with their scores in place of
 #'   the bibliography. Default `FALSE`.
 #'
+#' @param span,drop The papers the verb works on, by their year: `span` is
+#'   the first and the last year, such as `c(2000, 2025)`, both included
+#'   (`NA` leaves an end open; papers without a year are then left out);
+#'   `drop` is years left out, such as `2026`. The papers of other years
+#'   are taken out first, so the result is that of the same call on the
+#'   papers left. Default `NULL`: every paper.
 #' @return With `scores = FALSE`, a `data.frame`: the bibliography in tidy
 #'   columns, one row per paper and in the same order, with the column `to`
 #'   added: the keywords of the paper, best first, joined by `"; "`, and `NA`

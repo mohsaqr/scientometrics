@@ -12,7 +12,9 @@ data_clean(
   keywords = TRUE,
   institutions = TRUE,
   references = FALSE,
-  output = c("data", "report")
+  output = c("data", "report"),
+  span = NULL,
+  drop = NULL
 )
 }
 \arguments{
@@ -24,6 +26,13 @@ bibliometrix data frame.}
 
 \item{output}{\code{"data"} (default): the cleaned bibliography. \code{"report"}:
 the table of what each step did, without the data.}
+
+\item{span, drop}{The papers the verb works on, by their year: \code{span} is
+the first and the last year, such as \code{c(2000, 2025)}, both included
+(\code{NA} leaves an end open; papers without a year are then left out);
+\code{drop} is years left out, such as \code{2026}. The papers of other years
+are taken out first, so the result is that of the same call on the
+papers left. Default \code{NULL}: every paper.}
 }
 \value{
 With \code{output = "data"}, the cleaned bibliography: a base

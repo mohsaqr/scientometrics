@@ -28,6 +28,8 @@
   label = c("percent", "count", "none"),
   combined = TRUE,
   n = NULL,
+  span = NULL,
+  drop = NULL,
   ...
 )
 }
@@ -107,10 +109,21 @@ in capitals ("NLP", "AI", "IEEE") and small words go to lower case.
 \code{"percent"} (default: the entry's share of the appearances shown, or of
 its column for two things), \code{"count"} (its papers) or \code{"none"}.}
 
-\item{combined}{For a \code{\link[=field_trends]{field_trends()}} or \code{\link[=vocabulary_trends]{vocabulary_trends()}} result:
+\item{combined}{For a figure of several panels: \code{TRUE} (the default) for
+the panels in one figure, \code{FALSE} for one figure per panel (the periods
+of \code{every}, the entries of \code{\link[=figure_panels]{figure_panels()}}, the indicators of a
+comparison). A figure of one panel is the same either way. For a
+\code{\link[=field_trends]{field_trends()}}, \code{\link[=vocabulary_trends]{vocabulary_trends()}} or \code{\link[=authorship_trends]{authorship_trends()}} result:
 \code{TRUE} (default) draws one figure with a panel per indicator; \code{FALSE}
 gives one figure per section, a list named by section that prints them
 one after the other.}
+
+\item{span, drop}{For a figure by year: the years drawn. \code{span} is the
+first and the last, such as \code{c(NA, 2025)} (\code{NA} leaves an end open);
+\code{drop} is years left out, such as \code{2026}. The rows of those years are
+taken from the result as it was computed: nothing is counted again, so
+a share stays what it was among all the years. To count without the
+years, give \code{span} or \code{drop} to the analysis. Default \code{NULL}: every year.}
 }
 \value{
 \code{print()}: \code{x}, invisibly. \code{summary()}: a base data frame, one row

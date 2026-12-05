@@ -254,6 +254,12 @@
 #'   addresses give none. `TRUE` reads the addresses of every paper and
 #'   replaces what the data held.
 #'
+#' @param span,drop The papers the verb works on, by their year: `span` is
+#'   the first and the last year, such as `c(2000, 2025)`, both included
+#'   (`NA` leaves an end open; papers without a year are then left out);
+#'   `drop` is years left out, such as `2026`. The papers of other years
+#'   are taken out first, so the result is that of the same call on the
+#'   papers left. Default `NULL`: every paper.
 #' @return The bibliography, tidy (a base `data.frame`, one row per paper),
 #'   with four columns added, or written again when present: `country`;
 #'   `country_source` (`"authors"` for countries a database states author
@@ -443,6 +449,12 @@ country_extract <- function(data, corresponding = TRUE, infer = TRUE, known = NU
 #' @param progress Say each step as it starts, with the seconds so far?
 #'   Default `NULL`: for 50,000 records or more, where the steps take time.
 #'   `TRUE` or `FALSE` to say them always or never.
+#' @param span,drop The papers the verb works on, by their year: `span` is
+#'   the first and the last year, such as `c(2000, 2025)`, both included
+#'   (`NA` leaves an end open; papers without a year are then left out);
+#'   `drop` is years left out, such as `2026`. The papers of other years
+#'   are taken out first, so the result is that of the same call on the
+#'   papers left. Default `NULL`: every paper.
 #' @return A base `data.frame`, one row per pair: `id` (the first record)
 #'   and `other_id` (the later one), `by` (`"doi"` or `"title and year"`),
 #'   `title` and `other_title`, `same_title`, `same_pages` and

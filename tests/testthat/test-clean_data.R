@@ -23,9 +23,9 @@ test_that("data_clean() runs the safe steps in order and says what each did", {
   expect_identical(cleaned$country, c("Norway; Sweden", "Norway", NA))
   expect_true(all(c("institutions", "corresponding_country", "authors_original", "keywords_original") %in% names(cleaned)))
   expect_identical(cleaned$authors_original[2], "MARIA SILVA")
-  # One line for all the steps, saying what each did.
+  # One message for all the steps, a line for what each did.
   expect_equal(sum(grepl("^data_clean: ", said)), 1L)
-  expect_match(said, "^data_clean: 3 papers; duplicates removed: 1 \\(25.0%\\), countries found in 2 \\(66.7%\\), author names unified in 1 \\(33.3%\\), keywords unified in 2 \\(66.7%\\), institutions found in 2 \\(66.7%\\); details", all = FALSE)
+  expect_match(said, "^data_clean: 3 papers\n  duplicates removed: 1 \\(25.0%\\)\n  countries found in 2 \\(66.7%\\)\n  author names unified in 1 \\(33.3%\\)\n  keywords unified in 2 \\(66.7%\\)\n  institutions found in 2 \\(66.7%\\)", all = FALSE)
 })
 
 test_that("the report has one row for each step, run or not", {

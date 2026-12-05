@@ -106,6 +106,12 @@
 #' @param output `"data"` (default): the cleaned bibliography. `"report"`:
 #'   the table of what each step did, without the data.
 #'
+#' @param span,drop The papers the verb works on, by their year: `span` is
+#'   the first and the last year, such as `c(2000, 2025)`, both included
+#'   (`NA` leaves an end open; papers without a year are then left out);
+#'   `drop` is years left out, such as `2026`. The papers of other years
+#'   are taken out first, so the result is that of the same call on the
+#'   papers left. Default `NULL`: every paper.
 #' @return With `output = "data"`, the cleaned bibliography: a base
 #'   `data.frame` as [data_tidy()] returns it, one row per paper that remains,
 #'   with the columns the steps added. With `output = "report"`, a base
@@ -168,14 +174,13 @@ data_clean <- function(data, duplicates = TRUE, countries = TRUE, authors = TRUE
   }
   done <- Reduce(one, names(.cl_steps), list(papers = papers, report = NULL))
   rownames(done$report) <- NULL
-  # One line for every step that ran: what it did, then where the detail is.
+  # One message, a line for every step that ran: what it did.
   ran <- done$report[done$report$run, , drop = FALSE]
   if (nrow(ran) > 0L) {
     # Each count with its share of the papers the step was given.
     did <- vapply(seq_len(nrow(ran)), \(i) sprintf(.cl_steps[[ran$step[i]]]$says,
                                                    .bb_count_share(ran$changed[i], ran$papers_before[i])), character(1))
-    message(sprintf("data_clean: %s papers; %s; details with output = \"report\"", format(nrow(done$papers), big.mark = ","),
-                    paste(did, collapse = ", ")))
+    message(sprintf("data_clean: %s papers\n%s", .bb_counted(nrow(done$papers)), paste0("  ", did, collapse = "\n")))
   }
   if (output == "report") return(done$report)
   done$papers

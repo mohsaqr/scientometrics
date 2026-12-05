@@ -618,6 +618,9 @@
 #'   `NULL`: every year with a paper. The papers before the span are still
 #'   read as the history of the authors (first-time authors); the papers
 #'   after it are not read.
+#' @param drop Years left out, such as `2026` for a year still under way or
+#'   `c(2020, 2021)`: their papers are taken out before anything is counted,
+#'   as those outside `span` are. Default `NULL`: none.
 #' @param conf_level The level of the intervals, between 0 and 1; a trend is
 #'   called when its p-value is below `1 - conf_level`. Default 0.95.
 #' @param adjust An adjustment of the p-values for the number of indicators

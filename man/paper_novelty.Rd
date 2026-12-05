@@ -13,6 +13,7 @@ paper_novelty(
   span = NULL,
   pairs = c("sources", "references"),
   cited = NULL,
+  drop = NULL,
   n = 20,
   plot = FALSE
 )
@@ -52,6 +53,10 @@ the table of \code{\link[=reference_read]{reference_read()}} (or \code{\link[=re
 \code{id}, matched to \code{data} by \code{id} (see \code{\link[=reference_read]{reference_read()}}). The
 references of a paper without a year are not in the table. Default
 \code{NULL}: the references are in \code{data}.}
+
+\item{drop}{Years left out, such as \code{2026} for a year still under way or
+\code{c(2020, 2021)}: their papers are taken out before anything is counted,
+as those outside \code{span} are. Default \code{NULL}: none.}
 
 \item{n}{How many rows of each table are shown when the result is printed or
 shown in a document: a whole number of 1 or more, or \code{Inf} or \code{"all"} for

@@ -18,7 +18,8 @@ network_of(
   span = NULL,
   remove = NULL,
   cited = NULL,
-  ...
+  ...,
+  drop = NULL
 )
 }
 \arguments{
@@ -78,6 +79,10 @@ references of a paper without a year are not in the table. Default
 \item{...}{Further arguments of the bibnets function, such as \code{type},
 \code{attention} or \code{self_loops}. \code{top_n}, the earlier name of \code{n}, is taken for
 this version with a warning of class \code{scientometrics_renamed}.}
+
+\item{drop}{Years left out, such as \code{2026} for a year still under way or
+\code{c(2020, 2021)}: their papers are taken out before anything is counted,
+as those outside \code{span} are. Default \code{NULL}: none.}
 }
 \value{
 A \code{bibnets_network}, a data frame as bibnets returns it, one row

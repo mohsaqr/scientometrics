@@ -469,7 +469,7 @@ network_coupling <- function(data, analysis = c("documents", "authors", "sources
   remove <- .bb_remove_list(remove)
   .bb_needs_package("bibnets", "network_coupling()")
   .bb_needs_package("igraph", "network_coupling()")
-  data <- .bb_span(.bb_cited(.bb_check(data), cited, "network_coupling"), span)
+  data <- .bb_cited(.bb_check(data), cited, "network_coupling", span)
   shared <- c(references = "CR", keywords = "DE", keywords_plus = "ID")[[field]]
   .bb_needs(data, c(shared, "PY", if (impact == "global") "TC",
                     switch(analysis, authors = "AU", sources = "SO", NULL)))

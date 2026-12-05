@@ -442,7 +442,8 @@ test_that("the result prints in words, in a document and as a figure", {
   expect_identical(names(plot(found, measure = c("papers", "Community"), combined = FALSE)), c("Output", "Community"))
   expect_error(plot(found, combined = NA), class = "scientometrics_bad_input")
   expect_error(plot(found, type = "lines", combined = FALSE), class = "scientometrics_bad_input")
-  expect_error(plot(field_growth(data.frame(year = rep(2010:2019, 3))), combined = FALSE), class = "scientometrics_bad_input")
+  # A figure of one panel is the same with `combined = FALSE`: there is nothing to give apart.
+  expect_s3_class(plot(field_growth(data.frame(year = rep(2010:2019, 3))), combined = FALSE), "ggplot")
   shown_file <- tempfile(fileext = ".pdf")
   grDevices::pdf(shown_file)
   expect_identical(withVisible(print(apart))$visible, FALSE)

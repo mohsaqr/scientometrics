@@ -49,7 +49,9 @@
 # The keys under which more than one distinct `value` is stated (a missing value is none).
 .rf_several <- function(key, value) {
   stated <- !is.na(value)
-  pairs <- !duplicated(paste(key[stated], value[stated], sep = "\r"))
+  # A pair is told by two numbers (which key, which value), not by a text pasted of both.
+  keys <- unique(key[stated])
+  pairs <- !duplicated(data.frame(key = match(key[stated], keys), value = match(value[stated], unique(value[stated]))))
   once <- key[stated][pairs]
   unique(once[duplicated(once)])
 }
@@ -268,6 +270,9 @@
 #' @param span The citing years to keep: the first and the last, such as
 #'   `c(1990, 2025)`, both included; `NA` leaves an end open. Default `NULL`:
 #'   every paper with a year.
+#' @param drop Years left out, such as `2026` for a year still under way or
+#'   `c(2020, 2021)`: their papers are taken out before anything is counted,
+#'   as those outside `span` are. Default `NULL`: none.
 #' @param id The column of `data` that names each paper, such as `"id"`; its
 #'   values must be present, not blank, and differ from paper to paper, over
 #'   every row of `data` (also the rows outside `span`). Given, the table has a
@@ -513,6 +518,9 @@ reference_extract <- function(data, identity = c("work", "text"), cores = 1, sep
 #'   `";"`.
 #' @param span The citing years to keep, such as `c(1990, 2025)`; `NA` leaves
 #'   an end open. Default `NULL`: every year.
+#' @param drop Years left out, such as `2026` for a year still under way or
+#'   `c(2020, 2021)`: their papers are taken out before anything is counted,
+#'   as those outside `span` are. Default `NULL`: none.
 #' @param id The column of `data` that names each paper, such as `"id"`; its
 #'   values must be present, not blank, and differ from paper to paper.
 #'   Given, the `papers` table has a column `id` beside `paper`. For a table

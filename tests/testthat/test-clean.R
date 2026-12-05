@@ -327,7 +327,7 @@ test_that("keyword_clean() on four papers, counted by hand, in any order and twi
   # Ten written forms (MOOC, Chat-bots, Learning analytics, moocs, Chatbot, learning analytic, NLP, Moocs,
   # chatbot, natural language processing); with capitals set aside, eight keywords. Paper 3 is written as it
   # will be and does not change.
-  expect_message(cleaned <- keyword_clean(keyworded), "10 written forms became 8 keywords; 3 papers changed")
+  expect_message(cleaned <- keyword_clean(keyworded), "8 keywords from 10 written forms, 3 papers changed")
   expect_identical(cleaned$keywords[3], keyworded$keywords[3])
   # Invariants: the order of the papers, a second run and the order of `include` change nothing.
   expect_identical(quiet(keyword_clean(keyworded[4:1, ]))$keywords, rev(cleaned$keywords))

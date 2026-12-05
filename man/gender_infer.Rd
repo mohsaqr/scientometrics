@@ -15,7 +15,9 @@ gender_infer(
   url = NULL,
   cache = TRUE,
   output = c("data", "authors"),
-  sep = ";"
+  sep = ";",
+  span = NULL,
+  drop = NULL
 )
 }
 \arguments{
@@ -48,6 +50,13 @@ written with it (with the default, as \code{"; "}), so it must not occur
 inside a gender label (\code{"female"}, \code{"male"}, \code{"unassigned"}; a separator
 such as \code{"a"} is refused), nor inside an author's name, which it would
 split.}
+
+\item{span, drop}{The papers the verb works on, by their year: \code{span} is
+the first and the last year, such as \code{c(2000, 2025)}, both included
+(\code{NA} leaves an end open; papers without a year are then left out);
+\code{drop} is years left out, such as \code{2026}. The papers of other years
+are taken out first, so the result is that of the same call on the
+papers left. Default \code{NULL}: every paper.}
 }
 \value{
 With \code{output = "data"}, the bibliography as \code{\link[=data_tidy]{data_tidy()}} gives it,

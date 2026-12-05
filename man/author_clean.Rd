@@ -13,7 +13,9 @@ author_clean(
   min_papers = 1,
   ids = NULL,
   column = "authors",
-  sep = ";"
+  sep = ";",
+  span = NULL,
+  drop = NULL
 )
 }
 \arguments{
@@ -51,6 +53,13 @@ paths or as a data frame. Default \code{NULL}.}
 bibliometrix tag such as \code{"AU"} is read too.}
 
 \item{sep}{The separator of the names of a paper. Default \code{";"}.}
+
+\item{span, drop}{The papers the verb works on, by their year: \code{span} is
+the first and the last year, such as \code{c(2000, 2025)}, both included
+(\code{NA} leaves an end open; papers without a year are then left out);
+\code{drop} is years left out, such as \code{2026}. The papers of other years
+are taken out first, so the result is that of the same call on the
+papers left. Default \code{NULL}: every paper.}
 }
 \value{
 A \code{data.frame}, the bibliography in tidy columns, one row per paper

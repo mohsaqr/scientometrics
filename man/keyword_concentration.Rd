@@ -24,6 +24,7 @@ keyword_concentration(
   remove = NULL,
   ...,
   plus = FALSE,
+  drop = NULL,
   n = 20,
   plot = FALSE
 )
@@ -41,6 +42,7 @@ author_concentration(
   every = NULL,
   remove = NULL,
   ...,
+  drop = NULL,
   n = 20,
   plot = FALSE
 )
@@ -58,6 +60,7 @@ source_concentration(
   every = NULL,
   remove = NULL,
   ...,
+  drop = NULL,
   n = 20,
   plot = FALSE
 )
@@ -75,6 +78,7 @@ country_concentration(
   every = NULL,
   remove = NULL,
   ...,
+  drop = NULL,
   n = 20,
   plot = FALSE
 )
@@ -92,6 +96,7 @@ institution_concentration(
   every = NULL,
   remove = NULL,
   ...,
+  drop = NULL,
   n = 20,
   plot = FALSE
 )
@@ -109,6 +114,7 @@ type_concentration(
   every = NULL,
   remove = NULL,
   ...,
+  drop = NULL,
   n = 20,
   plot = FALSE
 )
@@ -168,6 +174,10 @@ argument is refused.}
 
 \item{plus}{For keywords only: \code{TRUE} counts the Keywords Plus of the database in place of the
 authors' keywords. Default \code{FALSE}.}
+
+\item{drop}{Years left out, such as \code{2026} for a year still under way or
+\code{c(2020, 2021)}: their papers are taken out before anything is counted,
+as those outside \code{span} are. Default \code{NULL}: none.}
 
 \item{n}{How many rows of each table are shown when the result is printed or
 shown in a document: a whole number of 1 or more, or \code{Inf} or \code{"all"} for

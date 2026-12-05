@@ -381,6 +381,9 @@
 #' @param sep The separator of the entries of a paper. Default `";"`.
 #' @param span The years to count, the first and the last. Default `NULL`:
 #'   all.
+#' @param drop Years left out, such as `2026` for a year still under way or
+#'   `c(2020, 2021)`: their papers are taken out before anything is counted,
+#'   as those outside `span` are. Default `NULL`: none.
 #' @param remove Values left out of the count, as in [keyword_descriptives()]. Default
 #'   `NULL`.
 #' @param ... An argument under its earlier name, taken for this version with a

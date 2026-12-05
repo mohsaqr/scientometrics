@@ -57,8 +57,8 @@
     .kw_read_edits(given$table, term = "institution")
   maps <- c(.kw_replacements(replace), if (length(sheet$moved) > 0L) list(sheet$moved))
   run <- .in_run(data, affiliations, doi, openalex, cache, mailto, maps, sheet$merge, sheet$apart)
-  message(sprintf("institutions_merge: from %s, %d merge(s) applied, %d confirmed merge(s) undone",
-                  given$name, length(sheet$merge) + length(sheet$moved), length(sheet$apart)))
+  message(sprintf("institution_merge: %s merged, %s unmerged (%s)", .bb_counted(length(sheet$merge) + length(sheet$moved)),
+                  .bb_counted(length(sheet$apart)), given$name))
   .in_output(data, run, output)
 }
 
@@ -199,20 +199,17 @@
   rows <- run$rows
   sources <- c("openalex", "openalex address", "openalex name", "address", "review")
   links <- vapply(sources, \(s) sum(rows$source == s), integer(1))
-  message(sprintf(paste0("institutions: %d institutions in %d of %d papers; links by OpenAlex ID %d, ",
-                         "by an address OpenAlex linked %d, by OpenAlex name %d, from address text %d, ",
-                         "by your table or sheet %d"),
-                  length(unique(rows$institution)), length(unique(rows$paper)), run$papers,
-                  links[[1]], links[[2]], links[[3]], links[[4]], links[[5]]))
-  if (isTRUE(run$article > 0L)) {
-    message(sprintf(paste0("institutions: %d names differ from another only by a leading \"The\" and are written from ",
-                           "the same country: made one name"), run$article))
+  with <- length(unique(rows$paper))
+  message(sprintf("institutions: %s institutions in %s of %s papers (%s)", .bb_counted(length(unique(rows$institution))),
+                  .bb_counted(with), .bb_counted(run$papers), if (run$papers > 0) sprintf("%.1f%%", 100 * with / run$papers) else "-"))
+  # What OpenAlex linked is said when it linked anything; the rest is read from the text of the addresses.
+  if (sum(links[1:3]) > 0L) {
+    message(sprintf("institutions: linked by OpenAlex ID %s, by an address it linked %s, by its name %s",
+                    .bb_counted(links[[1]]), .bb_counted(links[[2]]), .bb_counted(links[[3]])))
   }
-  if (isTRUE(run$left_out > 0L)) {
-    message(sprintf(paste0("institutions: %s addresses name no institution (a unit, a title or a place) ",
-                           "and were left out; institution_list() lists them, include = \"units\" keeps them"),
-                    format(run$left_out, big.mark = ",")))
-  }
+  aside <- c(if (isTRUE(run$left_out > 0L)) sprintf("%s addresses without an institution left out", .bb_counted(run$left_out)),
+             if (isTRUE(run$article > 0L)) sprintf("%s names made one across a leading \"The\"", .bb_counted(run$article)))
+  if (length(aside) > 0L) message(paste0("institutions: ", paste(aside, collapse = "; ")))
 }
 
 # ---- OpenAlex -----------------------------------------------------------------
@@ -874,6 +871,12 @@
 #' @param include The kinds of difference merged without asking, as in
 #'   [institution_clean()]. Default `"conservative"`.
 #'
+#' @param span,drop The papers the verb works on, by their year: `span` is
+#'   the first and the last year, such as `c(2000, 2025)`, both included
+#'   (`NA` leaves an end open; papers without a year are then left out);
+#'   `drop` is years left out, such as `2026`. The papers of other years
+#'   are taken out first, so the result is that of the same call on the
+#'   papers left. Default `NULL`: every paper.
 #' @return A `data.frame`, the bibliography in tidy columns, one row per
 #'   paper and in the same order, with `institutions` (the institutions of
 #'   the paper, joined by `"; "`, `NA` for a paper without one) and, with
@@ -945,6 +948,12 @@ institution_merge <- .bb_tidy_verb(.institutions_merge)
 #'   bibliometrix tag `"C1"` is read too.
 #' @param sep The separator of the addresses of a paper. Default `";"`.
 #'
+#' @param span,drop The papers the verb works on, by their year: `span` is
+#'   the first and the last year, such as `c(2000, 2025)`, both included
+#'   (`NA` leaves an end open; papers without a year are then left out);
+#'   `drop` is years left out, such as `2026`. The papers of other years
+#'   are taken out first, so the result is that of the same call on the
+#'   papers left. Default `NULL`: every paper.
 #' @return A `data.frame` with one row per distinct address (as written,
 #'   trimmed), the addresses in most papers first, then in the order of the
 #'   alphabet: `address`; `institution`, the part taken, in capitals;

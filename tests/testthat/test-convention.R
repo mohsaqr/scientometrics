@@ -165,7 +165,11 @@ test_that("plot() of the result of a subject draws every analysis, or the one na
   expect_named(figures, names(found))
   expect_s3_class(plot(found, analysis = "trends"), "ggplot")
   expect_error(plot(found, analysis = "nothing"), class = "scientometrics_bad_input")
-  expect_error(plot(found, n = 2), class = "scientometrics_bad_input")
+  # An argument of the figures goes to each figure that takes it; one without a name is refused.
+  fewer <- suppressMessages(plot(found, n = 2))
+  expect_s3_class(fewer, "scientometrics_figures")
+  expect_true(all(names(fewer) %in% names(found)))
+  expect_error(plot(found, 2), class = "scientometrics_bad_input")
 })
 
 # ---- review of 0.2.5: the figures of several analyses never pass over an error ------------------
@@ -236,4 +240,24 @@ test_that("`plot = TRUE` on several analyses stops on an error of a figure, nami
                          class = "scientometrics_figure_failed")
   expect_identical(failed$analysis, "broken")
   expect_error(quiet(keywords(yearly, plot = 3)), class = "scientometrics_bad_input")
+})
+
+test_that("plot() of several analyses gives an argument to the figures that take it and draws the others without", {
+  papers <- data.frame(PY = rep(2001:2020, each = 6), AU = rep(c("A B; C D", "C D", "E F; A B"), 40),
+                       DE = rep(c("x; y", "y; z", "z", "x"), 30), TC = rep(c(0, 3, 9, 1, 2), 24),
+                       SO = rep(c("J One", "J Two"), 60))
+  whole <- suppressMessages(field(papers))
+  plain <- plot(whole)
+  skip_if_not("trends" %in% names(plain))
+  apart <- suppressMessages(plot(whole, combined = FALSE))
+  # Every figure drawn before is drawn still; the trends are one figure per section, a figure of one panel is itself.
+  expect_named(apart, names(plain))
+  expect_s3_class(apart$trends, "scientometrics_figures")
+  expect_identical(length(apart$trends), length(plot(whole, analysis = "trends", combined = FALSE)))
+  expect_true(all(vapply(apart, inherits, logical(1), what = c("ggplot", "scientometrics_figures"))))
+  # An argument only some figures take is given to those, and the others are named.
+  expect_message(plot(whole, measure = "papers"), "drawn without")
+  # An argument every figure refuses is refused, and one without a name too.
+  expect_error(plot(whole, combined = "apart"), class = "scientometrics_bad_input")
+  expect_error(plot(whole, FALSE), class = "scientometrics_bad_input")
 })

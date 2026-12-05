@@ -223,3 +223,23 @@ test_that("a cell is filled when its text is not blank, or its list of reference
   expect_identical(.bb_references(apart, ";"), 3L)
   expect_identical(.bb_references(data.frame(CR = c("A, 2001; B, 2002", "A, 2001; C, 2003")), ";"), 3L)
 })
+
+test_that("a span with `cited` lays out the references of its papers alone, and gives what the papers read whole give", {
+  folder <- network_folder()
+  on.exit(unlink(folder, recursive = TRUE), add = TRUE, after = FALSE)
+  whole <- quietly(data_read(folder))
+  bare <- quietly(data_read(folder, drop = "references"))
+  table <- quietly(reference_read(folder, id = "id"))
+  span <- c(2019, 2021)
+  inside <- sum(whole$year >= 2019 & whole$year <= 2021)
+  joined <- .bb_cited(.bb_check(bare), table, "test", span)
+  expect_identical(nrow(joined), inside)
+  expect_identical(sum(lengths(joined$CR)), 6L * inside)
+  # Papers left out by the span are the caller's wish: nothing is said of their references.
+  expect_no_message(.bb_cited(.bb_check(bare), table, "test", span))
+  expect_message(.bb_cited(.bb_check(bare[1:5, ]), table, "test"), "left out")
+  expect_identical(as.data.frame(quietly(reference_ranking(bare, cited = table, span = span))),
+                   as.data.frame(quietly(reference_ranking(whole, span = span))))
+  # References that are not counted are not laid beside the papers, and the papers are described all the same.
+  expect_no_error(quietly(data_descriptives(bare, references = FALSE, cited = table, fields = "sources")))
+})

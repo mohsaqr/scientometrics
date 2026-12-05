@@ -4,7 +4,7 @@
 \alias{source_bradford}
 \title{Cut the sources into Bradford's zones and find the core}
 \usage{
-source_bradford(data, n = 20, span = NULL, plot = FALSE)
+source_bradford(data, n = 20, span = NULL, drop = NULL, plot = FALSE)
 }
 \arguments{
 \item{data}{A bibliography, one row per paper: a data frame with the tidy
@@ -23,6 +23,10 @@ whole curve, every source of the data, whatever \code{n}.}
 \code{c(2000, NA)}. Papers outside it, and papers without a year, are left
 out before anything is counted, so the result is that of the same call
 on those papers alone. Default \code{NULL}: every paper.}
+
+\item{drop}{Years left out, such as \code{2026} for a year still under way or
+\code{c(2020, 2021)}: their papers are taken out before anything is counted,
+as those outside \code{span} are. Default \code{NULL}: none.}
 
 \item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}

@@ -151,7 +151,7 @@ test_that("cleaning twice changes nothing more", {
 
 test_that("the message counts forms, keywords and changed papers", {
   papers <- data.frame(DE = c("CHAT BOT; AI", "CHATBOTS; SURVEY", "CHATBOT"))
-  expect_message(.keywords_clean(papers), "DE: 5 written forms became 3 keywords; 2 papers changed")
+  expect_message(.keywords_clean(papers), "keywords: 3 keywords from 5 written forms, 2 papers changed")
   expect_message(.keywords_clean(data.frame(DE = "CHATBOT; AGENT")), "0 papers changed")
 })
 
@@ -346,7 +346,7 @@ test_that("keywords_merge applies yes, keeps no, and undoes a confirmed merge ma
   cleaned <- kc(papers, columns = c("DE", "ID"))
   expect_identical(suppressMessages(.keywords_merge(cleaned, decisions = sheet, columns = c("DE", "ID")))$DE[-7],
                    out$DE[-7])
-  expect_message(.keywords_merge(papers, decisions = sheet), "1 keyword\\(s\\) marked yes merged into their name")
+  expect_message(.keywords_merge(papers, decisions = sheet), "keyword_merge: 1 merged, ")
 })
 
 test_that("keywords_merge takes the sheet as a data frame and does not need status", {
@@ -366,7 +366,7 @@ test_that("keywords_merge takes the sheet as a data frame and does not need stat
   expect_identical(from_frame, from_file)
   expect_identical(from_frame$DE[7], "SELF-ESTEEM")
   expect_identical(from_frame$DE[2], "CHATBOT; NATURAL LANGUAGE PROCESSING")
-  expect_message(.keywords_merge(papers, decisions = llm), "from the decisions data frame")
+  expect_message(.keywords_merge(papers, decisions = llm), "\\(the decisions data frame\\)")
   # No status column at all works the same.
   expect_identical(suppressMessages(.keywords_merge(papers, decisions = subset(llm, select = -status),
                                                    columns = c("DE", "ID"))), from_file)
@@ -487,7 +487,7 @@ test_that("by = 'edit' maps each untouched keyword_backup to its edited keyword"
   unlink(sheet)
   .kr_write_csv(edited, sheet)
   expect_message(out <- .keywords_merge(papers, decisions = sheet, by = "edit", columns = c("DE", "ID")),
-                 "2 edited keyword\\(s\\) applied, 0 to a spelling not in the data")
+                 "2 edited keywords applied, 0 to a spelling not in the data")
   # NLP becomes the long form; CONVERSATIONAL AGENT becomes CHATBOT; case alone changes nothing.
   expect_identical(out$DE[1:3], rep("CHATBOT; NATURAL LANGUAGE PROCESSING", 3L))
   expect_identical(out$DE[4], "CHATBOT; INTERPERSONAL JUSTICE")
@@ -561,7 +561,7 @@ test_that("keyword_merge() applies a sheet of the earlier format to tidy data, i
     year = 2020:2022, stringsAsFactors = FALSE))
   checked <- data.frame(keyword = c("NLP", "CHAT-BOTS"), keyword_backup = c("NLP", "CHAT-BOTS"),
                         name = c("NATURAL LANGUAGE PROCESSING", "CHATBOT"), merge = c("yes", "no"))
-  expect_message(merged <- keyword_merge(talk, decisions = checked), "1 keyword\\(s\\) marked yes merged")
+  expect_message(merged <- keyword_merge(talk, decisions = checked), "keyword_merge: 1 merged, ")
   # Hand-read: NLP (yes) becomes its long form in papers 2 and 3; CHAT-BOTS (no) keeps its spelling.
   expect_identical(merged$keywords, c("CHATBOT; NATURAL LANGUAGE PROCESSING", "CHAT-BOTS; NATURAL LANGUAGE PROCESSING",
                                       "INTERPERSONAL JUSTICE; NATURAL LANGUAGE PROCESSING"))

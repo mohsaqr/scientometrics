@@ -21,6 +21,7 @@ keyword_cooccurrence(
   remove = NULL,
   by_n = n,
   plus = FALSE,
+  drop = NULL,
   plot = FALSE
 )
 
@@ -34,6 +35,7 @@ author_cooccurrence(
   span = NULL,
   remove = NULL,
   by_n = n,
+  drop = NULL,
   plot = FALSE
 )
 
@@ -47,6 +49,7 @@ source_cooccurrence(
   span = NULL,
   remove = NULL,
   by_n = n,
+  drop = NULL,
   plot = FALSE
 )
 
@@ -60,6 +63,7 @@ country_cooccurrence(
   span = NULL,
   remove = NULL,
   by_n = n,
+  drop = NULL,
   plot = FALSE
 )
 
@@ -73,6 +77,7 @@ institution_cooccurrence(
   span = NULL,
   remove = NULL,
   by_n = n,
+  drop = NULL,
   plot = FALSE
 )
 
@@ -86,6 +91,7 @@ type_cooccurrence(
   span = NULL,
   remove = NULL,
   by_n = n,
+  drop = NULL,
   plot = FALSE
 )
 }
@@ -130,6 +136,10 @@ whole number. Default: \code{n}.}
 
 \item{plus}{For keywords only: \code{TRUE} counts the Keywords Plus of the database in place of the
 authors' keywords. Default \code{FALSE}.}
+
+\item{drop}{Years left out, such as \code{2026} for a year still under way or
+\code{c(2020, 2021)}: their papers are taken out before anything is counted,
+as those outside \code{span} are. Default \code{NULL}: none.}
 
 \item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}

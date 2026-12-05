@@ -72,13 +72,13 @@
   maps <- c(.kw_replacements(replace), if (length(sheet$moved) > 0L) list(sheet$moved))
   run <- .kw_run(data, columns, maps, sheet$merge, sheet$apart, output)
   if (by == "merge") {
-    message(sprintf("keywords_merge: from %s, %d keyword(s) marked yes merged into their name, %d marked no kept apart",
-                    source_name, length(sheet$merge), length(sheet$apart)))
+    message(sprintf("keyword_merge: %s merged, %s kept apart (%s)", .bb_counted(length(sheet$merge)),
+                    .bb_counted(length(sheet$apart)), source_name))
   } else {
     targets <- unique(c(unname(sheet$merge), unname(sheet$moved)))
-    message(sprintf("keywords_merge: from %s, %d edited keyword(s) applied, %d to a spelling not in the data",
-                    source_name, length(sheet$merge) + length(sheet$moved),
-                    sum(!targets %in% run$vocabulary$stage)))
+    message(sprintf("keyword_merge: %s edited keywords applied, %s to a spelling not in the data (%s)",
+                    .bb_counted(length(sheet$merge) + length(sheet$moved)),
+                    .bb_counted(sum(!targets %in% run$vocabulary$stage)), source_name))
   }
   run$data
 }
@@ -104,12 +104,15 @@
 .kw_report <- function(columns, parsed, vocabulary, rewritten) {
   lines <- vapply(seq_along(columns), \(i) {
     final <- vocabulary$final[match(parsed[[i]]$written, vocabulary$written)]
-    sprintf("%s: %d written forms became %d keywords; %d papers changed",
-            columns[i], length(final), length(unique(final)), rewritten[[i]]$changed)
+    # The column is named where several are cleaned.
+    sprintf("%s%s keywords from %s written forms, %s papers changed", if (length(columns) > 1L) paste0(columns[i], ": ") else "",
+            .bb_counted(length(unique(final))), .bb_counted(length(final)), .bb_counted(rewritten[[i]]$changed))
   }, character(1))
   message(paste0("keywords: ", paste(lines, collapse = "; ")))
-  message(sprintf("keywords: written forms treated as one keyword when they differ only by %s",
-                  paste(c("capitals", "spacing", .kw_state$same), collapse = ", ")))
+  # Forms that differ by capitals or spacing are always one keyword; what else was asked to count as one is said.
+  if (length(.kw_state$same) > 0L) {
+    message(sprintf("keywords: forms that differ only by %s are one keyword", paste(.kw_state$same, collapse = ", ")))
+  }
 }
 
 # ---- helpers ----------------------------------------------------------------
@@ -1085,6 +1088,12 @@
 #' @param include The kinds of difference merged without asking, as in
 #'   [keyword_clean()]. Default `"conservative"`.
 #'
+#' @param span,drop The papers the verb works on, by their year: `span` is
+#'   the first and the last year, such as `c(2000, 2025)`, both included
+#'   (`NA` leaves an end open; papers without a year are then left out);
+#'   `drop` is years left out, such as `2026`. The papers of other years
+#'   are taken out first, so the result is that of the same call on the
+#'   papers left. Default `NULL`: every paper.
 #' @return A `data.frame`, the bibliography in tidy columns, one row per
 #'   paper and in the same order, with the keyword columns rewritten where
 #'   they change (in capitals, joined by `"; "`) and, with `output = "all"`,

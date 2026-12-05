@@ -15,7 +15,9 @@ keyword_extract(
   stop_words = NULL,
   boilerplate = FALSE,
   window = 2,
-  scores = FALSE
+  scores = FALSE,
+  span = NULL,
+  drop = NULL
 )
 }
 \arguments{
@@ -53,6 +55,13 @@ next to each other.}
 
 \item{scores}{\code{TRUE} returns the keywords with their scores in place of
 the bibliography. Default \code{FALSE}.}
+
+\item{span, drop}{The papers the verb works on, by their year: \code{span} is
+the first and the last year, such as \code{c(2000, 2025)}, both included
+(\code{NA} leaves an end open; papers without a year are then left out);
+\code{drop} is years left out, such as \code{2026}. The papers of other years
+are taken out first, so the result is that of the same call on the
+papers left. Default \code{NULL}: every paper.}
 }
 \value{
 With \code{scores = FALSE}, a \code{data.frame}: the bibliography in tidy

@@ -10,6 +10,7 @@ citation_ranking(
   current_year = as.numeric(format(Sys.Date(), "\%Y")),
   span = NULL,
   every = NULL,
+  drop = NULL,
   plot = FALSE
 )
 }
@@ -38,6 +39,10 @@ Periods start at multiples of \code{every}, so they do not depend on the
 years the data holds. The result is the same table for each period,
 stacked under a first column \code{period}; papers without a year are left
 out. Default \code{NULL}: all years together.}
+
+\item{drop}{Years left out, such as \code{2026} for a year still under way or
+\code{c(2020, 2021)}: their papers are taken out before anything is counted,
+as those outside \code{span} are. Default \code{NULL}: none.}
 
 \item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}

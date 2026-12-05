@@ -113,8 +113,12 @@
   tables <- if (is.data.frame(ids)) {
     list(ids)
   } else if (is.character(ids) && length(ids) > 0L && !anyNA(ids)) {
-    lapply(.au_scopus_files(ids), \(f) utils::read.csv(f, check.names = FALSE, fileEncoding = "UTF-8-BOM",
-                                                       colClasses = "character", na.strings = ""))
+    # The three columns read here are parsed and no other: an export has some fifty, the references among them.
+    lapply(.au_scopus_files(ids), \(f) {
+      header <- names(utils::read.csv(f, nrows = 0L, check.names = FALSE, fileEncoding = "UTF-8-BOM"))
+      utils::read.csv(f, check.names = FALSE, fileEncoding = "UTF-8-BOM", na.strings = "",
+                      colClasses = ifelse(header %in% c(needed, "Authors"), "character", "NULL"))
+    })
   } else {
     .bad_input("`ids` must be paths to Scopus CSV exports, a folder holding them, or a data frame")
   }

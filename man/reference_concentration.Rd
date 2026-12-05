@@ -11,6 +11,7 @@ reference_concentration(
   sep = ";",
   span = NULL,
   ...,
+  drop = NULL,
   n = 20,
   plot = FALSE
 )
@@ -38,6 +39,10 @@ an end open. Default \code{NULL}: every year.}
 \item{...}{An argument under its earlier name, taken for this version with a
 warning of class \code{scientometrics_renamed}: \code{top} for \code{share}. Any other
 argument is refused.}
+
+\item{drop}{Years left out, such as \code{2026} for a year still under way or
+\code{c(2020, 2021)}: their papers are taken out before anything is counted,
+as those outside \code{span} are. Default \code{NULL}: none.}
 
 \item{n}{How many rows of each table are shown when the result is printed or
 shown in a document: a whole number of 1 or more, or \code{Inf} or \code{"all"} for

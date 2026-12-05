@@ -7,11 +7,18 @@
 \usage{
 data_tidy(data)
 
-data_bibliometrix(data)
+data_bibliometrix(data, span = NULL, drop = NULL)
 }
 \arguments{
 \item{data}{A data frame with one row per paper: a bibliometrix data
 frame, a tidy bibliography, or the result of \code{bibnets::read_biblio()}.}
+
+\item{span, drop}{The papers the verb works on, by their year: \code{span} is
+the first and the last year, such as \code{c(2000, 2025)}, both included
+(\code{NA} leaves an end open; papers without a year are then left out);
+\code{drop} is years left out, such as \code{2026}. The papers of other years
+are taken out first, so the result is that of the same call on the
+papers left. Default \code{NULL}: every paper.}
 }
 \value{
 \code{data_tidy()}: a base \code{data.frame}, one row per paper, \code{id} first

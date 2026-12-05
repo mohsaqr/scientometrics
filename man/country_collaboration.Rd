@@ -4,7 +4,14 @@
 \alias{country_collaboration}
 \title{Count the corresponding authors' countries, with single- and multiple-country papers}
 \usage{
-country_collaboration(data, n = 20, span = NULL, every = NULL, plot = FALSE)
+country_collaboration(
+  data,
+  n = 20,
+  span = NULL,
+  every = NULL,
+  drop = NULL,
+  plot = FALSE
+)
 }
 \arguments{
 \item{data}{A bibliography, one row per paper, with the columns
@@ -26,6 +33,10 @@ Periods start at multiples of \code{every}, so they do not depend on the
 years the data holds. The result is the same table for each period,
 stacked under a first column \code{period}; papers without a year are left
 out. Default \code{NULL}: all years together.}
+
+\item{drop}{Years left out, such as \code{2026} for a year still under way or
+\code{c(2020, 2021)}: their papers are taken out before anything is counted,
+as those outside \code{span} are. Default \code{NULL}: none.}
 
 \item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}

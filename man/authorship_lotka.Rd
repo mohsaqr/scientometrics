@@ -11,6 +11,7 @@ authorship_lotka(
   span = NULL,
   boot = 1000,
   seed = 1,
+  drop = NULL,
   n = 20,
   plot = FALSE
 )
@@ -39,6 +40,10 @@ Default 1000.}
 \item{seed}{The seed of those draws, a whole number, so that the p-values
 are the same every time; the random numbers of the session are left as
 they were. Default 1.}
+
+\item{drop}{Years left out, such as \code{2026} for a year still under way or
+\code{c(2020, 2021)}: their papers are taken out before anything is counted,
+as those outside \code{span} are. Default \code{NULL}: none.}
 
 \item{n}{How many rows of each table are shown when the result is printed or
 shown in a document: a whole number of 1 or more, or \code{Inf} or \code{"all"} for

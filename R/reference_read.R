@@ -139,6 +139,9 @@ reference_read <- function(path, format = "auto", identity = c("work", "text"), 
   if (of > 1L || sum(sizes) >= 2^30) {
     message(sprintf("reference_read: %s, %s%s", .rd_files_said(of), .rd_bytes_said(sum(sizes)),
                     if (is.na(free)) "" else sprintf("; %s of memory are free", .rd_bytes_said(free))))
+    if (check_memory && is.na(free)) {
+      message("reference_read: the free memory cannot be told on this system, so the reading is not checked against it")
+    }
   }
   .rd_memory_file_fits(files[which.max(sizes)], max(sizes), free, cache, "reference_read", .rd_memory_references)
   width <- .rd_cores_fit(min(cores, of), max(sizes), free, .rd_memory_references)
@@ -169,13 +172,26 @@ reference_read <- function(path, format = "auto", identity = c("work", "text"), 
   }
   groups <- split(seq_along(files), ceiling(seq_along(files) / width))
   seen <- vector("list", of)
-  # A loop, and not lapply(): each round says what it read and leaves the memory it needed before the next.
+  # What is kept of the files is counted as R counts it: the memory a reading took and gave back to R, not yet to
+  # the system, is free for the next.
+  seen_before <- if (is.na(free)) NA_real_ else .rd_memory_counted()
+  # A loop, and not lapply(): each round says what it read and leaves the memory it needed before the next, and
+  # the memory is asked for between two rounds, where the reading may stop.
   for (group in groups) {
     seen[group] <- .bb_parallel(group, one_file, min(width, length(group)))
     invisible(lapply(group, \(i) {
       message(sprintf("reference_read: %s: %s records, %s references", basename(files[i]),
                       format(seen[[i]]$rows, big.mark = ","), format(seen[[i]]$pieces, big.mark = ",")))
     }))
+    done <- max(group)
+    if (!is.na(free) && done < of) {
+      left <- seq.int(done + 1L, of)
+      # What is kept of each file (the keys of the whole corpus) grows with the files; the reading of the next
+      # round needs `.rd_memory_references` per byte, of which .rd_memory_between() counts `.rd_memory_file`.
+      .rd_memory_between(.rd_memory_counted() - seen_before, sum(sizes[seq_len(done)]), sum(sizes[left]),
+                         max(sizes[left]) * width * .rd_memory_references / .rd_memory_file, done, of,
+                         .rd_memory_free(), cache, "reference_read")
+    }
   }
   rows <- vapply(seen, `[[`, integer(1), "rows")
   stated <- Reduce(`|`, lapply(seen, `[[`, "stated"))
@@ -195,6 +211,8 @@ reference_read <- function(path, format = "auto", identity = c("work", "text"), 
     ambiguous <- .rf_several(volumes$key, volumes$volume)
     dois <- do.call(rbind, lapply(seen, `[[`, "dois"))
     conflicting <- .rf_several(.rf_work_volumes(dois$key, dois$volume, ambiguous), dois$doi)
+    # Only the two sets of keys go on to the second reading.
+    rm(volumes, dois)
   }
   undated <- sum(vapply(seen, `[[`, integer(1), "undated"))
   rm(seen)
@@ -229,12 +247,15 @@ reference_read <- function(path, format = "auto", identity = c("work", "text"), 
     rm(held, long)
     if (!is.na(free) && i < of) {
       left <- seq.int(i + 1L, of)
-      .rd_memory_between(.rd_memory_used() - used_before, sum(sizes[seq_len(i)]), sum(sizes[left]), 0, i, of,
-                         .rd_memory_free(), cache, "reference_read")
+      # The next file is held as it was kept and as its rows of the table, both at once.
+      .rd_memory_between(.rd_memory_used() - used_before, sum(sizes[seq_len(i)]), sum(sizes[left]),
+                         max(sizes[left]) * 2 / .rd_memory_file, i, of, .rd_memory_free(), cache, "reference_read")
     }
   }
-  long <- .bb_stack_frames(parts)
+  holder <- new.env(parent = emptyenv())
+  holder$frames <- parts
   rm(parts, known)
+  long <- .bb_stack_released(holder)
   if (nrow(long) == 0L) .bad_input("no paper with a `year` has a reference")
   rownames(long) <- NULL
   message(sprintf("reference_read: %s references in %s papers; %s distinct cited works (identity \"%s\"); %s references without a year; %s that name no work (no letter but a year or a page)%s%s",
@@ -332,7 +353,9 @@ reference_read <- function(path, format = "auto", identity = c("work", "text"), 
 # apart in a column of lists under the name the verbs read (`CR`): the text of a reference is held once however
 # many papers cite it, where a cell of text holds it once for each. The table and the papers are matched by `id`,
 # so papers left out since (a span, a filter) take their references with them. `data` is as .bb_check() gives it.
-.bb_cited <- function(data, cited, caller) {
+.bb_cited <- function(data, cited, caller, span = NULL) {
+  # The papers of `span` are taken first: the references of the others are then never laid out.
+  data <- .bb_span(data, span)
   if (is.null(cited)) return(data)
   if (!.rf_is_table(cited)) .bad_input("`cited` must be the table of reference_read() or reference_extract()")
   table <- unclass(cited)$references
@@ -346,11 +369,14 @@ reference_read <- function(path, format = "auto", identity = c("work", "text"), 
   at <- match(table$id, as.character(data$id))
   inside <- !is.na(at)
   if (!any(inside)) .bad_input("no paper of `data` is in `cited`: the `id` of the two do not meet")
-  if (!all(inside)) {
+  # Papers outside `span` are left out by the caller's own wish: nothing is said of their references.
+  if (!all(inside) && is.null(span)) {
     message(sprintf("%s: %s references of `cited` are of papers that are not in `data` and are left out", caller,
                     format(sum(!inside), big.mark = ",")))
   }
-  data$CR <- unname(split(table$reference[inside], factor(at[inside], levels = seq_len(nrow(data)))))
+  # The row of each reference's paper is already the code of a factor: none is made from text.
+  rows <- structure(at[inside], levels = as.character(seq_len(nrow(data))), class = "factor")
+  data$CR <- unname(split(table$reference[inside], rows))
   data
 }
 

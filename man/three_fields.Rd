@@ -14,7 +14,8 @@ three_fields(
   n_right = 20,
   sep = ";",
   span = NULL,
-  remove = NULL
+  remove = NULL,
+  drop = NULL
 )
 }
 \arguments{
@@ -47,6 +48,10 @@ character vector, or a data frame or file whose first column holds them.
 Only a whole value is left out, never part of one; capitals and spacing
 are overlooked. The data is not changed, and a message counts what was
 left out. Default \code{NULL}: nothing.}
+
+\item{drop}{Years left out, such as \code{2026} for a year still under way or
+\code{c(2020, 2021)}: their papers are taken out before anything is counted,
+as those outside \code{span} are. Default \code{NULL}: none.}
 }
 \value{
 A \code{scientometrics_result} with two tables. \code{get_results(x, "flows")} (also \code{as.data.frame(x)}), one row per pair of entries that
