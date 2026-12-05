@@ -1,0 +1,189 @@
+# institutions(): the analyses of the institutions of a field
+
+`institutions()` runs the analyses of the institutions of a field: which
+publish most and how the output of each changes over the years. Called
+with the data alone it runs the core analyses and returns them together;
+`analysis = "all"` runs every one, and the name of one analysis runs
+that one with its own arguments.
+
+Every analysis is also a function of its own:
+`institutions(data, analysis = "descriptives")` is
+`institution_descriptives(data)`.
+
+|  |  |  |  |
+|----|----|----|----|
+| `analysis` | Run by | Its function | What it gives |
+| `"descriptives"` | `"core"`, `"all"` | [`institution_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md) | One row per entry: papers, years of activity, citations and shares. |
+| `"trends"` | `"core"`, `"all"` | [`institution_trends()`](https://pak.dynasite.org/scientometrics/reference/keyword_trends.md) | The use of each entry year by year, with tests of trend. |
+| `"distribution"` | `"all"` | [`institution_distribution()`](https://pak.dynasite.org/scientometrics/reference/keyword_distribution.md) | How many entries have one paper, two papers and so on. |
+| `"concentration"` | `"all"` | [`institution_concentration()`](https://pak.dynasite.org/scientometrics/reference/keyword_concentration.md) | How unequally the papers are shared among the entries. |
+| `"thresholds"` | `"all"` | [`institution_thresholds()`](https://pak.dynasite.org/scientometrics/reference/keyword_thresholds.md) | How many entries have at least a given number of papers. |
+| `"combinations"` | `"all"` | [`institution_combinations()`](https://pak.dynasite.org/scientometrics/reference/keyword_combinations.md) | The papers that carry each combination of the most frequent entries. |
+| `"timing"` | `"all"` | [`institution_timing()`](https://pak.dynasite.org/scientometrics/reference/keyword_timing.md) | The years in which each entry is used. |
+
+## Usage
+
+``` r
+institutions(
+  data,
+  analysis = "core",
+  plot = FALSE,
+  span = NULL,
+  drop = NULL,
+  ...
+)
+```
+
+## Arguments
+
+- data:
+
+  A bibliography, one row per paper, as
+  [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md)
+  returns it.
+
+- analysis:
+
+  Which analyses to run: `"core"` (the default), `"all"`, or the names
+  in the first column of the table above.
+
+- plot:
+
+  Whether to draw as well: `FALSE` (the default), `TRUE` for the default
+  figure of each analysis that has one, or the kind of a figure (such as
+  `"bands"`) when one analysis is named.
+
+- span:
+
+  The years to describe: the first and the last, such as
+  `c(1980, 2025)`, both included; `NA` leaves an end open. Given to
+  every analysis asked for that has it; a message names those that have
+  not. Default `NULL`: every paper.
+
+- drop:
+
+  Years left out, such as `2026` for a year still under way or
+  `c(2020, 2021)`: their papers are taken out before anything is
+  counted. Given as `span` is. Default `NULL`: none.
+
+- ...:
+
+  With one analysis named: the arguments of its function. With several:
+  arguments they share, each given to every analysis asked for that has
+  it. `n` goes to all of them: how many entries an analysis returns or
+  follows and, for one that returns no ranking, how many rows of its
+  tables are shown (a whole number of 1 or more, or `Inf` or `"all"`). A
+  filter such as `span` or `remove` goes to the analyses that have it,
+  and a message names those that have not.
+
+## Value
+
+With one analysis named: the result of its function. Otherwise a
+`scientometrics_bundle`, a list of results named by their analysis.
+Printing it lists the analyses and their rows.
+`get_results(x, analysis = "descriptives")` takes the main table of one;
+with `table`, another of its tables. An analysis the data cannot support
+is left out, and printing the bundle names it with the reason.
+
+Raises `scientometrics_bad_input` when `analysis` names no analysis of
+the subject, when an argument is one of none of the analyses asked for
+(the message names it), or when no analysis could be run. With
+`plot = TRUE`, an analysis without a figure is passed over; an error in
+drawing a figure stops with `scientometrics_figure_failed`, naming the
+analysis.
+
+## See also
+
+[`get_results()`](https://pak.dynasite.org/scientometrics/reference/get_results.md)
+for the tables of the result;
+[`authors()`](https://pak.dynasite.org/scientometrics/reference/authors.md),
+[`authorship()`](https://pak.dynasite.org/scientometrics/reference/authorship.md),
+[`keywords()`](https://pak.dynasite.org/scientometrics/reference/keywords.md),
+[`vocabulary()`](https://pak.dynasite.org/scientometrics/reference/vocabulary.md),
+[`themes()`](https://pak.dynasite.org/scientometrics/reference/themes.md),
+[`references()`](https://pak.dynasite.org/scientometrics/reference/references.md),
+[`citations()`](https://pak.dynasite.org/scientometrics/reference/citations.md),
+[`sources()`](https://pak.dynasite.org/scientometrics/reference/sources.md),
+[`countries()`](https://pak.dynasite.org/scientometrics/reference/countries.md),
+[`field()`](https://pak.dynasite.org/scientometrics/reference/field.md)
+for the other subjects.
+
+Other subjects:
+[`authors()`](https://pak.dynasite.org/scientometrics/reference/authors.md),
+[`authorship()`](https://pak.dynasite.org/scientometrics/reference/authorship.md),
+[`citations()`](https://pak.dynasite.org/scientometrics/reference/citations.md),
+[`countries()`](https://pak.dynasite.org/scientometrics/reference/countries.md),
+[`field()`](https://pak.dynasite.org/scientometrics/reference/field.md),
+[`keywords()`](https://pak.dynasite.org/scientometrics/reference/keywords.md),
+[`references()`](https://pak.dynasite.org/scientometrics/reference/references.md),
+[`sources()`](https://pak.dynasite.org/scientometrics/reference/sources.md),
+[`themes()`](https://pak.dynasite.org/scientometrics/reference/themes.md),
+[`vocabulary()`](https://pak.dynasite.org/scientometrics/reference/vocabulary.md)
+
+## Examples
+
+``` r
+siemens <- "SIEMENS G, 2013, AM BEHAV SCI, V57, P1380"
+ferguson <- "FERGUSON R, 2012, INT J TECHNOL ENHAN, V4, P304"
+gasevic <- "GASEVIC D, 2015, TECHTRENDS, V59, P64"
+first_two <- paste(siemens, ferguson, sep = "; ")
+last_two <- paste(ferguson, gasevic, sep = "; ")
+papers <- data.frame(
+  PY = rep(2018:2022, each = 4),
+  AU = rep(c("KIM J; LEE A", "LEE A", "CHO M; KIM J", "PARK S"), 5),
+  DE = c("MOOC", "MOOC", "MOOC", "MOOC", "AI; MOOC", "MOOC", "MOOC", "LMS",
+         "AI; MOOC", "AI", "MOOC", "LMS", "AI", "AI; MOOC", "AI", "LMS",
+         "AI", "AI", "AI", "AI; LMS"),
+  SO = rep(c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL C"), 5),
+  TC = c(12, 3, 0, 7, 9, 1, 4, 0, 6, 2, 8, 1, 5, 0, 3, 2, 1, 0, 2, 0),
+  AU_UN = rep(c("UNIV SEOUL; UNIV OSLO", "UNIV OSLO", "UNIV SEOUL", "UNIV TURKU"), 5),
+  AU_CO = rep(c("KOREA; NORWAY", "NORWAY", "KOREA", "FINLAND"), 5),
+  AU1_CO = rep(c("KOREA", "NORWAY", "KOREA", "FINLAND"), 5),
+  CR = rep(c(first_two, siemens, last_two, gasevic), 5)
+)
+found <- institutions(papers)
+found
+#> institutions(): 2 analyses
+#>   descriptives   3 rows
+#>   trends         15 rows
+#> Take a table with get_results(x, analysis = "descriptives")
+get_results(found, analysis = "descriptives")
+#>  rank       name papers percent_papers first_year last_year active_years
+#>     1  UNIV OSLO     10             50       2018      2022            5
+#>     1 UNIV SEOUL     10             50       2018      2022            5
+#>     3 UNIV TURKU      5             25       2018      2022            5
+#>  authors citations citations_per_paper uncited_percent h_index percent_total
+#>        2        39                 3.9              20       4            40
+#>        3        50                 5.0              10       5            40
+#>        1        10                 2.0              40       2            20
+#>  cumulative_percent
+#>                  40
+#>                  80
+#>                 100
+# One analysis, with its figure
+institutions(papers, analysis = "descriptives", plot = TRUE)
+
+#> Institutions: 3 of 3
+#>  rank       name papers percent_papers first_year last_year active_years
+#>     1  UNIV OSLO     10             50       2018      2022            5
+#>     1 UNIV SEOUL     10             50       2018      2022            5
+#>     3 UNIV TURKU      5             25       2018      2022            5
+#>  authors citations citations_per_paper uncited_percent h_index percent_total
+#>        2        39                 3.9              20       4            40
+#>        3        50                 5.0              10       5            40
+#>        1        10                 2.0              40       2            20
+#>  cumulative_percent
+#>                  40
+#>                  80
+#>                 100
+#> 
+#> Figures: plot(x), figure_bar(x), figure_treemap(x), figure_marimekko(x), figure_waffle(x)
+# Every core analysis, each with its figure
+institutions(papers, plot = TRUE)
+
+
+#> institutions(): 2 analyses
+#>   descriptives   3 rows
+#>   trends         15 rows
+#> Take a table with get_results(x, analysis = "descriptives")
+```
