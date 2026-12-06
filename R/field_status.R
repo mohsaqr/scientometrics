@@ -1154,6 +1154,12 @@ field_trends <- function(data, span = NULL, conf_level = 0.95, adjust = "none", 
   # The panel names the indicator only: whether a series rises is for the reader of the tested table to say.
   years$panel <- factor(years$label, levels = unique(years$label))
   years$fitted <- table$intercept[at] + table$slope[at] * years$year
+  # A straight line passes the bounds its indicator cannot: it is drawn within them, not below 0 for a value that
+  # is never negative, nor above 100 for a percentage.
+  never_negative <- stats::ave(years$value, years$indicator, FUN = \(v) all(v >= 0, na.rm = TRUE)) > 0
+  years$fitted[never_negative] <- pmax(years$fitted[never_negative], 0)
+  percent <- grepl("percent", years$label, ignore.case = TRUE)
+  years$fitted[percent] <- pmin(years$fitted[percent], 100)
   # A year without a value is a gap, not a point on the way from the year before to the year after: the line
   # joins runs of consecutive measured years only, and so does the band, which has runs of its own, since a year
   # can have a value and no interval. A year measured alone is a point, and its interval a vertical line.

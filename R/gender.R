@@ -640,11 +640,14 @@ gender_authorship <- function(data, sep = ";", span = NULL) {
   ggplot2::ggplot(long, ggplot2::aes(x = .data$value, y = .data$gender)) +
     ggplot2::geom_col(fill = .bb_palette[1L], width = 0.65) +
     ggplot2::geom_text(ggplot2::aes(label = .data$label), hjust = -0.15, size = 3) +
-    ggplot2::facet_wrap(ggplot2::vars(.data$panel), scales = "free_x", nrow = 1L) +
-    ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult = c(0, 0.28))) +
+    # Four panels side by side leave each axis too short for its numbers, which run into the next panel's: more
+    # than two panels go on two rows, with three numbers on each axis and room between the panels.
+    ggplot2::facet_wrap(ggplot2::vars(.data$panel), scales = "free_x", ncol = if (length(columns) > 2L) 2L else length(columns)) +
+    ggplot2::scale_x_continuous(breaks = \(limits) pretty(limits, n = 3),
+                                expand = ggplot2::expansion(mult = c(0, 0.28))) +
     ggplot2::labs(x = x_title, y = NULL) +
     .bb_theme() +
-    ggplot2::theme(panel.grid.major.y = ggplot2::element_blank())
+    ggplot2::theme(panel.grid.major.y = ggplot2::element_blank(), panel.spacing.x = ggplot2::unit(8, "mm"))
 }
 
 # The comparison by gender of a result, drawn: plot(x, type = "gender").

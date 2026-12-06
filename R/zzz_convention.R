@@ -88,7 +88,9 @@
   }
   described <- .forward(call[!(names(call) %in% shares)], .describe, frame)
   if (!on_papers) return(described)
-  counted <- .forward(call[!(names(call) %in% c("current_year", "references"))], .frequencies, frame, n = Inf)
+  # The values left out were named by the description above: the count says nothing again.
+  counted <- .forward(call[!(names(call) %in% c("current_year", "references"))], .frequencies, frame, n = Inf,
+                      remove = .bb_remove_quiet(.bb_remove_list(remove)))
   counts <- as.data.frame(counted)
   .bb_with_main(described, \(main) {
     further <- setdiff(names(counts), names(main))

@@ -1192,8 +1192,9 @@ get_results <- function(x, analysis = NULL, measure = NULL, table = NULL) {
 #'   `options(max.print)` says. Default `NULL`: as above.
 #' @param ... Passed on to `print()` of a data frame.
 #'
-#' @return `x`, invisibly. Raises `scientometrics_bad_input` when `n` is not
-#'   a whole number of 1 or more, `Inf` or `"all"`.
+#' @return `print()`: `x`, invisibly. `as.data.frame()`: one table, a data
+#'   frame. Raises `scientometrics_bad_input` when `n` is not a whole number
+#'   of 1 or more, `Inf` or `"all"`, or `table` names no table of the list.
 #'
 #' @examples
 #' papers <- data.frame(AU = c("KIM J;LEE A", "KIM J", "PARK S", "LEE A"),
@@ -1204,6 +1205,9 @@ get_results <- function(x, analysis = NULL, measure = NULL, table = NULL) {
 #' print(tables, n = "all")
 #' # One of them, from the result or from the list.
 #' get_results(tables, "summary")
+#' # As a data frame: the first table, or one named.
+#' as.data.frame(tables)
+#' as.data.frame(tables, table = "summary")
 #' @export
 print.scientometrics_table_list <- function(x, n = NULL, ...) {
   if (!is.null(n)) n <- .bb_n(n)
@@ -1214,6 +1218,24 @@ print.scientometrics_table_list <- function(x, n = NULL, ...) {
     cat("\n")
   }))
   invisible(x)
+}
+
+#' @rdname print.scientometrics_table_list
+#' @param row.names,optional Unused; as in [base::as.data.frame()].
+#' @param table For `as.data.frame()`, the name of the table wanted. Default
+#'   `NULL`: the first, the main table of the result.
+#' @export
+as.data.frame.scientometrics_table_list <- function(x, row.names = NULL, optional = FALSE, ..., table = NULL) {
+  tables <- unclass(x)
+  table <- table %||% names(tables)[1L]
+  .bb_one_string(table, "table")
+  if (!table %in% names(tables)) {
+    .bad_input(sprintf("there is no table \"%s\"; there are %s", table, paste(dQuote(names(tables), FALSE), collapse = ", ")))
+  }
+  # The table as the result holds it: without the `n` its print reads.
+  chosen <- tables[[table]]
+  attr(chosen, "asked") <- NULL
+  as.data.frame(chosen)
 }
 
 #' @rdname print.scientometrics_table_list
@@ -2402,6 +2424,8 @@ author_dominance <- function(data, n = 20, sep = ";", span = NULL, every = NULL,
     table <- data.frame(year = span, name = "documents", papers = per_year,
                         percent = 100 * per_year / sum(per_year), rank = 1L, citations_per_paper = cited,
                         stringsAsFactors = FALSE)
+    # The years with papers only: a year left out by `drop` is not a year of 0 papers. The figure breaks its
+    # line at a year missing from the table.
     table <- table[table$papers > 0, ]
     return(.bb_result(table, "trend", what,
                       sprintf("Annual production: %s papers, %d to %d", format(sum(per_year), big.mark = ","),
@@ -4753,7 +4777,7 @@ print.scientometrics_figures <- function(x, ...) {
 
 # The same result with the years of `span` alone and without the years `drop`, for a figure: the table the figure
 # is drawn from must be by year (a column `year`, or `citing_year`), and it and every other table by year keep
-# the rows of those years. Nothing is computed again: a share or a running total stays what it was among all the
+# the rows of those years; a table that is not by year is kept whole. Nothing is computed again: a share or a running total stays what it was among all the
 # years. A result whose figure is not by year has no years to choose: it is refused, not drawn unchanged.
 .bb_years_drawn <- function(x, span, drop) {
   if (is.null(span) && is.null(drop)) return(x)
@@ -4761,7 +4785,11 @@ print.scientometrics_figures <- function(x, ...) {
   tables <- unclass(x)
   year_of <- \(table) if (is.data.frame(table)) intersect(c("year", "citing_year"), names(table))[1L] else NA_character_
   columns <- vapply(tables, year_of, character(1))
-  if (length(columns) == 0L || is.na(columns[[1L]])) {
+  # The figure is drawn from the first table or, for the trends of a field, of its authorship or of its
+  # vocabulary, from their table by year; a table by year beside another figure does not make it one by year.
+  kind <- attr(x, "describe")$kind %||% ""
+  drawn_from <- if (kind %in% c("field_status", "keyword_status", "author_status")) "years" else names(tables)[1L]
+  if (length(columns) == 0L || !(drawn_from %in% names(columns)) || is.na(columns[[drawn_from]])) {
     .bad_input("`span` and `drop` are for a figure by year; the figure of this result is not drawn by year")
   }
   from <- if (is.null(span) || is.na(span[1L])) -Inf else span[1L]
@@ -4777,7 +4805,9 @@ print.scientometrics_figures <- function(x, ...) {
     kept
   }, tables[by_year], columns[by_year])
   # The years asked for must leave something to draw; another table of the result may hold none of them.
-  if (nrow(x[[1L]]) == 0L) .bad_input("no year of the figure is left with this `span` and `drop`")
+  if (nrow(unclass(x)[[drawn_from]]) == 0L) {
+    .bad_input("no year of the figure is left with this `span` and `drop`")
+  }
   x
 }
 
@@ -5067,7 +5097,9 @@ print.scientometrics_figures <- function(x, ...) {
   axis <- .bb_trend_axis(table, measure)
   table$papers <- axis$value
   names_shown <- unique(table$name)
-  shortened <- make.unique(.bb_short(names_shown, 40L))
+  # A panel title is wrapped on lines of 22 characters, so it keeps a name whole where a legend shortens it:
+  # "ACM Conference on Innovation and Technology in Computer Science Education (ITiCSE)" is read whole.
+  shortened <- make.unique(.bb_short(names_shown, if (length(names_shown) > 8L) 90L else 40L))
   table$name <- factor(shortened[match(table$name, names_shown)], levels = shortened)
   # Small panels (more than eight entries) have room for three years on the axis.
   base <- ggplot2::ggplot(table, ggplot2::aes(x = .data$year, y = .data$papers)) +
@@ -5075,7 +5107,10 @@ print.scientometrics_figures <- function(x, ...) {
     ggplot2::labs(title = about$title, x = NULL, y = axis$title) +
     .bb_theme()
   if (length(names_shown) == 1L) {
-    return(base + ggplot2::geom_line(colour = .bb_palette[1L], linewidth = .bb_lw(0.9)) +
+    # A year missing from the table (no paper, or left out) is a gap: the line joins consecutive years only.
+    table$run <- cumsum(c(TRUE, diff(table$year) != 1))
+    return(base + ggplot2::geom_line(ggplot2::aes(group = .data$run), data = table, colour = .bb_palette[1L],
+                                     linewidth = .bb_lw(0.9)) +
              ggplot2::geom_point(colour = .bb_palette[1L], size = .bb_lw(2)))
   }
   if (length(names_shown) > 8L) {
@@ -5126,9 +5161,12 @@ print.scientometrics_figures <- function(x, ...) {
   scale <- if (measure == "rank") {
     ggplot2::scale_y_reverse(breaks = \(limits) unique(round(pretty(limits))))
   } else if (measure == "papers") {
-    ggplot2::scale_y_continuous(breaks = .bb_whole_breaks(), labels = \(v) format(v, big.mark = ","))
+    # A count and a share start at 0, so that the height of a line is its size.
+    ggplot2::scale_y_continuous(breaks = .bb_whole_breaks(), labels = \(v) format(v, big.mark = ","),
+                                limits = c(0, NA), expand = ggplot2::expansion(mult = c(0, 0.05)))
   } else {
-    ggplot2::scale_y_continuous(labels = \(v) format(v, big.mark = ","))
+    ggplot2::scale_y_continuous(labels = \(v) format(v, big.mark = ","), limits = c(0, NA),
+                                expand = ggplot2::expansion(mult = c(0, 0.05)))
   }
   list(value = table[[measure]], title = title, scale = scale)
 }
@@ -5140,7 +5178,7 @@ print.scientometrics_figures <- function(x, ...) {
   # years, passing over the ones without, so it is not broken into pieces.
   if (measure == "rank") table <- table[table$papers > 0L, ]
   axis <- .bb_trend_axis(table, measure)
-  table$name <- .bb_trend_names(table)
+  table$name <- .bb_trend_names(table, width = 72L)  # two lines of the panel title
   table$value <- axis$value
   behind <- data.frame(year = table$year, value = table$value, other = table$name)
   cited <- any(!is.na(table$citations_per_paper))
@@ -5174,7 +5212,7 @@ print.scientometrics_figures <- function(x, ...) {
 # A panel per entry on its own scale, with the straight line fitted to its years.
 .bb_plot_trend_panels <- function(table, about, measure) {
   axis <- .bb_trend_axis(table, measure)
-  table$name <- .bb_trend_names(table)
+  table$name <- .bb_trend_names(table, width = 48L)  # three lines of the panel title
   table$value <- axis$value
   ggplot2::ggplot(table, ggplot2::aes(x = .data$year, y = .data$value)) +
     ggplot2::geom_line(colour = "#000000", linewidth = .bb_lw(0.5), na.rm = TRUE) +
@@ -5189,9 +5227,9 @@ print.scientometrics_figures <- function(x, ...) {
 }
 
 # The entries of a trend, shortened, in the order of the table (most frequent first).
-.bb_trend_names <- function(table) {
+.bb_trend_names <- function(table, width = 40L) {
   names_shown <- unique(table$name)
-  shortened <- make.unique(.bb_short(names_shown, 40L))
+  shortened <- make.unique(.bb_short(names_shown, width))
   factor(shortened[match(table$name, names_shown)], levels = shortened)
 }
 

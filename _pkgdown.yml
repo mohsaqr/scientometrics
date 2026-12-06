@@ -13,12 +13,14 @@ articles:
   navbar: ~
   contents:
   - articles/reading-data
+  - articles/subsetting
   - articles/overview
   - articles/describing-literature
   - articles/field-development
   - articles/sources
   - articles/authors
   - articles/teams-and-gender
+  - articles/gender
   - articles/keywords
   - articles/conceptual-structure
   - articles/countries

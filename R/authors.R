@@ -724,7 +724,7 @@ authorship_joiners <- function(data, burn_in = 1, repeat_links = FALSE, gender =
 # Survival by the product-limit method, in whole years: the share of `time`
 # still running after 1, 2, ... `upto` years, with the limits survfit() gives
 # by default (Greenwood's variance on the log scale). `event` is FALSE for a
-# time that was still running when it was last seen.
+# time that was still running when it was last seen. The years with nobody at risk are left out.
 .ay_survival <- function(time, event, upto, conf_level) {
   years <- seq_len(upto)
   at_risk <- vapply(years, \(t) sum(time >= t), numeric(1))
@@ -733,8 +733,10 @@ authorship_joiners <- function(data, burn_in = 1, repeat_links = FALSE, gender =
   spread <- sqrt(cumsum(ifelse(at_risk > exits, exits / (at_risk * (at_risk - exits)), NA_real_)))
   # The upper tail directly: 1 - (1 - conf_level) / 2 rounds to 1 (z = Inf) for a level very close to 1.
   z <- stats::qnorm((1 - conf_level) / 2, lower.tail = FALSE)
-  data.frame(years = years, at_risk = at_risk, exits = exits, survival = survival,
-             lower = survival * exp(-z * spread), upper = pmin(1, survival * exp(z * spread)))
+  curve <- data.frame(years = years, at_risk = at_risk, exits = exits, survival = survival,
+                      lower = survival * exp(-z * spread), upper = pmin(1, survival * exp(z * spread)))
+  # The curve ends where nobody is followed any longer: past it the estimate is not known, not flat.
+  curve[at_risk > 0, , drop = FALSE]
 }
 
 #' Follow cohorts of authors from their first paper until they stop publishing

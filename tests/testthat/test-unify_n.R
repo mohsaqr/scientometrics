@@ -578,7 +578,7 @@ test_that("a table shows the same rows by every route: the result, its table and
   expect_identical(vapply(routes, rows_in_document, integer(1)), rep(20L, 3))
   expect_true(all(vapply(routes, \(x) any(grepl("40 more rows; print(x, n = \"all\") shows every row",
                                                  utils::capture.output(print(x)), fixed = TRUE)), logical(1))))
-  expect_true(all(vapply(routes, \(x) grepl("20 of 60 rows shown; knitr::knit_print(x, n = \"all\") shows every row",
+  expect_true(all(vapply(routes, \(x) grepl("20 of 60 rows shown; print(x, n = \"all\") shows every row",
                                             paste(unlist(knitr::knit_print(x)), collapse = ""), fixed = TRUE), logical(1))))
   # The same first rows, by year, whichever way they are shown.
   first_years <- \(lines) as.numeric(sub("^ *((19|20)[0-9]{2}) .*$", "\\1", grep("^ *(19|20)[0-9]{2} ", lines, value = TRUE)))

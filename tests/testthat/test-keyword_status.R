@@ -170,8 +170,11 @@ test_that("vocabulary_trends() gives the field by year, the keywords one by one 
   expect_true(rise$emergence_score > 1.77)
   expect_false(rise$emergent)
   survival <- get_results(status, "survival")
-  expect_identical(survival$years, 1:10)
-  expect_false(is.unsorted(rev(survival$percent_in_use)))
+  # By hand: 75 keywords enter after the first year; 69 are not used again, and the 6 others enter in the last
+  # year, still in use. Nobody is followed past one year, so the curve ends there: 6 of 75 in use, 8%.
+  expect_identical(survival$years, 1L)
+  expect_identical(c(survival$keywords_at_risk, survival$left), c(75, 69))
+  expect_equal(survival$percent_in_use, 8)
 })
 
 test_that("vocabulary_trends() agrees with field_trends() and .trends() where they measure the same", {

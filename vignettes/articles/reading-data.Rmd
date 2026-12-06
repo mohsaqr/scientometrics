@@ -329,7 +329,9 @@ The message of each search counts the papers kept, and how many of them hold eac
 
 ### Search, include and remove
 
-A paper is kept when it holds any of the terms of `search`.
+A paper is kept when it holds any of the terms of `search`. The chapter
+[Subsetting a corpus](subsetting.html) takes `data_subset()` further: the years, the terms of gender,
+and the analysis of a subset.
 
 ```{r search-terms, message = TRUE}
 unplugged <- data_subset(ct, search = "unplugged")

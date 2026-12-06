@@ -2,10 +2,13 @@
 % Please edit documentation in R/describe.R
 \name{print.scientometrics_table_list}
 \alias{print.scientometrics_table_list}
+\alias{as.data.frame.scientometrics_table_list}
 \alias{print.scientometrics_table}
 \title{Show the tables of a result}
 \usage{
 \method{print}{scientometrics_table_list}(x, n = NULL, ...)
+
+\method{as.data.frame}{scientometrics_table_list}(x, row.names = NULL, optional = FALSE, ..., table = NULL)
 
 \method{print}{scientometrics_table}(x, n = NULL, ...)
 }
@@ -17,10 +20,16 @@ or \code{Inf} or \code{"all"} for every row, which are then all printed whatever
 \code{options(max.print)} says. Default \code{NULL}: as above.}
 
 \item{...}{Passed on to \code{print()} of a data frame.}
+
+\item{row.names, optional}{Unused; as in \code{\link[base:as.data.frame]{base::as.data.frame()}}.}
+
+\item{table}{For \code{as.data.frame()}, the name of the table wanted. Default
+\code{NULL}: the first, the main table of the result.}
 }
 \value{
-\code{x}, invisibly. Raises \code{scientometrics_bad_input} when \code{n} is not
-a whole number of 1 or more, \code{Inf} or \code{"all"}.
+\code{print()}: \code{x}, invisibly. \code{as.data.frame()}: one table, a data
+frame. Raises \code{scientometrics_bad_input} when \code{n} is not a whole number
+of 1 or more, \code{Inf} or \code{"all"}, or \code{table} names no table of the list.
 }
 \description{
 \code{get_results()} called without the name of a table, on a result that has
@@ -42,4 +51,7 @@ tables
 print(tables, n = "all")
 # One of them, from the result or from the list.
 get_results(tables, "summary")
+# As a data frame: the first table, or one named.
+as.data.frame(tables)
+as.data.frame(tables, table = "summary")
 }

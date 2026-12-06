@@ -45,8 +45,7 @@
   c(.kn_title(title), html,
     if (rows > nrow(shown)) {
       sprintf("<p><em>%s of %s rows shown; %s.</em></p>", nrow(shown), format(rows, big.mark = ","),
-              .kn_escape(sub("^.* more rows; ", "", .bb_more_rows(rows, nrow(shown), name,
-                                                                  "knitr::knit_print(x, n = \"all\")"))))
+              .kn_escape(sub("^.* more rows; ", "", .bb_more_rows(rows, nrow(shown), name))))
     })
 }
 
