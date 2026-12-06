@@ -735,8 +735,8 @@ the full names of the authors, so the first names are there to be read.
 
 \
 `gendered`` ``<-`` `[`gender_infer`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md)`(``ct``)`\
-`#> infer_gender: 1,327 of 1,756 authors assigned (75.6%), 2,069 of 2,702 authorships (76.6%); threshold 0.95; not assigned: 108 below the threshold,  20 initials only, 301 not in the name list`\
-`` #> infer_gender: `gender` has one entry per author, in the order of the authors ``
+`#> gender_infer: 1,327 of 1,756 authors assigned (75.6%), 2,069 of 2,702 authorships (76.6%); threshold 0.95; not assigned: 108 below the threshold,  21 initials only, 300 not in the name list`\
+`` #> gender_infer: `gender` has one entry per author, in the order of the authors ``
 
 Of the 1,756 authors, 1,327 (75.6%) are assigned a gender, holding 76.6%
 of the authorships. Of the others, 301 have a first name that is not in
@@ -922,10 +922,11 @@ adjusted for the three rows.
 `homophily`` ``<-`` `[`gender_homophily`](https://pak.dynasite.org/scientometrics/reference/gender_homophily.md)`(``gendered``, seed ``=`` ``1``)`\
 `#> gender_homophily: 253 of 760 papers with authors have two authors or more, each with a gender; 123 have one author and 384 an author without one`\
 `#> gender_homophily: 40 of 253 papers (16%) are alone in their journal x year stratum, 73 more in strata of 2-3; a shuffle keeps the mix of men and women of a paper alone (only the order of its byline can change), so for all authors it is the same in the data and the null`\
+`` #> gender_homophily: 238 of 919 author places (26%) are of an author seen before; the shuffle is place by place, which reads the papers of one team as independent and can make the p-value too small. `shuffle = "authors"` keeps the gender of each author ``\
 `homophily`
 
-**Gender homophily of co-authorship, 253 papers, 1000 shuffles within
-journal and year; alpha_prime interval on a bank of 50 shuffles**
+**Gender homophily of co-authorship, 253 papers, 1000 shuffles of places
+within journal and year; alpha_prime interval on a bank of 50 shuffles**
 
 | authors | papers | p | q | alpha | conf_low | conf_high | null_median | alpha_prime | p_value | alpha_prime_low | alpha_prime_high | shuffles | resamples | alpha_prime_resamples |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -983,6 +984,7 @@ alone keeps them in the null:
 \
 `homophily_year`` ``<-`` `[`gender_homophily`](https://pak.dynasite.org/scientometrics/reference/gender_homophily.md)`(``gendered``, within ``=`` ``"year"``, seed ``=`` ``1``)`\
 `#> gender_homophily: 253 of 760 papers with authors have two authors or more, each with a gender; 123 have one author and 384 an author without one`\
+`` #> gender_homophily: 238 of 919 author places (26%) are of an author seen before; the shuffle is place by place, which reads the papers of one team as independent and can make the p-value too small. `shuffle = "authors"` keeps the gender of each author ``\
 `homophily_year_table`` ``<-`` `[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``homophily_year``, table ``=`` ``"homophily"``)`\
 `homophily_year_table`
 
@@ -1001,6 +1003,7 @@ analysis within venues and years is repeated with a second seed:
 `homophily_seed`` ``<-`` `[`gender_homophily`](https://pak.dynasite.org/scientometrics/reference/gender_homophily.md)`(``gendered``, seed ``=`` ``2``)`\
 `#> gender_homophily: 253 of 760 papers with authors have two authors or more, each with a gender; 123 have one author and 384 an author without one`\
 `#> gender_homophily: 40 of 253 papers (16%) are alone in their journal x year stratum, 73 more in strata of 2-3; a shuffle keeps the mix of men and women of a paper alone (only the order of its byline can change), so for all authors it is the same in the data and the null`\
+`` #> gender_homophily: 238 of 919 author places (26%) are of an author seen before; the shuffle is place by place, which reads the papers of one team as independent and can make the p-value too small. `shuffle = "authors"` keeps the gender of each author ``\
 `homophily_seed_table`` ``<-`` `[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``homophily_seed``, table ``=`` ``"homophily"``)`\
 `homophily_seed_table`
 

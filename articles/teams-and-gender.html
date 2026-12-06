@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -2985,8 +2985,8 @@ East and South Asia than from Europe (Santamaría &amp; Mihaljević,
 are there to be read.</p>
 <div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gendered</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gender_infer.html">gender_infer</a></span><span class="op">(</span><span class="va">ct</span><span class="op">)</span></span>
-<span><span class="co">#&gt; infer_gender: 1,327 of 1,756 authors assigned (75.6%), 2,069 of 2,702 authorships (76.6%); threshold 0.95; not assigned: 108 below the threshold,  20 initials only, 301 not in the name list</span></span>
-<span><span class="co">#&gt; infer_gender: `gender` has one entry per author, in the order of the authors</span></span></code></pre></div>
+<span><span class="co">#&gt; gender_infer: 1,327 of 1,756 authors assigned (75.6%), 2,069 of 2,702 authorships (76.6%); threshold 0.95; not assigned: 108 below the threshold,  21 initials only, 300 not in the name list</span></span>
+<span><span class="co">#&gt; gender_infer: `gender` has one entry per author, in the order of the authors</span></span></code></pre></div>
 <p>Of the 1,756 authors, 1,327 (75.6%) are assigned a gender, holding
 76.6% of the authorships. Of the others, 301 have a first name that is
 not in the list, 108 a name below the threshold and 20 initials only.
@@ -3618,8 +3618,9 @@ shuffles at least as far from the centre of the null as the data
 <code class="sourceCode R"><span><span class="va">homophily</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gender_homophily.html">gender_homophily</a></span><span class="op">(</span><span class="va">gendered</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="co">#&gt; gender_homophily: 253 of 760 papers with authors have two authors or more, each with a gender; 123 have one author and 384 an author without one</span></span>
 <span><span class="co">#&gt; gender_homophily: 40 of 253 papers (16%) are alone in their journal x year stratum, 73 more in strata of 2-3; a shuffle keeps the mix of men and women of a paper alone (only the order of its byline can change), so for all authors it is the same in the data and the null</span></span>
+<span><span class="co">#&gt; gender_homophily: 238 of 919 author places (26%) are of an author seen before; the shuffle is place by place, which reads the papers of one team as independent and can make the p-value too small. `shuffle = "authors"` keeps the gender of each author</span></span>
 <span><span class="va">homophily</span></span></code></pre></div>
-<p><strong>Gender homophily of co-authorship, 253 papers, 1000 shuffles within journal and year; alpha_prime interval on a bank of 50 shuffles</strong></p>
+<p><strong>Gender homophily of co-authorship, 253 papers, 1000 shuffles of places within journal and year; alpha_prime interval on a bank of 50 shuffles</strong></p>
 <table class="table table table-sm table-striped">
 <thead><tr>
 <th style="text-align:left;"> authors </th>
@@ -3901,6 +3902,7 @@ alone keeps them in the null:</p>
 <div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">homophily_year</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gender_homophily.html">gender_homophily</a></span><span class="op">(</span><span class="va">gendered</span>, within <span class="op">=</span> <span class="st">"year"</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="co">#&gt; gender_homophily: 253 of 760 papers with authors have two authors or more, each with a gender; 123 have one author and 384 an author without one</span></span>
+<span><span class="co">#&gt; gender_homophily: 238 of 919 author places (26%) are of an author seen before; the shuffle is place by place, which reads the papers of one team as independent and can make the p-value too small. `shuffle = "authors"` keeps the gender of each author</span></span>
 <span><span class="va">homophily_year_table</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_results.html">get_results</a></span><span class="op">(</span><span class="va">homophily_year</span>, table <span class="op">=</span> <span class="st">"homophily"</span><span class="op">)</span></span>
 <span><span class="va">homophily_year_table</span></span></code></pre></div>
 <div style="overflow-x: auto;">
@@ -3987,6 +3989,7 @@ years is repeated with a second seed:</p>
 <code class="sourceCode R"><span><span class="va">homophily_seed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gender_homophily.html">gender_homophily</a></span><span class="op">(</span><span class="va">gendered</span>, seed <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="co">#&gt; gender_homophily: 253 of 760 papers with authors have two authors or more, each with a gender; 123 have one author and 384 an author without one</span></span>
 <span><span class="co">#&gt; gender_homophily: 40 of 253 papers (16%) are alone in their journal x year stratum, 73 more in strata of 2-3; a shuffle keeps the mix of men and women of a paper alone (only the order of its byline can change), so for all authors it is the same in the data and the null</span></span>
+<span><span class="co">#&gt; gender_homophily: 238 of 919 author places (26%) are of an author seen before; the shuffle is place by place, which reads the papers of one team as independent and can make the p-value too small. `shuffle = "authors"` keeps the gender of each author</span></span>
 <span><span class="va">homophily_seed_table</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_results.html">get_results</a></span><span class="op">(</span><span class="va">homophily_seed</span>, table <span class="op">=</span> <span class="st">"homophily"</span><span class="op">)</span></span>
 <span><span class="va">homophily_seed_table</span></span></code></pre></div>
 <div style="overflow-x: auto;">

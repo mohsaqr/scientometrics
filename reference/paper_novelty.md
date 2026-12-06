@@ -123,6 +123,8 @@ A `scientometrics_result` with two tables, each read with
 
 `plot(x)` draws the mean and the median novelty by year.
 
+Raises `scientometrics_too_large` (also a `scientometrics_bad_input`)
+when the pairs of sources of one year would not fit the free memory.
 Raises `scientometrics_bad_input` for a bad argument (`method`, `pairs`,
 `percentile`, `id`, `sep`, `span`); when the data has no `references` or
 no `year` column; when a year is not a whole number (infinite or

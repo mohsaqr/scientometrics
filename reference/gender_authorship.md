@@ -136,8 +136,8 @@ papers <- data.frame(
 settled <- data.frame(author = c("Maria Silva", "John Smith", "Anna Berg"),
                       gender = c("female", "male", "female"))
 with_gender <- gender_infer(papers, method = NULL, known = settled)
-#> infer_gender: 3 of 4 authors assigned (75.0%), 5 of 6 authorships (83.3%); threshold 0.95; not assigned: 1 initials only
-#> infer_gender: `gender` has one entry per author, in the order of the authors
+#> gender_infer: 3 of 4 authors assigned (75.0%), 5 of 6 authorships (83.3%); threshold 0.95; not assigned: 1 initials only
+#> gender_infer: `gender` has one entry per author, in the order of the authors
 women <- gender_authorship(with_gender)
 women
 #> Women among authorships: 60.0% of the 83.3% assigned a gender by name

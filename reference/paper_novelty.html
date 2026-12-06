@@ -19,7 +19,7 @@ each year."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -178,7 +178,9 @@ sources or of references; 0 when it has none), <code>commonness</code> (the
 with a novelty), <code>mean_novelty</code> and <code>median_novelty</code> (over the scored
 papers; <code>NA</code> when none is scored).</p></li>
 </ul><p><code>plot(x)</code> draws the mean and the median novelty by year.</p>
-<p>Raises <code>scientometrics_bad_input</code> for a bad argument (<code>method</code>,
+<p>Raises <code>scientometrics_too_large</code> (also a <code>scientometrics_bad_input</code>)
+when the pairs of sources of one year would not fit the free memory.
+Raises <code>scientometrics_bad_input</code> for a bad argument (<code>method</code>,
 <code>pairs</code>, <code>percentile</code>, <code>id</code>, <code>sep</code>, <code>span</code>); when the data has no
 <code>references</code> or no <code>year</code> column; when a year is not a whole number
 (infinite or fractional); when no paper has a reference; when no

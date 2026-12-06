@@ -25,6 +25,7 @@ gender_homophily(
   interval_shuffles = 50,
   min_stratum = 1,
   adjust = "none",
+  shuffle = c("places", "authors"),
   drop = NULL,
   n = 20,
   plot = FALSE
@@ -95,6 +96,18 @@ gender_homophily(
   of [`stats::p.adjust()`](https://rdrr.io/r/stats/p.adjust.html) such
   as `"BH"`. Default `"none"`: no adjustment is made and the result has
   no `p_adjusted`.
+
+- shuffle:
+
+  What the genders are shuffled among. `"places"` (default, as Holman
+  and Morandin): the author places of a stratum, so one author on
+  several papers can get different genders in a shuffle. `"authors"`:
+  the authors, each keeping one gender on all their papers; an author
+  belongs to the stratum that holds most of their papers (the first
+  among equals). Use it when authors recur: place by place, the papers
+  of one team count as independent and the p-value can be far too small.
+  A classed message (`scientometrics_recurring_authors`) counts the
+  places of authors seen before.
 
 - drop:
 
@@ -198,12 +211,13 @@ whose authors are men or women independently with probability 1/2,
 `alpha_prime`, the distance from the shuffles.
 
 **The null.** The genders are shuffled among the author places of each
-stratum (`within`), every paper keeping its number of authors,
-`permutations` times, and `alpha` is computed on each shuffle. The
-shuffle fixes the number of men in each stratum, so the number on a
-paper is hypergeometric rather than binomial. It treats author places as
-exchangeable: one author on several papers can get different genders in
-a shuffle. `null_median` is the median of the shuffles with a value, and
+stratum (`within`; see `shuffle` for the shuffle among authors), every
+paper keeping its number of authors, `permutations` times, and `alpha`
+is computed on each shuffle. The shuffle fixes the number of men in each
+stratum, so the number on a paper is hypergeometric rather than
+binomial. It treats author places as exchangeable: one author on several
+papers can get different genders in a shuffle. `null_median` is the
+median of the shuffles with a value, and
 `alpha_prime = alpha - null_median` is the effect.
 
 **The p-value** is two-sided, on the distance of `alpha` from a centre:
@@ -324,7 +338,7 @@ homophily <- gender_homophily(papers, within = NULL, permutations = 200,
                               bootstrap = 200, interval_shuffles = 20)
 #> gender_homophily: 30 of 30 papers with authors have two authors or more, each with a gender; 0 have one author and 0 an author without one
 homophily
-#> Gender homophily of co-authorship, 30 papers, 200 shuffles; alpha_prime interval on a bank of 20 shuffles
+#> Gender homophily of co-authorship, 30 papers, 200 shuffles of places; alpha_prime interval on a bank of 20 shuffles
 #>  authors papers     p    q  alpha  conf_low conf_high null_median alpha_prime
 #>      all     30 0.375 0.50 -0.125 -0.304879   0.09356    -0.30342     0.17842
 #>    first     30 0.500 0.25  0.250 -0.004759   0.47696    -0.02632     0.27632

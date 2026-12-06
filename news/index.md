@@ -1,5 +1,55 @@
 # Changelog
 
+## scientometrics 0.4.2
+
+A corpus larger than the memory, second part.
+
+- With `cores` above 1,
+  [`data_descriptives()`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md),
+  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md),
+  [`citation_disruption()`](https://pak.dynasite.org/scientometrics/reference/citation_disruption.md)
+  and the bootstrap of the `_concentration()` verbs use no more
+  processes than the free memory holds, and say so.
+- `data_deduplicate(tolerance = )` compares similar titles a part at a
+  time in both directions: a year of many titles of like length made one
+  table as wide as the year.
+- A DOI shared by many titles and many records without a title gave a
+  pair for each of the one with each of the other. Past 10,000 such
+  pairs of one DOI, each record without a title is put beside the first
+  title of its DOI, and a message says so.
+- [`gender_infer()`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md)
+  no longer reads the initials of the Web of Science as names:
+  `Smith, JM` and `Smith, AL` were assigned male. Up to three capitals
+  in a name not written in capitals throughout are initials.
+- [`gender_infer()`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md)
+  looks a given name up without its accents: `José` and `Jürgen` had no
+  row in the list and stayed unassigned.
+- `gender_homophily(shuffle = "authors")` shuffles the genders among the
+  authors, each keeping one gender on all their papers. The default,
+  `"places"`, reads the papers of one team as independent: two teams of
+  eight papers each gave p = 0.002 where the answer is 1/3. A classed
+  message counts the places of authors seen before.
+- An author written in two spellings that differ by capitals or spaces
+  is one author across the papers, shown under the most used spelling,
+  in every verb about authors. They were one author on a paper and two
+  in the counts of authors, newcomers and careers.
+- `author_hindex(gender = )` found no gender for a name written with a
+  comma (`Silva, Maria`): every such author was unassigned.
+- [`gender_authorship()`](https://pak.dynasite.org/scientometrics/reference/gender_authorship.md)
+  failed when no author had a gender; it gives the counts, with `NA` for
+  the shares.
+- An author who is unassigned on one paper and has a gender on another
+  has that gender, whatever the order of the papers.
+- The messages of
+  [`gender_infer()`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md)
+  and
+  [`gender_authorship()`](https://pak.dynasite.org/scientometrics/reference/gender_authorship.md)
+  name those functions.
+- [`paper_novelty()`](https://pak.dynasite.org/scientometrics/reference/paper_novelty.md)
+  counts the pairs of sources of each year before it makes them and
+  refuses, with what they need, a year that does not fit the memory
+  (`scientometrics_too_large`).
+
 ## scientometrics 0.4.1
 
 Corrections after a review of 0.4.0.

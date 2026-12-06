@@ -130,9 +130,11 @@ beside it, over many authors, and not for one person.
 
 **How a name is assigned.** The given name is read from the name as it
 is written (after the comma in `Family, Given`); its first word is
-looked up. An author with only initials is never assigned. `method`
-names the sources, in order; each is asked only about the authors the
-earlier ones left unassigned.
+looked up, without its accents. An author with only initials is never
+assigned, and up to three capitals in a name not written in capitals
+throughout (`Smith, JM`) are initials. `method` names the sources, in
+order; each is asked only about the authors the earlier ones left
+unassigned.
 
 - `"names"` (default) looks the first given name up in the records of
   the United States Social Security Administration, 1932 to 2012,
@@ -201,8 +203,8 @@ papers <- data.frame(
 settled <- data.frame(author = c("Silva, Maria", "Smith, John", "Berg, Anna"),
                       gender = c("female", "male", "female"))
 with_gender <- gender_infer(papers, method = NULL, known = settled)
-#> infer_gender: 3 of 4 authors assigned (75.0%), 5 of 6 authorships (83.3%); threshold 0.95; not assigned: 1 initials only
-#> infer_gender: `gender` has one entry per author, in the order of the authors
+#> gender_infer: 3 of 4 authors assigned (75.0%), 5 of 6 authorships (83.3%); threshold 0.95; not assigned: 1 initials only
+#> gender_infer: `gender` has one entry per author, in the order of the authors
 subset(with_gender, select = c(authors, gender))
 #>                             authors                     gender
 #> 1         Silva, Maria; Smith, John               female; male
@@ -223,7 +225,7 @@ if (requireNamespace("gender", quietly = TRUE) &&
     requireNamespace("genderdata", quietly = TRUE)) {
   gender_infer(papers, output = "authors")
 }
-#> infer_gender: 3 of 4 authors assigned (75.0%), 5 of 6 authorships (83.3%); threshold 0.95; not assigned: 1 initials only
+#> gender_infer: 3 of 4 authors assigned (75.0%), 5 of 6 authorships (83.3%); threshold 0.95; not assigned: 1 initials only
 #>         author papers given gender probability source        reason
 #> 1 Silva, Maria      2 MARIA female      0.9928  names          <NA>
 #> 2  Smith, John      2  JOHN   male      0.9961  names          <NA>

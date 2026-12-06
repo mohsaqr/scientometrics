@@ -182,10 +182,10 @@ data_clean(papers, output = "report")
 #> 5 institutions FALSE             2            2      NA
 #> 6   references FALSE             2            2      NA
 #>                                unit seconds
-#> 1                   records removed   0.045
+#> 1                   records removed   0.048
 #> 2            papers given a country      NA
-#> 3      papers with a name rewritten   0.000
-#> 4   papers with a keyword rewritten   0.012
+#> 3      papers with a name rewritten   0.001
+#> 4   papers with a keyword rewritten   0.013
 #> 5       papers given an institution      NA
 #> 6 papers with a reference rewritten      NA
 #>                                                                                                                                    said
