@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,6 +48,15 @@
       <small>Source: <a href="https://github.com/mohsaqr/scientometrics/blob/HEAD/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.4.1" id="scientometrics-041">scientometrics 0.4.1<a class="anchor" aria-label="anchor" href="#scientometrics-041"></a></h2>
+<p>Corrections after a review of 0.4.0.</p>
+<ul><li>One rule says which years are inside a <code>span</code> in every verb: a year within rounding of a whole year is that year. The trends verbs compared the year as written, so a paper at an end of the span could be in for the reference verbs and out for the trends.</li>
+<li>A <code>span</code> whose papers have no reference is named as such by <code><a href="../reference/reference_extract.html">reference_extract()</a></code> and the <code>reference_</code> verbs; the message said the data had no reference.</li>
+<li>With <code>cited</code> and <code>span</code>, references of papers of the span that are not in <code>data</code> are said again; the message was silent whenever <code>span</code> was given.</li>
+<li>The help of <code><a href="../reference/reference_extract.html">reference_extract()</a></code> and <code><a href="../reference/reference_read.html">reference_read()</a></code> says that a table read once keeps its keys when cut with <code>span</code> later.</li>
+<li>The chapters on the development of a field and on teams and gender say what <code>span</code> now means, with the numbers of 0.4.0.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.0" id="scientometrics-040">scientometrics 0.4.0<a class="anchor" aria-label="anchor" href="#scientometrics-040"></a></h2>
 <p><code>span</code> means one thing in every verb: the papers of those years are the corpus, and nothing of another year is read.</p>

@@ -1,5 +1,28 @@
 # Changelog
 
+## scientometrics 0.4.1
+
+Corrections after a review of 0.4.0.
+
+- One rule says which years are inside a `span` in every verb: a year
+  within rounding of a whole year is that year. The trends verbs
+  compared the year as written, so a paper at an end of the span could
+  be in for the reference verbs and out for the trends.
+- A `span` whose papers have no reference is named as such by
+  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md)
+  and the `reference_` verbs; the message said the data had no
+  reference.
+- With `cited` and `span`, references of papers of the span that are not
+  in `data` are said again; the message was silent whenever `span` was
+  given.
+- The help of
+  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md)
+  and
+  [`reference_read()`](https://pak.dynasite.org/scientometrics/reference/reference_read.md)
+  says that a table read once keeps its keys when cut with `span` later.
+- The chapters on the development of a field and on teams and gender say
+  what `span` now means, with the numbers of 0.4.0.
+
 ## scientometrics 0.4.0
 
 `span` means one thing in every verb: the papers of those years are the

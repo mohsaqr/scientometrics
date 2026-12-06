@@ -122,7 +122,7 @@ eight subjects.
 
 | Argument | What it says | Default |
 |----|----|----|
-| `span` | The first and the last year reported and tested, as `c(2010, 2026)`; earlier papers still count as the history of authors and keywords | every year with a paper |
+| `span` | The first and the last year read, as `c(2010, 2026)`; the papers of other years are left out | every year with a paper |
 | `conf_level` | The level of the intervals; a trend is called when p is below 1 less this | 0.95 |
 | `adjust` | An adjustment of the p-values for the number of tests, a method of [`p.adjust()`](https://rdrr.io/r/stats/p.adjust.html) such as `"BH"` | `"none"` |
 | `plot` | Whether to draw the figure as well | `FALSE` |
@@ -156,12 +156,13 @@ education research, taken from OpenAlex on 3 December 2026
 ([`?computational_thinking`](https://pak.dynasite.org/scientometrics/reference/computational_thinking.md)).
 The data has no paper from 2008 and few from 2007 and 2009, so the
 trends are tested from 2010 to 2026, years without a gap; the papers
-before 2010 still count as the history of the authors and the keywords.
-The year 2026 was almost over when the data was taken and is kept. The
-subjects followed entry by entry are asked for their ten largest entries
-with `n = 10`: the default, 20, gives a figure of twenty small panels
-and a table of entries with a handful of papers each, and the point of
-each section is made by the ten.
+before 2010 are left out, so an author or a keyword is new among the
+papers from 2010 on, and what is new has no value in 2010. The year 2026
+was almost over when the data was taken and is kept. The subjects
+followed entry by entry are asked for their ten largest entries with
+`n = 10`: the default, 20, gives a figure of twenty small panels and a
+table of entries with a handful of papers each, and the point of each
+section is made by the ten.
 
 \
 [`library`](https://rdrr.io/r/base/library.html)`(`[`scientometrics`](https://pak.dynasite.org/scientometrics)`)`
@@ -249,23 +250,23 @@ the odds ratio a year:
 | open_access | Open-access papers, percent | 1.31 | 1.17 | 1.46 | 4.79 | 146.09 | 1.24e-33 |
 | funding_acknowledged | Papers acknowledging funding, percent | 0.997 | 0.96 | 1.03 | 0.946 | 0.0363 | 0.849 |
 
-Twelve indicators rise, four fall and five show no trend, and every
+Twelve indicators rise, three fall and six show no trend, and every
 trend called holds after the correction for serial dependence. The
 output grows from 17 papers in 2010 to 71 in 2026, by 4 papers a year
 (2.5 to 5). Papers with authors in several countries rise from none to
 20.0%, by 1.14 percentage points a year, with an odds ratio of 1.15 a
 year (1.08 to 1.24); the size of teams does not change enough to be
 called a trend (3.24 authors per paper in 2010, 3.49 in 2026, p =
-0.076). The share of first-time authors falls from 94.1% to 70.0% (odds
-ratio 0.943, 0.908 to 0.981): the field keeps more of its authors. The
-knowledge base grows and ages: the references per paper rise from 7.25
-to 35.13, Price’s index falls from 67.5% to 39.3%, and the mean age of
-the references rises from 7.15 to 9.68 years. Open-access papers rise
-from none to 90.1%, while the share that acknowledges funding shows no
-trend. Teams, international co-authorship, references per paper and open
-access rise across all of science (Wuchty et al., 2007; Dai et al.,
-2021; Piwowar et al., 2018), so a rise here describes the field without
-showing, by itself, that it matures.
+0.076). The share of first-time authors falls from 74.4% in 2011 to
+70.0% (odds ratio 0.947, 0.912 to 0.983): the field keeps more of its
+authors. The knowledge base grows and ages: the references per paper
+rise from 7.25 to 35.13, Price’s index falls from 67.5% to 39.3%, and
+the mean age of the references rises from 7.15 to 9.68 years.
+Open-access papers rise from none to 90.1%, while the share that
+acknowledges funding shows no trend. Teams, international co-authorship,
+references per paper and open access rise across all of science (Wuchty
+et al., 2007; Dai et al., 2021; Piwowar et al., 2018), so a rise here
+describes the field without showing, by itself, that it matures.
 
 ## The authors
 
@@ -354,16 +355,17 @@ The authors of a year grow from 51 in 2010 to 240 in 2026, by 13.9 a
 year, and the countries with an author from 3 to 29. Each author writes
 fewer papers a year (0.33 in 2010, 0.30 in 2026). Output stays spread
 over many occasional authors: 83.0% of the authors of the five years to
-2026 have one paper in them, against 83.3% in 2011; the test calls a
-slight fall (0.427 percentage points a year) because the share dipped in
-the years between. Lotka’s exponent falls slightly too, from 3.07 to
-3.01. Continuants, authors with papers both in the three years before
-and in the three years after, rise from 3.9% in 2010 to 16.3% in 2023,
-the last year that has three years after it, but without a trend called
-(p = 0.157). The indicators of teams and geography are those of the
-field above, with the same verdicts. The indicators of a five-year
-period overlap from one year to the next, so their tests are less
-independent than the years suggest.
+2026 have one paper in them, against 83.1% in 2014, the first year with
+five years of the span behind it, and no trend is called (p = 0.306).
+Lotka’s exponent shows none either (2.96 in 2014, 3.01 in 2026, p =
+0.100). Continuants, authors with papers both in the three years before
+and in the three years after, rise from 5.8% in 2013, the first year
+with three years of the span before it, to 16.3% in 2023, the last year
+that has three years after it, by 1.26 percentage points a year (p =
+0.017). The indicators of teams and geography are those of the field
+above, with the same verdicts. The indicators of a five-year period
+overlap from one year to the next, so their tests are less independent
+than the years suggest.
 
 ## The keywords
 
@@ -468,11 +470,11 @@ its year.
 The vocabulary grows beyond what the growth in papers explains: in the
 same 11 papers each year, the distinct keywords expected rise from 64.33
 to 79.47. Its use becomes more unequal, the Gini coefficient rising from
-0.21 to 0.31, and it settles. Keywords new to the field fall from 89.5%
-of a year’s keywords in 2010 to 49.5% in 2026, by 2.31 percentage points
+0.21 to 0.31, and it settles. Keywords new to the field fall from 75.9%
+of a year’s keywords in 2011 to 49.8% in 2026, by 2.40 percentage points
 a year; the stability of the core, the cosine between the keyword
-frequencies of consecutive years, rises from 0.72 to 0.88; the
-divergence from the year before falls from 0.69 to 0.58; and the
+frequencies of consecutive years, rises from 0.74 to 0.88; the
+divergence from the year before falls from 0.67 to 0.58; and the
 turnover of the ten most used keywords falls from 70.0% to 50.0%. The
 keyword network grows and thins: links per keyword rise from 8.61 to
 11.50 while the density falls from 0.0916 to 0.0283 and the clustering
@@ -674,9 +676,9 @@ to its last year of use, by the product-limit method (Peset et al.,
 |     9 |              198 |    26 |          14.07 |    12.45 |     15.90 |
 |    10 |              155 |    16 |          12.62 |    11.04 |     14.42 |
 
-Of the keywords that enter the field, 35.63% are still in use a year
-after their first (95% interval 33.72% to 37.66%), 25.09% after five
-years and 14.42% after ten. Most keywords are used in one year only.
+Of the keywords that enter the field, 34.97% are still in use a year
+after their first (95% interval 33.02% to 37.03%), 23.89% after five
+years and 12.62% after ten. Most keywords are used in one year only.
 This table has no figure.
 
 ## Checking the choices
@@ -728,15 +730,14 @@ its year.
 
 ![](field-development_files/figure-html/check-span-plot-1.png)
 
-From 2013, 12 of the 16 trends called from 2010 remain. The fall of the
-first-time authors, the falling evenness of the keywords, the rising
-stability index and the falling share of new keywords are no longer
-called (p = 0.062, 0.388, 0.062 and 0.062), and the authors per paper
-become a rising trend (p = 0.047); the figure draws the two sections
-where the verdicts change. The rise of the output is still called but no
-longer holds after the correction for serial dependence. The trends of
-international co-authorship, the references and open access do not
-depend on where the span starts.
+From 2013, 13 of the 15 trends called from 2010 remain. The falling
+evenness of the keywords and the rising stability index are no longer
+called (p = 0.388 and 0.204), and the authors per paper become a rising
+trend (p = 0.047); the figure draws the two sections where the verdicts
+change. The rise of the output is still called but no longer holds after
+the correction for serial dependence. The trends of international
+co-authorship, the references and open access do not depend on where the
+span starts.
 
 Adjusting the p-values of the 21 indicators for the false discovery
 rate:
@@ -780,9 +781,9 @@ its year.
 | Openness | Papers acknowledging funding, percent | 8 of 17 (47.1%) | 23 of 71 (32.4%) | -0.159 (-1.16 to 1.13) | 0.839 | no trend shown |
 
 Every trend called without the adjustment is still called with it; the
-largest adjusted p-value of a trend is 0.036, for the keywords per
-paper. The figure is that of the field above, since an adjustment
-changes the verdicts and not the values.
+largest adjusted p-value of a trend is 0.038, for the first-time authors
+and the keywords per paper. The figure is that of the field above, since
+an adjustment changes the verdicts and not the values.
 
 ## Every table and figure of the trends
 

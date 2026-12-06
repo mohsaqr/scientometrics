@@ -146,21 +146,24 @@ A cited work is then known by `identity`:
   only: case, spaces and punctuation are dropped, and any other
   difference in writing (a letter, a digit, a word) makes another work.
 
-The keys are made from every paper of `data` with a year, and `span`
-then keeps the citing years inside it, so a table read once and cut with
-`span` later gives the same keys as the papers cut with `span`. A work
-written twice in one paper counts once there. A reference whose year
-cannot be read keeps its place with `cited_year` `NA`. A reference that
-holds no letter, in any script, besides its numbers and the markers of
-pages, volumes and issues ("(2019)", which Scopus writes for some
-references, or "(2019), pp. 3-9") names no work: its `work` is `NA`; it
-counts in the ages and not as a work. A short name ("AI (2001)") or one
-in another script is a work. Papers without a year are left out (a
-message counts their references). A citing year must be a whole year:
-one within rounding of a whole year (at most \\(1.5 \times 10^{-8}\\)
-from it, such as `2020 - 1e-9`) is taken as that year, before `span` is
-applied, from the papers and from a table alike; an infinite year or one
-further from a whole year is refused.
+With `span`, the papers of those years are taken first and the keys are
+made among their references alone, as in the same call on those papers.
+A table read once keeps the keys it was read with: cut with `span` later
+it keeps its rows of those citing years, and a work that the references
+of other years split in two stays split. Read the table with the `span`
+studied when the two must agree. A work written twice in one paper
+counts once there. A reference whose year cannot be read keeps its place
+with `cited_year` `NA`. A reference that holds no letter, in any script,
+besides its numbers and the markers of pages, volumes and issues
+("(2019)", which Scopus writes for some references, or "(2019), pp.
+3-9") names no work: its `work` is `NA`; it counts in the ages and not
+as a work. A short name ("AI (2001)") or one in another script is a
+work. Papers without a year are left out (a message counts their
+references). A citing year must be a whole year: one within rounding of
+a whole year (at most \\(1.5 \times 10^{-8}\\) from it, such as
+`2020 - 1e-9`) is taken as that year, before `span` is applied, from the
+papers and from a table alike; an infinite year or one further from a
+whole year is refused.
 
 The references are split at `sep`. With `sep = ";"`, a piece that is the
 rest of the reference before it is joined back: the volume and pages of

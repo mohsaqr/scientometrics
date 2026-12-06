@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -1526,8 +1526,8 @@ a decisions sheet, with the evidence for each.</p>
 <span><span class="va">named</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/author_clean.html">author_clean</a></span><span class="op">(</span><span class="va">ct</span>, decisions <span class="op">=</span> <span class="va">author_sheet</span><span class="op">)</span></span>
 <span><span class="co">#&gt; author_clean: ids: 0 author IDs written in more than one way; 0 entries rewritten in 0 papers</span></span>
 <span><span class="co">#&gt; author_clean: 1,756 written forms are 1,756 names; 0 papers changed; forms treated as one when they differ only by capitals, spacing, accents</span></span>
-<span><span class="co">#&gt; clean_authors: 4 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpTlwsvo/file470476d019dd.csv (2 edit, 2 fingerprint, 1 hyphens, 1 initials, 1 spelling, 2 word_order)</span></span>
-<span><span class="co">#&gt; clean_authors: answer yes or no in `merge`, then data_replace(data, "authors", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpTlwsvo/file470476d019dd.csv")</span></span>
+<span><span class="co">#&gt; clean_authors: 4 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpnnveVz/file17c746eec48cc.csv (2 edit, 2 fingerprint, 1 hyphens, 1 initials, 1 spelling, 2 word_order)</span></span>
+<span><span class="co">#&gt; clean_authors: answer yes or no in `merge`, then data_replace(data, "authors", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpnnveVz/file17c746eec48cc.csv")</span></span>
 <span><span class="va">author_pairs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">author_sheet</span><span class="op">)</span></span>
 <span><span class="va">author_pairs</span></span>
 <span><span class="co">#&gt;               from               to                                             kind similarity</span></span>
@@ -1630,8 +1630,8 @@ say nothing, such as the search term of the study.</p>
 <code class="sourceCode R"><span><span class="va">keyword_sheet</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".csv"</span><span class="op">)</span></span>
 <span><span class="va">keyworded</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/keyword_clean.html">keyword_clean</a></span><span class="op">(</span><span class="va">ct</span>, decisions <span class="op">=</span> <span class="va">keyword_sheet</span><span class="op">)</span></span>
 <span><span class="co">#&gt; keywords: 2,286 keywords from 2,286 written forms, 760 papers changed</span></span>
-<span><span class="co">#&gt; clean_keywords: 9 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpTlwsvo/file47047ec3d0f7.csv (9 spelling)</span></span>
-<span><span class="co">#&gt; clean_keywords: answer yes or no in `merge`, then data_replace(data, "keywords", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpTlwsvo/file47047ec3d0f7.csv")</span></span>
+<span><span class="co">#&gt; clean_keywords: 9 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpnnveVz/file17c74162b67bf.csv (9 spelling)</span></span>
+<span><span class="co">#&gt; clean_keywords: answer yes or no in `merge`, then data_replace(data, "keywords", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpnnveVz/file17c74162b67bf.csv")</span></span>
 <span><span class="va">keyword_pairs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">keyword_sheet</span><span class="op">)</span></span>
 <span><span class="va">keyword_pairs</span></span>
 <span><span class="co">#&gt;                              from                               to     kind similarity papers</span></span>
@@ -1742,8 +1742,8 @@ compared</td>
 <code class="sourceCode R"><span><span class="va">reference_sheet</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".csv"</span><span class="op">)</span></span>
 <span><span class="va">referenced</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reference_clean.html">reference_clean</a></span><span class="op">(</span><span class="va">ct</span>, decisions <span class="op">=</span> <span class="va">reference_sheet</span>, min_papers <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="co">#&gt; references: 10,090 spellings are 10,090 works (0 merged: pairs joined: 0 by capitals and spacing)</span></span>
-<span><span class="co">#&gt; clean_references: 4 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpTlwsvo/file470438a0f224.csv (4 edit, 1 page, 1 title)</span></span>
-<span><span class="co">#&gt; clean_references: answer yes or no in `merge`, then data_replace(data, "references", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpTlwsvo/file470438a0f224.csv")</span></span>
+<span><span class="co">#&gt; clean_references: 4 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpnnveVz/file17c746c92e381.csv (4 edit, 1 page, 1 title)</span></span>
+<span><span class="co">#&gt; clean_references: answer yes or no in `merge`, then data_replace(data, "references", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpnnveVz/file17c746c92e381.csv")</span></span>
 <span><span class="va">reference_pairs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">reference_sheet</span><span class="op">)</span></span>
 <span><span class="va">reference_pairs</span></span>
 <span><span class="co">#&gt;                                                                                                 from</span></span>
@@ -1848,8 +1848,8 @@ corpus</td>
 <span><span class="co">#&gt;           step   run papers_before papers_after changed                              unit seconds</span></span>
 <span><span class="co">#&gt; 1   duplicates  TRUE           760          760       0                   records removed   0.032</span></span>
 <span><span class="co">#&gt; 2    countries FALSE           760          760      NA            papers given a country      NA</span></span>
-<span><span class="co">#&gt; 3      authors  TRUE           760          760       0      papers with a name rewritten   0.062</span></span>
-<span><span class="co">#&gt; 4     keywords  TRUE           760          760     760   papers with a keyword rewritten   0.047</span></span>
+<span><span class="co">#&gt; 3      authors  TRUE           760          760       0      papers with a name rewritten   0.059</span></span>
+<span><span class="co">#&gt; 4     keywords  TRUE           760          760     760   papers with a keyword rewritten   0.049</span></span>
 <span><span class="co">#&gt; 5 institutions FALSE           760          760      NA       papers given an institution      NA</span></span>
 <span><span class="co">#&gt; 6   references FALSE           760          760      NA papers with a reference rewritten      NA</span></span>
 <span><span class="co">#&gt;                                                                                                                                                                                                                                            said</span></span>

@@ -15,7 +15,7 @@ large corpus is read once for all of them."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -184,9 +184,12 @@ spellings of one DOI are two works, and two DOIs written alike can be one.</p></
 <li><p><code>"text"</code>: the whole reference in capitals, its letters and digits only:
 case, spaces and punctuation are dropped, and any other difference in
 writing (a letter, a digit, a word) makes another work.</p></li>
-</ul><p>The keys are made from every paper of <code>data</code> with a year, and <code>span</code> then
-keeps the citing years inside it, so a table read once and cut with <code>span</code>
-later gives the same keys as the papers cut with <code>span</code>. A work written
+</ul><p>With <code>span</code>, the papers of those years are taken first and the keys are
+made among their references alone, as in the same call on those papers. A
+table read once keeps the keys it was read with: cut with <code>span</code> later it
+keeps its rows of those citing years, and a work that the references of
+other years split in two stays split. Read the table with the <code>span</code>
+studied when the two must agree. A work written
 twice in one paper counts once there. A reference whose year cannot be read
 keeps its place with <code>cited_year</code> <code>NA</code>. A reference that holds no letter,
 in any script, besides its numbers and the markers of pages, volumes and

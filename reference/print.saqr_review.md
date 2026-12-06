@@ -45,9 +45,9 @@ papers <- data_tidy(data.frame(
 merges <- review_suggest(papers, meaning = FALSE)
 sheet <- tempfile(fileext = ".csv")
 review_write(merges, sheet)
-#> file37d0218898c5.csv: 3 pair(s) to check (0 of them blind), 0 accepted and 0 rejected by the AI. Write yours in decision_2.
+#> file16aebc1e3328.csv: 3 pair(s) to check (0 of them blind), 0 accepted and 0 rejected by the AI. Write yours in decision_2.
 report <- review_read(sheet)
 print(report)
-#> file37d0218898c5.csv: 3 pairs, 0 accepted, 0 rejected, 3 still to check
+#> file16aebc1e3328.csv: 3 pairs, 0 accepted, 0 rejected, 3 still to check
 #> You decided 0 pair(s) in decision_2, overruling the AI on 0
 ```

@@ -123,23 +123,23 @@ top <- source_descriptives(papers)
 figure_save(top, tempfile(fileext = ".pdf"))
 #>    figure
 #> 1 entries
-#>                                                                               file
-#> 1 /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpRwYmmw/file37d0ab85955.pdf
+#>                                                                                 file
+#> 1 /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZpz3j9/file16aeb15cbbf14.pdf
 #>   width_mm height_mm note
 #> 1      160      99.2 <NA>
 rising <- source_trends(papers, n = 2)
 figure_save(rising, tempfile(fileext = ".pdf"), type = "highlight", measure = "papers")
 #>   figure
 #> 1  trend
-#>                                                                                file
-#> 1 /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpRwYmmw/file37d04cf0e0f2.pdf
+#>                                                                                 file
+#> 1 /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZpz3j9/file16aeb736dc539.pdf
 #>   width_mm height_mm note
 #> 1      160       152 <NA>
 figure_save(top, tempfile(fileext = ".png"), width = 80, dpi = 300)
 #>    figure
 #> 1 entries
-#>                                                                                file
-#> 1 /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpRwYmmw/file37d05a405754.png
+#>                                                                                 file
+#> 1 /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZpz3j9/file16aeb2baf5c63.png
 #>   width_mm height_mm note
 #> 1       80      49.6 <NA>
 ```

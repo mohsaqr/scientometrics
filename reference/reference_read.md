@@ -118,11 +118,11 @@ when the files do not fit in the free memory;
 
 ## Details
 
-The table is the one `reference_extract(data_read(path))` gives: the
-same rows in the same order, the same keys. `paper` is the row of the
-paper in `data_read(path)`, so the table goes with the papers read by
-`data_read(path, drop = "references")`, which fit where the papers with
-their references do not.
+The table is the one `reference_extract(data_read(path))` gives with the
+same `span`: the same rows in the same order, the same keys. `paper` is
+the row of the paper in `data_read(path)`, so the table goes with the
+papers read by `data_read(path, drop = "references")`, which fit where
+the papers with their references do not.
 
 Each file is read for its references and years alone, its references
 split and read (see
