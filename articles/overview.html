@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,7 +36,6 @@
 <li><a class="dropdown-item" href="../articles/reading-data.html">Reading and preparing bibliographic data</a></li>
     <li><a class="dropdown-item" href="../articles/subsetting.html">Subsetting a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/overview.html">An overview of a corpus</a></li>
-    <li><a class="dropdown-item" href="../articles/describing-literature.html">Describing a field</a></li>
     <li><a class="dropdown-item" href="../articles/field-development.html">The development of a field over time</a></li>
     <li><a class="dropdown-item" href="../articles/sources.html">The sources of a field</a></li>
     <li><a class="dropdown-item" href="../articles/authors.html">The authors of a field</a></li>
@@ -161,8 +160,8 @@ large corpus</td>
 <p>The data are <code>computational_thinking</code>, the bibliography
 that ships with the package: the papers with “computational thinking” in
 their title or abstract in the venues of computing education research,
-taken from OpenAlex. The chapter on describing a field says how it was
-built and what its limits are.</p>
+taken from OpenAlex. <a href="field-development.html">The development of
+a field over time</a> says how it was built and what its limits are.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://pak.dynasite.org/scientometrics">scientometrics</a></span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
@@ -836,115 +835,9 @@ data frame.</p>
 <div class="section level2">
 <h2 id="years-and-periods">Years and periods<a class="anchor" aria-label="anchor" href="#years-and-periods"></a>
 </h2>
-<p><code>span</code> and <code>drop</code> choose the papers by year
-before anything is counted, as in every analysis of the package. A year
-still under way is left out with <code>drop</code>.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">settled</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_descriptives.html">data_descriptives</a></span><span class="op">(</span><span class="va">ct</span>, drop <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">settled</span>, n <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Analysis of 689 papers</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; 689 papers, 2007 to 2025</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Corpus</span></span>
-<span><span class="co">#&gt;   Papers                                                   689</span></span>
-<span><span class="co">#&gt;   First year                                              2007</span></span>
-<span><span class="co">#&gt;   Last year                                               2025</span></span>
-<span><span class="co">#&gt;   Years with papers                                         18</span></span>
-<span><span class="co">#&gt;   Median year                                             2020</span></span>
-<span><span class="co">#&gt;   Peak year                                               2021</span></span>
-<span><span class="co">#&gt;   Papers in the peak year                                   72  10.4%</span></span>
-<span><span class="co">#&gt;   Sources                                                   11</span></span>
-<span><span class="co">#&gt;   Type: Conference-paper                                   517  75.0%</span></span>
-<span><span class="co">#&gt;   Type: Article                                            164  23.8%</span></span>
-<span><span class="co">#&gt;   Type: Review                                               8  1.2%</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Growth</span></span>
-<span><span class="co">#&gt;   Papers per year, median                                   26</span></span>
-<span><span class="co">#&gt;   Papers per year, mean                                     36</span></span>
-<span><span class="co">#&gt;   Growth per year, % (95% CI 8.9 to 17.3)                13.00</span></span>
-<span><span class="co">#&gt;   Doubling time, years (95% CI 4.3 to 8.2)                5.67</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Authors</span></span>
-<span><span class="co">#&gt;   Authors                                                1,588</span></span>
-<span><span class="co">#&gt;   Authors per paper, mean                                 3.56</span></span>
-<span><span class="co">#&gt;   Authors per paper, median                                  3</span></span>
-<span><span class="co">#&gt;   Largest team                                              17</span></span>
-<span><span class="co">#&gt;   Single-authored papers                                   111  16.1%</span></span>
-<span><span class="co">#&gt;   Authors with one paper                                 1,218  76.7%</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Collaboration</span></span>
-<span><span class="co">#&gt;   Countries (of all authors)                                55</span></span>
-<span><span class="co">#&gt;   Papers with a country                                    681  98.8%</span></span>
-<span><span class="co">#&gt;   Papers with authors in several countries                  62  9.1%</span></span>
-<span><span class="co">#&gt;   Institutions                                             472</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Content</span></span>
-<span><span class="co">#&gt;   Author keywords                                        2,084</span></span>
-<span><span class="co">#&gt;   Author keywords per paper that has them, mean           7.97</span></span>
-<span><span class="co">#&gt;   Papers without author keywords                             0  0.0%</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Citations</span></span>
-<span><span class="co">#&gt;   Citations                                             22,057</span></span>
-<span><span class="co">#&gt;   Citations per paper, mean                              32.01</span></span>
-<span><span class="co">#&gt;   Citations per paper, median                               11</span></span>
-<span><span class="co">#&gt;   Citations per paper per year since publication, mean    3.93</span></span>
-<span><span class="co">#&gt;   Uncited papers                                            57  8.3%</span></span>
-<span><span class="co">#&gt;   h-index of the corpus                                     72</span></span>
-<span><span class="co">#&gt;   Citations of the most cited 10% of papers             12,608  57.2%</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; References</span></span>
-<span><span class="co">#&gt;   Cited references, distinct as written                  8,684</span></span>
-<span><span class="co">#&gt;   Papers without references                                 15  2.2%</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Completeness</span></span>
-<span><span class="co">#&gt;   Papers with authors                                      689  100.0%</span></span>
-<span><span class="co">#&gt;   Papers with a year                                       689  100.0%</span></span>
-<span><span class="co">#&gt;   Papers with a source                                     689  100.0%</span></span>
-<span><span class="co">#&gt;   Papers with a title                                      689  100.0%</span></span>
-<span><span class="co">#&gt;   Papers with an abstract                                  682  99.0%</span></span>
-<span><span class="co">#&gt;   Papers with author keywords                              689  100.0%</span></span>
-<span><span class="co">#&gt;   Papers with addresses                                    688  99.9%</span></span>
-<span><span class="co">#&gt;   Papers with a DOI                                        686  99.6%</span></span>
-<span><span class="co">#&gt;   Papers with references                                   674  97.8%</span></span>
-<span><span class="co">#&gt;   Papers with a citation count                             689  100.0%</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Most cited papers: 3 of 20                                  citations  per year</span></span>
-<span><span class="co">#&gt;   1 Aman Kumar Yadav, 2014, ACM Transactions on Computi...        914      70.3</span></span>
-<span><span class="co">#&gt;   2 Christian Puhlmann Brackmann, 2017, Workshop in Pri...        537      53.7</span></span>
-<span><span class="co">#&gt;   3 Shuchi Grover, 2015, Computer Science Education               535      44.6</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Sources: 3 of 11                                            papers     %  citations   h</span></span>
-<span><span class="co">#&gt;   1 ACM Technical Symposium on Computer Science Educati...     259  37.6      7,128  41</span></span>
-<span><span class="co">#&gt;   2 ACM Conference on Innovation and Technology in Comp...     102  14.8      2,379  22</span></span>
-<span><span class="co">#&gt;   3 Workshop in Primary and Secondary Computing Education       60   8.7      2,210  19</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Authors: 3 of 20         papers    %  citations   h</span></span>
-<span><span class="co">#&gt;   1 Alexander Repenning      19  2.8      1,571  15</span></span>
-<span><span class="co">#&gt;   2 Diana M. Franklin        17  2.5        494  13</span></span>
-<span><span class="co">#&gt;   3 Maya Israel              17  2.5        256   8</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Institutions: 3 of 20                papers    %  citations   h</span></span>
-<span><span class="co">#&gt;   1 University of Florida                30  4.4        462  12</span></span>
-<span><span class="co">#&gt;   2 North Carolina State University      22  3.2        726  11</span></span>
-<span><span class="co">#&gt;   3 Michigan State University            21  3.0        519  10</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Countries: 3 of 20      papers     %  citations   h</span></span>
-<span><span class="co">#&gt;   1 United States          363  52.7     11,698  53</span></span>
-<span><span class="co">#&gt;   2 Turkey                  27   3.9        963  16</span></span>
-<span><span class="co">#&gt;   3 Germany                 25   3.6        331  10</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Keywords: 3 of 20               papers     %  citations   h</span></span>
-<span><span class="co">#&gt;   1 computational thinking         666  96.7     21,575  71</span></span>
-<span><span class="co">#&gt;   2 programming education          125  18.1      4,522  32</span></span>
-<span><span class="co">#&gt;   3 computer science education     108  15.7      3,061  29</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Document types: 3 of 3      papers     %  citations   h</span></span>
-<span><span class="co">#&gt;   1 conference-paper           517  75.0     13,879  57</span></span>
-<span><span class="co">#&gt;   2 article                    164  23.8      7,736  45</span></span>
-<span><span class="co">#&gt;   3 review                       8   1.2        442   6</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Every table in full: print(x, detailed = TRUE). One part: summary(x, "authors"). Figures: plot(x). Parts: corpus, citations, sources, authors, institutions, countries, keywords, document_types</span></span></code></pre></div>
+<p><code>span</code>, <code>drop</code> and <code>every</code> choose
+the years described and add periods, as <a href="field-development.html">The development of a field over time</a>
+shows.</p>
 </div>
 <div class="section level2">
 <h2 id="a-large-corpus">A large corpus<a class="anchor" aria-label="anchor" href="#a-large-corpus"></a>
@@ -954,7 +847,7 @@ still under way is left out with <code>drop</code>.</p>
 <code>cores</code> runs the analyses on several processes at once. When
 the papers were read without their references, <code>cited</code> takes
 the table of <code><a href="../reference/reference_read.html">reference_read()</a></code>.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">quick</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_descriptives.html">data_descriptives</a></span><span class="op">(</span><span class="va">papers</span>, references <span class="op">=</span> <span class="cn">FALSE</span>, cores <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">

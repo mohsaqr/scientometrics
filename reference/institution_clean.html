@@ -25,7 +25,7 @@ sheet for a person to answer; data_replace() applies the answers.'></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,7 +39,6 @@ sheet for a person to answer; data_replace() applies the answers.'></head><body>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/reading-data.html">Reading and preparing bibliographic data</a></li>
     <li><a class="dropdown-item" href="../articles/subsetting.html">Subsetting a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/overview.html">An overview of a corpus</a></li>
-    <li><a class="dropdown-item" href="../articles/describing-literature.html">Describing a field</a></li>
     <li><a class="dropdown-item" href="../articles/field-development.html">The development of a field over time</a></li>
     <li><a class="dropdown-item" href="../articles/sources.html">The sources of a field</a></li>
     <li><a class="dropdown-item" href="../articles/authors.html">The authors of a field</a></li>
@@ -260,8 +259,8 @@ other cleaners.</p></div>
 <span class="r-in"><span><span class="va">cleaned</span> <span class="op">&lt;-</span> <span class="fu">institution_clean</span><span class="op">(</span><span class="va">papers</span>, decisions <span class="op">=</span> <span class="va">sheet</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> institutions: 3 institutions in 4 of 4 papers (100.0%)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> institutions: 1 names made one across a leading "The"</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> clean_institutions: 1 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpMONs3A/file106541ecb614c.csv (1 edit, 1 spelling)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> clean_institutions: answer yes or no in `merge`, then data_replace(data, "institutions", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpMONs3A/file106541ecb614c.csv")</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> clean_institutions: 1 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpMDH8WX/file62a17b4cedf.csv (1 edit, 1 spelling)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> clean_institutions: answer yes or no in `merge`, then data_replace(data, "institutions", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpMDH8WX/file62a17b4cedf.csv")</span>
 <span class="r-in"><span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">sheet</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                from                 to           kind similarity papers</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 UNIVERSTY OF OULU UNIVERSITY OF OULU spelling, edit      0.944      1</span>

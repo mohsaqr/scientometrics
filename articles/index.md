@@ -8,8 +8,6 @@
   corpus](https://pak.dynasite.org/scientometrics/articles/subsetting.md):
 - [An overview of a
   corpus](https://pak.dynasite.org/scientometrics/articles/overview.md):
-- [Describing a
-  field](https://pak.dynasite.org/scientometrics/articles/describing-literature.md):
 - [The development of a field over
   time](https://pak.dynasite.org/scientometrics/articles/field-development.md):
 - [The sources of a

@@ -112,8 +112,12 @@ With `output = "authors"`, a data frame with one row per author, most
 papers first: `author`, `papers`, `given` (the name looked up), `gender`
 (`NA` when not assigned), `probability`, `source` (`"names"`, `"ai"` or
 `"known"`) and `reason`, why an author is left unassigned
-(`"initials only"`, `"not in the name list"`, `"below the threshold"`,
-`"not assigned by the model"` or `"not looked up"`).
+(`"initials only"`, `"a group, not a person"`, `"not in the name list"`,
+`"below the threshold"`, `"not assigned by the model"` or
+`"not looked up"`). An author whose name holds a word of a group
+(`Group`, `Consortium`, `Collaboration`, `Team`, `Network`, `Committee`,
+`Investigators`, `Society`, `Initiative`, `Study`, ...) or begins with
+"The" is a group and is left unassigned.
 
 Raises `scientometrics_bad_input` when `data` has no authors or no paper
 has one, when `method`, `threshold`, `known`, `cache` or `sep` is not as

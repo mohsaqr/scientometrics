@@ -55,7 +55,7 @@ figure.'></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,7 +69,6 @@ figure.'></head><body>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/reading-data.html">Reading and preparing bibliographic data</a></li>
     <li><a class="dropdown-item" href="../articles/subsetting.html">Subsetting a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/overview.html">An overview of a corpus</a></li>
-    <li><a class="dropdown-item" href="../articles/describing-literature.html">Describing a field</a></li>
     <li><a class="dropdown-item" href="../articles/field-development.html">The development of a field over time</a></li>
     <li><a class="dropdown-item" href="../articles/sources.html">The sources of a field</a></li>
     <li><a class="dropdown-item" href="../articles/authors.html">The authors of a field</a></li>
@@ -155,6 +154,8 @@ figure.</p>
 <span>  n <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  span <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  drop <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  ticks <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  rolling <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -274,6 +275,25 @@ first and the last, such as <code>c(NA, 2025)</code> (<code>NA</code> leaves an 
 taken from the result as it was computed: nothing is counted again, so
 a share stays what it was among all the years. To count without the
 years, give <code>span</code> or <code>drop</code> to the analysis. Default <code>NULL</code>: every year.</p></dd>
+
+
+<dt id="arg-ticks">ticks<a class="anchor" aria-label="anchor" href="#arg-ticks"></a></dt>
+<dd><p>For a figure by year: the years between two labelled years
+of the axis, such as <code>10</code> (2000, 2010, 2020), <code>5</code> or <code>3</code>; the labels
+fall on the multiples of <code>ticks</code>. Default <code>NULL</code>: a few years, chosen to
+fit.</p></dd>
+
+
+<dt id="arg-rolling">rolling<a class="anchor" aria-label="anchor" href="#arg-rolling"></a></dt>
+<dd><p>For a figure of values year by year (the trends of
+<code><a href="field.html">field()</a></code>, <code><a href="authorship.html">authorship()</a></code> and <code><a href="vocabulary.html">vocabulary()</a></code>, the papers of each year,
+the trends of the entries of a subject): the years of a rolling mean
+drawn over the series, an odd number such as <code>3</code> or <code>5</code>. The mean of
+each year is that of the <code>rolling</code> years centred on it; a year without
+that many measured years around it has none. The yearly values stay
+drawn, faint or as points, and the tables and the tests of the result
+are those of the single years. A figure without a yearly series refuses
+it. Default <code>NULL</code>: no rolling mean.</p></dd>
 
 </dl></div>
     <div class="section level2">

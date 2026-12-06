@@ -11,37 +11,28 @@ each of two searches. The decision about which written forms are one
 entity is made before any indicator is computed, and it fixes the counts
 that every later analysis reports.
 
-The size of these effects is documented. When authors are identified by
-family name and first initial, Kim and Diesner (2016) found that 18% to
-39% of the authors of six large corpora were merged with another author
-or split from themselves, that productivity per author rose by 22% on
-average and that the density of the co-authorship network rose by 48%.
-Fegley and Torvik (2013) showed that identification by name distorts the
-statistics of large co-authorship networks, and Strotmann and Zhao
-(2012) that it distorts the rankings of authors by citations. The error
-depends on the corpus and the method: on simulated data, Milojević
-(2013) found that the first initial identified 97% of authors correctly.
-Keywords show the same problem at a smaller scale: in 1,039
-visualisation papers, merging singulars and plurals, spelling mistakes
-and acronyms reduced 2,823 distinct keywords to 2,629 (Isenberg et al.,
-2017). The common inaccuracies of a cited reference are in the author
-name, the journal title, the publication year, the volume and the
-starting page (Olensky et al., 2016), and programs that analyse
-reference years first group the variants of one reference (Thor et al.,
-2016). Duplicate records are a further source of error: in a sample of
-references that Scopus failed to link to the cited paper, van Eck and
-Waltman (2019) traced 30% to duplicate publications.
+The effects are not small. When authors are identified by family name
+and first initial, a large share of the authors of a corpus is merged
+with another author or split from themselves; the papers per author and
+the density of the co-authorship network rise, and the rankings of
+authors by citations change. How large the error is depends on the
+corpus and on the method. Keywords show the same problem at a smaller
+scale, where singulars and plurals, spelling mistakes and acronyms each
+count as a keyword of their own. A cited reference is most often written
+wrongly in the author name, the journal title, the year, the volume or
+the starting page, which is why programs that analyse the years of
+references first group the variants of one reference. Duplicate records
+are a further source of error, and a common reason why a database fails
+to link a reference to the cited paper.
 
-The retrieval and the cleaning of the data are the first steps of the
-methodology that López-Pernas, Saqr and Apiola (2023) set out for the
-scientometric study of computing education research, and the steps on
-which the study of computational thinking by Saqr et al. (2021), which
-the data of these chapters follows, rests. Each problem above is treated
-here as a set of named rules. By default only differences that carry no
-meaning are merged: capitals and spacing, and for author names also
-accents. Every other kind of difference is merged only when it is named,
-or when a person answers on a decisions sheet that two forms are one. A
-rewritten field keeps its original content beside it.
+The retrieval and the cleaning of the data are the first steps of a
+scientometric study, and every later step rests on them. Each problem
+above is treated here as a set of named rules. By default only
+differences that carry no meaning are merged: capitals and spacing, and
+for author names also accents. Every other kind of difference is merged
+only when it is named, or when a person answers on a decisions sheet
+that two forms are one. A rewritten field keeps its original content
+beside it.
 
 This chapter is not about one subject of a field but about the data
 every subject is computed from. Its functions are the `data_*` and
@@ -81,12 +72,11 @@ The steps of the preparation and their functions:
 ## Data and corpus
 
 Two data sets are used, and both ship with the package. The reading step
-reads a raw OpenAlex export (Priem et al., 2022),
-`openalex_works.jsonl`: 40 works on computational thinking from the
-venues of computing education research, as the OpenAlex API returns
-them, one JSON record per line. Every other step uses the bibliography
-`computational_thinking`: the 760 papers on computational thinking
-published in those venues, read from OpenAlex by
+reads a raw OpenAlex export, `openalex_works.jsonl`: 40 works on
+computational thinking from the venues of computing education research,
+as the OpenAlex API returns them, one JSON record per line. Every other
+step uses the bibliography `computational_thinking`: the 760 papers on
+computational thinking published in those venues, read from OpenAlex by
 [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md)
 and with their references resolved by
 [`reference_resolve()`](https://pak.dynasite.org/scientometrics/reference/reference_resolve.md).
@@ -508,119 +498,20 @@ the 760 papers (89.2%), and leaves out 3 papers of 2007, 8 of 2009 and
 ## Searching the bibliography
 
 [`data_subset()`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)
-keeps the papers whose title, abstract or keywords hold given words or
-phrases. It makes a subset to analyse on its own, and it can apply the
-search string of the study to a broader export. Capitals and accents are
-overlooked, a word finds its singular and its plural, and a term is
-matched as whole words. The terms are written as in a Scopus search: `*`
-for any ending, `?` for one letter, a phrase in braces taken exactly as
-written, `W/n` for two terms within n words and `PRE/n` for the first
-before the second.
+keeps the papers that hold given words, so a search can be tightened or
+a broader export brought to the search of the study. The venue data
+holds the papers with `computational thinking` in the title or the
+abstract; those that name it in the title are a stricter corpus.
 
-| Argument | What it says | Default |
-|----|----|----|
-| `search` | Words or phrases: a paper is kept when it holds any of them | none |
-| `include` | Words or phrases that a paper must hold, every one of them | none |
-| `remove` | Words or phrases: a paper that holds any of them is left out | none |
-| `query` | A whole search written as in Scopus, in place of the three above | none |
-| `fields` | The fields searched: `"title"`, `"abstract"`, `"keywords"`, `"keywords_plus"`, `"source"`, `"authors"`, `"affiliation"`, `"country"` | the first four the data has |
-| `whole` | Whether a term is matched as a whole word | `TRUE` |
+\
+`in_title`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, search ``=`` ``"computational thinking"``, fields ``=`` ``"title"``)`\
+`#> data_subset: 423 of 760 papers kept (55.7%): in title: "computational thinking" 423`
 
-The message of each search counts the papers kept, and how many of them
-hold each term.
-
-### Search, include and remove
-
-A paper is kept when it holds any of the terms of `search`. The chapter
+423 of the 760 papers (55.7%) name the topic in the title. The chapter
 [Subsetting a
 corpus](https://pak.dynasite.org/scientometrics/articles/subsetting.md)
-takes
-[`data_subset()`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)
-further: the years, the terms of gender, and the analysis of a subset.
-
-\
-`unplugged`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, search ``=`` ``"unplugged"``)`\
-`#> data_subset: 49 of 760 papers kept (6.4%): in title, abstract, keywords: "unplugged" 49`\
-`blocks`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, search ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"scratch"``, ``"block-based"``)``)`\
-`#> data_subset: 106 of 760 papers kept (13.9%): in title, abstract, keywords: "scratch" 63, "block-based" 51`
-
-`unplugged`, computing taught without computers, is in 49 of the 760
-papers (6.4%). Scratch or block-based programming is in 106 papers
-(13.9%): 63 hold the first term and 51 the second, so some hold both.
-
-`include` keeps the papers that hold every one of its terms, and
-`remove` leaves out the papers that hold any of its terms.
-
-\
-`development`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, include ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"teacher*"``, ``"professional development"``)``)`\
-`#> data_subset: 127 of 760 papers kept (16.7%): in title, abstract, keywords: "teacher*" 127, "professional development" 127`\
-`in_service`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, search ``=`` ``"teacher*"``, remove ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"pre-service"``, ``"preservice"``)``)`\
-`` #> data_subset: 256 of 760 papers kept (33.7%): in title, abstract, keywords: "teacher*" 256; 41 left out by `remove` ``
-
-127 papers (16.7%) speak of teachers and of professional development. Of
-the papers that speak of teachers, 41 are about pre-service teachers and
-are left out, which leaves 256 (33.7%).
-
-`fields` limits the search to some fields, or extends it to the source,
-the authors, the affiliations or the countries.
-
-\
-`unplugged_titles`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, search ``=`` ``"unplugged"``, fields ``=`` ``"title"``)`\
-`#> data_subset: 18 of 760 papers kept (2.4%): in title: "unplugged" 18`\
-`finland`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, search ``=`` ``"Finland"``, fields ``=`` ``"country"``)`\
-`#> data_subset: 28 of 760 papers kept (3.7%): in country: "Finland" 28`
-
-`unplugged` is in the title of 18 papers, against 49 in title, abstract
-or keywords. 28 papers have an author in Finland.
-
-### A query written as in Scopus
-
-`query` takes the advanced search of Scopus, so that a search string can
-be pasted from a study and run on the data. The field codes are
-`TITLE-ABS-KEY()`, `TITLE-ABS()`, `TITLE()`, `ABS()`, `KEY()`,
-`AUTHKEY()`, `INDEXTERMS()`, `AUTH()`, `SRCTITLE()`, `AFFIL()`,
-`AFFILCOUNTRY()`, `DOCTYPE()`, `LANGUAGE()`, `REF()`, `DOI()` and
-`ALL()`. `OR` is read first, then `AND`, then `AND NOT`, and brackets
-group. `PUBYEAR >`, `<`, `=`, `AFT` and `BEF` limit the years.
-
-\
-`blocks_query`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, query ``=`` ``'TITLE-ABS-KEY(scratch OR "block-based")'``)`\
-`#> data_subset: 106 of 760 papers kept (13.9%): by the query`
-
-The query keeps 106 papers, as many as the two terms above.
-
-\
-`assessed`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, query ``=`` ``'TITLE-ABS-KEY(assess* AND (primary OR elementary)) AND NOT TITLE(teacher*)'``)`\
-`#> data_subset: 54 of 760 papers kept (7.1%): by the query`
-
-54 papers (7.1%) are about assessment in primary or elementary school,
-without teachers in the title.
-
-\
-`unplugged_recent`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, query ``=`` ``"TITLE-ABS-KEY(unplugged) AND PUBYEAR > 2019"``)`\
-`#> data_subset: 32 of 760 papers kept (4.2%): by the query`
-
-32 of the 49 papers on unplugged activities were published after 2019.
-
-\
-`gender_within`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, query ``=`` ``"ABS(gender W/3 difference*)"``)`\
-`#> data_subset: 8 of 760 papers kept (1.1%): by the query`\
-`gender_before`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, query ``=`` ``"ABS(gender PRE/3 difference*)"``)`\
-`#> data_subset: 5 of 760 papers kept (0.7%): by the query`
-
-`gender` within three words of `difference` or `differences`, in either
-order, is in the abstracts of 8 papers; with `gender` first, of 5.
-
-\
-`toce_recent`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, query ``=`` ``'SRCTITLE("Transactions on Computing Education") AND PUBYEAR AFT 2020'``)`\
-`#> data_subset: 29 of 760 papers kept (3.8%): by the query`\
-`finland_teachers`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, query ``=`` ``"AFFILCOUNTRY(Finland) AND TITLE-ABS-KEY(teacher*)"``)`\
-`#> data_subset: 7 of 760 papers kept (0.9%): by the query`
-
-ACM Transactions on Computing Education published 29 of the papers after
-2020, and 7 papers with an author in Finland speak of teachers. A search
-that keeps no paper is an error of class `scientometrics_bad_input`, as
-is a field code that is not read.
+covers the search, the years and the terms of gender, and the analysis
+of a subset.
 
 ## Author names
 
@@ -632,8 +523,8 @@ accents. Author identifiers are used whenever the data has them and
 `include` is left at its default: the names written under one identifier
 take the name most of its papers use. The identifiers are the author IDs
 of a Scopus CSV export, the ORCIDs of a Web of Science export, and the
-author IDs of OpenAlex. Scopus reports a precision of 98.1% for its
-author IDs (Baas et al., 2020).
+author IDs of OpenAlex. Scopus reports a high precision for its author
+IDs.
 
 | Argument | What it says | Default |
 |----|----|----|
@@ -677,8 +568,8 @@ decisions sheet, with the evidence for each.
 `named`` ``<-`` `[`author_clean`](https://pak.dynasite.org/scientometrics/reference/author_clean.md)`(``ct``, decisions ``=`` ``author_sheet``)`\
 `#> author_clean: ids: 0 author IDs written in more than one way; 0 entries rewritten in 0 papers`\
 `#> author_clean: 1,756 written forms are 1,756 names; 0 papers changed; forms treated as one when they differ only by capitals, spacing, accents`\
-`#> clean_authors: 4 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpJnlCte/file118cc799e9492.csv (2 edit, 2 fingerprint, 1 hyphens, 1 initials, 1 spelling, 2 word_order)`\
-`` #> clean_authors: answer yes or no in `merge`, then data_replace(data, "authors", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpJnlCte/file118cc799e9492.csv") ``\
+`#> clean_authors: 4 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//Rtmp2P9Ykv/file1a4c6ddd7a83.csv (2 edit, 2 fingerprint, 1 hyphens, 1 initials, 1 spelling, 2 word_order)`\
+`` #> clean_authors: answer yes or no in `merge`, then data_replace(data, "authors", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//Rtmp2P9Ykv/file1a4c6ddd7a83.csv") ``\
 `author_pairs`` ``<-`` `[`read.csv`](https://rdrr.io/r/utils/read.table.html)`(``author_sheet``)`\
 `author_pairs`\
 `#>               from               to                                             kind similarity`\
@@ -729,8 +620,8 @@ nothing, such as the search term of the study.
 `keyword_sheet`` ``<-`` `[`tempfile`](https://rdrr.io/r/base/tempfile.html)`(``fileext ``=`` ``".csv"``)`\
 `keyworded`` ``<-`` `[`keyword_clean`](https://pak.dynasite.org/scientometrics/reference/keyword_clean.md)`(``ct``, decisions ``=`` ``keyword_sheet``)`\
 `#> keywords: 2,286 keywords from 2,286 written forms, 760 papers changed`\
-`#> clean_keywords: 9 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpJnlCte/file118cc17794c23.csv (9 spelling)`\
-`` #> clean_keywords: answer yes or no in `merge`, then data_replace(data, "keywords", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpJnlCte/file118cc17794c23.csv") ``\
+`#> clean_keywords: 9 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//Rtmp2P9Ykv/file1a4c16a730e7.csv (9 spelling)`\
+`` #> clean_keywords: answer yes or no in `merge`, then data_replace(data, "keywords", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//Rtmp2P9Ykv/file1a4c16a730e7.csv") ``\
 `keyword_pairs`` ``<-`` `[`read.csv`](https://rdrr.io/r/utils/read.table.html)`(``keyword_sheet``)`\
 `keyword_pairs`\
 `#>                              from                               to     kind similarity papers`\
@@ -797,8 +688,8 @@ at least 0.7 alike (`"page"`).
 `reference_sheet`` ``<-`` `[`tempfile`](https://rdrr.io/r/base/tempfile.html)`(``fileext ``=`` ``".csv"``)`\
 `referenced`` ``<-`` `[`reference_clean`](https://pak.dynasite.org/scientometrics/reference/reference_clean.md)`(``ct``, decisions ``=`` ``reference_sheet``, min_papers ``=`` ``5``)`\
 `#> references: 10,090 spellings are 10,090 works (0 merged: pairs joined: 0 by capitals and spacing)`\
-`#> clean_references: 4 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpJnlCte/file118ccc3a3d4f.csv (4 edit, 1 page, 1 title)`\
-`` #> clean_references: answer yes or no in `merge`, then data_replace(data, "references", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpJnlCte/file118ccc3a3d4f.csv") ``\
+`#> clean_references: 4 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//Rtmp2P9Ykv/file1a4c492494c3.csv (4 edit, 1 page, 1 title)`\
+`` #> clean_references: answer yes or no in `merge`, then data_replace(data, "references", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//Rtmp2P9Ykv/file1a4c492494c3.csv") ``\
 `reference_pairs`` ``<-`` `[`read.csv`](https://rdrr.io/r/utils/read.table.html)`(``reference_sheet``)`\
 `reference_pairs`\
 `#>                                                                                                 from`\
@@ -823,7 +714,7 @@ come from one record per cited work, so capitals and spacing merge none
 of the 10,090 spellings. Among the references cited by at least five
 papers, 4 pairs may be one work. The first two are two papers of one
 author and year with different DOIs and pages, and are two works; the
-third, by Sorva (2013), has the same first page under two DOIs.
+third, a paper of Sorva of 2013, has the same first page under two DOIs.
 
 \
 `referenced`` ``<-`` `[`reference_clean`](https://pak.dynasite.org/scientometrics/reference/reference_clean.md)`(``ct``, include ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"doi"``, ``"title"``, ``"page"``)``)`\
@@ -875,10 +766,10 @@ off, for the reason given above.
 `#>   keywords unified in 760 (100.0%)`\
 `report`\
 `#>           step   run papers_before papers_after changed                              unit seconds`\
-`#> 1   duplicates  TRUE           760          760       0                   records removed   0.038`\
+`#> 1   duplicates  TRUE           760          760       0                   records removed   0.037`\
 `#> 2    countries FALSE           760          760      NA            papers given a country      NA`\
-`#> 3      authors  TRUE           760          760       0      papers with a name rewritten   0.064`\
-`#> 4     keywords  TRUE           760          760     760   papers with a keyword rewritten   0.054`\
+`#> 3      authors  TRUE           760          760       0      papers with a name rewritten   0.069`\
+`#> 4     keywords  TRUE           760          760     760   papers with a keyword rewritten   0.055`\
 `#> 5 institutions FALSE           760          760      NA       papers given an institution      NA`\
 `#> 6   references FALSE           760          760      NA papers with a reference rewritten      NA`\
 `#>                                                                                                                                                                                                                                            said`\
@@ -963,11 +854,7 @@ joins it back.
 \
 `# Years and search`\
 `ct_years`` ``<-`` `[`data_filter`](https://pak.dynasite.org/scientometrics/reference/data_filter.md)`(``ct``, include ``=`` ``2010``:``2025``)``                  ``# keep years; exclude = leaves out`\
-`found`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, search ``=`` ``"unplugged"``)``                     ``# any of the terms`\
-`found`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, include ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"teacher*"``, ``"professional development"``)``)``   ``# every term`\
-`found`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, search ``=`` ``"teacher*"``, remove ``=`` ``"pre-service"``)``       ``# leave some out`\
-`found`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, search ``=`` ``"unplugged"``, fields ``=`` ``"title"``)``             ``# in some fields`\
-`found`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, query ``=`` ``"TITLE-ABS-KEY(unplugged) AND PUBYEAR > 2019"``)``   ``# as in Scopus`\
+`in_title`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, search ``=`` ``"computational thinking"``, fields ``=`` ``"title"``)``   ``# keep the papers with a term`\
 \
 `# Clean`\
 `named`` ``<-`` `[`author_clean`](https://pak.dynasite.org/scientometrics/reference/author_clean.md)`(``ct``)``                                         ``# capitals, spacing, accents, identifiers`\
@@ -985,64 +872,3 @@ joins it back.
 `tidied`` ``<-`` `[`data_tidy`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md)`(``tagged``)``                                       ``# from bibliometrix`\
 `authorships`` ``<-`` `[`data_long`](https://pak.dynasite.org/scientometrics/reference/data_long.md)`(``ct``, field ``=`` ``"authors"``)``                   ``# one row per paper and author`\
 `rejoined`` ``<-`` `[`data_wide`](https://pak.dynasite.org/scientometrics/reference/data_long.md)`(``ct``, long ``=`` ``authorships``, field ``=`` ``"authors"``)``  ``# and back`
-
-## References
-
-Baas, J., Schotten, M., Plume, A., Côté, G., & Karimi, R. (2020). Scopus
-as a curated, high-quality bibliometric data source for academic
-research in quantitative science studies. *Quantitative Science Studies,
-1*(1), 377–386. <https://doi.org/10.1162/qss_a_00019>
-
-Fegley, B. D., & Torvik, V. I. (2013). Has large-scale named-entity
-network analysis been resting on a flawed assumption? *PLoS ONE, 8*(7),
-e70299. <https://doi.org/10.1371/journal.pone.0070299>
-
-Isenberg, P., Isenberg, T., Sedlmair, M., Chen, J., & Möller, T. (2017).
-Visualization as seen through its research paper keywords. *IEEE
-Transactions on Visualization and Computer Graphics, 23*(1), 771–780.
-<https://doi.org/10.1109/TVCG.2016.2598827>
-
-Kim, J., & Diesner, J. (2016). Distortive effects of initial-based name
-disambiguation on measurements of large-scale coauthorship networks.
-*Journal of the Association for Information Science and Technology,
-67*(6), 1446–1461. <https://doi.org/10.1002/asi.23489>
-
-López-Pernas, S., Saqr, M., & Apiola, M. (2023). Scientometrics: A
-concise introduction and a detailed methodology for mapping the
-scientific field of computing education research. In M. Apiola, S.
-López-Pernas, & M. Saqr (Eds.), *Past, present and future of computing
-education research: A global perspective* (pp. 79–99). Springer.
-<https://doi.org/10.1007/978-3-031-25336-2_5>
-
-Milojević, S. (2013). Accuracy of simple, initials-based methods for
-author name disambiguation. *Journal of Informetrics, 7*(4), 767–773.
-<https://doi.org/10.1016/j.joi.2013.06.006>
-
-Olensky, M., Schmidt, M., & van Eck, N. J. (2016). Evaluation of the
-citation matching algorithms of CWTS and iFQ in comparison to the Web of
-Science. *Journal of the Association for Information Science and
-Technology, 67*(10), 2550–2564. <https://doi.org/10.1002/asi.23590>
-
-Priem, J., Piwowar, H., & Orr, R. (2022). *OpenAlex: A fully-open index
-of scholarly works, authors, venues, institutions, and concepts*
-(arXiv:2205.01833). arXiv. <https://doi.org/10.48550/arXiv.2205.01833>
-
-Saqr, M., Ng, K., Oyelere, S. S., & Tedre, M. (2021). People, ideas,
-milestones: A scientometric study of computational thinking. *ACM
-Transactions on Computing Education, 21*(3), 1–17.
-<https://doi.org/10.1145/3445984>
-
-Strotmann, A., & Zhao, D. (2012). Author name disambiguation: What
-difference does it make in author-based citation analysis? *Journal of
-the American Society for Information Science and Technology, 63*(9),
-1820–1833. <https://doi.org/10.1002/asi.22695>
-
-Thor, A., Marx, W., Leydesdorff, L., & Bornmann, L. (2016). Introducing
-CitedReferencesExplorer (CRExplorer): A program for reference
-publication year spectroscopy with cited references standardization.
-*Journal of Informetrics, 10*(2), 503–515.
-<https://doi.org/10.1016/j.joi.2016.02.005>
-
-van Eck, N. J., & Waltman, L. (2019). *Accuracy of citation data in Web
-of Science and Scopus* (arXiv:1906.07011). arXiv.
-<https://doi.org/10.48550/arXiv.1906.07011>

@@ -260,6 +260,8 @@ Read, clean, filter and reshape a bibliography.
   : The earlier names of the functions
 - [`computational_thinking`](https://pak.dynasite.org/scientometrics/reference/computational_thinking.md)
   : Computational thinking in the venues of computing education research
+- [`nordic_gender_equality`](https://pak.dynasite.org/scientometrics/reference/nordic_gender_equality.md)
+  : Gender equality in the research of the Nordic countries
 - [`key_set()`](https://pak.dynasite.org/scientometrics/reference/key_list.md)
   [`key_get()`](https://pak.dynasite.org/scientometrics/reference/key_list.md)
   [`key_list()`](https://pak.dynasite.org/scientometrics/reference/key_list.md)
@@ -573,6 +575,9 @@ describe the community.
 - [`gender_authorship()`](https://pak.dynasite.org/scientometrics/reference/gender_authorship.md)
   : Count the women among the authorships, by place on the byline and by
   year
+- [`gender_descriptives()`](https://pak.dynasite.org/scientometrics/reference/gender_descriptives.md)
+  : Count the women and men of a bibliography, and describe the papers
+  each leads
 - [`gender_homophily()`](https://pak.dynasite.org/scientometrics/reference/gender_homophily.md)
   : Test whether men and women co-author with their own gender more than
   chance

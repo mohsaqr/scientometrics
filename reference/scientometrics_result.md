@@ -69,6 +69,8 @@ plot(
   n = NULL,
   span = NULL,
   drop = NULL,
+  ticks = NULL,
+  rolling = NULL,
   ...
 )
 ```
@@ -220,6 +222,27 @@ plot(
   result as it was computed: nothing is counted again, so a share stays
   what it was among all the years. To count without the years, give
   `span` or `drop` to the analysis. Default `NULL`: every year.
+
+- ticks:
+
+  For a figure by year: the years between two labelled years of the
+  axis, such as `10` (2000, 2010, 2020), `5` or `3`; the labels fall on
+  the multiples of `ticks`. Default `NULL`: a few years, chosen to fit.
+
+- rolling:
+
+  For a figure of values year by year (the trends of
+  [`field()`](https://pak.dynasite.org/scientometrics/reference/field.md),
+  [`authorship()`](https://pak.dynasite.org/scientometrics/reference/authorship.md)
+  and
+  [`vocabulary()`](https://pak.dynasite.org/scientometrics/reference/vocabulary.md),
+  the papers of each year, the trends of the entries of a subject): the
+  years of a rolling mean drawn over the series, an odd number such as
+  `3` or `5`. The mean of each year is that of the `rolling` years
+  centred on it; a year without that many measured years around it has
+  none. The yearly values stay drawn, faint or as points, and the tables
+  and the tests of the result are those of the single years. A figure
+  without a yearly series refuses it. Default `NULL`: no rolling mean.
 
 ## Value
 

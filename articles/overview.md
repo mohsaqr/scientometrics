@@ -36,8 +36,9 @@ every table behind the overview is kept and can be asked for.
 The data are `computational_thinking`, the bibliography that ships with
 the package: the papers with “computational thinking” in their title or
 abstract in the venues of computing education research, taken from
-OpenAlex. The chapter on describing a field says how it was built and
-what its limits are.
+OpenAlex. [The development of a field over
+time](https://pak.dynasite.org/scientometrics/articles/field-development.md)
+says how it was built and what its limits are.
 
 \
 [`library`](https://rdrr.io/r/base/library.html)`(`[`scientometrics`](https://pak.dynasite.org/scientometrics)`)`
@@ -571,116 +572,10 @@ as a data frame.
 
 ## Years and periods
 
-`span` and `drop` choose the papers by year before anything is counted,
-as in every analysis of the package. A year still under way is left out
-with `drop`.
-
-\
-`settled`` ``<-`` `[`data_descriptives`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md)`(``ct``, drop ``=`` ``2026``)`\
-[`print`](https://rdrr.io/r/base/print.html)`(``settled``, n ``=`` ``3``)`\
-`#> Analysis of 689 papers`\
-`#> `\
-`#> 689 papers, 2007 to 2025`\
-`#> `\
-`#> Corpus`\
-`#>   Papers                                                   689`\
-`#>   First year                                              2007`\
-`#>   Last year                                               2025`\
-`#>   Years with papers                                         18`\
-`#>   Median year                                             2020`\
-`#>   Peak year                                               2021`\
-`#>   Papers in the peak year                                   72  10.4%`\
-`#>   Sources                                                   11`\
-`#>   Type: Conference-paper                                   517  75.0%`\
-`#>   Type: Article                                            164  23.8%`\
-`#>   Type: Review                                               8  1.2%`\
-`#> `\
-`#> Growth`\
-`#>   Papers per year, median                                   26`\
-`#>   Papers per year, mean                                     36`\
-`#>   Growth per year, % (95% CI 8.9 to 17.3)                13.00`\
-`#>   Doubling time, years (95% CI 4.3 to 8.2)                5.67`\
-`#> `\
-`#> Authors`\
-`#>   Authors                                                1,588`\
-`#>   Authors per paper, mean                                 3.56`\
-`#>   Authors per paper, median                                  3`\
-`#>   Largest team                                              17`\
-`#>   Single-authored papers                                   111  16.1%`\
-`#>   Authors with one paper                                 1,218  76.7%`\
-`#> `\
-`#> Collaboration`\
-`#>   Countries (of all authors)                                55`\
-`#>   Papers with a country                                    681  98.8%`\
-`#>   Papers with authors in several countries                  62  9.1%`\
-`#>   Institutions                                             472`\
-`#> `\
-`#> Content`\
-`#>   Author keywords                                        2,084`\
-`#>   Author keywords per paper that has them, mean           7.97`\
-`#>   Papers without author keywords                             0  0.0%`\
-`#> `\
-`#> Citations`\
-`#>   Citations                                             22,057`\
-`#>   Citations per paper, mean                              32.01`\
-`#>   Citations per paper, median                               11`\
-`#>   Citations per paper per year since publication, mean    3.93`\
-`#>   Uncited papers                                            57  8.3%`\
-`#>   h-index of the corpus                                     72`\
-`#>   Citations of the most cited 10% of papers             12,608  57.2%`\
-`#> `\
-`#> References`\
-`#>   Cited references, distinct as written                  8,684`\
-`#>   Papers without references                                 15  2.2%`\
-`#> `\
-`#> Completeness`\
-`#>   Papers with authors                                      689  100.0%`\
-`#>   Papers with a year                                       689  100.0%`\
-`#>   Papers with a source                                     689  100.0%`\
-`#>   Papers with a title                                      689  100.0%`\
-`#>   Papers with an abstract                                  682  99.0%`\
-`#>   Papers with author keywords                              689  100.0%`\
-`#>   Papers with addresses                                    688  99.9%`\
-`#>   Papers with a DOI                                        686  99.6%`\
-`#>   Papers with references                                   674  97.8%`\
-`#>   Papers with a citation count                             689  100.0%`\
-`#> `\
-`#> Most cited papers: 3 of 20                                  citations  per year`\
-`#>   1 Aman Kumar Yadav, 2014, ACM Transactions on Computi...        914      70.3`\
-`#>   2 Christian Puhlmann Brackmann, 2017, Workshop in Pri...        537      53.7`\
-`#>   3 Shuchi Grover, 2015, Computer Science Education               535      44.6`\
-`#> `\
-`#> Sources: 3 of 11                                            papers     %  citations   h`\
-`#>   1 ACM Technical Symposium on Computer Science Educati...     259  37.6      7,128  41`\
-`#>   2 ACM Conference on Innovation and Technology in Comp...     102  14.8      2,379  22`\
-`#>   3 Workshop in Primary and Secondary Computing Education       60   8.7      2,210  19`\
-`#> `\
-`#> Authors: 3 of 20         papers    %  citations   h`\
-`#>   1 Alexander Repenning      19  2.8      1,571  15`\
-`#>   2 Diana M. Franklin        17  2.5        494  13`\
-`#>   3 Maya Israel              17  2.5        256   8`\
-`#> `\
-`#> Institutions: 3 of 20                papers    %  citations   h`\
-`#>   1 University of Florida                30  4.4        462  12`\
-`#>   2 North Carolina State University      22  3.2        726  11`\
-`#>   3 Michigan State University            21  3.0        519  10`\
-`#> `\
-`#> Countries: 3 of 20      papers     %  citations   h`\
-`#>   1 United States          363  52.7     11,698  53`\
-`#>   2 Turkey                  27   3.9        963  16`\
-`#>   3 Germany                 25   3.6        331  10`\
-`#> `\
-`#> Keywords: 3 of 20               papers     %  citations   h`\
-`#>   1 computational thinking         666  96.7     21,575  71`\
-`#>   2 programming education          125  18.1      4,522  32`\
-`#>   3 computer science education     108  15.7      3,061  29`\
-`#> `\
-`#> Document types: 3 of 3      papers     %  citations   h`\
-`#>   1 conference-paper           517  75.0     13,879  57`\
-`#>   2 article                    164  23.8      7,736  45`\
-`#>   3 review                       8   1.2        442   6`\
-`#> `\
-`#> Every table in full: print(x, detailed = TRUE). One part: summary(x, "authors"). Figures: plot(x). Parts: corpus, citations, sources, authors, institutions, countries, keywords, document_types`
+`span`, `drop` and `every` choose the years described and add periods,
+as [The development of a field over
+time](https://pak.dynasite.org/scientometrics/articles/field-development.md)
+shows.
 
 ## A large corpus
 

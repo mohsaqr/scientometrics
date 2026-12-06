@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,7 +36,6 @@
 <li><a class="dropdown-item" href="../articles/reading-data.html">Reading and preparing bibliographic data</a></li>
     <li><a class="dropdown-item" href="../articles/subsetting.html">Subsetting a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/overview.html">An overview of a corpus</a></li>
-    <li><a class="dropdown-item" href="../articles/describing-literature.html">Describing a field</a></li>
     <li><a class="dropdown-item" href="../articles/field-development.html">The development of a field over time</a></li>
     <li><a class="dropdown-item" href="../articles/sources.html">The sources of a field</a></li>
     <li><a class="dropdown-item" href="../articles/authors.html">The authors of a field</a></li>
@@ -87,31 +86,6 @@ of teams are cited more than those written alone. It is a question about
 the papers and the community, not about any one author; the authors one
 by one are the subject of the chapter on authors. The gender of the
 authors, read from their first names, has a chapter of its own, <a href="gender.html">Gender</a>.</p>
-<p>Each analysis rests on a measure from the literature. The share of
-papers with more than one author is the degree of collaboration
-(Subramanyam, 1983), and the collaborative coefficient weighs each paper
-by its number of authors (Ajiferuke, Burell &amp; Tague, 1988). Price
-and Gursey (1975) sorted the authors of each year into newcomers,
-transients, terminators and continuants; the newcomers on a team and the
-freshness of its links follow Guimerà et al. (2005) and Zeng et
-al. (2021); how long authors keep publishing is followed by cohort, as
-Milojević, Radicchi and Walsh (2018) and Kwiek and Szymula (2024) did
-for science as a whole. Lotka (1926) found that the number of authors
-with
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
-papers falls as
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msup><mi>x</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">1/x^2</annotation></semantics></math>,
-and alphabetical bylines are compared with the share chance would give
-(Waltman, 2012). Teams came to dominate the production of knowledge in
-nearly every field (Wuchty, Jones &amp; Uzzi, 2007), which is why the
-change of these measures over the years is tested.</p>
-<p>The chapter follows the methodology that López-Pernas, Saqr and
-Apiola (2023) set out for the scientometric study of a field, as applied
-to computing education research (Apiola et al., 2022; Apiola et al.,
-2023) and to other fields (Saqr et al., 2022; Bobrowicz et al., 2024).
-Its data follow the scientometric study of computational thinking by
-Saqr, Ng, Oyelere and Tedre (2021), whose question of who writes the
-field is the question of this chapter.</p>
 <p>Everything in this chapter is one subject, authorship, and is run in
 one way: <code><a href="../reference/authorship.html">authorship()</a></code> with the data runs the core analyses
 of authorship, and <code>analysis =</code> names one of them.</p>
@@ -366,8 +340,7 @@ of fit</td>
 <p>The data are <code>computational_thinking</code>, the bibliography
 that ships with the package: 760 papers with “computational thinking” in
 their title or abstract, published from 2007 to 2026 in the venues
-dedicated to computing education research. It follows the study of Saqr
-et al. (2021) and was taken from OpenAlex (Priem et al., 2022) on 3
+dedicated to computing education research, taken from OpenAlex on 3
 December 2026. The analyses use the authors in the order of the byline,
 the year, the venue, the citation count and the country of each
 author.</p>
@@ -389,11 +362,11 @@ them may publish elsewhere. The first year, 2007, has three papers, and
 size, its productivity, the concentration of its papers, the flows of
 its authors, its teams and its geography. Each yearly series is tested
 for a trend by the Mann-Kendall test with Sen’s slope as the change a
-year (Mann, 1945; Sen, 1968). Since years that follow each other are
-seldom independent, the test is repeated with the correction of Hamed
-and Rao (1998), which needs every year between the first and the last.
-The years read are therefore 2009 to 2026, and the three papers of 2007
-are left out: an author is first-time among the papers from 2009 on.</p>
+year. Since years that follow each other are seldom independent, the
+test is repeated with the Hamed-Rao correction, which needs every year
+between the first and the last. The years read are therefore 2009 to
+2026, and the three papers of 2007 are left out: an author is first-time
+among the papers from 2009 on.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">trends</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/authorship.html">authorship</a></span><span class="op">(</span><span class="va">ct</span>, analysis <span class="op">=</span> <span class="st">"trends"</span>, span <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2009</span>, <span class="fl">2026</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">trends</span></span></code></pre></div>
@@ -628,9 +601,9 @@ Sen’s line:</p>
 </h2>
 <p>Collaboration is measured on the whole corpus and on each year: the
 papers with one author and with several, the authors per paper, the
-degree of collaboration (Subramanyam, 1983), the collaboration index,
-the collaborative coefficient (Ajiferuke, Burell &amp; Tague, 1988) and
-its modified form (Savanur &amp; Srikanth, 2010).</p>
+degree of collaboration (the share of papers with more than one author),
+the collaboration index, the collaborative coefficient, which weighs
+each paper by its number of authors, and its modified form.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">collaboration</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/authorship.html">authorship</a></span><span class="op">(</span><span class="va">ct</span>, analysis <span class="op">=</span> <span class="st">"collaboration"</span><span class="op">)</span></span>
 <span><span class="va">collaboration</span></span></code></pre></div>
@@ -906,8 +879,8 @@ the year with the most authors per paper (4.21).</p>
 </h2>
 <p>Each author of a year is a newcomer (first paper, and more later), a
 transient (a paper in that year alone), a terminator (earlier papers,
-and none later) or a continuant (papers before and after) (Price &amp;
-Gursey, 1975). The first and the last year cannot be classed.</p>
+and none later) or a continuant (papers before and after). The first and
+the last year cannot be classed.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">turnover</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/authorship.html">authorship</a></span><span class="op">(</span><span class="va">ct</span>, analysis <span class="op">=</span> <span class="st">"turnover"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; author_turnover: 2007, 2026: too close to the ends of the data to tell the classes apart; they are NA</span></span>
@@ -1428,22 +1401,8 @@ every year.</p>
 <div class="section level2">
 <h2 id="lotkas-law">Lotka’s law<a class="anchor" aria-label="anchor" href="#lotkas-law"></a>
 </h2>
-<p>Lotka’s law says that the number of authors with
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
-papers falls as
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msup><mi>x</mi><mi>β</mi></msup></mrow><annotation encoding="application/x-tex">1/x^{\beta}</annotation></semantics></math>,
-with
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>
-near 2 (Lotka, 1926). The exponent is fitted by the least-squares line
-of the log proportions, and by maximum likelihood on the papers of every
-author (Clauset, Shalizi &amp; Newman, 2009). The distance of the data
-from the law is the Kolmogorov-Smirnov statistic, for Lotka’s own law
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\beta = 2</annotation></semantics></math>)
-and for the fitted law. Its p-value is found by simulation:
-<code>boot</code> sets of as many authors are drawn from the law, the
-exponent refitted to each for the fitted law, and the p-value is the
-share of the sets at least as far from the law as the data.
-<code>seed</code> fixes the draws.</p>
+<p>The law, its two fits and the tests of fit are set out in <a href="field-development.html#lotkas-law">The development of a field over
+time</a>.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lotka</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/authorship.html">authorship</a></span><span class="op">(</span><span class="va">ct</span>, analysis <span class="op">=</span> <span class="st">"lotka"</span><span class="op">)</span></span>
 <span><span class="va">lotka</span></span></code></pre></div>
@@ -1613,24 +1572,17 @@ share of the sets at least as far from the law as the data.
   </tr>
 </tbody>
 </table>
-<p>Of the 1,756 authors, 1,361 (77.5%) wrote one paper, 195 two and 98
-three; one author wrote 20. Lotka’s law with
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\beta = 2</annotation></semantics></math>
-expects 63.5% of the authors to have one paper; the field has more
-authors with one paper and fewer with many. The regression gives
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>
-= 2.47
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math>
-= 0.926) and maximum likelihood 2.65 (95% interval 2.56 to 2.74). The
-data is far from Lotka’s own law (KS statistic 0.167, p = 0.000999, the
-smallest value 1,000 draws can give), and also farther from the fitted
-law than chance explains (statistic 0.0133, p = 0.013). The p-values are
-not adjusted for the two tests.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">lotka</span><span class="op">)</span></span></code></pre></div>
 <p><img src="teams-and-gender_files/figure-html/authorship-lotka-plot-1.png" class="r-plt" alt="" width="768" style="display: block; margin: auto;"></p>
-<p>The p-values rest on random draws, so the tests are repeated with
-another seed and twice the draws:</p>
+<p>The field has more authors with one paper than the law with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\beta = 2</annotation></semantics></math>
+gives (77.5% against 63.5%) and fewer with many: the exponent is 2.65 by
+maximum likelihood (2.56 to 2.74), and both the law with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\beta = 2</annotation></semantics></math>
+(p = 0.000999) and the fitted law (p = 0.013) are farther from the data
+than chance explains. With another seed and twice the draws the p-values
+are 0.0005 and 0.012:</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lotka_again</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/authorship.html">authorship</a></span><span class="op">(</span><span class="va">ct</span>, analysis <span class="op">=</span> <span class="st">"lotka"</span>, boot <span class="op">=</span> <span class="fl">2000</span>, seed <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">fit_again</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_results.html">get_results</a></span><span class="op">(</span><span class="va">lotka_again</span>, table <span class="op">=</span> <span class="st">"fit"</span><span class="op">)</span></span>
@@ -1685,8 +1637,6 @@ another seed and twice the draws:</p>
 </tbody>
 </table>
 </div>
-<p>With 2,000 draws and seed 2 the p-values are 0.0005 for Lotka’s own
-law and 0.012 for the fitted law: both conclusions stay.</p>
 </div>
 <div class="section level2">
 <h2 id="survival">Survival<a class="anchor" aria-label="anchor" href="#survival"></a>
@@ -1694,11 +1644,11 @@ law and 0.012 for the fitted law: both conclusions stay.</p>
 <p>The authors are grouped by the year of their first paper, and each
 cohort is followed until it stops publishing: an author leaves the year
 after the last paper, and a last paper in the last three years of the
-data (<code>buffer</code>) is not yet an exit (Milojević, Radicchi &amp;
-Walsh, 2018; Kwiek &amp; Szymula, 2024). The share still publishing is
-the product-limit estimate with Greenwood’s limits. The first year, with
-its 4 authors, is left out with <code>burn_in = 1</code>, since its
-cohort holds authors who published before the data starts.</p>
+data (<code>buffer</code>) is not yet an exit. The share still
+publishing is the product-limit estimate with Greenwood’s limits. The
+first year, with its 4 authors, is left out with
+<code>burn_in = 1</code>, since its cohort holds authors who published
+before the data starts.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">survival</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/authorship.html">authorship</a></span><span class="op">(</span><span class="va">ct</span>, analysis <span class="op">=</span> <span class="st">"survival"</span>, burn_in <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="co">#&gt; author_survival: the cohorts of 2007 to 2007 (4 authors) are left out by `burn_in`</span></span>
@@ -2170,12 +2120,12 @@ meet.</p>
 <h2 id="newcomers-and-fresh-teams">Newcomers and fresh teams<a class="anchor" aria-label="anchor" href="#newcomers-and-fresh-teams"></a>
 </h2>
 <p>The newcomers among the authorships of a year are those of people
-with no paper in an earlier year of the data (Guimerà et al., 2005). On
-a paper of two authors or more, node freshness is the share of its
-authors with no earlier paper with another of its authors, and link
-freshness the share of its pairs of authors who have not written
-together before (Zeng et al., 2021). Both run from 0, a team that has
-all written together, to 1, a team in which nobody has.</p>
+with no paper in an earlier year of the data. On a paper of two authors
+or more, node freshness is the share of its authors with no earlier
+paper with another of its authors, and link freshness the share of its
+pairs of authors who have not written together before. Both run from 0,
+a team that has all written together, to 1, a team in which nobody
+has.</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">joiners</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/authorship.html">authorship</a></span><span class="op">(</span><span class="va">ct</span>, analysis <span class="op">=</span> <span class="st">"joiners"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; author_joiners: 2007 serves as history only; its measures are NA</span></span>
@@ -2424,8 +2374,8 @@ alphabetical order on one paper in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>!</mi></mrow><annotation encoding="application/x-tex">n!</annotation></semantics></math>
 with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
-authors: half of the papers with two, one in six with three (Waltman,
-2012). <code>intentional = TRUE</code> estimates the share listed
+authors: half of the papers with two, one in six with three.
+<code>intentional = TRUE</code> estimates the share listed
 alphabetically on purpose,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">observed</mtext><mo>−</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\text{observed} - c)/(1 - c)</annotation></semantics></math>
 with
@@ -2599,19 +2549,13 @@ of 2007.</p>
 <p><img src="teams-and-gender_files/figure-html/authorship-plot-1.png" class="r-plt" alt="" width="768" style="display: block; margin: auto;"><img src="teams-and-gender_files/figure-html/authorship-plot-2.png" class="r-plt" alt="" width="768" style="display: block; margin: auto;"><img src="teams-and-gender_files/figure-html/authorship-plot-3.png" class="r-plt" alt="" width="768" style="display: block; margin: auto;"><img src="teams-and-gender_files/figure-html/authorship-plot-4.png" class="r-plt" alt="" width="768" style="display: block; margin: auto;"><img src="teams-and-gender_files/figure-html/authorship-plot-5.png" class="r-plt" alt="" width="768" style="display: block; margin: auto;"><img src="teams-and-gender_files/figure-html/authorship-plot-6.png" class="r-plt" alt="" width="768" style="display: block; margin: auto;"><img src="teams-and-gender_files/figure-html/authorship-plot-7.png" class="r-plt" alt="" width="768" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
-<h2 id="part-two-team-impact-by-its-own-function">Part two: team impact, by its own function<a class="anchor" aria-label="anchor" href="#part-two-team-impact-by-its-own-function"></a>
-</h2>
-<p>The analysis that follows is not an analysis of
-<code><a href="../reference/authorship.html">authorship()</a></code>: <code><a href="../reference/team_impact.html">team_impact()</a></code> is a function of
-its own, which sets the citations of team papers against those of solo
-papers.</p>
-</div>
-<div class="section level2">
 <h2 id="team-size-and-citation-impact">Team size and citation impact<a class="anchor" aria-label="anchor" href="#team-size-and-citation-impact"></a>
 </h2>
-<p>Wuchty, Jones and Uzzi (2007) measured the citation advantage of
-teams by the relative team impact, the mean citations of the team papers
-of a year over the mean citations of its solo papers,</p>
+<p>This analysis is not one of <code><a href="../reference/authorship.html">authorship()</a></code>:
+<code><a href="../reference/team_impact.html">team_impact()</a></code> is a function of its own, which sets the
+citations of team papers against those of solo papers. The relative team
+impact is the mean citations of the team papers of a year over the mean
+citations of its solo papers,</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">T</mi><mi mathvariant="normal">I</mi></mrow><mi>t</mi></msub><mo>=</mo><mfrac><msub><mover><mi>c</mi><mo accent="true">‾</mo></mover><mrow><mi>T</mi><mo>,</mo><mi>t</mi></mrow></msub><msub><mover><mi>c</mi><mo accent="true">‾</mo></mover><mrow><mi>S</mi><mo>,</mo><mi>t</mi></mrow></msub></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">\mathrm{RTI}_t = \frac{\bar c_{T,t}}{\bar c_{S,t}} ,</annotation></semantics></math></p>
 <p>where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>t</mi></msub><annotation encoding="application/x-tex">T_t</annotation></semantics></math>
@@ -2621,12 +2565,10 @@ with two authors or more and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>t</mi></msub><annotation encoding="application/x-tex">S_t</annotation></semantics></math>
 those with one. A ratio above 1 means that team papers are cited more;
 comparing papers of the same year gives them about the same time to be
-cited. Larivière et al. (2015) found the advantage of larger teams
-throughout the twentieth century. The interval is a percentile bootstrap
-in which team and solo papers are resampled separately (Efron &amp;
-Tibshirani, 1993; Davison &amp; Hinkley, 1997). This field has few solo
-papers in a year, so a ratio is given only for the years with five or
-more (<code>min_solo = 5</code>).</p>
+cited. The interval is a percentile bootstrap in which team and solo
+papers are resampled separately. This field has few solo papers in a
+year, so a ratio is given only for the years with five or more
+(<code>min_solo = 5</code>).</p>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">impact</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/team_impact.html">team_impact</a></span><span class="op">(</span><span class="va">ct</span>, min_solo <span class="op">=</span> <span class="fl">5</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span></span>
 <span><span class="va">impact</span></span></code></pre></div>
@@ -3013,89 +2955,6 @@ result of <code><a href="../reference/authorship.html">authorship()</a></code>, 
 <span><span class="va">impact</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/team_impact.html">team_impact</a></span><span class="op">(</span><span class="va">ct</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span>                               <span class="co"># team and solo papers by year, with the RTI</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">impact</span><span class="op">)</span></span>
 <span><span class="va">impact_by_venue</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/team_impact.html">team_impact</a></span><span class="op">(</span><span class="va">ct</span>, by <span class="op">=</span> <span class="st">"journal"</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span>      <span class="co"># by venue and year (no figure)</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
-</h2>
-<p>Ajiferuke, I., Burell, Q., &amp; Tague, J. (1988). Collaborative
-coefficient: A single measure of the degree of collaboration in
-research. <em>Scientometrics, 14</em>(5–6), 421–433. <a href="https://doi.org/10.1007/BF02017100" class="external-link uri">https://doi.org/10.1007/BF02017100</a></p>
-<p>Apiola, M., López-Pernas, S., &amp; Saqr, M. (Eds.). (2023).
-<em>Past, present and future of computing education research: A global
-perspective</em>. Springer. <a href="https://doi.org/10.1007/978-3-031-25336-2" class="external-link uri">https://doi.org/10.1007/978-3-031-25336-2</a></p>
-<p>Apiola, M., Saqr, M., López-Pernas, S., &amp; Tedre, M. (2022).
-Computing education research compiled: Keyword trends, building blocks,
-creators, and dissemination. <em>IEEE Access, 10</em>, 27041–27068. <a href="https://doi.org/10.1109/ACCESS.2022.3157609" class="external-link uri">https://doi.org/10.1109/ACCESS.2022.3157609</a></p>
-<p>Bobrowicz, K., López-Pernas, S., Teuber, Z., Saqr, M., &amp; Greiff,
-S. (2024). Prospects in the field of learning and individual
-differences: Examining the past to forecast the future using
-bibliometrics. <em>Learning and Individual Differences, 109</em>,
-102399. <a href="https://doi.org/10.1016/j.lindif.2023.102399" class="external-link uri">https://doi.org/10.1016/j.lindif.2023.102399</a></p>
-<p>Clauset, A., Shalizi, C. R., &amp; Newman, M. E. J. (2009). Power-law
-distributions in empirical data. <em>SIAM Review, 51</em>(4), 661–703.
-<a href="https://doi.org/10.1137/070710111" class="external-link uri">https://doi.org/10.1137/070710111</a></p>
-<p>Davison, A. C., &amp; Hinkley, D. V. (1997). <em>Bootstrap methods
-and their application</em>. Cambridge University Press. <a href="https://doi.org/10.1017/CBO9780511802843" class="external-link uri">https://doi.org/10.1017/CBO9780511802843</a></p>
-<p>Efron, B., &amp; Tibshirani, R. J. (1993). <em>An introduction to the
-bootstrap</em>. Chapman &amp; Hall. <a href="https://doi.org/10.1201/9780429246593" class="external-link uri">https://doi.org/10.1201/9780429246593</a></p>
-<p>Guimerà, R., Uzzi, B., Spiro, J., &amp; Amaral, L. A. N. (2005). Team
-assembly mechanisms determine collaboration network structure and team
-performance. <em>Science, 308</em>(5722), 697–702. <a href="https://doi.org/10.1126/science.1106340" class="external-link uri">https://doi.org/10.1126/science.1106340</a></p>
-<p>Hamed, K. H., &amp; Rao, A. R. (1998). A modified Mann-Kendall trend
-test for autocorrelated data. <em>Journal of Hydrology, 204</em>(1–4),
-182–196. <a href="https://doi.org/10.1016/S0022-1694(97)00125-X" class="external-link uri">https://doi.org/10.1016/S0022-1694(97)00125-X</a></p>
-<p>Kwiek, M., &amp; Szymula, L. (2024). Quantifying attrition in
-science: A cohort-based, longitudinal study of scientists in 38 OECD
-countries. <em>Higher Education, 89</em>(6), 1465–1493. <a href="https://doi.org/10.1007/s10734-024-01284-0" class="external-link uri">https://doi.org/10.1007/s10734-024-01284-0</a></p>
-<p>Larivière, V., Gingras, Y., Sugimoto, C. R., &amp; Tsou, A. (2015).
-Team size matters: Collaboration and scientific impact since 1900.
-<em>Journal of the Association for Information Science and Technology,
-66</em>(7), 1323–1332. <a href="https://doi.org/10.1002/asi.23266" class="external-link uri">https://doi.org/10.1002/asi.23266</a></p>
-<p>López-Pernas, S., Saqr, M., &amp; Apiola, M. (2023). Scientometrics:
-A concise introduction and a detailed methodology for mapping the
-scientific field of computing education research. In M. Apiola, S.
-López-Pernas, &amp; M. Saqr (Eds.), <em>Past, present and future of
-computing education research: A global perspective</em> (pp. 79–99).
-Springer. <a href="https://doi.org/10.1007/978-3-031-25336-2_5" class="external-link uri">https://doi.org/10.1007/978-3-031-25336-2_5</a></p>
-<p>Lotka, A. J. (1926). The frequency distribution of scientific
-productivity. <em>Journal of the Washington Academy of Sciences,
-16</em>(12), 317–323.</p>
-<p>Mann, H. B. (1945). Nonparametric tests against trend.
-<em>Econometrica, 13</em>(3), 245–259. <a href="https://doi.org/10.2307/1907187" class="external-link uri">https://doi.org/10.2307/1907187</a></p>
-<p>Milojević, S., Radicchi, F., &amp; Walsh, J. P. (2018). Changing
-demographics of scientific careers: The rise of the temporary workforce.
-<em>Proceedings of the National Academy of Sciences, 115</em>(50),
-12616–12623. <a href="https://doi.org/10.1073/pnas.1800478115" class="external-link uri">https://doi.org/10.1073/pnas.1800478115</a></p>
-<p>Price, D. J. de S., &amp; Gursey, S. (1975). Studies in
-scientometrics I: Transience and continuance in scientific authorship.
-<em>Ciencia da Informacao, 4</em>(1), 27–40.</p>
-<p>Priem, J., Piwowar, H., &amp; Orr, R. (2022). OpenAlex: A fully-open
-index of scholarly works, authors, venues, institutions, and concepts.
-<a href="https://doi.org/10.48550/arXiv.2205.01833" class="external-link uri">https://doi.org/10.48550/arXiv.2205.01833</a></p>
-<p>Saqr, M., Ng, K., Oyelere, S. S., &amp; Tedre, M. (2021). People,
-ideas, milestones: A scientometric study of computational thinking.
-<em>ACM Transactions on Computing Education, 21</em>(3), 1–17. <a href="https://doi.org/10.1145/3445984" class="external-link uri">https://doi.org/10.1145/3445984</a></p>
-<p>Saqr, M., Poquet, O., &amp; López-Pernas, S. (2022). Networks in
-education: A travelogue through five decades. <em>IEEE Access, 10</em>,
-32361–32380. <a href="https://doi.org/10.1109/ACCESS.2022.3159674" class="external-link uri">https://doi.org/10.1109/ACCESS.2022.3159674</a></p>
-<p>Savanur, K., &amp; Srikanth, R. (2010). Modified collaborative
-coefficient: A new measure for quantifying the degree of research
-collaboration. <em>Scientometrics, 84</em>(2), 365–371. <a href="https://doi.org/10.1007/s11192-009-0100-4" class="external-link uri">https://doi.org/10.1007/s11192-009-0100-4</a></p>
-<p>Sen, P. K. (1968). Estimates of the regression coefficient based on
-Kendall’s tau. <em>Journal of the American Statistical Association,
-63</em>(324), 1379–1389. <a href="https://doi.org/10.1080/01621459.1968.10480934" class="external-link uri">https://doi.org/10.1080/01621459.1968.10480934</a></p>
-<p>Subramanyam, K. (1983). Bibliometric studies of research
-collaboration: A review. <em>Journal of Information Science, 6</em>(1),
-33–38. <a href="https://doi.org/10.1177/016555158300600105" class="external-link uri">https://doi.org/10.1177/016555158300600105</a></p>
-<p>Waltman, L. (2012). An empirical analysis of the use of alphabetical
-authorship in scientific publishing. <em>Journal of Informetrics,
-6</em>(4), 700–711. <a href="https://doi.org/10.1016/j.joi.2012.07.008" class="external-link uri">https://doi.org/10.1016/j.joi.2012.07.008</a></p>
-<p>Wuchty, S., Jones, B. F., &amp; Uzzi, B. (2007). The increasing
-dominance of teams in production of knowledge. <em>Science,
-316</em>(5827), 1036–1039. <a href="https://doi.org/10.1126/science.1136099" class="external-link uri">https://doi.org/10.1126/science.1136099</a></p>
-<p>Zeng, A., Fan, Y., Di, Z., Wang, Y., &amp; Havlin, S. (2021). Fresh
-teams are associated with original and multidisciplinary research.
-<em>Nature Human Behaviour, 5</em>(10), 1314–1322. <a href="https://doi.org/10.1038/s41562-021-01084-x" class="external-link uri">https://doi.org/10.1038/s41562-021-01084-x</a></p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

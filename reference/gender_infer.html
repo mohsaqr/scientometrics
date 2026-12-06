@@ -21,7 +21,7 @@ assignment and correct it.'></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -35,7 +35,6 @@ assignment and correct it.'></head><body>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/reading-data.html">Reading and preparing bibliographic data</a></li>
     <li><a class="dropdown-item" href="../articles/subsetting.html">Subsetting a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/overview.html">An overview of a corpus</a></li>
-    <li><a class="dropdown-item" href="../articles/describing-literature.html">Describing a field</a></li>
     <li><a class="dropdown-item" href="../articles/field-development.html">The development of a field over time</a></li>
     <li><a class="dropdown-item" href="../articles/sources.html">The sources of a field</a></li>
     <li><a class="dropdown-item" href="../articles/authors.html">The authors of a field</a></li>
@@ -172,8 +171,12 @@ per author. A paper without authors has no <code>gender</code>.</p>
 papers first: <code>author</code>, <code>papers</code>, <code>given</code> (the name looked up),
 <code>gender</code> (<code>NA</code> when not assigned), <code>probability</code>, <code>source</code> (<code>"names"</code>,
 <code>"ai"</code> or <code>"known"</code>) and <code>reason</code>, why an author is left unassigned
-(<code>"initials only"</code>, <code>"not in the name list"</code>, <code>"below the threshold"</code>,
-<code>"not assigned by the model"</code> or <code>"not looked up"</code>).</p>
+(<code>"initials only"</code>, <code>"a group, not a person"</code>, <code>"not in the name list"</code>,
+<code>"below the threshold"</code>, <code>"not assigned by the model"</code> or <code>"not looked up"</code>).
+An author whose name holds a word of a group (<code>Group</code>, <code>Consortium</code>,
+<code>Collaboration</code>, <code>Team</code>, <code>Network</code>, <code>Committee</code>, <code>Investigators</code>,
+<code>Society</code>, <code>Initiative</code>, <code>Study</code>, ...) or begins with "The" is a group
+and is left unassigned.</p>
 <p>Raises <code>scientometrics_bad_input</code> when <code>data</code> has no authors or no
 paper has one, when <code>method</code>, <code>threshold</code>, <code>known</code>, <code>cache</code> or <code>sep</code> is
 not as described, and when <code>method</code> is <code>NULL</code> without <code>known</code>;

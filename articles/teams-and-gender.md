@@ -10,30 +10,6 @@ the subject of the chapter on authors. The gender of the authors, read
 from their first names, has a chapter of its own,
 [Gender](https://pak.dynasite.org/scientometrics/articles/gender.md).
 
-Each analysis rests on a measure from the literature. The share of
-papers with more than one author is the degree of collaboration
-(Subramanyam, 1983), and the collaborative coefficient weighs each paper
-by its number of authors (Ajiferuke, Burell & Tague, 1988). Price and
-Gursey (1975) sorted the authors of each year into newcomers,
-transients, terminators and continuants; the newcomers on a team and the
-freshness of its links follow Guimerà et al. (2005) and Zeng et
-al. (2021); how long authors keep publishing is followed by cohort, as
-Milojević, Radicchi and Walsh (2018) and Kwiek and Szymula (2024) did
-for science as a whole. Lotka (1926) found that the number of authors
-with $`x`$ papers falls as $`1/x^2`$, and alphabetical bylines are
-compared with the share chance would give (Waltman, 2012). Teams came to
-dominate the production of knowledge in nearly every field (Wuchty,
-Jones & Uzzi, 2007), which is why the change of these measures over the
-years is tested.
-
-The chapter follows the methodology that López-Pernas, Saqr and Apiola
-(2023) set out for the scientometric study of a field, as applied to
-computing education research (Apiola et al., 2022; Apiola et al., 2023)
-and to other fields (Saqr et al., 2022; Bobrowicz et al., 2024). Its
-data follow the scientometric study of computational thinking by Saqr,
-Ng, Oyelere and Tedre (2021), whose question of who writes the field is
-the question of this chapter.
-
 Everything in this chapter is one subject, authorship, and is run in one
 way:
 [`authorship()`](https://pak.dynasite.org/scientometrics/reference/authorship.md)
@@ -93,9 +69,8 @@ Each analysis has arguments of its own, given after `analysis =`.
 The data are `computational_thinking`, the bibliography that ships with
 the package: 760 papers with “computational thinking” in their title or
 abstract, published from 2007 to 2026 in the venues dedicated to
-computing education research. It follows the study of Saqr et al. (2021)
-and was taken from OpenAlex (Priem et al., 2022) on 3 December 2026. The
-analyses use the authors in the order of the byline, the year, the
+computing education research, taken from OpenAlex on 3 December 2026.
+The analyses use the authors in the order of the byline, the year, the
 venue, the citation count and the country of each author.
 
 \
@@ -116,12 +91,12 @@ them may publish elsewhere. The first year, 2007, has three papers, and
 The community is described year by year by twelve indicators: its size,
 its productivity, the concentration of its papers, the flows of its
 authors, its teams and its geography. Each yearly series is tested for a
-trend by the Mann-Kendall test with Sen’s slope as the change a year
-(Mann, 1945; Sen, 1968). Since years that follow each other are seldom
-independent, the test is repeated with the correction of Hamed and Rao
-(1998), which needs every year between the first and the last. The years
-read are therefore 2009 to 2026, and the three papers of 2007 are left
-out: an author is first-time among the papers from 2009 on.
+trend by the Mann-Kendall test with Sen’s slope as the change a year.
+Since years that follow each other are seldom independent, the test is
+repeated with the Hamed-Rao correction, which needs every year between
+the first and the last. The years read are therefore 2009 to 2026, and
+the three papers of 2007 are left out: an author is first-time among the
+papers from 2009 on.
 
 \
 `trends`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``ct``, analysis ``=`` ``"trends"``, span ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``2009``, ``2026``)``)`\
@@ -203,9 +178,9 @@ Sen’s line:
 
 Collaboration is measured on the whole corpus and on each year: the
 papers with one author and with several, the authors per paper, the
-degree of collaboration (Subramanyam, 1983), the collaboration index,
-the collaborative coefficient (Ajiferuke, Burell & Tague, 1988) and its
-modified form (Savanur & Srikanth, 2010).
+degree of collaboration (the share of papers with more than one author),
+the collaboration index, the collaborative coefficient, which weighs
+each paper by its number of authors, and its modified form.
 
 \
 `collaboration`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``ct``, analysis ``=`` ``"collaboration"``)`\
@@ -253,8 +228,8 @@ the year with the most authors per paper (4.21).
 
 Each author of a year is a newcomer (first paper, and more later), a
 transient (a paper in that year alone), a terminator (earlier papers,
-and none later) or a continuant (papers before and after) (Price &
-Gursey, 1975). The first and the last year cannot be classed.
+and none later) or a continuant (papers before and after). The first and
+the last year cannot be classed.
 
 \
 `turnover`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``ct``, analysis ``=`` ``"turnover"``)`\
@@ -337,16 +312,9 @@ year.
 
 ## Lotka’s law
 
-Lotka’s law says that the number of authors with $`x`$ papers falls as
-$`1/x^{\beta}`$, with $`\beta`$ near 2 (Lotka, 1926). The exponent is
-fitted by the least-squares line of the log proportions, and by maximum
-likelihood on the papers of every author (Clauset, Shalizi & Newman,
-2009). The distance of the data from the law is the Kolmogorov-Smirnov
-statistic, for Lotka’s own law ($`\beta = 2`$) and for the fitted law.
-Its p-value is found by simulation: `boot` sets of as many authors are
-drawn from the law, the exponent refitted to each for the fitted law,
-and the p-value is the share of the sets at least as far from the law as
-the data. `seed` fixes the draws.
+The law, its two fits and the tests of fit are set out in [The
+development of a field over
+time](https://pak.dynasite.org/scientometrics/articles/field-development.html#lotkas-law).
 
 \
 `lotka`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``ct``, analysis ``=`` ``"lotka"``)`\
@@ -388,23 +356,17 @@ likelihood)**
 | beta_mle_low        |     2.56 |
 | beta_mle_high       |     2.74 |
 
-Of the 1,756 authors, 1,361 (77.5%) wrote one paper, 195 two and 98
-three; one author wrote 20. Lotka’s law with $`\beta = 2`$ expects 63.5%
-of the authors to have one paper; the field has more authors with one
-paper and fewer with many. The regression gives $`\beta`$ = 2.47
-($`R^2`$ = 0.926) and maximum likelihood 2.65 (95% interval 2.56 to
-2.74). The data is far from Lotka’s own law (KS statistic 0.167, p =
-0.000999, the smallest value 1,000 draws can give), and also farther
-from the fitted law than chance explains (statistic 0.0133, p = 0.013).
-The p-values are not adjusted for the two tests.
-
 \
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``lotka``)`
 
 ![](teams-and-gender_files/figure-html/authorship-lotka-plot-1.png)
 
-The p-values rest on random draws, so the tests are repeated with
-another seed and twice the draws:
+The field has more authors with one paper than the law with
+$`\beta = 2`$ gives (77.5% against 63.5%) and fewer with many: the
+exponent is 2.65 by maximum likelihood (2.56 to 2.74), and both the law
+with $`\beta = 2`$ (p = 0.000999) and the fitted law (p = 0.013) are
+farther from the data than chance explains. With another seed and twice
+the draws the p-values are 0.0005 and 0.012:
 
 \
 `lotka_again`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``ct``, analysis ``=`` ``"lotka"``, boot ``=`` ``2000``, seed ``=`` ``2``)`\
@@ -424,19 +386,15 @@ another seed and twice the draws:
 | beta_mle_low        |     2.56 |
 | beta_mle_high       |     2.74 |
 
-With 2,000 draws and seed 2 the p-values are 0.0005 for Lotka’s own law
-and 0.012 for the fitted law: both conclusions stay.
-
 ## Survival
 
 The authors are grouped by the year of their first paper, and each
 cohort is followed until it stops publishing: an author leaves the year
 after the last paper, and a last paper in the last three years of the
-data (`buffer`) is not yet an exit (Milojević, Radicchi & Walsh, 2018;
-Kwiek & Szymula, 2024). The share still publishing is the product-limit
-estimate with Greenwood’s limits. The first year, with its 4 authors, is
-left out with `burn_in = 1`, since its cohort holds authors who
-published before the data starts.
+data (`buffer`) is not yet an exit. The share still publishing is the
+product-limit estimate with Greenwood’s limits. The first year, with its
+4 authors, is left out with `burn_in = 1`, since its cohort holds
+authors who published before the data starts.
 
 \
 `survival`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``ct``, analysis ``=`` ``"survival"``, burn_in ``=`` ``1``)`\
@@ -515,12 +473,11 @@ of the cohorts overlap the curves of others where the curves meet.
 ## Newcomers and fresh teams
 
 The newcomers among the authorships of a year are those of people with
-no paper in an earlier year of the data (Guimerà et al., 2005). On a
-paper of two authors or more, node freshness is the share of its authors
-with no earlier paper with another of its authors, and link freshness
-the share of its pairs of authors who have not written together before
-(Zeng et al., 2021). Both run from 0, a team that has all written
-together, to 1, a team in which nobody has.
+no paper in an earlier year of the data. On a paper of two authors or
+more, node freshness is the share of its authors with no earlier paper
+with another of its authors, and link freshness the share of its pairs
+of authors who have not written together before. Both run from 0, a team
+that has all written together, to 1, a team in which nobody has.
 
 \
 `joiners`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``ct``, analysis ``=`` ``"joiners"``)`\
@@ -568,10 +525,9 @@ written by people none of whom had written with another before.
 A field that lists its authors alphabetically gives the place on the
 byline no meaning. By chance, authors listed by contribution are in
 alphabetical order on one paper in $`n!`$ with $`n`$ authors: half of
-the papers with two, one in six with three (Waltman, 2012).
-`intentional = TRUE` estimates the share listed alphabetically on
-purpose, $`(\text{observed} - c)/(1 - c)`$ with $`c`$ the share by
-chance.
+the papers with two, one in six with three. `intentional = TRUE`
+estimates the share listed alphabetically on purpose,
+$`(\text{observed} - c)/(1 - c)`$ with $`c`$ the share by chance.
 
 \
 `order_of_names`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``ct``, analysis ``=`` ``"order"``, intentional ``=`` ``TRUE``)`\
@@ -641,19 +597,15 @@ The figures of all the analyses together:
 
 ![](teams-and-gender_files/figure-html/authorship-plot-1.png)![](teams-and-gender_files/figure-html/authorship-plot-2.png)![](teams-and-gender_files/figure-html/authorship-plot-3.png)![](teams-and-gender_files/figure-html/authorship-plot-4.png)![](teams-and-gender_files/figure-html/authorship-plot-5.png)![](teams-and-gender_files/figure-html/authorship-plot-6.png)![](teams-and-gender_files/figure-html/authorship-plot-7.png)
 
-## Part two: team impact, by its own function
+## Team size and citation impact
 
-The analysis that follows is not an analysis of
+This analysis is not one of
 [`authorship()`](https://pak.dynasite.org/scientometrics/reference/authorship.md):
 [`team_impact()`](https://pak.dynasite.org/scientometrics/reference/team_impact.md)
 is a function of its own, which sets the citations of team papers
-against those of solo papers.
-
-## Team size and citation impact
-
-Wuchty, Jones and Uzzi (2007) measured the citation advantage of teams
-by the relative team impact, the mean citations of the team papers of a
-year over the mean citations of its solo papers,
+against those of solo papers. The relative team impact is the mean
+citations of the team papers of a year over the mean citations of its
+solo papers,
 
 ``` math
 \mathrm{RTI}_t = \frac{\bar c_{T,t}}{\bar c_{S,t}} ,
@@ -662,12 +614,10 @@ year over the mean citations of its solo papers,
 where $`T_t`$ are the papers of year $`t`$ with two authors or more and
 $`S_t`$ those with one. A ratio above 1 means that team papers are cited
 more; comparing papers of the same year gives them about the same time
-to be cited. Larivière et al. (2015) found the advantage of larger teams
-throughout the twentieth century. The interval is a percentile bootstrap
-in which team and solo papers are resampled separately (Efron &
-Tibshirani, 1993; Davison & Hinkley, 1997). This field has few solo
-papers in a year, so a ratio is given only for the years with five or
-more (`min_solo = 5`).
+to be cited. The interval is a percentile bootstrap in which team and
+solo papers are resampled separately. This field has few solo papers in
+a year, so a ratio is given only for the years with five or more
+(`min_solo = 5`).
 
 \
 `impact`` ``<-`` `[`team_impact`](https://pak.dynasite.org/scientometrics/reference/team_impact.md)`(``ct``, min_solo ``=`` ``5``, seed ``=`` ``2026``)`\
@@ -760,117 +710,3 @@ in the same way.
 `impact`` ``<-`` `[`team_impact`](https://pak.dynasite.org/scientometrics/reference/team_impact.md)`(``ct``, seed ``=`` ``2026``)``                               ``# team and solo papers by year, with the RTI`\
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``impact``)`\
 `impact_by_venue`` ``<-`` `[`team_impact`](https://pak.dynasite.org/scientometrics/reference/team_impact.md)`(``ct``, by ``=`` ``"journal"``, seed ``=`` ``2026``)``      ``# by venue and year (no figure)`
-
-## References
-
-Ajiferuke, I., Burell, Q., & Tague, J. (1988). Collaborative
-coefficient: A single measure of the degree of collaboration in
-research. *Scientometrics, 14*(5–6), 421–433.
-<https://doi.org/10.1007/BF02017100>
-
-Apiola, M., López-Pernas, S., & Saqr, M. (Eds.). (2023). *Past, present
-and future of computing education research: A global perspective*.
-Springer. <https://doi.org/10.1007/978-3-031-25336-2>
-
-Apiola, M., Saqr, M., López-Pernas, S., & Tedre, M. (2022). Computing
-education research compiled: Keyword trends, building blocks, creators,
-and dissemination. *IEEE Access, 10*, 27041–27068.
-<https://doi.org/10.1109/ACCESS.2022.3157609>
-
-Bobrowicz, K., López-Pernas, S., Teuber, Z., Saqr, M., & Greiff, S.
-(2024). Prospects in the field of learning and individual differences:
-Examining the past to forecast the future using bibliometrics. *Learning
-and Individual Differences, 109*, 102399.
-<https://doi.org/10.1016/j.lindif.2023.102399>
-
-Clauset, A., Shalizi, C. R., & Newman, M. E. J. (2009). Power-law
-distributions in empirical data. *SIAM Review, 51*(4), 661–703.
-<https://doi.org/10.1137/070710111>
-
-Davison, A. C., & Hinkley, D. V. (1997). *Bootstrap methods and their
-application*. Cambridge University Press.
-<https://doi.org/10.1017/CBO9780511802843>
-
-Efron, B., & Tibshirani, R. J. (1993). *An introduction to the
-bootstrap*. Chapman & Hall. <https://doi.org/10.1201/9780429246593>
-
-Guimerà, R., Uzzi, B., Spiro, J., & Amaral, L. A. N. (2005). Team
-assembly mechanisms determine collaboration network structure and team
-performance. *Science, 308*(5722), 697–702.
-<https://doi.org/10.1126/science.1106340>
-
-Hamed, K. H., & Rao, A. R. (1998). A modified Mann-Kendall trend test
-for autocorrelated data. *Journal of Hydrology, 204*(1–4), 182–196.
-<https://doi.org/10.1016/S0022-1694(97)00125-X>
-
-Kwiek, M., & Szymula, L. (2024). Quantifying attrition in science: A
-cohort-based, longitudinal study of scientists in 38 OECD countries.
-*Higher Education, 89*(6), 1465–1493.
-<https://doi.org/10.1007/s10734-024-01284-0>
-
-Larivière, V., Gingras, Y., Sugimoto, C. R., & Tsou, A. (2015). Team
-size matters: Collaboration and scientific impact since 1900. *Journal
-of the Association for Information Science and Technology, 66*(7),
-1323–1332. <https://doi.org/10.1002/asi.23266>
-
-López-Pernas, S., Saqr, M., & Apiola, M. (2023). Scientometrics: A
-concise introduction and a detailed methodology for mapping the
-scientific field of computing education research. In M. Apiola, S.
-López-Pernas, & M. Saqr (Eds.), *Past, present and future of computing
-education research: A global perspective* (pp. 79–99). Springer.
-<https://doi.org/10.1007/978-3-031-25336-2_5>
-
-Lotka, A. J. (1926). The frequency distribution of scientific
-productivity. *Journal of the Washington Academy of Sciences, 16*(12),
-317–323.
-
-Mann, H. B. (1945). Nonparametric tests against trend. *Econometrica,
-13*(3), 245–259. <https://doi.org/10.2307/1907187>
-
-Milojević, S., Radicchi, F., & Walsh, J. P. (2018). Changing
-demographics of scientific careers: The rise of the temporary workforce.
-*Proceedings of the National Academy of Sciences, 115*(50), 12616–12623.
-<https://doi.org/10.1073/pnas.1800478115>
-
-Price, D. J. de S., & Gursey, S. (1975). Studies in scientometrics I:
-Transience and continuance in scientific authorship. *Ciencia da
-Informacao, 4*(1), 27–40.
-
-Priem, J., Piwowar, H., & Orr, R. (2022). OpenAlex: A fully-open index
-of scholarly works, authors, venues, institutions, and concepts.
-<https://doi.org/10.48550/arXiv.2205.01833>
-
-Saqr, M., Ng, K., Oyelere, S. S., & Tedre, M. (2021). People, ideas,
-milestones: A scientometric study of computational thinking. *ACM
-Transactions on Computing Education, 21*(3), 1–17.
-<https://doi.org/10.1145/3445984>
-
-Saqr, M., Poquet, O., & López-Pernas, S. (2022). Networks in education:
-A travelogue through five decades. *IEEE Access, 10*, 32361–32380.
-<https://doi.org/10.1109/ACCESS.2022.3159674>
-
-Savanur, K., & Srikanth, R. (2010). Modified collaborative coefficient:
-A new measure for quantifying the degree of research collaboration.
-*Scientometrics, 84*(2), 365–371.
-<https://doi.org/10.1007/s11192-009-0100-4>
-
-Sen, P. K. (1968). Estimates of the regression coefficient based on
-Kendall’s tau. *Journal of the American Statistical Association,
-63*(324), 1379–1389. <https://doi.org/10.1080/01621459.1968.10480934>
-
-Subramanyam, K. (1983). Bibliometric studies of research collaboration:
-A review. *Journal of Information Science, 6*(1), 33–38.
-<https://doi.org/10.1177/016555158300600105>
-
-Waltman, L. (2012). An empirical analysis of the use of alphabetical
-authorship in scientific publishing. *Journal of Informetrics, 6*(4),
-700–711. <https://doi.org/10.1016/j.joi.2012.07.008>
-
-Wuchty, S., Jones, B. F., & Uzzi, B. (2007). The increasing dominance of
-teams in production of knowledge. *Science, 316*(5827), 1036–1039.
-<https://doi.org/10.1126/science.1136099>
-
-Zeng, A., Fan, Y., Di, Z., Wang, Y., & Havlin, S. (2021). Fresh teams
-are associated with original and multidisciplinary research. *Nature
-Human Behaviour, 5*(10), 1314–1322.
-<https://doi.org/10.1038/s41562-021-01084-x>
