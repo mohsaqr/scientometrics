@@ -1,4 +1,4 @@
-# data_search(): the papers whose title, abstract or keywords hold given terms.
+# data_subset(): the papers whose title, abstract or keywords hold given terms.
 #
 # Each field is prepared once (lower case, accents folded) and searched with one regular expression that holds every
 # term, so a search for twenty terms reads each field once, not twenty times. Terms that all have to be present are
@@ -413,19 +413,23 @@
   which(.dq_holds(tree, seq_len(nrow(papers)), papers, text_of, years))
 }
 
-#' Search the titles, abstracts and keywords of a bibliography
+#' Subset a bibliography: by years, by words, by the terms of gender
 #'
 #' @description
-#' `data_search()` keeps the papers that hold given words or phrases in their
-#' title, abstract, author keywords or indexed keywords. It answers "which
-#' papers of this collection are about dropout?" and makes a subset to
-#' analyse on its own.
+#' `data_subset()` is the one verb that gives fewer papers. It keeps the
+#' papers of some years (`span`, `drop`), the papers that hold given words
+#' or phrases in their title, abstract or keywords (`search`, `include`,
+#' `remove`, or a `query` written as in Scopus), and the papers about
+#' the terms of gender (`gender_terms`). Given together, the conditions all hold: the papers
+#' of the years, among them those that hold the words, among them those
+#' about gender. It answers "which papers of this collection are about
+#' dropout?" and makes a subset to analyse on its own.
 #'
-#' * `data_search(data, "dropout")` keeps the papers that hold the word.
+#' * `data_subset(data, "dropout")` keeps the papers that hold the word.
 #' * Several terms keep the papers that hold **any** of them:
-#'   `data_search(data, c("dropout", "retention"))`.
-#' * `all` keeps the papers that hold **every** one of its terms, and
-#'   `exclude` leaves out the papers that hold any of its terms.
+#'   `data_subset(data, c("dropout", "retention"))`.
+#' * `include` keeps the papers that hold **every** one of its terms, and
+#'   `remove` leaves out the papers that hold any of its terms.
 #'
 #' Terms are written with the shortcuts of a Scopus search:
 #'
@@ -447,7 +451,7 @@
 #' `query` takes the advanced search of Scopus, so a search string can be
 #' pasted from Scopus and run on the data:
 #'
-#' `data_search(data, query = 'TITLE-ABS-KEY("learning analytics" AND dropout*) AND NOT TITLE(mooc)')`
+#' `data_subset(data, query = 'TITLE-ABS-KEY("learning analytics" AND dropout*) AND NOT TITLE(mooc)')`
 #'
 #' * **Operators** `AND`, `OR` and `AND NOT` (or `NOT`), read in the order of Scopus:
 #'   `OR` first, then `AND`, then `AND NOT`. Brackets group. Two terms side
@@ -476,14 +480,26 @@
 #' (`DOCTYPE(article)`), not the two-letter codes of Scopus.
 #'
 #' @param data A bibliography, one row per paper, as [data_read()] returns it.
-#' @param terms Words or phrases: a paper is kept when it holds any of them.
+#' @param search Words or phrases: a paper is kept when it holds any of them.
 #'   Default `NULL`: no such condition.
-#' @param all Words or phrases that a paper must hold, every one of them
+#' @param include Words or phrases that a paper must hold, every one of them
 #'   (each in any of the fields). Default `NULL`.
-#' @param exclude Words or phrases: a paper that holds any of them is left
+#' @param remove Words or phrases: a paper that holds any of them is left
 #'   out. Default `NULL`.
 #' @param query A search written as in Scopus, one string; see the section
-#'   below. Given in place of `terms`, `all` and `exclude`. Default `NULL`.
+#'   below. Given in place of `search`, `include` and `remove`. Default `NULL`.
+#' @param gender_terms The papers that hold the terms of gender: which of
+#'   the three lists of [gender_terms()] keep a paper, one or more of
+#'   `"subject"` (gender as a subject: `gender*`, `woman`, `sexism`),
+#'   `"variable"` (the sex of a sample: `female`, `male`) and `"equality"`
+#'   (`equity`, `bias*`, `fairness`). `TRUE` is `"subject"`. A table of
+#'   terms, as [gender_terms()] gives it, uses the lists it holds in place
+#'   of the package's. Four columns are added: `gender_level` (the first
+#'   of the three lists the paper holds a term of), `gender_terms` (its
+#'   terms of the subject and the variable), `gender_fields` (where they
+#'   are) and `gender_equality` (its words of equality). The terms are
+#'   looked for in the text of the paper: this is not the gender of its
+#'   authors. Default `NULL`: no such condition.
 #' @param fields The fields searched, among `"title"`, `"abstract"`,
 #'   `"keywords"` (the authors' keywords), `"keywords_plus"` (the indexed
 #'   keywords of the database), `"source"` (the journal or proceedings),
@@ -500,13 +516,13 @@
 #'   papers left. Default `NULL`: every paper.
 #' @return The rows of `data` that are kept, as a tidy bibliography (the
 #'   columns of [data_tidy()]), in their order. A message counts the papers
-#'   kept; for `terms` and `all` it also counts, for each term (up to twenty),
-#'   the papers kept that hold it, and the papers left out by `exclude`.
+#'   kept; for `search` and `include` it also counts, for each term (up to twenty),
+#'   the papers kept that hold it, and the papers left out by `remove`.
 #'
 #'   Raises `scientometrics_bad_input` when `data` is not a bibliography, no
-#'   term is given, a term is not a non-empty string, `fields` names a field
+#'   condition is given, `gender_terms` is not as described, a term is not a non-empty string, `fields` names a field
 #'   that is not searched or that `data` does not have, `whole` is not `TRUE`
-#'   or `FALSE`, `query` is given with `terms`, `all` or `exclude` or cannot
+#'   or `FALSE`, `query` is given with `search`, `include` or `remove` or cannot
 #'   be read, or no paper is kept.
 #'
 #' @examples
@@ -518,76 +534,106 @@
 #'   DE = c("DROPOUT; MOOC", "DASHBOARD", "RETENTION", "PREDICTION"),
 #'   PY = c(2019, 2020, 2021, 2022)
 #' )
-#' data_search(papers, "dropout")
-#' data_search(papers, c("dropout", "retention"))
-#' data_search(papers, "predict*", exclude = "MOOC*")
-#' data_search(papers, all = c("predict*", "dropout"))
-#' data_search(papers, "dashboard", fields = "title")
+#' data_subset(papers, "dropout")
+#' data_subset(papers, c("dropout", "retention"))
+#' data_subset(papers, "predict*", remove = "MOOC*")
+#' data_subset(papers, include = c("predict*", "dropout"))
+#' data_subset(papers, "dashboard", fields = "title")
 #' # In the names of the sources too
 #' papers$SO <- c("Computers and Education", "Journal of Learning Analytics",
 #'                "Internet and Higher Education", "Computers in Human Behavior")
-#' data_search(papers, "computers", fields = c("title", "abstract", "keywords", "source"))
+#' data_subset(papers, "computers", fields = c("title", "abstract", "keywords", "source"))
+#' # By years alone, and by years and words together
+#' data_subset(papers, span = c(2020, 2022))
+#' data_subset(papers, "predict*", drop = 2022)
+#' # The papers about gender
+#' studies <- data.frame(
+#'   title = c("Gender differences in help seeking", "Predicting dropout", "Fairness of models"),
+#'   abstract = c("Women asked more often.", "We had 40 male and 32 female students.",
+#'                "Bias is measured.")
+#' )
+#' data_subset(studies, gender_terms = TRUE)
+#' data_subset(studies, gender_terms = c("subject", "variable"))
 #' # The same kind of search, written as in Scopus
-#' data_search(papers, query = "TITLE-ABS-KEY(predict* AND (dropout OR grade)) AND NOT KEY(mooc)")
-#' data_search(papers, query = "TITLE(dashboard) OR (retention AND PUBYEAR > 2020)")
-#' @seealso [data_filter()] to keep papers by year; [keyword_descriptives()]
+#' data_subset(papers, query = "TITLE-ABS-KEY(predict* AND (dropout OR grade)) AND NOT KEY(mooc)")
+#' data_subset(papers, query = "TITLE(dashboard) OR (retention AND PUBYEAR > 2020)")
+#' @seealso [gender_terms()] for the terms of gender and how to edit them;
+#'   [keyword_descriptives()]
 #'   for the keywords of the papers kept.
 #' @export
-data_search <- function(data, terms = NULL, all = NULL, exclude = NULL, query = NULL, fields = .ds_fields, whole = TRUE) {
+data_subset <- function(data, search = NULL, include = NULL, remove = NULL, span = NULL, drop = NULL,
+                        gender_terms = NULL, query = NULL, fields = .ds_fields, whole = TRUE) {
   named <- !missing(fields)
-  papers <- data_tidy(data)
+  by_years <- !(is.null(span) && is.null(drop))
+  by_words <- !(is.null(search) && is.null(include) && is.null(remove))
+  if (!(by_years || by_words || !is.null(query) || !is.null(gender_terms))) {
+    .bad_input("say which papers: `span` or `drop` (years), `search`, `include` or `query` (words), or `gender_terms`")
+  }
+  if (!is.null(query) && by_words) .bad_input("`query` is a whole search: give it without `search`, `include` or `remove`")
+  if (by_words && is.null(search) && is.null(include)) .bad_input("`remove` leaves papers out of a search: give `search` or `include` with it")
+  if (!(isTRUE(whole) || isFALSE(whole))) .bad_input("`whole` must be TRUE or FALSE")
+  listed <- .gt_asked(gender_terms)
+  papers <- data_tidy(.bb_drop(.bb_span_first(data, span), drop))
+  # The share kept is of the papers given, whatever the years took out.
+  total <- NROW(data)
   asked <- lapply(.ds_asked(fields), intersect, y = names(papers))
   held <- names(asked)[lengths(asked) > 0L]
+  reads_fields <- by_words || !is.null(gender_terms)
   # The four fields are searched when the data has them; a field asked for by name has to be there. A query
   # names its own fields, so it needs none of the four.
-  if ((named && length(held) < length(asked)) || (is.null(query) && length(held) == 0L)) {
+  if ((named && length(held) < length(asked)) || (reads_fields && length(held) == 0L)) {
     .bad_input(sprintf("`data` has no %s", paste(sprintf("`%s`", setdiff(names(asked), held)), collapse = ", ")))
   }
   columns <- unlist(asked, use.names = FALSE)
-  kept_message <- \(rows) sprintf("data_search: %s of %s papers kept (%s)", format(length(rows), big.mark = ","),
-                                  format(nrow(papers), big.mark = ","),
-                                  sprintf("%.1f%%", 100 * length(rows) / nrow(papers)))
+  said <- character(0)
+  kept <- rep(TRUE, nrow(papers))
+  if (by_years) said <- "of the years asked for"
   if (!is.null(query)) {
-    if (!(is.null(terms) && is.null(all) && is.null(exclude))) {
-      .bad_input("`query` is a whole search: give it without `terms`, `all` or `exclude`")
+    kept[] <- FALSE
+    kept[.dq_search(papers, query, columns)] <- TRUE
+    if (!any(kept)) .bad_input("no paper satisfies the query")
+    said <- c(said, "by the query")
+  }
+  texts <- if (reads_fields) lapply(papers[columns], .ds_fold)
+  if (by_words) {
+    search <- .ds_terms(search, "search")
+    include <- .ds_terms(include, "include")
+    remove <- .ds_terms(remove, "remove")
+    patterns_of <- \(some) .ds_patterns(vapply(some, .ds_term, character(1), USE.NAMES = FALSE), whole)
+    if (!is.null(search)) kept <- .ds_found(texts, patterns_of(search))
+    # Each term of `include` is searched only on the papers still standing.
+    kept <- Reduce(\(standing, term) {
+      rows <- which(standing)
+      standing[rows] <- .ds_found(texts, patterns_of(term), rows)
+      standing
+    }, include, kept)
+    before <- sum(kept)
+    if (!is.null(remove)) {
+      rows <- which(kept)
+      kept[rows] <- !.ds_found(texts, patterns_of(remove), rows)
     }
-    rows <- .dq_search(papers, query, columns)
-    if (length(rows) == 0L) .bad_input("no paper satisfies the query")
-    message(kept_message(rows), " by the query")
-    found <- papers[rows, , drop = FALSE]
-    rownames(found) <- NULL
-    return(found)
-  }
-  terms <- .ds_terms(terms, "terms")
-  all <- .ds_terms(all, "all")
-  exclude <- .ds_terms(exclude, "exclude")
-  if (is.null(terms) && is.null(all)) .bad_input("give `terms` (any of them) or `all` (every one of them) to search for")
-  if (!(isTRUE(whole) || isFALSE(whole))) .bad_input("`whole` must be TRUE or FALSE")
-  patterns_of <- \(some) .ds_patterns(vapply(some, .ds_term, character(1), USE.NAMES = FALSE), whole)
-  texts <- lapply(papers[columns], .ds_fold)
-  kept <- if (is.null(terms)) rep(TRUE, nrow(papers)) else .ds_found(texts, patterns_of(terms))
-  # Each term of `all` is searched only on the papers still standing.
-  kept <- Reduce(\(standing, term) {
-    rows <- which(standing)
-    standing[rows] <- .ds_found(texts, patterns_of(term), rows)
-    standing
-  }, all, kept)
-  before <- sum(kept)
-  if (!is.null(exclude)) {
+    if (!any(kept)) .bad_input("no paper holds the terms")
     rows <- which(kept)
-    kept[rows] <- !.ds_found(texts, patterns_of(exclude), rows)
+    # Each term is counted on the papers kept; a long list of terms is not counted one by one.
+    searched <- unique(c(search, include))
+    counted <- if (length(searched) > 20L) sprintf("%d terms", length(searched)) else {
+      counts <- vapply(searched, \(term) sum(.ds_found(texts, patterns_of(term), rows)), numeric(1))
+      paste(sprintf("\"%s\" %s", searched, format(counts, big.mark = ",", trim = TRUE)), collapse = ", ")
+    }
+    left_out <- if (is.null(remove)) "" else sprintf("; %s left out by `remove`", format(before - sum(kept), big.mark = ","))
+    said <- c(said, sprintf("in %s: %s%s", paste(held, collapse = ", "), counted, left_out))
   }
-  if (!any(kept)) .bad_input("no paper holds the terms")
-  rows <- which(kept)
-  # Each term is counted on the papers kept; a long list of terms is not counted one by one.
-  searched <- unique(c(terms, all))
-  counted <- if (length(searched) > 20L) sprintf("%d terms", length(searched)) else {
-    counts <- vapply(searched, \(term) sum(.ds_found(texts, patterns_of(term), rows)), numeric(1))
-    paste(sprintf("\"%s\" %s", searched, format(counts, big.mark = ",", trim = TRUE)), collapse = ", ")
+  found <- papers[kept, , drop = FALSE]
+  if (!is.null(listed)) {
+    of_field <- rep(held, lengths(asked[held]))
+    marked <- .gt_marked(lapply(texts, `[`, kept), of_field, listed$table, listed$groups)
+    if (!any(marked$kept)) .bad_input("no paper holds a term of gender")
+    found <- cbind(found[marked$kept, , drop = FALSE], marked$columns[marked$kept, , drop = FALSE])
+    said <- c(said, marked$said)
   }
-  left_out <- if (is.null(exclude)) "" else sprintf("; %s left out by `exclude`", format(before - sum(kept), big.mark = ","))
-  message(kept_message(rows), sprintf(" in %s; %s%s", paste(held, collapse = ", "), counted, left_out))
-  found <- papers[rows, , drop = FALSE]
   rownames(found) <- NULL
+  message(sprintf("data_subset: %s of %s papers kept (%.1f%%)%s", format(nrow(found), big.mark = ","),
+                  format(total, big.mark = ","), 100 * nrow(found) / total,
+                  if (length(said)) paste0(": ", paste(said, collapse = "; ")) else ""))
   found
 }

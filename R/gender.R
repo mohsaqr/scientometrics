@@ -96,7 +96,7 @@
 # The authors a model is asked about: `author`, `gender` ("female", "male" or
 # "unknown") and `probability`. An answer is kept in the cache of the package,
 # by model and name, and not asked for twice.
-.gd_ai <- function(authors, model, key, url, provider, cache) {
+.gd_ai <- function(authors, model, key, url, provider, cache, requests = 1) {
   route <- .ai_route(model, key, url, provider)
   asked_key <- .rp_key(authors)
   kept <- if (cache) .gd_cache_read() else .gd_cache_empty()
@@ -120,17 +120,30 @@
     state <- new.env()
     state$answers <- list()
     state$error <- NULL
-    one <- \(i) {
-      if (!is.null(state$error)) return(invisible(NULL))
-      rows <- batches[[i]]
-      tryCatch({
-        text <- .ai_ask(.gd_system_prompt, .gd_user_prompt(rows, authors[rows]), route$model, route$url, route$key,
-                        route$api, length(rows), route$extras)
-        state$answers[[length(state$answers) + 1L]] <- .gd_parse(text, rows)
-      }, httr2_error = \(e) state$error <- e)
-      invisible(NULL)
+    asked <- \(rows) {
+      tryCatch(.gd_parse(.ai_ask(.gd_system_prompt, .gd_user_prompt(rows, authors[rows]), route$model, route$url,
+                                 route$key, route$api, length(rows), route$extras), rows),
+               httr2_error = \(e) e)
     }
-    lapply(seq_along(batches), one)
+    if (requests > 1 && length(batches) > 1L) {
+      # Several requests on the way at once; one that fails leaves the others their answers.
+      texts <- .ai_ask_many(.gd_system_prompt, lapply(batches, \(rows) .gd_user_prompt(rows, authors[rows])),
+                            route$model, route$url, route$key, route$api, lengths(batches), route$extras, requests)
+      failed <- !vapply(texts, is.character, logical(1))
+      state$answers <- Map(.gd_parse, texts[!failed], batches[!failed]) |> unname()
+      if (any(failed)) {
+        state$error <- simpleCondition(sprintf("%d of %d requests; the first: %s", sum(failed), length(texts),
+                                               conditionMessage(texts[[which(failed)[1L]]])))
+      }
+    } else {
+      # One at a time: after a request that fails no other is sent.
+      lapply(batches, \(rows) {
+        if (!is.null(state$error)) return(invisible(NULL))
+        answer <- asked(rows)
+        if (is.data.frame(answer)) state$answers[[length(state$answers) + 1L]] <- answer else state$error <- answer
+        invisible(NULL)
+      })
+    }
     answers <- state$answers
     if (!is.null(state$error)) {
       warning(warningCondition(sprintf("a request to %s failed (%s); the names not answered stay unassigned",
@@ -318,6 +331,9 @@
 #'   is reached, as in [review_ai()]. Default `NULL` each.
 #' @param cache For `method = "ai"`: keep the answers of the model, and read
 #'   those kept before? `TRUE` (default) or `FALSE`.
+#' @param requests For `method = "ai"`: how many requests are sent to the
+#'   model at once, a whole number from 1. Default 1. Each request carries
+#'   50 names (10 for a model on this computer).
 #' @param output `"data"` (default): the bibliography with `gender` added.
 #'   `"authors"`: one row per author.
 #' @param sep The separator of the authors. Default `";"`. `gender` is
@@ -393,7 +409,9 @@
 #' }
 #' @export
 gender_infer <- function(data, method = "names", threshold = 0.95, known = NULL, model = NULL, provider = NULL,
-                           key = NULL, url = NULL, cache = TRUE, output = c("data", "authors"), sep = ";") {
+                           key = NULL, url = NULL, cache = TRUE, output = c("data", "authors"), sep = ";",
+                           requests = 1) {
+  .pc_count(requests, "requests")
   output <- .bb_arg(output)
   methods <- c("names", "ai")
   if (!(is.null(method) || (is.character(method) && length(method) >= 1L && !anyDuplicated(method) &&
@@ -437,7 +455,7 @@ gender_infer <- function(data, method = "names", threshold = 0.95, known = NULL,
       at <- match(plain, found$name)
       return(assign_from(table, rows, found$gender[at], found$probability[at], "names"))
     }
-    answer <- .gd_ai(table$author[rows], model, key, url, provider, cache)
+    answer <- .gd_ai(table$author[rows], model, key, url, provider, cache, requests)
     assign_from(table, rows, answer$gender, answer$probability, "ai")
   }
   # What is settled comes first: those authors are not looked up, and not sent to a model.

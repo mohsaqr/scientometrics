@@ -16,6 +16,7 @@ gender_infer(
   cache = TRUE,
   output = c("data", "authors"),
   sep = ";",
+  requests = 1,
   span = NULL,
   drop = NULL
 )
@@ -50,6 +51,10 @@ written with it (with the default, as \code{"; "}), so it must not occur
 inside a gender label (\code{"female"}, \code{"male"}, \code{"unassigned"}; a separator
 such as \code{"a"} is refused), nor inside an author's name, which it would
 split.}
+
+\item{requests}{For \code{method = "ai"}: how many requests are sent to the
+model at once, a whole number from 1. Default 1. Each request carries
+50 names (10 for a model on this computer).}
 
 \item{span, drop}{The papers the verb works on, by their year: \code{span} is
 the first and the last year, such as \code{c(2000, 2025)}, both included

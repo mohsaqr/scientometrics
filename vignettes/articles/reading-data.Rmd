@@ -54,7 +54,7 @@ works <- data_read(works_file, format = "openalex_json")  # read an export
 complete <- data_completeness(ct)                          # check the fields
 both <- data_merge(venues = ct, export = works)            # stack two exports
 checked <- data_deduplicate(both)                          # remove the duplicates
-found <- data_search(ct, terms = "unplugged")              # keep the papers on a topic
+found <- data_subset(ct, search = "unplugged")              # keep the papers on a topic
 named <- author_clean(ct, include = "all")                 # give each author one name
 complete                                                   # print the result
 plot(complete)                                             # and its figure, where it has one
@@ -71,7 +71,7 @@ The steps of the preparation and their functions:
 | Several exports | `data_merge()` | The exports stacked, each record with its origin | none |
 | Duplicates | `data_duplicates()`, `data_deduplicate()` | The candidate pairs; the records removed by each rule | `plot()` of `data_deduplicate()` |
 | Years | `data_filter()` | The papers of the years kept | none |
-| Search | `data_search()` | The papers that hold given terms | none |
+| Search | `data_subset()` | The papers that hold given terms | none |
 | Authors | `author_clean()` | The bibliography with one name per author, and a sheet of pairs | none |
 | Keywords | `keyword_clean()` | The bibliography with one spelling per keyword, and a sheet of pairs | none |
 | Cited references | `reference_clean()` | The bibliography with one spelling per cited work, and a sheet of pairs | none |
@@ -298,7 +298,7 @@ corpus <- data_deduplicate(both, prefer = "venues", output = "data")
 
 The last year of an export may be incomplete, and a trend that included it would end in a fall that is
 an artefact of the date of the export. `data_filter()` keeps the years asked for (`include`) or leaves
-some out (`exclude`).
+some out (`remove`).
 
 ```{r years, message = TRUE}
 ct_years <- data_filter(ct, include = 2010:2025)
@@ -309,7 +309,7 @@ leaves out 3 papers of 2007, 8 of 2009 and 71 of 2026, the year in which the dat
 
 ## Searching the bibliography
 
-`data_search()` keeps the papers whose title, abstract or keywords hold given words or phrases. It
+`data_subset()` keeps the papers whose title, abstract or keywords hold given words or phrases. It
 makes a subset to analyse on its own, and it can apply the search string of the study to a broader
 export. Capitals and accents are overlooked, a word finds its singular and its plural, and a term is
 matched as whole words. The terms are written as in a Scopus search: `*` for any ending, `?` for one
@@ -318,34 +318,34 @@ for the first before the second.
 
 | Argument | What it says | Default |
 |---|---|---|
-| `terms` | Words or phrases: a paper is kept when it holds any of them | none |
-| `all` | Words or phrases that a paper must hold, every one of them | none |
-| `exclude` | Words or phrases: a paper that holds any of them is left out | none |
+| `search` | Words or phrases: a paper is kept when it holds any of them | none |
+| `include` | Words or phrases that a paper must hold, every one of them | none |
+| `remove` | Words or phrases: a paper that holds any of them is left out | none |
 | `query` | A whole search written as in Scopus, in place of the three above | none |
 | `fields` | The fields searched: `"title"`, `"abstract"`, `"keywords"`, `"keywords_plus"`, `"source"`, `"authors"`, `"affiliation"`, `"country"` | the first four the data has |
 | `whole` | Whether a term is matched as a whole word | `TRUE` |
 
 The message of each search counts the papers kept, and how many of them hold each term.
 
-### Terms, all and exclude
+### Search, include and remove
 
-A paper is kept when it holds any of the `terms`.
+A paper is kept when it holds any of the terms of `search`.
 
 ```{r search-terms, message = TRUE}
-unplugged <- data_search(ct, terms = "unplugged")
-blocks <- data_search(ct, terms = c("scratch", "block-based"))
+unplugged <- data_subset(ct, search = "unplugged")
+blocks <- data_subset(ct, search = c("scratch", "block-based"))
 ```
 
 `unplugged`, computing taught without computers, is in 49 of the 760 papers (6.4%). Scratch or
 block-based programming is in 106 papers (13.9%): 63 hold the first term and 51 the second, so some
 hold both.
 
-`all` keeps the papers that hold every one of its terms, and `exclude` leaves out the papers that hold
+`include` keeps the papers that hold every one of its terms, and `remove` leaves out the papers that hold
 any of its terms.
 
 ```{r search-all, message = TRUE}
-development <- data_search(ct, all = c("teacher*", "professional development"))
-in_service <- data_search(ct, terms = "teacher*", exclude = c("pre-service", "preservice"))
+development <- data_subset(ct, include = c("teacher*", "professional development"))
+in_service <- data_subset(ct, search = "teacher*", remove = c("pre-service", "preservice"))
 ```
 
 127 papers (16.7%) speak of teachers and of professional development. Of the papers that speak of
@@ -355,8 +355,8 @@ teachers, 41 are about pre-service teachers and are left out, which leaves 256 (
 or the countries.
 
 ```{r search-fields, message = TRUE}
-unplugged_titles <- data_search(ct, terms = "unplugged", fields = "title")
-finland <- data_search(ct, terms = "Finland", fields = "country")
+unplugged_titles <- data_subset(ct, search = "unplugged", fields = "title")
+finland <- data_subset(ct, search = "Finland", fields = "country")
 ```
 
 `unplugged` is in the title of 18 papers, against 49 in title, abstract or keywords. 28 papers have an
@@ -371,34 +371,34 @@ on the data. The field codes are `TITLE-ABS-KEY()`, `TITLE-ABS()`, `TITLE()`, `A
 brackets group. `PUBYEAR >`, `<`, `=`, `AFT` and `BEF` limit the years.
 
 ```{r query-or, message = TRUE}
-blocks_query <- data_search(ct, query = 'TITLE-ABS-KEY(scratch OR "block-based")')
+blocks_query <- data_subset(ct, query = 'TITLE-ABS-KEY(scratch OR "block-based")')
 ```
 
-The query keeps 106 papers, as many as the two `terms` above.
+The query keeps 106 papers, as many as the two terms above.
 
 ```{r query-and-not, message = TRUE}
-assessed <- data_search(ct, query = 'TITLE-ABS-KEY(assess* AND (primary OR elementary)) AND NOT TITLE(teacher*)')
+assessed <- data_subset(ct, query = 'TITLE-ABS-KEY(assess* AND (primary OR elementary)) AND NOT TITLE(teacher*)')
 ```
 
 54 papers (7.1%) are about assessment in primary or elementary school, without teachers in the title.
 
 ```{r query-pubyear, message = TRUE}
-unplugged_recent <- data_search(ct, query = "TITLE-ABS-KEY(unplugged) AND PUBYEAR > 2019")
+unplugged_recent <- data_subset(ct, query = "TITLE-ABS-KEY(unplugged) AND PUBYEAR > 2019")
 ```
 
 32 of the 49 papers on unplugged activities were published after 2019.
 
 ```{r query-proximity, message = TRUE}
-gender_within <- data_search(ct, query = "ABS(gender W/3 difference*)")
-gender_before <- data_search(ct, query = "ABS(gender PRE/3 difference*)")
+gender_within <- data_subset(ct, query = "ABS(gender W/3 difference*)")
+gender_before <- data_subset(ct, query = "ABS(gender PRE/3 difference*)")
 ```
 
 `gender` within three words of `difference` or `differences`, in either order, is in the abstracts of
 8 papers; with `gender` first, of 5.
 
 ```{r query-source, message = TRUE}
-toce_recent <- data_search(ct, query = 'SRCTITLE("Transactions on Computing Education") AND PUBYEAR AFT 2020')
-finland_teachers <- data_search(ct, query = "AFFILCOUNTRY(Finland) AND TITLE-ABS-KEY(teacher*)")
+toce_recent <- data_subset(ct, query = 'SRCTITLE("Transactions on Computing Education") AND PUBYEAR AFT 2020')
+finland_teachers <- data_subset(ct, query = "AFFILCOUNTRY(Finland) AND TITLE-ABS-KEY(teacher*)")
 ```
 
 ACM Transactions on Computing Education published 29 of the papers after 2020, and 7 papers with an
@@ -629,11 +629,11 @@ corpus <- data_deduplicate(both, prefer = "venues", output = "data")   # the bib
 
 # Years and search
 ct_years <- data_filter(ct, include = 2010:2025)                  # keep years; exclude = leaves out
-found <- data_search(ct, terms = "unplugged")                     # any of the terms
-found <- data_search(ct, all = c("teacher*", "professional development"))   # every term
-found <- data_search(ct, terms = "teacher*", exclude = "pre-service")       # leave some out
-found <- data_search(ct, terms = "unplugged", fields = "title")             # in some fields
-found <- data_search(ct, query = "TITLE-ABS-KEY(unplugged) AND PUBYEAR > 2019")   # as in Scopus
+found <- data_subset(ct, search = "unplugged")                     # any of the terms
+found <- data_subset(ct, include = c("teacher*", "professional development"))   # every term
+found <- data_subset(ct, search = "teacher*", remove = "pre-service")       # leave some out
+found <- data_subset(ct, search = "unplugged", fields = "title")             # in some fields
+found <- data_subset(ct, query = "TITLE-ABS-KEY(unplugged) AND PUBYEAR > 2019")   # as in Scopus
 
 # Clean
 named <- author_clean(ct)                                         # capitals, spacing, accents, identifiers

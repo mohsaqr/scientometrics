@@ -4,6 +4,7 @@
 \alias{renamed}
 \alias{read_data}
 \alias{read_formats}
+\alias{data_search}
 \alias{clean_data}
 \alias{stack_sources}
 \alias{filter_years}
@@ -110,6 +111,7 @@ next.\tabular{ll}{
    \code{read_data()}, \code{read_formats()} \tab \code{\link[=data_read]{data_read()}}, \code{\link[=data_formats]{data_formats()}} \cr
    \code{clean_data()}, \code{stack_sources()} \tab \code{\link[=data_clean]{data_clean()}}, \code{\link[=data_merge]{data_merge()}} \cr
    \code{filter_years()}, \code{replace_data()} \tab \code{\link[=data_filter]{data_filter()}}, \code{\link[=data_replace]{data_replace()}} \cr
+   \code{data_search()} (to 0.4.2) \tab \code{\link[=data_subset]{data_subset()}} \cr
    \code{duplicates()}, \code{remove_duplicates()} \tab \code{\link[=data_duplicates]{data_duplicates()}}, \code{\link[=data_deduplicate]{data_deduplicate()}} \cr
    \code{as_tidy()}, \code{as_bibliometrix()}, \code{from_bibnets()} \tab \code{\link[=data_tidy]{data_tidy()}}, \code{\link[=data_bibliometrix]{data_bibliometrix()}}, \code{\link[=data_bibnets]{data_bibnets()}} \cr
    \code{to_long()}, \code{to_wide()} \tab \code{\link[=data_long]{data_long()}}, \code{\link[=data_wide]{data_wide()}} \cr

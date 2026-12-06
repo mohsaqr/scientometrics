@@ -77,14 +77,14 @@ test_that("the readers keep a reference after '; ' and do not make a list of a f
 })
 
 test_that("a query needs only the fields it names, and a long chain of AND or OR is read", {
-  expect_identical(nrow(quietly(data_search(data.frame(journal = "Journal A"), query = "SRCTITLE(journal)"))), 1L)
-  expect_identical(nrow(quietly(data_search(data.frame(year = 2020L), query = "PUBYEAR = 2020"))), 1L)
+  expect_identical(nrow(quietly(data_subset(data.frame(journal = "Journal A"), query = "SRCTITLE(journal)"))), 1L)
+  expect_identical(nrow(quietly(data_subset(data.frame(year = 2020L), query = "PUBYEAR = 2020"))), 1L)
   two <- data.frame(TI = c("alpha beta", "gamma"), PY = 2020:2021)
   many_or <- paste(c(rep("TITLE(missing)", 4000), "TITLE(alpha)"), collapse = " OR ")
-  expect_identical(nrow(quietly(data_search(two, query = many_or))), 1L)
-  expect_identical(nrow(quietly(data_search(two, query = paste(rep("alpha", 3000), collapse = " AND ")))), 1L)
+  expect_identical(nrow(quietly(data_subset(two, query = many_or))), 1L)
+  expect_identical(nrow(quietly(data_subset(two, query = paste(rep("alpha", 3000), collapse = " AND ")))), 1L)
   # The plain terms still need a field of text.
-  expect_error(quietly(data_search(data.frame(journal = "Journal A"), "journal")), class = "scientometrics_bad_input")
+  expect_error(quietly(data_subset(data.frame(journal = "Journal A"), "journal")), class = "scientometrics_bad_input")
 })
 
 test_that("`sep` is the separator as written, in every analysis", {

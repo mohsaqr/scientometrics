@@ -1,3 +1,24 @@
+# scientometrics 0.4.3
+
+One verb gives fewer papers.
+
+* `data_subset()` subsets a bibliography by years (`span`, `drop`), by
+  words (`search`, `include`, `remove`, or a `query`) and by the terms of
+  gender (`gender_terms`), alone or together. It is `data_search()` under
+  a new name, with `terms`, `all` and `exclude` now `search`, `include`
+  and `remove`; the earlier names work in this version, with a warning.
+  Years alone are enough: `data_subset(papers, span = c(2015, 2020))`.
+* `data_subset(gender_terms = )` names which of the three lists of
+  `gender_terms()` keep a paper: `"subject"`, `"variable"`, `"equality"`,
+  or a table of your own. Each paper kept says which terms it holds, in
+  which fields, and which words of equality stand beside them.
+* `gender_terms()` lists the terms, in three groups (subject, variable,
+  equality), compiled from published search queries and filters. `include`
+  adds terms and `remove` takes them out; `data = ` counts the papers of
+  each term.
+* `gender_infer(method = "ai", requests = )` sends several requests to the
+  model at once. Default 1.
+
 # scientometrics 0.4.2
 
 A corpus larger than the memory, second part.

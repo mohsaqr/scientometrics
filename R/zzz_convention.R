@@ -1213,7 +1213,7 @@ list2env(stats::setNames(lapply(.spanned, \(name) .with_years(get(name, envir = 
 
 # The verbs that clean, list or reshape the papers take both: they work on the papers of the years asked for.
 .cleaners <- c("author_clean", "country_extract", "data_clean", "data_deduplicate", "data_duplicates", "data_long",
-               "data_replace", "data_search", "data_bibliometrix", "data_bibnets", "gender_infer", "institution_clean",
+               "data_replace", "data_bibliometrix", "data_bibnets", "gender_infer", "institution_clean",
                "institution_list", "institution_merge", "keyword_clean", "keyword_extract", "keyword_merge",
                "reference_clean", "reference_list", "reference_resolve", "review_suggest")
 list2env(stats::setNames(lapply(.cleaners, \(name) .with_years(get(name, envir = environment(.subject)), adds_span = TRUE)),
@@ -1248,6 +1248,7 @@ list2env(stats::setNames(lapply(.analyses, \(name) .with_plot(get(name, envir = 
 .earlier_names <- c(
   read_data = "data_read", read_formats = "data_formats", clean_data = "data_clean", stack_sources = "data_merge",
   filter_years = "data_filter", replace_data = "data_replace", duplicates = "data_duplicates",
+  data_search = "data_subset",
   remove_duplicates = "data_deduplicate", as_tidy = "data_tidy", as_bibliometrix = "data_bibliometrix",
   from_bibnets = "data_bibnets", to_long = "data_long", to_wide = "data_wide", completeness = "data_completeness",
   analysis = "data_descriptives", clean_authors = "author_clean", dominance_factor = "author_dominance",
@@ -1286,12 +1287,22 @@ list2env(stats::setNames(lapply(.analyses, \(name) .with_plot(get(name, envir = 
                      .cooccurrence = "keyword_cooccurrence(), author_cooccurrence() and the like",
                      .trend_topics = "keyword_timing(), author_timing() and the like",
                      .hindex = "author_hindex() and source_hindex()")
+# The arguments of an earlier name that have a new name under the present one.
+.earlier_moved <- list(data_search = c(terms = "search", all = "include", exclude = "remove"))
 .earlier <- function(old, new) {
   force(old)
   force(new)
   said <- if (new %in% names(.earlier_shared)) .earlier_shared[[new]] else paste0(new, "()")
   function(...) {
     now <- get(new, envir = environment(.renamed), mode = "function")
+    if (old %in% names(.earlier_moved)) {
+      # An argument that has a new name too goes on under it.
+      given <- list(...)
+      moved <- .earlier_moved[[old]]
+      names(given)[names(given) %in% names(moved)] <- moved[names(given)[names(given) %in% names(moved)]]
+      .renamed(old, said)
+      return(do.call(now, given))
+    }
     translated <- new %in% names(.earlier_what) && "what" %in% ...names()
     # An earlier `what` is checked before anything else: a call that is refused is not a call to move.
     given <- if (translated) .earlier_given(list(...), .earlier_what[[new]], old)
@@ -1348,6 +1359,7 @@ list2env(Map(.earlier, names(.earlier_names), .earlier_names), envir = environme
 #' | `read_data()`, `read_formats()` | [data_read()], [data_formats()] |
 #' | `clean_data()`, `stack_sources()` | [data_clean()], [data_merge()] |
 #' | `filter_years()`, `replace_data()` | [data_filter()], [data_replace()] |
+#' | `data_search()` (to 0.4.2) | [data_subset()] |
 #' | `duplicates()`, `remove_duplicates()` | [data_duplicates()], [data_deduplicate()] |
 #' | `as_tidy()`, `as_bibliometrix()`, `from_bibnets()` | [data_tidy()], [data_bibliometrix()], [data_bibnets()] |
 #' | `to_long()`, `to_wide()` | [data_long()], [data_wide()] |
@@ -1394,8 +1406,9 @@ list2env(Map(.earlier, names(.earlier_names), .earlier_names), envir = environme
 #'   of its choices, and for `what` given beside the argument that took its
 #'   place.
 #' @name renamed
-#' @aliases read_data read_formats clean_data stack_sources filter_years replace_data duplicates remove_duplicates as_tidy as_bibliometrix from_bibnets to_long to_wide completeness analysis clean_authors dominance_factor author_status collaboration fit_lotka author_turnover author_survival author_joiners author_order infer_gender author_gender clean_keywords extract_keywords keywords_merge keyword_status thematic_map thematic_evolution conceptual_structure suggest_merges review_sheet review_report ask_ai clean_references reference_table list_references match_references cited_references reference_years_by_period cited normalized_citations disruption_index local_citations_of historiograph_of novelty_index fit_bradford extract_countries clean_institutions institutions_merge list_institutions field_status growth life_cycle coupling_map analyse_networks plot_bands plot_bar plot_map plot_network plot_alluvial plot_treemap plot_marimekko plot_waffle save_figures result_get export_table get_key set_key remove_key keys describe frequencies trends distribution concentration thresholds combinations cooccurrence trend_topics hindex
+#' @aliases read_data read_formats data_search clean_data stack_sources filter_years replace_data duplicates remove_duplicates as_tidy as_bibliometrix from_bibnets to_long to_wide completeness analysis clean_authors dominance_factor author_status collaboration fit_lotka author_turnover author_survival author_joiners author_order infer_gender author_gender clean_keywords extract_keywords keywords_merge keyword_status thematic_map thematic_evolution conceptual_structure suggest_merges review_sheet review_report ask_ai clean_references reference_table list_references match_references cited_references reference_years_by_period cited normalized_citations disruption_index local_citations_of historiograph_of novelty_index fit_bradford extract_countries clean_institutions institutions_merge list_institutions field_status growth life_cycle coupling_map analyse_networks plot_bands plot_bar plot_map plot_network plot_alluvial plot_treemap plot_marimekko plot_waffle save_figures result_get export_table get_key set_key remove_key keys describe frequencies trends distribution concentration thresholds combinations cooccurrence trend_topics hindex
 #' @rawNamespace export(read_data, read_formats, clean_data, stack_sources, filter_years, replace_data, duplicates)
+#' @rawNamespace export(data_search)
 #' @rawNamespace export(remove_duplicates, as_tidy, as_bibliometrix, from_bibnets, to_long, to_wide, completeness)
 #' @rawNamespace export(analysis, clean_authors, dominance_factor, author_status, collaboration, fit_lotka)
 #' @rawNamespace export(author_turnover, author_survival, author_joiners, author_order, infer_gender, author_gender)

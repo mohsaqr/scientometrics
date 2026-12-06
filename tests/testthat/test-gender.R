@@ -337,3 +337,23 @@ test_that("an author written in two spellings is one author across the papers, u
   expect_identical(compared$authors, c(1L, 1L))
   expect_identical(compared$papers, c(3L, 3L))
 })
+
+test_that("requests at once give the answers of requests one at a time", {
+  skip_if_not_installed("httr2")
+  skip_if_not_installed("jsonlite")
+  papers <- data.frame(AU = paste(sprintf("Given%s Family%d", letters[1:25], 1:25), collapse = ";"), PY = 2020)
+  ask <- \(requests) with_test_cache({
+    log <- new.env()
+    httr2::local_mocked_responses(name_server(\(id) list(id = id, gender = if (id %% 2) "female" else "male", confidence = 0.97), log))
+    people <- suppressMessages(gender_infer(papers, method = "ai", model = "llama3", url = "http://localhost:11434/v1",
+                                            output = "authors", cache = FALSE, requests = requests))
+    list(people = people, sent = length(log$requests))
+  })
+  one <- ask(1)
+  several <- ask(3)
+  expect_identical(one$sent, 3L)
+  expect_identical(several$sent, 3L)
+  expect_identical(several$people, one$people)
+  expect_identical(sum(!is.na(one$people$gender)), 25L)
+  expect_error(gender_infer(papers, method = "ai", model = "llama3", requests = 0), class = "scientometrics_bad_input")
+})

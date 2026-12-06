@@ -10,33 +10,33 @@ search_papers <- function() {
 }
 # The years of the papers kept, as numbers, to tell the papers apart.
 years_of <- function(papers) as.numeric(papers$year)
-found <- function(...) years_of(suppressMessages(data_search(search_papers(), ...)))
+found <- function(...) years_of(suppressMessages(data_subset(search_papers(), ...)))
 
-test_that("data_search() keeps the papers that hold any term, every term of `all`, and none of `exclude`", {
+test_that("data_subset() keeps the papers that hold any term, every term of `include`, and none of `remove`", {
   expect_identical(found("dropout"), c(2019, 2022))
   expect_identical(found(c("dropout", "retention")), c(2019, 2021, 2022))
-  expect_identical(found(all = c("dropout", "predict*")), c(2019, 2022))
-  expect_identical(found("predict*", exclude = "mooc*"), 2022)
-  expect_identical(found("dropout", all = "grades"), 2022)
+  expect_identical(found(include = c("dropout", "predict*")), c(2019, 2022))
+  expect_identical(found("predict*", remove = "mooc*"), 2022)
+  expect_identical(found("dropout", include = "grades"), 2022)
   # A phrase, with any white space between its words; capitals are overlooked.
   expect_identical(found("Learning   Analytics"), 2021)
 })
 
-test_that("data_search() matches whole words unless told otherwise, and reads `*` as any run of letters", {
+test_that("data_subset() matches whole words unless told otherwise, and reads `*` as any run of letters", {
   expect_identical(found("art"), 2023)
   expect_identical(found("art", whole = FALSE), 2023)
   expect_identical(found("dashboard"), 2020)
   expect_identical(found("dashboard*", fields = "title"), 2020)
   expect_identical(found("*board*"), 2020)
   special <- data.frame(TI = c("C++ (advanced) [notes]", "state-of-the-art", "\u00c9l\u00e8ves et d\u00e9crochage"), PY = 2020:2022)
-  expect_identical(years_of(suppressMessages(data_search(special, "c++ (advanced)"))), 2020)
-  expect_identical(years_of(suppressMessages(data_search(special, "art"))), 2021)
-  expect_identical(years_of(suppressMessages(data_search(special, "\u00e9l\u00e8ves"))), 2022)
+  expect_identical(years_of(suppressMessages(data_subset(special, "c++ (advanced)"))), 2020)
+  expect_identical(years_of(suppressMessages(data_subset(special, "art"))), 2021)
+  expect_identical(years_of(suppressMessages(data_subset(special, "\u00e9l\u00e8ves"))), 2022)
   # A letter with an accent is a letter: "l" alone is not a whole word of "\u00c9l\u00e8ves".
-  expect_error(suppressMessages(data_search(special, "l")), class = "scientometrics_bad_input")
+  expect_error(suppressMessages(data_subset(special, "l")), class = "scientometrics_bad_input")
 })
 
-test_that("the terms of data_search() are read by the shortcuts of a Scopus search", {
+test_that("the terms of data_subset() are read by the shortcuts of a Scopus search", {
   # Singular and plural, either way.
   expect_identical(found("dashboards", fields = "abstract"), 2020)
   expect_identical(found("mooc", fields = "title"), 2019)
@@ -47,17 +47,17 @@ test_that("the terms of data_search() are read by the shortcuts of a Scopus sear
   expect_identical(found("\"learning analytics\""), 2021)
   # Punctuation between the words of a phrase is overlooked.
   hyphen <- data.frame(TI = c("Self-regulated learning", "Regulated self"), PY = 2020:2021)
-  expect_identical(years_of(suppressMessages(data_search(hyphen, "self regulated"))), 2020)
+  expect_identical(years_of(suppressMessages(data_subset(hyphen, "self regulated"))), 2020)
   # Proximity inside a term, and with the other terms.
   expect_identical(found("models W/2 grades", fields = "title"), 2022)
   expect_identical(found(c("models PRE/2 grades", "dashboard"), fields = "title"), c(2020, 2022))
   # The plain arguments and the query give the same papers.
-  expect_identical(found(c("dropout", "retention"), all = "predict*", exclude = "mooc"),
-                   years_of(suppressMessages(data_search(search_papers(),
+  expect_identical(found(c("dropout", "retention"), include = "predict*", remove = "mooc"),
+                   years_of(suppressMessages(data_subset(search_papers(),
                                                 query = "(dropout OR retention) AND predict* AND NOT mooc"))))
 })
 
-test_that("data_search() searches the fields asked for and gives the same papers as a search term by term", {
+test_that("data_subset() searches the fields asked for and gives the same papers as a search term by term", {
   expect_identical(found("dropout", fields = "keywords_plus"), 2022)
   expect_identical(found("dropout", fields = c("title", "abstract")), 2019)
   # The source and the authors are searched when asked for, not by default.
@@ -65,33 +65,33 @@ test_that("data_search() searches the fields asked for and gives the same papers
                                                "Internet and Higher Education", "Computers in Human Behavior",
                                                "Written Communication"),
                        AU = c("KIM J", "LEE A", "KIM J; CHO M", "PARK S", "LEE A"))
-  expect_error(suppressMessages(data_search(with_source, "computers")), class = "scientometrics_bad_input")
-  expect_identical(years_of(suppressMessages(data_search(with_source, "computers", fields = "source"))), c(2019, 2022))
-  expect_identical(years_of(suppressMessages(data_search(with_source, "analytics", fields = c("title", "source")))),
+  expect_error(suppressMessages(data_subset(with_source, "computers")), class = "scientometrics_bad_input")
+  expect_identical(years_of(suppressMessages(data_subset(with_source, "computers", fields = "source"))), c(2019, 2022))
+  expect_identical(years_of(suppressMessages(data_subset(with_source, "analytics", fields = c("title", "source")))),
                    c(2020, 2021))
-  expect_identical(years_of(suppressMessages(data_search(with_source, "kim", fields = "authors"))), c(2019, 2021))
+  expect_identical(years_of(suppressMessages(data_subset(with_source, "kim", fields = "authors"))), c(2019, 2021))
   placed <- cbind(search_papers(), C1 = c("Univ Oslo, Norway", "Univ Turku, Finland", "Univ Oslo, Norway; KTH, Sweden",
                                           NA, "Univ Seoul, Korea"),
                   AU_CO = c("NORWAY", "FINLAND", "NORWAY; SWEDEN", NA, "KOREA"))
-  expect_identical(years_of(suppressMessages(data_search(placed, "univ oslo", fields = "affiliation"))), c(2019, 2021))
-  expect_identical(years_of(suppressMessages(data_search(placed, "sweden", fields = "country"))), 2021)
+  expect_identical(years_of(suppressMessages(data_subset(placed, "univ oslo", fields = "affiliation"))), c(2019, 2021))
+  expect_identical(years_of(suppressMessages(data_subset(placed, "sweden", fields = "country"))), 2021)
   # Accents are overlooked, in the data and in the term.
   named <- data.frame(AU = c("Ga\u0161evi\u0107 D", "LOPEZ-PERNAS S", "M\u00fcller K"), TI = c("a", "b", "c"), PY = 2020:2022)
-  expect_identical(years_of(suppressMessages(data_search(named, "gasevic", fields = "authors"))), 2020)
-  expect_identical(years_of(suppressMessages(data_search(named, "l\u00f3pez-pernas", fields = "authors"))), 2021)
-  expect_identical(years_of(suppressMessages(data_search(named, "muller", fields = "authors"))), 2022)
-  expect_identical(years_of(suppressMessages(data_search(named, query = "AUTH(ga\u0161evi\u0107 OR m\u00fcller)"))), c(2020, 2022))
+  expect_identical(years_of(suppressMessages(data_subset(named, "gasevic", fields = "authors"))), 2020)
+  expect_identical(years_of(suppressMessages(data_subset(named, "l\u00f3pez-pernas", fields = "authors"))), 2021)
+  expect_identical(years_of(suppressMessages(data_subset(named, "muller", fields = "authors"))), 2022)
+  expect_identical(years_of(suppressMessages(data_subset(named, query = "AUTH(ga\u0161evi\u0107 OR m\u00fcller)"))), c(2020, 2022))
   terms <- c("dropout", "retention", "dashboard")
   one_by_one <- sort(unique(unlist(lapply(terms, found))))
   expect_identical(found(terms), one_by_one)
   # The order of the terms does not change the papers kept.
   expect_identical(found(rev(terms)), found(terms))
-  expect_identical(found(all = c("predict*", "dropout")), found(all = c("dropout", "predict*")))
-  expect_message(data_search(search_papers(), terms), "4 of 5 papers kept")
+  expect_identical(found(include = c("predict*", "dropout")), found(include = c("dropout", "predict*")))
+  expect_message(data_subset(search_papers(), terms), "4 of 5 papers kept")
 })
 
-test_that("data_search() refuses bad input by class", {
-  refused <- function(...) expect_error(suppressMessages(data_search(...)), class = "scientometrics_bad_input")
+test_that("data_subset() refuses bad input by class", {
+  refused <- function(...) expect_error(suppressMessages(data_subset(...)), class = "scientometrics_bad_input")
   refused(search_papers())
   refused(search_papers(), "")
   refused(search_papers(), NA_character_)
@@ -104,7 +104,7 @@ test_that("data_search() refuses bad input by class", {
   refused(1, "dropout")
 })
 
-queried <- function(query, ...) years_of(suppressMessages(data_search(search_papers(), query = query, ...)))
+queried <- function(query, ...) years_of(suppressMessages(data_subset(search_papers(), query = query, ...)))
 
 test_that("a query written as in Scopus is read with its operators, in the order of Scopus", {
   expect_identical(queried("dropout"), c(2019, 2022))
@@ -120,7 +120,7 @@ test_that("a query written as in Scopus is read with its operators, in the order
   # AND NOT is read last, and takes everything to its right that AND joins.
   expect_identical(queried("predict* AND NOT mooc AND dropout"), 2022)
   # The same papers as the plain arguments give.
-  plain <- years_of(suppressMessages(data_search(search_papers(), c("dropout", "retention"), exclude = "mooc*")))
+  plain <- years_of(suppressMessages(data_subset(search_papers(), c("dropout", "retention"), remove = "mooc*")))
   expect_identical(queried("(dropout OR retention) AND NOT mooc*"), plain)
 })
 
@@ -160,11 +160,11 @@ test_that("a query that cannot be read is refused by class", {
   refused("(dropout AND mooc) W/2 predict*")
   refused("nowhere")
   refused("")
-  expect_error(data_search(search_papers(), "dropout", query = "dropout"), class = "scientometrics_bad_input")
+  expect_error(data_subset(search_papers(), "dropout", query = "dropout"), class = "scientometrics_bad_input")
 })
 
 titles <- function(...) data.frame(TI = c(...), PY = 2000L + seq_along(c(...)), stringsAsFactors = FALSE)
-rows_of <- function(papers, ...) years_of(suppressMessages(data_search(papers, ...))) - 2000
+rows_of <- function(papers, ...) years_of(suppressMessages(data_subset(papers, ...))) - 2000
 
 test_that("a word finds its singular and its plural, and no other spelling", {
   expect_identical(rows_of(titles("analysis", "analyses", "analysises", "analyse"), "analysis"), c(1, 2))
@@ -201,14 +201,14 @@ test_that("accents, apostrophes and encodings do not decide what is found", {
   expect_identical(rows_of(titles("alpha", latin), "cafe"), 2)
   broken <- rawToChar(as.raw(255L))
   Encoding(broken) <- "UTF-8"
-  expect_error(suppressMessages(data_search(titles("alpha"), broken)), class = "scientometrics_bad_input")
-  expect_error(suppressMessages(data_search(titles("alpha"), query = broken)), class = "scientometrics_bad_input")
+  expect_error(suppressMessages(data_subset(titles("alpha"), broken)), class = "scientometrics_bad_input")
+  expect_error(suppressMessages(data_subset(titles("alpha"), query = broken)), class = "scientometrics_bad_input")
   expect_identical(rows_of(titles(broken, "alpha"), "alpha"), 2)
 })
 
 test_that("wildcards, braces and proximity are read strictly", {
   expect_identical(rows_of(titles("woman", "women", "wom3n"), "wom?n"), c(1, 2))
-  refused <- function(...) expect_error(suppressMessages(data_search(...)), class = "scientometrics_bad_input")
+  refused <- function(...) expect_error(suppressMessages(data_subset(...)), class = "scientometrics_bad_input")
   refused(titles("alpha"), "*")
   refused(titles("alpha"), "?")
   refused(titles("alpha"), "...")
@@ -239,12 +239,12 @@ test_that("a large or deep search runs or is refused by class, never with an err
   long <- paste(c("alpha", sprintf("verylongsyntheticsearchtoken%05d*", 1:999)), collapse = " OR ")
   expect_identical(rows_of(titles("alpha", "beta"), query = long), 1)
   deep <- paste0(strrep("(", 800), "alpha", strrep(")", 800))
-  expect_error(suppressMessages(data_search(titles("alpha"), query = deep)), class = "scientometrics_bad_input")
+  expect_error(suppressMessages(data_subset(titles("alpha"), query = deep)), class = "scientometrics_bad_input")
   expect_identical(rows_of(titles("alpha"), query = paste0(strrep("(", 40), "alpha", strrep(")", 40))), 1)
 })
 
 test_that("field codes, fields and years are checked", {
-  refused <- function(...) expect_error(suppressMessages(data_search(...)), class = "scientometrics_bad_input")
+  refused <- function(...) expect_error(suppressMessages(data_subset(...)), class = "scientometrics_bad_input")
   refused(titles("foo alpha"), query = "FOO(alpha)")
   expect_identical(rows_of(titles("foo alpha"), query = "foo (alpha)"), 1)
   expect_identical(rows_of(titles("alpha", "alpha beta"), query = "alpha NOT beta"), 1)
@@ -258,9 +258,9 @@ test_that("field codes, fields and years are checked", {
   # A year is a whole year: another column is not read for it, and a year that is none matches nothing.
   refused(data.frame(TI = "alpha", year_raw = "2020"), query = "PUBYEAR IS 2020")
   mixed <- data.frame(TI = "alpha", PY = c("2018", "2018.5", "bad"), stringsAsFactors = FALSE)
-  expect_identical(nrow(suppressMessages(data_search(mixed, query = "PUBYEAR > 2015 AND PUBYEAR < 2020"))), 1L)
-  expect_no_warning(suppressMessages(data_search(mixed, query = "PUBYEAR > 2015 AND PUBYEAR < 2020")))
+  expect_identical(nrow(suppressMessages(data_subset(mixed, query = "PUBYEAR > 2015 AND PUBYEAR < 2020"))), 1L)
+  expect_no_warning(suppressMessages(data_subset(mixed, query = "PUBYEAR > 2015 AND PUBYEAR < 2020")))
   refused(titles("alpha"), query = "PUBYEAR < 2018.5")
   refused(titles("alpha"), query = "PUBYEAR < Inf")
-  expect_message(data_search(titles("alpha", "alpha beta"), "alpha", exclude = "beta"), "1 left out by `exclude`")
+  expect_message(data_subset(titles("alpha", "alpha beta"), "alpha", remove = "beta"), "1 left out by `remove`")
 })

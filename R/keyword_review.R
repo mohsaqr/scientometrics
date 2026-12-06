@@ -1119,6 +1119,18 @@ print.saqr_review <- function(x, ...) {
 # errors (HTTP status, connection) propagate to review_ai(), which stops the run
 # and keeps what was answered.
 .ai_ask <- function(system_prompt, user_prompt, model, url, key, api, n_pairs, extras = list()) {
+  asked <- .ai_request(system_prompt, user_prompt, model, url, key, api, n_pairs, extras)
+  send <- \(b) httr2::resp_body_json(httr2::req_perform(httr2::req_body_json(asked$req, b)))
+  reply <- tryCatch(send(asked$body), httr2_http_400 = \(e) {
+    if (!grepl("temperature", conditionMessage(e), ignore.case = TRUE)) stop(e)
+    asked$body$temperature <- NULL
+    send(asked$body)
+  })
+  .ai_text(reply, api)
+}
+
+# The request of one question and its body, not yet sent.
+.ai_request <- function(system_prompt, user_prompt, model, url, key, api, n_pairs, extras = list()) {
   # A redirect is not followed: the key and the prompt go to the address they
   # were meant for, and an answer that points elsewhere is an error.
   req <- httr2::request(url) |>
@@ -1139,13 +1151,11 @@ print.saqr_review <- function(x, ...) {
                  temperature = 0)
   }
   # The further settings of the provider go with the request, in place of the defaults of the same name.
-  body <- utils::modifyList(body, extras)
-  send <- \(b) httr2::resp_body_json(httr2::req_perform(httr2::req_body_json(req, b)))
-  reply <- tryCatch(send(body), httr2_http_400 = \(e) {
-    if (!grepl("temperature", conditionMessage(e), ignore.case = TRUE)) stop(e)
-    body$temperature <- NULL
-    send(body)
-  })
+  list(req = req, body = utils::modifyList(body, extras))
+}
+
+# The text of a model's reply.
+.ai_text <- function(reply, api) {
   text <- if (identical(api, "anthropic")) {
     blocks <- Filter(\(b) identical(b$type, "text"), reply$content)
     paste(vapply(blocks, \(b) b$text %||% "", character(1)), collapse = "\n")
@@ -1153,6 +1163,24 @@ print.saqr_review <- function(x, ...) {
     reply$choices[[1L]]$message$content
   }
   text %||% ""
+}
+
+# Several questions, `at_once` of them on the way at a time: the text of each answer, or the error of the
+# request that failed, in the order of the questions. A server that refuses `temperature` is asked again
+# without it, one question at a time.
+.ai_ask_many <- function(system_prompt, user_prompts, model, url, key, api, n_pairs, extras = list(), at_once = 1) {
+  asked <- lapply(seq_along(user_prompts), \(i) {
+    .ai_request(system_prompt, user_prompts[[i]], model, url, key, api, n_pairs[[i]], extras)
+  })
+  replies <- httr2::req_perform_parallel(lapply(asked, \(one) httr2::req_body_json(one$req, one$body)),
+                                         on_error = "continue", progress = FALSE, max_active = at_once)
+  lapply(seq_along(replies), \(i) {
+    reply <- replies[[i]]
+    if (inherits(reply, "httr2_response")) return(.ai_text(httr2::resp_body_json(reply), api))
+    refused <- inherits(reply, "httr2_http_400") && grepl("temperature", conditionMessage(reply), ignore.case = TRUE)
+    if (!refused) return(reply)
+    tryCatch(.ai_ask(system_prompt, user_prompts[[i]], model, url, key, api, n_pairs[[i]], extras), httr2_error = \(e) e)
+  })
 }
 
 # The server's own error message, so a wrong model or key says so.
