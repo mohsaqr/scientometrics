@@ -18,6 +18,9 @@ printed is cut.
 # S3 method for class 'scientometrics_table_list'
 print(x, n = NULL, ...)
 
+# S3 method for class 'scientometrics_table_list'
+as.data.frame(x, row.names = NULL, optional = FALSE, ..., table = NULL)
+
 # S3 method for class 'scientometrics_table'
 print(x, n = NULL, ...)
 ```
@@ -40,10 +43,24 @@ print(x, n = NULL, ...)
   Passed on to [`print()`](https://rdrr.io/r/base/print.html) of a data
   frame.
 
+- row.names, optional:
+
+  Unused; as in
+  [`base::as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html).
+
+- table:
+
+  For [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html),
+  the name of the table wanted. Default `NULL`: the first, the main
+  table of the result.
+
 ## Value
 
-`x`, invisibly. Raises `scientometrics_bad_input` when `n` is not a
-whole number of 1 or more, `Inf` or `"all"`.
+[`print()`](https://rdrr.io/r/base/print.html): `x`, invisibly.
+[`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html): one
+table, a data frame. Raises `scientometrics_bad_input` when `n` is not a
+whole number of 1 or more, `Inf` or `"all"`, or `table` names no table
+of the list.
 
 ## Examples
 
@@ -100,4 +117,20 @@ get_results(tables, "summary")
 #>      p90 2.0000000
 #>      p99 2.0000000
 #>      max 2.0000000
+# As a data frame: the first table, or one named.
+as.data.frame(tables)
+#>   value count  percent cumulative_percent
+#> 1     1     1 33.33333           33.33333
+#> 2     2     2 66.66667          100.00000
+as.data.frame(tables, table = "summary")
+#>   measure     value
+#> 1       n 3.0000000
+#> 2    mean 1.6666667
+#> 3      sd 0.5773503
+#> 4  median 2.0000000
+#> 5     q25 1.5000000
+#> 6     q75 2.0000000
+#> 7     p90 2.0000000
+#> 8     p99 2.0000000
+#> 9     max 2.0000000
 ```

@@ -531,7 +531,12 @@ hold each term.
 
 ### Search, include and remove
 
-A paper is kept when it holds any of the terms of `search`.
+A paper is kept when it holds any of the terms of `search`. The chapter
+[Subsetting a
+corpus](https://pak.dynasite.org/scientometrics/articles/subsetting.md)
+takes
+[`data_subset()`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)
+further: the years, the terms of gender, and the analysis of a subset.
 
 \
 `unplugged`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, search ``=`` ``"unplugged"``)`\
@@ -672,8 +677,8 @@ decisions sheet, with the evidence for each.
 `named`` ``<-`` `[`author_clean`](https://pak.dynasite.org/scientometrics/reference/author_clean.md)`(``ct``, decisions ``=`` ``author_sheet``)`\
 `#> author_clean: ids: 0 author IDs written in more than one way; 0 entries rewritten in 0 papers`\
 `#> author_clean: 1,756 written forms are 1,756 names; 0 papers changed; forms treated as one when they differ only by capitals, spacing, accents`\
-`#> clean_authors: 4 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZ2EdfA/file1492c4cada7e8.csv (2 edit, 2 fingerprint, 1 hyphens, 1 initials, 1 spelling, 2 word_order)`\
-`` #> clean_authors: answer yes or no in `merge`, then data_replace(data, "authors", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZ2EdfA/file1492c4cada7e8.csv") ``\
+`#> clean_authors: 4 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpJnlCte/file118cc799e9492.csv (2 edit, 2 fingerprint, 1 hyphens, 1 initials, 1 spelling, 2 word_order)`\
+`` #> clean_authors: answer yes or no in `merge`, then data_replace(data, "authors", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpJnlCte/file118cc799e9492.csv") ``\
 `author_pairs`` ``<-`` `[`read.csv`](https://rdrr.io/r/utils/read.table.html)`(``author_sheet``)`\
 `author_pairs`\
 `#>               from               to                                             kind similarity`\
@@ -724,8 +729,8 @@ nothing, such as the search term of the study.
 `keyword_sheet`` ``<-`` `[`tempfile`](https://rdrr.io/r/base/tempfile.html)`(``fileext ``=`` ``".csv"``)`\
 `keyworded`` ``<-`` `[`keyword_clean`](https://pak.dynasite.org/scientometrics/reference/keyword_clean.md)`(``ct``, decisions ``=`` ``keyword_sheet``)`\
 `#> keywords: 2,286 keywords from 2,286 written forms, 760 papers changed`\
-`#> clean_keywords: 9 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZ2EdfA/file1492c7f78256b.csv (9 spelling)`\
-`` #> clean_keywords: answer yes or no in `merge`, then data_replace(data, "keywords", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZ2EdfA/file1492c7f78256b.csv") ``\
+`#> clean_keywords: 9 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpJnlCte/file118cc17794c23.csv (9 spelling)`\
+`` #> clean_keywords: answer yes or no in `merge`, then data_replace(data, "keywords", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpJnlCte/file118cc17794c23.csv") ``\
 `keyword_pairs`` ``<-`` `[`read.csv`](https://rdrr.io/r/utils/read.table.html)`(``keyword_sheet``)`\
 `keyword_pairs`\
 `#>                              from                               to     kind similarity papers`\
@@ -792,8 +797,8 @@ at least 0.7 alike (`"page"`).
 `reference_sheet`` ``<-`` `[`tempfile`](https://rdrr.io/r/base/tempfile.html)`(``fileext ``=`` ``".csv"``)`\
 `referenced`` ``<-`` `[`reference_clean`](https://pak.dynasite.org/scientometrics/reference/reference_clean.md)`(``ct``, decisions ``=`` ``reference_sheet``, min_papers ``=`` ``5``)`\
 `#> references: 10,090 spellings are 10,090 works (0 merged: pairs joined: 0 by capitals and spacing)`\
-`#> clean_references: 4 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZ2EdfA/file1492c7726d3f4.csv (4 edit, 1 page, 1 title)`\
-`` #> clean_references: answer yes or no in `merge`, then data_replace(data, "references", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZ2EdfA/file1492c7726d3f4.csv") ``\
+`#> clean_references: 4 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpJnlCte/file118ccc3a3d4f.csv (4 edit, 1 page, 1 title)`\
+`` #> clean_references: answer yes or no in `merge`, then data_replace(data, "references", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpJnlCte/file118ccc3a3d4f.csv") ``\
 `reference_pairs`` ``<-`` `[`read.csv`](https://rdrr.io/r/utils/read.table.html)`(``reference_sheet``)`\
 `reference_pairs`\
 `#>                                                                                                 from`\
@@ -872,8 +877,8 @@ off, for the reason given above.
 `#>           step   run papers_before papers_after changed                              unit seconds`\
 `#> 1   duplicates  TRUE           760          760       0                   records removed   0.038`\
 `#> 2    countries FALSE           760          760      NA            papers given a country      NA`\
-`#> 3      authors  TRUE           760          760       0      papers with a name rewritten   0.063`\
-`#> 4     keywords  TRUE           760          760     760   papers with a keyword rewritten   0.051`\
+`#> 3      authors  TRUE           760          760       0      papers with a name rewritten   0.064`\
+`#> 4     keywords  TRUE           760          760     760   papers with a keyword rewritten   0.054`\
 `#> 5 institutions FALSE           760          760      NA       papers given an institution      NA`\
 `#> 6   references FALSE           760          760      NA papers with a reference rewritten      NA`\
 `#>                                                                                                                                                                                                                                            said`\

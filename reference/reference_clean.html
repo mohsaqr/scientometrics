@@ -23,7 +23,7 @@ to a sheet for a person to answer; data_replace() applies the answers."></head><
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -35,12 +35,14 @@ to a sheet for a person to answer; data_replace() applies the answers."></head><
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/reading-data.html">Reading and preparing bibliographic data</a></li>
+    <li><a class="dropdown-item" href="../articles/subsetting.html">Subsetting a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/overview.html">An overview of a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/describing-literature.html">Describing a field</a></li>
     <li><a class="dropdown-item" href="../articles/field-development.html">The development of a field over time</a></li>
     <li><a class="dropdown-item" href="../articles/sources.html">The sources of a field</a></li>
     <li><a class="dropdown-item" href="../articles/authors.html">The authors of a field</a></li>
-    <li><a class="dropdown-item" href="../articles/teams-and-gender.html">How a field authors its papers</a></li>
+    <li><a class="dropdown-item" href="../articles/teams-and-gender.html">Teams</a></li>
+    <li><a class="dropdown-item" href="../articles/gender.html">Gender</a></li>
     <li><a class="dropdown-item" href="../articles/keywords.html">The keywords of a field</a></li>
     <li><a class="dropdown-item" href="../articles/conceptual-structure.html">The conceptual structure of a field</a></li>
     <li><a class="dropdown-item" href="../articles/countries.html">The countries of a field</a></li>
@@ -266,8 +268,8 @@ Informetrics, 10</em>(2), 503-515. <a href="https://doi.org/10.1016/j.joi.2016.0
 <span class="r-in"><span><span class="va">sheet</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".csv"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">cleaned</span> <span class="op">&lt;-</span> <span class="fu">reference_clean</span><span class="op">(</span><span class="va">papers</span>, decisions <span class="op">=</span> <span class="va">sheet</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> references: 4 spellings are 3 works (1 merged: pairs joined: 1 by capitals and spacing)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> clean_references: 1 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//Rtmp2eLINZ/file1341be2b9f57.csv (1 edit, 1 title)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> clean_references: answer yes or no in `merge`, then data_replace(data, "references", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//Rtmp2eLINZ/file1341be2b9f57.csv")</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> clean_references: 1 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpMONs3A/file106542c3b066a.csv (1 edit, 1 title)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> clean_references: answer yes or no in `merge`, then data_replace(data, "references", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpMONs3A/file106542c3b066a.csv")</span>
 <span class="r-in"><span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">sheet</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                               from</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 SAQR M., LOPEZ-PERNAS S., THE LONGITUDINAL TRAJECTORIES OF ONLINE ENGAGEMENT, COMPUTERS &amp; EDUCATION, 175, (2021)</span>

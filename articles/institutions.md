@@ -189,7 +189,7 @@ read from 2009 for that reason.
 | 2009 | North Carolina State University |      0 |       0 |      |                     |
 | 2010 | North Carolina State University |      0 |       0 |      |                     |
 
-*20 of 180 rows shown; knitr::knit_print(x, n = "all") shows every row,
+*20 of 180 rows shown; print(x, n = "all") shows every row,
 get_results(x, "trends") is the table.*
 
 **tests**
@@ -459,7 +459,7 @@ are shown by their median year, up to `n_per_year` for each year.
 | DePaul University | 10 | 2010 | 2012 | 2014 | 1 | beyond_n |
 | Holon Institute of Technology | 2 | 2011 | 2012 | 2014 | 2 | beyond_n |
 
-*20 of 516 rows shown; knitr::knit_print(x, n = "all") shows every row,
+*20 of 516 rows shown; print(x, n = "all") shows every row,
 get_results(x, "terms") is the table.*
 
 The message counts the institutions left out, each under one rule

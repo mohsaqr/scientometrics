@@ -15,7 +15,7 @@ stay in it, and whether later cohorts stay as long as earlier ones."></head><bod
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -27,12 +27,14 @@ stay in it, and whether later cohorts stay as long as earlier ones."></head><bod
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/reading-data.html">Reading and preparing bibliographic data</a></li>
+    <li><a class="dropdown-item" href="../articles/subsetting.html">Subsetting a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/overview.html">An overview of a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/describing-literature.html">Describing a field</a></li>
     <li><a class="dropdown-item" href="../articles/field-development.html">The development of a field over time</a></li>
     <li><a class="dropdown-item" href="../articles/sources.html">The sources of a field</a></li>
     <li><a class="dropdown-item" href="../articles/authors.html">The authors of a field</a></li>
-    <li><a class="dropdown-item" href="../articles/teams-and-gender.html">How a field authors its papers</a></li>
+    <li><a class="dropdown-item" href="../articles/teams-and-gender.html">Teams</a></li>
+    <li><a class="dropdown-item" href="../articles/gender.html">Gender</a></li>
     <li><a class="dropdown-item" href="../articles/keywords.html">The keywords of a field</a></li>
     <li><a class="dropdown-item" href="../articles/conceptual-structure.html">The conceptual structure of a field</a></li>
     <li><a class="dropdown-item" href="../articles/countries.html">The countries of a field</a></li>
@@ -253,15 +255,7 @@ full.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    2015     6       1     0      0.5 0.125     1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    2015     7       1     0      0.5 0.125     1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    2016     1       1     1      0.0    NA    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    2016     2       0     0      0.0    NA    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    2016     3       0     0      0.0    NA    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    2016     4       0     0      0.0    NA    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    2016     5       0     0      0.0    NA    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    2016     6       0     0      0.0    NA    NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    2018     1       1     1      0.0    NA    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    2018     2       0     0      0.0    NA    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    2018     3       0     0      0.0    NA    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    2018     4       0     0      0.0    NA    NA</span>
 <span class="r-in"><span><span class="fu"><a href="get_results.html">get_results</a></span><span class="op">(</span><span class="va">stay</span>, <span class="st">"survival"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  cohort years at_risk exits survival     lower upper</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    2015     1       2     0      1.0 1.0000000     1</span>
@@ -272,15 +266,7 @@ full.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    2015     6       1     0      0.5 0.1250488     1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    2015     7       1     0      0.5 0.1250488     1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    2016     1       1     1      0.0        NA    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    2016     2       0     0      0.0        NA    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    2016     3       0     0      0.0        NA    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    2016     4       0     0      0.0        NA    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    2016     5       0     0      0.0        NA    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    2016     6       0     0      0.0        NA    NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    2018     1       1     1      0.0        NA    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    2018     2       0     0      0.0        NA    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    2018     3       0     0      0.0        NA    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    2018     4       0     0      0.0        NA    NA</span>
 <span class="r-in"><span><span class="fu">authorship_survival</span><span class="op">(</span><span class="va">papers</span>, buffer <span class="op">=</span> <span class="fl">1</span>, transients <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> author_survival: a last paper in 2024 or later is not an exit (buffer = 1); 1 of 2 authors are still active</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Cohorts of authors, 2015 to 2018: 2 authors followed</span>

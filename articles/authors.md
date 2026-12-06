@@ -184,7 +184,7 @@ most papers are followed from 2009 to 2026.
 | 2009 | Diana M. Franklin   |      0 |       0 |      |                     |
 | 2010 | Diana M. Franklin   |      0 |       0 |      |                     |
 
-*20 of 180 rows shown; knitr::knit_print(x, n = "all") shows every row,
+*20 of 180 rows shown; print(x, n = "all") shows every row,
 get_results(x, "trends") is the table.*
 
 **tests**
@@ -258,7 +258,7 @@ do not win by age alone.
 | Diana M. Franklin   |    2 | 2022 |      1 |        19 |               3.80 |
 | Diana M. Franklin   |    2 | 2023 |      3 |        20 |                  5 |
 
-*20 of 76 rows shown; knitr::knit_print(x, n = "all") shows every row,
+*20 of 76 rows shown; print(x, n = "all") shows every row,
 get_results(x, "production") is the table.*
 
 **papers**
@@ -286,7 +286,7 @@ get_results(x, "production") is the table.*
 | Alexander Repenning | 2010 | Alexander Repenning, 2010, ACM Technical Symposium on Computer Science Educat... | Scalable game design and the development of a checklist for getting computati... | ACM Technical Symposium on Computer Science Education (SIGCSE) | 10.1145/1734263.1734357 | 388 | 22.82 |
 | Alexander Repenning | 2010 | Ashok Ram Basawapatna, 2010, ACM Conference on Innovation and Technology in C... | Using scalable game design to teach computer science from middle school to gr... | ACM Conference on Innovation and Technology in Computer Science Education (IT... | 10.1145/1822090.1822154 | 138 | 8.12 |
 
-*20 of 145 rows shown; knitr::knit_print(x, n = "all") shows every row,
+*20 of 145 rows shown; print(x, n = "all") shows every row,
 get_results(x, "papers") is the table.*
 
 The figure shows when each author was active. Alexander Repenning
@@ -686,8 +686,8 @@ are kept, with two papers at least.
 | Mark P. Haugan | 1 | 2009 | 2009 | 2009 | 15 | beyond_n_per_year |
 | Sridhara Potluri | 1 | 2009 | 2009 | 2009 | 16 | beyond_n_per_year |
 
-*20 of 1,756 rows shown; knitr::knit_print(x, n = "all") shows every
-row, get_results(x, "terms") is the table.*
+*20 of 1,756 rows shown; print(x, n = "all") shows every row,
+get_results(x, "terms") is the table.*
 
 The median years run from 2010, for Amber Settle, to 2024, for Merijke
 Coenraad and Kyle M. Dunbar. Kyu Han Koh, Alexander Repenning and Ashok

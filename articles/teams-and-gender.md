@@ -1,11 +1,14 @@
-# How a field authors its papers
+# Teams
 
 Authorship is the way a field writes its papers: how large its community
 of authors is, how many authors share a paper, who enters, who stays and
-who leaves, how unequally the papers are spread over the authors, and
-how the names are ordered on the byline. It is a question about the
-papers and the community, not about any one author; the authors one by
-one are the subject of the chapter on authors.
+who leaves, how unequally the papers are spread over the authors, how
+the names are ordered on the byline, and whether the papers of teams are
+cited more than those written alone. It is a question about the papers
+and the community, not about any one author; the authors one by one are
+the subject of the chapter on authors. The gender of the authors, read
+from their first names, has a chapter of its own,
+[Gender](https://pak.dynasite.org/scientometrics/articles/gender.md).
 
 Each analysis rests on a measure from the literature. The share of
 papers with more than one author is the degree of collaboration
@@ -71,7 +74,7 @@ Each analysis has arguments of its own, given after `analysis =`.
 |  | `detailed` | Add the detailed indicators (freshness, byline, network, gender) | `FALSE` |
 | `"collaboration"` | `year` | The column of the year; `NULL` gives the whole corpus alone | `"PY"` |
 | `"turnover"` | `window` | The years before and after that count as earlier and later | every year |
-|  | `gender` | `"female"`, `"male"` or `"compared"`, with a `gender` column | none |
+|  | `gender` | `"female"`, `"male"` or `"compared"`, on data with the `gender` column of [`gender_infer()`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md) (see [Gender](https://pak.dynasite.org/scientometrics/articles/gender.md)) | none |
 | `"lotka"` | `conf_level` | The level of the interval of the fitted exponent | 0.95 |
 |  | `boot` | The sets of authors drawn from the law for the p-values of the tests of fit | 1000 |
 |  | `seed` | The seed of those draws | 1 |
@@ -482,14 +485,14 @@ published before the data starts.
 |   2009 |    12 |       1 |     0 |   0.0385 | 0.00563 | 0.263 |
 |   2009 |    13 |       1 |     0 |   0.0385 | 0.00563 | 0.263 |
 |   2009 |    14 |       1 |     1 |        0 |         |       |
-|   2009 |    15 |       0 |     0 |        0 |         |       |
 |   2010 |     1 |      48 |    32 |    0.333 |   0.223 | 0.497 |
 |   2010 |     2 |      16 |     1 |    0.313 |   0.205 | 0.475 |
 |   2010 |     3 |      15 |     0 |    0.313 |   0.205 | 0.475 |
 |   2010 |     4 |      15 |     1 |    0.292 |   0.188 | 0.453 |
 |   2010 |     5 |      14 |     1 |    0.271 |    0.17 | 0.431 |
+|   2010 |     6 |      13 |     4 |    0.188 |   0.104 | 0.338 |
 
-*20 of 120 rows shown; knitr::knit_print(x, n = "all") shows every row,
+*20 of 119 rows shown; print(x, n = "all") shows every row,
 get_results(x, "survival") is the table.*
 
 In every cohort from 2009 to 2023 the median author publishes for one
@@ -638,23 +641,13 @@ The figures of all the analyses together:
 
 ![](teams-and-gender_files/figure-html/authorship-plot-1.png)![](teams-and-gender_files/figure-html/authorship-plot-2.png)![](teams-and-gender_files/figure-html/authorship-plot-3.png)![](teams-and-gender_files/figure-html/authorship-plot-4.png)![](teams-and-gender_files/figure-html/authorship-plot-5.png)![](teams-and-gender_files/figure-html/authorship-plot-6.png)![](teams-and-gender_files/figure-html/authorship-plot-7.png)
 
-## Part two: team impact and gender, each by its own function
+## Part two: team impact, by its own function
 
-The analyses that follow are not analyses of
+The analysis that follows is not an analysis of
 [`authorship()`](https://pak.dynasite.org/scientometrics/reference/authorship.md):
-each is run by a function of its own.
 [`team_impact()`](https://pak.dynasite.org/scientometrics/reference/team_impact.md)
-sets the citations of team papers against those of solo papers,
-[`gender_infer()`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md)
-adds the gender of each author to the data,
-[`gender_authorship()`](https://pak.dynasite.org/scientometrics/reference/gender_authorship.md)
-counts the women among the authorships, and
-[`gender_homophily()`](https://pak.dynasite.org/scientometrics/reference/gender_homophily.md)
-tests whether men and women write with their own gender more often than
-chance. The gender that
-[`gender_infer()`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md)
-adds is then read by the analyses of authorship themselves, through
-their `gender` argument.
+is a function of its own, which sets the citations of team papers
+against those of solo papers.
 
 ## Team size and citation impact
 
@@ -719,305 +712,6 @@ more than solo papers, by a factor the data cannot pin down.
 
 ![](teams-and-gender_files/figure-html/team-impact-plot-1.png)
 
-## Gender inferred from first names
-
-Each author is assigned a gender, female or male, from the first given
-name, or left unassigned. The method assigns the gender with which a
-name was most often registered in the records of the United States
-Social Security Administration, read from the genderdata package on the
-computer, and only when at least 95% of the registrations agree
-(`threshold = 0.95`; West et al., 2013; Holman, Stuart-Fox & Hauser,
-2018). It describes the shares of women and men among many authors; it
-cannot say how any person identifies, it is wrong for some people, and
-it leaves unassigned, or assigns wrongly, more names from East and South
-Asia than from Europe (Santamaría & Mihaljević, 2018). OpenAlex gives
-the full names of the authors, so the first names are there to be read.
-
-\
-`gendered`` ``<-`` `[`gender_infer`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md)`(``ct``)`\
-`#> gender_infer: 1,327 of 1,756 authors assigned (75.6%), 2,069 of 2,702 authorships (76.6%); threshold 0.95; not assigned: 108 below the threshold,  21 initials only, 300 not in the name list`\
-`` #> gender_infer: `gender` has one entry per author, in the order of the authors ``
-
-Of the 1,756 authors, 1,327 (75.6%) are assigned a gender, holding 76.6%
-of the authorships. Of the others, 301 have a first name that is not in
-the list, 108 a name below the threshold and 20 initials only. The
-shares below are shares among the assigned authorships.
-
-## Women in authorship
-
-The share of women is the number of authorships assigned to women over
-those assigned a gender, $`w = W/(W + M)`$, over all and by place on the
-byline: first, last and middle authors of multi-authored papers, and
-sole authors (Larivière et al., 2013; West et al., 2013). The fractional
-share gives every paper the same weight.
-
-\
-`women`` ``<-`` `[`gender_authorship`](https://pak.dynasite.org/scientometrics/reference/gender_authorship.md)`(``gendered``)`\
-`women`
-
-**Women among authorships: 54.4% of the 76.6% assigned a gender by
-name**
-
-| position | authorships | assigned | percent_assigned | women | men | percent_women | percent_women_fractional |
-|:---|---:|---:|---:|---:|---:|---:|---:|
-| all | 2,702 | 2,069 | 76.57 | 1,125 | 944 | 54.37 | 51.85 |
-| first | 637 | 454 | 71.27 | 267 | 187 | 58.81 |  |
-| last | 637 | 498 | 78.18 | 235 | 263 | 47.19 |  |
-| middle | 1,305 | 1,016 | 77.85 | 572 | 444 | 56.30 |  |
-| sole | 123 | 101 | 82.11 | 51 | 50 | 50.50 |  |
-
-**years**
-
-| year | authorships | assigned | percent_assigned | women | men | percent_women |
-|-----:|------------:|---------:|-----------------:|------:|----:|--------------:|
-| 2007 |           6 |        6 |              100 |     2 |   4 |         33.33 |
-| 2009 |          30 |       27 |               90 |     9 |  18 |         33.33 |
-| 2010 |          55 |       43 |            78.18 |    14 |  29 |         32.56 |
-| 2011 |          46 |       39 |            84.78 |    16 |  23 |         41.03 |
-| 2012 |          30 |       28 |            93.33 |    14 |  14 |            50 |
-| 2013 |          79 |       68 |            86.08 |    33 |  35 |         48.53 |
-| 2014 |          84 |       65 |            77.38 |    35 |  30 |         53.85 |
-| 2015 |          76 |       63 |            82.89 |    28 |  35 |         44.44 |
-| 2016 |          66 |       50 |            75.76 |    22 |  28 |            44 |
-| 2017 |         124 |      102 |            82.26 |    44 |  58 |         43.14 |
-| 2018 |         153 |      123 |            80.39 |    66 |  57 |         53.66 |
-| 2019 |         267 |      204 |            76.40 |   125 |  79 |         61.27 |
-| 2020 |         252 |      185 |            73.41 |   109 |  76 |         58.92 |
-| 2021 |         303 |      227 |            74.92 |   130 |  97 |         57.27 |
-| 2022 |         246 |      188 |            76.42 |   117 |  71 |         62.23 |
-| 2023 |         231 |      176 |            76.19 |    91 |  85 |         51.70 |
-| 2024 |         238 |      184 |            77.31 |   106 |  78 |         57.61 |
-| 2025 |         168 |      123 |            73.21 |    66 |  57 |         53.66 |
-| 2026 |         248 |      168 |            67.74 |    98 |  70 |         58.33 |
-
-**authors**
-
-| author                   | papers | gender     |
-|:-------------------------|-------:|:-----------|
-| Alexander Repenning      |     20 | male       |
-| Diana M. Franklin        |     18 | female     |
-| Maya Israel              |     18 | female     |
-| Tiffany M. Barnes        |     18 | female     |
-| Aman Kumar Yadav         |     16 | unassigned |
-| Veronica Catete          |     12 | female     |
-| Ashok Ram Basawapatna    |     11 | male       |
-| Jennifer L. Albert       |     11 | female     |
-| Merijke Coenraad         |     11 | unassigned |
-| Nicholas Lytle           |     10 | male       |
-| Deepti Joshi             |      9 | female     |
-| Eric Wiebe               |      9 | male       |
-| Erik Barendsen           |      9 | male       |
-| Jean Salac               |      9 | unassigned |
-| Kyu Han Koh              |      9 | male       |
-| Mark Warschauer          |      9 | male       |
-| Robin Jocius             |      9 | unassigned |
-| Amber Settle             |      8 | female     |
-| Christina Gardner-McCune |      8 | female     |
-| Kyle M. Dunbar           |      8 | male       |
-
-*20 of 1,756 rows shown; knitr::knit_print(x, n = "all") shows every
-row, get_results(x, "authors") is the table.*
-
-Women hold 54.4% of the assigned authorships, and 51.9% when every paper
-counts once. They are 58.8% of the first authors and 47.2% of the last
-authors of multi-authored papers, 56.3% of the middle authors and 50.5%
-of the sole authors. Women are first authors more often, and last
-authors less often, than their share of the authorships gives. The share
-assigned a gender lies between 71.3% (first authors) and 82.1% (sole
-authors). By year, the share of women was 33.3% in 2009 and between
-51.7% and 62.2% from 2018 on.
-
-\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``women``)`
-
-![](teams-and-gender_files/figure-html/women-plot-1.png)
-
-## Authorship by gender
-
-The analyses of authorship read the `gender` column that
-[`gender_infer()`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md)
-adds, so the trend of the share of women is an indicator of
-`authorship(analysis = "trends")` with `detailed = TRUE`, tested as the
-others are:
-
-\
-`gender_trends`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``gendered``, analysis ``=`` ``"trends"``, span ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``2009``, ``2026``)``, detailed ``=`` ``TRUE``)`\
-`women_by_year`` ``<-`` `[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``gender_trends``, table ``=`` ``"status"``, measure ``=`` ``"gender"``)`\
-`women_by_year`
-
-| section | set | indicator | label | kind | years | first_year | last_year | first | last | slope | slope_low | slope_high | intercept | tau | p_value | exact | serial_ratio | serial_p | trend | holds | source |
-|:---|:---|:---|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|:---|---:|---:|:---|:---|:---|
-| Gender | detailed | women | Women, percent of the authorships with a gender | share | 18 | 2009 | 2026 | 33.33 | 58.33 | 1.27 | 0.595 | 1.92 | -2,513.56 | 0.525 | 0.00275 | no | 1 | 0.00275 | rising | yes | Lariviere et al. (2013); West et al. (2013) |
-| Gender | detailed | women_first | Women, percent of the first authors with a gender | share | 18 | 2009 | 2026 | 40 | 55.56 | 1.50 | 0 | 2.89 | -2,973.43 | 0.356 | 0.0442 | no | 0.556 | 0.00696 | rising | yes | Lariviere et al. (2013); West et al. (2013) |
-| Gender | detailed | women_last | Women, percent of the last authors with a gender | share | 18 | 2009 | 2026 | 20 | 47.50 | 0.375 | -0.722 | 1.56 | -710.71 | 0.131 | 0.471 | no | 1 | 0.471 | no trend shown |  | Lariviere et al. (2013); West et al. (2013) |
-
-The share of women among the authorships with a gender rose from 33.3%
-in 2009 to 58.3% in 2026, by 1.27 points a year (95% interval 0.595 to
-1.92, p = 0.00275), and among first authors from 40% to 55.6%, by 1.50
-points a year (0 to 2.89, p = 0.0442). Among last authors it shows no
-trend (20% to 47.5%, p = 0.471).
-
-\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``gender_trends``, measure ``=`` ``"gender"``)`
-
-![](teams-and-gender_files/figure-html/gender-trends-plot-1.png)
-
-The cohorts of `"survival"` are compared by gender with
-`gender = "compared"`:
-
-\
-`survival_by_gender`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``gendered``, analysis ``=`` ``"survival"``, gender ``=`` ``"compared"``)`\
-`#> author_survival: a last paper in 2024 or later is not an exit (buffer = 3); 547 of 1,756 authors are still active`\
-`stay_by_gender`` ``<-`` `[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``survival_by_gender``, table ``=`` ``"gender"``)`\
-`stay_by_gender`
-
-| gender | authors | percent_transients | percent_lead | followed | exited | active | median_years | median_lower | median_upper |
-|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| female | 694 | 74.78 | 34.44 | 694 | 475 | 219 | 1 | 1 | 1 |
-| male | 633 | 78.52 | 28.91 | 633 | 452 | 181 | 1 | 1 | 1 |
-| unassigned | 429 | 80.42 | 36.13 | 429 | 282 | 147 | 1 | 1 | 1 |
-
-Of the 694 women, 74.8% have one paper and 34.4% led a paper at least
-once; of the 633 men, 78.5% have one paper and 28.9% led one. For women,
-men and the unassigned alike, the median author publishes for one year.
-
-\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``survival_by_gender``, type ``=`` ``"gender"``)`
-
-![](teams-and-gender_files/figure-html/gender-survival-plot-1.png)
-
-The turnover and the newcomers of each year are compared in the same
-way, with
-`authorship(gendered, analysis = "turnover", gender = "compared")` and
-`analysis = "joiners"`, each drawn with `plot(x, type = "gender")`.
-
-## Gender homophily in co-authorship
-
-Homophily is measured by the coefficient of Holman and Morandin (2019).
-On a paper of $`n`$ authors, $`m`$ of them men, the share of men among
-the co-authors of a man is $`(m - 1)/(n - 1)`$ and among the co-authors
-of a woman $`m/(n - 1)`$. Averaged over the papers,
-
-``` math
-p = \frac{1}{|P_M|} \sum_{i \in P_M} \frac{m_i - 1}{n_i - 1}, \qquad
-q = \frac{1}{|P_W|} \sum_{i \in P_W} \frac{m_i}{n_i - 1}, \qquad
-\alpha = p - q,
-```
-
-where $`P_M`$ is the set of papers with at least one man and $`P_W`$ the
-set with at least one woman. Because nobody is their own co-author,
-$`\alpha`$ is negative under chance on small teams, so the measure is
-$`\alpha' = \alpha - \alpha_0`$, where $`\alpha_0`$ is the median of
-$`\alpha`$ over corpora in which the genders are shuffled among the
-author places, each paper keeping its number of authors; $`\alpha' > 0`$
-is homophily. The same is computed for first and for last authors. A
-paper counts when it has two authors or more, each with a gender. The
-shuffles run within each venue and year, so that a venue or a year with
-more women does not appear as homophily. The p-value is two-sided,
-$`(1 + b)/(1 + B)`$ for $`b`$ of $`B`$ shuffles at least as far from the
-centre of the null as the data (Phipson & Smyth, 2010), and is not
-adjusted for the three rows.
-
-\
-`homophily`` ``<-`` `[`gender_homophily`](https://pak.dynasite.org/scientometrics/reference/gender_homophily.md)`(``gendered``, seed ``=`` ``1``)`\
-`#> gender_homophily: 253 of 760 papers with authors have two authors or more, each with a gender; 123 have one author and 384 an author without one`\
-`#> gender_homophily: 40 of 253 papers (16%) are alone in their journal x year stratum, 73 more in strata of 2-3; a shuffle keeps the mix of men and women of a paper alone (only the order of its byline can change), so for all authors it is the same in the data and the null`\
-`` #> gender_homophily: 238 of 919 author places (26%) are of an author seen before; the shuffle is place by place, which reads the papers of one team as independent and can make the p-value too small. `shuffle = "authors"` keeps the gender of each author ``\
-`homophily`
-
-**Gender homophily of co-authorship, 253 papers, 1000 shuffles of places
-within journal and year; alpha_prime interval on a bank of 50 shuffles**
-
-| authors | papers | p | q | alpha | conf_low | conf_high | null_median | alpha_prime | p_value | alpha_prime_low | alpha_prime_high | shuffles | resamples | alpha_prime_resamples |
-|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| all | 253 | 0.347 | 0.587 | -0.24 | -0.307 | -0.17 | -0.254 | 0.0134 | 0.601 | -0.0477 | 0.0699 | 1,000 | 1,000 | 1,000 |
-| first | 253 | 0.524 | 0.477 | 0.0463 | -0.051 | 0.149 | 0.0168 | 0.0295 | 0.453 | -0.057 | 0.119 | 1,000 | 1,000 | 1,000 |
-| last | 253 | 0.464 | 0.415 | 0.0493 | -0.0549 | 0.146 | 0.0155 | 0.0339 | 0.393 | -0.0679 | 0.113 | 1,000 | 1,000 | 1,000 |
-
-**strata**
-
-| journal | year | papers | authorships | women | kept |
-|:---|---:|---:|---:|---:|:---|
-| ACM Technical Symposium on Computer Science Education (SIGCSE) | 2019 | 11 | 40 | 0.625 | yes |
-| ACM Technical Symposium on Computer Science Education (SIGCSE) | 2024 | 11 | 47 | 0.553 | yes |
-| ACM Technical Symposium on Computer Science Education (SIGCSE) | 2018 | 9 | 33 | 0.545 | yes |
-| ACM Technical Symposium on Computer Science Education (SIGCSE) | 2020 | 9 | 42 | 0.524 | yes |
-| ACM Conference on Innovation and Technology in Computer Science Education (IT... | 2025 | 7 | 20 | 0.75 | yes |
-| ACM Technical Symposium on Computer Science Education (SIGCSE) | 2022 | 7 | 44 | 0.705 | yes |
-| ACM Technical Symposium on Computer Science Education (SIGCSE) | 2013 | 6 | 20 | 0.5 | yes |
-| ACM Technical Symposium on Computer Science Education (SIGCSE) | 2017 | 6 | 24 | 0.542 | yes |
-| ACM Technical Symposium on Computer Science Education (SIGCSE) | 2026 | 6 | 28 | 0.571 | yes |
-| ACM Conference on Innovation and Technology in Computer Science Education (IT... | 2023 | 5 | 19 | 0.579 | yes |
-| ACM Technical Symposium on Computer Science Education (SIGCSE) | 2014 | 5 | 16 | 0.625 | yes |
-| ACM Technical Symposium on Computer Science Education (SIGCSE) | 2016 | 5 | 14 | 0.429 | yes |
-| Computer Science Education | 2026 | 5 | 19 | 0.632 | yes |
-| ACM Conference on Innovation and Technology in Computer Science Education (IT... | 2013 | 4 | 13 | 0.538 | yes |
-| ACM Conference on Innovation and Technology in Computer Science Education (IT... | 2018 | 4 | 10 | 0.6 | yes |
-| ACM Conference on Innovation and Technology in Computer Science Education (IT... | 2022 | 4 | 13 | 0.538 | yes |
-| ACM Technical Symposium on Computer Science Education (SIGCSE) | 2010 | 4 | 17 | 0.412 | yes |
-| ACM Technical Symposium on Computer Science Education (SIGCSE) | 2011 | 4 | 19 | 0.316 | yes |
-| ACM Technical Symposium on Computer Science Education (SIGCSE) | 2021 | 4 | 11 | 0.273 | yes |
-| ACM Technical Symposium on Computer Science Education (SIGCSE) | 2025 | 4 | 17 | 0.353 | yes |
-
-*20 of 95 rows shown; knitr::knit_print(x, n = "all") shows every row,
-get_results(x, "strata") is the table.*
-
-Of the 760 papers, 253 have two authors or more, each with a gender. On
-these, the co-authors of a man are on average 34.7% men ($`p`$) and
-those of a woman 58.7% men ($`q`$), so $`\alpha`$ for all authors is
-$`-0.24`$; the shuffles give $`-0.254`$, and $`\alpha'`$ is 0.0134 (95%
-interval $`-0.0477`$ to 0.0699, p = 0.601). For first authors
-$`\alpha'`$ is 0.0295 ($`-0.057`$ to 0.119, p = 0.453) and for last
-authors 0.0339 ($`-0.0679`$ to 0.113, p = 0.393). No set of authors
-shows homophily: the observed $`\alpha`$ lies close to the median of the
-shuffled corpora, and every interval of $`\alpha'`$ includes 0.
-
-\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``homophily``, case ``=`` ``"asis"``)`
-
-![](teams-and-gender_files/figure-html/homophily-plot-1.png)
-
-Of the 253 papers, 40 are alone in their venue and year, so their
-genders cannot be exchanged with another paper’s. Shuffling within years
-alone keeps them in the null:
-
-\
-`homophily_year`` ``<-`` `[`gender_homophily`](https://pak.dynasite.org/scientometrics/reference/gender_homophily.md)`(``gendered``, within ``=`` ``"year"``, seed ``=`` ``1``)`\
-`#> gender_homophily: 253 of 760 papers with authors have two authors or more, each with a gender; 123 have one author and 384 an author without one`\
-`` #> gender_homophily: 238 of 919 author places (26%) are of an author seen before; the shuffle is place by place, which reads the papers of one team as independent and can make the p-value too small. `shuffle = "authors"` keeps the gender of each author ``\
-`homophily_year_table`` ``<-`` `[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``homophily_year``, table ``=`` ``"homophily"``)`\
-`homophily_year_table`
-
-| authors | papers | p | q | alpha | conf_low | conf_high | null_median | alpha_prime | p_value | alpha_prime_low | alpha_prime_high | shuffles | resamples | alpha_prime_resamples |
-|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| all | 253 | 0.347 | 0.587 | -0.24 | -0.307 | -0.17 | -0.26 | 0.0194 | 0.518 | -0.0501 | 0.0889 | 1,000 | 1,000 | 1,000 |
-| first | 253 | 0.524 | 0.477 | 0.0463 | -0.051 | 0.149 | 0.00612 | 0.0402 | 0.382 | -0.0601 | 0.141 | 1,000 | 1,000 | 1,000 |
-| last | 253 | 0.464 | 0.415 | 0.0493 | -0.0549 | 0.146 | 0.00454 | 0.0448 | 0.329 | -0.0698 | 0.135 | 1,000 | 1,000 | 1,000 |
-
-Within years, $`\alpha'`$ is 0.0194 for all authors (p = 0.518), 0.0402
-for first authors (p = 0.382) and 0.0448 for last authors (p = 0.329),
-and every interval still includes 0. The shuffles are random, so the
-analysis within venues and years is repeated with a second seed:
-
-\
-`homophily_seed`` ``<-`` `[`gender_homophily`](https://pak.dynasite.org/scientometrics/reference/gender_homophily.md)`(``gendered``, seed ``=`` ``2``)`\
-`#> gender_homophily: 253 of 760 papers with authors have two authors or more, each with a gender; 123 have one author and 384 an author without one`\
-`#> gender_homophily: 40 of 253 papers (16%) are alone in their journal x year stratum, 73 more in strata of 2-3; a shuffle keeps the mix of men and women of a paper alone (only the order of its byline can change), so for all authors it is the same in the data and the null`\
-`` #> gender_homophily: 238 of 919 author places (26%) are of an author seen before; the shuffle is place by place, which reads the papers of one team as independent and can make the p-value too small. `shuffle = "authors"` keeps the gender of each author ``\
-`homophily_seed_table`` ``<-`` `[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``homophily_seed``, table ``=`` ``"homophily"``)`\
-`homophily_seed_table`
-
-| authors | papers | p | q | alpha | conf_low | conf_high | null_median | alpha_prime | p_value | alpha_prime_low | alpha_prime_high | shuffles | resamples | alpha_prime_resamples |
-|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| all | 253 | 0.347 | 0.587 | -0.24 | -0.31 | -0.172 | -0.254 | 0.0138 | 0.581 | -0.0449 | 0.0765 | 1,000 | 1,000 | 1,000 |
-| first | 253 | 0.524 | 0.477 | 0.0463 | -0.0537 | 0.144 | 0.0167 | 0.0297 | 0.451 | -0.0544 | 0.118 | 1,000 | 1,000 | 1,000 |
-| last | 253 | 0.464 | 0.415 | 0.0493 | -0.0506 | 0.14 | 0.0168 | 0.0326 | 0.391 | -0.0566 | 0.115 | 1,000 | 1,000 | 1,000 |
-
-With seed 2, $`\alpha'`$ is 0.0138, 0.0297 and 0.0326, with p-values of
-0.581, 0.451 and 0.391: the conclusion does not depend on the seed or on
-the strata. In this corpus men and women write with each other about as
-often as chance would have them.
-
 ## Every table and figure of the authorship
 
 Every table and every figure of authorship is taken from the one result
@@ -1062,34 +756,10 @@ in the same way.
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``whole``, analysis ``=`` ``"joiners"``)``                                    ``# newcomers and freshness by year`\
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``whole``, analysis ``=`` ``"order"``)``                                      ``# alphabetical bylines against chance`\
 \
-`# By gender: the data with gender_infer(), then gender = "compared"`\
-`gendered`` ``<-`` `[`gender_infer`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md)`(``ct``)`\
-`gender_trends`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``gendered``, analysis ``=`` ``"trends"``, detailed ``=`` ``TRUE``)`\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``gender_trends``, measure ``=`` ``"gender"``)``                              ``# the share of women, of first and of last authors`\
-`turnover_by_gender`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``gendered``, analysis ``=`` ``"turnover"``, gender ``=`` ``"compared"``)`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``turnover_by_gender``, table ``=`` ``"gender"``)``                    ``# the four classes by gender and year`\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``turnover_by_gender``, type ``=`` ``"gender"``)`\
-`joiners_by_gender`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``gendered``, analysis ``=`` ``"joiners"``, gender ``=`` ``"compared"``)`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``joiners_by_gender``, table ``=`` ``"gender"``)``                     ``# newcomers by gender and year`\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``joiners_by_gender``, type ``=`` ``"gender"``)`\
-`survival_by_gender`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``gendered``, analysis ``=`` ``"survival"``, gender ``=`` ``"compared"``)`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``survival_by_gender``, table ``=`` ``"gender"``)``                    ``# the cohorts of each gender, together`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``survival_by_gender``, table ``=`` ``"gender_survival"``)``           ``# the share still publishing by gender`\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``survival_by_gender``, type ``=`` ``"gender"``)`\
-\
-`# The functions of their own`\
+`# The function of its own`\
 `impact`` ``<-`` `[`team_impact`](https://pak.dynasite.org/scientometrics/reference/team_impact.md)`(``ct``, seed ``=`` ``2026``)``                               ``# team and solo papers by year, with the RTI`\
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``impact``)`\
-`impact_by_venue`` ``<-`` `[`team_impact`](https://pak.dynasite.org/scientometrics/reference/team_impact.md)`(``ct``, by ``=`` ``"journal"``, seed ``=`` ``2026``)``      ``# by venue and year (no figure)`\
-`names_read`` ``<-`` `[`gender_infer`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md)`(``ct``, output ``=`` ``"authors"``)``                   ``# one row per author: name read, gender, why not`\
-`women`` ``<-`` `[`gender_authorship`](https://pak.dynasite.org/scientometrics/reference/gender_authorship.md)`(``gendered``)`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``women``, table ``=`` ``"positions"``)``                              ``# the share of women by place on the byline`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``women``, table ``=`` ``"years"``)``                                  ``# the share of women by year`\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``women``)`\
-`homophily`` ``<-`` `[`gender_homophily`](https://pak.dynasite.org/scientometrics/reference/gender_homophily.md)`(``gendered``, seed ``=`` ``1``)`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``homophily``, table ``=`` ``"homophily"``)``                          ``# alpha, its null and alpha prime`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``homophily``, table ``=`` ``"strata"``)``                             ``# the venues and years shuffled within`\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``homophily``, case ``=`` ``"asis"``)`
+`impact_by_venue`` ``<-`` `[`team_impact`](https://pak.dynasite.org/scientometrics/reference/team_impact.md)`(``ct``, by ``=`` ``"journal"``, seed ``=`` ``2026``)``      ``# by venue and year (no figure)`
 
 ## References
 
@@ -1133,15 +803,6 @@ Hamed, K. H., & Rao, A. R. (1998). A modified Mann-Kendall trend test
 for autocorrelated data. *Journal of Hydrology, 204*(1–4), 182–196.
 <https://doi.org/10.1016/S0022-1694(97)00125-X>
 
-Holman, L., & Morandin, C. (2019). Researchers collaborate with
-same-gendered colleagues more often than expected across the life
-sciences. *PLOS ONE, 14*(4), e0216128.
-<https://doi.org/10.1371/journal.pone.0216128>
-
-Holman, L., Stuart-Fox, D., & Hauser, C. E. (2018). The gender gap in
-science: How long until women are equally represented? *PLOS Biology,
-16*(4), e2004956. <https://doi.org/10.1371/journal.pbio.2004956>
-
 Kwiek, M., & Szymula, L. (2024). Quantifying attrition in science: A
 cohort-based, longitudinal study of scientists in 38 OECD countries.
 *Higher Education, 89*(6), 1465–1493.
@@ -1151,10 +812,6 @@ Larivière, V., Gingras, Y., Sugimoto, C. R., & Tsou, A. (2015). Team
 size matters: Collaboration and scientific impact since 1900. *Journal
 of the Association for Information Science and Technology, 66*(7),
 1323–1332. <https://doi.org/10.1002/asi.23266>
-
-Larivière, V., Ni, C., Gingras, Y., Cronin, B., & Sugimoto, C. R.
-(2013). Bibliometrics: Global gender disparities in science. *Nature,
-504*(7479), 211–213. <https://doi.org/10.1038/504211a>
 
 López-Pernas, S., Saqr, M., & Apiola, M. (2023). Scientometrics: A
 concise introduction and a detailed methodology for mapping the
@@ -1175,11 +832,6 @@ demographics of scientific careers: The rise of the temporary workforce.
 *Proceedings of the National Academy of Sciences, 115*(50), 12616–12623.
 <https://doi.org/10.1073/pnas.1800478115>
 
-Phipson, B., & Smyth, G. K. (2010). Permutation p-values should never be
-zero: Calculating exact p-values when permutations are randomly drawn.
-*Statistical Applications in Genetics and Molecular Biology, 9*(1),
-Article 39. <https://doi.org/10.2202/1544-6115.1585>
-
 Price, D. J. de S., & Gursey, S. (1975). Studies in scientometrics I:
 Transience and continuance in scientific authorship. *Ciencia da
 Informacao, 4*(1), 27–40.
@@ -1187,10 +839,6 @@ Informacao, 4*(1), 27–40.
 Priem, J., Piwowar, H., & Orr, R. (2022). OpenAlex: A fully-open index
 of scholarly works, authors, venues, institutions, and concepts.
 <https://doi.org/10.48550/arXiv.2205.01833>
-
-Santamaría, L., & Mihaljević, H. (2018). Comparison and benchmark of
-name-to-gender inference services. *PeerJ Computer Science, 4*, e156.
-<https://doi.org/10.7717/peerj-cs.156>
 
 Saqr, M., Ng, K., Oyelere, S. S., & Tedre, M. (2021). People, ideas,
 milestones: A scientometric study of computational thinking. *ACM
@@ -1217,10 +865,6 @@ A review. *Journal of Information Science, 6*(1), 33–38.
 Waltman, L. (2012). An empirical analysis of the use of alphabetical
 authorship in scientific publishing. *Journal of Informetrics, 6*(4),
 700–711. <https://doi.org/10.1016/j.joi.2012.07.008>
-
-West, J. D., Jacquet, J., King, M. M., Correll, S. J., & Bergstrom, C.
-T. (2013). The role of gender in scholarly authorship. *PLOS ONE, 8*(7),
-e66212. <https://doi.org/10.1371/journal.pone.0066212>
 
 Wuchty, S., Jones, B. F., & Uzzi, B. (2007). The increasing dominance of
 teams in production of knowledge. *Science, 316*(5827), 1036–1039.

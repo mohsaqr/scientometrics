@@ -169,7 +169,7 @@ each number of citations and by its quantiles.
 |    18 |    13 |    1.71 |              68.29 |
 |    19 |    11 |    1.45 |              69.74 |
 
-*20 of 124 rows shown; knitr::knit_print(x, n = "all") shows every row,
+*20 of 124 rows shown; print(x, n = "all") shows every row,
 get_results(x, "distribution") is the table.*
 
 **summary**
@@ -263,7 +263,7 @@ papers (`id = "title"`).
 | Assessing computational thinking: an overview of the field | 2021 | article | Computer Science Education | 73 | 30 | 91.67 | 1 | 0 | remarkably |
 | The fairy performance assessment: measuring computational thinking in middle ... | 2012 | conference-paper | ACM Technical Symposium on Computer Science Education (SIGCSE) | 437 | 11 | 95.45 | 1 | 0.11 | outstandingly |
 
-*20 of 760 rows shown; knitr::knit_print(x, n = "all") shows every row,
+*20 of 760 rows shown; print(x, n = "all") shows every row,
 get_results(x, "papers") is the table.*
 
 **sets**
@@ -634,8 +634,8 @@ data**
 | Hilarie Nickerson      |      6 |              37 |
 | Maya Israel            |     18 |              36 |
 
-*20 of 1,756 rows shown; knitr::knit_print(x, n = "all") shows every
-row, get_results(x, "authors") is the table.*
+*20 of 1,756 rows shown; print(x, n = "all") shows every row,
+get_results(x, "authors") is the table.*
 
 **matching**
 
@@ -718,7 +718,7 @@ counted in $`n_j`$ and $`n_k`$ when a later paper cites them too.
 | Assessing computational thinking: an overview of the field | 2021 | 5 | 4 | 0 | 4 | 163 | -0.024 | -1 | 1 | yes |
 | The fairy performance assessment: measuring computational thinking in middle ... | 2012 | 14 | 8 | 0 | 8 | 75 | -0.0964 | -1 | 1 | yes |
 
-*20 of 760 rows shown; knitr::knit_print(x, n = "all") shows every row,
+*20 of 760 rows shown; print(x, n = "all") shows every row,
 get_results(x, "disruption") is the table.*
 
 **years**

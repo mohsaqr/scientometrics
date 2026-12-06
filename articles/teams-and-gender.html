@@ -5,12 +5,12 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>How a field authors its papers • scientometrics</title>
+<title>Teams • scientometrics</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="How a field authors its papers">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Teams">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,12 +34,14 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/reading-data.html">Reading and preparing bibliographic data</a></li>
+    <li><a class="dropdown-item" href="../articles/subsetting.html">Subsetting a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/overview.html">An overview of a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/describing-literature.html">Describing a field</a></li>
     <li><a class="dropdown-item" href="../articles/field-development.html">The development of a field over time</a></li>
     <li><a class="dropdown-item" href="../articles/sources.html">The sources of a field</a></li>
     <li><a class="dropdown-item" href="../articles/authors.html">The authors of a field</a></li>
-    <li><a class="dropdown-item" href="../articles/teams-and-gender.html">How a field authors its papers</a></li>
+    <li><a class="dropdown-item" href="../articles/teams-and-gender.html">Teams</a></li>
+    <li><a class="dropdown-item" href="../articles/gender.html">Gender</a></li>
     <li><a class="dropdown-item" href="../articles/keywords.html">The keywords of a field</a></li>
     <li><a class="dropdown-item" href="../articles/conceptual-structure.html">The conceptual structure of a field</a></li>
     <li><a class="dropdown-item" href="../articles/countries.html">The countries of a field</a></li>
@@ -68,7 +70,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>How a field authors its papers</h1>
+      <h1>Teams</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/mohsaqr/scientometrics/blob/HEAD/vignettes/articles/teams-and-gender.Rmd" class="external-link"><code>vignettes/articles/teams-and-gender.Rmd</code></a></small>
@@ -80,9 +82,11 @@
 <p>Authorship is the way a field writes its papers: how large its
 community of authors is, how many authors share a paper, who enters, who
 stays and who leaves, how unequally the papers are spread over the
-authors, and how the names are ordered on the byline. It is a question
-about the papers and the community, not about any one author; the
-authors one by one are the subject of the chapter on authors.</p>
+authors, how the names are ordered on the byline, and whether the papers
+of teams are cited more than those written alone. It is a question about
+the papers and the community, not about any one author; the authors one
+by one are the subject of the chapter on authors. The gender of the
+authors, read from their first names, has a chapter of its own, <a href="gender.html">Gender</a>.</p>
 <p>Each analysis rests on a measure from the literature. The share of
 papers with more than one author is the degree of collaboration
 (Subramanyam, 1983), and the collaborative coefficient weighs each paper
@@ -271,7 +275,8 @@ alone</td>
 <td><code>gender</code></td>
 <td>
 <code>"female"</code>, <code>"male"</code> or
-<code>"compared"</code>, with a <code>gender</code> column</td>
+<code>"compared"</code>, on data with the <code>gender</code> column of
+<code><a href="../reference/gender_infer.html">gender_infer()</a></code> (see <a href="gender.html">Gender</a>)</td>
 <td>none</td>
 </tr>
 <tr class="odd">
@@ -2090,15 +2095,6 @@ cohort holds authors who published before the data starts.</p>
    <td style="text-align:right;">  </td>
   </tr>
 <tr>
-<td style="text-align:right;"> 2009 </td>
-   <td style="text-align:right;"> 15 </td>
-   <td style="text-align:right;"> 0 </td>
-   <td style="text-align:right;"> 0 </td>
-   <td style="text-align:right;"> 0 </td>
-   <td style="text-align:right;">  </td>
-   <td style="text-align:right;">  </td>
-  </tr>
-<tr>
 <td style="text-align:right;"> 2010 </td>
    <td style="text-align:right;"> 1 </td>
    <td style="text-align:right;"> 48 </td>
@@ -2143,9 +2139,18 @@ cohort holds authors who published before the data starts.</p>
    <td style="text-align:right;"> 0.17 </td>
    <td style="text-align:right;"> 0.431 </td>
   </tr>
+<tr>
+<td style="text-align:right;"> 2010 </td>
+   <td style="text-align:right;"> 6 </td>
+   <td style="text-align:right;"> 13 </td>
+   <td style="text-align:right;"> 4 </td>
+   <td style="text-align:right;"> 0.188 </td>
+   <td style="text-align:right;"> 0.104 </td>
+   <td style="text-align:right;"> 0.338 </td>
+  </tr>
 </tbody>
 </table>
-<p><em>20 of 120 rows shown; knitr::knit_print(x, n = "all") shows every row, get_results(x, "survival") is the table.</em></p>
+<p><em>20 of 119 rows shown; print(x, n = "all") shows every row, get_results(x, "survival") is the table.</em></p>
 <p>In every cohort from 2009 to 2023 the median author publishes for one
 year, and between 63.0% (2015) and 89.5% (2023) of a cohort are
 transients, with one paper. After one year, 30.8% of the cohort of 2009
@@ -2594,18 +2599,12 @@ of 2007.</p>
 <p><img src="teams-and-gender_files/figure-html/authorship-plot-1.png" class="r-plt" alt="" width="768" style="display: block; margin: auto;"><img src="teams-and-gender_files/figure-html/authorship-plot-2.png" class="r-plt" alt="" width="768" style="display: block; margin: auto;"><img src="teams-and-gender_files/figure-html/authorship-plot-3.png" class="r-plt" alt="" width="768" style="display: block; margin: auto;"><img src="teams-and-gender_files/figure-html/authorship-plot-4.png" class="r-plt" alt="" width="768" style="display: block; margin: auto;"><img src="teams-and-gender_files/figure-html/authorship-plot-5.png" class="r-plt" alt="" width="768" style="display: block; margin: auto;"><img src="teams-and-gender_files/figure-html/authorship-plot-6.png" class="r-plt" alt="" width="768" style="display: block; margin: auto;"><img src="teams-and-gender_files/figure-html/authorship-plot-7.png" class="r-plt" alt="" width="768" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
-<h2 id="part-two-team-impact-and-gender-each-by-its-own-function">Part two: team impact and gender, each by its own function<a class="anchor" aria-label="anchor" href="#part-two-team-impact-and-gender-each-by-its-own-function"></a>
+<h2 id="part-two-team-impact-by-its-own-function">Part two: team impact, by its own function<a class="anchor" aria-label="anchor" href="#part-two-team-impact-by-its-own-function"></a>
 </h2>
-<p>The analyses that follow are not analyses of
-<code><a href="../reference/authorship.html">authorship()</a></code>: each is run by a function of its own.
-<code><a href="../reference/team_impact.html">team_impact()</a></code> sets the citations of team papers against
-those of solo papers, <code><a href="../reference/gender_infer.html">gender_infer()</a></code> adds the gender of
-each author to the data, <code><a href="../reference/gender_authorship.html">gender_authorship()</a></code> counts the
-women among the authorships, and <code><a href="../reference/gender_homophily.html">gender_homophily()</a></code> tests
-whether men and women write with their own gender more often than
-chance. The gender that <code><a href="../reference/gender_infer.html">gender_infer()</a></code> adds is then read by
-the analyses of authorship themselves, through their <code>gender</code>
-argument.</p>
+<p>The analysis that follows is not an analysis of
+<code><a href="../reference/authorship.html">authorship()</a></code>: <code><a href="../reference/team_impact.html">team_impact()</a></code> is a function of
+its own, which sets the citations of team papers against those of solo
+papers.</p>
 </div>
 <div class="section level2">
 <h2 id="team-size-and-citation-impact">Team size and citation impact<a class="anchor" aria-label="anchor" href="#team-size-and-citation-impact"></a>
@@ -2969,1116 +2968,11 @@ more than solo papers, by a factor the data cannot pin down.</p>
 <p><img src="teams-and-gender_files/figure-html/team-impact-plot-1.png" class="r-plt" alt="" width="768" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
-<h2 id="gender-inferred-from-first-names">Gender inferred from first names<a class="anchor" aria-label="anchor" href="#gender-inferred-from-first-names"></a>
-</h2>
-<p>Each author is assigned a gender, female or male, from the first
-given name, or left unassigned. The method assigns the gender with which
-a name was most often registered in the records of the United States
-Social Security Administration, read from the genderdata package on the
-computer, and only when at least 95% of the registrations agree
-(<code>threshold = 0.95</code>; West et al., 2013; Holman, Stuart-Fox
-&amp; Hauser, 2018). It describes the shares of women and men among many
-authors; it cannot say how any person identifies, it is wrong for some
-people, and it leaves unassigned, or assigns wrongly, more names from
-East and South Asia than from Europe (Santamaría &amp; Mihaljević,
-2018). OpenAlex gives the full names of the authors, so the first names
-are there to be read.</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">gendered</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gender_infer.html">gender_infer</a></span><span class="op">(</span><span class="va">ct</span><span class="op">)</span></span>
-<span><span class="co">#&gt; gender_infer: 1,327 of 1,756 authors assigned (75.6%), 2,069 of 2,702 authorships (76.6%); threshold 0.95; not assigned: 108 below the threshold,  21 initials only, 300 not in the name list</span></span>
-<span><span class="co">#&gt; gender_infer: `gender` has one entry per author, in the order of the authors</span></span></code></pre></div>
-<p>Of the 1,756 authors, 1,327 (75.6%) are assigned a gender, holding
-76.6% of the authorships. Of the others, 301 have a first name that is
-not in the list, 108 a name below the threshold and 20 initials only.
-The shares below are shares among the assigned authorships.</p>
-</div>
-<div class="section level2">
-<h2 id="women-in-authorship">Women in authorship<a class="anchor" aria-label="anchor" href="#women-in-authorship"></a>
-</h2>
-<p>The share of women is the number of authorships assigned to women
-over those assigned a gender,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mi>W</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>W</mi><mo>+</mo><mi>M</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">w = W/(W + M)</annotation></semantics></math>,
-over all and by place on the byline: first, last and middle authors of
-multi-authored papers, and sole authors (Larivière et al., 2013; West et
-al., 2013). The fractional share gives every paper the same weight.</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">women</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gender_authorship.html">gender_authorship</a></span><span class="op">(</span><span class="va">gendered</span><span class="op">)</span></span>
-<span><span class="va">women</span></span></code></pre></div>
-<p><strong>Women among authorships: 54.4% of the 76.6% assigned a gender by name</strong></p>
-<table class="table table table-sm table-striped">
-<thead><tr>
-<th style="text-align:left;"> position </th>
-   <th style="text-align:right;"> authorships </th>
-   <th style="text-align:right;"> assigned </th>
-   <th style="text-align:right;"> percent_assigned </th>
-   <th style="text-align:right;"> women </th>
-   <th style="text-align:right;"> men </th>
-   <th style="text-align:right;"> percent_women </th>
-   <th style="text-align:right;"> percent_women_fractional </th>
-  </tr></thead>
-<tbody>
-<tr>
-<td style="text-align:left;"> all </td>
-   <td style="text-align:right;"> 2,702 </td>
-   <td style="text-align:right;"> 2,069 </td>
-   <td style="text-align:right;"> 76.57 </td>
-   <td style="text-align:right;"> 1,125 </td>
-   <td style="text-align:right;"> 944 </td>
-   <td style="text-align:right;"> 54.37 </td>
-   <td style="text-align:right;"> 51.85 </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> first </td>
-   <td style="text-align:right;"> 637 </td>
-   <td style="text-align:right;"> 454 </td>
-   <td style="text-align:right;"> 71.27 </td>
-   <td style="text-align:right;"> 267 </td>
-   <td style="text-align:right;"> 187 </td>
-   <td style="text-align:right;"> 58.81 </td>
-   <td style="text-align:right;">  </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> last </td>
-   <td style="text-align:right;"> 637 </td>
-   <td style="text-align:right;"> 498 </td>
-   <td style="text-align:right;"> 78.18 </td>
-   <td style="text-align:right;"> 235 </td>
-   <td style="text-align:right;"> 263 </td>
-   <td style="text-align:right;"> 47.19 </td>
-   <td style="text-align:right;">  </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> middle </td>
-   <td style="text-align:right;"> 1,305 </td>
-   <td style="text-align:right;"> 1,016 </td>
-   <td style="text-align:right;"> 77.85 </td>
-   <td style="text-align:right;"> 572 </td>
-   <td style="text-align:right;"> 444 </td>
-   <td style="text-align:right;"> 56.30 </td>
-   <td style="text-align:right;">  </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> sole </td>
-   <td style="text-align:right;"> 123 </td>
-   <td style="text-align:right;"> 101 </td>
-   <td style="text-align:right;"> 82.11 </td>
-   <td style="text-align:right;"> 51 </td>
-   <td style="text-align:right;"> 50 </td>
-   <td style="text-align:right;"> 50.50 </td>
-   <td style="text-align:right;">  </td>
-  </tr>
-</tbody>
-</table>
-<p><strong>years</strong></p>
-<table class="table table table-sm table-striped">
-<thead><tr>
-<th style="text-align:right;"> year </th>
-   <th style="text-align:right;"> authorships </th>
-   <th style="text-align:right;"> assigned </th>
-   <th style="text-align:right;"> percent_assigned </th>
-   <th style="text-align:right;"> women </th>
-   <th style="text-align:right;"> men </th>
-   <th style="text-align:right;"> percent_women </th>
-  </tr></thead>
-<tbody>
-<tr>
-<td style="text-align:right;"> 2007 </td>
-   <td style="text-align:right;"> 6 </td>
-   <td style="text-align:right;"> 6 </td>
-   <td style="text-align:right;"> 100 </td>
-   <td style="text-align:right;"> 2 </td>
-   <td style="text-align:right;"> 4 </td>
-   <td style="text-align:right;"> 33.33 </td>
-  </tr>
-<tr>
-<td style="text-align:right;"> 2009 </td>
-   <td style="text-align:right;"> 30 </td>
-   <td style="text-align:right;"> 27 </td>
-   <td style="text-align:right;"> 90 </td>
-   <td style="text-align:right;"> 9 </td>
-   <td style="text-align:right;"> 18 </td>
-   <td style="text-align:right;"> 33.33 </td>
-  </tr>
-<tr>
-<td style="text-align:right;"> 2010 </td>
-   <td style="text-align:right;"> 55 </td>
-   <td style="text-align:right;"> 43 </td>
-   <td style="text-align:right;"> 78.18 </td>
-   <td style="text-align:right;"> 14 </td>
-   <td style="text-align:right;"> 29 </td>
-   <td style="text-align:right;"> 32.56 </td>
-  </tr>
-<tr>
-<td style="text-align:right;"> 2011 </td>
-   <td style="text-align:right;"> 46 </td>
-   <td style="text-align:right;"> 39 </td>
-   <td style="text-align:right;"> 84.78 </td>
-   <td style="text-align:right;"> 16 </td>
-   <td style="text-align:right;"> 23 </td>
-   <td style="text-align:right;"> 41.03 </td>
-  </tr>
-<tr>
-<td style="text-align:right;"> 2012 </td>
-   <td style="text-align:right;"> 30 </td>
-   <td style="text-align:right;"> 28 </td>
-   <td style="text-align:right;"> 93.33 </td>
-   <td style="text-align:right;"> 14 </td>
-   <td style="text-align:right;"> 14 </td>
-   <td style="text-align:right;"> 50 </td>
-  </tr>
-<tr>
-<td style="text-align:right;"> 2013 </td>
-   <td style="text-align:right;"> 79 </td>
-   <td style="text-align:right;"> 68 </td>
-   <td style="text-align:right;"> 86.08 </td>
-   <td style="text-align:right;"> 33 </td>
-   <td style="text-align:right;"> 35 </td>
-   <td style="text-align:right;"> 48.53 </td>
-  </tr>
-<tr>
-<td style="text-align:right;"> 2014 </td>
-   <td style="text-align:right;"> 84 </td>
-   <td style="text-align:right;"> 65 </td>
-   <td style="text-align:right;"> 77.38 </td>
-   <td style="text-align:right;"> 35 </td>
-   <td style="text-align:right;"> 30 </td>
-   <td style="text-align:right;"> 53.85 </td>
-  </tr>
-<tr>
-<td style="text-align:right;"> 2015 </td>
-   <td style="text-align:right;"> 76 </td>
-   <td style="text-align:right;"> 63 </td>
-   <td style="text-align:right;"> 82.89 </td>
-   <td style="text-align:right;"> 28 </td>
-   <td style="text-align:right;"> 35 </td>
-   <td style="text-align:right;"> 44.44 </td>
-  </tr>
-<tr>
-<td style="text-align:right;"> 2016 </td>
-   <td style="text-align:right;"> 66 </td>
-   <td style="text-align:right;"> 50 </td>
-   <td style="text-align:right;"> 75.76 </td>
-   <td style="text-align:right;"> 22 </td>
-   <td style="text-align:right;"> 28 </td>
-   <td style="text-align:right;"> 44 </td>
-  </tr>
-<tr>
-<td style="text-align:right;"> 2017 </td>
-   <td style="text-align:right;"> 124 </td>
-   <td style="text-align:right;"> 102 </td>
-   <td style="text-align:right;"> 82.26 </td>
-   <td style="text-align:right;"> 44 </td>
-   <td style="text-align:right;"> 58 </td>
-   <td style="text-align:right;"> 43.14 </td>
-  </tr>
-<tr>
-<td style="text-align:right;"> 2018 </td>
-   <td style="text-align:right;"> 153 </td>
-   <td style="text-align:right;"> 123 </td>
-   <td style="text-align:right;"> 80.39 </td>
-   <td style="text-align:right;"> 66 </td>
-   <td style="text-align:right;"> 57 </td>
-   <td style="text-align:right;"> 53.66 </td>
-  </tr>
-<tr>
-<td style="text-align:right;"> 2019 </td>
-   <td style="text-align:right;"> 267 </td>
-   <td style="text-align:right;"> 204 </td>
-   <td style="text-align:right;"> 76.40 </td>
-   <td style="text-align:right;"> 125 </td>
-   <td style="text-align:right;"> 79 </td>
-   <td style="text-align:right;"> 61.27 </td>
-  </tr>
-<tr>
-<td style="text-align:right;"> 2020 </td>
-   <td style="text-align:right;"> 252 </td>
-   <td style="text-align:right;"> 185 </td>
-   <td style="text-align:right;"> 73.41 </td>
-   <td style="text-align:right;"> 109 </td>
-   <td style="text-align:right;"> 76 </td>
-   <td style="text-align:right;"> 58.92 </td>
-  </tr>
-<tr>
-<td style="text-align:right;"> 2021 </td>
-   <td style="text-align:right;"> 303 </td>
-   <td style="text-align:right;"> 227 </td>
-   <td style="text-align:right;"> 74.92 </td>
-   <td style="text-align:right;"> 130 </td>
-   <td style="text-align:right;"> 97 </td>
-   <td style="text-align:right;"> 57.27 </td>
-  </tr>
-<tr>
-<td style="text-align:right;"> 2022 </td>
-   <td style="text-align:right;"> 246 </td>
-   <td style="text-align:right;"> 188 </td>
-   <td style="text-align:right;"> 76.42 </td>
-   <td style="text-align:right;"> 117 </td>
-   <td style="text-align:right;"> 71 </td>
-   <td style="text-align:right;"> 62.23 </td>
-  </tr>
-<tr>
-<td style="text-align:right;"> 2023 </td>
-   <td style="text-align:right;"> 231 </td>
-   <td style="text-align:right;"> 176 </td>
-   <td style="text-align:right;"> 76.19 </td>
-   <td style="text-align:right;"> 91 </td>
-   <td style="text-align:right;"> 85 </td>
-   <td style="text-align:right;"> 51.70 </td>
-  </tr>
-<tr>
-<td style="text-align:right;"> 2024 </td>
-   <td style="text-align:right;"> 238 </td>
-   <td style="text-align:right;"> 184 </td>
-   <td style="text-align:right;"> 77.31 </td>
-   <td style="text-align:right;"> 106 </td>
-   <td style="text-align:right;"> 78 </td>
-   <td style="text-align:right;"> 57.61 </td>
-  </tr>
-<tr>
-<td style="text-align:right;"> 2025 </td>
-   <td style="text-align:right;"> 168 </td>
-   <td style="text-align:right;"> 123 </td>
-   <td style="text-align:right;"> 73.21 </td>
-   <td style="text-align:right;"> 66 </td>
-   <td style="text-align:right;"> 57 </td>
-   <td style="text-align:right;"> 53.66 </td>
-  </tr>
-<tr>
-<td style="text-align:right;"> 2026 </td>
-   <td style="text-align:right;"> 248 </td>
-   <td style="text-align:right;"> 168 </td>
-   <td style="text-align:right;"> 67.74 </td>
-   <td style="text-align:right;"> 98 </td>
-   <td style="text-align:right;"> 70 </td>
-   <td style="text-align:right;"> 58.33 </td>
-  </tr>
-</tbody>
-</table>
-<p><strong>authors</strong></p>
-<table class="table table table-sm table-striped">
-<thead><tr>
-<th style="text-align:left;"> author </th>
-   <th style="text-align:right;"> papers </th>
-   <th style="text-align:left;"> gender </th>
-  </tr></thead>
-<tbody>
-<tr>
-<td style="text-align:left;"> Alexander Repenning </td>
-   <td style="text-align:right;"> 20 </td>
-   <td style="text-align:left;"> male </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> Diana M. Franklin </td>
-   <td style="text-align:right;"> 18 </td>
-   <td style="text-align:left;"> female </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> Maya Israel </td>
-   <td style="text-align:right;"> 18 </td>
-   <td style="text-align:left;"> female </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> Tiffany M. Barnes </td>
-   <td style="text-align:right;"> 18 </td>
-   <td style="text-align:left;"> female </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> Aman Kumar Yadav </td>
-   <td style="text-align:right;"> 16 </td>
-   <td style="text-align:left;"> unassigned </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> Veronica Catete </td>
-   <td style="text-align:right;"> 12 </td>
-   <td style="text-align:left;"> female </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> Ashok Ram Basawapatna </td>
-   <td style="text-align:right;"> 11 </td>
-   <td style="text-align:left;"> male </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> Jennifer L. Albert </td>
-   <td style="text-align:right;"> 11 </td>
-   <td style="text-align:left;"> female </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> Merijke Coenraad </td>
-   <td style="text-align:right;"> 11 </td>
-   <td style="text-align:left;"> unassigned </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> Nicholas Lytle </td>
-   <td style="text-align:right;"> 10 </td>
-   <td style="text-align:left;"> male </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> Deepti Joshi </td>
-   <td style="text-align:right;"> 9 </td>
-   <td style="text-align:left;"> female </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> Eric Wiebe </td>
-   <td style="text-align:right;"> 9 </td>
-   <td style="text-align:left;"> male </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> Erik Barendsen </td>
-   <td style="text-align:right;"> 9 </td>
-   <td style="text-align:left;"> male </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> Jean Salac </td>
-   <td style="text-align:right;"> 9 </td>
-   <td style="text-align:left;"> unassigned </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> Kyu Han Koh </td>
-   <td style="text-align:right;"> 9 </td>
-   <td style="text-align:left;"> male </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> Mark Warschauer </td>
-   <td style="text-align:right;"> 9 </td>
-   <td style="text-align:left;"> male </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> Robin Jocius </td>
-   <td style="text-align:right;"> 9 </td>
-   <td style="text-align:left;"> unassigned </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> Amber Settle </td>
-   <td style="text-align:right;"> 8 </td>
-   <td style="text-align:left;"> female </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> Christina Gardner-McCune </td>
-   <td style="text-align:right;"> 8 </td>
-   <td style="text-align:left;"> female </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> Kyle M. Dunbar </td>
-   <td style="text-align:right;"> 8 </td>
-   <td style="text-align:left;"> male </td>
-  </tr>
-</tbody>
-</table>
-<p><em>20 of 1,756 rows shown; knitr::knit_print(x, n = "all") shows every row, get_results(x, "authors") is the table.</em></p>
-<p>Women hold 54.4% of the assigned authorships, and 51.9% when every
-paper counts once. They are 58.8% of the first authors and 47.2% of the
-last authors of multi-authored papers, 56.3% of the middle authors and
-50.5% of the sole authors. Women are first authors more often, and last
-authors less often, than their share of the authorships gives. The share
-assigned a gender lies between 71.3% (first authors) and 82.1% (sole
-authors). By year, the share of women was 33.3% in 2009 and between
-51.7% and 62.2% from 2018 on.</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">women</span><span class="op">)</span></span></code></pre></div>
-<p><img src="teams-and-gender_files/figure-html/women-plot-1.png" class="r-plt" alt="" width="768" style="display: block; margin: auto;"></p>
-</div>
-<div class="section level2">
-<h2 id="authorship-by-gender">Authorship by gender<a class="anchor" aria-label="anchor" href="#authorship-by-gender"></a>
-</h2>
-<p>The analyses of authorship read the <code>gender</code> column that
-<code><a href="../reference/gender_infer.html">gender_infer()</a></code> adds, so the trend of the share of women is
-an indicator of <code>authorship(analysis = "trends")</code> with
-<code>detailed = TRUE</code>, tested as the others are:</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">gender_trends</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/authorship.html">authorship</a></span><span class="op">(</span><span class="va">gendered</span>, analysis <span class="op">=</span> <span class="st">"trends"</span>, span <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2009</span>, <span class="fl">2026</span><span class="op">)</span>, detailed <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="va">women_by_year</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_results.html">get_results</a></span><span class="op">(</span><span class="va">gender_trends</span>, table <span class="op">=</span> <span class="st">"status"</span>, measure <span class="op">=</span> <span class="st">"gender"</span><span class="op">)</span></span>
-<span><span class="va">women_by_year</span></span></code></pre></div>
-<div style="overflow-x: auto;">
-<table class="table table table-sm table-striped">
-<thead><tr>
-<th style="text-align:left;"> section </th>
-   <th style="text-align:left;"> set </th>
-   <th style="text-align:left;"> indicator </th>
-   <th style="text-align:left;"> label </th>
-   <th style="text-align:left;"> kind </th>
-   <th style="text-align:right;"> years </th>
-   <th style="text-align:right;"> first_year </th>
-   <th style="text-align:right;"> last_year </th>
-   <th style="text-align:right;"> first </th>
-   <th style="text-align:right;"> last </th>
-   <th style="text-align:right;"> slope </th>
-   <th style="text-align:right;"> slope_low </th>
-   <th style="text-align:right;"> slope_high </th>
-   <th style="text-align:right;"> intercept </th>
-   <th style="text-align:right;"> tau </th>
-   <th style="text-align:right;"> p_value </th>
-   <th style="text-align:left;"> exact </th>
-   <th style="text-align:right;"> serial_ratio </th>
-   <th style="text-align:right;"> serial_p </th>
-   <th style="text-align:left;"> trend </th>
-   <th style="text-align:left;"> holds </th>
-   <th style="text-align:left;"> source </th>
-  </tr></thead>
-<tbody>
-<tr>
-<td style="text-align:left;"> Gender </td>
-   <td style="text-align:left;"> detailed </td>
-   <td style="text-align:left;"> women </td>
-   <td style="text-align:left;"> Women, percent of the authorships with a gender </td>
-   <td style="text-align:left;"> share </td>
-   <td style="text-align:right;"> 18 </td>
-   <td style="text-align:right;"> 2009 </td>
-   <td style="text-align:right;"> 2026 </td>
-   <td style="text-align:right;"> 33.33 </td>
-   <td style="text-align:right;"> 58.33 </td>
-   <td style="text-align:right;"> 1.27 </td>
-   <td style="text-align:right;"> 0.595 </td>
-   <td style="text-align:right;"> 1.92 </td>
-   <td style="text-align:right;"> -2,513.56 </td>
-   <td style="text-align:right;"> 0.525 </td>
-   <td style="text-align:right;"> 0.00275 </td>
-   <td style="text-align:left;"> no </td>
-   <td style="text-align:right;"> 1 </td>
-   <td style="text-align:right;"> 0.00275 </td>
-   <td style="text-align:left;"> rising </td>
-   <td style="text-align:left;"> yes </td>
-   <td style="text-align:left;"> Lariviere et al. (2013); West et al. (2013) </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> Gender </td>
-   <td style="text-align:left;"> detailed </td>
-   <td style="text-align:left;"> women_first </td>
-   <td style="text-align:left;"> Women, percent of the first authors with a gender </td>
-   <td style="text-align:left;"> share </td>
-   <td style="text-align:right;"> 18 </td>
-   <td style="text-align:right;"> 2009 </td>
-   <td style="text-align:right;"> 2026 </td>
-   <td style="text-align:right;"> 40 </td>
-   <td style="text-align:right;"> 55.56 </td>
-   <td style="text-align:right;"> 1.50 </td>
-   <td style="text-align:right;"> 0 </td>
-   <td style="text-align:right;"> 2.89 </td>
-   <td style="text-align:right;"> -2,973.43 </td>
-   <td style="text-align:right;"> 0.356 </td>
-   <td style="text-align:right;"> 0.0442 </td>
-   <td style="text-align:left;"> no </td>
-   <td style="text-align:right;"> 0.556 </td>
-   <td style="text-align:right;"> 0.00696 </td>
-   <td style="text-align:left;"> rising </td>
-   <td style="text-align:left;"> yes </td>
-   <td style="text-align:left;"> Lariviere et al. (2013); West et al. (2013) </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> Gender </td>
-   <td style="text-align:left;"> detailed </td>
-   <td style="text-align:left;"> women_last </td>
-   <td style="text-align:left;"> Women, percent of the last authors with a gender </td>
-   <td style="text-align:left;"> share </td>
-   <td style="text-align:right;"> 18 </td>
-   <td style="text-align:right;"> 2009 </td>
-   <td style="text-align:right;"> 2026 </td>
-   <td style="text-align:right;"> 20 </td>
-   <td style="text-align:right;"> 47.50 </td>
-   <td style="text-align:right;"> 0.375 </td>
-   <td style="text-align:right;"> -0.722 </td>
-   <td style="text-align:right;"> 1.56 </td>
-   <td style="text-align:right;"> -710.71 </td>
-   <td style="text-align:right;"> 0.131 </td>
-   <td style="text-align:right;"> 0.471 </td>
-   <td style="text-align:left;"> no </td>
-   <td style="text-align:right;"> 1 </td>
-   <td style="text-align:right;"> 0.471 </td>
-   <td style="text-align:left;"> no trend shown </td>
-   <td style="text-align:left;">  </td>
-   <td style="text-align:left;"> Lariviere et al. (2013); West et al. (2013) </td>
-  </tr>
-</tbody>
-</table>
-</div>
-<p>The share of women among the authorships with a gender rose from
-33.3% in 2009 to 58.3% in 2026, by 1.27 points a year (95% interval
-0.595 to 1.92, p = 0.00275), and among first authors from 40% to 55.6%,
-by 1.50 points a year (0 to 2.89, p = 0.0442). Among last authors it
-shows no trend (20% to 47.5%, p = 0.471).</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">gender_trends</span>, measure <span class="op">=</span> <span class="st">"gender"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="teams-and-gender_files/figure-html/gender-trends-plot-1.png" class="r-plt" alt="" width="768" style="display: block; margin: auto;"></p>
-<p>The cohorts of <code>"survival"</code> are compared by gender with
-<code>gender = "compared"</code>:</p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">survival_by_gender</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/authorship.html">authorship</a></span><span class="op">(</span><span class="va">gendered</span>, analysis <span class="op">=</span> <span class="st">"survival"</span>, gender <span class="op">=</span> <span class="st">"compared"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; author_survival: a last paper in 2024 or later is not an exit (buffer = 3); 547 of 1,756 authors are still active</span></span>
-<span><span class="va">stay_by_gender</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_results.html">get_results</a></span><span class="op">(</span><span class="va">survival_by_gender</span>, table <span class="op">=</span> <span class="st">"gender"</span><span class="op">)</span></span>
-<span><span class="va">stay_by_gender</span></span></code></pre></div>
-<div style="overflow-x: auto;">
-<table class="table table table-sm table-striped">
-<thead><tr>
-<th style="text-align:left;"> gender </th>
-   <th style="text-align:right;"> authors </th>
-   <th style="text-align:right;"> percent_transients </th>
-   <th style="text-align:right;"> percent_lead </th>
-   <th style="text-align:right;"> followed </th>
-   <th style="text-align:right;"> exited </th>
-   <th style="text-align:right;"> active </th>
-   <th style="text-align:right;"> median_years </th>
-   <th style="text-align:right;"> median_lower </th>
-   <th style="text-align:right;"> median_upper </th>
-  </tr></thead>
-<tbody>
-<tr>
-<td style="text-align:left;"> female </td>
-   <td style="text-align:right;"> 694 </td>
-   <td style="text-align:right;"> 74.78 </td>
-   <td style="text-align:right;"> 34.44 </td>
-   <td style="text-align:right;"> 694 </td>
-   <td style="text-align:right;"> 475 </td>
-   <td style="text-align:right;"> 219 </td>
-   <td style="text-align:right;"> 1 </td>
-   <td style="text-align:right;"> 1 </td>
-   <td style="text-align:right;"> 1 </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> male </td>
-   <td style="text-align:right;"> 633 </td>
-   <td style="text-align:right;"> 78.52 </td>
-   <td style="text-align:right;"> 28.91 </td>
-   <td style="text-align:right;"> 633 </td>
-   <td style="text-align:right;"> 452 </td>
-   <td style="text-align:right;"> 181 </td>
-   <td style="text-align:right;"> 1 </td>
-   <td style="text-align:right;"> 1 </td>
-   <td style="text-align:right;"> 1 </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> unassigned </td>
-   <td style="text-align:right;"> 429 </td>
-   <td style="text-align:right;"> 80.42 </td>
-   <td style="text-align:right;"> 36.13 </td>
-   <td style="text-align:right;"> 429 </td>
-   <td style="text-align:right;"> 282 </td>
-   <td style="text-align:right;"> 147 </td>
-   <td style="text-align:right;"> 1 </td>
-   <td style="text-align:right;"> 1 </td>
-   <td style="text-align:right;"> 1 </td>
-  </tr>
-</tbody>
-</table>
-</div>
-<p>Of the 694 women, 74.8% have one paper and 34.4% led a paper at least
-once; of the 633 men, 78.5% have one paper and 28.9% led one. For women,
-men and the unassigned alike, the median author publishes for one
-year.</p>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">survival_by_gender</span>, type <span class="op">=</span> <span class="st">"gender"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="teams-and-gender_files/figure-html/gender-survival-plot-1.png" class="r-plt" alt="" width="768" style="display: block; margin: auto;"></p>
-<p>The turnover and the newcomers of each year are compared in the same
-way, with
-<code>authorship(gendered, analysis = "turnover", gender = "compared")</code>
-and <code>analysis = "joiners"</code>, each drawn with
-<code>plot(x, type = "gender")</code>.</p>
-</div>
-<div class="section level2">
-<h2 id="gender-homophily-in-co-authorship">Gender homophily in co-authorship<a class="anchor" aria-label="anchor" href="#gender-homophily-in-co-authorship"></a>
-</h2>
-<p>Homophily is measured by the coefficient of Holman and Morandin
-(2019). On a paper of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
-authors,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
-of them men, the share of men among the co-authors of a man is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(m - 1)/(n - 1)</annotation></semantics></math>
-and among the co-authors of a woman
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">m/(n - 1)</annotation></semantics></math>.
-Averaged over the papers,</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>P</mi><mi>M</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow></mfrac><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><msub><mi>P</mi><mi>M</mi></msub></mrow></munder><mfrac><mrow><msub><mi>m</mi><mi>i</mi></msub><mo>−</mo><mn>1</mn></mrow><mrow><msub><mi>n</mi><mi>i</mi></msub><mo>−</mo><mn>1</mn></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>q</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>P</mi><mi>W</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow></mfrac><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><msub><mi>P</mi><mi>W</mi></msub></mrow></munder><mfrac><msub><mi>m</mi><mi>i</mi></msub><mrow><msub><mi>n</mi><mi>i</mi></msub><mo>−</mo><mn>1</mn></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>α</mi><mo>=</mo><mi>p</mi><mo>−</mo><mi>q</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">p = \frac{1}{|P_M|} \sum_{i \in P_M} \frac{m_i - 1}{n_i - 1}, \qquad
-q = \frac{1}{|P_W|} \sum_{i \in P_W} \frac{m_i}{n_i - 1}, \qquad
-\alpha = p - q,</annotation></semantics></math></p>
-<p>where
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>M</mi></msub><annotation encoding="application/x-tex">P_M</annotation></semantics></math>
-is the set of papers with at least one man and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>W</mi></msub><annotation encoding="application/x-tex">P_W</annotation></semantics></math>
-the set with at least one woman. Because nobody is their own co-author,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
-is negative under chance on small teams, so the measure is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>α</mi><mo>′</mo></msup><mo>=</mo><mi>α</mi><mo>−</mo><msub><mi>α</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\alpha' = \alpha - \alpha_0</annotation></semantics></math>,
-where
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\alpha_0</annotation></semantics></math>
-is the median of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
-over corpora in which the genders are shuffled among the author places,
-each paper keeping its number of authors;
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>α</mi><mo>′</mo></msup><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\alpha' &gt; 0</annotation></semantics></math>
-is homophily. The same is computed for first and for last authors. A
-paper counts when it has two authors or more, each with a gender. The
-shuffles run within each venue and year, so that a venue or a year with
-more women does not appear as homophily. The p-value is two-sided,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1 + b)/(1 + B)</annotation></semantics></math>
-for
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
-of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
-shuffles at least as far from the centre of the null as the data
-(Phipson &amp; Smyth, 2010), and is not adjusted for the three rows.</p>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">homophily</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gender_homophily.html">gender_homophily</a></span><span class="op">(</span><span class="va">gendered</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; gender_homophily: 253 of 760 papers with authors have two authors or more, each with a gender; 123 have one author and 384 an author without one</span></span>
-<span><span class="co">#&gt; gender_homophily: 40 of 253 papers (16%) are alone in their journal x year stratum, 73 more in strata of 2-3; a shuffle keeps the mix of men and women of a paper alone (only the order of its byline can change), so for all authors it is the same in the data and the null</span></span>
-<span><span class="co">#&gt; gender_homophily: 238 of 919 author places (26%) are of an author seen before; the shuffle is place by place, which reads the papers of one team as independent and can make the p-value too small. `shuffle = "authors"` keeps the gender of each author</span></span>
-<span><span class="va">homophily</span></span></code></pre></div>
-<p><strong>Gender homophily of co-authorship, 253 papers, 1000 shuffles of places within journal and year; alpha_prime interval on a bank of 50 shuffles</strong></p>
-<table class="table table table-sm table-striped">
-<thead><tr>
-<th style="text-align:left;"> authors </th>
-   <th style="text-align:right;"> papers </th>
-   <th style="text-align:right;"> p </th>
-   <th style="text-align:right;"> q </th>
-   <th style="text-align:right;"> alpha </th>
-   <th style="text-align:right;"> conf_low </th>
-   <th style="text-align:right;"> conf_high </th>
-   <th style="text-align:right;"> null_median </th>
-   <th style="text-align:right;"> alpha_prime </th>
-   <th style="text-align:right;"> p_value </th>
-   <th style="text-align:right;"> alpha_prime_low </th>
-   <th style="text-align:right;"> alpha_prime_high </th>
-   <th style="text-align:right;"> shuffles </th>
-   <th style="text-align:right;"> resamples </th>
-   <th style="text-align:right;"> alpha_prime_resamples </th>
-  </tr></thead>
-<tbody>
-<tr>
-<td style="text-align:left;"> all </td>
-   <td style="text-align:right;"> 253 </td>
-   <td style="text-align:right;"> 0.347 </td>
-   <td style="text-align:right;"> 0.587 </td>
-   <td style="text-align:right;"> -0.24 </td>
-   <td style="text-align:right;"> -0.307 </td>
-   <td style="text-align:right;"> -0.17 </td>
-   <td style="text-align:right;"> -0.254 </td>
-   <td style="text-align:right;"> 0.0134 </td>
-   <td style="text-align:right;"> 0.601 </td>
-   <td style="text-align:right;"> -0.0477 </td>
-   <td style="text-align:right;"> 0.0699 </td>
-   <td style="text-align:right;"> 1,000 </td>
-   <td style="text-align:right;"> 1,000 </td>
-   <td style="text-align:right;"> 1,000 </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> first </td>
-   <td style="text-align:right;"> 253 </td>
-   <td style="text-align:right;"> 0.524 </td>
-   <td style="text-align:right;"> 0.477 </td>
-   <td style="text-align:right;"> 0.0463 </td>
-   <td style="text-align:right;"> -0.051 </td>
-   <td style="text-align:right;"> 0.149 </td>
-   <td style="text-align:right;"> 0.0168 </td>
-   <td style="text-align:right;"> 0.0295 </td>
-   <td style="text-align:right;"> 0.453 </td>
-   <td style="text-align:right;"> -0.057 </td>
-   <td style="text-align:right;"> 0.119 </td>
-   <td style="text-align:right;"> 1,000 </td>
-   <td style="text-align:right;"> 1,000 </td>
-   <td style="text-align:right;"> 1,000 </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> last </td>
-   <td style="text-align:right;"> 253 </td>
-   <td style="text-align:right;"> 0.464 </td>
-   <td style="text-align:right;"> 0.415 </td>
-   <td style="text-align:right;"> 0.0493 </td>
-   <td style="text-align:right;"> -0.0549 </td>
-   <td style="text-align:right;"> 0.146 </td>
-   <td style="text-align:right;"> 0.0155 </td>
-   <td style="text-align:right;"> 0.0339 </td>
-   <td style="text-align:right;"> 0.393 </td>
-   <td style="text-align:right;"> -0.0679 </td>
-   <td style="text-align:right;"> 0.113 </td>
-   <td style="text-align:right;"> 1,000 </td>
-   <td style="text-align:right;"> 1,000 </td>
-   <td style="text-align:right;"> 1,000 </td>
-  </tr>
-</tbody>
-</table>
-<p><strong>strata</strong></p>
-<table class="table table table-sm table-striped">
-<thead><tr>
-<th style="text-align:left;"> journal </th>
-   <th style="text-align:right;"> year </th>
-   <th style="text-align:right;"> papers </th>
-   <th style="text-align:right;"> authorships </th>
-   <th style="text-align:right;"> women </th>
-   <th style="text-align:left;"> kept </th>
-  </tr></thead>
-<tbody>
-<tr>
-<td style="text-align:left;"> ACM Technical Symposium on Computer Science Education (SIGCSE) </td>
-   <td style="text-align:right;"> 2019 </td>
-   <td style="text-align:right;"> 11 </td>
-   <td style="text-align:right;"> 40 </td>
-   <td style="text-align:right;"> 0.625 </td>
-   <td style="text-align:left;"> yes </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> ACM Technical Symposium on Computer Science Education (SIGCSE) </td>
-   <td style="text-align:right;"> 2024 </td>
-   <td style="text-align:right;"> 11 </td>
-   <td style="text-align:right;"> 47 </td>
-   <td style="text-align:right;"> 0.553 </td>
-   <td style="text-align:left;"> yes </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> ACM Technical Symposium on Computer Science Education (SIGCSE) </td>
-   <td style="text-align:right;"> 2018 </td>
-   <td style="text-align:right;"> 9 </td>
-   <td style="text-align:right;"> 33 </td>
-   <td style="text-align:right;"> 0.545 </td>
-   <td style="text-align:left;"> yes </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> ACM Technical Symposium on Computer Science Education (SIGCSE) </td>
-   <td style="text-align:right;"> 2020 </td>
-   <td style="text-align:right;"> 9 </td>
-   <td style="text-align:right;"> 42 </td>
-   <td style="text-align:right;"> 0.524 </td>
-   <td style="text-align:left;"> yes </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> ACM Conference on Innovation and Technology in Computer Science Education (IT... </td>
-   <td style="text-align:right;"> 2025 </td>
-   <td style="text-align:right;"> 7 </td>
-   <td style="text-align:right;"> 20 </td>
-   <td style="text-align:right;"> 0.75 </td>
-   <td style="text-align:left;"> yes </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> ACM Technical Symposium on Computer Science Education (SIGCSE) </td>
-   <td style="text-align:right;"> 2022 </td>
-   <td style="text-align:right;"> 7 </td>
-   <td style="text-align:right;"> 44 </td>
-   <td style="text-align:right;"> 0.705 </td>
-   <td style="text-align:left;"> yes </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> ACM Technical Symposium on Computer Science Education (SIGCSE) </td>
-   <td style="text-align:right;"> 2013 </td>
-   <td style="text-align:right;"> 6 </td>
-   <td style="text-align:right;"> 20 </td>
-   <td style="text-align:right;"> 0.5 </td>
-   <td style="text-align:left;"> yes </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> ACM Technical Symposium on Computer Science Education (SIGCSE) </td>
-   <td style="text-align:right;"> 2017 </td>
-   <td style="text-align:right;"> 6 </td>
-   <td style="text-align:right;"> 24 </td>
-   <td style="text-align:right;"> 0.542 </td>
-   <td style="text-align:left;"> yes </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> ACM Technical Symposium on Computer Science Education (SIGCSE) </td>
-   <td style="text-align:right;"> 2026 </td>
-   <td style="text-align:right;"> 6 </td>
-   <td style="text-align:right;"> 28 </td>
-   <td style="text-align:right;"> 0.571 </td>
-   <td style="text-align:left;"> yes </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> ACM Conference on Innovation and Technology in Computer Science Education (IT... </td>
-   <td style="text-align:right;"> 2023 </td>
-   <td style="text-align:right;"> 5 </td>
-   <td style="text-align:right;"> 19 </td>
-   <td style="text-align:right;"> 0.579 </td>
-   <td style="text-align:left;"> yes </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> ACM Technical Symposium on Computer Science Education (SIGCSE) </td>
-   <td style="text-align:right;"> 2014 </td>
-   <td style="text-align:right;"> 5 </td>
-   <td style="text-align:right;"> 16 </td>
-   <td style="text-align:right;"> 0.625 </td>
-   <td style="text-align:left;"> yes </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> ACM Technical Symposium on Computer Science Education (SIGCSE) </td>
-   <td style="text-align:right;"> 2016 </td>
-   <td style="text-align:right;"> 5 </td>
-   <td style="text-align:right;"> 14 </td>
-   <td style="text-align:right;"> 0.429 </td>
-   <td style="text-align:left;"> yes </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> Computer Science Education </td>
-   <td style="text-align:right;"> 2026 </td>
-   <td style="text-align:right;"> 5 </td>
-   <td style="text-align:right;"> 19 </td>
-   <td style="text-align:right;"> 0.632 </td>
-   <td style="text-align:left;"> yes </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> ACM Conference on Innovation and Technology in Computer Science Education (IT... </td>
-   <td style="text-align:right;"> 2013 </td>
-   <td style="text-align:right;"> 4 </td>
-   <td style="text-align:right;"> 13 </td>
-   <td style="text-align:right;"> 0.538 </td>
-   <td style="text-align:left;"> yes </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> ACM Conference on Innovation and Technology in Computer Science Education (IT... </td>
-   <td style="text-align:right;"> 2018 </td>
-   <td style="text-align:right;"> 4 </td>
-   <td style="text-align:right;"> 10 </td>
-   <td style="text-align:right;"> 0.6 </td>
-   <td style="text-align:left;"> yes </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> ACM Conference on Innovation and Technology in Computer Science Education (IT... </td>
-   <td style="text-align:right;"> 2022 </td>
-   <td style="text-align:right;"> 4 </td>
-   <td style="text-align:right;"> 13 </td>
-   <td style="text-align:right;"> 0.538 </td>
-   <td style="text-align:left;"> yes </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> ACM Technical Symposium on Computer Science Education (SIGCSE) </td>
-   <td style="text-align:right;"> 2010 </td>
-   <td style="text-align:right;"> 4 </td>
-   <td style="text-align:right;"> 17 </td>
-   <td style="text-align:right;"> 0.412 </td>
-   <td style="text-align:left;"> yes </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> ACM Technical Symposium on Computer Science Education (SIGCSE) </td>
-   <td style="text-align:right;"> 2011 </td>
-   <td style="text-align:right;"> 4 </td>
-   <td style="text-align:right;"> 19 </td>
-   <td style="text-align:right;"> 0.316 </td>
-   <td style="text-align:left;"> yes </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> ACM Technical Symposium on Computer Science Education (SIGCSE) </td>
-   <td style="text-align:right;"> 2021 </td>
-   <td style="text-align:right;"> 4 </td>
-   <td style="text-align:right;"> 11 </td>
-   <td style="text-align:right;"> 0.273 </td>
-   <td style="text-align:left;"> yes </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> ACM Technical Symposium on Computer Science Education (SIGCSE) </td>
-   <td style="text-align:right;"> 2025 </td>
-   <td style="text-align:right;"> 4 </td>
-   <td style="text-align:right;"> 17 </td>
-   <td style="text-align:right;"> 0.353 </td>
-   <td style="text-align:left;"> yes </td>
-  </tr>
-</tbody>
-</table>
-<p><em>20 of 95 rows shown; knitr::knit_print(x, n = "all") shows every row, get_results(x, "strata") is the table.</em></p>
-<p>Of the 760 papers, 253 have two authors or more, each with a gender.
-On these, the co-authors of a man are on average 34.7% men
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>)
-and those of a woman 58.7% men
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>),
-so
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
-for all authors is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.24</mn></mrow><annotation encoding="application/x-tex">-0.24</annotation></semantics></math>;
-the shuffles give
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.254</mn></mrow><annotation encoding="application/x-tex">-0.254</annotation></semantics></math>,
-and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>α</mi><mo>′</mo></msup><annotation encoding="application/x-tex">\alpha'</annotation></semantics></math>
-is 0.0134 (95% interval
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.0477</mn></mrow><annotation encoding="application/x-tex">-0.0477</annotation></semantics></math>
-to 0.0699, p = 0.601). For first authors
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>α</mi><mo>′</mo></msup><annotation encoding="application/x-tex">\alpha'</annotation></semantics></math>
-is 0.0295
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.057</mn></mrow><annotation encoding="application/x-tex">-0.057</annotation></semantics></math>
-to 0.119, p = 0.453) and for last authors 0.0339
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.0679</mn></mrow><annotation encoding="application/x-tex">-0.0679</annotation></semantics></math>
-to 0.113, p = 0.393). No set of authors shows homophily: the observed
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
-lies close to the median of the shuffled corpora, and every interval of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>α</mi><mo>′</mo></msup><annotation encoding="application/x-tex">\alpha'</annotation></semantics></math>
-includes 0.</p>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">homophily</span>, case <span class="op">=</span> <span class="st">"asis"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="teams-and-gender_files/figure-html/homophily-plot-1.png" class="r-plt" alt="" width="768" style="display: block; margin: auto;"></p>
-<p>Of the 253 papers, 40 are alone in their venue and year, so their
-genders cannot be exchanged with another paper’s. Shuffling within years
-alone keeps them in the null:</p>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">homophily_year</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gender_homophily.html">gender_homophily</a></span><span class="op">(</span><span class="va">gendered</span>, within <span class="op">=</span> <span class="st">"year"</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; gender_homophily: 253 of 760 papers with authors have two authors or more, each with a gender; 123 have one author and 384 an author without one</span></span>
-<span><span class="co">#&gt; gender_homophily: 238 of 919 author places (26%) are of an author seen before; the shuffle is place by place, which reads the papers of one team as independent and can make the p-value too small. `shuffle = "authors"` keeps the gender of each author</span></span>
-<span><span class="va">homophily_year_table</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_results.html">get_results</a></span><span class="op">(</span><span class="va">homophily_year</span>, table <span class="op">=</span> <span class="st">"homophily"</span><span class="op">)</span></span>
-<span><span class="va">homophily_year_table</span></span></code></pre></div>
-<div style="overflow-x: auto;">
-<table class="table table table-sm table-striped">
-<thead><tr>
-<th style="text-align:left;"> authors </th>
-   <th style="text-align:right;"> papers </th>
-   <th style="text-align:right;"> p </th>
-   <th style="text-align:right;"> q </th>
-   <th style="text-align:right;"> alpha </th>
-   <th style="text-align:right;"> conf_low </th>
-   <th style="text-align:right;"> conf_high </th>
-   <th style="text-align:right;"> null_median </th>
-   <th style="text-align:right;"> alpha_prime </th>
-   <th style="text-align:right;"> p_value </th>
-   <th style="text-align:right;"> alpha_prime_low </th>
-   <th style="text-align:right;"> alpha_prime_high </th>
-   <th style="text-align:right;"> shuffles </th>
-   <th style="text-align:right;"> resamples </th>
-   <th style="text-align:right;"> alpha_prime_resamples </th>
-  </tr></thead>
-<tbody>
-<tr>
-<td style="text-align:left;"> all </td>
-   <td style="text-align:right;"> 253 </td>
-   <td style="text-align:right;"> 0.347 </td>
-   <td style="text-align:right;"> 0.587 </td>
-   <td style="text-align:right;"> -0.24 </td>
-   <td style="text-align:right;"> -0.307 </td>
-   <td style="text-align:right;"> -0.17 </td>
-   <td style="text-align:right;"> -0.26 </td>
-   <td style="text-align:right;"> 0.0194 </td>
-   <td style="text-align:right;"> 0.518 </td>
-   <td style="text-align:right;"> -0.0501 </td>
-   <td style="text-align:right;"> 0.0889 </td>
-   <td style="text-align:right;"> 1,000 </td>
-   <td style="text-align:right;"> 1,000 </td>
-   <td style="text-align:right;"> 1,000 </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> first </td>
-   <td style="text-align:right;"> 253 </td>
-   <td style="text-align:right;"> 0.524 </td>
-   <td style="text-align:right;"> 0.477 </td>
-   <td style="text-align:right;"> 0.0463 </td>
-   <td style="text-align:right;"> -0.051 </td>
-   <td style="text-align:right;"> 0.149 </td>
-   <td style="text-align:right;"> 0.00612 </td>
-   <td style="text-align:right;"> 0.0402 </td>
-   <td style="text-align:right;"> 0.382 </td>
-   <td style="text-align:right;"> -0.0601 </td>
-   <td style="text-align:right;"> 0.141 </td>
-   <td style="text-align:right;"> 1,000 </td>
-   <td style="text-align:right;"> 1,000 </td>
-   <td style="text-align:right;"> 1,000 </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> last </td>
-   <td style="text-align:right;"> 253 </td>
-   <td style="text-align:right;"> 0.464 </td>
-   <td style="text-align:right;"> 0.415 </td>
-   <td style="text-align:right;"> 0.0493 </td>
-   <td style="text-align:right;"> -0.0549 </td>
-   <td style="text-align:right;"> 0.146 </td>
-   <td style="text-align:right;"> 0.00454 </td>
-   <td style="text-align:right;"> 0.0448 </td>
-   <td style="text-align:right;"> 0.329 </td>
-   <td style="text-align:right;"> -0.0698 </td>
-   <td style="text-align:right;"> 0.135 </td>
-   <td style="text-align:right;"> 1,000 </td>
-   <td style="text-align:right;"> 1,000 </td>
-   <td style="text-align:right;"> 1,000 </td>
-  </tr>
-</tbody>
-</table>
-</div>
-<p>Within years,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>α</mi><mo>′</mo></msup><annotation encoding="application/x-tex">\alpha'</annotation></semantics></math>
-is 0.0194 for all authors (p = 0.518), 0.0402 for first authors (p =
-0.382) and 0.0448 for last authors (p = 0.329), and every interval still
-includes 0. The shuffles are random, so the analysis within venues and
-years is repeated with a second seed:</p>
-<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">homophily_seed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gender_homophily.html">gender_homophily</a></span><span class="op">(</span><span class="va">gendered</span>, seed <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="co">#&gt; gender_homophily: 253 of 760 papers with authors have two authors or more, each with a gender; 123 have one author and 384 an author without one</span></span>
-<span><span class="co">#&gt; gender_homophily: 40 of 253 papers (16%) are alone in their journal x year stratum, 73 more in strata of 2-3; a shuffle keeps the mix of men and women of a paper alone (only the order of its byline can change), so for all authors it is the same in the data and the null</span></span>
-<span><span class="co">#&gt; gender_homophily: 238 of 919 author places (26%) are of an author seen before; the shuffle is place by place, which reads the papers of one team as independent and can make the p-value too small. `shuffle = "authors"` keeps the gender of each author</span></span>
-<span><span class="va">homophily_seed_table</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_results.html">get_results</a></span><span class="op">(</span><span class="va">homophily_seed</span>, table <span class="op">=</span> <span class="st">"homophily"</span><span class="op">)</span></span>
-<span><span class="va">homophily_seed_table</span></span></code></pre></div>
-<div style="overflow-x: auto;">
-<table class="table table table-sm table-striped">
-<thead><tr>
-<th style="text-align:left;"> authors </th>
-   <th style="text-align:right;"> papers </th>
-   <th style="text-align:right;"> p </th>
-   <th style="text-align:right;"> q </th>
-   <th style="text-align:right;"> alpha </th>
-   <th style="text-align:right;"> conf_low </th>
-   <th style="text-align:right;"> conf_high </th>
-   <th style="text-align:right;"> null_median </th>
-   <th style="text-align:right;"> alpha_prime </th>
-   <th style="text-align:right;"> p_value </th>
-   <th style="text-align:right;"> alpha_prime_low </th>
-   <th style="text-align:right;"> alpha_prime_high </th>
-   <th style="text-align:right;"> shuffles </th>
-   <th style="text-align:right;"> resamples </th>
-   <th style="text-align:right;"> alpha_prime_resamples </th>
-  </tr></thead>
-<tbody>
-<tr>
-<td style="text-align:left;"> all </td>
-   <td style="text-align:right;"> 253 </td>
-   <td style="text-align:right;"> 0.347 </td>
-   <td style="text-align:right;"> 0.587 </td>
-   <td style="text-align:right;"> -0.24 </td>
-   <td style="text-align:right;"> -0.31 </td>
-   <td style="text-align:right;"> -0.172 </td>
-   <td style="text-align:right;"> -0.254 </td>
-   <td style="text-align:right;"> 0.0138 </td>
-   <td style="text-align:right;"> 0.581 </td>
-   <td style="text-align:right;"> -0.0449 </td>
-   <td style="text-align:right;"> 0.0765 </td>
-   <td style="text-align:right;"> 1,000 </td>
-   <td style="text-align:right;"> 1,000 </td>
-   <td style="text-align:right;"> 1,000 </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> first </td>
-   <td style="text-align:right;"> 253 </td>
-   <td style="text-align:right;"> 0.524 </td>
-   <td style="text-align:right;"> 0.477 </td>
-   <td style="text-align:right;"> 0.0463 </td>
-   <td style="text-align:right;"> -0.0537 </td>
-   <td style="text-align:right;"> 0.144 </td>
-   <td style="text-align:right;"> 0.0167 </td>
-   <td style="text-align:right;"> 0.0297 </td>
-   <td style="text-align:right;"> 0.451 </td>
-   <td style="text-align:right;"> -0.0544 </td>
-   <td style="text-align:right;"> 0.118 </td>
-   <td style="text-align:right;"> 1,000 </td>
-   <td style="text-align:right;"> 1,000 </td>
-   <td style="text-align:right;"> 1,000 </td>
-  </tr>
-<tr>
-<td style="text-align:left;"> last </td>
-   <td style="text-align:right;"> 253 </td>
-   <td style="text-align:right;"> 0.464 </td>
-   <td style="text-align:right;"> 0.415 </td>
-   <td style="text-align:right;"> 0.0493 </td>
-   <td style="text-align:right;"> -0.0506 </td>
-   <td style="text-align:right;"> 0.14 </td>
-   <td style="text-align:right;"> 0.0168 </td>
-   <td style="text-align:right;"> 0.0326 </td>
-   <td style="text-align:right;"> 0.391 </td>
-   <td style="text-align:right;"> -0.0566 </td>
-   <td style="text-align:right;"> 0.115 </td>
-   <td style="text-align:right;"> 1,000 </td>
-   <td style="text-align:right;"> 1,000 </td>
-   <td style="text-align:right;"> 1,000 </td>
-  </tr>
-</tbody>
-</table>
-</div>
-<p>With seed 2,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>α</mi><mo>′</mo></msup><annotation encoding="application/x-tex">\alpha'</annotation></semantics></math>
-is 0.0138, 0.0297 and 0.0326, with p-values of 0.581, 0.451 and 0.391:
-the conclusion does not depend on the seed or on the strata. In this
-corpus men and women write with each other about as often as chance
-would have them.</p>
-</div>
-<div class="section level2">
 <h2 id="every-table-and-figure-of-the-authorship">Every table and figure of the authorship<a class="anchor" aria-label="anchor" href="#every-table-and-figure-of-the-authorship"></a>
 </h2>
 <p>Every table and every figure of authorship is taken from the one
 result of <code><a href="../reference/authorship.html">authorship()</a></code>, in the same way.</p>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Run: authorship(data, analysis = )</span></span>
 <span><span class="va">whole</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/authorship.html">authorship</a></span><span class="op">(</span><span class="va">ct</span><span class="op">)</span>                                 <span class="co"># the three core analyses</span></span>
 <span><span class="va">whole</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/authorship.html">authorship</a></span><span class="op">(</span><span class="va">ct</span>, analysis <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span>               <span class="co"># every analysis</span></span>
@@ -4115,34 +3009,10 @@ result of <code><a href="../reference/authorship.html">authorship()</a></code>, 
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">whole</span>, analysis <span class="op">=</span> <span class="st">"joiners"</span><span class="op">)</span>                                    <span class="co"># newcomers and freshness by year</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">whole</span>, analysis <span class="op">=</span> <span class="st">"order"</span><span class="op">)</span>                                      <span class="co"># alphabetical bylines against chance</span></span>
 <span></span>
-<span><span class="co"># By gender: the data with gender_infer(), then gender = "compared"</span></span>
-<span><span class="va">gendered</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gender_infer.html">gender_infer</a></span><span class="op">(</span><span class="va">ct</span><span class="op">)</span></span>
-<span><span class="va">gender_trends</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/authorship.html">authorship</a></span><span class="op">(</span><span class="va">gendered</span>, analysis <span class="op">=</span> <span class="st">"trends"</span>, detailed <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">gender_trends</span>, measure <span class="op">=</span> <span class="st">"gender"</span><span class="op">)</span>                              <span class="co"># the share of women, of first and of last authors</span></span>
-<span><span class="va">turnover_by_gender</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/authorship.html">authorship</a></span><span class="op">(</span><span class="va">gendered</span>, analysis <span class="op">=</span> <span class="st">"turnover"</span>, gender <span class="op">=</span> <span class="st">"compared"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/get_results.html">get_results</a></span><span class="op">(</span><span class="va">turnover_by_gender</span>, table <span class="op">=</span> <span class="st">"gender"</span><span class="op">)</span>                    <span class="co"># the four classes by gender and year</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">turnover_by_gender</span>, type <span class="op">=</span> <span class="st">"gender"</span><span class="op">)</span></span>
-<span><span class="va">joiners_by_gender</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/authorship.html">authorship</a></span><span class="op">(</span><span class="va">gendered</span>, analysis <span class="op">=</span> <span class="st">"joiners"</span>, gender <span class="op">=</span> <span class="st">"compared"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/get_results.html">get_results</a></span><span class="op">(</span><span class="va">joiners_by_gender</span>, table <span class="op">=</span> <span class="st">"gender"</span><span class="op">)</span>                     <span class="co"># newcomers by gender and year</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">joiners_by_gender</span>, type <span class="op">=</span> <span class="st">"gender"</span><span class="op">)</span></span>
-<span><span class="va">survival_by_gender</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/authorship.html">authorship</a></span><span class="op">(</span><span class="va">gendered</span>, analysis <span class="op">=</span> <span class="st">"survival"</span>, gender <span class="op">=</span> <span class="st">"compared"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/get_results.html">get_results</a></span><span class="op">(</span><span class="va">survival_by_gender</span>, table <span class="op">=</span> <span class="st">"gender"</span><span class="op">)</span>                    <span class="co"># the cohorts of each gender, together</span></span>
-<span><span class="fu"><a href="../reference/get_results.html">get_results</a></span><span class="op">(</span><span class="va">survival_by_gender</span>, table <span class="op">=</span> <span class="st">"gender_survival"</span><span class="op">)</span>           <span class="co"># the share still publishing by gender</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">survival_by_gender</span>, type <span class="op">=</span> <span class="st">"gender"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># The functions of their own</span></span>
+<span><span class="co"># The function of its own</span></span>
 <span><span class="va">impact</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/team_impact.html">team_impact</a></span><span class="op">(</span><span class="va">ct</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span>                               <span class="co"># team and solo papers by year, with the RTI</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">impact</span><span class="op">)</span></span>
-<span><span class="va">impact_by_venue</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/team_impact.html">team_impact</a></span><span class="op">(</span><span class="va">ct</span>, by <span class="op">=</span> <span class="st">"journal"</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span>      <span class="co"># by venue and year (no figure)</span></span>
-<span><span class="va">names_read</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gender_infer.html">gender_infer</a></span><span class="op">(</span><span class="va">ct</span>, output <span class="op">=</span> <span class="st">"authors"</span><span class="op">)</span>                   <span class="co"># one row per author: name read, gender, why not</span></span>
-<span><span class="va">women</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gender_authorship.html">gender_authorship</a></span><span class="op">(</span><span class="va">gendered</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/get_results.html">get_results</a></span><span class="op">(</span><span class="va">women</span>, table <span class="op">=</span> <span class="st">"positions"</span><span class="op">)</span>                              <span class="co"># the share of women by place on the byline</span></span>
-<span><span class="fu"><a href="../reference/get_results.html">get_results</a></span><span class="op">(</span><span class="va">women</span>, table <span class="op">=</span> <span class="st">"years"</span><span class="op">)</span>                                  <span class="co"># the share of women by year</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">women</span><span class="op">)</span></span>
-<span><span class="va">homophily</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gender_homophily.html">gender_homophily</a></span><span class="op">(</span><span class="va">gendered</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/get_results.html">get_results</a></span><span class="op">(</span><span class="va">homophily</span>, table <span class="op">=</span> <span class="st">"homophily"</span><span class="op">)</span>                          <span class="co"># alpha, its null and alpha prime</span></span>
-<span><span class="fu"><a href="../reference/get_results.html">get_results</a></span><span class="op">(</span><span class="va">homophily</span>, table <span class="op">=</span> <span class="st">"strata"</span><span class="op">)</span>                             <span class="co"># the venues and years shuffled within</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">homophily</span>, case <span class="op">=</span> <span class="st">"asis"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">impact_by_venue</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/team_impact.html">team_impact</a></span><span class="op">(</span><span class="va">ct</span>, by <span class="op">=</span> <span class="st">"journal"</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span>      <span class="co"># by venue and year (no figure)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
@@ -4174,12 +3044,6 @@ performance. <em>Science, 308</em>(5722), 697–702. <a href="https://doi.org/10
 <p>Hamed, K. H., &amp; Rao, A. R. (1998). A modified Mann-Kendall trend
 test for autocorrelated data. <em>Journal of Hydrology, 204</em>(1–4),
 182–196. <a href="https://doi.org/10.1016/S0022-1694(97)00125-X" class="external-link uri">https://doi.org/10.1016/S0022-1694(97)00125-X</a></p>
-<p>Holman, L., &amp; Morandin, C. (2019). Researchers collaborate with
-same-gendered colleagues more often than expected across the life
-sciences. <em>PLOS ONE, 14</em>(4), e0216128. <a href="https://doi.org/10.1371/journal.pone.0216128" class="external-link uri">https://doi.org/10.1371/journal.pone.0216128</a></p>
-<p>Holman, L., Stuart-Fox, D., &amp; Hauser, C. E. (2018). The gender
-gap in science: How long until women are equally represented? <em>PLOS
-Biology, 16</em>(4), e2004956. <a href="https://doi.org/10.1371/journal.pbio.2004956" class="external-link uri">https://doi.org/10.1371/journal.pbio.2004956</a></p>
 <p>Kwiek, M., &amp; Szymula, L. (2024). Quantifying attrition in
 science: A cohort-based, longitudinal study of scientists in 38 OECD
 countries. <em>Higher Education, 89</em>(6), 1465–1493. <a href="https://doi.org/10.1007/s10734-024-01284-0" class="external-link uri">https://doi.org/10.1007/s10734-024-01284-0</a></p>
@@ -4187,9 +3051,6 @@ countries. <em>Higher Education, 89</em>(6), 1465–1493. <a href="https://doi.o
 Team size matters: Collaboration and scientific impact since 1900.
 <em>Journal of the Association for Information Science and Technology,
 66</em>(7), 1323–1332. <a href="https://doi.org/10.1002/asi.23266" class="external-link uri">https://doi.org/10.1002/asi.23266</a></p>
-<p>Larivière, V., Ni, C., Gingras, Y., Cronin, B., &amp; Sugimoto, C. R.
-(2013). Bibliometrics: Global gender disparities in science. <em>Nature,
-504</em>(7479), 211–213. <a href="https://doi.org/10.1038/504211a" class="external-link uri">https://doi.org/10.1038/504211a</a></p>
 <p>López-Pernas, S., Saqr, M., &amp; Apiola, M. (2023). Scientometrics:
 A concise introduction and a detailed methodology for mapping the
 scientific field of computing education research. In M. Apiola, S.
@@ -4205,19 +3066,12 @@ productivity. <em>Journal of the Washington Academy of Sciences,
 demographics of scientific careers: The rise of the temporary workforce.
 <em>Proceedings of the National Academy of Sciences, 115</em>(50),
 12616–12623. <a href="https://doi.org/10.1073/pnas.1800478115" class="external-link uri">https://doi.org/10.1073/pnas.1800478115</a></p>
-<p>Phipson, B., &amp; Smyth, G. K. (2010). Permutation p-values should
-never be zero: Calculating exact p-values when permutations are randomly
-drawn. <em>Statistical Applications in Genetics and Molecular Biology,
-9</em>(1), Article 39. <a href="https://doi.org/10.2202/1544-6115.1585" class="external-link uri">https://doi.org/10.2202/1544-6115.1585</a></p>
 <p>Price, D. J. de S., &amp; Gursey, S. (1975). Studies in
 scientometrics I: Transience and continuance in scientific authorship.
 <em>Ciencia da Informacao, 4</em>(1), 27–40.</p>
 <p>Priem, J., Piwowar, H., &amp; Orr, R. (2022). OpenAlex: A fully-open
 index of scholarly works, authors, venues, institutions, and concepts.
 <a href="https://doi.org/10.48550/arXiv.2205.01833" class="external-link uri">https://doi.org/10.48550/arXiv.2205.01833</a></p>
-<p>Santamaría, L., &amp; Mihaljević, H. (2018). Comparison and benchmark
-of name-to-gender inference services. <em>PeerJ Computer Science,
-4</em>, e156. <a href="https://doi.org/10.7717/peerj-cs.156" class="external-link uri">https://doi.org/10.7717/peerj-cs.156</a></p>
 <p>Saqr, M., Ng, K., Oyelere, S. S., &amp; Tedre, M. (2021). People,
 ideas, milestones: A scientometric study of computational thinking.
 <em>ACM Transactions on Computing Education, 21</em>(3), 1–17. <a href="https://doi.org/10.1145/3445984" class="external-link uri">https://doi.org/10.1145/3445984</a></p>
@@ -4236,9 +3090,6 @@ collaboration: A review. <em>Journal of Information Science, 6</em>(1),
 <p>Waltman, L. (2012). An empirical analysis of the use of alphabetical
 authorship in scientific publishing. <em>Journal of Informetrics,
 6</em>(4), 700–711. <a href="https://doi.org/10.1016/j.joi.2012.07.008" class="external-link uri">https://doi.org/10.1016/j.joi.2012.07.008</a></p>
-<p>West, J. D., Jacquet, J., King, M. M., Correll, S. J., &amp;
-Bergstrom, C. T. (2013). The role of gender in scholarly authorship.
-<em>PLOS ONE, 8</em>(7), e66212. <a href="https://doi.org/10.1371/journal.pone.0066212" class="external-link uri">https://doi.org/10.1371/journal.pone.0066212</a></p>
 <p>Wuchty, S., Jones, B. F., &amp; Uzzi, B. (2007). The increasing
 dominance of teams in production of knowledge. <em>Science,
 316</em>(5827), 1036–1039. <a href="https://doi.org/10.1126/science.1136099" class="external-link uri">https://doi.org/10.1126/science.1136099</a></p>

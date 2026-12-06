@@ -17,7 +17,7 @@ decision; capitals and spaces around a decision do not matter."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -29,12 +29,14 @@ decision; capitals and spaces around a decision do not matter."></head><body>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/reading-data.html">Reading and preparing bibliographic data</a></li>
+    <li><a class="dropdown-item" href="../articles/subsetting.html">Subsetting a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/overview.html">An overview of a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/describing-literature.html">Describing a field</a></li>
     <li><a class="dropdown-item" href="../articles/field-development.html">The development of a field over time</a></li>
     <li><a class="dropdown-item" href="../articles/sources.html">The sources of a field</a></li>
     <li><a class="dropdown-item" href="../articles/authors.html">The authors of a field</a></li>
-    <li><a class="dropdown-item" href="../articles/teams-and-gender.html">How a field authors its papers</a></li>
+    <li><a class="dropdown-item" href="../articles/teams-and-gender.html">Teams</a></li>
+    <li><a class="dropdown-item" href="../articles/gender.html">Gender</a></li>
     <li><a class="dropdown-item" href="../articles/keywords.html">The keywords of a field</a></li>
     <li><a class="dropdown-item" href="../articles/conceptual-structure.html">The conceptual structure of a field</a></li>
     <li><a class="dropdown-item" href="../articles/countries.html">The countries of a field</a></li>
@@ -131,14 +133,14 @@ statistical inference. <em>Journal of the American Statistical Association,
 <span class="r-in"><span><span class="va">merges</span> <span class="op">&lt;-</span> <span class="fu"><a href="review_suggest.html">review_suggest</a></span><span class="op">(</span><span class="va">papers</span>, meaning <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">sheet</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".csv"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="review_write.html">review_write</a></span><span class="op">(</span><span class="va">merges</span>, <span class="va">sheet</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> file1341b480e2d93.csv: 3 pair(s) to check (0 of them blind), 0 accepted and 0 rejected by the AI. Write yours in decision_2.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> file1065410d69fb1.csv: 3 pair(s) to check (0 of them blind), 0 accepted and 0 rejected by the AI. Write yours in decision_2.</span>
 <span class="r-in"><span><span class="co"># The person's decisions in decision_2, written back to the sheet.</span></span></span>
 <span class="r-in"><span><span class="va">pairs</span> <span class="op">&lt;-</span> <span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">sheet</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">answered</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="va">pairs</span>, decision_2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"accept"</span>, <span class="st">"reject"</span>, <span class="st">"accept"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">answered</span>, <span class="va">sheet</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span>, na <span class="op">=</span> <span class="st">""</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">report</span> <span class="op">&lt;-</span> <span class="fu">review_read</span><span class="op">(</span><span class="va">sheet</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">report</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> file1341b480e2d93.csv: 3 pairs, 2 accepted, 1 rejected, 0 still to check</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> file1065410d69fb1.csv: 3 pairs, 2 accepted, 1 rejected, 0 still to check</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> You decided 3 pair(s) in decision_2, overruling the AI on 0</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">report</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   pairs total accept reject check ai_agreed ai_disagreed agreement ci_low</span>

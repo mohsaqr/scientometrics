@@ -251,7 +251,7 @@ reason.
 | 2009 | Germany       |      0 |       0 |      |                     |
 | 2010 | Germany       |      0 |       0 |      |                     |
 
-*20 of 180 rows shown; knitr::knit_print(x, n = "all") shows every row,
+*20 of 180 rows shown; print(x, n = "all") shows every row,
 get_results(x, "trends") is the table.*
 
 **tests**
@@ -593,7 +593,7 @@ the order in which the countries came to the field.
 | Hungary        |         2 |    2018 |        2020 |    2022 |    5 | beyond_n          |
 | Turkey         |        28 |    2020 |        2021 |    2023 |    1 | shown             |
 
-*20 of 53 rows shown; knitr::knit_print(x, n = "all") shows every row,
+*20 of 53 rows shown; print(x, n = "all") shows every row,
 get_results(x, "terms") is the table.*
 
 The message counts the countries left out, each under one rule

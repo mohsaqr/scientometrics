@@ -195,7 +195,7 @@ The links, heaviest first:
 | GORDON FRASER         | LUISA GREIFENSTEIN    |      7 |     7 |
 | TIFFANY M. BARNES     | JENNIFER L. ALBERT    |      6 |     6 |
 
-*20 of 97 rows shown; knitr::knit_print(x, n = "all") shows every row.*
+*20 of 97 rows shown; print(x, n = "all") shows every row.*
 
 The heaviest tie joins TIFFANY M. BARNES and VERONICA CATETE (12 joint
 papers), followed by ALEXANDER REPENNING and ASHOK RAM BASAWAPATNA (11).

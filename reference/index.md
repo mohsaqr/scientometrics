@@ -1191,5 +1191,6 @@ Take the tables of a result, format them and print them.
 - [`print(`*`<scientometrics_networks>`*`)`](https://pak.dynasite.org/scientometrics/reference/print.scientometrics_networks.md)
   : Print the networks of several periods
 - [`print(`*`<scientometrics_table_list>`*`)`](https://pak.dynasite.org/scientometrics/reference/print.scientometrics_table_list.md)
+  [`as.data.frame(`*`<scientometrics_table_list>`*`)`](https://pak.dynasite.org/scientometrics/reference/print.scientometrics_table_list.md)
   [`print(`*`<scientometrics_table>`*`)`](https://pak.dynasite.org/scientometrics/reference/print.scientometrics_table_list.md)
   : Show the tables of a result

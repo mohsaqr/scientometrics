@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,12 +34,14 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/reading-data.html">Reading and preparing bibliographic data</a></li>
+    <li><a class="dropdown-item" href="../articles/subsetting.html">Subsetting a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/overview.html">An overview of a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/describing-literature.html">Describing a field</a></li>
     <li><a class="dropdown-item" href="../articles/field-development.html">The development of a field over time</a></li>
     <li><a class="dropdown-item" href="../articles/sources.html">The sources of a field</a></li>
     <li><a class="dropdown-item" href="../articles/authors.html">The authors of a field</a></li>
-    <li><a class="dropdown-item" href="../articles/teams-and-gender.html">How a field authors its papers</a></li>
+    <li><a class="dropdown-item" href="../articles/teams-and-gender.html">Teams</a></li>
+    <li><a class="dropdown-item" href="../articles/gender.html">Gender</a></li>
     <li><a class="dropdown-item" href="../articles/keywords.html">The keywords of a field</a></li>
     <li><a class="dropdown-item" href="../articles/conceptual-structure.html">The conceptual structure of a field</a></li>
     <li><a class="dropdown-item" href="../articles/countries.html">The countries of a field</a></li>
@@ -1117,7 +1119,7 @@ et al., 2008).</p>
   </tr>
 </tbody>
 </table>
-<p><em>20 of 744 rows shown; knitr::knit_print(x, n = "all") shows every row, get_results(x, "papers") is the table.</em></p>
+<p><em>20 of 744 rows shown; print(x, n = "all") shows every row, get_results(x, "papers") is the table.</em></p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">aged</span><span class="op">)</span></span></code></pre></div>
 <p><img src="cited-references_files/figure-html/age-plot-1.png" class="r-plt" alt="" width="768" style="display: block; margin: auto;"></p>
@@ -1321,7 +1323,7 @@ the years outside it.</p>
   </tr>
 </tbody>
 </table>
-<p><em>20 of 61 rows shown; knitr::knit_print(x, n = "all") shows every row, get_results(x, "reference_years") is the table.</em></p>
+<p><em>20 of 61 rows shown; print(x, n = "all") shows every row, get_results(x, "reference_years") is the table.</em></p>
 <p><strong>references</strong></p>
 <table class="table table table-sm table-striped">
 <thead><tr>
@@ -1453,7 +1455,7 @@ the years outside it.</p>
   </tr>
 </tbody>
 </table>
-<p><em>20 of 3,075 rows shown; knitr::knit_print(x, n = "all") shows every row, get_results(x, "references") is the table.</em></p>
+<p><em>20 of 3,075 rows shown; print(x, n = "all") shows every row, get_results(x, "references") is the table.</em></p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">roots</span><span class="op">)</span></span></code></pre></div>
 <p><img src="cited-references_files/figure-html/years-plot-1.png" class="r-plt" alt="" width="768" style="display: block; margin: auto;"></p>
@@ -1804,7 +1806,7 @@ a single point, so these are not drawn.</p>
   </tr>
 </tbody>
 </table>
-<p><em>20 of 234 rows shown; knitr::knit_print(x, n = "all") shows every row, get_results(x, "references") is the table.</em></p>
+<p><em>20 of 234 rows shown; print(x, n = "all") shows every row, get_results(x, "references") is the table.</em></p>
 <p>The year 2006 has 692 references, 332 above the median of its
 neighbours, and 339 of them are to Wing (2006): the peak is one work.
 The year 1980 has 122 references, 110 above the median, and 89 of them
@@ -3188,7 +3190,7 @@ left, since a pause cannot yet be told from an end (Milojević et al.,
   </tr>
 </tbody>
 </table>
-<p><em>20 of 137 rows shown; knitr::knit_print(x, n = "all") shows every row, get_results(x, "survival") is the table.</em></p>
+<p><em>20 of 137 rows shown; print(x, n = "all") shows every row, get_results(x, "survival") is the table.</em></p>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">kept</span><span class="op">)</span></span></code></pre></div>
 <p><img src="cited-references_files/figure-html/survival-plot-1.png" class="r-plt" alt="" width="768" style="display: block; margin: auto;"></p>
@@ -3811,7 +3813,7 @@ followed.</p>
   </tr>
 </tbody>
 </table>
-<p><em>20 of 147 rows shown; knitr::knit_print(x, n = "all") shows every row, get_results(x, "counts") is the table.</em></p>
+<p><em>20 of 147 rows shown; print(x, n = "all") shows every row, get_results(x, "counts") is the table.</em></p>
 <div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">paths</span><span class="op">)</span></span></code></pre></div>
 <p><img src="cited-references_files/figure-html/trajectories-plot-1.png" class="r-plt" alt="" width="960" style="display: block; margin: auto;"></p>

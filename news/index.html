@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -19,12 +19,14 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/reading-data.html">Reading and preparing bibliographic data</a></li>
+    <li><a class="dropdown-item" href="../articles/subsetting.html">Subsetting a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/overview.html">An overview of a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/describing-literature.html">Describing a field</a></li>
     <li><a class="dropdown-item" href="../articles/field-development.html">The development of a field over time</a></li>
     <li><a class="dropdown-item" href="../articles/sources.html">The sources of a field</a></li>
     <li><a class="dropdown-item" href="../articles/authors.html">The authors of a field</a></li>
-    <li><a class="dropdown-item" href="../articles/teams-and-gender.html">How a field authors its papers</a></li>
+    <li><a class="dropdown-item" href="../articles/teams-and-gender.html">Teams</a></li>
+    <li><a class="dropdown-item" href="../articles/gender.html">Gender</a></li>
     <li><a class="dropdown-item" href="../articles/keywords.html">The keywords of a field</a></li>
     <li><a class="dropdown-item" href="../articles/conceptual-structure.html">The conceptual structure of a field</a></li>
     <li><a class="dropdown-item" href="../articles/countries.html">The countries of a field</a></li>
@@ -48,6 +50,26 @@
       <small>Source: <a href="https://github.com/mohsaqr/scientometrics/blob/HEAD/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.4.4" id="scientometrics-044">scientometrics 0.4.4<a class="anchor" aria-label="anchor" href="#scientometrics-044"></a></h2>
+<p>Three chapters, and corrections found while writing them.</p>
+<ul><li>New chapters: “Gender” (assigning a gender from names and its limits, women in authorship, the comparisons by gender, homophily) and “Subsetting a corpus” (<code><a href="../reference/data_subset.html">data_subset()</a></code> by years, words and the terms of gender). “Teams and gender” is now “Teams”; “The development of a field over time” reads the corpus as a whole with <code><a href="../reference/field.html">field()</a></code> alone.</li>
+<li>The figure of <code><a href="../reference/keyword_trends.html">field_production()</a></code> breaks its line at a year missing from the table (no paper that year, or left out by <code>drop</code>) instead of joining the years on either side; the axis of a count or a share starts at 0.</li>
+<li>
+<code>plot(x, span = , drop = )</code> draws the years asked for on the trends of <code><a href="../reference/field.html">field()</a></code>, <code><a href="../reference/authorship.html">authorship()</a></code> and <code><a href="../reference/vocabulary.html">vocabulary()</a></code>, which it refused.</li>
+<li>The fitted line of a trend stays within the bounds of its indicator: not below 0, not above 100 for a percentage.</li>
+<li>A survival curve ends with the last year someone is still followed.</li>
+<li>Panel titles keep long names whole (up to 90 characters in the panels of a trend, 72 in the highlighted panels).</li>
+<li>The comparisons by gender of four measures are drawn on two rows, so their axes no longer run into each other.</li>
+<li>
+<code>keyword_descriptives(remove = )</code> and the other descriptives say once which values were left out.</li>
+<li>A table cut in a document says <code>print(x, n = "all")</code> shows every row.</li>
+<li>
+<code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> of the tables <code><a href="../reference/get_results.html">get_results()</a></code> gives returns the first table, or the one named with <code>table =</code>.</li>
+<li>
+<code><a href="../reference/gender_terms.html">gender_terms()</a></code> cites all its sources.</li>
+<li>The vocabulary survival of <code><a href="../reference/vocabulary_trends.html">vocabulary_trends()</a></code> ends, like that of the authors, where no keyword is followed any longer.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.3" id="scientometrics-043">scientometrics 0.4.3<a class="anchor" aria-label="anchor" href="#scientometrics-043"></a></h2>
 <p>One verb gives fewer papers.</p>

@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,12 +34,14 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/reading-data.html">Reading and preparing bibliographic data</a></li>
+    <li><a class="dropdown-item" href="../articles/subsetting.html">Subsetting a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/overview.html">An overview of a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/describing-literature.html">Describing a field</a></li>
     <li><a class="dropdown-item" href="../articles/field-development.html">The development of a field over time</a></li>
     <li><a class="dropdown-item" href="../articles/sources.html">The sources of a field</a></li>
     <li><a class="dropdown-item" href="../articles/authors.html">The authors of a field</a></li>
-    <li><a class="dropdown-item" href="../articles/teams-and-gender.html">How a field authors its papers</a></li>
+    <li><a class="dropdown-item" href="../articles/teams-and-gender.html">Teams</a></li>
+    <li><a class="dropdown-item" href="../articles/gender.html">Gender</a></li>
     <li><a class="dropdown-item" href="../articles/keywords.html">The keywords of a field</a></li>
     <li><a class="dropdown-item" href="../articles/conceptual-structure.html">The conceptual structure of a field</a></li>
     <li><a class="dropdown-item" href="../articles/countries.html">The countries of a field</a></li>
@@ -900,7 +902,6 @@ its entries were left out.</p>
 <code class="sourceCode R"><span><span class="va">used</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/keywords.html">keywords</a></span><span class="op">(</span><span class="va">ct</span>, analysis <span class="op">=</span> <span class="st">"descriptives"</span>, n <span class="op">=</span> <span class="fl">15</span>, remove <span class="op">=</span> <span class="st">"computational thinking"</span>,</span>
 <span>                 current_year <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span></span>
 <span><span class="co">#&gt; describe: remove: 1 of 1 values found in keywords; 731 entries left out</span></span>
-<span><span class="co">#&gt; frequencies: remove: 1 of 1 values found in keywords; 731 entries left out</span></span>
 <span><span class="va">used</span></span></code></pre></div>
 <p><strong>Keywords: 15 of 2,285</strong></p>
 <table class="table table table-sm table-striped">
@@ -1382,7 +1383,7 @@ printed; the second, <code>tests</code>, has one row per keyword.</p>
   </tr>
 </tbody>
 </table>
-<p><em>20 of 180 rows shown; knitr::knit_print(x, n = "all") shows every row, get_results(x, "trends") is the table.</em></p>
+<p><em>20 of 180 rows shown; print(x, n = "all") shows every row, get_results(x, "trends") is the table.</em></p>
 <p><strong>tests</strong></p>
 <table class="table table table-sm table-striped">
 <thead><tr>
@@ -1798,7 +1799,7 @@ of the data, from 2007.</p>
   </tr>
 </tbody>
 </table>
-<p><em>20 of 200 rows shown; knitr::knit_print(x, n = "all") shows every row, get_results(x, "trends") is the table.</em></p>
+<p><em>20 of 200 rows shown; print(x, n = "all") shows every row, get_results(x, "trends") is the table.</em></p>
 <p><strong>tests</strong></p>
 <table class="table table table-sm table-striped">
 <thead><tr>
@@ -2964,7 +2965,7 @@ these the <code>n</code> most frequent.</p>
   </tr>
 </tbody>
 </table>
-<p><em>20 of 2,285 rows shown; knitr::knit_print(x, n = "all") shows every row, get_results(x, "terms") is the table.</em></p>
+<p><em>20 of 2,285 rows shown; print(x, n = "all") shows every row, get_results(x, "terms") is the table.</em></p>
 <p>The fifteen keywords have median years from 2018 to 2022. Curriculum
 development is the earliest, with its median in 2018 (quartiles 2015 and
 2020), and computer science education follows in 2019 (2016 to 2023), in
@@ -2991,7 +2992,6 @@ or follows ten keywords.</p>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">whole</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/keywords.html">keywords</a></span><span class="op">(</span><span class="va">ct</span>, analysis <span class="op">=</span> <span class="st">"all"</span>, n <span class="op">=</span> <span class="fl">10</span>, remove <span class="op">=</span> <span class="st">"computational thinking"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; describe: remove: 1 of 1 values found in keywords; 731 entries left out</span></span>
-<span><span class="co">#&gt; frequencies: remove: 1 of 1 values found in keywords; 731 entries left out</span></span>
 <span><span class="co">#&gt; trends: remove: 1 of 1 values found in keywords; 731 entries left out</span></span>
 <span><span class="co">#&gt; distribution: remove: 1 of 1 values found in keywords; 731 entries left out</span></span>
 <span><span class="co">#&gt; concentration: remove: 1 of 1 values found in keywords; 731 entries left out</span></span>

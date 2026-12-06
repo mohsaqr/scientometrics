@@ -4,6 +4,8 @@
 
 - [Reading and preparing bibliographic
   data](https://pak.dynasite.org/scientometrics/articles/reading-data.md):
+- [Subsetting a
+  corpus](https://pak.dynasite.org/scientometrics/articles/subsetting.md):
 - [An overview of a
   corpus](https://pak.dynasite.org/scientometrics/articles/overview.md):
 - [Describing a
@@ -14,8 +16,8 @@
   field](https://pak.dynasite.org/scientometrics/articles/sources.md):
 - [The authors of a
   field](https://pak.dynasite.org/scientometrics/articles/authors.md):
-- [How a field authors its
-  papers](https://pak.dynasite.org/scientometrics/articles/teams-and-gender.md):
+- [Teams](https://pak.dynasite.org/scientometrics/articles/teams-and-gender.md):
+- [Gender](https://pak.dynasite.org/scientometrics/articles/gender.md):
 - [The keywords of a
   field](https://pak.dynasite.org/scientometrics/articles/keywords.md):
 - [The conceptual structure of a

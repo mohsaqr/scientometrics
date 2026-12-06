@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,12 +34,14 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/reading-data.html">Reading and preparing bibliographic data</a></li>
+    <li><a class="dropdown-item" href="../articles/subsetting.html">Subsetting a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/overview.html">An overview of a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/describing-literature.html">Describing a field</a></li>
     <li><a class="dropdown-item" href="../articles/field-development.html">The development of a field over time</a></li>
     <li><a class="dropdown-item" href="../articles/sources.html">The sources of a field</a></li>
     <li><a class="dropdown-item" href="../articles/authors.html">The authors of a field</a></li>
-    <li><a class="dropdown-item" href="../articles/teams-and-gender.html">How a field authors its papers</a></li>
+    <li><a class="dropdown-item" href="../articles/teams-and-gender.html">Teams</a></li>
+    <li><a class="dropdown-item" href="../articles/gender.html">Gender</a></li>
     <li><a class="dropdown-item" href="../articles/keywords.html">The keywords of a field</a></li>
     <li><a class="dropdown-item" href="../articles/conceptual-structure.html">The conceptual structure of a field</a></li>
     <li><a class="dropdown-item" href="../articles/countries.html">The countries of a field</a></li>
@@ -589,7 +591,7 @@ with each number of citations and by its quantiles.</p>
   </tr>
 </tbody>
 </table>
-<p><em>20 of 124 rows shown; knitr::knit_print(x, n = "all") shows every row, get_results(x, "distribution") is the table.</em></p>
+<p><em>20 of 124 rows shown; print(x, n = "all") shows every row, get_results(x, "distribution") is the table.</em></p>
 <p><strong>summary</strong></p>
 <table class="table table table-sm table-striped">
 <thead><tr>
@@ -944,7 +946,7 @@ papers (<code>id = "title"</code>).</p>
   </tr>
 </tbody>
 </table>
-<p><em>20 of 760 rows shown; knitr::knit_print(x, n = "all") shows every row, get_results(x, "papers") is the table.</em></p>
+<p><em>20 of 760 rows shown; print(x, n = "all") shows every row, get_results(x, "papers") is the table.</em></p>
 <p><strong>sets</strong></p>
 <table class="table table table-sm table-striped">
 <thead><tr>
@@ -2647,7 +2649,7 @@ reference has no DOI.</p>
   </tr>
 </tbody>
 </table>
-<p><em>20 of 1,756 rows shown; knitr::knit_print(x, n = "all") shows every row, get_results(x, "authors") is the table.</em></p>
+<p><em>20 of 1,756 rows shown; print(x, n = "all") shows every row, get_results(x, "authors") is the table.</em></p>
 <p><strong>matching</strong></p>
 <table class="table table table-sm table-striped">
 <thead><tr>
@@ -3013,7 +3015,7 @@ when a later paper cites them too.</p>
   </tr>
 </tbody>
 </table>
-<p><em>20 of 760 rows shown; knitr::knit_print(x, n = "all") shows every row, get_results(x, "disruption") is the table.</em></p>
+<p><em>20 of 760 rows shown; print(x, n = "all") shows every row, get_results(x, "disruption") is the table.</em></p>
 <p><strong>years</strong></p>
 <table class="table table table-sm table-striped">
 <thead><tr>

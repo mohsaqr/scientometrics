@@ -207,7 +207,6 @@ left out.
 `used`` ``<-`` `[`keywords`](https://pak.dynasite.org/scientometrics/reference/keywords.md)`(``ct``, analysis ``=`` ``"descriptives"``, n ``=`` ``15``, remove ``=`` ``"computational thinking"``,`\
 `                 current_year ``=`` ``2026``)`\
 `#> describe: remove: 1 of 1 values found in keywords; 731 entries left out`\
-`#> frequencies: remove: 1 of 1 values found in keywords; 731 entries left out`\
 `used`
 
 **Keywords: 15 of 2,285**
@@ -304,7 +303,7 @@ one row per keyword.
 | 2009 | teacher professional development |      0 |       0 |      |                     |
 | 2010 | teacher professional development |      3 |   17.65 |    1 |              192.33 |
 
-*20 of 180 rows shown; knitr::knit_print(x, n = "all") shows every row,
+*20 of 180 rows shown; print(x, n = "all") shows every row,
 get_results(x, "trends") is the table.*
 
 **tests**
@@ -379,7 +378,7 @@ of the data, from 2007.
 | 2025 | programming education |      5 |   10.64 |    3 |                   4 |
 | 2026 | programming education |      4 |    5.63 |    7 |                   0 |
 
-*20 of 200 rows shown; knitr::knit_print(x, n = "all") shows every row,
+*20 of 200 rows shown; print(x, n = "all") shows every row,
 get_results(x, "trends") is the table.*
 
 **tests**
@@ -689,8 +688,8 @@ these the `n` most frequent.
 | college-bound students | 1 | 2010 | 2010 | 2010 | 10 | beyond_n_per_year |
 | complexity theory | 1 | 2010 | 2010 | 2010 | 11 | beyond_n_per_year |
 
-*20 of 2,285 rows shown; knitr::knit_print(x, n = "all") shows every
-row, get_results(x, "terms") is the table.*
+*20 of 2,285 rows shown; print(x, n = "all") shows every row,
+get_results(x, "terms") is the table.*
 
 The fifteen keywords have median years from 2018 to 2022. Curriculum
 development is the earliest, with its median in 2018 (quartiles 2015 and
@@ -720,7 +719,6 @@ left out of all seven here, and each lists or follows ten keywords.
 \
 `whole`` ``<-`` `[`keywords`](https://pak.dynasite.org/scientometrics/reference/keywords.md)`(``ct``, analysis ``=`` ``"all"``, n ``=`` ``10``, remove ``=`` ``"computational thinking"``)`\
 `#> describe: remove: 1 of 1 values found in keywords; 731 entries left out`\
-`#> frequencies: remove: 1 of 1 values found in keywords; 731 entries left out`\
 `#> trends: remove: 1 of 1 values found in keywords; 731 entries left out`\
 `#> distribution: remove: 1 of 1 values found in keywords; 731 entries left out`\
 `#> concentration: remove: 1 of 1 values found in keywords; 731 entries left out`\

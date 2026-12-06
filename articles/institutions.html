@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,12 +34,14 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/reading-data.html">Reading and preparing bibliographic data</a></li>
+    <li><a class="dropdown-item" href="../articles/subsetting.html">Subsetting a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/overview.html">An overview of a corpus</a></li>
     <li><a class="dropdown-item" href="../articles/describing-literature.html">Describing a field</a></li>
     <li><a class="dropdown-item" href="../articles/field-development.html">The development of a field over time</a></li>
     <li><a class="dropdown-item" href="../articles/sources.html">The sources of a field</a></li>
     <li><a class="dropdown-item" href="../articles/authors.html">The authors of a field</a></li>
-    <li><a class="dropdown-item" href="../articles/teams-and-gender.html">How a field authors its papers</a></li>
+    <li><a class="dropdown-item" href="../articles/teams-and-gender.html">Teams</a></li>
+    <li><a class="dropdown-item" href="../articles/gender.html">Gender</a></li>
     <li><a class="dropdown-item" href="../articles/keywords.html">The keywords of a field</a></li>
     <li><a class="dropdown-item" href="../articles/conceptual-structure.html">The conceptual structure of a field</a></li>
     <li><a class="dropdown-item" href="../articles/countries.html">The countries of a field</a></li>
@@ -783,7 +785,7 @@ read from 2009 for that reason.</p>
   </tr>
 </tbody>
 </table>
-<p><em>20 of 180 rows shown; knitr::knit_print(x, n = "all") shows every row, get_results(x, "trends") is the table.</em></p>
+<p><em>20 of 180 rows shown; print(x, n = "all") shows every row, get_results(x, "trends") is the table.</em></p>
 <p><strong>tests</strong></p>
 <table class="table table table-sm table-striped">
 <thead><tr>
@@ -1829,7 +1831,7 @@ institutions are shown by their median year, up to
   </tr>
 </tbody>
 </table>
-<p><em>20 of 516 rows shown; knitr::knit_print(x, n = "all") shows every row, get_results(x, "terms") is the table.</em></p>
+<p><em>20 of 516 rows shown; print(x, n = "all") shows every row, get_results(x, "terms") is the table.</em></p>
 <p>The message counts the institutions left out, each under one rule
 (<code>n_per_year</code>, <code>min_freq</code>,
 <code>median_years</code> or <code>n</code>), and the table

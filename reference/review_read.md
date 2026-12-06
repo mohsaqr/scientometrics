@@ -82,14 +82,14 @@ papers <- data_tidy(data.frame(
 merges <- review_suggest(papers, meaning = FALSE)
 sheet <- tempfile(fileext = ".csv")
 review_write(merges, sheet)
-#> file1341b480e2d93.csv: 3 pair(s) to check (0 of them blind), 0 accepted and 0 rejected by the AI. Write yours in decision_2.
+#> file1065410d69fb1.csv: 3 pair(s) to check (0 of them blind), 0 accepted and 0 rejected by the AI. Write yours in decision_2.
 # The person's decisions in decision_2, written back to the sheet.
 pairs <- utils::read.csv(sheet)
 answered <- transform(pairs, decision_2 = c("accept", "reject", "accept"))
 utils::write.csv(answered, sheet, row.names = FALSE, na = "")
 report <- review_read(sheet)
 report
-#> file1341b480e2d93.csv: 3 pairs, 2 accepted, 1 rejected, 0 still to check
+#> file1065410d69fb1.csv: 3 pairs, 2 accepted, 1 rejected, 0 still to check
 #> You decided 3 pair(s) in decision_2, overruling the AI on 0
 summary(report)
 #>   pairs total accept reject check ai_agreed ai_disagreed agreement ci_low

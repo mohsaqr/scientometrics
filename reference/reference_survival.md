@@ -233,17 +233,6 @@ get_results(lasting, "survival")
 #>  cohort years at_risk exits survival lower upper
 #>    2010     1       1     0        1     1     1
 #>    2010     2       1     1        0    NA    NA
-#>    2010     3       0     0        0    NA    NA
-#>    2010     4       0     0        0    NA    NA
-#>    2010     5       0     0        0    NA    NA
-#>    2010     6       0     0        0    NA    NA
-#>    2010     7       0     0        0    NA    NA
-#>    2010     8       0     0        0    NA    NA
 #>    2011     1       1     0        1     1     1
 #>    2011     2       1     1        0    NA    NA
-#>    2011     3       0     0        0    NA    NA
-#>    2011     4       0     0        0    NA    NA
-#>    2011     5       0     0        0    NA    NA
-#>    2011     6       0     0        0    NA    NA
-#>    2011     7       0     0        0    NA    NA
 ```

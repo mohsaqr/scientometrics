@@ -277,7 +277,7 @@ years are left out (Larivière et al., 2008).
 |    19 | 2021 |          5 |    13.80 |  16.08 |    1.17 |
 |    20 | 2012 |         14 |     5.43 |   7.17 |    1.32 |
 
-*20 of 744 rows shown; knitr::knit_print(x, n = "all") shows every row,
+*20 of 744 rows shown; print(x, n = "all") shows every row,
 get_results(x, "papers") is the table.*
 
 \
@@ -361,7 +361,7 @@ references, centered median**
 | 1968 |          6 |      8 |        -2 | no   |
 | 1969 |          8 |      8 |         0 | no   |
 
-*20 of 61 rows shown; knitr::knit_print(x, n = "all") shows every row,
+*20 of 61 rows shown; print(x, n = "all") shows every row,
 get_results(x, "reference_years") is the table.*
 
 **references**
@@ -389,8 +389,8 @@ get_results(x, "reference_years") is the table.*
 | 1960 | Cohen J, 1960, Educational and Psychological Measurement, V20, P37, DOI 10.11... | 5 | 5 |
 | 1960 | Bruner JS, 1960, Harvard University Press eBooks, V31, P468, DOI 10.4159/9780... | 4 | 4 |
 
-*20 of 3,075 rows shown; knitr::knit_print(x, n = "all") shows every
-row, get_results(x, "references") is the table.*
+*20 of 3,075 rows shown; print(x, n = "all") shows every row,
+get_results(x, "references") is the table.*
 
 \
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``roots``)`
@@ -480,7 +480,7 @@ centered median**
 | 2006 | Ahn LV, 2006, Computer, V39, P92, DOI 10.1109/mc.2006.196 | 2 | 2 |
 | 2006 | Barnes DJ, 2006, Prentice-Hall Inc eBooks | 2 | 2 |
 
-*20 of 234 rows shown; knitr::knit_print(x, n = "all") shows every row,
+*20 of 234 rows shown; print(x, n = "all") shows every row,
 get_results(x, "references") is the table.*
 
 The year 2006 has 692 references, 332 above the median of its
@@ -745,7 +745,7 @@ from an end (Milojević et al., 2018).
 |   2009 |     2 |      13 |     0 |    0.217 |  0.134 | 0.351 |
 |   2009 |     3 |      13 |     1 |      0.2 |  0.121 | 0.332 |
 
-*20 of 137 rows shown; knitr::knit_print(x, n = "all") shows every row,
+*20 of 137 rows shown; print(x, n = "all") shows every row,
 get_results(x, "survival") is the table.*
 
 \
@@ -899,7 +899,7 @@ followed.
 | WING\|2006\|P33   |        2026 |        29 |
 | GROVER\|2013\|P38 |        2014 |         1 |
 
-*20 of 147 rows shown; knitr::knit_print(x, n = "all") shows every row,
+*20 of 147 rows shown; print(x, n = "all") shows every row,
 get_results(x, "counts") is the table.*
 
 \

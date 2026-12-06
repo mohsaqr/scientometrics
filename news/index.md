@@ -1,5 +1,50 @@
 # Changelog
 
+## scientometrics 0.4.4
+
+Three chapters, and corrections found while writing them.
+
+- New chapters: “Gender” (assigning a gender from names and its limits,
+  women in authorship, the comparisons by gender, homophily) and
+  “Subsetting a corpus”
+  ([`data_subset()`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)
+  by years, words and the terms of gender). “Teams and gender” is now
+  “Teams”; “The development of a field over time” reads the corpus as a
+  whole with
+  [`field()`](https://pak.dynasite.org/scientometrics/reference/field.md)
+  alone.
+- The figure of
+  [`field_production()`](https://pak.dynasite.org/scientometrics/reference/keyword_trends.md)
+  breaks its line at a year missing from the table (no paper that year,
+  or left out by `drop`) instead of joining the years on either side;
+  the axis of a count or a share starts at 0.
+- `plot(x, span = , drop = )` draws the years asked for on the trends of
+  [`field()`](https://pak.dynasite.org/scientometrics/reference/field.md),
+  [`authorship()`](https://pak.dynasite.org/scientometrics/reference/authorship.md)
+  and
+  [`vocabulary()`](https://pak.dynasite.org/scientometrics/reference/vocabulary.md),
+  which it refused.
+- The fitted line of a trend stays within the bounds of its indicator:
+  not below 0, not above 100 for a percentage.
+- A survival curve ends with the last year someone is still followed.
+- Panel titles keep long names whole (up to 90 characters in the panels
+  of a trend, 72 in the highlighted panels).
+- The comparisons by gender of four measures are drawn on two rows, so
+  their axes no longer run into each other.
+- `keyword_descriptives(remove = )` and the other descriptives say once
+  which values were left out.
+- A table cut in a document says `print(x, n = "all")` shows every row.
+- [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) of the
+  tables
+  [`get_results()`](https://pak.dynasite.org/scientometrics/reference/get_results.md)
+  gives returns the first table, or the one named with `table =`.
+- [`gender_terms()`](https://pak.dynasite.org/scientometrics/reference/gender_terms.md)
+  cites all its sources.
+- The vocabulary survival of
+  [`vocabulary_trends()`](https://pak.dynasite.org/scientometrics/reference/vocabulary_trends.md)
+  ends, like that of the authors, where no keyword is followed any
+  longer.
+
 ## scientometrics 0.4.3
 
 One verb gives fewer papers.

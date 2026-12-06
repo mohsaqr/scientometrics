@@ -208,15 +208,7 @@ stay
 #>    2015     6       1     0      0.5 0.125     1
 #>    2015     7       1     0      0.5 0.125     1
 #>    2016     1       1     1      0.0    NA    NA
-#>    2016     2       0     0      0.0    NA    NA
-#>    2016     3       0     0      0.0    NA    NA
-#>    2016     4       0     0      0.0    NA    NA
-#>    2016     5       0     0      0.0    NA    NA
-#>    2016     6       0     0      0.0    NA    NA
 #>    2018     1       1     1      0.0    NA    NA
-#>    2018     2       0     0      0.0    NA    NA
-#>    2018     3       0     0      0.0    NA    NA
-#>    2018     4       0     0      0.0    NA    NA
 get_results(stay, "survival")
 #>  cohort years at_risk exits survival     lower upper
 #>    2015     1       2     0      1.0 1.0000000     1
@@ -227,15 +219,7 @@ get_results(stay, "survival")
 #>    2015     6       1     0      0.5 0.1250488     1
 #>    2015     7       1     0      0.5 0.1250488     1
 #>    2016     1       1     1      0.0        NA    NA
-#>    2016     2       0     0      0.0        NA    NA
-#>    2016     3       0     0      0.0        NA    NA
-#>    2016     4       0     0      0.0        NA    NA
-#>    2016     5       0     0      0.0        NA    NA
-#>    2016     6       0     0      0.0        NA    NA
 #>    2018     1       1     1      0.0        NA    NA
-#>    2018     2       0     0      0.0        NA    NA
-#>    2018     3       0     0      0.0        NA    NA
-#>    2018     4       0     0      0.0        NA    NA
 authorship_survival(papers, buffer = 1, transients = FALSE)
 #> author_survival: a last paper in 2024 or later is not an exit (buffer = 1); 1 of 2 authors are still active
 #> Cohorts of authors, 2015 to 2018: 2 authors followed

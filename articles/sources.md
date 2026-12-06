@@ -177,7 +177,7 @@ it. The correction needs every year present. The data have no paper of
 | 2009 | ACM Conference on Innovation and Technology in Computer Science Education (IT... | 2 | 25 | 2 | 10.50 |
 | 2010 | ACM Conference on Innovation and Technology in Computer Science Education (IT... | 5 | 29.41 | 2 | 62.80 |
 
-*20 of 198 rows shown; knitr::knit_print(x, n = "all") shows every row,
+*20 of 198 rows shown; print(x, n = "all") shows every row,
 get_results(x, "trends") is the table.*
 
 **tests**

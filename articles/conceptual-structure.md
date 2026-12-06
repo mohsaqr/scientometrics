@@ -173,7 +173,7 @@ partition. A long table of the result is printed to its first 20 rows.
 | EARLY CHILDHOOD EDUCATION | 1 | PROGRAMMING EDUCATION | 10 | 0.0123 | 0.00433 | 0.829 | yes |
 | PHYSICAL COMPUTING | 1 | PROGRAMMING EDUCATION | 9 | 0.011 | 0.00417 | 0.76 | yes |
 
-*20 of 250 rows shown; knitr::knit_print(x, n = "all") shows every row,
+*20 of 250 rows shown; print(x, n = "all") shows every row,
 get_results(x, "words") is the table.*
 
 **links**
@@ -201,8 +201,8 @@ get_results(x, "words") is the table.*
 | PROGRAMMING EDUCATION | DEBUGGING | 2.87e-04 | 1 | 1 | 3 | yes | no |
 | PROGRAMMING EDUCATION | INTRODUCTORY PROGRAMMING | 0.00144 | 5 | 1 | 4 | yes | no |
 
-*20 of 3,483 rows shown; knitr::knit_print(x, n = "all") shows every
-row, get_results(x, "links") is the table.*
+*20 of 3,483 rows shown; print(x, n = "all") shows every row,
+get_results(x, "links") is the table.*
 
 **papers**
 
@@ -229,7 +229,7 @@ row, get_results(x, "links") is the table.*
 | 19 | David Weintrop, 2021, Computer Science Education | 10.1080/08993408.2021.1918380 | 2021 | 73 | 1 | 0.0116 | 1 | PROGRAMMING EDUCATION | 1 |
 | 20 | Linda Werner, 2012, ACM Technical Symposium on Computer Science Education (SI... | 10.1145/2157136.2157200 | 2012 | 437 | 4 | 0.0275 |  |  |  |
 
-*20 of 760 rows shown; knitr::knit_print(x, n = "all") shows every row,
+*20 of 760 rows shown; print(x, n = "all") shows every row,
 get_results(x, "papers") is the table.*
 
 **shares**
@@ -257,8 +257,8 @@ get_results(x, "papers") is the table.*
 |    13 |       1 | PROGRAMMING EDUCATION            | 0.131 |
 |    14 |       2 | TEACHER PROFESSIONAL DEVELOPMENT |     1 |
 
-*20 of 1,475 rows shown; knitr::knit_print(x, n = "all") shows every
-row, get_results(x, "shares") is the table.*
+*20 of 1,475 rows shown; print(x, n = "all") shows every row,
+get_results(x, "shares") is the table.*
 
 **stability**
 
@@ -495,7 +495,7 @@ clusters**
 | Matti Tedre, 2022, Workshop in Primary and Secondary Computing Education | 24 | -0.0493 | 0.0389 | 9.65e-05 | 11 | 1 |
 | Amber Settle, 2012, ACM Conference on Innovation and Technology in Computer S... | 25 | 0.215 | -0.336 | 0.0041 | 156 | 2 |
 
-*20 of 617 rows shown; knitr::knit_print(x, n = "all") shows every row,
+*20 of 617 rows shown; print(x, n = "all") shows every row,
 get_results(x, "documents") is the table.*
 
 **contributing**
@@ -660,7 +660,7 @@ table keeps every link.
 | 2007-2015 | 5 | 2016-2020 | 4 | PROGRAMMING EDUCATION | ABSTRACTION | 2 | INFORMATICS EDUCATION; PEDAGOGICAL FRAMEWORK | 7 | 0.222 | 0.184 | 0.0465 | 0.0504 | 0.117 |
 | 2007-2015 | 5 | 2016-2020 | 1 | PROGRAMMING EDUCATION | TEACHER PROFESSIONAL DEVELOPMENT | 2 | ELEMENTARY SCHOOL; PROGRAMMING SKILLS | 5 | 0.222 | 0.132 | 0.0323 | 0.0588 | 0.0952 |
 
-*20 of 79 rows shown; knitr::knit_print(x, n = "all") shows every row,
+*20 of 79 rows shown; print(x, n = "all") shows every row,
 get_results(x, "evolution") is the table.*
 
 **periods**
@@ -726,7 +726,7 @@ get_results(x, "evolution") is the table.*
 | 2007-2015 | CREATIVE COMMONS LICENSES | 1 | TEACHER PROFESSIONAL DEVELOPMENT | 1 | 0.0133 | 0.00223 | 0.778 | no |
 | 2007-2015 | FREE SOFTWARE | 1 | TEACHER PROFESSIONAL DEVELOPMENT | 1 | 0.0133 | 0.00223 | 0.778 | no |
 
-*20 of 750 rows shown; knitr::knit_print(x, n = "all") shows every row,
+*20 of 750 rows shown; print(x, n = "all") shows every row,
 get_results(x, "words") is the table.*
 
 **papers**
@@ -754,7 +754,7 @@ get_results(x, "words") is the table.*
 | 2007-2015 | 19 | Vicki E. Bennett, 2013, ACM Technical Symposium on Computer Science Education... | 10.1145/2445196.2445302 | 2013 | 33 | 1 | 0.00558 | 10 | GAME DESIGN EDUCATION | 1 |
 | 2007-2015 | 20 | Susanne E. Hambrusch, 2009, ACM Technical Symposium on Computer Science Educa... | 10.1145/1508865.1508931 | 2009 | 88 | 3 | 0.0103 | 7 | ABSTRACTION | 1 |
 
-*20 of 760 rows shown; knitr::knit_print(x, n = "all") shows every row,
+*20 of 760 rows shown; print(x, n = "all") shows every row,
 get_results(x, "papers") is the table.*
 
 **stability**
