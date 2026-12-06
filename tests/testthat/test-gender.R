@@ -288,3 +288,52 @@ test_that("the genders written follow the authors, whatever the order of the pap
   expect_false("years" %in% names(get_results(undated)))
   expect_equal(get_results(undated, "positions"), get_results(gender_authorship(straight), "positions"))
 })
+
+test_that("capitals without stops are initials, and a name is looked up without its accents", {
+  names_read <- .gd_given(c("Smith, JM", "Smith, AL", "Smith, Al", "SMITH, AL", "Garcia, José", "Maria Silva", "Silva M."))
+  expect_identical(names_read$full, c(FALSE, FALSE, TRUE, TRUE, TRUE, TRUE, FALSE))
+  expect_identical(names_read$name[5:6], c("JOSÉ", "MARIA"))
+  skip_if_not_installed("gender")
+  skip_if_not_installed("genderdata")
+  papers <- data.frame(AU = "Smith, JM;Smith, AL;Garcia, José;Garcia, Jose", PY = 2020)
+  read <- suppressMessages(gender_infer(papers, output = "authors"))
+  by_author <- stats::setNames(read$gender, read$author)
+  expect_true(all(is.na(by_author[c("Smith, JM", "Smith, AL")])))
+  expect_identical(unname(by_author[c("Garcia, José", "Garcia, Jose")]), c("male", "male"))
+  expect_identical(read$reason[match("Smith, JM", read$author)], "initials only")
+})
+
+test_that("the genders are found for names with a comma in the h-index, by hand (Codex review)", {
+  papers <- data.frame(AU = c("Silva, Maria;Smith, John", "Smith, John", "Silva, Maria"), PY = 2020:2022, TC = c(4, 2, 1))
+  settled <- data.frame(author = c("Silva, Maria", "Smith, John"), gender = c("female", "male"))
+  gendered <- suppressMessages(gender_infer(papers, method = NULL, known = settled))
+  compared <- get_results(suppressMessages(author_hindex(gendered, gender = "compared")), "gender")
+  expect_identical(compared$gender, c("female", "male"))
+  # Silva: papers cited 4 and 1; Smith: 4 and 2.
+  expect_equal(compared$citations_per_author, c(5, 6))
+  women <- suppressMessages(author_hindex(gendered, gender = "female"))
+  expect_identical(get_results(women)$name, "Silva Maria")
+})
+
+test_that("gender_authorship() stands when no author has a gender, and does not depend on the order of the papers", {
+  none <- data.frame(AU = c("A X;B Y", "C Z;D W"), gender = "unassigned;unassigned", PY = 2020)
+  positions <- get_results(suppressMessages(gender_authorship(none)), "positions")
+  expect_identical(positions$assigned, rep(0L, 5L))
+  expect_true(all(is.na(positions$percent_women)))
+  expect_true(is.na(positions$percent_women_fractional[1L]))
+  expect_false(any(is.nan(positions$percent_assigned)))
+  papers <- data.frame(AU = c("A;B", "A;C"), gender = c("unassigned;male", "female;male"), PY = 2020)
+  counted <- \(data) get_results(suppressMessages(gender_authorship(data)), "positions")
+  expect_identical(counted(papers), counted(papers[2:1, ]))
+  expect_identical(counted(papers)$women[1L], 2L)
+})
+
+test_that("an author written in two spellings is one author across the papers, under the most used (Codex review)", {
+  papers <- data.frame(AU = c("Anna Berg;Bob Low", "ANNA BERG;Bob Low", "Bob Low;Anna Berg"), PY = 2020:2022,
+                       gender = c("female;male", "female;male", "male;female"))
+  long <- .ay_long(papers, ";", "test", years = FALSE)
+  expect_identical(sort(unique(long$author)), c("Anna Berg", "Bob Low"))
+  compared <- get_results(suppressMessages(author_positions(papers, gender = "compared")), "gender")
+  expect_identical(compared$authors, c(1L, 1L))
+  expect_identical(compared$papers, c(3L, 3L))
+})

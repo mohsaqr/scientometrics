@@ -103,7 +103,9 @@ over many authors, and not for one person.
 
 \strong{How a name is assigned.} The given name is read from the name as it is
 written (after the comma in \verb{Family, Given}); its first word is looked
-up. An author with only initials is never assigned. \code{method} names the
+up, without its accents. An author with only initials is never assigned,
+and up to three capitals in a name not written in capitals throughout
+(\verb{Smith, JM}) are initials. \code{method} names the
 sources, in order; each is asked only about the authors the earlier ones
 left unassigned.
 \itemize{

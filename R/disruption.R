@@ -49,7 +49,8 @@
   chunks <- split(seq_along(texts), ceiling(seq_along(texts) / ceiling(length(texts) / cores)))
   parsed <- do.call(rbind, .bb_parallel(chunks, \(rows) {
     .rf_parse(texts[rows])[c("reference", "family", "year", "page", "volume", "title_start", "doi")]
-  }, min(cores, length(chunks))))
+  }, min(cores, length(chunks)), each = 8 * as.numeric(utils::object.size(texts)) / length(chunks),
+  caller = "citation_disruption"))
   work <- .rf_work(parsed, identity)
   works <- unique(work[!is.na(work)])
   code_of <- \(text) match(work, works)[match(text, texts)]

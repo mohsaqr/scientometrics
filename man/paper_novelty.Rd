@@ -87,6 +87,8 @@ papers; \code{NA} when none is scored).
 
 \code{plot(x)} draws the mean and the median novelty by year.
 
+Raises \code{scientometrics_too_large} (also a \code{scientometrics_bad_input})
+when the pairs of sources of one year would not fit the free memory.
 Raises \code{scientometrics_bad_input} for a bad argument (\code{method},
 \code{pairs}, \code{percentile}, \code{id}, \code{sep}, \code{span}); when the data has no
 \code{references} or no \code{year} column; when a year is not a whole number

@@ -1997,7 +1997,9 @@ summary.scientometrics_result <- function(object, ...) {
       table$note[in_hhi | in_effective] <- "no interval: fewer than two papers name an entry"
     } else {
       draws <- unlist(.bb_boot(boot, \() between_papers(tabulate(sample.int(population, population, replace = TRUE),
-                                                                 nbins = population)), cores, seed))
+                                                                 nbins = population)), cores, seed,
+                               # A draw holds a weight for each paper and one for each appearance of an entry.
+                               each = 8 * (2 * population + 2 * length(at)), caller = "concentration"))
       # A draw of papers that name no entry has no concentration to measure.
       defined <- !is.na(draws)
       if (!all(defined)) {
@@ -2073,7 +2075,22 @@ summary.scientometrics_result <- function(object, ...) {
 
 # `one()` run `reps` times, each on its own L'Ecuyer stream, so the draws are
 # the same on one process or several. The caller's generator is put back.
-.bb_boot <- function(reps, one, cores, seed) {
+# How many processes may work side by side: as many as `cores`, and no more than the free memory holds when each
+# needs `each` bytes of its own (what a process writes is its own; what it only reads it shares with the others).
+# Fewer than asked for is said, once, with the reason. Without `each`, or where the free memory cannot be told,
+# `cores` stands.
+.bb_cores_held <- function(cores, each = NULL, caller = NULL, free = .rd_memory_free()) {
+  if (cores <= 1 || is.null(each) || is.na(free) || !is.finite(each) || each <= 0) return(cores)
+  fit <- max(1, min(cores, floor(free / each)))
+  if (fit < cores) {
+    message(sprintf("%s%s of the %s processes asked for are used: each may need %s, and %s of memory are free",
+                    if (is.null(caller)) "" else paste0(caller, ": "), format(fit), format(cores),
+                    .rd_bytes_said(each), .rd_bytes_said(free)))
+  }
+  fit
+}
+
+.bb_boot <- function(reps, one, cores, seed, each = NULL, caller = NULL) {
   if (is.null(seed)) seed <- sample.int(.Machine$integer.max, 1L)
   had_seed <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
   old_seed <- if (had_seed) get(".Random.seed", envir = globalenv(), inherits = FALSE)
@@ -2097,6 +2114,7 @@ summary.scientometrics_result <- function(object, ...) {
                              class = "scientometrics_serial", call = NULL))
     cores <- 1
   }
+  cores <- .bb_cores_held(cores, each, caller)
   if (cores == 1) return(lapply(streams, run))
   draws <- parallel::mclapply(streams, run, mc.cores = cores, mc.set.seed = FALSE)
   .bb_delivered(draws)
@@ -3582,7 +3600,12 @@ source_bradford <- function(data, n = 20, span = NULL) {
   table <- table[order(-table$h_index, -table$g_index, -table$citations, table$name, method = "radix"), ]
   compared <- NULL
   gender <- .gd_arg(gender)
-  if (!is.null(gender)) table$gender <- .gd_groups(.gd_map(data, sep), table$name)
+  if (!is.null(gender)) {
+    # The authors are written here without the comma, so the genders are looked up without it too.
+    by_name <- .gd_map(data, sep)
+    names(by_name) <- .rp_key(gsub(",", " ", names(by_name), fixed = TRUE))
+    table$gender <- .gd_groups(by_name[!duplicated(names(by_name))], table$name)
+  }
   if (.gd_one(gender)) {
     table <- table[table$gender == gender, setdiff(names(table), "gender"), drop = FALSE]
     if (nrow(table) == 0L) .bad_input(sprintf("no author is %s in `gender`", gender))
@@ -4094,7 +4117,8 @@ data_descriptives <- function(data, fields = NULL, n = 20, min_papers = c(1, 2, 
   jobs <- Filter(Negate(is.null), jobs)
   # A table that cannot be made from this data is left out and named; any other failure stops the run.
   attempt <- \(job) tryCatch(suppressMessages(job()), scientometrics_bad_input = \(e) conditionMessage(e))
-  done <- .bb_parallel(jobs, attempt, cores)
+  # An analysis reads the papers it shares with the others and writes tables of about their size.
+  done <- .bb_parallel(jobs, attempt, cores, each = as.numeric(utils::object.size(data)), caller = "data_descriptives")
   skipped <- unique(unlist(Filter(is.character, done)))
   tables <- unlist(Filter(is.list, done), recursive = FALSE)
   if (length(skipped) > 0L) {
@@ -4129,12 +4153,13 @@ data_descriptives <- function(data, fields = NULL, n = 20, min_papers = c(1, 2, 
 }
 
 # `work` on every element of `jobs`, on `cores` processes where the system forks.
-.bb_parallel <- function(jobs, work, cores) {
+.bb_parallel <- function(jobs, work, cores, each = NULL, caller = NULL) {
   if (cores > 1 && identical(.Platform$OS.type, "windows")) {
     warning(warningCondition("`cores` above 1 is not available on Windows; the work runs on one process",
                              class = "scientometrics_serial", call = NULL))
     cores <- 1
   }
+  cores <- .bb_cores_held(cores, each, caller)
   if (cores == 1) return(lapply(jobs, work))
   done <- parallel::mclapply(jobs, work, mc.cores = cores, mc.set.seed = FALSE, mc.preschedule = FALSE)
   .bb_delivered(done)

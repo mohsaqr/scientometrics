@@ -8,6 +8,18 @@
 # One row per author of a paper, in the order of the byline: `paper` (the row
 # of the data), `author`, `position`, `size` (authors of the paper) and, with
 # `years`, `year`. Says what is left out, and why.
+# The spelling each author is shown under: the most used of the spellings that share a key (the first in sort
+# order among equals), so that the verbs that group by name group as the within-paper rule and the genders do.
+.ay_one_name <- function(author, key) {
+  spellings <- unique(author)
+  if (length(spellings) == length(unique(key))) return(author)
+  of_key <- key[match(spellings, author)]
+  used <- tabulate(match(author, spellings), nbins = length(spellings))
+  best <- order(of_key, -used, spellings, method = "radix")
+  first <- !duplicated(of_key[best])
+  unname(stats::setNames(spellings[best][first], of_key[best][first])[key])
+}
+
 .ay_long <- function(data, sep, caller, years = TRUE) {
   .bb_one_string(sep, "sep")
   .bb_needs(data, c("AU", if (years) "PY"))
@@ -21,6 +33,8 @@
   # Each distinct name is read once, and a name on a paper is told by two numbers, not by a pasted text.
   key <- .bb_on_unique(author, .rp_key)
   name <- match(key, unique(key))
+  # One author, one spelling: "Anna Berg" and "ANNA BERG" are one author on a paper, and so across the papers.
+  author <- .ay_one_name(author, key)
   again <- duplicated(paper * (max(name, 0L) + 1) + name)
   if (any(again)) {
     message(sprintf("%s: %s written twice on a paper; each counts once", caller,

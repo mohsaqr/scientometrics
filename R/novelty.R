@@ -51,6 +51,26 @@
   data.frame(paper = papers, pairs = size, commonness = commonness)
 }
 
+# The pairs of sources of one year are held at once, each with its two ends, its paper, its weight and its
+# commonness: about `.nv_pair_bytes` bytes a pair. A paper of k sources gives k (k + 1) / 2 pairs, so long
+# reference lists count by their square. The year with most pairs is checked against the free memory before any
+# pair is made, and refused with what it needs, where the memory would run out with no word.
+.nv_pair_bytes <- 60
+.nv_fits <- function(paper, by_year, free = .rd_memory_free()) {
+  pairs <- vapply(by_year, \(rows) {
+    sources <- as.numeric(tabulate(match(paper[rows], unique(paper[rows]))))
+    sum(sources * (sources + 1) / 2)
+  }, numeric(1))
+  needed <- max(pairs) * .nv_pair_bytes
+  if (is.na(free) || needed <= free) return(invisible(needed))
+  stop(errorCondition(sprintf(paste0("paper_novelty: the papers of %s give %s pairs of sources, which need about %s of memory, and %s ",
+                                     "are free; give fewer papers (`span`), or more memory"),
+                              names(by_year)[which.max(pairs)], format(max(pairs), big.mark = ","), .rd_bytes_said(needed),
+                              .rd_bytes_said(free)),
+                      class = c("scientometrics_too_large", "scientometrics_bad_input"), needed = needed, free = free,
+                      call = NULL))
+}
+
 # Commonness of every pair of sources in one year's papers, and each paper's percentile of it.
 # `paper`, `code` and `references` are one row per paper and distinct source, sorted by paper then code:
 # `references` is how many distinct references of the paper cite the source.
@@ -209,6 +229,8 @@
 #'
 #'   `plot(x)` draws the mean and the median novelty by year.
 #'
+#'   Raises `scientometrics_too_large` (also a `scientometrics_bad_input`)
+#'   when the pairs of sources of one year would not fit the free memory.
 #'   Raises `scientometrics_bad_input` for a bad argument (`method`,
 #'   `pairs`, `percentile`, `id`, `sep`, `span`); when the data has no
 #'   `references` or no `year` column; when a year is not a whole number
@@ -316,6 +338,7 @@ paper_novelty <- function(data, method = c("commonness"), percentile = 0.1, id =
   cited$references <- tabulate(match(cell, unique(cell)))
   cited <- cited[order(cited$paper, cited$code, method = "radix"), , drop = FALSE]
   by_year <- split(seq_len(nrow(cited)), year[cited$paper])
+  .nv_fits(cited$paper, by_year)
   scored <- do.call(rbind, lapply(by_year, \(rows) {
     .nv_commonness(cited$paper[rows], cited$code[rows], cited$references[rows], percentile, pairs)
   }))

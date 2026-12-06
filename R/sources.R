@@ -325,6 +325,7 @@ data_merge <- function(...) {
 # bibliometrix's duplicatedMatching() measures it, at `tolerance` or more. Two
 # titles can reach it only when the shorter is `tolerance` of the longer or more,
 # so each title is compared with the titles of such lengths only.
+.so_similar_tile <- 5000L
 .so_similar <- function(title, year, tolerance, within_year, say = \(text, part = FALSE) invisible(NULL)) {
   usable <- which(!is.na(title) & nzchar(title))
   blocks <- if (within_year) split(usable, year[usable]) else list(all = usable)
@@ -338,15 +339,19 @@ data_merge <- function(...) {
     # A slice of 200 titles at a time against the titles long enough and short enough for it.
     slices <- split(seq_along(block), ceiling(seq_along(block) / 200))
     do.call(rbind, lapply(slices, \(slice) {
-      window <- which(size >= min(size[slice]) & size <= max(size[slice]) / tolerance)
-      window <- window[window > min(slice)]
-      if (length(window) == 0L) return(NULL)
-      distance <- utils::adist(title[block[slice]], title[block[window]])
-      similarity <- 1 - distance / outer(size[slice], size[window], pmax)
-      hit <- which(similarity >= tolerance, arr.ind = TRUE)
-      # Each pair once: the later title of the two in the order by length.
-      hit <- hit[slice[hit[, 1L]] < window[hit[, 2L]], , drop = FALSE]
-      data.frame(from = block[slice[hit[, 1L]]], to = block[window[hit[, 2L]]], similarity = similarity[hit])
+      among <- which(size >= min(size[slice]) & size <= max(size[slice]) / tolerance)
+      among <- among[among > min(slice)]
+      if (length(among) == 0L) return(NULL)
+      # The titles compared with the slice are taken a part at a time too: a year of many titles of like length
+      # would otherwise be one table of 200 rows and as many columns as the year has titles.
+      do.call(rbind, lapply(split(among, ceiling(seq_along(among) / .so_similar_tile)), \(window) {
+        distance <- utils::adist(title[block[slice]], title[block[window]])
+        similarity <- 1 - distance / outer(size[slice], size[window], pmax)
+        hit <- which(similarity >= tolerance, arr.ind = TRUE)
+        # Each pair once: the later title of the two in the order by length.
+        hit <- hit[slice[hit[, 1L]] < window[hit[, 2L]], , drop = FALSE]
+        data.frame(from = block[slice[hit[, 1L]]], to = block[window[hit[, 2L]]], similarity = similarity[hit])
+      }))
     }))
   }, blocks, names(blocks), seq_along(blocks))
   found <- do.call(rbind, c(list(data.frame(from = integer(), to = integer(), similarity = numeric())), unname(found)))
@@ -701,8 +706,9 @@ data_deduplicate <- function(data, rules = c("doi", "title_year"), keep = c("fil
     say("similar titles are looked for, the slowest step")
     found <- .so_similar(.so_title(have("title")), .bb_number(have("year")), tolerance, within_year, say)
     # A pair already one group by the rules needs no review.
-    found <- found[group[found$from] != group[found$to] & !paste(found$from, found$to) %in% paste(doubts$from, doubts$to), ,
-                   drop = FALSE]
+    # A pair is told by its two rows, not by a text pasted of both.
+    doubted_already <- duplicated(rbind(doubts[c("from", "to")], found[c("from", "to")]))[nrow(doubts) + seq_len(nrow(found))]
+    found <- found[group[found$from] != group[found$to] & !doubted_already, , drop = FALSE]
     data.frame(from = found$from, to = found$to, reason = rep("similar titles", nrow(found)), similarity = found$similarity)
   }
   say("the report is written")

@@ -110,3 +110,56 @@ test_that("references cut some papers at a time are the references cut all at on
   expect_true(all(whole$paper %in% c(1L, 4L, 5L, 6L, 7L)))
   expect_identical(.ct_split(cells, "|", block = 2L), .ct_split(cells, "|"))
 })
+
+test_that("the processes that work side by side are no more than the free memory holds", {
+  expect_identical(.bb_cores_held(4, each = 10, free = 100), 4)
+  expect_message(fit <- .bb_cores_held(4, each = 10, free = 25, caller = "verb"), "2 of the 4 processes")
+  expect_identical(fit, 2)
+  # At least one process, however little is free.
+  expect_identical(suppressMessages(.bb_cores_held(4, each = 10, free = 1)), 1)
+  # Nothing is known: what was asked for stands.
+  expect_identical(.bb_cores_held(4, each = NULL, free = 25), 4)
+  expect_identical(.bb_cores_held(4, each = 10, free = NA_real_), 4)
+  expect_identical(.bb_cores_held(1, each = 10, free = 1), 1)
+  # The work is the same on fewer processes.
+  skip_on_os("windows")
+  local_mocked_bindings(.rd_memory_free = function(...) 25)
+  expect_identical(suppressMessages(.bb_parallel(1:4, \(i) i^2, 4, each = 10)), lapply(1:4, \(i) i^2))
+})
+
+test_that("similar titles are the same pairs however the titles are taken in parts", {
+  titles <- c("deep learning for education", "deep learning for educations", "deep learning in education",
+              "a study of feedback", "a study of feedbacks", "networks of authors", "network of authors", "unrelated work here")
+  year <- rep(2020, length(titles))
+  whole <- .so_similar(titles, year, 0.9, TRUE)
+  expect_gt(nrow(whole), 2L)
+  local_mocked_bindings(.so_similar_tile = 2L)
+  in_parts <- .so_similar(titles, year, 0.9, TRUE)
+  rownames(whole) <- rownames(in_parts) <- NULL
+  expect_equal(in_parts, whole)
+})
+
+test_that("a DOI of many titles and many records without one does not give a pair for each with each", {
+  papers <- data.frame(doi = rep("10.1/x", 5), title = c("First title", "Second title", "Third title", NA, NA),
+                       year = 2020, stringsAsFactors = FALSE)
+  crossed <- .sc_duplicate_pairs(papers)
+  # Two records without a title, each beside each of the three titles: six pairs left open.
+  expect_identical(sum(crossed$undecided), 6L)
+  local_mocked_bindings(.sc_crossed_most = 1)
+  expect_message(bounded <- .sc_duplicate_pairs(papers), "first title of its DOI alone")
+  expect_identical(sum(bounded$undecided), 2L)
+  expect_true(all(bounded$from[bounded$undecided] == 1L))
+})
+
+test_that("novelty refuses a year whose pairs of sources do not fit the memory, before making them", {
+  # Paper 1 has three sources (six pairs with itself), paper 2 two (three pairs): nine pairs in the year.
+  paper <- c(1L, 1L, 1L, 2L, 2L)
+  by_year <- list(`2020` = 1:5)
+  expect_identical(.nv_fits(paper, by_year, free = 1e9), 9 * .nv_pair_bytes)
+  expect_identical(.nv_fits(paper, by_year, free = NA_real_), 9 * .nv_pair_bytes)
+  expect_error(.nv_fits(paper, by_year, free = 100), class = "scientometrics_too_large")
+  expect_error(.nv_fits(paper, by_year, free = 100), "2020")
+  # The year with most pairs decides.
+  two <- list(`2019` = 4:5, `2020` = 1:3)
+  expect_identical(.nv_fits(paper, two, free = 1e9), 6 * .nv_pair_bytes)
+})

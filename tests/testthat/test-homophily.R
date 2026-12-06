@@ -444,3 +444,34 @@ test_that("on the eight equally likely three-author papers, alpha for all author
   # First (last) author a man: his co-authors are men 1, 1/2, 1/2, 0 of the time; a woman, the same.
   expect_equal(c(found$p[2], found$q[2]), c(1 / 2, 1 / 2))
 })
+
+test_that("shuffle = \"authors\" keeps one gender per author: two teams of eight papers each, by enumeration (Codex review)", {
+  teams <- data.frame(AU = rep(c("A;B", "C;D"), each = 8), gender = rep(c("male;male", "female;female"), each = 8), PY = 2020)
+  expect_message(by_place <- gender_homophily(teams, within = NULL, permutations = 500, bootstrap = 20),
+                 class = "scientometrics_recurring_authors")
+  by_author <- suppressMessages(gender_homophily(teams, within = NULL, permutations = 3000, bootstrap = 20, shuffle = "authors"))
+  # Two of four authors are men: six assignments, alpha 1 in two of them and -1 in four. p = 1/3.
+  expect_identical(get_results(by_author, "homophily")$null_median[1L], -1)
+  expect_equal(get_results(by_author, "homophily")$p_value[1L], 1 / 3, tolerance = 0.03)
+  expect_lt(get_results(by_place, "homophily")$p_value[1L], 0.01)
+  # Every shuffle keeps each author's gender on all their papers, and the number of men.
+  who <- rep(1:4, each = 8)[c(rbind(1:8, 9:16), rbind(17:24, 25:32))]
+  code <- rep(1:16, each = 2)
+  drawn <- .kr_with_seed(1, .hm_shuffled(rep(c(TRUE, FALSE), each = 16), code, rep(2L, 16), rep(1L, 32), 30, keep = 30, who = who))
+  expect_true(all(drawn$men %in% c(0L, 2L) | drawn$first != drawn$last))
+  expect_true(all(colSums(drawn$men) == 16L))
+  expect_error(gender_homophily(teams, shuffle = "bogus"), class = "scientometrics_bad_input")
+})
+
+test_that("an author belongs to the stratum of most of their places, the lowest among equals", {
+  expect_identical(.hm_author_stratum(c(1L, 1L, 1L, 2L, 2L, 3L), c(2L, 2L, 1L, 1L, 3L, 3L)), c(2L, 1L, 3L))
+})
+
+test_that("authors without recurrence: the two shuffles are the same null", {
+  papers <- data.frame(AU = sprintf("A%d;B%d;C%d", 1:30, 1:30, 1:30),
+                       gender = rep(c("male;male;male", "female;female;female", "male;male;female", "female;female;male",
+                                      "male;female;female"), 6), PY = 2020)
+  run <- \(shuffle) get_results(suppressMessages(gender_homophily(papers, within = NULL, permutations = 100, bootstrap = 20,
+                                                                  shuffle = shuffle)), "homophily")
+  expect_equal(run("places"), run("authors"))
+})

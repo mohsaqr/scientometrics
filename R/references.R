@@ -139,9 +139,10 @@
   # made from all of them together (.rf_work() compares the volumes of a key across references).
   texts <- unique(pieces$reference)
   chunks <- split(seq_along(texts), ceiling(seq_along(texts) / ceiling(length(texts) / max(1, cores))))
+  # A process reads its part of the texts into seven columns of about the size of the texts.
   read <- .bb_parallel(chunks, \(rows) {
     .rf_parse(texts[rows])[c("reference", "family", "year", "page", "volume", "doi", "title_start")]
-  }, min(cores, length(chunks)))
+  }, min(cores, length(chunks)), each = 8 * as.numeric(utils::object.size(texts)) / length(chunks), caller = caller)
   parsed <- do.call(rbind, read)
   at <- match(pieces$reference, texts)
   pieces$cited_year <- parsed$year[at]

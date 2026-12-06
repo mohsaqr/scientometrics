@@ -496,6 +496,7 @@ data_duplicates <- function(data, progress = NULL) {
 # the pair (data_deduplicate()). `undecided` marks a record without a title against one of the several
 # different titles of its DOI: it can be any of them, or none. A key that is empty once written alike (a
 # title of signs only, a blank year, a blank DOI) is no key and agrees with nothing.
+.sc_crossed_most <- 10000
 .sc_duplicate_pairs <- function(papers) {
   have <- \(column) if (column %in% names(papers)) as.character(papers[[column]]) else rep(NA_character_, nrow(papers))
   written <- \(text) {
@@ -530,14 +531,25 @@ data_duplicates <- function(data, progress = NULL) {
   open <- between(anchor, calm)[anchor != calm, , drop = FALSE]
   # ... or, where the DOI has several titles, with each of them, the question left open.
   torn <- unknown[several]
-  crossed <- merge(data.frame(doi = doi[torn], one = torn), data.frame(doi = doi[stands], other = stands), by = "doi")
-  either <- between(crossed$one, crossed$other)
+  # A DOI with many records without a title and many titles would give a pair for each of the two with each: past
+  # `.sc_crossed_most` pairs of one DOI, each record without a title is put beside the first title alone.
+  titles_of <- table(doi[stands])[doi[torn]]
+  untitled_of <- table(doi[torn])[doi[torn]]
+  heavy <- as.numeric(titles_of) * as.numeric(untitled_of) > .sc_crossed_most
+  if (any(heavy)) {
+    message(sprintf("duplicates: %s DOIs hold more than %s pairs of a record without a title and a title; each such record is put beside the first title of its DOI alone",
+                    format(length(unique(doi[torn[heavy]])), big.mark = ","), format(.sc_crossed_most, big.mark = ",")))
+  }
+  light <- torn[!heavy]
+  crossed <- merge(data.frame(doi = doi[light], one = light), data.frame(doi = doi[stands], other = stands), by = "doi")
+  either <- rbind(between(crossed$one, crossed$other),
+                  between(torn[heavy], stands[match(doi[torn[heavy]], doi[stands])]))
   by_doi <- rbind(same, different, open, either)
   by_doi <- by_doi[order(by_doi$to, by_doi$from, method = "radix"), , drop = FALSE]
   by_title <- with_first(which(!is.na(titled)), titled[!is.na(titled)])
   name <- \(pairs) paste(pairs$from, pairs$to)
   pairs <- rbind(by_doi, by_title)
-  pairs <- pairs[!duplicated(name(pairs)), , drop = FALSE]
+  pairs <- pairs[!duplicated(pairs[c("from", "to")]), , drop = FALSE]
   agree <- \(column, fold = written) {
     left <- fold(have(column)[pairs$from])
     right <- fold(have(column)[pairs$to])

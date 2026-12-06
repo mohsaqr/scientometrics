@@ -15,6 +15,7 @@ gender_homophily(
   interval_shuffles = 50,
   min_stratum = 1,
   adjust = "none",
+  shuffle = c("places", "authors"),
   drop = NULL,
   n = 20,
   plot = FALSE
@@ -60,6 +61,16 @@ be measured, a finite whole number. Default 1: every paper.}
 \item{adjust}{An adjustment of the p-values for the three rows, if
 wanted: a method of \code{\link[stats:p.adjust]{stats::p.adjust()}} such as \code{"BH"}. Default
 \code{"none"}: no adjustment is made and the result has no \code{p_adjusted}.}
+
+\item{shuffle}{What the genders are shuffled among. \code{"places"}
+(default, as Holman and Morandin): the author places of a stratum, so
+one author on several papers can get different genders in a shuffle.
+\code{"authors"}: the authors, each keeping one gender on all their papers;
+an author belongs to the stratum that holds most of their papers (the
+first among equals). Use it when authors recur: place by place, the
+papers of one team count as independent and the p-value can be far too
+small. A classed message (\code{scientometrics_recurring_authors}) counts
+the places of authors seen before.}
 
 \item{drop}{Years left out, such as \code{2026} for a year still under way or
 \code{c(2020, 2021)}: their papers are taken out before anything is counted,
@@ -161,7 +172,7 @@ probability 1/2, \code{p = 2.5/7} and \code{q = 4.5/7}, so \code{alpha = -2/7}. 
 measure is therefore \code{alpha_prime}, the distance from the shuffles.
 
 \strong{The null.} The genders are shuffled among the author places of each
-stratum (\code{within}), every paper keeping its number of authors,
+stratum (\code{within}; see \code{shuffle} for the shuffle among authors), every paper keeping its number of authors,
 \code{permutations} times, and \code{alpha} is computed on each shuffle. The
 shuffle fixes the number of men in each stratum, so the number on a paper
 is hypergeometric rather than binomial. It treats author places as

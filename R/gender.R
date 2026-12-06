@@ -6,12 +6,20 @@
 # is for shares over many authors, with the share left unassigned beside them.
 
 # The first given name of each author as it is written, and whether it is a
-# name or only initials.
+# name or only initials. The given names are found as .au_given() finds them,
+# in the letters as written: "Smith, JM" and "Smith, AL" (the short form of
+# the Web of Science, initials without stops) are initials, which a name in
+# capitals throughout ("SMITH, AL") cannot be told to be.
 .gd_given <- function(authors) {
-  given <- sub("[[:space:]].*$", "", trimws(.au_given(authors)))
+  raw <- trimws(gsub("[[:space:]]+", " ", as.character(authors)))
+  part <- ifelse(grepl(",", raw, fixed = TRUE), trimws(sub("^[^,]*,", "", raw)),
+                 ifelse(.au_short_form(raw), trimws(sub("^.*[[:space:]]+", "", raw)),
+                        ifelse(grepl("[[:space:]]", raw), trimws(sub("[[:space:]]+[^[:space:]]+$", "", raw)), "")))
+  given <- sub("[[:space:]].*$", "", part)
   letters_only <- gsub("[^[:alpha:]]", "", given)
-  initials <- nchar(letters_only) <= 1L | grepl(".", given, fixed = TRUE)
-  list(name = gsub("[^[:alpha:]-]", "", given), full = !initials)
+  run_of_capitals <- raw != toupper(raw) & given == toupper(given) & nchar(letters_only) <= 3L
+  initials <- nchar(letters_only) <= 1L | grepl(".", given, fixed = TRUE) | run_of_capitals
+  list(name = toupper(gsub("[^[:alpha:]-]", "", given)), full = !initials)
 }
 
 # Given names looked up in the United States Social Security records of
@@ -95,17 +103,17 @@
   known <- kept[kept$model == route$model & kept$author %in% asked_key, , drop = FALSE]
   todo <- which(!asked_key %in% known$author)
   if (length(known$author) > 0L) {
-    message(sprintf("author_gender: %s of %s names were answered by %s before and are read from the cache",
+    message(sprintf("gender_infer: %s of %s names were answered by %s before and are read from the cache",
                     format(sum(asked_key %in% known$author), big.mark = ","), format(length(authors), big.mark = ","),
                     route$model))
   }
   answers <- list()
   if (length(todo) > 0L) {
     batches <- split(todo, ceiling(seq_along(todo) / if (route$local) 10L else 50L))
-    message(sprintf("author_gender: the names of %s authors go to %s (%s): %d request(s)",
+    message(sprintf("gender_infer: the names of %s authors go to %s (%s): %d request(s)",
                     format(length(todo), big.mark = ","), .ai_host(route$url), route$model, length(batches)))
     if (interactive() && !isTRUE(utils::askYesNo("Send?"))) {
-      message("author_gender: nothing was sent")
+      message("gender_infer: nothing was sent")
       batches <- list()
     }
     # Answers are kept as they arrive, so that a failed request loses nothing answered before it.
@@ -204,8 +212,13 @@
   }
   author <- .rp_key(unlist(names_of[aligned], use.names = FALSE))
   gender <- tolower(trimws(unlist(genders_of[aligned], use.names = FALSE)))
+  # A gender read anywhere stands before "unassigned", whatever the order of the papers.
+  assigned_first <- order(!gender %in% c("female", "male"), method = "radix")
+  author <- author[assigned_first]
+  gender <- gender[assigned_first]
   # gender_infer() writes one gender per author everywhere; a hand-edited column can give one author two.
-  pairs <- unique(data.frame(author = author, gender = gender, stringsAsFactors = FALSE))
+  given <- gender %in% c("female", "male")
+  pairs <- unique(data.frame(author = author[given], gender = gender[given], stringsAsFactors = FALSE))
   conflicted <- unique(pairs$author[duplicated(pairs$author)])
   if (length(conflicted) > 0L) {
     message(sprintf("gender: %s author%s different genders on different papers (first: %s); the first one read is used",
@@ -259,7 +272,9 @@
 #'
 #' **How a name is assigned.** The given name is read from the name as it is
 #' written (after the comma in `Family, Given`); its first word is looked
-#' up. An author with only initials is never assigned. `method` names the
+#' up, without its accents. An author with only initials is never assigned,
+#' and up to three capitals in a name not written in capitals throughout
+#' (`Smith, JM`) are initials. `method` names the
 #' sources, in order; each is asked only about the authors the earlier ones
 #' left unassigned.
 #'
@@ -394,7 +409,7 @@ gender_infer <- function(data, method = "names", threshold = 0.95, known = NULL,
   if (is.null(method) && is.null(known)) .bad_input("without a `method`, `known` must give the genders")
   papers <- data_tidy(data)
   .bb_needs(papers, "authors")
-  long <- .ay_long(.bb_check(papers), sep, "infer_gender", years = FALSE)
+  long <- .ay_long(.bb_check(papers), sep, "gender_infer", years = FALSE)
   authors <- unique(long$author)
   given <- .gd_given(authors)
   table <- data.frame(author = authors, papers = tabulate(match(long$author, authors), nbins = length(authors)),
@@ -416,8 +431,10 @@ gender_infer <- function(data, method = "names", threshold = 0.95, known = NULL,
     rows <- which(is.na(table$gender) & given$full)
     if (length(rows) == 0L) return(table)
     if (one == "names") {
-      found <- .gd_names(unique(table$given[rows]))
-      at <- match(toupper(table$given[rows]), found$name)
+      # The list is written without accents: "Jos\u00e9" is looked up as "Jose".
+      plain <- toupper(.bb_plain_names(table$given[rows]))
+      found <- .gd_names(unique(plain))
+      at <- match(plain, found$name)
       return(assign_from(table, rows, found$gender[at], found$probability[at], "names"))
     }
     answer <- .gd_ai(table$author[rows], model, key, url, provider, cache)
@@ -432,14 +449,14 @@ gender_infer <- function(data, method = "names", threshold = 0.95, known = NULL,
     table$source[settled] <- "known"
     table$reason[settled] <- NA_character_
     absent <- sum(!known$author %in% .rp_key(table$author))
-    if (absent > 0L) message(sprintf("infer_gender: %d authors of `known` are not in the data", absent))
+    if (absent > 0L) message(sprintf("gender_infer: %d authors of `known` are not in the data", absent))
   }
   table <- Reduce(for_method, method %||% character(), table)
   table <- table[order(-table$papers, table$author, method = "radix"), ]
   rownames(table) <- NULL
   done <- !is.na(table$gender)
   authorships <- table$papers
-  message(sprintf("infer_gender: %s of %s authors assigned (%.1f%%), %s of %s authorships (%.1f%%); threshold %s; not assigned: %s",
+  message(sprintf("gender_infer: %s of %s authors assigned (%.1f%%), %s of %s authorships (%.1f%%); threshold %s; not assigned: %s",
                   format(sum(done), big.mark = ","), format(nrow(table), big.mark = ","), 100 * mean(done),
                   format(sum(authorships[done]), big.mark = ","), format(sum(authorships), big.mark = ","),
                   100 * sum(authorships[done]) / sum(authorships), format(threshold),
@@ -458,7 +475,7 @@ gender_infer <- function(data, method = "names", threshold = 0.95, known = NULL,
   joined <- vapply(split(found, paper), paste, character(1), collapse = if (identical(sep, ";")) "; " else sep)
   papers$gender[as.integer(names(joined))] <- joined
   papers$gender[is.na(papers$authors)] <- NA_character_
-  message("infer_gender: `gender` has one entry per author, in the order of the authors")
+  message("gender_infer: `gender` has one entry per author, in the order of the authors")
   papers
 }
 
@@ -541,14 +558,15 @@ gender_infer <- function(data, method = "names", threshold = 0.95, known = NULL,
 gender_authorship <- function(data, sep = ";", span = NULL) {
   data <- .bb_span(.bb_check(data), span)
   map <- .gd_map(data, sep)
-  long <- .ay_long(data, sep, "author_gender", years = FALSE)
+  long <- .ay_long(data, sep, "gender_authorship", years = FALSE)
   groups <- .gd_groups(map, long$author)
   long$gender <- ifelse(groups == "unassigned", NA_character_, groups)
   counts <- \(label, inside) {
     assigned <- inside & !is.na(long$gender)
     women <- sum(long$gender[assigned] == "female")
     data.frame(position = label, authorships = sum(inside), assigned = sum(assigned),
-               percent_assigned = 100 * sum(assigned) / sum(inside), women = women, men = sum(assigned) - women,
+               percent_assigned = if (any(inside)) 100 * sum(assigned) / sum(inside) else NA_real_, women = women,
+               men = sum(assigned) - women,
                percent_women = if (any(assigned)) 100 * women / sum(assigned) else NA_real_, stringsAsFactors = FALSE)
   }
   multi <- long$size > 1L
@@ -557,8 +575,10 @@ gender_authorship <- function(data, sep = ";", span = NULL) {
   shares <- do.call(rbind, lapply(names(places), \(label) counts(label, places[[label]])))
   # Each paper the same weight: its women among its assigned authors, averaged over the papers with any.
   assigned <- !is.na(long$gender)
-  per_paper <- rowsum(cbind(women = as.numeric(long$gender[assigned] == "female"), assigned = 1), long$paper[assigned])
-  shares$percent_women_fractional <- c(if (nrow(per_paper) > 0L) 100 * mean(per_paper[, "women"] / per_paper[, "assigned"]) else NA_real_,
+  per_paper <- if (any(assigned)) {
+    rowsum(cbind(women = as.numeric(long$gender[assigned] == "female"), assigned = rep(1, sum(assigned))), long$paper[assigned])
+  }
+  shares$percent_women_fractional <- c(if (is.null(per_paper)) NA_real_ else 100 * mean(per_paper[, "women"] / per_paper[, "assigned"]),
                                        rep(NA_real_, nrow(shares) - 1L))
   years <- if ("PY" %in% names(data)) .bb_number(data$PY)[long$paper] else rep(NA_real_, nrow(long))
   by_year <- do.call(rbind, lapply(sort(unique(years[!is.na(years)])), \(y) {

@@ -49,21 +49,35 @@
 # Each shuffle sorts the places by stratum and then by a uniform random permutation of 1..n (sample.int(), R's
 # rejection sampler): the keys are distinct, so no tie is broken by position, and the order within each stratum is a
 # uniform permutation, independent across strata.
-.hm_shuffled <- function(is_man, code, size, stratum, times, keep = 0) {
-  sorted <- order(stratum, method = "radix")
-  sorted_stratum <- stratum[sorted]
-  sorted_man <- is_man[sorted]
-  places <- length(sorted)
+.hm_shuffled <- function(is_man, code, size, stratum, times, keep = 0, who = NULL) {
+  # shuffle = "authors": the unit is the author, who keeps one gender on all their papers; an author's stratum is
+  # the one most of their papers are in (the first among equals). `who` is the author of each place.
+  unit <- who %||% seq_along(is_man)
+  one <- !duplicated(unit)
+  unit_man <- is_man[one][order(unit[one])]
+  unit_stratum <- if (is.null(who)) stratum else .hm_author_stratum(who, stratum)
+  sorted <- order(unit_stratum, method = "radix")
+  sorted_stratum <- unit_stratum[sorted]
+  sorted_man <- unit_man[sorted]
+  units <- length(sorted)
   draws <- lapply(seq_len(times), \(i) {
-    shuffled <- is_man
-    shuffled[sorted] <- sorted_man[order(sorted_stratum, sample.int(places), method = "radix")]
-    counts <- .hm_counts(shuffled, code, size)
+    of_unit <- unit_man
+    of_unit[sorted] <- sorted_man[order(sorted_stratum, sample.int(units), method = "radix")]
+    counts <- .hm_counts(of_unit[unit], code, size)
     list(alpha = .hm_alpha(size, counts), counts = if (i <= keep) counts)
   })
   kept <- lapply(draws[seq_len(min(keep, times))], `[[`, "counts")
   column <- \(what, type) matrix(vapply(kept, \(counts) counts[[what]], type(length(size))), nrow = length(size))
   list(alpha = matrix(vapply(draws, `[[`, numeric(3), "alpha"), nrow = 3L),
        men = column("men", integer), first = column("first", logical), last = column("last", logical))
+}
+
+# The stratum of each author (1..max(who)): the one that holds most of their places, the lowest among equals.
+.hm_author_stratum <- function(who, stratum) {
+  pairs <- unique(data.frame(who = who, stratum = stratum))
+  pairs$places <- tabulate(match(paste(who, stratum), paste(pairs$who, pairs$stratum)))
+  pairs <- pairs[order(pairs$who, -pairs$places, pairs$stratum, method = "radix"), ]
+  pairs$stratum[!duplicated(pairs$who)]
 }
 
 # The 2.5th and 97.5th percentiles of each row of draws, over the defined draws.
@@ -156,7 +170,7 @@
 #' measure is therefore `alpha_prime`, the distance from the shuffles.
 #'
 #' **The null.** The genders are shuffled among the author places of each
-#' stratum (`within`), every paper keeping its number of authors,
+#' stratum (`within`; see `shuffle` for the shuffle among authors), every paper keeping its number of authors,
 #' `permutations` times, and `alpha` is computed on each shuffle. The
 #' shuffle fixes the number of men in each stratum, so the number on a paper
 #' is hypergeometric rather than binomial. It treats author places as
@@ -262,6 +276,15 @@
 #'   skips that interval.
 #' @param min_stratum The fewest papers a stratum must hold for its papers to
 #'   be measured, a finite whole number. Default 1: every paper.
+#' @param shuffle What the genders are shuffled among. `"places"`
+#'   (default, as Holman and Morandin): the author places of a stratum, so
+#'   one author on several papers can get different genders in a shuffle.
+#'   `"authors"`: the authors, each keeping one gender on all their papers;
+#'   an author belongs to the stratum that holds most of their papers (the
+#'   first among equals). Use it when authors recur: place by place, the
+#'   papers of one team count as independent and the p-value can be far too
+#'   small. A classed message (`scientometrics_recurring_authors`) counts
+#'   the places of authors seen before.
 #' @param adjust An adjustment of the p-values for the three rows, if
 #'   wanted: a method of [stats::p.adjust()] such as `"BH"`. Default
 #'   `"none"`: no adjustment is made and the result has no `p_adjusted`.
@@ -348,7 +371,9 @@
 #' get_results(homophily, "strata")
 #' @export
 gender_homophily <- function(data, within = c("journal", "year"), permutations = 1000, bootstrap = 1000, seed = 1,
-                             sep = ";", span = NULL, interval_shuffles = 50, min_stratum = 1, adjust = "none") {
+                             sep = ";", span = NULL, interval_shuffles = 50, min_stratum = 1, adjust = "none",
+                             shuffle = c("places", "authors")) {
+  shuffle <- .bb_arg(shuffle)
   .pc_count(permutations, "permutations")
   .ft_check_test(0.95, adjust)
   .pc_count(bootstrap, "bootstrap")
@@ -433,6 +458,19 @@ gender_homophily <- function(data, within = c("journal", "year"), permutations =
   size <- tabulate(code, nbins = n_papers)
   stratum <- paper_stratum[match(long$paper, paper_ids)]
   observed <- .hm_counts(is_man, code, size)
+  # An author on several papers: shuffled place by place, one person can be a man on one paper and a woman on the
+  # next, and the papers of a team that writes together count as so many independent teams.
+  person <- match(.rp_key(long$author), unique(.rp_key(long$author)))
+  recurring <- sum(duplicated(person))
+  who <- if (shuffle == "authors") person
+  if (is.null(who) && recurring > 0L) {
+    message(.hm_message(
+      sprintf(paste0("gender_homophily: %s of %s author places (%.0f%%) are of an author seen before; the shuffle is ",
+                     "place by place, which reads the papers of one team as independent and can make the p-value ",
+                     "too small. `shuffle = \"authors\"` keeps the gender of each author"),
+              .hm_count(recurring), .hm_count(length(person)), 100 * recurring / length(person)),
+      "scientometrics_recurring_authors"))
+  }
   if (all(observed$men == 0L) || all(observed$men == size)) .bad_input("the papers kept need some men and some women")
   alpha <- .hm_alpha(size, observed)
 
@@ -441,7 +479,7 @@ gender_homophily <- function(data, within = c("journal", "year"), permutations =
   # data (below), so that the resample that draws every paper once gives the point estimate.
   paired <- min(interval_shuffles, permutations)
   run <- function() {
-    null <- .hm_shuffled(is_man, code, size, stratum, permutations, keep = paired)
+    null <- .hm_shuffled(is_man, code, size, stratum, permutations, keep = paired, who = who)
     bank_median <- if (paired > 0) .hm_row_median(.hm_alpha_columns(size, null$men, null$first, null$last))
     resampled <- vapply(seq_len(bootstrap), \(i) {
       pick <- sample.int(n_papers, n_papers, replace = TRUE)
@@ -526,8 +564,8 @@ gender_homophily <- function(data, within = c("journal", "year"), permutations =
   # No adjustment unless it is asked for.
   if (identical(adjust, "none")) table$p_adjusted <- NULL
   .bb_result(table, "gender_homophily", "papers",
-             sprintf("Gender homophily of co-authorship, %s papers, %s shuffles%s%s", .hm_count(n_papers),
-                     format(permutations),
+             sprintf("Gender homophily of co-authorship, %s papers, %s shuffles of %s%s%s", .hm_count(n_papers),
+                     format(permutations), shuffle,
                      if (length(present)) paste(" within", paste(present, collapse = " and ")) else "",
                      if (paired > 0) sprintf("; alpha_prime interval on a bank of %s shuffles", format(paired)) else ""),
              extra = list(tables = list(strata = strata)))
