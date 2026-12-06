@@ -21,7 +21,7 @@ assignment and correct it.'></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -88,6 +88,7 @@ assignment and correct it.</p>
 <span>  cache <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  output <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"data"</span>, <span class="st">"authors"</span><span class="op">)</span>,</span>
 <span>  sep <span class="op">=</span> <span class="st">";"</span>,</span>
+<span>  requests <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  span <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  drop <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -141,6 +142,12 @@ written with it (with the default, as <code>"; "</code>), so it must not occur
 inside a gender label (<code>"female"</code>, <code>"male"</code>, <code>"unassigned"</code>; a separator
 such as <code>"a"</code> is refused), nor inside an author's name, which it would
 split.</p></dd>
+
+
+<dt id="arg-requests">requests<a class="anchor" aria-label="anchor" href="#arg-requests"></a></dt>
+<dd><p>For <code>method = "ai"</code>: how many requests are sent to the
+model at once, a whole number from 1. Default 1. Each request carries
+50 names (10 for a model on this computer).</p></dd>
 
 
 <dt id="arg-span-drop">span, drop<a class="anchor" aria-label="anchor" href="#arg-span-drop"></a></dt>

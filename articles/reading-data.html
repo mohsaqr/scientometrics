@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -127,7 +127,7 @@ then printed.</p>
 <span><span class="va">complete</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_completeness.html">data_completeness</a></span><span class="op">(</span><span class="va">ct</span><span class="op">)</span>                          <span class="co"># check the fields</span></span>
 <span><span class="va">both</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_merge.html">data_merge</a></span><span class="op">(</span>venues <span class="op">=</span> <span class="va">ct</span>, export <span class="op">=</span> <span class="va">works</span><span class="op">)</span>            <span class="co"># stack two exports</span></span>
 <span><span class="va">checked</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_deduplicate.html">data_deduplicate</a></span><span class="op">(</span><span class="va">both</span><span class="op">)</span>                          <span class="co"># remove the duplicates</span></span>
-<span><span class="va">found</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_search.html">data_search</a></span><span class="op">(</span><span class="va">ct</span>, terms <span class="op">=</span> <span class="st">"unplugged"</span><span class="op">)</span>              <span class="co"># keep the papers on a topic</span></span>
+<span><span class="va">found</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_subset.html">data_subset</a></span><span class="op">(</span><span class="va">ct</span>, search <span class="op">=</span> <span class="st">"unplugged"</span><span class="op">)</span>              <span class="co"># keep the papers on a topic</span></span>
 <span><span class="va">named</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/author_clean.html">author_clean</a></span><span class="op">(</span><span class="va">ct</span>, include <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span>                 <span class="co"># give each author one name</span></span>
 <span><span class="va">complete</span>                                                   <span class="co"># print the result</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">complete</span><span class="op">)</span>                                             <span class="co"># and its figure, where it has one</span></span></code></pre></div>
@@ -194,7 +194,7 @@ then printed.</p>
 </tr>
 <tr class="even">
 <td>Search</td>
-<td><code><a href="../reference/data_search.html">data_search()</a></code></td>
+<td><code><a href="../reference/data_subset.html">data_subset()</a></code></td>
 <td>The papers that hold given terms</td>
 <td>none</td>
 </tr>
@@ -1261,7 +1261,7 @@ for the next step.</p>
 <p>The last year of an export may be incomplete, and a trend that
 included it would end in a fall that is an artefact of the date of the
 export. <code><a href="../reference/data_filter.html">data_filter()</a></code> keeps the years asked for
-(<code>include</code>) or leaves some out (<code>exclude</code>).</p>
+(<code>include</code>) or leaves some out (<code>remove</code>).</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ct_years</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_filter.html">data_filter</a></span><span class="op">(</span><span class="va">ct</span>, include <span class="op">=</span> <span class="fl">2010</span><span class="op">:</span><span class="fl">2025</span><span class="op">)</span></span>
 <span><span class="co">#&gt; data_filter: 678 of 760 papers kept (89.2%), 2010-2025; left out: 2007 (3), 2009 (8), 2026 (71)</span></span></code></pre></div>
@@ -1272,7 +1272,7 @@ the 760 papers (89.2%), and leaves out 3 papers of 2007, 8 of 2009 and
 <div class="section level2">
 <h2 id="searching-the-bibliography">Searching the bibliography<a class="anchor" aria-label="anchor" href="#searching-the-bibliography"></a>
 </h2>
-<p><code><a href="../reference/data_search.html">data_search()</a></code> keeps the papers whose title, abstract or
+<p><code><a href="../reference/data_subset.html">data_subset()</a></code> keeps the papers whose title, abstract or
 keywords hold given words or phrases. It makes a subset to analyse on
 its own, and it can apply the search string of the study to a broader
 export. Capitals and accents are overlooked, a word finds its singular
@@ -1294,17 +1294,17 @@ written, <code>W/n</code> for two terms within n words and
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>terms</code></td>
+<td><code>search</code></td>
 <td>Words or phrases: a paper is kept when it holds any of them</td>
 <td>none</td>
 </tr>
 <tr class="even">
-<td><code>all</code></td>
+<td><code>include</code></td>
 <td>Words or phrases that a paper must hold, every one of them</td>
 <td>none</td>
 </tr>
 <tr class="odd">
-<td><code>exclude</code></td>
+<td><code>remove</code></td>
 <td>Words or phrases: a paper that holds any of them is left out</td>
 <td>none</td>
 </tr>
@@ -1333,36 +1333,37 @@ above</td>
 <p>The message of each search counts the papers kept, and how many of
 them hold each term.</p>
 <div class="section level3">
-<h3 id="terms-all-and-exclude">Terms, all and exclude<a class="anchor" aria-label="anchor" href="#terms-all-and-exclude"></a>
+<h3 id="search-include-and-remove">Search, include and remove<a class="anchor" aria-label="anchor" href="#search-include-and-remove"></a>
 </h3>
-<p>A paper is kept when it holds any of the <code>terms</code>.</p>
+<p>A paper is kept when it holds any of the terms of
+<code>search</code>.</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">unplugged</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_search.html">data_search</a></span><span class="op">(</span><span class="va">ct</span>, terms <span class="op">=</span> <span class="st">"unplugged"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; data_search: 49 of 760 papers kept (6.4%) in title, abstract, keywords; "unplugged" 49</span></span>
-<span><span class="va">blocks</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_search.html">data_search</a></span><span class="op">(</span><span class="va">ct</span>, terms <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"scratch"</span>, <span class="st">"block-based"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; data_search: 106 of 760 papers kept (13.9%) in title, abstract, keywords; "scratch" 63, "block-based" 51</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">unplugged</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_subset.html">data_subset</a></span><span class="op">(</span><span class="va">ct</span>, search <span class="op">=</span> <span class="st">"unplugged"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; data_subset: 49 of 760 papers kept (6.4%): in title, abstract, keywords: "unplugged" 49</span></span>
+<span><span class="va">blocks</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_subset.html">data_subset</a></span><span class="op">(</span><span class="va">ct</span>, search <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"scratch"</span>, <span class="st">"block-based"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; data_subset: 106 of 760 papers kept (13.9%): in title, abstract, keywords: "scratch" 63, "block-based" 51</span></span></code></pre></div>
 <p><code>unplugged</code>, computing taught without computers, is in 49
 of the 760 papers (6.4%). Scratch or block-based programming is in 106
 papers (13.9%): 63 hold the first term and 51 the second, so some hold
 both.</p>
-<p><code>all</code> keeps the papers that hold every one of its terms,
-and <code>exclude</code> leaves out the papers that hold any of its
-terms.</p>
+<p><code>include</code> keeps the papers that hold every one of its
+terms, and <code>remove</code> leaves out the papers that hold any of
+its terms.</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">development</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_search.html">data_search</a></span><span class="op">(</span><span class="va">ct</span>, all <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"teacher*"</span>, <span class="st">"professional development"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; data_search: 127 of 760 papers kept (16.7%) in title, abstract, keywords; "teacher*" 127, "professional development" 127</span></span>
-<span><span class="va">in_service</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_search.html">data_search</a></span><span class="op">(</span><span class="va">ct</span>, terms <span class="op">=</span> <span class="st">"teacher*"</span>, exclude <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pre-service"</span>, <span class="st">"preservice"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; data_search: 256 of 760 papers kept (33.7%) in title, abstract, keywords; "teacher*" 256; 41 left out by `exclude`</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">development</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_subset.html">data_subset</a></span><span class="op">(</span><span class="va">ct</span>, include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"teacher*"</span>, <span class="st">"professional development"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; data_subset: 127 of 760 papers kept (16.7%): in title, abstract, keywords: "teacher*" 127, "professional development" 127</span></span>
+<span><span class="va">in_service</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_subset.html">data_subset</a></span><span class="op">(</span><span class="va">ct</span>, search <span class="op">=</span> <span class="st">"teacher*"</span>, remove <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pre-service"</span>, <span class="st">"preservice"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; data_subset: 256 of 760 papers kept (33.7%): in title, abstract, keywords: "teacher*" 256; 41 left out by `remove`</span></span></code></pre></div>
 <p>127 papers (16.7%) speak of teachers and of professional development.
 Of the papers that speak of teachers, 41 are about pre-service teachers
 and are left out, which leaves 256 (33.7%).</p>
 <p><code>fields</code> limits the search to some fields, or extends it
 to the source, the authors, the affiliations or the countries.</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">unplugged_titles</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_search.html">data_search</a></span><span class="op">(</span><span class="va">ct</span>, terms <span class="op">=</span> <span class="st">"unplugged"</span>, fields <span class="op">=</span> <span class="st">"title"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; data_search: 18 of 760 papers kept (2.4%) in title; "unplugged" 18</span></span>
-<span><span class="va">finland</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_search.html">data_search</a></span><span class="op">(</span><span class="va">ct</span>, terms <span class="op">=</span> <span class="st">"Finland"</span>, fields <span class="op">=</span> <span class="st">"country"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; data_search: 28 of 760 papers kept (3.7%) in country; "Finland" 28</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">unplugged_titles</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_subset.html">data_subset</a></span><span class="op">(</span><span class="va">ct</span>, search <span class="op">=</span> <span class="st">"unplugged"</span>, fields <span class="op">=</span> <span class="st">"title"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; data_subset: 18 of 760 papers kept (2.4%): in title: "unplugged" 18</span></span>
+<span><span class="va">finland</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_subset.html">data_subset</a></span><span class="op">(</span><span class="va">ct</span>, search <span class="op">=</span> <span class="st">"Finland"</span>, fields <span class="op">=</span> <span class="st">"country"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; data_subset: 28 of 760 papers kept (3.7%): in country: "Finland" 28</span></span></code></pre></div>
 <p><code>unplugged</code> is in the title of 18 papers, against 49 in
 title, abstract or keywords. 28 papers have an author in Finland.</p>
 </div>
@@ -1382,33 +1383,32 @@ codes are <code>TITLE-ABS-KEY()</code>, <code>TITLE-ABS()</code>,
 <code>PUBYEAR &gt;</code>, <code>&lt;</code>, <code>=</code>,
 <code>AFT</code> and <code>BEF</code> limit the years.</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">blocks_query</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_search.html">data_search</a></span><span class="op">(</span><span class="va">ct</span>, query <span class="op">=</span> <span class="st">'TITLE-ABS-KEY(scratch OR "block-based")'</span><span class="op">)</span></span>
-<span><span class="co">#&gt; data_search: 106 of 760 papers kept (13.9%) by the query</span></span></code></pre></div>
-<p>The query keeps 106 papers, as many as the two <code>terms</code>
-above.</p>
+<code class="sourceCode R"><span><span class="va">blocks_query</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_subset.html">data_subset</a></span><span class="op">(</span><span class="va">ct</span>, query <span class="op">=</span> <span class="st">'TITLE-ABS-KEY(scratch OR "block-based")'</span><span class="op">)</span></span>
+<span><span class="co">#&gt; data_subset: 106 of 760 papers kept (13.9%): by the query</span></span></code></pre></div>
+<p>The query keeps 106 papers, as many as the two terms above.</p>
 <div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">assessed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_search.html">data_search</a></span><span class="op">(</span><span class="va">ct</span>, query <span class="op">=</span> <span class="st">'TITLE-ABS-KEY(assess* AND (primary OR elementary)) AND NOT TITLE(teacher*)'</span><span class="op">)</span></span>
-<span><span class="co">#&gt; data_search: 54 of 760 papers kept (7.1%) by the query</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">assessed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_subset.html">data_subset</a></span><span class="op">(</span><span class="va">ct</span>, query <span class="op">=</span> <span class="st">'TITLE-ABS-KEY(assess* AND (primary OR elementary)) AND NOT TITLE(teacher*)'</span><span class="op">)</span></span>
+<span><span class="co">#&gt; data_subset: 54 of 760 papers kept (7.1%): by the query</span></span></code></pre></div>
 <p>54 papers (7.1%) are about assessment in primary or elementary
 school, without teachers in the title.</p>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">unplugged_recent</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_search.html">data_search</a></span><span class="op">(</span><span class="va">ct</span>, query <span class="op">=</span> <span class="st">"TITLE-ABS-KEY(unplugged) AND PUBYEAR &gt; 2019"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; data_search: 32 of 760 papers kept (4.2%) by the query</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">unplugged_recent</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_subset.html">data_subset</a></span><span class="op">(</span><span class="va">ct</span>, query <span class="op">=</span> <span class="st">"TITLE-ABS-KEY(unplugged) AND PUBYEAR &gt; 2019"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; data_subset: 32 of 760 papers kept (4.2%): by the query</span></span></code></pre></div>
 <p>32 of the 49 papers on unplugged activities were published after
 2019.</p>
 <div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">gender_within</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_search.html">data_search</a></span><span class="op">(</span><span class="va">ct</span>, query <span class="op">=</span> <span class="st">"ABS(gender W/3 difference*)"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; data_search: 8 of 760 papers kept (1.1%) by the query</span></span>
-<span><span class="va">gender_before</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_search.html">data_search</a></span><span class="op">(</span><span class="va">ct</span>, query <span class="op">=</span> <span class="st">"ABS(gender PRE/3 difference*)"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; data_search: 5 of 760 papers kept (0.7%) by the query</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">gender_within</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_subset.html">data_subset</a></span><span class="op">(</span><span class="va">ct</span>, query <span class="op">=</span> <span class="st">"ABS(gender W/3 difference*)"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; data_subset: 8 of 760 papers kept (1.1%): by the query</span></span>
+<span><span class="va">gender_before</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_subset.html">data_subset</a></span><span class="op">(</span><span class="va">ct</span>, query <span class="op">=</span> <span class="st">"ABS(gender PRE/3 difference*)"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; data_subset: 5 of 760 papers kept (0.7%): by the query</span></span></code></pre></div>
 <p><code>gender</code> within three words of <code>difference</code> or
 <code>differences</code>, in either order, is in the abstracts of 8
 papers; with <code>gender</code> first, of 5.</p>
 <div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">toce_recent</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_search.html">data_search</a></span><span class="op">(</span><span class="va">ct</span>, query <span class="op">=</span> <span class="st">'SRCTITLE("Transactions on Computing Education") AND PUBYEAR AFT 2020'</span><span class="op">)</span></span>
-<span><span class="co">#&gt; data_search: 29 of 760 papers kept (3.8%) by the query</span></span>
-<span><span class="va">finland_teachers</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_search.html">data_search</a></span><span class="op">(</span><span class="va">ct</span>, query <span class="op">=</span> <span class="st">"AFFILCOUNTRY(Finland) AND TITLE-ABS-KEY(teacher*)"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; data_search: 7 of 760 papers kept (0.9%) by the query</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">toce_recent</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_subset.html">data_subset</a></span><span class="op">(</span><span class="va">ct</span>, query <span class="op">=</span> <span class="st">'SRCTITLE("Transactions on Computing Education") AND PUBYEAR AFT 2020'</span><span class="op">)</span></span>
+<span><span class="co">#&gt; data_subset: 29 of 760 papers kept (3.8%): by the query</span></span>
+<span><span class="va">finland_teachers</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_subset.html">data_subset</a></span><span class="op">(</span><span class="va">ct</span>, query <span class="op">=</span> <span class="st">"AFFILCOUNTRY(Finland) AND TITLE-ABS-KEY(teacher*)"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; data_subset: 7 of 760 papers kept (0.9%): by the query</span></span></code></pre></div>
 <p>ACM Transactions on Computing Education published 29 of the papers
 after 2020, and 7 papers with an author in Finland speak of teachers. A
 search that keeps no paper is an error of class
@@ -1526,8 +1526,8 @@ a decisions sheet, with the evidence for each.</p>
 <span><span class="va">named</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/author_clean.html">author_clean</a></span><span class="op">(</span><span class="va">ct</span>, decisions <span class="op">=</span> <span class="va">author_sheet</span><span class="op">)</span></span>
 <span><span class="co">#&gt; author_clean: ids: 0 author IDs written in more than one way; 0 entries rewritten in 0 papers</span></span>
 <span><span class="co">#&gt; author_clean: 1,756 written forms are 1,756 names; 0 papers changed; forms treated as one when they differ only by capitals, spacing, accents</span></span>
-<span><span class="co">#&gt; clean_authors: 4 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpXIFNYR/file1ed36a00f16f.csv (2 edit, 2 fingerprint, 1 hyphens, 1 initials, 1 spelling, 2 word_order)</span></span>
-<span><span class="co">#&gt; clean_authors: answer yes or no in `merge`, then data_replace(data, "authors", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpXIFNYR/file1ed36a00f16f.csv")</span></span>
+<span><span class="co">#&gt; clean_authors: 4 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZ2EdfA/file1492c4cada7e8.csv (2 edit, 2 fingerprint, 1 hyphens, 1 initials, 1 spelling, 2 word_order)</span></span>
+<span><span class="co">#&gt; clean_authors: answer yes or no in `merge`, then data_replace(data, "authors", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZ2EdfA/file1492c4cada7e8.csv")</span></span>
 <span><span class="va">author_pairs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">author_sheet</span><span class="op">)</span></span>
 <span><span class="va">author_pairs</span></span>
 <span><span class="co">#&gt;               from               to                                             kind similarity</span></span>
@@ -1630,8 +1630,8 @@ say nothing, such as the search term of the study.</p>
 <code class="sourceCode R"><span><span class="va">keyword_sheet</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".csv"</span><span class="op">)</span></span>
 <span><span class="va">keyworded</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/keyword_clean.html">keyword_clean</a></span><span class="op">(</span><span class="va">ct</span>, decisions <span class="op">=</span> <span class="va">keyword_sheet</span><span class="op">)</span></span>
 <span><span class="co">#&gt; keywords: 2,286 keywords from 2,286 written forms, 760 papers changed</span></span>
-<span><span class="co">#&gt; clean_keywords: 9 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpXIFNYR/file1ed36bc99ff6.csv (9 spelling)</span></span>
-<span><span class="co">#&gt; clean_keywords: answer yes or no in `merge`, then data_replace(data, "keywords", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpXIFNYR/file1ed36bc99ff6.csv")</span></span>
+<span><span class="co">#&gt; clean_keywords: 9 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZ2EdfA/file1492c7f78256b.csv (9 spelling)</span></span>
+<span><span class="co">#&gt; clean_keywords: answer yes or no in `merge`, then data_replace(data, "keywords", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZ2EdfA/file1492c7f78256b.csv")</span></span>
 <span><span class="va">keyword_pairs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">keyword_sheet</span><span class="op">)</span></span>
 <span><span class="va">keyword_pairs</span></span>
 <span><span class="co">#&gt;                              from                               to     kind similarity papers</span></span>
@@ -1742,8 +1742,8 @@ compared</td>
 <code class="sourceCode R"><span><span class="va">reference_sheet</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".csv"</span><span class="op">)</span></span>
 <span><span class="va">referenced</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reference_clean.html">reference_clean</a></span><span class="op">(</span><span class="va">ct</span>, decisions <span class="op">=</span> <span class="va">reference_sheet</span>, min_papers <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="co">#&gt; references: 10,090 spellings are 10,090 works (0 merged: pairs joined: 0 by capitals and spacing)</span></span>
-<span><span class="co">#&gt; clean_references: 4 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpXIFNYR/file1ed3d3f0f9e.csv (4 edit, 1 page, 1 title)</span></span>
-<span><span class="co">#&gt; clean_references: answer yes or no in `merge`, then data_replace(data, "references", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpXIFNYR/file1ed3d3f0f9e.csv")</span></span>
+<span><span class="co">#&gt; clean_references: 4 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZ2EdfA/file1492c7726d3f4.csv (4 edit, 1 page, 1 title)</span></span>
+<span><span class="co">#&gt; clean_references: answer yes or no in `merge`, then data_replace(data, "references", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZ2EdfA/file1492c7726d3f4.csv")</span></span>
 <span><span class="va">reference_pairs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">reference_sheet</span><span class="op">)</span></span>
 <span><span class="va">reference_pairs</span></span>
 <span><span class="co">#&gt;                                                                                                 from</span></span>
@@ -1846,10 +1846,10 @@ corpus</td>
 <span><span class="co">#&gt;   keywords unified in 760 (100.0%)</span></span>
 <span><span class="va">report</span></span>
 <span><span class="co">#&gt;           step   run papers_before papers_after changed                              unit seconds</span></span>
-<span><span class="co">#&gt; 1   duplicates  TRUE           760          760       0                   records removed   0.034</span></span>
+<span><span class="co">#&gt; 1   duplicates  TRUE           760          760       0                   records removed   0.038</span></span>
 <span><span class="co">#&gt; 2    countries FALSE           760          760      NA            papers given a country      NA</span></span>
-<span><span class="co">#&gt; 3      authors  TRUE           760          760       0      papers with a name rewritten   0.059</span></span>
-<span><span class="co">#&gt; 4     keywords  TRUE           760          760     760   papers with a keyword rewritten   0.047</span></span>
+<span><span class="co">#&gt; 3      authors  TRUE           760          760       0      papers with a name rewritten   0.063</span></span>
+<span><span class="co">#&gt; 4     keywords  TRUE           760          760     760   papers with a keyword rewritten   0.051</span></span>
 <span><span class="co">#&gt; 5 institutions FALSE           760          760      NA       papers given an institution      NA</span></span>
 <span><span class="co">#&gt; 6   references FALSE           760          760      NA papers with a reference rewritten      NA</span></span>
 <span><span class="co">#&gt;                                                                                                                                                                                                                                            said</span></span>
@@ -1928,11 +1928,11 @@ counted or edited, and <code><a href="../reference/data_long.html">data_wide()</
 <span></span>
 <span><span class="co"># Years and search</span></span>
 <span><span class="va">ct_years</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_filter.html">data_filter</a></span><span class="op">(</span><span class="va">ct</span>, include <span class="op">=</span> <span class="fl">2010</span><span class="op">:</span><span class="fl">2025</span><span class="op">)</span>                  <span class="co"># keep years; exclude = leaves out</span></span>
-<span><span class="va">found</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_search.html">data_search</a></span><span class="op">(</span><span class="va">ct</span>, terms <span class="op">=</span> <span class="st">"unplugged"</span><span class="op">)</span>                     <span class="co"># any of the terms</span></span>
-<span><span class="va">found</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_search.html">data_search</a></span><span class="op">(</span><span class="va">ct</span>, all <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"teacher*"</span>, <span class="st">"professional development"</span><span class="op">)</span><span class="op">)</span>   <span class="co"># every term</span></span>
-<span><span class="va">found</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_search.html">data_search</a></span><span class="op">(</span><span class="va">ct</span>, terms <span class="op">=</span> <span class="st">"teacher*"</span>, exclude <span class="op">=</span> <span class="st">"pre-service"</span><span class="op">)</span>       <span class="co"># leave some out</span></span>
-<span><span class="va">found</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_search.html">data_search</a></span><span class="op">(</span><span class="va">ct</span>, terms <span class="op">=</span> <span class="st">"unplugged"</span>, fields <span class="op">=</span> <span class="st">"title"</span><span class="op">)</span>             <span class="co"># in some fields</span></span>
-<span><span class="va">found</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_search.html">data_search</a></span><span class="op">(</span><span class="va">ct</span>, query <span class="op">=</span> <span class="st">"TITLE-ABS-KEY(unplugged) AND PUBYEAR &gt; 2019"</span><span class="op">)</span>   <span class="co"># as in Scopus</span></span>
+<span><span class="va">found</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_subset.html">data_subset</a></span><span class="op">(</span><span class="va">ct</span>, search <span class="op">=</span> <span class="st">"unplugged"</span><span class="op">)</span>                     <span class="co"># any of the terms</span></span>
+<span><span class="va">found</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_subset.html">data_subset</a></span><span class="op">(</span><span class="va">ct</span>, include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"teacher*"</span>, <span class="st">"professional development"</span><span class="op">)</span><span class="op">)</span>   <span class="co"># every term</span></span>
+<span><span class="va">found</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_subset.html">data_subset</a></span><span class="op">(</span><span class="va">ct</span>, search <span class="op">=</span> <span class="st">"teacher*"</span>, remove <span class="op">=</span> <span class="st">"pre-service"</span><span class="op">)</span>       <span class="co"># leave some out</span></span>
+<span><span class="va">found</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_subset.html">data_subset</a></span><span class="op">(</span><span class="va">ct</span>, search <span class="op">=</span> <span class="st">"unplugged"</span>, fields <span class="op">=</span> <span class="st">"title"</span><span class="op">)</span>             <span class="co"># in some fields</span></span>
+<span><span class="va">found</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_subset.html">data_subset</a></span><span class="op">(</span><span class="va">ct</span>, query <span class="op">=</span> <span class="st">"TITLE-ABS-KEY(unplugged) AND PUBYEAR &gt; 2019"</span><span class="op">)</span>   <span class="co"># as in Scopus</span></span>
 <span></span>
 <span><span class="co"># Clean</span></span>
 <span><span class="va">named</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/author_clean.html">author_clean</a></span><span class="op">(</span><span class="va">ct</span><span class="op">)</span>                                         <span class="co"># capitals, spacing, accents, identifiers</span></span>

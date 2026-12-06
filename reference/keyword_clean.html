@@ -23,7 +23,7 @@ applies the answers."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -297,8 +297,8 @@ IEEE. <a href="https://doi.org/10.1109/SEQUEN.1997.666900" class="external-link"
 <span class="r-in"><span><span class="va">sheet</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".csv"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">cleaned</span> <span class="op">&lt;-</span> <span class="fu">keyword_clean</span><span class="op">(</span><span class="va">papers</span>, decisions <span class="op">=</span> <span class="va">sheet</span>, min_papers <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> keywords: 7 keywords from 9 written forms, 3 papers changed</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> clean_keywords: 3 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpRB7ydg/file101c70ddba00.csv (1 acronym, 1 combined, 1 plurals, 1 stem)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> clean_keywords: answer yes or no in `merge`, then data_replace(data, "keywords", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpRB7ydg/file101c70ddba00.csv")</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> clean_keywords: 3 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//Rtmp2eLINZ/file1341b53c4f1a0.csv (1 acronym, 1 combined, 1 plurals, 1 stem)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> clean_keywords: answer yes or no in `merge`, then data_replace(data, "keywords", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//Rtmp2eLINZ/file1341b53c4f1a0.csv")</span>
 <span class="r-in"><span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">sheet</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        from                          to          kind similarity papers</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1     MOOCS                        MOOC plurals, stem      0.800      2</span>

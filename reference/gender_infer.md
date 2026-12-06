@@ -28,6 +28,7 @@ gender_infer(
   cache = TRUE,
   output = c("data", "authors"),
   sep = ";",
+  requests = 1,
   span = NULL,
   drop = NULL
 )
@@ -82,6 +83,12 @@ gender_infer(
   it (with the default, as `"; "`), so it must not occur inside a gender
   label (`"female"`, `"male"`, `"unassigned"`; a separator such as `"a"`
   is refused), nor inside an author's name, which it would split.
+
+- requests:
+
+  For `method = "ai"`: how many requests are sent to the model at once,
+  a whole number from 1. Default 1. Each request carries 50 names (10
+  for a model on this computer).
 
 - span, drop:
 

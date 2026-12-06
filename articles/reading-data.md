@@ -53,7 +53,7 @@ arguments, its result assigned to a name, then printed.
 `complete`` ``<-`` `[`data_completeness`](https://pak.dynasite.org/scientometrics/reference/data_completeness.md)`(``ct``)``                          ``# check the fields`\
 `both`` ``<-`` `[`data_merge`](https://pak.dynasite.org/scientometrics/reference/data_merge.md)`(``venues ``=`` ``ct``, export ``=`` ``works``)``            ``# stack two exports`\
 `checked`` ``<-`` `[`data_deduplicate`](https://pak.dynasite.org/scientometrics/reference/data_deduplicate.md)`(``both``)``                          ``# remove the duplicates`\
-`found`` ``<-`` `[`data_search`](https://pak.dynasite.org/scientometrics/reference/data_search.md)`(``ct``, terms ``=`` ``"unplugged"``)``              ``# keep the papers on a topic`\
+`found`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, search ``=`` ``"unplugged"``)``              ``# keep the papers on a topic`\
 `named`` ``<-`` `[`author_clean`](https://pak.dynasite.org/scientometrics/reference/author_clean.md)`(``ct``, include ``=`` ``"all"``)``                 ``# give each author one name`\
 `complete``                                                   ``# print the result`\
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``complete``)``                                             ``# and its figure, where it has one`
@@ -69,7 +69,7 @@ The steps of the preparation and their functions:
 | Several exports | [`data_merge()`](https://pak.dynasite.org/scientometrics/reference/data_merge.md) | The exports stacked, each record with its origin | none |
 | Duplicates | [`data_duplicates()`](https://pak.dynasite.org/scientometrics/reference/data_duplicates.md), [`data_deduplicate()`](https://pak.dynasite.org/scientometrics/reference/data_deduplicate.md) | The candidate pairs; the records removed by each rule | [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of [`data_deduplicate()`](https://pak.dynasite.org/scientometrics/reference/data_deduplicate.md) |
 | Years | [`data_filter()`](https://pak.dynasite.org/scientometrics/reference/data_filter.md) | The papers of the years kept | none |
-| Search | [`data_search()`](https://pak.dynasite.org/scientometrics/reference/data_search.md) | The papers that hold given terms | none |
+| Search | [`data_subset()`](https://pak.dynasite.org/scientometrics/reference/data_subset.md) | The papers that hold given terms | none |
 | Authors | [`author_clean()`](https://pak.dynasite.org/scientometrics/reference/author_clean.md) | The bibliography with one name per author, and a sheet of pairs | none |
 | Keywords | [`keyword_clean()`](https://pak.dynasite.org/scientometrics/reference/keyword_clean.md) | The bibliography with one spelling per keyword, and a sheet of pairs | none |
 | Cited references | [`reference_clean()`](https://pak.dynasite.org/scientometrics/reference/reference_clean.md) | The bibliography with one spelling per cited work, and a sheet of pairs | none |
@@ -495,7 +495,7 @@ step.
 The last year of an export may be incomplete, and a trend that included
 it would end in a fall that is an artefact of the date of the export.
 [`data_filter()`](https://pak.dynasite.org/scientometrics/reference/data_filter.md)
-keeps the years asked for (`include`) or leaves some out (`exclude`).
+keeps the years asked for (`include`) or leaves some out (`remove`).
 
 \
 `ct_years`` ``<-`` `[`data_filter`](https://pak.dynasite.org/scientometrics/reference/data_filter.md)`(``ct``, include ``=`` ``2010``:``2025``)`\
@@ -507,7 +507,7 @@ the 760 papers (89.2%), and leaves out 3 papers of 2007, 8 of 2009 and
 
 ## Searching the bibliography
 
-[`data_search()`](https://pak.dynasite.org/scientometrics/reference/data_search.md)
+[`data_subset()`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)
 keeps the papers whose title, abstract or keywords hold given words or
 phrases. It makes a subset to analyse on its own, and it can apply the
 search string of the study to a broader export. Capitals and accents are
@@ -519,9 +519,9 @@ before the second.
 
 | Argument | What it says | Default |
 |----|----|----|
-| `terms` | Words or phrases: a paper is kept when it holds any of them | none |
-| `all` | Words or phrases that a paper must hold, every one of them | none |
-| `exclude` | Words or phrases: a paper that holds any of them is left out | none |
+| `search` | Words or phrases: a paper is kept when it holds any of them | none |
+| `include` | Words or phrases that a paper must hold, every one of them | none |
+| `remove` | Words or phrases: a paper that holds any of them is left out | none |
 | `query` | A whole search written as in Scopus, in place of the three above | none |
 | `fields` | The fields searched: `"title"`, `"abstract"`, `"keywords"`, `"keywords_plus"`, `"source"`, `"authors"`, `"affiliation"`, `"country"` | the first four the data has |
 | `whole` | Whether a term is matched as a whole word | `TRUE` |
@@ -529,28 +529,28 @@ before the second.
 The message of each search counts the papers kept, and how many of them
 hold each term.
 
-### Terms, all and exclude
+### Search, include and remove
 
-A paper is kept when it holds any of the `terms`.
+A paper is kept when it holds any of the terms of `search`.
 
 \
-`unplugged`` ``<-`` `[`data_search`](https://pak.dynasite.org/scientometrics/reference/data_search.md)`(``ct``, terms ``=`` ``"unplugged"``)`\
-`#> data_search: 49 of 760 papers kept (6.4%) in title, abstract, keywords; "unplugged" 49`\
-`blocks`` ``<-`` `[`data_search`](https://pak.dynasite.org/scientometrics/reference/data_search.md)`(``ct``, terms ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"scratch"``, ``"block-based"``)``)`\
-`#> data_search: 106 of 760 papers kept (13.9%) in title, abstract, keywords; "scratch" 63, "block-based" 51`
+`unplugged`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, search ``=`` ``"unplugged"``)`\
+`#> data_subset: 49 of 760 papers kept (6.4%): in title, abstract, keywords: "unplugged" 49`\
+`blocks`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, search ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"scratch"``, ``"block-based"``)``)`\
+`#> data_subset: 106 of 760 papers kept (13.9%): in title, abstract, keywords: "scratch" 63, "block-based" 51`
 
 `unplugged`, computing taught without computers, is in 49 of the 760
 papers (6.4%). Scratch or block-based programming is in 106 papers
 (13.9%): 63 hold the first term and 51 the second, so some hold both.
 
-`all` keeps the papers that hold every one of its terms, and `exclude`
-leaves out the papers that hold any of its terms.
+`include` keeps the papers that hold every one of its terms, and
+`remove` leaves out the papers that hold any of its terms.
 
 \
-`development`` ``<-`` `[`data_search`](https://pak.dynasite.org/scientometrics/reference/data_search.md)`(``ct``, all ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"teacher*"``, ``"professional development"``)``)`\
-`#> data_search: 127 of 760 papers kept (16.7%) in title, abstract, keywords; "teacher*" 127, "professional development" 127`\
-`in_service`` ``<-`` `[`data_search`](https://pak.dynasite.org/scientometrics/reference/data_search.md)`(``ct``, terms ``=`` ``"teacher*"``, exclude ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"pre-service"``, ``"preservice"``)``)`\
-`` #> data_search: 256 of 760 papers kept (33.7%) in title, abstract, keywords; "teacher*" 256; 41 left out by `exclude` ``
+`development`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, include ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"teacher*"``, ``"professional development"``)``)`\
+`#> data_subset: 127 of 760 papers kept (16.7%): in title, abstract, keywords: "teacher*" 127, "professional development" 127`\
+`in_service`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, search ``=`` ``"teacher*"``, remove ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"pre-service"``, ``"preservice"``)``)`\
+`` #> data_subset: 256 of 760 papers kept (33.7%): in title, abstract, keywords: "teacher*" 256; 41 left out by `remove` ``
 
 127 papers (16.7%) speak of teachers and of professional development. Of
 the papers that speak of teachers, 41 are about pre-service teachers and
@@ -560,10 +560,10 @@ are left out, which leaves 256 (33.7%).
 the authors, the affiliations or the countries.
 
 \
-`unplugged_titles`` ``<-`` `[`data_search`](https://pak.dynasite.org/scientometrics/reference/data_search.md)`(``ct``, terms ``=`` ``"unplugged"``, fields ``=`` ``"title"``)`\
-`#> data_search: 18 of 760 papers kept (2.4%) in title; "unplugged" 18`\
-`finland`` ``<-`` `[`data_search`](https://pak.dynasite.org/scientometrics/reference/data_search.md)`(``ct``, terms ``=`` ``"Finland"``, fields ``=`` ``"country"``)`\
-`#> data_search: 28 of 760 papers kept (3.7%) in country; "Finland" 28`
+`unplugged_titles`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, search ``=`` ``"unplugged"``, fields ``=`` ``"title"``)`\
+`#> data_subset: 18 of 760 papers kept (2.4%): in title: "unplugged" 18`\
+`finland`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, search ``=`` ``"Finland"``, fields ``=`` ``"country"``)`\
+`#> data_subset: 28 of 760 papers kept (3.7%): in country: "Finland" 28`
 
 `unplugged` is in the title of 18 papers, against 49 in title, abstract
 or keywords. 28 papers have an author in Finland.
@@ -579,38 +579,38 @@ be pasted from a study and run on the data. The field codes are
 group. `PUBYEAR >`, `<`, `=`, `AFT` and `BEF` limit the years.
 
 \
-`blocks_query`` ``<-`` `[`data_search`](https://pak.dynasite.org/scientometrics/reference/data_search.md)`(``ct``, query ``=`` ``'TITLE-ABS-KEY(scratch OR "block-based")'``)`\
-`#> data_search: 106 of 760 papers kept (13.9%) by the query`
+`blocks_query`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, query ``=`` ``'TITLE-ABS-KEY(scratch OR "block-based")'``)`\
+`#> data_subset: 106 of 760 papers kept (13.9%): by the query`
 
-The query keeps 106 papers, as many as the two `terms` above.
+The query keeps 106 papers, as many as the two terms above.
 
 \
-`assessed`` ``<-`` `[`data_search`](https://pak.dynasite.org/scientometrics/reference/data_search.md)`(``ct``, query ``=`` ``'TITLE-ABS-KEY(assess* AND (primary OR elementary)) AND NOT TITLE(teacher*)'``)`\
-`#> data_search: 54 of 760 papers kept (7.1%) by the query`
+`assessed`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, query ``=`` ``'TITLE-ABS-KEY(assess* AND (primary OR elementary)) AND NOT TITLE(teacher*)'``)`\
+`#> data_subset: 54 of 760 papers kept (7.1%): by the query`
 
 54 papers (7.1%) are about assessment in primary or elementary school,
 without teachers in the title.
 
 \
-`unplugged_recent`` ``<-`` `[`data_search`](https://pak.dynasite.org/scientometrics/reference/data_search.md)`(``ct``, query ``=`` ``"TITLE-ABS-KEY(unplugged) AND PUBYEAR > 2019"``)`\
-`#> data_search: 32 of 760 papers kept (4.2%) by the query`
+`unplugged_recent`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, query ``=`` ``"TITLE-ABS-KEY(unplugged) AND PUBYEAR > 2019"``)`\
+`#> data_subset: 32 of 760 papers kept (4.2%): by the query`
 
 32 of the 49 papers on unplugged activities were published after 2019.
 
 \
-`gender_within`` ``<-`` `[`data_search`](https://pak.dynasite.org/scientometrics/reference/data_search.md)`(``ct``, query ``=`` ``"ABS(gender W/3 difference*)"``)`\
-`#> data_search: 8 of 760 papers kept (1.1%) by the query`\
-`gender_before`` ``<-`` `[`data_search`](https://pak.dynasite.org/scientometrics/reference/data_search.md)`(``ct``, query ``=`` ``"ABS(gender PRE/3 difference*)"``)`\
-`#> data_search: 5 of 760 papers kept (0.7%) by the query`
+`gender_within`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, query ``=`` ``"ABS(gender W/3 difference*)"``)`\
+`#> data_subset: 8 of 760 papers kept (1.1%): by the query`\
+`gender_before`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, query ``=`` ``"ABS(gender PRE/3 difference*)"``)`\
+`#> data_subset: 5 of 760 papers kept (0.7%): by the query`
 
 `gender` within three words of `difference` or `differences`, in either
 order, is in the abstracts of 8 papers; with `gender` first, of 5.
 
 \
-`toce_recent`` ``<-`` `[`data_search`](https://pak.dynasite.org/scientometrics/reference/data_search.md)`(``ct``, query ``=`` ``'SRCTITLE("Transactions on Computing Education") AND PUBYEAR AFT 2020'``)`\
-`#> data_search: 29 of 760 papers kept (3.8%) by the query`\
-`finland_teachers`` ``<-`` `[`data_search`](https://pak.dynasite.org/scientometrics/reference/data_search.md)`(``ct``, query ``=`` ``"AFFILCOUNTRY(Finland) AND TITLE-ABS-KEY(teacher*)"``)`\
-`#> data_search: 7 of 760 papers kept (0.9%) by the query`
+`toce_recent`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, query ``=`` ``'SRCTITLE("Transactions on Computing Education") AND PUBYEAR AFT 2020'``)`\
+`#> data_subset: 29 of 760 papers kept (3.8%): by the query`\
+`finland_teachers`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, query ``=`` ``"AFFILCOUNTRY(Finland) AND TITLE-ABS-KEY(teacher*)"``)`\
+`#> data_subset: 7 of 760 papers kept (0.9%): by the query`
 
 ACM Transactions on Computing Education published 29 of the papers after
 2020, and 7 papers with an author in Finland speak of teachers. A search
@@ -672,8 +672,8 @@ decisions sheet, with the evidence for each.
 `named`` ``<-`` `[`author_clean`](https://pak.dynasite.org/scientometrics/reference/author_clean.md)`(``ct``, decisions ``=`` ``author_sheet``)`\
 `#> author_clean: ids: 0 author IDs written in more than one way; 0 entries rewritten in 0 papers`\
 `#> author_clean: 1,756 written forms are 1,756 names; 0 papers changed; forms treated as one when they differ only by capitals, spacing, accents`\
-`#> clean_authors: 4 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpXIFNYR/file1ed36a00f16f.csv (2 edit, 2 fingerprint, 1 hyphens, 1 initials, 1 spelling, 2 word_order)`\
-`` #> clean_authors: answer yes or no in `merge`, then data_replace(data, "authors", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpXIFNYR/file1ed36a00f16f.csv") ``\
+`#> clean_authors: 4 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZ2EdfA/file1492c4cada7e8.csv (2 edit, 2 fingerprint, 1 hyphens, 1 initials, 1 spelling, 2 word_order)`\
+`` #> clean_authors: answer yes or no in `merge`, then data_replace(data, "authors", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZ2EdfA/file1492c4cada7e8.csv") ``\
 `author_pairs`` ``<-`` `[`read.csv`](https://rdrr.io/r/utils/read.table.html)`(``author_sheet``)`\
 `author_pairs`\
 `#>               from               to                                             kind similarity`\
@@ -724,8 +724,8 @@ nothing, such as the search term of the study.
 `keyword_sheet`` ``<-`` `[`tempfile`](https://rdrr.io/r/base/tempfile.html)`(``fileext ``=`` ``".csv"``)`\
 `keyworded`` ``<-`` `[`keyword_clean`](https://pak.dynasite.org/scientometrics/reference/keyword_clean.md)`(``ct``, decisions ``=`` ``keyword_sheet``)`\
 `#> keywords: 2,286 keywords from 2,286 written forms, 760 papers changed`\
-`#> clean_keywords: 9 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpXIFNYR/file1ed36bc99ff6.csv (9 spelling)`\
-`` #> clean_keywords: answer yes or no in `merge`, then data_replace(data, "keywords", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpXIFNYR/file1ed36bc99ff6.csv") ``\
+`#> clean_keywords: 9 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZ2EdfA/file1492c7f78256b.csv (9 spelling)`\
+`` #> clean_keywords: answer yes or no in `merge`, then data_replace(data, "keywords", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZ2EdfA/file1492c7f78256b.csv") ``\
 `keyword_pairs`` ``<-`` `[`read.csv`](https://rdrr.io/r/utils/read.table.html)`(``keyword_sheet``)`\
 `keyword_pairs`\
 `#>                              from                               to     kind similarity papers`\
@@ -792,8 +792,8 @@ at least 0.7 alike (`"page"`).
 `reference_sheet`` ``<-`` `[`tempfile`](https://rdrr.io/r/base/tempfile.html)`(``fileext ``=`` ``".csv"``)`\
 `referenced`` ``<-`` `[`reference_clean`](https://pak.dynasite.org/scientometrics/reference/reference_clean.md)`(``ct``, decisions ``=`` ``reference_sheet``, min_papers ``=`` ``5``)`\
 `#> references: 10,090 spellings are 10,090 works (0 merged: pairs joined: 0 by capitals and spacing)`\
-`#> clean_references: 4 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpXIFNYR/file1ed3d3f0f9e.csv (4 edit, 1 page, 1 title)`\
-`` #> clean_references: answer yes or no in `merge`, then data_replace(data, "references", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpXIFNYR/file1ed3d3f0f9e.csv") ``\
+`#> clean_references: 4 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZ2EdfA/file1492c7726d3f4.csv (4 edit, 1 page, 1 title)`\
+`` #> clean_references: answer yes or no in `merge`, then data_replace(data, "references", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZ2EdfA/file1492c7726d3f4.csv") ``\
 `reference_pairs`` ``<-`` `[`read.csv`](https://rdrr.io/r/utils/read.table.html)`(``reference_sheet``)`\
 `reference_pairs`\
 `#>                                                                                                 from`\
@@ -870,10 +870,10 @@ off, for the reason given above.
 `#>   keywords unified in 760 (100.0%)`\
 `report`\
 `#>           step   run papers_before papers_after changed                              unit seconds`\
-`#> 1   duplicates  TRUE           760          760       0                   records removed   0.034`\
+`#> 1   duplicates  TRUE           760          760       0                   records removed   0.038`\
 `#> 2    countries FALSE           760          760      NA            papers given a country      NA`\
-`#> 3      authors  TRUE           760          760       0      papers with a name rewritten   0.059`\
-`#> 4     keywords  TRUE           760          760     760   papers with a keyword rewritten   0.047`\
+`#> 3      authors  TRUE           760          760       0      papers with a name rewritten   0.063`\
+`#> 4     keywords  TRUE           760          760     760   papers with a keyword rewritten   0.051`\
 `#> 5 institutions FALSE           760          760      NA       papers given an institution      NA`\
 `#> 6   references FALSE           760          760      NA papers with a reference rewritten      NA`\
 `#>                                                                                                                                                                                                                                            said`\
@@ -958,11 +958,11 @@ joins it back.
 \
 `# Years and search`\
 `ct_years`` ``<-`` `[`data_filter`](https://pak.dynasite.org/scientometrics/reference/data_filter.md)`(``ct``, include ``=`` ``2010``:``2025``)``                  ``# keep years; exclude = leaves out`\
-`found`` ``<-`` `[`data_search`](https://pak.dynasite.org/scientometrics/reference/data_search.md)`(``ct``, terms ``=`` ``"unplugged"``)``                     ``# any of the terms`\
-`found`` ``<-`` `[`data_search`](https://pak.dynasite.org/scientometrics/reference/data_search.md)`(``ct``, all ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"teacher*"``, ``"professional development"``)``)``   ``# every term`\
-`found`` ``<-`` `[`data_search`](https://pak.dynasite.org/scientometrics/reference/data_search.md)`(``ct``, terms ``=`` ``"teacher*"``, exclude ``=`` ``"pre-service"``)``       ``# leave some out`\
-`found`` ``<-`` `[`data_search`](https://pak.dynasite.org/scientometrics/reference/data_search.md)`(``ct``, terms ``=`` ``"unplugged"``, fields ``=`` ``"title"``)``             ``# in some fields`\
-`found`` ``<-`` `[`data_search`](https://pak.dynasite.org/scientometrics/reference/data_search.md)`(``ct``, query ``=`` ``"TITLE-ABS-KEY(unplugged) AND PUBYEAR > 2019"``)``   ``# as in Scopus`\
+`found`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, search ``=`` ``"unplugged"``)``                     ``# any of the terms`\
+`found`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, include ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"teacher*"``, ``"professional development"``)``)``   ``# every term`\
+`found`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, search ``=`` ``"teacher*"``, remove ``=`` ``"pre-service"``)``       ``# leave some out`\
+`found`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, search ``=`` ``"unplugged"``, fields ``=`` ``"title"``)``             ``# in some fields`\
+`found`` ``<-`` `[`data_subset`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)`(``ct``, query ``=`` ``"TITLE-ABS-KEY(unplugged) AND PUBYEAR > 2019"``)``   ``# as in Scopus`\
 \
 `# Clean`\
 `named`` ``<-`` `[`author_clean`](https://pak.dynasite.org/scientometrics/reference/author_clean.md)`(``ct``)``                                         ``# capitals, spacing, accents, identifiers`\

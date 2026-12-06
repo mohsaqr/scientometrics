@@ -14,13 +14,13 @@ Source:
 [`DESCRIPTION`](https://github.com/mohsaqr/scientometrics/blob/HEAD/DESCRIPTION)
 
 López-Pernas S, Saqr M (2026). *scientometrics: Cleaning, Describing and
-Mapping Scholarly Literature*. R package version 0.4.2,
+Mapping Scholarly Literature*. R package version 0.4.3,
 <https://pak.dynasite.org/scientometrics>.
 
 @Manual{,\
   title = {scientometrics: Cleaning, Describing and Mapping Scholarly Literature},\
   author = {Sonsoles López-Pernas and Mohammed Saqr},\
   year = {2026},\
-  note = {R package version 0.4.2},\
+  note = {R package version 0.4.3},\
   url = {https://pak.dynasite.org/scientometrics},\
 }

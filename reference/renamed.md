@@ -12,6 +12,7 @@ the next.
 | `read_data()`, `read_formats()` | [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md), [`data_formats()`](https://pak.dynasite.org/scientometrics/reference/data_formats.md) |
 | `clean_data()`, `stack_sources()` | [`data_clean()`](https://pak.dynasite.org/scientometrics/reference/data_clean.md), [`data_merge()`](https://pak.dynasite.org/scientometrics/reference/data_merge.md) |
 | `filter_years()`, `replace_data()` | [`data_filter()`](https://pak.dynasite.org/scientometrics/reference/data_filter.md), [`data_replace()`](https://pak.dynasite.org/scientometrics/reference/data_replace.md) |
+| `data_search()` (to 0.4.2) | [`data_subset()`](https://pak.dynasite.org/scientometrics/reference/data_subset.md) |
 | `duplicates()`, `remove_duplicates()` | [`data_duplicates()`](https://pak.dynasite.org/scientometrics/reference/data_duplicates.md), [`data_deduplicate()`](https://pak.dynasite.org/scientometrics/reference/data_deduplicate.md) |
 | `as_tidy()`, `as_bibliometrix()`, `from_bibnets()` | [`data_tidy()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md), [`data_bibliometrix()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md), [`data_bibnets()`](https://pak.dynasite.org/scientometrics/reference/data_bibnets.md) |
 | `to_long()`, `to_wide()` | [`data_long()`](https://pak.dynasite.org/scientometrics/reference/data_long.md), [`data_wide()`](https://pak.dynasite.org/scientometrics/reference/data_long.md) |

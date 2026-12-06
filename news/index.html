@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,6 +48,18 @@
       <small>Source: <a href="https://github.com/mohsaqr/scientometrics/blob/HEAD/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.4.3" id="scientometrics-043">scientometrics 0.4.3<a class="anchor" aria-label="anchor" href="#scientometrics-043"></a></h2>
+<p>One verb gives fewer papers.</p>
+<ul><li>
+<code><a href="../reference/data_subset.html">data_subset()</a></code> subsets a bibliography by years (<code>span</code>, <code>drop</code>), by words (<code>search</code>, <code>include</code>, <code>remove</code>, or a <code>query</code>) and by the terms of gender (<code>gender_terms</code>), alone or together. It is <code><a href="../reference/renamed.html">data_search()</a></code> under a new name, with <code>terms</code>, <code>all</code> and <code>exclude</code> now <code>search</code>, <code>include</code> and <code>remove</code>; the earlier names work in this version, with a warning. Years alone are enough: <code>data_subset(papers, span = c(2015, 2020))</code>.</li>
+<li>
+<code>data_subset(gender_terms = )</code> names which of the three lists of <code><a href="../reference/gender_terms.html">gender_terms()</a></code> keep a paper: <code>"subject"</code>, <code>"variable"</code>, <code>"equality"</code>, or a table of your own. Each paper kept says which terms it holds, in which fields, and which words of equality stand beside them.</li>
+<li>
+<code><a href="../reference/gender_terms.html">gender_terms()</a></code> lists the terms, in three groups (subject, variable, equality), compiled from published search queries and filters. <code>include</code> adds terms and <code>remove</code> takes them out; <code>data =</code> counts the papers of each term.</li>
+<li>
+<code>gender_infer(method = "ai", requests = )</code> sends several requests to the model at once. Default 1.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.2" id="scientometrics-042">scientometrics 0.4.2<a class="anchor" aria-label="anchor" href="#scientometrics-042"></a></h2>
 <p>A corpus larger than the memory, second part.</p>

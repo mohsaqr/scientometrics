@@ -67,7 +67,7 @@ papers <- data_tidy(data.frame(
 merges <- review_suggest(papers, meaning = FALSE)
 sheet <- tempfile(fileext = ".csv")
 review_write(merges, sheet)
-#> file101c373bbf82.csv: 3 pair(s) to check (0 of them blind), 0 accepted and 0 rejected by the AI. Write yours in decision_2.
+#> file1341b9cd5d80.csv: 3 pair(s) to check (0 of them blind), 0 accepted and 0 rejected by the AI. Write yours in decision_2.
 pairs <- utils::read.csv(sheet)
 answered <- transform(pairs, decision_2 = c("accept", "reject", "accept"))
 utils::write.csv(answered, sheet, row.names = FALSE, na = "")

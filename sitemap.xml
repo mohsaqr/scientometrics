@@ -59,7 +59,7 @@
 <url><loc>https://pak.dynasite.org/scientometrics/reference/data_merge.html</loc></url>
 <url><loc>https://pak.dynasite.org/scientometrics/reference/data_read.html</loc></url>
 <url><loc>https://pak.dynasite.org/scientometrics/reference/data_replace.html</loc></url>
-<url><loc>https://pak.dynasite.org/scientometrics/reference/data_search.html</loc></url>
+<url><loc>https://pak.dynasite.org/scientometrics/reference/data_subset.html</loc></url>
 <url><loc>https://pak.dynasite.org/scientometrics/reference/data_tidy.html</loc></url>
 <url><loc>https://pak.dynasite.org/scientometrics/reference/field.html</loc></url>
 <url><loc>https://pak.dynasite.org/scientometrics/reference/field_growth.html</loc></url>
@@ -76,6 +76,7 @@
 <url><loc>https://pak.dynasite.org/scientometrics/reference/gender_authorship.html</loc></url>
 <url><loc>https://pak.dynasite.org/scientometrics/reference/gender_homophily.html</loc></url>
 <url><loc>https://pak.dynasite.org/scientometrics/reference/gender_infer.html</loc></url>
+<url><loc>https://pak.dynasite.org/scientometrics/reference/gender_terms.html</loc></url>
 <url><loc>https://pak.dynasite.org/scientometrics/reference/get_results.html</loc></url>
 <url><loc>https://pak.dynasite.org/scientometrics/reference/head.saqr_proposals.html</loc></url>
 <url><loc>https://pak.dynasite.org/scientometrics/reference/index.html</loc></url>

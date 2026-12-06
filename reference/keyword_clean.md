@@ -250,8 +250,8 @@ keyword_clean(papers, remove = "learning analytics")
 sheet <- tempfile(fileext = ".csv")
 cleaned <- keyword_clean(papers, decisions = sheet, min_papers = 1)
 #> keywords: 7 keywords from 9 written forms, 3 papers changed
-#> clean_keywords: 3 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpRB7ydg/file101c70ddba00.csv (1 acronym, 1 combined, 1 plurals, 1 stem)
-#> clean_keywords: answer yes or no in `merge`, then data_replace(data, "keywords", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpRB7ydg/file101c70ddba00.csv")
+#> clean_keywords: 3 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//Rtmp2eLINZ/file1341b53c4f1a0.csv (1 acronym, 1 combined, 1 plurals, 1 stem)
+#> clean_keywords: answer yes or no in `merge`, then data_replace(data, "keywords", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//Rtmp2eLINZ/file1341b53c4f1a0.csv")
 utils::read.csv(sheet)
 #>        from                          to          kind similarity papers
 #> 1     MOOCS                        MOOC plurals, stem      0.800      2
