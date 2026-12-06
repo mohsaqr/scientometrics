@@ -1,3 +1,39 @@
+# scientometrics 0.4.5
+
+Ticks and rolling means on the figures by year, and a second dataset.
+
+* `plot(x, ticks = )` labels the year axis every so many years, on their
+  multiples: `ticks = 10`, `5` or `3`.
+* `plot(x, rolling = )` draws a rolling mean, centred on its year, over a
+  yearly series: the trends of `field()`, `authorship()` and `vocabulary()`,
+  the papers of each year, and the trends of the entries of a subject. The
+  yearly values stay drawn; the tables and tests are those of single years.
+  A figure without a yearly series refuses it.
+* `data_read()` reads the CSV of the works page of openalex.org (2026), with
+  its columns named "Title", "Author", "Citation count" and "Work ID".
+* `nordic_gender_equality`: 3,410 works on gender equality with an author at a
+  Nordic institution, 1965 to 2026, from OpenAlex. The chapter on gender runs
+  on it.
+* `gender_descriptives()` counts the women, men and unassigned among the
+  people, the authorships and the papers they lead; tells the teams (all
+  women, all men, mixed); and describes the papers led by each gender, first
+  or last author: authors per paper, the women among the other authors and
+  raw citations, the means with bootstrap intervals. Its figures are the
+  distributions, a panel for each gender.
+* `gender_infer()` leaves an author that is a group ("The EUGenMed", a
+  "Clinical Study Group", a "Consortium") unassigned, with the reason "a
+  group, not a person"; "The" was read as a man's name.
+* `gender_infer(method = "ai")` reads a model's kept answers before it looks
+  for its server: a model whose answers are all in the cache needs no key and
+  sends nothing. Answers made in the browser, such as by Chrome's Gemini Nano,
+  are read this way.
+* The chapter on gender runs on `nordic_gender_equality`, opens with the
+  counts of `gender_descriptives()` and assigns the names the list misses with
+  Gemini Nano.
+* "Describing a field" is merged into "The development of a field over time",
+  built on `data_descriptives()`; growth and trends are described once. The
+  chapters lose their repetitions and their lists of references.
+
 # scientometrics 0.4.4
 
 Three chapters, and corrections found while writing them.

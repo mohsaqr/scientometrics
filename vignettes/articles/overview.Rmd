@@ -47,8 +47,8 @@ print(overview, detailed = TRUE)         # every table, in full
 
 The data are `computational_thinking`, the bibliography that ships with the package: the papers
 with "computational thinking" in their title or abstract in the venues of computing education
-research, taken from OpenAlex. The chapter on describing a field says how it was built and what
-its limits are.
+research, taken from OpenAlex. [The development of a field over time](field-development.html) says
+how it was built and what its limits are.
 
 ```{r library, eval = FALSE}
 library(scientometrics)
@@ -122,13 +122,8 @@ get_results(overview, "frequencies_keywords")
 
 ## Years and periods
 
-`span` and `drop` choose the papers by year before anything is counted, as in every analysis of
-the package. A year still under way is left out with `drop`.
-
-```{r years, message = FALSE}
-settled <- data_descriptives(ct, drop = 2026)
-print(settled, n = 3)
-```
+`span`, `drop` and `every` choose the years described and add periods, as
+[The development of a field over time](field-development.html) shows.
 
 ## A large corpus
 

@@ -22,6 +22,16 @@
   list(name = toupper(gsub("[^[:alpha:]-]", "", given)), full = !initials)
 }
 
+# Whether an author is a group, not a person: "The EUGenMed", "Cardiovascular Clinical Study Group", "PISA
+# Consortium". A group has no given name to read; read as one, "The" would be a man.
+.gd_group_words <- paste0("\\b(group|groups|consortium|consortia|collaboration|collaborative|collaborators|team|network|",
+                          "committee|investigators|society|association|initiative|council|alliance|project|institute|",
+                          "organi[sz]ation|study|studies|working party|task force)\\b")
+.gd_is_group <- function(authors) {
+  written <- trimws(as.character(authors))
+  !is.na(written) & (grepl(.gd_group_words, written, ignore.case = TRUE, perl = TRUE) | grepl("^the[[:space:]]", written, ignore.case = TRUE))
+}
+
 # Given names looked up in the United States Social Security records of
 # 1932 to 2012 (the gender package): `name`, `gender` (the more frequent),
 # `probability` (its share of the registrations). A name not in the records
@@ -97,9 +107,13 @@
 # "unknown") and `probability`. An answer is kept in the cache of the package,
 # by model and name, and not asked for twice.
 .gd_ai <- function(authors, model, key, url, provider, cache, requests = 1) {
-  route <- .ai_route(model, key, url, provider)
   asked_key <- .rp_key(authors)
   kept <- if (cache) .gd_cache_read() else .gd_cache_empty()
+  # A model named, whose answers are all kept, needs no server: nothing is sent. Answers made where the package
+  # cannot send a request (a model in the browser, such as Chrome's Gemini Nano) are read this way.
+  whole <- !is.null(model) && is.character(model) && length(model) == 1L &&
+    all(asked_key %in% kept$author[kept$model == model])
+  route <- if (whole) list(model = model) else .ai_route(model, key, url, provider)
   known <- kept[kept$model == route$model & kept$author %in% asked_key, , drop = FALSE]
   todo <- which(!asked_key %in% known$author)
   if (length(known$author) > 0L) {
@@ -358,8 +372,12 @@
 #'   papers first: `author`, `papers`, `given` (the name looked up),
 #'   `gender` (`NA` when not assigned), `probability`, `source` (`"names"`,
 #'   `"ai"` or `"known"`) and `reason`, why an author is left unassigned
-#'   (`"initials only"`, `"not in the name list"`, `"below the threshold"`,
-#'   `"not assigned by the model"` or `"not looked up"`).
+#'   (`"initials only"`, `"a group, not a person"`, `"not in the name list"`,
+#'   `"below the threshold"`, `"not assigned by the model"` or `"not looked up"`).
+#'   An author whose name holds a word of a group (`Group`, `Consortium`,
+#'   `Collaboration`, `Team`, `Network`, `Committee`, `Investigators`,
+#'   `Society`, `Initiative`, `Study`, ...) or begins with "The" is a group
+#'   and is left unassigned.
 #'
 #'   Raises `scientometrics_bad_input` when `data` has no authors or no
 #'   paper has one, when `method`, `threshold`, `known`, `cache` or `sep` is
@@ -430,9 +448,14 @@ gender_infer <- function(data, method = "names", threshold = 0.95, known = NULL,
   long <- .ay_long(.bb_check(papers), sep, "gender_infer", years = FALSE)
   authors <- unique(long$author)
   given <- .gd_given(authors)
+  # A group is no person: it has no gender, and is not looked up.
+  group <- .gd_is_group(authors)
+  given$full <- given$full & !group
   table <- data.frame(author = authors, papers = tabulate(match(long$author, authors), nbins = length(authors)),
-                      given = given$name, gender = NA_character_, probability = NA_real_, source = NA_character_,
-                      reason = ifelse(given$full, "not looked up", "initials only"), stringsAsFactors = FALSE)
+                      given = ifelse(group, NA_character_, given$name), gender = NA_character_, probability = NA_real_,
+                      source = NA_character_,
+                      reason = ifelse(group, "a group, not a person", ifelse(given$full, "not looked up", "initials only")),
+                      stringsAsFactors = FALSE)
   # One source at a time, each on the authors still open, with a name to read.
   assign_from <- \(table, rows, gender, probability, source) {
     answered <- !is.na(gender) & gender %in% c("female", "male")

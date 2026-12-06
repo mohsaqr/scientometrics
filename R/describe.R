@@ -872,6 +872,19 @@ plot.scientometrics_tables <- function(x, ...) {
 #'   taken from the result as it was computed: nothing is counted again, so
 #'   a share stays what it was among all the years. To count without the
 #'   years, give `span` or `drop` to the analysis. Default `NULL`: every year.
+#' @param ticks For a figure by year: the years between two labelled years
+#'   of the axis, such as `10` (2000, 2010, 2020), `5` or `3`; the labels
+#'   fall on the multiples of `ticks`. Default `NULL`: a few years, chosen to
+#'   fit.
+#' @param rolling For a figure of values year by year (the trends of
+#'   [field()], [authorship()] and [vocabulary()], the papers of each year,
+#'   the trends of the entries of a subject): the years of a rolling mean
+#'   drawn over the series, an odd number such as `3` or `5`. The mean of
+#'   each year is that of the `rolling` years centred on it; a year without
+#'   that many measured years around it has none. The yearly values stay
+#'   drawn, faint or as points, and the tables and the tests of the result
+#'   are those of the single years. A figure without a yearly series refuses
+#'   it. Default `NULL`: no rolling mean.
 #' @param combined For a figure of several panels: `TRUE` (the default) for
 #'   the panels in one figure, `FALSE` for one figure per panel (the periods
 #'   of `every`, the entries of [figure_panels()], the indicators of a
@@ -4601,6 +4614,10 @@ figure_save <- function(x, path, type = NULL, measure = NULL, width = 160, heigh
 .bb_label_size <- .bb_text_size / ggplot2::.pt
 
 .bb_uniform <- function(figure, text_size = .bb_text_size) {
+  # A set of figures is set figure by figure.
+  if (inherits(figure, "scientometrics_figures")) {
+    return(structure(lapply(figure, .bb_uniform, text_size = text_size), class = "scientometrics_figures"))
+  }
   figure$layers <- lapply(figure$layers, \(layer) {
     if (inherits(layer$geom, "GeomText")) layer$aes_params$size <- text_size / ggplot2::.pt
     layer
@@ -4648,6 +4665,45 @@ figure_save <- function(x, path, type = NULL, measure = NULL, width = 160, heigh
 # for a figure of page width, where the same widths read as heavy.
 .bb_drawing <- new.env(parent = emptyenv())
 .bb_drawing$scale <- 1
+# The years between two labelled years of a year axis (`ticks` of plot()), and the years of a rolling mean drawn
+# over a yearly series (`rolling`); NULL for neither. `rolled` records whether the figure drew the rolling mean.
+.bb_drawing$ticks <- NULL
+.bb_drawing$rolling <- NULL
+.bb_drawing$rolled <- FALSE
+
+# The labelled years of an axis: every `ticks` years, on the multiples of `ticks` (2010, 2015, 2020).
+.bb_tick_breaks <- function(ticks) {
+  \(limits) {
+    first <- ceiling(limits[1L] / ticks) * ticks
+    if (first > limits[2L]) return(round(mean(limits)))
+    seq(first, floor(limits[2L]), by = ticks)
+  }
+}
+
+# The centred rolling mean of a yearly series, over `rolling` years (an odd number): the mean of each year and
+# the (rolling - 1) / 2 years on each side. `group` marks the series (and the runs of consecutive years within
+# one); a year without that many years around it has none (NA), as has a window with a year without a value.
+.bb_rolled <- function(values, group, rolling, year) {
+  rows <- seq_along(values)
+  stats::ave(rows, group, FUN = \(at) {
+    if (length(at) < rolling) return(rep(NA_real_, length(at)))
+    # The years of a series in their order, whatever the order of the rows; the means go back to their rows.
+    sorted <- at[order(year[at])]
+    rolled <- as.numeric(stats::filter(as.numeric(values[sorted]), rep(1 / rolling, rolling), sides = 2L))
+    rolled[match(at, sorted)]
+  })
+}
+
+# Checks `ticks` and `rolling` of plot().
+.bb_check_ticks <- function(ticks, rolling) {
+  if (!is.null(ticks) && !(is.numeric(ticks) && length(ticks) == 1L && is.finite(ticks) && ticks >= 1 && ticks == round(ticks))) {
+    .bad_input("`ticks` must be a whole number of years of 1 or more, such as 10, 5 or 3")
+  }
+  if (!is.null(rolling) && !(is.numeric(rolling) && length(rolling) == 1L && is.finite(rolling) && rolling >= 3 &&
+                             rolling == round(rolling) && rolling %% 2 == 1)) {
+    .bad_input("`rolling` must be an odd whole number of years of 3 or more, such as 3 or 5: the mean is centred on its year")
+  }
+}
 .bb_lw <- function(width) width * .bb_drawing$scale
 
 .bb_theme <- function() {
@@ -4675,7 +4731,9 @@ figure_save <- function(x, path, type = NULL, measure = NULL, width = 160, heigh
 
 # A year axis: a few whole years (three by default, for small panels).
 .bb_year_axis <- function(position = "bottom", n = 3L, ...) {
-  ggplot2::scale_x_continuous(position = position, breaks = .bb_whole_breaks(n), ...)
+  ticks <- .bb_drawing$ticks
+  breaks <- if (is.null(ticks)) .bb_whole_breaks(n) else .bb_tick_breaks(ticks)
+  ggplot2::scale_x_continuous(position = position, breaks = breaks, ...)
 }
 
 # Panel titles wrap, in small type, so a long name is not cut by its panel.
@@ -4696,14 +4754,29 @@ figure_save <- function(x, path, type = NULL, measure = NULL, width = 160, heigh
 #' @export
 plot.scientometrics_result <- function(x, type = NULL, measure = NULL, case = c("title", "asis"),
                                        label = c("percent", "count", "none"), combined = TRUE, n = NULL, span = NULL,
-                                       drop = NULL, ...) {
+                                       drop = NULL, ticks = NULL, rolling = NULL, ...) {
   # An argument the figure has not is refused by name: a misspelt one is not passed over.
   if (...length() > 0L) {
     .bad_input(sprintf("plot() of a result has no argument %s", paste(sprintf("`%s`", ...names() %||% rep("", ...length())), collapse = ", ")))
   }
-  x <- .bb_years_drawn(x, span, drop)
+  .bb_check_ticks(ticks, rolling)
   case <- .bb_arg(case)
   label <- .bb_arg(label)
+  before <- mget(c("ticks", "rolling", "rolled"), envir = .bb_drawing)
+  on.exit(list2env(before, envir = .bb_drawing), add = TRUE, after = FALSE)
+  .bb_drawing$ticks <- ticks
+  .bb_drawing$rolling <- rolling
+  .bb_drawing$rolled <- FALSE
+  drawn <- .bb_plot_result(x, type, measure, case, label, combined, n, span, drop)
+  # A rolling mean is drawn over a series of years; a figure that has none refuses it, not passes it over.
+  if (!is.null(rolling) && !isTRUE(.bb_drawing$rolled)) {
+    .bad_input("`rolling` is for a figure of values year by year: the trends of the field, of its authorship and its vocabulary, and the papers of each year")
+  }
+  drawn
+}
+
+.bb_plot_result <- function(x, type, measure, case, label, combined, n, span, drop) {
+  x <- .bb_years_drawn(x, span, drop)
   if (!(isTRUE(combined) || isFALSE(combined))) .bad_input("`combined` must be TRUE or FALSE")
   about <- attr(x, "describe")
   if (!is.null(n)) x <- .bb_first_entries(x, .bb_n(n))
@@ -5101,14 +5174,32 @@ print.scientometrics_figures <- function(x, ...) {
   # "ACM Conference on Innovation and Technology in Computer Science Education (ITiCSE)" is read whole.
   shortened <- make.unique(.bb_short(names_shown, if (length(names_shown) > 8L) 90L else 40L))
   table$name <- factor(shortened[match(table$name, names_shown)], levels = shortened)
+  rolling <- .bb_drawing$rolling
+  if (!is.null(rolling) && length(names_shown) > 1L) {
+    # The rolling mean is the line of each entry; its years are on a grid, every year present.
+    table$papers <- .bb_rolled(table$papers, table$name, rolling, table$year)
+    .bb_drawing$rolled <- TRUE
+  }
   # Small panels (more than eight entries) have room for three years on the axis.
   base <- ggplot2::ggplot(table, ggplot2::aes(x = .data$year, y = .data$papers)) +
     axis$scale + .bb_year_axis(n = if (length(names_shown) > 8L) 3L else 5L) +
-    ggplot2::labs(title = about$title, x = NULL, y = axis$title) +
+    ggplot2::labs(title = about$title, x = NULL, y = axis$title,
+                  caption = if (!is.null(rolling) && length(names_shown) > 1L) {
+                    sprintf("Lines: the mean of %d years centred on each year.", rolling)
+                  }) +
     .bb_theme()
   if (length(names_shown) == 1L) {
     # A year missing from the table (no paper, or left out) is a gap: the line joins consecutive years only.
     table$run <- cumsum(c(TRUE, diff(table$year) != 1))
+    if (!is.null(rolling)) {
+      # The years as points, and the rolling mean as the line through them.
+      table$rolled <- .bb_rolled(table$papers, table$run, rolling, table$year)
+      .bb_drawing$rolled <- TRUE
+      return(base + ggplot2::geom_point(colour = "#999999", size = .bb_lw(1.8)) +
+               ggplot2::geom_line(ggplot2::aes(y = .data$rolled, group = .data$run), data = table,
+                                  colour = .bb_palette[1L], linewidth = .bb_lw(1.1), na.rm = TRUE) +
+               ggplot2::labs(caption = sprintf("Points: each year. Line: the mean of %d years centred on each year.", rolling)))
+    }
     return(base + ggplot2::geom_line(ggplot2::aes(group = .data$run), data = table, colour = .bb_palette[1L],
                                      linewidth = .bb_lw(0.9)) +
              ggplot2::geom_point(colour = .bb_palette[1L], size = .bb_lw(2)))

@@ -74,8 +74,12 @@ With \code{output = "authors"}, a data frame with one row per author, most
 papers first: \code{author}, \code{papers}, \code{given} (the name looked up),
 \code{gender} (\code{NA} when not assigned), \code{probability}, \code{source} (\code{"names"},
 \code{"ai"} or \code{"known"}) and \code{reason}, why an author is left unassigned
-(\code{"initials only"}, \code{"not in the name list"}, \code{"below the threshold"},
-\code{"not assigned by the model"} or \code{"not looked up"}).
+(\code{"initials only"}, \code{"a group, not a person"}, \code{"not in the name list"},
+\code{"below the threshold"}, \code{"not assigned by the model"} or \code{"not looked up"}).
+An author whose name holds a word of a group (\code{Group}, \code{Consortium},
+\code{Collaboration}, \code{Team}, \code{Network}, \code{Committee}, \code{Investigators},
+\code{Society}, \code{Initiative}, \code{Study}, ...) or begins with "The" is a group
+and is left unassigned.
 
 Raises \code{scientometrics_bad_input} when \code{data} has no authors or no
 paper has one, when \code{method}, \code{threshold}, \code{known}, \code{cache} or \code{sep} is

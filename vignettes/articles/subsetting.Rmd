@@ -52,8 +52,8 @@ and analysed on its own, several times over.
 
 The data are `computational_thinking`, the bibliography that ships with the package: the papers
 with "computational thinking" in their title or abstract in the venues of computing education
-research, taken from OpenAlex. It follows the study of Saqr, Ng, Oyelere and Tedre (2021). The
-chapter on describing a field says how it was built and what its limits are.
+research, taken from OpenAlex. The chapter [Reading and preparing bibliographic data](reading-data.html)
+says how it was built.
 
 ```{r library, eval = FALSE}
 library(scientometrics)
@@ -163,19 +163,33 @@ The word is in 32 papers; the three letters are in 427.
 
 ### A query written as in Scopus
 
-`query` takes the advanced search of Scopus as one string, so that the search of a published
-study can be pasted and run on the data. It is given in place of `search`, `include` and
-`remove`. `OR` is read first, then `AND`, then `AND NOT`, and brackets group. Field codes such as
-`TITLE-ABS-KEY()`, `TITLE()` and `AFFILCOUNTRY()` say where a term is looked for, and `PUBYEAR`
-limits the years. The help of `data_subset()` lists every code.
+`query` takes the advanced search of Scopus as one string, so that the search string of a study
+can be pasted and run on the data, or applied to a broader export. It is given in place of
+`search`, `include` and `remove`. The field codes say where a term is looked for:
+`TITLE-ABS-KEY()`, `TITLE-ABS()`, `TITLE()`, `ABS()`, `KEY()`, `AUTHKEY()`, `INDEXTERMS()`,
+`AUTH()`, `AUTHOR-NAME()`, `SRCTITLE()`, `AFFIL()`, `AFFILCOUNTRY()`, `DOCTYPE()`, `LANGUAGE()`, `REF()`, `DOI()`
+and `ALL()`. `OR` is read first, then `AND`, then `AND NOT`, and brackets group. `PUBYEAR >`,
+`<`, `=`, `AFT` and `BEF` limit the years.
 
 ```{r words-query}
+blocks_query <- data_subset(ct, query = 'TITLE-ABS-KEY(scratch OR "block-based")')
 assessed <- data_subset(ct, query = 'TITLE-ABS-KEY(assess* AND (primary OR elementary)) AND NOT TITLE(teacher*)')
 unplugged_recent <- data_subset(ct, query = "TITLE-ABS-KEY(unplugged) AND PUBYEAR > 2019")
 ```
 
-54 papers (7.1%) are about assessment in primary or elementary school, without teachers in the
-title. 32 of the 49 papers on unplugged activities were published after 2019.
+The first query keeps the same 106 papers as the two terms of `search` above. 54 papers (7.1%) are
+about assessment in primary or elementary school, without teachers in the title. 32 of the 49
+papers on unplugged activities were published after 2019.
+
+The codes reach the fields beyond the text of a paper: the source and the countries of the authors.
+
+```{r words-query-fields}
+toce_recent <- data_subset(ct, query = 'SRCTITLE("Transactions on Computing Education") AND PUBYEAR AFT 2020')
+finland_teachers <- data_subset(ct, query = "AFFILCOUNTRY(Finland) AND TITLE-ABS-KEY(teacher*)")
+```
+
+ACM Transactions on Computing Education published 29 of the papers after 2020, and 7 papers with an
+author in Finland speak of teachers.
 
 ## By the terms of gender
 
@@ -209,13 +223,12 @@ keywords; `woman` is in 17 and `girl` in 16. Of the variable list, `female` is i
 `male` in 13, mostly in the abstract only: 6 and 0 in the title or keywords. Most terms of the
 subject list are in no paper of this corpus.
 
-The lists are compiled from published search queries and filters: the query of Elsevier's 2023
-mapping of research to the Sustainable Development Goals for goal 5, the query of the Aurora
-Universities Network for the same goal (Vanderfeesten et al., 2020), and the filters for
-sex-specific evidence of Montgomery and Sherif (2000), Moerman et al. (2009) and Stewart et al.
-(2014), as the help of `gender_terms()` describes. They have not been measured on a labelled sample of papers, and a filter does not keep
-its published sensitivity and precision on another topic (Lorenzetti & Lin, 2017). The papers
-found are to be read, and the list checked on the corpus it is used on.
+The lists are compiled from published search queries and filters: the queries with which Elsevier
+and the Aurora Universities Network map research to the goal of gender equality among the
+Sustainable Development Goals, and the filters that find sex-specific evidence in medical
+databases, as the help of `gender_terms()` describes. They have not been measured on a labelled
+sample of papers, and a filter does not keep its published sensitivity and precision on another
+topic. The papers found are to be read, and the list checked on the corpus it is used on.
 
 ### The papers about gender
 
@@ -332,11 +345,13 @@ dim(about_gender)
 
 The message is the record of the subset: the papers kept of the papers given, the share, and the
 count of each condition. It is worth copying into the methods of a study. A call with no
-condition, or one that keeps no paper, stops with an error of class `scientometrics_bad_input`.
+condition, one that keeps no paper, and a query with a field code that is not read stop with an
+error of class `scientometrics_bad_input`.
 
 ```{r errors, error = TRUE}
 none <- data_subset(ct)
 quantum <- data_subset(ct, search = "quantum computing")
+unread <- data_subset(ct, query = "TITLE-ABSTRACT(robot)")
 ```
 
 ## Limits
@@ -353,25 +368,3 @@ the text of a paper, not the gender of its authors.
 A subset is described by the search that made it. Two studies agree on a subset only when they
 give the same terms, the same fields and the same years, which is what the message records.
 
-## References
-
-Lorenzetti, D. L., & Lin, Y. (2017). Locating sex- and gender-specific data in health promotion
-research: Evaluating the sensitivity and precision of published filters. *Journal of the Medical
-Library Association, 105*(3), 216--225. <https://doi.org/10.5195/jmla.2017.236>
-
-López-Pernas, S., Saqr, M., & Apiola, M. (2023). Scientometrics: A concise introduction and a detailed
-methodology for mapping the scientific field of computing education research. In M. Apiola, S.
-López-Pernas, & M. Saqr (Eds.), *Past, present and future of computing education research: A global perspective* (pp. 79--99). Springer.
-<https://doi.org/10.1007/978-3-031-25336-2_5>
-
-Moerman, C. J., Deurenberg, R., & Haafkens, J. A. (2009). Locating sex-specific evidence on
-clinical questions in MEDLINE: A search filter for use on OvidSP. *BMC Medical Research
-Methodology, 9*, 25. <https://doi.org/10.1186/1471-2288-9-25>
-
-Saqr, M., Ng, K., Oyelere, S. S., & Tedre, M. (2021). People, ideas, milestones: A scientometric study
-of computational thinking. *ACM Transactions on Computing Education, 21*(3), 1--17.
-<https://doi.org/10.1145/3445984>
-
-Vanderfeesten, M., Otten, R., & Spielberg, E. (2020). *Search queries for "Mapping research output
-to the Sustainable Development Goals (SDGs)"* (Version 5.0). Zenodo.
-<https://doi.org/10.5281/zenodo.3817445>

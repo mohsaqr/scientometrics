@@ -30,6 +30,8 @@
   n = NULL,
   span = NULL,
   drop = NULL,
+  ticks = NULL,
+  rolling = NULL,
   ...
 )
 }
@@ -124,6 +126,21 @@ first and the last, such as \code{c(NA, 2025)} (\code{NA} leaves an end open);
 taken from the result as it was computed: nothing is counted again, so
 a share stays what it was among all the years. To count without the
 years, give \code{span} or \code{drop} to the analysis. Default \code{NULL}: every year.}
+
+\item{ticks}{For a figure by year: the years between two labelled years
+of the axis, such as \code{10} (2000, 2010, 2020), \code{5} or \code{3}; the labels
+fall on the multiples of \code{ticks}. Default \code{NULL}: a few years, chosen to
+fit.}
+
+\item{rolling}{For a figure of values year by year (the trends of
+\code{\link[=field]{field()}}, \code{\link[=authorship]{authorship()}} and \code{\link[=vocabulary]{vocabulary()}}, the papers of each year,
+the trends of the entries of a subject): the years of a rolling mean
+drawn over the series, an odd number such as \code{3} or \code{5}. The mean of
+each year is that of the \code{rolling} years centred on it; a year without
+that many measured years around it has none. The yearly values stay
+drawn, faint or as points, and the tables and the tests of the result
+are those of the single years. A figure without a yearly series refuses
+it. Default \code{NULL}: no rolling mean.}
 }
 \value{
 \code{print()}: \code{x}, invisibly. \code{summary()}: a base data frame, one row

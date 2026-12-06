@@ -1165,10 +1165,18 @@ field_trends <- function(data, span = NULL, conf_level = 0.95, adjust = "none", 
   # can have a value and no interval. A year measured alone is a point, and its interval a vertical line.
   measured <- years[!is.na(years$value), , drop = FALSE]
   measured$run <- .ft_runs(measured$indicator, measured$year)
+  rolling <- .bb_drawing$rolling
+  if (!is.null(rolling)) {
+    # The mean of `rolling` years centred on each year, within a run of consecutive measured years.
+    measured$rolled <- .bb_rolled(measured$value, paste(measured$indicator, measured$run), rolling, measured$year)
+    .bb_drawing$rolled <- TRUE
+  }
   banded <- measured[!is.na(measured$conf_low) & !is.na(measured$conf_high), , drop = FALSE]
   banded$run <- .ft_runs(banded$indicator, banded$year)
   alone <- \(rows) !(rows$run %in% rows$run[duplicated(rows$run)])
-  ggplot2::ggplot(measured, ggplot2::aes(x = .data$year)) +
+  # With a rolling mean the yearly line is drawn faint, and the mean over it in black, thicker.
+  yearly_alpha <- if (is.null(rolling)) 1 else 0.35
+  figure <- ggplot2::ggplot(measured, ggplot2::aes(x = .data$year)) +
     ggplot2::geom_ribbon(data = banded[!alone(banded), , drop = FALSE],
                          ggplot2::aes(ymin = .data$conf_low, ymax = .data$conf_high, group = .data$run),
                          fill = .bb_palette[6L], alpha = 0.35) +
@@ -1181,8 +1189,8 @@ field_trends <- function(data, span = NULL, conf_level = 0.95, adjust = "none", 
                        colour = .bb_palette[4L], linewidth = .bb_lw(0.7), linetype = "dashed") +
     ggplot2::geom_line(data = measured[!alone(measured), , drop = FALSE],
                        ggplot2::aes(y = .data$value, group = .data$run), colour = .bb_palette[1L],
-                       linewidth = .bb_lw(0.7)) +
-    ggplot2::geom_point(ggplot2::aes(y = .data$value), colour = .bb_palette[1L], size = 1.4) +
+                       linewidth = .bb_lw(0.7), alpha = yearly_alpha) +
+    ggplot2::geom_point(ggplot2::aes(y = .data$value), colour = .bb_palette[1L], size = 1.4, alpha = yearly_alpha) +
     ggplot2::facet_wrap(ggplot2::vars(.data$panel), scales = "free_y", ncol = min(3L, length(indicators)),
                         labeller = ggplot2::label_wrap_gen(width = 34L)) +
     .bb_year_axis(n = 4L) +
@@ -1190,4 +1198,10 @@ field_trends <- function(data, span = NULL, conf_level = 0.95, adjust = "none", 
     ggplot2::labs(x = NULL, y = NULL) +
     .bb_theme() + .bb_panel_titles() +
     ggplot2::theme(strip.text = ggplot2::element_text(hjust = 0))
+  if (is.null(rolling)) return(figure)
+  figure +
+    ggplot2::geom_line(data = measured[!is.na(measured$rolled), , drop = FALSE],
+                       ggplot2::aes(y = .data$rolled, group = paste(.data$indicator, .data$run)),
+                       colour = "#000000", linewidth = .bb_lw(1.1)) +
+    ggplot2::labs(caption = sprintf("Black line: the mean of %d years centred on each year; faint: each year.", rolling))
 }

@@ -80,3 +80,41 @@ test_that("as.data.frame() of the tables of a result gives the first table, or t
   expect_identical(as.data.frame(tables, table = "years"), as.data.frame(status, table = "years"))
   expect_error(as.data.frame(tables, table = "nothing"), class = "scientometrics_bad_input")
 })
+
+test_that("ticks label the years on their multiples, every figure by year", {
+  papers <- data.frame(PY = rep(2007:2026, each = 3), AU = "A; B", DE = rep(c("a; b", "b; c", "c; d"), 20))
+  produced <- suppressMessages(field_production(papers))
+  breaks_of <- \(figure) ggplot2::ggplot_build(figure)$layout$panel_params[[1L]]$x$breaks
+  expect_equal(breaks_of(plot(produced, ticks = 5)), c(2010, 2015, 2020, 2025))
+  expect_equal(breaks_of(plot(produced, ticks = 10)), c(2010, 2020))
+  status <- suppressMessages(field_trends(papers, references = FALSE))
+  expect_equal(breaks_of(plot(status, measure = "papers", ticks = 3)), seq(2007, 2025, by = 3))
+  expect_error(plot(produced, ticks = 2.5), class = "scientometrics_bad_input")
+  expect_error(plot(produced, ticks = 0), class = "scientometrics_bad_input")
+})
+
+test_that("rolling draws the centred mean of the years, counted by hand", {
+  papers <- data.frame(PY = rep(2010:2015, times = c(1, 4, 1, 7, 1, 10)))
+  produced <- suppressMessages(field_production(papers))
+  drawn <- ggplot2::layer_data(plot(produced, rolling = 3), 2L)
+  # By hand: (1 + 4 + 1) / 3 = 2 for 2011, (4 + 1 + 7) / 3 = 4, (1 + 7 + 1) / 3 = 3, (7 + 1 + 10) / 3 = 6; the
+  # first and the last year have no year on one side.
+  expect_equal(drawn$y, c(NA, 2, 4, 3, 6, NA))
+  expect_equal(drawn$x, 2010:2015)
+  # Invariant: the order of the rows changes nothing.
+  expect_equal(.bb_rolled(c(10, 1, 7), c(1, 1, 1), 3, c(2012, 2010, 2011))[3L], 6)
+  expect_error(plot(produced, rolling = 4), class = "scientometrics_bad_input")
+  ranking <- suppressMessages(keyword_descriptives(data.frame(DE = c("a; b", "b"), PY = 2020:2021)))
+  expect_error(plot(ranking, rolling = 3), class = "scientometrics_bad_input")
+})
+
+test_that("the trends of a field draw their rolling mean beside the years", {
+  papers <- data.frame(PY = rep(2012:2021, times = 3:12), AU = "A; B", DE = "a; b")
+  status <- suppressMessages(field_trends(papers, references = FALSE))
+  figure <- plot(status, measure = "papers", rolling = 3)
+  rolled <- Filter(\(layer) identical(layer$aes_params$colour, "#000000"), figure$layers)
+  expect_length(rolled, 1L)
+  # Papers 3, 4, ..., 12: the mean of three years centred on a year is that year's count.
+  drawn <- ggplot2::layer_data(figure, which(vapply(figure$layers, \(layer) identical(layer$aes_params$colour, "#000000"), logical(1))))
+  expect_equal(drawn$y, 4:11)
+})

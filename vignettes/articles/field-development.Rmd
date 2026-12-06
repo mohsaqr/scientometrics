@@ -14,125 +14,76 @@ options(digits = 3, width = 100)
 suppressMessages(devtools::load_all("../..", quiet = TRUE))
 ```
 
-A field develops in all its parts at once: it publishes more, draws new authors, writes in larger
-teams, cites more and older work, and widens and settles its vocabulary. Price (1963) described
-science by the growth of its output; later work followed the authors who enter a field and stay in
-it (Price & Gürsey, 1975; Bettencourt et al., 2008), the size of teams and their spread over
-countries (Subramanyam, 1983; Luukkonen et al., 1992), the age of the references (Price, 1970;
-Larivière et al., 2008) and the stability of the vocabulary (Cobo et al., 2011). Keathley-Herring
-et al. (2016) reviewed how such indicators have been used to judge the maturity of a research
-area. Following a field year by year is part of the methodology that López-Pernas, Saqr and Apiola
-(2023) set out for the scientometric study of a field, and it is how Saqr, Ng, Oyelere and Tedre
-(2021) traced the people and ideas of computational thinking and Apiola et al. (2022) the keyword
-trends of computing education research.
+A field develops as a whole: it publishes more each year, draws more authors and spreads over more
+venues. Four fits describe this. Growth is the yearly rate at which the papers increase and the
+years the output takes to double. The life cycle is a logistic curve, whose cumulative papers level
+off at a ceiling. Lotka's law says that the number of authors who write $x$ papers
+falls as $1/x^{\beta}$, with $\beta$ near 2, so that most authors write one paper and few write many.
+Bradford's law says that the papers are held by a small core of sources and then scatter over more
+and more sources, in zones whose numbers of sources grow as $1 : k : k^2$.
 
-This chapter describes the development of the dataset as a whole. It reads the field through
-indicators of all its papers together (how many there are, how they are written, what they cite,
-the words they use, how open they are) and asks of each whether it rises or falls over the years.
-No author, venue, country or keyword is followed by name: that is the work of the chapters on each
-subject.
-
-Everything in this chapter is one subject, the field, and is run in one way: `field()` with the
-data, `analysis =` and the years to read. Its main analysis here is `"trends"`; `"growth"` and
-`"lifecycle"` describe the output that the trends begin with.
+[An overview of a corpus](overview.html) describes the corpus as it is, with `data_descriptives()`.
+This chapter runs the same call on all the years, on periods (`every`) and on chosen years (`span`,
+`drop`), and reads its fits and how they change; each table is taken by name and drawn by name. The
+life cycle and the yearly trends come from one other call, `field()`. No author, venue or keyword is
+followed by name.
 
 ```{r pattern, eval = FALSE}
-years <- c(2010, 2026)                                         # the first and the last year read
-field_trend <- field(ct, analysis = "trends", span = years)    # the field year by year, tested
-field_trend                                                    # its table
-plot(field_trend, measure = "collaboration")                   # the figure of one section
+overview  <- data_descriptives(ct)                  # the corpus and every field, together
+lotka_fit <- get_results(overview, "lotka_fit")     # one table, by name
+lotka_fit
+plot(overview, table = "lotka")                     # its figure, by name
+by_period <- data_descriptives(ct, every = 5)       # the corpus in periods of five years
+cycle     <- field(ct, analysis = "lifecycle")      # one analysis of the field
 ```
 
-## What a trend test is here
+## Arguments
 
-Each indicator gives one value a year. The series is tested by the Mann-Kendall test (Mann, 1945;
-Kendall, 1975), which asks whether the values rise or fall without assuming a straight line. With
-$x_i$ the value of year $t_i$, its statistic counts the pairs of years in which the later value is
-higher, less those in which it is lower:
-
-$$
-S = \sum_{t_i < t_j} \operatorname{sgn}(x_j - x_i), \qquad
-\operatorname{Var}(S) = \frac{n(n-1)(2n+5) - \sum_{p} t_p (t_p - 1)(2 t_p + 5)}{18} ,
-$$
-
-where $n$ is the number of years and $t_p$ the size of the $p$-th group of tied values. Without ties
-the p-value is exact, from the permutation distribution of Kendall's tau; with ties it comes from the
-normal approximation with a continuity correction. The size of the trend is Sen's slope, the median
-of the slopes between all pairs of years (Theil, 1950; Sen, 1968),
-
-$$
-\hat{\beta} = \operatorname{median}_{t_i < t_j} \frac{x_j - x_i}{t_j - t_i} ,
-$$
-
-in the unit of the indicator per year (percentage points a year for a share), with a confidence
-interval from the ranks of the pairwise slopes (Gilbert, 1987). A trend is called rising or falling
-when the p-value is below `1 - conf_level`, 0.05 by default; a series needs four years with a value
-to be tested.
-
-Years that follow each other are seldom independent, and positive dependence makes the test find
-trends too often. The test is therefore repeated after the correction of Hamed and Rao (1998), which
-multiplies the variance of $S$ by the ratio of the number of years to their effective number,
-
-$$
-\frac{n}{n^{*}} = 1 + \frac{2}{n(n-1)(n-2)} \sum_{k=1}^{n-1} (n-k)(n-k-1)(n-k-2)\, \rho_k ,
-$$
-
-where $\rho_k$ is the autocorrelation at lag $k$ of the ranks of the series after Sen's trend is
-removed, kept only where it is significant. A trend that disappears with the correction is printed
-as "not after the correction". The correction needs a value in every year between the first and the
-last; where a year has none it is not computed, which the table says in a line under it, and that
-is not a trend that failed it.
-
-A share rests on a different number of papers each year, which the Mann-Kendall test ignores. A
-share is therefore also tested on the papers themselves: by the Cochran-Armitage test of a linear
-trend in proportions (Cochran, 1954; Armitage, 1955), and by the odds ratio a year from a logistic
-regression on the year, whose interval is widened when the years scatter more than papers drawn at
-random would (quasi-binomial; McCullagh & Nelder, 1989).
-
-The p-values are not adjusted for the number of indicators tested. Whether and how to adjust is the
-reader's decision, made with `adjust`, for example `adjust = "BH"` for the false discovery rate
-(Benjamini & Hochberg, 1995); the trend is then called on the adjusted p-value. The test and the
-slope have been used on yearly series of the literature before (Marrone, 2020; Curiac et al., 2022).
-
-## The arguments
-
-`field()` takes the data, `analysis =`, `plot =`, and the arguments of the analysis named. Those of
-`analysis = "trends"`:
+The arguments of `data_descriptives()` used here:
 
 | Argument | What it says | Default |
 |---|---|---|
-| `span` | The papers read, by their year: the first and the last, as `c(2010, 2026)`, both included | every year with a paper |
-| `drop` | Years left out inside the span, such as `2026` for a year still under way, or `c(2020, 2021)` | `NULL`, none |
-| `conf_level` | The level of the intervals; a trend is called when p is below 1 less this | 0.95 |
-| `adjust` | An adjustment of the p-values for the number of indicators, a method of `p.adjust()` such as `"BH"` | `"none"` |
-| `plot` | Whether to draw the figure as well | `FALSE` |
-| `n` | The rows of a long table that are printed; `Inf` for all | 20 |
-| `recent` | The age up to which a reference is recent, for Price's index | 5 |
-| `references` | Read the cited references (the slow part) | `TRUE` |
-| `cited` | The references of the papers, for data read without them: the table of `reference_read()` | `NULL`, they are in the data |
-| `min_papers` | The papers a year needs to be among the years tested | 1 |
-| `sample_papers` | The papers the rarefied count of keywords is for | the smallest year |
+| `data` | The papers, one row per paper | |
+| `every` | Tables for each period of this many years as well, the periods on multiples of `every` (2010-2014, 2015-2019) | none |
+| `span` | The first and the last year read, as `c(2010, 2014)`; the papers of other years are taken out before anything is counted | every year |
+| `drop` | Years left out, such as `2026` for a year still under way | none |
+| `n` | The entries each ranking holds | 20 |
+| `references` | Whether the cited references are counted (the slow part) | `TRUE` |
 
-`span` and `drop` mean the same in every analysis and every verb of the package: the papers of the
-other years are taken out first, and the result is that of the same call on the papers that are
-left. Nothing is read from the years outside, so an author or a keyword is new among the papers
-kept, and a share is a share of them. Give them to the analysis, so that the tests are made on the
-years asked for; `plot()` of the trends refuses them.
+The arguments of `field()`:
 
-`analysis = "growth"` and `analysis = "lifecycle"` take `span`, `drop`, `conf_level`, `n` and
-`plot` as well, and `drop_last` (leave the last year out of the fit, default `FALSE`);
-`"lifecycle"` also takes `forecast`, the years after the last that the fitted curve is drawn to
-(default 0).
+| Argument | What it says | Default |
+|---|---|---|
+| `data` | The papers, one row per paper | |
+| `analysis` | The analysis run: `"lifecycle"` or `"trends"` here; `"all"` runs every analysis of the field | `"core"` |
+| `span`, `drop` | The years read and the years left out, as in `data_descriptives()` | every year |
+| `forecast` | With `"lifecycle"`, the years after the last that the curve is drawn to | 0 |
+| `conf_level` | The level of the intervals; with `"trends"`, a trend is called when p is below 1 less this | 0.95 |
+| `adjust` | With `"trends"`, an adjustment of the p-values for the number of indicators, if wanted | `"none"` |
 
-## Data and corpus
+A table of the result is taken with `get_results(x, "name")` and drawn with `plot(x, table = "name")`;
+`summary(x)` lists the names. The figures by year take two arguments of `plot()`:
 
-The data are the papers on computational thinking that ship with the package, taken from OpenAlex
-on 3 December 2026 from the venues of computing education research (`?computational_thinking`). The
-data has no paper from 2008 and few before 2010 (the papers of each year are in the chapter
-[Describing a field](describing-literature.html)), so the field is read from 2010 to 2026, years
-without a gap, with `span`. The papers before 2010 are taken out first, so an author or a keyword is
-new among the papers from 2010 on, and what is new has no value in 2010. The year 2026 was almost
-over when the data was taken and is kept; the last section reads the field without it, with `drop`.
+| Argument | What it says | Default |
+|---|---|---|
+| `table` | The table drawn, by its name in `summary(x)` | the overview |
+| `ticks` | The years between two labelled years of the axis, such as `5` (2010, 2015, 2020) | a few years, chosen to fit |
+| `rolling` | The years of a centred rolling mean drawn over a yearly series, an odd number such as `3` | none |
+
+## Data
+
+The data are `computational_thinking`, the bibliography that ships with the package: the papers with
+"computational thinking" in their title or abstract in eleven venues of computing education research
+(SIGCSE, ITiCSE, ICER, Koli Calling, WiPSCE, the Australasian Computing Education Conference,
+CompEd, ACM Transactions on Computing Education, Computer Science Education, Informatics in
+Education and the International Journal of Computer Science Education in Schools). They were taken
+from OpenAlex on 3 December 2026 and read by `data_read()`; editorials, abstracts of talks and the
+front matter of proceedings were left out. The script that builds them is
+`data-raw/computational_thinking.R` in the source of the package.
+
+The keywords are those OpenAlex assigns to a paper, not those its authors chose. The citation counts
+are those of the day the data were taken, and the year 2026 was then not over, so its papers are
+nearly, but not certainly, all in.
 
 ```{r library, eval = FALSE}
 library(scientometrics)
@@ -140,72 +91,60 @@ library(scientometrics)
 
 ```{r data}
 ct <- computational_thinking
-years <- c(2010, 2026)
 ```
 
-The data has limits that every section below shares. Authors are names as OpenAlex writes them,
-not merged, so a first-time author may be a known author under another spelling; the keywords are
-those OpenAlex assigns to a paper, not the authors' own; and the venues were chosen in advance, so
-the field is the field as these venues publish it.
+## Overview
 
-## The field year by year
-
-The field is followed through 21 indicators in six sections: its output, the papers (Price, 1963);
-its collaboration, the share of multi-authored papers (Subramanyam, 1983), the authors per paper
-(Lawani, 1986), the collaborative coefficient (Ajiferuke et al., 1988) and the share of papers with
-authors in several countries (Luukkonen et al., 1992); its community, the share of first-time
-authors (Price & Gürsey, 1975); its references, the references per paper, Price's (1970) index and
-the age of the references (Larivière et al., 2008); its themes, the size, diversity and continuity
-of the keywords (Cobo et al., 2011; Milojević, 2015); and its openness, the shares of open-access
-papers (Piwowar et al., 2018) and of papers that acknowledge funding (Costas & van Leeuwen, 2012).
-
-```{r field}
-field_trend <- field(ct, analysis = "trends", span = years)
-field_trend
+```{r overview}
+overview <- data_descriptives(ct)
 ```
 
-The message above the table says what the indicators of the references rest on: 17,776 references
-in 735 of the papers, 394 of them without a year. Twelve indicators rise, three fall and six show no
-trend, and every trend called holds after the correction for serial dependence. The sections below
-read the table by section, each with its figure. Each figure draws the yearly values with their 95%
-interval where the indicator has one, and Sen's line, dashed.
+Printed, `overview` is the overview read in [An overview of a corpus](overview.html); this chapter
+takes from it the growth, Lotka's law and Bradford's law.
 
-The indicators that are shares are also tested on the papers themselves, with the odds ratio a year:
+## Growth
 
-```{r field-shares}
-field_shares <- get_results(field_trend, table = "shares")
-field_shares
-```
+The papers of every year, years without papers counted as 0, are regressed on the year with a log
+link, allowing the counts to scatter more than Poisson counts (quasi-Poisson):
 
-## Production and growth
+$$
+\log E(n_t) = a + b\, t , \qquad r = 100\,(e^{b} - 1), \qquad T_2 = \frac{\ln 2}{b} ,
+$$
 
-The output is the first sign of a developing field. In the table above the papers rise from 17 in
-2010 to 71 in 2026, by 4 papers a year (Sen's slope, 2.5 to 5). The production, growth and life
-cycle of the whole corpus are the subject of [Describing a field](describing-literature.html); here
-they are read on the same years as the trends. The growth is the papers of each year regressed on
-the year with a log link (quasi-Poisson), whose slope gives the yearly rate and the doubling time.
+where $n_t$ is the number of papers of year $t$, $r$ the growth rate in percent a year and $T_2$ the
+doubling time in years.
 
 ```{r growth}
-grown <- field(ct, analysis = "growth", span = years)
-grown
+growth <- get_results(overview, "growth")
+growth
+growth_fitted <- get_results(overview, "growth_fitted")
+growth_fitted
 ```
 
 ```{r growth-plot}
-plot(grown)
+plot(overview, table = "growth")
 ```
 
-From 2010 the output grows by 9.8% a year (95% interval 6.1% to 13.7%) and doubles every 7.4 years
-(5.4 to 11.7). The counts scatter 4.2 times more than Poisson counts would, and the curve does not
-describe their shape: they lie well above it from 2019 to 2021 (71, 70 and 72 papers against 44,
-48 and 53 fitted) and below it from 2024 to 2026, where the curve expects 77 papers in 2025 and 84
-in 2026 and the data has 47 and 71.
+The 760 papers from 2007 to 2026 grow by 12.05% a year (95% interval 8.33% to 15.90%), doubling
+every 6.09 years (4.70 to 8.66). The compound rate of 18.12% rests on the first and last years alone,
+and the mean of the yearly changes, 14.42% (-12.69% to 41.53%), on single years that swing with a
+few papers; neither is the rate to report. The counts scatter 5.13 times more than Poisson counts,
+because the curve does not have their shape: they stay below 30 a year to 2016, reach about 70 in
+2019 and have not risen since, so they lie above the curve from 2017 to 2023 and below it from 2024
+to 2026 (47 papers in 2025 against 81.30 fitted). One rate for all the years describes neither the
+rise nor the plateau. A low year in eleven venues can come from the proceedings of one venue missing
+from OpenAlex, so the 47 papers of 2025 are better checked venue by venue ([Sources](sources.html))
+before they are read as a fall of the field.
 
-A logistic curve of the cumulative papers describes growth that slows towards a ceiling (Meyer et
-al., 1999): $K$ is the papers the field would reach in all, the peak year is when the yearly output
-is largest, and $\Delta t$ is the years the field takes from 10% to 90% of $K$.
+## Life cycle
+
+The life cycle is a logistic curve: the cumulative papers rise along an S to a ceiling, so the yearly
+papers rise to a peak and fall again. The curve is fitted to the yearly papers and has three
+parameters: the ceiling $K$, the papers the field would reach in all; the year of the peak, when the
+yearly output is largest; and $\Delta t$, the years the field takes to grow from 10% to 90% of $K$.
 
 ```{r lifecycle}
-cycle <- field(ct, analysis = "lifecycle", span = years)
+cycle <- field(ct, analysis = "lifecycle")
 cycle
 ```
 
@@ -213,325 +152,322 @@ cycle
 plot(cycle)
 ```
 
-The curve places the peak of the yearly output in 2022.4 (2021.1 to 2023.7), at about 69 papers a
-year, inside the data, and a ceiling of 1,038 papers (834 to 1,291) for these venues from 2010 on,
-of which the 749 read are about seven in ten. It explains 86.8% of the variance of the yearly counts.
-The two readings agree with the shape of the counts: rapid growth to 2019, then a plateau. The
-ceiling is an extrapolation, and a few more years would move it.
+The fitted ceiling is 1,026 papers (95% interval 851 to 1,236), of which the 760 published so far
+are about three quarters. The yearly output peaks in 2022.4 (2021.2 to 2023.5) at about 70 papers,
+and the field takes 16.2 years (13.0 to 20.1) to go from 10% to 90% of the ceiling, from 2014 to
+2030. The curve explains 90.9% of the variance of the yearly counts. Its peak lies inside the data:
+the plateau that the exponential curve misses is, for the logistic curve, the top of the life cycle
+of computational thinking in these venues. The ceiling is an extrapolation, and the last year moves
+it ([Sensitivity](#sensitivity)).
 
-## Collaboration and the community of authors
+## Lotka's law
 
-How the papers are written: by how many authors, from how many countries, and how many of the
-year's authors are new to the field.
+Lotka's law is fitted in two ways. The regression fits a line to the logarithm of the share of
+authors against the logarithm of the papers written, one point per number of papers. The
+maximum-likelihood exponent, `beta_mle`, is fitted to the papers of every author, with an interval.
+The distance of the data from the law is the Kolmogorov-Smirnov statistic, with a p-value by
+simulation, for $\beta = 2$ (`ks_beta2`) and for the fitted exponent (`ks_fitted`). Authors are names
+as OpenAlex writes them, not merged, so one author under two spellings counts as two.
 
-```{r collaboration-plot, fig.height = 5.5}
-plot(field_trend, measure = c("collaboration", "community"))
+```{r lotka}
+lotka <- get_results(overview, "lotka")
+lotka
+lotka_fit <- get_results(overview, "lotka_fit")
+lotka_fit
 ```
 
-Of the collaboration indicators only the international one shows a trend. The papers with authors
-in several countries rise from none in 2010 to 20.0% in 2026, by 1.14 percentage points a year, with
-an odds ratio of 1.15 a year (1.08 to 1.24); in 2026 they are 14 of the 70 papers with a country.
-The size of teams does not change enough to be called a trend: 3.24 authors per paper in 2010 and
-3.49 in 2026 (p = 0.076), the share of multi-authored papers 76.5% and 83.1% (p = 0.248), and the
-collaborative coefficient 0.55 and 0.58 (p = 0.177). The papers had more than three authors on
-average from the start, and the field opened across borders without growing its teams. The share of first-time
-authors falls from 74.4% of the authors of 2011 to 70.0% of those of 2026, by 1.08 percentage points
-a year (odds ratio 0.947, 0.912 to 0.982): the field keeps more of its authors, although seven in ten
-of the authors of a year are still new to it.
-
-## The knowledge base
-
-What the field cites: how many references a paper has, how recent they are, and how old.
-
-```{r references-plot}
-plot(field_trend, measure = "references")
+```{r lotka-plot}
+plot(overview, table = "lotka")
 ```
 
-All four indicators move, and together. The references per paper rise from 7.25 in 2010 to 35.13
-in 2026, by 1.74 a year. Price's index, the share of references of the last five years, falls from
-67.5% to 39.3%; the mean age of the references rises from 7.15 to 9.68 years, and their median age
-from 4 to 7. A young field cites recent work because there is little older work to cite; this one
-now cites a literature whose references are, on average, close to ten years old. References per paper rise
-across all of science (Dai et al., 2021), so the size of the knowledge base says less about this
-field than its age does.
+In all, 1,361 authors wrote one paper, a share of 0.775, where $\beta = 2$ gives 0.635. The exponent
+is above 2 by both fits, 2.47 by the regression ($R^2$ = 0.926) and 2.65 by maximum likelihood (2.56
+to 2.74): more authors write one paper, and fewer write several, than the law with $\beta = 2$ has
+it. That law is far from the data (KS 0.167, p = 0.000999); the fitted law is close (KS 0.0133),
+though with this many authors even that distance exceeds chance (p = 0.013). In the figure the
+observed shares (black) follow the fitted line (blue, dot-dashed) and lie below the line of
+$\beta = 2$ (orange, dashed) from two papers on.
 
-## The vocabulary
+## Bradford's law
 
-The themes of the field as measured on its keywords taken together, without following any keyword
-by name: how many distinct keywords a year has, how many per paper, how many in the same number of
-papers each year (rarefied; Hurlbert, 1971), how evenly they are used (the effective number of
-keywords and Pielou's evenness; Hill, 1973; Pielou, 1966), and how much a year shares with the year
-before (the stability index; Small, 1977; Cobo et al., 2011) and how much of it is new.
+The sources are ranked by their papers and cut into three zones of about a third of the papers each.
+By Bradford's law the numbers of sources in the zones grow as $1 : k : k^2$;
+`multiplier` is $k$, and the fit is a line of the running sum of papers on the logarithm of the rank.
 
-```{r themes-plot, fig.height = 8}
-plot(field_trend, measure = "themes")
+```{r bradford}
+bradford <- get_results(overview, "bradford")
+bradford
+bradford_zones <- get_results(overview, "bradford_zones")
+bradford_zones
+bradford_fit <- get_results(overview, "bradford_fit")
+bradford_fit
 ```
 
-The vocabulary grows. The distinct keywords of a year rise from 95 to 408, and the effective number
-of keywords from 72.2 to 253.0 (order 1) and from 35.6 to 68.4 (order 2), in large part because a
-year has more papers. The rarefied count removes the number of papers: in the same 11 papers each
-year the distinct keywords expected rise from 64.3 to 79.5, so the field also widens the range of
-what it writes about. The keywords per paper rise from 7.18 to 8.65, while the distinct keywords per
-paper show no trend (5.59 and 5.75, p = 0.564). The keywords are used a little less evenly (Pielou's
-evenness from 0.94 to 0.92). The stability index rises from 0.10 in 2011 to 0.13 in 2026: a year
-shares more of its keywords with the year before than it did, although the figure shows the index
-falling back after its high of 2022. The new keywords, the share of a year's keywords that the year
-before did not use, show no trend by the Mann-Kendall test (75.9% in 2011, 80.4% in 2026,
-p = 0.052). The table of shares gives an odds ratio of 0.971 a year (0.941 to 1.00), whose interval
-reaches 1, and a Cochran-Armitage p of 0.003. The help of `field_trends()` advises reading the odds
-ratio and its interval, since on many units the Cochran-Armitage test finds the smallest trend; the
-units here are keywords, up to 408 a year. Cobo et al. (2011) read a rising stability index as a field that consolidates its
-terminology; here the core of the vocabulary settles while most of each year's keywords are still new
-to the year before.
-
-## Openness and funding
-
-```{r openness-plot, fig.height = 3.5}
-plot(field_trend, measure = "openness")
+```{r bradford-plot}
+plot(overview, table = "bradford")
 ```
 
-Open-access papers rise from none in 2010 to 90.1% in 2026, by 5.14 percentage points a year, with
-an odds ratio of 1.31 a year (1.17 to 1.46). The share of papers that acknowledge funding shows no
-trend (47.1% in 2010, 32.4% in 2026, p = 0.839; odds ratio 0.997, 0.960 to 1.03). Open access has
-risen across all of science (Piwowar et al., 2018), and the funding field depends on what OpenAlex
-reads from each paper.
+One source, the ACM Technical Symposium on Computer Science Education, is the core, with 36.97% of
+the papers. The zones hold 1, 3 and 7 sources, a multiplier of 2.67, and the running sum is close to
+a straight line on the log of the rank ($R^2$ = 0.985), as the law has it. The eleven venues were
+chosen in advance, so the law describes how the papers spread over these venues, not over every
+venue where computational thinking is published.
 
-## Reading the indicators together
+## Periods
 
-From 2010 to 2026 the field grows, then levels off: from 2019 on it publishes 61 to 72 papers a
-year, with 47 in 2025. It opens across countries without growing its teams, keeps more of its
-authors, cites a larger and older literature, and widens its vocabulary while its core settles.
-Teams, international co-authorship, references per paper and open access rise across all of science
-(Wuchty et al., 2007; Dai et al., 2021; Piwowar et al., 2018), so a rise here describes the field
-without showing, by itself, that it matures, and no value of these indicators marks a field as
-mature.
+`every = 5` adds the description of the corpus for each period of five years, on multiples of five:
+2007-2009, 2010-2014, 2015-2019, 2020-2024 and 2025-2026.
 
-## Checking the choices
-
-Two choices can change the verdicts: the years read and the adjustment of the p-values. Starting the
-span in 2013 takes out the papers of 2010 to 2012, the first three years of the span and, as the
-table of growth shows, its smallest.
-
-```{r check-span}
-later <- field(ct, analysis = "trends", span = c(2013, 2026))
-later
+```{r periods}
+by_period <- data_descriptives(ct, every = 5)
+periods <- get_results(by_period, "periods_describe")
+periods
 ```
 
-```{r check-span-plot, fig.height = 7}
-plot(later, measure = c("collaboration", "themes"))
+The figure of this table, `plot(by_period, table = "periods_describe")`, draws only the completeness
+of the fields, so the periods are drawn through their fits below.
+
+The growth within each period shows the turn that the single rate hid: 32.10% a year in 2015-2019
+(13.4 to 53.8), then -2.07% in 2020-2024 (-8.0 to 4.2), an output that no longer grows; 2010-2014 is
+too small to say (-16.4 to 69.5). Over the same periods the venues fill out (from 8 sources to all
+11), journal articles rise from 7.78% of the papers to 30.45%, and papers with authors in several
+countries from 1.11% to 10.57%, while teams grow only from 3.27 to 3.79 authors per paper. The
+citations per paper fall from period to period because the later papers have had fewer years to be
+cited, so periods are not compared on them.
+
+### Fits by period
+
+The overview by period holds no fits, so each full period of five years is described on its own
+with `span`, which takes the papers of the other years out first. The two years 2025-2026 are left
+out: an author has less time in two years to write a second paper, so their Lotka exponent cannot be
+set beside those of five years.
+
+```{r spans}
+early  <- data_descriptives(ct, span = c(2010, 2014))
+middle <- data_descriptives(ct, span = c(2015, 2019))
+late   <- data_descriptives(ct, span = c(2020, 2024))
 ```
 
-From 2013, 13 of the 15 trends called from 2010 remain. The falling evenness of the keywords and the
-rising stability index are no longer called (p = 0.388 and 0.204), and the authors per paper become a
-rising trend (p = 0.047); the figure draws the two sections where these verdicts change. The rise of
-the output is still called but no longer holds after the correction for serial dependence. The
-trends of international co-authorship, the references and open access do not depend on where the
-span starts. The values change with the papers read: the first-time authors of 2026 are 169 of 240
-(70.4%) and not 168 (70.0%), because an author whose only earlier paper was before 2013 is now new.
+Lotka's law in each period:
 
-The year 2026 was not over when the data was taken. Leaving it out with `drop` reads the same years
-to 2025:
-
-```{r check-drop}
-complete <- field(ct, analysis = "trends", span = years, drop = 2026)
-complete
+```{r lotka-periods}
+lotka_early <- get_results(early, "lotka_fit")
+lotka_early
+lotka_middle <- get_results(middle, "lotka_fit")
+lotka_middle
+lotka_late <- get_results(late, "lotka_fit")
+lotka_late
 ```
 
-```{r check-drop-plot, fig.height = 7}
-plot(complete, measure = c("themes", "openness"))
+```{r lotka-periods-plot, fig.show = "hold", out.width = "33%", fig.width = 4.5, fig.height = 4.5, fig.cap = "From left to right: 2010-2014, 2015-2019 and 2020-2024."}
+plot(early, table = "lotka")
+plot(middle, table = "lotka")
+plot(late, table = "lotka")
 ```
 
-Without 2026, eleven indicators rise, four fall and six show no trend, and every trend called holds
-after the correction. Two verdicts change, both among the keywords, which the figure draws: the
-keywords per paper no longer rise (p = 0.079), and the new keywords now fall (p = 0.016), since the
-turn upwards of 2026 (80.4%, against 75.4% in 2025) is left out. The other 19 verdicts are those with
-2026. The values at the end move more than the verdicts: 2025 has 47 papers against 71 in 2026, and
-61.7% of them are open access against 90.1%, so the last value of a share depends on the year taken
-as the last.
+The maximum-likelihood exponent falls from 2.96 (2.65 to 3.28) to 2.84 (2.65 to 3.03) and 2.76
+(2.63 to 2.90): in each later period a larger part of the authors write more than one paper. The
+intervals overlap, so the fall is a direction, not a settled change. Each exponent is above that of
+all the years (2.65), since five years leave less time for several papers than twenty.
 
-Adjusting the p-values of the 21 indicators for the false discovery rate:
+Bradford's law and the concentration of the papers on sources follow. The concentration is the Gini
+coefficient, twice the area between the Lorenz curve and the line of equal shares; the
+Herfindahl-Hirschman index, the sum of the squared shares of the sources; and `effective_entries`,
+one over that index, the number of equal sources that would be as concentrated.
 
-```{r check-adjust}
-adjusted <- field(ct, analysis = "trends", span = years, adjust = "BH")
-adjusted
+```{r bradford-periods}
+zones_early <- get_results(early, "bradford_zones")
+zones_early
+zones_middle <- get_results(middle, "bradford_zones")
+zones_middle
+zones_late <- get_results(late, "bradford_zones")
+zones_late
 ```
 
-Every trend called without the adjustment is still called with it; the largest adjusted p-value of a
-trend is 0.038, for the first-time authors and the keywords per paper. The figures are those of the
-sections above, since an adjustment changes the verdicts and not the values.
+```{r bradford-periods-plot, fig.show = "hold", out.width = "33%", fig.width = 4.5, fig.height = 4.5, fig.cap = "From left to right: 2010-2014, 2015-2019 and 2020-2024."}
+plot(early, table = "bradford")
+plot(middle, table = "bradford")
+plot(late, table = "bradford")
+```
 
-## Every table and figure of the development of the field
+```{r concentration-periods}
+concentration_early <- get_results(early, "concentration_sources")
+concentration_early
+concentration_middle <- get_results(middle, "concentration_sources")
+concentration_middle
+concentration_late <- get_results(late, "concentration_sources")
+concentration_late
+```
 
-The development of the field is one result of `field()`, and its tables and figures are taken from
-it in the same way.
+```{r concentration-periods-plot, fig.show = "hold", out.width = "33%", fig.width = 4.5, fig.height = 4.5, fig.cap = "From left to right: 2010-2014, 2015-2019 and 2020-2024."}
+plot(early, table = "concentration_sources")
+plot(middle, table = "concentration_sources")
+plot(late, table = "concentration_sources")
+```
+
+The papers spread over more venues. In 2010-2014 the core source holds 51.11% of the papers and
+the eight sources fall into zones of 1, 1 and 6, too few for Bradford's progression; from 2015-2019
+the zones are 1, 3 and 7, and the core's share falls to 37.86% and then 33.43%. The effective number
+of sources rises from 3.10 to 5.09 and 5.87, the Gini coefficient falls from 0.583 to 0.439, and the
+Lorenz curves move towards the line of equal shares. The field began in one conference and now
+spreads its papers over all eleven venues.
+
+## Trends
+
+`field(ct, analysis = "trends")` follows the field year by year through 21 indicators of all its
+papers together. Each is tested for a rising or falling trend by the Mann-Kendall test, with Sen's
+slope as its size, and again with a correction for serial dependence. The correction needs a value
+in every year, and 2008 has no paper, so the trends are read from 2010, the first year with more
+than ten papers. The line that begins `field_status:` says how the cited references were read.
+
+```{r trends}
+field_trend <- field(ct, analysis = "trends", span = c(2010, 2026))
+field_trend
+```
+
+`ticks = 5` labels every fifth year of the axis, on the multiples of five:
+
+```{r trends-ticks, fig.height = 11}
+plot(field_trend, ticks = 5)
+```
+
+`rolling = 3` draws over each yearly series the mean of the three years centred on each year, in
+black, with the yearly values faint beneath it; the tests are those of the single years:
+
+```{r trends-rolling, fig.height = 6}
+plot(field_trend, measure = c("collaboration", "openness"), rolling = 3, ticks = 5)
+```
+
+Twelve indicators rise, three fall and six show no trend, and no trend is marked "not after the
+correction". The field cites more and older work (references per paper from 7.25 to 35.13, their
+mean age from 7.15 to 9.68 years) and becomes open (open-access papers from none to 90.1%), while the
+size of teams shows no trend (p = 0.076). The rolling mean shows what the yearly scatter hides:
+international co-authorship climbs from 2014 on, and open access rises fast from 2016 to 2019 and
+more slowly after.
+
+`measure` names a section, as above, or one indicator:
+
+| Section | Indicator | `measure` |
+|---|---|---|
+| Output | Papers | `"papers"` |
+| Collaboration | Multi-authored papers, percent (degree of collaboration) | `"degree_of_collaboration"` |
+| Collaboration | Authors per paper (collaborative index) | `"collaborative_index"` |
+| Collaboration | Collaborative coefficient | `"collaborative_coefficient"` |
+| Collaboration | Papers with authors in several countries, percent | `"international_collaboration"` |
+| Community | First-time authors, percent of the year's authors | `"first_time_authors"` |
+| References | References per paper | `"references_per_paper"` |
+| References | References of the last 5 years, percent (Price's index) | `"price_index"` |
+| References | Age of the references, mean, years | `"mean_reference_age"` |
+| References | Age of the references, median, years | `"median_reference_age"` |
+| Themes | Distinct keywords (size of the vocabulary) | `"keywords"` |
+| Themes | Keywords per paper | `"keywords_per_paper"` |
+| Themes | Distinct keywords per paper | `"distinct_keywords_per_paper"` |
+| Themes | Distinct keywords expected in as many papers as the smallest year has (rarefied) | `"rarefied_keywords"` |
+| Themes | Keyword diversity: effective number (Hill 1, exp of Shannon's entropy) | `"keyword_diversity"` |
+| Themes | Keyword diversity: effective number (Hill 2, inverse of Simpson's index) | `"keyword_diversity_2"` |
+| Themes | Keyword evenness (Pielou's J) | `"keyword_evenness"` |
+| Themes | Keywords shared with the year before (stability index) | `"keyword_stability"` |
+| Themes | New keywords, percent of the year's keywords | `"new_keywords"` |
+| Openness | Open-access papers, percent | `"open_access"` |
+| Openness | Papers acknowledging funding, percent | `"funding_acknowledged"` |
+
+## Sensitivity
+
+Two choices can change the reading: the length of the periods and the last year. Periods of ten
+years:
+
+```{r decades}
+by_decade <- data_descriptives(ct, every = 10)
+decades <- get_results(by_decade, "periods_describe")
+decades
+```
+
+The turn remains: the output grows by 20.57% a year in 2010-2019 (12.9 to 28.7) and by -2.29% in
+2020-2026 (-8.7 to 4.5). `drop = 2026` leaves out the unfinished last year:
+
+```{r settled}
+settled <- data_descriptives(ct, drop = 2026)
+settled_growth <- get_results(settled, "growth")
+settled_growth
+settled_lotka <- get_results(settled, "lotka_fit")
+settled_lotka
+settled_zones <- get_results(settled, "bradford_zones")
+settled_zones
+```
+
+```{r settled-plot}
+plot(settled, table = "growth", ticks = 5)
+```
+
+Without 2026 the papers grow by 13.00% a year (8.87% to 17.28%) and double every 5.67 years (4.35 to
+8.15), a little faster, since 2026 lay below the curve. Lotka's exponent is 2.63 against 2.65 and the
+core holds 37.59% of the papers against 36.97%: these fits hardly depend on the last year. The life
+cycle does:
+
+```{r settled-cycle}
+settled_cycle <- field(ct, analysis = "lifecycle", drop = 2026)
+settled_cycle
+```
+
+```{r settled-cycle-plot}
+plot(settled_cycle)
+```
+
+Without 2026 the ceiling is 880 papers (760 to 1,019) and the peak falls in 2021.5 (2020.7 to
+2022.2), against 1,026 and 2022.4 with it. The 47 papers of 2025, taken as the last year, bend the
+curve down sooner; the 71 of 2026 lift it. The peak in the early 2020s holds either way, the ceiling
+does not.
+
+## Every table and figure
+
+`field(ct, analysis = "all")` runs every analysis of the field in one call: the description of the
+corpus, the papers of each year, growth, the life cycle and the trends.
 
 ```{r reference, eval = FALSE}
-# Run: field(data, analysis = , span = , ...)
-years       <- c(2010, 2026)
-field_trend <- field(ct, analysis = "trends", span = years)                   # the 21 indicators, tested
-later       <- field(ct, analysis = "trends", span = c(2013, 2026))           # other years
-complete    <- field(ct, analysis = "trends", span = years, drop = 2026)      # a year left out
-adjusted    <- field(ct, analysis = "trends", span = years, adjust = "BH")    # p adjusted
-field_trend <- field(ct, analysis = "trends", span = years, plot = TRUE)      # run and draw
-produced    <- field(ct, analysis = "production", span = years)               # the papers of each year
-grown       <- field(ct, analysis = "growth", span = years)                   # growth rate, doubling time
-cycle       <- field(ct, analysis = "lifecycle", span = years, forecast = 10) # life cycle, drawn 10 years on
+# Run: data_descriptives(data, every = , span = , drop = )
+overview  <- data_descriptives(ct)                              # the corpus, every year
+by_period <- data_descriptives(ct, every = 5)                   # and by periods of five years
+by_decade <- data_descriptives(ct, every = 10)                  # and by decades
+early     <- data_descriptives(ct, span = c(2010, 2014))        # one period, with its fits
+settled   <- data_descriptives(ct, drop = 2026)                 # a year left out
+summary(overview)                                               # the name of every table
 
-# Tables: get_results(x, table = , measure = )
-get_results(field_trend)                                              # every table, as a named list
-get_results(field_trend, table = "status")                            # one row per indicator: ends, slope, tests
-get_results(field_trend, table = "status", measure = "references")    # the indicators of one section
-get_results(field_trend, table = "years")                             # one row per indicator and year
-get_results(field_trend, table = "years", measure = "papers")         # one indicator year by year
-get_results(field_trend, table = "shares")                            # the shares tested on the papers
-get_results(grown, table = "fitted")                                  # papers and fitted papers of each year
-get_results(cycle, table = "fit")                                     # how well the logistic curve fits
+# Tables: get_results(x, "name")
+get_results(overview, "growth")                                 # growth rate, doubling time
+get_results(overview, "growth_fitted")                          # papers and fitted papers of each year
+get_results(overview, "production")                             # papers, share and citations of each year
+get_results(overview, "lotka")                                  # authors by papers written, and the law
+get_results(overview, "lotka_fit")                              # the exponent and its tests
+get_results(overview, "bradford")                               # the sources in their zones
+get_results(overview, "bradford_zones")                         # the zones
+get_results(overview, "bradford_fit")                           # the multiplier and the fit
+get_results(overview, "concentration_sources")                  # Gini, HHI, effective sources
+get_results(by_period, "periods_describe")                      # the corpus in each period
 
-# Figures: plot(x, measure = )
-plot(field_trend)                                                     # every indicator over the years
-plot(field_trend, measure = "collaboration")                          # the indicators of one section
-plot(field_trend, measure = c("papers", "open_access"))               # named indicators
-plot(field_trend, combined = FALSE)                                   # one figure per section
-plot(produced)                                                        # papers per year
-plot(grown)                                                           # papers per year with the fitted curve
-plot(cycle)                                                           # the logistic curve
+# Figures: plot(x, table = , ticks = , rolling = )
+plot(overview, table = "growth")                                # papers per year and the fitted curve
+plot(overview, table = "growth", ticks = 5)                     # every fifth year labelled
+plot(overview, table = "production", rolling = 3)               # papers per year, rolling mean
+plot(overview, table = "lotka")                                 # Lotka's law
+plot(overview, table = "bradford")                              # Bradford's law
+plot(overview, table = "concentration_sources")                 # the Lorenz curve of the sources
+
+# The field: field(data, analysis = , span = , drop = )
+whole       <- field(ct, analysis = "all")                      # every analysis of the field
+cycle       <- field(ct, analysis = "lifecycle", drop = 2026)   # one analysis, a year left out
+ahead       <- field(ct, analysis = "lifecycle", forecast = 10) # the curve drawn ten years ahead
+field_trend <- field(ct, analysis = "trends", span = c(2010, 2026))
+get_results(whole)                                              # the main table of each analysis
+get_results(whole, analysis = "lifecycle", table = "fit")       # one table of one analysis
+get_results(cycle)                                              # the ceiling, the peak and the duration
+get_results(cycle, table = "fit")                               # how well the curve fits
+get_results(cycle, table = "fitted")                            # papers and fitted papers of each year
+get_results(field_trend, table = "status")                      # one row per indicator
+get_results(field_trend, table = "years")                       # one row per indicator and year
+get_results(field_trend, table = "shares")                      # the counts behind the shares
+plot(whole)                                                     # the figure of every analysis
+plot(whole, analysis = "lifecycle")                             # the figure of one analysis
+plot(ahead)                                                     # the curve and the ten years ahead
+plot(field_trend, ticks = 5)                                    # every indicator
+plot(field_trend, measure = "openness", rolling = 3)            # one section, rolling mean
 ```
-
-The sections of `measure` are `"output"`, `"collaboration"`, `"community"`, `"references"`,
-`"themes"` and `"openness"`; the names of the 21 indicators are in the table of
-[Describing a field](describing-literature.html#trends).
-
-The trends of each subject, entry by entry, are in the chapters on the
-[authors](authors.html), [keywords](keywords.html), [sources](sources.html),
-[countries](countries.html) and [institutions](institutions.html), and the one-call overview of a
-corpus is in [An overview of a corpus](overview.html).
-
-## References
-
-Ajiferuke, I., Burrell, Q., & Tague, J. (1988). Collaborative coefficient: A single measure of the
-degree of collaboration in research. *Scientometrics, 14*(5--6), 421--433.
-<https://doi.org/10.1007/BF02017100>
-
-Apiola, M., Saqr, M., López-Pernas, S., & Tedre, M. (2022). Computing education research compiled:
-Keyword trends, building blocks, creators, and dissemination. *IEEE Access, 10*, 27041--27068.
-<https://doi.org/10.1109/ACCESS.2022.3157609>
-
-Armitage, P. (1955). Tests for linear trends in proportions and frequencies. *Biometrics, 11*(3),
-375--386. <https://doi.org/10.2307/3001775>
-
-Benjamini, Y., & Hochberg, Y. (1995). Controlling the false discovery rate: A practical and powerful
-approach to multiple testing. *Journal of the Royal Statistical Society: Series B (Methodological),
-57*(1), 289--300. <https://doi.org/10.1111/j.2517-6161.1995.tb02031.x>
-
-Bettencourt, L. M. A., Kaiser, D. I., Kaur, J., Castillo-Chávez, C., & Wojick, D. E. (2008).
-Population modeling of the emergence and development of scientific fields. *Scientometrics, 75*(3),
-495--518. <https://doi.org/10.1007/s11192-007-1888-4>
-
-Cobo, M. J., López-Herrera, A. G., Herrera-Viedma, E., & Herrera, F. (2011). An approach for
-detecting, quantifying, and visualizing the evolution of a research field: A practical application
-to the Fuzzy Sets Theory field. *Journal of Informetrics, 5*(1), 146--166.
-<https://doi.org/10.1016/j.joi.2010.10.002>
-
-Cochran, W. G. (1954). Some methods for strengthening the common $\chi^2$ tests. *Biometrics,
-10*(4), 417--451. <https://doi.org/10.2307/3001616>
-
-Costas, R., & van Leeuwen, T. N. (2012). Approaching the "reward triangle": General analysis of the
-presence of funding acknowledgments and "peer interactive communication" in scientific publications.
-*Journal of the American Society for Information Science and Technology, 63*(8), 1647--1661.
-<https://doi.org/10.1002/asi.22692>
-
-Curiac, C.-D., Banias, O., & Micea, M. (2022). Evaluating research trends from journal paper
-metadata, considering the research publication latency. *Mathematics, 10*(2), 233.
-<https://doi.org/10.3390/math10020233>
-
-Dai, C., Chen, Q., Wan, T., Liu, F., Gong, Y., & Wang, Q. (2021). Literary runaway: Increasingly
-more references cited per academic research article from 1980 to 2019. *PLoS ONE, 16*(8), e0255849.
-<https://doi.org/10.1371/journal.pone.0255849>
-
-Gilbert, R. O. (1987). *Statistical methods for environmental pollution monitoring*. Van Nostrand
-Reinhold.
-
-Hamed, K. H., & Rao, A. R. (1998). A modified Mann-Kendall trend test for autocorrelated data.
-*Journal of Hydrology, 204*(1--4), 182--196. <https://doi.org/10.1016/S0022-1694(97)00125-X>
-
-Hill, M. O. (1973). Diversity and evenness: A unifying notation and its consequences. *Ecology,
-54*(2), 427--432. <https://doi.org/10.2307/1934352>
-
-Hurlbert, S. H. (1971). The nonconcept of species diversity: A critique and alternative parameters.
-*Ecology, 52*(4), 577--586. <https://doi.org/10.2307/1934145>
-
-Keathley-Herring, H., Van Aken, E., Gonzalez-Aleu, F., Deschamps, F., Letens, G., & Orlandini, P. C.
-(2016). Assessing the maturity of a research area: Bibliometric review and proposed framework.
-*Scientometrics, 109*(2), 927--951. <https://doi.org/10.1007/s11192-016-2096-x>
-
-Kendall, M. G. (1975). *Rank correlation methods* (4th ed.). Charles Griffin.
-
-Larivière, V., Archambault, É., & Gingras, Y. (2008). Long-term variations in the aging of
-scientific literature: From exponential growth to steady-state science (1900--2004). *Journal of the
-American Society for Information Science and Technology, 59*(2), 288--296.
-<https://doi.org/10.1002/asi.20744>
-
-Lawani, S. M. (1986). Some bibliometric correlates of quality in scientific research.
-*Scientometrics, 9*(1--2), 13--25. <https://doi.org/10.1007/BF02016604>
-
-López-Pernas, S., Saqr, M., & Apiola, M. (2023). Scientometrics: A concise introduction and a detailed
-methodology for mapping the scientific field of computing education research. In M. Apiola, S.
-López-Pernas, & M. Saqr (Eds.), *Past, present and future of computing education research: A global
-perspective* (pp. 79--99). Springer. <https://doi.org/10.1007/978-3-031-25336-2_5>
-
-Luukkonen, T., Persson, O., & Sivertsen, G. (1992). Understanding patterns of international
-scientific collaboration. *Science, Technology, & Human Values, 17*(1), 101--126.
-<https://doi.org/10.1177/016224399201700106>
-
-Mann, H. B. (1945). Nonparametric tests against trend. *Econometrica, 13*(3), 245--259.
-<https://doi.org/10.2307/1907187>
-
-Marrone, M. (2020). Application of entity linking to identify research fronts and trends.
-*Scientometrics, 122*(1), 357--379. <https://doi.org/10.1007/s11192-019-03274-x>
-
-McCullagh, P., & Nelder, J. A. (1989). *Generalized linear models* (2nd ed.). Chapman and Hall.
-<https://doi.org/10.1007/978-1-4899-3242-6>
-
-Meyer, P. S., Yung, J. W., & Ausubel, J. H. (1999). A primer on logistic growth and substitution:
-The mathematics of the Loglet Lab software. *Technological Forecasting and Social Change, 61*(3),
-247--271. <https://doi.org/10.1016/S0040-1625(99)00021-9>
-
-Milojević, S. (2015). Quantifying the cognitive extent of science. *Journal of Informetrics, 9*(4),
-962--973. <https://doi.org/10.1016/j.joi.2015.10.005>
-
-Pielou, E. C. (1966). The measurement of diversity in different types of biological collections.
-*Journal of Theoretical Biology, 13*, 131--144. <https://doi.org/10.1016/0022-5193(66)90013-0>
-
-Piwowar, H., Priem, J., Larivière, V., Alperin, J. P., Matthias, L., Norlander, B., Farley, A.,
-West, J., & Haustein, S. (2018). The state of OA: A large-scale analysis of the prevalence and
-impact of Open Access articles. *PeerJ, 6*, e4375. <https://doi.org/10.7717/peerj.4375>
-
-Price, D. J. de S. (1963). *Little science, big science*. Columbia University Press.
-
-Price, D. J. de S. (1970). Citation measures of hard science, soft science, technology, and
-nonscience. In C. E. Nelson & D. K. Pollock (Eds.), *Communication among scientists and engineers*
-(pp. 3--22). Heath Lexington Books.
-
-Price, D. J. de S., & Gürsey, S. (1975). Studies in scientometrics I: Transience and continuance in
-scientific authorship. *Ciência da Informação, 4*(1), 27--40.
-
-Saqr, M., Ng, K., Oyelere, S. S., & Tedre, M. (2021). People, ideas, milestones: A scientometric study
-of computational thinking. *ACM Transactions on Computing Education, 21*(3), 1--17.
-<https://doi.org/10.1145/3445984>
-
-Sen, P. K. (1968). Estimates of the regression coefficient based on Kendall's tau. *Journal of the
-American Statistical Association, 63*(324), 1379--1389.
-<https://doi.org/10.1080/01621459.1968.10480934>
-
-Small, H. G. (1977). A co-citation model of a scientific specialty: A longitudinal study of collagen
-research. *Social Studies of Science, 7*(2), 139--166. <https://doi.org/10.1177/030631277700700202>
-
-Subramanyam, K. (1983). Bibliometric studies of research collaboration: A review. *Journal of
-Information Science, 6*(1), 33--38. <https://doi.org/10.1177/016555158300600105>
-
-Theil, H. (1950). A rank-invariant method of linear and polynomial regression analysis, I, II, III.
-*Proceedings of the Koninklijke Nederlandse Akademie van Wetenschappen, 53*, 386--392, 521--525,
-1397--1412.
-
-Wuchty, S., Jones, B. F., & Uzzi, B. (2007). The increasing dominance of teams in production of
-knowledge. *Science, 316*(5827), 1036--1039. <https://doi.org/10.1126/science.1136099>

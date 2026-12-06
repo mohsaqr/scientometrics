@@ -16,22 +16,45 @@
   "biblio.issue" = "issue", "biblio.first_page" = "page_start", "biblio.last_page" = "page_end",
   "open_access.oa_status" = "open_access")
 
+# The CSV of the works page of openalex.org (2026), with its columns named for people ("Title", "Author",
+# "Citation count", "Work ID") -> tidy name. Its lists are those of the API export: one value per author in
+# "Author", "Author IDs", "ORCID", "Institution" and "Country", "|" between them.
+.oa_web_fields <- c(
+  "Work ID" = "source_id", "Title" = "title", "Year" = "year", "Date" = "publication_date", "DOI" = "doi",
+  "Type" = "type", "Language" = "language", "Citation count" = "cited_by_count", "Abstract" = "abstract",
+  "Source" = "journal", "Source IDs" = "journal_id", "ISSN" = "issn", "Author" = "authors_raw",
+  "Author IDs" = "author_ids", "ORCID" = "orcids", "Institution" = "institutions",
+  "Institution IDs" = "institution_ids", "Country" = "country", "Cites" = "references", "Keyword" = "keywords",
+  "Concept" = "concepts", "Topic" = "topics", "Funder" = "funding_details", "PMID" = "pmid",
+  "Open Access status" = "open_access", "Reference count" = "reference_count")
+
+# Whether a CSV is the export of the works page of openalex.org: its header names a work by "Work ID" and its
+# citations by "Citation count".
+.oa_is_web_csv <- function(header) {
+  all(vapply(c("Work ID", "Citation count", "Author"), \(name) grepl(name, header, fixed = TRUE), logical(1)))
+}
+
 # The CSV that openalex.org exports: several values in a cell separated by "|" (written "; " here; a ";" inside
-# a value is written ","). The identifiers are kept as the addresses OpenAlex gives them.
+# a value is written ","). The identifiers are kept as the addresses OpenAlex gives them. Both kinds are read:
+# the columns of the API ("authorships.author.display_name") and those of the works page ("Author").
 .oa_csv_tidy <- function(file) {
   raw <- .rd_csv(file)
   if (nrow(raw) == 0L) .bad_input(sprintf("no OpenAlex record found in %s", file))
   fields <- ncol(raw)
+  web <- all(c("Work ID", "Citation count", "Author") %in% names(raw))
+  known <- if (web) .oa_web_fields else .oa_fields
   # A column is a list when OpenAlex writes several values in it; the fields that hold one value for a work (its
   # title, DOI, identifiers, year, pages, access) are never lists, whatever signs a value holds.
   single <- names(raw) %in% c("id", "doi", "title", "display_name", "abstract", "publication_year", "publication_date",
-                              "type", "language", "cited_by_count") |
+                              "type", "language", "cited_by_count", "Work ID", "Title", "Year", "Date", "DOI", "Type",
+                              "Language", "Citation count", "Abstract", "Source", "Open Access status",
+                              "Reference count") |
     grepl("^(ids|biblio|open_access|primary_location|best_oa_location)[.]", names(raw))
   listed <- !single & vapply(raw, \(column) any(grepl("|", column, fixed = TRUE)), logical(1))
   raw[listed] <- lapply(raw[listed], \(column) gsub("[[:space:]]*\\|[[:space:]]*", "; ", gsub(";", ",", column, fixed = TRUE)))
   raw[] <- lapply(raw, .sc_blank_to_na)
   papers <- raw
-  names(papers) <- .rd_names(names(raw), .oa_fields)
+  names(papers) <- .rd_names(names(raw), known)
   # Lists of nothing but separators ("; ; ") are empty.
   papers[] <- lapply(papers, \(column) {
     if (is.character(column)) column[!is.na(column) & !grepl("[^;[:space:]]", column)] <- NA_character_

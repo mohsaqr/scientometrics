@@ -15,7 +15,6 @@ articles:
   - articles/reading-data
   - articles/subsetting
   - articles/overview
-  - articles/describing-literature
   - articles/field-development
   - articles/sources
   - articles/authors
@@ -55,6 +54,7 @@ reference:
   contents:
   - starts_with("data_")
   - computational_thinking
+  - nordic_gender_equality
   - starts_with("key_")
 - title: Field
   desc: The corpus as a whole and its development.

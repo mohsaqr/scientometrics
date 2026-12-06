@@ -491,6 +491,7 @@ source_hindex <- .for_subject(.hindex, "sources")
   }
   if ("n" %in% names(given) && !is.null(given$n)) .bb_n(given$n)
   if ("span" %in% names(given)) .rf_check_span(given$span)
+  .bb_check_ticks(given$ticks, given$rolling)
   drop <- given$drop
   if (!is.null(drop) && !(is.numeric(drop) && length(drop) >= 1L && all(is.finite(drop)) && all(drop == round(drop)))) {
     .bad_input("`drop` must be years, such as 2026 or c(2020, 2021)")
@@ -1227,7 +1228,7 @@ list2env(stats::setNames(lapply(.cleaners, \(name) .with_years(get(name, envir =
   unlist(lapply(.subjects, \(entry) paste0(entry$prefix, "_", c(entry$core, entry$more))), use.names = FALSE),
   "type_descriptives", "type_trends", "type_distribution", "type_concentration", "type_thresholds", "type_timing",
   "keyword_cooccurrence", "author_cooccurrence", "source_cooccurrence", "country_cooccurrence",
-  "institution_cooccurrence", "type_cooccurrence", "team_impact", "paper_novelty", "gender_authorship",
+  "institution_cooccurrence", "type_cooccurrence", "team_impact", "paper_novelty", "gender_authorship", "gender_descriptives",
   "gender_homophily", "network_coupling", "data_completeness", "data_descriptives"))
 .analyses <- .analyses[vapply(.analyses, \(name) {
   held <- get0(name, envir = environment(.subject), mode = "function")

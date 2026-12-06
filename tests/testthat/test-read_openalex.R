@@ -117,3 +117,48 @@ test_that("the analyses of authors run on data with an author who has no name", 
   ranked <- get_results(quietly(author_descriptives(papers)))
   expect_setequal(ranked$name, c("One Able", "Four Dahl", "Five Elm"))
 })
+
+# ---- the CSV of the works page of openalex.org (2026) ---------------------------------
+
+web_csv <- function() {
+  file <- tempfile(fileext = ".csv")
+  writeLines(c(
+    "﻿Title,Author,Year,Citation count,Keyword,Source,Author IDs,Institution,Country,Cites,DOI,Abstract,Type,Work ID",
+    "\"Gender, care and work\",Anna Berg|Olof Lind,2015,12,gender equality|care,Acta Sociologica,A1|A2,Uppsala University|,SE|,W9|W8,https://doi.org/10.1/abc,Care is shared.,article,W1",
+    "Fathers on leave,Kari Holm,2020,3,parental leave,,A3,University of Oslo,NO,,,,book-chapter,W2"),
+    file, useBytes = TRUE)
+  file
+}
+
+test_that("the CSV of the works page is told apart and read, one value per author kept in place", {
+  file <- web_csv()
+  expect_identical(.rd_detect(file), "openalex_csv")
+  papers <- suppressMessages(data_read(file))
+  expect_identical(nrow(papers), 2L)
+  expect_identical(papers$authors, c("Anna Berg; Olof Lind", "Kari Holm"))
+  expect_identical(papers$title, c("Gender, care and work", "Fathers on leave"))
+  expect_equal(papers$year, c(2015, 2020))
+  expect_equal(papers$cited_by_count, c(12, 3))
+  expect_identical(papers$keywords, c("gender equality; care", "parental leave"))
+  expect_identical(papers$journal, c("Acta Sociologica", NA))
+  expect_identical(papers$doi, c("10.1/abc", NA))
+  # The second author has no institution and no country: the place is kept, empty.
+  expect_identical(papers$country, c("Sweden; ", "Norway"))
+  expect_identical(papers$references, c("W9; W8", NA))
+  # Invariant: the order of the rows changes nothing but the order.
+  lines <- readLines(file)
+  flipped <- tempfile(fileext = ".csv")
+  writeLines(lines[c(1L, 3L, 2L)], flipped, useBytes = TRUE)
+  expect_identical(suppressMessages(data_read(flipped))$authors, rev(papers$authors))
+})
+
+test_that("the bundled works on gender equality hold what their help says", {
+  papers <- nordic_gender_equality
+  expect_identical(nrow(papers), 3410L)
+  expect_false(anyNA(papers$authors))
+  expect_identical(anyDuplicated(papers$source_id), 0L)
+  nordic <- c("Denmark", "Finland", "Iceland", "Norway", "Sweden")
+  in_nordic <- vapply(strsplit(ifelse(is.na(papers$country), "", papers$country), ";"),
+                      \(countries) any(trimws(countries) %in% nordic), logical(1))
+  expect_true(all(in_nordic))
+})

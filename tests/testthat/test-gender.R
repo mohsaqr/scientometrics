@@ -357,3 +357,20 @@ test_that("requests at once give the answers of requests one at a time", {
   expect_identical(sum(!is.na(one$people$gender)), 25L)
   expect_error(gender_infer(papers, method = "ai", model = "llama3", requests = 0), class = "scientometrics_bad_input")
 })
+
+test_that("a model whose answers are all kept is read from the cache, with no server and nothing sent", {
+  cache_dir <- tempfile("cache")
+  dir.create(cache_dir)
+  local_mocked_bindings(.gd_cache_file = \() file.path(cache_dir, "author_gender_ai.rds"))
+  saveRDS(data.frame(model = "browser-model", author = .rp_key(c("Birte Siim", "Drude Dahlerup")),
+                     gender = c("female", "female"), probability = c(0.95, 0.9), stringsAsFactors = FALSE),
+          file.path(cache_dir, "author_gender_ai.rds"))
+  # Any request would go through .ai_route(); it must not be reached.
+  local_mocked_bindings(.ai_route = \(...) stop("a server was looked for"))
+  answers <- suppressMessages(.gd_ai(c("Birte Siim", "Drude Dahlerup"), "browser-model", NULL, NULL, NULL, TRUE))
+  expect_identical(answers$gender, c("female", "female"))
+  expect_equal(answers$probability, c(0.95, 0.9))
+  # A name not kept needs the server, so the route is looked for.
+  expect_error(suppressMessages(.gd_ai(c("Birte Siim", "Anna Berg"), "browser-model", NULL, NULL, NULL, TRUE)),
+               "a server was looked for")
+})

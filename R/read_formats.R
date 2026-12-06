@@ -463,7 +463,7 @@ data_formats <- function() .rd_formats
   if (.sc_is_scopus_csv(file)) return("scopus_csv")
   if (grepl("Lens ID", header, fixed = TRUE)) return("lens_csv")
   if (grepl("Publication ID", header, fixed = TRUE) && grepl("PubYear|Dimensions URL", header)) return("dimensions_csv")
-  if (grepl("authorships.author.display_name", header, fixed = TRUE) ||
+  if (grepl("authorships.author.display_name", header, fixed = TRUE) || .oa_is_web_csv(header) ||
       (grepl("^\"?id\"?,", header) && has("^\"?https://openalex\\.org/W", written[-1L]))) return("openalex_csv")
   NA_character_
 }
