@@ -1,19 +1,21 @@
 Package: scientometrics
-Title: Cleaning, Describing and Mapping Scholarly Literature
-Version: 0.4.7
+Title: Bibliometric Analysis for Science of Science
+Version: 0.4.8
 Authors@R: c(
     person("Sonsoles", "López-Pernas", email = "sonsoles.lopez@uef.fi", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0002-9621-1392")),
     person("Mohammed", "Saqr", email = "saqr@saqr.me", role = c("aut", "cph"),
            comment = c(ORCID = "0000-0001-5881-3109")))
-Description: A workflow for scientometric studies of a bibliometric data frame,
-    following the methodology of López-Pernas, Saqr and Apiola (2023)
-    <doi:10.1007/978-3-031-25336-2_5>. Cleans author names, keywords and
-    institutions; describes the literature with the counts of 'bibliometrix'
-    reproduced exactly (main information, most frequent entries, concentration,
-    Lotka's and Bradford's laws, h-index, growth, collaboration); follows entries
-    over time; draws figures sized for print; and builds networks with 'bibnets'.
-    Runs on millions of papers and on several cores.
+Description: Reads, cleans and analyses bibliographic records for scientometric
+    studies, following the methodology of López-Pernas, Saqr and Apiola (2023)
+    <doi:10.1007/978-3-031-25336-2_5>. Imports exports of 'Scopus', 'Web of
+    Science', 'OpenAlex', 'Dimensions', 'Lens', 'PubMed' and other databases,
+    merges them, removes duplicates, and unifies the names of authors, keywords,
+    institutions and countries. Describes authors, sources, countries, keywords,
+    references and citations, with their trends over time, concentration, Lotka's
+    and Bradford's laws, and citation indices. Further analyses cover themes,
+    collaboration, author mobility, the gender of authors, and the comparison of
+    groups of papers.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Language: en-GB

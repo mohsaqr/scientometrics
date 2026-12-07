@@ -1,6 +1,6 @@
 bibentry(
   bibtype = "Manual",
-  title = "scientometrics: Cleaning, Describing and Mapping Scholarly Literature",
+  title = "scientometrics: Bibliometric Analysis for Science of Science",
   author = c(person("Sonsoles", "López-Pernas"), person("Mohammed", "Saqr")),
   year = "2026",
   note = paste("R package version", meta$Version),

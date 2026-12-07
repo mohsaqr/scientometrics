@@ -1,3 +1,7 @@
+# scientometrics 0.4.8
+
+* The package has a new title and description.
+
 # scientometrics 0.4.7
 
 * The functions that plot are named `plot_`: `plot_bar()`, `plot_bands()`,
