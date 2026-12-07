@@ -16,6 +16,7 @@ gender_homophily(
   min_stratum = 1,
   adjust = "none",
   shuffle = c("places", "authors"),
+  authors = c("all", "first", "last"),
   drop = NULL,
   n = 20,
   plot = FALSE
@@ -58,7 +59,7 @@ skips that interval.}
 \item{min_stratum}{The fewest papers a stratum must hold for its papers to
 be measured, a finite whole number. Default 1: every paper.}
 
-\item{adjust}{An adjustment of the p-values for the three rows, if
+\item{adjust}{An adjustment of the p-values for the rows, if
 wanted: a method of \code{\link[stats:p.adjust]{stats::p.adjust()}} such as \code{"BH"}. Default
 \code{"none"}: no adjustment is made and the result has no \code{p_adjusted}.}
 
@@ -66,11 +67,16 @@ wanted: a method of \code{\link[stats:p.adjust]{stats::p.adjust()}} such as \cod
 (default, as Holman and Morandin): the author places of a stratum, so
 one author on several papers can get different genders in a shuffle.
 \code{"authors"}: the authors, each keeping one gender on all their papers;
-an author belongs to the stratum that holds most of their papers (the
-first among equals). Use it when authors recur: place by place, the
+an author belongs to the stratum that holds most of their papers (among
+equals, that of the earliest year, then the first journal in
+alphabetical order; the order of the papers does not matter). Use it when authors recur: place by place, the
 papers of one team count as independent and the p-value can be far too
 small. A classed message (\code{scientometrics_recurring_authors}) counts
 the places of authors seen before.}
+
+\item{authors}{The rows of the result: \code{"all"}, two people work together
+when they are on the same paper, whatever their places; \code{"first"} and
+\code{"last"}, the first or the last author and the others. Default: the three.}
 
 \item{drop}{Years left out, such as \code{2026} for a year still under way or
 \code{c(2020, 2021)}: their papers are taken out before anything is counted,
@@ -231,14 +237,16 @@ that row has no interval of \code{alpha_prime}, and a warning says so.
 \strong{The strata.} Shuffling within each journal and year keeps a journal or
 a year with more women from posing as homophily (a Wahlund effect, which
 Holman and Morandin avoided by computing \code{alpha} journal by journal and
-period by period). The price: a paper alone in its stratum keeps its mix
-of men and women in every shuffle, so its share of \code{alpha} for all
-authors is the same in the data and in the null (only the order of its
-byline can change, so for first and last authors it can still move), and
-strata of two or three papers can exchange little. A corpus of many
+period by period). The price: with \code{shuffle = "places"} a paper alone in
+its stratum keeps its mix of men and women in every shuffle, so its share
+of \code{alpha} for all authors is the same in the data and in the null (only
+the order of its byline can change, so for first and last authors it can
+still move), and strata of two or three papers can exchange little. With
+\code{shuffle = "authors"} the mix of such a paper changes only through an
+author who belongs to another stratum. A corpus of many
 venues with a few papers each (conference series, a topic search) has
-many such papers, whose part of \code{alpha} is the same in the data and in
-the null, which dilutes the difference; a classed message counts them.
+many such papers, whose part of \code{alpha} is the same, or nearly, in the
+data and in the null, which dilutes the difference; a classed message counts them.
 \code{within = "year"} keeps them in play at the risk of
 the journal effect; \code{min_stratum} leaves out the papers of the smaller
 strata, which changes the papers measured. A paper without a journal or

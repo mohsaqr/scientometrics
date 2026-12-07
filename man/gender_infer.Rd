@@ -160,9 +160,12 @@ if (requireNamespace("gender", quietly = TRUE) &&
     requireNamespace("genderdata", quietly = TRUE)) {
   gender_infer(papers, output = "authors")
 }
-\dontrun{
-# Names the list leaves open go to a model, which sees the whole name.
+\donttest{
+# Names the list leaves open go to a model, which sees the whole name: run it
+# yourself, with a key (key_set()).
+if (interactive()) {
 gender_infer(papers, method = c("names", "ai"), model = "gpt-5-mini")
+}
 }
 }
 \references{

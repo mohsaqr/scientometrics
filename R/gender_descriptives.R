@@ -129,7 +129,10 @@ gender_descriptives <- function(data, lead = c("first", "last"), bootstrap = 100
   if (!(is.numeric(conf_level) && length(conf_level) == 1L && is.finite(conf_level) && conf_level > 0 && conf_level < 1)) {
     .bad_input("`conf_level` must be a number between 0 and 1")
   }
-  if (!is.null(seed) && !(is.numeric(seed) && length(seed) == 1L && is.finite(seed))) .bad_input("`seed` must be a number or NULL")
+  if (!(is.null(seed) || (is.numeric(seed) && length(seed) == 1L && is.finite(seed) &&
+                          abs(seed) <= .Machine$integer.max))) {
+    .bad_input("`seed` must be one number that set.seed() takes (within R's integer range), or NULL")
+  }
   data <- .bb_span(.bb_check(data), span)
   map <- .gd_map(data, sep)
   long <- .ay_long(data, sep, "gender_descriptives", years = FALSE)

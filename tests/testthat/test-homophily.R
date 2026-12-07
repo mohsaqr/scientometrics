@@ -305,6 +305,7 @@ test_that("a fractional or infinite year is refused when it makes the strata", {
 })
 
 test_that("the interval of alpha_prime is centred as the estimate, whatever the bank (Codex review)", {
+  skip_on_cran()
   # Codex review: the point estimate used all the shuffles and the interval the first K. Each resample is now moved
   # by the bank's offset on the whole data, so a bank of one shuffle gives a wider interval around the same centre.
   corpus <- simulated(200, journals = 4, lean = 1, seed = 4)

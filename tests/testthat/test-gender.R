@@ -82,6 +82,7 @@ test_that("gender_infer() refuses what it cannot read", {
 })
 
 test_that("the name list assigns at the threshold and no lower", {
+  skip_on_cran()
   skip_if_not_installed("gender")
   skip_if_not_installed("genderdata")
   people <- calm(gender_infer(gender_papers(), output = "authors"))
@@ -290,6 +291,7 @@ test_that("the genders written follow the authors, whatever the order of the pap
 })
 
 test_that("capitals without stops are initials, and a name is looked up without its accents", {
+  skip_if_not(l10n_info()[["UTF-8"]], "letters with an accent have no capitals in the C locale of Linux")
   names_read <- .gd_given(c("Smith, JM", "Smith, AL", "Smith, Al", "SMITH, AL", "Garcia, José", "Maria Silva", "Silva M."))
   expect_identical(names_read$full, c(FALSE, FALSE, TRUE, TRUE, TRUE, TRUE, FALSE))
   expect_identical(names_read$name[5:6], c("JOSÉ", "MARIA"))

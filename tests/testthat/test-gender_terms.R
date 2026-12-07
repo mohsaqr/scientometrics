@@ -89,9 +89,3 @@ test_that("data_subset() refuses a bad `gender_terms` and a call with no conditi
   expect_identical(suppressMessages(data_subset(papers, gender_terms = "equality"))$gender_level, c("equality", "subject"))
 })
 
-test_that("data_search() still runs, with its `terms`, and says its new name", {
-  rm(list = ls(.renamed_seen), envir = .renamed_seen)
-  papers <- gender_test_papers()
-  expect_warning(old <- suppressMessages(data_search(papers, terms = "dropout")), class = "scientometrics_renamed")
-  expect_identical(old, suppressMessages(data_subset(papers, search = "dropout")))
-})

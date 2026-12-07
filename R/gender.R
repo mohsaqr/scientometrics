@@ -40,7 +40,7 @@
   .bb_needs_package("gender", "method = \"names\"")
   if (!requireNamespace("genderdata", quietly = TRUE)) {
     stop(errorCondition(paste("method = \"names\" needs the genderdata package, which is not on CRAN:",
-                              "remotes::install_github(\"lmullen/genderdata\")"),
+                              "install.packages(\"genderdata\", repos = \"https://mohsaqr.r-universe.dev\")"),
                         class = "scientometrics_missing_package", call = NULL))
   }
   if (length(names) == 0L) return(data.frame(name = character(), gender = character(), probability = numeric()))
@@ -421,9 +421,12 @@
 #'     requireNamespace("genderdata", quietly = TRUE)) {
 #'   gender_infer(papers, output = "authors")
 #' }
-#' \dontrun{
-#' # Names the list leaves open go to a model, which sees the whole name.
+#' \donttest{
+#' # Names the list leaves open go to a model, which sees the whole name: run it
+#' # yourself, with a key (key_set()).
+#' if (interactive()) {
 #' gender_infer(papers, method = c("names", "ai"), model = "gpt-5-mini")
+#' }
 #' }
 #' @export
 gender_infer <- function(data, method = "names", threshold = 0.95, known = NULL, model = NULL, provider = NULL,
@@ -641,6 +644,7 @@ gender_authorship <- function(data, sep = ";", span = NULL) {
 
 .bb_plot_gender <- function(table, about) {
   shown <- table[!is.na(table$percent_women), , drop = FALSE]
+  if (nrow(shown) == 0L) .no_figure("no author is assigned a gender: there is no share of women to draw")
   shown$name <- shown$position
   shown$value <- shown$percent_women
   .bb_bars(shown, sprintf("%.1f%% (%.0f%% assigned)", shown$percent_women, shown$percent_assigned), NULL,

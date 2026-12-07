@@ -47,7 +47,7 @@
     .bad_input("`include` must be words or phrases, or a data frame with a column `term` (and, if wanted, `group` and `category`)")
   }
   term <- .ds_terms(as.character(include$term), "include")
-  if (length(term) != nrow(include)) .bad_input("`include` names a term twice")
+  if (length(term) != nrow(include) || anyDuplicated(tolower(term)) > 0L) .bad_input("`include` names a term twice")
   group <- if ("group" %in% names(include)) as.character(include$group) else rep("subject", length(term))
   if (!all(group %in% .gt_groups)) {
     .bad_input(sprintf("`group` in `include` must be among %s", paste(dQuote(.gt_groups, FALSE), collapse = ", ")))
