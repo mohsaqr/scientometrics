@@ -94,7 +94,7 @@ to a sheet for a person to answer; \code{\link[=data_replace]{data_replace()}} a
 A reference is read as Scopus, Web of Science and bibliometrix write it:
 the authors first, then title, source and numbers, with the year; a title
 that holds the separator is put back together. The rules follow the
-literature on citation matching (Olensky et al., 2016; Thor et al., 2016):
+literature on citation matching:
 a merge needs evidence that identifies a work, and two pages that are both
 written and differ keep two references apart under every rule but the DOI.
 The kinds of \code{include} are:
@@ -137,17 +137,6 @@ data_long(cleaned, field = "references")
 sheet <- tempfile(fileext = ".csv")
 cleaned <- reference_clean(papers, decisions = sheet)
 utils::read.csv(sheet)
-}
-\references{
-Olensky, M., Schmidt, M., & van Eck, N. J. (2016). Evaluation of the
-citation matching algorithms of CWTS and iFQ in comparison to the Web of
-Science. \emph{Journal of the Association for Information Science and
-Technology, 67}(10), 2550-2564. \doi{10.1002/asi.23590}
-
-Thor, A., Marx, W., Leydesdorff, L., & Bornmann, L. (2016). Introducing
-CitedReferencesExplorer (CRExplorer): a program for reference publication
-year spectroscopy with cited references standardization. \emph{Journal of
-Informetrics, 10}(2), 503-515. \doi{10.1016/j.joi.2016.02.005}
 }
 \seealso{
 \code{\link[=reference_list]{reference_list()}} for the references with their counts;

@@ -12,11 +12,29 @@ wrote. For a \code{.csv} file, the \verb{_ai.csv} file beside it supplies the AI
 answers, when it is there.}
 }
 \value{
-A \code{saqr_review} object. Print it for the report. \code{summary()} gives
-the counts as a data frame (\code{\link[=summary.saqr_review]{summary.saqr_review()}}); \code{as.data.frame()}
-gives the decisions, one row per pair, or, with \code{table = "replace"}, the
-table of replacements that \code{\link[=keyword_clean]{keyword_clean()}} applies
-(\code{\link[=as.data.frame.saqr_review]{as.data.frame.saqr_review()}}).
+The decisions on the pairs. \code{print()} writes the report.
+
+\code{as.data.frame(x)}, one row per pair:
+\itemize{
+\item \code{pair}, \code{keyword}, \code{variant}, \code{name}: number, the two keywords and the
+name for both;
+\item \code{decision}, \code{decision_2}, \code{final}: decision of the language model, of the
+person (\code{NA} without one), and the final decision;
+\item \code{ai_verdict}: answer of the language model; \code{NA} when unavailable;
+\item \code{blind}: whether the answer was hidden from the person.
+}
+
+\code{as.data.frame(x, table = "replace")}, one row per keyword to replace:
+\code{OLD} and \code{NEW}, as applied by \code{\link[=keyword_clean]{keyword_clean()}}.
+
+\code{summary(x)}, one row for the \code{"blind"} pairs and one for \code{"all"} pairs:
+\itemize{
+\item \code{total}, \code{accept}, \code{reject}, \code{check}: numbers of pairs;
+\item \code{ai_agreed}, \code{ai_disagreed}: numbers of pairs decided by the person and
+judged \code{same} or \code{different} by the language model;
+\item \code{agreement}, \code{ci_low}, \code{ci_high}: proportion of agreement and 95\% Wilson
+interval; \code{NA} without such pairs.
+}
 
 Raises \code{scientometrics_bad_input} when \code{file} is not one path to a file
 that exists, for an \code{.xlsx} file without a \code{review} sheet, for a sheet
@@ -38,7 +56,7 @@ The AI agreed with the person on a pair when it said \code{same} and the person
 accepted it, or \code{different} and the person rejected it; pairs the AI was
 \code{unsure} about, and pairs the person did not decide, are left out. The
 agreement is the share of pairs on which it agreed, \eqn{k / n}, with the
-95\% score interval of Wilson (1927),
+95\% Wilson score interval,
 \deqn{\frac{\hat p + \frac{z^2}{2n} \pm z \sqrt{\frac{\hat p (1 - \hat p)}{n} +
   \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}},}{(p + z^2 / (2n) +- z sqrt(p (1 - p) / n +
   z^2 / (4 n^2))) / (1 + z^2 / n),}
@@ -64,11 +82,6 @@ report
 summary(report)
 as.data.frame(report, table = "replace")
 keyword_clean(papers, replace = report)
-}
-\references{
-Wilson, E. B. (1927). Probable inference, the law of succession, and
-statistical inference. \emph{Journal of the American Statistical Association,
-22}(158), 209-212. \doi{10.1080/01621459.1927.10502953}
 }
 \seealso{
 \code{\link[=review_write]{review_write()}} for the sheet; \code{\link[=keyword_clean]{keyword_clean()}} to apply it.

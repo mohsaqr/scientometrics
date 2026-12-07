@@ -2,7 +2,7 @@
 % Please edit documentation in R/reference_read.R
 \name{reference_read}
 \alias{reference_read}
-\title{Read the cited references of exports into one table, file by file}
+\title{Read the cited references of export files}
 \usage{
 reference_read(
   path,
@@ -19,105 +19,102 @@ reference_read(
 )
 }
 \arguments{
-\item{path}{A character vector: a file, several files, or a folder, as
-for \code{\link[=data_read]{data_read()}}.}
+\item{path}{A file, several files or a folder, as for \code{\link[=data_read]{data_read()}}.}
 
-\item{format}{The format, one string, as for \code{\link[=data_read]{data_read()}}. Default
-\code{"auto"}.}
+\item{format}{Format of the files, as for \code{\link[=data_read]{data_read()}}. Default \code{"auto"}.}
 
-\item{identity}{How a cited work is known: \code{"work"} (default; first author,
-year and first page) or \code{"text"} (the whole reference). See
+\item{identity}{Identification of cited works: \code{"work"} (default), by first
+author, year and first page, or \code{"text"}, by the whole reference; see
 \code{\link[=reference_extract]{reference_extract()}}.}
 
-\item{cores}{How many files are read at the same time, a whole number of
-1 or more. Default 1. The table is the same whatever the number.}
+\item{cores}{Number of files read in parallel; a positive integer. Default 1.
+The result does not depend on \code{cores}.}
 
-\item{sep}{The separator between the references of a paper: one non-empty
-string. Default \code{";"}.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{span}{The citing years to keep: the first and the last, such as
-\code{c(1990, 2025)}, both included; \code{NA} leaves an end open. Default \code{NULL}:
-every paper with a year.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)}, both
+included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers with a year.}
 
-\item{id}{The identifier of each paper in a column \code{id} beside \code{paper}:
-\code{"id"} for the one \code{\link[=data_read]{data_read()}} gives the papers of \code{path} (\code{P00001}
-onwards), or a column of the exports by its name in the result of
-\code{\link[=data_read]{data_read()}}, such as \code{"source_id"}, whose values must be present and
-differ from paper to paper. Default \code{NULL}: no \code{id} column.}
+\item{id}{Identifier of the citing papers: \code{"id"} for the identifiers assigned
+by \code{\link[=data_read]{data_read()}} (\code{P00001} onwards), or a column of the result of
+\code{\link[=data_read]{data_read()}} with unique, non-empty values, such as \code{"source_id"}. Default
+\code{NULL}, no identifiers.}
 
-\item{spellings}{\code{"all"} (default): each reference as written. \code{"one"}:
-one spelling for each cited work, which takes far less memory. See
-\emph{Details}.}
+\item{spellings}{Text in the column \code{reference}: \code{"all"} (default), each
+reference as written, or \code{"one"}, one spelling per work, which requires less
+memory.}
 
-\item{cache}{A folder, one string, in which what is read of each file is
-kept and from which it is taken at the next call, so that a reading
-that stops loses one file. A file \code{\link[=data_read]{data_read()}} kept in the same folder
-is read from there. Default \code{NULL}: a folder of the session, removed
-when the table is made.}
+\item{cache}{Folder for the intermediate results of each file, reused by later
+calls. Default \code{NULL}, a temporary folder deleted at the end.}
 
-\item{check_memory}{Whether the reading is refused when the files would
-not fit in the free memory. Default \code{TRUE}.}
+\item{check_memory}{Whether to stop when the files exceed the free memory.
+Default \code{TRUE}.}
 
 \item{...}{Further arguments of \code{bibnets::read_biblio()}, for
 \code{format = "generic"}.}
 }
 \value{
-A \code{scientometrics_result} as \code{\link[=reference_extract]{reference_extract()}} returns it, with
-one table, \code{get_results(x, "references")}, one row per citing paper and
-cited work: \code{paper}, \code{id} (when \code{id} is given), \code{reference},
-\code{citing_year}, \code{cited_year} and \code{work}. Messages say the size, each file
-as it is read, and what the table holds. Raises
-\code{scientometrics_bad_input} for what \code{\link[=data_read]{data_read()}} and
-\code{\link[=reference_extract]{reference_extract()}} refuse, for a bad \code{spellings}, \code{cache} or
-\code{check_memory}, when no file holds references or years, and for an \code{id}
-that is absent, blank or repeated; \code{scientometrics_too_large} (also a
-\code{scientometrics_bad_input}) when the files do not fit in the free
-memory; \code{scientometrics_not_written} when a file of \code{cache} cannot be
-written.
+A \code{scientometrics_result} with one table.
+
+\code{get_results(x, "references")}, one row per citing paper and cited work:
+\itemize{
+\item \code{paper}: row of the citing paper in \code{data_read(path)};
+\item \code{id}: identifier of the citing paper, with \code{id};
+\item \code{reference}: text of the reference;
+\item \code{citing_year}: publication year of the citing paper;
+\item \code{cited_year}: publication year of the cited work, \code{NA} when unreadable;
+\item \code{work}: identity of the cited work, \code{NA} for a reference that identifies
+no work.
+}
 }
 \description{
-\code{reference_read()} reads the cited references of a file, several files or
-a folder of exports into the table every \code{reference_} verb takes: one row
-per citing paper and cited work, with the year of each and the key that
-tells cited works apart. It is \code{\link[=reference_extract]{reference_extract()}} for a corpus too
-large to hold with its references: the files are read one at a time, and
-the text of the references of the whole corpus is never in memory at once.
+\code{reference_read()} reads the cited references of bibliographic exports, one
+file at a time, into the table of \code{\link[=reference_extract]{reference_extract()}}: one row per citing
+paper and cited work, with the publication years and the identity of the
+work. The function is intended for a corpus whose references exceed the
+available memory.
 }
-\details{
-The table is the one \code{reference_extract(data_read(path))} gives with the
-same \code{span}: the same rows in the same order, the same keys. \code{paper} is the row of the paper in
-\code{data_read(path)}, so the table goes with the papers read by
-\code{data_read(path, drop = "references")}, which fit where the papers with
-their references do not.
+\section{Identification of cited works}{
 
-Each file is read for its references and years alone, its references
-split and read (see \code{\link[=reference_extract]{reference_extract()}} for how), and what was read is
-kept in \code{cache}. The key of a cited work depends on the other references
-of the corpus (one first author, year and page in two volumes, or with
-two DOIs, are two works), so the keys are made once every file is read,
-and each file then gives its rows.
+Works are identified by the rules of \code{\link[=reference_extract]{reference_extract()}}, compared across
+all files. The table equals that of \code{reference_extract(data_read(path))} with
+the same \code{span}. The column \code{paper} is the row of the paper in
+\code{data_read(path)}, and therefore also in
+\code{data_read(path, drop = "references")}, the papers without their references.
 
-With \code{spellings = "all"} each row holds its reference as the paper wrote
-it, as \code{\link[=reference_extract]{reference_extract()}} does; the text of every distinct spelling is
-then in memory. With \code{spellings = "one"} every row of a cited work holds
-the first spelling met of that work: the keys, the years and every count
-are the same, the memory is that of one text per work, and a table that
-names a work (the most cited works, the trajectories) names it by that
-spelling, where it would otherwise name it by its most frequent one.
-
-The free memory is watched as in \code{\link[=data_read]{data_read()}}: the size is said first,
-and the reading stops with an error, the session kept, when the files to
-come would not fit. Measured on Scopus CSV exports of made-up text (4
-files of 112 MB, 45 references a paper drawn from a pool of cited works,
-2,160,000 references to 60,000 works): the table took 0.1 GB, and the
-session 1.4 GB at its peak, against 2.7 GB for
-\code{reference_extract(data_read(path))}; the reading of one file took 0.8
-GB, about six times its size, which is what the peak is made of.
+With \code{spellings = "one"}, all rows of a work have the text of the first
+spelling read. The identities, years and numbers of citations are unchanged.
+Tables that show the text of a work then show the first spelling in place of
+the most frequent one.
 }
-\section{Status}{
 
-\strong{Experimental.} Under review: its arguments, columns and results may
-change without notice. Do not rely on it in published work yet.
+\section{Memory}{
+
+The required memory is compared with the free memory before and during
+reading, as in \code{\link[=data_read]{data_read()}}, and reading stops with an error when the
+remaining files do not fit.
+
+Memory was measured on four synthetic Scopus CSV files of 112 MB each, with
+2,160,000 references to 60,000 works. The table required 0.1 GB. The maximum
+was 1.4 GB, compared with 2.7 GB for \code{reference_extract(data_read(path))}.
+Reading one file required 0.8 GB, about six times the size of the file.
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; files refused by
+\code{\link[=data_read]{data_read()}}; no references or no years in the files; an infinite or
+fractional year; no paper with a year and references; a missing column
+\code{id}, or missing, blank or repeated values in it.
+\item Error \code{scientometrics_too_large}, also of class \code{scientometrics_bad_input}:
+files larger than the free memory allows.
+\item Error \code{scientometrics_not_written}: a file of \code{cache} that cannot be written.
+\item Message: size of the files, progress, and numbers of references, papers and
+works.
+}
 }
 
 \examples{

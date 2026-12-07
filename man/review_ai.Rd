@@ -53,7 +53,7 @@ refused unless \code{key} is given too. Default \code{NULL}: the service is read
 from \code{model} and \code{url}.}
 }
 \value{
-\code{x}, a \code{saqr_proposals} object, with the AI's answers filled in
+\code{x}, with the AI's answers filled in
 for the pairs asked: \code{ai_verdict} (\code{same}, \code{different}, \code{unsure} or
 \code{failed}), \code{ai_name} (the name for both, for \code{same} only),
 \code{ai_confidence}, \code{ai_reason} and \code{ai_model}, and \code{decision} as above.

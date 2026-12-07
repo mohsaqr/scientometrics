@@ -2,7 +2,7 @@
 % Please edit documentation in R/describe.R
 \name{author_dominance}
 \alias{author_dominance}
-\title{Measure how often authors lead the multi-authored papers they write}
+\title{Estimate the dominance factor of authors}
 \usage{
 author_dominance(
   data,
@@ -16,77 +16,98 @@ author_dominance(
 )
 }
 \arguments{
-\item{data}{A bibliography, one row per paper, with an \code{authors} (\code{AU})
-column in byline order.}
+\item{data}{A bibliography, one row per paper, with \code{authors} (\code{AU}) in the
+order of the byline.}
 
-\item{n}{How many authors, those with most papers: a whole number of 1 or
-more, or \code{Inf} or \code{"all"} for every one. Default 20.}
+\item{n}{Number of authors returned, those with most papers; a positive
+integer, \code{Inf} or \code{"all"}. Default 20.}
 
-\item{sep}{The separator between the values of one cell. Default \code{";"}.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)},
+both included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers.}
 
-\item{every}{Describe each period of this many years on its own: \code{10} for
-decades (\code{1980-1989}, \code{1990-1999} ...), \code{5}, or \code{1} for single years.
-Periods start at multiples of \code{every}, so they do not depend on the
-years the data holds. The result is the same table for each period,
-stacked under a first column \code{period}; papers without a year are left
-out. Default \code{NULL}: all years together.}
+\item{every}{Length in years of periods analysed separately, such as \code{10} for
+decades; a positive integer. Periods start at multiples of \code{every}
+(\code{1980-1989}, \code{1990-1999}); the first and the last are labelled with the
+first and the last year of the data. The tables have a first column
+\code{period}. Papers without a year are excluded. Default \code{NULL}, all years
+together.}
 
-\item{remove}{Values left out of the entries described: the
-search terms of the study or words too general to say anything. A
-character vector, or a data frame or file whose first column holds them.
-Only a whole value is left out, never part of one; capitals and spacing
-are overlooked. The data is not changed, and a message counts what was
-left out. Default \code{NULL}: nothing.}
+\item{remove}{Values excluded from the counts, such as the search terms of
+the study: a character vector, or a data frame, .xlsx or .csv file with the
+values in the first column. Whole values are matched, ignoring case and
+repeated spaces. Default \code{NULL}.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE},
+or the type of figure, such as \code{"bar"}.}
 }
 \value{
-A \code{scientometrics_result}. Its table
-\code{get_results(x, "dominance_factor")} (also \code{as.data.frame(x)}) has one
-row per author, highest dominance factor first: \code{author},
-\code{dominance_factor} (\code{first_authored / multi_authored}, from 0 to 1),
-\code{papers} (all the author's papers), \code{single_authored}, \code{multi_authored}
-(\code{papers - single_authored}), \code{first_authored} (multi-authored papers as
-first author), \code{rank_papers} (by \code{papers}, among the authors shown) and
-\code{rank_dominance} (by \code{dominance_factor}; ties share the lowest rank).
-With \code{every}, a first column \code{period}. Unlike bibliometrix, a paper
-without authors does not turn the single-authored counts into \code{NA}.
+A \code{scientometrics_result} with one table.
 
-Raises \code{scientometrics_bad_input} when \code{data} is not a data frame with
-rows, has no \code{authors} (\code{AU}) column, or \code{n}, \code{sep}, \code{span} or \code{every} is
-not valid.
+\code{get_results(x, "dominance_factor")}, one row per author, highest factor
+first:
+\itemize{
+\item \code{period}: the period, with \code{every};
+\item \code{author}: the author;
+\item \code{dominance_factor}: \code{first_authored / multi_authored};
+\item \code{papers}, \code{single_authored}, \code{multi_authored}: number of papers, of
+single-authored and of multi-authored papers;
+\item \code{first_authored}: number of multi-authored papers as first author;
+\item \code{rank_papers}, \code{rank_dominance}: ranks by \code{papers} and by
+\code{dominance_factor} among the authors returned; ties share the lowest rank.
+}
 }
 \description{
-\code{author_dominance()} gives, for the most productive authors who lead at
-least one multi-authored paper, the share of their multi-authored papers
-on which they are the first author. It answers "who leads the teams they
-work in, and who mostly joins them?". The table is that of
-\code{bibliometrix::dominance()}.
-
-The dominance factor of Kumar and Kumar (2008) is the number of
-multi-authored papers the author writes as first author over the number
-of multi-authored papers the author writes. Authors are counted as
-\code{\link[=keyword_descriptives]{keyword_descriptives()}} counts them. Only authors who are first author of at least
-one multi-authored paper are kept; the \code{n} of them with most papers are
-shown (equal counts in alphabetical order), ordered by dominance factor.
+The dominance factor of an author is the proportion of multi-authored papers
+on which the author is the first author.
+\code{author_dominance()} computes the factor for the authors with most papers,
+among those who are first author of at least one multi-authored paper.
 }
-\section{On an analysis}{
+\section{Estimator}{
 
-Given the result of \code{\link[=data_descriptives]{data_descriptives()}} in place of the papers, the function
-returns the table the analysis already holds and computes nothing. An
-argument that would change the count (\code{span}, \code{remove}, \code{sep} and the
-like) is then refused: it is set in \code{\link[=data_descriptives]{data_descriptives()}}.
+\deqn{DF = N_f / N_m,}{DF = N_f / N_m,}
+where \eqn{N_m}{N_m} is the number of multi-authored papers of the author and
+\eqn{N_f}{N_f} the number of these papers with the author in first position.
+Authors are counted as in \code{\link[=keyword_descriptives]{keyword_descriptives()}}. The table follows
+\code{bibliometrix::dominance()}.
+}
+
+\section{Interpretation}{
+
+The factor is above 0 and at most 1. A value of 1 is an author in first
+position on every multi-authored paper. Authors who are never first author of
+a multi-authored paper are absent from the table.
+}
+
+\section{Assumptions}{
+
+\itemize{
+\item Authors are listed in order of contribution. \code{\link[=authorship_order]{authorship_order()}} estimates
+the proportion of bylines in alphabetical order.
+\item The factor of an author with few multi-authored papers is imprecise.
+}
+}
+
+\section{Stored results}{
+
+With a result of \code{\link[=data_descriptives]{data_descriptives()}} as \code{data}, the function returns the
+stored table without computation; \code{n} shortens the table. Arguments that change the
+analysis, such as \code{span} or \code{remove}, raise an error.
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; no \code{authors} column; no
+paper in \code{span}.
+\item Message: number of entries excluded by \code{remove}, and the values not found.
+}
 }
 
 \examples{
@@ -97,12 +118,7 @@ papers <- data.frame(
 author_dominance(papers)
 author_dominance(papers, n = 1)
 }
-\references{
-Kumar, S., & Kumar, S. (2008). Collaboration in research productivity in
-oil seed research institutes of India. In \emph{Proceedings of the Fourth
-International Conference on Webometrics, Informetrics and Scientometrics}.
-}
 \seealso{
-\code{\link[=keyword_descriptives]{keyword_descriptives()}} for the authors' papers; \code{\link[=authorship_collaboration]{authorship_collaboration()}} for
-team sizes; \code{\link[=keyword_concentration]{keyword_concentration()}}.
+\code{\link[=author_positions]{author_positions()}} for all positions on the byline;
+\code{\link[=authorship_collaboration]{authorship_collaboration()}} for the number of authors per paper.
 }

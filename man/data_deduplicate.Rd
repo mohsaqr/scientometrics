@@ -165,7 +165,7 @@ records together are the records given, each once.
 
 \code{tolerance} looks for similar titles, as bibliometrix's
 \code{duplicatedMatching()} does: the similarity of
-two titles is 1 minus their edit distance (Levenshtein, 1966) over the
+two titles is 1 minus their edit distance over the
 length of the longer one. It is off by default because a similar title is
 not the same paper (a paper and its erratum, two parts of a series). The
 pairs found are put in \code{review} and removed only when given back in
@@ -186,10 +186,6 @@ data_deduplicate(both, prefer = "wos")
 # Similar titles are put in review, not removed.
 by_doi <- data_deduplicate(both, rules = "doi", tolerance = 0.8)
 get_results(by_doi, "review")
-}
-\references{
-Levenshtein, V. I. (1966). Binary codes capable of correcting deletions,
-insertions, and reversals. \emph{Soviet Physics Doklady}, 10(8), 707-710.
 }
 \seealso{
 \code{\link[=data_duplicates]{data_duplicates()}} for the pairs, \code{\link[=data_merge]{data_merge()}} for the step

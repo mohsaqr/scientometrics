@@ -2,7 +2,7 @@
 % Please edit documentation in R/indicators.R, R/zzz_convention.R
 \name{field_lifecycle}
 \alias{field_lifecycle}
-\title{Fit a logistic life cycle to the papers per year}
+\title{Fit a logistic life cycle to the annual number of papers}
 \usage{
 field_lifecycle(
   data,
@@ -17,120 +17,138 @@ field_lifecycle(
 )
 }
 \arguments{
-\item{data}{A bibliography, one row per paper: a data frame with the tidy
-columns of \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
-a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
-one paper share a cell, separated by \code{sep}.}
+\item{data}{A bibliography (\code{\link[=data_tidy]{data_tidy()}}, \code{\link[=data_read]{data_read()}}) or a bibliometrix data
+frame, one row per paper, with a year.}
 
-\item{year}{The publication-year column. Default \code{"PY"} (\code{year} in a
-bibliography). Papers without a year are left out, with a message.}
+\item{year}{Column of publication years. Default \code{"PY"}, which also finds the
+column \code{year}. Papers without a year are excluded, with a message.}
 
-\item{drop_last}{Whether the last year is left out of the fit, as an
-incomplete year: \code{TRUE} or \code{FALSE} (default).}
+\item{drop_last}{Whether to exclude the last year from the fit: \code{TRUE} or \code{FALSE}
+(default).}
 
-\item{forecast}{How many years after the last the fitted curve is
-extended to: one finite whole number, 0 or more. Default 0: none. A
-forecast from a logistic fit is as uncertain as \code{K}.}
+\item{forecast}{Number of years after the last year for which the fitted curve is
+computed; a non-negative integer. Default 0.}
 
-\item{conf_level}{Level of the intervals: one number between 0 and 1.
-Default 0.95.}
+\item{conf_level}{Confidence level of the intervals, between 0 and 1. Default
+0.95.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)}, both
+included; \code{NA} leaves an end open. Papers outside the span and papers without
+a year are excluded before the analysis. Default \code{NULL}, all papers.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an incomplete
+year. Default \code{NULL}. An excluded year is absent from the fit; a year without
+papers enters with 0.}
 
-\item{n}{How many rows of each table are shown when the result is printed or
-shown in a document: a whole number of 1 or more, or \code{Inf} or \code{"all"} for
-every row. Default 20. The analysis returns no ranking of entries, so \code{n}
-changes nothing in what is computed or returned: a table of at most 50 rows
-(or \code{n}, when that is more) is shown whole, a longer one to its first 20
-rows (or \code{n}).}
+\item{n}{Number of rows printed of each table; a positive integer, \code{Inf} or
+\code{"all"}. Default 20; tables of up to 50 rows are printed in full. The
+estimates and the returned tables do not depend on \code{n}.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE}, or the
+type of figure, such as \code{"bar"}.}
 }
 \value{
-A \code{scientometrics_result} with three tables, each read with
-\code{\link[=get_results]{get_results()}}:
+A \code{scientometrics_result} with three tables. \code{plot()} draws the annual
+number of papers as points and the fitted curve as a line, dashed for a
+forecast.
+
+\code{get_results(x, "life_cycle")}, one row per parameter:
 \itemize{
-\item \code{get_results(x, "life_cycle")} (the main table): one row per
-parameter, \code{parameter}, \code{estimate}, \code{std_error}, \code{conf_low},
-\code{conf_high}. The parameters: \code{K}, \code{peak_year}, \code{delta_t}, and, derived
-from them without an interval, \code{peak_papers}, \code{year_10_percent},
-\code{year_90_percent} and \code{year_99_percent}.
-\item \code{get_results(x, "fit")}: one row per measure, \code{measure} and \code{value}.
-\code{converged} (1 or 0), \code{iterations} (of \code{nls()}), \code{years},
-\code{peak_in_data} (1 when the fitted peak is within the years of the
-data, 0 when it is an extrapolation), \code{r_squared} (\code{NA} when every
-year has the same papers), \code{rmse}, \code{aic}, \code{bic} (as bibliometrix
-computes them, with three parameters).
-\item \code{get_results(x, "fitted")}: one row per year, forecast years last.
-\code{year}, \code{papers} and \code{cumulative} (\code{NA} for a forecast year),
-\code{fitted} (papers of the year on the curve) and \code{fitted_cumulative}
-(the cumulative curve).
+\item \code{parameter}: \code{K}, \code{peak_year} (\eqn{t_m}), \code{delta_t}, \code{peak_papers},
+\code{year_10_percent}, \code{year_90_percent} and \code{year_99_percent};
+\item \code{estimate}, \code{std_error}, \code{conf_low}, \code{conf_high}: estimate, standard error and
+confidence interval. The last three are \code{NA} for the derived quantities, and
+for all parameters without convergence.
 }
 
-\code{plot(x)} draws the papers per year as points and the fitted curve as a
-line (a forecast dashed).
+\code{get_results(x, "fit")}, one row per measure, with the columns \code{measure} and
+\code{value}:
+\itemize{
+\item \code{converged}: 1 or 0; \code{iterations}: number of iterations of \code{nls()};
+\item \code{years}: number of years fitted;
+\item \code{peak_in_data}: 1 with the peak within the observed years, otherwise 0;
+\item \code{r_squared}: proportion of the variance explained; \code{NA} when all years have the
+same number of papers;
+\item \code{rmse}, \code{aic}, \code{bic}: root mean squared error and information criteria, with
+three parameters, as in bibliometrix.
+}
 
-Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{year},
-\code{drop_last}, \code{forecast} or \code{conf_level}; a missing year column, or one
-that holds no year; or fewer than four years (from the first to the
-last, after \code{drop_last}). Warns with \code{scientometrics_no_converge} when
-the fit does not converge.
+\code{get_results(x, "fitted")}, one row per year:
+\itemize{
+\item \code{year};
+\item \code{papers}, \code{cumulative}: observed annual and cumulative number of papers; \code{NA}
+for forecast years;
+\item \code{fitted}, \code{fitted_cumulative}: values of the curves \eqn{N'(t)} and
+\eqn{N(t)}.
+}
 }
 \description{
-\code{field_lifecycle()} fits the logistic "life cycle" of a field to its papers
-per year: growth that speeds up, peaks and slows to a saturation. It
-answers how many papers the field will reach in all, in which year its
-production peaks, and how long its growth takes. The parameters come with
-confidence intervals, and whether the fit converged is part of the
-result. The model is that of \code{bibliometrix::lifeCycle()}.
+The life cycle of a research field is a logistic curve of cumulative output,
+with accelerating growth, a peak of annual output and saturation. \code{field_lifecycle()} estimates the total number of papers at
+saturation, the year of peak output and the duration of growth, with confidence
+intervals. The model is that of \code{bibliometrix::lifeCycle()}.
 }
-\details{
-The papers of year \code{t} are the yearly increase of a cumulative logistic
-curve (Meyer, Yung & Ausubel, 1999)
-\deqn{N(t) = \frac{K}{1 + \exp(-(\ln 81 / \Delta t)(t - t_m))},}{N(t) =
-K / (1 + exp(-(log(81) / delta_t) (t - peak_year))),}
-where \eqn{t_m} is \code{peak_year} and \eqn{\Delta t} is \code{delta_t},
-fitted by least squares to the papers of each year. \code{K} is the total
-number of papers the field reaches; \code{peak_year} the year of most papers,
-where half of \code{K} is reached; \code{delta_t} the years from 10\% to 90\% of
-\code{K}. From them: \code{peak_papers}, the papers in the peak year,
-\verb{K log(81) / (4 delta_t)}; \code{year_10_percent} and \code{year_90_percent},
-\code{peak_year - delta_t / 2} and \code{peak_year + delta_t / 2}; and
-\code{year_99_percent}, \verb{peak_year + delta_t log(99) / log(81)}.
+\section{Estimator}{
 
-The fit assumes that the field follows one logistic cycle, that every
-year's count scatters about the curve with the same variance (least
-squares), and that the years are independent. A field still growing fast
-has no peak in the data, and its \code{K} and \code{peak_year} are then
-extrapolations: wide intervals, \code{peak_in_data = 0} with a message, or a
-fit that does not converge say so. The last year of an export is often
-incomplete (\code{drop_last}).
-
-The fit: \code{stats::optim()} (Nelder-Mead, on the logarithms of \code{K} and
-\code{delta_t}) from bibliometrix's starting values, then \code{stats::nls()} from
-its result, whose convergence is reported (\code{converged}) and whose
-standard errors give Wald intervals with the t distribution on
-\code{years - 3} degrees of freedom (for \code{K} and \code{delta_t} on the log scale,
-so that they stay positive). A fit that does not converge warns with
-class \code{scientometrics_no_converge}, its estimates are those of \code{optim()},
-and its intervals are \code{NA}.
-
-Differences from bibliometrix, on purpose: every year from the first to
-the last is fitted, a year without papers as 0 (bibliometrix fits only
-the years given to it); the parameters are not bounded (bibliometrix
-keeps \code{K} between 1.01 and 10 times the papers so far, and returns a
-bound without a word when the fit runs into it); no forecast is made
-unless \code{forecast} asks.
+The cumulative number of papers in year \eqn{t} is
+\deqn{N(t) = \frac{K}{1 + \exp(-(\ln 81 / \Delta t)(t - t_m))},}{N(t) = K / (1 +
+exp(-(log(81) / delta_t) (t - t_m))),}
+where \eqn{K} is the number of papers at saturation, \eqn{t_m} the year of peak
+output, in which half of \eqn{K} is reached, and \eqn{\Delta t}{delta_t} the
+number of years between 10\% and 90\% of \eqn{K}. The derivative \eqn{N'(t)} is
+fitted to the annual number of papers by least squares, with 0 for years without
+papers. The following quantities are derived:
+\itemize{
+\item peak annual output, \eqn{K \ln 81 / (4 \Delta t)}{K log(81) / (4 delta_t)};
+\item years of 10\% and 90\% of \eqn{K}, \eqn{t_m \mp \Delta t / 2}{t_m - delta_t / 2
+  and t_m + delta_t / 2};
+\item year of 99\% of \eqn{K}, \eqn{t_m + \Delta t \ln 99 / \ln 81}{t_m + delta_t
+  log(99) / log(81)}.
 }
+
+The model is fitted with \code{\link[stats:nls]{stats::nls()}}, from starting values refined with
+\code{\link[stats:optim]{stats::optim()}}. The parameters are unbounded, whereas bibliometrix restricts
+\eqn{K} to between 1.01 and 10 times the number of papers observed.
+}
+
+\section{Inference}{
+
+Confidence intervals are Wald intervals, with the t distribution on the number of
+years minus 3 degrees of freedom. The intervals of \eqn{K} and \eqn{\Delta
+t}{delta_t} are computed on the log scale and are positive. The derived
+quantities have no interval.
+}
+
+\section{Interpretation}{
+
+With a peak outside the observed years (\code{peak_in_data = 0}), \eqn{K} and
+\eqn{t_m} are extrapolations. A wide interval or a fit without convergence
+indicates that the data do not determine the parameters. A forecast has at least
+the uncertainty of \eqn{K}.
+}
+
+\section{Assumptions}{
+
+\itemize{
+\item The field follows a single logistic cycle.
+\item The annual numbers are independent and have equal variance around the curve.
+\item All years are complete. An incomplete last year affects the estimates, mainly
+\eqn{K}; \code{drop_last}, \code{span} and \code{drop} exclude such years.
+\item At least four years are required, from the first to the last.
+}
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; \code{data} without rows or
+without a year; fewer than four years.
+\item Warning \code{scientometrics_no_converge}: no convergence of \code{nls()}; the estimates
+are those of \code{optim()}, without intervals.
+\item Message: papers without a year; a fitted peak outside the observed years.
+}
+}
+
 \examples{
 # A field that grows, peaks in 2013 and declines: 277 papers in 16 years.
 per_year <- c(1, 2, 4, 7, 12, 19, 27, 34, 38, 37, 32, 25, 17, 11, 7, 4)
@@ -139,12 +157,6 @@ cycle <- field_lifecycle(papers)
 cycle
 get_results(cycle, "fit")
 plot(cycle)
-}
-\references{
-Meyer, P. S., Yung, J. W., & Ausubel, J. H. (1999). A primer on logistic
-growth and substitution: The mathematics of the Loglet Lab software.
-\emph{Technological Forecasting and Social Change}, 61(3), 247-271.
-\doi{10.1016/S0040-1625(99)00021-9}
 }
 \seealso{
 \code{\link[=field_growth]{field_growth()}} for the growth of the papers per year; \code{\link[=keyword_trends]{keyword_trends()}}.

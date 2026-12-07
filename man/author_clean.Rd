@@ -122,7 +122,7 @@ Identifiers are used whenever the data has them and \code{include} is left at
 its default, since they join the spellings of one author without reading
 the names. Measured on real exports with ORCIDs as the referee, about 1
 Scopus author ID in 120 holds two people, which agrees with the precision
-of 98.1\% that Scopus reports (Baas et al., 2020). Give \code{include} without
+of 98.1\% that Scopus reports. Give \code{include} without
 \code{"ids"} to leave the identifiers unused.
 
 Of the forms that are one name, the one kept is a spelled-out name before
@@ -132,7 +132,7 @@ without special characters.
 
 The finders of \code{find} only look for pairs for the sheet; they merge
 nothing. \code{"spelling"} takes pairs whose three-letter chunks have a Jaccard
-similarity of at least 0.7, proposed by MinHash (Broder, 1997) so that all
+similarity of at least 0.7, proposed by MinHash so that all
 pairs are never compared. \code{"word_order"} takes the same words in another
 order, which finds a compound family name written two ways
 (\verb{Buckingham Shum, Simon} and \verb{Shum, Simon Buckingham}). \code{"fingerprint"}
@@ -169,16 +169,6 @@ pairs <- utils::read.csv(sheet)
 answered <- transform(pairs, merge = "yes")
 answered
 data_replace(cleaned, "authors", answered)
-}
-\references{
-Baas, J., Schotten, M., Plume, A., C\enc{ô}{o}t\enc{é}{e}, G., & Karimi, R. (2020). Scopus as a
-curated, high-quality bibliometric data source for academic research in
-quantitative science studies. \emph{Quantitative Science Studies, 1}(1),
-377-386. \doi{10.1162/qss_a_00019}
-
-Broder, A. Z. (1997). On the resemblance and containment of documents. In
-\emph{Proceedings. Compression and Complexity of SEQUENCES 1997} (pp. 21-29).
-IEEE. \doi{10.1109/SEQUEN.1997.666900}
 }
 \seealso{
 \code{\link[=data_replace]{data_replace()}} to apply the answers of the sheet;

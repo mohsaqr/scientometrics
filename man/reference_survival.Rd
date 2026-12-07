@@ -2,7 +2,7 @@
 % Please edit documentation in R/references.R, R/zzz_convention.R
 \name{reference_survival}
 \alias{reference_survival}
-\title{Estimate how long cited works go on being cited}
+\title{Estimate the survival of cited works}
 \usage{
 reference_survival(
   data,
@@ -19,134 +19,147 @@ reference_survival(
 )
 }
 \arguments{
-\item{data}{A bibliography with one row per paper (tidy columns
-\code{references} and \code{year}, or bibliometrix's \code{CR} and \code{PY}), or the table
-of \code{\link[=reference_extract]{reference_extract()}}, which is read once for every \code{reference_} verb.}
+\item{data}{A bibliography, one row per paper, with the cited references and
+the publication year (\code{references} and \code{year}, or \code{CR} and \code{PY}), or the
+table of \code{\link[=reference_extract]{reference_extract()}} or \code{\link[=reference_read]{reference_read()}}.}
 
-\item{buffer}{The last years of the data in which a last citation is not
-taken as an end: one whole number, 0 or more. Default 3.}
+\item{buffer}{Number of final years in which a last citation is not an exit; a
+non-negative integer. Default 3.}
 
-\item{min_citations}{The fewest citing papers a work needs to be followed:
-one whole number, 1 or more. Default 1: every cited work. Works below it
-still count in \code{works} and \code{percent_once}.}
+\item{min_citations}{Minimum number of citing papers of a work in the survival
+estimate; a positive integer. Default 1. Works below the minimum contribute
+to \code{works} and \code{percent_once} only.}
 
-\item{conf_level}{The confidence level of the limits, above 0 and below 1.
-Default 0.95.}
+\item{conf_level}{Confidence level of the intervals, between 0 and 1. Default
+0.95.}
 
-\item{identity}{How a cited work is known: \code{"work"} (default) or \code{"text"};
-see \code{\link[=reference_extract]{reference_extract()}}. A table of \code{\link[=reference_extract]{reference_extract()}} keeps the
-identity it was read with.}
+\item{identity}{Identification of cited works: \code{"work"} (default), by first
+author, year and first page, or \code{"text"}, by the whole reference; see
+\code{\link[=reference_extract]{reference_extract()}}. A table of references retains the identification
+used to create the table, and a different value is an error.}
 
-\item{sep}{The separator between the references of a paper. Default
-\code{";"}.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{span}{The citing years to keep, such as \code{c(1990, 2025)}; \code{NA} leaves
-an end open. Default \code{NULL}: every year.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)}, both
+included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers with a year.}
 
-\item{cited}{The references of the papers, for papers read without them:
-the table of \code{\link[=reference_read]{reference_read()}} (or \code{\link[=reference_extract]{reference_extract()}}) read with
-\code{id}, matched to \code{data} by \code{id}. The references of the papers of
-\code{data} are counted from it, as from the table given alone. Default
-\code{NULL}: the references are in \code{data}, or \code{data} is the table.}
+\item{cited}{Cited references stored apart from the papers: a table of
+\code{\link[=reference_read]{reference_read()}} or \code{\link[=reference_extract]{reference_extract()}} created with \code{id} and matched to
+the column \code{id} of \code{data}, which then contains no references. Default
+\code{NULL}.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 
-\item{n}{How many rows of each table are shown when the result is printed or
-shown in a document: a whole number of 1 or more, or \code{Inf} or \code{"all"} for
-every row. Default 20. The analysis returns no ranking of entries, so \code{n}
-changes nothing in what is computed or returned: a table of at most 50 rows
-(or \code{n}, when that is more) is shown whole, a longer one to its first 20
-rows (or \code{n}).}
+\item{n}{Number of rows printed of each table; a positive integer, \code{Inf} or
+\code{"all"}. Default 20; tables of up to 50 rows are printed in full. The
+estimates and the returned tables do not depend on \code{n}.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE}, or
+the type of figure, such as \code{"bar"}.}
 }
 \value{
-A \code{scientometrics_result} with two tables. \code{plot(x)} draws the
-share still cited of each cohort.
+A \code{scientometrics_result} with two tables. \code{plot()} draws the survival
+curve of each cohort.
 
-\code{get_results(x, "cohorts")}, one row per cohort (first citing year):
-\code{cohort}; \code{works}, the works first cited that year; \code{percent_once}, the
-percentage of them cited in one year only; \code{followed}, those with
-\code{min_citations} citing papers or more; \code{ended} and \code{still_cited}, the
-followed works that have left and that have not; \code{percent_ended}, \code{ended}
-as a percentage of \code{followed} (\code{NA} when the cohort has no curve: no exit
-can be seen yet, or no work of it is followed); \code{median_years},
-\code{median_lower} and \code{median_upper}, in years.
+\code{get_results(x, "cohorts")}, one row per cohort:
+\itemize{
+\item \code{cohort}: year of the first citation;
+\item \code{works}: number of works;
+\item \code{percent_once}: percentage of works cited in a single year;
+\item \code{followed}: number of works with at least \code{min_citations} citing papers;
+\item \code{ended}, \code{still_cited}: numbers of followed works with an exit and
+censored;
+\item \code{percent_ended}: percentage of followed works with an exit, \code{NA} for a
+cohort without a curve;
+\item \code{median_years}, \code{median_lower}, \code{median_upper}: median duration and
+confidence limits, \code{NA} when 0.5 is not reached.
+}
 
 \code{get_results(x, "survival")}, one row per cohort and year since the first
-citation, for the years in which an exit can be seen (no rows when there
-are none): \code{cohort}, \code{years}, \code{at_risk}, \code{exits}, \code{survival} (\code{S(t)}, a
-share from 0 to 1), \code{lower} and \code{upper} (its limits).
+citation:
+\itemize{
+\item \code{cohort}, \code{years}: cohort and number of years;
+\item \code{at_risk}, \code{exits}: numbers of works at risk and of exits;
+\item \code{survival}: \eqn{S(t)}, a proportion;
+\item \code{lower}, \code{upper}: confidence limits, \code{NA} once \eqn{S(t) = 0}.
+}
 
-Raises \code{scientometrics_bad_input} for a bad argument, when \code{data} has no
-column of references or of years, when a year is infinite or not a whole
-number, when no paper has a reference, or when no reference names a
-cited work. \code{plot(x)} raises it when no cohort has a curve.
+A curve covers the years in which exits are observable,
+\code{end - buffer - cohort + 1} at most, and ends when no work is at risk.
+Recent cohorts have no curve.
 }
 \description{
-\code{reference_survival()} groups the cited works by the year the corpus first
-cites them (their cohort) and follows each cohort: how many are cited in
-one year only, how many have stopped being cited, and the share still
-cited after each number of years. It answers how long a work stays in use
-in a field once the field has taken it up.
+Survival is the proportion of a cohort of works still cited a given number of
+years after the first citation in the corpus. \code{reference_survival()} groups
+the cited works by the year of the first citation and estimates the survival
+of each cohort with the product-limit estimator.
 }
-\details{
-A work enters in the first year a paper of the corpus cites it and leaves
-the year after the last: the event is its first silent year after its last
-citation, and its time in the corpus is \code{last - first + 1} years. The end
-is dated back to that year once it is confirmed: a work last cited in the
-final \code{buffer} years of the data has not left, since a pause cannot yet be
-told from an end. It is followed to the end of the data (\code{end - first}
-years) and counted as \code{still_cited}. The end of the data is the last year
-in which a paper of the data has a reference, also one whose references
-name no work; a year in which no paper has a reference is not observed.
-With \code{buffer = 0} a citation in the last year is an end, in the year after
-the data.
+\section{Estimator}{
 
-The share of a cohort still cited after \code{t} years is the product-limit
-estimate of Kaplan and Meier (1958),
-\deqn{S(t) = \prod_{u \le t} (1 - e_u / n_u),}
-where \code{n_u} works are still followed \code{u} years after their first citation
-(\code{at_risk}) and \code{e_u} of them leave then (\code{exits}). Its limits use
-Greenwood's (1926) variance on the log scale,
-\deqn{S(t) \exp(\pm z \sqrt{\textstyle\sum_{u \le t} e_u / (n_u (n_u - e_u))}),}
-the default of \code{survival::survfit()}, the upper limit capped at 1 (both
-\code{NA} once \eqn{S(t) = 0}, as in \code{survfit()}). A curve runs for the years
-in which an exit can be seen, \code{end - buffer - cohort + 1}, which for a
-recent cohort is none. \code{median_years} is the first year with
-\code{S(t) <= 0.5}, and \code{median_lower} and \code{median_upper} the first years at
-which the lower and the upper limit reach 0.5 (to within rounding); each is
-\code{NA} when that is not reached, never extrapolated. This first crossing is
-the rule of this package: \code{survival}'s \code{quantile.survfit()} takes the
-middle of a flat stretch of the curve at exactly 0.5 instead (a curve at
-0.5 from year 1 until the next exit in year 3 gives 1 here and 2 there).
+A work enters in the year of the first citation and exits in the year after
+the last citation, with a duration of \code{last - first + 1} years. A work cited
+in the last \code{buffer} years of the data is censored at the end of the data,
+after \code{end - first} years, and counts as still cited. Survival after \eqn{t}
+years is
+\deqn{S(t) = \prod_{u \le t} \left(1 - \frac{e_u}{n_u}\right),}{S(t) =
+product over u <= t of (1 - e_u / n_u),}
+where \eqn{n_u} is the number of works at risk at \eqn{u} years (\code{at_risk})
+and \eqn{e_u} the number of exits at \eqn{u} years (\code{exits}).
 
-Milojevic, Radicchi and Walsh (2018) follow the careers of authors and take
-an author as still active when the author published in the last years of
-the database; that is the precedent for \code{buffer}. Survival analysis of the
-last citation of a cited work is this package's transfer, which no
-published work makes, and the event, no citation in the corpus after a
-year, is a choice. The citations are those of the corpus alone: a work no
-longer cited here may be cited elsewhere, and a growing corpus cites more
-works each year, so survival rises with growth.
-
-The time of a work runs from its first citation in the corpus, not from its
-first citation ever: the curves are conditional on the first citation the
-corpus shows, and the observations given (the data and \code{span}) decide a
-work's cohort. Any cohort can hold a work that was cited before: one cited
-in 1998 and 2002 is in cohort 1998 with the whole data and in cohort 2002
-when \code{span} starts in 2000. The first cohort holds most of them, every work
-cited both before the data and in its first year. Milojevic and colleagues
-used earlier years to find the true first appearances: read the early
-cohorts with care, or start the data earlier than the years studied.
+The median duration (\code{median_years}) is the first year with
+\eqn{S(t) \le 0.5}{S(t) <= 0.5}. \code{quantile()} of the package survival instead
+uses the midpoint of an interval in which \eqn{S(t)} equals 0.5.
 }
-\section{Status}{
 
-\strong{Experimental.} Under review: its arguments, columns and results may
-change without notice. Do not rely on it in published work yet.
+\section{Inference}{
+
+The confidence limits use Greenwood's variance on the log scale,
+the default of \code{survival::survfit()}:
+\deqn{S(t) \exp\left(\pm z \sqrt{\sum_{u \le t} \frac{e_u}{n_u (n_u -
+e_u)}}\right),}{S(t) exp(+/- z sqrt(sum over u <= t of e_u / (n_u (n_u -
+e_u)))),}
+where \eqn{z} is the normal quantile of \code{conf_level}. The upper limit is at
+most 1. The limits of the median are the first years in which the lower and
+the upper limit of \eqn{S(t)} reach 0.5.
+}
+
+\section{Interpretation}{
+
+\eqn{S(t)} is 1 when all works of a cohort are still cited after \eqn{t} years
+and 0 when none is. The estimates describe use within the corpus. A work
+without further citations in the corpus may be cited elsewhere.
+}
+
+\section{Assumptions}{
+
+\itemize{
+\item The event is the absence of later citations in the corpus. Exits are
+confirmed after \code{buffer} years without a citation. With \code{buffer = 0}, every last
+citation is an exit.
+\item The cohort depends on the years of the data. A work first cited before the
+data, or before \code{span}, belongs to the cohort of the first observed
+citation. The first cohort contains most of these works.
+\item A growing corpus cites more works each year, which raises survival.
+\item The end of the data is the last year with a paper with references.
+\item References that identify no work are excluded.
+}
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; no column of references
+or years; an infinite or fractional year; no paper with a year and
+references; no reference that identifies a work; \code{plot()} of a result
+without a curve.
+\item Warning \code{scientometrics_no_figure}: \code{plot = TRUE} for a result without a
+curve.
+\item Message: first year in which a last citation is not an exit, and number of
+works below \code{min_citations}.
+}
 }
 
 \examples{
@@ -163,19 +176,6 @@ papers <- data.frame(
 lasting <- reference_survival(papers)
 get_results(lasting, "cohorts")
 get_results(lasting, "survival")
-}
-\references{
-Greenwood, M. (1926). \emph{The natural duration of cancer} (Reports on Public
-Health and Medical Subjects No. 33). His Majesty's Stationery Office.
-
-Kaplan, E. L., & Meier, P. (1958). Nonparametric estimation from
-incomplete observations. \emph{Journal of the American Statistical
-Association}, 53(282), 457-481. \doi{10.1080/01621459.1958.10501452}
-
-Milojevic, S., Radicchi, F., & Walsh, J. P. (2018). Changing demographics
-of scientific careers: The rise of the temporary workforce. \emph{Proceedings of
-the National Academy of Sciences}, 115(50), 12616-12623.
-\doi{10.1073/pnas.1800478115}
 }
 \seealso{
 \code{\link[=reference_turnover]{reference_turnover()}} for the year-to-year classes,

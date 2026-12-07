@@ -6,7 +6,7 @@
 \alias{author_combinations}
 \alias{country_combinations}
 \alias{institution_combinations}
-\title{Count the papers that carry each combination of the most frequent entries}
+\title{Count the combinations of the most frequent entries of a field}
 \usage{
 keyword_combinations(
   data,
@@ -62,74 +62,92 @@ institution_combinations(
 )
 }
 \arguments{
-\item{data}{A bibliography (\code{\link[=data_tidy]{data_tidy()}}, \code{\link[=data_read]{data_read()}}) or a bibliometrix
-data frame.}
+\item{data}{A bibliography, one row per paper, with the columns of
+\code{\link[=data_read]{data_read()}} and \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year}
+...), or a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several
+values in one cell are separated by \code{sep}.}
 
-\item{n}{How many combinations to return, most papers first: a whole number
-of 1 or more, or \code{Inf} or \code{"all"} for every one. Default 20. Until 0.2.2
-this was \code{top}, and \code{n} was what \code{entries} is now.}
+\item{n}{Number of combinations returned, most papers first; a positive integer,
+\code{Inf} or \code{"all"}. Default 20.}
 
-\item{entries}{How many of the most frequent entries are followed: a whole
-number of 2 or more, or \code{Inf} or \code{"all"}. Default 8, the rows a figure of
-dots under the bars still reads well with.}
+\item{entries}{Number of most frequent entries classified; an integer of at
+least 2, \code{Inf} or \code{"all"}. Default 8.}
 
-\item{column}{A column to count in place of the field's own. Default
-\code{NULL}.}
+\item{column}{Column analysed in place of the column of the field. The values
+are split at \code{sep}, and white space, full stops and commas are replaced by
+spaces. Default \code{NULL}.}
 
-\item{sep}{The separator of the entries of a paper. Default \code{";"}.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{span}{The years to count, the first and the last. Default \code{NULL}:
-all.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)},
+both included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers.}
 
-\item{remove}{Values left out of the count, as in \code{\link[=keyword_descriptives]{keyword_descriptives()}}. Default
-\code{NULL}.}
+\item{remove}{Values excluded from the counts, such as the search terms of
+the study: a character vector, or a data frame, .xlsx or .csv file with the
+values in the first column. Whole values are matched, ignoring case and
+repeated spaces. Default \code{NULL}.}
 
-\item{...}{An argument under its earlier name, taken for this version with a
-warning of class \code{scientometrics_renamed}: \code{top} for \code{n}. A call that gives
-\code{top} is read as it was written: its \code{n}, if any, is the present \code{entries}.
-Any other argument is refused.}
+\item{...}{The earlier argument name \code{top} for \code{n}, accepted with a warning. In
+a call with \code{top}, \code{n} is read as \code{entries}. Other arguments raise an error.}
 
-\item{plus}{For keywords only: \code{TRUE} counts the Keywords Plus of the database in place of the
-authors' keywords. Default \code{FALSE}.}
+\item{plus}{Whether to analyse Keywords Plus in place of the author keywords;
+keywords only. Default \code{FALSE}.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE},
+or the type of figure, such as \code{"bar"}.}
 }
 \value{
-A \code{scientometrics_result}. Its table,
-\code{get_results(x, "combinations")} (or \code{as.data.frame(x)}), has one row per
-combination, most papers first: \code{rank} (ties share the lowest rank),
-\code{combination} (the entries, joined by \code{" + "}, most frequent first),
-\code{entries} (how many), \code{papers} and \code{percent_papers} (of all the papers of
-\code{data}, with or without a followed entry). \code{plot(x)} draws it.
+A \code{scientometrics_result} with one table.
 
-Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{entries} below 2, a bad
-\code{n} or \code{sep}, no paper in \code{span}, and a field or column that is not in
-the data.
+\code{get_results(x, "combinations")}, one row per combination, most papers first,
+ties by the smaller number of entries:
+\itemize{
+\item \code{rank}: rank by \code{papers}; ties share the lowest rank;
+\item \code{combination}: the entries, most frequent first, joined by \code{" + "};
+\item \code{entries}: number of entries in the combination;
+\item \code{papers}, \code{percent_papers}: number of papers, and percentage of all papers
+in the data.
+}
 }
 \description{
-\code{keyword_combinations()} counts the papers that carry each combination of the most
-frequent entries of a field: the keywords used together, the countries
-that publish together. Where \code{\link[=keyword_cooccurrence]{keyword_cooccurrence()}} crosses two fields and a
-network counts pairs, this counts whole sets, so that three keywords used
-together on a paper are one combination, not three pairs. \code{plot()} draws
-the result as bars over a matrix of dots (an UpSet plot; Lex et al.,
-2014).
+\code{keyword_combinations()} classifies each paper by the exact combination of the
+most frequent keywords and counts the papers with each combination. Three
+keywords on one paper form one combination, whereas a network counts three
+pairs. The companion functions apply the same classification to authors,
+countries and institutions. \code{plot()} draws an UpSet plot.
 }
-\details{
-The \code{entries} entries on most papers are followed. A paper's combination is the
-set of followed entries it carries, whatever else it carries; a paper
-with none of them is not counted. A combination of one entry is a paper
-with that entry and none of the other followed ones. Each counted paper
-is in exactly one combination, so \code{papers} adds to the papers with a
-followed entry (before \code{n} cuts the table). Combinations are ranked by
-their papers; among equals the smaller combination comes first, then the
-one of the more frequent entries.
+\section{Classification}{
+
+The combination of a paper is the set of its entries among the \code{entries} most
+frequent of the field; other entries are ignored. A combination of one entry
+contains the papers with that entry and none of the other frequent entries.
+Each paper belongs to one combination at most, and papers without a frequent
+entry are excluded. Entries are counted as in \code{\link[=keyword_descriptives]{keyword_descriptives()}}.
 }
+
+\section{Interpretation}{
+
+The numbers of papers of all combinations sum to the number of papers with at
+least one frequent entry. The number of papers of a combination is smaller than
+the number of papers with the same entries together when some of these papers
+contain a further frequent entry. The combinations depend on \code{entries}.
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; no column for the field;
+no paper in \code{span}.
+\item Warning \code{scientometrics_renamed}: use of \code{top}.
+\item Message: number of entries excluded by \code{remove}, and the values not found.
+}
+}
+
 \examples{
 papers <- data_tidy(data.frame(
   keywords = c("MOOC; Chatbot", "MOOC", "Chatbot; MOOC; Feedback", "Feedback", "MOOC; Chatbot"),
@@ -141,13 +159,8 @@ pairs
 keyword_combinations(papers, entries = 2)
 plot(pairs)
 }
-\references{
-Lex, A., Gehlenborg, N., Strobelt, H., Vuillemot, R., & Pfister, H.
-(2014). UpSet: Visualization of intersecting sets. \emph{IEEE Transactions on
-Visualization and Computer Graphics}, 20(12), 1983-1992.
-\doi{10.1109/TVCG.2014.2346248}
-}
 \seealso{
-\code{\link[=keyword_cooccurrence]{keyword_cooccurrence()}} for two fields crossed, \code{\link[=network_of]{network_of()}} and
-\code{\link[=networks]{networks()}} for pairs, \code{\link[=keyword_descriptives]{keyword_descriptives()}} for single entries.
+\code{\link[=keyword_cooccurrence]{keyword_cooccurrence()}} for two fields; \code{\link[=network_of]{network_of()}} and
+\code{\link[=networks]{networks()}} for pairs of entries; \code{\link[=keyword_descriptives]{keyword_descriptives()}} for single
+entries.
 }

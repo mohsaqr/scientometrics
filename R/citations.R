@@ -343,74 +343,76 @@
 
 # ---- author_production --------------------------------------------------------------
 
-#' Count the papers and citations of the most productive authors, year by year
+#' Describe the production of authors over time
 #'
 #' @description
-#' `author_production()` follows the `n` authors with most papers in the data
-#' and counts, for each of them and each year, the papers they wrote and the
-#' citations those papers have received. It answers when the main authors of
-#' a field were active and in which years their most cited work appeared. The
-#' main table is the one `bibliometrix::authorProdOverTime()` returns as
-#' `dfAU`, and the second table lists the papers behind it, as `dfPapersAU`
-#' does.
+#' The production of an author is the number of papers and citations of each
+#' publication year. `author_production()` gives the production of the authors
+#' with the most papers. The tables correspond to `dfAU` and `dfPapersAU` of
+#' `bibliometrix::authorProdOverTime()`.
 #'
-#' @details
-#' The authors are ranked by their number of papers in the data (full
-#' counting: each author of a paper counts the paper once), ties broken by
-#' name in code-point order, and the first `n` are followed. For a followed
-#' author \eqn{a} and a year \eqn{t}, with \eqn{P_{a,t}} the papers of
-#' \eqn{a} published in \eqn{t}, \eqn{TC_p} the citations of paper \eqn{p}
-#' (`TC`, as the database gave them at the time of the export) and \eqn{Y}
-#' the `current_year`, `papers` is the number of papers in \eqn{P_{a,t}},
-#' `citations` is \eqn{\sum_{p \in P_{a,t}} TC_p}, and `citations_per_year`
-#' divides each paper's citations by the years it has been out, the year of
-#' publication included:
-#' \deqn{\sum_{p \in P_{a,t}} \frac{TC_p}{Y - t + 1}.}{sum over p in P[a,t] of TC[p] / (Y - t + 1).}
-#' A paper dated after `current_year` has no citations per year (`NA`), with
-#' a message.
+#' @section Estimator:
+#' For the set \eqn{P_{a,t}}{P(a,t)} of papers of author \eqn{a} in year
+#' \eqn{t}, with \eqn{c_p} citations of paper \eqn{p} in the database and
+#' \eqn{Y} the `current_year`, the citations per year are
+#' \deqn{\sum_{p \in P_{a,t}} \frac{c_p}{Y - t + 1}.}{sum over p in P(a,t) of
+#' c_p / (Y - t + 1).}
+#' The year of publication counts as the first year.
 #'
-#' A name written twice on one paper is one author of it, with a message;
-#' bibliometrix counts it twice. A paper without a year is left out, with a
-#' message, as bibliometrix leaves it out. A paper without `TC` (or data
-#' without the column) gives `NA` citations. The papers are those of the
-#' data: on an export about one topic they are the author's papers on that
-#' topic, not the author's whole work.
+#' Authors are ranked by number of papers, with full counting. Ties are resolved
+#' by name in alphabetical order.
 #'
+#' @section Assumptions:
+#' * Only the papers of the corpus are included. For a corpus on one topic, the
+#'   production is that of the author on the topic.
+#' * Authors are identified by name. Names that differ only in capitals or
+#'   spacing are one author. [author_clean()] unifies other variants.
+#' * A name repeated on one paper counts once, with a message; bibliometrix
+#'   counts the name twice.
+#' * Papers without a year are excluded, with a message.
 #' @inheritParams keyword_descriptives
-#' @param n How many authors to follow over the years, those with most papers
-#'   first: a whole number of 1 or more, or `Inf` or `"all"` for every one.
-#'   Default 10, the rows a figure of authors by year still reads well with.
-#' @param current_year The year to which citations per year are counted: one
-#'   whole number. Default: the year of today's date, as in bibliometrix, so
-#'   `citations_per_year` changes from one year to the next; pass a year for a
-#'   result that can be reproduced.
-#' @param remove Authors left out before the ranking: a character vector, or
-#'   a data frame or file whose first column holds the names. Only a whole
-#'   name is left out; capitals and spacing are overlooked. A message counts
-#'   what was left out. Default `NULL`: nobody.
+#' @param n Number of authors, those with the most papers first; a positive
+#'   integer, or `Inf` or `"all"` for all authors. Default 20.
+#' @param current_year Last year \eqn{Y} of the citation period; a positive
+#'   integer. Default: the current calendar year. A fixed year gives
+#'   reproducible results.
+#' @param span First and last year of the analysis, such as `c(2000, 2025)`, both
+#'   included; `NA` leaves an end open. Papers outside the span and papers
+#'   without a year are excluded before the analysis. Default `NULL`, all
+#'   papers.
+#' @param drop Years excluded before the analysis, such as `2026` for an
+#'   incomplete year. Default `NULL`.
+#' @param remove Authors excluded before the ranking: a character vector, or a
+#'   data frame or file with the names in the first column. Whole names are
+#'   compared, without regard to capitals and spacing. Default `NULL`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`, or
+#'   the type of figure, such as `"bar"`.
 #'
-#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
-#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
-#' @return A `scientometrics_result` with two tables.
+#' @return A `scientometrics_result` with two tables. `plot()` draws the years of
+#'   each author, with points sized by papers and shaded by citations per year.
 #'
-#'   `get_results(x, "production")` (also `as.data.frame(x)`) has one row per
-#'   followed author and year with at least one paper, sorted by rank, then
-#'   year: `author`; `rank` (the author's place by papers, 1 for most);
-#'   `year`; `papers`; `citations` (the sum of `TC`); and
-#'   `citations_per_year`.
+#'   `get_results(x, "production")`, one row per author and year with a paper:
+#'   * `author`, `rank`: author and rank by number of papers;
+#'   * `year`: publication year;
+#'   * `papers`: number of papers;
+#'   * `citations`: number of citations;
+#'   * `citations_per_year`: citations per year.
 #'
-#'   `get_results(x, "papers")` has one row per paper of a followed author (a
-#'   paper with two followed authors gives two rows), sorted by rank, then
-#'   latest year first: `author`; `year`; `paper` (the `SR` label of the
-#'   paper, `NA` without the column); `title` (`TI`); `source` (`SO`); `doi`
-#'   (`DI`); `citations` (`TC`); and `citations_per_year`. `plot(x)` draws
-#'   the years of each author, each point sized by papers and shaded by
-#'   citations per year.
+#'   `get_results(x, "papers")`, one row per author and paper, the most recent
+#'   first:
+#'   * `author`, `year`: author and publication year;
+#'   * `paper`, `title`, `source`, `doi`: label (`SR`), title, source and DOI of
+#'     the paper, `NA` when absent from the data;
+#'   * `citations`, `citations_per_year`: citations and citations per year.
 #'
-#'   Raises `scientometrics_bad_input` when `data` is not a data frame of
-#'   papers, when `n` or `current_year` is not one whole number of 1 or more,
-#'   when `sep` is not one string, when `AU` or `PY` is absent, when no paper
-#'   has both an author and a year, or when `remove` leaves no author.
+#'   The citations are `NA` when the number of citations of a paper is missing.
+#'   `citations_per_year` is also `NA` for a paper dated after `current_year`.
+#'
+#' @section Conditions:
+#' * Error `scientometrics_bad_input`: invalid argument; no column of authors or
+#'   years; no paper with an author and a year; no author left after `remove`.
+#' * Message: numbers of repeated names, of papers without authors or a year, of
+#'   papers dated after `current_year`, and of authors excluded by `remove`.
 #'
 #' @examples
 #' papers <- data.frame(
@@ -486,231 +488,115 @@ author_production <- function(data, n = 20, current_year = as.numeric(format(Sys
 
 # ---- cited_references ---------------------------------------------------------------
 
-#' Count the most cited works, cited authors or cited sources in the reference
-#' lists
+#' Rank cited works, cited authors and cited sources
 #'
 #' @description
-#' `reference_ranking()` reads the reference lists of the papers and counts
-#' which works are cited most (`field = "article"`), which authors of cited
-#' works (`field = "author"`) or which sources, journals mostly
-#' (`field = "source"`). Beside each count it gives the number of citing
-#' papers and their share. It answers which works, people and journals the
-#' field builds on, the starting point of co-citation analysis (Garfield,
-#' 1955, 1972).
+#' `reference_ranking()` ranks the works, authors or sources in the reference
+#' lists of a corpus by number of citations, and gives the number and percentage
+#' of citing papers. Rankings of cited works and journals belong to citation
+#' analysis.
 #'
-#' The counts of works and of authors are those of `bibliometrix::citations()`
-#' (appearances in the reference lists); the count of
-#' sources is this package's own (bibliometrix gives a source only beside a
-#' cited work).
+#' The numbers of citations of works and authors correspond to
+#' `bibliometrix::citations()`.
 #'
-#' @details
-#' **What one reference is.** A reference is one piece of the column
-#' `references` (`CR` in a bibliometrix data frame) split on `sep`, both
-#' ends trimmed. A format is repaired where it is known: the readers of this
-#' package ([data_read()]) write a `;` inside a reference as `,` and repair
-#' Scopus's newer form, which writes `;` between the authors of a reference.
-#' For lists made elsewhere, and with `sep = ";"` only, three pieces that
-#' cannot be references of their own are joined to a neighbour, each on
-#' evidence in the two pieces alone (a cell is never rewritten as a whole):
-#' an author alone (`Kim J.`, `van der Berg A.`) to the reference after it
-#' when that one ends as Scopus ends (`, (2001)`); the volume and pages of a
-#' Vancouver reference cut at its `;` (`Lee A. Title. J. 2001 Jan;1(2):1-9.`,
-#' a colon and a page needed: `1984.` is not); and the rest of a title holding
-#' `;` (`Smith J., Research; a history, J X, 1, (2020)`), when it ends as
-#' Scopus ends, opens with no author, and the piece before opens with authors
-#' with stops and does not end with its year (a piece before that holds a year
-#' in brackets takes only a rest in lower case). Every other piece is a
-#' reference; a list joined with another `sep` is cut as written.
+#' @section Counting:
+#' * `citations` is the number of appearances in the reference lists. A work
+#'   listed twice in one paper counts twice.
+#' * `papers` is the number of citing papers.
+#' * `percent_papers` is `papers` as a percentage of the papers with at least one
+#'   entry in the reference list.
+#' * With `authors = "all"`, every author of a cited work receives a citation;
+#'   with `authors = "first"`, only the first author. The two methods can rank
+#'   authors differently. References of Web of
+#'   Science name the first author only.
 #'
-#' Two pieces are one work when they differ only in capitals, spacing, the
-#' typographic forms of quotes and apostrophes (curly or straight) or of
-#' dashes (en, em or hyphen); a piece that is a work identifier alone is
-#' known by the identifier (`https://openalex.org/W123` and `W123` are one
-#' work, `PMID: 12` and `pmid 12` too). The table shows the spelling written
-#' most often. Any other difference makes two works: [reference_clean()]
-#' comes first when that matters.
+#' Rows are sorted by `citations`, `papers` and name. Ties in `citations` share
+#' the lowest rank (1, 1, 3).
 #'
-#' A piece names no work, and is left out of every count with a message,
-#' when it has no letter, or no comma unless it is a free-text reference
-#' (APA or Vancouver: a year the reference parser reads and a word of three
-#' letters) or a work identifier (OpenAlex, Lens, Dimensions, a PubMed ID
-#' with its `PMID`): a year alone (`(2017)`, which Scopus writes for a
-#' reference it could not read), the end of a DOI cut at its `;` (`2-Q`),
-#' `NO TITLE CAPTURED`, a bare number. bibliometrix keeps only the pieces
-#' with a comma (and of some length); the counts of the pieces both keep
-#' are the same.
+#' @section Identification of works, authors and sources:
+#' * **Works**: references that differ only in capitals, spacing, or the
+#'   typography of quotation marks and dashes are one work. Other variants are
+#'   separate works; [reference_clean()] unifies them. A reference that consists
+#'   of an identifier (OpenAlex, Lens, Dimensions, PubMed) is identified by it.
+#' * **Authors**: the names at the start of a reference, each a family name with
+#'   initials, up to the title. `Smith A.B.`, `SMITH A. B.` and `Smith AB` are
+#'   one author, `SMITH A B`. Authors with the same family name and initials are
+#'   not distinguished.
+#' * **Sources**: the text before the volume or pages (Scopus), after the year
+#'   (older Scopus, Web of Science) or before the year (Vancouver). Names with
+#'   equal letters and digits are one source, with `&` equal to `and` and without
+#'   an initial `The`. A reference without volume and pages has a source only
+#'   when another reference with a volume or pages has the same source.
 #'
-#' **What is counted.** `citations` counts appearances, as bibliometrix does:
-#' a paper that lists one work twice counts twice. `papers` counts the
-#' citing papers, each once. `percent_papers` is their share of the papers
-#' with at least one reference piece (in `span`): a paper whose only pieces
-#' name no work (`(2017)`) has references and counts in the denominator, as
-#' it counts in the message about papers without references. So
-#' `citations >= papers` and `percent_papers <= 100` on every row.
+#' Entries of the reference lists that identify no work, such as "(2017)", are
+#' excluded, with a message. These are entries without letters, and entries
+#' without a comma that are neither a dated free-text reference (APA, Vancouver)
+#' nor an identifier.
 #'
-#' **Authors.** The authors of a reference are the names at its start, each
-#' between commas: a family name, then initials with or without stops
-#' (`HODGES C.`, `DE MIRANDA D.M.`, `MCLEOD P`, `TIJSSEN RJW`), or the older
-#' Scopus form `ABBASI, A.`; in a Vancouver reference, the names before the
-#' first stop (`Ajzen I, Fishbein M. Title.`). The first piece that is not
-#' such a name ends them; `ET AL.` is not a name. A family part longer than
-#' four words, or one with a word in lower case that is not a particle
-#' (`de`, `van`, `von`, ...) in a reference written in both cases, is a
-#' title, not a name. The authors also end where the title begins. When the
-#' names run up to the first number of a reference, its title and source were
-#' read as names: a reference with a volume, an issue or pages has a title and
-#' a source before them, so its authors are then the pieces at least three
-#' before the first number (two before a year in brackets, one before a bare
-#' Web of Science year), and one at least. `Smith AB, Health Education UK,
-#' Journal A, 1, (2001)` names one author. A piece past that point whose
-#' initials have stops is still an author (`Dawson S., Siemens G., (2019)`
-#' names two), and names that end before a piece that is no name (the title)
-#' are all kept (`Smith A.B., Lee C, A study, Journal A, 1, (2001)` names
-#' two). A dotless name with no title or source after it (`Smith J, Lee K, 1,
-#' (2001)`) loses its last authors this way.
-#' A reference without authors (an organisation, a manual) names none and a
-#' message counts them.
-#'
-#' A name is counted in capitals: the family name with its signs as spaces,
-#' then each initial a letter of its own (`LOPEZ PERNAS S`, `SMITH A B`), so
-#' `Smith A.B.`, `SMITH A. B.` and `Smith AB` are one name. Two authors
-#' with the same family name and initials are one name, and a name written
-#' twice in one reference counts twice, as in bibliometrix (which writes
-#' `SMITH A B` for `SMITH A.B.` but keeps `SMITH AB` as written, a second
-#' name).
-#'
-#' `authors = "all"` (default) counts every author of a reference
-#' (all-author counting); `"first"` counts the first author alone
-#' (first-author counting), which is all a Web of Science reference names.
-#' The two can rank authors differently (Persson, 2001; Zhao, 2006).
-#'
-#' **Sources.** The source of a reference is read from its text: in the
-#' current Scopus form the part before the volume or the pages (`pp.` in any
-#' case), in the older Scopus and the Web of Science forms the part after
-#' the year, in the Vancouver form the part before the year. A current
-#' Scopus reference with no volume and no pages (`Smith J., A title, Journal
-#' of Learning Analytics, (2025)`) names its source in the part before its
-#' year when it is written as title, source and year after its authors, and
-#' that part is a source another reference names with its numbers; otherwise
-#' the part may be the end of a title or a publisher (`Jones A., Handbook,
-#' lessons from, Journal X, (2001)`), and the reference names no source. An
-#' online-first article alone in the data, or whose title holds a comma, is
-#' read without its source. A source read with no letter (`123`) is no
-#' source. Sources are one when their letters and digits agree, `&` read as
-#' `and`, a leading `The` left out. A reference that names no source that
-#' can be read (a book, a report) is left out and counted in a message.
-#' `references` counts the distinct works of a source.
-#'
-#' **Order and rank.** Rows are sorted by `citations`, then `papers`, then
-#' by name, so the order does not depend on the order of the papers.
-#' `rank` is the competition rank of `citations`: tied rows share the best
-#' rank and the next rank skips (1, 1, 3).
-#'
-#' The year and the DOI of a work (`field = "article"`) are read from its
-#' text by the package's reference parser: the year is the last year in
-#' brackets for Scopus, the second piece for Web of Science, the year in
-#' brackets for APA and the year before the volume for Vancouver; a DOI
-#' ends before the signs that follow it and before a `)` it did not open.
-#'
+#' @section Assumptions:
+#' The fields are read from the text of the references, with errors for unusual
+#' formats:
+#' * With `sep = ";"`, fragments recognised as parts of one reference are joined.
+#'   Two references can be joined in error when the first resembles an author
+#'   (`Plan A.`), an incomplete title, or a Vancouver year followed by volume and
+#'   pages. A title that contains ";" can be divided when the remainder is not
+#'   recognised.
+#' * Titles and sources that resemble names can be read as authors:
+#'   `Smith J., Plan A., Journal B., 1, (2001)` has three authors.
+#' * In a reference without a title, the last authors can be lost when the
+#'   initials have no full stops: `Smith J, Lee K, 1, (2001)` has one author.
+#' * Books and reports often have no readable source, and organisations no
+#'   author. Messages report the number of these references.
 #' @inheritParams keyword_descriptives
-#' @param data A data frame of papers, one row per paper, with the cited
-#'   references in a column `references` (tidy data) or `CR` (a bibliometrix
-#'   data frame).
-#' @param field What is counted. `"article"` (default): the cited works.
-#'   `"author"`: the authors of the cited works. `"source"`: the sources the
-#'   cited works appeared in (journals, mostly).
-#' @param n How many rows to return, most cited first: a whole number of 1 or
-#'   more, or `Inf` or `"all"` for every one. Default 20.
-#' @param authors With `field = "author"` only: `"all"` (default) counts
-#'   every author of a reference, `"first"` its first author alone. Any other
-#'   field with `"first"` is refused.
-#' @param remove Values left out of the count: works, names of authors or
-#'   sources, by `field`. A character vector, or a data frame or file whose
-#'   first column holds them. Only a whole value is left out; capitals and
-#'   spacing are overlooked, and a name of an author is read as the names in
-#'   the table are written (`"Smith J."` is `SMITH J`). A message counts what
-#'   was left out. Default `NULL`: nothing.
+#' @param data A bibliography, one row per paper, with the cited references in
+#'   the column `references` or `CR`.
+#' @param field Unit of the ranking:
+#'   * `"article"` (default): cited works;
+#'   * `"author"`: authors of the cited works;
+#'   * `"source"`: journals and other sources of the cited works.
+#' @param n Number of rows, the most cited first; a positive integer, or `Inf` or
+#'   `"all"` for all rows. Default 20.
+#' @param authors Counting of authors with `field = "author"`: `"all"` (default)
+#'   authors of a cited work, or the `"first"` author. `"first"` is an error for
+#'   other fields.
+#' @param span First and last year of the analysis, such as `c(2000, 2025)`, both
+#'   included; `NA` leaves an end open. Papers outside the span and papers
+#'   without a year are excluded before the analysis. Default `NULL`, all
+#'   papers.
+#' @param drop Years excluded before the analysis, such as `2026` for an
+#'   incomplete year. Default `NULL`.
+#' @param remove Works, authors or sources excluded from the ranking: a character
+#'   vector, or a data frame or file with the values in the first column. Whole
+#'   values are compared, without regard to capitals and spacing. Default
+#'   `NULL`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`, or
+#'   the type of figure, such as `"bar"`.
+#' @param cited Cited references stored apart from the papers: a table of
+#'   [reference_read()] or [reference_extract()] created with `id` and matched to
+#'   the column `id` of `data`, which then contains no references. The table
+#'   excludes papers without a year and contains a work repeated in one paper
+#'   once. Default `NULL`.
 #'
-#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
-#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
-#' @param cited The references of the papers, for papers read without them:
-#'   the table of [reference_read()] (or [reference_extract()]) read with
-#'   `id`, matched to `data` by `id` (see [reference_read()]). The
-#'   references of a paper without a year are not in the table. Default
-#'   `NULL`: the references are in `data`.
-#' @return A `scientometrics_result` with one table,
-#'   `get_results(x, "cited_references")` (also `as.data.frame(x)`): the
-#'   first `n` rows, most cited first.
+#' @return A `scientometrics_result` with one table. `plot()` draws the citations
+#'   as bars.
 #'
-#'   For `field = "article"`, one row per cited work:
-#'   \describe{
-#'     \item{`rank`}{Competition rank of `citations` (integer).}
-#'     \item{`reference`}{The work, as it is written most often.}
-#'     \item{`first_author`}{Its first author, in capitals; `NA` when it names none.}
-#'     \item{`year`}{Its year, read from the text; `NA` when none is found.}
-#'     \item{`doi`}{Its DOI in capitals, when the text holds one; else `NA`.}
-#'     \item{`citations`}{Appearances in the reference lists.}
-#'     \item{`papers`}{Papers that cite it.}
-#'     \item{`percent_papers`}{`papers` as a percentage of the papers with references.}
-#'   }
-#'   For `field = "author"`, one row per cited author: `rank`, `author`
-#'   (family name and initials, in capitals), `citations` (appearances of
-#'   works naming the author, once per naming), `references` (distinct works
-#'   naming the author), `papers` (papers citing a work of the author) and
-#'   `percent_papers`.
+#'   `get_results(x, "cited_references")`, one row per work, author or source:
+#'   * `rank`: rank by `citations`;
+#'   * `reference`, `author` or `source`: the work in the most frequent spelling,
+#'     the author, or the source;
+#'   * `first_author`, `year`, `doi`: for works, the first author, publication
+#'     year and DOI, `NA` when unreadable;
+#'   * `citations`: number of appearances in the reference lists;
+#'   * `references`: for authors and sources, the number of distinct works;
+#'   * `papers`, `percent_papers`: number and percentage of citing papers.
 #'
-#'   For `field = "source"`, one row per source: `rank`, `source` (in
-#'   capitals), `citations` (appearances of its works), `references`
-#'   (distinct works of the source), `papers` and `percent_papers`.
-#'
-#'   `print(x)` shows the table, `plot(x)` draws its rows as bars.
-#'
-#'   Raises `scientometrics_bad_input` for a bad `data`, `field`, `authors`,
-#'   `n`, `sep`, `span` or `remove`; for `authors = "first"` with a field
-#'   other than `"author"`; when `data` has no column `references` (`CR`),
-#'   or it holds no reference or no piece that names a work; when no
-#'   reference names an author (`field = "author"`) or a source that can be
-#'   read (`field = "source"`); and when `remove` leaves nothing.
-#'
-#' @section Known limits:
-#' The reading of a reference list rests on its text; on unusual inputs:
-#' * An author-shaped title alone before a reference that ends with its
-#'   year is read as Scopus's newer author list and joined to it: `Plan A.;
-#'   Lee A., Work, J, 1, (2001)` is one reference.
-#' * A Vancouver year followed by a number, a colon and a page in an
-#'   unrelated entry is read as its volume and pages: `Committee. Guidance.
-#'   2001;2003:12 World health report (2003)` is one reference.
-#' * The rest of a title holding `;` is recognised by its end (`, (2020)`) and
-#'   its first letter: `Smith J., Undated report; World Health Organization,
-#'   Global guidance, (2020)` is joined into one reference; `Smith J.,
-#'   Research (2018); A History, J X, 1, (2020)` stays two; a title holding
-#'   two `;` (`Smith J., Research; Phase I; a history, J X, 1, (2020)`) is
-#'   three pieces.
-#' * Name-shaped titles and sources with stops can be read as authors, and a
-#'   dotless second author with nothing after it can be lost:
-#'   `Smith J., Plan A., Journal B., 1, (2001)` names SMITH J, PLAN A and
-#'   JOURNAL B; `Smith J., Lee C, (2001)` names SMITH J alone; in `Smith AB,
-#'   Health Education UK, a comparative report, Journal A, 1, (2001)` HEALTH
-#'   EDUCATION U K is read as an author.
-#' * A journal article written without volume or pages is given its journal
-#'   only when another reference of the data names that journal with its
-#'   numbers: `Smith J., A title, Journal of Learning Analytics, (2025)` alone
-#'   names no source.
-#'
-#' @references
-#' Garfield, E. (1955). Citation indexes for science: A new dimension in
-#' documentation through association of ideas. *Science*, 122(3159),
-#' 108-111. \doi{10.1126/science.122.3159.108}
-#'
-#' Garfield, E. (1972). Citation analysis as a tool in journal evaluation.
-#' *Science*, 178(4060), 471-479. \doi{10.1126/science.178.4060.471}
-#'
-#' Persson, O. (2001). All author citations versus first author citations.
-#' *Scientometrics*, 50(2), 339-344. \doi{10.1023/A:1010534009428}
-#'
-#' Zhao, D. (2006). Towards all-author co-citation analysis. *Information
-#' Processing & Management*, 42(6), 1578-1591.
-#' \doi{10.1016/j.ipm.2006.03.022}
+#' @section Conditions:
+#' * Error `scientometrics_bad_input`: invalid argument; `authors = "first"` with
+#'   a field other than `"author"`; no column of references; no reference that
+#'   identifies a work; no readable author or source; no row left after
+#'   `remove`.
+#' * Message: numbers of papers without references, of excluded entries, and of
+#'   references without a readable author or source.
 #'
 #' @examples
 #' # The second paper writes the first work in capitals: it is still one work.
@@ -732,10 +618,6 @@ author_production <- function(data, n = 20, current_year = as.numeric(format(Sys
 #'   [reference_clean()] to make the spellings of a work one,
 #'   [reference_years()] for the cited works by year, [reference_match()]
 #'   for the references that cite a paper of the data.
-#' @section Status:
-#' **Experimental.** Under review: its arguments, columns and results may
-#'   change without notice. Do not rely on it in published work yet.
-#'
 #' @export
 reference_ranking <- function(data, field = c("article", "author", "source"), n = 20, authors = c("all", "first"), sep = ";",
                              span = NULL, remove = NULL, cited = NULL) {
@@ -969,93 +851,90 @@ reference_ranking <- function(data, field = c("article", "author", "source"), n 
   vapply(seq_len(years), \(i) stats::median(counts[max(1L, i - 4L):i]), numeric(1))
 }
 
-#' Count the cited references by publication year and find the peak years
+#' Detect the historical roots of a field (RPYS)
 #'
 #' @description
-#' `reference_years()` counts the cited references of the papers by the year
-#' the cited works were published, and compares each year with the median of
-#' the five years around it. This is reference publication year spectroscopy
-#' (RPYS; Marx, Bornmann, Barth & Leydesdorff, 2014): the years that stand
-#' out above their neighbours are the years of the works a field goes back
-#' to, its historical roots. The main table is what `bibliometrix::rpys()`
-#' returns as `rpysTable`, and a second table lists
-#' the references of each year.
+#' Reference publication year spectroscopy (RPYS) identifies
+#' the historical roots of a field from the publication years of the cited
+#' references. `reference_years()` counts the references to works of each year
+#' and estimates the deviation of each year from the five-year median. The main
+#' table corresponds to `rpysTable` of `bibliometrix::rpys()`.
 #'
-#' @details
-#' A reference is one piece of the reference column split on `sep`, as
-#' [reference_ranking()] reads it. Its year is read from its text by the
-#' package's reference parser: the last year in brackets in a Scopus
-#' reference, the second piece of a Web of Science reference, the year in
-#' brackets of an APA reference, the year before the volume of a Vancouver
-#' reference. A reference without a year is left out, with a message. Every
-#' appearance counts: a work cited by ten papers counts ten in its year.
-#' Every year from the first to the last is a row, with 0 for a year
-#' without references.
+#' @section Estimator:
+#' For \eqn{n_t} references to works of year \eqn{t}, the deviation is
+#' \deqn{d_t = n_t - \mathrm{median}(n_{t-2}, n_{t-1}, n_t, n_{t+1},
+#' n_{t+2}).}{d_t = n_t - median(n_(t-2), n_(t-1), n_t, n_(t+1), n_(t+2)).}
+#' The first and last years follow the end rule of Tukey ([stats::runmed()] with
+#' `endrule = "median"`), as in bibliometrix. With
+#' `median_window = "backward"`, the median covers the year and the four years
+#' before, \eqn{n_{t-4}, \dots, n_t}{n_(t-4), ..., n_t}; the value of the first
+#' year replaces the years before the data. With fewer than five years, the
+#' median covers the available years of the window.
 #'
-#' With \eqn{n_t} the references of year \eqn{t}, `median_window =
-#' "centered"` (default) takes the median of the year, the two before and the
-#' two after, as Marx et al. (2014) do and as bibliometrix does by default,
-#' and the deviation is
-#' \deqn{d_t = n_t - \mathrm{median}(n_{t-2}, n_{t-1}, n_t, n_{t+1}, n_{t+2}).}{d[t] = n[t] -
-#'   median(n[t-2], n[t-1], n[t], n[t+1], n[t+2]).}
-#' At the two ends the median follows `stats::runmed()` with Tukey's end rule,
-#' as in bibliometrix. `"backward"` takes the year and the four before it,
-#' \eqn{\mathrm{median}(n_{t-4}, \dots, n_t)}{median(n[t-4], ..., n[t])}, the first year
-#' standing in for the years before the data, as bibliometrix does with
-#' `median.window = "backward"`. With fewer than five years of references,
-#' each window holds the years of the data it reaches. `peak` marks a year
-#' whose deviation is above that of the year before and that of the year
-#' after, so the first and the last year are never peaks.
+#' A peak is a year with a larger deviation than the years before and after.
+#' The first and the last year are never peaks.
 #'
-#' `cited_span` keeps the rows of those years after the medians are taken,
-#' so the medians at its ends still see the years outside it. bibliometrix
-#' keeps by default the years from 100 to 3 before the latest paper; here
-#' the default keeps every year, and that window is one call away:
-#' `cited_span = c(latest - 100, latest - 3)`.
+#' @section Interpretation:
+#' A positive deviation indicates more references than in the neighbouring
+#' years. A large peak indicates one or several highly cited works, listed in
+#' the table `references`. A peak is defined relative to the adjacent years only,
+#' and the deviation of a peak can be 0 or negative.
 #'
+#' @section Assumptions:
+#' * Every appearance of a reference counts. A work cited by ten papers counts
+#'   ten times.
+#' * References without a readable year are excluded, with a message.
+#' * The table `references` distinguishes references by text. Variants of one
+#'   work are separate rows; [reference_clean()] unifies them. The deviations do
+#'   not depend on the spelling.
+#' * The medians are estimated before `cited_span` is applied. bibliometrix
+#'   retains by default the cited years from 100 to 3 years before the latest
+#'   paper.
 #' @inheritParams keyword_descriptives
-#' @param data A data frame of papers, one row per paper, with the cited
-#'   references in a column `references` (tidy data) or `CR` (a bibliometrix
-#'   data frame).
-#' @param cited_span The cited years to keep in both tables: two numbers, the
-#'   first and the last year, both included, the first no later than the
-#'   second; `NA` leaves an end open, as in `c(1950, NA)`. Default `NULL`:
-#'   every year.
-#' @param median_window The five-year window of the median: `"centered"`
-#'   (default) or `"backward"`. Another value is refused with
-#'   `scientometrics_bad_input`.
+#' @param data A bibliography, one row per paper, with the cited references in
+#'   the column `references` or `CR`.
+#' @param cited_span First and last cited year in both tables, such as
+#'   `c(1950, 2000)`, both included; `NA` leaves an end open. Default `NULL`, all
+#'   cited years.
+#' @param median_window Window of the median: `"centered"` (default), two years
+#'   on each side, or `"backward"`, the four years before.
+#' @param span First and last year of the analysis, such as `c(2000, 2025)`, both
+#'   included; `NA` leaves an end open. Papers outside the span and papers
+#'   without a year are excluded before the analysis. Default `NULL`, all
+#'   papers.
+#' @param drop Years excluded before the analysis, such as `2026` for an
+#'   incomplete year. Default `NULL`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`, or
+#'   the type of figure, such as `"bar"`.
+#' @param cited Cited references stored apart from the papers: a table of
+#'   [reference_read()] or [reference_extract()] created with `id` and matched to
+#'   the column `id` of `data`, which then contains no references. The table
+#'   excludes papers without a year and contains a work repeated in one paper
+#'   once. Default `NULL`.
 #'
-#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
-#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
-#' @param cited The references of the papers, for papers read without them:
-#'   the table of [reference_read()] (or [reference_extract()]) read with
-#'   `id`, matched to `data` by `id` (see [reference_read()]). The
-#'   references of a paper without a year are not in the table. Default
-#'   `NULL`: the references are in `data`.
-#' @return A `scientometrics_result` with two tables.
+#' @return A `scientometrics_result` with two tables. `plot()` draws the
+#'   references and the deviation by cited year, with labels for up to five of
+#'   the largest peaks.
 #'
-#'   `get_results(x, "reference_years")` (also `as.data.frame(x)`) has one
-#'   row per cited year: `year`; `references` (appearances of references of
-#'   that year); `median` (the median of the window); `deviation`
-#'   (`references` minus `median`); and `peak` (`TRUE` for a local maximum of
-#'   `deviation`).
+#'   `get_results(x, "reference_years")`, one row per cited year, including years
+#'   without references:
+#'   * `year`: cited year;
+#'   * `references`: number of references, \eqn{n_t};
+#'   * `median`, `deviation`: five-year median and deviation \eqn{d_t};
+#'   * `peak`: whether the year is a peak.
 #'
-#'   `get_results(x, "references")` has one row per distinct reference with a
-#'   year in `cited_span`, sorted by year, then most cited: `year`,
-#'   `reference` (the text), `citations` (appearances) and `papers` (citing
-#'   papers). `plot(x)` draws the references and the deviation by year, with
-#'   the five highest peaks named by their year.
+#'   `get_results(x, "references")`, one row per distinct reference, by year and
+#'   in descending order of citations:
+#'   * `year`, `reference`: cited year and text of the reference;
+#'   * `citations`: number of appearances;
+#'   * `papers`: number of citing papers.
 #'
-#'   Raises `scientometrics_bad_input` for a bad `data`, `sep` or
-#'   `cited_span`, when the reference column is absent or holds no reference,
-#'   when no reference has a year, or when no reference has a year in
+#' @section Conditions:
+#' * Error `scientometrics_bad_input`: invalid argument; no column of references;
+#'   no reference; no reference with a readable year, or none within
 #'   `cited_span`.
-#'
-#' @references
-#' Marx, W., Bornmann, L., Barth, A., & Leydesdorff, L. (2014). Detecting
-#' the historical roots of research fields by reference publication year
-#' spectroscopy (RPYS). *Journal of the Association for Information Science
-#' and Technology*, 65(4), 751-764. \doi{10.1002/asi.23089}
+#' * Message: numbers of papers without references and of references without a
+#'   year.
 #'
 #' @examples
 #' papers <- data.frame(
@@ -1430,149 +1309,98 @@ reference_years <- function(data, cited_span = NULL, median_window = c("centered
   by
 }
 
-#' Link each cited reference to the paper of the data it cites
+#' Match cited references to the papers of a corpus
 #'
 #' @description
-#' `reference_match()` finds, for each cited reference, the paper of the
-#' data it cites, if any. It answers which papers of a collection cite which
-#' others: the local citations, on which [citation_local()],
-#' [citation_historiograph()] and [citation_disruption()] are built. Scopus writes a
-#' reference as text, not as an identifier, so the link is found by
-#' matching: by DOI, then by first author, year and title, the rule of
-#' bibliometrix's historiograph (Garfield, 2004).
-#' Matching references to records is error-prone in every database (Olensky,
-#' Schmidt & van Eck, 2016); the second table says how many references each
-#' rule matched.
+#' `reference_match()` identifies the cited references that refer to papers of
+#' the corpus, by DOI and by first author, year and title. The matches are the
+#' citations within the corpus used by [citation_local()],
+#' [citation_historiograph()] and [citation_disruption()].
 #'
-#' @details
-#' The rules are tried in the order of `by`; a reference matched by one rule
-#' is not tried by the next.
+#' The matching of references to records contains errors in all databases. The table `matching` gives the number of references
+#' matched by each rule.
 #'
-#' * `"doi"`: the DOI written in the reference is the DOI of the paper
-#'   (capitals, `https://doi.org/` and `doi:` overlooked). Scopus writes a
-#'   DOI in few references, but where it is written it identifies the work.
-#' * `"title"`: the rule of bibliometrix (`histNetwork()`): the first
-#'   author of the reference has the family name of the first author of
-#'   the paper, the year in brackets is the paper's year, and the whole
-#'   title of the paper is in the text of the reference. A family name is
-#'   compared by its first word, as bibliometrix compares it (`VAN DER BERG`
-#'   is `VAN`), read from the name as it is written: the first piece of the
-#'   reference before a comma; on the paper, `Family, Given`, `Given
-#'   Family`, or a name in capitals with up to four initials at its end
-#'   (`JOAQUIN JJB`, as bibliometrix writes it), a `JR` at the end set
-#'   aside.
+#' @section Matching rules:
+#' The rules are applied in the order of `by`. A reference matched by one rule is
+#' not compared by the next.
+#' * `"doi"`: the DOI in the reference equals the DOI of the paper. A reference
+#'   that consists of an OpenAlex, Lens or Dimensions identifier, or states a
+#'   PubMed ID, is matched by that identifier.
+#' * `"title"`: the first author, the year and the title agree. Family names are
+#'   compared by their first word, without accents. The title of the paper must
+#'   occur as whole words between the authors and the first number of the
+#'   reference, with at least half of the words of the part of the text that
+#'   contains it. Parts end at commas, full stops and brackets. `Attention` is
+#'   therefore not the title of `Smith J., Attention in classrooms, J X, (2001)`.
+#' * References without a title (Web of Science) are matched under `"title"` by
+#'   year, source, first page or article number, and first author. The volume
+#'   replaces a missing page. A conflicting volume or page excludes the match.
 #'
-#' Five choices differ from bibliometrix, each toward a match that is
-#' right:
-#' * Accents are folded (`KONIG J.` is `KONIG J` with its accent, which
-#'   bibliometrix misses), and a hyphen also ends the first word of a
-#'   family name (`DE-BOER H.` is `DE BOER H`).
-#' * The title must be in the reference as whole words (bibliometrix accepts
-#'   `PANDEMIC` inside `PANDEMICPROSPECTS`).
-#' * The title must lie in the title part of the reference: after its
-#'   authors (as [reference_ranking()] reads them) and before its first number
-#'   (a volume, pages, a year), so a paper whose title is the cited author's
-#'   name is not matched by the name. There it must be the reference's title,
-#'   not a phrase inside a longer one: its words must be at least half the
-#'   words of the piece it lies in, at one of the places it lies in (a piece
-#'   ends at a comma, a stop or a bracket; a colon or a question mark does not
-#'   end one). `Attention` is not the title of `Smith J., Attention in
-#'   classrooms, J X, (2001)` (one word of three), nor `Learning analytics`
-#'   that of `Social learning analytics: Navigating the changing settings of
-#'   higher education` (two of ten). The title is read as written first; only
-#'   a reference that then matches no paper is read again without the words a
-#'   database writes around a title: a year before it (`2001 Attention`) and
-#'   `Conference Paper`, `Conference or Workshop Item`, `Journal Article`,
-#'   `Book Chapter` or `Authors` after it (so `Supporting Authors` is the
-#'   title of `Smith J., Supporting Authors, J X, 1, (2001)`). Other words
-#'   around a title lower the share; a reference buried in them can be missed.
-#' * DOIs are compared as whole tokens, a `;` inside one included
-#'   (`10.1234/j;alpha` is not `10.1234/j;beta`), both by the rule `"doi"` and
-#'   as a guard of the title rule: a reference that states a DOI other than the
-#'   paper's is another work, whatever its title. A DOI of the old Wiley form
-#'   cut at its `;` by the list (`...3.0.CO` for `...3.0.CO;2-O`) names the
-#'   paper whose DOI continues it, when exactly one paper's does.
-#' * Of several papers a reference matches by title, it points to the one
-#'   whose title is a whole piece of the title part (all its words); then to
-#'   the one whose title comes first in it, as a title comes before a source
-#'   (`Smith J., Attention, Journal Studies, 1, (2001)` is `Attention`, in a
-#'   source called `Journal Studies`); then to the one whose title has most
-#'   words (`Kim J., Learning analytics dashboards in schools, J Z, (2010)`
-#'   holds `Learning analytics dashboards`, three words of five). Papers left
-#'   level (two records of one work, two works with one title) each keep it,
-#'   as in bibliometrix, and it is counted in `several_papers` and in the
-#'   message; [citation_disruption()] leaves such a reference out of its
-#'   citation graph.
+#' A reference with a DOI different from that of the paper is never matched by
+#' title. The title rule follows `bibliometrix::histNetwork()`, which
+#' distinguishes accented letters, accepts a title inside a word or a longer
+#' title, and does not compare DOIs.
 #'
-#' Text is compared in capitals, every sign a space. A reference matched by
-#' DOI that names two papers (two records with one DOI) points to each.
-#' A reference that matches only its own paper is left out and counted in
-#' `own_paper`. Nothing else is left out, and nothing is merged: run
-#' [reference_clean()] first to make the spellings of a work one.
+#' @section Ties:
+#' When the titles of several papers occur in a reference, a title that is a
+#' complete part of the text has priority, followed by the first title in the
+#' text and the title with the most words. Papers that remain tied, such as two
+#' records of one work, all receive the reference. `candidates` and
+#' `several_papers` report these references, and [citation_disruption()]
+#' excludes them.
 #'
-#' @section Known limits:
-#' * Two papers by one first author and year with one title (`Attention`
-#'   and `Attention`) both receive a reference to that title: the matches
-#'   name both, with `candidates = 2`, and the reference is counted in
-#'   `several_papers`.
-#' * A reference glued to the one before it by the database (two references
-#'   in one piece, the first with its numbers) is matched only by the title
-#'   of the first: the title of the second lies after a number.
-#' * With `sep = ";"` a DOI holding `;` is cut by the list itself, so a
-#'   reference to `10.1234/j;beta` reads as `10.1234/j` and names a paper
-#'   whose DOI is `10.1234/j;alpha` when it is the only one so continued: the
-#'   conflict is no longer in the text.
-#'
+#' @section Assumptions:
+#' * References that match only the citing paper are excluded and counted in
+#'   `own_paper`.
+#' * Two references in one entry of the list are matched by the first title only.
+#' * With `sep = ";"`, a DOI that contains ";" is truncated. The truncated DOI is
+#'   matched when exactly one paper has a DOI that continues it, which can be
+#'   the wrong paper.
+#' * Additional words next to a title can prevent a match. Common additions of
+#'   databases, such as `Conference Paper`, are ignored when the text as written
+#'   has no match.
 #' @inheritParams keyword_descriptives
-#' @param data A data frame of papers, one row per paper: the cited
-#'   references (`references` or `CR`), and for the rules the first authors
-#'   (`AU`), years (`PY`), titles (`TI`) and DOIs (`DI`) of the papers. A
-#'   rule whose columns are missing matches nothing.
-#' @param by The rules, in the order they are tried: `"doi"`, `"title"` or
-#'   both, each once. Default `c("doi", "title")`. `by = "title"` is the rule
-#'   of bibliometrix alone, with the differences of the details.
-#' @param id The column that identifies the papers in the result. Default
-#'   `NULL`: the column `id` when the data has one, else `SR` (a bibliometrix
-#'   data frame), else the row number. Its values must be present and
-#'   distinct.
-#' @param strip_quotes Whether quote characters at the two ends of each
-#'   reference are removed, as bibnets does: `TRUE` (default) or `FALSE`.
+#' @param data A bibliography, one row per paper, with the cited references
+#'   (`references` or `CR`) and the fields compared: DOI (`DI`), first author
+#'   (`AU`), year (`PY`) and title (`TI`); for references without a title also
+#'   source, volume and pages. A rule without its fields matches no reference.
+#' @param by Matching rules in the order of application: `"doi"`, `"title"` or
+#'   both. Default `c("doi", "title")`.
+#' @param id Column of paper identifiers in the result, with unique values.
+#'   Default `NULL`: `id`, `SR` or the row number, the first available.
+#' @param strip_quotes Whether to remove quotation marks at both ends of a
+#'   reference. Default `TRUE`.
+#' @param span First and last year of the analysis, such as `c(2000, 2025)`, both
+#'   included; `NA` leaves an end open. Papers outside the span and papers
+#'   without a year are excluded before the analysis. Default `NULL`, all
+#'   papers.
+#' @param drop Years excluded before the analysis, such as `2026` for an
+#'   incomplete year. Default `NULL`.
+#' @param cited Cited references stored apart from the papers: a table of
+#'   [reference_read()] or [reference_extract()] created with `id` and matched to
+#'   the column `id` of `data`, which then contains no references. The table
+#'   excludes papers without a year and contains a work repeated in one paper
+#'   once. Default `NULL`.
 #'
-#' @param cited The references of the papers, for papers read without them:
-#'   the table of [reference_read()] (or [reference_extract()]) read with
-#'   `id`, matched to `data` by `id` (see [reference_read()]). The
-#'   references of a paper without a year are not in the table. Default
-#'   `NULL`: the references are in `data`.
 #' @return A `scientometrics_result` with two tables.
 #'
-#'   `get_results(x, "matches")` (also `as.data.frame(x)`) has one row per
-#'   appearance of a reference that points to another paper of the data:
-#'   `citing` and `cited` (the identifiers of the two papers); `reference`
-#'   (the text); `rule` (`"doi"` or `"title"`, the rule that matched it); and
-#'   `candidates` (the number of papers the reference matched; above 1 for a
-#'   tie).
+#'   `get_results(x, "matches")`, one row per reference and matched paper:
+#'   * `citing`, `cited`: identifiers of the citing and the cited paper;
+#'   * `reference`: text of the reference;
+#'   * `rule`: `"doi"` or `"title"`;
+#'   * `candidates`: number of papers matched by the reference.
 #'
-#'   `get_results(x, "matching")` has one row per rule of `by`, in order, and
-#'   one for the references no rule matched (`"none"`): `rule`; `references`
-#'   (appearances of references); `percent_references` (their share of all
-#'   appearances, summing to 100); `own_paper` (of them, those pointing only
-#'   to the paper that lists them, left out of the matches); and
-#'   `several_papers` (those matching more than one paper). A message gives
-#'   the same counts.
+#'   `get_results(x, "matching")`, one row per rule, and `"none"` for references
+#'   without a match:
+#'   * `rule`: matching rule;
+#'   * `references`, `percent_references`: number and percentage of references;
+#'   * `own_paper`: number of references that match only the citing paper;
+#'   * `several_papers`: number of references that match several papers.
 #'
-#'   Raises `scientometrics_bad_input` for a bad `data`, `by`, `id`,
-#'   `strip_quotes` or `sep`, when the reference column is absent or holds no
-#'   reference, or when the identifiers are missing or repeated.
-#'
-#' @references
-#' Garfield, E. (2004). Historiographic mapping of knowledge domains
-#' literature. *Journal of Information Science*, 30(2), 119-145.
-#' \doi{10.1177/0165551504042802}
-#'
-#' Olensky, M., Schmidt, M., & van Eck, N. J. (2016). Evaluation of the
-#' citation matching algorithms of CWTS and iFQ in comparison to the Web of
-#' Science. *Journal of the Association for Information Science and
-#' Technology*, 67(10), 2550-2564. \doi{10.1002/asi.23590}
+#' @section Conditions:
+#' * Error `scientometrics_bad_input`: invalid argument; no column of references;
+#'   no reference; missing or repeated identifiers.
+#' * Message: numbers of references by rule.
 #'
 #' @examples
 #' papers <- data.frame(
@@ -1638,79 +1466,67 @@ reference_match <- function(data, by = c("doi", "title"), id = NULL, strip_quote
   list(papers = papers, matching = found$summary, label = stats::setNames(label, ids), found = found, ids = ids)
 }
 
-#' Count how often each paper and each author is cited by the other papers of
-#' the data
+#' Estimate local citation scores of papers and authors
 #'
 #' @description
-#' `citation_local()` counts how often each paper of the data is cited by
-#' the other papers of the data, its local citation score (LCS), and sets it
-#' beside its global citation score (GCS, the citations the database counts
-#' from everywhere). It answers which papers matter within the collection
-#' itself, not only in the whole literature: a paper with many global and few
-#' local citations is cited mostly from outside the field the data covers
-#' (Garfield, 2004). It returns what `bibliometrix::localCitations()` returns,
-#' per paper and per author. The scores are
-#' computed by [bibnets::local_citations()], on the links that
-#' [reference_match()] finds.
+#' The local citation score (LCS) of a paper is the number of papers of the
+#' corpus that cite the paper. `citation_local()` gives the LCS
+#' of papers and authors and the global citation score (GCS), the number of
+#' citations in the database. The scores are computed by
+#' [bibnets::local_citations()] from the matches of [reference_match()].
 #'
-#' @details
-#' bibnets needs references that use the identifiers of the papers. Scopus
-#' writes them as text, so each reference is first matched to the paper it
-#' cites by the rules of `by` (see [reference_match()]); the papers are
-#' then handed to bibnets with, as references, the identifiers of the
-#' papers they cite, each once: a paper citing a work in two spellings
-#' cites it once, and a paper does not cite itself. `references`, `sep`,
-#' `strip_quotes` and `id` are the arguments of bibnets, with its names and
-#' defaults, and say how the data is read.
+#' @section Estimator:
+#' The LCS of paper \eqn{i} is the number of distinct papers
+#' \eqn{j \ne i}{j, j not equal to i,} with a reference matched to \eqn{i}. The
+#' LCS of an author is the sum over the papers of the author, with full counting:
+#' every author of a paper receives the whole score.
 #'
-#' The LCS of a paper \eqn{i} is the number of distinct papers \eqn{j \ne i}
-#' of the data with a reference matched to \eqn{i}. The LCS of an author is
-#' the sum of the LCS of the author's papers, as in bibliometrix (full
-#' counting): a paper with three authors adds its score to each.
+#' @section Interpretation:
+#' The LCS measures citation within the corpus and the GCS citation in the whole
+#' database. A paper with a high GCS and a low LCS is cited mainly from outside
+#' the corpus.
 #'
+#' @section Assumptions:
+#' * The scores depend on the coverage of the corpus and on the matching of
+#'   references; see [reference_match()].
+#' * Authors are identified by name. Names that differ only in capitals or
+#'   spacing are one author.
 #' @inheritParams reference_match
-#' @param references The column of the cited references: one string.
-#'   Default `"references"` (`CR` in a bibliometrix data frame).
-#' @param n How many papers to return, most locally cited first: a whole
-#'   number of 1 or more, or `Inf` or `"all"` for every paper. Default 20.
-#'   The papers returned are the papers printed and the papers drawn. The
-#'   scores of the authors are counted on every paper, whatever `n`.
+#' @param references Column of the cited references. Default `"references"`,
+#'   which also finds the column `CR`.
+#' @param n Number of papers returned and drawn, the most locally cited first; a
+#'   positive integer, or `Inf` or `"all"` for all papers. Default 20. The scores
+#'   of authors include all papers for every `n`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`, or
+#'   the type of figure, such as `"bar"`.
 #'
-#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
-#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
-#' @param cited The references of the papers, for papers read without them:
-#'   the table of [reference_read()] (or [reference_extract()]) read with
-#'   `id`, matched to `data` by `id` (see [reference_read()]). The
-#'   references of a paper without a year are not in the table. Default
-#'   `NULL`: the references are in `data`.
-#' @return A `scientometrics_result` with three tables.
+#' @return A `scientometrics_result` with three tables. `plot()` draws the local
+#'   citation scores as bars.
 #'
-#'   `get_results(x, "local_citations")` (also `as.data.frame(x)`) holds the
-#'   first `n` rows of the table of [bibnets::local_citations()] as bibnets
-#'   returns it: one row per paper, most locally cited first, ties in the
-#'   order of the data. Its columns are `id` (the identifier of the paper,
-#'   see `id`) and `lcs`, then those the data allows: `gcs` (the `TC` of the
-#'   data), `year` (`PY`), `title` (`TI`), `journal` (`SO`) and `doi` (`DI`).
+#'   `get_results(x, "local_citations")`, one row for each of the `n` papers with
+#'   the highest LCS, with ties in the order of the data:
+#'   * `id`: identifier of the paper;
+#'   * `lcs`, `gcs`: local and global citation score;
+#'   * `year`, `title`, `journal`, `doi`: year, title, source and DOI.
 #'
-#'   `get_results(x, "authors")` has one row per author (`AU`, as written),
-#'   most local citations first, then most papers, then by name: `author`,
-#'   `papers` (the author's papers in the data) and `local_citations` (the
-#'   sum of the LCS of those papers).
+#'   Columns absent from the data are omitted.
 #'
-#'   `get_results(x, "matching")` counts the references by matching rule, as
-#'   in [reference_match()]. `plot(x)` draws one bar for each paper of the
-#'   table, and `plot(x, n = 5)` the first five.
+#'   `get_results(x, "authors")`, one row per author, in descending order of LCS:
+#'   * `author`: author;
+#'   * `papers`: number of papers in the corpus;
+#'   * `local_citations`: LCS of the author.
 #'
-#'   Raises `scientometrics_bad_input` for a bad `data`, `by`, `id`,
-#'   `references`, `strip_quotes`, `sep` or `n`, and
-#'   `scientometrics_missing_package` when bibnets is not installed.
-#'   `plot(x)` raises `scientometrics_bad_input` when no paper of the data is
-#'   cited by another.
+#'   `get_results(x, "matching")`, one row per matching rule, as in
+#'   [reference_match()].
 #'
-#' @references
-#' Garfield, E. (2004). Historiographic mapping of knowledge domains
-#' literature. *Journal of Information Science*, 30(2), 119-145.
-#' \doi{10.1177/0165551504042802}
+#' @section Conditions:
+#' * Error `scientometrics_bad_input`: invalid argument; no column of references
+#'   or authors; no reference; missing or repeated identifiers; `plot()` of a
+#'   corpus without local citations.
+#' * Error `scientometrics_missing_package`: package bibnets not installed.
+#' * Warning `scientometrics_no_figure`: `plot = TRUE` for a corpus without local
+#'   citations.
+#' * Message: numbers of references by matching rule.
 #'
 #' @examples
 #' papers <- data.frame(
@@ -1773,170 +1589,108 @@ citation_local <- function(data, references = "references", sep = ";", strip_quo
   .bb_bars(shown, format(shown$lcs, big.mark = ",", trim = TRUE), NULL, "Local citations")
 }
 
-#' Select the most locally cited papers and the citations among them, laid
-#' out in time
+#' Construct the historiograph of a field
 #'
 #' @description
-#' `citation_historiograph()` keeps the `n` works most cited by the papers of
-#' the data and lists the citations they receive, each with the years of the
-#' citing and the cited work. Laid out by year, these works and links form
-#' the historiograph of a field (Garfield, 2004; Garfield, Pudovkin &
-#' Istomin, 2003): which works the later papers of the collection build on,
-#' and in what order. It returns what `bibliometrix::histNetwork()` and
-#' `histPlot()` show. The tables are built by
-#' [bibnets::historiograph()], on the links that [reference_match()] finds.
+#' A historiograph shows the works most cited by a corpus in order of
+#' publication year, with the citations among the works. `citation_historiograph()` selects the works with the
+#' highest local citation score (LCS), the number of papers of the corpus that
+#' cite the work. The tables are constructed by [bibnets::historiograph()] from
+#' the matches of [reference_match()].
 #'
-#' @details
-#' **The links.** The references are matched to the papers as in
-#' [citation_local()], once, under the rules of `by` and with `strip_quotes`
-#' as given, and the papers are handed to bibnets with, as references, the
-#' identifiers of the works they cite, each once. `references`, `sep`,
-#' `strip_quotes` and `id` say how the data is read. A paper does not cite
-#' itself: a reference of a paper to itself gives no link, however it is
-#' written.
+#' By default, works outside the corpus are included. `outside = FALSE`
+#' restricts the historiograph to the papers of the corpus.
 #'
-#' **Which work a reference is** (`outside = TRUE`). A reference matched to
-#' a paper of the data is that paper. A reference that fits two papers of
-#' the data or more (two records of one work, two papers with one DOI) is
-#' read as the paper whose identifier comes first when the identifiers are
-#' sorted as text in code-point order, so the order of the rows does not
-#' decide; a message counts these references. Any other reference is a work
-#' outside the data, known by:
-#' 1. its DOI, in lower case and without `https://doi.org/`, when it states
-#'    one (`doi:10.1145/1118178.1118215`): references with one DOI are one
-#'    work whatever pages they give;
-#' 2. else its identifier, when the reference is an identifier (an OpenAlex
-#'    work, `id:W2162700863`);
-#' 3. else the key [references()] uses, the first author, the year and the
-#'    first page or the start of the title (`work:WING|2006|P33`). Two
-#'    references with one such key and different DOIs are two works. A
-#'    reference without a DOI is the work of the one DOI the references of
-#'    its key state, when they state one and only one.
+#' @section Identification of works:
+#' A reference matched to a paper of the corpus is that paper. A reference that
+#' matches several papers is assigned to the paper with the first identifier in
+#' alphabetical order. A work outside the corpus is identified by the first
+#' available of:
+#' 1. the DOI;
+#' 2. the identifier that forms the reference, such as an OpenAlex code;
+#' 3. the first author, year and first page, or the start of the title, as in
+#'    [reference_extract()].
 #'
-#' A reference that the rules of `by` did not match is still the paper of
-#' the data when it is the same work, by the three steps above, as
-#' references that were matched to one paper: a paper of the data is one
-#' work in the result, never two. With a `by` that leaves out `"doi"`, a
-#' reference that states the DOI or the identifier of a paper of the data
-#' and is not matched to it is left out, and a message counts these
-#' references: the rule asked for does not make it that paper, and it is no
-#' other work.
+#' A reference without a DOI belongs to the work with a DOI when the references
+#' with the same author, year and page state a single DOI. An unmatched
+#' reference to the same work as references matched to one paper is also
+#' assigned to that paper. When `by` excludes `"doi"`, unmatched references with
+#' the DOI or identifier of a paper of the corpus are excluded, with a message.
 #'
-#' **Which works are kept.** The works are ranked by their local citation
-#' score (LCS), the number of papers of the data that cite them; those below
-#' `min_lcs` are dropped. Works tied are taken in the order in which the
-#' data first cites them (the papers of the data alone, with
-#' `outside = FALSE`: in the order of the data), so reordering the rows can
-#' change which of the works tied at the last place is kept. The score of a
-#' work does not depend on whether its year, or the year of the papers citing
-#' it, is known.
+#' @section Selection of works:
+#' Works with an LCS of at least `min_lcs` are ranked by LCS. Ties are resolved
+#' by the order of the first citation in the data, or by the order of the papers
+#' with `outside = FALSE`. The order of the rows can therefore change the works
+#' selected at the last rank.
 #'
-#' `min_lcs = 0` also keeps the papers of the data that no paper cites, after
-#' the works that are cited, with `outside = TRUE` as with `outside = FALSE`.
-#' A work outside the data is known only because a paper cites it, so its
-#' score is 1 at the least.
+#' Works without a year appear in the table and are omitted from the figure. The
+#' table contains the ranking up to the `n`-th work with a year, and can
+#' therefore exceed `n` rows. With fewer than `n` dated works, the table contains
+#' the first `n` works and all dated works.
 #'
-#' **Works without a year.** A work whose year is not known cannot be set on
-#' the axis of the years: it stays in the table with `year = NA` and is not
-#' drawn. Such a work does not take the place of a work that can be drawn:
-#' the table holds the ranking down to the `n`-th work with a year, so the
-#' figure draws `n` works when the data has them, and the works without a
-#' year that rank before the last of them are rows besides. When fewer than
-#' `n` works have a year, the table holds the first `n` works of the ranking
-#' and every work with a year. A message counts the works without a year and
-#' the citations between two works kept that are not drawn for it; the
-#' figure says the same under its axis.
-#'
-#' As in bibnets, the cited work of a link is a work kept, but the citing
-#' paper may be any paper of the data; the figure draws the links between
-#' the works kept.
-#'
+#' @section Assumptions:
+#' * The LCS depends on the coverage of the corpus and on the matching of
+#'   references; see [reference_match()].
+#' * The references of works outside the corpus are unknown without `fetch =
+#'   TRUE`. Citations among these works are then absent.
+#' * A work counts once per citing paper, and citations of a paper by itself are
+#'   excluded.
 #' @inheritParams citation_local
-#' @param data A data frame of papers, one row per paper, with the cited
-#'   references and the publication years (`PY`), and for the matching the
-#'   first authors (`AU`), titles (`TI`) and DOIs (`DI`).
-#' @param references The column of the cited references: one string, the
-#'   name of any column of `data`. Default `"references"` (`CR` in a
-#'   bibliometrix data frame).
-#' @param n How many of the most locally cited works to keep: a whole number
-#'   of 1 or more, or `Inf` or `"all"` for every one. Default 20. Works
-#'   without a year are not counted in `n` (see Details).
-#' @param min_lcs The smallest local citation score of a work kept: one
-#'   whole number of 0 or more. Default 1, so papers no other paper of the
-#'   data cites are left out; 0 keeps them too.
+#' @param data A bibliography, one row per paper, with the cited references and
+#'   the year (`PY`), and for the matching the first author (`AU`), title (`TI`)
+#'   and DOI (`DI`).
+#' @param n Number of works with a year, the most locally cited first; a positive
+#'   integer, or `Inf` or `"all"` for all works. Default 20.
+#' @param min_lcs Minimum LCS; a non-negative integer. Default 1. The value 0
+#'   includes the papers of the corpus without local citations.
+#' @param plot Whether to draw the figure as well: `FALSE` (default) or `TRUE`.
+#' @param outside Whether to include works outside the corpus. Default `TRUE`.
+#' @param cited_span With `outside = TRUE`, first and last publication year of the
+#'   works outside the corpus, such as `c(2000, 2026)`; `NA` leaves an end open.
+#'   Works outside the corpus without a year are then excluded. Papers of the
+#'   corpus are always included. Default `NULL`, all years.
+#' @param fetch With `outside = TRUE`, whether to retrieve the references of the
+#'   selected works outside the corpus from OpenAlex. Requires data read from
+#'   OpenAlex, with the identifiers of the cited works in `references_raw`; see
+#'   [reference_resolve()]. Failed requests are repeated, with at most five
+#'   attempts. Default `FALSE`.
+#' @param key OpenAlex API key for `fetch = TRUE`. Default `NULL`, the key stored
+#'   by [key_set()], if any.
 #'
-#' @param plot Whether to draw the result as well: `FALSE` (the default), or
-#'   `TRUE` for its figure. The result is returned either way.
-#' @param outside Whether the most cited works are kept whether or not they
-#'   are papers of the data (`TRUE`, the default), or only the papers of the
-#'   data (`FALSE`, the historiograph of Garfield). A field stands on works
-#'   that a collection of its own journals cites and does not hold: with
-#'   `outside = TRUE` they are in the figure, where the history begins.
-#' @param cited_span With `outside = TRUE`, the first and the last year of
-#'   publication of the works outside the data that are kept, as
-#'   `c(2000, 2026)`; `NA` leaves an end open, so `c(NA, 2000)` keeps the
-#'   works up to 2000. Default `NULL`: every year. One early classic sets the
-#'   years of the figure far apart. A work outside the data without a year
-#'   lies in no span and is left out when one is given; a paper of the data
-#'   is never left out.
-#' @param fetch With `outside = TRUE`, whether OpenAlex is asked what the
-#'   works outside the data cite (`TRUE`), so that the citations between
-#'   them are drawn. Default `FALSE`: only the citations by the papers of
-#'   the data are known. For data read from OpenAlex, with the identifiers
-#'   of the cited works in `references_raw` (see [reference_resolve()]). A
-#'   request that fails for a time (too many requests, a busy server, a
-#'   dropped connection) is made again, up to five times. A request that
-#'   still fails is not an empty reference list: the work is marked as not
-#'   read in the column `references_read`, and a warning says how many works
-#'   could not be read and why.
-#' @param key With `fetch = TRUE`, an OpenAlex API key. Default `NULL`: the
-#'   key stored by [key_set()] when there is one.
-#' @param cited The references of the papers, for papers read without them:
-#'   the table of [reference_read()] (or [reference_extract()]) read with
-#'   `id`, matched to `data` by `id` (see [reference_read()]). The
-#'   references of a paper without a year are not in the table. Default
-#'   `NULL`: the references are in `data`.
-#' @return A `scientometrics_result` with three tables; the first two are
-#'   those of [bibnets::historiograph()].
+#' @return A `scientometrics_result` with three tables. `plot()` draws the works
+#'   by year and the citations among them.
 #'
-#'   `get_results(x, "historiograph")` (bibnets' `nodes`; also
-#'   `as.data.frame(x)`) has one row per work kept, most locally cited
-#'   first: `id` (the identifier of a paper of the data; `doi:`, `id:` or
-#'   `work:` and the identity of a work outside it, see Details) and `lcs`,
-#'   `in_data` (whether the work is a paper of the data), then those the data
-#'   allows: `gcs` (`TC`), `year` (`NA` when it is not known), `title`,
-#'   `journal` and `doi`. With `fetch = TRUE`, `references_read` says whether
-#'   the references of the work are known: `TRUE` for a paper of the data and
-#'   for a work whose reference list OpenAlex gave, `FALSE` for a work whose
-#'   list could not be read (the request failed, or the data holds no
-#'   OpenAlex identifier for it).
+#'   `get_results(x, "historiograph")`, one row per work, in descending order of
+#'   LCS:
+#'   * `id`: identifier of a paper of the corpus, or the identity of a work
+#'     outside the corpus with the prefix `doi:`, `id:` or `work:`;
+#'   * `lcs`: local citation score;
+#'   * `in_data`: whether the work is a paper of the corpus;
+#'   * `gcs`, `year`, `title`, `journal`, `doi`: citations in the database, year,
+#'     title, source and DOI, for columns present in the data; `NA` when unknown;
+#'   * `references_read`: with `fetch = TRUE`, whether the references of the work
+#'     are known.
 #'
-#'   `get_results(x, "edges")` has one row per citation of a work kept:
-#'   `from` (the citing work), `to` (the cited work), `year_from` and
-#'   `year_to` (their years).
+#'   `get_results(x, "edges")`, one row per citation of a selected work:
+#'   * `from`, `to`: citing and cited work; the citing work can be any paper of
+#'     the corpus;
+#'   * `year_from`, `year_to`: publication years of the two works.
 #'
-#'   `get_results(x, "matching")` counts the references by matching rule, as
-#'   in [reference_match()]. `plot(x)` draws the works by year and the
-#'   citations among them; the works without a year are not drawn and are
-#'   counted under the figure.
+#'   `get_results(x, "matching")`, one row per matching rule, as in
+#'   [reference_match()].
 #'
-#'   Raises `scientometrics_bad_input` for a bad `data`, `by`, `id`,
-#'   `references`, `strip_quotes`, `sep`, `n`, `min_lcs`, `outside`,
-#'   `cited_span`, `fetch` or `plot`, or when `PY` is absent, and
-#'   `scientometrics_missing_package` when bibnets is not installed.
-#'   `plot(x)` raises `scientometrics_bad_input` when no work kept has a
-#'   year. With `fetch = TRUE`, warns `scientometrics_openalex_failed` when
-#'   the reference list of a work could not be read.
-#'
-#' @references
-#' Garfield, E. (2004). Historiographic mapping of knowledge domains
-#' literature. *Journal of Information Science*, 30(2), 119-145.
-#' \doi{10.1177/0165551504042802}
-#'
-#' Garfield, E., Pudovkin, A. I., & Istomin, V. S. (2003). Why do we need
-#' algorithmic historiography? *Journal of the American Society for
-#' Information Science and Technology*, 54(5), 400-412.
-#' \doi{10.1002/asi.10226}
+#' @section Conditions:
+#' * Error `scientometrics_bad_input`: invalid argument; no column of references
+#'   or years; no reference; missing or repeated identifiers; `outside = TRUE`
+#'   with a version of bibnets without this option; `fetch = TRUE` without
+#'   OpenAlex identifiers; `plot()` without a dated work.
+#' * Error `scientometrics_missing_package`: package bibnets not installed, or
+#'   httr2 with `fetch = TRUE`.
+#' * Warning `scientometrics_openalex_failed`: references of a work not retrieved
+#'   from OpenAlex. The work has `references_read` `FALSE`.
+#' * Warning `scientometrics_no_figure`: `plot = TRUE` without a dated work.
+#' * Message: numbers of matched references, of works outside the corpus and of
+#'   works without a year.
 #'
 #' @examples
 #' papers <- data.frame(

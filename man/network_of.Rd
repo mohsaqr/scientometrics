@@ -2,7 +2,7 @@
 % Please edit documentation in R/describe_more.R
 \name{network_of}
 \alias{network_of}
-\title{Build a co-authorship, co-word or other bibliometric network}
+\title{Construct a bibliometric network}
 \usage{
 network_of(
   data,
@@ -23,96 +23,107 @@ network_of(
 )
 }
 \arguments{
-\item{data}{A bibliography, one row per paper: a data frame with the tidy
-columns of \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
-a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
-one paper share a cell, separated by \code{sep}.}
+\item{data}{A bibliography, one row per paper, with the columns of
+\code{\link[=data_read]{data_read()}} and \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year}
+...), or a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several
+values in one cell are separated by \code{sep}.}
 
-\item{network}{The nodes: \code{"authors"} (default), \code{"keywords"},
+\item{network}{Nodes of the network: \code{"authors"} (default), \code{"keywords"},
 \code{"keywords_plus"}, \code{"countries"}, \code{"institutions"}, \code{"sources"} or
-\code{"references"}. Each goes to its bibnets function:
-\code{\link[bibnets:author_network]{bibnets::author_network()}}, \code{\link[bibnets:keyword_network]{bibnets::keyword_network()}},
-\code{\link[bibnets:country_network]{bibnets::country_network()}}, \code{\link[bibnets:institution_network]{bibnets::institution_network()}},
-\code{\link[bibnets:source_network]{bibnets::source_network()}}, \code{\link[bibnets:reference_network]{bibnets::reference_network()}}.}
+\code{"references"}.}
 
-\item{counting}{How a paper counts for a link, as in bibnets: \code{"full"}
-(default), \code{"fractional"}, \code{"paper"}, \code{"strength"}, and for authors the
-methods by position (\code{"harmonic"}, \code{"arithmetic"}, \code{"geometric"},
-\code{"first_last"} and the others).}
+\item{counting}{Counting method of bibnets: \code{"full"} (default), \code{"fractional"},
+\code{"paper"} or \code{"strength"}; for authors also the methods by position on the
+byline, such as \code{"harmonic"}, \code{"arithmetic"}, \code{"geometric"} and
+\code{"first_last"}.}
 
-\item{similarity}{How a link is put in proportion to its two ends, as in
-bibnets: \code{"none"} (default), \code{"association"}, \code{"cosine"}, \code{"jaccard"},
+\item{similarity}{Normalisation of the weights by the frequencies of the two
+entries: \code{"none"} (default), \code{"association"}, \code{"cosine"}, \code{"jaccard"},
 \code{"inclusion"} or \code{"equivalence"}.}
 
-\item{threshold}{The smallest weight a link is kept at. Default 0: all.}
+\item{threshold}{Minimum weight of a link. Default 0, all links.}
 
-\item{min_occur}{The fewest papers an entry is kept with. Default 1.}
+\item{min_occur}{Minimum number of papers per entry. Default 1. bibnets does
+not apply it with a counting method by position.}
 
-\item{n}{Keep the \code{n} entries with most papers and the links among them (the
-\code{top_n} of bibnets): a whole number of 1 or more; \code{NULL}, \code{Inf} or \code{"all"}
-keeps every entry. Default \code{NULL}: every entry.}
+\item{n}{Number of entries in the network, the most frequent first; a positive
+integer. Default \code{NULL}, all entries, as are \code{Inf} and \code{"all"}.}
 
-\item{column}{The column that holds the nodes. Default \code{NULL}: \code{AU}, \code{DE},
-\code{ID}, \code{AU_CO}, \code{AU_UN}, \code{SO} or \code{CR}.}
+\item{column}{Column of the nodes. Default \code{NULL}, the column of the field:
+\code{AU}, \code{DE}, \code{ID}, \code{AU_CO}, \code{AU_UN}, \code{SO} or \code{CR}.}
 
-\item{sep}{The separator between the values of one cell. Default \code{";"}.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)},
+both included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers.}
 
-\item{remove}{Values left out of the entries described: the
-search terms of the study or words too general to say anything. A
-character vector, or a data frame or file whose first column holds them.
-Only a whole value is left out, never part of one; capitals and spacing
-are overlooked. The data is not changed, and a message counts what was
-left out. Default \code{NULL}: nothing.}
+\item{remove}{Values excluded from the counts, such as the search terms of
+the study: a character vector, or a data frame, .xlsx or .csv file with the
+values in the first column. Whole values are matched, ignoring case and
+repeated spaces. Default \code{NULL}.}
 
-\item{cited}{The references of the papers, for papers read without them:
-the table of \code{\link[=reference_read]{reference_read()}} (or \code{\link[=reference_extract]{reference_extract()}}) read with
-\code{id}, matched to \code{data} by \code{id} (see \code{\link[=reference_read]{reference_read()}}). The
-references of a paper without a year are not in the table. Default
-\code{NULL}: the references are in \code{data}.}
+\item{cited}{References of the papers, for papers read without references: the
+table of \code{\link[=reference_read]{reference_read()}} or \code{\link[=reference_extract]{reference_extract()}}, read with \code{id} and
+matched to \code{data} by \code{id}. The table excludes references of papers without a
+year. Default \code{NULL}, the references in \code{data}.}
 
 \item{...}{Further arguments of the bibnets function, such as \code{type},
-\code{attention} or \code{self_loops}. \code{top_n}, the earlier name of \code{n}, is taken for
-this version with a warning of class \code{scientometrics_renamed}.}
+\code{attention} or \code{self_loops}. The earlier argument name \code{top_n} for \code{n} is
+accepted with a warning.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 }
 \value{
-A \code{bibnets_network}, a data frame as bibnets returns it, one row
-per link: \code{from}, \code{to}, \code{weight} (after \code{counting} and \code{similarity}) and
-\code{count} (the papers the two share). bibnets writes the entries in
-capitals. \code{as.data.frame()} gives the plain data frame, and
-\code{bibnets::prune()}, \code{bibnets::backbone()}, \code{bibnets::to_igraph()} and
-the other bibnets functions take it as it is.
-
-Raises \code{scientometrics_bad_input} when \code{data} is not a data frame, the
-column is missing or \code{sep} is not one string, and
-\code{scientometrics_missing_package} when bibnets is not installed. An
-argument bibnets refuses is refused by bibnets, with its own error.
+A \code{bibnets_network}, a data frame with one row per link:
+\itemize{
+\item \code{from}, \code{to}: the two entries, in capitals;
+\item \code{weight}: weight of the link, after \code{counting} and \code{similarity};
+\item \code{count}: number of papers in common; for sources, number of references in
+common.
+}
 }
 \description{
-\code{network_of()} builds the network of one field of the papers with the
-bibnets package: who writes with whom, which keywords appear together,
-which countries or institutions collaborate, which sources or references
-share papers. It answers which entries of a field are linked through the
-papers, and how strongly, and returns the links as a data frame that the
-functions of bibnets take as it is.
-
-Two entries are linked when they appear in the same paper. The arguments
-\code{counting}, \code{similarity}, \code{threshold}, \code{min_occur} and \code{n} (the \code{top_n} of
-bibnets) are those of bibnets, with the same defaults and the same
-meaning; nothing is added to them and nothing is chosen for them. The
-data is first cut to \code{span} and, with \code{remove}, the values to leave out
-are taken from the column the network is built from. \code{\link[=plot_network]{plot_network()}}
-and \code{\link[=plot_map]{plot_map()}} take the same arguments.
+A bibliometric network consists of the entries of a field, such as authors or
+keywords, and weighted links between them. \code{network_of()} constructs the
+network of one field with the bibnets package and returns the links as a data
+frame.
 }
+\section{Method}{
+
+Each network is constructed by a function of bibnets, with the default \code{type}
+of that function:
+\itemize{
+\item \code{"authors"}, \code{"countries"}, \code{"institutions"}: co-authorship. Two entries are
+linked by the papers they have in common (\code{\link[bibnets:author_network]{bibnets::author_network()}},
+\code{\link[bibnets:country_network]{bibnets::country_network()}}, \code{\link[bibnets:institution_network]{bibnets::institution_network()}}).
+\item \code{"keywords"}, \code{"keywords_plus"}: co-occurrence. Two keywords are linked by
+the papers with both (\code{\link[bibnets:keyword_network]{bibnets::keyword_network()}}).
+\item \code{"sources"}: bibliographic coupling. Two sources are linked by the references
+cited in both (\code{\link[bibnets:source_network]{bibnets::source_network()}}).
+\item \code{"references"}: co-citation. Two references are linked by the papers that
+cite both (\code{\link[bibnets:reference_network]{bibnets::reference_network()}}).
+}
+
+The arguments \code{counting}, \code{similarity}, \code{threshold} and \code{min_occur}, and \code{n} as
+\code{top_n}, are passed to bibnets, where the methods are defined.
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; no column for the nodes;
+no paper in \code{span}; \code{remove} with the references of \code{cited}.
+\item Error \code{scientometrics_missing_package}: bibnets is not installed.
+\item Warning \code{scientometrics_renamed}: use of \code{top_n}.
+\item Message: number of values excluded by \code{remove}, and the values not found.
+}
+
+Invalid values of the arguments of bibnets raise the errors of bibnets.
+}
+
 \examples{
 papers <- data.frame(
   AU = c("SAQR M;LOPEZ-PERNAS S", "SAQR M;TEDRE M", "LOPEZ-PERNAS S;TEDRE M;SAQR M"),
@@ -128,7 +139,7 @@ if (requireNamespace("bibnets", quietly = TRUE)) {
 }
 }
 \seealso{
-\code{\link[=plot_network]{plot_network()}} and \code{\link[=plot_map]{plot_map()}} to draw the network,
-\code{\link[=keyword_cooccurrence]{keyword_cooccurrence()}} for the links between two different fields,
-\code{\link[bibnets:author_network]{bibnets::author_network()}}.
+\code{\link[=plot_network]{plot_network()}} and \code{\link[=plot_map]{plot_map()}} to draw the network; \code{\link[=networks]{networks()}} to
+analyse networks; \code{\link[=keyword_cooccurrence]{keyword_cooccurrence()}} for the association between two
+fields.
 }

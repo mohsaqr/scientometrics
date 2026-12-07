@@ -31,12 +31,9 @@ missing for every paper? Default \code{TRUE}, as bibliometrix does.}
 \code{c(2020, 2021)}: their papers are taken out before anything is counted,
 as those outside \code{span} are. Default \code{NULL}: none.}
 
-\item{n}{How many rows of each table are shown when the result is printed or
-shown in a document: a whole number of 1 or more, or \code{Inf} or \code{"all"} for
-every row. Default 20. The analysis returns no ranking of entries, so \code{n}
-changes nothing in what is computed or returned: a table of at most 50 rows
-(or \code{n}, when that is more) is shown whole, a longer one to its first 20
-rows (or \code{n}).}
+\item{n}{Number of rows printed of each table; a positive integer, \code{Inf} or
+\code{"all"}. Default 20; tables of up to 50 rows are printed in full. The
+estimates and the returned tables do not depend on \code{n}.}
 
 \item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}

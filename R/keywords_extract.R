@@ -179,12 +179,12 @@
 #' punctuation marks; a number ends a phrase too, and the copyright line that
 #' ends a Scopus abstract is left out. The methods rank the candidates of
 #' each text:
-#' * `"rake"` (Rose et al., 2010): a word scores its degree over its
+#' * `"rake"`: a word scores its degree over its
 #'   frequency, the number of words it stands with in the candidate phrases
 #'   of the text (itself included) over the times it is written, and a phrase
 #'   the sum of its words. It favours longer phrases, and reads one text at a
 #'   time. A phrase longer than `ngrams` words is no candidate.
-#' * `"tfidf"` (Sparck Jones, 1972; Salton & Buckley, 1988): every stretch of
+#' * `"tfidf"`: every stretch of
 #'   one to `ngrams` words scores \deqn{\mathrm{tf} \times \log(N / n),}{tf *
 #'   log(N / n),} the times it is written in the text, times the logarithm of
 #'   the number of texts \eqn{N} over the number of texts that have it
@@ -193,7 +193,7 @@
 #' * `"textrank"`: the words of a text are a graph, two words joined when
 #'   they are written within `window` words of each other in one phrase,
 #'   weighted by the times they are; a word scores its PageRank in that graph
-#'   (Brin & Page, 1998; damping 0.85, until no score moves by 1e-8, at most
+#'   (damping 0.85, until no score moves by 1e-8, at most
 #'   200 passes), and a phrase the sum of its words. The scores of the words
 #'   of a text add to 1.
 #' * `"ngrams"`: every stretch of exactly `ngrams` words, scored by the times
@@ -255,24 +255,6 @@
 #'   `n`, `ngrams`, `min_papers`, `window`, `stop_words`, `boilerplate` or
 #'   `scores` outside the values above. Warns `scientometrics_no_converge`
 #'   when the PageRank of `"textrank"` has not settled after 200 passes.
-#'
-#' @references
-#' Brin, S., & Page, L. (1998). The anatomy of a large-scale hypertextual Web
-#' search engine. *Computer Networks and ISDN Systems, 30*(1-7), 107-117.
-#' \doi{10.1016/S0169-7552(98)00110-X}
-#'
-#' Rose, S., Engel, D., Cramer, N., & Cowley, W. (2010). Automatic keyword
-#' extraction from individual documents. In M. W. Berry & J. Kogan (Eds.),
-#' *Text mining: Applications and theory* (pp. 1-20). Wiley.
-#' \doi{10.1002/9780470689646.ch1}
-#'
-#' Salton, G., & Buckley, C. (1988). Term-weighting approaches in automatic
-#' text retrieval. *Information Processing & Management, 24*(5), 513-523.
-#' \doi{10.1016/0306-4573(88)90021-0}
-#'
-#' Sparck Jones, K. (1972). A statistical interpretation of term specificity
-#' and its application in retrieval. *Journal of Documentation, 28*(1),
-#' 11-21. \doi{10.1108/eb026526}
 #'
 #' @examples
 #' papers <- data_tidy(data.frame(

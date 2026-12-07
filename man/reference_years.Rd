@@ -2,7 +2,7 @@
 % Please edit documentation in R/citations.R, R/zzz_convention.R
 \name{reference_years}
 \alias{reference_years}
-\title{Count the cited references by publication year and find the peak years}
+\title{Detect the historical roots of a field (RPYS)}
 \usage{
 reference_years(
   data,
@@ -17,108 +17,118 @@ reference_years(
 )
 }
 \arguments{
-\item{data}{A data frame of papers, one row per paper, with the cited
-references in a column \code{references} (tidy data) or \code{CR} (a bibliometrix
-data frame).}
+\item{data}{A bibliography, one row per paper, with the cited references in
+the column \code{references} or \code{CR}.}
 
-\item{cited_span}{The cited years to keep in both tables: two numbers, the
-first and the last year, both included, the first no later than the
-second; \code{NA} leaves an end open, as in \code{c(1950, NA)}. Default \code{NULL}:
-every year.}
+\item{cited_span}{First and last cited year in both tables, such as
+\code{c(1950, 2000)}, both included; \code{NA} leaves an end open. Default \code{NULL}, all
+cited years.}
 
-\item{median_window}{The five-year window of the median: \code{"centered"}
-(default) or \code{"backward"}. Another value is refused with
-\code{scientometrics_bad_input}.}
+\item{median_window}{Window of the median: \code{"centered"} (default), two years
+on each side, or \code{"backward"}, the four years before.}
 
-\item{sep}{The separator between the values of one cell. Default \code{";"}.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)}, both
+included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers.}
 
-\item{cited}{The references of the papers, for papers read without them:
-the table of \code{\link[=reference_read]{reference_read()}} (or \code{\link[=reference_extract]{reference_extract()}}) read with
-\code{id}, matched to \code{data} by \code{id} (see \code{\link[=reference_read]{reference_read()}}). The
-references of a paper without a year are not in the table. Default
-\code{NULL}: the references are in \code{data}.}
+\item{cited}{Cited references stored apart from the papers: a table of
+\code{\link[=reference_read]{reference_read()}} or \code{\link[=reference_extract]{reference_extract()}} created with \code{id} and matched to
+the column \code{id} of \code{data}, which then contains no references. The table
+excludes papers without a year and contains a work repeated in one paper
+once. Default \code{NULL}.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 
-\item{n}{How many rows of each table are shown when the result is printed or
-shown in a document: a whole number of 1 or more, or \code{Inf} or \code{"all"} for
-every row. Default 20. The analysis returns no ranking of entries, so \code{n}
-changes nothing in what is computed or returned: a table of at most 50 rows
-(or \code{n}, when that is more) is shown whole, a longer one to its first 20
-rows (or \code{n}).}
+\item{n}{Number of rows printed of each table; a positive integer, \code{Inf} or
+\code{"all"}. Default 20; tables of up to 50 rows are printed in full. The
+estimates and the returned tables do not depend on \code{n}.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE}, or
+the type of figure, such as \code{"bar"}.}
 }
 \value{
-A \code{scientometrics_result} with two tables.
+A \code{scientometrics_result} with two tables. \code{plot()} draws the
+references and the deviation by cited year, with labels for up to five of
+the largest peaks.
 
-\code{get_results(x, "reference_years")} (also \code{as.data.frame(x)}) has one
-row per cited year: \code{year}; \code{references} (appearances of references of
-that year); \code{median} (the median of the window); \code{deviation}
-(\code{references} minus \code{median}); and \code{peak} (\code{TRUE} for a local maximum of
-\code{deviation}).
+\code{get_results(x, "reference_years")}, one row per cited year, including years
+without references:
+\itemize{
+\item \code{year}: cited year;
+\item \code{references}: number of references, \eqn{n_t};
+\item \code{median}, \code{deviation}: five-year median and deviation \eqn{d_t};
+\item \code{peak}: whether the year is a peak.
+}
 
-\code{get_results(x, "references")} has one row per distinct reference with a
-year in \code{cited_span}, sorted by year, then most cited: \code{year},
-\code{reference} (the text), \code{citations} (appearances) and \code{papers} (citing
-papers). \code{plot(x)} draws the references and the deviation by year, with
-the five highest peaks named by their year.
-
-Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{sep} or
-\code{cited_span}, when the reference column is absent or holds no reference,
-when no reference has a year, or when no reference has a year in
-\code{cited_span}.
+\code{get_results(x, "references")}, one row per distinct reference, by year and
+in descending order of citations:
+\itemize{
+\item \code{year}, \code{reference}: cited year and text of the reference;
+\item \code{citations}: number of appearances;
+\item \code{papers}: number of citing papers.
+}
 }
 \description{
-\code{reference_years()} counts the cited references of the papers by the year
-the cited works were published, and compares each year with the median of
-the five years around it. This is reference publication year spectroscopy
-(RPYS; Marx, Bornmann, Barth & Leydesdorff, 2014): the years that stand
-out above their neighbours are the years of the works a field goes back
-to, its historical roots. The main table is what \code{bibliometrix::rpys()}
-returns as \code{rpysTable}, and a second table lists
-the references of each year.
+Reference publication year spectroscopy (RPYS) identifies
+the historical roots of a field from the publication years of the cited
+references. \code{reference_years()} counts the references to works of each year
+and estimates the deviation of each year from the five-year median. The main
+table corresponds to \code{rpysTable} of \code{bibliometrix::rpys()}.
 }
-\details{
-A reference is one piece of the reference column split on \code{sep}, as
-\code{\link[=reference_ranking]{reference_ranking()}} reads it. Its year is read from its text by the
-package's reference parser: the last year in brackets in a Scopus
-reference, the second piece of a Web of Science reference, the year in
-brackets of an APA reference, the year before the volume of a Vancouver
-reference. A reference without a year is left out, with a message. Every
-appearance counts: a work cited by ten papers counts ten in its year.
-Every year from the first to the last is a row, with 0 for a year
-without references.
+\section{Estimator}{
 
-With \eqn{n_t} the references of year \eqn{t}, \code{median_window = "centered"} (default) takes the median of the year, the two before and the
-two after, as Marx et al. (2014) do and as bibliometrix does by default,
-and the deviation is
-\deqn{d_t = n_t - \mathrm{median}(n_{t-2}, n_{t-1}, n_t, n_{t+1}, n_{t+2}).}{d[t] = n[t] -
-  median(n[t-2], n[t-1], n[t], n[t+1], n[t+2]).}
-At the two ends the median follows \code{stats::runmed()} with Tukey's end rule,
-as in bibliometrix. \code{"backward"} takes the year and the four before it,
-\eqn{\mathrm{median}(n_{t-4}, \dots, n_t)}{median(n[t-4], ..., n[t])}, the first year
-standing in for the years before the data, as bibliometrix does with
-\code{median.window = "backward"}. With fewer than five years of references,
-each window holds the years of the data it reaches. \code{peak} marks a year
-whose deviation is above that of the year before and that of the year
-after, so the first and the last year are never peaks.
+For \eqn{n_t} references to works of year \eqn{t}, the deviation is
+\deqn{d_t = n_t - \mathrm{median}(n_{t-2}, n_{t-1}, n_t, n_{t+1},
+n_{t+2}).}{d_t = n_t - median(n_(t-2), n_(t-1), n_t, n_(t+1), n_(t+2)).}
+The first and last years follow the end rule of Tukey (\code{\link[stats:runmed]{stats::runmed()}} with
+\code{endrule = "median"}), as in bibliometrix. With
+\code{median_window = "backward"}, the median covers the year and the four years
+before, \eqn{n_{t-4}, \dots, n_t}{n_(t-4), ..., n_t}; the value of the first
+year replaces the years before the data. With fewer than five years, the
+median covers the available years of the window.
 
-\code{cited_span} keeps the rows of those years after the medians are taken,
-so the medians at its ends still see the years outside it. bibliometrix
-keeps by default the years from 100 to 3 before the latest paper; here
-the default keeps every year, and that window is one call away:
-\code{cited_span = c(latest - 100, latest - 3)}.
+A peak is a year with a larger deviation than the years before and after.
+The first and the last year are never peaks.
 }
+
+\section{Interpretation}{
+
+A positive deviation indicates more references than in the neighbouring
+years. A large peak indicates one or several highly cited works, listed in
+the table \code{references}. A peak is defined relative to the adjacent years only,
+and the deviation of a peak can be 0 or negative.
+}
+
+\section{Assumptions}{
+
+\itemize{
+\item Every appearance of a reference counts. A work cited by ten papers counts
+ten times.
+\item References without a readable year are excluded, with a message.
+\item The table \code{references} distinguishes references by text. Variants of one
+work are separate rows; \code{\link[=reference_clean]{reference_clean()}} unifies them. The deviations do
+not depend on the spelling.
+\item The medians are estimated before \code{cited_span} is applied. bibliometrix
+retains by default the cited years from 100 to 3 years before the latest
+paper.
+}
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; no column of references;
+no reference; no reference with a readable year, or none within
+\code{cited_span}.
+\item Message: numbers of papers without references and of references without a
+year.
+}
+}
+
 \examples{
 papers <- data.frame(
   CR = c("TEDRE M., COMPUTING EDUCATION, ACM, (2010); SAQR M., NETWORKS, PLOS ONE, (2012)",
@@ -131,12 +141,6 @@ spectrum <- reference_years(papers)
 spectrum
 get_results(spectrum, "references")
 reference_years(papers, median_window = "backward", cited_span = c(2011, NA))
-}
-\references{
-Marx, W., Bornmann, L., Barth, A., & Leydesdorff, L. (2014). Detecting
-the historical roots of research fields by reference publication year
-spectroscopy (RPYS). \emph{Journal of the Association for Information Science
-and Technology}, 65(4), 751-764. \doi{10.1002/asi.23089}
 }
 \seealso{
 \code{\link[=reference_ranking]{reference_ranking()}} for the most cited works,

@@ -128,7 +128,7 @@ merge nothing; a leading "The" not joined by the country rule is proposed
 as the kind \code{article}. One name written from two countries is often two
 institutions, which is why the sheet gives the countries of each name.
 
-With \code{openalex = TRUE}, OpenAlex (Priem et al., 2022) is asked which
+With \code{openalex = TRUE}, OpenAlex is asked which
 institutions each paper with a DOI has. Its names are used where it
 identifies the institutions, and its answers are kept in a cache folder
 under \code{\link[tools:R_user_dir]{tools::R_user_dir()}}, so a second run asks nothing again.
@@ -149,11 +149,6 @@ data_long(cleaned, field = "institutions")
 sheet <- tempfile(fileext = ".csv")
 cleaned <- institution_clean(papers, decisions = sheet)
 utils::read.csv(sheet)
-}
-\references{
-Priem, J., Piwowar, H., & Orr, R. (2022). \emph{OpenAlex: A fully-open index of
-scholarly works, authors, venues, institutions, and concepts} (arXiv
-2205.01833). arXiv. \doi{10.48550/arXiv.2205.01833}
 }
 \seealso{
 \code{\link[=institution_list]{institution_list()}} for what each address became;

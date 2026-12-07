@@ -52,15 +52,6 @@
 #'   public domain (CC0). The script that builds the data is
 #'   `data-raw/computational_thinking.R` in the source of the package.
 #'
-#' @references
-#' Saqr, M., Ng, K., Oyelere, S. S., & Tedre, M. (2021). People, ideas,
-#' milestones: A scientometric study of computational thinking. *ACM
-#' Transactions on Computing Education, 21*(3), 1-17. \doi{10.1145/3445984}
-#'
-#' Priem, J., Piwowar, H., & Orr, R. (2022). OpenAlex: A fully-open index of
-#' scholarly works, authors, venues, institutions, and concepts.
-#' \doi{10.48550/arXiv.2205.01833}
-#'
 #' @examples
 #' whole <- field(computational_thinking)
 #' whole
@@ -107,11 +98,6 @@
 #' @source OpenAlex (<https://openalex.org>), whose data is dedicated to the
 #'   public domain (CC0). The export and the script that builds the data are
 #'   in `data-raw/` in the source of the package.
-#'
-#' @references
-#' Priem, J., Piwowar, H., & Orr, R. (2022). OpenAlex: A fully-open index of
-#' scholarly works, authors, venues, institutions, and concepts.
-#' \doi{10.48550/arXiv.2205.01833}
 #'
 #' @examples
 #' papers <- gendernordics

@@ -2,7 +2,7 @@
 % Please edit documentation in R/gender.R, R/zzz_convention.R
 \name{gender_authorship}
 \alias{gender_authorship}
-\title{Count the women among the authorships, by place on the byline and by year}
+\title{Estimate the share of women among authorships}
 \usage{
 gender_authorship(
   data,
@@ -16,75 +16,101 @@ gender_authorship(
 \arguments{
 \item{data}{A bibliography (\code{\link[=data_tidy]{data_tidy()}}, \code{\link[=data_read]{data_read()}}) or a bibliometrix
 data frame, one row per paper, with authors (\code{AU}) and the \code{gender}
-column that \code{\link[=gender_infer]{gender_infer()}} adds. With a year (\code{PY}), the shares are
-also given by year.}
+column that \code{\link[=gender_infer]{gender_infer()}} adds. A year (\code{PY}) is required for the
+percentages by year.}
 
-\item{sep}{The separator between the values of one cell. Default \code{";"}.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)},
+both included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 
-\item{n}{How many rows of each table are shown when the result is printed or
-shown in a document: a whole number of 1 or more, or \code{Inf} or \code{"all"} for
-every row. Default 20. The analysis returns no ranking of entries, so \code{n}
-changes nothing in what is computed or returned: a table of at most 50 rows
-(or \code{n}, when that is more) is shown whole, a longer one to its first 20
-rows (or \code{n}).}
+\item{n}{Number of rows printed of each table; a positive integer, \code{Inf} or
+\code{"all"}. Default 20; tables of up to 50 rows are printed in full. The
+estimates and the returned tables do not depend on \code{n}.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE},
+or the type of figure, such as \code{"bar"}.}
 }
 \value{
-A \code{scientometrics_result} of kind \code{"gender"}, a list of data
-frames.
+A \code{scientometrics_result} with three tables. \code{plot()} draws the
+percentage of women by byline position.
 
-\code{get_results(x, "positions")}, one row per place on the byline (\code{all},
-\code{first}, \code{last}, \code{middle}, \code{sole}): \code{position}, \code{authorships},
-\code{assigned}, \code{percent_assigned}, \code{women}, \code{men}, \code{percent_women} (\code{NA}
-when none is assigned) and \code{percent_women_fractional} (for \code{all} only).
+\code{get_results(x, "positions")}, one row per position:
+\itemize{
+\item \code{position}: \code{"all"}, \code{"first"}, \code{"last"}, \code{"middle"} or \code{"sole"};
+\item \code{authorships}: number of authorships;
+\item \code{assigned}, \code{percent_assigned}: authorships with an assigned gender,
+number and percentage;
+\item \code{women}, \code{men}: numbers of authorships;
+\item \code{percent_women}: percentage of \code{assigned}; \code{NA} without assigned
+authorships;
+\item \code{percent_women_fractional}: fractional percentage, for \code{"all"} only.
+}
 
-\code{get_results(x, "years")}, one row per year: \code{year} and the same counts
-as the positions, over all the authorships of the year (no fractional
-share). The table is absent when the data has no year.
+\code{get_results(x, "years")}, one row per year: \code{year} and the columns from
+\code{authorships} to \code{percent_women}. The table is absent without years.
 
-\code{get_results(x, "authors")}, one row per author, most papers first:
-\code{author}, \code{papers} and \code{gender} (\code{"female"}, \code{"male"} or
-\code{"unassigned"}). \code{plot(x)} draws the share of women by place.
-
-Raises \code{scientometrics_bad_input} when \code{data} is not a data frame of
-papers, has no authors or no \code{gender}, when no paper has an author, and
-when \code{sep} is not as described or occurs inside a gender label.
+\code{get_results(x, "authors")}, one row per author, ordered by papers:
+\code{author}, \code{papers} and \code{gender} (\code{"female"}, \code{"male"} or \code{"unassigned"}).
 }
 \description{
-\code{gender_authorship()} gives the share of women among the authorships of a
-bibliography whose authors have a gender (\code{\link[=gender_infer]{gender_infer()}} adds it): over
-all, among first, last, middle and sole authors, and by year. The
-authorships left unassigned are counted beside every share. It answers
-how many of a field's authors are women, and whether women lead its
-papers as often as they write them.
+An authorship is one author on one paper. \code{gender_authorship()} estimates the
+percentage of women among the authorships of a bibliography, overall, by
+byline position and by year, with whole and fractional counting. Genders are those of \code{\link[=gender_infer]{gender_infer()}}.
 }
-\details{
-An authorship is a name on a byline: an author of three papers counts
-three times. \code{percent_women} is the women among the assigned authorships,
-and \code{percent_assigned} the assigned among all. First, last and middle
-authors are read on papers with two authors or more, sole authors apart.
-\code{percent_women_fractional}, for all authorships, gives each paper the
-same weight: each assigned authorship counts \code{1/m} on a paper with \code{m}
-assigned authors, so it is the mean over the papers with an assigned
-author of the share of women among them (Lariviere et al., 2013).
+\section{Estimator}{
 
-The authors left unassigned are not a random part of the field, so the
-share of women is a share among the assigned: read it with
-\code{percent_assigned} beside it. See \code{\link[=gender_infer]{gender_infer()}} for what a gender read
-from a name is and is not.
+With \eqn{W} authorships of women and \eqn{M} of men, the percentage of
+women is
+\deqn{100 \, \frac{W}{W + M}.}{100 W / (W + M).}
+The fractional percentage gives each paper equal weight,
+\deqn{\frac{100}{|P|} \sum_{i \in P} \frac{W_i}{W_i + M_i},}{100 times the
+mean of W_i / (W_i + M_i) over the papers in P,}
+where \eqn{P} is the set of papers with at least one assigned author, and
+\eqn{W_i}{W_i} and \eqn{M_i}{M_i} are the numbers of women and men among the
+authors of paper \eqn{i}.
+
+First, last and middle authors are those of papers with at least two
+authors. Sole authors are counted separately.
 }
+
+\section{Interpretation}{
+
+Every percentage of women refers to the assigned authorships.
+\code{percent_assigned} gives their proportion. With \eqn{U} unassigned
+authorships, the percentage among all authorships lies between
+\eqn{100 W / (W + M + U)}{100 W / (W + M + U)}, if all unassigned authors are
+men, and \eqn{100 (W + U) / (W + M + U)}{100 (W + U) / (W + M + U)}, if all
+are women.
+}
+
+\section{Assumptions}{
+
+\itemize{
+\item Unassigned authors are not a random sample of the authors.
+\item Inferred gender is a binary attribution from a name, with errors; see the
+limits in \code{\link[=gender_infer]{gender_infer()}}.
+\item Authors are identified by name, without regard to capitals and spacing, and
+have one gender on all papers.
+}
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; no authors or no
+\code{gender} column in the data; a separator that occurs in a gender label.
+\item Message: number of papers without one gender per author; number of authors
+with different genders on different papers, of which the first is used;
+number of names repeated on a paper; number of papers without authors.
+}
+}
+
 \examples{
 papers <- data.frame(
   AU = c("Maria Silva; John Smith", "John Smith", "Anna Berg; Maria Silva; J. Doe"),
@@ -97,11 +123,6 @@ women <- gender_authorship(with_gender)
 women
 get_results(women, "years")
 get_results(women, "authors")
-}
-\references{
-Lariviere, V., Ni, C., Gingras, Y., Cronin, B., & Sugimoto, C. R. (2013).
-Bibliometrics: Global gender disparities in science. \emph{Nature, 504}(7479),
-211-213. \doi{10.1038/504211a}
 }
 \seealso{
 \code{\link[=gender_infer]{gender_infer()}} to add the genders, \code{\link[=gender_homophily]{gender_homophily()}},

@@ -2,7 +2,7 @@
 % Please edit documentation in R/analyse_networks.R
 \name{networks}
 \alias{networks}
-\title{Build a bibliometric network of authors, keywords, sources, references or papers}
+\title{Construct and measure a bibliometric network}
 \usage{
 networks(
   data,
@@ -34,179 +34,154 @@ networks(
 )
 }
 \arguments{
-\item{data}{A bibliography, one row per paper: a data frame with the tidy
-columns of \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
-a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
-one paper share a cell, separated by \code{sep}.}
+\item{data}{A bibliography, one row per paper, with the columns of
+\code{\link[=data_read]{data_read()}} and \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year}
+...), or a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several
+values in one cell are separated by \code{sep}.}
 
-\item{network}{The nodes: \code{"authors"} (default), \code{"keywords"},
-\code{"keywords_plus"}, \code{"countries"}, \code{"institutions"}, \code{"sources"},
-\code{"references"} or \code{"documents"} (the papers themselves).}
+\item{network}{Kind of node: \code{"authors"} (default), \code{"keywords"},
+\code{"keywords_plus"}, \code{"countries"}, \code{"institutions"}, \code{"sources"}, \code{"references"} or
+\code{"documents"}, the papers. Two or more kinds give a multipartite network.}
 
-\item{type}{The link between two nodes; see the table in Details. Default
-\code{NULL}: the first kind of link the nodes have.}
+\item{type}{Type of link, from the table in the section Links. Default \code{NULL}, the
+first type of the kind of node.}
 
-\item{counting}{How a paper counts for a link, as in bibnets: \code{"full"}
-(default), \code{"fractional"}, \code{"paper"}, \code{"strength"} and, for the
-collaboration of authors, the counts by place on the byline
-(\code{"harmonic"}, \code{"arithmetic"}, \code{"geometric"}, \code{"adaptive_geometric"},
-\code{"golden"}, \code{"first"}, \code{"last"}, \code{"first_last"},
-\code{"position_weighted"}). See Details.}
+\item{counting}{Counting method, not applied to citation and equivalence:
+\itemize{
+\item \code{"full"} (default), \code{"fractional"}, \code{"paper"} or \code{"strength"};
+\item positional methods, for collaboration of authors: \code{"harmonic"},
+\code{"arithmetic"}, \code{"geometric"}, \code{"adaptive_geometric"}, \code{"golden"}, \code{"first"},
+\code{"last"}, \code{"first_last"} or \code{"position_weighted"}, as defined in
+\code{\link[bibnets:author_network]{bibnets::author_network()}}. \code{"first"} and \code{"last"} credit one author per
+paper and give no links. Other networks of authors use full counting, with a
+message.
+}}
 
-\item{similarity}{How a link is put in proportion to its two ends, as in
-bibnets: \code{"none"} (default, the count as it is), \code{"association"},
-\code{"cosine"}, \code{"jaccard"}, \code{"inclusion"} or \code{"equivalence"}. See Details.}
+\item{similarity}{Normalisation of the weights, not applied to citation and
+equivalence: \code{"none"} (default), \code{"association"}, \code{"cosine"}, \code{"jaccard"},
+\code{"inclusion"} or \code{"equivalence"}.}
 
-\item{threshold}{The smallest weight a link is kept at. Default 0: all.}
+\item{threshold}{Minimum weight of a link, not applied to citation. Default 0.}
 
-\item{min_occur}{The fewest papers an entry is kept with. Default 1.}
+\item{min_occur}{Minimum number of papers of an entry; for documents, minimum
+number of papers that cite a reference. Default 1. Not applied to citation,
+with \code{attention} or with positional counting.}
 
-\item{n}{How many entries the network holds: the \code{n} on most papers, and the
-links among them (the \code{top_n} of bibnets). Default 50. \code{Inf} or \code{"all"}
-keeps every entry, which for the authors or the references of a field is
-thousands of nodes; betweenness then takes long (\code{measures}).}
+\item{n}{Number of entries, those of largest size (section Normalisation): most
+papers, or most references in coupling networks; for citation, the papers with
+most links. A positive integer, \code{Inf} or \code{"all"}. Default 50.}
 
-\item{attention}{Weights each entry by its place in the paper, as in
-bibnets: \code{"proximity"}, \code{"lead"}, \code{"last"} or \code{"circular"}; \code{type} and
-\code{counting} are then not used. For authors, keywords, countries and
-institutions. Default \code{NULL}: none.}
+\item{attention}{Weight of an entry by its position on the paper: \code{"proximity"},
+\code{"lead"}, \code{"last"} or \code{"circular"}, as defined in \code{\link[bibnets:author_network]{bibnets::author_network()}}. For
+authors, keywords, countries and institutions on the same paper; \code{type} and
+\code{counting} are then not used. Default \code{NULL}.}
 
-\item{by}{Another field whose shared entries link the nodes, as in
-\code{\link[bibnets:conetwork]{bibnets::conetwork()}}: \verb{network = "authors", by = "keywords"} links
-two authors who use the same keyword. One of the kinds of node (not
-documents) or the name of a column. Used in place of \code{type}. Default
-\code{NULL}: the link is that of \code{type}.}
+\item{by}{Field whose shared entries link the nodes, in place of \code{type}: a kind of
+node except \code{"documents"}, or the name of a column (\code{\link[bibnets:conetwork]{bibnets::conetwork()}}). Not
+for networks of documents. Default \code{NULL}.}
 
-\item{prune}{Keep, for each node, this many of its heaviest links, as
-\code{\link[bibnets:prune]{bibnets::prune()}} does with \code{top_n}. Default \code{NULL}: every link.}
+\item{prune}{Number of heaviest links retained per node; a positive integer. A
+link is retained when among the heaviest of either end, and ties are retained
+(\code{\link[bibnets:prune]{bibnets::prune()}}). Default \code{NULL}, all links.}
 
-\item{filter_top}{Keep the links among this many nodes with most links,
-as \code{\link[bibnets:filter_top]{bibnets::filter_top()}} does. Default \code{NULL}: every node.}
+\item{filter_top}{Number of nodes retained, those with most links, after \code{prune}
+(\code{\link[bibnets:filter_top]{bibnets::filter_top()}}); a positive integer. Default \code{NULL}, all nodes.}
 
-\item{measures}{The centralities of the nodes to compute, as
-\code{\link[cograph:centrality]{cograph::centrality()}} names them. Default: \code{"degree"}, \code{"strength"},
-\code{"eigenvector"} and \code{"betweenness"}. Others of cograph can be named,
-such as \code{"closeness"} or \code{"pagerank"}. \code{NULL}: none, and the result has
-no table \code{"measures"}. On thousands of nodes betweenness takes minutes;
-\code{n} keeps a network small.}
+\item{measures}{Centralities, as named in \code{\link[cograph:centrality]{cograph::centrality()}}. Default
+\code{"degree"}, \code{"strength"}, \code{"eigenvector"} and \code{"betweenness"}; \code{NULL} for none.
+Betweenness is slow for networks of thousands of nodes.}
 
-\item{plot}{Draw the network as well, with \code{\link[=plot_network]{plot_network()}}? Default
-\code{FALSE}.}
+\item{plot}{Whether to draw the network as well, with \code{\link[=plot_network]{plot_network()}}, or with
+\code{\link[=plot_alluvial]{plot_alluvial()}} for several kinds of node: \code{FALSE} (default) or \code{TRUE}.}
 
-\item{window}{The years of a period, to build one network per period.
-Default \code{NULL}: one network of all the papers.}
+\item{window}{Number of years per period; a positive integer. Default \code{NULL}, one
+network of all papers.}
 
-\item{step}{The years from the start of one period to the start of the
-next. Default \code{NULL}: \code{window} for fixed periods, 1 for the others.}
+\item{step}{Number of years between the starts (for \code{"cumulative"}, the ends) of
+consecutive periods. Default \code{NULL}, \code{window} for fixed periods and 1 otherwise.}
 
-\item{strategy}{How the periods are laid, as in bibnets: \code{"fixed"}
-(default), \code{"sliding"} or \code{"cumulative"}.}
+\item{strategy}{Type of period: \code{"fixed"} (default), \code{"sliding"} or \code{"cumulative"}.}
 
-\item{match_by}{How a reference is matched to the paper it cites, for
-\code{type = "citation"}: \code{"doi"}, \code{"title"} or both (default), as \code{by} in
-\code{\link[=reference_match]{reference_match()}}.}
+\item{match_by}{Fields that match references to papers, for \code{type = "citation"}:
+\code{"doi"}, \code{"title"} or both (default), as \code{by} in \code{\link[=reference_match]{reference_match()}}.}
 
-\item{column}{The column that holds the nodes. Default \code{NULL}: the column
-of \code{network} (\code{AU}, \code{DE}, \code{ID}, \code{AU_CO}, \code{AU_UN}, \code{SO}, or \code{CR} for
-references and documents).}
+\item{column}{Column of the nodes. Default \code{NULL}, the column of \code{network}: \code{AU},
+\code{DE}, \code{ID}, \code{AU_CO}, \code{AU_UN}, \code{SO}, or \code{CR} for references and documents.}
 
-\item{sep}{The separator between the values of one cell. Default \code{";"}.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)}, both
+included; \code{NA} leaves an end open. Papers outside the span and papers without
+a year are excluded before the analysis. Default \code{NULL}, all papers.}
 
-\item{remove}{Values left out of the entries described: the
-search terms of the study or words too general to say anything. A
-character vector, or a data frame or file whose first column holds them.
-Only a whole value is left out, never part of one; capitals and spacing
-are overlooked. The data is not changed, and a message counts what was
-left out. Default \code{NULL}: nothing.}
+\item{remove}{Entries excluded from the nodes, such as the search terms of the
+study; a character vector, or a data frame or file whose first column contains
+them. Whole entries are matched, regardless of capitals and spacing. Not for
+documents or for references from \code{cited}. Default \code{NULL}.}
 
-\item{cited}{The references of the papers, for papers read without them:
-the table of \code{\link[=reference_read]{reference_read()}} (or \code{\link[=reference_extract]{reference_extract()}}) read with
-\code{id}, matched to \code{data} by \code{id}. A corpus too large to hold with its
-references is read as \code{data_read(path, drop = "references")} and
-\code{reference_read(path, id = "id")}; the networks of references, the
-coupling and the co-citation are then those of the papers read whole,
-except that the references of a paper without a year are not in the
-table. \code{remove} is not applied to them. Default \code{NULL}: the references
-are in \code{data}.}
+\item{cited}{References of papers read without them
+(\code{data_read(path, drop = "references")}): the table of \code{\link[=reference_read]{reference_read()}} or
+\code{\link[=reference_extract]{reference_extract()}} read with \code{id}, matched to \code{data} by \code{id}. The table
+contains no references of papers without a year. Default \code{NULL}, the
+references in \code{data}.}
 
-\item{...}{Further arguments of the bibnets function that builds the
-network. \code{top_n}, the earlier name of \code{n}, is taken for this version with a
-warning of class \code{scientometrics_renamed}.}
+\item{...}{Further arguments of the bibnets function that builds the network. The
+earlier name \code{top_n} of \code{n} is accepted with a warning.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an incomplete
+year. Default \code{NULL}.}
 }
 \value{
-A \code{scientometrics_network}, which is also a \code{cograph_network} as
-\code{\link[bibnets:to_cograph]{bibnets::to_cograph()}} makes it from the links bibnets built; a
-citation network has directed links. \code{\link[=get_results]{get_results()}} gives its tables
-by name, each a data frame:
+A \code{scientometrics_network}, which is also a \code{cograph_network} and is
+accepted by the functions of cograph. With \code{window}, a list of networks named
+by period, such as \code{"2018-2020"}. \code{\link[=plot_network]{plot_network()}} draws the network, and
+\code{plot_network(x, communities = TRUE)} its communities.
+
+\code{get_results(x, "measures")}, one row per node, highest value of the first
+centrality first; absent with \code{measures = NULL}:
 \itemize{
-\item \code{get_results(x, "measures")}: one row per node, by the first
-centrality, highest first (ties by name): \code{node}, \code{paper} (for
-documents, the short reference of the paper) and
-one column per centrality asked for in \code{measures}, as
-\code{\link[cograph:centrality]{cograph::centrality()}} names it (\code{degree_all}, \code{strength_all},
-\code{eigenvector}, \code{betweenness}).
-\item \code{get_results(x, "nodes")}: one row per node: \code{node} and, for
-documents, \code{paper}.
-\item \code{get_results(x, "edges")}: one row per link: \code{from}, \code{to}, \code{weight}
-(after \code{counting} and \code{similarity}) and \code{count} (the papers or shared
-references behind it).
-\item \code{get_results(x, "properties")}: one row for the whole network, as
-\code{\link[cograph:network_summary]{cograph::network_summary()}} gives it: \code{node_count}, \code{edge_count},
-\code{density}, \code{component_count}, \code{diameter}, \code{mean_distance} (the lengths
-of the shortest ways, each a sum of 1 / weight, so that a stronger tie
-is a shorter way), the
-centralisations, \code{transitivity}, \code{reciprocity} and
-\code{assortativity_degree}, among others.
-\item \code{get_results(x, "construction")}: one row per decision that built
-the network: \code{step}, \code{setting} (the argument and its value) and
-\code{meaning} (what it does, in words).
+\item \code{node}: the entry; \code{paper}, the label of the paper, for documents; \code{layer}
+and \code{papers}, the kind of node and its number of occurrences, for several
+kinds of node;
+\item one column per centrality, by default \code{degree_all}, \code{strength_all},
+\code{eigenvector} and \code{betweenness}.
 }
 
-With \code{window}, a list of such networks named by their periods
-(\code{"2018-2020"}).
+\code{get_results(x, "nodes")}, one row per node: the columns that identify it.
 
-Raises \code{scientometrics_bad_input} for a bad \code{data} or argument, a
-\code{type} the nodes do not have, \code{by} given with \code{type} or for documents,
-a missing column, and a network with no link (also after \code{prune} and
-\code{filter_top}); \code{scientometrics_missing_package} without bibnets or
-cograph. An argument bibnets refuses (an unknown \code{counting} or
-\code{similarity}) is refused by bibnets, and an unknown centrality by
-cograph (\code{cograph_unknown_measure}).
+\code{get_results(x, "edges")}, one row per link:
+\itemize{
+\item \code{from}, \code{to}: the nodes;
+\item \code{weight}: weight after counting and normalisation;
+\item \code{count}: number of shared papers, references or entries.
+}
+
+\code{get_results(x, "properties")}, one row for the network
+(\code{\link[cograph:network_summary]{cograph::network_summary()}}):
+\itemize{
+\item \code{node_count}, \code{edge_count}, \code{density}, \code{component_count}: size, proportion of
+possible links present and number of components;
+\item \code{diameter}, \code{mean_distance}: longest and mean shortest path, with the inverse
+of the weight as the length of a link;
+\item \code{transitivity}, \code{reciprocity}, \code{assortativity_degree}, the centralisations and
+\code{min_cut}.
+}
+
+\code{get_results(x, "construction")}, one row per setting of the network: \code{step},
+\code{setting} and \code{meaning}.
 }
 \description{
-\code{networks()} builds one network from the papers with the bibnets
-package and describes it: how it was built, the network as a whole and
-each of its nodes. \code{network} chooses the nodes and \code{type} the link between
-them, so that one call answers who writes with whom, which keywords are
-used together, which references, authors or sources are cited together,
-which papers, authors, sources, countries or institutions cite the same
-works, and which paper cites which. With \code{window}, it builds the same
-network period by period.
-
-The result is a \code{cograph_network}: every function of cograph takes it, and
-\code{\link[=plot_network]{plot_network()}} draws it, with its communities when asked
-(\code{plot_network(x, communities = TRUE)}).
+A bibliometric network links the entries of a literature: authors, keywords,
+countries, institutions, sources, cited references or papers. \code{networks()}
+constructs networks of collaboration, co-occurrence, bibliographic coupling,
+co-citation, citation and equivalence, and estimates the centrality of the
+nodes and the properties of the network. The networks are built with bibnets and
+measured with cograph.
 }
-\details{
-\strong{Building.} bibnets builds the network, with its own arguments under
-their own names and meanings: \code{counting}, \code{similarity}, \code{threshold},
-\code{min_occur}, \code{top_n} (here \code{n}) and \code{attention}. The defaults are those of bibnets
-(every paper counts 1, no normalisation), except one: the network holds
-the 50 entries on most papers (\code{n}), where bibnets keeps all; \code{n = Inf}
-or \code{"all"} keeps all. Every decision is kept in the result, in words:
-\code{get_results(x, "construction")}.
+\section{Links}{
 
-\strong{The links by kind of node} (\code{type}; the first is the default):\tabular{ll}{
+\code{type} defines the link between two nodes. The first type in each row is the
+default.\tabular{ll}{
    \code{network} \tab \code{type} \cr
    \code{"authors"} \tab \code{"collaboration"}, \code{"coupling"}, \code{"co_citation"}, \code{"equivalence"} \cr
    \code{"keywords"}, \code{"keywords_plus"} \tab \code{"co_occurrence"} \cr
@@ -216,68 +191,156 @@ or \code{"all"} keeps all. Every decision is kept in the result, in words:
    \code{"documents"} \tab \code{"coupling"}, \code{"citation"}, \code{"equivalence"} \cr
 }
 
-
-Collaboration and co-occurrence link two entries on the same paper: with
-\code{B} the papers-by-entries table of 0 and 1, the counts are \verb{B'B} with its
-diagonal set to 0. Coupling links two entries whose papers cite the same
-reference (Kessler, 1963). Co-citation links two entries cited by the
-same paper (Small, 1973); for authors these are the first authors of the
-references (White & Griffith, 1981; Eom, 2008), and for sources the
-sources of the references, both read from the text of each reference, and
-the construction says in how many they could be read. Citation links a
-paper to each paper of the data it cites, with a direction, after each
-reference is matched to its paper as \code{\link[=reference_match]{reference_match()}} does
-(\code{match_by}); a paper citing itself is left out. Equivalence is the cosine
-of the profiles of two entries, as bibnets defines it; \code{counting} and
-\code{similarity} do not apply to it.
-
-\strong{How a paper counts} (\code{counting}). \code{"full"}: each paper adds 1 to each
-of its links. \code{"fractional"}: a paper with \code{n} entries adds \code{1 / (n - 1)}
-to each of its links (Newman, 2001; Perianes-Rodriguez et al., 2016).
-\code{"paper"}: it adds \code{2 / (n (n - 1))}, so that each paper adds 1 in all
-(Leydesdorff & Park, 2017). In a coupling network bibnets reads
-\code{"fractional"} and \code{"paper"} otherwise: the shared references over the
-square root of the product of the two reference lists (their cosine). The
-counts by place on the byline (\code{"harmonic"} and the others) are used by
-bibnets for the collaboration of authors only; for the other networks of
-authors bibnets counts \code{"full"}, and a message says so; for the other kinds
-of node bibnets refuses them.
-
-\strong{Similarity} (van Eck & Waltman, 2009). With \code{c_ij} the count of a link
-and \code{c_i}, \code{c_j} the papers of its two ends: \code{"association"} is
-\verb{c_ij / (c_i c_j)}, \code{"cosine"} \verb{c_ij / sqrt(c_i c_j)}, \code{"jaccard"}
-\code{c_ij / (c_i + c_j - c_ij)}, \code{"inclusion"} \code{c_ij / min(c_i, c_j)} and
-\code{"equivalence"} \verb{c_ij^2 / (c_i c_j)}. The column \code{count} keeps \code{c_ij}.
-
-\strong{Linked by another field.} \code{by} links the nodes by the entries of
-another field that they share (\code{\link[bibnets:conetwork]{bibnets::conetwork()}}), with the same
-counting and similarity.
-
-\strong{Leaving links out.} After the network is built, \code{prune} and
-\code{filter_top} are applied in that order, each by the bibnets function of
-its name (\code{\link[bibnets:prune]{bibnets::prune()}}, \code{\link[bibnets:filter_top]{bibnets::filter_top()}}), and the
-construction says how many links each leaves. The disparity filter is
-that of cograph, on the result: \code{\link[cograph:disparity_filter]{cograph::disparity_filter()}}.
-
-\strong{The measures.} cograph computes the properties of the network
-(\code{\link[cograph:network_summary]{cograph::network_summary()}}) and the centralities of the nodes
-(\code{\link[cograph:centrality]{cograph::centrality()}}): degree, the number of links; strength, the sum
-of their weights (Opsahl et al., 2010); eigenvector centrality (Bonacich,
-1972); and betweenness (Freeman, 1978; Brandes, 2001).
-
-\strong{Periods.} \code{window} builds the same network, with the same arguments,
-in periods of that many years (\code{\link[bibnets:temporal_network]{bibnets::temporal_network()}}) and returns
-one network per period. A period with one paper, or without a link, is
-left out.
-
-\strong{Limits.} Only linked nodes are in the network: bibnets returns links,
-so an author who never writes with another is not a node. Eigenvector
-centrality is 0 for every node outside the component with the largest
-eigenvalue, so in a network of several components it ranks one component
-only. A citation network has a direction and no cycle: igraph then gives
-an eigenvector centrality of 1 to the papers that cite no paper of the
-data and 0 to the others, and warns.
+\itemize{
+\item \strong{Collaboration} and \strong{co-occurrence}: both entries are on the same paper.
+\item \strong{Coupling}: both entries cite the same reference. The
+references of all papers of an author, source, country or institution are
+pooled, and each counts once.
+\item \strong{Co-citation}: one paper cites both entries. Cited authors are
+the first authors of the references. Cited
+authors and sources are read from the text of the references.
+\item \strong{Citation}: a directed link from a paper to each paper of the data that it
+cites, with weight 1. References are matched to papers as in
+\code{\link[=reference_match]{reference_match()}}.
+\item \strong{Equivalence}: the cosine, defined under Normalisation, of the full counts of
+collaboration (authors, countries, institutions), co-citation (references) or
+coupling (sources, documents).
 }
+
+With \code{by}, two entries are linked by the distinct entries of another field on
+their papers, such as authors by shared keywords.
+}
+
+\section{Counting}{
+
+Let \eqn{b_{ki} = 1}{b_ki = 1} when entry \eqn{i} is on paper \eqn{k} and 0
+otherwise, and let \eqn{n_k} be the number of entries on paper \eqn{k}. The weight
+of a link of collaboration, co-occurrence or co-citation is
+\deqn{c_{ij} = \sum_k v_k \, b_{ki} b_{kj}, \qquad i \ne j,}{c_ij = sum over k of v_k
+b_ki b_kj, for i different from j,}
+where \eqn{v_k} is the contribution of paper \eqn{k} to each of its links:
+\itemize{
+\item \code{"full"}: \eqn{v_k = 1}; \eqn{c_{ij}}{c_ij} is the number of papers with both
+entries;
+\item \code{"fractional"}: \eqn{v_k = 1 / (n_k - 1)}; the links of one entry from one paper
+sum to 1;
+\item \code{"paper"}: \eqn{v_k = 2 / (n_k (n_k - 1))}; the links of one paper sum to 1;
+\item \code{"strength"}: the full count multiplied by
+\eqn{\sqrt{\log(m / s_i) \log(m / s_j)}}{sqrt(log(m / s_i) log(m / s_j))}, for
+\eqn{m} papers and \eqn{s_i} papers with entry \eqn{i}.
+}
+
+In coupling networks, \eqn{c_{ij}}{c_ij} is the number of shared references under
+\code{"full"}. With \eqn{r_i} the number of references of entry \eqn{i}, \code{"fractional"}
+and \code{"paper"} both divide it by \eqn{\sqrt{r_i r_j}}{sqrt(r_i r_j)}. \code{"strength"}
+sums \eqn{\log(m / f)}{log(m / f)} over the shared references, where \eqn{f} of the
+\eqn{m} citing entries cite the reference, and divides the sum by \eqn{r_i r_j}
+when \code{similarity = "none"}.
+
+With \code{by}, \eqn{c_{ij}}{c_ij} is the number of shared entries under \code{"full"}. With
+\eqn{g_i} the number of distinct entries of the other field on the papers of entry
+\eqn{i}, \code{"fractional"} divides it by \eqn{\sqrt{(g_i - 1)(g_j - 1)}}{sqrt((g_i - 1)
+(g_j - 1))} and \code{"paper"} by \eqn{\sqrt{g_i (g_i - 1) g_j (g_j - 1)} / 2}{sqrt(g_i
+(g_i - 1) g_j (g_j - 1)) / 2}, for \eqn{g_i} and \eqn{g_j} above 1. \code{"strength"} is
+defined as for coupling.
+
+For collaboration of authors, a positional method gives the authors of a paper
+credits with sum 1 according to their position, and a paper adds the product of
+the credits of two authors to their link. \code{"harmonic"} credits are proportional
+to \eqn{1 / r} for position \eqn{r}, \code{"arithmetic"} to \eqn{n_k + 1 - r} and
+\code{"geometric"} to \eqn{2^{-r}}{2^(-r)}.
+}
+
+\section{Normalisation}{
+
+Normalisation expresses a link in proportion to the sizes of both entries. With
+\eqn{c_{ij}}{c_ij} the weight after counting and \eqn{s_i} the size of entry
+\eqn{i}, the measures are:
+\itemize{
+\item \code{"association"}: \eqn{c_{ij} / (s_i s_j)}{c_ij / (s_i s_j)};
+\item \code{"cosine"}: \eqn{c_{ij} / \sqrt{s_i s_j}}{c_ij / sqrt(s_i s_j)};
+\item \code{"jaccard"}: \eqn{c_{ij} / (s_i + s_j - c_{ij})}{c_ij / (s_i + s_j - c_ij)};
+\item \code{"inclusion"}: \eqn{c_{ij} / \min(s_i, s_j)}{c_ij / min(s_i, s_j)};
+\item \code{"equivalence"}: \eqn{c_{ij}^2 / (s_i s_j)}{c_ij^2 / (s_i s_j)}.
+}
+
+Under full counting, the size is the number of papers of the entry, the number
+of distinct references in coupling networks, and the number of distinct entries
+of the other field with \code{by}. Under other methods, it is the sum of the
+contributions of these papers, references or entries. The association strength
+is proportional to the ratio of the observed count to the count expected under
+independence, and is recommended for co-occurrence data.
+}
+
+\section{Centrality}{
+
+\itemize{
+\item Degree is the number of links of a node.
+\item Strength is the sum of the weights of its links.
+\item Eigenvector centrality is high for nodes linked to other central nodes.
+\item Betweenness is the number of shortest paths between other nodes that pass
+through the node. The length of a link is the
+inverse of its weight, so that a strong link is a short distance.
+}
+}
+
+\section{Periods}{
+
+With \code{window}, the same network is constructed for periods of \code{window} years:
+\itemize{
+\item \code{"fixed"}: consecutive periods from the first year; the last may be shorter;
+\item \code{"sliding"}: periods that begin every \code{step} years;
+\item \code{"cumulative"}: periods from the first year, extended by \code{step} years.
+}
+
+Periods with fewer than two papers or without links are omitted. The \code{n} entries
+are selected in each period.
+}
+
+\section{Networks of several kinds of node}{
+
+Two or more values of \code{network}, such as \code{c("countries", "keywords")}, give a
+multipartite network with one layer per kind of node, in the order given. Entries
+of neighbouring layers are linked by the number of papers that contain both.
+The layers are authors, keywords, Keywords Plus, countries, institutions,
+sources, \code{"document_types"} or references. \code{n} is the number of entries per layer,
+one value or one per layer (default 15), and the default measures are degree and
+strength. The arguments \code{threshold}, \code{measures}, \code{plot}, \code{sep}, \code{span}, \code{drop} and
+\code{remove} apply; the others are an error.
+}
+
+\section{Assumptions}{
+
+\itemize{
+\item Only linked entries are nodes. Authors without a co-author among the \code{n}
+entries are absent, and the network may have fewer than \code{n} nodes.
+\item Names are compared as text, in capitals. Homonyms are one node and variants are
+several; \code{\link[=author_clean]{author_clean()}}, \code{\link[=keyword_clean]{keyword_clean()}} and \code{\link[=reference_clean]{reference_clean()}} merge
+variants.
+\item Eigenvector centrality is 0 outside the component with the largest eigenvalue,
+and ranks the nodes of that component only. In a citation network without
+cycles it is 1 for papers that cite no other paper of the network and 0 for the
+others, with a warning of igraph.
+\item Co-authors share the references and keywords of their joint papers. Coupling of
+authors, and links by shared keywords, therefore partly repeat co-authorship.
+}
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid data or argument; a \code{type} not
+available for the kind of node; \code{by} with \code{type}, with \code{attention} or for
+documents; missing column; a network without links, also after \code{prune} and
+\code{filter_top}; no period with a network.
+\item Error \code{scientometrics_missing_package}: bibnets or cograph is not installed.
+\item Error \code{cograph_unknown_measure}: unknown centrality.
+\item Warning \code{scientometrics_renamed}: an argument under its earlier name.
+\item An unknown \code{counting} or \code{similarity} is an error of bibnets, without a class
+of this package.
+}
+}
+
 \examples{
 papers <- data.frame(
   AU = c("SAQR M;LOPEZ-PERNAS S", "SAQR M;TEDRE M", "LOPEZ-PERNAS S;TEDRE M;SAQR M",
@@ -302,57 +365,6 @@ if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("cograph", q
   networks(papers, network = "authors", by = "keywords")
   networks(papers, network = "authors", window = 3)
 }
-}
-\references{
-Bonacich, P. (1972). Factoring and weighting approaches to status scores
-and clique identification. \emph{The Journal of Mathematical Sociology}, 2(1),
-113-120. \doi{10.1080/0022250X.1972.9989806}
-
-Brandes, U. (2001). A faster algorithm for betweenness centrality. \emph{The
-Journal of Mathematical Sociology}, 25(2), 163-177.
-\doi{10.1080/0022250X.2001.9990249}
-
-Eom, S. (2008). All author cocitation analysis and first author cocitation
-analysis: A comparative empirical investigation. \emph{Journal of
-Informetrics}, 2(1), 53-64. \doi{10.1016/j.joi.2007.09.001}
-
-Freeman, L. C. (1978). Centrality in social networks: Conceptual
-clarification. \emph{Social Networks}, 1(3), 215-239.
-\doi{10.1016/0378-8733(78)90021-7}
-
-Kessler, M. M. (1963). Bibliographic coupling between scientific papers.
-\emph{American Documentation}, 14(1), 10-25. \doi{10.1002/asi.5090140103}
-
-Leydesdorff, L., & Park, H. W. (2017). Full and fractional counting in
-bibliometric networks. \emph{Journal of Informetrics}, 11(1), 117-120.
-\doi{10.1016/j.joi.2016.11.007}
-
-Newman, M. E. J. (2001). Scientific collaboration networks. II. Shortest
-paths, weighted networks, and centrality. \emph{Physical Review E}, 64(1),
-016132. \doi{10.1103/PhysRevE.64.016132}
-
-Opsahl, T., Agneessens, F., & Skvoretz, J. (2010). Node centrality in
-weighted networks: Generalizing degree and shortest paths. \emph{Social
-Networks}, 32(3), 245-251. \doi{10.1016/j.socnet.2010.03.006}
-
-Perianes-Rodriguez, A., Waltman, L., & van Eck, N. J. (2016).
-Constructing bibliometric networks: A comparison between full and
-fractional counting. \emph{Journal of Informetrics}, 10(4), 1178-1195.
-\doi{10.1016/j.joi.2016.10.006}
-
-Small, H. (1973). Co-citation in the scientific literature: A new measure
-of the relationship between two documents. \emph{Journal of the American
-Society for Information Science}, 24(4), 265-269.
-\doi{10.1002/asi.4630240406}
-
-van Eck, N. J., & Waltman, L. (2009). How to normalize cooccurrence data?
-An analysis of some well-known similarity measures. \emph{Journal of the
-American Society for Information Science and Technology}, 60(8),
-1635-1651. \doi{10.1002/asi.21075}
-
-White, H. D., & Griffith, B. C. (1981). Author cocitation: A literature
-measure of intellectual structure. \emph{Journal of the American Society for
-Information Science}, 32(3), 163-171. \doi{10.1002/asi.4630320302}
 }
 \seealso{
 \code{\link[=plot_network]{plot_network()}} to draw the network, \code{\link[=network_of]{network_of()}} for the links

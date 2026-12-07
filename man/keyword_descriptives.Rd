@@ -9,7 +9,7 @@
 \alias{institution_descriptives}
 \alias{type_descriptives}
 \alias{field_descriptives}
-\title{Describe a corpus, or the entries of one of its fields}
+\title{Describe a corpus and the entries of its fields}
 \usage{
 keyword_descriptives(
   data,
@@ -135,163 +135,219 @@ field_descriptives(
 )
 }
 \arguments{
-\item{data}{A bibliography, one row per paper: a data frame with the tidy
-columns of \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
-a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
-one paper share a cell, separated by \code{sep}.}
+\item{data}{A bibliography, one row per paper, with the columns of
+\code{\link[=data_read]{data_read()}} and \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year}
+...), or a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several
+values in one cell are separated by \code{sep}.}
 
-\item{n}{How many entries to return, most papers first: a whole number of 1
-or more, or \code{Inf} or \code{"all"} for every one. Default 20. What is asked for is
-what the result holds, what printing shows and what the figures draw. For
-\code{field_descriptives()}, which describes the corpus and ranks nothing, \code{n}
-is how many rows of a table are shown.}
+\item{n}{Number of entries returned, most papers first; a positive integer,
+\code{Inf} or \code{"all"}. Default 20. Percentages are computed over all entries.
+For \code{field_descriptives()}, the number of rows printed.}
 
-\item{column}{Another column whose entries are described, in place of the
-field's own, read as a keyword field is read. Default
-\code{NULL}.}
+\item{column}{Column analysed in place of the column of the field. The values
+are split at \code{sep}, and white space, full stops and commas are replaced by
+spaces. Default \code{NULL}.}
 
-\item{sep}{The separator between the values of one cell. Default \code{";"}.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{current_year}{The year that ages and citations per year are counted
-to: a whole number. Default: this year. Set it to make a result
-repeatable.}
+\item{current_year}{Last year of the citation period, for the citations per
+year of \code{field_descriptives()}; an integer. Default: the current calendar
+year.}
 
-\item{references}{Count the distinct cited references? \code{TRUE} (default) or
-\code{FALSE}. It is the slow part on a large corpus.}
+\item{references}{Whether \code{field_descriptives()} counts the cited references,
+the slowest measure in a large corpus. Default \code{TRUE}.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)},
+both included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers.}
 
-\item{every}{Describe each period of this many years on its own: \code{10} for
-decades (\code{1980-1989}, \code{1990-1999} ...), \code{5}, or \code{1} for single years.
-Periods start at multiples of \code{every}, so they do not depend on the
-years the data holds. The result is the same table for each period,
-stacked under a first column \code{period}; papers without a year are left
-out. Default \code{NULL}: all years together.}
+\item{every}{Length in years of periods analysed separately, such as \code{10} for
+decades; a positive integer. Periods start at multiples of \code{every}
+(\code{1980-1989}, \code{1990-1999}); the first and the last are labelled with the
+first and the last year of the data. The tables have a first column
+\code{period}. Papers without a year are excluded. Default \code{NULL}, all years
+together.}
 
-\item{remove}{Values left out of the entries described: the
-search terms of the study or words too general to say anything. A
-character vector, or a data frame or file whose first column holds them.
-Only a whole value is left out, never part of one; capitals and spacing
-are overlooked. The data is not changed, and a message counts what was
-left out. Default \code{NULL}: nothing.}
+\item{remove}{Values excluded from the counts, such as the search terms of
+the study: a character vector, or a data frame, .xlsx or .csv file with the
+values in the first column. Whole values are matched, ignoring case and
+repeated spaces. Default \code{NULL}.}
 
-\item{counting}{How a paper is counted for its countries, for \code{\link[=country_descriptives]{country_descriptives()}}:
-\code{"corresponding"} (the default) counts it once, for its corresponding author's country;
-\code{"fractional"}, \code{"harmonic"}, \code{"arithmetic"}, \code{"first_last"}, \code{"geometric"} or
-\code{"position_weighted"} share it among the countries of all its authors, and the ranking,
-\code{papers} and its percentages follow. Refused for the other fields.}
+\item{counting}{Counting method of \code{\link[=country_descriptives]{country_descriptives()}}: \code{"corresponding"}
+(default), or a method under \emph{Counting of countries}. Other fields raise an
+error.}
 
-\item{first_last_weight}{The weight of the first and the last author with
-\code{counting = "first_last"}. Default 2.}
+\item{first_last_weight}{Weight of the first and the last author with
+\code{counting = "first_last"}; a positive number. Default 2.}
 
-\item{position_weights}{The weights of the places on the byline with
-\code{counting = "position_weighted"}.}
+\item{position_weights}{Weights of the byline positions with
+\code{counting = "position_weighted"}; positive numbers. Default
+\code{c(1, 0.8, 0.6, 0.4)}.}
 
-\item{plus}{For keywords only: \code{TRUE} counts the Keywords Plus of the database in place of the
-authors' keywords. Default \code{FALSE}.}
+\item{plus}{Whether to analyse Keywords Plus in place of the author keywords;
+keywords only. Default \code{FALSE}.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE},
+or the type of figure, such as \code{"bar"}.}
 }
 \value{
-A \code{scientometrics_result}. For the corpus, its table
-\code{get_results(x, "description")} (also \code{as.data.frame(x)}) has one row
-per measure: \code{section}, \code{measure} (what is measured, in words), \code{value},
-and \code{percent} (the value as a percentage of what it is a part of: the
-papers, the papers that have the field, the authors or the citations;
-\code{NA} for a measure that is not a part). \code{print()} shows it section by
-section.
+A \code{scientometrics_result} with one table.
 
-For a field, its table \code{get_results(x, "entries")} has one row per entry,
-most papers first (equal counts in alphabetical order), at most \code{n} rows:
-\code{rank} (ties share the lowest rank), \code{name}, \code{papers}, \code{percent_papers}
-(of all papers); with a year column, \code{first_year}, \code{last_year} and
-\code{active_years} (years with a paper); with authors, and for a field other
-than the authors, \code{authors} (distinct authors of the entry's papers);
-with citation counts, \code{citations} (a missing count taken as 0),
-\code{citations_per_paper} and \code{uncited_percent} (both over the papers with a
-count) and \code{h_index}. With \code{every}, a first column \code{period}.
+\code{get_results(x, "entries")}, for the entries of a field, one row per entry,
+most papers first, ties in alphabetical order:
+\itemize{
+\item \code{period}: the period, with \code{every};
+\item \code{rank}: rank by \code{papers}; ties share the lowest rank;
+\item \code{name}: the entry;
+\item \code{papers}, \code{percent_papers}: number of papers, and percentage of all papers
+in the data;
+\item \code{first_year}, \code{last_year}, \code{active_years}: first and last year, and number
+of years with a paper; with a year column;
+\item \code{authors}: number of distinct authors of the papers; absent for authors;
+\item \code{citations}: total citations, with missing counts as 0; with a citation
+column, as are the next three;
+\item \code{citations_per_paper}, \code{uncited_percent}: mean citations and percentage of
+uncited papers, over the papers with a count; \code{NA} without any;
+\item \code{h_index}: h-index;
+\item \code{percent_total}: percentage of all appearances of entries; an entry named
+twice on a paper has two appearances;
+\item \code{cumulative_percent}: cumulative sum of \code{percent_total};
+\item \code{papers_fractional}: sum over papers of 1 / number of authors; for authors
+only.
+}
 
-For \code{\link[=country_descriptives]{country_descriptives()}} with a \code{counting} other than
-\code{"corresponding"}, the entries are the countries of all the authors, and
-the ranking follows the counting asked for: \code{rank}, \code{papers} (the sum of
-the country's shares of its papers), \code{percent_papers} and
-\code{cumulative_percent} (both of the papers with a country, so the shares of
-all countries add up to the number of those papers). An author in two
-countries divides the share between them; a country taken out with
-\code{remove} leaves the shares of the others as they were. The other columns
-cannot be shared and are counted whole, over every paper with an author
-in the country: \code{papers_whole} (how many these are), \code{first_year},
-\code{last_year}, \code{active_years}, \code{authors} (all the authors of these papers,
-in whatever country), \code{citations}, \code{citations_per_paper},
-\code{uncited_percent} and \code{h_index}. Under \code{"corresponding"} every column is
-over the papers whose corresponding author is in the country. \code{counting}
-is refused for the other fields, which have no share to give here
-(\code{\link[=author_positions]{author_positions()}} gives the credit of authors under a counting
-method).
+For \code{country_descriptives()} with \code{counting} other than \code{"corresponding"},
+\code{papers} is the sum of the shares of the country, \code{percent_papers} and
+\code{cumulative_percent} are percentages of the papers with a country, and
+\code{percent_total} is absent. The column \code{papers_whole} is the number of papers
+with at least one author in the country. The years, authors, citations and
+h-index are computed over these papers, unweighted.
 
-Raises \code{scientometrics_bad_input} when \code{data} is not a data frame with
-rows; the field's column (or \code{column})
-is absent; \code{n}, \code{sep},
-\code{current_year}, \code{span} or \code{every} is not valid; or \code{references} is not
-\code{TRUE} or \code{FALSE}. A message says when the data has addresses but no
-\code{country} column, and counts the papers dated after \code{current_year},
-which have no citations per year. Warns \code{scientometrics_no_converge} when
-the growth model does not converge.
+\code{get_results(x, "description")}, for \code{field_descriptives()}, one row per
+measure:
+\itemize{
+\item \code{section}, \code{measure}: group and label of the measure;
+\item \code{value}: the value;
+\item \code{percent}: the value as a percentage of the papers, of the papers with the
+field, of the authors or of the citations; \code{NA} for other measures.
+}
 }
 \description{
-\code{keyword_descriptives()} summarises a bibliography in one table. \code{\link[=field_descriptives]{field_descriptives()}}
-describes the corpus: how large and how recent it is, how fast it grows,
-who writes it and with whom, how it is cited, and how complete its data
-is. The function of a subject describes the entries of one field instead, one row
-each: \code{source_descriptives(data)} gives each venue's papers, the years it
-was active, its authors and its citations. It answers "what is in this
-corpus?" before any analysis is made.
-}
-\details{
-The corpus is described in sections, one row per measure. \emph{Corpus}:
-papers; the first, last, median and peak year; the years with papers; the
-distinct sources; the papers of each document type. \emph{Growth}, with three
-years or more: the median and mean papers per calendar year (years without
-papers included; the mean in whole papers), and the growth per year and
-the doubling time fitted by \code{\link[=field_growth]{field_growth()}}, their 95\% intervals in the
-measure's name. \emph{Authors}: distinct authors, the mean, median and largest
-team, the single-authored papers, and the authors with one paper only.
-\emph{Collaboration}: the countries of all authors, the papers with a country,
-the papers with authors in several countries, the distinct institutions.
-\emph{Content}: distinct author keywords and Keywords Plus, their mean number
-on the papers that have any, and the papers without any. \emph{Citations}: the
-total, the mean and the median per paper, the mean citations per year
-since publication (the year of publication counted as the first), the
-uncited papers, the h-index of the corpus (Hirsch, 2005: the largest \code{h}
-such that \code{h} papers have \code{h} citations or more each), and the citations
-held by the most cited tenth of the papers (at least one paper).
-\emph{References}: the distinct cited references, as written, and the papers
-without references. \emph{Completeness}: the papers that have each field, since
-a count is only as good as its field is full. Entries are counted as
-\code{\link[=keyword_descriptives]{keyword_descriptives()}} counts them; a measure whose field the data lacks has no
-row.
+\code{keyword_descriptives()} describes the keywords of a corpus: the number of
+papers with each keyword, the years of use, and the citations of these
+papers. The companion functions describe authors, sources, countries,
+institutions and document types by the same measures.
 
-The entries of a field are described by the papers that name them: an
-entry's papers are those that name it (a paper that names it twice counts
-once), and its years, authors and citations are those of these papers. A
-paper with several entries counts for each. Its h-index is that of these
-papers (Hirsch, 2005).
+\code{field_descriptives()} describes the corpus as a whole: size, growth,
+authorship, collaboration, content, citations and completeness of the data.
 }
-\section{On an analysis}{
+\section{Counting of entries}{
 
-Given the result of \code{\link[=data_descriptives]{data_descriptives()}} in place of the papers, the function
-returns the table the analysis already holds and computes nothing. An
-argument that would change the count (\code{span}, \code{remove}, \code{sep} and the
-like) is then refused: it is set in \code{\link[=data_descriptives]{data_descriptives()}}.
+The papers of an entry are the papers that name it. A paper with several
+entries counts for each of them, and once for an entry named twice. Spellings
+that differ only in case are one entry, shown in the most frequent spelling.
+Values are otherwise read by the rules of \code{bibliometrix::biblioAnalysis()}:
+\itemize{
+\item White space around author names is removed, and commas are deleted from
+source titles. In keywords and countries, white space, full stops and
+commas are replaced by spaces.
+\item Keywords and countries are counted once per \code{label} (\code{SR}): later records
+with the same label are excluded. Data without labels are counted in full.
+\item A record with an empty text as \code{institutions} (\code{AU_UN}) counts under the
+institution \code{"NA"}; a missing value is excluded.
+}
+
+The h-index of an entry is the largest \eqn{h} for which \eqn{h} of its
+papers have at least \eqn{h} citations each.
+}
+
+\section{Counting of countries}{
+
+By default a paper counts once, for the country of the corresponding author.
+The other methods of \code{counting} divide each paper among the authors with a
+country. The share of the author in position \eqn{j} is
+\deqn{s_j = \frac{w_j}{\sum_{k \in C} w_k},}{s_j = w_j / (sum of w_k over k
+in C),}
+where \eqn{C} is the set of authors of the paper with a country. With
+\eqn{N} authors on the paper, the weights \eqn{w_j}{w_j} are:
+\itemize{
+\item \code{"fractional"}: 1;
+\item \code{"harmonic"}: \eqn{1 / j};
+\item \code{"arithmetic"}: \eqn{N - j + 1};
+\item \code{"geometric"}: \eqn{2^{1 - j}}{2^(1 - j)};
+\item \code{"first_last"}: \code{first_last_weight} for the first and the last author, 1
+for the others;
+\item \code{"position_weighted"}: element \eqn{j} of \code{position_weights}; the last
+element applies to all later positions.
+}
+
+The share of an author with two countries (\code{"Finland | Sweden"}) is divided
+equally between them. The shares of a paper sum to 1. Countries in \code{remove}
+are excluded after the shares are computed.
+}
+
+\section{Measures of the corpus}{
+
+\code{field_descriptives()} gives the following measures, for the columns present
+in the data:
+\itemize{
+\item Corpus: papers; first, last, median and peak year; years with papers;
+papers in the peak year; distinct sources; papers of each document type.
+\item Growth, for at least three publication years: median and mean number of
+papers per calendar year, including years without papers (the mean is
+rounded to whole papers); growth rate and doubling time of
+\code{\link[=field_growth]{field_growth()}}, with 95\% confidence intervals in the label.
+\item Authors: distinct authors; mean, median and maximum number of authors per
+paper; single-authored papers; authors with one paper.
+\item Collaboration: distinct countries of all authors; papers with a country;
+papers with authors in several countries; distinct institutions.
+\item Content, for author keywords and Keywords Plus: distinct keywords; mean
+number per paper with keywords; papers without keywords.
+\item Citations: total, mean and median per paper; mean citations per year since
+publication, with the year of publication as the first year; uncited
+papers; h-index of the corpus; citations of the most cited 10\% of papers.
+\item References: distinct cited references, as written; papers without
+references.
+\item Completeness: papers with each field.
+}
+}
+
+\section{Assumptions}{
+
+\itemize{
+\item Entries are identified by name. Variants of a name count as separate
+entries.
+\item Citation counts are unadjusted for the age of the papers.
+\item The h-index covers the papers in the data only.
+\item A measure is representative of the corpus only as far as the field is
+complete.
+}
+}
+
+\section{Stored results}{
+
+With a result of \code{\link[=data_descriptives]{data_descriptives()}} as \code{data}, the functions return the
+stored table without computation; \code{n} shortens the table. Arguments that change
+the analysis, such as \code{span}, \code{remove} or \code{counting}, raise an error.
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; no column for the field;
+no paper in \code{span}; \code{counting} other than \code{"corresponding"} for a field
+other than countries, with \code{column}, or without a \code{country} column;
+\code{column} or \code{remove} in \code{field_descriptives()}.
+\item Warning \code{scientometrics_no_converge}: no convergence of the growth model of
+\code{field_descriptives()}.
+\item Message: number of entries excluded by \code{remove}, and the values not found;
+addresses without a \code{country} column; number of papers dated after
+\code{current_year}, which have no citations per year.
+}
 }
 
 \examples{
@@ -306,13 +362,11 @@ field_descriptives(papers, current_year = 2026)
 source_descriptives(papers)
 author_descriptives(papers, n = 2)
 }
-\references{
-Hirsch, J. E. (2005). An index to quantify an individual's scientific
-research output. \emph{Proceedings of the National Academy of Sciences,
-102}(46), 16569-16572. \doi{10.1073/pnas.0507655102}
-}
 \seealso{
-\code{\link[=keyword_descriptives]{keyword_descriptives()}} for the counts of a field; \code{\link[=field_growth]{field_growth()}},
-\code{\link[=authorship_collaboration]{authorship_collaboration()}} and \code{\link[=citation_ranking]{citation_ranking()}} for one part in more detail;
-\code{\link[=data_descriptives]{data_descriptives()}} for every table at once.
+\code{\link[=keyword_trends]{keyword_trends()}}, \code{\link[=keyword_thresholds]{keyword_thresholds()}},
+\code{\link[=keyword_concentration]{keyword_concentration()}} and \code{\link[=keyword_distribution]{keyword_distribution()}} for the same counts
+over years and entries; \code{\link[=author_positions]{author_positions()}} for the credit of authors;
+\code{\link[=field_growth]{field_growth()}}, \code{\link[=authorship_collaboration]{authorship_collaboration()}} and \code{\link[=citation_ranking]{citation_ranking()}} for
+parts of the description of the corpus; \code{\link[=data_descriptives]{data_descriptives()}} for all
+tables.
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/describe.R
 \name{citation_ranking}
 \alias{citation_ranking}
-\title{List the most cited papers, with citations per year and normalised citations}
+\title{Rank papers by citations}
 \usage{
 citation_ranking(
   data,
@@ -15,73 +15,97 @@ citation_ranking(
 )
 }
 \arguments{
-\item{data}{A bibliography, one row per paper, with a \code{label} (\code{SR}), a
-\code{cited_by_count} (\code{TC}) and a \code{year} (\code{PY}) column; a \code{doi} (\code{DI}) column
-is used when present. Tidy data with an \code{id} column and no \code{label} gets a
-label made of the first author, the year and the journal.}
+\item{data}{A bibliography, one row per paper, with \code{label} (\code{SR}),
+\code{cited_by_count} (\code{TC}) and \code{year} (\code{PY}); \code{doi} (\code{DI}) is optional. For
+tidy data with an \code{id} and no \code{label}, the label is made of the first
+author, the year and the journal.}
 
-\item{n}{How many papers to return, the most cited first: a whole number of
-1 or more, or \code{Inf} or \code{"all"} for every one. Default 20.}
+\item{n}{Number of papers returned, most cited first; a positive integer,
+\code{Inf} or \code{"all"}. Default 20.}
 
-\item{current_year}{The year citations per year are counted to: a whole
-number. Default: this year, as bibliometrix does. Set it to make a result
-repeatable.}
+\item{current_year}{Last year of the citation period \eqn{Y}; an integer.
+Default: the current calendar year.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)},
+both included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers.}
 
-\item{every}{Describe each period of this many years on its own: \code{10} for
-decades (\code{1980-1989}, \code{1990-1999} ...), \code{5}, or \code{1} for single years.
-Periods start at multiples of \code{every}, so they do not depend on the
-years the data holds. The result is the same table for each period,
-stacked under a first column \code{period}; papers without a year are left
-out. Default \code{NULL}: all years together.}
+\item{every}{Length in years of periods analysed separately, such as \code{10} for
+decades; a positive integer. Periods start at multiples of \code{every}
+(\code{1980-1989}, \code{1990-1999}); the first and the last are labelled with the
+first and the last year of the data. The tables have a first column
+\code{period}. Papers without a year are excluded. Default \code{NULL}, all years
+together.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE},
+or the type of figure, such as \code{"bar"}.}
 }
 \value{
-A \code{scientometrics_result}. Its table \code{get_results(x, "cited")}
-(also \code{as.data.frame(x)}) has one row per paper, most citations first
-(papers without a count last), at most \code{n} rows: \code{paper} (the label),
-\code{doi} (empty when the data has no DOI column), \code{citations},
-\code{citations_per_year} and \code{normalized_citations}. With \code{every}, a first
-column \code{period}, and each period's papers ranked on their own.
+A \code{scientometrics_result} with one table.
 
-Raises \code{scientometrics_bad_input} when \code{data} is not a data frame with
-rows; the label, citation or year column is absent; or \code{n},
-\code{current_year}, \code{span} or \code{every} is not valid.
+\code{get_results(x, "cited")}, one row per paper, most cited first, papers
+without a count last:
+\itemize{
+\item \code{period}: the period, with \code{every}; papers are ranked within periods;
+\item \code{paper}: label of the paper;
+\item \code{doi}: DOI; empty without a DOI column;
+\item \code{citations}: number of citations;
+\item \code{citations_per_year}: citations per year; \code{NA} for a paper without a year
+or dated after \code{current_year};
+\item \code{normalized_citations}: citations divided by the mean of the year.
+}
 }
 \description{
-\code{citation_ranking()} orders the papers of a corpus by their citations and gives, for
-each, its citations per year since publication and its citations
-normalised by the papers of the same year. It answers "which papers are
-the most cited, and how do they compare with papers of their own age?".
-The table is the one \code{bibliometrix::biblioAnalysis()} returns as
-\verb{$MostCitedPapers}.
-
-The age of a paper counts its year of publication as the first:
-\code{citations_per_year} is \code{citations / (current_year - year + 1)}.
-\code{normalized_citations} is the paper's citations over the mean citations of
-the papers published in the same year, so 1 is the average of its year;
-papers without a year are compared with each other. It is \code{NA} for every
-paper of a year in which one paper has no count. A paper dated after
-\code{current_year} (an early-access record) has no age yet: its citations per
-year are \code{NA}, and a message counts such papers.
+\code{citation_ranking()} ranks the papers of a corpus by the number of citations,
+and gives the citations per year since publication and the citations
+normalised by publication year. The table follows
+\code{bibliometrix::biblioAnalysis()} (\verb{$MostCitedPapers}).
 }
-\section{On an analysis}{
+\section{Estimator}{
 
-Given the result of \code{\link[=data_descriptives]{data_descriptives()}} in place of the papers, the function
-returns the table the analysis already holds and computes nothing. An
-argument that would change the count (\code{span}, \code{remove}, \code{sep} and the
-like) is then refused: it is set in \code{\link[=data_descriptives]{data_descriptives()}}.
+For a paper published in year \eqn{t} with \eqn{c} citations,
+\deqn{c_{year} = \frac{c}{Y - t + 1}, \qquad c_{norm} = c / \bar{c}_t,}{citations_per_year
+= c / (Y - t + 1), normalized_citations = c / mean_t,}
+where \eqn{Y} is \code{current_year} and \eqn{\bar{c}_t}{mean_t} the mean number of
+citations of the papers of the corpus published in year \eqn{t}. The year of
+publication is the first year of the citation period.
+}
+
+\section{Interpretation}{
+
+Normalised citations of 1 are the mean of the publication year in this corpus,
+and 2 are twice the mean. The reference set is the corpus, not all papers of
+the year.
+}
+
+\section{Assumptions}{
+
+\itemize{
+\item Papers without a year form one reference set.
+\item Normalised citations are \code{NA} for all papers of a year in which one paper
+has no citation count, and in a year without citations.
+\item Papers with equal citations keep the order of the data.
+}
+}
+
+\section{Stored results}{
+
+With a result of \code{\link[=data_descriptives]{data_descriptives()}} as \code{data}, the function returns the
+stored table without computation; \code{n} shortens the table. Arguments that change the
+analysis, such as \code{span} or \code{current_year}, raise an error.
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; no label, citation or
+year column; no paper in \code{span}.
+\item Message: number of papers dated after \code{current_year}.
+}
 }
 
 \examples{
@@ -95,6 +119,7 @@ citation_ranking(papers, current_year = 2026)
 citation_ranking(papers, n = 2, current_year = 2026)
 }
 \seealso{
-\code{\link[=keyword_descriptives]{keyword_descriptives()}} for the citations of the whole corpus; \code{\link[=author_hindex]{author_hindex()}}
-for the h-index of authors and sources; \code{\link[=keyword_descriptives]{keyword_descriptives()}}.
+\code{\link[=citation_distribution]{citation_distribution()}} for the distribution of citations;
+\code{\link[=citation_percentiles]{citation_percentiles()}} for percentiles within years; \code{\link[=author_hindex]{author_hindex()}} for
+authors and sources.
 }

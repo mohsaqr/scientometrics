@@ -109,19 +109,18 @@
 }
 
 #' @rdname keyword_descriptives
-#' @param plus For keywords only: `TRUE` counts the Keywords Plus of the database in place of the
-#'   authors' keywords. Default `FALSE`.
-#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
-#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
-#' @param counting How a paper is counted for its countries, for [country_descriptives()]:
-#'   `"corresponding"` (the default) counts it once, for its corresponding author's country;
-#'   `"fractional"`, `"harmonic"`, `"arithmetic"`, `"first_last"`, `"geometric"` or
-#'   `"position_weighted"` share it among the countries of all its authors, and the ranking,
-#'   `papers` and its percentages follow. Refused for the other fields.
-#' @param first_last_weight The weight of the first and the last author with
-#'   `counting = "first_last"`. Default 2.
-#' @param position_weights The weights of the places on the byline with
-#'   `counting = "position_weighted"`.
+#' @param plus Whether to analyse Keywords Plus in place of the author keywords;
+#'   keywords only. Default `FALSE`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`,
+#'   or the type of figure, such as `"bar"`.
+#' @param counting Counting method of [country_descriptives()]: `"corresponding"`
+#'   (default), or a method under *Counting of countries*. Other fields raise an
+#'   error.
+#' @param first_last_weight Weight of the first and the last author with
+#'   `counting = "first_last"`; a positive number. Default 2.
+#' @param position_weights Weights of the byline positions with
+#'   `counting = "position_weighted"`; positive numbers. Default
+#'   `c(1, 0.8, 0.6, 0.4)`.
 #' @export
 keyword_descriptives <- .for_subject(.descriptives, "keywords", with_plus = TRUE)
 
@@ -146,10 +145,10 @@ institution_descriptives <- .for_subject(.descriptives, "institutions")
 type_descriptives <- .for_subject(.descriptives, "document_types")
 
 #' @rdname keyword_trends
-#' @param plus For keywords only: `TRUE` counts the Keywords Plus of the database in place of the
-#'   authors' keywords. Default `FALSE`.
-#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
-#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
+#' @param plus Whether to analyse Keywords Plus in place of the author keywords;
+#'   keywords only. Default `FALSE`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`,
+#'   or the type of figure, such as `"bar"`.
 #' @export
 keyword_trends <- .for_subject(.trends, "keywords", with_plus = TRUE)
 
@@ -174,10 +173,10 @@ institution_trends <- .for_subject(.trends, "institutions")
 type_trends <- .for_subject(.trends, "document_types")
 
 #' @rdname keyword_distribution
-#' @param plus For keywords only: `TRUE` counts the Keywords Plus of the database in place of the
-#'   authors' keywords. Default `FALSE`.
-#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
-#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
+#' @param plus Whether to analyse Keywords Plus in place of the author keywords;
+#'   keywords only. Default `FALSE`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`,
+#'   or the type of figure, such as `"bar"`.
 #' @export
 keyword_distribution <- .for_subject(.distribution, "keywords", with_plus = TRUE)
 
@@ -202,10 +201,10 @@ institution_distribution <- .for_subject(.distribution, "institutions")
 type_distribution <- .for_subject(.distribution, "document_types")
 
 #' @rdname keyword_concentration
-#' @param plus For keywords only: `TRUE` counts the Keywords Plus of the database in place of the
-#'   authors' keywords. Default `FALSE`.
-#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
-#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
+#' @param plus Whether to analyse Keywords Plus in place of the author keywords;
+#'   keywords only. Default `FALSE`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`,
+#'   or the type of figure, such as `"bar"`.
 #' @export
 keyword_concentration <- .for_subject(.concentration, "keywords", with_plus = TRUE)
 
@@ -230,10 +229,10 @@ institution_concentration <- .for_subject(.concentration, "institutions")
 type_concentration <- .for_subject(.concentration, "document_types")
 
 #' @rdname keyword_thresholds
-#' @param plus For keywords only: `TRUE` counts the Keywords Plus of the database in place of the
-#'   authors' keywords. Default `FALSE`.
-#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
-#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
+#' @param plus Whether to analyse Keywords Plus in place of the author keywords;
+#'   keywords only. Default `FALSE`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`,
+#'   or the type of figure, such as `"bar"`.
 #' @export
 keyword_thresholds <- .for_subject(.thresholds, "keywords", with_plus = TRUE)
 
@@ -258,10 +257,10 @@ institution_thresholds <- .for_subject(.thresholds, "institutions")
 type_thresholds <- .for_subject(.thresholds, "document_types")
 
 #' @rdname keyword_combinations
-#' @param plus For keywords only: `TRUE` counts the Keywords Plus of the database in place of the
-#'   authors' keywords. Default `FALSE`.
-#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
-#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
+#' @param plus Whether to analyse Keywords Plus in place of the author keywords;
+#'   keywords only. Default `FALSE`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`,
+#'   or the type of figure, such as `"bar"`.
 #' @export
 keyword_combinations <- .for_subject(.combinations, "keywords", with_plus = TRUE)
 
@@ -278,10 +277,10 @@ country_combinations <- .for_subject(.combinations, "countries")
 institution_combinations <- .for_subject(.combinations, "institutions")
 
 #' @rdname keyword_cooccurrence
-#' @param plus For keywords only: `TRUE` counts the Keywords Plus of the database in place of the
-#'   authors' keywords. Default `FALSE`.
-#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
-#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
+#' @param plus Whether to analyse Keywords Plus in place of the author keywords;
+#'   keywords only. Default `FALSE`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`,
+#'   or the type of figure, such as `"bar"`.
 #' @export
 keyword_cooccurrence <- .for_subject(.cooccurrence, "keywords", with_plus = TRUE)
 
@@ -306,10 +305,10 @@ institution_cooccurrence <- .for_subject(.cooccurrence, "institutions")
 type_cooccurrence <- .for_subject(.cooccurrence, "document_types")
 
 #' @rdname keyword_timing
-#' @param plus For keywords only: `TRUE` counts the Keywords Plus of the database in place of the
-#'   authors' keywords. Default `FALSE`.
-#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
-#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
+#' @param plus Whether to analyse Keywords Plus in place of the author keywords;
+#'   keywords only. Default `FALSE`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`,
+#'   or the type of figure, such as `"bar"`.
 #' @export
 keyword_timing <- .for_subject(.trend_topics, "keywords", with_plus = TRUE)
 
@@ -349,8 +348,8 @@ field_production <- .for_subject(.trends, "documents")
 citation_distribution <- .for_subject(.distribution, "citations")
 
 #' @rdname author_hindex
-#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
-#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
+#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`,
+#'   or the type of figure, such as `"bar"`.
 #' @export
 author_hindex <- .for_subject(.hindex, "authors")
 
@@ -957,14 +956,7 @@ field <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NUL
   .subject("field", data, analysis, plot, span, drop, ..., compare = compare, groups = groups)
 }
 
-#' Print the result of a subject
-#'
-#' @param x A `scientometrics_bundle`, the result of a subject such as [authors()].
-#' @param ... Unused.
-#' @return `x`, invisibly, after printing its analyses, the rows of each and the analyses left out.
-#' @examples
-#' venues <- sources(computational_thinking)
-#' venues
+#' @noRd
 #' @export
 print.scientometrics_bundle <- function(x, ...) {
   subject <- attr(x, "subject")
@@ -983,40 +975,7 @@ print.scientometrics_bundle <- function(x, ...) {
   invisible(x)
 }
 
-#' Draw the figures of the result of a subject
-#'
-#' `plot()` of the result of a subject, such as `field(data)`, draws the
-#' figure of every analysis it holds, or of the one named in `analysis`.
-#'
-#' @param x A `scientometrics_bundle`, the result of a subject such as [field()] or [authors()].
-#' @param analysis The analysis whose figure is wanted, one of the names the
-#'   result prints. Default `NULL`: the figure of every analysis that has one.
-#' @param ... Named arguments of the figures: for instance `measure` for the
-#'   indicators of `field(data, analysis = "trends")`, `combined`, or `n`.
-#'   With `analysis` they go to that figure. Without it each figure that
-#'   takes them is drawn with them; a figure that refuses them is drawn
-#'   without, and a message names it. When no figure takes them, a
-#'   `scientometrics_bad_input` says why.
-#' @return With `analysis`, the `ggplot` of that analysis. Without it, a
-#'   `scientometrics_figures`, a list of the figures named by their analysis,
-#'   which prints each in turn. An analysis that has no figure is passed
-#'   over; one whose figure refuses these data (nothing to draw in them) is
-#'   left out with a warning of class `scientometrics_no_figure` that names
-#'   it. Raises `scientometrics_bad_input` when `analysis` names no analysis
-#'   of the result or no analysis has a figure, and
-#'   `scientometrics_figure_failed`, naming the analysis, when drawing a
-#'   figure fails for any other reason: such an error is never passed over.
-#' @examples
-#' papers <- data.frame(
-#'   PY = rep(2018:2022, each = 4),
-#'   DE = c("MOOC", "MOOC", "MOOC", "MOOC", "AI; MOOC", "MOOC", "MOOC", "LMS",
-#'          "AI; MOOC", "AI", "MOOC", "LMS", "AI", "AI; MOOC", "AI", "LMS",
-#'          "AI", "AI", "AI", "AI; LMS")
-#' )
-#' topics <- keywords(papers)
-#' plot(topics)
-#' plot(topics, analysis = "trends")
-#' @seealso [get_results()] for the tables.
+#' @rdname scientometrics_result
 #' @export
 plot.scientometrics_bundle <- function(x, analysis = NULL, ...) {
   parts <- unclass(x)

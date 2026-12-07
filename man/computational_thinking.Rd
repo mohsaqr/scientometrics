@@ -67,13 +67,4 @@ whole
 cited <- references(computational_thinking, analysis = "ranking", n = 5)
 cited
 }
-\references{
-Saqr, M., Ng, K., Oyelere, S. S., & Tedre, M. (2021). People, ideas,
-milestones: A scientometric study of computational thinking. \emph{ACM
-Transactions on Computing Education, 21}(3), 1-17. \doi{10.1145/3445984}
-
-Priem, J., Piwowar, H., & Orr, R. (2022). OpenAlex: A fully-open index of
-scholarly works, authors, venues, institutions, and concepts.
-\doi{10.48550/arXiv.2205.01833}
-}
 \keyword{datasets}

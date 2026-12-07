@@ -353,66 +353,51 @@
 
 # ---- combinations -------------------------------------------------------------------
 
-#' Count the papers that carry each combination of the most frequent entries
+#' Count the combinations of the most frequent entries of a field
 #'
 #' @description
-#' `keyword_combinations()` counts the papers that carry each combination of the most
-#' frequent entries of a field: the keywords used together, the countries
-#' that publish together. Where [keyword_cooccurrence()] crosses two fields and a
-#' network counts pairs, this counts whole sets, so that three keywords used
-#' together on a paper are one combination, not three pairs. `plot()` draws
-#' the result as bars over a matrix of dots (an UpSet plot; Lex et al.,
-#' 2014).
+#' `keyword_combinations()` classifies each paper by the exact combination of the
+#' most frequent keywords and counts the papers with each combination. Three
+#' keywords on one paper form one combination, whereas a network counts three
+#' pairs. The companion functions apply the same classification to authors,
+#' countries and institutions. `plot()` draws an UpSet plot.
 #'
-#' @details
-#' The `entries` entries on most papers are followed. A paper's combination is the
-#' set of followed entries it carries, whatever else it carries; a paper
-#' with none of them is not counted. A combination of one entry is a paper
-#' with that entry and none of the other followed ones. Each counted paper
-#' is in exactly one combination, so `papers` adds to the papers with a
-#' followed entry (before `n` cuts the table). Combinations are ranked by
-#' their papers; among equals the smaller combination comes first, then the
-#' one of the more frequent entries.
+#' @section Classification:
+#' The combination of a paper is the set of its entries among the `entries` most
+#' frequent of the field; other entries are ignored. A combination of one entry
+#' contains the papers with that entry and none of the other frequent entries.
+#' Each paper belongs to one combination at most, and papers without a frequent
+#' entry are excluded. Entries are counted as in [keyword_descriptives()].
 #'
-#' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
-#'   data frame.
-#' @param n How many combinations to return, most papers first: a whole number
-#'   of 1 or more, or `Inf` or `"all"` for every one. Default 20. Until 0.2.2
-#'   this was `top`, and `n` was what `entries` is now.
-#' @param entries How many of the most frequent entries are followed: a whole
-#'   number of 2 or more, or `Inf` or `"all"`. Default 8, the rows a figure of
-#'   dots under the bars still reads well with.
-#' @param column A column to count in place of the field's own. Default
-#'   `NULL`.
-#' @param sep The separator of the entries of a paper. Default `";"`.
-#' @param span The years to count, the first and the last. Default `NULL`:
-#'   all.
-#' @param drop Years left out, such as `2026` for a year still under way or
-#'   `c(2020, 2021)`: their papers are taken out before anything is counted,
-#'   as those outside `span` are. Default `NULL`: none.
-#' @param remove Values left out of the count, as in [keyword_descriptives()]. Default
-#'   `NULL`.
-#' @param ... An argument under its earlier name, taken for this version with a
-#'   warning of class `scientometrics_renamed`: `top` for `n`. A call that gives
-#'   `top` is read as it was written: its `n`, if any, is the present `entries`.
-#'   Any other argument is refused.
+#' @section Interpretation:
+#' The numbers of papers of all combinations sum to the number of papers with at
+#' least one frequent entry. The number of papers of a combination is smaller than
+#' the number of papers with the same entries together when some of these papers
+#' contain a further frequent entry. The combinations depend on `entries`.
 #'
-#' @return A `scientometrics_result`. Its table,
-#'   `get_results(x, "combinations")` (or `as.data.frame(x)`), has one row per
-#'   combination, most papers first: `rank` (ties share the lowest rank),
-#'   `combination` (the entries, joined by `" + "`, most frequent first),
-#'   `entries` (how many), `papers` and `percent_papers` (of all the papers of
-#'   `data`, with or without a followed entry). `plot(x)` draws it.
+#' @inheritParams keyword_descriptives
+#' @param n Number of combinations returned, most papers first; a positive integer,
+#'   `Inf` or `"all"`. Default 20.
+#' @param entries Number of most frequent entries classified; an integer of at
+#'   least 2, `Inf` or `"all"`. Default 8.
+#' @param ... The earlier argument name `top` for `n`, accepted with a warning. In
+#'   a call with `top`, `n` is read as `entries`. Other arguments raise an error.
 #'
-#'   Raises `scientometrics_bad_input` for a bad `data`, `entries` below 2, a bad
-#'   `n` or `sep`, no paper in `span`, and a field or column that is not in
-#'   the data.
+#' @return A `scientometrics_result` with one table.
 #'
-#' @references
-#' Lex, A., Gehlenborg, N., Strobelt, H., Vuillemot, R., & Pfister, H.
-#' (2014). UpSet: Visualization of intersecting sets. *IEEE Transactions on
-#' Visualization and Computer Graphics*, 20(12), 1983-1992.
-#' \doi{10.1109/TVCG.2014.2346248}
+#'   `get_results(x, "combinations")`, one row per combination, most papers first,
+#'   ties by the smaller number of entries:
+#'   * `rank`: rank by `papers`; ties share the lowest rank;
+#'   * `combination`: the entries, most frequent first, joined by `" + "`;
+#'   * `entries`: number of entries in the combination;
+#'   * `papers`, `percent_papers`: number of papers, and percentage of all papers
+#'     in the data.
+#'
+#' @section Conditions:
+#' * Error `scientometrics_bad_input`: invalid argument; no column for the field;
+#'   no paper in `span`.
+#' * Warning `scientometrics_renamed`: use of `top`.
+#' * Message: number of entries excluded by `remove`, and the values not found.
 #'
 #' @examples
 #' papers <- data_tidy(data.frame(
@@ -424,8 +409,9 @@
 #' # Following the two most frequent keywords only: paper 3 counts as MOOC + Chatbot.
 #' keyword_combinations(papers, entries = 2)
 #' plot(pairs)
-#' @seealso [keyword_cooccurrence()] for two fields crossed, [network_of()] and
-#'   [networks()] for pairs, [keyword_descriptives()] for single entries.
+#' @seealso [keyword_cooccurrence()] for two fields; [network_of()] and
+#'   [networks()] for pairs of entries; [keyword_descriptives()] for single
+#'   entries.
 #' @name keyword_combinations
 #' @usage NULL
 .combinations <- function(data, what = c("keywords", "keywords_plus", "authors", "institutions", "countries"), n = 20,
@@ -691,7 +677,7 @@ plot_map <- function(data, measure = c("papers", "percent"), links = FALSE, coun
 #' argument given in `...` replaces the part of the style it names. The other
 #' arguments (`network`, `counting` and the rest) are not used: the network is
 #' already built. With `communities`, cograph finds the communities
-#' ([cograph::communities()], Louvain by default; Blondel et al., 2008) with
+#' ([cograph::communities()], Louvain by default) with
 #' the seed 1, and each is drawn in its own colour, with a legend.
 #'
 #' **Any network.** `data` can also be links: a network of bibnets, or any
@@ -737,12 +723,6 @@ plot_map <- function(data, measure = c("papers", "percent"), links = FALSE, coun
 #'   without bibnets (for papers or links) or cograph (for a network). An
 #'   argument bibnets refuses is refused by bibnets, and one cograph refuses
 #'   by cograph.
-#'
-#' @references
-#' Blondel, V. D., Guillaume, J.-L., Lambiotte, R., & Lefebvre, E. (2008).
-#' Fast unfolding of communities in large networks. *Journal of Statistical
-#' Mechanics: Theory and Experiment*, 2008(10), P10008.
-#' \doi{10.1088/1742-5468/2008/10/P10008}
 #'
 #' @examples
 #' papers <- data_tidy(data.frame(

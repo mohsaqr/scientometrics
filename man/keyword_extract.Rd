@@ -94,12 +94,12 @@ punctuation marks; a number ends a phrase too, and the copyright line that
 ends a Scopus abstract is left out. The methods rank the candidates of
 each text:
 \itemize{
-\item \code{"rake"} (Rose et al., 2010): a word scores its degree over its
+\item \code{"rake"}: a word scores its degree over its
 frequency, the number of words it stands with in the candidate phrases
 of the text (itself included) over the times it is written, and a phrase
 the sum of its words. It favours longer phrases, and reads one text at a
 time. A phrase longer than \code{ngrams} words is no candidate.
-\item \code{"tfidf"} (Sparck Jones, 1972; Salton & Buckley, 1988): every stretch of
+\item \code{"tfidf"}: every stretch of
 one to \code{ngrams} words scores \deqn{\mathrm{tf} \times \log(N / n),}{tf *
   log(N / n),} the times it is written in the text, times the logarithm of
 the number of texts \eqn{N} over the number of texts that have it
@@ -108,7 +108,7 @@ scores 0 and comes last.
 \item \code{"textrank"}: the words of a text are a graph, two words joined when
 they are written within \code{window} words of each other in one phrase,
 weighted by the times they are; a word scores its PageRank in that graph
-(Brin & Page, 1998; damping 0.85, until no score moves by 1e-8, at most
+(damping 0.85, until no score moves by 1e-8, at most
 200 passes), and a phrase the sum of its words. The scores of the words
 of a text add to 1.
 \item \code{"ngrams"}: every stretch of exactly \code{ngrams} words, scored by the times
@@ -137,24 +137,6 @@ keyword_extract(papers)
 # "analytics" is in two of the three texts: log(3 / 2) = 0.41.
 keyword_extract(papers, method = "tfidf", ngrams = 1, scores = TRUE)
 keyword_extract(papers, method = "ngrams", ngrams = 2, scores = TRUE)
-}
-\references{
-Brin, S., & Page, L. (1998). The anatomy of a large-scale hypertextual Web
-search engine. \emph{Computer Networks and ISDN Systems, 30}(1-7), 107-117.
-\doi{10.1016/S0169-7552(98)00110-X}
-
-Rose, S., Engel, D., Cramer, N., & Cowley, W. (2010). Automatic keyword
-extraction from individual documents. In M. W. Berry & J. Kogan (Eds.),
-\emph{Text mining: Applications and theory} (pp. 1-20). Wiley.
-\doi{10.1002/9780470689646.ch1}
-
-Salton, G., & Buckley, C. (1988). Term-weighting approaches in automatic
-text retrieval. \emph{Information Processing & Management, 24}(5), 513-523.
-\doi{10.1016/0306-4573(88)90021-0}
-
-Sparck Jones, K. (1972). A statistical interpretation of term specificity
-and its application in retrieval. \emph{Journal of Documentation, 28}(1),
-11-21. \doi{10.1108/eb026526}
 }
 \seealso{
 \code{\link[=keyword_clean]{keyword_clean()}} to clean the column; \code{\link[=keyword_descriptives]{keyword_descriptives()}} and

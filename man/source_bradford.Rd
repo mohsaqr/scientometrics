@@ -2,80 +2,118 @@
 % Please edit documentation in R/describe.R
 \name{source_bradford}
 \alias{source_bradford}
-\title{Cut the sources into Bradford's zones and find the core}
+\title{Fit Bradford's law to the papers per source}
 \usage{
 source_bradford(data, n = 20, span = NULL, drop = NULL, plot = FALSE)
 }
 \arguments{
-\item{data}{A bibliography, one row per paper: a data frame with the tidy
-columns of \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
-a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
-one paper share a cell, separated by \code{sep}.}
+\item{data}{A bibliography, one row per paper, with the columns of
+\code{\link[=data_read]{data_read()}} and \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year}
+...), or a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several
+values in one cell are separated by \code{sep}.}
 
-\item{n}{How many sources the table lists, most papers first: a whole
-number of 1 or more, or \code{Inf} or \code{"all"} for every one. Default 20. \code{n}
-is the sources listed in the table and nothing else: the zones and the
-fit are computed from every source, and the figure always draws the
-whole curve, every source of the data, whatever \code{n}.}
+\item{n}{Number of sources in the table \code{sources}, most papers first; a
+positive integer, \code{Inf} or \code{"all"}. Default 20. The zones, the fit and the
+figure include all sources.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)},
+both included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE},
+or the type of figure, such as \code{"bar"}.}
 }
 \value{
 A \code{scientometrics_result} with three tables.
-\code{get_results(x, "sources")} has one row per source listed, in rank order:
-\code{source}, \code{rank}, \code{papers}, \code{cumulative_papers} (the running sum) and
-\code{zone} (\code{"Zone 1"}, \code{"Zone 2"} or \code{"Zone 3"}). \code{get_results(x, "zones")}
-has one row per zone: \code{zone}, \code{sources}, \code{percent_sources}, \code{papers}
-and \code{percent_papers}. \code{get_results(x, "fit")} has one row per statistic,
-\code{measure} and \code{value}: \code{intercept}, \code{slope}, \code{r_squared}, \code{multiplier}
-(Bradford's \eqn{k}; \code{NA} when a zone is empty) and \code{max_distance}.
 
-Raises \code{scientometrics_bad_input} when \code{data} is not a data frame, \code{SO}
-is missing, \code{n} is not valid, or there are fewer than two sources.
+\code{get_results(x, "sources")}, one row per source, most papers first:
+\itemize{
+\item \code{source}, \code{rank}: the source and its rank;
+\item \code{papers}, \code{cumulative_papers}: number and cumulative number of papers;
+\item \code{zone}: \code{"Zone 1"}, \code{"Zone 2"} or \code{"Zone 3"}.
+}
+
+\code{get_results(x, "zones")}, one row per zone:
+\itemize{
+\item \code{zone}: the zone;
+\item \code{sources}, \code{percent_sources}: number and percentage of sources;
+\item \code{papers}, \code{percent_papers}: number and percentage of papers.
+}
+
+\code{get_results(x, "fit")}, one row per statistic, with the columns \code{measure}
+and \code{value}:
+\itemize{
+\item \code{intercept}, \code{slope}, \code{r_squared}: \eqn{a}, \eqn{b} and the coefficient of
+determination;
+\item \code{multiplier}: \eqn{k}; \code{NA} when a zone is empty;
+\item \code{max_distance}: maximum distance.
+}
 }
 \description{
-\code{source_bradford()} ranks the sources (journals, proceedings) by their papers
-and cuts them into Bradford's three zones, each holding about a third of
-the papers. It answers which sources form the core of a field (zone 1)
-and how fast the papers scatter over further sources: by Bradford's law
-the numbers of sources in the three zones grow as \eqn{1 : k : k^2}.
-
-The method is that of \code{bibliometrix::bradford()} (Bradford, 1934). The
-sources are ranked by papers, most first, ties in alphabetical order, and
-the papers are summed down the ranking. Zone 1 runs to the first source
-at which the running sum passes a third of all papers (a sum equal to a
-third does not end it), zone 2 to the first at which it passes two
-thirds, and zone 3 holds the rest. One case differs from bibliometrix
-5.5.0 on purpose: when the core alone holds two thirds of the papers
-there is no zone 2, where bibliometrix relabels the core as zone 2. The
-multiplier \eqn{k} is the mean of the two ratios of sources between
-consecutive zones. The fit is a least-squares line of the running sum of
-papers on the natural log of the rank. \code{max_distance} is the largest gap,
-at the same rank, between the running share of the papers the sources
-hold and the share the fitted line gives them. It is a distance, not a
-test: the ranks are made from the data and no distribution of this gap
-under the law is known, so no p-value is given (bibliometrix gives one
-from a two-sample test of the two vectors, which is not valid here). A missing source is left out, and
-when \code{SO} is not all in capitals, names that differ only in capitals are
-one source, as in \code{\link[=keyword_descriptives]{keyword_descriptives()}}.
+Bradford's law describes the scattering of papers over
+sources. \code{source_bradford()} ranks the sources by number of papers, divides
+them into three zones with about one third of the papers each, and fits the
+graphical form of the law. Zone 1 is the core of the field. The zones are
+those of \code{bibliometrix::bradford()}.
 }
-\section{On an analysis}{
+\section{Estimator}{
 
-Given the result of \code{\link[=data_descriptives]{data_descriptives()}} in place of the papers, the function
-returns the table the analysis already holds and computes nothing. An
-argument that would change the count (\code{span}, \code{remove}, \code{sep} and the
-like) is then refused: it is set in \code{\link[=data_descriptives]{data_descriptives()}}.
+According to the law, the numbers of sources in the zones follow
+\deqn{n_1 : n_2 : n_3 = 1 : k : k^2.}{n_1 : n_2 : n_3 = 1 : k : k^2.}
+The Bradford multiplier \eqn{k} is estimated as the mean of
+\eqn{n_2 / n_1}{n_2 / n_1} and \eqn{n_3 / n_2}{n_3 / n_2}.
+
+In the graphical form, the cumulative number of papers \eqn{R(r)} of the
+\eqn{r} most productive sources increases with the logarithm of the rank,
+\deqn{R(r) = a + b \ln r,}{R(r) = a + b ln r,}
+with \eqn{a} and \eqn{b} estimated by least squares.
+}
+
+\section{Classification}{
+
+Zone 1 ends with the first source at which the cumulative number of papers
+exceeds one third of the total, and zone 2 with the first source at which it
+exceeds two thirds. If zone 1 contains more than two thirds of the papers, zone
+2 is empty. Sources with equal numbers of papers are ranked in alphabetical
+order.
+}
+
+\section{Interpretation}{
+
+A larger multiplier corresponds to a smaller proportion of the sources in the
+core. \code{max_distance} is the maximum absolute difference, over ranks,
+between the observed and the fitted cumulative proportions of papers, with
+fitted values truncated to the range 0 to 1. The distance is descriptive: its
+distribution under the law is unknown, and no p-value is given.
+}
+
+\section{Assumptions}{
+
+\itemize{
+\item Papers without a source are excluded.
+\item Names that differ only in case are one source; other variants count as
+separate sources.
+\item With few sources the zones contain too few for an assessment of the law.
+}
+}
+
+\section{Stored results}{
+
+With a result of \code{\link[=data_descriptives]{data_descriptives()}} as \code{data}, the function returns the
+stored tables without computation; \code{n} has no effect. Arguments that change the
+analysis, such as \code{span}, raise an error.
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; no \code{journal} (\code{SO})
+column; no paper in \code{span}; fewer than two sources.
+}
 }
 
 \examples{
@@ -86,13 +124,8 @@ core <- source_bradford(papers)
 core
 get_results(core, "zones")
 }
-\references{
-Bradford, S. C. (1934). Sources of information on specific subjects.
-\emph{Engineering}, 137, 85-86. Reprinted in \emph{Journal of Information Science},
-10(4), 176-180 (1985). \doi{10.1177/016555158501000407}
-}
 \seealso{
-\code{\link[=keyword_descriptives]{keyword_descriptives()}} for the ranking of the sources,
-\code{\link[=keyword_concentration]{keyword_concentration()}} for the shares of the top sources, \code{\link[=authorship_lotka]{authorship_lotka()}} for
-the law of the authors.
+\code{\link[=source_descriptives]{source_descriptives()}} for the ranking of the sources;
+\code{\link[=source_concentration]{source_concentration()}} for measures of concentration;
+\code{\link[=authorship_lotka]{authorship_lotka()}} for the distribution of papers over authors.
 }

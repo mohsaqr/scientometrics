@@ -31,37 +31,36 @@ count, or \code{"percent"}, the share of the papers.}
 \item{links}{\code{TRUE} draws the links between the countries. Default
 \code{FALSE}: the countries alone.}
 
-\item{counting}{How a paper counts for a link, as in bibnets: \code{"full"}
-(default), \code{"fractional"}, \code{"paper"}, \code{"strength"}, and for authors the
-methods by position (\code{"harmonic"}, \code{"arithmetic"}, \code{"geometric"},
-\code{"first_last"} and the others).}
+\item{counting}{Counting method of bibnets: \code{"full"} (default), \code{"fractional"},
+\code{"paper"} or \code{"strength"}; for authors also the methods by position on the
+byline, such as \code{"harmonic"}, \code{"arithmetic"}, \code{"geometric"} and
+\code{"first_last"}.}
 
-\item{similarity}{How a link is put in proportion to its two ends, as in
-bibnets: \code{"none"} (default), \code{"association"}, \code{"cosine"}, \code{"jaccard"},
+\item{similarity}{Normalisation of the weights by the frequencies of the two
+entries: \code{"none"} (default), \code{"association"}, \code{"cosine"}, \code{"jaccard"},
 \code{"inclusion"} or \code{"equivalence"}.}
 
-\item{threshold}{The smallest weight a link is kept at. Default 0: all.}
+\item{threshold}{Minimum weight of a link. Default 0, all links.}
 
-\item{min_occur}{The fewest papers an entry is kept with. Default 1.}
+\item{min_occur}{Minimum number of papers per entry. Default 1. bibnets does
+not apply it with a counting method by position.}
 
 \item{n}{With \code{links = TRUE}, keep the \code{n} countries with most papers and
 the links among them (the \code{top_n} of bibnets): a whole number of 1 or more;
 \code{NULL}, \code{Inf} or \code{"all"} keeps every entry. Default 20, so that the lines
 can be told apart.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)},
+both included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers.}
 
 \item{...}{An argument under its earlier name, taken for this version with a
 warning of class \code{scientometrics_renamed}: \code{top_n} for \code{n}. Any other
 argument is refused.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 }
 \value{
 A \code{ggplot}: one polygon layer of the countries (the shading in the

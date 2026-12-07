@@ -2,7 +2,7 @@
 % Please edit documentation in R/percentiles.R, R/zzz_convention.R
 \name{citation_percentiles}
 \alias{citation_percentiles}
-\title{Place each paper among the papers of its year and type by its citations}
+\title{Estimate citation percentiles and top-cited shares}
 \usage{
 citation_percentiles(
   data,
@@ -17,184 +17,155 @@ citation_percentiles(
 )
 }
 \arguments{
-\item{data}{A bibliography, one row per paper: a data frame with the tidy
-columns of \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
-a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
-one paper share a cell, separated by \code{sep}.}
+\item{data}{A bibliography (\code{\link[=data_tidy]{data_tidy()}}, \code{\link[=data_read]{data_read()}}) or a bibliometrix
+data frame, one row per paper, with citation counts (\code{TC}) and a year
+(\code{PY}); a document type (\code{DT}) and a journal (\code{SO}) for the default sets
+and units.}
 
-\item{by}{The columns that make a reference set: \code{"year"} and \code{"type"}
-(default; the year alone when the data has no \code{type}, with a message),
-optionally with \code{"journal"}. Must hold \code{"year"}; each name at most
-once.}
+\item{by}{Columns that define the reference sets: \code{"year"}, optionally with
+\code{"type"} and \code{"journal"}. Default \code{c("year", "type")}, or the year alone for
+data without types.}
 
-\item{unit}{The column whose values are summed up in the \code{units} table:
-\code{"journal"} (default; the year when the data has no journal, with a
-message), \code{"year"} or \code{"type"}. A unit that is also in \code{by} gives the
-expected values only (see Details) and warns.}
+\item{unit}{Units summarised: \code{"journal"} (default), \code{"year"} or \code{"type"}.
+The default is the year for data without journals.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)},
+both included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers.}
 
-\item{id}{The column that identifies the papers, shown as \code{paper}.
-Default \code{NULL}: the column \code{id} when the data has one, else \code{SR} (a
-bibliometrix data frame), else the row number in \code{data} (as text; the
-number of the row before \code{span}, so it points back into \code{data}). The
-identifiers are read as text, and must be present and differ from paper
-to paper among the papers within \code{span} (papers without a count or a
-year included).}
+\item{id}{Column of unique paper identifiers. Default \code{NULL}: the column \code{id},
+otherwise \code{SR}, otherwise the row number in \code{data}.}
 
-\item{min_papers}{The fewest papers a unit needs to be in the \code{units}
-table, one whole number. Default 1 (every unit). A share of a few
-papers says little; the units left out are counted in a message. The
-Leiden Ranking 2011/2012 itself kept universities with many
-publications (the 500 largest), which is not a rule for venues of a
-topic corpus.}
+\item{min_papers}{Minimum number of papers per unit in the table \code{units}; a
+positive integer. Default 1.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 
-\item{n}{How many rows of each table are shown when the result is printed or
-shown in a document: a whole number of 1 or more, or \code{Inf} or \code{"all"} for
-every row. Default 20. The analysis returns no ranking of entries, so \code{n}
-changes nothing in what is computed or returned: a table of at most 50 rows
-(or \code{n}, when that is more) is shown whole, a longer one to its first 20
-rows (or \code{n}).}
+\item{n}{Number of rows printed of each table; a positive integer, \code{Inf} or
+\code{"all"}. Default 20; tables of up to 50 rows are printed in full. The
+estimates and the returned tables do not depend on \code{n}.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE},
+or the type of figure, such as \code{"bar"}.}
 }
 \value{
-A \code{scientometrics_result} with three tables, each read with
-\code{\link[=get_results]{get_results()}}:
+A \code{scientometrics_result} with three tables. \code{plot()} draws
+\code{pp_top_10} for the 25 units with most papers, with the reference value of
+10.
+
+\code{get_results(x, "papers")}, one row per paper with a citation count and a
+year:
 \itemize{
-\item \code{get_results(x, "papers")} (the main table): one row per paper with a
-count and a year, in the order of the data. \code{paper} (its identifier,
-see \code{id}), \code{year}, \code{type} (when \code{by} holds it), \code{journal} (\code{NA} when
-the data has none), \code{citations}, \code{set_size} (papers in its reference
-set), \code{percentile} (0 to 100, see Details), \code{top_10} and \code{top_1} (its
-share in the top 10\% or 1\% of its set, 0 to 1) and \code{class} (a factor
-of \code{"poorly"}, \code{"fairly"}, \code{"remarkably"}, \code{"outstandingly"}; \code{NA} in
-a set without classes).
-\item \code{get_results(x, "sets")}: one row per reference set, sorted by the
-\code{by} columns in the order of \code{by}. The \code{by} columns, \code{papers},
-\code{mean_citations}, the characteristic scores \code{b1}, \code{b2}, \code{b3}, and the
-percent of its papers in each class (\code{percent_poorly},
-\code{percent_fairly}, \code{percent_remarkably}, \code{percent_outstandingly}; \code{NA}
-when the set has no classes).
-\item \code{get_results(x, "units")}: one row per value of \code{unit} with at least
-\code{min_papers} papers, most papers first. The unit (a column named
-\code{journal}, \code{year} or \code{type}), \code{papers}, \code{mean_percentile}, \code{pp_top_10}
-and \code{pp_top_1} (percent of its papers in the top 10\% or 1\%, ties
-shared; expected 10 and 1) and \code{percent_outstandingly} (percent of its
-papers with a class that are \code{"outstandingly"}; \code{NA} when none has a
-class).
+\item \code{paper}, \code{year}, \code{type}, \code{journal}: identifier, year, document type (if
+in \code{by}) and journal;
+\item \code{citations}, \code{set_size}: number of citations and of papers in the
+reference set;
+\item \code{percentile}: from 0 to 100;
+\item \code{top_10}, \code{top_1}: shares in the top 10\% and 1\%, from 0 to 1;
+\item \code{class}: factor with the four classes; \code{NA} in a set without classes.
 }
 
-\code{plot(x)} draws \code{pp_top_10} of the 25 units with most papers against
-the expected 10\%.
+\code{get_results(x, "sets")}, one row per reference set:
+\itemize{
+\item the columns in \code{by};
+\item \code{papers}, \code{mean_citations}: number of papers and mean citations;
+\item \code{b1}, \code{b2}, \code{b3}: characteristic scores;
+\item \code{percent_poorly}, \code{percent_fairly}, \code{percent_remarkably},
+\code{percent_outstandingly}: percentages of papers in each class; \code{NA}
+without classes.
+}
 
-Raises \code{scientometrics_bad_input} for a bad \code{by}, \code{unit}, \code{id} or
-\code{min_papers}; when the data has no citation counts or years (or no
-column asked for by \code{by} or a written-out \code{unit}); when no paper has
-both; when a year is infinite or fractional; or when a count is negative
-or infinite. Warns with \code{scientometrics_units_are_sets} when \code{unit} is
-in \code{by}.
+\code{get_results(x, "units")}, one row per unit, ordered by papers:
+\itemize{
+\item \code{journal}, \code{year} or \code{type}: the unit;
+\item \code{papers}, \code{mean_percentile}: number of papers and mean percentile;
+\item \code{pp_top_10}, \code{pp_top_1}: percentages of papers in the top 10\% and 1\%;
+\item \code{percent_outstandingly}: percentage of \code{"outstandingly"} cited papers
+among the papers with a class; \code{NA} without such papers.
+}
 }
 \description{
-\code{citation_percentiles()} places each paper among the papers of its
-reference set (by default the same year and the same document type) by
-its citations. For each paper it gives the percentile rank, the share in
-the top 10\% and the top 1\%, and the class of characteristic scores and
-scales. It then sums these up for a unit, such as a journal: the share of
-its papers in the top 10\% (PP(top 10\%)) and in the top class. It answers
-whether the papers of a journal, a year or a type are cited more or less
-than the papers they are published beside.
+A citation percentile is the position of a paper among the papers of its
+reference set, by default the papers of the same year and document type.
+\code{citation_percentiles()} estimates the percentile of each paper, its share in
+the top 10\% and top 1\%, and its class of
+characteristic scores and scales. The values are
+summarised for units such as journals.
 }
-\details{
-Within a reference set of \code{n} papers, a paper with \code{below} papers cited
-less and \code{equal} papers cited as much (itself included):
+\section{Estimator}{
+
+In a reference set of \eqn{n} papers, let \eqn{b} be the number of papers with
+fewer citations than a given paper, and \eqn{e} the number with equal
+citations, the paper included.
 \itemize{
-\item \code{percentile} = \code{100 (below + equal / 2) / n}. Sorted from least to most
-cited, the paper and its ties fill places \code{below + 1} to
-\code{below + equal}; its percentile is the mean of the Hazen percentiles
-\code{100 (i - 0.5) / n} of those places (Hazen, 1914; type 5 of Hyndman &
-Fan, 1996). Ties get one value, the mean percentile of every set is 50
-(exactly in real arithmetic, to rounding in floating point), and a
-higher value is a more cited paper. Leydesdorff et al. (2011) count only
-the papers cited less (\verb{100 below / n}), so uncited papers sit at 0 and
-a set's mean is below 50; Bornmann, Leydesdorff and Mutz (2013) compare
-the two rules.
-\item \code{top_10}, \code{top_1}: the share of the paper in the top 10\% or 1\%, ties
-shared fractionally (Waltman & Schreiber, 2013): the part of its places
-that lies in the last \verb{n x / 100} places of the set. The shares of a set
-therefore sum to 10\% of its papers (exactly in real arithmetic), however
-many ties there are. With 90 papers uncited, 10 cited 10 times and 5
-cited 20 times, each paper cited 10 times counts 0.55 (their example).
-\item \code{class}: \code{"poorly"} below \code{b1}, \code{"fairly"} at or above \code{b1},
-\code{"remarkably"} at or above \code{b2} and \code{"outstandingly"} at or above \code{b3},
-where \code{b1} is the mean of the set, \code{b2} the mean of the papers at or
-above \code{b1} and \code{b3} the mean of those at or above \code{b2} (Glänzel &
-Schubert, 1988; Glänzel, Thijs & Debackere, 2014): each truncation keeps
-the papers at or above the last mean. The scores are not for comparing
-fields. A class can be empty in a set with spread: counts 0, 2 and 4
-give \code{b1 = 2}, \code{b2 = 3} and \code{b3 = 4}, so no paper is \code{"remarkably"};
-counts 0 and 4 give \code{b2 = b3 = 4}, two thresholds that coincide. A set
-in which every paper has the same count (no paper cited, or a set of one
-paper) has no classes (\code{NA}): \code{b1 = b2 = b3} and every paper would be in
-the top class. Leaving such a set unclassed is the package's rule, not
-one of the sources.
+\item \strong{Percentile}:
+\deqn{P = 100 \, \frac{b + e/2}{n},}{P = 100 (b + e / 2) / n,}
+the mean of the Hazen percentiles (type 5 of \code{\link[stats:quantile]{stats::quantile()}}) over the tied ranks. Every set has a mean percentile of 50.
+\item \strong{Top shares}: the papers with equal citations occupy the ranks
+\eqn{b + 1}{b + 1} to \eqn{b + e}{b + e} in ascending order. The share of a
+paper in the top \eqn{x} percent is the proportion of this range within
+the highest \eqn{n x / 100}{n x / 100} ranks, so that the shares of a set sum to
+\eqn{n x / 100}{n x / 100}.
+\item \strong{Classes}: with \eqn{b_1}{b1} the mean citations of the set,
+\eqn{b_2}{b2} the mean of the papers with at least \eqn{b_1}{b1} citations
+and \eqn{b_3}{b3} the mean of the papers with at least \eqn{b_2}{b2}, papers
+are cited \code{"poorly"} below \eqn{b_1}{b1}, \code{"fairly"} from \eqn{b_1}{b1},
+\code{"remarkably"} from \eqn{b_2}{b2} and \code{"outstandingly"} from \eqn{b_3}{b3}. A set with equal citations of all papers has no
+classes.
 }
 
-A unit's \code{pp_top_10} is the mean of its papers' \code{top_10} in percent: a
-corpus-relative analogue of the PP(top 10\%) of the Leiden Ranking
-(Waltman et al., 2012). It shares the indicator's structure (the mean of
-fractional top 10\% shares) but not its data: the Leiden reference sets
-are a field, a year and a document type over the whole Web of Science,
-with author self-citations left out, letters weighted one quarter, and
-full or fractional counting of institutions; here the sets are those of
-\code{by} within the corpus, the counts are those of the data, and each paper
-counts whole for its unit. A union of whole reference sets has 10 (and 1,
-and a mean percentile of 50) in real arithmetic; for any other unit these
-are a benchmark, not an expectation. A unit that is also in \code{by} is such
-a union, so its values are fixed by construction, and a classed warning
-says so. Since every set has one year, \code{unit = "year"} always gives these
-values; only \code{percent_outstandingly} differs.
-
-The citations are those of the data (\code{cited_by_count}, counted to the
-date of the export), so papers of one year have had the same time to be
-cited; a set of one export is its own reference: a paper is placed among
-the papers of the corpus, not of all science. Conference papers and
-journal articles are cited at different rates, hence the default sets of
-year and type. A year must be a whole number (an infinite or fractional
-year is refused). A paper without a count or a year is left out and
-counted in a message; counts are checked (zero or more, finite) on the
-papers with a year. Papers without a type (or a journal, when \code{by} holds
-it) form a set of their own in each year, and are counted; an empty or
-blank type or journal counts as missing, and a missing value never merges
-with a written one (a type written \code{"NA"} is a type). Journals whose names
-differ only by capitals are one journal, shown in their most used
-spelling, as \code{\link[=keyword_descriptives]{keyword_descriptives()}} counts them.
-
-Which sets and units: the default \code{by} falls back to the year alone when
-the data has no type, with a message; a \code{by} that names \code{"type"}
-otherwise needs the column. Likewise the default \code{unit} falls back to the
-year when the data has no journal, while \code{unit = "journal"} written out
-needs the column. A journal column with no value gives a \code{units} table
-without rows. \code{type} is a column of the \code{papers} table only when \code{by}
-holds it.
+For a unit \eqn{U} with top 10\% shares \eqn{\tau_i}{tau_i}, the percentage of
+papers in the top 10\% is
+\deqn{PP_{top\,10\%} = \frac{100}{|U|} \sum_{i \in U} \tau_i.}{PP(top 10\%) =
+100 times the mean of tau_i over the papers of U.}
 }
-\section{Status}{
 
-\strong{Experimental.} Under review: its arguments, columns and results may
-change without notice. Do not rely on it in published work yet.
+\section{Interpretation}{
+
+Higher percentiles indicate more citations relative to the reference set. The
+reference values of a unit are 10 for \code{pp_top_10}, 1 for \code{pp_top_1} and 50 for
+\code{mean_percentile}. A unit composed of whole reference sets has these values
+by construction. This is the case for \code{unit = "year"} and for every unit also
+in \code{by}.
+
+\code{pp_top_10} corresponds in form to the PP(top 10\%) of the Leiden Ranking. The Leiden reference sets are fields, years and
+document types of the Web of Science, without author self-citations. The sets
+here contain papers of the corpus only.
+
+Under the alternative rule that counts only papers with fewer citations,
+uncited papers have a percentile of 0.
+}
+
+\section{Assumptions}{
+
+\itemize{
+\item Papers without a citation count or year are excluded.
+\item Papers without a type or journal form a separate set in each year, if
+\code{by} includes that column.
+\item Percentiles in small sets are coarse, and the percentages of units with few
+papers are unstable; \code{min_papers} excludes small units.
+\item Journal names that differ only in capitals are one journal.
+}
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; no citation counts or
+years in the data; no paper with both; a requested column absent from the
+data; a negative or infinite citation count; an infinite or fractional
+year; missing or repeated identifiers.
+\item Warning \code{scientometrics_units_are_sets}: \code{unit} is also in \code{by}.
+\item Message: numbers of papers and reference sets; number of papers without a
+citation count or year, or without a type or journal; number of units below
+\code{min_papers}; sets or units by year because a column is absent.
+}
 }
 
 \examples{
-# Waltman and Schreiber's example: 90 papers uncited, 10 cited 10 times,
+# 90 papers uncited, 10 cited 10 times,
 # 5 cited 20 times, in three journals of 35 papers.
 papers <- data.frame(
   id = sprintf("P\%03d", seq_len(105)),
@@ -208,47 +179,6 @@ get_results(shares, "sets")
 # Each paper cited 10 times holds 0.55 of a place in the top 10\%.
 each_paper <- get_results(shares, "papers")
 subset(each_paper, citations > 0)
-}
-\references{
-Bornmann, L., Leydesdorff, L., & Mutz, R. (2013). The use of percentiles
-and percentile rank classes in the analysis of bibliometric data:
-Opportunities and limits. \emph{Journal of Informetrics}, 7(1), 158-165.
-\doi{10.1016/j.joi.2012.10.001}
-
-Glänzel, W., & Schubert, A. (1988). Characteristic scores and scales in
-assessing citation impact. \emph{Journal of Information Science}, 14(2),
-123-127. \doi{10.1177/016555158801400208}
-
-Glänzel, W., Thijs, B., & Debackere, K. (2014). The application of
-citation-based performance classes to the disciplinary and
-multidisciplinary assessment in national comparison and institutional
-research assessment. \emph{Scientometrics}, 101(2), 939-952.
-\doi{10.1007/s11192-014-1247-1}
-
-Hazen, A. (1914). Storage to be provided in impounding municipal water
-supply. \emph{Transactions of the American Society of Civil Engineers}, 77,
-1539-1640. \doi{10.1061/TACEAT.0002563}
-
-Hyndman, R. J., & Fan, Y. (1996). Sample quantiles in statistical
-packages. \emph{The American Statistician}, 50(4), 361-365.
-\doi{10.1080/00031305.1996.10473566}
-
-Leydesdorff, L., Bornmann, L., Mutz, R., & Opthof, T. (2011). Turning the
-tables on citation analysis one more time: Principles for comparing sets
-of documents. \emph{Journal of the American Society for Information Science
-and Technology}, 62(7), 1370-1381. \doi{10.1002/asi.21534}
-
-Waltman, L., Calero-Medina, C., Kosten, J., Noyons, E. C. M., Tijssen,
-R. J. W., van Eck, N. J., van Leeuwen, T. N., van Raan, A. F. J.,
-Visser, M. S., & Wouters, P. (2012). The Leiden Ranking 2011/2012: Data
-collection, indicators, and interpretation. \emph{Journal of the American
-Society for Information Science and Technology}, 63(12), 2419-2432.
-\doi{10.1002/asi.22708}
-
-Waltman, L., & Schreiber, M. (2013). On the calculation of
-percentile-based bibliometric indicators. \emph{Journal of the American
-Society for Information Science and Technology}, 64(2), 372-379.
-\doi{10.1002/asi.22775}
 }
 \seealso{
 \code{\link[=citation_normalised]{citation_normalised()}} for citations over the mean of the

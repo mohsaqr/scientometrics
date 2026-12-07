@@ -520,7 +520,7 @@ data_merge <- function(...) {
 #'
 #' `tolerance` looks for similar titles, as bibliometrix's
 #' `duplicatedMatching()` does: the similarity of
-#' two titles is 1 minus their edit distance (Levenshtein, 1966) over the
+#' two titles is 1 minus their edit distance over the
 #' length of the longer one. It is off by default because a similar title is
 #' not the same paper (a paper and its erratum, two parts of a series). The
 #' pairs found are put in `review` and removed only when given back in
@@ -585,10 +585,6 @@ data_merge <- function(...) {
 #'   `authors` and `abstract`, and when the data has neither `doi` nor
 #'   `title` for the other rules. A `keep` that is not one of the two is
 #'   refused with `scientometrics_bad_input`.
-#'
-#' @references
-#' Levenshtein, V. I. (1966). Binary codes capable of correcting deletions,
-#' insertions, and reversals. *Soviet Physics Doklady*, 10(8), 707-710.
 #'
 #' @examples
 #' scopus <- data_tidy(data.frame(title = c("A study", "Another"), year = c(2020, 2021),

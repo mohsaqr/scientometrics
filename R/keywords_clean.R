@@ -982,7 +982,7 @@
 #'   author keywords in 5 or more papers carry 81\% of all keyword uses.
 #' @param replace Your replacement table: a data frame with columns `OLD` and
 #'   `NEW` (more columns are ignored), or the path to a `.csv`, `.xlsx` or
-#'   `.xls` file holding one. An [review_ai()] result or a [review_write()] file
+#'   `.xls` file holding one. A [review_ai()] result or a [review_write()] file
 #'   also works (its accepted pairs are applied). Several tables are applied in
 #'   order, so a later table corrects an earlier one. Reading `.xlsx`/`.xls`
 #'   needs readxl.

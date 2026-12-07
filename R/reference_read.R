@@ -6,91 +6,83 @@
 # several volumes or several DOIs) is gathered from every file; then each file gives its rows of the table. The
 # table is the one reference_extract() makes of the same files read together.
 
-#' Read the cited references of exports into one table, file by file
+#' Read the cited references of export files
 #'
 #' @description
-#' `reference_read()` reads the cited references of a file, several files or
-#' a folder of exports into the table every `reference_` verb takes: one row
-#' per citing paper and cited work, with the year of each and the key that
-#' tells cited works apart. It is [reference_extract()] for a corpus too
-#' large to hold with its references: the files are read one at a time, and
-#' the text of the references of the whole corpus is never in memory at once.
+#' `reference_read()` reads the cited references of bibliographic exports, one
+#' file at a time, into the table of [reference_extract()]: one row per citing
+#' paper and cited work, with the publication years and the identity of the
+#' work. The function is intended for a corpus whose references exceed the
+#' available memory.
 #'
-#' @details
-#' The table is the one `reference_extract(data_read(path))` gives with the
-#' same `span`: the same rows in the same order, the same keys. `paper` is the row of the paper in
-#' `data_read(path)`, so the table goes with the papers read by
-#' `data_read(path, drop = "references")`, which fit where the papers with
-#' their references do not.
+#' @section Identification of cited works:
+#' Works are identified by the rules of [reference_extract()], compared across
+#' all files. The table equals that of `reference_extract(data_read(path))` with
+#' the same `span`. The column `paper` is the row of the paper in
+#' `data_read(path)`, and therefore also in
+#' `data_read(path, drop = "references")`, the papers without their references.
 #'
-#' Each file is read for its references and years alone, its references
-#' split and read (see [reference_extract()] for how), and what was read is
-#' kept in `cache`. The key of a cited work depends on the other references
-#' of the corpus (one first author, year and page in two volumes, or with
-#' two DOIs, are two works), so the keys are made once every file is read,
-#' and each file then gives its rows.
+#' With `spellings = "one"`, all rows of a work have the text of the first
+#' spelling read. The identities, years and numbers of citations are unchanged.
+#' Tables that show the text of a work then show the first spelling in place of
+#' the most frequent one.
 #'
-#' With `spellings = "all"` each row holds its reference as the paper wrote
-#' it, as [reference_extract()] does; the text of every distinct spelling is
-#' then in memory. With `spellings = "one"` every row of a cited work holds
-#' the first spelling met of that work: the keys, the years and every count
-#' are the same, the memory is that of one text per work, and a table that
-#' names a work (the most cited works, the trajectories) names it by that
-#' spelling, where it would otherwise name it by its most frequent one.
+#' @section Memory:
+#' The required memory is compared with the free memory before and during
+#' reading, as in [data_read()], and reading stops with an error when the
+#' remaining files do not fit.
 #'
-#' The free memory is watched as in [data_read()]: the size is said first,
-#' and the reading stops with an error, the session kept, when the files to
-#' come would not fit. Measured on Scopus CSV exports of made-up text (4
-#' files of 112 MB, 45 references a paper drawn from a pool of cited works,
-#' 2,160,000 references to 60,000 works): the table took 0.1 GB, and the
-#' session 1.4 GB at its peak, against 2.7 GB for
-#' `reference_extract(data_read(path))`; the reading of one file took 0.8
-#' GB, about six times its size, which is what the peak is made of.
-#'
-#' @param path A character vector: a file, several files, or a folder, as
-#'   for [data_read()].
-#' @param format The format, one string, as for [data_read()]. Default
-#'   `"auto"`.
-#' @param identity How a cited work is known: `"work"` (default; first author,
-#'   year and first page) or `"text"` (the whole reference). See
+#' Memory was measured on four synthetic Scopus CSV files of 112 MB each, with
+#' 2,160,000 references to 60,000 works. The table required 0.1 GB. The maximum
+#' was 1.4 GB, compared with 2.7 GB for `reference_extract(data_read(path))`.
+#' Reading one file required 0.8 GB, about six times the size of the file.
+#' @param path A file, several files or a folder, as for [data_read()].
+#' @param format Format of the files, as for [data_read()]. Default `"auto"`.
+#' @param identity Identification of cited works: `"work"` (default), by first
+#'   author, year and first page, or `"text"`, by the whole reference; see
 #'   [reference_extract()].
-#' @param cores How many files are read at the same time, a whole number of
-#'   1 or more. Default 1. The table is the same whatever the number.
-#' @param sep The separator between the references of a paper: one non-empty
-#'   string. Default `";"`.
-#' @param span The citing years to keep: the first and the last, such as
-#'   `c(1990, 2025)`, both included; `NA` leaves an end open. Default `NULL`:
-#'   every paper with a year.
-#' @param id The identifier of each paper in a column `id` beside `paper`:
-#'   `"id"` for the one [data_read()] gives the papers of `path` (`P00001`
-#'   onwards), or a column of the exports by its name in the result of
-#'   [data_read()], such as `"source_id"`, whose values must be present and
-#'   differ from paper to paper. Default `NULL`: no `id` column.
-#' @param spellings `"all"` (default): each reference as written. `"one"`:
-#'   one spelling for each cited work, which takes far less memory. See
-#'   *Details*.
-#' @param cache A folder, one string, in which what is read of each file is
-#'   kept and from which it is taken at the next call, so that a reading
-#'   that stops loses one file. A file [data_read()] kept in the same folder
-#'   is read from there. Default `NULL`: a folder of the session, removed
-#'   when the table is made.
-#' @param check_memory Whether the reading is refused when the files would
-#'   not fit in the free memory. Default `TRUE`.
+#' @param cores Number of files read in parallel; a positive integer. Default 1.
+#'   The result does not depend on `cores`.
+#' @param sep Separator between the values of one cell. Default `";"`.
+#' @param span First and last year of the analysis, such as `c(2000, 2025)`, both
+#'   included; `NA` leaves an end open. Papers outside the span and papers
+#'   without a year are excluded before the analysis. Default `NULL`, all
+#'   papers with a year.
+#' @param id Identifier of the citing papers: `"id"` for the identifiers assigned
+#'   by [data_read()] (`P00001` onwards), or a column of the result of
+#'   [data_read()] with unique, non-empty values, such as `"source_id"`. Default
+#'   `NULL`, no identifiers.
+#' @param spellings Text in the column `reference`: `"all"` (default), each
+#'   reference as written, or `"one"`, one spelling per work, which requires less
+#'   memory.
+#' @param cache Folder for the intermediate results of each file, reused by later
+#'   calls. Default `NULL`, a temporary folder deleted at the end.
+#' @param check_memory Whether to stop when the files exceed the free memory.
+#'   Default `TRUE`.
 #' @param ... Further arguments of `bibnets::read_biblio()`, for
 #'   `format = "generic"`.
 #'
-#' @return A `scientometrics_result` as [reference_extract()] returns it, with
-#'   one table, `get_results(x, "references")`, one row per citing paper and
-#'   cited work: `paper`, `id` (when `id` is given), `reference`,
-#'   `citing_year`, `cited_year` and `work`. Messages say the size, each file
-#'   as it is read, and what the table holds. Raises
-#'   `scientometrics_bad_input` for what [data_read()] and
-#'   [reference_extract()] refuse, for a bad `spellings`, `cache` or
-#'   `check_memory`, when no file holds references or years, and for an `id`
-#'   that is absent, blank or repeated; `scientometrics_too_large` (also a
-#'   `scientometrics_bad_input`) when the files do not fit in the free
-#'   memory; `scientometrics_not_written` when a file of `cache` cannot be
-#'   written.
+#' @return A `scientometrics_result` with one table.
+#'
+#'   `get_results(x, "references")`, one row per citing paper and cited work:
+#'   * `paper`: row of the citing paper in `data_read(path)`;
+#'   * `id`: identifier of the citing paper, with `id`;
+#'   * `reference`: text of the reference;
+#'   * `citing_year`: publication year of the citing paper;
+#'   * `cited_year`: publication year of the cited work, `NA` when unreadable;
+#'   * `work`: identity of the cited work, `NA` for a reference that identifies
+#'     no work.
+#'
+#' @section Conditions:
+#' * Error `scientometrics_bad_input`: invalid argument; files refused by
+#'   [data_read()]; no references or no years in the files; an infinite or
+#'   fractional year; no paper with a year and references; a missing column
+#'   `id`, or missing, blank or repeated values in it.
+#' * Error `scientometrics_too_large`, also of class `scientometrics_bad_input`:
+#'   files larger than the free memory allows.
+#' * Error `scientometrics_not_written`: a file of `cache` that cannot be written.
+#' * Message: size of the files, progress, and numbers of references, papers and
+#'   works.
 #'
 #' @seealso [reference_extract()] for papers in memory; [data_read()] for
 #'   the papers; [reference_age()], [reference_turnover()],
@@ -105,10 +97,6 @@
 #' # The papers without their references, and the references, of one folder.
 #' papers <- data_read(records, drop = "references")
 #' cited <- reference_read(records, id = "id", spellings = "one")
-#' @section Status:
-#' **Experimental.** Under review: its arguments, columns and results may
-#'   change without notice. Do not rely on it in published work yet.
-#'
 #' @export
 reference_read <- function(path, format = "auto", identity = c("work", "text"), cores = 1, sep = ";", span = NULL,
                            id = NULL, spellings = c("all", "one"), cache = NULL, check_memory = TRUE, ...) {

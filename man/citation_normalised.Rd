@@ -2,7 +2,7 @@
 % Please edit documentation in R/indicators.R
 \name{citation_normalised}
 \alias{citation_normalised}
-\title{Divide each paper's citations by the mean of the papers of its year in the data}
+\title{Normalise citations by publication year within the corpus}
 \usage{
 citation_normalised(
   data,
@@ -22,150 +22,150 @@ citation_normalised(
 )
 }
 \arguments{
-\item{data}{A bibliography, one row per paper: a data frame with the tidy
-columns of \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
-a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
-one paper share a cell, separated by \code{sep}.}
+\item{data}{A bibliography, one row per paper, with the columns of
+\code{\link[=data_read]{data_read()}} and \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year}
+...), or a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several
+values in one cell are separated by \code{sep}.}
 
-\item{by}{What the ratios are given for: \code{"papers"} (default),
-\code{"authors"}, \code{"sources"} or \code{"countries"}.}
+\item{by}{Unit of the scores: \code{"papers"} (default), \code{"authors"}, \code{"sources"} or
+\code{"countries"}.}
 
-\item{n}{How many rows to return, in the order of \code{order_by} (for papers,
-the highest ratio first): a whole number of 1 or more, or \code{Inf} or \code{"all"}
-for every one. Default 20.}
+\item{n}{Number of rows returned, the highest scores first; a positive integer,
+\code{Inf} or \code{"all"}. Default 20.}
 
-\item{min_papers}{The fewest papers an author, source or country is shown
-with: one whole number, 1 or more. Default 1: all. Not used for
-\code{"papers"}.}
+\item{min_papers}{Minimum number of papers of an author, source or country; a
+positive integer. Default 1.}
 
-\item{counting}{For authors: the credit an author takes for a paper when
-the citations are added up. \code{"flae_normalized"} (default): the
-first-last-author-emphasis of Tscharntke et al. (2007), the first
-author 1, the last author one half and each author between them \code{1/n},
-divided by their sum so that a paper is given away once (the division
-is an adaptation, not the published scoring). \code{"full"}: the whole paper
-to each author. \code{"fractional"}: \code{1/n} each. The others are those of
-\code{\link[=author_positions]{author_positions()}}: \code{"harmonic_parabolic"}, \code{"first"}, \code{"last"},
-\code{"harmonic"} and \code{"position_weighted"}. The means are not touched by
-it. For sources and countries a paper is always counted whole, and any
-other \code{counting} is refused.}
+\item{counting}{Credit of an author for a paper with \eqn{m} authors:
+\itemize{
+\item \code{"flae_normalized"} (default): first-last-author-emphasis, with 1 for the first author, 1/2 for the last and \eqn{1/m} for each
+other author. The credits are divided by their sum, in contrast to the
+published method;
+\item \code{"full"}: 1 for each author;
+\item \code{"fractional"}: \eqn{1/m} for each author;
+\item \code{"harmonic_parabolic"}, \code{"first"}, \code{"last"}, \code{"harmonic"},
+\code{"position_weighted"}: see \code{\link[=author_positions]{author_positions()}}.
+}
 
-\item{order_by}{\code{"total"} (default): the entries with the largest
-\code{total_ncs_within_data} first; impact adds up, and a mean puts the
-author of a few papers above the author of the same papers and many
-more. \code{"mean"}: by \code{mean_ncs_within_data}, as bibliometrix orders. Ties
-go to the entry with more papers, then by name.}
+Sources and countries are always counted in full.}
 
-\item{position_weights}{For \code{counting = "position_weighted"}, and needed
-by it: weights of your own for the places on the byline, the first
-author's first, such as \code{c(0.5, 0.3, 0.2)}. On each paper they are made
-to add to 1; the last weight serves every later place. Default \code{NULL}.}
+\item{order_by}{Order of the authors, sources or countries: \code{"total"} (default),
+by \code{total_ncs_within_data}, or \code{"mean"}, by \code{mean_ncs_within_data}, as in
+bibliometrix. Ties are resolved by number of papers, then by name.}
 
-\item{citations}{The column of citations to normalise. Default \code{"TC"}
-(\code{cited_by_count} in a bibliography).}
+\item{position_weights}{Weights of the author positions for \code{counting = "position_weighted"}, the first author first, such as \code{c(0.5, 0.3, 0.2)}. The
+weights are rescaled to a sum of 1 on each paper, and the last weight applies
+to all later positions. Default \code{NULL}.}
 
-\item{column}{Another column whose entries are described, in place of the
-field's own, read as a keyword field is read. Default
-\code{NULL}.}
+\item{citations}{Column of citation counts. Default \code{"TC"}, which also finds the
+column \code{cited_by_count}. A column of local citations gives local scores.}
 
-\item{sep}{The separator between the values of one cell. Default \code{";"}.}
+\item{column}{Column analysed in place of the column of authors, sources or
+countries. Default \code{NULL}.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)}, both
+included; \code{NA} leaves an end open. Papers outside the span and papers without
+a year are excluded before the analysis. Default \code{NULL}, all papers.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an incomplete
+year. Default \code{NULL}.}
+
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE}, or the
+type of figure, such as \code{"bar"}.}
 }
 \value{
-A \code{scientometrics_result}, each table read with \code{\link[=get_results]{get_results()}}:
+A \code{scientometrics_result} with two tables, or four for authors. \code{plot()}
+draws the scores of the papers or the totals; with \code{order_by = "mean"}, the
+means, with a dashed line at 1.
+
+\code{get_results(x, "normalized_citations")}, for papers, one row per paper:
 \itemize{
-\item \code{get_results(x, "normalized_citations")} (the main table). For
-\code{"papers"}, one row per paper with a year and citations, highest ratio
-first: \code{paper} (\code{SR}), \code{year}, \code{citations}, \code{year_mean_citations} (the
-mean of the papers of its year in the data) and \code{ncs_within_data}. For
-the other fields, one row per entry: \code{name}, \code{papers}, \code{citations}
-(their sum), \code{mean_citations}, \code{mean_ncs_within_data}, and the sums
-that \code{counting} shares: \code{credit} (the papers, each for the part the
-entry has in it), \code{credited_citations} and \code{total_ncs_within_data}.
-With \code{counting = "full"} the credit is the papers and the credited
-citations are the citations. For authors there are also
-\code{first_author} and \code{last_author} (the papers the author is first on,
-and last on among those with two authors or more), and the total
-under the counting asked for beside the two every reader knows:
-\verb{ncs_<counting>}, \code{ncs_full} and \code{ncs_fractional}.
-\item \code{get_results(x, "years")}: one row per year, \code{year}, \code{papers} and
-\code{mean_citations} (the reference of each paper of that year).
-\item For authors only, \code{get_results(x, "credit")} and
-\code{get_results(x, "credited_citations")}: one row per author shown, in
-the same order, with \code{name} and the papers or the citations of the
-author under the counting asked for, \code{full} and \code{fractional}. No way of
-sharing a paper is the right one, which is why they stand beside each
-other.
+\item \code{paper}, \code{year}, \code{citations};
+\item \code{year_mean_citations}: mean citations of the papers of the same year;
+\item \code{ncs_within_data}: normalised citation score; \code{NA} in a year without cited
+papers.
 }
 
-\code{plot(x)} draws the rows of the result: the totals, or with
-\code{order_by = "mean"} the means against a dashed line at 1, the mean of
-the year.
+For authors, sources and countries, one row per name:
+\itemize{
+\item \code{name}, \code{papers}, \code{citations}, \code{mean_citations};
+\item \code{mean_ncs_within_data}: mean score;
+\item \code{credit}, \code{credited_citations}: sums of the credits, and of the citations
+multiplied by the credits;
+\item \code{total_ncs_within_data}: total score;
+\item \code{first_author}, \code{last_author}, for authors: numbers of papers as first author,
+and as last of two or more authors;
+\item \code{ncs_full}, \code{ncs_fractional} and the column of \code{counting}, such as
+\code{ncs_flae_normalized}, for authors: total score under each method.
+}
 
-Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{n}, \code{min_papers},
-\code{counting}, \code{position_weights}, \code{citations} or \code{sep}; when \code{SR}, the
-year, the citations or the field's column is absent; when no paper has
-both a year and citations; and when no entry has \code{min_papers} papers. A
-\code{by} or \code{order_by} outside the choices is refused with
-\code{scientometrics_bad_input}.
+\code{get_results(x, "years")}, one row per year: \code{year}, \code{papers} and
+\code{mean_citations}.
+
+\code{get_results(x, "credit")} and \code{get_results(x, "credited_citations")}, for
+authors, one row per author: \code{name}, and the papers or citations under
+\code{counting}, \code{full} and \code{fractional}.
 }
 \description{
-\code{citation_normalised()} divides the citations of each paper by the mean
-citations of the papers of the same year in the data, and sums the ratio
-up for each author, source or country. It answers which papers, authors,
-sources or countries are cited more than the papers of their years in
-this corpus. It is \code{bibliometrix::normalizeCitationScore()} with
-\code{impact.measure = "global"} (its \code{NGCS} and \code{MNGCS}).
+The normalised citation score (NCS) of a paper is its number of citations
+divided by the mean citations of the papers of the same year in the corpus.
+\code{citation_normalised()} estimates the score of each paper, and the mean and
+total score of authors, sources or countries, as
+\code{bibliometrix::normalizeCitationScore()} with \code{impact.measure = "global"}.
 
-This is a normalisation WITHIN THE DATA. The reference set is the papers
-of the same year in the export at hand, not the papers of the same field,
-year and document type in a citation database: it is not the field
-normalised MNCS of Waltman et al. (2011) or of the CWTS Leiden Ranking,
-and the two must not be compared. The columns say so in their names
-(\code{ncs_within_data}, \code{mean_ncs_within_data}).
+The reference set is the corpus. The mean normalised citation score (MNCS) uses all papers of the same field and year in a citation
+database, and the two scores are not comparable.
 }
-\details{
-For a paper \code{i} of year \code{y}, \code{ncs_within_data = citations_i / m_y}, where
-\code{m_y} is the mean citations of the papers of year \code{y} in the data
-(Waltman et al., 2011, define the same ratio against a field). A value of
-2 is twice the citations of an average paper of the same year in this
-data, and the mean ratio of every year with a cited paper is 1. The ratio
-of an author, source or country is the mean over its papers
-(\code{mean_ncs_within_data}); with few papers it says little, which is why
-\code{papers} stands beside it and \code{min_papers} is an argument. Impact also
-adds up: \code{total_ncs_within_data} is the sum of the ratios of an entry's
-papers, each paper counted for the credit the entry has in it
-(\code{counting}).
+\section{Estimator}{
 
-Read as bibliometrix reads: every row of
-\code{data} is a paper (repeated records are not merged), the citations are
-\code{TC} (or \code{cited_by_count}), and a year whose papers are all uncited has
-no ratio. Differences from bibliometrix, on purpose: papers without a
-year or without a citation count are left out, with a message
-(bibliometrix compares the papers without a year with each other); an
-author's papers are those that list the author's name exactly
-(bibliometrix finds them with \code{regexpr()}, so \verb{LI J} also takes the
-papers of \verb{LI JX}); a source is read as \code{\link[=keyword_descriptives]{keyword_descriptives()}} reads it, commas
-deleted. A paper without an entry (no source, no country) is left out of
-the entries, with a message, and stays in the mean of its year
-(bibliometrix makes a group of the papers without a source). Countries
-are not in bibliometrix: a paper belongs to each country of \code{AU_CO} once.
-
-Local citations (bibliometrix's \code{MNLCS}) are not computed here: give a
-column of local citations as \code{citations} to normalise those instead.
+For paper \eqn{i} of year \eqn{y} with \eqn{c_i} citations,
+\deqn{\mathrm{NCS}_i = \frac{c_i}{\bar{c}_y},}{NCS_i = c_i / mean_y,}
+where \eqn{\bar{c}_y}{mean_y} is the mean citations of the papers of year \eqn{y}
+in the corpus. For the set \eqn{U} of papers of an author, source or country,
+\deqn{\mathrm{MNCS}_U = \frac{1}{|U|} \sum_{i \in U} \mathrm{NCS}_i, \qquad
+\mathrm{TNCS}_U = \sum_{i \in U} w_i\, \mathrm{NCS}_i,}{
+MNCS_U = mean of NCS_i over U, TNCS_U = sum of w_i NCS_i over U,}
+where \eqn{w_i} is the credit for paper \eqn{i} under \code{counting}. The mean is
+unaffected by \code{counting}.
 }
+
+\section{Interpretation}{
+
+A score of 1 equals the mean of the year, and a score of 2 twice the mean. The
+mean score of the papers of each year is 1. Mean scores of few papers are
+imprecise; \code{papers} gives the number, and \code{min_papers} sets a minimum. The total
+increases with the number of papers. In an incomplete or recent year the mean
+is small, and few citations give a high score.
+}
+
+\section{Assumptions}{
+
+\itemize{
+\item Each row of \code{data} is one paper; repeated records are not merged.
+\item Papers without a year or a citation count are excluded. A year without cited
+papers has no scores.
+\item Authors, sources and countries are names as recorded. Authors are matched by
+the complete name, whereas bibliometrix also matches longer names that contain the
+name. Commas in the names of sources are ignored.
+\item A paper counts once for each author and each country. Papers without an
+author, source or country remain in the mean of their year.
+}
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; \code{counting} other than
+\code{"full"}, or \code{position_weights}, for papers, sources or countries; no label
+(\code{SR}, or \code{id} in a bibliography), year, citations or column of the field in
+\code{data}; no paper with a year and citations; no name with \code{min_papers} papers.
+\item Message: numbers of papers without a year, citations or a name; years without
+cited papers; names excluded by \code{min_papers}.
+}
+}
+
 \examples{
 # The papers of 2020 have 20 citations on average and those of 2021 have
 # 8, so 30 citations in 2020 and 12 in 2021 are both 1.5 times the mean.
@@ -180,17 +180,6 @@ citation_normalised(papers)
 by_author <- citation_normalised(papers, by = "authors")
 get_results(by_author, "normalized_citations")
 get_results(by_author, "credit")
-}
-\references{
-Tscharntke, T., Hochberg, M. E., Rand, T. A., Resh, V. H., & Krauss, J.
-(2007). Author sequence and credit for contributions in multiauthored
-publications. \emph{PLoS Biology}, 5(1), e18.
-\doi{10.1371/journal.pbio.0050018}
-
-Waltman, L., van Eck, N. J., van Leeuwen, T. N., Visser, M. S., & van
-Raan, A. F. J. (2011). Towards a new crown indicator: Some theoretical
-considerations. \emph{Journal of Informetrics}, 5(1), 37-47.
-\doi{10.1016/j.joi.2010.08.001}
 }
 \seealso{
 \code{\link[=citation_percentiles]{citation_percentiles()}} for percentiles within reference sets;

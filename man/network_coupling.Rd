@@ -2,7 +2,7 @@
 % Please edit documentation in R/fields.R
 \name{network_coupling}
 \alias{network_coupling}
-\title{Cluster coupled documents and place the clusters by centrality and impact}
+\title{Map clusters of coupled documents by centrality and impact}
 \usage{
 network_coupling(
   data,
@@ -32,195 +32,214 @@ network_coupling(
 )
 }
 \arguments{
-\item{data}{A bibliography, one row per paper: a data frame with the tidy
-columns of \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
-a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
-one paper share a cell, separated by \code{sep}.}
+\item{data}{A bibliography, one row per paper, with the columns of
+\code{\link[=data_read]{data_read()}} and \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year}
+...), or a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several
+values in one cell are separated by \code{sep}.}
 
-\item{analysis}{What is coupled: \code{"documents"} (default), \code{"authors"} or
-\code{"sources"}. Authors need \code{AU}, sources \code{SO}.}
+\item{analysis}{Unit of the network: \code{"documents"} (default), \code{"authors"} (\code{AU}) or
+\code{"sources"} (\code{SO}).}
 
-\item{field}{What two documents share: \code{"references"} (default),
-\code{"keywords"} or \code{"keywords_plus"}. Authors and sources are coupled by
-references only.}
+\item{field}{Entries shared by two documents: \code{"references"} (default),
+\code{"keywords"} or \code{"keywords_plus"}. Authors and sources are coupled by references
+only.}
 
-\item{n}{How many entries of the network are kept, those with most links
-first: a whole number of 1 or more. Default 500, as in bibliometrix.}
+\item{n}{Number of entries in the network, those with most links; a positive
+integer, \code{Inf} or \code{"all"}. Default 500.}
 
-\item{minfreq}{The smallest cluster drawn, in members per thousand
-papers of \code{data}, as bibliometrix's \code{minfreq}: one number, 0 or more.
-Default 5. 0 draws every cluster.}
+\item{minfreq}{Minimum size of a cluster on the map, in members per thousand
+papers of \code{data}; a non-negative number. Default 5; 0 draws all clusters. The
+ranks include all clusters.}
 
-\item{impact}{\code{"global"} (default: the citations \code{TC}) or \code{"local"} (the
-citations from the other papers of the data).}
+\item{impact}{Citations of the score: \code{"global"} (default), the citation counts of
+the database (\code{TC}), or \code{"local"}, citations from papers of the data.}
 
-\item{impact_floor}{Members whose normalised citation score is below it
-are left out of the impact of their cluster. Default 1, as in
-bibliometrix; 0 counts every member.}
+\item{impact_floor}{Minimum normalised citation score of the members included in
+the impact of a cluster. Default 1.}
 
-\item{cluster}{The community algorithm of igraph: \code{"walktrap"}
-(default), \code{"louvain"}, \code{"leiden"}, \code{"fast_greedy"},
-\code{"leading_eigen"}, \code{"infomap"} or \code{"edge_betweenness"}.}
+\item{cluster}{Algorithm of community detection: \code{"walktrap"} (default),
+\code{"louvain"}, \code{"leiden"}, \code{"fast_greedy"}, \code{"leading_eigen"}, \code{"infomap"} or
+\code{"edge_betweenness"}.}
 
-\item{resolution}{The resolution of louvain and leiden, one positive
-number. Default \code{NULL}: bibliometrix's, 1 for louvain and 0.75 for
-leiden.}
+\item{resolution}{Resolution of the Louvain and Leiden algorithms; a positive
+number. Default \code{NULL}, 1 for Louvain and 0.75 for Leiden.}
 
-\item{seed}{The first seed of the random numbers, a whole number.
-Default 123, as in bibliometrix. The random state of the session is put
-back after.}
+\item{seed}{First seed of the random algorithms; an integer. Default 123.}
 
-\item{runs}{How many seeds a random algorithm is run from, a whole number
-of 1 or more. Default 10.}
+\item{runs}{Number of seeds of the random algorithms; a positive integer. Default
+10.}
 
-\item{label_field}{The keywords that label a cluster: \code{"keywords"}
-(default), \code{"keywords_plus"}, or \code{NULL} to label it by its member of
-highest impact.}
+\item{label_field}{Labels of the clusters: the most frequent \code{"keywords"} (default)
+or \code{"keywords_plus"} of the papers of a cluster, with ties in alphabetical order; \code{NULL} for
+the member with the highest score.}
 
-\item{n_labels}{How many keywords label a cluster, a whole number of 1 or
-more. Default 3.}
+\item{n_labels}{Number of keywords in a label; a positive integer. Default 3.}
 
-\item{counting, similarity, threshold, min_occur}{Arguments of the bibnets
-builder, under its names and with its defaults: how a reference
-counts, how a link is put in proportion to its two ends, the smallest
-weight kept, and the fewest papers a reference is kept with.}
+\item{counting}{Contribution of a shared reference to a link: \code{"full"} (default),
+\code{"fractional"}, \code{"paper"} or \code{"strength"}, as defined in \code{\link[=networks]{networks()}} for
+coupling.}
 
-\item{sep}{The separator between the values of one cell. Default \code{";"}.}
+\item{similarity}{Normalisation of the link weights: \code{"none"} (default),
+\code{"association"}, \code{"cosine"}, \code{"jaccard"}, \code{"inclusion"} or \code{"equivalence"}, as
+defined in \code{\link[=networks]{networks()}}.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{threshold}{Minimum weight of a link. Default 0.}
 
-\item{remove}{Keywords left out of the labels: the search terms of the
-study. A character vector, or a data frame or file whose first column
-holds them. Default \code{NULL}: nothing.}
+\item{min_occur}{For documents, minimum number of papers with a shared reference
+or keyword; for authors and sources, minimum number of papers of the author or
+source. Default 1.}
 
-\item{cited}{The references of the papers, for papers read without them:
-the table of \code{\link[=reference_read]{reference_read()}} (or \code{\link[=reference_extract]{reference_extract()}}) read with
-\code{id}, matched to \code{data} by \code{id} (see \code{\link[=reference_read]{reference_read()}}). The
-references of a paper without a year are not in the table. Default
-\code{NULL}: the references are in \code{data}.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{...}{Further arguments of the bibnets builder, such as
-\code{deduplicate} or \code{strip_quotes}.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)}, both
+included; \code{NA} leaves an end open. Papers outside the span and papers without
+a year are excluded before the analysis. Default \code{NULL}, all papers.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{remove}{Keywords excluded from the labels, such as the search terms of the
+study; a character vector, or a data frame or file whose first column contains
+them. Default \code{NULL}.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{cited}{References of papers read without them: the table of
+\code{\link[=reference_read]{reference_read()}} or \code{\link[=reference_extract]{reference_extract()}} read with \code{id}, matched to \code{data} by
+\code{id}. The table contains no references of papers without a year. Default
+\code{NULL}, the references in \code{data}.}
+
+\item{...}{Further arguments of the bibnets function that builds the network, such
+as \code{deduplicate} or \code{strip_quotes}.}
+
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an incomplete
+year. Default \code{NULL}.}
+
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE}, or the
+type of figure, \code{"network"} or \code{"map"}.}
 }
 \value{
-A \code{scientometrics_result} with three tables. \code{plot(x)} draws the
-network: 30 entries, those of highest PageRank of each cluster in
-proportion to its size, with up to three strongest links of each,
-coloured by cluster. \code{plot(x, type = "map")} places the
-clusters by centrality and impact.
-\code{get_results(x, "coupling_clusters")} (also \code{as.data.frame(x)}), one
-row per cluster in the order of their numbers: \code{cluster}, \code{label},
-\code{size} (members), \code{centrality}, \code{impact}, \code{rank_centrality},
-\code{rank_impact} (their ranks among all clusters, ties averaged) and
-\code{shown} (drawn on the map). \code{get_results(x, "documents")} (or
-\code{"authors"}, \code{"sources"}), one row per entry of the network, by
-cluster and then most PageRank first: \code{name} (the paper's \code{SR}, the
-author, the source), \code{cluster}, \code{pagerank}, \code{papers} (of the entry),
-\code{citations} (\code{TC}, or the local citations; for an author or a source
-their mean) and \code{impact} (the normalised score; \code{NA} without a year or
-a count). \code{get_results(x, "stability")}, one row per run of the
-algorithm: \code{run}, \code{seed}, \code{clusters}, \code{modularity}, \code{nmi} and
-\code{adjusted_rand} (the agreement of the run with the kept partition, 1
-for the same) and \code{kept}. The numbers of the clusters follow igraph's
-and can change with the order of the rows; when \code{n} keeps every entry,
-the clusters, their members and their measures do not.
+A \code{scientometrics_result} with three tables. \code{plot(x)} draws the network of
+30 entries, those with the highest PageRank of each cluster in proportion to
+its size, with up to three of the strongest links of each. \code{plot(x, type = "map")} draws
+the clusters by centrality and impact.
 
-Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{n}, \code{minfreq},
-\code{impact_floor}, \code{resolution}, \code{seed}, \code{runs}, \code{label_field},
-\code{n_labels}, \code{sep} or \code{span}, authors or sources coupled by keywords, a
-missing column, or a network without links; and
-\code{scientometrics_missing_package} without bibnets or igraph. A value of
-\code{analysis}, \code{field}, \code{impact} or \code{cluster} outside its list is refused
-with \code{scientometrics_bad_input}. An argument bibnets
-refuses is refused by bibnets. With \code{impact = "local"}, warns
-\code{scientometrics_no_local_citations} when no paper is cited by another
-of the data.
+\code{get_results(x, "coupling_clusters")}, one row per cluster:
+\itemize{
+\item \code{cluster}, \code{label}, \code{size}: number, label and number of members;
+\item \code{centrality}, \code{impact}: the two measures;
+\item \code{rank_centrality}, \code{rank_impact}: ranks among all clusters, 1 for the lowest
+value, with average ranks for ties;
+\item \code{shown}: whether the cluster has the minimum size of the map.
+}
+
+\code{get_results(x, "documents")}, \code{"authors"} or \code{"sources"}, one row per entry of the
+network, by cluster, highest PageRank first:
+\itemize{
+\item \code{name}: the label \code{SR} of the paper, the author or the source;
+\item \code{cluster}, \code{pagerank}: cluster and PageRank;
+\item \code{papers}: number of papers;
+\item \code{citations}: citations; for authors and sources, the mean per paper; \code{NA}
+when a paper has no count;
+\item \code{impact}: normalised citation score; \code{NA} without a paper with a score.
+}
+
+\code{get_results(x, "stability")}, one row per run:
+\itemize{
+\item \code{run}, \code{seed}, \code{clusters}, \code{modularity}: number, seed, number of clusters and
+modularity;
+\item \code{nmi}, \code{adjusted_rand}: agreement with the partition retained;
+\item \code{kept}: whether the partition is the one retained.
+}
 }
 \description{
-\code{network_coupling()} groups the documents (or the authors, or the sources)
-that cite the same references, and places each group on a map by how
-central it is in the coupling network and by how much it is cited. It
-answers which bodies of work a field holds, and which of them are both
-central and cited. It is bibliometrix's \code{couplingMap()} (Aria, Misuraca & Spano, 2020) on a network built by
-bibnets.
+Two documents are bibliographically coupled when both cite the same reference. \code{network_coupling()} detects clusters in the coupling network of
+documents, authors or sources, and estimates the centrality and the citation
+impact of each cluster, with the method implemented in \code{bibliometrix::couplingMap()}.
 }
-\details{
-Two documents are coupled when they cite the same reference (Kessler,
-1963); the weight of their link is the number of references they share.
-The network is built by bibnets (\code{document_network()}, \code{author_network()}
-or \code{source_network()}, with \code{type = "coupling"}), with its arguments
-\code{counting}, \code{similarity}, \code{threshold} and \code{min_occur} under their own
-names. Scopus writes a reference as a formatted string, and two papers
-share a reference only when the two strings are the same: a reference
-written two ways is two references. \code{\link[=reference_clean]{reference_clean()}} merges such
-variants first. Two authors (or sources) are coupled by the number of
-distinct references their papers share, as bibnets counts it;
-bibliometrix multiplies the papers of each that cite a reference.
+\section{Network}{
 
-The \code{n} entries with most links are kept (\code{bibnets::filter_top()}, ties
-in alphabetical order of the entry; a document is named by its \code{id},
-or without one by its row, so that its ties are in the order of the
-data), and the entries
-without a link are left out. The clusters are the communities of the
-network weighted by \code{weight} (\code{cluster}, as in bibliometrix's
-\code{networkPlot()}). An algorithm that draws random numbers (louvain,
-leiden, leading_eigen, infomap) is run \code{runs} times from the seeds
-\code{seed}, \code{seed + 1}, ..., and the partition with the highest modularity is
-kept, as bibliometrix does for louvain and leiden; the table \code{stability}
-says how far the runs agree. The others run once. bibliometrix also computes a
-Salton-normalised copy of the network and \code{community.repulsion}, which
-only place the nodes of its network drawing; the map does not use them,
-so they are not arguments here. \code{similarity = "none"} gives the network
-bibliometrix clusters.
-
-The centrality of a cluster is 100 times the mean PageRank of its
-members in the weighted network, \eqn{100 \bar{PR}_k}{100 mean(PR)}; as
-PageRank adds to 1 over the network, the sizes of the clusters times
-their centralities add to 100. Its impact is the mean normalised
-citation score of its members: a paper's citations over the mean of the
-papers of its year in the data, \eqn{c_i / \bar{c}_{y(i)}}{c_i / mean(c of year y(i))}
-(Waltman, van Eck, van Leeuwen, Visser & van Raan, 2011); for an author
-or a source, the mean over its papers.
-bibliometrix leaves the members whose score is below 1 out of the mean
-(\code{impact_floor}), and gives a cluster without any an impact of 0.
-\code{impact = "global"} divides the citations of the database (\code{TC});
-\code{"local"} the citations from the other papers of the data, found by
-\code{bibnets::local_citations()}, which matches a reference to a paper by
-its identifier (\code{id}): it suits data whose references are identifiers
-(OpenAlex) and finds nothing in the formatted strings of Scopus. A paper
-with no local citation counts as cited once (bibliometrix's rule). The
-map places the clusters by the ranks of their centrality and impact,
-with dashed lines at the mean ranks, as bibliometrix does.
-
-A cluster is labelled by the \code{n_labels} keywords that most of its papers
-carry (ties in alphabetical order), or, with \code{label_field = NULL}, by
-its member of highest impact. Clusters with fewer than
-\code{floor(minfreq * papers / 1000)} members are in the table with
-\code{shown = FALSE} and are not drawn; their ranks are among all clusters,
-as in bibliometrix.
-
-What differs from bibliometrix, on purpose: bibliometrix leaves out of a
-Scopus coupling network every document whose label does not start with
-a letter A to Z (a name beginning with an accented letter, a digit or
-a quote); it finds an author's papers
-with \code{regexpr()}, so \verb{LI J} also takes the papers of \verb{LI JX}; it labels
-a cluster by a relevance rounded to one decimal, which can reorder two
-keywords of equal or nearly equal frequency; it reads the keywords of a
-source cluster from one paper of each source; and it gives a paper
-without a year a score among the other papers without one, where this
-function gives it none.
+With \eqn{R_i} the set of references of document \eqn{i}, the weight of a link is
+the number of shared references,
+\deqn{w_{ij} = |R_i \cap R_j|.}{w_ij = number of references in both R_i and R_j.}
+For authors and sources, \eqn{R_i} contains the distinct references of all their
+papers, each with weight 1; bibliometrix weights a shared reference by the
+product of the numbers of papers of both that cite it. Documents can also be
+coupled by shared keywords (\code{field}). \code{counting} and \code{similarity} change the
+weight, as defined in \code{\link[=networks]{networks()}}. The network contains the \code{n} entries with
+most links; ties follow the alphabetical order of the identifiers. Entries
+without a link are excluded.
 }
+
+\section{Community detection}{
+
+The clusters are communities detected with igraph in the weighted network. The
+default, \code{"walktrap"}, is deterministic, as are \code{"fast_greedy"} and
+\code{"edge_betweenness"}; each runs once. \code{"louvain"}, \code{"leiden"}, \code{"leading_eigen"} and
+\code{"infomap"} depend on random numbers. Each is run from the seeds \code{seed},
+\code{seed + 1}, ..., \code{seed + runs - 1}, and the partition with the highest modularity,
+computed at resolution 1, is retained. The random state of the session is unchanged.
+}
+
+\section{Centrality and impact}{
+
+The centrality of a cluster \eqn{K} with \eqn{|K|} members is the mean PageRank of
+the members in the weighted network,
+\deqn{C_K = \frac{100}{|K|} \sum_{i \in K} PR_i.}{C_K = 100 (sum of PR_i over i in
+K) / |K|.}
+The normalised citation score of a paper is its number of citations divided by
+the mean of the papers of the same year in the data,
+\deqn{s_i = c_i / \bar{c}_{y(i)}.}{s_i = c_i / mean of c over the papers of year
+y(i).}
+The score of an author or source is the mean over its papers. The impact of a
+cluster is the mean score of the members with a score of at least
+\code{impact_floor}, and 0 for a cluster without such members.
+
+With \code{impact = "local"}, \eqn{c_i} is the number of citations from papers of the
+data, with 0 replaced by 1.
+}
+
+\section{Interpretation}{
+
+\itemize{
+\item A normalised citation score of 1 is the mean of the papers of the same year in
+the data. With the default \code{impact_floor = 1}, members below this mean are
+excluded, and the impact of a cluster describes the other members only.
+\code{impact_floor = 0} includes all members.
+\item The map places the clusters by the ranks of centrality and impact, with lines at
+the mean ranks. The positions are relative to the other clusters.
+\item In the table \code{"stability"}, the normalised mutual information and the adjusted
+Rand index compare each run with the partition retained; both are 1 for
+identical partitions.
+}
+}
+
+\section{Assumptions}{
+
+\itemize{
+\item The clusters depend on the algorithm, \code{n} and, for the random algorithms, the
+seeds. The numbers of the clusters may change with the order of the rows.
+\item References are compared as text, in capitals. Variants of a reference are
+different references and reduce the coupling; \code{\link[=reference_clean]{reference_clean()}} merges them.
+\item Papers without a year or a citation count, and papers of a year without any
+citation, have no score and are excluded from the impact.
+\item Local citations are found by the identifier of the cited paper (\code{id}), as in
+data from OpenAlex. The formatted references of Scopus give no matches.
+\item \code{"edge_betweenness"} interprets link weights as distances, so that a strong
+link is a long distance.
+}
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid data or argument; authors or sources
+coupled by keywords; missing column; a network without links.
+\item Error \code{scientometrics_missing_package}: bibnets or igraph is not installed.
+\item Warning \code{scientometrics_no_local_citations}: \code{impact = "local"} without a
+citation between papers of the data.
+\item An unknown \code{counting} or \code{similarity} is an error of bibnets, without a class
+of this package.
+\item Messages report the numbers of entries in the network, the papers without a
+score, the clusters below \code{minfreq} and the agreement between runs.
+}
+}
+
 \examples{
 papers <- data.frame(
   SR = c("KIM J, 2020, J A", "LEE A, 2021, J A", "PARK S, 2021, J B", "CHO M, 2022, J B",
@@ -238,20 +257,6 @@ if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", qu
   get_results(map, "stability")
   network_coupling(papers, analysis = "sources", minfreq = 0)
 }
-}
-\references{
-Aria, M., Misuraca, M., & Spano, M. (2020). Mapping the evolution of
-social research and data science on 30 years of Social Indicators
-Research. \emph{Social Indicators Research}, 149(3), 803-831.
-\doi{10.1007/s11205-020-02281-3}
-
-Kessler, M. M. (1963). Bibliographic coupling between scientific papers.
-\emph{American Documentation}, 14(1), 10-25. \doi{10.1002/asi.5090140103}
-
-Waltman, L., van Eck, N. J., van Leeuwen, T. N., Visser, M. S., & van
-Raan, A. F. J. (2011). Towards a new crown indicator: Some theoretical
-considerations. \emph{Journal of Informetrics}, 5(1), 37-47.
-\doi{10.1016/j.joi.2010.08.001}
 }
 \seealso{
 \code{\link[=three_fields]{three_fields()}}; \code{\link[=network_of]{network_of()}} for the coupling network

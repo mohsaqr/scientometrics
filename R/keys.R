@@ -424,7 +424,7 @@
 #' key_remove("openai")
 #' }
 #' }
-#' @seealso [review_ai()]
+#' @seealso [gender_infer()], [reference_resolve()], [review_ai()]
 #' @name key_list
 NULL
 

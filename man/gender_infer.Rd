@@ -2,7 +2,7 @@
 % Please edit documentation in R/gender.R
 \name{gender_infer}
 \alias{gender_infer}
-\title{Assign a gender to each author from the given name}
+\title{Infer the gender of authors from given names}
 \usage{
 gender_infer(
   data,
@@ -25,125 +25,145 @@ gender_infer(
 \item{data}{A bibliography (\code{\link[=data_tidy]{data_tidy()}}, \code{\link[=data_read]{data_read()}}) or a bibliometrix
 data frame, one row per paper, with authors.}
 
-\item{method}{The sources of the assignment, in the order they are
-asked: \code{"names"}, \code{"ai"}, or both (\code{c("names", "ai")}). Default
-\code{"names"}. \code{NULL} uses \code{known} alone.}
+\item{method}{Sources of the assignment, in order of application: \code{"names"}
+(default), \code{"ai"} or both, such as \code{c("names", "ai")}; \code{NULL} uses \code{known}
+only.}
 
-\item{threshold}{The least probability at which an author is assigned, a
-number above 0.5 and at most 1. Default 0.95.}
+\item{threshold}{Minimum probability or confidence of an assignment, above
+0.5 and at most 1. Default 0.95.}
 
-\item{known}{A data frame with the columns \code{author} and \code{gender}
-(\code{"female"} or \code{"male"}; an empty gender is ignored): the authors whose
-gender you have settled, each named once. Names are matched without
-regard to capitals or spacing. Default \code{NULL}.}
+\item{known}{Data frame with the columns \code{author} and \code{gender} (\code{"female"}
+or \code{"male"}; missing values are ignored) for authors with a known gender,
+one row per author. Names are matched without regard to capitals and
+spacing. Default \code{NULL}.}
 
-\item{model, provider, key, url}{For \code{method = "ai"}: the model, and where it
-is reached, as in \code{\link[=review_ai]{review_ai()}}. Default \code{NULL} each.}
+\item{model, provider, key, url}{For \code{method = "ai"}: name of the language model,
+such as \code{"gpt-5-mini"}; provider set up with \code{\link[=key_set]{key_set()}}; API key; and
+address of the server, such as \code{"http://localhost:11434/v1"}. Default
+\code{NULL}: the settings of the provider, or the service of the model.}
 
-\item{cache}{For \code{method = "ai"}: keep the answers of the model, and read
-those kept before? \code{TRUE} (default) or \code{FALSE}.}
+\item{cache}{Whether to store the answers of the model by model and name,
+and to use stored answers; \code{TRUE} or \code{FALSE}. Default \code{TRUE}.}
 
-\item{output}{\code{"data"} (default): the bibliography with \code{gender} added.
-\code{"authors"}: one row per author.}
+\item{output}{Form of the result: \code{"data"} (default), the bibliography with
+the column \code{gender}; \code{"authors"}, one row per author.}
 
-\item{sep}{The separator of the authors. Default \code{";"}. \code{gender} is
-written with it (with the default, as \code{"; "}), so it must not occur
-inside a gender label (\code{"female"}, \code{"male"}, \code{"unassigned"}; a separator
-such as \code{"a"} is refused), nor inside an author's name, which it would
-split.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}. The
+column \code{gender} uses the same separator, which must not occur in the
+labels \code{"female"}, \code{"male"} and \code{"unassigned"} or in the names of authors.}
 
-\item{requests}{For \code{method = "ai"}: how many requests are sent to the
-model at once, a whole number from 1. Default 1. Each request carries
-50 names (10 for a model on this computer).}
+\item{requests}{Number of simultaneous requests to the model; a positive
+integer. Default 1. A request contains up to 50 names, or 10 for a local
+model.}
 
-\item{span, drop}{The papers the verb works on, by their year: \code{span} is
-the first and the last year, such as \code{c(2000, 2025)}, both included
-(\code{NA} leaves an end open; papers without a year are then left out);
-\code{drop} is years left out, such as \code{2026}. The papers of other years
-are taken out first, so the result is that of the same call on the
-papers left. Default \code{NULL}: every paper.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)},
+both included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers.}
+
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 }
 \value{
-With \code{output = "data"}, the bibliography as \code{\link[=data_tidy]{data_tidy()}} gives it,
-with \code{gender} added (replaced if present): \code{"female"}, \code{"male"} or
-\code{"unassigned"} for each author, in the order of the authors and
-separated as they are, so the verbs given the same \code{sep} read one gender
-per author. A paper without authors has no \code{gender}.
+With \code{output = "data"}, the bibliography in the format of
+\code{\link[=data_tidy]{data_tidy()}} with the column \code{gender}: \code{"female"}, \code{"male"} or
+\code{"unassigned"} for each author, in byline order. An existing column is
+replaced. The value is \code{NA} for papers without authors.
 
-With \code{output = "authors"}, a data frame with one row per author, most
-papers first: \code{author}, \code{papers}, \code{given} (the name looked up),
-\code{gender} (\code{NA} when not assigned), \code{probability}, \code{source} (\code{"names"},
-\code{"ai"} or \code{"known"}) and \code{reason}, why an author is left unassigned
-(\code{"initials only"}, \code{"a group, not a person"}, \code{"not in the name list"},
-\code{"below the threshold"}, \code{"not assigned by the model"} or \code{"not looked up"}).
-An author whose name holds a word of a group (\code{Group}, \code{Consortium},
-\code{Collaboration}, \code{Team}, \code{Network}, \code{Committee}, \code{Investigators},
-\code{Society}, \code{Initiative}, \code{Study}, ...) or begins with "The" is a group
-and is left unassigned.
-
-Raises \code{scientometrics_bad_input} when \code{data} has no authors or no
-paper has one, when \code{method}, \code{threshold}, \code{known}, \code{cache} or \code{sep} is
-not as described, and when \code{method} is \code{NULL} without \code{known};
-\code{scientometrics_missing_package} without the gender and genderdata
-packages (\code{"names"}) or httr2 and jsonlite (\code{"ai"});
-\code{scientometrics_no_key} when the model needs a key and none is found.
-Warns with \code{scientometrics_ai_failed} when a request to the model
-fails; the names not answered stay unassigned.
+With \code{output = "authors"}, a data frame with one row per author, ordered by
+number of papers:
+\itemize{
+\item \code{author}, \code{papers}: name and number of papers;
+\item \code{given}: given name used; \code{NA} for groups;
+\item \code{gender}: \code{"female"} or \code{"male"}; \code{NA} if unassigned;
+\item \code{probability}: proportion of registrations or confidence of the model;
+\code{NA} for known genders and names without an answer;
+\item \code{source}: \code{"names"}, \code{"ai"} or \code{"known"}; \code{NA} if unassigned;
+\item \code{reason}: reason for a missing assignment: \code{"initials only"}, \code{"a group, not a person"}, \code{"not in the name list"}, \code{"below the threshold"}, \code{"not assigned by the model"} or \code{"not looked up"}.
+}
 }
 \description{
 \code{gender_infer()} assigns a gender to each author from the given name and
-adds it to the bibliography as \code{gender}, one entry per author in the
-order of the authors, as \code{\link[=country_extract]{country_extract()}} adds \code{country}. The verbs
-about authors then take \code{gender = "female"}, \code{"male"} or \code{"compared"},
-\code{\link[=gender_authorship]{gender_authorship()}} gives the share of women and \code{\link[=gender_homophily]{gender_homophily()}}
-whether men and women write with their own gender. With
-\code{output = "authors"} it gives one row per author instead, to check the
-assignment and correct it.
+adds the column \code{gender} to the bibliography, one entry per author in
+byline order. The assignment uses name registrations of the United States
+Social Security Administration, a language model, or known genders. The
+column is required by \code{\link[=gender_authorship]{gender_authorship()}}, \code{\link[=gender_descriptives]{gender_descriptives()}},
+\code{\link[=gender_homophily]{gender_homophily()}} and the argument \code{gender} of the author analyses.
 }
-\details{
-\strong{What is measured.} A given name is looked up and assigned the gender
-it is usually registered with. That is an ascription by name on a binary:
-it says nothing about how a person identifies, it is wrong for some
-people, and it is wrong more often for names from East and South Asia
-than for European ones (Santamaria & Mihaljevic, 2018). The authors left
-unassigned are not a random part of the field, so the share of women is
-a share among the assigned. Read it with the share assigned beside it,
-over many authors, and not for one person.
+\section{Method}{
 
-\strong{How a name is assigned.} The given name is read from the name as it is
-written (after the comma in \verb{Family, Given}); its first word is looked
-up, without its accents. An author with only initials is never assigned,
-and up to three capitals in a name not written in capitals throughout
-(\verb{Smith, JM}) are initials. \code{method} names the
-sources, in order; each is asked only about the authors the earlier ones
-left unassigned.
+The given name is the text after the comma in \verb{Family, Given}, and the text
+before the last word otherwise. The first word of the given name is used.
+The sources in \code{method} are applied in order, each to the authors still
+unassigned.
 \itemize{
-\item \code{"names"} (default) looks the first given name up in the records of the
-United States Social Security Administration, 1932 to 2012, through the
-gender package and its data package genderdata, both read on the
-computer: nothing is sent. It gives the gender the name was registered
-with more often, and the share of the registrations that had it. It is
-a list of names given in one country.
-\item \code{"ai"} asks a language model, which is given the whole name so that it
-can judge where the name comes from, and answers female, male or
-unknown with a confidence. This is the less settled method: its
-confidence is not a measured probability. The names of the authors are
-sent to the server of the model; an interactive session asks first.
-Answers are kept in the cache of the package by model and name and not
-asked for again. \code{model}, \code{provider}, \code{key} and \code{url} are those of
-\code{\link[=review_ai]{review_ai()}}; see \code{\link[=key_set]{key_set()}}.
+\item \code{"names"}: the registrations of 1932 to 2012, from the packages gender and
+genderdata. The gender is the more frequent one among the registrations
+of the name, and the probability is its proportion. Accents are ignored.
+The comparison runs locally.
+\item \code{"ai"}: a language model receives the full name, including the family
+name as an indication of the language of origin, and returns female, male
+or unknown with a confidence value. The names are sent to the server of
+the model, after confirmation in an interactive session.
 }
 
-An author is assigned only when the probability (the share of the
-registrations, or the model's confidence) is \code{threshold} or above: 0.95
-by default, the rule of West et al. (2013) and of Holman, Stuart-Fox and
-Hauser (2018). Lower values, down to 0.70, are also used and there is no
-agreed one, so the result should be checked under another. \code{known}
-overrules everything: a table
-of authors whose gender you have settled yourself, who are then not
-looked up and not sent to a model. A message gives the authors and the
-authorships assigned, and why the others are not.
+An author is assigned if the probability or confidence is at least
+\code{threshold}. The default is 0.95. Thresholds down to 0.70 are in use and no value is
+established; results under another threshold show the sensitivity.
+
+Genders in \code{known} take precedence. These authors are neither looked up nor
+sent to a model.
 }
+
+\section{Limits}{
+
+\itemize{
+\item Inferred gender is a binary attribution, female or male, based on a name.
+Gender identity is unobserved. Proportions are interpretable for groups of
+authors only.
+\item Errors occur, more often for names from East and South Asia than for
+European names. Misclassification error is
+unmeasured and absent from all confidence intervals of the package.
+\item The registrations are those of one country. Nordic and immigrant names are
+often absent, and names with a different gender in another country follow
+the usage of the United States.
+\item The confidence of a language model is not a measured probability.
+\item Unassigned authors are not a random sample. Every proportion of women
+refers to the assigned authors and requires the proportion assigned for
+interpretation.
+}
+}
+
+\section{Names without assignment}{
+
+The following authors remain unassigned unless listed in \code{known}:
+\itemize{
+\item Initials: a single letter, an entry with a full stop, or up to three
+capitals in a name that is not entirely in capitals (\verb{Smith, JM}).
+\item Groups: names with a word such as \code{Group}, \code{Consortium}, \code{Collaboration},
+\code{Team}, \code{Network}, \code{Committee}, \code{Investigators}, \code{Society}, \code{Initiative}
+or \code{Study}, and names that begin with \code{The}.
+\item Names without an answer from the sources in \code{method}, or below \code{threshold}.
+}
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; no authors in the
+data; \code{method = NULL} without \code{known}.
+\item Error \code{scientometrics_missing_package}: gender or genderdata not installed
+(\code{"names"}); httr2 or jsonlite not installed (\code{"ai"}).
+\item Error \code{scientometrics_no_key}: no key for a model that requires one.
+\item Warning \code{scientometrics_ai_failed}: failed request to the model; the
+names without an answer remain unassigned.
+\item Warning \code{scientometrics_cache_unreadable}: stored answers that cannot be
+read; the model is queried again.
+\item Message: numbers and percentages of authors and authorships assigned, and
+the reasons for missing assignments.
+}
+}
+
 \examples{
 papers <- data.frame(
   AU = c("Silva, Maria; Smith, John", "Smith, John", "Berg, Anna; Silva, Maria; Doe, J."),
@@ -161,25 +181,11 @@ if (requireNamespace("gender", quietly = TRUE) &&
   gender_infer(papers, output = "authors")
 }
 \donttest{
-# Names the list leaves open go to a model, which sees the whole name: run it
-# yourself, with a key (key_set()).
+# Unassigned names are sent to a language model; requires a key (key_set()).
 if (interactive()) {
 gender_infer(papers, method = c("names", "ai"), model = "gpt-5-mini")
 }
 }
-}
-\references{
-Holman, L., Stuart-Fox, D., & Hauser, C. E. (2018). The gender gap in
-science: How long until women are equally represented? \emph{PLoS Biology,
-16}(4), e2004956. \doi{10.1371/journal.pbio.2004956}
-
-Santamaria, L., & Mihaljevic, H. (2018). Comparison and benchmark of
-name-to-gender inference services. \emph{PeerJ Computer Science, 4}, e156.
-\doi{10.7717/peerj-cs.156}
-
-West, J. D., Jacquet, J., King, M. M., Correll, S. J., & Bergstrom, C. T.
-(2013). The role of gender in scholarly authorship. \emph{PLoS ONE, 8}(7),
-e66212. \doi{10.1371/journal.pone.0066212}
 }
 \seealso{
 \code{\link[=gender_authorship]{gender_authorship()}} for the share of women, \code{\link[=gender_homophily]{gender_homophily()}},

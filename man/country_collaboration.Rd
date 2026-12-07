@@ -2,7 +2,7 @@
 % Please edit documentation in R/describe.R
 \name{country_collaboration}
 \alias{country_collaboration}
-\title{Count the corresponding authors' countries, with single- and multiple-country papers}
+\title{Measure international collaboration by country}
 \usage{
 country_collaboration(
   data,
@@ -14,80 +14,109 @@ country_collaboration(
 )
 }
 \arguments{
-\item{data}{A bibliography, one row per paper, with the columns
-\code{corresponding_country} (\code{AU1_CO}) and \code{country} (\code{AU_CO}), which
-\code{\link[=country_extract]{country_extract()}} adds; \code{cited_by_count} (\code{TC}) is used when present.}
+\item{data}{A bibliography, one row per paper, with \code{corresponding_country}
+(\code{AU1_CO}) and \code{country} (\code{AU_CO}), one entry per author separated by \verb{;}.
+\code{\link[=country_extract]{country_extract()}} adds both. \code{cited_by_count} (\code{TC}) is optional.}
 
-\item{n}{How many countries to return, most papers first: a whole number of
-1 or more, or \code{Inf} or \code{"all"} for every one. Default 20.}
+\item{n}{Number of countries returned, most papers first; a positive integer,
+\code{Inf} or \code{"all"}. Default 20.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)},
+both included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers.}
 
-\item{every}{Describe each period of this many years on its own: \code{10} for
-decades (\code{1980-1989}, \code{1990-1999} ...), \code{5}, or \code{1} for single years.
-Periods start at multiples of \code{every}, so they do not depend on the
-years the data holds. The result is the same table for each period,
-stacked under a first column \code{period}; papers without a year are left
-out. Default \code{NULL}: all years together.}
+\item{every}{Length in years of periods analysed separately, such as \code{10} for
+decades; a positive integer. Periods start at multiples of \code{every}
+(\code{1980-1989}, \code{1990-1999}); the first and the last are labelled with the
+first and the last year of the data. The tables have a first column
+\code{period}. Papers without a year are excluded. Default \code{NULL}, all years
+together.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE},
+or the type of figure, such as \code{"bar"}.}
 }
 \value{
-A \code{scientometrics_result}. Its table \code{get_results(x, "countries")}
-(also \code{as.data.frame(x)}) has one row per country, most papers first, at
-most \code{n} rows: \code{rank} (ties share the lowest rank), \code{country}, \code{papers}
-(papers with a corresponding author in the country), \code{share} (of all
-papers with a corresponding country, a proportion as bibliometrix reports
-it), \code{percent} (the same in percent), \code{scp}, \code{mcp}, \code{mcp_ratio}, and,
-when \code{data} has citation counts, \code{citations} (the sum over the country's
-papers; \code{NA} when one of them has no count) and \code{citations_per_paper}.
-With \code{every}, a first column \code{period}. \code{plot(x, type = "map")} draws the
-countries on a world map; \code{\link[=plot_map]{plot_map()}} does the same from the papers and
-adds the links between countries.
+A \code{scientometrics_result} with one table. \code{plot(x, type = "map")}
+draws the countries on a world map.
 
-Raises \code{scientometrics_bad_input} when \code{data} is not a data frame with
-rows; \code{corresponding_country} (\code{AU1_CO}) or \code{country} (\code{AU_CO}) is
-absent (the message names \code{\link[=country_extract]{country_extract()}}, which adds them); or
-\code{n}, \code{span} or \code{every} is not valid.
+\code{get_results(x, "countries")}, one row per country, most papers first:
+\itemize{
+\item \code{period}: the period, with \code{every};
+\item \code{rank}: rank by \code{papers}; ties share the lowest rank;
+\item \code{country}: the country;
+\item \code{papers}: number of papers with a corresponding author in the country;
+\item \code{share}, \code{percent}: \code{papers} as a proportion and as a percentage of the
+sum over all countries;
+\item \code{scp}, \code{mcp}: numbers of single-country and multiple-country papers;
+\item \code{mcp_ratio}: proportion of multiple-country papers;
+\item \code{citations}, \code{citations_per_paper}: total and mean citations, with a
+citation column; \code{NA} when a paper has no count.
+}
 }
 \description{
-\code{country_collaboration()} counts the papers of each country, by the country of the
-corresponding author, and splits them into single-country papers (\code{scp},
-all authors in that one country) and multiple-country papers (\code{mcp},
-written with authors abroad), with the citations they received. It answers
-"which countries publish this literature, and how much of it do they write
-with other countries?". The table joins the two that bibliometrix's
-\code{summary()} returns as \verb{$MostProdCountries} and \verb{$TCperCountries}.
-
-A paper is a single-country paper when the countries of its authors
-(\code{country}, \code{AU_CO}, one entry per author, separated by \verb{;}) name one
-country. Spaces around an entry, an author at addresses in two countries
-(\code{"Finland | Sweden"}) and two spellings of one country (\code{"Turkey"},
-\code{"Turkiye"}) are read before the countries are counted. A paper whose
-authors have no country is a single-country paper of its corresponding
-author's country, the only one known. \code{mcp_ratio} is \code{mcp / papers}, the
-share of a country's papers written with other countries.
-
-As in bibliometrix, records that share a label (\code{SR}) are one paper in
-\code{papers}, while \code{scp}, \code{citations} and \code{citations_per_paper} are counted
-over every record; \code{scp} is at most \code{papers}. Remove the repeated records
-first with \code{\link[=data_deduplicate]{data_deduplicate()}}.
+International collaboration is measured by co-authorship between countries.
+\code{country_collaboration()} assigns each paper to the country of the
+corresponding author and divides the papers of a country into single-country
+papers (\code{scp}), with all authors in one country, and multiple-country papers
+(\code{mcp}), with authors in several countries. The table combines
+\verb{$MostProdCountries} and \verb{$TCperCountries} of the bibliometrix \code{summary()}.
 }
-\section{On an analysis}{
+\section{Estimator}{
 
-Given the result of \code{\link[=data_descriptives]{data_descriptives()}} in place of the papers, the function
-returns the table the analysis already holds and computes nothing. An
-argument that would change the count (\code{span}, \code{remove}, \code{sep} and the
-like) is then refused: it is set in \code{\link[=data_descriptives]{data_descriptives()}}.
+The proportion of multiple-country papers of a country is
+\deqn{\frac{MCP}{SCP + MCP}.}{mcp / (scp + mcp).}
+}
+
+\section{Classification}{
+
+\itemize{
+\item The countries of a paper are the distinct entries of \code{country} (\code{AU_CO}).
+Both countries of an author with two (\code{"Finland | Sweden"}) count. Two
+spellings of one country (\code{"Turkey"}, \code{"Turkiye"}) count as one country here,
+and as two rows of the table.
+\item A paper with one country is a single-country paper. A paper without a
+country for any author is assigned to the class of the corresponding author
+alone.
+\item A paper with a corresponding author in two countries is a multiple-country
+paper and counts for both.
+}
+}
+
+\section{Interpretation}{
+
+The ratio ranges from 0, no international collaboration, to 1. Papers led from
+another country are absent from the counts of a country.
+\code{\link[=country_descriptives]{country_descriptives()}} with \code{counting} includes all authors.
+}
+
+\section{Assumptions}{
+
+\itemize{
+\item Papers without a corresponding country are excluded.
+\item Records with the same \code{label} (\code{SR}) count as one paper in \code{papers}, while
+\code{scp} (at most \code{papers}) and the citations are counted over all records.
+\code{\link[=data_deduplicate]{data_deduplicate()}} removes repeated records.
+\item Citations are unadjusted for the age of the papers.
+}
+}
+
+\section{Stored results}{
+
+With a result of \code{\link[=data_descriptives]{data_descriptives()}} as \code{data}, the function returns the
+stored table without computation; \code{n} shortens the table. Arguments that change the
+analysis, such as \code{span}, raise an error.
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; no
+\code{corresponding_country} or \code{country} column; no paper in \code{span}.
+}
 }
 
 \examples{
@@ -100,7 +129,7 @@ papers <- data.frame(
 country_collaboration(papers)
 }
 \seealso{
-\code{\link[=country_extract]{country_extract()}} to read the countries from the addresses;
-\code{\link[=country_descriptives]{country_descriptives()}} and its \code{counting} for shares of
-papers; \code{\link[=plot_map]{plot_map()}}.
+\code{\link[=country_extract]{country_extract()}} to extract the countries from addresses;
+\code{\link[=country_descriptives]{country_descriptives()}} for fractional counts; \code{\link[=plot_map]{plot_map()}} for a map with
+the links between countries.
 }

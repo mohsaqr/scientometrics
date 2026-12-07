@@ -8,7 +8,7 @@
 \alias{country_cooccurrence}
 \alias{institution_cooccurrence}
 \alias{type_cooccurrence}
-\title{Count the papers that share an entry of one field and an entry of another}
+\title{Cross-tabulate the entries of two fields}
 \usage{
 keyword_cooccurrence(
   data,
@@ -96,88 +96,97 @@ type_cooccurrence(
 )
 }
 \arguments{
-\item{data}{A bibliography, one row per paper: a data frame with the tidy
-columns of \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
-a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
-one paper share a cell, separated by \code{sep}.}
+\item{data}{A bibliography, one row per paper, with the columns of
+\code{\link[=data_read]{data_read()}} and \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year}
+...), or a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several
+values in one cell are separated by \code{sep}.}
 
-\item{by}{The field to cross the entries with: \code{"countries"},
-\code{"keywords"}, \code{"authors"}, \code{"sources"}, \code{"institutions"},
-\code{"keywords_plus"} or \code{"document_types"}; not the field of the function
-itself.}
+\item{by}{Second field: \code{"countries"}, \code{"keywords"}, \code{"keywords_plus"},
+\code{"authors"}, \code{"sources"}, \code{"institutions"} or \code{"document_types"}. Default
+\code{"countries"}; for \code{country_cooccurrence()}, \code{"keywords"}.}
 
-\item{n}{How many of the most frequent entries of the field to follow: a
-whole number of 1 or more, or \code{Inf} or \code{"all"} for every one. Default 20,
-as everywhere in the package. \code{n} counts entries, and an entry takes one
-row for each entry of \code{by} it shares a paper with, so the table can be
-up to \code{n} times \code{by_n} rows long.}
+\item{n}{Number of entries of the field in the table, the most frequent first;
+a positive integer, \code{Inf} or \code{"all"}. Default 20.}
 
-\item{column, by_column}{A column to read in place of the field's own, for
-the field and for \code{by}. Default \code{NULL}: the field's own column.}
+\item{column, by_column}{Columns analysed in place of the columns of the field
+and of \code{by}. Default \code{NULL}.}
 
-\item{sep}{The separator between the values of one cell. Default \code{";"}.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)},
+both included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers.}
 
-\item{remove}{Values left out of the count: the search terms of the study
-(\verb{learning analytics} in a study of learning analytics) or words too
-general to say anything. A character vector, or a data frame or file
-whose first column holds them. Only a whole value is left out, never
-part of one; capitals and spacing are overlooked. The data is not
-changed, and a message counts what was left out. Default \code{NULL}:
-nothing.}
+\item{remove}{Values excluded from both fields, such as the search terms of the
+study: a character vector, or a data frame, .xlsx or .csv file with the
+values in the first column. Whole values are matched, ignoring case and
+repeated spaces. Default \code{NULL}.}
 
-\item{by_n}{How many of the most frequent entries of \code{by} to follow: one
-whole number. Default: \code{n}.}
+\item{by_n}{Number of entries of \code{by} in the table, the most frequent first; a
+positive integer, \code{Inf} or \code{"all"}. Default \code{n}.}
 
-\item{plus}{For keywords only: \code{TRUE} counts the Keywords Plus of the database in place of the
-authors' keywords. Default \code{FALSE}.}
+\item{plus}{Whether to analyse Keywords Plus in place of the author keywords;
+keywords only. Default \code{FALSE}.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE},
+or the type of figure, such as \code{"bar"}.}
 }
 \value{
-A \code{scientometrics_result}. \code{get_results(x, "cooccurrence")} has
-one row per pair of followed entries that share at least one paper,
-most papers first (then \code{name}, then \code{by}): \code{name} (the entry of
-the subject), \code{by} (the entry of \code{by}), \code{papers} (papers with both),
-\code{percent_name} (the pair's percent of the papers of \code{name} over the
-pairs followed), \code{percent_by} (the same for \code{by}), \code{expected} (the
-papers the totals give the pair, were the two unrelated) and \code{residual}
-(the Pearson residual: above 0, more papers than expected).
-\code{plot(x, type = )} draws it as a matrix of bubbles (the default), a
-heatmap and other figures listed in \code{\link[=plot.scientometrics_result]{plot.scientometrics_result()}}.
+A \code{scientometrics_result} with one table. \code{plot(x, type = )} draws the
+figures listed in \code{\link[=plot.scientometrics_result]{plot.scientometrics_result()}}.
 
-Raises \code{scientometrics_bad_input} when \code{data} is not a data frame,
-\code{by} is not a field, the two are the same field read from the
-same column, \code{n} or \code{by_n} is not a whole number of 1 or more, \code{sep} is
-not one string, or a column is missing.
+\code{get_results(x, "cooccurrence")}, one row per pair with at least one paper,
+most papers first:
+\itemize{
+\item \code{name}, \code{by}: entries of the field and of \code{by};
+\item \code{papers}: number of papers with both entries;
+\item \code{percent_name}, \code{percent_by}: \code{papers} as a percentage of the sum over the
+pairs of \code{name} and over the pairs of \code{by};
+\item \code{expected}: expected count under independence;
+\item \code{residual}: Pearson residual.
+}
 }
 \description{
-\code{keyword_cooccurrence()} counts, for each pair of an entry of one field and an
-entry of another, the papers that carry both: which keywords each country
-writes about, which sources each keyword is published in. It answers how
-two fields are tied together, and which pairs occur more often than the
-totals of the two entries lead one to expect.
-
-The \code{n} most frequent entries of the field and the \code{by_n} most frequent of
-\code{by} are followed, ranked as \code{\link[=keyword_descriptives]{keyword_descriptives()}} ranks them; a paper counts
-once for a pair. Over the table of the pairs followed, with \eqn{n_{ij}}
-the papers of a pair, \eqn{n_{i+}} and \eqn{n_{+j}} the sums of its row
-and its column and \eqn{n_{++}} the sum of the table, \code{expected} is
-\eqn{n_{i+} n_{+j} / n_{++}} and \code{residual} the Pearson residual
-\eqn{(n_{ij} - expected) / \sqrt{expected}}. The residual describes the
-table and is not a test: a paper with several entries is in several
-cells.
+\code{keyword_cooccurrence()} counts the papers with each pair of a keyword and an
+entry of a second field, such as a country or a source, and compares each count
+with the count expected from the totals of the two entries. The companion
+functions cross-tabulate authors, sources, countries, institutions and document
+types with a second field.
 }
+\section{Estimator}{
+
+The table contains the \code{n} most frequent entries of the field and the \code{by_n}
+most frequent entries of \code{by}, counted as in \code{\link[=keyword_descriptives]{keyword_descriptives()}}. A paper
+counts once for a pair. With \eqn{n_{ij}}{n_ij} the number of papers with
+entries \eqn{i} and \eqn{j}, \eqn{n_{i+}}{n_i+} and \eqn{n_{+j}}{n_+j} the row
+and column sums and \eqn{n_{++}}{n_++} the sum of the table, the expected count
+and the Pearson residual are
+\deqn{E_{ij} = \frac{n_{i+} n_{+j}}{n_{++}}, \qquad r_{ij} = \frac{n_{ij} -
+E_{ij}}{\sqrt{E_{ij}}}.}{E_ij = n_i+ n_+j / n_++, r_ij = (n_ij - E_ij) /
+sqrt(E_ij).}
+}
+
+\section{Interpretation}{
+
+A positive residual indicates more papers with both entries than expected under
+independence, and a negative residual fewer. The residual is descriptive: a
+paper with several entries contributes to several cells, and the cells are not
+independent. Expected counts and percentages depend on \code{n} and \code{by_n}.
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; no column for a field; no
+paper in \code{span}; the same field and column twice.
+\item Message: number of entries excluded by \code{remove}, and the values not found.
+}
+}
+
 \examples{
 papers <- data.frame(
   DE = c("LEARNING ANALYTICS;MOOCS", "LEARNING ANALYTICS", "MOOCS"),
@@ -189,6 +198,6 @@ keyword_cooccurrence(papers, by = "countries")
 keyword_cooccurrence(papers, by = "countries", n = 1)
 }
 \seealso{
-\code{\link[=keyword_descriptives]{keyword_descriptives()}} for each field alone, \code{\link[=network_of]{network_of()}} for the
-links within one field.
+\code{\link[=keyword_descriptives]{keyword_descriptives()}} for one field; \code{\link[=network_of]{network_of()}} for links within
+one field; \code{\link[=keyword_combinations]{keyword_combinations()}} for combinations of entries of one field.
 }

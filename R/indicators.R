@@ -27,89 +27,85 @@
   }, numeric(bins))
 }
 
-#' Find the years in which each term of a field is used
+#' Summarise the period of use of keywords and other entries
 #'
 #' @description
-#' `keyword_timing()` gives, for each term of a field (author keywords by
-#' default), how often it appears and the quartiles of the years of the
-#' papers it appears in. It then shows, for each median year, the most
-#' frequent terms whose use is centred on that year. It answers which
-#' topics belong to which period of a field. A second table keeps every
-#' term with the reason it is shown or not.
+#' The period of use of a keyword is summarised by the quartiles of the
+#' publication years of its papers. `keyword_timing()` estimates the quartiles
+#' for each keyword and selects the most frequent keywords of each median year,
+#' the "trend topics" of `bibliometrix::fieldByYear()`. `author_timing()`,
+#' `source_timing()`, `country_timing()`, `institution_timing()` and
+#' `type_timing()` do the same for authors, sources, countries, institutions and
+#' document types.
 #'
-#' @details
-#' This is the "trend topics" analysis of `bibliometrix::fieldByYear()`, with the selection it makes inside
-#' (`min.freq`, `n.items`, `timespan`) as arguments. A term is counted once
-#' for each time it is written: a paper that gives a keyword twice counts
-#' twice in `frequency` and gives its year twice to the quartiles, as
-#' `bibliometrix::fieldByYear()` counts (it reads the field with
-#' `cocMatrix(binary = FALSE)`). The quartiles are those of
-#' `stats::quantile()` (type 7; Hyndman & Fan, 1996) over those years,
-#' rounded to whole years with `round()` as bibliometrix rounds them, so a
-#' median of 2019.5 is 2020 and one of 2020.5 is 2020 (R rounds a half to
-#' the even number).
+#' @section Method:
+#' The quartiles are sample quantiles of type 7, rounded to
+#' whole years with `round()`, which rounds a half to the even number. A keyword
+#' written twice on a paper counts twice in `frequency` and in the quartiles.
 #'
-#' The selection, in bibliometrix's order: the terms are grouped by their
-#' median year; in each year the `n_per_year` terms with most appearances
-#' are kept (ties by name); of those, the terms with fewer than `min_freq`
-#' appearances are left out, and so are the terms whose median year is
-#' outside `median_years`.
+#' Keywords are selected in four steps:
+#' * the `n_per_year` most frequent keywords of each median year, ties by name;
+#' * of these, the keywords with at least `min_freq` appearances;
+#' * of these, the keywords with a median year within `median_years`;
+#' * of these, the `n` most frequent.
 #'
-#' The terms are read as [keyword_descriptives()] reads the field, which is not quite
-#' how `fieldByYear()` reads it: here repeated records (the same `SR`) are
-#' counted once and full stops, commas and runs of white space are made one
-#' space, so `SELF-REGULATED  LEARNING` and `SELF-REGULATED LEARNING` are
-#' one term. bibliometrix keeps them apart, cuts a term at its third comma,
-#' and stops with an error on a data frame with repeated `SR`. Papers
-#' without a year are left out here, with a message; bibliometrix counts
-#' their terms in the frequency but not in the years.
+#' @section Interpretation:
+#' About half of the appearances of a keyword fall between the first and the third
+#' quartile. A keyword used throughout the span has a median year near the middle
+#' of the publication years. The median depends on the years of the corpus and on
+#' an incomplete last year. [keyword_trends()] tests the trend of each keyword.
 #'
-#' The median year says when a term was used most, within the years of the
-#' data: in an export that ends in an incomplete year every median is pulled
-#' a little earlier, and a term used throughout has a median in the middle.
-#' [keyword_trends()] gives the papers of each year for the most frequent terms.
-#'
+#' @section Assumptions:
+#' * Entries are read as in [keyword_descriptives()]. For keywords, repeated records
+#'   (the same `SR`) count once, and full stops and commas are read as spaces.
+#'   `bibliometrix::fieldByYear()` keeps such variants apart, and the frequencies
+#'   can differ.
+#' * Papers without a year are excluded, with a message.
 #' @inheritParams keyword_descriptives
-#' @param min_freq The fewest appearances a term is shown with: one whole
-#'   number, 1 or more. Default 2, as bibliometrix (`min.freq`).
-#' @param n How many terms to return: a whole number of 1 or more, or `Inf` or
-#'   `"all"` for every one. Default 20. Of the terms that pass `min_freq`,
-#'   `n_per_year` and `median_years`, the `n` with most appearances are kept
-#'   (ties by the name), in the order of the table, by median year; the table
-#'   `terms` marks the others `beyond_n`.
-#' @param n_per_year How many terms are shown for each median year, those
-#'   with most appearances: one whole number, 1 or more. Default 5, as
-#'   bibliometrix (`n.items`).
-#' @param median_years Two years, the first and the last: only the terms
-#'   whose median year is between them (both included) are shown. Default
-#'   `NULL`: the range of the median years of all terms, as bibliometrix
-#'   (`timespan`). `span` is different: it chooses the papers that are read.
+#' @param n Number of keywords returned; a positive integer, `Inf` or `"all"`.
+#'   Default 20.
+#' @param min_freq Minimum number of appearances; a positive integer. Default 2, as
+#'   `min.freq` in bibliometrix.
+#' @param n_per_year Maximum number of keywords per median year; a positive integer.
+#'   Default 5, as `n.items` in bibliometrix.
+#' @param median_years First and last median year of the keywords returned, both
+#'   included, such as `c(2015, 2025)`. Default `NULL`, all median years. `span`
+#'   selects papers instead.
+#' @param column Column analysed in place of the column of the field. Default
+#'   `NULL`.
+#' @param sep Separator between the values of one cell. Default `";"`.
+#' @param span First and last year of the analysis, such as `c(2000, 2025)`, both
+#'   included; `NA` leaves an end open. Papers outside the span and papers without
+#'   a year are excluded before the analysis. Default `NULL`, all papers.
+#' @param drop Years excluded before the analysis, such as `2026` for an incomplete
+#'   year. Default `NULL`.
+#' @param remove Entries excluded from the analysis, such as the search terms of the
+#'   corpus; a character vector, or a data frame or file with the entries in the
+#'   first column. Whole entries are matched, without regard to capitals and
+#'   spacing. Default `NULL`.
 #'
-#' @return A `scientometrics_result` with two tables, each read with
-#'   [get_results()]:
+#' @return A `scientometrics_result` with two tables. `plot()` draws each keyword as
+#'   a line from the first to the third quartile, with a point at the median, sized
+#'   by frequency.
 #'
-#'   * `get_results(x, "trend_topics")` (the main table): one row per term
-#'     shown, earliest median year first, then most appearances, then name.
-#'     `term`, `frequency` (appearances), `year_q1`, `year_median`, `year_q3`
-#'     (the quartiles of the years of its appearances, rounded) and `rank`
-#'     (its place by `frequency` among all the terms of its median year).
-#'   * `get_results(x, "terms")`: one row per term of the field with a year,
-#'     in the same order and with the same columns, and `status`: `"shown"`,
-#'     `"beyond_n_per_year"`, `"below_min_freq"` or `"outside_median_years"`
-#'     (the first reason that applies, in that order).
+#'   `get_results(x, "trend_topics")`, one row per keyword selected, ordered by
+#'   median year, then by decreasing frequency:
+#'   * `term`: the keyword or other entry;
+#'   * `frequency`: number of appearances;
+#'   * `year_q1`, `year_median`, `year_q3`: rounded quartiles of the publication
+#'     years;
+#'   * `rank`: rank by frequency among all keywords of the same median year.
 #'
-#'   `plot(x)` draws each term shown as a line from its first to its third
-#'   quartile, with a point at the median as large as its frequency.
+#'   `get_results(x, "terms")`, one row per keyword with a publication year, has the
+#'   same columns and `status`: `"shown"`, or the first criterion not met,
+#'   `"beyond_n_per_year"`, `"below_min_freq"`, `"outside_median_years"` or
+#'   `"beyond_n"`.
 #'
-#'   Raises `scientometrics_bad_input` for a bad `data`, `min_freq`,
-#'   `n_per_year`, `median_years`, `sep` or `column`; when the data has no
-#'   year column or no column for the field; when no term has a year; and
-#'   when no term is left to show.
-#'
-#' @references
-#' Hyndman, R. J., & Fan, Y. (1996). Sample quantiles in statistical
-#' packages. *The American Statistician*, 50(4), 361-365.
-#' \doi{10.1080/00031305.1996.10473566}
+#' @section Conditions:
+#' * Error `scientometrics_bad_input`: invalid argument; `data` without rows, a year
+#'   or the column of the field; no entry with a year; no entry selected.
+#' * Message: numbers of entries selected and excluded by each criterion;
+#'   appearances on papers without a year; entries excluded by `remove`.
 #'
 #' @examples
 #' # MOOC appears in 2015, 2016 and 2017: quartiles 2015.5, 2016 and 2016.5,
@@ -212,133 +208,117 @@
 
 # ---- normalised citations -------------------------------------------------------
 
-#' Divide each paper's citations by the mean of the papers of its year in the data
+#' Normalise citations by publication year within the corpus
 #'
 #' @description
-#' `citation_normalised()` divides the citations of each paper by the mean
-#' citations of the papers of the same year in the data, and sums the ratio
-#' up for each author, source or country. It answers which papers, authors,
-#' sources or countries are cited more than the papers of their years in
-#' this corpus. It is `bibliometrix::normalizeCitationScore()` with
-#' `impact.measure = "global"` (its `NGCS` and `MNGCS`).
+#' The normalised citation score (NCS) of a paper is its number of citations
+#' divided by the mean citations of the papers of the same year in the corpus.
+#' `citation_normalised()` estimates the score of each paper, and the mean and
+#' total score of authors, sources or countries, as
+#' `bibliometrix::normalizeCitationScore()` with `impact.measure = "global"`.
 #'
-#' This is a normalisation WITHIN THE DATA. The reference set is the papers
-#' of the same year in the export at hand, not the papers of the same field,
-#' year and document type in a citation database: it is not the field
-#' normalised MNCS of Waltman et al. (2011) or of the CWTS Leiden Ranking,
-#' and the two must not be compared. The columns say so in their names
-#' (`ncs_within_data`, `mean_ncs_within_data`).
+#' The reference set is the corpus. The mean normalised citation score (MNCS) uses all papers of the same field and year in a citation
+#' database, and the two scores are not comparable.
 #'
-#' @details
-#' For a paper `i` of year `y`, `ncs_within_data = citations_i / m_y`, where
-#' `m_y` is the mean citations of the papers of year `y` in the data
-#' (Waltman et al., 2011, define the same ratio against a field). A value of
-#' 2 is twice the citations of an average paper of the same year in this
-#' data, and the mean ratio of every year with a cited paper is 1. The ratio
-#' of an author, source or country is the mean over its papers
-#' (`mean_ncs_within_data`); with few papers it says little, which is why
-#' `papers` stands beside it and `min_papers` is an argument. Impact also
-#' adds up: `total_ncs_within_data` is the sum of the ratios of an entry's
-#' papers, each paper counted for the credit the entry has in it
-#' (`counting`).
+#' @section Estimator:
+#' For paper \eqn{i} of year \eqn{y} with \eqn{c_i} citations,
+#' \deqn{\mathrm{NCS}_i = \frac{c_i}{\bar{c}_y},}{NCS_i = c_i / mean_y,}
+#' where \eqn{\bar{c}_y}{mean_y} is the mean citations of the papers of year \eqn{y}
+#' in the corpus. For the set \eqn{U} of papers of an author, source or country,
+#' \deqn{\mathrm{MNCS}_U = \frac{1}{|U|} \sum_{i \in U} \mathrm{NCS}_i, \qquad
+#' \mathrm{TNCS}_U = \sum_{i \in U} w_i\, \mathrm{NCS}_i,}{
+#' MNCS_U = mean of NCS_i over U, TNCS_U = sum of w_i NCS_i over U,}
+#' where \eqn{w_i} is the credit for paper \eqn{i} under `counting`. The mean is
+#' unaffected by `counting`.
 #'
-#' Read as bibliometrix reads: every row of
-#' `data` is a paper (repeated records are not merged), the citations are
-#' `TC` (or `cited_by_count`), and a year whose papers are all uncited has
-#' no ratio. Differences from bibliometrix, on purpose: papers without a
-#' year or without a citation count are left out, with a message
-#' (bibliometrix compares the papers without a year with each other); an
-#' author's papers are those that list the author's name exactly
-#' (bibliometrix finds them with `regexpr()`, so `LI J` also takes the
-#' papers of `LI JX`); a source is read as [keyword_descriptives()] reads it, commas
-#' deleted. A paper without an entry (no source, no country) is left out of
-#' the entries, with a message, and stays in the mean of its year
-#' (bibliometrix makes a group of the papers without a source). Countries
-#' are not in bibliometrix: a paper belongs to each country of `AU_CO` once.
+#' @section Interpretation:
+#' A score of 1 equals the mean of the year, and a score of 2 twice the mean. The
+#' mean score of the papers of each year is 1. Mean scores of few papers are
+#' imprecise; `papers` gives the number, and `min_papers` sets a minimum. The total
+#' increases with the number of papers. In an incomplete or recent year the mean
+#' is small, and few citations give a high score.
 #'
-#' Local citations (bibliometrix's `MNLCS`) are not computed here: give a
-#' column of local citations as `citations` to normalise those instead.
-#'
+#' @section Assumptions:
+#' * Each row of `data` is one paper; repeated records are not merged.
+#' * Papers without a year or a citation count are excluded. A year without cited
+#'   papers has no scores.
+#' * Authors, sources and countries are names as recorded. Authors are matched by
+#'   the complete name, whereas bibliometrix also matches longer names that contain the
+#'   name. Commas in the names of sources are ignored.
+#' * A paper counts once for each author and each country. Papers without an
+#'   author, source or country remain in the mean of their year.
 #' @inheritParams keyword_descriptives
-#' @param by What the ratios are given for: `"papers"` (default),
-#'   `"authors"`, `"sources"` or `"countries"`.
-#' @param n How many rows to return, in the order of `order_by` (for papers,
-#'   the highest ratio first): a whole number of 1 or more, or `Inf` or `"all"`
-#'   for every one. Default 20.
-#' @param min_papers The fewest papers an author, source or country is shown
-#'   with: one whole number, 1 or more. Default 1: all. Not used for
-#'   `"papers"`.
-#' @param counting For authors: the credit an author takes for a paper when
-#'   the citations are added up. `"flae_normalized"` (default): the
-#'   first-last-author-emphasis of Tscharntke et al. (2007), the first
-#'   author 1, the last author one half and each author between them `1/n`,
-#'   divided by their sum so that a paper is given away once (the division
-#'   is an adaptation, not the published scoring). `"full"`: the whole paper
-#'   to each author. `"fractional"`: `1/n` each. The others are those of
-#'   [author_positions()]: `"harmonic_parabolic"`, `"first"`, `"last"`,
-#'   `"harmonic"` and `"position_weighted"`. The means are not touched by
-#'   it. For sources and countries a paper is always counted whole, and any
-#'   other `counting` is refused.
-#' @param order_by `"total"` (default): the entries with the largest
-#'   `total_ncs_within_data` first; impact adds up, and a mean puts the
-#'   author of a few papers above the author of the same papers and many
-#'   more. `"mean"`: by `mean_ncs_within_data`, as bibliometrix orders. Ties
-#'   go to the entry with more papers, then by name.
-#' @param position_weights For `counting = "position_weighted"`, and needed
-#'   by it: weights of your own for the places on the byline, the first
-#'   author's first, such as `c(0.5, 0.3, 0.2)`. On each paper they are made
-#'   to add to 1; the last weight serves every later place. Default `NULL`.
-#' @param citations The column of citations to normalise. Default `"TC"`
-#'   (`cited_by_count` in a bibliography).
+#' @param by Unit of the scores: `"papers"` (default), `"authors"`, `"sources"` or
+#'   `"countries"`.
+#' @param n Number of rows returned, the highest scores first; a positive integer,
+#'   `Inf` or `"all"`. Default 20.
+#' @param min_papers Minimum number of papers of an author, source or country; a
+#'   positive integer. Default 1.
+#' @param counting Credit of an author for a paper with \eqn{m} authors:
+#'   * `"flae_normalized"` (default): first-last-author-emphasis, with 1 for the first author, 1/2 for the last and \eqn{1/m} for each
+#'     other author. The credits are divided by their sum, in contrast to the
+#'     published method;
+#'   * `"full"`: 1 for each author;
+#'   * `"fractional"`: \eqn{1/m} for each author;
+#'   * `"harmonic_parabolic"`, `"first"`, `"last"`, `"harmonic"`,
+#'     `"position_weighted"`: see [author_positions()].
 #'
-#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
-#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
-#' @return A `scientometrics_result`, each table read with [get_results()]:
+#'   Sources and countries are always counted in full.
+#' @param order_by Order of the authors, sources or countries: `"total"` (default),
+#'   by `total_ncs_within_data`, or `"mean"`, by `mean_ncs_within_data`, as in
+#'   bibliometrix. Ties are resolved by number of papers, then by name.
+#' @param position_weights Weights of the author positions for `counting =
+#'   "position_weighted"`, the first author first, such as `c(0.5, 0.3, 0.2)`. The
+#'   weights are rescaled to a sum of 1 on each paper, and the last weight applies
+#'   to all later positions. Default `NULL`.
+#' @param citations Column of citation counts. Default `"TC"`, which also finds the
+#'   column `cited_by_count`. A column of local citations gives local scores.
+#' @param column Column analysed in place of the column of authors, sources or
+#'   countries. Default `NULL`.
+#' @param sep Separator between the values of one cell. Default `";"`.
+#' @param span First and last year of the analysis, such as `c(2000, 2025)`, both
+#'   included; `NA` leaves an end open. Papers outside the span and papers without
+#'   a year are excluded before the analysis. Default `NULL`, all papers.
+#' @param drop Years excluded before the analysis, such as `2026` for an incomplete
+#'   year. Default `NULL`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
+#'   type of figure, such as `"bar"`.
 #'
-#'   * `get_results(x, "normalized_citations")` (the main table). For
-#'     `"papers"`, one row per paper with a year and citations, highest ratio
-#'     first: `paper` (`SR`), `year`, `citations`, `year_mean_citations` (the
-#'     mean of the papers of its year in the data) and `ncs_within_data`. For
-#'     the other fields, one row per entry: `name`, `papers`, `citations`
-#'     (their sum), `mean_citations`, `mean_ncs_within_data`, and the sums
-#'     that `counting` shares: `credit` (the papers, each for the part the
-#'     entry has in it), `credited_citations` and `total_ncs_within_data`.
-#'     With `counting = "full"` the credit is the papers and the credited
-#'     citations are the citations. For authors there are also
-#'     `first_author` and `last_author` (the papers the author is first on,
-#'     and last on among those with two authors or more), and the total
-#'     under the counting asked for beside the two every reader knows:
-#'     `ncs_<counting>`, `ncs_full` and `ncs_fractional`.
-#'   * `get_results(x, "years")`: one row per year, `year`, `papers` and
-#'     `mean_citations` (the reference of each paper of that year).
-#'   * For authors only, `get_results(x, "credit")` and
-#'     `get_results(x, "credited_citations")`: one row per author shown, in
-#'     the same order, with `name` and the papers or the citations of the
-#'     author under the counting asked for, `full` and `fractional`. No way of
-#'     sharing a paper is the right one, which is why they stand beside each
-#'     other.
+#' @return A `scientometrics_result` with two tables, or four for authors. `plot()`
+#'   draws the scores of the papers or the totals; with `order_by = "mean"`, the
+#'   means, with a dashed line at 1.
 #'
-#'   `plot(x)` draws the rows of the result: the totals, or with
-#'   `order_by = "mean"` the means against a dashed line at 1, the mean of
-#'   the year.
+#'   `get_results(x, "normalized_citations")`, for papers, one row per paper:
+#'   * `paper`, `year`, `citations`;
+#'   * `year_mean_citations`: mean citations of the papers of the same year;
+#'   * `ncs_within_data`: normalised citation score; `NA` in a year without cited
+#'     papers.
 #'
-#'   Raises `scientometrics_bad_input` for a bad `data`, `n`, `min_papers`,
-#'   `counting`, `position_weights`, `citations` or `sep`; when `SR`, the
-#'   year, the citations or the field's column is absent; when no paper has
-#'   both a year and citations; and when no entry has `min_papers` papers. A
-#'   `by` or `order_by` outside the choices is refused with
-#'   `scientometrics_bad_input`.
+#'   For authors, sources and countries, one row per name:
+#'   * `name`, `papers`, `citations`, `mean_citations`;
+#'   * `mean_ncs_within_data`: mean score;
+#'   * `credit`, `credited_citations`: sums of the credits, and of the citations
+#'     multiplied by the credits;
+#'   * `total_ncs_within_data`: total score;
+#'   * `first_author`, `last_author`, for authors: numbers of papers as first author,
+#'     and as last of two or more authors;
+#'   * `ncs_full`, `ncs_fractional` and the column of `counting`, such as
+#'     `ncs_flae_normalized`, for authors: total score under each method.
 #'
-#' @references
-#' Tscharntke, T., Hochberg, M. E., Rand, T. A., Resh, V. H., & Krauss, J.
-#' (2007). Author sequence and credit for contributions in multiauthored
-#' publications. *PLoS Biology*, 5(1), e18.
-#' \doi{10.1371/journal.pbio.0050018}
+#'   `get_results(x, "years")`, one row per year: `year`, `papers` and
+#'   `mean_citations`.
 #'
-#' Waltman, L., van Eck, N. J., van Leeuwen, T. N., Visser, M. S., & van
-#' Raan, A. F. J. (2011). Towards a new crown indicator: Some theoretical
-#' considerations. *Journal of Informetrics*, 5(1), 37-47.
-#' \doi{10.1016/j.joi.2010.08.001}
+#'   `get_results(x, "credit")` and `get_results(x, "credited_citations")`, for
+#'   authors, one row per author: `name`, and the papers or citations under
+#'   `counting`, `full` and `fractional`.
+#'
+#' @section Conditions:
+#' * Error `scientometrics_bad_input`: invalid argument; `counting` other than
+#'   `"full"`, or `position_weights`, for papers, sources or countries; no label
+#'   (`SR`, or `id` in a bibliography), year, citations or column of the field in
+#'   `data`; no paper with a year and citations; no name with `min_papers` papers.
+#' * Message: numbers of papers without a year, citations or a name; years without
+#'   cited papers; names excluded by `min_papers`.
 #'
 #' @examples
 #' # The papers of 2020 have 20 citations on average and those of 2021 have
@@ -597,148 +577,125 @@ citation_normalised <- function(data, by = c("papers", "authors", "sources", "co
        agreement = mean(agreement))
 }
 
-#' Measure a network, its nodes and its communities with igraph
+#' Measure the structure, centrality and communities of a network
 #'
 #' @description
-#' `network_measures()` builds a network of authors, keywords, countries,
-#' institutions, sources or references from the papers (or takes one given),
-#' and measures it. It gives the summary statistics of the whole network
-#' (size, density, transitivity, diameter, mean path length,
-#' centralisation), the centralities of each node (degree, closeness,
-#' betweenness, eigenvector, PageRank, hub, authority), its communities and
-#' its degree distribution. It is `bibliometrix::networkStat(stat = "all",
-#' type = "all")` on a network built by bibnets and computed with igraph.
+#' `network_measures()` estimates the structure of a bibliometric network, the
+#' centrality of the nodes, the communities and the degree distribution. The
+#' network is built from the papers with [network_of()] or given as `data`. The
+#' measures are those of `bibliometrix::networkStat()`, computed with igraph.
+#' [networks()] measures the networks of a corpus with cograph.
 #'
-#' @details
-#' The network is a `bibnets_network` given as `data`, or the one
-#' [network_of()] builds from the papers with the bibnets arguments given
-#' here (`counting`, `similarity`, `threshold`, `min_occur`, `n`, and
-#' further ones in `...`), under bibnets' names and meanings. It is turned
-#' into an undirected igraph graph by `bibnets::to_igraph()`; links of a node
-#' to itself are left out, with a message, and repeated links between the
-#' same two nodes are merged, their weights added, with a message.
+#' @section Measures:
+#' The network is undirected, with \eqn{n} nodes. Links of a node to itself are
+#' removed, and repeated links are merged, with the sum of their weights.
 #'
-#' `weighted = FALSE` (default) reads every link as one link whatever its
-#' weight, as `networkStat()` reads the adjacency matrix of
-#' `bibliometrix::biblioNetwork()`.
-#' `weighted = TRUE` uses the weights: degree becomes strength in
-#' `strength`, eigenvector, PageRank (Brin & Page, 1998), hub, authority
-#' (Kleinberg, 1999) and the communities use the weight as strength of the
-#' tie, and closeness, betweenness, the diameter and the path lengths use
-#' `1 / weight` as the length of a link, so a strong tie is a short one.
-#' bibliometrix, given an igraph graph with weights, uses them as lengths in
-#' closeness and betweenness (a strong tie is then a long one) and ignores
-#' them in the diameter and the hubs; that mix is not reproduced. The
-#' `strength` column always holds the sum of the weights.
+#' **Network**
+#' * Density: proportion of the possible links present.
+#' * Transitivity: proportion of connected triples of nodes that form a triangle.
+#' * Diameter and mean path length: longest and mean shortest path between
+#'   connected nodes.
+#' * Centralisation of degree, closeness, betweenness and
+#'   eigenvector centrality: from 0 (equal centrality) to 1 (maximum
+#'   concentration on one node). The links are unweighted. The maximum of the
+#'   degree centralisation is \eqn{(n - 1)(n - 2)}; bibliometrix uses
+#'   \eqn{n(n - 1)}, which gives smaller values by the factor \eqn{(n - 2)/n}.
 #'
-#' The centralisations are those of igraph's `centr_*()` functions, which
-#' read every link as one in both modes (Freeman, 1978). The degree
-#' centralisation is divided by Freeman's maximum for a network without
-#' links of a node to itself, `(n - 1)(n - 2)`; bibliometrix keeps igraph's
-#' default, which allows such links and divides by `n (n - 1)`, so its value
-#' is this one times `(n - 2) / n`. Degree centrality is the degree over
-#' `nodes - 1`; closeness and betweenness are normalised as igraph
-#' normalises them; eigenvector, hub and authority are scaled to a largest
-#' value of 1. In an undirected network the hub and authority scores are
-#' the same.
+#' **Nodes**
+#' * Degree centrality: degree divided by \eqn{n - 1}.
+#' * Closeness: inverse of the mean distance to the nodes that can be reached.
+#' * Betweenness: proportion of the shortest paths between other nodes that pass
+#'   through the node.
+#' * Eigenvector centrality, and hub and authority scores: scaled
+#'   to a maximum of 1. Hub and authority scores are equal in an undirected network.
+#' * PageRank: damping factor 0.85.
 #'
-#' In a network of several components, closeness is computed over the nodes
-#' each node can reach and the mean path length over the pairs that are
-#' connected (igraph's rules); the diameter is the longest of the shortest
-#' paths. `components` and `largest_component` say how far that matters.
-#' The closeness centralisation of a network of several components is `NA`,
-#' with a message: igraph computes it within the components and it then
-#' exceeds 1 (bibliometrix reports that value). The eigenvector, hub and
-#' authority scores of such a network are those of igraph over the whole
-#' graph: the nodes outside the leading component get scores of 0, or near
-#' 0 in floating point.
+#' **Communities** are estimated with the algorithm `communities`. Algorithms with
+#' a random component (`"louvain"`, `"leiden"`, `"infomap"`,
+#' `"label_propagation"`) are run `starts` times, and the partition with the
+#' highest modularity is retained. Agreement between the runs is the mean adjusted
+#' Rand index with the retained partition; 1 indicates
+#' identical partitions.
 #'
-#' The communities are found by `communities` (default `"walktrap"`, Pons &
-#' Latapy, 2006, the default of `bibliometrix::networkPlot()`); `"none"`
-#' finds none. `"louvain"`, `"leiden"` (here optimising modularity),
-#' `"infomap"` and `"label_propagation"` depend on a random start: they are
-#' run `starts` times from the seeds `seed`, `seed + 1`, ..., the partition
-#' with the highest modularity is kept, and the network table says how many
-#' distinct partitions the runs gave and how alike they are (mean adjusted
-#' Rand index with the one kept; Hubert & Arabie, 1985). The eigenvector,
-#' hub and authority scores also start from a random vector and run from
-#' `seed`. The random state of the session is restored afterwards.
+#' @section Weights:
+#' With `weighted = FALSE` all links are equal, as in
+#' `bibliometrix::networkStat()` for an adjacency matrix. With `weighted = TRUE`,
+#' eigenvector centrality, PageRank, hub and authority scores and communities use
+#' the weight as the strength of a link. Closeness, betweenness, diameter and path
+#' length use 1/weight as the length of a link, so that a strong link is a short
+#' distance. Degree, density and transitivity are unweighted in both cases, and
+#' `strength` is always the sum of the weights.
 #'
-#' [networks()] builds and measures the networks of the papers with
-#' cograph instead of igraph.
+#' @section Assumptions:
+#' * In a network of several components, closeness refers to the component of the
+#'   node, and the mean path length to connected pairs of nodes. The closeness
+#'   centralisation is `NA`.
+#' * Eigenvector, hub and authority scores are 0, or close to 0, outside the leading
+#'   component.
 #'
 #' @inheritParams network_of
-#' @param data Papers (a bibliography or a bibliometrix data frame), or a
-#'   `bibnets_network` edge list as [network_of()] or bibnets returns it
-#'   (`from`, `to`, `weight`, `count`).
-#' @param weighted Whether the weights of the links are used: `TRUE` or
-#'   `FALSE` (default). With `TRUE` every weight must be positive and
-#'   finite. See Details.
-#' @param communities The algorithm that finds the communities:
-#'   `"walktrap"` (default), `"louvain"`, `"leiden"`, `"fast_greedy"`,
-#'   `"infomap"`, `"label_propagation"`, `"leading_eigen"`,
-#'   `"edge_betweenness"` or `"none"`.
-#' @param starts How many random starts a stochastic algorithm is run from:
-#'   one finite whole number, 1 or more. Default 10. Not used by the other
-#'   algorithms, which run once.
-#' @param seed The first seed of those runs, and the seed of the eigenvector,
-#'   hub and authority scores: one whole number, 0 or more. Default 1.
-#' @param ... Further arguments of the bibnets function, as in
-#'   [network_of()]; not used when `data` is already a network.
+#' @param data A bibliography or a bibliometrix data frame, one row per paper; or a
+#'   network from [network_of()] or bibnets, with the columns `from`, `to` and
+#'   `weight`.
+#' @param weighted Whether the measures use the weights of the links: `TRUE`, for
+#'   positive and finite weights, or `FALSE` (default).
+#' @param communities Algorithm for the communities: `"walktrap"` (default), `"louvain"`, `"leiden"` (with modularity as the objective),
+#'   `"fast_greedy"`, `"infomap"`, `"label_propagation"`, `"leading_eigen"`,
+#'   `"edge_betweenness"`, or `"none"`.
+#' @param starts Number of runs of an algorithm with a random component; a positive
+#'   integer. Default 10.
+#' @param seed Seed of the first run and of the eigenvector, hub and authority
+#'   scores; a non-negative integer. Later runs use `seed + 1`, `seed + 2`, ...
+#'   Default 1. The random state of the session is unchanged.
+#' @param sep Separator between the values of one cell. Default `";"`.
+#' @param span First and last year of the analysis, such as `c(2000, 2025)`, both
+#'   included; `NA` leaves an end open. Papers outside the span and papers without
+#'   a year are excluded before the analysis. Default `NULL`, all papers.
+#' @param drop Years excluded before the analysis, such as `2026` for an incomplete
+#'   year. Default `NULL`.
+#' @param ... Further arguments of the bibnets function, as in [network_of()]; unused
+#'   when `data` is a network.
 #'
-#' @return A `scientometrics_result` with four tables, each read with
-#'   [get_results()]:
+#' @return A `scientometrics_result` with four tables. `plot()` draws the cumulative
+#'   degree distribution on logarithmic axes.
 #'
-#'   * `get_results(x, "network_measures")` (the main table): one row per
-#'     measure, `measure` and `value`. The measures: `nodes`, `links`,
-#'     `density`, `transitivity` (global), `diameter`, `mean_path_length`,
-#'     `components`, `largest_component` (its nodes),
-#'     `degree_centralization`, `closeness_centralization`,
-#'     `betweenness_centralization`, `eigenvector_centralization`,
-#'     `communities`, `modularity` and, for a stochastic algorithm,
-#'     `community_runs`, `community_partitions` (distinct partitions among
-#'     the runs) and `community_agreement`.
-#'   * `get_results(x, "nodes")`: one row per node, most links first, then
-#'     largest strength, then name. `node`, `community`, `degree`, `strength`
-#'     (sum of weights), `degree_centrality`, `closeness`, `betweenness`,
-#'     `eigenvector`, `pagerank`, `hub`, `authority`.
-#'   * `get_results(x, "communities")`: one row per community, largest first
-#'     (communities of one size in the algorithm's own order). `community`,
-#'     `nodes`, `links_within`, `links_out`, `top_nodes` (its first three
-#'     nodes in the order of the `nodes` table). Absent with
-#'     `communities = "none"`.
-#'   * `get_results(x, "degree_distribution")`: one row per degree. `degree`,
-#'     `nodes`, `proportion` and `cumulative` (the share of nodes with that
-#'     degree or more).
+#'   `get_results(x, "network_measures")`, one row per measure, with the columns
+#'   `measure` and `value`:
+#'   * `nodes`, `links`, `density`, `transitivity`, `diameter`, `mean_path_length`;
+#'   * `components`, `largest_component`: number of components, and number of nodes
+#'     in the largest;
+#'   * `degree_centralization`, `closeness_centralization`,
+#'     `betweenness_centralization`, `eigenvector_centralization`;
+#'   * `communities`, `modularity`: `NA` with `communities = "none"`;
+#'   * `community_runs`, `community_partitions`, `community_agreement`: number of
+#'     runs, number of distinct partitions and agreement, for algorithms with a
+#'     random component.
 #'
-#'   `plot(x)` draws the cumulative degree distribution on logarithmic axes.
+#'   `get_results(x, "nodes")`, one row per node, in decreasing order of degree, then
+#'   of strength:
+#'   * `node`, `community`;
+#'   * `degree`, `strength`: number of links, and sum of the weights;
+#'   * `degree_centrality`, `closeness`, `betweenness`, `eigenvector`, `pagerank`,
+#'     `hub`, `authority`.
 #'
-#'   Raises `scientometrics_bad_input` for a bad `data`, `weighted`,
-#'   `starts` or `seed`; when the papers lack the column of the field; when
-#'   the network has no link; and when `weighted = TRUE` meets a weight that
-#'   is not positive and finite. Raises `scientometrics_missing_package`
-#'   without igraph or bibnets. A `network` or `communities` outside the choices
-#'   is refused with `scientometrics_bad_input`.
+#'   `get_results(x, "communities")`, one row per community, largest first; absent
+#'   with `communities = "none"`:
+#'   * `community`, `nodes`;
+#'   * `links_within`, `links_out`: numbers of links within the community and to
+#'     other communities;
+#'   * `top_nodes`: first three nodes in the order of the table `nodes`.
 #'
-#' @references
-#' Brin, S., & Page, L. (1998). The anatomy of a large-scale hypertextual
-#' Web search engine. *Computer Networks and ISDN Systems*, 30(1-7),
-#' 107-117. \doi{10.1016/S0169-7552(98)00110-X}
+#'   `get_results(x, "degree_distribution")`, one row per degree:
+#'   * `degree`, `nodes`, `proportion`;
+#'   * `cumulative`: proportion of nodes with this degree or a higher degree.
 #'
-#' Freeman, L. C. (1978). Centrality in social networks: Conceptual
-#' clarification. *Social Networks*, 1(3), 215-239.
-#' \doi{10.1016/0378-8733(78)90021-7}
-#'
-#' Hubert, L., & Arabie, P. (1985). Comparing partitions. *Journal of
-#' Classification*, 2(1), 193-218. \doi{10.1007/BF01908075}
-#'
-#' Kleinberg, J. M. (1999). Authoritative sources in a hyperlinked
-#' environment. *Journal of the ACM*, 46(5), 604-632.
-#' \doi{10.1145/324133.324140}
-#'
-#' Pons, P., & Latapy, M. (2006). Computing communities in large networks
-#' using random walks. *Journal of Graph Algorithms and Applications*,
-#' 10(2), 191-218. \doi{10.7155/jgaa.00124}
+#' @section Conditions:
+#' * Error `scientometrics_bad_input`: invalid argument; no column of the field in
+#'   `data`; a network without links; `weighted = TRUE` with a weight that is not
+#'   positive and finite; `n`, `column`, `span` or `remove` with a network as `data`.
+#' * Error `scientometrics_missing_package`: igraph or bibnets not installed.
+#' * Message: links of a node to itself removed; repeated links merged; several
+#'   components.
 #'
 #' @examples
 #' papers <- data.frame(
@@ -947,100 +904,105 @@ network_measures <- function(data,
   saturation / (1 + exp(pmax(pmin(-(log(81) / duration) * (t - peak), 700), -700)))
 }
 
-#' Fit a logistic life cycle to the papers per year
+#' Fit a logistic life cycle to the annual number of papers
 #'
 #' @description
-#' `field_lifecycle()` fits the logistic "life cycle" of a field to its papers
-#' per year: growth that speeds up, peaks and slows to a saturation. It
-#' answers how many papers the field will reach in all, in which year its
-#' production peaks, and how long its growth takes. The parameters come with
-#' confidence intervals, and whether the fit converged is part of the
-#' result. The model is that of `bibliometrix::lifeCycle()`.
+#' The life cycle of a research field is a logistic curve of cumulative output,
+#' with accelerating growth, a peak of annual output and saturation. `field_lifecycle()` estimates the total number of papers at
+#' saturation, the year of peak output and the duration of growth, with confidence
+#' intervals. The model is that of `bibliometrix::lifeCycle()`.
 #'
-#' @details
-#' The papers of year `t` are the yearly increase of a cumulative logistic
-#' curve (Meyer, Yung & Ausubel, 1999)
-#' \deqn{N(t) = \frac{K}{1 + \exp(-(\ln 81 / \Delta t)(t - t_m))},}{N(t) =
-#' K / (1 + exp(-(log(81) / delta_t) (t - peak_year))),}
-#' where \eqn{t_m} is `peak_year` and \eqn{\Delta t} is `delta_t`,
-#' fitted by least squares to the papers of each year. `K` is the total
-#' number of papers the field reaches; `peak_year` the year of most papers,
-#' where half of `K` is reached; `delta_t` the years from 10% to 90% of
-#' `K`. From them: `peak_papers`, the papers in the peak year,
-#' `K log(81) / (4 delta_t)`; `year_10_percent` and `year_90_percent`,
-#' `peak_year - delta_t / 2` and `peak_year + delta_t / 2`; and
-#' `year_99_percent`, `peak_year + delta_t log(99) / log(81)`.
+#' @section Estimator:
+#' The cumulative number of papers in year \eqn{t} is
+#' \deqn{N(t) = \frac{K}{1 + \exp(-(\ln 81 / \Delta t)(t - t_m))},}{N(t) = K / (1 +
+#' exp(-(log(81) / delta_t) (t - t_m))),}
+#' where \eqn{K} is the number of papers at saturation, \eqn{t_m} the year of peak
+#' output, in which half of \eqn{K} is reached, and \eqn{\Delta t}{delta_t} the
+#' number of years between 10% and 90% of \eqn{K}. The derivative \eqn{N'(t)} is
+#' fitted to the annual number of papers by least squares, with 0 for years without
+#' papers. The following quantities are derived:
+#' * peak annual output, \eqn{K \ln 81 / (4 \Delta t)}{K log(81) / (4 delta_t)};
+#' * years of 10% and 90% of \eqn{K}, \eqn{t_m \mp \Delta t / 2}{t_m - delta_t / 2
+#'   and t_m + delta_t / 2};
+#' * year of 99% of \eqn{K}, \eqn{t_m + \Delta t \ln 99 / \ln 81}{t_m + delta_t
+#'   log(99) / log(81)}.
 #'
-#' The fit assumes that the field follows one logistic cycle, that every
-#' year's count scatters about the curve with the same variance (least
-#' squares), and that the years are independent. A field still growing fast
-#' has no peak in the data, and its `K` and `peak_year` are then
-#' extrapolations: wide intervals, `peak_in_data = 0` with a message, or a
-#' fit that does not converge say so. The last year of an export is often
-#' incomplete (`drop_last`).
+#' The model is fitted with [stats::nls()], from starting values refined with
+#' [stats::optim()]. The parameters are unbounded, whereas bibliometrix restricts
+#' \eqn{K} to between 1.01 and 10 times the number of papers observed.
 #'
-#' The fit: `stats::optim()` (Nelder-Mead, on the logarithms of `K` and
-#' `delta_t`) from bibliometrix's starting values, then `stats::nls()` from
-#' its result, whose convergence is reported (`converged`) and whose
-#' standard errors give Wald intervals with the t distribution on
-#' `years - 3` degrees of freedom (for `K` and `delta_t` on the log scale,
-#' so that they stay positive). A fit that does not converge warns with
-#' class `scientometrics_no_converge`, its estimates are those of `optim()`,
-#' and its intervals are `NA`.
+#' @section Inference:
+#' Confidence intervals are Wald intervals, with the t distribution on the number of
+#' years minus 3 degrees of freedom. The intervals of \eqn{K} and \eqn{\Delta
+#' t}{delta_t} are computed on the log scale and are positive. The derived
+#' quantities have no interval.
 #'
-#' Differences from bibliometrix, on purpose: every year from the first to
-#' the last is fitted, a year without papers as 0 (bibliometrix fits only
-#' the years given to it); the parameters are not bounded (bibliometrix
-#' keeps `K` between 1.01 and 10 times the papers so far, and returns a
-#' bound without a word when the fit runs into it); no forecast is made
-#' unless `forecast` asks.
+#' @section Interpretation:
+#' With a peak outside the observed years (`peak_in_data = 0`), \eqn{K} and
+#' \eqn{t_m} are extrapolations. A wide interval or a fit without convergence
+#' indicates that the data do not determine the parameters. A forecast has at least
+#' the uncertainty of \eqn{K}.
 #'
-#' @inheritParams keyword_descriptives
-#' @param year The publication-year column. Default `"PY"` (`year` in a
-#'   bibliography). Papers without a year are left out, with a message.
-#' @param drop_last Whether the last year is left out of the fit, as an
-#'   incomplete year: `TRUE` or `FALSE` (default).
-#' @param forecast How many years after the last the fitted curve is
-#'   extended to: one finite whole number, 0 or more. Default 0: none. A
-#'   forecast from a logistic fit is as uncertain as `K`.
-#' @param conf_level Level of the intervals: one number between 0 and 1.
-#'   Default 0.95.
+#' @section Assumptions:
+#' * The field follows a single logistic cycle.
+#' * The annual numbers are independent and have equal variance around the curve.
+#' * All years are complete. An incomplete last year affects the estimates, mainly
+#'   \eqn{K}; `drop_last`, `span` and `drop` exclude such years.
+#' * At least four years are required, from the first to the last.
 #'
-#' @param plot Whether to draw the result as well: `FALSE` (the default), `TRUE` for its default
-#'   figure, or the kind of a figure, such as `"bar"`. The result is returned either way.
-#' @return A `scientometrics_result` with three tables, each read with
-#'   [get_results()]:
+#' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix data
+#'   frame, one row per paper, with a year.
+#' @param year Column of publication years. Default `"PY"`, which also finds the
+#'   column `year`. Papers without a year are excluded, with a message.
+#' @param drop_last Whether to exclude the last year from the fit: `TRUE` or `FALSE`
+#'   (default).
+#' @param forecast Number of years after the last year for which the fitted curve is
+#'   computed; a non-negative integer. Default 0.
+#' @param conf_level Confidence level of the intervals, between 0 and 1. Default
+#'   0.95.
+#' @param span First and last year of the analysis, such as `c(2000, 2025)`, both
+#'   included; `NA` leaves an end open. Papers outside the span and papers without
+#'   a year are excluded before the analysis. Default `NULL`, all papers.
+#' @param drop Years excluded before the analysis, such as `2026` for an incomplete
+#'   year. Default `NULL`. An excluded year is absent from the fit; a year without
+#'   papers enters with 0.
+#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
+#'   type of figure, such as `"bar"`.
 #'
-#'   * `get_results(x, "life_cycle")` (the main table): one row per
-#'     parameter, `parameter`, `estimate`, `std_error`, `conf_low`,
-#'     `conf_high`. The parameters: `K`, `peak_year`, `delta_t`, and, derived
-#'     from them without an interval, `peak_papers`, `year_10_percent`,
-#'     `year_90_percent` and `year_99_percent`.
-#'   * `get_results(x, "fit")`: one row per measure, `measure` and `value`.
-#'     `converged` (1 or 0), `iterations` (of `nls()`), `years`,
-#'     `peak_in_data` (1 when the fitted peak is within the years of the
-#'     data, 0 when it is an extrapolation), `r_squared` (`NA` when every
-#'     year has the same papers), `rmse`, `aic`, `bic` (as bibliometrix
-#'     computes them, with three parameters).
-#'   * `get_results(x, "fitted")`: one row per year, forecast years last.
-#'     `year`, `papers` and `cumulative` (`NA` for a forecast year),
-#'     `fitted` (papers of the year on the curve) and `fitted_cumulative`
-#'     (the cumulative curve).
+#' @return A `scientometrics_result` with three tables. `plot()` draws the annual
+#'   number of papers as points and the fitted curve as a line, dashed for a
+#'   forecast.
 #'
-#'   `plot(x)` draws the papers per year as points and the fitted curve as a
-#'   line (a forecast dashed).
+#'   `get_results(x, "life_cycle")`, one row per parameter:
+#'   * `parameter`: `K`, `peak_year` (\eqn{t_m}), `delta_t`, `peak_papers`,
+#'     `year_10_percent`, `year_90_percent` and `year_99_percent`;
+#'   * `estimate`, `std_error`, `conf_low`, `conf_high`: estimate, standard error and
+#'     confidence interval. The last three are `NA` for the derived quantities, and
+#'     for all parameters without convergence.
 #'
-#'   Raises `scientometrics_bad_input` for a bad `data`, `year`,
-#'   `drop_last`, `forecast` or `conf_level`; a missing year column, or one
-#'   that holds no year; or fewer than four years (from the first to the
-#'   last, after `drop_last`). Warns with `scientometrics_no_converge` when
-#'   the fit does not converge.
+#'   `get_results(x, "fit")`, one row per measure, with the columns `measure` and
+#'   `value`:
+#'   * `converged`: 1 or 0; `iterations`: number of iterations of `nls()`;
+#'   * `years`: number of years fitted;
+#'   * `peak_in_data`: 1 with the peak within the observed years, otherwise 0;
+#'   * `r_squared`: proportion of the variance explained; `NA` when all years have the
+#'     same number of papers;
+#'   * `rmse`, `aic`, `bic`: root mean squared error and information criteria, with
+#'     three parameters, as in bibliometrix.
 #'
-#' @references
-#' Meyer, P. S., Yung, J. W., & Ausubel, J. H. (1999). A primer on logistic
-#' growth and substitution: The mathematics of the Loglet Lab software.
-#' *Technological Forecasting and Social Change*, 61(3), 247-271.
-#' \doi{10.1016/S0040-1625(99)00021-9}
+#'   `get_results(x, "fitted")`, one row per year:
+#'   * `year`;
+#'   * `papers`, `cumulative`: observed annual and cumulative number of papers; `NA`
+#'     for forecast years;
+#'   * `fitted`, `fitted_cumulative`: values of the curves \eqn{N'(t)} and
+#'     \eqn{N(t)}.
+#'
+#' @section Conditions:
+#' * Error `scientometrics_bad_input`: invalid argument; `data` without rows or
+#'   without a year; fewer than four years.
+#' * Warning `scientometrics_no_converge`: no convergence of `nls()`; the estimates
+#'   are those of `optim()`, without intervals.
+#' * Message: papers without a year; a fitted peak outside the observed years.
 #'
 #' @examples
 #' # A field that grows, peaks in 2013 and declines: 277 papers in 16 years.

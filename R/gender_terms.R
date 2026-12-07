@@ -106,10 +106,8 @@
 #' @details
 #' The list is compiled from published search queries and filters: the
 #' query of Elsevier's 2023 mapping of research to the Sustainable
-#' Development Goals for goal 5 (James, 2023), the query of the Aurora Universities
-#' Network for the same goal (Vanderfeesten et al., 2020), and the filters
-#' for sex-specific evidence of Montgomery and Sherif (2000), Moerman et al.
-#' (2009) and Stewart et al. (2014). The terms of those queries about
+#' Development Goals for goal 5, the query of the Aurora Universities
+#' Network for the same goal, and three published filters for sex-specific evidence. The terms of those queries about
 #' reproductive health, violence and land rights are left out: they mark a
 #' development target, not gender in research. `leaky pipeline`,
 #' `stereotype threat`, the terms of gender identity and sexuality and
@@ -118,7 +116,7 @@
 #' describes a sample.
 #'
 #' No filter keeps its published sensitivity and precision on another
-#' topic (Lorenzetti & Lin, 2017, found 14% to 93% and 18% to 51%), and
+#' topic, and
 #' this list has not been measured on a labelled sample. Read the papers
 #' found, and check the list on the corpus it is used on.
 #'
@@ -149,33 +147,6 @@
 #'   Raises `scientometrics_bad_input` when `group`, `include` or `remove` is
 #'   not as described, when `include` names a term the list has, and when
 #'   `remove` names one it does not have.
-#'
-#' @references
-#' James, C. (2023). *Elsevier 2023 Sustainable Development Goals (SDGs)
-#' mapping* \[Data set\]. Elsevier. \doi{10.17632/y2zyy9vwzy}
-#'
-#' Lorenzetti, D. L., & Lin, Y. (2017). Locating sex- and gender-specific
-#' data in health promotion research: Evaluating the sensitivity and
-#' precision of published filters. *Journal of the Medical Library
-#' Association, 105*(3), 216-225. \doi{10.5195/jmla.2017.236}
-#'
-#' Montgomery, C. H., & Sherif, K. (2000). The information problem in
-#' women's health: A piece of the solution. *Journal of Women's Health &
-#' Gender-Based Medicine, 9*(5), 529-536. \doi{10.1089/15246090050073611}
-#'
-#' Moerman, C. J., Deurenberg, R., & Haafkens, J. A. (2009). Locating
-#' sex-specific evidence on clinical questions in MEDLINE: A search filter
-#' for use on OvidSP. *BMC Medical Research Methodology, 9*, 25.
-#' \doi{10.1186/1471-2288-9-25}
-#'
-#' Stewart, F., Fraser, C., Robertson, C., Avenell, A., Archibald, D.,
-#' Douglas, F., Hoddinott, P., van Teijlingen, E., & Boyers, D. (2014). Are
-#' men difficult to find? Identifying male-specific studies in MEDLINE and
-#' Embase. *Systematic Reviews, 3*, 78. \doi{10.1186/2046-4053-3-78}
-#'
-#' Vanderfeesten, M., Otten, R., & Spielberg, E. (2020). *Search queries
-#' for "Mapping research output to the Sustainable Development Goals
-#' (SDGs)"* (Version 5.0). Zenodo. \doi{10.5281/zenodo.3817445}
 #'
 #' @seealso [data_subset()] to find the papers; [data_subset()] for the
 #'   way a term is read.

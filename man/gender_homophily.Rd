@@ -2,7 +2,7 @@
 % Please edit documentation in R/homophily.R, R/zzz_convention.R
 \name{gender_homophily}
 \alias{gender_homophily}
-\title{Test whether men and women co-author with their own gender more than chance}
+\title{Test gender homophily in co-authorship}
 \usage{
 gender_homophily(
   data,
@@ -28,241 +28,185 @@ data frame, one row per paper, with authors (\code{AU}) and the \code{gender}
 column that \code{\link[=gender_infer]{gender_infer()}} adds; a journal (\code{SO}) and a year (\code{PY})
 for the strata.}
 
-\item{within}{The columns within which the genders are shuffled:
-\code{c("journal", "year")} (default), either one, or \code{NULL} for the whole
-corpus. A column the data does not have is left out, and a message says
-so.}
+\item{within}{Strata of the permutation: \code{c("journal", "year")} (default),
+one of the two, or \code{NULL} for the whole corpus. A column absent from the
+data is omitted with a message.}
 
-\item{permutations}{How many shuffles, a whole number from 1 to
-\code{.Machine$integer.max}. Default 1000.}
+\item{permutations}{Number of permutations \eqn{B}; a positive integer.
+Default 1000.}
 
-\item{bootstrap}{How many resamples of the papers, a whole number from 1
-to \code{.Machine$integer.max}. Default 1000.}
+\item{bootstrap}{Number of bootstrap samples of papers; a positive integer.
+Default 1000.}
 
-\item{seed}{The seed of the shuffles and resamples, a number within R's
-integer range, or \code{NULL} to use the caller's random state. Default 1.}
+\item{seed}{Seed of the permutations and bootstrap samples; an integer, or
+\code{NULL} for the random state of the session. Default 1. With a seed, the
+random state of the session is unchanged.}
 
-\item{sep}{The separator between the values of one cell. Default \code{";"}.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)},
+both included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers.}
 
-\item{interval_shuffles}{How many of the shuffles (the bank) are
-resampled with the papers to give each resample its null median, for
-the interval of \code{alpha_prime}. A whole number from 0 to
-\code{.Machine$integer.max}. Default 50 (at most \code{permutations} are used); 0
-skips that interval.}
+\item{interval_shuffles}{Number of permutations \eqn{K} for the confidence
+interval of \code{alpha_prime}; a non-negative integer, at most \code{permutations}
+are used. Default 50; 0 omits the interval.}
 
-\item{min_stratum}{The fewest papers a stratum must hold for its papers to
-be measured, a finite whole number. Default 1: every paper.}
+\item{min_stratum}{Minimum number of papers per stratum. Default 1.}
 
-\item{adjust}{An adjustment of the p-values for the rows, if
-wanted: a method of \code{\link[stats:p.adjust]{stats::p.adjust()}} such as \code{"BH"}. Default
-\code{"none"}: no adjustment is made and the result has no \code{p_adjusted}.}
+\item{adjust}{Adjustment of the p-values for the number of tests; a method
+of \code{\link[stats:p.adjust]{stats::p.adjust()}} such as \code{"BH"}. Default \code{"none"}.}
 
-\item{shuffle}{What the genders are shuffled among. \code{"places"}
-(default, as Holman and Morandin): the author places of a stratum, so
-one author on several papers can get different genders in a shuffle.
-\code{"authors"}: the authors, each keeping one gender on all their papers;
-an author belongs to the stratum that holds most of their papers (among
-equals, that of the earliest year, then the first journal in
-alphabetical order; the order of the papers does not matter). Use it when authors recur: place by place, the
-papers of one team count as independent and the p-value can be far too
-small. A classed message (\code{scientometrics_recurring_authors}) counts
-the places of authors seen before.}
+\item{shuffle}{Unit of the permutation:
+\itemize{
+\item \code{"places"} (default): authorships;
+\item \code{"authors"}: authors, each with one gender on all papers. An author
+belongs to the stratum with most papers of that author; ties are
+resolved by the earliest year, then by journal in alphabetical order.
+}}
 
-\item{authors}{The rows of the result: \code{"all"}, two people work together
-when they are on the same paper, whatever their places; \code{"first"} and
-\code{"last"}, the first or the last author and the others. Default: the three.}
+\item{authors}{Sets of authors tested: \code{"all"}, all pairs of authors on a
+paper; \code{"first"} and \code{"last"}, the first or last author and the
+co-authors. Default: all three.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 
-\item{n}{How many rows of each table are shown when the result is printed or
-shown in a document: a whole number of 1 or more, or \code{Inf} or \code{"all"} for
-every row. Default 20. The analysis returns no ranking of entries, so \code{n}
-changes nothing in what is computed or returned: a table of at most 50 rows
-(or \code{n}, when that is more) is shown whole, a longer one to its first 20
-rows (or \code{n}).}
+\item{n}{Number of rows printed of each table; a positive integer, \code{Inf} or
+\code{"all"}. Default 20; tables of up to 50 rows are printed in full. The
+estimates and the returned tables do not depend on \code{n}.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE},
+or the type of figure, such as \code{"bar"}.}
 }
 \value{
-A \code{scientometrics_result} of kind \code{"gender_homophily"}, a list of
-two data frames.
+A \code{scientometrics_result} with two tables. \code{plot()} draws
+\eqn{\alpha} with its confidence interval and the null median.
 
 \code{get_results(x, "homophily")}, one row per set of authors:
 \itemize{
-\item \code{authors}: \code{"all"}, \code{"first"} or \code{"last"}.
-\item \code{papers}: papers measured (two authors or more, each with a gender),
-the same on the three rows.
-\item \code{p}, \code{q}: the mean share of men among the co-authors of a man (of a
-man first or last author), and of a woman; 0 to 1.
-\item \code{alpha}: \code{p - q}, -1 to 1; \code{conf_low}, \code{conf_high}: its 95\% bootstrap
-percentile interval.
-\item \code{null_median}: the median \code{alpha} of the shuffles with a value.
-\item \code{alpha_prime}: \code{alpha - null_median}; 0 is no homophily, above 0
-homophily.
-\item \code{p_value}: the two-sided permutation p-value; \code{p_adjusted}, only
-with \code{adjust}.
-\item \code{alpha_prime_low}, \code{alpha_prime_high}: the 95\% bootstrap percentile
-interval of \code{alpha_prime}, each resample with its own null from the
-bank.
-\item \code{shuffles}: the shuffles with a value, on which \code{null_median} and
-\code{p_value} rest; \code{resamples} and \code{alpha_prime_resamples}: the
-resamples with a value, on which each interval rests (\code{NA} when the
-estimate is \code{NA} or the interval is skipped).
+\item \code{authors}: \code{"all"}, \code{"first"} or \code{"last"};
+\item \code{papers}: number of papers included;
+\item \code{p}, \code{q}: proportions of men among the co-authors of men and of women;
+\item \code{alpha}, \code{conf_low}, \code{conf_high}: coefficient and 95\% confidence
+interval;
+\item \code{null_median}: median of the permutations;
+\item \code{alpha_prime}, \code{alpha_prime_low}, \code{alpha_prime_high}: corrected
+coefficient and 95\% confidence interval;
+\item \code{p_value}: two-sided permutation p-value; \code{p_adjusted}, with \code{adjust};
+\item \code{shuffles}, \code{resamples}, \code{alpha_prime_resamples}: numbers of
+permutations and bootstrap samples with a defined value.
 }
 
-A set without a paper of one sex (no woman first author, say) has \code{NA}
-in \code{p} or \code{q} and in \code{alpha}, \code{alpha_prime}, \code{p_value}, \code{p_adjusted}
-and the intervals; its \code{null_median} can still have a value, since the
-shuffles can put a woman first.
+The estimates are \code{NA} for a set without men or without women.
 
-\code{get_results(x, "strata")}, one row per stratum of the shuffle: the
-columns of \code{within} the data has (\code{journal}, \code{year}), \code{papers} (with
-two authors or more, each with a gender, counted before \code{min_stratum}),
-\code{authorships}, \code{women} (their share of the authorships, not of distinct
-people) and \code{kept} (\code{papers} at least \code{min_stratum}), largest first.
-\code{plot(x)} draws \code{alpha} with its interval beside the null median.
-
-Raises \code{scientometrics_bad_input} for an argument not as described,
-when the data has no \code{gender}, when no paper has two authors with a
-gender each, when no stratum holds \code{min_stratum} papers, and when the
-papers kept have no man or no woman. Messages count the papers left
-out; the message of class \code{scientometrics_small_strata} counts the
-papers alone in their stratum. Warns with
-\code{scientometrics_boot_undefined} when some resamples have no value for
-a row that has one (counted apart for \code{alpha} and \code{alpha_prime}), and
-with \code{scientometrics_bank_undefined} when the bank has no value for a
-row with an estimate.
+\code{get_results(x, "strata")}, one row per stratum, largest first:
+\itemize{
+\item \code{journal}, \code{year}: the stratum, for the columns in \code{within};
+\item \code{papers}, \code{authorships}: numbers of papers and authorships;
+\item \code{women}: proportion of women among the authorships;
+\item \code{kept}: whether the stratum has at least \code{min_stratum} papers.
+}
 }
 \description{
-\strong{Experimental.} Under review: its arguments, columns and results may
-change without notice. Do not rely on it in published work yet.
-
-\code{gender_homophily()} asks whether men co-author with men, and women with
-women, more often than chance would have them. It gives the homophily
-coefficient of Holman and Morandin (2019) for all authors, for the first
-authors and for the last authors: \code{alpha} is how much more often a
-co-author of a man is a man than a co-author of a woman is, and
-\code{alpha_prime} is \code{alpha} less its value when the genders are shuffled
-among the authors. \code{alpha_prime} above 0 is homophily.
+Gender homophily is the tendency of researchers to co-author with
+researchers of the same gender. \code{gender_homophily()} estimates the homophily
+coefficient \eqn{\alpha} and tests it against
+a permutation null model, for all authors, first authors and last authors.
 }
-\details{
-The genders are read from the \code{gender} column \code{\link[=gender_infer]{gender_infer()}} adds. As
-in Holman and Morandin, a paper counts only when it has two authors or
-more and every author has a gender (\code{"female"} or \code{"male"}); a message
-counts the papers left out.
+\section{Estimator}{
 
-\strong{The coefficient.} For all authors, \code{p} is the share of men among the
-co-authors of a man, averaged over the papers with a man, and \code{q} the
-share of men among the co-authors of a woman, averaged over the papers
-with a woman. On a paper of \code{n} authors, \code{m} of them men:
+For all authors, on a paper with \eqn{n} authors, of whom \eqn{m} are men,
 \deqn{p = \mathrm{mean}_{m \ge 1} \frac{m - 1}{n - 1}, \qquad
-q = \mathrm{mean}_{m < n} \frac{m}{n - 1}, \qquad \alpha = p - q.}{p =
-mean over the papers with a man of (m - 1) / (n - 1), q = mean over the
-papers with a woman of m / (n - 1), alpha = p - q.}
-For the first (last) authors, \code{p} is the share of men among the
-co-authors of the first (last) author, averaged over the papers whose
-first (last) author is a man, and \code{q} the same over those whose first
-(last) author is a woman. For all authors \code{alpha} is not 0 by chance
-when papers are small, because nobody is their own co-author: on
-three-author papers whose authors are men or women independently with
-probability 1/2, \code{p = 2.5/7} and \code{q = 4.5/7}, so \code{alpha = -2/7}. The
-measure is therefore \code{alpha_prime}, the distance from the shuffles.
-
-\strong{The null.} The genders are shuffled among the author places of each
-stratum (\code{within}; see \code{shuffle} for the shuffle among authors), every paper keeping its number of authors,
-\code{permutations} times, and \code{alpha} is computed on each shuffle. The
-shuffle fixes the number of men in each stratum, so the number on a paper
-is hypergeometric rather than binomial. It treats author places as
-exchangeable: one author on several papers can get different genders in
-a shuffle. \code{null_median} is the median of the shuffles with a value, and
-\code{alpha_prime = alpha - null_median} is the effect.
-
-\strong{The p-value} is two-sided, on the distance of \code{alpha} from a centre:
-the median of all the values, the observed \code{alpha} and the shuffled ones
-together. With \code{B} shuffles, \code{b} of them at least as far from the centre
-as the data,
-\deqn{p = \frac{1 + b}{1 + B}}{p = (1 + b) / (1 + B)}
-(Phipson & Smyth, 2010), never 0. Under the null the observed and the
-shuffled values are exchangeable, and a centre that treats them all alike
-keeps their distances exchangeable, so the p-value is valid (\code{P(p <= a) <= a} for \code{a} a multiple of \code{1 / (1 + shuffles)}). The distance is from
-the typical value under the null, not from 0. Holman and Morandin publish
-a different rule: the share of shuffles whose \verb{|alpha|} is strictly above
-the observed \verb{|alpha|}, which can be 0, and which for all authors, whose
-null is far from 0, tests a question that is not homophily and can give a
-p-value near 1 for a clear homophily. Shuffles without a value (no woman
-first author in the shuffle, say) are left out: \code{shuffles} counts those
-used. A tie with the data, to rounding, counts as at least as far.
-
-The p-values are not adjusted for the three rows. With \code{adjust},
-\code{p_adjusted} applies that method of \code{\link[stats:p.adjust]{stats::p.adjust()}} to the rows that
-have a p-value. The three rows rest on the same papers and the same
-shuffles, so they are dependent, and the false discovery rate control of
-a method proved for independent tests (Benjamini & Hochberg, 1995) is not
-guaranteed here: read \code{p_adjusted} as a guide.
-
-\strong{The intervals.} \code{conf_low} and \code{conf_high} are the 2.5th and 97.5th
-percentiles of \code{alpha} over \code{bootstrap} resamples of the papers, as in
-Holman and Morandin; resamples without a value for a row are left out,
-and a warning says how many. Papers are resampled as independent units,
-although an author on several papers ties them together.
-
-\code{alpha_prime_low} and \code{alpha_prime_high} are the same percentiles of
-\code{alpha_prime} over the same resamples, each resample carrying its own
-null, read from a fixed bank: the first
-\code{K = min(interval_shuffles, permutations)} shuffled corpora. With
-\verb{m_K(x*)} the median \code{alpha} of the bank on the papers of resample \verb{x*},
-\code{m_K(x)} that median on all the papers and \code{m_B(x)} the \code{null_median}, a
-resample's \code{alpha_prime} is \verb{alpha(x*) - m_K(x*) + (m_K(x) - m_B(x))}, so
-the resample that draws every paper once gives the point estimate. The
-interval carries how the null moves with the papers drawn (their sizes
-and strata), as measured on the bank. It is a nominal 95\% interval
-conditional on that bank: its ends can change with \code{K} and the seed,
-materially when \code{K} is small, and its coverage is not established when
-authors recur across papers. Shuffling each resample afresh is not used
-because it changes the null: a paper drawn twice into a small stratum
-becomes two papers whose genders a new shuffle can mix, which the data
-never could. When the bank has no value on the whole data for a row,
-that row has no interval of \code{alpha_prime}, and a warning says so.
-\code{interval_shuffles = 0} skips this interval.
-
-\strong{The strata.} Shuffling within each journal and year keeps a journal or
-a year with more women from posing as homophily (a Wahlund effect, which
-Holman and Morandin avoided by computing \code{alpha} journal by journal and
-period by period). The price: with \code{shuffle = "places"} a paper alone in
-its stratum keeps its mix of men and women in every shuffle, so its share
-of \code{alpha} for all authors is the same in the data and in the null (only
-the order of its byline can change, so for first and last authors it can
-still move), and strata of two or three papers can exchange little. With
-\code{shuffle = "authors"} the mix of such a paper changes only through an
-author who belongs to another stratum. A corpus of many
-venues with a few papers each (conference series, a topic search) has
-many such papers, whose part of \code{alpha} is the same, or nearly, in the
-data and in the null, which dilutes the difference; a classed message counts them.
-\code{within = "year"} keeps them in play at the risk of
-the journal effect; \code{min_stratum} leaves out the papers of the smaller
-strata, which changes the papers measured. A paper without a journal or
-year shares the stratum of the others without one, which is never merged
-with a written value (a journal named \code{"NA"} is a journal). Journals whose
-names differ only by capitals are one journal, shown in their most used
-spelling, and an empty name is no name. A year must be a whole number.
-
-\strong{Sampler and seed.} Each shuffle orders the places of a stratum by a
-permutation from \code{\link[=sample.int]{sample.int()}}, so it is exactly uniform under R's
-default sampler (\code{RNGkind(sample.kind = "Rejection")}), and slightly
-non-uniform under the legacy \code{"Rounding"}. With a number for \code{seed}, the
-shuffles and resamples run from that seed and the caller's random state
-is put back afterwards. With \code{NULL}, they draw from the caller's random
-state, which moves on.
+q = \mathrm{mean}_{m < n} \frac{m}{n - 1}, \qquad \alpha = p - q,}{p =
+mean of (m - 1) / (n - 1) over papers with a man, q = mean of m / (n - 1)
+over papers with a woman, alpha = p - q,}
+where \eqn{p} is the proportion of men among the co-authors of men and
+\eqn{q} the proportion of men among the co-authors of women. For first
+(last) authors, \eqn{p} is the mean proportion of men among the co-authors
+over papers with a man as first (last) author, and \eqn{q} the same over
+papers with a woman in that position.
 }
+
+\section{Null model}{
+
+The expected value of \eqn{\alpha} under random mixing is negative for small
+teams, because authors are excluded from their own set of co-authors. For
+teams of three with gender assigned independently with probability 1/2, the
+expected value is -2/7. Genders are therefore permuted among the authorships
+of each stratum (journal and year by default), with team sizes fixed. The
+corrected coefficient \eqn{\alpha'} (\code{alpha_prime}) is the difference
+between \eqn{\alpha} and the median of the permutations (\code{null_median}).
+}
+
+\section{Inference}{
+
+The p-value is two-sided,
+\deqn{P = \frac{1 + b}{1 + B},}{P = (1 + b) / (1 + B),}
+where \eqn{b} of \eqn{B} permutations are at least as far as the observed
+\eqn{\alpha} from the median of the observed and permuted values together. The common centre preserves exchangeability under
+the null hypothesis. A comparison of absolute values of
+\eqn{\alpha} with zero is uninformative for all authors, because the null
+distribution is centred below zero.
+
+Confidence intervals are 95\% percentile bootstrap intervals over papers. For
+\eqn{\alpha'}, each bootstrap sample \eqn{x^*}{x*} is corrected with its own
+null median, computed from the first \eqn{K} permutations
+(\code{interval_shuffles}):
+\deqn{\alpha'(x^*) = \alpha(x^*) - m_K(x^*) + m_K(x) - m_B(x),}{alpha'(x*)
+= alpha(x*) - m_K(x*) + m_K(x) - m_B(x),}
+where \eqn{m_K} and \eqn{m_B} are the medians of \eqn{K} and \eqn{B}
+permutations. The limits depend on the permutations drawn, materially for
+small \eqn{K}.
+
+P-values are unadjusted by default. The three tests share papers and
+permutations and are dependent; the
+Benjamini-Hochberg control of the false discovery rate was proved for
+independent tests.
+}
+
+\section{Interpretation}{
+
+\eqn{\alpha' > 0}{alpha' > 0} indicates homophily, \eqn{\alpha' = 0}{alpha' =
+0} random mixing, and \eqn{\alpha' < 0}{alpha' < 0} heterophily. Permutation
+within journals and years prevents differences in gender composition between
+venues or periods from appearing as homophily (the Wahlund effect).
+}
+
+\section{Assumptions}{
+
+\itemize{
+\item Only papers with at least two authors, all with an assigned gender, are
+included. The missing genders are assumed unrelated to mixing.
+\item Permutation of authorships treats the papers of one author as
+independent. P-values are too small when authors recur; \code{shuffle = "authors"} permutes genders among authors. The bootstrap also treats
+papers as independent.
+\item A paper alone in its stratum keeps its gender composition in every
+permutation of authorships and contributes no information on all authors.
+In corpora with few papers per journal and year, \code{within = "year"} retains
+more information without control for journals, and \code{min_stratum} excludes
+small strata.
+\item Papers without a journal or year form a stratum of their own.
+}
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; no \code{gender} column; no
+paper with two authors of assigned gender; no stratum with \code{min_stratum}
+papers; only men or only women among the authors.
+\item Warning \code{scientometrics_boot_undefined}: bootstrap samples without a
+defined estimate.
+\item Warning \code{scientometrics_bank_undefined}: no defined null median for the
+interval of \code{alpha_prime}.
+\item Message \code{scientometrics_small_strata}: number of papers alone in a stratum.
+\item Message \code{scientometrics_recurring_authors}: number of authorships of
+recurring authors.
+}
+}
+
 \examples{
 # 30 three-author papers, five mixes of men and women, all in one year.
 papers <- data.frame(
@@ -275,22 +219,6 @@ homophily <- gender_homophily(papers, within = NULL, permutations = 200,
                               bootstrap = 200, interval_shuffles = 20)
 homophily
 get_results(homophily, "strata")
-}
-\references{
-Benjamini, Y., & Hochberg, Y. (1995). Controlling the false discovery
-rate: A practical and powerful approach to multiple testing. \emph{Journal of
-the Royal Statistical Society: Series B (Methodological), 57}(1),
-289-300. \doi{10.1111/j.2517-6161.1995.tb02031.x}
-
-Holman, L., & Morandin, C. (2019). Researchers collaborate with
-same-gendered colleagues more often than expected across the life
-sciences. \emph{PLoS ONE, 14}(4), e0216128.
-\doi{10.1371/journal.pone.0216128}
-
-Phipson, B., & Smyth, G. K. (2010). Permutation p-values should never be
-zero: Calculating exact p-values when permutations are randomly drawn.
-\emph{Statistical Applications in Genetics and Molecular Biology, 9}(1),
-Article 39. \doi{10.2202/1544-6115.1585}
 }
 \seealso{
 \code{\link[=gender_infer]{gender_infer()}} to add the genders, \code{\link[=gender_authorship]{gender_authorship()}} for the

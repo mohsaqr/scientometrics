@@ -2,7 +2,7 @@
 % Please edit documentation in R/describe.R, R/zzz_convention.R
 \name{authorship_collaboration}
 \alias{authorship_collaboration}
-\title{Measure co-authorship in the whole corpus and in each year}
+\title{Measure co-authorship by year}
 \usage{
 authorship_collaboration(
   data,
@@ -15,83 +15,106 @@ authorship_collaboration(
 )
 }
 \arguments{
-\item{data}{A bibliography, one row per paper: a data frame with the tidy
-columns of \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
-a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
-one paper share a cell, separated by \code{sep}.}
+\item{data}{A bibliography, one row per paper, with the columns of
+\code{\link[=data_read]{data_read()}} and \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year}
+...), or a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several
+values in one cell are separated by \code{sep}.}
 
-\item{year}{The publication-year column, by name. Default \code{"PY"}. With
-\code{NULL}, or when \code{data} has no such column, the table has only the row
-for the whole corpus.}
+\item{year}{Column of publication years. Default \code{"PY"}, which also finds the
+column \code{year}. With \code{NULL} or without the column, the table has the row of
+the whole corpus only.}
 
-\item{sep}{The separator between the values of one cell. Default \code{";"}.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)},
+both included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 
-\item{n}{How many rows of each table are shown when the result is printed or
-shown in a document: a whole number of 1 or more, or \code{Inf} or \code{"all"} for
-every row. Default 20. The analysis returns no ranking of entries, so \code{n}
-changes nothing in what is computed or returned: a table of at most 50 rows
-(or \code{n}, when that is more) is shown whole, a longer one to its first 20
-rows (or \code{n}).}
+\item{n}{Number of rows printed of each table; a positive integer, \code{Inf} or
+\code{"all"}. Default 20; tables of up to 50 rows are printed in full. The
+estimates and the returned tables do not depend on \code{n}.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE},
+or the type of figure, such as \code{"bar"}.}
 }
 \value{
-A \code{scientometrics_result}. \code{get_results(x, "collaboration")} has
-one row for the whole corpus (\code{period} \code{"all"}) and then one per year
-with papers, in order: \code{period}, \code{papers} (with at least one author),
-\code{single_authored}, \code{multi_authored}, \code{authors} (distinct),
-\code{authors_per_paper}, \code{degree_of_collaboration}, \code{collaboration_index},
-\code{collaboration_coefficient} and \code{modified_coefficient}.
+A \code{scientometrics_result} with one table.
 
-Raises \code{scientometrics_bad_input} when \code{data} is not a data frame, \code{AU}
-is missing or \code{sep} is not one string.
+\code{get_results(x, "collaboration")}, one row for the whole corpus and one per
+year with papers:
+\itemize{
+\item \code{period}: \code{"all"} or the year;
+\item \code{papers}, \code{single_authored}, \code{multi_authored}: number of papers with
+authors, with one author and with several;
+\item \code{authors}: number of distinct authors;
+\item \code{authors_per_paper}, \code{degree_of_collaboration}, \code{collaboration_index},
+\code{collaboration_coefficient}, \code{modified_coefficient}: the indicators.
+\code{collaboration_index} is \code{NA} without multi-authored papers, and
+\code{modified_coefficient} with one distinct author.
+}
 }
 \description{
-\code{authorship_collaboration()} computes the standard indicators of co-authorship, for
-the whole corpus and for each publication year. It answers how much of
-the field's work is written in teams, how large the teams are, and
-whether either changes over the years.
+\code{authorship_collaboration()} computes five indicators of co-authorship for the
+whole corpus and for each publication year: the mean number of authors per
+paper, the degree of collaboration, the collaboration
+index, the collaborative coefficient and the modified
+collaborative coefficient.
+}
+\section{Estimator}{
 
-With \eqn{N} papers that have at least one author, \eqn{N_s} of them
-single-authored and \eqn{N_m = N - N_s} multi-authored, \eqn{a_i} the
-authors of paper \eqn{i} and \eqn{A} the distinct authors of the period:
+Let \eqn{N} be the number of papers with at least one author, \eqn{N_m}{N_m} of
+them with several authors, \eqn{a_i}{a_i} the number of authors of paper
+\eqn{i}, \eqn{A} the number of distinct authors, and \eqn{A_s}{A_s} the number
+of distinct authors of single-authored papers.
 \itemize{
-\item \code{authors_per_paper}: the mean of \eqn{a_i} (bibliometrix's
-"Co-Authors per Doc").
-\item \code{degree_of_collaboration}: \eqn{N_m / N}, the share of multi-authored
-papers (Subramanyam, 1983).
-\item \code{collaboration_index}: \eqn{(A - A_s) / N_m}, with \eqn{A_s} the
-distinct authors of the single-authored papers, as bibliometrix's
-\code{summary()} computes it. An author who wrote both kinds of paper is
-not counted in \eqn{A - A_s}. \code{NA} without multi-authored papers.
-\item \code{collaboration_coefficient}: \eqn{1 - \sum_i (1 / a_i) / N}, 0
-when every paper has one author and nearer 1 the more authors share
-each paper (Ajiferuke, Burell & Tague, 1988).
-\item \code{modified_coefficient}: the same times \eqn{A / (A - 1)}, so that it is
-1 when every author is on every paper (Savanur & Srikanth, 2010). \code{NA}
-with a single author.
+\item \code{authors_per_paper}: the mean of \eqn{a_i}{a_i}.
+\item \code{degree_of_collaboration}: \eqn{DC = N_m / N}{DC = N_m / N}.
+\item \code{collaboration_index}: \eqn{CI = (A - A_s) / N_m}{CI = (A - A_s) / N_m}, as in
+the bibliometrix \code{summary()}. Authors with single-authored and multi-authored
+papers are excluded from \eqn{A - A_s}{A - A_s}.
+\item \code{collaboration_coefficient}:
+\deqn{CC = 1 - \frac{1}{N} \sum_{i=1}^{N} \frac{1}{a_i}.}{CC = 1 - sum(1 / a_i) / N.}
+\item \code{modified_coefficient}:
+\deqn{MCC = \frac{A}{A - 1} \, CC.}{MCC = CC A / (A - 1).}
+}
 }
 
-Authors are split from \code{AU} as \code{\link[=keyword_descriptives]{keyword_descriptives()}} splits them. A paper
-without authors is left out, and a message says how many.
-}
-\section{On an analysis}{
+\section{Interpretation}{
 
-Given the result of \code{\link[=data_descriptives]{data_descriptives()}} in place of the papers, the function
-returns the table the analysis already holds and computes nothing. An
-argument that would change the count (\code{span}, \code{remove}, \code{sep} and the
-like) is then refused: it is set in \code{\link[=data_descriptives]{data_descriptives()}}.
+The degree of collaboration ranges from 0, single-authored papers only, to 1,
+multi-authored papers only. The collaborative coefficient is 0 when all papers
+have one author and approaches 1 as the number of authors per paper increases.
+The modified coefficient is 1 when every author is on every paper.
+}
+
+\section{Assumptions}{
+
+\itemize{
+\item Papers without authors are excluded.
+\item Papers without a year are included in the values of the whole corpus only.
+\item Authors are identified by name, as written; differences in case are
+differences in name.
+}
+}
+
+\section{Stored results}{
+
+With a result of \code{\link[=data_descriptives]{data_descriptives()}} as \code{data}, the function returns the
+stored table without computation. Arguments that change the analysis, such as
+\code{span}, raise an error.
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; no \code{authors} column; no
+paper in \code{span}.
+\item Message: number of papers without authors.
+}
 }
 
 \examples{
@@ -102,20 +125,8 @@ papers <- data.frame(
 # Two of the four papers have more than one author: a degree of 0.5.
 authorship_collaboration(papers)
 }
-\references{
-Subramanyam, K. (1983). Bibliometric studies of research collaboration:
-A review. \emph{Journal of Information Science}, 6(1), 33-38.
-\doi{10.1177/016555158300600105}
-
-Ajiferuke, I., Burell, Q., & Tague, J. (1988). Collaborative coefficient:
-A single measure of the degree of collaboration in research.
-\emph{Scientometrics}, 14(5-6), 421-433. \doi{10.1007/BF02017100}
-
-Savanur, K., & Srikanth, R. (2010). Modified collaborative coefficient: A
-new measure for quantifying the degree of research collaboration.
-\emph{Scientometrics}, 84(2), 365-371. \doi{10.1007/s11192-009-0100-4}
-}
 \seealso{
-\code{\link[=keyword_descriptives]{keyword_descriptives()}} for the corpus in figures, \code{\link[=author_dominance]{author_dominance()}} for
-the authors who lead the multi-authored papers.
+\code{\link[=authorship_trends]{authorship_trends()}} for tests of trend; \code{\link[=author_dominance]{author_dominance()}} for the
+first authors of multi-authored papers; \code{\link[=country_collaboration]{country_collaboration()}} for
+collaboration between countries.
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/indicators.R
 \name{network_measures}
 \alias{network_measures}
-\title{Measure a network, its nodes and its communities with igraph}
+\title{Measure the structure, centrality and communities of a network}
 \usage{
 network_measures(
   data,
@@ -27,178 +27,185 @@ network_measures(
 )
 }
 \arguments{
-\item{data}{Papers (a bibliography or a bibliometrix data frame), or a
-\code{bibnets_network} edge list as \code{\link[=network_of]{network_of()}} or bibnets returns it
-(\code{from}, \code{to}, \code{weight}, \code{count}).}
+\item{data}{A bibliography or a bibliometrix data frame, one row per paper; or a
+network from \code{\link[=network_of]{network_of()}} or bibnets, with the columns \code{from}, \code{to} and
+\code{weight}.}
 
-\item{network}{The nodes: \code{"authors"} (default), \code{"keywords"},
+\item{network}{Nodes of the network: \code{"authors"} (default), \code{"keywords"},
 \code{"keywords_plus"}, \code{"countries"}, \code{"institutions"}, \code{"sources"} or
-\code{"references"}. Each goes to its bibnets function:
-\code{\link[bibnets:author_network]{bibnets::author_network()}}, \code{\link[bibnets:keyword_network]{bibnets::keyword_network()}},
-\code{\link[bibnets:country_network]{bibnets::country_network()}}, \code{\link[bibnets:institution_network]{bibnets::institution_network()}},
-\code{\link[bibnets:source_network]{bibnets::source_network()}}, \code{\link[bibnets:reference_network]{bibnets::reference_network()}}.}
+\code{"references"}.}
 
-\item{counting}{How a paper counts for a link, as in bibnets: \code{"full"}
-(default), \code{"fractional"}, \code{"paper"}, \code{"strength"}, and for authors the
-methods by position (\code{"harmonic"}, \code{"arithmetic"}, \code{"geometric"},
-\code{"first_last"} and the others).}
+\item{counting}{Counting method of bibnets: \code{"full"} (default), \code{"fractional"},
+\code{"paper"} or \code{"strength"}; for authors also the methods by position on the
+byline, such as \code{"harmonic"}, \code{"arithmetic"}, \code{"geometric"} and
+\code{"first_last"}.}
 
-\item{similarity}{How a link is put in proportion to its two ends, as in
-bibnets: \code{"none"} (default), \code{"association"}, \code{"cosine"}, \code{"jaccard"},
+\item{similarity}{Normalisation of the weights by the frequencies of the two
+entries: \code{"none"} (default), \code{"association"}, \code{"cosine"}, \code{"jaccard"},
 \code{"inclusion"} or \code{"equivalence"}.}
 
-\item{threshold}{The smallest weight a link is kept at. Default 0: all.}
+\item{threshold}{Minimum weight of a link. Default 0, all links.}
 
-\item{min_occur}{The fewest papers an entry is kept with. Default 1.}
+\item{min_occur}{Minimum number of papers per entry. Default 1. bibnets does
+not apply it with a counting method by position.}
 
-\item{n}{Keep the \code{n} entries with most papers and the links among them (the
-\code{top_n} of bibnets): a whole number of 1 or more; \code{NULL}, \code{Inf} or \code{"all"}
-keeps every entry. Default \code{NULL}: every entry.}
+\item{n}{Number of entries in the network, the most frequent first; a positive
+integer. Default \code{NULL}, all entries, as are \code{Inf} and \code{"all"}.}
 
-\item{weighted}{Whether the weights of the links are used: \code{TRUE} or
-\code{FALSE} (default). With \code{TRUE} every weight must be positive and
-finite. See Details.}
+\item{weighted}{Whether the measures use the weights of the links: \code{TRUE}, for
+positive and finite weights, or \code{FALSE} (default).}
 
-\item{communities}{The algorithm that finds the communities:
-\code{"walktrap"} (default), \code{"louvain"}, \code{"leiden"}, \code{"fast_greedy"},
-\code{"infomap"}, \code{"label_propagation"}, \code{"leading_eigen"},
-\code{"edge_betweenness"} or \code{"none"}.}
+\item{communities}{Algorithm for the communities: \code{"walktrap"} (default), \code{"louvain"}, \code{"leiden"} (with modularity as the objective),
+\code{"fast_greedy"}, \code{"infomap"}, \code{"label_propagation"}, \code{"leading_eigen"},
+\code{"edge_betweenness"}, or \code{"none"}.}
 
-\item{starts}{How many random starts a stochastic algorithm is run from:
-one finite whole number, 1 or more. Default 10. Not used by the other
-algorithms, which run once.}
+\item{starts}{Number of runs of an algorithm with a random component; a positive
+integer. Default 10.}
 
-\item{seed}{The first seed of those runs, and the seed of the eigenvector,
-hub and authority scores: one whole number, 0 or more. Default 1.}
+\item{seed}{Seed of the first run and of the eigenvector, hub and authority
+scores; a non-negative integer. Later runs use \code{seed + 1}, \code{seed + 2}, ...
+Default 1. The random state of the session is unchanged.}
 
-\item{column}{The column that holds the nodes. Default \code{NULL}: \code{AU}, \code{DE},
-\code{ID}, \code{AU_CO}, \code{AU_UN}, \code{SO} or \code{CR}.}
+\item{column}{Column of the nodes. Default \code{NULL}, the column of the field:
+\code{AU}, \code{DE}, \code{ID}, \code{AU_CO}, \code{AU_UN}, \code{SO} or \code{CR}.}
 
-\item{sep}{The separator between the values of one cell. Default \code{";"}.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)}, both
+included; \code{NA} leaves an end open. Papers outside the span and papers without
+a year are excluded before the analysis. Default \code{NULL}, all papers.}
 
-\item{remove}{Values left out of the entries described: the
-search terms of the study or words too general to say anything. A
-character vector, or a data frame or file whose first column holds them.
-Only a whole value is left out, never part of one; capitals and spacing
-are overlooked. The data is not changed, and a message counts what was
-left out. Default \code{NULL}: nothing.}
+\item{remove}{Values excluded from the counts, such as the search terms of
+the study: a character vector, or a data frame, .xlsx or .csv file with the
+values in the first column. Whole values are matched, ignoring case and
+repeated spaces. Default \code{NULL}.}
 
-\item{...}{Further arguments of the bibnets function, as in
-\code{\link[=network_of]{network_of()}}; not used when \code{data} is already a network.}
+\item{...}{Further arguments of the bibnets function, as in \code{\link[=network_of]{network_of()}}; unused
+when \code{data} is a network.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an incomplete
+year. Default \code{NULL}.}
 }
 \value{
-A \code{scientometrics_result} with four tables, each read with
-\code{\link[=get_results]{get_results()}}:
+A \code{scientometrics_result} with four tables. \code{plot()} draws the cumulative
+degree distribution on logarithmic axes.
+
+\code{get_results(x, "network_measures")}, one row per measure, with the columns
+\code{measure} and \code{value}:
 \itemize{
-\item \code{get_results(x, "network_measures")} (the main table): one row per
-measure, \code{measure} and \code{value}. The measures: \code{nodes}, \code{links},
-\code{density}, \code{transitivity} (global), \code{diameter}, \code{mean_path_length},
-\code{components}, \code{largest_component} (its nodes),
-\code{degree_centralization}, \code{closeness_centralization},
-\code{betweenness_centralization}, \code{eigenvector_centralization},
-\code{communities}, \code{modularity} and, for a stochastic algorithm,
-\code{community_runs}, \code{community_partitions} (distinct partitions among
-the runs) and \code{community_agreement}.
-\item \code{get_results(x, "nodes")}: one row per node, most links first, then
-largest strength, then name. \code{node}, \code{community}, \code{degree}, \code{strength}
-(sum of weights), \code{degree_centrality}, \code{closeness}, \code{betweenness},
-\code{eigenvector}, \code{pagerank}, \code{hub}, \code{authority}.
-\item \code{get_results(x, "communities")}: one row per community, largest first
-(communities of one size in the algorithm's own order). \code{community},
-\code{nodes}, \code{links_within}, \code{links_out}, \code{top_nodes} (its first three
-nodes in the order of the \code{nodes} table). Absent with
-\code{communities = "none"}.
-\item \code{get_results(x, "degree_distribution")}: one row per degree. \code{degree},
-\code{nodes}, \code{proportion} and \code{cumulative} (the share of nodes with that
-degree or more).
+\item \code{nodes}, \code{links}, \code{density}, \code{transitivity}, \code{diameter}, \code{mean_path_length};
+\item \code{components}, \code{largest_component}: number of components, and number of nodes
+in the largest;
+\item \code{degree_centralization}, \code{closeness_centralization},
+\code{betweenness_centralization}, \code{eigenvector_centralization};
+\item \code{communities}, \code{modularity}: \code{NA} with \code{communities = "none"};
+\item \code{community_runs}, \code{community_partitions}, \code{community_agreement}: number of
+runs, number of distinct partitions and agreement, for algorithms with a
+random component.
 }
 
-\code{plot(x)} draws the cumulative degree distribution on logarithmic axes.
+\code{get_results(x, "nodes")}, one row per node, in decreasing order of degree, then
+of strength:
+\itemize{
+\item \code{node}, \code{community};
+\item \code{degree}, \code{strength}: number of links, and sum of the weights;
+\item \code{degree_centrality}, \code{closeness}, \code{betweenness}, \code{eigenvector}, \code{pagerank},
+\code{hub}, \code{authority}.
+}
 
-Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{weighted},
-\code{starts} or \code{seed}; when the papers lack the column of the field; when
-the network has no link; and when \code{weighted = TRUE} meets a weight that
-is not positive and finite. Raises \code{scientometrics_missing_package}
-without igraph or bibnets. A \code{network} or \code{communities} outside the choices
-is refused with \code{scientometrics_bad_input}.
+\code{get_results(x, "communities")}, one row per community, largest first; absent
+with \code{communities = "none"}:
+\itemize{
+\item \code{community}, \code{nodes};
+\item \code{links_within}, \code{links_out}: numbers of links within the community and to
+other communities;
+\item \code{top_nodes}: first three nodes in the order of the table \code{nodes}.
+}
+
+\code{get_results(x, "degree_distribution")}, one row per degree:
+\itemize{
+\item \code{degree}, \code{nodes}, \code{proportion};
+\item \code{cumulative}: proportion of nodes with this degree or a higher degree.
+}
 }
 \description{
-\code{network_measures()} builds a network of authors, keywords, countries,
-institutions, sources or references from the papers (or takes one given),
-and measures it. It gives the summary statistics of the whole network
-(size, density, transitivity, diameter, mean path length,
-centralisation), the centralities of each node (degree, closeness,
-betweenness, eigenvector, PageRank, hub, authority), its communities and
-its degree distribution. It is \code{bibliometrix::networkStat(stat = "all", type = "all")} on a network built by bibnets and computed with igraph.
+\code{network_measures()} estimates the structure of a bibliometric network, the
+centrality of the nodes, the communities and the degree distribution. The
+network is built from the papers with \code{\link[=network_of]{network_of()}} or given as \code{data}. The
+measures are those of \code{bibliometrix::networkStat()}, computed with igraph.
+\code{\link[=networks]{networks()}} measures the networks of a corpus with cograph.
 }
-\details{
-The network is a \code{bibnets_network} given as \code{data}, or the one
-\code{\link[=network_of]{network_of()}} builds from the papers with the bibnets arguments given
-here (\code{counting}, \code{similarity}, \code{threshold}, \code{min_occur}, \code{n}, and
-further ones in \code{...}), under bibnets' names and meanings. It is turned
-into an undirected igraph graph by \code{bibnets::to_igraph()}; links of a node
-to itself are left out, with a message, and repeated links between the
-same two nodes are merged, their weights added, with a message.
+\section{Measures}{
 
-\code{weighted = FALSE} (default) reads every link as one link whatever its
-weight, as \code{networkStat()} reads the adjacency matrix of
-\code{bibliometrix::biblioNetwork()}.
-\code{weighted = TRUE} uses the weights: degree becomes strength in
-\code{strength}, eigenvector, PageRank (Brin & Page, 1998), hub, authority
-(Kleinberg, 1999) and the communities use the weight as strength of the
-tie, and closeness, betweenness, the diameter and the path lengths use
-\code{1 / weight} as the length of a link, so a strong tie is a short one.
-bibliometrix, given an igraph graph with weights, uses them as lengths in
-closeness and betweenness (a strong tie is then a long one) and ignores
-them in the diameter and the hubs; that mix is not reproduced. The
-\code{strength} column always holds the sum of the weights.
+The network is undirected, with \eqn{n} nodes. Links of a node to itself are
+removed, and repeated links are merged, with the sum of their weights.
 
-The centralisations are those of igraph's \verb{centr_*()} functions, which
-read every link as one in both modes (Freeman, 1978). The degree
-centralisation is divided by Freeman's maximum for a network without
-links of a node to itself, \code{(n - 1)(n - 2)}; bibliometrix keeps igraph's
-default, which allows such links and divides by \code{n (n - 1)}, so its value
-is this one times \code{(n - 2) / n}. Degree centrality is the degree over
-\code{nodes - 1}; closeness and betweenness are normalised as igraph
-normalises them; eigenvector, hub and authority are scaled to a largest
-value of 1. In an undirected network the hub and authority scores are
-the same.
-
-In a network of several components, closeness is computed over the nodes
-each node can reach and the mean path length over the pairs that are
-connected (igraph's rules); the diameter is the longest of the shortest
-paths. \code{components} and \code{largest_component} say how far that matters.
-The closeness centralisation of a network of several components is \code{NA},
-with a message: igraph computes it within the components and it then
-exceeds 1 (bibliometrix reports that value). The eigenvector, hub and
-authority scores of such a network are those of igraph over the whole
-graph: the nodes outside the leading component get scores of 0, or near
-0 in floating point.
-
-The communities are found by \code{communities} (default \code{"walktrap"}, Pons &
-Latapy, 2006, the default of \code{bibliometrix::networkPlot()}); \code{"none"}
-finds none. \code{"louvain"}, \code{"leiden"} (here optimising modularity),
-\code{"infomap"} and \code{"label_propagation"} depend on a random start: they are
-run \code{starts} times from the seeds \code{seed}, \code{seed + 1}, ..., the partition
-with the highest modularity is kept, and the network table says how many
-distinct partitions the runs gave and how alike they are (mean adjusted
-Rand index with the one kept; Hubert & Arabie, 1985). The eigenvector,
-hub and authority scores also start from a random vector and run from
-\code{seed}. The random state of the session is restored afterwards.
-
-\code{\link[=networks]{networks()}} builds and measures the networks of the papers with
-cograph instead of igraph.
+\strong{Network}
+\itemize{
+\item Density: proportion of the possible links present.
+\item Transitivity: proportion of connected triples of nodes that form a triangle.
+\item Diameter and mean path length: longest and mean shortest path between
+connected nodes.
+\item Centralisation of degree, closeness, betweenness and
+eigenvector centrality: from 0 (equal centrality) to 1 (maximum
+concentration on one node). The links are unweighted. The maximum of the
+degree centralisation is \eqn{(n - 1)(n - 2)}; bibliometrix uses
+\eqn{n(n - 1)}, which gives smaller values by the factor \eqn{(n - 2)/n}.
 }
+
+\strong{Nodes}
+\itemize{
+\item Degree centrality: degree divided by \eqn{n - 1}.
+\item Closeness: inverse of the mean distance to the nodes that can be reached.
+\item Betweenness: proportion of the shortest paths between other nodes that pass
+through the node.
+\item Eigenvector centrality, and hub and authority scores: scaled
+to a maximum of 1. Hub and authority scores are equal in an undirected network.
+\item PageRank: damping factor 0.85.
+}
+
+\strong{Communities} are estimated with the algorithm \code{communities}. Algorithms with
+a random component (\code{"louvain"}, \code{"leiden"}, \code{"infomap"},
+\code{"label_propagation"}) are run \code{starts} times, and the partition with the
+highest modularity is retained. Agreement between the runs is the mean adjusted
+Rand index with the retained partition; 1 indicates
+identical partitions.
+}
+
+\section{Weights}{
+
+With \code{weighted = FALSE} all links are equal, as in
+\code{bibliometrix::networkStat()} for an adjacency matrix. With \code{weighted = TRUE},
+eigenvector centrality, PageRank, hub and authority scores and communities use
+the weight as the strength of a link. Closeness, betweenness, diameter and path
+length use 1/weight as the length of a link, so that a strong link is a short
+distance. Degree, density and transitivity are unweighted in both cases, and
+\code{strength} is always the sum of the weights.
+}
+
+\section{Assumptions}{
+
+\itemize{
+\item In a network of several components, closeness refers to the component of the
+node, and the mean path length to connected pairs of nodes. The closeness
+centralisation is \code{NA}.
+\item Eigenvector, hub and authority scores are 0, or close to 0, outside the leading
+component.
+}
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; no column of the field in
+\code{data}; a network without links; \code{weighted = TRUE} with a weight that is not
+positive and finite; \code{n}, \code{column}, \code{span} or \code{remove} with a network as \code{data}.
+\item Error \code{scientometrics_missing_package}: igraph or bibnets not installed.
+\item Message: links of a node to itself removed; repeated links merged; several
+components.
+}
+}
+
 \examples{
 papers <- data.frame(
   AU = c("SAQR M;LOPEZ-PERNAS S", "SAQR M;TEDRE M", "LOPEZ-PERNAS S;TEDRE M;SAQR M",
@@ -212,26 +219,6 @@ if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", qu
   print(nodes)
   get_results(measured, "communities")
 }
-}
-\references{
-Brin, S., & Page, L. (1998). The anatomy of a large-scale hypertextual
-Web search engine. \emph{Computer Networks and ISDN Systems}, 30(1-7),
-107-117. \doi{10.1016/S0169-7552(98)00110-X}
-
-Freeman, L. C. (1978). Centrality in social networks: Conceptual
-clarification. \emph{Social Networks}, 1(3), 215-239.
-\doi{10.1016/0378-8733(78)90021-7}
-
-Hubert, L., & Arabie, P. (1985). Comparing partitions. \emph{Journal of
-Classification}, 2(1), 193-218. \doi{10.1007/BF01908075}
-
-Kleinberg, J. M. (1999). Authoritative sources in a hyperlinked
-environment. \emph{Journal of the ACM}, 46(5), 604-632.
-\doi{10.1145/324133.324140}
-
-Pons, P., & Latapy, M. (2006). Computing communities in large networks
-using random walks. \emph{Journal of Graph Algorithms and Applications},
-10(2), 191-218. \doi{10.7155/jgaa.00124}
 }
 \seealso{
 \code{\link[=networks]{networks()}} for networks built and measured with

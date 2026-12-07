@@ -4,7 +4,7 @@
 \name{scientometrics-package}
 \alias{scientometrics}
 \alias{scientometrics-package}
-\title{scientometrics: cleaning, describing and mapping scholarly literature}
+\title{scientometrics: Bibliometric Analysis for Science of Science}
 \description{
 The package carries a scientometric study from the exported records to
 the tables and figures of a paper. Every verb works on one shape of
@@ -54,13 +54,6 @@ choose another. Printing a result names the figures that apply to it.
 }
 }
 
-\references{
-López-Pernas, S., Saqr, M., & Apiola, M. (2023). Scientometrics: A concise
-introduction and a detailed methodology for mapping the scientific field of
-computing education research. In \emph{Past, Present and Future of Computing
-Education Research} (pp. 79-99). Springer.
-\doi{10.1007/978-3-031-25336-2_5}
-}
 \seealso{
 Useful links:
 \itemize{

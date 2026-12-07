@@ -2,7 +2,7 @@
 % Please edit documentation in R/references.R
 \name{reference_bursts}
 \alias{reference_bursts}
-\title{Find the bursts of citation to cited works}
+\title{Detect citation bursts of cited works}
 \usage{
 reference_bursts(
   data,
@@ -19,103 +19,128 @@ reference_bursts(
 )
 }
 \arguments{
-\item{data}{A bibliography with one row per paper (tidy columns
-\code{references} and \code{year}, or bibliometrix's \code{CR} and \code{PY}), or the table
-of \code{\link[=reference_extract]{reference_extract()}}, which is read once for every \code{reference_} verb.}
+\item{data}{A bibliography, one row per paper, with the cited references and
+the publication year (\code{references} and \code{year}, or \code{CR} and \code{PY}), or the
+table of \code{\link[=reference_extract]{reference_extract()}} or \code{\link[=reference_read]{reference_read()}}.}
 
-\item{n}{How many bursts to return, the strongest first: a whole number of 1
-or more, or \code{Inf} or \code{"all"} for every one. Default 20.}
+\item{n}{Number of bursts, the strongest first; a positive integer, or \code{Inf} or
+\code{"all"} for all bursts. Default 20.}
 
-\item{s}{How many times the base rate the burst state is: one finite
-number above 1. Default 2.}
+\item{s}{Ratio of the burst rate to the base rate; a number above 1. Default 2.}
 
-\item{gamma}{The cost of entering a burst, in units of \eqn{\ln n}: one
-finite positive number. Default 1. A larger \code{gamma} makes entering a
-burst costlier, so that no more bursts are found.}
+\item{gamma}{Cost \eqn{\gamma}{gamma} of entry into the burst state, in units
+of \eqn{\ln T}{ln(T)}; a positive number. Default 1. Larger values give fewer
+or equally many bursts.}
 
-\item{min_citations}{The fewest citing papers a work needs to be searched
-for bursts: one whole number, 1 or more. Default 10.}
+\item{min_citations}{Minimum number of citing papers of a work; a positive
+integer. Default 10.}
 
-\item{identity}{How a cited work is known: \code{"work"} (default) or \code{"text"};
-see \code{\link[=reference_extract]{reference_extract()}}. A table of \code{\link[=reference_extract]{reference_extract()}} keeps the
-identity it was read with.}
+\item{identity}{Identification of cited works: \code{"work"} (default), by first
+author, year and first page, or \code{"text"}, by the whole reference; see
+\code{\link[=reference_extract]{reference_extract()}}. A table of references retains the identification
+used to create the table, and a different value is an error.}
 
-\item{sep}{The separator between the references of a paper. Default
-\code{";"}.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{span}{The citing years to keep, such as \code{c(1990, 2025)}; \code{NA} leaves
-an end open. Default \code{NULL}: every year.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)}, both
+included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers with a year.}
 
-\item{cited}{The references of the papers, for papers read without them:
-the table of \code{\link[=reference_read]{reference_read()}} (or \code{\link[=reference_extract]{reference_extract()}}) read with
-\code{id}, matched to \code{data} by \code{id}. The references of the papers of
-\code{data} are counted from it, as from the table given alone. Default
-\code{NULL}: the references are in \code{data}, or \code{data} is the table.}
+\item{cited}{Cited references stored apart from the papers: a table of
+\code{\link[=reference_read]{reference_read()}} or \code{\link[=reference_extract]{reference_extract()}} created with \code{id} and matched to
+the column \code{id} of \code{data}, which then contains no references. Default
+\code{NULL}.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE}, or
+the type of figure, such as \code{"bar"}.}
 }
 \value{
-A \code{scientometrics_result} with one table, \code{get_results(x, "bursts")}, one row per burst, by decreasing weight (ties by work and
-start): \code{reference} (the most frequent text of the work), \code{cited_year}
-(the year the references give most often), \code{start} and \code{end} (the first
-and last citing year of the burst), \code{years} (its length), \code{citations}
-(its citing papers in those years), \code{weight} (in natural-log units) and
-\code{work} (the key of the work, see \code{\link[=reference_extract]{reference_extract()}}). \code{plot(x)} draws
-each burst as a bar over the years of the corpus.
+A \code{scientometrics_result} with one table. \code{plot()} draws each burst as
+a bar over the years of the corpus.
 
-Raises \code{scientometrics_bad_input} for a bad argument, when \code{data} has no
-column of references or of years, when a year is infinite or not a whole
-number, when no paper has a reference, when no reference names a cited
-work, or when no work has \code{min_citations} citing papers.
+\code{get_results(x, "bursts")}, one row per burst, in descending order of weight:
+\itemize{
+\item \code{reference}: most frequent text of the reference;
+\item \code{cited_year}: most frequent publication year in the references;
+\item \code{start}, \code{end}: first and last citing year of the burst;
+\item \code{years}: number of years;
+\item \code{citations}: number of citing papers during the burst;
+\item \code{weight}: weight of the burst;
+\item \code{work}: identity of the work; see \code{\link[=reference_extract]{reference_extract()}}.
+}
+
+The table has no rows when no work has a burst.
 }
 \description{
-\code{reference_bursts()} finds the years in which a cited work is cited much
-more than its usual rate: its bursts, by the two-state model of Kleinberg
-(2003). It answers which works drew sudden attention, when, for how long
-and how strongly. CiteSpace (Chen, 2006) applies Kleinberg's burst
-detection to bibliometric data; this is an implementation of Kleinberg's
-model, not of CiteSpace.
-}
-\details{
-For each work cited by at least \code{min_citations} papers, \eqn{r_t} is the
-number of papers of year \code{t} citing it and \eqn{d_t} the number of papers of
-year \code{t} with references, over every year from the first to the last
-citing year of the corpus (\eqn{n} years). This is Kleinberg's batched
-model with two states. In the base state a paper cites the work at its
-overall rate \eqn{p_0 = \sum r_t / \sum d_t}; in the burst state at
-\eqn{p_1 = s p_0}. As Kleinberg defines it, the burst state exists only
-when \eqn{s p_0 \le 1}: a work cited by so many papers that
-\eqn{s p_0 > 1} has no burst state and no burst (a message counts such
-works). At \eqn{p_1 = 1}, a year in which some paper does not cite the work
-cannot be in the burst state. The cost of year \code{t} in state \code{i} is
-\deqn{\sigma_i(t) = -\ln\left[\binom{d_t}{r_t} p_i^{r_t} (1 - p_i)^{d_t - r_t}\right],}
-entering the burst state costs \eqn{\gamma \ln n}, leaving it is free, and
-every work starts in the base state. The sequence of states of least total
-cost is found exactly by dynamic programming (the Viterbi algorithm). A
-burst is a run of years in the burst state; its \code{weight} is
-\eqn{\sum (\sigma_0(t) - \sigma_1(t))} over those years, which is never
-below \eqn{\gamma \ln n}.
+A citation burst is a period in which a work is cited at a higher rate than
+usual. \code{reference_bursts()} detects bursts with the two-state batched Kleinberg
+model, applied to the papers of each citing year.
 
-\code{s} and \code{gamma} are choices: 2 and 1 are Kleinberg's usual values. The
-choices of this implementation are its own: the trials of a year are its
-papers with references (named or not), every calendar year from the first
-to the last citing year is a batch (a year without papers is an empty
-one), and \code{s} and \code{gamma} are as given. CiteSpace's own choices, defaults
-and output were not compared, and parity with it is not claimed. The base
-rate is the work's rate over all the years, including those before it was
-published, so a work that is cited only after some year is in a burst for
-much of the time after it. A corpus in which no work bursts gives a table
-with no rows, and a message.
+CiteSpace also applies Kleinberg burst detection to
+bibliometric data. The results of the two implementations have not been
+compared.
 }
-\section{Status}{
+\section{Estimator}{
 
-\strong{Experimental.} Under review: its arguments, columns and results may
-change without notice. Do not rely on it in published work yet.
+For a work cited by \eqn{r_t} of the \eqn{d_t} papers with references in year
+\eqn{t}, the base rate is \eqn{p_0 = \sum_t r_t / \sum_t d_t}{p_0 = sum(r_t) /
+sum(d_t)} and the burst rate \eqn{p_1 = s \, p_0}{p_1 = s p_0}. The cost of
+year \eqn{t} in state \eqn{i} (0 base, 1 burst) is
+\deqn{\sigma_i(t) = -\ln\left[\binom{d_t}{r_t} p_i^{r_t} (1 - p_i)^{d_t -
+r_t}\right].}{sigma_i(t) = -ln[choose(d_t, r_t) p_i^r_t (1 - p_i)^(d_t -
+r_t)].}
+Entry into the burst state costs \eqn{\gamma \ln T}{gamma ln(T)} for \eqn{T}
+years, and the return to the base state has no cost. Every work starts in the
+base state. The sequence of states with the lowest total cost is determined
+by dynamic programming. A burst is a run of consecutive years in the burst
+state, with the weight
+\deqn{\sum_t \left(\sigma_0(t) - \sigma_1(t)\right)}{sum(sigma_0(t) -
+sigma_1(t))}
+over the years of the burst.
+}
+
+\section{Interpretation}{
+
+The weight is the reduction in cost, in natural logarithms, of the burst
+state relative to the base state, and is at least
+\eqn{\gamma \ln T}{gamma ln(T)}. Larger weights indicate stronger bursts. The
+weight is not a test of significance.
+}
+
+\section{Assumptions}{
+
+\itemize{
+\item The base rate is the rate over all years from the first to the last citing
+year, including the years before publication. The base rate of a
+work published during the period is therefore low, and the work can be in a
+burst for much of the time after publication.
+\item The burst state requires \eqn{s \, p_0 \le 1}{s p_0 <= 1}. More frequently
+cited works have no burst, and a message reports the number of these works.
+For \eqn{p_1 = 1}, a burst contains only years in which all papers cite the
+work.
+\item All papers with references are included in \eqn{d_t}. Calendar years without
+papers are included in \eqn{T}.
+\item The values 2 and 1 for \code{s} and \code{gamma} are the usual values of Kleinberg
+(2003). The bursts depend on both.
+}
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; no column of references
+or years; an infinite or fractional year; no paper with a year and
+references; no reference that identifies a work; no work with
+\code{min_citations} citing papers.
+\item Warning \code{scientometrics_no_figure}: \code{plot = TRUE} for a result without
+bursts.
+\item Message: numbers of bursts, of works analysed and of works without a burst
+state.
+}
 }
 
 \examples{
@@ -130,16 +155,6 @@ cites <- ifelse(
 papers <- data.frame(references = cites, year = rep(2006:2014, each = 10))
 bursts <- reference_bursts(papers, min_citations = 5)
 get_results(bursts, "bursts")
-}
-\references{
-Chen, C. (2006). CiteSpace II: Detecting and visualizing emerging trends
-and transient patterns in scientific literature. \emph{Journal of the American
-Society for Information Science and Technology}, 57(3), 359-377.
-\doi{10.1002/asi.20317}
-
-Kleinberg, J. (2003). Bursty and hierarchical structure in streams. \emph{Data
-Mining and Knowledge Discovery}, 7(4), 373-397.
-\doi{10.1023/A:1024940629314}
 }
 \seealso{
 \code{\link[=reference_trajectories]{reference_trajectories()}} for the yearly citations of the most

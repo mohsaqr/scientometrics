@@ -49,7 +49,7 @@ and \code{"ID"} are read too.}
 
 \item{replace}{A table of replacements applied before anything else: a
 data frame with the columns \code{OLD} and \code{NEW}, the path of a \code{.csv},
-\code{.xlsx} or \code{.xls} file holding one, an \code{\link[=review_ai]{review_ai()}} result or a
+\code{.xlsx} or \code{.xls} file holding one, a \code{\link[=review_ai]{review_ai()}} result or a
 \code{\link[=review_write]{review_write()}} file (its accepted pairs are applied), or a list of
 them, applied in order so that a later table corrects an earlier one.
 Default \code{NULL}: none.}
@@ -120,11 +120,10 @@ first in the alphabet. The order of the words is never changed.
 
 The finders of \code{find} only look for pairs for the sheet; they merge
 nothing. \code{"spelling"} takes pairs whose three-letter chunks have a Jaccard
-similarity of at least 0.7, proposed by MinHash (Broder, 1997);
+similarity of at least 0.7, proposed by MinHash;
 \code{"word_order"} the same words in another order (\verb{PSYCHOLOGY, CLINICAL});
 \code{"fingerprint"} the same set of letter pairs; \code{"stem"} words with the same
-stems, by the Snowball English stemmer, a revision of Porter's (Porter,
-1980), which needs SnowballC; \code{"acronym"} a keyword whose letters are the
+stems, by the Snowball English stemmer, a revision of Porter's, which needs SnowballC; \code{"acronym"} a keyword whose letters are the
 initials of another (\code{NLP} and \verb{NATURAL LANGUAGE PROCESSING}); and \code{"edit"}
 an edit similarity of at least 0.9 (1 minus the Levenshtein distance over
 the longer length), among keywords that start with the same two letters.
@@ -147,14 +146,6 @@ keyword_clean(papers, remove = "learning analytics")
 sheet <- tempfile(fileext = ".csv")
 cleaned <- keyword_clean(papers, decisions = sheet, min_papers = 1)
 utils::read.csv(sheet)
-}
-\references{
-Broder, A. Z. (1997). On the resemblance and containment of documents. In
-\emph{Proceedings. Compression and Complexity of SEQUENCES 1997} (pp. 21-29).
-IEEE. \doi{10.1109/SEQUEN.1997.666900}
-
-Porter, M. F. (1980). An algorithm for suffix stripping. \emph{Program, 14}(3),
-130-137. \doi{10.1108/eb046814}
 }
 \seealso{
 \code{\link[=data_replace]{data_replace()}} to apply the answers of the sheet;

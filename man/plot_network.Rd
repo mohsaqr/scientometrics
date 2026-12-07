@@ -34,41 +34,39 @@ Or a result of \code{\link[=author_mobility]{author_mobility()}} (its moves) or 
 \code{"keywords_plus"}, \code{"countries"}, \code{"institutions"} or \code{"sources"}, each
 built by its bibnets function as in \code{\link[=network_of]{network_of()}}.}
 
-\item{counting}{How a paper counts for a link, as in bibnets: \code{"full"}
-(default), \code{"fractional"}, \code{"paper"}, \code{"strength"}, and for authors the
-methods by position (\code{"harmonic"}, \code{"arithmetic"}, \code{"geometric"},
-\code{"first_last"} and the others).}
+\item{counting}{Counting method of bibnets: \code{"full"} (default), \code{"fractional"},
+\code{"paper"} or \code{"strength"}; for authors also the methods by position on the
+byline, such as \code{"harmonic"}, \code{"arithmetic"}, \code{"geometric"} and
+\code{"first_last"}.}
 
-\item{similarity}{How a link is put in proportion to its two ends, as in
-bibnets: \code{"none"} (default), \code{"association"}, \code{"cosine"}, \code{"jaccard"},
+\item{similarity}{Normalisation of the weights by the frequencies of the two
+entries: \code{"none"} (default), \code{"association"}, \code{"cosine"}, \code{"jaccard"},
 \code{"inclusion"} or \code{"equivalence"}.}
 
-\item{threshold}{The smallest weight a link is kept at. Default 0: all.}
+\item{threshold}{Minimum weight of a link. Default 0, all links.}
 
-\item{min_occur}{The fewest papers an entry is kept with. Default 1.}
+\item{min_occur}{Minimum number of papers per entry. Default 1. bibnets does
+not apply it with a counting method by position.}
 
 \item{n}{Keep the \code{n} entries with most papers and the links among them (the
 \code{top_n} of bibnets): a whole number of 1 or more; \code{NULL}, \code{Inf} or \code{"all"}
 keeps every entry. Default 20, so that the figure can be read. For papers
 only.}
 
-\item{column}{The column that holds the nodes. Default \code{NULL}: \code{AU}, \code{DE},
-\code{ID}, \code{AU_CO}, \code{AU_UN}, \code{SO} or \code{CR}.}
+\item{column}{Column of the nodes. Default \code{NULL}, the column of the field:
+\code{AU}, \code{DE}, \code{ID}, \code{AU_CO}, \code{AU_UN}, \code{SO} or \code{CR}.}
 
-\item{sep}{The separator between the values of one cell. Default \code{";"}.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)},
+both included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers.}
 
-\item{remove}{Values left out of the entries described: the
-search terms of the study or words too general to say anything. A
-character vector, or a data frame or file whose first column holds them.
-Only a whole value is left out, never part of one; capitals and spacing
-are overlooked. The data is not changed, and a message counts what was
-left out. Default \code{NULL}: nothing.}
+\item{remove}{Values excluded from the counts, such as the search terms of
+the study: a character vector, or a data frame, .xlsx or .csv file with the
+values in the first column. Whole values are matched, ignoring case and
+repeated spaces. Default \code{NULL}.}
 
 \item{communities}{For a network: colour the nodes by their community?
 \code{FALSE} (default): one colour. \code{TRUE}: the communities
@@ -82,9 +80,8 @@ the style the network carries. Not used for papers. \code{top_n}, the earlier
 name of \code{n}, is taken for this version with a warning of class
 \code{scientometrics_renamed}.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 }
 \value{
 From the papers, a \code{ggplot} of three layers: the links as paths
@@ -129,7 +126,7 @@ the nodes, links as wide as their weight), and cograph reads it; an
 argument given in \code{...} replaces the part of the style it names. The other
 arguments (\code{network}, \code{counting} and the rest) are not used: the network is
 already built. With \code{communities}, cograph finds the communities
-(\code{\link[cograph:communities]{cograph::communities()}}, Louvain by default; Blondel et al., 2008) with
+(\code{\link[cograph:communities]{cograph::communities()}}, Louvain by default) with
 the seed 1, and each is drawn in its own colour, with a legend.
 
 \strong{Any network.} \code{data} can also be links: a network of bibnets, or any
@@ -153,12 +150,6 @@ if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("cograph", q
   plot_network(keywords, layout = "circle")
   plot_network(data.frame(from = c("MOOC", "MOOC"), to = c("CHATBOT", "FEEDBACK")))
 }
-}
-\references{
-Blondel, V. D., Guillaume, J.-L., Lambiotte, R., & Lefebvre, E. (2008).
-Fast unfolding of communities in large networks. \emph{Journal of Statistical
-Mechanics: Theory and Experiment}, 2008(10), P10008.
-\doi{10.1088/1742-5468/2008/10/P10008}
 }
 \seealso{
 \code{\link[=networks]{networks()}} to build and measure a network,

@@ -9,7 +9,7 @@
 \alias{institution_trends}
 \alias{type_trends}
 \alias{field_production}
-\title{Count papers per year, in all or for the most frequent entries, and test their trends}
+\title{Test monotonic trends in the prevalence of keywords, authors, sources, countries and institutions}
 \usage{
 keyword_trends(
   data,
@@ -111,127 +111,152 @@ field_production(
 )
 }
 \arguments{
-\item{data}{A bibliography, one row per paper: a data frame with the tidy
-columns of \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
-a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
-one paper share a cell, separated by \code{sep}.}
+\item{data}{A bibliography, one row per paper, with the columns of
+\code{\link[=data_read]{data_read()}} and \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year}
+...), or a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several
+values in one cell are separated by \code{sep}.}
 
-\item{n}{How many entries to follow over the years, the most frequent over
-all years: a whole number of 1 or more, or \code{Inf} or \code{"all"} for every one.
-Default 20, as everywhere in the package. \code{n} counts entries, and an entry
-takes one row for each year, so the table is \code{n} times the years long:
-printed, it is shown whole up to 50 rows (or \code{n}), and a longer one to its
-first 20 rows (or \code{n}) with the call that shows them all. The figures draw
-the \code{n} entries. For \code{field_production()}, which follows the papers and
-no entry, \code{n} is that number of rows shown.}
+\item{n}{Number of entries analysed, the most frequent over all years; a
+positive integer, \code{Inf} or \code{"all"}. Default 20. For \code{field_production()},
+the number of rows printed.}
 
-\item{year}{The column of publication years. Default \code{"PY"}, which also
-finds the tidy \code{year} column.}
+\item{year}{Column of publication years. Default \code{"PY"}, which also finds the
+column \code{year}.}
 
-\item{column}{Another column whose entries are described, in place of the
-field's own, read as a keyword field is read. Default
-\code{NULL}.}
+\item{column}{Column analysed in place of the column of the field. The values
+are split at \code{sep}, and white space, full stops and commas are replaced by
+spaces. Default \code{NULL}.}
 
-\item{sep}{The separator between the values of one cell. Default \code{";"}.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)},
+both included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers.}
 
-\item{remove}{Values left out of the count, for a field (not for
-\code{"documents"}): the search terms of the study or words too general to say
-anything. A character vector, or a data frame or file whose first column
-holds them. Only a whole value is left out, never part of one; capitals
-and spacing are overlooked. The data is not changed, and a message counts
-what was left out. Default \code{NULL}: nothing.}
+\item{remove}{Values excluded from the counts, such as the search terms of
+the study: a character vector, or a data frame, .xlsx or .csv file with the
+values in the first column. Whole values are matched, ignoring case and
+repeated spaces. Default \code{NULL}.}
 
-\item{conf_level}{The level of the intervals of the tests, between 0 and 1;
-a trend is called when its p-value is below \code{1 - conf_level}. Default
-0.95.}
+\item{conf_level}{Confidence level of the intervals, between 0 and 1. Default
+0.95. A trend is reported when the p-value is below \code{1 - conf_level}.}
 
-\item{adjust}{An adjustment of the p-values for the number of entries
-tested, if wanted: a method of \code{\link[stats:p.adjust]{stats::p.adjust()}} such as \code{"BH"}.
-Default \code{"none"}: no adjustment is made. When one is asked for, the table
-of tests gains \code{p_adjusted} and the trends are called on it.}
+\item{adjust}{Adjustment of the p-values for the number of tests; a method of
+\code{\link[stats:p.adjust]{stats::p.adjust()}} such as \code{"BH"}. Default \code{"none"}. With an adjustment,
+trends are reported on the adjusted p-values.}
 
-\item{plus}{For keywords only: \code{TRUE} counts the Keywords Plus of the database in place of the
-authors' keywords. Default \code{FALSE}.}
+\item{plus}{Whether to analyse Keywords Plus in place of the author keywords;
+keywords only. Default \code{FALSE}.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE},
+or the type of figure, such as \code{"bar"}.}
 }
 \value{
-A \code{scientometrics_result}. Its table \code{get_results(x, "trends")}
-(also \code{as.data.frame(x)}) has, for \code{"documents"}, one row per year with
-papers, and for a field, one row per entry and year, every year from the
-first to the last of the data. Its columns: \code{year}; \code{name} (the entry, or
-\code{"documents"}); \code{papers} (the papers of the year, or the entry's
-appearances in it); \code{percent} (for \code{"documents"}, of all papers with a
-year; for an entry, its appearances over the papers of that year, 0 in a
-year without papers); \code{rank} (the entry's place among the followed
-entries that year, ties sharing the lowest; \code{NA} without papers; 1 for
-\code{"documents"}); and \code{citations_per_paper} (the mean \code{cited_by_count}
-(\code{TC}) of those papers; \code{NA} without that column, in a year without
-papers, or when one of the papers has no count).
+A \code{scientometrics_result} with two tables. \code{field_production()}
+returns the first only, with one row per year with papers.
 
-For a field with four years of papers or more, a second table
-\code{get_results(x, "tests")} has one row per entry, the fastest risers
-first: \code{name}, \code{papers} (the papers that name it), \code{first_year},
-\code{last_year}, \code{first_percent} and \code{last_percent} (its share of the papers
-of these years), \code{slope} (Sen's slope, in percentage points a year),
-\code{slope_low} and \code{slope_high} (its interval), \code{tau} (Kendall's tau),
-\code{p_value} (Mann-Kendall), \code{p_adjusted} (only with \code{adjust}), \code{trend}
-(\code{"rising"}, \code{"falling"} or \code{"no trend shown"}), \code{serial_p} (after Hamed
-and Rao's correction; \code{NA} when a year is missing), \code{holds} (whether a
-trend called is still called after that correction; \code{NA} when none is
-called), and \code{odds_ratio}, \code{or_low} and \code{or_high} (the odds ratio a year
-and its interval; \code{NA} for an entry on no paper or on every paper).
+\code{get_results(x, "trends")}, one row per entry and year, from the first to
+the last year of the data:
+\itemize{
+\item \code{year}: publication year;
+\item \code{name}: the entry; \code{"documents"} for \code{field_production()};
+\item \code{papers}: number of papers with the entry;
+\item \code{percent}: prevalence, the percentage of the papers of the year; 0 in a
+year without papers. For \code{field_production()}, the percentage of all
+papers with a year;
+\item \code{rank}: rank by \code{papers} in the year, among the entries analysed; ties
+share the lowest rank; \code{NA} without papers;
+\item \code{citations_per_paper}: mean citations of the papers; \code{NA} without papers,
+without a citation column, or when a paper has no count.
+}
 
-Raises \code{scientometrics_bad_input} when \code{data} is not a data frame with
-rows; the field's column, \code{column} or the \code{year} column is absent; the
-year column holds no year; \code{n}, \code{sep} or \code{span} is not valid; \code{remove} is
-given for \code{"documents"}; \code{conf_level} is not between 0 and 1; \code{adjust} is
-not a method of \code{\link[stats:p.adjust]{stats::p.adjust()}}; or the table would pass 20 million
-rows (lower \code{n} or narrow \code{span}). A message counts the papers without a
-year, which are left out. Warns \code{scientometrics_no_converge} when the
-logistic regression of an entry does not converge.
+\code{get_results(x, "tests")}, one row per entry, largest slope first:
+\itemize{
+\item \code{name}, \code{papers}: the entry and the number of papers;
+\item \code{first_year}, \code{last_year}, \code{first_percent}, \code{last_percent}: first and last
+year of the series, and the prevalence in these years;
+\item \code{slope}, \code{slope_low}, \code{slope_high}: Sen's slope, in percentage points per
+year, and confidence interval;
+\item \code{tau}, \code{p_value}: Kendall's tau and p-value of the Mann-Kendall test;
+\item \code{p_adjusted}: adjusted p-value, with \code{adjust};
+\item \code{trend}: \code{"rising"}, \code{"falling"} or \code{"no trend shown"};
+\item \code{serial_p}: p-value after the correction for autocorrelation; \code{NA} when
+the series has a year without papers;
+\item \code{holds}: whether the trend remains significant after this correction; \code{NA}
+without a trend or without \code{serial_p};
+\item \code{odds_ratio}, \code{or_low}, \code{or_high}: odds ratio per year and confidence
+interval; \code{NA} for an entry on every paper or on none.
+}
+
+The table \code{tests} is absent with fewer than four years with papers.
 }
 \description{
-\code{keyword_trends()} follows a corpus over the years. \code{\link[=field_production]{field_production()}}
-gives the annual production, the papers of each year, as bibliometrix's
-\code{summary()} reports it. With a field, it follows the \code{n} most frequent
-entries of that field (as \code{\link[=keyword_descriptives]{keyword_descriptives()}} ranks them over all years) and
-gives, for each year, their appearances and their share of that year's
-papers, then tests whether each entry's share rises or falls. It answers
-"which topics, journals or countries are gaining ground, and which are
-fading?".
+\code{keyword_trends()} estimates the annual prevalence of each keyword and tests
+for a monotonic trend over time. The prevalence of keyword \eqn{i} in year
+\eqn{t} is the percentage of papers with the keyword,
+\deqn{p_{it} = 100 \, x_{it} / N_t,}{p_it = 100 x_it / N_t,}
+where \eqn{x_{it}}{x_it} is the number of papers with the keyword and
+\eqn{N_t}{N_t} the number of papers of the year. Division by
+\eqn{N_t}{N_t} separates change in a topic from growth of the field.
 
-The share of a year's papers that name an entry is tested over the years
-with the Mann-Kendall test (Mann, 1945) and its size is Sen's (1968) slope,
-as Marrone (2019) and Curiac, Banias and Micea (2022) test the yearly
-frequency of a topic; \code{\link[=field_trends]{field_trends()}} gives the statistics and their
-sources. Years that depend on each other make the test too ready to find a
-trend; \code{serial_p} repeats it after Hamed and Rao's (1998) correction for
-that dependence, when no year is missing. The odds ratio a year comes
-from a logistic regression of the papers that name the entry on the year,
-its interval widened by the scatter of the years around the line
-(quasi-binomial). A test needs four years with papers or more. The
-p-values are not adjusted for the number of entries unless \code{adjust} asks
-for it. The latest years are still entering the databases (Curiac et al.,
-2022): leave an incomplete year out with \code{span}.
+The companion functions apply the same estimator to authors, sources,
+countries, institutions and document types. \code{field_production()} gives the
+number of papers per year, without a test; \code{\link[=field_trends]{field_trends()}} tests the
+indicators of a whole field.
 }
-\section{On an analysis}{
+\section{Method}{
 
-Given the result of \code{\link[=data_descriptives]{data_descriptives()}} in place of the papers, the function
-returns the table the analysis already holds and computes nothing. An
-argument that would change the count (\code{span}, \code{remove}, \code{sep} and the
-like) is then refused: it is set in \code{\link[=data_descriptives]{data_descriptives()}}.
+The null hypothesis of no monotonic trend is tested with the Mann-Kendall
+test, an established test of topic frequencies. The rate of change is Sen's slope, the median of the
+slopes between all pairs of years, in percentage points per year, with a
+confidence interval. A quasi-binomial logistic regression of
+keyword occurrence on year gives the odds ratio per year, with a confidence
+interval adjusted for overdispersion.
+}
+
+\section{Assumptions}{
+
+\itemize{
+\item The Mann-Kendall test assumes serially independent years. Positive
+autocorrelation inflates the type I error rate; \code{serial_p} is the p-value
+after the Hamed-Rao variance correction.
+\item P-values are unadjusted for the number of keywords by default; \code{adjust = "BH"} controls the false discovery rate.
+\item At least four years with papers are required.
+}
+}
+
+\section{Interpretation}{
+
+A slope of 0.5 is an increase in prevalence of half a percentage point per
+year. A non-significant test is compatible with a stable, a non-monotonic or
+an imprecisely estimated series. Incomplete indexing of the most recent
+years biases the number of papers; \code{span} and \code{drop}
+exclude such years.
+}
+
+\section{Stored results}{
+
+With a result of \code{\link[=data_descriptives]{data_descriptives()}} as \code{data}, the functions return the
+stored tables without computation; \code{n} has no effect. Arguments that change
+the analysis, such as \code{span} or \code{remove}, raise an error.
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; no column for the field
+or the years; years that are missing throughout or are not integers; no
+paper in \code{span}; \code{remove} in \code{field_production()}; more than 20 million rows
+in the table \code{trends}.
+\item Warning \code{scientometrics_no_converge}: no convergence of the logistic
+regression of an entry.
+\item Message: number of papers without a year, which are excluded; number of
+entries excluded by \code{remove}, and the values not found.
+}
 }
 
 \examples{
@@ -247,27 +272,7 @@ topics <- keyword_trends(papers, n = 3)
 topics
 get_results(topics, analysis = "tests")
 }
-\references{
-Curiac, C.-D., Banias, O., & Micea, M. (2022). Evaluating research trends
-from journal paper metadata, considering the research publication
-latency. \emph{Mathematics, 10}(2), 233. \doi{10.3390/math10020233}
-
-Hamed, K. H., & Rao, A. R. (1998). A modified Mann-Kendall trend test for
-autocorrelated data. \emph{Journal of Hydrology, 204}(1-4), 182-196.
-\doi{10.1016/S0022-1694(97)00125-X}
-
-Mann, H. B. (1945). Nonparametric tests against trend. \emph{Econometrica,
-13}(3), 245-259. \doi{10.2307/1907187}
-
-Marrone, M. (2019). Application of entity linking to identify research
-fronts and trends. \emph{Scientometrics, 122}(1), 357-379.
-\doi{10.1007/s11192-019-03274-x}
-
-Sen, P. K. (1968). Estimates of the regression coefficient based on
-Kendall's tau. \emph{Journal of the American Statistical Association,
-63}(324), 1379-1389. \doi{10.1080/01621459.1968.10480934}
-}
 \seealso{
-\code{\link[=keyword_descriptives]{keyword_descriptives()}} for the counts over all years; \code{\link[=field_trends]{field_trends()}}
-for the trends of a whole field; \code{\link[=keyword_descriptives]{keyword_descriptives()}}.
+\code{\link[=keyword_descriptives]{keyword_descriptives()}} for the counts over all years;
+\code{\link[=field_trends]{field_trends()}} for the indicators of a whole field.
 }

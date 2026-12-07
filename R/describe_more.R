@@ -20,65 +20,70 @@
 .bb_network_columns <- c(authors = "AU", keywords = "DE", keywords_plus = "ID", countries = "AU_CO",
                          institutions = "AU_UN", sources = "SO", references = "CR")
 
-#' Build a co-authorship, co-word or other bibliometric network
+#' Construct a bibliometric network
 #'
 #' @description
-#' `network_of()` builds the network of one field of the papers with the
-#' bibnets package: who writes with whom, which keywords appear together,
-#' which countries or institutions collaborate, which sources or references
-#' share papers. It answers which entries of a field are linked through the
-#' papers, and how strongly, and returns the links as a data frame that the
-#' functions of bibnets take as it is.
+#' A bibliometric network consists of the entries of a field, such as authors or
+#' keywords, and weighted links between them. `network_of()` constructs the
+#' network of one field with the bibnets package and returns the links as a data
+#' frame.
 #'
-#' Two entries are linked when they appear in the same paper. The arguments
-#' `counting`, `similarity`, `threshold`, `min_occur` and `n` (the `top_n` of
-#' bibnets) are those of bibnets, with the same defaults and the same
-#' meaning; nothing is added to them and nothing is chosen for them. The
-#' data is first cut to `span` and, with `remove`, the values to leave out
-#' are taken from the column the network is built from. [plot_network()]
-#' and [plot_map()] take the same arguments.
+#' @section Method:
+#' Each network is constructed by a function of bibnets, with the default `type`
+#' of that function:
+#' * `"authors"`, `"countries"`, `"institutions"`: co-authorship. Two entries are
+#'   linked by the papers they have in common ([bibnets::author_network()],
+#'   [bibnets::country_network()], [bibnets::institution_network()]).
+#' * `"keywords"`, `"keywords_plus"`: co-occurrence. Two keywords are linked by
+#'   the papers with both ([bibnets::keyword_network()]).
+#' * `"sources"`: bibliographic coupling. Two sources are linked by the references
+#'   cited in both ([bibnets::source_network()]).
+#' * `"references"`: co-citation. Two references are linked by the papers that
+#'   cite both ([bibnets::reference_network()]).
+#'
+#' The arguments `counting`, `similarity`, `threshold` and `min_occur`, and `n` as
+#' `top_n`, are passed to bibnets, where the methods are defined.
 #'
 #' @inheritParams keyword_descriptives
-#' @param network The nodes: `"authors"` (default), `"keywords"`,
+#' @param network Nodes of the network: `"authors"` (default), `"keywords"`,
 #'   `"keywords_plus"`, `"countries"`, `"institutions"`, `"sources"` or
-#'   `"references"`. Each goes to its bibnets function:
-#'   [bibnets::author_network()], [bibnets::keyword_network()],
-#'   [bibnets::country_network()], [bibnets::institution_network()],
-#'   [bibnets::source_network()], [bibnets::reference_network()].
-#' @param counting How a paper counts for a link, as in bibnets: `"full"`
-#'   (default), `"fractional"`, `"paper"`, `"strength"`, and for authors the
-#'   methods by position (`"harmonic"`, `"arithmetic"`, `"geometric"`,
-#'   `"first_last"` and the others).
-#' @param similarity How a link is put in proportion to its two ends, as in
-#'   bibnets: `"none"` (default), `"association"`, `"cosine"`, `"jaccard"`,
+#'   `"references"`.
+#' @param counting Counting method of bibnets: `"full"` (default), `"fractional"`,
+#'   `"paper"` or `"strength"`; for authors also the methods by position on the
+#'   byline, such as `"harmonic"`, `"arithmetic"`, `"geometric"` and
+#'   `"first_last"`.
+#' @param similarity Normalisation of the weights by the frequencies of the two
+#'   entries: `"none"` (default), `"association"`, `"cosine"`, `"jaccard"`,
 #'   `"inclusion"` or `"equivalence"`.
-#' @param threshold The smallest weight a link is kept at. Default 0: all.
-#' @param min_occur The fewest papers an entry is kept with. Default 1.
-#' @param n Keep the `n` entries with most papers and the links among them (the
-#'   `top_n` of bibnets): a whole number of 1 or more; `NULL`, `Inf` or `"all"`
-#'   keeps every entry. Default `NULL`: every entry.
-#' @param column The column that holds the nodes. Default `NULL`: `AU`, `DE`,
-#'   `ID`, `AU_CO`, `AU_UN`, `SO` or `CR`.
+#' @param threshold Minimum weight of a link. Default 0, all links.
+#' @param min_occur Minimum number of papers per entry. Default 1. bibnets does
+#'   not apply it with a counting method by position.
+#' @param n Number of entries in the network, the most frequent first; a positive
+#'   integer. Default `NULL`, all entries, as are `Inf` and `"all"`.
+#' @param column Column of the nodes. Default `NULL`, the column of the field:
+#'   `AU`, `DE`, `ID`, `AU_CO`, `AU_UN`, `SO` or `CR`.
+#' @param cited References of the papers, for papers read without references: the
+#'   table of [reference_read()] or [reference_extract()], read with `id` and
+#'   matched to `data` by `id`. The table excludes references of papers without a
+#'   year. Default `NULL`, the references in `data`.
 #' @param ... Further arguments of the bibnets function, such as `type`,
-#'   `attention` or `self_loops`. `top_n`, the earlier name of `n`, is taken for
-#'   this version with a warning of class `scientometrics_renamed`.
+#'   `attention` or `self_loops`. The earlier argument name `top_n` for `n` is
+#'   accepted with a warning.
 #'
-#' @param cited The references of the papers, for papers read without them:
-#'   the table of [reference_read()] (or [reference_extract()]) read with
-#'   `id`, matched to `data` by `id` (see [reference_read()]). The
-#'   references of a paper without a year are not in the table. Default
-#'   `NULL`: the references are in `data`.
-#' @return A `bibnets_network`, a data frame as bibnets returns it, one row
-#'   per link: `from`, `to`, `weight` (after `counting` and `similarity`) and
-#'   `count` (the papers the two share). bibnets writes the entries in
-#'   capitals. `as.data.frame()` gives the plain data frame, and
-#'   `bibnets::prune()`, `bibnets::backbone()`, `bibnets::to_igraph()` and
-#'   the other bibnets functions take it as it is.
+#' @return A `bibnets_network`, a data frame with one row per link:
+#'   * `from`, `to`: the two entries, in capitals;
+#'   * `weight`: weight of the link, after `counting` and `similarity`;
+#'   * `count`: number of papers in common; for sources, number of references in
+#'     common.
 #'
-#'   Raises `scientometrics_bad_input` when `data` is not a data frame, the
-#'   column is missing or `sep` is not one string, and
-#'   `scientometrics_missing_package` when bibnets is not installed. An
-#'   argument bibnets refuses is refused by bibnets, with its own error.
+#' @section Conditions:
+#' * Error `scientometrics_bad_input`: invalid argument; no column for the nodes;
+#'   no paper in `span`; `remove` with the references of `cited`.
+#' * Error `scientometrics_missing_package`: bibnets is not installed.
+#' * Warning `scientometrics_renamed`: use of `top_n`.
+#' * Message: number of values excluded by `remove`, and the values not found.
+#'
+#' Invalid values of the arguments of bibnets raise the errors of bibnets.
 #'
 #' @examples
 #' papers <- data.frame(
@@ -93,9 +98,9 @@
 #'                         similarity = "jaccard")
 #'   print(jaccard)
 #' }
-#' @seealso [plot_network()] and [plot_map()] to draw the network,
-#'   [keyword_cooccurrence()] for the links between two different fields,
-#'   [bibnets::author_network()].
+#' @seealso [plot_network()] and [plot_map()] to draw the network; [networks()] to
+#'   analyse networks; [keyword_cooccurrence()] for the association between two
+#'   fields.
 #' @export
 network_of <- function(data,
                     network = c("authors", "keywords", "keywords_plus", "countries", "institutions", "sources", "references"),
@@ -134,62 +139,63 @@ network_of <- function(data,
 
 # ---- co-occurrence of two fields -----------------------------------------------
 
-#' Count the papers that share an entry of one field and an entry of another
+#' Cross-tabulate the entries of two fields
 #'
 #' @description
-#' `keyword_cooccurrence()` counts, for each pair of an entry of one field and an
-#' entry of another, the papers that carry both: which keywords each country
-#' writes about, which sources each keyword is published in. It answers how
-#' two fields are tied together, and which pairs occur more often than the
-#' totals of the two entries lead one to expect.
+#' `keyword_cooccurrence()` counts the papers with each pair of a keyword and an
+#' entry of a second field, such as a country or a source, and compares each count
+#' with the count expected from the totals of the two entries. The companion
+#' functions cross-tabulate authors, sources, countries, institutions and document
+#' types with a second field.
 #'
-#' The `n` most frequent entries of the field and the `by_n` most frequent of
-#' `by` are followed, ranked as [keyword_descriptives()] ranks them; a paper counts
-#' once for a pair. Over the table of the pairs followed, with \eqn{n_{ij}}
-#' the papers of a pair, \eqn{n_{i+}} and \eqn{n_{+j}} the sums of its row
-#' and its column and \eqn{n_{++}} the sum of the table, `expected` is
-#' \eqn{n_{i+} n_{+j} / n_{++}} and `residual` the Pearson residual
-#' \eqn{(n_{ij} - expected) / \sqrt{expected}}. The residual describes the
-#' table and is not a test: a paper with several entries is in several
-#' cells.
+#' @section Estimator:
+#' The table contains the `n` most frequent entries of the field and the `by_n`
+#' most frequent entries of `by`, counted as in [keyword_descriptives()]. A paper
+#' counts once for a pair. With \eqn{n_{ij}}{n_ij} the number of papers with
+#' entries \eqn{i} and \eqn{j}, \eqn{n_{i+}}{n_i+} and \eqn{n_{+j}}{n_+j} the row
+#' and column sums and \eqn{n_{++}}{n_++} the sum of the table, the expected count
+#' and the Pearson residual are
+#' \deqn{E_{ij} = \frac{n_{i+} n_{+j}}{n_{++}}, \qquad r_{ij} = \frac{n_{ij} -
+#' E_{ij}}{\sqrt{E_{ij}}}.}{E_ij = n_i+ n_+j / n_++, r_ij = (n_ij - E_ij) /
+#' sqrt(E_ij).}
+#'
+#' @section Interpretation:
+#' A positive residual indicates more papers with both entries than expected under
+#' independence, and a negative residual fewer. The residual is descriptive: a
+#' paper with several entries contributes to several cells, and the cells are not
+#' independent. Expected counts and percentages depend on `n` and `by_n`.
 #'
 #' @inheritParams keyword_descriptives
-#' @param by The field to cross the entries with: `"countries"`,
-#'   `"keywords"`, `"authors"`, `"sources"`, `"institutions"`,
-#'   `"keywords_plus"` or `"document_types"`; not the field of the function
-#'   itself.
-#' @param n How many of the most frequent entries of the field to follow: a
-#'   whole number of 1 or more, or `Inf` or `"all"` for every one. Default 20,
-#'   as everywhere in the package. `n` counts entries, and an entry takes one
-#'   row for each entry of `by` it shares a paper with, so the table can be
-#'   up to `n` times `by_n` rows long.
-#' @param column,by_column A column to read in place of the field's own, for
-#'   the field and for `by`. Default `NULL`: the field's own column.
+#' @param by Second field: `"countries"`, `"keywords"`, `"keywords_plus"`,
+#'   `"authors"`, `"sources"`, `"institutions"` or `"document_types"`. Default
+#'   `"countries"`; for `country_cooccurrence()`, `"keywords"`.
+#' @param n Number of entries of the field in the table, the most frequent first;
+#'   a positive integer, `Inf` or `"all"`. Default 20.
+#' @param by_n Number of entries of `by` in the table, the most frequent first; a
+#'   positive integer, `Inf` or `"all"`. Default `n`.
+#' @param column,by_column Columns analysed in place of the columns of the field
+#'   and of `by`. Default `NULL`.
+#' @param remove Values excluded from both fields, such as the search terms of the
+#'   study: a character vector, or a data frame, .xlsx or .csv file with the
+#'   values in the first column. Whole values are matched, ignoring case and
+#'   repeated spaces. Default `NULL`.
 #'
-#' @param remove Values left out of the count: the search terms of the study
-#'   (`learning analytics` in a study of learning analytics) or words too
-#'   general to say anything. A character vector, or a data frame or file
-#'   whose first column holds them. Only a whole value is left out, never
-#'   part of one; capitals and spacing are overlooked. The data is not
-#'   changed, and a message counts what was left out. Default `NULL`:
-#'   nothing.
-#' @param by_n How many of the most frequent entries of `by` to follow: one
-#'   whole number. Default: `n`.
-#' @return A `scientometrics_result`. `get_results(x, "cooccurrence")` has
-#'   one row per pair of followed entries that share at least one paper,
-#'   most papers first (then `name`, then `by`): `name` (the entry of
-#'   the subject), `by` (the entry of `by`), `papers` (papers with both),
-#'   `percent_name` (the pair's percent of the papers of `name` over the
-#'   pairs followed), `percent_by` (the same for `by`), `expected` (the
-#'   papers the totals give the pair, were the two unrelated) and `residual`
-#'   (the Pearson residual: above 0, more papers than expected).
-#'   `plot(x, type = )` draws it as a matrix of bubbles (the default), a
-#'   heatmap and other figures listed in [plot.scientometrics_result()].
+#' @return A `scientometrics_result` with one table. `plot(x, type = )` draws the
+#'   figures listed in [plot.scientometrics_result()].
 #'
-#'   Raises `scientometrics_bad_input` when `data` is not a data frame,
-#'   `by` is not a field, the two are the same field read from the
-#'   same column, `n` or `by_n` is not a whole number of 1 or more, `sep` is
-#'   not one string, or a column is missing.
+#'   `get_results(x, "cooccurrence")`, one row per pair with at least one paper,
+#'   most papers first:
+#'   * `name`, `by`: entries of the field and of `by`;
+#'   * `papers`: number of papers with both entries;
+#'   * `percent_name`, `percent_by`: `papers` as a percentage of the sum over the
+#'     pairs of `name` and over the pairs of `by`;
+#'   * `expected`: expected count under independence;
+#'   * `residual`: Pearson residual.
+#'
+#' @section Conditions:
+#' * Error `scientometrics_bad_input`: invalid argument; no column for a field; no
+#'   paper in `span`; the same field and column twice.
+#' * Message: number of entries excluded by `remove`, and the values not found.
 #'
 #' @examples
 #' papers <- data.frame(
@@ -200,8 +206,8 @@ network_of <- function(data,
 #' # MOOCS is in two Finnish papers; LEARNING ANALYTICS in one Finnish and one Spanish.
 #' keyword_cooccurrence(papers, by = "countries")
 #' keyword_cooccurrence(papers, by = "countries", n = 1)
-#' @seealso [keyword_descriptives()] for each field alone, [network_of()] for the
-#'   links within one field.
+#' @seealso [keyword_descriptives()] for one field; [network_of()] for links within
+#'   one field; [keyword_combinations()] for combinations of entries of one field.
 #' @name keyword_cooccurrence
 #' @usage NULL
 .cooccurrence <- function(data, what = "keywords", by = "countries", n = 20, column = NULL, by_column = NULL,

@@ -2,7 +2,7 @@
 % Please edit documentation in R/authors.R
 \name{author_positions}
 \alias{author_positions}
-\title{Count the places of each author on the byline and the credit they take}
+\title{Estimate byline positions and authorship credit}
 \usage{
 author_positions(
   data,
@@ -20,128 +20,143 @@ author_positions(
 }
 \arguments{
 \item{data}{A bibliography (\code{\link[=data_tidy]{data_tidy()}}, \code{\link[=data_read]{data_read()}}) or a bibliometrix
-data frame, one row per paper, with authors (\code{AU}) in the order of the
-byline. A year (\code{PY}) is needed only with \code{span}, and a \code{gender} column
-only with \code{gender}.}
+data frame, one row per paper, with authors (\code{AU}) in byline order. A
+year (\code{PY}) is required for \code{span} and \code{drop}, a \code{gender} column for
+\code{gender}.}
 
-\item{n}{How many authors to return, those with most papers first (then most
-credit): a whole number of 1 or more, or \code{Inf} or \code{"all"} for every one.
-Default 20.}
+\item{n}{Number of authors returned, ranked by papers, then by credit; a
+positive integer, \code{Inf} or \code{"all"}. Default 20.}
 
-\item{counting}{The credit an author takes for a paper:
-\code{"flae_normalized"} (default), \code{"fractional"}, \code{"full"},
-\code{"harmonic_parabolic"}, \code{"first"}, \code{"last"}, \code{"harmonic"} or
-\code{"position_weighted"}, by its whole name (see Details).}
+\item{counting}{Counting method, by its full name: \code{"flae_normalized"}
+(default), \code{"fractional"}, \code{"full"}, \code{"harmonic_parabolic"}, \code{"first"},
+\code{"last"}, \code{"harmonic"} or \code{"position_weighted"}; see Estimator.}
 
-\item{position_weights}{For \code{counting = "position_weighted"}: positive
-weights for the places on the byline, the first author's first. On each
-paper they are divided by their sum; the last weight serves every later
-place. Default \code{c(1, 0.8, 0.6, 0.4)}.}
+\item{position_weights}{Positive weights of the byline positions, first
+author first, for \code{counting = "position_weighted"}. The last weight
+applies to all later positions. Default \code{c(1, 0.8, 0.6, 0.4)}.}
 
-\item{gender}{\code{"female"} or \code{"male"}: the table of the women or of the
-men alone. \code{"compared"}: the table of all, with a column \code{gender} and a
-further table \code{gender} that sets women, men and the authors left
-unassigned side by side. The genders are read from the \code{gender} column
-that \code{\link[=gender_infer]{gender_infer()}} adds. Default \code{NULL}: gender is not looked at.}
+\item{gender}{Analysis by gender, from the \code{gender} column of
+\code{\link[=gender_infer]{gender_infer()}}:
+\itemize{
+\item \code{NULL} (default): all authors, without gender;
+\item \code{"female"}, \code{"male"}: women or men only;
+\item \code{"compared"}: all authors, with a second table by gender.
+}}
 
-\item{sep}{The separator between the values of one cell. Default \code{";"}.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)},
+both included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers.}
 
-\item{remove}{Values left out of the entries described: the
-search terms of the study or words too general to say anything. A
-character vector, or a data frame or file whose first column holds them.
-Only a whole value is left out, never part of one; capitals and spacing
-are overlooked. The data is not changed, and a message counts what was
-left out. Default \code{NULL}: nothing.}
+\item{remove}{Authors excluded from the table: a character vector, or a
+data frame or file with the names in the first column. Whole names are
+matched without regard to capitals and spacing. Default \code{NULL}.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE},
+or the type of figure, such as \code{"bar"}.}
 }
 \value{
-A \code{scientometrics_result} of kind \code{"positions"}, a list of data
-frames.
+A \code{scientometrics_result} with one table, or two with \code{gender = "compared"}. \code{plot()} draws the positions of each author; \code{plot(x, type = "gender")} draws the comparison by gender.
 
-\code{get_results(x, "positions")}, one row per author, at most \code{n}: \code{author},
-\code{papers}, \code{credit} (under \code{counting}), \code{sole}, \code{first}, \code{last},
-\code{middle}, \code{multi_authored} (papers with two authors or more),
-\code{percent_first}, \code{percent_last} and \code{percent_middle} (of
-\code{multi_authored}; \code{NA} without any), \code{lead}, and with
-\code{gender = "compared"} the author's \code{gender}.
+\code{get_results(x, "positions")}, one row per author, at most \code{n}:
+\itemize{
+\item \code{author}, \code{papers}: name and number of papers;
+\item \code{credit}: sum of the credits under \code{counting};
+\item \code{sole}, \code{first}, \code{last}, \code{middle}: number of papers in each position;
+\item \code{multi_authored}: number of papers with at least two authors;
+\item \code{percent_first}, \code{percent_last}, \code{percent_middle}: percentages of
+\code{multi_authored}; \code{NA} without such papers;
+\item \code{lead}: whether the author is the first or sole author of a paper;
+\item \code{gender}: with \code{gender = "compared"}.
+}
 
-With \code{gender = "compared"}, \code{get_results(x, "gender")}, one row per
-gender over all its authors, not the first \code{n}: \code{gender}, \code{authors},
-\code{papers}, \code{papers_per_author}, \code{median_papers}, \code{credit_per_author},
-\code{percent_sole} (of its authorships), \code{percent_first}, \code{percent_last},
-\code{percent_middle} (of its authorships on papers with two authors or
-more) and \code{percent_lead} (of its authors). \code{plot(x, type = "gender")}
-draws it.
-
-Raises \code{scientometrics_bad_input} when \code{data} is not a data frame of
-papers or has no authors, when no paper has an author, when \code{n},
-\code{counting}, \code{position_weights}, \code{gender} or \code{sep} is not as described,
-when no author is left after \code{remove}, and when no author has the
-gender asked for.
+\code{get_results(x, "gender")}, one row per gender (\code{"female"}, \code{"male"},
+\code{"unassigned"}), over all authors regardless of \code{n}:
+\itemize{
+\item \code{authors}, \code{papers}: numbers of authors and authorships;
+\item \code{papers_per_author}, \code{median_papers}, \code{credit_per_author}: mean and
+median papers and mean credit per author;
+\item \code{percent_sole}: percentage of the authorships;
+\item \code{percent_first}, \code{percent_last}, \code{percent_middle}: percentages of the
+authorships on papers with at least two authors; \code{NA}
+without such authorships;
+\item \code{percent_lead}: percentage of lead authors among the authors.
+}
 }
 \description{
-\code{author_positions()} gives, for each author, the papers, the credit for
-them under a counting method, and how often the author is the only
-author, the first, the last or in the middle of the byline. It answers
-who leads the papers of a field and who contributes to them, and how a
-ranking of authors moves with the way a paper is shared among them.
+\code{author_positions()} counts, for each author, the papers as sole, first,
+middle and last author, and the credit for these papers under a counting
+method. Full and fractional counting measure participation and
+contribution; the other methods depend on the position on
+the byline.
 }
-\details{
-The first and the last author are read on papers with two authors or
-more; a paper with one author is \code{sole}, counted apart. The shares are of
-the author's papers with two authors or more. \code{lead} is \code{TRUE} for an
-author who is the first or the only author of at least one paper
-(Milojevic, Radicchi & Walsh, 2018); their further rule for bylines in
-alphabetical order needs the corresponding author, which the data does
-not hold, and is not applied. In a field that lists authors
-alphabetically the place says nothing: see \code{\link[=authorship_order]{authorship_order()}} first.
+\section{Estimator}{
 
-\code{counting} sets the credit an author takes for a paper of \code{n} authors, in
-which the author holds place \code{i}. Every method but \code{"full"} gives the
-paper away once: the credits of a paper add to 1.
+On a paper with \eqn{n} authors, the author in position \eqn{i} receives
+the credit \eqn{c_i}{c_i}. The credit of an author is the sum over papers.
 \itemize{
-\item \code{"full"} gives each author 1, and \code{"fractional"} gives each \code{1/n}.
-Waltman (2016) reads the two as measures of different things,
-participation and contribution.
-\item \code{"first"} and \code{"last"} give the whole paper to one author.
-\item \code{"flae_normalized"} (the default) is the first-last-author-emphasis of
-Tscharntke et al. (2007): the first author takes all of the paper, the
-last author half of it, and each author between them \code{1/n}. As
-published, the credits of a paper add to more than 1 (2.1 for five
-authors); here they are divided by their sum (0.476, 0.095, 0.095,
-0.095, 0.238 for five authors). The division is an adaptation, not the
-published scoring.
-\item \code{"harmonic_parabolic"} gives most to the first and the last author and
-least to the middle of the byline (Aziz & Rozing, 2013):
-\deqn{\frac{1 + |n + 1 - 2i|}{n^2/2 + n(1 - D)},}{(1 + |n + 1 - 2i|) /
-  (n^2 / 2 + n (1 - D)),}
-with \code{D = 0} for an even number of authors and \verb{1 / (2n)} for an odd
-one: 3/7, 1/7, 3/7 for three authors. Against the contribution
-statements of papers in chemical biology it distributed the credit as
-the authors' tasks did better than the arithmetic, fractional,
-geometric and harmonic methods (Sundling, 2023).
-\item \code{"harmonic"} gives \code{1/i}, divided by its sum over the paper (Hagen,
-2008), and \code{"position_weighted"} the weights of \code{position_weights},
-divided by their sum over the paper. Both put the last author lowest or
-near it; the choice between them is a judgement.
+\item \code{"flae_normalized"} (default): first-last-author emphasis, with \eqn{w_1 = 1}{w_1 = 1}, \eqn{w_n = 1/2}{w_n = 1/2} and
+\eqn{w_i = 1/n}{w_i = 1/n} for the middle authors, divided by the sum of
+the weights: 0.476, 0.095, 0.095, 0.095 and 0.238 for five authors. The
+published scores are undivided and sum to more than 1.
+\item \code{"fractional"}: \eqn{c_i = 1/n}{c_i = 1/n}.
+\item \code{"full"}: \eqn{c_i = 1}{c_i = 1}.
+\item \code{"harmonic_parabolic"}: weights highest
+for the first and last author,
+\deqn{c_i = \frac{1 + |n + 1 - 2i|}{n^2/2 + n(1 - D)},}{c_i = (1 + |n +
+  1 - 2i|) / (n^2 / 2 + n (1 - D)),}
+with \eqn{D = 0} for even \eqn{n} and \eqn{D = 1/(2n)} for odd \eqn{n}:
+3/7, 1/7 and 3/7 for three authors.
+\item \code{"first"}, \code{"last"}: \eqn{c_i = 1}{c_i = 1} for the first (last) author,
+0 for the others.
+\item \code{"harmonic"}: \eqn{1/i}{1/i}, divided by the sum over the paper.
+\item \code{"position_weighted"}: the weights in \code{position_weights}, divided by the
+sum over the paper.
 }
 
-The credit of a paper is shared among all its authors before \code{remove}
-leaves any out. The papers are those in the data: on an export about one
-topic they are the author's papers on that topic, not the author's work.
+The credits of a paper sum to 1 under every method except \code{"full"}. Credit
+is computed before \code{remove} excludes authors.
 }
+
+\section{Interpretation}{
+
+First, middle and last positions refer to papers with at least two
+authors; papers with one author are counted as \code{sole}. A lead author is
+the first or sole author of at least one paper. Alphabetical bylines receive no separate treatment.
+
+In papers of chemical biology, harmonic parabolic counting agreed better
+with statements of author contributions than arithmetic, fractional,
+geometric and harmonic counting.
+}
+
+\section{Assumptions}{
+
+\itemize{
+\item Positions are informative where authors are ordered by contribution.
+\code{\link[=authorship_order]{authorship_order()}} estimates the prevalence of alphabetical order.
+\item Authors are identified by name, without regard to capitals and spacing.
+Homonyms count as one author and name variants as several;
+\code{\link[=author_clean]{author_clean()}} unifies variants.
+\item Counts refer to the papers of the corpus.
+}
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; no authors in the
+data; no \code{gender} column with \code{gender}; no author of the requested
+gender; no author left after \code{remove}.
+\item Message: number of names repeated on a paper, counted once; number of
+papers without authors.
+}
+}
+
 \examples{
 papers <- data.frame(
   AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M;KIM J"),
@@ -150,35 +165,6 @@ papers <- data.frame(
 author_positions(papers)
 author_positions(papers, counting = "fractional")
 author_positions(papers, counting = "harmonic_parabolic", n = 2)
-}
-\references{
-Aziz, N. A., & Rozing, M. P. (2013). Profit (p)-index: The degree to
-which authors profit from co-authors. \emph{PLoS ONE, 8}(4), e59814.
-\doi{10.1371/journal.pone.0059814}
-
-Hagen, N. T. (2008). Harmonic allocation of authorship credit:
-Source-level correction of bibliometric bias assures accurate publication
-and citation analysis. \emph{PLoS ONE, 3}(12), e4021.
-\doi{10.1371/journal.pone.0004021}
-
-Milojevic, S., Radicchi, F., & Walsh, J. P. (2018). Changing demographics
-of scientific careers: The rise of the temporary workforce. \emph{Proceedings
-of the National Academy of Sciences, 115}(50), 12616-12623.
-\doi{10.1073/pnas.1800478115}
-
-Sundling, P. (2023). Author contributions and allocation of authorship
-credit: Testing the validity of different counting methods in the field
-of chemical biology. \emph{Scientometrics, 128}(5), 2737-2762.
-\doi{10.1007/s11192-023-04680-y}
-
-Tscharntke, T., Hochberg, M. E., Rand, T. A., Resh, V. H., & Krauss, J.
-(2007). Author sequence and credit for contributions in multiauthored
-publications. \emph{PLoS Biology, 5}(1), e18.
-\doi{10.1371/journal.pbio.0050018}
-
-Waltman, L. (2016). A review of the literature on citation impact
-indicators. \emph{Journal of Informetrics, 10}(2), 365-391.
-\doi{10.1016/j.joi.2016.02.007}
 }
 \seealso{
 \code{\link[=authorship_order]{authorship_order()}} to check the bylines for alphabetical order

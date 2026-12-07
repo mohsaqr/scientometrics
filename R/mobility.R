@@ -118,127 +118,119 @@
                move_year = moved, returned = NA, from = if (directional) from else NA_character_))
 }
 
-#' Find the authors who move: migrants and travellers between countries or institutions
+#' Classify the international and institutional mobility of authors
 #'
 #' @description
-#' `author_mobility()` reads the affiliation of every author on every paper
-#' and finds the authors who are in one place and later in another. It
-#' answers "who moved, from where to where and when?", and "which countries
-#' send and receive researchers?".
+#' `author_mobility()` infers the mobility of authors from changes of
+#' affiliation between publications, and classifies
+#' authors by the countries or institutions of their papers.
 #'
-#' The places of an author are read year by year, and the places of the
-#' first year are the **origin**. Following Robinson-Garcia et al. (2019):
+#' @section Classification:
+#' Let \eqn{O} be the set of countries (or institutions) in the first
+#' publication year of an author, the origin, and \eqn{A_t}{A_t} the set in a
+#' later year \eqn{t}.
+#' * **Not mobile**: one and the same country in all years.
+#' * **Migrant**: no country of origin in at least one later year,
+#'   \eqn{A_t \cap O = \emptyset}{A_t and O disjoint} for some \eqn{t}. The
+#'   column `returned` records a later return to a country of origin.
+#' * **Traveller, directional**: several countries in total, with a single
+#'   country of origin retained in every year.
+#' * **Traveller, non-directional**: several countries of origin, at least one
+#'   retained in every year.
 #'
-#' * a **migrant** is later affiliated, in at least one year, without any
-#'   place of the origin: the tie with the origin is broken. `returned` says
-#'   whether a place of the origin comes back in a later year;
-#' * a **traveller** has several places, and every year keeps a place of the
-#'   origin. A traveller is `"directional"` when the origin is one place and
-#'   another is added later, and `"nondirectional"` when the first year
-#'   already holds several places, so that no one place is the origin. A
-#'   non-directional traveller need not add a place: an author in Japan and
-#'   Korea in the first year and in Japan afterwards is one;
-#' * an author always in one place is **not mobile**.
+#' @section Assumptions:
+#' * The affiliation on a paper is a proxy for location. The year of a move is
+#'   the year of the first paper from the new country, which follows the actual
+#'   move by the publication delay.
+#' * Moves between two publications, or outside the corpus, are unobserved.
+#' * Authors are linked across papers by author identifier, or by name where no
+#'   identifier exists. Homonyms produce false moves, and name variants conceal
+#'   true moves. [author_clean()] unifies name variants, `by_name = FALSE`
+#'   restricts the analysis to identifiers, and the column `followed_by`
+#'   records the link of each author.
+#' * Variants of a country name count as one country. England, Scotland, Wales
+#'   and Northern Ireland are the United Kingdom.
+#' @param data A bibliography, one row per paper, with authors, a year, and the
+#'   place of each author in byline order. For countries, this is the column
+#'   `country` (or `AU_CO`) of [country_extract()].
+#' @param level Places compared:
+#'   * `"country"` (default);
+#'   * `"institution"`: the column `author_institutions`, present in records of
+#'     the OpenAlex API and added by [institution_clean()], which applies merged
+#'     names. Without this column, institutions are read from the addresses of
+#'     Scopus CSV, Web of Science, Dimensions and PubMed exports. Other data
+#'     requires a column `institutions` with one entry per author.
+#' @param n Number of mobile authors in the table `authors` and in the figures,
+#'   ranked by papers; a positive integer, `Inf` or `"all"`. Default 20. The
+#'   tables `types`, `flows` and `places` include all authors.
+#' @param by_name Whether authors without an identifier are linked by name;
+#'   `TRUE` or `FALSE`. Default `TRUE`. `FALSE` excludes these authorships.
+#' @param min_papers Minimum number of papers per author with a place and a
+#'   year; an integer of at least 2. Default 2.
+#' @param span First and last year of the analysis, such as `c(2000, 2025)`,
+#'   both included; `NA` leaves an end open. Papers outside the span and papers
+#'   without a year are excluded before the analysis. Default `NULL`, all
+#'   papers.
+#' @param drop Years excluded before the analysis, such as `2026` for an
+#'   incomplete year. Default `NULL`.
+#' @param sep Separator between the values of one cell. Default `";"`. Several
+#'   places of one author are separated by `"|"`.
+#' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`,
+#'   or the type of figure, such as `"network"`.
 #'
-#' A change of spelling is not a move. Capitals are overlooked, and a country
-#' written two ways (`"USA"`, `"United States"`) is one country, as in
-#' [country_collaboration()]; England, Scotland, Wales and Northern Ireland
-#' are the United Kingdom. A country written under several names is shown
-#' under the one they share on the map (`"UK"`).
+#' @return A `scientometrics_result` with four tables. The figures include the
+#'   authors in the table `authors`; a caption states the omission of
+#'   mobile authors.
+#'   * `plot(x)`: number of migrants and travellers in each flow;
+#'   * `plot(x, type = "map")` or [plot_map()]: flows as arrows on a world map,
+#'     with countries shaded by immigrants minus emigrants;
+#'   * `plot(x, type = "network")` or [plot_network()]: directed network of
+#'     places, with arrow width by number of authors and node size by in-degree.
 #'
-#' Only what the papers show is seen: a move that leaves no paper before or
-#' after it is not found, and the year of a move is the year of the first
-#' paper from the new place.
+#'   `get_results(x, "authors")`, one row per mobile author:
+#'   * `rank`, `name`: rank by papers and name;
+#'   * `type`, `direction`: `"migrant"` or `"traveller"`, and
+#'     `"directional"` or `"nondirectional"` for travellers;
+#'   * `origin`: places of the first year;
+#'   * `destination`: first new place, or the first in alphabetical order among
+#'     new places of the same year; `NA` for non-directional travellers;
+#'   * `destinations`: all new places, by year of the first paper; `NA` without
+#'     a new place;
+#'   * `first_year`, `move_year`, `last_year`: years of the first paper, the
+#'     first paper from a new place and the last paper; `move_year` is `NA`
+#'     without a new place;
+#'   * `papers`, `places`: numbers of papers and places;
+#'   * `returned`: for migrants, whether a later paper has a place of origin;
+#'   * `followed_by`: `"identifier"` or `"name"`.
 #'
-#' An author is followed from paper to paper by the identifier the data gives
-#' (the column `author_ids` of a Scopus or OpenAlex export, one entry per
-#' author), and an author with no identifier is followed by the written name.
-#' A name is a weaker thread: it splits one author written two ways and joins
-#' two people written alike, who then look like one author who moved. The
-#' message counts the authors followed each way, the column `followed_by`
-#' says which for every author listed, and `by_name = FALSE` leaves out the
-#' authors with no identifier. Clean the names first with [author_clean()].
+#'   `get_results(x, "types")`, one row per class: `type`, `direction`,
+#'   `authors` and `percent` of all authors with `min_papers` papers.
 #'
-#' @param data A bibliography, one row per paper, with the place of each
-#'   author in the order of the authors: for countries the column `country`
-#'   that [country_extract()] adds (or `AU_CO`).
-#' @param level The places compared: `"country"` (the default) or
-#'   `"institution"`. The institution of each author is read from the
-#'   addresses of Scopus CSV, Web of Science, Dimensions and PubMed exports.
-#'   Records of the OpenAlex API state it in the column
-#'   `author_institutions`, which [institution_clean()] adds to the other
-#'   exports, so that merges made there count. Other data needs a column
-#'   `institutions` with one entry per author.
-#' @param n The mobile authors shown, those with most papers first: a whole
-#'   number, or `Inf` or `"all"` for every one. Default 20. It is the same
-#'   authors everywhere: the table `authors` lists them, and both figures
-#'   (the flows, and the map) draw the moves of those authors and of no
-#'   other, so `n = 1` is one author and that author's one move. A figure
-#'   that does not draw every mobile author says so in its caption: a
-#'   traveller with no one origin is in no flow, and a country the map does
-#'   not hold has no arrow. The tables `types`, `flows` and `places` always
-#'   count every author read.
-#' @param by_name Whether an author with no identifier is followed by the
-#'   written name: `TRUE` (the default) or `FALSE`, which leaves those
-#'   authorships out and counts them in the message. With `FALSE`, data
-#'   that has no identifiers at all has no author to follow and is refused.
-#' @param min_papers The fewest papers with a place and a year an author
-#'   needs to be read: a whole number of 2 or more, since one paper shows no
-#'   move. Default 2.
-#' @param span The years read, as `c(first, last)`. Default `NULL`: all.
-#' @param drop Years left out, such as `2026` for a year still under way or
-#'   `c(2020, 2021)`: their papers are taken out before anything is counted,
-#'   as those outside `span` are. Default `NULL`: none.
-#' @param sep The separator between the authors of a paper. Default `";"`.
-#' @param plot Whether to draw as well: `FALSE` (the default) or `TRUE`, the
-#'   flows of the authors shown, migrants and travellers apart. `plot(x, type
-#'   = "map")` and [plot_map()] draw those flows as arrows on a map of the
-#'   world, each country shaded by its migrants in less its migrants out
-#'   among the authors shown. `plot(x, type = "network")` draws them as a
-#'   directed network, an arrow from each origin to each destination as wide
-#'   as its authors, and a node as large as its in-degree, the number of
-#'   places its arrivals come from. [plot_network()] draws the same and takes
-#'   the arguments of [cograph::splot()].
+#'   `get_results(x, "flows")`, one row per pair of places, largest first:
+#'   * `from`: place of origin; with several, the place with most papers in the
+#'     first year;
+#'   * `to`: `destination`;
+#'   * `migrants`, `travellers`, `authors`: numbers of authors.
 #'
-#' @return A `scientometrics_result`. Its main table `authors` has one row
-#'   per mobile author, most papers first: `rank`, `name`, `type`
-#'   (`"migrant"` or `"traveller"`), `direction` (of a traveller),
-#'   `origin` (the places of the first year), `destination` (the first new
-#'   place; `NA` for a non-directional traveller), `destinations` (every new
-#'   place, in the order of the first paper from each; `NA` when none is
-#'   added), `first_year`, `move_year` (the year of the first
-#'   paper from a new place), `last_year`, `papers`, `places`, `returned`
-#'   (of a migrant) and `followed_by` (`"identifier"` or `"name"`: how the
-#'   author was followed from paper to paper). Further tables, taken with
-#'   [get_results()]:
-#'   * `types`: the authors of each type and their percent of the authors read;
-#'   * `flows`: one row per pair `from` and `to`, with `migrants`,
-#'     `travellers` and `authors`, the largest first. A non-directional
-#'     traveller has no origin and is in no flow;
-#'   * `places`: one row per place, with `authors` (ever there),
-#'     `not_mobile`, `emigrants` and `immigrants` (migrants out and in),
-#'     `travellers_out`, `travellers_in`, and `net` (immigrants less
-#'     emigrants).
+#'   Non-directional travellers have no single origin and are absent from the
+#'   flows.
 #'
-#'   A message counts the authors followed by their identifiers and those
-#'   followed by name only, the authorships left out by `by_name = FALSE`,
-#'   and the papers left out because their authors and places do not line
-#'   up. An empty entry at the end of a list (`"A1;"` beside two authors) is
-#'   an author whose identifier or place is not known, and such a paper is
-#'   read. Raises `scientometrics_bad_input` when `data` has no place of each
-#'   author for the `level`, no author has `min_papers` papers, no author
-#'   has an identifier and `by_name = FALSE`, or an argument is outside the
-#'   values above.
+#'   `get_results(x, "places")`, one row per place:
+#'   * `place`, `authors`: place and number of authors with a paper from it;
+#'   * `not_mobile`: number of authors without mobility;
+#'   * `emigrants`, `immigrants`: migrants from and to the place;
+#'   * `travellers_out`, `travellers_in`: directional travellers from and to
+#'     the place;
+#'   * `net`: immigrants minus emigrants.
 #'
-#' @references
-#' Robinson-Garcia, N., Sugimoto, C. R., Murray, D., Yegros-Yegros, A.,
-#' Larivi\enc{è}{e}re, V., & Costas, R. (2019). The many faces of mobility: Using
-#' bibliometric data to measure the movement of scientists. *Journal of
-#' Informetrics, 13*(1), 50-63. \doi{10.1016/j.joi.2018.11.002}
-#'
-#' Moed, H. F., & Halevi, G. (2014). A bibliometric approach to tracking
-#' international scientific migration. *Scientometrics, 101*(3), 1987-2001.
-#' \doi{10.1007/s11192-014-1307-6}
+#' @section Conditions:
+#' * Error `scientometrics_bad_input`: invalid argument; no place of each
+#'   author at the requested `level`; no author with `min_papers` papers; no
+#'   author identifier with `by_name = FALSE`.
+#' * Message: numbers of authors linked by identifier and by name; number of
+#'   authorships excluded by `by_name = FALSE`; number of papers excluded
+#'   because the numbers of authors and places differ. An empty last entry
+#'   (`"A1;"` for two authors) is a missing value, and the paper is included.
 #'
 #' @examples
 #' papers <- data.frame(

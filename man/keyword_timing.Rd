@@ -8,7 +8,7 @@
 \alias{country_timing}
 \alias{institution_timing}
 \alias{type_timing}
-\title{Find the years in which each term of a field is used}
+\title{Summarise the period of use of keywords and other entries}
 \usage{
 keyword_timing(
   data,
@@ -96,121 +96,120 @@ type_timing(
 )
 }
 \arguments{
-\item{data}{A bibliography, one row per paper: a data frame with the tidy
-columns of \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
-a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
-one paper share a cell, separated by \code{sep}.}
+\item{data}{A bibliography, one row per paper, with the columns of
+\code{\link[=data_read]{data_read()}} and \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year}
+...), or a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several
+values in one cell are separated by \code{sep}.}
 
-\item{n}{How many terms to return: a whole number of 1 or more, or \code{Inf} or
-\code{"all"} for every one. Default 20. Of the terms that pass \code{min_freq},
-\code{n_per_year} and \code{median_years}, the \code{n} with most appearances are kept
-(ties by the name), in the order of the table, by median year; the table
-\code{terms} marks the others \code{beyond_n}.}
+\item{n}{Number of keywords returned; a positive integer, \code{Inf} or \code{"all"}.
+Default 20.}
 
-\item{min_freq}{The fewest appearances a term is shown with: one whole
-number, 1 or more. Default 2, as bibliometrix (\code{min.freq}).}
+\item{min_freq}{Minimum number of appearances; a positive integer. Default 2, as
+\code{min.freq} in bibliometrix.}
 
-\item{n_per_year}{How many terms are shown for each median year, those
-with most appearances: one whole number, 1 or more. Default 5, as
-bibliometrix (\code{n.items}).}
+\item{n_per_year}{Maximum number of keywords per median year; a positive integer.
+Default 5, as \code{n.items} in bibliometrix.}
 
-\item{median_years}{Two years, the first and the last: only the terms
-whose median year is between them (both included) are shown. Default
-\code{NULL}: the range of the median years of all terms, as bibliometrix
-(\code{timespan}). \code{span} is different: it chooses the papers that are read.}
+\item{median_years}{First and last median year of the keywords returned, both
+included, such as \code{c(2015, 2025)}. Default \code{NULL}, all median years. \code{span}
+selects papers instead.}
 
-\item{column}{Another column whose entries are described, in place of the
-field's own, read as a keyword field is read. Default
+\item{column}{Column analysed in place of the column of the field. Default
 \code{NULL}.}
 
-\item{sep}{The separator between the values of one cell. Default \code{";"}.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)}, both
+included; \code{NA} leaves an end open. Papers outside the span and papers without
+a year are excluded before the analysis. Default \code{NULL}, all papers.}
 
-\item{remove}{Values left out of the entries described: the
-search terms of the study or words too general to say anything. A
-character vector, or a data frame or file whose first column holds them.
-Only a whole value is left out, never part of one; capitals and spacing
-are overlooked. The data is not changed, and a message counts what was
-left out. Default \code{NULL}: nothing.}
+\item{remove}{Entries excluded from the analysis, such as the search terms of the
+corpus; a character vector, or a data frame or file with the entries in the
+first column. Whole entries are matched, without regard to capitals and
+spacing. Default \code{NULL}.}
 
-\item{plus}{For keywords only: \code{TRUE} counts the Keywords Plus of the database in place of the
-authors' keywords. Default \code{FALSE}.}
+\item{plus}{Whether to analyse Keywords Plus in place of the author keywords;
+keywords only. Default \code{FALSE}.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an incomplete
+year. Default \code{NULL}.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE},
+or the type of figure, such as \code{"bar"}.}
 }
 \value{
-A \code{scientometrics_result} with two tables, each read with
-\code{\link[=get_results]{get_results()}}:
+A \code{scientometrics_result} with two tables. \code{plot()} draws each keyword as
+a line from the first to the third quartile, with a point at the median, sized
+by frequency.
+
+\code{get_results(x, "trend_topics")}, one row per keyword selected, ordered by
+median year, then by decreasing frequency:
 \itemize{
-\item \code{get_results(x, "trend_topics")} (the main table): one row per term
-shown, earliest median year first, then most appearances, then name.
-\code{term}, \code{frequency} (appearances), \code{year_q1}, \code{year_median}, \code{year_q3}
-(the quartiles of the years of its appearances, rounded) and \code{rank}
-(its place by \code{frequency} among all the terms of its median year).
-\item \code{get_results(x, "terms")}: one row per term of the field with a year,
-in the same order and with the same columns, and \code{status}: \code{"shown"},
-\code{"beyond_n_per_year"}, \code{"below_min_freq"} or \code{"outside_median_years"}
-(the first reason that applies, in that order).
+\item \code{term}: the keyword or other entry;
+\item \code{frequency}: number of appearances;
+\item \code{year_q1}, \code{year_median}, \code{year_q3}: rounded quartiles of the publication
+years;
+\item \code{rank}: rank by frequency among all keywords of the same median year.
 }
 
-\code{plot(x)} draws each term shown as a line from its first to its third
-quartile, with a point at the median as large as its frequency.
-
-Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{min_freq},
-\code{n_per_year}, \code{median_years}, \code{sep} or \code{column}; when the data has no
-year column or no column for the field; when no term has a year; and
-when no term is left to show.
+\code{get_results(x, "terms")}, one row per keyword with a publication year, has the
+same columns and \code{status}: \code{"shown"}, or the first criterion not met,
+\code{"beyond_n_per_year"}, \code{"below_min_freq"}, \code{"outside_median_years"} or
+\code{"beyond_n"}.
 }
 \description{
-\code{keyword_timing()} gives, for each term of a field (author keywords by
-default), how often it appears and the quartiles of the years of the
-papers it appears in. It then shows, for each median year, the most
-frequent terms whose use is centred on that year. It answers which
-topics belong to which period of a field. A second table keeps every
-term with the reason it is shown or not.
+The period of use of a keyword is summarised by the quartiles of the
+publication years of its papers. \code{keyword_timing()} estimates the quartiles
+for each keyword and selects the most frequent keywords of each median year,
+the "trend topics" of \code{bibliometrix::fieldByYear()}. \code{author_timing()},
+\code{source_timing()}, \code{country_timing()}, \code{institution_timing()} and
+\code{type_timing()} do the same for authors, sources, countries, institutions and
+document types.
 }
-\details{
-This is the "trend topics" analysis of \code{bibliometrix::fieldByYear()}, with the selection it makes inside
-(\code{min.freq}, \code{n.items}, \code{timespan}) as arguments. A term is counted once
-for each time it is written: a paper that gives a keyword twice counts
-twice in \code{frequency} and gives its year twice to the quartiles, as
-\code{bibliometrix::fieldByYear()} counts (it reads the field with
-\code{cocMatrix(binary = FALSE)}). The quartiles are those of
-\code{stats::quantile()} (type 7; Hyndman & Fan, 1996) over those years,
-rounded to whole years with \code{round()} as bibliometrix rounds them, so a
-median of 2019.5 is 2020 and one of 2020.5 is 2020 (R rounds a half to
-the even number).
+\section{Method}{
 
-The selection, in bibliometrix's order: the terms are grouped by their
-median year; in each year the \code{n_per_year} terms with most appearances
-are kept (ties by name); of those, the terms with fewer than \code{min_freq}
-appearances are left out, and so are the terms whose median year is
-outside \code{median_years}.
+The quartiles are sample quantiles of type 7, rounded to
+whole years with \code{round()}, which rounds a half to the even number. A keyword
+written twice on a paper counts twice in \code{frequency} and in the quartiles.
 
-The terms are read as \code{\link[=keyword_descriptives]{keyword_descriptives()}} reads the field, which is not quite
-how \code{fieldByYear()} reads it: here repeated records (the same \code{SR}) are
-counted once and full stops, commas and runs of white space are made one
-space, so \verb{SELF-REGULATED  LEARNING} and \verb{SELF-REGULATED LEARNING} are
-one term. bibliometrix keeps them apart, cuts a term at its third comma,
-and stops with an error on a data frame with repeated \code{SR}. Papers
-without a year are left out here, with a message; bibliometrix counts
-their terms in the frequency but not in the years.
-
-The median year says when a term was used most, within the years of the
-data: in an export that ends in an incomplete year every median is pulled
-a little earlier, and a term used throughout has a median in the middle.
-\code{\link[=keyword_trends]{keyword_trends()}} gives the papers of each year for the most frequent terms.
+Keywords are selected in four steps:
+\itemize{
+\item the \code{n_per_year} most frequent keywords of each median year, ties by name;
+\item of these, the keywords with at least \code{min_freq} appearances;
+\item of these, the keywords with a median year within \code{median_years};
+\item of these, the \code{n} most frequent.
 }
+}
+
+\section{Interpretation}{
+
+About half of the appearances of a keyword fall between the first and the third
+quartile. A keyword used throughout the span has a median year near the middle
+of the publication years. The median depends on the years of the corpus and on
+an incomplete last year. \code{\link[=keyword_trends]{keyword_trends()}} tests the trend of each keyword.
+}
+
+\section{Assumptions}{
+
+\itemize{
+\item Entries are read as in \code{\link[=keyword_descriptives]{keyword_descriptives()}}. For keywords, repeated records
+(the same \code{SR}) count once, and full stops and commas are read as spaces.
+\code{bibliometrix::fieldByYear()} keeps such variants apart, and the frequencies
+can differ.
+\item Papers without a year are excluded, with a message.
+}
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; \code{data} without rows, a year
+or the column of the field; no entry with a year; no entry selected.
+\item Message: numbers of entries selected and excluded by each criterion;
+appearances on papers without a year; entries excluded by \code{remove}.
+}
+}
+
 \examples{
 # MOOC appears in 2015, 2016 and 2017: quartiles 2015.5, 2016 and 2016.5,
 # rounded to 2016. CHATBOT appears in 2017, 2021, 2022 and 2023.
@@ -224,11 +223,6 @@ get_results(topics, "trend_topics")
 frequent <- keyword_timing(papers, min_freq = 3)
 get_results(frequent, "terms")
 plot(topics)
-}
-\references{
-Hyndman, R. J., & Fan, Y. (1996). Sample quantiles in statistical
-packages. \emph{The American Statistician}, 50(4), 361-365.
-\doi{10.1080/00031305.1996.10473566}
 }
 \seealso{
 \code{\link[=keyword_trends]{keyword_trends()}} for the papers of each year by term; \code{\link[=keyword_descriptives]{keyword_descriptives()}}

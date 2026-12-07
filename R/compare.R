@@ -286,83 +286,84 @@
   structure(figures, class = "scientometrics_figures")
 }
 
-#' Compare groups of papers
+#' Compare analyses between groups of papers
 #'
 #' @description
-#' `compare` runs an analysis once for each group of papers: papers with a
-#' woman and with a man as first author, papers of the Global South and the
-#' Global North, or the papers of two or three journals, countries, types or
-#' periods. It is an argument of every subject: [authors()], [authorship()],
+#' A comparison applies one analysis to several groups of papers. `compare` is an
+#' argument of every subject function: [authors()], [authorship()],
 #' [keywords()], [vocabulary()], [themes()], [references()], [citations()],
 #' [sources()], [countries()], [institutions()] and [field()].
 #'
 #' | `compare` | Groups |
 #' |---|---|
-#' | `"gender"` | The gender of the first author: female, male. [gender_infer()] adds the genders. |
-#' | `"gender_last"` | The gender of the last author. |
+#' | `"gender"` | Gender of the first author, female and male, from [gender_infer()]. |
+#' | `"gender_last"` | Gender of the last author. |
 #' | `"north_south"` | Global South, Global North, and papers with authors in both. |
-#' | A column, such as `"journal"`, `"country"`, `"type"` or `"year"` | The three values with the most papers, or those of `groups`. |
-#' | `"origin"` | The corpora joined by [data_merge()]. |
+#' | A column, such as `"journal"`, `"country"`, `"type"` or `"year"` | The three values with most papers, or the values in `groups`. |
+#' | `"origin"` | The corpora combined by [data_merge()]. |
 #'
-#' @section Choosing the groups:
-#' `groups` takes values, such as `groups = c("Finland", "Sweden")`, or a
-#' named list that puts several values in one group, such as
-#' `groups = list(early = 2007:2016, late = 2017:2026)`. Capitals are overlooked. For
-#' `"gender"` the values are `"female"`, `"male"` and `"unassigned"`.
+#' @section Groups:
+#' The argument `groups` selects values, such as `groups = c("Finland",
+#' "Sweden")`. A named list combines several values in one group, such as
+#' `groups = list(early = 2007:2016, late = 2017:2026)`. Capitals are ignored.
+#' The values for `"gender"` are `"female"`, `"male"` and `"unassigned"`.
 #'
-#' @section What is compared:
-#' The groups are groups of papers, and each is analysed as a corpus of its
-#' own. `authors(data, compare = "gender")` describes all the authors of the
-#' papers with a woman and with a man as first author; women and men
-#' themselves are compared by `gender = "compared"` in [author_hindex()],
-#' [author_positions()] and the analyses of [authorship()]. A newcomer is an
-#' author new to the papers of the group. A paper of two countries is in
-#' both; a message gives the papers in more than one group and in none.
-#'
-#' Counts and indices such as the h-index grow with the number of papers, so
-#' groups of different sizes are compared by shares, means and rates. The
-#' comparison is descriptive: no difference is tested.
-#'
-#' Percentiles, normalised citations, disruption and local citations place a
-#' paper among all papers of the corpus. They are not run within groups.
+#' @section Interpretation:
+#' * Each group is analysed as a separate corpus. A newcomer, for example, is an
+#'   author without earlier papers in the group.
+#' * Groups consist of papers. `authors(data, compare = "gender")` describes all
+#'   authors of papers with a woman or a man as first author. Women and men are
+#'   compared as authors with `gender = "compared"` in [author_hindex()],
+#'   [author_positions()] and the analyses of [authorship()].
+#' * Counts and the h-index increase with the number of papers. Groups of
+#'   different size are compared by proportions, means and rates.
+#' * The comparison is descriptive, without a significance test.
+#' * A paper with several values, such as two countries, belongs to several
+#'   groups.
+#' * Percentiles, normalised citations, disruption and local citations refer to
+#'   all papers of a corpus and are unavailable within groups.
 #'
 #' @section Global South and Global North:
-#' The Global North is the developed economies of UNCTAD: Europe, Northern
-#' America, Israel, Japan, the Republic of Korea, Australia and New Zealand.
-#' The Global South is every other country, so China, Singapore and Turkey
-#' belong to it. UNCTAD makes the distinction for statistics and does not use
-#' the two names. The countries of all authors of a paper are read. For
-#' another definition, give the countries: `compare = "country"` with
+#' The Global North comprises the developed economies in the classification of UNCTAD: Europe,
+#' Northern America, Israel, Japan, the Republic of Korea, Australia and New
+#' Zealand. The Global South comprises all other countries, including China,
+#' Singapore and Turkey. The classification of UNCTAD serves statistical purposes
+#' and does not use the two names. Papers are grouped by the countries of all
+#' authors. Other definitions are specified with `compare = "country"` and
 #' `groups = list(...)`.
 #'
-#' @param x,object The result of a subject called with `compare`.
-#' @param n The rows shown of each table, as for any result.
-#' @param row.names,optional Not used.
-#' @param table The name of another table of the analysis. Default `NULL`: the main table.
-#' @param options The chunk options, given by knitr.
-#' @param ... For `plot()`, arguments of the figure, such as `type`,
-#'   `measure` or `n`. Not used by the other methods.
+#' @param x,object Result of a subject function with `compare`.
+#' @param n Number of rows printed of each table. Default `NULL`, the number set
+#'   in the analysis.
+#' @param row.names,optional Unused.
+#' @param table Name of another table of the analysis. Default `NULL`, the main
+#'   table.
+#' @param options Chunk options, supplied by knitr.
+#' @param ... For `plot()`, arguments of the figure, such as `type`, `measure` or
+#'   `n`. Unused by the other methods.
 #'
-#' @return A `scientometrics_comparison`: the result of each group, named by
-#'   the group. `print()` shows the result of each group in turn and returns
-#'   `x`, invisibly. `as.data.frame()` gives the main table of all groups as
-#'   one data frame: the rows of the analysis with the column `group` first.
-#'   [get_results()] gives it too, and the other tables, as for the result of
-#'   one corpus. `plot()` gives a `scientometrics_figures`, one `ggplot` for
-#'   each group. `summary()` gives a data frame with one row per group:
-#'   `group`, `papers` and `percent_papers`, the share of the papers of the
-#'   years asked for. `knit_print()` gives the tables of a document for one
-#'   analysis; several analyses are listed, as `print()` lists them.
+#' @return A subject function with `compare` returns a
+#'   `scientometrics_comparison`, a list with the result of each group.
+#'   * `print()`: the result of each group; returns `x` invisibly.
+#'   * `as.data.frame()`: the main table of all groups as one data frame, with
+#'     the first column `group`.
+#'   * [get_results()]: the main table or another table of all groups, with the
+#'     first column `group`.
+#'   * `plot()`: a `scientometrics_figures`, with one or more figures per group.
+#'   * `summary()`: a data frame with one row per group: `group`, `papers` and
+#'     `percent_papers`, the percentage of the papers within `span` and `drop`.
+#'   * `knit_print()`: the tables of each group, for a document.
 #'
-#'   A subject raises `scientometrics_bad_input` when `compare` is none of
-#'   the above, when a value of `groups` has no paper, when there are fewer
-#'   than two groups, or when the analysis is one that needs the whole
-#'   corpus. A group too small for the analysis is left out, and printing the
-#'   result names it with the reason.
+#'   The first column is `compared` for tables with a column `group` of their
+#'   own. Groups with too few papers for the analysis, and analyses that require
+#'   the whole corpus, are omitted; `print()` lists them with the reason.
 #'
-#' @references
-#' UNCTAD. (2025). *UNCTADstat: Classifications*.
-#' <https://unctadstat.unctad.org/EN/Classifications.html>
+#' @section Conditions:
+#' * Error `scientometrics_bad_input`: invalid `compare` or `groups`; a value or
+#'   group without papers; fewer than two groups; only analyses that require the
+#'   whole corpus; no group with enough papers for the analysis.
+#' * Warning `scientometrics_no_figure`: a group or analysis without a figure.
+#' * Message: number of papers in each group, in several groups and in none.
 #'
 #' @seealso [data_subset()] for one group alone; [gender_descriptives()] for
 #'   the teams and citations of papers led by women and by men, with intervals.

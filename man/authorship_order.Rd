@@ -2,7 +2,7 @@
 % Please edit documentation in R/authors.R, R/zzz_convention.R
 \name{authorship_order}
 \alias{authorship_order}
-\title{Count the bylines in alphabetical order against those in order by chance}
+\title{Estimate the prevalence of alphabetical author order}
 \usage{
 authorship_order(
   data,
@@ -16,79 +16,95 @@ authorship_order(
 }
 \arguments{
 \item{data}{A bibliography (\code{\link[=data_tidy]{data_tidy()}}, \code{\link[=data_read]{data_read()}}) or a bibliometrix
-data frame, one row per paper, with authors (\code{AU}) in the order of the
-byline. A year (\code{PY}) is needed only with \code{span}.}
+data frame, one row per paper, with authors (\code{AU}) in byline order. A
+year (\code{PY}) is required for \code{span} and \code{drop}.}
 
-\item{intentional}{Add \code{percent_intentional}, the estimate of the share
-ordered on purpose? \code{TRUE} or \code{FALSE} (default).}
+\item{intentional}{Whether to estimate the percentage of papers in
+intentional alphabetical order; \code{TRUE} or \code{FALSE}. Default \code{FALSE}.}
 
-\item{sep}{The separator between the values of one cell. Default \code{";"}.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)},
+both included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 
-\item{n}{How many rows of each table are shown when the result is printed or
-shown in a document: a whole number of 1 or more, or \code{Inf} or \code{"all"} for
-every row. Default 20. The analysis returns no ranking of entries, so \code{n}
-changes nothing in what is computed or returned: a table of at most 50 rows
-(or \code{n}, when that is more) is shown whole, a longer one to its first 20
-rows (or \code{n}).}
+\item{n}{Number of rows printed of each table; a positive integer, \code{Inf} or
+\code{"all"}. Default 20; tables of up to 50 rows are printed in full. The
+estimates and the returned tables do not depend on \code{n}.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE},
+or the type of figure, such as \code{"bar"}.}
 }
 \value{
-A \code{scientometrics_result} of kind \code{"alphabetical"}, a list of one
-data frame, \code{get_results(x, "order")}: one row for all the papers with
-two authors or more (\code{authors} is \code{"all"}) and one per number of
-authors, with \code{authors}, \code{papers}, \code{alphabetical} (the papers in
-order), \code{percent_alphabetical}, \code{percent_by_chance} and, when asked,
-\code{percent_intentional}. \code{plot(x)} draws the two shares against the
-number of authors.
+A \code{scientometrics_result} with one table. \code{plot()} draws the
+observed and expected percentages by number of authors.
 
-Raises \code{scientometrics_bad_input} when \code{data} is not a data frame of
-papers or has no authors, when \code{intentional} or \code{sep} is not as
-described, and when no paper has two authors or more.
+\code{get_results(x, "order")}, one row for all papers with at least two
+authors (\code{"all"}) and one row per number of authors:
+\itemize{
+\item \code{authors}: number of authors;
+\item \code{papers}, \code{alphabetical}: number of papers and of alphabetical bylines;
+\item \code{percent_alphabetical}, \code{percent_by_chance}: observed and expected
+percentages;
+\item \code{percent_intentional}: estimate of intentional order, with
+\code{intentional = TRUE}.
+}
 }
 \description{
-\code{authorship_order()} counts, for each number of authors, the papers whose
-authors are in alphabetical order of family name, beside the share that
-would be in order by chance. It answers whether a field lists its authors
-alphabetically. Where it does, the place on the byline says nothing about
-who did what, so this comes before \code{\link[=author_positions]{author_positions()}}.
+Alphabetical authorship is the convention of listing the authors of a
+paper by family name. \code{authorship_order()} gives the percentage of papers
+with an alphabetical byline, by number of authors, with the percentage
+expected by chance.
 }
-\details{
-Authors listed by contribution are still in alphabetical order by chance
-on one paper in \verb{n!} with \code{n} authors: half of the papers with two
-authors, one in six with three (Waltman, 2012). \code{percent_by_chance} is
-the mean of \verb{1/n!} over the papers of a row. A share far above it is the
-sign of a convention.
+\section{Estimator}{
 
-The family name is read from the name as it is written: after the comma
-in \verb{Family, Given}, before the initials in \verb{Family G.}, and the last word
-otherwise. A family name of several words written without a comma
-(\verb{van der Berg}, two Spanish surnames) is then read by its last word, and
-a name written family name first without a comma by its given name.
-Names equal in family name are ordered by the given name. A name written
-twice on a paper counts once, at its first place.
-
-\code{intentional = TRUE} adds an estimate of the share listed alphabetically
-on purpose. If a share \code{p} of the papers is ordered on purpose and the
-rest is in order by chance at the rate \code{c}, the observed share is
-\verb{p + (1 - p) c}, so
-\deqn{p = \frac{\mathrm{observed} - c}{1 - c}.}{p = (observed - c) / (1 - c).}
-\code{c} is the mean chance of the row. Waltman (2012) corrects the observed
-share for chance; his own formula was not checked against this one, which
-is why it is not in the table by default. It is an estimate, and falls
-below zero where fewer papers are in order than chance gives.
+Of the papers with \eqn{n} authors in an order unrelated to the alphabet,
+a proportion \eqn{1/n!}{1/n!} is alphabetical by chance: 1/2 for two
+authors and 1/6 for three. The expected proportion \eqn{c} of a set of
+papers is the mean of \eqn{1/n!}{1/n!}. With \code{intentional = TRUE}, the
+proportion of papers in intentional alphabetical order is
+\deqn{p = \frac{o - c}{1 - c},}{p = (o - c) / (1 - c),}
+where \eqn{o} is the observed proportion of alphabetical bylines. The
+estimate follows from \eqn{o = p + (1 - p) c}{o = p + (1 - p) c}.
 }
+
+\section{Interpretation}{
+
+A percentage far above \code{percent_by_chance} indicates an alphabetical
+convention. Byline positions are then uninformative about contributions
+(\code{\link[=author_positions]{author_positions()}}). \code{percent_intentional} is negative where fewer
+bylines are alphabetical than expected by chance.
+}
+
+\section{Assumptions}{
+
+\itemize{
+\item Papers with at least two authors are included. A name repeated on a paper
+counts once, in its first position.
+\item The family name is the text before the comma in \verb{Family, Given}, the
+text before the initials in \verb{Family G.}, and the last word otherwise.
+Family names of several words without a comma or initials are therefore
+reduced to the last word, and names written as \verb{Family Given} are read by
+the given name.
+\item Authors with the same family name are ordered by given name.
+\item Accented letters sort with the plain letters.
+}
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; no authors in the
+data; no paper with at least two authors.
+\item Message: number of names repeated on a paper; number of papers without
+authors.
+}
+}
+
 \examples{
 papers <- data.frame(
   AU = c("Ada Abel; Bo Chen", "Carl Young; Dan Adams", "Eve Baker; Finn Cole; Gia Dunn"),
@@ -96,11 +112,6 @@ papers <- data.frame(
 )
 authorship_order(papers)
 authorship_order(papers, intentional = TRUE)
-}
-\references{
-Waltman, L. (2012). An empirical analysis of the use of alphabetical
-authorship in scientific publishing. \emph{Journal of Informetrics, 6}(4),
-700-711. \doi{10.1016/j.joi.2012.07.008}
 }
 \seealso{
 \code{\link[=author_positions]{author_positions()}} for the places on the byline;

@@ -535,7 +535,7 @@
 #' its default, since they join the spellings of one author without reading
 #' the names. Measured on real exports with ORCIDs as the referee, about 1
 #' Scopus author ID in 120 holds two people, which agrees with the precision
-#' of 98.1% that Scopus reports (Baas et al., 2020). Give `include` without
+#' of 98.1% that Scopus reports. Give `include` without
 #' `"ids"` to leave the identifiers unused.
 #'
 #' Of the forms that are one name, the one kept is a spelled-out name before
@@ -545,7 +545,7 @@
 #'
 #' The finders of `find` only look for pairs for the sheet; they merge
 #' nothing. `"spelling"` takes pairs whose three-letter chunks have a Jaccard
-#' similarity of at least 0.7, proposed by MinHash (Broder, 1997) so that all
+#' similarity of at least 0.7, proposed by MinHash so that all
 #' pairs are never compared. `"word_order"` takes the same words in another
 #' order, which finds a compound family name written two ways
 #' (`Buckingham Shum, Simon` and `Shum, Simon Buckingham`). `"fingerprint"`
@@ -616,16 +616,6 @@
 #'   for a `decisions` path that does not end in `.xlsx` or `.csv` or that
 #'   exists, for `ids` without `include = "ids"`, and for `include = "ids"`
 #'   (or `"all"`) on data without author identifiers.
-#'
-#' @references
-#' Baas, J., Schotten, M., Plume, A., C\enc{ô}{o}t\enc{é}{e}, G., & Karimi, R. (2020). Scopus as a
-#' curated, high-quality bibliometric data source for academic research in
-#' quantitative science studies. *Quantitative Science Studies, 1*(1),
-#' 377-386. \doi{10.1162/qss_a_00019}
-#'
-#' Broder, A. Z. (1997). On the resemblance and containment of documents. In
-#' *Proceedings. Compression and Complexity of SEQUENCES 1997* (pp. 21-29).
-#' IEEE. \doi{10.1109/SEQUEN.1997.666900}
 #'
 #' @examples
 #' papers <- data_tidy(data.frame(
@@ -735,11 +725,10 @@ author_clean <- function(data, include = "accents", decisions = NULL, find = "al
 #'
 #' The finders of `find` only look for pairs for the sheet; they merge
 #' nothing. `"spelling"` takes pairs whose three-letter chunks have a Jaccard
-#' similarity of at least 0.7, proposed by MinHash (Broder, 1997);
+#' similarity of at least 0.7, proposed by MinHash;
 #' `"word_order"` the same words in another order (`PSYCHOLOGY, CLINICAL`);
 #' `"fingerprint"` the same set of letter pairs; `"stem"` words with the same
-#' stems, by the Snowball English stemmer, a revision of Porter's (Porter,
-#' 1980), which needs SnowballC; `"acronym"` a keyword whose letters are the
+#' stems, by the Snowball English stemmer, a revision of Porter's, which needs SnowballC; `"acronym"` a keyword whose letters are the
 #' initials of another (`NLP` and `NATURAL LANGUAGE PROCESSING`); and `"edit"`
 #' an edit similarity of at least 0.9 (1 minus the Levenshtein distance over
 #' the longer length), among keywords that start with the same two letters.
@@ -762,7 +751,7 @@ author_clean <- function(data, include = "accents", decisions = NULL, find = "al
 #'   and `"ID"` are read too.
 #' @param replace A table of replacements applied before anything else: a
 #'   data frame with the columns `OLD` and `NEW`, the path of a `.csv`,
-#'   `.xlsx` or `.xls` file holding one, an [review_ai()] result or a
+#'   `.xlsx` or `.xls` file holding one, a [review_ai()] result or a
 #'   [review_write()] file (its accepted pairs are applied), or a list of
 #'   them, applied in order so that a later table corrects an earlier one.
 #'   Default `NULL`: none.
@@ -805,14 +794,6 @@ author_clean <- function(data, include = "accents", decisions = NULL, find = "al
 #'   `scientometrics_missing_package` for an `.xlsx` file without readxl or
 #'   writexl. Warns `scientometrics_replace_conflict` when two rows of
 #'   `replace` give one keyword two new forms (the later row wins).
-#'
-#' @references
-#' Broder, A. Z. (1997). On the resemblance and containment of documents. In
-#' *Proceedings. Compression and Complexity of SEQUENCES 1997* (pp. 21-29).
-#' IEEE. \doi{10.1109/SEQUEN.1997.666900}
-#'
-#' Porter, M. F. (1980). An algorithm for suffix stripping. *Program, 14*(3),
-#' 130-137. \doi{10.1108/eb046814}
 #'
 #' @examples
 #' papers <- data_tidy(data.frame(
@@ -894,7 +875,7 @@ keyword_clean <- function(data, include = "conservative", decisions = NULL, find
 #' as the kind `article`. One name written from two countries is often two
 #' institutions, which is why the sheet gives the countries of each name.
 #'
-#' With `openalex = TRUE`, OpenAlex (Priem et al., 2022) is asked which
+#' With `openalex = TRUE`, OpenAlex is asked which
 #' institutions each paper with a DOI has. Its names are used where it
 #' identifies the institutions, and its answers are kept in a cache folder
 #' under [tools::R_user_dir()], so a second run asks nothing again.
@@ -961,11 +942,6 @@ keyword_clean <- function(data, include = "conservative", decisions = NULL, find
 #'   readxl or writexl. Warns `scientometrics_openalex_failed` when OpenAlex
 #'   requests fail; those papers take their institutions from their addresses
 #'   and are asked again on the next run.
-#'
-#' @references
-#' Priem, J., Piwowar, H., & Orr, R. (2022). *OpenAlex: A fully-open index of
-#' scholarly works, authors, venues, institutions, and concepts* (arXiv
-#' 2205.01833). arXiv. \doi{10.48550/arXiv.2205.01833}
 #'
 #' @examples
 #' papers <- data_tidy(data.frame(
@@ -1034,7 +1010,7 @@ institution_clean <- function(data, include = "conservative", decisions = NULL, 
 #' A reference is read as Scopus, Web of Science and bibliometrix write it:
 #' the authors first, then title, source and numbers, with the year; a title
 #' that holds the separator is put back together. The rules follow the
-#' literature on citation matching (Olensky et al., 2016; Thor et al., 2016):
+#' literature on citation matching:
 #' a merge needs evidence that identifies a work, and two pages that are both
 #' written and differ keep two references apart under every rule but the DOI.
 #' The kinds of `include` are:
@@ -1103,17 +1079,6 @@ institution_clean <- function(data, include = "conservative", decisions = NULL, 
 #'   `include`, `find`, `threshold`, `min_papers`, `sep` or `block_limit`
 #'   outside the values above, and for a `decisions` path that does not end
 #'   in `.xlsx` or `.csv` or that exists.
-#'
-#' @references
-#' Olensky, M., Schmidt, M., & van Eck, N. J. (2016). Evaluation of the
-#' citation matching algorithms of CWTS and iFQ in comparison to the Web of
-#' Science. *Journal of the Association for Information Science and
-#' Technology, 67*(10), 2550-2564. \doi{10.1002/asi.23590}
-#'
-#' Thor, A., Marx, W., Leydesdorff, L., & Bornmann, L. (2016). Introducing
-#' CitedReferencesExplorer (CRExplorer): a program for reference publication
-#' year spectroscopy with cited references standardization. *Journal of
-#' Informetrics, 10*(2), 503-515. \doi{10.1016/j.joi.2016.02.005}
 #'
 #' @examples
 #' papers <- data_tidy(data.frame(

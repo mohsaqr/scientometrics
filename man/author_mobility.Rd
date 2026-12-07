@@ -2,7 +2,7 @@
 % Please edit documentation in R/mobility.R
 \name{author_mobility}
 \alias{author_mobility}
-\title{Find the authors who move: migrants and travellers between countries or institutions}
+\title{Classify the international and institutional mobility of authors}
 \usage{
 author_mobility(
   data,
@@ -17,127 +17,150 @@ author_mobility(
 )
 }
 \arguments{
-\item{data}{A bibliography, one row per paper, with the place of each
-author in the order of the authors: for countries the column \code{country}
-that \code{\link[=country_extract]{country_extract()}} adds (or \code{AU_CO}).}
+\item{data}{A bibliography, one row per paper, with authors, a year, and the
+place of each author in byline order. For countries, this is the column
+\code{country} (or \code{AU_CO}) of \code{\link[=country_extract]{country_extract()}}.}
 
-\item{level}{The places compared: \code{"country"} (the default) or
-\code{"institution"}. The institution of each author is read from the
-addresses of Scopus CSV, Web of Science, Dimensions and PubMed exports.
-Records of the OpenAlex API state it in the column
-\code{author_institutions}, which \code{\link[=institution_clean]{institution_clean()}} adds to the other
-exports, so that merges made there count. Other data needs a column
-\code{institutions} with one entry per author.}
+\item{level}{Places compared:
+\itemize{
+\item \code{"country"} (default);
+\item \code{"institution"}: the column \code{author_institutions}, present in records of
+the OpenAlex API and added by \code{\link[=institution_clean]{institution_clean()}}, which applies merged
+names. Without this column, institutions are read from the addresses of
+Scopus CSV, Web of Science, Dimensions and PubMed exports. Other data
+requires a column \code{institutions} with one entry per author.
+}}
 
-\item{n}{The mobile authors shown, those with most papers first: a whole
-number, or \code{Inf} or \code{"all"} for every one. Default 20. It is the same
-authors everywhere: the table \code{authors} lists them, and both figures
-(the flows, and the map) draw the moves of those authors and of no
-other, so \code{n = 1} is one author and that author's one move. A figure
-that does not draw every mobile author says so in its caption: a
-traveller with no one origin is in no flow, and a country the map does
-not hold has no arrow. The tables \code{types}, \code{flows} and \code{places} always
-count every author read.}
+\item{n}{Number of mobile authors in the table \code{authors} and in the figures,
+ranked by papers; a positive integer, \code{Inf} or \code{"all"}. Default 20. The
+tables \code{types}, \code{flows} and \code{places} include all authors.}
 
-\item{min_papers}{The fewest papers with a place and a year an author
-needs to be read: a whole number of 2 or more, since one paper shows no
-move. Default 2.}
+\item{min_papers}{Minimum number of papers per author with a place and a
+year; an integer of at least 2. Default 2.}
 
-\item{span}{The years read, as \code{c(first, last)}. Default \code{NULL}: all.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)},
+both included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers.}
 
-\item{sep}{The separator between the authors of a paper. Default \code{";"}.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}. Several
+places of one author are separated by \code{"|"}.}
 
-\item{by_name}{Whether an author with no identifier is followed by the
-written name: \code{TRUE} (the default) or \code{FALSE}, which leaves those
-authorships out and counts them in the message. With \code{FALSE}, data
-that has no identifiers at all has no author to follow and is refused.}
+\item{by_name}{Whether authors without an identifier are linked by name;
+\code{TRUE} or \code{FALSE}. Default \code{TRUE}. \code{FALSE} excludes these authorships.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 
-\item{plot}{Whether to draw as well: \code{FALSE} (the default) or \code{TRUE}, the
-flows of the authors shown, migrants and travellers apart. \code{plot(x, type = "map")} and \code{\link[=plot_map]{plot_map()}} draw those flows as arrows on a map of the
-world, each country shaded by its migrants in less its migrants out
-among the authors shown. \code{plot(x, type = "network")} draws them as a
-directed network, an arrow from each origin to each destination as wide
-as its authors, and a node as large as its in-degree, the number of
-places its arrivals come from. \code{\link[=plot_network]{plot_network()}} draws the same and takes
-the arguments of \code{\link[cograph:splot]{cograph::splot()}}.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE},
+or the type of figure, such as \code{"network"}.}
 }
 \value{
-A \code{scientometrics_result}. Its main table \code{authors} has one row
-per mobile author, most papers first: \code{rank}, \code{name}, \code{type}
-(\code{"migrant"} or \code{"traveller"}), \code{direction} (of a traveller),
-\code{origin} (the places of the first year), \code{destination} (the first new
-place; \code{NA} for a non-directional traveller), \code{destinations} (every new
-place, in the order of the first paper from each; \code{NA} when none is
-added), \code{first_year}, \code{move_year} (the year of the first
-paper from a new place), \code{last_year}, \code{papers}, \code{places}, \code{returned}
-(of a migrant) and \code{followed_by} (\code{"identifier"} or \code{"name"}: how the
-author was followed from paper to paper). Further tables, taken with
-\code{\link[=get_results]{get_results()}}:
+A \code{scientometrics_result} with four tables. The figures include the
+authors in the table \code{authors}; a caption states the omission of
+mobile authors.
 \itemize{
-\item \code{types}: the authors of each type and their percent of the authors read;
-\item \code{flows}: one row per pair \code{from} and \code{to}, with \code{migrants},
-\code{travellers} and \code{authors}, the largest first. A non-directional
-traveller has no origin and is in no flow;
-\item \code{places}: one row per place, with \code{authors} (ever there),
-\code{not_mobile}, \code{emigrants} and \code{immigrants} (migrants out and in),
-\code{travellers_out}, \code{travellers_in}, and \code{net} (immigrants less
-emigrants).
+\item \code{plot(x)}: number of migrants and travellers in each flow;
+\item \code{plot(x, type = "map")} or \code{\link[=plot_map]{plot_map()}}: flows as arrows on a world map,
+with countries shaded by immigrants minus emigrants;
+\item \code{plot(x, type = "network")} or \code{\link[=plot_network]{plot_network()}}: directed network of
+places, with arrow width by number of authors and node size by in-degree.
 }
 
-A message counts the authors followed by their identifiers and those
-followed by name only, the authorships left out by \code{by_name = FALSE},
-and the papers left out because their authors and places do not line
-up. An empty entry at the end of a list (\code{"A1;"} beside two authors) is
-an author whose identifier or place is not known, and such a paper is
-read. Raises \code{scientometrics_bad_input} when \code{data} has no place of each
-author for the \code{level}, no author has \code{min_papers} papers, no author
-has an identifier and \code{by_name = FALSE}, or an argument is outside the
-values above.
+\code{get_results(x, "authors")}, one row per mobile author:
+\itemize{
+\item \code{rank}, \code{name}: rank by papers and name;
+\item \code{type}, \code{direction}: \code{"migrant"} or \code{"traveller"}, and
+\code{"directional"} or \code{"nondirectional"} for travellers;
+\item \code{origin}: places of the first year;
+\item \code{destination}: first new place, or the first in alphabetical order among
+new places of the same year; \code{NA} for non-directional travellers;
+\item \code{destinations}: all new places, by year of the first paper; \code{NA} without
+a new place;
+\item \code{first_year}, \code{move_year}, \code{last_year}: years of the first paper, the
+first paper from a new place and the last paper; \code{move_year} is \code{NA}
+without a new place;
+\item \code{papers}, \code{places}: numbers of papers and places;
+\item \code{returned}: for migrants, whether a later paper has a place of origin;
+\item \code{followed_by}: \code{"identifier"} or \code{"name"}.
+}
+
+\code{get_results(x, "types")}, one row per class: \code{type}, \code{direction},
+\code{authors} and \code{percent} of all authors with \code{min_papers} papers.
+
+\code{get_results(x, "flows")}, one row per pair of places, largest first:
+\itemize{
+\item \code{from}: place of origin; with several, the place with most papers in the
+first year;
+\item \code{to}: \code{destination};
+\item \code{migrants}, \code{travellers}, \code{authors}: numbers of authors.
+}
+
+Non-directional travellers have no single origin and are absent from the
+flows.
+
+\code{get_results(x, "places")}, one row per place:
+\itemize{
+\item \code{place}, \code{authors}: place and number of authors with a paper from it;
+\item \code{not_mobile}: number of authors without mobility;
+\item \code{emigrants}, \code{immigrants}: migrants from and to the place;
+\item \code{travellers_out}, \code{travellers_in}: directional travellers from and to
+the place;
+\item \code{net}: immigrants minus emigrants.
+}
 }
 \description{
-\code{author_mobility()} reads the affiliation of every author on every paper
-and finds the authors who are in one place and later in another. It
-answers "who moved, from where to where and when?", and "which countries
-send and receive researchers?".
+\code{author_mobility()} infers the mobility of authors from changes of
+affiliation between publications, and classifies
+authors by the countries or institutions of their papers.
+}
+\section{Classification}{
 
-The places of an author are read year by year, and the places of the
-first year are the \strong{origin}. Following Robinson-Garcia et al. (2019):
+Let \eqn{O} be the set of countries (or institutions) in the first
+publication year of an author, the origin, and \eqn{A_t}{A_t} the set in a
+later year \eqn{t}.
 \itemize{
-\item a \strong{migrant} is later affiliated, in at least one year, without any
-place of the origin: the tie with the origin is broken. \code{returned} says
-whether a place of the origin comes back in a later year;
-\item a \strong{traveller} has several places, and every year keeps a place of the
-origin. A traveller is \code{"directional"} when the origin is one place and
-another is added later, and \code{"nondirectional"} when the first year
-already holds several places, so that no one place is the origin. A
-non-directional traveller need not add a place: an author in Japan and
-Korea in the first year and in Japan afterwards is one;
-\item an author always in one place is \strong{not mobile}.
+\item \strong{Not mobile}: one and the same country in all years.
+\item \strong{Migrant}: no country of origin in at least one later year,
+\eqn{A_t \cap O = \emptyset}{A_t and O disjoint} for some \eqn{t}. The
+column \code{returned} records a later return to a country of origin.
+\item \strong{Traveller, directional}: several countries in total, with a single
+country of origin retained in every year.
+\item \strong{Traveller, non-directional}: several countries of origin, at least one
+retained in every year.
+}
 }
 
-A change of spelling is not a move. Capitals are overlooked, and a country
-written two ways (\code{"USA"}, \code{"United States"}) is one country, as in
-\code{\link[=country_collaboration]{country_collaboration()}}; England, Scotland, Wales and Northern Ireland
-are the United Kingdom. A country written under several names is shown
-under the one they share on the map (\code{"UK"}).
+\section{Assumptions}{
 
-Only what the papers show is seen: a move that leaves no paper before or
-after it is not found, and the year of a move is the year of the first
-paper from the new place.
-
-An author is followed from paper to paper by the identifier the data gives
-(the column \code{author_ids} of a Scopus or OpenAlex export, one entry per
-author), and an author with no identifier is followed by the written name.
-A name is a weaker thread: it splits one author written two ways and joins
-two people written alike, who then look like one author who moved. The
-message counts the authors followed each way, the column \code{followed_by}
-says which for every author listed, and \code{by_name = FALSE} leaves out the
-authors with no identifier. Clean the names first with \code{\link[=author_clean]{author_clean()}}.
+\itemize{
+\item The affiliation on a paper is a proxy for location. The year of a move is
+the year of the first paper from the new country, which follows the actual
+move by the publication delay.
+\item Moves between two publications, or outside the corpus, are unobserved.
+\item Authors are linked across papers by author identifier, or by name where no
+identifier exists. Homonyms produce false moves, and name variants conceal
+true moves. \code{\link[=author_clean]{author_clean()}} unifies name variants, \code{by_name = FALSE}
+restricts the analysis to identifiers, and the column \code{followed_by}
+records the link of each author.
+\item Variants of a country name count as one country. England, Scotland, Wales
+and Northern Ireland are the United Kingdom.
 }
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; no place of each
+author at the requested \code{level}; no author with \code{min_papers} papers; no
+author identifier with \code{by_name = FALSE}.
+\item Message: numbers of authors linked by identifier and by name; number of
+authorships excluded by \code{by_name = FALSE}; number of papers excluded
+because the numbers of authors and places differ. An empty last entry
+(\code{"A1;"} for two authors) is a missing value, and the paper is included.
+}
+}
+
 \examples{
 papers <- data.frame(
   authors = c("Aster A; Birch B", "Aster A; Birch B", "Aster A", "Birch B; Cedar C",
@@ -150,16 +173,6 @@ moved <- author_mobility(papers)
 moved
 get_results(moved, analysis = "flows")
 get_results(moved, analysis = "places")
-}
-\references{
-Robinson-Garcia, N., Sugimoto, C. R., Murray, D., Yegros-Yegros, A.,
-Larivi\enc{è}{e}re, V., & Costas, R. (2019). The many faces of mobility: Using
-bibliometric data to measure the movement of scientists. \emph{Journal of
-Informetrics, 13}(1), 50-63. \doi{10.1016/j.joi.2018.11.002}
-
-Moed, H. F., & Halevi, G. (2014). A bibliometric approach to tracking
-international scientific migration. \emph{Scientometrics, 101}(3), 1987-2001.
-\doi{10.1007/s11192-014-1307-6}
 }
 \seealso{
 \code{\link[=country_extract]{country_extract()}} for the country of each author;

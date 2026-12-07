@@ -6,7 +6,7 @@
 \alias{summary.scientometrics_analysis}
 \alias{print.scientometrics_analysis}
 \alias{plot.scientometrics_analysis}
-\title{Run every descriptive table of a corpus in one call}
+\title{Compute all descriptive tables of a corpus}
 \usage{
 data_descriptives(
   data,
@@ -36,141 +36,138 @@ data_descriptives(
 \method{plot}{scientometrics_analysis}(x, table = NULL, detailed = FALSE, combined = TRUE, n = NULL, ...)
 }
 \arguments{
-\item{data}{A bibliography, one row per paper: a data frame with the tidy
-columns of \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
-a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
-one paper share a cell, separated by \code{sep}.}
+\item{data}{A bibliography, one row per paper, with the columns of
+\code{\link[=data_read]{data_read()}} and \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year}
+...), or a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several
+values in one cell are separated by \code{sep}.}
 
-\item{fields}{The fields to describe, such as \code{c("authors", "sources")}.
-Default \code{NULL}: every field whose column \code{data} has.}
+\item{fields}{Fields with tables of entries: any of \code{"sources"}, \code{"authors"},
+\code{"institutions"}, \code{"countries"}, \code{"keywords"}, \code{"keywords_plus"} and
+\code{"document_types"}. Default \code{NULL}, all fields in the data. The other tables
+are computed for any value of \code{fields}.}
 
-\item{n}{For \code{print()} and \code{plot()} of the overview: how many papers and
-entries of each field are shown, one whole number or \code{"all"}. Default
-\code{NULL}: as many as the result holds (the \code{n} of \code{data_descriptives()}).}
+\item{n}{For \code{data_descriptives()}, number of entries or papers in each
+ranking; a positive integer, \code{Inf} or \code{"all"}. Default 20. The table of
+Bradford's law has 20 sources for any value of \code{n}. For \code{print()} and
+\code{plot()}, number of papers and entries per field in the overview; default
+\code{NULL}, all stored.}
 
-\item{min_papers}{The thresholds: whole numbers of 1 or more, in any order;
-repeated values are counted once. Default \code{c(1, 2, 5, 10, 20, 50, 100)}.}
+\item{min_papers}{Thresholds of the number of papers, for
+\code{\link[=keyword_thresholds]{keyword_thresholds()}}; positive integers. Default
+\code{c(1, 2, 5, 10, 20, 50, 100)}.}
 
-\item{share}{The shares of the largest entries to report, as proportions of
-the entries: numbers above 0 and up to 1. Default \code{c(0.01, 0.05, 0.10)}: the
-top 1, 5 and 10 percent of entries.}
+\item{share}{Proportions of the most frequent entries, for
+\code{\link[=keyword_concentration]{keyword_concentration()}}, above 0 and at most 1. Default
+\code{c(0.01, 0.05, 0.10)}.}
 
-\item{current_year}{The year ages, citations per year and the m-index
-are counted to: one whole number. Default: the current year. Set it to
-make the result reproducible.}
+\item{current_year}{Last year of the citation period, for the citations per
+year and the m-index; an integer. Default: the current calendar year.}
 
-\item{references}{Count the distinct cited references? \code{TRUE} (default) or
-\code{FALSE}. It is the slow part on a large corpus.}
+\item{references}{Whether to count the cited references, the slowest measure in
+a large corpus. Default \code{TRUE}.}
 
-\item{cores}{The number of processes the tables are made in: one whole
-number. Default 1. Windows runs on one.}
+\item{cores}{Number of parallel processes; a positive integer. Default 1. The
+results do not depend on \code{cores}. On Windows, one process is used.}
 
-\item{sep}{The separator between the values of one cell. Default \code{";"}.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)},
+both included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers.}
 
-\item{every}{Add two kinds of table by period of this many years (\code{10}
-for decades): the description of the corpus (\code{\link[=keyword_descriptives]{keyword_descriptives()}}) and the
-ranking of each field (\code{\link[=keyword_descriptives]{keyword_descriptives()}}), for each period. Default
-\code{NULL}: no tables by period.}
+\item{every}{Length in years of periods, such as \code{10} for decades; a positive
+integer. The description of the corpus and the frequencies of each field are
+then also given by period. Default \code{NULL}, no tables by period.}
 
-\item{remove}{Values left out of the count: the search terms of the study
-(\verb{learning analytics} in a study of learning analytics) or words too
-general to say anything. A character vector, or a data frame or file
-whose first column holds them. Only a whole value is left out, never
-part of one; capitals and spacing are overlooked. The data is not
-changed, and a message counts what was left out. Default \code{NULL}:
-nothing.}
+\item{remove}{Values excluded from the tables of entries, such as the search
+terms of the study: a character vector, or a data frame, .xlsx or .csv file
+with the values in the first column. Whole values are matched, ignoring case
+and repeated spaces. The h-index, the dominance factor, Lotka's and
+Bradford's laws and the table of international collaboration include all
+entries. Default \code{NULL}.}
 
-\item{cited}{The references of the papers, for papers read without them:
-the table of \code{\link[=reference_read]{reference_read()}} (or \code{\link[=reference_extract]{reference_extract()}}) read with
-\code{id}, matched to \code{data} by \code{id} (see \code{\link[=reference_read]{reference_read()}}). The
-references of a paper without a year are not in the table. Default
-\code{NULL}: the references are in \code{data}.}
+\item{cited}{References of the papers, for papers read without references: the
+table of \code{\link[=reference_read]{reference_read()}} or \code{\link[=reference_extract]{reference_extract()}}, read with \code{id} and
+matched to \code{data} by \code{id}. The table excludes references of papers without a
+year. Default \code{NULL}, the references in \code{data}.}
 
-\item{...}{For \code{print()} and \code{plot()}, passed to the print or plot method
-of each table. For \code{data_descriptives()}: \code{top}, the earlier name of
-\code{share}, taken for this version with a warning of class
-\code{scientometrics_renamed}; any other argument is refused.}
+\item{...}{For \code{print()} and \code{plot()}, arguments of the methods of the tables.
+For \code{data_descriptives()}, the earlier argument name \code{top} for \code{share},
+accepted with a warning; other arguments raise an error.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{plot}{Whether to draw the figures as well: \code{FALSE} (default) or \code{TRUE}.}
 
 \item{x, object}{A \code{scientometrics_analysis}.}
 
-\item{row.names, optional}{Unused; present for the generic.}
+\item{row.names, optional}{Unused; arguments of the generic.}
 
-\item{table}{For \code{as.data.frame()} and \code{plot()}, the name of one table, as
-\code{summary(x)} lists it in its column \code{table} (\code{"frequencies_authors"},
-\code{"lotka"}). For \code{as.data.frame()} the default is \code{"describe"}.}
+\item{table}{Name of one table, as listed by \code{summary(x)}, such as \code{"lotka"} or
+\code{"frequencies_authors"}. Default \code{"describe"} for \code{as.data.frame()}, and
+\code{NULL}, the overview, for \code{plot()}.}
 
-\item{analysis}{For \code{summary()}, one part of the analysis (\code{"corpus"},
-\code{"citations"} or a field such as \code{"authors"}), which may be written
-without quotes; default \code{NULL}, the list of all tables.}
+\item{analysis}{For \code{summary()}, one part of the analysis: \code{"corpus"},
+\code{"citations"} or a field, such as \code{"authors"}. Default \code{NULL}, a list of all
+tables.}
 
-\item{detailed}{For \code{print()} and \code{plot()}: \code{TRUE} prints every table in
-full, or draws every figure. Default \code{FALSE}, the overview. In print:
-the summary of the corpus, then the most cited papers and the leading
-entries of each field, each on one line with its main counts. In plot:
-the papers per year, the most cited papers, and one figure with a
-panel of the leading entries of each field.}
+\item{detailed}{For \code{print()} and \code{plot()}, whether to show all tables or
+figures. Default \code{FALSE}, the overview: the description or annual
+production of the corpus, the most cited papers and the most frequent
+entries of each field.}
 
-\item{combined}{For \code{plot()} of the overview: \code{TRUE} (default) draws the
-leading entries of every field in one figure, a panel for each field;
-\code{FALSE} draws one figure for each field.}
+\item{combined}{For the overview of \code{plot()}, whether to draw the fields as
+panels of one figure. Default \code{TRUE}; \code{FALSE} draws one figure per field.}
 }
 \value{
-\code{data_descriptives()} returns a \code{scientometrics_analysis}, made of parts:
-\code{"corpus"}, \code{"citations"} and one per field described. Each table is
-the \code{scientometrics_result} its own verb returns, and the verb takes it
-back from the analysis without computing it again:
-\code{keyword_descriptives(x)}, \code{keyword_trends(x)}, \code{field_growth(x)}.
-\code{get_results(x)} gives every table as one named list of data frames,
-and \code{get_results(x, "lotka_fit")} one of them.
-
-\code{summary(x)} returns a data frame with one row per table: \code{part},
-\code{table} (its name), \code{result} (its kind), \code{what}, \code{rows} and \code{title}.
-\code{summary(x, "authors")} returns the tables of that part, a
-\code{scientometrics_tables}. \code{as.data.frame(x, table = )} returns the main
-data frame of one table. \code{print(x)} returns \code{x}, invisibly. \code{plot(x)}
-draws the figures and returns them, invisibly, as a named list of
-\code{ggplot} objects; a message names the tables that have no figure.
-\code{plot(x, table = )} returns the \code{ggplot} of one table.
-
-Raises \code{scientometrics_bad_input} when \code{data} is not a data frame, \code{fields}
-is not a field, \code{n}, \code{cores} or \code{current_year} is not a whole number,
-\code{min_papers}, \code{share}, \code{references} or \code{every} is not valid, or, for the
-methods, \code{table} or \code{analysis} names no table or part of \code{x} or \code{detailed} is not
-\code{TRUE} or \code{FALSE}. Raises \code{scientometrics_parallel_failed} when a
-process fails or returns nothing. Warns \code{scientometrics_serial} when
-\code{cores} is above 1 on Windows.
+\code{data_descriptives()} returns a \code{scientometrics_analysis} with the
+parts \code{"corpus"}, \code{"citations"} and one per field. Each table is a
+\code{scientometrics_result}.
+\itemize{
+\item \code{get_results(x)}: all tables, as a named list of data frames;
+\code{get_results(x, "lotka_fit")}: one of them.
+\item \code{keyword_descriptives(x)}, \code{field_growth(x)} and the other functions of the
+analyses: the stored result, without computation.
+\item \code{summary(x)}: a data frame with one row per table and the columns \code{part},
+\code{table} (name), \code{result} (type), \code{what} (field), \code{rows} and \code{title};
+\code{summary(x, "authors")}: the tables of one part.
+\item \code{as.data.frame(x, table = )}: the main data frame of one table.
+\item \code{print(x)}: \code{x}, invisibly.
+\item \code{plot(x)}: the figures, invisibly, as a named list of \code{ggplot} objects;
+\code{plot(x, table = )}: the \code{ggplot} of one table.
+}
 }
 \description{
-\code{data_descriptives()} runs the descriptive verbs of the package on a bibliometrix
-data frame and keeps their tables together in one object: the main
-information, the annual production and its growth, collaboration, the
-most cited papers, countries, Lotka's and Bradford's laws, h-indices, and
-for each field (sources, authors, institutions, countries, keywords,
-Keywords Plus, document types) its ranking, thresholds, concentration,
-distribution and trend. It answers what a corpus looks like in one pass,
-and each table is then taken from it by name or by the verb that makes
-it.
-
-Each field is split once and its tables are built from that one count;
-each table is the one its own verb returns with the same arguments. A
-table whose columns \code{data} lacks is left out, and a message says which;
-any other failure stops the run. With \code{cores} above 1 the tables are
-made in forked processes (\code{\link[parallel:mclapply]{parallel::mclapply()}}); the result does not
-depend on \code{cores}.
+\code{data_descriptives()} computes the descriptive analyses of a corpus in one call
+and stores the results in one object: the description of the corpus, annual
+production and growth, collaboration, the most cited papers, Lotka's and
+Bradford's laws, the h-index, and, for each field, the description of the
+entries, frequencies, thresholds, concentration, distribution and trends.
 }
+\details{
+Each table is the result of the function of the analysis, listed under See
+Also, and the estimators are defined on the page of that function. The default
+values of these functions apply to all other arguments. Tables without the
+required columns are omitted, with a message.
+}
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; no paper in \code{span};
+years that are not integers; unknown table or part; \code{cited} with references
+in \code{data}, or without a common \code{id}.
+\item Error \code{scientometrics_parallel_failed}: failure of a parallel process.
+\item Warning \code{scientometrics_no_converge}: no convergence of a model.
+\item Warning \code{scientometrics_serial}: \code{cores} above 1 on Windows.
+\item Warning \code{scientometrics_renamed}: use of \code{top}.
+\item Message: tables omitted, with the reason; number of entries excluded by
+\code{remove}; fewer processes than \code{cores}, for lack of memory; tables without a
+figure, for \code{plot(x, detailed = TRUE)}.
+}
+}
+
 \examples{
 papers <- data.frame(
   AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M", "KIM J;RAO P"),
@@ -192,10 +189,11 @@ authors <- author_descriptives(report)
 plot(authors)
 }
 \seealso{
-\code{\link[=keyword_descriptives]{keyword_descriptives()}}, \code{\link[=keyword_descriptives]{keyword_descriptives()}}, \code{\link[=keyword_thresholds]{keyword_thresholds()}},
-\code{\link[=keyword_concentration]{keyword_concentration()}}, \code{\link[=keyword_distribution]{keyword_distribution()}}, \code{\link[=keyword_trends]{keyword_trends()}},
-\code{\link[=field_growth]{field_growth()}}, \code{\link[=authorship_collaboration]{authorship_collaboration()}}, \code{\link[=authorship_lotka]{authorship_lotka()}},
-\code{\link[=source_bradford]{source_bradford()}}, \code{\link[=author_hindex]{author_hindex()}}, \code{\link[=citation_ranking]{citation_ranking()}},
-\code{\link[=country_collaboration]{country_collaboration()}}, \code{\link[=author_dominance]{author_dominance()}}, \code{\link[=plot_save]{plot_save()}} to write every
-figure of the analysis to a folder.
+\code{\link[=field_descriptives]{field_descriptives()}}, \code{\link[=field_production]{field_production()}}, \code{\link[=field_growth]{field_growth()}},
+\code{\link[=authorship_collaboration]{authorship_collaboration()}}, \code{\link[=citation_ranking]{citation_ranking()}},
+\code{\link[=citation_distribution]{citation_distribution()}}, \code{\link[=country_collaboration]{country_collaboration()}}, \code{\link[=authorship_lotka]{authorship_lotka()}},
+\code{\link[=source_bradford]{source_bradford()}}, \code{\link[=author_hindex]{author_hindex()}}, \code{\link[=author_dominance]{author_dominance()}},
+\code{\link[=keyword_descriptives]{keyword_descriptives()}}, \code{\link[=keyword_thresholds]{keyword_thresholds()}}, \code{\link[=keyword_concentration]{keyword_concentration()}},
+\code{\link[=keyword_distribution]{keyword_distribution()}} and \code{\link[=keyword_trends]{keyword_trends()}} for the analyses;
+\code{\link[=plot_save]{plot_save()}} to save the figures.
 }

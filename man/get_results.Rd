@@ -32,8 +32,7 @@ Each table is a base data frame that also has the class
 \code{scientometrics_table}, so that a Quarto or R Markdown document shows it
 as a table (numbers rounded, long text shortened, a wide table scrolling)
 and not as console text; in code it is a data frame like any other. It
-holds every row; printed, it is shown by the rule of
-\code{\link[=print.scientometrics_table_list]{print.scientometrics_table_list()}}, as the result itself is: whole up
+holds every row; printed, it is shown as the result itself is: whole up
 to 50 rows, a longer one to its first 20 rows (or the \code{n} asked for) with
 the call that shows them all, \code{print(x, n = "all")}. With \code{x} alone: for a
 single result that holds one table, that data frame; for a single result

@@ -172,5 +172,5 @@ key_remove("openai")
 }
 }
 \seealso{
-\code{\link[=review_ai]{review_ai()}}
+\code{\link[=gender_infer]{gender_infer()}}, \code{\link[=reference_resolve]{reference_resolve()}}, \code{\link[=review_ai]{review_ai()}}
 }

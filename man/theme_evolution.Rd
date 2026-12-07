@@ -2,7 +2,7 @@
 % Please edit documentation in R/thematic.R
 \name{theme_evolution}
 \alias{theme_evolution}
-\title{Follow the themes of a field from one period to the next}
+\title{Measure the continuity of research themes between periods}
 \usage{
 theme_evolution(
   data,
@@ -42,208 +42,242 @@ theme_evolution(
 )
 }
 \arguments{
-\item{data}{A bibliography, one row per paper: a data frame with the tidy
-columns of \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
-a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
-one paper share a cell, separated by \code{sep}.}
+\item{data}{A bibliography, one row per paper, with the columns of
+\code{\link[=data_read]{data_read()}} and \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year}
+...), or a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several
+values in one cell are separated by \code{sep}.}
 
-\item{years}{The years that cut the periods: one or more, increasing,
-each from the first year of the papers to the year before the last.}
+\item{years}{Last year of each period except the last; one or more increasing
+years, such as \code{c(2015, 2020)}, from the first year of the papers to the year
+before the last.}
 
-\item{plus}{\code{TRUE} reads the Keywords Plus of the database (\code{ID},
-bibliometrix's default) in place of the authors' keywords (\code{DE}). Default
-\code{FALSE}.}
+\item{plus}{Whether to analyse the Keywords Plus of the database (\code{ID}) in place
+of the author keywords (\code{DE}). Default \code{FALSE}.}
 
-\item{column}{The column that holds the terms, in place of the field's own:
-for instance a column written by \code{\link[=keyword_extract]{keyword_extract()}}. Default \code{NULL}.}
+\item{column}{Column of terms in place of the keyword column, such as a column
+added by \code{\link[=keyword_extract]{keyword_extract()}}. Default \code{NULL}.}
 
-\item{min_freq}{The fewest papers a word is kept with in each period.
-Default 2, per thousand papers of the period.}
+\item{min_freq}{Minimum number of papers of a keyword in a period; a non-negative
+number. Default 2, per thousand papers of the period.}
 
-\item{per_thousand}{Read \code{min_freq} per thousand papers, with a floor of 2,
-as bibliometrix does? Default \code{TRUE}. \code{FALSE} reads it as papers.}
+\item{per_thousand}{Whether \code{min_freq} is a number per thousand papers, with a
+minimum of 2 papers. Default \code{TRUE}; \code{FALSE} gives a number of papers.}
 
-\item{n}{How many rows of each table are shown when the result is printed or
-shown in a document: a whole number of 1 or more, or \code{Inf} or \code{"all"} for
-every row. Default 20. Every link is computed, returned and drawn whatever
-\code{n}; a theme takes one row per link it has, so the table of links is
-longer than the number of themes. The size of the network of each period
-is \code{terms}.}
+\item{n}{Number of rows printed of each table; a positive integer, \code{Inf} or
+\code{"all"}. Default 20. The estimates, the returned tables and the figure do not
+depend on \code{n}.}
 
-\item{terms}{How many terms the network is built from: those with most
-papers (the \code{top_n} of \code{\link[bibnets:keyword_network]{bibnets::keyword_network()}}, the \code{n} of
-bibliometrix). A whole number of 2 or more, or \code{NULL}, \code{Inf} or \code{"all"}
-for every term. Default 250, as bibliometrix. Up to version 0.2.5 this
-was \code{n}.}
+\item{terms}{Number of keywords in the network of each period, those with most
+papers; an integer of at least 2, or \code{NULL}, \code{Inf} or \code{"all"} for all
+keywords. Default 250.}
 
-\item{counting, similarity, threshold, min_occur}{The network, as in
-\code{\link[bibnets:keyword_network]{bibnets::keyword_network()}}: how a paper counts (default
-\code{"full"}), the proportion a link is put in (default \code{"association"};
-\code{"none"} keeps the counts), the smallest weight kept (default 0) and the
-fewest papers a term is read with (default 1).}
+\item{counting}{Contribution of a paper to a link: \code{"full"} (default),
+\code{"fractional"}, \code{"paper"} or \code{"strength"}, as defined in \code{\link[=networks]{networks()}}.}
 
-\item{cluster}{The algorithm of igraph: \code{"louvain"} (default),
-\code{"leiden"}, \code{"walktrap"}, \code{"fast_greedy"}, \code{"leading_eigen"},
-\code{"infomap"}, \code{"spinglass"}, \code{"edge_betweenness"}, \code{"optimal"} or
-\code{"none"} (one cluster).}
+\item{similarity}{Normalisation of the link weights: \code{"association"} (default),
+\code{"cosine"}, \code{"jaccard"}, \code{"inclusion"}, \code{"equivalence"} or \code{"none"}, as defined
+in \code{\link[=networks]{networks()}}.}
 
-\item{cluster_on}{The link weights the clusters are found on: \code{"count"}
-(default, the papers two words share, as bibliometrix) or \code{"weight"}
-(after \code{counting} and \code{similarity}).}
+\item{threshold}{Minimum weight of a link after normalisation. Default 0.}
 
-\item{resolution}{The resolution of louvain and leiden, one positive
-number. Default \code{NULL}: bibliometrix's, 1 for louvain and 0.75 for
-leiden.}
+\item{min_occur}{Minimum number of papers of a keyword in the network. Default 1.}
 
-\item{runs}{How many seeds the clusters are found from. Default 10.}
+\item{cluster}{Algorithm of community detection:
+\itemize{
+\item \code{"louvain"} (default) or \code{"leiden"};
+\item \code{"leading_eigen"}, \code{"infomap"} or \code{"spinglass"}, which requires a connected
+network;
+\item \code{"walktrap"}, \code{"fast_greedy"}, \code{"edge_betweenness"} or \code{"optimal"};
+\item \code{"none"}: all keywords in one theme.
+}}
 
-\item{seed}{The first seed, one whole number that an integer holds (up
-to 2,147,483,647); the last seed, \code{seed + runs - 1}, must be one too, or
-the call stops with an error of class \code{scientometrics_bad_input}.
-Default 1234, as bibliometrix.}
+\item{cluster_on}{Link weights for community detection and PageRank: \code{"count"}
+(default), the number of papers with both keywords, or \code{"weight"}, the weight
+after \code{counting} and \code{similarity}.}
 
-\item{label_weight}{The weight of the share of papers against the
-PageRank in a word's score, from 0 to 1. Default 0.5, bibliometrix's
-\code{alpha}.}
+\item{resolution}{Resolution of the Louvain and Leiden algorithms; a positive
+number. Default \code{NULL}, 1 for Louvain and 0.75 for Leiden.}
 
-\item{n_labels}{How many words \code{label} joins. Default 1.}
+\item{runs}{Number of seeds; a positive integer. Default 10.}
 
-\item{assign_threshold}{The least share a paper is assigned to a theme
-with, above 0 and at most 1. Default 0.5.}
+\item{seed}{First seed; an integer. \code{seed + runs - 1} is at most 2,147,483,647.
+Default 1234.}
 
-\item{lineage_weight}{The weight of \code{inc_weighted} against
-\code{pagerank_index} in \code{lineage_strength}, from 0 to 1. Default 0.5.}
+\item{label_weight}{Weight \eqn{\alpha}{alpha} of the share of papers in the score
+of a keyword, between 0 and 1. Default 0.5.}
 
-\item{flow}{The measure the figure draws the flows by:
-\code{"lineage_strength"} (default), \code{"inc_weighted"}, \code{"inclusion"},
-\code{"stability"} or \code{"pagerank_index"}.}
+\item{n_labels}{Number of keywords in \code{label}, the highest scores first; a
+positive integer. Default 1.}
 
-\item{min_flow}{Flows weaker than this are not drawn, 0 or more. Default
-0: all.}
+\item{assign_threshold}{Minimum share for the assignment of a paper to a theme,
+above 0 and at most 1. Default 0.5.}
 
-\item{synonyms}{Terms to write as one before the network is built: a data
-frame (or an \code{.xlsx} or \code{.csv} file) with columns \code{from} and \code{to}, or
-strings in bibliometrix's form, \code{"TERM;SYNONYM 1;SYNONYM 2"}. Default
-\code{NULL}: none. Applied before \code{remove}; a message counts the synonyms
-found.}
+\item{lineage_weight}{Weight of \code{inc_weighted} in \code{lineage_strength}, between 0
+and 1. Default 0.5.}
 
-\item{size}{The largest bubble of the figure, relative (bibliometrix's
-\code{size}). Default 0.5.}
+\item{flow}{Index drawn as the width of the links in the figure:
+\code{"lineage_strength"} (default), \code{"inc_weighted"}, \code{"inclusion"}, \code{"stability"}
+or \code{"pagerank_index"}.}
 
-\item{repel}{Keep the labels of the figure apart (with ggrepel when it is
-installed)? Default \code{TRUE}.}
+\item{min_flow}{Minimum value of \code{flow} for a link in the figure; a non-negative
+number. Default 0. The tables contain all links.}
 
-\item{sep}{The separator between the values of one cell. Default \code{";"}.}
+\item{synonyms}{Keywords merged before the analysis, and before \code{remove}: a data
+frame, or an \code{.xlsx} or \code{.csv} file, with columns \code{from} and \code{to}; or strings
+of the form \code{"TERM;SYNONYM 1;SYNONYM 2"}. Default \code{NULL}.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{size, repel}{Arguments of the figure of \code{\link[=theme_map]{theme_map()}}; without effect on the
+figure of \code{theme_evolution()}.}
 
-\item{remove}{Values left out of the entries described: the
-search terms of the study or words too general to say anything. A
-character vector, or a data frame or file whose first column holds them.
-Only a whole value is left out, never part of one; capitals and spacing
-are overlooked. The data is not changed, and a message counts what was
-left out. Default \code{NULL}: nothing.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{...}{An argument under its earlier name, taken for this version with a
-warning of class \code{scientometrics_renamed}: \code{top_n} for \code{terms}. Any other
-argument is refused.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)}, both
+included; \code{NA} leaves an end open. Papers outside the span and papers without
+a year are excluded before the analysis. Default \code{NULL}, all papers.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{remove}{Keywords excluded from the analysis, such as the search terms of
+the study; a character vector, or a data frame or file whose first column
+contains them. Whole keywords are matched, regardless of capitals and spacing.
+Default \code{NULL}.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{...}{The earlier name \code{top_n} of \code{terms}, accepted with a warning. Other
+arguments are an error.}
+
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an incomplete
+year. Default \code{NULL}.}
+
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default) or \code{TRUE}.}
 }
 \value{
-A \code{scientometrics_result}. \code{\link[=get_results]{get_results()}} gives its tables by
-name, each a data frame:
+A \code{scientometrics_result} with seven tables. \code{plot()} draws the themes of
+each period as blocks and the links as flows. The height of a block is the
+larger of its total incoming and outgoing flow. Themes without a flow of at
+least \code{min_flow} are not drawn.
+
+\code{get_results(x, "evolution")}, one row per pair of linked themes:
 \itemize{
-\item \code{get_results(x, "evolution")} (also \code{as.data.frame(x)}): one row per
-link between a theme of a period and a theme of the next:
-\code{period_from}, \code{from} (the theme's \code{cluster} in that period),
-\code{period_to}, \code{to}, \code{from_name}, \code{to_name}, \code{shared} (words in common),
-\code{words} (them, joined by \code{"; "}), \code{occurrences} (the sum of the
-smaller papers of each shared word), \code{inclusion}, \code{inc_weighted},
-\code{stability}, \code{pagerank_index} and \code{lineage_strength}.
-\item \code{get_results(x, "periods")}: one row per period: \code{period}, \code{first},
-\code{last} (years), \code{papers}, \code{keywords} (all the distinct keywords of the
-period), \code{themes}, and the themes of each kind: \code{motor}, \code{niche},
-\code{emerging_or_declining} and \code{basic}.
-\item \code{get_results(x, "themes")}, \code{"words"}, \code{"papers"} and \code{"stability"}:
-the tables of \code{\link[=theme_map]{theme_map()}} for every period, stacked, with a first
-column \code{period}.
-\item \code{get_results(x, "overlap")}: one row per pair of consecutive periods:
-\code{period_from}, \code{period_to}, \code{keywords_from}, \code{keywords_to}, \code{shared}
-(keywords of both), \code{discontinued} (of the first only), \code{new} (of the
-second only), \code{stability} and \code{percent_new} (of the keywords of the
-second period).
+\item \code{period_from}, \code{from}, \code{from_name}: period, number and name of the earlier
+theme;
+\item \code{period_to}, \code{to}, \code{to_name}: the same of the later theme;
+\item \code{shared}, \code{words}: number of shared keywords and the keywords;
+\item \code{occurrences}: sum over the shared keywords of the smaller of the two numbers
+of papers;
+\item \code{inclusion}, \code{inc_weighted}, \code{stability}, \code{pagerank_index},
+\code{lineage_strength}: the indices.
 }
 
-\code{plot(x)} draws the flows. Raises \code{scientometrics_bad_input} for a bad
-\code{data} or argument, \code{years} that are not increasing or not inside the
-years of the papers, data without years, a period without a theme or with
-fewer than two terms, and
-no theme of a period sharing a word with a theme of the next;
-\code{scientometrics_missing_package} without bibnets or igraph. A \code{flow} or
-\code{cluster} that is not one of the names is refused with \code{scientometrics_bad_input}.
+\code{get_results(x, "periods")}, one row per period:
+\itemize{
+\item \code{period}, \code{first}, \code{last}: name, first and last year with papers;
+\item \code{papers}, \code{keywords}, \code{themes}: numbers of papers, distinct keywords and
+themes;
+\item \code{motor}, \code{niche}, \code{emerging_or_declining}, \code{basic}: number of themes in each
+quadrant.
+}
+
+\code{get_results(x, "themes")}, \code{"words"}, \code{"papers"} and \code{"stability"}, the tables of
+\code{\link[=theme_map]{theme_map()}} for all periods, with a first column \code{period}. In \code{"papers"}, the
+column \code{paper} is the row among the papers of the period.
+
+\code{get_results(x, "overlap")}, one row per pair of consecutive periods:
+\itemize{
+\item \code{period_from}, \code{period_to}: the periods;
+\item \code{keywords_from}, \code{keywords_to}: numbers of distinct keywords;
+\item \code{shared}, \code{discontinued}, \code{new}: numbers of keywords in both periods, in the
+first only and in the second only;
+\item \code{stability}: stability index of the vocabulary;
+\item \code{percent_new}: \code{new} as a percentage of \code{keywords_to}.
+}
 }
 \description{
-\code{theme_evolution()} cuts the papers into periods at \code{years}, maps the
-themes of each period with \code{\link[=theme_map]{theme_map()}}, and links each theme of a
-period to the themes of the next period that share words with it. It
-answers which themes continue, split, merge or vanish over time, with the
-measures of \code{bibliometrix::thematicEvolution()}: the inclusion index, the weighted inclusion index, the stability
-index and the PageRank index (Cobo et al., 2011). It also sets the whole
-keyword vocabulary of consecutive periods side by side.
+Thematic evolution is the continuation, division, merger or disappearance of
+themes over time. \code{theme_evolution()} detects the themes of each period with
+\code{\link[=theme_map]{theme_map()}} and measures the overlap between themes of consecutive periods by
+their shared keywords, with the inclusion and stability indices. It also measures the stability of the whole vocabulary between periods.
 }
-\details{
-\strong{The periods} are those of bibliometrix: from the first year to the
-first of \code{years}, then from each of \code{years} (excluded) to the next
-(included), and from the last of \code{years} (excluded) to the last year.
-Papers without a year are left out, and a message says how many. Each
-period is mapped on its own papers, with the arguments of
-\code{\link[=theme_map]{theme_map()}}; with \code{per_thousand = TRUE}, \code{min_freq} is read per
-thousand papers of the period (bibliometrix's \code{minFreq}, default 2).
+\section{Periods}{
 
-\strong{The links.} Two themes of consecutive periods are linked when their
-kept words share at least one word. For themes \code{A} and \code{B} with \code{k} words
-in common (Cobo et al., 2011):
+The first period extends from the first year of the papers to the first of
+\code{years}. Each further period begins after one of \code{years} and extends to the next,
+included; the last period extends to the last year of the papers. The themes of
+a period are detected from its papers alone, with a network of \code{terms} keywords
+and the same seeds in every period. With \code{per_thousand = TRUE}, \code{min_freq} is a
+number per thousand papers of the period.
+}
+
+\section{Overlap of themes}{
+
+Let \eqn{A} and \eqn{B} be the sets of keywords, with at least \code{min_freq} papers,
+of two themes of consecutive periods, and \eqn{k = |A \cap B|}{k} the number of
+shared keywords. Themes with \eqn{k \ge 1}{k >= 1} are linked.
 \itemize{
-\item \code{inclusion} = \verb{k / min(|A|, |B|)}, the words in common over the words
-of the smaller theme;
-\item \code{inc_weighted} = the sum over the shared words of the smaller of their
-papers in the two periods, over the smaller of the two themes' papers;
-\item \code{stability} = \verb{k / (|A| + |B| - k)}, the Jaccard index of the two sets
-of words;
-\item \code{pagerank_index} = \verb{sqrt(sum(p_a p_b) / (P_A P_B))}, with \code{p_a}, \code{p_b}
-the PageRank of a shared word in each period and \code{P_A}, \code{P_B} the
-summed PageRank of the kept words of each theme, as bibliometrix
-computes it;
-\item \code{lineage_strength} = \code{lineage_weight * inc_weighted + (1 - lineage_weight) * pagerank_index}, which bibliometrix draws the flows
-by.
+\item Inclusion index (\code{inclusion}): \eqn{k / \min(|A|, |B|)}{k / min(|A|, |B|)}, the
+proportion of the keywords of the smaller theme that are shared.
+\item Weighted inclusion index (\code{inc_weighted}):
+\eqn{\sum_{i \in A \cap B} \min(f_{iA}, f_{iB}) / \min(F_A, F_B)}{sum of
+  min(f_iA, f_iB) over the shared keywords i / min(F_A, F_B)}, where
+\eqn{f_{iA}}{f_iA} and \eqn{f_{iB}}{f_iB} are the numbers of papers with keyword
+\eqn{i} in the two periods, and \eqn{F_A} and \eqn{F_B} their sums over the
+keywords of each theme.
+\item Stability index (\code{stability}): \eqn{k / (|A| + |B| - k)}{k / (|A| + |B| - k)}, the
+Jaccard index of the two sets.
+\item PageRank index (\code{pagerank_index}):
+\eqn{\sqrt{\sum_{i \in A \cap B} p_{iA} p_{iB} / (P_A P_B)}}{sqrt(sum of p_iA
+  p_iB over the shared keywords i / (P_A P_B))}, where \eqn{p_{iA}}{p_iA} and
+\eqn{p_{iB}}{p_iB} are the PageRanks of keyword \eqn{i} in the networks of the two
+periods, and \eqn{P_A} and \eqn{P_B} their sums over the keywords of each theme,
+as in \code{bibliometrix::thematicEvolution()}.
+\item Lineage strength (\code{lineage_strength}): the mean of \code{inc_weighted} and
+\code{pagerank_index}, weighted by \code{lineage_weight} and \code{1 - lineage_weight}.
+}
 }
 
-\strong{The vocabulary.} The table \code{"overlap"} is the overlapping map of Cobo
-et al. (2011, section 3.3) as a table: for each pair of consecutive
-periods, the distinct keywords of each (all of them, read in capitals,
-not only those kept for the maps), those of both, of the first only and
-of the second only, and the stability index of Small (1977) and Braam et
-al. (1991), \code{shared / (keywords_from + keywords_to - shared)}. One that
-rises says the field consolidates its terminology.
+\section{Stability of the vocabulary}{
 
-\strong{The figure} draws the links as flows of width \code{flow} (default
-\code{lineage_strength}, as bibliometrix's \code{plotThematicEvolution()}) between
-the themes of each period, drawn as blocks as tall as the larger of their
-flows in and out; flows below \code{min_flow} are not drawn, nor a theme
-without a flow. bibliometrix also colours lineages of themes (its
-\code{assignEvolutionColors()}); that colouring is for the eye only, not a
-measure, and is not built here: each block is named instead.
+For two consecutive periods with \eqn{V_1} and \eqn{V_2} distinct keywords, of
+which \eqn{V_{12}}{V_12} occur in both, the stability index is the Jaccard index,
+\deqn{\frac{V_{12}}{V_1 + V_2 - V_{12}}.}{V_12 / (V_1 + V_2 - V_12).}
+All keywords of a period are included, regardless of \code{terms} and \code{min_freq}.
 }
+
+\section{Interpretation}{
+
+All indices range from 0 to 1. The inclusion index is 1 when the smaller theme is
+contained in the larger, and the stability index is 1 for identical themes. The
+PageRank index is 1 only for identical themes of one keyword; for identical themes
+of \eqn{m} keywords with equal PageRank it is \eqn{1 / \sqrt{m}}{1 / sqrt(m)}. The
+PageRank index and the lineage strength therefore tend to be lower for large
+themes. A theme linked to several
+later themes divides; several themes linked to one later theme merge. A rising
+stability of the vocabulary indicates an increasingly shared terminology.
+}
+
+\section{Assumptions}{
+
+\itemize{
+\item The themes of each period depend on the algorithm and the seeds, as described
+in \code{\link[=theme_map]{theme_map()}}; the column \code{seed_stability} of the table \code{"themes"} and the
+table \code{"stability"} report this dependence. The links inherit it.
+\item Papers without a year are excluded, with a message.
+\item Periods with few papers have small themes, because few keywords reach
+\code{min_freq}.
+\item Variants of a keyword are separate keywords unless merged with
+\code{\link[=keyword_clean]{keyword_clean()}} or \code{synonyms}.
+}
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid data or argument; missing column; no
+paper with a year; \code{years} not increasing or outside the years of the papers;
+a period without a theme or with fewer than two keywords; no keyword shared
+between themes of consecutive periods.
+\item Error \code{scientometrics_missing_package}: bibnets or igraph is not installed.
+\item Warning \code{scientometrics_renamed}: an argument under its earlier name.
+}
+}
+
 \examples{
 papers <- data.frame(
   DE = c("MOOC;DROPOUT;PREDICTION", "MOOC;DROPOUT", "FEEDBACK;ASSESSMENT",
@@ -258,22 +292,6 @@ if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", qu
   get_results(evolution, "overlap")
   plot(evolution)
 }
-}
-\references{
-Braam, R. R., Moed, H. F., & van Raan, A. F. J. (1991). Mapping of science
-by combined co-citation and word analysis. II: Dynamical aspects. \emph{Journal
-of the American Society for Information Science}, 42(4), 252-266.
-\doi{10.1002/(SICI)1097-4571(199105)42:4<252::AID-ASI2>3.0.CO;2-G}
-
-Cobo, M. J., Lopez-Herrera, A. G., Herrera-Viedma, E., & Herrera, F.
-(2011). An approach for detecting, quantifying, and visualizing the
-evolution of a research field: A practical application to the Fuzzy Sets
-Theory field. \emph{Journal of Informetrics}, 5(1), 146-166.
-\doi{10.1016/j.joi.2010.10.002}
-
-Small, H. G. (1977). A co-citation model of a scientific specialty: A
-longitudinal study of collagen research. \emph{Social Studies of Science},
-7(2), 139-166. \doi{10.1177/030631277700700202}
 }
 \seealso{
 \code{\link[=theme_map]{theme_map()}} for the map of one period, \code{\link[=keyword_trends]{keyword_trends()}} for the

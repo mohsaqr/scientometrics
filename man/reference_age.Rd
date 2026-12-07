@@ -2,7 +2,7 @@
 % Please edit documentation in R/references.R, R/zzz_convention.R
 \name{reference_age}
 \alias{reference_age}
-\title{Measure how old the references of a corpus are, year by year}
+\title{Measure the age of cited references}
 \usage{
 reference_age(
   data,
@@ -20,148 +20,138 @@ reference_age(
 )
 }
 \arguments{
-\item{data}{A bibliography with one row per paper (tidy columns
-\code{references} and \code{year}, or bibliometrix's \code{CR} and \code{PY}), or the table
-of \code{\link[=reference_extract]{reference_extract()}}, which is read once for every \code{reference_} verb.}
+\item{data}{A bibliography, one row per paper, with the cited references and
+the publication year (\code{references} and \code{year}, or \code{CR} and \code{PY}), or the
+table of \code{\link[=reference_extract]{reference_extract()}} or \code{\link[=reference_read]{reference_read()}}.}
 
-\item{recent}{The age up to which a reference counts as recent, for
-\code{price_index}: one whole number, 0 or more. Default 5.}
+\item{recent}{Maximum age of a recent reference, in years; a non-negative
+integer. Default 5.}
 
-\item{old}{The age from which a reference counts as old, for
-\code{percent_old}: one whole number, 1 or more. Default 10.}
+\item{old}{Minimum age of an old reference, in years; a positive integer.
+Default 10.}
 
-\item{window}{The largest age counted: one whole number, 1 or more (\code{Inf}
-for no limit). Default 100.}
+\item{window}{Maximum age included, in years; a positive integer, or \code{Inf} for
+no limit. Default 100.}
 
-\item{identity}{How a cited work is known: \code{"work"} (default) or \code{"text"};
-see \code{\link[=reference_extract]{reference_extract()}}. The age of a reference does not depend on it,
-but the measures do: two spellings of one work in a paper are one
-reference under an identity that merges them and two under one that does
-not, so they weigh once or twice in that paper's year. A table of
-\code{\link[=reference_extract]{reference_extract()}} keeps the identity it was read with; another
-\code{identity} given with it is refused.}
+\item{identity}{Identification of cited works: \code{"work"} (default), by first
+author, year and first page, or \code{"text"}, by the whole reference; see
+\code{\link[=reference_extract]{reference_extract()}}. A table of references retains the identification
+used to create the table, and a different value is an error.}
 
-\item{sep}{The separator between the references of a paper. Default
-\code{";"}.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{span}{The citing years to keep, such as \code{c(1990, 2025)}; \code{NA} leaves
-an end open. Default \code{NULL}: every year.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)}, both
+included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers with a year.}
 
-\item{id}{The column of \code{data} that names each paper, such as \code{"id"}; its
-values must be present, not blank, and differ from paper to paper.
-Given, the \code{papers} table has a column \code{id} beside \code{paper}. For a table
-of \code{\link[=reference_extract]{reference_extract()}}, give \code{id} there. Default \code{NULL}.}
+\item{id}{Column of paper identifiers, such as \code{"id"}, with a unique, non-empty
+value for every row of \code{data}; an error for a table of references. Default
+\code{NULL}, no identifiers.}
 
-\item{cited}{The references of the papers, for papers read without them:
-the table of \code{\link[=reference_read]{reference_read()}} (or \code{\link[=reference_extract]{reference_extract()}}) read with
-\code{id}, matched to \code{data} by \code{id}. The references of the papers of
-\code{data} are counted from it, as from the table given alone. Default
-\code{NULL}: the references are in \code{data}, or \code{data} is the table.}
+\item{cited}{Cited references stored apart from the papers: a table of
+\code{\link[=reference_read]{reference_read()}} or \code{\link[=reference_extract]{reference_extract()}} created with \code{id} and matched to
+the column \code{id} of \code{data}, which then contains no references. Default
+\code{NULL}.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 
-\item{n}{How many rows of each table are shown when the result is printed or
-shown in a document: a whole number of 1 or more, or \code{Inf} or \code{"all"} for
-every row. Default 20. The analysis returns no ranking of entries, so \code{n}
-changes nothing in what is computed or returned: a table of at most 50 rows
-(or \code{n}, when that is more) is shown whole, a longer one to its first 20
-rows (or \code{n}).}
+\item{n}{Number of rows printed of each table; a positive integer, \code{Inf} or
+\code{"all"}. Default 20; tables of up to 50 rows are printed in full. The
+estimates and the returned tables do not depend on \code{n}.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE}, or
+the type of figure, such as \code{"bar"}.}
 }
 \value{
-A \code{scientometrics_result} with two tables.
+A \code{scientometrics_result} with two tables. \code{plot()} draws the mean and
+median age, the Price index and the percentage of old references by year.
 
-\code{get_results(x, "ages")}: one row per citing year:
+\code{get_results(x, "ages")}, one row per citing year:
 \itemize{
-\item \code{year}: the citing year;
-\item \code{papers}: papers of the year with at least one reference;
-\item \code{references}: their references (distinct works per paper, with or
-without a year);
-\item \code{dated}: the references with an age from 0 to \code{window}, on which every
-age measure is computed;
-\item \code{mean_age}, \code{median_age}: in years, \code{NA} for a year with no dated
-reference;
-\item \code{price_index}: percent of the dated references at most \code{recent} years
-old;
-\item \code{percent_old}: percent at least \code{old} years old.
+\item \code{year}: citing year;
+\item \code{papers}: number of papers with references;
+\item \code{references}: number of references, with or without a year;
+\item \code{dated}: number of references with an age from 0 to \code{window}, the
+denominator \eqn{n};
+\item \code{mean_age}, \code{median_age}: mean and median age in years;
+\item \code{price_index}: percentage of dated references of at most \code{recent} years;
+\item \code{percent_old}: percentage of dated references of at least \code{old} years.
 }
 
-\code{get_results(x, "papers")}: one row per citing paper with a dated
-reference: \code{paper} (its row in \code{data}), \code{id} (when \code{id} is given),
-\code{year}, \code{references} (its dated references), \code{mean_age}, \code{sd_age} (the
-sample standard deviation, \code{NA} for one reference) and \code{cov_age}
-(\code{sd_age / mean_age}, \code{NA} when the mean is 0 or the deviation is \code{NA}).
-With no dated reference it has no rows and the same columns.
+The age measures are \code{NA} for a year without dated references.
 
-Raises \code{scientometrics_bad_input} for a bad argument, when \code{data} has no
-column of references or of years, when a year is infinite or not a whole
-number, when no paper with a year has a reference, or when a table of
-\code{\link[=reference_extract]{reference_extract()}} is given with another \code{identity} or with \code{id}.
+\code{get_results(x, "papers")}, one row per citing paper with a dated reference:
+\itemize{
+\item \code{paper}, \code{id}: row of the paper in \code{data}, counted before \code{span} and after
+\code{drop}, and the identifier, when present;
+\item \code{year}: publication year;
+\item \code{references}: number of dated references;
+\item \code{mean_age}: mean age;
+\item \code{sd_age}: sample standard deviation, \code{NA} for one reference;
+\item \code{cov_age}: coefficient of variation, \code{NA} for a mean age of 0 or one
+reference.
+}
 }
 \description{
-\code{reference_age()} measures how old the works a corpus cites are, citing
-year by citing year: the mean and median age of the references, the share
-that is recent (Price's index) and the share that is old. For each citing
-paper it also gives the mean age of its references and how much they
-spread. It answers whether a field builds on recent or on old work, and
-how that changes over time.
+The age of a reference is the publication year of the citing paper minus the
+publication year of the cited work. \code{reference_age()} estimates, for each
+citing year, the mean and median age, the Price index and the
+percentage of old references. For each citing paper,
+the function gives the mean and the coefficient of variation of the ages.
 }
-\details{
-The age of a reference is the year of the citing paper minus the year of
-the cited work: \eqn{a = y_{citing} - y_{cited}}. A reference whose year
-cannot be read has no age and is left out of the ages (it still counts in
-\code{references}). Ages below 0 (a work cited before its year: in-press work,
-or a misread year) and above \code{window} are left out and counted in a
-message (Lariviere, Archambault and Gingras, 2008, read 100 years). A work
-cited twice in one paper counts once.
+\section{Estimator}{
 
-For the \eqn{n} ages \eqn{a_1, \dots, a_n} of the references made in a
-citing year:
+For the \eqn{n} dated references of a citing year, with ages
+\eqn{a_1, \dots, a_n}{a_1, ..., a_n},
+\deqn{\bar{a} = \frac{1}{n} \sum_i a_i, \qquad P = 100 \, \frac{n_r}{n},
+\qquad O = 100 \, \frac{n_o}{n},}{mean age = sum(a_i) / n,   P = 100 n_r / n,
+  O = 100 n_o / n,}
+where \eqn{P} is the Price index (\code{price_index}), \eqn{O} the percentage of
+old references (\code{percent_old}), \eqn{n_r} the number of ages of at most
+\code{recent} years and \eqn{n_o} the number of ages of at least \code{old} years. The
+median age is the citing half-life.
+
+With \code{recent = 5}, the Price index covers six publication years, the citing
+year and the five years before. \code{recent = 4} covers five publication years.
+
+For each paper, the coefficient of variation (\code{cov_age}) is the sample
+standard deviation of the ages divided by the mean age.
+}
+
+\section{Interpretation}{
+
+The Price index ranges from 0 to 100. High values indicate citation of
+recent literature. The Price index is a function of the mean and of the
+median age under exponential ageing; the index is counted
+here without a model, and years with equal mean and median ages can differ
+in the index. Values of different studies are comparable only for equal
+\code{recent} and \code{window}.
+}
+
+\section{Assumptions}{
+
 \itemize{
-\item \code{mean_age} \eqn{= \frac{1}{n}\sum_i a_i}.
-\item \code{median_age}: the median age, the citing half-life (R's \code{median()}: the
-mean of the two middle ages when \eqn{n} is even).
-\item \code{price_index} \eqn{= 100 \cdot n_{r} / n}, where \eqn{n_{r}} is the
-number of ages at most \eqn{r} = \code{recent}. Price (1970) took the share of
-references to "the last five years"; Egghe (1997) defines it as the share
-not older than a given age. With \code{recent = 5} a reference of the citing
-year and of the five years before it is recent (six publication years);
-\code{recent = 4} reads "the last five years" as five publication years.
-\item \code{percent_old} \eqn{= 100 \cdot n_{o} / n}, where \eqn{n_{o}} is the
-number of ages at least \eqn{o} = \code{old} (Verstak and colleagues, 2014,
-used 10 years).
+\item The measures are synchronous and uncorrected for the growth of the
+literature. Growth alone lowers the age of references.
+\item References are weighted equally. Papers with many references have more
+weight in the estimate of a year.
+\item References without a readable year have no age. Ages below 0, from works in
+press or misread years, and above \code{window} are excluded, with a message.
+\item A work repeated in one paper counts once. A reference with a year that
+identifies no work is included.
+}
 }
 
-Every measure of a year is over its dated references: the references of
-its papers (each work once per paper, also a reference that names no work
-but has a year) with an age from 0 to \code{window}. A paper with many
-references weighs more than one with few; and comparing the Price index
-with another study needs the same \code{window} and the same reading of
-"recent".
+\section{Conditions}{
 
-For each citing paper, \code{cov_age} is the coefficient of variation of the
-ages of its references, \code{sd_age / mean_age}, the spread of the ages that
-Mukherjee, Romero, Jones and Uzzi (2017) relate to the impact of a paper.
-
-Egghe (1997) shows that the Price index is a function of the mean and of
-the median reference age under a model of exponential ageing (the number
-of references decreasing exponentially with age). The Price index here is
-counted directly, with no model: two years with the same mean and median
-age can have different Price indexes.
-
-These are synchronous measures (the references made in a year, looking
-back), not corrected for the growth of the literature: in a growing
-literature references are younger only because there is more recent work
-to cite (Egghe, 1997).
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; no column of references
+or years; an infinite or fractional year; no paper with a year and
+references; a table of references with a different \code{identity} or with \code{id}.
+\item Message: numbers of references read, and of ages outside 0 to \code{window}.
 }
-\section{Status}{
-
-\strong{Experimental.} Under review: its arguments, columns and results may
-change without notice. Do not rely on it in published work yet.
 }
 
 \examples{
@@ -177,30 +167,6 @@ papers <- data.frame(
 aged <- reference_age(papers, id = "id")
 get_results(aged, "ages")
 get_results(aged, "papers")
-}
-\references{
-Egghe, L. (1997). Price index and its relation to the mean and median
-reference age. \emph{Journal of the American Society for Information Science},
-48(6), 564-573. \doi{10.1002/(SICI)1097-4571(199706)48:6<564::AID-ASI8>3.0.CO;2-S}
-
-Lariviere, V., Archambault, E., & Gingras, Y. (2008). Long-term variations
-in the aging of scientific literature: From exponential growth to
-steady-state science (1900-2004). \emph{Journal of the American Society for
-Information Science and Technology}, 59(2), 288-296.
-\doi{10.1002/asi.20744}
-
-Mukherjee, S., Romero, D. M., Jones, B., & Uzzi, B. (2017). The nearly
-universal link between the age of past knowledge and tomorrow's
-breakthroughs in science and technology: The hotspot. \emph{Science Advances},
-3(4), e1601315. \doi{10.1126/sciadv.1601315}
-
-Price, D. J. de S. (1970). Citation measures of hard science, soft science,
-technology, and nonscience. In C. E. Nelson & D. K. Pollock (Eds.),
-\emph{Communication among scientists and engineers} (pp. 3-22). Heath.
-
-Verstak, A., Acharya, A., Suzuki, H., Henderson, S., Iakhiaev, M., Lin, C.
-C. Y., & Shetty, N. (2014). On the shoulders of giants: The growing impact
-of older articles. arXiv:1411.0275. \doi{10.48550/arXiv.1411.0275}
 }
 \seealso{
 \code{\link[=reference_extract]{reference_extract()}} to read the references once,

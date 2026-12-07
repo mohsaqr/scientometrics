@@ -29,37 +29,7 @@
   structure(list(pairs = pairs, columns = columns, kind = kind, known = known), class = "scientometrics_suggestions")
 }
 
-#' Tables of suggested keyword merges
-#'
-#' `as.data.frame()` on a [review_suggest()] or [review_ai()] result gives its
-#' pairs as a data frame: the pairs with the AI's answers, or the evidence
-#' behind each pair. This is the way to read the full result; printing shows
-#' the first pairs only.
-#'
-#' @param x A [review_suggest()] or [review_ai()] result.
-#' @param row.names,optional Not used; present for the generic.
-#' @param table `"pairs"` (the default) or `"evidence"`.
-#' @param ... Not used.
-#' @return A `data.frame` with one row per pair, in the order of the result.
-#'   With `table = "pairs"`: `pair` (its number), `keyword` (the suggested
-#'   name), `variant`, `decision` (`accept`, `reject` or `check`),
-#'   `found_by`, `keyword_papers`, `variant_papers`, `cosine`, `ai_verdict`,
-#'   `ai_name`, `ai_confidence` and `ai_reason`. With `table = "evidence"`:
-#'   `pair`, `column`, `together`, `shared_keywords`, `similarity`,
-#'   `example_keyword`, `example_variant` and `ai_model`. [review_suggest()]
-#'   says what each column holds. Raises `scientometrics_bad_input` for
-#'   another `table`.
-#' @examples
-#' papers <- data_tidy(data.frame(
-#'   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
-#'   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
-#'                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
-#'   year = 2021:2023
-#' ))
-#' merges <- review_suggest(papers, meaning = FALSE)
-#' as.data.frame(merges)
-#' as.data.frame(merges, table = "evidence")
-#' @seealso [review_suggest()], [review_ai()]
+#' @noRd
 #' @export
 as.data.frame.scientometrics_suggestions <- function(x, row.names = NULL, optional = FALSE,
                                          table = c("pairs", "evidence"), ...) {
@@ -74,30 +44,7 @@ as.data.frame.scientometrics_suggestions <- function(x, row.names = NULL, option
   out
 }
 
-#' Count suggested keyword merges by how they were found
-#'
-#' `summary()` on a [review_suggest()] or [review_ai()] result counts the pairs
-#' for each way they were found, and how the AI judged them. It says where
-#' the pairs come from, and how far [review_ai()] has got.
-#'
-#' @param object A [review_suggest()] or [review_ai()] result.
-#' @param ... Not used.
-#' @return A `data.frame` with one row per distinct `found_by` (such as
-#'   `"spelling"` or `"spelling + word order"`), in the order of the
-#'   alphabet: `found_by`, `pairs`, and of those pairs how many the AI judged
-#'   `same`, `different` or `unsure`, how many it `failed` to answer
-#'   readably, and how many it has not been asked about (`not_asked`). The
-#'   five counts add to `pairs`. No row for a result without pairs.
-#' @examples
-#' papers <- data_tidy(data.frame(
-#'   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
-#'   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
-#'                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
-#'   year = 2021:2023
-#' ))
-#' merges <- review_suggest(papers, meaning = FALSE)
-#' summary(merges)
-#' @seealso [review_suggest()], [review_ai()]
+#' @noRd
 #' @export
 summary.scientometrics_suggestions <- function(object, ...) {
   pairs <- object$pairs
@@ -113,30 +60,8 @@ summary.scientometrics_suggestions <- function(object, ...) {
                       not_asked = integer())
 }
 
-#' Keep the first suggested keyword merges
-#'
-#' `head()` on a [review_suggest()] or [review_ai()] result keeps its first `n`
-#' pairs, in its order: the closest in meaning (`cosine`) first, or, without
-#' `cosine`, the pairs touching most papers. Use it to try a model on a few
-#' pairs before sending them all to [review_ai()].
-#'
-#' @param x A [review_suggest()] or [review_ai()] result.
-#' @param n The number of pairs to keep, 0 or more. Default 20.
-#' @param ... Not used.
-#' @return A result of the same class, `saqr_proposals`, with at most `n`
-#'   pairs; every other part is unchanged. Raises
-#'   `scientometrics_bad_input` for an `n` that is not one number, 0 or more.
-#' @examples
-#' papers <- data_tidy(data.frame(
-#'   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
-#'   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
-#'                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
-#'   year = 2021:2023
-#' ))
-#' merges <- review_suggest(papers, meaning = FALSE)
-#' head(merges, 2)
-#' @seealso [review_suggest()], [review_ai()]
 #' @importFrom utils head
+#' @noRd
 #' @export
 head.scientometrics_suggestions <- function(x, n = 20L, ...) {
   if (!is.numeric(n) || length(n) != 1L || is.na(n) || n < 0) .bad_input("`n` must be one number, 0 or more")
@@ -144,26 +69,7 @@ head.scientometrics_suggestions <- function(x, n = 20L, ...) {
   x
 }
 
-#' Print suggested keyword merges
-#'
-#' Prints the number of pairs of a [review_suggest()] or [review_ai()] result,
-#' how they were found, what the AI answered and decided so far, and the
-#' first `n` pairs, clipped to the width of the console.
-#'
-#' @param x A [review_suggest()] or [review_ai()] result.
-#' @param n The number of pairs shown. Default 10.
-#' @param ... Not used.
-#' @return `x`, invisibly.
-#' @examples
-#' papers <- data_tidy(data.frame(
-#'   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
-#'   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
-#'                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
-#'   year = 2021:2023
-#' ))
-#' merges <- review_suggest(papers, meaning = FALSE)
-#' print(merges, n = 2)
-#' @seealso [as.data.frame.saqr_proposals()] for every pair.
+#' @noRd
 #' @export
 print.scientometrics_suggestions <- function(x, n = 10, ...) {
   pairs <- x$pairs
@@ -269,7 +175,7 @@ print.scientometrics_suggestions <- function(x, n = 10, ...) {
 #'   refused unless `key` is given too. Default `NULL`: the service is read
 #'   from `model` and `url`.
 #'
-#' @return `x`, a `saqr_proposals` object, with the AI's answers filled in
+#' @return `x`, with the AI's answers filled in
 #'   for the pairs asked: `ai_verdict` (`same`, `different`, `unsure` or
 #'   `failed`), `ai_name` (the name for both, for `same` only),
 #'   `ai_confidence`, `ai_reason` and `ai_model`, and `decision` as above.
@@ -534,7 +440,7 @@ review_write.scientometrics_suggestions <- function(x, file) {
 #' accepted it, or `different` and the person rejected it; pairs the AI was
 #' `unsure` about, and pairs the person did not decide, are left out. The
 #' agreement is the share of pairs on which it agreed, \eqn{k / n}, with the
-#' 95% score interval of Wilson (1927),
+#' 95% Wilson score interval,
 #' \deqn{\frac{\hat p + \frac{z^2}{2n} \pm z \sqrt{\frac{\hat p (1 - \hat p)}{n} +
 #'   \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}},}{(p + z^2 / (2n) +- z sqrt(p (1 - p) / n +
 #'   z^2 / (4 n^2))) / (1 + z^2 / n),}
@@ -545,11 +451,25 @@ review_write.scientometrics_suggestions <- function(x, file) {
 #'   wrote. For a `.csv` file, the `_ai.csv` file beside it supplies the AI's
 #'   answers, when it is there.
 #'
-#' @return A `saqr_review` object. Print it for the report. `summary()` gives
-#'   the counts as a data frame ([summary.saqr_review()]); `as.data.frame()`
-#'   gives the decisions, one row per pair, or, with `table = "replace"`, the
-#'   table of replacements that [keyword_clean()] applies
-#'   ([as.data.frame.saqr_review()]).
+#' @return The decisions on the pairs. `print()` writes the report.
+#'
+#'   `as.data.frame(x)`, one row per pair:
+#'   * `pair`, `keyword`, `variant`, `name`: number, the two keywords and the
+#'     name for both;
+#'   * `decision`, `decision_2`, `final`: decision of the language model, of the
+#'     person (`NA` without one), and the final decision;
+#'   * `ai_verdict`: answer of the language model; `NA` when unavailable;
+#'   * `blind`: whether the answer was hidden from the person.
+#'
+#'   `as.data.frame(x, table = "replace")`, one row per keyword to replace:
+#'   `OLD` and `NEW`, as applied by [keyword_clean()].
+#'
+#'   `summary(x)`, one row for the `"blind"` pairs and one for `"all"` pairs:
+#'   * `total`, `accept`, `reject`, `check`: numbers of pairs;
+#'   * `ai_agreed`, `ai_disagreed`: numbers of pairs decided by the person and
+#'     judged `same` or `different` by the language model;
+#'   * `agreement`, `ci_low`, `ci_high`: proportion of agreement and 95% Wilson
+#'     interval; `NA` without such pairs.
 #'
 #'   Raises `scientometrics_bad_input` when `file` is not one path to a file
 #'   that exists, for an `.xlsx` file without a `review` sheet, for a sheet
@@ -557,11 +477,6 @@ review_write.scientometrics_suggestions <- function(x, file) {
 #'   `variant`, for a `decision` or `decision_2` other than `accept`,
 #'   `reject` or `check`, and for an accepted pair without a `name`;
 #'   `scientometrics_missing_package` for an `.xlsx` file without readxl.
-#'
-#' @references
-#' Wilson, E. B. (1927). Probable inference, the law of succession, and
-#' statistical inference. *Journal of the American Statistical Association,
-#' 22*(158), 209-212. \doi{10.1080/01621459.1927.10502953}
 #'
 #' @examples
 #' papers <- data_tidy(data.frame(
@@ -607,41 +522,7 @@ review_read <- function(file) {
   structure(list(review = review, file = file), class = "scientometrics_review")
 }
 
-#' Tables of a keyword review report
-#'
-#' `as.data.frame()` on a [review_read()] result gives the decisions on the
-#' pairs of the checked sheet, or the table of replacements they make.
-#'
-#' @param x A [review_read()] result.
-#' @param row.names,optional Not used; present for the generic.
-#' @param table `"decisions"` (the default) or `"replace"`.
-#' @param ... Not used.
-#' @return A `data.frame`. With `table = "decisions"`, one row per pair, in the
-#'   order of `pair`: `pair`, `keyword`, `variant`, `decision` (the AI's),
-#'   `decision_2` (the person's, `NA` where none), `final` (`decision_2`
-#'   where given, else `decision`), `name`, `ai_verdict` (`NA` when the AI's
-#'   answers are not at hand) and `blind` (`TRUE` for a blind pair). With
-#'   `table = "replace"`, one row per keyword of an accepted pair that is not
-#'   already its `name`: `OLD` (the keyword) and `NEW` (the name), the table
-#'   [keyword_clean()] applies through `replace`. Raises
-#'   `scientometrics_bad_input` for another `table`.
-#' @examples
-#' papers <- data_tidy(data.frame(
-#'   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
-#'   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
-#'                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
-#'   year = 2021:2023
-#' ))
-#' merges <- review_suggest(papers, meaning = FALSE)
-#' sheet <- tempfile(fileext = ".csv")
-#' review_write(merges, sheet)
-#' pairs <- utils::read.csv(sheet)
-#' answered <- transform(pairs, decision_2 = c("accept", "reject", "accept"))
-#' utils::write.csv(answered, sheet, row.names = FALSE, na = "")
-#' report <- review_read(sheet)
-#' as.data.frame(report)
-#' as.data.frame(report, table = "replace")
-#' @seealso [review_read()]
+#' @noRd
 #' @export
 as.data.frame.scientometrics_review <- function(x, row.names = NULL, optional = FALSE,
                                       table = c("decisions", "replace"), ...) {
@@ -655,39 +536,7 @@ as.data.frame.scientometrics_review <- function(x, row.names = NULL, optional = 
              blind = review$audit, stringsAsFactors = FALSE)
 }
 
-#' Count the decisions of a keyword review
-#'
-#' `summary()` on a [review_read()] result counts the final decisions, and
-#' how often the AI agreed with the person, on the blind pairs and on all
-#' pairs. [review_read()] gives the formula of the agreement and its
-#' interval.
-#'
-#' @param object A [review_read()] result.
-#' @param ... Not used.
-#' @return A `data.frame` with two rows, `pairs` = `"blind"` (the pairs shown
-#'   without the AI's answer: the unbiased measure of the AI) and `"all"`, and
-#'   the columns `total` (the pairs), `accept`, `reject` and `check` (the
-#'   final decisions), `ai_agreed` and `ai_disagreed` (over the pairs the
-#'   person decided and the AI judged `same` or `different`), `agreement`
-#'   (`ai_agreed` over the two, rounded to three decimals) and `ci_low` and
-#'   `ci_high` (its 95% Wilson interval). `agreement` and its interval are
-#'   `NA` when no pair counts.
-#' @examples
-#' papers <- data_tidy(data.frame(
-#'   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
-#'   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
-#'                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
-#'   year = 2021:2023
-#' ))
-#' merges <- review_suggest(papers, meaning = FALSE)
-#' sheet <- tempfile(fileext = ".csv")
-#' review_write(merges, sheet)
-#' pairs <- utils::read.csv(sheet)
-#' answered <- transform(pairs, decision_2 = c("accept", "reject", "check"))
-#' utils::write.csv(answered, sheet, row.names = FALSE, na = "")
-#' report <- review_read(sheet)
-#' summary(report)
-#' @seealso [review_read()]
+#' @noRd
 #' @export
 summary.scientometrics_review <- function(object, ...) {
   review <- object$review
@@ -708,29 +557,7 @@ summary.scientometrics_review <- function(object, ...) {
   .kw_bind(list(one_row("blind", review$audit %in% TRUE), one_row("all", rep(TRUE, nrow(review)))))
 }
 
-#' Print a keyword review report
-#'
-#' Prints the name of the checked sheet, the pairs accepted, rejected and
-#' still to check, the pairs the person decided and on how many of them the
-#' person overruled the AI, and, for the blind pairs, how often the AI agreed
-#' with the person, with the 95% Wilson interval.
-#'
-#' @param x A [review_read()] result.
-#' @param ... Not used.
-#' @return `x`, invisibly.
-#' @examples
-#' papers <- data_tidy(data.frame(
-#'   title = c("Coaching for behavior change", "Behaviour change at work", "Networks at school"),
-#'   keywords = c("BEHAVIOR CHANGE; SOCIAL NETWORK; NLP", "BEHAVIOUR CHANGE; SOCIAL NETWORKING",
-#'                "SOCIAL NETWORK; NATURAL LANGUAGE PROCESSING"),
-#'   year = 2021:2023
-#' ))
-#' merges <- review_suggest(papers, meaning = FALSE)
-#' sheet <- tempfile(fileext = ".csv")
-#' review_write(merges, sheet)
-#' report <- review_read(sheet)
-#' print(report)
-#' @seealso [summary.saqr_review()] for the counts as a table.
+#' @noRd
 #' @export
 print.scientometrics_review <- function(x, ...) {
   s <- summary(x)
@@ -1357,8 +1184,7 @@ print.scientometrics_review <- function(x, ...) {
 #'   phrase that holds the acronym as a word (`AI INTERVIEWER`) is not its
 #'   long form;
 #' * **meaning**: the two mean nearly the same, by a cosine of at least 0.9
-#'   between their Sentence-BERT embeddings (Reimers & Gurevych, 2019;
-#'   all-MiniLM-L6-v2, through the sbert package). A narrower term
+#'   between their Sentence-BERT embeddings (all-MiniLM-L6-v2, through the sbert package). A narrower term
 #'   (`CHATBOT` and `SMART CHATBOT`) is not suggested this way.
 #'
 #' The keyword in more papers is suggested as the name (`keyword`), then the
@@ -1395,8 +1221,7 @@ print.scientometrics_review <- function(x, ...) {
 #'   `drop` is years left out, such as `2026`. The papers of other years
 #'   are taken out first, so the result is that of the same call on the
 #'   papers left. Default `NULL`: every paper.
-#' @return A `saqr_proposals` object: the pairs, with room for the AI's
-#'   answers. Print it for an overview. `as.data.frame(x)` gives one row per
+#' @return The pairs, with room for the AI's answers. Print it for an overview. `as.data.frame(x)` gives one row per
 #'   pair, in the order above: `pair` (its number), `keyword` (the suggested
 #'   name), `variant`, `decision` (`check` until [review_ai()] fills it),
 #'   `found_by` (`spelling`, `word order`, `word ending`, `acronym`,
@@ -1409,8 +1234,10 @@ print.scientometrics_review <- function(x, ...) {
 #'   two that they have in common, `NA` when they have none), `similarity`
 #'   (1 minus the edit distance over the longer length, rounded to two
 #'   decimals), `example_keyword` and `example_variant` (up to two titles of
-#'   papers with each) and `ai_model`. `summary()` counts the pairs by
-#'   `found_by`.
+#'   papers with each) and `ai_model`. `summary()` gives one
+#'   row per `found_by`: the number of `pairs`, and of these the numbers judged
+#'   `same`, `different` or `unsure`, `failed` and `not_asked`. `head(x, n)`
+#'   keeps the first `n` pairs.
 #'
 #'   Raises `scientometrics_bad_input` when `data` is not a data frame, when
 #'   a column of `columns` is not in it or holds no text, for a `meaning`
@@ -1418,14 +1245,6 @@ print.scientometrics_review <- function(x, ...) {
 #'   [keyword_clean()], for a `skip` that is not paths, and for a `skip`
 #'   sheet [review_read()] refuses; `scientometrics_missing_package` when
 #'   `meaning = TRUE` and sbert is not installed.
-#'
-#' @references
-#' Reimers, N., & Gurevych, I. (2019). Sentence-BERT: Sentence embeddings
-#' using Siamese BERT-networks. In *Proceedings of the 2019 Conference on
-#' Empirical Methods in Natural Language Processing and the 9th International
-#' Joint Conference on Natural Language Processing (EMNLP-IJCNLP)*
-#' (pp. 3982-3992). Association for Computational Linguistics.
-#' \doi{10.18653/v1/D19-1410}
 #'
 #' @examples
 #' papers <- data_tidy(data.frame(

@@ -2,7 +2,7 @@
 % Please edit documentation in R/thematic.R
 \name{theme_map}
 \alias{theme_map}
-\title{Map the themes of a field by their centrality and density: Callon's strategic diagram}
+\title{Map research themes by Callon centrality and density}
 \usage{
 theme_map(
   data,
@@ -37,231 +37,277 @@ theme_map(
 )
 }
 \arguments{
-\item{data}{A bibliography, one row per paper: a data frame with the tidy
-columns of \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
-a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
-one paper share a cell, separated by \code{sep}.}
+\item{data}{A bibliography, one row per paper, with the columns of
+\code{\link[=data_read]{data_read()}} and \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year}
+...), or a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several
+values in one cell are separated by \code{sep}.}
 
-\item{plus}{\code{TRUE} reads the Keywords Plus of the database (\code{ID},
-bibliometrix's default) in place of the authors' keywords (\code{DE}). Default
-\code{FALSE}.}
+\item{plus}{Whether to analyse the Keywords Plus of the database (\code{ID}) in place
+of the author keywords (\code{DE}). Default \code{FALSE}.}
 
-\item{column}{The column that holds the terms, in place of the field's own:
-for instance a column written by \code{\link[=keyword_extract]{keyword_extract()}}. Default \code{NULL}.}
+\item{column}{Column of terms in place of the keyword column, such as a column
+added by \code{\link[=keyword_extract]{keyword_extract()}}. Default \code{NULL}.}
 
-\item{min_freq}{The fewest papers a word is kept with in the measures and
-the names. Default 5, per thousand papers (see \code{per_thousand}).}
+\item{min_freq}{Minimum number of papers of a keyword in the measures and the
+names; a non-negative number. Default 5, per thousand papers.}
 
-\item{per_thousand}{Read \code{min_freq} per thousand papers, with a floor of 2,
-as bibliometrix does? Default \code{TRUE}. \code{FALSE} reads it as papers.}
+\item{per_thousand}{Whether \code{min_freq} is a number per thousand papers, with a
+minimum of 2 papers. Default \code{TRUE}; \code{FALSE} gives a number of papers.}
 
-\item{n}{How many rows of each table are shown when the result is printed or
-shown in a document, as everywhere in the package: a whole number of 1 or
-more, or \code{Inf} or \code{"all"} for every row. Default 20. Every theme is
-computed, returned and drawn whatever \code{n}: the map places each theme
-against all the others, so none can be left out of it. The size of the
-network is \code{terms}.}
+\item{n}{Number of rows printed of each table; a positive integer, \code{Inf} or
+\code{"all"}. Default 20. The estimates, the returned tables and the figure do not
+depend on \code{n}.}
 
-\item{terms}{How many terms the network is built from: those with most
-papers (the \code{top_n} of \code{\link[bibnets:keyword_network]{bibnets::keyword_network()}}, the \code{n} of
-bibliometrix). A whole number of 2 or more, or \code{NULL}, \code{Inf} or \code{"all"}
-for every term. Default 250, as bibliometrix. Up to version 0.2.5 this
-was \code{n}.}
+\item{terms}{Number of keywords in the network, those with most papers; an
+integer of at least 2, or \code{NULL}, \code{Inf} or \code{"all"} for all keywords. Default
+250.}
 
-\item{counting, similarity, threshold, min_occur}{The network, as in
-\code{\link[bibnets:keyword_network]{bibnets::keyword_network()}}: how a paper counts (default
-\code{"full"}), the proportion a link is put in (default \code{"association"};
-\code{"none"} keeps the counts), the smallest weight kept (default 0) and the
-fewest papers a term is read with (default 1).}
+\item{counting}{Contribution of a paper to a link: \code{"full"} (default),
+\code{"fractional"}, \code{"paper"} or \code{"strength"}, as defined in \code{\link[=networks]{networks()}}.}
 
-\item{cluster}{The algorithm of igraph: \code{"louvain"} (default),
-\code{"leiden"}, \code{"walktrap"}, \code{"fast_greedy"}, \code{"leading_eigen"},
-\code{"infomap"}, \code{"spinglass"}, \code{"edge_betweenness"}, \code{"optimal"} or
-\code{"none"} (one cluster).}
+\item{similarity}{Normalisation of the link weights: \code{"association"} (default),
+\code{"cosine"}, \code{"jaccard"}, \code{"inclusion"}, \code{"equivalence"} or \code{"none"}, as defined
+in \code{\link[=networks]{networks()}}.}
 
-\item{cluster_on}{The link weights the clusters are found on: \code{"count"}
-(default, the papers two words share, as bibliometrix) or \code{"weight"}
-(after \code{counting} and \code{similarity}).}
+\item{threshold}{Minimum weight of a link after normalisation. Default 0.}
 
-\item{resolution}{The resolution of louvain and leiden, one positive
-number. Default \code{NULL}: bibliometrix's, 1 for louvain and 0.75 for
-leiden.}
+\item{min_occur}{Minimum number of papers of a keyword in the network. Default 1.}
 
-\item{runs}{How many seeds the clusters are found from. Default 10.}
+\item{cluster}{Algorithm of community detection:
+\itemize{
+\item \code{"louvain"} (default) or \code{"leiden"};
+\item \code{"leading_eigen"}, \code{"infomap"} or \code{"spinglass"}, which requires a connected
+network;
+\item \code{"walktrap"}, \code{"fast_greedy"}, \code{"edge_betweenness"} or \code{"optimal"};
+\item \code{"none"}: all keywords in one theme.
+}}
 
-\item{seed}{The first seed, one whole number that an integer holds (up
-to 2,147,483,647); the last seed, \code{seed + runs - 1}, must be one too, or
-the call stops with an error of class \code{scientometrics_bad_input}.
-Default 1234, as bibliometrix.}
+\item{cluster_on}{Link weights for community detection and PageRank: \code{"count"}
+(default), the number of papers with both keywords, or \code{"weight"}, the weight
+after \code{counting} and \code{similarity}.}
 
-\item{label_weight}{The weight of the share of papers against the
-PageRank in a word's score, from 0 to 1. Default 0.5, bibliometrix's
-\code{alpha}.}
+\item{resolution}{Resolution of the Louvain and Leiden algorithms; a positive
+number. Default \code{NULL}, 1 for Louvain and 0.75 for Leiden.}
 
-\item{n_labels}{How many words \code{label} joins. Default 1.}
+\item{runs}{Number of seeds; a positive integer. Default 10.}
 
-\item{assign_threshold}{The least share a paper is assigned to a theme
-with, above 0 and at most 1. Default 0.5.}
+\item{seed}{First seed; an integer. \code{seed + runs - 1} is at most 2,147,483,647.
+Default 1234.}
 
-\item{synonyms}{Terms to write as one before the network is built: a data
-frame (or an \code{.xlsx} or \code{.csv} file) with columns \code{from} and \code{to}, or
-strings in bibliometrix's form, \code{"TERM;SYNONYM 1;SYNONYM 2"}. Default
-\code{NULL}: none. Applied before \code{remove}; a message counts the synonyms
-found.}
+\item{label_weight}{Weight \eqn{\alpha}{alpha} of the share of papers in the score
+of a keyword, between 0 and 1. Default 0.5.}
 
-\item{size}{The largest bubble of the figure, relative (bibliometrix's
-\code{size}). Default 0.5.}
+\item{n_labels}{Number of keywords in \code{label}, the highest scores first; a
+positive integer. Default 1.}
 
-\item{repel}{Keep the labels of the figure apart (with ggrepel when it is
-installed)? Default \code{TRUE}.}
+\item{assign_threshold}{Minimum share for the assignment of a paper to a theme,
+above 0 and at most 1. Default 0.5.}
 
-\item{sep}{The separator between the values of one cell. Default \code{";"}.}
+\item{synonyms}{Keywords merged before the analysis, and before \code{remove}: a data
+frame, or an \code{.xlsx} or \code{.csv} file, with columns \code{from} and \code{to}; or strings
+of the form \code{"TERM;SYNONYM 1;SYNONYM 2"}. Default \code{NULL}.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{size}{Relative size of the largest bubble of the figure; a positive number.
+Default 0.5.}
 
-\item{remove}{Values left out of the entries described: the
-search terms of the study or words too general to say anything. A
-character vector, or a data frame or file whose first column holds them.
-Only a whole value is left out, never part of one; capitals and spacing
-are overlooked. The data is not changed, and a message counts what was
-left out. Default \code{NULL}: nothing.}
+\item{repel}{Whether overlapping labels of the figure are separated, with
+ggrepel where installed. Default \code{TRUE}.}
 
-\item{...}{An argument under its earlier name, taken for this version with a
-warning of class \code{scientometrics_renamed}: \code{top_n} for \code{terms}. Any other
-argument is refused.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)}, both
+included; \code{NA} leaves an end open. Papers outside the span and papers without
+a year are excluded before the analysis. Default \code{NULL}, all papers.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{remove}{Keywords excluded from the analysis, such as the search terms of
+the study; a character vector, or a data frame or file whose first column
+contains them. Whole keywords are matched, regardless of capitals and spacing.
+Default \code{NULL}.}
+
+\item{...}{The earlier name \code{top_n} of \code{terms}, accepted with a warning. Other
+arguments are an error.}
+
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an incomplete
+year. Default \code{NULL}.}
+
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default) or \code{TRUE}.}
 }
 \value{
-A \code{scientometrics_result}. \code{\link[=get_results]{get_results()}} gives its tables by
-name, each a data frame:
+A \code{scientometrics_result} with six tables. \code{plot()} draws the strategic
+diagram, with bubbles proportional in area to \code{frequency}.
+
+\code{get_results(x, "themes")}, one row per theme, highest frequency first:
 \itemize{
-\item \code{get_results(x, "themes")} (also \code{as.data.frame(x)}): one row per
-theme, most papers first: \code{cluster} (its number), \code{name}, \code{label},
-\code{words} (its kept words), \code{frequency} (the sum of their papers),
-\code{centrality}, \code{density}, \code{rank_centrality}, \code{rank_density} (average
-ranks, 1 = lowest), \code{quadrant} (\code{"motor"}, \code{"niche"}, \code{"emerging or declining"} or \code{"basic"}) and \code{seed_stability}.
-\item \code{get_results(x, "words")}: one row per word of the network: \code{word},
-\code{cluster}, \code{name} (of its theme; both \code{NA} for a cluster whose words
-are all left out), \code{papers}, \code{share_of_cluster}, \code{pagerank}, \code{score}
-and \code{kept} (has \code{min_freq} papers).
-\item \code{get_results(x, "links")}: one row per link of the network: \code{from},
-\code{to}, \code{weight}, \code{count} (as bibnets returns them), \code{from_cluster},
-\code{to_cluster}, \code{kept} (both ends kept) and \code{within} (both ends in one
-theme).
-\item \code{get_results(x, "papers")}: one row per paper: \code{paper} (its row),
-\code{label} (\code{SR}), \code{doi}, \code{year}, \code{citations}, \code{terms} (its kept words),
-\code{pagerank} (theirs, summed), \code{cluster}, \code{name} and \code{share} (\code{NA} when
-not assigned).
-\item \code{get_results(x, "shares")}: one row per paper and theme it has words
-of: \code{paper}, \code{cluster}, \code{name} and \code{share} (the shares of a paper add
-to 1).
-\item \code{get_results(x, "stability")}: one row per run: \code{run}, \code{seed},
-\code{clusters}, \code{modularity}, \code{adjusted_rand} and \code{nmi} (agreement with
-the kept partition) and \code{kept}.
+\item \code{cluster}, \code{name}, \code{label}: number, name and leading keywords;
+\item \code{words}: number of keywords with at least \code{min_freq} papers;
+\item \code{frequency}: sum of the numbers of papers of these keywords;
+\item \code{centrality}, \code{density}: Callon centrality and density;
+\item \code{rank_centrality}, \code{rank_density}: ranks, 1 for the lowest value;
+\item \code{quadrant}: \code{"motor"}, \code{"niche"}, \code{"emerging or declining"} or \code{"basic"};
+\item \code{seed_stability}: agreement across runs, at most 1.
 }
 
-\code{plot(x)} draws the map. Raises \code{scientometrics_bad_input} for a bad
-\code{data} or argument (\code{terms} below 2 among them), a missing column, bad
-\code{synonyms}, no paper with two terms, a network of fewer than two terms
-or without links, and no word with \code{min_freq} papers;
-\code{scientometrics_missing_package} without bibnets or igraph. A \code{cluster}
-that is not one of the names is refused with \code{scientometrics_bad_input}, and an unknown
-\code{counting} or \code{similarity} by bibnets.
+\code{get_results(x, "words")}, one row per keyword of the network:
+\itemize{
+\item \code{word}, \code{papers}: the keyword and its number of papers;
+\item \code{cluster}, \code{name}: the theme; \code{NA} for a community without a keyword of
+\code{min_freq} papers;
+\item \code{share_of_cluster}, \code{pagerank}, \code{score}: \eqn{s_i}, \eqn{p_i} and the score;
+\item \code{kept}: whether the keyword has at least \code{min_freq} papers.
+}
+
+\code{get_results(x, "links")}, one row per link:
+\itemize{
+\item \code{from}, \code{to}, \code{weight}, \code{count}: the keywords, the weight and the number of
+papers with both;
+\item \code{from_cluster}, \code{to_cluster}: the themes of the keywords;
+\item \code{kept}: whether both keywords have at least \code{min_freq} papers;
+\item \code{within}: whether both are in one theme.
+}
+
+\code{get_results(x, "papers")}, one row per paper analysed:
+\itemize{
+\item \code{paper}: row among the papers analysed, after \code{span} and \code{drop};
+\item \code{label}, \code{doi}, \code{year}, \code{citations}: \code{SR}, \code{DI}, \code{PY} and \code{TC}; \code{NA} without
+the column;
+\item \code{terms}, \code{pagerank}: number of retained keywords and sum of their PageRank;
+\item \code{cluster}, \code{name}, \code{share}: the theme assigned and its share; \code{NA} without an
+assignment.
+}
+
+\code{get_results(x, "shares")}, one row per paper and theme: \code{paper}, \code{cluster},
+\code{name} and \code{share}. The shares of a paper sum to 1.
+
+\code{get_results(x, "stability")}, one row per run:
+\itemize{
+\item \code{run}, \code{seed}, \code{clusters}, \code{modularity}: number, seed, number of communities
+and modularity;
+\item \code{adjusted_rand}, \code{nmi}: agreement with the partition retained;
+\item \code{kept}: whether the partition is the one retained.
+}
 }
 \description{
-\code{theme_map()} finds the themes of a field as clusters of its keyword
-co-occurrence network and places each theme by its centrality (how
-strongly its words are linked to the words of the other themes) and its
-density (how strongly its words are linked to each other). It answers
-which themes drive a field and which are on its margins: motor themes
-(central and dense), niche themes (dense, not central), basic themes
-(central, not dense) and emerging or declining themes (neither). This is
-the analysis of \code{bibliometrix::thematicMap()},
-with every choice it makes inside as an argument here.
+A theme is a community of keywords that occur on the same papers.
+\code{theme_map()} detects the themes of a corpus in its keyword co-occurrence network
+and estimates the centrality and density of each theme. The strategic diagram places the themes by both measures in
+four quadrants: motor, basic, niche, and emerging or declining themes.
 }
-\details{
-\strong{The network.} \code{\link[bibnets:keyword_network]{bibnets::keyword_network()}} builds it, with bibnets'
-own arguments under their own names: \code{counting}, \code{similarity},
-\code{threshold}, \code{min_occur} and \code{top_n}, which is \code{terms} here. bibliometrix takes the
-250 most frequent terms (its \code{n}, \code{terms = 250} here) and puts each co-occurrence
-\code{c_ij} in proportion to the papers of the two terms, \verb{c_ij / (c_i c_j)}:
-that is bibnets' \code{similarity = "association"} with \code{counting = "full"},
-the defaults here, which give the same weights to the last digit. bibnets'
-\code{"equivalence"}, \verb{c_ij^2 / (c_i c_j)}, is bibliometrix's \code{"equivalence"}.
-bibnets ranks the terms for \code{terms} by their papers; bibliometrix by
-their appearances, so a term written twice in one paper counts twice
-there: near the 250th term the two may keep different terms.
+\section{Network}{
 
-\strong{The clusters.} igraph finds them on the network weighted by the papers
-two words share (\code{cluster_on = "count"}, as bibliometrix clusters the
-counts, not the proportions); \code{cluster_on = "weight"} clusters the weights
-of \code{similarity}. Louvain (Blondel et al., 2008) and Leiden (Traag et al.,
-2019) start from chance: the clusters are found from \code{runs} seeds, \code{seed},
-\code{seed + 1}, ..., and the partition of highest modularity is kept, as
-bibliometrix does (10 runs from seed 1234). Leiden uses modularity, 3
-iterations and a resolution of 0.75, as in bibliometrix; Louvain a
-resolution of 1. The other algorithms use the partition of \code{seed}, and a
-deterministic one (walktrap, fast greedy, edge betweenness, optimal) is
-run once. The random state of the session is restored after. The table
-\code{"stability"} holds every run beside the kept one, and the column
-\code{seed_stability} says for each theme how far its words are found together
-again in the other runs (the mean, over the runs, of the best Jaccard
-index with a cluster of that run; 1 = found as it is every time).
-
-\strong{The measures} (Callon et al., 1991; Cobo et al., 2011). Only the words
-with at least \code{min_freq} papers count. bibliometrix reads \code{min_freq} per
-thousand papers, \code{max(2, floor(min_freq * papers / 1000))}
-(\code{per_thousand = TRUE}); \code{per_thousand = FALSE} reads it as papers. With
-\code{w_ij} the weight of the link between words \code{i} and \code{j}, the centrality of
-a theme \code{T} is the sum of the weights of the links between its words and
-the words of other themes, and its density is 100 times the sum of the
-weights of the links among its own words, over its number of words:
-\deqn{c_T = \sum_{i \in T, j \notin T} w_{ij}, \qquad
-  d_T = 100 \frac{\sum_{i, j \in T, i < j} w_{ij}}{|T|}.}
-The map places the themes by their ranks (average ranks for ties), and
-the quadrant is read against the mean rank: above the mean is central, or
-dense. A theme on the mean counts as below it.
-
-Where this differs from bibliometrix 5.5.0, on purpose: bibliometrix
-reads the upper triangle of the similarity matrix and gives each link
-between two themes to the theme of its more frequent word only, so a link
-adds to the centrality of one of its two themes; here it adds to both, as
-Callon defines it. bibliometrix also counts in the density the diagonal of
-the matrix, \code{1 / c_i} for each word, which is not a link; here it does
-not. On the same network and clusters the two give the same numbers once
-these two steps are made alike (see the tests).
-
-\strong{The names.} Each word has a score, \code{100 * (label_weight * s + (1 - label_weight) * p)}, where \code{s} is its papers over those of all the words
-of its cluster and \code{p} its PageRank in the network (Brin & Page, 1998;
-damping 0.85); a theme is named by its kept word of highest score, and
-\code{label} joins its \code{n_labels} best.
-
-\strong{The papers.} A paper's kept words each bring their PageRank over their
-papers to their theme; the paper is assigned to the theme with the largest
-share when the share is at least \code{assign_threshold} (0.5, as in
-bibliometrix), and is not assigned otherwise.
-
-What bibliometrix does that is not done here: \code{stemming} and \code{ngrams}
-apply in bibliometrix only to terms taken from titles or abstracts. To map
-such terms, write them to a column with \code{\link[=keyword_extract]{keyword_extract()}} (which has
-\code{ngrams}) and pass that \code{column}. \code{community.repulsion} places the nodes
-of bibliometrix's drawing of the network and has no bearing on the map.
-bibliometrix's \code{subgraphs = TRUE} returns the network of each cluster:
-the table \code{"links"} holds every link with the clusters of its two ends.
-The words of a theme are read as they are written (in capitals); two
-spellings of one keyword are two words unless \code{\link[=keyword_clean]{keyword_clean()}} or
-\code{synonyms} merges them first.
+Two keywords are linked when both occur on the same paper. With
+\eqn{c_{ij}}{c_ij} the number of papers with keywords \eqn{i} and \eqn{j}, and
+\eqn{c_i} the number of papers with keyword \eqn{i}, the default weight is the
+association strength,
+\deqn{w_{ij} = \frac{c_{ij}}{c_i c_j}.}{w_ij = c_ij / (c_i c_j).}
+The network contains the \code{terms} keywords with most papers and is built with
+\code{\link[bibnets:keyword_network]{bibnets::keyword_network()}}.
 }
+
+\section{Community detection}{
+
+The communities are detected with igraph in the network weighted by the
+co-occurrence counts \eqn{c_{ij}}{c_ij} (\code{cluster_on = "count"}), or by
+\eqn{w_{ij}}{w_ij} (\code{cluster_on = "weight"}). The Louvain method, the default, and the Leiden algorithm (three iterations) maximise modularity from a random start. Each is run from the seeds
+\code{seed}, \code{seed + 1}, ..., \code{seed + runs - 1}, and the partition with the highest
+modularity, computed at resolution 1, is retained. \code{"leading_eigen"},
+\code{"infomap"} and \code{"spinglass"} are run from the same seeds, and the partition of
+the first is retained. The other algorithms are deterministic and run once. The
+random state of the session is unchanged.
+}
+
+\section{Centrality and density}{
+
+Centrality is the strength of the links of a theme to the other themes; density
+is the strength of the links within the theme. For a theme \eqn{T} with
+\eqn{|T|} keywords,
+\deqn{c_T = \sum_{i \in T, j \notin T} w_{ij},}{c_T = sum of w_ij for i in T, j not in T,}
+\deqn{d_T = 100 \, \frac{\sum_{i, j \in T, i < j}
+w_{ij}}{|T|}.}{d_T = 100 (sum of w_ij for i < j in T) / |T|.}
+Only keywords with at least \code{min_freq} papers enter both sums and
+\eqn{|T|}. With \code{per_thousand = TRUE} and \eqn{N} papers, the minimum is
+\eqn{\max(2, \lfloor \mathrm{min\_freq} \, N / 1000 \rfloor)}{max(2,
+floor(min_freq N / 1000))} papers.
+
+\code{bibliometrix::thematicMap()} (version 5.5.0) adds a link between two themes to
+the centrality of one of them only, and includes the diagonal of the similarity
+matrix, \eqn{1 / c_i}{1/c_i}, in the density.
+}
+
+\section{Quadrants}{
+
+Themes are ranked by centrality and by density, with average ranks for ties. A
+rank above the mean rank is high; a rank equal to the mean is low.\tabular{lll}{
+   Quadrant \tab Centrality \tab Density \cr
+   Motor themes \tab high \tab high \cr
+   Basic themes \tab high \tab low \cr
+   Niche themes \tab low \tab high \cr
+   Emerging or declining themes \tab low \tab low \cr
+}
+}
+
+\section{Names and papers}{
+
+The score of keyword \eqn{i} in its community is
+\deqn{100 \, (\alpha s_i + (1 - \alpha) p_i),}{100 (alpha s_i + (1 - alpha) p_i),}
+where \eqn{s_i} is the number of papers with the keyword divided by the sum of
+these numbers over the community, \eqn{p_i} is the PageRank in the network used
+for community detection (damping factor 0.85), and
+\eqn{\alpha}{alpha} is \code{label_weight}. The keyword with the highest score names
+the theme.
+
+The share of a theme in a paper is the sum of \eqn{p_i / c_i} over the keywords of
+the paper in the theme, divided by the sum over all its retained keywords. A
+paper is assigned to the theme with the largest share when this share is at
+least \code{assign_threshold}.
+}
+
+\section{Interpretation}{
+
+\itemize{
+\item The quadrants express positions relative to the other themes of the same map.
+The quadrant of emerging or declining themes gives no evidence of change over
+time; \code{\link[=theme_evolution]{theme_evolution()}} compares periods. A single theme is always in this
+quadrant.
+\item \code{seed_stability} is the mean, over all runs, of the largest Jaccard index
+between the keywords of the theme and a community of the run. The value 1
+indicates the same community in every run. The mean includes the run retained,
+and is therefore 1 for a single run.
+\item The table \code{"stability"} gives the agreement of each run with the partition
+retained, as the adjusted Rand index and the normalised mutual information,
+both 1 for identical partitions. Low values indicate a network without a
+single clear partition.
+}
+}
+
+\section{Assumptions}{
+
+\itemize{
+\item The themes depend on the algorithm, the seeds, the number of runs, the
+resolution and the number of terms.
+\item Keywords are compared in capitals. Other variants of a keyword are separate
+keywords unless merged with \code{\link[=keyword_clean]{keyword_clean()}} or \code{synonyms}.
+\item Papers with fewer than two keywords contribute no links.
+\item \code{"edge_betweenness"} interprets link weights as distances, so that a strong
+link is a long distance.
+}
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid data or argument; missing column;
+invalid \code{synonyms}; no paper with two keywords; a network with fewer than two
+keywords or without links; \code{"spinglass"} with an unconnected network; no
+keyword with \code{min_freq} papers.
+\item Error \code{scientometrics_missing_package}: bibnets or igraph is not installed.
+\item An unknown \code{counting} or \code{similarity} is an error of bibnets, without a class
+of this package.
+\item Warning \code{scientometrics_renamed}: an argument under its earlier name.
+\item Messages report the numbers of keywords and communities, and the keywords
+below \code{min_freq}.
+}
+}
+
 \examples{
 papers <- data.frame(
   DE = c("MOOC;DROPOUT;PREDICTION", "MOOC;DROPOUT", "MOOC;PREDICTION;DROPOUT",
@@ -278,31 +324,6 @@ if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", qu
   get_results(counted, "themes")
   plot(themes)
 }
-}
-\references{
-Blondel, V. D., Guillaume, J.-L., Lambiotte, R., & Lefebvre, E. (2008).
-Fast unfolding of communities in large networks. \emph{Journal of Statistical
-Mechanics: Theory and Experiment}, 2008(10), P10008.
-\doi{10.1088/1742-5468/2008/10/P10008}
-
-Brin, S., & Page, L. (1998). The anatomy of a large-scale hypertextual Web
-search engine. \emph{Computer Networks and ISDN Systems}, 30(1-7), 107-117.
-\doi{10.1016/S0169-7552(98)00110-X}
-
-Callon, M., Courtial, J. P., & Laville, F. (1991). Co-word analysis as a
-tool for describing the network of interactions between basic and
-technological research: The case of polymer chemistry. \emph{Scientometrics},
-22(1), 155-205. \doi{10.1007/BF02019280}
-
-Cobo, M. J., Lopez-Herrera, A. G., Herrera-Viedma, E., & Herrera, F.
-(2011). An approach for detecting, quantifying, and visualizing the
-evolution of a research field: A practical application to the Fuzzy Sets
-Theory field. \emph{Journal of Informetrics}, 5(1), 146-166.
-\doi{10.1016/j.joi.2010.10.002}
-
-Traag, V. A., Waltman, L., & van Eck, N. J. (2019). From Louvain to
-Leiden: Guaranteeing well-connected communities. \emph{Scientific Reports}, 9,
-5233. \doi{10.1038/s41598-019-41695-z}
 }
 \seealso{
 \code{\link[=theme_evolution]{theme_evolution()}} for the themes period by period,

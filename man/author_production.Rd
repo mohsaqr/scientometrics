@@ -2,7 +2,7 @@
 % Please edit documentation in R/citations.R
 \name{author_production}
 \alias{author_production}
-\title{Count the papers and citations of the most productive authors, year by year}
+\title{Describe the production of authors over time}
 \usage{
 author_production(
   data,
@@ -16,93 +16,102 @@ author_production(
 )
 }
 \arguments{
-\item{data}{A bibliography, one row per paper: a data frame with the tidy
-columns of \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
-a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
-one paper share a cell, separated by \code{sep}.}
+\item{data}{A bibliography, one row per paper, with the columns of
+\code{\link[=data_read]{data_read()}} and \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year}
+...), or a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several
+values in one cell are separated by \code{sep}.}
 
-\item{n}{How many authors to follow over the years, those with most papers
-first: a whole number of 1 or more, or \code{Inf} or \code{"all"} for every one.
-Default 10, the rows a figure of authors by year still reads well with.}
+\item{n}{Number of authors, those with the most papers first; a positive
+integer, or \code{Inf} or \code{"all"} for all authors. Default 20.}
 
-\item{current_year}{The year to which citations per year are counted: one
-whole number. Default: the year of today's date, as in bibliometrix, so
-\code{citations_per_year} changes from one year to the next; pass a year for a
-result that can be reproduced.}
+\item{current_year}{Last year \eqn{Y} of the citation period; a positive
+integer. Default: the current calendar year. A fixed year gives
+reproducible results.}
 
-\item{sep}{The separator between the values of one cell. Default \code{";"}.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)}, both
+included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers.}
 
-\item{remove}{Authors left out before the ranking: a character vector, or
-a data frame or file whose first column holds the names. Only a whole
-name is left out; capitals and spacing are overlooked. A message counts
-what was left out. Default \code{NULL}: nobody.}
+\item{remove}{Authors excluded before the ranking: a character vector, or a
+data frame or file with the names in the first column. Whole names are
+compared, without regard to capitals and spacing. Default \code{NULL}.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE}, or
+the type of figure, such as \code{"bar"}.}
 }
 \value{
-A \code{scientometrics_result} with two tables.
+A \code{scientometrics_result} with two tables. \code{plot()} draws the years of
+each author, with points sized by papers and shaded by citations per year.
 
-\code{get_results(x, "production")} (also \code{as.data.frame(x)}) has one row per
-followed author and year with at least one paper, sorted by rank, then
-year: \code{author}; \code{rank} (the author's place by papers, 1 for most);
-\code{year}; \code{papers}; \code{citations} (the sum of \code{TC}); and
-\code{citations_per_year}.
+\code{get_results(x, "production")}, one row per author and year with a paper:
+\itemize{
+\item \code{author}, \code{rank}: author and rank by number of papers;
+\item \code{year}: publication year;
+\item \code{papers}: number of papers;
+\item \code{citations}: number of citations;
+\item \code{citations_per_year}: citations per year.
+}
 
-\code{get_results(x, "papers")} has one row per paper of a followed author (a
-paper with two followed authors gives two rows), sorted by rank, then
-latest year first: \code{author}; \code{year}; \code{paper} (the \code{SR} label of the
-paper, \code{NA} without the column); \code{title} (\code{TI}); \code{source} (\code{SO}); \code{doi}
-(\code{DI}); \code{citations} (\code{TC}); and \code{citations_per_year}. \code{plot(x)} draws
-the years of each author, each point sized by papers and shaded by
-citations per year.
+\code{get_results(x, "papers")}, one row per author and paper, the most recent
+first:
+\itemize{
+\item \code{author}, \code{year}: author and publication year;
+\item \code{paper}, \code{title}, \code{source}, \code{doi}: label (\code{SR}), title, source and DOI of
+the paper, \code{NA} when absent from the data;
+\item \code{citations}, \code{citations_per_year}: citations and citations per year.
+}
 
-Raises \code{scientometrics_bad_input} when \code{data} is not a data frame of
-papers, when \code{n} or \code{current_year} is not one whole number of 1 or more,
-when \code{sep} is not one string, when \code{AU} or \code{PY} is absent, when no paper
-has both an author and a year, or when \code{remove} leaves no author.
+The citations are \code{NA} when the number of citations of a paper is missing.
+\code{citations_per_year} is also \code{NA} for a paper dated after \code{current_year}.
 }
 \description{
-\code{author_production()} follows the \code{n} authors with most papers in the data
-and counts, for each of them and each year, the papers they wrote and the
-citations those papers have received. It answers when the main authors of
-a field were active and in which years their most cited work appeared. The
-main table is the one \code{bibliometrix::authorProdOverTime()} returns as
-\code{dfAU}, and the second table lists the papers behind it, as \code{dfPapersAU}
-does.
+The production of an author is the number of papers and citations of each
+publication year. \code{author_production()} gives the production of the authors
+with the most papers. The tables correspond to \code{dfAU} and \code{dfPapersAU} of
+\code{bibliometrix::authorProdOverTime()}.
 }
-\details{
-The authors are ranked by their number of papers in the data (full
-counting: each author of a paper counts the paper once), ties broken by
-name in code-point order, and the first \code{n} are followed. For a followed
-author \eqn{a} and a year \eqn{t}, with \eqn{P_{a,t}} the papers of
-\eqn{a} published in \eqn{t}, \eqn{TC_p} the citations of paper \eqn{p}
-(\code{TC}, as the database gave them at the time of the export) and \eqn{Y}
-the \code{current_year}, \code{papers} is the number of papers in \eqn{P_{a,t}},
-\code{citations} is \eqn{\sum_{p \in P_{a,t}} TC_p}, and \code{citations_per_year}
-divides each paper's citations by the years it has been out, the year of
-publication included:
-\deqn{\sum_{p \in P_{a,t}} \frac{TC_p}{Y - t + 1}.}{sum over p in P[a,t] of TC[p] / (Y - t + 1).}
-A paper dated after \code{current_year} has no citations per year (\code{NA}), with
-a message.
+\section{Estimator}{
 
-A name written twice on one paper is one author of it, with a message;
-bibliometrix counts it twice. A paper without a year is left out, with a
-message, as bibliometrix leaves it out. A paper without \code{TC} (or data
-without the column) gives \code{NA} citations. The papers are those of the
-data: on an export about one topic they are the author's papers on that
-topic, not the author's whole work.
+For the set \eqn{P_{a,t}}{P(a,t)} of papers of author \eqn{a} in year
+\eqn{t}, with \eqn{c_p} citations of paper \eqn{p} in the database and
+\eqn{Y} the \code{current_year}, the citations per year are
+\deqn{\sum_{p \in P_{a,t}} \frac{c_p}{Y - t + 1}.}{sum over p in P(a,t) of
+c_p / (Y - t + 1).}
+The year of publication counts as the first year.
+
+Authors are ranked by number of papers, with full counting. Ties are resolved
+by name in alphabetical order.
 }
+
+\section{Assumptions}{
+
+\itemize{
+\item Only the papers of the corpus are included. For a corpus on one topic, the
+production is that of the author on the topic.
+\item Authors are identified by name. Names that differ only in capitals or
+spacing are one author. \code{\link[=author_clean]{author_clean()}} unifies other variants.
+\item A name repeated on one paper counts once, with a message; bibliometrix
+counts the name twice.
+\item Papers without a year are excluded, with a message.
+}
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; no column of authors or
+years; no paper with an author and a year; no author left after \code{remove}.
+\item Message: numbers of repeated names, of papers without authors or a year, of
+papers dated after \code{current_year}, and of authors excluded by \code{remove}.
+}
+}
+
 \examples{
 papers <- data.frame(
   AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M;KIM J"),

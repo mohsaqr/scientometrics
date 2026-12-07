@@ -2,7 +2,7 @@
 % Please edit documentation in R/describe.R, R/zzz_convention.R
 \name{field_growth}
 \alias{field_growth}
-\title{Estimate the annual growth rate and doubling time of the production}
+\title{Estimate the growth rate and doubling time of a field}
 \usage{
 field_growth(
   data,
@@ -16,95 +16,128 @@ field_growth(
 )
 }
 \arguments{
-\item{data}{A bibliography, one row per paper: a data frame with the tidy
-columns of \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
-a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
-one paper share a cell, separated by \code{sep}.}
+\item{data}{A bibliography, one row per paper, with the columns of
+\code{\link[=data_read]{data_read()}} and \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year}
+...), or a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several
+values in one cell are separated by \code{sep}.}
 
-\item{year}{The publication-year column, by name. Default \code{"PY"}.}
+\item{year}{Column of publication years. Default \code{"PY"}, which also finds the
+column \code{year}.}
 
-\item{drop_last}{\code{TRUE} leaves the last year out of every measure; \code{FALSE}
-(default) keeps it.}
+\item{drop_last}{Whether to exclude the last year. Default \code{FALSE}.}
 
-\item{conf_level}{The level of the intervals: one number between 0 and 1.
-Default 0.95.}
+\item{conf_level}{Confidence level of the intervals, between 0 and 1. Default
+0.95.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)},
+both included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 
-\item{n}{How many rows of each table are shown when the result is printed or
-shown in a document: a whole number of 1 or more, or \code{Inf} or \code{"all"} for
-every row. Default 20. The analysis returns no ranking of entries, so \code{n}
-changes nothing in what is computed or returned: a table of at most 50 rows
-(or \code{n}, when that is more) is shown whole, a longer one to its first 20
-rows (or \code{n}).}
+\item{n}{Number of rows printed of each table; a positive integer, \code{Inf} or
+\code{"all"}. Default 20; tables of up to 50 rows are printed in full. The
+estimates and the returned tables do not depend on \code{n}.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE},
+or the type of figure, such as \code{"bar"}.}
 }
 \value{
 A \code{scientometrics_result} with two tables.
-\code{get_results(x, "growth")} has one row per measure: \code{measure}, \code{value},
-\code{conf_low}, \code{conf_high} and \code{note} (what the measure is and what it
-rests on). The measures are \code{years} (in the fit), \code{papers},
-\code{growth_percent_per_year}, \code{doubling_time_years} (an interval reaching
-\code{Inf} when no growth cannot be ruled out), \code{cagr_percent},
-\code{average_growth_percent} and \code{dispersion} (1 for Poisson scatter).
-\code{get_results(x, "fitted")} has one row per year: \code{year}, \code{papers} and
-\code{fitted} (the papers the model gives).
 
-Raises \code{scientometrics_bad_input} when \code{data} is not a data frame, the
-year column is missing or holds no year, \code{drop_last} is not \code{TRUE} or
-\code{FALSE}, \code{conf_level} is not one number between 0 and 1, or the fit
-would cover fewer than three years. Warns \code{scientometrics_no_converge}
-when the regression does not converge.
+\code{get_results(x, "growth")}, one row per measure:
+\itemize{
+\item \code{measure}: \code{years} and \code{papers} (the numbers in the analysis),
+\code{growth_percent_per_year}, \code{doubling_time_years}, \code{cagr_percent},
+\code{average_growth_percent} and \code{dispersion};
+\item \code{value}: the estimate;
+\item \code{conf_low}, \code{conf_high}: confidence limits; \code{NA} for measures without an
+interval;
+\item \code{note}: the data on which the measure is based.
+}
+
+\code{get_results(x, "fitted")}, one row per year:
+\itemize{
+\item \code{year}, \code{papers}: year and observed number of papers;
+\item \code{fitted}: expected number of papers.
+}
 }
 \description{
-\code{field_growth()} fits exponential growth to the papers per year and gives the
-annual growth rate and the doubling time, with confidence intervals. It
-answers how fast a literature grows: by what percent the papers of a year
-exceed those of the year before, and in how many years the annual output
-doubles. These are the usual measures of the growth of a literature
-(Bornmann & Mutz, 2015).
+Growth is the annual rate of increase in the number of papers.
+\code{field_growth()} estimates the growth rate and the doubling time with a
+quasi-Poisson regression of the number of papers on the year, with confidence
+intervals. Both are established measures of the growth of a literature. The compound and the average annual growth rate are
+given for comparison.
+}
+\section{Estimator}{
 
-The papers of every year from the first to the last, years without
-papers counted as 0, are regressed on the year with a log link,
-\eqn{\log E(n_t) = a + b t}, and the dispersion is estimated
-(quasi-Poisson; Wedderburn, 1974; McCullagh & Nelder, 1989), so a year
-without papers needs no special treatment and the intervals widen when
-the counts scatter more than a Poisson count would. The growth rate is
-\eqn{100 (e^b - 1)} percent a year and the doubling time
-\eqn{\log 2 / b} years (\code{Inf} when \eqn{b \le 0}). Their intervals are
-those of \eqn{b \pm t_{T-2} \, se(b)}, with \eqn{T} the years, carried
-through the same formulas. Two simpler rates stand beside it:
+\deqn{\log E(n_t) = a + b t, \qquad r = 100 (e^b - 1), \qquad T_2 = \frac{\ln
+2}{b},}{log E(n_t) = a + b t, r = 100 (exp(b) - 1), T2 = ln(2) / b,}
+where \eqn{n_t}{n_t} is the number of papers in year \eqn{t}, \eqn{r} the
+growth rate in percent per year (\code{growth_percent_per_year}) and
+\eqn{T_2}{T2} the doubling time in years (\code{doubling_time_years}), infinite for
+\eqn{b \le 0}{b <= 0}. All years from the first to the last are included, with
+0 for years without papers. The variance is proportional to the mean, with an
+estimated dispersion.
+
+Two further rates are computed:
 \itemize{
-\item \code{cagr_percent}: the compound annual growth rate of bibliometrix's
-\code{summary()}, from the first and the last year with papers alone,
-\eqn{100 ((n_{last} / n_{first})^{1 / (last - first)} - 1)}, rounded to
-two decimals.
-\item \code{average_growth_percent}: the mean of the year-to-year changes
-\eqn{100 (n_t / n_{t-1} - 1)}, over every pair of consecutive years
-whose first year has papers, with the t interval of that mean. A few
-papers in the early years make single changes very large, and the mean
-with them: read it beside the other two.
+\item \code{cagr_percent}, the compound annual growth rate between the first year
+\eqn{f} and the last year \eqn{l} with papers, as in the bibliometrix
+\code{summary()}, rounded to two decimals:
+\deqn{100 \left[ (n_l / n_f)^{1 / (l - f)} - 1 \right].}{100 ((n_l / n_f)^(1 / (l - f)) - 1).}
+\item \code{average_growth_percent}, the mean of the annual changes
+\eqn{100 (n_t / n_{t-1} - 1)}{100 (n_t / n_(t-1) - 1)}, over consecutive
+years of which the first has papers.
+}
 }
 
-The last year of a corpus is often incomplete and pulls the rate down:
-compare the result with \code{drop_last = TRUE}.
-}
-\section{On an analysis}{
+\section{Inference}{
 
-Given the result of \code{\link[=data_descriptives]{data_descriptives()}} in place of the papers, the function
-returns the table the analysis already holds and computes nothing. An
-argument that would change the count (\code{span}, \code{remove}, \code{sep} and the
-like) is then refused: it is set in \code{\link[=data_descriptives]{data_descriptives()}}.
+The confidence limits of \eqn{r} and \eqn{T_2}{T2} are transformed from
+\eqn{b \pm t_{T - 2} \, SE(b)}{b +/- t(T - 2) SE(b)}, with \eqn{T} the number of
+years. The interval of \code{average_growth_percent} is the t interval of the mean
+of the annual changes. \code{cagr_percent} has no interval.
+}
+
+\section{Interpretation}{
+
+A rate of 10 is an increase of 10\% per year, with a doubling time of 7.3 years.
+A doubling time with an infinite upper limit is compatible with no growth. The
+compound rate depends on the first and the last year alone, and the average
+rate is unstable when a year has few papers. A dispersion of 1 corresponds to
+Poisson variation; a large value indicates a poor fit of a single rate.
+}
+
+\section{Assumptions}{
+
+\itemize{
+\item The growth rate is constant over the period.
+\item The numbers of papers of different years are independent.
+\item The last year is complete. An incomplete year lowers the rate; \code{drop_last}
+or \code{drop} excludes it. A year excluded by \code{drop} is absent from the fit; a
+year without papers enters with 0.
+}
+}
+
+\section{Stored results}{
+
+With a result of \code{\link[=data_descriptives]{data_descriptives()}} as \code{data}, the function returns the
+stored tables without computation. Arguments that change the analysis, such as
+\code{span} or \code{drop_last}, raise an error.
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; no year column; no valid
+year; no paper in \code{span}; fewer than three years; papers in fewer than two
+years.
+\item Warning \code{scientometrics_no_converge}: no convergence of the regression.
+\item Message: number of papers with a fractional year, which are excluded.
+}
 }
 
 \examples{
@@ -115,20 +148,8 @@ get_results(grown, "fitted")
 # Without the last year, which may be incomplete.
 field_growth(papers, drop_last = TRUE)
 }
-\references{
-Bornmann, L., & Mutz, R. (2015). Growth rates of modern science: A
-bibliometric analysis based on the number of publications and cited
-references. \emph{Journal of the Association for Information Science and
-Technology}, 66(11), 2215-2222. \doi{10.1002/asi.23329}
-
-McCullagh, P., & Nelder, J. A. (1989). \emph{Generalized linear models} (2nd
-ed.). Chapman and Hall. \doi{10.1007/978-1-4899-3242-6}
-
-Wedderburn, R. W. M. (1974). Quasi-likelihood functions, generalized
-linear models, and the Gauss-Newton method. \emph{Biometrika}, 61(3),
-439-447. \doi{10.1093/biomet/61.3.439}
-}
 \seealso{
-\code{\link[=keyword_trends]{keyword_trends()}} for the papers per year, \code{\link[=keyword_descriptives]{keyword_descriptives()}} for the corpus
-in figures.
+\code{\link[=field_production]{field_production()}} for the number of papers per year;
+\code{\link[=field_lifecycle]{field_lifecycle()}} for a logistic model of growth; \code{\link[=field_trends]{field_trends()}} for tests
+of trend.
 }

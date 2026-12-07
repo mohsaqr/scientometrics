@@ -2,7 +2,7 @@
 % Please edit documentation in R/teams.R, R/zzz_convention.R
 \name{team_impact}
 \alias{team_impact}
-\title{Compare the citations of team papers with those of solo papers, year by year}
+\title{Estimate the relative citation impact of teams}
 \usage{
 team_impact(
   data,
@@ -21,165 +21,132 @@ team_impact(
 \arguments{
 \item{data}{A bibliography (\code{\link[=data_tidy]{data_tidy()}}, \code{\link[=data_read]{data_read()}}) or a bibliometrix
 data frame, one row per paper, with authors (\code{AU}), a year (\code{PY}) and a
-citation count (\code{TC}), and with \code{by = "journal"} a journal (\code{SO}).}
+citation count (\code{TC}), and a journal (\code{SO}) for \code{by = "journal"}.}
 
-\item{by}{\code{"year"} (default): one row per year. \code{"journal"}: one row per
-journal and year; papers without a journal are left out, and said.
-Journals whose names differ only by capitals are one journal.}
+\item{by}{Cells of the analysis: \code{"year"} (default), or \code{"journal"} for each
+journal and year. Journal names that differ only in capitals are one
+journal.}
 
-\item{sep}{The separator between the values of one cell. Default \code{";"}.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)},
+both included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers.}
 
-\item{min_solo}{The fewest solo papers a cell needs for an \code{rti}, a whole
-number. Default 1: every cell with a solo paper. A larger value leaves
-the RTI of a cell resting on few solo papers \code{NA}, with the reason in
-\code{rti_note}.}
+\item{min_solo}{Minimum number of solo papers per cell for an RTI; a positive
+integer. Default 1.}
 
-\item{bootstrap}{How many resamples for the interval of \code{rti}, a whole
-number from 0 to \code{.Machine$integer.max}. Default 1000; 0 gives no
-interval.}
+\item{bootstrap}{Number of bootstrap samples; a non-negative integer. Default
+1000; 0 omits the intervals.}
 
-\item{level}{The nominal coverage of the interval, between 0 and 1.
-Default 0.95.}
+\item{level}{Confidence level of the intervals, between 0 and 1. Default
+0.95.}
 
-\item{seed}{\code{NULL} (default): the resamples come from the caller's random
-stream, like any other random draw in R. A number within R's integer
-range: the resamples start from \code{set.seed(seed)} and the caller's
-random state is put back after.}
+\item{seed}{Seed of the bootstrap samples; an integer, or \code{NULL} for the
+random state of the session. Default \code{NULL}. With a seed, the random state
+of the session is unchanged.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 
-\item{n}{How many rows of each table are shown when the result is printed or
-shown in a document: a whole number of 1 or more, or \code{Inf} or \code{"all"} for
-every row. Default 20. The analysis returns no ranking of entries, so \code{n}
-changes nothing in what is computed or returned: a table of at most 50 rows
-(or \code{n}, when that is more) is shown whole, a longer one to its first 20
-rows (or \code{n}).}
+\item{n}{Number of rows printed of each table; a positive integer, \code{Inf} or
+\code{"all"}. Default 20; tables of up to 50 rows are printed in full. The
+estimates and the returned tables do not depend on \code{n}.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE},
+or the type of figure, such as \code{"bar"}.}
 }
 \value{
-A \code{scientometrics_result} of kind \code{"team_impact"}, a list of one
-data frame, \code{get_results(x, "teams")}: one row per year (with
-\code{by = "journal"}, per journal and year), sorted by year (and journal),
-with the columns
-\describe{
-\item{\code{year}}{The publication year.}
-\item{\code{journal}}{The journal (only with \code{by = "journal"}).}
-\item{\code{papers}}{Papers with authors, a year and a citation count.}
-\item{\code{team_papers}}{Papers with two authors or more.}
-\item{\code{solo_papers}}{Papers with one author.}
-\item{\code{percent_teams}}{\code{100 * team_papers / papers}.}
-\item{\code{mean_team_size}}{Mean authors per paper, solo papers included
-(as Wuchty et al.).}
-\item{\code{mean_citations_team}, \code{mean_citations_solo}}{Mean citations of
-the team and of the solo papers; \code{NA} for a group with no paper.}
-\item{\code{rti}}{\code{mean_citations_team / mean_citations_solo}, or \code{NA} (see
-\code{rti_note}).}
-\item{\code{rti_low}, \code{rti_high}}{The bootstrap percentile interval of
-\code{rti} at \code{level}; \code{NA} when \code{rti} is \code{NA}, when \code{bootstrap = 0},
-when the team or the solo group has a single paper, or when no
-resample has a ratio.}
-\item{\code{rti_resamples}}{The resamples the interval rests on: those
-with a ratio, an infinite one included. \code{NA} when no interval is
-drawn.}
-\item{\code{rti_infinite}}{How many of those ratios are infinite. \code{NA}
-when no interval is drawn.}
-\item{\code{rti_note}}{Why \code{rti} is \code{NA}: \code{"no team paper"},
-\code{"no solo paper"}, \code{"fewer than <min_solo> solo papers"} or
-\code{"solo papers never cited"}; \code{NA} when there is an \code{rti}.}
-}
-\code{plot(x)} draws the percent of team papers and the RTI with its
-interval, by year (for \code{by = "year"} only).
+A \code{scientometrics_result} with one table. \code{plot()} draws the
+percentage of team papers and the RTI with its interval by year, for \code{by = "year"}.
 
-Raises \code{scientometrics_bad_input} when \code{by}, \code{sep}, \code{span}, \code{min_solo},
-\code{bootstrap}, \code{level} or \code{seed} is not as described; when the data has no
-authors, years or citation counts (or no journal with
-\code{by = "journal"}); when a citation count is negative or infinite; when
-a year is infinite or fractional; and when no paper has authors, a year
-and a citation count.
+\code{get_results(x, "teams")}, one row per cell, ordered by year and journal:
+\itemize{
+\item \code{year}, \code{journal}: the cell; \code{journal} only with \code{by = "journal"};
+\item \code{papers}, \code{team_papers}, \code{solo_papers}: numbers of papers;
+\item \code{percent_teams}: percentage of team papers;
+\item \code{mean_team_size}: mean number of authors, solo papers included;
+\item \code{mean_citations_team}, \code{mean_citations_solo}: mean citations; \code{NA}
+without papers of that kind;
+\item \code{rti}: relative team impact;
+\item \code{rti_low}, \code{rti_high}: confidence limits; \code{NA} without an \code{rti} or an
+interval;
+\item \code{rti_resamples}, \code{rti_infinite}: numbers of bootstrap samples with a
+ratio and with an infinite ratio; \code{NA} if no samples are drawn;
+\item \code{rti_note}: reason for a missing \code{rti}: \code{"no team paper"}, \code{"no solo paper"}, \code{"fewer than <min_solo> solo papers"} or \code{"solo papers never cited"}; \code{NA} otherwise.
+}
 }
 \description{
-\strong{Experimental.} Under review: its arguments, columns and results may
-change without notice. Do not rely on it in published work yet.
-
-\code{team_impact()} counts, year by year, the papers written by teams (two
-authors or more) and gives how many times more a team paper is cited
-than a solo paper of the same year: the team share and the relative team
-impact (RTI) of Wuchty, Jones and Uzzi (2007), with a bootstrap interval
-for the RTI. It answers whether teams write a growing part of a field and
-whether their papers are cited more.
+Relative team impact (RTI) is the ratio of the mean citations of team papers
+to the mean citations of solo papers. \code{team_impact()}
+estimates the percentage of team papers and the RTI by year, or by journal
+and year, with bootstrap confidence intervals.
 }
-\details{
-A team paper has two authors or more, a solo paper one (Wuchty et al.,
-2007). The RTI of a cell (a year, or a journal in a year) is the mean
-citations of its team papers over the mean citations of its solo papers:
-\deqn{RTI = \bar{c}_{team} / \bar{c}_{solo}.}{RTI = mean(c_team) /
-mean(c_solo).}
-Comparing within a year keeps the time to be cited about the same (the
-counts run to the date of the export; papers of one year still differ by
-up to a year in age). Wuchty et al. define the RTI for a field and a
-period. With \code{by = "year"} all the journals of a year make one pooled
-ratio, whereas Wuchty et al. average the ratios of their subfields;
-pooling and averaging differ. With \code{by = "journal"} the comparison is
-within each journal and year, the journal standing in for the field,
-which it only approximates (a venue, not a discipline). Lariviere et al.
-(2015) follow the citations of papers by the size of their teams since
-1900, and Wu, Wang and Evans (2019) compare large and small teams by how
-their papers develop or disrupt the work they cite.
+\section{Estimator}{
 
-The papers counted are those with authors, a year and a citation count
-(and a journal, with \code{by = "journal"}): \code{papers}, \code{percent_teams} and
-\code{mean_team_size} are over these complete cases, so a paper with authors
-but no citation count is not in the team share either. A message counts
-the papers left out.
+A team paper has at least two authors, a solo paper one. In a cell (a year,
+or a journal in a year),
+\deqn{RTI = \bar{c}_{team} / \bar{c}_{solo},}{RTI = mean(c_team) /
+mean(c_solo),}
+where \eqn{\bar{c}_{team}}{mean(c_team)} and
+\eqn{\bar{c}_{solo}}{mean(c_solo)} are the mean citations of team and solo
+papers. With \code{by = "year"}, the papers of all journals are pooled;
+an average of the ratios of subfields gives different values.
+With \code{by = "journal"}, the journal is an approximation of the field.
+}
 
-A cell has no \code{rti}, and \code{rti_note} says why, when it has no team paper,
-no solo paper, fewer than \code{min_solo} solo papers, or solo papers that are
-never cited (a ratio over zero). The RTI of a cell with a handful of solo
-papers swings widely; \code{solo_papers} and the interval show how much it
-rests on.
+\section{Inference}{
 
-\strong{The interval} is a percentile bootstrap (Efron & Tibshirani, 1993). In
-each of \code{bootstrap} resamples the team papers and the solo papers of the
-cell are drawn again with replacement, each group keeping its size (a
-two-sample bootstrap; Davison & Hinkley, 1997), and the RTI is
-recomputed; \code{rti_low} and \code{rti_high} are the \code{(1 - level) / 2} and
-\code{(1 + level) / 2} quantiles of these RTIs (type 7 of
-\code{\link[stats:quantile]{stats::quantile()}}). It treats papers as independent. A resample whose
-solo papers are all uncited has an infinite RTI and is kept; a resample
-whose team and solo papers are all uncited has no RTI and is left out, so
-the quantiles are those of the resamples with a ratio, and
-\code{rti_resamples} says how many there are. When that is none, the interval
-is \code{NA} even though \code{rti} exists. \code{rti_infinite} counts the infinite
-ratios among them. An end is \code{Inf} when the quantile reaches an infinite
-resample, directly or by interpolating between a finite and an infinite
-one (\code{quantile(c(1, Inf), 0.01)} is \code{Inf}).
+Intervals are percentile bootstrap intervals from
+a two-sample bootstrap: team papers and solo
+papers are resampled separately with replacement, with the numbers of both
+fixed. The limits are the \eqn{(1 - L)/2}{(1 - L) / 2} and \eqn{(1 +
+L)/2}{(1 + L) / 2} quantiles of the resampled ratios (type 7 of
+\code{\link[stats:quantile]{stats::quantile()}}), with \eqn{L} the \code{level}.
+\itemize{
+\item A sample with cited team papers and only uncited solo papers has an
+infinite ratio and is included. A limit can therefore be \code{Inf}.
+\item A sample with only uncited papers has no ratio and is excluded.
+\item A cell with a single team paper or a single solo paper has no interval,
+because resampling one paper has no variation.
+\item With few solo papers, coverage can be below the nominal \code{level}.
+}
+}
 
-A cell with one team paper or one solo paper gets no interval: that group
-would be resampled to itself, its uncertainty counted as none, and the
-interval would rest on the other group alone. \code{level} is the nominal
-coverage; the actual coverage depends on the distributions of the counts
-and the sizes of the groups, and with few solo papers it can be below
-\code{level}. The resamples are drawn in the order of the rows of the result,
-from the citation counts sorted within each group, so the order of the
-papers in \code{data} does not change the interval for a given \code{seed}. Means
-and ratios are computed with each sample scaled by its own largest
-count, so that counts near the largest number R holds do not overflow
-and very small counts are not lost.
+\section{Interpretation}{
 
-Self-citations cannot be told apart in a count, so they are not removed.
-Wuchty et al. report that removing them can reduce the RTI in some
+An RTI above 1 indicates more citations of team papers, an RTI of 1 equal
+means, and an RTI below 1 more citations of solo papers. Values based on few
+solo papers are unstable; \code{min_solo} excludes such cells.
+
+Comparison within a year limits differences in the time available for
+citation. Papers of one year differ in age by up to one year.
+}
+
+\section{Assumptions}{
+
+\itemize{
+\item Papers are treated as independent.
+\item Papers without authors, a year or a citation count are excluded from all
+columns, including the percentage of team papers.
+\item Self-citations are included. Their exclusion can reduce the RTI in some
 fields.
 }
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; no authors, years or
+citation counts in the data, or no journals with \code{by = "journal"}; no paper
+with all of these; a negative or infinite citation count; an infinite or
+fractional year.
+\item Message: number of papers without authors, without a year or citation
+count, and without a journal; number of names repeated on a paper.
+}
+}
+
 \examples{
 papers <- data.frame(
   AU = c("A", "B;C", "D;E;F", "G", "H;I", "J", "K;L", "M"),
@@ -188,27 +155,6 @@ papers <- data.frame(
 )
 team_impact(papers, bootstrap = 200, seed = 1)
 team_impact(papers, min_solo = 3, bootstrap = 0)
-}
-\references{
-Davison, A. C., & Hinkley, D. V. (1997). \emph{Bootstrap methods and their
-application}. Cambridge University Press.
-\doi{10.1017/CBO9780511802843}
-
-Efron, B., & Tibshirani, R. J. (1993). \emph{An introduction to the
-bootstrap}. Chapman & Hall. \doi{10.1201/9780429246593}
-
-Lariviere, V., Gingras, Y., Sugimoto, C. R., & Tsou, A. (2015). Team size
-matters: Collaboration and scientific impact since 1900. \emph{Journal of the
-Association for Information Science and Technology, 66}(7), 1323-1332.
-\doi{10.1002/asi.23266}
-
-Wu, L., Wang, D., & Evans, J. A. (2019). Large teams develop and small
-teams disrupt science and technology. \emph{Nature, 566}(7744), 378-382.
-\doi{10.1038/s41586-019-0941-9}
-
-Wuchty, S., Jones, B. F., & Uzzi, B. (2007). The increasing dominance of
-teams in production of knowledge. \emph{Science, 316}(5827), 1036-1039.
-\doi{10.1126/science.1136099}
 }
 \seealso{
 \code{\link[=authorship_collaboration]{authorship_collaboration()}} for the team sizes without citations,

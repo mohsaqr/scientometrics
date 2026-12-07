@@ -8,7 +8,7 @@
 \alias{summary.scientometrics_comparison}
 \alias{plot.scientometrics_comparison}
 \alias{knit_print.scientometrics_comparison}
-\title{Compare groups of papers}
+\title{Compare analyses between groups of papers}
 \usage{
 \method{print}{scientometrics_comparison}(x, n = NULL, ...)
 
@@ -21,87 +21,99 @@
 \method{knit_print}{scientometrics_comparison}(x, options = list(), n = NULL, ...)
 }
 \arguments{
-\item{x, object}{The result of a subject called with \code{compare}.}
+\item{x, object}{Result of a subject function with \code{compare}.}
 
-\item{n}{The rows shown of each table, as for any result.}
+\item{n}{Number of rows printed of each table. Default \code{NULL}, the number set
+in the analysis.}
 
-\item{...}{For \code{plot()}, arguments of the figure, such as \code{type},
-\code{measure} or \code{n}. Not used by the other methods.}
+\item{...}{For \code{plot()}, arguments of the figure, such as \code{type}, \code{measure} or
+\code{n}. Unused by the other methods.}
 
-\item{row.names, optional}{Not used.}
+\item{row.names, optional}{Unused.}
 
-\item{table}{The name of another table of the analysis. Default \code{NULL}: the main table.}
+\item{table}{Name of another table of the analysis. Default \code{NULL}, the main
+table.}
 
-\item{options}{The chunk options, given by knitr.}
+\item{options}{Chunk options, supplied by knitr.}
 }
 \value{
-A \code{scientometrics_comparison}: the result of each group, named by
-the group. \code{print()} shows the result of each group in turn and returns
-\code{x}, invisibly. \code{as.data.frame()} gives the main table of all groups as
-one data frame: the rows of the analysis with the column \code{group} first.
-\code{\link[=get_results]{get_results()}} gives it too, and the other tables, as for the result of
-one corpus. \code{plot()} gives a \code{scientometrics_figures}, one \code{ggplot} for
-each group. \code{summary()} gives a data frame with one row per group:
-\code{group}, \code{papers} and \code{percent_papers}, the share of the papers of the
-years asked for. \code{knit_print()} gives the tables of a document for one
-analysis; several analyses are listed, as \code{print()} lists them.
+A subject function with \code{compare} returns a
+\code{scientometrics_comparison}, a list with the result of each group.
+\itemize{
+\item \code{print()}: the result of each group; returns \code{x} invisibly.
+\item \code{as.data.frame()}: the main table of all groups as one data frame, with
+the first column \code{group}.
+\item \code{\link[=get_results]{get_results()}}: the main table or another table of all groups, with the
+first column \code{group}.
+\item \code{plot()}: a \code{scientometrics_figures}, with one or more figures per group.
+\item \code{summary()}: a data frame with one row per group: \code{group}, \code{papers} and
+\code{percent_papers}, the percentage of the papers within \code{span} and \code{drop}.
+\item \code{knit_print()}: the tables of each group, for a document.
+}
 
-A subject raises \code{scientometrics_bad_input} when \code{compare} is none of
-the above, when a value of \code{groups} has no paper, when there are fewer
-than two groups, or when the analysis is one that needs the whole
-corpus. A group too small for the analysis is left out, and printing the
-result names it with the reason.
+The first column is \code{compared} for tables with a column \code{group} of their
+own. Groups with too few papers for the analysis, and analyses that require
+the whole corpus, are omitted; \code{print()} lists them with the reason.
 }
 \description{
-\code{compare} runs an analysis once for each group of papers: papers with a
-woman and with a man as first author, papers of the Global South and the
-Global North, or the papers of two or three journals, countries, types or
-periods. It is an argument of every subject: \code{\link[=authors]{authors()}}, \code{\link[=authorship]{authorship()}},
+A comparison applies one analysis to several groups of papers. \code{compare} is an
+argument of every subject function: \code{\link[=authors]{authors()}}, \code{\link[=authorship]{authorship()}},
 \code{\link[=keywords]{keywords()}}, \code{\link[=vocabulary]{vocabulary()}}, \code{\link[=themes]{themes()}}, \code{\link[=references]{references()}}, \code{\link[=citations]{citations()}},
 \code{\link[=sources]{sources()}}, \code{\link[=countries]{countries()}}, \code{\link[=institutions]{institutions()}} and \code{\link[=field]{field()}}.\tabular{ll}{
    \code{compare} \tab Groups \cr
-   \code{"gender"} \tab The gender of the first author: female, male. \code{\link[=gender_infer]{gender_infer()}} adds the genders. \cr
-   \code{"gender_last"} \tab The gender of the last author. \cr
+   \code{"gender"} \tab Gender of the first author, female and male, from \code{\link[=gender_infer]{gender_infer()}}. \cr
+   \code{"gender_last"} \tab Gender of the last author. \cr
    \code{"north_south"} \tab Global South, Global North, and papers with authors in both. \cr
-   A column, such as \code{"journal"}, \code{"country"}, \code{"type"} or \code{"year"} \tab The three values with the most papers, or those of \code{groups}. \cr
-   \code{"origin"} \tab The corpora joined by \code{\link[=data_merge]{data_merge()}}. \cr
+   A column, such as \code{"journal"}, \code{"country"}, \code{"type"} or \code{"year"} \tab The three values with most papers, or the values in \code{groups}. \cr
+   \code{"origin"} \tab The corpora combined by \code{\link[=data_merge]{data_merge()}}. \cr
 }
 }
-\section{Choosing the groups}{
+\section{Groups}{
 
-\code{groups} takes values, such as \code{groups = c("Finland", "Sweden")}, or a
-named list that puts several values in one group, such as
-\code{groups = list(early = 2007:2016, late = 2017:2026)}. Capitals are overlooked. For
-\code{"gender"} the values are \code{"female"}, \code{"male"} and \code{"unassigned"}.
+The argument \code{groups} selects values, such as \code{groups = c("Finland", "Sweden")}. A named list combines several values in one group, such as
+\code{groups = list(early = 2007:2016, late = 2017:2026)}. Capitals are ignored.
+The values for \code{"gender"} are \code{"female"}, \code{"male"} and \code{"unassigned"}.
 }
 
-\section{What is compared}{
+\section{Interpretation}{
 
-The groups are groups of papers, and each is analysed as a corpus of its
-own. \code{authors(data, compare = "gender")} describes all the authors of the
-papers with a woman and with a man as first author; women and men
-themselves are compared by \code{gender = "compared"} in \code{\link[=author_hindex]{author_hindex()}},
-\code{\link[=author_positions]{author_positions()}} and the analyses of \code{\link[=authorship]{authorship()}}. A newcomer is an
-author new to the papers of the group. A paper of two countries is in
-both; a message gives the papers in more than one group and in none.
-
-Counts and indices such as the h-index grow with the number of papers, so
-groups of different sizes are compared by shares, means and rates. The
-comparison is descriptive: no difference is tested.
-
-Percentiles, normalised citations, disruption and local citations place a
-paper among all papers of the corpus. They are not run within groups.
+\itemize{
+\item Each group is analysed as a separate corpus. A newcomer, for example, is an
+author without earlier papers in the group.
+\item Groups consist of papers. \code{authors(data, compare = "gender")} describes all
+authors of papers with a woman or a man as first author. Women and men are
+compared as authors with \code{gender = "compared"} in \code{\link[=author_hindex]{author_hindex()}},
+\code{\link[=author_positions]{author_positions()}} and the analyses of \code{\link[=authorship]{authorship()}}.
+\item Counts and the h-index increase with the number of papers. Groups of
+different size are compared by proportions, means and rates.
+\item The comparison is descriptive, without a significance test.
+\item A paper with several values, such as two countries, belongs to several
+groups.
+\item Percentiles, normalised citations, disruption and local citations refer to
+all papers of a corpus and are unavailable within groups.
+}
 }
 
 \section{Global South and Global North}{
 
-The Global North is the developed economies of UNCTAD: Europe, Northern
-America, Israel, Japan, the Republic of Korea, Australia and New Zealand.
-The Global South is every other country, so China, Singapore and Turkey
-belong to it. UNCTAD makes the distinction for statistics and does not use
-the two names. The countries of all authors of a paper are read. For
-another definition, give the countries: \code{compare = "country"} with
+The Global North comprises the developed economies in the classification of UNCTAD: Europe,
+Northern America, Israel, Japan, the Republic of Korea, Australia and New
+Zealand. The Global South comprises all other countries, including China,
+Singapore and Turkey. The classification of UNCTAD serves statistical purposes
+and does not use the two names. Papers are grouped by the countries of all
+authors. Other definitions are specified with \code{compare = "country"} and
 \code{groups = list(...)}.
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid \code{compare} or \code{groups}; a value or
+group without papers; fewer than two groups; only analyses that require the
+whole corpus; no group with enough papers for the analysis.
+\item Warning \code{scientometrics_no_figure}: a group or analysis without a figure.
+\item Message: number of papers in each group, in several groups and in none.
+}
 }
 
 \examples{
@@ -116,10 +128,6 @@ summary(south_north)
 authorship(ct, analysis = "collaboration", compare = "country", groups = c("Finland", "Sweden"))
 sources(ct, analysis = "descriptives", compare = "year",
         groups = list(early = 2007:2016, late = 2017:2026))
-}
-\references{
-UNCTAD. (2025). \emph{UNCTADstat: Classifications}.
-\url{https://unctadstat.unctad.org/EN/Classifications.html}
 }
 \seealso{
 \code{\link[=data_subset]{data_subset()}} for one group alone; \code{\link[=gender_descriptives]{gender_descriptives()}} for

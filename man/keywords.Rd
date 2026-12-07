@@ -21,18 +21,15 @@ keywords(
 \item{analysis}{Which analyses to run: \code{"core"} (the default), \code{"all"}, or
 the names in the first column of the table above.}
 
-\item{plot}{Whether to draw as well: \code{FALSE} (the default), \code{TRUE} for
-the default figure of each analysis that has one, or the kind of a
-figure (such as \code{"bands"}) when one analysis is named.}
+\item{plot}{Whether to draw the figures as well: \code{FALSE} (default), \code{TRUE},
+or, for a single analysis, the type of figure, such as \code{"bands"}.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open. Given to every
-analysis asked for that has it; a message names those that have not.
-Default \code{NULL}: every paper.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)},
+both included; \code{NA} leaves an end open. Default \code{NULL}, all papers. A
+message names the analyses without this argument.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted.
-Given as \code{span} is. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 
 \item{...}{With one analysis named: the arguments of its function. With
 several: arguments they share, each given to every analysis asked for

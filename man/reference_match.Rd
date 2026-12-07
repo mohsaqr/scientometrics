@@ -2,7 +2,7 @@
 % Please edit documentation in R/citations.R
 \name{reference_match}
 \alias{reference_match}
-\title{Link each cited reference to the paper of the data it cites}
+\title{Match cited references to the papers of a corpus}
 \usage{
 reference_match(
   data,
@@ -16,155 +16,121 @@ reference_match(
 )
 }
 \arguments{
-\item{data}{A data frame of papers, one row per paper: the cited
-references (\code{references} or \code{CR}), and for the rules the first authors
-(\code{AU}), years (\code{PY}), titles (\code{TI}) and DOIs (\code{DI}) of the papers. A
-rule whose columns are missing matches nothing.}
+\item{data}{A bibliography, one row per paper, with the cited references
+(\code{references} or \code{CR}) and the fields compared: DOI (\code{DI}), first author
+(\code{AU}), year (\code{PY}) and title (\code{TI}); for references without a title also
+source, volume and pages. A rule without its fields matches no reference.}
 
-\item{by}{The rules, in the order they are tried: \code{"doi"}, \code{"title"} or
-both, each once. Default \code{c("doi", "title")}. \code{by = "title"} is the rule
-of bibliometrix alone, with the differences of the details.}
+\item{by}{Matching rules in the order of application: \code{"doi"}, \code{"title"} or
+both. Default \code{c("doi", "title")}.}
 
-\item{id}{The column that identifies the papers in the result. Default
-\code{NULL}: the column \code{id} when the data has one, else \code{SR} (a bibliometrix
-data frame), else the row number. Its values must be present and
-distinct.}
+\item{id}{Column of paper identifiers in the result, with unique values.
+Default \code{NULL}: \code{id}, \code{SR} or the row number, the first available.}
 
-\item{strip_quotes}{Whether quote characters at the two ends of each
-reference are removed, as bibnets does: \code{TRUE} (default) or \code{FALSE}.}
+\item{strip_quotes}{Whether to remove quotation marks at both ends of a
+reference. Default \code{TRUE}.}
 
-\item{sep}{The separator between the values of one cell. Default \code{";"}.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)}, both
+included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers.}
 
-\item{cited}{The references of the papers, for papers read without them:
-the table of \code{\link[=reference_read]{reference_read()}} (or \code{\link[=reference_extract]{reference_extract()}}) read with
-\code{id}, matched to \code{data} by \code{id} (see \code{\link[=reference_read]{reference_read()}}). The
-references of a paper without a year are not in the table. Default
-\code{NULL}: the references are in \code{data}.}
+\item{cited}{Cited references stored apart from the papers: a table of
+\code{\link[=reference_read]{reference_read()}} or \code{\link[=reference_extract]{reference_extract()}} created with \code{id} and matched to
+the column \code{id} of \code{data}, which then contains no references. The table
+excludes papers without a year and contains a work repeated in one paper
+once. Default \code{NULL}.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 }
 \value{
 A \code{scientometrics_result} with two tables.
 
-\code{get_results(x, "matches")} (also \code{as.data.frame(x)}) has one row per
-appearance of a reference that points to another paper of the data:
-\code{citing} and \code{cited} (the identifiers of the two papers); \code{reference}
-(the text); \code{rule} (\code{"doi"} or \code{"title"}, the rule that matched it); and
-\code{candidates} (the number of papers the reference matched; above 1 for a
-tie).
+\code{get_results(x, "matches")}, one row per reference and matched paper:
+\itemize{
+\item \code{citing}, \code{cited}: identifiers of the citing and the cited paper;
+\item \code{reference}: text of the reference;
+\item \code{rule}: \code{"doi"} or \code{"title"};
+\item \code{candidates}: number of papers matched by the reference.
+}
 
-\code{get_results(x, "matching")} has one row per rule of \code{by}, in order, and
-one for the references no rule matched (\code{"none"}): \code{rule}; \code{references}
-(appearances of references); \code{percent_references} (their share of all
-appearances, summing to 100); \code{own_paper} (of them, those pointing only
-to the paper that lists them, left out of the matches); and
-\code{several_papers} (those matching more than one paper). A message gives
-the same counts.
-
-Raises \code{scientometrics_bad_input} for a bad \code{data}, \code{by}, \code{id},
-\code{strip_quotes} or \code{sep}, when the reference column is absent or holds no
-reference, or when the identifiers are missing or repeated.
+\code{get_results(x, "matching")}, one row per rule, and \code{"none"} for references
+without a match:
+\itemize{
+\item \code{rule}: matching rule;
+\item \code{references}, \code{percent_references}: number and percentage of references;
+\item \code{own_paper}: number of references that match only the citing paper;
+\item \code{several_papers}: number of references that match several papers.
+}
 }
 \description{
-\code{reference_match()} finds, for each cited reference, the paper of the
-data it cites, if any. It answers which papers of a collection cite which
-others: the local citations, on which \code{\link[=citation_local]{citation_local()}},
-\code{\link[=citation_historiograph]{citation_historiograph()}} and \code{\link[=citation_disruption]{citation_disruption()}} are built. Scopus writes a
-reference as text, not as an identifier, so the link is found by
-matching: by DOI, then by first author, year and title, the rule of
-bibliometrix's historiograph (Garfield, 2004).
-Matching references to records is error-prone in every database (Olensky,
-Schmidt & van Eck, 2016); the second table says how many references each
-rule matched.
+\code{reference_match()} identifies the cited references that refer to papers of
+the corpus, by DOI and by first author, year and title. The matches are the
+citations within the corpus used by \code{\link[=citation_local]{citation_local()}},
+\code{\link[=citation_historiograph]{citation_historiograph()}} and \code{\link[=citation_disruption]{citation_disruption()}}.
+
+The matching of references to records contains errors in all databases. The table \code{matching} gives the number of references
+matched by each rule.
 }
-\details{
-The rules are tried in the order of \code{by}; a reference matched by one rule
-is not tried by the next.
+\section{Matching rules}{
+
+The rules are applied in the order of \code{by}. A reference matched by one rule is
+not compared by the next.
 \itemize{
-\item \code{"doi"}: the DOI written in the reference is the DOI of the paper
-(capitals, \verb{https://doi.org/} and \verb{doi:} overlooked). Scopus writes a
-DOI in few references, but where it is written it identifies the work.
-\item \code{"title"}: the rule of bibliometrix (\code{histNetwork()}): the first
-author of the reference has the family name of the first author of
-the paper, the year in brackets is the paper's year, and the whole
-title of the paper is in the text of the reference. A family name is
-compared by its first word, as bibliometrix compares it (\verb{VAN DER BERG}
-is \code{VAN}), read from the name as it is written: the first piece of the
-reference before a comma; on the paper, \verb{Family, Given}, \verb{Given Family}, or a name in capitals with up to four initials at its end
-(\verb{JOAQUIN JJB}, as bibliometrix writes it), a \code{JR} at the end set
-aside.
+\item \code{"doi"}: the DOI in the reference equals the DOI of the paper. A reference
+that consists of an OpenAlex, Lens or Dimensions identifier, or states a
+PubMed ID, is matched by that identifier.
+\item \code{"title"}: the first author, the year and the title agree. Family names are
+compared by their first word, without accents. The title of the paper must
+occur as whole words between the authors and the first number of the
+reference, with at least half of the words of the part of the text that
+contains it. Parts end at commas, full stops and brackets. \code{Attention} is
+therefore not the title of \verb{Smith J., Attention in classrooms, J X, (2001)}.
+\item References without a title (Web of Science) are matched under \code{"title"} by
+year, source, first page or article number, and first author. The volume
+replaces a missing page. A conflicting volume or page excludes the match.
 }
 
-Five choices differ from bibliometrix, each toward a match that is
-right:
-\itemize{
-\item Accents are folded (\verb{KONIG J.} is \verb{KONIG J} with its accent, which
-bibliometrix misses), and a hyphen also ends the first word of a
-family name (\verb{DE-BOER H.} is \verb{DE BOER H}).
-\item The title must be in the reference as whole words (bibliometrix accepts
-\code{PANDEMIC} inside \code{PANDEMICPROSPECTS}).
-\item The title must lie in the title part of the reference: after its
-authors (as \code{\link[=reference_ranking]{reference_ranking()}} reads them) and before its first number
-(a volume, pages, a year), so a paper whose title is the cited author's
-name is not matched by the name. There it must be the reference's title,
-not a phrase inside a longer one: its words must be at least half the
-words of the piece it lies in, at one of the places it lies in (a piece
-ends at a comma, a stop or a bracket; a colon or a question mark does not
-end one). \code{Attention} is not the title of \verb{Smith J., Attention in classrooms, J X, (2001)} (one word of three), nor \verb{Learning analytics}
-that of \verb{Social learning analytics: Navigating the changing settings of higher education} (two of ten). The title is read as written first; only
-a reference that then matches no paper is read again without the words a
-database writes around a title: a year before it (\verb{2001 Attention}) and
-\verb{Conference Paper}, \verb{Conference or Workshop Item}, \verb{Journal Article},
-\verb{Book Chapter} or \code{Authors} after it (so \verb{Supporting Authors} is the
-title of \verb{Smith J., Supporting Authors, J X, 1, (2001)}). Other words
-around a title lower the share; a reference buried in them can be missed.
-\item DOIs are compared as whole tokens, a \verb{;} inside one included
-(\verb{10.1234/j;alpha} is not \verb{10.1234/j;beta}), both by the rule \code{"doi"} and
-as a guard of the title rule: a reference that states a DOI other than the
-paper's is another work, whatever its title. A DOI of the old Wiley form
-cut at its \verb{;} by the list (\code{...3.0.CO} for \verb{...3.0.CO;2-O}) names the
-paper whose DOI continues it, when exactly one paper's does.
-\item Of several papers a reference matches by title, it points to the one
-whose title is a whole piece of the title part (all its words); then to
-the one whose title comes first in it, as a title comes before a source
-(\verb{Smith J., Attention, Journal Studies, 1, (2001)} is \code{Attention}, in a
-source called \verb{Journal Studies}); then to the one whose title has most
-words (\verb{Kim J., Learning analytics dashboards in schools, J Z, (2010)}
-holds \verb{Learning analytics dashboards}, three words of five). Papers left
-level (two records of one work, two works with one title) each keep it,
-as in bibliometrix, and it is counted in \code{several_papers} and in the
-message; \code{\link[=citation_disruption]{citation_disruption()}} leaves such a reference out of its
-citation graph.
+A reference with a DOI different from that of the paper is never matched by
+title. The title rule follows \code{bibliometrix::histNetwork()}, which
+distinguishes accented letters, accepts a title inside a word or a longer
+title, and does not compare DOIs.
 }
 
-Text is compared in capitals, every sign a space. A reference matched by
-DOI that names two papers (two records with one DOI) points to each.
-A reference that matches only its own paper is left out and counted in
-\code{own_paper}. Nothing else is left out, and nothing is merged: run
-\code{\link[=reference_clean]{reference_clean()}} first to make the spellings of a work one.
+\section{Ties}{
+
+When the titles of several papers occur in a reference, a title that is a
+complete part of the text has priority, followed by the first title in the
+text and the title with the most words. Papers that remain tied, such as two
+records of one work, all receive the reference. \code{candidates} and
+\code{several_papers} report these references, and \code{\link[=citation_disruption]{citation_disruption()}}
+excludes them.
 }
-\section{Known limits}{
+
+\section{Assumptions}{
 
 \itemize{
-\item Two papers by one first author and year with one title (\code{Attention}
-and \code{Attention}) both receive a reference to that title: the matches
-name both, with \code{candidates = 2}, and the reference is counted in
-\code{several_papers}.
-\item A reference glued to the one before it by the database (two references
-in one piece, the first with its numbers) is matched only by the title
-of the first: the title of the second lies after a number.
-\item With \code{sep = ";"} a DOI holding \verb{;} is cut by the list itself, so a
-reference to \verb{10.1234/j;beta} reads as \code{10.1234/j} and names a paper
-whose DOI is \verb{10.1234/j;alpha} when it is the only one so continued: the
-conflict is no longer in the text.
+\item References that match only the citing paper are excluded and counted in
+\code{own_paper}.
+\item Two references in one entry of the list are matched by the first title only.
+\item With \code{sep = ";"}, a DOI that contains ";" is truncated. The truncated DOI is
+matched when exactly one paper has a DOI that continues it, which can be
+the wrong paper.
+\item Additional words next to a title can prevent a match. Common additions of
+databases, such as \verb{Conference Paper}, are ignored when the text as written
+has no match.
+}
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; no column of references;
+no reference; missing or repeated identifiers.
+\item Message: numbers of references by rule.
 }
 }
 
@@ -186,16 +152,6 @@ links
 get_results(links, "matching")
 # Without the DOI rule, paper 3's citation of paper 2 is lost.
 reference_match(papers, by = "title")
-}
-\references{
-Garfield, E. (2004). Historiographic mapping of knowledge domains
-literature. \emph{Journal of Information Science}, 30(2), 119-145.
-\doi{10.1177/0165551504042802}
-
-Olensky, M., Schmidt, M., & van Eck, N. J. (2016). Evaluation of the
-citation matching algorithms of CWTS and iFQ in comparison to the Web of
-Science. \emph{Journal of the Association for Information Science and
-Technology}, 67(10), 2550-2564. \doi{10.1002/asi.23590}
 }
 \seealso{
 \code{\link[=citation_local]{citation_local()}} and \code{\link[=citation_historiograph]{citation_historiograph()}}, built on these

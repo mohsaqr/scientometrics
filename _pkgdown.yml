@@ -50,7 +50,6 @@ reference:
   - field
   - networks
   - compare
-  - print.scientometrics_bundle
 - title: Data
   desc: Read, clean, filter and reshape a bibliography.
   contents:
@@ -75,8 +74,6 @@ reference:
   - starts_with("vocabulary_")
   - starts_with("theme_")
   - starts_with("review_")
-  - contains("saqr_proposals")
-  - contains("saqr_review")
 - title: Sources, countries, institutions and document types
   contents:
   - starts_with("source_")

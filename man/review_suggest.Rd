@@ -43,8 +43,7 @@ are taken out first, so the result is that of the same call on the
 papers left. Default \code{NULL}: every paper.}
 }
 \value{
-A \code{saqr_proposals} object: the pairs, with room for the AI's
-answers. Print it for an overview. \code{as.data.frame(x)} gives one row per
+The pairs, with room for the AI's answers. Print it for an overview. \code{as.data.frame(x)} gives one row per
 pair, in the order above: \code{pair} (its number), \code{keyword} (the suggested
 name), \code{variant}, \code{decision} (\code{check} until \code{\link[=review_ai]{review_ai()}} fills it),
 \code{found_by} (\code{spelling}, \verb{word order}, \verb{word ending}, \code{acronym},
@@ -57,8 +56,10 @@ two differ), \code{shared_keywords} (the share of the other keywords of the
 two that they have in common, \code{NA} when they have none), \code{similarity}
 (1 minus the edit distance over the longer length, rounded to two
 decimals), \code{example_keyword} and \code{example_variant} (up to two titles of
-papers with each) and \code{ai_model}. \code{summary()} counts the pairs by
-\code{found_by}.
+papers with each) and \code{ai_model}. \code{summary()} gives one
+row per \code{found_by}: the number of \code{pairs}, and of these the numbers judged
+\code{same}, \code{different} or \code{unsure}, \code{failed} and \code{not_asked}. \code{head(x, n)}
+keeps the first \code{n} pairs.
 
 Raises \code{scientometrics_bad_input} when \code{data} is not a data frame, when
 a column of \code{columns} is not in it or holds no text, for a \code{meaning}
@@ -91,8 +92,7 @@ each, where four letters remain (\verb{SOCIAL NETWORK} and
 phrase that holds the acronym as a word (\verb{AI INTERVIEWER}) is not its
 long form;
 \item \strong{meaning}: the two mean nearly the same, by a cosine of at least 0.9
-between their Sentence-BERT embeddings (Reimers & Gurevych, 2019;
-all-MiniLM-L6-v2, through the sbert package). A narrower term
+between their Sentence-BERT embeddings (all-MiniLM-L6-v2, through the sbert package). A narrower term
 (\code{CHATBOT} and \verb{SMART CHATBOT}) is not suggested this way.
 }
 
@@ -122,14 +122,6 @@ merges
 as.data.frame(merges)
 as.data.frame(merges, table = "evidence")
 summary(merges)
-}
-\references{
-Reimers, N., & Gurevych, I. (2019). Sentence-BERT: Sentence embeddings
-using Siamese BERT-networks. In \emph{Proceedings of the 2019 Conference on
-Empirical Methods in Natural Language Processing and the 9th International
-Joint Conference on Natural Language Processing (EMNLP-IJCNLP)}
-(pp. 3982-3992). Association for Computational Linguistics.
-\doi{10.18653/v1/D19-1410}
 }
 \seealso{
 \code{\link[=review_ai]{review_ai()}} to have a language model judge the pairs;

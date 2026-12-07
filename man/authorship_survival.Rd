@@ -2,7 +2,7 @@
 % Please edit documentation in R/authors.R, R/zzz_convention.R
 \name{authorship_survival}
 \alias{authorship_survival}
-\title{Follow cohorts of authors from their first paper until they stop publishing}
+\title{Estimate the survival of author cohorts}
 \usage{
 authorship_survival(
   data,
@@ -22,115 +22,147 @@ authorship_survival(
 \item{data}{A bibliography (\code{\link[=data_tidy]{data_tidy()}}, \code{\link[=data_read]{data_read()}}) or a bibliometrix
 data frame, one row per paper, with authors (\code{AU}) and a year (\code{PY}).}
 
-\item{buffer}{The number of last years of the data in which a last paper
-is not taken as an exit, a whole number, 0 or more. Default 3.}
+\item{buffer}{Number of final years in which a last paper is not an exit; a
+non-negative integer. Default 3; with 0, every last paper is an exit.}
 
-\item{burn_in}{How many first years have their cohorts left out, a whole
-number, 0 or more. Default 0: none.}
+\item{burn_in}{Number of initial calendar years whose cohorts are excluded;
+a non-negative integer. Default 0.}
 
-\item{transients}{Follow the authors with one paper too? \code{TRUE}
-(default) or \code{FALSE}.}
+\item{transients}{Whether authors with one paper are included in the
+survival estimates; \code{TRUE} or \code{FALSE}. Default \code{TRUE}.}
 
-\item{conf_level}{The confidence level of the limits, between 0 and 1.
+\item{conf_level}{Confidence level of the intervals, between 0 and 1.
 Default 0.95.}
 
-\item{gender}{\code{"female"} or \code{"male"}: the cohorts of the women or of the
-men alone. \code{"compared"}: the cohorts of all, with further tables
-\code{gender} and \code{gender_survival} that set women, men and the authors left
-unassigned side by side. The genders are read from the \code{gender} column
-that \code{\link[=gender_infer]{gender_infer()}} adds. Default \code{NULL}: gender is not looked at.}
+\item{gender}{Analysis by gender, from the \code{gender} column of
+\code{\link[=gender_infer]{gender_infer()}}:
+\itemize{
+\item \code{NULL} (default): all authors, without gender;
+\item \code{"female"}, \code{"male"}: cohorts of women or men only;
+\item \code{"compared"}: all authors, with two further tables by gender.
+}}
 
-\item{sep}{The separator between the values of one cell. Default \code{";"}.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)},
+both included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 
-\item{n}{How many rows of each table are shown when the result is printed or
-shown in a document: a whole number of 1 or more, or \code{Inf} or \code{"all"} for
-every row. Default 20. The analysis returns no ranking of entries, so \code{n}
-changes nothing in what is computed or returned: a table of at most 50 rows
-(or \code{n}, when that is more) is shown whole, a longer one to its first 20
-rows (or \code{n}).}
+\item{n}{Number of rows printed of each table; a positive integer, \code{Inf} or
+\code{"all"}. Default 20; tables of up to 50 rows are printed in full. The
+estimates and the returned tables do not depend on \code{n}.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE},
+or the type of figure, such as \code{"bar"}.}
 }
 \value{
-A \code{scientometrics_result} of kind \code{"cohorts"}, a list of data
-frames.
+A \code{scientometrics_result} with two tables, or four with \code{gender = "compared"}. \code{plot()} draws the survival of each cohort; \code{plot(x, type = "gender")} draws the survival by gender.
 
-\code{get_results(x, "cohorts")}, one row per cohort: \code{cohort} (the year of
-the first paper), \code{authors}, \code{percent_transients}, \code{percent_lead},
-\code{followed}, \code{exited}, \code{active}, \code{percent_exited} (of \code{followed}; \code{NA}
-for a cohort too recent for an exit to be seen), \code{median_years},
-\code{median_lower} and \code{median_upper}.
+\code{get_results(x, "cohorts")}, one row per cohort:
+\itemize{
+\item \code{cohort}, \code{authors}: year of the first paper and number of authors;
+\item \code{percent_transients}, \code{percent_lead}: percentages of the cohort;
+\item \code{followed}: number of authors in the survival estimates;
+\item \code{exited}, \code{active}: numbers of followed authors with an exit and
+censored;
+\item \code{percent_exited}: percentage of \code{followed}; \code{NA} if exits are not yet
+observable;
+\item \code{median_years}, \code{median_lower}, \code{median_upper}: median duration and
+limits.
+}
 
-\code{get_results(x, "survival")}, one row per cohort and year since the
-first paper, for the years in which an exit can be seen: \code{cohort},
-\code{years}, \code{at_risk}, \code{exits}, \code{survival}, \code{lower} and \code{upper}. The table
-is absent when no cohort is old enough for an exit to be seen.
+\code{get_results(x, "survival")}, one row per cohort and duration, for the
+years with observable exits:
+\itemize{
+\item \code{cohort}, \code{years}: cohort and years since the first paper;
+\item \code{at_risk}, \code{exits}: numbers of authors at risk and with an exit;
+\item \code{survival}, \code{lower}, \code{upper}: estimate and confidence limits.
+}
 
-With \code{gender = "compared"}, \code{get_results(x, "gender")}, one row per
-gender, all its cohorts together (\code{gender}, \code{authors},
-\code{percent_transients}, \code{percent_lead}, \code{followed}, \code{exited}, \code{active},
-\code{median_years}, \code{median_lower}, \code{median_upper}), and
-\code{get_results(x, "gender_survival")}, the share still publishing by
-gender and years since the first paper. \code{plot(x)} draws the survival of
-each cohort, \code{plot(x, type = "gender")} the comparison.
+The table is absent if no cohort has observable exits.
 
-A message gives the buffer and the authors still active. Raises
-\code{scientometrics_bad_input} when \code{data} is not a data frame of papers,
-has no authors or no years, or no paper has both; when \code{buffer},
-\code{burn_in}, \code{transients}, \code{conf_level}, \code{gender} or \code{sep} is not as
-described; when \code{burn_in} leaves no cohort; and when no author has the
-gender asked for.
+\code{get_results(x, "gender")}, one row per gender, all cohorts combined:
+\code{gender} and the columns of \code{cohorts} from \code{authors} to \code{median_upper},
+without \code{percent_exited}.
+
+\code{get_results(x, "gender_survival")}, one row per gender and duration:
+\code{gender} and the columns of \code{survival} without \code{cohort}.
 }
 \description{
-\code{authorship_survival()} groups the authors by the year of their first paper
-and follows each cohort: how many publish once and never again, how many
-ever lead a paper, how many have stopped, and the share still publishing
-after each number of years. It answers how long the authors of a field
-stay in it, and whether later cohorts stay as long as earlier ones.
+A cohort is the set of authors with a first paper in the same year.
+\code{authorship_survival()} estimates the proportion of each cohort still
+publishing after a given number of years, with the product-limit
+(Kaplan-Meier) estimator and Greenwood confidence limits. It also gives the
+percentages of transients and lead authors.
 }
-\details{
-An author enters in the year of the first paper and leaves the year
-after the last one (Kwiek & Szymula, 2024), so an author with papers in
-one year only stays one year. An author whose last paper falls in the
-last \code{buffer} years of the data is not counted as having left: a pause
-cannot yet be told from an exit. Those authors are followed to the end of
-the data and counted as \code{active} (censored). Three years is the usual
-buffer (Milojevic, Radicchi & Walsh, 2018); it is a choice, and the
-result should be checked under another.
+\section{Estimator}{
 
-The share still publishing is the product-limit (Kaplan-Meier) estimate,
+An author enters in the year of the first paper and exits in the year after
+the last paper. The duration is the last year minus
+the first year plus one, so an author with papers in a single year has a
+duration of one year. The survival function is
 \deqn{S(t) = \prod_{j \le t} \left(1 - \frac{d_j}{r_j}\right),}{S(t) =
 product over j <= t of (1 - d_j / r_j),}
-with \code{d_j} the authors of the cohort who leave after \code{j} years and \code{r_j}
-those still followed then, and Greenwood's confidence limits on the log
-scale. It is given for the years in which an exit can be seen, which for
-a recent cohort is few or none. \code{median_years} is the first year at which
-the estimate reaches one half, \code{NA} when it does not; it is not
-extrapolated. \code{median_lower} and \code{median_upper} are the same years read
-on the lower and the upper limit.
+where \eqn{d_j}{d_j} is the number of authors with an exit after \eqn{j}
+years and \eqn{r_j}{r_j} the number of authors at risk.
 
-A transient is an author with one paper. \code{transients = FALSE} follows
-only the authors with two papers or more, as Milojevic and colleagues
-also report. \code{percent_lead} is the share of the cohort who are the first
-or the only author of at least one paper.
-
-The first cohorts hold authors who published before the data starts;
-\code{burn_in} leaves out the cohorts of that many first years. No source
-gives a length for it. On an export about one topic all of this is about
-the topic: entering it, staying in it, leaving it. It does not measure
-careers.
+Authors with a paper in the last \code{buffer} years are censored at the last
+year of the data, because a pause and an exit are indistinguishable. A
+buffer of three years is usual.
 }
+
+\section{Inference}{
+
+Confidence limits use the variance of Greenwood on the logarithmic scale,
+\eqn{S(t) \exp(\pm z \sqrt{V(t)})}{S(t) exp(+/- z sqrt(V(t)))} with
+\eqn{V(t) = \sum_{j \le t} d_j / (r_j (r_j - d_j))}{V(t) = the sum over j <=
+t of d_j / (r_j (r_j - d_j))}, and an upper limit of at most 1. The limits
+are \code{NA} from the year in which \eqn{S(t) = 0}{S(t) = 0}.
+
+The median duration is the first year with \eqn{S(t) \le 0.5}{S(t) <= 0.5}.
+Its limits are the first years in which the lower and upper confidence
+limits are at most 0.5. All three are \code{NA} if this value is not reached.
+}
+
+\section{Interpretation}{
+
+Durations refer to the corpus. In a corpus on one topic, they describe
+entry into the topic and exit from it, and careers are unobserved.
+
+A transient is an author with one paper. A lead author is the first or sole
+author of at least one paper. The gender comparison combines all cohorts
+and is descriptive, without a test.
+}
+
+\section{Assumptions}{
+
+\itemize{
+\item Censoring is assumed unrelated to exit.
+\item The length of \code{buffer} is a convention; results under another value show
+the sensitivity.
+\item The first cohorts can include authors with papers before the first year of
+the data. \code{burn_in} excludes these cohorts; no established length exists.
+\item Authors are identified by name, without regard to capitals and spacing.
+Name variants shorten durations; \code{\link[=author_clean]{author_clean()}} unifies variants.
+}
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; no authors or years in
+the data; no paper with both; no cohort left after \code{burn_in}; no \code{gender}
+column with \code{gender}; no author of the requested gender.
+\item Message: first year of the buffer and number of active authors; cohorts
+excluded by \code{burn_in}; number of names repeated on a paper; number of
+papers without authors or without a year.
+}
+}
+
 \examples{
 papers <- data.frame(
   AU = c("KIM J;LEE A", "KIM J;PARK S", "KIM J;LEE A;CHO M", "LEE A", "KIM J"),
@@ -141,18 +173,7 @@ stay
 get_results(stay, "survival")
 authorship_survival(papers, buffer = 1, transients = FALSE)
 }
-\references{
-Kwiek, M., & Szymula, L. (2024). Quantifying attrition in science: A
-cohort-based, longitudinal study of scientists in 38 OECD countries.
-\emph{Higher Education, 89}(6), 1465-1493. \doi{10.1007/s10734-024-01284-0}
-
-Milojevic, S., Radicchi, F., & Walsh, J. P. (2018). Changing demographics
-of scientific careers: The rise of the temporary workforce. \emph{Proceedings
-of the National Academy of Sciences, 115}(50), 12616-12623.
-\doi{10.1073/pnas.1800478115}
-}
 \seealso{
 \code{\link[=authorship_turnover]{authorship_turnover()}} and \code{\link[=authorship_joiners]{authorship_joiners()}} for the authors of
-each year; \code{\link[=authorship_trends]{authorship_trends()}}, whose cohort table this verb gives in
-full.
+each year; \code{\link[=authorship_trends]{authorship_trends()}} for trends in the author community.
 }

@@ -8,7 +8,7 @@
 \alias{country_concentration}
 \alias{institution_concentration}
 \alias{type_concentration}
-\title{Measure how concentrated the papers are among the entries of a field}
+\title{Measure the concentration of papers among the entries of a field}
 \usage{
 keyword_concentration(
   data,
@@ -120,166 +120,179 @@ type_concentration(
 )
 }
 \arguments{
-\item{data}{A bibliography, one row per paper: a data frame with the tidy
-columns of \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
-a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
-one paper share a cell, separated by \code{sep}.}
+\item{data}{A bibliography, one row per paper, with the columns of
+\code{\link[=data_read]{data_read()}} and \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year}
+...), or a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several
+values in one cell are separated by \code{sep}.}
 
-\item{share}{The shares of the largest entries to report, as proportions of
-the entries: numbers above 0 and up to 1. Default \code{c(0.01, 0.05, 0.10)}: the
-top 1, 5 and 10 percent of entries.}
+\item{share}{Proportions \eqn{p} of the most frequent entries, above 0 and at
+most 1. Default \code{c(0.01, 0.05, 0.10)}.}
 
-\item{boot}{Bootstrap draws for the intervals: a whole number, 0 or more.
+\item{boot}{Number of bootstrap samples of papers; a non-negative integer.
 Default 0, no intervals.}
 
-\item{conf_level}{The level of the intervals, between 0 and 1. Default
+\item{conf_level}{Confidence level of the intervals, between 0 and 1. Default
 0.95.}
 
-\item{cores}{Processes to run the draws on: a whole number, 1 or more.
-Default 1. The result does not depend on it. On Windows the draws run on
-one process.}
+\item{cores}{Number of parallel processes; a positive integer. Default 1. The
+results do not depend on \code{cores}. On Windows, one process is used.}
 
-\item{seed}{A whole number, 0 or more, that makes the draws repeatable.
-Default \code{NULL}: a seed is drawn from the session's generator.}
+\item{seed}{Seed of the bootstrap samples; a non-negative integer, or \code{NULL}
+for a seed drawn from the random state of the session. Default \code{NULL}. With
+a seed, the random state of the session is unchanged.}
 
-\item{column}{Another column whose entries are described, in place of the
-field's own, read as a keyword field is read. Default
-\code{NULL}.}
+\item{column}{Column analysed in place of the column of the field. The values
+are split at \code{sep}, and white space, full stops and commas are replaced by
+spaces. Default \code{NULL}.}
 
-\item{sep}{The separator between the values of one cell. Default \code{";"}.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)},
+both included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers.}
 
-\item{every}{Describe each period of this many years on its own: \code{10} for
-decades (\code{1980-1989}, \code{1990-1999} ...), \code{5}, or \code{1} for single years.
-Periods start at multiples of \code{every}, so they do not depend on the
-years the data holds. The result is the same table for each period,
-stacked under a first column \code{period}; papers without a year are left
-out. Default \code{NULL}: all years together.}
+\item{every}{Length in years of periods analysed separately, such as \code{10} for
+decades; a positive integer. Periods start at multiples of \code{every}
+(\code{1980-1989}, \code{1990-1999}); the first and the last are labelled with the
+first and the last year of the data. The tables have a first column
+\code{period}. Papers without a year are excluded. Default \code{NULL}, all years
+together.}
 
-\item{remove}{Values left out of the entries described: the
-search terms of the study or words too general to say anything. A
-character vector, or a data frame or file whose first column holds them.
-Only a whole value is left out, never part of one; capitals and spacing
-are overlooked. The data is not changed, and a message counts what was
-left out. Default \code{NULL}: nothing.}
+\item{remove}{Values excluded from the counts, such as the search terms of
+the study: a character vector, or a data frame, .xlsx or .csv file with the
+values in the first column. Whole values are matched, ignoring case and
+repeated spaces. Default \code{NULL}.}
 
-\item{...}{An argument under its earlier name, taken for this version with a
-warning of class \code{scientometrics_renamed}: \code{top} for \code{share}. Any other
-argument is refused.}
+\item{...}{The earlier argument name \code{top} for \code{share}, accepted with a
+warning. Other arguments raise an error.}
 
-\item{plus}{For keywords only: \code{TRUE} counts the Keywords Plus of the database in place of the
-authors' keywords. Default \code{FALSE}.}
+\item{plus}{Whether to analyse Keywords Plus in place of the author keywords;
+keywords only. Default \code{FALSE}.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 
-\item{n}{How many rows of each table are shown when the result is printed or
-shown in a document: a whole number of 1 or more, or \code{Inf} or \code{"all"} for
-every row. Default 20. The analysis returns no ranking of entries, so \code{n}
-changes nothing in what is computed or returned: a table of at most 50 rows
-(or \code{n}, when that is more) is shown whole, a longer one to its first 20
-rows (or \code{n}).}
+\item{n}{Number of rows printed of each table; a positive integer, \code{Inf} or
+\code{"all"}. Default 20; tables of up to 50 rows are printed in full. The
+estimates and the returned tables do not depend on \code{n}.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE},
+or the type of figure, such as \code{"bar"}.}
 }
 \value{
-A \code{scientometrics_result}. Its table
-\code{get_results(x, "concentration")} (also \code{as.data.frame(x)}) has one row
-per measure: \code{measure} (\code{entries}, \code{papers} (all appearances), \code{gini},
-\code{hhi}, \code{effective_entries}, one \verb{top_<p>_percent_share} per value of
-\code{share}, \code{entries_for_half} and \code{percent_entries_for_half}) and \code{value}.
-With \code{boot} above 0 it also has \code{conf_low} and \code{conf_high}, the bootstrap
-interval of \code{hhi} and \code{effective_entries} (\code{NA} for the measures that get
-none, and for these two when fewer than two papers name an entry), and
-\code{note}, which says what the interval is for or why there is none; without
-\code{boot} no interval is computed and the three columns are absent. A field without any entry has
-\code{entries} and \code{papers} of 0 and the other measures \code{NA}. With \code{every}, a
-first column \code{period}. \code{plot()} draws the Lorenz
+A \code{scientometrics_result} with one table. \code{plot()} draws the Lorenz
 curve.
 
-Raises \code{scientometrics_bad_input} when \code{data} is not a data frame with
-rows; the field's column (or \code{column})
-is absent; \code{share} is not proportions above 0 and up to 1; \code{boot}, \code{cores}
-or \code{seed} is not a whole number in its range; \code{conf_level} is not between
-0 and 1; or \code{sep}, \code{span} or \code{every} is not valid. Warns \code{scientometrics_boot_undefined} when some draws hold
-no entry (they are left out of the intervals) and \code{scientometrics_serial}
-when \code{cores} is above 1 on Windows. Raises \code{scientometrics_boot_failed}
-when a draw fails on another process.
+\code{get_results(x, "concentration")}, one row per measure:
+\itemize{
+\item \code{period}: the period, with \code{every};
+\item \code{measure}: \code{entries} (\eqn{n}), \code{papers} (\eqn{T}) and the measures
+under Estimator;
+\item \code{value}: the value; \code{NA} for a field without entries, except the two
+counts;
+\item \code{conf_low}, \code{conf_high}: confidence limits, with \code{boot}; \code{NA} for measures
+without an interval and when fewer than two papers have an entry. The
+upper limit of \code{effective_entries} is \code{Inf} when the lower limit of \code{hhi}
+is 0;
+\item \code{note}: \eqn{D}, or the reason for a missing interval, with \code{boot}.
+}
 }
 \description{
-\code{keyword_concentration()} measures how unevenly the appearances of one field are
-spread over its entries: whether a few journals, authors or keywords hold
-most of the corpus, or many share it evenly. It returns the Gini
-coefficient, the Herfindahl-Hirschman index and its number of equivalent
-entries, the share held by the top entries, and the fewest entries that
-hold half of the appearances.
+Concentration is the inequality of the distribution of papers over the
+entries of a field. \code{keyword_concentration()} estimates the Gini coefficient,
+the Herfindahl-Hirschman index (HHI), the effective number of keywords and the
+share of the most frequent keywords. The companion functions apply the same
+measures to authors, sources, countries, institutions and document types.
+}
+\section{Estimator}{
 
-The entries are counted as \code{\link[=keyword_descriptives]{keyword_descriptives()}} counts them. With \code{x_i} the
-appearances of entry \code{i}, sorted from least to most, \code{n} entries and \code{T}
-appearances in all:
+Let \eqn{x_i}{x_i} be the number of appearances of entry \eqn{i}, in ascending
+order, \eqn{n} the number of entries and \eqn{T} the total number of
+appearances. Entries are counted as in \code{\link[=keyword_descriptives]{keyword_descriptives()}}.
 \itemize{
-\item \code{gini}, the Gini coefficient (Gini, 1912), the area between the Lorenz
-curve (Lorenz, 1905) and the line of equality, doubled:
-\deqn{G = \frac{\sum_{i=1}^{n} (2i - n - 1) x_i}{n T},}{G = sum((2i - n - 1) x_i) / (n T),}
-0 when every entry has as many appearances, nearing \code{(n - 1) / n} as one
-entry holds nearly all;
-\item \code{hhi}, the Herfindahl-Hirschman index (Hirschman, 1964), the sum of the
-squared shares \eqn{\sum (x_i / T)^2}{sum((x_i / T)^2)}, from \code{1 / n} to 1;
-\item \code{effective_entries}, \code{1 / hhi}: the number of entries of equal size that
-would be as concentrated;
-\item \verb{top_<p>_percent_share}, for each proportion \code{p} of \code{share}: the percentage
-of appearances held by the \verb{ceiling(p n)} largest entries, at least one;
-\item \code{entries_for_half}, the fewest entries that hold half of the
-appearances, and \code{percent_entries_for_half}, the same as a percentage of
-all entries.
+\item \code{gini}, the Gini coefficient, twice the area between the Lorenz
+curve and the line of equal shares:
+\deqn{G = \frac{\sum_{i=1}^{n} (2i - n - 1) x_i}{n T}.}{G = sum((2i - n - 1) x_i) / (n T).}
+\item \code{hhi}, the Herfindahl-Hirschman index:
+\deqn{H = \sum_{i=1}^{n} (x_i / T)^2.}{H = sum((x_i / T)^2).}
+\item \code{effective_entries}, the number of entries of equal size with the same
+concentration: \eqn{1 / H}.
+\item \verb{top_<p>_percent_share}, for each proportion \eqn{p} in \code{share}: the
+percentage of appearances of the \eqn{\lceil p n \rceil}{ceiling(p n)} most
+frequent entries.
+\item \code{entries_for_half}, the smallest number of entries with half of the
+appearances, and \code{percent_entries_for_half}, the same as a percentage of all
+entries.
+}
 }
 
-With \code{boot} above 0, \code{hhi} and \code{effective_entries} get an interval. It is an
-interval for the concentration of the literature that the papers are a
-sample of (the shares the entries would have in all of it), not for the
-corpus, whose own value has no error. The HHI of a sample is larger than
-that of the literature it is drawn from, by about \code{(1 - hhi) / papers}, and
-a draw of papers with replacement repeats papers, which looks like
-concentration again. So each of the \code{boot} draws is measured with the
-estimate of the HHI that has no such bias, the chance that two different
-papers name the same entry (Simpson, 1949), and the percentile limits of
-the draws are moved by the distance between that estimate and the HHI of
-the corpus, which is the value the draws scatter about (Efron &
-Tibshirani, 1993). The interval can therefore lie below \code{value}
-where the papers are few; its \code{note} gives the estimate it surrounds. The
-limits of \code{effective_entries} are 1 over those of \code{hhi}, with no upper
-limit (\code{Inf}) where the lower limit of \code{hhi} is 0. In samples of 10 to 760
-papers from sources with equal shares (10, 50 or 200 sources) and with
-Zipf shares (500 sources), 1,000 samples each, the 95\% interval held the
-value of the population in 93.5\% to 100\% of the samples; the percentile
-interval of the HHI itself held it in 0\% to 91\% (the simulation is in
-\code{tmp/fix/counting/coverage_sim.R} of the source repository).
+\section{Inference}{
 
-\code{entries_for_half} gets no interval: the percentile, basic, BCa,
-bias-shifted and m-out-of-n intervals were tried on the same samples and
-none held the value of the population reliably (0\% of the samples in most
-cases), because a sample misses the entries with few papers. Its limits
-are \code{NA} and its \code{note} says so. The other measures count the entries, and
-a resample loses the entries with few papers: they get no interval either.
-A corpus that is the whole population needs no interval, so the default is
-none. Each draw has its own random stream (L'Ecuyer-CMRG), so the intervals
-are the same on one process or several. The caller's kind of random number
-generator and its state are restored afterwards; with \code{seed = NULL} the
-state is that after the one draw that picks the seed.
+Confidence intervals of \code{hhi} and \code{effective_entries} are obtained from \code{boot}
+bootstrap samples of papers. They refer to the literature from which the
+papers are a sample; the values of the corpus itself have no sampling error.
+
+The HHI of a sample exceeds the HHI of the sampled literature. Each bootstrap
+sample is therefore measured with Simpson's unbiased estimate, the
+probability that two appearances on different papers are of the same entry,
+\deqn{D = \frac{P}{P - 1} \, \frac{\sum_i x_i^2 - \sum_p \sum_i c_{pi}^2}{T^2},}{D =
+P / (P - 1) (sum_i x_i^2 - sum_p sum_i c_pi^2) / T^2,}
+where \eqn{P} is the number of papers and \eqn{c_{pi}}{c_pi} the number of
+appearances of entry \eqn{i} on paper \eqn{p}. Repeated draws of one paper
+count as different papers. With one entry per paper,
+\eqn{D = \sum_i x_i (x_i - 1) / (T (T - 1))}{D = sum(x_i (x_i - 1)) / (T (T -
+1))}. The limits are the percentiles of the bootstrap values, shifted by \eqn{D - H} and truncated to the range 0 to 1.
+The limits of \code{effective_entries} are the reciprocals of the limits of \code{hhi}.
+
+In simulations with 10 to 760 papers, equal shares (10, 50 or 200 sources) or
+Zipf shares (500 sources), and 1,000 samples per setting, the 95\% interval
+included the population value in 93.5\% to 100\% of the samples.
+
+The other measures have no interval, because entries with few papers are
+absent from bootstrap samples.
 }
-\section{On an analysis}{
 
-Given the result of \code{\link[=data_descriptives]{data_descriptives()}} in place of the papers, the function
-returns the table the analysis already holds and computes nothing. An
-argument that would change the count (\code{span}, \code{remove}, \code{sep} and the
-like) is then refused: it is set in \code{\link[=data_descriptives]{data_descriptives()}}.
+\section{Interpretation}{
+
+The Gini coefficient is 0 when all entries have the same number of
+appearances, and approaches \eqn{(n - 1) / n} when one entry has nearly all.
+The HHI ranges from \eqn{1 / n} (equal shares) to 1 (a single entry). An
+effective number of 5 is the concentration of five entries of equal size.
+
+In small samples the interval of \code{hhi} can lie below \code{value}, because it refers
+to \eqn{D}.
+}
+
+\section{Assumptions}{
+
+\itemize{
+\item Only entries that appear in the corpus are counted.
+\item The bootstrap treats papers as independent.
+}
+}
+
+\section{Stored results}{
+
+With a result of \code{\link[=data_descriptives]{data_descriptives()}} as \code{data}, the functions return the
+stored table without computation. Arguments that change the analysis, such as
+\code{span} or \code{remove}, raise an error.
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; no column for the field;
+no paper in \code{span}.
+\item Error \code{scientometrics_boot_failed} or \code{scientometrics_parallel_failed}:
+failure of a parallel process.
+\item Warning \code{scientometrics_boot_undefined}: bootstrap samples without an entry,
+excluded from the intervals.
+\item Warning \code{scientometrics_serial}: \code{cores} above 1 on Windows.
+\item Warning \code{scientometrics_renamed}: use of \code{top}.
+\item Message: number of entries excluded by \code{remove}, and the values not found;
+fewer processes than \code{cores}, for lack of memory.
+}
 }
 
 \examples{
@@ -290,23 +303,7 @@ source_concentration(papers)
 source_concentration(papers, share = c(0.5, 1))
 source_concentration(papers, boot = 50, seed = 1)
 }
-\references{
-Efron, B., & Tibshirani, R. J. (1993). \emph{An introduction to the bootstrap}.
-Chapman & Hall. \doi{10.1201/9780429246593}
-
-Gini, C. (1912). \emph{Variabilita e mutabilita}. Tipografia di Paolo Cuppini.
-
-Hirschman, A. O. (1964). The paternity of an index. \emph{The American
-Economic Review, 54}(5), 761-762.
-
-Lorenz, M. O. (1905). Methods of measuring the concentration of wealth.
-\emph{Publications of the American Statistical Association, 9}(70), 209-219.
-\doi{10.1080/15225437.1905.10503443}
-
-Simpson, E. H. (1949). Measurement of diversity. \emph{Nature, 163}, 688.
-\doi{10.1038/163688a0}
-}
 \seealso{
 \code{\link[=keyword_descriptives]{keyword_descriptives()}} for the counts; \code{\link[=keyword_thresholds]{keyword_thresholds()}} and
-\code{\link[=keyword_distribution]{keyword_distribution()}} for the shape of the counts; \code{\link[=author_dominance]{author_dominance()}}.
+\code{\link[=keyword_distribution]{keyword_distribution()}} for the distribution of the counts.
 }

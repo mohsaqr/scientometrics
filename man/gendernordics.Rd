@@ -56,9 +56,4 @@ if (requireNamespace("gender", quietly = TRUE) &&
   women
 }
 }
-\references{
-Priem, J., Piwowar, H., & Orr, R. (2022). OpenAlex: A fully-open index of
-scholarly works, authors, venues, institutions, and concepts.
-\doi{10.48550/arXiv.2205.01833}
-}
 \keyword{datasets}

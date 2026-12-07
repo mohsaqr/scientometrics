@@ -2,7 +2,7 @@
 % Please edit documentation in R/authors.R, R/zzz_convention.R
 \name{authorship_turnover}
 \alias{authorship_turnover}
-\title{Sort the authors of each year into newcomers, transients, terminators and continuants}
+\title{Classify the annual turnover of authors}
 \usage{
 authorship_turnover(
   data,
@@ -19,87 +19,103 @@ authorship_turnover(
 \item{data}{A bibliography (\code{\link[=data_tidy]{data_tidy()}}, \code{\link[=data_read]{data_read()}}) or a bibliometrix
 data frame, one row per paper, with authors (\code{AU}) and a year (\code{PY}).}
 
-\item{window}{The number of years before and after a year that count as
-"earlier" and "later", a whole number. Default \code{NULL}: all of them.}
+\item{window}{Number of years before and after each year in which earlier
+and later papers are considered; a positive integer. Default \code{NULL}, all
+years.}
 
-\item{gender}{\code{"female"} or \code{"male"}: the authors of that gender alone,
-each still classed among all the authors. \code{"compared"}: the table of
-all, with a further table \code{gender} with the same columns for each
-gender and year. The genders are read from the \code{gender} column that
-\code{\link[=gender_infer]{gender_infer()}} adds. Default \code{NULL}: gender is not looked at.}
+\item{gender}{Analysis by gender, from the \code{gender} column of
+\code{\link[=gender_infer]{gender_infer()}}. The classes are unchanged by the selection.
+\itemize{
+\item \code{NULL} (default): all authors, without gender;
+\item \code{"female"}, \code{"male"}: women or men only;
+\item \code{"compared"}: all authors, with a second table by gender.
+}}
 
-\item{sep}{The separator between the values of one cell. Default \code{";"}.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)},
+both included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 
-\item{n}{How many rows of each table are shown when the result is printed or
-shown in a document: a whole number of 1 or more, or \code{Inf} or \code{"all"} for
-every row. Default 20. The analysis returns no ranking of entries, so \code{n}
-changes nothing in what is computed or returned: a table of at most 50 rows
-(or \code{n}, when that is more) is shown whole, a longer one to its first 20
-rows (or \code{n}).}
+\item{n}{Number of rows printed of each table; a positive integer, \code{Inf} or
+\code{"all"}. Default 20; tables of up to 50 rows are printed in full. The
+estimates and the returned tables do not depend on \code{n}.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE},
+or the type of figure, such as \code{"bar"}.}
 }
 \value{
-A \code{scientometrics_result} of kind \code{"turnover"}, a list of data
-frames.
+A \code{scientometrics_result} with one table, or two with \code{gender = "compared"}. \code{plot()} draws the four percentages by year; \code{plot(x, type = "gender")} draws the comparison by gender.
 
-\code{get_results(x, "turnover")}, one row per year with a paper: \code{year},
-\code{authors}, \code{newcomers}, \code{transients}, \code{terminators}, \code{continuants}, and
-\code{percent_newcomers}, \code{percent_transients}, \code{percent_terminators} and
-\code{percent_continuants} of the authors of the year. The classes are \code{NA}
-in the years that cannot be classed.
+\code{get_results(x, "turnover")}, one row per year with papers:
+\itemize{
+\item \code{year}, \code{authors}: year and number of authors;
+\item \code{newcomers}, \code{transients}, \code{terminators}, \code{continuants}: number of
+authors in each class;
+\item \code{percent_newcomers}, \code{percent_transients}, \code{percent_terminators},
+\code{percent_continuants}: percentages of the authors of the year.
+}
 
-With \code{gender = "compared"}, \code{get_results(x, "gender")}, the same
-columns for each gender and year, under a first column \code{gender}.
-\code{plot(x)} draws the four shares by year, \code{plot(x, type = "gender")}
-the comparison.
+The classes are \code{NA} in the years at the ends of the corpus. The
+percentages are \code{NA} in a year without authors of the
+selected gender.
 
-Raises \code{scientometrics_bad_input} when \code{data} is not a data frame of
-papers, has no authors or no years, or no paper has both; when
-\code{window}, \code{gender} or \code{sep} is not as described; and when \code{gender} is
-asked for and the data has no \code{gender} column.
+\code{get_results(x, "gender")}, one row per gender and year: \code{gender} and the
+same columns.
 }
 \description{
-\code{authorship_turnover()} puts the authors of each year in the four classes of
-Price and Gursey (1975): \code{newcomers}, who publish for the first time that
-year and publish again later; \code{transients}, who publish that year and in
-no other; \code{terminators}, who published before and publish for the last
-time that year; and \code{continuants}, who published before and publish
-again later. It answers how much of a field's authorship is passing
-through and how much stays.
+Turnover is the entry and exit of authors in a field. \code{authorship_turnover()}
+classifies the authors of each year as newcomers, transients, terminators or continuants.
 }
-\details{
-An author is counted once in each year with a paper, and is classed by
-whether the data holds a paper of the author in an earlier year and in a
-later year. With \code{window}, "earlier" is within the \code{window} years before
-and "later" within the \code{window} years after, so an author who returns
-after a longer gap is a newcomer again. The classes of the four sum to
-the authors of the year.
+\section{Classification}{
 
-The first year cannot tell a newcomer from a continuant, nor the last a
-terminator from a continuant, so the classes of those two years are \code{NA}
-(with \code{window}, of the first and the last \code{window} years), and a message
-names them; the years next to them lean the same way, less each year.
-\code{window} is the less settled part: later studies use windows of
-different lengths, and Price and Gursey show that the shares move with
-the rule for gaps.
-
-The classes describe presence in the data. On an export about one topic,
-a newcomer is new to the topic, not to science, and a terminator has left
-the topic. An author is a name as it is written: merge spellings first
-(\code{\link[=author_clean]{author_clean()}}).
+An author counts once in each year with a paper. The class depends on
+papers in earlier and later years of the corpus.
+\itemize{
+\item \strong{Newcomer}: no earlier paper, at least one later paper.
+\item \strong{Transient}: no earlier and no later paper.
+\item \strong{Terminator}: at least one earlier paper, no later paper.
+\item \strong{Continuant}: at least one earlier and one later paper.
 }
+
+The four classes sum to the authors of the year. With \code{window}, earlier and
+later papers are those within \code{window} years before and after. An author
+who returns after a longer gap is classified as without earlier papers.
+}
+
+\section{Assumptions}{
+
+\itemize{
+\item The first and last year of the corpus have no earlier or later papers.
+The classes of these years are \code{NA}; with \code{window}, those of the first and
+last \code{window} years.
+\item Papers before and after the observation period are unobserved. Without
+\code{window}, authors with such papers can count as newcomers or transients in
+early years and as terminators or transients in late years.
+\item Results depend on the treatment of gaps, and
+published studies use windows of different length.
+\item Entry and exit refer to the corpus. In a corpus on one topic, a newcomer
+is new to the topic and a terminator has left the topic.
+\item Authors are identified by name, without regard to capitals and spacing.
+Name variants increase the number of transients; \code{\link[=author_clean]{author_clean()}} unifies
+variants.
+}
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; no authors or years in
+the data; no paper with both; no \code{gender} column with \code{gender}.
+\item Message: years without classes; number of names repeated on a paper;
+number of papers without authors or without a year.
+}
+}
+
 \examples{
 papers <- data.frame(
   AU = c("KIM J;LEE A", "KIM J;PARK S", "KIM J;LEE A;CHO M", "LEE A", "PARK S;CHO M"),
@@ -107,11 +123,6 @@ papers <- data.frame(
 )
 authorship_turnover(papers)
 authorship_turnover(papers, window = 1)
-}
-\references{
-Price, D. J. de S., & Gursey, S. (1975). Studies in scientometrics I:
-Transience and continuance in scientific authorship. \emph{Ciencia da
-Informacao, 4}(1), 27-40.
 }
 \seealso{
 \code{\link[=authorship_joiners]{authorship_joiners()}} for the newcomers among the authorships and

@@ -17,114 +17,141 @@ authorship_lotka(
 )
 }
 \arguments{
-\item{data}{A bibliography, one row per paper: a data frame with the tidy
-columns of \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
-a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
-one paper share a cell, separated by \code{sep}.}
+\item{data}{A bibliography, one row per paper, with the columns of
+\code{\link[=data_read]{data_read()}} and \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year}
+...), or a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several
+values in one cell are separated by \code{sep}.}
 
-\item{sep}{The separator between the values of one cell. Default \code{";"}.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{conf_level}{The level of the interval of \code{beta_mle}: one number
-between 0 and 1. Default 0.95.}
+\item{conf_level}{Confidence level of the interval of \code{beta_mle}, between 0
+and 1. Default 0.95.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)},
+both included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers.}
 
-\item{boot}{The number of sets of authors drawn from the law for the
-p-values of the two tests of fit: a whole number, 0 for no p-value.
-Default 1000.}
+\item{boot}{Number of simulated samples \eqn{B} for the p-values; a
+non-negative integer. Default 1000; 0 omits the p-values.}
 
-\item{seed}{The seed of those draws, a whole number, so that the p-values
-are the same every time; the random numbers of the session are left as
-they were. Default 1.}
+\item{seed}{Seed of the simulation; a non-negative integer. Default 1. The
+random state of the session is unchanged.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 
-\item{n}{How many rows of each table are shown when the result is printed or
-shown in a document: a whole number of 1 or more, or \code{Inf} or \code{"all"} for
-every row. Default 20. The analysis returns no ranking of entries, so \code{n}
-changes nothing in what is computed or returned: a table of at most 50 rows
-(or \code{n}, when that is more) is shown whole, a longer one to its first 20
-rows (or \code{n}).}
+\item{n}{Number of rows printed of each table; a positive integer, \code{Inf} or
+\code{"all"}. Default 20; tables of up to 50 rows are printed in full. The
+estimates and the returned tables do not depend on \code{n}.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE},
+or the type of figure, such as \code{"bar"}.}
 }
 \value{
 A \code{scientometrics_result} with two tables.
-\code{get_results(x, "lotka")} has one row per number of papers written:
-\code{papers_written}, \code{authors} (the authors who wrote that many),
-\code{proportion} (their share of all authors), \code{theoretical} (the share
-Lotka's law gives with \eqn{\beta = 2}) and \code{fitted} (the share it
-gives with the regression \eqn{\beta}); \code{theoretical} and
-\code{fitted} are rescaled to sum to 1 over the rows. \code{get_results(x, "fit")}
-has one row per statistic, \code{measure} and \code{value}: \code{beta}, \code{constant},
-\code{r_squared}, \code{ks_beta2_statistic}, \code{ks_beta2_p_value},
-\code{ks_fitted_statistic}, \code{ks_fitted_p_value}, \code{beta_mle} and, after it, the
-two ends of its interval, \code{beta_mle_low} and \code{beta_mle_high}.
 
-Raises \code{scientometrics_bad_input} when \code{data} is not a data frame, \code{AU}
-is missing, \code{sep} is not one string, \code{boot} or \code{seed} is not a whole
-number, \code{conf_level} is not one number
-between 0 and 1, or every author has the same number of papers. Warns
-\code{scientometrics_no_converge} when the maximum-likelihood exponent does not
-settle inside (1, 200); \code{beta_mle_low} and \code{beta_mle_high} are then \code{NA}.
+\code{get_results(x, "lotka")}, one row per number of papers that occurs:
+\itemize{
+\item \code{papers_written}: number of papers \eqn{x};
+\item \code{authors}, \code{proportion}: number and proportion of authors with \eqn{x}
+papers;
+\item \code{theoretical}, \code{fitted}: proportions under the law with
+\eqn{\beta = 2}{beta = 2} and with the least-squares estimate, rescaled to
+a sum of 1 over the rows.
+}
+
+\code{get_results(x, "fit")}, one row per statistic, with the columns \code{measure}
+and \code{value}:
+\itemize{
+\item \code{beta}, \code{constant}, \code{r_squared}: least-squares estimates and coefficient of
+determination;
+\item \code{ks_beta2_statistic}, \code{ks_beta2_p_value}: distance and p-value for
+\eqn{\beta = 2}{beta = 2};
+\item \code{ks_fitted_statistic}, \code{ks_fitted_p_value}: distance and p-value for
+\code{beta_mle};
+\item \code{beta_mle}, \code{beta_mle_low}, \code{beta_mle_high}: maximum-likelihood estimate
+and confidence interval.
+}
 }
 \description{
-\code{authorship_lotka()} counts the authors who wrote 1, 2, 3 ... papers and fits
-Lotka's law to these counts. It answers how author productivity is
-spread: by Lotka's law the number of authors with \eqn{x} papers falls as
-\eqn{1 / x^\beta}, with \eqn{\beta} near 2, so that most authors write one
-paper and few write many.
-
-Lotka's law (Lotka, 1926) is fitted in two ways. The first is the
-regression of \code{bibliometrix::lotka()}: a least-squares line of
-\eqn{\log_{10}} of the proportion of authors on \eqn{\log_{10} x}, one
-point per number of papers, whose slope with its sign turned gives \code{beta}
-and whose intercept gives \code{constant} (\eqn{10^{intercept}}), with
-\code{r_squared}. A slope that rises gives a negative \code{beta}: it is not made
-positive, as bibliometrix makes it. The second is \code{beta_mle}, the maximum-likelihood
-exponent of a discrete power law on the papers of every author,
-\eqn{p(x) = x^{-\beta} / \zeta(\beta)} for \eqn{x \ge 1} (Clauset et al.,
-2009), found on the interval (1, 200), with a Wald interval from the
-curvature of the log-likelihood. The regression weights every number of
-papers equally and the likelihood weights every author equally, so the
-two exponents differ most when a few very productive authors stretch the
-tail.
-
-Authors are split from \code{AU} at \code{sep} and trimmed, and every piece counts,
-as bibliometrix reads them here: all missing author lists together count
-as one author, and so do all empty names.
+Lotka's law describes the distribution of papers over authors:
+the proportion of authors with \eqn{x} papers is proportional to
+\eqn{1 / x^\beta}{1 / x^beta}, with \eqn{\beta}{beta} near 2.
+\code{authorship_lotka()} estimates the exponent by least squares and by maximum
+likelihood, and tests the fit of the law by simulation.
 }
-\section{The tests of fit}{
+\section{Estimator}{
 
-The distance of the data from the law is the Kolmogorov-Smirnov
-statistic: the largest gap between the share of authors with \eqn{k}
-papers or fewer and the share the law gives,
-\eqn{\sum_{j \le k} j^{-\beta} / \zeta(\beta)}. It is given for Lotka's
-own law (\eqn{\beta = 2}, \code{ks_beta2_statistic}) and for the law with the
-maximum-likelihood exponent (\code{ks_fitted_statistic}). Each p-value is found
-by simulation, after Clauset et al. (2009): \code{boot} sets of as many authors
-are drawn from the law, and the p-value is the share of the sets at least
-as far from the law as the data. For the fitted law the exponent is
-fitted again to every set, as it was to the data; without this the
-p-value would be too large. A small p-value says that the data is
-farther from the law than chance explains. bibliometrix compares the two
-vectors of proportions with a two-sample test, which is not a test of
-this: its statistic and p-value are not reproduced.
+With \eqn{f(x)} the observed proportion of authors with \eqn{x} papers, the
+least-squares estimate (\code{beta}) is the slope, with reversed sign, of
+\deqn{\log_{10} f(x) = \log_{10} C - \beta \log_{10} x,}{log10 f(x) = log10 C
+- beta log10 x,}
+with one observation for each number of papers that occurs; \code{constant} is
+\eqn{C}. This is the regression of \code{bibliometrix::lotka()}.
+
+The maximum-likelihood estimate (\code{beta_mle}) is based on the discrete power law,
+\deqn{p(x) = \frac{x^{-\beta}}{\zeta(\beta)}, \qquad x \ge 1,}{p(x) = x^(-beta)
+/ zeta(beta), for x >= 1,}
+where \eqn{\zeta}{zeta} is the Riemann zeta function. The likelihood is
+maximised for exponents between 1 and 200. Least squares weights all numbers
+of papers equally, and maximum likelihood all authors equally.
 }
 
-\section{On an analysis}{
+\section{Inference}{
 
-Given the result of \code{\link[=data_descriptives]{data_descriptives()}} in place of the papers, the function
-returns the table the analysis already holds and computes nothing. An
-argument that would change the count (\code{span}, \code{remove}, \code{sep} and the
-like) is then refused: it is set in \code{\link[=data_descriptives]{data_descriptives()}}.
+The confidence interval of \code{beta_mle} is a Wald interval from the curvature of
+the log-likelihood.
+
+The distance between the data and the law is the Kolmogorov-Smirnov statistic,
+\deqn{KS = \max_k \left| F(k) - \sum_{j=1}^{k} \frac{j^{-\beta}}{\zeta(\beta)}
+\right|,}{KS = max over k of |F(k) - sum_{j <= k} j^(-beta) / zeta(beta)|,}
+where \eqn{F(k)} is the observed proportion of authors with at most \eqn{k}
+papers. It is computed for \eqn{\beta = 2}{beta = 2} (\code{ks_beta2_statistic})
+and for \eqn{\beta}{beta} equal to \code{beta_mle} (\code{ks_fitted_statistic}). The
+p-value is
+\deqn{P = \frac{1 + b}{1 + B},}{P = (1 + b) / (1 + B),}
+where \eqn{b} of \eqn{B} samples simulated from the law, each with the observed
+number of authors, have a distance at least as large as the observed distance.
+For the fitted law, the exponent is estimated again in each sample. Simulated
+values above 100,000 papers are set to 100,000.
+}
+
+\section{Interpretation}{
+
+A larger exponent corresponds to a larger proportion of authors with one paper.
+Under the law with \eqn{\beta = 2}{beta = 2}, 61\% of the authors have one
+paper. A small p-value indicates a departure from the law. With many authors, a
+small distance can be statistically significant.
+}
+
+\section{Assumptions}{
+
+\itemize{
+\item Authors are identified by name, as written; differences in case are
+differences in name. An author under two names counts as two authors.
+\item All papers without authors together count as one author, as do all empty
+names.
+\item A short period leaves less time for several papers and increases the
+exponent. Exponents of periods of different length are not comparable.
+}
+}
+
+\section{Stored results}{
+
+With a result of \code{\link[=data_descriptives]{data_descriptives()}} as \code{data}, the function returns the
+stored tables without computation. Arguments that change the analysis, such as
+\code{span} or \code{boot}, raise an error.
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; no \code{authors} column; no
+paper in \code{span}; the same number of papers for all authors.
+\item Warning \code{scientometrics_no_converge}: no maximum of the likelihood between 1
+and 200; the confidence limits are \code{NA}.
+}
 }
 
 \examples{
@@ -136,16 +163,7 @@ law <- authorship_lotka(papers)
 law
 get_results(law, "fit")
 }
-\references{
-Lotka, A. J. (1926). The frequency distribution of scientific
-productivity. \emph{Journal of the Washington Academy of Sciences}, 16(12),
-317-323.
-
-Clauset, A., Shalizi, C. R., & Newman, M. E. J. (2009). Power-law
-distributions in empirical data. \emph{SIAM Review}, 51(4), 661-703.
-\doi{10.1137/070710111}
-}
 \seealso{
-\code{\link[=keyword_distribution]{keyword_distribution()}} for the papers per author without a law,
-\code{\link[=source_bradford]{source_bradford()}} for the law of the sources.
+\code{\link[=keyword_distribution]{keyword_distribution()}} for the distribution of papers per author;
+\code{\link[=source_bradford]{source_bradford()}} for the distribution of papers over sources.
 }

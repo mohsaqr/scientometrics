@@ -8,7 +8,7 @@
 \alias{country_thresholds}
 \alias{institution_thresholds}
 \alias{type_thresholds}
-\title{Count the entries of a field that reach each number of papers}
+\title{Count the entries with at least a given number of papers}
 \usage{
 keyword_thresholds(
   data,
@@ -90,89 +90,87 @@ type_thresholds(
 )
 }
 \arguments{
-\item{data}{A bibliography, one row per paper: a data frame with the tidy
-columns of \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year} ...) or
-a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several values of
-one paper share a cell, separated by \code{sep}.}
+\item{data}{A bibliography, one row per paper, with the columns of
+\code{\link[=data_read]{data_read()}} and \code{\link[=data_tidy]{data_tidy()}} (\code{authors}, \code{journal}, \code{keywords}, \code{year}
+...), or a bibliometrix data frame (\code{AU}, \code{SO}, \code{DE}, \code{PY} ...). Several
+values in one cell are separated by \code{sep}.}
 
-\item{min_papers}{The thresholds: whole numbers of 1 or more, in any order;
-repeated values are counted once. Default \code{c(1, 2, 5, 10, 20, 50, 100)}.}
+\item{min_papers}{Thresholds \eqn{k}; positive integers. Default
+\code{c(1, 2, 5, 10, 20, 50, 100)}.}
 
-\item{column}{Another column whose entries are described, in place of the
-field's own, read as a keyword field is read. Default
-\code{NULL}.}
+\item{column}{Column analysed in place of the column of the field. The values
+are split at \code{sep}, and white space, full stops and commas are replaced by
+spaces. Default \code{NULL}.}
 
-\item{sep}{The separator between the values of one cell. Default \code{";"}.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)},
+both included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers.}
 
-\item{every}{Describe each period of this many years on its own: \code{10} for
-decades (\code{1980-1989}, \code{1990-1999} ...), \code{5}, or \code{1} for single years.
-Periods start at multiples of \code{every}, so they do not depend on the
-years the data holds. The result is the same table for each period,
-stacked under a first column \code{period}; papers without a year are left
-out. Default \code{NULL}: all years together.}
+\item{every}{Length in years of periods analysed separately, such as \code{10} for
+decades; a positive integer. Periods start at multiples of \code{every}
+(\code{1980-1989}, \code{1990-1999}); the first and the last are labelled with the
+first and the last year of the data. The tables have a first column
+\code{period}. Papers without a year are excluded. Default \code{NULL}, all years
+together.}
 
-\item{remove}{Values left out of the entries described: the
-search terms of the study or words too general to say anything. A
-character vector, or a data frame or file whose first column holds them.
-Only a whole value is left out, never part of one; capitals and spacing
-are overlooked. The data is not changed, and a message counts what was
-left out. Default \code{NULL}: nothing.}
+\item{remove}{Values excluded from the counts, such as the search terms of
+the study: a character vector, or a data frame, .xlsx or .csv file with the
+values in the first column. Whole values are matched, ignoring case and
+repeated spaces. Default \code{NULL}.}
 
-\item{plus}{For keywords only: \code{TRUE} counts the Keywords Plus of the database in place of the
-authors' keywords. Default \code{FALSE}.}
+\item{plus}{Whether to analyse Keywords Plus in place of the author keywords;
+keywords only. Default \code{FALSE}.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 
-\item{n}{How many rows of each table are shown when the result is printed or
-shown in a document: a whole number of 1 or more, or \code{Inf} or \code{"all"} for
-every row. Default 20. The analysis returns no ranking of entries, so \code{n}
-changes nothing in what is computed or returned: a table of at most 50 rows
-(or \code{n}, when that is more) is shown whole, a longer one to its first 20
-rows (or \code{n}).}
+\item{n}{Number of rows printed of each table; a positive integer, \code{Inf} or
+\code{"all"}. Default 20; tables of up to 50 rows are printed in full. The
+estimates and the returned tables do not depend on \code{n}.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE},
+or the type of figure, such as \code{"bar"}.}
 }
 \value{
-A \code{scientometrics_result}. Its table \code{get_results(x, "thresholds")}
-(also \code{as.data.frame(x)}) has one row per threshold, smallest first:
-\code{min_papers} (the threshold), \code{entries} (entries with at least that many
-appearances), \code{percent_entries} (of all entries), \code{papers} (the
-appearances of those entries) and \code{percent_total} (of all appearances).
-With \code{every}, a first column \code{period}.
+A \code{scientometrics_result} with one table.
 
-Raises \code{scientometrics_bad_input} when \code{data} is not a data frame with
-rows; the field's column (or \code{column})
-is absent; \code{min_papers} is empty, missing or not whole numbers of 1 or
-more; \code{sep} is not one non-empty string; or \code{span} or \code{every} is not valid.
+\code{get_results(x, "thresholds")}, one row per threshold, in ascending order:
+\itemize{
+\item \code{period}: the period, with \code{every};
+\item \code{min_papers}: the threshold;
+\item \code{entries}, \code{percent_entries}: number of entries with at least that many
+appearances, and percentage of all entries;
+\item \code{papers}, \code{percent_total}: number of appearances of these entries, and
+percentage of all appearances.
+}
 }
 \description{
-\code{keyword_thresholds()} counts, for each threshold, the entries of one field with
-that many papers or more, and the share of all entries and of all
-appearances they hold. It answers questions such as "how many journals
-published ten papers or more, and what part of the corpus do they carry?"
-and shows how thin the tail of a field is.
+\code{keyword_thresholds()} gives the number of keywords with at least
+\eqn{k} papers, for each threshold \eqn{k}, and the percentage of all keyword
+appearances they account for. The companion functions apply the same counts
+to authors, sources, countries, institutions and document types. The table
+supports the choice of a minimum frequency, for example for a keyword map.
 
-The entries are counted as \code{\link[=keyword_descriptives]{keyword_descriptives()}} counts them: one appearance per
-paper that names the entry. For a threshold \code{k}, \code{entries} is the number of
-entries with \code{k} appearances or more and \code{papers} the sum of their
-appearances; the percentages divide these by all entries and by all
-appearances of the field.
+Entries are counted as in \code{\link[=keyword_descriptives]{keyword_descriptives()}}, by appearances: an entry
+named twice on one paper has two appearances.
 }
-\section{On an analysis}{
+\section{Stored results}{
 
-Given the result of \code{\link[=data_descriptives]{data_descriptives()}} in place of the papers, the function
-returns the table the analysis already holds and computes nothing. An
-argument that would change the count (\code{span}, \code{remove}, \code{sep} and the
-like) is then refused: it is set in \code{\link[=data_descriptives]{data_descriptives()}}.
+With a result of \code{\link[=data_descriptives]{data_descriptives()}} as \code{data}, the functions return the
+stored table without computation. Arguments that change the analysis, such as
+\code{span} or \code{remove}, raise an error.
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; no column for the field;
+no paper in \code{span}.
+\item Message: number of entries excluded by \code{remove}, and the values not found.
+}
 }
 
 \examples{
@@ -184,6 +182,7 @@ source_thresholds(papers, min_papers = c(1, 2, 3))
 author_thresholds(papers, min_papers = c(1, 2, 3))
 }
 \seealso{
-\code{\link[=keyword_descriptives]{keyword_descriptives()}} for the entries themselves; \code{\link[=keyword_concentration]{keyword_concentration()}}
-and \code{\link[=keyword_distribution]{keyword_distribution()}} for how unevenly the papers are spread.
+\code{\link[=keyword_descriptives]{keyword_descriptives()}} for the entries; \code{\link[=keyword_concentration]{keyword_concentration()}}
+and \code{\link[=keyword_distribution]{keyword_distribution()}} for the inequality and the distribution of the
+counts.
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/gender_descriptives.R
 \name{gender_descriptives}
 \alias{gender_descriptives}
-\title{Count the women and men of a bibliography, and describe the papers each leads}
+\title{Describe women and men among authors and lead authors}
 \usage{
 gender_descriptives(
   data,
@@ -20,107 +20,136 @@ gender_descriptives(
 \arguments{
 \item{data}{A bibliography (\code{\link[=data_tidy]{data_tidy()}}, \code{\link[=data_read]{data_read()}}) or a bibliometrix
 data frame, one row per paper, with authors (\code{AU}) and the \code{gender}
-column that \code{\link[=gender_infer]{gender_infer()}} adds. With a year (\code{PY}), the shares are
-also given by year.}
+column that \code{\link[=gender_infer]{gender_infer()}} adds. Citation counts (\code{TC}) are optional; a
+year (\code{PY}) is required for \code{span} and \code{drop}.}
 
-\item{lead}{Which author leads a paper: \code{"first"} (the default) or
-\code{"last"}.}
+\item{lead}{Lead author of a paper: \code{"first"} (default) or \code{"last"}.}
 
-\item{bootstrap}{How many resamples for the intervals, a whole number; \code{0}
-for none. Default 1000.}
+\item{bootstrap}{Number of bootstrap samples; a non-negative integer. Default
+1000; 0 omits the intervals.}
 
-\item{conf_level}{The level of the intervals, between 0 and 1. Default
-0.95.}
+\item{conf_level}{Confidence level of the intervals, between 0 and 1.
+Default 0.95.}
 
-\item{seed}{The seed of the resamples, for the same intervals on every
-run; \code{NULL} for none. The caller's random state is put back.}
+\item{seed}{Seed of the bootstrap samples; an integer, or \code{NULL} for a
+seed drawn from the random state of the session. Default 1. With a seed,
+the random state of the session is unchanged.}
 
-\item{sep}{The separator between the values of one cell. Default \code{";"}.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{span}{The years to describe: the first and the last, such as
-\code{c(1980, 2025)}, both included; \code{NA} leaves an end open, as in
-\code{c(2000, NA)}. Papers outside it, and papers without a year, are left
-out before anything is counted, so the result is that of the same call
-on those papers alone. Default \code{NULL}: every paper.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)},
+both included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 
-\item{n}{How many rows of each table are shown when the result is printed or
-shown in a document: a whole number of 1 or more, or \code{Inf} or \code{"all"} for
-every row. Default 20. The analysis returns no ranking of entries, so \code{n}
-changes nothing in what is computed or returned: a table of at most 50 rows
-(or \code{n}, when that is more) is shown whole, a longer one to its first 20
-rows (or \code{n}).}
+\item{n}{Number of rows printed of each table; a positive integer, \code{Inf} or
+\code{"all"}. Default 20; tables of up to 50 rows are printed in full. The
+estimates and the returned tables do not depend on \code{n}.}
 
-\item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
-figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+\item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE},
+or the type of figure, such as \code{"bar"}.}
 }
 \value{
-A \code{scientometrics_result} of kind \code{"gender_descriptives"}, a list
-of data frames. \code{get_results(x, "counts")} (also \code{as.data.frame(x)}), one
-row per gender (\code{female}, \code{male}, \code{unassigned}): \code{gender}, \code{authors}
-and \code{percent_authors} (people), \code{authorships} and
-\code{percent_authorships}, \code{papers_led} and \code{percent_papers_led}, and
-\code{sole_papers}.
+A \code{scientometrics_result} with five tables. \code{plot()} draws four
+figures: the papers led by each gender, the composition of teams, the team
+size by lead gender, and the papers per author by gender.
 
-\code{get_results(x, "teams")}, one row per kind of team: \code{team}, \code{papers},
-\code{percent}.
+\code{get_results(x, "counts")}, one row per gender (\code{"female"}, \code{"male"},
+\code{"unassigned"}):
+\itemize{
+\item \code{gender}: the gender;
+\item \code{authors}, \code{percent_authors}: authors, number and percentage;
+\item \code{authorships}, \code{percent_authorships}: authorships, number and
+percentage;
+\item \code{papers_led}, \code{percent_papers_led}: papers by gender of the lead author,
+number and percentage;
+\item \code{sole_papers}: number of papers with one author.
+}
 
-\code{get_results(x, "led")}, one row per gender of the lead: \code{lead_gender},
-\code{papers}, \code{authors_mean} with \code{authors_mean_low} and
-\code{authors_mean_high}, \code{authors_median}, \code{percent_sole},
-\code{percent_women_others} with \code{percent_women_others_low} and
-\code{percent_women_others_high}, \code{citations_median}, \code{citations_mean} with
-\code{citations_mean_low} and \code{citations_mean_high} (\code{NA} without citations
-in the data; the intervals are \code{NA} with \code{bootstrap = 0}).
+\code{get_results(x, "teams")}, one row per composition: \code{team} (\code{"sole woman"}, \code{"sole man"}, \code{"sole, unassigned"}, \code{"all women"}, \code{"all men"},
+\code{"mixed"}, \code{"with an author unassigned"}), \code{papers} and \code{percent}.
 
-\code{get_results(x, "team_size")}, one row per gender of the lead and size
-of team (\code{1}, \code{2}, \code{3}, \code{4-5}, \code{6-10}, \verb{11+}): \code{lead_gender},
-\code{authors}, \code{papers}, \code{percent} (of the papers of that lead gender).
+\code{get_results(x, "led")}, one row per lead gender with papers:
+\itemize{
+\item \code{lead_gender}, \code{papers}: gender of the lead author and number of papers;
+\item \code{authors_mean}, \code{authors_median}: authors per paper;
+\item \code{percent_sole}: percentage of papers with one author;
+\item \code{percent_women_others}: percentage of women among the co-authors;
+\item \code{citations_median}, \code{citations_mean}: citations per paper; \code{NA} without
+citation counts;
+\item columns ending in \verb{_low} and \verb{_high}: confidence limits of
+\code{authors_mean}, \code{percent_women_others} and \code{citations_mean}; \code{NA} with
+\code{bootstrap = 0} or a single paper.
+}
 
-\code{get_results(x, "productivity")}, one row per gender and count of
-papers (\code{1}, \code{2}, \code{3-5}, \code{6-10}, \verb{11+}): \code{gender}, \code{papers},
-\code{authors}, \code{percent} (of the authors of that gender).
+\code{get_results(x, "team_size")}, one row per lead gender and team size (\code{1},
+\code{2}, \code{3}, \code{4-5}, \code{6-10}, \verb{11+}): \code{lead_gender}, \code{authors}, \code{papers} and
+\code{percent} of the papers of that lead gender.
 
-\code{plot(x)} draws four figures: the papers led by each gender (the means
-with their intervals), the teams, the size of the teams by the gender of
-the lead, and the papers per author by gender, a panel for each gender.
-
-Raises \code{scientometrics_bad_input} when \code{data} is not a data frame of
-papers, has no authors or no \code{gender}, when \code{lead}, \code{bootstrap},
-\code{conf_level}, \code{seed} or \code{sep} is not as described.
+\code{get_results(x, "productivity")}, one row per gender and number of papers
+(\code{1}, \code{2}, \code{3-5}, \code{6-10}, \verb{11+}): \code{gender}, \code{papers}, \code{authors} and
+\code{percent} of the authors of that gender.
 }
 \description{
-\code{gender_descriptives()} describes a bibliography whose authors have a
-gender (\code{\link[=gender_infer]{gender_infer()}} adds it) in plain counts: how many authors are
-women, men or unassigned, how many authorships and papers each holds,
-how the teams are made up, and what the papers led by a woman or by a man
-are like: how many authors they have, how many of the other authors are
-women, and how often they are cited. It answers who writes the field and
-who leads its papers, before any test.
+\code{gender_descriptives()} gives the numbers of women and men among authors,
+authorships and lead authors, the gender composition of teams, and the team
+size, co-authors and citations of papers led by women and by men, with
+bootstrap confidence intervals. Genders are those
+of \code{\link[=gender_infer]{gender_infer()}}.
 }
-\details{
-\strong{The lead} of a paper is its first author (\code{lead = "first"}) or its
-last (\code{lead = "last"}); the sole author of a paper is both.
+\section{Method}{
 
-\strong{The teams} are those of the papers: a sole woman, a sole man, all
-women, all men, mixed (women and men, every author assigned), or with an
-author left unassigned, whose team cannot be told.
+The lead author of a paper is the first author (\code{lead = "first"}) or the last
+author (\code{lead = "last"}). A sole author is the lead author under both
+definitions.
 
-\strong{The papers led} by each gender: their number, the mean and median
-authors per paper, the share of sole-author papers, the women among the
-other authors (their authorships on the papers with two authors or more,
-the assigned only), and the median and mean citations, raw, as the data
-counts them. The means and the share of women carry a percentile
-bootstrap interval (Efron & Tibshirani, 1993): the papers of each lead
-gender are resampled \code{bootstrap} times.
-
-The authors left unassigned are not a random part of the field (see
-\code{\link[=gender_infer]{gender_infer()}}): every count of women and men is a count among the
-assigned, and the unassigned are counted beside them.
+For the papers of each lead gender, \code{percent_women_others} is the percentage
+of women among the assigned authorships of the co-authors, pooled over
+papers with at least two authors. Citations are raw counts; papers without
+a count are excluded from their mean and median.
 }
+
+\section{Inference}{
+
+Intervals are percentile bootstrap intervals for the means and the
+percentage of women. The papers of each lead gender are resampled
+\code{bootstrap} times with replacement. The differences between women and men
+are not tested.
+}
+
+\section{Interpretation}{
+
+Differences in citations between women and men are reported for many fields. The raw counts are not adjusted for year, document
+type or subject.
+}
+
+\section{Assumptions}{
+
+\itemize{
+\item Papers are treated as independent; authors with several papers violate
+this assumption.
+\item Unassigned authors are not a random sample. Counts of women and men refer
+to the assigned authors, and unassigned authors are given separately. The
+error of inference is absent from the intervals; see the limits in
+\code{\link[=gender_infer]{gender_infer()}}.
+\item The composition of a team with an unassigned author is unclassified.
+}
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; no authors or no
+\code{gender} column in the data; a separator that occurs in a gender label.
+\item Message: numbers of women, men and unassigned authors, and of papers;
+number of papers without one gender per author; number of papers without
+authors.
+}
+}
+
 \examples{
 papers <- data.frame(
   AU = c("Maria Silva; John Smith", "John Smith", "Anna Berg; Maria Silva; Eva Lind", "Anna Berg"),
@@ -134,16 +163,8 @@ described
 get_results(described, "led")
 get_results(described, "teams")
 }
-\references{
-Efron, B., & Tibshirani, R. J. (1993). \emph{An introduction to the
-bootstrap}. Chapman & Hall. \doi{10.1201/9780429246593}
-
-Lariviere, V., Ni, C., Gingras, Y., Cronin, B., & Sugimoto, C. R. (2013).
-Bibliometrics: Global gender disparities in science. \emph{Nature, 504}(7479),
-211-213. \doi{10.1038/504211a}
-}
 \seealso{
 \code{\link[=gender_infer]{gender_infer()}} to add the genders, \code{\link[=gender_authorship]{gender_authorship()}} for
 the share of women by place on the byline and by year,
-\code{\link[=gender_homophily]{gender_homophily()}} for a test of whether women write with women.
+\code{\link[=gender_homophily]{gender_homophily()}} for a test of gender homophily.
 }

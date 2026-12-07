@@ -2,7 +2,7 @@
 % Please edit documentation in R/references.R
 \name{reference_extract}
 \alias{reference_extract}
-\title{Read the cited references of a corpus into one table, once}
+\title{Extract the cited references of a bibliography}
 \usage{
 reference_extract(
   data,
@@ -15,143 +15,129 @@ reference_extract(
 )
 }
 \arguments{
-\item{data}{A bibliography with one row per paper: a tidy one (columns
-\code{references} and \code{year}, as \code{\link[=data_read]{data_read()}} gives) or a bibliometrix data
-frame (\code{CR} and \code{PY}).}
+\item{data}{A bibliography, one row per paper, with the cited references and
+the publication year: \code{references} and \code{year} (\code{\link[=data_read]{data_read()}}), or \code{CR} and
+\code{PY} (bibliometrix).}
 
-\item{identity}{How a cited work is known: \code{"work"} (default; first author,
-year and first page) or \code{"text"} (the whole reference). See \emph{Details}.}
+\item{identity}{Identification of cited works: \code{"work"} (default), by first
+author, year and first page, or \code{"text"}, by the whole reference.}
 
-\item{cores}{How many parts of the references are read at the same time:
-one whole number, 1 or more. Default 1. The keys are the same for any
-number of cores.}
+\item{cores}{Number of parallel processes; a positive integer. Default 1. The
+result does not depend on \code{cores}.}
 
-\item{sep}{The separator between the references of a paper: one non-empty
-string. Default \code{";"}.}
+\item{sep}{Separator between the values of one cell. Default \code{";"}.}
 
-\item{span}{The citing years to keep: the first and the last, such as
-\code{c(1990, 2025)}, both included; \code{NA} leaves an end open. Default \code{NULL}:
-every paper with a year.}
+\item{span}{First and last year of the analysis, such as \code{c(2000, 2025)}, both
+included; \code{NA} leaves an end open. Papers outside the span and papers
+without a year are excluded before the analysis. Default \code{NULL}, all
+papers with a year.}
 
-\item{id}{The column of \code{data} that names each paper, such as \code{"id"}; its
-values must be present, not blank, and differ from paper to paper, over
-every row of \code{data} (also the rows outside \code{span}). Given, the table has a
-column \code{id} beside \code{paper}. Default \code{NULL}: no \code{id} column.}
+\item{id}{Column of paper identifiers, such as \code{"id"}, with a unique, non-empty
+value for every row of \code{data}. Default \code{NULL}, no identifiers.}
 
-\item{drop}{Years left out, such as \code{2026} for a year still under way or
-\code{c(2020, 2021)}: their papers are taken out before anything is counted,
-as those outside \code{span} are. Default \code{NULL}: none.}
+\item{drop}{Years excluded before the analysis, such as \code{2026} for an
+incomplete year. Default \code{NULL}.}
 }
 \value{
-A \code{scientometrics_result} with one table, \code{get_results(x, "references")}, one row per citing paper and cited work:
-\itemize{
-\item \code{paper}: the row of the paper in \code{data} (as given, before \code{span});
-\item \code{id}: the paper's identifier, only when \code{id} is given;
-\item \code{reference}: the reference as written (the first spelling, when the
-paper cites the work twice);
-\item \code{citing_year}: the year of the citing paper;
-\item \code{cited_year}: the year of the cited work, \code{NA} when it cannot be read;
-\item \code{work}: the key of the cited work under \code{identity}, \code{NA} for a
-reference that names no work.
-}
+A \code{scientometrics_result} with one table.
 
-Raises \code{scientometrics_bad_input} for a bad argument, when \code{data} is not
-a data frame with rows or is already a table of references, when it has
-no column of references or of years, when a year is infinite or not a
-whole number, when no paper (in \code{span}) has a reference, or when \code{id}
-names a missing column or one with missing, blank or repeated values.
+\code{get_results(x, "references")}, one row per citing paper and cited work:
+\itemize{
+\item \code{paper}: row of the citing paper in \code{data}, counted before \code{span} and
+after \code{drop};
+\item \code{id}: identifier of the citing paper, with \code{id};
+\item \code{reference}: text of the reference, the first spelling for a work repeated
+in one paper;
+\item \code{citing_year}: publication year of the citing paper;
+\item \code{cited_year}: publication year of the cited work, \code{NA} when unreadable;
+\item \code{work}: identity of the cited work, \code{NA} for a reference that identifies
+no work.
+}
 }
 \description{
-\code{reference_extract()} reads the references of every paper into one table, one
-row per citing paper and cited work, with the year of each and the key that
-tells cited works apart. It answers which works each paper cites, and when.
-Every \code{reference_} verb takes this table in place of the papers, so that a
-large corpus is read once for all of them.
+\code{reference_extract()} splits the reference lists of a bibliography into a
+table with one row per citing paper and cited work, reads the publication
+year of each cited work, and assigns an identity to each work. The
+\code{reference_} functions of age, turnover, survival, trajectories,
+concentration, bursts and periods accept the table in place of the papers,
+so that a large corpus is read once.
 }
-\details{
-The references of a paper are split at \code{sep}, and each is read for its year
-and its first author, page and volume. What is read depends on the form of
-the reference:
+\section{Reading of the references}{
+
+The references of a paper are separated at \code{sep}. With \code{sep = ";"}, a
+fragment recognised as part of a neighbouring reference is joined to that
+reference: the volume and pages of a Vancouver reference, the end of a title
+that contains ";", and an author list separated by ";" (Scopus). Other
+separators are applied as given. The fields depend on the format:
 \itemize{
-\item the year: in brackets (Scopus, APA), after the first author (Web of
-Science) or before the volume (Vancouver);
-\item the first page: "pp. 1-9" or "p. 5" (Scopus), "P55" (Web of Science),
-", 1(2), 1-9" after the volume (APA) and ":179-211" after the date
-(Vancouver: "2001;12(3):179-211", also with a month, "2001 Jan;1(2):1-9",
-or without a volume, "2001:1-9");
-\item the volume: only where Web of Science states it ("V33"); the volume of a
-Scopus, APA or Vancouver reference is not read.
+\item Year: in brackets (Scopus, APA), after the first author (Web of Science) or
+before the volume (Vancouver).
+\item First page: "pp. 1-9" or "p. 5" (Scopus), "P55" (Web of Science), after
+volume and issue (APA), or after the colon (Vancouver, "2001;12(3):179-211").
+\item Volume: Web of Science only ("V33").
+\item DOI: any format that states one.
+}
 }
 
-A cited work is then known by \code{identity}:
+\section{Identification of cited works}{
+
+With \code{identity = "work"}, a work is identified by the family name of the
+first author, the year and the first page, such as \code{LEE|2001|P1}. The
+following rules complete the identification:
 \itemize{
-\item \code{"work"} (default): its first author's family name (letters only, in
-capitals), its year and its first page, as in \code{LEE|2001|P1}; without a
-page, the first 40 letters and digits of the text after the authors
-(which can hold the year, a volume or an issue, so that two spellings of
-a page-less work, a book mostly, can be two works). When one key holds
-references to two or more volumes (Web of Science writes "V33, P74"), each
-volume is a work of its own; a reference without a volume joins its key's
-only volume. A reference whose family name or year cannot be read is
-known by its whole text, as under \code{"text"}. Two spellings of one work
-("Lee A., T1, J, 1, pp. 1-9" and "LEE A., Title one, J X, 1, pp. 1-9",
-both 2001) are one work. When the references of one key state two or more
-different DOIs, each DOI is a work of its own (two papers of one first
-author and year that start on the same page of two journals); a reference
-without a DOI under such a key cannot be placed and keeps the key without
-one, and a key whose references state one DOI, or none, is not split. A
-message counts the keys split. The DOIs are those the parser reads (whole,
-also one that holds ";"), and the source is not read: two such works
-without DOIs are still one work. This key is a choice of this package:
-the CRExplorer of Thor, Marx, Leydesdorff and Bornmann (2016) matches
-references by the similarity of the authors and the source, refined by
-volume, page and DOI.
-
-Known limit: the DOI only splits a work inside a key that author, year
-and page already made; it never joins or separates references on its
-own. "Lee A., T, J X, 1, pp. 1-9, (2001)" and "Lee A., T, J Y, 1, pp. 1-9,
-(2001)", two journals with no DOI, stay one work (\code{LEE|2001|P1}); with
-DOIs 10.1234/X and 10.1234/Y they are two. The volume is applied first:
-references of one DOI in volumes V1 and V2 are split by volume before
-their DOIs are compared, so one DOI can be two works. A reference that is
-a DOI alone (no author or year read) is keyed by its text, so two
-spellings of one DOI are two works, and two DOIs written alike can be one.
-\item \code{"text"}: the whole reference in capitals, its letters and digits only:
-case, spaces and punctuation are dropped, and any other difference in
-writing (a letter, a digit, a word) makes another work.
+\item Without a page, the first 40 letters and digits of the text after the
+authors replace the page.
+\item References with the same author, year and page in several volumes are
+separate works, one per volume.
+\item References that still share an identity and state different DOIs are
+separate works, one per DOI. A message reports the number of identities
+divided by DOI.
+\item A reference without a volume (or DOI), where several volumes (or DOIs)
+exist, retains the undivided identity.
+\item A reference without a readable family name or year is identified by the
+whole text.
 }
 
-With \code{span}, the papers of those years are taken first and the keys are
-made among their references alone, as in the same call on those papers. A
-table read once keeps the keys it was read with: cut with \code{span} later it
-keeps its rows of those citing years, and a work that the references of
-other years split in two stays split. Read the table with the \code{span}
-studied when the two must agree. A work written
-twice in one paper counts once there. A reference whose year cannot be read
-keeps its place with \code{cited_year} \code{NA}. A reference that holds no letter,
-in any script, besides its numbers and the markers of pages, volumes and
-issues ("(2019)", which Scopus writes for some references, or "(2019),
-pp. 3-9") names no work: its \code{work} is \code{NA}; it counts in the ages and not
-as a work. A short name ("AI (2001)") or one in another script is a work.
-Papers without a year are left out (a message counts their references). A
-citing year must be a whole year: one within rounding of a whole year (at
-most \eqn{1.5 \times 10^{-8}} from it, such as \code{2020 - 1e-9}) is taken as
-that year, before \code{span} is applied, from the papers and from a table
-alike; an infinite year or one further from a whole year is refused.
+With \code{identity = "text"}, a work is identified by the letters and digits of
+the whole reference, in capitals. Any other difference in spelling gives a
+separate work.
 
-The references are split at \code{sep}. With \code{sep = ";"}, a piece that is the
-rest of the reference before it is joined back: the volume and pages of a
-Vancouver reference ("Lee A. Title. J. 2001;1(2):1-9." stays one
-reference), the end of a title that holds ";", and a Scopus author list
-written with ";" ("Kim J.; Lee A., Title, ..." is one reference by Kim and
-Lee). Another \code{sep} is split as written. A piece that cannot be told to be
-the rest of a reference is a reference of its own; for references written
-by hand, a separator they never hold (such as \code{" | "}) is safest.
+CRExplorer instead matches references by the similarity
+of author and source, refined by volume, page and DOI.
 }
-\section{Status}{
 
-\strong{Experimental.} Under review: its arguments, columns and results may
-change without notice. Do not rely on it in published work yet.
+\section{Assumptions}{
+
+\itemize{
+\item Two works of one first author and year with the same first page, in
+different journals, are one work when no DOI or volume separates them.
+\item Variants of a work without a page, such as a book, can be separate works.
+\code{\link[=reference_clean]{reference_clean()}} unifies the variants.
+\item Volumes are compared before DOIs. References with one DOI and two volumes
+can be two works.
+\item A DOI alone, without author and year, is identified by its text.
+\item A reference without letters, apart from markers of pages, volumes and
+issues, such as "(2019)", identifies no work. The reference has \code{work}
+\code{NA}, is included in \code{\link[=reference_age]{reference_age()}} and \code{\link[=reference_periods]{reference_periods()}}, and is
+excluded from counts of works.
+\item A work repeated in one paper counts once.
+\item Papers without a year are excluded, with a message.
+\item Works are identified among the references extracted together. A later
+\code{span} on the table retains the identities of the whole table, which can
+differ from those of an extraction with the same \code{span}.
+}
+}
+
+\section{Conditions}{
+
+\itemize{
+\item Error \code{scientometrics_bad_input}: invalid argument; \code{data} without rows, or
+already a table of references; no column of references or years; an
+infinite or fractional year; no paper with a year and references; missing,
+blank or repeated values in \code{id}.
+\item Message: numbers of references, papers, works, references without a year
+and repeated references.
+}
 }
 
 \examples{
@@ -172,12 +158,6 @@ get_results(as_written, "references")
 # The table is read once and given to the other reference_ verbs.
 aged <- reference_age(cited)
 get_results(aged, "ages")
-}
-\references{
-Thor, A., Marx, W., Leydesdorff, L., & Bornmann, L. (2016). Introducing
-CitedReferencesExplorer (CRExplorer): A program for reference publication
-year spectroscopy with cited references standardization. \emph{Journal of
-Informetrics}, 10(2), 503-515. \doi{10.1016/j.joi.2016.02.005}
 }
 \seealso{
 \code{\link[=reference_read]{reference_read()}} for the same table read from the files of a
