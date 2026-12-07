@@ -85,8 +85,9 @@ $$
 \text{Price index} = 100 \, \frac{n_r}{n}, \qquad \text{percent old} = 100 \, \frac{n_o}{n} .
 $$
 
-Cited works are identified by first author, year and first page in this and all following analyses. Ages below
-0 and above 100 years are excluded.
+Cited works are identified by first author, year and first page in this and the following analyses. The
+historical roots are the exception: works are separated by the text of the reference. Ages below 0 and above
+100 years are excluded.
 
 ```{r age}
 aged <- references(ct, analysis = "age")

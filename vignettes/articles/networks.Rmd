@@ -91,7 +91,7 @@ Catete (12 joint papers), and Alexander Repenning and Ashok Ram Basawapatna (11)
 ## Bibliographic coupling of authors
 
 Two authors are bibliographically coupled (Kessler, 1963) when papers of both cite the same reference, and the weight is the
-number of shared references. All 435 pairs of the 30 most productive authors are coupled, so each author
+number of shared references. All 435 pairs of the 30 authors with the most cited references are coupled, so each author
 keeps the three heaviest links (`prune = 3`). The authors are ranked by strength, the first of the
 centralities in `measures`, because in dense networks nearly all nodes are linked to each other.
 
@@ -279,8 +279,9 @@ strength (84 and 79) and share more references than any other pair (56). Denning
 
 ## Equivalence of references
 
-Equivalence is the cosine similarity of the co-citation profiles of two references. The value is high when
-both are co-cited with the same other references, independently of the co-citation of the pair.
+Equivalence is the cosine similarity of the sets of papers citing two references,
+$c_{ij} / \sqrt{c_i c_j}$, where $c_{ij}$ is the number of papers citing both and $c_i$ the number citing
+reference $i$. The value is 1 when the same papers cite both references, and 0 when no paper cites both.
 
 ```{r alike}
 alike <- networks(ct, network = "references", type = "equivalence", n = 30, prune = 3, measures = by_strength)

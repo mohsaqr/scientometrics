@@ -1,3 +1,20 @@
+# scientometrics 0.4.9
+
+* The help pages of the statistical functions define each estimator, the
+  inference, the interpretation and the assumptions.
+* No function is marked experimental.
+* `field_growth()` and `field_lifecycle()` leave a year given in `drop` out of
+  the fit. A dropped year inside the period was fitted as a year of 0 papers.
+* `authorship_order()` and `authorship_trends()` sort letters with an accent
+  beside the plain letters. They were sorted after Z.
+* `gender_descriptives(seed = NULL)` draws new bootstrap samples at each call.
+* `citation_ranking()`, `author_hindex()`, `author_dominance()` and
+  `country_collaboration()` apply `n` to a result of `data_descriptives()`, and
+  `country_descriptives()` refuses `counting` for such a result.
+* `source_bradford()` leaves out papers with an empty source.
+* Percentages and normalised citations without a denominator are `NA` in
+  `author_positions()`, `authorship_turnover()` and `citation_ranking()`.
+
 # scientometrics 0.4.8
 
 * The package has a new title and description.

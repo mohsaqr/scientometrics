@@ -296,8 +296,7 @@ and count as active. The right ends of the curves rest on few authors.
 ## Gender homophily {#homophily}
 
 Homophily is the tendency of authors to publish with authors of the same gender. Two authors work together
-when both are on the same paper; the order of names has no role. `gender_homophily()` is experimental;
-arguments and results may change. On a paper of $n$ authors with $m$ men, the share of men among the
+when both are on the same paper; the order of names has no role. On a paper of $n$ authors with $m$ men, the share of men among the
 co-authors is $(m - 1)/(n - 1)$ for a man and $m/(n - 1)$ for a woman. Averaged over papers,
 
 $$
