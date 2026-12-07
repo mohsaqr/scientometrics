@@ -145,12 +145,14 @@ refused with `scientometrics_bad_input`.
 
 - `"abstract"`: the same title, year and first author, and an abstract
   that starts with the same 50 words, each read in capitals with its
-  letters and digits only. It finds one paper under two ids or two DOIs.
-  A record without one of the four, or with an abstract of fewer than 15
-  words, is never removed by it. On 122,842 articles from 2000 on it
-  joined 6,453 pairs, none of which could be shown to be two papers; a
-  title, year and first author alone are not enough, because a paper
-  published in parts carries one title.
+  letters and digits only. The first author is compared by the first
+  letter and the last word of the name ("Ann Lee" is "Ann B. Lee"). It
+  finds one paper under two ids or two DOIs. A record without one of the
+  four, or with an abstract of fewer than 15 words, is never removed by
+  it. On 122,842 articles from 2000 on it joined 6,453 pairs, none of
+  which could be shown to be two papers; a title, year and first author
+  alone are not enough, because a paper published in parts carries one
+  title.
 
 The other pairs are those
 [`data_duplicates()`](https://pak.dynasite.org/scientometrics/reference/data_duplicates.md)
@@ -176,7 +178,10 @@ lists, which this function builds on:
   with the same title and year in two different journals are not removed
   but put in `review`: they are most often reviews of one book in two
   journals. Across sources the journal is not compared, since databases
-  write it differently (`"BMJ"` and `"BRITISH MEDICAL JOURNAL"`).
+  write it differently (`"BMJ"` and `"BRITISH MEDICAL JOURNAL"`), unless
+  one source lists the title and year in two journals: the records of
+  one journal are then one paper, and a record of another journal, or
+  without one, is put in `review`.
 
 Records joined by pairs, directly or through another record, are one
 group, and one record of each group is kept: the record of the source
@@ -191,15 +196,10 @@ together are the records given, each once.
 
 `tolerance` looks for similar titles, as bibliometrix's
 `duplicatedMatching()` does: the similarity of two titles is 1 minus
-their edit distance (Levenshtein, 1966) over the length of the longer
-one. It is off by default because a similar title is not the same paper
-(a paper and its erratum, two parts of a series). The pairs found are
-put in `review` and removed only when given back in `confirmed`.
-
-## References
-
-Levenshtein, V. I. (1966). Binary codes capable of correcting deletions,
-insertions, and reversals. *Soviet Physics Doklady*, 10(8), 707-710.
+their edit distance over the length of the longer one. It is off by
+default because a similar title is not the same paper (a paper and its
+erratum, two parts of a series). The pairs found are put in `review` and
+removed only when given back in `confirmed`.
 
 ## See also
 

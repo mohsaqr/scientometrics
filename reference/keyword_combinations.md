@@ -1,14 +1,12 @@
-# Count the papers that carry each combination of the most frequent entries
+# Count the combinations of the most frequent entries of a field
 
-`keyword_combinations()` counts the papers that carry each combination
-of the most frequent entries of a field: the keywords used together, the
-countries that publish together. Where
-[`keyword_cooccurrence()`](https://pak.dynasite.org/scientometrics/reference/keyword_cooccurrence.md)
-crosses two fields and a network counts pairs, this counts whole sets,
-so that three keywords used together on a paper are one combination, not
-three pairs. [`plot()`](https://rdrr.io/r/graphics/plot.default.html)
-draws the result as bars over a matrix of dots (an UpSet plot; Lex et
-al., 2014).
+`keyword_combinations()` classifies each paper by the exact combination
+of the most frequent keywords and counts the papers with each
+combination. Three keywords on one paper form one combination, whereas a
+network counts three pairs. The companion functions apply the same
+classification to authors, countries and institutions.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws an UpSet
+plot.
 
 ## Usage
 
@@ -71,104 +69,120 @@ institution_combinations(
 
 - data:
 
-  A bibliography
-  ([`data_tidy()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md),
-  [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md))
-  or a bibliometrix data frame.
+  A bibliography, one row per paper, with the columns of
+  [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md)
+  and
+  [`data_tidy()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md)
+  (`authors`, `journal`, `keywords`, `year` ...), or a bibliometrix data
+  frame (`AU`, `SO`, `DE`, `PY` ...). Several values in one cell are
+  separated by `sep`.
 
 - n:
 
-  How many combinations to return, most papers first: a whole number of
-  1 or more, or `Inf` or `"all"` for every one. Default 20. Until 0.2.2
-  this was `top`, and `n` was what `entries` is now.
+  Number of combinations returned, most papers first; a positive
+  integer, `Inf` or `"all"`. Default 20.
 
 - entries:
 
-  How many of the most frequent entries are followed: a whole number of
-  2 or more, or `Inf` or `"all"`. Default 8, the rows a figure of dots
-  under the bars still reads well with.
+  Number of most frequent entries classified; an integer of at least 2,
+  `Inf` or `"all"`. Default 8.
 
 - column:
 
-  A column to count in place of the field's own. Default `NULL`.
+  Column analysed in place of the column of the field. The values are
+  split at `sep`, and white space, full stops and commas are replaced by
+  spaces. Default `NULL`.
 
 - sep:
 
-  The separator of the entries of a paper. Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - span:
 
-  The years to count, the first and the last. Default `NULL`: all.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers.
 
 - remove:
 
-  Values left out of the count, as in
-  [`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md).
-  Default `NULL`.
+  Values excluded from the counts, such as the search terms of the
+  study: a character vector, or a data frame, .xlsx or .csv file with
+  the values in the first column. Whole values are matched, ignoring
+  case and repeated spaces. Default `NULL`.
 
 - ...:
 
-  An argument under its earlier name, taken for this version with a
-  warning of class `scientometrics_renamed`: `top` for `n`. A call that
-  gives `top` is read as it was written: its `n`, if any, is the present
-  `entries`. Any other argument is refused.
+  The earlier argument name `top` for `n`, accepted with a warning. In a
+  call with `top`, `n` is read as `entries`. Other arguments raise an
+  error.
 
 - plus:
 
-  For keywords only: `TRUE` counts the Keywords Plus of the database in
-  place of the authors' keywords. Default `FALSE`.
+  Whether to analyse Keywords Plus in place of the author keywords;
+  keywords only. Default `FALSE`.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - plot:
 
-  Whether to draw the result as well: `FALSE` (the default), `TRUE` for
-  its default figure, or the kind of a figure, such as `"bar"`. The
-  result is returned either way.
+  Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
+  type of figure, such as `"bar"`.
 
 ## Value
 
-A `scientometrics_result`. Its table, `get_results(x, "combinations")`
-(or `as.data.frame(x)`), has one row per combination, most papers first:
-`rank` (ties share the lowest rank), `combination` (the entries, joined
-by `" + "`, most frequent first), `entries` (how many), `papers` and
-`percent_papers` (of all the papers of `data`, with or without a
-followed entry). `plot(x)` draws it.
+A `scientometrics_result` with one table.
 
-Raises `scientometrics_bad_input` for a bad `data`, `entries` below 2, a
-bad `n` or `sep`, no paper in `span`, and a field or column that is not
-in the data.
+`get_results(x, "combinations")`, one row per combination, most papers
+first, ties by the smaller number of entries:
 
-## Details
+- `rank`: rank by `papers`; ties share the lowest rank;
 
-The `entries` entries on most papers are followed. A paper's combination
-is the set of followed entries it carries, whatever else it carries; a
-paper with none of them is not counted. A combination of one entry is a
-paper with that entry and none of the other followed ones. Each counted
-paper is in exactly one combination, so `papers` adds to the papers with
-a followed entry (before `n` cuts the table). Combinations are ranked by
-their papers; among equals the smaller combination comes first, then the
-one of the more frequent entries.
+- `combination`: the entries, most frequent first, joined by `" + "`;
 
-## References
+- `entries`: number of entries in the combination;
 
-Lex, A., Gehlenborg, N., Strobelt, H., Vuillemot, R., & Pfister, H.
-(2014). UpSet: Visualization of intersecting sets. *IEEE Transactions on
-Visualization and Computer Graphics*, 20(12), 1983-1992.
-[doi:10.1109/TVCG.2014.2346248](https://doi.org/10.1109/TVCG.2014.2346248)
+- `papers`, `percent_papers`: number of papers, and percentage of all
+  papers in the data.
+
+## Classification
+
+The combination of a paper is the set of its entries among the `entries`
+most frequent of the field; other entries are ignored. A combination of
+one entry contains the papers with that entry and none of the other
+frequent entries. Each paper belongs to one combination at most, and
+papers without a frequent entry are excluded. Entries are counted as in
+[`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md).
+
+## Interpretation
+
+The numbers of papers of all combinations sum to the number of papers
+with at least one frequent entry. The number of papers of a combination
+is smaller than the number of papers with the same entries together when
+some of these papers contain a further frequent entry. The combinations
+depend on `entries`.
+
+## Conditions
+
+- Error `scientometrics_bad_input`: invalid argument; no column for the
+  field; no paper in `span`.
+
+- Warning `scientometrics_renamed`: use of `top`.
+
+- Message: number of entries excluded by `remove`, and the values not
+  found.
 
 ## See also
 
 [`keyword_cooccurrence()`](https://pak.dynasite.org/scientometrics/reference/keyword_cooccurrence.md)
-for two fields crossed,
+for two fields;
 [`network_of()`](https://pak.dynasite.org/scientometrics/reference/network_of.md)
 and
 [`networks()`](https://pak.dynasite.org/scientometrics/reference/networks.md)
-for pairs,
+for pairs of entries;
 [`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
 for single entries.
 

@@ -121,10 +121,10 @@ in `.xlsx` or `.csv` or that exists.
 A reference is read as Scopus, Web of Science and bibliometrix write it:
 the authors first, then title, source and numbers, with the year; a
 title that holds the separator is put back together. The rules follow
-the literature on citation matching (Olensky et al., 2016; Thor et al.,
-2016): a merge needs evidence that identifies a work, and two pages that
-are both written and differ keep two references apart under every rule
-but the DOI. The kinds of `include` are:
+the literature on citation matching: a merge needs evidence that
+identifies a work, and two pages that are both written and differ keep
+two references apart under every rule but the DOI. The kinds of
+`include` are:
 
 - `"doi"`: the same DOI. A book and its chapters can share one;
 
@@ -144,20 +144,6 @@ distance over the longer length) of at least `threshold`, 0.75 unless
 set. In a check of 330 such pairs against Crossref, the pairs 0.9 or
 more alike were all one work, and of those between 0.75 and 0.9, 95 in
 100.
-
-## References
-
-Olensky, M., Schmidt, M., & van Eck, N. J. (2016). Evaluation of the
-citation matching algorithms of CWTS and iFQ in comparison to the Web of
-Science. *Journal of the Association for Information Science and
-Technology, 67*(10), 2550-2564.
-[doi:10.1002/asi.23590](https://doi.org/10.1002/asi.23590)
-
-Thor, A., Marx, W., Leydesdorff, L., & Bornmann, L. (2016). Introducing
-CitedReferencesExplorer (CRExplorer): a program for reference
-publication year spectroscopy with cited references standardization.
-*Journal of Informetrics, 10*(2), 503-515.
-[doi:10.1016/j.joi.2016.02.005](https://doi.org/10.1016/j.joi.2016.02.005)
 
 ## See also
 
@@ -223,8 +209,8 @@ data_long(cleaned, field = "references")
 sheet <- tempfile(fileext = ".csv")
 cleaned <- reference_clean(papers, decisions = sheet)
 #> references: 4 spellings are 3 works (1 merged: pairs joined: 1 by capitals and spacing)
-#> clean_references: 1 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpMDH8WX/file62a3e759088.csv (1 edit, 1 title)
-#> clean_references: answer yes or no in `merge`, then data_replace(data, "references", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpMDH8WX/file62a3e759088.csv")
+#> clean_references: 1 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpmZ482f/file11c031deaa25e.csv (1 edit, 1 title)
+#> clean_references: answer yes or no in `merge`, then data_replace(data, "references", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpmZ482f/file11c031deaa25e.csv")
 utils::read.csv(sheet)
 #>                                                                                                               from
 #> 1 SAQR M., LOPEZ-PERNAS S., THE LONGITUDINAL TRAJECTORIES OF ONLINE ENGAGEMENT, COMPUTERS & EDUCATION, 175, (2021)

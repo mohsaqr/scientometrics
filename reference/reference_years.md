@@ -1,14 +1,11 @@
-# Count the cited references by publication year and find the peak years
+# Detect the historical roots of a field (RPYS)
 
-`reference_years()` counts the cited references of the papers by the
-year the cited works were published, and compares each year with the
-median of the five years around it. This is reference publication year
-spectroscopy (RPYS; Marx, Bornmann, Barth & Leydesdorff, 2014): the
-years that stand out above their neighbours are the years of the works a
-field goes back to, its historical roots. The main table is what
-[`bibliometrix::rpys()`](https://rdrr.io/pkg/bibliometrix/man/rpys.html)
-returns as `rpysTable`, and a second table lists the references of each
-year.
+Reference publication year spectroscopy (RPYS) identifies the historical
+roots of a field from the publication years of the cited references.
+`reference_years()` counts the references to works of each year and
+estimates the deviation of each year from the five-year median. The main
+table corresponds to `rpysTable` of
+[`bibliometrix::rpys()`](https://rdrr.io/pkg/bibliometrix/man/rpys.html).
 
 ## Usage
 
@@ -30,129 +27,130 @@ reference_years(
 
 - data:
 
-  A data frame of papers, one row per paper, with the cited references
-  in a column `references` (tidy data) or `CR` (a bibliometrix data
-  frame).
+  A bibliography, one row per paper, with the cited references in the
+  column `references` or `CR`.
 
 - cited_span:
 
-  The cited years to keep in both tables: two numbers, the first and the
-  last year, both included, the first no later than the second; `NA`
-  leaves an end open, as in `c(1950, NA)`. Default `NULL`: every year.
+  First and last cited year in both tables, such as `c(1950, 2000)`,
+  both included; `NA` leaves an end open. Default `NULL`, all cited
+  years.
 
 - median_window:
 
-  The five-year window of the median: `"centered"` (default) or
-  `"backward"`. Another value is refused with
-  `scientometrics_bad_input`.
+  Window of the median: `"centered"` (default), two years on each side,
+  or `"backward"`, the four years before.
 
 - sep:
 
-  The separator between the values of one cell. Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - span:
 
-  The years to describe: the first and the last, such as
-  `c(1980, 2025)`, both included; `NA` leaves an end open, as in
-  `c(2000, NA)`. Papers outside it, and papers without a year, are left
-  out before anything is counted, so the result is that of the same call
-  on those papers alone. Default `NULL`: every paper.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers.
 
 - cited:
 
-  The references of the papers, for papers read without them: the table
-  of
+  Cited references stored apart from the papers: a table of
   [`reference_read()`](https://pak.dynasite.org/scientometrics/reference/reference_read.md)
-  (or
-  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md))
-  read with `id`, matched to `data` by `id` (see
-  [`reference_read()`](https://pak.dynasite.org/scientometrics/reference/reference_read.md)).
-  The references of a paper without a year are not in the table. Default
-  `NULL`: the references are in `data`.
+  or
+  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md)
+  created with `id` and matched to the column `id` of `data`, which then
+  contains no references. The table excludes papers without a year and
+  contains a work repeated in one paper once. Default `NULL`.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - n:
 
-  How many rows of each table are shown when the result is printed or
-  shown in a document: a whole number of 1 or more, or `Inf` or `"all"`
-  for every row. Default 20. The analysis returns no ranking of entries,
-  so `n` changes nothing in what is computed or returned: a table of at
-  most 50 rows (or `n`, when that is more) is shown whole, a longer one
-  to its first 20 rows (or `n`).
+  Number of rows printed of each table; a positive integer, `Inf` or
+  `"all"`. Default 20; tables of up to 50 rows are printed in full. The
+  estimates and the returned tables do not depend on `n`.
 
 - plot:
 
-  Whether to draw the result as well: `FALSE` (the default), `TRUE` for
-  its default figure, or the kind of a figure, such as `"bar"`. The
-  result is returned either way.
+  Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
+  type of figure, such as `"bar"`.
 
 ## Value
 
 A `scientometrics_result` with two tables.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
+references and the deviation by cited year, with labels for up to five
+of the largest peaks.
 
-`get_results(x, "reference_years")` (also `as.data.frame(x)`) has one
-row per cited year: `year`; `references` (appearances of references of
-that year); `median` (the median of the window); `deviation`
-(`references` minus `median`); and `peak` (`TRUE` for a local maximum of
-`deviation`).
+`get_results(x, "reference_years")`, one row per cited year, including
+years without references:
 
-`get_results(x, "references")` has one row per distinct reference with a
-year in `cited_span`, sorted by year, then most cited: `year`,
-`reference` (the text), `citations` (appearances) and `papers` (citing
-papers). `plot(x)` draws the references and the deviation by year, with
-the five highest peaks named by their year.
+- `year`: cited year;
 
-Raises `scientometrics_bad_input` for a bad `data`, `sep` or
-`cited_span`, when the reference column is absent or holds no reference,
-when no reference has a year, or when no reference has a year in
-`cited_span`.
+- `references`: number of references, \\(n_t\\);
 
-## Details
+- `median`, `deviation`: five-year median and deviation \\(d_t\\);
 
-A reference is one piece of the reference column split on `sep`, as
-[`reference_ranking()`](https://pak.dynasite.org/scientometrics/reference/reference_ranking.md)
-reads it. Its year is read from its text by the package's reference
-parser: the last year in brackets in a Scopus reference, the second
-piece of a Web of Science reference, the year in brackets of an APA
-reference, the year before the volume of a Vancouver reference. A
-reference without a year is left out, with a message. Every appearance
-counts: a work cited by ten papers counts ten in its year. Every year
-from the first to the last is a row, with 0 for a year without
-references.
+- `peak`: whether the year is a peak.
 
-With \\(n_t\\) the references of year \\(t\\),
-`median_window = "centered"` (default) takes the median of the year, the
-two before and the two after, as Marx et al. (2014) do and as
-bibliometrix does by default, and the deviation is \$\$d_t = n_t -
-\mathrm{median}(n\_{t-2}, n\_{t-1}, n_t, n\_{t+1}, n\_{t+2}).\$\$ At the
-two ends the median follows
-[`stats::runmed()`](https://rdrr.io/r/stats/runmed.html) with Tukey's
-end rule, as in bibliometrix. `"backward"` takes the year and the four
-before it, \\(\mathrm{median}(n\_{t-4}, \dots, n_t)\\), the first year
-standing in for the years before the data, as bibliometrix does with
-`median.window = "backward"`. With fewer than five years of references,
-each window holds the years of the data it reaches. `peak` marks a year
-whose deviation is above that of the year before and that of the year
-after, so the first and the last year are never peaks.
+`get_results(x, "references")`, one row per distinct reference, by year
+and in descending order of citations:
 
-`cited_span` keeps the rows of those years after the medians are taken,
-so the medians at its ends still see the years outside it. bibliometrix
-keeps by default the years from 100 to 3 before the latest paper; here
-the default keeps every year, and that window is one call away:
-`cited_span = c(latest - 100, latest - 3)`.
+- `year`, `reference`: cited year and text of the reference;
 
-## References
+- `citations`: number of appearances;
 
-Marx, W., Bornmann, L., Barth, A., & Leydesdorff, L. (2014). Detecting
-the historical roots of research fields by reference publication year
-spectroscopy (RPYS). *Journal of the Association for Information Science
-and Technology*, 65(4), 751-764.
-[doi:10.1002/asi.23089](https://doi.org/10.1002/asi.23089)
+- `papers`: number of citing papers.
+
+## Estimator
+
+For \\(n_t\\) references to works of year \\(t\\), the deviation is
+\$\$d_t = n_t - \mathrm{median}(n\_{t-2}, n\_{t-1}, n_t, n\_{t+1},
+n\_{t+2}).\$\$ The first and last years follow the end rule of Tukey
+([`stats::runmed()`](https://rdrr.io/r/stats/runmed.html) with
+`endrule = "median"`), as in bibliometrix. With
+`median_window = "backward"`, the median covers the year and the four
+years before, \\(n\_{t-4}, \dots, n_t\\); the value of the first year
+replaces the years before the data. With fewer than five years, the
+median covers the available years of the window.
+
+A peak is a year with a larger deviation than the years before and
+after. The first and the last year are never peaks.
+
+## Interpretation
+
+A positive deviation indicates more references than in the neighbouring
+years. A large peak indicates one or several highly cited works, listed
+in the table `references`. A peak is defined relative to the adjacent
+years only, and the deviation of a peak can be 0 or negative.
+
+## Assumptions
+
+- Every appearance of a reference counts. A work cited by ten papers
+  counts ten times.
+
+- References without a readable year are excluded, with a message.
+
+- The table `references` distinguishes references by text. Variants of
+  one work are separate rows;
+  [`reference_clean()`](https://pak.dynasite.org/scientometrics/reference/reference_clean.md)
+  unifies them. The deviations do not depend on the spelling.
+
+- The medians are estimated before `cited_span` is applied. bibliometrix
+  retains by default the cited years from 100 to 3 years before the
+  latest paper.
+
+## Conditions
+
+- Error `scientometrics_bad_input`: invalid argument; no column of
+  references; no reference; no reference with a readable year, or none
+  within `cited_span`.
+
+- Message: numbers of papers without references and of references
+  without a year.
 
 ## See also
 

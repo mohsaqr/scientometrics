@@ -1,5 +1,191 @@
 # Changelog
 
+## scientometrics 0.4.10
+
+- New README, with examples on field development, research trends,
+  mobility, gender dynamics and comparative trends.
+
+## scientometrics 0.4.9
+
+- The help pages of the statistical functions define each estimator, the
+  inference, the interpretation and the assumptions.
+- No function is marked experimental.
+- [`field_growth()`](https://pak.dynasite.org/scientometrics/reference/field_growth.md)
+  and
+  [`field_lifecycle()`](https://pak.dynasite.org/scientometrics/reference/field_lifecycle.md)
+  leave a year given in `drop` out of the fit. A dropped year inside the
+  period was fitted as a year of 0 papers.
+- [`authorship_order()`](https://pak.dynasite.org/scientometrics/reference/authorship_order.md)
+  and
+  [`authorship_trends()`](https://pak.dynasite.org/scientometrics/reference/authorship_trends.md)
+  sort letters with an accent beside the plain letters. They were sorted
+  after Z.
+- `gender_descriptives(seed = NULL)` draws new bootstrap samples at each
+  call.
+- [`citation_ranking()`](https://pak.dynasite.org/scientometrics/reference/citation_ranking.md),
+  [`author_hindex()`](https://pak.dynasite.org/scientometrics/reference/author_hindex.md),
+  [`author_dominance()`](https://pak.dynasite.org/scientometrics/reference/author_dominance.md)
+  and
+  [`country_collaboration()`](https://pak.dynasite.org/scientometrics/reference/country_collaboration.md)
+  apply `n` to a result of
+  [`data_descriptives()`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md),
+  and
+  [`country_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
+  refuses `counting` for such a result.
+- [`source_bradford()`](https://pak.dynasite.org/scientometrics/reference/source_bradford.md)
+  leaves out papers with an empty source.
+- Percentages and normalised citations without a denominator are `NA` in
+  [`author_positions()`](https://pak.dynasite.org/scientometrics/reference/author_positions.md),
+  [`authorship_turnover()`](https://pak.dynasite.org/scientometrics/reference/authorship_turnover.md)
+  and
+  [`citation_ranking()`](https://pak.dynasite.org/scientometrics/reference/citation_ranking.md).
+
+## scientometrics 0.4.8
+
+- The package has a new title and description.
+
+## scientometrics 0.4.7
+
+- The functions that plot are named `plot_`:
+  [`plot_bar()`](https://pak.dynasite.org/scientometrics/reference/plot_bar.md),
+  [`plot_bands()`](https://pak.dynasite.org/scientometrics/reference/plot_bands.md),
+  [`plot_highlight()`](https://pak.dynasite.org/scientometrics/reference/plot_lines.md),
+  [`plot_network()`](https://pak.dynasite.org/scientometrics/reference/plot_network.md),
+  [`plot_map()`](https://pak.dynasite.org/scientometrics/reference/plot_map.md),
+  [`plot_save()`](https://pak.dynasite.org/scientometrics/reference/plot_save.md)
+  and the others, in place of `figure_`.
+  [`plot_alluvial()`](https://pak.dynasite.org/scientometrics/reference/plot_alluvial.md)
+  draws a network of several kinds of node and a ranking by period;
+  `plot_alluvials()` is removed.
+- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of
+  [`network_coupling()`](https://pak.dynasite.org/scientometrics/reference/network_coupling.md)
+  draws the network, coloured by cluster. `plot(x, type = "map")` gives
+  the map of centrality and impact.
+- `plot(x, type = "network")` of an
+  [`author_mobility()`](https://pak.dynasite.org/scientometrics/reference/author_mobility.md)
+  result draws the moves as a directed network, with nodes sized by
+  in-degree.
+  [`plot_network()`](https://pak.dynasite.org/scientometrics/reference/plot_network.md)
+  takes the results of
+  [`author_mobility()`](https://pak.dynasite.org/scientometrics/reference/author_mobility.md)
+  and
+  [`network_coupling()`](https://pak.dynasite.org/scientometrics/reference/network_coupling.md).
+- [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md)
+  keeps the institutions of each author of records of the OpenAlex API
+  in `author_institutions`, and `computational_thinking` has this
+  column.
+  [`institution_clean()`](https://pak.dynasite.org/scientometrics/reference/institution_clean.md)
+  adds it for Scopus CSV, Web of Science, Dimensions and PubMed exports,
+  and
+  [`data_replace()`](https://pak.dynasite.org/scientometrics/reference/data_replace.md)
+  keeps it in step with `institutions`.
+  `author_mobility(level = "institution")` reads it, or the addresses of
+  these exports directly.
+- [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md)
+  reads the authors of a Scopus CSV without the column “Author full
+  names” (the layout before 2023). They were missing without a message.
+- A country has one name whatever the database:
+  [`country_extract()`](https://pak.dynasite.org/scientometrics/reference/country_extract.md)
+  and
+  [`data_merge()`](https://pak.dynasite.org/scientometrics/reference/data_merge.md)
+  write `United States` for `USA`, `China` for `Peoples R China`, and
+  `United Kingdom` for England, Scotland, Wales and Northern Ireland.
+- [`country_extract()`](https://pak.dynasite.org/scientometrics/reference/country_extract.md)
+  keeps the countries stated for each author when the data has no
+  `country_source`, as in `computational_thinking`.
+- [`author_hindex()`](https://pak.dynasite.org/scientometrics/reference/author_hindex.md)
+  and
+  [`source_hindex()`](https://pak.dynasite.org/scientometrics/reference/author_hindex.md)
+  count a name written with other capitals as one name, as the other
+  functions do.
+- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of
+  [`theme_structure()`](https://pak.dynasite.org/scientometrics/reference/theme_structure.md)
+  names 30 terms of a larger map, and the sign of a dimension no longer
+  depends on the order of the papers.
+- A journal or document type with a space too many is the same one.
+- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of
+  [`gender_homophily()`](https://pak.dynasite.org/scientometrics/reference/gender_homophily.md)
+  draws a row for all, first and last authors; they were drawn on one
+  row named `NA`.
+- `"[No abstract available]"` is a missing abstract.
+- Text in UTF-8 saved without its encoding is read as UTF-8. Some
+  analyses stopped on it, or took two papers for one.
+- [`data_merge()`](https://pak.dynasite.org/scientometrics/reference/data_merge.md)
+  takes two bibliographies of one database without names. The rule
+  `"abstract"` of
+  [`data_deduplicate()`](https://pak.dynasite.org/scientometrics/reference/data_deduplicate.md)
+  reads the first author by the first letter and the last word of the
+  name.
+- [`theme_map()`](https://pak.dynasite.org/scientometrics/reference/theme_map.md)
+  with a quotation mark at one end of a keyword,
+  `plot_map(links = TRUE)` with England and Scotland,
+  [`reference_clean()`](https://pak.dynasite.org/scientometrics/reference/reference_clean.md)
+  of a single paper,
+  [`plot_bands()`](https://pak.dynasite.org/scientometrics/reference/plot_bands.md)
+  of an empty result and `compare` with an empty column no longer stop
+  with an error of R.
+
+## scientometrics 0.4.6
+
+Prepared for CRAN.
+
+- `compare` runs an analysis once for each group of papers, in every
+  subject: `keywords(data, compare = "gender")`, `"north_south"` for the
+  Global South and the Global North, or a column such as `"journal"` or
+  `"country"`. `groups` chooses the groups. See
+  [`?compare`](https://pak.dynasite.org/scientometrics/reference/compare.md)
+  and the chapter “Comparison of groups”.
+- `nordic_gender_equality` is now `gendernordics`, cut to the ten
+  columns the analyses of gender read; the abstracts and references are
+  left out.
+- Sonsoles López-Pernas is the maintainer. `citation("scientometrics")`
+  gives the package and the methodology it follows.
+- Examples and tests run where a suggested package is not installed; the
+  examples that store a key or call a web service run only when asked.
+- The function names of before 0.1.7 (`describe()`, `trends()`, `keys()`
+  and the others) and `data_search()` are removed, as is `fun()`.
+  Messages name the functions by their present names.
+- Tests that take more than a second are skipped on CRAN.
+
+Corrections after two reviews of the whole package:
+
+- `gender_homophily(shuffle = "authors")` no longer depends on the order
+  of the papers: an author with as many papers in several journals and
+  years belongs to the earliest year, then the first journal in the
+  alphabet. Results with authors tied in this way change.
+  `authors = "all"` gives the homophily of people on the same paper
+  alone, without the rows for first and last authors.
+- [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md)
+  reads BibTeX with several fields on a line and the files of doi.org,
+  keeps a “;” inside a DOI (as “%3B”), no longer gives a PubMed paper
+  the DOI of a work it cites, keeps the authors of older MEDLINE
+  records, and keeps every record with `keep = "id"`.
+- [`data_deduplicate()`](https://pak.dynasite.org/scientometrics/reference/data_deduplicate.md)
+  does not depend on the order of the records when one title and year is
+  in several journals.
+- A blank entry on a byline, a missing byline and an empty journal or
+  type are not counted; a name written twice on a byline is one author
+  in `h_frac`.
+- [`country_collaboration()`](https://pak.dynasite.org/scientometrics/reference/country_collaboration.md)
+  cannot give a negative `mcp`;
+  [`author_mobility()`](https://pak.dynasite.org/scientometrics/reference/author_mobility.md)
+  does not take a change of spelling for a move;
+  `author_dominance(remove = )` leaves the author out;
+  [`citation_disruption()`](https://pak.dynasite.org/scientometrics/reference/citation_disruption.md)
+  accepts papers joined by DOI alone;
+  [`field_lifecycle()`](https://pak.dynasite.org/scientometrics/reference/field_lifecycle.md)
+  marks a peak before the first year.
+- Columns of lists (bibliometrix, bibnets) are read alike under both
+  names.
+- [`networks()`](https://pak.dynasite.org/scientometrics/reference/networks.md)
+  of several kinds of node keeps `threshold`, reads a strong tie as a
+  short way in betweenness, and refuses the arguments it has no use for;
+  `window` reads years given as a factor.
+- `compare` counts the groups in the `year` column of the analysis and
+  knows more names of countries.
+- A field without entries gives an empty table, not an error, and text
+  with accents is read the same in the C locale.
+
 ## scientometrics 0.4.5
 
 Ticks and rolling means on the figures by year, and a second dataset.
@@ -98,12 +284,10 @@ One verb gives fewer papers.
 - [`data_subset()`](https://pak.dynasite.org/scientometrics/reference/data_subset.md)
   subsets a bibliography by years (`span`, `drop`), by words (`search`,
   `include`, `remove`, or a `query`) and by the terms of gender
-  (`gender_terms`), alone or together. It is
-  [`data_search()`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  under a new name, with `terms`, `all` and `exclude` now `search`,
-  `include` and `remove`; the earlier names work in this version, with a
-  warning. Years alone are enough:
-  `data_subset(papers, span = c(2015, 2020))`.
+  (`gender_terms`), alone or together. It is `data_search()` under a new
+  name, with `terms`, `all` and `exclude` now `search`, `include` and
+  `remove`; the earlier names work in this version, with a warning.
+  Years alone are enough: `data_subset(papers, span = c(2015, 2020))`.
 - `data_subset(gender_terms = )` names which of the three lists of
   [`gender_terms()`](https://pak.dynasite.org/scientometrics/reference/gender_terms.md)
   keep a paper: `"subject"`, `"variable"`, `"equality"`, or a table of

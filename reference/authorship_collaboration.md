@@ -1,38 +1,10 @@
-# Measure co-authorship in the whole corpus and in each year
+# Measure co-authorship by year
 
-`authorship_collaboration()` computes the standard indicators of
-co-authorship, for the whole corpus and for each publication year. It
-answers how much of the field's work is written in teams, how large the
-teams are, and whether either changes over the years.
-
-With \\(N\\) papers that have at least one author, \\(N_s\\) of them
-single-authored and \\(N_m = N - N_s\\) multi-authored, \\(a_i\\) the
-authors of paper \\(i\\) and \\(A\\) the distinct authors of the period:
-
-- `authors_per_paper`: the mean of \\(a_i\\) (bibliometrix's "Co-Authors
-  per Doc").
-
-- `degree_of_collaboration`: \\(N_m / N\\), the share of multi-authored
-  papers (Subramanyam, 1983).
-
-- `collaboration_index`: \\((A - A_s) / N_m\\), with \\(A_s\\) the
-  distinct authors of the single-authored papers, as bibliometrix's
-  [`summary()`](https://rdrr.io/r/base/summary.html) computes it. An
-  author who wrote both kinds of paper is not counted in \\(A - A_s\\).
-  `NA` without multi-authored papers.
-
-- `collaboration_coefficient`: \\(1 - \sum_i (1 / a_i) / N\\), 0 when
-  every paper has one author and nearer 1 the more authors share each
-  paper (Ajiferuke, Burell & Tague, 1988).
-
-- `modified_coefficient`: the same times \\(A / (A - 1)\\), so that it
-  is 1 when every author is on every paper (Savanur & Srikanth, 2010).
-  `NA` with a single author.
-
-Authors are split from `AU` as
-[`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
-splits them. A paper without authors is left out, and a message says how
-many.
+`authorship_collaboration()` computes five indicators of co-authorship
+for the whole corpus and for each publication year: the mean number of
+authors per paper, the degree of collaboration, the collaboration index,
+the collaborative coefficient and the modified collaborative
+coefficient.
 
 ## Usage
 
@@ -52,96 +24,127 @@ authorship_collaboration(
 
 - data:
 
-  A bibliography, one row per paper: a data frame with the tidy columns
-  of
+  A bibliography, one row per paper, with the columns of
+  [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md)
+  and
   [`data_tidy()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md)
-  (`authors`, `journal`, `keywords`, `year` ...) or a bibliometrix data
-  frame (`AU`, `SO`, `DE`, `PY` ...). Several values of one paper share
-  a cell, separated by `sep`.
+  (`authors`, `journal`, `keywords`, `year` ...), or a bibliometrix data
+  frame (`AU`, `SO`, `DE`, `PY` ...). Several values in one cell are
+  separated by `sep`.
 
 - year:
 
-  The publication-year column, by name. Default `"PY"`. With `NULL`, or
-  when `data` has no such column, the table has only the row for the
-  whole corpus.
+  Column of publication years. Default `"PY"`, which also finds the
+  column `year`. With `NULL` or without the column, the table has the
+  row of the whole corpus only.
 
 - sep:
 
-  The separator between the values of one cell. Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - span:
 
-  The years to describe: the first and the last, such as
-  `c(1980, 2025)`, both included; `NA` leaves an end open, as in
-  `c(2000, NA)`. Papers outside it, and papers without a year, are left
-  out before anything is counted, so the result is that of the same call
-  on those papers alone. Default `NULL`: every paper.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - n:
 
-  How many rows of each table are shown when the result is printed or
-  shown in a document: a whole number of 1 or more, or `Inf` or `"all"`
-  for every row. Default 20. The analysis returns no ranking of entries,
-  so `n` changes nothing in what is computed or returned: a table of at
-  most 50 rows (or `n`, when that is more) is shown whole, a longer one
-  to its first 20 rows (or `n`).
+  Number of rows printed of each table; a positive integer, `Inf` or
+  `"all"`. Default 20; tables of up to 50 rows are printed in full. The
+  estimates and the returned tables do not depend on `n`.
 
 - plot:
 
-  Whether to draw the result as well: `FALSE` (the default), `TRUE` for
-  its default figure, or the kind of a figure, such as `"bar"`. The
-  result is returned either way.
+  Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
+  type of figure, such as `"bar"`.
 
 ## Value
 
-A `scientometrics_result`. `get_results(x, "collaboration")` has one row
-for the whole corpus (`period` `"all"`) and then one per year with
-papers, in order: `period`, `papers` (with at least one author),
-`single_authored`, `multi_authored`, `authors` (distinct),
-`authors_per_paper`, `degree_of_collaboration`, `collaboration_index`,
-`collaboration_coefficient` and `modified_coefficient`.
+A `scientometrics_result` with one table.
 
-Raises `scientometrics_bad_input` when `data` is not a data frame, `AU`
-is missing or `sep` is not one string.
+`get_results(x, "collaboration")`, one row for the whole corpus and one
+per year with papers:
 
-## On an analysis
+- `period`: `"all"` or the year;
 
-Given the result of
+- `papers`, `single_authored`, `multi_authored`: number of papers with
+  authors, with one author and with several;
+
+- `authors`: number of distinct authors;
+
+- `authors_per_paper`, `degree_of_collaboration`, `collaboration_index`,
+  `collaboration_coefficient`, `modified_coefficient`: the indicators.
+  `collaboration_index` is `NA` without multi-authored papers, and
+  `modified_coefficient` with one distinct author.
+
+## Estimator
+
+Let \\(N\\) be the number of papers with at least one author, \\(N_m\\)
+of them with several authors, \\(a_i\\) the number of authors of paper
+\\(i\\), \\(A\\) the number of distinct authors, and \\(A_s\\) the
+number of distinct authors of single-authored papers.
+
+- `authors_per_paper`: the mean of \\(a_i\\).
+
+- `degree_of_collaboration`: \\(DC = N_m / N\\).
+
+- `collaboration_index`: \\(CI = (A - A_s) / N_m\\), as in the
+  bibliometrix [`summary()`](https://rdrr.io/r/base/summary.html).
+  Authors with single-authored and multi-authored papers are excluded
+  from \\(A - A_s\\).
+
+- `collaboration_coefficient`: \$\$CC = 1 - \frac{1}{N} \sum\_{i=1}^{N}
+  \frac{1}{a_i}.\$\$
+
+- `modified_coefficient`: \$\$MCC = \frac{A}{A - 1} \\, CC.\$\$
+
+## Interpretation
+
+The degree of collaboration ranges from 0, single-authored papers only,
+to 1, multi-authored papers only. The collaborative coefficient is 0
+when all papers have one author and approaches 1 as the number of
+authors per paper increases. The modified coefficient is 1 when every
+author is on every paper.
+
+## Assumptions
+
+- Papers without authors are excluded.
+
+- Papers without a year are included in the values of the whole corpus
+  only.
+
+- Authors are identified by name, as written; differences in case are
+  differences in name.
+
+## Stored results
+
+With a result of
 [`data_descriptives()`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md)
-in place of the papers, the function returns the table the analysis
-already holds and computes nothing. An argument that would change the
-count (`span`, `remove`, `sep` and the like) is then refused: it is set
-in
-[`data_descriptives()`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md).
+as `data`, the function returns the stored table without computation.
+Arguments that change the analysis, such as `span`, raise an error.
 
-## References
+## Conditions
 
-Subramanyam, K. (1983). Bibliometric studies of research collaboration:
-A review. *Journal of Information Science*, 6(1), 33-38.
-[doi:10.1177/016555158300600105](https://doi.org/10.1177/016555158300600105)
+- Error `scientometrics_bad_input`: invalid argument; no `authors`
+  column; no paper in `span`.
 
-Ajiferuke, I., Burell, Q., & Tague, J. (1988). Collaborative
-coefficient: A single measure of the degree of collaboration in
-research. *Scientometrics*, 14(5-6), 421-433.
-[doi:10.1007/BF02017100](https://doi.org/10.1007/BF02017100)
-
-Savanur, K., & Srikanth, R. (2010). Modified collaborative coefficient:
-A new measure for quantifying the degree of research collaboration.
-*Scientometrics*, 84(2), 365-371.
-[doi:10.1007/s11192-009-0100-4](https://doi.org/10.1007/s11192-009-0100-4)
+- Message: number of papers without authors.
 
 ## See also
 
-[`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
-for the corpus in figures,
+[`authorship_trends()`](https://pak.dynasite.org/scientometrics/reference/authorship_trends.md)
+for tests of trend;
 [`author_dominance()`](https://pak.dynasite.org/scientometrics/reference/author_dominance.md)
-for the authors who lead the multi-authored papers.
+for the first authors of multi-authored papers;
+[`country_collaboration()`](https://pak.dynasite.org/scientometrics/reference/country_collaboration.md)
+for collaboration between countries.
 
 ## Examples
 

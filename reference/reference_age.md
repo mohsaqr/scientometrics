@@ -1,11 +1,10 @@
-# Measure how old the references of a corpus are, year by year
+# Measure the age of cited references
 
-`reference_age()` measures how old the works a corpus cites are, citing
-year by citing year: the mean and median age of the references, the
-share that is recent (Price's index) and the share that is old. For each
-citing paper it also gives the mean age of its references and how much
-they spread. It answers whether a field builds on recent or on old work,
-and how that changes over time.
+The age of a reference is the publication year of the citing paper minus
+the publication year of the cited work. `reference_age()` estimates, for
+each citing year, the mean and median age, the Price index and the
+percentage of old references. For each citing paper, the function gives
+the mean and the coefficient of variation of the ages.
 
 ## Usage
 
@@ -30,211 +29,172 @@ reference_age(
 
 - data:
 
-  A bibliography with one row per paper (tidy columns `references` and
-  `year`, or bibliometrix's `CR` and `PY`), or the table of
-  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md),
-  which is read once for every `reference_` verb.
+  A bibliography, one row per paper, with the cited references and the
+  publication year (`references` and `year`, or `CR` and `PY`), or the
+  table of
+  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md)
+  or
+  [`reference_read()`](https://pak.dynasite.org/scientometrics/reference/reference_read.md).
 
 - recent:
 
-  The age up to which a reference counts as recent, for `price_index`:
-  one whole number, 0 or more. Default 5.
+  Maximum age of a recent reference, in years; a non-negative integer.
+  Default 5.
 
 - old:
 
-  The age from which a reference counts as old, for `percent_old`: one
-  whole number, 1 or more. Default 10.
+  Minimum age of an old reference, in years; a positive integer. Default
+  10.
 
 - window:
 
-  The largest age counted: one whole number, 1 or more (`Inf` for no
-  limit). Default 100.
+  Maximum age included, in years; a positive integer, or `Inf` for no
+  limit. Default 100.
 
 - identity:
 
-  How a cited work is known: `"work"` (default) or `"text"`; see
+  Identification of cited works: `"work"` (default), by first author,
+  year and first page, or `"text"`, by the whole reference; see
   [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md).
-  The age of a reference does not depend on it, but the measures do: two
-  spellings of one work in a paper are one reference under an identity
-  that merges them and two under one that does not, so they weigh once
-  or twice in that paper's year. A table of
-  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md)
-  keeps the identity it was read with; another `identity` given with it
-  is refused.
+  A table of references retains the identification used to create the
+  table, and a different value is an error.
 
 - sep:
 
-  The separator between the references of a paper. Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - span:
 
-  The citing years to keep, such as `c(1990, 2025)`; `NA` leaves an end
-  open. Default `NULL`: every year.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers with a year.
 
 - id:
 
-  The column of `data` that names each paper, such as `"id"`; its values
-  must be present, not blank, and differ from paper to paper. Given, the
-  `papers` table has a column `id` beside `paper`. For a table of
-  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md),
-  give `id` there. Default `NULL`.
+  Column of paper identifiers, such as `"id"`, with a unique, non-empty
+  value for every row of `data`; an error for a table of references.
+  Default `NULL`, no identifiers.
 
 - cited:
 
-  The references of the papers, for papers read without them: the table
-  of
+  Cited references stored apart from the papers: a table of
   [`reference_read()`](https://pak.dynasite.org/scientometrics/reference/reference_read.md)
-  (or
-  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md))
-  read with `id`, matched to `data` by `id`. The references of the
-  papers of `data` are counted from it, as from the table given alone.
-  Default `NULL`: the references are in `data`, or `data` is the table.
+  or
+  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md)
+  created with `id` and matched to the column `id` of `data`, which then
+  contains no references. Default `NULL`.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - n:
 
-  How many rows of each table are shown when the result is printed or
-  shown in a document: a whole number of 1 or more, or `Inf` or `"all"`
-  for every row. Default 20. The analysis returns no ranking of entries,
-  so `n` changes nothing in what is computed or returned: a table of at
-  most 50 rows (or `n`, when that is more) is shown whole, a longer one
-  to its first 20 rows (or `n`).
+  Number of rows printed of each table; a positive integer, `Inf` or
+  `"all"`. Default 20; tables of up to 50 rows are printed in full. The
+  estimates and the returned tables do not depend on `n`.
 
 - plot:
 
-  Whether to draw the result as well: `FALSE` (the default), `TRUE` for
-  its default figure, or the kind of a figure, such as `"bar"`. The
-  result is returned either way.
+  Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
+  type of figure, such as `"bar"`.
 
 ## Value
 
 A `scientometrics_result` with two tables.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the mean
+and median age, the Price index and the percentage of old references by
+year.
 
-`get_results(x, "ages")`: one row per citing year:
+`get_results(x, "ages")`, one row per citing year:
 
-- `year`: the citing year;
+- `year`: citing year;
 
-- `papers`: papers of the year with at least one reference;
+- `papers`: number of papers with references;
 
-- `references`: their references (distinct works per paper, with or
-  without a year);
+- `references`: number of references, with or without a year;
 
-- `dated`: the references with an age from 0 to `window`, on which every
-  age measure is computed;
+- `dated`: number of references with an age from 0 to `window`, the
+  denominator \\(n\\);
 
-- `mean_age`, `median_age`: in years, `NA` for a year with no dated
-  reference;
+- `mean_age`, `median_age`: mean and median age in years;
 
-- `price_index`: percent of the dated references at most `recent` years
-  old;
+- `price_index`: percentage of dated references of at most `recent`
+  years;
 
-- `percent_old`: percent at least `old` years old.
+- `percent_old`: percentage of dated references of at least `old` years.
 
-`get_results(x, "papers")`: one row per citing paper with a dated
-reference: `paper` (its row in `data`), `id` (when `id` is given),
-`year`, `references` (its dated references), `mean_age`, `sd_age` (the
-sample standard deviation, `NA` for one reference) and `cov_age`
-(`sd_age / mean_age`, `NA` when the mean is 0 or the deviation is `NA`).
-With no dated reference it has no rows and the same columns.
+The age measures are `NA` for a year without dated references.
 
-Raises `scientometrics_bad_input` for a bad argument, when `data` has no
-column of references or of years, when a year is infinite or not a whole
-number, when no paper with a year has a reference, or when a table of
-[`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md)
-is given with another `identity` or with `id`.
+`get_results(x, "papers")`, one row per citing paper with a dated
+reference:
 
-## Details
+- `paper`, `id`: row of the paper in `data`, counted before `span` and
+  after `drop`, and the identifier, when present;
 
-The age of a reference is the year of the citing paper minus the year of
-the cited work: \\(a = y\_{citing} - y\_{cited}\\). A reference whose
-year cannot be read has no age and is left out of the ages (it still
-counts in `references`). Ages below 0 (a work cited before its year:
-in-press work, or a misread year) and above `window` are left out and
-counted in a message (Lariviere, Archambault and Gingras, 2008, read 100
-years). A work cited twice in one paper counts once.
+- `year`: publication year;
 
-For the \\(n\\) ages \\(a_1, \dots, a_n\\) of the references made in a
-citing year:
+- `references`: number of dated references;
 
-- `mean_age` \\(= \frac{1}{n}\sum_i a_i\\).
+- `mean_age`: mean age;
 
-- `median_age`: the median age, the citing half-life (R's
-  [`median()`](https://rdrr.io/r/stats/median.html): the mean of the two
-  middle ages when \\(n\\) is even).
+- `sd_age`: sample standard deviation, `NA` for one reference;
 
-- `price_index` \\(= 100 \cdot n\_{r} / n\\), where \\(n\_{r}\\) is the
-  number of ages at most \\(r\\) = `recent`. Price (1970) took the share
-  of references to "the last five years"; Egghe (1997) defines it as the
-  share not older than a given age. With `recent = 5` a reference of the
-  citing year and of the five years before it is recent (six publication
-  years); `recent = 4` reads "the last five years" as five publication
-  years.
+- `cov_age`: coefficient of variation, `NA` for a mean age of 0 or one
+  reference.
 
-- `percent_old` \\(= 100 \cdot n\_{o} / n\\), where \\(n\_{o}\\) is the
-  number of ages at least \\(o\\) = `old` (Verstak and colleagues, 2014,
-  used 10 years).
+## Estimator
 
-Every measure of a year is over its dated references: the references of
-its papers (each work once per paper, also a reference that names no
-work but has a year) with an age from 0 to `window`. A paper with many
-references weighs more than one with few; and comparing the Price index
-with another study needs the same `window` and the same reading of
-"recent".
+For the \\(n\\) dated references of a citing year, with ages \\(a_1,
+\dots, a_n\\), \$\$\bar{a} = \frac{1}{n} \sum_i a_i, \qquad P = 100 \\,
+\frac{n_r}{n}, \qquad O = 100 \\, \frac{n_o}{n},\$\$ where \\(P\\) is
+the Price index (`price_index`), \\(O\\) the percentage of old
+references (`percent_old`), \\(n_r\\) the number of ages of at most
+`recent` years and \\(n_o\\) the number of ages of at least `old` years.
+The median age is the citing half-life.
 
-For each citing paper, `cov_age` is the coefficient of variation of the
-ages of its references, `sd_age / mean_age`, the spread of the ages that
-Mukherjee, Romero, Jones and Uzzi (2017) relate to the impact of a
-paper.
+With `recent = 5`, the Price index covers six publication years, the
+citing year and the five years before. `recent = 4` covers five
+publication years.
 
-Egghe (1997) shows that the Price index is a function of the mean and of
-the median reference age under a model of exponential ageing (the number
-of references decreasing exponentially with age). The Price index here
-is counted directly, with no model: two years with the same mean and
-median age can have different Price indexes.
+For each paper, the coefficient of variation (`cov_age`) is the sample
+standard deviation of the ages divided by the mean age.
 
-These are synchronous measures (the references made in a year, looking
-back), not corrected for the growth of the literature: in a growing
-literature references are younger only because there is more recent work
-to cite (Egghe, 1997).
+## Interpretation
 
-## Status
+The Price index ranges from 0 to 100. High values indicate citation of
+recent literature. The Price index is a function of the mean and of the
+median age under exponential ageing; the index is counted here without a
+model, and years with equal mean and median ages can differ in the
+index. Values of different studies are comparable only for equal
+`recent` and `window`.
 
-**Experimental.** Under review: its arguments, columns and results may
-change without notice. Do not rely on it in published work yet.
+## Assumptions
 
-## References
+- The measures are synchronous and uncorrected for the growth of the
+  literature. Growth alone lowers the age of references.
 
-Egghe, L. (1997). Price index and its relation to the mean and median
-reference age. *Journal of the American Society for Information
-Science*, 48(6), 564-573.
-[doi:10.1002/(SICI)1097-4571(199706)48:6\<564::AID-ASI8\>3.0.CO;2-S](https://doi.org/10.1002/%28SICI%291097-4571%28199706%2948%3A6%3C564%3A%3AAID-ASI8%3E3.0.CO%3B2-S)
+- References are weighted equally. Papers with many references have more
+  weight in the estimate of a year.
 
-Lariviere, V., Archambault, E., & Gingras, Y. (2008). Long-term
-variations in the aging of scientific literature: From exponential
-growth to steady-state science (1900-2004). *Journal of the American
-Society for Information Science and Technology*, 59(2), 288-296.
-[doi:10.1002/asi.20744](https://doi.org/10.1002/asi.20744)
+- References without a readable year have no age. Ages below 0, from
+  works in press or misread years, and above `window` are excluded, with
+  a message.
 
-Mukherjee, S., Romero, D. M., Jones, B., & Uzzi, B. (2017). The nearly
-universal link between the age of past knowledge and tomorrow's
-breakthroughs in science and technology: The hotspot. *Science
-Advances*, 3(4), e1601315.
-[doi:10.1126/sciadv.1601315](https://doi.org/10.1126/sciadv.1601315)
+- A work repeated in one paper counts once. A reference with a year that
+  identifies no work is included.
 
-Price, D. J. de S. (1970). Citation measures of hard science, soft
-science, technology, and nonscience. In C. E. Nelson & D. K. Pollock
-(Eds.), *Communication among scientists and engineers* (pp. 3-22).
-Heath.
+## Conditions
 
-Verstak, A., Acharya, A., Suzuki, H., Henderson, S., Iakhiaev, M., Lin,
-C. C. Y., & Shetty, N. (2014). On the shoulders of giants: The growing
-impact of older articles. arXiv:1411.0275.
-[doi:10.48550/arXiv.1411.0275](https://doi.org/10.48550/arXiv.1411.0275)
+- Error `scientometrics_bad_input`: invalid argument; no column of
+  references or years; an infinite or fractional year; no paper with a
+  year and references; a table of references with a different `identity`
+  or with `id`.
+
+- Message: numbers of references read, and of ages outside 0 to
+  `window`.
 
 ## See also
 

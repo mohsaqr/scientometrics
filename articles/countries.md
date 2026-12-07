@@ -1,80 +1,30 @@
 # The countries of a field
 
-The geography of a field is read from the countries of its authors:
-where its papers come from, how the part of each country changes over
-the years, how unevenly the papers are shared among the countries, and
-how much of each country’s work is written with authors abroad. A paper
-is given to a country by the address of one of its authors, and a paper
-whose authors are in more than one country is a paper of international
-collaboration (Luukkonen et al., 1992; Luukkonen et al., 1993). The
-share of each country is tested for a trend with the Mann-Kendall test
-and Sen’s slope (Mann, 1945; Sen, 1968), and the inequality among
-countries is measured by the Lorenz curve, the Gini coefficient and the
-Herfindahl-Hirschman index (Lorenz, 1905; Gini, 1912; Hirschman, 1964).
+The geography of a field is described by the countries of the authors.
+This chapter describes national output, trends in output, international
+collaboration, and the concentration of papers in a small number of
+countries.
 
-The chapter follows the methodology that López-Pernas, Saqr and Apiola
-(2023) set out for the scientometric study of a field, as applied to
-computing education research (Apiola et al., 2022; Apiola et al., 2023)
-and to other fields (Saqr et al., 2022; Bobrowicz et al., 2024). The
-data follow the scientometric study of computational thinking by Saqr,
-Ng, Oyelere and Tedre (2021).
+The methodology is described in López-Pernas, Saqr and Apiola (2023).
+The countries of computing education research are described in Apiola et
+al. (2022), and the contribution of the Global South in Agbo et al.
+(2023).
 
-Everything in this chapter is one subject, the countries, and is run in
-one way:
-[`countries()`](https://pak.dynasite.org/scientometrics/reference/countries.md)
-with the data runs the core analyses of the countries, and `analysis =`
-names one of them.
+## Data
 
-\
-`whole`` ``<-`` `[`countries`](https://pak.dynasite.org/scientometrics/reference/countries.md)`(``ct``)``                                   ``# the core analyses of the countries, together`\
-`shared`` ``<-`` `[`countries`](https://pak.dynasite.org/scientometrics/reference/countries.md)`(``ct``, analysis ``=`` ``"collaboration"``)``      ``# one analysis of the countries`\
-`shared``                                                   ``# its tables`\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``shared``)``                                             ``# its figure`
-
-The arguments of
-[`countries()`](https://pak.dynasite.org/scientometrics/reference/countries.md)
-are four.
-
-| Argument | What it says | Values |
-|----|----|----|
-| `data` | The papers, one row per paper | a bibliography read by [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md) |
-| `analysis` | Which analyses to run | `"core"` (the default: `"descriptives"`, `"trends"`, `"collaboration"`), `"all"`, or one or more of these and `"distribution"`, `"concentration"`, `"thresholds"`, `"combinations"`, `"timing"` |
-| `plot` | Whether to draw as well | `FALSE` (the default) or `TRUE` |
-| `...` | With one analysis named, the arguments of that analysis; with several, `n`, `span` and `remove`, which go to each analysis that has them | see the next table |
-
-Each analysis has arguments of its own, given after `analysis =`.
-
-| Analysis | Argument | What it says | Default |
-|----|----|----|----|
-| every one | `span` | The first and the last year read, as `c(2009, 2026)` | every year |
-|  | `n` | How many countries, or rows of the table, are shown and drawn; `Inf` or `"all"` for every one | 20 |
-| every one but `"collaboration"` | `column` | A column counted in place of the country of the corresponding author, such as `"country"`, the country of every author | `corresponding_country` |
-|  | `remove` | Countries left out before the count | none |
-| `"descriptives"` | `current_year` | The year that ages are counted to | this year |
-|  | `every` | Describe each period of this many years on its own | the whole corpus |
-|  | `counting` | How a paper is counted for its countries: `"corresponding"`, once for the country of the corresponding author, or shared among the countries of all its authors by `"fractional"`, `"harmonic"`, `"arithmetic"`, `"first_last"`, `"geometric"` or `"position_weighted"` | `"corresponding"` |
-|  | `first_last_weight` | The weight of the first and the last author with `counting = "first_last"` | 2 |
-|  | `position_weights` | The weights of the places on the byline with `counting = "position_weighted"` | `c(1, 0.8, 0.6, 0.4)` |
-| `"trends"` | `n` | The countries followed, most papers first | 20 |
-|  | `conf_level` | The level of the intervals; a trend is called when p is below 1 less this | 0.95 |
-|  | `adjust` | An adjustment of the p-values for the number of countries, if wanted | `"none"` |
-| `"collaboration"` | `every` | Count each period of this many years on its own | the whole corpus |
-| `"distribution"` | `every` | Each period of this many years on its own | the whole corpus |
-| `"concentration"` | `share` | The shares of the largest countries reported | `c(0.01, 0.05, 0.10)` |
-|  | `boot` | Bootstrap draws for intervals | 0 (none) |
-|  | `conf_level` | The level of the intervals | 0.95 |
-|  | `seed` | A seed that makes the draws repeatable | none |
-| `"thresholds"` | `min_papers` | The numbers of papers counted up to | `c(1, 2, 5, 10, 20, 50, 100)` |
-| `"combinations"` | `entries` | How many of the most frequent countries are followed | 8 |
-| `"timing"` | `min_freq` | The fewest papers a country is shown with | 2 |
-|  | `n_per_year` | How many countries are shown for each median year | 5 |
-|  | `median_years` | The first and the last median year shown | every year |
-
-## Data and corpus
-
-The data are the papers on computational thinking in the venues of
-computing education research that ship with the package: 760 papers from
-2007 to 2026, taken from OpenAlex (Priem et al., 2022).
+The corpus is `computational_thinking`, described in [The development of
+a field over
+time](https://pak.dynasite.org/scientometrics/articles/field-development.html#data).
+OpenAlex supplies the country of each author. The column `country`
+contains one entry per author; an author with institutions in two
+countries counts for both. The column `corresponding_country` contains
+one country per paper: the country of the corresponding author flagged
+by OpenAlex or, without a flag, of the first author with a country.
+Papers are counted by `corresponding_country` unless stated otherwise.
+Countries in exports that contain only addresses are extracted with
+[`country_extract()`](https://pak.dynasite.org/scientometrics/reference/country_extract.md)
+([Reading and preparing bibliographic
+data](https://pak.dynasite.org/scientometrics/articles/reading-data.html#institutions-and-countries)).
 
 \
 [`library`](https://rdrr.io/r/base/library.html)`(`[`scientometrics`](https://pak.dynasite.org/scientometrics)`)`
@@ -82,30 +32,9 @@ computing education research that ship with the package: 760 papers from
 \
 `ct`` ``<-`` ``computational_thinking`
 
-OpenAlex states the country of each author, and the data hold it as it
-came. The column `country` has one entry per author, in the order of the
-authors (`United States; Finland` for a paper with an author in each);
-an author at institutions in two countries has both
-(`United States | Finland`), and counts for both. The column
-`corresponding_country` holds one country per paper: that of the author
-OpenAlex flags as corresponding, and otherwise that of the first author
-who has a country. Every analysis of this chapter counts a paper for
-that one country, unless `counting` shares the paper among the countries
-of all its authors or `column = "country"` reads them all.
+## Output and citation impact
 
-[`country_extract()`](https://pak.dynasite.org/scientometrics/reference/country_extract.md)
-reads the countries from the addresses of a Scopus or Web of Science
-export. It is not needed here: the data already hold the countries.
-
-Countries are named as OpenAlex names them. Institutions and authors
-were not disambiguated, and the coverage of OpenAlex, like that of any
-database, is not complete: a country is as present here as its papers
-are in the venues of the data.
-
-## Description
-
-The countries are described one row each: their papers, the share of all
-papers, the years they were active, their authors and their citations.
+Countries are ranked by number of papers. Ages are computed to 2026.
 
 \
 `described`` ``<-`` `[`countries`](https://pak.dynasite.org/scientometrics/reference/countries.md)`(``ct``, analysis ``=`` ``"descriptives"``, n ``=`` ``15``, current_year ``=`` ``2026``)`\
@@ -131,31 +60,24 @@ papers, the years they were active, their authors and their citations.
 | 14 | Sweden | 10 | 1.32 | 2014 | 2026 | 7 | 17 | 568 | 56.80 | 20 | 4 | 1.33 | 82.42 |
 | 15 | Austria | 9 | 1.18 | 2013 | 2026 | 9 | 23 | 83 | 9.22 | 22.22 | 4 | 1.20 | 83.62 |
 
-The corresponding authors are in 53 countries. The United States hold
-390 papers, 51.3% of the 760, written by 994 authors, with an h-index of
-53. Germany follows with 33 papers (4.3%), Turkey and the United Kingdom
-with 28 each, Finland with 24 and the Netherlands with 23; the fifteen
-countries listed hold 83.6% of the papers with a country
-(`cumulative_percent`). Turkey (2016) and Switzerland (2017) entered
-late; the United Kingdom has papers from 2009 and the United States from
-2007. Citations per paper run from 9.2 for Austria and 10.0 for Germany
-to 71.5 for Brazil and 107.7 for New Zealand. These means are of a few
-papers and are not adjusted for their age: a country whose papers are
-recent has had less time to be cited.
-
 \
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``described``)`
 
 ![](countries_files/figure-html/countries-descriptives-plot-1.png)
 
-### Counting a paper for all its countries
+Corresponding authors are located in 53 countries. The United States has
+the largest output (390 papers, 51.3% of the corpus) and the highest
+h-index (53), followed by Germany (33 papers, 4.3%), Turkey and the
+United Kingdom (28 each), Finland (24) and the Netherlands (23). The 15
+most productive countries account for 83.6% of the papers with a
+country. Citations per paper range from 9.2 (Austria) to 107.7 (New
+Zealand) and are unadjusted for the age of the papers.
 
-Counting a paper for one country gives nothing to the countries of its
-other authors. Fractional counting shares each paper among its authors,
-an author of a paper of $`a`$ authors carrying $`1/a`$ of it to their
-country, so that every paper still counts once in all (Waltman & van
-Eck, 2015). `counting = "fractional"` ranks the countries by these
-shares.
+## Fractional counting of countries
+
+Fractional counting (Waltman & van Eck, 2015) divides each paper equally
+among the authors and assigns each share to the country of the author.
+Every paper has a total weight of 1.
 
 \
 `fractional`` ``<-`` `[`countries`](https://pak.dynasite.org/scientometrics/reference/countries.md)`(``ct``, analysis ``=`` ``"descriptives"``, n ``=`` ``15``, current_year ``=`` ``2026``,`\
@@ -183,78 +105,29 @@ country**
 | 14 | Austria | 10.20 | 1.36 | 13 | 2013 | 2026 | 10 | 36 | 127 | 9.77 | 23.08 | 7 | 82.55 |
 | 15 | Chile | 10.12 | 1.35 | 11 | 2018 | 2024 | 7 | 28 | 130 | 11.82 | 0 | 5 | 83.90 |
 
-`papers` is now the sum of the shares and `papers_whole` the number of
-papers with at least one author in the country; the years, the authors
-and the citations are those of the whole papers, since they cannot be
-shared. The count finds 56 countries where the corresponding authors
-were in 53. The United States keep their place with 392.70 papers
-(52.3%), of 407 papers with an American author, and Germany and Turkey
-stay second and third. Below them the order changes. The United Kingdom
-(27.01) is no longer level with Turkey (27.67). The Netherlands (23.35)
-pass Finland (22.67). Spain rises from ninth to seventh (13.68, from 17
-papers) and Italy from eleventh to eighth (12.58), while Switzerland
-goes from seventh to ninth, Brazil from seventh to tenth, Ireland from
-ninth to eleventh and Chile from eleventh to fifteenth. The distance
-between `papers` and `papers_whole` is the work shared with other
-countries: New Zealand has an author on 18 papers that are worth 10.95
-to it, and Chile on 11 that are worth 10.12.
+The column `papers` is the sum of the shares, and `papers_whole` the
+number of papers with at least one author in the country. Authors are
+located in 56 countries. The United States has 392.70 fractional papers
+(52.3%) from 407 whole papers; Germany and Turkey remain second and
+third. Spain moves from ninth to seventh place (13.68) and Italy from
+eleventh to eighth (12.58). Brazil moves from seventh to tenth place and
+Chile from eleventh to fifteenth. The difference between the two counts
+reflects collaboration with other countries: New Zealand has 18 whole
+papers and 10.95 fractional papers.
 
-\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``fractional``)`
+## Trends in output
 
-![](countries_files/figure-html/countries-fractional-plot-1.png)
-
-The bars are the fractional counts of the table; the label of the axis
-still names the corresponding author’s country, which is not what is
-drawn here.
-
-The other countings share a paper unequally, by the place of each author
-on the byline, and are asked for in the same way.
-
-## Trends
-
-The share of each year’s papers that each country holds is tested for a
-monotonic trend with the Mann-Kendall test (Mann, 1945); the size of the
-trend is Sen’s (1968) slope, in percentage points a year. Years that
-depend on each other make the test too ready to call a trend, so the
-test is repeated with the correction of Hamed and Rao (1998)
-(`serial_p`, `holds`). The correction is computed only when every year
-of the span has papers, and the years read here start in 2009 for that
-reason.
+The annual share of papers of each country is tested with the
+Mann-Kendall test and Sen’s slope, as defined in [The development of a
+field over
+time](https://pak.dynasite.org/scientometrics/articles/field-development.html#trends).
+The series starts in 2009, the first year of an unbroken sequence of
+publication years.
 
 \
 `trends`` ``<-`` `[`countries`](https://pak.dynasite.org/scientometrics/reference/countries.md)`(``ct``, analysis ``=`` ``"trends"``, n ``=`` ``10``, span ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``2009``, ``2026``)``)`\
-`trends`
-
-**The 10 most frequent countries by year, 2009 to 2026**
-
-| year | name          | papers | percent | rank | citations_per_paper |
-|-----:|:--------------|-------:|--------:|-----:|--------------------:|
-| 2009 | United States |      7 |   87.50 |    1 |               66.57 |
-| 2010 | United States |     14 |   82.35 |    1 |               78.43 |
-| 2011 | United States |     11 |     100 |    1 |               98.91 |
-| 2012 | United States |      6 |   54.55 |    1 |              119.17 |
-| 2013 | United States |     19 |   73.08 |    1 |               50.21 |
-| 2014 | United States |     16 |      64 |    1 |               84.88 |
-| 2015 | United States |     13 |      50 |    1 |               76.85 |
-| 2016 | United States |     14 |   58.33 |    1 |               19.71 |
-| 2017 | United States |     17 |   42.50 |    1 |                  49 |
-| 2018 | United States |     19 |   42.22 |    1 |               26.16 |
-| 2019 | United States |     38 |   53.52 |    1 |               30.13 |
-| 2020 | United States |     37 |   52.86 |    1 |               17.32 |
-| 2021 | United States |     35 |   48.61 |    1 |               19.14 |
-| 2022 | United States |     36 |   59.02 |    1 |                9.42 |
-| 2023 | United States |     24 |   36.36 |    1 |                   8 |
-| 2024 | United States |     30 |   45.45 |    1 |                4.17 |
-| 2025 | United States |     24 |   51.06 |    1 |                2.79 |
-| 2026 | United States |     27 |   38.03 |    1 |               0.444 |
-| 2009 | Germany       |      0 |       0 |      |                     |
-| 2010 | Germany       |      0 |       0 |      |                     |
-
-*20 of 180 rows shown; print(x, n = "all") shows every row,
-get_results(x, "trends") is the table.*
-
-**tests**
+`tests`` ``<-`` `[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``trends``, table ``=`` ``"tests"``)`\
+`tests`
 
 | name | papers | first_year | last_year | first_percent | last_percent | slope | slope_low | slope_high | tau | p_value | trend | serial_p | holds | odds_ratio | or_low | or_high |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|:---|---:|:---|---:|---:|---:|
@@ -269,34 +142,27 @@ get_results(x, "trends") is the table.*
 | United Kingdom | 28 | 2009 | 2026 | 12.50 | 4.23 | -0.0742 | -0.648 | 0.216 | -0.0669 | 0.731 | no trend shown | 0.731 |  | 0.951 | 0.859 | 1.05 |
 | United States | 387 | 2009 | 2026 | 87.50 | 38.03 | -2.28 | -3.54 | -1.17 | -0.582 | 4.61e-04 | falling | 8.58e-04 | yes | 0.921 | 0.879 | 0.964 |
 
-The table of tests lists the ten countries with most papers, the fastest
-risers first. The share of the United States falls from 87.5% of the
-papers of 2009 to 38.0% of those of 2026, by 2.28 points a year (95%
-interval 1.17 to 3.54), and the fall holds after the correction. Germany
-rises by 0.31 points a year (0.07 to 0.63), to 11.3% of the papers of
-2026. Turkey, Ireland, Spain and Switzerland are also called rising, but
-their slopes are 0.12 points a year or less. The odds that a paper comes
-from a country change each year by the odds ratio in the last columns,
-and its interval leaves 1 only for Spain (1.32; 1.02 to 1.70), Germany
-(1.18; 1.04 to 1.34) and the United States (0.921; 0.879 to 0.964): the
-field is moving away from its American beginnings, slowly, with Germany
-ahead of the others. The ten p-values are not adjusted for the ten tests
-(`adjust` does that when wanted).
-
-The figure draws the share of each year’s papers, the quantity the test
-is made on.
-
 \
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``trends``, measure ``=`` ``"percent"``)`
 
 ![](countries_files/figure-html/countries-trends-plot-1.png)
 
+The share of the United States decreases by 2.28 percentage points per
+year (95% CI 1.17 to 3.54), from 87.5% in 2009 to 38.0% in 2026, and the
+decrease remains after correction for serial dependence. Germany
+increases by 0.31 points per year (95% CI 0.07 to 0.63), to 11.3% in
+2026. Turkey, Ireland, Spain and Switzerland increase by 0.12 points per
+year or less. The confidence interval of the odds ratio excludes 1 for
+Spain (1.32; 1.02 to 1.70), Germany (1.18; 1.04 to 1.34) and the United
+States (0.921; 0.879 to 0.964). The p-values are unadjusted.
+
 ## International collaboration
 
-A country’s papers, by the country of the corresponding author, are
-split into single-country papers (`scp`), whose authors are all in that
-country, and multiple-country papers (`mcp`), written with authors
-abroad; `mcp_ratio` is the share of the second (Luukkonen et al., 1992).
+International collaboration is measured by co-authorship (Luukkonen et
+al., 1993). The papers of a country are divided into single-country
+papers (`scp`), with all authors in that country, and multiple-country
+papers (`mcp`), with at least one author abroad. `mcp_ratio` is the
+share of multiple-country papers.
 
 \
 `shared`` ``<-`` `[`countries`](https://pak.dynasite.org/scientometrics/reference/countries.md)`(``ct``, analysis ``=`` ``"collaboration"``, n ``=`` ``15``)`\
@@ -322,21 +188,17 @@ abroad; `mcp_ratio` is the share of the second (Luukkonen et al., 1992).
 | 14 | Sweden | 10 | 0.0133 | 1.33 | 9 | 1 | 0.1 | 568 | 56.80 |
 | 15 | Austria | 9 | 0.012 | 1.20 | 6 | 3 | 0.333 | 83 | 9.22 |
 
-International collaboration is rare in the largest country and common in
-some of the small ones. The United States write 4.1% of their papers
-with other countries (16 of 390), Germany 27.3% (9 of 33), Finland 20.8%
-(5 of 24), Austria 33.3% (3 of 9) and New Zealand 45.5% (5 of 11); the
-Netherlands, Spain and Italy wrote none of theirs with authors abroad.
-That a large country writes less of its work with others is what
-Luukkonen et al. (1992) found across the sciences.
-
 \
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``shared``)`
 
 ![](countries_files/figure-html/countries-collaboration-plot-1.png)
 
-The same counts drawn on a map of the world, every country shaded by the
-papers of its corresponding authors:
+The share of multiple-country papers is 4.1% in the United States (16 of
+390), 20.8% in Finland (5 of 24), 27.3% in Germany (9 of 33), 33.3% in
+Austria (3 of 9) and 45.5% in New Zealand (5 of 11). The Netherlands,
+Spain and Italy have no multiple-country papers.
+
+The map shows the number of papers of each country.
 
 \
 `everywhere`` ``<-`` `[`countries`](https://pak.dynasite.org/scientometrics/reference/countries.md)`(``ct``, analysis ``=`` ``"collaboration"``, n ``=`` ``"all"``)`\
@@ -345,51 +207,20 @@ papers of its corresponding authors:
 
 ![](countries_files/figure-html/countries-map-1.png)
 
-The map shows one dark country and a pale rest: the shading runs on the
-count, and the United States hold more papers than all the other
-countries together. The warning names what the map could not place: Hong
-Kong has no region of its own on this map of the world and is not drawn.
-The links between the countries can be drawn over the map with
-`figure_map(ct, links = TRUE)`; the network of countries is the subject
-of the chapter on networks.
+Hong Kong has no separate region on the map. The network of
+collaborating countries is described in [Bibliometric
+networks](https://pak.dynasite.org/scientometrics/articles/networks.md),
+and the movement of authors between countries in [The authors of a
+field](https://pak.dynasite.org/scientometrics/articles/authors.html#mobility).
 
-The movement of authors from one country to another is an analysis of
-the authors, `authors(ct, analysis = "mobility")`, in the chapter on
-authors.
+## Distribution of output
 
-## Distribution
-
-The distribution counts how many countries have one paper, two papers
-and so on.
+The distribution of output is the number of papers per country.
 
 \
 `spread`` ``<-`` `[`countries`](https://pak.dynasite.org/scientometrics/reference/countries.md)`(``ct``, analysis ``=`` ``"distribution"``)`\
-`spread`
-
-**Papers per entry of countries: 53 entries, mean 14.17, median 4,
-maximum 390**
-
-| value | count | percent | cumulative_percent |
-|------:|------:|--------:|-------------------:|
-|     1 |    10 |   18.87 |              18.87 |
-|     2 |     8 |   15.09 |              33.96 |
-|     3 |     7 |   13.21 |              47.17 |
-|     4 |     6 |   11.32 |              58.49 |
-|     6 |     2 |    3.77 |              62.26 |
-|     7 |     1 |    1.89 |              64.15 |
-|     8 |     3 |    5.66 |              69.81 |
-|     9 |     2 |    3.77 |              73.58 |
-|    10 |     1 |    1.89 |              75.47 |
-|    11 |     3 |    5.66 |              81.13 |
-|    12 |     2 |    3.77 |              84.91 |
-|    13 |     2 |    3.77 |              88.68 |
-|    23 |     1 |    1.89 |              90.57 |
-|    24 |     1 |    1.89 |              92.45 |
-|    28 |     2 |    3.77 |              96.23 |
-|    33 |     1 |    1.89 |              98.11 |
-|   390 |     1 |    1.89 |                100 |
-
-**summary**
+`spread_summary`` ``<-`` `[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``spread``, table ``=`` ``"summary"``)`\
+`spread_summary`
 
 | measure |  value |
 |:--------|-------:|
@@ -403,30 +234,21 @@ maximum 390**
 | p99     | 204.36 |
 | max     |    390 |
 
-Ten of the 53 countries (18.9%) have one paper and 31 (58.5%) have four
-or fewer; the median country has 4 papers and the mean is 14.17, pulled
-up by the 390 papers of the United States. Above 13 papers there are
-only six countries, at 23, 24, 28, 28, 33 and 390.
-
 \
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``spread``)`
 
 ![](countries_files/figure-html/countries-distribution-plot-1.png)
 
-The figure stops at 33 papers. Its caption says what is left out: one of
-the 53 countries, with 390 papers, is not drawn, and the figure draws
-the smallest values, which hold up to 99% of the countries.
+A single paper is recorded for ten of the 53 countries (18.9%), and four
+papers or fewer for 31 (58.5%). The median is 4 papers and the mean
+14.17. The figure omits the United States (390 papers).
 
-## Concentration
+## Concentration of output
 
-The concentration of the papers in a few countries is measured by the
-Gini coefficient (Gini, 1912), twice the area between the Lorenz curve
-(Lorenz, 1905) and the line of equal shares, and by the
-Herfindahl-Hirschman index (Hirschman, 1964), the sum of the squared
-shares; its inverse is the number of countries of equal size that would
-be as concentrated. With `boot`, the index and that number have a
-bootstrap interval; the column `note` says what each interval is and why
-a measure has none.
+The Gini coefficient, the Herfindahl-Hirschman index (HHI), the
+effective number of countries and the bootstrap intervals are defined in
+[The sources of a
+field](https://pak.dynasite.org/scientometrics/articles/sources.html#concentration).
 
 \
 `uneven`` ``<-`` `[`countries`](https://pak.dynasite.org/scientometrics/reference/countries.md)`(``ct``, analysis ``=`` ``"concentration"``, boot ``=`` ``1000``, seed ``=`` ``2026``)`\
@@ -448,27 +270,23 @@ from 1000 draws**
 | entries_for_half | 1 |  |  | no interval: a sample misses the entries with few papers, and no bootstrap interval covers the number |
 | percent_entries_for_half | 1.89 |  |  |  |
 
-The Gini coefficient is 0.749, on a scale from 0, when every country has
-as many papers, to just under 1, when one country has them all. The
-Herfindahl-Hirschman index is 0.279 (95% interval 0.243 to 0.314): the
-papers are as concentrated as if 3.58 countries (3.18 to 4.11) shared
-them equally. The largest country, 1% of the 53, holds 51.9% of the 751
-papers, and one country is enough for half of them; that count has no
-interval.
-
 \
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``uneven``)`
 
 ![](countries_files/figure-html/countries-concentration-plot-1.png)
 
-## Thresholds
+The Gini coefficient is 0.749. The HHI is 0.279 (95% CI 0.243 to 0.314),
+equivalent to 3.58 countries of equal size (3.18 to 4.11). The United
+States accounts for 51.9% of the 751 papers with a country.
 
-The thresholds count how many countries have at least a given number of
-papers, and what share of the papers they hold.
+## Productivity thresholds
+
+The thresholds give the number of countries with at least a given number
+of papers and the share of the papers held.
 
 \
-`above`` ``<-`` `[`countries`](https://pak.dynasite.org/scientometrics/reference/countries.md)`(``ct``, analysis ``=`` ``"thresholds"``)`\
-`above`
+`counted`` ``<-`` `[`countries`](https://pak.dynasite.org/scientometrics/reference/countries.md)`(``ct``, analysis ``=`` ``"thresholds"``)`\
+`counted`
 
 **Countries with at least n papers: 53 entries, 751 appearances**
 
@@ -482,22 +300,22 @@ papers, and what share of the papers they hold.
 |         50 |       1 |            1.89 |    390 |         51.93 |
 |        100 |       1 |            1.89 |    390 |         51.93 |
 
-The 22 countries with five papers or more (41.5% of the countries) hold
-90.6% of the papers; the 14 with ten or more hold 82.4%, and the 6 with
-twenty or more hold 70.0%. Only the United States pass fifty.
-
 \
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``above``)`
+[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``counted``)`
 
 ![](countries_files/figure-html/countries-thresholds-plot-1.png)
 
-## Combinations
+Five or more papers are recorded for 22 countries (41.5%), which account
+for 90.6% of the papers; ten or more for 14 countries (82.4% of the
+papers); and 20 or more for 6 (70.0%). The United States is the only
+country with at least 50 papers.
 
-The combinations are the sets of countries that the papers carry,
-counted for the most frequent countries and drawn as an UpSet plot (Lex
-et al., 2014). The corresponding author gives a paper one country, so
-the combinations are read from the countries of all the authors,
-`column = "country"`.
+## Joint publication of the leading countries
+
+Each paper is classified by the exact combination of the ten most
+productive countries among the authors. `column = "country"` includes
+the countries of all authors. The combinations are drawn as an UpSet
+plot (Lex et al., 2014).
 
 \
 `together`` ``<-`` `[`countries`](https://pak.dynasite.org/scientometrics/reference/countries.md)`(``ct``, analysis ``=`` ``"combinations"``, column ``=`` ``"country"``, entries ``=`` ``10``, n ``=`` ``15``)`\
@@ -524,31 +342,26 @@ papers**
 |   12 | Germany + United Kingdom       |       2 |      2 |          0.263 |
 |   12 | Turkey + United Kingdom        |       2 |      2 |          0.263 |
 
-Of the 591 papers with an author in one of the ten countries followed,
-nearly all have authors in one of them alone: 397 papers in the United
-States alone, 34 in Germany alone. The most frequent pair, the United
-States with Ireland, has three papers, and the next pairs have two each.
-The collaboration of this field, where it crosses borders, is spread
-over many pairs of countries, none of them a lasting partnership.
-
 \
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``together``)`
 
 ![](countries_files/figure-html/countries-combinations-plot-1.png)
 
-## Timing
+At least one of the ten countries appears on 591 papers, in most cases
+as the only one of the ten: the United States on 397 papers and Germany
+on 34. The most frequent pair is the United States with Ireland (3
+papers).
 
-The timing places each country in the years of its papers: the first
-quartile, the median and the third quartile of the years of its papers.
-The countries are ordered by their median year, so the figure reads as
-the order in which the countries came to the field.
+## Period of activity
+
+The period of activity of a country is summarised by the quartiles of
+the publication years. At most five countries are shown for each median
+year.
 
 \
 `timed`` ``<-`` `[`countries`](https://pak.dynasite.org/scientometrics/reference/countries.md)`(``ct``, analysis ``=`` ``"timing"``, n ``=`` ``15``)`\
-`#> trend_topics: 15 of 53 terms shown; left out: 14 beyond n_per_year = 5 in their median year, 6 below min_freq = 2, 0 outside median_years 2013 to 2026, 18 beyond n = 15`\
-`timed`
-
-**Trend topics of countries: 15 terms, median years 2017 to 2024**
+`median_years`` ``<-`` `[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``timed``, table ``=`` ``"trend_topics"``)`\
+`median_years`
 
 | term           | frequency | year_q1 | year_median | year_q3 | rank |
 |:---------------|----------:|--------:|------------:|--------:|-----:|
@@ -568,151 +381,40 @@ the order in which the countries came to the field.
 | Germany        |        33 |    2020 |        2023 |    2025 |    1 |
 | Spain          |        12 |    2023 |        2024 |    2025 |    1 |
 
-**terms**
-
-| term           | frequency | year_q1 | year_median | year_q3 | rank | status            |
-|:---------------|----------:|--------:|------------:|--------:|-----:|:------------------|
-| Slovakia       |         1 |    2013 |        2013 |    2013 |    1 | below_min_freq    |
-| Israel         |         8 |    2012 |        2014 |    2025 |    1 | beyond_n          |
-| Romania        |         1 |    2014 |        2014 |    2014 |    2 | below_min_freq    |
-| Italy          |        11 |    2017 |        2017 |    2019 |    1 | shown             |
-| Puerto Rico    |         1 |    2018 |        2018 |    2018 |    1 | below_min_freq    |
-| Brazil         |        13 |    2018 |        2019 |    2021 |    1 | shown             |
-| Sweden         |        10 |    2017 |        2019 |    2024 |    2 | shown             |
-| Denmark        |         9 |    2017 |        2019 |    2021 |    3 | beyond_n          |
-| Australia      |         7 |    2018 |        2019 |    2022 |    4 | beyond_n          |
-| Greece         |         6 |    2018 |        2019 |    2020 |    5 | beyond_n          |
-| Singapore      |         4 |    2018 |        2019 |    2020 |    6 | beyond_n_per_year |
-| China          |         3 |    2019 |        2019 |    2019 |    7 | beyond_n_per_year |
-| France         |         3 |    2018 |        2019 |    2022 |    8 | beyond_n_per_year |
-| Peru           |         2 |    2018 |        2019 |    2020 |    9 | beyond_n_per_year |
-| United States  |       390 |    2016 |        2020 |    2023 |    1 | shown             |
-| United Kingdom |        28 |    2015 |        2020 |    2023 |    2 | shown             |
-| Finland        |        24 |    2018 |        2020 |    2022 |    3 | shown             |
-| New Zealand    |        11 |    2017 |        2020 |    2022 |    4 | shown             |
-| Hungary        |         2 |    2018 |        2020 |    2022 |    5 | beyond_n          |
-| Turkey         |        28 |    2020 |        2021 |    2023 |    1 | shown             |
-
-*20 of 53 rows shown; print(x, n = "all") shows every row,
-get_results(x, "terms") is the table.*
-
-The message counts the countries left out, each under one rule
-(`n_per_year`, `min_freq`, `median_years` or `n`), and the table `terms`
-lists every country with its status. Italy has the earliest median year
-of the fifteen countries shown (2017), then Brazil and Sweden (2019);
-the United States, the United Kingdom, Finland and New Zealand have
-their median in 2020. Germany (2023) and Spain (2024) have the latest
-medians, which matches their rising shares in the trends above.
-
 \
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``timed``)`
 
 ![](countries_files/figure-html/countries-timing-plot-1.png)
 
-## The countries in one call
+The median publication years of the 15 countries shown range from 2017
+to 2024. Italy has the earliest median (2017), followed by Brazil and
+Sweden (2019). The United States, the United Kingdom, Finland and New
+Zealand have a median of 2020. Germany (2023) and Spain (2024) have the
+latest medians.
 
-The analyses above are also run together:
-[`countries()`](https://pak.dynasite.org/scientometrics/reference/countries.md)
-with `analysis = "all"` runs every one, and `n`, `span` and `remove` go
-to each analysis that has them.
-
-\
-`whole`` ``<-`` `[`countries`](https://pak.dynasite.org/scientometrics/reference/countries.md)`(``ct``, analysis ``=`` ``"all"``, n ``=`` ``10``)`\
-`#> trend_topics: 10 of 53 terms shown; left out: 14 beyond n_per_year = 5 in their median year, 6 below min_freq = 2, 0 outside median_years 2013 to 2026, 23 beyond n = 10`\
-`whole`\
-`#> countries(): 8 analyses`\
-`#>   descriptives   10 rows`\
-`#>   trends         200 rows`\
-`#>   collaboration  10 rows`\
-`#>   distribution   17 rows`\
-`#>   concentration  10 rows`\
-`#>   thresholds     7 rows`\
-`#>   combinations   8 rows`\
-`#>   timing         10 rows`\
-`#> Take a table with get_results(x, analysis = "descriptives")`
-
-In this one call each analysis runs with its defaults and the `n` given:
-the trends read every year, and the combinations are those of the
-corresponding author’s country, so each is one country alone. For the
-sets of countries on the papers, run the combinations alone with
-`column = "country"`, as above.
-
-The figures of all the analyses together:
+## Further tables and figures
 
 \
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``whole``)`
-
-![](countries_files/figure-html/countries-plot-1.png)![](countries_files/figure-html/countries-plot-2.png)![](countries_files/figure-html/countries-plot-3.png)![](countries_files/figure-html/countries-plot-4.png)![](countries_files/figure-html/countries-plot-5.png)![](countries_files/figure-html/countries-plot-6.png)![](countries_files/figure-html/countries-plot-7.png)![](countries_files/figure-html/countries-plot-8.png)
-
-## Every table and figure of the countries
-
-Every table and every figure of the countries is taken from the one
-result of
-[`countries()`](https://pak.dynasite.org/scientometrics/reference/countries.md),
-in the same way.
-
-\
-`# Run: countries(data, analysis = )`\
-`whole`` ``<-`` `[`countries`](https://pak.dynasite.org/scientometrics/reference/countries.md)`(``ct``)``                                       ``# the three core analyses`\
-`whole`` ``<-`` `[`countries`](https://pak.dynasite.org/scientometrics/reference/countries.md)`(``ct``, analysis ``=`` ``"all"``, n ``=`` ``10``)``             ``# every analysis; n, span and remove go to each`\
-`shared`` ``<-`` `[`countries`](https://pak.dynasite.org/scientometrics/reference/countries.md)`(``ct``, analysis ``=`` ``"collaboration"``, n ``=`` ``15``)``  ``# one analysis, with its own arguments`\
-`fractional`` ``<-`` `[`countries`](https://pak.dynasite.org/scientometrics/reference/countries.md)`(``ct``, analysis ``=`` ``"descriptives"``, counting ``=`` ``"fractional"``)``  ``# papers shared among the countries`\
-`whole`` ``<-`` `[`countries`](https://pak.dynasite.org/scientometrics/reference/countries.md)`(``ct``, plot ``=`` ``TRUE``)``                          ``# run and draw in one call`\
-\
-`# Tables: get_results(whole, analysis = , table = )`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``whole``)``                                                  ``# the main table of each analysis, as a named list`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``whole``, analysis ``=`` ``"descriptives"``)``                       ``# papers, years, authors, citations of each country`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``whole``, analysis ``=`` ``"trends"``)``                             ``# papers and share of each country in each year`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``whole``, analysis ``=`` ``"trends"``, table ``=`` ``"tests"``)``            ``# the test of trend of each country`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``whole``, analysis ``=`` ``"collaboration"``)``                      ``# papers, scp, mcp and citations of each country`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``whole``, analysis ``=`` ``"distribution"``)``                       ``# countries with one paper, two papers ...`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``whole``, analysis ``=`` ``"distribution"``, table ``=`` ``"summary"``)``    ``# mean, median, quantiles of the papers per country`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``whole``, analysis ``=`` ``"concentration"``)``                      ``# Gini, HHI, top shares, countries for half`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``whole``, analysis ``=`` ``"thresholds"``)``                         ``# countries with at least 1, 2, 5 ... papers`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``whole``, analysis ``=`` ``"combinations"``)``                       ``# the sets of countries on the papers`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``whole``, analysis ``=`` ``"timing"``)``                             ``# quartiles of the years of each country shown`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``whole``, analysis ``=`` ``"timing"``, table ``=`` ``"terms"``)``            ``# every country, with why it is shown or not`\
-\
-`# Figures: plot(whole, analysis = )`\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``whole``)``                                                         ``# the figure of every analysis`\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``whole``, analysis ``=`` ``"descriptives"``)``                              ``# papers of each country`\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``whole``, analysis ``=`` ``"descriptives"``, type ``=`` ``"treemap"``)``            ``# the same as a treemap`\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``whole``, analysis ``=`` ``"trends"``)``                                    ``# papers of each country, year by year`\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``whole``, analysis ``=`` ``"trends"``, measure ``=`` ``"percent"``)``               ``# the share of each year's papers`\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``whole``, analysis ``=`` ``"collaboration"``)``                             ``# single- and multiple-country papers`\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``whole``, analysis ``=`` ``"collaboration"``, type ``=`` ``"map"``)``               ``# the countries on a world map`\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``whole``, analysis ``=`` ``"distribution"``)``                              ``# countries by number of papers`\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``whole``, analysis ``=`` ``"concentration"``)``                             ``# the Lorenz curve`\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``whole``, analysis ``=`` ``"thresholds"``)``                                ``# shares of countries and papers above each threshold`\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``whole``, analysis ``=`` ``"combinations"``)``                              ``# the UpSet plot of the combinations`\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``whole``, analysis ``=`` ``"timing"``)``                                    ``# the years of each country`
+[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``trends``, table ``=`` ``"trends"``)``          ``# papers and share of each country and year`\
+[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``spread``, table ``=`` ``"distribution"``)``    ``# number of countries at each number of papers`\
+[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``timed``, table ``=`` ``"terms"``)``            ``# publication years of all countries`\
+[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``described``, type ``=`` ``"treemap"``)``              ``# output as a treemap`\
+[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``fractional``)``                               ``# output by fractional counting`\
+[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``trends``)``                                   ``# papers of each country and year`\
+[`plot_map`](https://pak.dynasite.org/scientometrics/reference/plot_map.md)`(``ct``, links ``=`` ``TRUE``)``                   ``# collaboration between countries on a map`
 
 ## References
 
-Apiola, M., López-Pernas, S., & Saqr, M. (Eds.). (2023). *Past, present
-and future of computing education research: A global perspective*.
-Springer. <https://doi.org/10.1007/978-3-031-25336-2>
+Agbo, F. J., Ntinda, M., López-Pernas, S., Saqr, M., & Apiola, M.
+(2023). Computing education research in the Global South. In M. Apiola,
+S. López-Pernas, & M. Saqr (Eds.), *Past, present and future of
+computing education research: A global perspective* (pp. 311–333).
+Springer. <https://doi.org/10.1007/978-3-031-25336-2_15>
 
 Apiola, M., Saqr, M., López-Pernas, S., & Tedre, M. (2022). Computing
 education research compiled: Keyword trends, building blocks, creators,
 and dissemination. *IEEE Access, 10*, 27041–27068.
 <https://doi.org/10.1109/ACCESS.2022.3157609>
-
-Bobrowicz, K., López-Pernas, S., Teuber, Z., Saqr, M., & Greiff, S.
-(2024). Prospects in the field of learning and individual differences:
-Examining the past to forecast the future using bibliometrics. *Learning
-and Individual Differences, 109*, 102399.
-<https://doi.org/10.1016/j.lindif.2023.102399>
-
-Gini, C. (1912). *Variabilità e mutabilità*. Tipografia di Paolo
-Cuppini.
-
-Hamed, K. H., & Rao, A. R. (1998). A modified Mann-Kendall trend test
-for autocorrelated data. *Journal of Hydrology, 204*(1–4), 182–196.
-<https://doi.org/10.1016/S0022-1694(97)00125-X>
-
-Hirschman, A. O. (1964). The paternity of an index. *The American
-Economic Review, 54*(5), 761–762.
 
 Lex, A., Gehlenborg, N., Strobelt, H., Vuillemot, R., & Pfister, H.
 (2014). UpSet: Visualization of intersecting sets. *IEEE Transactions on
@@ -723,41 +425,12 @@ López-Pernas, S., Saqr, M., & Apiola, M. (2023). Scientometrics: A
 concise introduction and a detailed methodology for mapping the
 scientific field of computing education research. In M. Apiola, S.
 López-Pernas, & M. Saqr (Eds.), *Past, present and future of computing
-education research: A global perspective* (pp. 79–99). Springer.
+education research: A global perspective* (pp. 79–99). Springer.
 <https://doi.org/10.1007/978-3-031-25336-2_5>
-
-Lorenz, M. O. (1905). Methods of measuring the concentration of wealth.
-*Publications of the American Statistical Association, 9*(70), 209–219.
-<https://doi.org/10.1080/15225437.1905.10503443>
-
-Luukkonen, T., Persson, O., & Sivertsen, G. (1992). Understanding
-patterns of international scientific collaboration. *Science,
-Technology, & Human Values, 17*(1), 101–126.
-<https://doi.org/10.1177/016224399201700106>
 
 Luukkonen, T., Tijssen, R. J. W., Persson, O., & Sivertsen, G. (1993).
 The measurement of international scientific collaboration.
 *Scientometrics, 28*(1), 15–36. <https://doi.org/10.1007/BF02016282>
-
-Mann, H. B. (1945). Nonparametric tests against trend. *Econometrica,
-13*(3), 245–259. <https://doi.org/10.2307/1907187>
-
-Priem, J., Piwowar, H., & Orr, R. (2022). OpenAlex: A fully-open index
-of scholarly works, authors, venues, institutions, and concepts.
-<https://doi.org/10.48550/arXiv.2205.01833>
-
-Saqr, M., Ng, K., Oyelere, S. S., & Tedre, M. (2021). People, ideas,
-milestones: A scientometric study of computational thinking. *ACM
-Transactions on Computing Education, 21*(3), 1–17.
-<https://doi.org/10.1145/3445984>
-
-Saqr, M., Poquet, O., & López-Pernas, S. (2022). Networks in education:
-A travelogue through five decades. *IEEE Access, 10*, 32361–32380.
-<https://doi.org/10.1109/ACCESS.2022.3159674>
-
-Sen, P. K. (1968). Estimates of the regression coefficient based on
-Kendall’s tau. *Journal of the American Statistical Association,
-63*(324), 1379–1389. <https://doi.org/10.1080/01621459.1968.10480934>
 
 Waltman, L., & van Eck, N. J. (2015). Field-normalized citation impact
 indicators and the choice of an appropriate counting method. *Journal of

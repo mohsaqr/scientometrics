@@ -1,22 +1,9 @@
-# Build a co-authorship, co-word or other bibliometric network
+# Construct a bibliometric network
 
-`network_of()` builds the network of one field of the papers with the
-bibnets package: who writes with whom, which keywords appear together,
-which countries or institutions collaborate, which sources or references
-share papers. It answers which entries of a field are linked through the
-papers, and how strongly, and returns the links as a data frame that the
-functions of bibnets take as it is.
-
-Two entries are linked when they appear in the same paper. The arguments
-`counting`, `similarity`, `threshold`, `min_occur` and `n` (the `top_n`
-of bibnets) are those of bibnets, with the same defaults and the same
-meaning; nothing is added to them and nothing is chosen for them. The
-data is first cut to `span` and, with `remove`, the values to leave out
-are taken from the column the network is built from.
-[`figure_network()`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)
-and
-[`figure_map()`](https://pak.dynasite.org/scientometrics/reference/figure_map.md)
-take the same arguments.
+A bibliometric network consists of the entries of a field, such as
+authors or keywords, and weighted links between them. `network_of()`
+constructs the network of one field with the bibnets package and returns
+the links as a data frame.
 
 ## Usage
 
@@ -44,128 +31,153 @@ network_of(
 
 - data:
 
-  A bibliography, one row per paper: a data frame with the tidy columns
-  of
+  A bibliography, one row per paper, with the columns of
+  [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md)
+  and
   [`data_tidy()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md)
-  (`authors`, `journal`, `keywords`, `year` ...) or a bibliometrix data
-  frame (`AU`, `SO`, `DE`, `PY` ...). Several values of one paper share
-  a cell, separated by `sep`.
+  (`authors`, `journal`, `keywords`, `year` ...), or a bibliometrix data
+  frame (`AU`, `SO`, `DE`, `PY` ...). Several values in one cell are
+  separated by `sep`.
 
 - network:
 
-  The nodes: `"authors"` (default), `"keywords"`, `"keywords_plus"`,
-  `"countries"`, `"institutions"`, `"sources"` or `"references"`. Each
-  goes to its bibnets function:
-  [`bibnets::author_network()`](https://rdrr.io/pkg/bibnets/man/author_network.html),
-  [`bibnets::keyword_network()`](https://rdrr.io/pkg/bibnets/man/keyword_network.html),
-  [`bibnets::country_network()`](https://rdrr.io/pkg/bibnets/man/country_network.html),
-  [`bibnets::institution_network()`](https://rdrr.io/pkg/bibnets/man/institution_network.html),
-  [`bibnets::source_network()`](https://rdrr.io/pkg/bibnets/man/source_network.html),
-  [`bibnets::reference_network()`](https://rdrr.io/pkg/bibnets/man/reference_network.html).
+  Nodes of the network: `"authors"` (default), `"keywords"`,
+  `"keywords_plus"`, `"countries"`, `"institutions"`, `"sources"` or
+  `"references"`.
 
 - counting:
 
-  How a paper counts for a link, as in bibnets: `"full"` (default),
-  `"fractional"`, `"paper"`, `"strength"`, and for authors the methods
-  by position (`"harmonic"`, `"arithmetic"`, `"geometric"`,
-  `"first_last"` and the others).
+  Counting method of bibnets: `"full"` (default), `"fractional"`,
+  `"paper"` or `"strength"`; for authors also the methods by position on
+  the byline, such as `"harmonic"`, `"arithmetic"`, `"geometric"` and
+  `"first_last"`.
 
 - similarity:
 
-  How a link is put in proportion to its two ends, as in bibnets:
+  Normalisation of the weights by the frequencies of the two entries:
   `"none"` (default), `"association"`, `"cosine"`, `"jaccard"`,
   `"inclusion"` or `"equivalence"`.
 
 - threshold:
 
-  The smallest weight a link is kept at. Default 0: all.
+  Minimum weight of a link. Default 0, all links.
 
 - min_occur:
 
-  The fewest papers an entry is kept with. Default 1.
+  Minimum number of papers per entry. Default 1. bibnets does not apply
+  it with a counting method by position.
 
 - n:
 
-  Keep the `n` entries with most papers and the links among them (the
-  `top_n` of bibnets): a whole number of 1 or more; `NULL`, `Inf` or
-  `"all"` keeps every entry. Default `NULL`: every entry.
+  Number of entries in the network, the most frequent first; a positive
+  integer. Default `NULL`, all entries, as are `Inf` and `"all"`.
 
 - column:
 
-  The column that holds the nodes. Default `NULL`: `AU`, `DE`, `ID`,
-  `AU_CO`, `AU_UN`, `SO` or `CR`.
+  Column of the nodes. Default `NULL`, the column of the field: `AU`,
+  `DE`, `ID`, `AU_CO`, `AU_UN`, `SO` or `CR`.
 
 - sep:
 
-  The separator between the values of one cell. Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - span:
 
-  The years to describe: the first and the last, such as
-  `c(1980, 2025)`, both included; `NA` leaves an end open, as in
-  `c(2000, NA)`. Papers outside it, and papers without a year, are left
-  out before anything is counted, so the result is that of the same call
-  on those papers alone. Default `NULL`: every paper.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers.
 
 - remove:
 
-  Values left out of the entries described: the search terms of the
-  study or words too general to say anything. A character vector, or a
-  data frame or file whose first column holds them. Only a whole value
-  is left out, never part of one; capitals and spacing are overlooked.
-  The data is not changed, and a message counts what was left out.
-  Default `NULL`: nothing.
+  Values excluded from the counts, such as the search terms of the
+  study: a character vector, or a data frame, .xlsx or .csv file with
+  the values in the first column. Whole values are matched, ignoring
+  case and repeated spaces. Default `NULL`.
 
 - cited:
 
-  The references of the papers, for papers read without them: the table
-  of
+  References of the papers, for papers read without references: the
+  table of
   [`reference_read()`](https://pak.dynasite.org/scientometrics/reference/reference_read.md)
-  (or
-  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md))
-  read with `id`, matched to `data` by `id` (see
-  [`reference_read()`](https://pak.dynasite.org/scientometrics/reference/reference_read.md)).
-  The references of a paper without a year are not in the table. Default
-  `NULL`: the references are in `data`.
+  or
+  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md),
+  read with `id` and matched to `data` by `id`. The table excludes
+  references of papers without a year. Default `NULL`, the references in
+  `data`.
 
 - ...:
 
   Further arguments of the bibnets function, such as `type`, `attention`
-  or `self_loops`. `top_n`, the earlier name of `n`, is taken for this
-  version with a warning of class `scientometrics_renamed`.
+  or `self_loops`. The earlier argument name `top_n` for `n` is accepted
+  with a warning.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 ## Value
 
-A `bibnets_network`, a data frame as bibnets returns it, one row per
-link: `from`, `to`, `weight` (after `counting` and `similarity`) and
-`count` (the papers the two share). bibnets writes the entries in
-capitals. [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html)
-gives the plain data frame, and
-[`bibnets::prune()`](https://rdrr.io/pkg/bibnets/man/prune.html),
-[`bibnets::backbone()`](https://rdrr.io/pkg/bibnets/man/backbone.html),
-[`bibnets::to_igraph()`](https://rdrr.io/pkg/bibnets/man/to_igraph.html)
-and the other bibnets functions take it as it is.
+A `bibnets_network`, a data frame with one row per link:
 
-Raises `scientometrics_bad_input` when `data` is not a data frame, the
-column is missing or `sep` is not one string, and
-`scientometrics_missing_package` when bibnets is not installed. An
-argument bibnets refuses is refused by bibnets, with its own error.
+- `from`, `to`: the two entries, in capitals;
+
+- `weight`: weight of the link, after `counting` and `similarity`;
+
+- `count`: number of papers in common; for sources, number of references
+  in common.
+
+## Method
+
+Each network is constructed by a function of bibnets, with the default
+`type` of that function:
+
+- `"authors"`, `"countries"`, `"institutions"`: co-authorship. Two
+  entries are linked by the papers they have in common
+  ([`bibnets::author_network()`](https://rdrr.io/pkg/bibnets/man/author_network.html),
+  [`bibnets::country_network()`](https://rdrr.io/pkg/bibnets/man/country_network.html),
+  [`bibnets::institution_network()`](https://rdrr.io/pkg/bibnets/man/institution_network.html)).
+
+- `"keywords"`, `"keywords_plus"`: co-occurrence. Two keywords are
+  linked by the papers with both
+  ([`bibnets::keyword_network()`](https://rdrr.io/pkg/bibnets/man/keyword_network.html)).
+
+- `"sources"`: bibliographic coupling. Two sources are linked by the
+  references cited in both
+  ([`bibnets::source_network()`](https://rdrr.io/pkg/bibnets/man/source_network.html)).
+
+- `"references"`: co-citation. Two references are linked by the papers
+  that cite both
+  ([`bibnets::reference_network()`](https://rdrr.io/pkg/bibnets/man/reference_network.html)).
+
+The arguments `counting`, `similarity`, `threshold` and `min_occur`, and
+`n` as `top_n`, are passed to bibnets, where the methods are defined.
+
+## Conditions
+
+- Error `scientometrics_bad_input`: invalid argument; no column for the
+  nodes; no paper in `span`; `remove` with the references of `cited`.
+
+- Error `scientometrics_missing_package`: bibnets is not installed.
+
+- Warning `scientometrics_renamed`: use of `top_n`.
+
+- Message: number of values excluded by `remove`, and the values not
+  found.
+
+Invalid values of the arguments of bibnets raise the errors of bibnets.
 
 ## See also
 
-[`figure_network()`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)
+[`plot_network()`](https://pak.dynasite.org/scientometrics/reference/plot_network.md)
 and
-[`figure_map()`](https://pak.dynasite.org/scientometrics/reference/figure_map.md)
-to draw the network,
+[`plot_map()`](https://pak.dynasite.org/scientometrics/reference/plot_map.md)
+to draw the network;
+[`networks()`](https://pak.dynasite.org/scientometrics/reference/networks.md)
+to analyse networks;
 [`keyword_cooccurrence()`](https://pak.dynasite.org/scientometrics/reference/keyword_cooccurrence.md)
-for the links between two different fields,
-[`bibnets::author_network()`](https://rdrr.io/pkg/bibnets/man/author_network.html).
+for the association between two fields.
 
 ## Examples
 

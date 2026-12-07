@@ -71,9 +71,11 @@ same name are kept, the second with `.1` after its name
 ([`make.unique()`](https://rdrr.io/r/base/make.unique.html)).
 
 A list-column is written as text, its values joined by `"; "` and its
-missing values dropped; a cell with no value is `NA`. Every other column
-is kept as it is. The `id` is made here, `P00001`, `P00002`, ... in the
-order of the rows, unless the data has one, which is then kept.
+missing values dropped; a cell with no value is `NA`. A `";"` inside one
+of the references of such a list would part it in two, so it is written
+`","`, and `"%3B"` inside a DOI. Every other column is kept as it is.
+The `id` is made here, `P00001`, `P00002`, ... in the order of the rows,
+unless the data has one, which is then kept.
 [`data_long()`](https://pak.dynasite.org/scientometrics/reference/data_long.md)
 gives one row per value of a field of several values.
 
@@ -128,7 +130,7 @@ author_descriptives(papers)
 #>               66.67               0.5
 #>              100.00               1.0
 #> 
-#> Figures: plot(x), figure_bar(x), figure_treemap(x), figure_marimekko(x), figure_waffle(x)
+#> Figures: plot(x), plot_bar(x), plot_treemap(x), plot_marimekko(x), plot_waffle(x)
 data_bibliometrix(papers)
 #>            id                    AU                       DE   PY
 #> P00001 P00001 SAQR M;LOPEZ-PERNAS S LEARNING ANALYTICS;MOOCS 2023

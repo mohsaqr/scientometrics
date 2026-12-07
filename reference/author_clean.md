@@ -140,19 +140,19 @@ A name is read as written: `Family, Given`, the short form of Scopus
   most of its papers use. The identifiers are Scopus author IDs (the
   column `author_ids` of a Scopus CSV export read by
   [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md),
-  or `ids`) or, in a Web of Science export, ORCIDs. Web of Science
-  writes an ORCID beside the name of the ORCID record, not in the order
-  of the byline, so an ORCID is used only where its family name is in
-  the name of exactly one author of the paper; the others are counted in
-  the message. The author IDs of OpenAlex are not used: OpenAlex already
-  writes one name for each.
+  or `ids`), the author IDs of OpenAlex (the same column, where the
+  identifiers are one for each author of the paper) or, in a Web of
+  Science export, ORCIDs. Web of Science writes an ORCID beside the name
+  of the ORCID record, not in the order of the byline, so an ORCID is
+  used only where its family name is in the name of exactly one author
+  of the paper; the others are counted in the message.
 
 Identifiers are used whenever the data has them and `include` is left at
 its default, since they join the spellings of one author without reading
 the names. Measured on real exports with ORCIDs as the referee, about 1
 Scopus author ID in 120 holds two people, which agrees with the
-precision of 98.1% that Scopus reports (Baas et al., 2020). Give
-`include` without `"ids"` to leave the identifiers unused.
+precision of 98.1% that Scopus reports. Give `include` without `"ids"`
+to leave the identifiers unused.
 
 Of the forms that are one name, the one kept is a spelled-out name
 before initials, then the form in most papers, then the form with fewer
@@ -161,35 +161,22 @@ written without special characters.
 
 The finders of `find` only look for pairs for the sheet; they merge
 nothing. `"spelling"` takes pairs whose three-letter chunks have a
-Jaccard similarity of at least 0.7, proposed by MinHash (Broder, 1997)
-so that all pairs are never compared. `"word_order"` takes the same
-words in another order, which finds a compound family name written two
-ways (`Buckingham Shum, Simon` and `Shum, Simon Buckingham`).
-`"fingerprint"` takes the same set of letter pairs, which finds a stray
-space or hyphen. `"edit"` takes an edit similarity of at least 0.9,
-\$\$s = 1 - \frac{d(a, b)}{\max(\|a\|, \|b\|)},\$\$ where \\(d\\) is the
-Levenshtein distance and \\(\|a\|\\) the number of characters, on the
-names in capitals without accents and signs; a name is compared only
-with the names that start with the same two letters, so a slip in the
-first two letters is not found.
+Jaccard similarity of at least 0.7, proposed by MinHash so that all
+pairs are never compared. `"word_order"` takes the same words in another
+order, which finds a compound family name written two ways
+(`Buckingham Shum, Simon` and `Shum, Simon Buckingham`). `"fingerprint"`
+takes the same set of letter pairs, which finds a stray space or hyphen.
+`"edit"` takes an edit similarity of at least 0.9, \$\$s = 1 -
+\frac{d(a, b)}{\max(\|a\|, \|b\|)},\$\$ where \\(d\\) is the Levenshtein
+distance and \\(\|a\|\\) the number of characters, on the names in
+capitals without accents and signs; a name is compared only with the
+names that start with the same two letters, so a slip in the first two
+letters is not found.
 
 The sheet has one row per pair. Co-authors in common are the evidence
 that two names are one person, and the pairs with most of them come
 first; they are not proof. Short names are the weak point of every
 measure here (`Chen, Li` and `Chen, Xi` are 0.86 alike).
-
-## References
-
-Baas, J., Schotten, M., Plume, A., Côté, G., & Karimi, R. (2020). Scopus
-as a curated, high-quality bibliometric data source for academic
-research in quantitative science studies. *Quantitative Science Studies,
-1*(1), 377-386.
-[doi:10.1162/qss_a_00019](https://doi.org/10.1162/qss_a_00019)
-
-Broder, A. Z. (1997). On the resemblance and containment of documents.
-In *Proceedings. Compression and Complexity of SEQUENCES 1997* (pp.
-21-29). IEEE.
-[doi:10.1109/SEQUEN.1997.666900](https://doi.org/10.1109/SEQUEN.1997.666900)
 
 ## See also
 
@@ -235,8 +222,8 @@ author_clean(papers, include = c("accents", "initials"))
 sheet <- tempfile(fileext = ".csv")
 cleaned <- author_clean(papers, decisions = sheet)
 #> author_clean: 5 written forms are 3 names; 3 papers changed; forms treated as one when they differ only by capitals, spacing, accents
-#> clean_authors: 1 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpMDH8WX/file62a11295baa.csv (1 initials)
-#> clean_authors: answer yes or no in `merge`, then data_replace(data, "authors", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpMDH8WX/file62a11295baa.csv")
+#> clean_authors: 1 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpmZ482f/file11c034a347542.csv (1 initials)
+#> clean_authors: answer yes or no in `merge`, then data_replace(data, "authors", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpmZ482f/file11c034a347542.csv")
 pairs <- utils::read.csv(sheet)
 answered <- transform(pairs, merge = "yes")
 answered

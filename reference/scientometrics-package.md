@@ -1,4 +1,4 @@
-# scientometrics: cleaning, describing and mapping scholarly literature
+# scientometrics: Bibliometric Analysis for Science of Science
 
 The package carries a scientometric study from the exported records to
 the tables and figures of a paper. Every verb works on one shape of
@@ -54,7 +54,7 @@ and also takes a bibliometrix data frame as it is.
 
 - draw for print:
   [`plot()`](https://rdrr.io/r/graphics/plot.default.html) and
-  [`figure_save()`](https://pak.dynasite.org/scientometrics/reference/figure_save.md);
+  [`plot_save()`](https://pak.dynasite.org/scientometrics/reference/plot_save.md);
   in a Quarto or R Markdown document a result is shown as tables
   ([knit_print](https://pak.dynasite.org/scientometrics/reference/knit_print.md)).
 
@@ -96,27 +96,16 @@ which takes the tables of any result.
   tests of trend. `author_` and `keyword_` follow single entries;
   `authorship_`, `vocabulary_` and `field_` the whole.
 
-- `plot = TRUE` in an analysis draws its default figure; the `figure_`
+- `plot = TRUE` in an analysis draws its default figure; the `plot_`
   functions
-  ([`figure_bar()`](https://pak.dynasite.org/scientometrics/reference/figure_bar.md),
-  [`figure_bands()`](https://pak.dynasite.org/scientometrics/reference/figure_bands.md),
-  [`figure_lines()`](https://pak.dynasite.org/scientometrics/reference/figure_lines.md)
+  ([`plot_bar()`](https://pak.dynasite.org/scientometrics/reference/plot_bar.md),
+  [`plot_bands()`](https://pak.dynasite.org/scientometrics/reference/plot_bands.md),
+  [`plot_lines()`](https://pak.dynasite.org/scientometrics/reference/plot_lines.md)
   and more) choose another. Printing a result names the figures that
   apply to it.
 
 - [`get_results()`](https://pak.dynasite.org/scientometrics/reference/get_results.md)
   takes the tables of a result.
-
-The earlier names work for one more version with a warning: see
-[renamed](https://pak.dynasite.org/scientometrics/reference/renamed.md).
-
-## References
-
-López-Pernas, S., Saqr, M., & Apiola, M. (2023). Scientometrics: A
-concise introduction and a detailed methodology for mapping the
-scientific field of computing education research. In *Past, Present and
-Future of Computing Education Research* (pp. 79-99). Springer.
-[doi:10.1007/978-3-031-25336-2_5](https://doi.org/10.1007/978-3-031-25336-2_5)
 
 ## See also
 
@@ -130,13 +119,13 @@ Useful links:
 
 ## Author
 
-**Maintainer**: Mohammed Saqr <saqr@saqr.me>
-([ORCID](https://orcid.org/0000-0001-5881-3109)) \[copyright holder\]
+**Maintainer**: Sonsoles López-Pernas <sonsoles.lopez@uef.fi>
+([ORCID](https://orcid.org/0000-0002-9621-1392)) \[copyright holder\]
 
 Authors:
 
+- Sonsoles López-Pernas <sonsoles.lopez@uef.fi>
+  ([ORCID](https://orcid.org/0000-0002-9621-1392)) \[copyright holder\]
+
 - Mohammed Saqr <saqr@saqr.me>
   ([ORCID](https://orcid.org/0000-0001-5881-3109)) \[copyright holder\]
-
-- Sonsoles López-Pernas ([ORCID](https://orcid.org/0000-0002-9621-1392))
-  \[copyright holder\]

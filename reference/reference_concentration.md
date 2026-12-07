@@ -1,12 +1,9 @@
-# Measure how concentrated the citations to cited works are, year by year
+# Measure the concentration of citations over cited works
 
-`reference_concentration()` measures, for each citing year, how
-unequally the citations made that year are spread over the works they
-cite: the Gini coefficient, the Herfindahl index and its effective
-number of works, the share held by the most cited works, and how few
-works hold half of the citations. It answers whether a field cites a
-narrow canon or a broad literature, and whether that canon narrows over
-time.
+Concentration is the inequality of the distribution of citations over
+the cited works. `reference_concentration()` estimates, for each citing
+year, the Gini coefficient, the Herfindahl-Hirschman index, the
+effective number of works and the share of the most cited works.
 
 ## Usage
 
@@ -29,167 +26,137 @@ reference_concentration(
 
 - data:
 
-  A bibliography with one row per paper (tidy columns `references` and
-  `year`, or bibliometrix's `CR` and `PY`), or the table of
-  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md),
-  which is read once for every `reference_` verb.
+  A bibliography, one row per paper, with the cited references and the
+  publication year (`references` and `year`, or `CR` and `PY`), or the
+  table of
+  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md)
+  or
+  [`reference_read()`](https://pak.dynasite.org/scientometrics/reference/reference_read.md).
 
 - share:
 
-  The shares of the most cited works to report, as proportions above 0
-  and up to 1. Default `c(0.001, 0.01, 0.1)`: the top 0.1%, 1% and 10%.
-  They are sorted and each is one column; values whose percents are
-  equal to 15 significant digits are one column.
+  Proportions of most cited works for `top_<x>_percent_share`, above 0
+  and up to 1. Default `c(0.001, 0.01, 0.1)`, the top 0.1%, 1% and 10%.
 
 - identity:
 
-  How a cited work is known: `"work"` (default) or `"text"`; see
+  Identification of cited works: `"work"` (default), by first author,
+  year and first page, or `"text"`, by the whole reference; see
   [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md).
-  A table of
-  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md)
-  keeps the identity it was read with.
+  A table of references retains the identification used to create the
+  table, and a different value is an error.
 
 - sep:
 
-  The separator between the references of a paper. Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - span:
 
-  The citing years to keep, such as `c(1990, 2025)`; `NA` leaves an end
-  open. Default `NULL`: every year.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers with a year.
 
 - cited:
 
-  The references of the papers, for papers read without them: the table
-  of
+  Cited references stored apart from the papers: a table of
   [`reference_read()`](https://pak.dynasite.org/scientometrics/reference/reference_read.md)
-  (or
-  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md))
-  read with `id`, matched to `data` by `id`. The references of the
-  papers of `data` are counted from it, as from the table given alone.
-  Default `NULL`: the references are in `data`, or `data` is the table.
+  or
+  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md)
+  created with `id` and matched to the column `id` of `data`, which then
+  contains no references. Default `NULL`.
 
 - ...:
 
-  An argument under its earlier name, taken for this version with a
-  warning of class `scientometrics_renamed`: `top` for `share`. Any
-  other argument is refused.
+  The earlier name `top` of the argument `share`, accepted with a
+  warning.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - n:
 
-  How many rows of each table are shown when the result is printed or
-  shown in a document: a whole number of 1 or more, or `Inf` or `"all"`
-  for every row. Default 20. The analysis returns no ranking of entries,
-  so `n` changes nothing in what is computed or returned: a table of at
-  most 50 rows (or `n`, when that is more) is shown whole, a longer one
-  to its first 20 rows (or `n`).
+  Number of rows printed of each table; a positive integer, `Inf` or
+  `"all"`. Default 20; tables of up to 50 rows are printed in full. The
+  estimates and the returned tables do not depend on `n`.
 
 - plot:
 
-  Whether to draw the result as well: `FALSE` (the default), `TRUE` for
-  its default figure, or the kind of a figure, such as `"bar"`. The
-  result is returned either way.
+  Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
+  type of figure, such as `"bar"`.
 
 ## Value
 
-A `scientometrics_result` with one table,
-`get_results(x, "concentration")`, one row per citing year with a named
-work:
+A `scientometrics_result` with one table.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
+shares of the most cited works by year.
 
-- `year`: the citing year;
+`get_results(x, "concentration")`, one row per citing year with an
+identified work:
 
-- `works`: the distinct works cited that year (\\(n\\));
+- `year`: citing year;
 
-- `citations`: the citations made to them (\\(C\\));
+- `works`: number of works cited, \\(n\\);
 
-- `gini`, `hhi`, `effective_entries`: as in *Details*;
+- `citations`: number of citations, \\(C\\);
 
-- `top_<x>_percent_share`: one column per value of `share`, in
-  increasing order, named by its percent to 15 significant digits
-  whatever `options(digits)` is (`top_0.1_percent_share`,
-  `top_1_percent_share`, ...);
+- `gini`, `hhi`, `effective_entries`: Gini coefficient, HHI and
+  effective number of works;
 
-- `entries_for_half`, `percent_entries_for_half`.
+- `top_<x>_percent_share`: percentage of citations of the most cited
+  \\(x\\) percent of the works, one column per value of `share` in
+  ascending order, such as `top_0.1_percent_share`;
 
-Raises `scientometrics_bad_input` for a bad argument (`share` must be
-proportions above 0 and up to 1), when `data` has no column of
-references or of years, when a year is infinite or not a whole number,
-when no paper has a reference, or when no reference names a work.
+- `entries_for_half`, `percent_entries_for_half`: number of works with
+  half of the citations, and percentage of \\(n\\).
 
-## Details
+## Estimator
 
-A citation is a paper of the year citing a work (a work cited twice in
-one paper counts once). For the \\(n\\) works cited in year \\(t\\),
-with \\(c_i\\) citations each, \\(C = \sum_i c_i\\) and shares \\(s_i =
-c_i / C\\):
+For the \\(n\\) works cited in a year, with \\(c_i\\) citing papers in
+ascending order and \\(C = \sum_i c_i\\) citations in total, \$\$G =
+\frac{\sum\_{i=1}^{n} (2i - n - 1) \\, c_i}{n C}, \qquad \mathrm{HHI} =
+\sum_i \left(\frac{c_i}{C}\right)^2.\$\$
 
-- `gini` \\(= \sum_i \sum_j \|c_i - c_j\| / (2 n^2 \bar{c})\\) (Gini,
-  1912), computed from the counts in increasing order as \\(\sum_i (2i -
-  n - 1) c\_{(i)} / (n C)\\). 0 when every work has the same count; at
-  most \\((n - 1)/n\\). No small-sample correction.
+- `effective_entries` is \\(1 / \mathrm{HHI}\\), the number of equally
+  cited works with the same HHI.
 
-- `hhi` \\(= \sum_i s_i^2\\) (Herfindahl, 1950; Hirschman, 1964), from
-  \\(1/n\\) (even) to 1 (one work): the chance that two citations drawn
-  independently, with replacement, go to the same work.
+- `top_<x>_percent_share` is the percentage of citations received by the
+  \\(\lceil x n / 100 \rceil\\) most cited works.
 
-- `effective_entries` \\(= 1 / \mathrm{hhi}\\): the number of equally
-  cited works with the same HHI (Laakso and Taagepera, 1979).
+- `entries_for_half` is the smallest number of works with at least half
+  of the citations.
 
-- `top_<x>_percent_share`: percent of the citations held by the
-  \\(\lceil x n / 100 \rceil\\) most cited works (at least one), one
-  column for each value of `share` (Chu and Evans, 2021, report the top
-  0.1% and 1%). A product \\(x n / 100\\) that is a whole number up to
-  rounding is that number (the top 7% of 100 works is 7 works, though
-  0.07 x 100 is 7.000000000000001 in floating point). Ties at the
-  cut-off do not change the share.
+## Interpretation
 
-- `entries_for_half`: the fewest works holding half of the citations;
-  `percent_entries_for_half` as a percent of \\(n\\).
+\\(G\\) is 0 for equally cited works and at most \\((n - 1) / n\\),
+without correction for small samples. The HHI ranges from \\(1 / n\\)
+for equally cited works to 1 for a single work, and is the probability
+that two citations sampled with replacement refer to the same work. Most
+works are cited once in a year, and the Gini coefficient is therefore
+small.
 
-These are the measures of
-[`keyword_concentration()`](https://pak.dynasite.org/scientometrics/reference/keyword_concentration.md),
-year by year. Works never cited in the year are not seen, so the shares
-are among cited works only (Chu and Evans measure all papers of a field,
-cited or not); as most works are cited once a year, the Gini of cited
-works is small. A work written two ways is two works and distorts the
-distribution, in no one direction: splitting counts (2, 2) into (2,
-1, 1) raises the Gini from 0 to 1/6 and lowers the HHI from 1/2 to 3/8.
-Clean the references first
-([`reference_clean()`](https://pak.dynasite.org/scientometrics/reference/reference_clean.md)).
+## Assumptions
 
-A year whose references name no work (each is a year alone) has no row.
+- Only works cited in the year are included.
 
-## Status
+- A work in two spellings counts as two works. The effect has no fixed
+  direction: the division of the counts (2, 2) into (2, 1, 1) raises the
+  Gini coefficient from 0 to 1/6 and lowers the HHI from 1/2 to 3/8.
+  [`reference_clean()`](https://pak.dynasite.org/scientometrics/reference/reference_clean.md)
+  unifies the spellings.
 
-**Experimental.** Under review: its arguments, columns and results may
-change without notice. Do not rely on it in published work yet.
+- A work repeated in one paper counts once. References that identify no
+  work are excluded.
 
-## References
+## Conditions
 
-Chu, J. S. G., & Evans, J. A. (2021). Slowed canonical progress in large
-fields of science. *Proceedings of the National Academy of Sciences*,
-118(41), e2021636118.
-[doi:10.1073/pnas.2021636118](https://doi.org/10.1073/pnas.2021636118)
+- Error `scientometrics_bad_input`: invalid argument; no column of
+  references or years; an infinite or fractional year; no paper with a
+  year and references; no reference that identifies a work.
 
-Gini, C. (1912). *Variabilita e mutabilita*. Tipografia di Paolo
-Cuppini.
-
-Herfindahl, O. C. (1950). *Concentration in the steel industry*
-(Doctoral dissertation). Columbia University.
-
-Hirschman, A. O. (1964). The paternity of an index. *American Economic
-Review*, 54(5), 761.
-
-Laakso, M., & Taagepera, R. (1979). "Effective" number of parties: A
-measure with application to West Europe. *Comparative Political
-Studies*, 12(1), 3-27.
-[doi:10.1177/001041407901200101](https://doi.org/10.1177/001041407901200101)
+- Warning `scientometrics_renamed`: an argument under its earlier name.
 
 ## See also
 

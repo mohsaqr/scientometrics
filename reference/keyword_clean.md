@@ -80,7 +80,7 @@ keyword_clean(
 
   A table of replacements applied before anything else: a data frame
   with the columns `OLD` and `NEW`, the path of a `.csv`, `.xlsx` or
-  `.xls` file holding one, an
+  `.xls` file holding one, a
   [`review_ai()`](https://pak.dynasite.org/scientometrics/reference/review_ai.md)
   result or a
   [`review_write()`](https://pak.dynasite.org/scientometrics/reference/review_write.md)
@@ -150,28 +150,16 @@ changed.
 
 The finders of `find` only look for pairs for the sheet; they merge
 nothing. `"spelling"` takes pairs whose three-letter chunks have a
-Jaccard similarity of at least 0.7, proposed by MinHash (Broder, 1997);
-`"word_order"` the same words in another order (`PSYCHOLOGY, CLINICAL`);
+Jaccard similarity of at least 0.7, proposed by MinHash; `"word_order"`
+the same words in another order (`PSYCHOLOGY, CLINICAL`);
 `"fingerprint"` the same set of letter pairs; `"stem"` words with the
-same stems, by the Snowball English stemmer, a revision of Porter's
-(Porter, 1980), which needs SnowballC; `"acronym"` a keyword whose
-letters are the initials of another (`NLP` and
-`NATURAL LANGUAGE PROCESSING`); and `"edit"` an edit similarity of at
-least 0.9 (1 minus the Levenshtein distance over the longer length),
-among keywords that start with the same two letters. Spelled alike is
-not the same concept (`JUSTICE` and `INJUSTICE`), which is why a pair is
-never merged without an answer.
-
-## References
-
-Broder, A. Z. (1997). On the resemblance and containment of documents.
-In *Proceedings. Compression and Complexity of SEQUENCES 1997* (pp.
-21-29). IEEE.
-[doi:10.1109/SEQUEN.1997.666900](https://doi.org/10.1109/SEQUEN.1997.666900)
-
-Porter, M. F. (1980). An algorithm for suffix stripping. *Program,
-14*(3), 130-137.
-[doi:10.1108/eb046814](https://doi.org/10.1108/eb046814)
+same stems, by the Snowball English stemmer, a revision of Porter's,
+which needs SnowballC; `"acronym"` a keyword whose letters are the
+initials of another (`NLP` and `NATURAL LANGUAGE PROCESSING`); and
+`"edit"` an edit similarity of at least 0.9 (1 minus the Levenshtein
+distance over the longer length), among keywords that start with the
+same two letters. Spelled alike is not the same concept (`JUSTICE` and
+`INJUSTICE`), which is why a pair is never merged without an answer.
 
 ## See also
 
@@ -250,8 +238,8 @@ keyword_clean(papers, remove = "learning analytics")
 sheet <- tempfile(fileext = ".csv")
 cleaned <- keyword_clean(papers, decisions = sheet, min_papers = 1)
 #> keywords: 7 keywords from 9 written forms, 3 papers changed
-#> clean_keywords: 3 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpMDH8WX/file62a5c9a0697.csv (1 acronym, 1 combined, 1 plurals, 1 stem)
-#> clean_keywords: answer yes or no in `merge`, then data_replace(data, "keywords", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpMDH8WX/file62a5c9a0697.csv")
+#> clean_keywords: 3 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpmZ482f/file11c0341932796.csv (1 acronym, 1 combined, 1 plurals, 1 stem)
+#> clean_keywords: answer yes or no in `merge`, then data_replace(data, "keywords", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpmZ482f/file11c0341932796.csv")
 utils::read.csv(sheet)
 #>        from                          to          kind similarity papers
 #> 1     MOOCS                        MOOC plurals, stem      0.800      2

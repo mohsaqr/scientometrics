@@ -72,10 +72,10 @@ review_suggest(
 
 ## Value
 
-A `saqr_proposals` object: the pairs, with room for the AI's answers.
-Print it for an overview. `as.data.frame(x)` gives one row per pair, in
-the order above: `pair` (its number), `keyword` (the suggested name),
-`variant`, `decision` (`check` until
+The pairs, with room for the AI's answers. Print it for an overview.
+`as.data.frame(x)` gives one row per pair, in the order above: `pair`
+(its number), `keyword` (the suggested name), `variant`, `decision`
+(`check` until
 [`review_ai()`](https://pak.dynasite.org/scientometrics/reference/review_ai.md)
 fills it), `found_by` (`spelling`, `word order`, `word ending`,
 `acronym`, `meaning`, or several joined by `" + "`), `keyword_papers`,
@@ -90,7 +90,9 @@ have in common, `NA` when they have none), `similarity` (1 minus the
 edit distance over the longer length, rounded to two decimals),
 `example_keyword` and `example_variant` (up to two titles of papers with
 each) and `ai_model`. [`summary()`](https://rdrr.io/r/base/summary.html)
-counts the pairs by `found_by`.
+gives one row per `found_by`: the number of `pairs`, and of these the
+numbers judged `same`, `different` or `unsure`, `failed` and
+`not_asked`. `head(x, n)` keeps the first `n` pairs.
 
 Raises `scientometrics_bad_input` when `data` is not a data frame, when
 a column of `columns` is not in it or holds no text, for a `meaning`
@@ -124,9 +126,9 @@ A pair is suggested when the two keywords differ by
   long form;
 
 - **meaning**: the two mean nearly the same, by a cosine of at least 0.9
-  between their Sentence-BERT embeddings (Reimers & Gurevych, 2019;
-  all-MiniLM-L6-v2, through the sbert package). A narrower term
-  (`CHATBOT` and `SMART CHATBOT`) is not suggested this way.
+  between their Sentence-BERT embeddings (all-MiniLM-L6-v2, through the
+  sbert package). A narrower term (`CHATBOT` and `SMART CHATBOT`) is not
+  suggested this way.
 
 The keyword in more papers is suggested as the name (`keyword`), then
 the shorter, then the first in the alphabet; for an acronym, the long
@@ -141,16 +143,6 @@ right or wrong, and they barely see word order (`TEXT TO SPEECH` and
 [`review_ai()`](https://pak.dynasite.org/scientometrics/reference/review_ai.md)
 and the person decide them. Without `meaning`, the pairs touching most
 papers come first.
-
-## References
-
-Reimers, N., & Gurevych, I. (2019). Sentence-BERT: Sentence embeddings
-using Siamese BERT-networks. In *Proceedings of the 2019 Conference on
-Empirical Methods in Natural Language Processing and the 9th
-International Joint Conference on Natural Language Processing
-(EMNLP-IJCNLP)* (pp. 3982-3992). Association for Computational
-Linguistics.
-[doi:10.18653/v1/D19-1410](https://doi.org/10.18653/v1/D19-1410)
 
 ## See also
 

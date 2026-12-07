@@ -59,10 +59,16 @@ is then written into `origin_merge`, for every record of the call; a
 message says so. A new bibliography cannot take the name of a source
 that another one already holds.
 
-A bibliography read by bibnets (list-columns) is first made tidy with
-[`data_bibnets()`](https://pak.dynasite.org/scientometrics/reference/data_bibnets.md);
-a bibliometrix data frame with
-[`data_tidy()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md).
+Two bibliographies of one database given without names are numbered
+(`"Scopus"`, `"Scopus 2"`).
+
+A bibliography read by bibnets is first made tidy with
+[`data_bibnets()`](https://pak.dynasite.org/scientometrics/reference/data_bibnets.md).
+It is known by the columns every reader of bibnets gives: `id`, `title`,
+`year`, `journal`, and `authors` and `keywords` or `references` as
+list-columns. Any other data frame is made tidy with
+[`data_tidy()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md)
+and keeps its `id` as `origin_id`.
 
 Each database writes authors and references in its own way. bibliometrix
 (`mergeDbSources()`) empties the cited references of a merged collection

@@ -36,11 +36,13 @@ get_results(x, analysis = NULL, measure = NULL, table = NULL)
   `scientometrics_tables`, the result of a subject such as
   [`keywords()`](https://pak.dynasite.org/scientometrics/reference/keywords.md),
   the result of
-  [`data_descriptives()`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md)
-  or a network built by
-  [`networks()`](https://pak.dynasite.org/scientometrics/reference/networks.md);
-  or the list of tables `get_results()` itself returned, to take one of
-  them by its name.
+  [`data_descriptives()`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md),
+  a network built by
+  [`networks()`](https://pak.dynasite.org/scientometrics/reference/networks.md)
+  or a comparison of groups
+  ([compare](https://pak.dynasite.org/scientometrics/reference/compare.md)),
+  whose tables have the column `group`; or the list of tables
+  `get_results()` itself returned, to take one of them by its name.
 
 - analysis:
 
@@ -70,21 +72,20 @@ Each table is a base data frame that also has the class
 `scientometrics_table`, so that a Quarto or R Markdown document shows it
 as a table (numbers rounded, long text shortened, a wide table
 scrolling) and not as console text; in code it is a data frame like any
-other. It holds every row; printed, it is shown by the rule of
-[`print.scientometrics_table_list()`](https://pak.dynasite.org/scientometrics/reference/print.scientometrics_table_list.md),
-as the result itself is: whole up to 50 rows, a longer one to its first
-20 rows (or the `n` asked for) with the call that shows them all,
-`print(x, n = "all")`. With `x` alone: for a single result that holds
-one table, that data frame; for a single result that holds several
-tables, and for every other kind of result (a set of results, an
-analysis, a network, the result of a subject), a named list of data
-frames, one per table, named as above. With `analysis`, the one data
-frame of that name, as the verb made it: for a single result, one row
-per entry, year or measure, as the help of the verb describes. Raises
-`scientometrics_bad_input` when `x` is not a result of the package, when
-`table` is not one non-empty string, when `x` has no table of that name
-(the message lists the names there are), or when `measure` is given for
-a table without indicators or names no indicator or section.
+other. It holds every row; printed, it is shown as the result itself is:
+whole up to 50 rows, a longer one to its first 20 rows (or the `n` asked
+for) with the call that shows them all, `print(x, n = "all")`. With `x`
+alone: for a single result that holds one table, that data frame; for a
+single result that holds several tables, and for every other kind of
+result (a set of results, an analysis, a network, the result of a
+subject), a named list of data frames, one per table, named as above.
+With `analysis`, the one data frame of that name, as the verb made it:
+for a single result, one row per entry, year or measure, as the help of
+the verb describes. Raises `scientometrics_bad_input` when `x` is not a
+result of the package, when `table` is not one non-empty string, when
+`x` has no table of that name (the message lists the names there are),
+or when `measure` is given for a table without indicators or names no
+indicator or section.
 
 ## See also
 

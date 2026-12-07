@@ -1,11 +1,11 @@
-# Find the bursts of citation to cited works
+# Detect citation bursts of cited works
 
-`reference_bursts()` finds the years in which a cited work is cited much
-more than its usual rate: its bursts, by the two-state model of
-Kleinberg (2003). It answers which works drew sudden attention, when,
-for how long and how strongly. CiteSpace (Chen, 2006) applies
-Kleinberg's burst detection to bibliometric data; this is an
-implementation of Kleinberg's model, not of CiteSpace.
+A citation burst is a period in which a work is cited at a higher rate
+than usual. `reference_bursts()` detects bursts with the two-state
+batched Kleinberg model, applied to the papers of each citing year.
+
+CiteSpace also applies Kleinberg burst detection to bibliometric data.
+The results of the two implementations have not been compared.
 
 ## Usage
 
@@ -29,136 +29,148 @@ reference_bursts(
 
 - data:
 
-  A bibliography with one row per paper (tidy columns `references` and
-  `year`, or bibliometrix's `CR` and `PY`), or the table of
-  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md),
-  which is read once for every `reference_` verb.
+  A bibliography, one row per paper, with the cited references and the
+  publication year (`references` and `year`, or `CR` and `PY`), or the
+  table of
+  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md)
+  or
+  [`reference_read()`](https://pak.dynasite.org/scientometrics/reference/reference_read.md).
 
 - n:
 
-  How many bursts to return, the strongest first: a whole number of 1 or
-  more, or `Inf` or `"all"` for every one. Default 20.
+  Number of bursts, the strongest first; a positive integer, or `Inf` or
+  `"all"` for all bursts. Default 20.
 
 - s:
 
-  How many times the base rate the burst state is: one finite number
-  above 1. Default 2.
+  Ratio of the burst rate to the base rate; a number above 1. Default 2.
 
 - gamma:
 
-  The cost of entering a burst, in units of \\(\ln n\\): one finite
-  positive number. Default 1. A larger `gamma` makes entering a burst
-  costlier, so that no more bursts are found.
+  Cost \\(\gamma\\) of entry into the burst state, in units of \\(\ln
+  T\\); a positive number. Default 1. Larger values give fewer or
+  equally many bursts.
 
 - min_citations:
 
-  The fewest citing papers a work needs to be searched for bursts: one
-  whole number, 1 or more. Default 10.
+  Minimum number of citing papers of a work; a positive integer. Default
+  10.
 
 - identity:
 
-  How a cited work is known: `"work"` (default) or `"text"`; see
+  Identification of cited works: `"work"` (default), by first author,
+  year and first page, or `"text"`, by the whole reference; see
   [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md).
-  A table of
-  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md)
-  keeps the identity it was read with.
+  A table of references retains the identification used to create the
+  table, and a different value is an error.
 
 - sep:
 
-  The separator between the references of a paper. Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - span:
 
-  The citing years to keep, such as `c(1990, 2025)`; `NA` leaves an end
-  open. Default `NULL`: every year.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers with a year.
 
 - cited:
 
-  The references of the papers, for papers read without them: the table
-  of
+  Cited references stored apart from the papers: a table of
   [`reference_read()`](https://pak.dynasite.org/scientometrics/reference/reference_read.md)
-  (or
-  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md))
-  read with `id`, matched to `data` by `id`. The references of the
-  papers of `data` are counted from it, as from the table given alone.
-  Default `NULL`: the references are in `data`, or `data` is the table.
+  or
+  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md)
+  created with `id` and matched to the column `id` of `data`, which then
+  contains no references. Default `NULL`.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - plot:
 
-  Whether to draw the result as well: `FALSE` (the default), `TRUE` for
-  its default figure, or the kind of a figure, such as `"bar"`. The
-  result is returned either way.
+  Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
+  type of figure, such as `"bar"`.
 
 ## Value
 
-A `scientometrics_result` with one table, `get_results(x, "bursts")`,
-one row per burst, by decreasing weight (ties by work and start):
-`reference` (the most frequent text of the work), `cited_year` (the year
-the references give most often), `start` and `end` (the first and last
-citing year of the burst), `years` (its length), `citations` (its citing
-papers in those years), `weight` (in natural-log units) and `work` (the
-key of the work, see
-[`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md)).
-`plot(x)` draws each burst as a bar over the years of the corpus.
+A `scientometrics_result` with one table.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws each
+burst as a bar over the years of the corpus.
 
-Raises `scientometrics_bad_input` for a bad argument, when `data` has no
-column of references or of years, when a year is infinite or not a whole
-number, when no paper has a reference, when no reference names a cited
-work, or when no work has `min_citations` citing papers.
+`get_results(x, "bursts")`, one row per burst, in descending order of
+weight:
 
-## Details
+- `reference`: most frequent text of the reference;
 
-For each work cited by at least `min_citations` papers, \\(r_t\\) is the
-number of papers of year `t` citing it and \\(d_t\\) the number of
-papers of year `t` with references, over every year from the first to
-the last citing year of the corpus (\\(n\\) years). This is Kleinberg's
-batched model with two states. In the base state a paper cites the work
-at its overall rate \\(p_0 = \sum r_t / \sum d_t\\); in the burst state
-at \\(p_1 = s p_0\\). As Kleinberg defines it, the burst state exists
-only when \\(s p_0 \le 1\\): a work cited by so many papers that \\(s
-p_0 \> 1\\) has no burst state and no burst (a message counts such
-works). At \\(p_1 = 1\\), a year in which some paper does not cite the
-work cannot be in the burst state. The cost of year `t` in state `i` is
-\$\$\sigma_i(t) = -\ln\left\[\binom{d_t}{r_t} p_i^{r_t} (1 - p_i)^{d_t -
-r_t}\right\],\$\$ entering the burst state costs \\(\gamma \ln n\\),
-leaving it is free, and every work starts in the base state. The
-sequence of states of least total cost is found exactly by dynamic
-programming (the Viterbi algorithm). A burst is a run of years in the
-burst state; its `weight` is \\(\sum (\sigma_0(t) - \sigma_1(t))\\) over
-those years, which is never below \\(\gamma \ln n\\).
+- `cited_year`: most frequent publication year in the references;
 
-`s` and `gamma` are choices: 2 and 1 are Kleinberg's usual values. The
-choices of this implementation are its own: the trials of a year are its
-papers with references (named or not), every calendar year from the
-first to the last citing year is a batch (a year without papers is an
-empty one), and `s` and `gamma` are as given. CiteSpace's own choices,
-defaults and output were not compared, and parity with it is not
-claimed. The base rate is the work's rate over all the years, including
-those before it was published, so a work that is cited only after some
-year is in a burst for much of the time after it. A corpus in which no
-work bursts gives a table with no rows, and a message.
+- `start`, `end`: first and last citing year of the burst;
 
-## Status
+- `years`: number of years;
 
-**Experimental.** Under review: its arguments, columns and results may
-change without notice. Do not rely on it in published work yet.
+- `citations`: number of citing papers during the burst;
 
-## References
+- `weight`: weight of the burst;
 
-Chen, C. (2006). CiteSpace II: Detecting and visualizing emerging trends
-and transient patterns in scientific literature. *Journal of the
-American Society for Information Science and Technology*, 57(3),
-359-377. [doi:10.1002/asi.20317](https://doi.org/10.1002/asi.20317)
+- `work`: identity of the work; see
+  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md).
 
-Kleinberg, J. (2003). Bursty and hierarchical structure in streams.
-*Data Mining and Knowledge Discovery*, 7(4), 373-397.
-[doi:10.1023/A:1024940629314](https://doi.org/10.1023/A%3A1024940629314)
+The table has no rows when no work has a burst.
+
+## Estimator
+
+For a work cited by \\(r_t\\) of the \\(d_t\\) papers with references in
+year \\(t\\), the base rate is \\(p_0 = \sum_t r_t / \sum_t d_t\\) and
+the burst rate \\(p_1 = s \\, p_0\\). The cost of year \\(t\\) in state
+\\(i\\) (0 base, 1 burst) is \$\$\sigma_i(t) =
+-\ln\left\[\binom{d_t}{r_t} p_i^{r_t} (1 - p_i)^{d_t - r_t}\right\].\$\$
+Entry into the burst state costs \\(\gamma \ln T\\) for \\(T\\) years,
+and the return to the base state has no cost. Every work starts in the
+base state. The sequence of states with the lowest total cost is
+determined by dynamic programming. A burst is a run of consecutive years
+in the burst state, with the weight \$\$\sum_t \left(\sigma_0(t) -
+\sigma_1(t)\right)\$\$ over the years of the burst.
+
+## Interpretation
+
+The weight is the reduction in cost, in natural logarithms, of the burst
+state relative to the base state, and is at least \\(\gamma \ln T\\).
+Larger weights indicate stronger bursts. The weight is not a test of
+significance.
+
+## Assumptions
+
+- The base rate is the rate over all years from the first to the last
+  citing year, including the years before publication. The base rate of
+  a work published during the period is therefore low, and the work can
+  be in a burst for much of the time after publication.
+
+- The burst state requires \\(s \\, p_0 \le 1\\). More frequently cited
+  works have no burst, and a message reports the number of these works.
+  For \\(p_1 = 1\\), a burst contains only years in which all papers
+  cite the work.
+
+- All papers with references are included in \\(d_t\\). Calendar years
+  without papers are included in \\(T\\).
+
+- The values 2 and 1 for `s` and `gamma` are the usual values of
+  Kleinberg (2003). The bursts depend on both.
+
+## Conditions
+
+- Error `scientometrics_bad_input`: invalid argument; no column of
+  references or years; an infinite or fractional year; no paper with a
+  year and references; no reference that identifies a work; no work with
+  `min_citations` citing papers.
+
+- Warning `scientometrics_no_figure`: `plot = TRUE` for a result without
+  bursts.
+
+- Message: numbers of bursts, of works analysed and of works without a
+  burst state.
 
 ## See also
 

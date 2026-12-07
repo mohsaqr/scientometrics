@@ -183,6 +183,8 @@ or a `.local` name, is sent no stored key and needs none.
 
 ## See also
 
+[`gender_infer()`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md),
+[`reference_resolve()`](https://pak.dynasite.org/scientometrics/reference/reference_resolve.md),
 [`review_ai()`](https://pak.dynasite.org/scientometrics/reference/review_ai.md)
 
 ## Examples
@@ -195,12 +197,15 @@ key_list()
 #> 3     gemini     GEMINI_API_KEY     none <NA>  <NA>
 #> 4 openrouter OPENROUTER_API_KEY     none <NA>  <NA>
 #> 5   openalex   OPENALEX_API_KEY keychain <NA>  <NA>
-if (FALSE) { # \dontrun{
+# \donttest{
+# Stores keys: run it yourself, in an interactive session.
+if (interactive()) {
 key_set("openai")                 # asks for the key, stores it in the keychain
 key_set("gemini", store = "session")
 key_set("openrouter", url = "https://openrouter.ai/api/v1", model = "openai/gpt-5-mini")
 key_set("ollama", url = "http://localhost:11434/v1", model = "gemma3n")   # no key asked
 key_get("openai")
 key_remove("openai")
-} # }
+}
+# }
 ```

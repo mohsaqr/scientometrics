@@ -56,16 +56,18 @@ left out; a title counts only with a year. A title without a letter or a
 digit (`"!!!"`) is no title: it is not the same as another, and a
 comparison with it is `NA`.
 
-The records that share a title and a year are each paired with the first
-of them. The records that share a DOI are first put together by their
-title. Those with one title are each paired with the first of them; the
-first records of the different titles are each paired with the first of
-those (`same_title` is `FALSE`: the chapters of a book). A record
-without a title is paired with the one title of its DOI when there is
-one, and with every different title when there are several, since it can
-be any of them (`same_title` is `NA`). So the pairs of a DOI do not
-depend on which of its records comes first. A pair found both by DOI and
-by title and year is listed once, under `"doi"`.
+The records that share a title and a year are first put together by
+their journal: those of one journal are each paired with the first of
+them, and the first record of each journal, like each record without a
+journal, with the first of all. The records that share a DOI are first
+put together by their title. Those with one title are each paired with
+the first of them; the first records of the different titles are each
+paired with the first of those (`same_title` is `FALSE`: the chapters of
+a book). A record without a title is paired with the one title of its
+DOI when there is one, and with every different title when there are
+several, since it can be any of them (`same_title` is `NA`). So the
+pairs of a DOI do not depend on which of its records comes first. A pair
+found both by DOI and by title and year is listed once, under `"doi"`.
 
 ## See also
 

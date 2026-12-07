@@ -1,21 +1,10 @@
-# List the most cited papers, with citations per year and normalised citations
+# Rank papers by citations
 
-`citation_ranking()` orders the papers of a corpus by their citations
-and gives, for each, its citations per year since publication and its
-citations normalised by the papers of the same year. It answers "which
-papers are the most cited, and how do they compare with papers of their
-own age?". The table is the one
+`citation_ranking()` ranks the papers of a corpus by the number of
+citations, and gives the citations per year since publication and the
+citations normalised by publication year. The table follows
 [`bibliometrix::biblioAnalysis()`](https://rdrr.io/pkg/bibliometrix/man/biblioAnalysis.html)
-returns as `$MostCitedPapers`.
-
-The age of a paper counts its year of publication as the first:
-`citations_per_year` is `citations / (current_year - year + 1)`.
-`normalized_citations` is the paper's citations over the mean citations
-of the papers published in the same year, so 1 is the average of its
-year; papers without a year are compared with each other. It is `NA` for
-every paper of a year in which one paper has no count. A paper dated
-after `current_year` (an early-access record) has no age yet: its
-citations per year are `NA`, and a message counts such papers.
+(`$MostCitedPapers`).
 
 ## Usage
 
@@ -35,81 +24,114 @@ citation_ranking(
 
 - data:
 
-  A bibliography, one row per paper, with a `label` (`SR`), a
-  `cited_by_count` (`TC`) and a `year` (`PY`) column; a `doi` (`DI`)
-  column is used when present. Tidy data with an `id` column and no
-  `label` gets a label made of the first author, the year and the
-  journal.
+  A bibliography, one row per paper, with `label` (`SR`),
+  `cited_by_count` (`TC`) and `year` (`PY`); `doi` (`DI`) is optional.
+  For tidy data with an `id` and no `label`, the label is made of the
+  first author, the year and the journal.
 
 - n:
 
-  How many papers to return, the most cited first: a whole number of 1
-  or more, or `Inf` or `"all"` for every one. Default 20.
+  Number of papers returned, most cited first; a positive integer, `Inf`
+  or `"all"`. Default 20.
 
 - current_year:
 
-  The year citations per year are counted to: a whole number. Default:
-  this year, as bibliometrix does. Set it to make a result repeatable.
+  Last year of the citation period \\(Y\\); an integer. Default: the
+  current calendar year.
 
 - span:
 
-  The years to describe: the first and the last, such as
-  `c(1980, 2025)`, both included; `NA` leaves an end open, as in
-  `c(2000, NA)`. Papers outside it, and papers without a year, are left
-  out before anything is counted, so the result is that of the same call
-  on those papers alone. Default `NULL`: every paper.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers.
 
 - every:
 
-  Describe each period of this many years on its own: `10` for decades
-  (`1980-1989`, `1990-1999` ...), `5`, or `1` for single years. Periods
-  start at multiples of `every`, so they do not depend on the years the
-  data holds. The result is the same table for each period, stacked
-  under a first column `period`; papers without a year are left out.
-  Default `NULL`: all years together.
+  Length in years of periods analysed separately, such as `10` for
+  decades; a positive integer. Periods start at multiples of `every`
+  (`1980-1989`, `1990-1999`); the first and the last are labelled with
+  the first and the last year of the data. The tables have a first
+  column `period`. Papers without a year are excluded. Default `NULL`,
+  all years together.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - plot:
 
-  Whether to draw the result as well: `FALSE` (the default), `TRUE` for
-  its default figure, or the kind of a figure, such as `"bar"`. The
-  result is returned either way.
+  Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
+  type of figure, such as `"bar"`.
 
 ## Value
 
-A `scientometrics_result`. Its table `get_results(x, "cited")` (also
-`as.data.frame(x)`) has one row per paper, most citations first (papers
-without a count last), at most `n` rows: `paper` (the label), `doi`
-(empty when the data has no DOI column), `citations`,
-`citations_per_year` and `normalized_citations`. With `every`, a first
-column `period`, and each period's papers ranked on their own.
+A `scientometrics_result` with one table.
 
-Raises `scientometrics_bad_input` when `data` is not a data frame with
-rows; the label, citation or year column is absent; or `n`,
-`current_year`, `span` or `every` is not valid.
+`get_results(x, "cited")`, one row per paper, most cited first, papers
+without a count last:
 
-## On an analysis
+- `period`: the period, with `every`; papers are ranked within periods;
 
-Given the result of
+- `paper`: label of the paper;
+
+- `doi`: DOI; empty without a DOI column;
+
+- `citations`: number of citations;
+
+- `citations_per_year`: citations per year; `NA` for a paper without a
+  year or dated after `current_year`;
+
+- `normalized_citations`: citations divided by the mean of the year.
+
+## Estimator
+
+For a paper published in year \\(t\\) with \\(c\\) citations,
+\$\$c\_{year} = \frac{c}{Y - t + 1}, \qquad c\_{norm} = c /
+\bar{c}\_t,\$\$ where \\(Y\\) is `current_year` and \\(\bar{c}\_t\\) the
+mean number of citations of the papers of the corpus published in year
+\\(t\\). The year of publication is the first year of the citation
+period.
+
+## Interpretation
+
+Normalised citations of 1 are the mean of the publication year in this
+corpus, and 2 are twice the mean. The reference set is the corpus, not
+all papers of the year.
+
+## Assumptions
+
+- Papers without a year form one reference set.
+
+- Normalised citations are `NA` for all papers of a year in which one
+  paper has no citation count, and in a year without citations.
+
+- Papers with equal citations keep the order of the data.
+
+## Stored results
+
+With a result of
 [`data_descriptives()`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md)
-in place of the papers, the function returns the table the analysis
-already holds and computes nothing. An argument that would change the
-count (`span`, `remove`, `sep` and the like) is then refused: it is set
-in
-[`data_descriptives()`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md).
+as `data`, the function returns the stored table without computation;
+`n` shortens the table. Arguments that change the analysis, such as
+`span` or `current_year`, raise an error.
+
+## Conditions
+
+- Error `scientometrics_bad_input`: invalid argument; no label, citation
+  or year column; no paper in `span`.
+
+- Message: number of papers dated after `current_year`.
 
 ## See also
 
-[`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
-for the citations of the whole corpus;
+[`citation_distribution()`](https://pak.dynasite.org/scientometrics/reference/keyword_distribution.md)
+for the distribution of citations;
+[`citation_percentiles()`](https://pak.dynasite.org/scientometrics/reference/citation_percentiles.md)
+for percentiles within years;
 [`author_hindex()`](https://pak.dynasite.org/scientometrics/reference/author_hindex.md)
-for the h-index of authors and sources;
-[`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md).
+for authors and sources.
 
 ## Examples
 

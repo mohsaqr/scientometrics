@@ -1,11 +1,10 @@
-# Cluster coupled documents and place the clusters by centrality and impact
+# Map clusters of coupled documents by centrality and impact
 
-`network_coupling()` groups the documents (or the authors, or the
-sources) that cite the same references, and places each group on a map
-by how central it is in the coupling network and by how much it is
-cited. It answers which bodies of work a field holds, and which of them
-are both central and cited. It is bibliometrix's `couplingMap()` (Aria,
-Misuraca & Spano, 2020) on a network built by bibnets.
+Two documents are bibliographically coupled when both cite the same
+reference. `network_coupling()` detects clusters in the coupling network
+of documents, authors or sources, and estimates the centrality and the
+citation impact of each cluster, with the method implemented in
+[`bibliometrix::couplingMap()`](https://rdrr.io/pkg/bibliometrix/man/couplingMap.html).
 
 ## Usage
 
@@ -42,245 +41,276 @@ network_coupling(
 
 - data:
 
-  A bibliography, one row per paper: a data frame with the tidy columns
-  of
+  A bibliography, one row per paper, with the columns of
+  [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md)
+  and
   [`data_tidy()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md)
-  (`authors`, `journal`, `keywords`, `year` ...) or a bibliometrix data
-  frame (`AU`, `SO`, `DE`, `PY` ...). Several values of one paper share
-  a cell, separated by `sep`.
+  (`authors`, `journal`, `keywords`, `year` ...), or a bibliometrix data
+  frame (`AU`, `SO`, `DE`, `PY` ...). Several values in one cell are
+  separated by `sep`.
 
 - analysis:
 
-  What is coupled: `"documents"` (default), `"authors"` or `"sources"`.
-  Authors need `AU`, sources `SO`.
+  Unit of the network: `"documents"` (default), `"authors"` (`AU`) or
+  `"sources"` (`SO`).
 
 - field:
 
-  What two documents share: `"references"` (default), `"keywords"` or
-  `"keywords_plus"`. Authors and sources are coupled by references only.
+  Entries shared by two documents: `"references"` (default),
+  `"keywords"` or `"keywords_plus"`. Authors and sources are coupled by
+  references only.
 
 - n:
 
-  How many entries of the network are kept, those with most links first:
-  a whole number of 1 or more. Default 500, as in bibliometrix.
+  Number of entries in the network, those with most links; a positive
+  integer, `Inf` or `"all"`. Default 500.
 
 - minfreq:
 
-  The smallest cluster drawn, in members per thousand papers of `data`,
-  as bibliometrix's `minfreq`: one number, 0 or more. Default 5. 0 draws
-  every cluster.
+  Minimum size of a cluster on the map, in members per thousand papers
+  of `data`; a non-negative number. Default 5; 0 draws all clusters. The
+  ranks include all clusters.
 
 - impact:
 
-  `"global"` (default: the citations `TC`) or `"local"` (the citations
-  from the other papers of the data).
+  Citations of the score: `"global"` (default), the citation counts of
+  the database (`TC`), or `"local"`, citations from papers of the data.
 
 - impact_floor:
 
-  Members whose normalised citation score is below it are left out of
-  the impact of their cluster. Default 1, as in bibliometrix; 0 counts
-  every member.
+  Minimum normalised citation score of the members included in the
+  impact of a cluster. Default 1.
 
 - cluster:
 
-  The community algorithm of igraph: `"walktrap"` (default),
-  `"louvain"`, `"leiden"`, `"fast_greedy"`, `"leading_eigen"`,
-  `"infomap"` or `"edge_betweenness"`.
+  Algorithm of community detection: `"walktrap"` (default), `"louvain"`,
+  `"leiden"`, `"fast_greedy"`, `"leading_eigen"`, `"infomap"` or
+  `"edge_betweenness"`.
 
 - resolution:
 
-  The resolution of louvain and leiden, one positive number. Default
-  `NULL`: bibliometrix's, 1 for louvain and 0.75 for leiden.
+  Resolution of the Louvain and Leiden algorithms; a positive number.
+  Default `NULL`, 1 for Louvain and 0.75 for Leiden.
 
 - seed:
 
-  The first seed of the random numbers, a whole number. Default 123, as
-  in bibliometrix. The random state of the session is put back after.
+  First seed of the random algorithms; an integer. Default 123.
 
 - runs:
 
-  How many seeds a random algorithm is run from, a whole number of 1 or
-  more. Default 10.
+  Number of seeds of the random algorithms; a positive integer. Default
+  10.
 
 - label_field:
 
-  The keywords that label a cluster: `"keywords"` (default),
-  `"keywords_plus"`, or `NULL` to label it by its member of highest
-  impact.
+  Labels of the clusters: the most frequent `"keywords"` (default) or
+  `"keywords_plus"` of the papers of a cluster, with ties in
+  alphabetical order; `NULL` for the member with the highest score.
 
 - n_labels:
 
-  How many keywords label a cluster, a whole number of 1 or more.
-  Default 3.
+  Number of keywords in a label; a positive integer. Default 3.
 
-- counting, similarity, threshold, min_occur:
+- counting:
 
-  Arguments of the bibnets builder, under its names and with its
-  defaults: how a reference counts, how a link is put in proportion to
-  its two ends, the smallest weight kept, and the fewest papers a
-  reference is kept with.
+  Contribution of a shared reference to a link: `"full"` (default),
+  `"fractional"`, `"paper"` or `"strength"`, as defined in
+  [`networks()`](https://pak.dynasite.org/scientometrics/reference/networks.md)
+  for coupling.
+
+- similarity:
+
+  Normalisation of the link weights: `"none"` (default),
+  `"association"`, `"cosine"`, `"jaccard"`, `"inclusion"` or
+  `"equivalence"`, as defined in
+  [`networks()`](https://pak.dynasite.org/scientometrics/reference/networks.md).
+
+- threshold:
+
+  Minimum weight of a link. Default 0.
+
+- min_occur:
+
+  For documents, minimum number of papers with a shared reference or
+  keyword; for authors and sources, minimum number of papers of the
+  author or source. Default 1.
 
 - sep:
 
-  The separator between the values of one cell. Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - span:
 
-  The years to describe: the first and the last, such as
-  `c(1980, 2025)`, both included; `NA` leaves an end open, as in
-  `c(2000, NA)`. Papers outside it, and papers without a year, are left
-  out before anything is counted, so the result is that of the same call
-  on those papers alone. Default `NULL`: every paper.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers.
 
 - remove:
 
-  Keywords left out of the labels: the search terms of the study. A
-  character vector, or a data frame or file whose first column holds
-  them. Default `NULL`: nothing.
+  Keywords excluded from the labels, such as the search terms of the
+  study; a character vector, or a data frame or file whose first column
+  contains them. Default `NULL`.
 
 - cited:
 
-  The references of the papers, for papers read without them: the table
-  of
+  References of papers read without them: the table of
   [`reference_read()`](https://pak.dynasite.org/scientometrics/reference/reference_read.md)
-  (or
-  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md))
-  read with `id`, matched to `data` by `id` (see
-  [`reference_read()`](https://pak.dynasite.org/scientometrics/reference/reference_read.md)).
-  The references of a paper without a year are not in the table. Default
-  `NULL`: the references are in `data`.
+  or
+  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md)
+  read with `id`, matched to `data` by `id`. The table contains no
+  references of papers without a year. Default `NULL`, the references in
+  `data`.
 
 - ...:
 
-  Further arguments of the bibnets builder, such as `deduplicate` or
-  `strip_quotes`.
+  Further arguments of the bibnets function that builds the network,
+  such as `deduplicate` or `strip_quotes`.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - plot:
 
-  Whether to draw the result as well: `FALSE` (the default), `TRUE` for
-  its default figure, or the kind of a figure, such as `"bar"`. The
-  result is returned either way.
+  Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
+  type of figure, `"network"` or `"map"`.
 
 ## Value
 
-A `scientometrics_result` with three tables.
-`get_results(x, "coupling_clusters")` (also `as.data.frame(x)`), one row
-per cluster in the order of their numbers: `cluster`, `label`, `size`
-(members), `centrality`, `impact`, `rank_centrality`, `rank_impact`
-(their ranks among all clusters, ties averaged) and `shown` (drawn on
-the map). `get_results(x, "documents")` (or `"authors"`, `"sources"`),
-one row per entry of the network, by cluster and then most PageRank
-first: `name` (the paper's `SR`, the author, the source), `cluster`,
-`pagerank`, `papers` (of the entry), `citations` (`TC`, or the local
-citations; for an author or a source their mean) and `impact` (the
-normalised score; `NA` without a year or a count).
-`get_results(x, "stability")`, one row per run of the algorithm: `run`,
-`seed`, `clusters`, `modularity`, `nmi` and `adjusted_rand` (the
-agreement of the run with the kept partition, 1 for the same) and
-`kept`. The numbers of the clusters follow igraph's and can change with
-the order of the rows; when `n` keeps every entry, the clusters, their
-members and their measures do not.
+A `scientometrics_result` with three tables. `plot(x)` draws the network
+of 30 entries, those with the highest PageRank of each cluster in
+proportion to its size, with up to three of the strongest links of each.
+`plot(x, type = "map")` draws the clusters by centrality and impact.
 
-Raises `scientometrics_bad_input` for a bad `data`, `n`, `minfreq`,
-`impact_floor`, `resolution`, `seed`, `runs`, `label_field`, `n_labels`,
-`sep` or `span`, authors or sources coupled by keywords, a missing
-column, or a network without links; and `scientometrics_missing_package`
-without bibnets or igraph. A value of `analysis`, `field`, `impact` or
-`cluster` outside its list is refused with `scientometrics_bad_input`.
-An argument bibnets refuses is refused by bibnets. With
-`impact = "local"`, warns `scientometrics_no_local_citations` when no
-paper is cited by another of the data.
+`get_results(x, "coupling_clusters")`, one row per cluster:
 
-## Details
+- `cluster`, `label`, `size`: number, label and number of members;
 
-Two documents are coupled when they cite the same reference (Kessler,
-1963); the weight of their link is the number of references they share.
-The network is built by bibnets (`document_network()`,
-`author_network()` or `source_network()`, with `type = "coupling"`),
-with its arguments `counting`, `similarity`, `threshold` and `min_occur`
-under their own names. Scopus writes a reference as a formatted string,
-and two papers share a reference only when the two strings are the same:
-a reference written two ways is two references.
-[`reference_clean()`](https://pak.dynasite.org/scientometrics/reference/reference_clean.md)
-merges such variants first. Two authors (or sources) are coupled by the
-number of distinct references their papers share, as bibnets counts it;
-bibliometrix multiplies the papers of each that cite a reference.
+- `centrality`, `impact`: the two measures;
 
-The `n` entries with most links are kept
-([`bibnets::filter_top()`](https://rdrr.io/pkg/bibnets/man/filter_top.html),
-ties in alphabetical order of the entry; a document is named by its
-`id`, or without one by its row, so that its ties are in the order of
-the data), and the entries without a link are left out. The clusters are
-the communities of the network weighted by `weight` (`cluster`, as in
-bibliometrix's `networkPlot()`). An algorithm that draws random numbers
-(louvain, leiden, leading_eigen, infomap) is run `runs` times from the
-seeds `seed`, `seed + 1`, ..., and the partition with the highest
-modularity is kept, as bibliometrix does for louvain and leiden; the
-table `stability` says how far the runs agree. The others run once.
-bibliometrix also computes a Salton-normalised copy of the network and
-`community.repulsion`, which only place the nodes of its network
-drawing; the map does not use them, so they are not arguments here.
-`similarity = "none"` gives the network bibliometrix clusters.
+- `rank_centrality`, `rank_impact`: ranks among all clusters, 1 for the
+  lowest value, with average ranks for ties;
 
-The centrality of a cluster is 100 times the mean PageRank of its
-members in the weighted network, \\(100 \bar{PR}\_k\\); as PageRank adds
-to 1 over the network, the sizes of the clusters times their
-centralities add to 100. Its impact is the mean normalised citation
-score of its members: a paper's citations over the mean of the papers of
-its year in the data, \\(c_i / \bar{c}\_{y(i)}\\) (Waltman, van Eck, van
-Leeuwen, Visser & van Raan, 2011); for an author or a source, the mean
-over its papers. bibliometrix leaves the members whose score is below 1
-out of the mean (`impact_floor`), and gives a cluster without any an
-impact of 0. `impact = "global"` divides the citations of the database
-(`TC`); `"local"` the citations from the other papers of the data, found
-by
-[`bibnets::local_citations()`](https://rdrr.io/pkg/bibnets/man/local_citations.html),
-which matches a reference to a paper by its identifier (`id`): it suits
-data whose references are identifiers (OpenAlex) and finds nothing in
-the formatted strings of Scopus. A paper with no local citation counts
-as cited once (bibliometrix's rule). The map places the clusters by the
-ranks of their centrality and impact, with dashed lines at the mean
-ranks, as bibliometrix does.
+- `shown`: whether the cluster has the minimum size of the map.
 
-A cluster is labelled by the `n_labels` keywords that most of its papers
-carry (ties in alphabetical order), or, with `label_field = NULL`, by
-its member of highest impact. Clusters with fewer than
-`floor(minfreq * papers / 1000)` members are in the table with
-`shown = FALSE` and are not drawn; their ranks are among all clusters,
-as in bibliometrix.
+`get_results(x, "documents")`, `"authors"` or `"sources"`, one row per
+entry of the network, by cluster, highest PageRank first:
 
-What differs from bibliometrix, on purpose: bibliometrix leaves out of a
-Scopus coupling network every document whose label does not start with a
-letter A to Z (a name beginning with an accented letter, a digit or a
-quote); it finds an author's papers with
-[`regexpr()`](https://rdrr.io/r/base/grep.html), so `LI J` also takes
-the papers of `LI JX`; it labels a cluster by a relevance rounded to one
-decimal, which can reorder two keywords of equal or nearly equal
-frequency; it reads the keywords of a source cluster from one paper of
-each source; and it gives a paper without a year a score among the other
-papers without one, where this function gives it none.
+- `name`: the label `SR` of the paper, the author or the source;
 
-## References
+- `cluster`, `pagerank`: cluster and PageRank;
 
-Aria, M., Misuraca, M., & Spano, M. (2020). Mapping the evolution of
-social research and data science on 30 years of Social Indicators
-Research. *Social Indicators Research*, 149(3), 803-831.
-[doi:10.1007/s11205-020-02281-3](https://doi.org/10.1007/s11205-020-02281-3)
+- `papers`: number of papers;
 
-Kessler, M. M. (1963). Bibliographic coupling between scientific papers.
-*American Documentation*, 14(1), 10-25.
-[doi:10.1002/asi.5090140103](https://doi.org/10.1002/asi.5090140103)
+- `citations`: citations; for authors and sources, the mean per paper;
+  `NA` when a paper has no count;
 
-Waltman, L., van Eck, N. J., van Leeuwen, T. N., Visser, M. S., & van
-Raan, A. F. J. (2011). Towards a new crown indicator: Some theoretical
-considerations. *Journal of Informetrics*, 5(1), 37-47.
-[doi:10.1016/j.joi.2010.08.001](https://doi.org/10.1016/j.joi.2010.08.001)
+- `impact`: normalised citation score; `NA` without a paper with a
+  score.
+
+`get_results(x, "stability")`, one row per run:
+
+- `run`, `seed`, `clusters`, `modularity`: number, seed, number of
+  clusters and modularity;
+
+- `nmi`, `adjusted_rand`: agreement with the partition retained;
+
+- `kept`: whether the partition is the one retained.
+
+## Network
+
+With \\(R_i\\) the set of references of document \\(i\\), the weight of
+a link is the number of shared references, \$\$w\_{ij} = \|R_i \cap
+R_j\|.\$\$ For authors and sources, \\(R_i\\) contains the distinct
+references of all their papers, each with weight 1; bibliometrix weights
+a shared reference by the product of the numbers of papers of both that
+cite it. Documents can also be coupled by shared keywords (`field`).
+`counting` and `similarity` change the weight, as defined in
+[`networks()`](https://pak.dynasite.org/scientometrics/reference/networks.md).
+The network contains the `n` entries with most links; ties follow the
+alphabetical order of the identifiers. Entries without a link are
+excluded.
+
+## Community detection
+
+The clusters are communities detected with igraph in the weighted
+network. The default, `"walktrap"`, is deterministic, as are
+`"fast_greedy"` and `"edge_betweenness"`; each runs once. `"louvain"`,
+`"leiden"`, `"leading_eigen"` and `"infomap"` depend on random numbers.
+Each is run from the seeds `seed`, `seed + 1`, ..., `seed + runs - 1`,
+and the partition with the highest modularity, computed at resolution 1,
+is retained. The random state of the session is unchanged.
+
+## Centrality and impact
+
+The centrality of a cluster \\(K\\) with \\(\|K\|\\) members is the mean
+PageRank of the members in the weighted network, \$\$C_K =
+\frac{100}{\|K\|} \sum\_{i \in K} PR_i.\$\$ The normalised citation
+score of a paper is its number of citations divided by the mean of the
+papers of the same year in the data, \$\$s_i = c_i /
+\bar{c}\_{y(i)}.\$\$ The score of an author or source is the mean over
+its papers. The impact of a cluster is the mean score of the members
+with a score of at least `impact_floor`, and 0 for a cluster without
+such members.
+
+With `impact = "local"`, \\(c_i\\) is the number of citations from
+papers of the data, with 0 replaced by 1.
+
+## Interpretation
+
+- A normalised citation score of 1 is the mean of the papers of the same
+  year in the data. With the default `impact_floor = 1`, members below
+  this mean are excluded, and the impact of a cluster describes the
+  other members only. `impact_floor = 0` includes all members.
+
+- The map places the clusters by the ranks of centrality and impact,
+  with lines at the mean ranks. The positions are relative to the other
+  clusters.
+
+- In the table `"stability"`, the normalised mutual information and the
+  adjusted Rand index compare each run with the partition retained; both
+  are 1 for identical partitions.
+
+## Assumptions
+
+- The clusters depend on the algorithm, `n` and, for the random
+  algorithms, the seeds. The numbers of the clusters may change with the
+  order of the rows.
+
+- References are compared as text, in capitals. Variants of a reference
+  are different references and reduce the coupling;
+  [`reference_clean()`](https://pak.dynasite.org/scientometrics/reference/reference_clean.md)
+  merges them.
+
+- Papers without a year or a citation count, and papers of a year
+  without any citation, have no score and are excluded from the impact.
+
+- Local citations are found by the identifier of the cited paper (`id`),
+  as in data from OpenAlex. The formatted references of Scopus give no
+  matches.
+
+- `"edge_betweenness"` interprets link weights as distances, so that a
+  strong link is a long distance.
+
+## Conditions
+
+- Error `scientometrics_bad_input`: invalid data or argument; authors or
+  sources coupled by keywords; missing column; a network without links.
+
+- Error `scientometrics_missing_package`: bibnets or igraph is not
+  installed.
+
+- Warning `scientometrics_no_local_citations`: `impact = "local"`
+  without a citation between papers of the data.
+
+- An unknown `counting` or `similarity` is an error of bibnets, without
+  a class of this package.
+
+- Messages report the numbers of entries in the network, the papers
+  without a score, the clusters below `minfreq` and the agreement
+  between runs.
 
 ## See also
 

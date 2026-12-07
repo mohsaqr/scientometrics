@@ -1,10 +1,9 @@
-# Follow the yearly citations of the most cited works and type their paths
+# Classify the citation trajectories of cited works
 
-`reference_trajectories()` follows the works the corpus cites most, year
-by year: how often each is cited, when it peaks, whether it was
-recognised late (the beauty coefficient of sleeping beauties) and the
-type of its trajectory. It answers which works rose early, which slept
-before they were taken up, and which keep being cited.
+The trajectory of a cited work is the number of citing papers per year.
+`reference_trajectories()` describes the trajectories of the most cited
+works with the year of the peak, the beauty coefficient of delayed
+recognition and the sequence types.
 
 ## Usage
 
@@ -26,157 +25,171 @@ reference_trajectories(
 
 - data:
 
-  A bibliography with one row per paper (tidy columns `references` and
-  `year`, or bibliometrix's `CR` and `PY`), or the table of
-  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md),
-  which is read once for every `reference_` verb.
+  A bibliography, one row per paper, with the cited references and the
+  publication year (`references` and `year`, or `CR` and `PY`), or the
+  table of
+  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md)
+  or
+  [`reference_read()`](https://pak.dynasite.org/scientometrics/reference/reference_read.md).
 
 - n:
 
-  How many works to return, the most cited first: a whole number of 1 or
-  more, or `Inf` or `"all"` for every one. Default 20.
+  Number of works, the most cited first; a positive integer, or `Inf` or
+  `"all"` for all works. Default 20.
 
 - min_citations:
 
-  The fewest citing papers a work needs to be typed: one whole number, 1
-  or more. Default 10. Works below it are still listed when they are
-  among the `n` most cited, with `sequence` and `type` `NA`.
+  Minimum number of citing papers for a classification; a positive
+  integer. Default 10.
 
 - identity:
 
-  How a cited work is known: `"work"` (default) or `"text"`; see
+  Identification of cited works: `"work"` (default), by first author,
+  year and first page, or `"text"`, by the whole reference; see
   [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md).
-  A table of
-  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md)
-  keeps the identity it was read with.
+  A table of references retains the identification used to create the
+  table, and a different value is an error.
 
 - sep:
 
-  The separator between the references of a paper. Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - span:
 
-  The citing years to keep, such as `c(1990, 2025)`; `NA` leaves an end
-  open. Default `NULL`: every year.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers with a year.
 
 - cited:
 
-  The references of the papers, for papers read without them: the table
-  of
+  Cited references stored apart from the papers: a table of
   [`reference_read()`](https://pak.dynasite.org/scientometrics/reference/reference_read.md)
-  (or
-  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md))
-  read with `id`, matched to `data` by `id`. The references of the
-  papers of `data` are counted from it, as from the table given alone.
-  Default `NULL`: the references are in `data`, or `data` is the table.
+  or
+  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md)
+  created with `id` and matched to the column `id` of `data`, which then
+  contains no references. Default `NULL`.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - plot:
 
-  Whether to draw the result as well: `FALSE` (the default), `TRUE` for
-  its default figure, or the kind of a figure, such as `"bar"`. The
-  result is returned either way.
+  Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
+  type of figure, such as `"bar"`.
 
 ## Value
 
-A `scientometrics_result` with two tables. `plot(x)` draws the citations
-of each work by year, one panel each.
+A `scientometrics_result` with two tables.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
+citing papers of each work by year, with one panel per work.
 
-`get_results(x, "trajectories")`, one row per work, most cited first
-(ties by key): `reference` (the most frequent text of the work),
-`cited_year` (its year), `citations` (citing papers, from its year on),
-`first_cited`, `last_cited`, `peak_year`, `peak_citations`,
-`years_to_peak`, `beauty` (B), `awakening_year`, `sequence` (the codes,
-one per coded year, `NA` when not typed), `type` (`NA` when not typed)
-and `work` (the key of the work, see
-[`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md)).
+`get_results(x, "trajectories")`, one row per work, the most cited
+first:
 
-`get_results(x, "counts")`, one row per work and citing year in which it
-is cited: `work`, `citing_year`, `citations`.
+- `reference`: most frequent text of the reference;
 
-Raises `scientometrics_bad_input` for a bad argument, when `data` has no
-column of references or of years, when a year is infinite or not a whole
-number, when no paper has a reference, or when no reference names a work
-with a year at or before its citing paper's.
+- `cited_year`: publication year;
 
-## Details
+- `citations`: number of citing papers;
 
-A work's citations in a year, \\(c_t\\), are the papers of the corpus
-citing it that year, `t` years after the work's year (`t = 0` is the
-year it was published). A citation by a paper published before the work
-(an "in press" reference or an error) is left out, with a message.
+- `first_cited`, `last_cited`: first and last citing year;
 
-- `peak_year`, `peak_citations` and `years_to_peak`: the year of most
-  citations (the first such year on a tie), how many, and `t` then.
+- `peak_year`, `peak_citations`, `years_to_peak`: year of the peak,
+  number of citing papers in that year, and years since publication;
 
-- `beauty` is the beauty coefficient of Ke, Ferrara, Radicchi and
-  Flammini (2015), \$\$B = \sum\_{t=0}^{t_m} \frac{(c\_{t_m} - c_0) t /
-  t_m + c_0 - c_t}{\max(1, c_t)},\$\$ where \\(t_m\\) is the year of the
-  peak: the distance of the citations below the straight line from the
-  work's year to its peak, each year weighted by \\(1 / \max(1, c_t)\\).
-  B is 0 for a work that peaks in its first year or grows along the
-  line, negative for one that rises early and levels off, and larger the
-  longer a work slept. `awakening_year` is the year farthest from the
-  line by perpendicular distance, above or below it (Ke and colleagues'
-  awakening time \\(t_a\\), as a year; the first such year on a tie, and
-  the work's own year when it peaks then). B needs the citations from
-  the work's year: for a work published before the first year of the
-  corpus they are not seen, and `beauty` and `awakening_year` are `NA`.
-  A peak in the last years may be cut off by the end of the data.
+- `beauty`, `awakening_year`: beauty coefficient and awakening year,
+  `NA` for works published before the corpus;
 
-- `sequence` and `type` follow the sequence analysis of CRExplorer
-  (Thor, Bornmann, Marx and Mutz, 2018). The works of one cited year and
-  the citing years form a contingency table; the expected count of a
-  work in a year is its row total times the year's column total over the
-  table's total, and \\(z = (o - e) / \sqrt{e}\\) is coded `+` when
-  above 1, `-` when below -1, `0` otherwise, over the citing years of
-  the corpus from the work's year on. A year in which no work of that
-  cited year is cited has no code. The types (Thor and colleagues, Table
-  5): a *sleeping beauty* is `-` in two of the first three coded years
-  and `+` at least once after; a *constant performer* is cited in more
-  than 80% of the coded years and is not `-` in more than 80% of them
-  (and has more than two); a *hot paper* is `+` in two of the first
-  three; a *life cycle* is not `+` in two of the first four, `+` in at
-  least two of the later years and not `+` in the last three (and has
-  more than six). A work can have several types, or `"none"`. Only works
-  with `min_citations` citing papers or more are typed; the table of
-  their cited year counts every work of that year. A work alone in its
-  cited year has nothing to be compared with and is not typed.
+- `sequence`: codes of the years, `NA` without a classification;
 
-  The sequence is that of the coded years only, one after the other: a
-  year in which no work of the cited year is cited is dropped, not kept
-  as a gap, so "the first three years" are the first three coded years
-  and the 80% of a constant performer is of the coded years. For a work
-  published before the first year of the corpus the sequence starts with
-  the corpus, not with the work's year, so its "first years" are not the
-  first years of its life. A hot paper needs two `+` among its first
-  three codes, so two codes can make one. The least lengths (more than
-  two codes for a constant performer, more than six for a life cycle)
-  are those of bibliometrix, not of Thor and colleagues. These are
-  choices of this package: read the type of an old or rarely coded work
-  with care.
+- `type`: `"sleeping_beauty"`, `"constant_performer"`, `"hot_paper"` and
+  `"life_cycle"`, joined by `" + "`, or `"none"`; `NA` without a
+  classification;
 
-## Status
+- `work`: identity of the work; see
+  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md).
 
-**Experimental.** Under review: its arguments, columns and results may
-change without notice. Do not rely on it in published work yet.
+`get_results(x, "counts")`, one row per work and year with a citation:
 
-## References
+- `work`, `citing_year`: work and citing year;
 
-Ke, Q., Ferrara, E., Radicchi, F., & Flammini, A. (2015). Defining and
-identifying Sleeping Beauties in science. *Proceedings of the National
-Academy of Sciences*, 112(24), 7426-7431.
-[doi:10.1073/pnas.1424329112](https://doi.org/10.1073/pnas.1424329112)
+- `citations`: number of citing papers.
 
-Thor, A., Bornmann, L., Marx, W., & Mutz, R. (2018). Identifying single
-influential publications in a research field: New analysis opportunities
-of the CRExplorer. *Scientometrics*, 116(1), 591-608.
-[doi:10.1007/s11192-018-2733-7](https://doi.org/10.1007/s11192-018-2733-7)
+## Estimator
+
+For \\(c_t\\) citing papers \\(t\\) years after publication and a peak
+at \\(t_m\\), the beauty coefficient is \$\$B = \sum\_{t=0}^{t_m}
+\frac{\frac{c\_{t_m} - c_0}{t_m} \\, t + c_0 - c_t}{\max(1, c_t)}.\$\$
+\\(B\\) is the distance of the yearly citations below the straight line
+from publication to the peak, and 0 for a peak in the year of
+publication. The first year with the maximum is the peak. The awakening
+year is the year with the largest perpendicular distance from the line,
+above or below.
+
+## Classification
+
+For the works of one publication year, the expected number of citations
+of a work in a citing year is \$\$e = \frac{R \\, K}{N},\$\$ where
+\\(R\\) is the number of citations of the work, \\(K\\) the number of
+citations of all works of the publication year in the citing year, and
+\\(N\\) the number of citations of all works of the publication year.
+With \\(o\\) the observed number and \\(z = (o - e) / \sqrt{e}\\), a
+year has the code `+` for \\(z \> 1\\), `-` for \\(z \< -1\\) and `0`
+otherwise. The types are:
+
+- **Sleeping beauty**: `-` in at least two of the first three years, and
+  `+` in at least one later year.
+
+- **Constant performer**: cited in more than 80% of the years, and `0`
+  or `+` in more than 80% of the years; at least three years.
+
+- **Hot paper**: `+` in at least two of the first three years.
+
+- **Life cycle**: `0` or `-` in at least two of the first four years,
+  `+` in at least two later years, and no `+` in the last three years;
+  at least seven years.
+
+A work can have several types, or `"none"`. The minimum numbers of years
+are those of bibliometrix.
+
+## Interpretation
+
+\\(B\\) is 0 for citations that grow along the line, negative for early
+growth that levels off, and increases with the delay of recognition. The
+types describe a work relative to other works of the same publication
+year cited in the corpus.
+
+## Assumptions
+
+- \\(B\\) requires the citations since publication and is `NA` for works
+  published before the first year of the corpus. The sequence of such a
+  work starts with the corpus.
+
+- A peak in the last years may be truncated by the end of the data.
+
+- The sequence contains the citing years of the corpus in which at least
+  one work of the publication year is cited. Other years are omitted,
+  and the first three years are the first three coded years.
+
+- Works with fewer than `min_citations` citing papers, and works alone
+  in a publication year, are not classified.
+
+- Citations by papers published before the cited work are excluded, with
+  a message. References without a year and references that identify no
+  work are excluded.
+
+## Conditions
+
+- Error `scientometrics_bad_input`: invalid argument; no column of
+  references or years; an infinite or fractional year; no paper with a
+  year and references; no reference to an identified work with a year up
+  to that of the citing paper.
+
+- Message: numbers of citations excluded and of works published before
+  the corpus.
 
 ## See also
 
@@ -194,8 +207,8 @@ cites <- c(rep("Lee A., T1, J, 1, pp. 1-9, (2002)", 6),
 papers <- data.frame(references = cites,
                      year = c(2002, 2010, 2011, 2011, 2012, 2012,
                               2006, 2006, 2007, 2007, 2008, 2009))
-# Lee is cited once in 2002, then sleeps until 2010: beauty 11, awakening
-# in 2009. Kim rises from 2006 and fades: beauty 3.
+# Lee is cited once in 2002 and again from 2010: beauty 11, awakening in
+# 2009. Kim is cited from 2006 to 2009: beauty 3.
 paths <- reference_trajectories(papers, min_citations = 2)
 #> reference_trajectories: 12 references in 12 papers; 2 distinct cited works (identity "work"); 0 references without a year; 0 that name no work (no letter but a year or a page)
 get_results(paths, "trajectories")

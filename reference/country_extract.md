@@ -94,9 +94,11 @@ final full stop; a United States address of Web of Science that ends in
 a state and a postcode (`"Stanford, CA 94305 USA"`) gives `USA`. It is a
 country when it is, in any capitals, one of the names the package holds
 (the countries, some territories, and the short forms Web of Science and
-PubMed write, such as `Peoples R China`) or one of `known`. Names are
-kept as written: `Turkey` and `Türkiye` stay two names, as do `USA` and
-`United States`.
+PubMed write, such as `Peoples R China`) or one of `known`. A country is
+written under one name whatever the database: `USA` and `United States`
+are `United States`; `England`, `Scotland`, `Wales` and
+`Northern Ireland` are `United Kingdom`. Names are kept as written:
+`Turkey` and `Türkiye` stay two names, as do `USA` and `United States`.
 
 `country` has one entry per author, in the order of `authors`: for three
 authors in Switzerland, Germany and Germany it is

@@ -1,15 +1,10 @@
-# Map the themes of a field by their centrality and density: Callon's strategic diagram
+# Map research themes by Callon centrality and density
 
-`theme_map()` finds the themes of a field as clusters of its keyword
-co-occurrence network and places each theme by its centrality (how
-strongly its words are linked to the words of the other themes) and its
-density (how strongly its words are linked to each other). It answers
-which themes drive a field and which are on its margins: motor themes
-(central and dense), niche themes (dense, not central), basic themes
-(central, not dense) and emerging or declining themes (neither). This is
-the analysis of
-[`bibliometrix::thematicMap()`](https://rdrr.io/pkg/bibliometrix/man/thematicMap.html),
-with every choice it makes inside as an argument here.
+A theme is a community of keywords that occur on the same papers.
+`theme_map()` detects the themes of a corpus in its keyword
+co-occurrence network and estimates the centrality and density of each
+theme. The strategic diagram places the themes by both measures in four
+quadrants: motor, basic, niche, and emerging or declining themes.
 
 ## Usage
 
@@ -51,314 +46,353 @@ theme_map(
 
 - data:
 
-  A bibliography, one row per paper: a data frame with the tidy columns
-  of
+  A bibliography, one row per paper, with the columns of
+  [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md)
+  and
   [`data_tidy()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md)
-  (`authors`, `journal`, `keywords`, `year` ...) or a bibliometrix data
-  frame (`AU`, `SO`, `DE`, `PY` ...). Several values of one paper share
-  a cell, separated by `sep`.
+  (`authors`, `journal`, `keywords`, `year` ...), or a bibliometrix data
+  frame (`AU`, `SO`, `DE`, `PY` ...). Several values in one cell are
+  separated by `sep`.
 
 - plus:
 
-  `TRUE` reads the Keywords Plus of the database (`ID`, bibliometrix's
-  default) in place of the authors' keywords (`DE`). Default `FALSE`.
+  Whether to analyse the Keywords Plus of the database (`ID`) in place
+  of the author keywords (`DE`). Default `FALSE`.
 
 - column:
 
-  The column that holds the terms, in place of the field's own: for
-  instance a column written by
+  Column of terms in place of the keyword column, such as a column added
+  by
   [`keyword_extract()`](https://pak.dynasite.org/scientometrics/reference/keyword_extract.md).
   Default `NULL`.
 
 - min_freq:
 
-  The fewest papers a word is kept with in the measures and the names.
-  Default 5, per thousand papers (see `per_thousand`).
+  Minimum number of papers of a keyword in the measures and the names; a
+  non-negative number. Default 5, per thousand papers.
 
 - per_thousand:
 
-  Read `min_freq` per thousand papers, with a floor of 2, as
-  bibliometrix does? Default `TRUE`. `FALSE` reads it as papers.
+  Whether `min_freq` is a number per thousand papers, with a minimum of
+  2 papers. Default `TRUE`; `FALSE` gives a number of papers.
 
 - n:
 
-  How many rows of each table are shown when the result is printed or
-  shown in a document, as everywhere in the package: a whole number of 1
-  or more, or `Inf` or `"all"` for every row. Default 20. Every theme is
-  computed, returned and drawn whatever `n`: the map places each theme
-  against all the others, so none can be left out of it. The size of the
-  network is `terms`.
+  Number of rows printed of each table; a positive integer, `Inf` or
+  `"all"`. Default 20. The estimates, the returned tables and the figure
+  do not depend on `n`.
 
 - terms:
 
-  How many terms the network is built from: those with most papers (the
-  `top_n` of
-  [`bibnets::keyword_network()`](https://rdrr.io/pkg/bibnets/man/keyword_network.html),
-  the `n` of bibliometrix). A whole number of 2 or more, or `NULL`,
-  `Inf` or `"all"` for every term. Default 250, as bibliometrix. Up to
-  version 0.2.5 this was `n`.
+  Number of keywords in the network, those with most papers; an integer
+  of at least 2, or `NULL`, `Inf` or `"all"` for all keywords. Default
+  250.
 
-- counting, similarity, threshold, min_occur:
+- counting:
 
-  The network, as in
-  [`bibnets::keyword_network()`](https://rdrr.io/pkg/bibnets/man/keyword_network.html):
-  how a paper counts (default `"full"`), the proportion a link is put in
-  (default `"association"`; `"none"` keeps the counts), the smallest
-  weight kept (default 0) and the fewest papers a term is read with
-  (default 1).
+  Contribution of a paper to a link: `"full"` (default), `"fractional"`,
+  `"paper"` or `"strength"`, as defined in
+  [`networks()`](https://pak.dynasite.org/scientometrics/reference/networks.md).
+
+- similarity:
+
+  Normalisation of the link weights: `"association"` (default),
+  `"cosine"`, `"jaccard"`, `"inclusion"`, `"equivalence"` or `"none"`,
+  as defined in
+  [`networks()`](https://pak.dynasite.org/scientometrics/reference/networks.md).
+
+- threshold:
+
+  Minimum weight of a link after normalisation. Default 0.
+
+- min_occur:
+
+  Minimum number of papers of a keyword in the network. Default 1.
 
 - cluster:
 
-  The algorithm of igraph: `"louvain"` (default), `"leiden"`,
-  `"walktrap"`, `"fast_greedy"`, `"leading_eigen"`, `"infomap"`,
-  `"spinglass"`, `"edge_betweenness"`, `"optimal"` or `"none"` (one
-  cluster).
+  Algorithm of community detection:
+
+  - `"louvain"` (default) or `"leiden"`;
+
+  - `"leading_eigen"`, `"infomap"` or `"spinglass"`, which requires a
+    connected network;
+
+  - `"walktrap"`, `"fast_greedy"`, `"edge_betweenness"` or `"optimal"`;
+
+  - `"none"`: all keywords in one theme.
 
 - cluster_on:
 
-  The link weights the clusters are found on: `"count"` (default, the
-  papers two words share, as bibliometrix) or `"weight"` (after
-  `counting` and `similarity`).
+  Link weights for community detection and PageRank: `"count"`
+  (default), the number of papers with both keywords, or `"weight"`, the
+  weight after `counting` and `similarity`.
 
 - resolution:
 
-  The resolution of louvain and leiden, one positive number. Default
-  `NULL`: bibliometrix's, 1 for louvain and 0.75 for leiden.
+  Resolution of the Louvain and Leiden algorithms; a positive number.
+  Default `NULL`, 1 for Louvain and 0.75 for Leiden.
 
 - runs:
 
-  How many seeds the clusters are found from. Default 10.
+  Number of seeds; a positive integer. Default 10.
 
 - seed:
 
-  The first seed, one whole number that an integer holds (up to
-  2,147,483,647); the last seed, `seed + runs - 1`, must be one too, or
-  the call stops with an error of class `scientometrics_bad_input`.
-  Default 1234, as bibliometrix.
+  First seed; an integer. `seed + runs - 1` is at most 2,147,483,647.
+  Default 1234.
 
 - label_weight:
 
-  The weight of the share of papers against the PageRank in a word's
-  score, from 0 to 1. Default 0.5, bibliometrix's `alpha`.
+  Weight \\(\alpha\\) of the share of papers in the score of a keyword,
+  between 0 and 1. Default 0.5.
 
 - n_labels:
 
-  How many words `label` joins. Default 1.
+  Number of keywords in `label`, the highest scores first; a positive
+  integer. Default 1.
 
 - assign_threshold:
 
-  The least share a paper is assigned to a theme with, above 0 and at
+  Minimum share for the assignment of a paper to a theme, above 0 and at
   most 1. Default 0.5.
 
 - synonyms:
 
-  Terms to write as one before the network is built: a data frame (or an
-  `.xlsx` or `.csv` file) with columns `from` and `to`, or strings in
-  bibliometrix's form, `"TERM;SYNONYM 1;SYNONYM 2"`. Default `NULL`:
-  none. Applied before `remove`; a message counts the synonyms found.
+  Keywords merged before the analysis, and before `remove`: a data
+  frame, or an `.xlsx` or `.csv` file, with columns `from` and `to`; or
+  strings of the form `"TERM;SYNONYM 1;SYNONYM 2"`. Default `NULL`.
 
 - size:
 
-  The largest bubble of the figure, relative (bibliometrix's `size`).
+  Relative size of the largest bubble of the figure; a positive number.
   Default 0.5.
 
 - repel:
 
-  Keep the labels of the figure apart (with ggrepel when it is
-  installed)? Default `TRUE`.
+  Whether overlapping labels of the figure are separated, with ggrepel
+  where installed. Default `TRUE`.
 
 - sep:
 
-  The separator between the values of one cell. Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - span:
 
-  The years to describe: the first and the last, such as
-  `c(1980, 2025)`, both included; `NA` leaves an end open, as in
-  `c(2000, NA)`. Papers outside it, and papers without a year, are left
-  out before anything is counted, so the result is that of the same call
-  on those papers alone. Default `NULL`: every paper.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers.
 
 - remove:
 
-  Values left out of the entries described: the search terms of the
-  study or words too general to say anything. A character vector, or a
-  data frame or file whose first column holds them. Only a whole value
-  is left out, never part of one; capitals and spacing are overlooked.
-  The data is not changed, and a message counts what was left out.
-  Default `NULL`: nothing.
+  Keywords excluded from the analysis, such as the search terms of the
+  study; a character vector, or a data frame or file whose first column
+  contains them. Whole keywords are matched, regardless of capitals and
+  spacing. Default `NULL`.
 
 - ...:
 
-  An argument under its earlier name, taken for this version with a
-  warning of class `scientometrics_renamed`: `top_n` for `terms`. Any
-  other argument is refused.
+  The earlier name `top_n` of `terms`, accepted with a warning. Other
+  arguments are an error.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - plot:
 
-  Whether to draw the result as well: `FALSE` (the default), `TRUE` for
-  its default figure, or the kind of a figure, such as `"bar"`. The
-  result is returned either way.
+  Whether to draw the figure as well: `FALSE` (default) or `TRUE`.
 
 ## Value
 
-A `scientometrics_result`.
-[`get_results()`](https://pak.dynasite.org/scientometrics/reference/get_results.md)
-gives its tables by name, each a data frame:
+A `scientometrics_result` with six tables.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
+strategic diagram, with bubbles proportional in area to `frequency`.
 
-- `get_results(x, "themes")` (also `as.data.frame(x)`): one row per
-  theme, most papers first: `cluster` (its number), `name`, `label`,
-  `words` (its kept words), `frequency` (the sum of their papers),
-  `centrality`, `density`, `rank_centrality`, `rank_density` (average
-  ranks, 1 = lowest), `quadrant` (`"motor"`, `"niche"`,
-  `"emerging or declining"` or `"basic"`) and `seed_stability`.
+`get_results(x, "themes")`, one row per theme, highest frequency first:
 
-- `get_results(x, "words")`: one row per word of the network: `word`,
-  `cluster`, `name` (of its theme; both `NA` for a cluster whose words
-  are all left out), `papers`, `share_of_cluster`, `pagerank`, `score`
-  and `kept` (has `min_freq` papers).
+- `cluster`, `name`, `label`: number, name and leading keywords;
 
-- `get_results(x, "links")`: one row per link of the network: `from`,
-  `to`, `weight`, `count` (as bibnets returns them), `from_cluster`,
-  `to_cluster`, `kept` (both ends kept) and `within` (both ends in one
-  theme).
+- `words`: number of keywords with at least `min_freq` papers;
 
-- `get_results(x, "papers")`: one row per paper: `paper` (its row),
-  `label` (`SR`), `doi`, `year`, `citations`, `terms` (its kept words),
-  `pagerank` (theirs, summed), `cluster`, `name` and `share` (`NA` when
-  not assigned).
+- `frequency`: sum of the numbers of papers of these keywords;
 
-- `get_results(x, "shares")`: one row per paper and theme it has words
-  of: `paper`, `cluster`, `name` and `share` (the shares of a paper add
-  to 1).
+- `centrality`, `density`: Callon centrality and density;
 
-- `get_results(x, "stability")`: one row per run: `run`, `seed`,
-  `clusters`, `modularity`, `adjusted_rand` and `nmi` (agreement with
-  the kept partition) and `kept`.
+- `rank_centrality`, `rank_density`: ranks, 1 for the lowest value;
 
-`plot(x)` draws the map. Raises `scientometrics_bad_input` for a bad
-`data` or argument (`terms` below 2 among them), a missing column, bad
-`synonyms`, no paper with two terms, a network of fewer than two terms
-or without links, and no word with `min_freq` papers;
-`scientometrics_missing_package` without bibnets or igraph. A `cluster`
-that is not one of the names is refused with `scientometrics_bad_input`,
-and an unknown `counting` or `similarity` by bibnets.
+- `quadrant`: `"motor"`, `"niche"`, `"emerging or declining"` or
+  `"basic"`;
 
-## Details
+- `seed_stability`: agreement across runs, at most 1.
 
-**The network.**
-[`bibnets::keyword_network()`](https://rdrr.io/pkg/bibnets/man/keyword_network.html)
-builds it, with bibnets' own arguments under their own names:
-`counting`, `similarity`, `threshold`, `min_occur` and `top_n`, which is
-`terms` here. bibliometrix takes the 250 most frequent terms (its `n`,
-`terms = 250` here) and puts each co-occurrence `c_ij` in proportion to
-the papers of the two terms, `c_ij / (c_i c_j)`: that is bibnets'
-`similarity = "association"` with `counting = "full"`, the defaults
-here, which give the same weights to the last digit. bibnets'
-`"equivalence"`, `c_ij^2 / (c_i c_j)`, is bibliometrix's
-`"equivalence"`. bibnets ranks the terms for `terms` by their papers;
-bibliometrix by their appearances, so a term written twice in one paper
-counts twice there: near the 250th term the two may keep different
-terms.
+`get_results(x, "words")`, one row per keyword of the network:
 
-**The clusters.** igraph finds them on the network weighted by the
-papers two words share (`cluster_on = "count"`, as bibliometrix clusters
-the counts, not the proportions); `cluster_on = "weight"` clusters the
-weights of `similarity`. Louvain (Blondel et al., 2008) and Leiden
-(Traag et al., 2019) start from chance: the clusters are found from
-`runs` seeds, `seed`, `seed + 1`, ..., and the partition of highest
-modularity is kept, as bibliometrix does (10 runs from seed 1234).
-Leiden uses modularity, 3 iterations and a resolution of 0.75, as in
-bibliometrix; Louvain a resolution of 1. The other algorithms use the
-partition of `seed`, and a deterministic one (walktrap, fast greedy,
-edge betweenness, optimal) is run once. The random state of the session
-is restored after. The table `"stability"` holds every run beside the
-kept one, and the column `seed_stability` says for each theme how far
-its words are found together again in the other runs (the mean, over the
-runs, of the best Jaccard index with a cluster of that run; 1 = found as
-it is every time).
+- `word`, `papers`: the keyword and its number of papers;
 
-**The measures** (Callon et al., 1991; Cobo et al., 2011). Only the
-words with at least `min_freq` papers count. bibliometrix reads
-`min_freq` per thousand papers,
-`max(2, floor(min_freq * papers / 1000))` (`per_thousand = TRUE`);
-`per_thousand = FALSE` reads it as papers. With `w_ij` the weight of the
-link between words `i` and `j`, the centrality of a theme `T` is the sum
-of the weights of the links between its words and the words of other
-themes, and its density is 100 times the sum of the weights of the links
-among its own words, over its number of words: \$\$c_T = \sum\_{i \in T,
-j \notin T} w\_{ij}, \qquad d_T = 100 \frac{\sum\_{i, j \in T, i \< j}
-w\_{ij}}{\|T\|}.\$\$ The map places the themes by their ranks (average
-ranks for ties), and the quadrant is read against the mean rank: above
-the mean is central, or dense. A theme on the mean counts as below it.
+- `cluster`, `name`: the theme; `NA` for a community without a keyword
+  of `min_freq` papers;
 
-Where this differs from bibliometrix 5.5.0, on purpose: bibliometrix
-reads the upper triangle of the similarity matrix and gives each link
-between two themes to the theme of its more frequent word only, so a
-link adds to the centrality of one of its two themes; here it adds to
-both, as Callon defines it. bibliometrix also counts in the density the
-diagonal of the matrix, `1 / c_i` for each word, which is not a link;
-here it does not. On the same network and clusters the two give the same
-numbers once these two steps are made alike (see the tests).
+- `share_of_cluster`, `pagerank`, `score`: \\(s_i\\), \\(p_i\\) and the
+  score;
 
-**The names.** Each word has a score,
-`100 * (label_weight * s + (1 - label_weight) * p)`, where `s` is its
-papers over those of all the words of its cluster and `p` its PageRank
-in the network (Brin & Page, 1998; damping 0.85); a theme is named by
-its kept word of highest score, and `label` joins its `n_labels` best.
+- `kept`: whether the keyword has at least `min_freq` papers.
 
-**The papers.** A paper's kept words each bring their PageRank over
-their papers to their theme; the paper is assigned to the theme with the
-largest share when the share is at least `assign_threshold` (0.5, as in
-bibliometrix), and is not assigned otherwise.
+`get_results(x, "links")`, one row per link:
 
-What bibliometrix does that is not done here: `stemming` and `ngrams`
-apply in bibliometrix only to terms taken from titles or abstracts. To
-map such terms, write them to a column with
-[`keyword_extract()`](https://pak.dynasite.org/scientometrics/reference/keyword_extract.md)
-(which has `ngrams`) and pass that `column`. `community.repulsion`
-places the nodes of bibliometrix's drawing of the network and has no
-bearing on the map. bibliometrix's `subgraphs = TRUE` returns the
-network of each cluster: the table `"links"` holds every link with the
-clusters of its two ends. The words of a theme are read as they are
-written (in capitals); two spellings of one keyword are two words unless
-[`keyword_clean()`](https://pak.dynasite.org/scientometrics/reference/keyword_clean.md)
-or `synonyms` merges them first.
+- `from`, `to`, `weight`, `count`: the keywords, the weight and the
+  number of papers with both;
 
-## References
+- `from_cluster`, `to_cluster`: the themes of the keywords;
 
-Blondel, V. D., Guillaume, J.-L., Lambiotte, R., & Lefebvre, E. (2008).
-Fast unfolding of communities in large networks. *Journal of Statistical
-Mechanics: Theory and Experiment*, 2008(10), P10008.
-[doi:10.1088/1742-5468/2008/10/P10008](https://doi.org/10.1088/1742-5468/2008/10/P10008)
+- `kept`: whether both keywords have at least `min_freq` papers;
 
-Brin, S., & Page, L. (1998). The anatomy of a large-scale hypertextual
-Web search engine. *Computer Networks and ISDN Systems*, 30(1-7),
-107-117.
-[doi:10.1016/S0169-7552(98)00110-X](https://doi.org/10.1016/S0169-7552%2898%2900110-X)
+- `within`: whether both are in one theme.
 
-Callon, M., Courtial, J. P., & Laville, F. (1991). Co-word analysis as a
-tool for describing the network of interactions between basic and
-technological research: The case of polymer chemistry. *Scientometrics*,
-22(1), 155-205.
-[doi:10.1007/BF02019280](https://doi.org/10.1007/BF02019280)
+`get_results(x, "papers")`, one row per paper analysed:
 
-Cobo, M. J., Lopez-Herrera, A. G., Herrera-Viedma, E., & Herrera, F.
-(2011). An approach for detecting, quantifying, and visualizing the
-evolution of a research field: A practical application to the Fuzzy Sets
-Theory field. *Journal of Informetrics*, 5(1), 146-166.
-[doi:10.1016/j.joi.2010.10.002](https://doi.org/10.1016/j.joi.2010.10.002)
+- `paper`: row among the papers analysed, after `span` and `drop`;
 
-Traag, V. A., Waltman, L., & van Eck, N. J. (2019). From Louvain to
-Leiden: Guaranteeing well-connected communities. *Scientific Reports*,
-9, 5233.
-[doi:10.1038/s41598-019-41695-z](https://doi.org/10.1038/s41598-019-41695-z)
+- `label`, `doi`, `year`, `citations`: `SR`, `DI`, `PY` and `TC`; `NA`
+  without the column;
+
+- `terms`, `pagerank`: number of retained keywords and sum of their
+  PageRank;
+
+- `cluster`, `name`, `share`: the theme assigned and its share; `NA`
+  without an assignment.
+
+`get_results(x, "shares")`, one row per paper and theme: `paper`,
+`cluster`, `name` and `share`. The shares of a paper sum to 1.
+
+`get_results(x, "stability")`, one row per run:
+
+- `run`, `seed`, `clusters`, `modularity`: number, seed, number of
+  communities and modularity;
+
+- `adjusted_rand`, `nmi`: agreement with the partition retained;
+
+- `kept`: whether the partition is the one retained.
+
+## Network
+
+Two keywords are linked when both occur on the same paper. With
+\\(c\_{ij}\\) the number of papers with keywords \\(i\\) and \\(j\\),
+and \\(c_i\\) the number of papers with keyword \\(i\\), the default
+weight is the association strength, \$\$w\_{ij} = \frac{c\_{ij}}{c_i
+c_j}.\$\$ The network contains the `terms` keywords with most papers and
+is built with
+[`bibnets::keyword_network()`](https://rdrr.io/pkg/bibnets/man/keyword_network.html).
+
+## Community detection
+
+The communities are detected with igraph in the network weighted by the
+co-occurrence counts \\(c\_{ij}\\) (`cluster_on = "count"`), or by
+\\(w\_{ij}\\) (`cluster_on = "weight"`). The Louvain method, the
+default, and the Leiden algorithm (three iterations) maximise modularity
+from a random start. Each is run from the seeds `seed`, `seed + 1`, ...,
+`seed + runs - 1`, and the partition with the highest modularity,
+computed at resolution 1, is retained. `"leading_eigen"`, `"infomap"`
+and `"spinglass"` are run from the same seeds, and the partition of the
+first is retained. The other algorithms are deterministic and run once.
+The random state of the session is unchanged.
+
+## Centrality and density
+
+Centrality is the strength of the links of a theme to the other themes;
+density is the strength of the links within the theme. For a theme
+\\(T\\) with \\(\|T\|\\) keywords, \$\$c_T = \sum\_{i \in T, j \notin T}
+w\_{ij},\$\$ \$\$d_T = 100 \\, \frac{\sum\_{i, j \in T, i \< j}
+w\_{ij}}{\|T\|}.\$\$ Only keywords with at least `min_freq` papers enter
+both sums and \\(\|T\|\\). With `per_thousand = TRUE` and \\(N\\)
+papers, the minimum is \\(\max(2, \lfloor \mathrm{min\\\_freq} \\, N /
+1000 \rfloor)\\) papers.
+
+[`bibliometrix::thematicMap()`](https://rdrr.io/pkg/bibliometrix/man/thematicMap.html)
+(version 5.5.0) adds a link between two themes to the centrality of one
+of them only, and includes the diagonal of the similarity matrix, \\(1 /
+c_i\\), in the density.
+
+## Quadrants
+
+Themes are ranked by centrality and by density, with average ranks for
+ties. A rank above the mean rank is high; a rank equal to the mean is
+low.
+
+|                              |            |         |
+|------------------------------|------------|---------|
+| Quadrant                     | Centrality | Density |
+| Motor themes                 | high       | high    |
+| Basic themes                 | high       | low     |
+| Niche themes                 | low        | high    |
+| Emerging or declining themes | low        | low     |
+
+## Names and papers
+
+The score of keyword \\(i\\) in its community is \$\$100 \\, (\alpha
+s_i + (1 - \alpha) p_i),\$\$ where \\(s_i\\) is the number of papers
+with the keyword divided by the sum of these numbers over the community,
+\\(p_i\\) is the PageRank in the network used for community detection
+(damping factor 0.85), and \\(\alpha\\) is `label_weight`. The keyword
+with the highest score names the theme.
+
+The share of a theme in a paper is the sum of \\(p_i / c_i\\) over the
+keywords of the paper in the theme, divided by the sum over all its
+retained keywords. A paper is assigned to the theme with the largest
+share when this share is at least `assign_threshold`.
+
+## Interpretation
+
+- The quadrants express positions relative to the other themes of the
+  same map. The quadrant of emerging or declining themes gives no
+  evidence of change over time;
+  [`theme_evolution()`](https://pak.dynasite.org/scientometrics/reference/theme_evolution.md)
+  compares periods. A single theme is always in this quadrant.
+
+- `seed_stability` is the mean, over all runs, of the largest Jaccard
+  index between the keywords of the theme and a community of the run.
+  The value 1 indicates the same community in every run. The mean
+  includes the run retained, and is therefore 1 for a single run.
+
+- The table `"stability"` gives the agreement of each run with the
+  partition retained, as the adjusted Rand index and the normalised
+  mutual information, both 1 for identical partitions. Low values
+  indicate a network without a single clear partition.
+
+## Assumptions
+
+- The themes depend on the algorithm, the seeds, the number of runs, the
+  resolution and the number of terms.
+
+- Keywords are compared in capitals. Other variants of a keyword are
+  separate keywords unless merged with
+  [`keyword_clean()`](https://pak.dynasite.org/scientometrics/reference/keyword_clean.md)
+  or `synonyms`.
+
+- Papers with fewer than two keywords contribute no links.
+
+- `"edge_betweenness"` interprets link weights as distances, so that a
+  strong link is a long distance.
+
+## Conditions
+
+- Error `scientometrics_bad_input`: invalid data or argument; missing
+  column; invalid `synonyms`; no paper with two keywords; a network with
+  fewer than two keywords or without links; `"spinglass"` with an
+  unconnected network; no keyword with `min_freq` papers.
+
+- Error `scientometrics_missing_package`: bibnets or igraph is not
+  installed.
+
+- An unknown `counting` or `similarity` is an error of bibnets, without
+  a class of this package.
+
+- Warning `scientometrics_renamed`: an argument under its earlier name.
+
+- Messages report the numbers of keywords and communities, and the
+  keywords below `min_freq`.
 
 ## See also
 

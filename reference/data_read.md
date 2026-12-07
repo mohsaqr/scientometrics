@@ -354,7 +354,7 @@ for the steps that follow.
 ``` r
 records <- system.file("extdata", "wos_records.txt", package = "scientometrics")
 papers <- data_read(records)
-#> data_read: wos_records.txt (Web of Science): 4 records (2016-2022), 49 fields, 3 (75.0%) with references; 1 references held ";", now written ","; `authors` under the full name (AF), given names first, without special characters; AF as exported is in `authors_raw`, AU in `authors_short`
+#> data_read: wos_records.txt (Web of Science): 4 records (2016-2022), 49 fields, 3 (75.0%) with references; 1 references held ";", now written "," ("%3B" inside a DOI); `authors` under the full name (AF), given names first, without special characters; AF as exported is in `authors_raw`, AU in `authors_short`
 papers
 #>       id
 #> 1 P00001
@@ -421,21 +421,21 @@ papers
 #> 2                                                                             Jovanovic, J (corresponding author), Univ Belgrade, Fac Org Sci, Belgrade, Serbia
 #> 3 Saqr, M (corresponding author), Univ Eastern Finland, Sch Comp, Joensuu, Finland; Lopez-Pernas, S (corresponding author), Univ Politecn Madrid, Madrid, Spain
 #> 4                                                                                                                                                          <NA>
-#>                                                                                                                                                                                                                                                                                                                                                                                                                                                             references
-#> 1                                                                                                                                                                                                                                                     Winne PH, 1998, METACOGNITION ED THEO, P277; Zimmerman BJ, 2000, HDB SELF REGULATION, P13, DOI 10.1016/B978-012109890-2/50031-7; Ajzen I, 1991, ORGAN BEHAV HUM DEC, V50, P179, DOI 10.1016/0749-5978(91)90020-T
-#> 2                                                                                                                                                                                                                                                                        Siadaty M, 2016, COMPUT HUM BEHAV, V59, P469, DOI 10.1016/j.chb.2016.02.025; Winne PH, 1998, METACOGNITION ED THEO, P277; Gabadinho A, 2011, J STAT SOFTW, V40, P1, DOI 10.18637/jss.v040.i04
-#> 3 Siadaty M, 2016, COMPUT HUM BEHAV, V59, P469; Jovanovic J, 2017, INTERNET HIGH EDUC, V33, P74; Gabadinho A, 2011, J STAT SOFTW, V40, P1, DOI 10.18637/jss.v040.i04; Jovanovic J, 2017, INTERNET HIGH EDUC, V34, P74; Ainley M, 1997, J AM SOC INFORM SCI, V48, P693, DOI 10.1002/(SICI)1097-4571(199708)48:8<693::AID-ASI4>3.0.CO,2-O; [Anonymous], 2019, WORLD DEV REP; Kovanovic V, 2015, P 5 INT C LEARN AN, P184, DOI [10.1145/2723576.2723585, 10.1145/2723576]
-#> 4                                                                                                                                                                                                                                                                                                                                                                                                                                                                 <NA>
+#>                                                                                                                                                                                                                                                                                                                                                                                                                                                               references
+#> 1                                                                                                                                                                                                                                                       Winne PH, 1998, METACOGNITION ED THEO, P277; Zimmerman BJ, 2000, HDB SELF REGULATION, P13, DOI 10.1016/B978-012109890-2/50031-7; Ajzen I, 1991, ORGAN BEHAV HUM DEC, V50, P179, DOI 10.1016/0749-5978(91)90020-T
+#> 2                                                                                                                                                                                                                                                                          Siadaty M, 2016, COMPUT HUM BEHAV, V59, P469, DOI 10.1016/j.chb.2016.02.025; Winne PH, 1998, METACOGNITION ED THEO, P277; Gabadinho A, 2011, J STAT SOFTW, V40, P1, DOI 10.18637/jss.v040.i04
+#> 3 Siadaty M, 2016, COMPUT HUM BEHAV, V59, P469; Jovanovic J, 2017, INTERNET HIGH EDUC, V33, P74; Gabadinho A, 2011, J STAT SOFTW, V40, P1, DOI 10.18637/jss.v040.i04; Jovanovic J, 2017, INTERNET HIGH EDUC, V34, P74; Ainley M, 1997, J AM SOC INFORM SCI, V48, P693, DOI 10.1002/(SICI)1097-4571(199708)48:8<693::AID-ASI4>3.0.CO%3B2-O; [Anonymous], 2019, WORLD DEV REP; Kovanovic V, 2015, P 5 INT C LEARN AN, P184, DOI [10.1145/2723576.2723585, 10.1145/2723576]
+#> 4                                                                                                                                                                                                                                                                                                                                                                                                                                                                   <NA>
 #>   cited_by_count     open_access                           doi
 #> 1             54 Green Published     10.1016/j.chb.2016.02.025
 #> 2            120            <NA>  10.1016/j.iheduc.2017.02.001
 #> 3             25          hybrid 10.1016/j.compedu.2021.104325
 #> 4              0            <NA>                          <NA>
-#>                                                                                                                                                                                                             abstract
-#> 1 This paper reports on the findings of an exploratory study in which the effects of technological scaffolding interventions on micro-level processes of self-regulated learning in the workplace were investigated.
-#> 2                                                                                                                                   This study examined learning strategies in a flipped classroom using trace data.
-#> 3                                                                                                                We studied the longitudinal trajectories of students' engagement, the "full program" of four years.
-#> 4                                                                                                                                                                                                               <NA>
+#>                                                                                              abstract
+#> 1        This study examined how technological scaffolding affects self-regulated workplace learning.
+#> 2                    This study examined learning strategies in a flipped classroom using trace data.
+#> 3 We studied the longitudinal trajectories of students' engagement, the "full program" of four years.
+#> 4                                                                                                <NA>
 #>   volume page_start page_end publication_type
 #> 1     59        469      482                J
 #> 2     33         74       85                J
@@ -527,7 +527,7 @@ papers
 #> 3            <NA>                <NA> wos_records.txt Web of Science
 #> 4 JUN 06-10, 2022    Hiroshima, JAPAN wos_records.txt Web of Science
 data_read(records, drop = "references")
-#> data_read: wos_records.txt (Web of Science): 4 records (2016-2022), 49 fields, 3 (75.0%) with references; 1 references held ";", now written ","; `authors` under the full name (AF), given names first, without special characters; AF as exported is in `authors_raw`, AU in `authors_short`
+#> data_read: wos_records.txt (Web of Science): 4 records (2016-2022), 49 fields, 3 (75.0%) with references; 1 references held ";", now written "," ("%3B" inside a DOI); `authors` under the full name (AF), given names first, without special characters; AF as exported is in `authors_raw`, AU in `authors_short`
 #>       id
 #> 1 P00001
 #> 2 P00002
@@ -598,11 +598,11 @@ data_read(records, drop = "references")
 #> 2            120            <NA>  10.1016/j.iheduc.2017.02.001
 #> 3             25          hybrid 10.1016/j.compedu.2021.104325
 #> 4              0            <NA>                          <NA>
-#>                                                                                                                                                                                                             abstract
-#> 1 This paper reports on the findings of an exploratory study in which the effects of technological scaffolding interventions on micro-level processes of self-regulated learning in the workplace were investigated.
-#> 2                                                                                                                                   This study examined learning strategies in a flipped classroom using trace data.
-#> 3                                                                                                                We studied the longitudinal trajectories of students' engagement, the "full program" of four years.
-#> 4                                                                                                                                                                                                               <NA>
+#>                                                                                              abstract
+#> 1        This study examined how technological scaffolding affects self-regulated workplace learning.
+#> 2                    This study examined learning strategies in a flipped classroom using trace data.
+#> 3 We studied the longitudinal trajectories of students' engagement, the "full program" of four years.
+#> 4                                                                                                <NA>
 #>   volume page_start page_end publication_type
 #> 1     59        469      482                J
 #> 2     33         74       85                J
@@ -694,7 +694,7 @@ data_read(records, drop = "references")
 #> 3            <NA>                <NA> wos_records.txt Web of Science
 #> 4 JUN 06-10, 2022    Hiroshima, JAPAN wos_records.txt Web of Science
 data_read(records, keep = c("title", "year", "authors"))
-#> data_read: wos_records.txt (Web of Science): 4 records (2016-2022), 49 fields, 3 (75.0%) with references; 1 references held ";", now written ","; `authors` under the full name (AF), given names first, without special characters; AF as exported is in `authors_raw`, AU in `authors_short`
+#> data_read: wos_records.txt (Web of Science): 4 records (2016-2022), 49 fields, 3 (75.0%) with references; 1 references held ";", now written "," ("%3B" inside a DOI); `authors` under the full name (AF), given names first, without special characters; AF as exported is in `authors_raw`, AU in `authors_short`
 #>       id
 #> 1 P00001
 #> 2 P00002
@@ -718,7 +718,7 @@ data_read(records, keep = c("title", "year", "authors"))
 # Each file is kept in the folder once read; the second call reads no export.
 folder <- tempfile("read")
 data_read(records, cache = folder)
-#> data_read: wos_records.txt (Web of Science): 4 records (2016-2022), 49 fields, 3 (75.0%) with references; 1 references held ";", now written ","; `authors` under the full name (AF), given names first, without special characters; AF as exported is in `authors_raw`, AU in `authors_short`
+#> data_read: wos_records.txt (Web of Science): 4 records (2016-2022), 49 fields, 3 (75.0%) with references; 1 references held ";", now written "," ("%3B" inside a DOI); `authors` under the full name (AF), given names first, without special characters; AF as exported is in `authors_raw`, AU in `authors_short`
 #>       id
 #> 1 P00001
 #> 2 P00002
@@ -784,21 +784,21 @@ data_read(records, cache = folder)
 #> 2                                                                             Jovanovic, J (corresponding author), Univ Belgrade, Fac Org Sci, Belgrade, Serbia
 #> 3 Saqr, M (corresponding author), Univ Eastern Finland, Sch Comp, Joensuu, Finland; Lopez-Pernas, S (corresponding author), Univ Politecn Madrid, Madrid, Spain
 #> 4                                                                                                                                                          <NA>
-#>                                                                                                                                                                                                                                                                                                                                                                                                                                                             references
-#> 1                                                                                                                                                                                                                                                     Winne PH, 1998, METACOGNITION ED THEO, P277; Zimmerman BJ, 2000, HDB SELF REGULATION, P13, DOI 10.1016/B978-012109890-2/50031-7; Ajzen I, 1991, ORGAN BEHAV HUM DEC, V50, P179, DOI 10.1016/0749-5978(91)90020-T
-#> 2                                                                                                                                                                                                                                                                        Siadaty M, 2016, COMPUT HUM BEHAV, V59, P469, DOI 10.1016/j.chb.2016.02.025; Winne PH, 1998, METACOGNITION ED THEO, P277; Gabadinho A, 2011, J STAT SOFTW, V40, P1, DOI 10.18637/jss.v040.i04
-#> 3 Siadaty M, 2016, COMPUT HUM BEHAV, V59, P469; Jovanovic J, 2017, INTERNET HIGH EDUC, V33, P74; Gabadinho A, 2011, J STAT SOFTW, V40, P1, DOI 10.18637/jss.v040.i04; Jovanovic J, 2017, INTERNET HIGH EDUC, V34, P74; Ainley M, 1997, J AM SOC INFORM SCI, V48, P693, DOI 10.1002/(SICI)1097-4571(199708)48:8<693::AID-ASI4>3.0.CO,2-O; [Anonymous], 2019, WORLD DEV REP; Kovanovic V, 2015, P 5 INT C LEARN AN, P184, DOI [10.1145/2723576.2723585, 10.1145/2723576]
-#> 4                                                                                                                                                                                                                                                                                                                                                                                                                                                                 <NA>
+#>                                                                                                                                                                                                                                                                                                                                                                                                                                                               references
+#> 1                                                                                                                                                                                                                                                       Winne PH, 1998, METACOGNITION ED THEO, P277; Zimmerman BJ, 2000, HDB SELF REGULATION, P13, DOI 10.1016/B978-012109890-2/50031-7; Ajzen I, 1991, ORGAN BEHAV HUM DEC, V50, P179, DOI 10.1016/0749-5978(91)90020-T
+#> 2                                                                                                                                                                                                                                                                          Siadaty M, 2016, COMPUT HUM BEHAV, V59, P469, DOI 10.1016/j.chb.2016.02.025; Winne PH, 1998, METACOGNITION ED THEO, P277; Gabadinho A, 2011, J STAT SOFTW, V40, P1, DOI 10.18637/jss.v040.i04
+#> 3 Siadaty M, 2016, COMPUT HUM BEHAV, V59, P469; Jovanovic J, 2017, INTERNET HIGH EDUC, V33, P74; Gabadinho A, 2011, J STAT SOFTW, V40, P1, DOI 10.18637/jss.v040.i04; Jovanovic J, 2017, INTERNET HIGH EDUC, V34, P74; Ainley M, 1997, J AM SOC INFORM SCI, V48, P693, DOI 10.1002/(SICI)1097-4571(199708)48:8<693::AID-ASI4>3.0.CO%3B2-O; [Anonymous], 2019, WORLD DEV REP; Kovanovic V, 2015, P 5 INT C LEARN AN, P184, DOI [10.1145/2723576.2723585, 10.1145/2723576]
+#> 4                                                                                                                                                                                                                                                                                                                                                                                                                                                                   <NA>
 #>   cited_by_count     open_access                           doi
 #> 1             54 Green Published     10.1016/j.chb.2016.02.025
 #> 2            120            <NA>  10.1016/j.iheduc.2017.02.001
 #> 3             25          hybrid 10.1016/j.compedu.2021.104325
 #> 4              0            <NA>                          <NA>
-#>                                                                                                                                                                                                             abstract
-#> 1 This paper reports on the findings of an exploratory study in which the effects of technological scaffolding interventions on micro-level processes of self-regulated learning in the workplace were investigated.
-#> 2                                                                                                                                   This study examined learning strategies in a flipped classroom using trace data.
-#> 3                                                                                                                We studied the longitudinal trajectories of students' engagement, the "full program" of four years.
-#> 4                                                                                                                                                                                                               <NA>
+#>                                                                                              abstract
+#> 1        This study examined how technological scaffolding affects self-regulated workplace learning.
+#> 2                    This study examined learning strategies in a flipped classroom using trace data.
+#> 3 We studied the longitudinal trajectories of students' engagement, the "full program" of four years.
+#> 4                                                                                                <NA>
 #>   volume page_start page_end publication_type
 #> 1     59        469      482                J
 #> 2     33         74       85                J
@@ -890,8 +890,8 @@ data_read(records, cache = folder)
 #> 3            <NA>                <NA> wos_records.txt Web of Science
 #> 4 JUN 06-10, 2022    Hiroshima, JAPAN wos_records.txt Web of Science
 data_read(records, cache = folder, drop = "references")
-#> data_read: 1 of 1 file are in the cache /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpMDH8WX/read62a7994c108 and are not read again
-#> data_read: wos_records.txt (Web of Science): 4 records (2016-2022), 49 fields, 3 (75.0%) with references; 1 references held ";", now written ","; `authors` under the full name (AF), given names first, without special characters; AF as exported is in `authors_raw`, AU in `authors_short`
+#> data_read: 1 of 1 file are in the cache /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpmZ482f/read11c034055bbec and are not read again
+#> data_read: wos_records.txt (Web of Science): 4 records (2016-2022), 49 fields, 3 (75.0%) with references; 1 references held ";", now written "," ("%3B" inside a DOI); `authors` under the full name (AF), given names first, without special characters; AF as exported is in `authors_raw`, AU in `authors_short`
 #>       id
 #> 1 P00001
 #> 2 P00002
@@ -962,11 +962,11 @@ data_read(records, cache = folder, drop = "references")
 #> 2            120            <NA>  10.1016/j.iheduc.2017.02.001
 #> 3             25          hybrid 10.1016/j.compedu.2021.104325
 #> 4              0            <NA>                          <NA>
-#>                                                                                                                                                                                                             abstract
-#> 1 This paper reports on the findings of an exploratory study in which the effects of technological scaffolding interventions on micro-level processes of self-regulated learning in the workplace were investigated.
-#> 2                                                                                                                                   This study examined learning strategies in a flipped classroom using trace data.
-#> 3                                                                                                                We studied the longitudinal trajectories of students' engagement, the "full program" of four years.
-#> 4                                                                                                                                                                                                               <NA>
+#>                                                                                              abstract
+#> 1        This study examined how technological scaffolding affects self-regulated workplace learning.
+#> 2                    This study examined learning strategies in a flipped classroom using trace data.
+#> 3 We studied the longitudinal trajectories of students' engagement, the "full program" of four years.
+#> 4                                                                                                <NA>
 #>   volume page_start page_end publication_type
 #> 1     59        469      482                J
 #> 2     33         74       85                J

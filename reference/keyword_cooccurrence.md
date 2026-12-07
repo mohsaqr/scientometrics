@@ -1,21 +1,10 @@
-# Count the papers that share an entry of one field and an entry of another
+# Cross-tabulate the entries of two fields
 
-`keyword_cooccurrence()` counts, for each pair of an entry of one field
-and an entry of another, the papers that carry both: which keywords each
-country writes about, which sources each keyword is published in. It
-answers how two fields are tied together, and which pairs occur more
-often than the totals of the two entries lead one to expect.
-
-The `n` most frequent entries of the field and the `by_n` most frequent
-of `by` are followed, ranked as
-[`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
-ranks them; a paper counts once for a pair. Over the table of the pairs
-followed, with \\(n\_{ij}\\) the papers of a pair, \\(n\_{i+}\\) and
-\\(n\_{+j}\\) the sums of its row and its column and \\(n\_{++}\\) the
-sum of the table, `expected` is \\(n\_{i+} n\_{+j} / n\_{++}\\) and
-`residual` the Pearson residual \\((n\_{ij} - expected) /
-\sqrt{expected}\\). The residual describes the table and is not a test:
-a paper with several entries is in several cells.
+`keyword_cooccurrence()` counts the papers with each pair of a keyword
+and an entry of a second field, such as a country or a source, and
+compares each count with the count expected from the totals of the two
+entries. The companion functions cross-tabulate authors, sources,
+countries, institutions and document types with a second field.
 
 ## Usage
 
@@ -110,100 +99,124 @@ type_cooccurrence(
 
 - data:
 
-  A bibliography, one row per paper: a data frame with the tidy columns
-  of
+  A bibliography, one row per paper, with the columns of
+  [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md)
+  and
   [`data_tidy()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md)
-  (`authors`, `journal`, `keywords`, `year` ...) or a bibliometrix data
-  frame (`AU`, `SO`, `DE`, `PY` ...). Several values of one paper share
-  a cell, separated by `sep`.
+  (`authors`, `journal`, `keywords`, `year` ...), or a bibliometrix data
+  frame (`AU`, `SO`, `DE`, `PY` ...). Several values in one cell are
+  separated by `sep`.
 
 - by:
 
-  The field to cross the entries with: `"countries"`, `"keywords"`,
-  `"authors"`, `"sources"`, `"institutions"`, `"keywords_plus"` or
-  `"document_types"`; not the field of the function itself.
+  Second field: `"countries"`, `"keywords"`, `"keywords_plus"`,
+  `"authors"`, `"sources"`, `"institutions"` or `"document_types"`.
+  Default `"countries"`; for `country_cooccurrence()`, `"keywords"`.
 
 - n:
 
-  How many of the most frequent entries of the field to follow: a whole
-  number of 1 or more, or `Inf` or `"all"` for every one. Default 20, as
-  everywhere in the package. `n` counts entries, and an entry takes one
-  row for each entry of `by` it shares a paper with, so the table can be
-  up to `n` times `by_n` rows long.
+  Number of entries of the field in the table, the most frequent first;
+  a positive integer, `Inf` or `"all"`. Default 20.
 
 - column, by_column:
 
-  A column to read in place of the field's own, for the field and for
-  `by`. Default `NULL`: the field's own column.
+  Columns analysed in place of the columns of the field and of `by`.
+  Default `NULL`.
 
 - sep:
 
-  The separator between the values of one cell. Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - span:
 
-  The years to describe: the first and the last, such as
-  `c(1980, 2025)`, both included; `NA` leaves an end open, as in
-  `c(2000, NA)`. Papers outside it, and papers without a year, are left
-  out before anything is counted, so the result is that of the same call
-  on those papers alone. Default `NULL`: every paper.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers.
 
 - remove:
 
-  Values left out of the count: the search terms of the study
-  (`learning analytics` in a study of learning analytics) or words too
-  general to say anything. A character vector, or a data frame or file
-  whose first column holds them. Only a whole value is left out, never
-  part of one; capitals and spacing are overlooked. The data is not
-  changed, and a message counts what was left out. Default `NULL`:
-  nothing.
+  Values excluded from both fields, such as the search terms of the
+  study: a character vector, or a data frame, .xlsx or .csv file with
+  the values in the first column. Whole values are matched, ignoring
+  case and repeated spaces. Default `NULL`.
 
 - by_n:
 
-  How many of the most frequent entries of `by` to follow: one whole
-  number. Default: `n`.
+  Number of entries of `by` in the table, the most frequent first; a
+  positive integer, `Inf` or `"all"`. Default `n`.
 
 - plus:
 
-  For keywords only: `TRUE` counts the Keywords Plus of the database in
-  place of the authors' keywords. Default `FALSE`.
+  Whether to analyse Keywords Plus in place of the author keywords;
+  keywords only. Default `FALSE`.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - plot:
 
-  Whether to draw the result as well: `FALSE` (the default), `TRUE` for
-  its default figure, or the kind of a figure, such as `"bar"`. The
-  result is returned either way.
+  Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
+  type of figure, such as `"bar"`.
 
 ## Value
 
-A `scientometrics_result`. `get_results(x, "cooccurrence")` has one row
-per pair of followed entries that share at least one paper, most papers
-first (then `name`, then `by`): `name` (the entry of the subject), `by`
-(the entry of `by`), `papers` (papers with both), `percent_name` (the
-pair's percent of the papers of `name` over the pairs followed),
-`percent_by` (the same for `by`), `expected` (the papers the totals give
-the pair, were the two unrelated) and `residual` (the Pearson residual:
-above 0, more papers than expected). `plot(x, type = )` draws it as a
-matrix of bubbles (the default), a heatmap and other figures listed in
+A `scientometrics_result` with one table. `plot(x, type = )` draws the
+figures listed in
 [`plot.scientometrics_result()`](https://pak.dynasite.org/scientometrics/reference/scientometrics_result.md).
 
-Raises `scientometrics_bad_input` when `data` is not a data frame, `by`
-is not a field, the two are the same field read from the same column,
-`n` or `by_n` is not a whole number of 1 or more, `sep` is not one
-string, or a column is missing.
+`get_results(x, "cooccurrence")`, one row per pair with at least one
+paper, most papers first:
+
+- `name`, `by`: entries of the field and of `by`;
+
+- `papers`: number of papers with both entries;
+
+- `percent_name`, `percent_by`: `papers` as a percentage of the sum over
+  the pairs of `name` and over the pairs of `by`;
+
+- `expected`: expected count under independence;
+
+- `residual`: Pearson residual.
+
+## Estimator
+
+The table contains the `n` most frequent entries of the field and the
+`by_n` most frequent entries of `by`, counted as in
+[`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md).
+A paper counts once for a pair. With \\(n\_{ij}\\) the number of papers
+with entries \\(i\\) and \\(j\\), \\(n\_{i+}\\) and \\(n\_{+j}\\) the
+row and column sums and \\(n\_{++}\\) the sum of the table, the expected
+count and the Pearson residual are \$\$E\_{ij} = \frac{n\_{i+}
+n\_{+j}}{n\_{++}}, \qquad r\_{ij} = \frac{n\_{ij} -
+E\_{ij}}{\sqrt{E\_{ij}}}.\$\$
+
+## Interpretation
+
+A positive residual indicates more papers with both entries than
+expected under independence, and a negative residual fewer. The residual
+is descriptive: a paper with several entries contributes to several
+cells, and the cells are not independent. Expected counts and
+percentages depend on `n` and `by_n`.
+
+## Conditions
+
+- Error `scientometrics_bad_input`: invalid argument; no column for a
+  field; no paper in `span`; the same field and column twice.
+
+- Message: number of entries excluded by `remove`, and the values not
+  found.
 
 ## See also
 
 [`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
-for each field alone,
+for one field;
 [`network_of()`](https://pak.dynasite.org/scientometrics/reference/network_of.md)
-for the links within one field.
+for links within one field;
+[`keyword_combinations()`](https://pak.dynasite.org/scientometrics/reference/keyword_combinations.md)
+for combinations of entries of one field.
 
 ## Examples
 
@@ -221,11 +234,11 @@ keyword_cooccurrence(papers, by = "countries")
 #>  LEARNING ANALYTICS FINLAND      1           50      33.33      1.5  -0.4082
 #>  LEARNING ANALYTICS   SPAIN      1           50     100.00      0.5   0.7071
 #> 
-#> Figures: plot(x), figure_matrix(x), figure_heatmap(x), figure_stacked(x), figure_contrast(x), figure_rose(x), figure_marimekko(x)
+#> Figures: plot(x), plot_matrix(x), plot_heatmap(x), plot_stacked(x), plot_contrast(x), plot_rose(x), plot_marimekko(x)
 keyword_cooccurrence(papers, by = "countries", n = 1)
 #> Keywords by countries
 #>                name      by papers percent_name percent_by expected residual
 #>  LEARNING ANALYTICS FINLAND      1          100        100        1        0
 #> 
-#> Figures: plot(x), figure_matrix(x), figure_heatmap(x), figure_stacked(x), figure_contrast(x), figure_rose(x), figure_marimekko(x)
+#> Figures: plot(x), plot_matrix(x), plot_heatmap(x), plot_stacked(x), plot_contrast(x), plot_rose(x), plot_marimekko(x)
 ```

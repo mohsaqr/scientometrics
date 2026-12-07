@@ -37,7 +37,7 @@ computational_thinking
 
 A tidy bibliography
 ([`data_tidy()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md)):
-a data frame with 760 rows, one per paper, and 36 columns. The ones the
+a data frame with 760 rows, one per paper, and 37 columns. The ones the
 analyses read are:
 
 - id:
@@ -75,7 +75,13 @@ analyses read are:
 
 - institutions, addresses:
 
-  The institutions of the authors, and the addresses as written.
+  The institutions of the paper, each once, and the addresses as
+  written.
+
+- author_institutions:
+
+  The institutions of each author, in the order of the authors,
+  `"A | B"` for an author at two.
 
 - country, country_codes:
 
@@ -118,17 +124,6 @@ OpenAlex (<https://openalex.org>), whose data is dedicated to the public
 domain (CC0). The script that builds the data is
 `data-raw/computational_thinking.R` in the source of the package.
 
-## References
-
-Saqr, M., Ng, K., Oyelere, S. S., & Tedre, M. (2021). People, ideas,
-milestones: A scientometric study of computational thinking. *ACM
-Transactions on Computing Education, 21*(3), 1-17.
-[doi:10.1145/3445984](https://doi.org/10.1145/3445984)
-
-Priem, J., Piwowar, H., & Orr, R. (2022). OpenAlex: A fully-open index
-of scholarly works, authors, venues, institutions, and concepts.
-[doi:10.48550/arXiv.2205.01833](https://doi.org/10.48550/arXiv.2205.01833)
-
 ## Examples
 
 ``` r
@@ -143,7 +138,7 @@ whole
 #> Take a table with get_results(x, analysis = "descriptives")
 cited <- references(computational_thinking, analysis = "ranking", n = 5)
 #> reference_ranking: 15 of 760 papers have no references
-#> cited_references: 1 pieces name no work (no comma or no word), such as "Kieran C" (1 appearances), left out
+#> reference_ranking: 1 pieces name no work (no comma or no word), such as "Kieran C" (1 appearances), left out
 cited
 #> Most cited references: 5 of 10,089, in the references of 745 papers
 #>  rank                                                    reference first_author

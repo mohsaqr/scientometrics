@@ -1,12 +1,8 @@
-# Sort the authors of each year into newcomers, transients, terminators and continuants
+# Classify the annual turnover of authors
 
-`authorship_turnover()` puts the authors of each year in the four
-classes of Price and Gursey (1975): `newcomers`, who publish for the
-first time that year and publish again later; `transients`, who publish
-that year and in no other; `terminators`, who published before and
-publish for the last time that year; and `continuants`, who published
-before and publish again later. It answers how much of a field's
-authorship is passing through and how much stays.
+Turnover is the entry and exit of authors in a field.
+`authorship_turnover()` classifies the authors of each year as
+newcomers, transients, terminators or continuants.
 
 ## Usage
 
@@ -35,98 +31,120 @@ authorship_turnover(
 
 - window:
 
-  The number of years before and after a year that count as "earlier"
-  and "later", a whole number. Default `NULL`: all of them.
+  Number of years before and after each year in which earlier and later
+  papers are considered; a positive integer. Default `NULL`, all years.
 
 - gender:
 
-  `"female"` or `"male"`: the authors of that gender alone, each still
-  classed among all the authors. `"compared"`: the table of all, with a
-  further table `gender` with the same columns for each gender and year.
-  The genders are read from the `gender` column that
-  [`gender_infer()`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md)
-  adds. Default `NULL`: gender is not looked at.
+  Analysis by gender, from the `gender` column of
+  [`gender_infer()`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md).
+  The classes are unchanged by the selection.
+
+  - `NULL` (default): all authors, without gender;
+
+  - `"female"`, `"male"`: women or men only;
+
+  - `"compared"`: all authors, with a second table by gender.
 
 - sep:
 
-  The separator between the values of one cell. Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - span:
 
-  The years to describe: the first and the last, such as
-  `c(1980, 2025)`, both included; `NA` leaves an end open, as in
-  `c(2000, NA)`. Papers outside it, and papers without a year, are left
-  out before anything is counted, so the result is that of the same call
-  on those papers alone. Default `NULL`: every paper.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - n:
 
-  How many rows of each table are shown when the result is printed or
-  shown in a document: a whole number of 1 or more, or `Inf` or `"all"`
-  for every row. Default 20. The analysis returns no ranking of entries,
-  so `n` changes nothing in what is computed or returned: a table of at
-  most 50 rows (or `n`, when that is more) is shown whole, a longer one
-  to its first 20 rows (or `n`).
+  Number of rows printed of each table; a positive integer, `Inf` or
+  `"all"`. Default 20; tables of up to 50 rows are printed in full. The
+  estimates and the returned tables do not depend on `n`.
 
 - plot:
 
-  Whether to draw the result as well: `FALSE` (the default), `TRUE` for
-  its default figure, or the kind of a figure, such as `"bar"`. The
-  result is returned either way.
+  Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
+  type of figure, such as `"bar"`.
 
 ## Value
 
-A `scientometrics_result` of kind `"turnover"`, a list of data frames.
+A `scientometrics_result` with one table, or two with
+`gender = "compared"`.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the four
+percentages by year; `plot(x, type = "gender")` draws the comparison by
+gender.
 
-`get_results(x, "turnover")`, one row per year with a paper: `year`,
-`authors`, `newcomers`, `transients`, `terminators`, `continuants`, and
-`percent_newcomers`, `percent_transients`, `percent_terminators` and
-`percent_continuants` of the authors of the year. The classes are `NA`
-in the years that cannot be classed.
+`get_results(x, "turnover")`, one row per year with papers:
 
-With `gender = "compared"`, `get_results(x, "gender")`, the same columns
-for each gender and year, under a first column `gender`. `plot(x)` draws
-the four shares by year, `plot(x, type = "gender")` the comparison.
+- `year`, `authors`: year and number of authors;
 
-Raises `scientometrics_bad_input` when `data` is not a data frame of
-papers, has no authors or no years, or no paper has both; when `window`,
-`gender` or `sep` is not as described; and when `gender` is asked for
-and the data has no `gender` column.
+- `newcomers`, `transients`, `terminators`, `continuants`: number of
+  authors in each class;
 
-## Details
+- `percent_newcomers`, `percent_transients`, `percent_terminators`,
+  `percent_continuants`: percentages of the authors of the year.
 
-An author is counted once in each year with a paper, and is classed by
-whether the data holds a paper of the author in an earlier year and in a
-later year. With `window`, "earlier" is within the `window` years before
-and "later" within the `window` years after, so an author who returns
-after a longer gap is a newcomer again. The classes of the four sum to
-the authors of the year.
+The classes are `NA` in the years at the ends of the corpus. The
+percentages are `NA` in a year without authors of the selected gender.
 
-The first year cannot tell a newcomer from a continuant, nor the last a
-terminator from a continuant, so the classes of those two years are `NA`
-(with `window`, of the first and the last `window` years), and a message
-names them; the years next to them lean the same way, less each year.
-`window` is the less settled part: later studies use windows of
-different lengths, and Price and Gursey show that the shares move with
-the rule for gaps.
+`get_results(x, "gender")`, one row per gender and year: `gender` and
+the same columns.
 
-The classes describe presence in the data. On an export about one topic,
-a newcomer is new to the topic, not to science, and a terminator has
-left the topic. An author is a name as it is written: merge spellings
-first
-([`author_clean()`](https://pak.dynasite.org/scientometrics/reference/author_clean.md)).
+## Classification
 
-## References
+An author counts once in each year with a paper. The class depends on
+papers in earlier and later years of the corpus.
 
-Price, D. J. de S., & Gursey, S. (1975). Studies in scientometrics I:
-Transience and continuance in scientific authorship. *Ciencia da
-Informacao, 4*(1), 27-40.
+- **Newcomer**: no earlier paper, at least one later paper.
+
+- **Transient**: no earlier and no later paper.
+
+- **Terminator**: at least one earlier paper, no later paper.
+
+- **Continuant**: at least one earlier and one later paper.
+
+The four classes sum to the authors of the year. With `window`, earlier
+and later papers are those within `window` years before and after. An
+author who returns after a longer gap is classified as without earlier
+papers.
+
+## Assumptions
+
+- The first and last year of the corpus have no earlier or later papers.
+  The classes of these years are `NA`; with `window`, those of the first
+  and last `window` years.
+
+- Papers before and after the observation period are unobserved. Without
+  `window`, authors with such papers can count as newcomers or
+  transients in early years and as terminators or transients in late
+  years.
+
+- Results depend on the treatment of gaps, and published studies use
+  windows of different length.
+
+- Entry and exit refer to the corpus. In a corpus on one topic, a
+  newcomer is new to the topic and a terminator has left the topic.
+
+- Authors are identified by name, without regard to capitals and
+  spacing. Name variants increase the number of transients;
+  [`author_clean()`](https://pak.dynasite.org/scientometrics/reference/author_clean.md)
+  unifies variants.
+
+## Conditions
+
+- Error `scientometrics_bad_input`: invalid argument; no authors or
+  years in the data; no paper with both; no `gender` column with
+  `gender`.
+
+- Message: years without classes; number of names repeated on a paper;
+  number of papers without authors or without a year.
 
 ## See also
 
@@ -145,7 +163,7 @@ papers <- data.frame(
   PY = c(2020, 2021, 2022, 2023, 2024)
 )
 authorship_turnover(papers)
-#> author_turnover: 2020, 2024: too close to the ends of the data to tell the classes apart; they are NA
+#> authorship_turnover: 2020, 2024: too close to the ends of the data to tell the classes apart; they are NA
 #> Turnover of authors, 2020 to 2024
 #>  year authors newcomers transients terminators continuants percent_newcomers
 #>  2020       2        NA         NA          NA          NA                NA
@@ -160,7 +178,7 @@ authorship_turnover(papers)
 #>                   0              100.00                0.00
 #>                  NA                  NA                  NA
 authorship_turnover(papers, window = 1)
-#> author_turnover: 2020, 2024: too close to the ends of the data to tell the classes apart; they are NA
+#> authorship_turnover: 2020, 2024: too close to the ends of the data to tell the classes apart; they are NA
 #> Turnover of authors, 2020 to 2024, window of 1 years
 #>  year authors newcomers transients terminators continuants percent_newcomers
 #>  2020       2        NA         NA          NA          NA                NA

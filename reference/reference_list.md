@@ -100,7 +100,7 @@ cited
 #>  2020    1                      <NA>      2            100
 #>  2019 <NA> 10.1371/JOURNAL.PONE.0001      1             50
 #> 
-#> Figures: plot(x), figure_bar(x), figure_treemap(x), figure_marimekko(x), figure_waffle(x)
+#> Figures: plot(x), plot_bar(x), plot_treemap(x), plot_marimekko(x), plot_waffle(x)
 get_results(cited, "frequencies")
 #>  rank                                                         name first_author
 #>     1          TEDRE M., COMPUTING EDUCATION, ACM, PP. 1-9, (2020)     TEDRE M.
@@ -115,5 +115,5 @@ reference_list(papers, n = 1)
 #>  page doi papers percent_papers
 #>     1  NA      2            100
 #> 
-#> Figures: plot(x), figure_bar(x), figure_treemap(x), figure_marimekko(x), figure_waffle(x)
+#> Figures: plot(x), plot_bar(x), plot_treemap(x), plot_marimekko(x), plot_waffle(x)
 ```

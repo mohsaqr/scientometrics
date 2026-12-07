@@ -1,134 +1,45 @@
 # Bibliometric networks
 
-A bibliometric network links the entries of a literature (authors,
-keywords, countries, institutions, sources, cited references or the
-papers themselves) by what the papers record about them. Three relations
-are classical. Two authors are linked by co-authorship when they sign
-the same paper (Newman, 2001). Two papers are bibliographically coupled
-when they cite the same reference (Kessler, 1963). Two references are
-co-cited when one paper cites both (Small, 1973). Co-authorship
-describes who works with whom; coupling describes which works draw on
-the same literature, and is fixed once the papers are published;
-co-citation describes which works the field reads together, and changes
-as the field goes on citing. A fourth relation, the co-occurrence of
-keywords on the same paper, describes which topics are written about
-together (Callon et al., 1983). The same relations apply to aggregates:
-authors are coupled through the pooled references of their papers (Zhao
-& Strotmann, 2008) and co-cited as the first authors of the references
-(White & Griffith, 1981); countries collaborate when their institutions
-sign the same paper (Luukkonen et al., 1993).
+A bibliometric network links the entries of a literature: authors,
+keywords, countries, institutions, sources, cited references or papers.
+This chapter describes networks of collaboration, bibliographic
+coupling, co-citation and co-occurrence, followed by the choices that
+change a network: counting, normalisation, size and period.
 
-The network methods of this chapter are those of network research in
-education, whose five decades Saqr, Poquet and López-Pernas (2022)
-reviewed. They are taught step by step, with R, by Saqr et al. (2024)
-for social network analysis, by Hernández-García et al. (2024) for the
-detection of communities and by Saqr (2024) for temporal networks; Saqr
-and López-Pernas (2022) compared the measures of centrality on a large
-number of networks. The scientometric use of these networks to map a
-field is set out by López-Pernas, Saqr and Apiola (2023), and was
-applied to computing education research (Apiola et al., 2022) and to
-computational thinking, the literature of this chapter, by Saqr, Ng,
-Oyelere and Tedre (2021).
+The methodology is described in López-Pernas, Saqr and Apiola (2023).
+Network analysis in R is described in Saqr et al. (2024), centrality
+measures in Saqr and López-Pernas (2022), and networks in educational
+research in Saqr et al. (2022).
 
-Everything in this chapter is one subject, networks, and is run in one
-way:
-[`networks()`](https://pak.dynasite.org/scientometrics/reference/networks.md)
-with the data builds one network, `network =` names its nodes and
-`type =` the link between them, and
-[`figure_network()`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)
-draws it.
+## Data
 
-\
-`coauthors`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, network ``=`` ``"authors"``)``                  ``# one network: its nodes and its link`\
-`coauthors``                                                       ``# how it was built and its leading nodes`\
-`coauthors_properties`` ``<-`` `[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``coauthors``, table ``=`` ``"properties"``)``  ``# one of its tables`\
-[`figure_network`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)`(``coauthors``, communities ``=`` ``TRUE``, seed ``=`` ``1``)``          ``# its figure`
-
-The arguments of
-[`networks()`](https://pak.dynasite.org/scientometrics/reference/networks.md):
-
-| Argument | What it says | Default |
-|----|----|----|
-| `data` | The papers, one row per paper | a bibliography read by [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md) |
-| `network` | The nodes: `"authors"`, `"keywords"`, `"keywords_plus"`, `"countries"`, `"institutions"`, `"sources"`, `"references"` or `"documents"` (the papers themselves); two or more kinds give a network of several layers | `"authors"` |
-| `type` | The link between two nodes (the next table) | the first link of the nodes |
-| `by` | Link the nodes by the entries of another field they share, in place of `type` | none |
-| `counting` | How a paper counts for a link: `"full"`, `"fractional"`, `"paper"`, `"strength"`, or for co-authorship a count by place on the byline (`"harmonic"`, `"first_last"` and others) | `"full"` |
-| `similarity` | How a link is put in proportion to its two ends: `"none"`, `"association"`, `"cosine"`, `"jaccard"`, `"inclusion"`, `"equivalence"` | `"none"` |
-| `n` | How many entries the network holds: the `n` on most papers; `Inf` or `"all"` for every one | 50 |
-| `threshold` | The smallest weight a link is kept at | 0 |
-| `min_occur` | The fewest papers an entry is kept with | 1 |
-| `prune` | Keep, for each node, this many of its heaviest links | every link |
-| `filter_top` | Keep the links among this many nodes with most links | every node |
-| `remove` | Entries to leave out, such as the search term | none |
-| `span` | The first and the last year read, as `c(2007, 2016)` | every year |
-| `measures` | The centralities of the nodes, the first of which ranks them | `"degree"`, `"strength"`, `"eigenvector"`, `"betweenness"` |
-| `attention` | Weigh each entry by its place in the paper: `"proximity"`, `"lead"`, `"last"`, `"circular"` | none |
-| `window`, `step`, `strategy` | Build the network period by period | one network of all the papers |
-| `plot` | Draw the network as well | `FALSE` |
-
-The links each kind of node has, given in `type`; the first is the
-default.
-
-| `network` | `type` | Two nodes are linked when |
-|----|----|----|
-| `"authors"` | `"collaboration"` | they sign the same paper |
-|  | `"coupling"` | their papers cite the same reference |
-|  | `"co_citation"` | a paper cites both, each as the first author of a reference |
-|  | `"equivalence"` | their profiles of links are alike (cosine) |
-| `"keywords"`, `"keywords_plus"` | `"co_occurrence"` | they are on the same paper |
-| `"countries"`, `"institutions"` | `"collaboration"`, `"coupling"`, `"equivalence"` | as for authors |
-| `"sources"` | `"coupling"`, `"co_citation"`, `"equivalence"` | their papers cite the same reference; a paper cites both |
-| `"references"` | `"co_citation"`, `"equivalence"` | a paper cites both |
-| `"documents"` | `"coupling"`, `"citation"`, `"equivalence"` | they cite the same reference; one cites the other |
-
-[`figure_network()`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)
-draws the network with the `cograph` package. Its arguments:
-
-| Argument | What it says | Default |
-|----|----|----|
-| `data` | A network built by [`networks()`](https://pak.dynasite.org/scientometrics/reference/networks.md) |  |
-| `communities` | Colour the nodes by their community: `TRUE` for the Louvain method, or the name of another method such as `"walktrap"` | `FALSE` |
-| `seed` | The seed of the layout, which starts from random positions | 42 |
-| `layout` | The layout, such as `"kk"` or `"circle"` | `"gephi"` |
-
-## Data and corpus
-
-The data are the 760 papers on computational thinking published from
-2007 to 2026 in the venues of computing education research, taken from
-OpenAlex, which ship with the package as `computational_thinking`. The
-networks use the authors, the keywords, the countries and institutions
-of the authors, the venues and the cited references of each paper.
+The corpus is `computational_thinking`, described in [The development of
+a field over
+time](https://pak.dynasite.org/scientometrics/articles/field-development.html#data).
 Authors and institutions are identified by name as recorded; names were
-not disambiguated. The keywords are those OpenAlex assigns to a paper,
-not those the authors chose. The references were written from the
-OpenAlex identifiers of the cited works, so that a work has the same
-text in every reference list that cites it; the few identifiers OpenAlex
-could not resolve stay as identifiers.
+not disambiguated. The references were written from the OpenAlex
+identifiers of the cited works, so each cited work has the same text in
+all reference lists. Identifiers that OpenAlex could not resolve remain
+as identifiers.
 
 \
 [`library`](https://rdrr.io/r/base/library.html)`(`[`scientometrics`](https://pak.dynasite.org/scientometrics)`)`
 
 \
-`ct`` ``<-`` ``computational_thinking`\
-`by_strength`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``"strength"``, ``"degree"``, ``"eigenvector"``, ``"betweenness"``)`
+`ct`` ``<-`` ``computational_thinking`
 
-In the dense networks below nearly every node is linked to every other,
-and the number of links ranks nothing; there the nodes are ranked by
-strength, named first in `measures` (`by_strength`).
+## Co-authorship
 
-## Co-authorship of authors
+Two authors are linked when both sign the same paper, and the weight of
+the link is the number of joint papers. By default the network contains
+the 50 authors with most papers. Each author has four centralities:
 
-The co-authorship network links two of the 50 authors with most papers
-when they sign the same paper; every paper counts 1 and the links are
-not normalised, so the weight of a link is the number of joint papers.
-Each author is described by four centralities, which the `cograph`
-package computes: degree, the number of co-authors in the network;
-strength, the sum of the weights of the links, here the joint papers
-with those co-authors (Opsahl et al., 2010); eigenvector centrality,
-which is high for authors linked to other central authors (Bonacich,
-1972); and betweenness, the number of shortest paths between other
-authors that pass through the author (Freeman, 1978; Brandes, 2001).
+- degree, the number of co-authors in the network;
+- strength, the sum of the weights of the links;
+- eigenvector centrality, high for authors linked to other central
+  authors;
+- betweenness, the number of shortest paths between other authors that
+  pass through the author.
 
 \
 `coauthors`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, network ``=`` ``"authors"``)`\
@@ -156,50 +67,15 @@ authors that pass through the author (Freeman, 1978; Brandes, 2001).
 `#> `\
 `#> Tables: get_results(x, "measures"), "nodes", "edges", "properties", "construction"`
 
-Of the 50 authors, 44 have a co-author among the others and form the
-network, with 97 links. TIFFANY M. BARNES and VERONICA CATETE have the
-most co-authors (10 each) and the largest strength (58 and 55 joint
-papers with the other authors of the network). DIANA M. FRANKLIN and
-AMAN KUMAR YADAV have fewer co-authors but the largest betweenness of
-the ten listed (41.3 and 46.7): they join groups that are otherwise
-apart. Their eigenvector centrality is 0 because they are not in the
-component of TIFFANY M. BARNES, the only component this centrality
-ranks.
+Of the 50 authors, 44 have a co-author among the others; 97 links
+connect these 44 authors. Tiffany M. Barnes and Veronica Catete have the
+highest strength (58 and 55) and, with Yihuan Dong, the most co-authors
+(10 each). Aman Kumar Yadav and Diana M. Franklin have the highest
+betweenness in the network (46.7 and 41.3) and connect groups of
+authors. The eigenvector centrality of both is 0, because this
+centrality ranks only the component of Tiffany M. Barnes.
 
-The links, heaviest first:
-
-\
-`coauthors_edges`` ``<-`` `[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``coauthors``, table ``=`` ``"edges"``)`\
-`coauthors_edges`
-
-| from                  | to                    | weight | count |
-|:----------------------|:----------------------|-------:|------:|
-| TIFFANY M. BARNES     | VERONICA CATETE       |     12 |    12 |
-| ALEXANDER REPENNING   | ASHOK RAM BASAWAPATNA |     11 |    11 |
-| TIFFANY M. BARNES     | NICHOLAS LYTLE        |      9 |     9 |
-| VERONICA CATETE       | NICHOLAS LYTLE        |      9 |     9 |
-| JENNIFER L. ALBERT    | DEEPTI JOSHI          |      9 |     9 |
-| ALEXANDER REPENNING   | KYU HAN KOH           |      9 |     9 |
-| JENNIFER L. ALBERT    | ROBIN JOCIUS          |      9 |     9 |
-| DEEPTI JOSHI          | ROBIN JOCIUS          |      9 |     9 |
-| DIANA M. FRANKLIN     | JEAN SALAC            |      8 |     8 |
-| MAYA ISRAEL           | WEI YAN               |      8 |     8 |
-| TIFFANY M. BARNES     | YIHUAN DONG           |      8 |     8 |
-| VERONICA CATETE       | YIHUAN DONG           |      8 |     8 |
-| TIFFANY M. BARNES     | ERIC WIEBE            |      7 |     7 |
-| ASHOK RAM BASAWAPATNA | KYU HAN KOH           |      7 |     7 |
-| MERIJKE COENRAAD      | KYLE M. DUNBAR        |      7 |     7 |
-| NICHOLAS LYTLE        | YIHUAN DONG           |      7 |     7 |
-| MERIJKE COENRAAD      | ALESSANDRA RANGEL     |      7 |     7 |
-| MAYA ISRAEL           | FEIYA LUO             |      7 |     7 |
-| GORDON FRASER         | LUISA GREIFENSTEIN    |      7 |     7 |
-| TIFFANY M. BARNES     | JENNIFER L. ALBERT    |      6 |     6 |
-
-*20 of 97 rows shown; print(x, n = "all") shows every row.*
-
-The heaviest tie joins TIFFANY M. BARNES and VERONICA CATETE (12 joint
-papers), followed by ALEXANDER REPENNING and ASHOK RAM BASAWAPATNA (11).
-The properties of the network as a whole:
+The properties describe the network as a whole.
 
 \
 `coauthors_properties`` ``<-`` `[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``coauthors``, table ``=`` ``"properties"``)`\
@@ -209,47 +85,44 @@ The properties of the network as a whole:
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 44 | 97 | 0.103 | 7 | 2.17 | 0.879 | 0 | 0.136 |  |  | 0.053 | 0.647 | 0.824 | 0.721 |  | 0.525 |
 
-The density is 0.103: 10.3% of the possible pairs of the 44 authors are
-linked. The network has seven components, and its transitivity is 0.721,
-the share of connected triples of authors that close into a triangle, as
-they do in teams that publish together again and again. The degree
-assortativity of 0.525 says that authors with many co-authors are mostly
-linked to each other. Distances are measured with the weights inverted,
-so that a strong tie is a short one: the length of a path is the sum of
-1/weight over its links. The diameter, 2.17, and the mean distance,
-0.879, are such lengths, not numbers of steps; the same holds for
-betweenness and for every other measure that follows paths.
+The density is 0.103: 10.3% of the possible pairs of authors are linked.
+The network has seven components. The transitivity of 0.721 is the share
+of connected triples of authors that form a triangle, and is high in
+teams with repeated joint publication. The degree assortativity of 0.525
+indicates links mainly between authors with similar numbers of
+co-authors. The length of a path is the sum of 1/weight over the links,
+so a strong link is a short distance. The diameter (2.17), the mean
+distance (0.879) and the betweenness are based on these lengths.
 
-Communities of authors are found by the Louvain method (Blondel et al.,
-2008). In the figure each community has its own colour, the nodes are
-sized by strength and the links are as wide as their weight. The layout
-starts from random positions; `seed` fixes them, so that the figure is
-the same at every run.
+[`plot_network()`](https://pak.dynasite.org/scientometrics/reference/plot_network.md)
+draws the network. Communities are detected with the Louvain method
+(`communities = TRUE`), node size represents strength and link width
+represents weight. `seed` fixes the layout.
 
 \
-[`figure_network`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)`(``coauthors``, communities ``=`` ``TRUE``, seed ``=`` ``1``)`
+[`plot_network`](https://pak.dynasite.org/scientometrics/reference/plot_network.md)`(``coauthors``, communities ``=`` ``TRUE``, seed ``=`` ``1``)`
 
 ![](networks_files/figure-html/coauthors-plot-1.png)
 
-The Louvain method finds ten communities. The largest gathers TIFFANY M.
-BARNES, VERONICA CATETE, NICHOLAS LYTLE, YIHUAN DONG and six other
-authors, joined by the widest links of the figure; ALEXANDER REPENNING,
-ASHOK RAM BASAWAPATNA, KYU HAN KOH and HILARIE NICKERSON form a second;
-MAYA ISRAEL with WEI YAN, FEIYA LUO and RUOHAN LIU a third; MERIJKE
-COENRAAD, ALESSANDRA RANGEL, KYLE M. DUNBAR, AMAN KUMAR YADAV and their
-co-authors a fourth. DIANA M. FRANKLIN sits between groups, as her
-betweenness said. GORDON FRASER, LUISA GREIFENSTEIN and BARBARA SABITZER
-stand at the edge, linked to each other.
+The authors form ten communities. The largest contains ten authors,
+including Tiffany M. Barnes, Veronica Catete, Nicholas Lytle and Yihuan
+Dong. The next largest contains eight, including Merijke Coenraad, Kyle
+M. Dunbar, Alessandra Rangel and Aman Kumar Yadav. The heaviest links
+join Tiffany M. Barnes and Veronica Catete (12 joint papers), and
+Alexander Repenning and Ashok Ram Basawapatna (11).
 
 ## Bibliographic coupling of authors
 
-Two authors are bibliographically coupled when their papers cite the
-same reference, and the weight of the link is the number of references
-they share (Zhao & Strotmann, 2008). Nearly every pair of active authors
-shares some reference, so the network is kept to 30 authors (`n = 30`),
-and each author keeps its three heaviest links (`prune = 3`).
+Two authors are bibliographically coupled (Kessler, 1963) when papers of
+both cite the same reference, and the weight is the number of shared
+references. All 435 pairs of the 30 authors with the most cited
+references are coupled, so each author keeps the three heaviest links
+(`prune = 3`). The authors are ranked by strength, the first of the
+centralities in `measures`, because in dense networks nearly all nodes
+are linked to each other.
 
 \
+`by_strength`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``"strength"``, ``"degree"``, ``"eigenvector"``, ``"betweenness"``)`\
 `coupled`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, network ``=`` ``"authors"``, type ``=`` ``"coupling"``, n ``=`` ``30``, prune ``=`` ``3``, measures ``=`` ``by_strength``)`\
 `coupled`\
 `#> Network of authors (coupling): 30 nodes, 76 links`\
@@ -276,36 +149,25 @@ and each author keeps its three heaviest links (`prune = 3`).
 `#> `\
 `#> Tables: get_results(x, "measures"), "nodes", "edges", "properties", "construction"`
 
-Before pruning, all 435 pairs of the 30 authors are coupled; pruning
-leaves 76 links. MOHAMMED SAQR has the largest strength (1,078 shared
-references), and HUNG NGUYEN, LAURI MALMI, MIKKO APIOLA and SONSOLES
-LOPEZ-PERNAS follow with 988 each and an eigenvector centrality of
-0.996: they are coupled through the references of the papers they wrote
-together. The references of all the papers of an author are pooled, so
-co-authors are always coupled, and coupling partly repeats
-co-authorship. MAYA ISRAEL keeps the most links (18) and the largest
-betweenness (195).
-
 \
-[`figure_network`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)`(``coupled``, communities ``=`` ``TRUE``, seed ``=`` ``1``)`
+[`plot_network`](https://pak.dynasite.org/scientometrics/reference/plot_network.md)`(``coupled``, communities ``=`` ``TRUE``, seed ``=`` ``1``)`
 
 ![](networks_files/figure-html/coupled-plot-1.png)
 
-The five authors who wrote together (MOHAMMED SAQR, SONSOLES
-LOPEZ-PERNAS, MIKKO APIOLA, LAURI MALMI and HUNG NGUYEN) form one
-community, joined by the widest links of the figure. The other
-communities gather authors whose papers cite alike: AMAN KUMAR YADAV,
-KYLE M. DUNBAR, MERIJKE COENRAAD and SHARIN RAWHIYA JACOB in one; MAYA
-ISRAEL, MATTI TEDRE, ALEXANDER REPENNING, VALENTINA DAGIENE and others
-in another.
+Pruning leaves 76 links. Mohammed Saqr has the highest strength (1,078),
+followed by Hung Nguyen, Lauri Malmi, Mikko Apiola and Sonsoles
+López-Pernas (988 each). These five authors wrote papers together and
+form one community. The references of all papers of an author are
+pooled, so co-authors are always coupled and coupling partly repeats
+co-authorship. Maya Israel has the most links (18) and the highest
+betweenness (195), in a community of twelve authors with Matti Tedre,
+Alexander Repenning and Valentina Dagienė.
 
 ## Co-citation of authors
 
-Two authors are co-cited when one paper cites works of both. The nodes
-are the authors the field cites, each read as the first author of a
-reference (White & Griffith, 1981), and written as in the reference
-lists, with initials. Co-citation needs the cited author to be read in
-each reference; the construction says in how many it was.
+Two authors are co-cited (Small, 1973) when one paper cites works of
+both. The nodes are the cited authors, each read as the first author of
+a reference and written with initials.
 
 \
 `cocited`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, network ``=`` ``"authors"``, type ``=`` ``"co_citation"``, n ``=`` ``30``, prune ``=`` ``3``, measures ``=`` ``by_strength``)`\
@@ -334,38 +196,29 @@ each reference; the construction says in how many it was.
 `#> `\
 `#> Tables: get_results(x, "measures"), "nodes", "edges", "properties", "construction"`
 
-The first author was read in 17,807 of the 17,873 references (99.6%).
-WING JM (strength 1,475, 28 links) and GROVER S (1,112, 28 links) are
-among the three most co-cited authors of nearly every other cited
-author; WEINTROP D follows with 536 and 15 links.
-
 \
-[`figure_network`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)`(``cocited``, communities ``=`` ``TRUE``, seed ``=`` ``1``)`
+[`plot_network`](https://pak.dynasite.org/scientometrics/reference/plot_network.md)`(``cocited``, communities ``=`` ``TRUE``, seed ``=`` ``1``)`
 
 ![](networks_files/figure-html/cocited-plot-1.png)
 
-WING JM and GROVER S are at the centre, each linked to almost every
-other node. Louvain finds three communities: one around WING JM (with
-PAPERT SA, BARR V, DENNING PJ, RESNICK M, GUZDIAL M and YADAV AK), one
-around GROVER S (with WEINTROP D, LYE SY, LEE IA, KAFAI YB and BERS MU),
-and a third of four authors (SHUTE VJ, ROMÁN-GONZÁLEZ, TANG X, DAGIENĖ
-V). One node, W7097357612, is the OpenAlex identifier of a cited work
-for which OpenAlex gave no usable description, read as if it were a
-first author: the work is cited often, but its name is missing from the
-data.
+The first author was read in 17,807 of the 17,873 references (99.6%).
+Wing JM (strength 1,475) and Grover S (1,112) have 28 links each,
+followed by Weintrop D (536, 15 links). The authors form three
+communities: one around Wing JM, with Papert SA, Barr V and Denning PJ;
+one around Grover S, with Weintrop D, Lye SY and Kafai YB; and one of
+Shute VJ, Román-González M, Tang X and Dagienė V. The node W7097357612
+is the identifier of a frequently cited work without a usable
+description in OpenAlex.
 
 ## Co-occurrence of keywords
 
-The co-occurrence of keywords links two keywords on the same paper
-(Callon et al., 1983). The search term of the corpus, *computational
-thinking*, is on almost every paper and co-occurs with every other
-keyword; it is left out (`remove`). The 30 most frequent of the other
-keywords form a dense network, so each keeps its three heaviest links.
+Two keywords are linked when both occur on the same paper. The search
+term *computational thinking* occurs on 731 of the 760 papers and is
+excluded with `remove`.
 
 \
 `topics`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, network ``=`` ``"keywords"``, remove ``=`` ``"computational thinking"``, n ``=`` ``30``, prune ``=`` ``3``,`\
 `                   measures ``=`` ``by_strength``)`\
-`#> analyse_networks: remove: keywords: 1 of 1 values found; 731 entries removed from 731 papers; 1 papers left with none`\
 `topics`\
 `#> Network of keywords (co-occurrence): 30 nodes, 88 links`\
 `#>   papers      the papers the network is built from, 2007 to 2026`\
@@ -391,31 +244,24 @@ keywords form a dense network, so each keeps its three heaviest links.
 `#> `\
 `#> Tables: get_results(x, "measures"), "nodes", "edges", "properties", "construction"`
 
-*Computational thinking* is on 731 of the 760 papers. Of the others,
-PROGRAMMING EDUCATION has the largest strength (151) and the most links
-(18), followed by TEACHER PROFESSIONAL DEVELOPMENT (123) and COMPUTER
-SCIENCE EDUCATION (99).
-
 \
-[`figure_network`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)`(``topics``, communities ``=`` ``TRUE``, seed ``=`` ``1``)`
+[`plot_network`](https://pak.dynasite.org/scientometrics/reference/plot_network.md)`(``topics``, communities ``=`` ``TRUE``, seed ``=`` ``1``)`
 
 ![](networks_files/figure-html/topics-plot-1.png)
 
-Three communities appear. The first holds the learning of programming in
-school (PROGRAMMING EDUCATION, SCRATCH, BLOCK-BASED PROGRAMMING,
-ELEMENTARY and JUNIOR HIGH SCHOOL STUDENTS, STUDENT MOTIVATION, GENDER
-DIFFERENCES); the second the teachers and the curriculum (TEACHER
-PROFESSIONAL DEVELOPMENT, PRE-SERVICE TEACHERS, COMPUTER SCIENCE
-EDUCATION, CURRICULUM DEVELOPMENT, K-12 EDUCATION); the third the parts
-of computational thinking and their assessment (ABSTRACTION,
-DECOMPOSITION, ALGORITHMIC THINKING, PROBLEM SOLVING, DEBUGGING,
-ASSESSMENT OF COMPUTATIONAL THINKING).
+Programming education has the highest strength (151) and the most links
+(18), followed by teacher professional development (123) and computer
+science education (99). The three communities correspond to the clusters
+of [The conceptual structure of a
+field](https://pak.dynasite.org/scientometrics/articles/conceptual-structure.md):
+programming in school, teachers and the curriculum, and the concepts of
+computational thinking. The third community also contains problem
+solving, debugging and the assessment of computational thinking.
 
 ## Collaboration of countries
 
-Two countries collaborate when authors from both sign the same paper
-(Luukkonen et al., 1993). The country of each author is the one OpenAlex
-records for the author’s institution.
+Two countries are linked when authors from both sign the same paper. An
+author with two countries counts for both.
 
 \
 `nations`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, network ``=`` ``"countries"``)`\
@@ -443,31 +289,29 @@ records for the author’s institution.
 `#> `\
 `#> Tables: get_results(x, "measures"), "nodes", "edges", "properties", "construction"`
 
-Of the 50 countries with most authorships, 38 share a paper with another
-and form 86 links. The UNITED STATES collaborates with the most
-countries (23) and has the largest strength (46 shared papers),
-eigenvector centrality and betweenness; GERMANY follows with 13
-partners, and GERMANY and NEW ZEALAND share the second largest strength
-(21). An author with two countries counts for both.
-
 \
-[`figure_network`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)`(``nations``, communities ``=`` ``TRUE``, seed ``=`` ``1``)`
+[`plot_network`](https://pak.dynasite.org/scientometrics/reference/plot_network.md)`(``nations``, communities ``=`` ``TRUE``, seed ``=`` ``1``)`
 
 ![](networks_files/figure-html/nations-plot-1.png)
 
-The widest link joins the UNITED STATES and NEW ZEALAND. Louvain finds
-six communities, partly regional. The largest two have ten countries
-each: the United States with New Zealand, Ireland, the Netherlands,
-Canada and five others; and Finland, Sweden, Lithuania, Estonia, Poland,
-France and Italy with India, Nigeria and Chile. Germany, the United
-Kingdom, Austria, Turkey and Hungary are in a third, with Peru and
-Egypt; Spain, Argentina and Brazil form a fourth; Australia, Norway,
-China, Malaysia, Indonesia and Greece a fifth; Hong Kong and Macao the
-sixth.
+Of the 50 countries with most authorships, 38 share a paper with another
+country, with 86 links. The United States has the most partners (23) and
+the highest strength (46), eigenvector centrality and betweenness.
+Germany has 13 partners; Germany and New Zealand have the second highest
+strength (21). The heaviest link joins the United States and New
+Zealand.
+
+The countries form six communities, partly regional. The two largest
+contain ten countries each: the United States with New Zealand, Ireland,
+the Netherlands, Canada and five others; and Finland, Sweden, Lithuania,
+Estonia, Poland, France and Italy with India, Nigeria and Chile. The
+others are Germany, the United Kingdom, Austria, Turkey, Hungary, Peru
+and Egypt; Australia, Norway, China, Malaysia, Indonesia and Greece;
+Spain, Argentina and Brazil; and Hong Kong and Macao.
 
 ## Collaboration of institutions
 
-Two institutions collaborate when authors from both sign the same paper.
+Two institutions are linked when authors from both sign the same paper.
 
 \
 `places`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, network ``=`` ``"institutions"``)`\
@@ -495,29 +339,27 @@ Two institutions collaborate when authors from both sign the same paper.
 `#> `\
 `#> Tables: get_results(x, "measures"), "nodes", "edges", "properties", "construction"`
 
-Of the 50 institutions, 40 share a paper with another, with 78 links.
-The UNIVERSITY OF FLORIDA has the most partners (10), the UNIVERSITY OF
-CHICAGO the largest strength (21), NORTH CAROLINA STATE UNIVERSITY the
-largest eigenvector centrality and MICHIGAN STATE UNIVERSITY the largest
-betweenness (222).
-
 \
-[`figure_network`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)`(``places``, communities ``=`` ``TRUE``, seed ``=`` ``1``)`
+[`plot_network`](https://pak.dynasite.org/scientometrics/reference/plot_network.md)`(``places``, communities ``=`` ``TRUE``, seed ``=`` ``1``)`
 
 ![](networks_files/figure-html/places-plot-1.png)
 
-The communities are groups of institutions that write together: the
-UNIVERSITY OF GRONINGEN, RADBOUD UNIVERSITY NIJMEGEN and the OPEN
-UNIVERSITY OF THE NETHERLANDS form one; the CITADEL, the COLLEGE OF
-CHARLESTON, NORTH CAROLINA STATE UNIVERSITY and the UNIVERSITY OF TEXAS
-another; DIGITAL PROMISE, SRI INTERNATIONAL, the GEORGIA INSTITUTE OF
-TECHNOLOGY and the UNIVERSITY OF MARYLAND a third. The UNIVERSITY OF
-AUCKLAND and UNIVERSITY COLLEGE DUBLIN are linked only to each other.
+Of the 50 institutions, 40 share a paper with another institution, with
+78 links. The highest values belong to four institutions: the University
+of Florida in number of partners (10), the University of Chicago in
+strength (21), North Carolina State University in eigenvector centrality
+and Michigan State University in betweenness (222).
 
-## Coupling and co-citation of sources
+The communities are groups of institutions with joint papers, including
+the University of Groningen, Radboud University Nijmegen and the Open
+University of the Netherlands; and Digital Promise, SRI International,
+the Georgia Institute of Technology and the University of Maryland. The
+University of Auckland and University College Dublin are linked only to
+each other.
 
-Two sources are coupled when their papers cite the same reference. The
-corpus comes from eleven venues, and all eleven are kept.
+## Bibliographic coupling of sources
+
+Two sources are coupled when papers of both cite the same reference.
 
 \
 `venues`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, network ``=`` ``"sources"``, measures ``=`` ``by_strength``)`\
@@ -556,23 +398,23 @@ corpus comes from eleven venues, and all eleven are kept.
 `#> `\
 `#> Tables: get_results(x, "measures"), "nodes", "edges", "properties", "construction"`
 
-Every pair of the 11 venues shares references (55 links). The SIGCSE
-Technical Symposium (strength 2,321), COMPUTER SCIENCE EDUCATION (2,298)
-and ACM TRANSACTIONS ON COMPUTING EDUCATION (2,151) share the most; the
-ACM GLOBAL COMPUTING EDUCATION CONFERENCE is the last of the ten listed
-(280), and the eleventh venue, the Australasian Computing Education
-Conference, is not listed.
-
 \
-[`figure_network`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)`(``venues``, communities ``=`` ``TRUE``, seed ``=`` ``1``)`
+[`plot_network`](https://pak.dynasite.org/scientometrics/reference/plot_network.md)`(``venues``, communities ``=`` ``TRUE``, seed ``=`` ``1``)`
 
 ![](networks_files/figure-html/venues-plot-1.png)
 
-The figure is a complete graph: Louvain finds one community, and only
-the widths of the links tell the venues apart.
+All 55 pairs of the eleven venues share references, and the venues form
+one community. The SIGCSE Technical Symposium (strength 2,321), Computer
+Science Education (2,298) and ACM Transactions on Computing Education
+(2,151) share the most references. The ACM Global Computing Education
+Conference (280) and the Australasian Computing Education Conference
+(197) share the fewest.
+
+## Co-citation of sources
 
 Two sources are co-cited when one paper cites a work in each. The source
-of each reference is read from the text of the reference.
+is read from the text of the reference, so a source written in two ways
+forms two nodes.
 
 \
 `read_venues`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, network ``=`` ``"sources"``, type ``=`` ``"co_citation"``, n ``=`` ``30``, prune ``=`` ``3``, measures ``=`` ``by_strength``)`\
@@ -612,32 +454,26 @@ of each reference is read from the text of the reference.
 `#> `\
 `#> Tables: get_results(x, "measures"), "nodes", "edges", "properties", "construction"`
 
-The source was read in 16,951 of the 17,873 references (94.8%).
-COMMUNICATIONS OF THE ACM (strength 3,119) and the SIGCSE Technical
-Symposium (3,053) are among the three most co-cited sources of nearly
-every other source (29 links each), followed by COMPUTERS & EDUCATION
-(1,880, 22 links).
-
 \
-[`figure_network`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)`(``read_venues``, communities ``=`` ``TRUE``, seed ``=`` ``1``)`
+[`plot_network`](https://pak.dynasite.org/scientometrics/reference/plot_network.md)`(``read_venues``, communities ``=`` ``TRUE``, seed ``=`` ``1``)`
 
 ![](networks_files/figure-html/read-venues-plot-1.png)
 
-Louvain finds two communities: one of venues of computing education (the
-SIGCSE Technical Symposium, ITiCSE, ICER, ACM TRANSACTIONS ON COMPUTING
-EDUCATION, ACM INROADS, the SIGCSE BULLETIN) and one mostly of journals
-of educational research and technology, with COMMUNICATIONS OF THE ACM
-at its centre (COMPUTERS & EDUCATION, COMPUTERS IN HUMAN BEHAVIOR,
-EDUCATIONAL RESEARCHER, the BRITISH JOURNAL OF EDUCATIONAL TECHNOLOGY).
-The split is not clean: COMPUTER SCIENCE EDUCATION, INFORMATICS IN
-EDUCATION and Koli Calling fall in the second. A source is read from the
-text of a reference, so a source written in two ways would be two nodes.
+The source was read in 16,951 of the 17,873 references (94.8%).
+Communications of the ACM (strength 3,119) and the SIGCSE Technical
+Symposium (3,053) have 29 links each, followed by Computers & Education
+(1,880, 22 links). The sources form two communities. One contains mainly
+venues of computing education (the SIGCSE Technical Symposium, ITiCSE,
+ICER, ACM Transactions on Computing Education, ACM Inroads). The other
+contains mainly journals of educational research and technology
+(Computers & Education, Computers in Human Behavior, Educational
+Researcher), together with Communications of the ACM, Computer Science
+Education, Informatics in Education and Koli Calling.
 
 ## Co-citation of references
 
-Two cited works are co-cited when one paper cites both (Small, 1973).
-The nodes are the 30 most cited references, each keeping its three
-heaviest links.
+Two references are co-cited when one paper cites both. The nodes are the
+30 most cited references.
 
 \
 `cited_works`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, network ``=`` ``"references"``, n ``=`` ``30``, prune ``=`` ``3``, measures ``=`` ``by_strength``)`\
@@ -677,29 +513,23 @@ heaviest links.
 `#> `\
 `#> Tables: get_results(x, "measures"), "nodes", "edges", "properties", "construction"`
 
-Wing (2006) has the largest strength (998) and is among the three most
-co-cited references of all 29 others; Grover (2013) follows (681, 28
-links), then Barr (2011; 378, 16 links).
-
 \
-[`figure_network`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)`(``cited_works``, communities ``=`` ``TRUE``, seed ``=`` ``2``)`
+[`plot_network`](https://pak.dynasite.org/scientometrics/reference/plot_network.md)`(``cited_works``, communities ``=`` ``TRUE``, seed ``=`` ``2``)`
 
 ![](networks_files/figure-html/cited-works-plot-1.png)
 
-Louvain finds three communities: one around Wing (2006), with Barr
-(2011), Papert (1980), Denning (2017) and Lye (2014); one around Grover
-(2013), with Weintrop (2015), Wing (2008) and Werner (2012); and one of
-works from 2011 to 2020, among them Shute (2017), Román-González (2016),
-Tang (2020) and Hsu (2018). The node W7097357612 is the OpenAlex
-identifier of a cited work without a usable description: one work, cited
-often, whose name is missing. The seed 2 is used here; a seed is any
-number, and another gives another arrangement of the same network.
+Wing (2006) has the highest strength (998) and is linked to all 29 other
+references, followed by Grover (2013; 681, 28 links) and Barr (2011;
+378, 16 links). The references form three communities: one around Wing
+(2006), with Barr (2011), Papert (1980), Denning (2017) and Lye (2014);
+one around Grover (2013), with Weintrop (2015), Wing (2008) and Werner
+(2012); and one with Shute (2017), Román-González (2016), Tang (2020)
+and Hsu (2018).
 
 ## Bibliographic coupling of papers
 
-Two papers of the corpus are coupled when they cite the same reference
-(Kessler, 1963), and the weight is the number of references they share.
-For papers, `n` keeps the 30 with the longest reference lists.
+Two papers are coupled when both cite the same reference. The network
+contains the 30 papers with the longest reference lists.
 
 \
 `papers`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, network ``=`` ``"documents"``, n ``=`` ``30``, prune ``=`` ``3``, measures ``=`` ``by_strength``)`\
@@ -750,26 +580,24 @@ For papers, `n` keeps the 30 with the longest reference lists.
 `#> `\
 `#> Tables: get_results(x, "measures"), "nodes", "edges", "properties", "construction"`
 
-The papers of Gresse von Wangenheim (2018) and da Cruz Alves (2019) in
-*Informatics in Education* have the largest strength (84 and 79 shared
-references), the paper of Denning (2021) the most links (10).
-
 \
-[`figure_network`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)`(``papers``, communities ``=`` ``TRUE``, seed ``=`` ``1``)`
+[`plot_network`](https://pak.dynasite.org/scientometrics/reference/plot_network.md)`(``papers``, communities ``=`` ``TRUE``, seed ``=`` ``1``)`
 
 ![](networks_files/figure-html/papers-plot-1.png)
 
-The widest link joins the papers of Gresse von Wangenheim (2018) and da
-Cruz Alves (2019), which share more references than any other pair. The
-papers fall into five communities, and the paper of Denning (2021) links
-several of them.
+Gresse von Wangenheim (2018) and da Cruz Alves (2019), both in
+*Informatics in Education*, have the highest strength (84 and 79) and
+share more references than any other pair (56). Denning (2021) has the
+most links (10) and the highest betweenness (116). The papers form five
+communities.
 
 ## Equivalence of references
 
-Equivalence compares the profiles of two nodes: the cosine of their rows
-of co-occurrence, which is high when two references are co-cited with
-the same other references, whether or not they are often co-cited with
-each other. `counting` and `similarity` do not apply to it.
+Equivalence is the cosine similarity of the sets of papers citing two
+references, $`c_{ij} / \sqrt{c_i c_j}`$, where $`c_{ij}`$ is the number
+of papers citing both and $`c_i`$ the number citing reference $`i`$. The
+value is 1 when the same papers cite both references, and 0 when no
+paper cites both.
 
 \
 `alike`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, network ``=`` ``"references"``, type ``=`` ``"equivalence"``, n ``=`` ``30``, prune ``=`` ``3``, measures ``=`` ``by_strength``)`\
@@ -808,26 +636,20 @@ each other. `counting` and `similarity` do not apply to it.
 `#> `\
 `#> Tables: get_results(x, "measures"), "nodes", "edges", "properties", "construction"`
 
-Grover (2013) has the largest strength (5.49) and the most links (18):
-its profile of co-citation is the most like those of the other
-references. Wing (2006), which leads the co-citation network by count,
-is second here (3.25).
-
 \
-[`figure_network`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)`(``alike``, communities ``=`` ``TRUE``, seed ``=`` ``1``)`
+[`plot_network`](https://pak.dynasite.org/scientometrics/reference/plot_network.md)`(``alike``, communities ``=`` ``TRUE``, seed ``=`` ``1``)`
 
 ![](networks_files/figure-html/alike-plot-1.png)
 
-The links are of nearly equal width: cosines of profiles vary less than
-counts. Of the four communities, one gathers Shute (2017),
-Román-González (2016), Tang (2020), Hsu (2018) and five other works,
-cited together with the same other references.
+Grover (2013) has the highest strength (5.49) and the most links (18).
+Wing (2006), first in the co-citation network, is second (3.25). The
+references form four communities. One contains Shute (2017),
+Román-González (2016), Tang (2020), Hsu (2018) and five other works.
 
-## Authors linked by their keywords
+## Authors linked by shared keywords
 
-`by` links the nodes by the entries of another field they share: here
-two authors are linked by the keywords of their papers, a map of who
-writes on the same topics.
+`by = "keywords"` links two authors by the keywords that occur on papers
+of both.
 
 \
 `shared_topics`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, network ``=`` ``"authors"``, by ``=`` ``"keywords"``, n ``=`` ``30``, prune ``=`` ``3``, measures ``=`` ``by_strength``)`\
@@ -856,35 +678,24 @@ writes on the same topics.
 `#> `\
 `#> Tables: get_results(x, "measures"), "nodes", "edges", "properties", "construction"`
 
-TIFFANY M. BARNES (strength 420, 19 links) and VERONICA CATETE (308)
-lead, as they lead the co-authorship network: authors who write together
-share their keywords.
-
 \
-[`figure_network`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)`(``shared_topics``, communities ``=`` ``TRUE``, seed ``=`` ``1``)`
+[`plot_network`](https://pak.dynasite.org/scientometrics/reference/plot_network.md)`(``shared_topics``, communities ``=`` ``TRUE``, seed ``=`` ``1``)`
 
 ![](networks_files/figure-html/shared-topics-plot-1.png)
 
-The communities are close to those of co-authorship: TIFFANY M. BARNES,
-VERONICA CATETE, NICHOLAS LYTLE and YIHUAN DONG in one; ALEXANDER
-REPENNING, ASHOK RAM BASAWAPATNA and KYU HAN KOH in another; MAYA
-ISRAEL, WEI YAN and RUOHAN LIU in a third. Authors who write together
-use the same keywords, so linking by keywords repeats much of
+Tiffany M. Barnes (strength 420, 19 links) and Veronica Catete (308)
+have the highest strength, as in the co-authorship network. Co-authors
+share the keywords of joint papers, so this network largely repeats
 co-authorship.
 
-## Networks of two kinds of node
+## Countries and keywords
 
-With two or more kinds of node in `network`, the network has one layer
-per kind, and an entry of one layer is linked to an entry of the next by
-the papers that hold both. Here the 12 countries with most authorships
-are linked to the 12 most frequent keywords.
-[`figure_alluvial()`](https://pak.dynasite.org/scientometrics/reference/figure_alluvial.md)
-draws it, with each entry a block and each link a band as wide as its
-papers.
+A network of two kinds of node has one layer per kind. An entry of one
+layer is linked to an entry of the other by the papers that contain
+both.
 
 \
 `flows`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, network ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"countries"``, ``"keywords"``)``, remove ``=`` ``"computational thinking"``, n ``=`` ``12``)`\
-`#> analyse_networks: remove: 1 of 1 values found in keywords; 731 entries left out`\
 `flows`\
 `#> Network of countries, keywords (bipartite): 24 nodes, 110 links`\
 `#>   papers  the papers read`\
@@ -907,51 +718,41 @@ papers.
 `#> `\
 `#> Tables: get_results(x, "measures"), "nodes", "edges", "properties", "construction"`
 
-The UNITED STATES writes on all 12 keywords (strength 364) and is the
-largest block. The column `papers` counts, for the countries, the
-authorships rather than the papers: 1,521 for the United States, more
-than the 760 papers of the corpus.
-
 \
-[`figure_alluvial`](https://pak.dynasite.org/scientometrics/reference/figure_alluvial.md)`(``flows``)`
+[`plot_alluvial`](https://pak.dynasite.org/scientometrics/reference/plot_alluvial.md)`(``flows``)`
 
 ![](networks_files/figure-html/flows-plot-1.png)
 
-The bands of the UNITED STATES go to every keyword, widest to TEACHER
-PROFESSIONAL DEVELOPMENT, PROGRAMMING EDUCATION and COMPUTER SCIENCE
-EDUCATION. The other countries are small blocks whose bands spread over
-the keywords. Each block is named beside it; the colours repeat and
-carry no meaning.
+The United States is linked to all 12 keywords (strength 364), most
+strongly to teacher professional development, computer science education
+and programming education. For countries, the column `papers` counts
+authorships (1,521 for the United States). The colours of the figure
+have no meaning.
 
 ## Full and fractional counting
 
-Every network above counts each paper 1 for each of its links (full
-counting). Let $`B`$ be the $`m \times n`$ matrix of $`m`$ papers by
-$`n`$ entries, with $`b_{ki} = 1`$ when entry $`i`$ is on paper $`k`$.
-Under full counting the weight of the link between $`i`$ and $`j`$ is
+Counting determines the contribution of a paper to a link. Let
+$`b_{ki} = 1`$ when entry $`i`$ is on paper $`k`$ and 0 otherwise, for
+$`m`$ papers, and let $`n_k`$ be the number of entries on paper $`k`$.
+Full counting, the default, gives
 
 ``` math
 c_{ij} = \sum_{k=1}^{m} b_{ki}\, b_{kj}, \qquad i \neq j,
 ```
 
-the number of papers on which both are, so a paper with $`n_k`$ entries
-adds $`n_k(n_k-1)/2`$ units to the network and long author lists
-dominate. Under fractional counting each link of paper $`k`$ receives
+the number of papers with both entries. A paper adds $`n_k(n_k-1)/2`$ to
+the network, and papers with many authors dominate. Fractional counting
+(Newman, 2001) gives
 
 ``` math
 c^{*}_{ij} = \sum_{k=1}^{m} \frac{b_{ki}\, b_{kj}}{n_k - 1},
 ```
 
-so that the links of one entry from one paper add up to 1 whatever the
-size of the team (Newman, 2001; Perianes-Rodriguez et al., 2016).
-`counting = "paper"` divides by $`n_k(n_k-1)/2`$ instead, so that each
-paper adds 1 to the network in all (Leydesdorff & Park, 2017).
-Perianes-Rodriguez et al. (2016) show that full and fractional counting
-can rank links and nodes differently, and argue for fractional counting
-for many purposes.
+so the links of one entry from one paper sum to 1 for any team size.
+`counting = "paper"` divides by $`n_k(n_k-1)/2`$, so each paper adds 1
+to the network.
 
-The two are compared on the whole co-authorship network, every author
-kept (`n = Inf`), with the authors ranked by strength.
+Both methods are compared on the network of all authors (`n = Inf`).
 
 \
 `every_full`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, n ``=`` ``Inf``, measures ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"strength"``, ``"degree"``)``)`\
@@ -1005,17 +806,14 @@ kept (`n = Inf`), with the authors ranked by strength.
 `#> `\
 `#> Tables: get_results(x, "measures"), "nodes", "edges", "properties", "construction"`
 
-The 1,694 authors and 4,233 links are the same under both. Under full
-counting TIFFANY M. BARNES has a strength of 112 and VERONICA CATETE of
-85: they write in large teams that publish together again and again.
-Under fractional counting the strength of an author is the number of
-papers written with co-authors, and four authors share the first place
-with 18 such papers: ALEXANDER REPENNING, MAYA ISRAEL, DIANA M. FRANKLIN
-and TIFFANY M. BARNES. VERONICA CATETE falls to 12.
+Both networks have the same 1,694 authors and 4,233 links. Under full
+counting Tiffany M. Barnes has a strength of 112 and Veronica Catete of
+85. Under fractional counting the strength is the number of papers
+written with co-authors: 18 for Alexander Repenning, Maya Israel, Diana
+M. Franklin and Tiffany M. Barnes, and 12 for Veronica Catete.
 
-`n` ranks the authors by their papers as counted under the scheme
-chosen, so the 50 authors kept under fractional counting are not those
-kept under full counting.
+Counting also changes the selection of the 50 authors, which are ranked
+by papers under the same method.
 
 \
 `fractional`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, counting ``=`` ``"fractional"``)`\
@@ -1043,29 +841,24 @@ kept under full counting.
 `#> `\
 `#> Tables: get_results(x, "measures"), "nodes", "edges", "properties", "construction"`
 
-Under fractional counting the 50 authors give a network of 32 authors
-and 28 links, against 44 and 97 under full counting: authors of small
-teams now rank among the first 50, and many of them have no co-author
-among the others.
-
 \
-[`figure_network`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)`(``fractional``, communities ``=`` ``TRUE``, seed ``=`` ``1``)`
+[`plot_network`](https://pak.dynasite.org/scientometrics/reference/plot_network.md)`(``fractional``, communities ``=`` ``TRUE``, seed ``=`` ``1``)`
 
 ![](networks_files/figure-html/fractional-plot-1.png)
 
-The heaviest links now join authors who write in small teams: ALEXANDER
-REPENNING and ASHOK RAM BASAWAPATNA, LUISA GREIFENSTEIN and GORDON
-FRASER, JOHAN T. JEURING and IMKE DE JONG. The large team around TIFFANY
-M. BARNES, which dominated the full count, is reduced to a single link
-with VERONICA CATETE, and the network falls into eleven small
-communities.
+The network has 32 authors and 28 links, compared with 44 and 97 under
+full counting, and eleven communities. Authors in small teams enter the
+first 50, many without a co-author in the selection. The heaviest links
+join Alexander Repenning and Ashok Ram Basawapatna, and Gordon Fraser
+and Luisa Greifenstein. The large team around Tiffany M. Barnes is
+reduced to one link with Veronica Catete.
 
 ## Normalisation
 
-Frequent entries co-occur with almost everything, so a link can be put
-in proportion to the size of its two ends. With $`c_{ij}`$ the count of
-a link and $`s_i`$, $`s_j`$ the papers of its ends, the four common
-measures are
+Normalisation expresses a link in proportion to the size of both
+entries, because frequent entries co-occur with most others. With
+$`c_{ij}`$ the count of a link and $`s_i`$, $`s_j`$ the numbers of
+papers of the entries, the four common measures are
 
 ``` math
 \text{association} = \frac{c_{ij}}{s_i s_j}, \qquad
@@ -1075,13 +868,10 @@ measures are
 ```
 
 The association strength is proportional to the ratio of the observed
-count to the count expected if the two entries occurred independently,
-$`s_i s_j / m`$. van Eck and Waltman (2009) show that it is the only one
-of the four that is a probabilistic measure, and that the cosine,
-Jaccard and inclusion indices still give higher values to frequent
-entries; they recommend the association strength for normalising
-co-occurrence data. The keyword network is built again with the
-association strength (`similarity`).
+count to the count expected under independence, $`s_i s_j / m`$ for
+$`m`$ papers. The other three measures retain higher values for frequent
+entries. The association strength is therefore recommended for
+co-occurrence data (van Eck & Waltman, 2009).
 
 \
 `associated`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, network ``=`` ``"keywords"``, remove ``=`` ``"computational thinking"``, similarity ``=`` ``"association"``,`\
@@ -1111,131 +901,86 @@ association strength (`similarity`).
 `#> `\
 `#> Tables: get_results(x, "measures"), "nodes", "edges", "properties", "construction"`
 
-The keywords that led by count (PROGRAMMING EDUCATION, TEACHER
-PROFESSIONAL DEVELOPMENT, COMPUTER SCIENCE EDUCATION) are not among the
-first ten. DECOMPOSITION (0.0344), DEBUGGING (0.0328) and GENDER
-DIFFERENCES (0.0288) lead: keywords on fewer papers whose co-occurrences
-are more than their frequency would predict. The count says how often
-two topics meet; the association strength how much more often than by
-chance.
-
 \
-[`figure_network`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)`(``associated``, communities ``=`` ``TRUE``, seed ``=`` ``1``)`
+[`plot_network`](https://pak.dynasite.org/scientometrics/reference/plot_network.md)`(``associated``, communities ``=`` ``TRUE``, seed ``=`` ``1``)`
 
 ![](networks_files/figure-html/associated-plot-1.png)
 
-The widest link now joins ABSTRACTION and DECOMPOSITION, two parts of
-computational thinking that are named together far more often than their
-frequency predicts. PROGRAMMING EDUCATION, the hub of the network by
-count, is a small node at the edge.
+Decomposition (0.0344), debugging (0.0328) and gender differences
+(0.0288) have the highest strength. The three keywords with the highest
+strength by count (programming education, teacher professional
+development and computer science education) are absent from the first
+ten. The heaviest link joins abstraction and decomposition.
 
-## Reduction of size: nodes, thresholds and pruning
+## Size of the network
 
 Four arguments set the size of a network: the number of nodes (`n`), the
-smallest weight at which a link is kept (`threshold`), the number of
-heaviest links each node keeps (`prune`) and the number of nodes with
-most links that are kept (`filter_top`). With the 100 authors with most
-papers, the co-authorship network is larger than a figure can show well.
-The figures of this section are drawn in one colour.
+minimum weight of a link (`threshold`), the number of heaviest links
+kept per node (`prune`) and the number of nodes with most links
+(`filter_top`). The co-authorship network of 100 authors is the
+reference.
 
 \
-`wide`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, n ``=`` ``100``)`\
-`wide_properties`` ``<-`` `[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``wide``, table ``=`` ``"properties"``)`\
-`wide_properties`
+`wide`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, n ``=`` ``100``)`
 
-| node_count | edge_count | density | component_count | diameter | mean_distance | min_cut | centralization_degree | centralization_in_degree | centralization_out_degree | centralization_betweenness | centralization_closeness | centralization_eigen | transitivity | reciprocity | assortativity_degree |
-|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 89 | 222 | 0.057 | 12 | 4.50 | 1.41 | 0 | 0.093 |  |  | 0.052 | 0.712 | 0.862 | 0.724 |  | 0.675 |
+\
+[`plot_network`](https://pak.dynasite.org/scientometrics/reference/plot_network.md)`(``wide``, seed ``=`` ``1``)`
+
+![](networks_files/figure-html/wide-plot-1.png)
 
 Of the 100 authors, 89 have a co-author among the others, with 222 links
 in 12 components.
 
-\
-[`figure_network`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)`(``wide``, seed ``=`` ``1``)`
-
-![](networks_files/figure-html/wide-plot-1.png)
-
-The dense group around TIFFANY M. BARNES and VERONICA CATETE fills the
-lower part of the figure; around it are groups of three to eight authors
-and pairs with no link to the rest.
+### Threshold
 
 \
-`strong`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, n ``=`` ``100``, threshold ``=`` ``3``)`\
-`strong_properties`` ``<-`` `[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``strong``, table ``=`` ``"properties"``)`\
-`strong_properties`
-
-| node_count | edge_count | density | component_count | diameter | mean_distance | min_cut | centralization_degree | centralization_in_degree | centralization_out_degree | centralization_betweenness | centralization_closeness | centralization_eigen | transitivity | reciprocity | assortativity_degree |
-|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 74 | 142 | 0.053 | 16 | 0.833 | 0.317 | 0 | 0.101 |  |  | 0.006 | 0.314 | 0.886 | 0.835 |  | 0.754 |
-
-With a threshold of three joint papers, 74 authors and 142 links remain,
-in 16 components: the network falls apart into stable teams.
+`strong`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, n ``=`` ``100``, threshold ``=`` ``3``)`
 
 \
-[`figure_network`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)`(``strong``, seed ``=`` ``1``)`
+[`plot_network`](https://pak.dynasite.org/scientometrics/reference/plot_network.md)`(``strong``, seed ``=`` ``1``)`
 
 ![](networks_files/figure-html/strong-plot-1.png)
 
-The teams now stand apart: the group of TIFFANY M. BARNES and VERONICA
-CATETE, a group of seven authors all linked to each other (BRADFORD
-MOTT, ANDY SMITH, JAMES MINOGUE, CATHY RINGSTAFF and three others), the
-team of MERIJKE COENRAAD and KYLE M. DUNBAR, and that of ALEXANDER
-REPENNING and KYU HAN KOH.
+With a threshold of three joint papers, 74 authors and 142 links remain,
+in 16 components. The components are stable teams, including a group of
+seven authors, all linked to each other, with Bradford Mott, Andy Smith
+and James Minogue.
+
+### Pruning
 
 \
-`pruned`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, n ``=`` ``100``, prune ``=`` ``1``)`\
-`pruned_properties`` ``<-`` `[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``pruned``, table ``=`` ``"properties"``)`\
-`pruned_properties`
-
-| node_count | edge_count | density | component_count | diameter | mean_distance | min_cut | centralization_degree | centralization_in_degree | centralization_out_degree | centralization_betweenness | centralization_closeness | centralization_eigen | transitivity | reciprocity | assortativity_degree |
-|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 89 | 119 | 0.03 | 16 | 5.50 | 1.50 | 0 | 0.05 |  |  | 0.032 | 0.719 | 0.943 | 0.651 |  | 0.431 |
-
-When every author keeps only its heaviest link, all 89 authors remain,
-with 119 links in 16 components. Pruning keeps every node and thins the
-links; a threshold keeps only the strong links and drops the nodes left
-without one.
+`pruned`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, n ``=`` ``100``, prune ``=`` ``1``)`
 
 \
-[`figure_network`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)`(``pruned``, seed ``=`` ``2``)`
+[`plot_network`](https://pak.dynasite.org/scientometrics/reference/plot_network.md)`(``pruned``, seed ``=`` ``2``)`
 
 ![](networks_files/figure-html/pruned-plot-1.png)
 
-A link is kept when it is among the heaviest of either of its two ends,
-and links of equal weight are kept together. The group of BRADFORD MOTT,
-ANDY SMITH and JAMES MINOGUE therefore stays dense: they wrote the same
-papers, and their links tie. The group of TIFFANY M. BARNES is thinned
-to its strongest ties. With the seed 1 the layout of this network had
-not settled after its last pass and warned; the seed 2 settles.
+Pruning to the heaviest link keeps all 89 authors, with 119 links in 16
+components. A link is kept when among the heaviest of either end, and
+links of equal weight are kept together. The group of Bradford Mott
+therefore remains dense.
+
+### Nodes with most links
 
 \
-`central`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, n ``=`` ``100``, filter_top ``=`` ``30``)`\
-`central_properties`` ``<-`` `[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``central``, table ``=`` ``"properties"``)`\
-`central_properties`
-
-| node_count | edge_count | density | component_count | diameter | mean_distance | min_cut | centralization_degree | centralization_in_degree | centralization_out_degree | centralization_betweenness | centralization_closeness | centralization_eigen | transitivity | reciprocity | assortativity_degree |
-|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 30 | 118 | 0.271 | 2 | 1.79 | 0.65 | 0 | 0.19 |  |  | 0.045 | 0.323 | 0.572 | 0.768 |  | 0.572 |
-
-Keeping the 30 authors with most links leaves 118 links in two
-components, with a density of 0.271 against 0.057 for the 89 authors:
-the core of the network.
+`central`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, n ``=`` ``100``, filter_top ``=`` ``30``)`
 
 \
-[`figure_network`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)`(``central``, seed ``=`` ``1``)`
+[`plot_network`](https://pak.dynasite.org/scientometrics/reference/plot_network.md)`(``central``, seed ``=`` ``1``)`
 
 ![](networks_files/figure-html/central-plot-1.png)
 
-The core is the group of TIFFANY M. BARNES, VERONICA CATETE and YIHUAN
-DONG with the group of BRADFORD MOTT and his co-authors; only a few
-authors of other groups, such as MAYA ISRAEL and MERIJKE COENRAAD, have
-enough links to remain.
+The 30 authors with most links have 118 links in two components and a
+density of 0.271, compared with 0.057 for the 89 authors. This core
+consists mainly of the groups of Tiffany M. Barnes and Bradford Mott.
 
-## Evolution over time
+## Co-authorship by period
 
 The co-authorship network is built for three periods (`span`), each with
-the 30 authors with most papers in that period: 2007 to 2016, when the
-field was small, and the two halves of the decade that followed.
+the 30 most productive authors of the period.
+
+### 2007 to 2016
 
 \
 `early`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, span ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``2007``, ``2016``)``, n ``=`` ``30``)`\
@@ -1264,16 +1009,17 @@ field was small, and the two halves of the decade that followed.
 `#> Tables: get_results(x, "measures"), "nodes", "edges", "properties", "construction"`
 
 \
-[`figure_network`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)`(``early``, communities ``=`` ``TRUE``, seed ``=`` ``1``)`
+[`plot_network`](https://pak.dynasite.org/scientometrics/reference/plot_network.md)`(``early``, communities ``=`` ``TRUE``, seed ``=`` ``1``)`
 
 ![](networks_files/figure-html/early-plot-1.png)
 
-From 2007 to 2016 the 30 most productive authors give 26 nodes and 40
-links. ALEXANDER REPENNING, ASHOK RAM BASAWAPATNA, KYU HAN KOH and
-HILARIE NICKERSON form the strongest group, and a group of authors from
-the Netherlands (ERIK BARENDSEN, NATASA GRGURINA, KLAAS VAN VEEN, IDZARD
-STOKER, BERT ZWANEVELD) another. AMBER SETTLE and SUSANNE E. HAMBRUSCH
-have the most co-authors (6 each).
+The network has 26 authors and 40 links. The heaviest links are in the
+group of Alexander Repenning, Kyu Han Koh, Ashok Ram Basawapatna and
+Hilarie Nickerson. A second group contains Erik Barendsen, Nataša
+Grgurina, Klaas van Veen, Idzard Stoker and Bert Zwaneveld. Amber Settle
+and Susanne E. Hambrusch have the most co-authors (6 each).
+
+### 2017 to 2021
 
 \
 `middle`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, span ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``2017``, ``2021``)``, n ``=`` ``30``)`\
@@ -1302,15 +1048,16 @@ have the most co-authors (6 each).
 `#> Tables: get_results(x, "measures"), "nodes", "edges", "properties", "construction"`
 
 \
-[`figure_network`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)`(``middle``, communities ``=`` ``TRUE``, seed ``=`` ``1``)`
+[`plot_network`](https://pak.dynasite.org/scientometrics/reference/plot_network.md)`(``middle``, communities ``=`` ``TRUE``, seed ``=`` ``1``)`
 
 ![](networks_files/figure-html/middle-plot-1.png)
 
-From 2017 to 2021 the network has 25 authors and 56 links. One community
-dominates: TIFFANY M. BARNES, VERONICA CATETE, NICHOLAS LYTLE and YIHUAN
-DONG, with 10 co-authors each, and their team. ALEXANDER REPENNING and
-the group from the Netherlands are no longer among the 30; TIFFANY M.
-BARNES, a small node with one link in the first period, now leads.
+The network has 25 authors and 56 links. The largest community contains
+eleven authors; Tiffany M. Barnes, Veronica Catete, Nicholas Lytle and
+Yihuan Dong have 10 co-authors each. The two groups named in the first
+period are absent.
+
+### 2022 to 2026
 
 \
 `late`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, span ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``2022``, ``2026``)``, n ``=`` ``30``)`\
@@ -1339,157 +1086,53 @@ BARNES, a small node with one link in the first period, now leads.
 `#> Tables: get_results(x, "measures"), "nodes", "edges", "properties", "construction"`
 
 \
-[`figure_network`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)`(``late``, communities ``=`` ``TRUE``, seed ``=`` ``1``)`
+[`plot_network`](https://pak.dynasite.org/scientometrics/reference/plot_network.md)`(``late``, communities ``=`` ``TRUE``, seed ``=`` ``1``)`
 
 ![](networks_files/figure-html/late-plot-1.png)
 
-From 2022 to 2026 the network has 27 authors and 49 links. MERIJKE
-COENRAAD, ALESSANDRA RANGEL, KYLE M. DUNBAR, AMAN KUMAR YADAV and SHARIN
-RAWHIYA JACOB lead, with 7 co-authors each, and the team of TIFFANY M.
-BARNES is no longer among the most productive; DEEPTI JOSHI, JENNIFER L.
-ALBERT, ROBIN JOCIUS and MELANIE BLANTON, who wrote with that team, now
-form a community of their own. Over the three periods, the most
-productive group of one period is not that of the next.
+The network has 27 authors and 49 links. Merijke Coenraad, Alessandra
+Rangel, Kyle M. Dunbar, Aman Kumar Yadav and Sharin Rawhiya Jacob have
+the most co-authors (7 each). Tiffany M. Barnes and Veronica Catete are
+absent. Deepti Joshi and Jennifer L. Albert, members of the largest
+community of the second period, form a community with Robin Jocius and
+Melanie Blanton. The leading group changes in each period.
 
-## A network in one call
-
-`plot = TRUE` builds the network and draws it in the same call, with the
-default seed of the layout and without communities.
+## Further tables and figures
 
 \
-`drawn`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, network ``=`` ``"authors"``, plot ``=`` ``TRUE``)`
-
-![](networks_files/figure-html/one-call-1.png)
-
-## Every table and figure of a network
-
-Every table and every figure of a network is taken from the one result
-of
-[`networks()`](https://pak.dynasite.org/scientometrics/reference/networks.md),
-in the same way.
-
-\
-`# Build: networks(data, network = , type = , ...)`\
-`coauthors`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, network ``=`` ``"authors"``)``                                   ``# co-authorship`\
-`coupled`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, network ``=`` ``"authors"``, type ``=`` ``"coupling"``, prune ``=`` ``3``)``       ``# bibliographic coupling of authors`\
-`cocited`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, network ``=`` ``"authors"``, type ``=`` ``"co_citation"``, prune ``=`` ``3``)``    ``# co-citation of authors`\
-`topics`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, network ``=`` ``"keywords"``, remove ``=`` ``"computational thinking"``)``  ``# co-occurrence of keywords`\
-`nations`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, network ``=`` ``"countries"``)``                                  ``# collaboration of countries`\
-`places`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, network ``=`` ``"institutions"``)``                                ``# collaboration of institutions`\
-`venues`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, network ``=`` ``"sources"``)``                                     ``# coupling of sources`\
-`read_venues`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, network ``=`` ``"sources"``, type ``=`` ``"co_citation"``)``           ``# co-citation of sources`\
-`cited_works`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, network ``=`` ``"references"``)``                             ``# co-citation of references`\
-`papers`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, network ``=`` ``"documents"``)``                                   ``# coupling of papers`\
-`alike`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, network ``=`` ``"references"``, type ``=`` ``"equivalence"``)``              ``# equivalence`\
-`shared_topics`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, network ``=`` ``"authors"``, by ``=`` ``"keywords"``)``              ``# linked by another field`\
-`flows`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, network ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"countries"``, ``"keywords"``)``)``                     ``# two kinds of node`\
-`fractional`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, counting ``=`` ``"fractional"``)``                             ``# fractional counting`\
-`associated`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, network ``=`` ``"keywords"``, similarity ``=`` ``"association"``)``     ``# normalised`\
-`strong`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, n ``=`` ``100``, threshold ``=`` ``3``)``                                  ``# reduced by a threshold`\
-`early`` ``<-`` `[`networks`](https://pak.dynasite.org/scientometrics/reference/networks.md)`(``ct``, span ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``2007``, ``2016``)``)``                                     ``# one period`\
-\
-`# Tables: get_results(x, table = )`\
-`coauthors``                                                       ``# how it was built and its first nodes`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``coauthors``, table ``=`` ``"measures"``)``                      ``# one row per node, with its centralities`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``coauthors``, table ``=`` ``"nodes"``)``                         ``# one row per node`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``coauthors``, table ``=`` ``"edges"``)``                         ``# one row per link: from, to, weight, count`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``coauthors``, table ``=`` ``"properties"``)``                    ``# one row for the network as a whole`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``coauthors``, table ``=`` ``"construction"``)``                  ``# one row per decision that built it`\
-\
-`# Figures: figure_network(x, communities = , seed = )`\
-[`figure_network`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)`(``coauthors``)``                                       ``# the network, in one colour`\
-[`figure_network`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)`(``coauthors``, communities ``=`` ``TRUE``, seed ``=`` ``1``)``         ``# with its communities (Louvain)`\
-[`figure_network`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)`(``coauthors``, communities ``=`` ``"walktrap"``, seed ``=`` ``1``)``   ``# with another method of communities`\
-[`figure_network`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)`(``coauthors``, layout ``=`` ``"kk"``, seed ``=`` ``1``)``              ``# another layout`\
-[`figure_alluvial`](https://pak.dynasite.org/scientometrics/reference/figure_alluvial.md)`(``flows``)``                                          ``# a network of two or more kinds of node`
+[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``coauthors``, table ``=`` ``"measures"``)``                     ``# centralities of all nodes`\
+[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``coauthors``, table ``=`` ``"nodes"``)``                        ``# nodes of the network`\
+[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``coauthors``, table ``=`` ``"edges"``)``                        ``# links with weight and count`\
+[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``coauthors``, table ``=`` ``"construction"``)``                 ``# settings of the network`\
+[`plot_network`](https://pak.dynasite.org/scientometrics/reference/plot_network.md)`(``coauthors``, communities ``=`` ``"walktrap"``, seed ``=`` ``1``)``  ``# communities by another method`\
+[`plot_network`](https://pak.dynasite.org/scientometrics/reference/plot_network.md)`(``coauthors``, layout ``=`` ``"kk"``, seed ``=`` ``1``)``             ``# another layout`
 
 ## References
 
-Apiola, M., Saqr, M., López-Pernas, S., & Tedre, M. (2022). Computing
-education research compiled: Keyword trends, building blocks, creators,
-and dissemination. *IEEE Access, 10*, 27041–27068.
-<https://doi.org/10.1109/ACCESS.2022.3157609>
-
-Blondel, V. D., Guillaume, J.-L., Lambiotte, R., & Lefebvre, E. (2008).
-Fast unfolding of communities in large networks. *Journal of Statistical
-Mechanics: Theory and Experiment*, 2008(10), P10008.
-<https://doi.org/10.1088/1742-5468/2008/10/P10008>
-
-Bonacich, P. (1972). Factoring and weighting approaches to status scores
-and clique identification. *The Journal of Mathematical Sociology*,
-2(1), 113–120. <https://doi.org/10.1080/0022250X.1972.9989806>
-
-Brandes, U. (2001). A faster algorithm for betweenness centrality. *The
-Journal of Mathematical Sociology*, 25(2), 163–177.
-<https://doi.org/10.1080/0022250X.2001.9990249>
-
-Callon, M., Courtial, J.-P., Turner, W. A., & Bauin, S. (1983). From
-translations to problematic networks: An introduction to co-word
-analysis. *Social Science Information*, 22(2), 191–235.
-<https://doi.org/10.1177/053901883022002003>
-
-Freeman, L. C. (1978). Centrality in social networks: Conceptual
-clarification. *Social Networks*, 1(3), 215–239.
-<https://doi.org/10.1016/0378-8733(78)90021-7>
-
-Hernández-García, Á., Cuenca-Enrique, C., Traxler, A., López-Pernas, S.,
-Conde-González, M. Á., & Saqr, M. (2024). Community detection in
-learning networks using R. In M. Saqr & S. López-Pernas (Eds.),
-*Learning analytics methods and tutorials: A practical guide using R*
-(pp. 519–540). Springer. <https://doi.org/10.1007/978-3-031-54464-4_16>
-
 Kessler, M. M. (1963). Bibliographic coupling between scientific papers.
-*American Documentation*, 14(1), 10–25.
+*American Documentation, 14*(1), 10–25.
 <https://doi.org/10.1002/asi.5090140103>
-
-Leydesdorff, L., & Park, H. W. (2017). Full and fractional counting in
-bibliometric networks. *Journal of Informetrics*, 11(1), 117–120.
-<https://doi.org/10.1016/j.joi.2016.11.007>
 
 López-Pernas, S., Saqr, M., & Apiola, M. (2023). Scientometrics: A
 concise introduction and a detailed methodology for mapping the
 scientific field of computing education research. In M. Apiola, S.
 López-Pernas, & M. Saqr (Eds.), *Past, present and future of computing
-education research: A global perspective* (pp. 79–99). Springer.
+education research: A global perspective* (pp. 79–99). Springer.
 <https://doi.org/10.1007/978-3-031-25336-2_5>
 
-Luukkonen, T., Tijssen, R. J. W., Persson, O., & Sivertsen, G. (1993).
-The measurement of international scientific collaboration.
-*Scientometrics*, 28(1), 15–36. <https://doi.org/10.1007/BF02016282>
-
 Newman, M. E. J. (2001). Scientific collaboration networks. II. Shortest
-paths, weighted networks, and centrality. *Physical Review E*, 64(1),
+paths, weighted networks, and centrality. *Physical Review E, 64*(1),
 016132. <https://doi.org/10.1103/PhysRevE.64.016132>
-
-Opsahl, T., Agneessens, F., & Skvoretz, J. (2010). Node centrality in
-weighted networks: Generalizing degree and shortest paths. *Social
-Networks*, 32(3), 245–251.
-<https://doi.org/10.1016/j.socnet.2010.03.006>
-
-Perianes-Rodriguez, A., Waltman, L., & van Eck, N. J. (2016).
-Constructing bibliometric networks: A comparison between full and
-fractional counting. *Journal of Informetrics*, 10(4), 1178–1195.
-<https://doi.org/10.1016/j.joi.2016.10.006>
 
 Saqr, M., & López-Pernas, S. (2022). The curious case of centrality
 measures: A large-scale empirical investigation. *Journal of Learning
 Analytics, 9*(1), 13–31. <https://doi.org/10.18608/jla.2022.7415>
 
-Saqr, M. (2024). Temporal network analysis: Introduction, methods and
-analysis with R. In M. Saqr & S. López-Pernas (Eds.), *Learning
-analytics methods and tutorials: A practical guide using R*
-(pp. 541–567). Springer. <https://doi.org/10.1007/978-3-031-54464-4_17>
-
 Saqr, M., López-Pernas, S., Conde-González, M. Á., & Hernández-García,
 Á. (2024). Social network analysis: A primer, a guide and a tutorial in
 R. In M. Saqr & S. López-Pernas (Eds.), *Learning analytics methods and
-tutorials: A practical guide using R* (pp. 491–518). Springer.
+tutorials* (pp. 491–518). Springer.
 <https://doi.org/10.1007/978-3-031-54464-4_15>
-
-Saqr, M., Ng, K., Oyelere, S. S., & Tedre, M. (2021). People, ideas,
-milestones: A scientometric study of computational thinking. *ACM
-Transactions on Computing Education, 21*(3), 1–17.
-<https://doi.org/10.1145/3445984>
 
 Saqr, M., Poquet, O., & López-Pernas, S. (2022). Networks in education:
 A travelogue through five decades. *IEEE Access, 10*, 32361–32380.
@@ -1497,21 +1140,10 @@ A travelogue through five decades. *IEEE Access, 10*, 32361–32380.
 
 Small, H. (1973). Co-citation in the scientific literature: A new
 measure of the relationship between two documents. *Journal of the
-American Society for Information Science*, 24(4), 265–269.
+American Society for Information Science, 24*(4), 265–269.
 <https://doi.org/10.1002/asi.4630240406>
 
 van Eck, N. J., & Waltman, L. (2009). How to normalize cooccurrence
 data? An analysis of some well-known similarity measures. *Journal of
-the American Society for Information Science and Technology*, 60(8),
+the American Society for Information Science and Technology, 60*(8),
 1635–1651. <https://doi.org/10.1002/asi.21075>
-
-White, H. D., & Griffith, B. C. (1981). Author cocitation: A literature
-measure of intellectual structure. *Journal of the American Society for
-Information Science*, 32(3), 163–171.
-<https://doi.org/10.1002/asi.4630320302>
-
-Zhao, D., & Strotmann, A. (2008). Evolution of research activities and
-intellectual influences in information science 1996–2005: Introducing
-author bibliographic-coupling analysis. *Journal of the American Society
-for Information Science and Technology*, 59(13), 2070–2086.
-<https://doi.org/10.1002/asi.20910>

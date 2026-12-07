@@ -1,14 +1,9 @@
-# Compare the citations of team papers with those of solo papers, year by year
+# Estimate the relative citation impact of teams
 
-**Experimental.** Under review: its arguments, columns and results may
-change without notice. Do not rely on it in published work yet.
-
-`team_impact()` counts, year by year, the papers written by teams (two
-authors or more) and gives how many times more a team paper is cited
-than a solo paper of the same year: the team share and the relative team
-impact (RTI) of Wuchty, Jones and Uzzi (2007), with a bootstrap interval
-for the RTI. It answers whether teams write a growing part of a field
-and whether their papers are cited more.
+Relative team impact (RTI) is the ratio of the mean citations of team
+papers to the mean citations of solo papers. `team_impact()` estimates
+the percentage of team papers and the RTI by year, or by journal and
+year, with bootstrap confidence intervals.
 
 ## Usage
 
@@ -36,231 +31,152 @@ team_impact(
   ([`data_tidy()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md),
   [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md))
   or a bibliometrix data frame, one row per paper, with authors (`AU`),
-  a year (`PY`) and a citation count (`TC`), and with `by = "journal"` a
-  journal (`SO`).
+  a year (`PY`) and a citation count (`TC`), and a journal (`SO`) for
+  `by = "journal"`.
 
 - by:
 
-  `"year"` (default): one row per year. `"journal"`: one row per journal
-  and year; papers without a journal are left out, and said. Journals
-  whose names differ only by capitals are one journal.
+  Cells of the analysis: `"year"` (default), or `"journal"` for each
+  journal and year. Journal names that differ only in capitals are one
+  journal.
 
 - sep:
 
-  The separator between the values of one cell. Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - span:
 
-  The years to describe: the first and the last, such as
-  `c(1980, 2025)`, both included; `NA` leaves an end open, as in
-  `c(2000, NA)`. Papers outside it, and papers without a year, are left
-  out before anything is counted, so the result is that of the same call
-  on those papers alone. Default `NULL`: every paper.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers.
 
 - min_solo:
 
-  The fewest solo papers a cell needs for an `rti`, a whole number.
-  Default 1: every cell with a solo paper. A larger value leaves the RTI
-  of a cell resting on few solo papers `NA`, with the reason in
-  `rti_note`.
+  Minimum number of solo papers per cell for an RTI; a positive integer.
+  Default 1.
 
 - bootstrap:
 
-  How many resamples for the interval of `rti`, a whole number from 0 to
-  `.Machine$integer.max`. Default 1000; 0 gives no interval.
+  Number of bootstrap samples; a non-negative integer. Default 1000; 0
+  omits the intervals.
 
 - level:
 
-  The nominal coverage of the interval, between 0 and 1. Default 0.95.
+  Confidence level of the intervals, between 0 and 1. Default 0.95.
 
 - seed:
 
-  `NULL` (default): the resamples come from the caller's random stream,
-  like any other random draw in R. A number within R's integer range:
-  the resamples start from `set.seed(seed)` and the caller's random
-  state is put back after.
+  Seed of the bootstrap samples; an integer, or `NULL` for the random
+  state of the session. Default `NULL`. With a seed, the random state of
+  the session is unchanged.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - n:
 
-  How many rows of each table are shown when the result is printed or
-  shown in a document: a whole number of 1 or more, or `Inf` or `"all"`
-  for every row. Default 20. The analysis returns no ranking of entries,
-  so `n` changes nothing in what is computed or returned: a table of at
-  most 50 rows (or `n`, when that is more) is shown whole, a longer one
-  to its first 20 rows (or `n`).
+  Number of rows printed of each table; a positive integer, `Inf` or
+  `"all"`. Default 20; tables of up to 50 rows are printed in full. The
+  estimates and the returned tables do not depend on `n`.
 
 - plot:
 
-  Whether to draw the result as well: `FALSE` (the default), `TRUE` for
-  its default figure, or the kind of a figure, such as `"bar"`. The
-  result is returned either way.
+  Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
+  type of figure, such as `"bar"`.
 
 ## Value
 
-A `scientometrics_result` of kind `"team_impact"`, a list of one data
-frame, `get_results(x, "teams")`: one row per year (with
-`by = "journal"`, per journal and year), sorted by year (and journal),
-with the columns
+A `scientometrics_result` with one table.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
+percentage of team papers and the RTI with its interval by year, for
+`by = "year"`.
 
-- `year`:
+`get_results(x, "teams")`, one row per cell, ordered by year and
+journal:
 
-  The publication year.
+- `year`, `journal`: the cell; `journal` only with `by = "journal"`;
 
-- `journal`:
+- `papers`, `team_papers`, `solo_papers`: numbers of papers;
 
-  The journal (only with `by = "journal"`).
+- `percent_teams`: percentage of team papers;
 
-- `papers`:
+- `mean_team_size`: mean number of authors, solo papers included;
 
-  Papers with authors, a year and a citation count.
+- `mean_citations_team`, `mean_citations_solo`: mean citations; `NA`
+  without papers of that kind;
 
-- `team_papers`:
+- `rti`: relative team impact;
 
-  Papers with two authors or more.
+- `rti_low`, `rti_high`: confidence limits; `NA` without an `rti` or an
+  interval;
 
-- `solo_papers`:
+- `rti_resamples`, `rti_infinite`: numbers of bootstrap samples with a
+  ratio and with an infinite ratio; `NA` if no samples are drawn;
 
-  Papers with one author.
+- `rti_note`: reason for a missing `rti`: `"no team paper"`,
+  `"no solo paper"`, `"fewer than <min_solo> solo papers"` or
+  `"solo papers never cited"`; `NA` otherwise.
 
-- `percent_teams`:
+## Estimator
 
-  `100 * team_papers / papers`.
+A team paper has at least two authors, a solo paper one. In a cell (a
+year, or a journal in a year), \$\$RTI = \bar{c}\_{team} /
+\bar{c}\_{solo},\$\$ where \\(\bar{c}\_{team}\\) and
+\\(\bar{c}\_{solo}\\) are the mean citations of team and solo papers.
+With `by = "year"`, the papers of all journals are pooled; an average of
+the ratios of subfields gives different values. With `by = "journal"`,
+the journal is an approximation of the field.
 
-- `mean_team_size`:
+## Inference
 
-  Mean authors per paper, solo papers included (as Wuchty et al.).
+Intervals are percentile bootstrap intervals from a two-sample
+bootstrap: team papers and solo papers are resampled separately with
+replacement, with the numbers of both fixed. The limits are the \\((1 -
+L)/2\\) and \\((1 + L)/2\\) quantiles of the resampled ratios (type 7 of
+[`stats::quantile()`](https://rdrr.io/r/stats/quantile.html)), with
+\\(L\\) the `level`.
 
-- `mean_citations_team`, `mean_citations_solo`:
+- A sample with cited team papers and only uncited solo papers has an
+  infinite ratio and is included. A limit can therefore be `Inf`.
 
-  Mean citations of the team and of the solo papers; `NA` for a group
-  with no paper.
+- A sample with only uncited papers has no ratio and is excluded.
 
-- `rti`:
+- A cell with a single team paper or a single solo paper has no
+  interval, because resampling one paper has no variation.
 
-  `mean_citations_team / mean_citations_solo`, or `NA` (see `rti_note`).
+- With few solo papers, coverage can be below the nominal `level`.
 
-- `rti_low`, `rti_high`:
+## Interpretation
 
-  The bootstrap percentile interval of `rti` at `level`; `NA` when `rti`
-  is `NA`, when `bootstrap = 0`, when the team or the solo group has a
-  single paper, or when no resample has a ratio.
+An RTI above 1 indicates more citations of team papers, an RTI of 1
+equal means, and an RTI below 1 more citations of solo papers. Values
+based on few solo papers are unstable; `min_solo` excludes such cells.
 
-- `rti_resamples`:
+Comparison within a year limits differences in the time available for
+citation. Papers of one year differ in age by up to one year.
 
-  The resamples the interval rests on: those with a ratio, an infinite
-  one included. `NA` when no interval is drawn.
+## Assumptions
 
-- `rti_infinite`:
+- Papers are treated as independent.
 
-  How many of those ratios are infinite. `NA` when no interval is drawn.
+- Papers without authors, a year or a citation count are excluded from
+  all columns, including the percentage of team papers.
 
-- `rti_note`:
+- Self-citations are included. Their exclusion can reduce the RTI in
+  some fields.
 
-  Why `rti` is `NA`: `"no team paper"`, `"no solo paper"`,
-  `"fewer than <min_solo> solo papers"` or `"solo papers never cited"`;
-  `NA` when there is an `rti`.
+## Conditions
 
-`plot(x)` draws the percent of team papers and the RTI with its
-interval, by year (for `by = "year"` only).
+- Error `scientometrics_bad_input`: invalid argument; no authors, years
+  or citation counts in the data, or no journals with `by = "journal"`;
+  no paper with all of these; a negative or infinite citation count; an
+  infinite or fractional year.
 
-Raises `scientometrics_bad_input` when `by`, `sep`, `span`, `min_solo`,
-`bootstrap`, `level` or `seed` is not as described; when the data has no
-authors, years or citation counts (or no journal with `by = "journal"`);
-when a citation count is negative or infinite; when a year is infinite
-or fractional; and when no paper has authors, a year and a citation
-count.
-
-## Details
-
-A team paper has two authors or more, a solo paper one (Wuchty et al.,
-2007). The RTI of a cell (a year, or a journal in a year) is the mean
-citations of its team papers over the mean citations of its solo papers:
-\$\$RTI = \bar{c}\_{team} / \bar{c}\_{solo}.\$\$ Comparing within a year
-keeps the time to be cited about the same (the counts run to the date of
-the export; papers of one year still differ by up to a year in age).
-Wuchty et al. define the RTI for a field and a period. With
-`by = "year"` all the journals of a year make one pooled ratio, whereas
-Wuchty et al. average the ratios of their subfields; pooling and
-averaging differ. With `by = "journal"` the comparison is within each
-journal and year, the journal standing in for the field, which it only
-approximates (a venue, not a discipline). Lariviere et al. (2015) follow
-the citations of papers by the size of their teams since 1900, and Wu,
-Wang and Evans (2019) compare large and small teams by how their papers
-develop or disrupt the work they cite.
-
-The papers counted are those with authors, a year and a citation count
-(and a journal, with `by = "journal"`): `papers`, `percent_teams` and
-`mean_team_size` are over these complete cases, so a paper with authors
-but no citation count is not in the team share either. A message counts
-the papers left out.
-
-A cell has no `rti`, and `rti_note` says why, when it has no team paper,
-no solo paper, fewer than `min_solo` solo papers, or solo papers that
-are never cited (a ratio over zero). The RTI of a cell with a handful of
-solo papers swings widely; `solo_papers` and the interval show how much
-it rests on.
-
-**The interval** is a percentile bootstrap (Efron & Tibshirani, 1993).
-In each of `bootstrap` resamples the team papers and the solo papers of
-the cell are drawn again with replacement, each group keeping its size
-(a two-sample bootstrap; Davison & Hinkley, 1997), and the RTI is
-recomputed; `rti_low` and `rti_high` are the `(1 - level) / 2` and
-`(1 + level) / 2` quantiles of these RTIs (type 7 of
-[`stats::quantile()`](https://rdrr.io/r/stats/quantile.html)). It treats
-papers as independent. A resample whose solo papers are all uncited has
-an infinite RTI and is kept; a resample whose team and solo papers are
-all uncited has no RTI and is left out, so the quantiles are those of
-the resamples with a ratio, and `rti_resamples` says how many there are.
-When that is none, the interval is `NA` even though `rti` exists.
-`rti_infinite` counts the infinite ratios among them. An end is `Inf`
-when the quantile reaches an infinite resample, directly or by
-interpolating between a finite and an infinite one
-(`quantile(c(1, Inf), 0.01)` is `Inf`).
-
-A cell with one team paper or one solo paper gets no interval: that
-group would be resampled to itself, its uncertainty counted as none, and
-the interval would rest on the other group alone. `level` is the nominal
-coverage; the actual coverage depends on the distributions of the counts
-and the sizes of the groups, and with few solo papers it can be below
-`level`. The resamples are drawn in the order of the rows of the result,
-from the citation counts sorted within each group, so the order of the
-papers in `data` does not change the interval for a given `seed`. Means
-and ratios are computed with each sample scaled by its own largest
-count, so that counts near the largest number R holds do not overflow
-and very small counts are not lost.
-
-Self-citations cannot be told apart in a count, so they are not removed.
-Wuchty et al. report that removing them can reduce the RTI in some
-fields.
-
-## References
-
-Davison, A. C., & Hinkley, D. V. (1997). *Bootstrap methods and their
-application*. Cambridge University Press.
-[doi:10.1017/CBO9780511802843](https://doi.org/10.1017/CBO9780511802843)
-
-Efron, B., & Tibshirani, R. J. (1993). *An introduction to the
-bootstrap*. Chapman & Hall.
-[doi:10.1201/9780429246593](https://doi.org/10.1201/9780429246593)
-
-Lariviere, V., Gingras, Y., Sugimoto, C. R., & Tsou, A. (2015). Team
-size matters: Collaboration and scientific impact since 1900. *Journal
-of the Association for Information Science and Technology, 66*(7),
-1323-1332. [doi:10.1002/asi.23266](https://doi.org/10.1002/asi.23266)
-
-Wu, L., Wang, D., & Evans, J. A. (2019). Large teams develop and small
-teams disrupt science and technology. *Nature, 566*(7744), 378-382.
-[doi:10.1038/s41586-019-0941-9](https://doi.org/10.1038/s41586-019-0941-9)
-
-Wuchty, S., Jones, B. F., & Uzzi, B. (2007). The increasing dominance of
-teams in production of knowledge. *Science, 316*(5827), 1036-1039.
-[doi:10.1126/science.1136099](https://doi.org/10.1126/science.1136099)
+- Message: number of papers without authors, without a year or citation
+  count, and without a journal; number of names repeated on a paper.
 
 ## See also
 

@@ -113,9 +113,17 @@ in the same order, with two columns added or replaced: `institutions`
 joined by `"; "`; `NA` for a paper without one) and `institutions_id`
 (the OpenAlex ID of each of them in the same order, the text `NA` for
 one OpenAlex did not identify). When the data already has
-`institutions`, it is kept in `institutions_original`. Messages count
-the institutions, where the names came from, the names joined by the
-"The" rule and the addresses left out.
+`institutions`, it is kept in `institutions_original`. Where the data
+states which author is at which address (the columns
+`authors_with_addresses` and `authors_short` that
+[`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md)
+makes from Scopus CSV, Web of Science, Dimensions and PubMed exports),
+`author_institutions` is added: one entry per author in the order of the
+authors, `"A | B"` for an author at two institutions, empty for an
+author without one and for two authors of a paper written alike.
+[`author_mobility()`](https://pak.dynasite.org/scientometrics/reference/author_mobility.md)
+reads it. Messages count the institutions, where the names came from,
+the names joined by the "The" rule and the addresses left out.
 
 The sheet written to `decisions` has one row per pair: `from` (the name
 in fewer papers), `to`, `kind`, `similarity` (the edit similarity,
@@ -158,18 +166,11 @@ country rule is proposed as the kind `article`. One name written from
 two countries is often two institutions, which is why the sheet gives
 the countries of each name.
 
-With `openalex = TRUE`, OpenAlex (Priem et al., 2022) is asked which
-institutions each paper with a DOI has. Its names are used where it
-identifies the institutions, and its answers are kept in a cache folder
-under [`tools::R_user_dir()`](https://rdrr.io/r/tools/userdir.html), so
-a second run asks nothing again.
-
-## References
-
-Priem, J., Piwowar, H., & Orr, R. (2022). *OpenAlex: A fully-open index
-of scholarly works, authors, venues, institutions, and concepts* (arXiv
-2205.01833). arXiv.
-[doi:10.48550/arXiv.2205.01833](https://doi.org/10.48550/arXiv.2205.01833)
+With `openalex = TRUE`, OpenAlex is asked which institutions each paper
+with a DOI has. Its names are used where it identifies the institutions,
+and its answers are kept in a cache folder under
+[`tools::R_user_dir()`](https://rdrr.io/r/tools/userdir.html), so a
+second run asks nothing again.
 
 ## See also
 
@@ -212,8 +213,8 @@ sheet <- tempfile(fileext = ".csv")
 cleaned <- institution_clean(papers, decisions = sheet)
 #> institutions: 3 institutions in 4 of 4 papers (100.0%)
 #> institutions: 1 names made one across a leading "The"
-#> clean_institutions: 1 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpMDH8WX/file62a17b4cedf.csv (1 edit, 1 spelling)
-#> clean_institutions: answer yes or no in `merge`, then data_replace(data, "institutions", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpMDH8WX/file62a17b4cedf.csv")
+#> clean_institutions: 1 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpmZ482f/file11c0378c065c8.csv (1 edit, 1 spelling)
+#> clean_institutions: answer yes or no in `merge`, then data_replace(data, "institutions", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpmZ482f/file11c0378c065c8.csv")
 utils::read.csv(sheet)
 #>                from                 to           kind similarity papers
 #> 1 UNIVERSTY OF OULU UNIVERSITY OF OULU spelling, edit      0.944      1

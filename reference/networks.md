@@ -1,19 +1,11 @@
-# Build a bibliometric network of authors, keywords, sources, references or papers
+# Construct and measure a bibliometric network
 
-`networks()` builds one network from the papers with the bibnets package
-and describes it: how it was built, the network as a whole and each of
-its nodes. `network` chooses the nodes and `type` the link between them,
-so that one call answers who writes with whom, which keywords are used
-together, which references, authors or sources are cited together, which
-papers, authors, sources, countries or institutions cite the same works,
-and which paper cites which. With `window`, it builds the same network
-period by period.
-
-The result is a `cograph_network`: every function of cograph takes it,
-and
-[`figure_network()`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)
-draws it, with its communities when asked
-(`figure_network(x, communities = TRUE)`).
+A bibliometric network links the entries of a literature: authors,
+keywords, countries, institutions, sources, cited references or papers.
+`networks()` constructs networks of collaboration, co-occurrence,
+bibliographic coupling, co-citation, citation and equivalence, and
+estimates the centrality of the nodes and the properties of the network.
+The networks are built with bibnets and measured with cograph.
 
 ## Usage
 
@@ -52,231 +44,224 @@ networks(
 
 - data:
 
-  A bibliography, one row per paper: a data frame with the tidy columns
-  of
+  A bibliography, one row per paper, with the columns of
+  [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md)
+  and
   [`data_tidy()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md)
-  (`authors`, `journal`, `keywords`, `year` ...) or a bibliometrix data
-  frame (`AU`, `SO`, `DE`, `PY` ...). Several values of one paper share
-  a cell, separated by `sep`.
+  (`authors`, `journal`, `keywords`, `year` ...), or a bibliometrix data
+  frame (`AU`, `SO`, `DE`, `PY` ...). Several values in one cell are
+  separated by `sep`.
 
 - network:
 
-  The nodes: `"authors"` (default), `"keywords"`, `"keywords_plus"`,
+  Kind of node: `"authors"` (default), `"keywords"`, `"keywords_plus"`,
   `"countries"`, `"institutions"`, `"sources"`, `"references"` or
-  `"documents"` (the papers themselves).
+  `"documents"`, the papers. Two or more kinds give a multipartite
+  network.
 
 - type:
 
-  The link between two nodes; see the table in Details. Default `NULL`:
-  the first kind of link the nodes have.
+  Type of link, from the table in the section Links. Default `NULL`, the
+  first type of the kind of node.
 
 - counting:
 
-  How a paper counts for a link, as in bibnets: `"full"` (default),
-  `"fractional"`, `"paper"`, `"strength"` and, for the collaboration of
-  authors, the counts by place on the byline (`"harmonic"`,
-  `"arithmetic"`, `"geometric"`, `"adaptive_geometric"`, `"golden"`,
-  `"first"`, `"last"`, `"first_last"`, `"position_weighted"`). See
-  Details.
+  Counting method, not applied to citation and equivalence:
+
+  - `"full"` (default), `"fractional"`, `"paper"` or `"strength"`;
+
+  - positional methods, for collaboration of authors: `"harmonic"`,
+    `"arithmetic"`, `"geometric"`, `"adaptive_geometric"`, `"golden"`,
+    `"first"`, `"last"`, `"first_last"` or `"position_weighted"`, as
+    defined in
+    [`bibnets::author_network()`](https://rdrr.io/pkg/bibnets/man/author_network.html).
+    `"first"` and `"last"` credit one author per paper and give no
+    links. Other networks of authors use full counting, with a message.
 
 - similarity:
 
-  How a link is put in proportion to its two ends, as in bibnets:
-  `"none"` (default, the count as it is), `"association"`, `"cosine"`,
-  `"jaccard"`, `"inclusion"` or `"equivalence"`. See Details.
+  Normalisation of the weights, not applied to citation and equivalence:
+  `"none"` (default), `"association"`, `"cosine"`, `"jaccard"`,
+  `"inclusion"` or `"equivalence"`.
 
 - threshold:
 
-  The smallest weight a link is kept at. Default 0: all.
+  Minimum weight of a link, not applied to citation. Default 0.
 
 - min_occur:
 
-  The fewest papers an entry is kept with. Default 1.
+  Minimum number of papers of an entry; for documents, minimum number of
+  papers that cite a reference. Default 1. Not applied to citation, with
+  `attention` or with positional counting.
 
 - n:
 
-  How many entries the network holds: the `n` on most papers, and the
-  links among them (the `top_n` of bibnets). Default 50. `Inf` or
-  `"all"` keeps every entry, which for the authors or the references of
-  a field is thousands of nodes; betweenness then takes long
-  (`measures`).
+  Number of entries, those of largest size (section Normalisation): most
+  papers, or most references in coupling networks; for citation, the
+  papers with most links. A positive integer, `Inf` or `"all"`. Default
+  50.
 
 - attention:
 
-  Weights each entry by its place in the paper, as in bibnets:
-  `"proximity"`, `"lead"`, `"last"` or `"circular"`; `type` and
-  `counting` are then not used. For authors, keywords, countries and
-  institutions. Default `NULL`: none.
+  Weight of an entry by its position on the paper: `"proximity"`,
+  `"lead"`, `"last"` or `"circular"`, as defined in
+  [`bibnets::author_network()`](https://rdrr.io/pkg/bibnets/man/author_network.html).
+  For authors, keywords, countries and institutions on the same paper;
+  `type` and `counting` are then not used. Default `NULL`.
 
 - by:
 
-  Another field whose shared entries link the nodes, as in
-  [`bibnets::conetwork()`](https://rdrr.io/pkg/bibnets/man/conetwork.html):
-  `network = "authors", by = "keywords"` links two authors who use the
-  same keyword. One of the kinds of node (not documents) or the name of
-  a column. Used in place of `type`. Default `NULL`: the link is that of
-  `type`.
+  Field whose shared entries link the nodes, in place of `type`: a kind
+  of node except `"documents"`, or the name of a column
+  ([`bibnets::conetwork()`](https://rdrr.io/pkg/bibnets/man/conetwork.html)).
+  Not for networks of documents. Default `NULL`.
 
 - prune:
 
-  Keep, for each node, this many of its heaviest links, as
-  [`bibnets::prune()`](https://rdrr.io/pkg/bibnets/man/prune.html) does
-  with `top_n`. Default `NULL`: every link.
+  Number of heaviest links retained per node; a positive integer. A link
+  is retained when among the heaviest of either end, and ties are
+  retained
+  ([`bibnets::prune()`](https://rdrr.io/pkg/bibnets/man/prune.html)).
+  Default `NULL`, all links.
 
 - filter_top:
 
-  Keep the links among this many nodes with most links, as
-  [`bibnets::filter_top()`](https://rdrr.io/pkg/bibnets/man/filter_top.html)
-  does. Default `NULL`: every node.
+  Number of nodes retained, those with most links, after `prune`
+  ([`bibnets::filter_top()`](https://rdrr.io/pkg/bibnets/man/filter_top.html));
+  a positive integer. Default `NULL`, all nodes.
 
 - measures:
 
-  The centralities of the nodes to compute, as
-  [`cograph::centrality()`](https://sonsoles.me/cograph/reference/centrality.html)
-  names them. Default: `"degree"`, `"strength"`, `"eigenvector"` and
-  `"betweenness"`. Others of cograph can be named, such as `"closeness"`
-  or `"pagerank"`. `NULL`: none, and the result has no table
-  `"measures"`. On thousands of nodes betweenness takes minutes; `n`
-  keeps a network small.
+  Centralities, as named in
+  [`cograph::centrality()`](https://sonsoles.me/cograph/reference/centrality.html).
+  Default `"degree"`, `"strength"`, `"eigenvector"` and `"betweenness"`;
+  `NULL` for none. Betweenness is slow for networks of thousands of
+  nodes.
 
 - plot:
 
-  Draw the network as well, with
-  [`figure_network()`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)?
-  Default `FALSE`.
+  Whether to draw the network as well, with
+  [`plot_network()`](https://pak.dynasite.org/scientometrics/reference/plot_network.md),
+  or with
+  [`plot_alluvial()`](https://pak.dynasite.org/scientometrics/reference/plot_alluvial.md)
+  for several kinds of node: `FALSE` (default) or `TRUE`.
 
 - window:
 
-  The years of a period, to build one network per period. Default
-  `NULL`: one network of all the papers.
+  Number of years per period; a positive integer. Default `NULL`, one
+  network of all papers.
 
 - step:
 
-  The years from the start of one period to the start of the next.
-  Default `NULL`: `window` for fixed periods, 1 for the others.
+  Number of years between the starts (for `"cumulative"`, the ends) of
+  consecutive periods. Default `NULL`, `window` for fixed periods and 1
+  otherwise.
 
 - strategy:
 
-  How the periods are laid, as in bibnets: `"fixed"` (default),
-  `"sliding"` or `"cumulative"`.
+  Type of period: `"fixed"` (default), `"sliding"` or `"cumulative"`.
 
 - match_by:
 
-  How a reference is matched to the paper it cites, for
-  `type = "citation"`: `"doi"`, `"title"` or both (default), as `by` in
+  Fields that match references to papers, for `type = "citation"`:
+  `"doi"`, `"title"` or both (default), as `by` in
   [`reference_match()`](https://pak.dynasite.org/scientometrics/reference/reference_match.md).
 
 - column:
 
-  The column that holds the nodes. Default `NULL`: the column of
-  `network` (`AU`, `DE`, `ID`, `AU_CO`, `AU_UN`, `SO`, or `CR` for
-  references and documents).
+  Column of the nodes. Default `NULL`, the column of `network`: `AU`,
+  `DE`, `ID`, `AU_CO`, `AU_UN`, `SO`, or `CR` for references and
+  documents.
 
 - sep:
 
-  The separator between the values of one cell. Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - span:
 
-  The years to describe: the first and the last, such as
-  `c(1980, 2025)`, both included; `NA` leaves an end open, as in
-  `c(2000, NA)`. Papers outside it, and papers without a year, are left
-  out before anything is counted, so the result is that of the same call
-  on those papers alone. Default `NULL`: every paper.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers.
 
 - remove:
 
-  Values left out of the entries described: the search terms of the
-  study or words too general to say anything. A character vector, or a
-  data frame or file whose first column holds them. Only a whole value
-  is left out, never part of one; capitals and spacing are overlooked.
-  The data is not changed, and a message counts what was left out.
-  Default `NULL`: nothing.
+  Entries excluded from the nodes, such as the search terms of the
+  study; a character vector, or a data frame or file whose first column
+  contains them. Whole entries are matched, regardless of capitals and
+  spacing. Not for documents or for references from `cited`. Default
+  `NULL`.
 
 - cited:
 
-  The references of the papers, for papers read without them: the table
-  of
+  References of papers read without them
+  (`data_read(path, drop = "references")`): the table of
   [`reference_read()`](https://pak.dynasite.org/scientometrics/reference/reference_read.md)
-  (or
-  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md))
-  read with `id`, matched to `data` by `id`. A corpus too large to hold
-  with its references is read as `data_read(path, drop = "references")`
-  and `reference_read(path, id = "id")`; the networks of references, the
-  coupling and the co-citation are then those of the papers read whole,
-  except that the references of a paper without a year are not in the
-  table. `remove` is not applied to them. Default `NULL`: the references
-  are in `data`.
+  or
+  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md)
+  read with `id`, matched to `data` by `id`. The table contains no
+  references of papers without a year. Default `NULL`, the references in
+  `data`.
 
 - ...:
 
-  Further arguments of the bibnets function that builds the network.
-  `top_n`, the earlier name of `n`, is taken for this version with a
-  warning of class `scientometrics_renamed`.
+  Further arguments of the bibnets function that builds the network. The
+  earlier name `top_n` of `n` is accepted with a warning.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 ## Value
 
-A `scientometrics_network`, which is also a `cograph_network` as
-[`bibnets::to_cograph()`](https://rdrr.io/pkg/bibnets/man/to_cograph.html)
-makes it from the links bibnets built; a citation network has directed
-links.
-[`get_results()`](https://pak.dynasite.org/scientometrics/reference/get_results.md)
-gives its tables by name, each a data frame:
+A `scientometrics_network`, which is also a `cograph_network` and is
+accepted by the functions of cograph. With `window`, a list of networks
+named by period, such as `"2018-2020"`.
+[`plot_network()`](https://pak.dynasite.org/scientometrics/reference/plot_network.md)
+draws the network, and `plot_network(x, communities = TRUE)` its
+communities.
 
-- `get_results(x, "measures")`: one row per node, by the first
-  centrality, highest first (ties by name): `node`, `paper` (for
-  documents, the short reference of the paper) and one column per
-  centrality asked for in `measures`, as
-  [`cograph::centrality()`](https://sonsoles.me/cograph/reference/centrality.html)
-  names it (`degree_all`, `strength_all`, `eigenvector`, `betweenness`).
+`get_results(x, "measures")`, one row per node, highest value of the
+first centrality first; absent with `measures = NULL`:
 
-- `get_results(x, "nodes")`: one row per node: `node` and, for
-  documents, `paper`.
+- `node`: the entry; `paper`, the label of the paper, for documents;
+  `layer` and `papers`, the kind of node and its number of occurrences,
+  for several kinds of node;
 
-- `get_results(x, "edges")`: one row per link: `from`, `to`, `weight`
-  (after `counting` and `similarity`) and `count` (the papers or shared
-  references behind it).
+- one column per centrality, by default `degree_all`, `strength_all`,
+  `eigenvector` and `betweenness`.
 
-- `get_results(x, "properties")`: one row for the whole network, as
-  [`cograph::network_summary()`](https://sonsoles.me/cograph/reference/network_summary.html)
-  gives it: `node_count`, `edge_count`, `density`, `component_count`,
-  `diameter`, `mean_distance` (the lengths of the shortest ways, each a
-  sum of 1 / weight, so that a stronger tie is a shorter way), the
-  centralisations, `transitivity`, `reciprocity` and
-  `assortativity_degree`, among others.
+`get_results(x, "nodes")`, one row per node: the columns that identify
+it.
 
-- `get_results(x, "construction")`: one row per decision that built the
-  network: `step`, `setting` (the argument and its value) and `meaning`
-  (what it does, in words).
+`get_results(x, "edges")`, one row per link:
 
-With `window`, a list of such networks named by their periods
-(`"2018-2020"`).
+- `from`, `to`: the nodes;
 
-Raises `scientometrics_bad_input` for a bad `data` or argument, a `type`
-the nodes do not have, `by` given with `type` or for documents, a
-missing column, and a network with no link (also after `prune` and
-`filter_top`); `scientometrics_missing_package` without bibnets or
-cograph. An argument bibnets refuses (an unknown `counting` or
-`similarity`) is refused by bibnets, and an unknown centrality by
-cograph (`cograph_unknown_measure`).
+- `weight`: weight after counting and normalisation;
 
-## Details
+- `count`: number of shared papers, references or entries.
 
-**Building.** bibnets builds the network, with its own arguments under
-their own names and meanings: `counting`, `similarity`, `threshold`,
-`min_occur`, `top_n` (here `n`) and `attention`. The defaults are those
-of bibnets (every paper counts 1, no normalisation), except one: the
-network holds the 50 entries on most papers (`n`), where bibnets keeps
-all; `n = Inf` or `"all"` keeps all. Every decision is kept in the
-result, in words: `get_results(x, "construction")`.
+`get_results(x, "properties")`, one row for the network
+([`cograph::network_summary()`](https://sonsoles.me/cograph/reference/network_summary.html)):
 
-**The links by kind of node** (`type`; the first is the default):
+- `node_count`, `edge_count`, `density`, `component_count`: size,
+  proportion of possible links present and number of components;
+
+- `diameter`, `mean_distance`: longest and mean shortest path, with the
+  inverse of the weight as the length of a link;
+
+- `transitivity`, `reciprocity`, `assortativity_degree`, the
+  centralisations and `min_cut`.
+
+`get_results(x, "construction")`, one row per setting of the network:
+`step`, `setting` and `meaning`.
+
+## Links
+
+`type` defines the link between two nodes. The first type in each row is
+the default.
 
 |  |  |
 |----|----|
@@ -288,135 +273,175 @@ result, in words: `get_results(x, "construction")`.
 | `"references"` | `"co_citation"`, `"equivalence"` |
 | `"documents"` | `"coupling"`, `"citation"`, `"equivalence"` |
 
-Collaboration and co-occurrence link two entries on the same paper: with
-`B` the papers-by-entries table of 0 and 1, the counts are `B'B` with
-its diagonal set to 0. Coupling links two entries whose papers cite the
-same reference (Kessler, 1963). Co-citation links two entries cited by
-the same paper (Small, 1973); for authors these are the first authors of
-the references (White & Griffith, 1981; Eom, 2008), and for sources the
-sources of the references, both read from the text of each reference,
-and the construction says in how many they could be read. Citation links
-a paper to each paper of the data it cites, with a direction, after each
-reference is matched to its paper as
-[`reference_match()`](https://pak.dynasite.org/scientometrics/reference/reference_match.md)
-does (`match_by`); a paper citing itself is left out. Equivalence is the
-cosine of the profiles of two entries, as bibnets defines it; `counting`
-and `similarity` do not apply to it.
+- **Collaboration** and **co-occurrence**: both entries are on the same
+  paper.
 
-**How a paper counts** (`counting`). `"full"`: each paper adds 1 to each
-of its links. `"fractional"`: a paper with `n` entries adds
-`1 / (n - 1)` to each of its links (Newman, 2001; Perianes-Rodriguez et
-al., 2016). `"paper"`: it adds `2 / (n (n - 1))`, so that each paper
-adds 1 in all (Leydesdorff & Park, 2017). In a coupling network bibnets
-reads `"fractional"` and `"paper"` otherwise: the shared references over
-the square root of the product of the two reference lists (their
-cosine). The counts by place on the byline (`"harmonic"` and the others)
-are used by bibnets for the collaboration of authors only; for the other
-networks of authors bibnets counts `"full"`, and a message says so; for
-the other kinds of node bibnets refuses them.
+- **Coupling**: both entries cite the same reference. The references of
+  all papers of an author, source, country or institution are pooled,
+  and each counts once.
 
-**Similarity** (van Eck & Waltman, 2009). With `c_ij` the count of a
-link and `c_i`, `c_j` the papers of its two ends: `"association"` is
-`c_ij / (c_i c_j)`, `"cosine"` `c_ij / sqrt(c_i c_j)`, `"jaccard"`
-`c_ij / (c_i + c_j - c_ij)`, `"inclusion"` `c_ij / min(c_i, c_j)` and
-`"equivalence"` `c_ij^2 / (c_i c_j)`. The column `count` keeps `c_ij`.
+- **Co-citation**: one paper cites both entries. Cited authors are the
+  first authors of the references. Cited authors and sources are read
+  from the text of the references.
 
-**Linked by another field.** `by` links the nodes by the entries of
-another field that they share
-([`bibnets::conetwork()`](https://rdrr.io/pkg/bibnets/man/conetwork.html)),
-with the same counting and similarity.
+- **Citation**: a directed link from a paper to each paper of the data
+  that it cites, with weight 1. References are matched to papers as in
+  [`reference_match()`](https://pak.dynasite.org/scientometrics/reference/reference_match.md).
 
-**Leaving links out.** After the network is built, `prune` and
-`filter_top` are applied in that order, each by the bibnets function of
-its name
-([`bibnets::prune()`](https://rdrr.io/pkg/bibnets/man/prune.html),
-[`bibnets::filter_top()`](https://rdrr.io/pkg/bibnets/man/filter_top.html)),
-and the construction says how many links each leaves. The disparity
-filter is that of cograph, on the result:
-[`cograph::disparity_filter()`](https://sonsoles.me/cograph/reference/disparity_filter.html).
+- **Equivalence**: the cosine, defined under Normalisation, of the full
+  counts of collaboration (authors, countries, institutions),
+  co-citation (references) or coupling (sources, documents).
 
-**The measures.** cograph computes the properties of the network
-([`cograph::network_summary()`](https://sonsoles.me/cograph/reference/network_summary.html))
-and the centralities of the nodes
-([`cograph::centrality()`](https://sonsoles.me/cograph/reference/centrality.html)):
-degree, the number of links; strength, the sum of their weights (Opsahl
-et al., 2010); eigenvector centrality (Bonacich, 1972); and betweenness
-(Freeman, 1978; Brandes, 2001).
+With `by`, two entries are linked by the distinct entries of another
+field on their papers, such as authors by shared keywords.
 
-**Periods.** `window` builds the same network, with the same arguments,
-in periods of that many years
-([`bibnets::temporal_network()`](https://rdrr.io/pkg/bibnets/man/temporal_network.html))
-and returns one network per period.
+## Counting
 
-**Limits.** Only linked nodes are in the network: bibnets returns links,
-so an author who never writes with another is not a node. Eigenvector
-centrality is 0 for every node outside the component with the largest
-eigenvalue, so in a network of several components it ranks one component
-only. A citation network has a direction and no cycle: igraph then gives
-an eigenvector centrality of 1 to the papers that cite no paper of the
-data and 0 to the others, and warns.
+Let \\(b\_{ki} = 1\\) when entry \\(i\\) is on paper \\(k\\) and 0
+otherwise, and let \\(n_k\\) be the number of entries on paper \\(k\\).
+The weight of a link of collaboration, co-occurrence or co-citation is
+\$\$c\_{ij} = \sum_k v_k \\, b\_{ki} b\_{kj}, \qquad i \ne j,\$\$ where
+\\(v_k\\) is the contribution of paper \\(k\\) to each of its links:
 
-## References
+- `"full"`: \\(v_k = 1\\); \\(c\_{ij}\\) is the number of papers with
+  both entries;
 
-Bonacich, P. (1972). Factoring and weighting approaches to status scores
-and clique identification. *The Journal of Mathematical Sociology*,
-2(1), 113-120.
-[doi:10.1080/0022250X.1972.9989806](https://doi.org/10.1080/0022250X.1972.9989806)
+- `"fractional"`: \\(v_k = 1 / (n_k - 1)\\); the links of one entry from
+  one paper sum to 1;
 
-Brandes, U. (2001). A faster algorithm for betweenness centrality. *The
-Journal of Mathematical Sociology*, 25(2), 163-177.
-[doi:10.1080/0022250X.2001.9990249](https://doi.org/10.1080/0022250X.2001.9990249)
+- `"paper"`: \\(v_k = 2 / (n_k (n_k - 1))\\); the links of one paper sum
+  to 1;
 
-Eom, S. (2008). All author cocitation analysis and first author
-cocitation analysis: A comparative empirical investigation. *Journal of
-Informetrics*, 2(1), 53-64.
-[doi:10.1016/j.joi.2007.09.001](https://doi.org/10.1016/j.joi.2007.09.001)
+- `"strength"`: the full count multiplied by \\(\sqrt{\log(m / s_i)
+  \log(m / s_j)}\\), for \\(m\\) papers and \\(s_i\\) papers with entry
+  \\(i\\).
 
-Freeman, L. C. (1978). Centrality in social networks: Conceptual
-clarification. *Social Networks*, 1(3), 215-239.
-[doi:10.1016/0378-8733(78)90021-7](https://doi.org/10.1016/0378-8733%2878%2990021-7)
+In coupling networks, \\(c\_{ij}\\) is the number of shared references
+under `"full"`. With \\(r_i\\) the number of references of entry
+\\(i\\), `"fractional"` and `"paper"` both divide it by \\(\sqrt{r_i
+r_j}\\). `"strength"` sums \\(\log(m / f)\\) over the shared references,
+where \\(f\\) of the \\(m\\) citing entries cite the reference, and
+divides the sum by \\(r_i r_j\\) when `similarity = "none"`.
 
-Kessler, M. M. (1963). Bibliographic coupling between scientific papers.
-*American Documentation*, 14(1), 10-25.
-[doi:10.1002/asi.5090140103](https://doi.org/10.1002/asi.5090140103)
+With `by`, \\(c\_{ij}\\) is the number of shared entries under `"full"`.
+With \\(g_i\\) the number of distinct entries of the other field on the
+papers of entry \\(i\\), `"fractional"` divides it by \\(\sqrt{(g_i -
+1)(g_j - 1)}\\) and `"paper"` by \\(\sqrt{g_i (g_i - 1) g_j (g_j - 1)} /
+2\\), for \\(g_i\\) and \\(g_j\\) above 1. `"strength"` is defined as
+for coupling.
 
-Leydesdorff, L., & Park, H. W. (2017). Full and fractional counting in
-bibliometric networks. *Journal of Informetrics*, 11(1), 117-120.
-[doi:10.1016/j.joi.2016.11.007](https://doi.org/10.1016/j.joi.2016.11.007)
+For collaboration of authors, a positional method gives the authors of a
+paper credits with sum 1 according to their position, and a paper adds
+the product of the credits of two authors to their link. `"harmonic"`
+credits are proportional to \\(1 / r\\) for position \\(r\\),
+`"arithmetic"` to \\(n_k + 1 - r\\) and `"geometric"` to \\(2^{-r}\\).
 
-Newman, M. E. J. (2001). Scientific collaboration networks. II. Shortest
-paths, weighted networks, and centrality. *Physical Review E*, 64(1),
-016132.
-[doi:10.1103/PhysRevE.64.016132](https://doi.org/10.1103/PhysRevE.64.016132)
+## Normalisation
 
-Opsahl, T., Agneessens, F., & Skvoretz, J. (2010). Node centrality in
-weighted networks: Generalizing degree and shortest paths. *Social
-Networks*, 32(3), 245-251.
-[doi:10.1016/j.socnet.2010.03.006](https://doi.org/10.1016/j.socnet.2010.03.006)
+Normalisation expresses a link in proportion to the sizes of both
+entries. With \\(c\_{ij}\\) the weight after counting and \\(s_i\\) the
+size of entry \\(i\\), the measures are:
 
-Perianes-Rodriguez, A., Waltman, L., & van Eck, N. J. (2016).
-Constructing bibliometric networks: A comparison between full and
-fractional counting. *Journal of Informetrics*, 10(4), 1178-1195.
-[doi:10.1016/j.joi.2016.10.006](https://doi.org/10.1016/j.joi.2016.10.006)
+- `"association"`: \\(c\_{ij} / (s_i s_j)\\);
 
-Small, H. (1973). Co-citation in the scientific literature: A new
-measure of the relationship between two documents. *Journal of the
-American Society for Information Science*, 24(4), 265-269.
-[doi:10.1002/asi.4630240406](https://doi.org/10.1002/asi.4630240406)
+- `"cosine"`: \\(c\_{ij} / \sqrt{s_i s_j}\\);
 
-van Eck, N. J., & Waltman, L. (2009). How to normalize cooccurrence
-data? An analysis of some well-known similarity measures. *Journal of
-the American Society for Information Science and Technology*, 60(8),
-1635-1651. [doi:10.1002/asi.21075](https://doi.org/10.1002/asi.21075)
+- `"jaccard"`: \\(c\_{ij} / (s_i + s_j - c\_{ij})\\);
 
-White, H. D., & Griffith, B. C. (1981). Author cocitation: A literature
-measure of intellectual structure. *Journal of the American Society for
-Information Science*, 32(3), 163-171.
-[doi:10.1002/asi.4630320302](https://doi.org/10.1002/asi.4630320302)
+- `"inclusion"`: \\(c\_{ij} / \min(s_i, s_j)\\);
+
+- `"equivalence"`: \\(c\_{ij}^2 / (s_i s_j)\\).
+
+Under full counting, the size is the number of papers of the entry, the
+number of distinct references in coupling networks, and the number of
+distinct entries of the other field with `by`. Under other methods, it
+is the sum of the contributions of these papers, references or entries.
+The association strength is proportional to the ratio of the observed
+count to the count expected under independence, and is recommended for
+co-occurrence data.
+
+## Centrality
+
+- Degree is the number of links of a node.
+
+- Strength is the sum of the weights of its links.
+
+- Eigenvector centrality is high for nodes linked to other central
+  nodes.
+
+- Betweenness is the number of shortest paths between other nodes that
+  pass through the node. The length of a link is the inverse of its
+  weight, so that a strong link is a short distance.
+
+## Periods
+
+With `window`, the same network is constructed for periods of `window`
+years:
+
+- `"fixed"`: consecutive periods from the first year; the last may be
+  shorter;
+
+- `"sliding"`: periods that begin every `step` years;
+
+- `"cumulative"`: periods from the first year, extended by `step` years.
+
+Periods with fewer than two papers or without links are omitted. The `n`
+entries are selected in each period.
+
+## Networks of several kinds of node
+
+Two or more values of `network`, such as `c("countries", "keywords")`,
+give a multipartite network with one layer per kind of node, in the
+order given. Entries of neighbouring layers are linked by the number of
+papers that contain both. The layers are authors, keywords, Keywords
+Plus, countries, institutions, sources, `"document_types"` or
+references. `n` is the number of entries per layer, one value or one per
+layer (default 15), and the default measures are degree and strength.
+The arguments `threshold`, `measures`, `plot`, `sep`, `span`, `drop` and
+`remove` apply; the others are an error.
+
+## Assumptions
+
+- Only linked entries are nodes. Authors without a co-author among the
+  `n` entries are absent, and the network may have fewer than `n` nodes.
+
+- Names are compared as text, in capitals. Homonyms are one node and
+  variants are several;
+  [`author_clean()`](https://pak.dynasite.org/scientometrics/reference/author_clean.md),
+  [`keyword_clean()`](https://pak.dynasite.org/scientometrics/reference/keyword_clean.md)
+  and
+  [`reference_clean()`](https://pak.dynasite.org/scientometrics/reference/reference_clean.md)
+  merge variants.
+
+- Eigenvector centrality is 0 outside the component with the largest
+  eigenvalue, and ranks the nodes of that component only. In a citation
+  network without cycles it is 1 for papers that cite no other paper of
+  the network and 0 for the others, with a warning of igraph.
+
+- Co-authors share the references and keywords of their joint papers.
+  Coupling of authors, and links by shared keywords, therefore partly
+  repeat co-authorship.
+
+## Conditions
+
+- Error `scientometrics_bad_input`: invalid data or argument; a `type`
+  not available for the kind of node; `by` with `type`, with `attention`
+  or for documents; missing column; a network without links, also after
+  `prune` and `filter_top`; no period with a network.
+
+- Error `scientometrics_missing_package`: bibnets or cograph is not
+  installed.
+
+- Error `cograph_unknown_measure`: unknown centrality.
+
+- Warning `scientometrics_renamed`: an argument under its earlier name.
+
+- An unknown `counting` or `similarity` is an error of bibnets, without
+  a class of this package.
 
 ## See also
 
-[`figure_network()`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)
+[`plot_network()`](https://pak.dynasite.org/scientometrics/reference/plot_network.md)
 to draw the network,
 [`network_of()`](https://pak.dynasite.org/scientometrics/reference/network_of.md)
 for the links alone,
@@ -444,7 +469,7 @@ if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("cograph", q
   get_results(authors, "edges")
   get_results(authors, "properties")
   get_results(authors, "construction")
-  figure_network(authors, communities = TRUE)
+  plot_network(authors, communities = TRUE)
   # Each paper adds 1 in all: 1/3 to each link of the paper of three authors.
   shared <- networks(papers, network = "authors", counting = "paper")
   get_results(shared, "edges")

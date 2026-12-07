@@ -1,14 +1,14 @@
-# Measure a network, its nodes and its communities with igraph
+# Measure the structure, centrality and communities of a network
 
-`network_measures()` builds a network of authors, keywords, countries,
-institutions, sources or references from the papers (or takes one
-given), and measures it. It gives the summary statistics of the whole
-network (size, density, transitivity, diameter, mean path length,
-centralisation), the centralities of each node (degree, closeness,
-betweenness, eigenvector, PageRank, hub, authority), its communities and
-its degree distribution. It is
-`bibliometrix::networkStat(stat = "all", type = "all")` on a network
-built by bibnets and computed with igraph.
+`network_measures()` estimates the structure of a bibliometric network,
+the centrality of the nodes, the communities and the degree
+distribution. The network is built from the papers with
+[`network_of()`](https://pak.dynasite.org/scientometrics/reference/network_of.md)
+or given as `data`. The measures are those of
+[`bibliometrix::networkStat()`](https://rdrr.io/pkg/bibliometrix/man/networkStat.html),
+computed with igraph.
+[`networks()`](https://pak.dynasite.org/scientometrics/reference/networks.md)
+measures the networks of a corpus with cograph.
 
 ## Usage
 
@@ -40,239 +40,228 @@ network_measures(
 
 - data:
 
-  Papers (a bibliography or a bibliometrix data frame), or a
-  `bibnets_network` edge list as
+  A bibliography or a bibliometrix data frame, one row per paper; or a
+  network from
   [`network_of()`](https://pak.dynasite.org/scientometrics/reference/network_of.md)
-  or bibnets returns it (`from`, `to`, `weight`, `count`).
+  or bibnets, with the columns `from`, `to` and `weight`.
 
 - network:
 
-  The nodes: `"authors"` (default), `"keywords"`, `"keywords_plus"`,
-  `"countries"`, `"institutions"`, `"sources"` or `"references"`. Each
-  goes to its bibnets function:
-  [`bibnets::author_network()`](https://rdrr.io/pkg/bibnets/man/author_network.html),
-  [`bibnets::keyword_network()`](https://rdrr.io/pkg/bibnets/man/keyword_network.html),
-  [`bibnets::country_network()`](https://rdrr.io/pkg/bibnets/man/country_network.html),
-  [`bibnets::institution_network()`](https://rdrr.io/pkg/bibnets/man/institution_network.html),
-  [`bibnets::source_network()`](https://rdrr.io/pkg/bibnets/man/source_network.html),
-  [`bibnets::reference_network()`](https://rdrr.io/pkg/bibnets/man/reference_network.html).
+  Nodes of the network: `"authors"` (default), `"keywords"`,
+  `"keywords_plus"`, `"countries"`, `"institutions"`, `"sources"` or
+  `"references"`.
 
 - counting:
 
-  How a paper counts for a link, as in bibnets: `"full"` (default),
-  `"fractional"`, `"paper"`, `"strength"`, and for authors the methods
-  by position (`"harmonic"`, `"arithmetic"`, `"geometric"`,
-  `"first_last"` and the others).
+  Counting method of bibnets: `"full"` (default), `"fractional"`,
+  `"paper"` or `"strength"`; for authors also the methods by position on
+  the byline, such as `"harmonic"`, `"arithmetic"`, `"geometric"` and
+  `"first_last"`.
 
 - similarity:
 
-  How a link is put in proportion to its two ends, as in bibnets:
+  Normalisation of the weights by the frequencies of the two entries:
   `"none"` (default), `"association"`, `"cosine"`, `"jaccard"`,
   `"inclusion"` or `"equivalence"`.
 
 - threshold:
 
-  The smallest weight a link is kept at. Default 0: all.
+  Minimum weight of a link. Default 0, all links.
 
 - min_occur:
 
-  The fewest papers an entry is kept with. Default 1.
+  Minimum number of papers per entry. Default 1. bibnets does not apply
+  it with a counting method by position.
 
 - n:
 
-  Keep the `n` entries with most papers and the links among them (the
-  `top_n` of bibnets): a whole number of 1 or more; `NULL`, `Inf` or
-  `"all"` keeps every entry. Default `NULL`: every entry.
+  Number of entries in the network, the most frequent first; a positive
+  integer. Default `NULL`, all entries, as are `Inf` and `"all"`.
 
 - weighted:
 
-  Whether the weights of the links are used: `TRUE` or `FALSE`
-  (default). With `TRUE` every weight must be positive and finite. See
-  Details.
+  Whether the measures use the weights of the links: `TRUE`, for
+  positive and finite weights, or `FALSE` (default).
 
 - communities:
 
-  The algorithm that finds the communities: `"walktrap"` (default),
-  `"louvain"`, `"leiden"`, `"fast_greedy"`, `"infomap"`,
-  `"label_propagation"`, `"leading_eigen"`, `"edge_betweenness"` or
-  `"none"`.
+  Algorithm for the communities: `"walktrap"` (default), `"louvain"`,
+  `"leiden"` (with modularity as the objective), `"fast_greedy"`,
+  `"infomap"`, `"label_propagation"`, `"leading_eigen"`,
+  `"edge_betweenness"`, or `"none"`.
 
 - starts:
 
-  How many random starts a stochastic algorithm is run from: one finite
-  whole number, 1 or more. Default 10. Not used by the other algorithms,
-  which run once.
+  Number of runs of an algorithm with a random component; a positive
+  integer. Default 10.
 
 - seed:
 
-  The first seed of those runs, and the seed of the eigenvector, hub and
-  authority scores: one whole number, 0 or more. Default 1.
+  Seed of the first run and of the eigenvector, hub and authority
+  scores; a non-negative integer. Later runs use `seed + 1`, `seed + 2`,
+  ... Default 1. The random state of the session is unchanged.
 
 - column:
 
-  The column that holds the nodes. Default `NULL`: `AU`, `DE`, `ID`,
-  `AU_CO`, `AU_UN`, `SO` or `CR`.
+  Column of the nodes. Default `NULL`, the column of the field: `AU`,
+  `DE`, `ID`, `AU_CO`, `AU_UN`, `SO` or `CR`.
 
 - sep:
 
-  The separator between the values of one cell. Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - span:
 
-  The years to describe: the first and the last, such as
-  `c(1980, 2025)`, both included; `NA` leaves an end open, as in
-  `c(2000, NA)`. Papers outside it, and papers without a year, are left
-  out before anything is counted, so the result is that of the same call
-  on those papers alone. Default `NULL`: every paper.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers.
 
 - remove:
 
-  Values left out of the entries described: the search terms of the
-  study or words too general to say anything. A character vector, or a
-  data frame or file whose first column holds them. Only a whole value
-  is left out, never part of one; capitals and spacing are overlooked.
-  The data is not changed, and a message counts what was left out.
-  Default `NULL`: nothing.
+  Values excluded from the counts, such as the search terms of the
+  study: a character vector, or a data frame, .xlsx or .csv file with
+  the values in the first column. Whole values are matched, ignoring
+  case and repeated spaces. Default `NULL`.
 
 - ...:
 
   Further arguments of the bibnets function, as in
   [`network_of()`](https://pak.dynasite.org/scientometrics/reference/network_of.md);
-  not used when `data` is already a network.
+  unused when `data` is a network.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 ## Value
 
-A `scientometrics_result` with four tables, each read with
-[`get_results()`](https://pak.dynasite.org/scientometrics/reference/get_results.md):
+A `scientometrics_result` with four tables.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
+cumulative degree distribution on logarithmic axes.
 
-- `get_results(x, "network_measures")` (the main table): one row per
-  measure, `measure` and `value`. The measures: `nodes`, `links`,
-  `density`, `transitivity` (global), `diameter`, `mean_path_length`,
-  `components`, `largest_component` (its nodes),
-  `degree_centralization`, `closeness_centralization`,
-  `betweenness_centralization`, `eigenvector_centralization`,
-  `communities`, `modularity` and, for a stochastic algorithm,
-  `community_runs`, `community_partitions` (distinct partitions among
-  the runs) and `community_agreement`.
+`get_results(x, "network_measures")`, one row per measure, with the
+columns `measure` and `value`:
 
-- `get_results(x, "nodes")`: one row per node, most links first, then
-  largest strength, then name. `node`, `community`, `degree`, `strength`
-  (sum of weights), `degree_centrality`, `closeness`, `betweenness`,
-  `eigenvector`, `pagerank`, `hub`, `authority`.
+- `nodes`, `links`, `density`, `transitivity`, `diameter`,
+  `mean_path_length`;
 
-- `get_results(x, "communities")`: one row per community, largest first
-  (communities of one size in the algorithm's own order). `community`,
-  `nodes`, `links_within`, `links_out`, `top_nodes` (its first three
-  nodes in the order of the `nodes` table). Absent with
-  `communities = "none"`.
+- `components`, `largest_component`: number of components, and number of
+  nodes in the largest;
 
-- `get_results(x, "degree_distribution")`: one row per degree. `degree`,
-  `nodes`, `proportion` and `cumulative` (the share of nodes with that
-  degree or more).
+- `degree_centralization`, `closeness_centralization`,
+  `betweenness_centralization`, `eigenvector_centralization`;
 
-`plot(x)` draws the cumulative degree distribution on logarithmic axes.
+- `communities`, `modularity`: `NA` with `communities = "none"`;
 
-Raises `scientometrics_bad_input` for a bad `data`, `weighted`, `starts`
-or `seed`; when the papers lack the column of the field; when the
-network has no link; and when `weighted = TRUE` meets a weight that is
-not positive and finite. Raises `scientometrics_missing_package` without
-igraph or bibnets. A `network` or `communities` outside the choices is
-refused with `scientometrics_bad_input`.
+- `community_runs`, `community_partitions`, `community_agreement`:
+  number of runs, number of distinct partitions and agreement, for
+  algorithms with a random component.
 
-## Details
+`get_results(x, "nodes")`, one row per node, in decreasing order of
+degree, then of strength:
 
-The network is a `bibnets_network` given as `data`, or the one
-[`network_of()`](https://pak.dynasite.org/scientometrics/reference/network_of.md)
-builds from the papers with the bibnets arguments given here
-(`counting`, `similarity`, `threshold`, `min_occur`, `n`, and further
-ones in `...`), under bibnets' names and meanings. It is turned into an
-undirected igraph graph by
-[`bibnets::to_igraph()`](https://rdrr.io/pkg/bibnets/man/to_igraph.html);
-links of a node to itself are left out, with a message, and repeated
-links between the same two nodes are merged, their weights added, with a
-message.
+- `node`, `community`;
 
-`weighted = FALSE` (default) reads every link as one link whatever its
-weight, as `networkStat()` reads the adjacency matrix of
-[`bibliometrix::biblioNetwork()`](https://rdrr.io/pkg/bibliometrix/man/biblioNetwork.html).
-`weighted = TRUE` uses the weights: degree becomes strength in
-`strength`, eigenvector, PageRank (Brin & Page, 1998), hub, authority
-(Kleinberg, 1999) and the communities use the weight as strength of the
-tie, and closeness, betweenness, the diameter and the path lengths use
-`1 / weight` as the length of a link, so a strong tie is a short one.
-bibliometrix, given an igraph graph with weights, uses them as lengths
-in closeness and betweenness (a strong tie is then a long one) and
-ignores them in the diameter and the hubs; that mix is not reproduced.
-The `strength` column always holds the sum of the weights.
+- `degree`, `strength`: number of links, and sum of the weights;
 
-The centralisations are those of igraph's `centr_*()` functions, which
-read every link as one in both modes (Freeman, 1978). The degree
-centralisation is divided by Freeman's maximum for a network without
-links of a node to itself, `(n - 1)(n - 2)`; bibliometrix keeps igraph's
-default, which allows such links and divides by `n (n - 1)`, so its
-value is this one times `(n - 2) / n`. Degree centrality is the degree
-over `nodes - 1`; closeness and betweenness are normalised as igraph
-normalises them; eigenvector, hub and authority are scaled to a largest
-value of 1. In an undirected network the hub and authority scores are
-the same.
+- `degree_centrality`, `closeness`, `betweenness`, `eigenvector`,
+  `pagerank`, `hub`, `authority`.
 
-In a network of several components, closeness is computed over the nodes
-each node can reach and the mean path length over the pairs that are
-connected (igraph's rules); the diameter is the longest of the shortest
-paths. `components` and `largest_component` say how far that matters.
-The closeness centralisation of a network of several components is `NA`,
-with a message: igraph computes it within the components and it then
-exceeds 1 (bibliometrix reports that value). The eigenvector, hub and
-authority scores of such a network are those of igraph over the whole
-graph: the nodes outside the leading component get scores of 0, or near
-0 in floating point.
+`get_results(x, "communities")`, one row per community, largest first;
+absent with `communities = "none"`:
 
-The communities are found by `communities` (default `"walktrap"`, Pons &
-Latapy, 2006, the default of
-[`bibliometrix::networkPlot()`](https://rdrr.io/pkg/bibliometrix/man/networkPlot.html));
-`"none"` finds none. `"louvain"`, `"leiden"` (here optimising
-modularity), `"infomap"` and `"label_propagation"` depend on a random
-start: they are run `starts` times from the seeds `seed`, `seed + 1`,
-..., the partition with the highest modularity is kept, and the network
-table says how many distinct partitions the runs gave and how alike they
-are (mean adjusted Rand index with the one kept; Hubert & Arabie, 1985).
-The eigenvector, hub and authority scores also start from a random
-vector and run from `seed`. The random state of the session is restored
-afterwards.
+- `community`, `nodes`;
 
-[`networks()`](https://pak.dynasite.org/scientometrics/reference/networks.md)
-builds and measures the networks of the papers with cograph instead of
-igraph.
+- `links_within`, `links_out`: numbers of links within the community and
+  to other communities;
 
-## References
+- `top_nodes`: first three nodes in the order of the table `nodes`.
 
-Brin, S., & Page, L. (1998). The anatomy of a large-scale hypertextual
-Web search engine. *Computer Networks and ISDN Systems*, 30(1-7),
-107-117.
-[doi:10.1016/S0169-7552(98)00110-X](https://doi.org/10.1016/S0169-7552%2898%2900110-X)
+`get_results(x, "degree_distribution")`, one row per degree:
 
-Freeman, L. C. (1978). Centrality in social networks: Conceptual
-clarification. *Social Networks*, 1(3), 215-239.
-[doi:10.1016/0378-8733(78)90021-7](https://doi.org/10.1016/0378-8733%2878%2990021-7)
+- `degree`, `nodes`, `proportion`;
 
-Hubert, L., & Arabie, P. (1985). Comparing partitions. *Journal of
-Classification*, 2(1), 193-218.
-[doi:10.1007/BF01908075](https://doi.org/10.1007/BF01908075)
+- `cumulative`: proportion of nodes with this degree or a higher degree.
 
-Kleinberg, J. M. (1999). Authoritative sources in a hyperlinked
-environment. *Journal of the ACM*, 46(5), 604-632.
-[doi:10.1145/324133.324140](https://doi.org/10.1145/324133.324140)
+## Measures
 
-Pons, P., & Latapy, M. (2006). Computing communities in large networks
-using random walks. *Journal of Graph Algorithms and Applications*,
-10(2), 191-218.
-[doi:10.7155/jgaa.00124](https://doi.org/10.7155/jgaa.00124)
+The network is undirected, with \\(n\\) nodes. Links of a node to itself
+are removed, and repeated links are merged, with the sum of their
+weights.
+
+**Network**
+
+- Density: proportion of the possible links present.
+
+- Transitivity: proportion of connected triples of nodes that form a
+  triangle.
+
+- Diameter and mean path length: longest and mean shortest path between
+  connected nodes.
+
+- Centralisation of degree, closeness, betweenness and eigenvector
+  centrality: from 0 (equal centrality) to 1 (maximum concentration on
+  one node). The links are unweighted. The maximum of the degree
+  centralisation is \\((n - 1)(n - 2)\\); bibliometrix uses \\(n(n -
+  1)\\), which gives smaller values by the factor \\((n - 2)/n\\).
+
+**Nodes**
+
+- Degree centrality: degree divided by \\(n - 1\\).
+
+- Closeness: inverse of the mean distance to the nodes that can be
+  reached.
+
+- Betweenness: proportion of the shortest paths between other nodes that
+  pass through the node.
+
+- Eigenvector centrality, and hub and authority scores: scaled to a
+  maximum of 1. Hub and authority scores are equal in an undirected
+  network.
+
+- PageRank: damping factor 0.85.
+
+**Communities** are estimated with the algorithm `communities`.
+Algorithms with a random component (`"louvain"`, `"leiden"`,
+`"infomap"`, `"label_propagation"`) are run `starts` times, and the
+partition with the highest modularity is retained. Agreement between the
+runs is the mean adjusted Rand index with the retained partition; 1
+indicates identical partitions.
+
+## Weights
+
+With `weighted = FALSE` all links are equal, as in
+[`bibliometrix::networkStat()`](https://rdrr.io/pkg/bibliometrix/man/networkStat.html)
+for an adjacency matrix. With `weighted = TRUE`, eigenvector centrality,
+PageRank, hub and authority scores and communities use the weight as the
+strength of a link. Closeness, betweenness, diameter and path length use
+1/weight as the length of a link, so that a strong link is a short
+distance. Degree, density and transitivity are unweighted in both cases,
+and `strength` is always the sum of the weights.
+
+## Assumptions
+
+- In a network of several components, closeness refers to the component
+  of the node, and the mean path length to connected pairs of nodes. The
+  closeness centralisation is `NA`.
+
+- Eigenvector, hub and authority scores are 0, or close to 0, outside
+  the leading component.
+
+## Conditions
+
+- Error `scientometrics_bad_input`: invalid argument; no column of the
+  field in `data`; a network without links; `weighted = TRUE` with a
+  weight that is not positive and finite; `n`, `column`, `span` or
+  `remove` with a network as `data`.
+
+- Error `scientometrics_missing_package`: igraph or bibnets not
+  installed.
+
+- Message: links of a node to itself removed; repeated links merged;
+  several components.
 
 ## See also
 
@@ -280,7 +269,7 @@ using random walks. *Journal of Graph Algorithms and Applications*,
 for networks built and measured with cograph;
 [`network_of()`](https://pak.dynasite.org/scientometrics/reference/network_of.md)
 for the network;
-[`figure_network()`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)
+[`plot_network()`](https://pak.dynasite.org/scientometrics/reference/plot_network.md)
 to draw it.
 
 ## Examples

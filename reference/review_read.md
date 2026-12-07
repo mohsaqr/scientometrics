@@ -26,16 +26,34 @@ review_read(file)
 
 ## Value
 
-A `saqr_review` object. Print it for the report.
-[`summary()`](https://rdrr.io/r/base/summary.html) gives the counts as a
-data frame
-([`summary.saqr_review()`](https://pak.dynasite.org/scientometrics/reference/summary.saqr_review.md));
-[`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) gives the
-decisions, one row per pair, or, with `table = "replace"`, the table of
-replacements that
-[`keyword_clean()`](https://pak.dynasite.org/scientometrics/reference/keyword_clean.md)
-applies
-([`as.data.frame.saqr_review()`](https://pak.dynasite.org/scientometrics/reference/as.data.frame.saqr_review.md)).
+The decisions on the pairs.
+[`print()`](https://rdrr.io/r/base/print.html) writes the report.
+
+`as.data.frame(x)`, one row per pair:
+
+- `pair`, `keyword`, `variant`, `name`: number, the two keywords and the
+  name for both;
+
+- `decision`, `decision_2`, `final`: decision of the language model, of
+  the person (`NA` without one), and the final decision;
+
+- `ai_verdict`: answer of the language model; `NA` when unavailable;
+
+- `blind`: whether the answer was hidden from the person.
+
+`as.data.frame(x, table = "replace")`, one row per keyword to replace:
+`OLD` and `NEW`, as applied by
+[`keyword_clean()`](https://pak.dynasite.org/scientometrics/reference/keyword_clean.md).
+
+`summary(x)`, one row for the `"blind"` pairs and one for `"all"` pairs:
+
+- `total`, `accept`, `reject`, `check`: numbers of pairs;
+
+- `ai_agreed`, `ai_disagreed`: numbers of pairs decided by the person
+  and judged `same` or `different` by the language model;
+
+- `agreement`, `ci_low`, `ci_high`: proportion of agreement and 95%
+  Wilson interval; `NA` without such pairs.
 
 Raises `scientometrics_bad_input` when `file` is not one path to a file
 that exists, for an `.xlsx` file without a `review` sheet, for a sheet
@@ -50,18 +68,11 @@ The AI agreed with the person on a pair when it said `same` and the
 person accepted it, or `different` and the person rejected it; pairs the
 AI was `unsure` about, and pairs the person did not decide, are left
 out. The agreement is the share of pairs on which it agreed, \\(k /
-n\\), with the 95% score interval of Wilson (1927), \$\$\frac{\hat p +
+n\\), with the 95% Wilson score interval, \$\$\frac{\hat p +
 \frac{z^2}{2n} \pm z \sqrt{\frac{\hat p (1 - \hat p)}{n} +
 \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}},\$\$ where \\(\hat p = k / n\\)
 and \\(z = 1.96\\). Only the blind pairs give an unbiased measure of the
 AI: on the others the person saw its answer.
-
-## References
-
-Wilson, E. B. (1927). Probable inference, the law of succession, and
-statistical inference. *Journal of the American Statistical Association,
-22*(158), 209-212.
-[doi:10.1080/01621459.1927.10502953](https://doi.org/10.1080/01621459.1927.10502953)
 
 ## See also
 
@@ -82,14 +93,14 @@ papers <- data_tidy(data.frame(
 merges <- review_suggest(papers, meaning = FALSE)
 sheet <- tempfile(fileext = ".csv")
 review_write(merges, sheet)
-#> file62a41f7d936.csv: 3 pair(s) to check (0 of them blind), 0 accepted and 0 rejected by the AI. Write yours in decision_2.
+#> file11c037e83619.csv: 3 pair(s) to check (0 of them blind), 0 accepted and 0 rejected by the AI. Write yours in decision_2.
 # The person's decisions in decision_2, written back to the sheet.
 pairs <- utils::read.csv(sheet)
 answered <- transform(pairs, decision_2 = c("accept", "reject", "accept"))
 utils::write.csv(answered, sheet, row.names = FALSE, na = "")
 report <- review_read(sheet)
 report
-#> file62a41f7d936.csv: 3 pairs, 2 accepted, 1 rejected, 0 still to check
+#> file11c037e83619.csv: 3 pairs, 2 accepted, 1 rejected, 0 still to check
 #> You decided 3 pair(s) in decision_2, overruling the AI on 0
 summary(report)
 #>   pairs total accept reject check ai_agreed ai_disagreed agreement ci_low

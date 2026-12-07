@@ -5,19 +5,21 @@ articles:
   articles/authors: authors.html
   articles/citation-indicators: citation-indicators.html
   articles/cited-references: cited-references.html
+  articles/comparison: comparison.html
   articles/conceptual-structure: conceptual-structure.html
   articles/countries: countries.html
   articles/field-development: field-development.html
   articles/gender: gender.html
   articles/institutions: institutions.html
   articles/keywords: keywords.html
+  articles/mobility: mobility.html
   articles/networks: networks.html
   articles/overview: overview.html
   articles/reading-data: reading-data.html
   articles/sources: sources.html
   articles/subsetting: subsetting.html
   articles/teams-and-gender: teams-and-gender.html
-last_built: 2026-12-06T20:25Z
+last_built: 2026-12-07T22:06Z
 urls:
   reference: https://pak.dynasite.org/scientometrics/reference
   article: https://pak.dynasite.org/scientometrics/articles

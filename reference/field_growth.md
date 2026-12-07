@@ -1,36 +1,11 @@
-# Estimate the annual growth rate and doubling time of the production
+# Estimate the growth rate and doubling time of a field
 
-`field_growth()` fits exponential growth to the papers per year and
-gives the annual growth rate and the doubling time, with confidence
-intervals. It answers how fast a literature grows: by what percent the
-papers of a year exceed those of the year before, and in how many years
-the annual output doubles. These are the usual measures of the growth of
-a literature (Bornmann & Mutz, 2015).
-
-The papers of every year from the first to the last, years without
-papers counted as 0, are regressed on the year with a log link, \\(\log
-E(n_t) = a + b t\\), and the dispersion is estimated (quasi-Poisson;
-Wedderburn, 1974; McCullagh & Nelder, 1989), so a year without papers
-needs no special treatment and the intervals widen when the counts
-scatter more than a Poisson count would. The growth rate is \\(100
-(e^b - 1)\\) percent a year and the doubling time \\(\log 2 / b\\) years
-(`Inf` when \\(b \le 0\\)). Their intervals are those of \\(b \pm
-t\_{T-2} \\, se(b)\\), with \\(T\\) the years, carried through the same
-formulas. Two simpler rates stand beside it:
-
-- `cagr_percent`: the compound annual growth rate of bibliometrix's
-  [`summary()`](https://rdrr.io/r/base/summary.html), from the first and
-  the last year with papers alone, \\(100 ((n\_{last} / n\_{first})^{1 /
-  (last - first)} - 1)\\), rounded to two decimals.
-
-- `average_growth_percent`: the mean of the year-to-year changes \\(100
-  (n_t / n\_{t-1} - 1)\\), over every pair of consecutive years whose
-  first year has papers, with the t interval of that mean. A few papers
-  in the early years make single changes very large, and the mean with
-  them: read it beside the other two.
-
-The last year of a corpus is often incomplete and pulls the rate down:
-compare the result with `drop_last = TRUE`.
+Growth is the annual rate of increase in the number of papers.
+`field_growth()` estimates the growth rate and the doubling time with a
+quasi-Poisson regression of the number of papers on the year, with
+confidence intervals. Both are established measures of the growth of a
+literature. The compound and the average annual growth rate are given
+for comparison.
 
 ## Usage
 
@@ -51,105 +26,147 @@ field_growth(
 
 - data:
 
-  A bibliography, one row per paper: a data frame with the tidy columns
-  of
+  A bibliography, one row per paper, with the columns of
+  [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md)
+  and
   [`data_tidy()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md)
-  (`authors`, `journal`, `keywords`, `year` ...) or a bibliometrix data
-  frame (`AU`, `SO`, `DE`, `PY` ...). Several values of one paper share
-  a cell, separated by `sep`.
+  (`authors`, `journal`, `keywords`, `year` ...), or a bibliometrix data
+  frame (`AU`, `SO`, `DE`, `PY` ...). Several values in one cell are
+  separated by `sep`.
 
 - year:
 
-  The publication-year column, by name. Default `"PY"`.
+  Column of publication years. Default `"PY"`, which also finds the
+  column `year`.
 
 - drop_last:
 
-  `TRUE` leaves the last year out of every measure; `FALSE` (default)
-  keeps it.
+  Whether to exclude the last year. Default `FALSE`.
 
 - conf_level:
 
-  The level of the intervals: one number between 0 and 1. Default 0.95.
+  Confidence level of the intervals, between 0 and 1. Default 0.95.
 
 - span:
 
-  The years to describe: the first and the last, such as
-  `c(1980, 2025)`, both included; `NA` leaves an end open, as in
-  `c(2000, NA)`. Papers outside it, and papers without a year, are left
-  out before anything is counted, so the result is that of the same call
-  on those papers alone. Default `NULL`: every paper.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - n:
 
-  How many rows of each table are shown when the result is printed or
-  shown in a document: a whole number of 1 or more, or `Inf` or `"all"`
-  for every row. Default 20. The analysis returns no ranking of entries,
-  so `n` changes nothing in what is computed or returned: a table of at
-  most 50 rows (or `n`, when that is more) is shown whole, a longer one
-  to its first 20 rows (or `n`).
+  Number of rows printed of each table; a positive integer, `Inf` or
+  `"all"`. Default 20; tables of up to 50 rows are printed in full. The
+  estimates and the returned tables do not depend on `n`.
 
 - plot:
 
-  Whether to draw the result as well: `FALSE` (the default), `TRUE` for
-  its default figure, or the kind of a figure, such as `"bar"`. The
-  result is returned either way.
+  Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
+  type of figure, such as `"bar"`.
 
 ## Value
 
-A `scientometrics_result` with two tables. `get_results(x, "growth")`
-has one row per measure: `measure`, `value`, `conf_low`, `conf_high` and
-`note` (what the measure is and what it rests on). The measures are
-`years` (in the fit), `papers`, `growth_percent_per_year`,
-`doubling_time_years` (an interval reaching `Inf` when no growth cannot
-be ruled out), `cagr_percent`, `average_growth_percent` and `dispersion`
-(1 for Poisson scatter). `get_results(x, "fitted")` has one row per
-year: `year`, `papers` and `fitted` (the papers the model gives).
+A `scientometrics_result` with two tables.
 
-Raises `scientometrics_bad_input` when `data` is not a data frame, the
-year column is missing or holds no year, `drop_last` is not `TRUE` or
-`FALSE`, `conf_level` is not one number between 0 and 1, or the fit
-would cover fewer than three years. Warns `scientometrics_no_converge`
-when the regression does not converge.
+`get_results(x, "growth")`, one row per measure:
 
-## On an analysis
+- `measure`: `years` and `papers` (the numbers in the analysis),
+  `growth_percent_per_year`, `doubling_time_years`, `cagr_percent`,
+  `average_growth_percent` and `dispersion`;
 
-Given the result of
+- `value`: the estimate;
+
+- `conf_low`, `conf_high`: confidence limits; `NA` for measures without
+  an interval;
+
+- `note`: the data on which the measure is based.
+
+`get_results(x, "fitted")`, one row per year:
+
+- `year`, `papers`: year and observed number of papers;
+
+- `fitted`: expected number of papers.
+
+## Estimator
+
+\$\$\log E(n_t) = a + b t, \qquad r = 100 (e^b - 1), \qquad T_2 =
+\frac{\ln 2}{b},\$\$ where \\(n_t\\) is the number of papers in year
+\\(t\\), \\(r\\) the growth rate in percent per year
+(`growth_percent_per_year`) and \\(T_2\\) the doubling time in years
+(`doubling_time_years`), infinite for \\(b \le 0\\). All years from the
+first to the last are included, with 0 for years without papers. The
+variance is proportional to the mean, with an estimated dispersion.
+
+Two further rates are computed:
+
+- `cagr_percent`, the compound annual growth rate between the first year
+  \\(f\\) and the last year \\(l\\) with papers, as in the bibliometrix
+  [`summary()`](https://rdrr.io/r/base/summary.html), rounded to two
+  decimals: \$\$100 \left\[ (n_l / n_f)^{1 / (l - f)} - 1 \right\].\$\$
+
+- `average_growth_percent`, the mean of the annual changes \\(100 (n_t /
+  n\_{t-1} - 1)\\), over consecutive years of which the first has
+  papers.
+
+## Inference
+
+The confidence limits of \\(r\\) and \\(T_2\\) are transformed from \\(b
+\pm t\_{T - 2} \\, SE(b)\\), with \\(T\\) the number of years. The
+interval of `average_growth_percent` is the t interval of the mean of
+the annual changes. `cagr_percent` has no interval.
+
+## Interpretation
+
+A rate of 10 is an increase of 10% per year, with a doubling time of 7.3
+years. A doubling time with an infinite upper limit is compatible with
+no growth. The compound rate depends on the first and the last year
+alone, and the average rate is unstable when a year has few papers. A
+dispersion of 1 corresponds to Poisson variation; a large value
+indicates a poor fit of a single rate.
+
+## Assumptions
+
+- The growth rate is constant over the period.
+
+- The numbers of papers of different years are independent.
+
+- The last year is complete. An incomplete year lowers the rate;
+  `drop_last` or `drop` excludes it. A year excluded by `drop` is absent
+  from the fit; a year without papers enters with 0.
+
+## Stored results
+
+With a result of
 [`data_descriptives()`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md)
-in place of the papers, the function returns the table the analysis
-already holds and computes nothing. An argument that would change the
-count (`span`, `remove`, `sep` and the like) is then refused: it is set
-in
-[`data_descriptives()`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md).
+as `data`, the function returns the stored tables without computation.
+Arguments that change the analysis, such as `span` or `drop_last`, raise
+an error.
 
-## References
+## Conditions
 
-Bornmann, L., & Mutz, R. (2015). Growth rates of modern science: A
-bibliometric analysis based on the number of publications and cited
-references. *Journal of the Association for Information Science and
-Technology*, 66(11), 2215-2222.
-[doi:10.1002/asi.23329](https://doi.org/10.1002/asi.23329)
+- Error `scientometrics_bad_input`: invalid argument; no year column; no
+  valid year; no paper in `span`; fewer than three years; papers in
+  fewer than two years.
 
-McCullagh, P., & Nelder, J. A. (1989). *Generalized linear models* (2nd
-ed.). Chapman and Hall.
-[doi:10.1007/978-1-4899-3242-6](https://doi.org/10.1007/978-1-4899-3242-6)
+- Warning `scientometrics_no_converge`: no convergence of the
+  regression.
 
-Wedderburn, R. W. M. (1974). Quasi-likelihood functions, generalized
-linear models, and the Gauss-Newton method. *Biometrika*, 61(3),
-439-447.
-[doi:10.1093/biomet/61.3.439](https://doi.org/10.1093/biomet/61.3.439)
+- Message: number of papers with a fractional year, which are excluded.
 
 ## See also
 
-[`keyword_trends()`](https://pak.dynasite.org/scientometrics/reference/keyword_trends.md)
-for the papers per year,
-[`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
-for the corpus in figures.
+[`field_production()`](https://pak.dynasite.org/scientometrics/reference/keyword_trends.md)
+for the number of papers per year;
+[`field_lifecycle()`](https://pak.dynasite.org/scientometrics/reference/field_lifecycle.md)
+for a logistic model of growth;
+[`field_trends()`](https://pak.dynasite.org/scientometrics/reference/field_trends.md)
+for tests of trend.
 
 ## Examples
 

@@ -1,12 +1,9 @@
-# Measure whether later papers cite a paper in place of the works it cites
+# Estimate the disruption index of papers
 
-`citation_disruption()` gives each paper of a corpus a disruption score
-from -1 to 1. It asks whether the papers that later cite a paper cite it
-in place of the works it cites (the paper disrupted them: near 1) or
-together with them (it consolidated them: near -1). The citers, the
-paper and its references are all read from the corpus, so the score is
-local to the corpus. A table by year gives the mean and median score of
-each year.
+Disruption is the degree to which later papers cite a paper without the
+works it cites. `citation_disruption()` estimates the CD index with unit
+weights, \\(D\\), for each paper of a corpus, with two variants and a
+summary by year. Citing papers are the papers of the corpus.
 
 ## Usage
 
@@ -35,313 +32,217 @@ citation_disruption(
 
 - data:
 
-  A data frame of papers, one row per paper: the cited references
-  (`references` or `CR`), and for the rules the first authors (`AU`),
-  years (`PY`), titles (`TI`) and DOIs (`DI`) of the papers. A rule
-  whose columns are missing matches nothing.
+  A bibliography
+  ([`data_tidy()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md),
+  [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md))
+  or a bibliometrix data frame, one row per paper, with cited references
+  (`CR`) and a year (`PY`). Authors (`AU`), titles (`TI`) and DOIs
+  (`DI`) are used to match references to papers.
 
 - window:
 
-  How many years after a paper its citers are counted: one whole number,
-  1 or more. Default 5 (CD5, as Park et al., 2023). A longer window sees
-  more citers and leaves fewer recent papers with a complete window.
+  Number of years after publication in which citing papers are counted;
+  a positive integer. Default 5.
 
 - shared:
 
-  The fewest references of the focal paper a citer must also cite to
-  count as citing them, for `disruption_shared`: one whole number, 1 or
-  more. Default 5 (DI5 with `shared_variant = "crossdi"`). It changes
-  only `disruption_shared`.
+  Minimum number of common references \\(l\\) for `disruption_shared`; a
+  positive integer. Default 5.
 
 - min_citations:
 
-  The fewest papers citing a paper in the window for it to be given a
-  disruption: one whole number, 0 or more. Default 1.
+  Minimum number of papers in the window that cite the focal paper; a
+  non-negative integer. Default 1. With 0, an uncited paper with cited
+  references has an index of 0.
 
 - by:
 
-  The rules, in the order they are tried: `"doi"`, `"title"` or both,
-  each once. Default `c("doi", "title")`. `by = "title"` is the rule of
-  bibliometrix alone, with the differences of the details.
+  Matching rules in the order of application: `"doi"`, `"title"` or
+  both. Default `c("doi", "title")`.
 
 - identity:
 
-  How a cited work outside the data is known: `"work"` (default), a key
-  of its first author, year and first page, or `"text"`, the whole
+  Identification of cited works outside the corpus: `"work"` (default),
+  by first author, year and first page, or `"text"`, by the full
   reference; see
   [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md).
 
 - id:
 
-  The column that identifies the papers in the result. Default `NULL`:
-  the column `id` when the data has one, else `SR` (a bibliometrix data
-  frame), else the row number. Its values must be present and distinct.
+  Column of paper identifiers in the result, with unique values. Default
+  `NULL`: `id`, `SR` or the row number, the first available.
 
 - sep:
 
-  The separator between the values of one cell. Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - span:
 
-  The years to describe: the first and the last, such as
-  `c(1980, 2025)`, both included; `NA` leaves an end open, as in
-  `c(2000, NA)`. Papers outside it, and papers without a year, are left
-  out before anything is counted, so the result is that of the same call
-  on those papers alone. Default `NULL`: every paper.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers.
 
 - cores:
 
-  How many processes read the references and count the papers: one whole
-  number. Default 1. The result does not depend on it.
+  Number of parallel processes; a positive integer. Default 1. The
+  result does not depend on `cores`.
 
 - min_references:
 
-  The fewest distinct works a paper must cite for it to be given a
-  disruption: one whole number, 1 or more. Default 1.
+  Minimum number of distinct works cited by the focal paper; a positive
+  integer. Default 1.
 
 - shared_variant:
 
-  Which DIl `disruption_shared` is: `"threshold"` (default), the
-  threshold applied to every term, or `"crossdi"`, the CrossDI formula.
-  See Details.
+  Variant of `disruption_shared`: `"threshold"` (default) or
+  `"crossdi"`; see Estimator.
 
 - cited:
 
-  The references of the papers, for papers read without them: the table
-  of
+  Table of
   [`reference_read()`](https://pak.dynasite.org/scientometrics/reference/reference_read.md)
-  (or
-  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md))
-  read with `id`, matched to `data` by `id` (see
-  [`reference_read()`](https://pak.dynasite.org/scientometrics/reference/reference_read.md)).
-  The references of a paper without a year are not in the table. Default
-  `NULL`: the references are in `data`.
+  or
+  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md)
+  with an `id`, for papers read without references; matched to `data` by
+  `id`. Default `NULL`, the references in `data`.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - n:
 
-  How many rows of each table are shown when the result is printed or
-  shown in a document: a whole number of 1 or more, or `Inf` or `"all"`
-  for every row. Default 20. The analysis returns no ranking of entries,
-  so `n` changes nothing in what is computed or returned: a table of at
-  most 50 rows (or `n`, when that is more) is shown whole, a longer one
-  to its first 20 rows (or `n`).
+  Number of rows printed of each table; a positive integer, `Inf` or
+  `"all"`. Default 20; tables of up to 50 rows are printed in full. The
+  estimates and the returned tables do not depend on `n`.
 
 - plot:
 
-  Whether to draw the result as well: `FALSE` (the default), `TRUE` for
-  its default figure, or the kind of a figure, such as `"bar"`. The
-  result is returned either way.
+  Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
+  type of figure, such as `"bar"`.
 
 ## Value
 
-A `scientometrics_result` with two tables, each read with
-[`get_results()`](https://pak.dynasite.org/scientometrics/reference/get_results.md):
+A `scientometrics_result` with two tables.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the mean
+and median index by year, for years with a complete window.
 
-- `get_results(x, "disruption")` (the main table): one row per paper
-  with a year, in the order of the data. `paper` (its identifier, see
-  `id`), `year`, `references` (the distinct works it cites, a reference
-  to itself left out), `citations` (the papers of the corpus citing it
-  in the window, `n_i + n_j`), `n_i` (citers of the paper that cite none
-  of its references), `n_j` (citers of the paper that cite at least one
-  of its references), `n_k` (papers of the window that cite at least one
-  of its references and not the paper), `disruption`
-  (`(n_i - n_j) / (n_i + n_j + n_k)`, from -1 to 1), `disruption_nok`
-  (`(n_i - n_j) / (n_i + n_j)`, from -1 to 1), `disruption_shared` (DIl,
-  see `shared_variant`) and `window_complete` (`TRUE` when every year of
-  the window is in the data and holds papers with references). The three
-  scores are `NA` under the floors `min_references` and `min_citations`
-  and when their own denominator is 0.
+`get_results(x, "disruption")`, one row per paper with a year:
 
-- `get_results(x, "years")`: one row per year with papers. `year`,
-  `papers`, `with_references` (of them, papers holding references),
-  `scored` (papers with a `disruption`), `mean_disruption` and
-  `median_disruption` (of the scored papers), `percent_disruptive` and
-  `percent_consolidating` (percent of the scored papers with
-  `disruption` above 0 and below 0), `mean_disruption_nok` and
-  `window_complete` (`TRUE` when every paper of the year has a complete
-  window).
+- `paper`, `year`: identifier and year;
 
-`plot(x)` draws the mean and the median by year, for the years whose
-window is complete.
+- `references`: number of distinct works cited;
 
-Raises `scientometrics_bad_input` for a bad argument (`window`,
-`shared`, `min_citations`, `min_references`, `cores`, `by`, `identity`,
-`shared_variant`, `sep`, `span`); when the data has no `references` or
-`year` column; when a year is not a whole number (infinite or
-fractional); when no paper has both; when no reference names a cited
-work; or when the identifiers of the papers are missing or repeated.
+- `citations`: number of citing papers in the window, \\(n_i + n_j\\);
 
-## Details
+- `n_i`, `n_j`, `n_k`: counts defined above;
 
-The score is the CD index of Funk and Owen-Smith (2017) with unit
-weights, which Wu, Wang and Evans (2019) called D. For a focal paper of
-year `t`, the citers are the papers of the corpus of years `t + 1` to
-`t + window`. Of them, `n_i` cite the focal paper and none of its
-references, `n_j` cite the focal paper and at least one of its
-references, and `n_k` cite at least one of its references and not the
-focal paper.
+- `disruption`, `disruption_nok`, `disruption_shared`: the index and its
+  variants; `NA` below `min_citations` or `min_references`, or with a
+  denominator of 0;
 
-- `disruption` = `(n_i - n_j) / (n_i + n_j + n_k)`, the CD index (DI1).
+- `window_complete`: whether all years of the window are in the corpus
+  and contain papers with references.
 
-- `disruption_nok` = `(n_i - n_j) / (n_i + n_j)`: the variant without
-  `n_k` (Wu & Yan, 2019; DI1nok in Bornmann et al., 2020). `n_k` is
-  often so large that `disruption` is near 0 for most papers.
+`get_results(x, "years")`, one row per year with papers:
 
-- `disruption_shared`: a threshold variant of D, where a citer counts as
-  citing the focal paper's references only when it cites at least
-  `shared` of them, in one of two readings (`shared_variant`):
+- `year`, `papers`, `with_references`: year, number of papers and of
+  papers with references;
 
-  - `"threshold"` (default, kept for compatibility): a local, symmetric
-    measure that applies the threshold to every term alike. A citer of
-    the focal paper sharing fewer than `shared` references counts in
-    `n_i`; a citer of the references only counts in `n_k` when it shares
-    at least `shared` of them. It is not DI5 as published.
+- `scored`: number of papers with a `disruption`;
 
-  - `"crossdi"`: DIl as the sources describe it (Bornmann et al., 2020,
-    published text and Fig. 1 of the author version, consider the focal
-    citers that meet the coupling threshold; Leibel & Bornmann, 2024,
-    describe the weakly coupled ones as excluded): \\((N_F - N_B^{(l)})
-    / (N_F + N_B^{(l)} + N_R)\\), as the CrossDI data set writes DI5 (Xu
-    et al., 2025, equation 3): `n_i` and `n_k` as in `disruption`, `n_j`
-    only the citers sharing at least `shared` references; a citer of the
-    focal paper sharing from 1 to `shared - 1` references is left out of
-    every term.
+- `mean_disruption`, `median_disruption`, `mean_disruption_nok`: means
+  and median; `NA` without values;
 
-  With `shared = 1` both are `disruption`. On a paper F (2000) with
-  citers I (cites F alone), J1 (F and A) and J2 (F, A and B), and K1 (A)
-  and K2 (A and B), `shared = 2` gives 0.25 under `"threshold"`,
-  `(2 - 1) / (2 + 1 + 1)`, and 0 under `"crossdi"`,
-  `(1 - 1) / (1 + 1 + 2)`.
+- `percent_disruptive`, `percent_consolidating`: percentages of `scored`
+  with an index above and below 0;
 
-Each ratio is `NA` when its own denominator is 0: a paper with no citer
-of either kind (`n_i + n_j + n_k = 0`) has no `disruption`, a paper with
-no citer of its own (`n_i + n_j = 0`) no `disruption_nok`, even when
-citers of its references (`n_k > 0`) give it a `disruption` of 0; and
-`disruption_shared` is `NA` when none of its terms has a citer. All
-three are `NA` for a paper under the `min_references` or `min_citations`
-floor (below).
+- `window_complete`: whether the window is complete for the year.
 
-The citation graph is that of Funk and Owen-Smith: a reference that
-[`reference_match()`](https://pak.dynasite.org/scientometrics/reference/reference_match.md)
-matches to one paper of the data (`by`) is a citation of that paper,
-whether the paper is the focal paper or one of its references. A
-reference matching several papers equally well names one of them, not
-all: it is read as a work outside the data. Any other reference is a
-citation of a work outside the data, known by its key
-([`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md),
-`identity`). A reference in another spelling of a work that is matched
-to one paper (the same key) is a citation of that paper too, so the
-graph does not depend on which spelling a paper wrote first; a spelling
-that states a DOI other than the paper's stays a work outside the data,
-even in a paper whose other spelling of that key is matched; a key whose
-spellings are matched to several papers is a citation of a paper only
-where the reference itself is matched. A paper of the data cited only in
-spellings the matching misses is counted apart from it. A citer of the
-same year as the focal paper is not counted: with years alone, which
-came first cannot be told. Funk's `cdindex` does the same when its times
-are years (it counts only citers stamped later than the focal paper).
-Years must be whole numbers; an infinite or fractional year is refused.
+## Estimator
 
-Choices that change the values, stated rather than hidden:
+For a focal paper of year \\(t\\), the citing papers are the papers of
+the corpus of years \\(t + 1\\) to \\(t + w\\), with \\(w\\) the
+`window`. Of these, \\(n_i\\) cite the focal paper and none of its
+references, \\(n_j\\) cite the focal paper and at least one of its
+references, and \\(n_k\\) cite at least one of its references without
+the focal paper: \$\$D = \frac{n_i - n_j}{n_i + n_j + n_k}.\$\$
 
-- A paper without references has no `disruption` (`NA`), not 1: Holst et
-  al. (2026) show that such papers produce most of the values of 1. Its
-  `citations` are still counted.
+The column `disruption_nok` is the variant without \\(n_k\\), \\((n_i -
+n_j) / (n_i + n_j)\\).
 
-- A paper's reference to itself (a data error: a reference that
+The column `disruption_shared` requires at least \\(l\\) common
+references (`shared`), in one of two variants (`shared_variant`):
+
+- `"threshold"`: the threshold applies to all three counts. Papers that
+  cite the focal paper and fewer than \\(l\\) of its references count in
+  \\(n_i\\); papers that cite only references count in \\(n_k\\) with at
+  least \\(l\\) of them. This variant differs from the published DI5.
+
+- `"crossdi"`: the published index. The threshold applies to \\(n_j\\)
+  only. Papers that cite the focal paper and 1 to \\(l - 1\\) of its
+  references are excluded.
+
+Both variants equal \\(D\\) for `shared = 1`.
+
+## Interpretation
+
+\\(D\\) ranges from -1 to 1. Positive values indicate displacement of
+the cited works (disruption), negative values citation together with
+them (consolidation). A large \\(n_k\\) gives values near 0 for most
+papers; `disruption_nok` is unaffected.
+
+Values based on few citing papers or references are unreliable. Recent
+studies require at least 10 of each; `min_citations` and
+`min_references` set these minima.
+
+## Assumptions
+
+- Citing papers outside the corpus are unobserved and missing from all
+  three counts. The direction of the resulting bias is unknown.
+
+- Papers without references have no index. Such papers produce most of
+  the values of 1 in other data.
+
+- Citing papers of the same year as the focal paper are excluded,
+  because their order is unknown.
+
+- Years without papers, or without papers with references, contribute no
+  citing papers. The column `window_complete` marks papers whose window
+  extends beyond the last year or contains such a year.
+
+## Citation links
+
+- A reference matched to one paper of the corpus by
   [`reference_match()`](https://pak.dynasite.org/scientometrics/reference/reference_match.md)
-  matches to the paper that holds it, in any spelling, written by that
-  paper alone or by others too) is not one of its references. Kept, it
-  would make every citer of the paper cite one of its references, and
-  the paper a consolidator.
+  is a citation of that paper. Other references are works outside the
+  corpus, identified by `identity`.
 
-- A paper cited by fewer than `min_citations` papers in the window, or
-  holding fewer than `min_references` cited works, has no `disruption`:
-  with no citer of the paper the formula gives 0 when its references
-  have citers, which says nothing. Leibel and Bornmann (2024) report
-  that studies now use at least 10 citations and 10 references.
+- A reference with equally good matches to several papers counts as a
+  work outside the corpus.
 
-- Only citers inside the corpus are seen. A corpus of a few journals
-  sees only the citers published in them: citers in other journals are
-  missing from all three counts, and the direction of the bias is not
-  known. Whole-science values for the same papers (SciSciNet, OpenAlex)
-  can be joined by DOI to measure it.
+- An unmatched variant of a matched reference, with the same key, counts
+  as a citation of the same paper, unless it states a different DOI or
+  the key is matched to several papers. A paper cited only in unmatched
+  variants counts as a work outside the corpus in these references.
 
-- A year between the first and the last of the data that has no paper
-  holding references (Scopus has such gaps), or no paper at all, gives
-  no citers: the papers of the years before it have fewer citers in
-  view. Such years are named in a message, and the `years` table shows
-  `with_references` for every year with papers. A year with no paper is
-  read as a gap in the data, not as a year in which the field published
-  nothing.
+- A reference of a paper to itself is a data error and is excluded.
 
-- `window_complete` is `FALSE` for a paper whose window runs past the
-  last year of the corpus or holds such a year: fewer citers can be
-  seen. The figure leaves such years out.
+- Errors in the separation of reference lists affect the links; see
+  [`reference_ranking()`](https://pak.dynasite.org/scientometrics/reference/reference_ranking.md).
 
-## Known limits
+## Conditions
 
-The graph inherits the limits of
-[`reference_match()`](https://pak.dynasite.org/scientometrics/reference/reference_match.md)
-and of the reading of references
-([`reference_ranking()`](https://pak.dynasite.org/scientometrics/reference/reference_ranking.md),
-"Known limits"): a reference matching two papers with one title
-(`Smith J., Attention, J X, 1, (2001)` for two papers titled
-`Attention`) is read as a work outside the data, so neither paper is
-cited by it; a reference glued by the database to the one before it is
-matched only by the title of the first; and an author-shaped title alone
-before a reference (`Plan A.; Lee A., Work, J, 1, (2001)`) is joined to
-it, which changes the key of that work.
+- Error `scientometrics_bad_input`: invalid argument; no references or
+  years in the data; no paper with both; an infinite or fractional year;
+  no reference that identifies a work; missing or repeated identifiers.
 
-## Status
-
-**Experimental.** Under review: its arguments, columns and results may
-change without notice. Do not rely on it in published work yet.
-
-## References
-
-Bornmann, L., Devarakonda, S., Tekles, A., & Chacko, G. (2020). Are
-disruption index indicators convergently valid? The comparison of
-several indicator variants with assessments by peers. *Quantitative
-Science Studies*, 1(3), 1242-1259.
-[doi:10.1162/qss_a_00068](https://doi.org/10.1162/qss_a_00068)
-
-Funk, R. J., & Owen-Smith, J. (2017). A dynamic network measure of
-technological change. *Management Science*, 63(3), 791-817.
-[doi:10.1287/mnsc.2015.2366](https://doi.org/10.1287/mnsc.2015.2366)
-
-Holst, V., Algaba, A., Tori, F., Wenmackers, S., & Ginis, V. (2026).
-Dataset artefacts can partially drive the measured decline in
-disruption. *Nature*, 656(8127), E7-E13.
-[doi:10.1038/s41586-026-10787-y](https://doi.org/10.1038/s41586-026-10787-y)
-
-Leibel, C., & Bornmann, L. (2024). What do we know about the disruption
-index in scientometrics? An overview of the literature.
-*Scientometrics*, 129(1), 601-639.
-[doi:10.1007/s11192-023-04873-5](https://doi.org/10.1007/s11192-023-04873-5)
-
-Park, M., Leahey, E., & Funk, R. J. (2023). Papers and patents are
-becoming less disruptive over time. *Nature*, 613(7942), 138-144.
-[doi:10.1038/s41586-022-05543-x](https://doi.org/10.1038/s41586-022-05543-x)
-
-Wu, L., Wang, D., & Evans, J. A. (2019). Large teams develop and small
-teams disrupt science and technology. *Nature*, 566(7744), 378-382.
-[doi:10.1038/s41586-019-0941-9](https://doi.org/10.1038/s41586-019-0941-9)
-
-Wu, Q., & Yan, Z. (2019). Solo citations, duet citations, and prelude
-citations: New measures of the disruption of academic papers. *arXiv*.
-[doi:10.48550/arXiv.1905.03461](https://doi.org/10.48550/arXiv.1905.03461)
-
-Xu, S., Wang, C., An, X., & Liu, J. (2025). CrossDI: A comprehensive
-dataset crossing three databases for calculating disruption index.
-*Scientific Data*, 12, 1974.
-[doi:10.1038/s41597-025-06232-w](https://doi.org/10.1038/s41597-025-06232-w)
+- Message: numbers of papers with references, with an index and with a
+  complete window; years without references; numbers of references with
+  several matches, of references of a paper to itself, and of citations
+  added from variants.
 
 ## See also
 
@@ -368,7 +269,7 @@ papers <- data.frame(
 )
 result <- citation_disruption(papers, shared = 1)
 #> disruption_index: 3 of 6 references (50.0%) point to a paper of the data: 0 by doi, 3 by title; 0 point only to their own paper and are left out; 0 point to several papers whose titles match equally well (each kept, see `several_papers`); 3 citations between papers
-#> disruption_index: 5 papers with a year, 5 with references, 1 with a disruption (at least 1 references and 1 citations in 5 years); 0 of them with a complete window (up to 1999)
+#> citation_disruption: 5 papers with a year, 5 with references, 1 with a disruption (at least 1 references and 1 citations in 5 years); 0 of them with a complete window (up to 1999)
 get_results(result, "disruption")
 #>  paper year references citations n_i n_j n_k disruption disruption_nok
 #>      F 2000          1         3   2   1   1       0.25      0.3333333

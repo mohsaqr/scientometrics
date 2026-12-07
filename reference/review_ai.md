@@ -86,12 +86,12 @@ review_ai(
 
 ## Value
 
-`x`, a `saqr_proposals` object, with the AI's answers filled in for the
-pairs asked: `ai_verdict` (`same`, `different`, `unsure` or `failed`),
-`ai_name` (the name for both, for `same` only), `ai_confidence`,
-`ai_reason` and `ai_model`, and `decision` as above. Read them with
-`as.data.frame(x)`; `keyword_clean(data, replace = x)` applies the
-accepted pairs as they are, and
+`x`, with the AI's answers filled in for the pairs asked: `ai_verdict`
+(`same`, `different`, `unsure` or `failed`), `ai_name` (the name for
+both, for `same` only), `ai_confidence`, `ai_reason` and `ai_model`, and
+`decision` as above. Read them with `as.data.frame(x)`;
+`keyword_clean(data, replace = x)` applies the accepted pairs as they
+are, and
 [`review_write()`](https://pak.dynasite.org/scientometrics/reference/review_write.md)
 lets a person overrule them.
 
@@ -165,12 +165,14 @@ merges
 #>  2    BEHAVIOR CHANGE             BEHAVIOUR CHANGE  spelling   
 #>  3    NATURAL LANGUAGE PROCESSING NLP               acronym    
 # A language model is asked only with a key (key_set()) or a local server.
-if (FALSE) { # \dontrun{
+# \donttest{
+if (interactive()) {
 merges <- review_ai(merges, model = "gpt-5-mini")
 merges <- review_ai(merges, model = "claude-haiku-5-5",
                  instructions = "The papers are on behaviour change.")
 merges <- review_ai(merges, model = "gemma3n", url = "http://localhost:11434/v1")
 merges <- review_ai(merges, model = "claude-sonnet-5-5", again = "unsure")
 as.data.frame(merges)
-} # }
+}
+# }
 ```

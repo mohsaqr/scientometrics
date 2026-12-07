@@ -1,21 +1,17 @@
-# Tabulate the papers per entry or the citations per paper
+# Tabulate the distribution of papers per entry
 
-`keyword_distribution()` gives the frequency distribution behind a
-count: how many authors have 1, 2, 3 ... papers (the same for sources,
-keywords and the other fields), or how many papers have 0, 1, 2 ...
-citations. It answers how skewed production or citation is: whether most
-authors write one paper and a few write many. A second table gives the
-summary statistics of the same values. Fields are counted as
-[`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
-counts them.
+`keyword_distribution()` gives the frequency distribution of the number
+of papers per keyword: the number of keywords with 1, 2, 3 ... papers,
+and the mean, the standard deviation and the quantiles. The companion
+functions give the same distribution for authors, sources, countries,
+institutions and document types. `citation_distribution()` gives the
+distribution of citations per paper.
 
-Each distinct value is one row, with the number of entries (or papers)
-that have it, their percent of all entries and the cumulative percent.
-The summary statistics are taken over the values themselves, one per
-entry (or per paper): the mean, the standard deviation, the median, the
-quartiles and the 90th and 99th percentiles, all quantiles as
-[`stats::quantile()`](https://rdrr.io/r/stats/quantile.html) computes
-them by default (type 7).
+Entries are counted as in
+[`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md),
+by appearances: an entry named twice on one paper has two appearances.
+Quantiles are of type 7, the default of
+[`stats::quantile()`](https://rdrr.io/r/stats/quantile.html).
 
 ## Usage
 
@@ -110,105 +106,120 @@ citation_distribution(
 
 - data:
 
-  A bibliography, one row per paper: a data frame with the tidy columns
-  of
+  A bibliography, one row per paper, with the columns of
+  [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md)
+  and
   [`data_tidy()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md)
-  (`authors`, `journal`, `keywords`, `year` ...) or a bibliometrix data
-  frame (`AU`, `SO`, `DE`, `PY` ...). Several values of one paper share
-  a cell, separated by `sep`.
+  (`authors`, `journal`, `keywords`, `year` ...), or a bibliometrix data
+  frame (`AU`, `SO`, `DE`, `PY` ...). Several values in one cell are
+  separated by `sep`.
 
 - column:
 
-  Another column to read for the field, as in
-  [`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md).
-  Default `NULL`.
+  Column analysed in place of the column of the field. The values are
+  split at `sep`, and white space, full stops and commas are replaced by
+  spaces. Default `NULL`.
 
 - sep:
 
-  The separator between the values of one cell. Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - span:
 
-  The years to describe: the first and the last, such as
-  `c(1980, 2025)`, both included; `NA` leaves an end open, as in
-  `c(2000, NA)`. Papers outside it, and papers without a year, are left
-  out before anything is counted, so the result is that of the same call
-  on those papers alone. Default `NULL`: every paper.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers.
 
 - every:
 
-  Tabulate each period of this many years on its own: `10` for decades,
-  `1` for single years. Both tables then carry a first column `period`.
-  Default `NULL`: all years together.
+  Length in years of periods analysed separately, such as `10` for
+  decades; a positive integer. Periods start at multiples of `every`
+  (`1980-1989`, `1990-1999`); the first and the last are labelled with
+  the first and the last year of the data. The tables have a first
+  column `period`. Papers without a year are excluded. Default `NULL`,
+  all years together.
 
 - remove:
 
-  Values left out of the count: the search terms of the study
-  (`learning analytics` in a study of learning analytics) or words too
-  general to say anything. A character vector, or a data frame or file
-  whose first column holds them. Only a whole value is left out, never
-  part of one; capitals and spacing are overlooked. The data is not
-  changed, and a message counts what was left out. Default `NULL`:
-  nothing. Not used by `citation_distribution()`.
+  Values excluded from the counts, such as the search terms of the
+  study: a character vector, or a data frame, .xlsx or .csv file with
+  the values in the first column. Whole values are matched, ignoring
+  case and repeated spaces. Default `NULL`.
 
 - plus:
 
-  For keywords only: `TRUE` counts the Keywords Plus of the database in
-  place of the authors' keywords. Default `FALSE`.
+  Whether to analyse Keywords Plus in place of the author keywords;
+  keywords only. Default `FALSE`.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - n:
 
-  How many rows of each table are shown when the result is printed or
-  shown in a document: a whole number of 1 or more, or `Inf` or `"all"`
-  for every row. Default 20. The analysis returns no ranking of entries,
-  so `n` changes nothing in what is computed or returned: a table of at
-  most 50 rows (or `n`, when that is more) is shown whole, a longer one
-  to its first 20 rows (or `n`).
+  Number of rows printed of each table; a positive integer, `Inf` or
+  `"all"`. Default 20; tables of up to 50 rows are printed in full. The
+  estimates and the returned tables do not depend on `n`.
 
 - plot:
 
-  Whether to draw the result as well: `FALSE` (the default), `TRUE` for
-  its default figure, or the kind of a figure, such as `"bar"`. The
-  result is returned either way.
+  Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
+  type of figure, such as `"bar"`.
 
 ## Value
 
-A `scientometrics_result` with two tables.
-`get_results(x, "distribution")` has one row per distinct value: `value`
-(papers per entry, or citations per paper), `count` (entries, or papers,
-with that value), `percent` (of all entries, or papers) and
-`cumulative_percent`. `get_results(x, "summary")` has one row per
-statistic, `measure` and `value`: `n`, `mean`, `sd`, `median`, `q25`,
-`q75`, `p90`, `p99` and `max`. Papers without a citation count are left
-out of `"citations"`, and a message says how many.
+A `scientometrics_result` with two tables. With `every`, both have a
+first column `period`.
 
-Raises `scientometrics_bad_input` when `data` is not a data frame, a
-column is missing, or `remove` is given to `citation_distribution()`.
+`get_results(x, "distribution")`, one row per distinct value:
 
-## On an analysis
+- `value`: papers per entry, or citations per paper;
 
-Given the result of
+- `count`, `percent`: number and percentage of entries (papers) with
+  that value;
+
+- `cumulative_percent`: percentage with that value or less.
+
+`get_results(x, "summary")`, one row per statistic, with the columns
+`measure` and `value`:
+
+- `n`: number of entries (papers);
+
+- `mean`, `sd`: mean and standard deviation;
+
+- `median`, `q25`, `q75`, `p90`, `p99`: median, quartiles, and 90th and
+  99th percentiles;
+
+- `max`: maximum.
+
+## Stored results
+
+With a result of
 [`data_descriptives()`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md)
-in place of the papers, the function returns the table the analysis
-already holds and computes nothing. An argument that would change the
-count (`span`, `remove`, `sep` and the like) is then refused: it is set
-in
-[`data_descriptives()`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md).
+as `data`, the functions return the stored tables without computation.
+Arguments that change the analysis, such as `span` or `remove`, raise an
+error.
+
+## Conditions
+
+- Error `scientometrics_bad_input`: invalid argument; no column for the
+  field or the citations; no paper in `span`; `remove` in
+  `citation_distribution()`.
+
+- Message: number of papers without a citation count, which are excluded
+  from `citation_distribution()`; number of entries excluded by
+  `remove`, and the values not found.
 
 ## See also
 
 [`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
-for the entries themselves,
+for the entries;
 [`authorship_lotka()`](https://pak.dynasite.org/scientometrics/reference/authorship_lotka.md)
-for Lotka's law on the papers per author,
+for Lotka's law;
 [`keyword_concentration()`](https://pak.dynasite.org/scientometrics/reference/keyword_concentration.md)
-for the shares of the top entries.
+for the inequality of the distribution.
 
 ## Examples
 

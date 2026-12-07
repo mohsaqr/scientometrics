@@ -1,12 +1,10 @@
-# Count the women among the authorships, by place on the byline and by year
+# Estimate the share of women among authorships
 
-`gender_authorship()` gives the share of women among the authorships of
-a bibliography whose authors have a gender
-([`gender_infer()`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md)
-adds it): over all, among first, last, middle and sole authors, and by
-year. The authorships left unassigned are counted beside every share. It
-answers how many of a field's authors are women, and whether women lead
-its papers as often as they write them.
+An authorship is one author on one paper. `gender_authorship()`
+estimates the percentage of women among the authorships of a
+bibliography, overall, by byline position and by year, with whole and
+fractional counting. Genders are those of
+[`gender_infer()`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md).
 
 ## Usage
 
@@ -31,86 +29,105 @@ gender_authorship(
   or a bibliometrix data frame, one row per paper, with authors (`AU`)
   and the `gender` column that
   [`gender_infer()`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md)
-  adds. With a year (`PY`), the shares are also given by year.
+  adds. A year (`PY`) is required for the percentages by year.
 
 - sep:
 
-  The separator between the values of one cell. Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - span:
 
-  The years to describe: the first and the last, such as
-  `c(1980, 2025)`, both included; `NA` leaves an end open, as in
-  `c(2000, NA)`. Papers outside it, and papers without a year, are left
-  out before anything is counted, so the result is that of the same call
-  on those papers alone. Default `NULL`: every paper.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - n:
 
-  How many rows of each table are shown when the result is printed or
-  shown in a document: a whole number of 1 or more, or `Inf` or `"all"`
-  for every row. Default 20. The analysis returns no ranking of entries,
-  so `n` changes nothing in what is computed or returned: a table of at
-  most 50 rows (or `n`, when that is more) is shown whole, a longer one
-  to its first 20 rows (or `n`).
+  Number of rows printed of each table; a positive integer, `Inf` or
+  `"all"`. Default 20; tables of up to 50 rows are printed in full. The
+  estimates and the returned tables do not depend on `n`.
 
 - plot:
 
-  Whether to draw the result as well: `FALSE` (the default), `TRUE` for
-  its default figure, or the kind of a figure, such as `"bar"`. The
-  result is returned either way.
+  Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
+  type of figure, such as `"bar"`.
 
 ## Value
 
-A `scientometrics_result` of kind `"gender"`, a list of data frames.
+A `scientometrics_result` with three tables.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
+percentage of women by byline position.
 
-`get_results(x, "positions")`, one row per place on the byline (`all`,
-`first`, `last`, `middle`, `sole`): `position`, `authorships`,
-`assigned`, `percent_assigned`, `women`, `men`, `percent_women` (`NA`
-when none is assigned) and `percent_women_fractional` (for `all` only).
+`get_results(x, "positions")`, one row per position:
 
-`get_results(x, "years")`, one row per year: `year` and the same counts
-as the positions, over all the authorships of the year (no fractional
-share). The table is absent when the data has no year.
+- `position`: `"all"`, `"first"`, `"last"`, `"middle"` or `"sole"`;
 
-`get_results(x, "authors")`, one row per author, most papers first:
+- `authorships`: number of authorships;
+
+- `assigned`, `percent_assigned`: authorships with an assigned gender,
+  number and percentage;
+
+- `women`, `men`: numbers of authorships;
+
+- `percent_women`: percentage of `assigned`; `NA` without assigned
+  authorships;
+
+- `percent_women_fractional`: fractional percentage, for `"all"` only.
+
+`get_results(x, "years")`, one row per year: `year` and the columns from
+`authorships` to `percent_women`. The table is absent without years.
+
+`get_results(x, "authors")`, one row per author, ordered by papers:
 `author`, `papers` and `gender` (`"female"`, `"male"` or
-`"unassigned"`). `plot(x)` draws the share of women by place.
+`"unassigned"`).
 
-Raises `scientometrics_bad_input` when `data` is not a data frame of
-papers, has no authors or no `gender`, when no paper has an author, and
-when `sep` is not as described or occurs inside a gender label.
+## Estimator
 
-## Details
+With \\(W\\) authorships of women and \\(M\\) of men, the percentage of
+women is \$\$100 \\, \frac{W}{W + M}.\$\$ The fractional percentage
+gives each paper equal weight, \$\$\frac{100}{\|P\|} \sum\_{i \in P}
+\frac{W_i}{W_i + M_i},\$\$ where \\(P\\) is the set of papers with at
+least one assigned author, and \\(W_i\\) and \\(M_i\\) are the numbers
+of women and men among the authors of paper \\(i\\).
 
-An authorship is a name on a byline: an author of three papers counts
-three times. `percent_women` is the women among the assigned
-authorships, and `percent_assigned` the assigned among all. First, last
-and middle authors are read on papers with two authors or more, sole
-authors apart. `percent_women_fractional`, for all authorships, gives
-each paper the same weight: each assigned authorship counts `1/m` on a
-paper with `m` assigned authors, so it is the mean over the papers with
-an assigned author of the share of women among them (Lariviere et al.,
-2013).
+First, last and middle authors are those of papers with at least two
+authors. Sole authors are counted separately.
 
-The authors left unassigned are not a random part of the field, so the
-share of women is a share among the assigned: read it with
-`percent_assigned` beside it. See
-[`gender_infer()`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md)
-for what a gender read from a name is and is not.
+## Interpretation
 
-## References
+Every percentage of women refers to the assigned authorships.
+`percent_assigned` gives their proportion. With \\(U\\) unassigned
+authorships, the percentage among all authorships lies between \\(100 W
+/ (W + M + U)\\), if all unassigned authors are men, and \\(100 (W + U)
+/ (W + M + U)\\), if all are women.
 
-Lariviere, V., Ni, C., Gingras, Y., Cronin, B., & Sugimoto, C. R.
-(2013). Bibliometrics: Global gender disparities in science. *Nature,
-504*(7479), 211-213.
-[doi:10.1038/504211a](https://doi.org/10.1038/504211a)
+## Assumptions
+
+- Unassigned authors are not a random sample of the authors.
+
+- Inferred gender is a binary attribution from a name, with errors; see
+  the limits in
+  [`gender_infer()`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md).
+
+- Authors are identified by name, without regard to capitals and
+  spacing, and have one gender on all papers.
+
+## Conditions
+
+- Error `scientometrics_bad_input`: invalid argument; no authors or no
+  `gender` column in the data; a separator that occurs in a gender
+  label.
+
+- Message: number of papers without one gender per author; number of
+  authors with different genders on different papers, of which the first
+  is used; number of names repeated on a paper; number of papers without
+  authors.
 
 ## See also
 

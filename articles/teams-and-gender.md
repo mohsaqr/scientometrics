@@ -1,77 +1,26 @@
 # Teams
 
-Authorship is the way a field writes its papers: how large its community
-of authors is, how many authors share a paper, who enters, who stays and
-who leaves, how unequally the papers are spread over the authors, how
-the names are ordered on the byline, and whether the papers of teams are
-cited more than those written alone. It is a question about the papers
-and the community, not about any one author; the authors one by one are
-the subject of the chapter on authors. The gender of the authors, read
-from their first names, has a chapter of its own,
+Authorship describes the community of authors of a field: the number of
+authors, collaboration, entry, retention and exit, the order of names on
+the byline, and the citation impact of teams. Individual authors are
+described in [The authors of a
+field](https://pak.dynasite.org/scientometrics/articles/authors.md), and
+the gender of authors in
 [Gender](https://pak.dynasite.org/scientometrics/articles/gender.md).
 
-Everything in this chapter is one subject, authorship, and is run in one
-way:
-[`authorship()`](https://pak.dynasite.org/scientometrics/reference/authorship.md)
-with the data runs the core analyses of authorship, and `analysis =`
-names one of them.
+The methodology is described in López-Pernas, Saqr and Apiola (2023).
+Collaboration and newcomers in computing education research are
+described in Apiola et al. (2022, 2023).
 
-\
-`whole`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``ct``)``                                      ``# the core analyses of authorship, together`\
-`collaboration`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``ct``, analysis ``=`` ``"collaboration"``)``  ``# one analysis of authorship`\
-`collaboration``                                                ``# its tables`\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``collaboration``)``                                          ``# its figure`
+## Data
 
-The arguments of
-[`authorship()`](https://pak.dynasite.org/scientometrics/reference/authorship.md)
-are four.
-
-| Argument | What it says | Values |
-|----|----|----|
-| `data` | The papers, one row per paper | a bibliography read by [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md) |
-| `analysis` | Which analyses to run | `"core"` (the default: `"trends"`, `"collaboration"`, `"turnover"`), `"all"`, or one or more of these and `"lotka"`, `"survival"`, `"joiners"`, `"order"` |
-| `plot` | Whether to draw as well | `FALSE` (the default) or `TRUE` |
-| `...` | With one analysis named, the arguments of that analysis; with several, `n`, `span` and `remove`, which go to each analysis that has them | see the next table |
-
-Each analysis has arguments of its own, given after `analysis =`.
-
-| Analysis | Argument | What it says | Default |
-|----|----|----|----|
-| every one | `span` | The first and the last year read, as `c(2009, 2026)` | every year |
-|  | `sep` | The separator of the authors | `";"` |
-|  | `n` | How many rows of a table are shown; in `"trends"`, the most productive authors described one by one | 20 |
-| `"trends"` | `period` | The years up to each year whose papers make its productivity and its co-authorship network | 5 |
-|  | `window` | The years before and after a year that make an author known before or active later | 3 |
-|  | `share` | The proportion of the most productive authors whose share of authorships is followed | 0.1 |
-|  | `buffer` | The last years in which a paper makes an author still publishing | 3 |
-|  | `conf_level` | The level of the intervals; a trend is called when p is below 1 less this | 0.95 |
-|  | `adjust` | An adjustment of the p-values for the number of indicators, if wanted | `"none"` |
-|  | `min_papers` | The papers a year needs to be among the years tested | 1 |
-|  | `detailed` | Add the detailed indicators (freshness, byline, network, gender) | `FALSE` |
-| `"collaboration"` | `year` | The column of the year; `NULL` gives the whole corpus alone | `"PY"` |
-| `"turnover"` | `window` | The years before and after that count as earlier and later | every year |
-|  | `gender` | `"female"`, `"male"` or `"compared"`, on data with the `gender` column of [`gender_infer()`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md) (see [Gender](https://pak.dynasite.org/scientometrics/articles/gender.md)) | none |
-| `"lotka"` | `conf_level` | The level of the interval of the fitted exponent | 0.95 |
-|  | `boot` | The sets of authors drawn from the law for the p-values of the tests of fit | 1000 |
-|  | `seed` | The seed of those draws | 1 |
-| `"survival"` | `buffer` | The last years in which a last paper is not taken as an exit | 3 |
-|  | `burn_in` | The first years whose cohorts are left out | 0 |
-|  | `transients` | Follow the authors with one paper too | `TRUE` |
-|  | `conf_level` | The level of the limits | 0.95 |
-|  | `gender` | `"female"`, `"male"` or `"compared"` | none |
-| `"joiners"` | `burn_in` | The first years that serve as history only | 1 |
-|  | `repeat_links` | Add the share of pairs of authors who wrote together before | `FALSE` |
-|  | `gender` | `"female"`, `"male"` or `"compared"` | none |
-| `"order"` | `intentional` | Add the estimate of the share ordered alphabetically on purpose | `FALSE` |
-
-## Data and corpus
-
-The data are `computational_thinking`, the bibliography that ships with
-the package: 760 papers with “computational thinking” in their title or
-abstract, published from 2007 to 2026 in the venues dedicated to
-computing education research, taken from OpenAlex on 3 December 2026.
-The analyses use the authors in the order of the byline, the year, the
-venue, the citation count and the country of each author.
+The corpus is `computational_thinking`, described in [The development of
+a field over
+time](https://pak.dynasite.org/scientometrics/articles/field-development.html#data).
+Authors are identified by name as written by OpenAlex. Two spellings of
+one name count as two authors, which increases the numbers of newcomers,
+transients and single-paper authors. Entry and exit refer to the venues
+of the corpus.
 
 \
 [`library`](https://rdrr.io/r/base/library.html)`(`[`scientometrics`](https://pak.dynasite.org/scientometrics)`)`
@@ -79,24 +28,15 @@ venue, the citation count and the country of each author.
 \
 `ct`` ``<-`` ``computational_thinking`
 
-An author is a name as OpenAlex writes it, and names were not
-disambiguated: two spellings of one person are two authors, which adds
-to the newcomers, the transients and the authors with one paper. An
-author new to these venues is not new to science, and one who leaves
-them may publish elsewhere. The first year, 2007, has three papers, and
-2008 has none.
+## Trends in the author community
 
-## Trends
-
-The community is described year by year by twelve indicators: its size,
-its productivity, the concentration of its papers, the flows of its
-authors, its teams and its geography. Each yearly series is tested for a
-trend by the Mann-Kendall test with Sen’s slope as the change a year.
-Since years that follow each other are seldom independent, the test is
-repeated with the Hamed-Rao correction, which needs every year between
-the first and the last. The years read are therefore 2009 to 2026, and
-the three papers of 2007 are left out: an author is first-time among the
-papers from 2009 on.
+Twelve annual indicators describe the size, productivity, concentration,
+renewal, team size and geography of the author community. Each series is
+tested with the Mann-Kendall test and Sen’s slope, as defined in [The
+development of a field over
+time](https://pak.dynasite.org/scientometrics/articles/field-development.html#trends).
+The series starts in 2009, the first year of an unbroken sequence of
+publication years.
 
 \
 `trends`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``ct``, analysis ``=`` ``"trends"``, span ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``2009``, ``2026``)``)`\
@@ -126,247 +66,83 @@ its year.
 | Geography | Countries per paper | 1.12 | 1.23 | +0.0112 (0.00609 to 0.0157) | \< 0.001 | rising |
 | Geography | Countries with an author | 2 | 29 | +1.6 (1.33 to 2) | \< 0.001 | rising |
 
-Of the 12 indicators, 4 rise, 2 fall and 6 show no trend. The community
-grew from 26 authors in 2009 to 240 in 2026, by 13.2 authors a year (95%
-interval 8.33 to 17.8), and drew them from more countries: from 2 to 29,
-and the papers with authors in several countries rose from 12.5% to
-20.0% (0.847 points a year, p = 0.003). The share of first-time authors
-fell from 94.1% in 2010, the first year that has a year before it, to
-70.0%, by 1.26 points a year (p = 0.013). The teams show no trend: 3.75
-authors per paper in 2009 and 3.49 in 2026 (p = 0.201), and the share of
-multi-authored papers from 75.0% to 83.1% (p = 0.129). Productivity
-stays low, near 0.3 papers per author a year (p = 0.063). Over five-year
-periods, the first of which ends in 2013, the share of authors with one
-paper shows no trend (84.2% in 2013, 83.0% in 2026, p = 0.101), and the
-exponent of Lotka’s law of the period falls from 3.06 to 3.01 (p =
-0.036): a slow move towards a longer tail of more productive authors.
-
-Each indicator has a figure of its own, asked for by its name in
-`measure`:
-
-| Section | Indicator | Its figure |
-|----|----|----|
-| Size | Authors | `plot(trends, measure = "authors")` |
-| Size | First-time authors, percent of the year’s authors | `plot(trends, measure = "first_time_authors")` |
-| Productivity | Papers per author | `plot(trends, measure = "papers_per_author")` |
-| Concentration | Authors with one paper in 5 years, percent | `plot(trends, measure = "one_paper_authors")` |
-| Concentration | Lotka exponent of the papers per author in 5 years | `plot(trends, measure = "lotka_exponent")` |
-| Flows | Continuants (papers before and later), percent of the year’s authors | `plot(trends, measure = "continuants")` |
-| Teams | Authors per paper | `plot(trends, measure = "authors_per_paper")` |
-| Teams | Multi-authored papers, percent | `plot(trends, measure = "multi_authored")` |
-| Teams | Collaborative coefficient | `plot(trends, measure = "collaborative_coefficient")` |
-| Geography | Papers with authors in several countries, percent | `plot(trends, measure = "international_collaboration")` |
-| Geography | Countries per paper | `plot(trends, measure = "countries_per_paper")` |
-| Geography | Countries with an author | `plot(trends, measure = "countries")` |
-
-One of them, the authors per paper:
-
-\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``trends``, measure ``=`` ``"authors_per_paper"``)`
-
-![](teams-and-gender_files/figure-html/authorship-trends-one-1.png)
-
-The figure of the trends draws every indicator with its interval and
-Sen’s line:
-
 \
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``trends``)`
 
 ![](teams-and-gender_files/figure-html/authorship-trends-plot-1.png)
 
+Four indicators increase, two decrease and six show no trend. The number
+of authors increases from 26 in 2009 to 240 in 2026, by 13.2 per year
+(95% CI 8.33 to 17.8), and the number of countries from 2 to 29. Papers
+with authors in several countries increase from 12.5% to 20.0% (0.847
+percentage points per year, p = 0.003). First-time authors decrease from
+94.1% in 2010 to 70.0% (−1.26 points per year, p = 0.013). The Lotka
+exponent of five-year periods decreases from 3.06 to 3.01 (p = 0.036).
+Authors per paper (3.75 in 2009, 3.49 in 2026; p = 0.201) and the share
+of multi-authored papers (p = 0.129) show no trend.
+
 ## Collaboration
 
-Collaboration is measured on the whole corpus and on each year: the
-papers with one author and with several, the authors per paper, the
-degree of collaboration (the share of papers with more than one author),
-the collaboration index, the collaborative coefficient, which weighs
-each paper by its number of authors, and its modified form.
+The degree of collaboration (Subramanyam, 1983) is the share of papers
+with more than one author. The collaborative coefficient (Ajiferuke et
+al., 1988) weights each paper by the number of authors and ranges from 0
+(single-authored papers only) towards 1.
 
 \
-`collaboration`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``ct``, analysis ``=`` ``"collaboration"``)`\
-`collaboration`
-
-**Collaboration: 83.8% of 760 papers multi-authored, 3.56 authors per
-paper**
-
-| period | papers | single_authored | multi_authored | authors | authors_per_paper | degree_of_collaboration | collaboration_index | collaboration_coefficient | modified_coefficient |
-|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| all | 760 | 123 | 637 | 1,756 | 3.56 | 0.838 | 2.58 | 0.584 | 0.584 |
-| 2007 | 3 | 1 | 2 | 4 | 2 | 0.667 | 1.50 | 0.389 | 0.519 |
-| 2009 | 8 | 2 | 6 | 26 | 3.75 | 0.75 | 4 | 0.551 | 0.573 |
-| 2010 | 17 | 4 | 13 | 51 | 3.24 | 0.765 | 3.62 | 0.551 | 0.562 |
-| 2011 | 11 | 1 | 10 | 43 | 4.18 | 0.909 | 4.20 | 0.66 | 0.675 |
-| 2012 | 11 | 5 | 6 | 30 | 2.73 | 0.545 | 4.17 | 0.401 | 0.414 |
-| 2013 | 26 | 3 | 23 | 69 | 3.04 | 0.885 | 2.87 | 0.578 | 0.587 |
-| 2014 | 25 | 3 | 22 | 74 | 3.36 | 0.88 | 3.23 | 0.609 | 0.617 |
-| 2015 | 26 | 7 | 19 | 68 | 2.92 | 0.731 | 3.21 | 0.481 | 0.489 |
-| 2016 | 24 | 5 | 19 | 63 | 2.75 | 0.792 | 3.05 | 0.517 | 0.525 |
-| 2017 | 40 | 10 | 30 | 107 | 3.10 | 0.75 | 3.23 | 0.526 | 0.531 |
-| 2018 | 45 | 9 | 36 | 145 | 3.40 | 0.8 | 3.78 | 0.542 | 0.546 |
-| 2019 | 71 | 9 | 62 | 218 | 3.76 | 0.873 | 3.37 | 0.605 | 0.608 |
-| 2020 | 70 | 13 | 57 | 219 | 3.60 | 0.814 | 3.61 | 0.571 | 0.573 |
-| 2021 | 72 | 7 | 65 | 269 | 4.21 | 0.903 | 4.03 | 0.65 | 0.653 |
-| 2022 | 61 | 7 | 54 | 227 | 4.03 | 0.885 | 4.07 | 0.635 | 0.638 |
-| 2023 | 66 | 10 | 56 | 215 | 3.50 | 0.848 | 3.66 | 0.585 | 0.588 |
-| 2024 | 66 | 10 | 56 | 215 | 3.61 | 0.848 | 3.66 | 0.592 | 0.595 |
-| 2025 | 47 | 5 | 42 | 156 | 3.57 | 0.894 | 3.60 | 0.63 | 0.634 |
-| 2026 | 71 | 12 | 59 | 240 | 3.49 | 0.831 | 3.86 | 0.576 | 0.578 |
-
-Of the 760 papers, 637 have more than one author, a degree of
-collaboration of 0.838, and the papers have 3.56 authors on average,
-written by 1,756 distinct authors. The collaborative coefficient is
-0.584. The degree was lowest in 2012 (0.545, 6 of 11 papers) and 0.8 or
-more in every year from 2018, with its highest value, 0.903, in 2021,
-the year with the most authors per paper (4.21).
+`collaboration`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``ct``, analysis ``=`` ``"collaboration"``)`
 
 \
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``collaboration``)`
 
 ![](teams-and-gender_files/figure-html/authorship-collaboration-plot-1.png)
 
-## Turnover
+Of the 760 papers, 637 have more than one author (degree of
+collaboration 0.838). The mean is 3.56 authors per paper and the
+collaborative coefficient 0.584. The degree of collaboration is lowest
+in 2012 (0.545, 6 of 11 papers) and highest in 2011 (0.909, 10 of 11
+papers). From 2018 the degree is at least 0.8 in every year, with a
+maximum of 0.903 in 2021.
 
-Each author of a year is a newcomer (first paper, and more later), a
-transient (a paper in that year alone), a terminator (earlier papers,
-and none later) or a continuant (papers before and after). The first and
-the last year cannot be classed.
+## Turnover of authors
+
+The authors of a year form four classes (Price & Gürsey, 1975):
+newcomers (first paper, with later papers), transients (papers in that
+year only), terminators (earlier papers and no later papers) and
+continuants (earlier and later papers). The first and the last year are
+unclassified.
 
 \
-`turnover`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``ct``, analysis ``=`` ``"turnover"``)`\
-`#> author_turnover: 2007, 2026: too close to the ends of the data to tell the classes apart; they are NA`\
-`turnover`
-
-**Turnover of authors, 2007 to 2026**
-
-| year | authors | newcomers | transients | terminators | continuants | percent_newcomers | percent_transients | percent_terminators | percent_continuants |
-|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 2007 | 4 |  |  |  |  |  |  |  |  |
-| 2009 | 26 | 8 | 18 | 0 | 0 | 30.77 | 69.23 | 0 | 0 |
-| 2010 | 51 | 16 | 32 | 1 | 2 | 31.37 | 62.75 | 1.96 | 3.92 |
-| 2011 | 43 | 6 | 24 | 2 | 11 | 13.95 | 55.81 | 4.65 | 25.58 |
-| 2012 | 30 | 9 | 17 | 0 | 4 | 30 | 56.67 | 0 | 13.33 |
-| 2013 | 69 | 17 | 37 | 7 | 8 | 24.64 | 53.62 | 10.14 | 11.59 |
-| 2014 | 74 | 12 | 41 | 8 | 13 | 16.22 | 55.41 | 10.81 | 17.57 |
-| 2015 | 68 | 16 | 30 | 11 | 11 | 23.53 | 44.12 | 16.18 | 16.18 |
-| 2016 | 63 | 19 | 37 | 4 | 3 | 30.16 | 58.73 | 6.35 | 4.76 |
-| 2017 | 107 | 24 | 63 | 9 | 11 | 22.43 | 58.88 | 8.41 | 10.28 |
-| 2018 | 145 | 37 | 77 | 12 | 19 | 25.52 | 53.10 | 8.28 | 13.10 |
-| 2019 | 218 | 44 | 119 | 27 | 28 | 20.18 | 54.59 | 12.39 | 12.84 |
-| 2020 | 219 | 50 | 114 | 18 | 37 | 22.83 | 52.05 | 8.22 | 16.89 |
-| 2021 | 269 | 44 | 140 | 44 | 41 | 16.36 | 52.04 | 16.36 | 15.24 |
-| 2022 | 227 | 27 | 122 | 25 | 53 | 11.89 | 53.74 | 11.01 | 23.35 |
-| 2023 | 215 | 13 | 120 | 46 | 36 | 6.05 | 55.81 | 21.40 | 16.74 |
-| 2024 | 215 | 14 | 130 | 45 | 26 | 6.51 | 60.47 | 20.93 | 12.09 |
-| 2025 | 156 | 7 | 100 | 32 | 17 | 4.49 | 64.10 | 20.51 | 10.90 |
-| 2026 | 240 |  |  |  |  |  |  |  |  |
-
-Transients are the largest class in every year: between 44.1% (2015) and
-69.2% (2009) of the authors of a year publish in these venues in that
-year only. Continuants are between 0% and 25.6%. Newcomers fall from
-30.8% in 2009 to 4.5% in 2025, and terminators rise to between 20.5% and
-21.4% in 2023 to 2025; both are pulled by the end of the data, since an
-author of the last years has had little time to publish again.
+`turnover`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``ct``, analysis ``=`` ``"turnover"``)`
 
 \
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``turnover``)`
 
 ![](teams-and-gender_files/figure-html/authorship-turnover-plot-1.png)
 
-The classes move with the rule for gaps. With `window = 3`, earlier and
-later mean within three years, an author who returns after a longer gap
-is a newcomer again, and the years 2010 to 2023 are classed:
+Transients are the largest class in every year, between 44.1% (2015) and
+69.2% (2009) of the authors. Continuants range from 0% to 25.6%.
+Newcomers decrease from 30.8% in 2009 to 4.5% in 2025, and terminators
+reach 20.5% to 21.4% in 2023 to 2025. Both changes partly reflect the
+end of the observation period.
+
+`window = 3` restricts earlier and later papers to three years before
+and after each year.
 
 \
 `turnover_window`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``ct``, analysis ``=`` ``"turnover"``, window ``=`` ``3``)`\
-`#> author_turnover: 2007, 2009, 2024, 2025, 2026: too close to the ends of the data to tell the classes apart; they are NA`\
-`turnover_window`
+[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``turnover_window``)`
 
-**Turnover of authors, 2007 to 2026, window of 3 years**
+![](teams-and-gender_files/figure-html/authorship-turnover-window-1.png)
 
-| year | authors | newcomers | transients | terminators | continuants | percent_newcomers | percent_transients | percent_terminators | percent_continuants |
-|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 2007 | 4 |  |  |  |  |  |  |  |  |
-| 2009 | 26 |  |  |  |  |  |  |  |  |
-| 2010 | 51 | 11 | 37 | 1 | 2 | 21.57 | 72.55 | 1.96 | 3.92 |
-| 2011 | 43 | 4 | 26 | 4 | 9 | 9.30 | 60.47 | 9.30 | 20.93 |
-| 2012 | 30 | 9 | 17 | 0 | 4 | 30 | 56.67 | 0 | 13.33 |
-| 2013 | 69 | 12 | 43 | 10 | 4 | 17.39 | 62.32 | 14.49 | 5.80 |
-| 2014 | 74 | 8 | 47 | 11 | 8 | 10.81 | 63.51 | 14.86 | 10.81 |
-| 2015 | 68 | 11 | 38 | 12 | 7 | 16.18 | 55.88 | 17.65 | 10.29 |
-| 2016 | 63 | 13 | 44 | 3 | 3 | 20.63 | 69.84 | 4.76 | 4.76 |
-| 2017 | 107 | 22 | 66 | 12 | 7 | 20.56 | 61.68 | 11.21 | 6.54 |
-| 2018 | 145 | 32 | 88 | 15 | 10 | 22.07 | 60.69 | 10.34 | 6.90 |
-| 2019 | 218 | 44 | 131 | 21 | 22 | 20.18 | 60.09 | 9.63 | 10.09 |
-| 2020 | 219 | 46 | 120 | 21 | 32 | 21.00 | 54.79 | 9.59 | 14.61 |
-| 2021 | 269 | 45 | 147 | 43 | 34 | 16.73 | 54.65 | 15.99 | 12.64 |
-| 2022 | 227 | 30 | 126 | 25 | 46 | 13.22 | 55.51 | 11.01 | 20.26 |
-| 2023 | 215 | 14 | 128 | 38 | 35 | 6.51 | 59.53 | 17.67 | 16.28 |
-| 2024 | 215 |  |  |  |  |  |  |  |  |
-| 2025 | 156 |  |  |  |  |  |  |  |  |
-| 2026 | 240 |  |  |  |  |  |  |  |  |
-
-With the window, transients are between 54.65% (2021) and 72.55% (2010)
-of the authors of a year, and newcomers fall from 22.1% in 2018 to 6.5%
-in 2023. With either rule, transients are the largest class in every
-year.
+Transients remain the largest class in every year, between 54.65% (2021)
+and 72.55% (2010).
 
 ## Lotka’s law
 
-The law, its two fits and the tests of fit are set out in [The
-development of a field over
+Lotka’s law, the estimation methods and the fit to this corpus with
+1,000 simulations are described in [The development of a field over
 time](https://pak.dynasite.org/scientometrics/articles/field-development.html#lotkas-law).
-
-\
-`lotka`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``ct``, analysis ``=`` ``"lotka"``)`\
-`lotka`
-
-**Lotka's law: 1,756 authors; beta 2.466 (regression), 2.652 (maximum
-likelihood)**
-
-| papers_written | authors | proportion | theoretical |   fitted |
-|---------------:|--------:|-----------:|------------:|---------:|
-|              1 |   1,361 |      0.775 |       0.635 |    0.746 |
-|              2 |     195 |      0.111 |       0.159 |    0.135 |
-|              3 |      98 |     0.0558 |      0.0706 |   0.0497 |
-|              4 |      28 |     0.0159 |      0.0397 |   0.0244 |
-|              5 |      29 |     0.0165 |      0.0254 |   0.0141 |
-|              6 |      10 |    0.00569 |      0.0176 |  0.00899 |
-|              7 |      12 |    0.00683 |       0.013 |  0.00615 |
-|              8 |       6 |    0.00342 |     0.00992 |  0.00442 |
-|              9 |       7 |    0.00399 |     0.00784 |  0.00331 |
-|             10 |       1 |   5.69e-04 |     0.00635 |  0.00255 |
-|             11 |       3 |    0.00171 |     0.00525 |  0.00202 |
-|             12 |       1 |   5.69e-04 |     0.00441 |  0.00163 |
-|             16 |       1 |   5.69e-04 |     0.00248 | 8.01e-04 |
-|             18 |       3 |    0.00171 |     0.00196 | 5.99e-04 |
-|             20 |       1 |   5.69e-04 |     0.00159 | 4.62e-04 |
-
-**fit**
-
-| measure             |    value |
-|:--------------------|---------:|
-| beta                |     2.47 |
-| constant            |     0.63 |
-| r_squared           |    0.926 |
-| ks_beta2_statistic  |    0.167 |
-| ks_beta2_p_value    | 9.99e-04 |
-| ks_fitted_statistic |   0.0133 |
-| ks_fitted_p_value   |    0.013 |
-| beta_mle            |     2.65 |
-| beta_mle_low        |     2.56 |
-| beta_mle_high       |     2.74 |
-
-\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``lotka``)`
-
-![](teams-and-gender_files/figure-html/authorship-lotka-plot-1.png)
-
-The field has more authors with one paper than the law with
-$`\beta = 2`$ gives (77.5% against 63.5%) and fewer with many: the
-exponent is 2.65 by maximum likelihood (2.56 to 2.74), and both the law
-with $`\beta = 2`$ (p = 0.000999) and the fitted law (p = 0.013) are
-farther from the data than chance explains. With another seed and twice
-the draws the p-values are 0.0005 and 0.012:
+The fit is repeated with another seed and 2,000 simulations.
 
 \
 `lotka_again`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``ct``, analysis ``=`` ``"lotka"``, boot ``=`` ``2000``, seed ``=`` ``2``)`\
@@ -386,23 +162,23 @@ the draws the p-values are 0.0005 and 0.012:
 | beta_mle_low        |     2.56 |
 | beta_mle_high       |     2.74 |
 
-## Survival
+The maximum-likelihood exponent is 2.65 (95% CI 2.56 to 2.74). The
+p-values are 0.0005 for $`\beta = 2`$ and 0.012 for the fitted exponent,
+against 0.000999 and 0.013 with 1,000 simulations. The result is stable.
 
-The authors are grouped by the year of their first paper, and each
-cohort is followed until it stops publishing: an author leaves the year
-after the last paper, and a last paper in the last three years of the
-data (`buffer`) is not yet an exit. The share still publishing is the
-product-limit estimate with Greenwood’s limits. The first year, with its
-4 authors, is left out with `burn_in = 1`, since its cohort holds
-authors who published before the data starts.
+## Survival of author cohorts
+
+A cohort contains the authors with a first paper in the same year.
+Survival is the share of a cohort still publishing after a given number
+of years, estimated with the product-limit estimator (Kaplan & Meier,
+1958) and Greenwood confidence limits. Exit occurs in the year after the
+last paper; authors with a paper in the last three years of the data
+count as active. `burn_in = 1` excludes the cohort of 2007.
 
 \
 `survival`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``ct``, analysis ``=`` ``"survival"``, burn_in ``=`` ``1``)`\
-`` #> author_survival: the cohorts of 2007 to 2007 (4 authors) are left out by `burn_in` ``\
-`#> author_survival: a last paper in 2024 or later is not an exit (buffer = 3); 547 of 1,752 authors are still active`\
-`survival`
-
-**Cohorts of authors, 2009 to 2026: 1,752 authors followed**
+`cohorts`` ``<-`` `[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``survival``, table ``=`` ``"cohorts"``)`\
+`cohorts`
 
 | cohort | authors | percent_transients | percent_lead | followed | exited | active | percent_exited | median_years | median_lower | median_upper |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -425,109 +201,48 @@ authors who published before the data starts.
 | 2025 | 107 | 93.46 | 32.71 | 107 | 0 | 107 |  |  |  |  |
 | 2026 | 168 | 98.21 | 29.17 | 168 | 0 | 168 |  |  |  |  |
 
-**survival**
-
-| cohort | years | at_risk | exits | survival |   lower | upper |
-|-------:|------:|--------:|------:|---------:|--------:|------:|
-|   2009 |     1 |      26 |    18 |    0.308 |   0.173 | 0.548 |
-|   2009 |     2 |       8 |     1 |    0.269 |   0.143 | 0.507 |
-|   2009 |     3 |       7 |     1 |    0.231 |   0.114 | 0.466 |
-|   2009 |     4 |       6 |     0 |    0.231 |   0.114 | 0.466 |
-|   2009 |     5 |       6 |     0 |    0.231 |   0.114 | 0.466 |
-|   2009 |     6 |       6 |     3 |    0.115 |  0.0398 | 0.334 |
-|   2009 |     7 |       3 |     0 |    0.115 |  0.0398 | 0.334 |
-|   2009 |     8 |       3 |     0 |    0.115 |  0.0398 | 0.334 |
-|   2009 |     9 |       3 |     2 |   0.0385 | 0.00563 | 0.263 |
-|   2009 |    10 |       1 |     0 |   0.0385 | 0.00563 | 0.263 |
-|   2009 |    11 |       1 |     0 |   0.0385 | 0.00563 | 0.263 |
-|   2009 |    12 |       1 |     0 |   0.0385 | 0.00563 | 0.263 |
-|   2009 |    13 |       1 |     0 |   0.0385 | 0.00563 | 0.263 |
-|   2009 |    14 |       1 |     1 |        0 |         |       |
-|   2010 |     1 |      48 |    32 |    0.333 |   0.223 | 0.497 |
-|   2010 |     2 |      16 |     1 |    0.313 |   0.205 | 0.475 |
-|   2010 |     3 |      15 |     0 |    0.313 |   0.205 | 0.475 |
-|   2010 |     4 |      15 |     1 |    0.292 |   0.188 | 0.453 |
-|   2010 |     5 |      14 |     1 |    0.271 |    0.17 | 0.431 |
-|   2010 |     6 |      13 |     4 |    0.188 |   0.104 | 0.338 |
-
-*20 of 119 rows shown; print(x, n = "all") shows every row,
-get_results(x, "survival") is the table.*
-
-In every cohort from 2009 to 2023 the median author publishes for one
-year, and between 63.0% (2015) and 89.5% (2023) of a cohort are
-transients, with one paper. After one year, 30.8% of the cohort of 2009
-and 33.3% of that of 2010 were still publishing. Of the cohorts old
-enough to be judged, between 86.0% (2020) and 100% (2009, 2012) have
-left. The cohorts of 2024 to 2026 are too recent for an exit to be seen:
-as the message says, 547 of the 1,752 authors followed have a paper in
-2024 or later and count as still active.
-
 \
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``survival``)`
 
 ![](teams-and-gender_files/figure-html/authorship-survival-plot-1.png)
 
-The curves fall steeply after the first year in every cohort; the labels
-of the cohorts overlap the curves of others where the curves meet.
+The median duration is one year in every cohort from 2009 to 2023.
+Single-paper authors account for between 63.0% (2015) and 89.5% (2023)
+of a cohort. In the cohorts of 2009 and 2010, 30.8% and 33.3% of the
+authors were still publishing after one year. Of the 1,752 authors, 547
+have a paper in 2024 or later and count as active; exits of the cohorts
+from 2024 to 2026 are not yet observable.
 
-## Newcomers and fresh teams
+## Newcomers and team freshness
 
-The newcomers among the authorships of a year are those of people with
-no paper in an earlier year of the data. On a paper of two authors or
-more, node freshness is the share of its authors with no earlier paper
-with another of its authors, and link freshness the share of its pairs
-of authors who have not written together before. Both run from 0, a team
-that has all written together, to 1, a team in which nobody has.
+Newcomers are authors with no paper in an earlier year. Node freshness
+is the share of the authors of a paper without an earlier joint paper
+with a co-author of that paper. Link freshness is the share of author
+pairs without an earlier joint paper. Both measures range from 0
+(established team) to 1 (new team).
 
 \
-`joiners`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``ct``, analysis ``=`` ``"joiners"``)`\
-`#> author_joiners: 2007 serves as history only; its measures are NA`\
-`joiners`
-
-**Newcomers and fresh teams, 2007 to 2026**
-
-| year | papers | authorships | newcomers | percent_newcomers | multi_authored | node_freshness | link_freshness | percent_fully_fresh |
-|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 2007 | 3 | 6 |  |  | 2 |  |  |  |
-| 2009 | 8 | 30 | 30 | 100 | 6 | 1 | 1 | 100 |
-| 2010 | 17 | 55 | 51 | 92.73 | 13 | 1 | 1 | 100 |
-| 2011 | 11 | 46 | 31 | 67.39 | 10 | 0.72 | 0.82 | 60 |
-| 2012 | 11 | 30 | 26 | 86.67 | 6 | 0.833 | 0.833 | 83.33 |
-| 2013 | 26 | 79 | 57 | 72.15 | 23 | 0.892 | 0.942 | 82.61 |
-| 2014 | 25 | 84 | 55 | 65.48 | 22 | 0.757 | 0.814 | 68.18 |
-| 2015 | 26 | 76 | 49 | 64.47 | 19 | 0.787 | 0.861 | 68.42 |
-| 2016 | 24 | 66 | 58 | 87.88 | 19 | 0.895 | 0.947 | 84.21 |
-| 2017 | 40 | 124 | 98 | 79.03 | 30 | 0.864 | 0.888 | 83.33 |
-| 2018 | 45 | 153 | 118 | 77.12 | 36 | 0.87 | 0.902 | 77.78 |
-| 2019 | 71 | 267 | 182 | 68.16 | 62 | 0.783 | 0.819 | 74.19 |
-| 2020 | 70 | 252 | 178 | 70.63 | 57 | 0.839 | 0.895 | 73.68 |
-| 2021 | 72 | 303 | 190 | 62.71 | 65 | 0.712 | 0.799 | 61.54 |
-| 2022 | 61 | 246 | 153 | 62.20 | 54 | 0.744 | 0.838 | 61.11 |
-| 2023 | 66 | 231 | 135 | 58.44 | 56 | 0.684 | 0.744 | 62.50 |
-| 2024 | 66 | 238 | 154 | 64.71 | 56 | 0.785 | 0.862 | 66.07 |
-| 2025 | 47 | 168 | 107 | 63.69 | 42 | 0.816 | 0.871 | 76.19 |
-| 2026 | 71 | 248 | 172 | 69.35 | 59 | 0.81 | 0.854 | 74.58 |
-
-The share of newcomers among the authorships fell from 100% in 2009 and
-92.7% in 2010 to between 58.4% (2023) and 69.4% (2026) from 2021 on. The
-teams stay fresh: node freshness was between 0.684 (2023) and 0.895
-(2016) from 2011 on, and link freshness between 0.744 (2023) and 0.947
-(2016). In every year from 2011 at least 60% of the team papers were
-written by people none of whom had written with another before.
+`joiners`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``ct``, analysis ``=`` ``"joiners"``)`
 
 \
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``joiners``)`
 
 ![](teams-and-gender_files/figure-html/authorship-joiners-plot-1.png)
 
-## Order of the names on the byline
+Newcomers hold 92.7% of the authorships in 2010 and between 58.4% (2023)
+and 69.4% (2026) from 2021. From 2011, node freshness ranges from 0.684
+(2023) to 0.895 (2016) and link freshness from 0.744 (2023) to 0.947
+(2016). In every year from 2011, at least 60% of the multi-authored
+papers have no pair of authors with an earlier joint paper.
 
-A field that lists its authors alphabetically gives the place on the
-byline no meaning. By chance, authors listed by contribution are in
-alphabetical order on one paper in $`n!`$ with $`n`$ authors: half of
-the papers with two, one in six with three. `intentional = TRUE`
-estimates the share listed alphabetically on purpose,
-$`(\text{observed} - c)/(1 - c)`$ with $`c`$ the share by chance.
+## Order of names on the byline
+
+Byline positions are informative where authors are ordered by
+contribution. Bylines of $`n`$ authors ordered by contribution are
+alphabetical by chance in one of $`n!`$ papers. The share ordered
+alphabetically on purpose is estimated as
+$`(\text{observed} - c)/(1 - c)`$, with $`c`$ the share expected by
+chance.
 
 \
 `order_of_names`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``ct``, analysis ``=`` ``"order"``, intentional ``=`` ``TRUE``)`\
@@ -553,160 +268,98 @@ $`(\text{observed} - c)/(1 - c)`$ with $`c`$ the share by chance.
 | 13 | 2 | 0 | 0 | 1.61e-08 | -1.61e-08 |
 | 17 | 1 | 0 | 0 | 2.81e-13 | -2.81e-13 |
 
-Of the 637 papers with two authors or more, 19.5% list their authors
-alphabetically, against 16.9% by chance, so about 3.1% are ordered on
-purpose. Papers with two authors are in order in 53.7% of cases against
-50% by chance, and papers with four in 9.9% against 4.2%; the peak of
-the figure at eight authors is one paper of ten. Computing education
-research on computational thinking orders its bylines by contribution,
-so the first and the last place can be read.
-
 \
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``order_of_names``)`
 
 ![](teams-and-gender_files/figure-html/authorship-order-plot-1.png)
 
-## The authorship in one call
-
-The analyses above are also run together:
-[`authorship()`](https://pak.dynasite.org/scientometrics/reference/authorship.md)
-with `analysis = "all"` runs every one and returns them in one result.
-Run together, each analysis takes its defaults, so the trends cover
-every year from 2007 and the survival includes the cohort of 2007.
-
-\
-`whole`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``ct``, analysis ``=`` ``"all"``)`\
-`#> author_turnover: 2007, 2026: too close to the ends of the data to tell the classes apart; they are NA`\
-`#> author_survival: a last paper in 2024 or later is not an exit (buffer = 3); 547 of 1,756 authors are still active`\
-`#> author_joiners: 2007 serves as history only; its measures are NA`\
-`whole`\
-`#> authorship(): 7 analyses`\
-`#>   trends         12 rows`\
-`#>   collaboration  20 rows`\
-`#>   turnover       19 rows`\
-`#>   lotka          15 rows`\
-`#>   survival       19 rows`\
-`#>   joiners        19 rows`\
-`#>   order          14 rows`\
-`#> Take a table with get_results(x, analysis = "trends")`
-
-The figures of all the analyses together:
-
-\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``whole``)`
-
-![](teams-and-gender_files/figure-html/authorship-plot-1.png)![](teams-and-gender_files/figure-html/authorship-plot-2.png)![](teams-and-gender_files/figure-html/authorship-plot-3.png)![](teams-and-gender_files/figure-html/authorship-plot-4.png)![](teams-and-gender_files/figure-html/authorship-plot-5.png)![](teams-and-gender_files/figure-html/authorship-plot-6.png)![](teams-and-gender_files/figure-html/authorship-plot-7.png)
+Of the 637 multi-authored papers, 19.5% have alphabetical bylines,
+against 16.9% expected by chance; an estimated 3.1% are alphabetical on
+purpose. Deliberate alphabetical order is rare in this corpus, and the
+first and last positions are interpretable. The peak at eight authors is
+one paper of ten.
 
 ## Team size and citation impact
 
-This analysis is not one of
-[`authorship()`](https://pak.dynasite.org/scientometrics/reference/authorship.md):
-[`team_impact()`](https://pak.dynasite.org/scientometrics/reference/team_impact.md)
-is a function of its own, which sets the citations of team papers
-against those of solo papers. The relative team impact is the mean
-citations of the team papers of a year over the mean citations of its
-solo papers,
+Relative team impact (RTI) is the ratio of the mean citations of
+multi-authored papers to the mean citations of single-authored papers of
+the same year,
 
 ``` math
-\mathrm{RTI}_t = \frac{\bar c_{T,t}}{\bar c_{S,t}} ,
+\mathrm{RTI}_t = \frac{\bar c_{T,t}}{\bar c_{S,t}} .
 ```
 
-where $`T_t`$ are the papers of year $`t`$ with two authors or more and
-$`S_t`$ those with one. A ratio above 1 means that team papers are cited
-more; comparing papers of the same year gives them about the same time
-to be cited. The interval is a percentile bootstrap in which team and
-solo papers are resampled separately. This field has few solo papers in
-a year, so a ratio is given only for the years with five or more
-(`min_solo = 5`).
+The 95% interval is a percentile bootstrap. `min_solo = 5` restricts the
+ratio to years with at least five single-authored papers.
 
 \
-`impact`` ``<-`` `[`team_impact`](https://pak.dynasite.org/scientometrics/reference/team_impact.md)`(``ct``, min_solo ``=`` ``5``, seed ``=`` ``2026``)`\
-`impact`
-
-**Team papers and their relative impact, by year; 95% intervals from
-1000 resamples**
-
-| year | papers | team_papers | solo_papers | percent_teams | mean_team_size | mean_citations_team | mean_citations_solo | rti | rti_low | rti_high | rti_resamples | rti_infinite | rti_note |
-|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|:---|
-| 2007 | 3 | 2 | 1 | 66.67 | 2 | 98 | 39 |  |  |  |  |  | fewer than 5 solo papers |
-| 2009 | 8 | 6 | 2 | 75 | 3.75 | 69.17 | 33 |  |  |  |  |  | fewer than 5 solo papers |
-| 2010 | 17 | 13 | 4 | 76.47 | 3.24 | 79.62 | 22.25 |  |  |  |  |  | fewer than 5 solo papers |
-| 2011 | 11 | 10 | 1 | 90.91 | 4.18 | 87.50 | 213 |  |  |  |  |  | fewer than 5 solo papers |
-| 2012 | 11 | 6 | 5 | 54.55 | 2.73 | 120.50 | 20 | 6.03 | 1.24 | 25.70 | 1,000 | 0 |  |
-| 2013 | 26 | 23 | 3 | 88.46 | 3.04 | 58.74 | 16.33 |  |  |  |  |  | fewer than 5 solo papers |
-| 2014 | 25 | 22 | 3 | 88 | 3.36 | 74.55 | 9.33 |  |  |  |  |  | fewer than 5 solo papers |
-| 2015 | 26 | 19 | 7 | 73.08 | 2.92 | 80.32 | 47.71 | 1.68 | 0.442 | 18.38 | 1,000 | 0 |  |
-| 2016 | 24 | 19 | 5 | 79.17 | 2.75 | 56.42 | 13.20 | 4.27 | 1.02 | 72.64 | 1,000 | 0 |  |
-| 2017 | 40 | 30 | 10 | 75 | 3.10 | 61.87 | 11.10 | 5.57 | 2.20 | 16.04 | 1,000 | 0 |  |
-| 2018 | 45 | 36 | 9 | 80 | 3.40 | 42.03 | 4.78 | 8.80 | 5.37 | 15.39 | 1,000 | 0 |  |
-| 2019 | 71 | 62 | 9 | 87.32 | 3.76 | 41.15 | 4 | 10.29 | 4.83 | 48.77 | 1,000 | 0 |  |
-| 2020 | 70 | 57 | 13 | 81.43 | 3.60 | 29.44 | 6.15 | 4.78 | 2.56 | 10.65 | 1,000 | 0 |  |
-| 2021 | 72 | 65 | 7 | 90.28 | 4.21 | 22.62 | 15.43 | 1.47 | 0.729 | 7.09 | 1,000 | 0 |  |
-| 2022 | 61 | 54 | 7 | 88.52 | 4.03 | 11.33 | 3.14 | 3.61 | 1.67 | 16.85 | 1,000 | 3 |  |
-| 2023 | 66 | 56 | 10 | 84.85 | 3.50 | 19.86 | 3.70 | 5.37 | 1.70 | 15.79 | 1,000 | 0 |  |
-| 2024 | 66 | 56 | 10 | 84.85 | 3.61 | 12.55 | 8.90 | 1.41 | 0.45 | 4.16 | 1,000 | 0 |  |
-| 2025 | 47 | 42 | 5 | 89.36 | 3.57 | 5 | 1.80 | 2.78 | 1.24 | 11.76 | 1,000 | 13 |  |
-| 2026 | 71 | 59 | 12 | 83.10 | 3.49 | 0.542 | 0.167 | 3.25 | 1.10 | Inf | 1,000 | 114 |  |
-
-A ratio is given for 13 years, 2012 and 2015 to 2026, each on 5 to 13
-solo papers. It ranges from 1.41 (2024) to 10.29 (2019), and in 10 of
-the 13 years its interval lies wholly above 1; in 2015, 2021 and 2024 it
-includes 1. The intervals are wide: the solo papers of a year are few,
-and in 2026, whose 12 solo papers have 0.167 citations on average, 114
-of the 1,000 resamples have no cited solo paper and an infinite ratio,
-so the interval has no upper end. Team papers in these venues are cited
-more than solo papers, by a factor the data cannot pin down.
+`impact`` ``<-`` `[`team_impact`](https://pak.dynasite.org/scientometrics/reference/team_impact.md)`(``ct``, min_solo ``=`` ``5``, seed ``=`` ``2026``)`
 
 \
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``impact``)`
 
 ![](teams-and-gender_files/figure-html/team-impact-plot-1.png)
 
-## Every table and figure of the authorship
+The ratio is available for 13 years (2012 and 2015 to 2026), each with 5
+to 13 single-authored papers. Values range from 1.41 (2024) to 10.29
+(2019). The interval lies above 1 in 10 of the 13 years and includes 1
+in 2015, 2021 and 2024. Multi-authored papers receive more citations;
+the small numbers of single-authored papers leave the size of the
+difference uncertain. The interval of 2026 has no upper limit, because
+114 of the 1,000 resamples contain no cited single-authored paper.
 
-Every table and every figure of authorship is taken from the one result
-of
-[`authorship()`](https://pak.dynasite.org/scientometrics/reference/authorship.md),
-in the same way.
+## Further tables and figures
 
 \
-`# Run: authorship(data, analysis = )`\
-`whole`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``ct``)``                                 ``# the three core analyses`\
-`whole`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``ct``, analysis ``=`` ``"all"``)``               ``# every analysis`\
-`whole`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``ct``, n ``=`` ``10``)``                         ``# the core analyses, 10 authors followed one by one`\
-`trends`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``ct``, analysis ``=`` ``"trends"``, span ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``2009``, ``2026``)``)``  ``# one analysis, with its own arguments`\
-`whole`` ``<-`` `[`authorship`](https://pak.dynasite.org/scientometrics/reference/authorship.md)`(``ct``, plot ``=`` ``TRUE``)``                    ``# run and draw in one call`\
-\
-`# Tables: get_results(whole, analysis = , table = , measure = )`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``whole``)``                                                   ``# the main table of each analysis, as a named list`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``whole``, analysis ``=`` ``"trends"``)``                              ``# one row per indicator: first, last, slope, test, trend`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``whole``, analysis ``=`` ``"trends"``, table ``=`` ``"years"``)``             ``# one row per indicator and year`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``whole``, analysis ``=`` ``"trends"``, table ``=`` ``"shares"``)``            ``# the counts behind the indicators that are shares`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``whole``, analysis ``=`` ``"trends"``, table ``=`` ``"authors"``)``           ``# the most productive authors, one by one`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``whole``, analysis ``=`` ``"trends"``, table ``=`` ``"cohorts"``)``           ``# the authors of each first year, and who stays`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``whole``, analysis ``=`` ``"trends"``, measure ``=`` ``"teams"``)``           ``# one section, or one indicator by its name`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``whole``, analysis ``=`` ``"collaboration"``)``                       ``# single- and multi-authored papers, whole and by year`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``whole``, analysis ``=`` ``"turnover"``)``                            ``# newcomers, transients, terminators, continuants by year`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``whole``, analysis ``=`` ``"lotka"``)``                               ``# authors by papers written, with the law`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``whole``, analysis ``=`` ``"lotka"``, table ``=`` ``"fit"``)``                ``# the exponents and the tests of fit`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``whole``, analysis ``=`` ``"survival"``)``                            ``# one row per cohort`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``whole``, analysis ``=`` ``"survival"``, table ``=`` ``"survival"``)``        ``# the share still publishing, by cohort and year`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``whole``, analysis ``=`` ``"joiners"``)``                             ``# newcomers and freshness of teams by year`\
-[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``whole``, analysis ``=`` ``"order"``)``                               ``# alphabetical bylines against chance`\
-\
-`# Figures: plot(whole, analysis = )`\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``whole``)``                                                          ``# the figure of every analysis`\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``whole``, analysis ``=`` ``"trends"``)``                                     ``# every indicator, year by year`\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``whole``, analysis ``=`` ``"trends"``, measure ``=`` ``"teams"``)``                  ``# one section, or one indicator by its name`\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``whole``, analysis ``=`` ``"trends"``, combined ``=`` ``FALSE``)``                   ``# one figure per section`\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``whole``, analysis ``=`` ``"collaboration"``)``                              ``# multi-authored papers and the coefficient`\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``whole``, analysis ``=`` ``"turnover"``)``                                   ``# the four classes of authors by year`\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``whole``, analysis ``=`` ``"lotka"``)``                                      ``# the law against the data, on log scales`\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``whole``, analysis ``=`` ``"survival"``)``                                   ``# the survival of each cohort`\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``whole``, analysis ``=`` ``"joiners"``)``                                    ``# newcomers and freshness by year`\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``whole``, analysis ``=`` ``"order"``)``                                      ``# alphabetical bylines against chance`\
-\
-`# The function of its own`\
-`impact`` ``<-`` `[`team_impact`](https://pak.dynasite.org/scientometrics/reference/team_impact.md)`(``ct``, seed ``=`` ``2026``)``                               ``# team and solo papers by year, with the RTI`\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``impact``)`\
-`impact_by_venue`` ``<-`` `[`team_impact`](https://pak.dynasite.org/scientometrics/reference/team_impact.md)`(``ct``, by ``=`` ``"journal"``, seed ``=`` ``2026``)``      ``# by venue and year (no figure)`
+[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``trends``, table ``=`` ``"status"``)``          ``# all statistics of each indicator`\
+[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``trends``, table ``=`` ``"years"``)``           ``# indicators by year`\
+`collaboration``                                  ``# measures of collaboration by year`\
+`turnover``                                       ``# classes of authors by year`\
+`joiners``                                        ``# newcomers and freshness by year`\
+[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``trends``, table ``=`` ``"shares"``)``          ``# counts behind the percentage indicators`\
+[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``trends``, table ``=`` ``"authors"``)``         ``# most productive authors`\
+[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``survival``, table ``=`` ``"survival"``)``      ``# survival of each cohort by year`\
+[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``trends``, measure ``=`` ``"authors_per_paper"``)``    ``# one indicator`\
+[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``trends``, measure ``=`` ``"teams"``)``                ``# one group of indicators`\
+`impact``                                         ``# relative team impact by year`\
+[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``lotka_again``)``                              ``# observed and fitted distribution`\
+[`team_impact`](https://pak.dynasite.org/scientometrics/reference/team_impact.md)`(``ct``, by ``=`` ``"journal"``, seed ``=`` ``2026``)``   ``# relative team impact by venue and year`
+
+## References
+
+Ajiferuke, I., Burell, Q., & Tague, J. (1988). Collaborative
+coefficient: A single measure of the degree of collaboration in
+research. *Scientometrics, 14*(5–6), 421–433.
+<https://doi.org/10.1007/BF02017100>
+
+Apiola, M., Saqr, M., & López-Pernas, S. (2023). The hands that made
+computing education research: Top authors, networks, collaboration and
+newcomers. In M. Apiola, S. López-Pernas, & M. Saqr (Eds.), *Past,
+present and future of computing education research: A global
+perspective* (pp. 101–119). Springer.
+<https://doi.org/10.1007/978-3-031-25336-2_6>
+
+Apiola, M., Saqr, M., López-Pernas, S., & Tedre, M. (2022). Computing
+education research compiled: Keyword trends, building blocks, creators,
+and dissemination. *IEEE Access, 10*, 27041–27068.
+<https://doi.org/10.1109/ACCESS.2022.3157609>
+
+Kaplan, E. L., & Meier, P. (1958). Nonparametric estimation from
+incomplete observations. *Journal of the American Statistical
+Association, 53*(282), 457–481.
+<https://doi.org/10.1080/01621459.1958.10501452>
+
+López-Pernas, S., Saqr, M., & Apiola, M. (2023). Scientometrics: A
+concise introduction and a detailed methodology for mapping the
+scientific field of computing education research. In M. Apiola, S.
+López-Pernas, & M. Saqr (Eds.), *Past, present and future of computing
+education research: A global perspective* (pp. 79–99). Springer.
+<https://doi.org/10.1007/978-3-031-25336-2_5>
+
+Price, D. J. de S., & Gürsey, S. (1975). Studies in scientometrics I:
+Transience and continuance in scientific authorship. *Ciência da
+Informação, 4*(1), 27–40.
+
+Subramanyam, K. (1983). Bibliometric studies of research collaboration:
+A review. *Journal of Information Science, 6*(1), 33–38.
+<https://doi.org/10.1177/016555158300600105>

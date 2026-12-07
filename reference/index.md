@@ -4,95 +4,7 @@
 
 - [`scientometrics`](https://pak.dynasite.org/scientometrics/reference/scientometrics-package.md)
   [`scientometrics-package`](https://pak.dynasite.org/scientometrics/reference/scientometrics-package.md)
-  : scientometrics: cleaning, describing and mapping scholarly
-  literature
-- [`renamed`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`read_data`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`read_formats`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`data_search`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_data`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`stack_sources`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`filter_years`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`replace_data`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`duplicates`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`remove_duplicates`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`as_tidy`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`as_bibliometrix`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`from_bibnets`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`to_long`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`to_wide`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`completeness`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`analysis`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_authors`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`dominance_factor`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_status`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`collaboration`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`fit_lotka`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_turnover`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_survival`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_joiners`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_order`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`infer_gender`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_gender`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_keywords`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`extract_keywords`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`keywords_merge`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`keyword_status`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`thematic_map`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`thematic_evolution`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`conceptual_structure`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`suggest_merges`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`review_sheet`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`review_report`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`ask_ai`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_references`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`reference_table`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`list_references`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`match_references`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`cited_references`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`reference_years_by_period`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`cited`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`normalized_citations`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`disruption_index`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`local_citations_of`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`historiograph_of`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`novelty_index`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`fit_bradford`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`extract_countries`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_institutions`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`institutions_merge`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`list_institutions`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`field_status`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`growth`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`life_cycle`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`coupling_map`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`analyse_networks`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_bands`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_bar`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_map`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_network`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_alluvial`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_treemap`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_marimekko`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_waffle`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`save_figures`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`result_get`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`export_table`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`get_key`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`set_key`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`remove_key`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`keys`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`describe`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`frequencies`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`trends`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`distribution`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`concentration`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`thresholds`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`combinations`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`cooccurrence`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`trend_topics`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`hindex`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  : The earlier names of the functions
+  : scientometrics: Bibliometric Analysis for Science of Science
 
 ## Subjects
 
@@ -125,10 +37,13 @@ the subject and the function of each.
 - [`field()`](https://pak.dynasite.org/scientometrics/reference/field.md)
   : field(): the analyses of a field as a whole
 - [`networks()`](https://pak.dynasite.org/scientometrics/reference/networks.md)
-  : Build a bibliometric network of authors, keywords, sources,
-  references or papers
-- [`print(`*`<scientometrics_bundle>`*`)`](https://pak.dynasite.org/scientometrics/reference/print.scientometrics_bundle.md)
-  : Print the result of a subject
+  : Construct and measure a bibliometric network
+- [`print(`*`<scientometrics_comparison>`*`)`](https://pak.dynasite.org/scientometrics/reference/compare.md)
+  [`as.data.frame(`*`<scientometrics_comparison>`*`)`](https://pak.dynasite.org/scientometrics/reference/compare.md)
+  [`summary(`*`<scientometrics_comparison>`*`)`](https://pak.dynasite.org/scientometrics/reference/compare.md)
+  [`plot(`*`<scientometrics_comparison>`*`)`](https://pak.dynasite.org/scientometrics/reference/compare.md)
+  [`knit_print(`*`<scientometrics_comparison>`*`)`](https://pak.dynasite.org/scientometrics/reference/compare.md)
+  : Compare analyses between groups of papers
 
 ## Data
 
@@ -148,7 +63,7 @@ Read, clean, filter and reshape a bibliography.
   [`summary(`*`<scientometrics_analysis>`*`)`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md)
   [`print(`*`<scientometrics_analysis>`*`)`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md)
   [`plot(`*`<scientometrics_analysis>`*`)`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md)
-  : Run every descriptive table of a corpus in one call
+  : Compute all descriptive tables of a corpus
 - [`data_duplicates()`](https://pak.dynasite.org/scientometrics/reference/data_duplicates.md)
   : List the records that may be one paper twice
 - [`data_filter()`](https://pak.dynasite.org/scientometrics/reference/data_filter.md)
@@ -171,96 +86,9 @@ Read, clean, filter and reshape a bibliography.
 - [`data_tidy()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md)
   [`data_bibliometrix()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md)
   : Give a bibliography plain column names and an id for every paper
-- [`renamed`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`read_data`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`read_formats`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`data_search`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_data`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`stack_sources`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`filter_years`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`replace_data`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`duplicates`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`remove_duplicates`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`as_tidy`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`as_bibliometrix`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`from_bibnets`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`to_long`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`to_wide`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`completeness`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`analysis`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_authors`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`dominance_factor`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_status`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`collaboration`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`fit_lotka`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_turnover`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_survival`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_joiners`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_order`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`infer_gender`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_gender`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_keywords`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`extract_keywords`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`keywords_merge`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`keyword_status`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`thematic_map`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`thematic_evolution`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`conceptual_structure`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`suggest_merges`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`review_sheet`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`review_report`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`ask_ai`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_references`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`reference_table`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`list_references`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`match_references`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`cited_references`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`reference_years_by_period`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`cited`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`normalized_citations`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`disruption_index`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`local_citations_of`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`historiograph_of`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`novelty_index`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`fit_bradford`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`extract_countries`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_institutions`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`institutions_merge`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`list_institutions`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`field_status`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`growth`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`life_cycle`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`coupling_map`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`analyse_networks`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_bands`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_bar`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_map`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_network`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_alluvial`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_treemap`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_marimekko`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_waffle`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`save_figures`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`result_get`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`export_table`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`get_key`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`set_key`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`remove_key`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`keys`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`describe`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`frequencies`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`trends`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`distribution`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`concentration`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`thresholds`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`combinations`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`cooccurrence`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`trend_topics`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`hindex`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  : The earlier names of the functions
 - [`computational_thinking`](https://pak.dynasite.org/scientometrics/reference/computational_thinking.md)
   : Computational thinking in the venues of computing education research
-- [`nordic_gender_equality`](https://pak.dynasite.org/scientometrics/reference/nordic_gender_equality.md)
+- [`gendernordics`](https://pak.dynasite.org/scientometrics/reference/gendernordics.md)
   : Gender equality in the research of the Nordic countries
 - [`key_set()`](https://pak.dynasite.org/scientometrics/reference/key_list.md)
   [`key_get()`](https://pak.dynasite.org/scientometrics/reference/key_list.md)
@@ -275,12 +103,11 @@ Read, clean, filter and reshape a bibliography.
 The corpus as a whole and its development.
 
 - [`field_growth()`](https://pak.dynasite.org/scientometrics/reference/field_growth.md)
-  : Estimate the annual growth rate and doubling time of the production
+  : Estimate the growth rate and doubling time of a field
 - [`field_lifecycle()`](https://pak.dynasite.org/scientometrics/reference/field_lifecycle.md)
-  : Fit a logistic life cycle to the papers per year
+  : Fit a logistic life cycle to the annual number of papers
 - [`field_trends()`](https://pak.dynasite.org/scientometrics/reference/field_trends.md)
-  : Measure the indicators of a field year by year and test each for a
-  trend
+  : Test trends in the annual indicators of a research field
 - [`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
   [`author_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
   [`source_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
@@ -288,7 +115,7 @@ The corpus as a whole and its development.
   [`institution_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
   [`type_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
   [`field_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
-  : Describe a corpus, or the entries of one of its fields
+  : Describe a corpus and the entries of its fields
 - [`keyword_trends()`](https://pak.dynasite.org/scientometrics/reference/keyword_trends.md)
   [`author_trends()`](https://pak.dynasite.org/scientometrics/reference/keyword_trends.md)
   [`source_trends()`](https://pak.dynasite.org/scientometrics/reference/keyword_trends.md)
@@ -296,95 +123,8 @@ The corpus as a whole and its development.
   [`institution_trends()`](https://pak.dynasite.org/scientometrics/reference/keyword_trends.md)
   [`type_trends()`](https://pak.dynasite.org/scientometrics/reference/keyword_trends.md)
   [`field_production()`](https://pak.dynasite.org/scientometrics/reference/keyword_trends.md)
-  : Count papers per year, in all or for the most frequent entries, and
-  test their trends
-- [`renamed`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`read_data`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`read_formats`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`data_search`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_data`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`stack_sources`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`filter_years`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`replace_data`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`duplicates`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`remove_duplicates`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`as_tidy`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`as_bibliometrix`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`from_bibnets`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`to_long`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`to_wide`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`completeness`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`analysis`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_authors`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`dominance_factor`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_status`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`collaboration`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`fit_lotka`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_turnover`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_survival`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_joiners`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_order`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`infer_gender`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_gender`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_keywords`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`extract_keywords`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`keywords_merge`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`keyword_status`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`thematic_map`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`thematic_evolution`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`conceptual_structure`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`suggest_merges`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`review_sheet`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`review_report`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`ask_ai`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_references`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`reference_table`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`list_references`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`match_references`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`cited_references`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`reference_years_by_period`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`cited`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`normalized_citations`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`disruption_index`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`local_citations_of`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`historiograph_of`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`novelty_index`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`fit_bradford`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`extract_countries`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_institutions`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`institutions_merge`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`list_institutions`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`field_status`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`growth`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`life_cycle`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`coupling_map`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`analyse_networks`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_bands`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_bar`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_map`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_network`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_alluvial`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_treemap`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_marimekko`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_waffle`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`save_figures`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`result_get`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`export_table`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`get_key`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`set_key`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`remove_key`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`keys`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`describe`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`frequencies`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`trends`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`distribution`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`concentration`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`thresholds`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`combinations`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`cooccurrence`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`trend_topics`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`hindex`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  : The earlier names of the functions
+  : Test monotonic trends in the prevalence of keywords, authors,
+  sources, countries and institutions
 
 ## Authors and authorship
 
@@ -394,40 +134,35 @@ describe the community.
 - [`author_clean()`](https://pak.dynasite.org/scientometrics/reference/author_clean.md)
   : Give each author one written name
 - [`author_dominance()`](https://pak.dynasite.org/scientometrics/reference/author_dominance.md)
-  : Measure how often authors lead the multi-authored papers they write
+  : Estimate the dominance factor of authors
 - [`author_hindex()`](https://pak.dynasite.org/scientometrics/reference/author_hindex.md)
   [`source_hindex()`](https://pak.dynasite.org/scientometrics/reference/author_hindex.md)
-  : Compute the h-, g-, m- and i10-index of each author or source
+  : Compute the h-index and related indices of authors and sources
 - [`author_mobility()`](https://pak.dynasite.org/scientometrics/reference/author_mobility.md)
-  : Find the authors who move: migrants and travellers between countries
-  or institutions
+  : Classify the international and institutional mobility of authors
 - [`author_positions()`](https://pak.dynasite.org/scientometrics/reference/author_positions.md)
-  : Count the places of each author on the byline and the credit they
-  take
+  : Estimate byline positions and authorship credit
 - [`author_production()`](https://pak.dynasite.org/scientometrics/reference/author_production.md)
-  : Count the papers and citations of the most productive authors, year
-  by year
+  : Describe the production of authors over time
 - [`keyword_combinations()`](https://pak.dynasite.org/scientometrics/reference/keyword_combinations.md)
   [`author_combinations()`](https://pak.dynasite.org/scientometrics/reference/keyword_combinations.md)
   [`country_combinations()`](https://pak.dynasite.org/scientometrics/reference/keyword_combinations.md)
   [`institution_combinations()`](https://pak.dynasite.org/scientometrics/reference/keyword_combinations.md)
-  : Count the papers that carry each combination of the most frequent
-  entries
+  : Count the combinations of the most frequent entries of a field
 - [`keyword_concentration()`](https://pak.dynasite.org/scientometrics/reference/keyword_concentration.md)
   [`author_concentration()`](https://pak.dynasite.org/scientometrics/reference/keyword_concentration.md)
   [`source_concentration()`](https://pak.dynasite.org/scientometrics/reference/keyword_concentration.md)
   [`country_concentration()`](https://pak.dynasite.org/scientometrics/reference/keyword_concentration.md)
   [`institution_concentration()`](https://pak.dynasite.org/scientometrics/reference/keyword_concentration.md)
   [`type_concentration()`](https://pak.dynasite.org/scientometrics/reference/keyword_concentration.md)
-  : Measure how concentrated the papers are among the entries of a field
+  : Measure the concentration of papers among the entries of a field
 - [`keyword_cooccurrence()`](https://pak.dynasite.org/scientometrics/reference/keyword_cooccurrence.md)
   [`author_cooccurrence()`](https://pak.dynasite.org/scientometrics/reference/keyword_cooccurrence.md)
   [`source_cooccurrence()`](https://pak.dynasite.org/scientometrics/reference/keyword_cooccurrence.md)
   [`country_cooccurrence()`](https://pak.dynasite.org/scientometrics/reference/keyword_cooccurrence.md)
   [`institution_cooccurrence()`](https://pak.dynasite.org/scientometrics/reference/keyword_cooccurrence.md)
   [`type_cooccurrence()`](https://pak.dynasite.org/scientometrics/reference/keyword_cooccurrence.md)
-  : Count the papers that share an entry of one field and an entry of
-  another
+  : Cross-tabulate the entries of two fields
 - [`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
   [`author_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
   [`source_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
@@ -435,7 +170,7 @@ describe the community.
   [`institution_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
   [`type_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
   [`field_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
-  : Describe a corpus, or the entries of one of its fields
+  : Describe a corpus and the entries of its fields
 - [`keyword_distribution()`](https://pak.dynasite.org/scientometrics/reference/keyword_distribution.md)
   [`author_distribution()`](https://pak.dynasite.org/scientometrics/reference/keyword_distribution.md)
   [`source_distribution()`](https://pak.dynasite.org/scientometrics/reference/keyword_distribution.md)
@@ -443,21 +178,21 @@ describe the community.
   [`institution_distribution()`](https://pak.dynasite.org/scientometrics/reference/keyword_distribution.md)
   [`type_distribution()`](https://pak.dynasite.org/scientometrics/reference/keyword_distribution.md)
   [`citation_distribution()`](https://pak.dynasite.org/scientometrics/reference/keyword_distribution.md)
-  : Tabulate the papers per entry or the citations per paper
+  : Tabulate the distribution of papers per entry
 - [`keyword_thresholds()`](https://pak.dynasite.org/scientometrics/reference/keyword_thresholds.md)
   [`author_thresholds()`](https://pak.dynasite.org/scientometrics/reference/keyword_thresholds.md)
   [`source_thresholds()`](https://pak.dynasite.org/scientometrics/reference/keyword_thresholds.md)
   [`country_thresholds()`](https://pak.dynasite.org/scientometrics/reference/keyword_thresholds.md)
   [`institution_thresholds()`](https://pak.dynasite.org/scientometrics/reference/keyword_thresholds.md)
   [`type_thresholds()`](https://pak.dynasite.org/scientometrics/reference/keyword_thresholds.md)
-  : Count the entries of a field that reach each number of papers
+  : Count the entries with at least a given number of papers
 - [`keyword_timing()`](https://pak.dynasite.org/scientometrics/reference/keyword_timing.md)
   [`author_timing()`](https://pak.dynasite.org/scientometrics/reference/keyword_timing.md)
   [`source_timing()`](https://pak.dynasite.org/scientometrics/reference/keyword_timing.md)
   [`country_timing()`](https://pak.dynasite.org/scientometrics/reference/keyword_timing.md)
   [`institution_timing()`](https://pak.dynasite.org/scientometrics/reference/keyword_timing.md)
   [`type_timing()`](https://pak.dynasite.org/scientometrics/reference/keyword_timing.md)
-  : Find the years in which each term of a field is used
+  : Summarise the period of use of keywords and other entries
 - [`keyword_trends()`](https://pak.dynasite.org/scientometrics/reference/keyword_trends.md)
   [`author_trends()`](https://pak.dynasite.org/scientometrics/reference/keyword_trends.md)
   [`source_trends()`](https://pak.dynasite.org/scientometrics/reference/keyword_trends.md)
@@ -465,129 +200,34 @@ describe the community.
   [`institution_trends()`](https://pak.dynasite.org/scientometrics/reference/keyword_trends.md)
   [`type_trends()`](https://pak.dynasite.org/scientometrics/reference/keyword_trends.md)
   [`field_production()`](https://pak.dynasite.org/scientometrics/reference/keyword_trends.md)
-  : Count papers per year, in all or for the most frequent entries, and
-  test their trends
-- [`renamed`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`read_data`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`read_formats`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`data_search`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_data`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`stack_sources`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`filter_years`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`replace_data`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`duplicates`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`remove_duplicates`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`as_tidy`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`as_bibliometrix`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`from_bibnets`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`to_long`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`to_wide`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`completeness`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`analysis`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_authors`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`dominance_factor`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_status`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`collaboration`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`fit_lotka`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_turnover`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_survival`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_joiners`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_order`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`infer_gender`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_gender`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_keywords`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`extract_keywords`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`keywords_merge`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`keyword_status`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`thematic_map`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`thematic_evolution`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`conceptual_structure`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`suggest_merges`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`review_sheet`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`review_report`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`ask_ai`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_references`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`reference_table`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`list_references`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`match_references`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`cited_references`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`reference_years_by_period`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`cited`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`normalized_citations`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`disruption_index`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`local_citations_of`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`historiograph_of`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`novelty_index`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`fit_bradford`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`extract_countries`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_institutions`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`institutions_merge`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`list_institutions`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`field_status`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`growth`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`life_cycle`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`coupling_map`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`analyse_networks`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_bands`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_bar`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_map`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_network`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_alluvial`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_treemap`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_marimekko`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_waffle`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`save_figures`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`result_get`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`export_table`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`get_key`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`set_key`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`remove_key`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`keys`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`describe`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`frequencies`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`trends`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`distribution`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`concentration`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`thresholds`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`combinations`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`cooccurrence`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`trend_topics`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`hindex`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  : The earlier names of the functions
+  : Test monotonic trends in the prevalence of keywords, authors,
+  sources, countries and institutions
 - [`authorship_collaboration()`](https://pak.dynasite.org/scientometrics/reference/authorship_collaboration.md)
-  : Measure co-authorship in the whole corpus and in each year
+  : Measure co-authorship by year
 - [`authorship_joiners()`](https://pak.dynasite.org/scientometrics/reference/authorship_joiners.md)
-  : Measure the newcomers and the freshness of the teams of each year
+  : Estimate newcomers and team freshness by year
 - [`authorship_lotka()`](https://pak.dynasite.org/scientometrics/reference/authorship_lotka.md)
   : Fit Lotka's law to the number of papers per author
 - [`authorship_order()`](https://pak.dynasite.org/scientometrics/reference/authorship_order.md)
-  : Count the bylines in alphabetical order against those in order by
-  chance
+  : Estimate the prevalence of alphabetical author order
 - [`authorship_survival()`](https://pak.dynasite.org/scientometrics/reference/authorship_survival.md)
-  : Follow cohorts of authors from their first paper until they stop
-  publishing
+  : Estimate the survival of author cohorts
 - [`authorship_trends()`](https://pak.dynasite.org/scientometrics/reference/authorship_trends.md)
-  : Measure the authors of a field year by year and test each indicator
-  for a trend
+  : Test trends in the author community of a research field
 - [`authorship_turnover()`](https://pak.dynasite.org/scientometrics/reference/authorship_turnover.md)
-  : Sort the authors of each year into newcomers, transients,
-  terminators and continuants
+  : Classify the annual turnover of authors
 - [`gender_authorship()`](https://pak.dynasite.org/scientometrics/reference/gender_authorship.md)
-  : Count the women among the authorships, by place on the byline and by
-  year
+  : Estimate the share of women among authorships
 - [`gender_descriptives()`](https://pak.dynasite.org/scientometrics/reference/gender_descriptives.md)
-  : Count the women and men of a bibliography, and describe the papers
-  each leads
+  : Describe women and men among authors and lead authors
 - [`gender_homophily()`](https://pak.dynasite.org/scientometrics/reference/gender_homophily.md)
-  : Test whether men and women co-author with their own gender more than
-  chance
+  : Test gender homophily in co-authorship
 - [`gender_infer()`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md)
-  : Assign a gender to each author from the given name
+  : Infer the gender of authors from given names
 - [`gender_terms()`](https://pak.dynasite.org/scientometrics/reference/gender_terms.md)
   : List the terms that mark a paper as about gender
 - [`team_impact()`](https://pak.dynasite.org/scientometrics/reference/team_impact.md)
-  : Compare the citations of team papers with those of solo papers, year
-  by year
+  : Estimate the relative citation impact of teams
 
 ## Keywords, vocabulary and themes
 
@@ -597,23 +237,21 @@ describe the community.
   [`author_combinations()`](https://pak.dynasite.org/scientometrics/reference/keyword_combinations.md)
   [`country_combinations()`](https://pak.dynasite.org/scientometrics/reference/keyword_combinations.md)
   [`institution_combinations()`](https://pak.dynasite.org/scientometrics/reference/keyword_combinations.md)
-  : Count the papers that carry each combination of the most frequent
-  entries
+  : Count the combinations of the most frequent entries of a field
 - [`keyword_concentration()`](https://pak.dynasite.org/scientometrics/reference/keyword_concentration.md)
   [`author_concentration()`](https://pak.dynasite.org/scientometrics/reference/keyword_concentration.md)
   [`source_concentration()`](https://pak.dynasite.org/scientometrics/reference/keyword_concentration.md)
   [`country_concentration()`](https://pak.dynasite.org/scientometrics/reference/keyword_concentration.md)
   [`institution_concentration()`](https://pak.dynasite.org/scientometrics/reference/keyword_concentration.md)
   [`type_concentration()`](https://pak.dynasite.org/scientometrics/reference/keyword_concentration.md)
-  : Measure how concentrated the papers are among the entries of a field
+  : Measure the concentration of papers among the entries of a field
 - [`keyword_cooccurrence()`](https://pak.dynasite.org/scientometrics/reference/keyword_cooccurrence.md)
   [`author_cooccurrence()`](https://pak.dynasite.org/scientometrics/reference/keyword_cooccurrence.md)
   [`source_cooccurrence()`](https://pak.dynasite.org/scientometrics/reference/keyword_cooccurrence.md)
   [`country_cooccurrence()`](https://pak.dynasite.org/scientometrics/reference/keyword_cooccurrence.md)
   [`institution_cooccurrence()`](https://pak.dynasite.org/scientometrics/reference/keyword_cooccurrence.md)
   [`type_cooccurrence()`](https://pak.dynasite.org/scientometrics/reference/keyword_cooccurrence.md)
-  : Count the papers that share an entry of one field and an entry of
-  another
+  : Cross-tabulate the entries of two fields
 - [`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
   [`author_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
   [`source_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
@@ -621,7 +259,7 @@ describe the community.
   [`institution_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
   [`type_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
   [`field_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
-  : Describe a corpus, or the entries of one of its fields
+  : Describe a corpus and the entries of its fields
 - [`keyword_distribution()`](https://pak.dynasite.org/scientometrics/reference/keyword_distribution.md)
   [`author_distribution()`](https://pak.dynasite.org/scientometrics/reference/keyword_distribution.md)
   [`source_distribution()`](https://pak.dynasite.org/scientometrics/reference/keyword_distribution.md)
@@ -629,7 +267,7 @@ describe the community.
   [`institution_distribution()`](https://pak.dynasite.org/scientometrics/reference/keyword_distribution.md)
   [`type_distribution()`](https://pak.dynasite.org/scientometrics/reference/keyword_distribution.md)
   [`citation_distribution()`](https://pak.dynasite.org/scientometrics/reference/keyword_distribution.md)
-  : Tabulate the papers per entry or the citations per paper
+  : Tabulate the distribution of papers per entry
 - [`keyword_extract()`](https://pak.dynasite.org/scientometrics/reference/keyword_extract.md)
   : Read keywords out of the abstracts
 - [`keyword_merge()`](https://pak.dynasite.org/scientometrics/reference/keyword_merge.md)
@@ -640,14 +278,14 @@ describe the community.
   [`country_thresholds()`](https://pak.dynasite.org/scientometrics/reference/keyword_thresholds.md)
   [`institution_thresholds()`](https://pak.dynasite.org/scientometrics/reference/keyword_thresholds.md)
   [`type_thresholds()`](https://pak.dynasite.org/scientometrics/reference/keyword_thresholds.md)
-  : Count the entries of a field that reach each number of papers
+  : Count the entries with at least a given number of papers
 - [`keyword_timing()`](https://pak.dynasite.org/scientometrics/reference/keyword_timing.md)
   [`author_timing()`](https://pak.dynasite.org/scientometrics/reference/keyword_timing.md)
   [`source_timing()`](https://pak.dynasite.org/scientometrics/reference/keyword_timing.md)
   [`country_timing()`](https://pak.dynasite.org/scientometrics/reference/keyword_timing.md)
   [`institution_timing()`](https://pak.dynasite.org/scientometrics/reference/keyword_timing.md)
   [`type_timing()`](https://pak.dynasite.org/scientometrics/reference/keyword_timing.md)
-  : Find the years in which each term of a field is used
+  : Summarise the period of use of keywords and other entries
 - [`keyword_trends()`](https://pak.dynasite.org/scientometrics/reference/keyword_trends.md)
   [`author_trends()`](https://pak.dynasite.org/scientometrics/reference/keyword_trends.md)
   [`source_trends()`](https://pak.dynasite.org/scientometrics/reference/keyword_trends.md)
@@ -655,105 +293,16 @@ describe the community.
   [`institution_trends()`](https://pak.dynasite.org/scientometrics/reference/keyword_trends.md)
   [`type_trends()`](https://pak.dynasite.org/scientometrics/reference/keyword_trends.md)
   [`field_production()`](https://pak.dynasite.org/scientometrics/reference/keyword_trends.md)
-  : Count papers per year, in all or for the most frequent entries, and
-  test their trends
-- [`renamed`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`read_data`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`read_formats`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`data_search`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_data`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`stack_sources`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`filter_years`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`replace_data`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`duplicates`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`remove_duplicates`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`as_tidy`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`as_bibliometrix`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`from_bibnets`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`to_long`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`to_wide`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`completeness`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`analysis`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_authors`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`dominance_factor`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_status`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`collaboration`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`fit_lotka`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_turnover`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_survival`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_joiners`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_order`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`infer_gender`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_gender`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_keywords`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`extract_keywords`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`keywords_merge`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`keyword_status`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`thematic_map`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`thematic_evolution`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`conceptual_structure`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`suggest_merges`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`review_sheet`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`review_report`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`ask_ai`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_references`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`reference_table`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`list_references`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`match_references`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`cited_references`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`reference_years_by_period`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`cited`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`normalized_citations`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`disruption_index`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`local_citations_of`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`historiograph_of`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`novelty_index`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`fit_bradford`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`extract_countries`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_institutions`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`institutions_merge`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`list_institutions`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`field_status`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`growth`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`life_cycle`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`coupling_map`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`analyse_networks`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_bands`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_bar`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_map`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_network`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_alluvial`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_treemap`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_marimekko`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_waffle`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`save_figures`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`result_get`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`export_table`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`get_key`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`set_key`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`remove_key`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`keys`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`describe`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`frequencies`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`trends`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`distribution`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`concentration`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`thresholds`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`combinations`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`cooccurrence`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`trend_topics`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`hindex`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  : The earlier names of the functions
+  : Test monotonic trends in the prevalence of keywords, authors,
+  sources, countries and institutions
 - [`vocabulary_trends()`](https://pak.dynasite.org/scientometrics/reference/vocabulary_trends.md)
-  : Measure the keywords of a field year by year and keyword by keyword
+  : Test trends in the keywords of a research field
 - [`theme_evolution()`](https://pak.dynasite.org/scientometrics/reference/theme_evolution.md)
-  : Follow the themes of a field from one period to the next
+  : Measure the continuity of research themes between periods
 - [`theme_map()`](https://pak.dynasite.org/scientometrics/reference/theme_map.md)
-  : Map the themes of a field by their centrality and density: Callon's
-  strategic diagram
+  : Map research themes by Callon centrality and density
 - [`theme_structure()`](https://pak.dynasite.org/scientometrics/reference/theme_structure.md)
-  : Map the terms of a field on a plane and cluster them: its conceptual
-  structure
+  : Map the conceptual structure of a field by factorial analysis
 - [`review_ai()`](https://pak.dynasite.org/scientometrics/reference/review_ai.md)
   : Ask a language model to judge suggested keyword merges
 - [`review_read()`](https://pak.dynasite.org/scientometrics/reference/review_read.md)
@@ -762,41 +311,26 @@ describe the community.
   : Suggest pairs of keywords that may name one concept
 - [`review_write()`](https://pak.dynasite.org/scientometrics/reference/review_write.md)
   : Write suggested keyword merges to a sheet for a person to check
-- [`as.data.frame(`*`<saqr_proposals>`*`)`](https://pak.dynasite.org/scientometrics/reference/as.data.frame.saqr_proposals.md)
-  : Tables of suggested keyword merges
-- [`head(`*`<saqr_proposals>`*`)`](https://pak.dynasite.org/scientometrics/reference/head.saqr_proposals.md)
-  : Keep the first suggested keyword merges
-- [`print(`*`<saqr_proposals>`*`)`](https://pak.dynasite.org/scientometrics/reference/print.saqr_proposals.md)
-  : Print suggested keyword merges
-- [`summary(`*`<saqr_proposals>`*`)`](https://pak.dynasite.org/scientometrics/reference/summary.saqr_proposals.md)
-  : Count suggested keyword merges by how they were found
-- [`as.data.frame(`*`<saqr_review>`*`)`](https://pak.dynasite.org/scientometrics/reference/as.data.frame.saqr_review.md)
-  : Tables of a keyword review report
-- [`print(`*`<saqr_review>`*`)`](https://pak.dynasite.org/scientometrics/reference/print.saqr_review.md)
-  : Print a keyword review report
-- [`summary(`*`<saqr_review>`*`)`](https://pak.dynasite.org/scientometrics/reference/summary.saqr_review.md)
-  : Count the decisions of a keyword review
 
 ## Sources, countries, institutions and document types
 
 - [`author_hindex()`](https://pak.dynasite.org/scientometrics/reference/author_hindex.md)
   [`source_hindex()`](https://pak.dynasite.org/scientometrics/reference/author_hindex.md)
-  : Compute the h-, g-, m- and i10-index of each author or source
+  : Compute the h-index and related indices of authors and sources
 - [`keyword_concentration()`](https://pak.dynasite.org/scientometrics/reference/keyword_concentration.md)
   [`author_concentration()`](https://pak.dynasite.org/scientometrics/reference/keyword_concentration.md)
   [`source_concentration()`](https://pak.dynasite.org/scientometrics/reference/keyword_concentration.md)
   [`country_concentration()`](https://pak.dynasite.org/scientometrics/reference/keyword_concentration.md)
   [`institution_concentration()`](https://pak.dynasite.org/scientometrics/reference/keyword_concentration.md)
   [`type_concentration()`](https://pak.dynasite.org/scientometrics/reference/keyword_concentration.md)
-  : Measure how concentrated the papers are among the entries of a field
+  : Measure the concentration of papers among the entries of a field
 - [`keyword_cooccurrence()`](https://pak.dynasite.org/scientometrics/reference/keyword_cooccurrence.md)
   [`author_cooccurrence()`](https://pak.dynasite.org/scientometrics/reference/keyword_cooccurrence.md)
   [`source_cooccurrence()`](https://pak.dynasite.org/scientometrics/reference/keyword_cooccurrence.md)
   [`country_cooccurrence()`](https://pak.dynasite.org/scientometrics/reference/keyword_cooccurrence.md)
   [`institution_cooccurrence()`](https://pak.dynasite.org/scientometrics/reference/keyword_cooccurrence.md)
   [`type_cooccurrence()`](https://pak.dynasite.org/scientometrics/reference/keyword_cooccurrence.md)
-  : Count the papers that share an entry of one field and an entry of
-  another
+  : Cross-tabulate the entries of two fields
 - [`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
   [`author_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
   [`source_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
@@ -804,7 +338,7 @@ describe the community.
   [`institution_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
   [`type_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
   [`field_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
-  : Describe a corpus, or the entries of one of its fields
+  : Describe a corpus and the entries of its fields
 - [`keyword_distribution()`](https://pak.dynasite.org/scientometrics/reference/keyword_distribution.md)
   [`author_distribution()`](https://pak.dynasite.org/scientometrics/reference/keyword_distribution.md)
   [`source_distribution()`](https://pak.dynasite.org/scientometrics/reference/keyword_distribution.md)
@@ -812,21 +346,21 @@ describe the community.
   [`institution_distribution()`](https://pak.dynasite.org/scientometrics/reference/keyword_distribution.md)
   [`type_distribution()`](https://pak.dynasite.org/scientometrics/reference/keyword_distribution.md)
   [`citation_distribution()`](https://pak.dynasite.org/scientometrics/reference/keyword_distribution.md)
-  : Tabulate the papers per entry or the citations per paper
+  : Tabulate the distribution of papers per entry
 - [`keyword_thresholds()`](https://pak.dynasite.org/scientometrics/reference/keyword_thresholds.md)
   [`author_thresholds()`](https://pak.dynasite.org/scientometrics/reference/keyword_thresholds.md)
   [`source_thresholds()`](https://pak.dynasite.org/scientometrics/reference/keyword_thresholds.md)
   [`country_thresholds()`](https://pak.dynasite.org/scientometrics/reference/keyword_thresholds.md)
   [`institution_thresholds()`](https://pak.dynasite.org/scientometrics/reference/keyword_thresholds.md)
   [`type_thresholds()`](https://pak.dynasite.org/scientometrics/reference/keyword_thresholds.md)
-  : Count the entries of a field that reach each number of papers
+  : Count the entries with at least a given number of papers
 - [`keyword_timing()`](https://pak.dynasite.org/scientometrics/reference/keyword_timing.md)
   [`author_timing()`](https://pak.dynasite.org/scientometrics/reference/keyword_timing.md)
   [`source_timing()`](https://pak.dynasite.org/scientometrics/reference/keyword_timing.md)
   [`country_timing()`](https://pak.dynasite.org/scientometrics/reference/keyword_timing.md)
   [`institution_timing()`](https://pak.dynasite.org/scientometrics/reference/keyword_timing.md)
   [`type_timing()`](https://pak.dynasite.org/scientometrics/reference/keyword_timing.md)
-  : Find the years in which each term of a field is used
+  : Summarise the period of use of keywords and other entries
 - [`keyword_trends()`](https://pak.dynasite.org/scientometrics/reference/keyword_trends.md)
   [`author_trends()`](https://pak.dynasite.org/scientometrics/reference/keyword_trends.md)
   [`source_trends()`](https://pak.dynasite.org/scientometrics/reference/keyword_trends.md)
@@ -834,21 +368,19 @@ describe the community.
   [`institution_trends()`](https://pak.dynasite.org/scientometrics/reference/keyword_trends.md)
   [`type_trends()`](https://pak.dynasite.org/scientometrics/reference/keyword_trends.md)
   [`field_production()`](https://pak.dynasite.org/scientometrics/reference/keyword_trends.md)
-  : Count papers per year, in all or for the most frequent entries, and
-  test their trends
+  : Test monotonic trends in the prevalence of keywords, authors,
+  sources, countries and institutions
 - [`source_bradford()`](https://pak.dynasite.org/scientometrics/reference/source_bradford.md)
-  : Cut the sources into Bradford's zones and find the core
+  : Fit Bradford's law to the papers per source
 - [`country_collaboration()`](https://pak.dynasite.org/scientometrics/reference/country_collaboration.md)
-  : Count the corresponding authors' countries, with single- and
-  multiple-country papers
+  : Measure international collaboration by country
 - [`country_extract()`](https://pak.dynasite.org/scientometrics/reference/country_extract.md)
   : Read the country of each author from the addresses
 - [`keyword_combinations()`](https://pak.dynasite.org/scientometrics/reference/keyword_combinations.md)
   [`author_combinations()`](https://pak.dynasite.org/scientometrics/reference/keyword_combinations.md)
   [`country_combinations()`](https://pak.dynasite.org/scientometrics/reference/keyword_combinations.md)
   [`institution_combinations()`](https://pak.dynasite.org/scientometrics/reference/keyword_combinations.md)
-  : Count the papers that carry each combination of the most frequent
-  entries
+  : Count the combinations of the most frequent entries of a field
 - [`institution_clean()`](https://pak.dynasite.org/scientometrics/reference/institution_clean.md)
   : Read the institutions of each paper from its addresses and give each
   one name
@@ -860,146 +392,48 @@ describe the community.
 ## References and citations
 
 - [`reference_age()`](https://pak.dynasite.org/scientometrics/reference/reference_age.md)
-  : Measure how old the references of a corpus are, year by year
+  : Measure the age of cited references
 - [`reference_bursts()`](https://pak.dynasite.org/scientometrics/reference/reference_bursts.md)
-  : Find the bursts of citation to cited works
+  : Detect citation bursts of cited works
 - [`reference_clean()`](https://pak.dynasite.org/scientometrics/reference/reference_clean.md)
   : Give each cited work one written form
 - [`reference_concentration()`](https://pak.dynasite.org/scientometrics/reference/reference_concentration.md)
-  : Measure how concentrated the citations to cited works are, year by
-  year
+  : Measure the concentration of citations over cited works
 - [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md)
-  : Read the cited references of a corpus into one table, once
+  : Extract the cited references of a bibliography
 - [`reference_list()`](https://pak.dynasite.org/scientometrics/reference/reference_list.md)
   : List the cited references of a bibliography with the papers citing
   each
 - [`reference_match()`](https://pak.dynasite.org/scientometrics/reference/reference_match.md)
-  : Link each cited reference to the paper of the data it cites
+  : Match cited references to the papers of a corpus
 - [`reference_periods()`](https://pak.dynasite.org/scientometrics/reference/reference_periods.md)
-  : Find the cited years a field keeps citing, period by period
-  (multi-RPYS)
+  : Detect persistent historical roots by citing period
 - [`reference_ranking()`](https://pak.dynasite.org/scientometrics/reference/reference_ranking.md)
-  : Count the most cited works, cited authors or cited sources in the
-  reference lists
+  : Rank cited works, cited authors and cited sources
 - [`reference_read()`](https://pak.dynasite.org/scientometrics/reference/reference_read.md)
-  : Read the cited references of exports into one table, file by file
+  : Read the cited references of export files
 - [`reference_resolve()`](https://pak.dynasite.org/scientometrics/reference/reference_resolve.md)
   : Write the references of OpenAlex data as references
 - [`reference_survival()`](https://pak.dynasite.org/scientometrics/reference/reference_survival.md)
-  : Estimate how long cited works go on being cited
+  : Estimate the survival of cited works
 - [`reference_trajectories()`](https://pak.dynasite.org/scientometrics/reference/reference_trajectories.md)
-  : Follow the yearly citations of the most cited works and type their
-  paths
+  : Classify the citation trajectories of cited works
 - [`reference_turnover()`](https://pak.dynasite.org/scientometrics/reference/reference_turnover.md)
-  : Follow how the set of cited works changes from one year to the next
+  : Measure the turnover of cited works
 - [`reference_years()`](https://pak.dynasite.org/scientometrics/reference/reference_years.md)
-  : Count the cited references by publication year and find the peak
-  years
-- [`renamed`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`read_data`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`read_formats`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`data_search`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_data`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`stack_sources`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`filter_years`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`replace_data`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`duplicates`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`remove_duplicates`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`as_tidy`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`as_bibliometrix`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`from_bibnets`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`to_long`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`to_wide`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`completeness`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`analysis`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_authors`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`dominance_factor`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_status`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`collaboration`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`fit_lotka`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_turnover`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_survival`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_joiners`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_order`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`infer_gender`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_gender`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_keywords`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`extract_keywords`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`keywords_merge`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`keyword_status`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`thematic_map`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`thematic_evolution`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`conceptual_structure`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`suggest_merges`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`review_sheet`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`review_report`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`ask_ai`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_references`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`reference_table`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`list_references`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`match_references`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`cited_references`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`reference_years_by_period`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`cited`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`normalized_citations`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`disruption_index`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`local_citations_of`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`historiograph_of`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`novelty_index`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`fit_bradford`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`extract_countries`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_institutions`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`institutions_merge`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`list_institutions`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`field_status`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`growth`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`life_cycle`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`coupling_map`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`analyse_networks`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_bands`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_bar`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_map`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_network`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_alluvial`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_treemap`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_marimekko`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_waffle`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`save_figures`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`result_get`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`export_table`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`get_key`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`set_key`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`remove_key`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`keys`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`describe`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`frequencies`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`trends`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`distribution`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`concentration`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`thresholds`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`combinations`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`cooccurrence`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`trend_topics`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`hindex`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  : The earlier names of the functions
+  : Detect the historical roots of a field (RPYS)
 - [`citation_disruption()`](https://pak.dynasite.org/scientometrics/reference/citation_disruption.md)
-  : Measure whether later papers cite a paper in place of the works it
-  cites
+  : Estimate the disruption index of papers
 - [`citation_historiograph()`](https://pak.dynasite.org/scientometrics/reference/citation_historiograph.md)
-  : Select the most locally cited papers and the citations among them,
-  laid out in time
+  : Construct the historiograph of a field
 - [`citation_local()`](https://pak.dynasite.org/scientometrics/reference/citation_local.md)
-  : Count how often each paper and each author is cited by the other
-  papers of the data
+  : Estimate local citation scores of papers and authors
 - [`citation_normalised()`](https://pak.dynasite.org/scientometrics/reference/citation_normalised.md)
-  : Divide each paper's citations by the mean of the papers of its year
-  in the data
+  : Normalise citations by publication year within the corpus
 - [`citation_percentiles()`](https://pak.dynasite.org/scientometrics/reference/citation_percentiles.md)
-  : Place each paper among the papers of its year and type by its
-  citations
+  : Estimate citation percentiles and top-cited shares
 - [`citation_ranking()`](https://pak.dynasite.org/scientometrics/reference/citation_ranking.md)
-  : List the most cited papers, with citations per year and normalised
-  citations
+  : Rank papers by citations
 - [`keyword_distribution()`](https://pak.dynasite.org/scientometrics/reference/keyword_distribution.md)
   [`author_distribution()`](https://pak.dynasite.org/scientometrics/reference/keyword_distribution.md)
   [`source_distribution()`](https://pak.dynasite.org/scientometrics/reference/keyword_distribution.md)
@@ -1007,56 +441,54 @@ describe the community.
   [`institution_distribution()`](https://pak.dynasite.org/scientometrics/reference/keyword_distribution.md)
   [`type_distribution()`](https://pak.dynasite.org/scientometrics/reference/keyword_distribution.md)
   [`citation_distribution()`](https://pak.dynasite.org/scientometrics/reference/keyword_distribution.md)
-  : Tabulate the papers per entry or the citations per paper
+  : Tabulate the distribution of papers per entry
 - [`paper_novelty()`](https://pak.dynasite.org/scientometrics/reference/paper_novelty.md)
-  : Measure how unusual the combinations of sources a paper cites are
+  : Estimate the combinatorial novelty of papers
 
 ## Networks
 
 - [`network_coupling()`](https://pak.dynasite.org/scientometrics/reference/network_coupling.md)
-  : Cluster coupled documents and place the clusters by centrality and
-  impact
+  : Map clusters of coupled documents by centrality and impact
 - [`network_measures()`](https://pak.dynasite.org/scientometrics/reference/network_measures.md)
-  : Measure a network, its nodes and its communities with igraph
+  : Measure the structure, centrality and communities of a network
 - [`network_of()`](https://pak.dynasite.org/scientometrics/reference/network_of.md)
-  : Build a co-authorship, co-word or other bibliometric network
+  : Construct a bibliometric network
 - [`three_fields()`](https://pak.dynasite.org/scientometrics/reference/three_fields.md)
-  : Follow the top entries of three fields through the papers they share
+  : Count the links between the leading entries of three fields
 
 ## Figures
 
-- [`figure_alluvial()`](https://pak.dynasite.org/scientometrics/reference/figure_alluvial.md)
+- [`plot_alluvial()`](https://pak.dynasite.org/scientometrics/reference/plot_alluvial.md)
   : Draw the flows between the layers of a network as an alluvial
   diagram
-- [`figure_bands()`](https://pak.dynasite.org/scientometrics/reference/figure_bands.md)
+- [`plot_bands()`](https://pak.dynasite.org/scientometrics/reference/plot_bands.md)
   : Draw entries over time as bands of marks, one mark per paper
-- [`figure_bar()`](https://pak.dynasite.org/scientometrics/reference/figure_bar.md)
-  [`figure_treemap()`](https://pak.dynasite.org/scientometrics/reference/figure_bar.md)
-  [`figure_marimekko()`](https://pak.dynasite.org/scientometrics/reference/figure_bar.md)
-  [`figure_waffle()`](https://pak.dynasite.org/scientometrics/reference/figure_bar.md)
-  [`plot_alluvials()`](https://pak.dynasite.org/scientometrics/reference/figure_bar.md)
+- [`plot_bar()`](https://pak.dynasite.org/scientometrics/reference/plot_bar.md)
+  [`plot_treemap()`](https://pak.dynasite.org/scientometrics/reference/plot_bar.md)
+  [`plot_marimekko()`](https://pak.dynasite.org/scientometrics/reference/plot_bar.md)
+  [`plot_waffle()`](https://pak.dynasite.org/scientometrics/reference/plot_bar.md)
   : Draw a ranking of entries as bars, a treemap, a marimekko, a waffle
   or alluvials
-- [`figure_lines()`](https://pak.dynasite.org/scientometrics/reference/figure_lines.md)
-  [`figure_highlight()`](https://pak.dynasite.org/scientometrics/reference/figure_lines.md)
-  [`figure_panels()`](https://pak.dynasite.org/scientometrics/reference/figure_lines.md)
-  [`figure_bubble()`](https://pak.dynasite.org/scientometrics/reference/figure_lines.md)
-  [`figure_index()`](https://pak.dynasite.org/scientometrics/reference/figure_lines.md)
-  [`figure_distribution()`](https://pak.dynasite.org/scientometrics/reference/figure_lines.md)
-  [`figure_citations()`](https://pak.dynasite.org/scientometrics/reference/figure_lines.md)
-  [`figure_matrix()`](https://pak.dynasite.org/scientometrics/reference/figure_lines.md)
-  [`figure_heatmap()`](https://pak.dynasite.org/scientometrics/reference/figure_lines.md)
-  [`figure_stacked()`](https://pak.dynasite.org/scientometrics/reference/figure_lines.md)
-  [`figure_contrast()`](https://pak.dynasite.org/scientometrics/reference/figure_lines.md)
-  [`figure_rose()`](https://pak.dynasite.org/scientometrics/reference/figure_lines.md)
+- [`plot_lines()`](https://pak.dynasite.org/scientometrics/reference/plot_lines.md)
+  [`plot_highlight()`](https://pak.dynasite.org/scientometrics/reference/plot_lines.md)
+  [`plot_panels()`](https://pak.dynasite.org/scientometrics/reference/plot_lines.md)
+  [`plot_bubble()`](https://pak.dynasite.org/scientometrics/reference/plot_lines.md)
+  [`plot_index()`](https://pak.dynasite.org/scientometrics/reference/plot_lines.md)
+  [`plot_distribution()`](https://pak.dynasite.org/scientometrics/reference/plot_lines.md)
+  [`plot_citations()`](https://pak.dynasite.org/scientometrics/reference/plot_lines.md)
+  [`plot_matrix()`](https://pak.dynasite.org/scientometrics/reference/plot_lines.md)
+  [`plot_heatmap()`](https://pak.dynasite.org/scientometrics/reference/plot_lines.md)
+  [`plot_stacked()`](https://pak.dynasite.org/scientometrics/reference/plot_lines.md)
+  [`plot_contrast()`](https://pak.dynasite.org/scientometrics/reference/plot_lines.md)
+  [`plot_rose()`](https://pak.dynasite.org/scientometrics/reference/plot_lines.md)
   : Draw a result as one kind of figure
-- [`figure_map()`](https://pak.dynasite.org/scientometrics/reference/figure_map.md)
+- [`plot_map()`](https://pak.dynasite.org/scientometrics/reference/plot_map.md)
   : Draw the countries of a corpus on a world map, with their
   collaboration links
-- [`figure_network()`](https://pak.dynasite.org/scientometrics/reference/figure_network.md)
+- [`plot_network()`](https://pak.dynasite.org/scientometrics/reference/plot_network.md)
   : Draw a network of authors, keywords, countries, institutions or
   sources
-- [`figure_save()`](https://pak.dynasite.org/scientometrics/reference/figure_save.md)
+- [`plot_save()`](https://pak.dynasite.org/scientometrics/reference/plot_save.md)
   : Write figures to files sized for a printed page
 
 ## Results
@@ -1065,95 +497,6 @@ Take the tables of a result, format them and print them.
 
 - [`get_results()`](https://pak.dynasite.org/scientometrics/reference/get_results.md)
   : Take the tables of a result as data frames
-- [`fun()`](https://pak.dynasite.org/scientometrics/reference/fun.md) :
-  fun(): what can be done with a result
-- [`renamed`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`read_data`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`read_formats`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`data_search`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_data`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`stack_sources`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`filter_years`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`replace_data`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`duplicates`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`remove_duplicates`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`as_tidy`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`as_bibliometrix`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`from_bibnets`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`to_long`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`to_wide`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`completeness`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`analysis`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_authors`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`dominance_factor`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_status`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`collaboration`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`fit_lotka`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_turnover`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_survival`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_joiners`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_order`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`infer_gender`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`author_gender`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_keywords`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`extract_keywords`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`keywords_merge`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`keyword_status`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`thematic_map`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`thematic_evolution`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`conceptual_structure`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`suggest_merges`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`review_sheet`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`review_report`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`ask_ai`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_references`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`reference_table`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`list_references`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`match_references`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`cited_references`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`reference_years_by_period`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`cited`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`normalized_citations`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`disruption_index`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`local_citations_of`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`historiograph_of`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`novelty_index`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`fit_bradford`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`extract_countries`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`clean_institutions`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`institutions_merge`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`list_institutions`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`field_status`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`growth`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`life_cycle`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`coupling_map`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`analyse_networks`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_bands`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_bar`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_map`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_network`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_alluvial`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_treemap`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_marimekko`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`plot_waffle`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`save_figures`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`result_get`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`export_table`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`get_key`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`set_key`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`remove_key`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`keys`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`describe`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`frequencies`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`trends`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`distribution`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`concentration`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`thresholds`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`combinations`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`cooccurrence`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`trend_topics`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  [`hindex`](https://pak.dynasite.org/scientometrics/reference/renamed.md)
-  : The earlier names of the functions
 - [`result_format()`](https://pak.dynasite.org/scientometrics/reference/result_format.md)
   : Format the main table of a result for a manuscript
 - [`head(`*`<scientometrics_result>`*`)`](https://pak.dynasite.org/scientometrics/reference/scientometrics_result.md)
@@ -1162,17 +505,20 @@ Take the tables of a result, format them and print them.
   [`print(`*`<scientometrics_result>`*`)`](https://pak.dynasite.org/scientometrics/reference/scientometrics_result.md)
   [`summary(`*`<scientometrics_result>`*`)`](https://pak.dynasite.org/scientometrics/reference/scientometrics_result.md)
   [`plot(`*`<scientometrics_result>`*`)`](https://pak.dynasite.org/scientometrics/reference/scientometrics_result.md)
+  [`plot(`*`<scientometrics_bundle>`*`)`](https://pak.dynasite.org/scientometrics/reference/scientometrics_result.md)
   : Print, summarise, draw and take the tables of a result
-- [`print(`*`<scientometrics_tables>`*`)`](https://pak.dynasite.org/scientometrics/reference/scientometrics_tables.md)
-  [`as.data.frame(`*`<scientometrics_tables>`*`)`](https://pak.dynasite.org/scientometrics/reference/scientometrics_tables.md)
-  [`plot(`*`<scientometrics_tables>`*`)`](https://pak.dynasite.org/scientometrics/reference/scientometrics_tables.md)
-  : Print, stack and draw the tables a verb returns for every field
+- [`print(`*`<scientometrics_comparison>`*`)`](https://pak.dynasite.org/scientometrics/reference/compare.md)
+  [`as.data.frame(`*`<scientometrics_comparison>`*`)`](https://pak.dynasite.org/scientometrics/reference/compare.md)
+  [`summary(`*`<scientometrics_comparison>`*`)`](https://pak.dynasite.org/scientometrics/reference/compare.md)
+  [`plot(`*`<scientometrics_comparison>`*`)`](https://pak.dynasite.org/scientometrics/reference/compare.md)
+  [`knit_print(`*`<scientometrics_comparison>`*`)`](https://pak.dynasite.org/scientometrics/reference/compare.md)
+  : Compare analyses between groups of papers
 - [`data_descriptives()`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md)
   [`as.data.frame(`*`<scientometrics_analysis>`*`)`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md)
   [`summary(`*`<scientometrics_analysis>`*`)`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md)
   [`print(`*`<scientometrics_analysis>`*`)`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md)
   [`plot(`*`<scientometrics_analysis>`*`)`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md)
-  : Run every descriptive table of a corpus in one call
+  : Compute all descriptive tables of a corpus
 - [`key_set()`](https://pak.dynasite.org/scientometrics/reference/key_list.md)
   [`key_get()`](https://pak.dynasite.org/scientometrics/reference/key_list.md)
   [`key_list()`](https://pak.dynasite.org/scientometrics/reference/key_list.md)
@@ -1185,17 +531,3 @@ Take the tables of a result, format them and print them.
   [`knit_print(`*`<scientometrics_table_list>`*`)`](https://pak.dynasite.org/scientometrics/reference/knit_print.md)
   [`knit_print(`*`<scientometrics_analysis>`*`)`](https://pak.dynasite.org/scientometrics/reference/knit_print.md)
   : Show a result as HTML tables in a Quarto or R Markdown document
-- [`plot(`*`<scientometrics_bundle>`*`)`](https://pak.dynasite.org/scientometrics/reference/plot.scientometrics_bundle.md)
-  : Draw the figures of the result of a subject
-- [`print(`*`<scientometrics_bundle>`*`)`](https://pak.dynasite.org/scientometrics/reference/print.scientometrics_bundle.md)
-  : Print the result of a subject
-- [`print(`*`<scientometrics_figures>`*`)`](https://pak.dynasite.org/scientometrics/reference/print.scientometrics_figures.md)
-  : Draw a set of figures one after the other
-- [`print(`*`<scientometrics_network>`*`)`](https://pak.dynasite.org/scientometrics/reference/print.scientometrics_network.md)
-  : Print how a network was built and its leading nodes
-- [`print(`*`<scientometrics_networks>`*`)`](https://pak.dynasite.org/scientometrics/reference/print.scientometrics_networks.md)
-  : Print the networks of several periods
-- [`print(`*`<scientometrics_table_list>`*`)`](https://pak.dynasite.org/scientometrics/reference/print.scientometrics_table_list.md)
-  [`as.data.frame(`*`<scientometrics_table_list>`*`)`](https://pak.dynasite.org/scientometrics/reference/print.scientometrics_table_list.md)
-  [`print(`*`<scientometrics_table>`*`)`](https://pak.dynasite.org/scientometrics/reference/print.scientometrics_table_list.md)
-  : Show the tables of a result

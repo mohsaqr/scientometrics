@@ -1,18 +1,12 @@
-# Count how often each paper and each author is cited by the other papers of the data
+# Estimate local citation scores of papers and authors
 
-`citation_local()` counts how often each paper of the data is cited by
-the other papers of the data, its local citation score (LCS), and sets
-it beside its global citation score (GCS, the citations the database
-counts from everywhere). It answers which papers matter within the
-collection itself, not only in the whole literature: a paper with many
-global and few local citations is cited mostly from outside the field
-the data covers (Garfield, 2004). It returns what
-[`bibliometrix::localCitations()`](https://rdrr.io/pkg/bibliometrix/man/localCitations.html)
-returns, per paper and per author. The scores are computed by
-[`bibnets::local_citations()`](https://rdrr.io/pkg/bibnets/man/local_citations.html),
-on the links that
-[`reference_match()`](https://pak.dynasite.org/scientometrics/reference/reference_match.md)
-finds.
+The local citation score (LCS) of a paper is the number of papers of the
+corpus that cite the paper. `citation_local()` gives the LCS of papers
+and authors and the global citation score (GCS), the number of citations
+in the database. The scores are computed by
+[`bibnets::local_citations()`](https://rdrr.io/pkg/bibnets/man/local_citations.html)
+from the matches of
+[`reference_match()`](https://pak.dynasite.org/scientometrics/reference/reference_match.md).
 
 ## Usage
 
@@ -36,130 +30,133 @@ citation_local(
 
 - data:
 
-  A data frame of papers, one row per paper: the cited references
-  (`references` or `CR`), and for the rules the first authors (`AU`),
-  years (`PY`), titles (`TI`) and DOIs (`DI`) of the papers. A rule
-  whose columns are missing matches nothing.
+  A bibliography, one row per paper, with the cited references
+  (`references` or `CR`) and the fields compared: DOI (`DI`), first
+  author (`AU`), year (`PY`) and title (`TI`); for references without a
+  title also source, volume and pages. A rule without its fields matches
+  no reference.
 
 - references:
 
-  The column of the cited references: one string. Default `"references"`
-  (`CR` in a bibliometrix data frame).
+  Column of the cited references. Default `"references"`, which also
+  finds the column `CR`.
 
 - sep:
 
-  The separator between the values of one cell. Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - strip_quotes:
 
-  Whether quote characters at the two ends of each reference are
-  removed, as bibnets does: `TRUE` (default) or `FALSE`.
+  Whether to remove quotation marks at both ends of a reference. Default
+  `TRUE`.
 
 - id:
 
-  The column that identifies the papers in the result. Default `NULL`:
-  the column `id` when the data has one, else `SR` (a bibliometrix data
-  frame), else the row number. Its values must be present and distinct.
+  Column of paper identifiers in the result, with unique values. Default
+  `NULL`: `id`, `SR` or the row number, the first available.
 
 - by:
 
-  The rules, in the order they are tried: `"doi"`, `"title"` or both,
-  each once. Default `c("doi", "title")`. `by = "title"` is the rule of
-  bibliometrix alone, with the differences of the details.
+  Matching rules in the order of application: `"doi"`, `"title"` or
+  both. Default `c("doi", "title")`.
 
 - span:
 
-  The years to describe: the first and the last, such as
-  `c(1980, 2025)`, both included; `NA` leaves an end open, as in
-  `c(2000, NA)`. Papers outside it, and papers without a year, are left
-  out before anything is counted, so the result is that of the same call
-  on those papers alone. Default `NULL`: every paper.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers.
 
 - n:
 
-  How many rows of each table are shown when the result is printed or
-  shown in a document: a whole number of 1 or more, or `Inf` or `"all"`
-  for every row. Default 20. The analysis returns no ranking of entries,
-  so `n` changes nothing in what is computed or returned: a table of at
-  most 50 rows (or `n`, when that is more) is shown whole, a longer one
-  to its first 20 rows (or `n`).
+  Number of papers returned and drawn, the most locally cited first; a
+  positive integer, or `Inf` or `"all"` for all papers. Default 20. The
+  scores of authors include all papers for every `n`.
 
 - cited:
 
-  The references of the papers, for papers read without them: the table
-  of
+  Cited references stored apart from the papers: a table of
   [`reference_read()`](https://pak.dynasite.org/scientometrics/reference/reference_read.md)
-  (or
-  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md))
-  read with `id`, matched to `data` by `id` (see
-  [`reference_read()`](https://pak.dynasite.org/scientometrics/reference/reference_read.md)).
-  The references of a paper without a year are not in the table. Default
-  `NULL`: the references are in `data`.
+  or
+  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md)
+  created with `id` and matched to the column `id` of `data`, which then
+  contains no references. The table excludes papers without a year and
+  contains a work repeated in one paper once. Default `NULL`.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - plot:
 
-  Whether to draw the result as well: `FALSE` (the default), `TRUE` for
-  its default figure, or the kind of a figure, such as `"bar"`. The
-  result is returned either way.
+  Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
+  type of figure, such as `"bar"`.
 
 ## Value
 
 A `scientometrics_result` with three tables.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the local
+citation scores as bars.
 
-`get_results(x, "local_citations")` (also `as.data.frame(x)`) holds the
-first `n` rows of the table of
-[`bibnets::local_citations()`](https://rdrr.io/pkg/bibnets/man/local_citations.html)
-as bibnets returns it: one row per paper, most locally cited first, ties
-in the order of the data. Its columns are `id` (the identifier of the
-paper, see `id`) and `lcs`, then those the data allows: `gcs` (the `TC`
-of the data), `year` (`PY`), `title` (`TI`), `journal` (`SO`) and `doi`
-(`DI`).
+`get_results(x, "local_citations")`, one row for each of the `n` papers
+with the highest LCS, with ties in the order of the data:
 
-`get_results(x, "authors")` has one row per author (`AU`, as written),
-most local citations first, then most papers, then by name: `author`,
-`papers` (the author's papers in the data) and `local_citations` (the
-sum of the LCS of those papers).
+- `id`: identifier of the paper;
 
-`get_results(x, "matching")` counts the references by matching rule, as
-in
+- `lcs`, `gcs`: local and global citation score;
+
+- `year`, `title`, `journal`, `doi`: year, title, source and DOI.
+
+Columns absent from the data are omitted.
+
+`get_results(x, "authors")`, one row per author, in descending order of
+LCS:
+
+- `author`: author;
+
+- `papers`: number of papers in the corpus;
+
+- `local_citations`: LCS of the author.
+
+`get_results(x, "matching")`, one row per matching rule, as in
 [`reference_match()`](https://pak.dynasite.org/scientometrics/reference/reference_match.md).
-`plot(x)` draws one bar for each paper of the table, and
-`plot(x, n = 5)` the first five.
 
-Raises `scientometrics_bad_input` for a bad `data`, `by`, `id`,
-`references`, `strip_quotes`, `sep` or `n`, and
-`scientometrics_missing_package` when bibnets is not installed.
-`plot(x)` raises `scientometrics_bad_input` when no paper of the data is
-cited by another.
+## Estimator
 
-## Details
+The LCS of paper \\(i\\) is the number of distinct papers \\(j \ne i\\)
+with a reference matched to \\(i\\). The LCS of an author is the sum
+over the papers of the author, with full counting: every author of a
+paper receives the whole score.
 
-bibnets needs references that use the identifiers of the papers. Scopus
-writes them as text, so each reference is first matched to the paper it
-cites by the rules of `by` (see
-[`reference_match()`](https://pak.dynasite.org/scientometrics/reference/reference_match.md));
-the papers are then handed to bibnets with, as references, the
-identifiers of the papers they cite, each once: a paper citing a work in
-two spellings cites it once, and a paper does not cite itself.
-`references`, `sep`, `strip_quotes` and `id` are the arguments of
-bibnets, with its names and defaults, and say how the data is read.
+## Interpretation
 
-The LCS of a paper \\(i\\) is the number of distinct papers \\(j \ne
-i\\) of the data with a reference matched to \\(i\\). The LCS of an
-author is the sum of the LCS of the author's papers, as in bibliometrix
-(full counting): a paper with three authors adds its score to each.
+The LCS measures citation within the corpus and the GCS citation in the
+whole database. A paper with a high GCS and a low LCS is cited mainly
+from outside the corpus.
 
-## References
+## Assumptions
 
-Garfield, E. (2004). Historiographic mapping of knowledge domains
-literature. *Journal of Information Science*, 30(2), 119-145.
-[doi:10.1177/0165551504042802](https://doi.org/10.1177/0165551504042802)
+- The scores depend on the coverage of the corpus and on the matching of
+  references; see
+  [`reference_match()`](https://pak.dynasite.org/scientometrics/reference/reference_match.md).
+
+- Authors are identified by name. Names that differ only in capitals or
+  spacing are one author.
+
+## Conditions
+
+- Error `scientometrics_bad_input`: invalid argument; no column of
+  references or authors; no reference; missing or repeated identifiers;
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of a corpus
+  without local citations.
+
+- Error `scientometrics_missing_package`: package bibnets not installed.
+
+- Warning `scientometrics_no_figure`: `plot = TRUE` for a corpus without
+  local citations.
+
+- Message: numbers of references by matching rule.
 
 ## See also
 

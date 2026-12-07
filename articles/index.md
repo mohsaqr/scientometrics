@@ -14,8 +14,12 @@
   field](https://pak.dynasite.org/scientometrics/articles/sources.md):
 - [The authors of a
   field](https://pak.dynasite.org/scientometrics/articles/authors.md):
+- [Mobility of
+  authors](https://pak.dynasite.org/scientometrics/articles/mobility.md):
 - [Teams](https://pak.dynasite.org/scientometrics/articles/teams-and-gender.md):
 - [Gender](https://pak.dynasite.org/scientometrics/articles/gender.md):
+- [Comparison of
+  groups](https://pak.dynasite.org/scientometrics/articles/comparison.md):
 - [The keywords of a
   field](https://pak.dynasite.org/scientometrics/articles/keywords.md):
 - [The conceptual structure of a

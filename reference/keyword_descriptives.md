@@ -1,13 +1,13 @@
-# Describe a corpus, or the entries of one of its fields
+# Describe a corpus and the entries of its fields
 
-`keyword_descriptives()` summarises a bibliography in one table.
-`field_descriptives()` describes the corpus: how large and how recent it
-is, how fast it grows, who writes it and with whom, how it is cited, and
-how complete its data is. The function of a subject describes the
-entries of one field instead, one row each: `source_descriptives(data)`
-gives each venue's papers, the years it was active, its authors and its
-citations. It answers "what is in this corpus?" before any analysis is
-made.
+`keyword_descriptives()` describes the keywords of a corpus: the number
+of papers with each keyword, the years of use, and the citations of
+these papers. The companion functions describe authors, sources,
+countries, institutions and document types by the same measures.
+
+`field_descriptives()` describes the corpus as a whole: size, growth,
+authorship, collaboration, content, citations and completeness of the
+data.
 
 ## Usage
 
@@ -140,211 +140,288 @@ field_descriptives(
 
 - data:
 
-  A bibliography, one row per paper: a data frame with the tidy columns
-  of
+  A bibliography, one row per paper, with the columns of
+  [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md)
+  and
   [`data_tidy()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md)
-  (`authors`, `journal`, `keywords`, `year` ...) or a bibliometrix data
-  frame (`AU`, `SO`, `DE`, `PY` ...). Several values of one paper share
-  a cell, separated by `sep`.
+  (`authors`, `journal`, `keywords`, `year` ...), or a bibliometrix data
+  frame (`AU`, `SO`, `DE`, `PY` ...). Several values in one cell are
+  separated by `sep`.
 
 - n:
 
-  How many entries to return, most papers first: a whole number of 1 or
-  more, or `Inf` or `"all"` for every one. Default 20. What is asked for
-  is what the result holds, what printing shows and what the figures
-  draw. For `field_descriptives()`, which describes the corpus and ranks
-  nothing, `n` is how many rows of a table are shown.
+  Number of entries returned, most papers first; a positive integer,
+  `Inf` or `"all"`. Default 20. Percentages are computed over all
+  entries. For `field_descriptives()`, the number of rows printed.
 
 - column:
 
-  Another column whose entries are described, in place of the field's
-  own, read as a keyword field is read. Default `NULL`.
+  Column analysed in place of the column of the field. The values are
+  split at `sep`, and white space, full stops and commas are replaced by
+  spaces. Default `NULL`.
 
 - sep:
 
-  The separator between the values of one cell. Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - current_year:
 
-  The year that ages and citations per year are counted to: a whole
-  number. Default: this year. Set it to make a result repeatable.
+  Last year of the citation period, for the citations per year of
+  `field_descriptives()`; an integer. Default: the current calendar
+  year.
 
 - references:
 
-  Count the distinct cited references? `TRUE` (default) or `FALSE`. It
-  is the slow part on a large corpus.
+  Whether `field_descriptives()` counts the cited references, the
+  slowest measure in a large corpus. Default `TRUE`.
 
 - span:
 
-  The years to describe: the first and the last, such as
-  `c(1980, 2025)`, both included; `NA` leaves an end open, as in
-  `c(2000, NA)`. Papers outside it, and papers without a year, are left
-  out before anything is counted, so the result is that of the same call
-  on those papers alone. Default `NULL`: every paper.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers.
 
 - every:
 
-  Describe each period of this many years on its own: `10` for decades
-  (`1980-1989`, `1990-1999` ...), `5`, or `1` for single years. Periods
-  start at multiples of `every`, so they do not depend on the years the
-  data holds. The result is the same table for each period, stacked
-  under a first column `period`; papers without a year are left out.
-  Default `NULL`: all years together.
+  Length in years of periods analysed separately, such as `10` for
+  decades; a positive integer. Periods start at multiples of `every`
+  (`1980-1989`, `1990-1999`); the first and the last are labelled with
+  the first and the last year of the data. The tables have a first
+  column `period`. Papers without a year are excluded. Default `NULL`,
+  all years together.
 
 - remove:
 
-  Values left out of the entries described: the search terms of the
-  study or words too general to say anything. A character vector, or a
-  data frame or file whose first column holds them. Only a whole value
-  is left out, never part of one; capitals and spacing are overlooked.
-  The data is not changed, and a message counts what was left out.
-  Default `NULL`: nothing.
+  Values excluded from the counts, such as the search terms of the
+  study: a character vector, or a data frame, .xlsx or .csv file with
+  the values in the first column. Whole values are matched, ignoring
+  case and repeated spaces. Default `NULL`.
 
 - counting:
 
-  How a paper is counted for its countries, for
-  `country_descriptives()`: `"corresponding"` (the default) counts it
-  once, for its corresponding author's country; `"fractional"`,
-  `"harmonic"`, `"arithmetic"`, `"first_last"`, `"geometric"` or
-  `"position_weighted"` share it among the countries of all its authors,
-  and the ranking, `papers` and its percentages follow. Refused for the
-  other fields.
+  Counting method of `country_descriptives()`: `"corresponding"`
+  (default), or a method under *Counting of countries*. Other fields
+  raise an error.
 
 - first_last_weight:
 
-  The weight of the first and the last author with
-  `counting = "first_last"`. Default 2.
+  Weight of the first and the last author with
+  `counting = "first_last"`; a positive number. Default 2.
 
 - position_weights:
 
-  The weights of the places on the byline with
-  `counting = "position_weighted"`.
+  Weights of the byline positions with `counting = "position_weighted"`;
+  positive numbers. Default `c(1, 0.8, 0.6, 0.4)`.
 
 - plus:
 
-  For keywords only: `TRUE` counts the Keywords Plus of the database in
-  place of the authors' keywords. Default `FALSE`.
+  Whether to analyse Keywords Plus in place of the author keywords;
+  keywords only. Default `FALSE`.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - plot:
 
-  Whether to draw the result as well: `FALSE` (the default), `TRUE` for
-  its default figure, or the kind of a figure, such as `"bar"`. The
-  result is returned either way.
+  Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
+  type of figure, such as `"bar"`.
 
 ## Value
 
-A `scientometrics_result`. For the corpus, its table
-`get_results(x, "description")` (also `as.data.frame(x)`) has one row
-per measure: `section`, `measure` (what is measured, in words), `value`,
-and `percent` (the value as a percentage of what it is a part of: the
-papers, the papers that have the field, the authors or the citations;
-`NA` for a measure that is not a part).
-[`print()`](https://rdrr.io/r/base/print.html) shows it section by
-section.
+A `scientometrics_result` with one table.
 
-For a field, its table `get_results(x, "entries")` has one row per
-entry, most papers first (equal counts in alphabetical order), at most
-`n` rows: `rank` (ties share the lowest rank), `name`, `papers`,
-`percent_papers` (of all papers); with a year column, `first_year`,
-`last_year` and `active_years` (years with a paper); with authors, and
-for a field other than the authors, `authors` (distinct authors of the
-entry's papers); with citation counts, `citations` (a missing count
-taken as 0), `citations_per_paper` and `uncited_percent` (both over the
-papers with a count) and `h_index`. With `every`, a first column
-`period`.
+`get_results(x, "entries")`, for the entries of a field, one row per
+entry, most papers first, ties in alphabetical order:
 
-For `country_descriptives()` with a `counting` other than
-`"corresponding"`, the entries are the countries of all the authors, and
-the ranking follows the counting asked for: `rank`, `papers` (the sum of
-the country's shares of its papers), `percent_papers` and
-`cumulative_percent` (both of the papers with a country, so the shares
-of all countries add up to the number of those papers). An author in two
-countries divides the share between them; a country taken out with
-`remove` leaves the shares of the others as they were. The other columns
-cannot be shared and are counted whole, over every paper with an author
-in the country: `papers_whole` (how many these are), `first_year`,
-`last_year`, `active_years`, `authors` (all the authors of these papers,
-in whatever country), `citations`, `citations_per_paper`,
-`uncited_percent` and `h_index`. Under `"corresponding"` every column is
-over the papers whose corresponding author is in the country. `counting`
-is refused for the other fields, which have no share to give here
-([`author_positions()`](https://pak.dynasite.org/scientometrics/reference/author_positions.md)
-gives the credit of authors under a counting method).
+- `period`: the period, with `every`;
 
-Raises `scientometrics_bad_input` when `data` is not a data frame with
-rows; the field's column (or `column`) is absent; `n`, `sep`,
-`current_year`, `span` or `every` is not valid; or `references` is not
-`TRUE` or `FALSE`. A message says when the data has addresses but no
-`country` column, and counts the papers dated after `current_year`,
-which have no citations per year. Warns `scientometrics_no_converge`
-when the growth model does not converge.
+- `rank`: rank by `papers`; ties share the lowest rank;
 
-## Details
+- `name`: the entry;
 
-The corpus is described in sections, one row per measure. *Corpus*:
-papers; the first, last, median and peak year; the years with papers;
-the distinct sources; the papers of each document type. *Growth*, with
-three years or more: the median and mean papers per calendar year (years
-without papers included; the mean in whole papers), and the growth per
-year and the doubling time fitted by
-[`field_growth()`](https://pak.dynasite.org/scientometrics/reference/field_growth.md),
-their 95% intervals in the measure's name. *Authors*: distinct authors,
-the mean, median and largest team, the single-authored papers, and the
-authors with one paper only. *Collaboration*: the countries of all
-authors, the papers with a country, the papers with authors in several
-countries, the distinct institutions. *Content*: distinct author
-keywords and Keywords Plus, their mean number on the papers that have
-any, and the papers without any. *Citations*: the total, the mean and
-the median per paper, the mean citations per year since publication (the
-year of publication counted as the first), the uncited papers, the
-h-index of the corpus (Hirsch, 2005: the largest `h` such that `h`
-papers have `h` citations or more each), and the citations held by the
-most cited tenth of the papers (at least one paper). *References*: the
-distinct cited references, as written, and the papers without
-references. *Completeness*: the papers that have each field, since a
-count is only as good as its field is full. Entries are counted as
-`keyword_descriptives()` counts them; a measure whose field the data
-lacks has no row.
+- `papers`, `percent_papers`: number of papers, and percentage of all
+  papers in the data;
 
-The entries of a field are described by the papers that name them: an
-entry's papers are those that name it (a paper that names it twice
-counts once), and its years, authors and citations are those of these
-papers. A paper with several entries counts for each. Its h-index is
-that of these papers (Hirsch, 2005).
+- `first_year`, `last_year`, `active_years`: first and last year, and
+  number of years with a paper; with a year column;
 
-## On an analysis
+- `authors`: number of distinct authors of the papers; absent for
+  authors;
 
-Given the result of
+- `citations`: total citations, with missing counts as 0; with a
+  citation column, as are the next three;
+
+- `citations_per_paper`, `uncited_percent`: mean citations and
+  percentage of uncited papers, over the papers with a count; `NA`
+  without any;
+
+- `h_index`: h-index;
+
+- `percent_total`: percentage of all appearances of entries; an entry
+  named twice on a paper has two appearances;
+
+- `cumulative_percent`: cumulative sum of `percent_total`;
+
+- `papers_fractional`: sum over papers of 1 / number of authors; for
+  authors only.
+
+For `country_descriptives()` with `counting` other than
+`"corresponding"`, `papers` is the sum of the shares of the country,
+`percent_papers` and `cumulative_percent` are percentages of the papers
+with a country, and `percent_total` is absent. The column `papers_whole`
+is the number of papers with at least one author in the country. The
+years, authors, citations and h-index are computed over these papers,
+unweighted.
+
+`get_results(x, "description")`, for `field_descriptives()`, one row per
+measure:
+
+- `section`, `measure`: group and label of the measure;
+
+- `value`: the value;
+
+- `percent`: the value as a percentage of the papers, of the papers with
+  the field, of the authors or of the citations; `NA` for other
+  measures.
+
+## Counting of entries
+
+The papers of an entry are the papers that name it. A paper with several
+entries counts for each of them, and once for an entry named twice.
+Spellings that differ only in case are one entry, shown in the most
+frequent spelling. Values are otherwise read by the rules of
+[`bibliometrix::biblioAnalysis()`](https://rdrr.io/pkg/bibliometrix/man/biblioAnalysis.html):
+
+- White space around author names is removed, and commas are deleted
+  from source titles. In keywords and countries, white space, full stops
+  and commas are replaced by spaces.
+
+- Keywords and countries are counted once per `label` (`SR`): later
+  records with the same label are excluded. Data without labels are
+  counted in full.
+
+- A record with an empty text as `institutions` (`AU_UN`) counts under
+  the institution `"NA"`; a missing value is excluded.
+
+The h-index of an entry is the largest \\(h\\) for which \\(h\\) of its
+papers have at least \\(h\\) citations each.
+
+## Counting of countries
+
+By default a paper counts once, for the country of the corresponding
+author. The other methods of `counting` divide each paper among the
+authors with a country. The share of the author in position \\(j\\) is
+\$\$s_j = \frac{w_j}{\sum\_{k \in C} w_k},\$\$ where \\(C\\) is the set
+of authors of the paper with a country. With \\(N\\) authors on the
+paper, the weights \\(w_j\\) are:
+
+- `"fractional"`: 1;
+
+- `"harmonic"`: \\(1 / j\\);
+
+- `"arithmetic"`: \\(N - j + 1\\);
+
+- `"geometric"`: \\(2^{1 - j}\\);
+
+- `"first_last"`: `first_last_weight` for the first and the last author,
+  1 for the others;
+
+- `"position_weighted"`: element \\(j\\) of `position_weights`; the last
+  element applies to all later positions.
+
+The share of an author with two countries (`"Finland | Sweden"`) is
+divided equally between them. The shares of a paper sum to 1. Countries
+in `remove` are excluded after the shares are computed.
+
+## Measures of the corpus
+
+`field_descriptives()` gives the following measures, for the columns
+present in the data:
+
+- Corpus: papers; first, last, median and peak year; years with papers;
+  papers in the peak year; distinct sources; papers of each document
+  type.
+
+- Growth, for at least three publication years: median and mean number
+  of papers per calendar year, including years without papers (the mean
+  is rounded to whole papers); growth rate and doubling time of
+  [`field_growth()`](https://pak.dynasite.org/scientometrics/reference/field_growth.md),
+  with 95% confidence intervals in the label.
+
+- Authors: distinct authors; mean, median and maximum number of authors
+  per paper; single-authored papers; authors with one paper.
+
+- Collaboration: distinct countries of all authors; papers with a
+  country; papers with authors in several countries; distinct
+  institutions.
+
+- Content, for author keywords and Keywords Plus: distinct keywords;
+  mean number per paper with keywords; papers without keywords.
+
+- Citations: total, mean and median per paper; mean citations per year
+  since publication, with the year of publication as the first year;
+  uncited papers; h-index of the corpus; citations of the most cited 10%
+  of papers.
+
+- References: distinct cited references, as written; papers without
+  references.
+
+- Completeness: papers with each field.
+
+## Assumptions
+
+- Entries are identified by name. Variants of a name count as separate
+  entries.
+
+- Citation counts are unadjusted for the age of the papers.
+
+- The h-index covers the papers in the data only.
+
+- A measure is representative of the corpus only as far as the field is
+  complete.
+
+## Stored results
+
+With a result of
 [`data_descriptives()`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md)
-in place of the papers, the function returns the table the analysis
-already holds and computes nothing. An argument that would change the
-count (`span`, `remove`, `sep` and the like) is then refused: it is set
-in
-[`data_descriptives()`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md).
+as `data`, the functions return the stored table without computation;
+`n` shortens the table. Arguments that change the analysis, such as
+`span`, `remove` or `counting`, raise an error.
 
-## References
+## Conditions
 
-Hirsch, J. E. (2005). An index to quantify an individual's scientific
-research output. *Proceedings of the National Academy of Sciences,
-102*(46), 16569-16572.
-[doi:10.1073/pnas.0507655102](https://doi.org/10.1073/pnas.0507655102)
+- Error `scientometrics_bad_input`: invalid argument; no column for the
+  field; no paper in `span`; `counting` other than `"corresponding"` for
+  a field other than countries, with `column`, or without a `country`
+  column; `column` or `remove` in `field_descriptives()`.
+
+- Warning `scientometrics_no_converge`: no convergence of the growth
+  model of `field_descriptives()`.
+
+- Message: number of entries excluded by `remove`, and the values not
+  found; addresses without a `country` column; number of papers dated
+  after `current_year`, which have no citations per year.
 
 ## See also
 
-`keyword_descriptives()` for the counts of a field;
+[`keyword_trends()`](https://pak.dynasite.org/scientometrics/reference/keyword_trends.md),
+[`keyword_thresholds()`](https://pak.dynasite.org/scientometrics/reference/keyword_thresholds.md),
+[`keyword_concentration()`](https://pak.dynasite.org/scientometrics/reference/keyword_concentration.md)
+and
+[`keyword_distribution()`](https://pak.dynasite.org/scientometrics/reference/keyword_distribution.md)
+for the same counts over years and entries;
+[`author_positions()`](https://pak.dynasite.org/scientometrics/reference/author_positions.md)
+for the credit of authors;
 [`field_growth()`](https://pak.dynasite.org/scientometrics/reference/field_growth.md),
 [`authorship_collaboration()`](https://pak.dynasite.org/scientometrics/reference/authorship_collaboration.md)
 and
 [`citation_ranking()`](https://pak.dynasite.org/scientometrics/reference/citation_ranking.md)
-for one part in more detail;
+for parts of the description of the corpus;
 [`data_descriptives()`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md)
-for every table at once.
+for all tables.
 
 ## Examples
 
@@ -411,7 +488,7 @@ source_descriptives(papers)
 #>                  75
 #>                 100
 #> 
-#> Figures: plot(x), figure_bar(x), figure_treemap(x), figure_marimekko(x), figure_waffle(x)
+#> Figures: plot(x), plot_bar(x), plot_treemap(x), plot_marimekko(x), plot_waffle(x)
 author_descriptives(papers, n = 2)
 #> Authors: 2 of 4
 #>  rank  name papers percent_papers first_year last_year active_years citations
@@ -424,5 +501,5 @@ author_descriptives(papers, n = 2)
 #>             1.8333
 #>             0.8333
 #> 
-#> Figures: plot(x), figure_bar(x), figure_treemap(x), figure_marimekko(x), figure_waffle(x)
+#> Figures: plot(x), plot_bar(x), plot_treemap(x), plot_marimekko(x), plot_waffle(x)
 ```

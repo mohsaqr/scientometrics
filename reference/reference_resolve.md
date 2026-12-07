@@ -98,9 +98,15 @@ for the references of other databases.
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-works <- data_read("works.json", format = "openalex_json")
+if (requireNamespace("jsonlite", quietly = TRUE)) {
+  works <- data_read(system.file("extdata", "openalex_works.jsonl", package = "scientometrics"))
+}
+#> data_read: openalex_works.jsonl (OpenAlex): 40 records (2007-2024), 23 fields, 37 (92.5%) with references; `references` are the OpenAlex IDs of the cited works; `doi` without https://doi.org/; `author_institutions` has one entry per author, "A | B" for an author at two institutions; `country` has one entry per author, the names of the two-letter codes OpenAlex writes (as exported in `country_codes`); `corresponding_country`: of the author flagged as corresponding in 22 papers, of the first author with a country in 17 (`corresponding_country_inferred` says which)
+# \donttest{
+# Asks the OpenAlex API about the works the papers cite: run it yourself, online.
+if (interactive()) {
 works <- reference_resolve(works)
 cited <- references(works)
-} # }
+}
+# }
 ```

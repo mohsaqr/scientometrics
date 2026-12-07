@@ -1,18 +1,16 @@
-# Link each cited reference to the paper of the data it cites
+# Match cited references to the papers of a corpus
 
-`reference_match()` finds, for each cited reference, the paper of the
-data it cites, if any. It answers which papers of a collection cite
-which others: the local citations, on which
+`reference_match()` identifies the cited references that refer to papers
+of the corpus, by DOI and by first author, year and title. The matches
+are the citations within the corpus used by
 [`citation_local()`](https://pak.dynasite.org/scientometrics/reference/citation_local.md),
 [`citation_historiograph()`](https://pak.dynasite.org/scientometrics/reference/citation_historiograph.md)
 and
-[`citation_disruption()`](https://pak.dynasite.org/scientometrics/reference/citation_disruption.md)
-are built. Scopus writes a reference as text, not as an identifier, so
-the link is found by matching: by DOI, then by first author, year and
-title, the rule of bibliometrix's historiograph (Garfield, 2004).
-Matching references to records is error-prone in every database
-(Olensky, Schmidt & van Eck, 2016); the second table says how many
-references each rule matched.
+[`citation_disruption()`](https://pak.dynasite.org/scientometrics/reference/citation_disruption.md).
+
+The matching of references to records contains errors in all databases.
+The table `matching` gives the number of references matched by each
+rule.
 
 ## Usage
 
@@ -33,189 +31,139 @@ reference_match(
 
 - data:
 
-  A data frame of papers, one row per paper: the cited references
-  (`references` or `CR`), and for the rules the first authors (`AU`),
-  years (`PY`), titles (`TI`) and DOIs (`DI`) of the papers. A rule
-  whose columns are missing matches nothing.
+  A bibliography, one row per paper, with the cited references
+  (`references` or `CR`) and the fields compared: DOI (`DI`), first
+  author (`AU`), year (`PY`) and title (`TI`); for references without a
+  title also source, volume and pages. A rule without its fields matches
+  no reference.
 
 - by:
 
-  The rules, in the order they are tried: `"doi"`, `"title"` or both,
-  each once. Default `c("doi", "title")`. `by = "title"` is the rule of
-  bibliometrix alone, with the differences of the details.
+  Matching rules in the order of application: `"doi"`, `"title"` or
+  both. Default `c("doi", "title")`.
 
 - id:
 
-  The column that identifies the papers in the result. Default `NULL`:
-  the column `id` when the data has one, else `SR` (a bibliometrix data
-  frame), else the row number. Its values must be present and distinct.
+  Column of paper identifiers in the result, with unique values. Default
+  `NULL`: `id`, `SR` or the row number, the first available.
 
 - strip_quotes:
 
-  Whether quote characters at the two ends of each reference are
-  removed, as bibnets does: `TRUE` (default) or `FALSE`.
+  Whether to remove quotation marks at both ends of a reference. Default
+  `TRUE`.
 
 - sep:
 
-  The separator between the values of one cell. Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - span:
 
-  The years to describe: the first and the last, such as
-  `c(1980, 2025)`, both included; `NA` leaves an end open, as in
-  `c(2000, NA)`. Papers outside it, and papers without a year, are left
-  out before anything is counted, so the result is that of the same call
-  on those papers alone. Default `NULL`: every paper.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers.
 
 - cited:
 
-  The references of the papers, for papers read without them: the table
-  of
+  Cited references stored apart from the papers: a table of
   [`reference_read()`](https://pak.dynasite.org/scientometrics/reference/reference_read.md)
-  (or
-  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md))
-  read with `id`, matched to `data` by `id` (see
-  [`reference_read()`](https://pak.dynasite.org/scientometrics/reference/reference_read.md)).
-  The references of a paper without a year are not in the table. Default
-  `NULL`: the references are in `data`.
+  or
+  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md)
+  created with `id` and matched to the column `id` of `data`, which then
+  contains no references. The table excludes papers without a year and
+  contains a work repeated in one paper once. Default `NULL`.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 ## Value
 
 A `scientometrics_result` with two tables.
 
-`get_results(x, "matches")` (also `as.data.frame(x)`) has one row per
-appearance of a reference that points to another paper of the data:
-`citing` and `cited` (the identifiers of the two papers); `reference`
-(the text); `rule` (`"doi"` or `"title"`, the rule that matched it); and
-`candidates` (the number of papers the reference matched; above 1 for a
-tie).
+`get_results(x, "matches")`, one row per reference and matched paper:
 
-`get_results(x, "matching")` has one row per rule of `by`, in order, and
-one for the references no rule matched (`"none"`): `rule`; `references`
-(appearances of references); `percent_references` (their share of all
-appearances, summing to 100); `own_paper` (of them, those pointing only
-to the paper that lists them, left out of the matches); and
-`several_papers` (those matching more than one paper). A message gives
-the same counts.
+- `citing`, `cited`: identifiers of the citing and the cited paper;
 
-Raises `scientometrics_bad_input` for a bad `data`, `by`, `id`,
-`strip_quotes` or `sep`, when the reference column is absent or holds no
-reference, or when the identifiers are missing or repeated.
+- `reference`: text of the reference;
 
-## Details
+- `rule`: `"doi"` or `"title"`;
 
-The rules are tried in the order of `by`; a reference matched by one
-rule is not tried by the next.
+- `candidates`: number of papers matched by the reference.
 
-- `"doi"`: the DOI written in the reference is the DOI of the paper
-  (capitals, `https://doi.org/` and `doi:` overlooked). Scopus writes a
-  DOI in few references, but where it is written it identifies the work.
+`get_results(x, "matching")`, one row per rule, and `"none"` for
+references without a match:
 
-- `"title"`: the rule of bibliometrix (`histNetwork()`): the first
-  author of the reference has the family name of the first author of the
-  paper, the year in brackets is the paper's year, and the whole title
-  of the paper is in the text of the reference. A family name is
-  compared by its first word, as bibliometrix compares it
-  (`VAN DER BERG` is `VAN`), read from the name as it is written: the
-  first piece of the reference before a comma; on the paper,
-  `Family, Given`, `Given Family`, or a name in capitals with up to four
-  initials at its end (`JOAQUIN JJB`, as bibliometrix writes it), a `JR`
-  at the end set aside.
+- `rule`: matching rule;
 
-Five choices differ from bibliometrix, each toward a match that is
-right:
+- `references`, `percent_references`: number and percentage of
+  references;
 
-- Accents are folded (`KONIG J.` is `KONIG J` with its accent, which
-  bibliometrix misses), and a hyphen also ends the first word of a
-  family name (`DE-BOER H.` is `DE BOER H`).
+- `own_paper`: number of references that match only the citing paper;
 
-- The title must be in the reference as whole words (bibliometrix
-  accepts `PANDEMIC` inside `PANDEMICPROSPECTS`).
+- `several_papers`: number of references that match several papers.
 
-- The title must lie in the title part of the reference: after its
-  authors (as
-  [`reference_ranking()`](https://pak.dynasite.org/scientometrics/reference/reference_ranking.md)
-  reads them) and before its first number (a volume, pages, a year), so
-  a paper whose title is the cited author's name is not matched by the
-  name. There it must be the reference's title, not a phrase inside a
-  longer one: its words must be at least half the words of the piece it
-  lies in, at one of the places it lies in (a piece ends at a comma, a
-  stop or a bracket; a colon or a question mark does not end one).
-  `Attention` is not the title of
-  `Smith J., Attention in classrooms, J X, (2001)` (one word of three),
-  nor `Learning analytics` that of
-  `Social learning analytics: Navigating the changing settings of higher education`
-  (two of ten). The title is read as written first; only a reference
-  that then matches no paper is read again without the words a database
-  writes around a title: a year before it (`2001 Attention`) and
-  `Conference Paper`, `Conference or Workshop Item`, `Journal Article`,
-  `Book Chapter` or `Authors` after it (so `Supporting Authors` is the
-  title of `Smith J., Supporting Authors, J X, 1, (2001)`). Other words
-  around a title lower the share; a reference buried in them can be
-  missed.
+## Matching rules
 
-- DOIs are compared as whole tokens, a `;` inside one included
-  (`10.1234/j;alpha` is not `10.1234/j;beta`), both by the rule `"doi"`
-  and as a guard of the title rule: a reference that states a DOI other
-  than the paper's is another work, whatever its title. A DOI of the old
-  Wiley form cut at its `;` by the list (`...3.0.CO` for
-  `...3.0.CO;2-O`) names the paper whose DOI continues it, when exactly
-  one paper's does.
+The rules are applied in the order of `by`. A reference matched by one
+rule is not compared by the next.
 
-- Of several papers a reference matches by title, it points to the one
-  whose title is a whole piece of the title part (all its words); then
-  to the one whose title comes first in it, as a title comes before a
-  source (`Smith J., Attention, Journal Studies, 1, (2001)` is
-  `Attention`, in a source called `Journal Studies`); then to the one
-  whose title has most words
-  (`Kim J., Learning analytics dashboards in schools, J Z, (2010)` holds
-  `Learning analytics dashboards`, three words of five). Papers left
-  level (two records of one work, two works with one title) each keep
-  it, as in bibliometrix, and it is counted in `several_papers` and in
-  the message;
-  [`citation_disruption()`](https://pak.dynasite.org/scientometrics/reference/citation_disruption.md)
-  leaves such a reference out of its citation graph.
+- `"doi"`: the DOI in the reference equals the DOI of the paper. A
+  reference that consists of an OpenAlex, Lens or Dimensions identifier,
+  or states a PubMed ID, is matched by that identifier.
 
-Text is compared in capitals, every sign a space. A reference matched by
-DOI that names two papers (two records with one DOI) points to each. A
-reference that matches only its own paper is left out and counted in
-`own_paper`. Nothing else is left out, and nothing is merged: run
-[`reference_clean()`](https://pak.dynasite.org/scientometrics/reference/reference_clean.md)
-first to make the spellings of a work one.
+- `"title"`: the first author, the year and the title agree. Family
+  names are compared by their first word, without accents. The title of
+  the paper must occur as whole words between the authors and the first
+  number of the reference, with at least half of the words of the part
+  of the text that contains it. Parts end at commas, full stops and
+  brackets. `Attention` is therefore not the title of
+  `Smith J., Attention in classrooms, J X, (2001)`.
 
-## Known limits
+- References without a title (Web of Science) are matched under
+  `"title"` by year, source, first page or article number, and first
+  author. The volume replaces a missing page. A conflicting volume or
+  page excludes the match.
 
-- Two papers by one first author and year with one title (`Attention`
-  and `Attention`) both receive a reference to that title: the matches
-  name both, with `candidates = 2`, and the reference is counted in
-  `several_papers`.
+A reference with a DOI different from that of the paper is never matched
+by title. The title rule follows
+[`bibliometrix::histNetwork()`](https://rdrr.io/pkg/bibliometrix/man/histNetwork.html),
+which distinguishes accented letters, accepts a title inside a word or a
+longer title, and does not compare DOIs.
 
-- A reference glued to the one before it by the database (two references
-  in one piece, the first with its numbers) is matched only by the title
-  of the first: the title of the second lies after a number.
+## Ties
 
-- With `sep = ";"` a DOI holding `;` is cut by the list itself, so a
-  reference to `10.1234/j;beta` reads as `10.1234/j` and names a paper
-  whose DOI is `10.1234/j;alpha` when it is the only one so continued:
-  the conflict is no longer in the text.
+When the titles of several papers occur in a reference, a title that is
+a complete part of the text has priority, followed by the first title in
+the text and the title with the most words. Papers that remain tied,
+such as two records of one work, all receive the reference. `candidates`
+and `several_papers` report these references, and
+[`citation_disruption()`](https://pak.dynasite.org/scientometrics/reference/citation_disruption.md)
+excludes them.
 
-## References
+## Assumptions
 
-Garfield, E. (2004). Historiographic mapping of knowledge domains
-literature. *Journal of Information Science*, 30(2), 119-145.
-[doi:10.1177/0165551504042802](https://doi.org/10.1177/0165551504042802)
+- References that match only the citing paper are excluded and counted
+  in `own_paper`.
 
-Olensky, M., Schmidt, M., & van Eck, N. J. (2016). Evaluation of the
-citation matching algorithms of CWTS and iFQ in comparison to the Web of
-Science. *Journal of the Association for Information Science and
-Technology*, 67(10), 2550-2564.
-[doi:10.1002/asi.23590](https://doi.org/10.1002/asi.23590)
+- Two references in one entry of the list are matched by the first title
+  only.
+
+- With `sep = ";"`, a DOI that contains ";" is truncated. The truncated
+  DOI is matched when exactly one paper has a DOI that continues it,
+  which can be the wrong paper.
+
+- Additional words next to a title can prevent a match. Common additions
+  of databases, such as `Conference Paper`, are ignored when the text as
+  written has no match.
+
+## Conditions
+
+- Error `scientometrics_bad_input`: invalid argument; no column of
+  references; no reference; missing or repeated identifiers.
+
+- Message: numbers of references by rule.
 
 ## See also
 

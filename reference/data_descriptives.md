@@ -1,22 +1,11 @@
-# Run every descriptive table of a corpus in one call
+# Compute all descriptive tables of a corpus
 
-`data_descriptives()` runs the descriptive verbs of the package on a
-bibliometrix data frame and keeps their tables together in one object:
-the main information, the annual production and its growth,
-collaboration, the most cited papers, countries, Lotka's and Bradford's
-laws, h-indices, and for each field (sources, authors, institutions,
-countries, keywords, Keywords Plus, document types) its ranking,
-thresholds, concentration, distribution and trend. It answers what a
-corpus looks like in one pass, and each table is then taken from it by
-name or by the verb that makes it.
-
-Each field is split once and its tables are built from that one count;
-each table is the one its own verb returns with the same arguments. A
-table whose columns `data` lacks is left out, and a message says which;
-any other failure stops the run. With `cores` above 1 the tables are
-made in forked processes
-([`parallel::mclapply()`](https://rdrr.io/r/parallel/mclapply.html));
-the result does not depend on `cores`.
+`data_descriptives()` computes the descriptive analyses of a corpus in
+one call and stores the results in one object: the description of the
+corpus, annual production and growth, collaboration, the most cited
+papers, Lotka's and Bradford's laws, the h-index, and, for each field,
+the description of the entries, frequencies, thresholds, concentration,
+distribution and trends.
 
 ## Usage
 
@@ -57,116 +46,112 @@ plot(x, table = NULL, detailed = FALSE, combined = TRUE, n = NULL, ...)
 
 - data:
 
-  A bibliography, one row per paper: a data frame with the tidy columns
-  of
+  A bibliography, one row per paper, with the columns of
+  [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md)
+  and
   [`data_tidy()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md)
-  (`authors`, `journal`, `keywords`, `year` ...) or a bibliometrix data
-  frame (`AU`, `SO`, `DE`, `PY` ...). Several values of one paper share
-  a cell, separated by `sep`.
+  (`authors`, `journal`, `keywords`, `year` ...), or a bibliometrix data
+  frame (`AU`, `SO`, `DE`, `PY` ...). Several values in one cell are
+  separated by `sep`.
 
 - fields:
 
-  The fields to describe, such as `c("authors", "sources")`. Default
-  `NULL`: every field whose column `data` has.
+  Fields with tables of entries: any of `"sources"`, `"authors"`,
+  `"institutions"`, `"countries"`, `"keywords"`, `"keywords_plus"` and
+  `"document_types"`. Default `NULL`, all fields in the data. The other
+  tables are computed for any value of `fields`.
 
 - n:
 
-  For [`print()`](https://rdrr.io/r/base/print.html) and
-  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of the
-  overview: how many papers and entries of each field are shown, one
-  whole number or `"all"`. Default `NULL`: as many as the result holds
-  (the `n` of `data_descriptives()`).
+  For `data_descriptives()`, number of entries or papers in each
+  ranking; a positive integer, `Inf` or `"all"`. Default 20. The table
+  of Bradford's law has 20 sources for any value of `n`. For
+  [`print()`](https://rdrr.io/r/base/print.html) and
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html), number of
+  papers and entries per field in the overview; default `NULL`, all
+  stored.
 
 - min_papers:
 
-  The thresholds: whole numbers of 1 or more, in any order; repeated
-  values are counted once. Default `c(1, 2, 5, 10, 20, 50, 100)`.
+  Thresholds of the number of papers, for
+  [`keyword_thresholds()`](https://pak.dynasite.org/scientometrics/reference/keyword_thresholds.md);
+  positive integers. Default `c(1, 2, 5, 10, 20, 50, 100)`.
 
 - share:
 
-  The shares of the largest entries to report, as proportions of the
-  entries: numbers above 0 and up to 1. Default `c(0.01, 0.05, 0.10)`:
-  the top 1, 5 and 10 percent of entries.
+  Proportions of the most frequent entries, for
+  [`keyword_concentration()`](https://pak.dynasite.org/scientometrics/reference/keyword_concentration.md),
+  above 0 and at most 1. Default `c(0.01, 0.05, 0.10)`.
 
 - current_year:
 
-  The year ages, citations per year and the m-index are counted to: one
-  whole number. Default: the current year. Set it to make the result
-  reproducible.
+  Last year of the citation period, for the citations per year and the
+  m-index; an integer. Default: the current calendar year.
 
 - references:
 
-  Count the distinct cited references? `TRUE` (default) or `FALSE`. It
-  is the slow part on a large corpus.
+  Whether to count the cited references, the slowest measure in a large
+  corpus. Default `TRUE`.
 
 - cores:
 
-  The number of processes the tables are made in: one whole number.
-  Default 1. Windows runs on one.
+  Number of parallel processes; a positive integer. Default 1. The
+  results do not depend on `cores`. On Windows, one process is used.
 
 - sep:
 
-  The separator between the values of one cell. Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - span:
 
-  The years to describe: the first and the last, such as
-  `c(1980, 2025)`, both included; `NA` leaves an end open, as in
-  `c(2000, NA)`. Papers outside it, and papers without a year, are left
-  out before anything is counted, so the result is that of the same call
-  on those papers alone. Default `NULL`: every paper.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers.
 
 - every:
 
-  Add two kinds of table by period of this many years (`10` for
-  decades): the description of the corpus
-  ([`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md))
-  and the ranking of each field
-  ([`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)),
-  for each period. Default `NULL`: no tables by period.
+  Length in years of periods, such as `10` for decades; a positive
+  integer. The description of the corpus and the frequencies of each
+  field are then also given by period. Default `NULL`, no tables by
+  period.
 
 - remove:
 
-  Values left out of the count: the search terms of the study
-  (`learning analytics` in a study of learning analytics) or words too
-  general to say anything. A character vector, or a data frame or file
-  whose first column holds them. Only a whole value is left out, never
-  part of one; capitals and spacing are overlooked. The data is not
-  changed, and a message counts what was left out. Default `NULL`:
-  nothing.
+  Values excluded from the tables of entries, such as the search terms
+  of the study: a character vector, or a data frame, .xlsx or .csv file
+  with the values in the first column. Whole values are matched,
+  ignoring case and repeated spaces. The h-index, the dominance factor,
+  Lotka's and Bradford's laws and the table of international
+  collaboration include all entries. Default `NULL`.
 
 - cited:
 
-  The references of the papers, for papers read without them: the table
-  of
+  References of the papers, for papers read without references: the
+  table of
   [`reference_read()`](https://pak.dynasite.org/scientometrics/reference/reference_read.md)
-  (or
-  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md))
-  read with `id`, matched to `data` by `id` (see
-  [`reference_read()`](https://pak.dynasite.org/scientometrics/reference/reference_read.md)).
-  The references of a paper without a year are not in the table. Default
-  `NULL`: the references are in `data`.
+  or
+  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md),
+  read with `id` and matched to `data` by `id`. The table excludes
+  references of papers without a year. Default `NULL`, the references in
+  `data`.
 
 - ...:
 
   For [`print()`](https://rdrr.io/r/base/print.html) and
-  [`plot()`](https://rdrr.io/r/graphics/plot.default.html), passed to
-  the print or plot method of each table. For `data_descriptives()`:
-  `top`, the earlier name of `share`, taken for this version with a
-  warning of class `scientometrics_renamed`; any other argument is
-  refused.
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html), arguments of
+  the methods of the tables. For `data_descriptives()`, the earlier
+  argument name `top` for `share`, accepted with a warning; other
+  arguments raise an error.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - plot:
 
-  Whether to draw the result as well: `FALSE` (the default), `TRUE` for
-  its default figure, or the kind of a figure, such as `"bar"`. The
-  result is returned either way.
+  Whether to draw the figures as well: `FALSE` (default) or `TRUE`.
 
 - x, object:
 
@@ -174,87 +159,107 @@ plot(x, table = NULL, detailed = FALSE, combined = TRUE, n = NULL, ...)
 
 - row.names, optional:
 
-  Unused; present for the generic.
+  Unused; arguments of the generic.
 
 - table:
 
-  For [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) and
-  [`plot()`](https://rdrr.io/r/graphics/plot.default.html), the name of
-  one table, as `summary(x)` lists it in its column `table`
-  (`"frequencies_authors"`, `"lotka"`). For
-  [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) the
-  default is `"describe"`.
+  Name of one table, as listed by `summary(x)`, such as `"lotka"` or
+  `"frequencies_authors"`. Default `"describe"` for
+  [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html), and
+  `NULL`, the overview, for
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html).
 
 - analysis:
 
   For [`summary()`](https://rdrr.io/r/base/summary.html), one part of
-  the analysis (`"corpus"`, `"citations"` or a field such as
-  `"authors"`), which may be written without quotes; default `NULL`, the
-  list of all tables.
+  the analysis: `"corpus"`, `"citations"` or a field, such as
+  `"authors"`. Default `NULL`, a list of all tables.
 
 - detailed:
 
   For [`print()`](https://rdrr.io/r/base/print.html) and
-  [`plot()`](https://rdrr.io/r/graphics/plot.default.html): `TRUE`
-  prints every table in full, or draws every figure. Default `FALSE`,
-  the overview. In print: the summary of the corpus, then the most cited
-  papers and the leading entries of each field, each on one line with
-  its main counts. In plot: the papers per year, the most cited papers,
-  and one figure with a panel of the leading entries of each field.
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html), whether to
+  show all tables or figures. Default `FALSE`, the overview: the
+  description or annual production of the corpus, the most cited papers
+  and the most frequent entries of each field.
 
 - combined:
 
-  For [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of the
-  overview: `TRUE` (default) draws the leading entries of every field in
-  one figure, a panel for each field; `FALSE` draws one figure for each
-  field.
+  For the overview of
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html), whether to
+  draw the fields as panels of one figure. Default `TRUE`; `FALSE` draws
+  one figure per field.
 
 ## Value
 
-`data_descriptives()` returns a `scientometrics_analysis`, made of
-parts: `"corpus"`, `"citations"` and one per field described. Each table
-is the `scientometrics_result` its own verb returns, and the verb takes
-it back from the analysis without computing it again:
-`keyword_descriptives(x)`, `keyword_trends(x)`, `field_growth(x)`.
-`get_results(x)` gives every table as one named list of data frames, and
-`get_results(x, "lotka_fit")` one of them.
+`data_descriptives()` returns a `scientometrics_analysis` with the parts
+`"corpus"`, `"citations"` and one per field. Each table is a
+`scientometrics_result`.
 
-`summary(x)` returns a data frame with one row per table: `part`,
-`table` (its name), `result` (its kind), `what`, `rows` and `title`.
-`summary(x, "authors")` returns the tables of that part, a
-`scientometrics_tables`. `as.data.frame(x, table = )` returns the main
-data frame of one table. `print(x)` returns `x`, invisibly. `plot(x)`
-draws the figures and returns them, invisibly, as a named list of
-`ggplot` objects; a message names the tables that have no figure.
-`plot(x, table = )` returns the `ggplot` of one table.
+- `get_results(x)`: all tables, as a named list of data frames;
+  `get_results(x, "lotka_fit")`: one of them.
 
-Raises `scientometrics_bad_input` when `data` is not a data frame,
-`fields` is not a field, `n`, `cores` or `current_year` is not a whole
-number, `min_papers`, `share`, `references` or `every` is not valid, or,
-for the methods, `table` or `analysis` names no table or part of `x` or
-`detailed` is not `TRUE` or `FALSE`. Raises
-`scientometrics_parallel_failed` when a process fails or returns
-nothing. Warns `scientometrics_serial` when `cores` is above 1 on
-Windows.
+- `keyword_descriptives(x)`, `field_growth(x)` and the other functions
+  of the analyses: the stored result, without computation.
+
+- `summary(x)`: a data frame with one row per table and the columns
+  `part`, `table` (name), `result` (type), `what` (field), `rows` and
+  `title`; `summary(x, "authors")`: the tables of one part.
+
+- `as.data.frame(x, table = )`: the main data frame of one table.
+
+- `print(x)`: `x`, invisibly.
+
+- `plot(x)`: the figures, invisibly, as a named list of `ggplot`
+  objects; `plot(x, table = )`: the `ggplot` of one table.
+
+## Details
+
+Each table is the result of the function of the analysis, listed under
+See Also, and the estimators are defined on the page of that function.
+The default values of these functions apply to all other arguments.
+Tables without the required columns are omitted, with a message.
+
+## Conditions
+
+- Error `scientometrics_bad_input`: invalid argument; no paper in
+  `span`; years that are not integers; unknown table or part; `cited`
+  with references in `data`, or without a common `id`.
+
+- Error `scientometrics_parallel_failed`: failure of a parallel process.
+
+- Warning `scientometrics_no_converge`: no convergence of a model.
+
+- Warning `scientometrics_serial`: `cores` above 1 on Windows.
+
+- Warning `scientometrics_renamed`: use of `top`.
+
+- Message: tables omitted, with the reason; number of entries excluded
+  by `remove`; fewer processes than `cores`, for lack of memory; tables
+  without a figure, for `plot(x, detailed = TRUE)`.
 
 ## See also
 
-[`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md),
-[`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md),
-[`keyword_thresholds()`](https://pak.dynasite.org/scientometrics/reference/keyword_thresholds.md),
-[`keyword_concentration()`](https://pak.dynasite.org/scientometrics/reference/keyword_concentration.md),
-[`keyword_distribution()`](https://pak.dynasite.org/scientometrics/reference/keyword_distribution.md),
-[`keyword_trends()`](https://pak.dynasite.org/scientometrics/reference/keyword_trends.md),
+[`field_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md),
+[`field_production()`](https://pak.dynasite.org/scientometrics/reference/keyword_trends.md),
 [`field_growth()`](https://pak.dynasite.org/scientometrics/reference/field_growth.md),
 [`authorship_collaboration()`](https://pak.dynasite.org/scientometrics/reference/authorship_collaboration.md),
+[`citation_ranking()`](https://pak.dynasite.org/scientometrics/reference/citation_ranking.md),
+[`citation_distribution()`](https://pak.dynasite.org/scientometrics/reference/keyword_distribution.md),
+[`country_collaboration()`](https://pak.dynasite.org/scientometrics/reference/country_collaboration.md),
 [`authorship_lotka()`](https://pak.dynasite.org/scientometrics/reference/authorship_lotka.md),
 [`source_bradford()`](https://pak.dynasite.org/scientometrics/reference/source_bradford.md),
 [`author_hindex()`](https://pak.dynasite.org/scientometrics/reference/author_hindex.md),
-[`citation_ranking()`](https://pak.dynasite.org/scientometrics/reference/citation_ranking.md),
-[`country_collaboration()`](https://pak.dynasite.org/scientometrics/reference/country_collaboration.md),
 [`author_dominance()`](https://pak.dynasite.org/scientometrics/reference/author_dominance.md),
-[`figure_save()`](https://pak.dynasite.org/scientometrics/reference/figure_save.md)
-to write every figure of the analysis to a folder.
+[`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md),
+[`keyword_thresholds()`](https://pak.dynasite.org/scientometrics/reference/keyword_thresholds.md),
+[`keyword_concentration()`](https://pak.dynasite.org/scientometrics/reference/keyword_concentration.md),
+[`keyword_distribution()`](https://pak.dynasite.org/scientometrics/reference/keyword_distribution.md)
+and
+[`keyword_trends()`](https://pak.dynasite.org/scientometrics/reference/keyword_trends.md)
+for the analyses;
+[`plot_save()`](https://pak.dynasite.org/scientometrics/reference/plot_save.md)
+to save the figures.
 
 ## Examples
 
@@ -267,7 +272,7 @@ papers <- data.frame(
   DE = c("CHATBOT; LEARNING", "CHATBOT", NA, "LEARNING; TUTORING", "CHATBOT")
 )
 report <- data_descriptives(papers, current_year = 2026)
-#> analysis: 2 table(s) left out: `data` has no column(s) `label` (SR); bibliometrix::metaTagExtraction() adds SR; `data` has no column(s) `corresponding_country` (AU1_CO), `country` (AU_CO); country_extract() adds the countries
+#> data_descriptives: 2 table(s) left out: `data` has no column(s) `label` (SR); bibliometrix::metaTagExtraction() adds SR; `data` has no column(s) `corresponding_country` (AU1_CO), `country` (AU_CO); country_extract() adds the countries
 report
 #> Analysis of 5 papers
 #> 
@@ -415,7 +420,7 @@ summary(report, "authors")
 #>                  5.0               0       1
 #>                  1.0               0       1
 #> 
-#> Figures: plot(x), figure_bar(x), figure_treemap(x), figure_marimekko(x), figure_waffle(x)
+#> Figures: plot(x), plot_bar(x), plot_treemap(x), plot_marimekko(x), plot_waffle(x)
 #> 
 #> Top authors: 5 of 5, 9 appearances in 5 papers
 #>  rank   name papers percent_papers percent_total cumulative_percent
@@ -431,7 +436,7 @@ summary(report, "authors")
 #>             0.3333
 #>             0.5000
 #> 
-#> Figures: plot(x), figure_bar(x), figure_treemap(x), figure_marimekko(x), figure_waffle(x)
+#> Figures: plot(x), plot_bar(x), plot_treemap(x), plot_marimekko(x), plot_waffle(x)
 #> 
 #> Authors with at least n papers: 5 entries, 9 appearances
 #>  min_papers entries percent_entries papers percent_total
@@ -492,7 +497,7 @@ summary(report, "authors")
 #>  2021  RAO P      0       0   NA                  NA
 #>  2022  RAO P      1      50    1                   1
 #> 
-#> Figures: plot(x), figure_lines(x), figure_bands(x), figure_highlight(x), figure_panels(x), figure_bubble(x), figure_index(x), figure_distribution(x), figure_citations(x)
+#> Figures: plot(x), plot_lines(x), plot_bands(x), plot_highlight(x), plot_panels(x), plot_bubble(x), plot_index(x), plot_distribution(x), plot_citations(x)
 #> 
 #> h-index of authors: 5 of 5
 #>    name h_index h_frac g_index m_index i10_index citations papers first_year
@@ -540,7 +545,7 @@ keyword_descriptives(report)
 #>         12               6.000            0.00       2
 #>          2               2.000            0.00       1
 #> 
-#> Figures: plot(x), figure_bar(x), figure_treemap(x), figure_marimekko(x), figure_waffle(x)
+#> Figures: plot(x), plot_bar(x), plot_treemap(x), plot_marimekko(x), plot_waffle(x)
 keyword_descriptives(report, n = 10)
 #> Keywords: 3 of 3
 #>  rank     name papers percent_papers first_year last_year active_years authors
@@ -552,7 +557,7 @@ keyword_descriptives(report, n = 10)
 #>         12               6.000            0.00       2
 #>          2               2.000            0.00       1
 #> 
-#> Figures: plot(x), figure_bar(x), figure_treemap(x), figure_marimekko(x), figure_waffle(x)
+#> Figures: plot(x), plot_bar(x), plot_treemap(x), plot_marimekko(x), plot_waffle(x)
 author_trends(report)
 #> The 5 most frequent authors by year, 2020 to 2022
 #>  year   name papers percent rank citations_per_paper
@@ -572,7 +577,7 @@ author_trends(report)
 #>  2021  RAO P      0       0   NA                  NA
 #>  2022  RAO P      1      50    1                   1
 #> 
-#> Figures: plot(x), figure_lines(x), figure_bands(x), figure_highlight(x), figure_panels(x), figure_bubble(x), figure_index(x), figure_distribution(x), figure_citations(x)
+#> Figures: plot(x), plot_lines(x), plot_bands(x), plot_highlight(x), plot_panels(x), plot_bubble(x), plot_index(x), plot_distribution(x), plot_citations(x)
 field_growth(report)
 #> Growth of the production, 2020 to 2022
 #>   Papers                             5  in 3 years, 2020 to 2022

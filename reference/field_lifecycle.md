@@ -1,11 +1,10 @@
-# Fit a logistic life cycle to the papers per year
+# Fit a logistic life cycle to the annual number of papers
 
-`field_lifecycle()` fits the logistic "life cycle" of a field to its
-papers per year: growth that speeds up, peaks and slows to a saturation.
-It answers how many papers the field will reach in all, in which year
-its production peaks, and how long its growth takes. The parameters come
-with confidence intervals, and whether the fit converged is part of the
-result. The model is that of
+The life cycle of a research field is a logistic curve of cumulative
+output, with accelerating growth, a peak of annual output and
+saturation. `field_lifecycle()` estimates the total number of papers at
+saturation, the year of peak output and the duration of growth, with
+confidence intervals. The model is that of
 [`bibliometrix::lifeCycle()`](https://rdrr.io/pkg/bibliometrix/man/lifeCycle.html).
 
 ## Usage
@@ -28,142 +27,156 @@ field_lifecycle(
 
 - data:
 
-  A bibliography, one row per paper: a data frame with the tidy columns
-  of
-  [`data_tidy()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md)
-  (`authors`, `journal`, `keywords`, `year` ...) or a bibliometrix data
-  frame (`AU`, `SO`, `DE`, `PY` ...). Several values of one paper share
-  a cell, separated by `sep`.
+  A bibliography
+  ([`data_tidy()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md),
+  [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md))
+  or a bibliometrix data frame, one row per paper, with a year.
 
 - year:
 
-  The publication-year column. Default `"PY"` (`year` in a
-  bibliography). Papers without a year are left out, with a message.
+  Column of publication years. Default `"PY"`, which also finds the
+  column `year`. Papers without a year are excluded, with a message.
 
 - drop_last:
 
-  Whether the last year is left out of the fit, as an incomplete year:
-  `TRUE` or `FALSE` (default).
+  Whether to exclude the last year from the fit: `TRUE` or `FALSE`
+  (default).
 
 - forecast:
 
-  How many years after the last the fitted curve is extended to: one
-  finite whole number, 0 or more. Default 0: none. A forecast from a
-  logistic fit is as uncertain as `K`.
+  Number of years after the last year for which the fitted curve is
+  computed; a non-negative integer. Default 0.
 
 - conf_level:
 
-  Level of the intervals: one number between 0 and 1. Default 0.95.
+  Confidence level of the intervals, between 0 and 1. Default 0.95.
 
 - span:
 
-  The years to describe: the first and the last, such as
-  `c(1980, 2025)`, both included; `NA` leaves an end open, as in
-  `c(2000, NA)`. Papers outside it, and papers without a year, are left
-  out before anything is counted, so the result is that of the same call
-  on those papers alone. Default `NULL`: every paper.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`. An excluded year is absent from the fit; a year
+  without papers enters with 0.
 
 - n:
 
-  How many rows of each table are shown when the result is printed or
-  shown in a document: a whole number of 1 or more, or `Inf` or `"all"`
-  for every row. Default 20. The analysis returns no ranking of entries,
-  so `n` changes nothing in what is computed or returned: a table of at
-  most 50 rows (or `n`, when that is more) is shown whole, a longer one
-  to its first 20 rows (or `n`).
+  Number of rows printed of each table; a positive integer, `Inf` or
+  `"all"`. Default 20; tables of up to 50 rows are printed in full. The
+  estimates and the returned tables do not depend on `n`.
 
 - plot:
 
-  Whether to draw the result as well: `FALSE` (the default), `TRUE` for
-  its default figure, or the kind of a figure, such as `"bar"`. The
-  result is returned either way.
+  Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
+  type of figure, such as `"bar"`.
 
 ## Value
 
-A `scientometrics_result` with three tables, each read with
-[`get_results()`](https://pak.dynasite.org/scientometrics/reference/get_results.md):
+A `scientometrics_result` with three tables.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
+annual number of papers as points and the fitted curve as a line, dashed
+for a forecast.
 
-- `get_results(x, "life_cycle")` (the main table): one row per
-  parameter, `parameter`, `estimate`, `std_error`, `conf_low`,
-  `conf_high`. The parameters: `K`, `peak_year`, `delta_t`, and, derived
-  from them without an interval, `peak_papers`, `year_10_percent`,
-  `year_90_percent` and `year_99_percent`.
+`get_results(x, "life_cycle")`, one row per parameter:
 
-- `get_results(x, "fit")`: one row per measure, `measure` and `value`.
-  `converged` (1 or 0), `iterations` (of
-  [`nls()`](https://rdrr.io/r/stats/nls.html)), `years`, `peak_in_data`
-  (1 when the fitted peak is within the years of the data, 0 when it is
-  an extrapolation), `r_squared` (`NA` when every year has the same
-  papers), `rmse`, `aic`, `bic` (as bibliometrix computes them, with
-  three parameters).
+- `parameter`: `K`, `peak_year` (\\(t_m\\)), `delta_t`, `peak_papers`,
+  `year_10_percent`, `year_90_percent` and `year_99_percent`;
 
-- `get_results(x, "fitted")`: one row per year, forecast years last.
-  `year`, `papers` and `cumulative` (`NA` for a forecast year), `fitted`
-  (papers of the year on the curve) and `fitted_cumulative` (the
-  cumulative curve).
+- `estimate`, `std_error`, `conf_low`, `conf_high`: estimate, standard
+  error and confidence interval. The last three are `NA` for the derived
+  quantities, and for all parameters without convergence.
 
-`plot(x)` draws the papers per year as points and the fitted curve as a
-line (a forecast dashed).
+`get_results(x, "fit")`, one row per measure, with the columns `measure`
+and `value`:
 
-Raises `scientometrics_bad_input` for a bad `data`, `year`, `drop_last`,
-`forecast` or `conf_level`; a missing year column, or one that holds no
-year; or fewer than four years (from the first to the last, after
-`drop_last`). Warns with `scientometrics_no_converge` when the fit does
-not converge.
+- `converged`: 1 or 0; `iterations`: number of iterations of
+  [`nls()`](https://rdrr.io/r/stats/nls.html);
 
-## Details
+- `years`: number of years fitted;
 
-The papers of year `t` are the yearly increase of a cumulative logistic
-curve (Meyer, Yung & Ausubel, 1999) \$\$N(t) = \frac{K}{1 + \exp(-(\ln
-81 / \Delta t)(t - t_m))},\$\$ where \\(t_m\\) is `peak_year` and
-\\(\Delta t\\) is `delta_t`, fitted by least squares to the papers of
-each year. `K` is the total number of papers the field reaches;
-`peak_year` the year of most papers, where half of `K` is reached;
-`delta_t` the years from 10% to 90% of `K`. From them: `peak_papers`,
-the papers in the peak year, `K log(81) / (4 delta_t)`;
-`year_10_percent` and `year_90_percent`, `peak_year - delta_t / 2` and
-`peak_year + delta_t / 2`; and `year_99_percent`,
-`peak_year + delta_t log(99) / log(81)`.
+- `peak_in_data`: 1 with the peak within the observed years, otherwise
+  0;
 
-The fit assumes that the field follows one logistic cycle, that every
-year's count scatters about the curve with the same variance (least
-squares), and that the years are independent. A field still growing fast
-has no peak in the data, and its `K` and `peak_year` are then
-extrapolations: wide intervals, `peak_in_data = 0` with a message, or a
-fit that does not converge say so. The last year of an export is often
-incomplete (`drop_last`).
+- `r_squared`: proportion of the variance explained; `NA` when all years
+  have the same number of papers;
 
-The fit: [`stats::optim()`](https://rdrr.io/r/stats/optim.html)
-(Nelder-Mead, on the logarithms of `K` and `delta_t`) from
-bibliometrix's starting values, then
-[`stats::nls()`](https://rdrr.io/r/stats/nls.html) from its result,
-whose convergence is reported (`converged`) and whose standard errors
-give Wald intervals with the t distribution on `years - 3` degrees of
-freedom (for `K` and `delta_t` on the log scale, so that they stay
-positive). A fit that does not converge warns with class
-`scientometrics_no_converge`, its estimates are those of
-[`optim()`](https://rdrr.io/r/stats/optim.html), and its intervals are
-`NA`.
+- `rmse`, `aic`, `bic`: root mean squared error and information
+  criteria, with three parameters, as in bibliometrix.
 
-Differences from bibliometrix, on purpose: every year from the first to
-the last is fitted, a year without papers as 0 (bibliometrix fits only
-the years given to it); the parameters are not bounded (bibliometrix
-keeps `K` between 1.01 and 10 times the papers so far, and returns a
-bound without a word when the fit runs into it); no forecast is made
-unless `forecast` asks.
+`get_results(x, "fitted")`, one row per year:
 
-## References
+- `year`;
 
-Meyer, P. S., Yung, J. W., & Ausubel, J. H. (1999). A primer on logistic
-growth and substitution: The mathematics of the Loglet Lab software.
-*Technological Forecasting and Social Change*, 61(3), 247-271.
-[doi:10.1016/S0040-1625(99)00021-9](https://doi.org/10.1016/S0040-1625%2899%2900021-9)
+- `papers`, `cumulative`: observed annual and cumulative number of
+  papers; `NA` for forecast years;
+
+- `fitted`, `fitted_cumulative`: values of the curves \\(N'(t)\\) and
+  \\(N(t)\\).
+
+## Estimator
+
+The cumulative number of papers in year \\(t\\) is \$\$N(t) =
+\frac{K}{1 + \exp(-(\ln 81 / \Delta t)(t - t_m))},\$\$ where \\(K\\) is
+the number of papers at saturation, \\(t_m\\) the year of peak output,
+in which half of \\(K\\) is reached, and \\(\Delta t\\) the number of
+years between 10% and 90% of \\(K\\). The derivative \\(N'(t)\\) is
+fitted to the annual number of papers by least squares, with 0 for years
+without papers. The following quantities are derived:
+
+- peak annual output, \\(K \ln 81 / (4 \Delta t)\\);
+
+- years of 10% and 90% of \\(K\\), \\(t_m \mp \Delta t / 2\\);
+
+- year of 99% of \\(K\\), \\(t_m + \Delta t \ln 99 / \ln 81\\).
+
+The model is fitted with
+[`stats::nls()`](https://rdrr.io/r/stats/nls.html), from starting values
+refined with [`stats::optim()`](https://rdrr.io/r/stats/optim.html). The
+parameters are unbounded, whereas bibliometrix restricts \\(K\\) to
+between 1.01 and 10 times the number of papers observed.
+
+## Inference
+
+Confidence intervals are Wald intervals, with the t distribution on the
+number of years minus 3 degrees of freedom. The intervals of \\(K\\) and
+\\(\Delta t\\) are computed on the log scale and are positive. The
+derived quantities have no interval.
+
+## Interpretation
+
+With a peak outside the observed years (`peak_in_data = 0`), \\(K\\) and
+\\(t_m\\) are extrapolations. A wide interval or a fit without
+convergence indicates that the data do not determine the parameters. A
+forecast has at least the uncertainty of \\(K\\).
+
+## Assumptions
+
+- The field follows a single logistic cycle.
+
+- The annual numbers are independent and have equal variance around the
+  curve.
+
+- All years are complete. An incomplete last year affects the estimates,
+  mainly \\(K\\); `drop_last`, `span` and `drop` exclude such years.
+
+- At least four years are required, from the first to the last.
+
+## Conditions
+
+- Error `scientometrics_bad_input`: invalid argument; `data` without
+  rows or without a year; fewer than four years.
+
+- Warning `scientometrics_no_converge`: no convergence of
+  [`nls()`](https://rdrr.io/r/stats/nls.html); the estimates are those
+  of [`optim()`](https://rdrr.io/r/stats/optim.html), without intervals.
+
+- Message: papers without a year; a fitted peak outside the observed
+  years.
 
 ## See also
 

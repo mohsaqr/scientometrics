@@ -1,11 +1,9 @@
-# Measure the newcomers and the freshness of the teams of each year
+# Estimate newcomers and team freshness by year
 
-`authorship_joiners()` measures how far the papers of each year are
-written by people new to the data, and by people who had not written
-together before: the newcomers among the authorships (Guimera, Uzzi,
-Spiro & Amaral, 2005) and the node and link freshness of the teams
-(Zeng, Fan, Di, Wang & Havlin, 2021). It answers whether a field renews
-its authors and whether its teams are formed anew or repeat.
+`authorship_joiners()` estimates the renewal of authors and teams in
+each year: the percentage of authorships held by newcomers, and the node
+and link freshness of teams, the proportions of authors and of author
+pairs without an earlier joint paper.
 
 ## Usage
 
@@ -35,124 +33,132 @@ authorship_joiners(
 
 - burn_in:
 
-  How many first years serve as history only, their measures `NA`, a
-  whole number, 0 or more. Default 1.
+  Number of initial calendar years used only as history, with measures
+  `NA`; a non-negative integer. Default 1.
 
 - repeat_links:
 
-  Add `percent_repeat_links`? `TRUE` or `FALSE` (default).
+  Whether to add `percent_repeat_links`; `TRUE` or `FALSE`. Default
+  `FALSE`.
 
 - gender:
 
-  `"female"` or `"male"`: the authorships of that gender and the
-  newcomers among them, alone. `"compared"`: the table of all, with a
-  further table `gender` with those counts for each gender and year.
-  Freshness belongs to a team and is not split. The genders are read
-  from the `gender` column that
-  [`gender_infer()`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md)
-  adds. Default `NULL`: gender is not looked at.
+  Analysis of newcomers by gender, from the `gender` column of
+  [`gender_infer()`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md).
+  Freshness is a property of teams and has no value by gender.
+
+  - `NULL` (default): all authors, without gender;
+
+  - `"female"`, `"male"`: authorships of women or men only;
+
+  - `"compared"`: all authors, with a second table by gender.
 
 - sep:
 
-  The separator between the values of one cell. Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - span:
 
-  The years to describe: the first and the last, such as
-  `c(1980, 2025)`, both included; `NA` leaves an end open, as in
-  `c(2000, NA)`. Papers outside it, and papers without a year, are left
-  out before anything is counted, so the result is that of the same call
-  on those papers alone. Default `NULL`: every paper.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - n:
 
-  How many rows of each table are shown when the result is printed or
-  shown in a document: a whole number of 1 or more, or `Inf` or `"all"`
-  for every row. Default 20. The analysis returns no ranking of entries,
-  so `n` changes nothing in what is computed or returned: a table of at
-  most 50 rows (or `n`, when that is more) is shown whole, a longer one
-  to its first 20 rows (or `n`).
+  Number of rows printed of each table; a positive integer, `Inf` or
+  `"all"`. Default 20; tables of up to 50 rows are printed in full. The
+  estimates and the returned tables do not depend on `n`.
 
 - plot:
 
-  Whether to draw the result as well: `FALSE` (the default), `TRUE` for
-  its default figure, or the kind of a figure, such as `"bar"`. The
-  result is returned either way.
+  Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
+  type of figure, such as `"bar"`.
 
 ## Value
 
-A `scientometrics_result` of kind `"teams"`, a list of data frames.
+A `scientometrics_result` with one table, or two with
+`gender = "compared"`.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
+newcomers and both freshness measures by year;
+`plot(x, type = "gender")` draws the newcomers by gender.
 
-`get_results(x, "joiners")`, one row per year with a paper: `year`,
-`papers`, `authorships`, `newcomers`, `percent_newcomers`,
-`multi_authored` (papers with two authors or more), `node_freshness`,
-`link_freshness`, `percent_fully_fresh` and, when asked,
-`percent_repeat_links`. A year without a paper of two authors has no
-freshness (`NA`). With `gender = "female"` or `"male"` the table is
-`year`, `authorships`, `newcomers` and `percent_newcomers` for that
-gender.
+`get_results(x, "joiners")`, one row per year with papers:
 
-With `gender = "compared"`, `get_results(x, "gender")`, one row per
-gender and year: `gender`, `year`, `authorships`, `newcomers` and
-`percent_newcomers`. `plot(x)` draws the newcomers and the two freshness
-measures by year, `plot(x, type = "gender")` the comparison.
+- `year`, `papers`, `authorships`: year, number of papers and of
+  authorships;
 
-Raises `scientometrics_bad_input` when `data` is not a data frame of
-papers, has no authors or no years, or no paper has both; when
-`burn_in`, `repeat_links`, `gender` or `sep` is not as described; and
-when `gender` is asked for and the data has no `gender` column.
+- `newcomers`, `percent_newcomers`: authorships of newcomers, number and
+  percentage;
 
-## Details
+- `multi_authored`: number of papers with at least two authors;
 
-A newcomer is an author with no paper in an earlier year of the data;
-the others are incumbents. `percent_newcomers` is the share of the
-authorships of the year that are a newcomer's (an author with two papers
-in the first year is counted on both).
+- `node_freshness`, `link_freshness`: annual means; `NA` in a year
+  without papers of at least two authors;
 
-On a paper with two authors or more, two authors have a prior link when
-they share a paper of an earlier year. Node freshness is the share of
-the authors of the paper with no prior link to any other author of it,
-and link freshness the share of its pairs of authors with no prior link.
-For a paper of `n` authors, `k` of them with a prior link and `l` prior
-links among its pairs: \$\$\mathrm{node} = 1 - \frac{k}{n}, \qquad
-\mathrm{link} = 1 - \frac{l}{n(n - 1)/2}.\$\$ Both run from 0, a team
-that has all written together, to 1, a team in which nobody has.
-`node_freshness` and `link_freshness` are the means over the papers of
-the year with two authors or more, and `percent_fully_fresh` the share
-of these papers with node freshness 1. "Earlier" is a strictly earlier
-year: papers of the same year are not each other's past, since their
-order within the year is not known. This leans towards fresh.
+- `percent_fully_fresh`: percentage of `multi_authored` with freshness
+  1;
 
-The first year has no past. `burn_in` sets how many first years serve as
-history only, their measures `NA`; the years after them still count as
-new the authors who published before the data starts. On an export about
-one topic, joint papers outside it are not seen either: freshness and
-newcomers are overstated, and the level means less than the change over
-the years.
+- `percent_repeat_links`: with `repeat_links = TRUE`.
 
-`repeat_links = TRUE` adds `percent_repeat_links`, the pairs with a
-prior link among all the pairs of the year's papers with two authors or
-more. Guimera and colleagues name this fraction; whether they divide by
-all the links or by those between incumbents was not checked, which is
-why it is not in the table by default.
+With `gender = "female"` or `"male"`, the columns are `year`,
+`authorships`, `newcomers` and `percent_newcomers`.
 
-## References
+`get_results(x, "gender")`, one row per gender and year: `gender`,
+`year`, `authorships`, `newcomers` and `percent_newcomers`; the
+percentage is `NA` in a year without authorships of that gender.
 
-Guimera, R., Uzzi, B., Spiro, J., & Amaral, L. A. N. (2005). Team
-assembly mechanisms determine collaboration network structure and team
-performance. *Science, 308*(5722), 697-702.
-[doi:10.1126/science.1106340](https://doi.org/10.1126/science.1106340)
+## Estimator
 
-Zeng, A., Fan, Y., Di, Z., Wang, Y., & Havlin, S. (2021). Fresh teams
-are associated with original and multidisciplinary research. *Nature
-Human Behaviour, 5*(10), 1314-1322.
-[doi:10.1038/s41562-021-01084-x](https://doi.org/10.1038/s41562-021-01084-x)
+A newcomer is an author without a paper in an earlier year of the
+corpus. `percent_newcomers` is the percentage of the authorships of the
+year held by newcomers; all papers of a newcomer in the year of entry
+count.
+
+Two authors of a paper have a prior link if they share a paper of an
+earlier year. For a paper with \\(n \ge 2\\) authors, \$\$F\_{node} =
+1 - \frac{k}{n}, \qquad F\_{link} = 1 - \frac{l}{n(n - 1)/2},\$\$ where
+\\(k\\) is the number of authors with a prior link to another author of
+the paper and \\(l\\) the number of author pairs with a prior link. The
+annual values are means over the papers with at least two authors.
+
+## Interpretation
+
+Freshness ranges from 0 to 1. Link freshness is 0 if all pairs of
+authors have an earlier joint paper; both measures are 1 if no pair has
+one. `percent_fully_fresh` is the percentage of papers with freshness 1.
+
+`percent_repeat_links`, with `repeat_links = TRUE`, is the percentage of
+pairs with a prior link among all author pairs of the year.
+
+## Assumptions
+
+- Papers of the same year do not count as earlier papers, because their
+  order is unknown. This overstates freshness.
+
+- Papers before the first year, or outside the corpus, are unobserved.
+  Newcomers and freshness are overstated, and changes over time are more
+  informative than levels. `burn_in` sets the measures of the first
+  years to `NA`.
+
+- Authors are identified by name, without regard to capitals and
+  spacing.
+  [`author_clean()`](https://pak.dynasite.org/scientometrics/reference/author_clean.md)
+  unifies name variants.
+
+## Conditions
+
+- Error `scientometrics_bad_input`: invalid argument; no authors or
+  years in the data; no paper with both; no `gender` column with
+  `gender`.
+
+- Message: years used only as history; number of names repeated on a
+  paper; number of papers without authors or without a year.
 
 ## See also
 
@@ -172,7 +178,7 @@ papers <- data.frame(
   PY = c(2020, 2021, 2021, 2022)
 )
 authorship_joiners(papers)
-#> author_joiners: 2020 serves as history only; its measures are NA
+#> authorship_joiners: 2020 serves as history only; its measures are NA
 #> Newcomers and fresh teams, 2020 to 2022
 #>  year papers authorships newcomers percent_newcomers multi_authored
 #>  2020      1           2        NA                NA              1

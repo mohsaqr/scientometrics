@@ -1,15 +1,14 @@
-# Measure the keywords of a field year by year and keyword by keyword
+# Test trends in the keywords of a research field
 
-**Experimental.** Under review: its arguments, columns and results may
-change.
+The vocabulary of a research field is the set of keywords of its papers.
+`vocabulary_trends()` estimates 25 published indicators of the size,
+distribution, concentration, continuity and co-occurrence of the
+keywords for each year, and tests each annual series for a monotonic
+trend with the Mann-Kendall test.
 
-`vocabulary_trends()` reads what the keywords of a field say about where
-it stands. Year by year it measures how large the vocabulary is, how
-evenly the keywords are used, how much of the vocabulary carries over
-from one year to the next and how the keywords hang together, and tests
-each series for a trend. Keyword by keyword it says which rise and fall,
-which burst, which emerge, and how long a keyword stays in use. Every
-indicator is one the literature defines, and the table names its source.
+For the `n` most frequent keywords the function estimates the period of
+use, the trend, the strongest burst and an emergence score. The duration
+of use of all keywords is estimated by survival analysis.
 
 ## Usage
 
@@ -43,361 +42,336 @@ vocabulary_trends(
   ([`data_tidy()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md),
   [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md))
   or a bibliometrix data frame, one row per paper, with a year (`PY`)
-  and keywords. With authors (`AU`), the emergence of a keyword asks for
-  more than one group of authors.
+  and keywords (`DE` or `ID`). Authors (`AU`) are used for the emergence
+  of keywords.
 
 - plus:
 
-  `TRUE` reads the Keywords Plus of the database (`ID`) in place of the
-  authors' keywords (`DE`). Default `FALSE`.
+  Whether to analyse the Keywords Plus of the database (`ID`) in place
+  of the author keywords (`DE`): `TRUE` or `FALSE` (default).
 
 - n:
 
-  How many keywords are followed one by one in the table `keywords`, the
-  most used first: a whole number of 1 or more, or `Inf` or `"all"` for
-  every one. Default 20.
+  Number of keywords in the table `keywords`, the most frequent first; a
+  positive integer, `Inf` or `"all"`. Default 20.
 
 - span:
 
-  The papers read, by their year: the first and the last, such as
-  `c(2011, 2025)`, both included; `NA` leaves an end open. Default
-  `NULL`: every year with a paper. The papers of other years are taken
-  out first, as in every verb: what is new or first-time is new among
-  the papers of the span.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers.
 
 - conf_level:
 
-  The level of the intervals, between 0 and 1; a trend is called when
-  its p-value is below `1 - conf_level`. Default 0.95.
+  Confidence level of the intervals, between 0 and 1. Default 0.95. A
+  trend is reported when the p-value is below `1 - conf_level`.
 
 - adjust:
 
-  An adjustment of the p-values for the number of indicators tested, if
-  wanted: a method of
+  Adjustment of the p-values for the number of tests; a method of
   [`stats::p.adjust()`](https://rdrr.io/r/stats/p.adjust.html) such as
-  `"BH"` or `"holm"`. Default `"none"`: no adjustment is made. When one
-  is asked for, the status table gains `p_adjusted` and the trends are
-  called on it.
+  `"BH"`. Default `"none"`. With an adjustment, trends are reported from
+  the adjusted p-values.
 
 - leading:
 
-  The length of the list of most used keywords whose turnover is
-  followed, a whole number of 1 or more. Default 10.
+  Number of most frequent keywords compared in `top_turnover`; a
+  positive integer. Default 10.
 
 - min_papers:
 
-  The papers, a whole number, a year needs to be among the years tested.
-  Default 1: every year with a paper. The years left out are named in a
-  message.
+  Minimum number of papers per year; a positive integer. Years with
+  fewer papers are excluded from the series, with a message. Default 1.
 
 - sample_papers:
 
-  The number of papers, a whole number, the rarefied count of keywords
-  is for, the same every year. Default `NULL`: the papers with keywords
-  of the smallest year tested. A year with fewer papers with keywords
-  has no rarefied count.
+  Number of papers \\(m\\) for the rarefied number of keywords; a
+  positive integer. Default `NULL`, the smallest annual number of papers
+  with keywords. Years with fewer papers with keywords have the value
+  `NA`.
 
 - s, gamma:
 
-  Kleinberg's burst model: `s` is the rate of a burst over the base
-  rate, a number above 1 (default 2), and `gamma` the cost of entering a
-  burst, 0 or more (default 1). A larger value of either finds fewer
-  bursts.
+  Parameters of the burst model: `s`, the ratio of the burst rate to the
+  overall rate, above 1 (default 2); `gamma`, the cost of entering a
+  burst, 0 or more (default 1). Larger values give fewer bursts.
 
 - survival_years:
 
-  The number of years the survival is given for, a whole number. Default
-  10.
+  Maximum duration in years in the table `survival`; a positive integer.
+  Default 10.
 
 - column:
 
-  The name of a column of keywords to read in place of that of the
-  field. Default `NULL`.
+  Column of keywords analysed in place of `DE` or `ID`. Default `NULL`.
 
 - sep:
 
-  The separator between the values of one cell. Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - ...:
 
-  An argument under its earlier name, taken for this version with a
-  warning of class `scientometrics_renamed`: `top` for `leading`. Any
-  other argument is refused.
+  The earlier argument name `top` for `leading`, accepted with a
+  warning. Other arguments are refused.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - plot:
 
-  Whether to draw the result as well: `FALSE` (the default), `TRUE` for
-  its default figure, or the kind of a figure, such as `"bar"`. The
-  result is returned either way.
+  Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
+  type of figure, such as `"bar"`.
 
 ## Value
 
-A `scientometrics_result` of kind `"keyword_status"`, a list of five
-data frames.
+A `scientometrics_result` with five tables.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
+annual values with their intervals and Sen's line; `measure` selects
+indicators or sections, such as `measure = c("keywords", "continuity")`,
+and `combined = FALSE` gives one figure per section.
 
-`get_results(x, "status")`, one row per indicator of the field, with the
-columns of the status table of
-[`field_trends()`](https://pak.dynasite.org/scientometrics/reference/field_trends.md):
-`section`, `indicator`, `label`, `kind`, `years`, `first_year`,
-`last_year`, `first`, `last`, `slope`, `slope_low`, `slope_high`,
-`intercept`, `tau`, `p_value`, `exact`, `p_adjusted` (only with
-`adjust`), `serial_ratio`, `serial_p`, `trend`, `holds` and `source`.
-
-`get_results(x, "years")`, one row per indicator and year, as in
-[`field_trends()`](https://pak.dynasite.org/scientometrics/reference/field_trends.md)
-(`value`, with `conf_low` and `conf_high` for a share or a mean, `n`,
-`basis`, and `count`, `out_of` and `counted` for a share);
-`get_results(x, "shares")`, one row per share tested on its units (the
-odds ratio a year and the Cochran-Armitage test).
-
-`get_results(x, "keywords")`, one row per keyword followed, the fastest
-risers first: `keyword` (as first written), `papers` in the span,
-`first_used`, `year_q1`, `year_median`, `year_q3` and `year_mean` (the
-years of its papers), `first_percent` and `last_percent` (its share of
-the papers with keywords in the first and last year), `slope`,
-`slope_low` and `slope_high` (Sen's, in percentage points a year),
-`tau`, `p_value`, `p_adjusted` (only with `adjust`), `trend`,
-`serial_p`, `holds`, `odds_ratio`, `or_low`, `or_high`, `z_score`,
-`burst_start`, `burst_end` and `burst_weight` (`NA` without a burst),
-`emergence_score` and `emergent` (`NA` when the span has fewer than ten
-years in a row).
-
-`get_results(x, "survival")`, one row per number of years: `years`,
-`keywords_at_risk`, `left`, `percent_in_use`, `conf_low`, `conf_high`.
-The table is absent when no keyword enters after the first year of the
-data.
-
-`plot(x)` draws every indicator of the field over the years;
-`plot(x, measure = c("keywords", "continuity"))` draws the indicators or
-sections named, and `plot(x, combined = FALSE)` one figure per section.
-
-Raises `scientometrics_bad_input` when `data` is not a data frame of
-papers, has no year or no keywords, or no paper of the years tested has
-a keyword; when a numeric argument is not as described; and when fewer
-than four years have `min_papers` papers. Warns with
-`scientometrics_no_converge` when the logistic regression of a share
-does not converge.
-
-## Details
-
-A keyword counts once in a paper and is told without regard to capitals
-or the spaces around it. Spellings are not merged: do that first
-([`keyword_clean()`](https://pak.dynasite.org/scientometrics/reference/keyword_clean.md)),
-since a variant spelling counts as a new keyword, a single-use keyword
-and a lost one (Isenberg et al., 2017, lose 7% of their vocabulary to
-merging). The history of a keyword is read in the papers of the span
-alone.
-
-**Size.** The distinct keywords of the year (Zhang et al., 2008), the
-keywords of a paper and the share of papers that have any (Fire &
-Guestrin, 2019). The type-token ratio, distinct keywords over uses,
-falls as a year grows whatever the field does (Berube et al., 2018, find
-that the number of words explains over 90% of its variation): it is
-given because the literature reports it, beside the count that does not
-have this fault, the distinct keywords expected in the same number of
-papers every year (`sample_papers`). That count is sample-based
-rarefaction (Hurlbert, 1971; Colwell, Mao & Chang, 2004), computed
-exactly as in
-[`field_trends()`](https://pak.dynasite.org/scientometrics/reference/field_trends.md);
-no study of keywords uses it under that name, and it is the fixed quota
-by which Milojevic (2015) measures the cognitive extent of a field on
-title phrases.
-
-**Distribution.** The keywords used in one paper only (Zhang et al.,
-2008); the Zipf exponent, the slope of the logarithm of use on the
-logarithm of rank by least squares, given for three keywords or more
-(Zhang et al., 2008; a rough estimate: a slope on logarithms is no test
-of a power law); and the turnover of the `leading` most used keywords,
-the share of the list that was not on the list of the year before
-(Bentley, 2008), ties broken by the alphabet and no value when either
-year has fewer than `leading` keywords.
-
-**Concentration.** The Gini coefficient of the uses (Leydesdorff &
-Rafols, 2011) and the repeat rate, the sum of the squared shares
-(Simpson, 1949; Rousseau, 2018); consensus, one minus the entropy of the
-keywords over the entropy of equal use, `log V`, which Evans, Gomez and
-McFarland (2016) find higher in paradigmatic fields; and the effective
-numbers of keywords of order 1 and 2 (Hill, 1973; Jost, 2006).
-
-**Continuity**, a year against the year before, or against all the years
-before. Keywords new to the field, never used in an earlier year of the
-data (Bentley, 2008; Gonzalez et al., 2018). Keywords not used the year
-before, and the stability index, the keywords two years share over the
-keywords of either (Small, 1977; Braam et al., 1991; Cobo et al., 2011,
-who read a rising index as a field consolidating its terminology). Rapid
-discovery, one minus the cosine of the sets of keywords present, and
-stability of the core, the cosine of their frequencies (Evans et al.,
-2016, who read turnover at the edge with a stable core as the mark of a
-mature science: the two readings of turnover in the literature are
-opposite). The Jensen-Shannon divergence, with logarithms to base 2, of
-the distribution of use from that of the year before (Hall, Jurafsky &
-Manning, 2008), from 0 (the same) to 1. The first year of the data has
-no year before it and no value.
-
-**Network**, the keywords of a year linked when a paper uses both: the
-links and the links per keyword (Radhakrishnan et al., 2017), the
-density (Uddin, Khan & Baur, 2015), the global clustering coefficient
-(Watts & Strogatz, 1998), the share of the keywords in the largest
-component (which Bettencourt, Kaiser & Kaur, 2009, follow in
-co-authorship networks; no study of keywords was found that uses it),
-and the pairs new to the field (Boudreau et al., 2016; Hofstra et al.,
-2020). The literature reads these in opposite ways (a rising average
-degree as new keywords entering, a falling one as knowledge expanding):
-they describe, they do not judge. The clustering and the component need
-the igraph package; without it they are left out.
-
-**The keywords.** For the `n` most used in the span: the years of use,
-with the median and quartiles
-([`keyword_timing()`](https://pak.dynasite.org/scientometrics/reference/keyword_timing.md))
-and the mean; the trend of the share of a year's papers with keywords
-that use the keyword, tested as in
-[`keyword_trends()`](https://pak.dynasite.org/scientometrics/reference/keyword_trends.md)
-(Mann-Kendall, Sen's slope in percentage points a year, Hamed and Rao's
-correction, and the odds ratio a year); the z-score of the last year
-against the years before (Marrone, 2020); the strongest burst by the
-two-state model of Kleinberg (2003, section 4), with `s` and `gamma` as
-in
-[`reference_bursts()`](https://pak.dynasite.org/scientometrics/reference/reference_bursts.md);
-and the emergence score of Porter et al. (2019) on the last ten years
-(three base years and seven active), given when the span ends in ten
-years in a row. A keyword is emergent when it is used in three years and
-seven papers or more, at least twice as often in the active years as in
-the base years, in fewer than 15% of the papers of the base years, by
-more than one group of authors (when the data has authors), and scores
-above 1.77, a threshold its authors call incidental.
-
-**Survival.** Every keyword that enters after the first year of the data
-is followed from its first year to its last, and has left when the last
-year of the data does not use it (Gonzalez et al., 2018; Peset et al.,
-2020): the share still in use after 1, 2, ... years, by the
-product-limit method with Greenwood's limits on the log scale.
-
-**The trend** of each yearly indicator is tested as
-[`field_trends()`](https://pak.dynasite.org/scientometrics/reference/field_trends.md)
-tests it: the Mann-Kendall test with Sen's slope and the correction of
-Hamed and Rao, and for the shares the Cochran-Armitage test and the odds
-ratio a year. The p-values are adjusted only when `adjust` asks for it.
-Nearly all of these indicators grow or shrink with the papers of a year:
-only the rarefied count is of the same number of papers every year.
-
-## References
-
-Bentley, R. A. (2008). Random drift versus selection in academic
-vocabulary: An evolutionary analysis of published keywords. *PLoS ONE,
-3*(8), e3057.
-[doi:10.1371/journal.pone.0003057](https://doi.org/10.1371/journal.pone.0003057)
-
-Berube, N., Sainte-Marie, M., Mongeon, P., & Lariviere, V. (2018). Words
-by the tail: Assessing lexical diversity in scholarly titles using
-frequency-rank distribution tail fits. *PLoS ONE, 13*(7), e0197775.
-[doi:10.1371/journal.pone.0197775](https://doi.org/10.1371/journal.pone.0197775)
-
-Bettencourt, L. M. A., Kaiser, D. I., & Kaur, J. (2009). Scientific
-discovery and topological transitions in collaboration networks.
-*Journal of Informetrics, 3*(3), 210-221.
-[doi:10.1016/j.joi.2009.03.001](https://doi.org/10.1016/j.joi.2009.03.001)
-
-Boudreau, K. J., Guinan, E. C., Lakhani, K. R., & Riedl, C. (2016).
-Looking across and looking beyond the knowledge frontier: Intellectual
-distance, novelty, and resource allocation in science. *Management
-Science, 62*(10), 2765-2783.
-[doi:10.1287/mnsc.2015.2285](https://doi.org/10.1287/mnsc.2015.2285)
-
-Cobo, M. J., Lopez-Herrera, A. G., Herrera-Viedma, E., & Herrera, F.
-(2011). An approach for detecting, quantifying, and visualizing the
-evolution of a research field: A practical application to the Fuzzy Sets
-Theory field. *Journal of Informetrics, 5*(1), 146-166.
-[doi:10.1016/j.joi.2010.10.002](https://doi.org/10.1016/j.joi.2010.10.002)
-
-Evans, E. D., Gomez, C. J., & McFarland, D. A. (2016). Measuring
-paradigmaticness of disciplines using text. *Sociological Science, 3*,
-757-778. [doi:10.15195/v3.a32](https://doi.org/10.15195/v3.a32)
-
-Fire, M., & Guestrin, C. (2019). Over-optimization of academic
-publishing metrics: Observing Goodhart's Law in action. *GigaScience,
-8*(6), giz053.
-[doi:10.1093/gigascience/giz053](https://doi.org/10.1093/gigascience/giz053)
-
-Gonzalez, L.-M., Garcia-Masso, X., Pardo-Ibanez, A., Peset, F., &
-Devis-Devis, J. (2018). An author keyword analysis for mapping Sport
-Sciences. *PLoS ONE, 13*(8), e0201435.
-[doi:10.1371/journal.pone.0201435](https://doi.org/10.1371/journal.pone.0201435)
-
-Hall, D., Jurafsky, D., & Manning, C. D. (2008). Studying the history of
-ideas using topic models. In *Proceedings of the 2008 Conference on
-Empirical Methods in Natural Language Processing* (pp. 363-371).
-Association for Computational Linguistics.
-
-Hofstra, B., Kulkarni, V. V., Munoz-Najar Galvez, S., He, B., Jurafsky,
-D., & McFarland, D. A. (2020). The diversity-innovation paradox in
-science. *Proceedings of the National Academy of Sciences, 117*(17),
-9284-9291.
-[doi:10.1073/pnas.1915378117](https://doi.org/10.1073/pnas.1915378117)
-
-Isenberg, P., Isenberg, T., Sedlmair, M., Chen, J., & Moller, T. (2017).
-Visualization as seen through its research paper keywords. *IEEE
-Transactions on Visualization and Computer Graphics, 23*(1), 771-780.
-[doi:10.1109/TVCG.2016.2598827](https://doi.org/10.1109/TVCG.2016.2598827)
-
-Kleinberg, J. (2003). Bursty and hierarchical structure in streams.
-*Data Mining and Knowledge Discovery, 7*(4), 373-397.
-[doi:10.1023/A:1024940629314](https://doi.org/10.1023/A%3A1024940629314)
-
-Leydesdorff, L., & Rafols, I. (2011). Indicators of the
-interdisciplinarity of journals: Diversity, centrality, and citations.
-*Journal of Informetrics, 5*(1), 87-100.
-[doi:10.1016/j.joi.2010.09.002](https://doi.org/10.1016/j.joi.2010.09.002)
-
-Marrone, M. (2020). Application of entity linking to identify research
-fronts and trends. *Scientometrics, 122*(1), 357-379.
-[doi:10.1007/s11192-019-03274-x](https://doi.org/10.1007/s11192-019-03274-x)
-
-Peset, F., Garzon-Farinos, F., Gonzalez, L.-M., Garcia-Masso, X.,
-Ferrer-Sapena, A., Toca-Herrera, J. L., & Sanchez-Perez, E. A. (2020).
-Survival analysis of author keywords: An application to the library and
-information sciences area. *Journal of the Association for Information
-Science and Technology, 71*(4), 462-473.
-[doi:10.1002/asi.24248](https://doi.org/10.1002/asi.24248)
-
-Porter, A. L., Garner, J., Carley, S. F., & Newman, N. C. (2019).
-Emergence scoring to identify frontier R&D topics and key players.
-*Technological Forecasting and Social Change, 146*, 628-643.
-[doi:10.1016/j.techfore.2018.04.016](https://doi.org/10.1016/j.techfore.2018.04.016)
-
-Radhakrishnan, S., Erbis, S., Isaacs, J. A., & Kamarthi, S. (2017).
-Novel keyword co-occurrence network-based methods to foster systematic
-reviews of scientific literature. *PLoS ONE, 12*(3), e0172778.
-[doi:10.1371/journal.pone.0172778](https://doi.org/10.1371/journal.pone.0172778)
-
-Rousseau, R. (2018). The repeat rate: From Hirschman to Stirling.
-*Scientometrics, 116*(1), 645-653.
-[doi:10.1007/s11192-018-2724-8](https://doi.org/10.1007/s11192-018-2724-8)
-
-Uddin, S., Khan, A., & Baur, L. A. (2015). A framework to explore the
-knowledge structure of multidisciplinary research fields. *PLoS ONE,
-10*(4), e0123537.
-[doi:10.1371/journal.pone.0123537](https://doi.org/10.1371/journal.pone.0123537)
-
-Watts, D. J., & Strogatz, S. H. (1998). Collective dynamics of
-"small-world" networks. *Nature, 393*(6684), 440-442.
-[doi:10.1038/30918](https://doi.org/10.1038/30918)
-
-Zhang, Z.-K., Lu, L., Liu, J.-G., & Zhou, T. (2008). Empirical analysis
-on a keyword-based semantic system. *The European Physical Journal B,
-66*(4), 557-561.
-[doi:10.1140/epjb/e2008-00453-9](https://doi.org/10.1140/epjb/e2008-00453-9)
-
-The sources of the trend tests and of the diversity and rarefaction
-measures (Mann, Kendall, Sen, Hamed and Rao, Cochran, Armitage, Hill,
-Jost, Simpson, Shannon, Hurlbert, Colwell, Milojevic, Small, Braam) are
-given in
+`get_results(x, "status")`, one row per indicator,
+`get_results(x, "years")`, one row per indicator and year, and
+`get_results(x, "shares")`, one row per percentage, have the columns
+described in
 [`field_trends()`](https://pak.dynasite.org/scientometrics/reference/field_trends.md).
+
+`get_results(x, "keywords")`, one row per keyword, in decreasing order
+of `slope`:
+
+- `keyword`: the keyword as first written;
+
+- `papers`: number of papers in the years tested;
+
+- `first_used`, `year_q1`, `year_median`, `year_q3`, `year_mean`: first
+  year, quartiles and mean of the publication years;
+
+- `first_percent`, `last_percent`: percentage of papers in the first and
+  the last year;
+
+- `slope`, `slope_low`, `slope_high`: Sen's slope in percentage points
+  per year, and confidence interval;
+
+- `tau`, `p_value`, `trend`, `serial_p`, `holds`: as in
+  [`field_trends()`](https://pak.dynasite.org/scientometrics/reference/field_trends.md);
+  `p_adjusted`, with `adjust`;
+
+- `odds_ratio`, `or_low`, `or_high`: odds ratio per year and confidence
+  interval;
+
+- `z_score`: the last year against the earlier years; `NA` when the
+  earlier years do not vary;
+
+- `burst_start`, `burst_end`, `burst_weight`: strongest burst; `NA`
+  without a burst;
+
+- `emergence_score`, `emergent`: `NA` unless the last ten years are
+  consecutive.
+
+The columns from `first_percent` to `or_high` are `NA` when fewer than
+four years have keywords; the most frequent keyword is then first.
+
+`get_results(x, "survival")`, one row per duration:
+
+- `years`: duration in years;
+
+- `keywords_at_risk`, `left`: numbers of keywords followed and of exits;
+
+- `percent_in_use`, `conf_low`, `conf_high`: percentage still in use and
+  confidence interval.
+
+The table `survival` is absent when no keyword is first used after the
+first year of the data.
+
+## Indicators
+
+In a year with \\(N\\) papers with keywords, \\(V\\) is the number of
+distinct keywords, \\(f_k\\) the number of papers with keyword \\(k\\),
+\\(U = \sum_k f_k\\) the number of uses, \\(p_k = f_k / U\\) and \\(H =
+-\sum_k p_k \ln p_k\\) the entropy.
+
+**Size**
+
+- `keywords`: \\(V\\).
+
+- `keywords_per_paper`: mean number of keywords, among papers with
+  keywords.
+
+- `papers_with_keywords`: percentage of papers with keywords.
+
+- `type_token_ratio`: \\(V / U\\). The number of words explains over 90%
+  of the variation of this ratio.
+
+- `rarefied_keywords`: expected number of distinct keywords in
+  `sample_papers` papers, the same number in every year.
+  [`field_trends()`](https://pak.dynasite.org/scientometrics/reference/field_trends.md)
+  gives the formula.
+
+**Distribution**
+
+- `single_use_keywords`: percentage of keywords with \\(f_k = 1\\).
+
+- `zipf_exponent`: negative least-squares slope of \\(\ln f_k\\) on the
+  logarithm of the rank, for three or more keywords. The estimate is
+  approximate and no test of a power law.
+
+- `top_turnover`: percentage of the `leading` most frequent keywords
+  absent from the same list of the preceding year. Ties are resolved
+  alphabetically. The value is `NA` when either year has fewer than
+  `leading` keywords.
+
+**Concentration**
+
+- `gini`: Gini coefficient of \\(f_k\\).
+
+- `repeat_rate`: \\(\sum_k p_k^2\\).
+
+- `consensus`: \\(1 - H / \ln V\\), from 0 (equal use) to 1.
+
+- `keyword_diversity`, `keyword_diversity_2`: effective numbers of
+  keywords of order 1, \\(\exp(H)\\), and of order 2, \\(1 / \sum_k
+  p_k^2\\).
+
+**Continuity**, between the year and the preceding year unless stated
+
+- `new_keywords`: percentage of keywords not used in any earlier year of
+  the data.
+
+- `keywords_not_used_the_year_before`: percentage of keywords not used
+  in the preceding year.
+
+- `keyword_stability`: number of shared keywords divided by the number
+  of keywords used in either year.
+
+- `rapid_discovery`: 1 minus the cosine similarity of the keyword sets
+  (presence or absence).
+
+- `core_stability`: cosine similarity of the frequencies \\(f_k\\).
+
+- `divergence`: Jensen-Shannon divergence of the distributions
+  \\(p_k\\), with logarithms to base 2; from 0 (identical) to 1.
+
+**Network**, with the keywords of the year linked when they occur on the
+same paper
+
+- `pairs`, `pairs_per_keyword`: number of links, and mean number of
+  links per keyword.
+
+- `density`: proportion of the possible links present.
+
+- `clustering`: global clustering coefficient.
+
+- `largest_component`: percentage of keywords in the largest connected
+  component.
+
+- `new_pairs`: percentage of links absent from all earlier years of the
+  data.
+
+## Inference
+
+Each annual series is tested with the Mann-Kendall test, with Sen's
+slope as the change per year. `serial_p` is the p-value after the
+Hamed-Rao correction for serial dependence. Percentages are also tested
+on the underlying counts with the Cochran-Armitage test and a
+quasi-binomial logistic regression, which gives the odds ratio per year.
+A trend is reported when the p-value is below `1 - conf_level`. P-values
+are unadjusted by default.
+[`field_trends()`](https://pak.dynasite.org/scientometrics/reference/field_trends.md)
+describes the tests and the intervals of the annual values.
+
+## Individual keywords
+
+- **Trend**: the same tests, applied to the percentage of the papers
+  with keywords that contain the keyword.
+
+- **z-score**: the percentage in the last year minus the mean of the
+  earlier years, in standard deviations of the earlier years.
+
+- **Burst**: an interval of years in the burst state of the two-state
+  model of Kleinberg (2003, section 4), with a rate `s` times the
+  overall rate of the keyword. The interval with the largest weight is
+  reported.
+
+**Emergence score**. The score is computed from the last ten years when
+these are consecutive, as three base years and seven active years: \$\$E
+= 2\\,\[q(5,7) - q(1,3)\] + 10\\,\[q(6,7) - q(4,5)\] +
+\frac{10}{3}\\,\[q(7,7) - q(4,4)\],\$\$ where \\(q(a, b) =
+\sum\_{i=a}^{b} r_i / \sum\_{i=a}^{b} \sqrt{d_i}\\) over the active
+years \\(a\\) to \\(b\\), with \\(r_i\\) papers with the keyword among
+\\(d_i\\) papers with keywords in active year \\(i\\).
+
+A keyword is emergent when all of the following hold:
+
+- \\(E \> 1.77\\), an incidental threshold;
+
+- use in at least three years and seven papers of the ten years;
+
+- at least twice as many papers in the active as in the base years;
+
+- use in fewer than 15% of the papers of the base years;
+
+- at least two authors with different sets of papers on the keyword,
+  when the data contain authors.
+
+## Survival
+
+Each keyword first used after the first year of the data is followed
+from the first to the last year of use. Exit is absence from the last
+year of the data; keywords used in that year are censored. The
+percentage in use after 1, 2, ... years is the product-limit estimate,
+with Greenwood confidence limits on the log scale.
+
+## Interpretation
+
+- Sen's slope is the change per year in the unit of the indicator; for a
+  keyword, in percentage points per year.
+
+- Most indicators depend on the number of papers per year. Only
+  `rarefied_keywords` refers to the same number of papers in every year.
+
+- Interpretations of turnover differ. A rising stability index has been
+  interpreted as consolidation of the terminology, and turnover of
+  peripheral keywords with a stable core as a characteristic of mature
+  science.
+
+- Interpretations of the network indicators also differ between studies;
+  the indicators are descriptive.
+
+## Assumptions
+
+- Keywords are compared without regard to capitals and surrounding
+  spaces, and each counts once per paper. A spelling variant counts as a
+  new, a single-use and a lost keyword.
+  [`keyword_clean()`](https://pak.dynasite.org/scientometrics/reference/keyword_clean.md)
+  merges variants.
+
+- Earlier years are those in the data. Comparisons with earlier years
+  are `NA` in the first year, and comparisons with the preceding year
+  also after a year without keywords.
+
+- The Mann-Kendall test assumes serially independent years. The
+  correction requires a value in every year and is uncertain for short
+  series.
+
+- `clustering` and `largest_component` require the igraph package and
+  are omitted without it.
+
+## Conditions
+
+- Error `scientometrics_bad_input`: invalid argument; `data` without
+  rows, a year or a column of keywords; no keyword in the years tested;
+  fewer than four years with `min_papers` papers.
+
+- Warning `scientometrics_no_converge`: no convergence of the logistic
+  regression of a percentage; the odds ratio is `NA`.
+
+- Warning `scientometrics_renamed`: use of the earlier argument name
+  `top`.
+
+- Message: years excluded by `min_papers`.
 
 ## See also
 

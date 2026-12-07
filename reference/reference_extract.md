@@ -1,10 +1,11 @@
-# Read the cited references of a corpus into one table, once
+# Extract the cited references of a bibliography
 
-`reference_extract()` reads the references of every paper into one
-table, one row per citing paper and cited work, with the year of each
-and the key that tells cited works apart. It answers which works each
-paper cites, and when. Every `reference_` verb takes this table in place
-of the papers, so that a large corpus is read once for all of them.
+`reference_extract()` splits the reference lists of a bibliography into
+a table with one row per citing paper and cited work, reads the
+publication year of each cited work, and assigns an identity to each
+work. The `reference_` functions of age, turnover, survival,
+trajectories, concentration, bursts and periods accept the table in
+place of the papers, so that a large corpus is read once.
 
 ## Usage
 
@@ -24,169 +25,153 @@ reference_extract(
 
 - data:
 
-  A bibliography with one row per paper: a tidy one (columns
-  `references` and `year`, as
-  [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md)
-  gives) or a bibliometrix data frame (`CR` and `PY`).
+  A bibliography, one row per paper, with the cited references and the
+  publication year: `references` and `year`
+  ([`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md)),
+  or `CR` and `PY` (bibliometrix).
 
 - identity:
 
-  How a cited work is known: `"work"` (default; first author, year and
-  first page) or `"text"` (the whole reference). See *Details*.
+  Identification of cited works: `"work"` (default), by first author,
+  year and first page, or `"text"`, by the whole reference.
 
 - cores:
 
-  How many parts of the references are read at the same time: one whole
-  number, 1 or more. Default 1. The keys are the same for any number of
-  cores.
+  Number of parallel processes; a positive integer. Default 1. The
+  result does not depend on `cores`.
 
 - sep:
 
-  The separator between the references of a paper: one non-empty string.
-  Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - span:
 
-  The citing years to keep: the first and the last, such as
-  `c(1990, 2025)`, both included; `NA` leaves an end open. Default
-  `NULL`: every paper with a year.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers with a year.
 
 - id:
 
-  The column of `data` that names each paper, such as `"id"`; its values
-  must be present, not blank, and differ from paper to paper, over every
-  row of `data` (also the rows outside `span`). Given, the table has a
-  column `id` beside `paper`. Default `NULL`: no `id` column.
+  Column of paper identifiers, such as `"id"`, with a unique, non-empty
+  value for every row of `data`. Default `NULL`, no identifiers.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 ## Value
 
-A `scientometrics_result` with one table,
+A `scientometrics_result` with one table.
+
 `get_results(x, "references")`, one row per citing paper and cited work:
 
-- `paper`: the row of the paper in `data` (as given, before `span`);
+- `paper`: row of the citing paper in `data`, counted before `span` and
+  after `drop`;
 
-- `id`: the paper's identifier, only when `id` is given;
+- `id`: identifier of the citing paper, with `id`;
 
-- `reference`: the reference as written (the first spelling, when the
-  paper cites the work twice);
+- `reference`: text of the reference, the first spelling for a work
+  repeated in one paper;
 
-- `citing_year`: the year of the citing paper;
+- `citing_year`: publication year of the citing paper;
 
-- `cited_year`: the year of the cited work, `NA` when it cannot be read;
+- `cited_year`: publication year of the cited work, `NA` when
+  unreadable;
 
-- `work`: the key of the cited work under `identity`, `NA` for a
-  reference that names no work.
+- `work`: identity of the cited work, `NA` for a reference that
+  identifies no work.
 
-Raises `scientometrics_bad_input` for a bad argument, when `data` is not
-a data frame with rows or is already a table of references, when it has
-no column of references or of years, when a year is infinite or not a
-whole number, when no paper (in `span`) has a reference, or when `id`
-names a missing column or one with missing, blank or repeated values.
+## Reading of the references
 
-## Details
+The references of a paper are separated at `sep`. With `sep = ";"`, a
+fragment recognised as part of a neighbouring reference is joined to
+that reference: the volume and pages of a Vancouver reference, the end
+of a title that contains ";", and an author list separated by ";"
+(Scopus). Other separators are applied as given. The fields depend on
+the format:
 
-The references of a paper are split at `sep`, and each is read for its
-year and its first author, page and volume. What is read depends on the
-form of the reference:
+- Year: in brackets (Scopus, APA), after the first author (Web of
+  Science) or before the volume (Vancouver).
 
-- the year: in brackets (Scopus, APA), after the first author (Web of
-  Science) or before the volume (Vancouver);
+- First page: "pp. 1-9" or "p. 5" (Scopus), "P55" (Web of Science),
+  after volume and issue (APA), or after the colon (Vancouver,
+  "2001;12(3):179-211").
 
-- the first page: "pp. 1-9" or "p. 5" (Scopus), "P55" (Web of Science),
-  ", 1(2), 1-9" after the volume (APA) and ":179-211" after the date
-  (Vancouver: "2001;12(3):179-211", also with a month, "2001
-  Jan;1(2):1-9", or without a volume, "2001:1-9");
+- Volume: Web of Science only ("V33").
 
-- the volume: only where Web of Science states it ("V33"); the volume of
-  a Scopus, APA or Vancouver reference is not read.
+- DOI: any format that states one.
 
-A cited work is then known by `identity`:
+## Identification of cited works
 
-- `"work"` (default): its first author's family name (letters only, in
-  capitals), its year and its first page, as in `LEE|2001|P1`; without a
-  page, the first 40 letters and digits of the text after the authors
-  (which can hold the year, a volume or an issue, so that two spellings
-  of a page-less work, a book mostly, can be two works). When one key
-  holds references to two or more volumes (Web of Science writes "V33,
-  P74"), each volume is a work of its own; a reference without a volume
-  joins its key's only volume. A reference whose family name or year
-  cannot be read is known by its whole text, as under `"text"`. Two
-  spellings of one work ("Lee A., T1, J, 1, pp. 1-9" and "LEE A., Title
-  one, J X, 1, pp. 1-9", both 2001) are one work. When the references of
-  one key state two or more different DOIs, each DOI is a work of its
-  own (two papers of one first author and year that start on the same
-  page of two journals); a reference without a DOI under such a key
-  cannot be placed and keeps the key without one, and a key whose
-  references state one DOI, or none, is not split. A message counts the
-  keys split. The DOIs are those the parser reads (whole, also one that
-  holds ";"), and the source is not read: two such works without DOIs
-  are still one work. This key is a choice of this package: the
-  CRExplorer of Thor, Marx, Leydesdorff and Bornmann (2016) matches
-  references by the similarity of the authors and the source, refined by
-  volume, page and DOI.
+With `identity = "work"`, a work is identified by the family name of the
+first author, the year and the first page, such as `LEE|2001|P1`. The
+following rules complete the identification:
 
-  Known limit: the DOI only splits a work inside a key that author, year
-  and page already made; it never joins or separates references on its
-  own. "Lee A., T, J X, 1, pp. 1-9, (2001)" and "Lee A., T, J Y, 1, pp.
-  1-9, (2001)", two journals with no DOI, stay one work (`LEE|2001|P1`);
-  with DOIs 10.1234/X and 10.1234/Y they are two. The volume is applied
-  first: references of one DOI in volumes V1 and V2 are split by volume
-  before their DOIs are compared, so one DOI can be two works. A
-  reference that is a DOI alone (no author or year read) is keyed by its
-  text, so two spellings of one DOI are two works, and two DOIs written
-  alike can be one.
+- Without a page, the first 40 letters and digits of the text after the
+  authors replace the page.
 
-- `"text"`: the whole reference in capitals, its letters and digits
-  only: case, spaces and punctuation are dropped, and any other
-  difference in writing (a letter, a digit, a word) makes another work.
+- References with the same author, year and page in several volumes are
+  separate works, one per volume.
 
-With `span`, the papers of those years are taken first and the keys are
-made among their references alone, as in the same call on those papers.
-A table read once keeps the keys it was read with: cut with `span` later
-it keeps its rows of those citing years, and a work that the references
-of other years split in two stays split. Read the table with the `span`
-studied when the two must agree. A work written twice in one paper
-counts once there. A reference whose year cannot be read keeps its place
-with `cited_year` `NA`. A reference that holds no letter, in any script,
-besides its numbers and the markers of pages, volumes and issues
-("(2019)", which Scopus writes for some references, or "(2019), pp.
-3-9") names no work: its `work` is `NA`; it counts in the ages and not
-as a work. A short name ("AI (2001)") or one in another script is a
-work. Papers without a year are left out (a message counts their
-references). A citing year must be a whole year: one within rounding of
-a whole year (at most \\(1.5 \times 10^{-8}\\) from it, such as
-`2020 - 1e-9`) is taken as that year, before `span` is applied, from the
-papers and from a table alike; an infinite year or one further from a
-whole year is refused.
+- References that still share an identity and state different DOIs are
+  separate works, one per DOI. A message reports the number of
+  identities divided by DOI.
 
-The references are split at `sep`. With `sep = ";"`, a piece that is the
-rest of the reference before it is joined back: the volume and pages of
-a Vancouver reference ("Lee A. Title. J. 2001;1(2):1-9." stays one
-reference), the end of a title that holds ";", and a Scopus author list
-written with ";" ("Kim J.; Lee A., Title, ..." is one reference by Kim
-and Lee). Another `sep` is split as written. A piece that cannot be told
-to be the rest of a reference is a reference of its own; for references
-written by hand, a separator they never hold (such as `" | "`) is
-safest.
+- A reference without a volume (or DOI), where several volumes (or DOIs)
+  exist, retains the undivided identity.
 
-## Status
+- A reference without a readable family name or year is identified by
+  the whole text.
 
-**Experimental.** Under review: its arguments, columns and results may
-change without notice. Do not rely on it in published work yet.
+With `identity = "text"`, a work is identified by the letters and digits
+of the whole reference, in capitals. Any other difference in spelling
+gives a separate work.
 
-## References
+CRExplorer instead matches references by the similarity of author and
+source, refined by volume, page and DOI.
 
-Thor, A., Marx, W., Leydesdorff, L., & Bornmann, L. (2016). Introducing
-CitedReferencesExplorer (CRExplorer): A program for reference
-publication year spectroscopy with cited references standardization.
-*Journal of Informetrics*, 10(2), 503-515.
-[doi:10.1016/j.joi.2016.02.005](https://doi.org/10.1016/j.joi.2016.02.005)
+## Assumptions
+
+- Two works of one first author and year with the same first page, in
+  different journals, are one work when no DOI or volume separates them.
+
+- Variants of a work without a page, such as a book, can be separate
+  works.
+  [`reference_clean()`](https://pak.dynasite.org/scientometrics/reference/reference_clean.md)
+  unifies the variants.
+
+- Volumes are compared before DOIs. References with one DOI and two
+  volumes can be two works.
+
+- A DOI alone, without author and year, is identified by its text.
+
+- A reference without letters, apart from markers of pages, volumes and
+  issues, such as "(2019)", identifies no work. The reference has `work`
+  `NA`, is included in
+  [`reference_age()`](https://pak.dynasite.org/scientometrics/reference/reference_age.md)
+  and
+  [`reference_periods()`](https://pak.dynasite.org/scientometrics/reference/reference_periods.md),
+  and is excluded from counts of works.
+
+- A work repeated in one paper counts once.
+
+- Papers without a year are excluded, with a message.
+
+- Works are identified among the references extracted together. A later
+  `span` on the table retains the identities of the whole table, which
+  can differ from those of an extraction with the same `span`.
+
+## Conditions
+
+- Error `scientometrics_bad_input`: invalid argument; `data` without
+  rows, or already a table of references; no column of references or
+  years; an infinite or fractional year; no paper with a year and
+  references; missing, blank or repeated values in `id`.
+
+- Message: numbers of references, papers, works, references without a
+  year and repeated references.
 
 ## See also
 
@@ -217,7 +202,7 @@ papers <- data.frame(
 )
 # The two spellings of Lee (2001) are one work, LEE|2001|P1.
 cited <- reference_extract(papers, id = "id")
-#> reference_table: 3 references in 2 papers; 2 distinct cited works (identity "work"); 0 references without a year; 0 that name no work (no letter but a year or a page)
+#> reference_extract: 3 references in 2 papers; 2 distinct cited works (identity "work"); 0 references without a year; 0 that name no work (no letter but a year or a page)
 get_results(cited, "references")
 #>  paper id                                  reference citing_year cited_year
 #>      1 P1          Lee A., T1, J, 1, pp. 1-9, (2001)        2010       2001
@@ -229,7 +214,7 @@ get_results(cited, "references")
 #>  LEE|2001|P1
 # Under "text" they are two works.
 as_written <- reference_extract(papers, identity = "text")
-#> reference_table: 3 references in 2 papers; 3 distinct cited works (identity "text"); 0 references without a year; 0 that name no work (no letter but a year or a page)
+#> reference_extract: 3 references in 2 papers; 3 distinct cited works (identity "text"); 0 references without a year; 0 that name no work (no letter but a year or a page)
 get_results(as_written, "references")
 #>  paper                                  reference citing_year cited_year
 #>      1          Lee A., T1, J, 1, pp. 1-9, (2001)        2010       2001

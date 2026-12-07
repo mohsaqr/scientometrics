@@ -1,11 +1,10 @@
-# Follow cohorts of authors from their first paper until they stop publishing
+# Estimate the survival of author cohorts
 
-`authorship_survival()` groups the authors by the year of their first
-paper and follows each cohort: how many publish once and never again,
-how many ever lead a paper, how many have stopped, and the share still
-publishing after each number of years. It answers how long the authors
-of a field stay in it, and whether later cohorts stay as long as earlier
-ones.
+A cohort is the set of authors with a first paper in the same year.
+`authorship_survival()` estimates the proportion of each cohort still
+publishing after a given number of years, with the product-limit
+(Kaplan-Meier) estimator and Greenwood confidence limits. It also gives
+the percentages of transients and lead authors.
 
 ## Usage
 
@@ -37,137 +36,163 @@ authorship_survival(
 
 - buffer:
 
-  The number of last years of the data in which a last paper is not
-  taken as an exit, a whole number, 0 or more. Default 3.
+  Number of final years in which a last paper is not an exit; a
+  non-negative integer. Default 3; with 0, every last paper is an exit.
 
 - burn_in:
 
-  How many first years have their cohorts left out, a whole number, 0 or
-  more. Default 0: none.
+  Number of initial calendar years whose cohorts are excluded; a
+  non-negative integer. Default 0.
 
 - transients:
 
-  Follow the authors with one paper too? `TRUE` (default) or `FALSE`.
+  Whether authors with one paper are included in the survival estimates;
+  `TRUE` or `FALSE`. Default `TRUE`.
 
 - conf_level:
 
-  The confidence level of the limits, between 0 and 1. Default 0.95.
+  Confidence level of the intervals, between 0 and 1. Default 0.95.
 
 - gender:
 
-  `"female"` or `"male"`: the cohorts of the women or of the men alone.
-  `"compared"`: the cohorts of all, with further tables `gender` and
-  `gender_survival` that set women, men and the authors left unassigned
-  side by side. The genders are read from the `gender` column that
-  [`gender_infer()`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md)
-  adds. Default `NULL`: gender is not looked at.
+  Analysis by gender, from the `gender` column of
+  [`gender_infer()`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md):
+
+  - `NULL` (default): all authors, without gender;
+
+  - `"female"`, `"male"`: cohorts of women or men only;
+
+  - `"compared"`: all authors, with two further tables by gender.
 
 - sep:
 
-  The separator between the values of one cell. Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - span:
 
-  The years to describe: the first and the last, such as
-  `c(1980, 2025)`, both included; `NA` leaves an end open, as in
-  `c(2000, NA)`. Papers outside it, and papers without a year, are left
-  out before anything is counted, so the result is that of the same call
-  on those papers alone. Default `NULL`: every paper.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - n:
 
-  How many rows of each table are shown when the result is printed or
-  shown in a document: a whole number of 1 or more, or `Inf` or `"all"`
-  for every row. Default 20. The analysis returns no ranking of entries,
-  so `n` changes nothing in what is computed or returned: a table of at
-  most 50 rows (or `n`, when that is more) is shown whole, a longer one
-  to its first 20 rows (or `n`).
+  Number of rows printed of each table; a positive integer, `Inf` or
+  `"all"`. Default 20; tables of up to 50 rows are printed in full. The
+  estimates and the returned tables do not depend on `n`.
 
 - plot:
 
-  Whether to draw the result as well: `FALSE` (the default), `TRUE` for
-  its default figure, or the kind of a figure, such as `"bar"`. The
-  result is returned either way.
+  Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
+  type of figure, such as `"bar"`.
 
 ## Value
 
-A `scientometrics_result` of kind `"cohorts"`, a list of data frames.
+A `scientometrics_result` with two tables, or four with
+`gender = "compared"`.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
+survival of each cohort; `plot(x, type = "gender")` draws the survival
+by gender.
 
-`get_results(x, "cohorts")`, one row per cohort: `cohort` (the year of
-the first paper), `authors`, `percent_transients`, `percent_lead`,
-`followed`, `exited`, `active`, `percent_exited` (of `followed`; `NA`
-for a cohort too recent for an exit to be seen), `median_years`,
-`median_lower` and `median_upper`.
+`get_results(x, "cohorts")`, one row per cohort:
 
-`get_results(x, "survival")`, one row per cohort and year since the
-first paper, for the years in which an exit can be seen: `cohort`,
-`years`, `at_risk`, `exits`, `survival`, `lower` and `upper`. The table
-is absent when no cohort is old enough for an exit to be seen.
+- `cohort`, `authors`: year of the first paper and number of authors;
 
-With `gender = "compared"`, `get_results(x, "gender")`, one row per
-gender, all its cohorts together (`gender`, `authors`,
-`percent_transients`, `percent_lead`, `followed`, `exited`, `active`,
-`median_years`, `median_lower`, `median_upper`), and
-`get_results(x, "gender_survival")`, the share still publishing by
-gender and years since the first paper. `plot(x)` draws the survival of
-each cohort, `plot(x, type = "gender")` the comparison.
+- `percent_transients`, `percent_lead`: percentages of the cohort;
 
-A message gives the buffer and the authors still active. Raises
-`scientometrics_bad_input` when `data` is not a data frame of papers,
-has no authors or no years, or no paper has both; when `buffer`,
-`burn_in`, `transients`, `conf_level`, `gender` or `sep` is not as
-described; when `burn_in` leaves no cohort; and when no author has the
-gender asked for.
+- `followed`: number of authors in the survival estimates;
 
-## Details
+- `exited`, `active`: numbers of followed authors with an exit and
+  censored;
 
-An author enters in the year of the first paper and leaves the year
-after the last one (Kwiek & Szymula, 2024), so an author with papers in
-one year only stays one year. An author whose last paper falls in the
-last `buffer` years of the data is not counted as having left: a pause
-cannot yet be told from an exit. Those authors are followed to the end
-of the data and counted as `active` (censored). Three years is the usual
-buffer (Milojevic, Radicchi & Walsh, 2018); it is a choice, and the
-result should be checked under another.
+- `percent_exited`: percentage of `followed`; `NA` if exits are not yet
+  observable;
 
-The share still publishing is the product-limit (Kaplan-Meier) estimate,
-\$\$S(t) = \prod\_{j \le t} \left(1 - \frac{d_j}{r_j}\right),\$\$ with
-`d_j` the authors of the cohort who leave after `j` years and `r_j`
-those still followed then, and Greenwood's confidence limits on the log
-scale. It is given for the years in which an exit can be seen, which for
-a recent cohort is few or none. `median_years` is the first year at
-which the estimate reaches one half, `NA` when it does not; it is not
-extrapolated. `median_lower` and `median_upper` are the same years read
-on the lower and the upper limit.
+- `median_years`, `median_lower`, `median_upper`: median duration and
+  limits.
 
-A transient is an author with one paper. `transients = FALSE` follows
-only the authors with two papers or more, as Milojevic and colleagues
-also report. `percent_lead` is the share of the cohort who are the first
-or the only author of at least one paper.
+`get_results(x, "survival")`, one row per cohort and duration, for the
+years with observable exits:
 
-The first cohorts hold authors who published before the data starts;
-`burn_in` leaves out the cohorts of that many first years. No source
-gives a length for it. On an export about one topic all of this is about
-the topic: entering it, staying in it, leaving it. It does not measure
-careers.
+- `cohort`, `years`: cohort and years since the first paper;
 
-## References
+- `at_risk`, `exits`: numbers of authors at risk and with an exit;
 
-Kwiek, M., & Szymula, L. (2024). Quantifying attrition in science: A
-cohort-based, longitudinal study of scientists in 38 OECD countries.
-*Higher Education, 89*(6), 1465-1493.
-[doi:10.1007/s10734-024-01284-0](https://doi.org/10.1007/s10734-024-01284-0)
+- `survival`, `lower`, `upper`: estimate and confidence limits.
 
-Milojevic, S., Radicchi, F., & Walsh, J. P. (2018). Changing
-demographics of scientific careers: The rise of the temporary workforce.
-*Proceedings of the National Academy of Sciences, 115*(50), 12616-12623.
-[doi:10.1073/pnas.1800478115](https://doi.org/10.1073/pnas.1800478115)
+The table is absent if no cohort has observable exits.
+
+`get_results(x, "gender")`, one row per gender, all cohorts combined:
+`gender` and the columns of `cohorts` from `authors` to `median_upper`,
+without `percent_exited`.
+
+`get_results(x, "gender_survival")`, one row per gender and duration:
+`gender` and the columns of `survival` without `cohort`.
+
+## Estimator
+
+An author enters in the year of the first paper and exits in the year
+after the last paper. The duration is the last year minus the first year
+plus one, so an author with papers in a single year has a duration of
+one year. The survival function is \$\$S(t) = \prod\_{j \le t} \left(1 -
+\frac{d_j}{r_j}\right),\$\$ where \\(d_j\\) is the number of authors
+with an exit after \\(j\\) years and \\(r_j\\) the number of authors at
+risk.
+
+Authors with a paper in the last `buffer` years are censored at the last
+year of the data, because a pause and an exit are indistinguishable. A
+buffer of three years is usual.
+
+## Inference
+
+Confidence limits use the variance of Greenwood on the logarithmic
+scale, \\(S(t) \exp(\pm z \sqrt{V(t)})\\) with \\(V(t) = \sum\_{j \le t}
+d_j / (r_j (r_j - d_j))\\), and an upper limit of at most 1. The limits
+are `NA` from the year in which \\(S(t) = 0\\).
+
+The median duration is the first year with \\(S(t) \le 0.5\\). Its
+limits are the first years in which the lower and upper confidence
+limits are at most 0.5. All three are `NA` if this value is not reached.
+
+## Interpretation
+
+Durations refer to the corpus. In a corpus on one topic, they describe
+entry into the topic and exit from it, and careers are unobserved.
+
+A transient is an author with one paper. A lead author is the first or
+sole author of at least one paper. The gender comparison combines all
+cohorts and is descriptive, without a test.
+
+## Assumptions
+
+- Censoring is assumed unrelated to exit.
+
+- The length of `buffer` is a convention; results under another value
+  show the sensitivity.
+
+- The first cohorts can include authors with papers before the first
+  year of the data. `burn_in` excludes these cohorts; no established
+  length exists.
+
+- Authors are identified by name, without regard to capitals and
+  spacing. Name variants shorten durations;
+  [`author_clean()`](https://pak.dynasite.org/scientometrics/reference/author_clean.md)
+  unifies variants.
+
+## Conditions
+
+- Error `scientometrics_bad_input`: invalid argument; no authors or
+  years in the data; no paper with both; no cohort left after `burn_in`;
+  no `gender` column with `gender`; no author of the requested gender.
+
+- Message: first year of the buffer and number of active authors;
+  cohorts excluded by `burn_in`; number of names repeated on a paper;
+  number of papers without authors or without a year.
 
 ## See also
 
@@ -175,8 +200,8 @@ demographics of scientific careers: The rise of the temporary workforce.
 and
 [`authorship_joiners()`](https://pak.dynasite.org/scientometrics/reference/authorship_joiners.md)
 for the authors of each year;
-[`authorship_trends()`](https://pak.dynasite.org/scientometrics/reference/authorship_trends.md),
-whose cohort table this verb gives in full.
+[`authorship_trends()`](https://pak.dynasite.org/scientometrics/reference/authorship_trends.md)
+for trends in the author community.
 
 ## Examples
 
@@ -186,7 +211,7 @@ papers <- data.frame(
   PY = c(2015, 2016, 2018, 2019, 2024)
 )
 stay <- authorship_survival(papers)
-#> author_survival: a last paper in 2022 or later is not an exit (buffer = 3); 1 of 4 authors are still active
+#> authorship_survival: a last paper in 2022 or later is not an exit (buffer = 3); 1 of 4 authors are still active
 stay
 #> Cohorts of authors, 2015 to 2018: 4 authors followed
 #>  cohort authors percent_transients percent_lead followed exited active
@@ -221,7 +246,7 @@ get_results(stay, "survival")
 #>    2016     1       1     1      0.0        NA    NA
 #>    2018     1       1     1      0.0        NA    NA
 authorship_survival(papers, buffer = 1, transients = FALSE)
-#> author_survival: a last paper in 2024 or later is not an exit (buffer = 1); 1 of 2 authors are still active
+#> authorship_survival: a last paper in 2024 or later is not an exit (buffer = 1); 1 of 2 authors are still active
 #> Cohorts of authors, 2015 to 2018: 2 authors followed
 #>  cohort authors percent_transients percent_lead followed exited active
 #>    2015       2                  0          100        2      1      1

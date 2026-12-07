@@ -29,7 +29,9 @@ authorship(
   plot = FALSE,
   span = NULL,
   drop = NULL,
-  ...
+  ...,
+  compare = NULL,
+  groups = NULL
 )
 ```
 
@@ -48,22 +50,19 @@ authorship(
 
 - plot:
 
-  Whether to draw as well: `FALSE` (the default), `TRUE` for the default
-  figure of each analysis that has one, or the kind of a figure (such as
-  `"bands"`) when one analysis is named.
+  Whether to draw the figures as well: `FALSE` (default), `TRUE`, or,
+  for a single analysis, the type of figure, such as `"bands"`.
 
 - span:
 
-  The years to describe: the first and the last, such as
-  `c(1980, 2025)`, both included; `NA` leaves an end open. Given to
-  every analysis asked for that has it; a message names those that have
-  not. Default `NULL`: every paper.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Default `NULL`, all papers. A
+  message names the analyses without this argument.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted. Given as `span` is. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - ...:
 
@@ -75,6 +74,21 @@ authorship(
   filter such as `span` or `remove` goes to the analyses that have it,
   and a message names those that have not.
 
+- compare:
+
+  What the papers are grouped by, to run the analysis once for each
+  group: `"gender"` (of the first author), `"gender_last"`,
+  `"north_south"` (Global South and Global North) or a column of the
+  data, such as `"journal"` or `"country"`. See
+  [compare](https://pak.dynasite.org/scientometrics/reference/compare.md).
+  Default `NULL`: the papers together.
+
+- groups:
+
+  With `compare`: the groups wanted, such as `c("Finland", "Sweden")`,
+  or a named list of values. Default `NULL`: the groups of `compare`, or
+  the three values with the most papers.
+
 ## Value
 
 With one analysis named: the result of its function. Otherwise a
@@ -82,7 +96,9 @@ With one analysis named: the result of its function. Otherwise a
 Printing it lists the analyses and their rows.
 `get_results(x, analysis = "trends")` takes the main table of one; with
 `table`, another of its tables. An analysis the data cannot support is
-left out, and printing the bundle names it with the reason.
+left out, and printing the bundle names it with the reason. With
+`compare`, a `scientometrics_comparison` of the groups
+([compare](https://pak.dynasite.org/scientometrics/reference/compare.md)).
 
 Raises `scientometrics_bad_input` when `analysis` names no analysis of
 the subject, when an argument is one of none of the analyses asked for
@@ -141,7 +157,7 @@ papers <- data.frame(
   CR = rep(c(first_two, siemens, last_two, gasevic), 5)
 )
 found <- authorship(papers)
-#> author_turnover: 2018, 2022: too close to the ends of the data to tell the classes apart; they are NA
+#> authorship_turnover: 2018, 2022: too close to the ends of the data to tell the classes apart; they are NA
 found
 #> authorship(): 3 analyses
 #>   trends         12 rows
@@ -254,7 +270,7 @@ authorship(papers, analysis = "trends", plot = TRUE)
 #> Every number: get_results(x, "status"); also get_results(x, "years"), get_results(x, "shares"), get_results(x, "authors"), get_results(x, "cohorts").
 # Every core analysis, each with its figure
 authorship(papers, plot = TRUE)
-#> author_turnover: 2018, 2022: too close to the ends of the data to tell the classes apart; they are NA
+#> authorship_turnover: 2018, 2022: too close to the ends of the data to tell the classes apart; they are NA
 
 
 

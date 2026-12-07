@@ -1,14 +1,10 @@
-# Count the women and men of a bibliography, and describe the papers each leads
+# Describe women and men among authors and lead authors
 
-`gender_descriptives()` describes a bibliography whose authors have a
-gender
-([`gender_infer()`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md)
-adds it) in plain counts: how many authors are women, men or unassigned,
-how many authorships and papers each holds, how the teams are made up,
-and what the papers led by a woman or by a man are like: how many
-authors they have, how many of the other authors are women, and how
-often they are cited. It answers who writes the field and who leads its
-papers, before any test.
+`gender_descriptives()` gives the numbers of women and men among
+authors, authorships and lead authors, the gender composition of teams,
+and the team size, co-authors and citations of papers led by women and
+by men, with bootstrap confidence intervals. Genders are those of
+[`gender_infer()`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md).
 
 ## Usage
 
@@ -37,126 +33,154 @@ gender_descriptives(
   or a bibliometrix data frame, one row per paper, with authors (`AU`)
   and the `gender` column that
   [`gender_infer()`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md)
-  adds. With a year (`PY`), the shares are also given by year.
+  adds. Citation counts (`TC`) are optional; a year (`PY`) is required
+  for `span` and `drop`.
 
 - lead:
 
-  Which author leads a paper: `"first"` (the default) or `"last"`.
+  Lead author of a paper: `"first"` (default) or `"last"`.
 
 - bootstrap:
 
-  How many resamples for the intervals, a whole number; `0` for none.
-  Default 1000.
+  Number of bootstrap samples; a non-negative integer. Default 1000; 0
+  omits the intervals.
 
 - conf_level:
 
-  The level of the intervals, between 0 and 1. Default 0.95.
+  Confidence level of the intervals, between 0 and 1. Default 0.95.
 
 - seed:
 
-  The seed of the resamples, for the same intervals on every run; `NULL`
-  for none. The caller's random state is put back.
+  Seed of the bootstrap samples; an integer, or `NULL` for a seed drawn
+  from the random state of the session. Default 1. With a seed, the
+  random state of the session is unchanged.
 
 - sep:
 
-  The separator between the values of one cell. Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - span:
 
-  The years to describe: the first and the last, such as
-  `c(1980, 2025)`, both included; `NA` leaves an end open, as in
-  `c(2000, NA)`. Papers outside it, and papers without a year, are left
-  out before anything is counted, so the result is that of the same call
-  on those papers alone. Default `NULL`: every paper.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - n:
 
-  How many rows of each table are shown when the result is printed or
-  shown in a document: a whole number of 1 or more, or `Inf` or `"all"`
-  for every row. Default 20. The analysis returns no ranking of entries,
-  so `n` changes nothing in what is computed or returned: a table of at
-  most 50 rows (or `n`, when that is more) is shown whole, a longer one
-  to its first 20 rows (or `n`).
+  Number of rows printed of each table; a positive integer, `Inf` or
+  `"all"`. Default 20; tables of up to 50 rows are printed in full. The
+  estimates and the returned tables do not depend on `n`.
 
 - plot:
 
-  Whether to draw the result as well: `FALSE` (the default), `TRUE` for
-  its default figure, or the kind of a figure, such as `"bar"`. The
-  result is returned either way.
+  Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
+  type of figure, such as `"bar"`.
 
 ## Value
 
-A `scientometrics_result` of kind `"gender_descriptives"`, a list of
-data frames. `get_results(x, "counts")` (also `as.data.frame(x)`), one
-row per gender (`female`, `male`, `unassigned`): `gender`, `authors` and
-`percent_authors` (people), `authorships` and `percent_authorships`,
-`papers_led` and `percent_papers_led`, and `sole_papers`.
+A `scientometrics_result` with five tables.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws four
+figures: the papers led by each gender, the composition of teams, the
+team size by lead gender, and the papers per author by gender.
 
-`get_results(x, "teams")`, one row per kind of team: `team`, `papers`,
+`get_results(x, "counts")`, one row per gender (`"female"`, `"male"`,
+`"unassigned"`):
+
+- `gender`: the gender;
+
+- `authors`, `percent_authors`: authors, number and percentage;
+
+- `authorships`, `percent_authorships`: authorships, number and
+  percentage;
+
+- `papers_led`, `percent_papers_led`: papers by gender of the lead
+  author, number and percentage;
+
+- `sole_papers`: number of papers with one author.
+
+`get_results(x, "teams")`, one row per composition: `team`
+(`"sole woman"`, `"sole man"`, `"sole, unassigned"`, `"all women"`,
+`"all men"`, `"mixed"`, `"with an author unassigned"`), `papers` and
 `percent`.
 
-`get_results(x, "led")`, one row per gender of the lead: `lead_gender`,
-`papers`, `authors_mean` with `authors_mean_low` and
-`authors_mean_high`, `authors_median`, `percent_sole`,
-`percent_women_others` with `percent_women_others_low` and
-`percent_women_others_high`, `citations_median`, `citations_mean` with
-`citations_mean_low` and `citations_mean_high` (`NA` without citations
-in the data; the intervals are `NA` with `bootstrap = 0`).
+`get_results(x, "led")`, one row per lead gender with papers:
 
-`get_results(x, "team_size")`, one row per gender of the lead and size
-of team (`1`, `2`, `3`, `4-5`, `6-10`, `11+`): `lead_gender`, `authors`,
-`papers`, `percent` (of the papers of that lead gender).
+- `lead_gender`, `papers`: gender of the lead author and number of
+  papers;
 
-`get_results(x, "productivity")`, one row per gender and count of papers
-(`1`, `2`, `3-5`, `6-10`, `11+`): `gender`, `papers`, `authors`,
-`percent` (of the authors of that gender).
+- `authors_mean`, `authors_median`: authors per paper;
 
-`plot(x)` draws four figures: the papers led by each gender (the means
-with their intervals), the teams, the size of the teams by the gender of
-the lead, and the papers per author by gender, a panel for each gender.
+- `percent_sole`: percentage of papers with one author;
 
-Raises `scientometrics_bad_input` when `data` is not a data frame of
-papers, has no authors or no `gender`, when `lead`, `bootstrap`,
-`conf_level`, `seed` or `sep` is not as described.
+- `percent_women_others`: percentage of women among the co-authors;
 
-## Details
+- `citations_median`, `citations_mean`: citations per paper; `NA`
+  without citation counts;
 
-**The lead** of a paper is its first author (`lead = "first"`) or its
-last (`lead = "last"`); the sole author of a paper is both.
+- columns ending in `_low` and `_high`: confidence limits of
+  `authors_mean`, `percent_women_others` and `citations_mean`; `NA` with
+  `bootstrap = 0` or a single paper.
 
-**The teams** are those of the papers: a sole woman, a sole man, all
-women, all men, mixed (women and men, every author assigned), or with an
-author left unassigned, whose team cannot be told.
+`get_results(x, "team_size")`, one row per lead gender and team size
+(`1`, `2`, `3`, `4-5`, `6-10`, `11+`): `lead_gender`, `authors`,
+`papers` and `percent` of the papers of that lead gender.
 
-**The papers led** by each gender: their number, the mean and median
-authors per paper, the share of sole-author papers, the women among the
-other authors (their authorships on the papers with two authors or more,
-the assigned only), and the median and mean citations, raw, as the data
-counts them. The means and the share of women carry a percentile
-bootstrap interval (Efron & Tibshirani, 1993): the papers of each lead
-gender are resampled `bootstrap` times.
+`get_results(x, "productivity")`, one row per gender and number of
+papers (`1`, `2`, `3-5`, `6-10`, `11+`): `gender`, `papers`, `authors`
+and `percent` of the authors of that gender.
 
-The authors left unassigned are not a random part of the field (see
-[`gender_infer()`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md)):
-every count of women and men is a count among the assigned, and the
-unassigned are counted beside them.
+## Method
 
-## References
+The lead author of a paper is the first author (`lead = "first"`) or the
+last author (`lead = "last"`). A sole author is the lead author under
+both definitions.
 
-Efron, B., & Tibshirani, R. J. (1993). *An introduction to the
-bootstrap*. Chapman & Hall.
-[doi:10.1201/9780429246593](https://doi.org/10.1201/9780429246593)
+For the papers of each lead gender, `percent_women_others` is the
+percentage of women among the assigned authorships of the co-authors,
+pooled over papers with at least two authors. Citations are raw counts;
+papers without a count are excluded from their mean and median.
 
-Lariviere, V., Ni, C., Gingras, Y., Cronin, B., & Sugimoto, C. R.
-(2013). Bibliometrics: Global gender disparities in science. *Nature,
-504*(7479), 211-213.
-[doi:10.1038/504211a](https://doi.org/10.1038/504211a)
+## Inference
+
+Intervals are percentile bootstrap intervals for the means and the
+percentage of women. The papers of each lead gender are resampled
+`bootstrap` times with replacement. The differences between women and
+men are not tested.
+
+## Interpretation
+
+Differences in citations between women and men are reported for many
+fields. The raw counts are not adjusted for year, document type or
+subject.
+
+## Assumptions
+
+- Papers are treated as independent; authors with several papers violate
+  this assumption.
+
+- Unassigned authors are not a random sample. Counts of women and men
+  refer to the assigned authors, and unassigned authors are given
+  separately. The error of inference is absent from the intervals; see
+  the limits in
+  [`gender_infer()`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md).
+
+- The composition of a team with an unassigned author is unclassified.
+
+## Conditions
+
+- Error `scientometrics_bad_input`: invalid argument; no authors or no
+  `gender` column in the data; a separator that occurs in a gender
+  label.
+
+- Message: numbers of women, men and unassigned authors, and of papers;
+  number of papers without one gender per author; number of papers
+  without authors.
 
 ## See also
 
@@ -165,7 +189,7 @@ to add the genders,
 [`gender_authorship()`](https://pak.dynasite.org/scientometrics/reference/gender_authorship.md)
 for the share of women by place on the byline and by year,
 [`gender_homophily()`](https://pak.dynasite.org/scientometrics/reference/gender_homophily.md)
-for a test of whether women write with women.
+for a test of gender homophily.
 
 ## Examples
 

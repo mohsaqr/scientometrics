@@ -1,12 +1,9 @@
-# Measure how unusual the combinations of sources a paper cites are
+# Estimate the combinatorial novelty of papers
 
-`paper_novelty()` scores each paper of a corpus by how unusual the
-combinations of sources (journals, mostly) in its reference list are,
-against all the combinations made by the papers of the same year. A high
-novelty means the paper combines sources that the year's papers rarely
-combine; a low (or negative) one that it combines sources that are
-combined often. A table by year gives the mean and median novelty of
-each year.
+Combinatorial novelty is the rarity of the combinations of sources in
+the reference list of a paper. `paper_novelty()` estimates the
+commonness-based novelty of each paper, relative to the papers of the
+same year in the corpus, with a summary by year.
 
 ## Usage
 
@@ -30,238 +27,165 @@ paper_novelty(
 
 - data:
 
-  A data frame of papers, one row per paper: the cited references
-  (`references` or `CR`), and for the rules the first authors (`AU`),
-  years (`PY`), titles (`TI`) and DOIs (`DI`) of the papers. A rule
-  whose columns are missing matches nothing.
+  A bibliography
+  ([`data_tidy()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md),
+  [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md))
+  or a bibliometrix data frame, one row per paper, with cited references
+  (`CR`) and a year (`PY`).
 
 - method:
 
-  The novelty measure: `"commonness"` (Lee, Walsh & Wang, 2015), the one
-  method so far and the default.
+  Novelty indicator: `"commonness"`, the only value.
 
 - percentile:
 
-  Which percentile of a paper's commonness values is its score: one
-  number from 0 to 1. Default 0.1 (Lee et al.); 0 is the rarest pair,
-  0.5 the median pair.
+  Percentile of the commonness of the pairs of a paper, between 0
+  (rarest pair) and 1. Default 0.1.
 
 - id:
 
-  The column that identifies the papers in the result. Default `NULL`:
-  the column `id` when the data has one, else `SR` (a bibliometrix data
-  frame), else the row number. Its values must be present and distinct.
+  Column of paper identifiers in the result, with unique values. Default
+  `NULL`: `id`, `SR` or the row number, the first available.
 
 - sep:
 
-  The separator between the values of one cell. Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - span:
 
-  The years to describe: the first and the last, such as
-  `c(1980, 2025)`, both included; `NA` leaves an end open, as in
-  `c(2000, NA)`. Papers outside it, and papers without a year, are left
-  out before anything is counted, so the result is that of the same call
-  on those papers alone. Default `NULL`: every paper.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers.
 
 - pairs:
 
-  What a pair is: `"sources"` (default), each pair of distinct sources
-  of a paper once, or `"references"`, each pair of references, as Lee et
-  al. (2015). See Details.
+  Pairs of a paper: `"sources"` (default) or `"references"`; see
+  Estimator.
 
 - cited:
 
-  The references of the papers, for papers read without them: the table
-  of
+  Table of
   [`reference_read()`](https://pak.dynasite.org/scientometrics/reference/reference_read.md)
-  (or
-  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md))
-  read with `id`, matched to `data` by `id` (see
-  [`reference_read()`](https://pak.dynasite.org/scientometrics/reference/reference_read.md)).
-  The references of a paper without a year are not in the table. Default
-  `NULL`: the references are in `data`.
+  or
+  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md)
+  with an `id`, for papers read without references; matched to `data` by
+  `id`. Default `NULL`, the references in `data`.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - n:
 
-  How many rows of each table are shown when the result is printed or
-  shown in a document: a whole number of 1 or more, or `Inf` or `"all"`
-  for every row. Default 20. The analysis returns no ranking of entries,
-  so `n` changes nothing in what is computed or returned: a table of at
-  most 50 rows (or `n`, when that is more) is shown whole, a longer one
-  to its first 20 rows (or `n`).
+  Number of rows printed of each table; a positive integer, `Inf` or
+  `"all"`. Default 20; tables of up to 50 rows are printed in full. The
+  estimates and the returned tables do not depend on `n`.
 
 - plot:
 
-  Whether to draw the result as well: `FALSE` (the default), `TRUE` for
-  its default figure, or the kind of a figure, such as `"bar"`. The
-  result is returned either way.
+  Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
+  type of figure, such as `"bar"`.
 
 ## Value
 
-A `scientometrics_result` with two tables, each read with
-[`get_results()`](https://pak.dynasite.org/scientometrics/reference/get_results.md):
+A `scientometrics_result` with two tables.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the mean
+and median novelty by year.
 
-- `get_results(x, "novelty")` (the main table): one row per paper with a
-  year, in the order of the data. `paper` (its identifier, see `id`),
-  `year`, `sources` (distinct sources its references name that can be
-  read), `pairs` (the pairs its percentile is taken over, pairs of
-  sources or of references; 0 when it has none), `commonness` (the
-  `percentile` of the commonness of its pairs; `NA` without pairs) and
-  `novelty` (`-log(commonness)`; `NA` without pairs).
+`get_results(x, "novelty")`, one row per paper with a year:
 
-- `get_results(x, "years")`: one row per year with papers. `year`,
-  `papers` (papers of that year in the data), `scored` (of these, papers
-  with a novelty), `mean_novelty` and `median_novelty` (over the scored
-  papers; `NA` when none is scored).
+- `paper`, `year`: identifier and year;
 
-`plot(x)` draws the mean and the median novelty by year.
+- `sources`: number of distinct cited sources;
 
-Raises `scientometrics_too_large` (also a `scientometrics_bad_input`)
-when the pairs of sources of one year would not fit the free memory.
-Raises `scientometrics_bad_input` for a bad argument (`method`, `pairs`,
-`percentile`, `id`, `sep`, `span`); when the data has no `references` or
-no `year` column; when a year is not a whole number (infinite or
-fractional); when no paper has a reference; when no reference names a
-source that can be read; or when no paper with a year has one.
+- `pairs`: number of pairs;
 
-## Details
+- `commonness`, `novelty`: percentile of the commonness and novelty;
+  `NA` without pairs.
 
-The measure is commonness novelty (Lee, Walsh & Wang, 2015). For the
-papers of year \\(t\\) (the year is the universe: pairs of other years
-do not count), let \\(N\_{ij}\\) be the number of pairs of sources
-\\(i\\) and \\(j\\), \\(N_i\\) the number of pairs that hold source
-\\(i\\) and \\(N\\) the number of all pairs. The commonness of a pair is
-\$\$C\_{ij} = \frac{N\_{ij} N}{N_i N_j},\$\$ observed over the number
-Lee et al. call expected, \\((N_i / N)(N_j / N) N\\). A paper's
-`commonness` is the `percentile` (default the 10th, as Lee et al.) of
-the commonness of its pairs
-([`stats::quantile()`](https://rdrr.io/r/stats/quantile.html) type 7,
-which interpolates between two pairs: the value need not be that of any
-pair), and its `novelty` is \\(-\ln\\) of it (natural log, sign changed:
-higher is more novel).
+`get_results(x, "years")`, one row per year with papers:
 
-What a pair is depends on `pairs`:
+- `year`, `papers`, `scored`: year, number of papers and of papers with
+  a novelty;
 
-- `"sources"` (default): each pair of distinct sources a paper cites,
-  once, however many of its references cite the two sources. A pair of a
-  source with itself does not count, so a paper citing fewer than two
-  sources has no novelty.
+- `mean_novelty`, `median_novelty`: mean and median; `NA` without
+  values.
 
-- `"references"`: each pair of the paper's references, as Lee et
-  al. (2015) do: two sources cited by \\(r_i\\) and \\(r_j\\) references
-  make \\(r_i r_j\\) pairs, and a source cited by \\(r_i \ge 2\\)
-  references makes \\(r_i (r_i - 1) / 2\\) pairs with itself (which
-  count once in \\(N_i\\)). A paper's percentile is taken over all its
-  reference pairs.
+## Estimator
 
-The source of each reference is read from its text and known by its key,
-exactly as
-[`reference_ranking()`](https://pak.dynasite.org/scientometrics/reference/reference_ranking.md)
-with `field = "source"` reads and joins sources: letters and digits in
-capitals, `&` read as `and`, a leading `The` left out (`The Journal A`
-and `Journal A.` are one source), a source read with no letter (`123`)
-no source, and a reference with no volume and no pages given the source
-before its year only when another reference names that source with its
-numbers. A reference whose source cannot be read (most books, reports)
-is left out, and the count is given in a message. A reference repeated
-in one paper counts once, however its capitals, spaces and typographic
-quotes and dashes are written (the work key of
-[`reference_ranking()`](https://pak.dynasite.org/scientometrics/reference/reference_ranking.md));
-two spellings that differ otherwise are two references.
+Among the papers of one year, let \\(N\_{ij}\\) be the number of pairs
+of sources \\(i\\) and \\(j\\), \\(N_i\\) the number of pairs with
+source \\(i\\), and \\(N\\) the number of all pairs. The commonness of a
+pair is \$\$C\_{ij} = \frac{N\_{ij} N}{N_i N_j}.\$\$ The commonness
+\\(C\\) of a paper is the 10th percentile (`percentile`) of the
+commonness of its pairs, with interpolation (type 7 of
+[`stats::quantile()`](https://rdrr.io/r/stats/quantile.html)). The
+novelty is \\(-\ln C\\), with the natural logarithm.
 
-A commonness of 1 is a pair seen as often as the product of its
-marginals says, the published formula; it is not the expectation of a
-random pairing. Pairing the \\(2N\\) ends of the year's pairs at random,
-two distinct sources with \\(d_i\\) and \\(d_j\\) ends meet \\(d_i d_j /
-(2N - 1)\\) times. With `pairs = "sources"` (no pair of a source with
-itself, so \\(d_i = N_i\\)) a random pairing gives commonness \\(N /
-(2N - 1)\\), near 1/2, and novelty near \\(\ln 2\\), an offset that
-depends on \\(N\\) only. With `pairs = "references"` a pair of a source
-with itself counts once in \\(N_i\\) but holds two ends, so the
-random-pairing value is \\(N/(2N - 1) \cdot (d_i / N_i)(d_j / N_j)\\),
-which differs from pair to pair and can exceed 1: neither the half nor a
-common offset holds there. Compare values within a year, and across
-years with that in mind.
+The argument `pairs` defines the pairs of a paper:
 
-Two departures from Lee et al. hold for both: the pairs are those of the
-corpus, not of a whole database (a field export sees the combinations
-its own papers make, and a combination common elsewhere can look rare
-inside it; Bradley et al., 2020, show how much the background changes
-such measures), and every source counts (Lee et al. checked their
-results without the 25% least cited journals).
+- `"sources"`: each pair of distinct cited sources counts once. Papers
+  with fewer than two sources have no novelty.
 
-A pair of two sources that occur only in that one pair in the whole year
-(\\(N\_{ij} = N_i = N_j = 1\\), with `pairs = "sources"`) has commonness
-\\(N\\), so a paper made of such pairs gets a novelty near \\(-\ln N\\)
-(about -10 for 20,000 pairs). A source cited by one paper only is not
-enough: a paper citing three sources no other paper cites makes three
-pairs, each source in two of them (\\(N_i = 2\\)), and their commonness
-is \\(N / 4\\). Sources read badly from reference texts (book titles,
-variant spellings) make such pairs. The median of a year
-(`median_novelty`) is the safer summary.
+- `"references"`: each pair of references counts. Sources with \\(r_i\\)
+  and \\(r_j\\) references form \\(r_i r_j\\) pairs, and a source with
+  \\(r_i\\) references forms \\(r_i (r_i - 1)/2\\) pairs with itself,
+  which count once in \\(N_i\\).
 
-Uzzi et al. (2013) score the same pairs against a randomised citation
-network (a z-score per pair), and Wang, Veugelers and Stephan (2017)
-score the first combinations of journals; `method` is the place for such
-measures, none built yet. Bornmann et al. (2019) compare these
-indicators with peer assessments.
+## Interpretation
 
-## Known limits
+Higher values indicate rarer combinations. A novelty of 0 corresponds to
+a commonness of 1, the product of the marginal proportions. This is not
+the expected value under random pairing. With `pairs = "sources"`,
+random pairing gives a commonness of \\(N / (2N - 1)\\), close to 1/2,
+and a novelty close to \\(\ln 2\\) = 0.69. With `pairs = "references"`,
+the random value differs between pairs. Values are comparable within a
+year; between years, this reference value has to be considered.
 
-A journal article written without volume or pages is given its source
-only when another reference of the data names that source with its
-numbers, and only when written as title, source and year:
-`Smith J., A title, Journal of Learning Analytics, (2025)` alone, or
-with a comma in its title, makes no pair. The splitting of reference
-lists has the limits listed in
-[`reference_ranking()`](https://pak.dynasite.org/scientometrics/reference/reference_ranking.md)
-("Known limits"):
-`Committee. Guidance. 2001;2003:12 World health report (2003)` is read
-as one reference, with one source.
+Two sources that occur only with each other in a year have a commonness
+of \\(N\\), and a paper with only such pairs has a novelty of \\(-\ln
+N\\), about -10 for 20,000 pairs. Misread sources produce such pairs.
+The median of a year is less affected than the mean.
 
-## Status
+## Assumptions
 
-**Experimental.** Under review: its arguments, columns and results may
-change without notice. Do not rely on it in published work yet.
+- Pairs are those of the corpus, not of a whole database. A combination
+  that is common elsewhere can be rare in the corpus.
 
-## References
+- All sources are included, whatever their number of citations.
 
-Bornmann, L., Tekles, A., Zhang, H. H., & Ye, F. Y. (2019). Do we
-measure novelty when we analyze unusual combinations of cited
-references? A validation study of bibliometric novelty indicators based
-on F1000Prime data. *Journal of Informetrics*, 13(4), 100979.
-[doi:10.1016/j.joi.2019.100979](https://doi.org/10.1016/j.joi.2019.100979)
+- Sources are read from the text of the references and identified as in
+  [`reference_ranking()`](https://pak.dynasite.org/scientometrics/reference/reference_ranking.md)
+  with `field = "source"`: capitals, punctuation and a leading `The` are
+  ignored. References without a readable source, such as most books and
+  reports, are excluded.
 
-Bradley, J. R., Devarakonda, S., Davey, A., Korobskiy, D., Liu, S.,
-Lakhdar-Hamina, D., Warnow, T., & Chacko, G. (2020). Co-citations in
-context: Disciplinary heterogeneity is relevant. *Quantitative Science
-Studies*, 1(1), 264-276.
-[doi:10.1162/qss_a_00007](https://doi.org/10.1162/qss_a_00007)
+- A reference without volume and pages has a source only if another
+  reference names the same source with these numbers.
 
-Lee, Y.-N., Walsh, J. P., & Wang, J. (2015). Creativity in scientific
-teams: Unpacking novelty and impact. *Research Policy*, 44(3), 684-697.
-[doi:10.1016/j.respol.2014.10.007](https://doi.org/10.1016/j.respol.2014.10.007)
+- A reference repeated in one paper counts once. Errors in the
+  separation of reference lists affect the pairs; see
+  [`reference_ranking()`](https://pak.dynasite.org/scientometrics/reference/reference_ranking.md).
 
-Uzzi, B., Mukherjee, S., Stringer, M., & Jones, B. (2013). Atypical
-combinations and scientific impact. *Science*, 342(6157), 468-472.
-[doi:10.1126/science.1240474](https://doi.org/10.1126/science.1240474)
+## Conditions
 
-Wang, J., Veugelers, R., & Stephan, P. (2017). Bias against novelty in
-science: A cautionary tale for users of bibliometric indicators.
-*Research Policy*, 46(8), 1416-1436.
-[doi:10.1016/j.respol.2017.06.006](https://doi.org/10.1016/j.respol.2017.06.006)
+- Error `scientometrics_bad_input`: invalid argument; no references or
+  years in the data; an infinite or fractional year; no reference with a
+  readable source in a paper with a year; missing or repeated
+  identifiers.
+
+- Error `scientometrics_too_large` (also `scientometrics_bad_input`):
+  pairs of one year that exceed the free memory.
+
+- Message: numbers of references with a readable source and of papers
+  with a novelty.
 
 ## See also
 
 [`citation_disruption()`](https://pak.dynasite.org/scientometrics/reference/citation_disruption.md)
-for whether later papers cite a paper in place of its references;
+for the disruption index;
 [`reference_ranking()`](https://pak.dynasite.org/scientometrics/reference/reference_ranking.md)
 for the sources cited.
 
@@ -281,8 +205,8 @@ papers <- data.frame(
   )
 )
 x <- paper_novelty(papers)
-#> novelty_index: 7 of 7 references name a source that can be read; the others are left out
-#> novelty_index: 3 of 3 papers with a year have pairs and a novelty
+#> paper_novelty: 7 of 7 references name a source that can be read; the others are left out
+#> paper_novelty: 3 of 3 papers with a year have pairs and a novelty
 # P3's one pair, A and D: commonness 1 x 5 / (4 x 1) = 1.25.
 get_results(x, "novelty")
 #>  paper year sources pairs commonness    novelty
@@ -293,8 +217,8 @@ get_results(x, "years")
 #>  year papers scored mean_novelty median_novelty
 #>  2020      3      3    0.1215477      0.1823216
 median_pair <- paper_novelty(papers, percentile = 0.5)
-#> novelty_index: 7 of 7 references name a source that can be read; the others are left out
-#> novelty_index: 3 of 3 papers with a year have pairs and a novelty
+#> paper_novelty: 7 of 7 references name a source that can be read; the others are left out
+#> paper_novelty: 3 of 3 papers with a year have pairs and a novelty
 get_results(median_pair, "novelty")
 #>  paper year sources pairs commonness    novelty
 #>     P1 2020       3     3  0.8333333  0.1823216

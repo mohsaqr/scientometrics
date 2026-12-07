@@ -1,19 +1,15 @@
-# Divide each paper's citations by the mean of the papers of its year in the data
+# Normalise citations by publication year within the corpus
 
-`citation_normalised()` divides the citations of each paper by the mean
-citations of the papers of the same year in the data, and sums the ratio
-up for each author, source or country. It answers which papers, authors,
-sources or countries are cited more than the papers of their years in
-this corpus. It is
+The normalised citation score (NCS) of a paper is its number of
+citations divided by the mean citations of the papers of the same year
+in the corpus. `citation_normalised()` estimates the score of each
+paper, and the mean and total score of authors, sources or countries, as
 [`bibliometrix::normalizeCitationScore()`](https://rdrr.io/pkg/bibliometrix/man/normalizeCitationScore.html)
-with `impact.measure = "global"` (its `NGCS` and `MNGCS`).
+with `impact.measure = "global"`.
 
-This is a normalisation WITHIN THE DATA. The reference set is the papers
-of the same year in the export at hand, not the papers of the same
-field, year and document type in a citation database: it is not the
-field normalised MNCS of Waltman et al. (2011) or of the CWTS Leiden
-Ranking, and the two must not be compared. The columns say so in their
-names (`ncs_within_data`, `mean_ncs_within_data`).
+The reference set is the corpus. The mean normalised citation score
+(MNCS) uses all papers of the same field and year in a citation
+database, and the two scores are not comparable.
 
 ## Usage
 
@@ -40,179 +36,176 @@ citation_normalised(
 
 - data:
 
-  A bibliography, one row per paper: a data frame with the tidy columns
-  of
+  A bibliography, one row per paper, with the columns of
+  [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md)
+  and
   [`data_tidy()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md)
-  (`authors`, `journal`, `keywords`, `year` ...) or a bibliometrix data
-  frame (`AU`, `SO`, `DE`, `PY` ...). Several values of one paper share
-  a cell, separated by `sep`.
+  (`authors`, `journal`, `keywords`, `year` ...), or a bibliometrix data
+  frame (`AU`, `SO`, `DE`, `PY` ...). Several values in one cell are
+  separated by `sep`.
 
 - by:
 
-  What the ratios are given for: `"papers"` (default), `"authors"`,
-  `"sources"` or `"countries"`.
+  Unit of the scores: `"papers"` (default), `"authors"`, `"sources"` or
+  `"countries"`.
 
 - n:
 
-  How many rows to return, in the order of `order_by` (for papers, the
-  highest ratio first): a whole number of 1 or more, or `Inf` or `"all"`
-  for every one. Default 20.
+  Number of rows returned, the highest scores first; a positive integer,
+  `Inf` or `"all"`. Default 20.
 
 - min_papers:
 
-  The fewest papers an author, source or country is shown with: one
-  whole number, 1 or more. Default 1: all. Not used for `"papers"`.
+  Minimum number of papers of an author, source or country; a positive
+  integer. Default 1.
 
 - counting:
 
-  For authors: the credit an author takes for a paper when the citations
-  are added up. `"flae_normalized"` (default): the
-  first-last-author-emphasis of Tscharntke et al. (2007), the first
-  author 1, the last author one half and each author between them `1/n`,
-  divided by their sum so that a paper is given away once (the division
-  is an adaptation, not the published scoring). `"full"`: the whole
-  paper to each author. `"fractional"`: `1/n` each. The others are those
-  of
-  [`author_positions()`](https://pak.dynasite.org/scientometrics/reference/author_positions.md):
-  `"harmonic_parabolic"`, `"first"`, `"last"`, `"harmonic"` and
-  `"position_weighted"`. The means are not touched by it. For sources
-  and countries a paper is always counted whole, and any other
-  `counting` is refused.
+  Credit of an author for a paper with \\(m\\) authors:
+
+  - `"flae_normalized"` (default): first-last-author-emphasis, with 1
+    for the first author, 1/2 for the last and \\(1/m\\) for each other
+    author. The credits are divided by their sum, in contrast to the
+    published method;
+
+  - `"full"`: 1 for each author;
+
+  - `"fractional"`: \\(1/m\\) for each author;
+
+  - `"harmonic_parabolic"`, `"first"`, `"last"`, `"harmonic"`,
+    `"position_weighted"`: see
+    [`author_positions()`](https://pak.dynasite.org/scientometrics/reference/author_positions.md).
+
+  Sources and countries are always counted in full.
 
 - order_by:
 
-  `"total"` (default): the entries with the largest
-  `total_ncs_within_data` first; impact adds up, and a mean puts the
-  author of a few papers above the author of the same papers and many
-  more. `"mean"`: by `mean_ncs_within_data`, as bibliometrix orders.
-  Ties go to the entry with more papers, then by name.
+  Order of the authors, sources or countries: `"total"` (default), by
+  `total_ncs_within_data`, or `"mean"`, by `mean_ncs_within_data`, as in
+  bibliometrix. Ties are resolved by number of papers, then by name.
 
 - position_weights:
 
-  For `counting = "position_weighted"`, and needed by it: weights of
-  your own for the places on the byline, the first author's first, such
-  as `c(0.5, 0.3, 0.2)`. On each paper they are made to add to 1; the
-  last weight serves every later place. Default `NULL`.
+  Weights of the author positions for `counting = "position_weighted"`,
+  the first author first, such as `c(0.5, 0.3, 0.2)`. The weights are
+  rescaled to a sum of 1 on each paper, and the last weight applies to
+  all later positions. Default `NULL`.
 
 - citations:
 
-  The column of citations to normalise. Default `"TC"` (`cited_by_count`
-  in a bibliography).
+  Column of citation counts. Default `"TC"`, which also finds the column
+  `cited_by_count`. A column of local citations gives local scores.
 
 - column:
 
-  Another column whose entries are described, in place of the field's
-  own, read as a keyword field is read. Default `NULL`.
+  Column analysed in place of the column of authors, sources or
+  countries. Default `NULL`.
 
 - sep:
 
-  The separator between the values of one cell. Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - span:
 
-  The years to describe: the first and the last, such as
-  `c(1980, 2025)`, both included; `NA` leaves an end open, as in
-  `c(2000, NA)`. Papers outside it, and papers without a year, are left
-  out before anything is counted, so the result is that of the same call
-  on those papers alone. Default `NULL`: every paper.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - plot:
 
-  Whether to draw the result as well: `FALSE` (the default), `TRUE` for
-  its default figure, or the kind of a figure, such as `"bar"`. The
-  result is returned either way.
+  Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
+  type of figure, such as `"bar"`.
 
 ## Value
 
-A `scientometrics_result`, each table read with
-[`get_results()`](https://pak.dynasite.org/scientometrics/reference/get_results.md):
+A `scientometrics_result` with two tables, or four for authors.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
+scores of the papers or the totals; with `order_by = "mean"`, the means,
+with a dashed line at 1.
 
-- `get_results(x, "normalized_citations")` (the main table). For
-  `"papers"`, one row per paper with a year and citations, highest ratio
-  first: `paper` (`SR`), `year`, `citations`, `year_mean_citations` (the
-  mean of the papers of its year in the data) and `ncs_within_data`. For
-  the other fields, one row per entry: `name`, `papers`, `citations`
-  (their sum), `mean_citations`, `mean_ncs_within_data`, and the sums
-  that `counting` shares: `credit` (the papers, each for the part the
-  entry has in it), `credited_citations` and `total_ncs_within_data`.
-  With `counting = "full"` the credit is the papers and the credited
-  citations are the citations. For authors there are also `first_author`
-  and `last_author` (the papers the author is first on, and last on
-  among those with two authors or more), and the total under the
-  counting asked for beside the two every reader knows:
-  `ncs_<counting>`, `ncs_full` and `ncs_fractional`.
+`get_results(x, "normalized_citations")`, for papers, one row per paper:
 
-- `get_results(x, "years")`: one row per year, `year`, `papers` and
-  `mean_citations` (the reference of each paper of that year).
+- `paper`, `year`, `citations`;
 
-- For authors only, `get_results(x, "credit")` and
-  `get_results(x, "credited_citations")`: one row per author shown, in
-  the same order, with `name` and the papers or the citations of the
-  author under the counting asked for, `full` and `fractional`. No way
-  of sharing a paper is the right one, which is why they stand beside
-  each other.
+- `year_mean_citations`: mean citations of the papers of the same year;
 
-`plot(x)` draws the rows of the result: the totals, or with
-`order_by = "mean"` the means against a dashed line at 1, the mean of
-the year.
+- `ncs_within_data`: normalised citation score; `NA` in a year without
+  cited papers.
 
-Raises `scientometrics_bad_input` for a bad `data`, `n`, `min_papers`,
-`counting`, `position_weights`, `citations` or `sep`; when `SR`, the
-year, the citations or the field's column is absent; when no paper has
-both a year and citations; and when no entry has `min_papers` papers. A
-`by` or `order_by` outside the choices is refused with
-`scientometrics_bad_input`.
+For authors, sources and countries, one row per name:
 
-## Details
+- `name`, `papers`, `citations`, `mean_citations`;
 
-For a paper `i` of year `y`, `ncs_within_data = citations_i / m_y`,
-where `m_y` is the mean citations of the papers of year `y` in the data
-(Waltman et al., 2011, define the same ratio against a field). A value
-of 2 is twice the citations of an average paper of the same year in this
-data, and the mean ratio of every year with a cited paper is 1. The
-ratio of an author, source or country is the mean over its papers
-(`mean_ncs_within_data`); with few papers it says little, which is why
-`papers` stands beside it and `min_papers` is an argument. Impact also
-adds up: `total_ncs_within_data` is the sum of the ratios of an entry's
-papers, each paper counted for the credit the entry has in it
-(`counting`).
+- `mean_ncs_within_data`: mean score;
 
-Read as bibliometrix reads: every row of `data` is a paper (repeated
-records are not merged), the citations are `TC` (or `cited_by_count`),
-and a year whose papers are all uncited has no ratio. Differences from
-bibliometrix, on purpose: papers without a year or without a citation
-count are left out, with a message (bibliometrix compares the papers
-without a year with each other); an author's papers are those that list
-the author's name exactly (bibliometrix finds them with
-[`regexpr()`](https://rdrr.io/r/base/grep.html), so `LI J` also takes
-the papers of `LI JX`); a source is read as
-[`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
-reads it, commas deleted. A paper without an entry (no source, no
-country) is left out of the entries, with a message, and stays in the
-mean of its year (bibliometrix makes a group of the papers without a
-source). Countries are not in bibliometrix: a paper belongs to each
-country of `AU_CO` once.
+- `credit`, `credited_citations`: sums of the credits, and of the
+  citations multiplied by the credits;
 
-Local citations (bibliometrix's `MNLCS`) are not computed here: give a
-column of local citations as `citations` to normalise those instead.
+- `total_ncs_within_data`: total score;
 
-## References
+- `first_author`, `last_author`, for authors: numbers of papers as first
+  author, and as last of two or more authors;
 
-Tscharntke, T., Hochberg, M. E., Rand, T. A., Resh, V. H., & Krauss, J.
-(2007). Author sequence and credit for contributions in multiauthored
-publications. *PLoS Biology*, 5(1), e18.
-[doi:10.1371/journal.pbio.0050018](https://doi.org/10.1371/journal.pbio.0050018)
+- `ncs_full`, `ncs_fractional` and the column of `counting`, such as
+  `ncs_flae_normalized`, for authors: total score under each method.
 
-Waltman, L., van Eck, N. J., van Leeuwen, T. N., Visser, M. S., & van
-Raan, A. F. J. (2011). Towards a new crown indicator: Some theoretical
-considerations. *Journal of Informetrics*, 5(1), 37-47.
-[doi:10.1016/j.joi.2010.08.001](https://doi.org/10.1016/j.joi.2010.08.001)
+`get_results(x, "years")`, one row per year: `year`, `papers` and
+`mean_citations`.
+
+`get_results(x, "credit")` and `get_results(x, "credited_citations")`,
+for authors, one row per author: `name`, and the papers or citations
+under `counting`, `full` and `fractional`.
+
+## Estimator
+
+For paper \\(i\\) of year \\(y\\) with \\(c_i\\) citations,
+\$\$\mathrm{NCS}\_i = \frac{c_i}{\bar{c}\_y},\$\$ where \\(\bar{c}\_y\\)
+is the mean citations of the papers of year \\(y\\) in the corpus. For
+the set \\(U\\) of papers of an author, source or country,
+\$\$\mathrm{MNCS}\_U = \frac{1}{\|U\|} \sum\_{i \in U} \mathrm{NCS}\_i,
+\qquad \mathrm{TNCS}\_U = \sum\_{i \in U} w_i\\, \mathrm{NCS}\_i,\$\$
+where \\(w_i\\) is the credit for paper \\(i\\) under `counting`. The
+mean is unaffected by `counting`.
+
+## Interpretation
+
+A score of 1 equals the mean of the year, and a score of 2 twice the
+mean. The mean score of the papers of each year is 1. Mean scores of few
+papers are imprecise; `papers` gives the number, and `min_papers` sets a
+minimum. The total increases with the number of papers. In an incomplete
+or recent year the mean is small, and few citations give a high score.
+
+## Assumptions
+
+- Each row of `data` is one paper; repeated records are not merged.
+
+- Papers without a year or a citation count are excluded. A year without
+  cited papers has no scores.
+
+- Authors, sources and countries are names as recorded. Authors are
+  matched by the complete name, whereas bibliometrix also matches longer
+  names that contain the name. Commas in the names of sources are
+  ignored.
+
+- A paper counts once for each author and each country. Papers without
+  an author, source or country remain in the mean of their year.
+
+## Conditions
+
+- Error `scientometrics_bad_input`: invalid argument; `counting` other
+  than `"full"`, or `position_weights`, for papers, sources or
+  countries; no label (`SR`, or `id` in a bibliography), year, citations
+  or column of the field in `data`; no paper with a year and citations;
+  no name with `min_papers` papers.
+
+- Message: numbers of papers without a year, citations or a name; years
+  without cited papers; names excluded by `min_papers`.
 
 ## See also
 

@@ -24,7 +24,16 @@ Every analysis is also a function of its own:
 ## Usage
 
 ``` r
-keywords(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...)
+keywords(
+  data,
+  analysis = "core",
+  plot = FALSE,
+  span = NULL,
+  drop = NULL,
+  ...,
+  compare = NULL,
+  groups = NULL
+)
 ```
 
 ## Arguments
@@ -42,22 +51,19 @@ keywords(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...)
 
 - plot:
 
-  Whether to draw as well: `FALSE` (the default), `TRUE` for the default
-  figure of each analysis that has one, or the kind of a figure (such as
-  `"bands"`) when one analysis is named.
+  Whether to draw the figures as well: `FALSE` (default), `TRUE`, or,
+  for a single analysis, the type of figure, such as `"bands"`.
 
 - span:
 
-  The years to describe: the first and the last, such as
-  `c(1980, 2025)`, both included; `NA` leaves an end open. Given to
-  every analysis asked for that has it; a message names those that have
-  not. Default `NULL`: every paper.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Default `NULL`, all papers. A
+  message names the analyses without this argument.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted. Given as `span` is. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - ...:
 
@@ -69,6 +75,21 @@ keywords(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...)
   filter such as `span` or `remove` goes to the analyses that have it,
   and a message names those that have not.
 
+- compare:
+
+  What the papers are grouped by, to run the analysis once for each
+  group: `"gender"` (of the first author), `"gender_last"`,
+  `"north_south"` (Global South and Global North) or a column of the
+  data, such as `"journal"` or `"country"`. See
+  [compare](https://pak.dynasite.org/scientometrics/reference/compare.md).
+  Default `NULL`: the papers together.
+
+- groups:
+
+  With `compare`: the groups wanted, such as `c("Finland", "Sweden")`,
+  or a named list of values. Default `NULL`: the groups of `compare`, or
+  the three values with the most papers.
+
 ## Value
 
 With one analysis named: the result of its function. Otherwise a
@@ -76,7 +97,9 @@ With one analysis named: the result of its function. Otherwise a
 Printing it lists the analyses and their rows.
 `get_results(x, analysis = "descriptives")` takes the main table of one;
 with `table`, another of its tables. An analysis the data cannot support
-is left out, and printing the bundle names it with the reason.
+is left out, and printing the bundle names it with the reason. With
+`compare`, a `scientometrics_comparison` of the groups
+([compare](https://pak.dynasite.org/scientometrics/reference/compare.md)).
 
 Raises `scientometrics_bad_input` when `analysis` names no analysis of
 the subject, when an argument is one of none of the analyses asked for
@@ -170,7 +193,7 @@ keywords(papers, analysis = "descriptives", plot = TRUE)
 #>               83.33
 #>              100.00
 #> 
-#> Figures: plot(x), figure_bar(x), figure_treemap(x), figure_marimekko(x), figure_waffle(x)
+#> Figures: plot(x), plot_bar(x), plot_treemap(x), plot_marimekko(x), plot_waffle(x)
 # Every core analysis, each with its figure
 keywords(papers, plot = TRUE)
 

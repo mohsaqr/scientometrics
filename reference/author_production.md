@@ -1,13 +1,10 @@
-# Count the papers and citations of the most productive authors, year by year
+# Describe the production of authors over time
 
-`author_production()` follows the `n` authors with most papers in the
-data and counts, for each of them and each year, the papers they wrote
-and the citations those papers have received. It answers when the main
-authors of a field were active and in which years their most cited work
-appeared. The main table is the one
-[`bibliometrix::authorProdOverTime()`](https://rdrr.io/pkg/bibliometrix/man/authorProdOverTime.html)
-returns as `dfAU`, and the second table lists the papers behind it, as
-`dfPapersAU` does.
+The production of an author is the number of papers and citations of
+each publication year. `author_production()` gives the production of the
+authors with the most papers. The tables correspond to `dfAU` and
+`dfPapersAU` of
+[`bibliometrix::authorProdOverTime()`](https://rdrr.io/pkg/bibliometrix/man/authorProdOverTime.html).
 
 ## Usage
 
@@ -28,102 +25,120 @@ author_production(
 
 - data:
 
-  A bibliography, one row per paper: a data frame with the tidy columns
-  of
+  A bibliography, one row per paper, with the columns of
+  [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md)
+  and
   [`data_tidy()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md)
-  (`authors`, `journal`, `keywords`, `year` ...) or a bibliometrix data
-  frame (`AU`, `SO`, `DE`, `PY` ...). Several values of one paper share
-  a cell, separated by `sep`.
+  (`authors`, `journal`, `keywords`, `year` ...), or a bibliometrix data
+  frame (`AU`, `SO`, `DE`, `PY` ...). Several values in one cell are
+  separated by `sep`.
 
 - n:
 
-  How many authors to follow over the years, those with most papers
-  first: a whole number of 1 or more, or `Inf` or `"all"` for every one.
-  Default 10, the rows a figure of authors by year still reads well
-  with.
+  Number of authors, those with the most papers first; a positive
+  integer, or `Inf` or `"all"` for all authors. Default 20.
 
 - current_year:
 
-  The year to which citations per year are counted: one whole number.
-  Default: the year of today's date, as in bibliometrix, so
-  `citations_per_year` changes from one year to the next; pass a year
-  for a result that can be reproduced.
+  Last year \\(Y\\) of the citation period; a positive integer. Default:
+  the current calendar year. A fixed year gives reproducible results.
 
 - sep:
 
-  The separator between the values of one cell. Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - span:
 
-  The years to describe: the first and the last, such as
-  `c(1980, 2025)`, both included; `NA` leaves an end open, as in
-  `c(2000, NA)`. Papers outside it, and papers without a year, are left
-  out before anything is counted, so the result is that of the same call
-  on those papers alone. Default `NULL`: every paper.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers.
 
 - remove:
 
-  Authors left out before the ranking: a character vector, or a data
-  frame or file whose first column holds the names. Only a whole name is
-  left out; capitals and spacing are overlooked. A message counts what
-  was left out. Default `NULL`: nobody.
+  Authors excluded before the ranking: a character vector, or a data
+  frame or file with the names in the first column. Whole names are
+  compared, without regard to capitals and spacing. Default `NULL`.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - plot:
 
-  Whether to draw the result as well: `FALSE` (the default), `TRUE` for
-  its default figure, or the kind of a figure, such as `"bar"`. The
-  result is returned either way.
+  Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
+  type of figure, such as `"bar"`.
 
 ## Value
 
 A `scientometrics_result` with two tables.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the years
+of each author, with points sized by papers and shaded by citations per
+year.
 
-`get_results(x, "production")` (also `as.data.frame(x)`) has one row per
-followed author and year with at least one paper, sorted by rank, then
-year: `author`; `rank` (the author's place by papers, 1 for most);
-`year`; `papers`; `citations` (the sum of `TC`); and
-`citations_per_year`.
+`get_results(x, "production")`, one row per author and year with a
+paper:
 
-`get_results(x, "papers")` has one row per paper of a followed author (a
-paper with two followed authors gives two rows), sorted by rank, then
-latest year first: `author`; `year`; `paper` (the `SR` label of the
-paper, `NA` without the column); `title` (`TI`); `source` (`SO`); `doi`
-(`DI`); `citations` (`TC`); and `citations_per_year`. `plot(x)` draws
-the years of each author, each point sized by papers and shaded by
-citations per year.
+- `author`, `rank`: author and rank by number of papers;
 
-Raises `scientometrics_bad_input` when `data` is not a data frame of
-papers, when `n` or `current_year` is not one whole number of 1 or more,
-when `sep` is not one string, when `AU` or `PY` is absent, when no paper
-has both an author and a year, or when `remove` leaves no author.
+- `year`: publication year;
 
-## Details
+- `papers`: number of papers;
 
-The authors are ranked by their number of papers in the data (full
-counting: each author of a paper counts the paper once), ties broken by
-name in code-point order, and the first `n` are followed. For a followed
-author \\(a\\) and a year \\(t\\), with \\(P\_{a,t}\\) the papers of
-\\(a\\) published in \\(t\\), \\(TC_p\\) the citations of paper \\(p\\)
-(`TC`, as the database gave them at the time of the export) and \\(Y\\)
-the `current_year`, `papers` is the number of papers in \\(P\_{a,t}\\),
-`citations` is \\(\sum\_{p \in P\_{a,t}} TC_p\\), and
-`citations_per_year` divides each paper's citations by the years it has
-been out, the year of publication included: \$\$\sum\_{p \in P\_{a,t}}
-\frac{TC_p}{Y - t + 1}.\$\$ A paper dated after `current_year` has no
-citations per year (`NA`), with a message.
+- `citations`: number of citations;
 
-A name written twice on one paper is one author of it, with a message;
-bibliometrix counts it twice. A paper without a year is left out, with a
-message, as bibliometrix leaves it out. A paper without `TC` (or data
-without the column) gives `NA` citations. The papers are those of the
-data: on an export about one topic they are the author's papers on that
-topic, not the author's whole work.
+- `citations_per_year`: citations per year.
+
+`get_results(x, "papers")`, one row per author and paper, the most
+recent first:
+
+- `author`, `year`: author and publication year;
+
+- `paper`, `title`, `source`, `doi`: label (`SR`), title, source and DOI
+  of the paper, `NA` when absent from the data;
+
+- `citations`, `citations_per_year`: citations and citations per year.
+
+The citations are `NA` when the number of citations of a paper is
+missing. `citations_per_year` is also `NA` for a paper dated after
+`current_year`.
+
+## Estimator
+
+For the set \\(P\_{a,t}\\) of papers of author \\(a\\) in year \\(t\\),
+with \\(c_p\\) citations of paper \\(p\\) in the database and \\(Y\\)
+the `current_year`, the citations per year are \$\$\sum\_{p \in
+P\_{a,t}} \frac{c_p}{Y - t + 1}.\$\$ The year of publication counts as
+the first year.
+
+Authors are ranked by number of papers, with full counting. Ties are
+resolved by name in alphabetical order.
+
+## Assumptions
+
+- Only the papers of the corpus are included. For a corpus on one topic,
+  the production is that of the author on the topic.
+
+- Authors are identified by name. Names that differ only in capitals or
+  spacing are one author.
+  [`author_clean()`](https://pak.dynasite.org/scientometrics/reference/author_clean.md)
+  unifies other variants.
+
+- A name repeated on one paper counts once, with a message; bibliometrix
+  counts the name twice.
+
+- Papers without a year are excluded, with a message.
+
+## Conditions
+
+- Error `scientometrics_bad_input`: invalid argument; no column of
+  authors or years; no paper with an author and a year; no author left
+  after `remove`.
+
+- Message: numbers of repeated names, of papers without authors or a
+  year, of papers dated after `current_year`, and of authors excluded by
+  `remove`.
 
 ## See also
 

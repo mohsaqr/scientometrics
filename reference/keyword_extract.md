@@ -124,25 +124,24 @@ punctuation marks; a number ends a phrase too, and the copyright line
 that ends a Scopus abstract is left out. The methods rank the candidates
 of each text:
 
-- `"rake"` (Rose et al., 2010): a word scores its degree over its
-  frequency, the number of words it stands with in the candidate phrases
-  of the text (itself included) over the times it is written, and a
-  phrase the sum of its words. It favours longer phrases, and reads one
-  text at a time. A phrase longer than `ngrams` words is no candidate.
+- `"rake"`: a word scores its degree over its frequency, the number of
+  words it stands with in the candidate phrases of the text (itself
+  included) over the times it is written, and a phrase the sum of its
+  words. It favours longer phrases, and reads one text at a time. A
+  phrase longer than `ngrams` words is no candidate.
 
-- `"tfidf"` (Sparck Jones, 1972; Salton & Buckley, 1988): every stretch
-  of one to `ngrams` words scores \$\$\mathrm{tf} \times \log(N /
-  n),\$\$ the times it is written in the text, times the logarithm of
-  the number of texts \\(N\\) over the number of texts that have it
-  \\(n\\). It favours what sets a text apart; a phrase in every text
-  scores 0 and comes last.
+- `"tfidf"`: every stretch of one to `ngrams` words scores
+  \$\$\mathrm{tf} \times \log(N / n),\$\$ the times it is written in the
+  text, times the logarithm of the number of texts \\(N\\) over the
+  number of texts that have it \\(n\\). It favours what sets a text
+  apart; a phrase in every text scores 0 and comes last.
 
 - `"textrank"`: the words of a text are a graph, two words joined when
   they are written within `window` words of each other in one phrase,
   weighted by the times they are; a word scores its PageRank in that
-  graph (Brin & Page, 1998; damping 0.85, until no score moves by 1e-8,
-  at most 200 passes), and a phrase the sum of its words. The scores of
-  the words of a text add to 1.
+  graph (damping 0.85, until no score moves by 1e-8, at most 200
+  passes), and a phrase the sum of its words. The scores of the words of
+  a text add to 1.
 
 - `"ngrams"`: every stretch of exactly `ngrams` words, scored by the
   times it is written in the text: the terms of
@@ -158,26 +157,6 @@ least `min_papers` texts have it, since a keyword that one paper alone
 carries joins nothing; with one text, every phrase is kept. A phrase
 written twice in a text is one keyword of it. Among phrases of equal
 score the first written comes first.
-
-## References
-
-Brin, S., & Page, L. (1998). The anatomy of a large-scale hypertextual
-Web search engine. *Computer Networks and ISDN Systems, 30*(1-7),
-107-117.
-[doi:10.1016/S0169-7552(98)00110-X](https://doi.org/10.1016/S0169-7552%2898%2900110-X)
-
-Rose, S., Engel, D., Cramer, N., & Cowley, W. (2010). Automatic keyword
-extraction from individual documents. In M. W. Berry & J. Kogan (Eds.),
-*Text mining: Applications and theory* (pp. 1-20). Wiley.
-[doi:10.1002/9780470689646.ch1](https://doi.org/10.1002/9780470689646.ch1)
-
-Salton, G., & Buckley, C. (1988). Term-weighting approaches in automatic
-text retrieval. *Information Processing & Management, 24*(5), 513-523.
-[doi:10.1016/0306-4573(88)90021-0](https://doi.org/10.1016/0306-4573%2888%2990021-0)
-
-Sparck Jones, K. (1972). A statistical interpretation of term
-specificity and its application in retrieval. *Journal of Documentation,
-28*(1), 11-21. [doi:10.1108/eb026526](https://doi.org/10.1108/eb026526)
 
 ## See also
 
@@ -199,7 +178,7 @@ papers <- data_tidy(data.frame(
   year = 2021:2024
 ))
 keyword_extract(papers)
-#> extract_keywords: rake: 3 of 4 papers have text in `abstract`; 2 keywords, 1 distinct, for 2 papers
+#> keyword_extract: rake: 3 of 4 papers have text in `abstract`; 2 keywords, 1 distinct, for 2 papers
 #>       id                                                      abstract year
 #> 1 P00001      Learning analytics supports feedback in online learning. 2021
 #> 2 P00002 We study feedback and learning analytics in higher education. 2022
@@ -212,7 +191,7 @@ keyword_extract(papers)
 #> 4            <NA>
 # "analytics" is in two of the three texts: log(3 / 2) = 0.41.
 keyword_extract(papers, method = "tfidf", ngrams = 1, scores = TRUE)
-#> extract_keywords: tfidf: 3 of 4 papers have text in `abstract`; 14 keywords, 6 distinct, for 3 papers
+#> keyword_extract: tfidf: 3 of 4 papers have text in `abstract`; 14 keywords, 6 distinct, for 3 papers
 #>        id rank   keyword     score
 #> 1  P00001    1 analytics 0.4054651
 #> 2  P00001    2    online 0.4054651
@@ -229,7 +208,7 @@ keyword_extract(papers, method = "tfidf", ngrams = 1, scores = TRUE)
 #> 13 P00003    4  learning 0.0000000
 #> 14 P00003    5  feedback 0.0000000
 keyword_extract(papers, method = "ngrams", ngrams = 2, scores = TRUE)
-#> extract_keywords: ngrams: 3 of 4 papers have text in `abstract`; 6 keywords, 3 distinct, for 3 papers
+#> keyword_extract: ngrams: 3 of 4 papers have text in `abstract`; 6 keywords, 3 distinct, for 3 papers
 #>       id rank            keyword score
 #> 1 P00001    1 learning analytics     1
 #> 2 P00001    2    online learning     1

@@ -1,33 +1,11 @@
-# Cut the sources into Bradford's zones and find the core
+# Fit Bradford's law to the papers per source
 
-`source_bradford()` ranks the sources (journals, proceedings) by their
-papers and cuts them into Bradford's three zones, each holding about a
-third of the papers. It answers which sources form the core of a field
-(zone 1) and how fast the papers scatter over further sources: by
-Bradford's law the numbers of sources in the three zones grow as \\(1 :
-k : k^2\\).
-
-The method is that of
-[`bibliometrix::bradford()`](https://rdrr.io/pkg/bibliometrix/man/bradford.html)
-(Bradford, 1934). The sources are ranked by papers, most first, ties in
-alphabetical order, and the papers are summed down the ranking. Zone 1
-runs to the first source at which the running sum passes a third of all
-papers (a sum equal to a third does not end it), zone 2 to the first at
-which it passes two thirds, and zone 3 holds the rest. One case differs
-from bibliometrix 5.5.0 on purpose: when the core alone holds two thirds
-of the papers there is no zone 2, where bibliometrix relabels the core
-as zone 2. The multiplier \\(k\\) is the mean of the two ratios of
-sources between consecutive zones. The fit is a least-squares line of
-the running sum of papers on the natural log of the rank. `max_distance`
-is the largest gap, at the same rank, between the running share of the
-papers the sources hold and the share the fitted line gives them. It is
-a distance, not a test: the ranks are made from the data and no
-distribution of this gap under the law is known, so no p-value is given
-(bibliometrix gives one from a two-sample test of the two vectors, which
-is not valid here). A missing source is left out, and when `SO` is not
-all in capitals, names that differ only in capitals are one source, as
-in
-[`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md).
+Bradford's law describes the scattering of papers over sources.
+`source_bradford()` ranks the sources by number of papers, divides them
+into three zones with about one third of the papers each, and fits the
+graphical form of the law. Zone 1 is the core of the field. The zones
+are those of
+[`bibliometrix::bradford()`](https://rdrr.io/pkg/bibliometrix/man/bradford.html).
 
 ## Usage
 
@@ -39,80 +17,126 @@ source_bradford(data, n = 20, span = NULL, drop = NULL, plot = FALSE)
 
 - data:
 
-  A bibliography, one row per paper: a data frame with the tidy columns
-  of
+  A bibliography, one row per paper, with the columns of
+  [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md)
+  and
   [`data_tidy()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md)
-  (`authors`, `journal`, `keywords`, `year` ...) or a bibliometrix data
-  frame (`AU`, `SO`, `DE`, `PY` ...). Several values of one paper share
-  a cell, separated by `sep`.
+  (`authors`, `journal`, `keywords`, `year` ...), or a bibliometrix data
+  frame (`AU`, `SO`, `DE`, `PY` ...). Several values in one cell are
+  separated by `sep`.
 
 - n:
 
-  How many sources the table lists, most papers first: a whole number of
-  1 or more, or `Inf` or `"all"` for every one. Default 20. `n` is the
-  sources listed in the table and nothing else: the zones and the fit
-  are computed from every source, and the figure always draws the whole
-  curve, every source of the data, whatever `n`.
+  Number of sources in the table `sources`, most papers first; a
+  positive integer, `Inf` or `"all"`. Default 20. The zones, the fit and
+  the figure include all sources.
 
 - span:
 
-  The years to describe: the first and the last, such as
-  `c(1980, 2025)`, both included; `NA` leaves an end open, as in
-  `c(2000, NA)`. Papers outside it, and papers without a year, are left
-  out before anything is counted, so the result is that of the same call
-  on those papers alone. Default `NULL`: every paper.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - plot:
 
-  Whether to draw the result as well: `FALSE` (the default), `TRUE` for
-  its default figure, or the kind of a figure, such as `"bar"`. The
-  result is returned either way.
+  Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
+  type of figure, such as `"bar"`.
 
 ## Value
 
-A `scientometrics_result` with three tables. `get_results(x, "sources")`
-has one row per source listed, in rank order: `source`, `rank`,
-`papers`, `cumulative_papers` (the running sum) and `zone` (`"Zone 1"`,
-`"Zone 2"` or `"Zone 3"`). `get_results(x, "zones")` has one row per
-zone: `zone`, `sources`, `percent_sources`, `papers` and
-`percent_papers`. `get_results(x, "fit")` has one row per statistic,
-`measure` and `value`: `intercept`, `slope`, `r_squared`, `multiplier`
-(Bradford's \\(k\\); `NA` when a zone is empty) and `max_distance`.
+A `scientometrics_result` with three tables.
 
-Raises `scientometrics_bad_input` when `data` is not a data frame, `SO`
-is missing, `n` is not valid, or there are fewer than two sources.
+`get_results(x, "sources")`, one row per source, most papers first:
 
-## On an analysis
+- `source`, `rank`: the source and its rank;
 
-Given the result of
+- `papers`, `cumulative_papers`: number and cumulative number of papers;
+
+- `zone`: `"Zone 1"`, `"Zone 2"` or `"Zone 3"`.
+
+`get_results(x, "zones")`, one row per zone:
+
+- `zone`: the zone;
+
+- `sources`, `percent_sources`: number and percentage of sources;
+
+- `papers`, `percent_papers`: number and percentage of papers.
+
+`get_results(x, "fit")`, one row per statistic, with the columns
+`measure` and `value`:
+
+- `intercept`, `slope`, `r_squared`: \\(a\\), \\(b\\) and the
+  coefficient of determination;
+
+- `multiplier`: \\(k\\); `NA` when a zone is empty;
+
+- `max_distance`: maximum distance.
+
+## Estimator
+
+According to the law, the numbers of sources in the zones follow \$\$n_1
+: n_2 : n_3 = 1 : k : k^2.\$\$ The Bradford multiplier \\(k\\) is
+estimated as the mean of \\(n_2 / n_1\\) and \\(n_3 / n_2\\).
+
+In the graphical form, the cumulative number of papers \\(R(r)\\) of the
+\\(r\\) most productive sources increases with the logarithm of the
+rank, \$\$R(r) = a + b \ln r,\$\$ with \\(a\\) and \\(b\\) estimated by
+least squares.
+
+## Classification
+
+Zone 1 ends with the first source at which the cumulative number of
+papers exceeds one third of the total, and zone 2 with the first source
+at which it exceeds two thirds. If zone 1 contains more than two thirds
+of the papers, zone 2 is empty. Sources with equal numbers of papers are
+ranked in alphabetical order.
+
+## Interpretation
+
+A larger multiplier corresponds to a smaller proportion of the sources
+in the core. `max_distance` is the maximum absolute difference, over
+ranks, between the observed and the fitted cumulative proportions of
+papers, with fitted values truncated to the range 0 to 1. The distance
+is descriptive: its distribution under the law is unknown, and no
+p-value is given.
+
+## Assumptions
+
+- Papers without a source are excluded.
+
+- Names that differ only in case are one source; other variants count as
+  separate sources.
+
+- With few sources the zones contain too few for an assessment of the
+  law.
+
+## Stored results
+
+With a result of
 [`data_descriptives()`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md)
-in place of the papers, the function returns the table the analysis
-already holds and computes nothing. An argument that would change the
-count (`span`, `remove`, `sep` and the like) is then refused: it is set
-in
-[`data_descriptives()`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md).
+as `data`, the function returns the stored tables without computation;
+`n` has no effect. Arguments that change the analysis, such as `span`,
+raise an error.
 
-## References
+## Conditions
 
-Bradford, S. C. (1934). Sources of information on specific subjects.
-*Engineering*, 137, 85-86. Reprinted in *Journal of Information
-Science*, 10(4), 176-180 (1985).
-[doi:10.1177/016555158501000407](https://doi.org/10.1177/016555158501000407)
+- Error `scientometrics_bad_input`: invalid argument; no `journal`
+  (`SO`) column; no paper in `span`; fewer than two sources.
 
 ## See also
 
-[`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
-for the ranking of the sources,
-[`keyword_concentration()`](https://pak.dynasite.org/scientometrics/reference/keyword_concentration.md)
-for the shares of the top sources,
+[`source_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
+for the ranking of the sources;
+[`source_concentration()`](https://pak.dynasite.org/scientometrics/reference/keyword_concentration.md)
+for measures of concentration;
 [`authorship_lotka()`](https://pak.dynasite.org/scientometrics/reference/authorship_lotka.md)
-for the law of the authors.
+for the distribution of papers over authors.
 
 ## Examples
 

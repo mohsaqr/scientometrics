@@ -1,11 +1,12 @@
-# Follow how the set of cited works changes from one year to the next
+# Measure the turnover of cited works
 
-`reference_turnover()` follows how the set of works a corpus cites
-changes from one citing year to the next: which works are cited for the
-first time, in one year only, for the last time, or before and after;
-how much of a year's cited works the next year cites again; and how
-stable the ranking of the most cited works is. It answers whether a
-field keeps building on the same works or keeps replacing them.
+Turnover is the change in the set of cited works from one citing year to
+the next. `reference_turnover()` classifies the works cited in each year
+as newcomers, transients, terminators or continuants, and estimates
+retention, the overlap of adjacent years and the stability of the
+ranking of the most cited works.
+
+The classes are adapted from the demography of authors.
 
 ## Usage
 
@@ -28,195 +29,166 @@ reference_turnover(
 
 - data:
 
-  A bibliography with one row per paper (tidy columns `references` and
-  `year`, or bibliometrix's `CR` and `PY`), or the table of
-  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md),
-  which is read once for every `reference_` verb.
+  A bibliography, one row per paper, with the cited references and the
+  publication year (`references` and `year`, or `CR` and `PY`), or the
+  table of
+  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md)
+  or
+  [`reference_read()`](https://pak.dynasite.org/scientometrics/reference/reference_read.md).
 
 - window:
 
-  How many years before and after count as "before" and "later": one
-  whole number, 1 or more. Default `NULL` (or `Inf`): all of them.
+  Number of years before and after \\(t\\) in which citations count as
+  earlier and later; a positive integer. Default `NULL` (or `Inf`), all
+  years.
 
 - n:
 
-  How many of the most cited works of a year enter
-  `top_rank_correlation`: a whole number of 3 or more (with two works
-  rho is 1, -1 or undefined), or `Inf` or `"all"` for every work.
-  Default 50. It is part of the definition of the indicator, not a
-  number of rows returned: the table has one row per year.
+  Number of most cited works in the rank correlation; an integer of at
+  least 3, or `Inf` or `"all"` for all works. Default 50. The table has
+  one row per year for every `n`.
 
 - identity:
 
-  How a cited work is known: `"work"` (default) or `"text"`; see
+  Identification of cited works: `"work"` (default), by first author,
+  year and first page, or `"text"`, by the whole reference; see
   [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md).
-  A table of
-  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md)
-  keeps the identity it was read with.
+  A table of references retains the identification used to create the
+  table, and a different value is an error.
 
 - sep:
 
-  The separator between the references of a paper. Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - span:
 
-  The citing years to keep, such as `c(1990, 2025)`; `NA` leaves an end
-  open. Default `NULL`: every year.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers with a year.
 
 - cited:
 
-  The references of the papers, for papers read without them: the table
-  of
+  Cited references stored apart from the papers: a table of
   [`reference_read()`](https://pak.dynasite.org/scientometrics/reference/reference_read.md)
-  (or
-  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md))
-  read with `id`, matched to `data` by `id`. The references of the
-  papers of `data` are counted from it, as from the table given alone.
-  Default `NULL`: the references are in `data`, or `data` is the table.
+  or
+  [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md)
+  created with `id` and matched to the column `id` of `data`, which then
+  contains no references. Default `NULL`.
 
 - ...:
 
-  An argument under its earlier name, taken for this version with a
-  warning of class `scientometrics_renamed`: `top` for `n`. Any other
-  argument is refused.
+  The earlier name `top` of the argument `n`, accepted with a warning.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - plot:
 
-  Whether to draw the result as well: `FALSE` (the default), `TRUE` for
-  its default figure, or the kind of a figure, such as `"bar"`. The
-  result is returned either way.
+  Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
+  type of figure, such as `"bar"`.
 
 ## Value
 
-A `scientometrics_result` with one table, `get_results(x, "turnover")`,
-one row per citing year with a named work:
+A `scientometrics_result` with one table.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
+percentages of the four classes by year.
 
-- `year`: the citing year;
+`get_results(x, "turnover")`, one row per citing year with an identified
+work:
 
-- `works`: the distinct works cited that year;
+- `year`: citing year;
 
-- `newcomers`, `transients`, `terminators`, `continuants`: how many of
-  those works fall in each class (`NA` where the classes cannot be told
-  apart; the four sum to `works` otherwise);
+- `works`: number of works cited;
+
+- `newcomers`, `transients`, `terminators`, `continuants`: number of
+  works in each class, with the sum `works`;
 
 - `percent_newcomers`, `percent_transients`, `percent_terminators`,
-  `percent_continuants`: the same as percents of `works`;
+  `percent_continuants`: percentages of `works`;
 
-- `retention`: percent of the previous year's works cited again;
+- `retention`: percentage of the works of the previous year cited again;
 
-- `jaccard`: the overlap with the previous year, 0 to 1;
+- `jaccard`: Jaccard index with the previous year;
 
-- `top_rank_correlation`: Spearman's rho with the next year, -1 to 1.
+- `top_rank_correlation`: Spearman correlation with the next year.
 
-Raises `scientometrics_bad_input` for a bad argument (`n` below 3 or
-infinite, `window` below 1), when `data` has no column of references or
-of years, when a year is infinite or not a whole number, when no paper
-has a reference, or when no reference names a work.
+Classes are `NA` near the ends of the data. `retention` and `jaccard`
+are `NA` without identified works in the previous calendar year.
+`top_rank_correlation` is `NA` without identified works in the next
+calendar year, for fewer than three works, and for constant numbers of
+citations.
 
-## Details
+## Classification
 
-Each cited work falls, in each citing year in which it is cited, in one
-of four classes, as authors do in
-[`authorship_turnover()`](https://pak.dynasite.org/scientometrics/reference/authorship_turnover.md):
+A work cited in year \\(t\\) belongs to one class:
 
-- `newcomers`: cited that year for the first time, and again later;
+- **Newcomer**: first citation in \\(t\\), with later citations.
 
-- `transients`: cited that year and in no other;
+- **Transient**: citations in \\(t\\) only.
 
-- `terminators`: cited before, and that year for the last time;
+- **Terminator**: earlier citations, and the last citation in \\(t\\).
 
-- `continuants`: cited before and again later.
+- **Continuant**: earlier and later citations.
 
-"First", "last", "before" and "later" are within the years the data
-covers (and within `window`). The four classes are this package's own,
-inspired by the author demography of Price and Gursey (1975) and not a
-copy of it. Price and Gursey tell strong from weak continuants and count
-as continuants authors who did not publish in a year; in their refined
-model transients are counted apart, recruits are those who join the
-continuing population and terminators those who leave it, while their
-broader flows of births and deaths overlap through the transients (a
-transient is born and dies in one year). The four classes here are
-exclusive and rest only on the years in which a work is seen cited. And
-they are transferred from authors to cited works, which no published
-work does.
+Earlier and later citations are those of the corpus, within `window`
+years of \\(t\\) when `window` is given. The classes are mutually
+exclusive.
 
-The years covered run from the first to the last citing year with a
-reference (named or not): the classes are counted on what was seen in
-them, and a year inside them with no named work is read as a year in
-which no work was cited, not as a year unseen. The first and the last
-year cannot tell the classes apart (nothing is seen before or after
-them), so their counts are `NA`. With `window` \\(w\\), "before" and
-"later" reach \\(w\\) years only, and the first and last \\(w\\) years
-of the data are `NA` (whatever years hold named works).
+## Estimator
 
-With \\(R_t\\) the set of works cited in year \\(t\\):
+For the set \\(R_t\\) of works cited in year \\(t\\),
+\$\$\mathrm{retention}\_t = 100 \\, \frac{\|R\_{t-1} \cap
+R_t\|}{\|R\_{t-1}\|},\$\$ \$\$J_t = \frac{\|R\_{t-1} \cap
+R_t\|}{\|R\_{t-1} \cup R_t\|}.\$\$ Retention is the percentage of the
+works of the previous year cited again, and \\(J_t\\) (`jaccard`) the
+Jaccard index of the two years. All cited works are included.
 
-- `retention` \\(= 100 \cdot \|R\_{t-1} \cap R_t\| / \|R\_{t-1}\|\\):
-  the share of the previous year's works cited again (successive
-  knowledge inheritance, Zhou, Dong and Xia, 2023, whose denominator is
-  the prior year).
+The rank correlation (`top_rank_correlation`) is the Spearman
+correlation between the numbers of citations in \\(t\\) and in \\(t +
+1\\) of the `n` works most cited in \\(t\\). Works without a citation in
+\\(t + 1\\) have the value 0, and ties receive the mean rank. Works tied
+at rank `n` are included in the order of `work`, and a message names the
+years affected, because the correlation can depend on the choice.
 
-- `jaccard` \\(= \|R\_{t-1} \cap R_t\| / \|R\_{t-1} \cup R_t\|\\): the
-  overlap of the two years (the stability of Small, 1977, here over all
-  cited works, not a cluster).
+## Interpretation
 
-- `top_rank_correlation`: the Spearman correlation between the citation
-  counts in year \\(t\\) and in year \\(t+1\\) of the `n` works most
-  cited in \\(t\\) (a work not cited in \\(t+1\\) counts 0), ranked
-  among those `n` works only, ties sharing the average rank. Chu and
-  Evans (2021) compare the top 50 of a year with the next year by
-  Spearman's rho; how they treat ties at the cut-off and works not cited
-  in the next year is not stated, so these are choices of this package:
-  works tied at the cut-off enter in the order of their keys (another
-  choice among them can change rho, or whether it is defined at all; a
-  message names every year with a next year whose cut-off splits a tie),
-  and a work not cited in the next year counts 0. `NA` with fewer than
-  three works, or when either count is constant.
+Retention ranges from 0 to 100 and the Jaccard index from 0 to 1, with 0
+for no common work and the maximum for complete retention or identical
+sets. The rank correlation ranges from -1 to 1, with 1 for an unchanged
+ranking.
 
-The three year-to-year measures compare adjacent calendar years only,
-never a year further away. `retention` and `jaccard` of a year whose
-previous calendar year names no work are `NA`; `top_rank_correlation` of
-a year whose next calendar year names no work is `NA`. A message names
-the years of each kind.
+## Assumptions
 
-All of these depend on the size of the citing literature: a larger year
-cites more works and retains more of them (Zhou and colleagues show it).
-A work written two ways counts as two works, which inflates the
-transients: clean the references first
-([`reference_clean()`](https://pak.dynasite.org/scientometrics/reference/reference_clean.md)).
+- The measures depend on the size of the citing literature. Larger years
+  cite and retain more works.
 
-## Status
+- Citations before and after the corpus are unobserved. The classes are
+  `NA` in the first and the last year, or in the first and last `window`
+  years. Works first cited in recent years have had little time for a
+  second citation.
 
-**Experimental.** Under review: its arguments, columns and results may
-change without notice. Do not rely on it in published work yet.
+- Only adjacent calendar years are compared.
 
-## References
+- A work in two spellings counts as two works and inflates the number of
+  transients.
+  [`reference_clean()`](https://pak.dynasite.org/scientometrics/reference/reference_clean.md)
+  unifies the spellings.
 
-Chu, J. S. G., & Evans, J. A. (2021). Slowed canonical progress in large
-fields of science. *Proceedings of the National Academy of Sciences*,
-118(41), e2021636118.
-[doi:10.1073/pnas.2021636118](https://doi.org/10.1073/pnas.2021636118)
+- References that identify no work are excluded.
 
-Price, D. de S., & Gursey, S. (1975). Studies in scientometrics I:
-Transience and continuance in scientific authorship. *Ciencia da
-Informacao*, 4(1), 27-40.
+## Conditions
 
-Small, H. (1977). A co-citation model of a scientific specialty: A
-longitudinal study of collagen research. *Social Studies of Science*,
-7(2), 139-166.
-[doi:10.1177/030631277700700202](https://doi.org/10.1177/030631277700700202)
+- Error `scientometrics_bad_input`: invalid argument; no column of
+  references or years; an infinite or fractional year; no paper with a
+  year and references; no reference that identifies a work.
 
-Zhou, H., Dong, K., & Xia, Y. (2023). Knowledge inheritance in
-disciplines: Quantifying the successive and distant reuse of references.
-*Journal of the Association for Information Science and Technology*,
-74(13), 1515-1531.
-[doi:10.1002/asi.24833](https://doi.org/10.1002/asi.24833)
+- Warning `scientometrics_renamed`: an argument under its earlier name.
+
+- Message: years with undefined measures, and years with ties at rank
+  `n`.
 
 ## See also
 

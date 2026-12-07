@@ -1,39 +1,10 @@
-# Compute the h-, g-, m- and i10-index of each author or source
+# Compute the h-index and related indices of authors and sources
 
-`author_hindex()` gives the citation indices of every author or source
-in the corpus, from the citations of its papers in the data. It answers
-which authors or sources combine many papers with many citations, rather
-than a few highly cited papers or many uncited ones. The values are
-those of
-[`bibliometrix::Hindex()`](https://rdrr.io/pkg/bibliometrix/man/Hindex.html),
-with the fractional h-index and the i10-index added.
-
-Each entry's papers are sorted by citations, most first; the \\(r\\)-th
-of them has \\(c_r\\) citations.
-
-- `h_index`: the largest \\(h\\) with \\(c_h \ge h\\), that is \\(h\\)
-  papers cited at least \\(h\\) times each (Hirsch, 2005).
-
-- `g_index`: the largest \\(g\\) whose \\(g\\) most cited papers have at
-  least \\(g^2\\) citations together, \\(\sum\_{r \le g} c_r \ge g^2\\),
-  with \\(g\\) not above the number of papers (Egghe, 2006).
-
-- `m_index`: \\(h\\) divided by the years from the first paper to
-  `current_year`, both counted (Hirsch, 2005):
-  `h_index / (current_year - first_year + 1)`.
-
-- `h_frac`, for authors: the h-index of the citations of each paper
-  divided by its number of authors (Koltun & Hafner, 2021).
-
-- `i10_index`: the number of papers with ten citations or more.
-
-Papers without a citation count are left out, without a message. Author
-names are read as bibliometrix reads them here (commas and repeated
-spaces made one space). Unlike bibliometrix, an author or source whose
-papers have no citations is kept, with an index of 0, and a missing name
-is not an entry. All indices count the papers in the data: on an export
-about one topic they are indices within the topic, not of a career, and
-`m_index` counts from the first paper in the data.
+The h-index is the largest number \\(h\\) of papers with at least
+\\(h\\) citations each. `author_hindex()` computes the h-index of each
+author from the papers and citations in the data, with the g-, m- and
+i10-index and the fractional h-index. `source_hindex()` computes the
+same indices for sources, without the fractional h-index.
 
 ## Usage
 
@@ -71,156 +42,198 @@ source_hindex(
 
 - data:
 
-  A bibliography, one row per paper: a data frame with the tidy columns
-  of
+  A bibliography, one row per paper, with the columns of
+  [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md)
+  and
   [`data_tidy()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md)
-  (`authors`, `journal`, `keywords`, `year` ...) or a bibliometrix data
-  frame (`AU`, `SO`, `DE`, `PY` ...). Several values of one paper share
-  a cell, separated by `sep`.
+  (`authors`, `journal`, `keywords`, `year` ...), or a bibliometrix data
+  frame (`AU`, `SO`, `DE`, `PY` ...). Several values in one cell are
+  separated by `sep`.
 
 - n:
 
-  How many entries to return, most papers first: a whole number of 1 or
-  more, or `Inf` or `"all"` for every one. Default 20. What is asked for
-  is what the result holds, what printing shows and what the figures
-  draw. For
-  [`field_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md),
-  which describes the corpus and ranks nothing, `n` is how many rows of
-  a table are shown.
+  Number of authors or sources returned, highest h-index first; a
+  positive integer, `Inf` or `"all"`. Default 20.
 
 - sep:
 
-  The separator between the values of one cell. Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - current_year:
 
-  The year the m-index is counted to: one whole number. Default: the
-  current year, as bibliometrix does. Set it to make the result
-  reproducible.
+  Last year \\(Y\\) of the m-index; an integer. Default: the current
+  calendar year.
 
 - span:
 
-  The years to describe: the first and the last, such as
-  `c(1980, 2025)`, both included; `NA` leaves an end open, as in
-  `c(2000, NA)`. Papers outside it, and papers without a year, are left
-  out before anything is counted, so the result is that of the same call
-  on those papers alone. Default `NULL`: every paper.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers.
 
 - every:
 
-  Describe each period of this many years on its own: `10` for decades
-  (`1980-1989`, `1990-1999` ...), `5`, or `1` for single years. Periods
-  start at multiples of `every`, so they do not depend on the years the
-  data holds. The result is the same table for each period, stacked
-  under a first column `period`; papers without a year are left out.
-  Default `NULL`: all years together.
+  Length in years of periods analysed separately, such as `10` for
+  decades; a positive integer. Periods start at multiples of `every`
+  (`1980-1989`, `1990-1999`); the first and the last are labelled with
+  the first and the last year of the data. The tables have a first
+  column `period`. Papers without a year are excluded. Default `NULL`,
+  all years together.
 
 - remove:
 
-  Values left out of the count: the search terms of the study
-  (`learning analytics` in a study of learning analytics) or words too
-  general to say anything. A character vector, or a data frame or file
-  whose first column holds them. Only a whole value is left out, never
-  part of one; capitals and spacing are overlooked. The data is not
-  changed, and a message counts what was left out. Default `NULL`:
-  nothing.
+  Values excluded from the counts, such as the search terms of the
+  study: a character vector, or a data frame, .xlsx or .csv file with
+  the values in the first column. Whole values are matched, ignoring
+  case and repeated spaces. Default `NULL`.
 
 - gender:
 
-  For authors. `"female"` or `"male"`: the table of the women or the men
-  alone. `"compared"`: the table of all with a `gender` column, and a
-  further table, `get_results(x, "gender")`, that sets women, men and
-  the authors left unassigned side by side, over all authors and not
-  only the first `n`: `authors`, `papers_per_author`,
-  `citations_per_author`, `citations_per_paper`, and the mean and median
-  of `h_index` and `h_frac`. The genders are read from the `gender` of
-  the data, which
-  [`gender_infer()`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md)
-  adds. Default `NULL`.
+  Gender of the authors returned; authors only. Genders are read from
+  the `gender` column of
+  [`gender_infer()`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md).
+  Default `NULL`, all authors.
+
+  - `"female"`, `"male"`: women or men only;
+
+  - `"compared"`: all authors, with a column `gender` and a table
+    `gender`.
 
 - position:
 
-  For authors: the place on the byline the papers are counted at.
-  `"first"`, `"last"`, `"middle"`: the indices of an author on the
-  papers with two authors or more where the author stands there.
-  `"sole"`: on the papers the author wrote alone. `"lead"`: as the first
-  or the only author. `"compared"`: the indices on all papers, with a
-  further table, `get_results(x, "position")`, that gives, for each
-  author shown and each of the four places (`"first"`, `"last"`,
-  `"middle"`, `"sole"`) the author holds, `papers`, `citations`,
-  `h_index`, `h_frac`, `i10_index`, `percent_papers` and
-  `percent_citations` (the share of the author's papers and citations
-  that come from that place; `NA` for an author without citations). The
-  indices of all papers are the same for every author of a paper,
-  whoever led it; this argument is how to tell them apart. In a field
-  that lists authors alphabetically the place says nothing
-  ([`authorship_order()`](https://pak.dynasite.org/scientometrics/reference/authorship_order.md)).
-  Default `NULL`: all papers.
+  Position on the byline of the papers included; authors only. Default
+  `NULL`, all papers.
+
+  - `"first"`, `"middle"`, `"last"`: multi-authored papers with the
+    author in that position;
+
+  - `"sole"`: single-authored papers;
+
+  - `"lead"`: papers as first or sole author;
+
+  - `"compared"`: all papers, with a table `position`.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - plot:
 
-  Whether to draw the result as well: `FALSE` (the default), `TRUE` for
-  its default figure, or the kind of a figure, such as `"bar"`. The
-  result is returned either way.
+  Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
+  type of figure, such as `"bar"`.
 
 ## Value
 
-A `scientometrics_result`. `get_results(x, "hindex")` has one row per
-author or source, the first `n`, highest `h_index` first (then
-`g_index`, `citations`, `name`): `name`, `h_index`, for authors
-`h_frac`, then `g_index`, `m_index`, `i10_index`, `citations` (the sum
-over the entry's papers), `papers` and `first_year` (`NA`, and so
-`m_index`, when a paper of the entry has no year). With
-`gender = "compared"` it has a further column `gender` and a table
-`"gender"`; with `position = "compared"` a table `"position"` (see the
-arguments). With `every`, the tables are stacked under a first column
+A `scientometrics_result`. With `every`, the tables have a first column
 `period`.
 
-Raises `scientometrics_bad_input` when `data` is not a data frame, `TC`,
-`PY` or the name column is missing, `n` or `current_year` is not a whole
-number, `sep` is not one string, `gender` or `position` is given for
-sources or is not one of its values, `gender` is given and the data has
-no `gender` column, or no author holds the `position` asked for.
+`get_results(x, "hindex")`, one row per author or source, ordered by
+`h_index`, `g_index`, `citations` and `name`:
 
-## On an analysis
+- `name`: the author or source;
 
-Given the result of
+- `h_index`, `h_frac`, `g_index`, `m_index`, `i10_index`: the indices;
+  `h_frac` for authors only. `m_index` is `NA` without `first_year` and
+  for a first paper after `current_year`;
+
+- `citations`, `papers`: total citations and number of papers;
+
+- `first_year`: year of the first paper; `NA` when a paper has no year;
+
+- `gender`: `"female"`, `"male"` or `"unassigned"`, with
+  `gender = "compared"`.
+
+`get_results(x, "gender")`, with `gender = "compared"`, one row per
+gender, over all authors:
+
+- `gender`, `authors`: gender and number of authors;
+
+- `papers_per_author`, `citations_per_author`: means per author;
+
+- `citations_per_paper`: sum of the citations divided by the sum of the
+  papers of the authors;
+
+- `mean_h_index`, `median_h_index`, `mean_h_frac`, `median_h_frac`: mean
+  and median of the two indices.
+
+`get_results(x, "position")`, with `position = "compared"`, one row per
+author returned and position held (`"first"`, `"last"`, `"middle"`,
+`"sole"`):
+
+- `name`, `position`: author and position;
+
+- `papers`, `citations`, `h_index`, `h_frac`, `i10_index`: the values
+  over the papers in that position;
+
+- `percent_papers`, `percent_citations`: percentage of the papers and
+  citations of the author; `percent_citations` is `NA` without
+  citations.
+
+## Estimator
+
+With the papers of an author or source sorted by decreasing citations
+and \\(c_r\\) the citations of the paper of rank \\(r\\):
+
+- `h_index`: \$\$h = \max \\{ r : c_r \ge r \\}.\$\$
+
+- `g_index`, at most the number of papers: \$\$g = \max \left\\{ r :
+  \sum\_{s=1}^{r} c_s \ge r^2 \right\\}.\$\$
+
+- `m_index`: \\(h / (Y - t_1 + 1)\\), with \\(Y\\) the `current_year`
+  and \\(t_1\\) the year of the first paper in the data.
+
+- `i10_index`: number of papers with at least 10 citations.
+
+- `h_frac`: the h-index of the citations of each paper divided by the
+  number of authors.
+
+## Interpretation
+
+The indices cover the papers in the data only. In a corpus on one topic
+they describe the impact within the topic, not over a career. All
+authors of a paper receive the same citations in the h-, g-, m- and
+i10-index; `position` restricts the indices to one position on the
+byline.
+
+## Assumptions
+
+- Papers without a citation count are excluded.
+
+- Authors and sources are identified by name, ignoring case; commas in
+  author names are replaced by spaces.
+
+- An author named twice on a paper counts once.
+
+- Positions are informative where authors are ordered by contribution
+  ([`authorship_order()`](https://pak.dynasite.org/scientometrics/reference/authorship_order.md)).
+
+## Stored results
+
+With a result of
 [`data_descriptives()`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md)
-in place of the papers, the function returns the table the analysis
-already holds and computes nothing. An argument that would change the
-count (`span`, `remove`, `sep` and the like) is then refused: it is set
-in
-[`data_descriptives()`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md).
+as `data`, the functions return the stored table without computation;
+`n` shortens the table. Arguments that change the analysis, such as
+`span` or `position`, raise an error.
 
-## References
+## Conditions
 
-Hirsch, J. E. (2005). An index to quantify an individual's scientific
-research output. *Proceedings of the National Academy of Sciences*,
-102(46), 16569-16572.
-[doi:10.1073/pnas.0507655102](https://doi.org/10.1073/pnas.0507655102)
+- Error `scientometrics_bad_input`: invalid argument; no name, citation
+  or year column; no paper in `span`; `gender` or `position` for
+  sources; `gender` without a `gender` column; no author of the `gender`
+  or in the `position`.
 
-Egghe, L. (2006). Theory and practise of the g-index. *Scientometrics*,
-69(1), 131-152.
-[doi:10.1007/s11192-006-0144-7](https://doi.org/10.1007/s11192-006-0144-7)
-
-Koltun, V., & Hafner, D. (2021). The h-index is no longer an effective
-correlate of scientific reputation. *PLOS ONE*, 16(6), e0253397.
-[doi:10.1371/journal.pone.0253397](https://doi.org/10.1371/journal.pone.0253397)
+- Message: number of entries excluded by `remove`, and the values not
+  found; number of papers without one gender per author.
 
 ## See also
 
 [`citation_ranking()`](https://pak.dynasite.org/scientometrics/reference/citation_ranking.md)
-for the most cited papers,
-[`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
-for the papers per author or source,
+for the most cited papers;
+[`author_positions()`](https://pak.dynasite.org/scientometrics/reference/author_positions.md)
+for the positions on the byline;
 [`authorship_order()`](https://pak.dynasite.org/scientometrics/reference/authorship_order.md)
-for whether author order carries meaning in the field.
+for the order of names.
 
 ## Examples
 

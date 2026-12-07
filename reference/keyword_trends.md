@@ -1,30 +1,18 @@
-# Count papers per year, in all or for the most frequent entries, and test their trends
+# Test monotonic trends in the prevalence of keywords, authors, sources, countries and institutions
 
-`keyword_trends()` follows a corpus over the years. `field_production()`
-gives the annual production, the papers of each year, as bibliometrix's
-[`summary()`](https://rdrr.io/r/base/summary.html) reports it. With a
-field, it follows the `n` most frequent entries of that field (as
-[`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
-ranks them over all years) and gives, for each year, their appearances
-and their share of that year's papers, then tests whether each entry's
-share rises or falls. It answers "which topics, journals or countries
-are gaining ground, and which are fading?".
+`keyword_trends()` estimates the annual prevalence of each keyword and
+tests for a monotonic trend over time. The prevalence of keyword \\(i\\)
+in year \\(t\\) is the percentage of papers with the keyword,
+\$\$p\_{it} = 100 \\, x\_{it} / N_t,\$\$ where \\(x\_{it}\\) is the
+number of papers with the keyword and \\(N_t\\) the number of papers of
+the year. Division by \\(N_t\\) separates change in a topic from growth
+of the field.
 
-The share of a year's papers that name an entry is tested over the years
-with the Mann-Kendall test (Mann, 1945) and its size is Sen's (1968)
-slope, as Marrone (2019) and Curiac, Banias and Micea (2022) test the
-yearly frequency of a topic;
+The companion functions apply the same estimator to authors, sources,
+countries, institutions and document types. `field_production()` gives
+the number of papers per year, without a test;
 [`field_trends()`](https://pak.dynasite.org/scientometrics/reference/field_trends.md)
-gives the statistics and their sources. Years that depend on each other
-make the test too ready to find a trend; `serial_p` repeats it after
-Hamed and Rao's (1998) correction for that dependence, when no year is
-missing. The odds ratio a year comes from a logistic regression of the
-papers that name the entry on the year, its interval widened by the
-scatter of the years around the line (quasi-binomial). A test needs four
-years with papers or more. The p-values are not adjusted for the number
-of entries unless `adjust` asks for it. The latest years are still
-entering the databases (Curiac et al., 2022): leave an incomplete year
-out with `span`.
+tests the indicators of a whole field.
 
 ## Usage
 
@@ -133,165 +121,183 @@ field_production(
 
 - data:
 
-  A bibliography, one row per paper: a data frame with the tidy columns
-  of
+  A bibliography, one row per paper, with the columns of
+  [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md)
+  and
   [`data_tidy()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md)
-  (`authors`, `journal`, `keywords`, `year` ...) or a bibliometrix data
-  frame (`AU`, `SO`, `DE`, `PY` ...). Several values of one paper share
-  a cell, separated by `sep`.
+  (`authors`, `journal`, `keywords`, `year` ...), or a bibliometrix data
+  frame (`AU`, `SO`, `DE`, `PY` ...). Several values in one cell are
+  separated by `sep`.
 
 - n:
 
-  How many entries to follow over the years, the most frequent over all
-  years: a whole number of 1 or more, or `Inf` or `"all"` for every one.
-  Default 20, as everywhere in the package. `n` counts entries, and an
-  entry takes one row for each year, so the table is `n` times the years
-  long: printed, it is shown whole up to 50 rows (or `n`), and a longer
-  one to its first 20 rows (or `n`) with the call that shows them all.
-  The figures draw the `n` entries. For `field_production()`, which
-  follows the papers and no entry, `n` is that number of rows shown.
+  Number of entries analysed, the most frequent over all years; a
+  positive integer, `Inf` or `"all"`. Default 20. For
+  `field_production()`, the number of rows printed.
 
 - year:
 
-  The column of publication years. Default `"PY"`, which also finds the
-  tidy `year` column.
+  Column of publication years. Default `"PY"`, which also finds the
+  column `year`.
 
 - column:
 
-  Another column whose entries are described, in place of the field's
-  own, read as a keyword field is read. Default `NULL`.
+  Column analysed in place of the column of the field. The values are
+  split at `sep`, and white space, full stops and commas are replaced by
+  spaces. Default `NULL`.
 
 - sep:
 
-  The separator between the values of one cell. Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - span:
 
-  The years to describe: the first and the last, such as
-  `c(1980, 2025)`, both included; `NA` leaves an end open, as in
-  `c(2000, NA)`. Papers outside it, and papers without a year, are left
-  out before anything is counted, so the result is that of the same call
-  on those papers alone. Default `NULL`: every paper.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers.
 
 - remove:
 
-  Values left out of the count, for a field (not for `"documents"`): the
-  search terms of the study or words too general to say anything. A
-  character vector, or a data frame or file whose first column holds
-  them. Only a whole value is left out, never part of one; capitals and
-  spacing are overlooked. The data is not changed, and a message counts
-  what was left out. Default `NULL`: nothing.
+  Values excluded from the counts, such as the search terms of the
+  study: a character vector, or a data frame, .xlsx or .csv file with
+  the values in the first column. Whole values are matched, ignoring
+  case and repeated spaces. Default `NULL`.
 
 - conf_level:
 
-  The level of the intervals of the tests, between 0 and 1; a trend is
-  called when its p-value is below `1 - conf_level`. Default 0.95.
+  Confidence level of the intervals, between 0 and 1. Default 0.95. A
+  trend is reported when the p-value is below `1 - conf_level`.
 
 - adjust:
 
-  An adjustment of the p-values for the number of entries tested, if
-  wanted: a method of
+  Adjustment of the p-values for the number of tests; a method of
   [`stats::p.adjust()`](https://rdrr.io/r/stats/p.adjust.html) such as
-  `"BH"`. Default `"none"`: no adjustment is made. When one is asked
-  for, the table of tests gains `p_adjusted` and the trends are called
-  on it.
+  `"BH"`. Default `"none"`. With an adjustment, trends are reported on
+  the adjusted p-values.
 
 - plus:
 
-  For keywords only: `TRUE` counts the Keywords Plus of the database in
-  place of the authors' keywords. Default `FALSE`.
+  Whether to analyse Keywords Plus in place of the author keywords;
+  keywords only. Default `FALSE`.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - plot:
 
-  Whether to draw the result as well: `FALSE` (the default), `TRUE` for
-  its default figure, or the kind of a figure, such as `"bar"`. The
-  result is returned either way.
+  Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
+  type of figure, such as `"bar"`.
 
 ## Value
 
-A `scientometrics_result`. Its table `get_results(x, "trends")` (also
-`as.data.frame(x)`) has, for `"documents"`, one row per year with
-papers, and for a field, one row per entry and year, every year from the
-first to the last of the data. Its columns: `year`; `name` (the entry,
-or `"documents"`); `papers` (the papers of the year, or the entry's
-appearances in it); `percent` (for `"documents"`, of all papers with a
-year; for an entry, its appearances over the papers of that year, 0 in a
-year without papers); `rank` (the entry's place among the followed
-entries that year, ties sharing the lowest; `NA` without papers; 1 for
-`"documents"`); and `citations_per_paper` (the mean `cited_by_count`
-(`TC`) of those papers; `NA` without that column, in a year without
-papers, or when one of the papers has no count).
+A `scientometrics_result` with two tables. `field_production()` returns
+the first only, with one row per year with papers.
 
-For a field with four years of papers or more, a second table
-`get_results(x, "tests")` has one row per entry, the fastest risers
-first: `name`, `papers` (the papers that name it), `first_year`,
-`last_year`, `first_percent` and `last_percent` (its share of the papers
-of these years), `slope` (Sen's slope, in percentage points a year),
-`slope_low` and `slope_high` (its interval), `tau` (Kendall's tau),
-`p_value` (Mann-Kendall), `p_adjusted` (only with `adjust`), `trend`
-(`"rising"`, `"falling"` or `"no trend shown"`), `serial_p` (after Hamed
-and Rao's correction; `NA` when a year is missing), `holds` (whether a
-trend called is still called after that correction; `NA` when none is
-called), and `odds_ratio`, `or_low` and `or_high` (the odds ratio a year
-and its interval; `NA` for an entry on no paper or on every paper).
+`get_results(x, "trends")`, one row per entry and year, from the first
+to the last year of the data:
 
-Raises `scientometrics_bad_input` when `data` is not a data frame with
-rows; the field's column, `column` or the `year` column is absent; the
-year column holds no year; `n`, `sep` or `span` is not valid; `remove`
-is given for `"documents"`; `conf_level` is not between 0 and 1;
-`adjust` is not a method of
-[`stats::p.adjust()`](https://rdrr.io/r/stats/p.adjust.html); or the
-table would pass 20 million rows (lower `n` or narrow `span`). A message
-counts the papers without a year, which are left out. Warns
-`scientometrics_no_converge` when the logistic regression of an entry
-does not converge.
+- `year`: publication year;
 
-## On an analysis
+- `name`: the entry; `"documents"` for `field_production()`;
 
-Given the result of
+- `papers`: number of papers with the entry;
+
+- `percent`: prevalence, the percentage of the papers of the year; 0 in
+  a year without papers. For `field_production()`, the percentage of all
+  papers with a year;
+
+- `rank`: rank by `papers` in the year, among the entries analysed; ties
+  share the lowest rank; `NA` without papers;
+
+- `citations_per_paper`: mean citations of the papers; `NA` without
+  papers, without a citation column, or when a paper has no count.
+
+`get_results(x, "tests")`, one row per entry, largest slope first:
+
+- `name`, `papers`: the entry and the number of papers;
+
+- `first_year`, `last_year`, `first_percent`, `last_percent`: first and
+  last year of the series, and the prevalence in these years;
+
+- `slope`, `slope_low`, `slope_high`: Sen's slope, in percentage points
+  per year, and confidence interval;
+
+- `tau`, `p_value`: Kendall's tau and p-value of the Mann-Kendall test;
+
+- `p_adjusted`: adjusted p-value, with `adjust`;
+
+- `trend`: `"rising"`, `"falling"` or `"no trend shown"`;
+
+- `serial_p`: p-value after the correction for autocorrelation; `NA`
+  when the series has a year without papers;
+
+- `holds`: whether the trend remains significant after this correction;
+  `NA` without a trend or without `serial_p`;
+
+- `odds_ratio`, `or_low`, `or_high`: odds ratio per year and confidence
+  interval; `NA` for an entry on every paper or on none.
+
+The table `tests` is absent with fewer than four years with papers.
+
+## Method
+
+The null hypothesis of no monotonic trend is tested with the
+Mann-Kendall test, an established test of topic frequencies. The rate of
+change is Sen's slope, the median of the slopes between all pairs of
+years, in percentage points per year, with a confidence interval. A
+quasi-binomial logistic regression of keyword occurrence on year gives
+the odds ratio per year, with a confidence interval adjusted for
+overdispersion.
+
+## Assumptions
+
+- The Mann-Kendall test assumes serially independent years. Positive
+  autocorrelation inflates the type I error rate; `serial_p` is the
+  p-value after the Hamed-Rao variance correction.
+
+- P-values are unadjusted for the number of keywords by default;
+  `adjust = "BH"` controls the false discovery rate.
+
+- At least four years with papers are required.
+
+## Interpretation
+
+A slope of 0.5 is an increase in prevalence of half a percentage point
+per year. A non-significant test is compatible with a stable, a
+non-monotonic or an imprecisely estimated series. Incomplete indexing of
+the most recent years biases the number of papers; `span` and `drop`
+exclude such years.
+
+## Stored results
+
+With a result of
 [`data_descriptives()`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md)
-in place of the papers, the function returns the table the analysis
-already holds and computes nothing. An argument that would change the
-count (`span`, `remove`, `sep` and the like) is then refused: it is set
-in
-[`data_descriptives()`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md).
+as `data`, the functions return the stored tables without computation;
+`n` has no effect. Arguments that change the analysis, such as `span` or
+`remove`, raise an error.
 
-## References
+## Conditions
 
-Curiac, C.-D., Banias, O., & Micea, M. (2022). Evaluating research
-trends from journal paper metadata, considering the research publication
-latency. *Mathematics, 10*(2), 233.
-[doi:10.3390/math10020233](https://doi.org/10.3390/math10020233)
+- Error `scientometrics_bad_input`: invalid argument; no column for the
+  field or the years; years that are missing throughout or are not
+  integers; no paper in `span`; `remove` in `field_production()`; more
+  than 20 million rows in the table `trends`.
 
-Hamed, K. H., & Rao, A. R. (1998). A modified Mann-Kendall trend test
-for autocorrelated data. *Journal of Hydrology, 204*(1-4), 182-196.
-[doi:10.1016/S0022-1694(97)00125-X](https://doi.org/10.1016/S0022-1694%2897%2900125-X)
+- Warning `scientometrics_no_converge`: no convergence of the logistic
+  regression of an entry.
 
-Mann, H. B. (1945). Nonparametric tests against trend. *Econometrica,
-13*(3), 245-259. [doi:10.2307/1907187](https://doi.org/10.2307/1907187)
-
-Marrone, M. (2019). Application of entity linking to identify research
-fronts and trends. *Scientometrics, 122*(1), 357-379.
-[doi:10.1007/s11192-019-03274-x](https://doi.org/10.1007/s11192-019-03274-x)
-
-Sen, P. K. (1968). Estimates of the regression coefficient based on
-Kendall's tau. *Journal of the American Statistical Association,
-63*(324), 1379-1389.
-[doi:10.1080/01621459.1968.10480934](https://doi.org/10.1080/01621459.1968.10480934)
+- Message: number of papers without a year, which are excluded; number
+  of entries excluded by `remove`, and the values not found.
 
 ## See also
 
 [`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md)
 for the counts over all years;
 [`field_trends()`](https://pak.dynasite.org/scientometrics/reference/field_trends.md)
-for the trends of a whole field;
-[`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md).
+for the indicators of a whole field.
 
 ## Examples
 
@@ -345,7 +351,7 @@ topics
 #>   2.9737
 #>   0.5561
 #> 
-#> Figures: plot(x), figure_lines(x), figure_bands(x), figure_highlight(x), figure_panels(x), figure_bubble(x), figure_index(x), figure_distribution(x), figure_citations(x)
+#> Figures: plot(x), plot_lines(x), plot_bands(x), plot_highlight(x), plot_panels(x), plot_bubble(x), plot_index(x), plot_distribution(x), plot_citations(x)
 get_results(topics, analysis = "tests")
 #>  name papers first_year last_year first_percent last_percent slope slope_low
 #>    AI     10       2018      2022             0          100    25        25

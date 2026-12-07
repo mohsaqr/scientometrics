@@ -1,11 +1,9 @@
-# Count the bylines in alphabetical order against those in order by chance
+# Estimate the prevalence of alphabetical author order
 
-`authorship_order()` counts, for each number of authors, the papers
-whose authors are in alphabetical order of family name, beside the share
-that would be in order by chance. It answers whether a field lists its
-authors alphabetically. Where it does, the place on the byline says
-nothing about who did what, so this comes before
-[`author_positions()`](https://pak.dynasite.org/scientometrics/reference/author_positions.md).
+Alphabetical authorship is the convention of listing the authors of a
+paper by family name. `authorship_order()` gives the percentage of
+papers with an alphabetical byline, by number of authors, with the
+percentage expected by chance.
 
 ## Usage
 
@@ -29,91 +27,100 @@ authorship_order(
   ([`data_tidy()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md),
   [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md))
   or a bibliometrix data frame, one row per paper, with authors (`AU`)
-  in the order of the byline. A year (`PY`) is needed only with `span`.
+  in byline order. A year (`PY`) is required for `span` and `drop`.
 
 - intentional:
 
-  Add `percent_intentional`, the estimate of the share ordered on
-  purpose? `TRUE` or `FALSE` (default).
+  Whether to estimate the percentage of papers in intentional
+  alphabetical order; `TRUE` or `FALSE`. Default `FALSE`.
 
 - sep:
 
-  The separator between the values of one cell. Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - span:
 
-  The years to describe: the first and the last, such as
-  `c(1980, 2025)`, both included; `NA` leaves an end open, as in
-  `c(2000, NA)`. Papers outside it, and papers without a year, are left
-  out before anything is counted, so the result is that of the same call
-  on those papers alone. Default `NULL`: every paper.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - n:
 
-  How many rows of each table are shown when the result is printed or
-  shown in a document: a whole number of 1 or more, or `Inf` or `"all"`
-  for every row. Default 20. The analysis returns no ranking of entries,
-  so `n` changes nothing in what is computed or returned: a table of at
-  most 50 rows (or `n`, when that is more) is shown whole, a longer one
-  to its first 20 rows (or `n`).
+  Number of rows printed of each table; a positive integer, `Inf` or
+  `"all"`. Default 20; tables of up to 50 rows are printed in full. The
+  estimates and the returned tables do not depend on `n`.
 
 - plot:
 
-  Whether to draw the result as well: `FALSE` (the default), `TRUE` for
-  its default figure, or the kind of a figure, such as `"bar"`. The
-  result is returned either way.
+  Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
+  type of figure, such as `"bar"`.
 
 ## Value
 
-A `scientometrics_result` of kind `"alphabetical"`, a list of one data
-frame, `get_results(x, "order")`: one row for all the papers with two
-authors or more (`authors` is `"all"`) and one per number of authors,
-with `authors`, `papers`, `alphabetical` (the papers in order),
-`percent_alphabetical`, `percent_by_chance` and, when asked,
-`percent_intentional`. `plot(x)` draws the two shares against the number
-of authors.
+A `scientometrics_result` with one table.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
+observed and expected percentages by number of authors.
 
-Raises `scientometrics_bad_input` when `data` is not a data frame of
-papers or has no authors, when `intentional` or `sep` is not as
-described, and when no paper has two authors or more.
+`get_results(x, "order")`, one row for all papers with at least two
+authors (`"all"`) and one row per number of authors:
 
-## Details
+- `authors`: number of authors;
 
-Authors listed by contribution are still in alphabetical order by chance
-on one paper in `n!` with `n` authors: half of the papers with two
-authors, one in six with three (Waltman, 2012). `percent_by_chance` is
-the mean of `1/n!` over the papers of a row. A share far above it is the
-sign of a convention.
+- `papers`, `alphabetical`: number of papers and of alphabetical
+  bylines;
 
-The family name is read from the name as it is written: after the comma
-in `Family, Given`, before the initials in `Family G.`, and the last
-word otherwise. A family name of several words written without a comma
-(`van der Berg`, two Spanish surnames) is then read by its last word,
-and a name written family name first without a comma by its given name.
-Names equal in family name are ordered by the given name. A name written
-twice on a paper counts once, at its first place.
+- `percent_alphabetical`, `percent_by_chance`: observed and expected
+  percentages;
 
-`intentional = TRUE` adds an estimate of the share listed alphabetically
-on purpose. If a share `p` of the papers is ordered on purpose and the
-rest is in order by chance at the rate `c`, the observed share is
-`p + (1 - p) c`, so \$\$p = \frac{\mathrm{observed} - c}{1 - c}.\$\$ `c`
-is the mean chance of the row. Waltman (2012) corrects the observed
-share for chance; his own formula was not checked against this one,
-which is why it is not in the table by default. It is an estimate, and
-falls below zero where fewer papers are in order than chance gives.
+- `percent_intentional`: estimate of intentional order, with
+  `intentional = TRUE`.
 
-## References
+## Estimator
 
-Waltman, L. (2012). An empirical analysis of the use of alphabetical
-authorship in scientific publishing. *Journal of Informetrics, 6*(4),
-700-711.
-[doi:10.1016/j.joi.2012.07.008](https://doi.org/10.1016/j.joi.2012.07.008)
+Of the papers with \\(n\\) authors in an order unrelated to the
+alphabet, a proportion \\(1/n!\\) is alphabetical by chance: 1/2 for two
+authors and 1/6 for three. The expected proportion \\(c\\) of a set of
+papers is the mean of \\(1/n!\\). With `intentional = TRUE`, the
+proportion of papers in intentional alphabetical order is \$\$p =
+\frac{o - c}{1 - c},\$\$ where \\(o\\) is the observed proportion of
+alphabetical bylines. The estimate follows from \\(o = p + (1 - p) c\\).
+
+## Interpretation
+
+A percentage far above `percent_by_chance` indicates an alphabetical
+convention. Byline positions are then uninformative about contributions
+([`author_positions()`](https://pak.dynasite.org/scientometrics/reference/author_positions.md)).
+`percent_intentional` is negative where fewer bylines are alphabetical
+than expected by chance.
+
+## Assumptions
+
+- Papers with at least two authors are included. A name repeated on a
+  paper counts once, in its first position.
+
+- The family name is the text before the comma in `Family, Given`, the
+  text before the initials in `Family G.`, and the last word otherwise.
+  Family names of several words without a comma or initials are
+  therefore reduced to the last word, and names written as
+  `Family Given` are read by the given name.
+
+- Authors with the same family name are ordered by given name.
+
+- Accented letters sort with the plain letters.
+
+## Conditions
+
+- Error `scientometrics_bad_input`: invalid argument; no authors in the
+  data; no paper with at least two authors.
+
+- Message: number of names repeated on a paper; number of papers without
+  authors.
 
 ## See also
 

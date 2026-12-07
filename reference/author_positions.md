@@ -1,10 +1,9 @@
-# Count the places of each author on the byline and the credit they take
+# Estimate byline positions and authorship credit
 
-`author_positions()` gives, for each author, the papers, the credit for
-them under a counting method, and how often the author is the only
-author, the first, the last or in the middle of the byline. It answers
-who leads the papers of a field and who contributes to them, and how a
-ranking of authors moves with the way a paper is shared among them.
+`author_positions()` counts, for each author, the papers as sole, first,
+middle and last author, and the credit for these papers under a counting
+method. Full and fractional counting measure participation and
+contribution; the other methods depend on the position on the byline.
 
 ## Usage
 
@@ -32,174 +31,168 @@ author_positions(
   ([`data_tidy()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md),
   [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md))
   or a bibliometrix data frame, one row per paper, with authors (`AU`)
-  in the order of the byline. A year (`PY`) is needed only with `span`,
-  and a `gender` column only with `gender`.
+  in byline order. A year (`PY`) is required for `span` and `drop`, a
+  `gender` column for `gender`.
 
 - n:
 
-  How many authors to return, those with most papers first (then most
-  credit): a whole number of 1 or more, or `Inf` or `"all"` for every
-  one. Default 20.
+  Number of authors returned, ranked by papers, then by credit; a
+  positive integer, `Inf` or `"all"`. Default 20.
 
 - counting:
 
-  The credit an author takes for a paper: `"flae_normalized"` (default),
+  Counting method, by its full name: `"flae_normalized"` (default),
   `"fractional"`, `"full"`, `"harmonic_parabolic"`, `"first"`, `"last"`,
-  `"harmonic"` or `"position_weighted"`, by its whole name (see
-  Details).
+  `"harmonic"` or `"position_weighted"`; see Estimator.
 
 - position_weights:
 
-  For `counting = "position_weighted"`: positive weights for the places
-  on the byline, the first author's first. On each paper they are
-  divided by their sum; the last weight serves every later place.
-  Default `c(1, 0.8, 0.6, 0.4)`.
+  Positive weights of the byline positions, first author first, for
+  `counting = "position_weighted"`. The last weight applies to all later
+  positions. Default `c(1, 0.8, 0.6, 0.4)`.
 
 - gender:
 
-  `"female"` or `"male"`: the table of the women or of the men alone.
-  `"compared"`: the table of all, with a column `gender` and a further
-  table `gender` that sets women, men and the authors left unassigned
-  side by side. The genders are read from the `gender` column that
-  [`gender_infer()`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md)
-  adds. Default `NULL`: gender is not looked at.
+  Analysis by gender, from the `gender` column of
+  [`gender_infer()`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md):
+
+  - `NULL` (default): all authors, without gender;
+
+  - `"female"`, `"male"`: women or men only;
+
+  - `"compared"`: all authors, with a second table by gender.
 
 - sep:
 
-  The separator between the values of one cell. Default `";"`.
+  Separator between the values of one cell. Default `";"`.
 
 - span:
 
-  The years to describe: the first and the last, such as
-  `c(1980, 2025)`, both included; `NA` leaves an end open, as in
-  `c(2000, NA)`. Papers outside it, and papers without a year, are left
-  out before anything is counted, so the result is that of the same call
-  on those papers alone. Default `NULL`: every paper.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers.
 
 - remove:
 
-  Values left out of the entries described: the search terms of the
-  study or words too general to say anything. A character vector, or a
-  data frame or file whose first column holds them. Only a whole value
-  is left out, never part of one; capitals and spacing are overlooked.
-  The data is not changed, and a message counts what was left out.
-  Default `NULL`: nothing.
+  Authors excluded from the table: a character vector, or a data frame
+  or file with the names in the first column. Whole names are matched
+  without regard to capitals and spacing. Default `NULL`.
 
 - drop:
 
-  Years left out, such as `2026` for a year still under way or
-  `c(2020, 2021)`: their papers are taken out before anything is
-  counted, as those outside `span` are. Default `NULL`: none.
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 - plot:
 
-  Whether to draw the result as well: `FALSE` (the default), `TRUE` for
-  its default figure, or the kind of a figure, such as `"bar"`. The
-  result is returned either way.
+  Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
+  type of figure, such as `"bar"`.
 
 ## Value
 
-A `scientometrics_result` of kind `"positions"`, a list of data frames.
+A `scientometrics_result` with one table, or two with
+`gender = "compared"`.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
+positions of each author; `plot(x, type = "gender")` draws the
+comparison by gender.
 
 `get_results(x, "positions")`, one row per author, at most `n`:
-`author`, `papers`, `credit` (under `counting`), `sole`, `first`,
-`last`, `middle`, `multi_authored` (papers with two authors or more),
-`percent_first`, `percent_last` and `percent_middle` (of
-`multi_authored`; `NA` without any), `lead`, and with
-`gender = "compared"` the author's `gender`.
 
-With `gender = "compared"`, `get_results(x, "gender")`, one row per
-gender over all its authors, not the first `n`: `gender`, `authors`,
-`papers`, `papers_per_author`, `median_papers`, `credit_per_author`,
-`percent_sole` (of its authorships), `percent_first`, `percent_last`,
-`percent_middle` (of its authorships on papers with two authors or more)
-and `percent_lead` (of its authors). `plot(x, type = "gender")` draws
-it.
+- `author`, `papers`: name and number of papers;
 
-Raises `scientometrics_bad_input` when `data` is not a data frame of
-papers or has no authors, when no paper has an author, when `n`,
-`counting`, `position_weights`, `gender` or `sep` is not as described,
-when no author is left after `remove`, and when no author has the gender
-asked for.
+- `credit`: sum of the credits under `counting`;
 
-## Details
+- `sole`, `first`, `last`, `middle`: number of papers in each position;
 
-The first and the last author are read on papers with two authors or
-more; a paper with one author is `sole`, counted apart. The shares are
-of the author's papers with two authors or more. `lead` is `TRUE` for an
-author who is the first or the only author of at least one paper
-(Milojevic, Radicchi & Walsh, 2018); their further rule for bylines in
-alphabetical order needs the corresponding author, which the data does
-not hold, and is not applied. In a field that lists authors
-alphabetically the place says nothing: see
-[`authorship_order()`](https://pak.dynasite.org/scientometrics/reference/authorship_order.md)
-first.
+- `multi_authored`: number of papers with at least two authors;
 
-`counting` sets the credit an author takes for a paper of `n` authors,
-in which the author holds place `i`. Every method but `"full"` gives the
-paper away once: the credits of a paper add to 1.
+- `percent_first`, `percent_last`, `percent_middle`: percentages of
+  `multi_authored`; `NA` without such papers;
 
-- `"full"` gives each author 1, and `"fractional"` gives each `1/n`.
-  Waltman (2016) reads the two as measures of different things,
-  participation and contribution.
+- `lead`: whether the author is the first or sole author of a paper;
 
-- `"first"` and `"last"` give the whole paper to one author.
+- `gender`: with `gender = "compared"`.
 
-- `"flae_normalized"` (the default) is the first-last-author-emphasis of
-  Tscharntke et al. (2007): the first author takes all of the paper, the
-  last author half of it, and each author between them `1/n`. As
-  published, the credits of a paper add to more than 1 (2.1 for five
-  authors); here they are divided by their sum (0.476, 0.095, 0.095,
-  0.095, 0.238 for five authors). The division is an adaptation, not the
-  published scoring.
+`get_results(x, "gender")`, one row per gender (`"female"`, `"male"`,
+`"unassigned"`), over all authors regardless of `n`:
 
-- `"harmonic_parabolic"` gives most to the first and the last author and
-  least to the middle of the byline (Aziz & Rozing, 2013): \$\$\frac{1 +
-  \|n + 1 - 2i\|}{n^2/2 + n(1 - D)},\$\$ with `D = 0` for an even number
-  of authors and `1 / (2n)` for an odd one: 3/7, 1/7, 3/7 for three
-  authors. Against the contribution statements of papers in chemical
-  biology it distributed the credit as the authors' tasks did better
-  than the arithmetic, fractional, geometric and harmonic methods
-  (Sundling, 2023).
+- `authors`, `papers`: numbers of authors and authorships;
 
-- `"harmonic"` gives `1/i`, divided by its sum over the paper (Hagen,
-  2008), and `"position_weighted"` the weights of `position_weights`,
-  divided by their sum over the paper. Both put the last author lowest
-  or near it; the choice between them is a judgement.
+- `papers_per_author`, `median_papers`, `credit_per_author`: mean and
+  median papers and mean credit per author;
 
-The credit of a paper is shared among all its authors before `remove`
-leaves any out. The papers are those in the data: on an export about one
-topic they are the author's papers on that topic, not the author's work.
+- `percent_sole`: percentage of the authorships;
 
-## References
+- `percent_first`, `percent_last`, `percent_middle`: percentages of the
+  authorships on papers with at least two authors; `NA` without such
+  authorships;
 
-Aziz, N. A., & Rozing, M. P. (2013). Profit (p)-index: The degree to
-which authors profit from co-authors. *PLoS ONE, 8*(4), e59814.
-[doi:10.1371/journal.pone.0059814](https://doi.org/10.1371/journal.pone.0059814)
+- `percent_lead`: percentage of lead authors among the authors.
 
-Hagen, N. T. (2008). Harmonic allocation of authorship credit:
-Source-level correction of bibliometric bias assures accurate
-publication and citation analysis. *PLoS ONE, 3*(12), e4021.
-[doi:10.1371/journal.pone.0004021](https://doi.org/10.1371/journal.pone.0004021)
+## Estimator
 
-Milojevic, S., Radicchi, F., & Walsh, J. P. (2018). Changing
-demographics of scientific careers: The rise of the temporary workforce.
-*Proceedings of the National Academy of Sciences, 115*(50), 12616-12623.
-[doi:10.1073/pnas.1800478115](https://doi.org/10.1073/pnas.1800478115)
+On a paper with \\(n\\) authors, the author in position \\(i\\) receives
+the credit \\(c_i\\). The credit of an author is the sum over papers.
 
-Sundling, P. (2023). Author contributions and allocation of authorship
-credit: Testing the validity of different counting methods in the field
-of chemical biology. *Scientometrics, 128*(5), 2737-2762.
-[doi:10.1007/s11192-023-04680-y](https://doi.org/10.1007/s11192-023-04680-y)
+- `"flae_normalized"` (default): first-last-author emphasis, with \\(w_1
+  = 1\\), \\(w_n = 1/2\\) and \\(w_i = 1/n\\) for the middle authors,
+  divided by the sum of the weights: 0.476, 0.095, 0.095, 0.095 and
+  0.238 for five authors. The published scores are undivided and sum to
+  more than 1.
 
-Tscharntke, T., Hochberg, M. E., Rand, T. A., Resh, V. H., & Krauss, J.
-(2007). Author sequence and credit for contributions in multiauthored
-publications. *PLoS Biology, 5*(1), e18.
-[doi:10.1371/journal.pbio.0050018](https://doi.org/10.1371/journal.pbio.0050018)
+- `"fractional"`: \\(c_i = 1/n\\).
 
-Waltman, L. (2016). A review of the literature on citation impact
-indicators. *Journal of Informetrics, 10*(2), 365-391.
-[doi:10.1016/j.joi.2016.02.007](https://doi.org/10.1016/j.joi.2016.02.007)
+- `"full"`: \\(c_i = 1\\).
+
+- `"harmonic_parabolic"`: weights highest for the first and last author,
+  \$\$c_i = \frac{1 + \|n + 1 - 2i\|}{n^2/2 + n(1 - D)},\$\$ with \\(D =
+  0\\) for even \\(n\\) and \\(D = 1/(2n)\\) for odd \\(n\\): 3/7, 1/7
+  and 3/7 for three authors.
+
+- `"first"`, `"last"`: \\(c_i = 1\\) for the first (last) author, 0 for
+  the others.
+
+- `"harmonic"`: \\(1/i\\), divided by the sum over the paper.
+
+- `"position_weighted"`: the weights in `position_weights`, divided by
+  the sum over the paper.
+
+The credits of a paper sum to 1 under every method except `"full"`.
+Credit is computed before `remove` excludes authors.
+
+## Interpretation
+
+First, middle and last positions refer to papers with at least two
+authors; papers with one author are counted as `sole`. A lead author is
+the first or sole author of at least one paper. Alphabetical bylines
+receive no separate treatment.
+
+In papers of chemical biology, harmonic parabolic counting agreed better
+with statements of author contributions than arithmetic, fractional,
+geometric and harmonic counting.
+
+## Assumptions
+
+- Positions are informative where authors are ordered by contribution.
+  [`authorship_order()`](https://pak.dynasite.org/scientometrics/reference/authorship_order.md)
+  estimates the prevalence of alphabetical order.
+
+- Authors are identified by name, without regard to capitals and
+  spacing. Homonyms count as one author and name variants as several;
+  [`author_clean()`](https://pak.dynasite.org/scientometrics/reference/author_clean.md)
+  unifies variants.
+
+- Counts refer to the papers of the corpus.
+
+## Conditions
+
+- Error `scientometrics_bad_input`: invalid argument; no authors in the
+  data; no `gender` column with `gender`; no author of the requested
+  gender; no author left after `remove`.
+
+- Message: number of names repeated on a paper, counted once; number of
+  papers without authors.
 
 ## See also
 

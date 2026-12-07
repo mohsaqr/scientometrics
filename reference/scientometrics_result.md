@@ -40,6 +40,18 @@ rows of the main table.
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
 result with ggplot2; the arguments below choose the figure.
 
+The result of a subject, such as
+[`authors()`](https://pak.dynasite.org/scientometrics/reference/authors.md)
+or
+[`field()`](https://pak.dynasite.org/scientometrics/reference/field.md),
+is a `scientometrics_bundle` of several results.
+[`print()`](https://rdrr.io/r/base/print.html) lists its analyses, and
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
+figure of each, or of the one named in `analysis`. Several figures form
+a `scientometrics_figures`, which
+[`print()`](https://rdrr.io/r/base/print.html) draws one after the
+other.
+
 ## Usage
 
 ``` r
@@ -73,13 +85,20 @@ plot(
   rolling = NULL,
   ...
 )
+
+# S3 method for class 'scientometrics_bundle'
+plot(x, analysis = NULL, ...)
 ```
 
 ## Arguments
 
 - x, object:
 
-  A `scientometrics_result`.
+  A `scientometrics_result`; for
+  [`print()`](https://rdrr.io/r/base/print.html) and
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) also the
+  result of a subject, and for
+  [`print()`](https://rdrr.io/r/base/print.html) a set of figures.
 
 - n:
 
@@ -101,7 +120,10 @@ plot(
   For [`head()`](https://rdrr.io/r/utils/head.html) and
   [`tail()`](https://rdrr.io/r/utils/head.html), passed to
   [`utils::head()`](https://rdrr.io/r/utils/head.html) and
-  [`utils::tail()`](https://rdrr.io/r/utils/head.html). Otherwise
+  [`utils::tail()`](https://rdrr.io/r/utils/head.html). For
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of the result
+  of a subject, arguments of the figures, such as `measure`; a figure
+  without the argument is drawn without it, with a message. Otherwise
   unused.
 
 - row.names, optional:
@@ -203,7 +225,7 @@ plot(
   For a figure of several panels: `TRUE` (the default) for the panels in
   one figure, `FALSE` for one figure per panel (the periods of `every`,
   the entries of
-  [`figure_panels()`](https://pak.dynasite.org/scientometrics/reference/figure_lines.md),
+  [`plot_panels()`](https://pak.dynasite.org/scientometrics/reference/plot_lines.md),
   the indicators of a comparison). A figure of one panel is the same
   either way. For a
   [`field_trends()`](https://pak.dynasite.org/scientometrics/reference/field_trends.md),
@@ -244,6 +266,12 @@ plot(
   and the tests of the result are those of the single years. A figure
   without a yearly series refuses it. Default `NULL`: no rolling mean.
 
+- analysis:
+
+  For [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of the
+  result of a subject: name of the analysis to draw. Default `NULL`, all
+  analyses with a figure.
+
 ## Value
 
 [`print()`](https://rdrr.io/r/base/print.html): `x`, invisibly.
@@ -260,7 +288,13 @@ first or last `n` rows of the main table.
 [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html): a base
 data frame, the main table or the table named by `table`.
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html): a `ggplot`
-object; with `combined = FALSE`, a list of them, one per section.
+object; with `combined = FALSE`, a list of them, one per section. For
+the result of a subject,
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) gives the
+`ggplot` of `analysis`, or a `scientometrics_figures`, a list of figures
+named by analysis. A warning of class `scientometrics_no_figure` names
+an analysis whose data cannot be drawn, and the error
+`scientometrics_figure_failed` a figure that failed.
 [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) raises
 `scientometrics_bad_input` when `table` is not one non-empty string or
 names no table of the result.
@@ -269,7 +303,7 @@ names no table of the result.
 
 [`get_results()`](https://pak.dynasite.org/scientometrics/reference/get_results.md)
 for every table at once;
-[`figure_save()`](https://pak.dynasite.org/scientometrics/reference/figure_save.md)
+[`plot_save()`](https://pak.dynasite.org/scientometrics/reference/plot_save.md)
 to write the figure to a file.
 
 ## Examples
@@ -300,7 +334,7 @@ top
 #>             1.0000
 #>             0.3333
 #> 
-#> Figures: plot(x), figure_bar(x), figure_treemap(x), figure_marimekko(x), figure_waffle(x)
+#> Figures: plot(x), plot_bar(x), plot_treemap(x), plot_marimekko(x), plot_waffle(x)
 print(top, n = 2)
 #> Authors: 4 of 4
 #>  rank  name papers percent_papers first_year last_year active_years citations
@@ -314,7 +348,7 @@ print(top, n = 2)
 #>             0.8333
 #> ... 2 more rows; print(x, n = "all") shows every row, get_results(x, "entries") is the table
 #> 
-#> Figures: plot(x), figure_bar(x), figure_treemap(x), figure_marimekko(x), figure_waffle(x)
+#> Figures: plot(x), plot_bar(x), plot_treemap(x), plot_marimekko(x), plot_waffle(x)
 summary(top)
 #>    result    what   table rows
 #> 1 entries authors entries    4
@@ -367,4 +401,13 @@ as.data.frame(spread, table = "summary")
 #> 8     p99  9.850000
 #> 9     max 10.000000
 plot(top)
+
+# The result of a subject: every figure, or one.
+described <- authors(papers, analysis = c("descriptives", "distribution"))
+described
+#> authors(): 2 analyses
+#>   descriptives   4 rows
+#>   distribution   3 rows
+#> Take a table with get_results(x, analysis = "descriptives")
+plot(described, analysis = "descriptives")
 ```

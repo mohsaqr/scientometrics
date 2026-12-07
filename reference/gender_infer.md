@@ -1,17 +1,14 @@
-# Assign a gender to each author from the given name
+# Infer the gender of authors from given names
 
 `gender_infer()` assigns a gender to each author from the given name and
-adds it to the bibliography as `gender`, one entry per author in the
-order of the authors, as
-[`country_extract()`](https://pak.dynasite.org/scientometrics/reference/country_extract.md)
-adds `country`. The verbs about authors then take `gender = "female"`,
-`"male"` or `"compared"`,
-[`gender_authorship()`](https://pak.dynasite.org/scientometrics/reference/gender_authorship.md)
-gives the share of women and
+adds the column `gender` to the bibliography, one entry per author in
+byline order. The assignment uses name registrations of the United
+States Social Security Administration, a language model, or known
+genders. The column is required by
+[`gender_authorship()`](https://pak.dynasite.org/scientometrics/reference/gender_authorship.md),
+[`gender_descriptives()`](https://pak.dynasite.org/scientometrics/reference/gender_descriptives.md),
 [`gender_homophily()`](https://pak.dynasite.org/scientometrics/reference/gender_homophily.md)
-whether men and women write with their own gender. With
-`output = "authors"` it gives one row per author instead, to check the
-assignment and correct it.
+and the argument `gender` of the author analyses.
 
 ## Usage
 
@@ -45,151 +42,168 @@ gender_infer(
 
 - method:
 
-  The sources of the assignment, in the order they are asked: `"names"`,
-  `"ai"`, or both (`c("names", "ai")`). Default `"names"`. `NULL` uses
-  `known` alone.
+  Sources of the assignment, in order of application: `"names"`
+  (default), `"ai"` or both, such as `c("names", "ai")`; `NULL` uses
+  `known` only.
 
 - threshold:
 
-  The least probability at which an author is assigned, a number above
-  0.5 and at most 1. Default 0.95.
+  Minimum probability or confidence of an assignment, above 0.5 and at
+  most 1. Default 0.95.
 
 - known:
 
-  A data frame with the columns `author` and `gender` (`"female"` or
-  `"male"`; an empty gender is ignored): the authors whose gender you
-  have settled, each named once. Names are matched without regard to
-  capitals or spacing. Default `NULL`.
+  Data frame with the columns `author` and `gender` (`"female"` or
+  `"male"`; missing values are ignored) for authors with a known gender,
+  one row per author. Names are matched without regard to capitals and
+  spacing. Default `NULL`.
 
 - model, provider, key, url:
 
-  For `method = "ai"`: the model, and where it is reached, as in
-  [`review_ai()`](https://pak.dynasite.org/scientometrics/reference/review_ai.md).
-  Default `NULL` each.
+  For `method = "ai"`: name of the language model, such as
+  `"gpt-5-mini"`; provider set up with
+  [`key_set()`](https://pak.dynasite.org/scientometrics/reference/key_list.md);
+  API key; and address of the server, such as
+  `"http://localhost:11434/v1"`. Default `NULL`: the settings of the
+  provider, or the service of the model.
 
 - cache:
 
-  For `method = "ai"`: keep the answers of the model, and read those
-  kept before? `TRUE` (default) or `FALSE`.
+  Whether to store the answers of the model by model and name, and to
+  use stored answers; `TRUE` or `FALSE`. Default `TRUE`.
 
 - output:
 
-  `"data"` (default): the bibliography with `gender` added. `"authors"`:
-  one row per author.
+  Form of the result: `"data"` (default), the bibliography with the
+  column `gender`; `"authors"`, one row per author.
 
 - sep:
 
-  The separator of the authors. Default `";"`. `gender` is written with
-  it (with the default, as `"; "`), so it must not occur inside a gender
-  label (`"female"`, `"male"`, `"unassigned"`; a separator such as `"a"`
-  is refused), nor inside an author's name, which it would split.
+  Separator between the values of one cell. Default `";"`. The column
+  `gender` uses the same separator, which must not occur in the labels
+  `"female"`, `"male"` and `"unassigned"` or in the names of authors.
 
 - requests:
 
-  For `method = "ai"`: how many requests are sent to the model at once,
-  a whole number from 1. Default 1. Each request carries 50 names (10
-  for a model on this computer).
+  Number of simultaneous requests to the model; a positive integer.
+  Default 1. A request contains up to 50 names, or 10 for a local model.
 
-- span, drop:
+- span:
 
-  The papers the verb works on, by their year: `span` is the first and
-  the last year, such as `c(2000, 2025)`, both included (`NA` leaves an
-  end open; papers without a year are then left out); `drop` is years
-  left out, such as `2026`. The papers of other years are taken out
-  first, so the result is that of the same call on the papers left.
-  Default `NULL`: every paper.
+  First and last year of the analysis, such as `c(2000, 2025)`, both
+  included; `NA` leaves an end open. Papers outside the span and papers
+  without a year are excluded before the analysis. Default `NULL`, all
+  papers.
+
+- drop:
+
+  Years excluded before the analysis, such as `2026` for an incomplete
+  year. Default `NULL`.
 
 ## Value
 
-With `output = "data"`, the bibliography as
+With `output = "data"`, the bibliography in the format of
 [`data_tidy()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md)
-gives it, with `gender` added (replaced if present): `"female"`,
-`"male"` or `"unassigned"` for each author, in the order of the authors
-and separated as they are, so the verbs given the same `sep` read one
-gender per author. A paper without authors has no `gender`.
+with the column `gender`: `"female"`, `"male"` or `"unassigned"` for
+each author, in byline order. An existing column is replaced. The value
+is `NA` for papers without authors.
 
-With `output = "authors"`, a data frame with one row per author, most
-papers first: `author`, `papers`, `given` (the name looked up), `gender`
-(`NA` when not assigned), `probability`, `source` (`"names"`, `"ai"` or
-`"known"`) and `reason`, why an author is left unassigned
-(`"initials only"`, `"a group, not a person"`, `"not in the name list"`,
-`"below the threshold"`, `"not assigned by the model"` or
-`"not looked up"`). An author whose name holds a word of a group
-(`Group`, `Consortium`, `Collaboration`, `Team`, `Network`, `Committee`,
-`Investigators`, `Society`, `Initiative`, `Study`, ...) or begins with
-"The" is a group and is left unassigned.
+With `output = "authors"`, a data frame with one row per author, ordered
+by number of papers:
 
-Raises `scientometrics_bad_input` when `data` has no authors or no paper
-has one, when `method`, `threshold`, `known`, `cache` or `sep` is not as
-described, and when `method` is `NULL` without `known`;
-`scientometrics_missing_package` without the gender and genderdata
-packages (`"names"`) or httr2 and jsonlite (`"ai"`);
-`scientometrics_no_key` when the model needs a key and none is found.
-Warns with `scientometrics_ai_failed` when a request to the model fails;
-the names not answered stay unassigned.
+- `author`, `papers`: name and number of papers;
 
-## Details
+- `given`: given name used; `NA` for groups;
 
-**What is measured.** A given name is looked up and assigned the gender
-it is usually registered with. That is an ascription by name on a
-binary: it says nothing about how a person identifies, it is wrong for
-some people, and it is wrong more often for names from East and South
-Asia than for European ones (Santamaria & Mihaljevic, 2018). The authors
-left unassigned are not a random part of the field, so the share of
-women is a share among the assigned. Read it with the share assigned
-beside it, over many authors, and not for one person.
+- `gender`: `"female"` or `"male"`; `NA` if unassigned;
 
-**How a name is assigned.** The given name is read from the name as it
-is written (after the comma in `Family, Given`); its first word is
-looked up, without its accents. An author with only initials is never
-assigned, and up to three capitals in a name not written in capitals
-throughout (`Smith, JM`) are initials. `method` names the sources, in
-order; each is asked only about the authors the earlier ones left
-unassigned.
+- `probability`: proportion of registrations or confidence of the model;
+  `NA` for known genders and names without an answer;
 
-- `"names"` (default) looks the first given name up in the records of
-  the United States Social Security Administration, 1932 to 2012,
-  through the gender package and its data package genderdata, both read
-  on the computer: nothing is sent. It gives the gender the name was
-  registered with more often, and the share of the registrations that
-  had it. It is a list of names given in one country.
+- `source`: `"names"`, `"ai"` or `"known"`; `NA` if unassigned;
 
-- `"ai"` asks a language model, which is given the whole name so that it
-  can judge where the name comes from, and answers female, male or
-  unknown with a confidence. This is the less settled method: its
-  confidence is not a measured probability. The names of the authors are
-  sent to the server of the model; an interactive session asks first.
-  Answers are kept in the cache of the package by model and name and not
-  asked for again. `model`, `provider`, `key` and `url` are those of
-  [`review_ai()`](https://pak.dynasite.org/scientometrics/reference/review_ai.md);
-  see
-  [`key_set()`](https://pak.dynasite.org/scientometrics/reference/key_list.md).
+- `reason`: reason for a missing assignment: `"initials only"`,
+  `"a group, not a person"`, `"not in the name list"`,
+  `"below the threshold"`, `"not assigned by the model"` or
+  `"not looked up"`.
 
-An author is assigned only when the probability (the share of the
-registrations, or the model's confidence) is `threshold` or above: 0.95
-by default, the rule of West et al. (2013) and of Holman, Stuart-Fox and
-Hauser (2018). Lower values, down to 0.70, are also used and there is no
-agreed one, so the result should be checked under another. `known`
-overrules everything: a table of authors whose gender you have settled
-yourself, who are then not looked up and not sent to a model. A message
-gives the authors and the authorships assigned, and why the others are
-not.
+## Method
 
-## References
+The given name is the text after the comma in `Family, Given`, and the
+text before the last word otherwise. The first word of the given name is
+used. The sources in `method` are applied in order, each to the authors
+still unassigned.
 
-Holman, L., Stuart-Fox, D., & Hauser, C. E. (2018). The gender gap in
-science: How long until women are equally represented? *PLoS Biology,
-16*(4), e2004956.
-[doi:10.1371/journal.pbio.2004956](https://doi.org/10.1371/journal.pbio.2004956)
+- `"names"`: the registrations of 1932 to 2012, from the packages gender
+  and genderdata. The gender is the more frequent one among the
+  registrations of the name, and the probability is its proportion.
+  Accents are ignored. The comparison runs locally.
 
-Santamaria, L., & Mihaljevic, H. (2018). Comparison and benchmark of
-name-to-gender inference services. *PeerJ Computer Science, 4*, e156.
-[doi:10.7717/peerj-cs.156](https://doi.org/10.7717/peerj-cs.156)
+- `"ai"`: a language model receives the full name, including the family
+  name as an indication of the language of origin, and returns female,
+  male or unknown with a confidence value. The names are sent to the
+  server of the model, after confirmation in an interactive session.
 
-West, J. D., Jacquet, J., King, M. M., Correll, S. J., & Bergstrom, C.
-T. (2013). The role of gender in scholarly authorship. *PLoS ONE, 8*(7),
-e66212.
-[doi:10.1371/journal.pone.0066212](https://doi.org/10.1371/journal.pone.0066212)
+An author is assigned if the probability or confidence is at least
+`threshold`. The default is 0.95. Thresholds down to 0.70 are in use and
+no value is established; results under another threshold show the
+sensitivity.
+
+Genders in `known` take precedence. These authors are neither looked up
+nor sent to a model.
+
+## Limits
+
+- Inferred gender is a binary attribution, female or male, based on a
+  name. Gender identity is unobserved. Proportions are interpretable for
+  groups of authors only.
+
+- Errors occur, more often for names from East and South Asia than for
+  European names. Misclassification error is unmeasured and absent from
+  all confidence intervals of the package.
+
+- The registrations are those of one country. Nordic and immigrant names
+  are often absent, and names with a different gender in another country
+  follow the usage of the United States.
+
+- The confidence of a language model is not a measured probability.
+
+- Unassigned authors are not a random sample. Every proportion of women
+  refers to the assigned authors and requires the proportion assigned
+  for interpretation.
+
+## Names without assignment
+
+The following authors remain unassigned unless listed in `known`:
+
+- Initials: a single letter, an entry with a full stop, or up to three
+  capitals in a name that is not entirely in capitals (`Smith, JM`).
+
+- Groups: names with a word such as `Group`, `Consortium`,
+  `Collaboration`, `Team`, `Network`, `Committee`, `Investigators`,
+  `Society`, `Initiative` or `Study`, and names that begin with `The`.
+
+- Names without an answer from the sources in `method`, or below
+  `threshold`.
+
+## Conditions
+
+- Error `scientometrics_bad_input`: invalid argument; no authors in the
+  data; `method = NULL` without `known`.
+
+- Error `scientometrics_missing_package`: gender or genderdata not
+  installed (`"names"`); httr2 or jsonlite not installed (`"ai"`).
+
+- Error `scientometrics_no_key`: no key for a model that requires one.
+
+- Warning `scientometrics_ai_failed`: failed request to the model; the
+  names without an answer remain unassigned.
+
+- Warning `scientometrics_cache_unreadable`: stored answers that cannot
+  be read; the model is queried again.
+
+- Message: numbers and percentages of authors and authorships assigned,
+  and the reasons for missing assignments.
 
 ## See also
 
@@ -242,8 +256,10 @@ if (requireNamespace("gender", quietly = TRUE) &&
 #> 2  Smith, John      2  JOHN   male      0.9961  names          <NA>
 #> 3   Berg, Anna      1  ANNA female      0.9971  names          <NA>
 #> 4      Doe, J.      1     J   <NA>          NA   <NA> initials only
-if (FALSE) { # \dontrun{
-# Names the list leaves open go to a model, which sees the whole name.
+# \donttest{
+# Unassigned names are sent to a language model; requires a key (key_set()).
+if (interactive()) {
 gender_infer(papers, method = c("names", "ai"), model = "gpt-5-mini")
-} # }
+}
+# }
 ```
