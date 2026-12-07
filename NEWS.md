@@ -1,3 +1,52 @@
+# scientometrics 0.4.6
+
+Prepared for CRAN.
+
+* `compare` runs an analysis once for each group of papers, in every subject:
+  `keywords(data, compare = "gender")`, `"north_south"` for the Global South
+  and the Global North, or a column such as `"journal"` or `"country"`.
+  `groups` chooses the groups. See `?compare` and the chapter "Comparison of
+  groups".
+* `nordic_gender_equality` is now `gendernordics`, cut to the ten columns
+  the analyses of gender read; the abstracts and references are left out.
+* Sonsoles López-Pernas is the maintainer. `citation("scientometrics")`
+  gives the package and the methodology it follows.
+* Examples and tests run where a suggested package is not installed; the
+  examples that store a key or call a web service run only when asked.
+* The function names of before 0.1.7 (`describe()`, `trends()`, `keys()` and
+  the others) and `data_search()` are removed, as is `fun()`. Messages name
+  the functions by their present names.
+* Tests that take more than a second are skipped on CRAN.
+
+Corrections after two reviews of the whole package:
+
+* `gender_homophily(shuffle = "authors")` no longer depends on the order of
+  the papers: an author with as many papers in several journals and years
+  belongs to the earliest year, then the first journal in the alphabet.
+  Results with authors tied in this way change. `authors = "all"` gives the
+  homophily of people on the same paper alone, without the rows for first and
+  last authors.
+* `data_read()` reads BibTeX with several fields on a line and the files of
+  doi.org, keeps a ";" inside a DOI (as "%3B"), no longer gives a PubMed paper
+  the DOI of a work it cites, keeps the authors of older MEDLINE records, and
+  keeps every record with `keep = "id"`.
+* `data_deduplicate()` does not depend on the order of the records when one
+  title and year is in several journals.
+* A blank entry on a byline, a missing byline and an empty journal or type are
+  not counted; a name written twice on a byline is one author in `h_frac`.
+* `country_collaboration()` cannot give a negative `mcp`; `author_mobility()`
+  does not take a change of spelling for a move; `author_dominance(remove = )`
+  leaves the author out; `citation_disruption()` accepts papers joined by DOI
+  alone; `field_lifecycle()` marks a peak before the first year.
+* Columns of lists (bibliometrix, bibnets) are read alike under both names.
+* `networks()` of several kinds of node keeps `threshold`, reads a strong tie
+  as a short way in betweenness, and refuses the arguments it has no use for;
+  `window` reads years given as a factor.
+* `compare` counts the groups in the `year` column of the analysis and knows
+  more names of countries.
+* A field without entries gives an empty table, not an error, and text with
+  accents is read the same in the C locale.
+
 # scientometrics 0.4.5
 
 Ticks and rolling means on the figures by year, and a second dataset.

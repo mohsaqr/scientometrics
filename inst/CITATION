@@ -1,0 +1,18 @@
+bibentry(
+  bibtype = "Manual",
+  title = "scientometrics: Cleaning, Describing and Mapping Scholarly Literature",
+  author = c(person("Sonsoles", "López-Pernas"), person("Mohammed", "Saqr")),
+  year = "2026",
+  note = paste("R package version", meta$Version),
+  url = "https://github.com/mohsaqr/scientometrics"
+)
+
+bibentry(
+  bibtype = "InCollection",
+  title = "Scientometrics: A Concise Introduction and a Detailed Methodology for Mapping the Scientific Field of Computing Education Research",
+  author = c(person("Sonsoles", "López-Pernas"), person("Mohammed", "Saqr"), person("Mikko", "Apiola")),
+  booktitle = "Past, Present and Future of Computing Education Research",
+  publisher = "Springer",
+  year = "2023",
+  doi = "10.1007/978-3-031-25336-2_5"
+)
