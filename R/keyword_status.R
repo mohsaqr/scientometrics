@@ -287,6 +287,17 @@
   length(unique(lapply(by_author, sort))) > 1L
 }
 
+# The rows of .ft_entry_tests() for keywords that cannot be tested: their papers, and no trend.
+.ks_untested <- function(followed, papers, adjust) {
+  none <- rep(NA_real_, length(followed))
+  tests <- data.frame(name = followed, papers = unname(papers), first_percent = none, last_percent = none, slope = none,
+                      slope_low = none, slope_high = none, tau = none, p_value = none, p_adjusted = none,
+                      trend = NA_character_, serial_p = none, holds = NA, odds_ratio = none, or_low = none,
+                      or_high = none, stringsAsFactors = FALSE)
+  if (identical(adjust, "none")) tests$p_adjusted <- NULL
+  tests
+}
+
 # One row per keyword followed: its years of use, its trend, its burst and its
 # emergence. `followed` are the keys, most used first.
 .ks_keywords <- function(used, followed, label, years, papers, authors, conf_level, adjust, s, gamma) {
@@ -294,7 +305,8 @@
   r <- unclass(table(factor(inside$key, levels = followed), factor(inside$year, levels = years)))
   counted <- data.frame(year = rep(years, times = length(followed)), name = rep(followed, each = length(years)),
                         papers = as.vector(t(r)), stringsAsFactors = FALSE)
-  tests <- .ft_entry_tests(counted, years, papers, conf_level, adjust)
+  # Fewer than four years with keywords give no test: the keywords keep their rows, without a trend.
+  tests <- .ft_entry_tests(counted, years, papers, conf_level, adjust) %||% .ks_untested(followed, rowSums(r), adjust)
   at <- match(tests$name, followed)
   # The years of all the papers that use the keyword, the years before the span too.
   when <- split(used$year[used$key %in% followed], factor(used$key[used$key %in% followed], levels = followed))
@@ -525,7 +537,9 @@
 #'   `serial_p`, `holds`, `odds_ratio`, `or_low`, `or_high`, `z_score`,
 #'   `burst_start`, `burst_end` and `burst_weight` (`NA` without a burst),
 #'   `emergence_score` and `emergent` (`NA` when the span has fewer than ten
-#'   years in a row).
+#'   years in a row). With keywords in fewer than four years no trend can be
+#'   tested: `first_percent` to `or_high` are `NA` and the most used keyword
+#'   comes first.
 #'
 #'   `get_results(x, "survival")`, one row per number of years: `years`,
 #'   `keywords_at_risk`, `left`, `percent_in_use`, `conf_low`, `conf_high`.
@@ -692,7 +706,7 @@ vocabulary_trends <- function(data, plus = FALSE, n = 20, span = NULL, conf_leve
   years <- as.numeric(names(per_year))[per_year >= min_papers]
   small <- as.numeric(names(per_year))[per_year < min_papers]
   if (length(small) > 0L) {
-    message(sprintf("keyword_status: %s with fewer than %s papers %s left out", paste(small, collapse = ", "),
+    message(sprintf("vocabulary_trends: %s with fewer than %s papers %s left out", paste(small, collapse = ", "),
                     format(min_papers), if (length(small) == 1L) "is" else "are"))
   }
   if (length(years) < 4L) {

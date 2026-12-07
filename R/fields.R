@@ -482,8 +482,10 @@ network_coupling <- function(data, analysis = c("documents", "authors", "sources
   linked <- unique(c(network$from, network$to))
   if (n < length(linked)) {
     network <- bibnets::filter_top(network, n)
-    message(sprintf("coupling_map: the %s %s with most links of %s are kept (n = %s)", format(n, big.mark = ","),
+    message(sprintf("network_coupling: the %s %s with most links of %s are kept (n = %s)", format(n, big.mark = ","),
                     analysis, format(length(linked), big.mark = ","), format(n, big.mark = ",")))
+    if (nrow(network) == 0L) .bad_input(sprintf("the %s kept (n = %s) have no link between them: raise `n`", analysis,
+                                                format(n, big.mark = ",")))
   }
   graph <- bibnets::to_igraph(network)
   # The nodes in a fixed order (documents in the order of the data, authors and sources by name), so that
@@ -496,7 +498,7 @@ network_coupling <- function(data, analysis = c("documents", "authors", "sources
                       authors = length(unique(toupper(trimws(unlist(strsplit(as.character(data$AU), sep, fixed = TRUE)))))),
                       sources = length(unique(toupper(trimws(data$SO)))))
   if (length(node) < of_papers) {
-    message(sprintf("coupling_map: %s of %s %s are in the network; the others share no %s with another or are past `n`",
+    message(sprintf("network_coupling: %s of %s %s are in the network; the others share no %s with another or are past `n`",
                     format(length(node), big.mark = ","), format(of_papers, big.mark = ","), analysis,
                     sub("s$", "", field)))
   }
@@ -512,7 +514,7 @@ network_coupling <- function(data, analysis = c("documents", "authors", "sources
                           modularity = modularity, nmi = agree("nmi"), adjusted_rand = agree("adjusted.rand"),
                           kept = seq_along(seeds) == best)
   if (length(seeds) > 1L) {
-    message(sprintf("coupling_map: %s from %d seeds: %d gave the kept partition; agreement with it (NMI) %.2f to %.2f",
+    message(sprintf("network_coupling: %s from %d seeds: %d gave the kept partition; agreement with it (NMI) %.2f to %.2f",
                     cluster, length(seeds), sum(stability$nmi > 1 - 1e-12), min(stability$nmi), max(stability$nmi)))
   }
   # Each paper's normalised citation score, and each entry's papers.
@@ -530,7 +532,7 @@ network_coupling <- function(data, analysis = c("documents", "authors", "sources
   }
   score <- .ff_normalized(year, citations)
   if (anyNA(score)) {
-    message(sprintf("coupling_map: %s papers without a year, a citation count or a cited paper in their year have no impact",
+    message(sprintf("network_coupling: %s papers without a year, a citation count or a cited paper in their year have no impact",
                     format(sum(is.na(score)), big.mark = ",")))
   }
   holders <- switch(analysis,
@@ -570,7 +572,7 @@ network_coupling <- function(data, analysis = c("documents", "authors", "sources
   smallest <- max(0, floor(minfreq * nrow(data) / 1000))
   table$shown <- table$size >= smallest
   if (any(!table$shown)) {
-    message(sprintf("coupling_map: %d of %d clusters have fewer than %s members (minfreq = %s per thousand papers) and are not drawn",
+    message(sprintf("network_coupling: %d of %d clusters have fewer than %s members (minfreq = %s per thousand papers) and are not drawn",
                     sum(!table$shown), nrow(table), format(smallest), format(minfreq)))
   }
   # A cluster's label: the keywords most of its papers carry, or its member of highest impact.
@@ -580,7 +582,7 @@ network_coupling <- function(data, analysis = c("documents", "authors", "sources
       members$name[ordered[1L]]
     }, character(1))
   } else {
-    terms <- .bb_table(data, label_field, NULL, sep, remove, "coupling_map")
+    terms <- .bb_table(data, label_field, NULL, sep, remove, "network_coupling")
     # One spelling per keyword over all the papers, so that two clusters write it alike.
     terms$term <- .bb_one_spelling(terms$term)
     vapply(of_cluster, \(rows) {

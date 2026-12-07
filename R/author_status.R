@@ -303,7 +303,7 @@
 
   if ("AU_CO" %in% names(data)) {
     # The countries of every dated paper, with or without authors read.
-    year <- .bb_number(data$PY)
+    year <- .bb_near_years(data$PY)
     of_paper <- .bb_paper_countries(data, sep)
     spread_over <- lengths(of_paper)
     located <- spread_over > 0L
@@ -768,7 +768,7 @@ authorship_trends <- function(data, n = 20, span = NULL, conf_level = 0.95, adju
   years <- as.numeric(names(per_year))[per_year >= min_papers]
   small <- as.numeric(names(per_year))[per_year < min_papers]
   if (length(small) > 0L) {
-    message(sprintf("author_status: %s with fewer than %s papers %s left out", paste(small, collapse = ", "),
+    message(sprintf("authorship_trends: %s with fewer than %s papers %s left out", paste(small, collapse = ", "),
                     format(min_papers), if (length(small) == 1L) "is" else "are"))
   }
   if (length(years) < 4L) {
@@ -777,7 +777,7 @@ authorship_trends <- function(data, n = 20, span = NULL, conf_level = 0.95, adju
   }
   # Every dated paper of the span is read: the flows of a year look at the years around it.
   dated <- data[!is.na(year), , drop = FALSE]
-  long <- .ay_long(dated, sep, "author_status")
+  long <- .ay_long(dated, sep, "authorship_trends")
   yearly <- .as_yearly(long, dated, years, conf_level, period, window, top, sep, detailed)
   about <- .as_indicators[match(unique(yearly$indicator), .as_indicators$indicator), , drop = FALSE]
   about$label <- sub("PERIOD", format(period), about$label, fixed = TRUE)

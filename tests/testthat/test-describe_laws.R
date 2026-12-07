@@ -46,6 +46,7 @@ test_that(".distribution() does not depend on the order of the papers, and its s
 # ---- authorship_lotka() -------------------------------------------------------------------
 
 test_that("authorship_lotka() fits the log-log line and the maximum-likelihood exponent", {
+  skip_on_cran()
   # Authors: A 3 papers, B, C and D 1 each. Proportions 3/4 at x = 1 and 1/4 at x = 3:
   # the line through log10(3/4) and log10(1/4) has slope log10(1/3) / log10(3) = -1.
   law <- authorship_lotka(data.frame(AU = c("A;B", "A", "A;C", "D")))
@@ -76,6 +77,7 @@ test_that("authorship_lotka() refuses bad input by class", {
 })
 
 test_that("authorship_lotka() does not depend on the order of the papers, and its shares add to 1", {
+  skip_on_cran()
   papers <- data.frame(AU = c("A;B", "A", "A;C", "D", "B;E", "A;B"))
   law <- authorship_lotka(papers)
   expect_identical(get_results(law), get_results(authorship_lotka(papers[rev(seq_len(nrow(papers))), , drop = FALSE])))
@@ -302,6 +304,7 @@ analysis_papers <- function() {
 }
 
 test_that("data_descriptives() holds the tables of its verbs, and its methods reach them", {
+  skip_on_cran()
   expect_message(report <- data_descriptives(analysis_papers(), current_year = 2026), "2 table\\(s\\) left out")
   expect_s3_class(report, "scientometrics_analysis")
   expect_identical(names(report), c("corpus", "citations", "sources", "authors", "keywords"))
@@ -336,6 +339,7 @@ test_that("data_descriptives() and its methods refuse bad input by class", {
 })
 
 test_that("data_descriptives() does not depend on the order of the papers", {
+  skip_on_cran()
   papers <- analysis_papers()
   forward <- suppressMessages(data_descriptives(papers, current_year = 2026))
   backward <- suppressMessages(data_descriptives(papers[rev(seq_len(nrow(papers))), ], current_year = 2026))

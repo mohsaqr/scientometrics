@@ -245,6 +245,7 @@ test_that("`n` is the mobile authors shown: the table lists them and the figures
 })
 
 test_that("the map draws the moves of the authors shown, and says what it leaves out", {
+  skip_on_cran()
   skip_if_not_installed("maps")
   arrows <- function(figure) length(unique(ggplot2::ggplot_build(figure)$data[[4L]]$group))
   movers <- many_movers()
@@ -289,6 +290,7 @@ meeting <- function(heads) {
 }
 
 test_that("no two arrowheads of the map meet", {
+  skip_on_cran()
   skip_if_not_installed("maps")
   # The bundled data: the heads of two arrows lay on each other.
   bundled <- heads_of(plot(quietly(author_mobility(computational_thinking)), type = "map"))

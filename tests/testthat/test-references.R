@@ -819,7 +819,7 @@ test_that("Codex A-7, B-S7, B-Tr3, B-B3, B-M6: every reference verb refuses infi
                     data.frame(references = one, year = c(2000, 2000.5, 2003)))
   verbs <- list(reference_extract, reference_age, reference_turnover, reference_concentration, reference_survival,
                 \(data) reference_trajectories(data, min_citations = 1), \(data) reference_bursts(data, min_citations = 1),
-                reference_years_by_period)
+                reference_periods)
   lapply(bad_years, \(papers) lapply(verbs, \(verb) {
     expect_error(quiet_refs(verb(papers)), class = "scientometrics_bad_input")
   }))
@@ -829,6 +829,7 @@ test_that("Codex A-7, B-S7, B-Tr3, B-B3, B-M6: every reference verb refuses infi
 })
 
 test_that("Codex A-2: a short or non-Latin name is a work; a year or a page alone is not", {
+  skip_if_not(l10n_info()[["UTF-8"]], "letters with an accent have no capitals in the C locale of Linux")
   papers <- data.frame(references = "AI (2001); Иванов И., Т, Ж, 1, pp. 1-2, (2001); (2019); (2019), pp. 3-9; n.d.",
                        year = 2020)
   cited <- quiet_refs(reference_extract(papers))$references
@@ -1008,7 +1009,7 @@ test_that("Codex B (round 2): a table given again has its citing years checked l
   papers <- one_per_citation(data.frame(k = c(1, 1, 2), cited = 1990, year = c(2000, 2001, 2003)))
   verbs <- list(reference_age, reference_turnover, reference_concentration, reference_survival,
                 \(data) reference_trajectories(data, min_citations = 1), \(data) reference_bursts(data, min_citations = 1),
-                reference_years_by_period)
+                reference_periods)
   lapply(c(2000.5, Inf), \(bad) {
     table <- quiet_refs(reference_extract(papers))
     table$references$citing_year[2] <- bad

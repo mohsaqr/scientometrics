@@ -54,6 +54,7 @@ test_that("network_of() gives the collaboration links bibnets counts", {
 })
 
 test_that("plot(type =) draws a ranking as a map or an alluvial, and refuses what it cannot", {
+  skip_if_not_installed("ggalluvial")
   top <- .frequencies(papers, what = "countries")
   expect_error(plot(top, type = "pie"), class = "scientometrics_bad_input")
   expect_error(plot(.frequencies(papers, what = "sources"), type = "map"), class = "scientometrics_bad_input")

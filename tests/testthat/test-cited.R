@@ -22,6 +22,7 @@ network_folder <- function() {
 }
 
 test_that("the networks of papers read without their references, given `cited`, are those of the papers read whole", {
+  skip_on_cran()
   skip_if_not_installed("bibnets")
   skip_if_not_installed("cograph")
   folder <- network_folder()
@@ -45,6 +46,7 @@ test_that("the networks of papers read without their references, given `cited`, 
 })
 
 test_that("invariant: papers in another order, or fewer papers, give the network of those papers", {
+  skip_on_cran()
   skip_if_not_installed("bibnets")
   skip_if_not_installed("cograph")
   folder <- network_folder()
@@ -68,6 +70,7 @@ test_that("invariant: papers in another order, or fewer papers, give the network
 })
 
 test_that("a bad `cited` is refused by class", {
+  skip_on_cran()
   skip_if_not_installed("bibnets")
   skip_if_not_installed("cograph")
   folder <- network_folder()
@@ -114,6 +117,7 @@ citing_folder <- function() {
 }
 
 test_that("every verb that reads the references gives, with `cited`, what it gives of the papers read whole", {
+  skip_on_cran()
   skip_if_not_installed("bibnets")
   folder <- citing_folder()
   whole <- quietly(data_read(folder))
@@ -190,6 +194,7 @@ test_that("reference_clean() of the table is the table of the cleaned papers", {
 })
 
 test_that("the coupling, the trends of the field and the descriptives give, with `cited`, what they give of the papers read whole", {
+  skip_on_cran()
   skip_if_not_installed("bibnets")
   skip_if_not_installed("igraph")
   folder <- citing_folder()
@@ -225,6 +230,7 @@ test_that("a cell is filled when its text is not blank, or its list of reference
 })
 
 test_that("a span with `cited` lays out the references of its papers alone, and gives what the papers read whole give", {
+  skip_on_cran()
   folder <- network_folder()
   on.exit(unlink(folder, recursive = TRUE), add = TRUE, after = FALSE)
   whole <- quietly(data_read(folder))

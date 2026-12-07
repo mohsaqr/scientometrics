@@ -189,7 +189,7 @@
 # A multipartite network: one layer per kind of node, in the order given, and a link between two entries of
 # neighbouring layers for every paper that holds both. `top_n` entries of each layer are kept, the most frequent
 # (one number for all layers, or one per layer). The counts are those of keyword_cooccurrence().
-.an_multipartite <- function(data, layers, top_n, measures, sep, span, remove) {
+.an_multipartite <- function(data, layers, top_n, measures, sep, span, remove, threshold = 0) {
   known <- .ff_fields
   if (anyNA(layers) || !all(layers %in% known)) {
     .bad_input(sprintf("the kinds of node of a network of several kinds must be among %s",
@@ -201,6 +201,7 @@
     .bad_input("`n` must be one whole number of entries for every layer, or one for each layer")
   }
   if (!(is.null(measures) || is.character(measures))) .bad_input("`measures` must be names of centralities of cograph, or NULL")
+  if (!(is.numeric(threshold) && length(threshold) == 1L && !is.na(threshold))) .bad_input("`threshold` must be one number")
   .bb_one_string(sep, "sep")
   .bb_needs_package("bibnets", "networks()")
   .bb_needs_package("cograph", "networks()")
@@ -217,7 +218,7 @@
   quiet <- .bb_remove_quiet(remove)
   # What `remove` leaves out is said once per layer, where the entries of the layer are ranked.
   ranked <- Map(\(layer, how, n) {
-    counted <- .bb_table(data, how$what, how$column, sep, remove, "analyse_networks", only_found = TRUE)
+    counted <- .bb_table(data, how$what, how$column, sep, remove, "networks", only_found = TRUE)
     shown <- min(n, length(counted$name))
     data.frame(layer = rep(layer, shown), name = counted$name[seq_len(shown)], papers = counted$papers[seq_len(shown)],
                stringsAsFactors = FALSE)
@@ -232,6 +233,8 @@
   })
   links <- do.call(rbind, flows)
   if (nrow(links) == 0L) .bad_input("no paper holds entries of two neighbouring layers: the network has no link")
+  links <- links[links$weight >= threshold, , drop = FALSE]
+  if (nrow(links) == 0L) .bad_input(sprintf("no link has a weight of %s or more", format(threshold)))
   entries <- do.call(rbind, unname(ranked))
   # A name is a node once per layer: a name of two layers is told apart by its layer.
   twice <- entries$name %in% entries$name[duplicated(entries$name)]
@@ -241,7 +244,7 @@
   links$to_id <- id_of(links$to_layer, links$to)
   linked <- entries$id %in% c(links$from_id, links$to_id)
   if (any(!linked)) {
-    message(sprintf("analyse_networks: %d of %d entries share no paper with a neighbouring layer and are not nodes",
+    message(sprintf("networks: %d of %d entries have no link to a neighbouring layer and are not nodes",
                     sum(!linked), nrow(entries)))
   }
   entries <- entries[linked, , drop = FALSE]
@@ -251,11 +254,12 @@
                                                         stringsAsFactors = FALSE))
   described <- gsub("_", " ", layers, fixed = TRUE)
   made$meta$construction <- data.frame(
-    step = c("papers", "layers", "link", "kept"),
-    setting = c(format(nrow(data), big.mark = ","), paste(layers, collapse = ", "), "shared papers",
+    step = c("papers", "layers", "link", if (threshold > 0) "threshold", "kept"),
+    setting = c(format(nrow(data), big.mark = ","), paste(layers, collapse = ", "), "shared papers", if (threshold > 0) format(threshold),
                 paste(sprintf("n = %s", format(kept)), collapse = ", ")),
     meaning = c("the papers read", sprintf("one layer for each kind of node, in this order: %s", paste(described, collapse = ", ")),
                 "two entries of neighbouring layers are linked by the papers that hold both; the weight is that number of papers",
+                if (threshold > 0) sprintf("a link is kept at a weight of %s or more", format(threshold)),
                 "the entries on most papers of each layer; an entry with no link to a neighbouring layer is not a node"),
     stringsAsFactors = FALSE)
   made$meta$layers <- layers
@@ -272,7 +276,8 @@
   made$meta$splot <- list(renderer = "network", defaults = style)
   made$meta$properties <- .an_properties(made)
   if (!is.null(measures)) {
-    measured <- cograph::centrality(made, measures = measures)
+    # A stronger tie is a shorter way, as in a network of one kind of node.
+    measured <- suppressMessages(cograph::centrality(made, measures = measures, invert_weights = TRUE))
     nodes <- cograph::get_nodes(made)
     nodes[setdiff(names(measured), "node")] <- measured[match(nodes$label, measured$node), setdiff(names(measured), "node"),
                                                         drop = FALSE]
@@ -372,7 +377,8 @@
 #'
 #' **Periods.** `window` builds the same network, with the same arguments,
 #' in periods of that many years ([bibnets::temporal_network()]) and returns
-#' one network per period.
+#' one network per period. A period with one paper, or without a link, is
+#' left out.
 #'
 #' **Limits.** Only linked nodes are in the network: bibnets returns links,
 #' so an author who never writes with another is not a node. Eigenvector
@@ -582,8 +588,17 @@ networks <- function(data,
   # Several kinds of node: a bipartite, tripartite or n-partite network of the entries that share a paper.
   if (!missing(network) && is.character(network) && length(network) > 1L) {
     if (!is.null(cited)) .bad_input("`cited` is for a network of one kind of node; a network of several kinds reads the references of the papers")
+    # What has no meaning for these links is refused, not passed over.
+    given <- c(type = !missing(type), counting = !missing(counting), similarity = !missing(similarity),
+               min_occur = !missing(min_occur), attention = !missing(attention), by = !missing(by), prune = !missing(prune),
+               filter_top = !missing(filter_top), window = !missing(window), step = !missing(step),
+               strategy = !missing(strategy), match_by = !missing(match_by), column = !missing(column))
+    unused <- c(names(given)[given], names(earlier$rest))
+    if (length(unused) > 0L) {
+      .bad_input(sprintf("a network of several kinds of node has no argument %s", paste(sprintf("`%s`", unused), collapse = ", ")))
+    }
     made <- .an_multipartite(data, network, if (!n_given) 15 else top_n,
-                             if (missing(measures)) c("degree", "strength") else measures, sep, span, remove)
+                             if (missing(measures)) c("degree", "strength") else measures, sep, span, remove, threshold)
     if (!(isTRUE(plot) || isFALSE(plot))) .bad_input("`plot` must be TRUE or FALSE")
     if (plot) print(figure_alluvial(made))
     return(made)
@@ -624,11 +639,11 @@ networks <- function(data,
   # networks it counts "full" without a word, so it is said here.
   place_unused <- what == "authors" && is.null(by) && is.null(attention) && type != "collaboration" && counting %in% .an_by_place
   if (place_unused) {
-    message(sprintf("analyse_networks: bibnets uses counting = \"%s\" for the collaboration of authors only; for type = \"%s\" it counts \"full\"",
+    message(sprintf("networks: bibnets uses counting = \"%s\" for the collaboration of authors only; for type = \"%s\" it counts \"full\"",
                     counting, type))
   }
   remove <- .bb_remove_list(remove)
-  data <- .bb_cited(.bb_check(data), cited, "analyse_networks")
+  data <- .bb_cited(.bb_check(data), cited, "networks")
   .bb_needs_package("bibnets", "networks()")
   .bb_needs_package("cograph", "networks()")
   data <- .bb_span(data, span)
@@ -694,10 +709,12 @@ networks <- function(data,
     return(made)
   }
   # One network per period, built by bibnets::temporal_network() with the same arguments.
+  # The years as whole numbers: bibnets reads a factor by its codes and cuts 2019.9999999 to 2019.
+  prepared$data$PY <- .bb_years(prepared$data$PY)
   periods <- bibnets::temporal_network(prepared$data, build, window = window, step = step, strategy = strategy,
                                        time_col = "PY")
-  if (length(periods) == 0L) .bad_input("no period of `window` years holds a network")
-  year <- .bb_number(data$PY)
+  if (length(periods) == 0L) .bad_input("no period of `window` years holds two papers and a link")
+  year <- .bb_years(data$PY)
   ends <- lapply(strsplit(names(periods), "-", fixed = TRUE), as.numeric)
   made <- Map(\(built, span) as_network(built, data[!is.na(year) & year >= span[1L] & year <= span[2L], , drop = FALSE]),
               periods, ends)

@@ -325,17 +325,17 @@ network_of <- function(data,
     .bb_theme()
 }
 
-# Names the map of the maps package uses where bibliographic data writes another.
-.bb_map_names <- c("UNITED KINGDOM" = "UK", "UNITED STATES" = "USA", "UNITED STATES OF AMERICA" = "USA",
-                   "KOREA" = "South Korea", "SOUTH KOREA" = "South Korea", "REPUBLIC OF KOREA" = "South Korea",
-                   "RUSSIAN FEDERATION" = "Russia", "VIET NAM" = "Vietnam", "CZECHIA" = "Czech Republic",
-                   "MACEDONIA" = "North Macedonia", "TURKIYE" = "Turkey", "T\u00dcRK\u0130YE" = "Turkey",
-                   "U ARAB EMIRATES" = "United Arab Emirates", "PEOPLES R CHINA" = "China",
-                   "IRAN, ISLAMIC REPUBLIC OF" = "Iran", "SYRIAN ARAB REPUBLIC" = "Syria",
-                   "BRUNEI DARUSSALAM" = "Brunei", "COTE D'IVOIRE" = "Ivory Coast",
-                   "TRINIDAD AND TOBAGO" = "Trinidad", "SAINT KITTS AND NEVIS" = "Saint Kitts",
-                   "BOSNIA" = "Bosnia and Herzegovina", "ENGLAND" = "UK", "SCOTLAND" = "UK", "WALES" = "UK",
-                   "NORTH IRELAND" = "UK", "NORTHERN IRELAND" = "UK", "T\u00dcRKIYE" = "Turkey", "TURKIYE" = "Turkey")
+# Names the map of the maps package uses where bibliographic data writes another. Given by stats::setNames(): a
+# name written before `=` is put in the encoding of the session, which loses the letters of Tuerkiye under LC_ALL=C.
+.bb_map_names <- stats::setNames(
+  c("UK", "USA", "USA", "South Korea", "South Korea", "South Korea", "Russia", "Vietnam", "Czech Republic",
+    "North Macedonia", "Turkey", "Turkey", "Turkey", "United Arab Emirates", "China", "Iran", "Syria", "Brunei",
+    "Ivory Coast", "Trinidad", "Saint Kitts", "Bosnia and Herzegovina", "UK", "UK", "UK", "UK", "UK"),
+  c("UNITED KINGDOM", "UNITED STATES", "UNITED STATES OF AMERICA", "KOREA", "SOUTH KOREA", "REPUBLIC OF KOREA",
+    "RUSSIAN FEDERATION", "VIET NAM", "CZECHIA", "MACEDONIA", "TURKIYE", "T\u00dcRK\u0130YE", "T\u00dcRKIYE",
+    "U ARAB EMIRATES", "PEOPLES R CHINA", "IRAN, ISLAMIC REPUBLIC OF", "SYRIAN ARAB REPUBLIC", "BRUNEI DARUSSALAM",
+    "COTE D'IVOIRE", "TRINIDAD AND TOBAGO", "SAINT KITTS AND NEVIS", "BOSNIA", "ENGLAND", "SCOTLAND", "WALES",
+    "NORTH IRELAND", "NORTHERN IRELAND"))
 
 .bb_plot_map <- function(table, about, links = NULL, share = NULL, weight_name = "Weight") {
   if (!(about$kind == "countries" || about$what == "countries")) .bad_input("a map needs a ranking of countries")
@@ -478,7 +478,6 @@ network_of <- function(data,
 #' top <- source_descriptives(papers)
 #' if (requireNamespace("gt", quietly = TRUE)) {
 #'   table <- result_format(top)
-#'   print(table)
 #' }
 #' if (requireNamespace("gt", quietly = TRUE)) {
 #'   latex <- result_format(top, format = "latex", title = TRUE)

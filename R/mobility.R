@@ -2,9 +2,10 @@
 #
 # The taxonomy is that of Robinson-Garcia et al. (2019). The places of an author are read year by year from the
 # papers; the places of the first year are the origin. An author who is later affiliated without any place of the
-# origin has broken with it: a migrant. An author who adds a place while every year keeps a place of the origin is
-# a traveller: directional when the origin is one place, non-directional when the first year already holds several
-# (then no place can be called the origin). An author always in one place is not mobile.
+# origin has broken with it: a migrant. An author with several places whose every year keeps a place of the origin
+# is a traveller: directional when the origin is one place and another is added later, non-directional when the
+# first year already holds several (then no place can be called the origin), whether or not another is added. An
+# author always in one place is not mobile.
 
 # The places of each cell, in their order: an empty place is kept, the last one too ("a;" is two places, the
 # second empty), which strsplit() alone would drop. A missing cell has no place.
@@ -20,6 +21,21 @@
   vapply(slots, \(slot) if (any(nzchar(slot))) max(which(nzchar(slot))) else 0L, integer(1))
 }
 
+# One place, one spelling, so that a change of spelling is not a move. A country written two ways is one country, as
+# country_collaboration() counts it, and an institution is one whatever its capitals. A place is shown in its most
+# used spelling; a country written under several names (England and Scotland, USA and United States) under the one
+# name they share on the map.
+.mo_one_place <- function(place, level) {
+  if (level == "institution") return(.bb_one_spelling(place))
+  key <- .bb_on_unique(place, .bb_country_key)
+  upper <- toupper(place)
+  names_of <- tapply(upper, key, \(written) length(unique(written)))
+  shared <- names_of[key] > 1L
+  on_map <- .bb_map_names[match(key, toupper(.bb_map_names))]
+  if (identical(place, upper)) on_map <- toupper(on_map)
+  unname(ifelse(shared, on_map, .ay_one_name(place, key)))
+}
+
 # One row per author, paper and place. `key` tells the authors apart and `followed_by` says how: by the
 # "identifier" when the data gives the author one, by the written "name" otherwise.
 #
@@ -31,7 +47,7 @@
 .mo_authorships <- function(data, place_column, sep, by_name = TRUE) {
   names_of <- .mo_slots(data$AU, sep)
   places_of <- .mo_slots(data[[place_column]], sep)
-  years <- .bb_number(data$PY)
+  years <- .bb_near_years(data$PY)
   stated <- !is.na(data$AU) & !is.na(data[[place_column]]) & !is.na(years)
   identified <- "author_ids" %in% names(data) && any(!is.na(data$author_ids))
   ids_of <- if (identified) .mo_slots(data$author_ids, sep) else rep(list(character()), nrow(data))
@@ -61,6 +77,7 @@
   long$place <- trimws(unlist(several, use.names = FALSE))
   # An entry with no name is no author a reader could be shown, and one with no place says nothing of a move.
   long <- long[!is.na(long$place) & nzchar(long$place) & toupper(long$place) != "NA" & nzchar(long$name), ]
+  long$place <- .mo_one_place(long$place, if (place_column == "AU_CO") "country" else "institution")
   unnamed <- long$followed_by == "name"
   no_identifier <- length(unique(paste(long$paper, long$key)[unnamed]))
   if (!by_name) long <- long[!unnamed, ]
@@ -115,11 +132,19 @@
 #' * a **migrant** is later affiliated, in at least one year, without any
 #'   place of the origin: the tie with the origin is broken. `returned` says
 #'   whether a place of the origin comes back in a later year;
-#' * a **traveller** adds a place while every year keeps a place of the
-#'   origin. A traveller is `"directional"` when the origin is one place, and
-#'   `"nondirectional"` when the first year already holds several places, so
-#'   that no one place is the origin;
+#' * a **traveller** has several places, and every year keeps a place of the
+#'   origin. A traveller is `"directional"` when the origin is one place and
+#'   another is added later, and `"nondirectional"` when the first year
+#'   already holds several places, so that no one place is the origin. A
+#'   non-directional traveller need not add a place: an author in Japan and
+#'   Korea in the first year and in Japan afterwards is one;
 #' * an author always in one place is **not mobile**.
+#'
+#' A change of spelling is not a move. Capitals are overlooked, and a country
+#' written two ways (`"USA"`, `"United States"`) is one country, as in
+#' [country_collaboration()]; England, Scotland, Wales and Northern Ireland
+#' are the United Kingdom. A country written under several names is shown
+#' under the one they share on the map (`"UK"`).
 #'
 #' Only what the papers show is seen: a move that leaves no paper before or
 #' after it is not found, and the year of a move is the year of the first
@@ -171,8 +196,9 @@
 #'   per mobile author, most papers first: `rank`, `name`, `type`
 #'   (`"migrant"` or `"traveller"`), `direction` (of a traveller),
 #'   `origin` (the places of the first year), `destination` (the first new
-#'   place), `destinations` (every new place, in the order of the first
-#'   paper from each), `first_year`, `move_year` (the year of the first
+#'   place; `NA` for a non-directional traveller), `destinations` (every new
+#'   place, in the order of the first paper from each; `NA` when none is
+#'   added), `first_year`, `move_year` (the year of the first
 #'   paper from a new place), `last_year`, `papers`, `places`, `returned`
 #'   (of a migrant) and `followed_by` (`"identifier"` or `"name"`: how the
 #'   author was followed from paper to paper). Further tables, taken with

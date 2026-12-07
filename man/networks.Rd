@@ -267,7 +267,8 @@ of their weights (Opsahl et al., 2010); eigenvector centrality (Bonacich,
 
 \strong{Periods.} \code{window} builds the same network, with the same arguments,
 in periods of that many years (\code{\link[bibnets:temporal_network]{bibnets::temporal_network()}}) and returns
-one network per period.
+one network per period. A period with one paper, or without a link, is
+left out.
 
 \strong{Limits.} Only linked nodes are in the network: bibnets returns links,
 so an author who never writes with another is not a node. Eigenvector

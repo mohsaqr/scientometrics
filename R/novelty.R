@@ -327,7 +327,7 @@ paper_novelty <- function(data, method = c("commonness"), percentile = 0.1, id =
   pieces$reference <- .cr_key(pieces$reference)
   unread <- is.na(pieces$source)
   if (all(unread)) .bad_input("no reference names a source that can be read")
-  message(sprintf("novelty_index: %s of %s references name a source that can be read; the others are left out",
+  message(sprintf("paper_novelty: %s of %s references name a source that can be read; the others are left out",
                   format(sum(!unread), big.mark = ","), format(length(unread), big.mark = ",")))
   # Each paper with a year and each distinct source it cites, with how many of its distinct references cite it.
   kept <- unique(pieces[!unread & !is.na(year[pieces$paper]), c("paper", "reference", "source"), drop = FALSE])
@@ -348,7 +348,7 @@ paper_novelty <- function(data, method = c("commonness"), percentile = 0.1, id =
   table <- data.frame(paper = ids[dated], year = year[dated], sources = tabulate(cited$paper, nbins = nrow(data))[dated],
                       pairs = ifelse(is.na(at), 0, scored$pairs[at]), commonness = scored$commonness[at],
                       novelty = -log(scored$commonness[at]) + 0, stringsAsFactors = FALSE)
-  message(sprintf("novelty_index: %s of %s papers with a year have pairs and a novelty",
+  message(sprintf("paper_novelty: %s of %s papers with a year have pairs and a novelty",
                   format(sum(!is.na(table$novelty)), big.mark = ","), format(nrow(table), big.mark = ",")))
   rows <- split(seq_len(nrow(table)), table$year)
   years <- do.call(rbind, lapply(names(rows), \(one) {

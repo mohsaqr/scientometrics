@@ -448,6 +448,7 @@ test_that("growth recovers a known growth rate", {
 })
 
 test_that("the laws and indices are those of bibliometrix", {
+  skip_on_cran()
   reference <- fixture()
   laws <- reference$expected$laws
   law <- authorship_lotka(reference$M)
@@ -492,6 +493,7 @@ test_that("the laws and indices are those of bibliometrix", {
 # ---- data_descriptives(): everything at once ----------------------------------------------
 
 test_that("data_descriptives() returns every table, each equal to its own verb", {
+  skip_on_cran()
   reference <- fixture()
   expect_message(report <- data_descriptives(subset(hand_papers(), select = -AU_CO), current_year = 2026), "1 table\\(s\\) left out")
   expect_s3_class(report, "scientometrics_analysis")
@@ -543,6 +545,7 @@ test_that("trends carry the rank within the year and the citations per paper", {
 # ---- span: a range of years -----------------------------------------------------
 
 test_that("span gives the result of the same call on the papers of those years", {
+  skip_on_cran()
   reference <- fixture()
   inside <- subset(reference$M, !is.na(PY) & PY >= 2015 & PY <= 2020)
   year_now <- reference$current_year
@@ -582,6 +585,7 @@ test_that("span gives the result of the same call on the papers of those years",
 # ---- every: one table per period ------------------------------------------------
 
 test_that("every gives each period the result of the same call on its papers", {
+  skip_on_cran()
   reference <- fixture()
   year_now <- reference$current_year
   decade <- subset(reference$M, !is.na(PY) & PY >= 2010 & PY <= 2019)
@@ -693,6 +697,7 @@ test_that("bootstrap intervals repeat with a seed, on one process or two, and le
 # ---- result object -------------------------------------------------------------
 
 test_that("the result is a tidy data frame with print, summary and plot", {
+  skip_on_cran()
   top <- .frequencies(hand_papers(), what = "authors")
   expect_s3_class(top, "scientometrics_result")
   expect_identical(class(plain(top)), "data.frame")
@@ -833,6 +838,7 @@ test_that("every figure has no title and one size of text", {
 })
 
 test_that("figure_save() writes every figure of a report into a folder", {
+  skip_on_cran()
   papers <- data.frame(SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A"),
                        AU = c("A X;B Y", "A X", "B Y", "C Z"), PY = c(2020, 2020, 2021, 2022),
                        TC = c(3, 0, 1, 2), stringsAsFactors = FALSE)
@@ -880,6 +886,7 @@ test_that("a name written in small letters takes capitals in figures, and what i
 })
 
 test_that("names read in title case in figures, and the option keeps them as stored", {
+  skip_if_not(l10n_info()[["UTF-8"]], "letters with an accent have no capitals in the C locale of Linux")
   # Hand-written expectations for each rule.
   expect_identical(
     .bb_title_case(c("MACHINE LEARNING", "NLP", "AI", "HUMAN-COMPUTER INTERACTION", "JOURNAL OF THE LEARNING SCIENCES",

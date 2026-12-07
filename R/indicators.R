@@ -385,15 +385,17 @@ citation_normalised <- function(data, by = c("papers", "authors", "sources", "co
   n <- .bb_n(n)
   .bb_whole(min_papers, "min_papers")
   .bb_one_string(citations, "citations")
+  # `cited_by_count` names the tag TC in data that has the tags alone.
+  if (!citations %in% names(data)) citations <- .bb_tag_names(citations)
   .bb_one_string(sep, "sep")
   .bb_needs(data, c("SR", "PY", citations))
   cited_by <- .bb_number(data[[citations]])
   years <- .bb_number(data$PY)
   usable <- !is.na(years) & !is.na(cited_by)
   if (!any(usable)) .bad_input(sprintf("no paper has both a year and `%s`", citations))
-  if (any(is.na(years))) message(sprintf("normalized_citations: %d papers without a year are left out", sum(is.na(years))))
+  if (any(is.na(years))) message(sprintf("citation_normalised: %d papers without a year are left out", sum(is.na(years))))
   if (any(!is.na(years) & is.na(cited_by))) {
-    message(sprintf("normalized_citations: %d papers without `%s` are left out", sum(!is.na(years) & is.na(cited_by)),
+    message(sprintf("citation_normalised: %d papers without `%s` are left out", sum(!is.na(years) & is.na(cited_by)),
                     citations))
   }
   # The reference of each paper: the mean citations of the papers of its year in the data.
@@ -403,7 +405,7 @@ citation_normalised <- function(data, by = c("papers", "authors", "sources", "co
   year_mean <- .bb_sum_by(cited_by[usable], slot[usable], length(year_list)) / per_year
   uncited <- year_mean <= 0
   if (any(uncited)) {
-    message(sprintf("normalized_citations: no paper of %s is cited: their %d papers have no ratio",
+    message(sprintf("citation_normalised: no paper of %s is cited: their %d papers have no ratio",
                     paste(year_list[uncited], collapse = ", "), sum(per_year[uncited])))
   }
   reference <- ifelse(usable, year_mean[slot], NA_real_)
@@ -452,7 +454,7 @@ citation_normalised <- function(data, by = c("papers", "authors", "sources", "co
   held <- held[!duplicated(held$row * (length(entry) + 1) + entry), , drop = FALSE]
   without <- sum(usable) - length(unique(held$row))
   if (without > 0L) {
-    message(sprintf("normalized_citations: %d papers without an entry of %s are left out of the %s (they stay in the means of their years)",
+    message(sprintf("citation_normalised: %d papers without an entry of %s are left out of the %s (they stay in the means of their years)",
                     without, by, by))
   }
   if (nrow(held) == 0L) .bad_input(sprintf("no paper with a year and citations has an entry of %s", by))
@@ -491,7 +493,7 @@ citation_normalised <- function(data, by = c("papers", "authors", "sources", "co
   }
   few <- table$papers < min_papers
   if (any(few)) {
-    message(sprintf("normalized_citations: %s of %s %s with fewer than %s papers are left out (min_papers)",
+    message(sprintf("citation_normalised: %s of %s %s with fewer than %s papers are left out (min_papers)",
                     format(sum(few), big.mark = ","), format(bins, big.mark = ","), by, format(min_papers)))
     table <- table[!few, , drop = FALSE]
   }
@@ -1060,8 +1062,9 @@ field_lifecycle <- function(data, year = "PY", drop_last = FALSE, forecast = 0, 
   if (!(is.numeric(conf_level) && length(conf_level) == 1L && !is.na(conf_level) && conf_level > 0 && conf_level < 1)) {
     .bad_input("`conf_level` must be one number between 0 and 1")
   }
-  years <- .bb_number(data[[year]])
-  if (anyNA(years)) message(sprintf("life_cycle: %d papers without a year are left out", sum(is.na(years))))
+  # The curve is fitted to whole years: a fractional or infinite year is refused.
+  years <- .bb_years(data[[year]], .bb_tidy_names(year))
+  if (anyNA(years)) message(sprintf("field_lifecycle: %d papers without a year are left out", sum(is.na(years))))
   years <- years[!is.na(years)]
   if (length(years) == 0L) .bad_input(sprintf("`%s` holds no year", year))
   period <- seq(min(years), max(years) - if (drop_last) 1 else 0)
@@ -1109,10 +1112,12 @@ field_lifecycle <- function(data, year = "PY", drop_last = FALSE, forecast = 0, 
     conf_low = c(k * exp(-reach[[1L]] / k), base + peak - reach[[2L]], delta * exp(-reach[[3L]] / delta), NA, NA, NA, NA),
     conf_high = c(k * exp(reach[[1L]] / k), base + peak + reach[[2L]], delta * exp(reach[[3L]] / delta), NA, NA, NA, NA),
     stringsAsFactors = FALSE)
-  beyond <- base + peak > max(period)
-  if (beyond) {
-    message(sprintf("life_cycle: the fitted peak (%.1f) is after the last year of the data (%d): K and the peak are extrapolations",
-                    base + peak, max(period)))
+  after <- base + peak > max(period)
+  before <- base + peak < min(period)
+  if (after || before) {
+    message(sprintf("field_lifecycle: the fitted peak (%.1f) is %s year of the data (%d): K and the peak are extrapolations",
+                    base + peak, if (after) "after the last" else "before the first",
+                    if (after) max(period) else min(period)))
   }
   fitted <- .lc_annual(t, k, peak, delta)
   residual <- papers - fitted
@@ -1122,7 +1127,7 @@ field_lifecycle <- function(data, year = "PY", drop_last = FALSE, forecast = 0, 
   spread <- sum((papers - mean(papers))^2)
   fit <- data.frame(measure = c("converged", "iterations", "years", "peak_in_data", "r_squared", "rmse", "aic", "bic"),
                     value = c(as.numeric(converged), if (converged) model$convInfo$finIter else NA_real_, n_years,
-                              as.numeric(!beyond),
+                              as.numeric(!after && !before),
                               if (spread > 0) 1 - sse / spread else NA_real_, sqrt(sse / n_years),
                               n_years * log(sse / n_years) + 2 * 3, n_years * log(sse / n_years) + 3 * log(n_years)),
                     stringsAsFactors = FALSE)

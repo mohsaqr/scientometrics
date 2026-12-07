@@ -51,7 +51,7 @@
   long <- data.frame(paper = paper, author = author, position = sequence(size[size > 0L]), size = size[paper],
                      stringsAsFactors = FALSE)
   if (years) {
-    long$year <- .bb_number(data$PY)[paper]
+    long$year <- .bb_near_years(data$PY)[paper]
     undated <- is.na(long$year)
     if (any(undated)) {
       message(sprintf("%s: %s papers without a year are left out", caller,
@@ -375,7 +375,7 @@ author_positions <- function(data, n = 20,
 authorship_order <- function(data, intentional = FALSE, sep = ";", span = NULL) {
   if (!(isTRUE(intentional) || isFALSE(intentional))) .bad_input("`intentional` must be TRUE or FALSE")
   data <- .bb_span(.bb_check(data), span)
-  long <- .ay_long(data, sep, "author_order", years = FALSE)
+  long <- .ay_long(data, sep, "authorship_order", years = FALSE)
   long <- long[long$size > 1L, , drop = FALSE]
   if (nrow(long) == 0L) .bad_input("no paper has two authors or more")
   # The order of the names, the same on every system: family name, then given name.
@@ -490,7 +490,7 @@ authorship_order <- function(data, intentional = FALSE, sep = ";", span = NULL) 
 authorship_turnover <- function(data, window = NULL, gender = NULL, sep = ";", span = NULL) {
   if (!is.null(window)) .bb_whole(window, "window")
   data <- .bb_span(.bb_check(data), span)
-  long <- .ay_long(data, sep, "author_turnover")
+  long <- .ay_long(data, sep, "authorship_turnover")
   seen <- unique(long[c("author", "year")])
   seen <- seen[order(seen$author, seen$year, method = "radix"), ]
   rows <- nrow(seen)
@@ -520,7 +520,7 @@ authorship_turnover <- function(data, window = NULL, gender = NULL, sep = ";", s
   table <- by_year(if (.gd_one(gender)) groups == gender else rep(TRUE, rows))
   compared <- if (identical(gender, "compared")) .gd_by(groups, by_year)
   if (any(unknown)) {
-    message(sprintf("author_turnover: %s: too close to the ends of the data to tell the classes apart; they are NA",
+    message(sprintf("authorship_turnover: %s: too close to the ends of the data to tell the classes apart; they are NA",
                     paste(years[unknown], collapse = ", ")))
   }
   .bb_result(table, "turnover", "authors",
@@ -655,7 +655,7 @@ authorship_joiners <- function(data, burn_in = 1, repeat_links = FALSE, gender =
   .bb_whole(burn_in, "burn_in", least = 0)
   if (!(isTRUE(repeat_links) || isFALSE(repeat_links))) .bad_input("`repeat_links` must be TRUE or FALSE")
   data <- .bb_span(.bb_check(data), span)
-  long <- .ay_long(data, sep, "author_joiners")
+  long <- .ay_long(data, sep, "authorship_joiners")
   code <- match(long$author, unique(long$author))
   first_year <- as.vector(tapply(long$year, code, min))
   newcomer <- first_year[code] == long$year
@@ -700,7 +700,7 @@ authorship_joiners <- function(data, burn_in = 1, repeat_links = FALSE, gender =
   history <- years < min(years) + burn_in
   table[history, setdiff(names(table), c("year", "papers", "authorships", "multi_authored"))] <- NA
   if (any(history)) {
-    message(sprintf("author_joiners: %s %s as history only; %s NA", paste(years[history], collapse = ", "),
+    message(sprintf("authorship_joiners: %s %s as history only; %s NA", paste(years[history], collapse = ", "),
                     if (sum(history) == 1L) "serves" else "serve", if (sum(history) == 1L) "its measures are" else "their measures are"))
   }
   # By gender: the newcomers among the authorships of each. A team has no gender, so freshness stays one.
@@ -861,7 +861,7 @@ authorship_survival <- function(data, buffer = 3, burn_in = 0, transients = TRUE
     .bad_input("`conf_level` must be one number between 0 and 1")
   }
   data <- .bb_span(.bb_check(data), span)
-  long <- .ay_long(data, sep, "author_survival")
+  long <- .ay_long(data, sep, "authorship_survival")
   start <- min(long$year)
   end <- max(long$year)
   code <- match(long$author, unique(long$author))
@@ -872,7 +872,7 @@ authorship_survival <- function(data, buffer = 3, burn_in = 0, transients = TRUE
   early <- career$first < start + burn_in
   if (all(early)) .bad_input("`burn_in` leaves no cohort: the data covers fewer years")
   if (any(early)) {
-    message(sprintf("author_survival: the cohorts of %s to %s (%s authors) are left out by `burn_in`", format(start),
+    message(sprintf("authorship_survival: the cohorts of %s to %s (%s authors) are left out by `burn_in`", format(start),
                     format(start + burn_in - 1), format(sum(early), big.mark = ",")))
     career <- career[!early, , drop = FALSE]
   }
@@ -924,7 +924,7 @@ authorship_survival <- function(data, buffer = 3, burn_in = 0, transients = TRUE
     list(gender = .gd_by(groups, \(inside) pooled(inside)$row),
          gender_survival = .gd_by(groups, \(inside) pooled(inside)$curve %||% data.frame()))
   }
-  message(sprintf("author_survival: a last paper in %s or later is not an exit (buffer = %s); %s of %s authors are still active",
+  message(sprintf("authorship_survival: a last paper in %s or later is not an exit (buffer = %s); %s of %s authors are still active",
                   format(end - buffer + 1), format(buffer), format(sum(table$active), big.mark = ","),
                   format(sum(table$followed), big.mark = ",")))
   .bb_result(table, "cohorts", "authors",
@@ -967,10 +967,12 @@ authorship_survival <- function(data, buffer = 3, burn_in = 0, transients = TRUE
 }
 
 .bb_plot_teams <- function(table, about) {
-  table$node <- 100 * table$node_freshness
-  table$link <- 100 * table$link_freshness
-  .ay_lines(.ay_series(table, "year", c("Newcomers among authorships" = "percent_newcomers", "Node freshness" = "node",
-                                        "Link freshness" = "link")), "%")
+  newcomers <- .ay_series(table, "year", c("Newcomers among authorships" = "percent_newcomers"))
+  # Freshness belongs to a team: the table of the women or of the men alone does not have it.
+  fresh <- if ("node_freshness" %in% names(table)) {
+    .ay_series(table, "year", c("Node freshness" = "node_freshness", "Link freshness" = "link_freshness"), scale = 100)
+  }
+  .ay_lines(rbind(newcomers, fresh), "%")
 }
 
 .bb_plot_alphabetical <- function(table, about) {

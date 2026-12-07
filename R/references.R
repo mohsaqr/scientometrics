@@ -339,7 +339,7 @@ reference_extract <- function(data, identity = c("work", "text"), cores = 1, sep
   .bb_whole(cores, "cores")
   if (!is.finite(cores)) .bad_input("`cores` must be one whole number, 1 or more")
   if (.rf_is_table(data)) .bad_input("`data` is already a table of references; give the papers")
-  long <- .rf_input(data, identity, sep, span, "reference_table", FALSE, id, cores)
+  long <- .rf_input(data, identity, sep, span, "reference_extract", FALSE, id, cores)
   .bb_result(long, "reference_table", "references",
              sprintf("%s references to %s cited works, identity \"%s\"", format(nrow(long), big.mark = ","),
                      format(length(unique(stats::na.omit(long$work))), big.mark = ","), identity),
@@ -1881,7 +1881,7 @@ reference_periods <- function(data, width = 5, n = 10, cited_span = NULL, identi
                                 cited_span[1L] <= cited_span[2L])) {
     .bad_input("`cited_span` must be two years, the first and the last, such as c(1850, 2000)")
   }
-  long <- .rf_input(.rf_cited(data, cited), identity, sep, span, "reference_years_by_period", given_identity)
+  long <- .rf_input(.rf_cited(data, cited), identity, sep, span, "reference_periods", given_identity)
   # The periods are cut from the citing years of every paper with a reference, before any reference is left out:
   # leaving out references (without a year, outside `cited_span`, after their period) never moves or drops a
   # period. A period with no paper that has a reference has nothing to show and is not a row.
@@ -1897,7 +1897,7 @@ reference_periods <- function(data, width = 5, n = 10, cited_span = NULL, identi
   ends_of <- pmin(long$start + width - 1, last)
   ahead <- long$cited_year > ends_of
   if (any(ahead)) {
-    message(sprintf("reference_years_by_period: %s references to a year after the end of their period are left out",
+    message(sprintf("reference_periods: %s references to a year after the end of their period are left out",
                     format(sum(ahead), big.mark = ",")))
     long <- long[!ahead, , drop = FALSE]
     if (nrow(long) == 0L) .bad_input("no reference has a year at or before the end of its citing period")
@@ -1909,7 +1909,7 @@ reference_periods <- function(data, width = 5, n = 10, cited_span = NULL, identi
   ends <- pmin(starts + width - 1, last)
   no_axis <- starts[ends < lowest]
   if (length(no_axis) > 0L) {
-    message(sprintf("reference_years_by_period: %s: the period ends before the first cited year kept (%s): it has no row",
+    message(sprintf("reference_periods: %s: the period ends before the first cited year kept (%s): it has no row",
                     paste(.rf_period_label(no_axis, pmin(no_axis + width - 1, last)), collapse = ", "), format(lowest)))
   }
   periods <- do.call(rbind, lapply(setdiff(starts, no_axis), \(start) {
@@ -1928,7 +1928,7 @@ reference_periods <- function(data, width = 5, n = 10, cited_span = NULL, identi
   periods$start <- NULL
   periods$end <- NULL
   rownames(periods) <- NULL
-  message(sprintf("reference_years_by_period: %d periods of %d years; %d cited years are peaks of a period, %d sticky",
+  message(sprintf("reference_periods: %d periods of %d years; %d cited years are peaks of a period, %d sticky",
                   length(starts) - length(no_axis), width, nrow(peaks), sum(peaks$sticky)))
   .bb_result(periods, "reference_years_by_period", "references",
              sprintf("Multi-RPYS: %d periods of %d citing years", length(starts) - length(no_axis), width),

@@ -38,7 +38,7 @@
   links <- matched$links[matched$links$candidates == 1L, , drop = FALSE]
   tied <- unique(matched$links[matched$links$candidates > 1L, c("citing", "reference"), drop = FALSE])
   if (nrow(tied) > 0L) {
-    message(sprintf(paste0("disruption_index: %s references that match several papers equally well are read as works ",
+    message(sprintf(paste0("citation_disruption: %s references that match several papers equally well are read as works ",
                            "outside the data, not as citations of each"), format(nrow(tied), big.mark = ",")))
   }
   itself <- matched$itself
@@ -56,7 +56,8 @@
   code_of <- \(text) match(work, works)[match(text, texts)]
   pieces$code <- code_of(pieces$reference)
   pieces <- pieces[!is.na(pieces$code), , drop = FALSE]
-  if (nrow(pieces) == 0L) .bad_input("no reference names a cited work (each is a year alone or has no year)")
+  # A reference without a key ("10.1234/123", a DOI alone) is still a citation when it is matched to a paper.
+  if (nrow(pieces) == 0L && nrow(links) == 0L) .bad_input("no reference names a cited work (each is a year alone or has no year)")
   link_code <- code_of(links$reference)
   self_code <- code_of(itself$reference)
   # The papers each work is matched to, by any of its spellings, in any paper.
@@ -412,22 +413,22 @@ citation_disruption <- function(data, window = 5, shared = 5, min_citations = 1,
                       window_complete = seen, stringsAsFactors = FALSE)
   rownames(table) <- NULL
   if (graph$self > 0L) {
-    message(sprintf("disruption_index: %s references of a paper to itself are not counted as references",
+    message(sprintf("citation_disruption: %s references of a paper to itself are not counted as references",
                     format(graph$self, big.mark = ",")))
   }
   if (graph$aliased > 0L) {
-    message(sprintf(paste0("disruption_index: %s citations between papers come from a spelling the matching missed ",
+    message(sprintf(paste0("citation_disruption: %s citations between papers come from a spelling the matching missed ",
                            "of a work matched to that paper elsewhere (same key, `identity = \"%s\"`)"),
                     format(graph$aliased, big.mark = ","), identity))
   }
   # A year whose papers hold no references hides its papers as citers: the papers of the years before it
   # have fewer citers in view. Said, not corrected.
   if (length(blind)) {
-    message(sprintf(paste0("disruption_index: no paper of %s holds references%s; papers of the years before have ",
+    message(sprintf(paste0("citation_disruption: no paper of %s holds references%s; papers of the years before have ",
                            "fewer citers in view and their windows are not complete"), .dr_runs(blind),
                     if (length(absent)) sprintf(" (%s: no paper in the data)", .dr_runs(absent)) else ""))
   }
-  message(sprintf(paste0("disruption_index: %s papers with a year, %s with references, %s with a disruption ",
+  message(sprintf(paste0("citation_disruption: %s papers with a year, %s with references, %s with a disruption ",
                          "(at least %s references and %s citations in %s years); %s of them with a complete window ",
                          "(up to %s)"),
                   format(length(dated), big.mark = ","), format(sum(with_references), big.mark = ","),

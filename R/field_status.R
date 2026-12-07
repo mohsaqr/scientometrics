@@ -100,7 +100,7 @@
   chi_squared <- if (spread > 0) sum(time * (part - whole * share))^2 / spread else 0
   armitage <- list(statistic = chi_squared, p.value = stats::pchisq(chi_squared, df = 1, lower.tail = FALSE))
   centred <- time - mean(time)
-  fit <- stats::glm(cbind(part, whole - part) ~ centred, family = stats::quasibinomial())
+  fit <- .bb_glm(cbind(part, whole - part) ~ centred, family = stats::quasibinomial())
   if (!fit$converged) {
     warning(warningCondition("the logistic regression of a share on the years did not converge; its odds ratio is NA",
                              class = "scientometrics_no_converge", call = NULL))
@@ -344,16 +344,15 @@
   series <- list(papers = .ft_rows(years, .ft_count(year, years, dated), n = .ft_count(year, years, dated)))
 
   if (has("AU")) {
-    size <- .bb_tokens(data, "authors", NULL, sep)$per_paper
     # A missing author list is no author, not one: as authorship_collaboration() reads it.
-    size[is.na(data$AU)] <- 0L
+    size <- .bb_tokens(data, "authors", NULL, sep)$per_paper
     authored <- dated & size > 0L
     series$degree_of_collaboration <- .ft_share(year, years, size > 1L, authored, conf_level)
     series$collaborative_index <- .ft_mean(year, years, ifelse(authored, size, NA_real_), conf_level)
     series$collaborative_coefficient <- .ft_mean(year, years, ifelse(authored, 1 - 1 / size, NA_real_), conf_level)
     # An author is new in the year of the first paper the data holds: read among all the years of the data,
     # the years before the span too. The first year of the data has nothing before it.
-    long <- .ay_long(data, sep, "field_status")
+    long <- .ay_long(data, sep, "field_trends")
     seen <- unique(long[c("author", "year")])
     first <- tapply(seen$year, seen$author, min)
     new <- unname(first[seen$author]) == seen$year
@@ -913,7 +912,7 @@ field_trends <- function(data, span = NULL, conf_level = 0.95, adjust = "none", 
   years <- as.numeric(names(per_year))[per_year >= min_papers]
   small <- as.numeric(names(per_year))[per_year < min_papers]
   if (length(small) > 0L) {
-    message(sprintf("field_status: %s with fewer than %s papers %s left out", paste(small, collapse = ", "),
+    message(sprintf("field_trends: %s with fewer than %s papers %s left out", paste(small, collapse = ", "),
                     format(min_papers), if (length(small) == 1L) "is" else "are"))
   }
   if (length(years) < 4L) {
@@ -961,7 +960,7 @@ field_trends <- function(data, span = NULL, conf_level = 0.95, adjust = "none", 
 # four years: there is nothing to test.
 .ft_entry_tests <- function(table, span, per_year, conf_level, adjust) {
   held <- per_year > 0
-  if (sum(held) < 4L) return(NULL)
+  if (sum(held) < 4L || nrow(table) == 0L) return(NULL)
   whole <- per_year[held]
   time <- span[held]
   alpha <- 1 - conf_level

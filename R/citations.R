@@ -768,7 +768,7 @@ reference_ranking <- function(data, field = c("article", "author", "source"), n 
   if (any(fragment)) {
     dropped <- fragment[match(cited$reference, spellings)]
     if (all(dropped)) .bad_input(sprintf("`%s` holds no reference that names a work", column))
-    message(sprintf("cited_references: %s pieces name no work (no comma or no word), such as \"%s\" (%s appearances), left out",
+    message(sprintf("reference_ranking: %s pieces name no work (no comma or no word), such as \"%s\" (%s appearances), left out",
                     format(sum(fragment), big.mark = ","), spellings[which(fragment)[1L]],
                     format(sum(dropped), big.mark = ",")))
     cited <- cited[!dropped, , drop = FALSE]
@@ -894,7 +894,7 @@ reference_ranking <- function(data, field = c("article", "author", "source"), n 
   source_of <- .ct_sources(spelling)
   unread <- sum(is.na(source_of))
   if (unread > 0L) {
-    message(sprintf("cited_references: %s of %s distinct references name no source that can be read (books, reports, other forms)",
+    message(sprintf("reference_ranking: %s of %s distinct references name no source that can be read (books, reports, other forms)",
                     format(unread, big.mark = ","), format(length(spelling), big.mark = ",")))
   }
   if (unread == length(spelling)) .bad_input("no reference names a source that can be read")
@@ -918,7 +918,7 @@ reference_ranking <- function(data, field = c("article", "author", "source"), n 
   if (nrow(named) == 0L) .bad_input("no reference names an author")
   unnamed <- length(spelling) - length(unique(named$reference))
   if (unnamed > 0L) {
-    message(sprintf("cited_references: %s of %s distinct references name no author (organisations, reports, other forms)",
+    message(sprintf("reference_ranking: %s of %s distinct references name no author (organisations, reports, other forms)",
                     format(unnamed, big.mark = ","), format(length(spelling), big.mark = ",")))
   }
   names_of <- unique(named$author)
