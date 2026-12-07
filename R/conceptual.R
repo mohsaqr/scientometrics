@@ -48,6 +48,22 @@
   list(row = row, term = term)
 }
 
+# The terms that tell papers apart: a term in every paper is left out, and with it the papers that had no other
+# term, after which another term can be in every paper left; so the rule is applied until no term is.
+.cs_separating <- function(terms, papers_of, code, row) {
+  papers <- length(unique(row[code %in% terms]))
+  everywhere <- papers_of[terms] == papers
+  if (any(everywhere)) .cs_separating(terms[!everywhere], papers_of, code, row) else terms
+}
+
+# A plane needs two dimensions with inertia: coordinates are divided by the singular value, and one that is zero
+# up to rounding would place the terms by noise.
+.cs_plane_exists <- function(eigenvalues, keep) {
+  if (any(eigenvalues[seq_len(keep)] < 1e-12)) {
+    .bad_input("the papers have too few different sets of terms for a map of two dimensions; lower `min_degree`")
+  }
+}
+
 # Correspondence analysis of a table `x` with no empty row or column, in base
 # R: the singular value decomposition of the standardised residuals. Returns
 # the singular values of the `dims` non-trivial dimensions and the standard
@@ -61,11 +77,13 @@
   dims <- min(dim(x)) - 1L
   if (ncol(x) <= nrow(x)) {
     eig <- eigen(crossprod(residuals), symmetric = TRUE)
+    .cs_plane_exists(eig$values, keep)
     values <- sqrt(pmax(eig$values[seq_len(dims)], 0))
     right <- eig$vectors[, seq_len(keep), drop = FALSE]
     left <- (residuals %*% right) / rep(values[seq_len(keep)], each = nrow(x))
   } else {
     eig <- eigen(tcrossprod(residuals), symmetric = TRUE)
+    .cs_plane_exists(eig$values, keep)
     values <- sqrt(pmax(eig$values[seq_len(dims)], 0))
     left <- eig$vectors[, seq_len(keep), drop = FALSE]
     right <- crossprod(residuals, left) / rep(values[seq_len(keep)], each = ncol(x))
@@ -87,6 +105,7 @@
   share <- colMeans(x)
   scaled <- sweep(sweep(x, 2L, share), 2L, sqrt(share * (1 - share)), "/")
   eig <- eigen(crossprod(scaled) / papers, symmetric = TRUE)
+  .cs_plane_exists(eig$values, keep)
   values <- sqrt(pmax(eig$values, 0) / terms)
   vectors <- eig$vectors[, seq_len(keep), drop = FALSE]
   row_standard <- (scaled %*% vectors) / rep(sqrt(eig$values[seq_len(keep)]), each = papers)
@@ -191,8 +210,11 @@
 #'   eigenvalues add to 1. The same numbers as
 #'   `ca::mjca(lambda = "indicator")`, which bibliometrix uses.
 #' * `"MDS"`, metric multidimensional scaling ([stats::cmdscale()]) of one
-#'   minus the association strength of each pair of terms, the papers they
-#'   share over the product of their papers (van Eck & Waltman, 2009).
+#'   minus the association strength of each pair of terms (van Eck & Waltman,
+#'   2009). With `binary = TRUE` the strength is the papers they share over
+#'   the product of their papers. With `binary = FALSE` the times a term is
+#'   written take the place of the papers, as in bibliometrix: the sum of
+#'   their products for a pair, and the sum of the squares for each term.
 #'   No paper is placed and no paper table is made.
 #'
 #' `coordinates` says how the terms and papers are scaled. bibliometrix
@@ -418,12 +440,13 @@ theme_structure <- function(data, field = c("keywords", "keywords_plus", "titles
   kept_rows <- sort(unique(found$row[in_table]))
   terms <- names_all[kept_terms]
   if (method == "MCA" && length(kept_rows) > 0L) {
-    everywhere <- papers_of[kept_terms] == length(kept_rows)
+    separating <- .cs_separating(kept_terms, papers_of, code, found$row)
+    everywhere <- !(kept_terms %in% separating)
     if (any(everywhere)) {
       message(sprintf("%s: %d terms are in every paper kept and separate none (%s); left out", caller, sum(everywhere),
                       paste(utils::head(terms[everywhere], 5L), collapse = " | ")))
-      kept_terms <- kept_terms[!everywhere]
-      terms <- terms[!everywhere]
+      kept_terms <- separating
+      terms <- names_all[kept_terms]
       in_table <- code %in% kept_terms
       kept_rows <- sort(unique(found$row[in_table]))
     }

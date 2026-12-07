@@ -175,8 +175,11 @@ term placed at its category "present" (Le Roux & Rouanet, 2010). The
 eigenvalues add to 1. The same numbers as
 \code{ca::mjca(lambda = "indicator")}, which bibliometrix uses.
 \item \code{"MDS"}, metric multidimensional scaling (\code{\link[stats:cmdscale]{stats::cmdscale()}}) of one
-minus the association strength of each pair of terms, the papers they
-share over the product of their papers (van Eck & Waltman, 2009).
+minus the association strength of each pair of terms (van Eck & Waltman,
+2009). With \code{binary = TRUE} the strength is the papers they share over
+the product of their papers. With \code{binary = FALSE} the times a term is
+written take the place of the papers, as in bibliometrix: the sum of
+their products for a pair, and the sum of the squares for each term.
 No paper is placed and no paper table is made.
 }
 

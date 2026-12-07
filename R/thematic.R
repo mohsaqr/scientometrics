@@ -16,7 +16,7 @@
 # The attribute `written` counts every writing of a term, a term written twice in
 # a paper twice: bibliometrix orders its terms so.
 .tm_terms <- function(data, column, sep) {
-  parts <- strsplit(as.character(data[[column]]), sep, fixed = TRUE)
+  parts <- strsplit(as.character(.bb_flat_field(data[[column]], column)), sep, fixed = TRUE)
   paper <- rep.int(seq_len(nrow(data)), lengths(parts))
   term <- toupper(trimws(unlist(parts, use.names = FALSE)))
   term <- gsub("^[\"']+|[\"']+$", "", term)
@@ -67,6 +67,9 @@
 
 # The partition of `graph` by `cluster`, after the random state is set to `seed`.
 .tm_partition <- function(graph, cluster, resolution, seed) {
+  if (cluster == "spinglass" && !igraph::is_connected(graph)) {
+    .bad_input("`cluster = \"spinglass\"` needs a network in one piece, and this one has several; choose another `cluster`")
+  }
   set.seed(seed)
   groups <- switch(cluster,
                    louvain = igraph::cluster_louvain(graph, resolution = resolution %||% 1),

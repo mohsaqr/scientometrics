@@ -140,7 +140,7 @@
   table$value <- axis$value
   table$citations <- table$citations_per_paper * table$papers
   entries <- levels(table$name)
-  if (length(entries) > 8L) .bad_input("type = \"citations\" draws at most 8 entries; ask keyword_trends() for a smaller `n`")
+  if (length(entries) > 8L) .bad_input("type = \"citations\" draws at most 8 entries; run the trends with `n` of 8 or fewer")
   marked <- table[table$papers > 0L & !is.na(table$citations), ]
   ggplot2::ggplot(table, ggplot2::aes(x = .data$year, y = .data$value)) +
     ggplot2::geom_line(ggplot2::aes(colour = .data$name, linetype = .data$name), linewidth = .bb_lw(0.8), na.rm = TRUE) +
@@ -236,7 +236,7 @@
   table <- .bb_ordered(.bb_room(table, entries = 9L, groups = 9L))
   entries <- rev(levels(table$name))
   table$name <- factor(table$name, levels = entries)
-  table$group <- factor(.bb_short(as.character(table$by), 34L), levels = .bb_short(levels(table$by), 34L))
+  table$group <- .bb_short_factor(table$by, 34L)
   # The share of each entry among the entries drawn for its group.
   table$percent_by <- 100 * table$papers / stats::ave(table$papers, table$by, FUN = sum)
   ggplot2::ggplot(table, ggplot2::aes(x = .data$name, y = .data$percent_by, fill = .data$name)) +
@@ -254,6 +254,12 @@
                    strip.text = ggplot2::element_text(face = "bold", margin = ggplot2::margin(1, 0, 6, 0)),
                    strip.clip = "off", legend.key.size = ggplot2::unit(4, "mm"),
                    panel.spacing = ggplot2::unit(2, "mm"))
+}
+
+# A factor with its levels shortened to `width`. Two levels with one beginning are told apart by a number.
+.bb_short_factor <- function(values, width) {
+  levels(values) <- make.unique(.bb_short(levels(values), width), sep = " ")
+  values
 }
 
 # The table cut to what a figure has room for: its `entries` most frequent entries
@@ -297,7 +303,7 @@
   table <- .bb_ordered(.bb_room(table, groups = 8L))
   groups <- levels(table$by)
   table$percent_name <- 100 * table$papers / stats::ave(table$papers, table$name, FUN = sum)
-  table$group <- factor(.bb_short(as.character(table$by), 30L), levels = .bb_short(groups, 30L))
+  table$group <- .bb_short_factor(table$by, 30L)
   table$share <- table$percent_name
   ggplot2::ggplot(table, ggplot2::aes(x = .data$share, y = .data$name, fill = .data$group)) +
     ggplot2::geom_col(width = 0.75, colour = "white", linewidth = .bb_lw(0.4)) +
@@ -448,8 +454,10 @@
   set <- vapply(split(held$code, held$row), paste, character(1), collapse = " ")
   tally <- sort(table(set), decreasing = TRUE)
   # Among equals, the smaller combination first, then the more frequent entries.
-  members <- lapply(strsplit(names(tally), " ", fixed = TRUE), as.integer)
-  order_of <- order(-as.integer(tally), lengths(members), names(tally), method = "radix")
+  # A table of nothing has no names.
+  combined <- names(tally) %||% character()
+  members <- lapply(strsplit(combined, " ", fixed = TRUE), as.integer)
+  order_of <- order(-as.integer(tally), lengths(members), combined, method = "radix")
   members <- members[order_of]
   papers <- as.integer(tally)[order_of]
   table <- data.frame(rank = rank(-papers, ties.method = "min"),
@@ -638,7 +646,7 @@ figure_map <- function(data, measure = c("papers", "percent"), links = FALSE, co
     as.data.frame(network_of(data, "countries", counting = counting, similarity = similarity, threshold = threshold,
                           min_occur = min_occur, n = top_n))
   }
-  if (links) .bb_say_network("plot_map", "countries", counting, similarity, threshold, min_occur, top_n, edges)
+  if (links) .bb_say_network("figure_map", "countries", counting, similarity, threshold, min_occur, top_n, edges)
   .bb_uniform(.bb_plot_map(shaded, list(kind = "countries", what = "countries", title = NULL), links = edges,
                            share = if (measure == "percent") shaded$percent,
                            weight_name = .bb_weight_name(counting, similarity)))
@@ -786,7 +794,7 @@ figure_network <- function(data, network = c("authors", "keywords", "keywords_pl
                                  min_occur = min_occur, n = top_n, column = column, sep = sep, span = span,
                                  remove = remove))
   if (nrow(edges) == 0L) .bad_input("the network has no link to draw")
-  .bb_say_network("plot_network", network, counting, similarity, threshold, min_occur, top_n, edges)
+  .bb_say_network("figure_network", network, counting, similarity, threshold, min_occur, top_n, edges)
   .bb_uniform(.bb_circle(edges, .bb_weight_name(counting, similarity)))
 }
 
@@ -968,6 +976,8 @@ figure_alluvial <- function(x, n = NULL, ...) {
 }
 
 .bb_plot_kind <- function(x, type, n = NULL, ...) {
+  # The figure of each group of a comparison.
+  if (inherits(x, "scientometrics_comparison")) return(.cp_figures(x, \(part) .bb_plot_kind(part, type, n = n, ...)))
   if (!inherits(x, "scientometrics_result")) {
     .bad_input(sprintf("`x` must be a result of the package, not %s", class(x)[1L]))
   }
@@ -997,7 +1007,8 @@ figure_alluvial <- function(x, n = NULL, ...) {
 .bb_seeded <- function(seed, draw) {
   had_seed <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
   old_seed <- if (had_seed) get(".Random.seed", envir = globalenv(), inherits = FALSE)
-  on.exit(if (had_seed) assign(".Random.seed", old_seed, envir = globalenv()) else rm(".Random.seed", envir = globalenv()),
+  on.exit(if (had_seed) assign(".Random.seed", old_seed, envir = globalenv())
+          else if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) rm(".Random.seed", envir = globalenv()),
           add = TRUE)
   set.seed(seed)
   draw()
@@ -1159,6 +1170,11 @@ figure_bands <- function(x, marks = c("ticks", "dots", "points", "lines"), unit 
                        colour = c("trend", "year", "none"), background = c("light", "dark"), n = NULL,
                        thickness = NULL, size = NULL, jitter = 1, height = 0.72, diamond = TRUE, labels = FALSE,
                        counts = TRUE, colours = NULL, case = c("title", "asis"), seed = 1) {
+  if (inherits(x, "scientometrics_comparison")) {
+    call <- match.call()
+    frame <- parent.frame()
+    return(.cp_figures(x, \(part) .forward(call, figure_bands, frame, x = part)))
+  }
   about <- attr(x, "describe")
   if (!(inherits(x, "scientometrics_result") && identical(about$kind, "trend") && !identical(about$what, "documents"))) {
     .bad_input("`x` must be a keyword_trends() result of entries by year, such as .trends(data, what = \"keywords\")")
