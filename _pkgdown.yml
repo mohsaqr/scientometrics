@@ -18,6 +18,7 @@ articles:
   - articles/field-development
   - articles/sources
   - articles/authors
+  - articles/mobility
   - articles/teams-and-gender
   - articles/gender
   - articles/comparison
@@ -93,8 +94,7 @@ reference:
   - three_fields
 - title: Figures
   contents:
-  - starts_with("figure_")
-  - plot_alluvials
+  - starts_with("plot_")
 - title: Results
   desc: Take the tables of a result, format them and print them.
   contents:

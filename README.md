@@ -76,8 +76,8 @@ overview
 | Authors | `author_positions()`, `authorship_order()`, `authorship_turnover()`, `authorship_joiners()`, `authorship_survival()`, `gender_authorship()`, `author_production()`, `gender_homophily()`, `team_impact()` |
 | Citation impact | `citation_normalised()`, `citation_percentiles()`, `citation_disruption()`, `paper_novelty()` |
 | Cited references | `reference_ranking()`, `reference_years()`, `reference_periods()`, `reference_extract()`, `reference_age()`, `reference_turnover()`, `reference_survival()`, `reference_trajectories()`, `reference_concentration()`, `reference_bursts()`, `reference_match()`, `citation_local()`, `citation_historiograph()` |
-| Structure and networks | `network_of()`, `network_measures()`, `figure_network()`, `figure_map()`, `theme_structure()`, `theme_map()`, `theme_evolution()`, `three_fields()`, `network_coupling()` |
-| Results and output | `get_results()`, `figure_save()`, `result_format()` |
+| Structure and networks | `network_of()`, `network_measures()`, `plot_network()`, `plot_map()`, `theme_structure()`, `theme_map()`, `theme_evolution()`, `three_fields()`, `network_coupling()` |
+| Results and output | `get_results()`, `plot_save()`, `result_format()` |
 
 Each help page describes the method and the source of the method.
 

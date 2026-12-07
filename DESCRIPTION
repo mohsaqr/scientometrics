@@ -1,6 +1,6 @@
 Package: scientometrics
 Title: Cleaning, Describing and Mapping Scholarly Literature
-Version: 0.4.6
+Version: 0.4.7
 Authors@R: c(
     person("Sonsoles", "López-Pernas", email = "sonsoles.lopez@uef.fi", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0002-9621-1392")),

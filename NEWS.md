@@ -1,3 +1,45 @@
+# scientometrics 0.4.7
+
+* The functions that plot are named `plot_`: `plot_bar()`, `plot_bands()`,
+  `plot_highlight()`, `plot_network()`, `plot_map()`, `plot_save()` and the
+  others, in place of `figure_`. `plot_alluvial()` draws a network of several
+  kinds of node and a ranking by period; `plot_alluvials()` is removed.
+* `plot()` of `network_coupling()` draws the network, coloured by cluster.
+  `plot(x, type = "map")` gives the map of centrality and impact.
+* `plot(x, type = "network")` of an `author_mobility()` result draws the moves
+  as a directed network, with nodes sized by in-degree. `plot_network()` takes
+  the results of `author_mobility()` and `network_coupling()`.
+* `data_read()` keeps the institutions of each author of records of the OpenAlex
+  API in `author_institutions`, and `computational_thinking` has this column.
+  `institution_clean()` adds it for Scopus CSV, Web of Science, Dimensions and
+  PubMed exports, and `data_replace()` keeps it in step with `institutions`.
+  `author_mobility(level = "institution")` reads it, or the addresses of these
+  exports directly.
+* `data_read()` reads the authors of a Scopus CSV without the column "Author full
+  names" (the layout before 2023). They were missing without a message.
+* A country has one name whatever the database: `country_extract()` and
+  `data_merge()` write `United States` for `USA`, `China` for `Peoples R China`,
+  and `United Kingdom` for England, Scotland, Wales and Northern Ireland.
+* `country_extract()` keeps the countries stated for each author when the data
+  has no `country_source`, as in `computational_thinking`.
+* `author_hindex()` and `source_hindex()` count a name written with other
+  capitals as one name, as the other functions do.
+* `plot()` of `theme_structure()` names 30 terms of a larger map, and the sign of
+  a dimension no longer depends on the order of the papers.
+* A journal or document type with a space too many is the same one.
+* `plot()` of `gender_homophily()` draws a row for all, first and last authors;
+  they were drawn on one row named `NA`.
+* `"[No abstract available]"` is a missing abstract.
+* Text in UTF-8 saved without its encoding is read as UTF-8. Some analyses
+  stopped on it, or took two papers for one.
+* `data_merge()` takes two bibliographies of one database without names. The
+  rule `"abstract"` of `data_deduplicate()` reads the first author by the first
+  letter and the last word of the name.
+* `theme_map()` with a quotation mark at one end of a keyword, `plot_map(links =
+  TRUE)` with England and Scotland, `reference_clean()` of a single paper,
+  `plot_bands()` of an empty result and `compare` with an empty column no
+  longer stop with an error of R.
+
 # scientometrics 0.4.6
 
 Prepared for CRAN.
