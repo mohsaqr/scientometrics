@@ -1,5 +1,6 @@
 ---
 title: "Gender"
+author: "Sonsoles López-Pernas and Mohammed Saqr"
 output:
   rmarkdown::html_document:
     toc: true
@@ -9,153 +10,66 @@ output:
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 5,
-                      fig.align = "center", dpi = 96)
+                      fig.align = "center", dpi = 96, message = FALSE)
 options(digits = 3, width = 100)
 suppressMessages(devtools::load_all("../..", quiet = TRUE))
 ```
 
-A bibliography does not record the gender of its authors. It records their names, and a first
-name is registered more often for girls or for boys. This chapter reads a gender from the first
-given name of each author, then counts the authorships held by women, by place on the byline and by
-year, and compares how men and women write, stay and are cited. The research is that on gender
-equality with an author in one of the five Nordic countries, and the subject is who writes it.
+Bibliographic records contain the names of authors and no information on gender. This chapter infers gender
+from first names and describes the representation of women among authors, the composition of teams, author
+careers by gender, and gender homophily in co-authorship.
 
-In this chapter, and in every function of the package, `gender` as an argument is the gender of
-the authors. The papers that are about gender, whoever wrote them, are a different matter, with a
-short section of its own at the end.
+The methodology is described in López-Pernas, Saqr and Apiola (2023). The authors of computing education
+research are described in Apiola et al. (2023), and the attention to gender research in the news media in
+Saqr et al. (2023).
 
-## Limits
+## Limits of gender inference {#limits}
 
-Every result of this chapter rests on gender inference, and its limits hold for every later
-analysis. They are stated here once.
-
-- A gender read from a name is an ascription on a binary, female or male. It is not how a person
-  identifies, and the package has no other gender. The shares are read over many authors, never
-  for one person.
-- It is wrong for some people, and more often for names from East and South Asia than for
-  European names.
-- The list of names is from one country: the registrations of the United States Social Security
-  Administration, 1932 to 2012. The authors here are mostly in Denmark, Finland, Iceland, Norway
-  and Sweden. A Nordic given name, or the name of an immigrant to those countries, is often not in
-  that list or is read less surely than an English one, and a name given to boys in one country
-  and to girls in another is read as the United States has it.
-- The authors left unassigned are therefore not a random part of the research. Every share of
-  women is a share among the assigned authors, printed with the share assigned beside it.
-- Nothing in the package measures the error of the inference. No result carries the
-  misclassification it rests on.
-- An author is a name as it is written. Two people of one name are one author with one gender.
-- The papers are a subject corpus: works on gender equality. The share of women describes who
-  writes on this subject. It is not the share of women in Nordic research.
-
-## The pattern
-
-`gender_infer()` adds the gender to the data once. Every analysis after it reads that column.
-
-```{r pattern, eval = FALSE}
-gendered <- gender_infer(papers)                            # the data, with a gender for each author
-described <- gender_descriptives(gendered)                  # how many women and men, and what they lead
-women <- gender_authorship(gendered)                        # the share of women, by place and by year
-women                                                       # its tables
-plot(women)                                                 # its figure
-survival <- authorship_survival(gendered, gender = "compared")  # an analysis of authors, by gender
-plot(survival, type = "gender")                             # the comparison drawn
-```
-
-The arguments of `gender_infer()`:
-
-| Argument | What it says | Default |
-|---|---|---|
-| `data` | The papers, one row per paper, with their authors | |
-| `method` | The sources of the assignment, in the order asked: `"names"`, `"ai"` or both; `NULL` uses `known` alone | `"names"` |
-| `threshold` | The least probability at which an author is assigned, above 0.5 and at most 1 | 0.95 |
-| `known` | A table with the columns `author` and `gender` that you settled yourself; it overrules the rest | none |
-| `model`, `provider`, `key`, `url` | For `method = "ai"`: the model and where it is reached | none |
-| `requests` | For `method = "ai"`: the requests sent to the model at once | 1 |
-| `cache` | For `method = "ai"`: keep the answers of the model and read those kept before | `TRUE` |
-| `output` | `"data"`, the papers with `gender` added, or `"authors"`, one row per author | `"data"` |
-| `sep` | The separator of the authors | `";"` |
-| `span`, `drop` | The first and last year read, and years left out | every year |
-
-The arguments that read the gender afterwards:
-
-| Function | Argument | What it says | Default |
-|---|---|---|---|
-| `gender_descriptives()` | `lead` | Who leads a paper: its `"first"` or its `"last"` author | `"first"` |
-| | `bootstrap`, `conf_level`, `seed` | The resamples, level and seed of the intervals of the means | 1000, 0.95, 1 |
-| `gender_authorship()` | `span`, `drop`, `sep` | The years and the separator, as above | every year, `";"` |
-| | `n` | The rows of a table that are printed | 20 |
-| `author_positions()`, `author_hindex()`, `authorship_turnover()`, `authorship_joiners()`, `authorship_survival()` | `gender` | `"female"` or `"male"`: the analysis for the authors of that gender. `"compared"`: women, men and the unassigned side by side, in a further table `"gender"` | none |
-| `authorship_trends()` | `detailed` | Add the detailed indicators, among them the share of women year by year | `FALSE` |
-| `gender_homophily()` | `within` | The columns within which the genders are shuffled | `c("journal", "year")` |
-| | `shuffle` | What the genders are shuffled among: `"places"` on the bylines, or `"authors"` | `"places"` |
-| | `permutations`, `bootstrap` | The shuffles for the p-value and the resamples for the intervals | 1000 each |
-| | `interval_shuffles` | The shuffles resampled with the papers for the interval of $\alpha'$; 0 leaves that interval out | 50 |
-| | `seed` | The seed of the shuffles and the resamples | 1 |
-| | `min_stratum` | The fewest papers a stratum must hold for its papers to be measured | 1 |
-| | `adjust` | An adjustment of the three p-values, if wanted | `"none"` |
-
-The arguments of `plot()` for a figure by year:
-
-| Argument | What it says | Default |
-|---|---|---|
-| `ticks` | The years between two labelled years of the axis, such as `5` (2000, 2005, 2010) | a few years, chosen to fit |
-| `rolling` | For a series year by year: the years of a centred rolling mean drawn over it, an odd number such as `3` | none |
-| `span`, `drop` | The years drawn, taken from the result as it was computed | every year |
+- Inferred gender is a binary attribution, female or male, based on a name. Gender identity is unobserved.
+  Shares are interpretable for groups of authors only.
+- Errors occur, more often for East and South Asian names than for European names (Santamaría & Mihaljević,
+  2018).
+- The reference list contains registrations of the United States Social Security Administration from 1932
+  to 2012. Nordic and immigrant names are often absent, and names with a different gender in another country
+  follow the usage of the United States.
+- Unassigned authors are not a random sample. Every share of women refers to the assigned authors.
+- Misclassification error is unmeasured and absent from all intervals.
+- Authors are identified by name as written. Two people with one name count as one author.
 
 ## Data
 
-The data are `nordic_gender_equality`, the second bibliography that ships with the package: 3,410
-works on gender equality, every one with an author at an institution in Denmark, Finland, Iceland,
-Norway or Sweden, published from 1965 to 2026. They were exported from openalex.org on 6 December
-2026, so 2026 is not complete. OpenAlex gives the names of the authors in full, so the first names
-are there to be read. `?nordic_gender_equality` describes each column.
+The corpus is `gendernordics`: 3,410 works on gender equality with at least one author at an institution in
+Denmark, Finland, Iceland, Norway or Sweden, published from 1965 to 2026 and exported from OpenAlex on
+6 December 2026. The results describe authors of research on gender equality; Nordic research as a whole is
+outside the scope of the corpus.
 
 ```{r library, eval = FALSE}
 library(scientometrics)
 ```
 
 ```{r data}
-papers <- nordic_gender_equality
+papers <- gendernordics
 ```
 
-## Gender inference
+## Gender inference {#inference}
 
-The first word of the given name of each author is looked up, without its accents, in the
-registrations of the United States Social Security Administration, through the gender package and
-its data package genderdata. Both are read on the computer: no name is sent anywhere. The name is
-assigned the gender it was registered with more often, and only when at least 95% of the
-registrations agree (`threshold = 0.95`), a rule common in studies of gender in authorship. An
-author with initials only is never assigned.
+`gender_infer()` compares the first given name of each author with the registrations. A gender is assigned
+when at least 95% of the registrations of a name agree (West et al., 2013). The comparison runs locally.
 
 ```{r infer}
 gendered <- gender_infer(papers)
-```
-
-Of the 6,818 authors, 5,069 are assigned a gender (74.3%), and they hold 7,943 of the 10,415
-authorships (76.3%). Of the 1,749 left unassigned, 1,285 have a first name that is not in the list,
-362 a name whose registrations are below the threshold, 99 initials only, and 3 are groups, not
-persons ("The EUGenMed", a "Clinical Study Group" and a "Task Force"). Most of the unassigned are
-names the list does not know.
-
-### Checking the inference
-
-`output = "authors"` gives one row per author instead of the data: the name looked up, the gender,
-the probability, and the reason an author is left unassigned. It is the table to read before
-anything is counted, starting with the authors who have the most papers.
-
-```{r infer-authors}
 names_read <- gender_infer(papers, output = "authors")
 head(names_read, 20)
 ```
 
-Five of these twenty authors, among the most active of the corpus, are unassigned. Birte, Drude
-and Oystein are not in the list. Malin is in it at a probability of 0.738, below the threshold.
-Ann-Zofie is looked up whole, hyphen and all, and is not found.
+Of the 6,818 authors, 5,069 (74.3%) are assigned; these authors hold 7,943 of the 10,415 authorships
+(76.3%). Of the 1,749 unassigned authors, 1,285 have a name absent from the list, 362 a name below the
+threshold and 99 initials only; 3 are groups. Five of the 20 authors shown are unassigned: Birte, Drude,
+Oystein and Ann-Zofie are absent from the list, and Malin has a probability of 0.738.
 
-### Threshold
+### Sensitivity to the threshold {#threshold}
 
-There is no agreed threshold: values down to 0.70 are used. The shares are therefore computed again
-under 0.70.
+Thresholds down to 0.70 are in use.
 
 ```{r threshold}
 gendered_70 <- gender_infer(papers, threshold = 0.70)
@@ -164,92 +78,47 @@ positions_70 <- get_results(women_70, table = "positions")
 positions_70
 ```
 
-```{r threshold-plot, fig.height = 3.5}
-plot(women_70)
-```
+At 0.70, 80.4% of the authorships are assigned. Women hold 70.8% of the assigned authorships, 74.95% of
+first and 72.6% of last authorships, within one percentage point of the shares at 0.95. Names absent from
+the list remain unassigned at any threshold.
 
-At 0.70, 80.4% of the authorships are assigned: the names below the threshold fall from 362 to 74,
-and the 1,285 names not in the list stay out. The share of women is 70.8% of the assigned
-authorships, 74.95% of first authors and 72.6% of last authors, within one point of the shares at
-0.95 in the section on women in authorship, with the places in the same order. A lower threshold
-does not reach the names the list does not hold.
+### Known genders {#known}
 
-### Known genders
-
-`known` takes a table with the columns `author` and `gender` for the authors whose gender you have
-settled yourself, from their own pages or by asking them. These authors are not looked up, and
-their gender overrules every other source. The table of `output = "authors"` is the place to
-start: write it to a file, fill in the authors that matter (here, the unassigned near its top), and
-read it back. The chapter settles nobody's gender, so the call is shown and not run.
+`known` takes a table with the columns `author` and `gender` for authors with a confirmed gender. Confirmed
+values take precedence over inferred values.
 
 ```{r known, eval = FALSE}
-settled <- read.csv("settled.csv")                 # columns: author, gender ("female" or "male")
+settled <- read.csv("settled.csv")
 gendered <- gender_infer(papers, known = settled)
-gendered <- gender_infer(papers, method = NULL, known = settled)   # the settled authors alone
 ```
 
-### Language model
+### Language model {#language-model}
 
-`method = "ai"` asks a language model, which is given the whole name and answers female, male or
-unknown with a confidence. With `c("names", "ai")` the model is asked only about the authors the
-list left unassigned. A model's confidence is not a measured probability.
-
-The model here is Gemini Nano, the model built into Chrome, which runs on the computer: no name is
-sent anywhere. The package cannot call a model inside the browser, so its answers for the 1,647
-names the list did not assign were made in Chrome, with the instruction `gender_infer()` gives
-every model, and written to the package's cache of answers under the name `"gemini-nano"`. The
-call reads them from the cache and sends nothing. Nano's confidence is coarse, 0.90 or 0.95 for
-most names, so the threshold is 0.90, which applies to the list as well.
+`method = c("names", "ai")` submits the authors unassigned by the list to a language model. The model here is
+Gemini Nano, which runs locally in Chrome. The answers for 1,647 names were generated in the browser and
+stored in the cache of the package; the call reads the 1,523 answers needed at this threshold. Model
+confidence is not a measured probability. The threshold is 0.90, because most confidence values are 0.90 or
+0.95.
 
 ```{r ai}
 gendered_nano <- gender_infer(papers, method = c("names", "ai"), model = "gemini-nano", threshold = 0.90)
-names_nano <- gender_infer(papers, method = c("names", "ai"), model = "gemini-nano", threshold = 0.90,
-                           output = "authors")
-head(names_nano, 20)
-```
-
-Of the 6,818 authors, 6,414 are now assigned (94.1%), holding 95.0% of the authorships: 1,221 by
-the model, the rest by the list. The five unassigned among the twenty most active authors are all
-assigned, Øystein Gullvåg Holter as a man and the four others as women. Before it was used, Nano
-was given 400 authors the list had assigned: it answered 397 of them and agreed with the list on
-392 (98.7%). Of the five it gave the other gender, two are names the list reads wrong for their
-country, an Estonian and a Turkish woman's name.
-
-```{r ai-women}
 women_nano <- gender_authorship(gendered_nano)
 positions_nano <- get_results(women_nano, table = "positions")
 positions_nano
 ```
 
-The share of women hardly moves: 70.5% of the assigned authorships, 74.8% of first authors and
-70.8% of last authors, against 71.4%, 75.6% and 73.1% from the list alone. What changes is how far
-the unassigned can move it. With 517 authorships left unassigned instead of 2,472, the share of
-women among all the authorships lies between 67.0% and 71.9%, against 54.5% and 78.2% before.
+The assigned share increases to 94.1% of the authors (6,414 of 6,818) and 95.0% of the authorships. Women hold
+70.5% of the assigned authorships, 74.8% of first and 70.8% of last authorships, within 2.3 percentage points
+of the shares from the list alone. In a validation on 400 authors assigned by the list, the model answered 397
+and agreed in 392 cases (98.7%).
 
-## Counts of women and men
+## Women and men among authors {#counts}
 
-`gender_descriptives()` counts the women, the men and the unassigned among the people, the
-authorships and the papers they lead, says how the teams are made up, and describes the papers led
-by each gender: their authors, the share of women among the other authors, and their citations.
-The citations, here and in the rest of the chapter, are raw counts as the data gives them.
+`gender_descriptives()` describes the papers by the gender of the first author. Intervals are 95% bootstrap
+intervals, and citations are raw counts.
 
 ```{r descriptives}
 described <- gender_descriptives(gendered)
-described
-```
-
-Among the assigned, two people in three are women. Women lead (as first author) 2,021 of the 3,410
-papers and men 589, and women write 819 papers alone against 201 by men.
-
-```{r descriptives-teams}
-teams <- get_results(described, table = "teams")
-teams
-```
-
-Of the 975 papers with two authors or more, every one assigned, 537 are written by women alone and
-71 by men alone. A third of all papers (1,103) cannot be classed, because an author is unassigned.
-
-```{r descriptives-led}
 led <- get_results(described, table = "led")
 led
 ```
@@ -258,20 +127,27 @@ led
 plot(described)
 ```
 
-The first figure sets the papers led by women beside those led by men, each mean with its 95%
-bootstrap interval. Papers led by men have more authors on average, 3.66 (2.89 to 4.70) against
-2.98 (2.68 to 3.35), but the intervals overlap and the median is two for both.
-Women write alone more often, 40.5% of the papers they lead against 34.1%. Under a woman as first
-author 72.6% of the other authors are women (70.0 to 75.2), under a man 56.1% (49.6 to 61.6): the
-intervals do not meet, and the section on homophily tests this against chance. Papers led by men
-have 27.5 citations on average against 25.3, but the intervals overlap and the medians are 7 and 8:
-no difference in citation is shown.
+Women are first or sole authors of 2,021 of the 3,410 papers and men of 589. Single-authored papers account
+for 40.5% of the papers led by women and 34.1% of the papers led by men. Women form 72.6% of the co-authors
+of papers led by women (70.0 to 75.2) and 56.1% of the co-authors of papers led by men (49.6 to 61.6). Mean
+team size (2.98 and 3.66 authors) and mean citations (25.3 and 27.5) have overlapping intervals.
 
-The other figures are the distributions behind the means. Papers led by men are slightly larger
-(9.2% have six authors or more, against 6.7%). Most authors write one paper in the corpus, 74.2% of
-the women and 79.7% of the men; 3.1% of the women write six or more, against 1.4% of the men.
+Most authors have one paper in the corpus: 74.2% of the women and 79.7% of the men. Six or more papers are
+recorded for 3.1% of the women and 1.3% of the men.
 
-`lead = "last"` reads the last author as the one who leads, the place a senior author often takes.
+### Composition of teams {#teams}
+
+```{r descriptives-teams}
+teams <- get_results(described, table = "teams")
+teams
+```
+
+Of the 975 multi-authored papers with every author assigned, 537 have only women as authors and 71 only
+men. A further 1,103 papers contain an unassigned author and are unclassified.
+
+### Last authors {#last-authors}
+
+`lead = "last"` defines the last author as the lead.
 
 ```{r descriptives-last}
 described_last <- gender_descriptives(gendered, lead = "last")
@@ -279,16 +155,13 @@ led_last <- get_results(described_last, table = "led")
 led_last
 ```
 
-The difference is the same: under a woman as last author, 75.5% of the other authors are women
-(73.2 to 77.6), under a man 56.9% (53.4 to 60.4).
+The difference in co-authors remains: women form 75.5% of the co-authors under a woman as last author (73.2
+to 77.6) and 56.9% under a man (53.4 to 60.4).
 
-## Women in authorship
+## Share of women by byline position {#women}
 
-The share of women is the number of authorships assigned to women over those assigned a gender,
-$w = W/(W + M)$: over all the authorships, and by place on the byline, for the first, last and
-middle authors of papers with two authors or more and for sole authors. An authorship is a name on
-a byline, so an author of three papers counts three times. The fractional share gives every paper
-the same weight.
+The share of women is $W/(W + M)$, with $W$ and $M$ the authorships assigned to women and men. The
+fractional share gives every paper equal weight (Larivière et al., 2013).
 
 ```{r women}
 women <- gender_authorship(gendered)
@@ -300,43 +173,49 @@ positions
 plot(women)
 ```
 
-Women hold 71.4% of the assigned authorships (75.3% when every paper counts once) and the majority
-at every place, from 66.5% of the middle authors to 80.3% of the sole authors. About a quarter of
-the names at every place are unassigned.
+Women hold 71.4% of the assigned authorships (fractional share 75.3%), from 66.5% of middle to 80.3% of sole
+authorships. The share is 75.6% for first and 73.1% for last authors.
 
-The bounds of these shares follow from the counts. Of the 10,415 authorships, 10,415 − 7,943 =
-2,472 are unassigned. If all of them are men, women hold 5,675 / 10,415 = 54.5% of the
-authorships; if all are women, (5,675 + 2,472) / 10,415 = 78.2%. 71.4% is the share only if the
-unassigned are like the assigned. Even the lower bound is above one half: if the assigned are read
-right, women hold most of the authorships of this research whatever the unassigned are. Among the
-2,078 first authors, 488 are unassigned, and the share of women lies between 1,202 / 2,078 = 57.8%
-and (1,202 + 488) / 2,078 = 81.3%; among the 2,078 last authors, 472 are unassigned, and it lies
-between 1,174 / 2,078 = 56.5% and (1,174 + 472) / 2,078 = 79.2%. Among the assigned, women are
-first authors a little more often than last authors (75.6% against 73.1%), but the two ranges
-overlap almost wholly.
+### Bounds for unassigned authors {#bounds}
 
-By year:
+The 2,472 unassigned authorships set the range of possible shares. The lower bound treats all unassigned
+authors as men and the upper bound treats all as women.
 
-```{r women-years}
-women_years <- get_results(women, table = "years")
-women_years
+| Authorships | Share among assigned | Lower bound | Upper bound |
+|---|---|---|---|
+| All (10,415) | 71.4% | 54.5% | 78.2% |
+| First authors (2,078) | 75.6% | 57.8% | 81.3% |
+| Last authors (2,078) | 73.1% | 56.5% | 79.2% |
+| All, with the language model | 70.5% | 67.0% | 71.9% |
+
+Every lower bound exceeds one half.
+
+## Share of women by year {#trends}
+
+`authorship_trends()` with `detailed = TRUE` gives the annual share of women among all, first and last
+authors. The test is defined in [The development of a field over time](field-development.html#trends). The
+series starts in 2000; earlier years contain few authorships.
+
+```{r trends}
+gender_trends <- authorship_trends(gendered, detailed = TRUE, span = c(2000, 2026))
 ```
 
-The corpus is thin before the 2000s: no year before 2002 has 20 authorships, and the share of women
-in those years moves between 0% and 100%. From 2005 on every year has more than 40 authorships with
-a gender, the share of women lies between 66.9% (2023) and 83.3% (2007), and the share assigned
-between 70.5% (2008) and 80.8% (2005). The years are drawn with their intervals in the section on
-the share of women by year.
+`ticks = 5` labels every fifth year, and `rolling = 3` adds a centred three-year mean.
 
-## Authorship by gender
+```{r trends-rolling-plot, fig.height = 3.5}
+plot(gender_trends, measure = "gender", ticks = 5, rolling = 3)
+```
 
-The measures are those of the chapters [Teams](teams-and-gender.html) (turnover, newcomers,
-survival) and [The authors of a field](authors.html) (places on the byline, h-index); here they are
-read by gender. With `gender = "compared"` each analysis sets women, men and the unassigned side by
-side in a further table, `"gender"`, and `plot(x, type = "gender")` draws the comparison. With
-`gender = "female"` or `"male"` the analysis is that of the authors of one gender. The unassigned
-are kept as a group of their own, so that what they would change can be seen. None of these
-comparisons has an interval or a test: they describe the authors of this corpus.
+No series shows a trend: −0.145 percentage points per year for all authorships (95% CI −0.342 to 0.135,
+p = 0.341), 0.294 for first authors (−0.0893 to 0.768, p = 0.189), and p = 0.867 for last authors. The
+p-values are unadjusted for the three tests. From 2005 the annual share of women lies between 66.9% (2023)
+and 83.3% (2007).
+
+## Author careers by gender {#careers}
+
+`gender = "compared"` computes an analysis for women, men and unassigned authors. The measures are defined
+in [The authors of a field](authors.html) and [Teams](teams-and-gender.html). The comparisons are
+descriptive, without intervals or tests.
 
 ### Byline positions
 
@@ -350,10 +229,9 @@ positions_by_gender
 plot(positions_compared, type = "gender")
 ```
 
-Women write alone more often than men (14.4% of their authorships against 8.9%) and lead more often
-(38.5% of the women led a paper at least once, against 28.7% of the men). Men are more often in the
-middle of a byline (60.3% of their authorships against 51.1%). The unassigned lie between the two
-groups on every column.
+Sole authorships account for 14.4% of the authorships of women and 8.9% of those of men, and middle
+positions for 51.1% and 60.3%. Lead authors of at least one paper are 38.5% of the women and 28.7% of the
+men.
 
 ### h-index and citations
 
@@ -367,23 +245,11 @@ hindex_by_gender
 plot(hindex_compared, type = "gender")
 ```
 
-Women have more papers each (1.65 against 1.39) and a higher mean h-index (1.31 against 1.15); the
-median h-index is 1 in every group, because most authors have one paper here. A paper has 37.4
-citations on average among the papers of women and 51.3 among those of men; means of citations
-move with a few highly cited papers.
+Women have more papers per author (1.65 against 1.39) and a higher mean h-index (1.31 against 1.15). The
+median h-index is 1 in every group. Mean citations per paper are 37.4 for women and 51.3 for men; a few
+highly cited papers strongly affect these means.
 
 ### Turnover
-
-Because the years before 2000 hold only a few authors each, this analysis and the next read the
-years 2000 to 2026 (`span = c(2000, 2026)`); an author whose only earlier paper is from before 2000
-is then counted as new in 2000 or after. With `gender = "female"` the table is that of the women:
-
-```{r turnover-women}
-turnover_women <- authorship_turnover(gendered, gender = "female", span = c(2000, 2026))
-turnover_women
-```
-
-`ticks = 5` labels the year axis of the comparison every five years.
 
 ```{r turnover}
 turnover_compared <- authorship_turnover(gendered, gender = "compared", span = c(2000, 2026))
@@ -393,38 +259,25 @@ turnover_compared <- authorship_turnover(gendered, gender = "compared", span = c
 plot(turnover_compared, type = "gender", ticks = 5)
 ```
 
-Among the women, transients are the largest class in every year from 2009 to 2025 but 2013: between
-34.9% (2014) and 66.0% (2025) of the women of a year publish in this corpus in that year only. In
-the figure the share of transients is higher among the men than among the women in every year from
-2009 to 2025, and the share of continuants is higher among the women in most years: more of the
-women who write on gender equality come back to it. The end of the data shapes the last years in
-every group alike: among the women newcomers fall to 4.23% in 2024 and terminators rise to 23.90%.
+The share of transients is higher among men than among women in every year from 2009 to 2025. The share of
+continuants is higher among women in most years. The last years reflect the end of the observation period in
+every group.
 
 ### Newcomers
 
-The table of the three groups has 81 rows, and `n = "all"` prints every one.
-
 ```{r joiners}
 joiners_compared <- authorship_joiners(gendered, gender = "compared", span = c(2000, 2026), n = "all")
-joiners_by_gender <- get_results(joiners_compared, table = "gender")
-joiners_by_gender
 ```
 
 ```{r joiners-plot, fig.height = 4}
 plot(joiners_compared, type = "gender", ticks = 5)
 ```
 
-From 2001 to 2007 at least 80% of the authorships of every group are newcomers', in part because of
-the short history the span leaves. From 2009 on, the share of newcomers among the authorships of
-women lies between 51.32% (2024) and 79.37% (2010), and among those of men between 61.19% (2024)
-and 95% (2010). It is lower for women than for men in 17 of those 18 years, 2011 being the
-exception: more of the authorships of women are of people who had written in this corpus before.
-The men's yearly counts are small until the mid-2010s (20 to 63 authorships a year from 2009 to
-2016).
+From 2009, newcomers hold between 51.32% (2024) and 79.37% (2010) of the authorships of women and between
+61.19% (2024) and 95% (2010) of the authorships of men. The share is lower for women in 17 of the 18 years.
+Men hold 20 to 63 authorships per year from 2009 to 2016.
 
-### Leavers
-
-The cohorts of every year are pooled within each group.
+### Survival
 
 ```{r survival}
 survival_compared <- authorship_survival(gendered, gender = "compared")
@@ -436,58 +289,16 @@ survival_by_gender
 plot(survival_compared, type = "gender")
 ```
 
-The unassigned count 1,748 here, one fewer than above, because the paper without a year is left
-out. The median author of each group publishes for one year. As the message says, 2,422 of the
-6,817 authors have a paper in 2024 or later and count as still active. In the figure the curve of
-the women lies above that of the men at every year where both are drawn: in this corpus women go on
-publishing on the subject for longer. The right ends of the curves rest on the few authors of the
-first years of the data and are not read.
+The median duration is one year in every group. The survival curve of women lies above the curve of men at
+every duration observed for both. Of the 6,817 authors of dated papers, 2,422 have a paper in 2024 or later
+and count as active. The right ends of the curves rest on few authors.
 
-## Share of women by year
+## Gender homophily {#homophily}
 
-`authorship_trends()` with `detailed = TRUE` follows the share of women among the authorships with
-a gender, among the first authors and among the last authors of multi-authored papers, year by
-year. Each yearly share has a score interval for a proportion. Each series is tested for a
-monotonic trend with a rank test, the change a year is the median of the slopes between all pairs
-of years, and the test is repeated with a correction for the dependence between years. The
-correction needs every year between the first and the last; each year from 2000 to 2026 has papers.
-
-```{r trends}
-gender_trends <- authorship_trends(gendered, detailed = TRUE, span = c(2000, 2026))
-women_trend <- get_results(gender_trends, table = "status", measure = "gender")
-women_trend
-```
-
-```{r trends-plot, fig.height = 3.5}
-plot(gender_trends, measure = "gender", ticks = 5)
-```
-
-No series shows a trend. The share of women among all the authorships with a gender changes by
-−0.145 points a year (95% interval −0.342 to 0.135, p = 0.341), among first authors by 0.294
-(−0.0893 to 0.768, p = 0.189), and among last authors p = 0.867. The column `holds` is empty
-because there is no trend for the correction to confirm. The first values are those of 2000, a
-year with a handful of authors; the figure shows the share at about three women in four from the
-mid-2000s on, with intervals that narrow as the yearly counts grow. The p-values are not adjusted
-for the three series.
-
-`rolling = 3` draws over each series the mean of the three years centred on each year; the yearly
-values stay in the figure, faint, and the table and the test are those of the single years.
-
-```{r trends-rolling-plot, fig.height = 3.5}
-plot(gender_trends, measure = "gender", ticks = 5, rolling = 3)
-```
-
-The three-year mean removes most of the jumps of the early years. From 2006 on it stays between
-about 70% and 77% for all the authorships, with first and last authors close to it: the series is
-flat, as the test says.
-
-## Homophily
-
-`gender_homophily()` is experimental: the package marks it as under review, and its arguments and
-results may change. It measures how much more often men write with men, and women with women, than
-chance would have them. On a paper of $n$ authors, $m$ of them men, the share of men among the
-co-authors of a man is $(m - 1)/(n - 1)$ and among the co-authors of a woman $m/(n - 1)$. Averaged
-over the papers,
+Homophily is the tendency of authors to publish with authors of the same gender. Two authors work together
+when both are on the same paper; the order of names has no role. `gender_homophily()` is experimental;
+arguments and results may change. On a paper of $n$ authors with $m$ men, the share of men among the
+co-authors is $(m - 1)/(n - 1)$ for a man and $m/(n - 1)$ for a woman. Averaged over papers,
 
 $$
 p = \frac{1}{|P_M|} \sum_{i \in P_M} \frac{m_i - 1}{n_i - 1}, \qquad
@@ -495,171 +306,80 @@ q = \frac{1}{|P_W|} \sum_{i \in P_W} \frac{m_i}{n_i - 1}, \qquad
 \alpha = p - q,
 $$
 
-where $P_M$ is the set of papers with at least one man and $P_W$ the set with at least one woman.
-Nobody is their own co-author, so $\alpha$ is below 0 by chance on small teams. The measure is
-therefore $\alpha' = \alpha - \alpha_0$, with $\alpha_0$ the median of $\alpha$ over corpora in
-which the genders are shuffled; $\alpha'$ above 0 is homophily. The same is computed for the first
-and for the last authors. The shuffles run within each venue and year, so that a venue or a year
-with more women does not pass for homophily. The p-value is two-sided, $(1 + b)/(1 + B)$ for $b$
-of $B$ shuffles at least as far from the centre of the null as the data, and is not adjusted for
-the three rows. The intervals are percentiles over resamples of the papers. A paper counts only
-when it has two authors or more and every one of them has a gender.
+where $P_M$ and $P_W$ are the papers with at least one man and at least one woman. Homophily is measured by
+$\alpha' = \alpha - \alpha_0$, with $\alpha_0$ the median of $\alpha$ after random permutation of gender;
+positive values indicate homophily (Holman & Morandin, 2019). Gender is permuted among all authors, and each
+author keeps one gender on all papers. Intervals are percentiles over resampled papers. Multi-authored papers
+with every author assigned are included.
 
-There are two ways to shuffle. Place by place (`shuffle = "places"`, the default), the genders are
-exchanged among the places on the bylines, so one author on several papers can be a man on one and
-a woman on another. Author by author (`shuffle = "authors"`), each author keeps one gender on all
-their papers. Both are run with 1,000 shuffles and 1,000 resamples, the defaults, and seed 1; each
-call takes a few seconds on this corpus.
-
-```{r homophily-places}
-homophily_places <- gender_homophily(gendered, shuffle = "places", permutations = 1000,
-                                     bootstrap = 1000, seed = 1)
-homophily_places_table <- get_results(homophily_places, table = "homophily")
-homophily_places_table
+```{r homophily}
+homophily <- gender_homophily(gendered, within = NULL, shuffle = "authors", authors = "all",
+                              permutations = 1000, bootstrap = 1000, seed = 1)
+homophily_table <- get_results(homophily, table = "homophily")
+homophily_table
 ```
 
-```{r homophily-places-plot, fig.height = 3}
-plot(homophily_places, case = "asis")
+In the 975 papers, men are 26.5% of the co-authors of men and 30.1% of the co-authors of women
+($\alpha$ = −0.0357). Random permutation gives −0.246. $\alpha'$ is 0.211 (95% CI 0.157 to 0.252,
+p = 0.000999): authors publish with authors of the same gender more often than expected by chance.
+
+Venues and subjects with more women or more men contribute to this result. The same measure is computed with
+gender permuted within each venue and year.
+
+```{r homophily-venue}
+homophily_venue <- gender_homophily(gendered, within = c("journal", "year"), authors = "all",
+                                    permutations = 1000, bootstrap = 1000, seed = 1)
+homophily_venue_table <- get_results(homophily_venue, table = "homophily")
+homophily_venue_table
 ```
 
-```{r homophily-authors}
-homophily_authors <- gender_homophily(gendered, shuffle = "authors", permutations = 1000,
-                                      bootstrap = 1000, seed = 1)
-homophily_authors_table <- get_results(homophily_authors, table = "homophily")
-homophily_authors_table
+Within venues and years, $\alpha'$ is 0.0186 (95% CI 0.000449 to 0.0426, p = 0.041). This value is a
+conservative estimate of homophily: 727 of the 975 papers (75%) are the only paper of a venue and year, and
+permutation leaves the numbers of women and men on these papers unchanged. The p-value can be too small,
+because 804 of the 2,665 authorships (30%) belong to an author counted before.
+
+## Further tables and figures
+
+```{r further, eval = FALSE}
+get_results(described, table = "team_size")              # authors per paper by gender of the lead
+get_results(described, table = "productivity")           # papers per author by gender
+get_results(women, table = "years")                      # share of women by year
+get_results(women, table = "authors")                    # authors with inferred gender
+get_results(gender_trends, table = "status", measure = "gender")  # tests of the three series
+get_results(gender_trends, table = "years", measure = "gender")  # annual shares with intervals
+get_results(turnover_compared, table = "gender")         # turnover classes by gender and year
+get_results(joiners_compared, table = "gender")          # newcomers by gender and year
+get_results(survival_compared, table = "gender_survival")  # survival by gender and duration
+get_results(homophily_venue, table = "strata")           # papers per venue and year
+authorship_turnover(gendered, gender = "female")         # turnover of women only
 ```
 
-```{r homophily-authors-plot, fig.height = 3}
-plot(homophily_authors, case = "asis")
-```
+## References
 
-The messages come first. Of the 3,410 papers, 975 are measured: 1,332 have one author, and 1,103
-have an author without a gender, so a paper with more authors, or with an author the list does not
-know, is left out more often. Of the 975, 727 (75%) are alone in their venue and year, and 178 more
-are in strata of two or three. The third message of the first call is the reason for the second
-call: 804 of the 2,665 author places (30%) are of an author seen before. Place by place, the papers
-of one team are read as independent papers, and the p-value can be too small; the shuffle by
-authors keeps what is true of the data, one gender for a person on every paper, and is the one to
-trust when authors recur.
+Apiola, M., Saqr, M., & López-Pernas, S. (2023). The hands that made computing education research: Top
+authors, networks, collaboration and newcomers. In M. Apiola, S. López-Pernas, & M. Saqr (Eds.), *Past,
+present and future of computing education research: A global perspective* (pp. 101--119). Springer.
+<https://doi.org/10.1007/978-3-031-25336-2_6>
 
-The co-authors of a man are on average 26.5% men ($p$ = 0.265) and those of a woman 30.1% men
-($q$ = 0.301), so $\alpha$ for all authors is $-0.0357$. The median of the shuffles is lower,
-$-0.0542$ place by place and $-0.0683$ author by author, so $\alpha'$ is 0.0186 (95% interval
-0.000449 to 0.0426, p = 0.041) and 0.0326 (0.00825 to 0.0598, p = 0.0569). For first and last
-authors no homophily is shown in either call (p from 0.0589 to 0.294). In both figures the observed
-$\alpha$ lies to the right of the median of the shuffled corpora, inside its interval. With the
-authors shuffled, the interval of $\alpha'$ for all authors lies just above 0 while its p-value is
-just above 0.05: the two are computed in different ways and disagree at the margin, and a p-value
-this close to 0.05 can fall on either side of it with another `seed`.
+Holman, L., & Morandin, C. (2019). Researchers collaborate with same-gendered colleagues more often than
+expected across the life sciences. *PLoS ONE, 14*(4), e0216128.
+<https://doi.org/10.1371/journal.pone.0216128>
 
-That small value is in part the work of the strata. A shuffle within a stratum of one paper can
-only reorder its byline, so the 727 papers alone in their venue and year are the same in the data
-and in every shuffle; they add nothing to $\alpha'$ and pull it towards 0. `min_stratum = 2` leaves
-them out and measures the papers that the shuffles can move. The choice was made after reading the
-message of the first call:
+Larivière, V., Ni, C., Gingras, Y., Cronin, B., & Sugimoto, C. R. (2013). Bibliometrics: Global gender
+disparities in science. *Nature, 504*(7479), 211--213. <https://doi.org/10.1038/504211a>
 
-```{r homophily-strata}
-homophily_strata <- gender_homophily(gendered, shuffle = "authors", min_stratum = 2,
-                                     permutations = 1000, bootstrap = 1000, seed = 1)
-homophily_strata_table <- get_results(homophily_strata, table = "homophily")
-homophily_strata_table
-```
+López-Pernas, S., Saqr, M., & Apiola, M. (2023). Scientometrics: A concise introduction and a detailed
+methodology for mapping the scientific field of computing education research. In M. Apiola, S. López-Pernas,
+& M. Saqr (Eds.), *Past, present and future of computing education research: A global perspective* (pp.
+79--99). Springer. <https://doi.org/10.1007/978-3-031-25336-2_5>
 
-```{r homophily-strata-plot, fig.height = 3}
-plot(homophily_strata, case = "asis")
-```
+Santamaría, L., & Mihaljević, H. (2018). Comparison and benchmark of name-to-gender inference services.
+*PeerJ Computer Science, 4*, e156. <https://doi.org/10.7717/peerj-cs.156>
 
-On the 248 papers that share their venue and year with at least one other, $\alpha'$ for all
-authors is 0.136 (95% interval 0.0491 to 0.228, p = 0.002), for first authors 0.205 (0.0853 to
-0.331, p = 0.000999) and for last authors 0.151 (0.0383 to 0.266, p = 0.00799). In the figure the
-median of the shuffled corpora lies outside the interval of the observed $\alpha$ in every row: on
-these papers men write with men, and women with women, more often than the shuffles would have
-them.
+Saqr, M., López-Pernas, S., & Apiola, M. (2023). Capturing the impact and the chatter around computing
+education research beyond academia in social media, patents, and blogs. In M. Apiola, S. López-Pernas, & M.
+Saqr (Eds.), *Past, present and future of computing education research: A global perspective* (pp.
+171--191). Springer. <https://doi.org/10.1007/978-3-031-25336-2_9>
 
-The result is therefore in two parts: at most a small homophily over the 975 papers, three quarters
-of which cannot be shuffled, and a clear one over the 248 that can. Those 248 are the papers of the
-venues that publish this research more than once in a year, not a random part of the 975. The
-intervals resample the papers as if they were independent, which papers that share an author are
-not. `within = "year"` would shuffle among all the papers of a year and leave no paper alone, but a
-venue with more women than another would then pass for homophily.
-
-## Papers about gender
-
-All of the above is about who writes. The papers that are about gender are found in their titles,
-abstracts and keywords with `data_subset()` and its argument `gender_terms`. In this corpus that
-subset is nearly the whole, because the corpus was built from a subject of gender:
-
-```{r about}
-about_gender <- data_subset(gendered, gender_terms = "subject")
-```
-
-The subset keeps 3,382 of the 3,410 papers (99.2%), so the shares above are already those of the
-authors of the papers about gender. The chapter [Subsetting a corpus](subsetting.html) covers
-`data_subset()`, `gender_terms()`, the three groups of terms and how to add or remove terms.
-
-## Every table and figure
-
-```{r reference, eval = FALSE}
-papers <- nordic_gender_equality
-
-# Gender inference: gender_infer(data, method = , threshold = , known = , output = )
-gendered <- gender_infer(papers)                                # the data with `gender`
-names_read <- gender_infer(papers, output = "authors")          # one row per author: name read, gender, why not
-gendered_70 <- gender_infer(papers, threshold = 0.70)           # another threshold
-gendered <- gender_infer(papers, known = settled)               # with the authors you settled
-gendered_nano <- gender_infer(papers, method = c("names", "ai"), model = "gemini-nano", threshold = 0.90)  # with a model
-
-# Counts of women and men
-described <- gender_descriptives(gendered)                      # people, authorships, papers led
-get_results(described, table = "teams")                         # the teams of the papers
-get_results(described, table = "led")                           # the papers each gender leads, with intervals
-get_results(described, table = "team_size")                     # authors per paper, by the gender of the lead
-get_results(described, table = "productivity")                  # papers per author, by gender
-gender_descriptives(gendered, lead = "last")                    # the last author leads
-plot(described)                                                 # four figures
-
-# Women in authorship
-women <- gender_authorship(gendered)
-get_results(women, table = "positions")                         # by place on the byline
-get_results(women, table = "years")                             # by year
-get_results(women, table = "authors")                           # one row per author
-plot(women)                                                     # the share of women by place
-
-# The analyses of authors, by gender: gender = "female", "male" or "compared"
-positions_compared <- author_positions(gendered, gender = "compared")
-get_results(positions_compared, table = "gender")               # places on the byline by gender
-plot(positions_compared, type = "gender")
-hindex_compared <- author_hindex(gendered, gender = "compared")
-get_results(hindex_compared, table = "gender")                  # papers, raw citations and h-index by gender
-plot(hindex_compared, type = "gender")
-turnover_compared <- authorship_turnover(gendered, gender = "compared", span = c(2000, 2026))
-get_results(turnover_compared, table = "gender")                # the four classes by gender and year
-plot(turnover_compared, type = "gender", ticks = 5)
-joiners_compared <- authorship_joiners(gendered, gender = "compared", span = c(2000, 2026))
-get_results(joiners_compared, table = "gender")                 # newcomers by gender and year
-plot(joiners_compared, type = "gender", ticks = 5)
-survival_compared <- authorship_survival(gendered, gender = "compared")
-get_results(survival_compared, table = "gender")                # the authors of each gender, together
-get_results(survival_compared, table = "gender_survival")       # the share still publishing by gender
-plot(survival_compared, type = "gender")
-
-# Share of women by year
-gender_trends <- authorship_trends(gendered, detailed = TRUE, span = c(2000, 2026))
-get_results(gender_trends, table = "status", measure = "gender")  # first, last, slope, test, trend
-get_results(gender_trends, table = "years", measure = "gender")   # each year with its interval
-plot(gender_trends, measure = "gender", ticks = 5)
-plot(gender_trends, measure = "gender", ticks = 5, rolling = 3)   # with a 3-year rolling mean
-
-# Homophily (experimental)
-homophily <- gender_homophily(gendered, shuffle = "authors", seed = 1)   # each author keeps one gender
-homophily_places <- gender_homophily(gendered, shuffle = "places", seed = 1)  # place by place
-homophily_strata <- gender_homophily(gendered, shuffle = "authors", min_stratum = 2, seed = 1)  # strata of 2 papers or more
-get_results(homophily, table = "homophily")                     # alpha, its null and alpha prime
-get_results(homophily, table = "strata")                        # the venues and years shuffled within
-plot(homophily, case = "asis")
-
-# Papers about gender
-gender_terms()                                                  # the terms, in three groups
-gender_terms(group = "subject", data = papers)                  # the papers each term finds
-about_gender <- data_subset(gendered, gender_terms = "subject") # the papers that name gender
-```
+West, J. D., Jacquet, J., King, M. M., Correll, S. J., & Bergstrom, C. T. (2013). The role of gender in
+scholarly authorship. *PLoS ONE, 8*(7), e66212. <https://doi.org/10.1371/journal.pone.0066212>

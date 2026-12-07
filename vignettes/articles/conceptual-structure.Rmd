@@ -1,5 +1,6 @@
 ---
 title: "The conceptual structure of a field"
+author: "Sonsoles López-Pernas and Mohammed Saqr"
 output:
   rmarkdown::html_document:
     toc: true
@@ -9,102 +10,26 @@ output:
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 5,
-                      fig.align = "center", dpi = 96)
+                      fig.align = "center", dpi = 96, message = FALSE)
 options(digits = 3, width = 100)
 suppressMessages(devtools::load_all("../..", quiet = TRUE))
 ```
 
-The conceptual structure of a field is the set of topics it studies and the relations among them.
-Co-word analysis maps it from the keywords of the papers: two keywords on the same paper are linked,
-and groups of keywords that are often written together are read as themes (Callon et al., 1983).
-With $c_{ij}$ the papers on which keywords $i$ and $j$ both occur and $s_i$, $s_j$ the papers of
-each, a link is weighted by the association strength,
+The conceptual structure of a field is the set of topics studied and the relations among the topics. Co-word
+analysis (Callon et al., 1983) derives this structure from the keywords of the papers: keywords that occur
+on the same papers form themes. This chapter maps the themes of a corpus, the position of the keywords on a
+plane, and the evolution of the themes over three periods.
 
-$$
-w_{ij} = \frac{c_{ij}}{s_i s_j},
-$$
+The methodology is described in López-Pernas, Saqr and Apiola (2023). Related studies describe the themes of
+computing education research (Apiola et al., 2022, 2023) and of research on learning and individual
+differences (Bobrowicz et al., 2024).
 
-which is proportional to the ratio of the observed co-occurrences to those expected if the two
-keywords occurred independently (van Eck & Waltman, 2009). The themes are the communities of this
-network, found by the Louvain method (Blondel et al., 2008), and each is named after its keyword with
-the highest combination of share of papers and PageRank (Brin & Page, 1998).
+## Data
 
-Callon et al. (1991) describe a theme $T$ by two measures. Its centrality is the strength of its links
-to the rest of the network, and its density the strength of the links among its own keywords:
-
-$$
-c_T = \sum_{i \in T,\, j \notin T} w_{ij}, \qquad
-d_T = 100\, \frac{\sum_{i, j \in T,\, i < j} w_{ij}}{|T|},
-$$
-
-where $|T|$ is the number of keywords of the theme. The strategic diagram places the themes by the
-ranks of the two measures and divides it at the mean ranks into four quadrants (Cobo et al., 2011):
-motor themes, central and dense, which structure the field; basic themes, central but loosely knit;
-niche themes, dense but peripheral; and emerging or declining themes, peripheral and loosely knit.
-Mapping the themes of successive periods and linking those that share keywords follows the evolution
-of the field (Cobo et al., 2011). A second view places the keywords on a plane by multiple
-correspondence analysis, so that keywords written on the same papers lie close together (Le Roux &
-Rouanet, 2010; Greenacre, 2017), and groups them by hierarchical clustering.
-
-The chapter follows the methodology that López-Pernas, Saqr and Apiola (2023) set out for the
-scientometric study of a field, in which the themes of a field and their development are one of the
-main questions, as in the studies of computing education research (Apiola et al., 2022; Apiola et
-al., 2023) and of other fields (Saqr et al., 2022; Bobrowicz et al., 2024). Its data follow the
-scientometric study of computational thinking by Saqr, Ng, Oyelere and Tedre (2021), which traced the
-ideas of the field through its keywords. The communities of the keyword network are found as in the
-community detection of learning networks (Hernández-García et al., 2024).
-
-Everything in this chapter is one subject, the themes, and is run in one way: `themes()` with the
-data runs the core analysis of the themes, and `analysis =` names one of them.
-
-```{r pattern, eval = FALSE}
-whole <- themes(ct)                                                    # the core analysis, the map
-mapped <- themes(ct, analysis = "map", remove = "computational thinking")  # one analysis of the themes
-mapped                                                                 # its tables
-plot(mapped)                                                           # its figure
-```
-
-The arguments of `themes()` are four.
-
-| Argument | What it says | Values |
-|---|---|---|
-| `data` | The papers, one row per paper | a bibliography read by `data_read()` |
-| `analysis` | Which analyses to run | `"core"` (the default: `"map"`), `"all"`, or one or more of `"map"`, `"structure"`, `"evolution"` |
-| `plot` | Whether to draw as well | `FALSE` (the default) or `TRUE` |
-| `...` | With one analysis named, the arguments of that analysis; with several, `n`, `span` and `remove`, which go to each analysis, and `years` for the evolution | see the next table |
-
-Each analysis has arguments of its own, given after `analysis =`.
-
-| Analysis | Argument | What it says | Default |
-|---|---|---|---|
-| every one | `remove` | Keywords left out, such as the search terms of the study | none |
-| | `span` | The first and the last year read, as `c(2015, 2026)` | every year |
-| | `n` | The rows of a long table that are printed; `Inf` or `"all"` for all | 20 |
-| `"map"` | `terms` | The size of the network: the keywords in it, the most frequent first | 250 |
-| | `min_freq` | The fewest papers a keyword needs to count in the measures | 5 per thousand papers, at least 2 |
-| | `per_thousand` | Read `min_freq` per thousand papers | `TRUE` |
-| | `similarity` | How a link is weighted | `"association"` |
-| | `cluster` | The clustering algorithm | `"louvain"` |
-| | `runs` | The random starts the clusters are found from; the partition of highest modularity is kept | 10 |
-| | `seed` | The first seed; the runs use `seed`, `seed + 1`, ... | 1234 |
-| | `n_labels` | The keywords that name a theme | 1 |
-| `"structure"` | `method` | `"MCA"`, `"CA"` or `"MDS"` | `"MCA"` |
-| | `min_degree` | The fewest papers a keyword needs to be mapped | 2 |
-| | `clusters` | The number of clusters, or `"auto"` | `"auto"` |
-| | `k_max` | The most clusters `"auto"` gives | 5 |
-| | `linkage` | The linkage of the hierarchical clustering | `"average"` |
-| `"evolution"` | `years` | The years that close each period but the last (required) | none |
-| | `min_freq` | The fewest papers a keyword needs in a period, per thousand papers of the period | 2 |
-| | `min_flow` | Links weaker than this are not drawn | 0 |
-| | `flow` | The measure the links are drawn by | `"lineage_strength"` |
-| | `runs`, `seed`, `terms`, `n_labels` | As for `"map"`, in each period | as for `"map"` |
-
-## Data and corpus
-
-The data are `computational_thinking`, the bibliography that ships with the package: 760 papers with
-"computational thinking" in their title or abstract, published from 2007 to 2026 in the venues
-dedicated to computing education research, taken from OpenAlex (Priem et al., 2022) on 3 December
-2026. It follows the study of Saqr et al. (2021).
+The corpus is `computational_thinking`, described in
+[The development of a field over time](field-development.html#data). The keywords are assigned by OpenAlex;
+singular and plural forms were not merged. The search term *computational thinking* is a keyword of nearly
+every paper and is excluded from each analysis with `remove`.
 
 ```{r library, eval = FALSE}
 library(scientometrics)
@@ -114,62 +39,67 @@ library(scientometrics)
 ct <- computational_thinking
 ```
 
-The analyses read the `keywords` of the papers. In data from OpenAlex these are the keywords OpenAlex
-assigns to a paper from its text, not those its authors chose, so they are complete and consistently
-spelled but are the choices of an algorithm; singular and plural forms of one term were not merged.
-The search term of the corpus, *computational thinking*, is a keyword of nearly every paper and would
-be linked to every topic, so each analysis leaves it out with `remove`.
+## Strategic diagram of the themes
 
-## The strategic diagram of the themes
+Themes are communities of the keyword network, in which two keywords are linked when both occur on the same
+paper. The weight $w_{ij}$ of a link is the association strength
+([Bibliometric networks](networks.html#normalisation)). The communities are detected with the Louvain
+method (Blondel et al., 2008) in a network of the 250 most frequent keywords. Each theme $T$ has a centrality, the strength of the
+links to the rest of the network, and a density, the strength of the links within the theme (Callon et al.,
+1991):
 
-The map builds the co-word network of the 250 most frequent keywords (`terms = 250`, the default),
-clusters it by the Louvain method from ten random starts (seeds 1234 to 1243) and keeps the
-partition of highest modularity. `n_labels = 3` names each theme by its three leading keywords. The
-lines that begin `theme_map:` are the messages of the analysis: what `remove` left out, and the size
-of the network and of its partition. A long table of the result is printed to its first 20 rows.
+$$
+c_T = \sum_{i \in T,\, j \notin T} w_{ij}, \qquad
+d_T = 100\, \frac{\sum_{i, j \in T,\, i < j} w_{ij}}{|T|},
+$$
+
+where $|T|$ is the number of keywords of the theme. The strategic diagram places the themes by the ranks of
+both measures and divides the plane at the mean ranks into four quadrants:
+
+| Quadrant | Centrality | Density |
+|---|---|---|
+| Motor themes | high | high |
+| Basic themes | high | low |
+| Niche themes | low | high |
+| Emerging or declining themes | low | low |
+
+`n_labels = 3` labels each theme with the three leading keywords, by share of papers and PageRank.
 
 ```{r map}
 mapped <- themes(ct, analysis = "map", n_labels = 3, remove = "computational thinking")
-mapped
+mapped_themes <- get_results(mapped, table = "themes")
+mapped_themes
 ```
-
-The 250 keywords form four themes of 52 to 70 keywords each. Teacher professional development (with
-K-12 education and pre-service teachers) is the densest theme, and programming education (with
-elementary school students and block-based programming) the most central; both are motor themes.
-Abstraction (with junior high school students and algorithmic thinking) and computer science
-education (with student motivation and introductory programming) fall in the quadrant of emerging or
-declining themes. The quadrants are relative: with four themes, two lie on each side of each mean
-rank, and the centralities differ little, from 8.87 for computer science education to 10.18 for
-programming education. The map says that the field is organised around teaching programming to
-children and preparing their teachers, with the concepts of computational thinking (abstraction,
-algorithmic thinking) at its edge, not that the latter are fading.
 
 ```{r map-plot, fig.height = 7}
 plot(mapped)
 ```
 
+The 250 keywords form four themes of 52 to 70 keywords. Two are motor themes: programming education, with
+the highest centrality (10.18), and teacher professional development, with the highest density (9.68).
+Abstraction and computer science education are in the quadrant of emerging or declining themes. The
+quadrants are relative to the four themes, and the centralities differ little (8.87 to 10.18). The diagram
+describes positions in the network over all years and gives no evidence of decline.
+
 ## Stability of the themes across random starts
 
-The Louvain method starts from a random order of the keywords, so the themes can differ between
-starts. The table `stability` holds every run: its seed, its number of themes, its modularity, and
-its agreement with the partition kept by the adjusted Rand index (Hubert & Arabie, 1985) and the
-normalised mutual information (Danon et al., 2005), both 1 for the same partition. The column
-`seed_stability` of the themes says how far the keywords of each theme are found together again in
-the other runs.
+The Louvain method starts from a random order of the keywords, and the themes can differ between starts.
+The analysis uses ten starts and keeps the partition with the highest modularity. The agreement of each
+other partition with the partition kept is measured by the adjusted Rand index and the normalised mutual
+information, both equal to 1 for identical partitions.
 
 ```{r map-stability}
 stability <- get_results(mapped, table = "stability")
 stability
 ```
 
-The ten runs find from four to seven themes. The partition kept, from seed 1239, has a modularity of
-0.225, and the other runs agree with it only moderately: adjusted Rand indices from 0.344 to 0.557.
-The modularity is nearly the same in every run (0.218 to 0.225), so the network does not hold one
-clear partition. Theme by theme, teacher professional development is found again most (seed
-stability 0.818), and abstraction and computer science education least (0.532).
+The ten starts give four to seven themes. Modularity is nearly constant (0.218 to 0.225), and the adjusted
+Rand indices range from 0.344 to 0.557. The network therefore has no single clear partition. The column
+`seed_stability` of the themes measures how consistently the keywords of a theme are grouped together
+across starts: 0.818 for teacher professional development, 0.610 for programming education, and 0.532 for
+abstraction and for computer science education.
 
-More starts give more chances to find a partition of higher modularity. With thirty starts from the
-same seed:
+The analysis is repeated with thirty starts (`runs = 30`).
 
 ```{r map-runs}
 wider <- themes(ct, analysis = "map", runs = 30, n_labels = 3, remove = "computational thinking")
@@ -181,63 +111,58 @@ wider_themes
 plot(wider)
 ```
 
-With thirty starts the kept partition has six themes. Teacher professional development, programming
-education and abstraction are found again as the three largest, but the fourth theme of the first map
-comes apart: computer science education joins teacher professional development, and student
-motivation, introductory programming and scaffolding form a niche theme of their own. The quadrants
-change too: abstraction becomes a motor theme and programming education a basic one. Two small
-themes of 8 and 5 keywords appear, underrepresented students and science education, with seed
-stabilities of 0.193 and 0.158: they are rarely found again in other runs. The three large themes are
-a finding; their places on the diagram, and the small themes, depend on the starts. A study should
-report the number of starts and the seed, and the stability table beside the map.
+The partition kept has six themes. Teacher professional development, programming education and abstraction
+are again present, as the three largest themes. Computer science education joins teacher professional
+development, and student motivation forms a niche theme with introductory programming and scaffolding.
+Abstraction becomes a motor theme and programming education a basic theme. The two small themes,
+underrepresented students (8 keywords) and science education (5 keywords), have seed stabilities of 0.193
+and 0.158. The three large themes are robust to the number of starts. The quadrants and the small themes
+vary.
 
-## The conceptual structure
+## Map of the keywords
 
-The structure maps the keywords on a plane by multiple correspondence analysis. Each keyword is a
-variable with two categories, present and absent, and keywords written on the same papers lie close
-together. With $Q$ keywords, the eigenvalues $\lambda$ of this analysis understate the share of the
-inertia a dimension holds, and Benzécri (1979) corrects them as
+Multiple correspondence analysis places keywords that occur on the same papers close together on a plane.
+Each keyword is a variable with two categories, present and absent. This coding inflates the total inertia,
+and the eigenvalues $\lambda$ are corrected with Benzécri's formula. With $Q$ keywords,
 
 $$
 \tilde\lambda = \left(\frac{Q}{Q - 1}\right)^2 \left(\lambda - \frac{1}{Q}\right)^2 \quad
 \text{for } \lambda > \frac{1}{Q},
 $$
 
-and 0 otherwise. The keywords are then clustered on the first two dimensions; Ward's criterion joins
-at each step the two groups whose merger least increases the variance within groups (Ward, 1963).
-The default keeps every keyword of two papers or more, too many to read on a plane, so the map keeps
-the keywords of at least 25 papers.
+and 0 otherwise. The keywords are clustered on the first two dimensions with Ward's criterion
+(`linkage = "ward.D2"`). `min_degree = 25` keeps the keywords of at least 25 papers.
 
 ```{r structure}
 structured <- themes(ct, analysis = "structure", min_degree = 25, linkage = "ward.D2",
                      remove = "computational thinking")
-structured
+structured_clusters <- get_results(structured, table = "clusters")
+structured_clusters
 ```
-
-The 27 keywords give uncorrected shares of inertia of 7.06% and 6.02% for the first two dimensions,
-because the coding of each keyword as two categories inflates the total inertia. After Benzécri's
-correction the first dimension holds 50.2% and the second 23.9%, about three quarters together. The
-keywords fall into three clusters. The first (16 keywords) is programming in school: programming
-education, elementary school students, Scratch, block-based programming and game-based learning. The
-second (8 keywords) is the teachers and the curriculum: teacher professional development, computer
-science education, K-12 education, pre-service teachers and curriculum integration. The third (3
-keywords) is the concepts of computational thinking itself: abstraction, algorithmic thinking and
-decomposition, which lie apart on the first dimension.
 
 ```{r structure-plot, fig.height = 7}
 plot(structured)
 ```
 
-The second dimension separates the classroom cluster (above) from the teacher cluster (below); the
-first separates the three concepts from everything else. The tree of the clustering shows how far
-apart the groups are.
+The first two dimensions account for 50.2% and 23.9% of the corrected inertia (7.06% and 6.02%
+uncorrected). The 27 keywords form three clusters:
+
+- programming in school (16 keywords), with programming education, elementary school students, Scratch,
+  block-based programming and game-based learning;
+- teachers and the curriculum (8 keywords), with teacher professional development, computer science
+  education, K-12 education, pre-service teachers and curriculum integration;
+- concepts of computational thinking (3 keywords): abstraction, algorithmic thinking and decomposition.
+
+The first dimension separates the concepts from the other keywords. The second separates programming in
+school from teachers and the curriculum.
 
 ```{r structure-dendrogram, fig.height = 6}
 plot(structured, type = "dendrogram")
 ```
 
-The three concepts join the other keywords only at the last merge. The cut at 25 papers is a choice,
-so the analysis is repeated with the keywords of at least 30 papers.
+In the dendrogram, the three concepts join the other keywords at the last merge.
+
+The analysis is repeated with the keywords of at least 30 papers.
 
 ```{r structure-narrower}
 narrower <- themes(ct, analysis = "structure", min_degree = 30, linkage = "ward.D2",
@@ -250,222 +175,112 @@ narrower_clusters
 plot(narrower)
 ```
 
-With the keywords of at least 30 papers, 17 keywords and 557 papers remain, and the same three
-clusters are found: the classroom (8 keywords), the teachers and the curriculum (6), and the three
-concepts. The concepts again lie apart on the first dimension, now on its positive side; the sign of
-a dimension is arbitrary. The three groups do not depend on the cut.
+The 17 remaining keywords form three clusters with the same leading keywords: programming in school (8
+keywords), teachers and the curriculum (6) and the three concepts. High school students and student
+motivation are now in the cluster of teachers and the curriculum. The concepts lie on the positive side of
+the first dimension; the sign of a dimension is arbitrary.
 
-## Thematic evolution across periods
+## Evolution of the themes
 
-The evolution maps the themes of each period on its own papers and links each theme to the themes
-of the next period that share keywords with it. With $A$ and $B$ two themes with $k$ keywords in
-common, the inclusion index is $k / \min(|A|, |B|)$ and the stability index, the Jaccard index,
-$k / (|A| + |B| - k)$ (Cobo et al., 2011). The weighted inclusion counts the papers of the shared
-keywords in place of the keywords, and the lineage strength drawn in the figure averages the weighted
-inclusion and an index of the PageRank the two themes share.
+The themes of each period are mapped from the papers of that period, and themes of successive periods are
+linked by shared keywords (Cobo et al., 2011). For two themes $A$ and $B$ with $k$ shared keywords, the inclusion index is
+$k / \min(|A|, |B|)$. The weighted inclusion index counts the papers of the shared keywords. The lineage
+strength is the mean of the weighted inclusion index and an index of shared PageRank.
 
-The corpus has 127 papers up to 2015, so the periods are cut after 2015 and after 2020: three
-periods of 127, 250 and 383 papers. A shorter first period gives themes of a handful of papers. The
-figure draws the links with a lineage strength of 0.2 or more (`min_flow = 0.2`); the table keeps
-every link.
+`years = c(2015, 2020)` sets the last years of the first two periods, which gives periods of 127, 250 and
+383 papers. The figure shows links with a lineage strength of at least 0.2 (`min_flow`).
 
 ```{r evolution}
 evolved <- themes(ct, analysis = "evolution", years = c(2015, 2020), min_flow = 0.2,
                   remove = "computational thinking")
-evolved
 ```
-
-The three periods have 10, 8 and 7 themes. In the first period, with 127 papers, 158 of the 250
-keywords have fewer than two papers and are left out of the measures, so its themes are small: the
-largest, teacher professional development, has 13 keywords. The vocabulary renews itself fast: 81.47%
-of the 977 keywords of 2016-2020 were not used in 2007-2015, and 74.47% of the 1,402 keywords of
-2021-2026 were not used in 2016-2020. The stability of the vocabulary, the Jaccard index of the
-keywords of two periods, rises from 0.139 to 0.177. Each table of the result holds 20 rows on the
-page; the links are ordered by the theme they come from. The strongest link of the first rows joins
-computer science education in 2007-2015 to the theme of the same name in 2016-2020: 5 shared keywords,
-an inclusion index of 0.5 and a weighted inclusion of 0.704.
 
 ```{r evolution-plot, fig.width = 10, fig.height = 7}
 plot(evolved)
 ```
 
-Teacher professional development runs through the three periods, and in 2021-2026 it also takes in
-computer science education, which was a theme of its own in the first two. Programming education
-runs through the three periods. Abstraction runs from the first period to the second and then divides
-into algorithmic thinking and unplugged activities. Three themes of 2021-2026 receive no link of 0.2
-or more and are not drawn: debugging, the assessment of computational thinking and K-12 computer
-science education. No theme of 2016-2020 passes enough of its keywords and their papers to them, so
-they are new themes of the last period rather than the continuation of one earlier theme.
+The periods have 10, 8 and 7 themes. The themes of 2007-2015 are small (at most 13 keywords), because 158 of
+the 250 keywords occur on fewer than two papers and are excluded from the measures.
 
-The themes of every period are one table.
+Teacher professional development is the theme with the highest frequency in each period (60, 238 and 536),
+a motor theme in the first two periods and a basic theme in the third. Programming education is also present
+in all three periods. The strongest link connects computer science education in 2007-2015 and 2016-2020
+(5 shared keywords, weighted inclusion 0.704); in 2021-2026 this theme continues in teacher professional
+development. Abstraction, a niche theme in 2007-2015 and a motor theme in 2016-2020, divides into
+algorithmic thinking and unplugged activities.
 
-```{r evolution-themes}
-period_themes <- get_results(evolved, table = "themes")
-period_themes
+Three themes of 2021-2026 have no link of at least 0.2 to an earlier theme: debugging, the assessment of
+computational thinking, and K-12 computer science education. Debugging is the only motor theme of this
+period. Algorithmic thinking and the assessment of computational thinking are in the quadrant of emerging or
+declining themes with frequencies of 178 and 171; the quadrant expresses a position among the themes of the
+period and is independent of size. Seed stability ranges from 0.251 (algorithmic thinking, 2016-2020) to
+0.857 (teacher professional development, 2021-2026).
+
+## Renewal of the vocabulary
+
+The overlap of two periods is the number of keywords present in both. The stability of the vocabulary is
+the Jaccard index, $k / (|A| + |B| - k)$, with $A$ and $B$ the keywords of the two periods and $k$ the
+number of shared keywords.
+
+```{r evolution-overlap}
+overlap <- get_results(evolved, table = "overlap")
+overlap
 ```
 
-Teacher professional development is the largest theme of every period (frequency 60, 238 and 536),
-a motor theme in the first two periods and a basic theme in the last. Abstraction is a niche theme in
-2007-2015 and a motor theme in 2016-2020. In 2021-2026 debugging is the only motor theme, and the
-assessment of computational thinking and algorithmic thinking are emerging or declining, although
-each has a frequency above 170: a quadrant places a theme among the themes of its period, not on a
-scale of size or growth. The period themes have their own stability across
-starts, the column `seed_stability`, from 0.251 for algorithmic thinking in 2016-2020 to 0.857 for
-teacher professional development in 2021-2026; the table `stability` of the result holds every run of
-every period.
+Of the 977 keywords of 2016-2020, 81.47% are absent from 2007-2015. Of the 1,402 keywords of 2021-2026,
+74.47% are absent from 2016-2020. The stability of the vocabulary increases from 0.139 to 0.177.
 
-## The themes in one call
+## Further tables and figures
 
-`themes()` with the data runs the core analysis, the map, with its defaults; `remove` goes to it.
-
-```{r themes}
-whole <- themes(ct, remove = "computational thinking")
-whole
-```
-
-```{r themes-map}
-whole_map <- get_results(whole, analysis = "map")
-whole_map
-```
-
-```{r themes-plot, fig.height = 7}
-plot(whole)
-```
-
-This is the map of the first section, with each theme named by one keyword in place of three: the
-same four themes, with the same centrality, density and quadrants.
-
-`analysis = "all"` runs the three analyses when `years` is given for the evolution; `remove` goes
-to each of them, and a message says which analysis `years` went to.
-
-```{r themes-all}
-every <- themes(ct, analysis = "all", years = c(2015, 2020), remove = "computational thinking")
-every
-```
-
-The structure, run here with its defaults, maps every keyword of two papers or more, 646 of them,
-too many to read on one plane, so the figures of this result are not drawn: the structure is drawn
-in its section above from the keywords of at least 25 papers, and the evolution in its own with
-`min_flow = 0.2`. Without `years`, `analysis = "all"` runs the map and the structure and says that
-the evolution was left out.
-
-## Every table and figure of the themes
-
-Every table and every figure of the themes is taken from the one result of `themes()`, in the same
-way.
-
-```{r themes-reference, eval = FALSE}
-# Run: themes(data, analysis = )
-whole <- themes(ct, remove = "computational thinking")      # the core analysis, the map
-whole <- themes(ct, analysis = "all")                       # the map and the structure
-whole <- themes(ct, analysis = "all", years = c(2015, 2020))  # the evolution too
-mapped <- themes(ct, analysis = "map", terms = 100)         # a network of the 100 most frequent keywords
-mapped <- themes(ct, analysis = "map", remove = "computational thinking")
-structured <- themes(ct, analysis = "structure", min_degree = 25, remove = "computational thinking")
-evolved <- themes(ct, analysis = "evolution", years = c(2015, 2020), remove = "computational thinking")
-whole <- themes(ct, plot = TRUE)                            # run and draw in one call
-
-# Tables: get_results(x, analysis = , table = )
-get_results(whole)                                          # the main table of each analysis, as a named list
-get_results(whole, analysis = "map")                        # one row per theme: centrality, density, quadrant
-get_results(whole, analysis = "map", table = "words")       # one row per keyword: its theme, papers, PageRank
-get_results(whole, analysis = "map", table = "links")       # one row per link of the network
-get_results(whole, analysis = "map", table = "papers")      # one row per paper: the theme it is assigned to
-get_results(whole, analysis = "map", table = "shares")      # one row per paper and theme it has keywords of
-get_results(whole, analysis = "map", table = "stability")   # one row per random start: modularity, agreement
-get_results(structured, table = "term_map")                 # one row per keyword: coordinates and cluster
-get_results(structured, table = "dimensions")               # one row per dimension: inertia, Benzecri's share
-get_results(structured, table = "clusters")                 # one row per cluster: size, centre, leading keywords
-get_results(structured, table = "documents")                # one row per paper on the plane
-get_results(structured, table = "contributing")             # the papers that contribute most to each cluster
-get_results(structured, table = "cited")                    # the most cited papers of each cluster
-get_results(structured, table = "dendrogram")               # one row per merge of the tree
-get_results(evolved, table = "evolution")                   # one row per link between themes of two periods
-get_results(evolved, table = "periods")                     # one row per period: papers, keywords, themes
-get_results(evolved, table = "themes")                      # the themes of every period
-get_results(evolved, table = "overlap")                     # the keywords kept, dropped and new between periods
-
-# Figures: plot(x, analysis = , type = )
-plot(whole)                                                 # the figure of every analysis
-plot(whole, analysis = "map")                               # the strategic diagram
-plot(structured)                                            # the keywords on the plane, by cluster
-plot(structured, type = "dendrogram")                       # the tree of the clustering
-plot(evolved)                                               # the links between the themes of the periods
+```{r further, eval = FALSE}
+get_results(mapped, table = "words")              # theme, papers and PageRank of each keyword
+get_results(mapped, table = "links")              # links of the keyword network
+get_results(mapped, table = "papers")             # theme assigned to each paper
+get_results(mapped, table = "shares")             # share of each theme in each paper
+get_results(structured, table = "term_map")       # coordinates and cluster of each keyword
+get_results(structured, table = "dimensions")     # inertia of each dimension
+get_results(structured, table = "documents")      # coordinates of each paper
+get_results(structured, table = "contributing")   # papers with the largest contribution to each cluster
+get_results(structured, table = "cited")          # most cited papers of each cluster
+get_results(structured, table = "dendrogram")     # merges of the clustering
+get_results(evolved, table = "themes")            # themes of each period
+get_results(evolved, table = "evolution")         # links between themes of successive periods
+get_results(evolved, table = "periods")           # papers, keywords and themes of each period
+get_results(evolved, table = "stability")         # random starts of each period
 ```
 
 ## References
 
-Apiola, M., López-Pernas, S., & Saqr, M. (Eds.). (2023). *Past, present and future of computing
-education research: A global perspective*. Springer. <https://doi.org/10.1007/978-3-031-25336-2>
+Apiola, M., Saqr, M., & López-Pernas, S. (2023). The evolving themes of computing education research:
+Trends, topic models, and emerging research. In M. Apiola, S. López-Pernas, & M. Saqr (Eds.), *Past, present
+and future of computing education research: A global perspective* (pp. 151--169). Springer.
+<https://doi.org/10.1007/978-3-031-25336-2_8>
 
-Apiola, M., Saqr, M., López-Pernas, S., & Tedre, M. (2022). Computing education research compiled:
-Keyword trends, building blocks, creators, and dissemination. *IEEE Access, 10*, 27041--27068.
+Apiola, M., Saqr, M., López-Pernas, S., & Tedre, M. (2022). Computing education research compiled: Keyword
+trends, building blocks, creators, and dissemination. *IEEE Access, 10*, 27041--27068.
 <https://doi.org/10.1109/ACCESS.2022.3157609>
 
-Benzécri, J.-P. (1979). Sur le calcul des taux d'inertie dans l'analyse d'un questionnaire, addendum
-et erratum à \[BIN. MULT.\]. *Les Cahiers de l'Analyse des Données*, 4(3), 377--378.
-<https://www.numdam.org/item/CAD_1979__4_3_377_0/>
-
-Blondel, V. D., Guillaume, J.-L., Lambiotte, R., & Lefebvre, E. (2008). Fast unfolding of
-communities in large networks. *Journal of Statistical Mechanics: Theory and Experiment*, 2008(10),
-P10008. <https://doi.org/10.1088/1742-5468/2008/10/P10008>
+Blondel, V. D., Guillaume, J.-L., Lambiotte, R., & Lefebvre, E. (2008). Fast unfolding of communities in
+large networks. *Journal of Statistical Mechanics: Theory and Experiment, 2008*(10), P10008.
+<https://doi.org/10.1088/1742-5468/2008/10/P10008>
 
 Bobrowicz, K., López-Pernas, S., Teuber, Z., Saqr, M., & Greiff, S. (2024). Prospects in the field of
 learning and individual differences: Examining the past to forecast the future using bibliometrics.
 *Learning and Individual Differences, 109*, 102399. <https://doi.org/10.1016/j.lindif.2023.102399>
 
-Brin, S., & Page, L. (1998). The anatomy of a large-scale hypertextual Web search engine. *Computer
-Networks and ISDN Systems*, 30(1-7), 107--117. <https://doi.org/10.1016/S0169-7552(98)00110-X>
+Callon, M., Courtial, J.-P., & Laville, F. (1991). Co-word analysis as a tool for describing the network of
+interactions between basic and technological research: The case of polymer chemistry. *Scientometrics,
+22*(1), 155--205. <https://doi.org/10.1007/BF02019280>
 
-Callon, M., Courtial, J.-P., & Laville, F. (1991). Co-word analysis as a tool for describing the
-network of interactions between basic and technological research: The case of polymer chemistry.
-*Scientometrics*, 22(1), 155--205. <https://doi.org/10.1007/BF02019280>
-
-Callon, M., Courtial, J.-P., Turner, W. A., & Bauin, S. (1983). From translations to problematic
-networks: An introduction to co-word analysis. *Social Science Information*, 22(2), 191--235.
+Callon, M., Courtial, J.-P., Turner, W. A., & Bauin, S. (1983). From translations to problematic networks:
+An introduction to co-word analysis. *Social Science Information, 22*(2), 191--235.
 <https://doi.org/10.1177/053901883022002003>
 
-Cobo, M. J., López-Herrera, A. G., Herrera-Viedma, E., & Herrera, F. (2011). An approach for
-detecting, quantifying, and visualizing the evolution of a research field: A practical application to
-the Fuzzy Sets Theory field. *Journal of Informetrics*, 5(1), 146--166.
-<https://doi.org/10.1016/j.joi.2010.10.002>
+Cobo, M. J., López-Herrera, A. G., Herrera-Viedma, E., & Herrera, F. (2011). An approach for detecting,
+quantifying, and visualizing the evolution of a research field: A practical application to the Fuzzy Sets
+Theory field. *Journal of Informetrics, 5*(1), 146--166. <https://doi.org/10.1016/j.joi.2010.10.002>
 
-Danon, L., Díaz-Guilera, A., Duch, J., & Arenas, A. (2005). Comparing community structure
-identification. *Journal of Statistical Mechanics: Theory and Experiment*, 2005(09), P09008.
-<https://doi.org/10.1088/1742-5468/2005/09/P09008>
-
-Greenacre, M. (2017). *Correspondence analysis in practice* (3rd ed.). Chapman and Hall/CRC.
-<https://doi.org/10.1201/9781315369983>
-
-Hernández-García, Á., Cuenca-Enrique, C., Traxler, A., López-Pernas, S., Conde-González, M. Á., &
-Saqr, M. (2024). Community detection in learning networks using R. In M. Saqr & S. López-Pernas
-(Eds.), *Learning analytics methods and tutorials: A practical guide using R* (pp. 519--540).
-Springer. <https://doi.org/10.1007/978-3-031-54464-4_16>
-
-Hubert, L., & Arabie, P. (1985). Comparing partitions. *Journal of Classification*, 2(1), 193--218.
-<https://doi.org/10.1007/BF01908075>
-
-Le Roux, B., & Rouanet, H. (2010). *Multiple correspondence analysis*. SAGE.
-<https://doi.org/10.4135/9781412993906>
-
-López-Pernas, S., Saqr, M., & Apiola, M. (2023). Scientometrics: A concise introduction and a
-detailed methodology for mapping the scientific field of computing education research. In M. Apiola,
-S. López-Pernas, & M. Saqr (Eds.), *Past, present and future of computing education research: A
-global perspective* (pp. 79--99). Springer. <https://doi.org/10.1007/978-3-031-25336-2_5>
-
-Priem, J., Piwowar, H., & Orr, R. (2022). OpenAlex: A fully-open index of scholarly works, authors,
-venues, institutions, and concepts. <https://doi.org/10.48550/arXiv.2205.01833>
-
-Saqr, M., Ng, K., Oyelere, S. S., & Tedre, M. (2021). People, ideas, milestones: A scientometric
-study of computational thinking. *ACM Transactions on Computing Education, 21*(3), 1--17.
-<https://doi.org/10.1145/3445984>
-
-Saqr, M., Poquet, O., & López-Pernas, S. (2022). Networks in education: A travelogue through five
-decades. *IEEE Access, 10*, 32361--32380. <https://doi.org/10.1109/ACCESS.2022.3159674>
-
-van Eck, N. J., & Waltman, L. (2009). How to normalize cooccurrence data? An analysis of some
-well-known similarity measures. *Journal of the American Society for Information Science and
-Technology*, 60(8), 1635--1651. <https://doi.org/10.1002/asi.21075>
-
-Ward, J. H. (1963). Hierarchical grouping to optimize an objective function. *Journal of the American
-Statistical Association*, 58(301), 236--244. <https://doi.org/10.1080/01621459.1963.10500845>
+López-Pernas, S., Saqr, M., & Apiola, M. (2023). Scientometrics: A concise introduction and a detailed
+methodology for mapping the scientific field of computing education research. In M. Apiola, S. López-Pernas,
+& M. Saqr (Eds.), *Past, present and future of computing education research: A global perspective* (pp.
+79--99). Springer. <https://doi.org/10.1007/978-3-031-25336-2_5>

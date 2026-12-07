@@ -1,5 +1,6 @@
 ---
 title: "An overview of a corpus"
+author: "Sonsoles López-Pernas and Mohammed Saqr"
 output:
   rmarkdown::html_document:
     toc: true
@@ -9,46 +10,24 @@ output:
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 5,
-                      fig.align = "center", dpi = 96)
+                      fig.align = "center", dpi = 96, message = FALSE)
 options(digits = 3, width = 100)
 suppressMessages(devtools::load_all("../..", quiet = TRUE))
 ```
 
-A study of a literature begins with one page that says what the corpus holds: how many papers,
-over which years, written by whom, published where, about what, and cited how often. The later
-chapters take each of these subjects in turn. This chapter is the page before them: one call that
-describes the corpus and names the leading sources, authors, institutions, countries and keywords,
-with one figure for all of them.
+`data_descriptives()` describes a corpus in one call: size, growth, authorship, citations, references, and
+the leading papers, sources, authors, institutions, countries and keywords.
 
-The call is `data_descriptives()`. It runs the description of the corpus and of each field of the
-bibliography, and returns them together. Printed, it is an overview; every table behind the
-overview is kept and can be asked for.
+Bibliometrics is the application of mathematical and statistical methods to publications (Pritchard, 1969).
+The description of output and citations is termed performance analysis (Donthu et al., 2021). The
+methodology is described in López-Pernas, Saqr and Apiola (2023). Scientometric studies of research fields
+cover computing education research (Apiola et al., 2022) and game concepts in digital learning (Schöbel et
+al., 2021).
 
-```{r pattern, eval = FALSE}
-overview <- data_descriptives(ct)        # the corpus and every field, together
-overview                                 # the overview
-plot(overview)                           # its figures
-summary(overview, "authors")             # one part, in full
-print(overview, detailed = TRUE)         # every table, in full
-```
+## Data {#data}
 
-| Argument | What it says | Default |
-|---|---|---|
-| `data` | The papers, one row per paper | |
-| `fields` | The fields described, such as `c("sources", "authors")` | every field the data has |
-| `n` | The entries each ranking holds | 20 |
-| `span`, `drop` | The first and last year read, and years left out | every year |
-| `every` | Tables for each period of this many years as well | none |
-| `references` | Whether the cited references are counted (the slow part) | `TRUE` |
-| `cited` | The references read apart by `reference_read()`, for a large corpus | in the data |
-| `cores` | The processes the analyses are run on | 1 |
-
-## Data
-
-The data are `computational_thinking`, the bibliography that ships with the package: the papers
-with "computational thinking" in their title or abstract in the venues of computing education
-research, taken from OpenAlex. [The development of a field over time](field-development.html) says
-how it was built and what its limits are.
+The corpus is `computational_thinking` (760 papers), described in
+[The development of a field over time](field-development.html#data).
 
 ```{r library, eval = FALSE}
 library(scientometrics)
@@ -58,85 +37,66 @@ library(scientometrics)
 ct <- computational_thinking
 ```
 
-## The overview
+## Description of the corpus {#overview}
 
-```{r overview, message = FALSE}
+```{r overview}
 overview <- data_descriptives(ct)
+description <- get_results(overview, table = "describe")
+description
 ```
 
-Printed, the overview has two halves. The first is the summary of the corpus, in sections: its
-size and years, its growth with a confidence interval, its authors and their collaboration, its
-content, its citations, its references, and how complete each field of the data is. The second
-names the leading papers and entries, one line each. A paper is given with its citations, in all
-and per year since it was published. An entry of a field is given with its papers, the share of
-the corpus they are, the citations of those papers and the h-index of the entry.
+The corpus contains 760 papers from 11 sources, published from 2007 to 2026 by 1,756 authors. Output grows by
+12.05% per year (95% CI 8.3 to 15.9). Papers have a mean of 3.56 authors. Of the 751 papers with
+a known country, 10.1% have authors in several countries. The median number of citations is 9 and the mean 29.07. The most cited 10% of the papers account
+for 59.4% of the citations.
 
-`n` in `print()` says how many lines each ranking is given. Without it every entry the overview
-holds is printed, 20 of each field by default.
+## Figures {#figures}
 
-```{r print}
-print(overview, n = 5)
-```
-
-The summary is read before any ranking. A corpus in which most papers come from a few sources, or
-in which a large share of the papers lack a field, is a corpus whose rankings need care: the
-completeness section says which counts rest on all the papers and which on a part of them. In
-these data every field is nearly complete. The keywords are those OpenAlex assigns, so no paper
-is without them.
-
-## The figures
-
-`plot()` draws the overview as three figures: the papers of each year, the most cited papers, and
-the leading entries of every field in one figure, a panel for each field. `n` says how many
-papers and entries are drawn.
-
-```{r figures, fig.height = 9, message = FALSE}
+```{r figures, fig.height = 7}
 plot(overview, n = 10)
 ```
 
-The panels have each their own scale: a bar is read against the other bars of its panel, not
-against those of another field. A country holds many more papers than an author does, and a
-shared scale would leave the authors unreadable.
+The figures show the annual number of papers, the most cited papers, and the leading entries of each field.
+Each panel has a separate scale.
 
-With `combined = FALSE` each field is a figure of its own, for a page or a slide that takes one.
+## Large corpora {#large}
 
-```{r apart, fig.height = 4, message = FALSE}
-plot(overview, combined = FALSE, n = 10)
-```
-
-## One part in full
-
-The overview shows the first table of each part. `summary()` with the name of a part prints all
-of its tables: for the authors, the ranking with every column, the distribution of papers over
-authors, the concentration, the thresholds, the h-index and Lotka's law.
-
-```{r part}
-summary(overview, "authors")
-```
-
-A single table is taken by name with `get_results()`, as a data frame.
-
-```{r table}
-get_results(overview, "frequencies_keywords")
-```
-
-## Years and periods
-
-`span`, `drop` and `every` choose the years described and add periods, as
-[The development of a field over time](field-development.html) shows.
-
-## A large corpus
-
-On a corpus of millions of papers the references are the slow part. `references = FALSE` leaves
-them out of the overview, and `cores` runs the analyses on several processes at once. When the
-papers were read without their references, `cited` takes the table of `reference_read()`.
+Cited references require the most computing time. `references = FALSE` omits the references, and `cores`
+distributes the analyses over several processes.
 
 ```{r large, eval = FALSE}
-quick <- data_descriptives(papers, references = FALSE, cores = 4)
+overview <- data_descriptives(ct, references = FALSE, cores = 4)
 ```
 
-## Where to go next
+## Further tables and figures
 
-Each part of the overview has a chapter: the field as a whole and its growth, the sources, the
-authors, the keywords, the countries, the institutions, the cited references and the citation
-indicators. Each chapter runs its subject in one call, as this chapter runs the corpus.
+```{r further, eval = FALSE}
+overview                                  # summary with the leading entries
+get_results(overview, table = "cited")    # most cited papers
+summary(overview, "authors")              # all tables of the authors
+print(overview, detailed = TRUE)          # all tables
+plot(overview, combined = FALSE)          # one figure per field
+data_descriptives(ct, every = 5)          # periods of five years
+```
+
+## References
+
+Apiola, M., Saqr, M., López-Pernas, S., & Tedre, M. (2022). Computing education research compiled: Keyword
+trends, building blocks, creators, and dissemination. *IEEE Access, 10*, 27041--27068.
+<https://doi.org/10.1109/ACCESS.2022.3157609>
+
+Donthu, N., Kumar, S., Mukherjee, D., Pandey, N., & Lim, W. M. (2021). How to conduct a bibliometric
+analysis: An overview and guidelines. *Journal of Business Research, 133*, 285--296.
+<https://doi.org/10.1016/j.jbusres.2021.04.070>
+
+López-Pernas, S., Saqr, M., & Apiola, M. (2023). Scientometrics: A concise introduction and a detailed
+methodology for mapping the scientific field of computing education research. In M. Apiola, S. López-Pernas,
+& M. Saqr (Eds.), *Past, present and future of computing education research: A global perspective* (pp.
+79--99). Springer. <https://doi.org/10.1007/978-3-031-25336-2_5>
+
+Pritchard, A. (1969). Statistical bibliography or bibliometrics? *Journal of Documentation, 25*(4),
+348--349.
+
+Schöbel, S., Saqr, M., & Janson, A. (2021). Two decades of game concepts in digital learning environments: A
+bibliometric study and research agenda. *Computers & Education, 173*, 104296.
+<https://doi.org/10.1016/j.compedu.2021.104296>

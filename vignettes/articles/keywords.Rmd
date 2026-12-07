@@ -1,5 +1,6 @@
 ---
 title: "The keywords of a field"
+author: "Sonsoles López-Pernas and Mohammed Saqr"
 output:
   rmarkdown::html_document:
     toc: true
@@ -9,76 +10,24 @@ output:
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 5,
-                      fig.align = "center", dpi = 96)
+                      fig.align = "center", dpi = 96, message = FALSE)
 options(digits = 3, width = 100)
 suppressMessages(devtools::load_all("../..", quiet = TRUE))
 ```
 
-The keywords of a paper say what it is about, and counted over a literature they are the first
-description of what a field studies: which topics it returns to, which it touches once, and which
-grow or fade over the years. Their frequencies are counted as papers, their spread over the papers
-is measured as the concentration of a distribution (Lorenz, 1905; Gini, 1912), and the trend of
-each keyword over the years is tested with the Mann-Kendall test and sized with Sen's slope (Mann,
-1945; Sen, 1968). The keywords that appear together on a paper are counted as combinations, drawn as
-an UpSet figure (Lex et al., 2014).
+Keywords describe the topics of the papers. This chapter describes the frequency of individual keywords,
+trends in use, the concentration of the vocabulary, and the joint use of the most frequent keywords. Themes
+are described in [The conceptual structure of a field](conceptual-structure.html).
 
-The chapter follows the methodology that López-Pernas, Saqr and Apiola (2023) set out for the
-scientometric study of a field, and the reading of keyword trends in computing education research by
-Apiola et al. (2022) and Apiola, López-Pernas and Saqr (2023). Its data follow the scientometric study
-of computational thinking by Saqr, Ng, Oyelere and Tedre (2021). The themes that keywords form
-together, their maps, and the size and renewal of the vocabulary as a whole are the subjects of
-other chapters; this one is about the individual keywords.
+The methodology is described in López-Pernas, Saqr and Apiola (2023). Trends in keywords are described for
+computing education research (Apiola et al., 2022, 2023) and for computational thinking (Saqr et al., 2021).
 
-Everything in this chapter is one subject, the keywords, and is run in one way: `keywords()` with
-the data runs the core analyses of the keywords, and `analysis =` names one of them.
+## Data
 
-```{r pattern, eval = FALSE}
-whole <- keywords(ct)                                  # the core analyses of the keywords, together
-used <- keywords(ct, analysis = "descriptives")        # one analysis of the keywords
-used                                                   # its tables
-plot(used)                                             # its figure
-```
-
-The arguments of `keywords()` are four.
-
-| Argument | What it says | Values |
-|---|---|---|
-| `data` | The papers, one row per paper | a bibliography read by `data_read()` |
-| `analysis` | Which analyses to run | `"core"` (the default: `"descriptives"` and `"trends"`), `"all"`, or one of `"descriptives"`, `"trends"`, `"distribution"`, `"concentration"`, `"thresholds"`, `"combinations"`, `"timing"` |
-| `plot` | Whether to draw as well | `FALSE` (the default) or `TRUE` |
-| `...` | With one analysis named, the arguments of that analysis; with several, `n`, `span` and `remove`, which go to each analysis | see the next table |
-
-Each analysis has arguments of its own, given after `analysis =`.
-
-| Analysis | Argument | What it says | Default |
-|---|---|---|---|
-| every one | `remove` | Keywords left out of the count, such as the search terms of the study | none |
-| | `span` | The first and the last year read, as `c(2009, 2026)` | every year |
-| | `column` | Another column of the data to count in place of the keywords, such as `"topics"` | the keywords |
-| | `sep` | The separator of the keywords of a paper | `";"` |
-| | `plus` | Count the Keywords Plus of the database in place of the keywords | `FALSE` |
-| | `n` | How many keywords are listed, followed and drawn, or the rows of a long table that are printed; `Inf` or `"all"` for all | 20 |
-| `"descriptives"` | `current_year` | The year that ages and citations per year are counted to | this year |
-| | `every` | Count each period of this many years on its own | the whole corpus |
-| `"trends"` | `conf_level` | The level of the intervals; a trend is called when p is below 1 less this | 0.95 |
-| | `adjust` | An adjustment of the p-values for the number of keywords, if wanted | `"none"` |
-| `"distribution"` | `every` | Count each period of this many years on its own | the whole corpus |
-| `"concentration"` | `share` | The shares of the keywords whose share of the appearances is given | 1%, 5% and 10% |
-| | `boot`, `conf_level`, `seed` | Bootstrap draws for the intervals, their level and seed | 0 (no intervals), 0.95, none |
-| | `every` | Measure each period of this many years on its own | the whole corpus |
-| `"thresholds"` | `min_papers` | The counts of papers a keyword reaches at least | 1, 2, 5, 10, 20, 50, 100 |
-| | `every` | Count each period of this many years on its own | the whole corpus |
-| `"combinations"` | `entries` | How many of the most frequent keywords are followed; `n` is then the combinations listed | 8 |
-| `"timing"` | `min_freq` | The fewest appearances a keyword is shown with | 2 |
-| | `n_per_year` | How many keywords are shown for each median year | 5 |
-| | `median_years` | Only the keywords whose median year lies between these two | every median year |
-
-## Data and corpus
-
-The data are `computational_thinking`, the bibliography that ships with the package: 760 papers with
-"computational thinking" in their title or abstract, published from 2007 to 2026 in the venues
-dedicated to computing education research, taken from OpenAlex (Priem et al., 2022) on 3 December
-2026. It follows the study of Saqr et al. (2021).
+The corpus is `computational_thinking`, described in
+[The development of a field over time](field-development.html#data). The keywords are assigned by OpenAlex
+from the text of each paper. All 760 papers have keywords. Keywords that differ only in capitals are counted
+as one; singular and plural forms and abbreviations are counted separately.
 
 ```{r library, eval = FALSE}
 library(scientometrics)
@@ -88,47 +37,20 @@ library(scientometrics)
 ct <- computational_thinking
 ```
 
-Three columns of the data could describe what a paper is about: `keywords`, `topics` and
-`concepts`. The analyses of this chapter read `keywords`, the field that bibliometrix calls `DE`. In
-data from OpenAlex these are the keywords that OpenAlex assigns to a paper from its text, not the
-keywords its authors chose: OpenAlex does not hold author keywords. The `topics` are OpenAlex's
-broader classification, a few labels per paper, which `column = "topics"` would count in place of the
-keywords; the older `concepts` of OpenAlex are empty in this data. The completeness of the fields
-shows which of them can be read.
+## Search term of the corpus {#search-term}
 
-```{r completeness}
-completeness <- data_completeness(ct)
-completeness
-```
-
-Every one of the 760 papers has keywords, and the Keywords Plus of Web of Science (`ID`) are
-completely missing, as they are in any data from OpenAlex, so `plus = TRUE` cannot be used here.
-Because OpenAlex assigns the keywords, they are complete and spelled consistently, but they are the
-choices of an algorithm. Spellings that differ only in capitals are counted as one keyword; other
-variants (singular and plural, a term and its abbreviation) were not merged.
-
-The search term of the corpus is itself a keyword, and nearly every paper carries it.
+The corpus was collected with the search term "computational thinking", which is also a keyword.
 
 ```{r keywords-search-term}
 searched <- keywords(ct, analysis = "descriptives", n = 5, current_year = 2026)
 searched
 ```
 
-```{r keywords-search-term-plot, fig.height = 2.5}
-plot(searched)
-```
+The search term is a keyword of 731 papers (96.2%). All further analyses exclude this keyword with `remove`.
 
-Computational thinking is a keyword of 731 papers, 96.2% of the corpus, nearly six times as many as
-the next keyword. It says how the corpus was chosen, not what its papers study, and it would lead every
-table and figure below; every analysis that follows leaves it out with `remove`.
+## Frequency and citation impact
 
-## Description
-
-The description lists the keywords by the number of papers that carry them, with the share of all
-the papers, the years in which each was used, the authors who used it and the citations of its
-papers. It is the frequency table with which a study of a field's topics begins (López-Pernas et
-al., 2023). The lines that begin `describe:` and `frequencies:` are the messages of the analysis:
-they say that the keyword named in `remove` was found and how many of its entries were left out.
+Keywords are ranked by number of papers. Ages and citations per year are computed to 2026.
 
 ```{r keywords-descriptives}
 used <- keywords(ct, analysis = "descriptives", n = 15, remove = "computational thinking",
@@ -136,291 +58,186 @@ used <- keywords(ct, analysis = "descriptives", n = 15, remove = "computational 
 used
 ```
 
-Without the search term, the 760 papers carry 2,285 distinct keywords. Three stand apart:
-programming education (129 papers, 16.97% of the corpus), teacher professional development (118,
-15.53%) and computer science education (112, 14.74%). The next, elementary school students, is on 61
-papers, and the other keywords of the first fifteen on 35 to 48 each; together the fifteen hold
-16.44% of all the appearances of keywords. The list reads as the agenda of the topic: programming as
-its vehicle (Scratch, block-based programming), the components of computational thinking
-(abstraction, algorithmic thinking, decomposition, problem solving), the school levels where it is
-taught, the teachers who teach it, and its assessment. The citations differ more than the counts:
-58.17 per paper for junior high school students, 51.87 for assessment of computational thinking and
-50.60 for K-12 education, against 20.23 for block-based programming, a keyword first used in 2015
-whose papers have had less time to be cited and of which 23.40% are uncited.
-
-The figure writes a keyword in lower case in title case, so that "programming education" reads as
-Programming Education, and keeps the capitals of one written with them, such as K-12;
-`plot(used, case = "asis")` writes them all as OpenAlex does.
-
 ```{r keywords-descriptives-plot}
 plot(used)
 ```
 
-## Trends
+The corpus contains 2,285 further keywords. The most frequent are programming education (129 papers, 16.97%
+of the corpus), teacher professional development (118, 15.53%) and computer science education (112, 14.74%),
+followed by elementary school students (61). The 15 most frequent keywords account for 16.44% of all keyword
+appearances. Citations per paper are highest for junior high school students (58.17), assessment of
+computational thinking (51.87) and K-12 education (50.60). Block-based programming, first used in 2015, has
+20.23 citations per paper.
 
-The use of each of the most frequent keywords is followed year by year as the share of the year's
-papers that carry it. A trend is tested with the Mann-Kendall test (Mann, 1945) and sized with Sen's
-(1968) slope in percentage points a year; `serial_p` repeats the test after Hamed and Rao's (1998)
-correction for years that depend on each other, and the odds ratio a year comes from a logistic
-regression of the papers that carry the keyword on the year. The p-values are not adjusted for the
-number of keywords. No paper of the corpus is from 2008, and the correction needs every year to have
-papers, so the trends are read from 2009. `n = 10` follows the ten most frequent keywords, so that
-each has a panel that can be read; the default is 20. The first table has one row per keyword and
-year, of which 20 are printed; the second, `tests`, has one row per keyword.
+## Trends in use
+
+The annual share of papers with each keyword is tested with the Mann-Kendall test (Mann, 1945) and Sen's slope (Sen, 1968), as
+defined in [The development of a field over time](field-development.html#trends). The series starts in
+2009, the first year of an unbroken sequence of publication years.
 
 ```{r keywords-trends}
 trends <- keywords(ct, analysis = "trends", n = 10, remove = "computational thinking",
                    span = c(2009, 2026))
-trends
+tests <- get_results(trends, table = "tests")
+tests
 ```
-
-Of the ten keywords, three rise. Elementary school students gains 0.646 percentage points of the
-papers a year (95% interval 0.385 to 0.833; p = 0.00229), and block-based programming 0.491 (0.246 to
-0.833; p = 0.00196); their odds ratios a year, 1.07 (1.01 to 1.13) and 1.10 (1.02 to 1.20),
-agree. Algorithmic thinking rises by
-0.317 points a year (p = 0.0318), but its interval starts at 0 and the interval of its odds ratio,
-0.984 to 1.18, includes 1, so its rise is the weakest of the three. All three hold after the
-correction for dependent years (`holds` is yes). The two most frequent keywords,
-programming education and teacher professional development, show no trend (p = 0.24 and 0.0951):
-they are steady parts of the topic rather than rising ones. Computer science education is on 37.50%
-of the papers of 2009 and 5.63% of those of 2026; its Sen's slope, -0.793 points a year (-1.70 to
-0.0271; p = 0.0574), falls just short of a trend, while its odds ratio, 0.938 (0.886 to 0.992), says
-it declines. The figure draws the share of each year's papers that carry each keyword, the quantity
-that is tested; `plot(trends)` without `measure` draws the papers.
 
 ```{r keywords-trends-plot, fig.height = 6}
 plot(trends, measure = "percent")
 ```
 
-The first years have few papers, so a test from 2009 rests partly on shares of very small counts.
-The trends are tested again over every year of the data, from 2007.
+Three of the ten keywords show an increasing share (unadjusted p-values), and all three trends remain after
+correction for serial dependence. Elementary school students increases by 0.646 percentage points per year
+(95% CI 0.385 to 0.833, p = 0.00229; odds ratio 1.07, 1.01 to 1.13) and block-based programming by 0.491
+points (0.246 to 0.833, p = 0.00196; odds ratio 1.10, 1.02 to 1.20). Algorithmic thinking increases by 0.317
+points (p = 0.0318); the confidence interval of the odds ratio includes 1 (0.984 to 1.18). Programming
+education (p = 0.24) and teacher professional development (p = 0.0951) show no trend. The share of computer
+science education is 37.50% in 2009 and 5.63% in 2026; Sen's slope is −0.793 points (−1.70 to 0.0271,
+p = 0.0574) and the odds ratio 0.938 (0.886 to 0.992).
+
+### Sensitivity to the first year
+
+The same test is applied to all publication years, including the three papers of 2007.
 
 ```{r keywords-trends-all}
 trends_all_years <- keywords(ct, analysis = "trends", n = 10, remove = "computational thinking")
-trends_all_years
+tests_all_years <- get_results(trends_all_years, table = "tests")
+tests_all_years
 ```
 
-Over every year, the three rises stand (p = 8.91e-04, 9.27e-04 and 0.014), and teacher professional
-development is called rising as well (0.649 points a year, 0.0371 to 1.17; p = 0.0353). Its verdict
-depends on whether the three papers of 2007 are in the series, so it is not a finding to build on.
-Computer science education moves away from a trend (p = 0.267). With a year without papers in the
-series, the correction for dependent years was not computed, so `serial_p` and `holds` are empty in
-this table: it could not be worked out, which is not the same as a trend that failed it.
+The three increases remain. Teacher professional development also shows an increase (0.649 points, 0.0371 to
+1.17, p = 0.0353), a result that depends on the papers of 2007. The correction for serial dependence
+requires papers in every year; 2008 has none, and the columns `serial_p` and `holds` are empty.
 
-```{r keywords-trends-all-plot, fig.height = 6}
-plot(trends_all_years, measure = "percent")
-```
+## Distribution of use
 
-## Distribution
-
-The distribution counts how many keywords are carried by one paper, by two papers, and so on. It
-shows how many keywords the field uses once and how few it uses often.
+The distribution of use is the number of papers per keyword.
 
 ```{r keywords-distribution}
 spread <- keywords(ct, analysis = "distribution", remove = "computational thinking")
-spread
+spread_summary <- get_results(spread, table = "summary")
+spread_summary
 ```
-
-Of the 2,285 keywords, 1,639 (71.73%) are on one paper and 278 (12.17%) on two; 93.70% are on five
-papers or fewer. The mean is 2.35 papers a keyword, the median 1 and the 99th percentile 26.16, while
-the most frequent keyword is on 129. The vocabulary is a long tail of keywords used once around a
-small core used often. The figure draws the smallest values, those that hold up to 99% of the
-keywords, so that the bulk can be read, and its caption says what is not drawn: 23 of the 2,285
-keywords, on 27 to 129 papers each. The table holds them.
 
 ```{r keywords-distribution-plot}
 plot(spread)
 ```
 
-## Concentration
+A single paper is recorded for 1,639 keywords (71.73%) and two papers for 278 (12.17%). The median is 1
+paper, the mean 2.35 and the maximum 129. The figure omits the 23 keywords with 27 to 129 papers.
 
-The concentration measures how unequally the appearances are shared among the keywords: the Gini
-coefficient (Gini, 1912), twice the area between the Lorenz curve (Lorenz, 1905) and the line of
-equal shares; the Herfindahl-Hirschman index (`hhi`), the sum of the squared shares, and its inverse,
-the number of equally used keywords that would give the same index (`effective_entries`); the share
-of the appearances held by the top 1%, 5% and 10% of the keywords; and the fewest keywords that hold
-half of the appearances.
+## Concentration of use
+
+The Gini coefficient, the Herfindahl-Hirschman index (HHI) and the effective number of keywords are defined
+in [The sources of a field](sources.html#concentration).
 
 ```{r keywords-concentration}
 concentrated <- keywords(ct, analysis = "concentration", remove = "computational thinking")
 concentrated
 ```
 
-The Gini coefficient of the keywords is 0.514. The top 1% of the keywords hold 20.76% of the 5,372
-appearances, the top 5% hold 40.23% and the top 10% hold 50.78%; half of the appearances fall on 219
-keywords, 9.58% of them. The appearances are spread as evenly as among 305.21 equally used keywords.
-The straight first part of the Lorenz curve is the keywords used once: they are most of the
-keywords but hold the smallest part of the appearances. The vocabulary is moderately concentrated:
-a core of a few hundred keywords carries half of what the field says about itself.
-
 ```{r keywords-concentration-plot}
 plot(concentrated)
 ```
 
-## Thresholds
+The Gini coefficient is 0.514, and the effective number of keywords 305.21. The most frequent 1%, 5% and 10%
+of the keywords account for 20.76%, 40.23% and 50.78% of the 5,372 appearances. Half of the appearances
+belong to 219 keywords (9.58%).
 
-The thresholds count the keywords that reach at least 1, 2, 5, 10, 20, 50 and 100 papers, and the
-share of all the appearances that those keywords hold. They say how many keywords a study can follow
-once it sets a minimum frequency, as maps of co-occurring keywords do.
+## Frequency thresholds
+
+The thresholds give the number of keywords with at least a given number of papers and the share of the
+appearances held. The table supports the choice of a minimum frequency for keyword maps.
 
 ```{r keywords-thresholds}
-reached <- keywords(ct, analysis = "thresholds", remove = "computational thinking")
-reached
+counted <- keywords(ct, analysis = "thresholds", remove = "computational thinking")
+counted
 ```
-
-646 keywords (28.27%) are on two papers or more, and they hold 69.49% of the appearances; 192 (8.40%)
-are on five or more and hold 48.03%; 67 (2.93%) are on ten or more and hold 33.13%. Only four
-keywords reach 50 papers and three reach 100. A map of keywords with at least ten papers would
-therefore show 67 keywords and a third of what the papers say; one with at least five, 192 keywords
-and nearly half.
 
 ```{r keywords-thresholds-plot}
-plot(reached)
+plot(counted)
 ```
 
-## Combinations
+Two or more papers are recorded for 646 keywords (28.27%), which account for 69.49% of the appearances; five
+or more for 192 keywords (8.40%; 48.03% of appearances); and ten or more for 67 (2.93%; 33.13%). Three
+keywords have at least 100 papers.
 
-The combinations follow the eight most frequent keywords and count the papers that carry each set
-of them: a paper is counted once, in the set of the followed keywords it carries, whatever other
-keywords it has. The figure is an UpSet plot (Lex et al., 2014): the bars are the papers of each
-combination, and the dots below name its keywords.
+## Joint use of the leading keywords
+
+Each paper is classified by the exact combination of the eight most frequent keywords. The combinations are
+drawn as an UpSet plot (Lex et al., 2014).
 
 ```{r keywords-combinations}
-combined <- keywords(ct, analysis = "combinations", n = 15, remove = "computational thinking")
-combined
+together <- keywords(ct, analysis = "combinations", n = 15, remove = "computational thinking")
+together
 ```
-
-Of the 760 papers, 447 carry at least one of the eight keywords, in 47 combinations. Most carry one of
-them alone: teacher professional development alone is on 73 papers (9.61%), computer science
-education alone on 66 (8.68%) and programming education alone on 57 (7.50%). The most frequent pair
-is teacher professional development with computer science education, on 16 papers (2.11%), followed
-by programming education with elementary school students and with Scratch, 12 papers each. No set of
-three keywords is among the fifteen. The leading keywords seldom meet on one paper: they mark
-separate strands of the topic (the teachers, the curriculum, programming, the school levels) more
-than one shared agenda.
 
 ```{r keywords-combinations-plot}
-plot(combined)
+plot(together)
 ```
 
-## Timing
+At least one of the eight keywords appears on 447 papers, in 47 combinations. The most frequent combinations
+contain a single keyword: teacher professional development (73 papers), computer science education (66) and
+programming education (57). The most frequent pair is teacher professional development with computer science
+education (16 papers), followed by programming education with elementary school students and with Scratch
+(12 papers each).
 
-The timing places each keyword in time by the quartiles of the years of its papers: the median year
-says when it was used most, and the first and third quartiles how long its use lasted. Of the
-keywords used at least twice, the five most frequent of each median year are kept, and of these the
-`n` most frequent.
+## Period of use
+
+The period of use of a keyword is summarised by the quartiles of the publication years.
+At most five keywords are shown for each median year.
 
 ```{r keywords-timing}
 timed <- keywords(ct, analysis = "timing", n = 15, remove = "computational thinking")
-timed
+median_years <- get_results(timed, table = "trend_topics")
+median_years
 ```
-
-The fifteen keywords have median years from 2018 to 2022. Curriculum development is the earliest,
-with its median in 2018 (quartiles 2015 and 2020), and computer science education follows in 2019
-(2016 to 2023), in line with its falling share. Block-based programming, problem solving and
-decomposition are the latest, with medians in 2022; block-based programming is used from 2020 to 2024
-in its middle half, in line with its rising trend. Every median lies between 2018 and 2022, so timing
-separates these keywords by a few years only. The table `terms` gives
-every keyword with the reason it is shown or left out.
 
 ```{r keywords-timing-plot}
 plot(timed)
 ```
 
-## The keywords in one call
+The median publication years of the 15 keywords shown range from 2018 to 2022. Curriculum development has
+the earliest median (2018), followed by computer science education (2019). Block-based programming, problem
+solving and decomposition have the latest (2022).
 
-The analyses above are also run together: `keywords()` with `analysis = "all"` runs every one and
-returns them in one result. Given several analyses, `keywords()` passes `n`, `span` and `remove` to
-each of them, so the search term is left out of all seven here, and each lists or follows ten
-keywords.
+## Further tables and figures
 
-```{r keywords-all}
-whole <- keywords(ct, analysis = "all", n = 10, remove = "computational thinking")
-whole
-```
-
-The figures of all the analyses together:
-
-```{r keywords-all-plot, fig.height = 5}
-plot(whole)
-```
-
-## Every table and figure of the keywords
-
-Every table and every figure of the keywords is taken from the one result of `keywords()`, in the
-same way.
-
-```{r keywords-reference, eval = FALSE}
-# Run: keywords(data, analysis = )
-whole <- keywords(ct)                                       # the two core analyses
-whole <- keywords(ct, analysis = "all", n = 10)             # every analysis; n, span and remove go to each
-used <- keywords(ct, analysis = "descriptives", n = 15, remove = "computational thinking")
-whole <- keywords(ct, plot = TRUE)                          # run and draw in one call
-
-# Tables: get_results(whole, analysis = , table = )
-get_results(whole)                                          # the main table of each analysis, as a named list
-get_results(whole, analysis = "descriptives")               # one row per keyword: papers, years, authors, citations
-get_results(whole, analysis = "trends")                     # one row per keyword and year: papers, share, rank
-get_results(whole, analysis = "trends", table = "tests")    # one row per keyword: Sen's slope, Mann-Kendall test, odds ratio
-get_results(whole, analysis = "distribution")               # keywords with 1, 2, ... papers
-get_results(whole, analysis = "distribution", table = "summary")  # mean, median and quantiles of papers per keyword
-get_results(whole, analysis = "concentration")              # Gini, HHI, top shares, keywords for half
-get_results(whole, analysis = "thresholds")                 # keywords with at least 1, 2, 5, ... papers
-get_results(whole, analysis = "combinations")               # papers of each combination of the leading keywords
-get_results(whole, analysis = "timing")                     # quartiles of the years of each keyword shown
-get_results(whole, analysis = "timing", table = "terms")    # every keyword, with why it is shown or not
-
-# Figures: plot(whole, analysis = )
-plot(whole)                                                 # the figure of every analysis
-plot(whole, analysis = "descriptives")                      # papers per keyword, as bars
-plot(whole, analysis = "trends")                            # one panel per keyword, papers per year
-plot(trends, measure = "percent")                           # one panel per keyword, share of the year's papers
-plot(whole, analysis = "distribution")                      # keywords by their number of papers
-plot(whole, analysis = "concentration")                     # the Lorenz curve
-plot(whole, analysis = "thresholds")                        # shares of keywords and appearances by threshold
-plot(whole, analysis = "combinations")                      # the UpSet plot
-plot(whole, analysis = "timing")                            # quartiles of the years of each keyword
-plot(used, case = "asis")                                   # keywords as written, not in title case
+```{r further, eval = FALSE}
+get_results(trends, table = "trends")          # papers and share of each keyword and year
+get_results(spread, table = "distribution")    # number of keywords at each number of papers
+get_results(timed, table = "terms")            # publication years of all keywords
+plot(used, case = "asis")                      # keywords in the original capitals
+plot(trends)                                   # papers of each keyword and year
+plot(trends_all_years)                         # papers of each keyword since 2007
 ```
 
 ## References
 
-Apiola, M., López-Pernas, S., & Saqr, M. (2023). The evolving themes of computing education research:
-Trends, topic models, and emerging research. In M. Apiola, S. López-Pernas, & M. Saqr (Eds.), *Past,
-present and future of computing education research: A global perspective* (pp. 151--169). Springer.
+Apiola, M., Saqr, M., & López-Pernas, S. (2023). The evolving themes of computing education research:
+Trends, topic models, and emerging research. In M. Apiola, S. López-Pernas, & M. Saqr (Eds.), *Past, present
+and future of computing education research: A global perspective* (pp. 151--169). Springer.
 <https://doi.org/10.1007/978-3-031-25336-2_8>
 
-Apiola, M., Saqr, M., López-Pernas, S., & Tedre, M. (2022). Computing education research compiled:
-Keyword trends, building blocks, creators, and dissemination. *IEEE Access, 10*, 27041--27068.
+Apiola, M., Saqr, M., López-Pernas, S., & Tedre, M. (2022). Computing education research compiled: Keyword
+trends, building blocks, creators, and dissemination. *IEEE Access, 10*, 27041--27068.
 <https://doi.org/10.1109/ACCESS.2022.3157609>
-
-Gini, C. (1912). *Variabilità e mutabilità*. Tipografia di Paolo Cuppini.
-
-Hamed, K. H., & Rao, A. R. (1998). A modified Mann-Kendall trend test for autocorrelated data.
-*Journal of Hydrology, 204*(1--4), 182--196. <https://doi.org/10.1016/S0022-1694(97)00125-X>
 
 Lex, A., Gehlenborg, N., Strobelt, H., Vuillemot, R., & Pfister, H. (2014). UpSet: Visualization of
 intersecting sets. *IEEE Transactions on Visualization and Computer Graphics, 20*(12), 1983--1992.
 <https://doi.org/10.1109/TVCG.2014.2346248>
 
 López-Pernas, S., Saqr, M., & Apiola, M. (2023). Scientometrics: A concise introduction and a detailed
-methodology for mapping the scientific field of computing education research. In M. Apiola, S.
-López-Pernas, & M. Saqr (Eds.), *Past, present and future of computing education research: A global
-perspective* (pp. 79--99). Springer. <https://doi.org/10.1007/978-3-031-25336-2_5>
-
-Lorenz, M. O. (1905). Methods of measuring the concentration of wealth. *Publications of the
-American Statistical Association, 9*(70), 209--219. <https://doi.org/10.1080/15225437.1905.10503443>
+methodology for mapping the scientific field of computing education research. In M. Apiola, S. López-Pernas,
+& M. Saqr (Eds.), *Past, present and future of computing education research: A global perspective* (pp.
+79--99). Springer. <https://doi.org/10.1007/978-3-031-25336-2_5>
 
 Mann, H. B. (1945). Nonparametric tests against trend. *Econometrica, 13*(3), 245--259.
 <https://doi.org/10.2307/1907187>
 
-Priem, J., Piwowar, H., & Orr, R. (2022). OpenAlex: A fully-open index of scholarly works, authors,
-venues, institutions, and concepts. <https://doi.org/10.48550/arXiv.2205.01833>
-
-Saqr, M., Ng, K., Oyelere, S. S., & Tedre, M. (2021). People, ideas, milestones: A scientometric study
-of computational thinking. *ACM Transactions on Computing Education, 21*(3), 1--17.
+Saqr, M., Ng, K., Oyelere, S. S., & Tedre, M. (2021). People, ideas, milestones: A scientometric study of
+computational thinking. *ACM Transactions on Computing Education, 21*(3), 1--17.
 <https://doi.org/10.1145/3445984>
 
-Sen, P. K. (1968). Estimates of the regression coefficient based on Kendall's tau. *Journal of the
-American Statistical Association, 63*(324), 1379--1389.
-<https://doi.org/10.1080/01621459.1968.10480934>
+Sen, P. K. (1968). Estimates of the regression coefficient based on Kendall's tau. *Journal of the American
+Statistical Association, 63*(324), 1379--1389. <https://doi.org/10.1080/01621459.1968.10480934>
