@@ -170,6 +170,74 @@
   "Vatican", "Byelarus", "Rep Georgia", "Kyrgyzstan", "Timor Leste", "Neth Antilles", "Korea", "UK",
   "The Netherlands")
 
+# ---- one name for each country ---------------------------------------------------
+
+# The name a country is written under (that of the OpenAlex reader), and the other names databases write: Scopus
+# "United States", Web of Science "USA" and "Peoples R China". The four nations of the United Kingdom, which Web of
+# Science writes as countries, are the United Kingdom, as in country_collaboration() and on the map.
+.sc_country_names <- list(
+  "United States" = c("USA", "United States of America", "U.S.A.", "US"),
+  "United Kingdom" = c("UK", "Great Britain", "England", "Scotland", "Wales", "North Ireland", "Northern Ireland"),
+  "China" = c("Peoples R China", "People's Republic of China", "P.R. China", "PR China"),
+  "Netherlands" = c("The Netherlands"),
+  "Russia" = c("Russian Federation"),
+  "Vietnam" = c("Viet Nam"),
+  "Turkey" = c("Turkiye", "T\u00fcrkiye", "T\u00dcRK\u0130YE"),
+  "South Korea" = c("Korea", "Republic of Korea"),
+  "Czech Republic" = c("Czechia"),
+  "North Macedonia" = c("Macedonia"),
+  "United Arab Emirates" = c("U Arab Emirates"),
+  "Syria" = c("Syrian Arab Republic"),
+  "Brunei" = c("Brunei Darussalam"),
+  "Cape Verde" = c("Cabo Verde"),
+  "Iran" = c("Iran, Islamic Republic of"),
+  "Cote d'Ivoire" = c("C\u00f4te d'Ivoire", "Cote Ivoire"),
+  "Eswatini" = c("Swaziland"),
+  "Laos" = c("Lao People's Democratic Republic"),
+  "Libya" = c("Libyan Arab Jamahiriya"),
+  "Macao" = c("Macau"),
+  "Curacao" = c("Cura\u00e7ao"),
+  "Reunion" = c("R\u00e9union"),
+  "Congo" = c("Rep Congo"),
+  "Democratic Republic of the Congo" = c("Democratic Republic Congo", "Dem Rep Congo"),
+  "Bosnia and Herzegovina" = c("Bosnia & Herceg"),
+  "Trinidad and Tobago" = c("Trinidad Tobago"),
+  "Papua New Guinea" = c("Papua N Guinea"),
+  "Antigua and Barbuda" = c("Antigua & Barbu"),
+  "Saint Kitts and Nevis" = c("St Kitts & Nevi"),
+  "Saint Lucia" = c("St Lucia"),
+  "Saint Vincent and the Grenadines" = c("St Vincent"),
+  "Sao Tome and Principe" = c("Sao Tome & Prin"),
+  "Central African Republic" = c("Central Afr Rep"),
+  "Guinea-Bissau" = c("Guinea Bissau"),
+  "Marshall Islands" = c("Marshall Island"),
+  "French Polynesia" = c("Fr Polynesia"),
+  "Turks and Caicos Islands" = c("Turks & Caicos"),
+  "Vatican City" = c("Vatican"),
+  "Belarus" = c("Byelarus"),
+  "Georgia" = c("Rep Georgia"),
+  "Timor-Leste" = c("Timor Leste"))
+
+# The countries of each cell under one name; a cell without another name in it stays as written.
+.sc_one_country_name <- function(cells, sep = ";") {
+  cells <- as.character(cells)
+  other <- toupper(unlist(.sc_country_names, use.names = FALSE))
+  name <- rep.int(names(.sc_country_names), lengths(.sc_country_names))
+  distinct <- unique(cells[!is.na(cells)])
+  # With `sep` after the cell, strsplit() keeps an empty last place (an author without a country).
+  entries <- lapply(strsplit(paste0(distinct, sep), sep, fixed = TRUE), \(entry) strsplit(paste0(entry, "|"), "|", fixed = TRUE))
+  named <- vapply(entries, \(cell) any(toupper(trimws(unlist(cell))) %in% other), logical(1))
+  distinct_named <- distinct
+  distinct_named[named] <- vapply(entries[named], \(cell) {
+    paste(vapply(cell, \(places) {
+      places <- trimws(places)
+      at <- match(toupper(places), other)
+      paste(unique(ifelse(is.na(at), places, name[at])), collapse = " | ")
+    }, character(1)), collapse = paste0(sep, " "))
+  }, character(1))
+  distinct_named[match(cells, distinct)]
+}
+
 # The last part of an address ("..., Vilnius, 10223, Lithuania").
 # Web of Science writes a United States address with the state and the postcode before the country ("Stanford,
 # CA 94305 USA"), and ends an address with a full stop: the country is the last word there.
@@ -196,6 +264,9 @@
 #' a country when it is, in any capitals, one of the names the package
 #' holds (the countries, some territories, and the short forms Web of
 #' Science and PubMed write, such as `Peoples R China`) or one of `known`.
+#' A country is written under one name whatever the database: `USA` and
+#' `United States` are `United States`; `England`, `Scotland`, `Wales` and
+#' `Northern Ireland` are `United Kingdom`.
 #' Names are kept as written: `Turkey` and `Türkiye` stay two names, as do
 #' `USA` and `United States`.
 #'
@@ -320,12 +391,22 @@ country_extract <- function(data, corresponding = TRUE, infer = TRUE, known = NU
   before[!is.na(before) & !grepl("[[:alpha:]]", before)] <- NA_character_
   from_addresses_before <- held("country_source") %in% "addresses"
   by_authors_before <- !is.na(before) & held("country_source") %in% "authors"
+  # Without `country_source` (a selection of the columns, as in `computational_thinking`), countries with one entry
+  # for each author in every paper are stated author by author too; a list of addresses cannot better them.
+  by_author <- all(c("authors_with_addresses", "authors_short") %in% names(papers))
+  by_count <- rep(FALSE, nrow(papers))
+  if (!by_author && !"country_source" %in% names(papers) && "authors" %in% names(papers) && any(!is.na(before))) {
+    both <- !is.na(before) & !is.na(papers$authors)
+    if (any(both) && all(lengths(.oa_slots(before[both], sep)) == lengths(.oa_slots(papers$authors[both], sep))) &&
+          any(grepl(sep, before[both], fixed = TRUE))) {
+      by_authors_before <- by_count <- !is.na(before)
+    }
+  }
   pieces <- strsplit(as.character(papers$addresses), sep, fixed = TRUE)
   paper <- rep.int(seq_along(pieces), lengths(pieces))
   address <- trimws(unlist(pieces, use.names = FALSE))
   ending <- .sc_last_part(address)
   read <- is_country(ending)
-  by_author <- all(c("authors_with_addresses", "authors_short") %in% names(papers))
   if (by_author) {
     # One entry per author, where the data states which author is at which address.
     placed <- .sc_author_countries(papers, is_country, sep)
@@ -350,7 +431,7 @@ country_extract <- function(data, corresponding = TRUE, infer = TRUE, known = NU
   # that author's address, which only the author-by-author reading can place; the countries of a list of
   # addresses belong to no author.
   stated <- if (by_author) .sc_fill_entries(before, found, kept & by_authors_before) else before
-  papers$country <- ifelse(kept, stated, found)
+  papers$country <- .sc_one_country_name(ifelse(kept, stated, found), sep)
   papers$country_source <- ifelse(is.na(papers$country), NA_character_,
                                   ifelse(kept, ifelse(by_authors_before, "authors", "stated"), "addresses"))
   if (any(kept)) {
@@ -377,9 +458,9 @@ country_extract <- function(data, corresponding = TRUE, infer = TRUE, known = NU
     provenance <- held("corresponding_country_inferred")
     held_inferred <- provenance %in% "TRUE"
     again <- replace | is.na(held_country) | from_addresses_before | (held_inferred & from_correspondence) |
-      (is.na(provenance) & (from_correspondence | from_first))
-    papers$corresponding_country <- ifelse(again, ifelse(from_correspondence, written, ifelse(from_first, first, NA_character_)),
-                                           held_country)
+      (is.na(provenance) & !by_count & (from_correspondence | from_first))
+    papers$corresponding_country <- .sc_one_country_name(
+      ifelse(again, ifelse(from_correspondence, written, ifelse(from_first, first, NA_character_)), held_country), sep)
     papers$corresponding_country_inferred <- ifelse(is.na(papers$corresponding_country), NA,
                                                     ifelse(again, from_first, held_inferred))
     message(sprintf("country_extract: `corresponding_country`: from the correspondence address in %s papers%s, missing in %s%s",

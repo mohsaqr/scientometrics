@@ -289,10 +289,10 @@ test_that("country_extract() reads the last part of each address, by hand", {
                   "Somewhere, Atlantis", NA),
     correspondence = c("M. Saqr; UPM, Madrid, Spain; email: m@example.org", NA, NA, NA), stringsAsFactors = FALSE))
   read <- suppressMessages(country_extract(papers))
-  # A Web of Science address of the United States ends in the state and the postcode: its country is USA.
-  expect_identical(read$country, c("Finland; Spain", "USA", NA, NA))
+  # A Web of Science address of the United States ends in the state and the postcode: its country is the United States.
+  expect_identical(read$country, c("Finland; Spain", "United States", NA, NA))
   # Paper 1 from its correspondence address (Spain, not its first address); paper 2 inferred from its first.
-  expect_identical(read$corresponding_country, c("Spain", "USA", NA, NA))
+  expect_identical(read$corresponding_country, c("Spain", "United States", NA, NA))
   expect_identical(suppressMessages(country_extract(papers, infer = FALSE))$corresponding_country,
                    c("Spain", NA, NA, NA))
   said <- testthat::capture_messages(country_extract(papers))

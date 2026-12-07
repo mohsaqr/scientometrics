@@ -74,6 +74,13 @@ addresses, each once, joined by \code{"; "}; \code{NA} for a paper without one)
 and \code{institutions_id} (the OpenAlex ID of each of them in the same
 order, the text \code{NA} for one OpenAlex did not identify). When the data
 already has \code{institutions}, it is kept in \code{institutions_original}.
+Where the data states which author is at which address (the columns
+\code{authors_with_addresses} and \code{authors_short} that \code{\link[=data_read]{data_read()}} makes
+from Scopus CSV, Web of Science, Dimensions and PubMed exports),
+\code{author_institutions} is added: one entry per author in the order of
+the authors, \code{"A | B"} for an author at two institutions, empty for an
+author without one and for two authors of a paper written alike.
+\code{\link[=author_mobility]{author_mobility()}} reads it.
 Messages count the institutions, where the names came from, the names
 joined by the "The" rule and the addresses left out.
 

@@ -147,7 +147,15 @@
   rows$source[reviewed] <- "review"
   rows <- rows[!is.na(rows$institution) & !duplicated(rows[c("paper", "institution")]), ]
   rownames(rows) <- NULL
-  list(rows = rows, known = known, papers = nrow(data), left_out = built$left_out, article = article$joined)
+  # The institution of any address, named as in `rows`: how the institutions of each author are read.
+  institution_of <- \(addresses) {
+    resolved <- .in_resolve(addresses, built$by_address, built$by_name)
+    resolved$openalex_id[resolved$stage %in% apart] <- NA_character_
+    ifelse(is.na(resolved$openalex_id), final[match(resolved$stage, distinct)],
+           known$institution[match(resolved$openalex_id, known$openalex_id)])
+  }
+  list(rows = rows, known = known, papers = nrow(data), left_out = built$left_out, article = article$joined,
+       institution_of = institution_of)
 }
 
 # The second pass. "The University of Oulu" and "University of Oulu" are one name
@@ -175,7 +183,8 @@
   list(form = form, joined = length(joined))
 }
 
-# `data` with AU_UN (and, with output = "all", AU_UN_ID, AU_UN_ORIGINAL).
+# `data` with AU_UN (and, with output = "all", AU_UN_ID, AU_UN_ORIGINAL), and with author_institutions where the
+# data states which author is at which address.
 .in_output <- function(data, run, output) {
   rows <- run$rows
   holder <- factor(rows$paper, levels = seq_len(nrow(data)))
@@ -192,6 +201,14 @@
     cleaned$AU_UN_ID <- join(ids)
   }
   .in_report(run)
+  if (all(c("authors_with_addresses", "authors_short") %in% names(data)) && any(!is.na(data$authors_with_addresses))) {
+    placed <- .sc_by_author(data, \(addresses) gsub("[;|]", ",", run$institution_of(addresses)), namesakes = FALSE)
+    # A paper whose addresses name no author keeps what the data held (the records of the OpenAlex API state it).
+    held <- if ("author_institutions" %in% names(data)) as.character(data$author_institutions) else rep(NA_character_, nrow(data))
+    cleaned$author_institutions <- ifelse(is.na(placed$values), held, placed$values)
+    message(sprintf("institutions: `author_institutions` names the institution of %s of %s authorships, one entry per author",
+                    .bb_counted(placed$placed), .bb_counted(placed$authors)))
+  }
   cleaned
 }
 
@@ -472,7 +489,7 @@
   rows <- rows[!is.na(rows$openalex_id) | (!is.na(rows$stage) & nzchar(rows$stage)), ]
   rows <- rows[order(rows$paper, rows$kind, rows$order, method = "radix"),
                c("paper", "address", "stage", "openalex_id", "source")]
-  list(rows = rows, known = known, left_out = left_out)
+  list(rows = rows, known = known, left_out = left_out, by_address = by_address, by_name = by_name)
 }
 
 # Each address resolved once, however often it is written.

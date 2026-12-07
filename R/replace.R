@@ -198,6 +198,10 @@ data_replace <- function(data, column, replace, from = "from", to = "to", merge 
                         collapse = if (is.null(sep)) "" else paste0(sep, " "))
     papers <- .rp_text(papers, column)
     papers[[column]][as.integer(names(rewritten))] <- rewritten
+    # The institutions of each author are the same names: a merge is made there too, or it would look like a move.
+    if (column == "institutions" && "author_institutions" %in% names(papers)) {
+      papers$author_institutions <- .rp_by_author(papers$author_institutions, table)
+    }
     .rp_ids_kept(papers, column, "data_replace")
   }
   found <- seq_len(nrow(table)) %in% hit
@@ -210,6 +214,22 @@ data_replace <- function(data, column, replace, from = "from", to = "to", merge 
                     if (sum(!found) > 5L) sprintf(" and %d more", sum(!found) - 5L) else ""))
   }
   papers
+}
+
+# The names of `author_institutions` ("A | B; C": the institutions of each author) replaced by a table of `from`
+# and `to`; the authors keep their places, and two names of one author that become one are written once.
+.rp_by_author <- function(cells, table) {
+  slots <- .oa_slots(cells)
+  entry <- unlist(slots, use.names = FALSE)
+  names_of <- strsplit(entry, "|", fixed = TRUE)
+  name <- trimws(unlist(names_of, use.names = FALSE))
+  hit <- match(.rp_key(name), .rp_key(table$from))
+  name[!is.na(hit)] <- table$to[hit[!is.na(hit)]]
+  at <- factor(rep.int(seq_along(entry), lengths(names_of)), levels = seq_along(entry))
+  entry <- vapply(split(name, at), \(one) paste(unique(one), collapse = " | "), character(1), USE.NAMES = FALSE)
+  paper <- factor(rep.int(seq_along(slots), lengths(slots)), levels = seq_along(slots))
+  joined <- vapply(split(entry, paper), paste, character(1), collapse = "; ", USE.NAMES = FALSE)
+  ifelse(is.na(cells), NA_character_, joined)
 }
 
 # ---- removing values --------------------------------------------------------------------

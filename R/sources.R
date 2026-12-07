@@ -169,6 +169,9 @@ data_bibnets <- function(data, database = NULL) {
 #' message says so. A new bibliography cannot take the name of a source
 #' that another one already holds.
 #'
+#' Two bibliographies of one database given without names are numbered
+#' (`"Scopus"`, `"Scopus 2"`).
+#'
 #' A bibliography read by bibnets is first made tidy with
 #' [data_bibnets()]. It is known by the columns every reader of bibnets
 #' gives: `id`, `title`, `year`, `journal`, and `authors` and `keywords` or
@@ -231,6 +234,10 @@ data_merge <- function(...) {
     .bad_input(sprintf("bibliographies %s have no name and no single `database`: name them, such as data_merge(scopus = a, wos = b)",
                        paste(which(is.na(labels)), collapse = ", ")))
   }
+  # Two files of one database, neither named, are told apart by a number: "Scopus" and "Scopus 2".
+  numbered <- stats::ave(seq_along(labels), labels, FUN = seq_along)
+  again <- unnamed & numbered > 1L
+  labels[again] <- paste(labels[again], numbered[again])
   if (anyDuplicated(labels) > 0L) .bad_input(sprintf("two bibliographies are named `%s`", labels[anyDuplicated(labels)]))
   tidied <- Map(\(one, label) {
     papers <- if (.so_from_bibnets(one)) data_bibnets(one) else data_tidy(one)
@@ -275,6 +282,9 @@ data_merge <- function(...) {
                     paste(labels[lineage], collapse = ", "),
                     paste(utils::head(unique(unlist(held[lineage])), 8L), collapse = ", ")))
   }
+  # One name for each country, whatever the database wrote: "USA" and "United States" are one country.
+  countries <- intersect(c("country", "corresponding_country"), names(stacked))
+  stacked[countries] <- lapply(stacked[countries], .sc_one_country_name)
   message("data_merge: authors and references are as each database writes them; the same author or reference can be written two ways across the sources (author_clean(), reference_clean())")
   data_tidy(stacked)
 }
@@ -379,7 +389,8 @@ data_merge <- function(...) {
 }
 
 # What two records must share under the rule "abstract": the title, the year, the first author and the
-# first 50 words of the abstract, each in capitals with its letters and digits only. A record without
+# first 50 words of the abstract, each in capitals with its letters and digits only. The author is read as the
+# first letter and the last word of the name, so that "Ann Lee" is "Ann B. Lee". A record without
 # one of them, or with an abstract of fewer than 15 words, has no key and is never taken for another.
 .so_abstract_key <- function(papers) {
   plain <- \(text) {
@@ -388,7 +399,7 @@ data_merge <- function(...) {
     key
   }
   title <- plain(papers$title)
-  first_author <- plain(sub(";.*$", "", as.character(papers$authors)))
+  first_author <- sub("^(.).* ", "\\1 ", plain(sub(";.*$", "", as.character(papers$authors))))
   year <- .bb_number(papers$year)
   head_key <- paste(title, year, first_author, sep = "\r")
   head_key[is.na(title) | is.na(year) | is.na(first_author)] <- NA_character_
@@ -461,7 +472,9 @@ data_merge <- function(...) {
 #'
 #' * `"abstract"`: the same title, year and first author, and an abstract
 #'   that starts with the same 50 words, each read in capitals with its
-#'   letters and digits only. It finds one paper under two ids or two DOIs.
+#'   letters and digits only. The first author is compared by the first
+#'   letter and the last word of the name ("Ann Lee" is "Ann B. Lee"). It
+#'   finds one paper under two ids or two DOIs.
 #'   A record without one of the four, or with an abstract of fewer than 15
 #'   words, is never removed by it. On 122,842 articles from 2000 on it
 #'   joined 6,453 pairs, none of which could be shown to be two papers; a

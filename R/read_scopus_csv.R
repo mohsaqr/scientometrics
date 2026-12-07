@@ -76,6 +76,39 @@
 
 # The columns the reading itself needs: they are read whatever is left out, and left out at the end.
 .sc_csv_needed <- c("year", "cited_by_count", "authors_raw", "source_id")
+# Without the full names the names with initials are needed, and the identifiers that say how many they are.
+.sc_csv_reads <- \(tidy) c(.sc_csv_needed, if (!"authors_raw" %in% tidy) c("authors_short", "author_ids"))
+
+# The export of Scopus before 2023 separates the authors with a comma, which also stands before a suffix
+# ("Berg C., Jones L., II, Day M."), ends the identifiers with ";" and writes "Vale, V., Lund University"
+# in the addresses. They are written here as the later exports write them: "Berg C.; Jones L., II; Day M.".
+# The names as exported are kept in `authors_raw`.
+.sc_suffix <- "(?:Jr|Sr|II|III|IV)\\.?"
+.sc_initials <- "(?:\\p{Lu}\\p{Ll}{0,2}\\.[- ]?)+"
+.sc_names_with_initials <- function(papers) {
+  names_short <- papers$authors_short
+  papers$authors_raw <- names_short
+  if ("author_ids" %in% names(papers)) {
+    papers$author_ids <- gsub(";[[:space:]]*", "; ", sub(";[[:space:]]*$", "", papers$author_ids))
+  }
+  if (any(grepl(";", names_short, fixed = TRUE))) return(papers)
+  # One identifier is one author, whatever commas the name has.
+  one <- if ("author_ids" %in% names(papers)) !is.na(papers$author_ids) & !grepl(";", papers$author_ids, fixed = TRUE) else FALSE
+  apart <- gsub(sprintf(",[[:space:]]+(?!%s(?:,|$))", .sc_suffix), "; ", names_short, perl = TRUE)
+  papers$authors_short <- ifelse(one, names_short, apart)
+  if ("authors_with_addresses" %in% names(papers)) {
+    papers$authors_with_addresses <- gsub(sprintf("(^|;[[:space:]]*)([^,;]+),[[:space:]]+(%s)(?=,|;|$)", .sc_initials),
+                                          "\\1\\2 \\3", papers$authors_with_addresses, perl = TRUE)
+  }
+  papers
+}
+
+# "Vale V.; Jones L., II" as "Vale, V.; Jones, L., II", the form the full names are written in. A name that does
+# not end in initials ("UNESCO", "Neha") is left as it is.
+.sc_surname_first <- function(names_short) {
+  gsub(sprintf("(^|;[[:space:]]*)([^,;]+?)[[:space:]]+(%s)(?=,[[:space:]]*%s[[:space:]]*(?:;|$)|[[:space:]]*(?:;|$))", .sc_initials, .sc_suffix),
+       "\\1\\2, \\3", names_short, perl = TRUE)
+}
 
 # `drop` names the columns of the result to leave out. The header is read first and each of its columns given
 # its tidy name, so that a column left out is not parsed at all: the references alone are two thirds of a Scopus
@@ -90,7 +123,7 @@
   numbered <- tidy[tidy != .rd_plain_names(header, .sc_csv_fields)]
   # `only` names the columns wanted: every other column of the file is left out.
   if (!is.null(only)) drop <- setdiff(tidy, only)
-  keep <- !tidy %in% setdiff(drop, .sc_csv_needed)
+  keep <- !tidy %in% setdiff(drop, .sc_csv_reads(tidy))
   raw <- .sc_csv_raw(file, threads, keep, fast)
   if (ncol(raw) != sum(keep)) {
     # The records do not have the columns of the header (a file cut or put together by hand): every column is read.
@@ -98,7 +131,7 @@
     tidy <- .rd_names(names(raw), .sc_csv_fields)
     numbered <- tidy[tidy != .rd_plain_names(names(raw), .sc_csv_fields)]
     if (!is.null(only)) drop <- setdiff(tidy, only)
-    keep <- !tidy %in% setdiff(drop, .sc_csv_needed)
+    keep <- !tidy %in% setdiff(drop, .sc_csv_reads(tidy))
     fields <- ncol(raw)
     raw <- raw[keep]
   }
@@ -129,8 +162,13 @@
   papers$cited_by_count <- counts$count
   if (any(counts$unread)) papers$cited_by_count_raw <- written_count
   # The names as written in full; Scopus puts each author's identifier after the
-  # name, which is kept in `author_ids` and in `authors_raw`.
-  papers$authors <- .bb_plain_names(.bb_full_names(gsub("[[:space:]]*\\([0-9]+\\)", "", have("authors_raw"))))
+  # name, which is kept in `author_ids` and in `authors_raw`. An export without the full names (the layout of
+  # Scopus before 2023, or the box not ticked) has the names with initials only: `authors` is made from them.
+  initials <- !"authors_raw" %in% names(papers) && "authors_short" %in% names(papers)
+  if (initials) papers <- .sc_names_with_initials(papers)
+  listed <- if (initials) .sc_surname_first(papers$authors_short) else gsub("[[:space:]]*\\([0-9]+\\)", "", have("authors_raw"))
+  listed[grepl("^\\[No author", listed)] <- NA_character_
+  papers$authors <- .bb_plain_names(.bb_full_names(listed))
   papers$file <- basename(file)
   # One reference between two "; ", the authors inside a reference joined by ",": see .rf_scopus_repair().
   if ("references" %in% names(papers)) papers$references <- .rf_scopus_repair(papers$references)$references
@@ -156,6 +194,17 @@
 # that states each author's address. An author at addresses in two countries has
 # both ("Finland | Sweden"); an author whose address states no country has none.
 .sc_author_countries <- function(papers, is_country, sep = ";") {
+  found <- .sc_by_author(papers, \(address) {
+    ending <- .sc_last_part(address)
+    ifelse(is_country(ending), ending, NA_character_)
+  }, sep)
+  list(countries = found$values, authors = found$authors, placed = found$placed)
+}
+
+# What `value_of` reads in the addresses of each author, one entry per author in their order. With
+# `namesakes = FALSE`, two authors of one paper written alike ("Li J; Li J") have none: the field states the
+# addresses by the written name, and does not say which of the two is at which.
+.sc_by_author <- function(papers, value_of, sep = ";", namesakes = TRUE) {
   stated <- strsplit(as.character(papers$authors_with_addresses), sep, fixed = TRUE)
   paper <- rep.int(seq_along(stated), lengths(stated))
   # A generational suffix stands after the name's first comma ("Boothe M., Jr., New York University, ...");
@@ -163,21 +212,22 @@
   suffix <- ",\\s*(Jr|Sr|II|III|IV)\\.?(?=\\s*(,|$))"
   piece <- trimws(sub(suffix, "", unlist(stated, use.names = FALSE), perl = TRUE))
   name <- trimws(sub(",.*$", "", piece, perl = TRUE))
-  ending <- .sc_last_part(piece)
-  country <- ifelse(is_country(ending), ending, NA_character_)
+  # An entry that is a name alone has no address.
+  value <- value_of(ifelse(grepl(",", piece, fixed = TRUE), trimws(sub("^[^,]*,", "", piece, perl = TRUE)), NA_character_))
   listed <- strsplit(as.character(papers$authors_short), sep, fixed = TRUE)
   author_paper <- rep.int(seq_along(listed), lengths(listed))
   author <- trimws(sub(suffix, "", unlist(listed, use.names = FALSE), perl = TRUE))
   key <- paste(author_paper, toupper(author))
-  # Every stated country of an author, each once, in the order written.
-  usable <- !is.na(country) & !duplicated(paste(paper, toupper(name), toupper(country)))
-  found <- vapply(split(country[usable], paste(paper[usable], toupper(name[usable]))), paste, character(1),
+  # Every stated value of an author, each once, in the order written.
+  usable <- !is.na(value) & !duplicated(paste(paper, toupper(name), toupper(value)))
+  found <- vapply(split(value[usable], paste(paper[usable], toupper(name[usable]))), paste, character(1),
                   collapse = " | ")
   of_author <- unname(found[key])
+  if (!namesakes) of_author[key %in% key[duplicated(key)]] <- ""
   of_author[is.na(of_author)] <- ""
   joined <- rep(NA_character_, nrow(papers))
   pasted <- vapply(split(of_author, author_paper), paste, character(1), collapse = "; ")
   joined[as.integer(names(pasted))] <- pasted
   joined[!grepl("[[:alpha:]]", joined)] <- NA_character_
-  list(countries = joined, authors = length(author), placed = sum(nzchar(of_author)))
+  list(values = joined, authors = length(author), placed = sum(nzchar(of_author)))
 }

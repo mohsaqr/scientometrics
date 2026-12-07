@@ -76,6 +76,9 @@ a state and a postcode (\code{"Stanford, CA 94305 USA"}) gives \code{USA}. It is
 a country when it is, in any capitals, one of the names the package
 holds (the countries, some territories, and the short forms Web of
 Science and PubMed write, such as \verb{Peoples R China}) or one of \code{known}.
+A country is written under one name whatever the database: \code{USA} and
+\verb{United States} are \verb{United States}; \code{England}, \code{Scotland}, \code{Wales} and
+\verb{Northern Ireland} are \verb{United Kingdom}.
 Names are kept as written: \code{Turkey} and \code{Türkiye} stay two names, as do
 \code{USA} and \verb{United States}.
 

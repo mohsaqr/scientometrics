@@ -50,6 +50,9 @@ is then written into \code{origin_merge}, for every record of the call; a
 message says so. A new bibliography cannot take the name of a source
 that another one already holds.
 
+Two bibliographies of one database given without names are numbered
+(\code{"Scopus"}, \code{"Scopus 2"}).
+
 A bibliography read by bibnets is first made tidy with
 \code{\link[=data_bibnets]{data_bibnets()}}. It is known by the columns every reader of bibnets
 gives: \code{id}, \code{title}, \code{year}, \code{journal}, and \code{authors} and \code{keywords} or

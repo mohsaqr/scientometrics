@@ -116,7 +116,9 @@ is not removed but put in \code{review}. A record without an id, or with a
 blank one, is never taken for another.
 \item \code{"abstract"}: the same title, year and first author, and an abstract
 that starts with the same 50 words, each read in capitals with its
-letters and digits only. It finds one paper under two ids or two DOIs.
+letters and digits only. The first author is compared by the first
+letter and the last word of the name ("Ann Lee" is "Ann B. Lee"). It
+finds one paper under two ids or two DOIs.
 A record without one of the four, or with an abstract of fewer than 15
 words, is never removed by it. On 122,842 articles from 2000 on it
 joined 6,453 pairs, none of which could be shown to be two papers; a

@@ -139,10 +139,10 @@ test_that("countries are read from Web of Science addresses, a US address by its
   papers <- read_quietly(wos_file("wos_plaintext.txt"))
   located <- suppressMessages(country_extract(papers))
   # One entry per author, in the order of the authors (hand-read from C1).
-  expect_identical(located$country[2], "Serbia; Scotland; Australia; Australia; USA")
-  expect_identical(located$country[1], "Canada; Scotland; Canada")
-  expect_identical(located$country[4], "Finland; Peoples R China")
-  expect_identical(located$corresponding_country[1:3], c("Scotland", "Serbia", "Spain"))
+  expect_identical(located$country[2], "Serbia; United Kingdom; Australia; Australia; United States")
+  expect_identical(located$country[1], "Canada; United Kingdom; Canada")
+  expect_identical(located$country[4], "Finland; China")
+  expect_identical(located$corresponding_country[1:3], c("United Kingdom", "Serbia", "Spain"))
   expect_identical(.sc_last_part(c("Stanford Univ, Stanford, CA 94305 USA.", "Univ X, Boston, MA 02115-6110 USA",
                                    "Univ Y, Lund, Sweden.")), c("USA", "USA", "Sweden"))
 })

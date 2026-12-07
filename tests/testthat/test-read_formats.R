@@ -171,6 +171,8 @@ test_that("OpenAlex: the web CSV and a page of the API", {
   skip_if_not_installed("jsonlite")
   csv <- read_quietly(fixture("openalex.csv"))
   api <- read_quietly(fixture("openalex_api.json"))
+  # One entry per author: the first author's institution, the second's, and the third's, which is the first again.
+  expect_match(api$author_institutions[1L], "^Simon Fraser University; University of Edinburgh; Simon Fraser University")
   invisible(lapply(list(csv, api), \(papers) {
     expect_identical(papers$title, titles)
     expect_identical(papers$year, c(2016L, 2017L, 2021L))
@@ -248,7 +250,7 @@ test_that("PubMed: the MEDLINE format and XML give the same records; authors at 
   # A text keeps its ";".
   expect_match(medline$abstract[1], "balloon guide catheter (BGC); in clinical practice", fixed = TRUE)
   located <- suppressMessages(country_extract(medline))
-  expect_identical(located$country[1], "The Netherlands; The Netherlands; The Netherlands | Germany")
+  expect_identical(located$country[1], "Netherlands; Netherlands; Netherlands | Germany")
   # XML: the abstract with its labels, the references with the PubMed IDs they state.
   expect_identical(xml$abstract[1], "PURPOSE: To compare outcomes after endovascular treatment. CONCLUSIONS: No positive effect on long-term outcome.")
   expect_identical(xml$authors_raw[1], "Goldhoorn, Robert-Jan B; Müller, Jürgen; MR CLEAN Registry Investigators")

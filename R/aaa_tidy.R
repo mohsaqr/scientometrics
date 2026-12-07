@@ -84,11 +84,20 @@
 # Is R in the C locale, where text that does not say its encoding has none that R knows?
 .bb_c_locale <- function() Sys.getlocale("LC_CTYPE") %in% c("C", "POSIX")
 
+# A journal or a type with a space too many at an end or inside is the same one. Other columns are left as written.
+.bb_trimmed <- function(text) {
+  if (!is.character(text)) return(text)
+  spellings <- unique(text)
+  trimws(gsub("[[:space:]]+", " ", spellings))[match(text, spellings)]
+}
+
 # Text typed or read in the C locale holds the bytes of UTF-8 without saying so, and R then compares, sorts and
-# changes the case of it as something else. Text whose bytes are UTF-8 is marked as such. In any other locale
-# the text is returned as it is.
+# changes the case of it as something else. Text whose bytes are UTF-8 is marked as such. So is the text of a UTF-8
+# locale saved without its encoding: R sorts one name as two when only one of them is marked, and order() refuses
+# it. In any other locale the text is returned as it is.
 .bb_marked <- function(text) {
-  if (!.bb_c_locale()) return(text)
+  utf8 <- isTRUE(l10n_info()[["UTF-8"]])
+  if (!.bb_c_locale() && !utf8) return(text)
   if (is.factor(text)) {
     levels(text) <- .bb_marked(levels(text))
     return(text)
@@ -98,6 +107,8 @@
     return(text)
   }
   if (!is.character(text)) return(text)
+  # enc2utf8() gives back the same text, not a copy, when there is nothing to mark.
+  if (utf8) return(if (any(Encoding(text) == "bytes")) text else enc2utf8(text))
   open <- which(!is.na(text) & Encoding(text) == "unknown" & validUTF8(text))
   Encoding(text[open]) <- "UTF-8"
   text
@@ -161,7 +172,9 @@
 .bb_internal <- function(data, alias = TRUE) {
   if (!is.data.frame(data)) return(data)
   if (!isTRUE(attr(data, "scientometrics_aliased"))) {
-    if (.bb_c_locale()) data[] <- lapply(data, .bb_marked)
+    data[] <- lapply(data, .bb_marked)
+    one_value <- intersect(c("journal", "SO", "type", "DT"), names(data))
+    data[one_value] <- lapply(data[one_value], .bb_trimmed)
     again <- .bb_twice(data)
     if (!alias && length(again) > 0L) data <- data[-again]
     listed <- names(data)[vapply(data, is.list, logical(1)) & names(data) %in% c(names(.bb_tags), .bb_tags, "gender")]

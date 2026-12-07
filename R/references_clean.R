@@ -481,7 +481,7 @@
     message(sprintf("references: %s spellings are %s works (%s merged: %s)",
                     format(nrow(parsed), big.mark = ","), format(length(form), big.mark = ","),
                     format(nrow(parsed) - length(form), big.mark = ","), counted))
-    if (skipped > 0L) {
+    if (isTRUE(skipped > 0L)) {
       message(sprintf("references: %d groups by one first author and year were too large to compare", skipped))
     }
   }

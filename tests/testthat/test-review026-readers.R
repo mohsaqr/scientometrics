@@ -52,7 +52,7 @@ test_that("reading the addresses again is an explicit operation, and stable", {
   expect_message(country_extract(read), "the countries the data states are kept in 3 of 3 papers")
   expect_message(country_extract(read), "kept as the data states it in 3")
   again <- quietly(country_extract(read, replace = TRUE))
-  expect_identical(again$country, c("Canada; UK; Australia", "Serbia; UK; Australia", "Finland; Spain"))
+  expect_identical(again$country, c("Canada; United Kingdom; Australia", "Serbia; United Kingdom; Australia", "Finland; Spain"))
   expect_identical(again$corresponding_country, c("Canada", "Serbia", "Finland"))
   expect_identical(again$country_source, rep("addresses", 3L))
   expect_identical(again$corresponding_country_inferred, rep(TRUE, 3L))

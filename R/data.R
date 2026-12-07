@@ -26,7 +26,7 @@
 #' set to learn on and to test with, not a census of the field.
 #'
 #' @format A tidy bibliography ([data_tidy()]): a data frame with 760 rows,
-#'   one per paper, and 36 columns. The ones the analyses read are:
+#'   one per paper, and 37 columns. The ones the analyses read are:
 #' \describe{
 #'   \item{id}{The number of the paper in the data.}
 #'   \item{title, abstract}{The title and the abstract.}
@@ -36,7 +36,8 @@
 #'   \item{authors}{The authors, full names, separated by `"; "`.}
 #'   \item{author_ids, orcids}{The OpenAlex identifier and the ORCID of each author, in the order of the authors.}
 #'   \item{corresponding_authors}{The authors OpenAlex flags as corresponding.}
-#'   \item{institutions, addresses}{The institutions of the authors, and the addresses as written.}
+#'   \item{institutions, addresses}{The institutions of the paper, each once, and the addresses as written.}
+#'   \item{author_institutions}{The institutions of each author, in the order of the authors, `"A | B"` for an author at two.}
 #'   \item{country, country_codes}{The country of each author, in the order of the authors, by name and by two-letter code.}
 #'   \item{corresponding_country}{The country of the corresponding author, or of the first author who has one.}
 #'   \item{keywords, topics}{The keywords and the topics OpenAlex assigns to the paper.}

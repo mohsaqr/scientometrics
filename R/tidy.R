@@ -82,7 +82,7 @@ data_tidy <- function(data) {
   if (!(is.data.frame(data) && nrow(data) >= 1L)) .bad_input("`data` must be a data frame with one row per paper")
   # Only a column that holds lists is rewritten: the others are taken as they are, not copied.
   columns <- as.list(data)
-  if (.bb_c_locale()) columns <- lapply(columns, .bb_marked)
+  columns <- lapply(columns, .bb_marked)
   # A field under both its names is one column when the two agree, and refused when they differ.
   again <- .bb_twice(data, own = isTRUE(attr(data, "scientometrics_aliased")))
   if (length(again) > 0L) columns <- columns[-again]
@@ -95,9 +95,16 @@ data_tidy <- function(data) {
   } else {
     papers$id <- sprintf("P%0*d", max(5L, nchar(nrow(papers))), seq_len(nrow(papers)))
   }
+  one_value <- intersect(c("journal", "type"), names(papers))
+  papers[one_value] <- lapply(papers[one_value], .bb_trimmed)
+  # Scopus writes "[No abstract available]" where a paper has none, and bibliometrix the same in capitals.
+  if ("abstract" %in% names(papers)) papers$abstract[papers$abstract %in% .bb_no_abstract] <- NA
   rownames(papers) <- NULL
   papers[c("id", setdiff(names(papers), "id"))]
 }
+
+.bb_no_abstract <- c("[No abstract available]", "[NO ABSTRACT AVAILABLE]", "No abstract available", "NO ABSTRACT AVAILABLE",
+                     "No abstract available.", "NO ABSTRACT AVAILABLE.")
 
 #' @param span,drop The papers the verb works on, by their year: `span` is
 #'   the first and the last year, such as `c(2000, 2025)`, both included

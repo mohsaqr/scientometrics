@@ -925,6 +925,13 @@ keyword_clean <- function(data, include = "conservative", decisions = NULL, find
 #'   and `institutions_id` (the OpenAlex ID of each of them in the same
 #'   order, the text `NA` for one OpenAlex did not identify). When the data
 #'   already has `institutions`, it is kept in `institutions_original`.
+#'   Where the data states which author is at which address (the columns
+#'   `authors_with_addresses` and `authors_short` that [data_read()] makes
+#'   from Scopus CSV, Web of Science, Dimensions and PubMed exports),
+#'   `author_institutions` is added: one entry per author in the order of
+#'   the authors, `"A | B"` for an author at two institutions, empty for an
+#'   author without one and for two authors of a paper written alike.
+#'   [author_mobility()] reads it.
 #'   Messages count the institutions, where the names came from, the names
 #'   joined by the "The" rule and the addresses left out.
 #'

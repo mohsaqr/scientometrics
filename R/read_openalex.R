@@ -102,7 +102,7 @@
 
 # The columns of names other than the authors (who are cleaned by .oa_authors()) without those signs.
 .oa_unmarked_names <- function(papers) {
-  named <- intersect(c("corresponding_authors", "institutions", "corresponding_institutions", "journal"), names(papers))
+  named <- intersect(c("corresponding_authors", "institutions", "author_institutions", "corresponding_institutions", "journal"), names(papers))
   papers[named] <- lapply(papers[named], \(column) .oa_unmarked(as.character(column)))
   papers
 }
@@ -293,6 +293,12 @@
       codes <- unlist(a$countries %||% list())
       if (length(codes)) paste(unique(codes), collapse = " | ") else ""
     })
+    # The institutions of each author, "A | B" for an author at two: `institutions` names those of the paper, each
+    # once, and does not say whose they are.
+    housed <- each(\(a) {
+      named <- vapply(a$institutions %||% list(), \(i) .oa_get(i, "display_name"), character(1))
+      paste(gsub("[;|]", ",", unique(named[!is.na(named) & nzchar(named)])), collapse = " | ")
+    })
     raw_affiliations <- unlist(lapply(authorships, \(a) unlist(a$raw_affiliation_strings %||% list())))
     keywords <- vapply(work$keywords %||% list(), \(k) .oa_get(k, "display_name"), character(1))
     concepts <- vapply(work$concepts %||% list(), \(k) .oa_get(k, "display_name"), character(1))
@@ -326,6 +332,7 @@
          orcids = .rd_positional(each(\(a) .oa_get(a, "author", "orcid"))),
          corresponding_authors = .rd_join(corresponding),
          institutions = .rd_join(unique(institutions)),
+         author_institutions = if (any(nzchar(housed))) paste(housed, collapse = "; ") else NA_character_,
          country = if (any(nzchar(countries))) paste(countries, collapse = "; ") else NA_character_,
          corresponding_country = corresponding_country, corresponding_country_inferred = country_inferred,
          addresses = .rd_join(unique(raw_affiliations)),
@@ -356,6 +363,7 @@
   papers <- .oa_unmarked_names(papers)
   .rd_finish(papers, file, "OpenAlex", length(unique(unlist(lapply(works, names)))),
              c("`references` are the OpenAlex IDs of the cited works", "`doi` without https://doi.org/",
+               "`author_institutions` has one entry per author, \"A | B\" for an author at two institutions",
                "`country` has one entry per author, the names of the two-letter codes OpenAlex writes (as exported in `country_codes`)",
                sprintf("`corresponding_country`: of the author flagged as corresponding in %s papers, of the first author with a country in %s (`corresponding_country_inferred` says which)",
                        format(stated, big.mark = ","), format(inferred, big.mark = ",")),
