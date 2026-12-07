@@ -15,7 +15,7 @@ DT Article
 DE Self-regulated learning; Micro-level processes; Learning scaffolding;
    Learning analytics; Workplace learning
 ID KNOWLEDGE SHARING VISIBILITY; SOFTWARE TECHNOLOGIES; FRAMEWORK
-AB This paper reports on the findings of an exploratory study in which the effects of technological scaffolding interventions on micro-level processes of self-regulated learning in the workplace were investigated.
+AB This study examined how technological scaffolding affects self-regulated workplace learning.
 C1 [Siadaty, Melody; Hatala, Marek] Simon Fraser Univ, Sch Interact Arts & Technol, Surrey, BC V3T 0A3, Canada.
    [Gasevic, Dragan] Univ Edinburgh, Moray House Sch Educ, Edinburgh EH8 8AQ, Midlothian, Scotland.
    [Gasevic, Dragan] Univ Edinburgh, Sch Informat, Edinburgh EH8 9LE, Midlothian, Scotland.

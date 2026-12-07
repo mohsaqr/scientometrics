@@ -71,7 +71,8 @@
   phrases[c("doc", "phrase", "score")]
 }
 
-# Every stretch of one to `ngrams` words inside a run: `doc` and `phrase`.
+# Every stretch of one to `ngrams` words inside a run: `doc` and `phrase`, in the order they are written (of those
+# that start at one word, the shorter first).
 .kx_grams <- function(tokens, ngrams) {
   n <- nrow(tokens)
   grams <- lapply(seq_len(ngrams), \(size) {
@@ -80,9 +81,12 @@
     whole <- tokens$run[start] == tokens$run[start + size - 1L]
     start <- start[whole]
     pieces <- lapply(seq_len(size) - 1L, \(step) tokens$word[start + step])
-    data.frame(doc = tokens$doc[start], phrase = do.call(paste, pieces), stringsAsFactors = FALSE)
+    data.frame(doc = tokens$doc[start], phrase = do.call(paste, pieces), start = start, stringsAsFactors = FALSE)
   })
-  do.call(rbind, grams)
+  grams <- do.call(rbind, grams)
+  grams <- grams[order(grams$start, method = "radix"), c("doc", "phrase")]
+  rownames(grams) <- NULL
+  grams
 }
 
 # Every stretch of exactly `ngrams` words, with the times it is written in the text:
@@ -90,9 +94,10 @@
 # word, a number or a punctuation mark.
 .kx_ngrams <- function(tokens, ngrams) {
   n <- nrow(tokens)
-  if (n < ngrams) return(data.frame(doc = integer(), phrase = character(), score = numeric(), stringsAsFactors = FALSE))
-  start <- seq_len(n - ngrams + 1L)
+  start <- seq_len(max(0L, n - ngrams + 1L))
   start <- start[tokens$run[start] == tokens$run[start + ngrams - 1L]]
+  # Enough words in the texts, but in no text as many in a row.
+  if (length(start) == 0L) return(data.frame(doc = integer(), phrase = character(), score = numeric(), stringsAsFactors = FALSE))
   phrase <- do.call(paste, lapply(seq_len(ngrams) - 1L, \(step) tokens$word[start + step]))
   pair <- paste(tokens$doc[start], phrase, sep = "\r")
   first <- !duplicated(pair)
@@ -321,7 +326,7 @@ keyword_extract <- function(data, method = c("rake", "tfidf", "textrank", "ngram
   ranked <- ranked[order(ranked$doc, -round(ranked$score, 10L), seq_len(nrow(ranked)), method = "radix"), ]
   ranked$rank <- stats::ave(ranked$doc, ranked$doc, FUN = seq_along)
   ranked <- ranked[ranked$rank <= n, ]
-  message(sprintf("extract_keywords: %s: %s of %s papers have text in `%s`; %s keywords, %s distinct, for %s papers",
+  message(sprintf("keyword_extract: %s: %s of %s papers have text in `%s`; %s keywords, %s distinct, for %s papers",
                   method, format(with_text, big.mark = ","), format(nrow(papers), big.mark = ","), column,
                   format(nrow(ranked), big.mark = ","), format(length(unique(ranked$phrase)), big.mark = ","),
                   format(length(unique(ranked$doc)), big.mark = ",")))

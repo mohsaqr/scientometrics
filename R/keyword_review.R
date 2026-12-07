@@ -303,13 +303,15 @@ print.saqr_proposals <- function(x, n = 10, ...) {
 #' merges <- review_suggest(papers, meaning = FALSE)
 #' merges
 #' # A language model is asked only with a key (key_set()) or a local server.
-#' \dontrun{
+#' \donttest{
+#' if (interactive()) {
 #' merges <- review_ai(merges, model = "gpt-5-mini")
 #' merges <- review_ai(merges, model = "claude-haiku-5-5",
 #'                  instructions = "The papers are on behaviour change.")
 #' merges <- review_ai(merges, model = "gemma3n", url = "http://localhost:11434/v1")
 #' merges <- review_ai(merges, model = "claude-sonnet-5-5", again = "unsure")
 #' as.data.frame(merges)
+#' }
 #' }
 #' @seealso [review_suggest()] for the pairs; [review_write()] to check the
 #'   answers; [key_set()] to store a key.
@@ -778,7 +780,9 @@ print.saqr_review <- function(x, ...) {
   had_seed <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
   old_seed <- if (had_seed) get(".Random.seed", envir = globalenv(), inherits = FALSE)
   on.exit(if (had_seed) assign(".Random.seed", old_seed, envir = globalenv())
-          else rm(".Random.seed", envir = globalenv()), add = TRUE)
+          # A seed set.seed() refuses leaves no state to take away.
+          else if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) rm(".Random.seed", envir = globalenv()),
+          add = TRUE)
   set.seed(seed)
   expr
 }
@@ -865,22 +869,31 @@ print.saqr_review <- function(x, ...) {
   csv
 }
 
-# UTF-8 with a byte-order mark, so that Excel shows accents correctly.
+# UTF-8 with a byte-order mark, so that Excel shows accents correctly. The text is laid out here, as write.csv()
+# lays it out, and written as bytes: a connection would turn it into the letters of the locale first.
 .kr_write_csv <- function(table, file) {
-  con <- file(file, open = "w", encoding = "UTF-8")
+  quoted <- \(text) paste0("\"", gsub("\"", "\"\"", enc2utf8(.bb_marked(text)), fixed = TRUE), "\"")
+  cells <- lapply(table, \(column) {
+    text <- as.character(column)
+    ifelse(is.na(text), "", if (is.character(column) || is.factor(column)) quoted(text) else text)
+  })
+  rows <- if (nrow(table) > 0L) do.call(paste, c(unname(cells), sep = ","))
+  con <- file(file, open = "w")
   on.exit(close(con), add = TRUE)
-  writeLines("\ufeff", con, sep = "")
-  utils::write.csv(table, con, row.names = FALSE, na = "")
+  writeLines(c(paste0("\ufeff", paste(quoted(names(table)), collapse = ",")), rows), con, useBytes = TRUE)
 }
 
 # Reads a sheet saved with `,` or, as Excel does in many locales, `;`. The
 # header decides: keyword columns never hold `;` inside a single keyword.
 .kr_read_csv <- function(file) {
-  header <- readLines(file, n = 1L, encoding = "UTF-8", warn = FALSE)
+  header <- .rd_lines(file, n = 1L)
   sep <- if (lengths(regmatches(header, gregexpr(";", header))) >
              lengths(regmatches(header, gregexpr(",", header)))) ";" else ","
-  utils::read.csv(file, sep = sep, check.names = FALSE, fileEncoding = "UTF-8-BOM",
-                  stringsAsFactors = FALSE, na.strings = "")
+  table <- .rd_base_csv(file, sep = sep, na.strings = "")
+  # Excel on Windows may save a sheet in Latin-1.
+  text <- vapply(table, is.character, logical(1))
+  table[text] <- lapply(table[text], .ds_valid)
+  table
 }
 
 # The AI's decision: accept or reject when it was sure, else check.

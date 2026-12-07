@@ -20,6 +20,7 @@ write_lines <- function(lines, extension = ".csv") {
 # ---- finding 4: the countries a database states survive cleaning --------------------------------------------
 
 test_that("default cleaning keeps the author slots and the corresponding country OpenAlex states", {
+  skip_on_cran()
   skip_if_not_installed("jsonlite")
   read <- openalex_fixture()
   # The review's counterexample, as read.
@@ -282,6 +283,7 @@ test_that("both CSV parsers read counts, years and colliding headers the same wa
 })
 
 test_that("a clean export gains no column, and the order of the records does not matter", {
+  skip_on_cran()
   clean <- scopus_lines[c(1, 4, 6)]
   papers <- quietly(data_read(write_lines(clean)))
   expect_false(any(c("year_raw", "cited_by_count_raw") %in% names(papers)))
@@ -380,6 +382,7 @@ test_that("the fields a derivation needs are read when they are left out, and th
 })
 
 test_that("several files left without a column are numbered as one, on one core or two", {
+  skip_on_cran()
   files <- c(scopus_with_references(1:3), scopus_with_references(4:6))
   whole <- quietly(data_read(files))
   without <- quietly(data_read(files, drop = "references"))

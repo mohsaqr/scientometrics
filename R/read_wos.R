@@ -155,11 +155,11 @@
   n <- nrow(raw)
   notes <- character()
   # References: one value each. A ";" inside a reference (the DOIs of the old Wiley form, "...3.0.CO;2-O") would
-  # cut it in two, so it is written ","; a list is split at "; ", never at a ";" with no space after it.
+  # cut it in two, so it is written ",", and "%3B" inside a DOI (.rf_whole()); a list is split at "; ", never at a ";" with no space after it.
   cited <- .rd_pieces(have("CR"), "; ")
   inside <- grepl(";", cited$value, fixed = TRUE)
-  if (any(inside)) notes <- c(notes, sprintf("%d references held \";\", now written \",\"", sum(inside)))
-  references <- .rd_collect(cited$cell, gsub(";", ",", cited$value, fixed = TRUE), n)
+  if (any(inside)) notes <- c(notes, sprintf("%d references held \";\", now written \",\" (\"%%3B\" inside a DOI)", sum(inside)))
+  references <- .rd_collect(cited$cell, .rf_whole(cited$value), n)
   addresses <- .wos_addresses(have("C1"))
   full <- have("AF")
   full[is.na(full)] <- have("AU")[is.na(full)]

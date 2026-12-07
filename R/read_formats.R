@@ -87,15 +87,37 @@ data_formats <- function() .rd_formats
   utf16 <- length(start) == 2L && ((start[1L] == as.raw(0xff) && start[2L] == as.raw(0xfe)) ||
                                      (start[1L] == as.raw(0xfe) && start[2L] == as.raw(0xff)))
   lines <- if (utf16) {
-    connection <- file(file, encoding = "UTF-16")
-    on.exit(close(connection), add = TRUE)
-    readLines(connection, n = n, warn = FALSE)
+    # Turned into UTF-8 as a whole: a connection would turn it into the letters of the locale.
+    text <- iconv(list(readBin(file, "raw", n = file.size(file))), "UTF-16", "UTF-8")
+    all_lines <- strsplit(text, "\n", fixed = TRUE)[[1L]]
+    if (n < 0L) all_lines else utils::head(all_lines, n)
   } else {
     readLines(file, n = n, warn = FALSE, encoding = "UTF-8")
   }
   if (length(lines)) lines[1L] <- sub("^\ufeff", "", lines[1L])
   lines <- enc2utf8(sub("\r$", "", lines))
   if (repair) .rd_repaired(lines, file, "lines") else lines
+}
+
+# read.csv() on a file in UTF-8, with or without a byte-order mark: the mark is passed over and the text is read as
+# the bytes it is, marked UTF-8. `fileEncoding` would turn it into the letters of the locale, and lose those that
+# the locale does not have, and so does type.convert(): without `colClasses`, the columns are read as text and those
+# that hold plain signs alone are then converted as read.csv() converts them.
+.rd_base_csv <- function(file, colClasses = NULL, na.strings = "NA", ...) {
+  connection <- file(file, open = "rt")
+  on.exit(close(connection), add = TRUE)
+  if (identical(readBin(file, "raw", n = 3L), as.raw(c(0xef, 0xbb, 0xbf)))) {
+    first <- readLines(connection, n = 1L, warn = FALSE, encoding = "UTF-8")
+    pushBack(sub("^\ufeff", "", first), connection, encoding = "bytes")
+  }
+  table <- utils::read.csv(connection, encoding = "UTF-8", check.names = FALSE, stringsAsFactors = FALSE,
+                           colClasses = colClasses %||% "character", na.strings = na.strings, ...)
+  names(table) <- .bb_marked(names(table))
+  if (is.null(colClasses)) {
+    plain <- vapply(table, \(column) !any(Encoding(column) == "UTF-8"), logical(1))
+    table[plain] <- lapply(table[plain], utils::type.convert, na.strings = na.strings, as.is = TRUE)
+  }
+  table
 }
 
 # A comma-separated export as a table of text, every cell as written (but for letters written twice in UTF-8,
@@ -109,8 +131,7 @@ data_formats <- function() .rd_formats
     read[doubled] <- lapply(read[doubled], \(column) gsub("\"\"", "\"", column, fixed = TRUE))
     read
   } else {
-    utils::read.csv(file, stringsAsFactors = FALSE, check.names = FALSE, colClasses = "character", encoding = "UTF-8",
-                    fileEncoding = "UTF-8-BOM", na.strings = character(), skip = skip)
+    .rd_base_csv(file, colClasses = "character", na.strings = character(), skip = skip)
   }
   if (ncol(raw) > 0L) names(raw)[1L] <- sub("^\ufeff", "", names(raw)[1L])
   .rd_repair_table(raw, file)
@@ -129,11 +150,13 @@ data_formats <- function() .rd_formats
 # The byte Windows-1252 gives each of these signs (the others of 0x80-0xFF are their own code point). A text
 # written in UTF-8 and read again as Windows-1252 or Latin-1 shows a letter as two or three signs: "LÃ³pez" for
 # "López", "studentsâ€™" for "students’". Every database exports some such cells.
-.rd_cp1252 <- c("\u20ac" = 0x80, "\u201a" = 0x82, "\u0192" = 0x83, "\u201e" = 0x84, "\u2026" = 0x85, "\u2020" = 0x86,
-                "\u2021" = 0x87, "\u02c6" = 0x88, "\u2030" = 0x89, "\u0160" = 0x8a, "\u2039" = 0x8b, "\u0152" = 0x8c,
-                "\u017d" = 0x8e, "\u2018" = 0x91, "\u2019" = 0x92, "\u201c" = 0x93, "\u201d" = 0x94, "\u2022" = 0x95,
-                "\u2013" = 0x96, "\u2014" = 0x97, "\u02dc" = 0x98, "\u2122" = 0x99, "\u0161" = 0x9a, "\u203a" = 0x9b,
-                "\u0153" = 0x9c, "\u017e" = 0x9e, "\u0178" = 0x9f)
+# The signs are values and not names written in c(), which the C locale would lose (see .bb_plain_names()).
+.rd_cp1252 <- stats::setNames(
+  c(0x80, 0x82, 0x83, 0x84, 0x85, 0x86, 0x87, 0x88, 0x89, 0x8a, 0x8b, 0x8c, 0x8e, 0x91, 0x92, 0x93, 0x94, 0x95,
+    0x96, 0x97, 0x98, 0x99, 0x9a, 0x9b, 0x9c, 0x9e, 0x9f),
+  c("\u20ac", "\u201a", "\u0192", "\u201e", "\u2026", "\u2020", "\u2021", "\u02c6", "\u2030", "\u0160",
+    "\u2039", "\u0152", "\u017d", "\u2018", "\u2019", "\u201c", "\u201d", "\u2022", "\u2013", "\u2014",
+    "\u02dc", "\u2122", "\u0161", "\u203a", "\u0153", "\u017e", "\u0178"))
 # Letters written twice, one after the other: each the sign of a UTF-8 lead byte followed by the signs of its
 # continuation bytes.
 .rd_twice <- local({
@@ -436,7 +459,7 @@ data_formats <- function() .rd_formats
   }
   if (grepl("^<", first)) return(if (has("<PubmedArticle(?:Set)?[ >]")) "pubmed_xml" else NA_character_)
   # BibTeX.
-  if (has("^@[A-Za-z]+[[:space:]]*[{(]")) {
+  if (has("^[[:space:]]*@[A-Za-z]+[[:space:]]*[{(]")) {
     if (.sc_is_scopus_bib(file)) return("scopus_bibtex")
     if (has("(?i)^[[:space:]]*Unique-ID[[:space:]]*=[[:space:]]*\\{+WOS:")) return("wos_bibtex")
     if (has("lens\\.org")) return("lens_bibtex")

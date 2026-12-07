@@ -33,7 +33,9 @@
 #' ([make.unique()]).
 #'
 #' A list-column is written as text, its values joined by `"; "` and its
-#' missing values dropped; a cell with no value is `NA`. Every other column
+#' missing values dropped; a cell with no value is `NA`. A `";"` inside one
+#' of the references of such a list would part it in two, so it is written
+#' `","`, and `"%3B"` inside a DOI. Every other column
 #' is kept as it is. The `id` is made here, `P00001`, `P00002`, ... in the
 #' order of the rows, unless the data has one, which is then kept.
 #' [data_long()] gives one row per value of a field of several values.
@@ -80,11 +82,12 @@ data_tidy <- function(data) {
   if (!(is.data.frame(data) && nrow(data) >= 1L)) .bad_input("`data` must be a data frame with one row per paper")
   # Only a column that holds lists is rewritten: the others are taken as they are, not copied.
   columns <- as.list(data)
+  if (.bb_c_locale()) columns <- lapply(columns, .bb_marked)
   # A field under both its names is one column when the two agree, and refused when they differ.
   again <- .bb_twice(data, own = isTRUE(attr(data, "scientometrics_aliased")))
   if (length(again) > 0L) columns <- columns[-again]
   listed <- vapply(columns, is.list, logical(1))
-  columns[listed] <- lapply(columns[listed], .bb_flat)
+  columns[listed] <- Map(.bb_flat_field, columns[listed], names(columns)[listed])
   papers <- list2DF(columns)
   names(papers) <- make.unique(.bb_tidy_names(names(columns)))
   if ("id" %in% names(papers)) {
@@ -413,7 +416,7 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, keep = NULL
   # What is said of the whole (the records of one file that repeat those of another) needs these columns.
   also <- c("source_id", "file", "database")
   # A name in `drop` or `keep` that no file has (a slip of the keyboard) is refused, before the reading where the
-  # header says the columns (Scopus CSV), and after the first files otherwise.
+  # header says the columns (Scopus CSV), and once every file is read otherwise: a column may be in the last one only.
   asked <- c(drop, keep)
   csv <- formats == "scopus_csv"
   in_headers <- if (length(asked) > 0L) unique(unlist(lapply(files[csv], \(file) .rd_names(.sc_csv_header(file), .sc_csv_fields))))
@@ -487,6 +490,7 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, keep = NULL
   groups <- split(seq_along(files), ceiling(seq_along(files) / width))
   read <- vector("list", of)
   told <- character()
+  seen <- in_headers
   used_before <- if (is.na(free)) NA_real_ else .rd_memory_used()
   # A loop, and not lapply(): each round frees what the last one needed, asks how much memory is left and may stop
   # the reading there, so the rounds cannot be run as one independent call each.
@@ -502,9 +506,7 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, keep = NULL
     said <- setdiff(unique(unlist(lapply(read[group], `[[`, "said"))), told)
     invisible(lapply(said, message))
     told <- c(told, said)
-    if (length(asked) > 0L && !all(csv) && identical(group, groups[[1L]])) {
-      .rd_columns_known(asked, c(in_headers, unlist(lapply(read[group], `[[`, "columns"))), also)
-    }
+    seen <- unique(c(seen, unlist(lapply(read[group], `[[`, "columns"))))
     read[group] <- lapply(read[group], `[[`, "papers")
     done <- max(group)
     if (!is.na(free) && done < of) {
@@ -520,6 +522,7 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, keep = NULL
       }
     }
   }
+  if (length(asked) > 0L && !all(csv)) .rd_columns_known(asked, seen, also)
   # The tables of the files are let go column by column while the result is made: their text is shared with it,
   # their columns are not.
   holder <- new.env(parent = emptyenv())
@@ -527,8 +530,9 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, keep = NULL
   rm(read)
   stacked <- .bb_stack_released(holder)
   .rd_repeats_said(stacked)
-  if (!is.null(keep)) stacked <- stacked[intersect(names(stacked), keep)]
-  data_tidy(stacked)
+  # The ids are given while the columns read for the messages are still there: `keep` may leave no other column.
+  papers <- data_tidy(stacked)
+  if (is.null(keep)) papers else papers[intersect(names(papers), c("id", keep))]
 }
 
 # The files of `path` that are exports read here, and the format of each. A folder gives its files; a folder
@@ -852,12 +856,15 @@ data_filter <- function(data, include = NULL, exclude = NULL) {
   special <- !is.na(x) & grepl("[^ -~]", x)
   if (!any(special)) return(x)
   # Letters the transliteration of some systems does not know, written by hand.
-  by_hand <- c("\u00f8" = "o", "\u00d8" = "O", "\u0142" = "l", "\u0141" = "L", "\u0111" = "d", "\u0110" = "D",
-               "\u0131" = "i", "\u00df" = "ss", "\u00e6" = "ae", "\u00c6" = "AE", "\u0153" = "oe", "\u0152" = "OE",
-               "\u00fe" = "th", "\u00de" = "Th", "\u00f0" = "d", "\u00d0" = "D", "\u2019" = "'", "\u2018" = "'",
-               "\u2010" = "-", "\u2011" = "-", "\u2013" = "-", "\u00a0" = " ", "\u00ad" = "",
-               "\u01ce" = "a", "\u01cd" = "A", "\u01d0" = "i", "\u01cf" = "I", "\u01d2" = "o", "\u01d1" = "O",
-               "\u01d4" = "u", "\u01d3" = "U", "\u1ebd" = "e", "\u1ebc" = "E", "\u1e3f" = "m", "\u1e3e" = "M")
+  # The letters are values and not names written in c(): such a name is turned into the letters of the locale when
+  # the code is read, and is lost in the C locale.
+  by_hand <- stats::setNames(
+    c("o", "O", "l", "L", "d", "D", "i", "ss", "ae", "AE", "oe", "OE", "th", "Th", "d", "D", "'", "'", "-",
+      "-", "-", " ", "", "a", "A", "i", "I", "o", "O", "u", "U", "e", "E", "m", "M"),
+    c("\u00f8", "\u00d8", "\u0142", "\u0141", "\u0111", "\u0110", "\u0131", "\u00df", "\u00e6", "\u00c6",
+      "\u0153", "\u0152", "\u00fe", "\u00de", "\u00f0", "\u00d0", "\u2019", "\u2018", "\u2010", "\u2011",
+      "\u2013", "\u00a0", "\u00ad", "\u01ce", "\u01cd", "\u01d0", "\u01cf", "\u01d2", "\u01d1", "\u01d4",
+      "\u01d3", "\u1ebd", "\u1ebc", "\u1e3f", "\u1e3e"))
   written <- Reduce(\(text, letter) gsub(letter, by_hand[[letter]], text, fixed = TRUE), names(by_hand), x[special])
   # An accent written as a mark of its own after the letter goes, and the letter stays.
   written <- gsub("\\p{M}", "", written, perl = TRUE)
@@ -866,7 +873,7 @@ data_filter <- function(data, include = NULL, exclude = NULL) {
   letters_of <- strsplit(written, "", fixed = TRUE)
   flat <- unlist(letters_of, use.names = FALSE)
   odd <- grepl("[^ -~]", flat)
-  turned <- iconv(flat[odd], "UTF-8", "ASCII//TRANSLIT")
+  turned <- .bb_translit(flat[odd])
   # The signs some systems write beside a letter for its accent ('e for an e with an acute) go.
   turned <- gsub("[\"'^~`]", "", turned)
   known <- !is.na(turned) & nzchar(turned) & !grepl("?", turned, fixed = TRUE)

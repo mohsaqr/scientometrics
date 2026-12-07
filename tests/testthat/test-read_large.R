@@ -22,6 +22,7 @@ scopus_folder <- function(files = 3L) {
 # ---- keep -------------------------------------------------------------------------------------------------------
 
 test_that("`keep` gives the columns named and `id`, equal to those columns of the whole reading", {
+  skip_on_cran()
   folder <- scopus_folder()
   whole <- quietly(data_read(folder))
   few <- quietly(data_read(folder, keep = c("year", "title", "authors", "keywords_plus_raw")))
@@ -35,6 +36,7 @@ test_that("`keep` gives the columns named and `id`, equal to those columns of th
 })
 
 test_that("`keep` is the complement of `drop`, and reads a format that is parsed whole as well", {
+  skip_on_cran()
   folder <- scopus_folder()
   whole <- quietly(data_read(folder))
   expect_identical(quietly(data_read(folder, keep = setdiff(names(whole), "references"))),
@@ -58,6 +60,7 @@ test_that("a bad `keep`, `keep` beside `drop`, a bad `cache` and a bad `check_me
 # ---- cache ------------------------------------------------------------------------------------------------------
 
 test_that("a reading through `cache` is the reading without, and the second call reads no export", {
+  skip_on_cran()
   folder <- scopus_folder()
   cache <- tempfile("cache")
   whole <- quietly(data_read(folder))
@@ -88,6 +91,7 @@ test_that("the cache says again what the reading of each file said", {
 })
 
 test_that("a reading that stopped is taken up where it stopped: only the files not yet kept are read", {
+  skip_on_cran()
   folder <- scopus_folder()
   cache <- tempfile("cache")
   whole <- quietly(data_read(folder))
@@ -103,6 +107,7 @@ test_that("a reading that stopped is taken up where it stopped: only the files n
 })
 
 test_that("an export that changed is read again, and a file of the cache that cannot be read too, with a classed warning", {
+  skip_on_cran()
   folder <- scopus_folder(2L)
   cache <- tempfile("cache")
   quietly(data_read(folder, cache = cache))
@@ -122,6 +127,7 @@ test_that("an export that changed is read again, and a file of the cache that ca
 })
 
 test_that("invariant: one result whatever the cores and whatever part of the files the cache already holds", {
+  skip_on_cran()
   skip_on_os("windows")
   folder <- scopus_folder()
   whole <- quietly(data_read(folder))
@@ -204,6 +210,7 @@ test_that("no more files are read side by side than the free memory holds at the
   expect_identical(.rd_cores_fit(4, 100, 1), 1)
   expect_identical(.rd_cores_fit(4, 100, NA_real_), 4)
   expect_identical(.rd_cores_fit(1, 100, 1), 1)
+  skip_on_cran()
   skip_on_os("windows")
   folder <- scopus_folder()
   largest <- max(file.size(list.files(folder, full.names = TRUE)))
@@ -228,6 +235,7 @@ test_that("the free memory is read from what Linux and macOS say, and is NA when
 })
 
 test_that("a name in `drop` or `keep` that no file has is refused before the reading, with the nearest name", {
+  skip_on_cran()
   folder <- scopus_folder()
   refused <- tryCatch(data_read(folder, drop = "refernces"), error = \(e) e)
   expect_s3_class(refused, "scientometrics_unknown_column")

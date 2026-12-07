@@ -42,10 +42,10 @@
   long <- .pm_long(file)
   n <- max(long$record)
   fields <- length(unique(long$tag))
-  # Each author opens with FAU (PubMed) or, where no record has FAU (ERIC), with AU; the AU, AUID and AD after it
-  # are that author's.
-  starter <- if (any(long$tag == "FAU")) "FAU" else "AU"
-  author <- stats::ave(as.integer(long$tag == starter), long$record, FUN = cumsum)
+  # Each author opens with FAU (PubMed) or, in a record without FAU (ERIC, the older records of PubMed), with AU;
+  # the AU, AUID and AD after it are that author's.
+  has_full <- long$record %in% long$record[long$tag == "FAU"]
+  author <- stats::ave(as.integer(long$tag == ifelse(has_full, "FAU", "AU")), long$record, FUN = cumsum)
   # Every tag of a record, its values joined with "; ".
   slot <- paste(long$record, long$tag, sep = "\r")
   joined <- vapply(split(long$value, factor(slot, levels = unique(slot))), .rd_join, character(1))
@@ -88,6 +88,9 @@
   if (!"authors_raw" %in% names(papers) && "authors_short" %in% names(papers)) {
     papers$authors_raw <- papers$authors_short
     papers$authors_short <- NULL
+  } else if (all(c("authors_raw", "authors_short") %in% names(papers))) {
+    # A record without full names keeps its authors under the names it has.
+    papers$authors_raw <- ifelse(is.na(papers$authors_raw), papers$authors_short, papers$authors_raw)
   }
   notes <- character()
   if ("authors_raw" %in% names(papers)) {
@@ -154,7 +157,7 @@
       pmid <- first_of(reference, "./ArticleIdList/ArticleId[@IdType='pubmed']")
       doi <- first_of(reference, "./ArticleIdList/ArticleId[@IdType='doi']")
       text <- citation
-      if (!is.na(doi) && !grepl(doi, .oa_first(text, ""), fixed = TRUE)) text <- paste0(.oa_first(text, ""), " DOI ", doi)
+      if (!is.na(doi) && !grepl(doi, .oa_first(text, ""), fixed = TRUE)) text <- paste0(.oa_first(text, ""), " DOI ", .rr_doi(doi))
       if (!is.na(pmid)) text <- paste0(.oa_first(text, ""), " PMID ", pmid)
       trimws(text)
     }, character(1))
@@ -171,7 +174,8 @@
          issn = .rd_join(text_of(article, ".//Article/Journal/ISSN")),
          volume = first_of(article, ".//JournalIssue/Volume"), issue = first_of(article, ".//JournalIssue/Issue"),
          pages = first_of(article, ".//Pagination/MedlinePgn"), year = year,
-         doi = .oa_first(first_of(article, ".//ArticleIdList/ArticleId[@IdType='doi']"),
+         # The identifiers of the paper itself: the references list their own further down.
+         doi = .oa_first(first_of(article, "./PubmedData/ArticleIdList/ArticleId[@IdType='doi']"),
                          first_of(article, ".//Article/ELocationID[@EIdType='doi']")),
          language = .rd_join(text_of(article, ".//Article/Language")),
          type = .rd_join(text_of(article, ".//PublicationTypeList/PublicationType")),
@@ -182,7 +186,7 @@
          authors_with_addresses = .rd_join(paste0(rep.int(short, count), ", ", affiliation)),
          addresses = .rd_join(unique(affiliation)),
          funding_details = .rd_join(unique(text_of(article, ".//GrantList/Grant/Agency"))),
-         references = .rd_join(references), abstract = abstract)
+         references = .rd_join(.rf_whole(references)), abstract = abstract)
   }
   papers <- as.data.frame(do.call(rbind, lapply(articles, \(a) unlist(one(a)))), stringsAsFactors = FALSE)
   papers$source_id <- papers$pmid

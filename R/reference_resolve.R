@@ -175,10 +175,15 @@
 #'   is never a result made of a part of the answers.
 #'
 #' @examples
-#' \dontrun{
-#' works <- data_read("works.json", format = "openalex_json")
+#' if (requireNamespace("jsonlite", quietly = TRUE)) {
+#'   works <- data_read(system.file("extdata", "openalex_works.jsonl", package = "scientometrics"))
+#' }
+#' \donttest{
+#' # Asks the OpenAlex API about the works the papers cite: run it yourself, online.
+#' if (interactive()) {
 #' works <- reference_resolve(works)
 #' cited <- references(works)
+#' }
 #' }
 #' @seealso [data_read()] for reading OpenAlex data; [reference_clean()] and
 #'   [reference_match()] for the references of other databases.

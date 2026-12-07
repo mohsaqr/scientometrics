@@ -242,6 +242,19 @@
   gsub("%2C", ",", gsub("%3B", ";", doi, ignore.case = TRUE), ignore.case = TRUE)
 }
 
+# One reference as a list of references can hold it: a ";" would part it in two, so it is written ",". Inside a DOI
+# (the old Wiley form, "...3.0.CO;2-O") it is written "%3B", from which .rf_doi_signs() reads the DOI back whole.
+.rf_whole <- function(reference) {
+  inside <- !is.na(reference) & grepl(";", reference, fixed = TRUE)
+  if (!any(inside)) return(reference)
+  # The DOI runs to a space or a comma, as .rf_parse() reads it; a ";" that ends it is not part of it.
+  in_doi <- gregexpr("10\\.[0-9]{4,9}/[^\\s,]*[^\\s,;]", reference[inside], perl = TRUE)
+  regmatches(reference[inside], in_doi) <- lapply(regmatches(reference[inside], in_doi), gsub, pattern = ";",
+                                                  replacement = "%3B", fixed = TRUE)
+  reference[inside] <- gsub(";", ",", reference[inside], fixed = TRUE)
+  reference
+}
+
 .rf_doi_end <- function(doi) {
   trim <- \(d) {
     d <- sub("[].,;]+$", "", d, perl = TRUE)
@@ -552,7 +565,8 @@ reference_list <- function(data, n = 20, sep = ";") {
   n <- .bb_n(n %||% Inf)
   distinct <- .rf_distinct(papers, sep)
   parsed <- distinct$parsed
-  citing <- if (from_table) length(unique(distinct$cited$paper)) else sum(!is.na(papers$references) & nzchar(papers$references))
+  # The papers with a reference read in them: a cell of separators alone holds none.
+  citing <- length(unique(distinct$cited$paper))
   parsed <- parsed[order(-parsed$papers, parsed$reference), ]
   table <- data.frame(rank = rank(-parsed$papers, ties.method = "min"), name = parsed$reference,
                       first_author = parsed$first_author, year = parsed$year, page = parsed$page, doi = parsed$doi,
@@ -565,7 +579,7 @@ reference_list <- function(data, n = 20, sep = ";") {
 
 .rf_read_sheet <- function(path) {
   if (!file.exists(path)) .bad_input(sprintf("no file at %s", path))
-  if (grepl("\\.csv$", path, ignore.case = TRUE)) return(utils::read.csv(path, stringsAsFactors = FALSE, check.names = FALSE))
+  if (grepl("\\.csv$", path, ignore.case = TRUE)) return(.kr_read_csv(path))
   if (!grepl("\\.xlsx$", path, ignore.case = TRUE)) .bad_input("`decisions` must be an .xlsx or .csv file")
   .bb_needs_package("readxl", "reading an .xlsx sheet")
   as.data.frame(readxl::read_excel(path, col_types = "text"))

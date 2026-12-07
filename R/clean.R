@@ -87,7 +87,7 @@
 # A value for comparing: capitals, accents and every sign set aside.
 .cd_fold <- function(x) {
   upper <- toupper(x)
-  plain <- iconv(upper, "UTF-8", "ASCII//TRANSLIT")
+  plain <- .bb_translit(upper)
   ok <- !is.na(plain) & !grepl("?", plain, fixed = TRUE)
   accented <- ok & grepl("[^ -~]", upper)
   plain[accented] <- gsub("[\"'^~`]", "", plain[accented])
@@ -186,7 +186,7 @@
   # value in more papers; among equals, the first in the alphabet.
   level <- rank[low] == rank[high]
   swap <- rank[low] > rank[high] | (level & papers[low] > papers[high]) |
-    (level & papers[low] == papers[high] & values[low] < values[high])
+    (level & papers[low] == papers[high] & .bb_before(values[low], values[high]))
   from <- ifelse(swap, high, low)
   to <- ifelse(swap, low, high)
   folded <- .cd_fold(values)
@@ -241,7 +241,7 @@
          punctuation = trimws(gsub("[[:space:]]+", " ", gsub("[^[:alnum:][:space:]-]", " ", key))),
          hyphens = trimws(gsub("[[:space:]]+", " ", gsub("-", " ", key, fixed = TRUE))),
          accents = {
-           plain <- iconv(key, "UTF-8", "ASCII//TRANSLIT")
+           plain <- .bb_translit(key)
            folded <- !is.na(plain) & !grepl("?", plain, fixed = TRUE) & grepl("[^ -~]", key)
            key[folded] <- toupper(gsub("[\"'^~`]", "", plain[folded]))
            key
@@ -514,12 +514,12 @@
 #' * `"ids"`: the names written under one author identifier take the name
 #'   most of its papers use. The identifiers are Scopus author IDs (the
 #'   column `author_ids` of a Scopus CSV export read by [data_read()], or
-#'   `ids`) or, in a Web of Science export, ORCIDs. Web of Science writes an
+#'   `ids`), the author IDs of OpenAlex (the same column, where the
+#'   identifiers are one for each author of the paper) or, in a Web of
+#'   Science export, ORCIDs. Web of Science writes an
 #'   ORCID beside the name of the ORCID record, not in the order of the
 #'   byline, so an ORCID is used only where its family name is in the name of
 #'   exactly one author of the paper; the others are counted in the message.
-#'   The author IDs of OpenAlex are not used: OpenAlex already writes one
-#'   name for each.
 #'
 #' Identifiers are used whenever the data has them and `include` is left at
 #' its default, since they join the spellings of one author without reading
@@ -1146,7 +1146,7 @@ reference_clean <- function(data, include = "conservative", decisions = NULL, fi
                      vapply(kinds, \(kind) sprintf("%s by %s", format(nrow(by_kind[[kind]]), big.mark = ","), kind),
                             character(1))), collapse = ", "))
   cleaned <- .rf_apply(papers, distinct, group, sep, counted, pairs$skipped)
-  if (!is.null(path)) .cd_write(.rf_candidates(parsed, pairs, by_kind, kinds, finders, least, group, min_papers), path,
+  if (!is.null(path)) .cd_write(.rf_candidates(distinct, pairs, by_kind, kinds, finders, least, group, min_papers), path,
                                 "clean_references", "references")
   cleaned
 }
@@ -1154,7 +1154,8 @@ reference_clean <- function(data, include = "conservative", decisions = NULL, fi
 # The pairs no included kind merged: those of the other kinds and, with the
 # `edit` finder, the texts alike. Each side is the form its group was given, so
 # that the sheet names values the cleaned data holds.
-.rf_candidates <- function(parsed, pairs, by_kind, kinds, finders, least, group, min_papers) {
+.rf_candidates <- function(distinct, pairs, by_kind, kinds, finders, least, group, min_papers) {
+  parsed <- distinct$parsed
   open <- setdiff(.rf_kinds, kinds)
   alike <- pairs$similar[pairs$similar$similarity >= least, c("from", "to")]
   found <- c(lapply(open, \(kind) cbind(by_kind[[kind]], source = rep(kind, nrow(by_kind[[kind]])))),
@@ -1162,7 +1163,10 @@ reference_clean <- function(data, include = "conservative", decisions = NULL, fi
   found <- do.call(rbind, c(found, list(data.frame(from = integer(), to = integer(), source = character()))))
   form <- .rf_forms(parsed, group)
   head_of <- match(form, parsed$reference)
-  cited <- as.integer(tapply(parsed$papers, group, sum)[as.character(group)])
+  # The papers of a group: one that cites two of its spellings is one paper.
+  works <- match(group, unique(group))
+  once <- unique(data.frame(paper = distinct$cited$paper, work = works[distinct$code]))
+  cited <- tabulate(once$work, nbins = max(works))[works]
   a <- head_of[found$from]
   b <- head_of[found$to]
   keep <- a != b & cited[a] >= min_papers & cited[b] >= min_papers

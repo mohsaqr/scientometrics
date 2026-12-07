@@ -26,11 +26,11 @@
     source <- if (nzchar(get("journal-title"))) get("journal-title") else get("volume-title")
     parts <- c(if (nzchar(author)) author, year, if (nzchar(source)) source,
                if (nzchar(get("volume"))) paste0("V", get("volume")), if (nzchar(get("first-page"))) paste0("P", get("first-page")),
-               if (nzchar(doi)) paste("DOI", doi))
+               if (nzchar(doi)) paste("DOI", .rr_doi(doi)))
     return(paste(parts, collapse = ", "))
   }
-  if (!nzchar(unstructured)) return(if (nzchar(doi)) paste("DOI", doi) else NA_character_)
-  if (nzchar(doi) && !grepl(doi, unstructured, fixed = TRUE)) unstructured <- paste0(unstructured, " DOI ", doi)
+  if (!nzchar(unstructured)) return(if (nzchar(doi)) paste("DOI", .rr_doi(doi)) else NA_character_)
+  if (nzchar(doi) && !grepl(doi, unstructured, fixed = TRUE)) unstructured <- paste0(unstructured, " DOI ", .rr_doi(doi))
   unstructured
 }
 
@@ -79,7 +79,7 @@
          addresses = .rd_join(unique(affiliation)),
          categories = .rd_join(unlist(work$subject %||% list())),
          funding_details = .rd_join(vapply(work$funder %||% list(), \(f) .oa_get(f, "name"), character(1))),
-         references = .rd_join(vapply(work$reference %||% list(), .cr_reference, character(1))),
+         references = .rd_join(.rf_whole(vapply(work$reference %||% list(), .cr_reference, character(1)))),
          references_raw = .cr_references_raw(work$reference),
          abstract = trimws(gsub("[[:space:]]+", " ", gsub("<[^>]+>", " ", .oa_get(work, "abstract")))))
   }

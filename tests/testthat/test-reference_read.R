@@ -31,6 +31,7 @@ cited_folder <- function(order = 1:3) {
 }
 
 test_that("the table is the one reference_extract() makes of the files read together, keys split across files included", {
+  skip_on_cran()
   folder <- cited_folder()
   whole <- quietly(data_read(folder))
   together <- quietly(reference_extract(whole))
@@ -49,6 +50,7 @@ test_that("the table is the one reference_extract() makes of the files read toge
 })
 
 test_that("identity, span, id and cores give the table of reference_extract()", {
+  skip_on_cran()
   skip_on_os("windows")
   folder <- cited_folder()
   whole <- quietly(data_read(folder))
@@ -64,6 +66,7 @@ test_that("identity, span, id and cores give the table of reference_extract()", 
 })
 
 test_that("invariant: whatever the order of the files, the papers have the same works", {
+  skip_on_cran()
   orders <- list(1:3, c(1, 3, 2), c(2, 1, 3), c(2, 3, 1), c(3, 1, 2), 3:1)
   works_by_title <- \(order) {
     folder <- cited_folder(order)
@@ -76,6 +79,7 @@ test_that("invariant: whatever the order of the files, the papers have the same 
 })
 
 test_that("`spellings = \"one\"` changes the text alone, and every analysis counts the same", {
+  skip_on_cran()
   folder <- cited_folder()
   all_of <- quietly(reference_read(folder))
   one <- quietly(reference_read(folder, spellings = "one"))
@@ -91,6 +95,7 @@ test_that("`spellings = \"one\"` changes the text alone, and every analysis coun
 })
 
 test_that("the table goes with the papers read without their references", {
+  skip_on_cran()
   folder <- cited_folder()
   papers <- quietly(data_read(folder, drop = "references"))
   cited <- tables(quietly(reference_read(folder, id = "id")))
@@ -101,6 +106,7 @@ test_that("the table goes with the papers read without their references", {
 })
 
 test_that("what is read is kept in `cache`: a second call reads no export, and the files of data_read() are used", {
+  skip_on_cran()
   folder <- cited_folder()
   cache <- tempfile("cache")
   first <- quietly(reference_read(folder, cache = cache))
@@ -111,6 +117,7 @@ test_that("what is read is kept in `cache`: a second call reads no export, and t
 })
 
 test_that("the papers data_read() kept in the folder are read from there", {
+  skip_on_cran()
   folder <- cited_folder()
   cache <- tempfile("cache")
   quietly(data_read(folder, cache = cache))
@@ -125,6 +132,7 @@ test_that("a format that is parsed whole is read as well", {
 })
 
 test_that("bad arguments, files without references and a bad `id` are refused by class", {
+  skip_on_cran()
   folder <- cited_folder()
   expect_error(reference_read(folder, spellings = "some"), class = "scientometrics_bad_input")
   expect_error(reference_read(folder, identity = "doi"), class = "scientometrics_bad_input")

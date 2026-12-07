@@ -12,7 +12,7 @@ work <- function(id, year, authorships) {
 read_works <- function(works) {
   file <- tempfile(fileext = ".json")
   on.exit(unlink(file), add = TRUE)
-  writeLines(jsonlite::toJSON(works, auto_unbox = TRUE, null = "null"), file)
+  writeLines(jsonlite::toJSON(works, auto_unbox = TRUE, null = "null"), file, useBytes = TRUE)
   data_read(file, format = "openalex_json")
 }
 # The entries of a cell, the empty ones counted, the last one too.
@@ -153,8 +153,11 @@ test_that("the CSV of the works page is told apart and read, one value per autho
 })
 
 test_that("the bundled works on gender equality hold what their help says", {
-  papers <- nordic_gender_equality
+  papers <- gendernordics
   expect_identical(nrow(papers), 3410L)
+  # Only the columns the analyses of gender read, as the help lists them.
+  expect_identical(names(papers), c("id", "source_id", "title", "year", "journal", "type", "authors", "country",
+                                    "keywords", "cited_by_count"))
   expect_false(anyNA(papers$authors))
   expect_identical(anyDuplicated(papers$source_id), 0L)
   nordic <- c("Denmark", "Finland", "Iceland", "Norway", "Sweden")

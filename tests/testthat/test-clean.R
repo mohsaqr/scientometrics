@@ -10,9 +10,13 @@ papers <- data_tidy(data.frame(
   author_ids = c("1; 2; 3", "1; 2", "1; 4", "4; 2", "2", "5; 6", "5; 6; 1", "7"),
   year = 2017:2024, stringsAsFactors = FALSE))
 quiet <- suppressMessages
-# `merge` is read as text: an all-empty column would otherwise come back as logical NA.
-sheet_of <- function(expr_path) utils::read.csv(expr_path, stringsAsFactors = FALSE, na.strings = character(),
-                                               colClasses = c(merge = "character"))
+# `merge` is text: an all-empty column comes back as logical NA.
+# Read as the package reads a sheet: read.csv() alone does not pass over the byte-order mark in the C locale.
+sheet_of <- function(expr_path) {
+  sheet <- .rd_base_csv(expr_path, na.strings = character())
+  sheet$merge[is.na(sheet$merge)] <- ""
+  sheet
+}
 
 test_that("by default a name is one with or without its special characters, and is written without", {
   # Without identifiers in the data, so that the names alone are read.
@@ -266,6 +270,7 @@ test_that("a name is read whichever way it is written", {
 })
 
 test_that("names are written without their special characters, and nothing else is touched", {
+  skip_if_not(l10n_info()[["UTF-8"]], "letters with an accent have no capitals in the C locale of Linux")
   plain <- .bb_plain_names(c("Dragan Ga\u0161evi\u0107", "Sonsoles L\u00f3pez-Pernas", "G\u00f6khan Ak\u00e7ap\u0131nar",
                              "S\u00f8ren \u00d8rsted", "Pawe\u0142 \u0141ukasz", "J\u00fcrgen Wei\u00df", "Niamh O'Brien",
                              "Se\u00e1n O'S\u00edoch\u00e1in", "Mihai Dasc\u01celu", "Plain Name", NA))

@@ -152,9 +152,9 @@ test_that("reference_clean() merges capitals by default and proposes the rest", 
   # The two spellings that differ by capitals alone are one; the third is left for a person.
   expect_length(works(cleaned), 2L)
   expect_identical(cleaned$references_original, doubtful$CR)
-  # `merge` is read as text: an all-empty column would otherwise come back as logical NA.
-  sheet <- utils::read.csv(path, stringsAsFactors = FALSE, na.strings = character(),
-                           colClasses = c(merge = "character"))
+  # Read as the package reads a sheet. `merge` is text: an all-empty column comes back as logical NA.
+  sheet <- .rd_base_csv(path, na.strings = character())
+  sheet$merge[is.na(sheet$merge)] <- ""
   expect_identical(names(sheet), c("from", "to", "kind", "similarity", "papers", "papers_to", "pages", "merge"))
   expect_equal(nrow(sheet), 1L)
   expect_identical(c(sheet$kind, sheet$pages, sheet$merge), c("edit", "unknown", ""))

@@ -3,7 +3,7 @@
 # replacement.
 
 # Two values written alike but for capitals and spacing are one value.
-.rp_key <- function(value) toupper(trimws(gsub("[[:space:]]+", " ", value)))
+.rp_key <- function(value) toupper(trimws(gsub("[[:space:]]+", " ", .bb_marked(value))))
 
 .rp_table <- function(replace, from, to, merge) {
   if (is.character(replace) && length(replace) == 1L) replace <- .rf_read_sheet(replace)
@@ -33,7 +33,8 @@
                     sum(answer == "yes"), sum(answer == "no"), sum(answer == "")))
     replace <- replace[answer == "yes", , drop = FALSE]
   }
-  table <- data.frame(from = trimws(as.character(replace[[from]])), to = trimws(as.character(replace[[to]])),
+  table <- data.frame(from = .bb_marked(trimws(as.character(replace[[from]]))),
+                      to = .bb_marked(trimws(as.character(replace[[to]]))),
                       stringsAsFactors = FALSE)
   empty <- is.na(table$from) | !nzchar(table$from) | is.na(table$to) | !nzchar(table$to)
   # A row that writes a value as it already is does nothing; one that changes only its

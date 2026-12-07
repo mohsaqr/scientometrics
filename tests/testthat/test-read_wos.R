@@ -82,13 +82,14 @@ test_that("references are one per line, kept as written; a \";\" inside one is w
   expect_identical(as.vector(table(factor(long$id, levels = papers$id))), c(3L, 3L, 7L, 0L))
   expect_identical(long$reference[long$id == "P00002"][1],
                    "Siadaty M, 2016, COMPUT HUM BEHAV, V59, P469, DOI 10.1016/j.chb.2016.02.025")
-  # The DOI of the old Wiley form keeps its place in one reference.
+  # The DOI of the old Wiley form keeps its place in one reference, its ";" written "%3B" so that the DOI is whole.
   expect_true(any(long$reference == paste("Ainley M, 1997, J AM SOC INFORM SCI, V48, P693,",
-                                          "DOI 10.1002/(SICI)1097-4571(199708)48:8<693::AID-ASI4>3.0.CO,2-O")))
+                                          "DOI 10.1002/(SICI)1097-4571(199708)48:8<693::AID-ASI4>3.0.CO%3B2-O")))
   expect_message(data_read(wos_file("wos_plaintext.txt")), "1 references held \";\"")
 })
 
 test_that("every Web of Science format gives the same records", {
+  skip_on_cran()
   plain <- read_quietly(wos_file("wos_plaintext.txt"))
   formats <- c("wos_tab_utf8.txt", "wos_tab_utf16.txt", "wos_excel.xlsx", "wos_bibtex.bib")
   if (!requireNamespace("readxl", quietly = TRUE)) formats <- setdiff(formats, "wos_excel.xlsx")
@@ -147,6 +148,7 @@ test_that("countries are read from Web of Science addresses, a US address by its
 })
 
 test_that("downstream verbs run on Web of Science data", {
+  skip_if_not_installed("bibnets")
   papers <- read_quietly(wos_file("wos_plaintext.txt"))
   authors <- suppressMessages(.frequencies(papers, what = "authors"))$frequencies
   # Dragan Gasevic is an author of two of the four papers.
@@ -181,9 +183,11 @@ test_that("a Web of Science file without a record is refused by class", {
   expect_error(data_read(empty, format = "wos_tab"), class = "scientometrics_bad_input")
 })
 
-test_that("real Web of Science exports are read, when they are on this machine", {
-  folder <- file.path(Sys.getenv("HOME"), "Github", "bibnets", "LA_bibliometric_data", "WoS")
-  skip_if_not(dir.exists(folder), "no real Web of Science exports here")
+test_that("real Web of Science exports are read, when their folder is given", {
+  skip_on_cran()
+  skip_if_not(nzchar(Sys.getenv("SCIENTOMETRICS_EXPORTS")), "no folder of real exports is given")
+  folder <- file.path(Sys.getenv("SCIENTOMETRICS_EXPORTS"), "WoS")
+  skip_if_not(length(list.files(folder, pattern = "\\.(txt|xlsx?|bib)$")) > 0L, "no real Web of Science exports here")
   skip_if_not_installed("readxl")
   papers <- read_quietly(folder)
   expect_gt(nrow(papers), 1000L)

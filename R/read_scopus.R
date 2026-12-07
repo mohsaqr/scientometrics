@@ -88,10 +88,11 @@
   papers[mangled > 0L] <- lapply(papers[mangled > 0L], \(column) gsub("& ?amp;", "&", column))
   raw[names(papers)] <- papers
   written_year <- have("year")
-  # A year that is not a number becomes NA; it is counted below and kept as written in `year_raw`.
-  papers$year <- suppressWarnings(as.integer(written_year))
-  unread <- sum(!is.na(written_year) & is.na(papers$year))
-  if (unread > 0L) papers$year_raw <- written_year
+  # The years and the citation counts are read by the rules of every reader (.rd_years(), .rd_count()).
+  years <- .rd_years(written_year)
+  papers$year <- years$year
+  unread <- years$unread
+  if (years$keep_raw) papers$year_raw <- written_year
   # Each person under the full name, given names first; the names as exported stay in `authors_raw`, the names
   # with initials as Scopus writes them ("Saqr M.") in `authors_short`, as the CSV reader gives them.
   listed <- gsub(" and ", "; ", have("authors_raw"), fixed = TRUE)
@@ -103,11 +104,13 @@
   papers$page_end <- ifelse(!is.na(pages) & grepl("[-\u2013]", pages), trimws(sub("^.*[-\u2013]", "", pages)), NA_character_)
   if ("art_number" %in% names(papers)) papers$article_number <- papers$art_number
   note <- have("note")
-  counted <- grepl("Cited by: [0-9]+", note)
-  # ifelse() converts every note, also those without a count (NA, and a warning), then keeps only the counted.
-  papers$cited_by_count <- ifelse(counted, suppressWarnings(as.integer(sub("^.*Cited by: ([0-9]+).*$", "\\1", note))),
-                                  NA_integer_)
-  open <- trimws(sub("^;", "", trimws(sub("Cited by: [0-9]+", "", note))))
+  # The whole of what is written as the count, up to the next ";" or space: "1.9" is no count, not a count of 1.
+  counted <- grepl("Cited by: [^;[:space:]]", note)
+  written_count <- ifelse(counted, sub("^.*Cited by: ([^;[:space:]]+).*$", "\\1", note), NA_character_)
+  counts <- .rd_count(written_count)
+  papers$cited_by_count <- counts$count
+  if (any(counts$unread)) papers$cited_by_count_raw <- written_count
+  open <- trimws(sub("^;", "", trimws(sub("Cited by: [^;[:space:]]+", "", note))))
   papers$open_access <- ifelse(!is.na(open) & nzchar(open), open, NA_character_)
   papers$file <- basename(file)
   if ("references" %in% names(papers)) papers$references <- .rf_scopus_repair(papers$references)$references
@@ -115,8 +118,9 @@
              "correspondence", "cited_by_count", "open_access", "doi", "abstract")
   papers <- papers[c(intersect(order, names(papers)), setdiff(names(papers), order))]
   uncounted <- sum(!counted & !is.na(note))
-  message(sprintf("data_read: %s: %s%s%s%s", basename(file), .rd_summary(papers, fields, "fields"),
+  message(sprintf("data_read: %s: %s%s%s%s%s", basename(file), .rd_summary(papers, fields, "fields"),
                   if (unread > 0L) sprintf("; %d years not a number, kept in year_raw", unread) else "",
+                  if (any(counts$unread)) paste0("; ", sprintf(.rd_count_said, sum(counts$unread))) else "",
                   if (repeated > 0L) sprintf("; %d fields written twice, both values kept", repeated) else "",
                   if (uncounted > 0L) sprintf("; %d notes without a citation count", uncounted) else ""))
   attr(papers, "repeated") <- NULL
@@ -427,8 +431,10 @@ country_extract <- function(data, corresponding = TRUE, infer = TRUE, known = NU
 #' digit (`"!!!"`) is no title: it is not the same as another, and a
 #' comparison with it is `NA`.
 #'
-#' The records that share a title and a year are each paired with the
-#' first of them. The records that share a DOI are first put together by
+#' The records that share a title and a year are first put together by
+#' their journal: those of one journal are each paired with the first of
+#' them, and the first record of each journal, like each record without a
+#' journal, with the first of all. The records that share a DOI are first put together by
 #' their title. Those with one title are each paired with the first of
 #' them; the first records of the different titles are each paired with the
 #' first of those (`same_title` is `FALSE`: the chapters of a book). A
@@ -493,7 +499,8 @@ data_duplicates <- function(data, progress = NULL) {
 
 # The pairs of data_duplicates() by the rows of the records, each once, with every rule it satisfies:
 # `by_doi` and `by_title_year` can both be TRUE, so that a caller who asks for one rule only still finds
-# the pair (data_deduplicate()). `undecided` marks a record without a title against one of the several
+# the pair (data_deduplicate()). `journals_apart` marks a pair of one title and year, not of one journal, whose
+# title and year one source lists under two journals: they are two papers, and this pair does not say which. `undecided` marks a record without a title against one of the several
 # different titles of its DOI: it can be any of them, or none. A key that is empty once written alike (a
 # title of signs only, a blank year, a blank DOI) is no key and agrees with nothing.
 .sc_crossed_most <- 10000
@@ -537,7 +544,7 @@ data_duplicates <- function(data, progress = NULL) {
   untitled_of <- table(doi[torn])[doi[torn]]
   heavy <- as.numeric(titles_of) * as.numeric(untitled_of) > .sc_crossed_most
   if (any(heavy)) {
-    message(sprintf("duplicates: %s DOIs hold more than %s pairs of a record without a title and a title; each such record is put beside the first title of its DOI alone",
+    message(sprintf("data_duplicates: %s DOIs hold more than %s pairs of a record without a title and a title; each such record is put beside the first title of its DOI alone",
                     format(length(unique(doi[torn[heavy]])), big.mark = ","), format(.sc_crossed_most, big.mark = ",")))
   }
   light <- torn[!heavy]
@@ -546,7 +553,18 @@ data_duplicates <- function(data, progress = NULL) {
                   between(torn[heavy], stands[match(doi[torn[heavy]], doi[stands])]))
   by_doi <- rbind(same, different, open, either)
   by_doi <- by_doi[order(by_doi$to, by_doi$from, method = "radix"), , drop = FALSE]
-  by_title <- with_first(which(!is.na(titled)), titled[!is.na(titled)])
+  # One title and year: first the records of one journal with the first of them, then the first of each journal,
+  # and the records without a journal, with the first record of all.
+  with_title <- which(!is.na(titled))
+  journal <- letters_of(have("journal"))
+  placed <- with_title[!is.na(journal[with_title])]
+  one_journal <- with_first(placed, paste(titled[placed], journal[placed], sep = "\r"))
+  left <- setdiff(with_title, one_journal$to)
+  by_title <- rbind(one_journal, with_first(left, titled[left]))
+  by_title <- by_title[order(by_title$to, method = "radix"), , drop = FALSE]
+  # The titles and years that one source lists under two journals or more.
+  listed <- unique(data.frame(titled = titled[placed], origin = have("origin")[placed], journal = journal[placed]))
+  apart <- unique(listed$titled[duplicated(listed[c("titled", "origin")])])
   name <- \(pairs) paste(pairs$from, pairs$to)
   pairs <- rbind(by_doi, by_title)
   pairs <- pairs[!duplicated(pairs[c("from", "to")]), , drop = FALSE]
@@ -555,10 +573,12 @@ data_duplicates <- function(data, progress = NULL) {
     right <- fold(have(column)[pairs$to])
     ifelse(is.na(left) | is.na(right), NA, left == right)
   }
+  same_journal <- agree("journal", letters_of)
   found <- data.frame(from = pairs$from, to = pairs$to, by_doi = name(pairs) %in% name(by_doi),
                       by_title_year = name(pairs) %in% name(by_title), undecided = name(pairs) %in% name(either),
                       same_title = agree("title", letters_of), same_pages = agree("pages"),
-                      same_journal = agree("journal", letters_of), stringsAsFactors = FALSE)
+                      same_journal = same_journal, stringsAsFactors = FALSE)
+  found$journals_apart <- found$by_title_year & titled[pairs$from] %in% apart & !(!is.na(same_journal) & same_journal)
   rownames(found) <- NULL
   found
 }

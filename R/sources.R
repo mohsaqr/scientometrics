@@ -103,7 +103,8 @@
 data_bibnets <- function(data, database = NULL) {
   if (!(is.data.frame(data) && nrow(data) >= 1L)) .bad_input("`data` must be a data frame with one row per record")
   if (!is.null(database)) .bb_one_string(database, "database")
-  records <- as.data.frame(lapply(data, .bb_flat), stringsAsFactors = FALSE, check.names = FALSE)
+  records <- as.data.frame(Map(.bb_flat_field, .bb_marked(as.list(data)), names(data)), stringsAsFactors = FALSE,
+                           check.names = FALSE)
   # An empty text is no value: the readers of this package write it NA.
   records[] <- lapply(records, \(column) {
     if (is.character(column)) column[!is.na(column) & !nzchar(trimws(column))] <- NA_character_
@@ -168,8 +169,11 @@ data_bibnets <- function(data, database = NULL) {
 #' message says so. A new bibliography cannot take the name of a source
 #' that another one already holds.
 #'
-#' A bibliography read by bibnets (list-columns) is first made tidy with
-#' [data_bibnets()]; a bibliometrix data frame with [data_tidy()].
+#' A bibliography read by bibnets is first made tidy with
+#' [data_bibnets()]. It is known by the columns every reader of bibnets
+#' gives: `id`, `title`, `year`, `journal`, and `authors` and `keywords` or
+#' `references` as list-columns. Any other data frame is made tidy with
+#' [data_tidy()] and keeps its `id` as `origin_id`.
 #'
 #' Each database writes authors and references in its own way. bibliometrix
 #' (`mergeDbSources()`) empties the cited
@@ -229,8 +233,7 @@ data_merge <- function(...) {
   }
   if (anyDuplicated(labels) > 0L) .bad_input(sprintf("two bibliographies are named `%s`", labels[anyDuplicated(labels)]))
   tidied <- Map(\(one, label) {
-    bibnets_shaped <- "authors" %in% names(one) && is.list(one$authors)
-    papers <- if (bibnets_shaped) data_bibnets(one) else data_tidy(one)
+    papers <- if (.so_from_bibnets(one)) data_bibnets(one) else data_tidy(one)
     # What a record already says of its source stands: the first source and the id there.
     papers$origin <- .so_stated(papers, "origin", label)
     papers$origin_id <- .so_stated(papers, "origin_id", papers$id)
@@ -274,6 +277,14 @@ data_merge <- function(...) {
   }
   message("data_merge: authors and references are as each database writes them; the same author or reference can be written two ways across the sources (author_clean(), reference_clean())")
   data_tidy(stacked)
+}
+
+# Is this the result of a reader of bibnets? Its readers all give these columns, the fields of several values as
+# lists. A list of authors alone is any data frame with a list-column, whose `id` and names are its own.
+.so_from_bibnets <- function(data) {
+  listed <- names(data)[vapply(data, is.list, logical(1))]
+  all(c("id", "title", "year", "journal") %in% names(data)) && "authors" %in% listed &&
+    any(c("keywords", "references") %in% listed)
 }
 
 # What each record already states in `column`, as text, and `otherwise` where it states nothing
@@ -481,7 +492,9 @@ data_merge <- function(...) {
 #'   not removed but put in `review`: they are most often reviews of one book
 #'   in two journals. Across sources the journal is not compared, since
 #'   databases write it differently (`"BMJ"` and `"BRITISH MEDICAL
-#'   JOURNAL"`).
+#'   JOURNAL"`), unless one source lists the title and year in two
+#'   journals: the records of one journal are then one paper, and a record
+#'   of another journal, or without one, is put in `review`.
 #'
 #' Records joined by pairs, directly or through another record, are one
 #' group, and one record of each group is kept: the record of the source
@@ -634,17 +647,20 @@ data_deduplicate <- function(data, rules = c("doi", "title_year"), keep = c("fil
   # year is found by whichever of the two rules is asked for.
   # Pairs a rule does not settle, for review: a DOI shared by different titles (a book and its
   # chapters, or a slip), a record without a title under such a DOI (it can be any of them), and
-  # one title and year under two journals in one source (reviews of one book in two journals);
-  # across sources a journal is often written two ways.
+  # one title and year under two journals in one source (reviews of one book in two journals).
+  # Across sources a journal is often written two ways, so it is not compared, unless one source
+  # lists the title and year under two journals: a record of a third journal, or of none, can then
+  # be either paper. Which record comes first decides nothing.
   by_doi <- found[found$by_doi, c("from", "to"), drop = FALSE]
   by_doi$doubt <- ifelse(.so_false(found$same_title[found$by_doi]), "same DOI, different titles",
                          ifelse(found$undecided[found$by_doi], "same DOI, no title beside different titles", NA_character_))
   # A DOI shared by different titles is removed only under its own rule, when asked for.
   by_doi$rule <- ifelse(is.na(by_doi$doubt), "doi", "doi_any_title")
   by_title <- found[found$by_title_year, c("from", "to"), drop = FALSE]
-  one_source <- if ("origin" %in% names(papers)) papers$origin[by_title$from] == papers$origin[by_title$to] else rep(TRUE, nrow(by_title))
-  by_title$doubt <- ifelse(.so_false(found$same_journal[found$by_title_year]) & one_source,
-                           "same title and year, different journals in one source", NA_character_)
+  by_title$doubt <- ifelse(!found$journals_apart[found$by_title_year], NA_character_,
+                           ifelse(.so_false(found$same_journal[found$by_title_year]),
+                                  "same title and year, different journals in one source",
+                                  "same title and year, no journal beside different journals"))
   by_title$rule <- rep("title_year", nrow(by_title))
   pairs <- rbind(by_doi, by_title)
   doubtful <- !is.na(pairs$doubt) & !(pairs$rule == "doi_any_title" & "doi_any_title" %in% rules)

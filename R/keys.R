@@ -177,7 +177,7 @@
   before <- if (file.exists(file)) .key_settings_read(file) else list()
   if (is.null(before)) {
     aside <- paste0(file, ".unreadable")
-    if (file.rename(file, aside)) message(sprintf("set_key: the unreadable settings file is kept as %s", aside))
+    if (file.rename(file, aside)) message(sprintf("key_set: the unreadable settings file is kept as %s", aside))
     before <- list()
   }
   after <- change(before)
@@ -413,13 +413,16 @@
 #'
 #' @examples
 #' key_list()
-#' \dontrun{
+#' \donttest{
+#' # Stores keys: run it yourself, in an interactive session.
+#' if (interactive()) {
 #' key_set("openai")                 # asks for the key, stores it in the keychain
 #' key_set("gemini", store = "session")
 #' key_set("openrouter", url = "https://openrouter.ai/api/v1", model = "openai/gpt-5-mini")
 #' key_set("ollama", url = "http://localhost:11434/v1", model = "gemma3n")   # no key asked
 #' key_get("openai")
 #' key_remove("openai")
+#' }
 #' }
 #' @seealso [review_ai()]
 #' @name key_list
@@ -448,18 +451,18 @@ key_set <- function(provider, key = NULL, url = NULL, model = NULL, ..., store =
   }
   kept <- if (store == "keychain") "stored in the system keychain, for this and later sessions" else "kept for this session only"
   settings_kept <- if (store == "keychain") "stored, for this and later sessions" else "kept for this session only"
-  message(sprintf("set_key: %s: the key is %s", provider,
+  message(sprintf("key_set: %s: the key is %s", provider,
                   if (!is.null(key)) kept else if (local) "not needed: the server is on this computer" else "left as it is"))
   # The settings given replace those of the same name; the others stay.
   settings <- utils::modifyList(.key_settings(provider), c(list(url = url, model = model), extras))
   if (length(settings) > 0L) {
     .key_settings_keep(provider, settings, store)
-    message(sprintf("set_key: %s: %s; %s", provider,
+    message(sprintf("key_set: %s: %s; %s", provider,
                     paste(sprintf("%s = %s", names(settings), vapply(settings, format, character(1))), collapse = ", "), settings_kept))
   }
   variables <- .key_variables(provider)
   if (any(nzchar(Sys.getenv(variables)))) {
-    message(sprintf("set_key: %s is set in the environment and is used before the stored key",
+    message(sprintf("key_set: %s is set in the environment and is used before the stored key",
                     variables[nzchar(Sys.getenv(variables))][[1L]]))
   }
   invisible(key_list())
@@ -475,7 +478,7 @@ key_get <- function(provider, ask = interactive()) {
     if (!ask) .key_missing(provider)
     found <- list(key = .key_ask(provider), source = "session")
     assign(provider, found, envir = .key_session)
-    message(sprintf("get_key: the %s key is kept for this session; key_set(\"%s\") stores it", provider, provider))
+    message(sprintf("key_get: the %s key is kept for this session; key_set(\"%s\") stores it", provider, provider))
   }
   .key_wrap(found$key, provider, found$source)
 }
@@ -512,12 +515,12 @@ key_remove <- function(provider) {
   if (in_chain) keyring::key_delete(.key_service, provider)
   had_settings <- length(.key_settings(provider)) > 0L
   .key_settings_drop(provider)
-  message(sprintf("remove_key: the %s key is %s%s", provider,
+  message(sprintf("key_remove: the %s key is %s%s", provider,
                   if (in_chain) "removed from the system keychain" else if (in_session) "forgotten" else "not stored: nothing to remove",
                   if (had_settings) "; its settings are removed" else ""))
   variables <- .key_variables(provider)
   if (any(nzchar(Sys.getenv(variables)))) {
-    message(sprintf("remove_key: %s is still set in the environment; it is not the package's to remove",
+    message(sprintf("key_remove: %s is still set in the environment; it is not the package's to remove",
                     variables[nzchar(Sys.getenv(variables))][[1L]]))
   }
   invisible(key_list())

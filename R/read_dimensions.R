@@ -95,7 +95,7 @@
   doi <- ifelse(well_formed, part(3L, right = TRUE), part(8L))
   source <- gsub("[;,]", "", source)
   text <- paste0(ifelse(nzchar(author), paste0(author, ", "), ""), year, ifelse(nzchar(source), paste0(", ", source), ""),
-                 tag("V", volume), tag("P", page), tag("DOI ", doi))
+                 tag("V", volume), tag("P", page), tag("DOI ", .rr_doi(doi)))
   text[identifier_alone] <- pieces$value[identifier_alone]
   .rd_collect(pieces$cell, gsub(";", ",", text, fixed = TRUE), length(cells))
 }

@@ -42,6 +42,18 @@
   columns
 }
 
+# Text in plain letters, NA where the system has none. The letters with an accent are turned by the table of
+# data_subset() first, in their own case: the transliteration of the system depends on its locale, and in the C
+# locale of Linux it writes every one of them as "?".
+.bb_translit <- function(x) {
+  x <- .bb_marked(as.character(x))
+  odd <- which(!is.na(x) & validUTF8(x) & grepl("[^ -~]", x))
+  capitals <- intToUtf8(.ds_paired$capital)
+  x[odd] <- chartr(paste0(.ds_accented, capitals),
+                   paste0(.ds_unaccented, toupper(intToUtf8(utf8ToInt(.ds_unaccented)[.ds_paired$at]))), x[odd])
+  iconv(x, "UTF-8", "ASCII//TRANSLIT")
+}
+
 # A cell with several values, as text: a list-column is pasted with "; ".
 .bb_flat <- function(column) {
   if (!is.list(column)) return(column)
@@ -49,6 +61,54 @@
     values <- as.character(values[!is.na(values)])
     if (length(values) == 0L) NA_character_ else paste(values, collapse = "; ")
   }, character(1))
+}
+
+# The same for the column `name`: the references of a list are already apart, so a ";" inside one of them must not
+# part it when they are joined. It is written as the readers write it (.rf_whole()).
+.bb_flat_field <- function(column, name) {
+  if (is.list(column) && name %in% c("references", "CR")) column <- lapply(column, \(values) .rf_whole(as.character(values)))
+  .bb_flat(column)
+}
+
+# References given as a list, as the parser of references reads them (.ct_split()): the references of each paper as
+# text, without the missing and the blank ones. With no reference at all the column is empty text, as in any data.
+.bb_apart <- function(column) {
+  column <- lapply(column, \(values) as.character(unlist(values, use.names = FALSE)))
+  paper <- rep.int(seq_along(column), lengths(column))
+  text <- trimws(unlist(column, use.names = FALSE))
+  keep <- !is.na(text) & nzchar(text)
+  if (!any(keep)) return(rep(NA_character_, length(column)))
+  unname(split(text[keep], factor(paper[keep], levels = seq_along(column))))
+}
+
+# Is R in the C locale, where text that does not say its encoding has none that R knows?
+.bb_c_locale <- function() Sys.getlocale("LC_CTYPE") %in% c("C", "POSIX")
+
+# Text typed or read in the C locale holds the bytes of UTF-8 without saying so, and R then compares, sorts and
+# changes the case of it as something else. Text whose bytes are UTF-8 is marked as such. In any other locale
+# the text is returned as it is.
+.bb_marked <- function(text) {
+  if (!.bb_c_locale()) return(text)
+  if (is.factor(text)) {
+    levels(text) <- .bb_marked(levels(text))
+    return(text)
+  }
+  if (is.list(text) && !is.data.frame(text)) {
+    text[] <- lapply(text, .bb_marked)
+    return(text)
+  }
+  if (!is.character(text)) return(text)
+  open <- which(!is.na(text) & Encoding(text) == "unknown" & validUTF8(text))
+  Encoding(text[open]) <- "UTF-8"
+  text
+}
+
+# Does each text of `first` come before that of `second` in the alphabet? In the C locale "<" is NA for a letter
+# the locale does not have, so the bytes of UTF-8 decide there.
+.bb_before <- function(first, second) {
+  if (!.bb_c_locale()) return(first < second)
+  texts <- sort(unique(.bb_marked(c(first, second))), method = "radix")
+  match(.bb_marked(first), texts) < match(.bb_marked(second), texts)
 }
 
 # Whether two columns hold the same values: the same object, or the same text once a list-column is
@@ -96,11 +156,24 @@
 # same values are one field (a cleaner is handed one column of it, so that it
 # does not write one and leave the other), different values are refused. The
 # tags added here are marked as this package's own and are not checked again.
+# A field given as a list-column is text from here on, under either name. Only the references stay apart, in `CR`,
+# for the verbs that read (.bb_apart()).
 .bb_internal <- function(data, alias = TRUE) {
   if (!is.data.frame(data)) return(data)
   if (!isTRUE(attr(data, "scientometrics_aliased"))) {
+    if (.bb_c_locale()) data[] <- lapply(data, .bb_marked)
     again <- .bb_twice(data)
     if (!alias && length(again) > 0L) data <- data[-again]
+    listed <- names(data)[vapply(data, is.list, logical(1)) & names(data) %in% c(names(.bb_tags), .bb_tags, "gender")]
+    if (alias && any(c("references", "CR") %in% listed)) {
+      cited <- intersect(c("CR", "references"), listed)[1L]
+      made <- cited == "references" && !"CR" %in% names(data)
+      if (made || cited == "CR") data$CR <- .bb_apart(data[[cited]])
+      # A `CR` made here is this package's own, whether or not another tag is added below.
+      if (made) attr(data, "scientometrics_aliased") <- TRUE
+      listed <- setdiff(listed, "CR")
+    }
+    data[listed] <- Map(.bb_flat_field, data[listed], listed)
   }
   if (!alias) {
     # What a cleaner wrote beside a field the last time is under the name it looks for.
@@ -112,14 +185,13 @@
   tidy <- tidy[!.bb_tags[tidy] %in% names(data)]
   if (length(tidy) == 0L) return(data)
   if (alias) {
-    data[.bb_tags[tidy]] <- lapply(data[tidy], .bb_flat)
+    data[.bb_tags[tidy]] <- data[tidy]
     # A paper is told apart by its id; what a table shows for it is a label made
     # here from what the record states (first author, year, journal), for display only.
     if (!"SR" %in% names(data) && "id" %in% names(data)) data$SR <- .bb_display_label(data)
     attr(data, "scientometrics_aliased") <- TRUE
     return(data)
   }
-  data[tidy] <- lapply(data[tidy], .bb_flat)
   names(data)[match(tidy, names(data))] <- .bb_tags[tidy]
   data
 }

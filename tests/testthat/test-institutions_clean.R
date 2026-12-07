@@ -45,6 +45,8 @@ institution_papers <- function() {
 }
 # OpenAlex replaced by the fake works; counts the requests made.
 local_fake_openalex <- function(works = fake_works(), env = parent.frame()) {
+  skip_if_not_installed("httr2")
+  skip_if_not_installed("jsonlite")
   asked <- new.env()
   asked$batches <- 0L
   local_mocked_bindings(.in_ask_openalex = function(batches, mailto) {
@@ -85,6 +87,7 @@ test_that("the result is the data with AU_UN; without OpenAlex every institution
 })
 
 test_that("OpenAlex identifies institutions and teaches the addresses", {
+  skip_if_not(l10n_info()[["UTF-8"]], "letters with an accent have no capitals in the C locale of Linux")
   local_fake_openalex()
   out <- ic(institution_papers(), openalex = TRUE, cache = NULL, output = "all")
   # Paper A: OpenAlex directly, plus the author with only an address.
@@ -114,6 +117,8 @@ test_that("the cache keeps OpenAlex's answers, so a second run asks nothing", {
 })
 
 test_that("failed requests warn, fall back to addresses and are asked again later", {
+  skip_if_not_installed("httr2")
+  skip_if_not_installed("jsonlite")
   local_mocked_bindings(.in_ask_openalex = function(batches, mailto) lapply(batches, \(b) simpleError("HTTP 503")))
   cache <- file.path(tempdir(), sprintf("oa-fail-%d", sample.int(1e6, 1L)))
   on.exit(unlink(cache, recursive = TRUE), add = TRUE)
@@ -153,6 +158,7 @@ test_that("replace renames only address names, and joins them to identified inst
 })
 
 test_that("names written differently become one; two OpenAlex IDs never share a name", {
+  skip_if_not(l10n_info()[["UTF-8"]], "letters with an accent have no capitals in the C locale of Linux")
   papers <- data.frame(DI = NA_character_, C1 = c("NANKAI-UNIVERSITY, CHINA", "NANKAI UNIVERSITY, CHINA",
                                                   "NANKAI UNIVERSITY, TIANJIN, CHINA"))
   expect_identical(ic(papers, openalex = FALSE)$AU_UN, rep("NANKAI UNIVERSITY", 3L))
@@ -189,6 +195,7 @@ test_that("level = 'all' merges nothing and writes the sheet; identified institu
 })
 
 test_that("institutions_merge applies yes, and undoes a confirmed match marked no", {
+  skip_if_not(l10n_info()[["UTF-8"]], "letters with an accent have no capitals in the C locale of Linux")
   local_fake_openalex()
   papers <- rbind(institution_papers(),
                   data.frame(TI = "F", DI = NA, C1 = "NORTHEASTERN UNIVERSITI, BOSTON"))
@@ -254,6 +261,7 @@ addressed <- data_tidy(data.frame(addresses = c(
   stringsAsFactors = FALSE))
 
 test_that("by default nothing is sent anywhere and only what names an institution is taken", {
+  skip_if_not(l10n_info()[["UTF-8"]], "letters with an accent have no capitals in the C locale of Linux")
   expect_false(formals(institution_clean)$openalex)
   expect_false(formals(institution_merge)$openalex)
   expect_message(cleaned <- institution_clean(addressed), "2 addresses without an institution left out")

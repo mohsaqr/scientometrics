@@ -35,8 +35,7 @@
 .sc_csv_raw <- function(file, threads = 1L, keep = NULL, fast = requireNamespace("data.table", quietly = TRUE)) {
   if (!fast) {
     classes <- if (is.null(keep)) "character" else ifelse(keep, "character", "NULL")
-    return(.rd_repair_table(utils::read.csv(file, stringsAsFactors = FALSE, check.names = FALSE, colClasses = classes,
-                                            encoding = "UTF-8", fileEncoding = "UTF-8-BOM", na.strings = character()), file))
+    return(.rd_repair_table(.rd_base_csv(file, colClasses = classes, na.strings = character()), file))
   }
   # fread() is given `select` only when a column is left out: its header is otherwise read as before.
   chosen <- if (is.null(keep) || all(keep)) list() else list(select = which(keep))
@@ -55,8 +54,7 @@
 .sc_csv_header <- function(file, fast = requireNamespace("data.table", quietly = TRUE)) {
   if (!fast) {
     # One record is asked for: read.csv() takes `nrows = 0` as no limit and would read the whole file.
-    return(names(utils::read.csv(file, nrows = 1L, stringsAsFactors = FALSE, check.names = FALSE, colClasses = "character",
-                                 encoding = "UTF-8", fileEncoding = "UTF-8-BOM", na.strings = character())))
+    return(names(.rd_base_csv(file, nrows = 1L, colClasses = "character", na.strings = character())))
   }
   header <- names(data.table::fread(file, nrows = 0L, colClasses = "character", encoding = "UTF-8", na.strings = NULL,
                                     showProgress = FALSE, data.table = FALSE, header = TRUE, sep = ",", quote = "\""))

@@ -2,8 +2,9 @@
 #
 # A Scopus BibTeX export is read by .sc_parse() (R/read_scopus.R), which knows its
 # layout. Any other BibTeX file is read here by the depth of its braces: a record
-# opens with "@type{key," outside every brace, a field starts a line inside the
-# record and outside every value ("Author = {", "title = {{...}}", "year = 2020,"),
+# opens with "@type{key," outside every brace, a field starts inside the record and
+# outside every value ("Author = {", "title = {{...}}", "year = 2020,"), on a line of
+# its own or after the comma of the field before (doi.org writes a record on one line),
 # and its value runs to the next field or the end of the record. Web of Science
 # writes its field names capitalised and with "-" (Cited-References); they are read
 # in lower case with "_".
@@ -27,20 +28,59 @@
 # per line.
 .bib_line_fields <- c("cited_references", "affiliation")
 
-# Records x fields of a BibTeX file; `source_id` is the key of the record and `entry_type` its type.
-.bib_parse <- function(file) {
-  lines <- .rd_lines(file)
-  # Braces as text (\{ \}) are not braces.
+# How deep in braces each line starts. Braces as text (\{ \}) are not braces.
+.bib_depth <- function(lines) {
   plain <- gsub("\\\\[{}]", "", lines)
   opened <- nchar(plain) - nchar(gsub("{", "", plain, fixed = TRUE))
   closed <- nchar(plain) - nchar(gsub("}", "", plain, fixed = TRUE))
-  depth <- cumsum(opened - closed) - (opened - closed)
+  list(start = cumsum(opened - closed) - (opened - closed), closed = closed)
+}
+
+# The lines of the file with every record and every field at the start of a line. A field opens after a comma of
+# its record, outside the braces and the quotation marks of a value; a record may open after the end of another.
+.bib_lines <- function(lines) {
+  depth <- .bib_depth(lines)
+  # The signs written as text are covered, each place kept: the cuts are places in the line.
+  plain <- gsub("\\\\[{}\"]", "  ", lines)
+  outside <- depth$start <= 1L | depth$closed > 0L
+  field <- "^,[[:space:]]*[A-Za-z][A-Za-z0-9_:.-]*[[:space:]]*="
+  record <- "^@[A-Za-z]+[[:space:]]*\\{"
+  several <- outside & (grepl(substring(field, 2L), plain) | grepl("\\}.*@[A-Za-z]+[[:space:]]*\\{", plain))
+  if (!any(several)) return(lines)
+  # A value in quotation marks may run over lines: how many of them each line holds outside the braces of a
+  # value, summed over its record, says whether the line starts inside one.
+  inner <- \(i) {
+    signs <- strsplit(plain[i], "", fixed = TRUE)[[1L]]
+    deep <- depth$start[i] + cumsum((signs == "{") - (signs == "}"))
+    list(signs = signs, deep = deep, quote = signs == "\"" & deep == 1L)
+  }
+  quotes <- integer(length(lines))
+  quoting <- which(outside & grepl("\"", plain, fixed = TRUE))
+  quotes[quoting] <- vapply(quoting, \(i) sum(inner(i)$quote), integer(1))
+  before <- stats::ave(quotes, cumsum(depth$start == 0L), FUN = \(count) cumsum(count) - count)
+  cut <- lapply(which(several), \(i) {
+    line <- inner(i)
+    open <- (before[i] + cumsum(line$quote)) %% 2L == 0L
+    commas <- which(line$signs == "," & line$deep == 1L & open)
+    opens <- \(places, what) places[grepl(what, substr(rep(plain[i], length(places)), places, nchar(plain[i])))]
+    records <- which(line$signs == "@" & line$deep == 0L)
+    starts <- sort(unique(c(1L, opens(commas, field) + 1L, opens(records, record))))
+    substring(lines[i], starts, c(starts[-1L] - 1L, nchar(lines[i])))
+  })
+  pieces <- as.list(lines)
+  pieces[several] <- cut
+  unlist(pieces, use.names = FALSE)
+}
+
+# Records x fields of a BibTeX file; `source_id` is the key of the record and `entry_type` its type.
+.bib_parse <- function(file) {
+  lines <- .bib_lines(.rd_lines(file))
+  depth <- .bib_depth(lines)$start
   starts_record <- depth == 0L & grepl("^[[:space:]]*@[A-Za-z]+[[:space:]]*\\{", lines)
   # @comment, @string and @preamble are no records.
   starts_record <- starts_record & !grepl("^[[:space:]]*@(?:comment|string|preamble)", lines, ignore.case = TRUE)
   if (!any(starts_record)) .bad_input(sprintf("no BibTeX record found in %s", file))
   record <- cumsum(starts_record)
-  # The key may be on the line of the type ("@article{WOS:000...,") with a field after it, as some exports write.
   starts_field <- depth == 1L & grepl("^[[:space:]]*[A-Za-z][A-Za-z0-9_:.-]*[[:space:]]*=", lines) & !starts_record
   inside <- record > 0L & !starts_record & depth >= 1L
   field <- cumsum(starts_field)
@@ -65,7 +105,7 @@
   }, character(1))
   # The cited references, one per line, become "; "-separated references; the addresses keep their lines.
   references <- name == "cited_references"
-  value[references] <- vapply(strsplit(value[references], "\n", fixed = TRUE), .rd_join, character(1))
+  value[references] <- vapply(strsplit(value[references], "\n", fixed = TRUE), \(lines) .rd_join(.rf_whole(lines)), character(1))
   slot <- paste(record[first_line], name, sep = "\r")
   joined <- vapply(split(value, factor(slot, levels = unique(slot))), \(v) {
     v <- v[!is.na(v)]

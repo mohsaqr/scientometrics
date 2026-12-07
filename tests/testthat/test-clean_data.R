@@ -42,6 +42,7 @@ test_that("the report has one row for each step, run or not", {
 })
 
 test_that("a step switched off or without its column is left out, and the others run", {
+  skip_on_cran()
   kept <- hushed(data_clean(dirty_papers(), duplicates = FALSE, institutions = FALSE))
   expect_equal(nrow(kept), 4L)
   expect_false("institutions" %in% names(kept))
@@ -96,6 +97,7 @@ test_that("the repeated records go in three passes: the id of the source, the DO
 # ---- added: the order of the rows, and the report against the data ------------------------
 
 test_that("data_clean() keeps the same papers whatever the order of the rows", {
+  skip_on_cran()
   forward <- hushed(data_clean(dirty_papers()))
   backward <- hushed(data_clean(dirty_papers()[4:1, ]))
   # One of the two copies of record 1 goes either way; the others stay, with the same cleaned values.

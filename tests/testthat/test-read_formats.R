@@ -317,6 +317,7 @@ test_that("LaTeX in a BibTeX value is written as text", {
 # ---- the same papers across databases ----------------------------------------------------
 
 test_that("one paper is the same paper in every database that holds it", {
+  skip_on_cran()
   skip_if_not_installed("readxl")
   skip_if_not_installed("jsonlite")
   files <- c("wos_plaintext.txt", "wos_excel.xlsx", "scopus_csv.csv", "scopus_ris.ris", "dimensions_mapping.csv",
@@ -333,6 +334,7 @@ test_that("one paper is the same paper in every database that holds it", {
 # ---- downstream verbs ---------------------------------------------------------------------
 
 test_that("the verbs run on each format that holds references, and find the citations among the papers", {
+  skip_on_cran()
   skip_if_not_installed("readxl")
   skip_if_not_installed("jsonlite")
   skip_if_not_installed("xml2")
@@ -400,12 +402,16 @@ test_that("the fields bibliometrix::convert2df() also reads agree", {
   expect_identical(count(theirs$CR[at]) - count(wos$references), c(0L, 0L, 1L, 0L))
 })
 
-# ---- real exports, when they are on this machine -----------------------------------------
+# ---- real exports, from the folder named in SCIENTOMETRICS_EXPORTS -----------------------------------------
 
 test_that("real exports of Dimensions, OpenAlex, ERIC and Scopus are read", {
-  base <- file.path(Sys.getenv("HOME"), "Github", "bibnets", "LA_bibliometric_data")
-  skip_if_not(dir.exists(base), "no real exports here")
-  dimensions <- read_quietly(file.path(base, "Dimensions", "Dimensions-Publication-2026-04-15_13-08-55.csv"))
+  skip_on_cran()
+  skip_if_not(nzchar(Sys.getenv("SCIENTOMETRICS_EXPORTS")), "no folder of real exports is given")
+  base <- Sys.getenv("SCIENTOMETRICS_EXPORTS")
+  export <- file.path(base, "Dimensions", "Dimensions-Publication-2026-04-15_13-08-55.csv")
+  skip_if_not(file.exists(export) && all(lengths(lapply(file.path(base, c("OpenAlex", "ERIC")), list.files)) > 0L),
+              "no real exports here")
+  dimensions <- read_quietly(export)
   expect_gt(nrow(dimensions), 1000L)
   cited <- suppressMessages(reference_extract(dimensions))$references
   expect_gt(mean(!is.na(cited$cited_year)), 0.99)
@@ -420,10 +426,12 @@ test_that("real exports of Dimensions, OpenAlex, ERIC and Scopus are read", {
 })
 
 test_that("real Scopus CSV exports are read", {
-  folder <- file.path(Sys.getenv("HOME"), "Documents", "Mapping", "mapdata")
-  skip_if_not(dir.exists(folder), "no real Scopus exports here")
-  file <- list.files(folder, pattern = "\\.csv$", full.names = TRUE)[1]
-  papers <- read_quietly(file)
+  skip_on_cran()
+  skip_if_not(nzchar(Sys.getenv("SCIENTOMETRICS_EXPORTS")), "no folder of real exports is given")
+  folder <- file.path(Sys.getenv("SCIENTOMETRICS_EXPORTS"), "Scopus")
+  files <- list.files(folder, pattern = "\\.csv$", full.names = TRUE)
+  skip_if_not(length(files) > 0L, "no real Scopus exports here")
+  papers <- read_quietly(files[1])
   expect_gt(nrow(papers), 100L)
   expect_true(all(papers$database == "Scopus"))
   expect_false(anyNA(papers$year))
@@ -461,6 +469,7 @@ test_that("data_read() reads the example export: four records, one id each, by h
 })
 
 test_that("data_read(): a file read twice is its records twice, and `drop` takes only what it names", {
+  skip_on_cran()
   records <- system.file("extdata", "wos_records.txt", package = "scientometrics")
   once <- read_quietly(records)
   twice <- read_quietly(c(records, records))
@@ -617,6 +626,7 @@ test_that("OpenAlex: the corresponding authors from their flags, the correspondi
 })
 
 test_that("Web of Science: the reprint address is read in any capitals, and as \"(Reprint Author)\"", {
+  skip_on_cran()
   lines <- readLines(fixture("wos_plaintext.txt"), encoding = "UTF-8")
   capitals <- write_utf8(gsub("(corresponding author)", "(Corresponding Author)", lines, fixed = TRUE), ".txt")
   plain <- read_quietly(fixture("wos_plaintext.txt"))

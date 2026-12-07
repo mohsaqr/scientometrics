@@ -17,11 +17,22 @@
 .ds_longest <- 12000L
 .ds_widest <- 255L
 
-# The letters with an accent and what they are read as; curly quotes and dashes are read as the plain ones.
+# The letters with an accent and what they are read as; curly quotes are read as the plain ones. The dashes are not
+# here: chartr() reads "-" as a range of letters.
 .ds_accented <- paste0("\u00e0\u00e1\u00e2\u00e3\u00e4\u00e5\u0101\u0103\u0105\u00e7\u0107\u0109\u010b\u010d\u010f\u0111\u00e8\u00e9\u00ea\u00eb\u0113\u0115\u0117\u0119\u011b\u011d\u011f\u0121\u0123\u0125\u0127\u00ec\u00ed\u00ee\u00ef\u0129\u012b\u012d\u012f\u0131\u0135\u0137\u013a\u013c\u013e\u0140\u0142\u00f1\u0144\u0146",
-                       "\u0148\u0149\u00f2\u00f3\u00f4\u00f5\u00f6\u00f8\u014d\u014f\u0151\u0155\u0157\u0159\u015b\u015d\u015f\u0161\u0219\u0163\u0165\u0167\u021b\u00f9\u00fa\u00fb\u00fc\u0169\u016b\u016d\u016f\u0171\u0173\u0175\u00fd\u00ff\u0177\u017a\u017c\u017e\u2018\u2019\u201b\u02bc\u201c\u201d\u2010\u2011\u2012\u2013\u2014")
+                       "\u0148\u0149\u00f2\u00f3\u00f4\u00f5\u00f6\u00f8\u014d\u014f\u0151\u0155\u0157\u0159\u015b\u015d\u015f\u0161\u0219\u0163\u0165\u0167\u021b\u00f9\u00fa\u00fb\u00fc\u0169\u016b\u016d\u016f\u0171\u0173\u0175\u00fd\u00ff\u0177\u017a\u017c\u017e\u2018\u2019\u201b\u02bc\u201c\u201d")
 .ds_unaccented <- paste0("aaaaaaaaacccccddeeeeeeeeegggghhiiiiiiiiijklllllnnn",
-                         "nnooooooooorrrsssssttttuuuuuuuuuuwyyyzzz''''\"\"-----")
+                         "nnooooooooorrrsssssttttuuuuuuuuuuwyyyzzz''''\"\"")
+# Their capitals: 32 code points before the letter in Latin-1, the one before it in the pairs of Latin Extended.
+# The dotless i, the kra and the n after an apostrophe have none in the table.
+.ds_paired <- local({
+  points <- utf8ToInt(.ds_accented)
+  latin <- points >= 0xe0 & points <= 0xfe
+  extended <- points >= 0x101 & points <= 0x21b & !points %in% c(0x131, 0x138, 0x149)
+  list(at = which(latin | extended), capital = (points - ifelse(latin, 32L, 1L))[latin | extended])
+})
+.ds_capitals <- paste0(intToUtf8(.ds_paired$capital), "\u00c6\u0152")
+.ds_uncapped <- paste0(intToUtf8(utf8ToInt(.ds_unaccented)[.ds_paired$at]), "\u00e6\u0153")
 # The columns of the fields asked for, a list named by field.
 .ds_asked <- function(fields) {
   if (!(is.character(fields) && length(fields) >= 1L && all(fields %in% names(.ds_columns)))) {
@@ -33,7 +44,11 @@
 # Text as valid UTF-8. A value of the data that is not valid UTF-8 is read as Latin-1, which is what such a value
 # almost always is; a term that is not valid is refused.
 .ds_valid <- function(text, name = NULL) {
-  text <- enc2utf8(as.character(text))
+  text <- .bb_marked(as.character(text))
+  # In the C locale enc2utf8() writes a byte it does not know as "<e9>", which is valid and wrong: such text is left
+  # as it is for the test below.
+  known <- if (.bb_c_locale()) which(Encoding(text) != "unknown" | validUTF8(text)) else seq_along(text)
+  text[known] <- enc2utf8(text[known])
   broken <- !is.na(text) & !validUTF8(text)
   if (!any(broken)) return(text)
   if (!is.null(name)) .bad_input(sprintf("`%s` holds text that is not valid UTF-8", name))
@@ -44,17 +59,19 @@
 # Text to search in: lower case, accents folded letter by letter (so that "gasevic" finds "Gašević" and
 # the reverse, whatever else the text holds), NA as "".
 .ds_fold <- function(text) {
+  # The capitals with an accent are folded by the table: tolower() leaves them in the C locale of some systems.
   text <- tolower(.ds_valid(text))
   text[is.na(text)] <- ""
   odd <- which(grepl(.ds_to_fold, text, perl = TRUE))
   if (length(odd) == 0L) return(text)
-  plain <- gsub("[\u0300-\u036f]+", "", chartr(.ds_accented, .ds_unaccented, text[odd]), perl = TRUE)
+  plain <- gsub("[\u0300-\u036f]+", "", chartr(paste0(.ds_accented, .ds_capitals), paste0(.ds_unaccented, .ds_uncapped), text[odd]), perl = TRUE)
+  plain <- gsub("[\u2010-\u2014]", "-", plain, perl = TRUE)
   plain <- gsub("\u00df", "ss", gsub("\u00e6", "ae", gsub("\u0153", "oe", plain, fixed = TRUE), fixed = TRUE), fixed = TRUE)
   text[odd] <- plain
   text
 }
 # The values that hold something to fold: a combining accent, a letter with an accent, a ligature.
-.ds_to_fold <- paste0("[\u0300-\u036f", .ds_accented, "\u00df\u00e6\u0153]")
+.ds_to_fold <- paste0("[\u0300-\u036f\u2010-\u2014", .ds_accented, .ds_capitals, "\u00df\u00e6\u0153]")
 
 # ---- the forms of a word --------------------------------------------------------------------------
 
@@ -92,6 +109,9 @@
   if (ends("[^aeiou]y$")) return(c(word, cut("y$", "ies")))
   if (ends("(ss|sh|ch|x|z)es$")) return(c(cut("es$", ""), word))
   if (ends("(ss|sh|ch|x|z)$")) return(c(word, paste0(word, "es")))
+  # "diagnoses" and "crises" are written as "courses" is: the singular in -sis is looked for beside the one in -se,
+  # since one of the two is no word.
+  if (ends("ses$")) return(c(cut("ses$", "sis"), cut("s$", ""), word))
   if (ends("(us|is)$")) return(word)
   if (ends("s$")) return(c(cut("s$", ""), word))
   c(word, paste0(word, "s"))
@@ -405,11 +425,14 @@
     if (is.null(prepared[[column]])) prepared[[column]] <- .ds_fold(papers[[column]])
     prepared[[column]]
   }
-  # The year of each paper, read once: a value that is not a year of four digits is no year.
+  # The year of each paper, read once: a value that is not a year of four digits is no year. A year within rounding
+  # of a whole year is that year, as `span` reads it (.bb_span_inside()).
   written <- trimws(as.character(papers[["year"]]))
   years <- rep(NA_real_, nrow(papers))
-  dated <- which(grepl("^\\d{4}$", written))
+  dated <- which(grepl("^\\d{4}(?:\\.\\d+)?$", written, perl = TRUE))
   years[dated] <- as.numeric(written[dated])
+  years[which(abs(years - round(years)) > sqrt(.Machine$double.eps))] <- NA_real_
+  years <- round(years)
   which(.dq_holds(tree, seq_len(nrow(papers)), papers, text_of, years))
 }
 
@@ -628,7 +651,8 @@ data_subset <- function(data, search = NULL, include = NULL, remove = NULL, span
     of_field <- rep(held, lengths(asked[held]))
     marked <- .gt_marked(lapply(texts, `[`, kept), of_field, listed$table, listed$groups)
     if (!any(marked$kept)) .bad_input("no paper holds a term of gender")
-    found <- cbind(found[marked$kept, , drop = FALSE], marked$columns[marked$kept, , drop = FALSE])
+    # The columns of an earlier search of this kind are replaced, so that each name is held once.
+    found <- cbind(found[marked$kept, setdiff(names(found), names(marked$columns)), drop = FALSE], marked$columns[marked$kept, , drop = FALSE])
     said <- c(said, marked$said)
   }
   rownames(found) <- NULL

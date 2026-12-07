@@ -628,7 +628,7 @@
   parts <- parts[usable]
   # The words are looked for without their accents: POLITÉCNICA is POLITECNICA.
   plain <- .bb_on_unique(parts, \(written) {
-    turned <- iconv(written, "UTF-8", "ASCII//TRANSLIT")
+    turned <- .bb_translit(written)
     ifelse(is.na(turned), written, gsub("[\"'^~`]", "", turned))
   })
   # The level of each part: 1 a university, 2 a college or hospital, 3 another body, 4 none of these.

@@ -115,9 +115,8 @@
   } else if (is.character(ids) && length(ids) > 0L && !anyNA(ids)) {
     # The three columns read here are parsed and no other: an export has some fifty, the references among them.
     lapply(.au_scopus_files(ids), \(f) {
-      header <- names(utils::read.csv(f, nrows = 0L, check.names = FALSE, fileEncoding = "UTF-8-BOM"))
-      utils::read.csv(f, check.names = FALSE, fileEncoding = "UTF-8-BOM", na.strings = "",
-                      colClasses = ifelse(header %in% c(needed, "Authors"), "character", "NULL"))
+      header <- names(.rd_base_csv(f, nrows = 1L, colClasses = "character"))
+      .rd_base_csv(f, na.strings = "", colClasses = ifelse(header %in% c(needed, "Authors"), "character", "NULL"))
     })
   } else {
     .bad_input("`ids` must be paths to Scopus CSV exports, a folder holding them, or a data frame")
@@ -412,7 +411,7 @@
 # Accent-folded words: "PÉREZ-MARÍN" gives PEREZ, MARIN. macOS transliterates
 # é to 'e, so the marks are dropped before splitting.
 .au_words <- function(x) {
-  ascii <- iconv(x, "UTF-8", "ASCII//TRANSLIT")
+  ascii <- .bb_translit(x)
   ascii[is.na(ascii)] <- ""
   lapply(strsplit(toupper(gsub("['`^~\"]", "", ascii)), "[^A-Z]+"), \(w) w[nzchar(w)])
 }

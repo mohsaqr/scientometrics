@@ -272,7 +272,7 @@
   flat <- flat[keep]
   term <- term[keep]
   if ("accents" %in% same) {
-    folded <- iconv(flat, "UTF-8", "ASCII//TRANSLIT")
+    folded <- .bb_translit(flat)
     ok <- !is.na(folded) & !grepl("?", folded, fixed = TRUE)
     # Transliteration writes some accents as a sign beside the letter (NA"IVE):
     # in a word that had an accent, those signs go.

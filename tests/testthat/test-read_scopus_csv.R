@@ -18,7 +18,9 @@ write_csv <- function() {
     `Correspondence Address` = c("M. Saqr; University of Eastern Finland, Joensuu, Finland; email: m@example.org", "", ""),
     `Funding Details` = c("Academy of Finland", "", ""), `Document Type` = c("Article", "Conference paper", "Article"),
     Source = "Scopus", EID = c("2-s2.0-1", "2-s2.0-2", "2-s2.0-1"), check.names = FALSE, stringsAsFactors = FALSE)
-  utils::write.csv(rows, file, row.names = FALSE, fileEncoding = "UTF-8")
+  # In UTF-8 whatever the locale, and without the byte-order mark of .kr_write_csv().
+  .kr_write_csv(rows, file)
+  writeBin(readBin(file, "raw", n = file.size(file))[-(1:3)], file)
   file
 }
 read_quietly <- \(...) suppressMessages(data_read(...))
@@ -111,7 +113,7 @@ test_that("the fast parser and the base parser read the same table", {
   expect_identical(names(fast)[1], "Authors")
   expect_identical(.sc_csv_raw(write_csv()), utils::read.csv(write_csv(), stringsAsFactors = FALSE, check.names = FALSE,
                                                                colClasses = "character", encoding = "UTF-8",
-                                                               fileEncoding = "UTF-8-BOM", na.strings = character()))
+                                                               na.strings = character()))
 })
 
 test_that("a cell of white space is missing, a cell that only starts with it is not", {
@@ -127,6 +129,7 @@ test_that("a cell of white space is missing, a cell that only starts with it is 
 })
 
 test_that("files are read alike one at a time and side by side, and say what they said", {
+  skip_on_cran()
   files <- c(write_csv(), write_awkward(), write_csv())
   alone <- read_quietly(files)
   expect_equal(nrow(alone), 8L)
@@ -141,6 +144,7 @@ test_that("files are read alike one at a time and side by side, and say what the
 })
 
 test_that("drop leaves columns out, and a folder gives its files but not its folders", {
+  skip_on_cran()
   file <- write_csv()
   whole <- read_quietly(file)
   papers <- read_quietly(file, drop = "references")

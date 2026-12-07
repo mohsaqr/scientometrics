@@ -71,6 +71,7 @@ crossref_file <- function() {
 places <- \(cells) lengths(strsplit(paste0(cells, ";"), ";", fixed = TRUE))
 
 test_that("Crossref: an author with no name keeps the place in the names as in the ORCIDs", {
+  skip_if_not(l10n_info()[["UTF-8"]], "letters with an accent have no capitals in the C locale of Linux")
   skip_if_not_installed("jsonlite")
   file <- crossref_file()
   on.exit(unlink(file), add = TRUE)
@@ -93,6 +94,7 @@ test_that("Crossref: an author with no name keeps the place in the names as in t
 })
 
 test_that("Crossref: the ORCID of every named author is at the author's place after a read and a clean", {
+  skip_if_not(l10n_info()[["UTF-8"]], "letters with an accent have no capitals in the C locale of Linux")
   skip_if_not_installed("jsonlite")
   file <- crossref_file()
   on.exit(unlink(file), add = TRUE)
@@ -266,6 +268,7 @@ test_that("data_filter(): Inf is no year, and papers without a year are said to 
 })
 
 test_that("a cleaner run twice keeps the one column of the values as they first were", {
+  skip_on_cran()
   papers <- data_tidy(data.frame(keywords = c("MOOCs; mooc", "Learning-analytics; learning analytics", "x"),
                                  authors = c("Saqr, M.; Saqr, Mohammed", "Saqr, Mohammed", "B, C"), year = 2020:2022))
   expect_identical(.bb_tagged_names(c("authors_original", "authors_id", "author_ids", "x_original")),

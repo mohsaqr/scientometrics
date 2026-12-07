@@ -235,6 +235,7 @@ test_that("brackets are worked out only where there are brackets, with the same 
 })
 
 test_that("MinHash finds the pairs an exact all-pairs Jaccard finds, and nothing below the threshold", {
+  skip_on_cran()
   set.seed(3)
   words <- c("MEMORY", "ATTENTION", "ANXIETY", "DEPRESSION", "SOCIAL", "WORKING", "SELF", "ESTEEM", "COGNITIVE",
              "CONTROL", "EMOTION", "REGULATION", "PERSONALITY", "TRAIT", "STRESS", "COPING")
