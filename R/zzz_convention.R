@@ -46,8 +46,8 @@
 
 # ---- descriptives: the entries of a field, with their frequencies -----------------------------
 
-# One row per entry: what describe() gave (papers, years, citations, h-index) with the shares and the
-# counting of frequencies() beside it. Without a field: the description of the corpus.
+# One row per entry: what .describe() gives (papers, years, citations, h-index) with the shares and the
+# counting of .frequencies() beside it. Without a field: the description of the corpus.
 .descriptives <- function(data, what = NULL, n = 20, column = NULL, sep = ";",
                           current_year = as.numeric(format(Sys.Date(), "%Y")), references = TRUE, span = NULL,
                           every = NULL, remove = NULL,
@@ -57,7 +57,7 @@
   frame <- parent.frame()
   call <- match.call()
   shares <- c("counting", "first_last_weight", "position_weights")
-  key <- \(table) paste(if ("period" %in% names(table)) table$period else "", table$name, sep = "\r")
+  key <- \(table) paste(if ("period" %in% names(table)) table$period else "", table$name, sep = "\r", recycle0 = TRUE)
   on_papers <- !is.null(what) && !inherits(data, "scientometrics_analysis")
   if (on_papers && !identical(.bb_arg(counting), "corresponding")) {
     # A paper is shared among the countries of its authors; no other field has a share to give here, and
@@ -392,7 +392,14 @@ source_hindex <- .for_subject(.hindex, "sources")
 # The figure `plot` asks for (TRUE: the default figure; a word: that kind), drawn on the device. Every refusal
 # and every error of the figure comes out of here as it is: the caller decides what a refusal means.
 .figure_shown <- function(result, plot) {
-  figure <- if (isTRUE(plot)) {
+  figure <- .figure_made(result, plot)
+  if (inherits(figure, c("ggplot", "scientometrics_figures"))) print(figure)
+  invisible(figure)
+}
+
+# The same figure, made and not yet drawn.
+.figure_made <- function(result, plot) {
+  if (isTRUE(plot)) {
     graphics::plot(result)
   } else {
     draw <- get0(paste0("figure_", plot), envir = environment(.drawn), mode = "function")
@@ -403,8 +410,6 @@ source_hindex <- .for_subject(.hindex, "sources")
     }
     draw(result)
   }
-  if (inherits(figure, c("ggplot", "scientometrics_figures"))) print(figure)
-  invisible(figure)
 }
 
 # "This result has no figure": what a plot method says of a result there is nothing to draw of. It is a refusal
@@ -641,7 +646,7 @@ figure_rose <- function(x, n = NULL, ...) .bb_plot_kind(x, "rose", n = n, ...)
                       more = c("distribution", "concentration", "thresholds", "combinations", "timing")),
   field = list(prefix = "field", core = c("descriptives", "production", "growth", "trends"), more = "lifecycle"))
 
-.subject <- function(subject, data, analysis, plot, span = NULL, drop = NULL, ...) {
+.subject <- function(subject, data, analysis, plot, span = NULL, drop = NULL, ..., compare = NULL, groups = NULL) {
   entry <- .subjects[[subject]]
   # The years asked for go on with the other arguments, as if written among them; left open, they are not given.
   years <- c(if (!is.null(span)) list(span = span), if (!is.null(drop)) list(drop = drop))
@@ -655,6 +660,9 @@ figure_rose <- function(x, n = NULL, ...) .bb_plot_kind(x, "rose", n = n, ...)
                        paste(dQuote(setdiff(chosen, every), FALSE), collapse = ", "),
                        paste(dQuote(every, FALSE), collapse = ", ")))
   }
+  # With `compare` the same call is made once for each group of papers (R/compare.R).
+  if (!is.null(compare)) return(.compared(subject, data, chosen, plot, span, drop, compare, groups, list(...)))
+  if (!is.null(groups)) .bad_input("`groups` chooses among the groups of `compare`: give `compare` with it")
   run <- \(name) get(paste0(entry$prefix, "_", name), envir = environment(.subject), mode = "function")
   # One analysis asked for by name is the call of its own function, with its own arguments. Every analysis
   # takes `n`: how many entries it returns or, when it returns no ranking, how many rows of its tables are shown.
@@ -776,6 +784,9 @@ figure_rose <- function(x, n = NULL, ...) .bb_plot_kind(x, "rose", n = n, ...)
   reference_concentration = "How unequally the citations are shared among the references.",
   reference_survival = "How long references keep being cited.", reference_turnover = "The references that enter and leave the knowledge base in each year.")
 
+# The suggested package a subject's example needs, where one does.
+.subject_example_needs <- list(themes = c("bibnets", "igraph"))
+
 # The roxygen of the help page of one subject.
 .subject_help <- function(subject) {
   entry <- .subjects[[subject]]
@@ -815,13 +826,22 @@ figure_rose <- function(x, n = NULL, ...) .bb_plot_kind(x, "rose", n = n, ...)
     "#'   returns or follows and, for one that returns no ranking, how many rows",
     "#'   of its tables are shown (a whole number of 1 or more, or `Inf` or",
     "#'   `\"all\"`). A filter such as `span` or `remove` goes to the analyses",
-    "#'   that have it, and a message names those that have not.", "#'",
+    "#'   that have it, and a message names those that have not.",
+    "#' @param compare What the papers are grouped by, to run the analysis once for",
+    "#'   each group: `\"gender\"` (of the first author), `\"gender_last\"`,",
+    "#'   `\"north_south\"` (Global South and Global North) or a column of the data,",
+    "#'   such as `\"journal\"` or `\"country\"`. See [compare]. Default `NULL`: the",
+    "#'   papers together.",
+    "#' @param groups With `compare`: the groups wanted, such as",
+    "#'   `c(\"Finland\", \"Sweden\")`, or a named list of values. Default `NULL`:",
+    "#'   the groups of `compare`, or the three values with the most papers.", "#'",
     "#' @return With one analysis named: the result of its function. Otherwise a",
     "#'   `scientometrics_bundle`, a list of results named by their analysis.",
     "#'   Printing it lists the analyses and their rows.",
     sprintf("#'   `get_results(x, analysis = \"%s\")` takes the main table of one; with", first),
     "#'   `table`, another of its tables. An analysis the data cannot support is",
-    "#'   left out, and printing the bundle names it with the reason.", "#'",
+    "#'   left out, and printing the bundle names it with the reason. With",
+    "#'   `compare`, a `scientometrics_comparison` of the groups ([compare]).", "#'",
     "#'   Raises `scientometrics_bad_input` when `analysis` names no analysis of",
     "#'   the subject, when an argument is one of none of the analyses asked for",
     "#'   (the message names it), or when no analysis could be run. With",
@@ -847,12 +867,18 @@ figure_rose <- function(x, n = NULL, ...) .bb_plot_kind(x, "rose", n = n, ...)
     "#'   AU1_CO = rep(c(\"KOREA\", \"NORWAY\", \"KOREA\", \"FINLAND\"), 5),",
     "#'   CR = rep(c(first_two, siemens, last_two, gasevic), 5)",
     "#' )",
+    # A subject whose analyses need a suggested package runs its example only where that package is installed.
+    if (!is.null(.subject_example_needs[[subject]])) {
+      sprintf("#' if (%s) {", paste(sprintf("requireNamespace(\"%s\", quietly = TRUE)", .subject_example_needs[[subject]]),
+                                    collapse = " && "))
+    },
     sprintf("#' found <- %s(papers)", subject), "#' found",
     sprintf("#' get_results(found, analysis = \"%s\")", names(.subject_example(subject))),
     "#' # One analysis, with its figure",
     sprintf("#' %s(papers, analysis = \"%s\", plot = TRUE)", subject, names(.subject_example(subject))),
     "#' # Every core analysis, each with its figure",
     sprintf("#' %s(papers, plot = TRUE)", subject),
+    if (!is.null(.subject_example_needs[[subject]])) "#' }",
     sprintf("#' @seealso [get_results()] for the tables of the result; %s for the other subjects.",
             paste(sprintf("[%s()]", setdiff(names(.subjects), subject)), collapse = ", ")),
     "#' @family subjects", "#' @export")
@@ -866,58 +892,69 @@ figure_rose <- function(x, n = NULL, ...) .bb_plot_kind(x, "rose", n = n, ...)
 }
 
 #' @eval .subject_help("authors")
-authors <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...) {
-  .subject("authors", data, analysis, plot, span, drop, ...)
+authors <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...,
+                    compare = NULL, groups = NULL) {
+  .subject("authors", data, analysis, plot, span, drop, ..., compare = compare, groups = groups)
 }
 
 #' @eval .subject_help("authorship")
-authorship <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...) {
-  .subject("authorship", data, analysis, plot, span, drop, ...)
+authorship <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...,
+                       compare = NULL, groups = NULL) {
+  .subject("authorship", data, analysis, plot, span, drop, ..., compare = compare, groups = groups)
 }
 
 #' @eval .subject_help("keywords")
-keywords <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...) {
-  .subject("keywords", data, analysis, plot, span, drop, ...)
+keywords <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...,
+                     compare = NULL, groups = NULL) {
+  .subject("keywords", data, analysis, plot, span, drop, ..., compare = compare, groups = groups)
 }
 
 #' @eval .subject_help("vocabulary")
-vocabulary <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...) {
-  .subject("vocabulary", data, analysis, plot, span, drop, ...)
+vocabulary <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...,
+                       compare = NULL, groups = NULL) {
+  .subject("vocabulary", data, analysis, plot, span, drop, ..., compare = compare, groups = groups)
 }
 
 #' @eval .subject_help("themes")
-themes <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...) {
-  .subject("themes", data, analysis, plot, span, drop, ...)
+themes <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...,
+                   compare = NULL, groups = NULL) {
+  .subject("themes", data, analysis, plot, span, drop, ..., compare = compare, groups = groups)
 }
 
 #' @eval .subject_help("references")
-references <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...) {
-  .subject("references", data, analysis, plot, span, drop, ...)
+references <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...,
+                       compare = NULL, groups = NULL) {
+  .subject("references", data, analysis, plot, span, drop, ..., compare = compare, groups = groups)
 }
 
 #' @eval .subject_help("citations")
-citations <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...) {
-  .subject("citations", data, analysis, plot, span, drop, ...)
+citations <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...,
+                      compare = NULL, groups = NULL) {
+  .subject("citations", data, analysis, plot, span, drop, ..., compare = compare, groups = groups)
 }
 
 #' @eval .subject_help("sources")
-sources <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...) {
-  .subject("sources", data, analysis, plot, span, drop, ...)
+sources <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...,
+                    compare = NULL, groups = NULL) {
+  .subject("sources", data, analysis, plot, span, drop, ..., compare = compare, groups = groups)
 }
 
 #' @eval .subject_help("countries")
-countries <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...) {
-  .subject("countries", data, analysis, plot, span, drop, ...)
+countries <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...,
+                      compare = NULL, groups = NULL) {
+  .subject("countries", data, analysis, plot, span, drop, ..., compare = compare, groups = groups)
 }
 
 #' @eval .subject_help("institutions")
-institutions <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...) {
-  .subject("institutions", data, analysis, plot, span, drop, ...)
+institutions <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...,
+                         compare = NULL, groups = NULL) {
+  .subject("institutions", data, analysis, plot, span, drop, ..., compare = compare, groups = groups)
 }
 
 #' @eval .subject_help("field")
-field <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...) {
-  .subject("field", data, analysis, plot, span, drop, ...)
+field <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...,
+                  compare = NULL, groups = NULL) {
+  .subject("field", data, analysis, plot, span, drop, ..., compare = compare, groups = groups)
 }
 
 #' Print the result of a subject
@@ -925,6 +962,9 @@ field <- function(data, analysis = "core", plot = FALSE, span = NULL, drop = NUL
 #' @param x A `scientometrics_bundle`, the result of a subject such as [authors()].
 #' @param ... Unused.
 #' @return `x`, invisibly, after printing its analyses, the rows of each and the analyses left out.
+#' @examples
+#' venues <- sources(computational_thinking)
+#' venues
 #' @export
 print.scientometrics_bundle <- function(x, ...) {
   subject <- attr(x, "subject")
@@ -1144,7 +1184,8 @@ NULL
   table <- if (.rf_is_table(data)) .bb_main(data) else data
   if (!is.data.frame(table)) .bad_input("`drop` needs the papers as a data frame, or the table of reference_read()")
   column <- .bb_drop_column(table, .rf_is_table(data), year)
-  kept <- !(.bb_number(table[[column]]) %in% drop)
+  # A year is read as `span` reads it: one within rounding of a whole year is that year.
+  kept <- !Reduce(`|`, lapply(drop, \(one) .bb_span_inside(table[[column]], c(one, one))))
   if (!any(kept)) .bad_input(sprintf("no paper is left once %s is dropped", paste(drop, collapse = ", ")))
   if (all(kept)) return(data)
   if (.rf_is_table(data)) return(.bb_with_main(data, \(rows) rows[kept, , drop = FALSE]))
@@ -1237,196 +1278,6 @@ list2env(stats::setNames(lapply(.cleaners, \(name) .with_years(get(name, envir =
 list2env(stats::setNames(lapply(.analyses, \(name) .with_plot(get(name, envir = environment(.subject)))), .analyses),
          envir = environment(.subject))
 
-# ---- the earlier names, for one version --------------------------------------------------------
-
-.renamed_seen <- new.env(parent = emptyenv())
-# A warning, once in a session for each name, that a function has a new name.
-.renamed <- function(old, new) {
-  if (!is.null(.renamed_seen[[old]])) return(invisible())
-  .renamed_seen[[old]] <- TRUE
-  warning(warningCondition(sprintf("%s() is now %s; the earlier name goes in the next version", old, new),
-                           class = "scientometrics_renamed", call = NULL))
-}
-
-.earlier_names <- c(
-  read_data = "data_read", read_formats = "data_formats", clean_data = "data_clean", stack_sources = "data_merge",
-  filter_years = "data_filter", replace_data = "data_replace", duplicates = "data_duplicates",
-  data_search = "data_subset",
-  remove_duplicates = "data_deduplicate", as_tidy = "data_tidy", as_bibliometrix = "data_bibliometrix",
-  from_bibnets = "data_bibnets", to_long = "data_long", to_wide = "data_wide", completeness = "data_completeness",
-  analysis = "data_descriptives", clean_authors = "author_clean", dominance_factor = "author_dominance",
-  author_status = "authorship_trends", collaboration = "authorship_collaboration", fit_lotka = "authorship_lotka",
-  author_turnover = "authorship_turnover", author_survival = "authorship_survival",
-  author_joiners = "authorship_joiners", author_order = "authorship_order", infer_gender = "gender_infer",
-  author_gender = "gender_authorship", clean_keywords = "keyword_clean", extract_keywords = "keyword_extract",
-  keywords_merge = "keyword_merge", keyword_status = "vocabulary_trends", thematic_map = "theme_map",
-  thematic_evolution = "theme_evolution", conceptual_structure = "theme_structure",
-  suggest_merges = "review_suggest", review_sheet = "review_write", review_report = "review_read",
-  ask_ai = "review_ai", clean_references = "reference_clean", reference_table = "reference_extract",
-  list_references = "reference_list", match_references = "reference_match", cited_references = "reference_ranking",
-  reference_years_by_period = "reference_periods", cited = "citation_ranking",
-  normalized_citations = "citation_normalised", disruption_index = "citation_disruption",
-  local_citations_of = "citation_local", historiograph_of = "citation_historiograph",
-  novelty_index = "paper_novelty", fit_bradford = "source_bradford", extract_countries = "country_extract",
-  clean_institutions = "institution_clean", institutions_merge = "institution_merge",
-  list_institutions = "institution_list", field_status = "field_trends", growth = "field_growth",
-  life_cycle = "field_lifecycle", coupling_map = "network_coupling", analyse_networks = "networks",
-  plot_bands = "figure_bands", plot_bar = "figure_bar", plot_map = "figure_map", plot_network = "figure_network",
-  plot_alluvial = "figure_alluvial", plot_treemap = "figure_treemap",
-  plot_marimekko = "figure_marimekko", plot_waffle = "figure_waffle", save_figures = "figure_save",
-  result_get = "get_results", export_table = "result_format", get_key = "key_get", set_key = "key_set",
-  remove_key = "key_remove", keys = "key_list",
-  describe = ".describe", frequencies = ".frequencies", trends = ".trends", distribution = ".distribution",
-  concentration = ".concentration", thresholds = ".thresholds", combinations = ".combinations",
-  cooccurrence = ".cooccurrence", trend_topics = ".trend_topics", hindex = ".hindex")
-# What the warning names for a function that now exists once per subject.
-.earlier_shared <- c(.describe = "keyword_descriptives(), author_descriptives() and the like, or field_descriptives()",
-                     .frequencies = "keyword_descriptives(), author_descriptives() and the like",
-                     .trends = "keyword_trends(), author_trends() and the like, or field_production()",
-                     .distribution = "keyword_distribution(), author_distribution() and the like",
-                     .concentration = "keyword_concentration(), author_concentration() and the like",
-                     .thresholds = "keyword_thresholds(), author_thresholds() and the like",
-                     .combinations = "keyword_combinations(), author_combinations() and the like",
-                     .cooccurrence = "keyword_cooccurrence(), author_cooccurrence() and the like",
-                     .trend_topics = "keyword_timing(), author_timing() and the like",
-                     .hindex = "author_hindex() and source_hindex()")
-# The arguments of an earlier name that have a new name under the present one.
-.earlier_moved <- list(data_search = c(terms = "search", all = "include", exclude = "remove"))
-.earlier <- function(old, new) {
-  force(old)
-  force(new)
-  said <- if (new %in% names(.earlier_shared)) .earlier_shared[[new]] else paste0(new, "()")
-  function(...) {
-    now <- get(new, envir = environment(.renamed), mode = "function")
-    if (old %in% names(.earlier_moved)) {
-      # An argument that has a new name too goes on under it.
-      given <- list(...)
-      moved <- .earlier_moved[[old]]
-      names(given)[names(given) %in% names(moved)] <- moved[names(given)[names(given) %in% names(moved)]]
-      .renamed(old, said)
-      return(do.call(now, given))
-    }
-    translated <- new %in% names(.earlier_what) && "what" %in% ...names()
-    # An earlier `what` is checked before anything else: a call that is refused is not a call to move.
-    given <- if (translated) .earlier_given(list(...), .earlier_what[[new]], old)
-    .renamed(old, said)
-    if (translated) do.call(now, given) else now(...)
-  }
-}
-
-# The argument that took the place of `what` in a function that had it, so that a call by the earlier name still runs.
-.earlier_what <- c(theme_map = "plus", theme_evolution = "plus", vocabulary_trends = "plus", citation_normalised = "by",
-                   figure_network = "network", data_long = "field", data_wide = "field", data_descriptives = "fields")
-
-# The two vocabularies the earlier `what` of a function chose between, where `plus` now does.
-.earlier_vocabularies <- c("keywords", "keywords_plus")
-
-# The arguments of a call by an earlier name, its `what` under the present name `now`. `what` beside the present
-# name, or given twice, is refused. Where `plus` took its place, `what` must be one of the two vocabularies it
-# chose between, read as match.arg() read it (the start of a name is enough when it is the start of one only):
-# any other value is refused, not read as the author keywords. Elsewhere the value goes on as it is, and the
-# function checks it as its own argument.
-.earlier_given <- function(given, now, old = NULL) {
-  named <- names(given) == "what"
-  of <- if (is.null(old)) "" else sprintf(" of %s()", old)
-  if (sum(named) > 1L) .bad_input(sprintf("`what`%s is given more than once", of))
-  if (now %in% names(given)) {
-    .bad_input(sprintf("`what`%s is the earlier name of `%s`: give `%s` alone", of, now, now))
-  }
-  if (identical(now, "plus")) {
-    value <- given[[which(named)]]
-    choice <- if (is.character(value) && length(value) == 1L && !is.na(value)) pmatch(value, .earlier_vocabularies) else NA_integer_
-    if (is.na(choice)) {
-      shown <- if (is.character(value) && length(value) == 1L && !is.na(value)) sprintf(", not \"%s\"", value) else ""
-      .bad_input(sprintf("`what`%s must be \"keywords\" or \"keywords_plus\"%s; it is now `plus`: FALSE for the author keywords, TRUE for keywords plus",
-                         of, shown))
-    }
-    given[named] <- list(identical(.earlier_vocabularies[[choice]], "keywords_plus"))
-  }
-  names(given)[named] <- now
-  given
-}
-list2env(Map(.earlier, names(.earlier_names), .earlier_names), envir = environment(.renamed))
-
-#' The earlier names of the functions
-#'
-#' @description
-#' From version 0.1.7 every function is named by its subject first:
-#' `subject()` runs the analyses of a subject and `subject_word()` is one
-#' operation. The earlier names below still work in this version, with a
-#' warning of class `scientometrics_renamed` once in a session, and go in the
-#' next.
-#'
-#' | Earlier | Now |
-#' |---|---|
-#' | `read_data()`, `read_formats()` | [data_read()], [data_formats()] |
-#' | `clean_data()`, `stack_sources()` | [data_clean()], [data_merge()] |
-#' | `filter_years()`, `replace_data()` | [data_filter()], [data_replace()] |
-#' | `data_search()` (to 0.4.2) | [data_subset()] |
-#' | `duplicates()`, `remove_duplicates()` | [data_duplicates()], [data_deduplicate()] |
-#' | `as_tidy()`, `as_bibliometrix()`, `from_bibnets()` | [data_tidy()], [data_bibliometrix()], [data_bibnets()] |
-#' | `to_long()`, `to_wide()` | [data_long()], [data_wide()] |
-#' | `completeness()`, `analysis()` | [data_completeness()], [data_descriptives()] |
-#' | `describe()`, `frequencies()` | [keyword_descriptives()] and the like; [field_descriptives()] |
-#' | `trends()` | [keyword_trends()] and the like; [field_production()] |
-#' | `distribution()`, `concentration()`, `thresholds()` | [keyword_distribution()], [keyword_concentration()], [keyword_thresholds()] and the like |
-#' | `combinations()`, `cooccurrence()`, `trend_topics()` | [keyword_combinations()], [keyword_cooccurrence()], [keyword_timing()] and the like |
-#' | `hindex()` | [author_hindex()], [source_hindex()] |
-#' | `clean_authors()`, `dominance_factor()` | [author_clean()], [author_dominance()] |
-#' | `author_status()`, `collaboration()`, `fit_lotka()` | [authorship_trends()], [authorship_collaboration()], [authorship_lotka()] |
-#' | `author_turnover()`, `author_survival()`, `author_joiners()`, `author_order()` | [authorship_turnover()], [authorship_survival()], [authorship_joiners()], [authorship_order()] |
-#' | `infer_gender()`, `author_gender()` | [gender_infer()], [gender_authorship()] |
-#' | `clean_keywords()`, `extract_keywords()`, `keywords_merge()` | [keyword_clean()], [keyword_extract()], [keyword_merge()] |
-#' | `keyword_status()` | [vocabulary_trends()] |
-#' | `thematic_map()`, `thematic_evolution()`, `conceptual_structure()` | [theme_map()], [theme_evolution()], [theme_structure()] |
-#' | `suggest_merges()`, `review_sheet()`, `review_report()`, `ask_ai()` | [review_suggest()], [review_write()], [review_read()], [review_ai()] |
-#' | `clean_references()`, `reference_table()`, `list_references()`, `match_references()` | [reference_clean()], [reference_extract()], [reference_list()], [reference_match()] |
-#' | `cited_references()`, `reference_years_by_period()` | [reference_ranking()], [reference_periods()] |
-#' | `cited()`, `normalized_citations()` | [citation_ranking()], [citation_normalised()] |
-#' | `disruption_index()`, `local_citations_of()`, `historiograph_of()` | [citation_disruption()], [citation_local()], [citation_historiograph()] |
-#' | `novelty_index()` | [paper_novelty()] |
-#' | `fit_bradford()`, `extract_countries()` | [source_bradford()], [country_extract()] |
-#' | `clean_institutions()`, `institutions_merge()`, `list_institutions()` | [institution_clean()], [institution_merge()], [institution_list()] |
-#' | `field_status()`, `growth()`, `life_cycle()` | [field_trends()], [field_growth()], [field_lifecycle()] |
-#' | `coupling_map()`, `analyse_networks()` | [network_coupling()], [networks()] |
-#' | `plot_bands()`, `plot_bar()`, `plot_map()`, `plot_network()` | [figure_bands()], [figure_bar()], [figure_map()], [figure_network()] |
-#' | `plot_alluvial()`, `plot_alluvials()`, `plot_treemap()`, `plot_marimekko()`, `plot_waffle()` | [figure_alluvial()], [figure_treemap()], [figure_marimekko()], [figure_waffle()] |
-#' | `save_figures()`, `export_table()` | [figure_save()], [result_format()] |
-#' | `result_get()` (version 0.1.7 only) | [get_results()] |
-#' | `get_key()`, `set_key()`, `remove_key()`, `keys()` | [key_get()], [key_set()], [key_remove()], [key_list()] |
-#'
-#' The earlier `countries()` has no alias: `countries()` is now the subject
-#' that runs the analyses of countries, and what it gave is
-#' [country_collaboration()].
-#'
-#' @param ... The arguments of the function under its present name. The
-#'   earlier `what` of a function that had it is still read, as the argument
-#'   that took its place: for `keyword_status()`, `thematic_map()` and
-#'   `thematic_evolution()` it must be `"keywords"` or `"keywords_plus"`.
-#' @return What the function under its present name returns.
-#'
-#'   Raises `scientometrics_bad_input` for an earlier `what` that is not one
-#'   of its choices, and for `what` given beside the argument that took its
-#'   place.
-#' @name renamed
-#' @aliases read_data read_formats data_search clean_data stack_sources filter_years replace_data duplicates remove_duplicates as_tidy as_bibliometrix from_bibnets to_long to_wide completeness analysis clean_authors dominance_factor author_status collaboration fit_lotka author_turnover author_survival author_joiners author_order infer_gender author_gender clean_keywords extract_keywords keywords_merge keyword_status thematic_map thematic_evolution conceptual_structure suggest_merges review_sheet review_report ask_ai clean_references reference_table list_references match_references cited_references reference_years_by_period cited normalized_citations disruption_index local_citations_of historiograph_of novelty_index fit_bradford extract_countries clean_institutions institutions_merge list_institutions field_status growth life_cycle coupling_map analyse_networks plot_bands plot_bar plot_map plot_network plot_alluvial plot_treemap plot_marimekko plot_waffle save_figures result_get export_table get_key set_key remove_key keys describe frequencies trends distribution concentration thresholds combinations cooccurrence trend_topics hindex
-#' @rawNamespace export(read_data, read_formats, clean_data, stack_sources, filter_years, replace_data, duplicates)
-#' @rawNamespace export(data_search)
-#' @rawNamespace export(remove_duplicates, as_tidy, as_bibliometrix, from_bibnets, to_long, to_wide, completeness)
-#' @rawNamespace export(analysis, clean_authors, dominance_factor, author_status, collaboration, fit_lotka)
-#' @rawNamespace export(author_turnover, author_survival, author_joiners, author_order, infer_gender, author_gender)
-#' @rawNamespace export(clean_keywords, extract_keywords, keywords_merge, keyword_status, thematic_map)
-#' @rawNamespace export(thematic_evolution, conceptual_structure, suggest_merges, review_sheet, review_report, ask_ai)
-#' @rawNamespace export(clean_references, reference_table, list_references, match_references, cited_references)
-#' @rawNamespace export(reference_years_by_period, cited, normalized_citations, disruption_index, local_citations_of)
-#' @rawNamespace export(historiograph_of, novelty_index, fit_bradford, extract_countries, clean_institutions)
-#' @rawNamespace export(institutions_merge, list_institutions, field_status, growth, life_cycle, coupling_map)
-#' @rawNamespace export(analyse_networks, plot_bands, plot_bar, plot_map, plot_network, plot_alluvial)
-#' @rawNamespace export(plot_treemap, plot_marimekko, plot_waffle, save_figures, result_get, export_table)
-#' @rawNamespace export(get_key, set_key, remove_key, keys, describe, frequencies, trends, distribution)
-#' @rawNamespace export(concentration, thresholds, combinations, cooccurrence, trend_topics, hindex)
-NULL
-
 # The tables of a result of several analyses: the main table of each; of one, its main table or another.
 .bundle_get <- function(x, analysis, measure, table) {
   held <- unclass(x)
@@ -1446,108 +1297,4 @@ NULL
     return(.bb_as_table(one))
   }
   get_results(one, analysis = table %||% names(.bb_tables(one))[1L], measure = measure)
-}
-
-# ---- fun(): what can be done with a result (a helper for the time being) ------------------------
-
-# The calls that take the tables and draw the figures of one result, as rows `does` and `call`.
-.fun_result <- function(x, name, within = NULL) {
-  taken <- \(...) {
-    given <- c(...)
-    sprintf("get_results(%s)", paste(c(name, sprintf("%s = \"%s\"", names(given), given)), collapse = ", "))
-  }
-  tables <- .bb_tables(x)
-  held <- names(tables)
-  chosen <- \(table) if (is.null(within)) c(analysis = table) else c(analysis = within, table = table)
-  first <- if (is.null(within)) taken() else taken(analysis = within)
-  rows <- data.frame(does = sprintf("table \"%s\"", held),
-                     call = c(first, vapply(held[-1L], \(table) taken(chosen(table)), character(1), USE.NAMES = FALSE)),
-                     stringsAsFactors = FALSE)
-  indicators <- unique(unlist(lapply(tables, \(table) if ("indicator" %in% names(table)) as.character(table$indicator))))
-  if (length(indicators) > 0L && is.null(within)) {
-    rows <- rbind(rows, data.frame(does = sprintf("one of its %d indicators", length(indicators)),
-                                   call = taken(analysis = held[1L], measure = indicators[1L]), stringsAsFactors = FALSE))
-  }
-  # Figures are drawn from the result itself: for one analysis of several, its own function gives that result.
-  if (!is.null(within) || !inherits(x, "scientometrics_result")) return(rows)
-  figures <- c(if (.has_figure(x)) sprintf("plot(%s)", name), sprintf("figure_%s(%s)", .figures_of(x), name))
-  if (length(figures) == 0L) return(rows)
-  rbind(rows, data.frame(does = c(if (.has_figure(x)) "its figure", sprintf("figure: %s", .figures_of(x))),
-                         call = figures, stringsAsFactors = FALSE))
-}
-
-#' fun(): what can be done with a result
-#'
-#' @description
-#' A helper for the time being, which will be removed in a later version.
-#' `fun(x)` prints, for any result of the package, the tables it holds and
-#' the figures that apply to it, each with the call that gives it, written
-#' with the name of your object so that it can be copied and run. `fun()`
-#' alone lists the subjects and their analyses.
-#'
-#' @param x A result of the package: of a subject such as [authors()], of an
-#'   analysis such as [keyword_trends()], or of [networks()]. Without it, the
-#'   subjects are listed.
-#'
-#' @return A data frame, invisibly, with one row per thing that can be done:
-#'   `does` (a table, an indicator or a figure) and `call` (the call that
-#'   gives it). Without `x`: `subject`, `analysis`, `run_by` and `call`.
-#'   Raises `scientometrics_bad_input` when `x` is not a result of the package.
-#'
-#' @examples
-#' papers <- data.frame(
-#'   PY = rep(2018:2022, each = 4),
-#'   AU = rep(c("KIM J; LEE A", "LEE A", "CHO M; KIM J", "PARK S"), 5),
-#'   DE = c("MOOC", "MOOC", "MOOC", "MOOC", "AI; MOOC", "MOOC", "MOOC", "LMS",
-#'          "AI; MOOC", "AI", "MOOC", "LMS", "AI", "AI; MOOC", "AI", "LMS",
-#'          "AI", "AI", "AI", "AI; LMS")
-#' )
-#' topics <- keyword_trends(papers, n = 3)
-#' fun(topics)
-#' found <- keywords(papers)
-#' fun(found)
-#' fun()
-#' @seealso [get_results()] for the tables.
-#' @export
-fun <- function(x) {
-  if (missing(x)) {
-    listed <- do.call(rbind, lapply(names(.subjects), \(subject) {
-      entry <- .subjects[[subject]]
-      words <- c(entry$core, entry$more)
-      data.frame(subject = subject, analysis = words,
-                 run_by = rep(c("core", "all"), c(length(entry$core), length(entry$more))),
-                 call = sprintf("%s_%s(data)", entry$prefix, words), stringsAsFactors = FALSE)
-    }))
-    invisible(lapply(names(.subjects), \(subject) {
-      entry <- .subjects[[subject]]
-      cat(sprintf("%s(data)\n  core: %s\n", subject, paste(entry$core, collapse = ", ")))
-      if (length(entry$more) > 0L) cat(sprintf("  all adds: %s\n", paste(entry$more, collapse = ", ")))
-    }))
-    cat("\nOne analysis: authors(data, analysis = \"trends\") or author_trends(data). Figures: plot = TRUE.\n")
-    return(invisible(listed))
-  }
-  asked <- substitute(x)
-  name <- if (is.symbol(asked)) as.character(asked) else "x"
-  rows <- if (inherits(x, "scientometrics_bundle")) {
-    parts <- unclass(x)
-    attributes(parts) <- list(names = names(x))
-    do.call(rbind, c(Map(\(part, analysis) {
-      inside <- if (inherits(part, c("scientometrics_result", "scientometrics_network", "scientometrics_tables"))) {
-        .fun_result(part, name, within = analysis)
-      } else {
-        data.frame(does = "table", call = sprintf("get_results(%s, analysis = \"%s\")", name, analysis),
-                   stringsAsFactors = FALSE)
-      }
-      inside$does <- sprintf("%s: %s", analysis, inside$does)
-      inside
-    }, parts, names(parts)), list(make.row.names = FALSE)))
-  } else {
-    .fun_result(x, name)
-  }
-  cat(sprintf("%-*s  %s\n", max(nchar(rows$does)), rows$does, rows$call), sep = "")
-  if (inherits(x, "scientometrics_bundle")) {
-    cat(sprintf("Figures: %s(data, plot = TRUE), or the function of one analysis and fun() of its result\n",
-                attr(x, "subject")))
-  }
-  invisible(rows)
 }

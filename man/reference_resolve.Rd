@@ -67,10 +67,15 @@ as OpenAlex gives it, except that a \verb{;} or a \verb{,} inside it, which woul
 part the reference, is written as its code (\verb{\%3B}, \verb{\%2C}).
 }
 \examples{
-\dontrun{
-works <- data_read("works.json", format = "openalex_json")
+if (requireNamespace("jsonlite", quietly = TRUE)) {
+  works <- data_read(system.file("extdata", "openalex_works.jsonl", package = "scientometrics"))
+}
+\donttest{
+# Asks the OpenAlex API about the works the papers cite: run it yourself, online.
+if (interactive()) {
 works <- reference_resolve(works)
 cited <- references(works)
+}
 }
 }
 \seealso{

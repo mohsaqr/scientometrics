@@ -65,7 +65,9 @@ same name are kept, the second with \code{.1} after its name
 (\code{\link[=make.unique]{make.unique()}}).
 
 A list-column is written as text, its values joined by \code{"; "} and its
-missing values dropped; a cell with no value is \code{NA}. Every other column
+missing values dropped; a cell with no value is \code{NA}. A \code{";"} inside one
+of the references of such a list would part it in two, so it is written
+\code{","}, and \code{"\%3B"} inside a DOI. Every other column
 is kept as it is. The \code{id} is made here, \code{P00001}, \code{P00002}, ... in the
 order of the rows, unless the data has one, which is then kept.
 \code{\link[=data_long]{data_long()}} gives one row per value of a field of several values.

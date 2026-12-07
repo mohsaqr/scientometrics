@@ -25,6 +25,7 @@ test_that("the growth figure names its fitted line, and the country ranking says
 })
 
 test_that("the five figure verbs are plot(type =), and refuse what they cannot draw", {
+  skip_if_not_installed("ggalluvial")
   skip_if_not_installed("ggplot2")
   papers <- data.frame(SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A", "JOURNAL C", "JOURNAL B"),
                        PY = c(2020, 2020, 2021, 2022, 2022, 2023))

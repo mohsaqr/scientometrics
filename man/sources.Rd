@@ -4,7 +4,16 @@
 \alias{sources}
 \title{sources(): the analyses of the journals and proceedings of a field}
 \usage{
-sources(data, analysis = "core", plot = FALSE, span = NULL, drop = NULL, ...)
+sources(
+  data,
+  analysis = "core",
+  plot = FALSE,
+  span = NULL,
+  drop = NULL,
+  ...,
+  compare = NULL,
+  groups = NULL
+)
 }
 \arguments{
 \item{data}{A bibliography, one row per paper, as \code{\link[=data_read]{data_read()}} returns it.}
@@ -32,6 +41,16 @@ returns or follows and, for one that returns no ranking, how many rows
 of its tables are shown (a whole number of 1 or more, or \code{Inf} or
 \code{"all"}). A filter such as \code{span} or \code{remove} goes to the analyses
 that have it, and a message names those that have not.}
+
+\item{compare}{What the papers are grouped by, to run the analysis once for
+each group: \code{"gender"} (of the first author), \code{"gender_last"},
+\code{"north_south"} (Global South and Global North) or a column of the data,
+such as \code{"journal"} or \code{"country"}. See \link{compare}. Default \code{NULL}: the
+papers together.}
+
+\item{groups}{With \code{compare}: the groups wanted, such as
+\code{c("Finland", "Sweden")}, or a named list of values. Default \code{NULL}:
+the groups of \code{compare}, or the three values with the most papers.}
 }
 \value{
 With one analysis named: the result of its function. Otherwise a
@@ -39,7 +58,8 @@ With one analysis named: the result of its function. Otherwise a
 Printing it lists the analyses and their rows.
 \code{get_results(x, analysis = "descriptives")} takes the main table of one; with
 \code{table}, another of its tables. An analysis the data cannot support is
-left out, and printing the bundle names it with the reason.
+left out, and printing the bundle names it with the reason. With
+\code{compare}, a \code{scientometrics_comparison} of the groups (\link{compare}).
 
 Raises \code{scientometrics_bad_input} when \code{analysis} names no analysis of
 the subject, when an argument is one of none of the analyses asked for

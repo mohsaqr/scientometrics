@@ -9,7 +9,8 @@ get_results(x, analysis = NULL, measure = NULL, table = NULL)
 \arguments{
 \item{x}{A result of the package: a \code{scientometrics_result}, a
 \code{scientometrics_tables}, the result of a subject such as \code{\link[=keywords]{keywords()}}, the
-result of \code{\link[=data_descriptives]{data_descriptives()}} or a network built by \code{\link[=networks]{networks()}}; or
+result of \code{\link[=data_descriptives]{data_descriptives()}}, a network built by \code{\link[=networks]{networks()}} or a
+comparison of groups (\link{compare}), whose tables have the column \code{group}; or
 the list of tables \code{get_results()} itself returned, to take one of them
 by its name.}
 

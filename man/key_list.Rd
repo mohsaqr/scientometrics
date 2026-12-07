@@ -159,13 +159,16 @@ name, is sent no stored key and needs none.
 }
 \examples{
 key_list()
-\dontrun{
+\donttest{
+# Stores keys: run it yourself, in an interactive session.
+if (interactive()) {
 key_set("openai")                 # asks for the key, stores it in the keychain
 key_set("gemini", store = "session")
 key_set("openrouter", url = "https://openrouter.ai/api/v1", model = "openai/gpt-5-mini")
 key_set("ollama", url = "http://localhost:11434/v1", model = "gemma3n")   # no key asked
 key_get("openai")
 key_remove("openai")
+}
 }
 }
 \seealso{

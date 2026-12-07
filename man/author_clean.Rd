@@ -110,12 +110,12 @@ Danijela); the names left as written are counted in a message;
 \item \code{"ids"}: the names written under one author identifier take the name
 most of its papers use. The identifiers are Scopus author IDs (the
 column \code{author_ids} of a Scopus CSV export read by \code{\link[=data_read]{data_read()}}, or
-\code{ids}) or, in a Web of Science export, ORCIDs. Web of Science writes an
+\code{ids}), the author IDs of OpenAlex (the same column, where the
+identifiers are one for each author of the paper) or, in a Web of
+Science export, ORCIDs. Web of Science writes an
 ORCID beside the name of the ORCID record, not in the order of the
 byline, so an ORCID is used only where its family name is in the name of
 exactly one author of the paper; the others are counted in the message.
-The author IDs of OpenAlex are not used: OpenAlex already writes one
-name for each.
 }
 
 Identifiers are used whenever the data has them and \code{include} is left at

@@ -17,3 +17,7 @@
 \description{
 Print the result of a subject
 }
+\examples{
+venues <- sources(computational_thinking)
+venues
+}

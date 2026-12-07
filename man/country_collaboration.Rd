@@ -76,6 +76,11 @@ country. Spaces around an entry, an author at addresses in two countries
 authors have no country is a single-country paper of its corresponding
 author's country, the only one known. \code{mcp_ratio} is \code{mcp / papers}, the
 share of a country's papers written with other countries.
+
+As in bibliometrix, records that share a label (\code{SR}) are one paper in
+\code{papers}, while \code{scp}, \code{citations} and \code{citations_per_paper} are counted
+over every record; \code{scp} is at most \code{papers}. Remove the repeated records
+first with \code{\link[=data_deduplicate]{data_deduplicate()}}.
 }
 \section{On an analysis}{
 

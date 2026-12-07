@@ -51,6 +51,7 @@ test_that("data_replace() refuses bad input by class", {
 })
 
 test_that("the comparison keys of each kind of difference", {
+  skip_if_not(l10n_info()[["UTF-8"]], "letters with an accent have no capitals in the C locale of Linux")
   expect_identical(.au_variant_key(c("Saqr, M.", "Saqr, M"), "punctuation"), c("SAQR M", "SAQR M"))
   expect_identical(.au_variant_key(c("Wong, Tak-Ming", "Wong, Tak Ming"), "hyphens"), c("WONG, TAK MING", "WONG, TAK MING"))
   expect_identical(.au_variant_key(c("Gašević, D", "Gasevic, D"), "accents"), c("GASEVIC, D", "GASEVIC, D"))

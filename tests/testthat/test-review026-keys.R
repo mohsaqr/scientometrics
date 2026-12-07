@@ -408,6 +408,7 @@ test_that("invariant: a paper in several cache files is read once, whatever the 
 })
 
 test_that("two processes asking about one paper at once write two files and count it once", {
+  skip_on_cran()
   skip_on_os("windows")
   cache <- tempfile("oa")
   on.exit(unlink(cache, recursive = TRUE), add = TRUE)

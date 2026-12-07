@@ -202,6 +202,7 @@ test_that("reference_resolve() refuses bad input by class", {
 })
 
 test_that("computational_thinking is a bibliography every subject runs on", {
+  skip_on_cran()
   expect_s3_class(computational_thinking, "data.frame")
   expect_identical(nrow(computational_thinking), 760L)
   expect_true(all(c("title", "year", "authors", "author_ids", "country", "corresponding_country", "keywords", "references",

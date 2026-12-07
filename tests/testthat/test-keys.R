@@ -79,6 +79,7 @@ test_that("key_list() says where each key comes from and shows none", {
 })
 
 test_that("bad providers, keys and stores are refused", {
+  skip_if_not_installed("keyring")
   expect_error(key_set("two words", "x"), class = "scientometrics_bad_input")
   expect_error(key_set("openai", "has a space"), class = "scientometrics_bad_input")
   expect_error(key_set("openai", c("a", "b")), class = "scientometrics_bad_input")

@@ -310,6 +310,7 @@ test_that("an earlier argument name gives the result of the present one, with a 
 })
 
 test_that("data_descriptives() takes share, and top under its earlier name", {
+  skip_on_cran()
   papers <- ranked_papers()
   expect_warning(earlier <- quiet_n(data_descriptives(papers, top = 0.5, current_year = 2026)), class = "scientometrics_renamed")
   present <- quiet_n(data_descriptives(papers, share = 0.5, current_year = 2026))
@@ -342,7 +343,7 @@ test_that("top_n is n in the networks, and the earlier name still builds the sam
 })
 
 test_that("no exported function has an argument top or top_n", {
-  exports <- setdiff(getNamespaceExports("scientometrics"), names(.earlier_names))
+  exports <- getNamespaceExports("scientometrics")
   held <- vapply(exports, \(name) {
     object <- get(name, asNamespace("scientometrics"))
     is.function(object) && any(c("top", "top_n") %in% names(formals(object)))
@@ -391,6 +392,7 @@ test_that("a subject gives n to each of its analyses that takes it, and refuses 
 })
 
 test_that("a table of measures has interval columns only when intervals were computed", {
+  skip_on_cran()
   papers <- ranked_papers()
   expect_named(get_results(source_concentration(papers)), c("measure", "value"))
   # With intervals: their two columns, and since the review of 0.2.5 a `note` on what each interval is of.
@@ -502,6 +504,7 @@ test_that("the tables of a result, taken together, are never printed row by row 
 })
 
 test_that("n is taken by every analysis of a subject: one without a ranking shows that many rows", {
+  skip_on_cran()
   # The survival of the references has no ranking and no `n` of its own: `n` is the rows shown.
   rows_printed <- function(result) {
     printed <- utils::capture.output(print(result))

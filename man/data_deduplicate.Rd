@@ -147,7 +147,9 @@ Two records of one source (one \code{origin}, or data without
 \code{origin}) with the same title and year in two different journals are
 not removed but put in \code{review}: they are most often reviews of one book
 in two journals. Across sources the journal is not compared, since
-databases write it differently (\code{"BMJ"} and \code{"BRITISH MEDICAL JOURNAL"}).
+databases write it differently (\code{"BMJ"} and \code{"BRITISH MEDICAL JOURNAL"}), unless one source lists the title and year in two
+journals: the records of one journal are then one paper, and a record
+of another journal, or without one, is put in \code{review}.
 }
 
 Records joined by pairs, directly or through another record, are one

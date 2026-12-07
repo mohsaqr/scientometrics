@@ -47,8 +47,10 @@ left out; a title counts only with a year. A title without a letter or a
 digit (\code{"!!!"}) is no title: it is not the same as another, and a
 comparison with it is \code{NA}.
 
-The records that share a title and a year are each paired with the
-first of them. The records that share a DOI are first put together by
+The records that share a title and a year are first put together by
+their journal: those of one journal are each paired with the first of
+them, and the first record of each journal, like each record without a
+journal, with the first of all. The records that share a DOI are first put together by
 their title. Those with one title are each paired with the first of
 them; the first records of the different titles are each paired with the
 first of those (\code{same_title} is \code{FALSE}: the chapters of a book). A

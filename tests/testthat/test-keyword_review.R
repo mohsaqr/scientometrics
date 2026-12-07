@@ -295,6 +295,7 @@ test_that("again asks only about the chosen verdicts", {
 })
 
 test_that("ask_ai checks its arguments", {
+  skip_if_not_installed("httr2")
   # keyring warns when it falls back to environment variables on a system without a keychain; ask for them.
   old_backend <- options(keyring_backend = "env")
   on.exit(options(old_backend), add = TRUE)

@@ -102,6 +102,7 @@ test_that("without a field, every field is counted: a tidy table each", {
 })
 
 test_that("an analysis prints one table for each part, and every table when asked", {
+  skip_on_cran()
   dated <- papers
   dated$year <- 2020:2022
   all <- quiet(data_descriptives(dated))

@@ -115,7 +115,9 @@ the papers with keywords in the first and last year), \code{slope},
 \code{serial_p}, \code{holds}, \code{odds_ratio}, \code{or_low}, \code{or_high}, \code{z_score},
 \code{burst_start}, \code{burst_end} and \code{burst_weight} (\code{NA} without a burst),
 \code{emergence_score} and \code{emergent} (\code{NA} when the span has fewer than ten
-years in a row).
+years in a row). With keywords in fewer than four years no trend can be
+tested: \code{first_percent} to \code{or_high} are \code{NA} and the most used keyword
+comes first.
 
 \code{get_results(x, "survival")}, one row per number of years: \code{years},
 \code{keywords_at_risk}, \code{left}, \code{percent_in_use}, \code{conf_low}, \code{conf_high}.

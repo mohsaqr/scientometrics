@@ -52,19 +52,8 @@ fields. With \code{table}, it returns the main table of one field. \code{\link[=
 hands over every table of the set, further tables included, as a named
 list.
 }
-\examples{
-papers <- data.frame(
-  authors = c("Saqr, M.; Tedre, M.", "Saqr, M.", "Tedre, M."),
-  keywords = c("MOOC; Chatbot", "MOOC", "Learning analytics"),
-  journal = c("Journal A", "Journal B", "Journal A"),
-  year = c(2020, 2021, 2021)
-)
-# A set of tables comes from an earlier name used without a field.
-every_field <- suppressWarnings(frequencies(papers))
-every_field
-get_results(every_field, analysis = "keywords")
-}
 \seealso{
 \code{\link[=get_results]{get_results()}} for every table of the set; \code{\link[=keyword_descriptives]{keyword_descriptives()}},
 \code{\link[=keyword_thresholds]{keyword_thresholds()}}, \code{\link[=keyword_concentration]{keyword_concentration()}} and \code{\link[=keyword_distribution]{keyword_distribution()}}, which make it.
 }
+\keyword{internal}

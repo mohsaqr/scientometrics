@@ -251,6 +251,7 @@ test_that("figure_network() refuses a communities that is not one method", {
 })
 
 test_that("figure_bands() draws one mark per paper, in every variation", {
+  skip_on_cran()
   # Four papers a year: AI on 10 papers, MOOC on 10, LMS on 4.
   yearly <- data.frame(
     PY = rep(2018:2022, each = 4),

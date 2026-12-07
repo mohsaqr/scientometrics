@@ -155,6 +155,7 @@ test_that("network_measures() refuses what chooses among papers on a network alr
 })
 
 test_that("the overview of a corpus prints one line for each leading paper and entry", {
+  skip_on_cran()
   papers <- audit_papers()
   overview <- calm(data_descriptives(papers, references = FALSE))
   printed <- utils::capture.output(print(overview, n = 2))
@@ -175,6 +176,7 @@ test_that("the overview of a corpus prints one line for each leading paper and e
 })
 
 test_that("the overview draws the leading entries of every field in one figure, or one figure each", {
+  skip_on_cran()
   papers <- audit_papers()
   overview <- calm(data_descriptives(papers, references = FALSE))
   grDevices::pdf(NULL)

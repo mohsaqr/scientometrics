@@ -6,6 +6,7 @@ cleaned <- \(...) suppressMessages(keyword_clean(papers, ...))$keywords
 distinct <- \(...) length(unique(trimws(unlist(strsplit(cleaned(...), ";", fixed = TRUE)))))
 
 test_that("the default is conservative: only capitals and spacing are the same keyword", {
+  skip_if_not(l10n_info()[["UTF-8"]], "letters with an accent have no capitals in the C locale of Linux")
   # Hand-written: 16 written forms; "Learning Analytics" and "learning  analytics" are one, nothing else.
   expect_identical(cleaned(), c("MOOC; CHATBOTS; LEARNING ANALYTICS; NA\u00cfVE BAYES",
                                 "MOOCS; CHATBOT; LEARNING ANALYTICS; NAIVE BAYES",
@@ -18,6 +19,7 @@ test_that("the default is conservative: only capitals and spacing are the same k
 })
 
 test_that("each kind of `include` merges its own variants and no other", {
+  skip_if_not(l10n_info()[["UTF-8"]], "letters with an accent have no capitals in the C locale of Linux")
   # Plurals: MOOC/MOOCs, Chatbot/Chatbots, Case study/Case studies. Three fewer.
   expect_equal(distinct(include = "plurals"), 12L)
   expect_identical(cleaned(include = "plurals")[1:2], c("MOOC; CHATBOT; LEARNING ANALYTICS; NA\u00cfVE BAYES",
@@ -39,6 +41,7 @@ test_that("each kind of `include` merges its own variants and no other", {
 })
 
 test_that("a kind that was not asked for never merges", {
+  skip_if_not(l10n_info()[["UTF-8"]], "letters with an accent have no capitals in the C locale of Linux")
   # Invariant: asking for more kinds can only give fewer or as many keywords.
   expect_lte(distinct(include = c("plurals", "hyphens")), distinct(include = "plurals"))
   expect_lte(distinct(include = "all"), distinct(include = c("plurals", "hyphens")))
@@ -58,6 +61,7 @@ test_that("`include` is checked, and the choice does not leak into the next call
 })
 
 test_that("`include = \"all\"` is every kind named, and leaves seven keywords counted by hand", {
+  skip_if_not(l10n_info()[["UTF-8"]], "letters with an accent have no capitals in the C locale of Linux")
   every <- cleaned(include = "all")
   expect_identical(every, cleaned(include = c("punctuation", "hyphens", "accents", "plurals", "brackets")))
   # Hand-read: MOOC, CHATBOT, LEARNING ANALYTICS, NAIVE BAYES, CASE STUDY, AI, VOICE ASSISTANT.

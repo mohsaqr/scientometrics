@@ -57,7 +57,6 @@ papers <- data.frame(
 top <- source_descriptives(papers)
 if (requireNamespace("gt", quietly = TRUE)) {
   table <- result_format(top)
-  print(table)
 }
 if (requireNamespace("gt", quietly = TRUE)) {
   latex <- result_format(top, format = "latex", title = TRUE)

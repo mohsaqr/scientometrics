@@ -101,6 +101,7 @@ test_that("authorship_trends() gives one row per indicator, per indicator and ye
 })
 
 test_that("authorship_trends() agrees with the verbs that measure the same thing", {
+  skip_on_cran()
   papers <- status_papers()
   years <- get_results(quiet(authorship_trends(papers, detailed = TRUE, window = 2, period = 3)), "years")
   of <- \(name, column = "value") years[[column]][years$indicator == name]

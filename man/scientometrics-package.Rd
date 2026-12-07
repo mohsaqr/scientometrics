@@ -52,9 +52,6 @@ functions (\code{\link[=figure_bar]{figure_bar()}}, \code{\link[=figure_bands]{f
 choose another. Printing a result names the figures that apply to it.
 \item \code{\link[=get_results]{get_results()}} takes the tables of a result.
 }
-
-The earlier names work for one more version with a warning: see
-\link{renamed}.
 }
 
 \references{
@@ -74,12 +71,12 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Mohammed Saqr \email{saqr@saqr.me} (\href{https://orcid.org/0000-0001-5881-3109}{ORCID}) [copyright holder]
+\strong{Maintainer}: Sonsoles López-Pernas \email{sonsoles.lopez@uef.fi} (\href{https://orcid.org/0000-0002-9621-1392}{ORCID}) [copyright holder]
 
 Authors:
 \itemize{
+  \item Sonsoles López-Pernas \email{sonsoles.lopez@uef.fi} (\href{https://orcid.org/0000-0002-9621-1392}{ORCID}) [copyright holder]
   \item Mohammed Saqr \email{saqr@saqr.me} (\href{https://orcid.org/0000-0001-5881-3109}{ORCID}) [copyright holder]
-  \item Sonsoles López-Pernas (\href{https://orcid.org/0000-0002-9621-1392}{ORCID}) [copyright holder]
 }
 
 }

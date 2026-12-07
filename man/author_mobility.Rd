@@ -62,8 +62,9 @@ A \code{scientometrics_result}. Its main table \code{authors} has one row
 per mobile author, most papers first: \code{rank}, \code{name}, \code{type}
 (\code{"migrant"} or \code{"traveller"}), \code{direction} (of a traveller),
 \code{origin} (the places of the first year), \code{destination} (the first new
-place), \code{destinations} (every new place, in the order of the first
-paper from each), \code{first_year}, \code{move_year} (the year of the first
+place; \code{NA} for a non-directional traveller), \code{destinations} (every new
+place, in the order of the first paper from each; \code{NA} when none is
+added), \code{first_year}, \code{move_year} (the year of the first
 paper from a new place), \code{last_year}, \code{papers}, \code{places}, \code{returned}
 (of a migrant) and \code{followed_by} (\code{"identifier"} or \code{"name"}: how the
 author was followed from paper to paper). Further tables, taken with
@@ -101,12 +102,20 @@ first year are the \strong{origin}. Following Robinson-Garcia et al. (2019):
 \item a \strong{migrant} is later affiliated, in at least one year, without any
 place of the origin: the tie with the origin is broken. \code{returned} says
 whether a place of the origin comes back in a later year;
-\item a \strong{traveller} adds a place while every year keeps a place of the
-origin. A traveller is \code{"directional"} when the origin is one place, and
-\code{"nondirectional"} when the first year already holds several places, so
-that no one place is the origin;
+\item a \strong{traveller} has several places, and every year keeps a place of the
+origin. A traveller is \code{"directional"} when the origin is one place and
+another is added later, and \code{"nondirectional"} when the first year
+already holds several places, so that no one place is the origin. A
+non-directional traveller need not add a place: an author in Japan and
+Korea in the first year and in Japan afterwards is one;
 \item an author always in one place is \strong{not mobile}.
 }
+
+A change of spelling is not a move. Capitals are overlooked, and a country
+written two ways (\code{"USA"}, \code{"United States"}) is one country, as in
+\code{\link[=country_collaboration]{country_collaboration()}}; England, Scotland, Wales and Northern Ireland
+are the United Kingdom. A country written under several names is shown
+under the one they share on the map (\code{"UK"}).
 
 Only what the papers show is seen: a move that leaves no paper before or
 after it is not found, and the year of a move is the year of the first

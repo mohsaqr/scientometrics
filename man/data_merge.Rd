@@ -50,8 +50,11 @@ is then written into \code{origin_merge}, for every record of the call; a
 message says so. A new bibliography cannot take the name of a source
 that another one already holds.
 
-A bibliography read by bibnets (list-columns) is first made tidy with
-\code{\link[=data_bibnets]{data_bibnets()}}; a bibliometrix data frame with \code{\link[=data_tidy]{data_tidy()}}.
+A bibliography read by bibnets is first made tidy with
+\code{\link[=data_bibnets]{data_bibnets()}}. It is known by the columns every reader of bibnets
+gives: \code{id}, \code{title}, \code{year}, \code{journal}, and \code{authors} and \code{keywords} or
+\code{references} as list-columns. Any other data frame is made tidy with
+\code{\link[=data_tidy]{data_tidy()}} and keeps its \code{id} as \code{origin_id}.
 
 Each database writes authors and references in its own way. bibliometrix
 (\code{mergeDbSources()}) empties the cited

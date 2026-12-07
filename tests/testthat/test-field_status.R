@@ -399,6 +399,7 @@ test_that("a series too short to test has no trend, and three values no p-value"
 })
 
 test_that("the result prints in words, in a document and as a figure", {
+  skip_on_cran()
   found <- quiet(field_trends(trend_papers()))
   shown <- capture.output(print(found))
   expect_match(shown[1L], "^Field status, 2011 to 2022: 21 indicators over 12 years")

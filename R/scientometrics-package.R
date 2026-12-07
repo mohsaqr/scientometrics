@@ -42,9 +42,6 @@
 #'   choose another. Printing a result names the figures that apply to it.
 #' * [get_results()] takes the tables of a result.
 #'
-#' The earlier names work for one more version with a warning: see
-#' [renamed].
-#'
 #' @references
 #' López-Pernas, S., Saqr, M., & Apiola, M. (2023). Scientometrics: A concise
 #' introduction and a detailed methodology for mapping the scientific field of

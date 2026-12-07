@@ -150,6 +150,7 @@ lotka_fit <- function(...) {
 }
 
 test_that("the tests of fit of Lotka's law measure the distance from the law, with p-values by simulation", {
+  skip_on_cran()
   # Three authors with one paper and one with three: the shares with k papers or fewer are 0.75, 0.75, 1; the
   # inverse-square law gives 1, 1 + 1/4 and 1 + 1/4 + 1/9 over zeta(2) = pi^2 / 6. The largest gap is the last.
   few <- data.frame(authors = c("a", "b", "c", "d", "d", "d"), year = 2020, stringsAsFactors = FALSE)

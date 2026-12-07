@@ -119,13 +119,15 @@ papers <- data_tidy(data.frame(
 merges <- review_suggest(papers, meaning = FALSE)
 merges
 # A language model is asked only with a key (key_set()) or a local server.
-\dontrun{
+\donttest{
+if (interactive()) {
 merges <- review_ai(merges, model = "gpt-5-mini")
 merges <- review_ai(merges, model = "claude-haiku-5-5",
                  instructions = "The papers are on behaviour change.")
 merges <- review_ai(merges, model = "gemma3n", url = "http://localhost:11434/v1")
 merges <- review_ai(merges, model = "claude-sonnet-5-5", again = "unsure")
 as.data.frame(merges)
+}
 }
 }
 \seealso{
