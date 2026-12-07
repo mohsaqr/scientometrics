@@ -1,85 +1,146 @@
 # scientometrics
 
-`scientometrics` is an R package for the analysis of scientific literature. The package reads the exports of
-bibliographic databases, cleans the records, and returns tables and figures on the papers, authors, sources,
-keywords, countries, institutions, citations and networks of a field.
+**Bibliometric analysis for science of science**
+
+`scientometrics` is an R package for the study of research fields from bibliographic records. Besides
+traditional bibliometric analysis, it offers modern science of science analyses: the development of research
+fields, research trends, the mobility of researchers, gender dynamics, and comparative trends between groups,
+countries and regions.
+
+Records are imported from Scopus, Web of Science, OpenAlex, Dimensions, Lens, PubMed, Cochrane and Crossref.
+
+| Question | Analysis | Functions |
+|---|---|---|
+| Development of a field | Growth, life cycle, 21 indicators of collaboration, renewal, themes and openness | `field()`, `data_descriptives()` |
+| Research trends | Rising and declining topics, theme evolution, vocabulary turnover, citation bursts | `keywords()`, `themes()`, `vocabulary()`, `reference_bursts()` |
+| Mobility | Migrants and travellers between countries and between institutions | `author_mobility()` |
+| Gender dynamics | Authorship, byline positions, retention, citations and homophily by gender | `gender_infer()`, `gender_authorship()`, `gender_homophily()` |
+| Comparative trends | Any subject by gender, Global South and North, country, journal or period | `compare =` |
+| Research community | Newcomers, turnover, survival, team size and impact | `authors()`, `authorship()`, `team_impact()` |
+| Knowledge base and impact | Cited works, disruption, novelty, normalised citations, h-index | `references()`, `citations()`, `paper_novelty()` |
+| Networks | Co-authorship, co-citation, coupling, keyword co-occurrence | `networks()`, `network_coupling()`, `plot_network()` |
 
 ## Installation
-
-From CRAN:
 
 ```r
 install.packages("scientometrics")
 ```
 
-The development version, from GitHub:
+The development version is on GitHub:
 
 ```r
 # install.packages("remotes")
 remotes::install_github("mohsaqr/scientometrics")
 ```
 
-R 4.4 or later is required. Two optional packages are on CRAN: `bibnets` (networks) and `sbert` (keyword
-meaning). The inference of gender from first names requires `genderdata`:
+R 4.4 or later is required. Networks use the optional packages `bibnets` and `cograph`. The inference of gender
+from first names uses `gender` and `genderdata`:
 
 ```r
+install.packages("gender")
 install.packages("genderdata", repos = "https://mohsaqr.r-universe.dev")
 ```
 
-## Example
-
-`computational_thinking` is a corpus of 760 papers included in the package.
+## Import and cleaning
 
 ```r
 library(scientometrics)
 
-top_keywords <- keyword_descriptives(computational_thinking, n = 5)
-top_keywords
-plot(top_keywords)
+scopus <- data_read("scopus.csv")
+wos <- data_read("savedrecs.txt")
+papers <- data_merge(scopus, wos)
+papers <- data_clean(papers)
 ```
 
-The most frequent keywords are computational thinking (731 papers, 96.2%) and programming education (129
-papers, 17.0%).
+`data_clean()` removes duplicates and unifies the names of authors, keywords, institutions and countries.
 
-An analysis of a database export begins with import and cleaning.
+The examples below use two corpora included in the package: `computational_thinking` (760 papers) and
+`gendernordics` (3,410 papers on gender equality).
+
+## Development of a field
 
 ```r
-papers <- data_read("scopus.csv")
-papers <- data_clean(papers)
-overview <- data_descriptives(papers)
-overview
+development <- field(computational_thinking, analysis = "trends", span = c(2010, 2026))
+plot(development, measure = c("collaboration", "openness"), rolling = 3)
 ```
 
-`data_formats()` lists the supported databases.
+![Collaboration and openness by year](man/figures/README-field.png)
 
-## Function names
+Papers with authors in several countries increase from 0% in 2010 to 20.0% in 2026, by 1.14 percentage points
+per year (95% CI 0.62 to 1.47). Open-access papers increase from 0% to 90.1%.
 
-| Form | Content | Example |
-|---|---|---|
-| Subject | All analyses of a subject | `authors()`, `keywords()`, `countries()` |
-| Subject and analysis | One analysis | `author_hindex()`, `keyword_trends()` |
-| `get_results()` | Tables of a result | `get_results(trends, table = "tests")` |
-| `plot()` | Figure of a result | `plot(trends)` |
+## Research trends
 
-`n` sets the number of entries in a table and figure: 20 by default, `n = "all"` for every entry.
+```r
+topics <- keywords(computational_thinking, analysis = "trends", span = c(2010, 2026), n = 12,
+                   remove = "computational thinking")
+plot_bands(topics)
+```
 
-## Functions
+![Papers of twelve keywords over time](man/figures/README-trends.png)
 
-| Subject | Functions |
+Each line is a paper and each diamond the mean year. Elementary school students and block-based programming
+are rising topics (blue); junior high school students is a declining topic (orange).
+
+## Mobility
+
+```r
+moved <- author_mobility(computational_thinking)
+plot(moved, type = "map")
+```
+
+![Moves of authors between countries](man/figures/README-mobility.png)
+
+Of 371 authors with at least two papers, 9 are migrants, who left the country of origin, and 9 are
+travellers, who kept a country of origin and published from others. `level = "institution"` follows moves between institutions.
+
+## Gender dynamics
+
+```r
+gendered <- gender_infer(gendernordics)
+positions <- authors(gendered, analysis = "positions", gender = "compared")
+plot(positions, type = "gender")
+```
+
+![Byline positions of women and men](man/figures/README-gender.png)
+
+Women hold 71.4% of the authorships with an assigned gender, 75.6% of first and 73.1% of last positions. Sole
+authorship accounts for 14.4% of the authorships of women and 8.9% of those of men.
+
+## Comparative trends
+
+`compare` runs an analysis for each group of papers.
+
+```r
+regions <- keywords(computational_thinking, analysis = "trends", compare = "north_south",
+                    remove = "computational thinking")
+plot(regions)
+
+keywords(gendered, compare = "gender")                        # gender of the first author
+authorship(computational_thinking, compare = "north_south")   # Global South and Global North
+citations(computational_thinking, compare = "country")        # countries
+```
+
+Programming education is a keyword of 33.8% of the papers of the Global South and 14.7% of the papers of the
+Global North.
+
+## Results
+
+| Call | Content |
 |---|---|
-| Reading and shaping | `data_read()`, `data_bibnets()`, `data_tidy()`, `data_bibliometrix()`, `data_merge()`, `data_long()`, `data_wide()`, `data_filter()`, `data_subset()`, `data_completeness()` |
-| Duplicates | `data_duplicates()`, `data_deduplicate()` |
-| Cleaning | `data_clean()`, `author_clean()`, `keyword_clean()`, `institution_clean()`, `reference_clean()`, `data_replace()`, `institution_list()`, `reference_list()` |
-| Adding fields | `country_extract()`, `keyword_extract()`, `gender_infer()` |
-| Keyword review | `review_suggest()`, `review_ai()`, `review_write()`, `review_read()`; keys with `key_set()`, `key_get()`, `key_list()`, `key_remove()` |
-| Describing | `data_descriptives()`, `keyword_descriptives()`, `keyword_thresholds()`, `keyword_concentration()`, `keyword_distribution()`, `keyword_trends()`, `field_growth()`, `authorship_collaboration()`, `country_collaboration()`, `citation_ranking()`, `author_hindex()`, `author_dominance()`, `authorship_lotka()`, `source_bradford()`, `keyword_combinations()`, `keyword_cooccurrence()`, `field_lifecycle()`, `keyword_timing()` |
-| Authors | `author_positions()`, `authorship_order()`, `authorship_turnover()`, `authorship_joiners()`, `authorship_survival()`, `gender_authorship()`, `author_production()`, `gender_homophily()`, `team_impact()` |
-| Citation impact | `citation_normalised()`, `citation_percentiles()`, `citation_disruption()`, `paper_novelty()` |
-| Cited references | `reference_ranking()`, `reference_years()`, `reference_periods()`, `reference_extract()`, `reference_age()`, `reference_turnover()`, `reference_survival()`, `reference_trajectories()`, `reference_concentration()`, `reference_bursts()`, `reference_match()`, `citation_local()`, `citation_historiograph()` |
-| Structure and networks | `network_of()`, `network_measures()`, `plot_network()`, `plot_map()`, `theme_structure()`, `theme_map()`, `theme_evolution()`, `three_fields()`, `network_coupling()` |
-| Results and output | `get_results()`, `plot_save()`, `result_format()` |
+| `keywords(papers)` | Main analyses of a subject |
+| `keyword_trends(papers)` | One analysis |
+| `get_results(trends, table = "tests")` | A table of a result, as a data frame |
+| `plot(trends)`, `plot_bands(trends)` | Figures of a result |
+| `plot_save()` | Figure sized for print |
 
-Each help page describes the method and the source of the method.
+## Documentation
+
+The [tutorial](https://pak.dynasite.org/scientometrics/articles/index.html) has a chapter for each subject, including
+[the development of a field](https://pak.dynasite.org/scientometrics/articles/field-development.html), [keywords](https://pak.dynasite.org/scientometrics/articles/keywords.html),
+[mobility](https://pak.dynasite.org/scientometrics/articles/mobility.html), [gender](https://pak.dynasite.org/scientometrics/articles/gender.html),
+[comparison of groups](https://pak.dynasite.org/scientometrics/articles/comparison.html) and [networks](https://pak.dynasite.org/scientometrics/articles/networks.html). Each help page
+describes the method.
 
 ## Related publications
 

@@ -1,3 +1,8 @@
+# scientometrics 0.4.10
+
+* New README, with examples on field development, research trends, mobility,
+  gender dynamics and comparative trends.
+
 # scientometrics 0.4.9
 
 * The help pages of the statistical functions define each estimator, the

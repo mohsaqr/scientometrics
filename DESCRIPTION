@@ -1,6 +1,6 @@
 Package: scientometrics
 Title: Bibliometric Analysis for Science of Science
-Version: 0.4.9
+Version: 0.4.10
 Authors@R: c(
     person("Sonsoles", "López-Pernas", email = "sonsoles.lopez@uef.fi", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0002-9621-1392")),
@@ -13,9 +13,10 @@ Description: Reads, cleans and analyses bibliographic records for scientometric
     merges them, removes duplicates, and unifies the names of authors, keywords,
     institutions and countries. Describes authors, sources, countries, keywords,
     references and citations, with their trends over time, concentration, Lotka's
-    and Bradford's laws, and citation indices. Further analyses cover themes,
-    collaboration, author mobility, the gender of authors, and the comparison of
-    groups of papers.
+    and Bradford's laws, and citation indices. Besides traditional
+    bibliometric analysis, it offers science of science analyses: the development
+    of research fields, research trends, author mobility, gender dynamics, and
+    comparative trends between groups, countries and regions.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Language: en-GB
