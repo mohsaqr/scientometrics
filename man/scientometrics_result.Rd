@@ -113,7 +113,7 @@ its column for two things), \code{"count"} (its papers) or \code{"none"}.}
 
 \item{combined}{For a figure of several panels: \code{TRUE} (the default) for
 the panels in one figure, \code{FALSE} for one figure per panel (the periods
-of \code{every}, the entries of \code{\link[=figure_panels]{figure_panels()}}, the indicators of a
+of \code{every}, the entries of \code{\link[=plot_panels]{plot_panels()}}, the indicators of a
 comparison). A figure of one panel is the same either way. For a
 \code{\link[=field_trends]{field_trends()}}, \code{\link[=vocabulary_trends]{vocabulary_trends()}} or \code{\link[=authorship_trends]{authorship_trends()}} result:
 \code{TRUE} (default) draws one figure with a panel per indicator; \code{FALSE}
@@ -203,6 +203,6 @@ as.data.frame(spread, table = "summary")
 plot(top)
 }
 \seealso{
-\code{\link[=get_results]{get_results()}} for every table at once; \code{\link[=figure_save]{figure_save()}} to
+\code{\link[=get_results]{get_results()}} for every table at once; \code{\link[=plot_save]{plot_save()}} to
 write the figure to a file.
 }

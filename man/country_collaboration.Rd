@@ -51,7 +51,7 @@ it), \code{percent} (the same in percent), \code{scp}, \code{mcp}, \code{mcp_rat
 when \code{data} has citation counts, \code{citations} (the sum over the country's
 papers; \code{NA} when one of them has no count) and \code{citations_per_paper}.
 With \code{every}, a first column \code{period}. \code{plot(x, type = "map")} draws the
-countries on a world map; \code{\link[=figure_map]{figure_map()}} does the same from the papers and
+countries on a world map; \code{\link[=plot_map]{plot_map()}} does the same from the papers and
 adds the links between countries.
 
 Raises \code{scientometrics_bad_input} when \code{data} is not a data frame with
@@ -102,5 +102,5 @@ country_collaboration(papers)
 \seealso{
 \code{\link[=country_extract]{country_extract()}} to read the countries from the addresses;
 \code{\link[=country_descriptives]{country_descriptives()}} and its \code{counting} for shares of
-papers; \code{\link[=figure_map]{figure_map()}}.
+papers; \code{\link[=plot_map]{plot_map()}}.
 }

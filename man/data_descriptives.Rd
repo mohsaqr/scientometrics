@@ -196,6 +196,6 @@ plot(authors)
 \code{\link[=keyword_concentration]{keyword_concentration()}}, \code{\link[=keyword_distribution]{keyword_distribution()}}, \code{\link[=keyword_trends]{keyword_trends()}},
 \code{\link[=field_growth]{field_growth()}}, \code{\link[=authorship_collaboration]{authorship_collaboration()}}, \code{\link[=authorship_lotka]{authorship_lotka()}},
 \code{\link[=source_bradford]{source_bradford()}}, \code{\link[=author_hindex]{author_hindex()}}, \code{\link[=citation_ranking]{citation_ranking()}},
-\code{\link[=country_collaboration]{country_collaboration()}}, \code{\link[=author_dominance]{author_dominance()}}, \code{\link[=figure_save]{figure_save()}} to write every
+\code{\link[=country_collaboration]{country_collaboration()}}, \code{\link[=author_dominance]{author_dominance()}}, \code{\link[=plot_save]{plot_save()}} to write every
 figure of the analysis to a folder.
 }

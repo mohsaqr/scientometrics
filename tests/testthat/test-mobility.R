@@ -90,7 +90,7 @@ test_that("author_mobility() refuses bad input by class", {
 test_that("the flows of author_mobility() are drawn on a map of the world", {
   skip_if_not_installed("maps")
   moved <- quietly(author_mobility(mobile_papers()))
-  drawn <- figure_map(moved)
+  drawn <- plot_map(moved)
   expect_s3_class(drawn, "ggplot")
   built <- ggplot2::ggplot_build(drawn)
   # One arrow per flow between two countries of the map: Finland to Sweden, Norway to Spain, Peru to Kenya.
@@ -100,6 +100,39 @@ test_that("the flows of author_mobility() are drawn on a map of the world", {
   expect_identical(nrow(built$data[[4L]]), 9L)
   expect_s3_class(plot(moved, type = "map"), "ggplot")
   expect_error(plot(moved, type = "globe"), class = "scientometrics_bad_input")
+})
+
+test_that("the moves of author_mobility() are a directed cograph network sized by in-degree", {
+  skip_if_not_installed("bibnets")
+  skip_if_not_installed("cograph")
+  # Three authors into Sweden from two countries (two of them from Finland), one back from Sweden to Finland.
+  papers <- data.frame(authors = rep(c("A", "B", "C", "D"), each = 2),
+                       country = c("Finland", "Sweden", "Finland", "Sweden", "Norway", "Sweden", "Sweden", "Finland"),
+                       year = rep(c(2018, 2020), 4), stringsAsFactors = FALSE)
+  moved <- quietly(author_mobility(papers))
+  network <- .mo_network(as.data.frame(moved), attr(moved, "describe"))
+  expect_true(cograph::is_directed(network))
+  expect_identical(cograph::get_meta(network)$splot$defaults$scale_nodes_by, "indegree")
+  nodes <- cograph::get_nodes(network)$label
+  edges <- cograph::get_edges(network)
+  links <- paste(nodes[edges$from], nodes[edges$to], edges$weight)
+  expect_setequal(links, c("Finland Sweden 2", "Norway Sweden 1", "Sweden Finland 1"))
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+  expect_s3_class(plot(moved, type = "network"), "cograph_network")
+  expect_invisible(plot(moved, type = "network"))
+  expect_s3_class(plot_network(moved, layout = "circle"), "cograph_network")
+})
+
+test_that("author_mobility() reads the institutions of each author, not those of the paper", {
+  # Author A is at X and Y, author B at Y: the paper lists X and Y, which by place would put A at X and B at Y.
+  papers <- data.frame(authors = c("A; B", "A; B"), institutions = c("X; Y", "Y; Z"),
+                       author_institutions = c("X | Y; Y", "Y; Z"), year = c(2018, 2020), stringsAsFactors = FALSE)
+  moved <- as.data.frame(quietly(author_mobility(papers, level = "institution")))
+  expect_identical(moved$name, c("A", "B"))
+  expect_identical(moved$type, c("traveller", "migrant"))
+  expect_identical(moved$origin, c("X; Y", "Y"))
+  expect_identical(moved$destination, c(NA, "Z"))
 })
 
 test_that("authors without an identifier are not merged into one author", {

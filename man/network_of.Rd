@@ -110,8 +110,8 @@ Two entries are linked when they appear in the same paper. The arguments
 bibnets) are those of bibnets, with the same defaults and the same
 meaning; nothing is added to them and nothing is chosen for them. The
 data is first cut to \code{span} and, with \code{remove}, the values to leave out
-are taken from the column the network is built from. \code{\link[=figure_network]{figure_network()}}
-and \code{\link[=figure_map]{figure_map()}} take the same arguments.
+are taken from the column the network is built from. \code{\link[=plot_network]{plot_network()}}
+and \code{\link[=plot_map]{plot_map()}} take the same arguments.
 }
 \examples{
 papers <- data.frame(
@@ -128,7 +128,7 @@ if (requireNamespace("bibnets", quietly = TRUE)) {
 }
 }
 \seealso{
-\code{\link[=figure_network]{figure_network()}} and \code{\link[=figure_map]{figure_map()}} to draw the network,
+\code{\link[=plot_network]{plot_network()}} and \code{\link[=plot_map]{plot_map()}} to draw the network,
 \code{\link[=keyword_cooccurrence]{keyword_cooccurrence()}} for the links between two different fields,
 \code{\link[bibnets:author_network]{bibnets::author_network()}}.
 }

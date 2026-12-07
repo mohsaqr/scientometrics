@@ -348,23 +348,23 @@ test_that("data_descriptives() does not depend on the order of the papers", {
   expect_identical(get_results(forward)[same], get_results(backward)[same])
 })
 
-# ---- figure_save() and print() of a set of figures ----------------------------------------
+# ---- plot_save() and print() of a set of figures ----------------------------------------
 
-test_that("figure_save() sizes a figure as asked and refuses bad sizes by class", {
+test_that("plot_save() sizes a figure as asked and refuses bad sizes by class", {
   papers <- data.frame(SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A"), PY = c(2020, 2020, 2021, 2022))
   top <- .frequencies(papers, what = "sources")
   file <- tempfile(fileext = ".png")
   on.exit(unlink(file), add = TRUE)
-  saved <- figure_save(top, file, width = 100, dpi = 72)
+  saved <- plot_save(top, file, width = 100, dpi = 72)
   # Without a height, 0.62 of the width for a figure of one panel.
   expect_equal(c(saved$width_mm, saved$height_mm), c(100, 62))
   expect_true(file.exists(file))
   expect_identical(saved$figure, "top")
-  expect_error(figure_save(top, tempfile(fileext = ".pdf"), dpi = 0), class = "scientometrics_bad_input")
-  expect_error(figure_save(top, tempfile(fileext = ".pdf"), text_size = -1), class = "scientometrics_bad_input")
-  expect_error(figure_save(top, c("a.pdf", "b.pdf")), class = "scientometrics_bad_input")
+  expect_error(plot_save(top, tempfile(fileext = ".pdf"), dpi = 0), class = "scientometrics_bad_input")
+  expect_error(plot_save(top, tempfile(fileext = ".pdf"), text_size = -1), class = "scientometrics_bad_input")
+  expect_error(plot_save(top, c("a.pdf", "b.pdf")), class = "scientometrics_bad_input")
   report <- suppressMessages(data_descriptives(papers, current_year = 2026))
-  expect_error(figure_save(report, tempfile(), type = "lines"), class = "scientometrics_bad_input")
+  expect_error(plot_save(report, tempfile(), type = "lines"), class = "scientometrics_bad_input")
 })
 
 test_that("print() of a set of figures draws each and returns the set invisibly", {

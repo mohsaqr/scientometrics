@@ -1992,7 +1992,7 @@ reference_periods <- function(data, width = 5, n = 10, cited_span = NULL, identi
   counts$name <- factor(label[order_of], levels = label)
   ggplot2::ggplot(counts, ggplot2::aes(x = .data$citing_year, y = .data$citations)) +
     ggplot2::geom_col(fill = .bb_palette[1L], width = 0.8) +
-    ggplot2::facet_wrap(ggplot2::vars(.data$name), scales = "free_y", labeller = ggplot2::label_wrap_gen(width = 30)) +
+    ggplot2::facet_wrap(ggplot2::vars(.data$name), scales = "free_y", labeller = ggplot2::label_wrap_gen(width = 24L)) +
     ggplot2::scale_x_continuous(breaks = .bb_whole_breaks(3L)) +
     ggplot2::labs(x = "Citing year", y = "Citing papers") +
     .bb_theme()

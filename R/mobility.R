@@ -163,8 +163,12 @@
 #'   author in the order of the authors: for countries the column `country`
 #'   that [country_extract()] adds (or `AU_CO`).
 #' @param level The places compared: `"country"` (the default) or
-#'   `"institution"`, which needs a column `institutions` with one entry per
-#'   author.
+#'   `"institution"`. The institution of each author is read from the
+#'   addresses of Scopus CSV, Web of Science, Dimensions and PubMed exports.
+#'   Records of the OpenAlex API state it in the column
+#'   `author_institutions`, which [institution_clean()] adds to the other
+#'   exports, so that merges made there count. Other data needs a column
+#'   `institutions` with one entry per author.
 #' @param n The mobile authors shown, those with most papers first: a whole
 #'   number, or `Inf` or `"all"` for every one. Default 20. It is the same
 #'   authors everywhere: the table `authors` lists them, and both figures
@@ -188,9 +192,13 @@
 #' @param sep The separator between the authors of a paper. Default `";"`.
 #' @param plot Whether to draw as well: `FALSE` (the default) or `TRUE`, the
 #'   flows of the authors shown, migrants and travellers apart. `plot(x, type
-#'   = "map")` and [figure_map()] draw those flows as arrows on a map of the
+#'   = "map")` and [plot_map()] draw those flows as arrows on a map of the
 #'   world, each country shaded by its migrants in less its migrants out
-#'   among the authors shown.
+#'   among the authors shown. `plot(x, type = "network")` draws them as a
+#'   directed network, an arrow from each origin to each destination as wide
+#'   as its authors, and a node as large as its in-degree, the number of
+#'   places its arrivals come from. [plot_network()] draws the same and takes
+#'   the arguments of [cograph::splot()].
 #'
 #' @return A `scientometrics_result`. Its main table `authors` has one row
 #'   per mobile author, most papers first: `rank`, `name`, `type`
@@ -257,7 +265,13 @@ author_mobility <- function(data, level = c("country", "institution"), n = 20, m
   .bb_one_string(sep, "sep")
   data <- .bb_check(data)
   data <- .bb_span(data, span)
-  place_column <- if (level == "country") "AU_CO" else "AU_UN"
+  # The institution of each author is read here from the addresses, unless the data names it already. What
+  # institution_clean() says of the papers is not said: the message below counts the authors.
+  if (level == "institution" && !"author_institutions" %in% names(data) &&
+      all(c("C1", "authors_with_addresses", "authors_short") %in% names(data)) && any(!is.na(data$authors_with_addresses))) {
+    data <- suppressMessages(.institutions_clean(data, output = "minimal"))
+  }
+  place_column <- if (level == "country") "AU_CO" else if ("author_institutions" %in% names(data)) "author_institutions" else "AU_UN"
   .bb_needs(data, c("AU", "PY", place_column))
   long <- .mo_authorships(data, place_column, sep, by_name)
   if (nrow(long) == 0L && !by_name && attr(long, "no_identifier") > 0L) {
@@ -389,11 +403,11 @@ author_mobility <- function(data, level = c("country", "institution"), n = 20, m
   if (length(parts) == 0L) NULL else paste(parts, collapse = "; ")
 }
 
-# The flows of the authors shown, migrants and travellers apart; or, with `type = "map"`, those flows on a map
-# of the world.
+# The flows of the authors shown, migrants and travellers apart; with `type = "map"`, those flows on a map of the
+# world; with `type = "network"`, as arrows between places.
 .bb_plot_mobility <- function(table, about, type = "flows") {
-  if (!(is.character(type) && length(type) == 1L && type %in% c("flows", "map"))) {
-    .bad_input("`type` must be \"flows\" or \"map\" for a result of author_mobility()")
+  if (!(is.character(type) && length(type) == 1L && type %in% c("flows", "map", "network"))) {
+    .bad_input("`type` must be \"flows\", \"map\" or \"network\" for a result of author_mobility()")
   }
   shown <- .mo_shown(table, about)
   if (type == "map") return(.mo_map(about, shown))
@@ -418,6 +432,21 @@ author_mobility <- function(data, level = c("country", "institution"), n = 20, m
     ggplot2::labs(title = about$title, caption = .mo_note(shown), x = "Authors", y = NULL, fill = NULL, linetype = NULL) +
     .bb_theme() +
     ggplot2::theme(legend.position = "top", panel.grid.major.y = ggplot2::element_blank())
+}
+
+# The moves of the authors shown as a network for plot_network(): an arrow from each origin to each destination, as
+# wide as its authors, and a node as large as its in-degree.
+.mo_network <- function(table, about) {
+  flows <- .mo_shown(table, about)$flows
+  if (nrow(flows) == 0L) {
+    .no_figure("none of the authors shown moves from one place to another: there is no flow to draw")
+  }
+  links <- data.frame(from = flows$from, to = flows$to, weight = flows$authors, stringsAsFactors = FALSE)
+  made <- bibnets::to_cograph(links, directed = TRUE)
+  made$meta$splot <- list(renderer = "network", defaults = utils::modifyList(.an_style(made, links, TRUE), list(
+    # few links in several separate groups: a layout that keeps two linked places near each other
+    layout = "kk", arrow_size = 0.7, label_size = 0.7)))
+  made
 }
 
 # The world with each country shaded by its net migrants among the authors shown (those who came less those who

@@ -235,5 +235,5 @@ using random walks. \emph{Journal of Graph Algorithms and Applications},
 }
 \seealso{
 \code{\link[=networks]{networks()}} for networks built and measured with
-cograph; \code{\link[=network_of]{network_of()}} for the network; \code{\link[=figure_network]{figure_network()}} to draw it.
+cograph; \code{\link[=network_of]{network_of()}} for the network; \code{\link[=plot_network]{plot_network()}} to draw it.
 }

@@ -92,19 +92,19 @@ test_that("`plot` draws and gives the same result back", {
   # Every analysis has the argument, last, and off by default.
   expect_true(all(vapply(.analyses, \(name) isFALSE(formals(get(name))$plot), logical(1))))
   # The figures of a result: named when it is printed, each a function, a wrong one refused.
-  expect_output(print(plain), "Figures: plot\\(x\\), figure_lines\\(x\\), figure_bands\\(x\\)")
-  expect_s3_class(figure_lines(plain), "ggplot")
-  expect_s3_class(figure_panels(plain), "ggplot")
-  expect_s3_class(figure_bar(keyword_descriptives(yearly, current_year = 2026)), "ggplot")
-  expect_error(figure_lines(yearly), class = "scientometrics_bad_input")
+  expect_output(print(plain), "Figures: plot\\(x\\), plot_lines\\(x\\), plot_bands\\(x\\)")
+  expect_s3_class(plot_lines(plain), "ggplot")
+  expect_s3_class(plot_panels(plain), "ggplot")
+  expect_s3_class(plot_bar(keyword_descriptives(yearly, current_year = 2026)), "ggplot")
+  expect_error(plot_lines(yearly), class = "scientometrics_bad_input")
 })
 
 test_that("no exported function starts with a verb: each starts with a subject of the convention", {
   subjects <- c("data", "author", "authorship", "keyword", "vocabulary", "theme", "reference", "citation", "paper",
-                "source", "country", "institution", "type", "team", "gender", "field", "network", "figure", "result",
+                "source", "country", "institution", "type", "team", "gender", "field", "network", "plot", "result",
                 "key", "review")
   kept <- c(names(.subjects), "networks", "network_of", "network_measures", "three_fields",
-            "plot_alluvials", "knit_print", "get_results")
+            "knit_print", "get_results")
   exported <- setdiff(getNamespaceExports("scientometrics"), kept)
   exported <- exported[!grepl("^\\.__", exported)]
   expect_identical(exported[!(sub("_.*$", "", exported) %in% subjects)], character(0))
@@ -223,8 +223,9 @@ test_that("plot() of several analyses gives an argument to the figures that take
   expect_error(plot(whole, FALSE), class = "scientometrics_bad_input")
 })
 
-test_that("the names of the functions before 0.1.7 and fun() are not exported", {
+test_that("the earlier names of the functions and fun() are not exported", {
   earlier <- c("describe", "frequencies", "trends", "distribution", "keys", "growth", "cited", "read_data", "clean_data",
-               "keyword_status", "author_survival", "plot_bar", "data_search", "result_get", "fun")
+               "keyword_status", "author_survival", "plot_alluvials", "figure_bar", "figure_save", "data_search",
+               "result_get", "fun")
   expect_identical(intersect(earlier, getNamespaceExports("scientometrics")), character(0))
 })

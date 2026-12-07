@@ -304,12 +304,33 @@ test_that("network_coupling() refuses bad arguments with a classed error", {
   expect_error(network_coupling(coupled[c("SR", "PY", "TC")]), class = "scientometrics_bad_input")
 })
 
-test_that("network_coupling() draws the map", {
+test_that("network_coupling() draws the network with cograph, and the map when asked", {
   skip_if_not_installed("bibnets")
   skip_if_not_installed("igraph")
-  figure <- plot(network_coupling(coupled))
-  expect_s3_class(figure, "ggplot")
-  expect_no_error(ggplot2::ggplot_build(figure))
+  skip_if_not_installed("cograph")
+  result <- suppressMessages(network_coupling(coupled))
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+  drawn <- plot(result)
+  expect_s3_class(drawn, "cograph_network")
+  # Every document of this small network is a node.
+  expect_identical(cograph::n_nodes(drawn), nrow(get_results(result, "documents")))
+  map <- plot(result, type = "map")
+  expect_no_error(ggplot2::ggplot_build(map))
+  expect_identical(map$labels$y, "Impact (rank)")
+  expect_error(plot(result, type = "rose"), class = "scientometrics_bad_input")
+})
+
+test_that("the coupling network drawn holds each cluster in proportion to its size", {
+  skip_if_not_installed("bibnets")
+  # Every pair of nine linked; clusters of six and of three.
+  pairs <- utils::combn(letters[1:9], 2)
+  links <- data.frame(from = pairs[1, ], to = pairs[2, ], weight = 1)
+  members <- data.frame(name = letters[1:9], cluster = rep(1:2, c(6, 3)), pagerank = 9:1 / 45)
+  drawn <- .ff_drawn(links, letters[1:9], members, most = 3L)
+  # Two of the six and one of the three, the first of each.
+  expect_setequal(drawn$nodes$id, c("a", "b", "g"))
+  expect_setequal(paste(drawn$links$from, drawn$links$to), c("a b", "a g", "b g"))
 })
 
 # bibliometrix's couplingMap() run on the network bibnets builds: its internal network() is

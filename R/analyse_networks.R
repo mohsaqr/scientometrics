@@ -304,8 +304,8 @@
 #' network period by period.
 #'
 #' The result is a `cograph_network`: every function of cograph takes it, and
-#' [figure_network()] draws it, with its communities when asked
-#' (`figure_network(x, communities = TRUE)`).
+#' [plot_network()] draws it, with its communities when asked
+#' (`plot_network(x, communities = TRUE)`).
 #'
 #' @details
 #' **Building.** bibnets builds the network, with its own arguments under
@@ -428,7 +428,7 @@
 #'   such as `"closeness"` or `"pagerank"`. `NULL`: none, and the result has
 #'   no table `"measures"`. On thousands of nodes betweenness takes minutes;
 #'   `n` keeps a network small.
-#' @param plot Draw the network as well, with [figure_network()]? Default
+#' @param plot Draw the network as well, with [plot_network()]? Default
 #'   `FALSE`.
 #' @param window The years of a period, to build one network per period.
 #'   Default `NULL`: one network of all the papers.
@@ -558,7 +558,7 @@
 #'   get_results(authors, "edges")
 #'   get_results(authors, "properties")
 #'   get_results(authors, "construction")
-#'   figure_network(authors, communities = TRUE)
+#'   plot_network(authors, communities = TRUE)
 #'   # Each paper adds 1 in all: 1/3 to each link of the paper of three authors.
 #'   shared <- networks(papers, network = "authors", counting = "paper")
 #'   get_results(shared, "edges")
@@ -567,7 +567,7 @@
 #'   networks(papers, network = "authors", by = "keywords")
 #'   networks(papers, network = "authors", window = 3)
 #' }
-#' @seealso [figure_network()] to draw the network, [network_of()] for the links
+#' @seealso [plot_network()] to draw the network, [network_of()] for the links
 #'   alone, [theme_map()] for the themes of a keyword network;
 #'   [bibnets::to_cograph()], [cograph::centrality()],
 #'   [cograph::communities()], [cograph::network_summary()].
@@ -600,7 +600,7 @@ networks <- function(data,
     made <- .an_multipartite(data, network, if (!n_given) 15 else top_n,
                              if (missing(measures)) c("degree", "strength") else measures, sep, span, remove, threshold)
     if (!(isTRUE(plot) || isFALSE(plot))) .bad_input("`plot` must be TRUE or FALSE")
-    if (plot) print(figure_alluvial(made))
+    if (plot) print(plot_alluvial(made))
     return(made)
   }
   what <- .bb_arg(network)
@@ -681,7 +681,7 @@ networks <- function(data,
     made$meta$construction <- .an_construction(papers, what, type, column, grammar, attention, reduce, reduced$kept,
                                                prepared$note, built, by, by_column, place_unused)
     # How cograph draws it unless told otherwise (cograph's `meta$splot` contract): an argument given to
-    # cograph::splot() or figure_network() comes before these, and these before cograph's own defaults.
+    # cograph::splot() or plot_network() comes before these, and these before cograph's own defaults.
     made$meta$splot <- list(renderer = "network", defaults = .an_style(made, reduced$links, directed))
     # What cograph measures: the network as a whole, and each node.
     made$meta$properties <- .an_properties(made)
@@ -705,7 +705,7 @@ networks <- function(data,
   build <- .an_builder(what, type, column, grammar, attention, NULL, earlier$rest, by_column)
   if (is.null(window)) {
     made <- as_network(build(prepared$data), data)
-    if (plot) figure_network(made)
+    if (plot) plot_network(made)
     return(made)
   }
   # One network per period, built by bibnets::temporal_network() with the same arguments.
@@ -719,7 +719,7 @@ networks <- function(data,
   made <- Map(\(built, span) as_network(built, data[!is.na(year) & year >= span[1L] & year <= span[2L], , drop = FALSE]),
               periods, ends)
   # The network of each period is drawn in turn, as the one network is.
-  if (plot) invisible(lapply(made, figure_network))
+  if (plot) invisible(lapply(made, plot_network))
   structure(made, class = c("scientometrics_networks", "list"))
 }
 
@@ -860,7 +860,7 @@ print.scientometrics_networks <- function(x, ...) {
 #' @return `x`, invisibly, unchanged. Called for what it writes to the
 #'   console.
 #'
-#' @seealso [networks()], [get_results()], [figure_network()]
+#' @seealso [networks()], [get_results()], [plot_network()]
 #' @examples
 #' papers <- data.frame(
 #'   AU = c("SAQR M;LOPEZ-PERNAS S", "SAQR M;TEDRE M", "LOPEZ-PERNAS S;TEDRE M;SAQR M"),

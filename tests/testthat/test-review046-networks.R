@@ -49,8 +49,8 @@ test_that("groups with one beginning are drawn apart", {
   papers <- data.frame(keywords = c("alpha; beta", "alpha; gamma"), year = 2020:2021,
                        journal = paste0(strrep("Common journal of computing ", 2), c("A", "B")))
   x <- quiet(keyword_cooccurrence(papers, by = "sources"))
-  expect_identical(nlevels(figure_stacked(x)$data$group), 2L)
-  expect_identical(nlevels(figure_rose(x)$data$group), 2L)
+  expect_identical(nlevels(plot_stacked(x)$data$group), 2L)
+  expect_identical(nlevels(plot_rose(x)$data$group), 2L)
 })
 
 test_that("a network of several kinds reads strong ties as short ways, keeps a threshold and refuses what it lacks", {

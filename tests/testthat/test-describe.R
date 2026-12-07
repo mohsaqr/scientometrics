@@ -804,20 +804,20 @@ test_that("plot(type = \"highlight\" / \"panels\", measure =) put the asked meas
 })
 
 
-test_that("figure_save() writes a figure sized for print and reports it", {
+test_that("plot_save() writes a figure sized for print and reports it", {
   papers <- data.frame(SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A"), PY = c(2020, 2020, 2021, 2022),
                        stringsAsFactors = FALSE)
   file <- tempfile(fileext = ".pdf")
-  saved <- figure_save(.frequencies(papers, what = "sources"), file, width = 120)
+  saved <- plot_save(.frequencies(papers, what = "sources"), file, width = 120)
   expect_identical(names(saved), c("figure", "file", "width_mm", "height_mm", "note"))
   expect_true(file.exists(file) && file.size(file) > 0)
   expect_equal(saved$width_mm, 120)
   expect_equal(saved$height_mm, 120 * 0.62)
   # Several panels make a taller figure.
-  paneled <- figure_save(.trends(papers, what = "sources", n = 2), tempfile(fileext = ".pdf"),
+  paneled <- plot_save(.trends(papers, what = "sources", n = 2), tempfile(fileext = ".pdf"),
                          type = "highlight", measure = "papers")
   expect_equal(paneled$height_mm, 160 * 0.95)
-  expect_equal(figure_save(.frequencies(papers, what = "sources"), tempfile(fileext = ".png"), height = 50,
+  expect_equal(plot_save(.frequencies(papers, what = "sources"), tempfile(fileext = ".png"), height = 50,
                            dpi = 72)$height_mm, 50)
 })
 
@@ -837,14 +837,14 @@ test_that("every figure has no title and one size of text", {
   expect_equal(printed$layers[[2]]$aes_params$size, 6 / ggplot2::.pt)
 })
 
-test_that("figure_save() writes every figure of a report into a folder", {
+test_that("plot_save() writes every figure of a report into a folder", {
   skip_on_cran()
   papers <- data.frame(SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A"),
                        AU = c("A X;B Y", "A X", "B Y", "C Z"), PY = c(2020, 2020, 2021, 2022),
                        TC = c(3, 0, 1, 2), stringsAsFactors = FALSE)
   report <- suppressMessages(data_descriptives(papers, references = FALSE))
   folder <- file.path(tempfile(), "figures")
-  saved <- figure_save(report, folder)
+  saved <- plot_save(report, folder)
   # An analysis is a list of parts; one figure per table it lists, under the table's flat name.
   expect_identical(saved$figure, summary(report)$table)
   written <- !is.na(saved$file)
@@ -853,14 +853,14 @@ test_that("figure_save() writes every figure of a report into a folder", {
   expect_identical(sort(basename(saved$file[written])), sort(list.files(folder)))
 })
 
-test_that("figure_save() refuses bad input by class", {
+test_that("plot_save() refuses bad input by class", {
   papers <- data.frame(SO = c("JOURNAL A", "JOURNAL B"), PY = c(2020, 2021), stringsAsFactors = FALSE)
   top <- .frequencies(papers, what = "sources")
-  expect_error(figure_save(top, tempfile(fileext = ".jpg")), class = "scientometrics_bad_input")
-  expect_error(figure_save(top, tempfile(fileext = ".pdf"), width = 0), class = "scientometrics_bad_input")
-  expect_error(figure_save(top, tempfile(fileext = ".pdf"), height = -1), class = "scientometrics_bad_input")
-  expect_error(figure_save(papers, tempfile(fileext = ".pdf")), class = "scientometrics_bad_input")
-  expect_error(figure_save(top, tempfile(fileext = ".pdf"), type = "index"), class = "scientometrics_bad_input")
+  expect_error(plot_save(top, tempfile(fileext = ".jpg")), class = "scientometrics_bad_input")
+  expect_error(plot_save(top, tempfile(fileext = ".pdf"), width = 0), class = "scientometrics_bad_input")
+  expect_error(plot_save(top, tempfile(fileext = ".pdf"), height = -1), class = "scientometrics_bad_input")
+  expect_error(plot_save(papers, tempfile(fileext = ".pdf")), class = "scientometrics_bad_input")
+  expect_error(plot_save(top, tempfile(fileext = ".pdf"), type = "index"), class = "scientometrics_bad_input")
 })
 
 

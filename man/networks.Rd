@@ -90,7 +90,7 @@ such as \code{"closeness"} or \code{"pagerank"}. \code{NULL}: none, and the resu
 no table \code{"measures"}. On thousands of nodes betweenness takes minutes;
 \code{n} keeps a network small.}
 
-\item{plot}{Draw the network as well, with \code{\link[=figure_network]{figure_network()}}? Default
+\item{plot}{Draw the network as well, with \code{\link[=plot_network]{plot_network()}}? Default
 \code{FALSE}.}
 
 \item{window}{The years of a period, to build one network per period.
@@ -194,8 +194,8 @@ works, and which paper cites which. With \code{window}, it builds the same
 network period by period.
 
 The result is a \code{cograph_network}: every function of cograph takes it, and
-\code{\link[=figure_network]{figure_network()}} draws it, with its communities when asked
-(\code{figure_network(x, communities = TRUE)}).
+\code{\link[=plot_network]{plot_network()}} draws it, with its communities when asked
+(\code{plot_network(x, communities = TRUE)}).
 }
 \details{
 \strong{Building.} bibnets builds the network, with its own arguments under
@@ -293,7 +293,7 @@ if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("cograph", q
   get_results(authors, "edges")
   get_results(authors, "properties")
   get_results(authors, "construction")
-  figure_network(authors, communities = TRUE)
+  plot_network(authors, communities = TRUE)
   # Each paper adds 1 in all: 1/3 to each link of the paper of three authors.
   shared <- networks(papers, network = "authors", counting = "paper")
   get_results(shared, "edges")
@@ -355,7 +355,7 @@ measure of intellectual structure. \emph{Journal of the American Society for
 Information Science}, 32(3), 163-171. \doi{10.1002/asi.4630320302}
 }
 \seealso{
-\code{\link[=figure_network]{figure_network()}} to draw the network, \code{\link[=network_of]{network_of()}} for the links
+\code{\link[=plot_network]{plot_network()}} to draw the network, \code{\link[=network_of]{network_of()}} for the links
 alone, \code{\link[=theme_map]{theme_map()}} for the themes of a keyword network;
 \code{\link[bibnets:to_cograph]{bibnets::to_cograph()}}, \code{\link[cograph:centrality]{cograph::centrality()}},
 \code{\link[cograph:communities]{cograph::communities()}}, \code{\link[cograph:network_summary]{cograph::network_summary()}}.

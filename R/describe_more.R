@@ -35,8 +35,8 @@
 #' bibnets) are those of bibnets, with the same defaults and the same
 #' meaning; nothing is added to them and nothing is chosen for them. The
 #' data is first cut to `span` and, with `remove`, the values to leave out
-#' are taken from the column the network is built from. [figure_network()]
-#' and [figure_map()] take the same arguments.
+#' are taken from the column the network is built from. [plot_network()]
+#' and [plot_map()] take the same arguments.
 #'
 #' @inheritParams keyword_descriptives
 #' @param network The nodes: `"authors"` (default), `"keywords"`,
@@ -93,7 +93,7 @@
 #'                         similarity = "jaccard")
 #'   print(jaccard)
 #' }
-#' @seealso [figure_network()] and [figure_map()] to draw the network,
+#' @seealso [plot_network()] and [plot_map()] to draw the network,
 #'   [keyword_cooccurrence()] for the links between two different fields,
 #'   [bibnets::author_network()].
 #' @export
@@ -378,7 +378,8 @@ network_of <- function(data,
     middle <- data.frame(region = largest$region, long = largest$long[, "middle"], lat = largest$lat[, "middle"])
     # The links are those bibnets returns: `from`, `to` and `weight`.
     ends <- data.frame(from = on_map(links$from), to = on_map(links$to), papers = links$weight)
-    ends <- ends[!is.na(ends$from) & !is.na(ends$to), ]
+    # Two names of one region (England and Scotland) have no line between them.
+    ends <- ends[!is.na(ends$from) & !is.na(ends$to) & ends$from != ends$to, ]
     at <- \(region, column) middle[[column]][match(region, middle$region)]
     lines <- data.frame(x = at(ends$from, "long"), y = at(ends$from, "lat"), xend = at(ends$to, "long"),
                         yend = at(ends$to, "lat"), papers = ends$papers)
@@ -483,7 +484,7 @@ network_of <- function(data,
 #'   latex <- result_format(top, format = "latex", title = TRUE)
 #'   cat(latex)
 #' }
-#' @seealso [figure_save()] for the figures, [keyword_descriptives()] and the other
+#' @seealso [plot_save()] for the figures, [keyword_descriptives()] and the other
 #'   describing verbs for the results.
 #' @export
 result_format <- function(x, n = NULL, format = c("gt", "latex"), case = c("title", "asis"), title = FALSE) {

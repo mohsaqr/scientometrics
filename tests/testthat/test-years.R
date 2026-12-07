@@ -99,7 +99,7 @@ test_that("combined = FALSE gives the panels of any figure of several panels, on
   expect_identical(nrow(plot(by_period)$data), nrow(together$data))
   # A panel per entry is a figure per entry.
   trends <- hush(keyword_trends(papers, n = 3))
-  panels <- figure_panels(trends, combined = FALSE)
+  panels <- plot_panels(trends, combined = FALSE)
   expect_s3_class(panels, "scientometrics_figures")
   expect_length(panels, 3L)
   expect_no_error(invisible(lapply(unclass(panels), ggplot2::ggplot_build)))

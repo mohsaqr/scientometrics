@@ -30,18 +30,18 @@ test_that("the five figure verbs are plot(type =), and refuse what they cannot d
   papers <- data.frame(SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A", "JOURNAL C", "JOURNAL B"),
                        PY = c(2020, 2020, 2021, 2022, 2022, 2023))
   sources <- .describe(papers, "sources")
-  expect_s3_class(figure_bar(sources), "ggplot")
-  expect_s3_class(figure_marimekko(sources), "ggplot")
-  expect_s3_class(figure_waffle(sources), "ggplot")
-  expect_identical(figure_bar(sources)$labels, plot(sources, type = "bars")$labels)
+  expect_s3_class(plot_bar(sources), "ggplot")
+  expect_s3_class(plot_marimekko(sources), "ggplot")
+  expect_s3_class(plot_waffle(sources), "ggplot")
+  expect_identical(plot_bar(sources)$labels, plot(sources, type = "bars")$labels)
   # An alluvial plot needs a table by period; a data frame is not a result.
-  expect_error(plot_alluvials(sources), class = "scientometrics_bad_input")
-  expect_error(figure_bar(papers), class = "scientometrics_bad_input")
+  expect_error(plot_alluvial(sources), class = "scientometrics_bad_input")
+  expect_error(plot_bar(papers), class = "scientometrics_bad_input")
   by_period <- .describe(papers, "sources", every = 2)
-  expect_s3_class(figure_marimekko(by_period), "ggplot")
-  expect_s3_class(figure_waffle(by_period), "ggplot")
+  expect_s3_class(plot_marimekko(by_period), "ggplot")
+  expect_s3_class(plot_waffle(by_period), "ggplot")
   skip_if_not_installed("treemapify")
-  expect_s3_class(figure_treemap(by_period), "ggplot")
+  expect_s3_class(plot_treemap(by_period), "ggplot")
 })
 
 test_that("periods are named by the years of the data they hold", {

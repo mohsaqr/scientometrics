@@ -1,5 +1,5 @@
 # networks(): the network of bibnets for every kind of node and link, returned as a cograph network with
-# its measures; figure_network() draws it with cograph. The edges of a small network are checked by hand, the rest
+# its measures; plot_network() draws it with cograph. The edges of a small network are checked by hand, the rest
 # against bibnets and cograph themselves.
 
 skip_if_not_installed("bibnets")
@@ -141,18 +141,18 @@ test_that("bad input is refused by class", {
   expect_error(networks(papers, network = "countries"), class = bad)
 })
 
-test_that("figure_network() draws a network with cograph, in the style the network carries", {
+test_that("plot_network() draws a network with cograph, in the style the network carries", {
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off(), add = TRUE)
   network <- hush(networks(team_papers(), network = "authors"))
   expect_equal(cograph::get_meta(network)$splot$defaults$layout, "gephi")
-  expect_s3_class(figure_network(network), "cograph_network")
-  expect_s3_class(figure_network(network, communities = TRUE), "cograph_network")
-  expect_s3_class(figure_network(network, communities = "walktrap", layout = "circle"), "cograph_network")
+  expect_s3_class(plot_network(network), "cograph_network")
+  expect_s3_class(plot_network(network, communities = TRUE), "cograph_network")
+  expect_s3_class(plot_network(network, communities = "walktrap", layout = "circle"), "cograph_network")
   expect_s3_class(hush(networks(team_papers(), network = "authors", plot = TRUE)), "cograph_network")
   # Any network: edges as a table, and a matrix of weights.
-  expect_s3_class(figure_network(get_results(network, "edges")), "cograph_network")
-  expect_s3_class(figure_network(data.frame(from = c("a", "a"), to = c("b", "c"))), "cograph_network")
+  expect_s3_class(plot_network(get_results(network, "edges")), "cograph_network")
+  expect_s3_class(plot_network(data.frame(from = c("a", "a"), to = c("b", "c"))), "cograph_network")
 })
 
 # ---- counting, similarity and the measures, by hand (2026-12-01) ---------------------------------------------
@@ -285,20 +285,20 @@ test_that("several kinds of node give a multipartite network, with the links cou
   expect_error(networks(papers, network = c("countries", "keywords"), n = 0), class = bad)
 })
 
-test_that("figure_alluvial() draws a multipartite network with blocks as tall as their papers in the figure", {
+test_that("plot_alluvial() draws a multipartite network with blocks as tall as their papers in the figure", {
   papers <- data.frame(
     AU_CO = c("SPAIN", "SPAIN", "SPAIN", "FINLAND", "JAPAN"),
     DE = c("MOOC", "MOOC", "FEEDBACK", "MOOC", "FEEDBACK"),
     stringsAsFactors = FALSE)
   two <- hush(networks(papers, network = c("countries", "keywords")))
-  drawn <- figure_alluvial(two)
+  drawn <- plot_alluvial(two)
   expect_s3_class(drawn, "ggplot")
   # Spain is on three of the five links by weight and is not first in the alphabet: its block is the tallest.
   blocks <- drawn$layers[[2L]]$data
   countries <- blocks[tolower(blocks$label) %in% c("spain", "finland", "japan"), ]
   tallest <- countries$label[which.max(countries$ymax - countries$ymin)]
   expect_identical(tolower(tallest), "spain")
-  expect_s3_class(figure_alluvial(two, label_size = 2, flow_fill = "grey30"), "ggplot")
+  expect_s3_class(plot_alluvial(two, label_size = 2, flow_fill = "grey30"), "ggplot")
   one_kind <- hush(networks(data.frame(AU = c("A;B", "A;C"), PY = 2020:2021), network = "authors"))
-  expect_error(figure_alluvial(one_kind), class = "scientometrics_bad_input")
+  expect_error(plot_alluvial(one_kind), class = "scientometrics_bad_input")
 })

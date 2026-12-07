@@ -22,8 +22,12 @@ author in the order of the authors: for countries the column \code{country}
 that \code{\link[=country_extract]{country_extract()}} adds (or \code{AU_CO}).}
 
 \item{level}{The places compared: \code{"country"} (the default) or
-\code{"institution"}, which needs a column \code{institutions} with one entry per
-author.}
+\code{"institution"}. The institution of each author is read from the
+addresses of Scopus CSV, Web of Science, Dimensions and PubMed exports.
+Records of the OpenAlex API state it in the column
+\code{author_institutions}, which \code{\link[=institution_clean]{institution_clean()}} adds to the other
+exports, so that merges made there count. Other data needs a column
+\code{institutions} with one entry per author.}
 
 \item{n}{The mobile authors shown, those with most papers first: a whole
 number, or \code{Inf} or \code{"all"} for every one. Default 20. It is the same
@@ -53,9 +57,13 @@ that has no identifiers at all has no author to follow and is refused.}
 as those outside \code{span} are. Default \code{NULL}: none.}
 
 \item{plot}{Whether to draw as well: \code{FALSE} (the default) or \code{TRUE}, the
-flows of the authors shown, migrants and travellers apart. \code{plot(x, type = "map")} and \code{\link[=figure_map]{figure_map()}} draw those flows as arrows on a map of the
+flows of the authors shown, migrants and travellers apart. \code{plot(x, type = "map")} and \code{\link[=plot_map]{plot_map()}} draw those flows as arrows on a map of the
 world, each country shaded by its migrants in less its migrants out
-among the authors shown.}
+among the authors shown. \code{plot(x, type = "network")} draws them as a
+directed network, an arrow from each origin to each destination as wide
+as its authors, and a node as large as its in-degree, the number of
+places its arrivals come from. \code{\link[=plot_network]{plot_network()}} draws the same and takes
+the arguments of \code{\link[cograph:splot]{cograph::splot()}}.}
 }
 \value{
 A \code{scientometrics_result}. Its main table \code{authors} has one row

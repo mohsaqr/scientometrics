@@ -18,7 +18,7 @@
 #'   the `author_` and `reference_` verbs, and more), each returning a
 #'   result whose tables [get_results()] gives as data frames;
 #' * map: [three_fields()], [network_coupling()] and the network verbs;
-#' * draw for print: `plot()` and [figure_save()]; in a Quarto or R
+#' * draw for print: `plot()` and [plot_save()]; in a Quarto or R
 #'   Markdown document a result is shown as tables ([knit_print]).
 #'
 #' @section How the functions are named:
@@ -37,8 +37,8 @@
 #' * `_descriptives` is one row per entry; `_trends` is year by year with
 #'   tests of trend. `author_` and `keyword_` follow single entries;
 #'   `authorship_`, `vocabulary_` and `field_` the whole.
-#' * `plot = TRUE` in an analysis draws its default figure; the `figure_`
-#'   functions ([figure_bar()], [figure_bands()], [figure_lines()] and more)
+#' * `plot = TRUE` in an analysis draws its default figure; the `plot_`
+#'   functions ([plot_bar()], [plot_bands()], [plot_lines()] and more)
 #'   choose another. Printing a result names the figures that apply to it.
 #' * [get_results()] takes the tables of a result.
 #'

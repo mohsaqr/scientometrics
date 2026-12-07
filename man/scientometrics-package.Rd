@@ -26,7 +26,7 @@ data, a bibliography with one row per paper and plain columns
 the \code{author_} and \code{reference_} verbs, and more), each returning a
 result whose tables \code{\link[=get_results]{get_results()}} gives as data frames;
 \item map: \code{\link[=three_fields]{three_fields()}}, \code{\link[=network_coupling]{network_coupling()}} and the network verbs;
-\item draw for print: \code{plot()} and \code{\link[=figure_save]{figure_save()}}; in a Quarto or R
+\item draw for print: \code{plot()} and \code{\link[=plot_save]{plot_save()}}; in a Quarto or R
 Markdown document a result is shown as tables (\link{knit_print}).
 }
 }
@@ -47,8 +47,8 @@ the result when it analyses (\code{\link[=keyword_trends]{keyword_trends()}}, \c
 \item \verb{_descriptives} is one row per entry; \verb{_trends} is year by year with
 tests of trend. \code{author_} and \code{keyword_} follow single entries;
 \code{authorship_}, \code{vocabulary_} and \code{field_} the whole.
-\item \code{plot = TRUE} in an analysis draws its default figure; the \code{figure_}
-functions (\code{\link[=figure_bar]{figure_bar()}}, \code{\link[=figure_bands]{figure_bands()}}, \code{\link[=figure_lines]{figure_lines()}} and more)
+\item \code{plot = TRUE} in an analysis draws its default figure; the \code{plot_}
+functions (\code{\link[=plot_bar]{plot_bar()}}, \code{\link[=plot_bands]{plot_bands()}}, \code{\link[=plot_lines]{plot_lines()}} and more)
 choose another. Printing a result names the figures that apply to it.
 \item \code{\link[=get_results]{get_results()}} takes the tables of a result.
 }

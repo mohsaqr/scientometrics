@@ -895,7 +895,7 @@ plot.scientometrics_tables <- function(x, ...) {
 #'   it. Default `NULL`: no rolling mean.
 #' @param combined For a figure of several panels: `TRUE` (the default) for
 #'   the panels in one figure, `FALSE` for one figure per panel (the periods
-#'   of `every`, the entries of [figure_panels()], the indicators of a
+#'   of `every`, the entries of [plot_panels()], the indicators of a
 #'   comparison). A figure of one panel is the same either way. For a
 #'   [field_trends()], [vocabulary_trends()] or [authorship_trends()] result:
 #'   `TRUE` (default) draws one figure with a panel per indicator; `FALSE`
@@ -966,7 +966,7 @@ plot.scientometrics_tables <- function(x, ...) {
 #'   `as.data.frame()` raises `scientometrics_bad_input` when `table` is not one
 #'   non-empty string or names no table of the result.
 #'
-#' @seealso [get_results()] for every table at once; [figure_save()] to
+#' @seealso [get_results()] for every table at once; [plot_save()] to
 #'   write the figure to a file.
 #'
 #' @examples
@@ -1435,7 +1435,7 @@ print.scientometrics_result <- function(x, n = NULL, ...) {
   below <- .bb_notes(x)$below
   if (length(below) > 0L) cat("\n", paste(strwrap(below, width = 100), collapse = "\n"), "\n", sep = "")
   kinds <- .figures_of(x)
-  if (length(kinds) > 0L) cat(sprintf("\nFigures: plot(x), %s\n", paste0("figure_", kinds, "(x)", collapse = ", ")))
+  if (length(kinds) > 0L) cat(sprintf("\nFigures: plot(x), %s\n", paste0("plot_", kinds, "(x)", collapse = ", ")))
   invisible(x)
 }
 
@@ -2620,7 +2620,7 @@ citation_ranking <- function(data, n = 20, current_year = as.numeric(format(Sys.
 #'   when `data` has citation counts, `citations` (the sum over the country's
 #'   papers; `NA` when one of them has no count) and `citations_per_paper`.
 #'   With `every`, a first column `period`. `plot(x, type = "map")` draws the
-#'   countries on a world map; [figure_map()] does the same from the papers and
+#'   countries on a world map; [plot_map()] does the same from the papers and
 #'   adds the links between countries.
 #'
 #'   Raises `scientometrics_bad_input` when `data` is not a data frame with
@@ -2638,7 +2638,7 @@ citation_ranking <- function(data, n = 20, current_year = as.numeric(format(Sys.
 #' country_collaboration(papers)
 #' @seealso [country_extract()] to read the countries from the addresses;
 #'   [country_descriptives()] and its `counting` for shares of
-#'   papers; [figure_map()].
+#'   papers; [plot_map()].
 #' @export
 country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
   if (inherits(data, "scientometrics_analysis")) return(.bb_taken(data, "countries", NULL, match.call(), alone = "countries"))
@@ -3629,7 +3629,8 @@ source_bradford <- function(data, n = 20, span = NULL) {
     names_written <- gsub("\\s+", " ", gsub(",", " ", as.character(data$AU)[rows], fixed = TRUE))
     parts <- strsplit(names_written, sep, fixed = TRUE)
     row <- rep.int(rows, lengths(parts))
-    term <- .bb_on_unique(as.character(unlist(parts, use.names = FALSE)), trimws)
+    # Capitals do not make another author or source, as in the other counts.
+    term <- .bb_one_spelling(.bb_on_unique(as.character(unlist(parts, use.names = FALSE)), trimws))
     # The byline is its authors, each once: a blank entry is no author, and an author written twice on a paper
     # has that paper once and is one author of its team. Read before `remove`, which does not make a team smaller.
     written <- !is.na(term) & nzchar(term) & !duplicated(paste(row, term, sep = "\r"))
@@ -3640,7 +3641,7 @@ source_bradford <- function(data, n = 20, span = NULL) {
     place <- sequence(authors_of[authors_of > 0L])
   } else {
     row <- rows
-    term <- as.character(data$SO)[rows]
+    term <- .bb_one_spelling(as.character(data$SO)[rows])
     team <- NULL
     place <- NULL
   }
@@ -4116,7 +4117,7 @@ field_growth <- function(data, year = "PY", drop_last = FALSE, conf_level = 0.95
 #'   [keyword_concentration()], [keyword_distribution()], [keyword_trends()],
 #'   [field_growth()], [authorship_collaboration()], [authorship_lotka()],
 #'   [source_bradford()], [author_hindex()], [citation_ranking()],
-#'   [country_collaboration()], [author_dominance()], [figure_save()] to write every
+#'   [country_collaboration()], [author_dominance()], [plot_save()] to write every
 #'   figure of the analysis to a folder.
 #' @export
 data_descriptives <- function(data, fields = NULL, n = 20, min_papers = c(1, 2, 5, 10, 20, 50, 100), share = c(0.01, 0.05, 0.10),
@@ -4474,7 +4475,7 @@ plot.scientometrics_analysis <- function(x, table = NULL, detailed = FALSE, comb
 #' Write figures to files sized for a printed page
 #'
 #' @description
-#' `figure_save()` writes the figure of one result of a describing verb, or
+#' `plot_save()` writes the figure of one result of a describing verb, or
 #' every figure of an [data_descriptives()], to files sized for a printed page. It
 #' answers how to put the package's figures into a manuscript or a book
 #' without resizing them by hand: the width is given in millimetres, every
@@ -4531,15 +4532,15 @@ plot.scientometrics_analysis <- function(x, table = NULL, detailed = FALSE, comb
 #'   PY = c(2020, 2020, 2021, 2022)
 #' )
 #' top <- source_descriptives(papers)
-#' figure_save(top, tempfile(fileext = ".pdf"))
+#' plot_save(top, tempfile(fileext = ".pdf"))
 #' rising <- source_trends(papers, n = 2)
-#' figure_save(rising, tempfile(fileext = ".pdf"), type = "highlight", measure = "papers")
-#' figure_save(top, tempfile(fileext = ".png"), width = 80, dpi = 300)
+#' plot_save(rising, tempfile(fileext = ".pdf"), type = "highlight", measure = "papers")
+#' plot_save(top, tempfile(fileext = ".png"), width = 80, dpi = 300)
 #' @seealso [data_descriptives()] for every figure of a corpus,
 #'   [plot.scientometrics_result()] for the figures on screen,
 #'   [result_format()] for the tables.
 #' @export
-figure_save <- function(x, path, type = NULL, measure = NULL, width = 160, height = NULL,
+plot_save <- function(x, path, type = NULL, measure = NULL, width = 160, height = NULL,
                         format = c("pdf", "svg", "png", "tiff"), dpi = 600, text_size = 9,
                         case = c("title", "asis")) {
   format <- .bb_arg(format)
@@ -4806,7 +4807,8 @@ plot.scientometrics_result <- function(x, type = NULL, measure = NULL, case = c(
   if (!is.null(rolling) && !isTRUE(.bb_drawing$rolled)) {
     .bad_input("`rolling` is for a figure of values year by year: the trends of the field, of its authorship and its vocabulary, and the papers of each year")
   }
-  drawn
+  # A network is on the device already; a ggplot is drawn when it is printed.
+  if (inherits(drawn, "cograph_network")) invisible(drawn) else drawn
 }
 
 .bb_plot_result <- function(x, type, measure, case, label, combined, n, span, drop) {
@@ -4814,6 +4816,12 @@ plot.scientometrics_result <- function(x, type = NULL, measure = NULL, case = c(
   if (!(isTRUE(combined) || isFALSE(combined))) .bad_input("`combined` must be TRUE or FALSE")
   about <- attr(x, "describe")
   if (!is.null(n)) x <- .bb_first_entries(x, .bb_n(n))
+  # A network is drawn by cograph, as every network of the package is.
+  if (identical(type, "network") && about$kind %in% c("mobility", "coupling_clusters") ||
+      is.null(type) && identical(about$kind, "coupling_clusters")) {
+    if (!is.null(measure)) .bad_input(sprintf("`measure` is not for a result of kind \"%s\"", about$kind))
+    return(plot_network(x))
+  }
   if (combined) return(.bb_uniform(.bb_draw(x, type, measure, case, label)))
   # Any other figure of several panels gives its panels, one figure each; a figure of one panel is given as it is.
   if (!(about$kind %in% c("field_status", "keyword_status", "author_status"))) {
@@ -5023,7 +5031,7 @@ print.scientometrics_figures <- function(x, ...) {
 .bb_bars_most <- 160L
 .bb_bars_cut <- function(table) {
   if (nrow(table) <= .bb_bars_most) return(table)
-  said <- sprintf("the first %d of %s entries are drawn as bars, the most whose names can be read; figure_treemap() draws all of them",
+  said <- sprintf("the first %d of %s entries are drawn as bars, the most whose names can be read; plot_treemap() draws all of them",
                   .bb_bars_most, format(nrow(table), big.mark = ","))
   message("figure: ", said)
   # Fewer are drawn than were asked for: the figure itself says so, under the bars.
@@ -5308,7 +5316,7 @@ print.scientometrics_figures <- function(x, ...) {
   # years, passing over the ones without, so it is not broken into pieces.
   if (measure == "rank") table <- table[table$papers > 0L, ]
   axis <- .bb_trend_axis(table, measure)
-  table$name <- .bb_trend_names(table, width = 72L)  # two lines of the panel title
+  table$name <- .bb_trend_names(table, width = 60L)  # three lines of the panel title
   table$value <- axis$value
   behind <- data.frame(year = table$year, value = table$value, other = table$name)
   cited <- any(!is.na(table$citations_per_paper))
@@ -5327,7 +5335,7 @@ print.scientometrics_figures <- function(x, ...) {
                                 stroke = .bb_lw(0.8), na.rm = TRUE)
   }
   drawn + axis$scale +
-    .bb_panels(position = "bottom", width = 36L) +
+    .bb_panels(position = "bottom", width = 23L) +
     .bb_year_axis(position = "top") +
     ggplot2::labs(title = about$title, x = NULL, y = axis$title) +
     .bb_theme() +

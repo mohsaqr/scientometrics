@@ -360,7 +360,11 @@ three_fields <- function(data, left = "authors", middle = "keywords", right = "s
 #'   `id`, matched to `data` by `id` (see [reference_read()]). The
 #'   references of a paper without a year are not in the table. Default
 #'   `NULL`: the references are in `data`.
-#' @return A `scientometrics_result` with three tables.
+#' @return A `scientometrics_result` with three tables. `plot(x)` draws the
+#'   network: 30 entries, those of highest PageRank of each cluster in
+#'   proportion to its size, with up to three strongest links of each,
+#'   coloured by cluster. `plot(x, type = "map")` places the
+#'   clusters by centrality and impact.
 #'   `get_results(x, "coupling_clusters")` (also `as.data.frame(x)`), one
 #'   row per cluster in the order of their numbers: `cluster`, `label`,
 #'   `size` (members), `centrality`, `impact`, `rank_centrality`,
@@ -592,16 +596,55 @@ network_coupling <- function(data, analysis = c("documents", "authors", "sources
     }, character(1))
   }
   rownames(table) <- NULL
+  drawn <- .ff_drawn(network, node, members)
   members <- members[order(members$cluster, -members$pagerank, members$name, method = "radix"), , drop = FALSE]
   .bb_result(table, "coupling_clusters", analysis,
              sprintf("Coupling map of %s by %s: %d clusters, %s %s", analysis, field, nrow(table),
                      format(nrow(members), big.mark = ","), analysis),
-             list(analysis = analysis, tables = stats::setNames(list(members, stability), c(analysis, "stability"))))
+             list(analysis = analysis, drawn = drawn, tables = stats::setNames(list(members, stability), c(analysis, "stability"))))
+}
+
+# The part of the coupling network a figure can show: `most` entries, those of highest PageRank of each cluster in
+# proportion to its size (Webster's divisors: the k-th of a cluster of s comes at (k - 1/2) / s), and the links
+# between them, pruned by bibnets to the three heaviest of each entry. `node` names the entries in the links.
+.ff_drawn <- function(network, node, members, most = 30L) {
+  ranked <- order(members$cluster, -members$pagerank, members$name, method = "radix")
+  cluster <- members$cluster[ranked]
+  turn <- (stats::ave(cluster, cluster, FUN = seq_along) - 0.5) / stats::ave(cluster, cluster, FUN = length)
+  kept <- utils::head(ranked[order(turn, cluster)], most)
+  links <- network[network$from %in% node[kept] & network$to %in% node[kept], , drop = FALSE]
+  if (nrow(links) > 0L) links <- bibnets::prune(links, top_n = 3)
+  list(nodes = data.frame(id = node[kept], paper = members$name[kept], cluster = members$cluster[kept], stringsAsFactors = FALSE),
+       links = links)
+}
+
+# The network of the clusters of `table` for plot_network(): their entries of about$drawn, in the style of every
+# network, the clusters told by their colours and named in the legend.
+.ff_network <- function(table, about) {
+  nodes <- about$drawn$nodes
+  nodes <- nodes[nodes$cluster %in% table$cluster, , drop = FALSE]
+  links <- about$drawn$links
+  links <- links[links$from %in% nodes$id & links$to %in% nodes$id, , drop = FALSE]
+  if (nrow(links) == 0L) .bad_input("the entries drawn have no link between them")
+  made <- bibnets::to_cograph(links, nodes = nodes[c("id", "paper")], directed = FALSE)
+  cluster <- nodes$cluster[match(cograph::get_nodes(made)$label, nodes$id)]
+  label <- table$label[match(cluster, table$cluster)]
+  # A colour and a shape for each cluster.
+  order_of <- match(cluster, table$cluster)
+  among <- setdiff(.bb_palette, "#000000")
+  forms <- c("circle", "triangle", "square", "diamond", "pentagon")
+  made$meta$splot <- list(renderer = "network", defaults = utils::modifyList(.an_style(made, links, FALSE), list(
+    node_fill = among[(order_of - 1L) %% length(among) + 1L], node_shape = forms[(order_of - 1L) %% length(forms) + 1L],
+    groups = ifelse(is.na(label), paste("Cluster", cluster), sprintf("%d: %s", cluster, .bb_short(label, 38L))),
+    legend = TRUE, legend_position = "bottomleft", legend_size = 0.6, legend_edge_colors = FALSE,
+    layout = "fr")))
+  made
 }
 
 # The clusters by the ranks of their centrality and impact, sized by their members
 # and named beside them; dashed lines at the mean ranks, as in bibliometrix.
-.bb_plot_coupling_clusters <- function(table, about) {
+.bb_plot_coupling_clusters <- function(table, about, type = "map") {
+  if (!identical(type, "map")) .bad_input("`type` must be \"network\" or \"map\" for a result of network_coupling()")
   middle_x <- mean(table$rank_centrality)
   middle_y <- mean(table$rank_impact)
   shown <- table[table$shown, , drop = FALSE]

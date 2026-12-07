@@ -64,6 +64,6 @@ if (requireNamespace("gt", quietly = TRUE)) {
 }
 }
 \seealso{
-\code{\link[=figure_save]{figure_save()}} for the figures, \code{\link[=keyword_descriptives]{keyword_descriptives()}} and the other
+\code{\link[=plot_save]{plot_save()}} for the figures, \code{\link[=keyword_descriptives]{keyword_descriptives()}} and the other
 describing verbs for the results.
 }

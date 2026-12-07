@@ -114,7 +114,11 @@ as those outside \code{span} are. Default \code{NULL}: none.}
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
 }
 \value{
-A \code{scientometrics_result} with three tables.
+A \code{scientometrics_result} with three tables. \code{plot(x)} draws the
+network: 30 entries, those of highest PageRank of each cluster in
+proportion to its size, with up to three strongest links of each,
+coloured by cluster. \code{plot(x, type = "map")} places the
+clusters by centrality and impact.
 \code{get_results(x, "coupling_clusters")} (also \code{as.data.frame(x)}), one
 row per cluster in the order of their numbers: \code{cluster}, \code{label},
 \code{size} (members), \code{centrality}, \code{impact}, \code{rank_centrality},

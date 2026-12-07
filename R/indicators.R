@@ -754,7 +754,7 @@ citation_normalised <- function(data, by = c("papers", "authors", "sources", "co
 #'   get_results(measured, "communities")
 #' }
 #' @seealso [networks()] for networks built and measured with
-#'   cograph; [network_of()] for the network; [figure_network()] to draw it.
+#'   cograph; [network_of()] for the network; [plot_network()] to draw it.
 #' @export
 network_measures <- function(data,
                              network = c("authors", "keywords", "keywords_plus", "countries", "institutions", "sources",

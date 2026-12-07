@@ -36,5 +36,5 @@ if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("cograph", q
 }
 }
 \seealso{
-\code{\link[=networks]{networks()}}, \code{\link[=get_results]{get_results()}}, \code{\link[=figure_network]{figure_network()}}
+\code{\link[=networks]{networks()}}, \code{\link[=get_results]{get_results()}}, \code{\link[=plot_network]{plot_network()}}
 }

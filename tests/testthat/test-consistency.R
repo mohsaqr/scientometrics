@@ -130,7 +130,7 @@ test_that("networks of several periods are drawn when asked and are a set of net
   expect_true(all(vapply(periods, inherits, logical(1), what = "scientometrics_network")))
   expect_output(print(periods), "Networks of")
   drawn <- 0L
-  local_mocked_bindings(figure_network = function(...) drawn <<- drawn + 1L)
+  local_mocked_bindings(plot_network = function(...) drawn <<- drawn + 1L)
   calm(networks(papers, network = "authors", window = 3, measures = NULL, plot = TRUE))
   expect_identical(drawn, length(periods))
 })

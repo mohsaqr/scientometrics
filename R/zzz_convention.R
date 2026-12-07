@@ -1,6 +1,6 @@
 # The naming convention of the package (2 December 2026), in one place.
 #   subject()        the analyses of a subject: authors(), authorship(), keywords() ...
-#   subject_word()   one operation: author_clean(), keyword_trends(), figure_bands(), get_results().
+#   subject_word()   one operation: author_clean(), keyword_trends(), plot_bands(), get_results().
 # The second word is a verb when the function changes or loads data, a noun naming the result when it
 # analyses. This file is collated last: it builds the functions that exist once per subject, gives every
 # analysis its `plot` argument, and keeps the earlier names for one version.
@@ -402,7 +402,7 @@ source_hindex <- .for_subject(.hindex, "sources")
   if (isTRUE(plot)) {
     graphics::plot(result)
   } else {
-    draw <- get0(paste0("figure_", plot), envir = environment(.drawn), mode = "function")
+    draw <- get0(paste0("plot_", plot), envir = environment(.drawn), mode = "function")
     kinds <- if (inherits(result, "scientometrics_result")) .figures_of(result) else character()
     if (is.null(draw) || (length(kinds) > 0L && !(plot %in% kinds))) {
       .bad_input(sprintf("there is no figure \"%s\" for this result%s", plot,
@@ -530,28 +530,28 @@ source_hindex <- .for_subject(.hindex, "sources")
 #' Draw a result as one kind of figure
 #'
 #' @description
-#' Each `figure_` function draws a result in one form. `plot(x)`, or
+#' Each `plot_` function draws a result in one form. `plot(x)`, or
 #' `plot = TRUE` in the call that made the result, draws its default figure;
 #' these functions choose another. Printing a result names the figures that
 #' apply to it.
 #'
 #' For a result of entries by year (`keyword_trends()` and the like):
-#' `figure_lines()`, `figure_highlight()` (each entry over the others in
-#' grey), `figure_panels()` (a panel per entry), `figure_bubble()`,
-#' `figure_index()` (each entry against its first year),
-#' `figure_distribution()` (the shares of each year), `figure_citations()`
-#' (with the citations per paper) and [figure_bands()].
+#' `plot_lines()`, `plot_highlight()` (each entry over the others in
+#' grey), `plot_panels()` (a panel per entry), `plot_bubble()`,
+#' `plot_index()` (each entry against its first year),
+#' `plot_distribution()` (the shares of each year), `plot_citations()`
+#' (with the citations per paper) and [plot_bands()].
 #'
 #' For a result of two fields crossed (`keyword_cooccurrence()` and the
-#' like): `figure_matrix()`, `figure_heatmap()`, `figure_stacked()`,
-#' `figure_contrast()`, `figure_rose()` and [figure_marimekko()].
+#' like): `plot_matrix()`, `plot_heatmap()`, `plot_stacked()`,
+#' `plot_contrast()`, `plot_rose()` and [plot_marimekko()].
 #'
-#' For a ranking of entries see [figure_bar()].
+#' For a ranking of entries see [plot_bar()].
 #'
 #' @param x A result of the package that the figure applies to.
 #' @param n Draw only the first `n` entries of the result: a whole number of
 #'   1 or more. Default `NULL`: every entry the result holds, the same set in
-#'   every kind of figure. `figure_distribution()` gives each of up to nine
+#'   every kind of figure. `plot_distribution()` gives each of up to nine
 #'   entries a band; past nine, the eight most frequent a band each and the
 #'   others one band together, "Other".
 #' @param ... Further arguments of [plot()], such as `measure` or `case`.
@@ -569,55 +569,55 @@ source_hindex <- .for_subject(.hindex, "sources")
 #'          "AI", "AI", "AI", "AI; LMS")
 #' )
 #' topics <- keyword_trends(papers, n = 3)
-#' figure_lines(topics)
-#' figure_panels(topics)
-#' @seealso [figure_bar()], [figure_bands()], [figure_save()]
+#' plot_lines(topics)
+#' plot_panels(topics)
+#' @seealso [plot_bar()], [plot_bands()], [plot_save()]
 #' @export
-figure_lines <- function(x, n = NULL, ...) .bb_plot_kind(x, "lines", n = n, ...)
+plot_lines <- function(x, n = NULL, ...) .bb_plot_kind(x, "lines", n = n, ...)
 
-#' @rdname figure_lines
+#' @rdname plot_lines
 #' @export
-figure_highlight <- function(x, n = NULL, ...) .bb_plot_kind(x, "highlight", n = n, ...)
+plot_highlight <- function(x, n = NULL, ...) .bb_plot_kind(x, "highlight", n = n, ...)
 
-#' @rdname figure_lines
+#' @rdname plot_lines
 #' @export
-figure_panels <- function(x, n = NULL, ...) .bb_plot_kind(x, "panels", n = n, ...)
+plot_panels <- function(x, n = NULL, ...) .bb_plot_kind(x, "panels", n = n, ...)
 
-#' @rdname figure_lines
+#' @rdname plot_lines
 #' @export
-figure_bubble <- function(x, n = NULL, ...) .bb_plot_kind(x, "bubble", n = n, ...)
+plot_bubble <- function(x, n = NULL, ...) .bb_plot_kind(x, "bubble", n = n, ...)
 
-#' @rdname figure_lines
+#' @rdname plot_lines
 #' @export
-figure_index <- function(x, n = NULL, ...) .bb_plot_kind(x, "index", n = n, ...)
+plot_index <- function(x, n = NULL, ...) .bb_plot_kind(x, "index", n = n, ...)
 
-#' @rdname figure_lines
+#' @rdname plot_lines
 #' @export
-figure_distribution <- function(x, n = NULL, ...) .bb_plot_kind(x, "distribution", n = n, ...)
+plot_distribution <- function(x, n = NULL, ...) .bb_plot_kind(x, "distribution", n = n, ...)
 
-#' @rdname figure_lines
+#' @rdname plot_lines
 #' @export
-figure_citations <- function(x, n = NULL, ...) .bb_plot_kind(x, "citations", n = n, ...)
+plot_citations <- function(x, n = NULL, ...) .bb_plot_kind(x, "citations", n = n, ...)
 
-#' @rdname figure_lines
+#' @rdname plot_lines
 #' @export
-figure_matrix <- function(x, n = NULL, ...) .bb_plot_kind(x, "matrix", n = n, ...)
+plot_matrix <- function(x, n = NULL, ...) .bb_plot_kind(x, "matrix", n = n, ...)
 
-#' @rdname figure_lines
+#' @rdname plot_lines
 #' @export
-figure_heatmap <- function(x, n = NULL, ...) .bb_plot_kind(x, "heatmap", n = n, ...)
+plot_heatmap <- function(x, n = NULL, ...) .bb_plot_kind(x, "heatmap", n = n, ...)
 
-#' @rdname figure_lines
+#' @rdname plot_lines
 #' @export
-figure_stacked <- function(x, n = NULL, ...) .bb_plot_kind(x, "stacked", n = n, ...)
+plot_stacked <- function(x, n = NULL, ...) .bb_plot_kind(x, "stacked", n = n, ...)
 
-#' @rdname figure_lines
+#' @rdname plot_lines
 #' @export
-figure_contrast <- function(x, n = NULL, ...) .bb_plot_kind(x, "contrast", n = n, ...)
+plot_contrast <- function(x, n = NULL, ...) .bb_plot_kind(x, "contrast", n = n, ...)
 
-#' @rdname figure_lines
+#' @rdname plot_lines
 #' @export
-figure_rose <- function(x, n = NULL, ...) .bb_plot_kind(x, "rose", n = n, ...)
+plot_rose <- function(x, n = NULL, ...) .bb_plot_kind(x, "rose", n = n, ...)
 
 # ---- subjects ----------------------------------------------------------------------------------
 
