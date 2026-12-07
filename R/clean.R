@@ -286,6 +286,16 @@
                 ifelse(grepl("[[:space:]]", key), trimws(sub("[[:space:]]+[^[:space:]]+$", "", key)), "")))
 }
 
+# The place of each name in the alphabet, the same on every system: family name, then given name, a letter with an
+# accent beside the plain one (Emond with or without its accent comes before Zeta). A name the system cannot write
+# in plain letters keeps its own.
+.au_alphabet <- function(name) {
+  key <- paste(.au_family(name), .au_given(name), sep = "\r")
+  plain <- .bb_translit(key)
+  key <- ifelse(is.na(plain) | grepl("?", plain, fixed = TRUE), key, toupper(plain))
+  match(key, sort(unique(key), method = "radix"))
+}
+
 # The key of a name under several kinds at once (never `initials`, which reads
 # the comma and so comes first: see .au_initials_key()).
 .au_name_key <- function(name, kinds) {

@@ -2236,7 +2236,7 @@ summary.scientometrics_result <- function(object, ...) {
 #' @export
 author_dominance <- function(data, n = 20, sep = ";", span = NULL, every = NULL, remove = NULL) {
   if (inherits(data, "scientometrics_analysis")) {
-    return(.bb_taken(data, "dominance_factor", NULL, match.call(), alone = "dominance_factor"))
+    return(.bb_taken(data, "dominance_factor", NULL, match.call(), n = if (!missing(n)) n, alone = "dominance_factor"))
   }
   remove <- .bb_remove_list(remove)
   data <- .bb_check(data)
@@ -2546,7 +2546,7 @@ author_dominance <- function(data, n = 20, sep = ";", span = NULL, every = NULL,
 #' @export
 citation_ranking <- function(data, n = 20, current_year = as.numeric(format(Sys.Date(), "%Y")), span = NULL,
                          every = NULL) {
-  if (inherits(data, "scientometrics_analysis")) return(.bb_taken(data, "cited", NULL, match.call(), alone = "cited"))
+  if (inherits(data, "scientometrics_analysis")) return(.bb_taken(data, "cited", NULL, match.call(), n = if (!missing(n)) n, alone = "cited"))
   data <- .bb_check(data)
   data <- .bb_span(data, span)
   if (!is.null(every)) return(.bb_every(data, every, \(piece) citation_ranking(piece, n = n, current_year = current_year)))
@@ -2561,7 +2561,8 @@ citation_ranking <- function(data, n = 20, current_year = as.numeric(format(Sys.
                       doi = if ("DI" %in% names(data)) as.character(data$DI) else "",
                       citations = citations,
                       citations_per_year = citations / .bb_age(years, current_year, "citation_ranking"),
-                      normalized_citations = citations / year_mean,
+                      # A year without a citation has no mean to divide by: NA, not NaN.
+                      normalized_citations = ifelse(year_mean > 0, citations / year_mean, NA_real_),
                       stringsAsFactors = FALSE)
   table <- .bb_head(table[order(-table$citations, method = "radix"), ], n)
   .bb_result(table, "cited", "papers",
@@ -2641,7 +2642,7 @@ citation_ranking <- function(data, n = 20, current_year = as.numeric(format(Sys.
 #'   papers; [plot_map()].
 #' @export
 country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
-  if (inherits(data, "scientometrics_analysis")) return(.bb_taken(data, "countries", NULL, match.call(), alone = "countries"))
+  if (inherits(data, "scientometrics_analysis")) return(.bb_taken(data, "countries", NULL, match.call(), n = if (!missing(n)) n, alone = "countries"))
   data <- .bb_check(data)
   data <- .bb_span(data, span)
   if (!is.null(every)) return(.bb_every(data, every, \(piece) country_collaboration(piece, n = n)))
@@ -3442,8 +3443,9 @@ source_bradford <- function(data, n = 20, span = NULL) {
   data <- .bb_check(data)
   data <- .bb_span(data, span)
   .bb_needs(data, "SO")
+  # An empty name is no source.
   written <- as.character(data$SO)
-  counted <- .bb_count(written[!is.na(written)])
+  counted <- .bb_count(written[.bb_cell_filled(data$SO)])
   sources <- length(counted$name)
   if (sources < 2L) .bad_input("Bradford's law needs at least two sources")
   papers <- as.numeric(counted$papers)
@@ -3608,7 +3610,7 @@ source_bradford <- function(data, n = 20, span = NULL) {
                           current_year = as.numeric(format(Sys.Date(), "%Y")), span = NULL, every = NULL,
                           remove = NULL, gender = NULL, position = NULL) {
   what <- .bb_arg(what)
-  if (inherits(data, "scientometrics_analysis")) return(.bb_taken(data, "hindex", what, match.call()))
+  if (inherits(data, "scientometrics_analysis")) return(.bb_taken(data, "hindex", what, match.call(), n = if (!missing(n)) n))
   if (!is.null(gender) && what != "authors") .bad_input("`gender` is for the authors")
   remove <- .bb_remove_list(remove)
   data <- .bb_check(data)
@@ -3842,11 +3844,12 @@ authorship_collaboration <- function(data, year = "PY", sep = ";", span = NULL) 
 # mean of the year-to-year percentage changes, over every pair whose first
 # year has papers (a change from no papers has no percentage). `low` and
 # `high` are the t interval of that mean.
-.bb_average_growth <- function(papers, conf_level = 0.95) {
+.bb_average_growth <- function(papers, conf_level = 0.95, period = seq_along(papers)) {
   none <- c(value = NA_real_, low = NA_real_, high = NA_real_, changes = 0)
   if (length(papers) < 2L) return(none)
   earlier <- papers[-length(papers)]
-  change <- (100 * (papers[-1L] / earlier - 1))[earlier > 0L]
+  # From one year to the next: across a dropped year there is no such change.
+  change <- (100 * (papers[-1L] / earlier - 1))[earlier > 0L & diff(period) == 1]
   if (length(change) == 0L) return(none)
   reach <- if (length(change) > 1L) {
     stats::qt(1 - (1 - conf_level) / 2, df = length(change) - 1L) * stats::sd(change) / sqrt(length(change))
@@ -3944,7 +3947,7 @@ authorship_collaboration <- function(data, year = "PY", sep = ";", span = NULL) 
 #' @seealso [keyword_trends()] for the papers per year, [keyword_descriptives()] for the corpus
 #'   in figures.
 #' @export
-field_growth <- function(data, year = "PY", drop_last = FALSE, conf_level = 0.95, span = NULL) {
+field_growth <- function(data, year = "PY", drop_last = FALSE, conf_level = 0.95, span = NULL, drop = NULL) {
   if (inherits(data, "scientometrics_analysis")) return(.bb_taken(data, "growth", NULL, match.call(), alone = "growth"))
   data <- .bb_check(data)
   data <- .bb_span(data, span, year)
@@ -3954,6 +3957,7 @@ field_growth <- function(data, year = "PY", drop_last = FALSE, conf_level = 0.95
   if (!(is.numeric(conf_level) && length(conf_level) == 1L && !is.na(conf_level) && conf_level > 0 && conf_level < 1)) {
     .bad_input("`conf_level` must be one number between 0 and 1")
   }
+  if (!is.null(drop)) data <- .bb_drop(data, drop, year)
   years <- .bb_near_years(data[[year]])
   years <- years[!is.na(years)]
   if (any(is.infinite(years))) {
@@ -3965,7 +3969,8 @@ field_growth <- function(data, year = "PY", drop_last = FALSE, conf_level = 0.95
   if (!all(whole)) message(sprintf("field_growth: %d papers whose year is not a whole number are left out", sum(!whole)))
   years <- years[whole]
   if (length(years) == 0L) .bad_input(sprintf("`%s` holds no year", year))
-  period <- seq(min(years), max(years) - if (drop_last) 1 else 0)
+  # A year without papers is an observation of 0; a dropped year is no observation.
+  period <- setdiff(seq(min(years), max(years) - if (drop_last) 1 else 0), drop)
   if (length(period) < 3L) .bad_input("the growth of the production needs at least three years")
   papers <- tabulate(match(years, period), nbins = length(period))
   if (sum(papers > 0L) < 2L) .bad_input("the growth of the production needs papers in at least two years")
@@ -3981,7 +3986,7 @@ field_growth <- function(data, year = "PY", drop_last = FALSE, conf_level = 0.95
   observed <- papers[papers > 0L]
   measured <- period[papers > 0L]
   cagr <- round(((observed[length(observed)] / observed[1L])^(1 / (max(measured) - min(measured))) - 1) * 100, 2)
-  average <- .bb_average_growth(papers, conf_level)
+  average <- .bb_average_growth(papers, conf_level, period)
   table <- data.frame(
     measure = c("years", "papers", "growth_percent_per_year", "doubling_time_years", "cagr_percent",
                 "average_growth_percent", "dispersion"),

@@ -26,7 +26,7 @@
   pairs[c("ai_verdict", "ai_name", "ai_reason", "ai_model")] <- rep(list(rep(NA_character_, nrow(pairs))), 4L)
   pairs$ai_confidence <- rep(NA_real_, nrow(pairs))
   pairs$decision <- rep("check", nrow(pairs))
-  structure(list(pairs = pairs, columns = columns, kind = kind, known = known), class = "saqr_proposals")
+  structure(list(pairs = pairs, columns = columns, kind = kind, known = known), class = "scientometrics_suggestions")
 }
 
 #' Tables of suggested keyword merges
@@ -61,7 +61,7 @@
 #' as.data.frame(merges, table = "evidence")
 #' @seealso [review_suggest()], [review_ai()]
 #' @export
-as.data.frame.saqr_proposals <- function(x, row.names = NULL, optional = FALSE,
+as.data.frame.scientometrics_suggestions <- function(x, row.names = NULL, optional = FALSE,
                                          table = c("pairs", "evidence"), ...) {
   table <- .bb_arg(table)
   columns <- switch(table,
@@ -99,7 +99,7 @@ as.data.frame.saqr_proposals <- function(x, row.names = NULL, optional = FALSE,
 #' summary(merges)
 #' @seealso [review_suggest()], [review_ai()]
 #' @export
-summary.saqr_proposals <- function(object, ...) {
+summary.scientometrics_suggestions <- function(object, ...) {
   pairs <- object$pairs
   verdict <- ifelse(is.na(pairs$ai_verdict), "not_asked", pairs$ai_verdict)
   kinds <- sort(unique(pairs$found_by))
@@ -138,7 +138,7 @@ summary.saqr_proposals <- function(object, ...) {
 #' @seealso [review_suggest()], [review_ai()]
 #' @importFrom utils head
 #' @export
-head.saqr_proposals <- function(x, n = 20L, ...) {
+head.scientometrics_suggestions <- function(x, n = 20L, ...) {
   if (!is.numeric(n) || length(n) != 1L || is.na(n) || n < 0) .bad_input("`n` must be one number, 0 or more")
   x$pairs <- utils::head(x$pairs, n)
   x
@@ -165,7 +165,7 @@ head.saqr_proposals <- function(x, n = 20L, ...) {
 #' print(merges, n = 2)
 #' @seealso [as.data.frame.saqr_proposals()] for every pair.
 #' @export
-print.saqr_proposals <- function(x, n = 10, ...) {
+print.scientometrics_suggestions <- function(x, n = 10, ...) {
   pairs <- x$pairs
   kinds <- vapply(.kr_found_by, \(k) sum(grepl(k, pairs$found_by, fixed = TRUE)), integer(1))
   kinds <- kinds[kinds > 0L]
@@ -317,7 +317,7 @@ print.saqr_proposals <- function(x, n = 10, ...) {
 #'   answers; [key_set()] to store a key.
 #' @export
 review_ai <- function(x, model = NULL, key = NULL, url = NULL, instructions = NULL, again = NULL, provider = NULL) {
-  if (!inherits(x, "saqr_proposals")) .bad_input("`x` must come from review_suggest()")
+  if (!inherits(x, "scientometrics_suggestions")) .bad_input("`x` must come from review_suggest()")
   if (!is.null(instructions) && (!is.character(instructions) || length(instructions) != 1L)) {
     .bad_input("`instructions` must be one piece of text")
   }
@@ -478,7 +478,7 @@ review_write.default <- function(x, file) {
 }
 
 #' @export
-review_write.saqr_proposals <- function(x, file) {
+review_write.scientometrics_suggestions <- function(x, file) {
   csv <- .kr_sheet_file(file, ai_file = TRUE)
 
   pairs <- x$pairs
@@ -604,7 +604,7 @@ review_read <- function(file) {
   }
   review <- review[order(review$pair), ]
   rownames(review) <- NULL
-  structure(list(review = review, file = file), class = "saqr_review")
+  structure(list(review = review, file = file), class = "scientometrics_review")
 }
 
 #' Tables of a keyword review report
@@ -643,7 +643,7 @@ review_read <- function(file) {
 #' as.data.frame(report, table = "replace")
 #' @seealso [review_read()]
 #' @export
-as.data.frame.saqr_review <- function(x, row.names = NULL, optional = FALSE,
+as.data.frame.scientometrics_review <- function(x, row.names = NULL, optional = FALSE,
                                       table = c("decisions", "replace"), ...) {
   table <- .bb_arg(table)
   review <- x$review
@@ -689,7 +689,7 @@ as.data.frame.saqr_review <- function(x, row.names = NULL, optional = FALSE,
 #' summary(report)
 #' @seealso [review_read()]
 #' @export
-summary.saqr_review <- function(object, ...) {
+summary.scientometrics_review <- function(object, ...) {
   review <- object$review
   ai <- review$ai_verdict %||% rep(NA_character_, nrow(review))
   one_row <- \(label, rows) {
@@ -732,7 +732,7 @@ summary.saqr_review <- function(object, ...) {
 #' print(report)
 #' @seealso [summary.saqr_review()] for the counts as a table.
 #' @export
-print.saqr_review <- function(x, ...) {
+print.scientometrics_review <- function(x, ...) {
   s <- summary(x)
   all_pairs <- s[s$pairs == "all", ]
   blind <- s[s$pairs == "blind", ]
@@ -1295,14 +1295,14 @@ print.saqr_review <- function(x, ...) {
 # Used by keywords_clean(replace = ): an review_ai() result or a review sheet
 # becomes its OLD/NEW table.
 .kr_review_as_table <- function(table) {
-  if (inherits(table, "saqr_proposals")) {
+  if (inherits(table, "scientometrics_suggestions")) {
     pairs <- table$pairs
     named <- pairs$ai_verdict %in% "same" & !is.na(pairs$ai_name)
     review <- .kr_check_review(data.frame(pair = pairs$pair, decision = pairs$decision,
                                           name = ifelse(named, pairs$ai_name, pairs$keyword),
                                           keyword = pairs$keyword, variant = pairs$variant,
                                           stringsAsFactors = FALSE), "the review_ai() result")
-  } else if (inherits(table, "saqr_review")) {
+  } else if (inherits(table, "scientometrics_review")) {
     review <- table$review
   } else if (is.data.frame(table) && all(c("decision", "keyword", "variant", "name") %in% names(table))) {
     review <- .kr_check_review(table, "the review sheet")

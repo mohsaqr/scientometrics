@@ -691,3 +691,19 @@ test_that("field_lifecycle() does not depend on the order of the papers", {
   expect_equal(get_results(backward, "life_cycle"), get_results(forward, "life_cycle"))
   expect_equal(get_results(backward, "fitted"), get_results(forward, "fitted"))
 })
+
+test_that("field_lifecycle() leaves a dropped year out of the fit, and keeps a year without papers as 0", {
+  years <- 2008:2020
+  papers <- data.frame(PY = rep(years, round(60 / (1 + exp(-0.5 * (years - 2014))))))
+  dropped <- suppressMessages(field_lifecycle(papers, drop = 2012))
+  fitted <- get_results(dropped, "fitted")
+  expect_false(2012 %in% fitted$year)
+  expect_identical(nrow(fitted), length(years) - 1L)
+  # A year with no papers in the data is an observation.
+  gap <- suppressMessages(field_lifecycle(papers[papers$PY != 2012, , drop = FALSE]))
+  expect_identical(get_results(gap, "fitted")$papers[5], 0L)
+  # A dropped last year is the same as data that ends before it.
+  expect_equal(get_results(suppressMessages(field_lifecycle(papers, drop = 2020)), "life_cycle"),
+               get_results(suppressMessages(field_lifecycle(papers, span = c(2008, 2019))), "life_cycle"))
+  expect_error(field_lifecycle(papers, drop = "x"), class = "scientometrics_bad_input")
+})

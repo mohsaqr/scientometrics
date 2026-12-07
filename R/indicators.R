@@ -1052,7 +1052,8 @@ network_measures <- function(data,
 #' plot(cycle)
 #' @seealso [field_growth()] for the growth of the papers per year; [keyword_trends()].
 #' @export
-field_lifecycle <- function(data, year = "PY", drop_last = FALSE, forecast = 0, conf_level = 0.95, span = NULL) {
+field_lifecycle <- function(data, year = "PY", drop_last = FALSE, forecast = 0, conf_level = 0.95, span = NULL,
+                            drop = NULL) {
   data <- .bb_span(.bb_check(data), span, year)
   .bb_one_string(year, "year")
   .bb_needs(data, year)
@@ -1062,12 +1063,14 @@ field_lifecycle <- function(data, year = "PY", drop_last = FALSE, forecast = 0, 
   if (!(is.numeric(conf_level) && length(conf_level) == 1L && !is.na(conf_level) && conf_level > 0 && conf_level < 1)) {
     .bad_input("`conf_level` must be one number between 0 and 1")
   }
+  if (!is.null(drop)) data <- .bb_drop(data, drop, year)
   # The curve is fitted to whole years: a fractional or infinite year is refused.
   years <- .bb_years(data[[year]], .bb_tidy_names(year))
   if (anyNA(years)) message(sprintf("field_lifecycle: %d papers without a year are left out", sum(is.na(years))))
   years <- years[!is.na(years)]
   if (length(years) == 0L) .bad_input(sprintf("`%s` holds no year", year))
-  period <- seq(min(years), max(years) - if (drop_last) 1 else 0)
+  # A year without papers is an observation of 0; a dropped year is no observation.
+  period <- setdiff(seq(min(years), max(years) - if (drop_last) 1 else 0), drop)
   if (length(period) < 4L) .bad_input("the life cycle needs at least four years: it has three parameters")
   papers <- tabulate(match(years, period), nbins = length(period))
   t <- period - min(period) + 1

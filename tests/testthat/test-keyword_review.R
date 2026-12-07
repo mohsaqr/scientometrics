@@ -60,7 +60,7 @@ all_same <- function(id) list(id = id, verdict = "same", name = "merged name", c
 
 test_that("each kind of pair is suggested, the suggested name first", {
   merges <- spelled(review_papers())
-  expect_s3_class(merges, "saqr_proposals")
+  expect_s3_class(merges, "scientometrics_suggestions")
   expect_setequal(pair_set(merges), c(
     "BEHAVIOR CHANGE | BEHAVIOUR CHANGE | spelling",
     "MEDIATION | MEDITATION | spelling",
@@ -382,7 +382,7 @@ test_that("review_report gives the AI's agreement on the blind pairs", {
   writexl::write_xlsx(sheets, file)
   edit_sheet(file, c(`1` = "accept", `2` = "Reject", `3` = "accept", `4` = "reject", `5` = "accept"))
   report <- review_read(file)
-  expect_s3_class(report, "saqr_review")
+  expect_s3_class(report, "scientometrics_review")
   s <- summary(report)
   blind <- s[s$pairs == "blind", ]
   expect_identical(c(blind$total, blind$ai_agreed, blind$ai_disagreed), c(5L, 3L, 2L))
@@ -540,7 +540,7 @@ test_that("a local server gets 5 pairs a request, a cloud one 20", {
 test_that("head() keeps the first pairs and the class", {
   merges <- spelled(review_papers())
   kept <- head(merges, 1)
-  expect_s3_class(kept, "saqr_proposals")
+  expect_s3_class(kept, "scientometrics_suggestions")
   expect_identical(as.data.frame(kept), utils::head(as.data.frame(merges), 1))
   expect_identical(nrow(as.data.frame(head(merges, 0))), 0L)
   expect_error(head(merges, -1), class = "scientometrics_bad_input")

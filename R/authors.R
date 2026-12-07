@@ -285,7 +285,8 @@ author_positions <- function(data, n = 20,
     # Women and men side by side: over all the authors of each, not the first `n`.
     compared <- .gd_by(table$gender, \(inside) {
       of <- table[inside, , drop = FALSE]
-      multi <- sum(of$multi_authored)
+      # A gender without a paper of two authors has no shares of positions: NA, not NaN.
+      multi <- if (any(of$multi_authored > 0)) sum(of$multi_authored) else NA_real_
       data.frame(authors = nrow(of), papers = sum(of$papers), papers_per_author = mean(of$papers),
                  median_papers = stats::median(of$papers), credit_per_author = mean(of$credit),
                  percent_sole = 100 * sum(of$sole) / sum(of$papers), percent_first = 100 * sum(of$first) / multi,
@@ -379,8 +380,7 @@ authorship_order <- function(data, intentional = FALSE, sep = ";", span = NULL) 
   long <- long[long$size > 1L, , drop = FALSE]
   if (nrow(long) == 0L) .bad_input("no paper has two authors or more")
   # The order of the names, the same on every system: family name, then given name.
-  key <- paste(.au_family(long$author), .au_given(long$author), sep = "\r")
-  place <- match(key, sort(unique(key), method = "radix"))
+  place <- .au_alphabet(long$author)
   rows <- nrow(long)
   breaks <- c(FALSE, long$paper[-1L] == long$paper[-rows] & place[-1L] < place[-rows])
   first <- !duplicated(long$paper)
@@ -511,7 +511,9 @@ authorship_turnover <- function(data, window = NULL, gender = NULL, sep = ";", s
     counts[unknown, ] <- NA
     counted <- data.frame(year = years, authors = as.vector(table(factor(seen$year[inside], levels = years))),
                           counts, stringsAsFactors = FALSE, row.names = NULL)
-    counted[paste0("percent_", classes)] <- lapply(classes, \(name) 100 * counted[[name]] / counted$authors)
+    counted[paste0("percent_", classes)] <- lapply(classes, \(name) {
+      ifelse(counted$authors > 0, 100 * counted[[name]] / counted$authors, NA_real_)
+    })
     counted
   }
   gender <- .gd_arg(gender)

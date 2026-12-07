@@ -293,7 +293,7 @@
 # order. Each element of `replace` is a data frame or a file path.
 .kw_replacements <- function(replace) {
   if (is.null(replace)) return(list())
-  single <- is.data.frame(replace) || inherits(replace, c("saqr_review", "saqr_proposals"))
+  single <- is.data.frame(replace) || inherits(replace, c("scientometrics_review", "scientometrics_suggestions"))
   tables <- if (single) list(replace) else as.list(replace)
   tables <- lapply(tables, \(t) if (is.character(t) && length(t) == 1L) .kw_read_table(t) else t)
   tables <- lapply(tables, .kr_review_as_table)

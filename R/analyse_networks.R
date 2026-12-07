@@ -51,9 +51,9 @@
   coupled <- type == "coupling"
   known <- c(
     full = if (coupled) "each shared reference adds 1 to a link" else "each paper adds 1 to a link",
-    fractional = if (coupled) "the shared references in proportion to the reference lists of the two ends (their cosine)"
+    fractional = if (coupled) "the shared references in proportion to the reference lists of the two ends"
                  else "a paper with n entries adds 1/(n - 1) to each of its links",
-    paper = if (coupled) "the shared references in proportion to the reference lists of the two ends (their cosine)"
+    paper = if (coupled) "the shared references in proportion to the reference lists of the two ends"
             else "a paper with n entries adds 2/(n(n - 1)) to each of its links, 1 in all",
     strength = if (coupled) "a shared reference adds less the more papers cite it"
                else "an entry on many papers adds less; as bibnets defines it",

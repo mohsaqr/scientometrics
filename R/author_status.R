@@ -224,8 +224,7 @@
 .as_alphabetical <- function(long) {
   multi <- long[long$size > 1L, , drop = FALSE]
   if (nrow(multi) == 0L) return(NULL)
-  key <- paste(.au_family(multi$author), .au_given(multi$author), sep = "\r")
-  place <- match(key, sort(unique(key), method = "radix"))
+  place <- .au_alphabet(multi$author)
   rows <- nrow(multi)
   breaks <- c(FALSE, multi$paper[-1L] == multi$paper[-rows] & place[-1L] < place[-rows])
   first <- !duplicated(multi$paper)

@@ -59,6 +59,9 @@
   shares <- c("counting", "first_last_weight", "position_weights")
   key <- \(table) paste(if ("period" %in% names(table)) table$period else "", table$name, sep = "\r", recycle0 = TRUE)
   on_papers <- !is.null(what) && !inherits(data, "scientometrics_analysis")
+  if (inherits(data, "scientometrics_analysis") && any(shares %in% names(call))) {
+    .bad_input("`counting` and its weights are for the papers: the table of data_descriptives() is already counted")
+  }
   if (on_papers && !identical(.bb_arg(counting), "corresponding")) {
     # A paper is shared among the countries of its authors; no other field has a share to give here, and
     # an argument that would change nothing is refused, not passed over.
@@ -810,16 +813,13 @@ plot_rose <- function(x, n = NULL, ...) .bb_plot_kind(x, "rose", n = n, ...)
     "#' @param data A bibliography, one row per paper, as [data_read()] returns it.",
     "#' @param analysis Which analyses to run: `\"core\"` (the default), `\"all\"`, or",
     "#'   the names in the first column of the table above.",
-    "#' @param plot Whether to draw as well: `FALSE` (the default), `TRUE` for",
-    "#'   the default figure of each analysis that has one, or the kind of a",
-    "#'   figure (such as `\"bands\"`) when one analysis is named.",
-    "#' @param span The years to describe: the first and the last, such as",
-    "#'   `c(1980, 2025)`, both included; `NA` leaves an end open. Given to every",
-    "#'   analysis asked for that has it; a message names those that have not.",
-    "#'   Default `NULL`: every paper.",
-    "#' @param drop Years left out, such as `2026` for a year still under way or",
-    "#'   `c(2020, 2021)`: their papers are taken out before anything is counted.",
-    "#'   Given as `span` is. Default `NULL`: none.",
+    "#' @param plot Whether to draw the figures as well: `FALSE` (default), `TRUE`,",
+    "#'   or, for a single analysis, the type of figure, such as `\"bands\"`.",
+    "#' @param span First and last year of the analysis, such as `c(2000, 2025)`,",
+    "#'   both included; `NA` leaves an end open. Default `NULL`, all papers. A",
+    "#'   message names the analyses without this argument.",
+    "#' @param drop Years excluded before the analysis, such as `2026` for an",
+    "#'   incomplete year. Default `NULL`.",
     "#' @param ... With one analysis named: the arguments of its function. With",
     "#'   several: arguments they share, each given to every analysis asked for",
     "#'   that has it. `n` goes to all of them: how many entries an analysis",
@@ -1038,12 +1038,9 @@ plot.scientometrics_bundle <- function(x, analysis = NULL, ...) {
 # An analysis that returns no ranking of entries is given its `n` below, with its `plot`: the rows of its
 # tables that are shown. The help of each such function says so, from here: one text for all of them.
 .shown_n_help <- function() {
-  c("@param n How many rows of each table are shown when the result is printed or",
-    "  shown in a document: a whole number of 1 or more, or `Inf` or `\"all\"` for",
-    "  every row. Default 20. The analysis returns no ranking of entries, so `n`",
-    "  changes nothing in what is computed or returned: a table of at most 50 rows",
-    "  (or `n`, when that is more) is shown whole, a longer one to its first 20",
-    "  rows (or `n`).")
+  c("@param n Number of rows printed of each table; a positive integer, `Inf` or",
+    "  `\"all\"`. Default 20; tables of up to 50 rows are printed in full. The",
+    "  estimates and the returned tables do not depend on `n`.")
 }
 
 #' @name authorship_collaboration
@@ -1078,11 +1075,6 @@ NULL
 
 #' @name citation_disruption
 #' @rdname citation_disruption
-#' @eval .shown_n_help()
-NULL
-
-#' @name citation_local
-#' @rdname citation_local
 #' @eval .shown_n_help()
 NULL
 

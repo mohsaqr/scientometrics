@@ -175,13 +175,15 @@ gender_descriptives <- function(data, lead = c("first", "last"), bootstrap = 100
   teams$percent <- percent_of(teams$papers)
 
   # The papers each gender leads, with the intervals of their means.
+  # Without a seed, one is drawn from the random state of the session, which moves on.
+  seed <- seed %||% sample.int(.Machine$integer.max, 1L)
   measured <- lapply(stats::setNames(nm = .gd_levels), \(level) {
     rows <- which(lead_gender == level)
     if (length(rows) == 0L) return(NULL)
     point <- .gdd_measures(size[rows], cited[rows], women[rows], assigned[rows])
     bounds <- matrix(NA_real_, nrow = 2L, ncol = length(point), dimnames = list(NULL, names(point)))
     if (bootstrap > 0L && length(rows) > 1L) {
-      draws <- .kr_with_seed(seed %||% sample.int(.Machine$integer.max, 1L), vapply(seq_len(bootstrap), \(draw) {
+      draws <- .kr_with_seed(seed, vapply(seq_len(bootstrap), \(draw) {
         again <- rows[sample.int(length(rows), length(rows), replace = TRUE)]
         .gdd_measures(size[again], cited[again], women[again], assigned[again])
       }, numeric(length(point))))
