@@ -75,12 +75,12 @@ authors with similar numbers of co-authors. The length of a path is the sum of 1
 strong link is a short distance. The diameter (2.17), the mean distance (0.879) and the betweenness are
 based on these lengths.
 
-`figure_network()` draws the network. Communities are detected with the Louvain method
+`plot_network()` draws the network. Communities are detected with the Louvain method
 (`communities = TRUE`), node size represents strength and link width represents weight. `seed` fixes the
 layout.
 
 ```{r coauthors-plot}
-figure_network(coauthors, communities = TRUE, seed = 1)
+plot_network(coauthors, communities = TRUE, seed = 1)
 ```
 
 The authors form ten communities. The largest contains ten authors, including Tiffany M. Barnes, Veronica
@@ -102,7 +102,7 @@ coupled
 ```
 
 ```{r coupled-plot}
-figure_network(coupled, communities = TRUE, seed = 1)
+plot_network(coupled, communities = TRUE, seed = 1)
 ```
 
 Pruning leaves 76 links. Mohammed Saqr has the highest strength (1,078), followed by Hung Nguyen, Lauri
@@ -122,7 +122,7 @@ cocited
 ```
 
 ```{r cocited-plot}
-figure_network(cocited, communities = TRUE, seed = 1)
+plot_network(cocited, communities = TRUE, seed = 1)
 ```
 
 The first author was read in 17,807 of the 17,873 references (99.6%). Wing JM (strength 1,475) and Grover S
@@ -143,7 +143,7 @@ topics
 ```
 
 ```{r topics-plot}
-figure_network(topics, communities = TRUE, seed = 1)
+plot_network(topics, communities = TRUE, seed = 1)
 ```
 
 Programming education has the highest strength (151) and the most links (18), followed by teacher
@@ -163,7 +163,7 @@ nations
 ```
 
 ```{r nations-plot}
-figure_network(nations, communities = TRUE, seed = 1)
+plot_network(nations, communities = TRUE, seed = 1)
 ```
 
 Of the 50 countries with most authorships, 38 share a paper with another country, with 86 links. The United
@@ -187,7 +187,7 @@ places
 ```
 
 ```{r places-plot}
-figure_network(places, communities = TRUE, seed = 1)
+plot_network(places, communities = TRUE, seed = 1)
 ```
 
 Of the 50 institutions, 40 share a paper with another institution, with 78 links. The highest values belong
@@ -210,7 +210,7 @@ venues
 ```
 
 ```{r venues-plot}
-figure_network(venues, communities = TRUE, seed = 1)
+plot_network(venues, communities = TRUE, seed = 1)
 ```
 
 All 55 pairs of the eleven venues share references, and the venues form one community. The SIGCSE Technical
@@ -229,7 +229,7 @@ read_venues
 ```
 
 ```{r read-venues-plot}
-figure_network(read_venues, communities = TRUE, seed = 1)
+plot_network(read_venues, communities = TRUE, seed = 1)
 ```
 
 The source was read in 16,951 of the 17,873 references (94.8%). Communications of the ACM (strength 3,119)
@@ -250,7 +250,7 @@ cited_works
 ```
 
 ```{r cited-works-plot}
-figure_network(cited_works, communities = TRUE, seed = 2)
+plot_network(cited_works, communities = TRUE, seed = 2)
 ```
 
 Wing (2006) has the highest strength (998) and is linked to all 29 other references, followed by Grover
@@ -270,7 +270,7 @@ papers
 ```
 
 ```{r papers-plot}
-figure_network(papers, communities = TRUE, seed = 1)
+plot_network(papers, communities = TRUE, seed = 1)
 ```
 
 Gresse von Wangenheim (2018) and da Cruz Alves (2019), both in *Informatics in Education*, have the highest
@@ -288,7 +288,7 @@ alike
 ```
 
 ```{r alike-plot}
-figure_network(alike, communities = TRUE, seed = 1)
+plot_network(alike, communities = TRUE, seed = 1)
 ```
 
 Grover (2013) has the highest strength (5.49) and the most links (18). Wing (2006), first in the co-citation
@@ -305,7 +305,7 @@ shared_topics
 ```
 
 ```{r shared-topics-plot}
-figure_network(shared_topics, communities = TRUE, seed = 1)
+plot_network(shared_topics, communities = TRUE, seed = 1)
 ```
 
 Tiffany M. Barnes (strength 420, 19 links) and Veronica Catete (308) have the highest strength, as in the
@@ -323,7 +323,7 @@ flows
 ```
 
 ```{r flows-plot, fig.width = 12, fig.height = 7}
-figure_alluvial(flows)
+plot_alluvial(flows)
 ```
 
 The United States is linked to all 12 keywords (strength 364), most strongly to teacher professional
@@ -375,7 +375,7 @@ fractional
 ```
 
 ```{r fractional-plot}
-figure_network(fractional, communities = TRUE, seed = 1)
+plot_network(fractional, communities = TRUE, seed = 1)
 ```
 
 The network has 32 authors and 28 links, compared with 44 and 97 under full counting, and eleven communities.
@@ -407,7 +407,7 @@ associated
 ```
 
 ```{r associated-plot}
-figure_network(associated, communities = TRUE, seed = 1)
+plot_network(associated, communities = TRUE, seed = 1)
 ```
 
 Decomposition (0.0344), debugging (0.0328) and gender differences (0.0288) have the highest strength. The
@@ -426,7 +426,7 @@ wide <- networks(ct, n = 100)
 ```
 
 ```{r wide-plot}
-figure_network(wide, seed = 1)
+plot_network(wide, seed = 1)
 ```
 
 Of the 100 authors, 89 have a co-author among the others, with 222 links in 12 components.
@@ -438,7 +438,7 @@ strong <- networks(ct, n = 100, threshold = 3)
 ```
 
 ```{r strong-plot}
-figure_network(strong, seed = 1)
+plot_network(strong, seed = 1)
 ```
 
 With a threshold of three joint papers, 74 authors and 142 links remain, in 16 components. The components
@@ -452,7 +452,7 @@ pruned <- networks(ct, n = 100, prune = 1)
 ```
 
 ```{r pruned-plot}
-figure_network(pruned, seed = 2)
+plot_network(pruned, seed = 2)
 ```
 
 Pruning to the heaviest link keeps all 89 authors, with 119 links in 16 components. A link is kept when
@@ -466,7 +466,7 @@ central <- networks(ct, n = 100, filter_top = 30)
 ```
 
 ```{r central-plot}
-figure_network(central, seed = 1)
+plot_network(central, seed = 1)
 ```
 
 The 30 authors with most links have 118 links in two components and a density of 0.271, compared with 0.057
@@ -485,7 +485,7 @@ early
 ```
 
 ```{r early-plot}
-figure_network(early, communities = TRUE, seed = 1)
+plot_network(early, communities = TRUE, seed = 1)
 ```
 
 The network has 26 authors and 40 links. The heaviest links are in the group of Alexander Repenning, Kyu Han
@@ -501,7 +501,7 @@ middle
 ```
 
 ```{r middle-plot}
-figure_network(middle, communities = TRUE, seed = 1)
+plot_network(middle, communities = TRUE, seed = 1)
 ```
 
 The network has 25 authors and 56 links. The largest community contains eleven authors; Tiffany M. Barnes,
@@ -516,7 +516,7 @@ late
 ```
 
 ```{r late-plot}
-figure_network(late, communities = TRUE, seed = 1)
+plot_network(late, communities = TRUE, seed = 1)
 ```
 
 The network has 27 authors and 49 links. Merijke Coenraad, Alessandra Rangel, Kyle M. Dunbar, Aman Kumar
@@ -531,8 +531,8 @@ get_results(coauthors, table = "measures")                     # centralities of
 get_results(coauthors, table = "nodes")                        # nodes of the network
 get_results(coauthors, table = "edges")                        # links with weight and count
 get_results(coauthors, table = "construction")                 # settings of the network
-figure_network(coauthors, communities = "walktrap", seed = 1)  # communities by another method
-figure_network(coauthors, layout = "kk", seed = 1)             # another layout
+plot_network(coauthors, communities = "walktrap", seed = 1)  # communities by another method
+plot_network(coauthors, layout = "kk", seed = 1)             # another layout
 ```
 
 ## References

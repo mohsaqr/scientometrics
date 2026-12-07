@@ -177,6 +177,8 @@ The 10,090 spellings correspond to 10,070 works: 18 pairs are matched by title a
 
 `institution_clean()` and `country_extract()` extract institutions and countries from author addresses in
 Scopus and Web of Science exports. OpenAlex supplies both directly.
+The column `author_institutions` gives the institutions of each author, the basis of
+[mobility between institutions](mobility.html#institutions).
 
 ```{r institutions-calls, eval = FALSE}
 papers <- institution_clean(papers)
@@ -205,7 +207,7 @@ head(authorships, n = 8)
 ## Further tables and figures
 
 ```{r further, eval = FALSE}
-get_results(missing_values, table = "completeness")             # missing values of all 36 fields
+get_results(missing_values, table = "completeness")             # missing values of all 37 fields
 plot(missing_values)                                            # missing values as a figure
 pairs <- data_duplicates(papers)                                # candidate duplicates
 checked <- data_deduplicate(papers)                             # duplicates with the rule of each removal

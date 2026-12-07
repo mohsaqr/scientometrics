@@ -1,0 +1,176 @@
+---
+title: "Mobility of authors"
+author: "Sonsoles López-Pernas and Mohammed Saqr"
+output:
+  rmarkdown::html_document:
+    toc: true
+    toc_depth: 2
+    df_print: kable
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 5,
+                      fig.align = "center", dpi = 96, message = FALSE)
+options(digits = 3, width = 100)
+suppressMessages(devtools::load_all("../..", quiet = TRUE))
+```
+
+Mobility is the change of affiliation of an author between countries or institutions. Affiliations on
+published papers give the origin, the destination and the year of each move (Moed & Halevi, 2014). Mobile
+scientists differ in the ties kept with the country of origin (Sugimoto et al., 2017).
+
+The methodology of the field analysis is described in López-Pernas, Saqr and Apiola (2023), and the authors
+of computing education research in Apiola et al. (2023).
+
+## Data {#data}
+
+The corpus is `computational_thinking` (760 papers), described in
+[The development of a field over time](field-development.html#data). Authors are followed by OpenAlex
+identifier, and by name where the identifier is missing.
+
+```{r library, eval = FALSE}
+library(scientometrics)
+```
+
+```{r data}
+ct <- computational_thinking
+```
+
+## Types of mobility {#types}
+
+The countries of the first publication year of an author are the origin. The classes follow Robinson-Garcia
+et al. (2019).
+
+| Class | Definition |
+|---|---|
+| Not mobile | One country in all years |
+| Migrant | At least one later year without any country of origin |
+| Traveller, directional | One country of origin, kept in every year, and another country added later |
+| Traveller, non-directional | Several countries in the first year, at least one kept in every year |
+
+Authors with at least two papers are included.
+
+```{r types}
+moved <- authors(ct, analysis = "mobility")
+mobility_types <- get_results(moved, table = "types")
+mobility_types
+```
+
+Of the 371 authors included, 353 (95.1%) are not mobile, 9 (2.4%) are migrants and 9 (2.4%) are travellers.
+Seven of the travellers are directional.
+
+## Mobile authors {#mobile-authors}
+
+`move_year` is the year of the first paper from the new country. `returned` marks migrants with a later paper
+from the country of origin.
+
+```{r mobile}
+moved
+```
+
+The moves are dated between 2017 and 2026. No migrant returned to the country of origin within the corpus.
+
+## Network of countries {#network}
+
+An arrow leads from the country of origin to the destination, and the width gives the number of authors. The
+size of a node gives the in-degree: the number of countries from which authors arrived.
+
+```{r network, fig.width = 8, fig.height = 7}
+plot(moved, type = "network")
+```
+
+Switzerland and the United Kingdom have the highest in-degree, 2. Authors arrived in Switzerland from Germany
+and the United States, and in the United Kingdom from Austria and Germany. Germany and Austria have the
+highest out-degree, with three destinations each. Sweden and Finland are the only pair with moves in both
+directions. Five countries have departures only: Germany, Italy, New Zealand, Norway and the United States.
+
+## Flows {#flows}
+
+The flows give the number of migrants and travellers for each pair of countries.
+
+```{r flows}
+plot(moved)
+```
+
+The 16 moves form 15 flows. Two authors moved from Sweden to Finland, one migrant and one traveller. Every
+other flow contains one author. The two non-directional travellers have no single origin and are absent from
+the flows.
+
+## Gains and losses {#net}
+
+The map shades each country by immigrants minus emigrants. Travellers are excluded from the balance.
+
+```{r map, fig.width = 9, fig.height = 5.5}
+plot(moved, type = "map")
+```
+
+Switzerland has a net gain of 2 migrants, and China, Greece and Turkey of 1 each. Germany and the United
+States have a net loss of 2 each, and Norway of 1.
+
+## Mobility between institutions {#institutions}
+
+The same classes apply to institutions. The column `author_institutions` gives the institutions of each
+author.
+
+```{r institutions}
+moved_institutions <- author_mobility(ct, level = "institution", n = "all")
+institution_types <- get_results(moved_institutions, table = "types")
+institution_types
+```
+
+Of the 371 authors, 51 (13.7%) are migrants and 28 (7.5%) are travellers between institutions, against 9 and
+9 between countries. Three migrants returned to the institution of origin.
+
+```{r institutions-network, fig.width = 11, fig.height = 10}
+plot_network(moved_institutions, label_size = 0.6)
+```
+
+The 62 moves with a single origin connect 94 institutions. Michigan State University has the highest
+in-degree, 3, with arrivals from Purdue University, Rensselaer Polytechnic Institute and Utah State
+University. Digital Promise, the University of Cambridge and the University of Florida have an in-degree of 2.
+The only flow with two authors leads from the University of Colorado Boulder to AgentSheets.
+
+## Limits {#limits}
+
+The origin is the country of the first paper in the corpus; the country of birth or training is unknown.
+Moves without a paper before and after are invisible. The corpus covers eleven venues, and papers published
+elsewhere can contain further moves. The 16 moves between countries describe individual authors and
+are too few for comparisons between countries.
+
+Institutions are recorded under the names of OpenAlex. Two of the 62 moves between institutions are changes
+of name: Indiana University Bloomington to Indiana University, and FHNW University of Applied Sciences and
+Arts Northwestern Switzerland to Stiftung FHNW.
+
+## Further tables and figures
+
+```{r further, eval = FALSE}
+get_results(moved, table = "flows")                        # migrants and travellers of each flow
+get_results(moved, table = "places")                       # arrivals and departures of each country
+get_results(moved_institutions, table = "flows")           # flows between institutions
+author_mobility(ct, by_name = FALSE)                       # authors with an identifier only
+author_mobility(ct, min_papers = 3)                        # authors with at least three papers
+author_mobility(ct, span = c(2015, 2025))                  # moves within a period
+```
+
+## References
+
+Apiola, M., Saqr, M., & López-Pernas, S. (2023). The hands that made computing education research: Top
+authors, networks, collaboration and newcomers. In M. Apiola, S. López-Pernas, & M. Saqr (Eds.), *Past,
+present and future of computing education research: A global perspective* (pp. 101--119). Springer.
+<https://doi.org/10.1007/978-3-031-25336-2_6>
+
+López-Pernas, S., Saqr, M., & Apiola, M. (2023). Scientometrics: A concise introduction and a detailed
+methodology for mapping the scientific field of computing education research. In M. Apiola, S. López-Pernas,
+& M. Saqr (Eds.), *Past, present and future of computing education research: A global perspective* (pp.
+79--99). Springer. <https://doi.org/10.1007/978-3-031-25336-2_5>
+
+Moed, H. F., & Halevi, G. (2014). A bibliometric approach to tracking international scientific migration.
+*Scientometrics, 101*(3), 1987--2001. <https://doi.org/10.1007/s11192-014-1307-6>
+
+Robinson-Garcia, N., Sugimoto, C. R., Murray, D., Yegros-Yegros, A., Larivière, V., & Costas, R. (2019). The
+many faces of mobility: Using bibliometric data to measure the movement of scientists. *Journal of
+Informetrics, 13*(1), 50--63. <https://doi.org/10.1016/j.joi.2018.11.002>
+
+Sugimoto, C. R., Robinson-Garcia, N., Murray, D. S., Yegros-Yegros, A., Costas, R., & Larivière, V. (2017).
+Scientists have most impact when they're free to move. *Nature, 550*(7674), 29--31.
+<https://doi.org/10.1038/550029a>

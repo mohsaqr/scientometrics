@@ -230,7 +230,7 @@ get_results(timed, table = "terms")            # publication years of all countr
 plot(described, type = "treemap")              # output as a treemap
 plot(fractional)                               # output by fractional counting
 plot(trends)                                   # papers of each country and year
-figure_map(ct, links = TRUE)                   # collaboration between countries on a map
+plot_map(ct, links = TRUE)                   # collaboration between countries on a map
 ```
 
 ## References
