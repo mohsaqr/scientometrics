@@ -1,7 +1,6 @@
 # scientometrics 0.4.10
 
-* New README, with examples on field development, research trends, mobility,
-  gender dynamics and comparative trends.
+* Shorter README: the functions by subject.
 
 # scientometrics 0.4.9
 
