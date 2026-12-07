@@ -77,7 +77,10 @@ test_that("gender_homophily() refuses bad input by class", {
   expect_error(gender_homophily(papers[c("AU", "PY")]), class = "scientometrics_bad_input")
   expect_error(gender_homophily(data.frame(AU = "A;B", gender = "male;male", PY = 2020), within = NULL),
                class = "scientometrics_bad_input")
-  expect_s3_class(plot(quiet(gender_homophily(papers, within = NULL, permutations = 20, bootstrap = 20))), "ggplot")
+  drawn <- plot(quiet(gender_homophily(papers, within = NULL, permutations = 20, bootstrap = 20)))
+  expect_s3_class(drawn, "ggplot")
+  # A row for each set of authors, named.
+  expect_identical(as.character(drawn$data$authors), c("All", "First", "Last"))
 })
 
 test_that("a set of authors without one of the sexes has NA, not NaN", {

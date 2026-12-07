@@ -130,7 +130,9 @@ cluster: \code{cluster}, \code{rank} and the columns of \code{"documents"}.
 \code{height} and \code{clusters} (the clusters after the merge).
 }
 
-\code{plot(x)} draws the map; \code{plot(x, type = "dendrogram")} the tree.
+\code{plot(x)} draws the map; \code{plot(x, type = "dendrogram")} the tree. A map
+of more than 30 terms names the 30 in most papers and the 3 first terms
+of each cluster; a tree of more than 100 terms names none.
 Raises \code{scientometrics_bad_input} for a bad \code{data} or argument, a
 missing column, \code{ngrams}, \code{stemming} or \code{stop_words} given for
 keywords, more clusters than terms, and fewer than three terms or three
@@ -196,6 +198,9 @@ and Benzecri's correction is the one commonly read (Benzecri, 1979): with
 (\code{benzecri_eigenvalue}, \code{benzecri_percent}). bibliometrix labels the axes
 of \code{"CA"} with the corrected shares too, a correction meant for \code{"MCA"}:
 here the map of \code{"CA"} is labelled with \code{percent}.
+
+The sign of a dimension has no meaning; the term farthest from the centre
+is put on the positive side.
 
 \strong{The clusters.} The terms are clustered on their two coordinates by
 hierarchical clustering (\code{\link[stats:hclust]{stats::hclust()}}, \code{linkage = "average"} as in

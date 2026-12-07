@@ -19,7 +19,7 @@
   parts <- strsplit(as.character(.bb_flat_field(data[[column]], column)), sep, fixed = TRUE)
   paper <- rep.int(seq_len(nrow(data)), lengths(parts))
   term <- toupper(trimws(unlist(parts, use.names = FALSE)))
-  term <- gsub("^[\"']+|[\"']+$", "", term)
+  term <- .tm_unquoted(term)
   keep <- !is.na(term) & nzchar(term)
   long <- data.frame(paper = paper[keep], term = term[keep], stringsAsFactors = FALSE)
   written <- table(long$term)
@@ -27,6 +27,10 @@
   attr(long, "written") <- written
   long
 }
+
+# A term without the quotation marks around it. Versions of bibnets differ in which marks they take off, so the
+# terms are given to bibnets without any.
+.tm_unquoted <- function(term) trimws(gsub("^[\"'\u201c\u201d]+|[\"'\u201c\u201d]+$", "", trimws(term)))
 
 # Synonyms as a table `from`, `to`: a data frame or file with those columns, or
 # bibliometrix's form, one string per term: "NEW;OLD 1;OLD 2".
@@ -155,6 +159,9 @@
                        format(length(occurrences), big.mark = ","), column, format(least_papers, scientific = FALSE, big.mark = ","),
                        if (least_papers == 1) "" else "s"))
   }
+  data[[column]] <- vapply(strsplit(as.character(.bb_flat_field(data[[column]], column)), sep, fixed = TRUE), \(cell) {
+    if (all(is.na(cell))) NA_character_ else paste(.tm_unquoted(cell), collapse = sep)
+  }, character(1))
   network <- bibnets::keyword_network(data, keywords = column, counting = counting, similarity = similarity,
                                       threshold = threshold, min_occur = min_occur, top_n = top_n, sep = sep)
   network <- as.data.frame(network)[c("from", "to", "weight", "count")]

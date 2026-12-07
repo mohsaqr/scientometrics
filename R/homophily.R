@@ -597,7 +597,10 @@ gender_homophily <- function(data, within = c("journal", "year"), permutations =
 
 # Observed alpha with its interval, and the null median, for each set of authors.
 .bb_plot_gender_homophily <- function(table, about) {
-  table$authors <- factor(table$authors, levels = rev(c("all", "first", "last")))
+  # plot() writes the names with a capital: both spellings are read.
+  table$authors <- factor(tolower(table$authors), levels = rev(c("all", "first", "last")), labels = rev(c("All", "First", "Last")))
+  table <- table[!is.na(table$alpha), , drop = FALSE]
+  if (nrow(table) == 0L) .no_figure("homophily has no value in this data: there is nothing to draw")
   ggplot2::ggplot(table, ggplot2::aes(y = .data$authors)) +
     ggplot2::geom_vline(xintercept = 0, colour = "grey70") +
     ggplot2::geom_errorbar(ggplot2::aes(xmin = .data$conf_low, xmax = .data$conf_high), width = 0.15,

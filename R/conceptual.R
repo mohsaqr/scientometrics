@@ -64,6 +64,12 @@
   }
 }
 
+# The sign of a dimension is arbitrary, and the order of the papers would set it: the term farthest out on each
+# column of `x` is put on the positive side (the first of those equally far).
+.cs_sign <- function(x) {
+  apply(x, 2L, \(v) if (v[which(abs(v) >= max(abs(v)) * (1 - 1e-6))[1L]] < 0) -1 else 1)
+}
+
 # Correspondence analysis of a table `x` with no empty row or column, in base
 # R: the singular value decomposition of the standardised residuals. Returns
 # the singular values of the `dims` non-trivial dimensions and the standard
@@ -231,6 +237,9 @@
 #' of `"CA"` with the corrected shares too, a correction meant for `"MCA"`:
 #' here the map of `"CA"` is labelled with `percent`.
 #'
+#' The sign of a dimension has no meaning; the term farthest from the centre
+#' is put on the positive side.
+#'
 #' **The clusters.** The terms are clustered on their two coordinates by
 #' hierarchical clustering ([stats::hclust()], `linkage = "average"` as in
 #' bibliometrix). With `clusters = "auto"` the tree is cut below the merge
@@ -327,7 +336,9 @@
 #'     `left`, `right` (a term, or `"step k"` for the group made at step k),
 #'     `height` and `clusters` (the clusters after the merge).
 #'
-#'   `plot(x)` draws the map; `plot(x, type = "dendrogram")` the tree.
+#'   `plot(x)` draws the map; `plot(x, type = "dendrogram")` the tree. A map
+#'   of more than 30 terms names the 30 in most papers and the 3 first terms
+#'   of each cluster; a tree of more than 100 terms names none.
 #'   Raises `scientometrics_bad_input` for a bad `data` or argument, a
 #'   missing column, `ngrams`, `stemming` or `stop_words` given for
 #'   keywords, more clusters than terms, and fewer than three terms or three
@@ -476,19 +487,21 @@ theme_structure <- function(data, field = c("keywords", "keywords_plus", "titles
     diag(distance) <- 0
     scaled <- stats::cmdscale(distance, k = 2L, eig = TRUE)
     plane <- unname(scaled$points)
+    plane <- plane * rep(.cs_sign(plane), each = nrow(plane))
     positive <- scaled$eig[scaled$eig > 0]
     dimensions <- data.frame(dimension = seq_along(positive), eigenvalue = positive,
                              percent = 100 * positive / sum(positive), cumulative_percent = 100 * cumsum(positive) / sum(positive))
     term_contribution <- rep(NA_real_, length(terms))
   } else {
     fit <- if (method == "CA") .cs_ca(counts) else .cs_mca(counts)
+    sign_of <- .cs_sign(fit$col_standard[, 1:2, drop = FALSE])
     eigenvalue <- fit$values ^ 2
     benzecri <- .cs_benzecri(eigenvalue)
     dimensions <- data.frame(dimension = seq_along(eigenvalue), eigenvalue = eigenvalue,
                              percent = 100 * eigenvalue / sum(eigenvalue),
                              cumulative_percent = 100 * cumsum(eigenvalue) / sum(eigenvalue),
                              benzecri_eigenvalue = benzecri, benzecri_percent = 100 * benzecri / sum(benzecri))
-    scale_by <- if (coordinates == "principal") fit$values[1:2] else c(1, 1)
+    scale_by <- sign_of * (if (coordinates == "principal") fit$values[1:2] else c(1, 1))
     plane <- fit$col_standard[, 1:2, drop = FALSE] * rep(scale_by, each = length(terms))
     paper_plane <- fit$row_standard[, 1:2, drop = FALSE] * rep(scale_by, each = length(kept_rows))
     # The share of the inertia of a dimension that a row or column accounts for: mass times squared standard coordinate.
@@ -560,6 +573,15 @@ theme_structure <- function(data, field = c("keywords", "keywords_plus", "titles
 
 # ---- figures --------------------------------------------------------------------
 
+# The terms named on a map, the first of the table (most papers first) and the first three of each cluster, and
+# the most leaves a tree names.
+.cs_named_terms <- function(table, n = 30L) {
+  order_in <- order(-table$papers, table$term, method = "radix")
+  in_cluster <- stats::ave(seq_along(order_in), table$cluster[order_in], FUN = seq_along)
+  seq_len(nrow(table)) %in% order_in[seq_along(order_in) <= n | in_cluster <= 3L]
+}
+.cs_named_leaves <- 100L
+
 .cs_shapes <- c(16, 17, 15, 18, 3, 4, 8, 1, 2, 0)
 
 # The axis title of a dimension, with its share of the inertia: the corrected share for MCA.
@@ -575,6 +597,7 @@ theme_structure <- function(data, field = c("keywords", "keywords_plus", "titles
 .cs_map <- function(table, about) {
   table$group <- factor(sprintf("Cluster %d", table$cluster), levels = sprintf("Cluster %d", sort(unique(table$cluster))))
   hulls <- do.call(rbind, lapply(split(table, table$cluster), \(part) if (nrow(part) >= 3L) part[grDevices::chull(part$dim1, part$dim2), ]))
+  named <- table[.cs_named_terms(table), , drop = FALSE]
   groups <- levels(table$group)
   colours <- rep_len(.bb_palette, length(groups))
   shapes <- rep_len(.cs_shapes, length(groups))
@@ -583,25 +606,29 @@ theme_structure <- function(data, field = c("keywords", "keywords_plus", "titles
     ggplot2::geom_vline(xintercept = 0, linetype = "dashed", colour = "#999999", linewidth = .bb_lw(0.3))
   if (!is.null(hulls)) {
     figure <- figure + ggplot2::geom_polygon(data = hulls, ggplot2::aes(fill = .data$group, group = .data$group),
-                                             alpha = 0.12, show.legend = FALSE)
+                                             alpha = 0.12, show.legend = FALSE) +
+      ggplot2::scale_fill_manual(values = stats::setNames(colours, groups))
   }
   figure +
     ggplot2::geom_point(ggplot2::aes(colour = .data$group, shape = .data$group), size = .bb_lw(2.2)) +
     (if (requireNamespace("ggrepel", quietly = TRUE)) {
       # The names are kept apart, so that a crowded map can still be read.
-      ggrepel::geom_text_repel(ggplot2::aes(label = .data$term, colour = .data$group), size = 2.8, seed = 1L,
+      ggrepel::geom_text_repel(data = named, ggplot2::aes(label = .data$term, colour = .data$group), size = 2.8, seed = 1L,
                                max.overlaps = Inf, min.segment.length = 0.3, segment.size = 0.2, show.legend = FALSE)
     } else {
-      ggplot2::geom_text(ggplot2::aes(label = .data$term, colour = .data$group), vjust = -0.7, size = 2.8,
+      ggplot2::geom_text(data = named, ggplot2::aes(label = .data$term, colour = .data$group), vjust = -0.7, size = 2.8,
                        show.legend = FALSE)
     }) +
     ggplot2::scale_colour_manual(values = stats::setNames(colours, groups)) +
-    ggplot2::scale_fill_manual(values = stats::setNames(colours, groups)) +
     ggplot2::scale_shape_manual(values = stats::setNames(shapes, groups)) +
     ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult = 0.12)) +
     ggplot2::scale_y_continuous(expand = ggplot2::expansion(mult = 0.08)) +
     ggplot2::coord_cartesian(clip = "off") +
-    ggplot2::labs(x = .cs_axis(about, 1L), y = .cs_axis(about, 2L)) +
+    ggplot2::labs(x = .cs_axis(about, 1L), y = .cs_axis(about, 2L),
+                  caption = if (nrow(named) < nrow(table)) {
+                    sprintf("Named: %s of %s terms, those in most papers", format(nrow(named), big.mark = ","),
+                            format(nrow(table), big.mark = ","))
+                  }) +
     .bb_theme() +
     .bb_legend_top()
 }
@@ -612,6 +639,7 @@ theme_structure <- function(data, field = c("keywords", "keywords_plus", "titles
   merges <- about$tables$dendrogram
   terms <- table$term
   steps <- nrow(merges)
+  leaves_named <- length(terms) <= .cs_named_leaves
   # hclust's own merges: a negative number is a leaf (the term of that row), a positive one an earlier step.
   left <- -about$merge[, 1L]
   right <- -about$merge[, 2L]
@@ -646,9 +674,11 @@ theme_structure <- function(data, field = c("keywords", "keywords_plus", "titles
     ggplot2::scale_colour_manual(values = stats::setNames(colours, groups)) +
     ggplot2::scale_shape_manual(values = stats::setNames(shapes, groups)) +
     # The terms are the labels of the axis, under their leaves: the axis makes room for them.
-    ggplot2::scale_x_continuous(breaks = leaf_x[leaves], labels = terms[leaves], expand = ggplot2::expansion(add = 0.6)) +
+    ggplot2::scale_x_continuous(breaks = if (leaves_named) leaf_x[leaves], labels = if (leaves_named) terms[leaves],
+                                expand = ggplot2::expansion(add = 0.6)) +
     ggplot2::scale_y_continuous(limits = c(0, NA), expand = ggplot2::expansion(mult = c(0.02, 0.03))) +
-    ggplot2::labs(x = NULL, y = "Height") +
+    ggplot2::labs(x = if (!leaves_named) sprintf("%s terms", format(length(terms), big.mark = ",")),
+                  y = "Height") +
     .bb_theme() +
     .bb_legend_top() +
     ggplot2::theme(panel.grid.major.x = ggplot2::element_blank(),

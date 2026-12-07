@@ -111,7 +111,7 @@ test_that("a comparison prints, draws and lists each group", {
   expect_s3_class(figures, "scientometrics_figures")
   expect_identical(names(figures), names(one))
   expect_identical(figures[[1L]]$labels$title, "First author female (5 papers)")
-  expect_identical(names(figure_bar(one)), names(one))
+  expect_identical(names(plot_bar(one)), names(one))
   expect_error(plot(one, type = "nothing"), class = "scientometrics_bad_input")
   skip_if_not_installed("knitr")
   expect_match(as.character(knitr::knit_print(one)), "First author male (5 papers)", fixed = TRUE)

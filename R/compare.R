@@ -97,6 +97,7 @@
       if (length(written) == 0L) NA_character_ else names(written)[which.max(written)]
     }, character(1), USE.NAMES = FALSE)
   }
+  if (nrow(counted) == 0L) .bad_input(sprintf("`compare` needs two groups or more; no paper has a value of %s", compare))
   if (is.null(groups)) {
     sizes <- table(counted$key)
     ranked <- names(sizes)[order(-as.integer(sizes), names(sizes), method = "radix")]
