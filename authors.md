@@ -14,14 +14,14 @@ Source:
 [`inst/CITATION`](https://github.com/mohsaqr/scientometrics/blob/HEAD/inst/CITATION)
 
 López-Pernas S, Saqr M (2026). *scientometrics: Bibliometric Analysis
-for Science of Science*. R package version 0.5.0,
+for Science of Science*. R package version 0.5.2,
 <https://github.com/mohsaqr/scientometrics>.
 
 @Manual{,\
   title = {scientometrics: Bibliometric Analysis for Science of Science},\
   author = {Sonsoles López-Pernas and Mohammed Saqr},\
   year = {2026},\
-  note = {R package version 0.5.0},\
+  note = {R package version 0.5.2},\
   url = {https://github.com/mohsaqr/scientometrics},\
 }
 

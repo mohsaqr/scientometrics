@@ -23,7 +23,7 @@ applies the answers."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -31,7 +31,8 @@ applies the answers."></head><body>
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/scientometrics.html">Get started</a></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/reading-data.html">Reading and preparing bibliographic data</a></li>
@@ -275,7 +276,7 @@ why a pair is never merged without an answer.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4 Moocs; chatbot; natural language processing</span>
 <span class="r-in"><span><span class="fu">keyword_clean</span><span class="op">(</span><span class="va">papers</span>, remove <span class="op">=</span> <span class="st">"learning analytics"</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> keywords: 7 keywords from 9 written forms, 3 papers changed</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> clean_keywords: remove: keywords: 1 of 1 values found; 1 entries removed from 1 papers; 0 papers left with none</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> keyword_clean: remove: keywords: 1 of 1 values found; 1 entries removed from 1 papers; 0 papers left with none</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       id                                    keywords year</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 P00001                             MOOC; CHAT-BOTS 2020</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2 P00002                              MOOCS; CHATBOT 2021</span>
@@ -291,8 +292,8 @@ why a pair is never merged without an answer.</p>
 <span class="r-in"><span><span class="va">sheet</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".csv"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">cleaned</span> <span class="op">&lt;-</span> <span class="fu">keyword_clean</span><span class="op">(</span><span class="va">papers</span>, decisions <span class="op">=</span> <span class="va">sheet</span>, min_papers <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> keywords: 7 keywords from 9 written forms, 3 papers changed</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> clean_keywords: 3 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpGDKTtY/file7ba844390deb.csv (1 acronym, 1 combined, 1 plurals, 1 stem)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> clean_keywords: answer yes or no in `merge`, then data_replace(data, "keywords", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpGDKTtY/file7ba844390deb.csv")</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> keyword_clean: 3 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpsGpZiG/fileffb95795497.csv (1 acronym, 1 combined, 1 plurals, 1 stem)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> keyword_clean: answer yes or no in `merge`, then data_replace(data, "keywords", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpsGpZiG/fileffb95795497.csv")</span>
 <span class="r-in"><span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">sheet</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        from                          to          kind similarity papers</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1     MOOCS                        MOOC plurals, stem      0.800      2</span>

@@ -222,7 +222,7 @@ keyword_clean(papers, replace = data.frame(OLD = "NLP", NEW = "NATURAL LANGUAGE 
 #> 4 Moocs; chatbot; natural language processing
 keyword_clean(papers, remove = "learning analytics")
 #> keywords: 7 keywords from 9 written forms, 3 papers changed
-#> clean_keywords: remove: keywords: 1 of 1 values found; 1 entries removed from 1 papers; 0 papers left with none
+#> keyword_clean: remove: keywords: 1 of 1 values found; 1 entries removed from 1 papers; 0 papers left with none
 #>       id                                    keywords year
 #> 1 P00001                             MOOC; CHAT-BOTS 2020
 #> 2 P00002                              MOOCS; CHATBOT 2021
@@ -238,8 +238,8 @@ keyword_clean(papers, remove = "learning analytics")
 sheet <- tempfile(fileext = ".csv")
 cleaned <- keyword_clean(papers, decisions = sheet, min_papers = 1)
 #> keywords: 7 keywords from 9 written forms, 3 papers changed
-#> clean_keywords: 3 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpGDKTtY/file7ba844390deb.csv (1 acronym, 1 combined, 1 plurals, 1 stem)
-#> clean_keywords: answer yes or no in `merge`, then data_replace(data, "keywords", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpGDKTtY/file7ba844390deb.csv")
+#> keyword_clean: 3 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpsGpZiG/fileffb95795497.csv (1 acronym, 1 combined, 1 plurals, 1 stem)
+#> keyword_clean: answer yes or no in `merge`, then data_replace(data, "keywords", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpsGpZiG/fileffb95795497.csv")
 utils::read.csv(sheet)
 #>        from                          to          kind similarity papers
 #> 1     MOOCS                        MOOC plurals, stem      0.800      2

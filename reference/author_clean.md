@@ -192,11 +192,11 @@ the other cleaners.
 
 ``` r
 papers <- data_tidy(data.frame(
-  authors = c("Gašević, Dragan; Saqr, Mohammed", "Gasevic, Dragan; SAQR, Mohammed",
-              "Gašević, Dragan; Saqr, M."),
+  authors = c("Ga\u0161evi\u0107, Dragan; Saqr, Mohammed", "Gasevic, Dragan; SAQR, Mohammed",
+              "Ga\u0161evi\u0107, Dragan; Saqr, M."),
   year = c(2021, 2022, 2023)
 ))
-# Five written forms, three names: Gašević and Gasevic are one, and so
+# Five written forms, three names: the accented and the plain Gasevic are one, and so
 # are Saqr and SAQR.
 author_clean(papers)
 #> author_clean: 5 written forms are 3 names; 3 papers changed; forms treated as one when they differ only by capitals, spacing, accents
@@ -222,9 +222,9 @@ author_clean(papers, include = c("accents", "initials"))
 sheet <- tempfile(fileext = ".csv")
 cleaned <- author_clean(papers, decisions = sheet)
 #> author_clean: 5 written forms are 3 names; 3 papers changed; forms treated as one when they differ only by capitals, spacing, accents
-#> clean_authors: 1 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpGDKTtY/file7ba84b13a0ae.csv (1 initials)
-#> clean_authors: answer yes or no in `merge`, then data_replace(data, "authors", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpGDKTtY/file7ba84b13a0ae.csv")
-pairs <- utils::read.csv(sheet)
+#> author_clean: 1 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpsGpZiG/fileffb9554c7800.csv (1 initials)
+#> author_clean: answer yes or no in `merge`, then data_replace(data, "authors", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpsGpZiG/fileffb9554c7800.csv")
+pairs <- utils::read.csv(sheet, fileEncoding = "UTF-8-BOM")
 answered <- transform(pairs, merge = "yes")
 answered
 #>       from             to     kind similarity papers papers_to shared_coauthors
