@@ -633,7 +633,7 @@
 #' # then apply the answers; a row left empty changes nothing.
 #' sheet <- tempfile(fileext = ".csv")
 #' cleaned <- author_clean(papers, decisions = sheet)
-#' pairs <- utils::read.csv(sheet)
+#' pairs <- utils::read.csv(sheet, fileEncoding = "UTF-8-BOM")
 #' answered <- transform(pairs, merge = "yes")
 #' answered
 #' data_replace(cleaned, "authors", answered)

@@ -489,7 +489,7 @@ review_write.scientometrics_suggestions <- function(x, file) {
 #' sheet <- tempfile(fileext = ".csv")
 #' review_write(merges, sheet)
 #' # The person's decisions in decision_2, written back to the sheet.
-#' pairs <- utils::read.csv(sheet)
+#' pairs <- utils::read.csv(sheet, fileEncoding = "UTF-8-BOM")
 #' answered <- transform(pairs, decision_2 = c("accept", "reject", "accept"))
 #' utils::write.csv(answered, sheet, row.names = FALSE, na = "")
 #' report <- review_read(sheet)
