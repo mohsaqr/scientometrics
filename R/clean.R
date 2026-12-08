@@ -489,7 +489,7 @@
     data.frame(a = seen$name, b = head, source = rep("ids", nrow(seen)), stringsAsFactors = FALSE)
   }
   kind_pairs <- do.call(rbind, c(by_kind, list(by_id, data.frame(a = integer(), b = integer(), source = character()))))
-  candidates <- .cd_candidates(distinct$values, distinct$papers, kind_pairs, finders, limits, min_papers, "clean_authors",
+  candidates <- .cd_candidates(distinct$values, distinct$papers, kind_pairs, finders, limits, min_papers, "author_clean",
                                rank = as.integer(spelled_out))
   sheet <- .cd_sheet(distinct$values, distinct$papers, candidates,
                      data.frame(shared_coauthors = if (nrow(candidates) > 0L) .au_shared(distinct, candidates) else integer()))
@@ -677,7 +677,7 @@ author_clean <- function(data, include = "accents", decisions = NULL, find = "al
                     format(merged$unsure, big.mark = ",")))
   }
   if (!is.null(path)) {
-    .cd_write(.au_candidates(papers, column, sep, kinds, finders, limits, min_papers), path, "clean_authors", column)
+    .cd_write(.au_candidates(papers, column, sep, kinds, finders, limits, min_papers), path, "author_clean", column)
   }
   papers
 }
@@ -827,18 +827,18 @@ keyword_clean <- function(data, include = "conservative", decisions = NULL, find
   papers <- .kw_verb(data, columns = columns, replace = replace, include = include)
   held <- intersect(c(columns, .bb_tidy_names(columns)), names(papers))
   # After the cleaning, so that each value to remove is met in the one form its keyword now has.
-  if (!is.null(words)) papers <- Reduce(\(cleaned, column) .rp_remove(cleaned, column, words, ";", "clean_keywords"), held, papers)
+  if (!is.null(words)) papers <- Reduce(\(cleaned, column) .rp_remove(cleaned, column, words, ";", "keyword_clean"), held, papers)
   if (!is.null(path)) {
     pooled <- do.call(paste, c(lapply(held, \(column) ifelse(is.na(papers[[column]]), "", as.character(papers[[column]]))),
                                sep = ";"))
     distinct <- .cd_distinct(.cd_values(pooled, ";"))
     candidates <- .cd_candidates(distinct$values, distinct$papers,
                                  .kw_kind_pairs(distinct, kinds, setdiff(.kw_kinds, kinds)),
-                                 finders, limits, min_papers, "clean_keywords")
+                                 finders, limits, min_papers, "keyword_clean")
     sheet <- .cd_sheet(distinct$values, distinct$papers, candidates)
     sheet <- sheet[order(-sheet$similarity, -(sheet$papers + sheet$papers_to), sheet$from), ]
     rownames(sheet) <- NULL
-    .cd_write(sheet, path, "clean_keywords", held[1L])
+    .cd_write(sheet, path, "keyword_clean", held[1L])
   }
   papers
 }
@@ -981,12 +981,12 @@ institution_clean <- function(data, include = "conservative", decisions = NULL, 
     article <- .kw_key_pairs(sub("^THE[[:space:]]+", "", .kw_key_as(distinct$values, spelling)), distinct$papers, "article")
     kind_pairs <- rbind(.kw_kind_pairs(distinct, spelling, setdiff(.kw_kinds, spelling)), article)
     candidates <- .cd_candidates(distinct$values, distinct$papers, kind_pairs, finders, limits, min_papers,
-                                 "clean_institutions")
+                                 "institution_clean")
     sheet <- .cd_sheet(distinct$values, distinct$papers, candidates,
                        .in_written_from(papers, .bb_tidy_names(affiliations), distinct$values, candidates))
     sheet <- sheet[order(-sheet$similarity, -(sheet$papers + sheet$papers_to), sheet$from), ]
     rownames(sheet) <- NULL
-    .cd_write(sheet, path, "clean_institutions", "institutions")
+    .cd_write(sheet, path, "institution_clean", "institutions")
   }
   papers
 }
@@ -1129,7 +1129,7 @@ reference_clean <- function(data, include = "conservative", decisions = NULL, fi
                             character(1))), collapse = ", "))
   cleaned <- .rf_apply(papers, distinct, group, sep, counted, pairs$skipped)
   if (!is.null(path)) .cd_write(.rf_candidates(distinct, pairs, by_kind, kinds, finders, least, group, min_papers), path,
-                                "clean_references", "references")
+                                "reference_clean", "references")
   cleaned
 }
 
