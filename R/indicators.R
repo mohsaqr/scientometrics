@@ -613,7 +613,8 @@ citation_normalised <- function(data, by = c("papers", "authors", "sources", "co
 #' eigenvector centrality, PageRank, hub and authority scores and communities use
 #' the weight as the strength of a link. Closeness, betweenness, diameter and path
 #' length use 1/weight as the length of a link, so that a strong link is a short
-#' distance. Degree, density and transitivity are unweighted in both cases, and
+#' distance; the algorithm `"edge_betweenness"` interprets a strong link as a
+#' long distance. Degree, density and transitivity are unweighted in both cases, and
 #' `strength` is always the sum of the weights.
 #'
 #' @section Assumptions:
