@@ -109,14 +109,8 @@ authorships, the percentage among all authorships lies between \\(100 W
 
 ## Assumptions
 
-- Unassigned authors are not a random sample of the authors.
-
-- Inferred gender is a binary attribution from a name, with errors; see
-  the limits in
-  [`gender_infer()`](https://pak.dynasite.org/scientometrics/reference/gender_infer.md).
-
-- Authors are identified by name, without regard to capitals and
-  spacing, and have one gender on all papers.
+- Names that differ only in capitals or spacing are one author, with one
+  gender on all papers.
 
 ## Conditions
 

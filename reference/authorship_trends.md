@@ -26,7 +26,6 @@ authorship_trends(
   min_papers = 1,
   detailed = FALSE,
   sep = ";",
-  ...,
   drop = NULL,
   plot = FALSE
 )
@@ -105,11 +104,6 @@ authorship_trends(
 - sep:
 
   Separator between the values of one cell. Default `";"`.
-
-- ...:
-
-  The earlier argument name `top`, a percentage, for `share`, accepted
-  with a warning. Other arguments are refused.
 
 - drop:
 
@@ -313,35 +307,16 @@ each year with the author.
 
 ## Assumptions
 
-- An author is a name as recorded. Name variants count as different
-  authors and increase `first_time_authors`, `transients` and
-  `one_paper_authors`;
-  [`author_clean()`](https://pak.dynasite.org/scientometrics/reference/author_clean.md)
-  merges variants.
+- The periods of successive years overlap. The annual values of the
+  indicators of a period are therefore dependent, and their Mann-Kendall
+  p-values are too small.
 
-- The periods of successive years overlap (four of five years with
-  `period = 5`). The annual values of `one_paper_authors`,
-  `lotka_exponent`, the concentration and the network are therefore
-  strongly dependent.
+- Indicators of a period are `NA` in the first `period - 1` years, and
+  flows in the first and last `window` years (one year with
+  `window = NULL`).
 
-- The Mann-Kendall test assumes serially independent years. The
-  correction requires a value in every year and is uncertain for short
-  series.
-
-- Indicators of a period are `NA` in the first `period - 1` years of the
-  data, and indicators relative to earlier years in the first year.
-
-- Flows are `NA` in the first and last `window` years of the data. With
-  `window = NULL` only the first and the last year are `NA`, and
-  transients and terminators are overestimated in the last years,
-  because later papers are not yet observed.
-
-- The Lotka exponent has no maximum-likelihood estimate within its range
-  (1 to 200) when nearly all authors have one paper. The estimate is
-  then at the bound, without an interval and with a warning.
-
-- `largest_component`, `mean_distance` and `clustering` require the
-  igraph package.
+- `largest_component`, `mean_distance` and `clustering` are `NA` without
+  the igraph package.
 
 ## Conditions
 
@@ -352,9 +327,6 @@ each year with the author.
 - Warning `scientometrics_no_converge`: no estimate of the Lotka
   exponent within its range; no convergence of the logistic regression
   of a percentage.
-
-- Warning `scientometrics_renamed`: use of the earlier argument name
-  `top`.
 
 - Message: years excluded by `min_papers`; papers without authors; names
   repeated on a paper, counted once.

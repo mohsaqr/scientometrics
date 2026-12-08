@@ -25,7 +25,7 @@ sheet for a person to answer; data_replace() applies the answers.'></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -231,7 +231,7 @@ under <code><a href="https://rdrr.io/r/tools/userdir.html" class="external-link"
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="institution_list.html">institution_list()</a></code> for what each address became;
 <code><a href="data_replace.html">data_replace()</a></code> to apply the answers of the sheet;
-<code><a href="institution_merge.html">institution_merge()</a></code> for sheets in the earlier format;
+<code><a href="institution_merge.html">institution_merge()</a></code> for a sheet of checked names;
 <code><a href="author_clean.html">author_clean()</a></code>, <code><a href="keyword_clean.html">keyword_clean()</a></code> and <code><a href="reference_clean.html">reference_clean()</a></code>, the
 other cleaners.</p></div>
     </div>
@@ -262,8 +262,8 @@ other cleaners.</p></div>
 <span class="r-in"><span><span class="va">cleaned</span> <span class="op">&lt;-</span> <span class="fu">institution_clean</span><span class="op">(</span><span class="va">papers</span>, decisions <span class="op">=</span> <span class="va">sheet</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> institutions: 3 institutions in 4 of 4 papers (100.0%)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> institutions: 1 names made one across a leading "The"</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> clean_institutions: 1 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpmZ482f/file11c0378c065c8.csv (1 edit, 1 spelling)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> clean_institutions: answer yes or no in `merge`, then data_replace(data, "institutions", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpmZ482f/file11c0378c065c8.csv")</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> clean_institutions: 1 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpGDKTtY/file7ba86eb18426.csv (1 edit, 1 spelling)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> clean_institutions: answer yes or no in `merge`, then data_replace(data, "institutions", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpGDKTtY/file7ba86eb18426.csv")</span>
 <span class="r-in"><span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">sheet</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                from                 to           kind similarity papers</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 UNIVERSTY OF OULU UNIVERSITY OF OULU spelling, edit      0.944      1</span>

@@ -102,10 +102,10 @@ all papers of the year.
 
 ## Assumptions
 
-- Papers without a year form one reference set.
-
 - Normalised citations are `NA` for all papers of a year in which one
   paper has no citation count, and in a year without citations.
+
+- Papers without a year form one reference set.
 
 - Papers with equal citations keep the order of the data.
 

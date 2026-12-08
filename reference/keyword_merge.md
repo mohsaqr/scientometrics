@@ -1,14 +1,12 @@
-# Apply a checked keyword sheet in the earlier format
+# Apply a checked sheet of keyword names
 
 `keyword_merge()` cleans the keywords as
 [`keyword_clean()`](https://pak.dynasite.org/scientometrics/reference/keyword_clean.md)
 does, then applies a sheet of merges that a person, a language model or
-a tool such as OpenRefine has checked. It is kept for sheets in the
-earlier format, with the columns `keyword`, `keyword_backup`, `name` and
-`status`, written by the keyword cleaner of earlier versions. A sheet
-written by
-[`keyword_clean()`](https://pak.dynasite.org/scientometrics/reference/keyword_clean.md)
-today, with `from`, `to` and `merge`, is applied by
+a tool such as OpenRefine has checked. The sheet has the columns
+`keyword`, `keyword_backup`, `name` and `merge`. A sheet written by
+[`keyword_clean()`](https://pak.dynasite.org/scientometrics/reference/keyword_clean.md),
+with `from`, `to` and `merge`, is applied by
 [`data_replace()`](https://pak.dynasite.org/scientometrics/reference/data_replace.md).
 
 ## Usage
@@ -131,8 +129,8 @@ a confirmed merge marked `no` can only be undone from there.
 
 [`keyword_clean()`](https://pak.dynasite.org/scientometrics/reference/keyword_clean.md)
 and
-[`data_replace()`](https://pak.dynasite.org/scientometrics/reference/data_replace.md),
-which replace it for new sheets;
+[`data_replace()`](https://pak.dynasite.org/scientometrics/reference/data_replace.md)
+for sheets with `from` and `to`;
 [`institution_merge()`](https://pak.dynasite.org/scientometrics/reference/institution_merge.md),
 its counterpart for institutions.
 
@@ -145,7 +143,7 @@ papers <- data_tidy(data.frame(
                "INTERPERSONAL JUSTICE; NLP"),
   year = 2020:2022
 ))
-# A checked sheet in the earlier format: NLP becomes its long form,
+# A checked sheet: NLP becomes its long form,
 # CHAT-BOTS keeps its spelling.
 checked <- data.frame(keyword = c("NLP", "CHAT-BOTS"),
                       keyword_backup = c("NLP", "CHAT-BOTS"),

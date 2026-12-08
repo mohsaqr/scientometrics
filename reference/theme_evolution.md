@@ -43,7 +43,6 @@ theme_evolution(
   sep = ";",
   span = NULL,
   remove = NULL,
-  ...,
   drop = NULL,
   plot = FALSE
 )
@@ -216,11 +215,6 @@ theme_evolution(
   contains them. Whole keywords are matched, regardless of capitals and
   spacing. Default `NULL`.
 
-- ...:
-
-  The earlier name `top_n` of `terms`, accepted with a warning. Other
-  arguments are an error.
-
 - drop:
 
   Years excluded before the analysis, such as `2026` for an incomplete
@@ -341,23 +335,6 @@ several later themes divides; several themes linked to one later theme
 merge. A rising stability of the vocabulary indicates an increasingly
 shared terminology.
 
-## Assumptions
-
-- The themes of each period depend on the algorithm and the seeds, as
-  described in
-  [`theme_map()`](https://pak.dynasite.org/scientometrics/reference/theme_map.md);
-  the column `seed_stability` of the table `"themes"` and the table
-  `"stability"` report this dependence. The links inherit it.
-
-- Papers without a year are excluded, with a message.
-
-- Periods with few papers have small themes, because few keywords reach
-  `min_freq`.
-
-- Variants of a keyword are separate keywords unless merged with
-  [`keyword_clean()`](https://pak.dynasite.org/scientometrics/reference/keyword_clean.md)
-  or `synonyms`.
-
 ## Conditions
 
 - Error `scientometrics_bad_input`: invalid data or argument; missing
@@ -367,8 +344,6 @@ shared terminology.
 
 - Error `scientometrics_missing_package`: bibnets or igraph is not
   installed.
-
-- Warning `scientometrics_renamed`: an argument under its earlier name.
 
 ## See also
 

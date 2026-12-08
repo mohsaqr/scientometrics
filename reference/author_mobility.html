@@ -11,7 +11,7 @@ authors by the countries or institutions of their papers."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -192,17 +192,11 @@ retained in every year.</p></li>
     <h2 id="assumptions">Assumptions<a class="anchor" aria-label="anchor" href="#assumptions"></a></h2>
 
 
-<ul><li><p>The affiliation on a paper is a proxy for location. The year of a move is
-the year of the first paper from the new country, which follows the actual
-move by the publication delay.</p></li>
-<li><p>Moves between two publications, or outside the corpus, are unobserved.</p></li>
-<li><p>Authors are linked across papers by author identifier, or by name where no
-identifier exists. Homonyms produce false moves, and name variants conceal
-true moves. <code><a href="author_clean.html">author_clean()</a></code> unifies name variants, <code>by_name = FALSE</code>
-restricts the analysis to identifiers, and the column <code>followed_by</code>
-records the link of each author.</p></li>
-<li><p>Variants of a country name count as one country. England, Scotland, Wales
-and Northern Ireland are the United Kingdom.</p></li>
+<ul><li><p>A stay in a country without a paper in the corpus is not detected.</p></li>
+<li><p>Homonyms linked by name produce false moves, and name variants conceal true
+moves. <code>by_name = FALSE</code> restricts the analysis to author identifiers.</p></li>
+<li><p>Variants of a country name are one country. England, Scotland, Wales and
+Northern Ireland are the United Kingdom.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="conditions">Conditions<a class="anchor" aria-label="anchor" href="#conditions"></a></h2>

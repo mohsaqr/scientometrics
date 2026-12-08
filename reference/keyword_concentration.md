@@ -22,7 +22,6 @@ keyword_concentration(
   span = NULL,
   every = NULL,
   remove = NULL,
-  ...,
   plus = FALSE,
   drop = NULL,
   n = 20,
@@ -41,7 +40,6 @@ author_concentration(
   span = NULL,
   every = NULL,
   remove = NULL,
-  ...,
   drop = NULL,
   n = 20,
   plot = FALSE
@@ -59,7 +57,6 @@ source_concentration(
   span = NULL,
   every = NULL,
   remove = NULL,
-  ...,
   drop = NULL,
   n = 20,
   plot = FALSE
@@ -77,7 +74,6 @@ country_concentration(
   span = NULL,
   every = NULL,
   remove = NULL,
-  ...,
   drop = NULL,
   n = 20,
   plot = FALSE
@@ -95,7 +91,6 @@ institution_concentration(
   span = NULL,
   every = NULL,
   remove = NULL,
-  ...,
   drop = NULL,
   n = 20,
   plot = FALSE
@@ -113,7 +108,6 @@ type_concentration(
   span = NULL,
   every = NULL,
   remove = NULL,
-  ...,
   drop = NULL,
   n = 20,
   plot = FALSE
@@ -189,11 +183,6 @@ type_concentration(
   study: a character vector, or a data frame, .xlsx or .csv file with
   the values in the first column. Whole values are matched, ignoring
   case and repeated spaces. Default `NULL`.
-
-- ...:
-
-  The earlier argument name `top` for `share`, accepted with a warning.
-  Other arguments raise an error.
 
 - plus:
 
@@ -302,12 +291,6 @@ equal size.
 In small samples the interval of `hhi` can lie below `value`, because it
 refers to \\(D\\).
 
-## Assumptions
-
-- Only entries that appear in the corpus are counted.
-
-- The bootstrap treats papers as independent.
-
 ## Stored results
 
 With a result of
@@ -328,8 +311,6 @@ error.
   entry, excluded from the intervals.
 
 - Warning `scientometrics_serial`: `cores` above 1 on Windows.
-
-- Warning `scientometrics_renamed`: use of `top`.
 
 - Message: number of entries excluded by `remove`, and the values not
   found; fewer processes than `cores`, for lack of memory.

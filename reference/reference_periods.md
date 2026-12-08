@@ -17,7 +17,6 @@ reference_periods(
   sep = ";",
   span = NULL,
   cited = NULL,
-  ...,
   drop = NULL,
   plot = FALSE
 )
@@ -76,10 +75,6 @@ reference_periods(
   [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md)
   created with `id` and matched to the column `id` of `data`, which then
   contains no references. Default `NULL`.
-
-- ...:
-
-  The earlier name `top` of the argument `n`, accepted with a warning.
 
 - drop:
 
@@ -160,20 +155,13 @@ peaks or too short a span, which is no evidence of transience.
 
 ## Assumptions
 
-- Periods start at the first citing year with references. The last
-  period may be shorter and counts as a full period in the
+- The last period may be shorter and counts as a full period in the
   classification.
 
-- Periods without references are omitted, as are periods that end before
-  the first cited year, with a message.
+- References without a year, or to a year after the end of the period,
+  are excluded.
 
-- Intermediate periods without a peak are included in `years_spanned`.
-
-- References without a year, outside `cited_span`, or to a year after
-  the end of the period are excluded.
-
-- A work repeated in one paper counts once. A reference with a year that
-  identifies no work is included.
+- A work repeated in one paper counts once.
 
 ## Conditions
 
@@ -181,8 +169,6 @@ peaks or too short a span, which is no evidence of transience.
   references or years; an infinite or fractional year; no paper with a
   year and references; no reference with a year within `cited_span` and
   up to the end of the citing period.
-
-- Warning `scientometrics_renamed`: an argument under its earlier name.
 
 - Message: numbers of periods, peaks, sticky years and excluded
   references.

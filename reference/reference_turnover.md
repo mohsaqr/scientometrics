@@ -19,7 +19,6 @@ reference_turnover(
   sep = ";",
   span = NULL,
   cited = NULL,
-  ...,
   drop = NULL,
   plot = FALSE
 )
@@ -75,10 +74,6 @@ reference_turnover(
   [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md)
   created with `id` and matched to the column `id` of `data`, which then
   contains no references. Default `NULL`.
-
-- ...:
-
-  The earlier name `top` of the argument `n`, accepted with a warning.
 
 - drop:
 
@@ -162,30 +157,21 @@ ranking.
 
 ## Assumptions
 
-- The measures depend on the size of the citing literature. Larger years
-  cite and retain more works.
+- Years with more papers cite and retain more works.
 
-- Citations before and after the corpus are unobserved. The classes are
-  `NA` in the first and the last year, or in the first and last `window`
-  years. Works first cited in recent years have had little time for a
-  second citation.
+- The classes are `NA` in the first and the last year, or in the first
+  and last `window` years.
 
-- Only adjacent calendar years are compared.
-
-- A work in two spellings counts as two works and inflates the number of
-  transients.
+- A work in two spellings counts as two works and inflates the
+  transients;
   [`reference_clean()`](https://pak.dynasite.org/scientometrics/reference/reference_clean.md)
   unifies the spellings.
-
-- References that identify no work are excluded.
 
 ## Conditions
 
 - Error `scientometrics_bad_input`: invalid argument; no column of
   references or years; an infinite or fractional year; no paper with a
   year and references; no reference that identifies a work.
-
-- Warning `scientometrics_renamed`: an argument under its earlier name.
 
 - Message: years with undefined measures, and years with ties at rank
   `n`.

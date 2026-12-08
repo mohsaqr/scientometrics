@@ -19,7 +19,7 @@ database, and the two scores are not comparable.'></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -224,14 +224,10 @@ is small, and few citations give a high score.</p>
     <h2 id="assumptions">Assumptions<a class="anchor" aria-label="anchor" href="#assumptions"></a></h2>
 
 
-<ul><li><p>Each row of <code>data</code> is one paper; repeated records are not merged.</p></li>
-<li><p>Papers without a year or a citation count are excluded. A year without cited
-papers has no scores.</p></li>
-<li><p>Authors, sources and countries are names as recorded. Authors are matched by
-the complete name, whereas bibliometrix also matches longer names that contain the
-name. Commas in the names of sources are ignored.</p></li>
-<li><p>A paper counts once for each author and each country. Papers without an
+<ul><li><p>Papers without a year or a citation count are excluded. Papers without an
 author, source or country remain in the mean of their year.</p></li>
+<li><p>Author names are compared as written: a difference in case or spacing gives
+two authors.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="conditions">Conditions<a class="anchor" aria-label="anchor" href="#conditions"></a></h2>

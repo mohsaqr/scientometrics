@@ -19,7 +19,6 @@ keyword_combinations(
   sep = ";",
   span = NULL,
   remove = NULL,
-  ...,
   plus = FALSE,
   drop = NULL,
   plot = FALSE
@@ -33,7 +32,6 @@ author_combinations(
   sep = ";",
   span = NULL,
   remove = NULL,
-  ...,
   drop = NULL,
   plot = FALSE
 )
@@ -46,7 +44,6 @@ country_combinations(
   sep = ";",
   span = NULL,
   remove = NULL,
-  ...,
   drop = NULL,
   plot = FALSE
 )
@@ -59,7 +56,6 @@ institution_combinations(
   sep = ";",
   span = NULL,
   remove = NULL,
-  ...,
   drop = NULL,
   plot = FALSE
 )
@@ -110,12 +106,6 @@ institution_combinations(
   study: a character vector, or a data frame, .xlsx or .csv file with
   the values in the first column. Whole values are matched, ignoring
   case and repeated spaces. Default `NULL`.
-
-- ...:
-
-  The earlier argument name `top` for `n`, accepted with a warning. In a
-  call with `top`, `n` is read as `entries`. Other arguments raise an
-  error.
 
 - plus:
 
@@ -169,8 +159,6 @@ depend on `entries`.
 
 - Error `scientometrics_bad_input`: invalid argument; no column for the
   field; no paper in `span`.
-
-- Warning `scientometrics_renamed`: use of `top`.
 
 - Message: number of entries excluded by `remove`, and the values not
   found.

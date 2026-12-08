@@ -174,16 +174,7 @@ geometric and harmonic counting.
 
 ## Assumptions
 
-- Positions are informative where authors are ordered by contribution.
-  [`authorship_order()`](https://pak.dynasite.org/scientometrics/reference/authorship_order.md)
-  estimates the prevalence of alphabetical order.
-
-- Authors are identified by name, without regard to capitals and
-  spacing. Homonyms count as one author and name variants as several;
-  [`author_clean()`](https://pak.dynasite.org/scientometrics/reference/author_clean.md)
-  unifies variants.
-
-- Counts refer to the papers of the corpus.
+- Names that differ only in capitals or spacing are one author.
 
 ## Conditions
 

@@ -160,13 +160,12 @@ citation. Papers of one year differ in age by up to one year.
 
 ## Assumptions
 
-- Papers are treated as independent.
+- The intervals treat papers as independent.
 
 - Papers without authors, a year or a citation count are excluded from
   all columns, including the percentage of team papers.
 
-- Self-citations are included. Their exclusion can reduce the RTI in
-  some fields.
+- Self-citations are included; their exclusion can reduce the RTI.
 
 ## Conditions
 

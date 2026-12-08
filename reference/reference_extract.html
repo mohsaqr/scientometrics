@@ -17,7 +17,7 @@ so that a large corpus is read once."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -180,22 +180,13 @@ of author and source, refined by volume, page and DOI.</p>
     <h2 id="assumptions">Assumptions<a class="anchor" aria-label="anchor" href="#assumptions"></a></h2>
 
 
-<ul><li><p>Two works of one first author and year with the same first page, in
-different journals, are one work when no DOI or volume separates them.</p></li>
-<li><p>Variants of a work without a page, such as a book, can be separate works.
-<code><a href="reference_clean.html">reference_clean()</a></code> unifies the variants.</p></li>
-<li><p>Volumes are compared before DOIs. References with one DOI and two volumes
-can be two works.</p></li>
-<li><p>A DOI alone, without author and year, is identified by its text.</p></li>
-<li><p>A reference without letters, apart from markers of pages, volumes and
-issues, such as "(2019)", identifies no work. The reference has <code>work</code>
-<code>NA</code>, is included in <code><a href="reference_age.html">reference_age()</a></code> and <code><a href="reference_periods.html">reference_periods()</a></code>, and is
-excluded from counts of works.</p></li>
-<li><p>A work repeated in one paper counts once.</p></li>
-<li><p>Papers without a year are excluded, with a message.</p></li>
-<li><p>Works are identified among the references extracted together. A later
-<code>span</code> on the table retains the identities of the whole table, which can
-differ from those of an extraction with the same <code>span</code>.</p></li>
+<ul><li><p>A work repeated in one paper counts once. Papers without a year are
+excluded.</p></li>
+<li><p>Two works with the same first author, year and first page, in different
+journals, are one work when no DOI or volume separates them.</p></li>
+<li><p>A reference without letters, such as "(2019)", has <code>work</code> <code>NA</code>. It is
+included in <code><a href="reference_age.html">reference_age()</a></code> and <code><a href="reference_periods.html">reference_periods()</a></code> and excluded from
+counts of works.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="conditions">Conditions<a class="anchor" aria-label="anchor" href="#conditions"></a></h2>

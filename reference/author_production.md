@@ -117,18 +117,8 @@ resolved by name in alphabetical order.
 
 ## Assumptions
 
-- Only the papers of the corpus are included. For a corpus on one topic,
-  the production is that of the author on the topic.
-
-- Authors are identified by name. Names that differ only in capitals or
-  spacing are one author.
-  [`author_clean()`](https://pak.dynasite.org/scientometrics/reference/author_clean.md)
-  unifies other variants.
-
-- A name repeated on one paper counts once, with a message; bibliometrix
-  counts the name twice.
-
-- Papers without a year are excluded, with a message.
+- Names that differ only in capitals or spacing are one author. A name
+  repeated on one paper counts once.
 
 ## Conditions
 

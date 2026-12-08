@@ -15,7 +15,7 @@ networks() measures the networks of a corpus with cograph."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -255,18 +255,19 @@ identical partitions.</p>
 eigenvector centrality, PageRank, hub and authority scores and communities use
 the weight as the strength of a link. Closeness, betweenness, diameter and path
 length use 1/weight as the length of a link, so that a strong link is a short
-distance. Degree, density and transitivity are unweighted in both cases, and
+distance; the algorithm <code>"edge_betweenness"</code> interprets a strong link as a
+long distance. Degree, density and transitivity are unweighted in both cases, and
 <code>strength</code> is always the sum of the weights.</p>
     </div>
     <div class="section level2">
     <h2 id="assumptions">Assumptions<a class="anchor" aria-label="anchor" href="#assumptions"></a></h2>
 
 
-<ul><li><p>In a network of several components, closeness refers to the component of the
-node, and the mean path length to connected pairs of nodes. The closeness
-centralisation is <code>NA</code>.</p></li>
-<li><p>Eigenvector, hub and authority scores are 0, or close to 0, outside the leading
-component.</p></li>
+<ul><li><p>In a network of several components, closeness refers to the component of
+the node and can be high in a small component. The closeness centralisation
+is <code>NA</code>.</p></li>
+<li><p>Eigenvector, hub and authority scores are 0, or close to 0, outside the
+leading component.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="conditions">Conditions<a class="anchor" aria-label="anchor" href="#conditions"></a></h2>

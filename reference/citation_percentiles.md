@@ -173,11 +173,6 @@ uncited papers have a percentile of 0.
 - Papers without a type or journal form a separate set in each year, if
   `by` includes that column.
 
-- Percentiles in small sets are coarse, and the percentages of units
-  with few papers are unstable; `min_papers` excludes small units.
-
-- Journal names that differ only in capitals are one journal.
-
 ## Conditions
 
 - Error `scientometrics_bad_input`: invalid argument; no citation counts

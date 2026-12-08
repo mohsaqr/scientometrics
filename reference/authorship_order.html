@@ -13,7 +13,7 @@ expected by chance."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -158,15 +158,10 @@ bylines are alphabetical than expected by chance.</p>
     <h2 id="assumptions">Assumptions<a class="anchor" aria-label="anchor" href="#assumptions"></a></h2>
 
 
-<ul><li><p>Papers with at least two authors are included. A name repeated on a paper
-counts once, in its first position.</p></li>
-<li><p>The family name is the text before the comma in <code>Family, Given</code>, the
-text before the initials in <code>Family G.</code>, and the last word otherwise.
-Family names of several words without a comma or initials are therefore
-reduced to the last word, and names written as <code>Family Given</code> are read by
-the given name.</p></li>
-<li><p>Authors with the same family name are ordered by given name.</p></li>
-<li><p>Accented letters sort with the plain letters.</p></li>
+<ul><li><p>The family name is the text before the comma (<code>Family, Given</code>) or before
+the initials (<code>Family G.</code>), and the last word otherwise.</p></li>
+<li><p>Authors with the same family name are ordered by given name. Accented
+letters sort with the plain letters.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="conditions">Conditions<a class="anchor" aria-label="anchor" href="#conditions"></a></h2>

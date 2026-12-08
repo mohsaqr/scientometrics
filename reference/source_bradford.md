@@ -108,13 +108,8 @@ p-value is given.
 
 ## Assumptions
 
-- Papers without a source are excluded.
-
-- Names that differ only in case are one source; other variants count as
-  separate sources.
-
-- With few sources the zones contain too few for an assessment of the
-  law.
+- Papers without a source are excluded. Names that differ only in case
+  are one source.
 
 ## Stored results
 

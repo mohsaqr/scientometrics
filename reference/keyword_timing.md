@@ -219,17 +219,6 @@ years of the corpus and on an incomplete last year.
 [`keyword_trends()`](https://pak.dynasite.org/scientometrics/reference/keyword_trends.md)
 tests the trend of each keyword.
 
-## Assumptions
-
-- Entries are read as in
-  [`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md).
-  For keywords, repeated records (the same `SR`) count once, and full
-  stops and commas are read as spaces.
-  [`bibliometrix::fieldByYear()`](https://rdrr.io/pkg/bibliometrix/man/fieldByYear.html)
-  keeps such variants apart, and the frequencies can differ.
-
-- Papers without a year are excluded, with a message.
-
 ## Conditions
 
 - Error `scientometrics_bad_input`: invalid argument; `data` without

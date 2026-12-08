@@ -13,7 +13,7 @@ author pairs without an earlier joint paper."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -183,14 +183,9 @@ pairs with a prior link among all author pairs of the year.</p>
     <h2 id="assumptions">Assumptions<a class="anchor" aria-label="anchor" href="#assumptions"></a></h2>
 
 
-<ul><li><p>Papers of the same year do not count as earlier papers, because their
-order is unknown. This overstates freshness.</p></li>
-<li><p>Papers before the first year, or outside the corpus, are unobserved.
-Newcomers and freshness are overstated, and changes over time are more
-informative than levels. <code>burn_in</code> sets the measures of the first years to
-<code>NA</code>.</p></li>
-<li><p>Authors are identified by name, without regard to capitals and spacing.
-<code><a href="author_clean.html">author_clean()</a></code> unifies name variants.</p></li>
+<ul><li><p>Newcomers and freshness are overestimated in the first years, because few
+earlier years are observed.</p></li>
+<li><p>Names that differ only in capitals or spacing are one author.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="conditions">Conditions<a class="anchor" aria-label="anchor" href="#conditions"></a></h2>

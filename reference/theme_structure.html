@@ -17,7 +17,7 @@ Papers are placed on the same plane by the first two methods."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -311,17 +311,11 @@ terms far from the origin.</p>
     <h2 id="assumptions">Assumptions<a class="anchor" aria-label="anchor" href="#assumptions"></a></h2>
 
 
-<ul><li><p>The clusters depend on <code>min_degree</code>, the linkage and the rule that selects
-their number. The analysis has no random component.</p></li>
-<li><p>Keywords that differ only in capitals are one term, in the most frequent
-spelling. Other variants are separate terms; <code><a href="keyword_clean.html">keyword_clean()</a></code> merges them.</p></li>
-<li><p>Terms of titles and abstracts are all sequences of exactly <code>ngrams</code> words
-without an intervening stop word, number or punctuation mark, as in
-<code><a href="keyword_extract.html">keyword_extract()</a></code> with <code>method = "ngrams"</code>.</p></li>
+<ul><li><p>Terms of titles and abstracts are sequences of <code>ngrams</code> words without an
+intervening stop word, number or punctuation mark.</p></li>
 <li><p>For <code>"MCA"</code>, a term that occurs on every paper is excluded, with a message.</p></li>
-<li><p>The table of papers by terms, and the square matrix that is decomposed, are
-limited to 200 million cells each; <code>options(scientometrics.dense_cells = )</code>
-sets another limit.</p></li>
+<li><p>Tables are limited to 200 million cells;
+<code>options(scientometrics.dense_cells = )</code> sets another limit.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="conditions">Conditions<a class="anchor" aria-label="anchor" href="#conditions"></a></h2>

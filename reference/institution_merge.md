@@ -1,14 +1,13 @@
-# Apply a checked institution sheet in the earlier format
+# Apply a checked sheet of institution names
 
 `institution_merge()` reads institutions from the addresses as
 [`institution_clean()`](https://pak.dynasite.org/scientometrics/reference/institution_clean.md)
 does, then applies a sheet of merges that a person, a language model or
-a tool such as OpenRefine has checked. It is kept for sheets in the
-earlier format, with the columns `name`, `institution`,
-`institution_backup` and `status`, written by the institution cleaner of
-earlier versions. A sheet written by
-[`institution_clean()`](https://pak.dynasite.org/scientometrics/reference/institution_clean.md)
-today, with `from`, `to` and `merge`, is applied by
+a tool such as OpenRefine has checked. The sheet has the columns `name`,
+`institution`, `institution_backup`, `status` and `merge`. A sheet
+written by
+[`institution_clean()`](https://pak.dynasite.org/scientometrics/reference/institution_clean.md),
+with `from`, `to` and `merge`, is applied by
 [`data_replace()`](https://pak.dynasite.org/scientometrics/reference/data_replace.md).
 
 ## Usage
@@ -154,8 +153,8 @@ so that the same names are read.
 
 [`institution_clean()`](https://pak.dynasite.org/scientometrics/reference/institution_clean.md)
 and
-[`data_replace()`](https://pak.dynasite.org/scientometrics/reference/data_replace.md),
-which replace it for new sheets;
+[`data_replace()`](https://pak.dynasite.org/scientometrics/reference/data_replace.md)
+for sheets with `from` and `to`;
 [`keyword_merge()`](https://pak.dynasite.org/scientometrics/reference/keyword_merge.md),
 its counterpart for keywords.
 
@@ -167,7 +166,7 @@ papers <- data_tidy(data.frame(
                 "UNIVERSITY OF OULU, FINLAND"),
   year = 2020:2022
 ))
-# A checked sheet in the earlier format: TURKU UNIVERSITY is to become
+# A checked sheet: TURKU UNIVERSITY is to become
 # UNIVERSITY OF TURKU.
 checked <- data.frame(name = "UNIVERSITY OF TURKU", institution = "TURKU UNIVERSITY",
                       institution_backup = "TURKU UNIVERSITY", status = "needs_revision",

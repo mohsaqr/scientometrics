@@ -17,7 +17,7 @@ matched by each rule."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -185,15 +185,8 @@ excludes them.</p>
     <h2 id="assumptions">Assumptions<a class="anchor" aria-label="anchor" href="#assumptions"></a></h2>
 
 
-<ul><li><p>References that match only the citing paper are excluded and counted in
-<code>own_paper</code>.</p></li>
-<li><p>Two references in one entry of the list are matched by the first title only.</p></li>
-<li><p>With <code>sep = ";"</code>, a DOI that contains ";" is truncated. The truncated DOI is
-matched when exactly one paper has a DOI that continues it, which can be
-the wrong paper.</p></li>
-<li><p>Additional words next to a title can prevent a match. Common additions of
-databases, such as <code>Conference Paper</code>, are ignored when the text as written
-has no match.</p></li>
+<ul><li><p>With <code>sep = ";"</code>, a DOI that contains ";" is truncated and matched to the
+only paper whose DOI continues it, which can be the wrong paper.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="conditions">Conditions<a class="anchor" aria-label="anchor" href="#conditions"></a></h2>

@@ -129,19 +129,11 @@ years only, and the deviation of a peak can be 0 or negative.
 
 ## Assumptions
 
-- Every appearance of a reference counts. A work cited by ten papers
-  counts ten times.
+- The medians are estimated before `cited_span` is applied.
 
-- References without a readable year are excluded, with a message.
-
-- The table `references` distinguishes references by text. Variants of
-  one work are separate rows;
+- Variants of one work are separate rows of the table `references`;
   [`reference_clean()`](https://pak.dynasite.org/scientometrics/reference/reference_clean.md)
-  unifies them. The deviations do not depend on the spelling.
-
-- The medians are estimated before `cited_span` is applied. bibliometrix
-  retains by default the cited years from 100 to 3 years before the
-  latest paper.
+  unifies them.
 
 ## Conditions
 

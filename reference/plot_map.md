@@ -20,7 +20,6 @@ plot_map(
   min_occur = 1L,
   n = 20,
   span = NULL,
-  ...,
   drop = NULL
 )
 ```
@@ -85,12 +84,6 @@ plot_map(
   included; `NA` leaves an end open. Papers outside the span and papers
   without a year are excluded before the analysis. Default `NULL`, all
   papers.
-
-- ...:
-
-  An argument under its earlier name, taken for this version with a
-  warning of class `scientometrics_renamed`: `top_n` for `n`. Any other
-  argument is refused.
 
 - drop:
 

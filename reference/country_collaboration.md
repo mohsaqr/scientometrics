@@ -117,13 +117,10 @@ with `counting` includes all authors.
 
 - Papers without a corresponding country are excluded.
 
-- Records with the same `label` (`SR`) count as one paper in `papers`,
-  while `scp` (at most `papers`) and the citations are counted over all
-  records.
+- Records with the same `label` (`SR`) count once in `papers` and
+  separately in `scp` and the citations, which lowers `mcp`;
   [`data_deduplicate()`](https://pak.dynasite.org/scientometrics/reference/data_deduplicate.md)
   removes repeated records.
-
-- Citations are unadjusted for the age of the papers.
 
 ## Stored results
 

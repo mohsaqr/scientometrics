@@ -15,7 +15,7 @@ measures to authors, sources, countries, institutions and document types."></hea
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -82,7 +82,6 @@ measures to authors, sources, countries, institutions and document types.</p>
 <span>  span <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  every <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  remove <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  <span class="va">...</span>,</span>
 <span>  plus <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  drop <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  n <span class="op">=</span> <span class="fl">20</span>,</span>
@@ -101,7 +100,6 @@ measures to authors, sources, countries, institutions and document types.</p>
 <span>  span <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  every <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  remove <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  <span class="va">...</span>,</span>
 <span>  drop <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  n <span class="op">=</span> <span class="fl">20</span>,</span>
 <span>  plot <span class="op">=</span> <span class="cn">FALSE</span></span>
@@ -119,7 +117,6 @@ measures to authors, sources, countries, institutions and document types.</p>
 <span>  span <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  every <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  remove <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  <span class="va">...</span>,</span>
 <span>  drop <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  n <span class="op">=</span> <span class="fl">20</span>,</span>
 <span>  plot <span class="op">=</span> <span class="cn">FALSE</span></span>
@@ -137,7 +134,6 @@ measures to authors, sources, countries, institutions and document types.</p>
 <span>  span <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  every <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  remove <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  <span class="va">...</span>,</span>
 <span>  drop <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  n <span class="op">=</span> <span class="fl">20</span>,</span>
 <span>  plot <span class="op">=</span> <span class="cn">FALSE</span></span>
@@ -155,7 +151,6 @@ measures to authors, sources, countries, institutions and document types.</p>
 <span>  span <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  every <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  remove <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  <span class="va">...</span>,</span>
 <span>  drop <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  n <span class="op">=</span> <span class="fl">20</span>,</span>
 <span>  plot <span class="op">=</span> <span class="cn">FALSE</span></span>
@@ -173,7 +168,6 @@ measures to authors, sources, countries, institutions and document types.</p>
 <span>  span <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  every <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  remove <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  <span class="va">...</span>,</span>
 <span>  drop <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  n <span class="op">=</span> <span class="fl">20</span>,</span>
 <span>  plot <span class="op">=</span> <span class="cn">FALSE</span></span>
@@ -248,11 +242,6 @@ together.</p></dd>
 the study: a character vector, or a data frame, .xlsx or .csv file with the
 values in the first column. Whole values are matched, ignoring case and
 repeated spaces. Default <code>NULL</code>.</p></dd>
-
-
-<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>The earlier argument name <code>top</code> for <code>share</code>, accepted with a
-warning. Other arguments raise an error.</p></dd>
 
 
 <dt id="arg-plus">plus<a class="anchor" aria-label="anchor" href="#arg-plus"></a></dt>
@@ -345,13 +334,6 @@ effective number of 5 is the concentration of five entries of equal size.</p>
 to \(D\).</p>
     </div>
     <div class="section level2">
-    <h2 id="assumptions">Assumptions<a class="anchor" aria-label="anchor" href="#assumptions"></a></h2>
-
-
-<ul><li><p>Only entries that appear in the corpus are counted.</p></li>
-<li><p>The bootstrap treats papers as independent.</p></li>
-</ul></div>
-    <div class="section level2">
     <h2 id="stored-results">Stored results<a class="anchor" aria-label="anchor" href="#stored-results"></a></h2>
 
 
@@ -370,7 +352,6 @@ failure of a parallel process.</p></li>
 <li><p>Warning <code>scientometrics_boot_undefined</code>: bootstrap samples without an entry,
 excluded from the intervals.</p></li>
 <li><p>Warning <code>scientometrics_serial</code>: <code>cores</code> above 1 on Windows.</p></li>
-<li><p>Warning <code>scientometrics_renamed</code>: use of <code>top</code>.</p></li>
 <li><p>Message: number of entries excluded by <code>remove</code>, and the values not found;
 fewer processes than <code>cores</code>, for lack of memory.</p></li>
 </ul></div>

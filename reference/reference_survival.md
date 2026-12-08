@@ -169,19 +169,11 @@ A work without further citations in the corpus may be cited elsewhere.
 
 ## Assumptions
 
-- The event is the absence of later citations in the corpus. Exits are
-  confirmed after `buffer` years without a citation. With `buffer = 0`,
-  every last citation is an exit.
+- A work first cited before the data, or before `span`, belongs to the
+  cohort of the first observed citation.
 
-- The cohort depends on the years of the data. A work first cited before
-  the data, or before `span`, belongs to the cohort of the first
-  observed citation. The first cohort contains most of these works.
-
-- A growing corpus cites more works each year, which raises survival.
-
-- The end of the data is the last year with a paper with references.
-
-- References that identify no work are excluded.
+- In a growing corpus a work has more opportunities for later citations,
+  which raises survival.
 
 ## Conditions
 

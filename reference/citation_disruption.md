@@ -200,18 +200,9 @@ studies require at least 10 of each; `min_citations` and
 
 ## Assumptions
 
-- Citing papers outside the corpus are unobserved and missing from all
-  three counts. The direction of the resulting bias is unknown.
-
-- Papers without references have no index. Such papers produce most of
-  the values of 1 in other data.
-
-- Citing papers of the same year as the focal paper are excluded,
-  because their order is unknown.
-
-- Years without papers, or without papers with references, contribute no
-  citing papers. The column `window_complete` marks papers whose window
-  extends beyond the last year or contains such a year.
+- The values are not comparable with indices computed from a whole
+  citation database, because only citing papers of the corpus are
+  counted.
 
 ## Citation links
 

@@ -24,7 +24,6 @@ data_descriptives(
   every = NULL,
   remove = NULL,
   cited = NULL,
-  ...,
   drop = NULL,
   plot = FALSE
 )
@@ -136,14 +135,6 @@ plot(x, table = NULL, detailed = FALSE, combined = TRUE, n = NULL, ...)
   references of papers without a year. Default `NULL`, the references in
   `data`.
 
-- ...:
-
-  For [`print()`](https://rdrr.io/r/base/print.html) and
-  [`plot()`](https://rdrr.io/r/graphics/plot.default.html), arguments of
-  the methods of the tables. For `data_descriptives()`, the earlier
-  argument name `top` for `share`, accepted with a warning; other
-  arguments raise an error.
-
 - drop:
 
   Years excluded before the analysis, such as `2026` for an incomplete
@@ -160,6 +151,12 @@ plot(x, table = NULL, detailed = FALSE, combined = TRUE, n = NULL, ...)
 - row.names, optional:
 
   Unused; arguments of the generic.
+
+- ...:
+
+  For [`print()`](https://rdrr.io/r/base/print.html) and
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html), arguments of
+  the methods of the tables.
 
 - table:
 
@@ -231,8 +228,6 @@ Tables without the required columns are omitted, with a message.
 - Warning `scientometrics_no_converge`: no convergence of a model.
 
 - Warning `scientometrics_serial`: `cores` above 1 on Windows.
-
-- Warning `scientometrics_renamed`: use of `top`.
 
 - Message: tables omitted, with the reason; number of entries excluded
   by `remove`; fewer processes than `cores`, for lack of memory; tables

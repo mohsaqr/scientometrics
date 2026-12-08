@@ -173,18 +173,10 @@ index. Values of different studies are comparable only for equal
 
 ## Assumptions
 
-- The measures are synchronous and uncorrected for the growth of the
-  literature. Growth alone lowers the age of references.
+- The measures are not corrected for the growth of the literature, which
+  alone lowers the age of references.
 
-- References are weighted equally. Papers with many references have more
-  weight in the estimate of a year.
-
-- References without a readable year have no age. Ages below 0, from
-  works in press or misread years, and above `window` are excluded, with
-  a message.
-
-- A work repeated in one paper counts once. A reference with a year that
-  identifies no work is included.
+- A work repeated in one paper counts once.
 
 ## Conditions
 

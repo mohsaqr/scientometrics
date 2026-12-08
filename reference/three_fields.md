@@ -116,16 +116,9 @@ describe joint occurrence and involve no test or comparison with chance.
 
 ## Assumptions
 
-- Entries are read and ranked as in
-  [`keyword_descriptives()`](https://pak.dynasite.org/scientometrics/reference/keyword_descriptives.md).
-  In keyword, country and reference fields, records with a repeated
-  label (`SR`) count once.
-
 - `"countries"` is the country of the corresponding author (`AU1_CO`).
 
-- `"references"` are the cited references as written (`CR`), with each
-  full stop, comma and run of spaces replaced by a space. Variants of a
-  reference are separate entries;
+- Variants of a reference are separate entries;
   [`reference_clean()`](https://pak.dynasite.org/scientometrics/reference/reference_clean.md)
   merges them.
 

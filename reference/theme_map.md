@@ -36,7 +36,6 @@ theme_map(
   sep = ";",
   span = NULL,
   remove = NULL,
-  ...,
   drop = NULL,
   plot = FALSE
 )
@@ -190,11 +189,6 @@ theme_map(
   study; a character vector, or a data frame or file whose first column
   contains them. Whole keywords are matched, regardless of capitals and
   spacing. Default `NULL`.
-
-- ...:
-
-  The earlier name `top_n` of `terms`, accepted with a warning. Other
-  arguments are an error.
 
 - drop:
 
@@ -363,18 +357,7 @@ share when this share is at least `assign_threshold`.
 
 ## Assumptions
 
-- The themes depend on the algorithm, the seeds, the number of runs, the
-  resolution and the number of terms.
-
-- Keywords are compared in capitals. Other variants of a keyword are
-  separate keywords unless merged with
-  [`keyword_clean()`](https://pak.dynasite.org/scientometrics/reference/keyword_clean.md)
-  or `synonyms`.
-
-- Papers with fewer than two keywords contribute no links.
-
-- `"edge_betweenness"` interprets link weights as distances, so that a
-  strong link is a long distance.
+- `"edge_betweenness"` interprets a strong link as a long distance.
 
 ## Conditions
 
@@ -388,8 +371,6 @@ share when this share is at least `assign_threshold`.
 
 - An unknown `counting` or `similarity` is an error of bibnets, without
   a class of this package.
-
-- Warning `scientometrics_renamed`: an argument under its earlier name.
 
 - Messages report the numbers of keywords and communities, and the
   keywords below `min_freq`.

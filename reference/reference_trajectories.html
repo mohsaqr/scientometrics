@@ -13,7 +13,7 @@ types."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -204,18 +204,9 @@ cited in the corpus.</p>
     <h2 id="assumptions">Assumptions<a class="anchor" aria-label="anchor" href="#assumptions"></a></h2>
 
 
-<ul><li><p>\(B\) requires the citations since publication and is <code>NA</code> for works
-published before the first year of the corpus. The sequence of such a work
-starts with the corpus.</p></li>
-<li><p>A peak in the last years may be truncated by the end of the data.</p></li>
-<li><p>The sequence contains the citing years of the corpus in which at least one
-work of the publication year is cited. Other years are omitted, and the
-first three years are the first three coded years.</p></li>
-<li><p>Works with fewer than <code>min_citations</code> citing papers, and works alone in a
-publication year, are not classified.</p></li>
-<li><p>Citations by papers published before the cited work are excluded, with a
-message. References without a year and references that identify no work are
-excluded.</p></li>
+<ul><li><p>The sequence omits citing years in which no work of the publication year is
+cited. The first three years are the first three coded years.</p></li>
+<li><p>The sequence of a work published before the corpus starts with the corpus.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="conditions">Conditions<a class="anchor" aria-label="anchor" href="#conditions"></a></h2>

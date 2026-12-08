@@ -212,20 +212,16 @@ periods from appearing as homophily (the Wahlund effect).
 ## Assumptions
 
 - Only papers with at least two authors, all with an assigned gender,
-  are included. The missing genders are assumed unrelated to mixing.
+  are included.
 
-- Permutation of authorships treats the papers of one author as
-  independent. P-values are too small when authors recur;
-  `shuffle = "authors"` permutes genders among authors. The bootstrap
-  also treats papers as independent.
+- P-values are too small when authors recur; `shuffle = "authors"`
+  permutes genders among authors.
 
-- A paper alone in its stratum keeps its gender composition in every
-  permutation of authorships and contributes no information on all
-  authors. In corpora with few papers per journal and year,
-  `within = "year"` retains more information without control for
-  journals, and `min_stratum` excludes small strata.
+- With `shuffle = "places"`, a paper alone in its stratum contributes no
+  information on all authors.
 
-- Papers without a journal or year form a stratum of their own.
+- Papers without a journal are treated as one journal, and papers
+  without a year as one year.
 
 ## Conditions
 

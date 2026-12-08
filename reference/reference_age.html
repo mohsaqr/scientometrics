@@ -15,7 +15,7 @@ the function gives the mean and the coefficient of variation of the ages."></hea
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -212,14 +212,9 @@ in the index. Values of different studies are comparable only for equal
     <h2 id="assumptions">Assumptions<a class="anchor" aria-label="anchor" href="#assumptions"></a></h2>
 
 
-<ul><li><p>The measures are synchronous and uncorrected for the growth of the
-literature. Growth alone lowers the age of references.</p></li>
-<li><p>References are weighted equally. Papers with many references have more
-weight in the estimate of a year.</p></li>
-<li><p>References without a readable year have no age. Ages below 0, from works in
-press or misread years, and above <code>window</code> are excluded, with a message.</p></li>
-<li><p>A work repeated in one paper counts once. A reference with a year that
-identifies no work is included.</p></li>
+<ul><li><p>The measures are not corrected for the growth of the literature, which
+alone lowers the age of references.</p></li>
+<li><p>A work repeated in one paper counts once.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="conditions">Conditions<a class="anchor" aria-label="anchor" href="#conditions"></a></h2>

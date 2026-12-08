@@ -17,7 +17,7 @@ $MostProdCountries and $TCperCountries of the bibliometrix summary()."></head><b
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -173,10 +173,9 @@ another country are absent from the counts of a country.
 
 
 <ul><li><p>Papers without a corresponding country are excluded.</p></li>
-<li><p>Records with the same <code>label</code> (<code>SR</code>) count as one paper in <code>papers</code>, while
-<code>scp</code> (at most <code>papers</code>) and the citations are counted over all records.
-<code><a href="data_deduplicate.html">data_deduplicate()</a></code> removes repeated records.</p></li>
-<li><p>Citations are unadjusted for the age of the papers.</p></li>
+<li><p>Records with the same <code>label</code> (<code>SR</code>) count once in <code>papers</code> and separately
+in <code>scp</code> and the citations, which lowers <code>mcp</code>; <code><a href="data_deduplicate.html">data_deduplicate()</a></code>
+removes repeated records.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="stored-results">Stored results<a class="anchor" aria-label="anchor" href="#stored-results"></a></h2>

@@ -17,7 +17,7 @@ measured with cograph."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -243,8 +243,7 @@ references in <code>data</code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Further arguments of the bibnets function that builds the network. The
-earlier name <code>top_n</code> of <code>n</code> is accepted with a warning.</p></dd>
+<dd><p>Further arguments of the bibnets function that builds the network.</p></dd>
 
 
 <dt id="arg-drop">drop<a class="anchor" aria-label="anchor" href="#arg-drop"></a></dt>
@@ -387,17 +386,12 @@ strength. The arguments <code>threshold</code>, <code>measures</code>, <code>plo
     <h2 id="assumptions">Assumptions<a class="anchor" aria-label="anchor" href="#assumptions"></a></h2>
 
 
-<ul><li><p>Only linked entries are nodes. Authors without a co-author among the <code>n</code>
-entries are absent, and the network may have fewer than <code>n</code> nodes.</p></li>
-<li><p>Names are compared as text, in capitals. Homonyms are one node and variants are
-several; <code><a href="author_clean.html">author_clean()</a></code>, <code><a href="keyword_clean.html">keyword_clean()</a></code> and <code><a href="reference_clean.html">reference_clean()</a></code> merge
-variants.</p></li>
-<li><p>Eigenvector centrality is 0 outside the component with the largest eigenvalue,
-and ranks the nodes of that component only. In a citation network without
-cycles it is 1 for papers that cite no other paper of the network and 0 for the
-others, with a warning of igraph.</p></li>
-<li><p>Co-authors share the references and keywords of their joint papers. Coupling of
-authors, and links by shared keywords, therefore partly repeat co-authorship.</p></li>
+<ul><li><p>Entries without a link are absent, so the network may have fewer than <code>n</code>
+nodes.</p></li>
+<li><p>Eigenvector centrality is 0 outside the component with the largest
+eigenvalue.</p></li>
+<li><p>In a citation network without cycles, eigenvector centrality is 1 for
+papers that cite no paper of the network and 0 for the others.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="conditions">Conditions<a class="anchor" aria-label="anchor" href="#conditions"></a></h2>
@@ -409,7 +403,6 @@ documents; missing column; a network without links, also after <code>prune</code
 <code>filter_top</code>; no period with a network.</p></li>
 <li><p>Error <code>scientometrics_missing_package</code>: bibnets or cograph is not installed.</p></li>
 <li><p>Error <code>cograph_unknown_measure</code>: unknown centrality.</p></li>
-<li><p>Warning <code>scientometrics_renamed</code>: an argument under its earlier name.</p></li>
 <li><p>An unknown <code>counting</code> or <code>similarity</code> is an error of bibnets, without a class
 of this package.</p></li>
 </ul></div>

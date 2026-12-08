@@ -115,13 +115,10 @@ author is on every paper.
 
 ## Assumptions
 
-- Papers without authors are excluded.
-
-- Papers without a year are included in the values of the whole corpus
+- Papers without a year are included in the row of the whole corpus
   only.
 
-- Authors are identified by name, as written; differences in case are
-  differences in name.
+- Names are compared as written: a difference in case gives two authors.
 
 ## Stored results
 

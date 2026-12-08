@@ -108,11 +108,10 @@ author of a multi-authored paper are absent from the table.
 
 ## Assumptions
 
-- Authors are listed in order of contribution.
+- The factor is informative only where authors are ordered by
+  contribution;
   [`authorship_order()`](https://pak.dynasite.org/scientometrics/reference/authorship_order.md)
-  estimates the proportion of bylines in alphabetical order.
-
-- The factor of an author with few multi-authored papers is imprecise.
+  estimates the prevalence of alphabetical order.
 
 ## Stored results
 

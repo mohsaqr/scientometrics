@@ -11,7 +11,7 @@ impact of each cluster, with the method implemented in bibliometrix::couplingMap
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -308,16 +308,12 @@ identical partitions.</p></li>
     <h2 id="assumptions">Assumptions<a class="anchor" aria-label="anchor" href="#assumptions"></a></h2>
 
 
-<ul><li><p>The clusters depend on the algorithm, <code>n</code> and, for the random algorithms, the
-seeds. The numbers of the clusters may change with the order of the rows.</p></li>
-<li><p>References are compared as text, in capitals. Variants of a reference are
-different references and reduce the coupling; <code><a href="reference_clean.html">reference_clean()</a></code> merges them.</p></li>
-<li><p>Papers without a year or a citation count, and papers of a year without any
+<ul><li><p>Papers without a year or a citation count, and papers of a year without any
 citation, have no score and are excluded from the impact.</p></li>
-<li><p>Local citations are found by the identifier of the cited paper (<code>id</code>), as in
-data from OpenAlex. The formatted references of Scopus give no matches.</p></li>
-<li><p><code>"edge_betweenness"</code> interprets link weights as distances, so that a strong
-link is a long distance.</p></li>
+<li><p><code>impact = "local"</code> requires references given as paper identifiers (<code>id</code>),
+as in data from OpenAlex. The formatted references of Scopus give no local
+citations.</p></li>
+<li><p><code>"edge_betweenness"</code> interprets a strong link as a long distance.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="conditions">Conditions<a class="anchor" aria-label="anchor" href="#conditions"></a></h2>

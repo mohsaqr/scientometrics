@@ -117,25 +117,13 @@ papers.
 
 ## Assumptions
 
-- The first and last year of the corpus have no earlier or later papers.
-  The classes of these years are `NA`; with `window`, those of the first
-  and last `window` years.
+- The classes are `NA` in the first and last year, or in the first and
+  last `window` years.
 
-- Papers before and after the observation period are unobserved. Without
-  `window`, authors with such papers can count as newcomers or
-  transients in early years and as terminators or transients in late
-  years.
+- Without `window`, newcomers and transients are overestimated in early
+  years, and transients and terminators in late years.
 
-- Results depend on the treatment of gaps, and published studies use
-  windows of different length.
-
-- Entry and exit refer to the corpus. In a corpus on one topic, a
-  newcomer is new to the topic and a terminator has left the topic.
-
-- Authors are identified by name, without regard to capitals and
-  spacing. Name variants increase the number of transients;
-  [`author_clean()`](https://pak.dynasite.org/scientometrics/reference/author_clean.md)
-  unifies variants.
+- Names that differ only in capitals or spacing are one author.
 
 ## Conditions
 

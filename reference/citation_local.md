@@ -137,12 +137,7 @@ from outside the corpus.
 
 ## Assumptions
 
-- The scores depend on the coverage of the corpus and on the matching of
-  references; see
-  [`reference_match()`](https://pak.dynasite.org/scientometrics/reference/reference_match.md).
-
-- Authors are identified by name. Names that differ only in capitals or
-  spacing are one author.
+- Names that differ only in capitals or spacing are one author.
 
 ## Conditions
 

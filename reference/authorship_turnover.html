@@ -9,7 +9,7 @@ classifies the authors of each year as newcomers, transients, terminators or con
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -154,19 +154,11 @@ who returns after a longer gap is classified as without earlier papers.</p>
     <h2 id="assumptions">Assumptions<a class="anchor" aria-label="anchor" href="#assumptions"></a></h2>
 
 
-<ul><li><p>The first and last year of the corpus have no earlier or later papers.
-The classes of these years are <code>NA</code>; with <code>window</code>, those of the first and
-last <code>window</code> years.</p></li>
-<li><p>Papers before and after the observation period are unobserved. Without
-<code>window</code>, authors with such papers can count as newcomers or transients in
-early years and as terminators or transients in late years.</p></li>
-<li><p>Results depend on the treatment of gaps, and
-published studies use windows of different length.</p></li>
-<li><p>Entry and exit refer to the corpus. In a corpus on one topic, a newcomer
-is new to the topic and a terminator has left the topic.</p></li>
-<li><p>Authors are identified by name, without regard to capitals and spacing.
-Name variants increase the number of transients; <code><a href="author_clean.html">author_clean()</a></code> unifies
-variants.</p></li>
+<ul><li><p>The classes are <code>NA</code> in the first and last year, or in the first and last
+<code>window</code> years.</p></li>
+<li><p>Without <code>window</code>, newcomers and transients are overestimated in early
+years, and transients and terminators in late years.</p></li>
+<li><p>Names that differ only in capitals or spacing are one author.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="conditions">Conditions<a class="anchor" aria-label="anchor" href="#conditions"></a></h2>

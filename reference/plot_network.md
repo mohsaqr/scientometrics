@@ -120,9 +120,7 @@ plot_network(
   For a network or links: any argument of
   [`cograph::splot()`](https://sonsoles.me/cograph/reference/splot.html),
   such as `layout`, `groups`, `node_size_range` or `edge_alpha`; it
-  comes before the style the network carries. Not used for papers.
-  `top_n`, the earlier name of `n`, is taken for this version with a
-  warning of class `scientometrics_renamed`.
+  comes before the style the network carries. An error for papers.
 
 - drop:
 

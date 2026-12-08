@@ -238,14 +238,15 @@ for an adjacency matrix. With `weighted = TRUE`, eigenvector centrality,
 PageRank, hub and authority scores and communities use the weight as the
 strength of a link. Closeness, betweenness, diameter and path length use
 1/weight as the length of a link, so that a strong link is a short
-distance. Degree, density and transitivity are unweighted in both cases,
-and `strength` is always the sum of the weights.
+distance; the algorithm `"edge_betweenness"` interprets a strong link as
+a long distance. Degree, density and transitivity are unweighted in both
+cases, and `strength` is always the sum of the weights.
 
 ## Assumptions
 
 - In a network of several components, closeness refers to the component
-  of the node, and the mean path length to connected pairs of nodes. The
-  closeness centralisation is `NA`.
+  of the node and can be high in a small component. The closeness
+  centralisation is `NA`.
 
 - Eigenvector, hub and authority scores are 0, or close to 0, outside
   the leading component.

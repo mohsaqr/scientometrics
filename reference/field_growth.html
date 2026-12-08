@@ -15,7 +15,7 @@ given for comparison."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -186,11 +186,10 @@ Poisson variation; a large value indicates a poor fit of a single rate.</p>
     <h2 id="assumptions">Assumptions<a class="anchor" aria-label="anchor" href="#assumptions"></a></h2>
 
 
-<ul><li><p>The growth rate is constant over the period.</p></li>
-<li><p>The numbers of papers of different years are independent.</p></li>
-<li><p>The last year is complete. An incomplete year lowers the rate; <code>drop_last</code>
-or <code>drop</code> excludes it. A year excluded by <code>drop</code> is absent from the fit; a
-year without papers enters with 0.</p></li>
+<ul><li><p>The intervals assume a constant growth rate and independent annual numbers
+of papers.</p></li>
+<li><p>An incomplete last year lowers the rate; <code>drop_last</code> or <code>drop</code> excludes it.
+A year excluded by <code>drop</code> is absent from the fit.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="stored-results">Stored results<a class="anchor" aria-label="anchor" href="#stored-results"></a></h2>

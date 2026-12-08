@@ -13,7 +13,7 @@ same year in the corpus, with a summary by year."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -199,17 +199,9 @@ such pairs. The median of a year is less affected than the mean.</p>
     <h2 id="assumptions">Assumptions<a class="anchor" aria-label="anchor" href="#assumptions"></a></h2>
 
 
-<ul><li><p>Pairs are those of the corpus, not of a whole database. A combination that
-is common elsewhere can be rare in the corpus.</p></li>
-<li><p>All sources are included, whatever their number of citations.</p></li>
-<li><p>Sources are read from the text of the references and identified as in
-<code><a href="reference_ranking.html">reference_ranking()</a></code> with <code>field = "source"</code>: capitals, punctuation and a
-leading <code>The</code> are ignored. References without a readable source, such as
-most books and reports, are excluded.</p></li>
-<li><p>A reference without volume and pages has a source only if another
-reference names the same source with these numbers.</p></li>
-<li><p>A reference repeated in one paper counts once. Errors in the separation of
-reference lists affect the pairs; see <code><a href="reference_ranking.html">reference_ranking()</a></code>.</p></li>
+<ul><li><p>References without a readable source, such as most books and reports, are
+excluded. Sources are identified as in <code><a href="reference_ranking.html">reference_ranking()</a></code>.</p></li>
+<li><p>A reference repeated in one paper counts once.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="conditions">Conditions<a class="anchor" aria-label="anchor" href="#conditions"></a></h2>

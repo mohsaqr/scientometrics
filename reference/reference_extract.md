@@ -134,34 +134,18 @@ source, refined by volume, page and DOI.
 
 ## Assumptions
 
-- Two works of one first author and year with the same first page, in
+- A work repeated in one paper counts once. Papers without a year are
+  excluded.
+
+- Two works with the same first author, year and first page, in
   different journals, are one work when no DOI or volume separates them.
 
-- Variants of a work without a page, such as a book, can be separate
-  works.
-  [`reference_clean()`](https://pak.dynasite.org/scientometrics/reference/reference_clean.md)
-  unifies the variants.
-
-- Volumes are compared before DOIs. References with one DOI and two
-  volumes can be two works.
-
-- A DOI alone, without author and year, is identified by its text.
-
-- A reference without letters, apart from markers of pages, volumes and
-  issues, such as "(2019)", identifies no work. The reference has `work`
-  `NA`, is included in
+- A reference without letters, such as "(2019)", has `work` `NA`. It is
+  included in
   [`reference_age()`](https://pak.dynasite.org/scientometrics/reference/reference_age.md)
   and
-  [`reference_periods()`](https://pak.dynasite.org/scientometrics/reference/reference_periods.md),
-  and is excluded from counts of works.
-
-- A work repeated in one paper counts once.
-
-- Papers without a year are excluded, with a message.
-
-- Works are identified among the references extracted together. A later
-  `span` on the table retains the identities of the whole table, which
-  can differ from those of an extraction with the same `span`.
+  [`reference_periods()`](https://pak.dynasite.org/scientometrics/reference/reference_periods.md)
+  and excluded from counts of works.
 
 ## Conditions
 

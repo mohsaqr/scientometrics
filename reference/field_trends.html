@@ -15,7 +15,7 @@ from the data are omitted."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -300,20 +300,10 @@ years are comparable only with a fixed citation window.</p></li>
     <h2 id="assumptions">Assumptions<a class="anchor" aria-label="anchor" href="#assumptions"></a></h2>
 
 
-<ul><li><p>The Mann-Kendall test assumes serially independent years. The correction
-requires a value in every year between the first and the last, and is
-uncertain for short series.</p></li>
-<li><p>At least four annual values are required for a test. The interval of Sen's
-slope is approximate for ten years or fewer.</p></li>
-<li><p>Incomplete indexing of the most recent years biases the number of papers; <code>span</code> and <code>drop</code> exclude such years.</p></li>
-<li><p>Earlier papers are those in the data. <code>first_time_authors</code> is <code>NA</code> in the
-first year and overestimated in the years that follow.</p></li>
-<li><p>Team size is the number of names on a paper. Two identical names on one
-paper count as two in the collaboration indicators and as one in
-<code>first_time_authors</code>.</p></li>
-<li><p>Keywords are compared without regard to capitals, and each counts once per
-paper. Spelling variants count as different keywords; <code><a href="keyword_clean.html">keyword_clean()</a></code>
-merges variants.</p></li>
+<ul><li><p>The Mann-Kendall test assumes serially independent years. The correction in
+<code>serial_p</code> is uncertain for short series.</p></li>
+<li><p><code>first_time_authors</code> is <code>NA</code> in the first year and overestimated in the
+years that follow.</p></li>
 <li><p>A paper with an empty open-access field counts as closed, and a paper with
 empty funding fields as unfunded.</p></li>
 </ul></div>

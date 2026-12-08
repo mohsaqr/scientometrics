@@ -154,23 +154,13 @@ nor sent to a model.
 
 ## Limits
 
-- Inferred gender is a binary attribution, female or male, based on a
-  name. Gender identity is unobserved. Proportions are interpretable for
-  groups of authors only.
+- Inferred gender is a binary attribution from a name. Proportions are
+  interpretable for groups of authors only.
 
-- Errors occur, more often for names from East and South Asia than for
-  European names. Misclassification error is unmeasured and absent from
-  all confidence intervals of the package.
+- Errors are more frequent for names from East and South Asia than for
+  European names, and are absent from all confidence intervals.
 
-- The registrations are those of one country. Nordic and immigrant names
-  are often absent, and names with a different gender in another country
-  follow the usage of the United States.
-
-- The confidence of a language model is not a measured probability.
-
-- Unassigned authors are not a random sample. Every proportion of women
-  refers to the assigned authors and requires the proportion assigned
-  for interpretation.
+- Unassigned authors are not a random sample of the authors.
 
 ## Names without assignment
 

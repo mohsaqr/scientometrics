@@ -1,12 +1,20 @@
 # scientometrics: Bibliometric Analysis for Science of Science
 
-The package carries a scientometric study from the exported records to
-the tables and figures of a paper. Every verb works on one shape of
-data, a bibliography with one row per paper and plain columns
-([`data_tidy()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md)),
-and also takes a bibliometrix data frame as it is.
+Studies research fields with the methods of bibliometrics and the
+science of science, offering, besides traditional bibliometric analysis
+of authors, sources, countries, keywords, references and citations,
+analyses of the development of research fields, research trends, author
+mobility, gender dynamics, and comparative trends between groups,
+countries and regions. Based on the methodology of López-Pernas, Saqr
+and Apiola (2023,
+[doi:10.1007/978-3-031-25336-2_5](https://doi.org/10.1007/978-3-031-25336-2_5)
+).
 
 ## Details
+
+The functions take a bibliography with one row per paper
+([`data_tidy()`](https://pak.dynasite.org/scientometrics/reference/data_tidy.md))
+or a bibliometrix data frame.
 
 - read:
   [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md)

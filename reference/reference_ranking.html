@@ -17,7 +17,7 @@ bibliometrix::citations()."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -205,18 +205,13 @@ nor an identifier.</p>
     <h2 id="assumptions">Assumptions<a class="anchor" aria-label="anchor" href="#assumptions"></a></h2>
 
 
-<p>The fields are read from the text of the references, with errors for unusual
-formats:</p><ul><li><p>With <code>sep = ";"</code>, fragments recognised as parts of one reference are joined.
-Two references can be joined in error when the first resembles an author
-(<code>Plan A.</code>), an incomplete title, or a Vancouver year followed by volume and
-pages. A title that contains ";" can be divided when the remainder is not
-recognised.</p></li>
-<li><p>Titles and sources that resemble names can be read as authors:
+<ul><li><p>With <code>sep = ";"</code>, a reference that contains ";" can be divided, and two
+references can be joined when the first resembles an author (<code>Plan A.</code>) or
+an incomplete title.</p></li>
+<li><p>Titles and sources that resemble names are read as authors:
 <code>Smith J., Plan A., Journal B., 1, (2001)</code> has three authors.</p></li>
-<li><p>In a reference without a title, the last authors can be lost when the
-initials have no full stops: <code>Smith J, Lee K, 1, (2001)</code> has one author.</p></li>
-<li><p>Books and reports often have no readable source, and organisations no
-author. Messages report the number of these references.</p></li>
+<li><p>In a reference without a title, authors with initials without full stops
+can be lost: <code>Smith J, Lee K, 1, (2001)</code> has one author.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="conditions">Conditions<a class="anchor" aria-label="anchor" href="#conditions"></a></h2>

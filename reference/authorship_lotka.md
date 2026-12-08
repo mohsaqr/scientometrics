@@ -147,14 +147,14 @@ authors, a small distance can be statistically significant.
 
 ## Assumptions
 
-- Authors are identified by name, as written; differences in case are
-  differences in name. An author under two names counts as two authors.
+- Names are compared as written: a difference in case or spacing gives
+  two authors.
 
-- All papers without authors together count as one author, as do all
-  empty names.
+- Missing author fields together count as one author, and empty names,
+  also after a final separator, as another.
 
-- A short period leaves less time for several papers and increases the
-  exponent. Exponents of periods of different length are not comparable.
+- The exponent decreases with the length of the period; exponents of
+  periods of different length are not comparable.
 
 ## Stored results
 

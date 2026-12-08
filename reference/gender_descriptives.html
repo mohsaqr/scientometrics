@@ -15,7 +15,7 @@ of gender_infer()."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -205,13 +205,10 @@ type or subject.</p>
     <h2 id="assumptions">Assumptions<a class="anchor" aria-label="anchor" href="#assumptions"></a></h2>
 
 
-<ul><li><p>Papers are treated as independent; authors with several papers violate
-this assumption.</p></li>
-<li><p>Unassigned authors are not a random sample. Counts of women and men refer
-to the assigned authors, and unassigned authors are given separately. The
-error of inference is absent from the intervals; see the limits in
-<code><a href="gender_infer.html">gender_infer()</a></code>.</p></li>
-<li><p>The composition of a team with an unassigned author is unclassified.</p></li>
+<ul><li><p>The intervals treat papers as independent and are too narrow when authors
+recur.</p></li>
+<li><p>Errors of the inferred genders are absent from the intervals; see the
+limits in <code><a href="gender_infer.html">gender_infer()</a></code>.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="conditions">Conditions<a class="anchor" aria-label="anchor" href="#conditions"></a></h2>

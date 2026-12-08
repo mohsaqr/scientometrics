@@ -311,26 +311,10 @@ discovery rate.
 ## Assumptions
 
 - The Mann-Kendall test assumes serially independent years. The
-  correction requires a value in every year between the first and the
-  last, and is uncertain for short series.
+  correction in `serial_p` is uncertain for short series.
 
-- At least four annual values are required for a test. The interval of
-  Sen's slope is approximate for ten years or fewer.
-
-- Incomplete indexing of the most recent years biases the number of
-  papers; `span` and `drop` exclude such years.
-
-- Earlier papers are those in the data. `first_time_authors` is `NA` in
-  the first year and overestimated in the years that follow.
-
-- Team size is the number of names on a paper. Two identical names on
-  one paper count as two in the collaboration indicators and as one in
-  `first_time_authors`.
-
-- Keywords are compared without regard to capitals, and each counts once
-  per paper. Spelling variants count as different keywords;
-  [`keyword_clean()`](https://pak.dynasite.org/scientometrics/reference/keyword_clean.md)
-  merges variants.
+- `first_time_authors` is `NA` in the first year and overestimated in
+  the years that follow.
 
 - A paper with an empty open-access field counts as closed, and a paper
   with empty funding fields as unfunded.

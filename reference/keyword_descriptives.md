@@ -371,18 +371,6 @@ present in the data:
 
 - Completeness: papers with each field.
 
-## Assumptions
-
-- Entries are identified by name. Variants of a name count as separate
-  entries.
-
-- Citation counts are unadjusted for the age of the papers.
-
-- The h-index covers the papers in the data only.
-
-- A measure is representative of the corpus only as far as the field is
-  complete.
-
 ## Stored results
 
 With a result of

@@ -12,8 +12,8 @@
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><link href="extra.css" rel="stylesheet">
 <meta property="og:title" content="Bibliometric Analysis for Science of Science">
-<meta name="description" content="Reads, cleans and analyses bibliographic records for scientometric studies, following the methodology of López-Pernas, Saqr and Apiola (2023) &lt;doi:10.1007/978-3-031-25336-2_5&gt;. Imports exports of Scopus, Web of Science, OpenAlex, Dimensions, Lens, PubMed and other databases, merges them, removes duplicates, and unifies the names of authors, keywords, institutions and countries. Describes authors, sources, countries, keywords, references and citations, with their trends over time, concentration, Lotkas and Bradfords laws, and citation indices. Besides traditional bibliometric analysis, it offers science of science analyses: the development of research fields, research trends, author mobility, gender dynamics, and comparative trends between groups, countries and regions.">
-<meta property="og:description" content="Reads, cleans and analyses bibliographic records for scientometric studies, following the methodology of López-Pernas, Saqr and Apiola (2023) &lt;doi:10.1007/978-3-031-25336-2_5&gt;. Imports exports of Scopus, Web of Science, OpenAlex, Dimensions, Lens, PubMed and other databases, merges them, removes duplicates, and unifies the names of authors, keywords, institutions and countries. Describes authors, sources, countries, keywords, references and citations, with their trends over time, concentration, Lotkas and Bradfords laws, and citation indices. Besides traditional bibliometric analysis, it offers science of science analyses: the development of research fields, research trends, author mobility, gender dynamics, and comparative trends between groups, countries and regions.">
+<meta name="description" content="Studies research fields with the methods of bibliometrics and the science of science, offering, besides traditional bibliometric analysis of authors, sources, countries, keywords, references and citations, analyses of the development of research fields, research trends, author mobility, gender dynamics, and comparative trends between groups, countries and regions. Based on the methodology of López-Pernas, Saqr and Apiola (2023) &lt;doi:10.1007/978-3-031-25336-2_5&gt;.">
+<meta property="og:description" content="Studies research fields with the methods of bibliometrics and the science of science, offering, besides traditional bibliometric analysis of authors, sources, countries, keywords, references and citations, analyses of the development of research fields, research trends, author mobility, gender dynamics, and comparative trends between groups, countries and regions. Based on the methodology of López-Pernas, Saqr and Apiola (2023) &lt;doi:10.1007/978-3-031-25336-2_5&gt;.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -71,296 +71,97 @@
   <main id="main" class="col-md-9"><div class="section level1">
 <div class="page-header"><h1 id="scientometrics">scientometrics<a class="anchor" aria-label="anchor" href="#scientometrics"></a>
 </h1></div>
-<p><strong>Bibliometric analysis for science of science</strong></p>
-<p><code>scientometrics</code> is an R package for the study of research fields from bibliographic records. Besides traditional bibliometric analysis, it offers modern science of science analyses: the development of research fields, research trends, the mobility of researchers, gender dynamics, and comparative trends between groups, countries and regions.</p>
-<p>Records are imported from Scopus, Web of Science, OpenAlex, Dimensions, Lens, PubMed, Cochrane and Crossref.</p>
+<p>Bibliometric analysis for science of science, in R.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"scientometrics"</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <colgroup>
-<col width="33%">
-<col width="33%">
-<col width="33%">
+<col width="50%">
+<col width="50%">
 </colgroup>
 <thead><tr>
-<th>Question</th>
-<th>Analysis</th>
+<th>Subject</th>
 <th>Functions</th>
 </tr></thead>
 <tbody>
 <tr>
-<td>Development of a field</td>
-<td>Growth, life cycle, 21 indicators of collaboration, renewal, themes and openness</td>
+<td>Import</td>
 <td>
-<code><a href="reference/field.html">field()</a></code>, <code><a href="reference/data_descriptives.html">data_descriptives()</a></code>
+<code><a href="reference/data_read.html">data_read()</a></code>, <code><a href="reference/data_merge.html">data_merge()</a></code>, <code><a href="reference/data_subset.html">data_subset()</a></code>
 </td>
 </tr>
 <tr>
-<td>Research trends</td>
-<td>Rising and declining topics, theme evolution, vocabulary turnover, citation bursts</td>
+<td>Cleaning</td>
 <td>
-<code><a href="reference/keywords.html">keywords()</a></code>, <code><a href="reference/themes.html">themes()</a></code>, <code><a href="reference/vocabulary.html">vocabulary()</a></code>, <code><a href="reference/reference_bursts.html">reference_bursts()</a></code>
+<code><a href="reference/data_clean.html">data_clean()</a></code>, <code><a href="reference/author_clean.html">author_clean()</a></code>, <code><a href="reference/keyword_clean.html">keyword_clean()</a></code>, <code><a href="reference/institution_clean.html">institution_clean()</a></code>, <code><a href="reference/reference_clean.html">reference_clean()</a></code>
+</td>
+</tr>
+<tr>
+<td>Field</td>
+<td>
+<code><a href="reference/field.html">field()</a></code>, <code><a href="reference/field_trends.html">field_trends()</a></code>, <code><a href="reference/field_growth.html">field_growth()</a></code>, <code><a href="reference/field_lifecycle.html">field_lifecycle()</a></code>
+</td>
+</tr>
+<tr>
+<td>Authors</td>
+<td>
+<code><a href="reference/authors.html">authors()</a></code>, <code><a href="reference/authorship.html">authorship()</a></code>, <code><a href="reference/author_hindex.html">author_hindex()</a></code>, <code><a href="reference/team_impact.html">team_impact()</a></code>
 </td>
 </tr>
 <tr>
 <td>Mobility</td>
-<td>Migrants and travellers between countries and between institutions</td>
 <td><code><a href="reference/author_mobility.html">author_mobility()</a></code></td>
 </tr>
 <tr>
-<td>Gender dynamics</td>
-<td>Authorship, byline positions, retention, citations and homophily by gender</td>
+<td>Gender</td>
 <td>
 <code><a href="reference/gender_infer.html">gender_infer()</a></code>, <code><a href="reference/gender_authorship.html">gender_authorship()</a></code>, <code><a href="reference/gender_homophily.html">gender_homophily()</a></code>
 </td>
 </tr>
 <tr>
-<td>Comparative trends</td>
-<td>Any subject by gender, Global South and North, country, journal or period</td>
-<td><code>compare =</code></td>
-</tr>
-<tr>
-<td>Research community</td>
-<td>Newcomers, turnover, survival, team size and impact</td>
+<td>Topics</td>
 <td>
-<code><a href="reference/authors.html">authors()</a></code>, <code><a href="reference/authorship.html">authorship()</a></code>, <code><a href="reference/team_impact.html">team_impact()</a></code>
+<code><a href="reference/keywords.html">keywords()</a></code>, <code><a href="reference/vocabulary.html">vocabulary()</a></code>, <code><a href="reference/themes.html">themes()</a></code>
 </td>
 </tr>
 <tr>
-<td>Knowledge base and impact</td>
-<td>Cited works, disruption, novelty, normalised citations, h-index</td>
+<td>Sources and places</td>
 <td>
-<code><a href="reference/references.html">references()</a></code>, <code><a href="reference/citations.html">citations()</a></code>, <code><a href="reference/paper_novelty.html">paper_novelty()</a></code>
+<code><a href="reference/sources.html">sources()</a></code>, <code><a href="reference/countries.html">countries()</a></code>, <code><a href="reference/institutions.html">institutions()</a></code>
+</td>
+</tr>
+<tr>
+<td>Citations</td>
+<td>
+<code><a href="reference/citations.html">citations()</a></code>, <code><a href="reference/citation_disruption.html">citation_disruption()</a></code>, <code><a href="reference/paper_novelty.html">paper_novelty()</a></code>
+</td>
+</tr>
+<tr>
+<td>Cited works</td>
+<td>
+<code><a href="reference/references.html">references()</a></code>, <code><a href="reference/reference_years.html">reference_years()</a></code>, <code><a href="reference/reference_bursts.html">reference_bursts()</a></code>
 </td>
 </tr>
 <tr>
 <td>Networks</td>
-<td>Co-authorship, co-citation, coupling, keyword co-occurrence</td>
 <td>
 <code><a href="reference/networks.html">networks()</a></code>, <code><a href="reference/network_coupling.html">network_coupling()</a></code>, <code><a href="reference/plot_network.html">plot_network()</a></code>
 </td>
 </tr>
-</tbody>
-</table>
-<div class="section level2">
-<h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
-</h2>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"scientometrics"</span><span class="op">)</span></span></code></pre></div>
-<p>The development version is on GitHub:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># install.packages("remotes")</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"mohsaqr/scientometrics"</span><span class="op">)</span></span></code></pre></div>
-<p>R 4.4 or later is required. Networks use the optional packages <code>bibnets</code> and <code>cograph</code>. The inference of gender from first names uses <code>gender</code> and <code>genderdata</code>:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"gender"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"genderdata"</span>, repos <span class="op">=</span> <span class="st">"https://mohsaqr.r-universe.dev"</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="import-and-cleaning">Import and cleaning<a class="anchor" aria-label="anchor" href="#import-and-cleaning"></a>
-</h2>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://pak.dynasite.org/scientometrics">scientometrics</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">scopus</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/data_read.html">data_read</a></span><span class="op">(</span><span class="st">"scopus.csv"</span><span class="op">)</span></span>
-<span><span class="va">wos</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/data_read.html">data_read</a></span><span class="op">(</span><span class="st">"savedrecs.txt"</span><span class="op">)</span></span>
-<span><span class="va">papers</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/data_merge.html">data_merge</a></span><span class="op">(</span><span class="va">scopus</span>, <span class="va">wos</span><span class="op">)</span></span>
-<span><span class="va">papers</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/data_clean.html">data_clean</a></span><span class="op">(</span><span class="va">papers</span><span class="op">)</span></span></code></pre></div>
-<p><code><a href="reference/data_clean.html">data_clean()</a></code> removes duplicates and unifies the names of authors, keywords, institutions and countries.</p>
-<p>The examples below use two corpora included in the package: <code>computational_thinking</code> (760 papers) and <code>gendernordics</code> (3,410 papers on gender equality).</p>
-</div>
-<div class="section level2">
-<h2 id="development-of-a-field">Development of a field<a class="anchor" aria-label="anchor" href="#development-of-a-field"></a>
-</h2>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">development</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/field.html">field</a></span><span class="op">(</span><span class="va">computational_thinking</span>, analysis <span class="op">=</span> <span class="st">"trends"</span>, span <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2010</span>, <span class="fl">2026</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">development</span>, measure <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"collaboration"</span>, <span class="st">"openness"</span><span class="op">)</span>, rolling <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
-<div class="float">
-<img src="reference/figures/README-field.png" alt="Collaboration and openness by year"><div class="figcaption">Collaboration and openness by year</div>
-</div>
-<p>Papers with authors in several countries increase from 0% in 2010 to 20.0% in 2026, by 1.14 percentage points per year (95% CI 0.62 to 1.47). Open-access papers increase from 0% to 90.1%.</p>
-</div>
-<div class="section level2">
-<h2 id="research-trends">Research trends<a class="anchor" aria-label="anchor" href="#research-trends"></a>
-</h2>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">topics</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/keywords.html">keywords</a></span><span class="op">(</span><span class="va">computational_thinking</span>, analysis <span class="op">=</span> <span class="st">"trends"</span>, span <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2010</span>, <span class="fl">2026</span><span class="op">)</span>, n <span class="op">=</span> <span class="fl">12</span>,</span>
-<span>                   remove <span class="op">=</span> <span class="st">"computational thinking"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/plot_bands.html">plot_bands</a></span><span class="op">(</span><span class="va">topics</span><span class="op">)</span></span></code></pre></div>
-<div class="float">
-<img src="reference/figures/README-trends.png" alt="Papers of twelve keywords over time"><div class="figcaption">Papers of twelve keywords over time</div>
-</div>
-<p>Each line is a paper and each diamond the mean year. Elementary school students and block-based programming are rising topics (blue); junior high school students is a declining topic (orange).</p>
-</div>
-<div class="section level2">
-<h2 id="mobility">Mobility<a class="anchor" aria-label="anchor" href="#mobility"></a>
-</h2>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">moved</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/author_mobility.html">author_mobility</a></span><span class="op">(</span><span class="va">computational_thinking</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">moved</span>, type <span class="op">=</span> <span class="st">"map"</span><span class="op">)</span></span></code></pre></div>
-<div class="float">
-<img src="reference/figures/README-mobility.png" alt="Moves of authors between countries"><div class="figcaption">Moves of authors between countries</div>
-</div>
-<p>Of 371 authors with at least two papers, 9 are migrants, who left the country of origin, and 9 are travellers, who kept a country of origin and published from others. <code>level = "institution"</code> follows moves between institutions.</p>
-</div>
-<div class="section level2">
-<h2 id="gender-dynamics">Gender dynamics<a class="anchor" aria-label="anchor" href="#gender-dynamics"></a>
-</h2>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">gendered</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gender_infer.html">gender_infer</a></span><span class="op">(</span><span class="va">gendernordics</span><span class="op">)</span></span>
-<span><span class="va">positions</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/authors.html">authors</a></span><span class="op">(</span><span class="va">gendered</span>, analysis <span class="op">=</span> <span class="st">"positions"</span>, gender <span class="op">=</span> <span class="st">"compared"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">positions</span>, type <span class="op">=</span> <span class="st">"gender"</span><span class="op">)</span></span></code></pre></div>
-<div class="float">
-<img src="reference/figures/README-gender.png" alt="Byline positions of women and men"><div class="figcaption">Byline positions of women and men</div>
-</div>
-<p>Women hold 71.4% of the authorships with an assigned gender, 75.6% of first and 73.1% of last positions. Sole authorship accounts for 14.4% of the authorships of women and 8.9% of those of men.</p>
-</div>
-<div class="section level2">
-<h2 id="comparative-trends">Comparative trends<a class="anchor" aria-label="anchor" href="#comparative-trends"></a>
-</h2>
-<p><code>compare</code> runs an analysis for each group of papers.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">regions</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/keywords.html">keywords</a></span><span class="op">(</span><span class="va">computational_thinking</span>, analysis <span class="op">=</span> <span class="st">"trends"</span>, compare <span class="op">=</span> <span class="st">"north_south"</span>,</span>
-<span>                    remove <span class="op">=</span> <span class="st">"computational thinking"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">regions</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="reference/keywords.html">keywords</a></span><span class="op">(</span><span class="va">gendered</span>, compare <span class="op">=</span> <span class="st">"gender"</span><span class="op">)</span>                        <span class="co"># gender of the first author</span></span>
-<span><span class="fu"><a href="reference/authorship.html">authorship</a></span><span class="op">(</span><span class="va">computational_thinking</span>, compare <span class="op">=</span> <span class="st">"north_south"</span><span class="op">)</span>   <span class="co"># Global South and Global North</span></span>
-<span><span class="fu"><a href="reference/citations.html">citations</a></span><span class="op">(</span><span class="va">computational_thinking</span>, compare <span class="op">=</span> <span class="st">"country"</span><span class="op">)</span>        <span class="co"># countries</span></span></code></pre></div>
-<p>Programming education is a keyword of 33.8% of the papers of the Global South and 14.7% of the papers of the Global North.</p>
-</div>
-<div class="section level2">
-<h2 id="results">Results<a class="anchor" aria-label="anchor" href="#results"></a>
-</h2>
-<table class="table">
-<colgroup>
-<col width="50%">
-<col width="50%">
-</colgroup>
-<thead><tr>
-<th>Call</th>
-<th>Content</th>
-</tr></thead>
-<tbody>
 <tr>
-<td><code>keywords(papers)</code></td>
-<td>Main analyses of a subject</td>
-</tr>
-<tr>
-<td><code>keyword_trends(papers)</code></td>
-<td>One analysis</td>
-</tr>
-<tr>
-<td><code>get_results(trends, table = "tests")</code></td>
-<td>A table of a result, as a data frame</td>
-</tr>
-<tr>
+<td>Comparison</td>
 <td>
-<code>plot(trends)</code>, <code>plot_bands(trends)</code>
-</td>
-<td>Figures of a result</td>
+<code>compare =</code> in the functions of a subject: gender, Global South and North, country</td>
 </tr>
 <tr>
-<td><code><a href="reference/plot_save.html">plot_save()</a></code></td>
-<td>Figure sized for print</td>
+<td>Results</td>
+<td>
+<code><a href="reference/get_results.html">get_results()</a></code>, <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>, <code><a href="reference/plot_save.html">plot_save()</a></code>
+</td>
 </tr>
 </tbody>
 </table>
-</div>
-<div class="section level2">
-<h2 id="documentation">Documentation<a class="anchor" aria-label="anchor" href="#documentation"></a>
-</h2>
-<p>The <a href="https://pak.dynasite.org/scientometrics/articles/index.html">tutorial</a> has a chapter for each subject, including <a href="https://pak.dynasite.org/scientometrics/articles/field-development.html">the development of a field</a>, <a href="https://pak.dynasite.org/scientometrics/articles/keywords.html">keywords</a>, <a href="https://pak.dynasite.org/scientometrics/articles/mobility.html">mobility</a>, <a href="https://pak.dynasite.org/scientometrics/articles/gender.html">gender</a>, <a href="https://pak.dynasite.org/scientometrics/articles/comparison.html">comparison of groups</a> and <a href="https://pak.dynasite.org/scientometrics/articles/networks.html">networks</a>. Each help page describes the method.</p>
-</div>
-<div class="section level2">
-<h2 id="related-publications">Related publications<a class="anchor" aria-label="anchor" href="#related-publications"></a>
-</h2>
-<table class="table">
-<colgroup>
-<col width="50%">
-<col width="50%">
-</colgroup>
-<thead><tr>
-<th>Work</th>
-<th>Content</th>
-</tr></thead>
-<tbody>
-<tr>
-<td>López-Pernas, Saqr &amp; Apiola (2023), <a href="https://doi.org/10.1007/978-3-031-25336-2_5" class="external-link">Scientometrics: A concise introduction and a detailed methodology for mapping the scientific field of computing education research</a>
-</td>
-<td>Methodology</td>
-</tr>
-<tr>
-<td>Saqr, Ng, Oyelere &amp; Tedre (2021), <a href="https://doi.org/10.1145/3445984" class="external-link">People, ideas, milestones: A scientometric study of computational thinking</a>
-</td>
-<td>Field study of computational thinking</td>
-</tr>
-<tr>
-<td>Apiola, Saqr, López-Pernas &amp; Tedre (2022), <a href="https://doi.org/10.1109/ACCESS.2022.3157609" class="external-link">Computing education research compiled</a>
-</td>
-<td>Field study of computing education</td>
-</tr>
-<tr>
-<td>Schöbel, Saqr &amp; Janson (2021), <a href="https://doi.org/10.1016/j.compedu.2021.104296" class="external-link">Two decades of game concepts in digital learning environments</a>
-</td>
-<td>Field study of game concepts</td>
-</tr>
-<tr>
-<td>Apiola, López-Pernas &amp; Saqr (Eds.) (2023), <a href="https://doi.org/10.1007/978-3-031-25336-2" class="external-link">Past, present and future of computing education research</a>
-</td>
-<td>Book on the same field</td>
-</tr>
-<tr>
-<td>López-Pernas, Apiola, Saqr, Pears &amp; Tedre (2023), <a href="https://doi.org/10.1007/978-3-031-25336-2_10" class="external-link">A scientometric perspective on the evolution of the SIGCSE technical symposium</a>
-</td>
-<td>Study of one venue, 1970 to 2021</td>
-</tr>
-<tr>
-<td>Saqr, Poquet &amp; López-Pernas (2022), <a href="https://doi.org/10.1109/ACCESS.2022.3159674" class="external-link">Networks in education: A travelogue through five decades</a>
-</td>
-<td>Field study of network research</td>
-</tr>
-<tr>
-<td>Bobrowicz, López-Pernas, Teuber, Saqr &amp; Greiff (2024), <a href="https://doi.org/10.1016/j.lindif.2023.102399" class="external-link">Prospects in the field of learning and individual differences</a>
-</td>
-<td>Field study of individual differences</td>
-</tr>
-<tr>
-<td>Saqr, López-Pernas, Conde-González &amp; Hernández-García (2024), <a href="https://doi.org/10.1007/978-3-031-54464-4_15" class="external-link">Social network analysis: A primer, a guide and a tutorial in R</a>
-</td>
-<td>Network methods</td>
-</tr>
-<tr>
-<td>Hernández-García, Cuenca-Enrique, Traxler, López-Pernas, Conde-González &amp; Saqr (2024), <a href="https://doi.org/10.1007/978-3-031-54464-4_16" class="external-link">Community detection in learning networks using R</a>
-</td>
-<td>Network methods: communities</td>
-</tr>
-<tr>
-<td>Saqr (2024), <a href="https://doi.org/10.1007/978-3-031-54464-4_17" class="external-link">Temporal network analysis: Introduction, methods and analysis with R</a>
-</td>
-<td>Network methods: networks over time</td>
-</tr>
-<tr>
-<td>Saqr &amp; López-Pernas (2022), <a href="https://doi.org/10.18608/jla.2022.7415" class="external-link">The curious case of centrality measures</a>
-</td>
-<td>Network methods: centrality compared</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="section level2">
-<h2 id="authors">Authors<a class="anchor" aria-label="anchor" href="#authors"></a>
-</h2>
-<p>Sonsoles López-Pernas (maintainer) and Mohammed Saqr, University of Eastern Finland.</p>
-</div>
-<div class="section level2">
-<h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
-</h2>
-<p>López-Pernas, S., Saqr, M., &amp; Apiola, M. (2023). Scientometrics: a concise introduction and a detailed methodology for mapping the scientific field of computing education research. In <em>Past, Present and Future of Computing Education Research</em>. Springer. <a href="https://doi.org/10.1007/978-3-031-25336-2_5" class="external-link uri">https://doi.org/10.1007/978-3-031-25336-2_5</a></p>
-</div>
-<div class="section level2">
-<h2 id="license">License<a class="anchor" aria-label="anchor" href="#license"></a>
-</h2>
-<p>MIT, Sonsoles López-Pernas and Mohammed Saqr.</p>
-</div>
+<p>Tutorial: <a href="https://pak.dynasite.org/scientometrics/articles/index.html" class="uri">https://pak.dynasite.org/scientometrics/articles/index.html</a></p>
 </div>
   </main><aside class="col-md-3"><div class="links">
 <h2 data-toc-skip>Links</h2>

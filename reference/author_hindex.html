@@ -15,7 +15,7 @@ indices for sources, without the fractional h-index."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -231,11 +231,9 @@ restricts the indices to one position on the byline.</p>
 
 
 <ul><li><p>Papers without a citation count are excluded.</p></li>
-<li><p>Authors and sources are identified by name, ignoring case; commas in author
-names are replaced by spaces.</p></li>
-<li><p>An author named twice on a paper counts once.</p></li>
-<li><p>Positions are informative where authors are ordered by contribution
-(<code><a href="authorship_order.html">authorship_order()</a></code>).</p></li>
+<li><p>Names are compared without regard to case and spacing, and author names
+also without regard to commas. An author named twice on a paper counts
+once.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="stored-results">Stored results<a class="anchor" aria-label="anchor" href="#stored-results"></a></h2>

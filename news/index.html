@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -52,223 +52,19 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.4.10" id="scientometrics-0410">scientometrics 0.4.10<a class="anchor" aria-label="anchor" href="#scientometrics-0410"></a></h2>
-<ul><li>New README, with examples on field development, research trends, mobility, gender dynamics and comparative trends.</li>
+<h2 class="pkg-version" data-toc-text="0.5.0" id="scientometrics-050">scientometrics 0.5.0<a class="anchor" aria-label="anchor" href="#scientometrics-050"></a></h2>
+<p>First CRAN release.</p>
+<ul><li>Import and cleaning: <code><a href="../reference/data_read.html">data_read()</a></code>, <code><a href="../reference/data_merge.html">data_merge()</a></code>, <code><a href="../reference/data_subset.html">data_subset()</a></code>, <code><a href="../reference/data_clean.html">data_clean()</a></code>, <code><a href="../reference/author_clean.html">author_clean()</a></code>, <code><a href="../reference/keyword_clean.html">keyword_clean()</a></code>, <code><a href="../reference/institution_clean.html">institution_clean()</a></code>, <code><a href="../reference/reference_clean.html">reference_clean()</a></code>.</li>
+<li>Field: <code><a href="../reference/field.html">field()</a></code>, <code><a href="../reference/field_trends.html">field_trends()</a></code>, <code><a href="../reference/field_growth.html">field_growth()</a></code>, <code><a href="../reference/field_lifecycle.html">field_lifecycle()</a></code>.</li>
+<li>Authors and mobility: <code><a href="../reference/authors.html">authors()</a></code>, <code><a href="../reference/authorship.html">authorship()</a></code>, <code><a href="../reference/author_hindex.html">author_hindex()</a></code>, <code><a href="../reference/team_impact.html">team_impact()</a></code>, <code><a href="../reference/author_mobility.html">author_mobility()</a></code>.</li>
+<li>Gender: <code><a href="../reference/gender_infer.html">gender_infer()</a></code>, <code><a href="../reference/gender_authorship.html">gender_authorship()</a></code>, <code><a href="../reference/gender_homophily.html">gender_homophily()</a></code>.</li>
+<li>Topics: <code><a href="../reference/keywords.html">keywords()</a></code>, <code><a href="../reference/vocabulary.html">vocabulary()</a></code>, <code><a href="../reference/themes.html">themes()</a></code>.</li>
+<li>Sources and places: <code><a href="../reference/sources.html">sources()</a></code>, <code><a href="../reference/countries.html">countries()</a></code>, <code><a href="../reference/institutions.html">institutions()</a></code>.</li>
+<li>Citations and references: <code><a href="../reference/citations.html">citations()</a></code>, <code><a href="../reference/citation_disruption.html">citation_disruption()</a></code>, <code><a href="../reference/paper_novelty.html">paper_novelty()</a></code>, <code><a href="../reference/references.html">references()</a></code>, <code><a href="../reference/reference_years.html">reference_years()</a></code>, <code><a href="../reference/reference_bursts.html">reference_bursts()</a></code>.</li>
+<li>Networks: <code><a href="../reference/networks.html">networks()</a></code>, <code><a href="../reference/network_coupling.html">network_coupling()</a></code>, <code><a href="../reference/plot_network.html">plot_network()</a></code>.</li>
+<li>Comparison of groups: <code>compare</code>.</li>
 </ul></div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.4.9" id="scientometrics-049">scientometrics 0.4.9<a class="anchor" aria-label="anchor" href="#scientometrics-049"></a></h2>
-<ul><li>The help pages of the statistical functions define each estimator, the inference, the interpretation and the assumptions.</li>
-<li>No function is marked experimental.</li>
-<li>
-<code><a href="../reference/field_growth.html">field_growth()</a></code> and <code><a href="../reference/field_lifecycle.html">field_lifecycle()</a></code> leave a year given in <code>drop</code> out of the fit. A dropped year inside the period was fitted as a year of 0 papers.</li>
-<li>
-<code><a href="../reference/authorship_order.html">authorship_order()</a></code> and <code><a href="../reference/authorship_trends.html">authorship_trends()</a></code> sort letters with an accent beside the plain letters. They were sorted after Z.</li>
-<li>
-<code>gender_descriptives(seed = NULL)</code> draws new bootstrap samples at each call.</li>
-<li>
-<code><a href="../reference/citation_ranking.html">citation_ranking()</a></code>, <code><a href="../reference/author_hindex.html">author_hindex()</a></code>, <code><a href="../reference/author_dominance.html">author_dominance()</a></code> and <code><a href="../reference/country_collaboration.html">country_collaboration()</a></code> apply <code>n</code> to a result of <code><a href="../reference/data_descriptives.html">data_descriptives()</a></code>, and <code><a href="../reference/keyword_descriptives.html">country_descriptives()</a></code> refuses <code>counting</code> for such a result.</li>
-<li>
-<code><a href="../reference/source_bradford.html">source_bradford()</a></code> leaves out papers with an empty source.</li>
-<li>Percentages and normalised citations without a denominator are <code>NA</code> in <code><a href="../reference/author_positions.html">author_positions()</a></code>, <code><a href="../reference/authorship_turnover.html">authorship_turnover()</a></code> and <code><a href="../reference/citation_ranking.html">citation_ranking()</a></code>.</li>
-</ul></div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.4.8" id="scientometrics-048">scientometrics 0.4.8<a class="anchor" aria-label="anchor" href="#scientometrics-048"></a></h2>
-<ul><li>The package has a new title and description.</li>
-</ul></div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.4.7" id="scientometrics-047">scientometrics 0.4.7<a class="anchor" aria-label="anchor" href="#scientometrics-047"></a></h2>
-<ul><li>The functions that plot are named <code>plot_</code>: <code><a href="../reference/plot_bar.html">plot_bar()</a></code>, <code><a href="../reference/plot_bands.html">plot_bands()</a></code>, <code><a href="../reference/plot_lines.html">plot_highlight()</a></code>, <code><a href="../reference/plot_network.html">plot_network()</a></code>, <code><a href="../reference/plot_map.html">plot_map()</a></code>, <code><a href="../reference/plot_save.html">plot_save()</a></code> and the others, in place of <code>figure_</code>. <code><a href="../reference/plot_alluvial.html">plot_alluvial()</a></code> draws a network of several kinds of node and a ranking by period; <code>plot_alluvials()</code> is removed.</li>
-<li>
-<code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> of <code><a href="../reference/network_coupling.html">network_coupling()</a></code> draws the network, coloured by cluster. <code>plot(x, type = "map")</code> gives the map of centrality and impact.</li>
-<li>
-<code>plot(x, type = "network")</code> of an <code><a href="../reference/author_mobility.html">author_mobility()</a></code> result draws the moves as a directed network, with nodes sized by in-degree. <code><a href="../reference/plot_network.html">plot_network()</a></code> takes the results of <code><a href="../reference/author_mobility.html">author_mobility()</a></code> and <code><a href="../reference/network_coupling.html">network_coupling()</a></code>.</li>
-<li>
-<code><a href="../reference/data_read.html">data_read()</a></code> keeps the institutions of each author of records of the OpenAlex API in <code>author_institutions</code>, and <code>computational_thinking</code> has this column. <code><a href="../reference/institution_clean.html">institution_clean()</a></code> adds it for Scopus CSV, Web of Science, Dimensions and PubMed exports, and <code><a href="../reference/data_replace.html">data_replace()</a></code> keeps it in step with <code>institutions</code>. <code>author_mobility(level = "institution")</code> reads it, or the addresses of these exports directly.</li>
-<li>
-<code><a href="../reference/data_read.html">data_read()</a></code> reads the authors of a Scopus CSV without the column “Author full names” (the layout before 2023). They were missing without a message.</li>
-<li>A country has one name whatever the database: <code><a href="../reference/country_extract.html">country_extract()</a></code> and <code><a href="../reference/data_merge.html">data_merge()</a></code> write <code>United States</code> for <code>USA</code>, <code>China</code> for <code>Peoples R China</code>, and <code>United Kingdom</code> for England, Scotland, Wales and Northern Ireland.</li>
-<li>
-<code><a href="../reference/country_extract.html">country_extract()</a></code> keeps the countries stated for each author when the data has no <code>country_source</code>, as in <code>computational_thinking</code>.</li>
-<li>
-<code><a href="../reference/author_hindex.html">author_hindex()</a></code> and <code><a href="../reference/author_hindex.html">source_hindex()</a></code> count a name written with other capitals as one name, as the other functions do.</li>
-<li>
-<code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> of <code><a href="../reference/theme_structure.html">theme_structure()</a></code> names 30 terms of a larger map, and the sign of a dimension no longer depends on the order of the papers.</li>
-<li>A journal or document type with a space too many is the same one.</li>
-<li>
-<code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> of <code><a href="../reference/gender_homophily.html">gender_homophily()</a></code> draws a row for all, first and last authors; they were drawn on one row named <code>NA</code>.</li>
-<li>
-<code>"[No abstract available]"</code> is a missing abstract.</li>
-<li>Text in UTF-8 saved without its encoding is read as UTF-8. Some analyses stopped on it, or took two papers for one.</li>
-<li>
-<code><a href="../reference/data_merge.html">data_merge()</a></code> takes two bibliographies of one database without names. The rule <code>"abstract"</code> of <code><a href="../reference/data_deduplicate.html">data_deduplicate()</a></code> reads the first author by the first letter and the last word of the name.</li>
-<li>
-<code><a href="../reference/theme_map.html">theme_map()</a></code> with a quotation mark at one end of a keyword, <code>plot_map(links = TRUE)</code> with England and Scotland, <code><a href="../reference/reference_clean.html">reference_clean()</a></code> of a single paper, <code><a href="../reference/plot_bands.html">plot_bands()</a></code> of an empty result and <code>compare</code> with an empty column no longer stop with an error of R.</li>
-</ul></div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.4.6" id="scientometrics-046">scientometrics 0.4.6<a class="anchor" aria-label="anchor" href="#scientometrics-046"></a></h2>
-<p>Prepared for CRAN.</p>
-<ul><li>
-<code>compare</code> runs an analysis once for each group of papers, in every subject: <code>keywords(data, compare = "gender")</code>, <code>"north_south"</code> for the Global South and the Global North, or a column such as <code>"journal"</code> or <code>"country"</code>. <code>groups</code> chooses the groups. See <code><a href="../reference/compare.html">?compare</a></code> and the chapter “Comparison of groups”.</li>
-<li>
-<code>nordic_gender_equality</code> is now <code>gendernordics</code>, cut to the ten columns the analyses of gender read; the abstracts and references are left out.</li>
-<li>Sonsoles López-Pernas is the maintainer. <code>citation("scientometrics")</code> gives the package and the methodology it follows.</li>
-<li>Examples and tests run where a suggested package is not installed; the examples that store a key or call a web service run only when asked.</li>
-<li>The function names of before 0.1.7 (<code>describe()</code>, <code>trends()</code>, <code>keys()</code> and the others) and <code>data_search()</code> are removed, as is <code>fun()</code>. Messages name the functions by their present names.</li>
-<li>Tests that take more than a second are skipped on CRAN.</li>
-</ul><p>Corrections after two reviews of the whole package:</p>
-<ul><li>
-<code>gender_homophily(shuffle = "authors")</code> no longer depends on the order of the papers: an author with as many papers in several journals and years belongs to the earliest year, then the first journal in the alphabet. Results with authors tied in this way change. <code>authors = "all"</code> gives the homophily of people on the same paper alone, without the rows for first and last authors.</li>
-<li>
-<code><a href="../reference/data_read.html">data_read()</a></code> reads BibTeX with several fields on a line and the files of doi.org, keeps a “;” inside a DOI (as “%3B”), no longer gives a PubMed paper the DOI of a work it cites, keeps the authors of older MEDLINE records, and keeps every record with <code>keep = "id"</code>.</li>
-<li>
-<code><a href="../reference/data_deduplicate.html">data_deduplicate()</a></code> does not depend on the order of the records when one title and year is in several journals.</li>
-<li>A blank entry on a byline, a missing byline and an empty journal or type are not counted; a name written twice on a byline is one author in <code>h_frac</code>.</li>
-<li>
-<code><a href="../reference/country_collaboration.html">country_collaboration()</a></code> cannot give a negative <code>mcp</code>; <code><a href="../reference/author_mobility.html">author_mobility()</a></code> does not take a change of spelling for a move; <code>author_dominance(remove = )</code> leaves the author out; <code><a href="../reference/citation_disruption.html">citation_disruption()</a></code> accepts papers joined by DOI alone; <code><a href="../reference/field_lifecycle.html">field_lifecycle()</a></code> marks a peak before the first year.</li>
-<li>Columns of lists (bibliometrix, bibnets) are read alike under both names.</li>
-<li>
-<code><a href="../reference/networks.html">networks()</a></code> of several kinds of node keeps <code>threshold</code>, reads a strong tie as a short way in betweenness, and refuses the arguments it has no use for; <code>window</code> reads years given as a factor.</li>
-<li>
-<code>compare</code> counts the groups in the <code>year</code> column of the analysis and knows more names of countries.</li>
-<li>A field without entries gives an empty table, not an error, and text with accents is read the same in the C locale.</li>
-</ul></div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.4.5" id="scientometrics-045">scientometrics 0.4.5<a class="anchor" aria-label="anchor" href="#scientometrics-045"></a></h2>
-<p>Ticks and rolling means on the figures by year, and a second dataset.</p>
-<ul><li>
-<code>plot(x, ticks = )</code> labels the year axis every so many years, on their multiples: <code>ticks = 10</code>, <code>5</code> or <code>3</code>.</li>
-<li>
-<code>plot(x, rolling = )</code> draws a rolling mean, centred on its year, over a yearly series: the trends of <code><a href="../reference/field.html">field()</a></code>, <code><a href="../reference/authorship.html">authorship()</a></code> and <code><a href="../reference/vocabulary.html">vocabulary()</a></code>, the papers of each year, and the trends of the entries of a subject. The yearly values stay drawn; the tables and tests are those of single years. A figure without a yearly series refuses it.</li>
-<li>
-<code><a href="../reference/data_read.html">data_read()</a></code> reads the CSV of the works page of openalex.org (2026), with its columns named “Title”, “Author”, “Citation count” and “Work ID”.</li>
-<li>
-<code>nordic_gender_equality</code>: 3,410 works on gender equality with an author at a Nordic institution, 1965 to 2026, from OpenAlex. The chapter on gender runs on it.</li>
-<li>
-<code><a href="../reference/gender_descriptives.html">gender_descriptives()</a></code> counts the women, men and unassigned among the people, the authorships and the papers they lead; tells the teams (all women, all men, mixed); and describes the papers led by each gender, first or last author: authors per paper, the women among the other authors and raw citations, the means with bootstrap intervals. Its figures are the distributions, a panel for each gender.</li>
-<li>
-<code><a href="../reference/gender_infer.html">gender_infer()</a></code> leaves an author that is a group (“The EUGenMed”, a “Clinical Study Group”, a “Consortium”) unassigned, with the reason “a group, not a person”; “The” was read as a man’s name.</li>
-<li>
-<code>gender_infer(method = "ai")</code> reads a model’s kept answers before it looks for its server: a model whose answers are all in the cache needs no key and sends nothing. Answers made in the browser, such as by Chrome’s Gemini Nano, are read this way.</li>
-<li>The chapter on gender runs on <code>nordic_gender_equality</code>, opens with the counts of <code><a href="../reference/gender_descriptives.html">gender_descriptives()</a></code> and assigns the names the list misses with Gemini Nano.</li>
-<li>“Describing a field” is merged into “The development of a field over time”, built on <code><a href="../reference/data_descriptives.html">data_descriptives()</a></code>; growth and trends are described once. The chapters lose their repetitions and their lists of references.</li>
-</ul></div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.4.4" id="scientometrics-044">scientometrics 0.4.4<a class="anchor" aria-label="anchor" href="#scientometrics-044"></a></h2>
-<p>Three chapters, and corrections found while writing them.</p>
-<ul><li>New chapters: “Gender” (assigning a gender from names and its limits, women in authorship, the comparisons by gender, homophily) and “Subsetting a corpus” (<code><a href="../reference/data_subset.html">data_subset()</a></code> by years, words and the terms of gender). “Teams and gender” is now “Teams”; “The development of a field over time” reads the corpus as a whole with <code><a href="../reference/field.html">field()</a></code> alone.</li>
-<li>The figure of <code><a href="../reference/keyword_trends.html">field_production()</a></code> breaks its line at a year missing from the table (no paper that year, or left out by <code>drop</code>) instead of joining the years on either side; the axis of a count or a share starts at 0.</li>
-<li>
-<code>plot(x, span = , drop = )</code> draws the years asked for on the trends of <code><a href="../reference/field.html">field()</a></code>, <code><a href="../reference/authorship.html">authorship()</a></code> and <code><a href="../reference/vocabulary.html">vocabulary()</a></code>, which it refused.</li>
-<li>The fitted line of a trend stays within the bounds of its indicator: not below 0, not above 100 for a percentage.</li>
-<li>A survival curve ends with the last year someone is still followed.</li>
-<li>Panel titles keep long names whole (up to 90 characters in the panels of a trend, 72 in the highlighted panels).</li>
-<li>The comparisons by gender of four measures are drawn on two rows, so their axes no longer run into each other.</li>
-<li>
-<code>keyword_descriptives(remove = )</code> and the other descriptives say once which values were left out.</li>
-<li>A table cut in a document says <code>print(x, n = "all")</code> shows every row.</li>
-<li>
-<code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> of the tables <code><a href="../reference/get_results.html">get_results()</a></code> gives returns the first table, or the one named with <code>table =</code>.</li>
-<li>
-<code><a href="../reference/gender_terms.html">gender_terms()</a></code> cites all its sources.</li>
-<li>The vocabulary survival of <code><a href="../reference/vocabulary_trends.html">vocabulary_trends()</a></code> ends, like that of the authors, where no keyword is followed any longer.</li>
-</ul></div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.4.3" id="scientometrics-043">scientometrics 0.4.3<a class="anchor" aria-label="anchor" href="#scientometrics-043"></a></h2>
-<p>One verb gives fewer papers.</p>
-<ul><li>
-<code><a href="../reference/data_subset.html">data_subset()</a></code> subsets a bibliography by years (<code>span</code>, <code>drop</code>), by words (<code>search</code>, <code>include</code>, <code>remove</code>, or a <code>query</code>) and by the terms of gender (<code>gender_terms</code>), alone or together. It is <code>data_search()</code> under a new name, with <code>terms</code>, <code>all</code> and <code>exclude</code> now <code>search</code>, <code>include</code> and <code>remove</code>; the earlier names work in this version, with a warning. Years alone are enough: <code>data_subset(papers, span = c(2015, 2020))</code>.</li>
-<li>
-<code>data_subset(gender_terms = )</code> names which of the three lists of <code><a href="../reference/gender_terms.html">gender_terms()</a></code> keep a paper: <code>"subject"</code>, <code>"variable"</code>, <code>"equality"</code>, or a table of your own. Each paper kept says which terms it holds, in which fields, and which words of equality stand beside them.</li>
-<li>
-<code><a href="../reference/gender_terms.html">gender_terms()</a></code> lists the terms, in three groups (subject, variable, equality), compiled from published search queries and filters. <code>include</code> adds terms and <code>remove</code> takes them out; <code>data =</code> counts the papers of each term.</li>
-<li>
-<code>gender_infer(method = "ai", requests = )</code> sends several requests to the model at once. Default 1.</li>
-</ul></div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.4.2" id="scientometrics-042">scientometrics 0.4.2<a class="anchor" aria-label="anchor" href="#scientometrics-042"></a></h2>
-<p>A corpus larger than the memory, second part.</p>
-<ul><li>With <code>cores</code> above 1, <code><a href="../reference/data_descriptives.html">data_descriptives()</a></code>, <code><a href="../reference/reference_extract.html">reference_extract()</a></code>, <code><a href="../reference/citation_disruption.html">citation_disruption()</a></code> and the bootstrap of the <code>_concentration()</code> verbs use no more processes than the free memory holds, and say so.</li>
-<li>
-<code>data_deduplicate(tolerance = )</code> compares similar titles a part at a time in both directions: a year of many titles of like length made one table as wide as the year.</li>
-<li>A DOI shared by many titles and many records without a title gave a pair for each of the one with each of the other. Past 10,000 such pairs of one DOI, each record without a title is put beside the first title of its DOI, and a message says so.</li>
-<li>
-<code><a href="../reference/gender_infer.html">gender_infer()</a></code> no longer reads the initials of the Web of Science as names: <code>Smith, JM</code> and <code>Smith, AL</code> were assigned male. Up to three capitals in a name not written in capitals throughout are initials.</li>
-<li>
-<code><a href="../reference/gender_infer.html">gender_infer()</a></code> looks a given name up without its accents: <code>José</code> and <code>Jürgen</code> had no row in the list and stayed unassigned.</li>
-<li>
-<code>gender_homophily(shuffle = "authors")</code> shuffles the genders among the authors, each keeping one gender on all their papers. The default, <code>"places"</code>, reads the papers of one team as independent: two teams of eight papers each gave p = 0.002 where the answer is 1/3. A classed message counts the places of authors seen before.</li>
-<li>An author written in two spellings that differ by capitals or spaces is one author across the papers, shown under the most used spelling, in every verb about authors. They were one author on a paper and two in the counts of authors, newcomers and careers.</li>
-<li>
-<code>author_hindex(gender = )</code> found no gender for a name written with a comma (<code>Silva, Maria</code>): every such author was unassigned.</li>
-<li>
-<code><a href="../reference/gender_authorship.html">gender_authorship()</a></code> failed when no author had a gender; it gives the counts, with <code>NA</code> for the shares.</li>
-<li>An author who is unassigned on one paper and has a gender on another has that gender, whatever the order of the papers.</li>
-<li>The messages of <code><a href="../reference/gender_infer.html">gender_infer()</a></code> and <code><a href="../reference/gender_authorship.html">gender_authorship()</a></code> name those functions.</li>
-<li>
-<code><a href="../reference/paper_novelty.html">paper_novelty()</a></code> counts the pairs of sources of each year before it makes them and refuses, with what they need, a year that does not fit the memory (<code>scientometrics_too_large</code>).</li>
-</ul></div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.4.1" id="scientometrics-041">scientometrics 0.4.1<a class="anchor" aria-label="anchor" href="#scientometrics-041"></a></h2>
-<p>Corrections after a review of 0.4.0.</p>
-<ul><li>One rule says which years are inside a <code>span</code> in every verb: a year within rounding of a whole year is that year. The trends verbs compared the year as written, so a paper at an end of the span could be in for the reference verbs and out for the trends.</li>
-<li>A <code>span</code> whose papers have no reference is named as such by <code><a href="../reference/reference_extract.html">reference_extract()</a></code> and the <code>reference_</code> verbs; the message said the data had no reference.</li>
-<li>With <code>cited</code> and <code>span</code>, references of papers of the span that are not in <code>data</code> are said again; the message was silent whenever <code>span</code> was given.</li>
-<li>The help of <code><a href="../reference/reference_extract.html">reference_extract()</a></code> and <code><a href="../reference/reference_read.html">reference_read()</a></code> says that a table read once keeps its keys when cut with <code>span</code> later.</li>
-<li>The chapters on the development of a field and on teams and gender say what <code>span</code> now means, with the numbers of 0.4.0.</li>
-</ul></div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.4.0" id="scientometrics-040">scientometrics 0.4.0<a class="anchor" aria-label="anchor" href="#scientometrics-040"></a></h2>
-<p><code>span</code> means one thing in every verb: the papers of those years are the corpus, and nothing of another year is read.</p>
-<ul><li>
-<code><a href="../reference/field_trends.html">field_trends()</a></code>, <code><a href="../reference/vocabulary_trends.html">vocabulary_trends()</a></code> and <code><a href="../reference/authorship_trends.html">authorship_trends()</a></code> read the papers of <code>span</code> alone. They read the earlier papers as history before, so a first-time author or a new keyword is now first or new among the papers of the span. Results with <code>span</code> change.</li>
-<li>
-<code><a href="../reference/reference_extract.html">reference_extract()</a></code>, <code><a href="../reference/reference_read.html">reference_read()</a></code> and the <code>reference_</code> verbs given papers tell the cited works apart among the references of the papers of <code>span</code>. They used the references of every paper before, so a paper outside the span could split a work inside it. A table of references read earlier keeps its own keys.</li>
-</ul></div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.3.2" id="scientometrics-032">scientometrics 0.3.2<a class="anchor" aria-label="anchor" href="#scientometrics-032"></a></h2>
-<p>An overview of a corpus, and corrections after an audit of the arguments every verb shares.</p>
-<ul><li><p>A new chapter, “An overview of a corpus”.</p></li>
-<li><p><code>drop</code> reads the years in the column the verb reads them in: with <code>year = "other"</code> it dropped by the standard year column.</p></li>
-<li><p><code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> of a subject gives each argument to the figures that take it and keeps the others. A figure that refused one argument was drawn without any, so years left out by <code>span</code> came back. A wrong <code>combined</code>, <code>n</code>, <code>span</code> or <code>drop</code> is an error of the call.</p></li>
-<li><p><code>plot(x, span = , drop = )</code> chooses the years in the table the figure is drawn from (<code>year</code> or <code>citing_year</code>); a figure that is not by year is refused, not drawn unchanged. <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> of a result refuses an argument it has not.</p></li>
-<li><p><code><a href="../reference/reference_age.html">reference_age()</a></code>, <code><a href="../reference/reference_bursts.html">reference_bursts()</a></code>, <code><a href="../reference/reference_concentration.html">reference_concentration()</a></code>, <code><a href="../reference/reference_periods.html">reference_periods()</a></code>, <code><a href="../reference/reference_survival.html">reference_survival()</a></code>, <code><a href="../reference/reference_trajectories.html">reference_trajectories()</a></code> and <code><a href="../reference/reference_turnover.html">reference_turnover()</a></code> take <code>cited</code>, so <code>references(data, cited = )</code> runs every analysis.</p></li>
-<li><p>A ranking by period of more than 40 entries a period is drawn; it failed on a missing column.</p></li>
-<li><p><code>networks(window = , plot = TRUE)</code> draws the network of each period and returns a <code>scientometrics_networks</code>, which prints its periods. <code><a href="../reference/networks.html">networks()</a></code> of several kinds of node refuses <code>cited</code>.</p></li>
-<li><p><code><a href="../reference/network_measures.html">network_measures()</a></code> on a network already built refuses <code>n</code>, <code>column</code>, <code>span</code> and <code>remove</code>; they were ignored.</p></li>
-<li><p>A value outside the choices of an argument (<code>output = "bogus"</code>) is refused with <code>scientometrics_bad_input</code> in every verb; some gave an error of base R’s class.</p></li>
-<li><p><code>drop = Inf</code> is refused.</p></li>
-<li><p><code><a href="../reference/data_descriptives.html">data_descriptives()</a></code> prints an overview: the summary of the corpus, then one line for each leading paper and entry with its main counts, in place of wide tables that wrapped. <code>print(x, n = 5)</code> shows fewer. <code>plot(x)</code> draws the papers per year, the most cited papers and one figure with a panel of the leading entries of each field; <code>combined = FALSE</code> gives one figure for each field, and <code>n</code> fewer bars.</p></li>
-<li><p>The reference to Aria &amp; Cuccurullo (2017) is taken out of the help.</p></li>
-</ul></div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.3.0" id="scientometrics-030">scientometrics 0.3.0<a class="anchor" aria-label="anchor" href="#scientometrics-030"></a></h2>
-<div class="section level3">
-<h3 id="a-corpus-larger-than-the-memory-0-3-0">A corpus larger than the memory<a class="anchor" aria-label="anchor" href="#a-corpus-larger-than-the-memory-0-3-0"></a></h3>
-<ul><li>
-<code><a href="../reference/data_read.html">data_read()</a></code> says the size of the files and the free memory, and refuses (<code>scientometrics_too_large</code>) what cannot fit before the system ends the session. <code>cache = "folder"</code> keeps each file once read; <code>drop =</code> and <code>keep =</code> choose the columns, and a name that is no column is refused with the nearest one.</li>
-<li>
-<code><a href="../reference/reference_read.html">reference_read()</a></code> reads the cited references file by file into the table every <code>reference_</code> verb takes. <code>cited =</code> gives that table to the verbs that read references (<code><a href="../reference/networks.html">networks()</a></code>, <code><a href="../reference/reference_ranking.html">reference_ranking()</a></code>, <code><a href="../reference/citation_local.html">citation_local()</a></code>, <code><a href="../reference/citation_disruption.html">citation_disruption()</a></code>, <code><a href="../reference/paper_novelty.html">paper_novelty()</a></code>, <code><a href="../reference/data_descriptives.html">data_descriptives()</a></code> and others), for papers read with <code>drop = "references"</code>.</li>
-<li>The free memory counts the limit of a container, and the last step of a reading no longer holds the files and the result at once.</li>
-</ul></div>
-<div class="section level3">
-<h3 id="years-figures-and-messages-0-3-0">Years, figures and messages<a class="anchor" aria-label="anchor" href="#years-figures-and-messages-0-3-0"></a></h3>
-<ul><li>
-<code>drop =</code> leaves out years (<code>drop = 2026</code>) on every analysis that has <code>span</code>. The subjects (<code><a href="../reference/field.html">field()</a></code>, <code><a href="../reference/authors.html">authors()</a></code>, <code><a href="../reference/keywords.html">keywords()</a></code> …) and the verbs that clean or reshape the papers take <code>span</code> and <code>drop</code> too.</li>
-<li>
-<code>plot(x, span = , drop = )</code> draws the years asked for; <code>combined = FALSE</code> gives the panels of any figure one by one. <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> of a subject passes such arguments to the figures that take them.</li>
-<li>The cleaning verbs say one short line each, with counts written <code>1,150,158</code>.</li>
-<li>
-<code><a href="../reference/data_deduplicate.html">data_deduplicate()</a></code> says its steps on a large corpus (<code>progress =</code>).</li>
-</ul></div>
-<div class="section level3">
-<h3 id="corrections-0-3-0">Corrections<a class="anchor" aria-label="anchor" href="#corrections-0-3-0"></a></h3>
-<ul><li>After an outside review of 0.2.5 (22 findings): deduplication by <code>"id"</code> within a database, DOIs with several titles sent to <code>review</code>, countries and provenance kept from OpenAlex, empty author places kept aligned, years and counts that are not whole refused, keys sent only to their provider over <code>https</code>, stored files written by rename. Data cleaned with 0.2.5 is worth cleaning again.</li>
-<li>The decisions sheet of <code><a href="../reference/keyword_clean.html">keyword_clean()</a></code> and <code><a href="../reference/institution_clean.html">institution_clean()</a></code> is written with its <code>merge</code> column.</li>
-<li>A bootstrap of one draw made seven; <code>author_clean(ids = )</code> read every column of every export.</li>
-</ul></div>
-</div>
-  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
-    </nav></aside></div>
+  </main></div>
 
 
     <footer><div class="pkgdown-footer-left">

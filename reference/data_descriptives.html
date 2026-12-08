@@ -15,7 +15,7 @@ entries, frequencies, thresholds, concentration, distribution and trends."></hea
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -84,7 +84,6 @@ entries, frequencies, thresholds, concentration, distribution and trends.</p>
 <span>  every <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  remove <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  cited <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  <span class="va">...</span>,</span>
 <span>  drop <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  plot <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
@@ -188,12 +187,6 @@ matched to <code>data</code> by <code>id</code>. The table excludes references o
 year. Default <code>NULL</code>, the references in <code>data</code>.</p></dd>
 
 
-<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>For <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>, arguments of the methods of the tables.
-For <code>data_descriptives()</code>, the earlier argument name <code>top</code> for <code>share</code>,
-accepted with a warning; other arguments raise an error.</p></dd>
-
-
 <dt id="arg-drop">drop<a class="anchor" aria-label="anchor" href="#arg-drop"></a></dt>
 <dd><p>Years excluded before the analysis, such as <code>2026</code> for an
 incomplete year. Default <code>NULL</code>.</p></dd>
@@ -209,6 +202,10 @@ incomplete year. Default <code>NULL</code>.</p></dd>
 
 <dt id="arg-row-names-optional">row.names, optional<a class="anchor" aria-label="anchor" href="#arg-row-names-optional"></a></dt>
 <dd><p>Unused; arguments of the generic.</p></dd>
+
+
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>For <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>, arguments of the methods of the tables.</p></dd>
 
 
 <dt id="arg-table">table<a class="anchor" aria-label="anchor" href="#arg-table"></a></dt>
@@ -268,7 +265,6 @@ in <code>data</code>, or without a common <code>id</code>.</p></li>
 <li><p>Error <code>scientometrics_parallel_failed</code>: failure of a parallel process.</p></li>
 <li><p>Warning <code>scientometrics_no_converge</code>: no convergence of a model.</p></li>
 <li><p>Warning <code>scientometrics_serial</code>: <code>cores</code> above 1 on Windows.</p></li>
-<li><p>Warning <code>scientometrics_renamed</code>: use of <code>top</code>.</p></li>
 <li><p>Message: tables omitted, with the reason; number of entries excluded by
 <code>remove</code>; fewer processes than <code>cores</code>, for lack of memory; tables without a
 figure, for <code>plot(x, detailed = TRUE)</code>.</p></li>

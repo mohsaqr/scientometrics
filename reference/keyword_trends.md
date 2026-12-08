@@ -255,13 +255,8 @@ overdispersion.
 ## Assumptions
 
 - The Mann-Kendall test assumes serially independent years. Positive
-  autocorrelation inflates the type I error rate; `serial_p` is the
-  p-value after the Hamed-Rao variance correction.
-
-- P-values are unadjusted for the number of keywords by default;
-  `adjust = "BH"` controls the false discovery rate.
-
-- At least four years with papers are required.
+  autocorrelation makes `p_value` too small; `serial_p` is corrected for
+  it.
 
 ## Interpretation
 

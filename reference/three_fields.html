@@ -15,7 +15,7 @@ The figure is the Sankey diagram of bibliometrix::threeFieldsPlot()."></head><bo
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -167,12 +167,9 @@ involve no test or comparison with chance.</p>
     <h2 id="assumptions">Assumptions<a class="anchor" aria-label="anchor" href="#assumptions"></a></h2>
 
 
-<ul><li><p>Entries are read and ranked as in <code><a href="keyword_descriptives.html">keyword_descriptives()</a></code>. In keyword,
-country and reference fields, records with a repeated label (<code>SR</code>) count once.</p></li>
-<li><p><code>"countries"</code> is the country of the corresponding author (<code>AU1_CO</code>).</p></li>
-<li><p><code>"references"</code> are the cited references as written (<code>CR</code>), with each full stop,
-comma and run of spaces replaced by a space. Variants of a reference are
-separate entries; <code><a href="reference_clean.html">reference_clean()</a></code> merges them.</p></li>
+<ul><li><p><code>"countries"</code> is the country of the corresponding author (<code>AU1_CO</code>).</p></li>
+<li><p>Variants of a reference are separate entries; <code><a href="reference_clean.html">reference_clean()</a></code> merges
+them.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="conditions">Conditions<a class="anchor" aria-label="anchor" href="#conditions"></a></h2>

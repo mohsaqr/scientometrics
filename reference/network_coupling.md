@@ -275,24 +275,14 @@ papers of the data, with 0 replaced by 1.
 
 ## Assumptions
 
-- The clusters depend on the algorithm, `n` and, for the random
-  algorithms, the seeds. The numbers of the clusters may change with the
-  order of the rows.
-
-- References are compared as text, in capitals. Variants of a reference
-  are different references and reduce the coupling;
-  [`reference_clean()`](https://pak.dynasite.org/scientometrics/reference/reference_clean.md)
-  merges them.
-
 - Papers without a year or a citation count, and papers of a year
   without any citation, have no score and are excluded from the impact.
 
-- Local citations are found by the identifier of the cited paper (`id`),
-  as in data from OpenAlex. The formatted references of Scopus give no
-  matches.
+- `impact = "local"` requires references given as paper identifiers
+  (`id`), as in data from OpenAlex. The formatted references of Scopus
+  give no local citations.
 
-- `"edge_betweenness"` interprets link weights as distances, so that a
-  strong link is a long distance.
+- `"edge_betweenness"` interprets a strong link as a long distance.
 
 ## Conditions
 

@@ -13,7 +13,7 @@ papers are the papers of the corpus."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -240,15 +240,8 @@ studies require at least 10 of each;
     <h2 id="assumptions">Assumptions<a class="anchor" aria-label="anchor" href="#assumptions"></a></h2>
 
 
-<ul><li><p>Citing papers outside the corpus are unobserved and missing from all three
-counts. The direction of the resulting bias is unknown.</p></li>
-<li><p>Papers without references have no index. Such papers produce most of the
-values of 1 in other data.</p></li>
-<li><p>Citing papers of the same year as the focal paper are excluded, because
-their order is unknown.</p></li>
-<li><p>Years without papers, or without papers with references, contribute no
-citing papers. The column <code>window_complete</code> marks papers whose window
-extends beyond the last year or contains such a year.</p></li>
+<ul><li><p>The values are not comparable with indices computed from a whole citation
+database, because only citing papers of the corpus are counted.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="citation-links">Citation links<a class="anchor" aria-label="anchor" href="#citation-links"></a></h2>

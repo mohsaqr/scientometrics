@@ -173,22 +173,14 @@ later year \\(t\\).
 
 ## Assumptions
 
-- The affiliation on a paper is a proxy for location. The year of a move
-  is the year of the first paper from the new country, which follows the
-  actual move by the publication delay.
+- A stay in a country without a paper in the corpus is not detected.
 
-- Moves between two publications, or outside the corpus, are unobserved.
+- Homonyms linked by name produce false moves, and name variants conceal
+  true moves. `by_name = FALSE` restricts the analysis to author
+  identifiers.
 
-- Authors are linked across papers by author identifier, or by name
-  where no identifier exists. Homonyms produce false moves, and name
-  variants conceal true moves.
-  [`author_clean()`](https://pak.dynasite.org/scientometrics/reference/author_clean.md)
-  unifies name variants, `by_name = FALSE` restricts the analysis to
-  identifiers, and the column `followed_by` records the link of each
-  author.
-
-- Variants of a country name count as one country. England, Scotland,
-  Wales and Northern Ireland are the United Kingdom.
+- Variants of a country name are one country. England, Scotland, Wales
+  and Northern Ireland are the United Kingdom.
 
 ## Conditions
 

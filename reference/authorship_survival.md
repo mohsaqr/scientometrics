@@ -170,19 +170,12 @@ cohorts and is descriptive, without a test.
 
 ## Assumptions
 
-- Censoring is assumed unrelated to exit.
+- The estimates by gender assume equal survival in all cohorts.
 
-- The length of `buffer` is a convention; results under another value
-  show the sensitivity.
+- The first cohorts include authors with papers before the first year of
+  the data; `burn_in` excludes these cohorts.
 
-- The first cohorts can include authors with papers before the first
-  year of the data. `burn_in` excludes these cohorts; no established
-  length exists.
-
-- Authors are identified by name, without regard to capitals and
-  spacing. Name variants shorten durations;
-  [`author_clean()`](https://pak.dynasite.org/scientometrics/reference/author_clean.md)
-  unifies variants.
+- Names that differ only in capitals or spacing are one author.
 
 ## Conditions
 

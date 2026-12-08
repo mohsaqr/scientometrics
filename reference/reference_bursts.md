@@ -143,21 +143,12 @@ significance.
 
 ## Assumptions
 
-- The base rate is the rate over all years from the first to the last
-  citing year, including the years before publication. The base rate of
-  a work published during the period is therefore low, and the work can
-  be in a burst for much of the time after publication.
+- The base rate includes the years before publication, which favours
+  bursts of works published during the period.
 
-- The burst state requires \\(s \\, p_0 \le 1\\). More frequently cited
-  works have no burst, and a message reports the number of these works.
-  For \\(p_1 = 1\\), a burst contains only years in which all papers
-  cite the work.
+- A work with \\(s \\, p_0 \> 1\\) has no burst.
 
-- All papers with references are included in \\(d_t\\). Calendar years
-  without papers are included in \\(T\\).
-
-- The values 2 and 1 for `s` and `gamma` are the usual values of
-  Kleinberg (2003). The bursts depend on both.
+- Calendar years without papers are included in \\(T\\).
 
 ## Conditions
 

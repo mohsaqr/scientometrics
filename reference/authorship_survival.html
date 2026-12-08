@@ -15,7 +15,7 @@ percentages of transients and lead authors."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -213,13 +213,10 @@ and is descriptive, without a test.</p>
     <h2 id="assumptions">Assumptions<a class="anchor" aria-label="anchor" href="#assumptions"></a></h2>
 
 
-<ul><li><p>Censoring is assumed unrelated to exit.</p></li>
-<li><p>The length of <code>buffer</code> is a convention; results under another value show
-the sensitivity.</p></li>
-<li><p>The first cohorts can include authors with papers before the first year of
-the data. <code>burn_in</code> excludes these cohorts; no established length exists.</p></li>
-<li><p>Authors are identified by name, without regard to capitals and spacing.
-Name variants shorten durations; <code><a href="author_clean.html">author_clean()</a></code> unifies variants.</p></li>
+<ul><li><p>The estimates by gender assume equal survival in all cohorts.</p></li>
+<li><p>The first cohorts include authors with papers before the first year of the
+data; <code>burn_in</code> excludes these cohorts.</p></li>
+<li><p>Names that differ only in capitals or spacing are one author.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="conditions">Conditions<a class="anchor" aria-label="anchor" href="#conditions"></a></h2>

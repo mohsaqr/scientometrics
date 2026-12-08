@@ -138,18 +138,10 @@ pairs with a prior link among all author pairs of the year.
 
 ## Assumptions
 
-- Papers of the same year do not count as earlier papers, because their
-  order is unknown. This overstates freshness.
+- Newcomers and freshness are overestimated in the first years, because
+  few earlier years are observed.
 
-- Papers before the first year, or outside the corpus, are unobserved.
-  Newcomers and freshness are overstated, and changes over time are more
-  informative than levels. `burn_in` sets the measures of the first
-  years to `NA`.
-
-- Authors are identified by name, without regard to capitals and
-  spacing.
-  [`author_clean()`](https://pak.dynasite.org/scientometrics/reference/author_clean.md)
-  unifies name variants.
+- Names that differ only in capitals or spacing are one author.
 
 ## Conditions
 

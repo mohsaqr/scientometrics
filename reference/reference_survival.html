@@ -13,7 +13,7 @@ of each cohort with the product-limit estimator."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -212,15 +212,10 @@ without further citations in the corpus may be cited elsewhere.</p>
     <h2 id="assumptions">Assumptions<a class="anchor" aria-label="anchor" href="#assumptions"></a></h2>
 
 
-<ul><li><p>The event is the absence of later citations in the corpus. Exits are
-confirmed after <code>buffer</code> years without a citation. With <code>buffer = 0</code>, every last
-citation is an exit.</p></li>
-<li><p>The cohort depends on the years of the data. A work first cited before the
-data, or before <code>span</code>, belongs to the cohort of the first observed
-citation. The first cohort contains most of these works.</p></li>
-<li><p>A growing corpus cites more works each year, which raises survival.</p></li>
-<li><p>The end of the data is the last year with a paper with references.</p></li>
-<li><p>References that identify no work are excluded.</p></li>
+<ul><li><p>A work first cited before the data, or before <code>span</code>, belongs to the cohort
+of the first observed citation.</p></li>
+<li><p>In a growing corpus a work has more opportunities for later citations,
+which raises survival.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="conditions">Conditions<a class="anchor" aria-label="anchor" href="#conditions"></a></h2>

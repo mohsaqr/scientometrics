@@ -32,8 +32,7 @@ reference_list(data, n = 20, sep = ";", span = NULL, drop = NULL)
 - n:
 
   How many references to return, the most cited first: a whole number of
-  1 or more, or `Inf` or `"all"` for every one. Default 20 (until 0.2.2
-  every reference was returned).
+  1 or more, or `Inf` or `"all"` for every one. Default 20.
 
 - sep:
 

@@ -101,18 +101,11 @@ than expected by chance.
 
 ## Assumptions
 
-- Papers with at least two authors are included. A name repeated on a
-  paper counts once, in its first position.
+- The family name is the text before the comma (`Family, Given`) or
+  before the initials (`Family G.`), and the last word otherwise.
 
-- The family name is the text before the comma in `Family, Given`, the
-  text before the initials in `Family G.`, and the last word otherwise.
-  Family names of several words without a comma or initials are
-  therefore reduced to the last word, and names written as
-  `Family Given` are read by the given name.
-
-- Authors with the same family name are ordered by given name.
-
-- Accented letters sort with the plain letters.
+- Authors with the same family name are ordered by given name. Accented
+  letters sort with the plain letters.
 
 ## Conditions
 

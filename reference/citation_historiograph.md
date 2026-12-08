@@ -199,15 +199,8 @@ works, the table contains the first `n` works and all dated works.
 
 ## Assumptions
 
-- The LCS depends on the coverage of the corpus and on the matching of
-  references; see
-  [`reference_match()`](https://pak.dynasite.org/scientometrics/reference/reference_match.md).
-
-- The references of works outside the corpus are unknown without
-  `fetch = TRUE`. Citations among these works are then absent.
-
-- A work counts once per citing paper, and citations of a paper by
-  itself are excluded.
+- Without `fetch = TRUE`, citations by works outside the corpus are
+  absent.
 
 ## Conditions
 

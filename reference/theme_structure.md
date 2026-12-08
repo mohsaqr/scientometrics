@@ -285,25 +285,13 @@ Standard coordinates place rare terms far from the origin.
 
 ## Assumptions
 
-- The clusters depend on `min_degree`, the linkage and the rule that
-  selects their number. The analysis has no random component.
-
-- Keywords that differ only in capitals are one term, in the most
-  frequent spelling. Other variants are separate terms;
-  [`keyword_clean()`](https://pak.dynasite.org/scientometrics/reference/keyword_clean.md)
-  merges them.
-
-- Terms of titles and abstracts are all sequences of exactly `ngrams`
-  words without an intervening stop word, number or punctuation mark, as
-  in
-  [`keyword_extract()`](https://pak.dynasite.org/scientometrics/reference/keyword_extract.md)
-  with `method = "ngrams"`.
+- Terms of titles and abstracts are sequences of `ngrams` words without
+  an intervening stop word, number or punctuation mark.
 
 - For `"MCA"`, a term that occurs on every paper is excluded, with a
   message.
 
-- The table of papers by terms, and the square matrix that is
-  decomposed, are limited to 200 million cells each;
+- Tables are limited to 200 million cells;
   `options(scientometrics.dense_cells = )` sets another limit.
 
 ## Conditions

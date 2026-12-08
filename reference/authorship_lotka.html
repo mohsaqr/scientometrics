@@ -15,7 +15,7 @@ likelihood, and tests the fit of the law by simulation."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -202,12 +202,12 @@ small distance can be statistically significant.</p>
     <h2 id="assumptions">Assumptions<a class="anchor" aria-label="anchor" href="#assumptions"></a></h2>
 
 
-<ul><li><p>Authors are identified by name, as written; differences in case are
-differences in name. An author under two names counts as two authors.</p></li>
-<li><p>All papers without authors together count as one author, as do all empty
-names.</p></li>
-<li><p>A short period leaves less time for several papers and increases the
-exponent. Exponents of periods of different length are not comparable.</p></li>
+<ul><li><p>Names are compared as written: a difference in case or spacing gives two
+authors.</p></li>
+<li><p>Missing author fields together count as one author, and empty names, also
+after a final separator, as another.</p></li>
+<li><p>The exponent decreases with the length of the period; exponents of periods
+of different length are not comparable.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="stored-results">Stored results<a class="anchor" aria-label="anchor" href="#stored-results"></a></h2>

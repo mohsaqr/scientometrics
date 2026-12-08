@@ -179,7 +179,7 @@ for what each address became;
 [`data_replace()`](https://pak.dynasite.org/scientometrics/reference/data_replace.md)
 to apply the answers of the sheet;
 [`institution_merge()`](https://pak.dynasite.org/scientometrics/reference/institution_merge.md)
-for sheets in the earlier format;
+for a sheet of checked names;
 [`author_clean()`](https://pak.dynasite.org/scientometrics/reference/author_clean.md),
 [`keyword_clean()`](https://pak.dynasite.org/scientometrics/reference/keyword_clean.md)
 and
@@ -213,8 +213,8 @@ sheet <- tempfile(fileext = ".csv")
 cleaned <- institution_clean(papers, decisions = sheet)
 #> institutions: 3 institutions in 4 of 4 papers (100.0%)
 #> institutions: 1 names made one across a leading "The"
-#> clean_institutions: 1 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpmZ482f/file11c0378c065c8.csv (1 edit, 1 spelling)
-#> clean_institutions: answer yes or no in `merge`, then data_replace(data, "institutions", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpmZ482f/file11c0378c065c8.csv")
+#> clean_institutions: 1 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpGDKTtY/file7ba86eb18426.csv (1 edit, 1 spelling)
+#> clean_institutions: answer yes or no in `merge`, then data_replace(data, "institutions", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpGDKTtY/file7ba86eb18426.csv")
 utils::read.csv(sheet)
 #>                from                 to           kind similarity papers
 #> 1 UNIVERSTY OF OULU UNIVERSITY OF OULU spelling, edit      0.944      1

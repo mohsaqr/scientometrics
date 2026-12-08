@@ -15,7 +15,6 @@ reference_concentration(
   sep = ";",
   span = NULL,
   cited = NULL,
-  ...,
   drop = NULL,
   n = 20,
   plot = FALSE
@@ -65,11 +64,6 @@ reference_concentration(
   [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md)
   created with `id` and matched to the column `id` of `data`, which then
   contains no references. Default `NULL`.
-
-- ...:
-
-  The earlier name `top` of the argument `share`, accepted with a
-  warning.
 
 - drop:
 
@@ -137,26 +131,11 @@ that two citations sampled with replacement refer to the same work. Most
 works are cited once in a year, and the Gini coefficient is therefore
 small.
 
-## Assumptions
-
-- Only works cited in the year are included.
-
-- A work in two spellings counts as two works. The effect has no fixed
-  direction: the division of the counts (2, 2) into (2, 1, 1) raises the
-  Gini coefficient from 0 to 1/6 and lowers the HHI from 1/2 to 3/8.
-  [`reference_clean()`](https://pak.dynasite.org/scientometrics/reference/reference_clean.md)
-  unifies the spellings.
-
-- A work repeated in one paper counts once. References that identify no
-  work are excluded.
-
 ## Conditions
 
 - Error `scientometrics_bad_input`: invalid argument; no column of
   references or years; an infinite or fractional year; no paper with a
   year and references; no reference that identifies a work.
-
-- Warning `scientometrics_renamed`: an argument under its earlier name.
 
 ## See also
 

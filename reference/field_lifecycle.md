@@ -156,15 +156,11 @@ forecast has at least the uncertainty of \\(K\\).
 
 ## Assumptions
 
-- The field follows a single logistic cycle.
+- The intervals assume independent annual numbers with equal variance
+  around the curve.
 
-- The annual numbers are independent and have equal variance around the
-  curve.
-
-- All years are complete. An incomplete last year affects the estimates,
-  mainly \\(K\\); `drop_last`, `span` and `drop` exclude such years.
-
-- At least four years are required, from the first to the last.
+- An incomplete last year affects the estimates, mainly \\(K\\);
+  `drop_last` excludes it.
 
 ## Conditions
 

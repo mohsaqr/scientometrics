@@ -109,8 +109,7 @@ network_of(
 - ...:
 
   Further arguments of the bibnets function, such as `type`, `attention`
-  or `self_loops`. The earlier argument name `top_n` for `n` is accepted
-  with a warning.
+  or `self_loops`.
 
 - drop:
 
@@ -160,8 +159,6 @@ The arguments `counting`, `similarity`, `threshold` and `min_occur`, and
   nodes; no paper in `span`; `remove` with the references of `cited`.
 
 - Error `scientometrics_missing_package`: bibnets is not installed.
-
-- Warning `scientometrics_renamed`: use of `top_n`.
 
 - Message: number of values excluded by `remove`, and the values not
   found.

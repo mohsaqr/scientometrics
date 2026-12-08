@@ -271,7 +271,7 @@ describe the community.
 - [`keyword_extract()`](https://pak.dynasite.org/scientometrics/reference/keyword_extract.md)
   : Read keywords out of the abstracts
 - [`keyword_merge()`](https://pak.dynasite.org/scientometrics/reference/keyword_merge.md)
-  : Apply a checked keyword sheet in the earlier format
+  : Apply a checked sheet of keyword names
 - [`keyword_thresholds()`](https://pak.dynasite.org/scientometrics/reference/keyword_thresholds.md)
   [`author_thresholds()`](https://pak.dynasite.org/scientometrics/reference/keyword_thresholds.md)
   [`source_thresholds()`](https://pak.dynasite.org/scientometrics/reference/keyword_thresholds.md)
@@ -387,7 +387,7 @@ describe the community.
 - [`institution_list()`](https://pak.dynasite.org/scientometrics/reference/institution_list.md)
   : List what each address became when its institution was read
 - [`institution_merge()`](https://pak.dynasite.org/scientometrics/reference/institution_merge.md)
-  : Apply a checked institution sheet in the earlier format
+  : Apply a checked sheet of institution names
 
 ## References and citations
 

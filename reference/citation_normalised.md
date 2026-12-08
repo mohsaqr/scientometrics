@@ -183,18 +183,11 @@ or recent year the mean is small, and few citations give a high score.
 
 ## Assumptions
 
-- Each row of `data` is one paper; repeated records are not merged.
-
-- Papers without a year or a citation count are excluded. A year without
-  cited papers has no scores.
-
-- Authors, sources and countries are names as recorded. Authors are
-  matched by the complete name, whereas bibliometrix also matches longer
-  names that contain the name. Commas in the names of sources are
-  ignored.
-
-- A paper counts once for each author and each country. Papers without
+- Papers without a year or a citation count are excluded. Papers without
   an author, source or country remain in the mean of their year.
+
+- Author names are compared as written: a difference in case or spacing
+  gives two authors.
 
 ## Conditions
 

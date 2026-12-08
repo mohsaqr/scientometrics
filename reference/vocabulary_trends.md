@@ -28,7 +28,6 @@ vocabulary_trends(
   survival_years = 10,
   column = NULL,
   sep = ";",
-  ...,
   drop = NULL,
   plot = FALSE
 )
@@ -109,11 +108,6 @@ vocabulary_trends(
 - sep:
 
   Separator between the values of one cell. Default `";"`.
-
-- ...:
-
-  The earlier argument name `top` for `leading`, accepted with a
-  warning. Other arguments are refused.
 
 - drop:
 
@@ -291,9 +285,8 @@ describes the tests and the intervals of the annual values.
   earlier years, in standard deviations of the earlier years.
 
 - **Burst**: an interval of years in the burst state of the two-state
-  model of Kleinberg (2003, section 4), with a rate `s` times the
-  overall rate of the keyword. The interval with the largest weight is
-  reported.
+  model, with a rate `s` times the overall rate of the keyword. The
+  interval with the largest weight is reported.
 
 **Emergence score**. The score is computed from the last ten years when
 these are consecutive, as three base years and seven active years: \$\$E
@@ -342,22 +335,15 @@ with Greenwood confidence limits on the log scale.
 
 ## Assumptions
 
-- Keywords are compared without regard to capitals and surrounding
-  spaces, and each counts once per paper. A spelling variant counts as a
-  new, a single-use and a lost keyword.
-  [`keyword_clean()`](https://pak.dynasite.org/scientometrics/reference/keyword_clean.md)
-  merges variants.
-
-- Earlier years are those in the data. Comparisons with earlier years
-  are `NA` in the first year, and comparisons with the preceding year
-  also after a year without keywords.
-
 - The Mann-Kendall test assumes serially independent years. The
-  correction requires a value in every year and is uncertain for short
-  series.
+  correction in `serial_p` is uncertain for short series.
 
-- `clustering` and `largest_component` require the igraph package and
-  are omitted without it.
+- Comparisons with earlier years are `NA` in the first year, and
+  comparisons with the preceding year also after a year without
+  keywords.
+
+- `clustering` and `largest_component` are omitted without the igraph
+  package.
 
 ## Conditions
 
@@ -367,9 +353,6 @@ with Greenwood confidence limits on the log scale.
 
 - Warning `scientometrics_no_converge`: no convergence of the logistic
   regression of a percentage; the odds ratio is `NA`.
-
-- Warning `scientometrics_renamed`: use of the earlier argument name
-  `top`.
 
 - Message: years excluded by `min_papers`.
 

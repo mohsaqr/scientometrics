@@ -27,7 +27,7 @@ indicators of a whole field."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -307,10 +307,7 @@ interval adjusted for overdispersion.</p>
 
 
 <ul><li><p>The Mann-Kendall test assumes serially independent years. Positive
-autocorrelation inflates the type I error rate; <code>serial_p</code> is the p-value
-after the Hamed-Rao variance correction.</p></li>
-<li><p>P-values are unadjusted for the number of keywords by default; <code>adjust = "BH"</code> controls the false discovery rate.</p></li>
-<li><p>At least four years with papers are required.</p></li>
+autocorrelation makes <code>p_value</code> too small; <code>serial_p</code> is corrected for it.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="interpretation">Interpretation<a class="anchor" aria-label="anchor" href="#interpretation"></a></h2>

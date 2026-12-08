@@ -205,8 +205,7 @@ networks(
 
 - ...:
 
-  Further arguments of the bibnets function that builds the network. The
-  earlier name `top_n` of `n` is accepted with a warning.
+  Further arguments of the bibnets function that builds the network.
 
 - drop:
 
@@ -402,25 +401,14 @@ The arguments `threshold`, `measures`, `plot`, `sep`, `span`, `drop` and
 
 ## Assumptions
 
-- Only linked entries are nodes. Authors without a co-author among the
-  `n` entries are absent, and the network may have fewer than `n` nodes.
-
-- Names are compared as text, in capitals. Homonyms are one node and
-  variants are several;
-  [`author_clean()`](https://pak.dynasite.org/scientometrics/reference/author_clean.md),
-  [`keyword_clean()`](https://pak.dynasite.org/scientometrics/reference/keyword_clean.md)
-  and
-  [`reference_clean()`](https://pak.dynasite.org/scientometrics/reference/reference_clean.md)
-  merge variants.
+- Entries without a link are absent, so the network may have fewer than
+  `n` nodes.
 
 - Eigenvector centrality is 0 outside the component with the largest
-  eigenvalue, and ranks the nodes of that component only. In a citation
-  network without cycles it is 1 for papers that cite no other paper of
-  the network and 0 for the others, with a warning of igraph.
+  eigenvalue.
 
-- Co-authors share the references and keywords of their joint papers.
-  Coupling of authors, and links by shared keywords, therefore partly
-  repeat co-authorship.
+- In a citation network without cycles, eigenvector centrality is 1 for
+  papers that cite no paper of the network and 0 for the others.
 
 ## Conditions
 
@@ -433,8 +421,6 @@ The arguments `threshold`, `measures`, `plot`, `sep`, `span`, `drop` and
   installed.
 
 - Error `cograph_unknown_measure`: unknown centrality.
-
-- Warning `scientometrics_renamed`: an argument under its earlier name.
 
 - An unknown `counting` or `similarity` is an error of bibnets, without
   a class of this package.

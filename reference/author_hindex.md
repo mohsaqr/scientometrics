@@ -200,13 +200,9 @@ byline.
 
 - Papers without a citation count are excluded.
 
-- Authors and sources are identified by name, ignoring case; commas in
-  author names are replaced by spaces.
-
-- An author named twice on a paper counts once.
-
-- Positions are informative where authors are ordered by contribution
-  ([`authorship_order()`](https://pak.dynasite.org/scientometrics/reference/authorship_order.md)).
+- Names are compared without regard to case and spacing, and author
+  names also without regard to commas. An author named twice on a paper
+  counts once.
 
 ## Stored results
 

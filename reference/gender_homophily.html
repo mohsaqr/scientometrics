@@ -13,7 +13,7 @@ a permutation null model, for all authors, first authors and last authors."></he
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -258,16 +258,13 @@ venues or periods from appearing as homophily (the Wahlund effect).</p>
 
 
 <ul><li><p>Only papers with at least two authors, all with an assigned gender, are
-included. The missing genders are assumed unrelated to mixing.</p></li>
-<li><p>Permutation of authorships treats the papers of one author as
-independent. P-values are too small when authors recur; <code>shuffle = "authors"</code> permutes genders among authors. The bootstrap also treats
-papers as independent.</p></li>
-<li><p>A paper alone in its stratum keeps its gender composition in every
-permutation of authorships and contributes no information on all authors.
-In corpora with few papers per journal and year, <code>within = "year"</code> retains
-more information without control for journals, and <code>min_stratum</code> excludes
-small strata.</p></li>
-<li><p>Papers without a journal or year form a stratum of their own.</p></li>
+included.</p></li>
+<li><p>P-values are too small when authors recur; <code>shuffle = "authors"</code> permutes
+genders among authors.</p></li>
+<li><p>With <code>shuffle = "places"</code>, a paper alone in its stratum contributes no
+information on all authors.</p></li>
+<li><p>Papers without a journal are treated as one journal, and papers without a
+year as one year.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="conditions">Conditions<a class="anchor" aria-label="anchor" href="#conditions"></a></h2>
