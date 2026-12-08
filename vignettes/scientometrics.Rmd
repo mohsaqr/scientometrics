@@ -1,0 +1,60 @@
+---
+title: "Bibliometric analysis with scientometrics"
+author: "Sonsoles López-Pernas and Mohammed Saqr"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bibliometric analysis with scientometrics}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4, out.width = "97%",
+                      message = FALSE)
+```
+
+The package studies research fields with the methods of bibliometrics and the science of science. The
+methodology is described in López-Pernas, Saqr and Apiola (2023).
+
+## Functions and chapters
+
+Each chapter of the [tutorial](https://pak.dynasite.org/scientometrics/articles/index.html) describes one
+subject with a worked example.
+
+| Subject | Functions | Chapter |
+|:-----------|:------------------------------------|:-----------------------|
+| Import | `data_read()`, `data_merge()`, `data_subset()` | [Reading and preparing data](https://pak.dynasite.org/scientometrics/articles/reading-data.html), [Subsetting](https://pak.dynasite.org/scientometrics/articles/subsetting.html) |
+| Cleaning | `data_clean()`, `author_clean()`, `keyword_clean()`, `institution_clean()`, `reference_clean()` | [Reading and preparing data](https://pak.dynasite.org/scientometrics/articles/reading-data.html#clean) |
+| Overview | `data_descriptives()` | [Overview of a corpus](https://pak.dynasite.org/scientometrics/articles/overview.html) |
+| Field | `field()`, `field_trends()`, `field_growth()`, `field_lifecycle()` | [Development over time](https://pak.dynasite.org/scientometrics/articles/field-development.html) |
+| Authors | `authors()`, `authorship()`, `author_hindex()`, `team_impact()` | [Authors](https://pak.dynasite.org/scientometrics/articles/authors.html), [Teams](https://pak.dynasite.org/scientometrics/articles/teams-and-gender.html) |
+| Mobility | `author_mobility()` | [Mobility of authors](https://pak.dynasite.org/scientometrics/articles/mobility.html) |
+| Gender | `gender_infer()`, `gender_authorship()`, `gender_homophily()` | [Gender](https://pak.dynasite.org/scientometrics/articles/gender.html) |
+| Topics | `keywords()`, `vocabulary()`, `themes()` | [Keywords](https://pak.dynasite.org/scientometrics/articles/keywords.html), [Conceptual structure](https://pak.dynasite.org/scientometrics/articles/conceptual-structure.html) |
+| Sources and places | `sources()`, `countries()`, `institutions()` | [Sources](https://pak.dynasite.org/scientometrics/articles/sources.html), [Countries](https://pak.dynasite.org/scientometrics/articles/countries.html), [Institutions](https://pak.dynasite.org/scientometrics/articles/institutions.html) |
+| Citations | `citations()`, `citation_disruption()`, `paper_novelty()` | [Citations](https://pak.dynasite.org/scientometrics/articles/citation-indicators.html) |
+| Cited works | `references()`, `reference_years()`, `reference_bursts()` | [Cited references](https://pak.dynasite.org/scientometrics/articles/cited-references.html) |
+| Networks | `networks()`, `network_coupling()`, `plot_network()` | [Bibliometric networks](https://pak.dynasite.org/scientometrics/articles/networks.html) |
+| Comparison | `compare =` in the functions of a subject: gender, Global South and North, country | [Comparison of groups](https://pak.dynasite.org/scientometrics/articles/comparison.html) |
+| Results | `get_results()`, `plot()`, `plot_save()` | All chapters |
+
+## Example
+
+`computational_thinking` is a corpus of 760 papers from OpenAlex, included in the package. `data_read()`
+reads the exports of Scopus, Web of Science, OpenAlex and other databases.
+
+```{r example, fig.alt = "Papers per year with the fitted growth curve"}
+library(scientometrics)
+
+overview <- data_descriptives(computational_thinking)
+plot(overview, table = "growth")
+```
+
+Output grows by 12.05% per year (95% CI 8.3 to 15.9).
+
+## Reference
+
+López-Pernas, S., Saqr, M., & Apiola, M. (2023). Scientometrics: A concise introduction and a detailed
+methodology for mapping the scientific field of computing education research. In M. Apiola, S. López-Pernas,
+& M. Saqr (Eds.), *Past, present and future of computing education research: A global perspective* (pp.
+79--99). Springer. <https://doi.org/10.1007/978-3-031-25336-2_5>

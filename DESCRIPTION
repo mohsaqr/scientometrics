@@ -51,6 +51,7 @@ Suggests:
     maps,
     Matrix,
     readxl,
+    rmarkdown,
     sbert,
     SnowballC,
     survival,
@@ -59,6 +60,7 @@ Suggests:
     treemapify,
     writexl,
     xml2
+VignetteBuilder: knitr, rmarkdown
 Additional_repositories: https://mohsaqr.r-universe.dev
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)

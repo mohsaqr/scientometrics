@@ -20,7 +20,7 @@
 ^audit$
 ^audit\.zip$
 ^\.ci$
-^vignettes$
+^vignettes/articles$
 ^_pkgdown\.yml$
 ^docs$
 ^pkgdown$
