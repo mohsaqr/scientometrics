@@ -6,17 +6,13 @@ Authors@R: c(
            comment = c(ORCID = "0000-0002-9621-1392")),
     person("Mohammed", "Saqr", email = "saqr@saqr.me", role = c("aut", "cph"),
            comment = c(ORCID = "0000-0001-5881-3109")))
-Description: Reads, cleans and analyses bibliographic records for scientometric
-    studies, following the methodology of López-Pernas, Saqr and Apiola (2023)
-    <doi:10.1007/978-3-031-25336-2_5>. Imports exports of 'Scopus', 'Web of
-    Science', 'OpenAlex', 'Dimensions', 'Lens', 'PubMed' and other databases,
-    merges them, removes duplicates, and unifies the names of authors, keywords,
-    institutions and countries. Describes authors, sources, countries, keywords,
-    references and citations, with their trends over time, concentration, Lotka's
-    and Bradford's laws, and citation indices. Besides traditional
-    bibliometric analysis, it offers science of science analyses: the development
-    of research fields, research trends, author mobility, gender dynamics, and
-    comparative trends between groups, countries and regions.
+Description: Studies research fields with the methods of bibliometrics and the
+    science of science, offering, besides traditional bibliometric analysis of
+    authors, sources, countries, keywords, references and citations, analyses of
+    the development of research fields, research trends, author mobility, gender
+    dynamics, and comparative trends between groups, countries and regions.
+    Based on the methodology of López-Pernas, Saqr and Apiola (2023)
+    <doi:10.1007/978-3-031-25336-2_5>.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Language: en-GB
