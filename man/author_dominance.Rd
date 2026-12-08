@@ -88,9 +88,8 @@ a multi-authored paper are absent from the table.
 \section{Assumptions}{
 
 \itemize{
-\item Authors are listed in order of contribution. \code{\link[=authorship_order]{authorship_order()}} estimates
-the proportion of bylines in alphabetical order.
-\item The factor of an author with few multi-authored papers is imprecise.
+\item The factor is informative only where authors are ordered by contribution;
+\code{\link[=authorship_order]{authorship_order()}} estimates the prevalence of alphabetical order.
 }
 }
 

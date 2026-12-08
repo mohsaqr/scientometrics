@@ -136,15 +136,10 @@ without further citations in the corpus may be cited elsewhere.
 \section{Assumptions}{
 
 \itemize{
-\item The event is the absence of later citations in the corpus. Exits are
-confirmed after \code{buffer} years without a citation. With \code{buffer = 0}, every last
-citation is an exit.
-\item The cohort depends on the years of the data. A work first cited before the
-data, or before \code{span}, belongs to the cohort of the first observed
-citation. The first cohort contains most of these works.
-\item A growing corpus cites more works each year, which raises survival.
-\item The end of the data is the last year with a paper with references.
-\item References that identify no work are excluded.
+\item A work first cited before the data, or before \code{span}, belongs to the cohort
+of the first observed citation.
+\item In a growing corpus a work has more opportunities for later citations,
+which raises survival.
 }
 }
 

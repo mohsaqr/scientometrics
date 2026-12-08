@@ -70,8 +70,7 @@ matched to \code{data} by \code{id}. The table excludes references of papers wit
 year. Default \code{NULL}, the references in \code{data}.}
 
 \item{...}{Further arguments of the bibnets function, such as \code{type},
-\code{attention} or \code{self_loops}. The earlier argument name \code{top_n} for \code{n} is
-accepted with a warning.}
+\code{attention} or \code{self_loops}.}
 
 \item{drop}{Years excluded before the analysis, such as \code{2026} for an
 incomplete year. Default \code{NULL}.}
@@ -117,7 +116,6 @@ The arguments \code{counting}, \code{similarity}, \code{threshold} and \code{min
 \item Error \code{scientometrics_bad_input}: invalid argument; no column for the nodes;
 no paper in \code{span}; \code{remove} with the references of \code{cited}.
 \item Error \code{scientometrics_missing_package}: bibnets is not installed.
-\item Warning \code{scientometrics_renamed}: use of \code{top_n}.
 \item Message: number of values excluded by \code{remove}, and the values not found.
 }
 

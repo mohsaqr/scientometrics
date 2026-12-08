@@ -412,17 +412,12 @@
 #' `remove` apply; the others are an error.
 #'
 #' @section Assumptions:
-#' * Only linked entries are nodes. Authors without a co-author among the `n`
-#'   entries are absent, and the network may have fewer than `n` nodes.
-#' * Names are compared as text, in capitals. Homonyms are one node and variants are
-#'   several; [author_clean()], [keyword_clean()] and [reference_clean()] merge
-#'   variants.
-#' * Eigenvector centrality is 0 outside the component with the largest eigenvalue,
-#'   and ranks the nodes of that component only. In a citation network without
-#'   cycles it is 1 for papers that cite no other paper of the network and 0 for the
-#'   others, with a warning of igraph.
-#' * Co-authors share the references and keywords of their joint papers. Coupling of
-#'   authors, and links by shared keywords, therefore partly repeat co-authorship.
+#' * Entries without a link are absent, so the network may have fewer than `n`
+#'   nodes.
+#' * Eigenvector centrality is 0 outside the component with the largest
+#'   eigenvalue.
+#' * In a citation network without cycles, eigenvector centrality is 1 for
+#'   papers that cite no paper of the network and 0 for the others.
 #'
 #' @inheritParams keyword_descriptives
 #' @param network Kind of node: `"authors"` (default), `"keywords"`,
@@ -489,8 +484,7 @@
 #'   [reference_extract()] read with `id`, matched to `data` by `id`. The table
 #'   contains no references of papers without a year. Default `NULL`, the
 #'   references in `data`.
-#' @param ... Further arguments of the bibnets function that builds the network. The
-#'   earlier name `top_n` of `n` is accepted with a warning.
+#' @param ... Further arguments of the bibnets function that builds the network.
 #'
 #' @return A `scientometrics_network`, which is also a `cograph_network` and is
 #'   accepted by the functions of cograph. With `window`, a list of networks named
@@ -531,7 +525,6 @@
 #'   `filter_top`; no period with a network.
 #' * Error `scientometrics_missing_package`: bibnets or cograph is not installed.
 #' * Error `cograph_unknown_measure`: unknown centrality.
-#' * Warning `scientometrics_renamed`: an argument under its earlier name.
 #' * An unknown `counting` or `similarity` is an error of bibnets, without a class
 #'   of this package.
 #'
@@ -572,9 +565,9 @@ networks <- function(data,
                              measures = c("degree", "strength", "eigenvector", "betweenness"), plot = FALSE, window = NULL, step = NULL,
                              strategy = c("fixed", "sliding", "cumulative"), match_by = c("doi", "title"),
                              column = NULL, sep = ";", span = NULL, remove = NULL, cited = NULL, ...) {
-  earlier <- .earlier_arguments(list(...), c(top_n = "n"), if (!missing(n)) "n", others = TRUE)
-  n_given <- !missing(n) || "n" %in% names(earlier$now)
-  top_n <- if ("n" %in% names(earlier$now)) earlier$now$n else n
+  further <- list(...)
+  n_given <- !missing(n)
+  top_n <- n
   if (identical(top_n, "all")) top_n <- Inf
   # The kind of node, under the name the rest of the package gives it.
   # Several kinds of node: a bipartite, tripartite or n-partite network of the entries that share a paper.
@@ -585,7 +578,7 @@ networks <- function(data,
                min_occur = !missing(min_occur), attention = !missing(attention), by = !missing(by), prune = !missing(prune),
                filter_top = !missing(filter_top), window = !missing(window), step = !missing(step),
                strategy = !missing(strategy), match_by = !missing(match_by), column = !missing(column))
-    unused <- c(names(given)[given], names(earlier$rest))
+    unused <- c(names(given)[given], names(further))
     if (length(unused) > 0L) {
       .bad_input(sprintf("a network of several kinds of node has no argument %s", paste(sprintf("`%s`", unused), collapse = ", ")))
     }
@@ -694,7 +687,7 @@ networks <- function(data,
     class(made) <- c("scientometrics_network", class(made))
     made
   }
-  build <- .an_builder(what, type, column, grammar, attention, NULL, earlier$rest, by_column)
+  build <- .an_builder(what, type, column, grammar, attention, NULL, further, by_column)
   if (is.null(window)) {
     made <- as_network(build(prepared$data), data)
     if (plot) plot_network(made)

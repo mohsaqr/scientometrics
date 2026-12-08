@@ -94,12 +94,9 @@ involve no test or comparison with chance.
 \section{Assumptions}{
 
 \itemize{
-\item Entries are read and ranked as in \code{\link[=keyword_descriptives]{keyword_descriptives()}}. In keyword,
-country and reference fields, records with a repeated label (\code{SR}) count once.
 \item \code{"countries"} is the country of the corresponding author (\code{AU1_CO}).
-\item \code{"references"} are the cited references as written (\code{CR}), with each full stop,
-comma and run of spaces replaced by a space. Variants of a reference are
-separate entries; \code{\link[=reference_clean]{reference_clean()}} merges them.
+\item Variants of a reference are separate entries; \code{\link[=reference_clean]{reference_clean()}} merges
+them.
 }
 }
 

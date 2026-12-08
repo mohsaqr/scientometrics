@@ -130,11 +130,10 @@ the uncertainty of \eqn{K}.
 \section{Assumptions}{
 
 \itemize{
-\item The field follows a single logistic cycle.
-\item The annual numbers are independent and have equal variance around the curve.
-\item All years are complete. An incomplete last year affects the estimates, mainly
-\eqn{K}; \code{drop_last}, \code{span} and \code{drop} exclude such years.
-\item At least four years are required, from the first to the last.
+\item The intervals assume independent annual numbers with equal variance around
+the curve.
+\item An incomplete last year affects the estimates, mainly \eqn{K}; \code{drop_last}
+excludes it.
 }
 }
 

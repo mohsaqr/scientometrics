@@ -131,11 +131,8 @@
 #'
 #' @section Assumptions:
 #' * Papers without a citation count or year are excluded.
-#' * Papers without a type or journal form a separate set in each year, if
-#'   `by` includes that column.
-#' * Percentiles in small sets are coarse, and the percentages of units with few
-#'   papers are unstable; `min_papers` excludes small units.
-#' * Journal names that differ only in capitals are one journal.
+#' * Papers without a type or journal form a separate set in each year, if `by`
+#'   includes that column.
 #'
 #' @inheritParams keyword_descriptives
 #' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix

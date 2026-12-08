@@ -113,15 +113,8 @@ excludes them.
 \section{Assumptions}{
 
 \itemize{
-\item References that match only the citing paper are excluded and counted in
-\code{own_paper}.
-\item Two references in one entry of the list are matched by the first title only.
-\item With \code{sep = ";"}, a DOI that contains ";" is truncated. The truncated DOI is
-matched when exactly one paper has a DOI that continues it, which can be
-the wrong paper.
-\item Additional words next to a title can prevent a match. Common additions of
-databases, such as \verb{Conference Paper}, are ignored when the text as written
-has no match.
+\item With \code{sep = ";"}, a DOI that contains ";" is truncated and matched to the
+only paper whose DOI continues it, which can be the wrong paper.
 }
 }
 

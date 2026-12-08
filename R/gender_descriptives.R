@@ -50,13 +50,10 @@
 #' type or subject.
 #'
 #' @section Assumptions:
-#' * Papers are treated as independent; authors with several papers violate
-#'   this assumption.
-#' * Unassigned authors are not a random sample. Counts of women and men refer
-#'   to the assigned authors, and unassigned authors are given separately. The
-#'   error of inference is absent from the intervals; see the limits in
-#'   [gender_infer()].
-#' * The composition of a team with an unassigned author is unclassified.
+#' * The intervals treat papers as independent and are too narrow when authors
+#'   recur.
+#' * Errors of the inferred genders are absent from the intervals; see the
+#'   limits in [gender_infer()].
 #'
 #' @inheritParams gender_authorship
 #' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix

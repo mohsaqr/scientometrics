@@ -307,19 +307,11 @@
 #' sent to a model.
 #'
 #' @section Limits:
-#' * Inferred gender is a binary attribution, female or male, based on a name.
-#'   Gender identity is unobserved. Proportions are interpretable for groups of
-#'   authors only.
-#' * Errors occur, more often for names from East and South Asia than for
-#'   European names. Misclassification error is
-#'   unmeasured and absent from all confidence intervals of the package.
-#' * The registrations are those of one country. Nordic and immigrant names are
-#'   often absent, and names with a different gender in another country follow
-#'   the usage of the United States.
-#' * The confidence of a language model is not a measured probability.
-#' * Unassigned authors are not a random sample. Every proportion of women
-#'   refers to the assigned authors and requires the proportion assigned for
-#'   interpretation.
+#' * Inferred gender is a binary attribution from a name. Proportions are
+#'   interpretable for groups of authors only.
+#' * Errors are more frequent for names from East and South Asia than for
+#'   European names, and are absent from all confidence intervals.
+#' * Unassigned authors are not a random sample of the authors.
 #'
 #' @section Names without assignment:
 #' The following authors remain unassigned unless listed in `known`:
@@ -543,11 +535,8 @@ gender_infer <- function(data, method = "names", threshold = 0.95, known = NULL,
 #' are women.
 #'
 #' @section Assumptions:
-#' * Unassigned authors are not a random sample of the authors.
-#' * Inferred gender is a binary attribution from a name, with errors; see the
-#'   limits in [gender_infer()].
-#' * Authors are identified by name, without regard to capitals and spacing, and
-#'   have one gender on all papers.
+#' * Names that differ only in capitals or spacing are one author, with one
+#'   gender on all papers.
 #'
 #' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
 #'   data frame, one row per paper, with authors (`AU`) and the `gender`

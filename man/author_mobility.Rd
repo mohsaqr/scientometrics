@@ -134,17 +134,11 @@ retained in every year.
 \section{Assumptions}{
 
 \itemize{
-\item The affiliation on a paper is a proxy for location. The year of a move is
-the year of the first paper from the new country, which follows the actual
-move by the publication delay.
-\item Moves between two publications, or outside the corpus, are unobserved.
-\item Authors are linked across papers by author identifier, or by name where no
-identifier exists. Homonyms produce false moves, and name variants conceal
-true moves. \code{\link[=author_clean]{author_clean()}} unifies name variants, \code{by_name = FALSE}
-restricts the analysis to identifiers, and the column \code{followed_by}
-records the link of each author.
-\item Variants of a country name count as one country. England, Scotland, Wales
-and Northern Ireland are the United Kingdom.
+\item A stay in a country without a paper in the corpus is not detected.
+\item Homonyms linked by name produce false moves, and name variants conceal true
+moves. \code{by_name = FALSE} restricts the analysis to author identifiers.
+\item Variants of a country name are one country. England, Scotland, Wales and
+Northern Ireland are the United Kingdom.
 }
 }
 

@@ -380,8 +380,6 @@
 #'   `Inf` or `"all"`. Default 20.
 #' @param entries Number of most frequent entries classified; an integer of at
 #'   least 2, `Inf` or `"all"`. Default 8.
-#' @param ... The earlier argument name `top` for `n`, accepted with a warning. In
-#'   a call with `top`, `n` is read as `entries`. Other arguments raise an error.
 #'
 #' @return A `scientometrics_result` with one table.
 #'
@@ -396,7 +394,6 @@
 #' @section Conditions:
 #' * Error `scientometrics_bad_input`: invalid argument; no column for the field;
 #'   no paper in `span`.
-#' * Warning `scientometrics_renamed`: use of `top`.
 #' * Message: number of entries excluded by `remove`, and the values not found.
 #'
 #' @examples
@@ -415,17 +412,7 @@
 #' @name keyword_combinations
 #' @usage NULL
 .combinations <- function(data, what = c("keywords", "keywords_plus", "authors", "institutions", "countries"), n = 20,
-                         entries = 8, column = NULL, sep = ";", span = NULL, remove = NULL, ...) {
-  # Until 0.2.2 `n` was the entries followed and `top` the combinations returned. A call that gives `top` is
-  # a call written then: its `top` is the present `n`, and an `n` beside it is the present `entries`.
-  earlier <- .earlier_arguments(list(...), c(top = "n"))$now
-  if ("n" %in% names(earlier)) {
-    if (!missing(n)) {
-      if (!missing(entries)) .bad_input("`top` is the earlier name of `n`: give `n` and `entries` alone")
-      entries <- n
-    }
-    n <- earlier$n
-  }
+                         entries = 8, column = NULL, sep = ";", span = NULL, remove = NULL) {
   what <- .bb_arg(what)
   remove <- .bb_remove_list(remove)
   data <- .bb_check(data)
@@ -586,9 +573,6 @@
 #'   the links among them (the `top_n` of bibnets): a whole number of 1 or more;
 #'   `NULL`, `Inf` or `"all"` keeps every entry. Default 20, so that the lines
 #'   can be told apart.
-#' @param ... An argument under its earlier name, taken for this version with a
-#'   warning of class `scientometrics_renamed`: `top_n` for `n`. Any other
-#'   argument is refused.
 #'
 #' @return A `ggplot`: one polygon layer of the countries (the shading in the
 #'   column `papers` of its data, `NA` for a country without papers) and,
@@ -615,9 +599,7 @@
 #'   [plot_network()] for a network without a map.
 #' @export
 plot_map <- function(data, measure = c("papers", "percent"), links = FALSE, counting = "full", similarity = "none",
-                     threshold = 0, min_occur = 1L, n = 20, span = NULL, ...) {
-  earlier <- .earlier_arguments(list(...), c(top_n = "n"), if (!missing(n)) "n")$now
-  if ("n" %in% names(earlier)) n <- earlier$n
+                     threshold = 0, min_occur = 1L, n = 20, span = NULL) {
   top_n <- .bb_n_network(n)
   # A result of author_mobility(): its flows on the map.
   if (inherits(data, "scientometrics_result") && identical(attr(data, "describe")$kind, "mobility")) {
@@ -707,9 +689,7 @@ plot_map <- function(data, measure = c("papers", "percent"), links = FALSE, coun
 #'   `"infomap"`. Not used for papers.
 #' @param ... For a network or links: any argument of [cograph::splot()], such
 #'   as `layout`, `groups`, `node_size_range` or `edge_alpha`; it comes before
-#'   the style the network carries. Not used for papers. `top_n`, the earlier
-#'   name of `n`, is taken for this version with a warning of class
-#'   `scientometrics_renamed`.
+#'   the style the network carries. An error for papers.
 #'
 #' @return From the papers, a `ggplot` of three layers: the links as paths
 #'   (two halves per link, their data holding `value`, the weight of the
@@ -745,11 +725,10 @@ plot_map <- function(data, measure = c("papers", "percent"), links = FALSE, coun
 plot_network <- function(data, network = c("authors", "keywords", "keywords_plus", "countries", "institutions", "sources"),
                          counting = "full", similarity = "none", threshold = 0, min_occur = 1L, n = 20, column = NULL,
                          sep = ";", span = NULL, remove = NULL, communities = FALSE, ...) {
-  earlier <- .earlier_arguments(list(...), c(top_n = "n"), if (!missing(n)) "n", others = TRUE)
-  if ("n" %in% names(earlier$now)) n <- earlier$now$n
+  given <- list(...)
   top_n <- .bb_n_network(n)
-  # What cograph::splot() is given: everything in `...` but an earlier name.
-  splot <- \(network, more = list()) do.call(cograph::splot, c(list(network), utils::modifyList(more, earlier$rest, keep.null = TRUE)))
+  # What cograph::splot() is given: everything in `...`.
+  splot <- \(network, more = list()) do.call(cograph::splot, c(list(network), utils::modifyList(more, given, keep.null = TRUE)))
   # A result that holds a network: the coupled entries, or the moves of authors.
   if (inherits(data, "scientometrics_result")) {
     kind <- attr(data, "describe")$kind
@@ -781,6 +760,7 @@ plot_network <- function(data, network = c("authors", "keywords", "keywords_plus
     return(invisible(splot(data, list(groups = paste("Community", found$community), legend = TRUE,
                                       legend_position = "bottomleft", legend_size = 0.7, legend_edge_colors = FALSE))))
   }
+  if (length(given) > 0L) .bad_input("the arguments of cograph::splot() are for a network, not for papers: see networks()")
   network <- .bb_arg(network)
   edges <- as.data.frame(network_of(data, network, counting = counting, similarity = similarity, threshold = threshold,
                                  min_occur = min_occur, n = top_n, column = column, sep = sep, span = span,

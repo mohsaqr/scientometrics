@@ -221,22 +221,13 @@
 #' of author and source, refined by volume, page and DOI.
 #'
 #' @section Assumptions:
-#' * Two works of one first author and year with the same first page, in
-#'   different journals, are one work when no DOI or volume separates them.
-#' * Variants of a work without a page, such as a book, can be separate works.
-#'   [reference_clean()] unifies the variants.
-#' * Volumes are compared before DOIs. References with one DOI and two volumes
-#'   can be two works.
-#' * A DOI alone, without author and year, is identified by its text.
-#' * A reference without letters, apart from markers of pages, volumes and
-#'   issues, such as "(2019)", identifies no work. The reference has `work`
-#'   `NA`, is included in [reference_age()] and [reference_periods()], and is
-#'   excluded from counts of works.
-#' * A work repeated in one paper counts once.
-#' * Papers without a year are excluded, with a message.
-#' * Works are identified among the references extracted together. A later
-#'   `span` on the table retains the identities of the whole table, which can
-#'   differ from those of an extraction with the same `span`.
+#' * A work repeated in one paper counts once. Papers without a year are
+#'   excluded.
+#' * Two works with the same first author, year and first page, in different
+#'   journals, are one work when no DOI or volume separates them.
+#' * A reference without letters, such as "(2019)", has `work` `NA`. It is
+#'   included in [reference_age()] and [reference_periods()] and excluded from
+#'   counts of works.
 #' @param data A bibliography, one row per paper, with the cited references and
 #'   the publication year: `references` and `year` ([data_read()]), or `CR` and
 #'   `PY` (bibliometrix).
@@ -340,7 +331,7 @@ reference_extract <- function(data, identity = c("work", "text"), cores = 1, sep
     if (!is.null(id)) .bad_input("`id` is set when the table is read: reference_extract(id = )")
     .rf_check_span(span)
     stored <- unclass(data)$references
-    # A table saved by an earlier version, or edited, can hold years the papers would not give: they are checked
+    # A table that was saved and edited can hold years the papers would not give: they are checked
     # as the papers' years are (whole years; within rounding of one, that year).
     stored$citing_year <- .bb_years(stored$citing_year, "citing_year")
     return(.rf_span(stored, span, caller))
@@ -491,14 +482,9 @@ reference_extract <- function(data, identity = c("work", "text"), cores = 1, sep
 #' `recent` and `window`.
 #'
 #' @section Assumptions:
-#' * The measures are synchronous and uncorrected for the growth of the
-#'   literature. Growth alone lowers the age of references.
-#' * References are weighted equally. Papers with many references have more
-#'   weight in the estimate of a year.
-#' * References without a readable year have no age. Ages below 0, from works in
-#'   press or misread years, and above `window` are excluded, with a message.
-#' * A work repeated in one paper counts once. A reference with a year that
-#'   identifies no work is included.
+#' * The measures are not corrected for the growth of the literature, which
+#'   alone lowers the age of references.
+#' * A work repeated in one paper counts once.
 #' @param data A bibliography, one row per paper, with the cited references and
 #'   the publication year (`references` and `year`, or `CR` and `PY`), or the
 #'   table of [reference_extract()] or [reference_read()].
@@ -687,16 +673,11 @@ reference_age <- function(data, recent = 5, old = 10, window = 100, identity = c
 #' rank correlation ranges from -1 to 1, with 1 for an unchanged ranking.
 #'
 #' @section Assumptions:
-#' * The measures depend on the size of the citing literature. Larger years cite
-#'   and retain more works.
-#' * Citations before and after the corpus are unobserved. The classes are `NA`
-#'   in the first and the last year, or in the first and last `window` years.
-#'   Works first cited in recent years have had little time for a second
-#'   citation.
-#' * Only adjacent calendar years are compared.
-#' * A work in two spellings counts as two works and inflates the number of
-#'   transients. [reference_clean()] unifies the spellings.
-#' * References that identify no work are excluded.
+#' * Years with more papers cite and retain more works.
+#' * The classes are `NA` in the first and the last year, or in the first and
+#'   last `window` years.
+#' * A work in two spellings counts as two works and inflates the transients;
+#'   [reference_clean()] unifies the spellings.
 #' @inheritParams reference_age
 #' @param window Number of years before and after \eqn{t} in which citations
 #'   count as earlier and later; a positive integer. Default `NULL` (or `Inf`),
@@ -704,7 +685,6 @@ reference_age <- function(data, recent = 5, old = 10, window = 100, identity = c
 #' @param n Number of most cited works in the rank correlation; an integer of at
 #'   least 3, or `Inf` or `"all"` for all works. Default 50. The table has one
 #'   row per year for every `n`.
-#' @param ... The earlier name `top` of the argument `n`, accepted with a warning.
 #'
 #' @return A `scientometrics_result` with one table. `plot()` draws the
 #'   percentages of the four classes by year.
@@ -729,7 +709,6 @@ reference_age <- function(data, recent = 5, old = 10, window = 100, identity = c
 #' * Error `scientometrics_bad_input`: invalid argument; no column of references
 #'   or years; an infinite or fractional year; no paper with a year and
 #'   references; no reference that identifies a work.
-#' * Warning `scientometrics_renamed`: an argument under its earlier name.
 #' * Message: years with undefined measures, and years with ties at rank `n`.
 #'
 #' @seealso [reference_extract()], [reference_survival()] for how long works go
@@ -752,8 +731,7 @@ reference_age <- function(data, recent = 5, old = 10, window = 100, identity = c
 #' get_results(turnover, "turnover")
 #' @export
 reference_turnover <- function(data, window = NULL, n = 50, identity = c("work", "text"), sep = ";", span = NULL,
-                               cited = NULL, ...) {
-  n <- .earlier_arguments(list(...), c(top = "n"), if (!missing(n)) "n")$now$n %||% n
+                               cited = NULL) {
   given_identity <- !missing(identity)
   identity <- .rf_identity(identity)
   if (!is.null(window)) .bb_whole(window, "window", most = Inf)
@@ -876,15 +854,10 @@ reference_turnover <- function(data, window = NULL, n = 50, identity = c("work",
 #' without further citations in the corpus may be cited elsewhere.
 #'
 #' @section Assumptions:
-#' * The event is the absence of later citations in the corpus. Exits are
-#'   confirmed after `buffer` years without a citation. With `buffer = 0`, every last
-#'   citation is an exit.
-#' * The cohort depends on the years of the data. A work first cited before the
-#'   data, or before `span`, belongs to the cohort of the first observed
-#'   citation. The first cohort contains most of these works.
-#' * A growing corpus cites more works each year, which raises survival.
-#' * The end of the data is the last year with a paper with references.
-#' * References that identify no work are excluded.
+#' * A work first cited before the data, or before `span`, belongs to the cohort
+#'   of the first observed citation.
+#' * In a growing corpus a work has more opportunities for later citations,
+#'   which raises survival.
 #' @inheritParams reference_turnover
 #' @param buffer Number of final years in which a last citation is not an exit; a
 #'   non-negative integer. Default 3.
@@ -1123,18 +1096,9 @@ reference_survival <- function(data, buffer = 3, min_citations = 1, conf_level =
 #' cited in the corpus.
 #'
 #' @section Assumptions:
-#' * \eqn{B} requires the citations since publication and is `NA` for works
-#'   published before the first year of the corpus. The sequence of such a work
-#'   starts with the corpus.
-#' * A peak in the last years may be truncated by the end of the data.
-#' * The sequence contains the citing years of the corpus in which at least one
-#'   work of the publication year is cited. Other years are omitted, and the
-#'   first three years are the first three coded years.
-#' * Works with fewer than `min_citations` citing papers, and works alone in a
-#'   publication year, are not classified.
-#' * Citations by papers published before the cited work are excluded, with a
-#'   message. References without a year and references that identify no work are
-#'   excluded.
+#' * The sequence omits citing years in which no work of the publication year is
+#'   cited. The first three years are the first three coded years.
+#' * The sequence of a work published before the corpus starts with the corpus.
 #' @inheritParams reference_turnover
 #' @param n Number of works, the most cited first; a positive integer, or `Inf` or
 #'   `"all"` for all works. Default 20.
@@ -1280,20 +1244,10 @@ reference_trajectories <- function(data, n = 20, min_citations = 10, identity = 
 #' sampled with replacement refer to the same work. Most works are cited once in
 #' a year, and the Gini coefficient is therefore small.
 #'
-#' @section Assumptions:
-#' * Only works cited in the year are included.
-#' * A work in two spellings counts as two works. The effect has no fixed
-#'   direction: the division of the counts (2, 2) into (2, 1, 1) raises the Gini
-#'   coefficient from 0 to 1/6 and lowers the HHI from 1/2 to 3/8.
-#'   [reference_clean()] unifies the spellings.
-#' * A work repeated in one paper counts once. References that identify no work
-#'   are excluded.
 #' @inheritParams reference_turnover
 #' @param share Proportions of most cited works for `top_<x>_percent_share`,
 #'   above 0 and up to 1. Default `c(0.001, 0.01, 0.1)`, the top 0.1%, 1% and
 #'   10%.
-#' @param ... The earlier name `top` of the argument `share`, accepted with a
-#'   warning.
 #'
 #' @return A `scientometrics_result` with one table. `plot()` draws the shares of
 #'   the most cited works by year.
@@ -1315,7 +1269,6 @@ reference_trajectories <- function(data, n = 20, min_citations = 10, identity = 
 #' * Error `scientometrics_bad_input`: invalid argument; no column of references
 #'   or years; an infinite or fractional year; no paper with a year and
 #'   references; no reference that identifies a work.
-#' * Warning `scientometrics_renamed`: an argument under its earlier name.
 #'
 #' @seealso [keyword_concentration()] for the same measures of any count,
 #'   [reference_turnover()], [reference_extract()].
@@ -1335,8 +1288,7 @@ reference_trajectories <- function(data, n = 20, min_citations = 10, identity = 
 #' get_results(concentrated, "concentration")
 #' @export
 reference_concentration <- function(data, share = c(0.001, 0.01, 0.1), identity = c("work", "text"), sep = ";",
-                                    span = NULL, cited = NULL, ...) {
-  share <- .earlier_arguments(list(...), c(top = "share"), if (!missing(share)) "share")$now$share %||% share
+                                    span = NULL, cited = NULL) {
   given_identity <- !missing(identity)
   identity <- .rf_identity(identity)
   .bb_check_share(share)
@@ -1448,18 +1400,10 @@ reference_concentration <- function(data, share = c(0.001, 0.01, 0.1), identity 
 #' weight is not a test of significance.
 #'
 #' @section Assumptions:
-#' * The base rate is the rate over all years from the first to the last citing
-#'   year, including the years before publication. The base rate of a
-#'   work published during the period is therefore low, and the work can be in a
-#'   burst for much of the time after publication.
-#' * The burst state requires \eqn{s \, p_0 \le 1}{s p_0 <= 1}. More frequently
-#'   cited works have no burst, and a message reports the number of these works.
-#'   For \eqn{p_1 = 1}, a burst contains only years in which all papers cite the
-#'   work.
-#' * All papers with references are included in \eqn{d_t}. Calendar years without
-#'   papers are included in \eqn{T}.
-#' * The values 2 and 1 for `s` and `gamma` are the usual values of Kleinberg
-#'   (2003). The bursts depend on both.
+#' * The base rate includes the years before publication, which favours bursts of
+#'   works published during the period.
+#' * A work with \eqn{s \, p_0 > 1}{s p_0 > 1} has no burst.
+#' * Calendar years without papers are included in \eqn{T}.
 #' @inheritParams reference_turnover
 #' @param n Number of bursts, the strongest first; a positive integer, or `Inf` or
 #'   `"all"` for all bursts. Default 20.
@@ -1596,21 +1540,16 @@ reference_bursts <- function(data, n = 20, s = 2, gamma = 1, min_citations = 10,
 #' which is no evidence of transience.
 #'
 #' @section Assumptions:
-#' * Periods start at the first citing year with references. The last period may
-#'   be shorter and counts as a full period in the classification.
-#' * Periods without references are omitted, as are periods that end before the
-#'   first cited year, with a message.
-#' * Intermediate periods without a peak are included in `years_spanned`.
-#' * References without a year, outside `cited_span`, or to a year after the end
-#'   of the period are excluded.
-#' * A work repeated in one paper counts once. A reference with a year that
-#'   identifies no work is included.
+#' * The last period may be shorter and counts as a full period in the
+#'   classification.
+#' * References without a year, or to a year after the end of the period, are
+#'   excluded.
+#' * A work repeated in one paper counts once.
 #' @inheritParams reference_turnover
 #' @param width Number of citing years per period; a positive integer. Default 5.
 #' @param n Number of largest deviations of a period eligible as peaks; a positive
 #'   integer, or `Inf` or `"all"` for all positive deviations. Default 10. The
 #'   table `periods` contains all cited years for every `n`.
-#' @param ... The earlier name `top` of the argument `n`, accepted with a warning.
 #' @param cited_span First and last cited year included, such as
 #'   `c(1850, 2000)`. Default `NULL`, all cited years.
 #'
@@ -1638,7 +1577,6 @@ reference_bursts <- function(data, n = 20, s = 2, gamma = 1, min_citations = 10,
 #'   or years; an infinite or fractional year; no paper with a year and
 #'   references; no reference with a year within `cited_span` and up to the end
 #'   of the citing period.
-#' * Warning `scientometrics_renamed`: an argument under its earlier name.
 #' * Message: numbers of periods, peaks, sticky years and excluded references.
 #'
 #' @seealso [reference_years()] for the spectrogram of the whole corpus,
@@ -1659,8 +1597,7 @@ reference_bursts <- function(data, n = 20, s = 2, gamma = 1, min_citations = 10,
 #' subset(periods, peak)
 #' @export
 reference_periods <- function(data, width = 5, n = 10, cited_span = NULL, identity = c("work", "text"),
-                                      sep = ";", span = NULL, cited = NULL, ...) {
-  n <- .earlier_arguments(list(...), c(top = "n"), if (!missing(n)) "n")$now$n %||% n
+                                      sep = ";", span = NULL, cited = NULL) {
   given_identity <- !missing(identity)
   identity <- .rf_identity(identity)
   .bb_whole(width, "width")

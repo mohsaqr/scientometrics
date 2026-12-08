@@ -16,7 +16,6 @@ keyword_combinations(
   sep = ";",
   span = NULL,
   remove = NULL,
-  ...,
   plus = FALSE,
   drop = NULL,
   plot = FALSE
@@ -30,7 +29,6 @@ author_combinations(
   sep = ";",
   span = NULL,
   remove = NULL,
-  ...,
   drop = NULL,
   plot = FALSE
 )
@@ -43,7 +41,6 @@ country_combinations(
   sep = ";",
   span = NULL,
   remove = NULL,
-  ...,
   drop = NULL,
   plot = FALSE
 )
@@ -56,7 +53,6 @@ institution_combinations(
   sep = ";",
   span = NULL,
   remove = NULL,
-  ...,
   drop = NULL,
   plot = FALSE
 )
@@ -88,9 +84,6 @@ papers.}
 the study: a character vector, or a data frame, .xlsx or .csv file with the
 values in the first column. Whole values are matched, ignoring case and
 repeated spaces. Default \code{NULL}.}
-
-\item{...}{The earlier argument name \code{top} for \code{n}, accepted with a warning. In
-a call with \code{top}, \code{n} is read as \code{entries}. Other arguments raise an error.}
 
 \item{plus}{Whether to analyse Keywords Plus in place of the author keywords;
 keywords only. Default \code{FALSE}.}
@@ -143,7 +136,6 @@ contain a further frequent entry. The combinations depend on \code{entries}.
 \itemize{
 \item Error \code{scientometrics_bad_input}: invalid argument; no column for the field;
 no paper in \code{span}.
-\item Warning \code{scientometrics_renamed}: use of \code{top}.
 \item Message: number of entries excluded by \code{remove}, and the values not found.
 }
 }

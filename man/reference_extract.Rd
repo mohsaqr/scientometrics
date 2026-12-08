@@ -109,22 +109,13 @@ of author and source, refined by volume, page and DOI.
 \section{Assumptions}{
 
 \itemize{
-\item Two works of one first author and year with the same first page, in
-different journals, are one work when no DOI or volume separates them.
-\item Variants of a work without a page, such as a book, can be separate works.
-\code{\link[=reference_clean]{reference_clean()}} unifies the variants.
-\item Volumes are compared before DOIs. References with one DOI and two volumes
-can be two works.
-\item A DOI alone, without author and year, is identified by its text.
-\item A reference without letters, apart from markers of pages, volumes and
-issues, such as "(2019)", identifies no work. The reference has \code{work}
-\code{NA}, is included in \code{\link[=reference_age]{reference_age()}} and \code{\link[=reference_periods]{reference_periods()}}, and is
-excluded from counts of works.
-\item A work repeated in one paper counts once.
-\item Papers without a year are excluded, with a message.
-\item Works are identified among the references extracted together. A later
-\code{span} on the table retains the identities of the whole table, which can
-differ from those of an extraction with the same \code{span}.
+\item A work repeated in one paper counts once. Papers without a year are
+excluded.
+\item Two works with the same first author, year and first page, in different
+journals, are one work when no DOI or volume separates them.
+\item A reference without letters, such as "(2019)", has \code{work} \code{NA}. It is
+included in \code{\link[=reference_age]{reference_age()}} and \code{\link[=reference_periods]{reference_periods()}} and excluded from
+counts of works.
 }
 }
 

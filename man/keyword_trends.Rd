@@ -222,10 +222,7 @@ interval adjusted for overdispersion.
 
 \itemize{
 \item The Mann-Kendall test assumes serially independent years. Positive
-autocorrelation inflates the type I error rate; \code{serial_p} is the p-value
-after the Hamed-Rao variance correction.
-\item P-values are unadjusted for the number of keywords by default; \code{adjust = "BH"} controls the false discovery rate.
-\item At least four years with papers are required.
+autocorrelation makes \code{p_value} too small; \code{serial_p} is corrected for it.
 }
 }
 

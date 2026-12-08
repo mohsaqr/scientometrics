@@ -519,8 +519,7 @@
 #'   its references: the same list, with a work cited twice in one paper
 #'   counted once.
 #' @param n How many references to return, the most cited first: a whole number
-#'   of 1 or more, or `Inf` or `"all"` for every one. Default 20 (until 0.2.2
-#'   every reference was returned).
+#'   of 1 or more, or `Inf` or `"all"` for every one. Default 20.
 #'
 #' @param span,drop The papers the verb works on, by their year: `span` is
 #'   the first and the last year, such as `c(2000, 2025)`, both included

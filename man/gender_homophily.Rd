@@ -178,16 +178,13 @@ venues or periods from appearing as homophily (the Wahlund effect).
 
 \itemize{
 \item Only papers with at least two authors, all with an assigned gender, are
-included. The missing genders are assumed unrelated to mixing.
-\item Permutation of authorships treats the papers of one author as
-independent. P-values are too small when authors recur; \code{shuffle = "authors"} permutes genders among authors. The bootstrap also treats
-papers as independent.
-\item A paper alone in its stratum keeps its gender composition in every
-permutation of authorships and contributes no information on all authors.
-In corpora with few papers per journal and year, \code{within = "year"} retains
-more information without control for journals, and \code{min_stratum} excludes
-small strata.
-\item Papers without a journal or year form a stratum of their own.
+included.
+\item P-values are too small when authors recur; \code{shuffle = "authors"} permutes
+genders among authors.
+\item With \code{shuffle = "places"}, a paper alone in its stratum contributes no
+information on all authors.
+\item Papers without a journal are treated as one journal, and papers without a
+year as one year.
 }
 }
 

@@ -108,10 +108,7 @@ the corpus.
 \section{Assumptions}{
 
 \itemize{
-\item The scores depend on the coverage of the corpus and on the matching of
-references; see \code{\link[=reference_match]{reference_match()}}.
-\item Authors are identified by name. Names that differ only in capitals or
-spacing are one author.
+\item Names that differ only in capitals or spacing are one author.
 }
 }
 

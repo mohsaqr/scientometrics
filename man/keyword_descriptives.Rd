@@ -316,18 +316,6 @@ references.
 }
 }
 
-\section{Assumptions}{
-
-\itemize{
-\item Entries are identified by name. Variants of a name count as separate
-entries.
-\item Citation counts are unadjusted for the age of the papers.
-\item The h-index covers the papers in the data only.
-\item A measure is representative of the corpus only as far as the field is
-complete.
-}
-}
-
 \section{Stored results}{
 
 With a result of \code{\link[=data_descriptives]{data_descriptives()}} as \code{data}, the functions return the

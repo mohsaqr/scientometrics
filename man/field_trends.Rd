@@ -250,20 +250,10 @@ years are comparable only with a fixed citation window.
 \section{Assumptions}{
 
 \itemize{
-\item The Mann-Kendall test assumes serially independent years. The correction
-requires a value in every year between the first and the last, and is
-uncertain for short series.
-\item At least four annual values are required for a test. The interval of Sen's
-slope is approximate for ten years or fewer.
-\item Incomplete indexing of the most recent years biases the number of papers; \code{span} and \code{drop} exclude such years.
-\item Earlier papers are those in the data. \code{first_time_authors} is \code{NA} in the
-first year and overestimated in the years that follow.
-\item Team size is the number of names on a paper. Two identical names on one
-paper count as two in the collaboration indicators and as one in
-\code{first_time_authors}.
-\item Keywords are compared without regard to capitals, and each counts once per
-paper. Spelling variants count as different keywords; \code{\link[=keyword_clean]{keyword_clean()}}
-merges variants.
+\item The Mann-Kendall test assumes serially independent years. The correction in
+\code{serial_p} is uncertain for short series.
+\item \code{first_time_authors} is \code{NA} in the first year and overestimated in the
+years that follow.
 \item A paper with an empty open-access field counts as closed, and a paper with
 empty funding fields as unfunded.
 }

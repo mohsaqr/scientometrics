@@ -19,7 +19,6 @@ vocabulary_trends(
   survival_years = 10,
   column = NULL,
   sep = ";",
-  ...,
   drop = NULL,
   plot = FALSE
 )
@@ -68,9 +67,6 @@ positive integer. Default 10.}
 \code{NULL}.}
 
 \item{sep}{Separator between the values of one cell. Default \code{";"}.}
-
-\item{...}{The earlier argument name \code{top} for \code{leading}, accepted with a
-warning. Other arguments are refused.}
 
 \item{drop}{Years excluded before the analysis, such as \code{2026} for an
 incomplete year. Default \code{NULL}.}
@@ -220,9 +216,8 @@ p-value is below \code{1 - conf_level}. P-values are unadjusted by default.
 keywords that contain the keyword.
 \item \strong{z-score}: the percentage in the last year minus the mean of the earlier
 years, in standard deviations of the earlier years.
-\item \strong{Burst}: an interval of years in the burst state of the two-state model of
-Kleinberg (2003, section 4), with a rate \code{s} times the overall rate of the
-keyword. The interval with the largest weight is reported.
+\item \strong{Burst}: an interval of years in the burst state of the two-state model,
+with a rate \code{s} times the overall rate of the keyword. The interval with the largest weight is reported.
 }
 
 \strong{Emergence score}. The score is computed from the last ten
@@ -273,17 +268,11 @@ indicators are descriptive.
 \section{Assumptions}{
 
 \itemize{
-\item Keywords are compared without regard to capitals and surrounding spaces, and
-each counts once per paper. A spelling variant counts as a new, a single-use
-and a lost keyword. \code{\link[=keyword_clean]{keyword_clean()}} merges
-variants.
-\item Earlier years are those in the data. Comparisons with earlier years are \code{NA}
-in the first year, and comparisons with the preceding year also after a year
-without keywords.
-\item The Mann-Kendall test assumes serially independent years. The correction
-requires a value in every year and is uncertain for short series.
-\item \code{clustering} and \code{largest_component} require the igraph package and are
-omitted without it.
+\item The Mann-Kendall test assumes serially independent years. The correction in
+\code{serial_p} is uncertain for short series.
+\item Comparisons with earlier years are \code{NA} in the first year, and comparisons
+with the preceding year also after a year without keywords.
+\item \code{clustering} and \code{largest_component} are omitted without the igraph package.
 }
 }
 
@@ -295,7 +284,6 @@ year or a column of keywords; no keyword in the years tested; fewer than four
 years with \code{min_papers} papers.
 \item Warning \code{scientometrics_no_converge}: no convergence of the logistic
 regression of a percentage; the odds ratio is \code{NA}.
-\item Warning \code{scientometrics_renamed}: use of the earlier argument name \code{top}.
 \item Message: years excluded by \code{min_papers}.
 }
 }

@@ -22,7 +22,6 @@ data_descriptives(
   every = NULL,
   remove = NULL,
   cited = NULL,
-  ...,
   drop = NULL,
   plot = FALSE
 )
@@ -92,10 +91,6 @@ table of \code{\link[=reference_read]{reference_read()}} or \code{\link[=referen
 matched to \code{data} by \code{id}. The table excludes references of papers without a
 year. Default \code{NULL}, the references in \code{data}.}
 
-\item{...}{For \code{print()} and \code{plot()}, arguments of the methods of the tables.
-For \code{data_descriptives()}, the earlier argument name \code{top} for \code{share},
-accepted with a warning; other arguments raise an error.}
-
 \item{drop}{Years excluded before the analysis, such as \code{2026} for an
 incomplete year. Default \code{NULL}.}
 
@@ -104,6 +99,8 @@ incomplete year. Default \code{NULL}.}
 \item{x, object}{A \code{scientometrics_analysis}.}
 
 \item{row.names, optional}{Unused; arguments of the generic.}
+
+\item{...}{For \code{print()} and \code{plot()}, arguments of the methods of the tables.}
 
 \item{table}{Name of one table, as listed by \code{summary(x)}, such as \code{"lotka"} or
 \code{"frequencies_authors"}. Default \code{"describe"} for \code{as.data.frame()}, and
@@ -161,7 +158,6 @@ in \code{data}, or without a common \code{id}.
 \item Error \code{scientometrics_parallel_failed}: failure of a parallel process.
 \item Warning \code{scientometrics_no_converge}: no convergence of a model.
 \item Warning \code{scientometrics_serial}: \code{cores} above 1 on Windows.
-\item Warning \code{scientometrics_renamed}: use of \code{top}.
 \item Message: tables omitted, with the reason; number of entries excluded by
 \code{remove}; fewer processes than \code{cores}, for lack of memory; tables without a
 figure, for \code{plot(x, detailed = TRUE)}.

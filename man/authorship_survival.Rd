@@ -141,13 +141,10 @@ and is descriptive, without a test.
 \section{Assumptions}{
 
 \itemize{
-\item Censoring is assumed unrelated to exit.
-\item The length of \code{buffer} is a convention; results under another value show
-the sensitivity.
-\item The first cohorts can include authors with papers before the first year of
-the data. \code{burn_in} excludes these cohorts; no established length exists.
-\item Authors are identified by name, without regard to capitals and spacing.
-Name variants shorten durations; \code{\link[=author_clean]{author_clean()}} unifies variants.
+\item The estimates by gender assume equal survival in all cohorts.
+\item The first cohorts include authors with papers before the first year of the
+data; \code{burn_in} excludes these cohorts.
+\item Names that differ only in capitals or spacing are one author.
 }
 }
 

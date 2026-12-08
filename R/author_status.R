@@ -489,25 +489,13 @@
 #'   mature.
 #'
 #' @section Assumptions:
-#' * An author is a name as recorded. Name variants count as different authors and
-#'   increase `first_time_authors`, `transients` and `one_paper_authors`;
-#'   [author_clean()] merges variants.
-#' * The periods of successive years overlap (four of five years with `period =
-#'   5`). The annual values of `one_paper_authors`, `lotka_exponent`, the
-#'   concentration and the network are therefore strongly dependent.
-#' * The Mann-Kendall test assumes serially independent years. The correction
-#'   requires a value in every year and is uncertain for short series.
-#' * Indicators of a period are `NA` in the first `period - 1` years of the data,
-#'   and indicators relative to earlier years in the first year.
-#' * Flows are `NA` in the first and last `window` years of the data. With `window
-#'   = NULL` only the first and the last year are `NA`, and transients and
-#'   terminators are overestimated in the last years, because later papers are not
-#'   yet observed.
-#' * The Lotka exponent has no maximum-likelihood estimate within its range (1 to
-#'   200) when nearly all authors have one paper. The estimate is then at the
-#'   bound, without an interval and with a warning.
-#' * `largest_component`, `mean_distance` and `clustering` require the igraph
-#'   package.
+#' * The periods of successive years overlap. The annual values of the
+#'   indicators of a period are therefore dependent, and their Mann-Kendall
+#'   p-values are too small.
+#' * Indicators of a period are `NA` in the first `period - 1` years, and flows
+#'   in the first and last `window` years (one year with `window = NULL`).
+#' * `largest_component`, `mean_distance` and `clustering` are `NA` without the
+#'   igraph package.
 #'
 #' @inheritParams field_trends
 #' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
@@ -530,8 +518,6 @@
 #' @param min_papers Minimum number of papers per year; a positive integer. Years
 #'   with fewer papers are excluded from the series, with a message; their papers
 #'   still count as earlier and later papers of an author. Default 1.
-#' @param ... The earlier argument name `top`, a percentage, for `share`, accepted
-#'   with a warning. Other arguments are refused.
 #'
 #' @return A `scientometrics_result` with five tables. `plot()` draws the annual
 #'   values with their intervals and Sen's line; `measure` selects indicators or
@@ -570,7 +556,6 @@
 #'   authors or a year; fewer than four years with `min_papers` papers.
 #' * Warning `scientometrics_no_converge`: no estimate of the Lotka exponent
 #'   within its range; no convergence of the logistic regression of a percentage.
-#' * Warning `scientometrics_renamed`: use of the earlier argument name `top`.
 #' * Message: years excluded by `min_papers`; papers without authors; names
 #'   repeated on a paper, counted once.
 #'
@@ -598,15 +583,7 @@
 #' added
 #' @export
 authorship_trends <- function(data, n = 20, span = NULL, conf_level = 0.95, adjust = "none", period = 5, window = 3,
-                          share = 0.1, buffer = 3, min_papers = 1, detailed = FALSE, sep = ";", ...) {
-  # The earlier `top` was a percentage (10); `share` is a proportion (0.1), as everywhere in the package.
-  earlier <- .earlier_arguments(list(...), c(top = "share"), if (!missing(share)) "share")$now
-  if (!is.null(earlier$share)) {
-    if (!(is.numeric(earlier$share) && length(earlier$share) == 1L && !is.na(earlier$share))) {
-      .bad_input("`share` must be one proportion above 0 and below 1, such as 0.1")
-    }
-    share <- earlier$share / 100
-  }
+                          share = 0.1, buffer = 3, min_papers = 1, detailed = FALSE, sep = ";") {
   .rf_check_span(span)
   # The papers of `span` are the corpus: nothing of another year is read.
   data <- .bb_span(.bb_check(data), span)

@@ -410,13 +410,7 @@
 #'   single clear partition.
 #'
 #' @section Assumptions:
-#' * The themes depend on the algorithm, the seeds, the number of runs, the
-#'   resolution and the number of terms.
-#' * Keywords are compared in capitals. Other variants of a keyword are separate
-#'   keywords unless merged with [keyword_clean()] or `synonyms`.
-#' * Papers with fewer than two keywords contribute no links.
-#' * `"edge_betweenness"` interprets link weights as distances, so that a strong
-#'   link is a long distance.
+#' * `"edge_betweenness"` interprets a strong link as a long distance.
 #'
 #' @inheritParams keyword_descriptives
 #' @param plus Whether to analyse the Keywords Plus of the database (`ID`) in place
@@ -478,8 +472,6 @@
 #'   contains them. Whole keywords are matched, regardless of capitals and spacing.
 #'   Default `NULL`.
 #' @param plot Whether to draw the figure as well: `FALSE` (default) or `TRUE`.
-#' @param ... The earlier name `top_n` of `terms`, accepted with a warning. Other
-#'   arguments are an error.
 #'
 #' @return A `scientometrics_result` with six tables. `plot()` draws the strategic
 #'   diagram, with bubbles proportional in area to `frequency`.
@@ -532,7 +524,6 @@
 #' * Error `scientometrics_missing_package`: bibnets or igraph is not installed.
 #' * An unknown `counting` or `similarity` is an error of bibnets, without a class
 #'   of this package.
-#' * Warning `scientometrics_renamed`: an argument under its earlier name.
 #' * Messages report the numbers of keywords and communities, and the keywords
 #'   below `min_freq`.
 #'
@@ -563,9 +554,7 @@ theme_map <- function(data, plus = FALSE, column = NULL, min_freq = 5,
                                      "spinglass", "edge_betweenness", "optimal", "none"), cluster_on = c("count", "weight"),
                          resolution = NULL, runs = 10, seed = 1234, label_weight = 0.5, n_labels = 1,
                          assign_threshold = 0.5, synonyms = NULL, size = 0.5, repel = TRUE, sep = ";", span = NULL,
-                         remove = NULL, ...) {
-  earlier <- .earlier_arguments(list(...), c(top_n = "terms"), if (!missing(terms)) "terms")$now
-  if ("terms" %in% names(earlier)) terms <- earlier$terms
+                         remove = NULL) {
   # `n` is the rows shown, kept on the result by .bb_result(); the network is as large as `terms` says.
   n <- .bb_n(n)
   top_n <- .tm_terms_admitted(terms)
@@ -742,16 +731,6 @@ theme_map <- function(data, plus = FALSE, column = NULL, min_freq = 5,
 #' later themes divides; several themes linked to one later theme merge. A rising
 #' stability of the vocabulary indicates an increasingly shared terminology.
 #'
-#' @section Assumptions:
-#' * The themes of each period depend on the algorithm and the seeds, as described
-#'   in [theme_map()]; the column `seed_stability` of the table `"themes"` and the
-#'   table `"stability"` report this dependence. The links inherit it.
-#' * Papers without a year are excluded, with a message.
-#' * Periods with few papers have small themes, because few keywords reach
-#'   `min_freq`.
-#' * Variants of a keyword are separate keywords unless merged with
-#'   [keyword_clean()] or `synonyms`.
-#'
 #' @inheritParams theme_map
 #' @param years Last year of each period except the last; one or more increasing
 #'   years, such as `c(2015, 2020)`, from the first year of the papers to the year
@@ -811,7 +790,6 @@ theme_map <- function(data, plus = FALSE, column = NULL, min_freq = 5,
 #'   a period without a theme or with fewer than two keywords; no keyword shared
 #'   between themes of consecutive periods.
 #' * Error `scientometrics_missing_package`: bibnets or igraph is not installed.
-#' * Warning `scientometrics_renamed`: an argument under its earlier name.
 #'
 #' @examples
 #' papers <- data.frame(
@@ -838,9 +816,7 @@ theme_evolution <- function(data, years, plus = FALSE, column = NULL, min_freq =
                                label_weight = 0.5, n_labels = 1, assign_threshold = 0.5, lineage_weight = 0.5,
                                flow = c("lineage_strength", "inc_weighted", "inclusion", "stability", "pagerank_index"),
                                min_flow = 0, synonyms = NULL, size = 0.5, repel = TRUE, sep = ";", span = NULL,
-                               remove = NULL, ...) {
-  earlier <- .earlier_arguments(list(...), c(top_n = "terms"), if (!missing(terms)) "terms")$now
-  if ("terms" %in% names(earlier)) terms <- earlier$terms
+                               remove = NULL) {
   # `n` is the rows shown, kept on the result by .bb_result(); the network of each period is as large as `terms` says.
   n <- .bb_n(n)
   top_n <- .tm_terms_admitted(terms)

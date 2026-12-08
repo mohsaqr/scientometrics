@@ -837,15 +837,14 @@
 #' @noRd
 .in_verb <- .bb_tidy_verb(.institutions_clean)
 
-#' Apply a checked institution sheet in the earlier format
+#' Apply a checked sheet of institution names
 #'
 #' `institution_merge()` reads institutions from the addresses as
 #' [institution_clean()] does, then applies a sheet of merges that a person,
-#' a language model or a tool such as OpenRefine has checked. It is kept for
-#' sheets in the earlier format, with the columns `name`, `institution`,
-#' `institution_backup` and `status`, written by the institution cleaner of
-#' earlier versions. A sheet written by [institution_clean()] today, with
-#' `from`, `to` and `merge`, is applied by [data_replace()].
+#' a language model or a tool such as OpenRefine has checked. The sheet
+#' has the columns `name`, `institution`, `institution_backup`, `status` and
+#' `merge`. A sheet written by [institution_clean()], with `from`, `to` and
+#' `merge`, is applied by [data_replace()].
 #'
 #' A sheet is read one of two ways. With `by = "merge"`, each row answers
 #' `yes` or `no` in `merge_column`: a `needs_revision` row marked `yes`
@@ -920,7 +919,7 @@
 #'                 "UNIVERSITY OF OULU, FINLAND"),
 #'   year = 2020:2022
 #' ))
-#' # A checked sheet in the earlier format: TURKU UNIVERSITY is to become
+#' # A checked sheet: TURKU UNIVERSITY is to become
 #' # UNIVERSITY OF TURKU.
 #' checked <- data.frame(name = "UNIVERSITY OF TURKU", institution = "TURKU UNIVERSITY",
 #'                       institution_backup = "TURKU UNIVERSITY", status = "needs_revision",
@@ -932,8 +931,8 @@
 #' edited <- data.frame(institution = "UNIVERSITY OF TURKU",
 #'                      institution_backup = "TURKU UNIVERSITY")
 #' institution_merge(papers, decisions = edited, by = "edit")
-#' @seealso [institution_clean()] and [data_replace()], which replace it for
-#'   new sheets; [keyword_merge()], its counterpart for keywords.
+#' @seealso [institution_clean()] and [data_replace()] for sheets with `from`
+#'   and `to`; [keyword_merge()], its counterpart for keywords.
 #' @export
 institution_merge <- .bb_tidy_verb(.institutions_merge)
 

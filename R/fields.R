@@ -38,12 +38,9 @@
 #' involve no test or comparison with chance.
 #'
 #' @section Assumptions:
-#' * Entries are read and ranked as in [keyword_descriptives()]. In keyword,
-#'   country and reference fields, records with a repeated label (`SR`) count once.
 #' * `"countries"` is the country of the corresponding author (`AU1_CO`).
-#' * `"references"` are the cited references as written (`CR`), with each full stop,
-#'   comma and run of spaces replaced by a space. Variants of a reference are
-#'   separate entries; [reference_clean()] merges them.
+#' * Variants of a reference are separate entries; [reference_clean()] merges
+#'   them.
 #'
 #' @inheritParams keyword_descriptives
 #' @param left,middle,right The three fields: `"authors"`, `"keywords"`,
@@ -294,16 +291,12 @@ three_fields <- function(data, left = "authors", middle = "keywords", right = "s
 #'   identical partitions.
 #'
 #' @section Assumptions:
-#' * The clusters depend on the algorithm, `n` and, for the random algorithms, the
-#'   seeds. The numbers of the clusters may change with the order of the rows.
-#' * References are compared as text, in capitals. Variants of a reference are
-#'   different references and reduce the coupling; [reference_clean()] merges them.
 #' * Papers without a year or a citation count, and papers of a year without any
 #'   citation, have no score and are excluded from the impact.
-#' * Local citations are found by the identifier of the cited paper (`id`), as in
-#'   data from OpenAlex. The formatted references of Scopus give no matches.
-#' * `"edge_betweenness"` interprets link weights as distances, so that a strong
-#'   link is a long distance.
+#' * `impact = "local"` requires references given as paper identifiers (`id`),
+#'   as in data from OpenAlex. The formatted references of Scopus give no local
+#'   citations.
+#' * `"edge_betweenness"` interprets a strong link as a long distance.
 #'
 #' @inheritParams keyword_descriptives
 #' @param analysis Unit of the network: `"documents"` (default), `"authors"` (`AU`) or

@@ -127,11 +127,10 @@ citation. Papers of one year differ in age by up to one year.
 \section{Assumptions}{
 
 \itemize{
-\item Papers are treated as independent.
+\item The intervals treat papers as independent.
 \item Papers without authors, a year or a citation count are excluded from all
 columns, including the percentage of team papers.
-\item Self-citations are included. Their exclusion can reduce the RTI in some
-fields.
+\item Self-citations are included; their exclusion can reduce the RTI.
 }
 }
 

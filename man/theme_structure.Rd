@@ -227,17 +227,11 @@ terms far from the origin.
 \section{Assumptions}{
 
 \itemize{
-\item The clusters depend on \code{min_degree}, the linkage and the rule that selects
-their number. The analysis has no random component.
-\item Keywords that differ only in capitals are one term, in the most frequent
-spelling. Other variants are separate terms; \code{\link[=keyword_clean]{keyword_clean()}} merges them.
-\item Terms of titles and abstracts are all sequences of exactly \code{ngrams} words
-without an intervening stop word, number or punctuation mark, as in
-\code{\link[=keyword_extract]{keyword_extract()}} with \code{method = "ngrams"}.
+\item Terms of titles and abstracts are sequences of \code{ngrams} words without an
+intervening stop word, number or punctuation mark.
 \item For \code{"MCA"}, a term that occurs on every paper is excluded, with a message.
-\item The table of papers by terms, and the square matrix that is decomposed, are
-limited to 200 million cells each; \code{options(scientometrics.dense_cells = )}
-sets another limit.
+\item Tables are limited to 200 million cells;
+\code{options(scientometrics.dense_cells = )} sets another limit.
 }
 }
 

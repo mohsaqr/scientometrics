@@ -31,7 +31,6 @@ theme_map(
   sep = ";",
   span = NULL,
   remove = NULL,
-  ...,
   drop = NULL,
   plot = FALSE
 )
@@ -123,9 +122,6 @@ a year are excluded before the analysis. Default \code{NULL}, all papers.}
 the study; a character vector, or a data frame or file whose first column
 contains them. Whole keywords are matched, regardless of capitals and spacing.
 Default \code{NULL}.}
-
-\item{...}{The earlier name \code{top_n} of \code{terms}, accepted with a warning. Other
-arguments are an error.}
 
 \item{drop}{Years excluded before the analysis, such as \code{2026} for an incomplete
 year. Default \code{NULL}.}
@@ -282,13 +278,7 @@ single clear partition.
 \section{Assumptions}{
 
 \itemize{
-\item The themes depend on the algorithm, the seeds, the number of runs, the
-resolution and the number of terms.
-\item Keywords are compared in capitals. Other variants of a keyword are separate
-keywords unless merged with \code{\link[=keyword_clean]{keyword_clean()}} or \code{synonyms}.
-\item Papers with fewer than two keywords contribute no links.
-\item \code{"edge_betweenness"} interprets link weights as distances, so that a strong
-link is a long distance.
+\item \code{"edge_betweenness"} interprets a strong link as a long distance.
 }
 }
 
@@ -302,7 +292,6 @@ keyword with \code{min_freq} papers.
 \item Error \code{scientometrics_missing_package}: bibnets or igraph is not installed.
 \item An unknown \code{counting} or \code{similarity} is an error of bibnets, without a class
 of this package.
-\item Warning \code{scientometrics_renamed}: an argument under its earlier name.
 \item Messages report the numbers of keywords and communities, and the keywords
 below \code{min_freq}.
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/institutions_clean.R
 \name{institution_merge}
 \alias{institution_merge}
-\title{Apply a checked institution sheet in the earlier format}
+\title{Apply a checked sheet of institution names}
 \usage{
 institution_merge(
   data,
@@ -94,11 +94,10 @@ readxl.
 \description{
 \code{institution_merge()} reads institutions from the addresses as
 \code{\link[=institution_clean]{institution_clean()}} does, then applies a sheet of merges that a person,
-a language model or a tool such as OpenRefine has checked. It is kept for
-sheets in the earlier format, with the columns \code{name}, \code{institution},
-\code{institution_backup} and \code{status}, written by the institution cleaner of
-earlier versions. A sheet written by \code{\link[=institution_clean]{institution_clean()}} today, with
-\code{from}, \code{to} and \code{merge}, is applied by \code{\link[=data_replace]{data_replace()}}.
+a language model or a tool such as OpenRefine has checked. The sheet
+has the columns \code{name}, \code{institution}, \code{institution_backup}, \code{status} and
+\code{merge}. A sheet written by \code{\link[=institution_clean]{institution_clean()}}, with \code{from}, \code{to} and
+\code{merge}, is applied by \code{\link[=data_replace]{data_replace()}}.
 }
 \details{
 A sheet is read one of two ways. With \code{by = "merge"}, each row answers
@@ -118,7 +117,7 @@ papers <- data_tidy(data.frame(
                 "UNIVERSITY OF OULU, FINLAND"),
   year = 2020:2022
 ))
-# A checked sheet in the earlier format: TURKU UNIVERSITY is to become
+# A checked sheet: TURKU UNIVERSITY is to become
 # UNIVERSITY OF TURKU.
 checked <- data.frame(name = "UNIVERSITY OF TURKU", institution = "TURKU UNIVERSITY",
                       institution_backup = "TURKU UNIVERSITY", status = "needs_revision",
@@ -132,6 +131,6 @@ edited <- data.frame(institution = "UNIVERSITY OF TURKU",
 institution_merge(papers, decisions = edited, by = "edit")
 }
 \seealso{
-\code{\link[=institution_clean]{institution_clean()}} and \code{\link[=data_replace]{data_replace()}}, which replace it for
-new sheets; \code{\link[=keyword_merge]{keyword_merge()}}, its counterpart for keywords.
+\code{\link[=institution_clean]{institution_clean()}} and \code{\link[=data_replace]{data_replace()}} for sheets with \code{from}
+and \code{to}; \code{\link[=keyword_merge]{keyword_merge()}}, its counterpart for keywords.
 }

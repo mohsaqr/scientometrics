@@ -22,7 +22,6 @@ keyword_concentration(
   span = NULL,
   every = NULL,
   remove = NULL,
-  ...,
   plus = FALSE,
   drop = NULL,
   n = 20,
@@ -41,7 +40,6 @@ author_concentration(
   span = NULL,
   every = NULL,
   remove = NULL,
-  ...,
   drop = NULL,
   n = 20,
   plot = FALSE
@@ -59,7 +57,6 @@ source_concentration(
   span = NULL,
   every = NULL,
   remove = NULL,
-  ...,
   drop = NULL,
   n = 20,
   plot = FALSE
@@ -77,7 +74,6 @@ country_concentration(
   span = NULL,
   every = NULL,
   remove = NULL,
-  ...,
   drop = NULL,
   n = 20,
   plot = FALSE
@@ -95,7 +91,6 @@ institution_concentration(
   span = NULL,
   every = NULL,
   remove = NULL,
-  ...,
   drop = NULL,
   n = 20,
   plot = FALSE
@@ -113,7 +108,6 @@ type_concentration(
   span = NULL,
   every = NULL,
   remove = NULL,
-  ...,
   drop = NULL,
   n = 20,
   plot = FALSE
@@ -163,9 +157,6 @@ together.}
 the study: a character vector, or a data frame, .xlsx or .csv file with the
 values in the first column. Whole values are matched, ignoring case and
 repeated spaces. Default \code{NULL}.}
-
-\item{...}{The earlier argument name \code{top} for \code{share}, accepted with a
-warning. Other arguments raise an error.}
 
 \item{plus}{Whether to analyse Keywords Plus in place of the author keywords;
 keywords only. Default \code{FALSE}.}
@@ -264,14 +255,6 @@ In small samples the interval of \code{hhi} can lie below \code{value}, because 
 to \eqn{D}.
 }
 
-\section{Assumptions}{
-
-\itemize{
-\item Only entries that appear in the corpus are counted.
-\item The bootstrap treats papers as independent.
-}
-}
-
 \section{Stored results}{
 
 With a result of \code{\link[=data_descriptives]{data_descriptives()}} as \code{data}, the functions return the
@@ -289,7 +272,6 @@ failure of a parallel process.
 \item Warning \code{scientometrics_boot_undefined}: bootstrap samples without an entry,
 excluded from the intervals.
 \item Warning \code{scientometrics_serial}: \code{cores} above 1 on Windows.
-\item Warning \code{scientometrics_renamed}: use of \code{top}.
 \item Message: number of entries excluded by \code{remove}, and the values not found;
 fewer processes than \code{cores}, for lack of memory.
 }

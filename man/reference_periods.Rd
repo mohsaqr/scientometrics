@@ -13,7 +13,6 @@ reference_periods(
   sep = ";",
   span = NULL,
   cited = NULL,
-  ...,
   drop = NULL,
   plot = FALSE
 )
@@ -48,8 +47,6 @@ papers with a year.}
 \code{\link[=reference_read]{reference_read()}} or \code{\link[=reference_extract]{reference_extract()}} created with \code{id} and matched to
 the column \code{id} of \code{data}, which then contains no references. Default
 \code{NULL}.}
-
-\item{...}{The earlier name \code{top} of the argument \code{n}, accepted with a warning.}
 
 \item{drop}{Years excluded before the analysis, such as \code{2026} for an
 incomplete year. Default \code{NULL}.}
@@ -126,15 +123,11 @@ which is no evidence of transience.
 \section{Assumptions}{
 
 \itemize{
-\item Periods start at the first citing year with references. The last period may
-be shorter and counts as a full period in the classification.
-\item Periods without references are omitted, as are periods that end before the
-first cited year, with a message.
-\item Intermediate periods without a peak are included in \code{years_spanned}.
-\item References without a year, outside \code{cited_span}, or to a year after the end
-of the period are excluded.
-\item A work repeated in one paper counts once. A reference with a year that
-identifies no work is included.
+\item The last period may be shorter and counts as a full period in the
+classification.
+\item References without a year, or to a year after the end of the period, are
+excluded.
+\item A work repeated in one paper counts once.
 }
 }
 
@@ -145,7 +138,6 @@ identifies no work is included.
 or years; an infinite or fractional year; no paper with a year and
 references; no reference with a year within \code{cited_span} and up to the end
 of the citing period.
-\item Warning \code{scientometrics_renamed}: an argument under its earlier name.
 \item Message: numbers of periods, peaks, sticky years and excluded references.
 }
 }

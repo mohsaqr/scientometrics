@@ -1041,15 +1041,13 @@
 #' @noRd
 .kw_verb <- .bb_tidy_verb(.keywords_clean)
 
-#' Apply a checked keyword sheet in the earlier format
+#' Apply a checked sheet of keyword names
 #'
 #' `keyword_merge()` cleans the keywords as [keyword_clean()] does, then
 #' applies a sheet of merges that a person, a language model or a tool such
-#' as OpenRefine has checked. It is kept for sheets in the earlier format,
-#' with the columns `keyword`, `keyword_backup`, `name` and `status`, written
-#' by the keyword cleaner of earlier versions. A sheet written by
-#' [keyword_clean()] today, with `from`, `to` and `merge`, is applied by
-#' [data_replace()].
+#' as OpenRefine has checked. The sheet has the columns `keyword`,
+#' `keyword_backup`, `name` and `merge`. A sheet written by [keyword_clean()],
+#' with `from`, `to` and `merge`, is applied by [data_replace()].
 #'
 #' A sheet is read one of two ways. With `by = "merge"`, each row answers
 #' `yes` or `no` in `merge_column`: `yes` gives the keyword its `name`; `no`
@@ -1119,7 +1117,7 @@
 #'                "INTERPERSONAL JUSTICE; NLP"),
 #'   year = 2020:2022
 #' ))
-#' # A checked sheet in the earlier format: NLP becomes its long form,
+#' # A checked sheet: NLP becomes its long form,
 #' # CHAT-BOTS keeps its spelling.
 #' checked <- data.frame(keyword = c("NLP", "CHAT-BOTS"),
 #'                       keyword_backup = c("NLP", "CHAT-BOTS"),
@@ -1136,7 +1134,7 @@
 #' reviewed <- transform(checked, merge_KB = merge, merge_LLM = "no", merge = NULL)
 #' keyword_merge(papers, decisions = reviewed, merge_column = "merge_KB")
 #' keyword_merge(papers, decisions = reviewed, merge_column = c("merge_LLM", "merge_KB"))
-#' @seealso [keyword_clean()] and [data_replace()], which replace it for new
-#'   sheets; [institution_merge()], its counterpart for institutions.
+#' @seealso [keyword_clean()] and [data_replace()] for sheets with `from` and
+#'   `to`; [institution_merge()], its counterpart for institutions.
 #' @export
 keyword_merge <- .bb_tidy_verb(.keywords_merge)

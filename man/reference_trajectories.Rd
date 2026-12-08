@@ -133,18 +133,9 @@ cited in the corpus.
 \section{Assumptions}{
 
 \itemize{
-\item \eqn{B} requires the citations since publication and is \code{NA} for works
-published before the first year of the corpus. The sequence of such a work
-starts with the corpus.
-\item A peak in the last years may be truncated by the end of the data.
-\item The sequence contains the citing years of the corpus in which at least one
-work of the publication year is cited. Other years are omitted, and the
-first three years are the first three coded years.
-\item Works with fewer than \code{min_citations} citing papers, and works alone in a
-publication year, are not classified.
-\item Citations by papers published before the cited work are excluded, with a
-message. References without a year and references that identify no work are
-excluded.
+\item The sequence omits citing years in which no work of the publication year is
+cited. The first three years are the first three coded years.
+\item The sequence of a work published before the corpus starts with the corpus.
 }
 }
 

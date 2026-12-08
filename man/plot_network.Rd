@@ -76,9 +76,7 @@ of its methods, such as \code{"walktrap"}, \code{"fast_greedy"}, \code{"leiden"}
 
 \item{...}{For a network or links: any argument of \code{\link[cograph:splot]{cograph::splot()}}, such
 as \code{layout}, \code{groups}, \code{node_size_range} or \code{edge_alpha}; it comes before
-the style the network carries. Not used for papers. \code{top_n}, the earlier
-name of \code{n}, is taken for this version with a warning of class
-\code{scientometrics_renamed}.}
+the style the network carries. An error for papers.}
 
 \item{drop}{Years excluded before the analysis, such as \code{2026} for an
 incomplete year. Default \code{NULL}.}

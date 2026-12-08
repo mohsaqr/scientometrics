@@ -67,8 +67,7 @@
 #'   matched to `data` by `id`. The table excludes references of papers without a
 #'   year. Default `NULL`, the references in `data`.
 #' @param ... Further arguments of the bibnets function, such as `type`,
-#'   `attention` or `self_loops`. The earlier argument name `top_n` for `n` is
-#'   accepted with a warning.
+#'   `attention` or `self_loops`.
 #'
 #' @return A `bibnets_network`, a data frame with one row per link:
 #'   * `from`, `to`: the two entries, in capitals;
@@ -80,7 +79,6 @@
 #' * Error `scientometrics_bad_input`: invalid argument; no column for the nodes;
 #'   no paper in `span`; `remove` with the references of `cited`.
 #' * Error `scientometrics_missing_package`: bibnets is not installed.
-#' * Warning `scientometrics_renamed`: use of `top_n`.
 #' * Message: number of values excluded by `remove`, and the values not found.
 #'
 #' Invalid values of the arguments of bibnets raise the errors of bibnets.
@@ -106,8 +104,6 @@ network_of <- function(data,
                     network = c("authors", "keywords", "keywords_plus", "countries", "institutions", "sources", "references"),
                     counting = "full", similarity = "none", threshold = 0, min_occur = 1L, n = NULL,
                     column = NULL, sep = ";", span = NULL, remove = NULL, cited = NULL, ...) {
-  earlier <- .earlier_arguments(list(...), c(top_n = "n"), if (!missing(n)) "n", others = TRUE)
-  if ("n" %in% names(earlier$now)) n <- earlier$now$n
   top_n <- .bb_n_network(n)
   network <- .bb_arg(network)
   remove <- .bb_remove_list(remove)
@@ -125,7 +121,7 @@ network_of <- function(data,
   if (!is.null(remove)) data <- .rp_remove(data, column, remove, sep, "network_of", keep_original = FALSE)
   # The grammar of bibnets, handed to bibnets as it is given.
   grammar <- c(list(counting = counting, similarity = similarity, threshold = threshold, min_occur = min_occur,
-                    top_n = top_n, sep = sep), earlier$rest)
+                    top_n = top_n, sep = sep), list(...))
   build <- switch(network,
                   authors = \(...) bibnets::author_network(data, authors = column, ...),
                   keywords = ,

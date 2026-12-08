@@ -212,16 +212,12 @@ identical partitions.
 \section{Assumptions}{
 
 \itemize{
-\item The clusters depend on the algorithm, \code{n} and, for the random algorithms, the
-seeds. The numbers of the clusters may change with the order of the rows.
-\item References are compared as text, in capitals. Variants of a reference are
-different references and reduce the coupling; \code{\link[=reference_clean]{reference_clean()}} merges them.
 \item Papers without a year or a citation count, and papers of a year without any
 citation, have no score and are excluded from the impact.
-\item Local citations are found by the identifier of the cited paper (\code{id}), as in
-data from OpenAlex. The formatted references of Scopus give no matches.
-\item \code{"edge_betweenness"} interprets link weights as distances, so that a strong
-link is a long distance.
+\item \code{impact = "local"} requires references given as paper identifiers (\code{id}),
+as in data from OpenAlex. The formatted references of Scopus give no local
+citations.
+\item \code{"edge_betweenness"} interprets a strong link as a long distance.
 }
 }
 

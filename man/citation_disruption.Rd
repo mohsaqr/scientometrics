@@ -159,15 +159,8 @@ studies require at least 10 of each;
 \section{Assumptions}{
 
 \itemize{
-\item Citing papers outside the corpus are unobserved and missing from all three
-counts. The direction of the resulting bias is unknown.
-\item Papers without references have no index. Such papers produce most of the
-values of 1 in other data.
-\item Citing papers of the same year as the focal paper are excluded, because
-their order is unknown.
-\item Years without papers, or without papers with references, contribute no
-citing papers. The column \code{window_complete} marks papers whose window
-extends beyond the last year or contains such a year.
+\item The values are not comparable with indices computed from a whole citation
+database, because only citing papers of the corpus are counted.
 }
 }
 

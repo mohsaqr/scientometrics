@@ -129,13 +129,10 @@ type or subject.
 \section{Assumptions}{
 
 \itemize{
-\item Papers are treated as independent; authors with several papers violate
-this assumption.
-\item Unassigned authors are not a random sample. Counts of women and men refer
-to the assigned authors, and unassigned authors are given separately. The
-error of inference is absent from the intervals; see the limits in
-\code{\link[=gender_infer]{gender_infer()}}.
-\item The composition of a team with an unassigned author is unclassified.
+\item The intervals treat papers as independent and are too narrow when authors
+recur.
+\item Errors of the inferred genders are absent from the intervals; see the
+limits in \code{\link[=gender_infer]{gender_infer()}}.
 }
 }
 

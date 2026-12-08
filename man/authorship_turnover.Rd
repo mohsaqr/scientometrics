@@ -90,19 +90,11 @@ who returns after a longer gap is classified as without earlier papers.
 \section{Assumptions}{
 
 \itemize{
-\item The first and last year of the corpus have no earlier or later papers.
-The classes of these years are \code{NA}; with \code{window}, those of the first and
-last \code{window} years.
-\item Papers before and after the observation period are unobserved. Without
-\code{window}, authors with such papers can count as newcomers or transients in
-early years and as terminators or transients in late years.
-\item Results depend on the treatment of gaps, and
-published studies use windows of different length.
-\item Entry and exit refer to the corpus. In a corpus on one topic, a newcomer
-is new to the topic and a terminator has left the topic.
-\item Authors are identified by name, without regard to capitals and spacing.
-Name variants increase the number of transients; \code{\link[=author_clean]{author_clean()}} unifies
-variants.
+\item The classes are \code{NA} in the first and last year, or in the first and last
+\code{window} years.
+\item Without \code{window}, newcomers and transients are overestimated in early
+years, and transients and terminators in late years.
+\item Names that differ only in capitals or spacing are one author.
 }
 }
 

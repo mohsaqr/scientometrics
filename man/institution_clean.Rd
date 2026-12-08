@@ -153,7 +153,7 @@ utils::read.csv(sheet)
 \seealso{
 \code{\link[=institution_list]{institution_list()}} for what each address became;
 \code{\link[=data_replace]{data_replace()}} to apply the answers of the sheet;
-\code{\link[=institution_merge]{institution_merge()}} for sheets in the earlier format;
+\code{\link[=institution_merge]{institution_merge()}} for a sheet of checked names;
 \code{\link[=author_clean]{author_clean()}}, \code{\link[=keyword_clean]{keyword_clean()}} and \code{\link[=reference_clean]{reference_clean()}}, the
 other cleaners.
 }

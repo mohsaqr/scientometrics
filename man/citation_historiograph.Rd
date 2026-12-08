@@ -153,11 +153,7 @@ the first \code{n} works and all dated works.
 \section{Assumptions}{
 
 \itemize{
-\item The LCS depends on the coverage of the corpus and on the matching of
-references; see \code{\link[=reference_match]{reference_match()}}.
-\item The references of works outside the corpus are unknown without \code{fetch = TRUE}. Citations among these works are then absent.
-\item A work counts once per citing paper, and citations of a paper by itself are
-excluded.
+\item Without \code{fetch = TRUE}, citations by works outside the corpus are absent.
 }
 }
 

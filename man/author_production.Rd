@@ -92,13 +92,8 @@ by name in alphabetical order.
 \section{Assumptions}{
 
 \itemize{
-\item Only the papers of the corpus are included. For a corpus on one topic, the
-production is that of the author on the topic.
-\item Authors are identified by name. Names that differ only in capitals or
-spacing are one author. \code{\link[=author_clean]{author_clean()}} unifies other variants.
-\item A name repeated on one paper counts once, with a message; bibliometrix
-counts the name twice.
-\item Papers without a year are excluded, with a message.
+\item Names that differ only in capitals or spacing are one author. A name
+repeated on one paper counts once.
 }
 }
 

@@ -145,12 +145,7 @@
 #' geometric and harmonic counting.
 #'
 #' @section Assumptions:
-#' * Positions are informative where authors are ordered by contribution.
-#'   [authorship_order()] estimates the prevalence of alphabetical order.
-#' * Authors are identified by name, without regard to capitals and spacing.
-#'   Homonyms count as one author and name variants as several;
-#'   [author_clean()] unifies variants.
-#' * Counts refer to the papers of the corpus.
+#' * Names that differ only in capitals or spacing are one author.
 #'
 #' @inheritParams keyword_descriptives
 #' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
@@ -303,15 +298,10 @@ author_positions <- function(data, n = 20,
 #' bylines are alphabetical than expected by chance.
 #'
 #' @section Assumptions:
-#' * Papers with at least two authors are included. A name repeated on a paper
-#'   counts once, in its first position.
-#' * The family name is the text before the comma in `Family, Given`, the
-#'   text before the initials in `Family G.`, and the last word otherwise.
-#'   Family names of several words without a comma or initials are therefore
-#'   reduced to the last word, and names written as `Family Given` are read by
-#'   the given name.
-#' * Authors with the same family name are ordered by given name.
-#' * Accented letters sort with the plain letters.
+#' * The family name is the text before the comma (`Family, Given`) or before
+#'   the initials (`Family G.`), and the last word otherwise.
+#' * Authors with the same family name are ordered by given name. Accented
+#'   letters sort with the plain letters.
 #'
 #' @inheritParams keyword_descriptives
 #' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
@@ -404,19 +394,11 @@ authorship_order <- function(data, intentional = FALSE, sep = ";", span = NULL) 
 #' who returns after a longer gap is classified as without earlier papers.
 #'
 #' @section Assumptions:
-#' * The first and last year of the corpus have no earlier or later papers.
-#'   The classes of these years are `NA`; with `window`, those of the first and
-#'   last `window` years.
-#' * Papers before and after the observation period are unobserved. Without
-#'   `window`, authors with such papers can count as newcomers or transients in
-#'   early years and as terminators or transients in late years.
-#' * Results depend on the treatment of gaps, and
-#'   published studies use windows of different length.
-#' * Entry and exit refer to the corpus. In a corpus on one topic, a newcomer
-#'   is new to the topic and a terminator has left the topic.
-#' * Authors are identified by name, without regard to capitals and spacing.
-#'   Name variants increase the number of transients; [author_clean()] unifies
-#'   variants.
+#' * The classes are `NA` in the first and last year, or in the first and last
+#'   `window` years.
+#' * Without `window`, newcomers and transients are overestimated in early
+#'   years, and transients and terminators in late years.
+#' * Names that differ only in capitals or spacing are one author.
 #'
 #' @inheritParams keyword_descriptives
 #' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
@@ -560,14 +542,9 @@ authorship_turnover <- function(data, window = NULL, gender = NULL, sep = ";", s
 #' pairs with a prior link among all author pairs of the year.
 #'
 #' @section Assumptions:
-#' * Papers of the same year do not count as earlier papers, because their
-#'   order is unknown. This overstates freshness.
-#' * Papers before the first year, or outside the corpus, are unobserved.
-#'   Newcomers and freshness are overstated, and changes over time are more
-#'   informative than levels. `burn_in` sets the measures of the first years to
-#'   `NA`.
-#' * Authors are identified by name, without regard to capitals and spacing.
-#'   [author_clean()] unifies name variants.
+#' * Newcomers and freshness are overestimated in the first years, because few
+#'   earlier years are observed.
+#' * Names that differ only in capitals or spacing are one author.
 #'
 #' @inheritParams keyword_descriptives
 #' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
@@ -756,13 +733,10 @@ authorship_joiners <- function(data, burn_in = 1, repeat_links = FALSE, gender =
 #' and is descriptive, without a test.
 #'
 #' @section Assumptions:
-#' * Censoring is assumed unrelated to exit.
-#' * The length of `buffer` is a convention; results under another value show
-#'   the sensitivity.
-#' * The first cohorts can include authors with papers before the first year of
-#'   the data. `burn_in` excludes these cohorts; no established length exists.
-#' * Authors are identified by name, without regard to capitals and spacing.
-#'   Name variants shorten durations; [author_clean()] unifies variants.
+#' * The estimates by gender assume equal survival in all cohorts.
+#' * The first cohorts include authors with papers before the first year of the
+#'   data; `burn_in` excludes these cohorts.
+#' * Names that differ only in capitals or spacing are one author.
 #'
 #' @inheritParams keyword_descriptives
 #' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix

@@ -114,11 +114,10 @@ Poisson variation; a large value indicates a poor fit of a single rate.
 \section{Assumptions}{
 
 \itemize{
-\item The growth rate is constant over the period.
-\item The numbers of papers of different years are independent.
-\item The last year is complete. An incomplete year lowers the rate; \code{drop_last}
-or \code{drop} excludes it. A year excluded by \code{drop} is absent from the fit; a
-year without papers enters with 0.
+\item The intervals assume a constant growth rate and independent annual numbers
+of papers.
+\item An incomplete last year lowers the rate; \code{drop_last} or \code{drop} excludes it.
+A year excluded by \code{drop} is absent from the fit.
 }
 }
 

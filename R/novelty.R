@@ -152,17 +152,9 @@
 #' such pairs. The median of a year is less affected than the mean.
 #'
 #' @section Assumptions:
-#' * Pairs are those of the corpus, not of a whole database. A combination that
-#'   is common elsewhere can be rare in the corpus.
-#' * All sources are included, whatever their number of citations.
-#' * Sources are read from the text of the references and identified as in
-#'   [reference_ranking()] with `field = "source"`: capitals, punctuation and a
-#'   leading `The` are ignored. References without a readable source, such as
-#'   most books and reports, are excluded.
-#' * A reference without volume and pages has a source only if another
-#'   reference names the same source with these numbers.
-#' * A reference repeated in one paper counts once. Errors in the separation of
-#'   reference lists affect the pairs; see [reference_ranking()].
+#' * References without a readable source, such as most books and reports, are
+#'   excluded. Sources are identified as in [reference_ranking()].
+#' * A reference repeated in one paper counts once.
 #'
 #' @inheritParams citation_disruption
 #' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix

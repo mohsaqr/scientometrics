@@ -114,18 +114,10 @@ weight is not a test of significance.
 \section{Assumptions}{
 
 \itemize{
-\item The base rate is the rate over all years from the first to the last citing
-year, including the years before publication. The base rate of a
-work published during the period is therefore low, and the work can be in a
-burst for much of the time after publication.
-\item The burst state requires \eqn{s \, p_0 \le 1}{s p_0 <= 1}. More frequently
-cited works have no burst, and a message reports the number of these works.
-For \eqn{p_1 = 1}, a burst contains only years in which all papers cite the
-work.
-\item All papers with references are included in \eqn{d_t}. Calendar years without
-papers are included in \eqn{T}.
-\item The values 2 and 1 for \code{s} and \code{gamma} are the usual values of Kleinberg
-(2003). The bursts depend on both.
+\item The base rate includes the years before publication, which favours bursts of
+works published during the period.
+\item A work with \eqn{s \, p_0 > 1}{s p_0 > 1} has no burst.
+\item Calendar years without papers are included in \eqn{T}.
 }
 }
 

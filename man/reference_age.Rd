@@ -133,14 +133,9 @@ in the index. Values of different studies are comparable only for equal
 \section{Assumptions}{
 
 \itemize{
-\item The measures are synchronous and uncorrected for the growth of the
-literature. Growth alone lowers the age of references.
-\item References are weighted equally. Papers with many references have more
-weight in the estimate of a year.
-\item References without a readable year have no age. Ages below 0, from works in
-press or misread years, and above \code{window} are excluded, with a message.
-\item A work repeated in one paper counts once. A reference with a year that
-identifies no work is included.
+\item The measures are not corrected for the growth of the literature, which
+alone lowers the age of references.
+\item A work repeated in one paper counts once.
 }
 }
 

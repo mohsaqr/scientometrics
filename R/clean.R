@@ -961,7 +961,7 @@ keyword_clean <- function(data, include = "conservative", decisions = NULL, find
 #' utils::read.csv(sheet)
 #' @seealso [institution_list()] for what each address became;
 #'   [data_replace()] to apply the answers of the sheet;
-#'   [institution_merge()] for sheets in the earlier format;
+#'   [institution_merge()] for a sheet of checked names;
 #'   [author_clean()], [keyword_clean()] and [reference_clean()], the
 #'   other cleaners.
 #' @export

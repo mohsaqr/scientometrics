@@ -14,7 +14,6 @@ plot_map(
   min_occur = 1L,
   n = 20,
   span = NULL,
-  ...,
   drop = NULL
 )
 }
@@ -54,10 +53,6 @@ can be told apart.}
 both included; \code{NA} leaves an end open. Papers outside the span and papers
 without a year are excluded before the analysis. Default \code{NULL}, all
 papers.}
-
-\item{...}{An argument under its earlier name, taken for this version with a
-warning of class \code{scientometrics_renamed}: \code{top_n} for \code{n}. Any other
-argument is refused.}
 
 \item{drop}{Years excluded before the analysis, such as \code{2026} for an
 incomplete year. Default \code{NULL}.}

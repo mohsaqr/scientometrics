@@ -189,17 +189,6 @@ of the publication years. The median depends on the years of the corpus and on
 an incomplete last year. \code{\link[=keyword_trends]{keyword_trends()}} tests the trend of each keyword.
 }
 
-\section{Assumptions}{
-
-\itemize{
-\item Entries are read as in \code{\link[=keyword_descriptives]{keyword_descriptives()}}. For keywords, repeated records
-(the same \code{SR}) count once, and full stops and commas are read as spaces.
-\code{bibliometrix::fieldByYear()} keeps such variants apart, and the frequencies
-can differ.
-\item Papers without a year are excluded, with a message.
-}
-}
-
 \section{Conditions}{
 
 \itemize{

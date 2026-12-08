@@ -97,10 +97,9 @@ another country are absent from the counts of a country.
 
 \itemize{
 \item Papers without a corresponding country are excluded.
-\item Records with the same \code{label} (\code{SR}) count as one paper in \code{papers}, while
-\code{scp} (at most \code{papers}) and the citations are counted over all records.
-\code{\link[=data_deduplicate]{data_deduplicate()}} removes repeated records.
-\item Citations are unadjusted for the age of the papers.
+\item Records with the same \code{label} (\code{SR}) count once in \code{papers} and separately
+in \code{scp} and the citations, which lowers \code{mcp}; \code{\link[=data_deduplicate]{data_deduplicate()}}
+removes repeated records.
 }
 }
 

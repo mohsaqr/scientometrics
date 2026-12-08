@@ -36,7 +36,6 @@ theme_evolution(
   sep = ";",
   span = NULL,
   remove = NULL,
-  ...,
   drop = NULL,
   plot = FALSE
 )
@@ -139,9 +138,6 @@ a year are excluded before the analysis. Default \code{NULL}, all papers.}
 the study; a character vector, or a data frame or file whose first column
 contains them. Whole keywords are matched, regardless of capitals and spacing.
 Default \code{NULL}.}
-
-\item{...}{The earlier name \code{top_n} of \code{terms}, accepted with a warning. Other
-arguments are an error.}
 
 \item{drop}{Years excluded before the analysis, such as \code{2026} for an incomplete
 year. Default \code{NULL}.}
@@ -252,20 +248,6 @@ later themes divides; several themes linked to one later theme merge. A rising
 stability of the vocabulary indicates an increasingly shared terminology.
 }
 
-\section{Assumptions}{
-
-\itemize{
-\item The themes of each period depend on the algorithm and the seeds, as described
-in \code{\link[=theme_map]{theme_map()}}; the column \code{seed_stability} of the table \code{"themes"} and the
-table \code{"stability"} report this dependence. The links inherit it.
-\item Papers without a year are excluded, with a message.
-\item Periods with few papers have small themes, because few keywords reach
-\code{min_freq}.
-\item Variants of a keyword are separate keywords unless merged with
-\code{\link[=keyword_clean]{keyword_clean()}} or \code{synonyms}.
-}
-}
-
 \section{Conditions}{
 
 \itemize{
@@ -274,7 +256,6 @@ paper with a year; \code{years} not increasing or outside the years of the paper
 a period without a theme or with fewer than two keywords; no keyword shared
 between themes of consecutive periods.
 \item Error \code{scientometrics_missing_package}: bibnets or igraph is not installed.
-\item Warning \code{scientometrics_renamed}: an argument under its earlier name.
 }
 }
 

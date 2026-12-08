@@ -83,15 +83,10 @@ bylines are alphabetical than expected by chance.
 \section{Assumptions}{
 
 \itemize{
-\item Papers with at least two authors are included. A name repeated on a paper
-counts once, in its first position.
-\item The family name is the text before the comma in \verb{Family, Given}, the
-text before the initials in \verb{Family G.}, and the last word otherwise.
-Family names of several words without a comma or initials are therefore
-reduced to the last word, and names written as \verb{Family Given} are read by
-the given name.
-\item Authors with the same family name are ordered by given name.
-\item Accented letters sort with the plain letters.
+\item The family name is the text before the comma (\verb{Family, Given}) or before
+the initials (\verb{Family G.}), and the last word otherwise.
+\item Authors with the same family name are ordered by given name. Accented
+letters sort with the plain letters.
 }
 }
 

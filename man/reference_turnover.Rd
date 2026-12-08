@@ -12,7 +12,6 @@ reference_turnover(
   sep = ";",
   span = NULL,
   cited = NULL,
-  ...,
   drop = NULL,
   plot = FALSE
 )
@@ -46,8 +45,6 @@ papers with a year.}
 \code{\link[=reference_read]{reference_read()}} or \code{\link[=reference_extract]{reference_extract()}} created with \code{id} and matched to
 the column \code{id} of \code{data}, which then contains no references. Default
 \code{NULL}.}
-
-\item{...}{The earlier name \code{top} of the argument \code{n}, accepted with a warning.}
 
 \item{drop}{Years excluded before the analysis, such as \code{2026} for an
 incomplete year. Default \code{NULL}.}
@@ -127,16 +124,11 @@ rank correlation ranges from -1 to 1, with 1 for an unchanged ranking.
 \section{Assumptions}{
 
 \itemize{
-\item The measures depend on the size of the citing literature. Larger years cite
-and retain more works.
-\item Citations before and after the corpus are unobserved. The classes are \code{NA}
-in the first and the last year, or in the first and last \code{window} years.
-Works first cited in recent years have had little time for a second
-citation.
-\item Only adjacent calendar years are compared.
-\item A work in two spellings counts as two works and inflates the number of
-transients. \code{\link[=reference_clean]{reference_clean()}} unifies the spellings.
-\item References that identify no work are excluded.
+\item Years with more papers cite and retain more works.
+\item The classes are \code{NA} in the first and the last year, or in the first and
+last \code{window} years.
+\item A work in two spellings counts as two works and inflates the transients;
+\code{\link[=reference_clean]{reference_clean()}} unifies the spellings.
 }
 }
 
@@ -146,7 +138,6 @@ transients. \code{\link[=reference_clean]{reference_clean()}} unifies the spelli
 \item Error \code{scientometrics_bad_input}: invalid argument; no column of references
 or years; an infinite or fractional year; no paper with a year and
 references; no reference that identifies a work.
-\item Warning \code{scientometrics_renamed}: an argument under its earlier name.
 \item Message: years with undefined measures, and years with ties at rank \code{n}.
 }
 }

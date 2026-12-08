@@ -1,4 +1,4 @@
-# One argument, `n`, says how many entries a ranking returns (0.2.3): what is asked for is what the result
+# One argument, `n`, says how many entries a ranking returns: what is asked for is what the result
 # holds, what printing shows and what the figures draw. Synthetic data: thirty entries of every field, entry
 # i on 31 - i papers, so that every ranking has more than twenty rows and no two neighbours tie.
 
@@ -151,8 +151,7 @@ test_that("printing a ranking shows every row it holds; another table is whole u
                 "24 more rows; print(x, n = \"all\") shows every row, get_results(x, \"entries\") is the table", fixed = TRUE)
   expect_no_match(utils::capture.output(print(author_descriptives(papers, n = 28))), "more rows")
   expect_error(print(author_descriptives(papers), n = 0), class = "scientometrics_bad_input")
-  # Entries by year are not a ranking of n entries. Up to 50 rows the table is shown whole (0.2.5: it was cut
-  # at 20, while its table in a document was whole).
+  # Entries by year are not a ranking of n entries. Up to 50 rows the table is shown whole.
   yearly <- author_trends(papers, n = 5)
   expect_false(.bb_is_ranking(yearly))
   expect_identical(nrow(as.data.frame(yearly)), 50L)
@@ -279,67 +278,40 @@ test_that("bars are set in columns as the entries grow, and past 160 the first 1
   expect_no_message(plot_bar(source_descriptives(many, n = 160)))
 })
 
-test_that("an earlier argument name gives the result of the present one, with a warning of class scientometrics_renamed", {
+test_that("an argument a function does not have is an error", {
   papers <- ranked_papers()
-  renamed <- \(old, new) {
-    expect_warning(earlier <- quiet_n(old()), class = "scientometrics_renamed")
-    expect_identical(earlier, quiet_n(new()))
-  }
-  # top -> share (a proportion of the entries).
-  renamed(\() author_concentration(papers, top = 0.2), \() author_concentration(papers, share = 0.2))
-  renamed(\() source_concentration(papers, top = c(0.1, 0.5)), \() source_concentration(papers, share = c(0.1, 0.5)))
-  renamed(\() reference_concentration(papers, top = 0.5), \() reference_concentration(papers, share = 0.5))
-  # top -> n (a count).
-  renamed(\() reference_turnover(papers, top = 5), \() reference_turnover(papers, n = 5))
-  renamed(\() reference_periods(papers, width = 5, top = 2), \() reference_periods(papers, width = 5, n = 2))
-  # top -> n and n -> entries, in the combinations: a call written with `top` is read as it was written.
-  renamed(\() keyword_combinations(papers, top = 4), \() keyword_combinations(papers, n = 4))
-  renamed(\() keyword_combinations(papers, n = 5, top = 4), \() keyword_combinations(papers, entries = 5, n = 4))
-  # top, a percentage -> share, a proportion; top -> leading.
-  renamed(\() authorship_trends(papers, top = 20), \() authorship_trends(papers, share = 0.2))
-  renamed(\() vocabulary_trends(papers, top = 4), \() vocabulary_trends(papers, leading = 4))
-  # Both names at once, and anything else in `...`, are refused by class.
-  expect_error(author_concentration(papers, top = 0.2, share = 0.2), class = "scientometrics_bad_input")
-  expect_error(reference_turnover(papers, top = 5, n = 5), class = "scientometrics_bad_input")
-  expect_error(vocabulary_trends(papers, top = 4, leading = 4), class = "scientometrics_bad_input")
-  expect_error(suppressWarnings(keyword_combinations(papers, n = 5, top = 4, entries = 5)), class = "scientometrics_bad_input")
-  expect_error(author_concentration(papers, tops = 0.2), class = "scientometrics_bad_input")
-  expect_error(reference_periods(papers, 5, 2, NULL, "work", ";", NULL, 3), class = "scientometrics_bad_input")
-  expect_error(suppressWarnings(authorship_trends(papers, top = "ten")), class = "scientometrics_bad_input")
+  expect_error(author_concentration(papers, top = 0.2), "unused argument")
+  expect_error(reference_turnover(papers, top = 5), "unused argument")
+  expect_error(keyword_combinations(papers, top = 4), "unused argument")
+  expect_error(vocabulary_trends(papers, top = 4), "unused argument")
+  expect_error(reference_periods(papers, 5, 2, NULL, "work", ";", NULL, 3, nonsense = 1), "unused argument")
+  expect_error(plot_network(papers, "authors", layout = "circle"), class = "scientometrics_bad_input")
   expect_error(authorship_trends(papers, share = 10), class = "scientometrics_bad_input")
 })
 
-test_that("data_descriptives() takes share, and top under its earlier name", {
+test_that("data_descriptives() takes share", {
   skip_on_cran()
   papers <- ranked_papers()
-  expect_warning(earlier <- quiet_n(data_descriptives(papers, top = 0.5, current_year = 2026)), class = "scientometrics_renamed")
   present <- quiet_n(data_descriptives(papers, share = 0.5, current_year = 2026))
-  expect_identical(get_results(earlier, "concentration_authors"), get_results(present, "concentration_authors"))
   expect_true("top_50_percent_share" %in% get_results(present, "concentration_authors")$measure)
   expect_error(quiet_n(data_descriptives(papers, share = 2)), class = "scientometrics_bad_input")
   # A table taken from the analysis is cut by n like any ranking.
   expect_identical(nrow(as.data.frame(keyword_descriptives(present, n = 5))), 5L)
 })
 
-test_that("top_n is n in the networks, and the earlier name still builds the same network", {
+test_that("`n` is the number of entries in the networks", {
   skip_if_not_installed("bibnets")
   papers <- ranked_papers()
-  expect_warning(earlier <- network_of(papers, "authors", top_n = 5), class = "scientometrics_renamed")
-  expect_identical(as.data.frame(earlier), as.data.frame(network_of(papers, "authors", n = 5)))
   expect_identical(as.data.frame(network_of(papers, "authors", n = 5)),
                    as.data.frame(bibnets::author_network(.bb_check(papers), authors = "AU", top_n = 5)))
   # Every entry: NULL (the default), Inf and "all".
   expect_identical(as.data.frame(network_of(papers, "authors", n = Inf)), as.data.frame(network_of(papers, "authors")))
   expect_identical(as.data.frame(network_of(papers, "authors", n = "all")), as.data.frame(network_of(papers, "authors")))
   expect_error(network_of(papers, "authors", n = 0), class = "scientometrics_bad_input")
-  expect_error(network_of(papers, "authors", n = 5, top_n = 5), class = "scientometrics_bad_input")
-  expect_warning(drawn <- quiet_n(plot_network(papers, "authors", top_n = 5)), class = "scientometrics_renamed")
-  expect_s3_class(drawn, "ggplot")
   expect_message(plot_network(papers, "authors", n = 5), "n = 5: ")
   skip_if_not_installed("cograph")
-  expect_warning(earlier <- quiet_n(networks(papers, top_n = 5, measures = NULL)), class = "scientometrics_renamed")
-  expect_equal(get_results(earlier, "edges"), get_results(quiet_n(networks(papers, n = 5, measures = NULL)), "edges"))
-  expect_error(quiet_n(networks(papers, n = 5, top_n = 5)), class = "scientometrics_bad_input")
+  five <- get_results(quiet_n(networks(papers, n = 5, measures = NULL)), "nodes")
+  expect_lte(nrow(five), 5L)
 })
 
 test_that("no exported function has an argument top or top_n", {
@@ -368,14 +340,14 @@ test_that("a subject gives n to each of its analyses that takes it, and refuses 
   expect_identical(nrow(all_tables$bradford), 30L)
   expect_identical(nrow(all_tables$hindex), nrow(as.data.frame(source_hindex(papers, n = "all"))))
   # Those without a ranking (distribution, thresholds, concentration) hold the same numbers and keep the `n`
-  # as the rows of their tables that are shown (0.2.5: they ran as they were, and `n` did not reach them).
+  # as the rows of their tables that are shown.
   expect_identical(all_tables$concentration, get_results(source_concentration(papers, n = Inf)))
   expect_equal(all_tables$concentration, get_results(source_concentration(papers)), ignore_attr = TRUE)
   expect_identical(quiet_n(sources(papers, analysis = "all", n = "all")), every)
   # With one analysis named, n is an argument of its function like any other.
   expect_identical(nrow(as.data.frame(authors(papers, analysis = "descriptives", n = 4))), 4L)
-  # Refused by class: a bad n, and an argument that none of the analyses has (0.2.5: any argument but n was
-  # refused; a filter the analyses share, such as `span`, now goes to each of them).
+  # Refused by class: a bad n, and an argument that none of the analyses has.
+  # A filter the analyses share, such as `span`, goes to each of them.
   expect_error(authors(papers, n = 0), class = "scientometrics_bad_input")
   expect_error(quiet_n(authors(papers, nonsense = 1)), class = "scientometrics_bad_input")
   expect_error(quiet_n(authors(papers, n = 3, nonsense = 1)), "`nonsense`", class = "scientometrics_bad_input")
@@ -395,7 +367,7 @@ test_that("a table of measures has interval columns only when intervals were com
   skip_on_cran()
   papers <- ranked_papers()
   expect_named(get_results(source_concentration(papers)), c("measure", "value"))
-  # With intervals: their two columns, and since the review of 0.2.5 a `note` on what each interval is of.
+  # With intervals: their two columns, and a `note` on what each interval is of.
   expect_named(get_results(source_concentration(papers, boot = 20, seed = 1)), c("measure", "value", "conf_low", "conf_high", "note"))
   # By period too, and in an analysis.
   expect_named(get_results(source_concentration(papers, every = 5)), c("period", "measure", "value"))
@@ -417,23 +389,13 @@ test_that("a table of measures has interval columns only when intervals were com
   expect_s3_class(plot(source_concentration(papers, every = 5)), "ggplot")
 })
 
-test_that("top_n is terms in the thematic maps, and n in the measures of a network and the map of the countries", {
+test_that("`terms` is the size of the network of a thematic map, and `n` of the measures and the map of the countries", {
   skip_if_not_installed("bibnets")
   skip_if_not_installed("igraph")
   papers <- ranked_papers()
-  renamed <- \(old, new) {
-    expect_warning(earlier <- quiet_n(old()), class = "scientometrics_renamed")
-    expect_identical(earlier, quiet_n(new()))
-  }
-  # In the thematic maps the terms admitted to the network are `terms` (0.2.5: `n`, which is now the rows shown).
-  renamed(\() theme_map(papers, top_n = 10, min_freq = 1), \() theme_map(papers, terms = 10, min_freq = 1))
-  renamed(\() theme_evolution(papers, years = 2015, top_n = 10, min_freq = 1),
-          \() theme_evolution(papers, years = 2015, terms = 10, min_freq = 1))
-  renamed(\() network_measures(papers, "authors", top_n = 6), \() network_measures(papers, "authors", n = 6))
-  expect_error(quiet_n(theme_map(papers, terms = 10, top_n = 10)), class = "scientometrics_bad_input")
   expect_error(quiet_n(theme_map(papers, n = 0)), class = "scientometrics_bad_input")
-  expect_error(quiet_n(theme_map(papers, words = 10)), class = "scientometrics_bad_input")
-  expect_error(quiet_n(network_measures(papers, "authors", n = 6, top_n = 6)), class = "scientometrics_bad_input")
+  expect_error(quiet_n(theme_map(papers, words = 10)), "unused argument")
+  expect_lte(nrow(get_results(quiet_n(network_measures(papers, "authors", n = 6)), "nodes")), 6L)
   # The number of terms changes the map: `terms` is used, not ignored. `n` changes nothing but the rows shown.
   expect_false(identical(get_results(quiet_n(theme_map(papers, terms = 10, min_freq = 1)), "words"),
                          get_results(quiet_n(theme_map(papers, terms = 20, min_freq = 1)), "words")))
@@ -442,10 +404,8 @@ test_that("top_n is terms in the thematic maps, and n in the measures of a netwo
   skip_if_not_installed("maps")
   lands <- data_tidy(data.frame(country = c("Finland; Spain", "Finland", "Spain; Australia"),
                                 corresponding_country = c("Finland", "Finland", "Spain"), year = 2021:2023))
-  expect_warning(earlier <- quiet_n(plot_map(lands, links = TRUE, top_n = 3)), class = "scientometrics_renamed")
-  expect_identical(earlier$layers[[2L]]$data, quiet_n(plot_map(lands, links = TRUE, n = 3))$layers[[2L]]$data)
-  expect_error(quiet_n(plot_map(lands, links = TRUE, n = 3, top_n = 3)), class = "scientometrics_bad_input")
-  expect_error(quiet_n(plot_map(lands, colour = "red")), class = "scientometrics_bad_input")
+  expect_s3_class(quiet_n(plot_map(lands, links = TRUE, n = 3)), "ggplot")
+  expect_error(quiet_n(plot_map(lands, colour = "red")), "unused argument")
 })
 
 test_that("a figure of a timing with n draws the terms the timing with that n returns", {
@@ -520,7 +480,7 @@ test_that("n is taken by every analysis of a subject: one without a ranking show
                class = "scientometrics_bad_input")
 })
 
-# ---- review of 0.2.5: one rule for the rows shown, and `n` on every analysis --------------------
+# ---- one rule for the rows shown, and `n` on every analysis ------------------------------------
 
 # The rows of a year-by-year table that a print or a document shows: lines, or rows of an HTML table, that
 # start with a year.
@@ -563,7 +523,7 @@ test_that("the rule of the rows shown: a ranking whole, another table whole up t
 
 test_that("a table shows the same rows by every route: the result, its table and its tables, on screen and in a document", {
   skip_if_not_installed("knitr")
-  # Forty consecutive years, asked with n = 1 (0.2.5: 20 rows on screen, 20 in a document, 40 as a table).
+  # Forty consecutive years, asked with n = 1.
   forty <- field_production(data.frame(PY = rep(1981:2020, each = 2)), n = 1)
   table <- get_results(forty)
   expect_identical(rows_on_screen(forty), 40L)
@@ -602,13 +562,13 @@ test_that("a table shows the same rows by every route: the result, its table and
 test_that("the list of tables gives one of them by name, prints every row asked for, and reads the chunk option rows", {
   skip_if_not_installed("knitr")
   tables <- get_results(keyword_trends(data.frame(PY = rep(1961:2020, each = 2), DE = "a; b"), n = 1))
-  # The call the printed line names works (0.2.5: "`x` must be a result of the package").
+  # The call the printed line names works.
   expect_output(print(tables), "get_results(x, \"trends\") is the table", fixed = TRUE)
   expect_identical(get_results(tables, "trends"), tables$trends)
   expect_identical(get_results(tables, analysis = "tests"), tables$tests)
   expect_identical(get_results(tables), tables)
   expect_error(get_results(tables, "none"), class = "scientometrics_bad_input")
-  # Every row asked for is printed, whatever the limit of the session (0.2.5: "omitted 59 rows").
+  # Every row asked for is printed, whatever the limit of the session.
   old <- options(max.print = 10L)
   on.exit(options(old), add = TRUE)
   printed <- utils::capture.output(print(tables, n = Inf))
@@ -616,7 +576,7 @@ test_that("the list of tables gives one of them by name, prints every row asked 
   expect_identical(sum(grepl("^ *(19|20)[0-9]{2} ", printed)), 60L)
   expect_identical(rows_on_screen(tables$trends, n = "all"), 60L)
   expect_identical(getOption("max.print"), 10L)
-  # The chunk option `rows` is read as `n` is (0.2.5: "invalid 'n' - must be numeric").
+  # The chunk option `rows` is read as `n` is.
   expect_identical(rows_in_document(tables$trends, options = list(rows = "all")), 60L)
   expect_identical(rows_in_document(tables$trends, options = list(rows = 7)), 7L)
   expect_identical(rows_in_document(tables, options = list(rows = "all")), 60L)
@@ -654,10 +614,8 @@ test_that("n reaches every analysis of every subject, through the subject and th
 test_that("n in a call of several analyses reaches each of them, and a function without a ranking takes it", {
   skip_on_cran()
   asked_of <- \(bundle) vapply(unclass(bundle), \(result) attr(result, "describe")$asked, numeric(1))
-  # 0.2.5: `local` had no limit recorded, and its table in a document was cut.
   cited <- suppressMessages(citations(computational_thinking, analysis = c("local", "ranking"), n = "all"))
   expect_identical(asked_of(cited), c(local = Inf, ranking = Inf))
-  # 0.2.5: periods kept 10 and turnover 50, whatever `n`.
   one <- suppressMessages(references(computational_thinking, analysis = c("ranking", "periods", "turnover"), n = 1))
   expect_identical(asked_of(one), c(ranking = 1, periods = 1, turnover = 1))
   every <- suppressMessages(references(computational_thinking, analysis = c("ranking", "periods", "turnover"), n = "all"))
@@ -665,7 +623,6 @@ test_that("n in a call of several analyses reaches each of them, and a function 
   # Where `n` is part of an indicator the numbers are those of the function left as it is.
   expect_equal(get_results(one, analysis = "turnover"),
                get_results(suppressMessages(reference_turnover(computational_thinking))), ignore_attr = TRUE)
-  # 0.2.5: "unused argument (n = 40)".
   survival <- suppressMessages(reference_survival(computational_thinking, n = 40))
   expect_identical(attr(survival, "describe")$asked, 40)
   expect_equal(as.data.frame(survival), as.data.frame(suppressMessages(reference_survival(computational_thinking))))
@@ -689,7 +646,6 @@ test_that("the default of n is 20 in the trends, the co-occurrences and the them
 })
 
 test_that("a call of several analyses passes a shared argument to each analysis that has it, and names one that none has", {
-  # 0.2.5: "further arguments belong to one analysis".
   words <- data.frame(DE = c("a; b", "b; c", "c", "a; c", "b"), PY = 2001:2005)
   kept <- quiet_n(keywords(words, n = 2, remove = "a"))
   tables <- get_results(kept)

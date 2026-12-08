@@ -17,7 +17,6 @@ authorship_trends(
   min_papers = 1,
   detailed = FALSE,
   sep = ";",
-  ...,
   drop = NULL,
   plot = FALSE
 )
@@ -63,9 +62,6 @@ still count as earlier and later papers of an author. Default 1.}
 (default).}
 
 \item{sep}{Separator between the values of one cell. Default \code{";"}.}
-
-\item{...}{The earlier argument name \code{top}, a percentage, for \code{share}, accepted
-with a warning. Other arguments are refused.}
 
 \item{drop}{Years excluded before the analysis, such as \code{2026} for an
 incomplete year. Default \code{NULL}.}
@@ -243,23 +239,13 @@ mature.
 \section{Assumptions}{
 
 \itemize{
-\item An author is a name as recorded. Name variants count as different authors and
-increase \code{first_time_authors}, \code{transients} and \code{one_paper_authors};
-\code{\link[=author_clean]{author_clean()}} merges variants.
-\item The periods of successive years overlap (four of five years with \code{period = 5}). The annual values of \code{one_paper_authors}, \code{lotka_exponent}, the
-concentration and the network are therefore strongly dependent.
-\item The Mann-Kendall test assumes serially independent years. The correction
-requires a value in every year and is uncertain for short series.
-\item Indicators of a period are \code{NA} in the first \code{period - 1} years of the data,
-and indicators relative to earlier years in the first year.
-\item Flows are \code{NA} in the first and last \code{window} years of the data. With \code{window = NULL} only the first and the last year are \code{NA}, and transients and
-terminators are overestimated in the last years, because later papers are not
-yet observed.
-\item The Lotka exponent has no maximum-likelihood estimate within its range (1 to
-200) when nearly all authors have one paper. The estimate is then at the
-bound, without an interval and with a warning.
-\item \code{largest_component}, \code{mean_distance} and \code{clustering} require the igraph
-package.
+\item The periods of successive years overlap. The annual values of the
+indicators of a period are therefore dependent, and their Mann-Kendall
+p-values are too small.
+\item Indicators of a period are \code{NA} in the first \code{period - 1} years, and flows
+in the first and last \code{window} years (one year with \code{window = NULL}).
+\item \code{largest_component}, \code{mean_distance} and \code{clustering} are \code{NA} without the
+igraph package.
 }
 }
 
@@ -270,7 +256,6 @@ package.
 authors or a year; fewer than four years with \code{min_papers} papers.
 \item Warning \code{scientometrics_no_converge}: no estimate of the Lotka exponent
 within its range; no convergence of the logistic regression of a percentage.
-\item Warning \code{scientometrics_renamed}: use of the earlier argument name \code{top}.
 \item Message: years excluded by \code{min_papers}; papers without authors; names
 repeated on a paper, counted once.
 }

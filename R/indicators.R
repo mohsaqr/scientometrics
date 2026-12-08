@@ -55,12 +55,6 @@
 #' of the publication years. The median depends on the years of the corpus and on
 #' an incomplete last year. [keyword_trends()] tests the trend of each keyword.
 #'
-#' @section Assumptions:
-#' * Entries are read as in [keyword_descriptives()]. For keywords, repeated records
-#'   (the same `SR`) count once, and full stops and commas are read as spaces.
-#'   `bibliometrix::fieldByYear()` keeps such variants apart, and the frequencies
-#'   can differ.
-#' * Papers without a year are excluded, with a message.
 #' @inheritParams keyword_descriptives
 #' @param n Number of keywords returned; a positive integer, `Inf` or `"all"`.
 #'   Default 20.
@@ -239,14 +233,10 @@
 #' is small, and few citations give a high score.
 #'
 #' @section Assumptions:
-#' * Each row of `data` is one paper; repeated records are not merged.
-#' * Papers without a year or a citation count are excluded. A year without cited
-#'   papers has no scores.
-#' * Authors, sources and countries are names as recorded. Authors are matched by
-#'   the complete name, whereas bibliometrix also matches longer names that contain the
-#'   name. Commas in the names of sources are ignored.
-#' * A paper counts once for each author and each country. Papers without an
+#' * Papers without a year or a citation count are excluded. Papers without an
 #'   author, source or country remain in the mean of their year.
+#' * Author names are compared as written: a difference in case or spacing gives
+#'   two authors.
 #' @inheritParams keyword_descriptives
 #' @param by Unit of the scores: `"papers"` (default), `"authors"`, `"sources"` or
 #'   `"countries"`.
@@ -627,11 +617,11 @@ citation_normalised <- function(data, by = c("papers", "authors", "sources", "co
 #' `strength` is always the sum of the weights.
 #'
 #' @section Assumptions:
-#' * In a network of several components, closeness refers to the component of the
-#'   node, and the mean path length to connected pairs of nodes. The closeness
-#'   centralisation is `NA`.
-#' * Eigenvector, hub and authority scores are 0, or close to 0, outside the leading
-#'   component.
+#' * In a network of several components, closeness refers to the component of
+#'   the node and can be high in a small component. The closeness centralisation
+#'   is `NA`.
+#' * Eigenvector, hub and authority scores are 0, or close to 0, outside the
+#'   leading component.
 #'
 #' @inheritParams network_of
 #' @param data A bibliography or a bibliometrix data frame, one row per paper; or a
@@ -721,8 +711,6 @@ network_measures <- function(data,
                                                                "label_propagation", "leading_eigen", "edge_betweenness",
                                                                "none"),
                              starts = 10, seed = 1, column = NULL, sep = ";", span = NULL, remove = NULL, ...) {
-  earlier <- .earlier_arguments(list(...), c(top_n = "n"), if (!missing(n)) "n", others = TRUE)
-  if ("n" %in% names(earlier$now)) n <- earlier$now$n
   network <- .bb_arg(network)
   communities <- .bb_arg(communities)
   if (!(isTRUE(weighted) || isFALSE(weighted))) .bad_input("`weighted` must be TRUE or FALSE")
@@ -743,7 +731,7 @@ network_measures <- function(data,
   } else {
     do.call(network_of, c(list(data, network, counting = counting, similarity = similarity, threshold = threshold,
                                min_occur = min_occur, n = n, column = column, sep = sep, span = span, remove = remove),
-                          earlier$rest))
+                          list(...)))
   }
   edges <- as.data.frame(edges)
   if (!all(c("from", "to", "weight") %in% names(edges))) {
@@ -944,11 +932,10 @@ network_measures <- function(data,
 #' the uncertainty of \eqn{K}.
 #'
 #' @section Assumptions:
-#' * The field follows a single logistic cycle.
-#' * The annual numbers are independent and have equal variance around the curve.
-#' * All years are complete. An incomplete last year affects the estimates, mainly
-#'   \eqn{K}; `drop_last`, `span` and `drop` exclude such years.
-#' * At least four years are required, from the first to the last.
+#' * The intervals assume independent annual numbers with equal variance around
+#'   the curve.
+#' * An incomplete last year affects the estimates, mainly \eqn{K}; `drop_last`
+#'   excludes it.
 #'
 #' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix data
 #'   frame, one row per paper, with a year.

@@ -128,20 +128,14 @@ nor an identifier.
 
 \section{Assumptions}{
 
-The fields are read from the text of the references, with errors for unusual
-formats:
 \itemize{
-\item With \code{sep = ";"}, fragments recognised as parts of one reference are joined.
-Two references can be joined in error when the first resembles an author
-(\verb{Plan A.}), an incomplete title, or a Vancouver year followed by volume and
-pages. A title that contains ";" can be divided when the remainder is not
-recognised.
-\item Titles and sources that resemble names can be read as authors:
+\item With \code{sep = ";"}, a reference that contains ";" can be divided, and two
+references can be joined when the first resembles an author (\verb{Plan A.}) or
+an incomplete title.
+\item Titles and sources that resemble names are read as authors:
 \verb{Smith J., Plan A., Journal B., 1, (2001)} has three authors.
-\item In a reference without a title, the last authors can be lost when the
-initials have no full stops: \verb{Smith J, Lee K, 1, (2001)} has one author.
-\item Books and reports often have no readable source, and organisations no
-author. Messages report the number of these references.
+\item In a reference without a title, authors with initials without full stops
+can be lost: \verb{Smith J, Lee K, 1, (2001)} has one author.
 }
 }
 

@@ -106,15 +106,9 @@ and the deviation of a peak can be 0 or negative.
 \section{Assumptions}{
 
 \itemize{
-\item Every appearance of a reference counts. A work cited by ten papers counts
-ten times.
-\item References without a readable year are excluded, with a message.
-\item The table \code{references} distinguishes references by text. Variants of one
-work are separate rows; \code{\link[=reference_clean]{reference_clean()}} unifies them. The deviations do
-not depend on the spelling.
-\item The medians are estimated before \code{cited_span} is applied. bibliometrix
-retains by default the cited years from 100 to 3 years before the latest
-paper.
+\item The medians are estimated before \code{cited_span} is applied.
+\item Variants of one work are separate rows of the table \code{references};
+\code{\link[=reference_clean]{reference_clean()}} unifies them.
 }
 }
 

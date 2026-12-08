@@ -1,9 +1,9 @@
-# The naming convention of the package (2 December 2026), in one place.
+# The naming convention of the package, in one place.
 #   subject()        the analyses of a subject: authors(), authorship(), keywords() ...
 #   subject_word()   one operation: author_clean(), keyword_trends(), plot_bands(), get_results().
 # The second word is a verb when the function changes or loads data, a noun naming the result when it
-# analyses. This file is collated last: it builds the functions that exist once per subject, gives every
-# analysis its `plot` argument, and keeps the earlier names for one version.
+# analyses. This file is collated last: it builds the functions that exist once per subject, and gives every
+# analysis its `plot` argument.
 
 # ---- forwarding ----------------------------------------------------------------------------
 

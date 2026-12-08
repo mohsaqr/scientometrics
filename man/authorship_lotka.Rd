@@ -128,12 +128,12 @@ small distance can be statistically significant.
 \section{Assumptions}{
 
 \itemize{
-\item Authors are identified by name, as written; differences in case are
-differences in name. An author under two names counts as two authors.
-\item All papers without authors together count as one author, as do all empty
-names.
-\item A short period leaves less time for several papers and increases the
-exponent. Exponents of periods of different length are not comparable.
+\item Names are compared as written: a difference in case or spacing gives two
+authors.
+\item Missing author fields together count as one author, and empty names, also
+after a final separator, as another.
+\item The exponent decreases with the length of the period; exponents of periods
+of different length are not comparable.
 }
 }
 

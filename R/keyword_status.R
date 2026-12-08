@@ -452,9 +452,8 @@
 #'   keywords that contain the keyword.
 #' * **z-score**: the percentage in the last year minus the mean of the earlier
 #'   years, in standard deviations of the earlier years.
-#' * **Burst**: an interval of years in the burst state of the two-state model of
-#'   Kleinberg (2003, section 4), with a rate `s` times the overall rate of the
-#'   keyword. The interval with the largest weight is reported.
+#' * **Burst**: an interval of years in the burst state of the two-state model,
+#'   with a rate `s` times the overall rate of the keyword. The interval with the largest weight is reported.
 #'
 #' **Emergence score**. The score is computed from the last ten
 #' years when these are consecutive, as three base years and seven active years:
@@ -493,17 +492,11 @@
 #'   indicators are descriptive.
 #'
 #' @section Assumptions:
-#' * Keywords are compared without regard to capitals and surrounding spaces, and
-#'   each counts once per paper. A spelling variant counts as a new, a single-use
-#'   and a lost keyword. [keyword_clean()] merges
-#'   variants.
-#' * Earlier years are those in the data. Comparisons with earlier years are `NA`
-#'   in the first year, and comparisons with the preceding year also after a year
-#'   without keywords.
-#' * The Mann-Kendall test assumes serially independent years. The correction
-#'   requires a value in every year and is uncertain for short series.
-#' * `clustering` and `largest_component` require the igraph package and are
-#'   omitted without it.
+#' * The Mann-Kendall test assumes serially independent years. The correction in
+#'   `serial_p` is uncertain for short series.
+#' * Comparisons with earlier years are `NA` in the first year, and comparisons
+#'   with the preceding year also after a year without keywords.
+#' * `clustering` and `largest_component` are omitted without the igraph package.
 #'
 #' @inheritParams field_trends
 #' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
@@ -522,8 +515,6 @@
 #'   positive integer. Default 10.
 #' @param column Column of keywords analysed in place of `DE` or `ID`. Default
 #'   `NULL`.
-#' @param ... The earlier argument name `top` for `leading`, accepted with a
-#'   warning. Other arguments are refused.
 #'
 #' @return A `scientometrics_result` with five tables. `plot()` draws the annual
 #'   values with their intervals and Sen's line; `measure` selects indicators or
@@ -573,7 +564,6 @@
 #'   years with `min_papers` papers.
 #' * Warning `scientometrics_no_converge`: no convergence of the logistic
 #'   regression of a percentage; the odds ratio is `NA`.
-#' * Warning `scientometrics_renamed`: use of the earlier argument name `top`.
 #' * Message: years excluded by `min_papers`.
 #'
 #' @seealso [field_trends()] for the field as a whole, [authorship_trends()] for
@@ -598,8 +588,7 @@
 #' @export
 vocabulary_trends <- function(data, plus = FALSE, n = 20, span = NULL, conf_level = 0.95,
                            adjust = "none", leading = 10, min_papers = 1, sample_papers = NULL, s = 2, gamma = 1,
-                           survival_years = 10, column = NULL, sep = ";", ...) {
-  leading <- .earlier_arguments(list(...), c(top = "leading"), if (!missing(leading)) "leading")$now$leading %||% leading
+                           survival_years = 10, column = NULL, sep = ";") {
   top <- leading
   what <- .bb_plus_field(plus)
   .rf_check_span(span)

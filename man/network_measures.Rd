@@ -186,11 +186,11 @@ distance. Degree, density and transitivity are unweighted in both cases, and
 \section{Assumptions}{
 
 \itemize{
-\item In a network of several components, closeness refers to the component of the
-node, and the mean path length to connected pairs of nodes. The closeness
-centralisation is \code{NA}.
-\item Eigenvector, hub and authority scores are 0, or close to 0, outside the leading
-component.
+\item In a network of several components, closeness refers to the component of
+the node and can be high in a small component. The closeness centralisation
+is \code{NA}.
+\item Eigenvector, hub and authority scores are 0, or close to 0, outside the
+leading component.
 }
 }
 

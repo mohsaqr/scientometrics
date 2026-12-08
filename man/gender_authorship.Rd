@@ -92,11 +92,8 @@ are women.
 \section{Assumptions}{
 
 \itemize{
-\item Unassigned authors are not a random sample of the authors.
-\item Inferred gender is a binary attribution from a name, with errors; see the
-limits in \code{\link[=gender_infer]{gender_infer()}}.
-\item Authors are identified by name, without regard to capitals and spacing, and
-have one gender on all papers.
+\item Names that differ only in capitals or spacing are one author, with one
+gender on all papers.
 }
 }
 

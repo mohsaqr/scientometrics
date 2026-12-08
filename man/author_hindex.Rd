@@ -164,11 +164,9 @@ restricts the indices to one position on the byline.
 
 \itemize{
 \item Papers without a citation count are excluded.
-\item Authors and sources are identified by name, ignoring case; commas in author
-names are replaced by spaces.
-\item An author named twice on a paper counts once.
-\item Positions are informative where authors are ordered by contribution
-(\code{\link[=authorship_order]{authorship_order()}}).
+\item Names are compared without regard to case and spacing, and author names
+also without regard to commas. An author named twice on a paper counts
+once.
 }
 }
 

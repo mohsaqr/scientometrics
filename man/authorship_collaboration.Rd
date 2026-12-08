@@ -94,10 +94,8 @@ The modified coefficient is 1 when every author is on every paper.
 \section{Assumptions}{
 
 \itemize{
-\item Papers without authors are excluded.
-\item Papers without a year are included in the values of the whole corpus only.
-\item Authors are identified by name, as written; differences in case are
-differences in name.
+\item Papers without a year are included in the row of the whole corpus only.
+\item Names are compared as written: a difference in case gives two authors.
 }
 }
 

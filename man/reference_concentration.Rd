@@ -11,7 +11,6 @@ reference_concentration(
   sep = ";",
   span = NULL,
   cited = NULL,
-  ...,
   drop = NULL,
   n = 20,
   plot = FALSE
@@ -42,9 +41,6 @@ papers with a year.}
 \code{\link[=reference_read]{reference_read()}} or \code{\link[=reference_extract]{reference_extract()}} created with \code{id} and matched to
 the column \code{id} of \code{data}, which then contains no references. Default
 \code{NULL}.}
-
-\item{...}{The earlier name \code{top} of the argument \code{share}, accepted with a
-warning.}
 
 \item{drop}{Years excluded before the analysis, such as \code{2026} for an
 incomplete year. Default \code{NULL}.}
@@ -106,26 +102,12 @@ sampled with replacement refer to the same work. Most works are cited once in
 a year, and the Gini coefficient is therefore small.
 }
 
-\section{Assumptions}{
-
-\itemize{
-\item Only works cited in the year are included.
-\item A work in two spellings counts as two works. The effect has no fixed
-direction: the division of the counts (2, 2) into (2, 1, 1) raises the Gini
-coefficient from 0 to 1/6 and lowers the HHI from 1/2 to 3/8.
-\code{\link[=reference_clean]{reference_clean()}} unifies the spellings.
-\item A work repeated in one paper counts once. References that identify no work
-are excluded.
-}
-}
-
 \section{Conditions}{
 
 \itemize{
 \item Error \code{scientometrics_bad_input}: invalid argument; no column of references
 or years; an infinite or fractional year; no paper with a year and
 references; no reference that identifies a work.
-\item Warning \code{scientometrics_renamed}: an argument under its earlier name.
 }
 }
 

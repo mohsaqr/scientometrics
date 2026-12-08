@@ -142,11 +142,8 @@ uncited papers have a percentile of 0.
 
 \itemize{
 \item Papers without a citation count or year are excluded.
-\item Papers without a type or journal form a separate set in each year, if
-\code{by} includes that column.
-\item Percentiles in small sets are coarse, and the percentages of units with few
-papers are unstable; \code{min_papers} excludes small units.
-\item Journal names that differ only in capitals are one journal.
+\item Papers without a type or journal form a separate set in each year, if \code{by}
+includes that column.
 }
 }
 

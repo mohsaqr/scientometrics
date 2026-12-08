@@ -125,17 +125,9 @@ such pairs. The median of a year is less affected than the mean.
 \section{Assumptions}{
 
 \itemize{
-\item Pairs are those of the corpus, not of a whole database. A combination that
-is common elsewhere can be rare in the corpus.
-\item All sources are included, whatever their number of citations.
-\item Sources are read from the text of the references and identified as in
-\code{\link[=reference_ranking]{reference_ranking()}} with \code{field = "source"}: capitals, punctuation and a
-leading \code{The} are ignored. References without a readable source, such as
-most books and reports, are excluded.
-\item A reference without volume and pages has a source only if another
-reference names the same source with these numbers.
-\item A reference repeated in one paper counts once. Errors in the separation of
-reference lists affect the pairs; see \code{\link[=reference_ranking]{reference_ranking()}}.
+\item References without a readable source, such as most books and reports, are
+excluded. Sources are identified as in \code{\link[=reference_ranking]{reference_ranking()}}.
+\item A reference repeated in one paper counts once.
 }
 }
 

@@ -2,7 +2,7 @@
 # machine does, and the folder it keeps each file in once read.
 
 # The memory reading needs, per byte of file, measured on Scopus CSV exports of made-up text with the columns and
-# the cell lengths of a real export (tmp/bigread/, 4 files of 123 MB): the result holds 1.17 bytes per byte of
+# the cell lengths of a real export (4 files of 123 MB): the result holds 1.17 bytes per byte of
 # file with every column (0.52 without the references), and the reading of one file 3.1 at its peak. The first is
 # rounded down, for a refusal before any file is read must be certain; the second is rounded as measured.
 .rd_memory_least <- 1

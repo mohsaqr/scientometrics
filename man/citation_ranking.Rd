@@ -85,9 +85,9 @@ the year.
 \section{Assumptions}{
 
 \itemize{
-\item Papers without a year form one reference set.
 \item Normalised citations are \code{NA} for all papers of a year in which one paper
 has no citation count, and in a year without citations.
+\item Papers without a year form one reference set.
 \item Papers with equal citations keep the order of the data.
 }
 }

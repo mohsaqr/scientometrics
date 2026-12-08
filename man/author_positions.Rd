@@ -137,12 +137,7 @@ geometric and harmonic counting.
 \section{Assumptions}{
 
 \itemize{
-\item Positions are informative where authors are ordered by contribution.
-\code{\link[=authorship_order]{authorship_order()}} estimates the prevalence of alphabetical order.
-\item Authors are identified by name, without regard to capitals and spacing.
-Homonyms count as one author and name variants as several;
-\code{\link[=author_clean]{author_clean()}} unifies variants.
-\item Counts refer to the papers of the corpus.
+\item Names that differ only in capitals or spacing are one author.
 }
 }
 

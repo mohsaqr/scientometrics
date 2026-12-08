@@ -363,13 +363,8 @@
 #' by name in alphabetical order.
 #'
 #' @section Assumptions:
-#' * Only the papers of the corpus are included. For a corpus on one topic, the
-#'   production is that of the author on the topic.
-#' * Authors are identified by name. Names that differ only in capitals or
-#'   spacing are one author. [author_clean()] unifies other variants.
-#' * A name repeated on one paper counts once, with a message; bibliometrix
-#'   counts the name twice.
-#' * Papers without a year are excluded, with a message.
+#' * Names that differ only in capitals or spacing are one author. A name
+#'   repeated on one paper counts once.
 #' @inheritParams keyword_descriptives
 #' @param n Number of authors, those with the most papers first; a positive
 #'   integer, or `Inf` or `"all"` for all authors. Default 20.
@@ -534,19 +529,13 @@ author_production <- function(data, n = 20, current_year = as.numeric(format(Sys
 #' nor an identifier.
 #'
 #' @section Assumptions:
-#' The fields are read from the text of the references, with errors for unusual
-#' formats:
-#' * With `sep = ";"`, fragments recognised as parts of one reference are joined.
-#'   Two references can be joined in error when the first resembles an author
-#'   (`Plan A.`), an incomplete title, or a Vancouver year followed by volume and
-#'   pages. A title that contains ";" can be divided when the remainder is not
-#'   recognised.
-#' * Titles and sources that resemble names can be read as authors:
+#' * With `sep = ";"`, a reference that contains ";" can be divided, and two
+#'   references can be joined when the first resembles an author (`Plan A.`) or
+#'   an incomplete title.
+#' * Titles and sources that resemble names are read as authors:
 #'   `Smith J., Plan A., Journal B., 1, (2001)` has three authors.
-#' * In a reference without a title, the last authors can be lost when the
-#'   initials have no full stops: `Smith J, Lee K, 1, (2001)` has one author.
-#' * Books and reports often have no readable source, and organisations no
-#'   author. Messages report the number of these references.
+#' * In a reference without a title, authors with initials without full stops
+#'   can be lost: `Smith J, Lee K, 1, (2001)` has one author.
 #' @inheritParams keyword_descriptives
 #' @param data A bibliography, one row per paper, with the cited references in
 #'   the column `references` or `CR`.
@@ -881,15 +870,9 @@ reference_ranking <- function(data, field = c("article", "author", "source"), n 
 #' and the deviation of a peak can be 0 or negative.
 #'
 #' @section Assumptions:
-#' * Every appearance of a reference counts. A work cited by ten papers counts
-#'   ten times.
-#' * References without a readable year are excluded, with a message.
-#' * The table `references` distinguishes references by text. Variants of one
-#'   work are separate rows; [reference_clean()] unifies them. The deviations do
-#'   not depend on the spelling.
-#' * The medians are estimated before `cited_span` is applied. bibliometrix
-#'   retains by default the cited years from 100 to 3 years before the latest
-#'   paper.
+#' * The medians are estimated before `cited_span` is applied.
+#' * Variants of one work are separate rows of the table `references`;
+#'   [reference_clean()] unifies them.
 #' @inheritParams keyword_descriptives
 #' @param data A bibliography, one row per paper, with the cited references in
 #'   the column `references` or `CR`.
@@ -1350,15 +1333,8 @@ reference_years <- function(data, cited_span = NULL, median_window = c("centered
 #' excludes them.
 #'
 #' @section Assumptions:
-#' * References that match only the citing paper are excluded and counted in
-#'   `own_paper`.
-#' * Two references in one entry of the list are matched by the first title only.
-#' * With `sep = ";"`, a DOI that contains ";" is truncated. The truncated DOI is
-#'   matched when exactly one paper has a DOI that continues it, which can be
-#'   the wrong paper.
-#' * Additional words next to a title can prevent a match. Common additions of
-#'   databases, such as `Conference Paper`, are ignored when the text as written
-#'   has no match.
+#' * With `sep = ";"`, a DOI that contains ";" is truncated and matched to the
+#'   only paper whose DOI continues it, which can be the wrong paper.
 #' @inheritParams keyword_descriptives
 #' @param data A bibliography, one row per paper, with the cited references
 #'   (`references` or `CR`) and the fields compared: DOI (`DI`), first author
@@ -1487,10 +1463,7 @@ reference_match <- function(data, by = c("doi", "title"), id = NULL, strip_quote
 #' the corpus.
 #'
 #' @section Assumptions:
-#' * The scores depend on the coverage of the corpus and on the matching of
-#'   references; see [reference_match()].
-#' * Authors are identified by name. Names that differ only in capitals or
-#'   spacing are one author.
+#' * Names that differ only in capitals or spacing are one author.
 #' @inheritParams reference_match
 #' @param references Column of the cited references. Default `"references"`,
 #'   which also finds the column `CR`.
@@ -1629,12 +1602,7 @@ citation_local <- function(data, references = "references", sep = ";", strip_quo
 #' the first `n` works and all dated works.
 #'
 #' @section Assumptions:
-#' * The LCS depends on the coverage of the corpus and on the matching of
-#'   references; see [reference_match()].
-#' * The references of works outside the corpus are unknown without `fetch =
-#'   TRUE`. Citations among these works are then absent.
-#' * A work counts once per citing paper, and citations of a paper by itself are
-#'   excluded.
+#' * Without `fetch = TRUE`, citations by works outside the corpus are absent.
 #' @inheritParams citation_local
 #' @param data A bibliography, one row per paper, with the cited references and
 #'   the year (`PY`), and for the matching the first author (`AU`), title (`TI`)

@@ -177,35 +177,6 @@
   if (is.finite(n)) n else NULL
 }
 
-# The arguments given under their earlier names. A function that renamed an argument takes `...` in place of
-# the earlier name, so that the name is no longer an argument of it, and reads `...` here: `renames` is
-# c(earlier = "present"). What comes back is `now`, the values under their present names, and `rest`, whatever
-# else `...` held. An earlier name warns (class scientometrics_renamed); given beside its present name
-# (`supplied`) it is refused, and so is anything else in `...` unless the function passes it on (`others`).
-.earlier_arguments <- function(given, renames, supplied = character(), others = FALSE) {
-  named <- names(given) %||% rep("", length(given))
-  old <- named %in% names(renames)
-  if (!others && any(!old)) {
-    .bad_input(sprintf("unused argument%s: %s", if (sum(!old) == 1L) "" else "s",
-                       paste(ifelse(nzchar(named[!old]), sprintf("`%s`", named[!old]), "one without a name"),
-                             collapse = ", ")))
-  }
-  now <- given[old]
-  names(now) <- unname(renames[named[old]])
-  if (length(now) > 0L) {
-    clash <- intersect(names(now), supplied)
-    if (length(clash) > 0L) {
-      .bad_input(sprintf("`%s` is the earlier name of `%s`: give `%s` alone", names(renames)[match(clash[1L], renames)],
-                         clash[1L], clash[1L]))
-    }
-    warning(warningCondition(sprintf("the argument %s is now %s; the earlier name goes in the next version",
-                                     paste(sprintf("`%s`", named[old]), collapse = ", "),
-                                     paste(sprintf("`%s`", names(now)), collapse = ", ")),
-                             class = "scientometrics_renamed", call = NULL))
-  }
-  list(now = now, rest = given[!old])
-}
-
 .bb_column <- function(data, what, column) {
   chosen <- if (is.null(column)) .bb_fields[[what]] else column
   .bb_one_string(chosen, "column")
@@ -1878,10 +1849,6 @@ summary.scientometrics_result <- function(object, ...) {
 #' In small samples the interval of `hhi` can lie below `value`, because it refers
 #' to \eqn{D}.
 #'
-#' @section Assumptions:
-#' * Only entries that appear in the corpus are counted.
-#' * The bootstrap treats papers as independent.
-#'
 #' @inheritParams keyword_descriptives
 #' @param share Proportions \eqn{p} of the most frequent entries, above 0 and at
 #'   most 1. Default `c(0.01, 0.05, 0.10)`.
@@ -1894,8 +1861,6 @@ summary.scientometrics_result <- function(object, ...) {
 #' @param seed Seed of the bootstrap samples; a non-negative integer, or `NULL`
 #'   for a seed drawn from the random state of the session. Default `NULL`. With
 #'   a seed, the random state of the session is unchanged.
-#' @param ... The earlier argument name `top` for `share`, accepted with a
-#'   warning. Other arguments raise an error.
 #'
 #' @return A `scientometrics_result` with one table. `plot()` draws the Lorenz
 #'   curve.
@@ -1925,7 +1890,6 @@ summary.scientometrics_result <- function(object, ...) {
 #' * Warning `scientometrics_boot_undefined`: bootstrap samples without an entry,
 #'   excluded from the intervals.
 #' * Warning `scientometrics_serial`: `cores` above 1 on Windows.
-#' * Warning `scientometrics_renamed`: use of `top`.
 #' * Message: number of entries excluded by `remove`, and the values not found;
 #'   fewer processes than `cores`, for lack of memory.
 #'
@@ -1942,12 +1906,10 @@ summary.scientometrics_result <- function(object, ...) {
 #' @usage NULL
 .concentration <- function(data, what = NULL,
                              share = c(0.01, 0.05, 0.10), boot = 0, conf_level = 0.95, cores = 1, seed = NULL,
-                             column = NULL, sep = ";", span = NULL, every = NULL, remove = NULL, ...) {
-  earlier <- .earlier_arguments(list(...), c(top = "share"), if (!missing(share)) "share")$now
+                             column = NULL, sep = ";", span = NULL, every = NULL, remove = NULL) {
   if (inherits(data, "scientometrics_analysis")) {
     return(.bb_taken(data, "concentration", if (missing(what)) NULL else what, match.call()))
   }
-  share <- earlier$share %||% share
   what <- .bb_what(what, names(.bb_fields))
   remove <- .bb_remove_list(remove)
   data <- .bb_check(data)
@@ -2164,9 +2126,8 @@ summary.scientometrics_result <- function(object, ...) {
 #' a multi-authored paper are absent from the table.
 #'
 #' @section Assumptions:
-#' * Authors are listed in order of contribution. [authorship_order()] estimates
-#'   the proportion of bylines in alphabetical order.
-#' * The factor of an author with few multi-authored papers is imprecise.
+#' * The factor is informative only where authors are ordered by contribution;
+#'   [authorship_order()] estimates the prevalence of alphabetical order.
 #'
 #' @inheritParams keyword_descriptives
 #' @param data A bibliography, one row per paper, with `authors` (`AU`) in the
@@ -2273,11 +2234,7 @@ author_dominance <- function(data, n = 20, sep = ";", span = NULL, every = NULL,
 #'
 #' @section Assumptions:
 #' * The Mann-Kendall test assumes serially independent years. Positive
-#'   autocorrelation inflates the type I error rate; `serial_p` is the p-value
-#'   after the Hamed-Rao variance correction.
-#' * P-values are unadjusted for the number of keywords by default; `adjust =
-#'   "BH"` controls the false discovery rate.
-#' * At least four years with papers are required.
+#'   autocorrelation makes `p_value` too small; `serial_p` is corrected for it.
 #'
 #' @section Interpretation:
 #' A slope of 0.5 is an increase in prevalence of half a percentage point per
@@ -2467,9 +2424,9 @@ author_dominance <- function(data, n = 20, sep = ";", span = NULL, every = NULL,
 #' the year.
 #'
 #' @section Assumptions:
-#' * Papers without a year form one reference set.
 #' * Normalised citations are `NA` for all papers of a year in which one paper
 #'   has no citation count, and in a year without citations.
+#' * Papers without a year form one reference set.
 #' * Papers with equal citations keep the order of the data.
 #'
 #' @inheritParams keyword_descriptives
@@ -2579,10 +2536,9 @@ citation_ranking <- function(data, n = 20, current_year = as.numeric(format(Sys.
 #'
 #' @section Assumptions:
 #' * Papers without a corresponding country are excluded.
-#' * Records with the same `label` (`SR`) count as one paper in `papers`, while
-#'   `scp` (at most `papers`) and the citations are counted over all records.
-#'   [data_deduplicate()] removes repeated records.
-#' * Citations are unadjusted for the age of the papers.
+#' * Records with the same `label` (`SR`) count once in `papers` and separately
+#'   in `scp` and the citations, which lowers `mcp`; [data_deduplicate()]
+#'   removes repeated records.
 #'
 #' @inheritParams keyword_descriptives
 #' @param data A bibliography, one row per paper, with `corresponding_country`
@@ -2739,14 +2695,6 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
 #' * References: distinct cited references, as written; papers without
 #'   references.
 #' * Completeness: papers with each field.
-#'
-#' @section Assumptions:
-#' * Entries are identified by name. Variants of a name count as separate
-#'   entries.
-#' * Citation counts are unadjusted for the age of the papers.
-#' * The h-index covers the papers in the data only.
-#' * A measure is representative of the corpus only as far as the field is
-#'   complete.
 #'
 #' @param data A bibliography, one row per paper, with the columns of
 #'   [data_read()] and [data_tidy()] (`authors`, `journal`, `keywords`, `year`
@@ -3262,12 +3210,12 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
 #' small distance can be statistically significant.
 #'
 #' @section Assumptions:
-#' * Authors are identified by name, as written; differences in case are
-#'   differences in name. An author under two names counts as two authors.
-#' * All papers without authors together count as one author, as do all empty
-#'   names.
-#' * A short period leaves less time for several papers and increases the
-#'   exponent. Exponents of periods of different length are not comparable.
+#' * Names are compared as written: a difference in case or spacing gives two
+#'   authors.
+#' * Missing author fields together count as one author, and empty names, also
+#'   after a final separator, as another.
+#' * The exponent decreases with the length of the period; exponents of periods
+#'   of different length are not comparable.
 #'
 #' @inheritParams keyword_descriptives
 #' @param conf_level Confidence level of the interval of `beta_mle`, between 0
@@ -3422,10 +3370,8 @@ authorship_lotka <- function(data, sep = ";", conf_level = 0.95, span = NULL, bo
 #' distribution under the law is unknown, and no p-value is given.
 #'
 #' @section Assumptions:
-#' * Papers without a source are excluded.
-#' * Names that differ only in case are one source; other variants count as
-#'   separate sources.
-#' * With few sources the zones contain too few for an assessment of the law.
+#' * Papers without a source are excluded. Names that differ only in case are
+#'   one source.
 #'
 #' @inheritParams keyword_descriptives
 #' @param n Number of sources in the table `sources`, most papers first; a
@@ -3556,11 +3502,9 @@ source_bradford <- function(data, n = 20, span = NULL) {
 #'
 #' @section Assumptions:
 #' * Papers without a citation count are excluded.
-#' * Authors and sources are identified by name, ignoring case; commas in author
-#'   names are replaced by spaces.
-#' * An author named twice on a paper counts once.
-#' * Positions are informative where authors are ordered by contribution
-#'   ([authorship_order()]).
+#' * Names are compared without regard to case and spacing, and author names
+#'   also without regard to commas. An author named twice on a paper counts
+#'   once.
 #'
 #' @inheritParams keyword_descriptives
 #' @param n Number of authors or sources returned, highest h-index first; a
@@ -3784,10 +3728,8 @@ source_bradford <- function(data, n = 20, span = NULL) {
 #' The modified coefficient is 1 when every author is on every paper.
 #'
 #' @section Assumptions:
-#' * Papers without authors are excluded.
-#' * Papers without a year are included in the values of the whole corpus only.
-#' * Authors are identified by name, as written; differences in case are
-#'   differences in name.
+#' * Papers without a year are included in the row of the whole corpus only.
+#' * Names are compared as written: a difference in case gives two authors.
 #'
 #' @inheritParams keyword_descriptives
 #' @param year Column of publication years. Default `"PY"`, which also finds the
@@ -3936,11 +3878,10 @@ authorship_collaboration <- function(data, year = "PY", sep = ";", span = NULL) 
 #' Poisson variation; a large value indicates a poor fit of a single rate.
 #'
 #' @section Assumptions:
-#' * The growth rate is constant over the period.
-#' * The numbers of papers of different years are independent.
-#' * The last year is complete. An incomplete year lowers the rate; `drop_last`
-#'   or `drop` excludes it. A year excluded by `drop` is absent from the fit; a
-#'   year without papers enters with 0.
+#' * The intervals assume a constant growth rate and independent annual numbers
+#'   of papers.
+#' * An incomplete last year lowers the rate; `drop_last` or `drop` excludes it.
+#'   A year excluded by `drop` is absent from the fit.
 #'
 #' @inheritParams keyword_descriptives
 #' @param year Column of publication years. Default `"PY"`, which also finds the
@@ -4114,8 +4055,6 @@ field_growth <- function(data, year = "PY", drop_last = FALSE, conf_level = 0.95
 #'   tables.
 #' @param row.names,optional Unused; arguments of the generic.
 #' @param ... For `print()` and `plot()`, arguments of the methods of the tables.
-#'   For `data_descriptives()`, the earlier argument name `top` for `share`,
-#'   accepted with a warning; other arguments raise an error.
 #'
 #' @return `data_descriptives()` returns a `scientometrics_analysis` with the
 #'   parts `"corpus"`, `"citations"` and one per field. Each table is a
@@ -4139,7 +4078,6 @@ field_growth <- function(data, year = "PY", drop_last = FALSE, conf_level = 0.95
 #' * Error `scientometrics_parallel_failed`: failure of a parallel process.
 #' * Warning `scientometrics_no_converge`: no convergence of a model.
 #' * Warning `scientometrics_serial`: `cores` above 1 on Windows.
-#' * Warning `scientometrics_renamed`: use of `top`.
 #' * Message: tables omitted, with the reason; number of entries excluded by
 #'   `remove`; fewer processes than `cores`, for lack of memory; tables without a
 #'   figure, for `plot(x, detailed = TRUE)`.
@@ -4173,8 +4111,7 @@ field_growth <- function(data, year = "PY", drop_last = FALSE, conf_level = 0.95
 #' @export
 data_descriptives <- function(data, fields = NULL, n = 20, min_papers = c(1, 2, 5, 10, 20, 50, 100), share = c(0.01, 0.05, 0.10),
                    current_year = as.numeric(format(Sys.Date(), "%Y")), references = TRUE, cores = 1, sep = ";",
-                   span = NULL, every = NULL, remove = NULL, cited = NULL, ...) {
-  share <- .earlier_arguments(list(...), c(top = "share"), if (!missing(share)) "share")$now$share %||% share
+                   span = NULL, every = NULL, remove = NULL, cited = NULL) {
   remove <- .bb_remove_list(remove)
   # References that are not counted are not laid beside the papers.
   data <- .bb_cited(.bb_check(data), if (isFALSE(references)) NULL else cited, "data_descriptives", span)

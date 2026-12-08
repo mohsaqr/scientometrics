@@ -2,7 +2,7 @@
 % Please edit documentation in R/keywords_clean.R
 \name{keyword_merge}
 \alias{keyword_merge}
-\title{Apply a checked keyword sheet in the earlier format}
+\title{Apply a checked sheet of keyword names}
 \usage{
 keyword_merge(
   data,
@@ -76,11 +76,9 @@ readxl.
 \description{
 \code{keyword_merge()} cleans the keywords as \code{\link[=keyword_clean]{keyword_clean()}} does, then
 applies a sheet of merges that a person, a language model or a tool such
-as OpenRefine has checked. It is kept for sheets in the earlier format,
-with the columns \code{keyword}, \code{keyword_backup}, \code{name} and \code{status}, written
-by the keyword cleaner of earlier versions. A sheet written by
-\code{\link[=keyword_clean]{keyword_clean()}} today, with \code{from}, \code{to} and \code{merge}, is applied by
-\code{\link[=data_replace]{data_replace()}}.
+as OpenRefine has checked. The sheet has the columns \code{keyword},
+\code{keyword_backup}, \code{name} and \code{merge}. A sheet written by \code{\link[=keyword_clean]{keyword_clean()}},
+with \code{from}, \code{to} and \code{merge}, is applied by \code{\link[=data_replace]{data_replace()}}.
 }
 \details{
 A sheet is read one of two ways. With \code{by = "merge"}, each row answers
@@ -105,7 +103,7 @@ papers <- data_tidy(data.frame(
                "INTERPERSONAL JUSTICE; NLP"),
   year = 2020:2022
 ))
-# A checked sheet in the earlier format: NLP becomes its long form,
+# A checked sheet: NLP becomes its long form,
 # CHAT-BOTS keeps its spelling.
 checked <- data.frame(keyword = c("NLP", "CHAT-BOTS"),
                       keyword_backup = c("NLP", "CHAT-BOTS"),
@@ -124,6 +122,6 @@ keyword_merge(papers, decisions = reviewed, merge_column = "merge_KB")
 keyword_merge(papers, decisions = reviewed, merge_column = c("merge_LLM", "merge_KB"))
 }
 \seealso{
-\code{\link[=keyword_clean]{keyword_clean()}} and \code{\link[=data_replace]{data_replace()}}, which replace it for new
-sheets; \code{\link[=institution_merge]{institution_merge()}}, its counterpart for institutions.
+\code{\link[=keyword_clean]{keyword_clean()}} and \code{\link[=data_replace]{data_replace()}} for sheets with \code{from} and
+\code{to}; \code{\link[=institution_merge]{institution_merge()}}, its counterpart for institutions.
 }

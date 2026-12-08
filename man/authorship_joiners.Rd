@@ -111,14 +111,9 @@ pairs with a prior link among all author pairs of the year.
 \section{Assumptions}{
 
 \itemize{
-\item Papers of the same year do not count as earlier papers, because their
-order is unknown. This overstates freshness.
-\item Papers before the first year, or outside the corpus, are unobserved.
-Newcomers and freshness are overstated, and changes over time are more
-informative than levels. \code{burn_in} sets the measures of the first years to
-\code{NA}.
-\item Authors are identified by name, without regard to capitals and spacing.
-\code{\link[=author_clean]{author_clean()}} unifies name variants.
+\item Newcomers and freshness are overestimated in the first years, because few
+earlier years are observed.
+\item Names that differ only in capitals or spacing are one author.
 }
 }
 

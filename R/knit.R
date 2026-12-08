@@ -7,7 +7,7 @@
 # Numbers as a reader writes them: whole numbers with thousands separated (not years), other
 # numbers at two decimals, three significant digits below one; text cut at `chars` characters.
 .kn_written <- function(table, chars = 80L) {
-  # Finding 27: a year or a seed is never written "2,026", whether its column or its measure names it
+  # A year or a seed is never written "2,026", whether its column or its measure names it
   # (.bb_never_separated(), the one helper for this, in describe.R).
   year_like <- unlist(Map(.bb_year_column, names(table), table), use.names = FALSE)
   by_measure <- .bb_year_rows(table)

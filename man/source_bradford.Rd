@@ -94,10 +94,8 @@ distribution under the law is unknown, and no p-value is given.
 \section{Assumptions}{
 
 \itemize{
-\item Papers without a source are excluded.
-\item Names that differ only in case are one source; other variants count as
-separate sources.
-\item With few sources the zones contain too few for an assessment of the law.
+\item Papers without a source are excluded. Names that differ only in case are
+one source.
 }
 }
 

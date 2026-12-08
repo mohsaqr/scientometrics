@@ -125,8 +125,7 @@ documents or for references from \code{cited}. Default \code{NULL}.}
 contains no references of papers without a year. Default \code{NULL}, the
 references in \code{data}.}
 
-\item{...}{Further arguments of the bibnets function that builds the network. The
-earlier name \code{top_n} of \code{n} is accepted with a warning.}
+\item{...}{Further arguments of the bibnets function that builds the network.}
 
 \item{drop}{Years excluded before the analysis, such as \code{2026} for an incomplete
 year. Default \code{NULL}.}
@@ -312,17 +311,12 @@ strength. The arguments \code{threshold}, \code{measures}, \code{plot}, \code{se
 \section{Assumptions}{
 
 \itemize{
-\item Only linked entries are nodes. Authors without a co-author among the \code{n}
-entries are absent, and the network may have fewer than \code{n} nodes.
-\item Names are compared as text, in capitals. Homonyms are one node and variants are
-several; \code{\link[=author_clean]{author_clean()}}, \code{\link[=keyword_clean]{keyword_clean()}} and \code{\link[=reference_clean]{reference_clean()}} merge
-variants.
-\item Eigenvector centrality is 0 outside the component with the largest eigenvalue,
-and ranks the nodes of that component only. In a citation network without
-cycles it is 1 for papers that cite no other paper of the network and 0 for the
-others, with a warning of igraph.
-\item Co-authors share the references and keywords of their joint papers. Coupling of
-authors, and links by shared keywords, therefore partly repeat co-authorship.
+\item Entries without a link are absent, so the network may have fewer than \code{n}
+nodes.
+\item Eigenvector centrality is 0 outside the component with the largest
+eigenvalue.
+\item In a citation network without cycles, eigenvector centrality is 1 for
+papers that cite no paper of the network and 0 for the others.
 }
 }
 
@@ -335,7 +329,6 @@ documents; missing column; a network without links, also after \code{prune} and
 \code{filter_top}; no period with a network.
 \item Error \code{scientometrics_missing_package}: bibnets or cograph is not installed.
 \item Error \code{cograph_unknown_measure}: unknown centrality.
-\item Warning \code{scientometrics_renamed}: an argument under its earlier name.
 \item An unknown \code{counting} or \code{similarity} is an error of bibnets, without a class
 of this package.
 }
