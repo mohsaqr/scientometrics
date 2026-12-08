@@ -1,4 +1,4 @@
-# Defects found by the review of 0.4.6 in the readers, the cleaners, the search and the terms of gender.
+# The readers, the cleaners, the search and the terms of gender: the smallest data for each case.
 quiet <- suppressMessages
 bad <- "scientometrics_bad_input"
 fixture <- \(name) test_path("fixtures", "formats", name)

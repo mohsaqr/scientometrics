@@ -155,7 +155,7 @@ test_that("plot_network() draws a network with cograph, in the style the network
   expect_s3_class(plot_network(data.frame(from = c("a", "a"), to = c("b", "c"))), "cograph_network")
 })
 
-# ---- counting, similarity and the measures, by hand (2026-12-01) ---------------------------------------------
+# ---- counting, similarity and the measures, by hand ---------------------------------------------
 
 test_that("counting = \"paper\" makes each paper add 1 in all, counted by hand", {
   # Papers of two authors add 1 to their one link; paper 3 (ADA, BOB, CY) adds 2 / (3 * 2) = 1/3 to each of its three.

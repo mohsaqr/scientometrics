@@ -487,9 +487,9 @@ test_that("data_read(): a file read twice is its records twice, and `drop` takes
   expect_error(data_read(records, format = c("wos", "scopus")), class = "scientometrics_bad_input")
 })
 
-# ---- 2026-12-02: what the real exports showed, against bibliometrix ------------------------------------------
-# Each test writes a few synthetic records in the layout of a real export that the reader got wrong, and
-# checks the fixed reading by hand-written values.
+# ---- what the real exports showed, against bibliometrix ------------------------------------------
+# Each test writes a few synthetic records in the layout of a real export and
+# checks the reading by hand-written values.
 
 write_utf8 <- \(lines, ext) {
   path <- tempfile(fileext = ext)

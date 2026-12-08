@@ -56,7 +56,7 @@ test_that("a repeated record is kept, said, and listed on request", {
 test_that("country names a country for each author, and a paper is shared among them", {
   read <- read_quietly(write_csv())
   papers <- suppressMessages(country_extract(read))
-  # With each of the two, where it comes from (review of 0.2.5, finding 4).
+  # With each of the two, where it comes from.
   expect_identical(setdiff(names(papers), names(read)),
                    c("country", "country_source", "corresponding_country", "corresponding_country_inferred"))
   # One entry per author, in the order of the authors: Finland twice on the first paper.

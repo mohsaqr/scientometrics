@@ -4,7 +4,7 @@ quiet <- function(expr) suppressMessages(expr)
 example <- data.frame(year = 2020, journal = rep(c("J A", "J B", "J C"), each = 35),
                       cited_by_count = c(rep(0, 90), rep(10, 10), rep(20, 5)))
 
-# The worked example of the review page (tmp/functions/citation_percentiles.html): two sets of 2020 with ties
+# A worked example: two sets of 2020 with ties
 # (10 articles, 5 conference papers) and a 2019 review alone in its set.
 tiny <- data.frame(
   id = sprintf("P%02d", 1:16),
@@ -75,7 +75,7 @@ test_that("the worked example of the page agrees with the values computed by han
   expect_equal(units$percent_outstandingly, c(20, 40, 40))
 })
 
-test_that("a real set by hand: the 16 book chapters of 2014 of the learning analytics corpus (review page)", {
+test_that("a real set by hand: the 16 book chapters of 2014 of the learning analytics corpus", {
   # Counts and books of the 2014 book chapters in the Scopus CSV export of 30 Nov 2026; "LA" is the book
   # Learning Analytics: From Research to Practice (five chapters), "CH" the Cambridge Handbook.
   chapters <- data.frame(
@@ -191,7 +191,7 @@ test_that("citation_percentiles() refuses bad arguments by class", {
 })
 
 test_that("a bad `unit` is refused by class, not by match.arg()", {
-  # Review 2026-11-30 (demo): unit = "author" raised match.arg()'s unclassed simpleError.
+  # unit = "author" raised match.arg()'s unclassed simpleError.
   expect_error(citation_percentiles(example, unit = "author"), class = "scientometrics_bad_input")
   expect_error(citation_percentiles(example, unit = c("journal", "year")), class = "scientometrics_bad_input")
   expect_error(citation_percentiles(example, unit = NA_character_), class = "scientometrics_bad_input")
@@ -205,7 +205,7 @@ test_that("a bad `unit` is refused by class, not by match.arg()", {
 })
 
 test_that("a unit that is also in `by` warns by class: its values are fixed by construction", {
-  # Review 2026-11-30 (demo): by = journal with unit = journal silently gave 50 / 10% / 1% for every journal.
+  # by = journal with unit = journal silently gave 50 / 10% / 1% for every journal.
   expect_warning(result <- quiet(citation_percentiles(tiny, by = c("year", "journal"))),
                  class = "scientometrics_units_are_sets")
   expect_equal(result$units$pp_top_10, rep(10, 3))
@@ -222,7 +222,7 @@ test_that("a unit that is also in `by` warns by class: its values are fixed by c
 })
 
 test_that("`id` names the papers, so a result links back to them without row numbers", {
-  # Review 2026-11-30 (demo): `paper` was the row number.
+  # `paper` was the row number.
   expect_equal(quiet(citation_percentiles(tiny))$papers$paper, tiny$id)
   with_doi <- transform(tiny, doi = sprintf("10.1/%d", 1:16))
   expect_equal(quiet(citation_percentiles(with_doi, id = "doi"))$papers$paper, with_doi$doi)
@@ -267,7 +267,7 @@ test_that("journals that differ only by capitals are one unit", {
 })
 
 test_that("a set whose papers all have one count has no classes, and papers without a unit are said", {
-  # Review 2026-11-30: a single paper, or a set of equal counts, was put in the top class ("outstandingly"),
+  # A single paper, or a set of equal counts, was put in the top class ("outstandingly"),
   # since b1 = b2 = b3 is its own count.
   single <- quiet(citation_percentiles(data.frame(year = 2020, journal = "J", cited_by_count = 3)))
   expect_true(is.na(single$papers$class))
@@ -285,10 +285,9 @@ test_that("a set whose papers all have one count has no classes, and papers with
   expect_message(citation_percentiles(missing_unit), "1 papers without a journal")
 })
 
-# ---- Codex review 2026-11-30 ------------------------------------------------------------------------------------
 
 test_that("labels holding the old separator do not merge two reference sets", {
-  # Codex review: the set key was paste(..., sep = "\r"), so ("x\ry", "z") and ("x", "y\rz") were one set of two.
+  # The set key was paste(..., sep = "\r"), so ("x\ry", "z") and ("x", "y\rz") were one set of two.
   odd <- data.frame(id = c("a", "b"), year = 2020, type = c("x\ry", "x"), journal = c("z", "y\rz"),
                     cited_by_count = c(1, 2))
   expect_warning(result <- quiet(citation_percentiles(odd, by = c("year", "type", "journal"))),
@@ -317,7 +316,7 @@ test_that("unit = \"journal\" written out needs a journal; the default falls bac
 })
 
 test_that("a paper named by its row keeps its row number in `data` through `span`", {
-  # Codex review: the row numbers were counted after `span`, so the 2020 papers of 2019/2020/2020 were "1", "2".
+  # The row numbers were counted after `span`, so the 2020 papers of 2019/2020/2020 were "1", "2".
   rows <- data.frame(year = c(2019, 2020, 2020), journal = "J", cited_by_count = c(1, 2, 3))
   expect_equal(quiet(citation_percentiles(rows, span = c(2020, 2020)))$papers$paper, c("2", "3"))
   expect_equal(quiet(citation_percentiles(rows))$papers$paper, c("1", "2", "3"))
@@ -325,7 +324,7 @@ test_that("a paper named by its row keeps its row number in `data` through `span
 
 test_that("a fractional min_papers, or a fractional or infinite year, is refused", {
   expect_error(citation_percentiles(tiny, min_papers = 2.5), class = "scientometrics_bad_input")
-  # Codex re-review: the tolerant whole check let 1e8 + 0.5 through.
+  # The tolerant whole check let 1e8 + 0.5 through.
   expect_error(citation_percentiles(tiny, min_papers = 1e8 + 0.5), class = "scientometrics_bad_input")
   expect_error(.pc_count(2^53, "n"), class = "scientometrics_bad_input")
   expect_identical(.pc_count(5L, "n"), 5L)
@@ -345,7 +344,7 @@ test_that(".pc_group_codes() gives one code per distinct combination, NA a value
   expect_equal(max(.pc_group_codes(columns)), distinct_rows)
 })
 
-# ---- Added in the documentation review: a set of three papers worked by hand -------------------
+# ---- a set of three papers worked by hand ------------------------------------------------------
 
 three <- data.frame(id = c("a", "b", "c"), year = 2020, journal = "J", cited_by_count = c(0, 2, 4))
 

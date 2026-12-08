@@ -408,7 +408,7 @@ test_that("the rule \"id\" removes a record exported twice, and nothing that onl
 })
 
 
-# ---- shares by hand, invariants and refusals (2026-12-01) -------------------------------------------
+# ---- shares by hand, invariants and refusals -------------------------------------------
 
 test_that("data_completeness() gives each field its share missing by hand, whatever the order of the papers", {
   papers <- data_tidy(data.frame(title = c("A", "B", "C", "D"), year = c(2020, 2021, NA, 2022),

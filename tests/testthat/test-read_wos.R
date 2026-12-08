@@ -155,9 +155,8 @@ test_that("downstream verbs run on Web of Science data", {
   expect_identical(authors$papers[authors$name == "Dragan Gasevic"], 2L)
   cited <- suppressMessages(reference_extract(papers))$references
   # 13 references, 13 works in their papers. Two references of paper 3 (Jovanovic J, 2017, INTERNET HIGH EDUC,
-  # V33, P74 and V34, P74) share first author, year and page but name two volumes: since the review of
-  # 2026-11-30 the work key adds the volume when one key holds two volumes, so they are two works (they were
-  # one, 12 rows). Every one has its year (Web of Science writes it after the first author).
+  # V33, P74 and V34, P74) share first author, year and page but name two volumes: the
+  # work key adds the volume when one key holds two volumes, so they are two works. Every one has its year (Web of Science writes it after the first author).
   expect_identical(nrow(cited), 13L)
   expect_false(anyNA(cited$cited_year))
   age <- suppressMessages(reference_age(papers))$ages

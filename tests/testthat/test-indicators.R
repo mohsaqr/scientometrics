@@ -553,7 +553,6 @@ test_that("citation_normalised() sets the counting asked for beside full and fra
                class = "scientometrics_bad_input")
 })
 
-# ---- Added in the documentation review ---------------------------------------------------------
 
 test_that(".trend_topics() reads tidy column names as bibliometrix tags", {
   tidy <- data.frame(keywords = topic_papers$DE, year = topic_papers$PY)

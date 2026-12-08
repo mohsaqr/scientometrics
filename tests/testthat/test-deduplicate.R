@@ -1,4 +1,4 @@
-# Review of 0.2.5, findings 1, 2, 3 and 14: which records are one paper, and where each came from.
+# Which records are one paper, and where each came from.
 
 hush <- suppressMessages
 kept_titles <- function(papers, ...) hush(data_deduplicate(papers, ..., output = "data"))$title
@@ -11,7 +11,7 @@ review_pairs <- function(result) {
 }
 all_orders <- list(c(1L, 2L, 3L), c(1L, 3L, 2L), c(2L, 1L, 3L), c(2L, 3L, 1L), c(3L, 1L, 2L), c(3L, 2L, 1L))
 
-# ---- finding 1: the id of a source counts in its own database ----------------------------------
+# ---- the id of a source counts in its own database ---------------------------------------------
 
 test_that("the same source id in two databases is two papers, by both entry points and in both orders", {
   mixed <- data.frame(database = c("A", "B"), source_id = "17", title = c("Cells", "Rocks"))
@@ -73,7 +73,7 @@ test_that("a blank id is no id", {
   expect_error(data_deduplicate(data.frame(title = "One"), rules = "id"), class = "scientometrics_bad_input")
 })
 
-# ---- finding 2: a record without a title does not join two titles of one DOI -------------------
+# ---- a record without a title does not join two titles of one DOI ------------------------------
 
 test_that("a missing title leaves two chapters of one DOI apart, in all six orders", {
   chapters <- data.frame(doi = "10.1234/chap", title = c(NA, "Chapter A", "Chapter B"))
@@ -124,7 +124,7 @@ test_that("a missing title takes the one title of its DOI, in all six orders", {
   expect_identical(get_results(result, "removed")$duplicate_of, c("P00001", "P00003"))
 })
 
-# ---- finding 3: every rule a pair satisfies, and no agreement between empty keys ---------------
+# ---- every rule a pair satisfies, and no agreement between empty keys --------------------------
 
 test_that("a pair with one DOI and one title and year is found by either rule", {
   both <- data.frame(title = c("Same title", "Same title"), year = 2020, doi = "10.1/x")
@@ -173,7 +173,7 @@ test_that("kept and removed records are the records given, each once, whatever t
   expect_identical(review_pairs(backward), review_pairs(forward))
 })
 
-# ---- finding 14: a bibliography merged twice keeps its first source ----------------------------
+# ---- a bibliography merged twice keeps its first source ----------------------------------------
 
 test_that("a merged bibliography merged again keeps the first source and id of each record", {
   a <- data.frame(title = "Paper A", year = 2020, doi = "10.1/a")

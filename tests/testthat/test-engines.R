@@ -1,6 +1,5 @@
-# The review of 0.2.5, group "engines": findings 9 (fractional years in annual production), 10 (integer
-# overflow in the rapid discovery indicator), 16 (whole-number checks, seeds of theme clustering) and 22 (a
-# missing year in the field trend figure).
+# Fractional years in annual production, integer overflow in the rapid discovery indicator, whole-number checks,
+# seeds of theme clustering, and a missing year in the field trend figure.
 
 r26e_quiet <- function(expr) suppressMessages(expr)
 

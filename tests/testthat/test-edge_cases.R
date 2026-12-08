@@ -1,4 +1,4 @@
-# Defects found by an outside review of 0.2.2, each with the smallest data that shows it.
+# Edge cases, each with the smallest data that shows it.
 quietly <- suppressMessages
 
 test_that("a keyword written several times on one paper is one paper of the keyword", {

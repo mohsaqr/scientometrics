@@ -980,7 +980,7 @@ test_that("data_filter() keeps or leaves out years, and counts what it leaves ou
   expect_error(data_filter(data.frame(journal = "A"), exclude = 2026), class = "scientometrics_bad_input")
 })
 
-# ---- countries as country_extract() writes them (2026-11-30) -------------------
+# ---- countries as country_extract() writes them -------------------
 
 # Countries one entry per author, "; " between them, as country_extract() writes them.
 spaced_papers <- function() {
@@ -1048,8 +1048,7 @@ test_that(".describe() says once that the countries are left out, when addresses
 })
 
 test_that("a cut table says how to see all of it: print(x, n = \"all\"), and the table by its name", {
-  # 0.2.5 said `get_results(x, "frequencies") gives all`; the line now names the call that shows every row
-  # and the call that gives the table.
+  # The line names the call that shows every row and the call that gives the table.
   top <- .frequencies(hand_papers(), what = "authors")
   shown <- capture.output(print(top, n = 2))
   expect_true(any(grepl("2 more rows; print(x, n = \"all\") shows every row, get_results(x, \"frequencies\") is the table",
@@ -1062,7 +1061,7 @@ test_that("a cut table says how to see all of it: print(x, n = \"all\"), and the
   expect_identical(nrow(get_results(top, "frequencies")), nrow(as.data.frame(top)))
 })
 
-# ---- .trends(): the trend of each entry, tested (2026-12-01) -----------------------
+# ---- .trends(): the trend of each entry, tested -----------------------
 
 # Ten papers a year, 2011 to 2016. "rise" is named by 1, 2, ... 6 of them, "flat" by 5 every year,
 # "fall" by 6, 5, ... 1.

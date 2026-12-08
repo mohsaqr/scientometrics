@@ -1,4 +1,4 @@
-# Review of 0.2.5: what the fixes of findings 16 and 21 needed outside their own files.
+# Checks and writes the functions share.
 
 test_that("the seeds of several runs are counted in doubles and refused past the integer range", {
   expect_identical(.tm_seeds(.Machine$integer.max, 1L), .Machine$integer.max)

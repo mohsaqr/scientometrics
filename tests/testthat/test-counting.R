@@ -1,4 +1,4 @@
-# Tests for the corrections after the review of 0.2.5: findings 6, 7, 11, 20, 26 (casing) and 27.
+# Counting of entries, papers and spellings.
 rc_table <- function(x) as.data.frame(suppressMessages(x))
 rc_value <- function(table, name, column = "papers") table[[column]][match(name, table$name)]
 

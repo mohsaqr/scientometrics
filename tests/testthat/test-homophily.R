@@ -84,7 +84,7 @@ test_that("gender_homophily() refuses bad input by class", {
 })
 
 test_that("a set of authors without one of the sexes has NA, not NaN", {
-  # Review 2026-11-30: every first author a man gave q = NaN (the mean of no paper).
+  # Every first author a man gave q = NaN (the mean of no paper).
   men_first <- data.frame(AU = c("A;B", "C;D", "E;F"), gender = c("male;female", "male;male", "male;female"), PY = 2020)
   result <- quiet(gender_homophily(men_first, within = NULL, permutations = 20, bootstrap = 20))$homophily
   first <- subset(result, authors == "first")
@@ -95,7 +95,7 @@ test_that("a set of authors without one of the sexes has NA, not NaN", {
   expect_equal(c(everyone$p, everyone$q), c(1 / 3, 1))
 })
 
-# ---- review 2026-11-30 (function page): regression and invariant tests ------------------------------------------
+# ---- regression and invariant tests ------------------------------------------------------------
 
 # A simulated corpus: `n` papers of 2-4 authors over `journals` journals, genders at random (or leaning by paper).
 simulated <- function(n, journals = 4, lean = 0, seed = 1) {
@@ -118,8 +118,8 @@ test_that("a tie with the data counts as far as the data, despite rounding", {
   expect_true(is.na(.hm_p_value(c(0.3, 0.1), observed = NA_real_)))
 })
 
-test_that("the p-value is valid: P(p <= 1/3) <= 1/3 with two shuffles, by exact enumeration (Codex review)", {
-  # Codex review 2026-11-30: the centre was the median of the shuffles alone, so the observed and the shuffled
+test_that("the p-value is valid: P(p <= 1/3) <= 1/3 with two shuffles, by exact enumeration", {
+  # The centre was the median of the shuffles alone, so the observed and the shuffled
   # distances were not exchangeable. A valid null: five papers alone in their strata, of 2 to 6 authors with one man
   # each, the man first with probability 1 / size, independently. Enumerating the observed state and two shuffles
   # (32^3 cases), the old rule gave P(p <= 1/3 | observed alpha defined) = 0.4065 (0.5873 when all three are defined);
@@ -264,8 +264,8 @@ test_that("seed = NULL draws from the caller's random state; a number puts it ba
 })
 
 test_that("every bad argument is refused by class", {
-  # Codex review 2026-11-30: permutations = Inf raised an unclassed error; a seed outside R's integer range too.
-  # Codex re-review: 2^53 shuffles reached a bare allocation error; 1e8 + 0.5 passed the tolerant whole check.
+  # permutations = Inf raised an unclassed error; a seed outside R's integer range too.
+  # 2^53 shuffles reached a bare allocation error; 1e8 + 0.5 passed the tolerant whole check.
   bad <- list(list(seed = "a"), list(seed = NA), list(seed = Inf), list(seed = c(1, 2)), list(seed = 1e10),
               list(permutations = 2^53), list(bootstrap = 1e8 + 0.5), list(interval_shuffles = 2^40),
               list(min_stratum = 1e8 + 0.5), list(sep = "a"),
@@ -285,10 +285,10 @@ test_that("one name written twice is said in the singular", {
                  "1 name is written twice")
 })
 
-# ---- Codex review 2026-11-30: strata keys, the interval's centre, NA rows ----------------------------------------
+# ---- strata keys, the interval's centre, NA rows -----------------------------------------------
 
 test_that("a missing journal and a journal named \"NA\" are two strata; case variants are one", {
-  # Codex review: the strata were keyed by paste() of the labels, so NA and "NA" merged into one stratum of 2.
+  # The strata were keyed by paste() of the labels, so NA and "NA" merged into one stratum of 2.
   two <- data.frame(AU = c("A;B", "C;D"), gender = c("male;female", "female;male"), SO = c(NA, "NA"), PY = 2020)
   result <- quiet(gender_homophily(two, within = "journal", permutations = 10, bootstrap = 10))
   expect_equal(nrow(result$strata), 2L)
@@ -307,9 +307,9 @@ test_that("a fractional or infinite year is refused when it makes the strata", {
   expect_error(quiet(gender_homophily(fractional, within = "year")), class = "scientometrics_bad_input")
 })
 
-test_that("the interval of alpha_prime is centred as the estimate, whatever the bank (Codex review)", {
+test_that("the interval of alpha_prime is centred as the estimate, whatever the bank", {
   skip_on_cran()
-  # Codex review: the point estimate used all the shuffles and the interval the first K. Each resample is now moved
+  # The point estimate used all the shuffles and the interval the first K. Each resample is now moved
   # by the bank's offset on the whole data, so a bank of one shuffle gives a wider interval around the same centre.
   corpus <- simulated(200, journals = 4, lean = 1, seed = 4)
   one <- quiet(gender_homophily(corpus, within = "journal", permutations = 400, bootstrap = 400,
@@ -340,7 +340,6 @@ test_that("a row without a value has NA p-values, adjusted over the rows that ha
   expect_true(all(result$shuffles <= 50L))
 })
 
-# ---- Codex re-review 2026-11-30 ---------------------------------------------------------------------------------
 
 # Four two-author papers MM, FF, MF, FM, one stratum: their author rows as the function builds them.
 four <- data.frame(AU = c("A;B", "C;D", "E;F", "G;H"),
@@ -349,7 +348,7 @@ four_rows <- list(is_man = c(TRUE, TRUE, FALSE, FALSE, TRUE, FALSE, FALSE, TRUE)
                   size = rep(2L, 4L), stratum = rep(1L, 8L))
 
 test_that("the alpha_prime interval adds the bank's offset m_K(x) - m_B(x): its ends, recomputed by hand", {
-  # Codex re-review: the documentation subtracted the offset; the code adds it. The ends are recomputed here from the
+  # The documentation subtracted the offset; the code adds it. The ends are recomputed here from the
   # same random stream (shuffles first, then one pick of papers per resample) with the offset added; with the sign of
   # the old documentation they differ, since the offset of this bank is not 0.
   seed <- 4
@@ -378,7 +377,7 @@ test_that("the alpha_prime interval adds the bank's offset m_K(x) - m_B(x): its 
 })
 
 test_that("a bank without a value leaves no interval of alpha_prime, and says so by class", {
-  # Codex re-review: a small bank can have no value for a row with an estimate (no shuffle of the bank puts a woman
+  # A small bank can have no value for a row with an estimate (no shuffle of the bank puts a woman
   # first); the interval was NA without a word.
   two <- data.frame(AU = c("A;B", "C;D"), gender = c("male;female", "female;male"), PY = 2020)
   run <- \() withCallingHandlers(
@@ -408,7 +407,7 @@ test_that("the resamples of each interval are counted apart, in the columns and 
 })
 
 test_that("a shuffle is a uniform permutation within its stratum, with no tie broken by position", {
-  # Codex re-review: random doubles as sort keys can tie and the stable sort then favours the input order. The keys
+  # Random doubles as sort keys can tie and the stable sort then favours the input order. The keys
   # are now a permutation of 1..n (distinct). Three places of one stratum, labels A, B, C coded as which place holds
   # the man: over 6,000 shuffles each place gets the man about 1/3 of the time, and so in a second stratum.
   is_man <- c(TRUE, FALSE, FALSE, TRUE, FALSE, FALSE)
@@ -423,7 +422,7 @@ test_that("a shuffle is a uniform permutation within its stratum, with no tie br
 })
 
 test_that("a separator that occurs inside a gender label is refused", {
-  # Codex re-review: sep = "a" wrote "femaleamale", which no reader can split back.
+  # sep = "a" wrote "femaleamale", which no reader can split back.
   odd <- data.frame(AU = c("AliceaBob", "DonaCory"), gender = c("femaleamale", "maleafemale"), PY = 2020)
   expect_error(gender_homophily(odd, sep = "a", within = NULL), class = "scientometrics_bad_input")
 })
@@ -449,7 +448,7 @@ test_that("on the eight equally likely three-author papers, alpha for all author
   expect_equal(c(found$p[2], found$q[2]), c(1 / 2, 1 / 2))
 })
 
-test_that("shuffle = \"authors\" keeps one gender per author: two teams of eight papers each, by enumeration (Codex review)", {
+test_that("shuffle = \"authors\" keeps one gender per author: two teams of eight papers each, by enumeration", {
   teams <- data.frame(AU = rep(c("A;B", "C;D"), each = 8), gender = rep(c("male;male", "female;female"), each = 8), PY = 2020)
   expect_message(by_place <- gender_homophily(teams, within = NULL, permutations = 500, bootstrap = 20),
                  class = "scientometrics_recurring_authors")

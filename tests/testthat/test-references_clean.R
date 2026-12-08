@@ -259,7 +259,7 @@ test_that("APA and Vancouver references are read; the Scopus forms read as befor
     "SAQR M., LOPEZ-PERNAS S., THE TITLE, COMPUTERS & EDUCATION, 175, PP. 104-120, (2021)"))
   expect_identical(parsed$year, c(1991L, 2019L, 2001L, 2001L, 2021L))
   expect_identical(parsed$first_author, c("Ajzen I", "Wu Z", "Smith, J.", "SMITH J", "SAQR M."))
-  # The APA page is read after the volume and issue (2026-11-30, Codex review A): "12(3), 1-9." starts at 1.
+  # The APA page is read after the volume and issue: "12(3), 1-9." starts at 1.
   expect_identical(parsed$page, c("179", "818", "1", "1", "104"))
   expect_identical(parsed$doi[1], "10.1016/0749-5978(91)90020-T")
   expect_identical(.rf_source(parsed$reference[1:2]), c("ORGAN BEHAV HUM DECIS PROCESS", "UROL ONCOL"))
@@ -330,7 +330,7 @@ test_that("a DOI of the old Wiley form matches though its \";\" is written \",\"
   expect_identical(found$matches$rule, "doi")
 })
 
-# ---- Codex review of 2026-11-30 (review A, reference_table): what each form gives ----------------
+# ---- what each form gives ----------------------------------------------------------------------
 
 test_that("Web of Science tags are read in any case, APA and Vancouver authors are not part of the title", {
   parsed <- .rf_parse(c("smith j, 2000, journal, v2, p1",
@@ -355,13 +355,13 @@ test_that("the end of a DOI: signs after it and an unopened bracket are not part
 })
 
 
-test_that("a Web of Science first author in mixed case reads as in capitals (Codex A-4 re-review)", {
+test_that("a Web of Science first author in mixed case reads as in capitals", {
   parsed <- .rf_parse(c("LEE A, 2001, J, V2, P1", "Lee a, 2001, J, v2, p1", "lee a, 2001, j, v2, p1"))
   expect_identical(parsed$family, c("LEE", "LEE", "LEE"))
   expect_identical(unique(.rf_work(parsed, "work")), "LEE|2001|P1")
 })
 
-test_that("a DOI keeps a ';' inside it and loses one at its end (N8 of review A)", {
+test_that("a DOI keeps a ';' inside it and loses one at its end", {
   expect_identical(.rf_parse(c("LEE A, 2001, J, V1, P1, DOI 10.1234/j;alpha", "LEE A, 2001, J, V1, P1, DOI 10.1234/j;"))$doi,
                    c("10.1234/J;ALPHA", "10.1234/J"))
 })

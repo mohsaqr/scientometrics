@@ -579,7 +579,7 @@ test_that("a trend whose correction could not be computed is not said to fail it
 
 test_that("what print() says beside a status table is said in a document too", {
   skip_if_not_installed("knitr")
-  # 2014 has no paper: Hamed and Rao's correction is not computed (0.2.5: said in the console, not in a document).
+  # 2014 has no paper: Hamed and Rao's correction is not computed.
   papers <- data.frame(PY = rep(c(2010:2013, 2015:2020), times = c(2, 3, 5, 6, 9, 11, 14, 17, 21, 26)),
                        AU = "KIM J", stringsAsFactors = FALSE)
   status <- suppressMessages(field_trends(papers, references = FALSE))

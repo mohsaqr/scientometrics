@@ -71,7 +71,7 @@ test_that("a subject runs its analyses: the core, all, or those named", {
   expect_true("evolution" %in% attr(suppressWarnings(quiet(themes(yearly, analysis = c("map", "evolution")))), "skipped")$analysis)
   expect_error(suppressWarnings(quiet(references(yearly, analysis = "all"))), class = "scientometrics_bad_input")
   expect_error(keywords(yearly, analysis = "survival"), class = "scientometrics_bad_input")
-  # An argument the analyses share goes to each of them (0.2.5 refused every argument but `n`); one that
+  # An argument the analyses share goes to each of them and one that
   # none of them has is refused, and named.
   expect_setequal(get_results(quiet(keywords(yearly, span = c(2018, 2020))), analysis = "trends")$year, 2018:2020)
   expect_error(quiet(keywords(yearly, nonsense = 1)), "`nonsense`", class = "scientometrics_bad_input")
@@ -133,7 +133,7 @@ test_that("plot() of the result of a subject draws every analysis, or the one na
   expect_error(plot(found, 2), class = "scientometrics_bad_input")
 })
 
-# ---- review of 0.2.5: the figures of several analyses never pass over an error ------------------
+# ---- the figures of several analyses never pass over an error ----------------------------------
 
 # A result whose figure fails in a way no plot method means: an error that is not a refusal.
 broken_result <- function() {
@@ -164,7 +164,6 @@ test_that("plot() of several analyses passes over an analysis without a figure a
   expect_error(plot(figureless_result()), class = "scientometrics_bad_input")
   expect_no_warning(figures <- plot(bundle_of(ok = drawn, none = figureless_result())))
   expect_named(figures, "ok")
-  # 0.2.5: names(plot(bundle)) was "ok", and the error was lost.
   failed <- expect_error(plot(bundle_of(ok = drawn, broken = broken_result())), class = "scientometrics_figure_failed")
   expect_match(conditionMessage(failed), "the figure of the analysis \"broken\" failed: simulated failure", fixed = TRUE)
   expect_identical(failed$analysis, "broken")
@@ -191,7 +190,6 @@ test_that("`plot = TRUE` on several analyses stops on an error of a figure, nami
   }, add = TRUE, after = FALSE)
   # Every figure drawn: the result comes back as without `plot`.
   expect_identical(quiet(keywords(yearly, plot = TRUE)), quiet(keywords(yearly)))
-  # 0.2.5: a plot that failed was read as "no figure" by a silent try().
   expect_true(.has_figure(keyword_descriptives(yearly, current_year = 2026)))
   expect_false(.has_figure(figureless_result()))
   registerS3method("plot", "convention_broken", \(x, ...) stop("simulated failure"))

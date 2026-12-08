@@ -219,10 +219,9 @@ test_that("the comparison by gender is drawn, and only where there is one", {
                class = "scientometrics_bad_input")
 })
 
-# ---- Codex review 2026-11-30 ------------------------------------------------------------------------------------
 
 test_that("gender_infer() writes the genders with the separator of the authors, and the verbs read them back", {
-  # Codex review: with sep = "|" the genders were written "female; male", so gender_homophily(sep = "|") found no
+  # With sep = "|" the genders were written "female; male", so gender_homophily(sep = "|") found no
   # gender (every paper unassigned, and an error).
   piped <- data.frame(AU = c("Maria Silva|John Smith", "John Smith|Anna Berg", "Anna Berg|Maria Silva"), PY = 2020)
   written <- calm(gender_infer(piped, method = NULL, known = settled(), sep = "|"))
@@ -243,7 +242,7 @@ test_that("an author with two genders on different papers is said, and the first
 })
 
 test_that("a separator that occurs inside a gender label is refused, by gender_infer() and by the readers", {
-  # Codex re-review: sep = "a" was accepted and wrote "femaleamale", which no reader can split back.
+  # sep = "a" was accepted and wrote "femaleamale", which no reader can split back.
   odd <- data.frame(AU = c("Maria SilvaaJohn Smith"), PY = 2020)
   expect_error(gender_infer(odd, method = NULL, known = settled(), sep = "a"), class = "scientometrics_bad_input")
   expect_error(.gd_map(data.frame(AU = "XaY", gender = "femaleamale"), "a"), class = "scientometrics_bad_input")
@@ -305,7 +304,7 @@ test_that("capitals without stops are initials, and a name is looked up without 
   expect_identical(read$reason[match("Smith, JM", read$author)], "initials only")
 })
 
-test_that("the genders are found for names with a comma in the h-index, by hand (Codex review)", {
+test_that("the genders are found for names with a comma in the h-index, by hand", {
   papers <- data.frame(AU = c("Silva, Maria;Smith, John", "Smith, John", "Silva, Maria"), PY = 2020:2022, TC = c(4, 2, 1))
   settled <- data.frame(author = c("Silva, Maria", "Smith, John"), gender = c("female", "male"))
   gendered <- suppressMessages(gender_infer(papers, method = NULL, known = settled))
@@ -330,7 +329,7 @@ test_that("gender_authorship() stands when no author has a gender, and does not 
   expect_identical(counted(papers)$women[1L], 2L)
 })
 
-test_that("an author written in two spellings is one author across the papers, under the most used (Codex review)", {
+test_that("an author written in two spellings is one author across the papers, under the most used", {
   papers <- data.frame(AU = c("Anna Berg;Bob Low", "ANNA BERG;Bob Low", "Bob Low;Anna Berg"), PY = 2020:2022,
                        gender = c("female;male", "female;male", "male;female"))
   long <- .ay_long(papers, ";", "test", years = FALSE)

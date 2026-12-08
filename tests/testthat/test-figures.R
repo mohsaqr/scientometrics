@@ -167,7 +167,7 @@ test_that("plot_map() draws the countries, and the country network of bibnets wh
   expect_equal(nrow(as.data.frame(network_of(placed, "countries"))), 2L)
 })
 
-# ---- the figure verbs, by hand (2026-12-01) ----------------------------------------------------------
+# ---- the figure verbs, by hand ----------------------------------------------------------
 
 test_that(".combinations() follows only the `entries` most frequent entries, counted by hand", {
   # entries = 2 follows MOOC (4 papers) and Chatbot (3). Papers 1, 3 and 5 carry both (Feedback is not followed on 3);

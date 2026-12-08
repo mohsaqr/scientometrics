@@ -74,7 +74,7 @@ test_that("paper_novelty() refuses bad arguments by class", {
 })
 
 test_that("papers without a year are refused by class, and single-source papers have no novelty", {
-  # Review 2026-11-30: with every year missing the verb failed in -log(NULL), unclassed.
+  # With every year missing the verb failed in -log(NULL), unclassed.
   expect_error(quiet(paper_novelty(transform(papers, PY = NA))), class = "scientometrics_bad_input")
   one_source <- data.frame(PY = 2020, CR = c(ref("J A"), paste(ref("J A"), ref("J A"), sep = "; ")))
   scored <- quiet(paper_novelty(one_source))$novelty
@@ -83,7 +83,7 @@ test_that("papers without a year are refused by class, and single-source papers 
 })
 
 test_that("a missing column is named as the user names it, not by its bibliometrix tag", {
-  # Review 2026-11-30 (function pages): the refusal said "no column(s) CR".
+  # The refusal said "no column(s) CR".
   no_references <- data.frame(id = "P1", year = 2020)
   expect_error(paper_novelty(no_references), class = "scientometrics_bad_input")
   expect_error(paper_novelty(no_references), "`references`")
@@ -200,16 +200,14 @@ test_that("the weighted percentile equals stats::quantile on the repeated values
   expect_equal(got$pairs, as.vector(tapply(weight, owner, sum)))
 })
 
-# ---- Codex review of 2026-11-30 ----------------------------------------------------------------
 
-test_that("sources are known as reference_ranking() knows them; letterless sources are none (Codex N1)", {
+test_that("sources are known as reference_ranking() knows them; letterless sources are none", {
   nv <- data.frame(id = c("P", "Q"), year = 2020,
                    references = c(paste("Lee A., T1, The Journal A, 1, pp. 1-9, (2001)", "Kim B., T2, Journal A., 2, pp. 3-4, (2005)",
                                         "Ko C., T3, 123, 4, pp. 1, (2003)", sep = "; "),
                                   "Lee A., T1, Journal A, 1, pp. 1-9, (2001); Park D., T4, Journal B, 2, pp. 5-6, (2004)"))
   table <- quiet(paper_novelty(nv))$novelty
-  # Hand-read: P cites one source (Journal A, two spellings) and no pair; before the fix "The Journal A",
-  # "Journal A." and "123" were three sources and three pairs.
+  # Hand-read: P cites one source (Journal A, two spellings) and no pair; "123" is no source.
   expect_equal(c(table$sources, table$pairs), c(1, 2, 0, 1))
   sources <- as.data.frame(quiet(reference_ranking(nv, field = "source", n = Inf)))
   # The same two sources there: three spellings of Journal A are one source, shown as the first in code-point
@@ -217,15 +215,15 @@ test_that("sources are known as reference_ranking() knows them; letterless sourc
   expect_identical(sources$source, c("JOURNAL A", "JOURNAL B"))
 })
 
-test_that("pair weights are doubles: no integer overflow (Codex N2)", {
+test_that("pair weights are doubles: no integer overflow", {
   # Two sources each cited by 50,000 references of one paper: 50,000^2 pairs between them, 2 x 50,000 x 49,999 / 2
-  # pairs within; before the fix the product overflowed the integers and findInterval() failed.
+  # pairs within, more than an integer holds.
   scored <- .nv_commonness(c(1L, 1L), c(1L, 2L), c(50000L, 50000L), 0.1, "references")
   expect_equal(scored$pairs, 50000^2 + 2 * 50000 * 49999 / 2)
   expect_true(is.finite(scored$commonness))
 })
 
-test_that("a reference repeated in other capitals counts once (Codex N3)", {
+test_that("a reference repeated in other capitals counts once", {
   same <- data.frame(id = "P", year = 2020,
                      references = "Lee A., T1, Journal A, 1, pp. 1-9, (2001); LEE A., T1, JOURNAL A, 1, PP. 1-9, (2001)")
   table <- quiet(paper_novelty(same, pairs = "references"))$novelty
@@ -235,7 +233,6 @@ test_that("a reference repeated in other capitals counts once (Codex N3)", {
   expect_error(quiet(paper_novelty(transform(same, year = 2020.5))), class = "scientometrics_bad_input")
 })
 
-# ---- Added in the documentation review --------------------------------------------------------
 
 test_that("the years table holds the mean and the median of the scored papers, by hand", {
   # The papers of the file: P1 -log(ac + 0.2 (ab - ac)), P2 -log(ab), P3 -log(ad), P4 no pair.

@@ -265,7 +265,7 @@ test_that("theme_evolution() equals bibliometrix::thematicEvolution() where bibl
   }, reference$TM, x$periods$period))
 })
 
-# ---- the keywords of consecutive periods, and the themes of each (2026-12-01) ------
+# ---- the keywords of consecutive periods, and the themes of each ------
 
 test_that("theme_evolution() sets the keywords of consecutive periods side by side: by hand", {
   needs_network()
@@ -299,7 +299,7 @@ test_that("the overlap of the keywords does not depend on capitals, spaces or th
   expect_identical(.tm_vocabulary(c("a; B ;a", NA, "", "b;c"), ";"), c("A", "B", "C"))
 })
 
-# ---- Callon's measures on raw counts, three themes by hand (2026-12-01) ------------------------------
+# ---- Callon's measures on raw counts, three themes by hand ------------------------------
 
 # Three pairs of words, each pair on two papers of its own, and four papers that bridge them.
 three_themes <- function() {
@@ -357,12 +357,11 @@ test_that("more bad arguments of the thematic verbs are refused by class", {
                class = "scientometrics_bad_input")
 })
 
-# ---- review of 0.2.5: `n` is the rows shown, `terms` the size of the network --------------------
+# ---- `n` is the rows shown, `terms` the size of the network ------------------------------------
 
 test_that("n is the rows shown and never the size of the network: themes(n = 1) runs and holds every theme", {
   needs_network()
   skip_on_cran()
-  # 0.2.5: themes(computational_thinking, n = 1) stopped with "'A' must be a matrix or Matrix object".
   one <- quietly(themes(computational_thinking, n = 1))
   default <- quietly(theme_map(computational_thinking))
   expect_named(one, "map")
@@ -409,12 +408,12 @@ test_that("terms is the size of the network: the terms with most papers, two at 
 
 test_that("a network of fewer than two terms is refused by class, in the name of the function called", {
   needs_network()
-  # Only MOOC is in four papers: one term is no network (0.2.5: an error of bibnets, without a class).
+  # Only MOOC is in four papers: one term is no network.
   alone <- expect_error(small_map(min_occur = 4), class = "scientometrics_bad_input")
   expect_match(conditionMessage(alone), "^theme_map: the network would have 1 term and a network needs two")
   none <- expect_error(small_map(min_occur = 50), class = "scientometrics_bad_input")
   expect_match(conditionMessage(none), "^theme_map: the network would have 0 terms")
-  # The diagnostics name the function as it is exported (0.2.5: "thematic_map", "thematic_evolution").
+  # The diagnostics name the function as it is exported.
   expect_message(theme_map(theme_papers(), min_freq = 1, per_thousand = FALSE), "^theme_map: 6 words in 2 clusters")
   expect_message(theme_evolution(period_papers(), years = 2020, min_freq = 1, per_thousand = FALSE),
                  "^theme_evolution, 2018-2019: ")

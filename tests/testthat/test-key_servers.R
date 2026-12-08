@@ -1,9 +1,7 @@
-# Review of 0.2.5, findings 20 (which server is sent which key) and 21 (the
-# settings file and the institution cache under interrupted and concurrent
-# writes). Every key here is a made-up string, the keychain is keyring's
-# in-process environment backend, every file is in a temporary folder and no
-# request leaves: a mocked server records the origin and the authorization
-# each request would have carried.
+# Which server is sent which key, and the settings file and the institution cache under interrupted and concurrent
+# writes. Every key here is a made-up string, the keychain is keyring's in-process environment backend, every file
+# is in a temporary folder and no request leaves: a mocked server records the origin and the authorization each
+# request would have carried.
 
 with_dummy_keys <- function(code) {
   old <- options(keyring_backend = "env")
@@ -57,7 +55,6 @@ three_dummies <- function() {
                            store = "session"))
 }
 
-# ---- finding 20 ------------------------------------------------------------------
 
 test_that("the review's counterexamples send no stored key anywhere", {
   skip_if_not_installed("httr2")
@@ -223,7 +220,7 @@ test_that("a redirect is not followed, and an answer that points elsewhere is an
   expect_false(seen$follow)
 })
 
-# ---- finding 21: the settings file --------------------------------------------------
+# ---- the settings file -------------------------------------------------------------------------
 
 test_that("an interrupted write leaves the stored settings as they were", {
   skip_if_not_installed("keyring")
@@ -309,7 +306,7 @@ test_that("the lock of the settings is waited for, taken over when stale, and re
   })
 })
 
-# ---- finding 21: the institution cache ------------------------------------------------
+# ---- the institution cache ---------------------------------------------------------------------
 
 empty_reply <- function(batches, mailto) lapply(batches, \(b) list(results = list()))
 

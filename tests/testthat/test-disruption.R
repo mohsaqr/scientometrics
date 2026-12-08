@@ -75,8 +75,7 @@ test_that("citation_disruption() counts the three kinds of citers by hand", {
   expect_equal(focal$disruption_nok, (2 - 1) / 3)
   # Sharing at least 2 references: P2 shares only A, so it counts as i; of the k, only P5 shares both.
   expect_equal(focal$disruption_shared, (3 - 0) / 4)
-  # The window 2001-2005 holds 2005, a year with no paper in the data: it is not seen whole (Codex D5; before,
-  # only years with papers but no references counted).
+  # The window 2001-2005 holds 2005, a year with no paper in the data: it is not seen whole.
   expect_false(focal$window_complete)
 })
 
@@ -247,7 +246,7 @@ test_that("missing columns are named as the user knows them", {
 test_that("years whose papers hold no references are counted and named", {
   gap <- papers
   gap$CR[gap$PY %in% c(2003, 2004)] <- NA
-  # 2003-2004 have papers without references; 2005-2009 have no paper at all (Codex D5: both hide citers).
+  # 2003-2004 have papers without references; 2005-2009 have no paper at all (both hide citers).
   expect_message(citation_disruption(gap), "no paper of 2003-2009 holds references \\(2005-2009: no paper in the data\\)")
   years <- quiet(citation_disruption(gap))$years
   expect_equal(subset(years, year %in% c(2003, 2004))$with_references, c(0, 0))
@@ -265,9 +264,8 @@ test_that("a window holding a year without references is not complete", {
   expect_true(subset(table, paper == "P3")$window_complete)
 })
 
-test_that("a window holding a year with no paper at all is not complete (Codex D5)", {
-  # Codex's case: a focal paper of 2000, a citer of 2002, no paper of 2001; window 2. Before the fix the window
-  # was complete because a year absent from the data was not looked for.
+test_that("a window holding a year with no paper at all is not complete", {
+  # A focal paper of 2000, a citer of 2002, no paper of 2001; window 2.
   two <- data.frame(id = c("F", "C"), AU = c("Focal A.", "Cite C."), TI = c("A FOCAL STUDY", "C"), PY = c(2000, 2002),
                     CR = c(a_ref, paste(focal_ref, a_ref, sep = "; ")))
   expect_message(table <- citation_disruption(two, window = 2)$disruption, "2001: no paper in the data")
@@ -280,18 +278,16 @@ test_that("a window holding a year with no paper at all is not complete (Codex D
 })
 
 test_that("data with no dated paper holding a reference is refused by class, not by a parallel error", {
-  # Review 2026-11-30: with every year missing, the empty set of focal papers reached mclapply(mc.cores = 0).
+  # With every year missing, the empty set of focal papers reached mclapply(mc.cores = 0).
   undated <- transform(papers, PY = NA)
   expect_error(quiet(citation_disruption(undated)), class = "scientometrics_bad_input")
   only_years <- transform(papers, CR = "(1999)")
   expect_error(quiet(citation_disruption(only_years)), class = "scientometrics_bad_input")
 })
 
-# ---- Codex review of 2026-11-30 ----------------------------------------------------------------
 
-test_that("a reference of a paper to itself written by that paper alone is not a reference (Codex D2)", {
-  # F cites itself and A; Q (2001) cites A only. Before the fix the matcher dropped F's self-reference from the
-  # links and F kept it as a work outside the data: references = 2.
+test_that("a reference of a paper to itself written by that paper alone is not a reference", {
+  # F cites itself and A; Q (2001) cites A only: F has one reference.
   two <- data.frame(id = c("F", "Q"), AU = c("Focal A.", "Q B."), TI = c("A FOCAL STUDY", "Q"), PY = c(2000, 2001),
                     CR = c(paste(focal_ref, a_ref, sep = "; "), a_ref))
   expect_message(table <- citation_disruption(two)$disruption, "1 references of a paper to itself")
@@ -299,7 +295,7 @@ test_that("a reference of a paper to itself written by that paper alone is not a
   expect_equal(c(subset(table, paper == "F")$n_k, subset(table, paper == "F")$citations), c(1, 0))
 })
 
-test_that("the order of two spellings of one work changes nothing (Codex D3)", {
+test_that("the order of two spellings of one work changes nothing", {
   # F cites S in two spellings with one key (SMITH|1995|P5); only the first is matched to S by its title.
   s1 <- "Smith J., Old work revisited, Journal X, 3, pp. 5-9, (1995)"
   s2 <- "Smith J., Old wrk revisited, J. X, 3, pp. 5-9, (1995)"
@@ -325,7 +321,7 @@ test_that("the order of two spellings of one work changes nothing (Codex D3)", {
   expect_false(any(graph$paper_edges$citing == 4L))
 })
 
-test_that("DIl: the threshold variant and the CrossDI variant, by hand (Codex D1)", {
+test_that("DIl: the threshold variant and the CrossDI variant, by hand", {
   # F (2000) cites A and B. In 2001-2002: I cites F; J1 cites F, A; J2 cites F, A, B; K1 cites A; K2 cites A, B.
   b_paper <- "Jones B., Older work, J Y, 2, pp. 3-4, (1991)"
   hand <- data.frame(id = c("F", "I", "J1", "J2", "K1", "K2"), AU = c("Focal A.", "I A.", "J A.", "J B.", "K A.", "K B."),
@@ -343,7 +339,7 @@ test_that("DIl: the threshold variant and the CrossDI variant, by hand (Codex D1
   expect_equal(c(value("threshold", 3), value("crossdi", 3)), c(1, 1 / 3))
 })
 
-test_that("each ratio is NA on its own zero denominator (Codex D6)", {
+test_that("each ratio is NA on its own zero denominator", {
   # F has no citer in the window, but K2 cites its references: n_k = 1, D = 0, no-k and DIl (l = 5) undefined.
   k_only <- data.frame(id = c("F", "K"), AU = c("Focal A.", "K B."), TI = c("A FOCAL STUDY", "K"), PY = c(2000, 2001),
                        CR = c(paste(a_ref, b_ref, sep = "; "), paste(a_ref, b_ref, sep = "; ")))
@@ -352,7 +348,7 @@ test_that("each ratio is NA on its own zero denominator (Codex D6)", {
   expect_true(is.na(focal$disruption_nok) && is.na(focal$disruption_shared))
 })
 
-test_that("a reference stating another DOI stays an outside work on the paper that cites both (Codex X6)", {
+test_that("a reference stating another DOI stays an outside work on the paper that cites both", {
   a_doi <- "Smith J., Old work revisited, Journal X, 3, pp. 5-9, (1995), DOI 10.1234/a"
   b_doi <- "Smith J., Unrelated work, Journal Y, 3, pp. 5-9, (1995), DOI 10.1234/b"
   case <- \(cell) data.frame(id = c("S", "F", "C1", "C2"), AU = c("Smith J.", "Focal A.", "C B.", "D B."),
@@ -373,7 +369,7 @@ test_that("a reference stating another DOI stays an outside work on the paper th
   expect_equal(c(focal$references, focal$n_k, focal$disruption), c(1, 1, 0))
 })
 
-test_that("a reference matching papers with equal titles is left out of the citation graph (Codex X5)", {
+test_that("a reference matching papers with equal titles is left out of the citation graph", {
   tie <- data.frame(id = c("A", "B", "F"), AU = c("Smith J.", "Smith J.", "Focal A."),
                     TI = c("ATTENTION", "ATTENTION", "FOCAL"), PY = c(2001, 2001, 2005),
                     CR = c(NA, NA, "Smith J., Attention, J X, 1, (2001)"))
@@ -383,7 +379,7 @@ test_that("a reference matching papers with equal titles is left out of the cita
   expect_equal(nrow(graph$work_edges), 1L)
 })
 
-# ---- Added in the documentation review: the example of the help page, worked by hand ------------
+# ---- the example of the help page, worked by hand ----------------------------------------------
 
 # F (2000) cites A. P1 (2001) and P2 (2002) cite F alone, P3 (2003) cites F and A, P4 (2004) cites A alone.
 help_papers <- function() {

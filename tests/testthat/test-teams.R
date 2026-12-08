@@ -132,10 +132,9 @@ test_that("the figure draws the share and the RTI with its interval", {
   expect_error(plot(quiet(team_impact(papers, by = "journal", bootstrap = 0))), class = "scientometrics_bad_input")
 })
 
-# ---- Codex review 2026-11-30 ------------------------------------------------------------------------------------
 
 test_that("counts near the largest double do not overflow the means or the resamples", {
-  # Codex review: the bootstrap summed counts before dividing, so two papers at 1e308 gave Inf / Inf resamples, all
+  # The bootstrap summed counts before dividing, so two papers at 1e308 gave Inf / Inf resamples, all
   # dropped, and no interval. Every paper at 1e308: each mean is 1e308, the RTI 1, every resample 1.
   extreme <- data.frame(AU = c("A;B", "C;D", "E", "F"), PY = 2020, TC = 1e308)
   table <- team_impact(extreme, bootstrap = 200, seed = 1)$teams
@@ -145,7 +144,7 @@ test_that("counts near the largest double do not overflow the means or the resam
 })
 
 test_that("an interval resting on no resample with a ratio is NA, and rti_resamples says so", {
-  # Codex review: team (0, 0) and solo (0, 1), one resample drawing 0 / 0: the RTI exists, the interval cannot.
+  # Team (0, 0) and solo (0, 1), one resample drawing 0 / 0: the RTI exists, the interval cannot.
   data <- data.frame(AU = c("A;B", "C;D", "E", "F"), PY = 2020, TC = c(0, 0, 0, 1))
   table <- team_impact(data, bootstrap = 1, seed = 7)$teams
   expect_equal(table$rti, 0)
@@ -171,10 +170,9 @@ test_that("cells are keyed by year and journal values, not by pasted text", {
   expect_equal(table$rti, c(2, 2))
 })
 
-# ---- Codex re-review 2026-11-30 ---------------------------------------------------------------------------------
 
 test_that("counts of 1e308 beside small ones: no small count is lost, and infinite ratios are counted", {
-  # Codex re-review: dividing by the cell's largest count turned 1e-20 into 0, so a resample of small counts only
+  # Dividing by the cell's largest count turned 1e-20 into 0, so a resample of small counts only
   # (true ratio 1) became 0 / 0 and was dropped. The power-of-two scale is exact.
   mixed <- data.frame(AU = c("A;B", "C;D", "E", "F"), PY = 2020, TC = c(1e308, 1e-20, 1e-20, 1e-20))
   table <- team_impact(mixed, bootstrap = 200, seed = 1)$teams
@@ -201,8 +199,8 @@ test_that("rti_infinite counts the resamples whose solo papers are all uncited",
   expect_true(is.na(quiet(team_impact(papers, bootstrap = 0))$teams$rti_infinite[1]))
 })
 
-test_that("subnormal counts are not lost: a resample of small counts only has ratio 1 (Codex final check F9)", {
-  # Codex final check: the power-of-two scale of the whole cell turned 1e-320 into 0, so the solo mean was 0, the
+test_that("subnormal counts are not lost: a resample of small counts only has ratio 1", {
+  # The power-of-two scale of the whole cell turned 1e-320 into 0, so the solo mean was 0, the
   # six resamples drawing only the small team paper (true ratio 1) became Inf, and the interval was [Inf, Inf].
   tiny <- data.frame(AU = c("A;B", "C;D", "E", "F"), PY = 2020, TC = c(1e308, 1e-320, 1e-320, 1e-320))
   table <- team_impact(tiny, bootstrap = 20, seed = 1)$teams

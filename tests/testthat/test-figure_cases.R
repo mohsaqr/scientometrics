@@ -1,4 +1,4 @@
-# Corrections found while writing the chapters on gender, subsetting and the development of a field (0.4.4).
+# The figures of gender, subsets and the development of a field.
 
 test_that("annual production breaks its line at a year without papers, and its axis starts at 0", {
   papers <- data.frame(PY = c(2010, 2012, 2012, 2013), TC = c(4, 2, 6, 1))

@@ -1,4 +1,4 @@
-# Defects found by the review of 0.4.6 in the networks, the concept map, the figures, `compare` and `drop`.
+# The networks, the concept map, the figures, `compare` and `drop`: the smallest data for each case.
 quiet <- suppressMessages
 bad <- "scientometrics_bad_input"
 

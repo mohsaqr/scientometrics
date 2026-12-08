@@ -1,4 +1,4 @@
-# The audit of 0.3.0: arguments every verb shares that were in the signature and not respected.
+# The arguments the functions share are respected by each of them.
 
 audit_papers <- function() {
   data.frame(id = sprintf("p%02d", 1:24), year = rep(2018:2023, each = 4),

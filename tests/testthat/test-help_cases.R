@@ -1,4 +1,4 @@
-# Faults found while the help pages were compared with the code (0.4.9).
+# The functions do what their help pages state.
 
 test_that("authorship_order() and authorship_trends() sort a letter with an accent beside the plain one", {
   papers <- data.frame(AU = c("Émond, B; Zeta, A", "Zeta, A; Émond, B", "Šimko, A; Tamm, B",

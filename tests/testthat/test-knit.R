@@ -89,7 +89,7 @@ test_that("a table of get_results() is shown as a table in a document, and is a 
 })
 
 test_that("the chunk options rows and chars are read, and a year or a seed is never written with a separator", {
-  # The help said `options` was not used; `rows` and `chars` are (review of 0.2.5).
+  # The help said `options` was not used; `rows` and `chars` are.
   long <- .bb_as_table(data.frame(year = 1901:2000, text = strrep("a", 100), stringsAsFactors = FALSE))
   cells <- \(shown) lengths(regmatches(shown, gregexpr("<tr>\\s*<td", shown)))
   expect_identical(cells(knitr::knit_print(long)), 20L)

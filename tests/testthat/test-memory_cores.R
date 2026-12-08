@@ -1,4 +1,4 @@
-# Review of the memory and the cores of 0.2.9: the reading path and the draws of a bootstrap.
+# Memory and cores: the reading path and the draws of a bootstrap.
 
 test_that("a bootstrap of one draw makes one draw, the same on one process or two", {
   one <- \() stats::runif(1)

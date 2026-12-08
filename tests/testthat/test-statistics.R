@@ -1,4 +1,4 @@
-# The statistics corrected in the review of 0.4.6: one test for each defect, the values computed by hand.
+# The statistics, with values computed by hand.
 
 r46_hush <- function(code) suppressMessages(code)
 

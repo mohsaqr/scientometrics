@@ -239,7 +239,7 @@ test_that("theme_structure() equals bibliometrix::conceptualStructure() on the r
   })
 })
 
-# ---- Benzecri's correction, invariants and refusals (2026-12-01) -------------------------------------
+# ---- Benzecri's correction, invariants and refusals -------------------------------------
 
 test_that("Benzecri's correction, worked by hand and on a map", {
   # Q = 3 dimensions, 1 / Q = 1/3: 0.5 becomes (3/2)^2 (0.5 - 1/3)^2 = 1/16; 0.3 and 0.2 are below 1/3 and become 0.

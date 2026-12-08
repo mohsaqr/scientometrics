@@ -1,6 +1,5 @@
-# Review of 0.2.5, findings 5, 6, 7, 11, 12 and the year part of 16: names and
-# identifiers that stay at their place, replacement that keeps values and ids,
-# missing values in the long form, one field under two names, and years.
+# Names and identifiers that stay at their place, replacement that keeps values and ids, missing values in the long
+# form, one field under two names, and years.
 
 # Every order of a short vector, as rows of positions.
 orders_of <- function(n) {

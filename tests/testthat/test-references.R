@@ -102,7 +102,7 @@ test_that("the sequence types follow the rules of CRExplorer", {
   expect_identical(types_of(c("+", "+", "0")), "constant_performer + hot_paper")
   expect_identical(types_of(c("-", "-", "-")), "none")
   expect_identical(types_of(c("0", "-", "0", "0", "+", "+", "0", "0", "-")), "life_cycle")
-  # Review 2026-11-30: a constant performer must also be cited in more than 80% of the years (Thor and
+  # A constant performer must also be cited in more than 80% of the years (Thor and
   # colleagues, 2018, Table 5). Cited in 4 of 5 years is 80%, not more.
   expect_identical(types_of(rep("0", 5), c(TRUE, TRUE, TRUE, TRUE, FALSE)), "none")
   expect_identical(types_of(rep("0", 6), c(TRUE, TRUE, TRUE, TRUE, TRUE, FALSE)), "constant_performer")
@@ -164,7 +164,7 @@ test_that("the table of references is read once and gives every verb what the pa
 
 test_that("the burst states are the sequence of least cost, as a search of every sequence finds", {
   # Every sequence of states of six years, its cost by Kleinberg's rules, against the dynamic programme.
-  # Kleinberg's model as written (no cap on p1): the burst state exists only when s p0 <= 1 (Codex review 2026-11-30).
+  # Kleinberg's model as written (no cap on p1): the burst state exists only when s p0 <= 1.
   brute <- function(r, d, s, gamma) {
     p0 <- sum(r) / sum(d)
     if (p0 * s > 1) return(rep(0, length(r)))
@@ -237,7 +237,7 @@ test_that("a reference that is only a year names no work", {
   # In the ages they count: 2020 has ages 19 and 1.
   expect_equal(quiet_refs(reference_age(papers))$ages$mean_age[1], 10)
   expect_message(reference_extract(papers), "2 that name no work")
-  # Review 2026-11-30: by the whole text, "(2019)" was a work keyed "2019"; it names no work under either identity.
+  # By the whole text, "(2019)" was a work keyed "2019"; it names no work under either identity.
   expect_equal(sum(is.na(quiet_refs(reference_extract(papers, identity = "text"))$references$work)), 2L)
   expect_equal(quiet_refs(reference_turnover(papers, identity = "text"))$turnover$works, c(1, 1))
 })
@@ -271,15 +271,15 @@ test_that("multi-RPYS ranks the deviations of each period and finds the sticky y
 
 
 test_that("a work cited by every paper of a single year gives finite costs and no burst", {
-  # Review 2026-11-30: p0 = 1 made 0 * log(0) = NaN in the costs, and the verb failed unclassed.
+  # p0 = 1 made 0 * log(0) = NaN in the costs, and the verb failed unclassed.
   every <- data.frame(CR = rep("Lee A., T1, J, 1, pp. 1-9, (2001)", 12), PY = 2010)
   states <- .rf_burst_states(matrix(12, 1, 1), matrix(12, 1, 1), 2, 1)
   expect_false(anyNA(states$states))
-  # Codex review 2026-11-30: s p0 = 2 > 1, so the work has no burst state (Kleinberg); its gain is -Inf, never NaN.
+  # s p0 = 2 > 1, so the work has no burst state (Kleinberg); its gain is -Inf, never NaN.
   expect_false(anyNA(states$gain))
   expect_false(states$allowed)
   expect_equal(states$states[1, 1], 0)
-  # No work bursts: an empty table with the same columns (review 2026-11-30), not an error.
+  # No work bursts: an empty table with the same columns, not an error.
   expect_message(none <- reference_bursts(every, min_citations = 2), "0 bursts")
   expect_equal(nrow(none$bursts), 0L)
   # Several years, cited by every paper every year: the costs stay finite and no year is a burst.
@@ -288,7 +288,7 @@ test_that("a work cited by every paper of a single year gives finite costs and n
 })
 
 test_that("reference verbs refuse data whose references name no work, by class", {
-  # Review 2026-11-30: with only "(2001)" references, reference_concentration() failed in rbind(NULL).
+  # With only "(2001)" references, reference_concentration() failed in rbind(NULL).
   bare <- data.frame(CR = c("(2001)", "(2003)"), PY = c(2010, 2011))
   expect_error(quiet_refs(reference_concentration(bare)), class = "scientometrics_bad_input")
   expect_error(quiet_refs(reference_turnover(bare)), class = "scientometrics_bad_input")
@@ -301,7 +301,7 @@ test_that("reference verbs refuse data whose references name no work, by class",
 })
 
 test_that("a burst is found when only one work has enough citations", {
-  # Review 2026-11-30: with one work the state matrix fell to a vector in padded[, -1L], and which(arr.ind = TRUE)
+  # With one work the state matrix fell to a vector in padded[, -1L], and which(arr.ind = TRUE)
   # gave no positions, so reference_bursts() failed for any corpus in which a single work reached min_citations.
   years <- rep(2006:2014, each = 10)
   lee <- unlist(lapply(2006:2014, \(y) if (y %in% 2010:2011) c(rep(TRUE, 8), rep(FALSE, 2)) else c(TRUE, rep(FALSE, 9))))
@@ -312,7 +312,7 @@ test_that("a burst is found when only one work has enough citations", {
   expect_equal(c(bursts$start, bursts$end, bursts$years, bursts$citations), c(2010, 2011, 2, 16))
 })
 
-# ---- reference_extract(), reference_age(), reference_turnover(), reference_concentration(): review 2026-11-30 ----
+# ---- reference_extract(), reference_age(), reference_turnover(), reference_concentration() -----
 
 # A corpus built from known years: paper i (citing year `citing[i]`) cites the works listed in `cites[[i]]`,
 # work k written "Author<k> A., Title <k>, J, 1, pp. <k>-<k+1>, (<cited_year[k]>)". Tidy column names.
@@ -353,12 +353,12 @@ test_that("reference_extract() keeps the rows of the data as given, adds ids on 
   papers <- data.frame(id = c("A", "B", "C"),
                        references = c("Lee A., T1, J, 1, pp. 1-9, (2001)", "Kim J., T2, J, 2, pp. 3-4, (2005); (2019)",
                                       "Park S., T3, J, 3, pp. 5-6, (2008)"), year = c(2010, 2011, 2012))
-  # With `span`, `paper` is still the row in the data as given (review 2026-11-30: it was the row after the span).
+  # With `span`, `paper` is still the row in the data as given.
   later <- quiet_refs(reference_extract(papers, span = c(2011, NA), id = "id"))
   expect_named(later$references, c("paper", "id", "reference", "citing_year", "cited_year", "work"))
   expect_equal(later$references$paper, c(2, 2, 3))
   expect_equal(later$references$id, c("B", "B", "C"))
-  # The title counts the works without the NA of "(2019)" (review 2026-11-30: it counted NA as a work).
+  # The title counts the works without the NA of "(2019)".
   expect_match(attr(later, "describe")$title, "3 references to 2 cited works")
   expect_error(quiet_refs(reference_extract(papers, id = "nope")), class = "scientometrics_bad_input")
   twice <- transform(papers, id = c("A", "A", "C"))
@@ -502,7 +502,7 @@ test_that("reference_turnover() classes agree with a search of each work's years
 })
 
 test_that("reference_turnover() compares adjacent years only, and its rank correlation is Spearman's", {
-  # Review 2026-11-30: across a year without references, retention compared years far apart.
+  # Across a year without references, retention compared years far apart.
   papers <- data.frame(references = c("Lee A., T1, J, 1, pp. 1-9, (2001)",
                                       "Lee A., T1, J, 1, pp. 1-9, (2001); Kim J., T2, J, 2, pp. 3-4, (2005)",
                                       "Kim J., T2, J, 2, pp. 3-4, (2005)", "Park S., T3, J, 3, pp. 5-6, (2008)"),
@@ -560,7 +560,7 @@ test_that("reference_concentration() agrees with the textbook Gini, HHI and shar
 })
 
 test_that("reference_concentration() names one column per share, as its percent", {
-  # Review 2026-11-30: format() of the vector gave "top_1.0_percent_share"; a share asked twice gave two columns.
+  # format() of the vector gave "top_1.0_percent_share"; a share asked twice gave two columns.
   measured <- quiet_refs(reference_concentration(cited_papers()))$concentration
   expect_named(measured, c("year", "works", "citations", "gini", "hhi", "effective_entries", "top_0.1_percent_share",
                            "top_1_percent_share", "top_10_percent_share", "entries_for_half", "percent_entries_for_half"))
@@ -570,7 +570,7 @@ test_that("reference_concentration() names one column per share, as its percent"
 })
 
 # ---- reference_survival(), reference_trajectories(), reference_bursts(), reference_periods() -------------
-# Review 2026-11-30 (oracles, invariants and errors). One paper per citation: `cites` is a data frame with the work
+# Oracles, invariants and errors. One paper per citation: `cites` is a data frame with the work
 # number `k`, its year `cited` and the citing `year`; work k is "Writer<two letters> A., Work <k>, J, 1, pp. k-(k+1),
 # (cited)".
 one_per_citation <- function(cites) {
@@ -651,7 +651,7 @@ test_that("reference_survival() is unchanged by row order, keeps its invariants,
   expect_true(all(curves$lower <= curves$survival + 1e-12 & curves$survival <= curves$upper + 1e-12, na.rm = TRUE))
   expect_true(all(vapply(split(curves$survival, curves$cohort), \(s) all(diff(s) <= 1e-12), logical(1))))
   expect_equal(lasting$cohorts$ended + lasting$cohorts$still_cited, lasting$cohorts$followed)
-  # Review 2026-11-30: with a buffer longer than the data no exit can be seen; the survival table used to vanish.
+  # With a buffer longer than the data no exit can be seen; the survival table used to vanish.
   none <- quiet_refs(reference_survival(papers, buffer = 50))
   expect_named(none, c("cohorts", "survival"))
   expect_named(none$survival, c("cohort", "years", "at_risk", "exits", "survival", "lower", "upper"))
@@ -677,8 +677,7 @@ test_that("reference_trajectories() codes the published contingency table of Tho
   paths <- quiet_refs(reference_trajectories(one_per_citation(cites), n = Inf, min_citations = 1))$trajectories
   by_work <- stats::setNames(paths$sequence, LETTERS[as.integer(sub("^.*Work ([0-9]+),.*$", "\\1", paths$reference))])
   expect_identical(by_work[c("A", "B", "C", "D")], published)
-  # A sequence depends on the whole cohort of its year, not on which works are typed (review 2026-11-30: the
-  # expected counts came from the typed works only, so the codes moved with `min_citations`).
+  # A sequence depends on the whole cohort of its year, not on which works are typed.
   fewer <- quiet_refs(reference_trajectories(one_per_citation(cites), n = Inf, min_citations = 75))$trajectories
   typed <- !is.na(fewer$sequence)
   expect_true(any(typed) && !all(typed))
@@ -766,7 +765,7 @@ test_that("multi-RPYS deviations and ranks agree with the five-year median compu
 })
 
 test_that("multi-RPYS names a short last period by its years and counts only the years it spans", {
-  # Review 2026-11-30: data of 1990-2010 cut in fives ends with 2010 alone; it was labelled "2010-2014" and
+  # Data of 1990-2010 cut in fives ends with 2010 alone; it was labelled "2010-2014" and
   # counted five years in `years_spanned`.
   years <- rep(1990:2010, each = 2)
   papers <- data.frame(year = years, references = paste("Pavlov I., Conditioned reflexes, (1927)",
@@ -810,10 +809,7 @@ test_that("the four verbs refuse bad arguments and data by class", {
                    quiet_refs(reference_survival(papers, buffer = 2, span = c(2000, 2009))))
 })
 
-# ---- Codex review 2026-11-30 (reports/codex-review-reference-dynamics-A.md and -B.md) ------------------------------
-# Each test names the finding it closes; each failed on the code before the fix.
-
-test_that("Codex A-7, B-S7, B-Tr3, B-B3, B-M6: every reference verb refuses infinite or fractional citing years", {
+test_that("every reference verb refuses infinite or fractional citing years", {
   one <- "Lee A., T1, J, 1, pp. 1-9, (1990)"
   bad_years <- list(data.frame(references = one, year = c(2000, Inf)),
                     data.frame(references = one, year = c(2000, 2000.5, 2003)))
@@ -828,7 +824,7 @@ test_that("Codex A-7, B-S7, B-Tr3, B-B3, B-M6: every reference verb refuses infi
   expect_message(reference_age(data.frame(references = one, year = c(2000, NA))), "papers without a year are left out")
 })
 
-test_that("Codex A-2: a short or non-Latin name is a work; a year or a page alone is not", {
+test_that("a short or non-Latin name is a work; a year or a page alone is not", {
   skip_if_not(l10n_info()[["UTF-8"]], "letters with an accent have no capitals in the C locale of Linux")
   papers <- data.frame(references = "AI (2001); Иванов И., Т, Ж, 1, pp. 1-2, (2001); (2019); (2019), pp. 3-9; n.d.",
                        year = 2020)
@@ -859,7 +855,7 @@ test_that("a span is the papers of its years: the keys are made among their refe
   expect_equal(rownames(cut), "1")
 })
 
-test_that("Codex A-8: identifiers are checked over every paper, and a blank one is refused", {
+test_that("identifiers are checked over every paper, and a blank one is refused", {
   papers <- data.frame(id = c("P1", " "), references = "Lee A., T1, J, 1, pp. 1-9, (2001)", year = c(2010, 2011))
   expect_error(quiet_refs(reference_extract(papers, id = "id")), class = "scientometrics_bad_input")
   # A missing identifier outside the span is refused too: the contract is over the data, not the span.
@@ -867,7 +863,7 @@ test_that("Codex A-8: identifiers are checked over every paper, and a blank one 
   expect_error(quiet_refs(reference_extract(papers, id = "id", span = c(2010, 2010))), class = "scientometrics_bad_input")
 })
 
-test_that("Codex A-age-4: cov_age is a number also when no paper has a dated reference", {
+test_that("cov_age is a number also when no paper has a dated reference", {
   aged <- quiet_refs(reference_age(data.frame(references = "Lee A., A title, J", year = 2010)))
   expect_equal(nrow(aged$papers), 0L)
   expect_type(aged$papers$cov_age, "double")
@@ -878,7 +874,7 @@ test_that("Codex A-age-4: cov_age is a number also when no paper has a dated ref
   expect_true(is.na(same$papers$cov_age))
 })
 
-test_that("Codex A-turnover: top is 3 or more, cut-off ties and missing neighbours are said, and the ends are the years observed", {
+test_that("top is 3 or more, cut-off ties and missing neighbours are said, and the ends are the years observed", {
   expect_error(quiet_refs(reference_turnover(cited_papers(), n = 2)), class = "scientometrics_bad_input")
   # 2010 cites works 1-4 three, two, one and one times; with top = 3 works 3 and 4 tie at the cut-off.
   ranked <- built_corpus(c(rep(2010, 3), rep(2011, 3)), list(1:4, 1:2, 1, c(1, 3), c(2, 4), 1), rep(2000, 4))
@@ -898,7 +894,7 @@ test_that("Codex A-turnover: top is 3 or more, cut-off ties and missing neighbou
   expect_equal(unlist(moving[3, c("newcomers", "transients", "terminators", "continuants")], use.names = FALSE), c(0, 0, 1, 0))
 })
 
-test_that("Codex A-concentration: the top 7% of 100 works is 7 works, and close shares get distinct names", {
+test_that("the top 7% of 100 works is 7 works, and close shares get distinct names", {
   expect_equal(.bb_concentration(rep(1, 100), 0.07)[["top_7_percent_share"]], 7)
   expect_equal(.bb_concentration(rep(1, 100), 0.0701)[["top_7.01_percent_share"]], 8)
   # Every boundary k/100 for k = 1..100 gives k works of 100 equal ones.
@@ -919,7 +915,7 @@ test_that("Codex A-concentration: the top 7% of 100 works is 7 works, and close 
   expect_equal(c(before[["hhi"]], after[["hhi"]]), c(1 / 2, 3 / 8))
 })
 
-test_that("Codex B-S2, S4, S5: survival ends with the last year with a reference, reaches one half within rounding, and refuses an infinite limit", {
+test_that("survival ends with the last year with a reference, reaches one half within rounding, and refuses an infinite limit", {
   # A named citation in 2000 and a paper of 2004 citing only "(1999)": the data end in 2004, so 2000 <= 2004 - 3 is
   # an end. Before, the end was the last year with a named work (2000) and nothing had ended.
   papers <- data.frame(references = c("Lee A., T1, J, 1, pp. 1-9, (1990)", "(1999)"), year = c(2000, 2004))
@@ -939,7 +935,7 @@ test_that("Codex B-S2, S4, S5: survival ends with the last year with a reference
   # it is accepted and tested below.)
 })
 
-test_that("Codex B-B1: the burst state exists only when s p0 <= 1, with no cap at 0.9999 (Kleinberg, section 4)", {
+test_that("the burst state exists only when s p0 <= 1, with no cap at 0.9999 (Kleinberg, section 4)", {
   # p0 = 0.95, s p0 = 1.9: no burst state. Before, the cap made a burst state with p1 = 0.9999.
   high <- .rf_burst_states(matrix(c(90, 100), 1), matrix(100, 1, 2), 2, 1)
   expect_false(high$allowed)
@@ -957,7 +953,7 @@ test_that("Codex B-B1: the burst state exists only when s p0 <= 1, with no cap a
   expect_message(reference_bursts(every, min_citations = 2), "1 works are cited so often")
 })
 
-test_that("Codex B-M1, M2: multi-RPYS leaves out the references it says it leaves out, and filters never move a period", {
+test_that("multi-RPYS leaves out the references it says it leaves out, and filters never move a period", {
   # A 2000 paper citing only a 2001 work: nothing is left, refused (before: a 2001 row in period 2000).
   ahead <- data.frame(references = "Lee A., T1, J, 1, pp. 1-9, (2001)", year = 2000)
   expect_error(quiet_refs(reference_periods(ahead)), class = "scientometrics_bad_input")
@@ -975,13 +971,13 @@ test_that("Codex B-M1, M2: multi-RPYS leaves out the references it says it leave
   expect_false(any(kept$peak))
 })
 
-test_that("Codex B-Tr1: the awakening year is the farthest from the line, above it as below", {
+test_that("the awakening year is the farthest from the line, above it as below", {
   # c(0, 9, 10): the middle year is above the line from 0 to 10 and is still the awakening (Ke and colleagues).
   expect_equal(.rf_beauty(c(0, 9, 10))[["awakening"]], 1)
   expect_equal(.rf_beauty(c(0, 9, 10))[["beauty"]], (5 - 9) / 9)
 })
 
-test_that("Codex A-1: a Vancouver reference and a Scopus author list written with ';' are one reference each", {
+test_that("a Vancouver reference and a Scopus author list written with ';' are one reference each", {
   # The splitter (.ct_split(), R/citations.R) joins the rest of a reference back; before, the Vancouver reference
   # became two pieces without a year and "Kim J." became a work of its own.
   papers <- data.frame(references = c("Lee A. Title. J. 2001;1(2):1-9.; Kim J. Other. K. 2005;3:4-5.",
@@ -991,9 +987,8 @@ test_that("Codex A-1: a Vancouver reference and a Scopus author list written wit
   expect_equal(cited$work, c("LEE|2001|P1", "KIM|2005|P4", "KIM|2001|P1"))
 })
 
-# ---- Codex re-review, round 2 (reports/codex-rereview-reference-dynamics-A.md and -B.md) ---------------------------
 
-test_that("Codex N4: a citing year within rounding of a whole year is that year, for span from papers and from a table", {
+test_that("a citing year within rounding of a whole year is that year, for span from papers and from a table", {
   papers <- data.frame(references = "Lee A., T1, J, 1, pp. 1-9, (2001)", year = 2020 - 1e-9)
   # Before: the raw span was tested on the unrounded year and refused "no paper has a year from 2020 to 2020".
   cut <- quiet_refs(reference_extract(papers, span = c(2020, 2020)))$references
@@ -1005,7 +1000,7 @@ test_that("Codex N4: a citing year within rounding of a whole year is that year,
   expect_error(quiet_refs(reference_extract(papers, span = c(1990, 1991))), class = "scientometrics_bad_input")
 })
 
-test_that("Codex B (round 2): a table given again has its citing years checked like the papers'", {
+test_that("a table given again has its citing years checked like the papers'", {
   papers <- one_per_citation(data.frame(k = c(1, 1, 2), cited = 1990, year = c(2000, 2001, 2003)))
   verbs <- list(reference_age, reference_turnover, reference_concentration, reference_survival,
                 \(data) reference_trajectories(data, min_citations = 1), \(data) reference_bursts(data, min_citations = 1),
@@ -1021,7 +1016,7 @@ test_that("Codex B (round 2): a table given again has its citing years checked l
   expect_equal(quiet_refs(reference_survival(near))$cohorts, quiet_refs(reference_survival(papers))$cohorts)
 })
 
-test_that("Codex A-table-5 / N8 (round 2): references of one key that state different DOIs are different works", {
+test_that("references of one key that state different DOIs are different works", {
   papers <- data.frame(references = c("LEE A, 2001, J X, V1, P1, DOI 10.1234/AAA; LEE A, 2001, J Y, V1, P1, DOI 10.1234/BBB",
                                       "LEE A, 2001, J X, V1, P1"), year = c(2010, 2011))
   expect_message(cited <- reference_extract(papers), "1 keys held references with different DOIs \\(as parsed\\) and were split")
@@ -1040,7 +1035,7 @@ test_that("Codex A-table-5 / N8 (round 2): references of one key that state diff
   expect_equal(length(unique(quiet_refs(reference_extract(papers, identity = "text"))$references$work)), 3L)
 })
 
-test_that("Codex N5: a cut-off tie is said also when rho is NA", {
+test_that("a cut-off tie is said also when rho is NA", {
   # 2010 cites works 1-4 three, two, one and one times; 2011 one, one, one and three times. With top = 3 the
   # leaders by key are works 1-3, whose 2011 counts are all 1: rho is NA, but taking work 4 would define it.
   ranked <- built_corpus(c(rep(2010, 3), rep(2011, 3)), list(1:4, 1:2, 1, 1:4, 4, 4), rep(2000, 4))
@@ -1054,7 +1049,7 @@ test_that("Codex N5: a cut-off tie is said also when rho is NA", {
   expect_true(any(grepl("whether it is defined", heard)))
 })
 
-test_that("Codex N6, N7: only a few ulps are forgiven at the cut-off, and the names ignore scipen and OutDec", {
+test_that("only a few ulps are forgiven at the cut-off, and the names ignore scipen and OutDec", {
   shares <- .bb_concentration(rep(1, 100), c(0.07, 0.07000000001, 0.0701))
   # 7 works for 0.07 (7.000000000000001), 8 for a share 1e-9 above it (before: 7).
   expect_equal(unname(shares[grep("^top_", names(shares))]), c(7, 8, 8))
@@ -1065,7 +1060,7 @@ test_that("Codex N6, N7: only a few ulps are forgiven at the cut-off, and the na
                c("top_0.1_percent_share", "top_1_percent_share", "top_10_percent_share", "top_10.000000001_percent_share"))
 })
 
-test_that("Codex B (round 2): a multi-RPYS period that ends before the first cited year kept has no row", {
+test_that("a multi-RPYS period that ends before the first cited year kept has no row", {
   # Papers of 2000 (citing 1995) and 2010 (citing 2010); only 2010 is kept. Before: a cell 2010 of 0 in 2000-2004.
   papers <- data.frame(references = c("Lee A., T1, J, 1, pp. 1-9, (1995)", "Kim J., T2, J, 2, pp. 3-4, (2010)"),
                        year = c(2000, 2010))
@@ -1078,7 +1073,7 @@ test_that("Codex B (round 2): a multi-RPYS period that ends before the first cit
   expect_equal(quiet_refs(reference_periods(three, cited_span = c(1990, 1990)))$periods$references, c(0, 1, 0))
 })
 
-test_that("Codex B-S5 (round 2): a level as close to 1 as a double can be gives finite limits", {
+test_that("a level as close to 1 as a double can be gives finite limits", {
   # Two works cited in 2000 and again in 2010: both still cited, the curve flat at 1, and so are its limits.
   flat <- one_per_citation(data.frame(k = c(1, 1, 2, 2), cited = 1990, year = c(2000, 2010, 2000, 2010)))
   curve <- quiet_refs(reference_survival(flat, conf_level = 1 - .Machine$double.eps / 2))$survival
@@ -1088,7 +1083,7 @@ test_that("Codex B-S5 (round 2): a level as close to 1 as a double can be gives 
   expect_error(quiet_refs(reference_survival(flat, conf_level = 1)), class = "scientometrics_bad_input")
 })
 
-test_that("Codex B-S3 (round 2): the observations given decide a work's cohort", {
+test_that("the observations given decide a work's cohort", {
   # One work cited in 1998 and 2002, another in 2000: with all years the first is in cohort 1998, with the data
   # cut at 2000 it is in cohort 2002 (its 1998 citation is not seen).
   papers <- one_per_citation(data.frame(k = c(1, 1, 2), cited = 1990, year = c(1998, 2002, 2000)))
@@ -1096,7 +1091,7 @@ test_that("Codex B-S3 (round 2): the observations given decide a work's cohort",
   expect_equal(quiet_refs(reference_survival(papers, buffer = 0, span = c(2000, NA)))$cohorts$cohort, c(2000, 2002))
 })
 
-# ---- Documentation review 2026-12-01: each verb against a small corpus counted by hand, one bad argument by
+# ---- Each verb against a small corpus counted by hand, one bad argument by ----
 # class, and one invariant (the order of the papers changes nothing). ------------------------------------------
 
 doc_lee <- "Lee A., T1, J, 1, pp. 1-9, (2001)"
@@ -1288,7 +1283,7 @@ test_that("reference_periods() finds the sticky year of the help example and ran
   expect_error(quiet_refs(reference_periods(papers, width = 0)), class = "scientometrics_bad_input")
 })
 
-test_that("the figure of the trajectories draws the `n` works asked for, and no panel without a work (review 17)", {
+test_that("the figure of the trajectories draws the `n` works asked for, and no panel without a work", {
   papers <- cited_papers()
   paths <- quiet_refs(reference_trajectories(papers, min_citations = 1))
   works <- nrow(get_results(paths, "trajectories"))

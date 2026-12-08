@@ -135,8 +135,8 @@ test_that("data_tidy() renames by the table, joins list-columns and numbers the 
   data <- data.frame(PY = c(2021, 2020), AU_ORIGINAL = c("X", "Y"), year = c(2021, 2020))
   data$DE <- list(c("b", NA, "a"), character(0))
   papers <- data_tidy(data)
-  # PY is `year`; the column already called year holds the same years, so the two are one column
-  # (review of 0.2.5, finding 12: with different years this was `year.1`, and is now refused).
+  # PY is `year`; the column already called year holds the same years, so the two are one column;
+  # with different years they are refused.
   expect_identical(names(papers), c("id", "year", "authors_original", "keywords"))
   expect_error(data_tidy(data.frame(PY = c(2021, 2020), year = c(1, 2))), class = "scientometrics_column_conflict")
   expect_identical(papers$id, c("P00001", "P00002"))

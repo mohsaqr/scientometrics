@@ -150,7 +150,7 @@ test_that("countries are counted by the corresponding author, or by fractions of
 test_that("the corresponding author's country is the second column, by default", {
   papers <- read_quietly(write_bib())
   read <- suppressMessages(country_extract(papers))
-  # With each of the two, where it comes from (review of 0.2.5, finding 4).
+  # With each of the two, where it comes from.
   expect_identical(setdiff(names(read), names(papers)),
                    c("country", "country_source", "corresponding_country", "corresponding_country_inferred"))
   # Record 1 states a correspondence address; record 2 has none and takes its first address; record 3 has no address.

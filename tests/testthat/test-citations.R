@@ -286,8 +286,8 @@ test_that("the authors of a reference are read in each form, and a title is not 
   # particles in lower case belong to the family name; three Web of Science initials are a name.
   # Regression: "VAN ECK, N.J." was read as VAN with initials ECK, and the names after it were lost;
   # hyphenated initials without stops ("A-W") and a last initial without its stop ("A.L") were no name.
-  # Each initial is a letter of its own (2026-11-30, Codex C3: "Smith A.B." and "Smith AB" were two names; the
-  # spaced form is bibliometrix's for "SMITH A.B.").
+  # Each initial is a letter of its own: "Smith A.B." and "Smith AB" are one name (the spaced form is
+  # bibliometrix's for "SMITH A.B.").
   expect_identical(read$author, c("ABBASI A", "ALTMANN J", "HOSSAIN L", "ANNAU Z", "KAMIN L", "DE JONG P F",
                                   "VAN DER KOLK B A", "TIJSSEN R J W", "SMITH J", "MCLEOD P", "BROWN K", "KIM J",
                                   "VAN ECK N J", "WALTMAN L", "HARZING A W", "PORTER A L"))
@@ -364,14 +364,14 @@ test_that("reference_ranking() equals bibliometrix::citations() on bibliometrix'
     ours <- stats::setNames(ours$citations, .cr_key(ours$reference))
     shared <- intersect(names(theirs), names(ours))
     # The works only here are references whose title holds ";", which bibliometrix cuts in two, and references
-    # without a comma that name a work (a year and a word), which bibliometrix drops (Codex C4).
+    # without a comma that name a work (a year and a word), which bibliometrix drops.
     only_here <- setdiff(names(ours), shared)
     expect_true(all(grepl(";", only_here, fixed = TRUE) | !grepl(",", only_here, fixed = TRUE)))
     expect_equal(unname(ours[shared]), as.vector(theirs[shared]))
     length(theirs) - length(shared)
   }
   # Scopus: ", 112", a piece with no word, is not counted here, and a Vancouver reference cut at its ";" (two pieces
-  # there) is one work here: 3 bibliometrix works not here (run on the Mac with bibliometrix 5.5.0, 2026-11-30).
+  # there) is one work here: 3 bibliometrix works not here (with bibliometrix 5.5.0).
   expect_equal(same_counts(get(utils::data("scopusCollection", package = "bibliometrixData", envir = environment()))), 3)
   expect_equal(same_counts(get(utils::data("management", package = "bibliometrixData", envir = environment()))), 0)
 })
@@ -639,9 +639,9 @@ test_that("reference_ranking(field = \"source\") counts the sources the referenc
 })
 
 
-# ---- Codex review of 2026-11-30: splitting, authors, sources, identifiers, matching -------------
+# ---- splitting, authors, sources, identifiers, matching ----------------------------------------
 
-test_that("a Vancouver reference and a title holding \";\" are not cut (Codex C4, review A)", {
+test_that("a Vancouver reference and a title holding \";\" are not cut", {
   cells <- c("Lee A. Title one. J Med. 2001;1(2):1-9.; Kim B. Title two. Ann Rev. 2003 Jan;5:7-8.",
              "Smith J., Research; a history, J X, 1, (2020); Smith J., Some report; (2017)",
              "SMITH J, 2001, J X, V1, P2; (2017)")
@@ -675,7 +675,7 @@ test_that("a Vancouver reference and a title holding \";\" are not cut (Codex C4
   expect_equal(c(works$year, works$citations, works$papers), c(2001, 2, 2))
 })
 
-test_that("a work identifier written two ways is one work; a bare number is a fragment (Codex C1)", {
+test_that("a work identifier written two ways is one work; a bare number is a fragment", {
   ids <- data.frame(references = c("W1234; https://openalex.org/W1234; pmid 123", "PMID: 123; 12345"))
   expect_message(works <- as.data.frame(reference_ranking(ids)), "such as \"12345\"")
   # Hand-counted: W1234 twice in paper 1; PMID 123 once in each paper; 12345 left out.
@@ -684,7 +684,7 @@ test_that("a work identifier written two ways is one work; a bare number is a fr
   expect_equal(works$papers[order(works$reference)], c(2, 1))
 })
 
-test_that("the share of papers counts the papers with a reference piece (Codex C2, stated)", {
+test_that("the share of papers counts the papers with a reference piece", {
   # Paper 1 lists one work three times; paper 2 has only "(2017)"; paper 3 has no references. The papers with
   # references are papers 1 and 2: the work's share is 1 of 2.
   three <- data.frame(references = c("Lee A., Maps, J X, 1, (2020); Lee A., Maps, J X, 1, (2020); LEE A., MAPS, J X, 1, (2020)",
@@ -693,7 +693,7 @@ test_that("the share of papers counts the papers with a reference piece (Codex C
   expect_equal(c(works$citations, works$papers, works$percent_papers), c(3, 1, 50))
 })
 
-test_that("a title or source shaped like a name ends the authors, and one name is one name (Codex C3)", {
+test_that("a title or source shaped like a name ends the authors, and one name is one name", {
   refs <- c("Smith A.B., Lee C., Health Education UK, Journal A, 1, (2001)", "Smith AB, Other work, J B, 2, (2002)",
             "SMITH A. B., THIRD WORK, J C, 3, (2003)", "Siemens G, Gasevic D., Guest editorial, J D, 4, (2012)",
             "Ajzen I, Fishbein M. Understanding attitudes. Prentice Hall. 1980.")
@@ -716,7 +716,7 @@ test_that("a title or source shaped like a name ends the authors, and one name i
                    c("SMITH A B", "SMITH A B", "LOPEZ PERNAS S", "DUBOIS J L", "WORLD HEALTH ORGANIZATION"))
 })
 
-test_that("a DOI ending in a balanced bracket keeps it (Codex C5)", {
+test_that("a DOI ending in a balanced bracket keeps it", {
   parsed <- .rf_parse(c("SMITH J, 2000, JOURNAL, V1, P1, DOI 10.1234/foo(bar)",
                         "Lee A., T, J, 1, (2001), DOI 10.1234/foo(bar)).",
                         "Ajzen I. Title. J. 1991;50(2):179-211. doi: 10.1016/0749-5978(91)90020-T.",
@@ -726,7 +726,7 @@ test_that("a DOI ending in a balanced bracket keeps it (Codex C5)", {
   expect_identical(works$doi, "10.1234/FOO(BAR)")
 })
 
-test_that("sources: pages in any case, a source with no volume when it is a known source (Codex C4, N1)", {
+test_that("sources: pages in any case, a source with no volume when it is a known source", {
   refs <- c("Smith J., A title, ACM, PP. 1-9, (2020)", "Smith J., A title, ACM, pp. 1-9, (2020)",
             "Kim J., A study, Journal of Learning Analytics, 3, pp. 1-9, (2016)",
             "Lee A., Another study, Journal of Learning Analytics, (2025)",
@@ -739,7 +739,7 @@ test_that("sources: pages in any case, a source with no volume when it is a know
   expect_identical(.rf_source(refs[4]), NA_character_)
 })
 
-test_that("a title is the reference's title, a stated DOI is respected, the longest title wins (Codex D4)", {
+test_that("a title is the reference's title, a stated DOI is respected, the longest title wins", {
   papers <- data.frame(id = c("A", "B", "C", "D"), authors = c("Smith J.", "Smith J.", "Lee K.", "Lee K."),
                        title = c("Attention", "Attention in classrooms", "Citing", "Learning analytics"),
                        year = c(2001, 2001, 2005, 2001), doi = c("10.1234/a", "10.1234/b", NA, NA),
@@ -773,9 +773,9 @@ test_that("a title is the reference's title, a stated DOI is respected, the long
                                list("ATTENTION", "ATTENTION", "ATTENTION")), c(1 / 3, 1 / 3, 0))
 })
 
-# ---- Codex re-review of 2026-11-30: adversarial fixtures (X1-X10, N1-N2 of review A) ---------------
+# ---- adversarial fixtures ----------------------------------------------------------------------
 
-test_that("splitting joins only on local evidence: no swallowed references (Codex X1, X2, X3, N1, N2)", {
+test_that("splitting joins only on local evidence: no swallowed references", {
   count <- \(cells, sep = ";") as.vector(table(factor(.ct_split(cells, sep)$paper, levels = seq_along(cells))))
   # X1: a year followed by a bare number or by words after a colon is not a Vancouver volume and pages; a
   # separator other than ";" is cut as written.
@@ -783,13 +783,13 @@ test_that("splitting joins only on local evidence: no swallowed references (Code
                        "Committee. Report. 2001;2003: World health report (2003)")), c(2, 2))
   expect_equal(count("Lee A. Title. J. 2001 | 1984.", " | "), 2)
   # X2: a piece is the rest of a title only when it ends as a Scopus reference ends (", (2020)") and the piece
-  # before it opens with authors with stops and has not ended so. Expected 2, 2, 1, 1 (Codex).
+  # before it opens with authors with stops and has not ended so. Expected 2, 2, 1, 1.
   expect_equal(count(c("Smith J., Undated report; World Health Organization, Global guidance (2020)",
                        "Smith J., Undated report; Lee A. Independent study. J. (2020)",
                        "Smith J., Research; Phase I, J X, 1, (2020)",
                        "Smith J., Research (phase 1) (2018); a history, J X, 1, (2020)")), c(2, 2, 1, 1))
   # X3: an author alone ("van der Berg A.", "J. K.", "van der berg a.", "Van der Berg AB.") is joined to the dated
-  # reference after it; nothing else in the cell is rewritten. Expected 2, 3, 1, 1, 1 (Codex).
+  # reference after it; nothing else in the cell is rewritten. Expected 2, 3, 1, 1, 1.
   x3 <- c("Kim J., Undated report; van der Berg A.; Lee A., A title, J, 1, (2001)",
           "Kim J.; A.B., A title, J, 1, (2001); Separate undated report; Park S., Other, J, 2, (2002)",
           "van der Berg A.; J. K.; Lee A., A title, J, 1, (2001)",
@@ -802,16 +802,16 @@ test_that("splitting joins only on local evidence: no swallowed references (Code
                            "Europarat Ed., Marco Comun Europeo de Referencia para Las Lenguas, (2003)", sep = "; ")), 2)
   expect_identical(.ct_split(x3[1], ";")$reference,
                    c("Kim J., Undated report", "van der Berg A., Lee A., A title, J, 1, (2001)"))
-  # N1 (review A): a Web of Science reference before a Scopus author list stays a reference of its own.
+  # A Web of Science reference before a Scopus author list stays a reference of its own.
   mixed <- .ct_split("LEE A, 2001, J, V1, P1; Kim J.; Lee A., A title, J, 1, pp. 1-9, (2001)", ";")
   expect_identical(mixed$reference, c("LEE A, 2001, J, V1, P1", "Kim J., Lee A., A title, J, 1, pp. 1-9, (2001)"))
   # Two works with two keys (LEE... and KIM...).
   expect_identical(substr(as.vector(.rf_work(.rf_parse(mixed$reference), "work")), 1, 3), c("LEE", "KIM"))
-  # N2 (review A): with another separator nothing is joined.
+  # With another separator nothing is joined.
   expect_equal(count("Lee A. Title. J. 2001|1(2):1-9.", "|"), 2)
 })
 
-test_that("Vancouver dates with a month or a day keep their year and page (Codex X9, N3 of review A)", {
+test_that("Vancouver dates with a month or a day keep their year and page", {
   refs <- c("Lee A. Title. J. 2001 JAN;1(2):1-9.", "Lee A. Title. J. 2001 Jan 5;1(2):1-9.",
             "Lee A. Title. J. 2001 Feb 3;1(2):1-9.", "Lee A. Title. J. 2001:1-9.", "Lee A. Title. J. 2001;1(2):1-9.")
   expect_equal(nrow(.ct_split(paste(refs, collapse = "; "), ";")), 5L)
@@ -822,7 +822,7 @@ test_that("Vancouver dates with a month or a day keep their year and page (Codex
   expect_identical(unique(.rf_work(parsed, "work")), "LEE|2001|P1")
 })
 
-test_that("the authors end where the title and the source begin (Codex X7)", {
+test_that("the authors end where the title and the source begin", {
   read <- .ct_reference_authors(c("Smith A.B., Lee C, A study, Journal A, 1, (2001)",
                                   "Smith AB, Health Education UK, Journal A, 1, (2001)"))
   # Hand-read: a numbered reference has a title and a source before its numbers, so its authors end at least two
@@ -831,17 +831,17 @@ test_that("the authors end where the title and the source begin (Codex X7)", {
   expect_equal(read$reference, c(1, 1, 2))
 })
 
-test_that("a journal without numbers is a source only as title, source and year (Codex X8)", {
+test_that("a journal without numbers is a source only as title, source and year", {
   online <- "Smith J., A legitimate title, Journal of Learning Analytics, (2025)"
   book <- "Jones A., Handbook, lessons from, Journal of Learning Analytics, (2001)"
   known <- "Lee A., An article, Journal of Learning Analytics, 3, pp. 1-9, (2002)"
-  # Expected journal, NA, journal (Codex): the book has two parts between its author and the name.
+  # Expected journal, NA, journal: the book has two parts between its author and the name.
   expect_identical(.ct_sources(c(online, book, known)),
                    c("JOURNAL OF LEARNING ANALYTICS", NA, "JOURNAL OF LEARNING ANALYTICS"))
   expect_identical(.ct_sources(c(online, book)), c(NA_character_, NA_character_))
 })
 
-test_that("title matching: decorations, the title field, ties and no candidate (Codex X4, X5, X10)", {
+test_that("title matching: decorations, the title field, ties and no candidate", {
   case <- \(titles, entry) data.frame(id = c("A", "B", "F"), AU = c("Smith J.", "Smith J.", "Focal A."),
                                       TI = c(titles, "Focal"), PY = c(2001, 2001, 2005), CR = c(NA, NA, entry))
   cited <- \(x) quietly(reference_match(x))$matches$cited
@@ -854,7 +854,7 @@ test_that("title matching: decorations, the title field, ties and no candidate (
   expect_identical(cited(case(c("Focus Group", "Unrelated"), "Smith J., 2001 Focus Group Conference Paper, J X, 1, (2001)")), "A")
   # X5: a candidate matched in the title field wins over one matched in the source field; decorations do not
   # make a longer title.
-  # Codex final check F6: the literal title is tried first, the decorations are stripped only for a reference that
+  # The literal title is tried first, the decorations are stripped only for a reference that
   # matches no paper as written. "Attention Conference Paper" is written in this reference: B.
   expect_identical(cited(case(c("Attention", "Attention Conference Paper"),
                               "Smith J., 2001 Attention Conference Paper, J X, 1, (2001)")), "B")
@@ -871,9 +871,8 @@ test_that("title matching: decorations, the title field, ties and no candidate (
 })
 
 
-# ---- Codex final check of 2026-11-30: F5, F6, F7 ---------------------------------------------------------------
 
-test_that("a title counts only in the title part of the reference (Codex F5)", {
+test_that("a title counts only in the title part of the reference", {
   case <- \(titles, entry, ...) data.frame(id = c("A", "B", "F"), AU = c("Smith J.", "Smith J.", "Focal A."),
                                            TI = c(titles, "Focal"), PY = c(2001, 2001, 2005), CR = c(NA, NA, entry), ...)
   cited <- \(x, ...) quietly(reference_match(x, ...))$matches$cited
@@ -892,7 +891,7 @@ test_that("a title counts only in the title part of the reference (Codex F5)", {
                      "Statistical power analysis"))
 })
 
-test_that("decorations are stripped only when the literal title matches nothing (Codex F6)", {
+test_that("decorations are stripped only when the literal title matches nothing", {
   case <- \(titles, entry, ...) data.frame(id = c("A", "B", "F"), AU = c("Smith J.", "Smith J.", "Focal A."),
                                            TI = c(titles, "Focal"), PY = c(2001, 2001, 2005), CR = c(NA, NA, entry), ...)
   cited <- \(x) quietly(reference_match(x))$matches
@@ -904,7 +903,7 @@ test_that("decorations are stripped only when the literal title matches nothing 
   expect_identical(paste(exact_doi$cited, exact_doi$rule), "A doi")
 })
 
-test_that("DOIs are compared as whole tokens; a cut legacy DOI only names a unique paper (Codex F7)", {
+test_that("DOIs are compared as whole tokens; a cut legacy DOI only names a unique paper", {
   case <- \(titles, entry, dois) data.frame(id = c("A", "B", "F"), AU = c("Smith J.", "Smith J.", "Focal A."),
                                             TI = c(titles, "Focal"), PY = c(2001, 2001, 2005), CR = c(NA, NA, entry),
                                             DI = dois)
@@ -926,7 +925,7 @@ test_that("DOIs are compared as whole tokens; a cut legacy DOI only names a uniq
                    c(TRUE, FALSE, FALSE, FALSE))
 })
 
-# ---- hand counts, classed errors and invariants for each verb (2026-12-01) -------------------------------------
+# ---- hand counts, classed errors and invariants for each verb -------------------------------------
 
 test_that("author_production() divides each paper's citations by the years it has been out", {
   papers <- data.frame(AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M;KIM J"),
@@ -1120,7 +1119,7 @@ test_that("citation_historiograph() refuses bad input with one classed error", {
   bad(no_years)
 })
 
-# ---- the historiograph after the review of 0.2.5 (findings 1 to 5, 14, 17, 22, 23, 33) ----------------------
+# ---- the historiograph -------------------------------------------------------------------------
 
 # Papers for the historiograph: `id`, first author, title, year, DOI and the references as given.
 history_papers <- function(id, year, references, doi = NA_character_) {
@@ -1133,7 +1132,7 @@ needs_outside <- function() {
 }
 score_of <- function(nodes, id) nodes$lcs[match(id, nodes$id)]
 
-test_that("a paper of the data is one work of the historiograph and does not cite itself (review 1)", {
+test_that("a paper of the data is one work of the historiograph and does not cite itself", {
   needs_outside()
   full <- "SMITH J., ALPHA WORK, J X, 1, pp. 1-9, (2000), DOI 10.1234/abc"
   papers <- history_papers(c("A", "B", "C"), c(2000, 2005, 2006), c(full, full, "SMITH J, 2000, J X, V1, P1"),
@@ -1153,7 +1152,7 @@ test_that("a paper of the data is one work of the historiograph and does not cit
   expect_setequal(paste(get_results(turned, "edges")$from, get_results(turned, "edges")$to), c("B A", "C A"))
 })
 
-test_that("a DOI is the identity of a work outside the data, the key only without one (review 2)", {
+test_that("a DOI is the identity of a work outside the data, the key only without one", {
   needs_outside()
   two <- \(references) get_results(quietly(citation_historiograph(history_papers(c("A", "B"), c(2001, 2002), references))),
                                    "historiograph")
@@ -1178,7 +1177,7 @@ test_that("a DOI is the identity of a work outside the data, the key only withou
   expect_true(is.na(undated$year))
 })
 
-test_that("the historiograph follows the rules of `by`, and an ambiguous reference by a rule of its own (review 3)", {
+test_that("the historiograph follows the rules of `by`, and an ambiguous reference by a rule of its own", {
   needs_outside()
   # The only link is by DOI: with `by = "title"` paper A is not cited, and its DOI is no second work.
   papers <- history_papers(c("A", "B"), c(2000, 2005), c(NA, "SOMEONE ELSE, OTHER TITLE, (2000), DOI 10.1234/abc"),
@@ -1202,7 +1201,7 @@ test_that("the historiograph follows the rules of `by`, and an ambiguous referen
   expect_identical(get_results(quietly(citation_historiograph(quoted, strip_quotes = TRUE)), "historiograph")$id, "A")
 })
 
-test_that("the scores do not depend on the years, and works without a year are counted, not drawn (review 4)", {
+test_that("the scores do not depend on the years, and works without a year are counted, not drawn", {
   needs_outside()
   reference <- "SMITH J., ALPHA WORK, J X, (2000), DOI 10.1234/abc"
   dated <- history_papers(c("A", "B"), c(2000, 2005), c(NA, reference), doi = c("10.1234/abc", NA))
@@ -1228,7 +1227,7 @@ test_that("the scores do not depend on the years, and works without a year are c
   expect_error(plot(none), class = "scientometrics_bad_input")
 })
 
-test_that("any column of references is read in every path, and an open end of `cited_span` is no bound (review 5)", {
+test_that("any column of references is read in every path, and an open end of `cited_span` is no bound", {
   needs_outside()
   full <- "SMITH J., ALPHA WORK, J X, 1, pp. 1-9, (2000), DOI 10.1234/abc"
   papers <- history_papers(c("A", "B", "C"), c(2000, 2005, 2006), c(NA, paste(full, "BLACK J, 1990, J ONE, V1, P1", sep = "; "),
@@ -1249,7 +1248,7 @@ test_that("any column of references is read in every path, and an open end of `c
   expect_identical(kept(c(1995, NA)), "A")
 })
 
-test_that("a request that fails is not an empty reference list (review 14)", {
+test_that("a request that fails is not an empty reference list", {
   needs_outside()
   skip_if_not_installed("httr2")
   local_mocked_bindings(.ch_backoff = \(attempt) 0)
@@ -1289,7 +1288,7 @@ test_that("a request that fails is not an empty reference list (review 14)", {
   expect_warning(quietly(citation_historiograph(papers, fetch = TRUE, key = "none")), "1 of 3 works.*HTTP 429: 1")
 })
 
-test_that("min_lcs is checked and means one thing; two works have levels in any order (review 22)", {
+test_that("min_lcs is checked and means one thing; two works have levels in any order", {
   needs_outside()
   papers <- history_papers(c("A", "B"), c(2000, 2005), c(NA, "SMITH J., ALPHA WORK, J X, (2000), DOI 10.1234/abc"),
                            doi = c("10.1234/abc", NA))
@@ -1320,7 +1319,7 @@ test_that("min_lcs is checked and means one thing; two works have levels in any 
   expect_true(all(vapply(turned, identical, logical(1), y = turned[[1L]])))
 })
 
-test_that("citation_historiograph() takes `plot` as the other analyses do (review 23)", {
+test_that("citation_historiograph() takes `plot` as the other analyses do", {
   needs_outside()
   papers <- history_papers(c("A", "B"), c(2000, 2005), c(NA, "SMITH J., ALPHA WORK, J X, (2000), DOI 10.1234/abc"),
                            doi = c("10.1234/abc", NA))
@@ -1335,7 +1334,7 @@ test_that("citation_historiograph() takes `plot` as the other analyses do (revie
   expect_error(quietly(citation_historiograph(papers, plot = NA)), class = "scientometrics_bad_input")
 })
 
-test_that("citation_local() returns, prints and draws the `n` papers asked for (review 17, 33)", {
+test_that("citation_local() returns, prints and draws the `n` papers asked for", {
   skip_if_not_installed("bibnets")
   bars <- \(figure) nrow(ggplot2::ggplot_build(figure)$data[[1L]])
   every <- quietly(citation_local(cites()))

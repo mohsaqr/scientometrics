@@ -1,6 +1,5 @@
-# Review of 0.2.5, group "readers": findings 4 (stated countries survive cleaning), 8 (the Scopus CSV reads
-# counts, years and headers by the shared rules), 13 (what a JSON import keeps) and 19 (a column left out is
-# not parsed).
+# Stated countries survive cleaning; the Scopus CSV reads counts, years and headers by the shared rules; what a JSON
+# import keeps; a column left out is not parsed.
 
 quietly <- \(expr) suppressMessages(expr)
 entries <- \(cells) lengths(strsplit(paste0(cells, ";"), ";", fixed = TRUE))
@@ -17,7 +16,7 @@ write_lines <- function(lines, extension = ".csv") {
   file
 }
 
-# ---- finding 4: the countries a database states survive cleaning --------------------------------------------
+# ---- the countries a database states survive cleaning ------------------------------------------
 
 test_that("default cleaning keeps the author slots and the corresponding country OpenAlex states", {
   skip_on_cran()
@@ -179,7 +178,7 @@ test_that("country_extract() refuses a `replace` that is not TRUE or FALSE, and 
   expect_true(all(same))
 })
 
-# ---- finding 13: what a JSON import keeps -------------------------------------------------------------------
+# ---- what a JSON import keeps ------------------------------------------------------------------
 
 test_that("OpenAlex JSON keeps, record by record, whether the corresponding country was inferred", {
   skip_if_not_installed("jsonlite")
@@ -236,7 +235,7 @@ test_that("Crossref keeps the references as given, beside the references written
                    lengths(strsplit(fixture$references[listed], "; ", fixed = TRUE)))
 })
 
-# ---- finding 8: counts, years and headers of a Scopus CSV ---------------------------------------------------
+# ---- counts, years and headers of a Scopus CSV -------------------------------------------------
 
 scopus_lines <- c(
   'Authors,Author full names,Title,Year,Source title,Cited by,X-Y,X Y,EID',
@@ -319,7 +318,7 @@ test_that("the other formats read a count by the same rule, without a warning", 
   expect_message(.rd_finish(table, "a.ris", "Any", 3L), "3 citation counts not a whole number of 0 or more")
 })
 
-# ---- finding 19: a column left out of a Scopus CSV is not parsed --------------------------------------------
+# ---- a column left out of a Scopus CSV is not parsed -------------------------------------------
 
 scopus_with_references <- function(eid = 1:3) {
   rows <- data.frame(Authors = "A A.", `Author full names` = "Alpha, Ann (1)", Title = paste("T", eid),

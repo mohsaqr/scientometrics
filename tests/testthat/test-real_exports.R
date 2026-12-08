@@ -1,4 +1,4 @@
-# What real exports showed (2026-12-07). The records are made up in the form the databases write them.
+# What real exports showed. The records are made up in the form the databases write them.
 
 old_scopus <- function() {
   file <- tempfile(fileext = ".csv")
