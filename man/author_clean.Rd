@@ -151,11 +151,11 @@ are not proof. Short names are the weak point of every measure here
 }
 \examples{
 papers <- data_tidy(data.frame(
-  authors = c("Gašević, Dragan; Saqr, Mohammed", "Gasevic, Dragan; SAQR, Mohammed",
-              "Gašević, Dragan; Saqr, M."),
+  authors = c("Ga\u0161evi\u0107, Dragan; Saqr, Mohammed", "Gasevic, Dragan; SAQR, Mohammed",
+              "Ga\u0161evi\u0107, Dragan; Saqr, M."),
   year = c(2021, 2022, 2023)
 ))
-# Five written forms, three names: Gašević and Gasevic are one, and so
+# Five written forms, three names: the accented and the plain Gasevic are one, and so
 # are Saqr and SAQR.
 author_clean(papers)
 author_clean(papers, include = "conservative")
