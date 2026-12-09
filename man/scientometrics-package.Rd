@@ -11,10 +11,10 @@ science, offering, besides traditional bibliometric analysis of authors,
 sources, countries, keywords, references and citations, analyses of the
 development of research fields, research trends, author mobility, gender
 dynamics, and comparative trends between groups, countries and regions. Reads
-and merges exports of Scopus, Web of Science, Dimensions, Lens, OpenAlex,
-PubMed, the Education Resources Information Center (ERIC), the Cochrane
-Library and Crossref, and cleans the names of authors, keywords, institutions
-and references. Based on the methodology of López-Pernas, Saqr and Apiola (2023,
+exports of the main bibliographic databases, among them Scopus, Web of
+Science, OpenAlex, Lens and PubMed, merges them, disambiguates author names,
+and unifies the different spellings of keywords, institutions and cited
+references. Based on the methodology of López-Pernas, Saqr and Apiola (2023,
 \doi{10.1007/978-3-031-25336-2_5}).
 }
 \details{
