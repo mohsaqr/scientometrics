@@ -7,14 +7,16 @@
 \title{scientometrics: Bibliometric Analysis for Science of Science}
 \description{
 Studies research fields with the methods of bibliometrics and the science of
-science, offering, besides traditional bibliometric analysis of authors,
-sources, countries, keywords, references and citations, analyses of the
-development of research fields, research trends, author mobility, gender
-dynamics, and comparative trends between groups, countries and regions. Reads
-exports of the main bibliographic databases, among them Scopus, Web of
-Science, OpenAlex, Lens and PubMed, merges them, disambiguates author names,
-and unifies the different spellings of keywords, institutions and cited
-references. Based on the methodology of López-Pernas, Saqr and Apiola (2023,
+science. Besides the usual analyses of authors, sources, countries, keywords,
+references and citations, it traces how a field develops: its research
+trends, author mobility, gender dynamics, and trends compared between groups,
+countries and regions. It builds and measures networks of collaboration,
+co-occurrence, bibliographic coupling, co-citation and citation, and offers a
+wide array of modern visualisations. It reads exports of the main
+bibliographic databases, among them Scopus, Web of Science, OpenAlex, Lens
+and PubMed, merges them, disambiguates author names, and unifies the
+spellings of keywords, institutions and cited references. Based on the
+methodology of López-Pernas, Saqr and Apiola (2023,
 \doi{10.1007/978-3-031-25336-2_5}).
 }
 \details{
