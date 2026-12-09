@@ -6,7 +6,7 @@
 #' trends, author mobility, gender dynamics, and trends compared between groups,
 #' countries and regions. It builds and measures networks of collaboration,
 #' co-occurrence, bibliographic coupling, co-citation and citation, and offers a
-#' wide array of modern visualisations. It reads exports of the main
+#' wide array of modern visualisations. It imports data from the main
 #' bibliographic databases, among them Scopus, Web of Science, OpenAlex, Lens
 #' and PubMed, merges them, disambiguates author names, and unifies the
 #' spellings of keywords, institutions and cited references. Based on the

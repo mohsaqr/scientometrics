@@ -13,8 +13,8 @@ Description: Studies research fields with the methods of bibliometrics and the
     compared between groups, countries and regions. It builds and measures
     networks of collaboration, co-occurrence, bibliographic coupling,
     co-citation and citation, and offers a wide array of modern visualisations.
-    It reads exports of the main bibliographic databases, among them Scopus, Web
-    of Science, OpenAlex, Lens and PubMed, merges them, disambiguates author
+    It imports data from the main bibliographic databases, among them Scopus,
+    Web of Science, OpenAlex, Lens and PubMed, merges them, disambiguates author
     names, and unifies the spellings of keywords, institutions and cited
     references. Based on the methodology of López-Pernas, Saqr and Apiola (2023)
     <doi:10.1007/978-3-031-25336-2_5>.
