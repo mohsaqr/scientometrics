@@ -10,8 +10,11 @@ Studies research fields with the methods of bibliometrics and the science of
 science, offering, besides traditional bibliometric analysis of authors,
 sources, countries, keywords, references and citations, analyses of the
 development of research fields, research trends, author mobility, gender
-dynamics, and comparative trends between groups, countries and regions. Based
-on the methodology of López-Pernas, Saqr and Apiola (2023,
+dynamics, and comparative trends between groups, countries and regions. Reads
+and merges exports of Scopus, Web of Science, Dimensions, Lens, OpenAlex,
+PubMed, the Education Resources Information Center (ERIC), the Cochrane
+Library and Crossref, and cleans the names of authors, keywords, institutions
+and references. Based on the methodology of López-Pernas, Saqr and Apiola (2023,
 \doi{10.1007/978-3-031-25336-2_5}).
 }
 \details{
