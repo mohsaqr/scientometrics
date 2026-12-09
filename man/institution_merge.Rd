@@ -103,9 +103,13 @@ has the columns \code{name}, \code{institution}, \code{institution_backup}, \cod
 A sheet is read one of two ways. With \code{by = "merge"}, each row answers
 \code{yes} or \code{no} in \code{merge_column}: a \code{needs_revision} row marked \code{yes}
 becomes its \code{name} (and joins it when the name is an institution OpenAlex
-identified); a \code{confirmed} row marked \code{no} keeps its own name, also when it
-came to an identified institution by its address or name; every other row
-keeps what its \code{status} says. With \code{by = "edit"}, every row whose
+identified); a \code{confirmed} row becomes its \code{name} unless marked \code{no}, read
+from the sheet, so that the merges OpenAlex found when the sheet was written
+hold also with \code{openalex = FALSE}; a \code{confirmed} row marked \code{no} keeps its
+own name, also when it came to an identified institution by its address or
+name; a \code{needs_revision} row not marked \code{yes} is not merged. A merge of the
+sheet whose spelling is still an institution of the result raises a warning
+of class \code{scientometrics_merge_unapplied}. With \code{by = "edit"}, every row whose
 \code{institution} no longer equals its untouched \code{institution_backup} becomes
 the new text; an edited \code{confirmed} row moves only that spelling, and the
 names of identified institutions never change. Pass the same arguments as

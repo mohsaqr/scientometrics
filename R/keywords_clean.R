@@ -476,7 +476,10 @@
 # never merged changes nothing, so `merge`, `keyword` and `name` say it all.
 # A tool that overwrites `status` (an LLM run log) therefore loses nothing.
 # Institutions need `status` (`by_status = TRUE`): there `no` also undoes an
-# OpenAlex match, so only `confirmed` rows may be held apart.
+# OpenAlex match, so only `confirmed` rows may be held apart. A `confirmed`
+# row not marked `no` is a merge of the sheet like a `yes`: it was found by a
+# step (OpenAlex) that the run applying the sheet may not repeat, so it is
+# taken from the sheet, not left to the step. `confirmed` counts those rows.
 .kw_read_sheet <- function(sheet, term = "keyword", by_status = FALSE, merge_column = "merge") {
   if (!(is.character(merge_column) && length(merge_column) >= 1L && !anyNA(merge_column) &&
         all(nzchar(merge_column)) && !anyDuplicated(merge_column))) {
@@ -527,6 +530,8 @@
   status <- if (by_status) tolower(trimws(as.character(sheet$status))) else rep("", nrow(sheet))
   status[is.na(status)] <- ""
   take <- proposed & answer == "yes" & (!by_status | status == "needs_revision")
+  confirmed <- by_status & proposed & status == "confirmed" & answer != "no"
+  take <- take | confirmed
   if (by_status) take <- take | (proposed & status == "name")
   merge <- if (any(take)) {
     .kw_table_map(data.frame(OLD = keyword[take], NEW = name[take]))
@@ -534,7 +539,8 @@
     stats::setNames(character(), character())
   }
   undone <- keyword[proposed & answer == "no" & (!by_status | status == "confirmed")]
-  list(merge = merge, apart = unique(.kw_brackets(.kw_normalise(undone))$term), moved = character())
+  list(merge = merge, apart = unique(.kw_brackets(.kw_normalise(undone))$term), moved = character(),
+       confirmed = sum(confirmed))
 }
 
 # An edited sheet (keyword rewritten, keyword_backup untouched, as OpenRefine

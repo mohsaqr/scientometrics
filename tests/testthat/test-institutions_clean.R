@@ -212,12 +212,47 @@ test_that("institutions_merge applies yes, and undoes a confirmed match marked n
   expect_false(is.na(out$AU_UN_ID[6]))
   expect_identical(out$AU_UN[3], "UNIVERSITT GTTINGEN")
   expect_identical(out$AU_UN_ID[3], "NA")
-  expect_message(.institutions_merge(papers, decisions = sheet, openalex = TRUE, cache = NULL), "institution_merge: 1 merged, 1 unmerged")
+  expect_message(.institutions_merge(papers, decisions = sheet, openalex = TRUE, cache = NULL),
+                 "institution_merge: 2 merged \\(1 of them confirmed rows\\), 1 unmerged")
   # The answers under another column name give the same result.
   renamed <- transform(checked, merge_KB = merge, merge = NULL)
   expect_identical(suppressMessages(.institutions_merge(papers, decisions = renamed, openalex = TRUE, cache = NULL, output = "all",
                                                        merge_column = "merge_KB")), out)
   expect_error(.institutions_merge(papers, decisions = renamed, openalex = TRUE, cache = NULL), class = "scientometrics_bad_input")
+})
+
+test_that("confirmed rows are applied from the sheet, also with openalex = FALSE", {
+  skip_if_not(l10n_info()[["UTF-8"]], "letters with an accent have no capitals in the C locale of Linux")
+  local_fake_openalex()
+  papers <- rbind(institution_papers(), data.frame(TI = "F", DI = NA, C1 = "NORTHEASTERN UNIVERSITI, BOSTON"))
+  sheet <- tempfile(fileext = ".csv")
+  on.exit(unlink(sheet), add = TRUE, after = FALSE)
+  ic(papers, openalex = TRUE, cache = NULL, level = "all", decisions = sheet, min_papers = 1)
+  checked <- .kr_read_csv(sheet)
+  # The sheet's two confirmed rows came from OpenAlex; the run that applies the sheet does not ask it.
+  expect_setequal(subset(checked, status == "confirmed")$source, c("openalex name", "openalex address"))
+  without <- ic(papers, openalex = FALSE, output = "all")$AU_UN[3:4]
+  expect_identical(without, c("UNIVERSITT GTTINGEN", "UNIVERSITY OF GOTTINGEN"))
+  off <- suppressMessages(.institutions_merge(papers, decisions = checked, openalex = FALSE, output = "all"))
+  on <- suppressMessages(.institutions_merge(papers, decisions = checked, openalex = TRUE, cache = NULL, output = "all"))
+  expect_identical(off$AU_UN[3:4], rep("UNIVERSITÄT GÖTTINGEN", 2L))
+  expect_identical(off$AU_UN[3:4], on$AU_UN[3:4])
+  expect_message(.institutions_merge(papers, decisions = checked, openalex = FALSE),
+                 "2 merged \\(2 of them confirmed rows\\), 0 unmerged")
+  # A confirmed row marked no is not merged, with or without OpenAlex.
+  checked$merge <- ifelse(checked$institution == "UNIVERSITY OF GOTTINGEN", "no", NA)
+  held <- suppressMessages(.institutions_merge(papers, decisions = checked, openalex = FALSE, output = "all"))
+  expect_identical(held$AU_UN[3:4], c("UNIVERSITÄT GÖTTINGEN", "UNIVERSITY OF GOTTINGEN"))
+  # A needs_revision row is merged only when marked yes.
+  expect_identical(held$AU_UN[6], "NORTHEASTERN UNIVERSITI")
+})
+
+test_that("a merge of the sheet that is not applied raises a classed warning", {
+  expect_warning(.in_unapplied(c(`OLD NAME` = "NEW NAME", OTHER = "ELSE"), c("OLD NAME", "NEW NAME")),
+                 class = "scientometrics_merge_unapplied")
+  expect_warning(.in_unapplied(c(`OLD NAME` = "NEW NAME"), c("OLD NAME")), "1 of the sheet's merges were not applied, such as OLD NAME -> NEW NAME")
+  expect_no_warning(.in_unapplied(c(`OLD NAME` = "NEW NAME"), c("NEW NAME")))
+  expect_no_warning(.in_unapplied(character(), c("ANY")))
 })
 
 test_that(".institutions_merge(by = 'edit') applies edited names, never to identified institutions", {
