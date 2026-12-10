@@ -1,3 +1,13 @@
+# scientometrics 0.6.10
+
+* `data_descriptives()` takes half the time and less memory, with the same
+  results: each field is counted once per run and shared by every analysis
+  that reads it, the distinct authors of each entry are counted in blocks,
+  names are put in order without the locale's sort when a plain order is
+  already the locale's, and `authorship_collaboration()` computes all years at
+  once. On 200,000 papers: 21-24 seconds and 1.0 GB of resident memory before,
+  10-13 seconds and 0.73 GB now.
+
 # scientometrics 0.6.9
 
 * Analyses of large corpora need less memory and time. Every place that found
