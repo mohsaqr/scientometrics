@@ -324,15 +324,20 @@
 
 # One table as a named vector OLD -> NEW, both sides cleaned like the data,
 # identity rows dropped and chains resolved (A -> B, B -> C gives A -> C).
-# A later row overrides an earlier one: the table is read from the bottom, and
+# With `conflicts = "later"` (a `replace` table, whose order is the user's) a
+# later row overrides an earlier one: the table is read from the bottom, and
 # a row is skipped when a later row already set its OLD term or when it would
-# close a loop with later rows (A -> B above B -> A).
-.kw_table_map <- function(table) {
+# close a loop with later rows (A -> B above B -> A). With `conflicts = "apart"`
+# (a decisions sheet, whose order is that of its groups) no row is preferred:
+# see .kw_table_map_apart().
+.kw_table_map <- function(table, conflicts = c("later", "apart")) {
+  conflicts <- match.arg(conflicts)
   old <- .kw_brackets(.kw_normalise(as.character(table$OLD)))$term
   new <- .kw_brackets(.kw_normalise(as.character(table$NEW)))$term
   keep <- !is.na(old) & !is.na(new) & nzchar(old) & nzchar(new) & old != new
   old <- old[keep]
   new <- new[keep]
+  if (conflicts == "apart") return(.kw_table_map_apart(old, new))
 
   state <- Reduce(\(acc, i) {
     o <- old[i]
@@ -358,6 +363,32 @@
   }
   map <- state$map
   stats::setNames(vapply(unname(map), .kw_follow, character(1), map = map), names(map))
+}
+
+# A decisions sheet as a map, deciding nothing the sheet leaves open. A term the sheet gives one name is merged
+# to it, chains resolved and loops broken as with "later". A term it gives several names (one spelling in two
+# groups) is merged only when every one of them ends at the same name through the rest of the sheet, which is
+# then no choice; otherwise it keeps its own spelling, and the warning names it with the names it was given.
+.kw_table_map_apart <- function(old, new) {
+  pairs <- unique(data.frame(old = old, new = new))
+  named <- tapply(pairs$new, factor(pairs$old, levels = unique(pairs$old)), unique, simplify = FALSE)
+  several <- lengths(named) > 1L
+  base <- .kw_table_map(data.frame(OLD = rep(names(named)[!several], lengths(named)[!several]),
+                                   NEW = unlist(named[!several], use.names = FALSE)), "later")
+  ends <- lapply(named[several], \(targets) unique(vapply(targets, .kw_follow, character(1), map = base)))
+  agreed <- lengths(ends) == 1L & names(ends) != vapply(ends, `[`, character(1), 1L)
+  open <- names(ends)[lengths(ends) > 1L]
+  if (length(open) > 0L) {
+    said <- vapply(open, \(term) sprintf("%s (%s)", term, paste(named[[term]], collapse = " or ")), character(1),
+                   USE.NAMES = FALSE)
+    warning(warningCondition(
+      sprintf("%d spelling(s) are given different names by the sheet and keep their own, such as %s%s",
+              length(open), paste(utils::head(said, 3L), collapse = "; "), if (length(open) > 3L) "; ..." else ""),
+      class = "scientometrics_replace_conflict", rows = said, call = NULL))
+  }
+  # Named also when empty, like every other map.
+  stats::setNames(c(unname(base), vapply(ends[agreed], `[`, character(1), 1L, USE.NAMES = FALSE)),
+                  c(names(base), names(ends)[agreed]))
 }
 
 # Follows a term through the map to its last replacement. The map has no
@@ -537,7 +568,7 @@
   take <- take | confirmed
   if (by_status) take <- take | (proposed & status == "name")
   merge <- if (any(take)) {
-    .kw_table_map(data.frame(OLD = keyword[take], NEW = name[take]))
+    .kw_table_map(data.frame(OLD = keyword[take], NEW = name[take]), "apart")
   } else {
     stats::setNames(character(), character())
   }
@@ -562,7 +593,7 @@
   status <- if ("status" %in% names(sheet)) tolower(trimws(as.character(sheet$status))) else rep("", nrow(sheet))
   status[is.na(status)] <- ""
   edited <- !is.na(new) & !is.na(old) & nzchar(new) & new != old
-  as_map <- \(rows) if (any(rows)) .kw_table_map(data.frame(OLD = old[rows], NEW = new[rows]))
+  as_map <- \(rows) if (any(rows)) .kw_table_map(data.frame(OLD = old[rows], NEW = new[rows]), "apart")
                     else stats::setNames(character(), character())
   list(merge = as_map(edited & status != "confirmed"), moved = as_map(edited & status == "confirmed"),
        apart = character())
@@ -1018,7 +1049,7 @@
 #' `level = "confirmed"`, missing or already existing with `"all"`, and a
 #' `min_papers` that is not one positive number; `scientometrics_missing_package`
 #' for `.xlsx` without readxl / writexl. Warns `scientometrics_replace_conflict`,
-#' listing each row, when `replace` has rows overridden by a later row.
+#' naming three of them, when `replace` has rows overridden by a later row.
 #'
 #' @references
 #' Broder, A. Z. (1997). On the resemblance and containment of documents.
@@ -1072,6 +1103,12 @@
 #' the data as it was before cleaning, with the same `columns` and `replace`
 #' as to [keyword_clean()]: a confirmed merge marked `no` can only be undone
 #' from there.
+#'
+#' The sheet decides nothing it leaves open: a keyword it gives two names is
+#' merged only when both end at one name through the rest of the sheet, and
+#' otherwise keeps its own, named by a warning of class
+#' `scientometrics_replace_conflict`. In a `replace` table the later row wins,
+#' for its order is the user's.
 #'
 #' @param data A bibliography ([data_tidy()], [data_read()]) or a bibliometrix
 #'   data frame, one row per paper.

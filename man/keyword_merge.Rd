@@ -95,6 +95,12 @@ capitals or spacing alone changes nothing. Rows are matched on
 the data as it was before cleaning, with the same \code{columns} and \code{replace}
 as to \code{\link[=keyword_clean]{keyword_clean()}}: a confirmed merge marked \code{no} can only be undone
 from there.
+
+The sheet decides nothing it leaves open: a keyword it gives two names is
+merged only when both end at one name through the rest of the sheet, and
+otherwise keeps its own, named by a warning of class
+\code{scientometrics_replace_conflict}. In a \code{replace} table the later row wins,
+for its order is the user's.
 }
 \examples{
 papers <- data_tidy(data.frame(

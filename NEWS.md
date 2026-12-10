@@ -2,6 +2,11 @@
 
 First CRAN release.
 
+* `keyword_merge()` and `institution_merge()` decide nothing the sheet leaves
+  open: a spelling the sheet gives two names (one spelling in two groups) is
+  merged only when both end at one name through the rest of the sheet, and
+  otherwise keeps its own spelling, named by the warning. The later row no
+  longer wins by its place in the sheet. In a `replace` table it still does.
 * The warning of class `scientometrics_replace_conflict` names three of the
   contradicting rows, not all of them; all are kept in the warning, as `rows`.
 * `data_read()` and `reference_read()` stop between two files only when the

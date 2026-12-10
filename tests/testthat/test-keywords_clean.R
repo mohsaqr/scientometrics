@@ -94,6 +94,37 @@ test_that("conflicting replacement rows warn and the later row wins", {
   expect_equal(kw_of(cleaned), "VIRTUAL AGENT")
 })
 
+test_that("a sheet decides nothing it leaves open: a spelling given two names keeps its own", {
+  sheet <- data.frame(OLD = c("STANFORD U", "STANFORD U", "STATE U NEW YORK", "STATE U NEW YORK", "SUNY SB", "PRINCETON U",
+                              "PRINCETON U", "PRINCETON"),
+                      NEW = c("STANFORD UNIVERSITY", "STANFORD", "STONY BROOK UNIVERSITY", "UNIVERSITY AT BUFFALO",
+                              "STONY BROOK UNIVERSITY", "PRINCETON UNIVERSITY", "PRINCETON", "PRINCETON UNIVERSITY"))
+  said <- expect_warning(map <- .kw_table_map(sheet, "apart"), class = "scientometrics_replace_conflict")
+  # Two names that end at different ones: no choice is made.
+  expect_false(any(c("STANFORD U", "STATE U NEW YORK") %in% names(map)))
+  expect_setequal(said$rows, c("STANFORD U (STANFORD UNIVERSITY or STANFORD)",
+                               "STATE U NEW YORK (STONY BROOK UNIVERSITY or UNIVERSITY AT BUFFALO)"))
+  expect_match(conditionMessage(said), "^2 spelling\\(s\\) are given different names by the sheet and keep their own")
+  # Two names that end at one through the sheet (PRINCETON -> PRINCETON UNIVERSITY): that one, as no choice.
+  expect_identical(map[["PRINCETON U"]], "PRINCETON UNIVERSITY")
+  # A term given one name is merged as before.
+  expect_identical(map[["SUNY SB"]], "STONY BROOK UNIVERSITY")
+  # Invariant: the order of the rows of a sheet changes nothing.
+  orders <- list(rev(seq_len(nrow(sheet))), c(5:8, 1:4), c(2, 1, 4, 3, 6, 5, 8, 7))
+  reordered <- suppressWarnings(lapply(orders, \(rows) .kw_table_map(sheet[rows, ], "apart")))
+  invisible(lapply(reordered, \(other) expect_identical(other[order(names(other))], map[order(names(map))])))
+  # A `replace` table keeps its order: the later row wins.
+  expect_identical(suppressWarnings(.kw_table_map(sheet))[["STANFORD U"]], "STANFORD")
+})
+
+test_that("a decisions sheet read with by_status leaves a spelling of two groups as written", {
+  sheet <- data.frame(group = c(1, 1, 2, 2), keyword = c("STANFORD UNIVERSITY", "STANFORD U", "STANFORD", "STANFORD U"),
+                      name = c("STANFORD UNIVERSITY", "STANFORD UNIVERSITY", "STANFORD", "STANFORD"),
+                      status = c("name", "confirmed", "name", "confirmed"), merge = NA)
+  expect_warning(read <- .kw_read_sheet(sheet, by_status = TRUE), class = "scientometrics_replace_conflict")
+  expect_named(read$merge, character())
+})
+
 test_that("many conflicting rows are said by their number and three of them, and all are kept in the warning", {
   olds <- sprintf("TERM %02d", 1:5)
   conflict <- data.frame(OLD = c(olds, olds), NEW = c(sprintf("FIRST %02d", 1:5), sprintf("LATER %02d", 1:5)))

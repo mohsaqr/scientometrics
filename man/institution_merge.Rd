@@ -109,7 +109,11 @@ hold also with \code{openalex = FALSE}; a \code{confirmed} row marked \code{no} 
 own name, also when it came to an identified institution by its address or
 name; a \code{needs_revision} row not marked \code{yes} is not merged. A merge of the
 sheet whose spelling is still an institution of the result raises a warning
-of class \code{scientometrics_merge_unapplied}. With \code{by = "edit"}, every row whose
+of class \code{scientometrics_merge_unapplied}. The sheet decides nothing it
+leaves open: a spelling it gives two names (one spelling in two groups) is
+merged only when both end at one name through the rest of the sheet, and
+otherwise keeps its own, named by a warning of class
+\code{scientometrics_replace_conflict}. With \code{by = "edit"}, every row whose
 \code{institution} no longer equals its untouched \code{institution_backup} becomes
 the new text; an edited \code{confirmed} row moves only that spelling, and the
 names of identified institutions never change. Pass the same arguments as
