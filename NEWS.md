@@ -1,4 +1,4 @@
-# scientometrics 0.6.5
+# scientometrics 0.6.6
 
 First CRAN release.
 
