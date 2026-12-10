@@ -66,7 +66,7 @@ test_that("the classes of UNCTAD hold for the countries of the bundled data and 
   expect_identical(class_of(south), rep("Global South", length(south)))
   # Every name of the list is one a country of the data can have.
   expect_identical(.cp_north, unique(.cp_key(.cp_north, "country")))
-  held <- unlist(.bb_paper_countries(.bb_check(computational_thinking)))
+  held <- .bb_paper_countries(.bb_check(computational_thinking))$name
   expect_no_message(.cp_north_south(computational_thinking, ";"))
   expect_true(length(held) > 700L)
 })

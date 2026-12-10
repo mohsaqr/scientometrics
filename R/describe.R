@@ -223,16 +223,22 @@
 .bb_paper_countries <- function(data, sep = ";") {
   cells <- as.character(data$AU_CO)
   # One split of the whole column, at `sep` and at "|" alike; each distinct name is cleaned once, not once per author.
-  parts <- strsplit(gsub("|", sep, cells, fixed = TRUE), sep, fixed = TRUE)
-  paper <- rep.int(seq_along(cells), lengths(parts))
+  # Only the cells that hold a "|" are rewritten, so the column is not copied.
+  barred <- which(grepl("|", cells, fixed = TRUE))
+  if (length(barred) > 0L) cells[barred] <- gsub("|", sep, cells[barred], fixed = TRUE)
+  parts <- strsplit(cells, sep, fixed = TRUE)
+  rm(cells)
+  paper <- rep.int(seq_along(parts), lengths(parts))
   name <- unlist(parts, use.names = FALSE) %||% character()
+  papers <- length(parts)
+  rm(parts)
   name <- .bb_on_unique(name, \(written) .bb_country_key(trimws(written)))
   kept <- !is.na(name) & nzchar(name)
   paper <- paper[kept]
   name <- name[kept]
   # A country written twice on a paper is one country of it, in the order of its first appearance.
   once <- .bb_first_pairs(paper, match(name, unique(name)), length(unique(name)))
-  list(paper = paper[once], name = name[once], count = tabulate(paper[once], nbins = length(cells)))
+  list(paper = paper[once], name = name[once], count = tabulate(paper[once], nbins = papers))
 }
 
 # ---- tokens --------------------------------------------------------------------

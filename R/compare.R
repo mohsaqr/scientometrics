@@ -80,8 +80,8 @@
                     paste(utils::head(unknown, 5L), collapse = ", "), if (length(unknown) > 5L) ", ..." else ""))
   }
   held <- held[known, , drop = FALSE]
-  north <- seq_along(countries) %in% held$row[held$country %in% .cp_north]
-  south <- seq_along(countries) %in% held$row[!(held$country %in% .cp_north)]
+  north <- seq_along(countries$count) %in% held$row[held$country %in% .cp_north]
+  south <- seq_along(countries$count) %in% held$row[!(held$country %in% .cp_north)]
   placed <- which(north | south)
   label <- ifelse(north & south, "South and North", ifelse(south, "Global South", "Global North"))[placed]
   data.frame(row = placed, key = toupper(label), label = label, stringsAsFactors = FALSE)

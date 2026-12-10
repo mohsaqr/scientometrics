@@ -362,6 +362,8 @@
     opening <- share$year == min(seen$year)
     share[opening, c("value", "conf_low", "conf_high", "part")] <- NA_real_
     series$first_time_authors <- share
+    # The authorships are not needed past here: freed before the countries are read.
+    rm(long, author, once, seen, first, new)
   }
   if (has("AU_CO")) {
     countries <- .bb_paper_countries(data, sep)$count
