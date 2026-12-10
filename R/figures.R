@@ -422,10 +422,11 @@
   .bb_one_string(sep, "sep")
   counted <- .bb_table(data, what, column, sep, remove, "combinations")
   kept <- min(entries, length(counted$name))
-  held <- unique(data.frame(row = counted$row, code = counted$code)[counted$code <= kept, ])
-  held <- held[order(held$row, held$code), ]
-  set <- vapply(split(held$code, held$row), paste, character(1), collapse = " ")
-  tally <- sort(table(set), decreasing = TRUE)
+  followed <- counted$code <= kept
+  row <- counted$row[followed]
+  code <- counted$code[followed]
+  once <- .bb_first_pairs(row, code, max(kept, 1L))
+  tally <- .bb_combination_tally(row[once], code[once], kept, nrow(data))
   # Among equals, the smaller combination first, then the more frequent entries.
   # A table of nothing has no names.
   combined <- names(tally) %||% character()
@@ -1257,4 +1258,26 @@ plot_bands <- function(x, marks = c("ticks", "dots", "points", "lines"), unit = 
       ggplot2::theme(legend.position = "bottom")
   }
   .bb_uniform(figure)
+}
+
+# The papers of each combination of followed entries: a table named by the codes of each combination, in
+# increasing order and parted by spaces ("1 3"), as table() of those texts would be. A paper's combination is
+# one number, a bit for each of up to 52 entries, so no text is made for each paper; past 52, the texts are made.
+.bb_combination_tally <- function(row, code, kept, papers) {
+  if (length(row) == 0L) return(table(character()))
+  if (kept > 52L) {
+    by_paper <- order(row, code, method = "radix")
+    return(table(vapply(split(code[by_paper], row[by_paper]), paste, character(1), collapse = " ")))
+  }
+  mask <- .bb_sum_by(2^(code - 1), row, papers)
+  mask <- mask[mask > 0]
+  sets <- unique(mask)
+  named <- vapply(sets, \(set) paste(which(.bb_bits(set, kept)), collapse = " "),
+                  character(1))
+  structure(tabulate(match(mask, sets), nbins = length(sets)), names = named, class = "table")
+}
+
+# The bits of a whole number below 2^52, from the lowest: whether each of the first `bits` powers of 2 is in it.
+.bb_bits <- function(number, bits) {
+  floor(number / 2^(seq_len(bits) - 1L)) %% 2 == 1
 }

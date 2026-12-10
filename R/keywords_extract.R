@@ -63,7 +63,8 @@
   phrases <- .kx_phrases(tokens)
   phrases <- phrases[phrases$size <= ngrams, ]
   kept <- tokens[tokens$run %in% phrases$run, ]
-  key <- match(paste(kept$doc, kept$word, sep = "\r"), unique(paste(kept$doc, kept$word, sep = "\r")))
+  key <- .bb_pair_key(kept$doc, kept$word)
+  key <- match(key, unique(key))
   frequency <- tabulate(key)
   degree <- .bb_sum_by(phrases$size[match(kept$run, phrases$run)], key, length(frequency))
   runs <- match(kept$run, phrases$run)
@@ -99,7 +100,7 @@
   # Enough words in the texts, but in no text as many in a row.
   if (length(start) == 0L) return(data.frame(doc = integer(), phrase = character(), score = numeric(), stringsAsFactors = FALSE))
   phrase <- do.call(paste, lapply(seq_len(ngrams) - 1L, \(step) tokens$word[start + step]))
-  pair <- paste(tokens$doc[start], phrase, sep = "\r")
+  pair <- .bb_pair_key(tokens$doc[start], phrase)
   first <- !duplicated(pair)
   data.frame(doc = tokens$doc[start][first], phrase = phrase[first], score = as.numeric(tabulate(match(pair, pair[first]))),
              stringsAsFactors = FALSE)
@@ -109,7 +110,7 @@
 # in a text, times the logarithm of the texts over the texts that have it.
 .kx_tfidf <- function(tokens, ngrams, n_docs) {
   grams <- .kx_grams(tokens, ngrams)
-  pair <- paste(grams$doc, grams$phrase, sep = "\r")
+  pair <- .bb_pair_key(grams$doc, grams$phrase)
   first <- !duplicated(pair)
   counted <- data.frame(doc = grams$doc[first], phrase = grams$phrase[first],
                         tf = tabulate(match(pair, pair[first])), stringsAsFactors = FALSE)
@@ -123,7 +124,7 @@
 # other in one run, weighted by the times they are. A word with no edge shares its
 # weight among the words of its text. Scores add to 1 in each text.
 .kx_pagerank <- function(tokens, window, damping = 0.85, tolerance = 1e-8, most = 200L) {
-  node_key <- paste(tokens$doc, tokens$word, sep = "\r")
+  node_key <- .bb_pair_key(tokens$doc, tokens$word)
   nodes <- unique(node_key)
   node <- match(node_key, nodes)
   node_doc <- tokens$doc[!duplicated(node_key)]
@@ -300,13 +301,13 @@ keyword_extract <- function(data, method = c("rake", "tfidf", "textrank", "ngram
   ranked <- switch(method, rake = .kx_rake(tokens, ngrams), tfidf = .kx_tfidf(tokens, ngrams, with_text),
                    textrank = .kx_textrank(tokens, ngrams, window), ngrams = .kx_ngrams(tokens, ngrams))
   # One row per text and phrase: a phrase written twice in a text is one keyword of it.
-  ranked <- ranked[!duplicated(paste(ranked$doc, ranked$phrase, sep = "\r")), ]
+  ranked <- ranked[.bb_first_of(ranked$doc, ranked$phrase), ]
   least <- if (with_text == 1L) 1 else min_papers
   in_papers <- tabulate(match(ranked$phrase, unique(ranked$phrase)))[match(ranked$phrase, unique(ranked$phrase))]
   ranked <- ranked[in_papers >= least, ]
   # Best first; among equals, the first written.
   ranked <- ranked[order(ranked$doc, -round(ranked$score, 10L), seq_len(nrow(ranked)), method = "radix"), ]
-  ranked$rank <- stats::ave(ranked$doc, ranked$doc, FUN = seq_along)
+  ranked$rank <- .bb_occurrence(ranked$doc)
   ranked <- ranked[ranked$rank <= n, ]
   message(sprintf("keyword_extract: %s: %s of %s papers have text in `%s`; %s keywords, %s distinct, for %s papers",
                   method, format(with_text, big.mark = ","), format(nrow(papers), big.mark = ","), column,

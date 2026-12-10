@@ -481,7 +481,9 @@
   }
   table <- if (!"ids" %in% kinds) .au_id_table(papers, column, sep)
   by_id <- if (!is.null(table) && nrow(table) > 0L) {
-    seen <- unique(data.frame(name = match(table$name, distinct$values), id = table$id))
+    name <- match(table$name, distinct$values)
+    once <- .bb_first_of(name, table$id)
+    seen <- data.frame(name = name[once], id = table$id[once])
     seen <- seen[!is.na(seen$name) & !is.na(seen$id) & nzchar(seen$id), ]
     best <- seen[order(seen$id, -distinct$papers[seen$name], seen$name, method = "radix"), ]
     best <- best[!duplicated(best$id), ]
@@ -1147,8 +1149,8 @@ reference_clean <- function(data, include = "conservative", decisions = NULL, fi
   head_of <- match(form, parsed$reference)
   # The papers of a group: one that cites two of its spellings is one paper.
   works <- match(group, unique(group))
-  once <- unique(data.frame(paper = distinct$cited$paper, work = works[distinct$code]))
-  cited <- tabulate(once$work, nbins = max(works))[works]
+  work_of <- works[distinct$code]
+  cited <- tabulate(work_of[.bb_first_of(distinct$cited$paper, work_of)], nbins = max(works))[works]
   a <- head_of[found$from]
   b <- head_of[found$to]
   keep <- a != b & cited[a] >= min_papers & cited[b] >= min_papers

@@ -227,10 +227,19 @@ network_of <- function(data,
   kept_first <- min(n, length(first$name))
   kept_second <- min(by_n, length(second$name))
   # One row per paper and entry, the followed entries only; a paper counts once for a pair.
-  left <- unique(data.frame(row = first$row, a = first$code)[first$code <= kept_first, ])
-  right <- unique(data.frame(row = second$row, b = second$code)[second$code <= kept_second, ])
-  pairs <- merge(left, right, by = "row")
-  cell <- (pairs$a - 1L) * kept_second + pairs$b
+  # The followed entries of each paper, each once.
+  followed <- \(counted, kept) {
+    inside <- counted$code <= kept
+    row <- counted$row[inside]
+    code <- counted$code[inside]
+    once <- .bb_first_pairs(row, code, max(kept, 1L))
+    list(row = row[once], code = code[once])
+  }
+  left <- followed(first, kept_first)
+  right <- followed(second, kept_second)
+  # Each followed entry of a paper with each followed entry of the other field on it, as numbers, without a join.
+  pairs <- .bb_spread_by_row(left$row, left$code, right$row, right$code, nrow(data))
+  cell <- (pairs$code - 1L) * kept_second + pairs$value
   papers <- tabulate(cell, nbins = kept_first * kept_second)
   table <- data.frame(name = rep(first$name[seq_len(kept_first)], each = kept_second),
                       by = rep(second$name[seq_len(kept_second)], times = kept_first),

@@ -619,7 +619,8 @@ reference_age <- function(data, recent = 5, old = 10, window = 100, identity = c
 # The class of each unit in each year it appears (as authorship_turnover() reads authors): `newcomer` (first
 # year, seen later), `transient` (one year only), `terminator` (seen before, not after), `continuant`.
 .rf_demography <- function(unit, year, window) {
-  seen <- unique(data.frame(unit = unit, year = year, stringsAsFactors = FALSE))
+  once <- .bb_first_of(unit, year)
+  seen <- data.frame(unit = unit[once], year = year[once], stringsAsFactors = FALSE)
   seen <- seen[order(seen$unit, seen$year, method = "radix"), , drop = FALSE]
   rows <- nrow(seen)
   same <- seen$unit[-1L] == seen$unit[-rows]

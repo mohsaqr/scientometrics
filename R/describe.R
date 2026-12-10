@@ -218,11 +218,21 @@
 # The distinct countries of each paper, from `country` (AU_CO): one entry per author. An author at addresses in
 # two countries is written "Finland | Sweden", and one country written two ways (Turkey, Tuerkiye; United
 # States, USA) is one country, by the names of the map. A paper without a country gives none.
+# Long, not a list per paper: `paper` and `name`, one element per country of a paper, the papers in order and
+# each paper's countries in the order written; `count`, the countries of each paper.
 .bb_paper_countries <- function(data, sep = ";") {
-  lapply(strsplit(as.character(data$AU_CO), sep, fixed = TRUE), \(co) {
-    co <- trimws(unlist(strsplit(co[!is.na(co)], "|", fixed = TRUE)))
-    unique(.bb_country_key(co[nzchar(co)]))
-  })
+  cells <- as.character(data$AU_CO)
+  # One split of the whole column, at `sep` and at "|" alike; each distinct name is cleaned once, not once per author.
+  parts <- strsplit(gsub("|", sep, cells, fixed = TRUE), sep, fixed = TRUE)
+  paper <- rep.int(seq_along(cells), lengths(parts))
+  name <- unlist(parts, use.names = FALSE) %||% character()
+  name <- .bb_on_unique(name, \(written) .bb_country_key(trimws(written)))
+  kept <- !is.na(name) & nzchar(name)
+  paper <- paper[kept]
+  name <- name[kept]
+  # A country written twice on a paper is one country of it, in the order of its first appearance.
+  once <- .bb_first_pairs(paper, match(name, unique(name)), length(unique(name)))
+  list(paper = paper[once], name = name[once], count = tabulate(paper[once], nbins = length(cells)))
 }
 
 # ---- tokens --------------------------------------------------------------------
@@ -521,7 +531,61 @@
 # The first appearance of each distinct pair of two positive whole numbers, `second` at most `of`: one
 # number per pair, so no data frame is pasted into text to find the pairs.
 .bb_first_pairs <- function(first, second, of) {
-  !duplicated((as.numeric(first) - 1) * of + second)
+  if (length(first) == 0L) return(logical())
+  # A bound below a value would make two pairs one number: a fault of the caller, never a result.
+  stopifnot("`second` must be at most `of`" = max(second) <= of)
+  # One number per pair while the numbers stay exact; past that, the pairs are sorted and compared.
+  if (as.numeric(max(first)) * of < 2^52) return(!duplicated((as.numeric(first) - 1) * of + second))
+  by_pair <- order(first, second, method = "radix")
+  same <- c(FALSE, first[by_pair][-1L] == first[by_pair][-length(first)] &
+                   second[by_pair][-1L] == second[by_pair][-length(first)])
+  kept <- logical(length(first))
+  kept[by_pair] <- !same
+  kept
+}
+
+# The first appearance of each distinct pair of values of two vectors of any type (NA a value like any other):
+# unique() of a data frame of the two, as an index, without pasting the rows into text.
+.bb_first_of <- function(first, second) {
+  !duplicated(.bb_pair_key(first, second))
+}
+
+# One number for each pair of values of two vectors of any type (NA a value like any other): equal pairs, equal
+# numbers. To match the pairs of two sets, key them together: .bb_pair_key(c(a1, a2), c(b1, b2)). Used where
+# paste(first, second) would make a text for every pair.
+.bb_pair_key <- function(first, second) {
+  one <- match(first, unique(first))
+  other <- match(second, unique(second))
+  of <- max(other, 0L)
+  if (as.numeric(max(one, 0L)) * of < 2^52) return((as.numeric(one) - 1) * of + other)
+  # Past the exact range of one number: the pairs numbered in sorted order.
+  by_pair <- order(one, other, method = "radix")
+  fresh <- c(TRUE, one[by_pair][-1L] != one[by_pair][-length(one)] | other[by_pair][-1L] != other[by_pair][-length(one)])
+  key <- numeric(length(one))
+  key[by_pair] <- cumsum(fresh)
+  key
+}
+
+# The place of each element among the elements of its group, in their order: stats::ave(x, group, FUN =
+# seq_along) without a call for each group. NA is a group like any other.
+.bb_occurrence <- function(group) {
+  code <- match(group, unique(group))
+  place <- integer(length(code))
+  place[order(code, method = "radix")] <- sequence(tabulate(code, nbins = max(code, 0L)))
+  place
+}
+
+# The running sum of `x` within each group, in the order of the elements: stats::ave(x, group, FUN = cumsum)
+# without a call for each group. Whole numbers stay whole numbers.
+.bb_cumsum_by <- function(x, group) {
+  code <- match(group, unique(group))
+  by_group <- order(code, method = "radix")
+  size <- tabulate(code, nbins = max(code, 0L))
+  running <- cumsum(as.numeric(x[by_group]))
+  ends <- cumsum(size)
+  summed <- numeric(length(x))
+  summed[by_group] <- running - rep.int(c(0, running[ends])[seq_along(size)], size)
+  if (is.integer(x)) as.integer(summed) else summed
 }
 
 # The smallest `value` of each of `bins` groups numbered by `code` (the largest, with `largest`); NA for a
@@ -2641,8 +2705,8 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
   # A single-country paper names one country, however many authors, addresses or spellings name it. A paper
   # whose authors have no country is known by its corresponding author's alone: one country, not several, unless
   # that author is in two.
-  one_country <- lengths(.bb_paper_countries(data)) <= 1L &
-    lengths(.bb_paper_countries(data.frame(AU_CO = data$AU1_CO))) <= 1L
+  one_country <- .bb_paper_countries(data)$count <= 1L &
+    .bb_paper_countries(data.frame(AU_CO = data$AU1_CO))$count <= 1L
   # A label repeated on single-country records would give a country more of them than it has papers.
   scp <- pmin(tabulate(code[one_country[row]], nbins = length(counted$name)), counted$papers)
   table <- data.frame(rank = rank(-counted$papers, ties.method = "min"),
@@ -2946,9 +3010,9 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
 
   placed <- if (has("AU_CO")) {
     per_paper <- .bb_paper_countries(data, sep)
-    with_country <- sum(lengths(per_paper) > 0L)
-    several <- sum(lengths(per_paper) > 1L)
-    list(row("Collaboration", "Countries (of all authors)", length(unique(unlist(per_paper)))),
+    with_country <- sum(per_paper$count > 0L)
+    several <- sum(per_paper$count > 1L)
+    list(row("Collaboration", "Countries (of all authors)", length(unique(per_paper$name))),
          row("Collaboration", "Papers with a country", with_country, share(with_country)),
          row("Collaboration", "Papers with authors in several countries", several, share(several, with_country)))
   }
@@ -3652,7 +3716,7 @@ source_bradford <- function(data, n = 20, span = NULL) {
     term <- .bb_one_spelling(.bb_on_unique(as.character(unlist(parts, use.names = FALSE)), trimws))
     # The byline is its authors, each once: a blank entry is no author, and an author written twice on a paper
     # has that paper once and is one author of its team. Read before `remove`, which does not make a team smaller.
-    written <- !is.na(term) & nzchar(term) & !duplicated(paste(row, term, sep = "\r"))
+    written <- !is.na(term) & nzchar(term) & .bb_first_of(row, term)
     row <- row[written]
     term <- term[written]
     authors_of <- tabulate(row, nbins = nrow(data))

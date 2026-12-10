@@ -57,7 +57,7 @@
   quotes <- integer(length(lines))
   quoting <- which(outside & grepl("\"", plain, fixed = TRUE))
   quotes[quoting] <- vapply(quoting, \(i) sum(inner(i)$quote), integer(1))
-  before <- stats::ave(quotes, cumsum(depth$start == 0L), FUN = \(count) cumsum(count) - count)
+  before <- .bb_cumsum_by(quotes, cumsum(depth$start == 0L)) - quotes
   cut <- lapply(which(several), \(i) {
     line <- inner(i)
     open <- (before[i] + cumsum(line$quote)) %% 2L == 0L

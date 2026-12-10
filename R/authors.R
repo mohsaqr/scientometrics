@@ -454,7 +454,7 @@ authorship_turnover <- function(data, window = NULL, gender = NULL, sep = ";", s
   if (!is.null(window)) .bb_whole(window, "window")
   data <- .bb_span(.bb_check(data), span)
   long <- .ay_long(data, sep, "authorship_turnover")
-  seen <- unique(long[c("author", "year")])
+  seen <- long[.bb_first_of(long$author, long$year), c("author", "year")]
   seen <- seen[order(seen$author, seen$year, method = "radix"), ]
   rows <- nrow(seen)
   same <- seen$author[-1L] == seen$author[-rows]
@@ -502,10 +502,12 @@ authorship_turnover <- function(data, window = NULL, gender = NULL, sep = ";", s
   one <- \(s) {
     inside <- size == s
     members <- matrix(code[inside], nrow = s)
-    index <- utils::combn(s, 2L)
-    a <- members[index[1L, ], , drop = FALSE]
-    b <- members[index[2L, ], , drop = FALSE]
-    data.frame(paper = rep(paper[inside][seq.int(1L, sum(inside), by = s)], each = ncol(index)),
+    # The pairs of places on a byline of `s`, in the order of utils::combn(s, 2), without its loop.
+    one_place <- rep.int(seq_len(s - 1L), seq.int(s - 1L, 1L))
+    other_place <- sequence(seq.int(s - 1L, 1L), from = seq.int(2L, s))
+    a <- members[one_place, , drop = FALSE]
+    b <- members[other_place, , drop = FALSE]
+    data.frame(paper = rep(paper[inside][seq.int(1L, sum(inside), by = s)], each = length(one_place)),
                low = as.vector(pmin(a, b)), high = as.vector(pmax(a, b)))
   }
   do.call(rbind, lapply(sizes, one))
@@ -626,8 +628,9 @@ authorship_joiners <- function(data, burn_in = 1, repeat_links = FALSE, gender =
     prior <- earliest[match(key, key[by_year][!duplicated(key[by_year])])] < pair_year
     prior_links <- tabulate(pairs$paper[prior], nbins = length(paper_year))
     # The authors of a paper with a prior link to another author of it, each once.
-    ends <- unique(data.frame(paper = rep(pairs$paper[prior], 2L), author = c(pairs$low[prior], pairs$high[prior])))
-    touched <- tabulate(ends$paper, nbins = length(paper_year))
+    ends <- rep(pairs$paper[prior], 2L)
+    touched <- tabulate(ends[.bb_first_pairs(ends, c(pairs$low[prior], pairs$high[prior]), max(code))],
+                        nbins = length(paper_year))
   }
   multi <- paper_size > 1L
   links <- choose(paper_size, 2L)

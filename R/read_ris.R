@@ -48,8 +48,10 @@
   first_line <- match(as.integer(names(one_field)), field)
   long <- data.frame(record = record[first_line], tag = tag_of[first_line], value = unname(one_field),
                      stringsAsFactors = FALSE)
-  slot <- paste(long$record, long$tag, sep = "\r")
-  joined <- vapply(split(long$value, factor(slot, levels = unique(slot))), paste, character(1), collapse = "; ")
+  # Each record's tag, numbered in the order the lines come.
+  slot <- .bb_pair_key(long$record, long$tag)
+  slot <- match(slot, unique(slot))
+  joined <- vapply(split(long$value, slot), paste, character(1), collapse = "; ")
   first <- !duplicated(slot)
   .wos_table(long$record[first], long$tag[first], unname(joined), max(record))
 }

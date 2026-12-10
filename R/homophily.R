@@ -76,8 +76,10 @@
 # equals. The strata are numbered as the papers come; their rank is by year and journal, so that the order of the
 # papers does not say where an author belongs.
 .hm_author_stratum <- function(who, stratum, rank = seq_len(max(stratum))) {
-  pairs <- unique(data.frame(who = who, stratum = stratum))
-  pairs$places <- tabulate(match(paste(who, stratum), paste(pairs$who, pairs$stratum)))
+  key <- .bb_pair_key(who, stratum)
+  once <- !duplicated(key)
+  pairs <- data.frame(who = who[once], stratum = stratum[once])
+  pairs$places <- tabulate(match(key, key[once]), nbins = sum(once))
   pairs <- pairs[order(pairs$who, -pairs$places, rank[pairs$stratum], method = "radix"), ]
   pairs$stratum[!duplicated(pairs$who)]
 }

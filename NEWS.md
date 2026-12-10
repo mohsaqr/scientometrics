@@ -2,6 +2,20 @@
 
 First CRAN release.
 
+* Analyses of large corpora need less memory and time. Every place that found
+  distinct pairs with `unique()` of a data frame, joined with `merge()`, keyed
+  pairs by pasting them into text, or ran `stats::ave()` or `tapply()` once
+  per paper, author or record now works on whole-number keys: the per-paper
+  countries (field and authorship trends, country collaboration), the authors
+  of each year (trends, turnover, joiners), the pairs of authors of a byline,
+  `*_combinations()`, `keyword_cooccurrence()`, the references,
+  `citation_disruption()`, `citation_local()`, `reference_clean()`, the themes,
+  `keyword_extract()` and the Web of Science, PubMed and RIS readers. On
+  200,000 papers the peak of `data_descriptives()` fell from 661 to 435 MB,
+  `country_collaboration()` from 532 to 357 MB (7.9 to 0.8 seconds),
+  `authorship_joiners()` from 906 to 666 MB and the combinations by half. The
+  results are the same: every analysis was compared on one corpus with the
+  version before.
 * `data_descriptives()` needs a fifth of the memory it needed: the tables of
   entries find each entry's papers, years and authors on whole numbers, without
   `unique()` and `merge()` of data frames of the papers and their entries. On a

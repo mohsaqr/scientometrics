@@ -61,8 +61,10 @@
   link_code <- code_of(links$reference)
   self_code <- code_of(itself$reference)
   # The papers each work is matched to, by any of its spellings, in any paper.
-  alias <- unique(data.frame(code = c(link_code, self_code), node = c(links$cited, itself$citing)))
-  alias <- alias[!is.na(alias$code), , drop = FALSE]
+  alias_code <- c(link_code, self_code)
+  alias_node <- c(links$cited, itself$citing)
+  once <- .bb_first_of(alias_code, alias_node) & !is.na(alias_code)
+  alias <- data.frame(code = alias_code[once], node = alias_node[once])
   targets <- tabulate(alias$code, nbins = length(works))
   target <- rep(NA_integer_, length(works))
   one <- alias[targets[alias$code] == 1L, , drop = FALSE]
@@ -75,19 +77,26 @@
   to[differs] <- NA_integer_
   # Coverage is read occurrence by occurrence: a spelling matched to a paper, or to the paper that holds it, is
   # that citation; another spelling with the same key is not covered by it (it may state another DOI).
-  occurrence <- paste(pieces$paper, pieces$reference, sep = "\r")
-  self <- (!is.na(to) & to == pieces$paper) | occurrence %in% paste(itself$citing, itself$reference, sep = "\r")
+  # Each pair of paper and reference as one number, keyed together so that the three sets can be matched.
+  keyed <- .bb_pair_key(c(pieces$paper, itself$citing, links$citing), c(pieces$reference, itself$reference, links$reference))
+  occurrence <- keyed[seq_len(nrow(pieces))]
+  in_itself <- keyed[nrow(pieces) + seq_len(nrow(itself))]
+  in_links <- keyed[nrow(pieces) + nrow(itself) + seq_len(nrow(links))]
+  self <- (!is.na(to) & to == pieces$paper) | occurrence %in% in_itself
   aliased <- !self & !is.na(to)
-  covered <- !self & is.na(to) & occurrence %in% paste(links$citing, links$reference, sep = "\r")
+  covered <- !self & is.na(to) & occurrence %in% in_links
   outside <- !self & !aliased & !covered
-  explicit <- unique(data.frame(citing = links$citing, cited = links$cited))
-  added <- data.frame(citing = pieces$paper[aliased], cited = to[aliased])
-  paper_edges <- unique(rbind(explicit, added))
-  rownames(paper_edges) <- NULL
-  work_edges <- unique(pieces[outside, c("paper", "code"), drop = FALSE])
-  rownames(work_edges) <- NULL
+  explicit <- sum(.bb_first_of(links$citing, links$cited))
+  citing <- c(links$citing, pieces$paper[aliased])
+  cited <- c(links$cited, to[aliased])
+  once <- .bb_first_of(citing, cited)
+  paper_edges <- data.frame(citing = citing[once], cited = cited[once])
+  paper <- pieces$paper[outside]
+  code <- pieces$code[outside]
+  once <- .bb_first_of(paper, code)
+  work_edges <- data.frame(paper = paper[once], code = code[once])
   list(paper_edges = paper_edges, work_edges = work_edges, works = length(works),
-       self = length(unique(occurrence[self])), aliased = nrow(paper_edges) - nrow(explicit))
+       self = length(unique(occurrence[self])), aliased = nrow(paper_edges) - explicit)
 }
 
 # (n_i - n_j) / (n_i + n_j + n_k), NA where the denominator is 0.

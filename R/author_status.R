@@ -210,8 +210,10 @@
     earliest <- pair_year[by_year][!duplicated(key[by_year])]
     prior <- earliest[match(key, key[by_year][!duplicated(key[by_year])])] < pair_year
     prior_links <- tabulate(pairs$paper[prior], nbins = length(paper_year))
-    ends <- unique(data.frame(paper = rep(pairs$paper[prior], 2L), author = c(pairs$low[prior], pairs$high[prior])))
-    touched <- tabulate(ends$paper, nbins = length(paper_year))
+    # The authors of a paper with a prior link to another author of it, each once.
+    ends <- rep(pairs$paper[prior], 2L)
+    touched <- tabulate(ends[.bb_first_pairs(ends, c(pairs$low[prior], pairs$high[prior]), max(code))],
+                        nbins = length(paper_year))
   }
   multi <- paper_size > 1L
   data.frame(year = paper_year, size = paper_size,
@@ -237,8 +239,10 @@
 # dated papers: the history of an author is read before the span, and the flows look past it.
 .as_yearly <- function(long, data, years, conf_level, period, window, top, sep, detailed) {
   code <- match(long$author, unique(long$author))
-  seen <- unique(data.frame(author = code, year = long$year))
-  first_year <- as.vector(tapply(long$year, code, min))
+  # Each author once in each year of a paper.
+  once <- .bb_first_of(code, long$year)
+  seen <- list(author = code[once], year = long$year[once])
+  first_year <- .bb_extreme_by(long$year, code, max(code, 0L))
   first_data <- min(long$year)
   first_paper <- !duplicated(long$paper)
   paper_year <- long$year[first_paper]
@@ -253,7 +257,7 @@
 
   # An author is new in the year of the first paper the data holds; the first year of the data has no earlier one.
   opening <- years == first_data
-  new <- .ft_share(seen$year, years, first_year[seen$author] == seen$year, rep(TRUE, nrow(seen)), conf_level)
+  new <- .ft_share(seen$year, years, first_year[seen$author] == seen$year, rep(TRUE, length(seen$year)), conf_level)
   new[opening, c("value", "conf_low", "conf_high", "part")] <- NA_real_
   series$first_time_authors <- new
   series$papers_per_author <- .ft_rows(years, ratio(papers, authors), n = authors)
@@ -304,13 +308,14 @@
     # The countries of every dated paper, with or without authors read.
     year <- .bb_near_years(data$PY)
     of_paper <- .bb_paper_countries(data, sep)
-    spread_over <- lengths(of_paper)
+    spread_over <- of_paper$count
     located <- spread_over > 0L
     series$international_collaboration <- .ft_share(year, years, spread_over > 1L, located, conf_level)
     series$multilateral <- .ft_share(year, years, spread_over > 2L, located, conf_level)
     series$countries_per_paper <- .ft_mean(year, years, ifelse(located, spread_over, NA_real_), conf_level)
-    present <- unique(data.frame(year = rep(year, spread_over), country = unlist(of_paper, use.names = FALSE)))
-    active <- .ft_count(present$year, years, rep(TRUE, nrow(present)))
+    present_year <- year[of_paper$paper]
+    present_year <- present_year[.bb_first_of(present_year, of_paper$name)]
+    active <- .ft_count(present_year, years, rep(TRUE, length(present_year)))
     series$countries <- .ft_rows(years, active, n = active)
   }
 

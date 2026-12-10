@@ -45,10 +45,12 @@
   # Each author opens with FAU (PubMed) or, in a record without FAU (ERIC, the older records of PubMed), with AU;
   # the AU, AUID and AD after it are that author's.
   has_full <- long$record %in% long$record[long$tag == "FAU"]
-  author <- stats::ave(as.integer(long$tag == ifelse(has_full, "FAU", "AU")), long$record, FUN = cumsum)
+  author <- .bb_cumsum_by(as.integer(long$tag == ifelse(has_full, "FAU", "AU")), long$record)
   # Every tag of a record, its values joined with "; ".
-  slot <- paste(long$record, long$tag, sep = "\r")
-  joined <- vapply(split(long$value, factor(slot, levels = unique(slot))), .rd_join, character(1))
+  # Each record's tag, numbered in the order the lines come.
+  slot <- .bb_pair_key(long$record, long$tag)
+  slot <- match(slot, unique(slot))
+  joined <- vapply(split(long$value, slot), .rd_join, character(1))
   first <- !duplicated(slot)
   raw <- .wos_table(long$record[first], long$tag[first], unname(joined), n)
   # Long texts keep their ";" (an abstract, a title).
@@ -217,8 +219,10 @@
   joined <- vapply(split(value[keep], field[keep]), paste, character(1), collapse = " ")
   at <- match(as.integer(names(joined)), field)
   long <- data.frame(record = record[at], tag = tag[at], value = unname(joined), stringsAsFactors = FALSE)
-  slot <- paste(long$record, long$tag, sep = "\r")
-  merged <- vapply(split(long$value, factor(slot, levels = unique(slot))), paste, character(1), collapse = "; ")
+  # Each record's tag, numbered in the order the lines come.
+  slot <- .bb_pair_key(long$record, long$tag)
+  slot <- match(slot, unique(slot))
+  merged <- vapply(split(long$value, slot), paste, character(1), collapse = "; ")
   first <- !duplicated(slot)
   raw <- .wos_table(long$record[first], long$tag[first], unname(merged), max(record))
   papers <- raw

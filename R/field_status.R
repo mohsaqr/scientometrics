@@ -353,16 +353,18 @@
     # An author is new in the year of the first paper the data holds: read among all the years of the data,
     # the years before the span too. The first year of the data has nothing before it.
     long <- .ay_long(data, sep, "field_trends")
-    seen <- unique(long[c("author", "year")])
-    first <- tapply(seen$year, seen$author, min)
-    new <- unname(first[seen$author]) == seen$year
-    share <- .ft_share(seen$year, years, new, rep(TRUE, nrow(seen)), conf_level)
+    author <- match(long$author, unique(long$author))
+    once <- .bb_first_of(author, long$year)
+    seen <- list(author = author[once], year = long$year[once])
+    first <- .bb_extreme_by(seen$year, seen$author, max(seen$author, 0L))
+    new <- first[seen$author] == seen$year
+    share <- .ft_share(seen$year, years, new, rep(TRUE, length(seen$year)), conf_level)
     opening <- share$year == min(seen$year)
     share[opening, c("value", "conf_low", "conf_high", "part")] <- NA_real_
     series$first_time_authors <- share
   }
   if (has("AU_CO")) {
-    countries <- lengths(.bb_paper_countries(data, sep))
+    countries <- .bb_paper_countries(data, sep)$count
     series$international_collaboration <- .ft_share(year, years, countries > 1L, dated & countries > 0L, conf_level)
   }
   if (references && has("CR") && any(filled("CR"))) {

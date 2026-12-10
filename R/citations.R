@@ -1134,7 +1134,8 @@ reference_years <- function(data, cited_span = NULL, median_window = c("centered
           # citation_disruption() leaves such a reference out of its citation graph.
           exact <- abs(hits$share[keep] - 1) < sqrt(.Machine$double.eps)
           rank <- ifelse(exact, 0, 1e6) + hits$part[keep] * 1e3 - lengths(words)[keep]
-          best <- if (nrow(kept) > 0L) stats::ave(rank, kept$spelling, FUN = min) else rank
+          spelling <- match(kept$spelling, unique(kept$spelling))
+          best <- if (nrow(kept) > 0L) .bb_extreme_by(rank, spelling, max(spelling))[spelling] else rank
           kept[rank == best, , drop = FALSE]
         }
       }
@@ -1943,9 +1944,10 @@ citation_historiograph <- function(data, n = 20, min_lcs = 1, references = "refe
   works <- data.frame(id = unique(outside$work), stringsAsFactors = FALSE)
   works$year <- as.integer(unname(year_of[works$id]))
   # A work is shown under the reference written most often, the first in code-point order of those level.
-  uses <- unique(outside[c("work", "reference")])
-  written_as <- \(rows) paste(rows$work, rows$reference, sep = "\r")
-  uses$times <- tabulate(match(written_as(outside), written_as(uses)), nbins = nrow(uses))
+  key <- .bb_pair_key(outside$work, outside$reference)
+  once <- !duplicated(key)
+  uses <- outside[once, c("work", "reference")]
+  uses$times <- tabulate(match(key, key[once]), nbins = sum(once))
   uses <- uses[order(uses$work, -uses$times, uses$reference, method = "radix"), , drop = FALSE]
   uses <- uses[!duplicated(uses$work), , drop = FALSE]
   list(papers = papers, works = works, written = stats::setNames(uses$reference, uses$work), appearances = appearances)
@@ -1971,8 +1973,8 @@ citation_historiograph <- function(data, n = 20, min_lcs = 1, references = "refe
   # Each identifier and the work it is here: by the reference it was written as, in the same place of the list.
   pairs <- data.frame(paper = rep.int(which(lined), lengths(identifiers[lined])), openalex = unlist(identifiers[lined]),
                       reference = unlist(as_written[lined]), stringsAsFactors = FALSE)
-  at <- match(paste(pairs$paper, pairs$reference, sep = "\r"),
-              paste(cited$appearances$paper, cited$appearances$reference, sep = "\r"))
+  keyed <- .bb_pair_key(c(pairs$paper, cited$appearances$paper), c(pairs$reference, cited$appearances$reference))
+  at <- match(keyed[seq_len(nrow(pairs))], keyed[nrow(pairs) + seq_len(nrow(cited$appearances))])
   pairs$work <- cited$appearances$work[at]
   pairs <- pairs[!is.na(pairs$work), , drop = FALSE]
   pairs <- pairs[order(pairs$openalex, pairs$work, method = "radix"), , drop = FALSE]

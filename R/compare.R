@@ -72,8 +72,7 @@
   data <- .bb_check(papers)
   .bb_needs(data, "AU_CO")
   countries <- .bb_paper_countries(data, sep)
-  held <- data.frame(row = rep.int(seq_along(countries), lengths(countries)),
-                     country = .cp_key(unlist(countries, use.names = FALSE), "country"), stringsAsFactors = FALSE)
+  held <- data.frame(row = countries$paper, country = .cp_key(countries$name, "country"), stringsAsFactors = FALSE)
   known <- held$country %in% c(.cp_north, .cp_key(c(.sc_countries, .oa_countries), "country"), .cp_key(.bb_map_names, "country"))
   if (any(!known)) {
     unknown <- unique(held$country[!known])

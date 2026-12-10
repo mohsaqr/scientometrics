@@ -23,7 +23,7 @@
   keep <- !is.na(term) & nzchar(term)
   long <- data.frame(paper = paper[keep], term = term[keep], stringsAsFactors = FALSE)
   written <- table(long$term)
-  long <- long[!duplicated(paste(long$paper, long$term, sep = "\r")), , drop = FALSE]
+  long <- long[.bb_first_of(long$paper, long$term), , drop = FALSE]
   attr(long, "written") <- written
   long
 }
@@ -251,9 +251,10 @@
   hits$cluster <- number[at]
   hits$weight <- pagerank[at] / papers_of[at]
   hits$pagerank <- pagerank[at]
-  cell <- paste(hits$paper, hits$cluster, sep = "\r")
+  cell <- .bb_pair_key(hits$paper, hits$cluster)
+  cell <- match(cell, unique(cell))
   shares <- data.frame(paper = hits$paper[!duplicated(cell)], cluster = hits$cluster[!duplicated(cell)])
-  shares$weight <- as.vector(rowsum(hits$weight, factor(cell, levels = unique(cell))))
+  shares$weight <- as.vector(rowsum(hits$weight, cell, reorder = TRUE))
   shares$share <- shares$weight / as.vector(rowsum(shares$weight, shares$paper, reorder = TRUE))[
     match(shares$paper, sort(unique(shares$paper)))]
   shares$name <- themes$name[shares$cluster]

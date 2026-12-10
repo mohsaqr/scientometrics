@@ -60,9 +60,11 @@
   keep <- !is.na(tag_of) & record > 0L & !tag_of %in% c("ER", "EF", "FN", "VR") & nzchar(value)
   if (!any(keep)) .bad_input(sprintf("no Web of Science record found in %s", file))
   long <- data.frame(record = record[keep], tag = tag_of[keep], value = value[keep], stringsAsFactors = FALSE)
-  slot <- paste(long$record, long$tag, sep = "\r")
+  # Each record's tag, numbered in the order the lines come.
+  slot <- .bb_pair_key(long$record, long$tag)
+  slot <- match(slot, unique(slot))
   listed <- long$tag %in% .wos_line_tags
-  joined <- vapply(split(seq_len(nrow(long)), factor(slot, levels = unique(slot))), \(rows) {
+  joined <- vapply(split(seq_len(nrow(long)), slot), \(rows) {
     paste(long$value[rows], collapse = if (listed[rows[1L]]) "; " else " ")
   }, character(1))
   first <- !duplicated(slot)

@@ -458,8 +458,8 @@
   if (nrow(cited) == 0L) .bad_input("`references` holds no reference")
   spellings <- unique(cited$reference)
   parsed <- .rf_parse(spellings)
-  once <- unique(data.frame(paper = cited$paper, code = match(cited$reference, spellings)))
-  parsed$papers <- tabulate(once$code, nbins = length(spellings))
+  code <- match(cited$reference, spellings)
+  parsed$papers <- tabulate(code[.bb_first_of(cited$paper, code)], nbins = length(spellings))
   list(cited = cited, parsed = parsed, code = match(cited$reference, spellings))
 }
 
