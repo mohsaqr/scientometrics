@@ -132,11 +132,21 @@
   empty <- c(authors = NA_real_, one = NA_real_, lotka = NA_real_, lotka_low = NA_real_, lotka_high = NA_real_,
              gini = NA_real_, top = NA_real_, elite = NA_real_, degree = NA_real_, component = NA_real_,
              distance = NA_real_, clustering = NA_real_)
-  measured <- vapply(years, \(y) {
-    if (y - period + 1 < first_data) return(empty)
-    inside <- long$year > y - period & long$year <= y
-    if (!any(inside)) return(empty)
-    author <- match(code[inside], unique(code[inside]))
+  # Index the dated rows once. Each window reads only the years it covers, including years
+  # omitted from the output. Restore paper and byline order before numbering its authors.
+  dated <- sort(unique(long$year))
+  year_group <- match(long$year, dated)
+  by_year <- if (is.unsorted(year_group)) order(year_group, method = "radix")
+  ends <- c(0L, cumsum(tabulate(year_group, nbins = length(dated))))
+  rm(year_group)
+  start <- ends[findInterval(years - period, dated) + 1L] + 1L
+  end <- ends[findInterval(years, dated) + 1L]
+  measured <- vapply(stats::setNames(seq_along(years), names(years)), \(i) {
+    if (years[i] - period + 1 < first_data || start[i] > end[i]) return(empty)
+    inside <- seq.int(start[i], end[i])
+    if (!is.null(by_year) && length(inside) < nrow(long)) inside <- sort(by_year[inside], method = "radix")
+    author <- code[inside]
+    author <- match(author, unique(author))
     counts <- tabulate(author)
     n <- length(counts)
     fitted <- .bb_power_law(counts, conf_level)

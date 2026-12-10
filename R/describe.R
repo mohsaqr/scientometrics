@@ -3249,21 +3249,114 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
   fitted <- .lk_distance(counts, fitted_beta)
   if (boot == 0) return(c(two = two, two_p = NA_real_, fitted = fitted, fitted_p = NA_real_))
   authors <- sum(counts)
-  reach <- 1e5L
-  drawn_from <- \(beta) {
-    steps <- cumsum(seq_len(reach)^-beta) / .bb_zeta(beta)
-    \() tabulate(pmin(findInterval(stats::runif(authors), steps) + 1L, reach))
-  }
+  # As tna's bootstrap does: what does not change between draws is computed once, and the draws are made and
+  # measured together, one column each, not one call each.
   farther <- .bb_seeded(seed, \() {
-    from_two <- drawn_from(2)
-    from_fitted <- drawn_from(fitted_beta)
-    c(two = sum(vapply(seq_len(boot), \(i) .lk_distance(from_two(), 2) >= two, logical(1))),
-      fitted = sum(vapply(seq_len(boot), \(i) {
-        set <- from_fitted()
-        .lk_distance(set, .lk_exponent(set)) >= fitted
-      }, logical(1))))
+    from_two <- .lk_draws(authors, 2, boot)
+    from_fitted <- .lk_draws(authors, fitted_beta, boot)
+    c(two = sum(.lk_distances(from_two, rep(2, boot)) >= two),
+      fitted = sum(.lk_distances(from_fitted, .lk_exponents(from_fitted, fitted_beta)) >= fitted))
   })
   c(two = two, two_p = (farther[["two"]] + 1) / (boot + 1), fitted = fitted, fitted_p = (farther[["fitted"]] + 1) / (boot + 1))
+}
+
+# The sets of the simulation test, all drawn at once: `boot` sets of `authors` authors from Lotka's law with
+# exponent `beta`, a number of papers beyond `reach` counted at `reach`. Authors drawn one by one and tabulated
+# are a multinomial draw: the counts of the first `head` numbers of papers are drawn together, one column per
+# set, and only the few authors beyond them are placed one by one. `head` is a matrix (numbers of papers by
+# set); `tail_set` and `tail_level` are the set and the number of papers of each author beyond it.
+.lk_draws <- function(authors, beta, boot, reach = 1e5L, head = 1000L) {
+  chance <- seq_len(reach)^-beta / .bb_zeta(beta)
+  chance[reach] <- max(0, 1 - sum(chance[-reach]))
+  tail_chance <- chance[-seq_len(head)]
+  beyond <- sum(tail_chance)
+  drawn <- stats::rmultinom(boot, authors, c(chance[seq_len(head)], beyond))
+  far <- drawn[head + 1L, ]
+  tail_level <- if (sum(far) > 0) {
+    head + pmin(findInterval(stats::runif(sum(far)), cumsum(tail_chance) / beyond) + 1L, reach - head)
+  } else integer()
+  list(head = drawn[seq_len(head), , drop = FALSE], tail_set = rep.int(seq_len(boot), far),
+       tail_level = tail_level, authors = authors)
+}
+
+# The zeta function of .bb_zeta() and its first two derivatives, at each exponent of `a` at once.
+.lk_zeta_derivatives <- function(a, terms = 2000L) {
+  log_k <- log(seq_len(terms - 1L))
+  powers <- exp(-outer(log_k, a))
+  log_t <- log(terms)
+  # The tail of .bb_zeta(): T^(1 - a) / (a - 1) + T^-a / 2 + a T^(-a - 1) / 12, and its derivatives.
+  u <- terms^(1 - a)
+  v <- terms^(-a - 1)
+  w <- terms^-a
+  tail_0 <- u / (a - 1) + w / 2 + a * v / 12
+  tail_1 <- -log_t * u / (a - 1) - u / (a - 1)^2 - log_t * w / 2 + (v - a * log_t * v) / 12
+  tail_2 <- log_t^2 * u / (a - 1) + 2 * log_t * u / (a - 1)^2 + 2 * u / (a - 1)^3 + log_t^2 * w / 2 +
+    (-2 * log_t * v + a * log_t^2 * v) / 12
+  list(zeta = colSums(powers) + tail_0, first = -colSums(powers * log_k) + tail_1,
+       second = colSums(powers * log_k^2) + tail_2)
+}
+
+# The maximum-likelihood exponent of every set of .lk_draws() at once, as .lk_exponent() finds it for one. A
+# set's exponent depends on the set only through its mean log number of papers: it is the exponent where minus
+# the slope of log zeta equals that mean, and minus the slope falls as the exponent rises. So the exponents of
+# the two extreme sets are solved exactly, the relation is tabulated between them once, and every set reads its
+# exponent from it (a monotone spline, within about 1e-9; optimize() in .lk_exponent() stops near 1e-4).
+.lk_exponents <- function(draws, start) {
+  boot <- ncol(draws$head)
+  log_sum <- colSums(draws$head * log(seq_len(nrow(draws$head)))) +
+    .bb_sum_by(log(draws$tail_level), draws$tail_set, boot)
+  mean_log <- log_sum / draws$authors
+  falling <- \(a) {
+    z <- .lk_zeta_derivatives(a)
+    -z$first / z$zeta
+  }
+  # The bounds of .lk_exponent(): an exponent past them is read at the bound.
+  solve_one <- \(target) {
+    if (falling(200) >= target) return(200)
+    if (falling(1.0001) <= target) return(1.0001)
+    stats::uniroot(\(a) falling(a) - target, c(1.0001, 200), tol = 1e-13)$root
+  }
+  ends <- vapply(range(mean_log), solve_one, numeric(1))
+  if (abs(ends[1L] - ends[2L]) < 1e-12) return(rep(ends[1L], boot))
+  grid <- seq(min(ends), max(ends), length.out = 257L)
+  level <- falling(grid)
+  stats::splinefun(rev(level), rev(grid), method = "monoH.FC")(mean_log)
+}
+
+# The Kolmogorov-Smirnov distance of every set of .lk_draws() from Lotka's law with its own exponent (`beta`,
+# one per set), as .lk_distance() measures one set: the largest gap between the share of authors with k papers
+# or fewer and the share the law gives, for k up to the largest number drawn. Past `head`, the share of the data
+# only steps at the numbers drawn, and between them the gap is largest at an end: it is read at each number drawn
+# and just before it.
+.lk_distances <- function(draws, beta) {
+  head <- nrow(draws$head)
+  boot <- ncol(draws$head)
+  authors <- draws$authors
+  zeta <- .lk_zeta_derivatives(beta)$zeta
+  law <- apply(exp(-outer(log(seq_len(head)), beta)), 2L, cumsum) / rep(zeta, each = head)
+  data <- apply(draws$head, 2L, cumsum) / authors
+  gap <- apply(abs(data - law), 2L, max)
+  if (length(draws$tail_level) == 0L) return(gap)
+  by <- order(draws$tail_set, draws$tail_level, method = "radix")
+  set <- draws$tail_set[by]
+  level <- draws$tail_level[by]
+  place <- .bb_occurrence(set)
+  key <- .bb_pair_key(set, level)
+  first <- !duplicated(key)
+  last <- !duplicated(key, fromLast = TRUE)
+  # At each number drawn every author with it is counted; just before it, none of them; and the first number
+  # past `head` is read when no author is drawn there.
+  opens <- !duplicated(set) & level > head + 1L
+  point_set <- c(set[last], set[first], set[opens])
+  point_level <- c(level[last], level[first] - 1L, rep(head + 1L, sum(opens)))
+  point_count <- colSums(draws$head)[point_set] + c(place[last], place[first] - 1L, integer(sum(opens)))
+  kept <- point_level > head
+  b <- beta[point_set[kept]]
+  # The law's share up to k is 1 minus its tail beyond k, by the Euler-Maclaurin terms of .bb_zeta().
+  x <- point_level[kept] + 1
+  beyond <- x^(1 - b) / (b - 1) + x^-b / 2 + b * x^(-b - 1) / 12
+  tail_gap <- abs(point_count[kept] / authors - (1 - beyond / zeta[point_set[kept]]))
+  pmax(gap, .bb_extreme_by(tail_gap, point_set[kept], boot, largest = TRUE), na.rm = TRUE)
 }
 
 .bb_zeta <- function(a, terms = 2000L) {

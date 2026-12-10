@@ -7,18 +7,20 @@
 # first year already holds several (then no place can be called the origin), whether or not another is added. An
 # author always in one place is not mobile.
 
-# The places of each cell, in their order: an empty place is kept, the last one too ("a;" is two places, the
-# second empty), which strsplit() alone would drop. A missing cell has no place.
+# The slots laid end to end, with each cell's end and last written slot. Appending the separator keeps a
+# trailing empty slot ("a;" is two slots); a missing cell has none.
 .mo_slots <- function(cells, sep) {
   cells <- as.character(cells)
-  slots <- lapply(strsplit(paste0(cells, sep), sep, fixed = TRUE), trimws)
+  slots <- strsplit(paste0(cells, sep), sep, fixed = TRUE)
   slots[is.na(cells)] <- list(character())
-  slots
-}
-
-# The place of the last entry that is written, 0 when none is.
-.mo_filled <- function(slots) {
-  vapply(slots, \(slot) if (any(nzchar(slot))) max(which(nzchar(slot))) else 0L, integer(1))
+  size <- lengths(slots)
+  term <- as.character(unlist(slots, use.names = FALSE))
+  rm(slots)
+  term <- .bb_on_unique(term, trimws)
+  end <- cumsum(if (sum(size) > .Machine$integer.max) as.numeric(size) else size)
+  written <- which(nzchar(term))
+  last <- c(0L, written)[findInterval(end, written) + 1L]
+  list(term = term, size = size, end = end, needed = pmax.int(0L, last - (end - size)))
 }
 
 # One place, one spelling, so that a change of spelling is not a move. A country written two ways is one country, as
@@ -50,36 +52,51 @@
   years <- .bb_near_years(data$PY)
   stated <- !is.na(data$AU) & !is.na(data[[place_column]]) & !is.na(years)
   identified <- "author_ids" %in% names(data) && any(!is.na(data$author_ids))
-  ids_of <- if (identified) .mo_slots(data$author_ids, sep) else rep(list(character()), nrow(data))
-  no_ids <- if (identified) is.na(data$author_ids) else rep(TRUE, nrow(data))
+  ids_of <- if (identified) .mo_slots(data$author_ids, sep)
+  no_ids <- if (identified) is.na(data$author_ids)
   # The entries a paper needs (to its last written one) and those it can have (with the empty ones at the end).
-  needed <- pmax(.mo_filled(names_of), .mo_filled(places_of), .mo_filled(ids_of))
-  room <- pmin(lengths(names_of), lengths(places_of), ifelse(no_ids, Inf, lengths(ids_of)))
+  needed <- pmax.int(names_of$needed, places_of$needed, if (identified) ids_of$needed else 0L)
+  room <- pmin.int(names_of$size, places_of$size, if (identified) ifelse(no_ids, Inf, ids_of$size) else Inf)
   lined <- stated & needed > 0L & needed <= room
   rows <- which(lined)
   size <- needed[rows]
-  padded <- \(slots) unlist(Map(\(slot, entries) c(slot, rep("", entries))[seq_len(entries)], slots[rows], size),
-                            use.names = FALSE)
+  read_slots <- \(slots, rows, size) slots$term[rep.int(c(0L, slots$end)[rows], size) + sequence(size)]
   long <- data.frame(paper = rep.int(rows, size), year = rep.int(years[rows], size),
-                     name = as.character(padded(names_of)), place = as.character(padded(places_of)),
+                     name = read_slots(names_of, rows, size), place = read_slots(places_of, rows, size),
                      stringsAsFactors = FALSE)
+  rm(names_of, places_of)
   # An identifier is one author within its database. An author without one is known by the written name
   # alone, as every author is in data without identifiers: an empty identifier is not one author.
-  id <- as.character(padded(ids_of))
-  source <- if ("DB" %in% names(data)) as.character(data$DB)[long$paper] else rep("", nrow(long))
+  id <- rep("", nrow(long))
+  if (identified) {
+    has_ids <- !no_ids[rows]
+    id[rep.int(has_ids, size)] <- read_slots(ids_of, rows[has_ids], size[has_ids])
+  }
+  rm(ids_of)
   known <- !is.na(id) & nzchar(id) & toupper(id) != "NA"
   long$followed_by <- ifelse(known, "identifier", "name")
-  long$key <- ifelse(known, paste(ifelse(is.na(source), "", source), id, sep = ":"),
-                     paste0("name:", toupper(.au_variant_key(long$name, "accents"))))
+  long$key <- long$followed_by
+  if (any(known)) {
+    source <- if ("DB" %in% names(data)) as.character(data$DB)[long$paper[known]] else ""
+    long$key[known] <- paste(ifelse(is.na(source), "", source), id[known], sep = ":")
+  }
+  if (any(!known)) {
+    long$key[!known] <- .bb_on_unique(long$name[!known], \(name) paste0("name:", toupper(.au_variant_key(name, "accents"))))
+  }
+  rm(id, known)
   # An author at two places on one paper has them written "A | B".
-  several <- strsplit(long$place, "|", fixed = TRUE)
-  long <- long[rep.int(seq_len(nrow(long)), lengths(several)), ]
-  long$place <- trimws(unlist(several, use.names = FALSE))
+  places <- unique(long$place)
+  several <- strsplit(places, "|", fixed = TRUE)
+  place <- match(long$place, places)
+  times <- lengths(several)[place]
+  if (any(times != 1L)) long <- long[rep.int(seq_len(nrow(long)), times), ]
+  long$place <- .bb_on_unique(as.character(unlist(several[place], use.names = FALSE)), trimws)
+  rm(places, several, place, times)
   # An entry with no name is no author a reader could be shown, and one with no place says nothing of a move.
   long <- long[!is.na(long$place) & nzchar(long$place) & toupper(long$place) != "NA" & nzchar(long$name), ]
   long$place <- .mo_one_place(long$place, if (place_column == "AU_CO") "country" else "institution")
   unnamed <- long$followed_by == "name"
-  no_identifier <- length(unique(paste(long$paper, long$key)[unnamed]))
+  no_identifier <- sum(.bb_first_of(long$paper[unnamed], long$key[unnamed]))
   if (!by_name) long <- long[!unnamed, ]
   attr(long, "identified") <- identified
   attr(long, "left_out") <- sum(stated & !lined)
@@ -87,7 +104,7 @@
   long
 }
 
-# The mobility of one author from the years and places of the papers.
+# The original classification for values that need per-author factor or sort semantics.
 .mo_one <- function(year, place, paper, name) {
   first_seen <- tapply(year, place, min)
   first_year <- min(year)
@@ -116,6 +133,144 @@
                destination = if (directional) new_places[1L] else NA_character_,
                destinations = if (length(new_places) > 0L) paste(new_places, collapse = "; ") else NA_character_,
                move_year = moved, returned = NA, from = if (directional) from else NA_character_))
+}
+
+# Starts of runs in two columns already ordered by the pair.
+.mo_pair_starts <- function(author, value) {
+  last <- length(author)
+  if (!last) return(integer())
+  which(c(TRUE, author[-1L] != author[-last] | value[-1L] != value[-last]))
+}
+
+# The most frequent ranked value of each author, with ties in rank order.
+.mo_mode <- function(author, value, bins) {
+  result <- rep(NA_integer_, bins)
+  if (!length(author)) return(result)
+  ordered <- order(author, value, method = "radix")
+  runs <- .mo_pair_starts(author[ordered], value[ordered])
+  group <- author[ordered[runs]]
+  used <- diff(c(runs, length(ordered) + 1L))
+  best <- order(group, -used, method = "radix")
+  best <- best[!duplicated(group[best])]
+  result[group[best]] <- value[ordered[runs[best]]]
+  result
+}
+
+# Group the placed papers once. The author's row has the order of split() on the qualifying keys.
+.mo_people <- function(long, min_papers, level) {
+  keys <- unique(long$key)
+  author <- match(long$key, keys)
+  once <- .bb_first_pairs(author, long$paper, max(long$paper))
+  papers <- tabulate(author[once], nbins = length(keys))
+  rm(once)
+  held <- which(papers >= min_papers)
+  if (!length(held)) .bad_input(sprintf("no author has %s papers with a %s and a year", format(min_papers), level))
+  held <- held[order(keys[held])]
+  bins <- length(held)
+  keep <- papers[author] >= min_papers
+  if (!all(keep)) long <- long[keep, , drop = FALSE]
+  key <- keys[held]
+  author <- match(long$key, key)
+  papers <- papers[held]
+  rm(keys, held, keep)
+
+  # Rank distinct labels in the current locale before doing the larger integer sorts.
+  places <- sort(unique(long$place), na.last = TRUE)
+  place <- match(long$place, places)
+  spellings <- sort(unique(long$name))
+  name <- match(long$name, spellings)
+  written <- spellings[.mo_mode(author, name, bins)]
+  # Distinct spellings that collate equally can be ordered differently by sort() or factor()
+  # on each author's own values. The same applies to years that factor() cannot round-trip.
+  collate_ties <- \(label) {
+    after <- which(label[-1L] <= label[-length(label)]) + 1L
+    c(after - 1L, after)
+  }
+  tied_names <- collate_ties(spellings)
+  tied_places <- collate_ties(places)
+  unusual_year <- !is.finite(long$year) | long$year != trunc(long$year) | abs(long$year) >= 1e15 | long$year == 0
+  fallback <- unique(c(author[unusual_year], author[is.na(long$place)],
+                       if (length(tied_names)) author[name %in% tied_names],
+                       if (length(tied_places)) author[place %in% tied_places]))
+  rm(name, spellings, unusual_year)
+
+  # The first row of each author-place run gives its first year. Places within an author
+  # are already in locale order, so a stable sort by year keeps the old first-seen ties.
+  ordered <- order(author, place, long$year, method = "radix")
+  starts <- .mo_pair_starts(author[ordered], place[ordered])
+  pair_author <- author[ordered[starts]]
+  pair_place <- place[ordered[starts]]
+  pair_year <- long$year[ordered[starts]]
+  spread <- tabulate(pair_author, nbins = bins)
+  ever <- tabulate(pair_place, nbins = length(places))
+  by_year <- order(pair_author, pair_year, method = "radix")
+  first_year <- pair_year[by_year[!duplicated(pair_author[by_year])]]
+  origin <- pair_year == first_year[pair_author]
+  arrivals <- by_year[!origin[by_year]]
+  first_move <- arrivals[!duplicated(pair_author[arrivals])]
+  # Only authors with several origins or destinations need a collapsed string.
+  joined <- \(rows) {
+    group <- pair_author[rows]
+    label <- places[pair_place[rows]]
+    repeated <- duplicated(group) | duplicated(group, fromLast = TRUE)
+    text <- rep(NA_character_, bins)
+    text[group[!repeated]] <- label[!repeated]
+    if (any(repeated)) {
+      text[unique(group[repeated])] <- vapply(split(label[repeated], group[repeated]), paste,
+                                              character(1), collapse = "; ", USE.NAMES = FALSE)
+    }
+    text
+  }
+  origins <- joined(which(origin))
+  destinations <- joined(arrivals)
+  directional <- tabulate(pair_author[origin], nbins = bins) == 1L
+  destination <- rep(NA_character_, bins)
+  destination[pair_author[first_move]] <- places[pair_place[first_move]]
+  moved <- rep(NA_real_, bins)
+  moved[pair_author[first_move]] <- pair_year[first_move]
+  at_origin <- logical(length(author))
+  at_origin[ordered] <- rep.int(origin, diff(c(starts, length(ordered) + 1L)))
+  rm(ordered, starts, by_year, pair_author, pair_place, pair_year, origin, arrivals, first_move)
+
+  # Sort origin rows first within each author-year. A year is away exactly when its first row is away.
+  mobile <- which(spread[author] > 1L)
+  presence <- mobile[order(author[mobile], long$year[mobile], !at_origin[mobile], method = "radix")]
+  first_presence <- presence[.mo_pair_starts(author[presence], long$year[presence])]
+  away <- first_presence[!at_origin[first_presence]]
+  away <- away[!duplicated(author[away])]
+  rm(mobile, presence, first_presence)
+  left <- rep(NA_real_, bins)
+  left[author[away]] <- long$year[away]
+  migrant <- !is.na(left)
+  traveller <- spread > 1L & !migrant
+  directed <- migrant | (traveller & directional)
+  returned <- rep(NA, bins)
+  back <- which(at_origin & long$year > left[author])
+  returned[migrant] <- tabulate(author[back], nbins = bins)[migrant] > 0L
+  rm(at_origin, away, left, back)
+  # A single origin is already known. Multi-origin migrants use the most frequent place in their first year.
+  from <- origins
+  first_rows <- which(migrant[author] & !directional[author] & long$year == first_year[author])
+  if (length(first_rows)) {
+    from[migrant & !directional] <- places[.mo_mode(author[first_rows], place[first_rows], bins)[migrant & !directional]]
+  }
+  people <- data.frame(name = written, origin = origins, first_year = first_year,
+                       last_year = .bb_extreme_by(long$year, author, bins, largest = TRUE), papers = papers,
+                       places = spread, type = ifelse(migrant, "migrant", ifelse(traveller, "traveller", "not mobile")),
+                       direction = ifelse(traveller, ifelse(directional, "directional", "nondirectional"), NA_character_),
+                       destination = ifelse(directed, destination, NA_character_), destinations = destinations,
+                       move_year = moved, returned = returned, from = ifelse(directed, from, NA_character_),
+                       stringsAsFactors = FALSE)
+  if (length(fallback)) {
+    rows <- which(author %in% fallback)
+    original <- lapply(split(rows, author[rows]), \(i) .mo_one(long$year[i], long$place[i], long$paper[i], long$name[i]))
+    people[as.integer(names(original)), ] <- lapply(names(people), \(field) {
+      unlist(lapply(original, `[[`, field), use.names = FALSE)
+    })
+  }
+  people$key <- key
+  people$followed_by <- long$followed_by[match(key, long$key)]
+  list(people = people, place = places[!is.na(places)], ever = ever[!is.na(places)])
 }
 
 #' Classify the international and institutional mobility of authors
@@ -268,16 +423,11 @@ author_mobility <- function(data, level = c("country", "institution"), n = 20, m
     .bad_input(sprintf("no paper states the %s of each of its authors, one entry per author%s", level,
                        if (level == "country") "; country_extract() adds it" else ""))
   }
-  papers_of <- tapply(long$paper, long$key, \(papers) length(unique(papers)))
-  read <- long[long$key %in% names(papers_of)[papers_of >= min_papers], ]
-  if (nrow(read) == 0L) .bad_input(sprintf("no author has %s papers with a %s and a year", format(min_papers), level))
-  each <- lapply(split(read, read$key), \(one) .mo_one(one$year, one$place, one$paper, one$name))
-  people <- data.frame(lapply(stats::setNames(nm = names(each[[1L]])), \(field) {
-    unlist(lapply(each, `[[`, field), use.names = FALSE)
-  }), stringsAsFactors = FALSE)
-  # How each author was followed: an author is one key, and a key is of one kind.
-  people$key <- names(each)
-  people$followed_by <- read$followed_by[match(people$key, read$key)]
+  no_identifier <- attr(long, "no_identifier")
+  left_out <- attr(long, "left_out")
+  classified <- .mo_people(long, min_papers, level)
+  rm(long)
+  people <- classified$people
   mobile <- people[people$type != "not mobile", ]
   # The key last, so that two authors alike in papers and name keep one order whatever the order of the papers.
   mobile <- mobile[order(-mobile$papers, mobile$name, mobile$key, method = "radix"), ]
@@ -304,9 +454,8 @@ author_mobility <- function(data, level = c("country", "institution"), n = 20, m
     counted[order(-counted$authors, counted$from, counted$to, method = "radix"), ]
   }
   count <- \(values, among) as.numeric(table(factor(values, levels = among)))
-  among <- sort(unique(read$place))
-  ever <- tapply(read$key, read$place, \(keys) length(unique(keys)))
-  places <- data.frame(place = among, authors = as.numeric(ever[among]),
+  among <- classified$place
+  places <- data.frame(place = among, authors = as.numeric(classified$ever),
                        not_mobile = count(people$origin[people$type == "not mobile"], among),
                        emigrants = count(directed$from[directed$type == "migrant"], among),
                        immigrants = count(directed$destination[directed$type == "migrant"], among),
@@ -319,12 +468,12 @@ author_mobility <- function(data, level = c("country", "institution"), n = 20, m
   rownames(places) <- NULL
   message(sprintf("author_mobility: %s authors with %s or more papers read, %s%s%s",
                   format(nrow(people), big.mark = ","), format(min_papers), .mo_followed(people$followed_by),
-                  if (!by_name && attr(long, "no_identifier") > 0L) {
+                  if (!by_name && no_identifier > 0L) {
                     sprintf("; %s authorships with no identifier left out (`by_name = FALSE`)",
-                            format(attr(long, "no_identifier"), big.mark = ","))
+                            format(no_identifier, big.mark = ","))
                   } else "",
-                  if (attr(long, "left_out") > 0L) sprintf("; %s papers left out (authors and %s do not line up)",
-                                                           format(attr(long, "left_out"), big.mark = ","),
+                  if (left_out > 0L) sprintf("; %s papers left out (authors and %s do not line up)",
+                                                           format(left_out, big.mark = ","),
                                                            if (level == "country") "countries" else "institutions") else ""))
   title <- sprintf("Mobility of authors between %s: %s migrants and %s travellers among %s authors with %s or more papers",
                    if (level == "country") "countries" else "institutions",

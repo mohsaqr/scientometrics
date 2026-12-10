@@ -610,7 +610,7 @@ authorship_joiners <- function(data, burn_in = 1, repeat_links = FALSE, gender =
   data <- .bb_span(.bb_check(data), span)
   long <- .ay_long(data, sep, "authorship_joiners")
   code <- match(long$author, unique(long$author))
-  first_year <- as.vector(tapply(long$year, code, min))
+  first_year <- .bb_extreme_by(long$year, code, max(code))
   newcomer <- first_year[code] == long$year
   # The papers, numbered in the order of the data.
   paper <- match(long$paper, unique(long$paper))
@@ -631,25 +631,30 @@ authorship_joiners <- function(data, burn_in = 1, repeat_links = FALSE, gender =
     ends <- rep(pairs$paper[prior], 2L)
     touched <- tabulate(ends[.bb_first_pairs(ends, c(pairs$low[prior], pairs$high[prior]), max(code))],
                         nbins = length(paper_year))
+    rm(key, pair_year, by_year, earliest, prior, ends)
   }
+  rm(pairs)
   multi <- paper_size > 1L
-  links <- choose(paper_size, 2L)
-  node <- ifelse(multi, 1 - touched / paper_size, NA_real_)
-  link <- ifelse(multi, 1 - prior_links / links, NA_real_)
   years <- sort(unique(paper_year))
-  per_year <- \(values, of = rep(TRUE, length(values)), by = paper_year, what = sum) {
-    # A year without a paper of two authors has no team to measure: NA, not NaN.
-    vapply(years, \(y) if (any(of & by == y)) what(values[of & by == y]) else NA_real_, numeric(1))
+  bins <- length(years)
+  paper_group <- match(paper_year, years)
+  author_group <- match(long$year, years)
+  count <- \(group) as.numeric(tabulate(group, nbins = bins))
+  # Read each team's year once. Keep the original order within a year and call mean() and sum()
+  # on those same values so the floating-point calculations are identical.
+  teams <- split(which(multi), factor(paper_group[multi], levels = seq_len(bins)))
+  by_team <- \(values, what = mean) {
+    vapply(teams, \(rows) if (length(rows)) what(values[rows]) else NA_real_, numeric(1), USE.NAMES = FALSE)
   }
-  table <- data.frame(year = years, papers = per_year(rep(1, length(paper_year))),
-                      authorships = per_year(rep(1, nrow(long)), by = long$year),
-                      newcomers = per_year(as.numeric(newcomer), by = long$year), stringsAsFactors = FALSE)
+  table <- data.frame(year = years, papers = count(paper_group),
+                      authorships = count(author_group), newcomers = count(author_group[newcomer]), stringsAsFactors = FALSE)
   table$percent_newcomers <- 100 * table$newcomers / table$authorships
-  table$multi_authored <- per_year(as.numeric(multi))
-  table$node_freshness <- per_year(node, of = multi, what = mean)
-  table$link_freshness <- per_year(link, of = multi, what = mean)
-  table$percent_fully_fresh <- 100 * per_year(as.numeric(touched == 0), of = multi, what = mean)
-  if (repeat_links) table$percent_repeat_links <- 100 * per_year(prior_links, of = multi) / per_year(links, of = multi)
+  table$multi_authored <- as.numeric(lengths(teams, use.names = FALSE))
+  links <- choose(paper_size, 2L)
+  table$node_freshness <- by_team(1 - touched / paper_size)
+  table$link_freshness <- by_team(1 - prior_links / links)
+  table$percent_fully_fresh <- 100 * by_team(as.numeric(touched == 0))
+  if (repeat_links) table$percent_repeat_links <- 100 * by_team(prior_links, sum) / by_team(links, sum)
   # A year with nothing before it has no newcomers and no fresh teams to speak of.
   history <- years < min(years) + burn_in
   table[history, setdiff(names(table), c("year", "papers", "authorships", "multi_authored"))] <- NA
@@ -661,8 +666,8 @@ authorship_joiners <- function(data, burn_in = 1, repeat_links = FALSE, gender =
   gender <- .gd_arg(gender)
   groups <- if (!is.null(gender)) .gd_groups(.gd_map(data, sep), long$author)
   of_gender <- \(inside) {
-    counted <- data.frame(year = years, authorships = per_year(as.numeric(inside), by = long$year),
-                          newcomers = per_year(as.numeric(inside & newcomer), by = long$year))
+    counted <- data.frame(year = years, authorships = count(author_group[inside]),
+                          newcomers = count(author_group[inside & newcomer]))
     counted$percent_newcomers <- ifelse(counted$authorships > 0, 100 * counted$newcomers / counted$authorships, NA_real_)
     counted[history, c("newcomers", "percent_newcomers")] <- NA
     counted
