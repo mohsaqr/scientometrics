@@ -512,8 +512,37 @@
   by_citations <- order(code[known], -cited[known], method = "radix")
   group <- code[known][by_citations]
   sorted <- cited[known][by_citations]
-  place <- stats::ave(seq_along(sorted), group, FUN = seq_along)
+  # Each paper's place among its group's papers, most cited first: the groups are sorted, so the places run
+  # 1, 2, ... within each; one vector, not one per group.
+  place <- sequence(tabulate(group, nbins = groups))
   as.integer(.bb_sum_by(as.numeric(sorted >= place), group, groups))
+}
+
+# The first appearance of each distinct pair of two positive whole numbers, `second` at most `of`: one
+# number per pair, so no data frame is pasted into text to find the pairs.
+.bb_first_pairs <- function(first, second, of) {
+  !duplicated((as.numeric(first) - 1) * of + second)
+}
+
+# The smallest `value` of each of `bins` groups numbered by `code` (the largest, with `largest`); NA for a
+# group without a value.
+.bb_extreme_by <- function(value, code, bins, largest = FALSE) {
+  extreme <- rep(NA_real_, bins)
+  by_group <- order(code, if (largest) -value else value, method = "radix")
+  first <- !duplicated(code[by_group])
+  extreme[code[by_group][first]] <- value[by_group][first]
+  extreme
+}
+
+# For each pair (`row`, `code`), the values of that row among `values` written per row (`at`): the pairs of
+# `code` and value, as integer codes, without a join. `rows` is the number of rows.
+.bb_spread_by_row <- function(row, code, at, values, rows) {
+  by_row <- order(at, method = "radix")
+  sorted <- values[by_row]
+  size <- tabulate(at, nbins = rows)
+  start <- cumsum(size) - size
+  times <- size[row]
+  list(code = rep.int(code, times), value = sorted[rep.int(start[row], times) + sequence(times)])
 }
 
 # The entries of a field, one row each: their papers and what those papers carry.
@@ -521,25 +550,33 @@
   counted <- .bb_table(data, what, column, sep, remove, "describe")
   entries <- length(counted$name)
   # A paper that names an entry twice is one paper of that entry.
-  held <- unique(data.frame(row = counted$row, code = counted$code))
+  once <- .bb_first_pairs(counted$row, counted$code, entries)
+  held <- list(row = counted$row[once], code = counted$code[once])
   papers <- tabulate(held$code, nbins = entries)
   table <- data.frame(name = counted$name, papers = papers, percent_papers = 100 * papers / nrow(data),
                       stringsAsFactors = FALSE)
   if ("PY" %in% names(data)) {
     year <- .bb_number(data$PY)[held$row]
     dated <- !is.na(year)
-    by_code <- \(summary) {
-      found <- tapply(year[dated], factor(held$code[dated], levels = seq_len(entries)), summary)
-      as.numeric(found)
-    }
-    table$first_year <- by_code(min)
-    table$last_year <- by_code(max)
-    table$active_years <- by_code(\(years) length(unique(years)))
+    year <- year[dated]
+    code <- held$code[dated]
+    table$first_year <- .bb_extreme_by(year, code, entries)
+    table$last_year <- .bb_extreme_by(year, code, entries, largest = TRUE)
+    years <- unique(year)
+    active <- as.numeric(tabulate(code[.bb_first_pairs(code, match(year, years), length(years))], nbins = entries))
+    # An entry without a dated paper has no years, not 0 years.
+    active[active == 0] <- NA_real_
+    table$active_years <- active
   }
   if ("AU" %in% names(data) && !(what == "authors" && is.null(column))) {
     authors <- .bb_tokens(data, "authors", NULL, sep)
-    written <- unique(merge(held, data.frame(row = authors$row, author = .bb_one_spelling(authors$term)), by = "row")[c("code", "author")])
-    table$authors <- tabulate(written$code, nbins = entries)
+    spelled <- .bb_one_spelling(authors$term)
+    names_written <- unique(spelled)
+    # The authors of each entry's papers, as numbers: a field of millions of papers is joined to its bylines
+    # without a data frame of the join.
+    written <- .bb_spread_by_row(held$row, held$code, authors$row, match(spelled, names_written), nrow(data))
+    table$authors <- tabulate(written$code[.bb_first_pairs(written$code, written$value, length(names_written))],
+                              nbins = entries)
   }
   if ("TC" %in% names(data)) {
     cited <- .bb_number(data$TC)[held$row]
@@ -1956,8 +1993,10 @@ summary.scientometrics_result <- function(object, ...) {
     # measures of a draw are more concentrated than those of the corpus, whatever the corpus. So the draws are
     # not measured with the HHI itself but with its estimate from pairs of different papers (Simpson, 1949),
     # which a repeated paper does not move, and the limits are those of that estimate.
-    cell <- unique(data.frame(at = at, code = counted$code))
-    times <- tabulate(match(paste(at, counted$code), paste(cell$at, cell$code)), nbins = nrow(cell))
+    pair <- (as.numeric(at) - 1) * length(counted$papers) + counted$code
+    once <- !duplicated(pair)
+    cell <- list(at = at[once], code = counted$code[once])
+    times <- tabulate(match(pair, pair[once]), nbins = sum(once))
     within_paper <- .bb_sum_by(times^2, cell$at, population)
     between_papers <- \(weight) {
       per_entry <- .bb_sum_by(weight[at], counted$code, length(counted$papers))

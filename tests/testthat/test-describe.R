@@ -1423,3 +1423,47 @@ test_that(".describe() of a field counts each entry's papers, years, authors and
   expect_error(.describe(papers, current_year = NA), class = "scientometrics_bad_input")
   expect_error(.describe(papers, "keywords", n = 0), class = "scientometrics_bad_input")
 })
+
+test_that("the table of entries is the data-frame computation, on integer keys", {
+  papers <- data.frame(
+    AU = c("KIM J;LEE A;KIM J", "KIM J", NA, "CHO M;RAO P", "kim j;PARK S", "LEE A"),
+    SO = c("J A", "J A", "J B", NA, "J C", "J B"),
+    PY = c(2020, NA, 2021, 2022, 2020, 2023),
+    TC = c(10, 0, NA, 2, 1, 7),
+    DE = c("CHATBOT;LEARNING;CHATBOT", "CHATBOT", "TUTORING", NA, "LEARNING;TUTORING", "CHATBOT"),
+    stringsAsFactors = FALSE)
+  data <- scientometrics:::.bb_internal(papers)
+  # The computation as it was written with unique(), merge() and tapply().
+  reference <- function(what) {
+    counted <- scientometrics:::.bb_table(data, what, NULL, ";")
+    entries <- length(counted$name)
+    held <- unique(data.frame(row = counted$row, code = counted$code))
+    year <- as.numeric(data$PY)[held$row]
+    dated <- !is.na(year)
+    by_code <- \(summary) as.numeric(tapply(year[dated], factor(held$code[dated], levels = seq_len(entries)), summary))
+    authors <- scientometrics:::.bb_tokens(data, "authors", NULL, ";")
+    written <- unique(merge(held, data.frame(row = authors$row, author = scientometrics:::.bb_one_spelling(authors$term)),
+                            by = "row")[c("code", "author")])
+    data.frame(name = counted$name, papers = tabulate(held$code, nbins = entries), first_year = by_code(min),
+               last_year = by_code(max), active_years = by_code(\(years) length(unique(years))),
+               authors = tabulate(written$code, nbins = entries))
+  }
+  check <- function(what, columns) {
+    made <- as.data.frame(scientometrics:::.bb_describe_entries(data, what, 100, NULL, ";", NULL))
+    expected <- reference(what)
+    expected <- expected[match(made$name, expected$name), columns]
+    rownames(expected) <- NULL
+    expect_equal(made[columns], expected)
+  }
+  check("keywords", c("name", "papers", "first_year", "last_year", "active_years", "authors"))
+  check("sources", c("name", "papers", "first_year", "last_year", "active_years", "authors"))
+  check("authors", c("name", "papers", "first_year", "last_year", "active_years"))
+})
+
+test_that("the h-index of each group is the same in any order of the papers", {
+  cited <- c(10, 3, 3, 0, 5, NA, 1, 8, 2)
+  code <- c(1L, 1L, 1L, 1L, 2L, 2L, 3L, 3L, 3L)
+  expect_identical(scientometrics:::.bb_h_by(cited, code, 4L), c(3L, 1L, 2L, 0L))
+  orders <- list(9:1, c(5L, 1L, 9L, 2L, 8L, 3L, 7L, 4L, 6L))
+  lapply(orders, \(o) expect_identical(scientometrics:::.bb_h_by(cited[o], code[o], 4L), c(3L, 1L, 2L, 0L)))
+})
