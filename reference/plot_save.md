@@ -124,7 +124,7 @@ plot_save(top, tempfile(fileext = ".pdf"))
 #>    figure
 #> 1 entries
 #>                                                                                file
-#> 1 /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpsGpZiG/fileffb97f38c026.pdf
+#> 1 /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZsPXpC/file48a82f60141f.pdf
 #>   width_mm height_mm note
 #> 1      160      99.2 <NA>
 rising <- source_trends(papers, n = 2)
@@ -132,14 +132,14 @@ plot_save(rising, tempfile(fileext = ".pdf"), type = "highlight", measure = "pap
 #>   figure
 #> 1  trend
 #>                                                                                file
-#> 1 /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpsGpZiG/fileffb966cf400a.pdf
+#> 1 /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZsPXpC/file48a84cc91785.pdf
 #>   width_mm height_mm note
 #> 1      160       152 <NA>
 plot_save(top, tempfile(fileext = ".png"), width = 80, dpi = 300)
 #>    figure
 #> 1 entries
 #>                                                                                file
-#> 1 /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpsGpZiG/fileffb930758541.png
+#> 1 /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZsPXpC/file48a826274425.png
 #>   width_mm height_mm note
 #> 1       80      49.6 <NA>
 ```

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,9 +53,13 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.5.2" id="scientometrics-052">scientometrics 0.5.2<a class="anchor" aria-label="anchor" href="#scientometrics-052"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.6.5" id="scientometrics-065">scientometrics 0.6.5<a class="anchor" aria-label="anchor" href="#scientometrics-065"></a></h2>
 <p>First CRAN release.</p>
-<ul><li>Import and cleaning: <code><a href="../reference/data_read.html">data_read()</a></code>, <code><a href="../reference/data_merge.html">data_merge()</a></code>, <code><a href="../reference/data_subset.html">data_subset()</a></code>, <code><a href="../reference/data_clean.html">data_clean()</a></code>, <code><a href="../reference/author_clean.html">author_clean()</a></code>, <code><a href="../reference/keyword_clean.html">keyword_clean()</a></code>, <code><a href="../reference/institution_clean.html">institution_clean()</a></code>, <code><a href="../reference/reference_clean.html">reference_clean()</a></code>.</li>
+<ul><li>
+<code><a href="../reference/data_read.html">data_read()</a></code> and <code><a href="../reference/reference_read.html">reference_read()</a></code> stop between two files only when the reading of the next file would not fit in the memory free at that moment. They no longer project the memory the first files took onto the files to come, which refused corpora exported by year: with <code>drop = "references"</code> the old files take several times the memory per byte of the recent ones (on 142 Scopus files of 20 GB, 38.5 GB foreseen for about 8 GB held).</li>
+<li>
+<code><a href="../reference/institution_merge.html">institution_merge()</a></code> applies the <code>confirmed</code> rows of the sheet itself, unless marked <code>no</code>, so that the merges OpenAlex found when the sheet was written hold also with <code>openalex = FALSE</code>; a merge of the sheet that is not applied raises a warning of class <code>scientometrics_merge_unapplied</code>.</li>
+<li>Import and cleaning: <code><a href="../reference/data_read.html">data_read()</a></code>, <code><a href="../reference/data_merge.html">data_merge()</a></code>, <code><a href="../reference/data_subset.html">data_subset()</a></code>, <code><a href="../reference/data_clean.html">data_clean()</a></code>, <code><a href="../reference/author_clean.html">author_clean()</a></code>, <code><a href="../reference/keyword_clean.html">keyword_clean()</a></code>, <code><a href="../reference/institution_clean.html">institution_clean()</a></code>, <code><a href="../reference/reference_clean.html">reference_clean()</a></code>.</li>
 <li>Field: <code><a href="../reference/field.html">field()</a></code>, <code><a href="../reference/field_trends.html">field_trends()</a></code>, <code><a href="../reference/field_growth.html">field_growth()</a></code>, <code><a href="../reference/field_lifecycle.html">field_lifecycle()</a></code>.</li>
 <li>Authors and mobility: <code><a href="../reference/authors.html">authors()</a></code>, <code><a href="../reference/authorship.html">authorship()</a></code>, <code><a href="../reference/author_hindex.html">author_hindex()</a></code>, <code><a href="../reference/team_impact.html">team_impact()</a></code>, <code><a href="../reference/author_mobility.html">author_mobility()</a></code>.</li>
 <li>Gender: <code><a href="../reference/gender_infer.html">gender_infer()</a></code>, <code><a href="../reference/gender_authorship.html">gender_authorship()</a></code>, <code><a href="../reference/gender_homophily.html">gender_homophily()</a></code>.</li>

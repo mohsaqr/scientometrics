@@ -17,7 +17,7 @@ merge, is applied by data_replace()."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -196,9 +196,13 @@ readxl.</p>
     <p>A sheet is read one of two ways. With <code>by = "merge"</code>, each row answers
 <code>yes</code> or <code>no</code> in <code>merge_column</code>: a <code>needs_revision</code> row marked <code>yes</code>
 becomes its <code>name</code> (and joins it when the name is an institution OpenAlex
-identified); a <code>confirmed</code> row marked <code>no</code> keeps its own name, also when it
-came to an identified institution by its address or name; every other row
-keeps what its <code>status</code> says. With <code>by = "edit"</code>, every row whose
+identified); a <code>confirmed</code> row becomes its <code>name</code> unless marked <code>no</code>, read
+from the sheet, so that the merges OpenAlex found when the sheet was written
+hold also with <code>openalex = FALSE</code>; a <code>confirmed</code> row marked <code>no</code> keeps its
+own name, also when it came to an identified institution by its address or
+name; a <code>needs_revision</code> row not marked <code>yes</code> is not merged. A merge of the
+sheet whose spelling is still an institution of the result raises a warning
+of class <code>scientometrics_merge_unapplied</code>. With <code>by = "edit"</code>, every row whose
 <code>institution</code> no longer equals its untouched <code>institution_backup</code> becomes
 the new text; an edited <code>confirmed</code> row moves only that spelling, and the
 names of identified institutions never change. Pass the same arguments as

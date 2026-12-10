@@ -293,9 +293,12 @@ and not ended by the system, which loses the session:
 - every column of files larger than the free memory is refused before
   anything is read;
 
-- after each file the memory the files read so far took is measured, and
-  the reading stops with an error when the files to come would not fit
-  at that rate. The session and its variables are kept;
+- before each file the free memory is measured again, and the reading
+  stops with an error when the reading of that file would not fit. The
+  files to come are not judged by the memory the first ones took: with
+  `drop = "references"` an old file, with few references, takes several
+  times the memory per byte of a recent one. The session and its
+  variables are kept, and with `cache` no file is read twice;
 
 - with `cores` above 1, no more files are read side by side than the
   free memory holds at their peak.
@@ -890,7 +893,7 @@ data_read(records, cache = folder)
 #> 3            <NA>                <NA> wos_records.txt Web of Science
 #> 4 JUN 06-10, 2022    Hiroshima, JAPAN wos_records.txt Web of Science
 data_read(records, cache = folder, drop = "references")
-#> data_read: 1 of 1 file are in the cache /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpsGpZiG/readffb9652452c1 and are not read again
+#> data_read: 1 of 1 file are in the cache /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZsPXpC/read48a837daa95a and are not read again
 #> data_read: wos_records.txt (Web of Science): 4 records (2016-2022), 49 fields, 3 (75.0%) with references; 1 references held ";", now written "," ("%3B" inside a DOI); `authors` under the full name (AF), given names first, without special characters; AF as exported is in `authors_raw`, AU in `authors_short`
 #>       id
 #> 1 P00001

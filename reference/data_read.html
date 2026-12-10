@@ -19,7 +19,7 @@ kept of each format"). data_formats() lists every format read.'></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -310,9 +310,12 @@ share of one file is small and the peak is nearer the result.</p>
 and not ended by the system, which loses the session:</p><ul><li><p>the number of files, their size and the free memory are said first;</p></li>
 <li><p>every column of files larger than the free memory is refused before
 anything is read;</p></li>
-<li><p>after each file the memory the files read so far took is measured,
-and the reading stops with an error when the files to come would not
-fit at that rate. The session and its variables are kept;</p></li>
+<li><p>before each file the free memory is measured again, and the reading
+stops with an error when the reading of that file would not fit. The
+files to come are not judged by the memory the first ones took: with
+<code>drop = "references"</code> an old file, with few references, takes several
+times the memory per byte of a recent one. The session and its
+variables are kept, and with <code>cache</code> no file is read twice;</p></li>
 <li><p>with <code>cores</code> above 1, no more files are read side by side than the
 free memory holds at their peak.</p></li>
 </ul><p>The free memory is read from the system on Linux and macOS, and from
@@ -897,7 +900,7 @@ shape of the result; <code><a href="country_extract.html">country_extract()</a><
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3            &lt;NA&gt;                &lt;NA&gt; wos_records.txt Web of Science</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4 JUN 06-10, 2022    Hiroshima, JAPAN wos_records.txt Web of Science</span>
 <span class="r-in"><span><span class="fu">data_read</span><span class="op">(</span><span class="va">records</span>, cache <span class="op">=</span> <span class="va">folder</span>, drop <span class="op">=</span> <span class="st">"references"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> data_read: 1 of 1 file are in the cache /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpsGpZiG/readffb9652452c1 and are not read again</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> data_read: 1 of 1 file are in the cache /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZsPXpC/read48a837daa95a and are not read again</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> data_read: wos_records.txt (Web of Science): 4 records (2016-2022), 49 fields, 3 (75.0%) with references; 1 references held ";", now written "," ("%3B" inside a DOI); `authors` under the full name (AF), given names first, without special characters; AF as exported is in `authors_raw`, AU in `authors_short`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       id</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 P00001</span>

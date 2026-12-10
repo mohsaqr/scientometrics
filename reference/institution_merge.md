@@ -139,13 +139,18 @@ without httr2 and for an `.xlsx` file without readxl.
 A sheet is read one of two ways. With `by = "merge"`, each row answers
 `yes` or `no` in `merge_column`: a `needs_revision` row marked `yes`
 becomes its `name` (and joins it when the name is an institution
-OpenAlex identified); a `confirmed` row marked `no` keeps its own name,
-also when it came to an identified institution by its address or name;
-every other row keeps what its `status` says. With `by = "edit"`, every
-row whose `institution` no longer equals its untouched
-`institution_backup` becomes the new text; an edited `confirmed` row
-moves only that spelling, and the names of identified institutions never
-change. Pass the same arguments as to
+OpenAlex identified); a `confirmed` row becomes its `name` unless marked
+`no`, read from the sheet, so that the merges OpenAlex found when the
+sheet was written hold also with `openalex = FALSE`; a `confirmed` row
+marked `no` keeps its own name, also when it came to an identified
+institution by its address or name; a `needs_revision` row not marked
+`yes` is not merged. A merge of the sheet whose spelling is still an
+institution of the result raises a warning of class
+`scientometrics_merge_unapplied`. With `by = "edit"`, every row whose
+`institution` no longer equals its untouched `institution_backup`
+becomes the new text; an edited `confirmed` row moves only that
+spelling, and the names of identified institutions never change. Pass
+the same arguments as to
 [`institution_clean()`](https://pak.dynasite.org/scientometrics/reference/institution_clean.md),
 so that the same names are read.
 

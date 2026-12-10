@@ -1,9 +1,23 @@
 # Changelog
 
-## scientometrics 0.5.2
+## scientometrics 0.6.5
 
 First CRAN release.
 
+- [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md)
+  and
+  [`reference_read()`](https://pak.dynasite.org/scientometrics/reference/reference_read.md)
+  stop between two files only when the reading of the next file would
+  not fit in the memory free at that moment. They no longer project the
+  memory the first files took onto the files to come, which refused
+  corpora exported by year: with `drop = "references"` the old files
+  take several times the memory per byte of the recent ones (on 142
+  Scopus files of 20 GB, 38.5 GB foreseen for about 8 GB held).
+- [`institution_merge()`](https://pak.dynasite.org/scientometrics/reference/institution_merge.md)
+  applies the `confirmed` rows of the sheet itself, unless marked `no`,
+  so that the merges OpenAlex found when the sheet was written hold also
+  with `openalex = FALSE`; a merge of the sheet that is not applied
+  raises a warning of class `scientometrics_merge_unapplied`.
 - Import and cleaning:
   [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md),
   [`data_merge()`](https://pak.dynasite.org/scientometrics/reference/data_merge.md),
