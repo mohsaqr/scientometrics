@@ -2,6 +2,8 @@
 
 First CRAN release.
 
+* The warning of class `scientometrics_replace_conflict` names three of the
+  contradicting rows, not all of them; all are kept in the warning, as `rows`.
 * `data_read()` and `reference_read()` stop between two files only when the
   reading of the next file would not fit in the memory free at that moment.
   They no longer project the memory the first files took onto the files to

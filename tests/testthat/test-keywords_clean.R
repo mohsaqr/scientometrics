@@ -94,6 +94,19 @@ test_that("conflicting replacement rows warn and the later row wins", {
   expect_equal(kw_of(cleaned), "VIRTUAL AGENT")
 })
 
+test_that("many conflicting rows are said by their number and three of them, and all are kept in the warning", {
+  olds <- sprintf("TERM %02d", 1:5)
+  conflict <- data.frame(OLD = c(olds, olds), NEW = c(sprintf("FIRST %02d", 1:5), sprintf("LATER %02d", 1:5)))
+  said <- expect_warning(.kw_table_map(conflict), class = "scientometrics_replace_conflict")
+  expect_match(conditionMessage(said), "^5 `replace` row\\(s\\) contradict a later row and are not used, such as ")
+  expect_identical(lengths(regmatches(conditionMessage(said), gregexpr("FIRST", conditionMessage(said)))), 3L)
+  expect_match(conditionMessage(said), "; ...$")
+  expect_identical(said$rows, sprintf("TERM %02d -> FIRST %02d", 1:5, 1:5))
+  # Three or fewer are all said, with nothing after them.
+  few <- expect_warning(.kw_table_map(conflict[c(1, 6), ]), class = "scientometrics_replace_conflict")
+  expect_identical(conditionMessage(few), "1 `replace` row(s) contradict a later row and are not used, such as TERM 01 -> FIRST 01")
+})
+
 test_that("spelling variants merge, preferring a replacement target, then the most used form", {
   papers <- data.frame(DE = c("CHAT BOT; ROBOTS", "CHAT-BOTS; ROBOT", "CHATBOTS; ROBOTS", "CHATBOTS"))
   expect_equal(kw_of(kc(papers)), c("CHATBOTS; ROBOTS", "CHATBOTS; ROBOTS", "CHATBOTS; ROBOTS", "CHATBOTS"))

@@ -348,10 +348,13 @@
   }, rev(seq_along(old)), list(map = stats::setNames(character(), character()), overridden = character()))
 
   if (length(state$overridden) > 0L) {
+    # Said by their number and three of them: a sheet of thousands of rows can have hundreds. All are kept in the
+    # condition, as `rows`.
+    overridden <- rev(state$overridden)
     warning(warningCondition(
-      sprintf("%d `replace` row(s) contradict a later row and are not used: %s",
-              length(state$overridden), paste(rev(state$overridden), collapse = "; ")),
-      class = "scientometrics_replace_conflict", call = NULL))
+      sprintf("%d `replace` row(s) contradict a later row and are not used, such as %s%s", length(overridden),
+              paste(utils::head(overridden, 3L), collapse = "; "), if (length(overridden) > 3L) "; ..." else ""),
+      class = "scientometrics_replace_conflict", rows = overridden, call = NULL))
   }
   map <- state$map
   stats::setNames(vapply(unname(map), .kw_follow, character(1), map = map), names(map))
