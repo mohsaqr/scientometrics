@@ -1,6 +1,4 @@
-# scientometrics 0.6.8
-
-First CRAN release.
+# scientometrics 0.6.9
 
 * Analyses of large corpora need less memory and time. Every place that found
   distinct pairs with `unique()` of a data frame, joined with `merge()`, keyed
@@ -16,6 +14,23 @@ First CRAN release.
   `authorship_joiners()` from 906 to 666 MB and the combinations by half. The
   results are the same: every analysis was compared on one corpus with the
   version before.
+* Faster analyses, with the same results. On 200,000 papers:
+  `author_mobility()` takes 5 seconds instead of 47 and half the memory: each
+  author's places are classed on whole numbers in one pass, not per author.
+  `authorship_joiners()` groups each year's teams once instead of scanning
+  every paper per year, and the yearly author measures of `authors()` and
+  `authorship()` read each window's rows directly.
+* `authorship_lotka()`'s simulation test makes its 1,000 draws together, as
+  one matrix, instead of one author at a time: the whole call takes 1.1
+  seconds instead of 13 on 200,000 papers. The draws are multinomial, and the
+  exponent of each draw is read from the likelihood equation tabulated once.
+  The p-values come from a different stream of random numbers than before, so
+  for one seed they can differ by simulation error.
+
+# scientometrics 0.6.8
+
+First CRAN release.
+
 * `data_descriptives()` needs a fifth of the memory it needed: the tables of
   entries find each entry's papers, years and authors on whole numbers, without
   `unique()` and `merge()` of data frames of the papers and their entries. On a
