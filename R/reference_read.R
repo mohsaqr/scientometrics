@@ -177,12 +177,10 @@ reference_read <- function(path, format = "auto", identity = c("work", "text"), 
     }))
     done <- max(group)
     if (!is.na(free) && done < of) {
-      left <- seq.int(done + 1L, of)
-      # What is kept of each file (the keys of the whole corpus) grows with the files; the reading of the next
-      # round needs `.rd_memory_references` per byte, of which .rd_memory_between() counts `.rd_memory_file`.
-      .rd_memory_between(.rd_memory_counted() - seen_before, sum(sizes[seq_len(done)]), sum(sizes[left]),
-                         max(sizes[left]) * width * .rd_memory_references / .rd_memory_file, done, of,
-                         .rd_memory_free(), cache, "reference_read")
+      # The reading of the next round needs `.rd_memory_references` per byte of its files at its peak.
+      upcoming <- seq.int(done + 1L, min(done + width, of))
+      .rd_memory_between(.rd_memory_counted() - seen_before, sum(sizes[upcoming]), done, of, .rd_memory_free(), cache,
+                         "reference_read", by = .rd_memory_references)
     }
   }
   rows <- vapply(seen, `[[`, integer(1), "rows")
@@ -239,10 +237,9 @@ reference_read <- function(path, format = "auto", identity = c("work", "text"), 
     parts[[i]] <- long
     rm(held, long)
     if (!is.na(free) && i < of) {
-      left <- seq.int(i + 1L, of)
       # The next file is held as it was kept and as its rows of the table, both at once.
-      .rd_memory_between(.rd_memory_used() - used_before, sum(sizes[seq_len(i)]), sum(sizes[left]),
-                         max(sizes[left]) * 2 / .rd_memory_file, i, of, .rd_memory_free(), cache, "reference_read")
+      .rd_memory_between(.rd_memory_used() - used_before, sizes[i + 1L], i, of, .rd_memory_free(), cache,
+                         "reference_read", by = 2)
     }
   }
   holder <- new.env(parent = emptyenv())

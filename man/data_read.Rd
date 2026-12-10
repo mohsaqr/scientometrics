@@ -244,9 +244,12 @@ and not ended by the system, which loses the session:
 \item the number of files, their size and the free memory are said first;
 \item every column of files larger than the free memory is refused before
 anything is read;
-\item after each file the memory the files read so far took is measured,
-and the reading stops with an error when the files to come would not
-fit at that rate. The session and its variables are kept;
+\item before each file the free memory is measured again, and the reading
+stops with an error when the reading of that file would not fit. The
+files to come are not judged by the memory the first ones took: with
+\code{drop = "references"} an old file, with few references, takes several
+times the memory per byte of a recent one. The session and its
+variables are kept, and with \code{cache} no file is read twice;
 \item with \code{cores} above 1, no more files are read side by side than the
 free memory holds at their peak.
 }

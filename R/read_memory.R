@@ -160,15 +160,18 @@
                         .rd_bytes_said(needed), .rd_bytes_said(free)), needed, free, cache, caller)
 }
 
-# Between two files: the files read so far (`bytes_done`) left `held` bytes in memory; at that rate the files to
-# come (`bytes_left`) need `needed` more, beside the reading of the largest of them. Refused when `free` is less.
-.rd_memory_between <- function(held, bytes_done, bytes_left, largest_left, done, of, free, cache, caller = "data_read") {
-  if (bytes_left <= 0 || bytes_done <= 0) return(invisible(0))
-  needed <- max(held, 0) / bytes_done * bytes_left + largest_left * .rd_memory_file
+# Between two files: the files read so far hold `held` bytes, and the reading of the next round, of `bytes_next`
+# bytes of file, needs `by` bytes a byte at its peak. Refused when `free`, measured now, is less: the files to come
+# are not judged by the rate of those read, for what a byte of file holds is not the same from one file to the
+# next (the first files of an export by year have few references, and with `drop = "references"` take five times
+# the memory per byte of the last ones).
+.rd_memory_between <- function(held, bytes_next, done, of, free, cache, caller = "data_read", by = .rd_memory_file) {
+  if (bytes_next <= 0) return(invisible(0))
+  needed <- bytes_next * by
   if (is.na(free) || needed <= free) return(invisible(needed))
-  .rd_too_large(sprintf(paste0("%d of %d files are read and hold %s; at that rate the %d to come need about %s more, and %s ",
+  .rd_too_large(sprintf(paste0("%d of %d files are read and hold %s; the reading of the next needs about %s, and %s ",
                                "are free. Stopped here, before the memory ran out"),
-                        done, of, .rd_bytes_said(held), of - done, .rd_bytes_said(needed), .rd_bytes_said(free)),
+                        done, of, .rd_bytes_said(max(held, 0)), .rd_bytes_said(needed), .rd_bytes_said(free)),
                 needed, free, cache, caller)
 }
 

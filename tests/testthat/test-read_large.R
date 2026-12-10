@@ -166,15 +166,15 @@ test_that("every column of files larger than the free memory is refused before a
   expect_match(conditionMessage(refused), "drop = \"references\"", fixed = TRUE)
 })
 
-test_that("the reading stops between two files when the files to come would not fit, and the cache keeps what was read", {
+test_that("the reading stops between two files when the next would not fit, and the cache keeps what was read", {
   folder <- scopus_folder()
   cache <- tempfile("cache")
   whole <- quietly(data_read(folder, check_memory = FALSE))
-  # The first file is found to have taken five gigabytes, of the one that is free.
+  # A gigabyte is free before the reading, and one byte once the first file is read.
   asked <- 0L
-  local_mocked_bindings(.rd_memory_free = function() 2^30, .rd_memory_used = function() {
+  local_mocked_bindings(.rd_memory_free = function() {
     asked <<- asked + 1L
-    if (asked == 1L) 0 else 5 * 2^30
+    if (asked == 1L) 2^30 else 1
   })
   refused <- expect_error(quietly(data_read(folder, drop = "references", cache = cache)), class = "scientometrics_too_large")
   expect_match(conditionMessage(refused), "1 of 3 files are read")
@@ -192,17 +192,34 @@ test_that("where the free memory cannot be told, nothing is checked", {
   expect_identical(nrow(quietly(data_read(folder))), 9L)
 })
 
-test_that("the room between two files is the rate so far times the files to come, and three times the largest", {
-  # 100 bytes held by 50 bytes of files: 2 a byte. 200 bytes to come need 400, and the largest (30) 90 more.
-  expect_identical(.rd_memory_between(100, 50, 200, 30, 1L, 3L, 490, NULL), 490)
-  refused <- expect_error(.rd_memory_between(100, 50, 200, 30, 1L, 3L, 489, NULL), class = "scientometrics_too_large")
-  expect_identical(refused$needed, 490)
-  # Memory given back since the start is no negative need; nothing to come is nothing needed.
-  expect_identical(.rd_memory_between(-100, 50, 200, 30, 1L, 3L, 90, NULL), 90)
-  expect_identical(.rd_memory_between(100, 50, 0, 0, 3L, 3L, 0, NULL), 0)
-  # Invariant: more to come never needs less.
-  needs <- vapply(c(10, 100, 1000), \(left) .rd_memory_between(100, 50, left, 30, 1L, 3L, Inf, NULL), numeric(1))
+test_that("the room between two files is the reading of the next, at its peak, in the memory free now", {
+  # The next file, of 30 bytes, needs three times that at its peak.
+  expect_identical(.rd_memory_between(100, 30, 1L, 3L, 90, NULL), 90)
+  refused <- expect_error(.rd_memory_between(100, 30, 1L, 3L, 89, NULL), class = "scientometrics_too_large")
+  expect_identical(refused$needed, 90)
+  expect_match(conditionMessage(refused), "1 of 3 files are read and hold 0 MB; the reading of the next needs about 0 MB")
+  expect_identical(.rd_memory_between(100, 30, 1L, 3L, 60, NULL, by = 2), 60)
+  # Nothing to come is nothing needed; memory given back is not said as a negative amount.
+  expect_identical(.rd_memory_between(100, 0, 3L, 3L, 0, NULL), 0)
+  expect_no_match(tryCatch(.rd_memory_between(-2^30, 30, 1L, 3L, 1, NULL), error = conditionMessage), "-")
+  # Invariant: what the files read so far hold does not change the need, and a larger next file never needs less.
+  expect_identical(.rd_memory_between(10, 30, 1L, 3L, Inf, NULL), .rd_memory_between(10^12, 30, 1L, 3L, Inf, NULL))
+  needs <- vapply(c(10, 100, 1000), \(bytes) .rd_memory_between(100, bytes, 1L, 3L, Inf, NULL), numeric(1))
   expect_false(is.unsorted(needs, strictly = TRUE))
+})
+
+test_that("first files that take much memory per byte do not refuse the files to come", {
+  # The case of an export by year read with drop = "references": the first file took ten times its size, which
+  # at that rate would refuse the rest; the next file's reading fits, and every file is read.
+  folder <- scopus_folder()
+  sizes <- file.size(list.files(folder, full.names = TRUE))
+  used <- 0
+  local_mocked_bindings(.rd_memory_free = function() max(sizes) * .rd_memory_file, .rd_memory_used = function() {
+    used <<- used + 10 * max(sizes)
+    used
+  })
+  read <- quietly(data_read(folder, drop = "references"))
+  expect_identical(read, quietly(data_read(folder, drop = "references", check_memory = FALSE)))
 })
 
 test_that("no more files are read side by side than the free memory holds at their peak", {

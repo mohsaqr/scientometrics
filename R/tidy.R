@@ -280,9 +280,12 @@ data_bibliometrix <- function(data) {
 #' * the number of files, their size and the free memory are said first;
 #' * every column of files larger than the free memory is refused before
 #'   anything is read;
-#' * after each file the memory the files read so far took is measured,
-#'   and the reading stops with an error when the files to come would not
-#'   fit at that rate. The session and its variables are kept;
+#' * before each file the free memory is measured again, and the reading
+#'   stops with an error when the reading of that file would not fit. The
+#'   files to come are not judged by the memory the first ones took: with
+#'   `drop = "references"` an old file, with few references, takes several
+#'   times the memory per byte of a recent one. The session and its
+#'   variables are kept, and with `cache` no file is read twice;
 #' * with `cores` above 1, no more files are read side by side than the
 #'   free memory holds at their peak.
 #'
@@ -517,16 +520,8 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, keep = NULL
     read[group] <- lapply(read[group], `[[`, "papers")
     done <- max(group)
     if (!is.na(free) && done < of) {
-      left <- seq.int(done + 1L, of)
-      free_now <- .rd_memory_free()
-      held <- .rd_memory_used() - used_before
-      .rd_memory_between(held, sum(sizes[seq_len(done)]), sum(sizes[left]), max(sizes[left]) * width, done, of,
-                         free_now, cache)
-      if (large && done == max(groups[[1L]])) {
-        message(sprintf("data_read: about %s in memory for all %d files, measured on the first %s",
-                        .rd_bytes_said(held / sum(sizes[seq_len(done)]) * total), of,
-                        if (done == 1L) "file" else sprintf("%d files", done)))
-      }
+      upcoming <- seq.int(done + 1L, min(done + width, of))
+      .rd_memory_between(.rd_memory_used() - used_before, sum(sizes[upcoming]), done, of, .rd_memory_free(), cache)
     }
   }
   if (length(asked) > 0L && !all(csv)) .rd_columns_known(asked, seen, also)

@@ -155,9 +155,11 @@ test_that("the reading stops between two files when the table would not fit, by 
   folder <- cited_folder()
   cache <- tempfile("cache")
   asked <- 0L
-  local_mocked_bindings(.rd_memory_free = function() 2^30, .rd_memory_used = function() {
+  # A gigabyte is free while the 3 files are read into the cache (asked before them and between each two), and one
+  # byte once the table is made of the first.
+  local_mocked_bindings(.rd_memory_free = function() {
     asked <<- asked + 1L
-    if (asked == 1L) 0 else 5 * 2^30
+    if (asked <= 3L) 2^30 else 1
   })
   refused <- expect_error(quietly(reference_read(folder, cache = cache)), class = "scientometrics_too_large")
   expect_match(conditionMessage(refused), "^reference_read: 1 of 3 files are read")
