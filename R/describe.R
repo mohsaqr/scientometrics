@@ -267,8 +267,8 @@
   rows <- seq_len(nrow(data))
   if (rule %in% c("source", "plain")) {
     term <- if (rule == "source") gsub(",", "", values, fixed = TRUE) else values
-    # An empty or blank cell holds no entry.
-    keep <- !is.na(term) & nzchar(trimws(term))
+    # An empty or blank cell holds no entry. A source is written on many papers, and is trimmed once.
+    keep <- !is.na(term) & nzchar(.bb_on_unique(term, trimws))
     return(list(row = rows[keep], term = term[keep], per_paper = NULL, frame = rows))
   }
   if (rule == "tag" && "SR" %in% names(data)) {
@@ -331,7 +331,8 @@
   sums <- numeric(bins)
   if (length(x) == 0L) return(sums)
   grouped <- rowsum(x, code, reorder = TRUE)
-  sums[as.integer(rownames(grouped))] <- grouped[, 1L]
+  # The rows of rowsum() are the groups in sorted order: read as numbers, not back from the row names.
+  sums[sort(unique(code), na.last = TRUE)] <- grouped[, 1L]
   sums
 }
 
@@ -381,9 +382,24 @@
   spellings[first][match(folded, folded[first])][code]
 }
 
+# sort() of a character vector without names, in the order the locale collates it, without collating every
+# comparison where that is not needed. Sorting by collation is the slowest step of counting a field of hundreds
+# of thousands of names, while names in capitals mostly collate in the order of their bytes. So an order that a
+# radix sort gives at once (by bytes; then by bytes of the names in capitals) is tried first, and taken only when
+# the locale confirms that it strictly increases: then it is the one order sort() can give. Else sort() sorts.
+.bb_sort_text <- function(text) {
+  text <- text[!is.na(text)]
+  if (length(text) < 2L) return(text)
+  by_bytes <- text[order(text, method = "radix")]
+  if (!is.unsorted(by_bytes, strictly = TRUE)) return(by_bytes)
+  by_capitals <- text[order(toupper(text), text, method = "radix")]
+  if (!is.unsorted(by_capitals, strictly = TRUE)) return(by_capitals)
+  sort(text)
+}
+
 .bb_count <- function(term) {
   term <- .bb_one_spelling(term)
-  levels <- sort(unique(term))
+  levels <- .bb_sort_text(unique(term))
   code <- match(term, levels)
   papers <- tabulate(code, nbins = length(levels))
   by_count <- order(-papers, method = "radix")
@@ -471,9 +487,13 @@
 # The indices of each entry from its papers: `row` (the paper), `term` (the
 # entry), `team` (the authors of the paper, for authors) for each appearance.
 .bb_indices <- function(row, term, team, cited, all_years, current_year, authors) {
+  # The papers counted all have a count of citations (the callers take those): the counts below are tallies.
+  stopifnot("every paper of `row` must have a count of citations" = !anyNA(cited[row]))
   entries <- unique(term)
   code <- match(term, entries)
   size <- tabulate(code, nbins = length(entries))
+  # How many of each entry's appearances meet a condition; every entry has one appearance or more.
+  tally <- \(group, met) tabulate(group[met], nbins = length(entries))
   # Each entry's papers, most cited first, and each paper's place among them.
   by_citations <- order(code, -cited[row], method = "radix")
   sorted <- cited[row][by_citations]
@@ -485,20 +505,20 @@
   years <- all_years[row]
   by_year <- order(code, years, method = "radix")
   first_year <- years[by_year][cumsum(size) - size + 1L]
-  first_year[as.vector(rowsum(as.integer(is.na(years)), code, reorder = TRUE)) > 0L] <- NA_real_
-  h <- as.vector(rowsum(as.integer(sorted >= place), group, reorder = TRUE))
+  first_year[tally(code, is.na(years)) > 0L] <- NA_real_
+  h <- tally(group, sorted >= place)
   table <- data.frame(name = entries, h_index = h,
-                      g_index = as.vector(rowsum(as.integer(together >= place^2), group, reorder = TRUE)),
+                      g_index = tally(group, together >= place^2),
                       # An author whose first paper is after `current_year` has no years of career yet.
                       m_index = ifelse(current_year >= first_year, h / (current_year - first_year + 1), NA_real_),
-                      i10_index = as.vector(rowsum(as.integer(sorted >= 10), group, reorder = TRUE)),
+                      i10_index = tally(group, sorted >= 10),
                       citations = as.vector(rowsum(sorted, group, reorder = TRUE)),
                       papers = size, first_year = first_year, stringsAsFactors = FALSE)
   if (authors) {
     # h-frac: the h-index of the citations of each paper shared among its authors.
     shared <- cited[row] / team
     by_share <- order(code, -shared, method = "radix")
-    h_frac <- as.vector(rowsum(as.integer(shared[by_share] >= place), code[by_share], reorder = TRUE))
+    h_frac <- tally(code[by_share], shared[by_share] >= place)
     table <- cbind(table[c("name", "h_index")], h_frac = h_frac, table[setdiff(names(table), c("name", "h_index"))])
   }
   table
@@ -531,7 +551,7 @@
   # Each paper's place among its group's papers, most cited first: the groups are sorted, so the places run
   # 1, 2, ... within each; one vector, not one per group.
   place <- sequence(tabulate(group, nbins = groups))
-  as.integer(.bb_sum_by(as.numeric(sorted >= place), group, groups))
+  tabulate(group[sorted >= place], nbins = groups)
 }
 
 # The first appearance of each distinct pair of two positive whole numbers, `second` at most `of`: one
@@ -615,9 +635,34 @@
   list(code = rep.int(code, times), value = sorted[rep.int(start[row], times) + sequence(times)])
 }
 
+# For each code, the number of distinct values among the values of its rows: each pair (`row`, `code`) takes
+# the values written for that row (`at`, `values`, as for .bb_spread_by_row()); `rows` is the number of rows,
+# `bins` the number of codes and `of` the largest value. The pairs of a large field and its bylines run to tens
+# of millions, so they are spread a block of codes at a time, about `block` pairs each (a million: some 30 Mb of
+# working memory, as fast as larger blocks), and no block is held with another: a code is never parted between
+# two blocks, so the counts of the blocks add up to the whole.
+.bb_distinct_spread <- function(row, code, at, values, rows, bins, of, block = 2^20) {
+  if (length(row) == 0L) return(integer(bins))
+  by_code <- order(code, method = "radix")
+  row <- row[by_code]
+  code <- code[by_code]
+  times <- tabulate(at, nbins = rows)[row]
+  # Each code goes to the block where its first pair falls, counted in pairs spread.
+  first <- which(!duplicated(code))
+  before <- cumsum(as.numeric(times)) - times
+  part <- rep.int(floor(before[first] / block), diff(c(first, length(code) + 1L)))
+  counts <- lapply(split(seq_along(code), part), \(inside) {
+    written <- .bb_spread_by_row(row[inside], code[inside], at, values, rows)
+    tabulate(written$code[.bb_first_pairs(written$code, written$value, of)], nbins = bins)
+  })
+  Reduce(`+`, counts)
+}
+
 # The entries of a field, one row each: their papers and what those papers carry.
-.bb_describe_entries <- function(data, what, n, column, sep, remove) {
-  counted <- .bb_table(data, what, column, sep, remove, "describe")
+# `counted`, the field as .bb_table() counts it, and `authors`, the authors as .bb_table() counts them without
+# `remove`, are given by a caller that holds them already (data_descriptives()), so that they are not read again.
+.bb_describe_entries <- function(data, what, n, column, sep, remove, counted = NULL, authors = NULL) {
+  counted <- counted %||% .bb_table(data, what, column, sep, remove, "describe")
   entries <- length(counted$name)
   # A paper that names an entry twice is one paper of that entry.
   once <- .bb_first_pairs(counted$row, counted$code, entries)
@@ -639,14 +684,15 @@
     table$active_years <- active
   }
   if ("AU" %in% names(data) && !(what == "authors" && is.null(column))) {
-    authors <- .bb_tokens(data, "authors", NULL, sep)
-    spelled <- .bb_one_spelling(authors$term)
-    names_written <- unique(spelled)
+    # One number per author, one spelling each: the code of the counted authors where they are given (one code
+    # per spelling, as the spellings themselves), else the place of the spelling among those written.
+    author_code <- if (is.null(authors)) .bb_author_codes(data, sep) else {
+      list(row = authors$row, code = authors$code, of = length(authors$name))
+    }
     # The authors of each entry's papers, as numbers: a field of millions of papers is joined to its bylines
     # without a data frame of the join.
-    written <- .bb_spread_by_row(held$row, held$code, authors$row, match(spelled, names_written), nrow(data))
-    table$authors <- tabulate(written$code[.bb_first_pairs(written$code, written$value, length(names_written))],
-                              nbins = entries)
+    table$authors <- .bb_distinct_spread(held$row, held$code, author_code$row, author_code$code, nrow(data), entries,
+                                         author_code$of)
   }
   if ("TC" %in% names(data)) {
     cited <- .bb_number(data$TC)[held$row]
@@ -654,17 +700,27 @@
     with_count <- tabulate(held$code[known], nbins = entries)
     table$citations <- .bb_sum_by(ifelse(known, cited, 0), held$code, entries)
     table$citations_per_paper <- ifelse(with_count > 0L, table$citations / with_count, NA_real_)
-    table$uncited_percent <- ifelse(with_count > 0L, 100 * .bb_sum_by(as.numeric(known & cited == 0), held$code, entries) / with_count,
+    table$uncited_percent <- ifelse(with_count > 0L, 100 * as.numeric(tabulate(held$code[known & cited == 0], nbins = entries)) / with_count,
                                     NA_real_)
     table$h_index <- .bb_h_by(cited, held$code, entries)
   }
   table <- table[order(-table$papers, table$name, method = "radix"), ]
-  table <- cbind(rank = rank(-table$papers, ties.method = "min"), table)
+  # The row names of the order are dropped first: cbind() would otherwise check every one of them.
   rownames(table) <- NULL
+  table <- cbind(rank = rank(-table$papers, ties.method = "min"), table)
   shown <- .bb_head(table, n)
   .bb_result(shown, "entries", what, sprintf("%s: %s of %s", tools::toTitleCase(.bb_label(what, column)),
                                              format(nrow(shown), big.mark = ","), format(nrow(table), big.mark = ",")),
              ranking = TRUE)
+}
+
+# The authors of each paper as numbers, one per spelling (.bb_one_spelling()): `row` and `code` for each
+# appearance, and `of`, the number of codes. The codes are those of the spellings in order of appearance.
+.bb_author_codes <- function(data, sep) {
+  tokens <- .bb_tokens(data, "authors", NULL, sep)
+  spelled <- .bb_one_spelling(tokens$term)
+  names_written <- unique(spelled)
+  list(row = tokens$row, code = match(spelled, names_written), of = length(names_written))
 }
 
 # The age of each paper in years, the year of publication counted as the first.
@@ -2293,13 +2349,17 @@ author_dominance <- function(data, n = 20, sep = ";", span = NULL, every = NULL,
   }
   n <- .bb_n(n)
   .bb_one_string(sep, "sep")
-  counted <- .bb_table(data, "authors", NULL, sep, remove, "dominance_factor")
+  .bb_dominance_factor(.bb_table(data, "authors", NULL, sep, remove, "dominance_factor"), n)
+}
+
+# The table of author_dominance() from the authors as .bb_table() counts them.
+.bb_dominance_factor <- function(counted, n) {
   multi <- counted$per_paper > 1L
   # The first author of each paper among the authors counted, whatever the capitals of the name (as .bb_count()
   # joins the spellings). An author left out by `remove` is not among them and leads no row.
   first <- match(toupper(counted$first), toupper(counted$name))
   leads <- tabulate(first[multi], nbins = length(counted$name))
-  author <- sort(counted$name[leads > 0L])
+  author <- .bb_sort_text(counted$name[leads > 0L])
   at <- match(author, counted$name)
   first_authored <- leads[at]
   single <- tabulate(first[!multi], nbins = length(counted$name))[at]
@@ -2912,7 +2972,7 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
 #' @usage NULL
 .describe <- function(data, what = NULL, n = 20, column = NULL, sep = ";",
                      current_year = as.numeric(format(Sys.Date(), "%Y")), references = TRUE, span = NULL, every = NULL,
-                     remove = NULL) {
+                     remove = NULL, summarised = NULL) {
   if (inherits(data, "scientometrics_analysis")) {
     return(.bb_taken(data, "describe", if (missing(what)) NULL else what, match.call(), if (missing(n)) NULL else n,
                      alone = "describe"))
@@ -2940,11 +3000,13 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
     message("describe: no `country` column, so the countries are left out; country_extract() adds it")
   }
   if (!is.null(every)) return(.bb_every(data, every, \(piece) .bb_describe_corpus(piece, sep, current_year, references)))
-  .bb_describe_corpus(data, sep, current_year, references)
+  .bb_describe_corpus(data, sep, current_year, references, summarised)
 }
 
-# The corpus in sections, one row per measure: keyword_descriptives() without a `what`.
-.bb_describe_corpus <- function(data, sep, current_year, references) {
+# The corpus in sections, one row per measure: keyword_descriptives() without a `what`. `summarised`, a function
+# of a field that gives .bb_field_summary() of it, is passed by a caller that has counted the fields already
+# (data_descriptives()); without it they are counted here.
+.bb_describe_corpus <- function(data, sep, current_year, references, summarised = NULL) {
   has <- \(column) column %in% names(data)
   documents <- nrow(data)
   filled <- \(column) .bb_cell_filled(data[[column]])
@@ -2970,13 +3032,16 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
       row("Corpus", "Papers in the peak year", max(per_year), share(max(per_year)))))
   }
   # Entries are counted as keyword_descriptives() counts them, so that the two agree.
-  # The entries of a field are read and counted once, however many of the measures below need them.
-  counted_fields <- new.env(parent = emptyenv())
-  table_of <- \(what) {
-    if (is.null(counted_fields[[what]])) counted_fields[[what]] <- .bb_table(data, what, NULL, sep)
-    counted_fields[[what]]
+  # The entries of a field are read and counted once, however many of the measures below need them, and only
+  # what the measures read of them is kept.
+  summaries <- new.env(parent = emptyenv())
+  summary_of <- \(what) {
+    if (is.null(summaries[[what]])) {
+      summaries[[what]] <- if (is.null(summarised)) .bb_field_summary(.bb_table(data, what, NULL, sep)) else summarised(what)
+    }
+    summaries[[what]]
   }
-  distinct <- \(what) length(table_of(what)$name)
+  distinct <- \(what) summary_of(what)$entries
   if (has("SO")) corpus <- c(corpus, list(row("Corpus", "Sources", distinct("sources"))))
   if (has("DT")) {
     types <- sort(table(data$DT[filled("DT")]), decreasing = TRUE)
@@ -3000,7 +3065,7 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
              of("doubling_time_years")))
   }
 
-  authors <- if (has("AU")) table_of("authors") else NULL
+  authors <- if (has("AU")) summary_of("authors") else NULL
   # Data whose bylines are all missing has no authors to describe.
   authored <- if (!is.null(authors) && any(authors$per_paper > 0L)) {
     team <- authors$per_paper[authors$per_paper > 0L]
@@ -3027,10 +3092,10 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
   }
 
   worded <- \(column, label) if (has(column)) {
-    tokens <- table_of(if (column == "DE") "keywords" else "keywords_plus")
-    with <- length(unique(tokens$row))
+    words <- summary_of(if (column == "DE") "keywords" else "keywords_plus")
+    with <- words$papers_with
     list(row("Content", label, distinct(if (column == "DE") "keywords" else "keywords_plus")),
-         row("Content", sprintf("%s per paper that has them, mean", label), if (with > 0L) length(tokens$term) / with else NA_real_),
+         row("Content", sprintf("%s per paper that has them, mean", label), if (with > 0L) words$appearances / with else NA_real_),
          row("Content", sprintf("Papers without %s", tolower(label)), documents - with, share(documents - with)))
   }
 
@@ -3073,6 +3138,14 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
              else sprintf("%s papers", format(documents, big.mark = ",")))
 }
 
+# What the description of the corpus reads of a field counted by .bb_table(): the number of entries and of
+# appearances, the papers with one entry or more, the entries of each paper and the papers of each entry. Small
+# beside the table, so that a field counted for another table is not counted again for the description.
+.bb_field_summary <- function(counted) {
+  list(entries = length(counted$name), appearances = length(counted$term), papers_with = length(unique(counted$row)),
+       per_paper = counted$per_paper, papers = counted$papers)
+}
+
 # Distinct cited references, as length(tableTag(M, "CR")) counts them, a
 # block of papers at a time so the split references never sit in memory at once.
 .bb_references <- function(data, sep) {
@@ -3082,7 +3155,9 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
   blocks <- split(seq_along(cited), ceiling(seq_along(cited) / 50000))
   distinct <- lapply(blocks, \(block) {
     apart <- if (is.list(cited)) cited[block] else strsplit(cited[block], sep, fixed = TRUE)
-    term <- .bb_on_unique(unlist(apart, use.names = FALSE), \(written) trimws(.bb_squash(written)))
+    # Only the distinct references are counted: each reference as written is cleaned once, and the cleaned
+    # values are not laid back over every citation.
+    term <- trimws(.bb_squash(unique(unlist(apart, use.names = FALSE))))
     unique(term[!is.na(term) & nzchar(term)])
   })
   length(unique(unlist(distinct, use.names = FALSE)))
@@ -3827,7 +3902,7 @@ source_bradford <- function(data, n = 20, span = NULL) {
     team <- NULL
     place <- NULL
   }
-  known <- !is.na(term) & nzchar(trimws(term))
+  known <- !is.na(term) & nzchar(.bb_on_unique(term, trimws))
   # An author is written here without the comma: a value to leave out is read the same way.
   if (!is.null(remove)) {
     plain <- gsub("\\s+", " ", gsub(",", " ", remove, fixed = TRUE))
@@ -3986,23 +4061,39 @@ authorship_collaboration <- function(data, year = "PY", sep = ";", span = NULL) 
   if (any(size == 0L)) message(sprintf("authorship_collaboration: %d papers without authors are left out", sum(size == 0L)))
   years <- if (!is.null(year) && year %in% names(data)) .bb_near_years(data[[year]]) else rep(NA_real_, nrow(data))
   periods <- sort(unique(years[!is.na(years) & size > 0L]))
-  one <- \(label, inside) {
-    with_authors <- inside & size > 0L
-    papers <- sum(with_authors)
-    multi <- sum(with_authors & size > 1L)
-    authors <- length(unique(tokens$term[inside[tokens$row]]))
-    solo_leads <- length(unique(tokens$first[with_authors & size == 1L]))
-    coefficient <- 1 - mean(1 / size[with_authors])
+  # Every year read at once, the authors as numbers: no pass over all the papers and their authors per year.
+  # `period` is the year of each paper among `periods` (NA for a paper without a year or without authors).
+  period <- match(years, periods)
+  period[size == 0L] <- NA_integer_
+  author <- match(tokens$term, unique(tokens$term))
+  solo <- which(size == 1L)
+  lead <- match(tokens$first[solo], unique(tokens$first[solo]))
+  # The distinct authors (and first authors of papers by one author) of each year.
+  distinct_by <- \(group, code) {
+    dated <- !is.na(group)
+    group <- group[dated]
+    code <- code[dated]
+    tabulate(group[.bb_first_pairs(group, code, max(code, 0L))], nbins = length(periods))
+  }
+  authors_by <- distinct_by(period[tokens$row], author)
+  solo_leads_by <- distinct_by(period[solo], lead)
+  teams_by <- split(size[!is.na(period)], factor(period[!is.na(period)], levels = seq_along(periods)))
+  # `team` holds the number of authors of each paper with authors, in the order of the papers.
+  one <- \(label, team, authors, solo_leads) {
+    papers <- length(team)
+    multi <- sum(team > 1L)
+    coefficient <- 1 - mean(1 / team)
     data.frame(period = label, papers = papers, single_authored = papers - multi, multi_authored = multi,
-               authors = authors, authors_per_paper = mean(size[with_authors]),
+               authors = authors, authors_per_paper = mean(team),
                degree_of_collaboration = multi / papers,
                collaboration_index = if (multi > 0L) (authors - solo_leads) / multi else NA_real_,
                collaboration_coefficient = coefficient,
                modified_coefficient = if (authors > 1L) coefficient * authors / (authors - 1) else NA_real_,
                stringsAsFactors = FALSE)
   }
-  by_year <- lapply(periods, \(y) one(format(y), !is.na(years) & years == y))
-  table <- do.call(rbind, c(list(one("all", rep(TRUE, nrow(data)))), by_year))
+  # Each year formatted alone, as a label of its own: format() of them all would pad them to one width.
+  by_year <- Map(one, vapply(periods, format, character(1)), teams_by, authors_by, solo_leads_by)
+  table <- do.call(rbind, c(list(one("all", size[size > 0L], max(author, 0L), max(lead, 0L))), unname(by_year)))
   .bb_result(table, "collaboration", "authors",
              sprintf("Collaboration: %.1f%% of %s papers multi-authored, %.2f authors per paper",
                      100 * table$degree_of_collaboration[1L], format(table$papers[1L], big.mark = ","),
@@ -4341,9 +4432,26 @@ data_descriptives <- function(data, fields = NULL, n = 20, min_papers = c(1, 2, 
     held <- vapply(fields, \(field) .bb_fields[[field]] %in% names(data), logical(1))
     invisible(lapply(fields[held], \(field) .bb_table(data, field, NULL, sep, remove, "data_descriptives", only_found = TRUE)))
   }
+  # A field that several tables read is counted once for the run, without `remove`: each field's tables read
+  # it, the description of the corpus reads five fields, and the dominance factor and the entries of every field
+  # read the authors. In a large corpus, counting a field is the slowest step of each table. The tables of a
+  # field leave a summary of it for the description (when they count it without `remove`), which then need not
+  # count it again; the authors are held from their first reader to their last. `readers` is the number of
+  # reads planned of each field: one by its tables, or by the description when they leave it no summary, and,
+  # for the authors, those of the dominance factor and of the entries of the other fields.
+  present <- vapply(known, \(field) .bb_fields[[field]] %in% names(data), logical(1))
+  summarised <- is.null(remove) & known %in% fields
+  described <- known %in% c("sources", "authors", "institutions", "keywords", "keywords_plus")
+  others <- sum(present[setdiff(fields, "authors")])
+  readers <- present * ((summarised | described) + (known == "authors") * (1 + others))
+  table_of <- .bb_shared_tables(data, sep, stats::setNames(readers, known))
+  summaries <- new.env(parent = emptyenv())
+  summary_of <- \(what) summaries[[what]] %||% .bb_field_summary(table_of(what))
   for_field <- \(field) \() {
-    counted <- .bb_table(data, field, NULL, sep, .bb_remove_quiet(remove))
-    tables <- list(describe = .bb_describe_entries(data, field, n, NULL, sep, .bb_remove_quiet(remove)),
+    counted <- if (is.null(remove)) table_of(field) else .bb_table(data, field, NULL, sep, .bb_remove_quiet(remove))
+    if (is.null(remove)) assign(field, .bb_field_summary(counted), envir = summaries)
+    tables <- list(describe = .bb_describe_entries(data, field, n, NULL, sep, .bb_remove_quiet(remove), counted = counted,
+                                                   authors = if ("AU" %in% names(data) && field != "authors") table_of("authors")),
                    frequencies = .bb_build_top(counted, nrow(data), field, NULL, n),
                    thresholds = .bb_build_threshold(counted, field, NULL, min_papers),
                    concentration = .bb_build_dominance(counted, nrow(data), field, NULL, share),
@@ -4357,9 +4465,13 @@ data_descriptives <- function(data, fields = NULL, n = 20, min_papers = c(1, 2, 
     tables <- Filter(Negate(is.null), tables)
     stats::setNames(tables, sprintf("%s_%s", names(tables), field))
   }
-  one <- \(name, table) \() stats::setNames(list(table()), name)
+  # A job of one table. `stage` orders the run: the tables of the fields first, which count the fields, then
+  # the dominance factor, which reads the authors they leave, then the description of the corpus, which reads
+  # their summaries, then the tables that read no field counted here.
+  one <- \(name, table, stage = 4L) structure(\() stats::setNames(list(table()), name), stage = stage)
   jobs <- c(
-    list(one("describe", \() .describe(data, sep = sep, current_year = current_year, references = references)),
+    list(one("describe", \() .describe(data, sep = sep, current_year = current_year, references = references,
+                                       summarised = summary_of), stage = 3L),
          one("production", \() .trends(data)),
          one("growth", \() field_growth(data)),
          one("collaboration", \() authorship_collaboration(data, sep = sep)),
@@ -4367,7 +4479,7 @@ data_descriptives <- function(data, fields = NULL, n = 20, min_papers = c(1, 2, 
          one("countries", \() country_collaboration(data, n = n)),
          one("lotka", \() authorship_lotka(data, sep = sep)),
          one("bradford", \() source_bradford(data)),
-         one("dominance_factor", \() author_dominance(data, n = n, sep = sep)),
+         one("dominance_factor", \() .bb_dominance_factor(table_of("authors"), n), stage = 2L),
          one("hindex_authors", \() .hindex(data, what = "authors", n = n, sep = sep, current_year = current_year)),
          one("hindex_sources", \() .hindex(data, what = "sources", n = n, sep = sep, current_year = current_year)),
          one("distribution_citations", \() .distribution(data, what = "citations")),
@@ -4375,18 +4487,38 @@ data_descriptives <- function(data, fields = NULL, n = 20, min_papers = c(1, 2, 
            one("periods_describe", \() .describe(data, sep = sep, current_year = current_year,
                                                        references = references, every = every))
          }),
-    lapply(fields, for_field))
+    lapply(fields, \(field) structure(for_field(field), stage = 1L)))
   jobs <- Filter(Negate(is.null), jobs)
   # A table that cannot be made from this data is left out and named; any other failure stops the run.
   attempt <- \(job) tryCatch(suppressMessages(job()), scientometrics_bad_input = \(e) conditionMessage(e))
+  # Run by stage, so that each field is let go before the tables that do not read it; the results are then put
+  # back in the order of `jobs`.
+  run <- order(vapply(jobs, attr, integer(1), which = "stage"), method = "radix")
   # An analysis reads the papers it shares with the others and writes tables of about their size.
-  done <- .bb_parallel(jobs, attempt, cores, each = as.numeric(utils::object.size(data)), caller = "data_descriptives")
+  done <- .bb_parallel(jobs[run], attempt, cores, each = as.numeric(utils::object.size(data)), caller = "data_descriptives")
+  done <- done[order(run, method = "radix")]
   skipped <- unique(unlist(Filter(is.character, done)))
   tables <- unlist(Filter(is.list, done), recursive = FALSE)
   if (length(skipped) > 0L) {
     message(sprintf("data_descriptives: %d table(s) left out: %s", length(skipped), paste(skipped, collapse = "; ")))
   }
   structure(.bb_nest(tables), class = "scientometrics_analysis", papers = nrow(data))
+}
+
+# The tables of the fields that several analyses of one run read, each counted once by .bb_table() without
+# `remove`: a function of the field that gives its table. `readers` is the number of reads planned of each field
+# (named by field); a table is held from its first read to its last, then let go. A read beyond those planned
+# counts the field again, so a wrong plan costs time or memory, never a wrong table. On several processes each
+# process counts the fields it reads for itself.
+.bb_shared_tables <- function(data, sep, readers) {
+  held <- new.env(parent = emptyenv())
+  left <- readers
+  \(what) {
+    table <- held[[what]] %||% .bb_table(data, what, NULL, sep)
+    left[what] <<- (if (what %in% names(left)) left[[what]] else 0) - 1
+    if (left[[what]] > 0) assign(what, table, envir = held) else if (!is.null(held[[what]])) rm(list = what, envir = held)
+    table
+  }
 }
 
 .bb_check_thresholds <- function(min_papers) {
