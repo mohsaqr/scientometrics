@@ -10,12 +10,13 @@
 \title{Store, find, list and remove the API keys of web services}
 \usage{
 key_set(
-  provider,
+  provider = NULL,
   key = NULL,
   url = NULL,
   model = NULL,
   ...,
-  store = c("keychain", "session")
+  store = c("keychain", "session"),
+  file = NULL
 )
 
 key_get(provider, ask = interactive())
@@ -58,6 +59,13 @@ name; the others stay. In \code{print()} and \code{format()}, not used.}
 keychain, for this and later sessions; or \code{"session"}, this session
 only. The settings go with it: beside the key for the session, or in
 the file of the configuration folder.}
+
+\item{file}{In \code{key_set()}, a file of settings such as an API provider
+hands out: its first lines are \verb{---}, then one \code{name: value} per line
+(\code{api_key}, \code{base_url}, \code{model}, \code{key_name}), then \verb{---}. Its key, server
+and model are stored as if given as \code{key}, \code{url} and \code{model}, and its
+\code{key_name} is the provider when \code{provider} is not given. An argument
+given in the call is used before the file's. Default \code{NULL}: no file.}
 
 \item{ask}{\code{TRUE} or \code{FALSE}: ask for the key at a hidden prompt when
 none is found. Default \code{interactive()}.}
@@ -166,6 +174,7 @@ key_set("openai")                 # asks for the key, stores it in the keychain
 key_set("gemini", store = "session")
 key_set("openrouter", url = "https://openrouter.ai/api/v1", model = "openai/gpt-5-mini")
 key_set("ollama", url = "http://localhost:11434/v1", model = "gemma3n")   # no key asked
+key_set(file = "carmnote.md")    # key, server and model from a file of settings
 key_get("openai")
 key_remove("openai")
 }

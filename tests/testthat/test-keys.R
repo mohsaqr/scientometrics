@@ -173,3 +173,44 @@ test_that("key_set() with nothing to store, outside an interactive session, is r
     expect_error(key_set("openai", "k", model = c("a", "b"), store = "session"), class = "scientometrics_bad_input")
   })
 })
+
+test_that("key_set(file =) stores the key, server and model of a file of settings", {
+  skip_if_not_installed("keyring")
+  settings <- tempfile(fileext = ".md")
+  on.exit(unlink(settings), add = TRUE)
+  writeLines(c("---", "format: \"filex-api-settings/1\"", "type: \"openai\"",
+               "base_url: \"https://api.example.org/v1\"", "api_key: \"made-up-file-key\"",
+               "model: \"gpt-oss-120b\"", "models: [\"gpt-oss-120b\",\"qwen\"]",
+               "auth: {header: \"Authorization\", scheme: \"Bearer\"}", "endpoints:",
+               "  chat_completions: \"https://api.example.org/v1/chat/completions\"",
+               "key_name: \"CarmNote\"", "expires: null", "---", "", "# Notes", "api_key: not-this-one"), settings)
+  with_test_keychain({
+    hush(key_set(file = settings, store = "session"))
+    found <- key_get("carmnote", ask = FALSE)
+    expect_identical(as.character(found), "made-up-file-key")
+    listed <- subset(key_list(), provider == "carmnote")
+    expect_identical(c(listed$url, listed$model, listed$source), c("https://api.example.org/v1", "gpt-oss-120b", "session"))
+    # An argument given in the call comes before the file's, and the provider can be named.
+    hush(key_set("other", model = "qwen", file = settings, store = "session"))
+    listed <- subset(key_list(), provider == "other")
+    expect_identical(c(listed$url, listed$model), c("https://api.example.org/v1", "qwen"))
+    # The key goes to the file's server and to no other.
+    route <- .ai_route(provider = "carmnote")
+    expect_identical(c(route$url, as.character(route$key)),
+                     c("https://api.example.org/v1/chat/completions", "made-up-file-key"))
+  })
+})
+
+test_that("key_set(file =) refuses a missing file, one without settings and one without a key, by class", {
+  with_test_keychain({
+    expect_error(key_set(file = tempfile()), class = "scientometrics_bad_input")
+    plain <- tempfile(fileext = ".md")
+    no_key <- tempfile(fileext = ".md")
+    on.exit(unlink(c(plain, no_key)), add = TRUE)
+    writeLines(c("# Notes", "api_key: \"made-up\""), plain)
+    writeLines(c("---", "base_url: \"https://api.example.org/v1\"", "key_name: \"x\"", "---"), no_key)
+    expect_error(key_set(file = plain, store = "session"), class = "scientometrics_bad_input")
+    expect_error(key_set(file = no_key, store = "session"), class = "scientometrics_bad_input")
+    expect_error(key_set(store = "session"), class = "scientometrics_bad_input")
+  })
+})

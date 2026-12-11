@@ -381,6 +381,12 @@
 #'   keychain, for this and later sessions; or `"session"`, this session
 #'   only. The settings go with it: beside the key for the session, or in
 #'   the file of the configuration folder.
+#' @param file In `key_set()`, a file of settings such as an API provider
+#'   hands out: its first lines are `---`, then one `name: value` per line
+#'   (`api_key`, `base_url`, `model`, `key_name`), then `---`. Its key, server
+#'   and model are stored as if given as `key`, `url` and `model`, and its
+#'   `key_name` is the provider when `provider` is not given. An argument
+#'   given in the call is used before the file's. Default `NULL`: no file.
 #' @param ask `TRUE` or `FALSE`: ask for the key at a hidden prompt when
 #'   none is found. Default `interactive()`.
 #'
@@ -420,6 +426,7 @@
 #' key_set("gemini", store = "session")
 #' key_set("openrouter", url = "https://openrouter.ai/api/v1", model = "openai/gpt-5-mini")
 #' key_set("ollama", url = "http://localhost:11434/v1", model = "gemma3n")   # no key asked
+#' key_set(file = "carmnote.md")    # key, server and model from a file of settings
 #' key_get("openai")
 #' key_remove("openai")
 #' }
@@ -430,7 +437,17 @@ NULL
 
 #' @rdname key_list
 #' @export
-key_set <- function(provider, key = NULL, url = NULL, model = NULL, ..., store = c("keychain", "session")) {
+key_set <- function(provider = NULL, key = NULL, url = NULL, model = NULL, ..., store = c("keychain", "session"),
+                    file = NULL) {
+  # A file of settings gives what the call does not: the provider, the key, the server and the model.
+  if (!is.null(file)) {
+    read <- .key_file(file)
+    provider <- provider %||% read$key_name
+    key <- key %||% read$api_key
+    url <- url %||% read$base_url
+    model <- model %||% read$model
+  }
+  if (is.null(provider)) .bad_input("give `provider`, or a `file` whose settings name it in `key_name`")
   provider <- .key_provider(provider)
   store <- .bb_arg(store)
   if (!is.null(url)) url <- .key_url(url)
@@ -466,6 +483,28 @@ key_set <- function(provider, key = NULL, url = NULL, model = NULL, ..., store =
                     variables[nzchar(Sys.getenv(variables))][[1L]]))
   }
   invisible(key_list())
+}
+
+# The settings of a file such as an API provider hands out: the block between its first two `---` lines, one
+# `name: value` per line. Only the top-level single values are read (api_key, base_url, model, key_name); lists
+# and nested settings are passed over. A value may be quoted; `null` is no value.
+.key_file <- function(file) {
+  .bb_one_string(file, "file")
+  if (!file.exists(file)) .bad_input(sprintf("`file` does not exist: %s", file))
+  lines <- readLines(file, warn = FALSE, encoding = "UTF-8")
+  fences <- which(trimws(lines) == "---")
+  if (length(fences) < 2L || fences[[1L]] != 1L) {
+    .bad_input("`file` must begin with its settings between two `---` lines (api_key, base_url, model)")
+  }
+  block <- lines[seq.int(2L, fences[[2L]] - 1L)]
+  pairs <- regmatches(block, regexec("^([A-Za-z_][A-Za-z0-9_]*):[[:space:]]*(.*?)[[:space:]]*$", block))
+  pairs <- Filter(\(pair) length(pair) == 3L, pairs)
+  values <- vapply(pairs, \(pair) sub("^([\"'])(.*)\\1$", "\\2", pair[[3L]]), character(1))
+  settings <- as.list(stats::setNames(values, vapply(pairs, `[[`, character(1), 2L)))
+  wanted <- c("api_key", "base_url", "model", "key_name")
+  settings <- Filter(\(value) nzchar(value) && value != "null" && !grepl("^[\\[{]", value), settings[intersect(wanted, names(settings))])
+  if (is.null(settings$api_key)) .bad_input(sprintf("`file` gives no `api_key`: %s", file))
+  settings
 }
 
 #' @rdname key_list
