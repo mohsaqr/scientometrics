@@ -668,3 +668,16 @@ test_that("OpenAlex: catalogue additions to a name (years of life, repository nu
   # Names with nothing to clean give no note.
   expect_null(.oa_authors("Mohammed Saqr; Sonsoles L\u00f3pez-Pernas")$note)
 })
+
+test_that("a biblatex record gives its year from `date` and its journal from `journaltitle`", {
+  file <- tempfile(fileext = ".bib")
+  on.exit(unlink(file), add = TRUE)
+  writeLines(c("@article{one,", "  title        = {First},", "  author       = {Lee, Ann and Ek, Bo},",
+               "  journaltitle = {Computers \\& Education},", "  date         = {2021-11-02},", "}",
+               "@article{two,", "  title = {Second},", "  author = {Ek, Bo},", "  journal = {J},", "  year = {2019},", "}",
+               "@misc{three,", "  title = {Third},", "  author = {Ek, Bo},", "}"), file)
+  papers <- read_quietly(file)
+  expect_identical(papers$year, c(2021L, 2019L, NA))
+  expect_identical(papers$publication_date[1], "2021-11-02")
+  expect_identical(papers$journal[1:2], c("Computers & Education", "J"))
+})

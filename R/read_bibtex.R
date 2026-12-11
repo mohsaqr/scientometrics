@@ -22,7 +22,10 @@
   times_cited = "cited_by_count", usage_count_last_180_days = "usage_180_days",
   usage_count_since_2013 = "usage_since_2013", journal_iso = "journal_short", doc_delivery_number = "document_delivery",
   unique_id = "source_id", oa = "open_access", da = "export_date", article_number = "article_number",
-  early_access_date = "early_access", url = "url", note = "note", series = "series")
+  early_access_date = "early_access", url = "url", note = "note", series = "series",
+  # biblatex (Paperpile, Zotero's Better BibTeX) writes the date of publication as `date`; its `journaltitle` is
+  # read in .bib_tidy().
+  date = "publication_date")
 
 # The fields whose lines are values of their own: Web of Science writes one cited reference, or one address,
 # per line.
@@ -188,6 +191,11 @@
   # The authors as BibTeX separates them, with " and ".
   papers$authors_raw <- gsub("[[:space:]]+and[[:space:]]+", "; ", have("authors_raw"))
   papers$authors_raw <- gsub("[[:space:]]+", " ", papers$authors_raw)
+  # biblatex writes the journal as `journaltitle`, and a file may mix records of both kinds.
+  if ("journaltitle" %in% names(papers)) {
+    papers$journal <- ifelse(is.na(have("journal")), papers$journaltitle, have("journal"))
+    papers$journaltitle <- NULL
+  }
   papers$doi <- .rd_bare_doi(have("doi"))
   # Pages "469-482" or "469--482".
   pages <- have("pages")
