@@ -1,3 +1,32 @@
+# scientometrics 0.6.14
+
+* `verbose = FALSE` on every verb that can take long on a large corpus: the
+  readers, the cleaning and merging verbs, `data_descriptives()`, every
+  analysis, the networks, and the verbs that send requests to a server or a
+  model. With `verbose = TRUE` a verb says how far it has come at most once a
+  tenth of the work, with how much is done of how much and the time left,
+  such as `data_read: the files read, 40% (8 of 20 files), about 3.2 min
+  left`, and ends with one line, `data_read: done in 8.1 min`. Nothing is
+  said in the first two seconds, so a quick verb says only its end. The
+  results are the same with or without it. The parts counted: the files of
+  `data_read()` and `reference_read()`; the groups of `reference_clean()`;
+  the requests of `review_ai()`, `gender_infer()` and `reference_resolve()`;
+  the analyses of `data_descriptives()` (on one process); the papers of
+  `citation_disruption()`; the bootstrap draws, resamples and shuffles of the
+  concentration measures, `gender_descriptives()` and `gender_homophily()`.
+  The subjects (`authors()`, `keywords()` ...) give `verbose` to each
+  analysis they run. The lines are messages of class
+  `scientometrics_progress`.
+* `data_duplicates()` and `data_deduplicate()` take `verbose` in place of
+  `progress`, and say nothing unless asked: before, their steps were said
+  for 50,000 records and more.
+* `review_ai()` no longer says each request ("request 3 of 12"), and the
+  OpenAlex lookup of `institution_clean(openalex = TRUE)` and
+  `institution_merge()` no longer says each round: both are counted with
+  `verbose = TRUE`.
+* The growth figure of `field_growth()` names its fitted line at its end, above
+  the last bars, where it used to float above the first years.
+
 # scientometrics 0.6.13
 
 * `get_results()` given the papers, where the result of an analysis was meant,
