@@ -1,3 +1,28 @@
+# scientometrics 0.6.15
+
+* `network_hypergraph()` analyses the hypergraph of a field, in which each
+  paper is one hyperedge that joins all its authors, keywords, countries,
+  institutions or references. Its tables: the size of the papers (the size of
+  teams) overall, by year and by class of size; each entry's papers, distinct
+  co-members and Newman's strength, with its PageRank on the hypergraph
+  (Chitra and Raphael) when the hypergraphs package is installed; by year,
+  the share of teams that repeat an earlier team exactly and their node and
+  link freshness (Zeng et al. 2021); the share of papers that encapsulate an
+  earlier or same-year paper (LaRock and Lambiotte 2023), overall and by
+  size; the edge density of the network of pairs, and with `closure = TRUE`
+  the share of its triangles that are open (Benson et al. 2018), off by
+  default because it took 112 s of 150 s on 2,000,000 papers. `communities = TRUE` adds the Infomap communities
+  of the hypergraphs package, for fields of up to 5,000 entries. Papers of
+  more than `max_size` entries (default 25) count in the sizes and in each
+  entry's papers and are left out of every measure of pairs, with a message
+  (hyperauthorship). `output = "hypergraph"` returns the hypergraph as a
+  `net_hg` of the hypergraphs package, for its `hg_*()` functions. Everything
+  but the PageRank and the communities is computed in base R on integer codes,
+  with pairs made only within papers of at most `max_size` entries, so whole
+  fields are measured. `plot(x)` draws the share of papers of each size by
+  year; `plot(x, type = "repetition")` and `plot(x, type = "nodes")` the
+  repetition of teams and the entries in most papers.
+
 # scientometrics 0.6.14
 
 * `verbose = FALSE` on every verb that can take long on a large corpus: the
