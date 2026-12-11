@@ -141,6 +141,12 @@
 #' @param max_size Largest paper, in entries, measured by pairs; a whole number
 #'   of 2 or more, or `Inf` for every paper. Default 25. Papers above it count
 #'   in `sizes` and in the papers of each entry only.
+#' @param group_size Largest group of `get_results(x, "cooccurrence")`, in
+#'   entries: `2` for pairs, `3` (default) for pairs and triads, `4` adds the
+#'   groups of four, and so on; a whole number of 2 or more, at most
+#'   `max_size`.
+#' @param min_papers Fewest papers a group must be on together to be in
+#'   `get_results(x, "cooccurrence")`; a whole number of 2 or more. Default 5.
 #' @param n Number of rows printed of each table, the entries in most papers
 #'   first, and of entries drawn by `plot(x, type = "nodes")`; a positive
 #'   integer, `Inf` or `"all"`. Default 20. The tables hold every row.
@@ -184,16 +190,38 @@
 #'   `get_results(x, "sizes")`, one row per size of paper:
 #'   * `size`: number of entries; `papers`: papers of that size; `share`: their
 #'     share of the papers.
-#'   * `teams`: the distinct teams of that size (two papers with the same
-#'     entries are one team); `repeated`: the teams on two papers or more;
-#'     `most`: the most papers of one team of that size. Teams are matched
-#'     whole, so papers above `max_size` are counted here too.
+#'   * `teams`: the distinct teams of that size (a team is the entries of a
+#'     paper; two papers with the same entries are one team); `repeated`: the
+#'     teams whose entries are together on two papers or more, alone or with
+#'     others; `most`: the most papers of one team of that size. Teams are
+#'     matched whole, so papers above `max_size` are counted here too.
 #'
-#'   `get_results(x, "teams")`, one row per team of two entries or more on
-#'   two papers or more, most papers first, then the larger team:
-#'   * `size`: its entries; `papers`: the papers it is on;
-#'   * `first_year`, `last_year`: of those papers (`NA` without `PY`);
+#'   `get_results(x, "teams")`, one row per team of two entries or more whose
+#'   entries are together on two papers or more, most papers first, then the
+#'   larger team:
+#'   * `size`: its entries; `papers`: the papers that hold all of them;
+#'   * `alone`: of those, the papers of exactly this team; `with_others`: the
+#'     papers on which the team is with other entries (`papers - alone`);
+#'   * `first_year`, `last_year`: of its papers (`NA` without `PY`);
 #'   * `members`: its entries, joined by `"; "`.
+#'
+#'   `get_results(x, "cooccurrence")`, one row per group of 2 to `group_size`
+#'   entries together on `min_papers` papers or more, most papers first, then
+#'   the larger group. A group is counted on every paper of 2 to `max_size`
+#'   entries that holds all of its entries, with or without other entries: the
+#'   support of a set of items (Agrawal and Srikant, 1994), the weight of a
+#'   face of the complex of collaborations (Patania et al., 2017). Pairs and
+#'   triads that never published alone are counted too.
+#'   * `size`: its entries (2, a pair; 3, a triad); `papers`: the papers that
+#'     hold all of them;
+#'   * `alone`: of those, the papers of exactly this group; `with_others`:
+#'     `papers - alone`;
+#'   * `overlap`: `papers` divided by the papers of the member on fewest
+#'     papers, all papers of that member counted: the share of the rarest
+#'     member's work done with the whole group, 1 when every paper of that
+#'     member has the group;
+#'   * `first_year`, `last_year`: of its papers (`NA` without `PY`);
+#'   * `members`: its entries, alphabetically, joined by `"; "`.
 #'
 #'   `get_results(x, "sizes_by_year")`, one row per year (with `PY`):
 #'   * `year`, `papers`; `mean_size`, `median_size`: entries per paper;
@@ -252,6 +280,10 @@
 #'   converge) are passed on.
 #'
 #' @references
+#' Agrawal, R., & Srikant, R. (1994). Fast algorithms for mining association
+#' rules. *Proceedings of the 20th International Conference on Very Large Data
+#' Bases*, 487-499.
+#'
 #' Benson, A. R., Abebe, R., Schaub, M. T., Jadbabaie, A., & Kleinberg, J.
 #' (2018). Simplicial closure and higher-order link prediction. *Proceedings of
 #' the National Academy of Sciences*, 115(48), E11221-E11230.
@@ -281,6 +313,9 @@
 #' Newman, M. E. J. (2001). Scientific collaboration networks. II. Shortest
 #' paths, weighted networks, and centrality. *Physical Review E*, 64(1),
 #' 016132. \doi{10.1103/PhysRevE.64.016132}
+#'
+#' Patania, A., Petri, G., & Vaccarino, F. (2017). The shape of collaborations.
+#' *EPJ Data Science*, 6(1), 18. \doi{10.1140/epjds/s13688-017-0114-8}
 #'
 #' Rosvall, M., & Bergstrom, C. T. (2008). Maps of random walks on complex
 #' networks reveal community structure. *Proceedings of the National Academy of
@@ -315,16 +350,20 @@
 network_hypergraph <- function(data,
                                network = c("authors", "keywords", "keywords_plus", "countries", "institutions",
                                            "references"),
-                               max_size = 25, n = 20, output = c("result", "hypergraph"), closure = FALSE,
-                               communities = FALSE, runs = 10, seed = 123, column = NULL, sep = ";", span = NULL,
+                               max_size = 25, n = 20, output = c("result", "hypergraph"), group_size = 3,
+                               min_papers = 5, closure = FALSE, communities = FALSE, runs = 10, seed = 123, column = NULL, sep = ";", span = NULL,
                                remove = NULL, verbose = FALSE) {
   progress <- .bb_progress("network_hypergraph", verbose)
   # What only the tables read changes nothing in the hypergraph: given with output = "hypergraph", it is refused.
-  given <- c(max_size = !missing(max_size), n = !missing(n), closure = !missing(closure),
+  given <- c(max_size = !missing(max_size), n = !missing(n), group_size = !missing(group_size),
+             min_papers = !missing(min_papers), closure = !missing(closure),
              communities = !missing(communities), runs = !missing(runs), seed = !missing(seed))
   network <- .bb_arg(network)
   output <- .bb_arg(output)
   .bb_whole(max_size, "max_size", least = 2, most = Inf)
+  .bb_whole(group_size, "group_size", least = 2)
+  .bb_whole(min_papers, "min_papers", least = 2)
+  if (group_size > max_size) .bad_input("`group_size` must be at most `max_size`: groups are found within papers of up to `max_size` entries")
   n <- .bb_n(n)
   if (!(isTRUE(closure) || isFALSE(closure))) .bad_input("`closure` must be TRUE or FALSE")
   if (!(isTRUE(communities) || isFALSE(communities))) .bad_input("`communities` must be TRUE or FALSE")
@@ -371,7 +410,7 @@ network_hypergraph <- function(data,
                               "dense matrix of entries by entries, and these papers have %s; narrow them with `span` ",
                               "or `remove`"), .bb_counted(.hy_most_for_communities), .bb_counted(length(entries$names))))
   }
-  result <- .hy_tables(entries, year, max_size, closure, field, progress)
+  result <- .hy_tables(entries, year, max_size, closure, field, progress, group_size, min_papers)
   if (.hy_installed()) {
     progress$stage("the PageRank")
     ranked <- hypergraphs::hg_pagerank(.hy_hypergraph(entries, ids))
@@ -478,7 +517,7 @@ network_hypergraph <- function(data,
 }
 
 # Every table of the result but the PageRank and the communities.
-.hy_tables <- function(entries, year, max_size, closure, field, progress) {
+.hy_tables <- function(entries, year, max_size, closure, field, progress, group_size = 3L, min_papers = 5L) {
   paper <- entries$paper
   code <- entries$code
   size <- entries$size
@@ -534,9 +573,12 @@ network_hypergraph <- function(data,
   earlier[sorted] <- sorted_when > sorted_when[new_pair][run]
   rm(sorted_when)
   progress$stage("the teams")
-  teamed <- .hy_teams(sizes, size, start, code, entries$names, when, has_year)
+  teamed <- .hy_teams(sizes, size, start, paper, code, n_entries, entries$names, when, has_year)
+  progress$stage("the groups together")
+  together <- .hy_cooccurrence(paper, code, size, max_size, when, has_year, n_entries, entries$names,
+                               as.integer(min_papers), as.integer(group_size))
   tables <- list(sizes = teamed$sizes, sizes_by_year = by_year$table, size_classes = by_year$classes, nodes = nodes,
-                 teams = teamed$teams)
+                 teams = teamed$teams, cooccurrence = together)
   rm(teamed)
   skipped <- character()
   sets <- .hy_sets(blocks, start, code)
@@ -575,37 +617,195 @@ network_hypergraph <- function(data,
   c(tables, list(skipped = skipped, counts = list(papers = sum(with_entry), entries = n_entries)))
 }
 
-# The teams of each size, and the teams on more than one paper. A team is the set of entries of a paper, matched
-# whole (two papers are one team when their entries are the same), so a paper above max_size is matched too: it
-# needs no pairs. `sizes` gains, for each size, its distinct teams, how many of them are on two papers or more, and
-# the most papers of one of them; `teams` is one row per team of two entries or more on two papers or more.
-.hy_teams <- function(sizes, size, start, code, names, when, has_year) {
+# The teams of each size, and the teams whose entries are together on more than one paper. A team is the set of
+# entries of a paper, matched whole (two papers with the same entries are one team), so a paper above max_size is a
+# team too. A team is on every paper that holds all its entries: alone (the paper's entries are the team's) or with
+# others (the paper holds more entries). `sizes` gains, for each size, its distinct teams, how many of them are together
+# on two papers or more, and the most papers of one of them; `teams` is one row per team of two entries or more
+# together on two papers or more.
+.hy_teams <- function(sizes, size, start, paper, code, n_entries, names, when, has_year) {
   with_entry <- which(size >= 1L)
   sets <- .hy_sets(split(with_entry, size[with_entry]), start, code)
   n_sets <- max(c(0L, sets), na.rm = TRUE)
-  times <- tabulate(sets, nbins = n_sets)
-  # The first paper of each team, in the order of the teams' numbers.
+  alone <- tabulate(sets, nbins = n_sets)
+  # The first paper of each team, in the order of the teams' numbers: its entries are the team's.
   first <- with_entry[!duplicated(sets[with_entry])]
   first <- first[order(sets[first], method = "radix")]
   team_size <- size[first]
+  together <- .hy_together(first, team_size, start, size, paper, code, n_entries, when)
+  papers <- together$papers
   at <- match(team_size, sizes$size)
   sizes$teams <- tabulate(at, nbins = nrow(sizes))
-  sizes$repeated <- tabulate(at[times >= 2L], nbins = nrow(sizes))
+  sizes$repeated <- tabulate(at[papers >= 2L], nbins = nrow(sizes))
   # The most papers of one team of each size: the first of each size, the teams in decreasing order of papers.
-  most <- order(at, -times, method = "radix")
+  most <- order(at, -papers, method = "radix")
   top <- most[!duplicated(at[most])]
   sizes$most <- integer(nrow(sizes))
-  sizes$most[at[top]] <- times[top]
-  kept <- which(times >= 2L & team_size >= 2L)
-  first_year <- if (has_year) .hy_first_of(when, sets, n_sets)[kept] else rep(NA_integer_, length(kept))
-  last_year <- if (has_year) -.hy_first_of(-when, sets, n_sets)[kept] else rep(NA_integer_, length(kept))
-  members <- vapply(first[kept], \(paper) paste(names[code[seq.int(start[paper], length.out = size[paper])]],
-                                                collapse = "; "), character(1))
-  teams <- data.frame(size = team_size[kept], papers = times[kept], first_year = first_year, last_year = last_year,
+  sizes$most[at[top]] <- papers[top]
+  kept <- which(papers >= 2L & team_size >= 2L)
+  no_year <- rep(NA_integer_, length(kept))
+  members <- vapply(first[kept], \(one) paste(names[code[seq.int(start[one], length.out = size[one])]],
+                                              collapse = "; "), character(1))
+  teams <- data.frame(size = team_size[kept], papers = papers[kept], alone = alone[kept],
+                      with_others = papers[kept] - alone[kept],
+                      first_year = if (has_year) together$first_year[kept] else no_year,
+                      last_year = if (has_year) together$last_year[kept] else no_year,
                       members = members, stringsAsFactors = FALSE)
   teams <- teams[order(-teams$papers, -teams$size, teams$first_year, teams$members, method = "radix"), , drop = FALSE]
   rownames(teams) <- NULL
   list(sizes = sizes, teams = teams)
+}
+
+# For each team (`first`, a paper whose entries are the team's; `k`, its size): the papers that hold all its entries,
+# and the first and last year of those papers. Those papers are among the papers of the team's entry on fewest papers;
+# each of them is tested for every entry of the team by binary search in the entries, which are sorted by paper, then
+# by code. The work is done in groups of at most 4 million tests, so memory stays bounded at any size of field.
+.hy_together <- function(first, k, start, size, paper, code, n_entries, when) {
+  n_teams <- length(first)
+  degree <- tabulate(code, nbins = n_entries)
+  entry_papers <- paper[order(code, paper, method = "radix")]
+  entry_start <- cumsum(degree) - degree + 1L
+  # One number per entry of a paper, increasing as the entries are sorted by paper, then code (a double: it can pass
+  # the largest integer); a test is matched back on the integer paper and code, so no double is compared.
+  key <- (paper - 1) * n_entries + code
+  team_of <- rep.int(seq_len(n_teams), k)
+  members <- code[sequence(k, from = start[first])]
+  fewest <- order(team_of, degree[members], method = "radix")
+  rarest <- members[fewest][!duplicated(team_of[fewest])]
+  rm(team_of, members, fewest)
+  papers <- degree[rarest]
+  tested <- which(k >= 2L)
+  work <- as.numeric(degree[rarest[tested]]) * (k[tested] - 1L)
+  groups <- split(tested, floor(cumsum(work) / 4e6))
+  holding <- lapply(groups, \(teams) {
+    team <- rep.int(teams, degree[rarest[teams]])
+    candidate <- entry_papers[sequence(degree[rarest[teams]], from = entry_start[rarest[teams]])]
+    large_enough <- size[candidate] >= k[team]
+    team <- team[large_enough]
+    candidate <- candidate[large_enough]
+    # Each candidate holds the team's rarest entry: the other entries are tested.
+    need <- k[team]
+    row <- rep.int(seq_along(team), need)
+    member <- code[sequence(need, from = start[first[team]])]
+    other <- member != rarest[team[row]]
+    row <- row[other]
+    member <- member[other]
+    need <- need - 1L
+    at_paper <- candidate[row]
+    position <- findInterval((at_paper - 1) * n_entries + member, key)
+    found <- position > 0L
+    found[found] <- paper[position[found]] == at_paper[found] & code[position[found]] == member[found]
+    holds <- tabulate(row[found], nbins = length(team)) == need
+    list(team = team[holds], paper = candidate[holds])
+  })
+  held_team <- unlist(lapply(holding, `[[`, "team"), use.names = FALSE) %||% integer()
+  held_paper <- unlist(lapply(holding, `[[`, "paper"), use.names = FALSE) %||% integer()
+  papers[tested] <- tabulate(held_team, nbins = n_teams)[tested]
+  # The years of the teams of one entry are those of the entry's papers.
+  single <- which(k == 1L)
+  held_team <- c(held_team, rep.int(single, degree[rarest[single]]))
+  held_paper <- c(held_paper, entry_papers[sequence(degree[rarest[single]], from = entry_start[rarest[single]])])
+  held_when <- when[held_paper]
+  list(papers = papers, first_year = .hy_first_of(held_when, held_team, n_teams),
+       last_year = -.hy_first_of(-held_when, held_team, n_teams))
+}
+
+# The groups of 2 to `group_size` entries together on `min_papers` papers or more, counted on every paper of 2 to
+# max_size entries that holds the whole group, alone or with other entries: the support of a set of items (Agrawal and
+# Srikant 1994), the weight of a face of the co-authorship complex (Patania, Petri and Vaccarino 2017). Every subset of
+# a group on `min_papers` papers is on as many, so a group of k entries is looked for only among the entries of a
+# paper that are in a group of k - 1 on `min_papers` papers or more (the a priori rule): the count of every group kept
+# is exact, and the work stays small at any size of field.
+.hy_cooccurrence <- function(paper, code, size, max_size, when, has_year, n_entries, names, min_papers, group_size) {
+  degree <- tabulate(code, nbins = n_entries)
+  counted <- size[paper] >= 2L & size[paper] <= max_size
+  # The entries of each paper that can be in a group: on min_papers papers or more of 2 to max_size entries.
+  usable <- tabulate(code[counted], nbins = n_entries) >= min_papers
+  keep <- counted & usable[code]
+  held_paper <- paper[keep]
+  held_code <- code[keep]
+  levels <- list()
+  k <- 2L
+  # One level a size of group: each needs the entries kept by the level before it, so the levels run in turn.
+  while (k <= group_size && length(held_paper) > 0L) {
+    found <- .hy_groups_of(held_paper, held_code, k, min_papers)
+    if (is.null(found)) break
+    levels[[length(levels) + 1L]] <- .hy_group_table(found, k, size, when, has_year, degree, names)
+    held_paper <- found$next_paper
+    held_code <- found$next_code
+    k <- k + 1L
+  }
+  empty <- data.frame(size = integer(), papers = integer(), alone = integer(), with_others = integer(),
+                      overlap = numeric(), first_year = integer(), last_year = integer(), members = character(),
+                      stringsAsFactors = FALSE)
+  table <- do.call(rbind, c(list(empty), levels))
+  table <- table[order(-table$papers, -table$size, table$members, method = "radix"), , drop = FALSE]
+  rownames(table) <- NULL
+  table
+}
+
+# The groups of k entries on min_papers papers or more, from the entries `held_code` of the papers `held_paper`
+# (sorted by paper, then code). Each paper gives every k of its entries, the papers of one number of entries at a
+# time, in groups of rows that keep memory bounded. Returns the code of each member of each group kept, the paper and
+# group of each occurrence, and the entries of each paper that are in a group kept, for the next level.
+.hy_groups_of <- function(held_paper, held_code, k, min_papers) {
+  held <- tabulate(held_paper)
+  papers_of <- which(held >= k)
+  if (length(papers_of) == 0L) return(NULL)
+  first <- cumsum(held) - held + 1L
+  by_size <- split(papers_of, held[papers_of])
+  occurrences <- lapply(names(by_size), \(s) {
+    s <- as.integer(s)
+    choices <- utils::combn(s, k)
+    per_paper <- ncol(choices)
+    lapply(.hy_chunks(length(by_size[[as.character(s)]]), per_paper * k), \(rows) {
+      papers <- by_size[[as.character(s)]][rows]
+      members <- matrix(held_code[.hy_positions(first, papers, s)], ncol = s)
+      # Every k of the s entries of each paper: one row per paper and choice, the choices of a paper together.
+      tuple <- vapply(seq_len(k), \(place) as.vector(t(members[, choices[place, ], drop = FALSE])),
+                      integer(length(papers) * per_paper))
+      list(paper = rep(papers, each = per_paper), tuple = matrix(tuple, ncol = k))
+    })
+  }) |> unlist(recursive = FALSE)
+  paper <- unlist(lapply(occurrences, `[[`, "paper"), use.names = FALSE)
+  tuple <- do.call(rbind, lapply(occurrences, `[[`, "tuple"))
+  rm(occurrences)
+  ordered <- do.call(order, c(lapply(seq_len(k), \(place) tuple[, place]), list(method = "radix")))
+  rows <- length(ordered)
+  differs <- if (rows > 1L) rowSums(tuple[ordered[-1L], , drop = FALSE] != tuple[ordered[-rows], , drop = FALSE]) > 0L
+  run <- cumsum(c(TRUE, differs))
+  group <- integer(rows)
+  group[ordered] <- run
+  times <- tabulate(group)
+  kept <- times[group] >= min_papers
+  if (!any(kept)) return(NULL)
+  # The groups kept, numbered anew; the members of each from its first occurrence.
+  number <- cumsum(times >= min_papers) * (times >= min_papers)
+  occurrence_group <- number[group[kept]]
+  occurrence_paper <- paper[kept]
+  first_of <- which(kept)[!duplicated(occurrence_group)]
+  members <- tuple[first_of[order(number[group[first_of]], method = "radix")], , drop = FALSE]
+  # The entries of each paper in a group kept: the next level looks only among them.
+  pairs <- unique(data.frame(paper = rep(occurrence_paper, k), code = as.vector(tuple[kept, , drop = FALSE])))
+  pairs <- pairs[order(pairs$paper, pairs$code, method = "radix"), , drop = FALSE]
+  list(members = members, group = occurrence_group, paper = occurrence_paper, next_paper = pairs$paper,
+       next_code = pairs$code)
+}
+
+# One row per group of one level: its papers, those of exactly the group, its overlap with its rarest member, its
+# years and its members.
+.hy_group_table <- function(found, k, size, when, has_year, degree, names) {
+  groups <- nrow(found$members)
+  papers <- tabulate(found$group, nbins = groups)
+  alone <- tabulate(found$group[size[found$paper] == k], nbins = groups)
+  rarest <- do.call(pmin, lapply(seq_len(k), \(place) degree[found$members[, place]]))
+  years <- when[found$paper]
+  data.frame(size = rep(k, groups), papers = papers, alone = alone, with_others = papers - alone,
+             overlap = papers / rarest,
+             first_year = if (has_year) .hy_first_of(years, found$group, groups) else rep(NA_integer_, groups),
+             last_year = if (has_year) -.hy_first_of(-years, found$group, groups) else rep(NA_integer_, groups),
+             members = do.call(paste, c(lapply(seq_len(k), \(place) names[found$members[, place]]), sep = "; ")),
+             stringsAsFactors = FALSE)
 }
 
 # One row per size of paper: its papers and their share.

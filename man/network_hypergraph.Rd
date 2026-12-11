@@ -11,6 +11,8 @@ network_hypergraph(
   max_size = 25,
   n = 20,
   output = c("result", "hypergraph"),
+  group_size = 3,
+  min_papers = 5,
   closure = FALSE,
   communities = FALSE,
   runs = 10,
@@ -47,6 +49,14 @@ integer, \code{Inf} or \code{"all"}. Default 20. The tables hold every row.}
 for its \verb{hg_*()} functions. \code{max_size}, \code{n}, \code{closure}, \code{communities},
 \code{runs} and \code{seed} are for the tables and are refused with
 \code{"hypergraph"}.}
+
+\item{group_size}{Largest group of \code{get_results(x, "cooccurrence")}, in
+entries: \code{2} for pairs, \code{3} (default) for pairs and triads, \code{4} adds the
+groups of four, and so on; a whole number of 2 or more, at most
+\code{max_size}.}
+
+\item{min_papers}{Fewest papers a group must be on together to be in
+\code{get_results(x, "cooccurrence")}; a whole number of 2 or more. Default 5.}
 
 \item{closure}{Whether to count the triangles of the network of pairs and
 the share of them that are open. Default \code{FALSE}: on a synthetic field of
@@ -93,18 +103,42 @@ year (without years, the papers of each size); \code{plot(x, type = "repetition"
 \itemize{
 \item \code{size}: number of entries; \code{papers}: papers of that size; \code{share}: their
 share of the papers.
-\item \code{teams}: the distinct teams of that size (two papers with the same
-entries are one team); \code{repeated}: the teams on two papers or more;
-\code{most}: the most papers of one team of that size. Teams are matched
-whole, so papers above \code{max_size} are counted here too.
+\item \code{teams}: the distinct teams of that size (a team is the entries of a
+paper; two papers with the same entries are one team); \code{repeated}: the
+teams whose entries are together on two papers or more, alone or with
+others; \code{most}: the most papers of one team of that size. Teams are
+matched whole, so papers above \code{max_size} are counted here too.
 }
 
-\code{get_results(x, "teams")}, one row per team of two entries or more on
-two papers or more, most papers first, then the larger team:
+\code{get_results(x, "teams")}, one row per team of two entries or more whose
+entries are together on two papers or more, most papers first, then the
+larger team:
 \itemize{
-\item \code{size}: its entries; \code{papers}: the papers it is on;
-\item \code{first_year}, \code{last_year}: of those papers (\code{NA} without \code{PY});
+\item \code{size}: its entries; \code{papers}: the papers that hold all of them;
+\item \code{alone}: of those, the papers of exactly this team; \code{with_others}: the
+papers on which the team is with other entries (\code{papers - alone});
+\item \code{first_year}, \code{last_year}: of its papers (\code{NA} without \code{PY});
 \item \code{members}: its entries, joined by \code{"; "}.
+}
+
+\code{get_results(x, "cooccurrence")}, one row per group of 2 to \code{group_size}
+entries together on \code{min_papers} papers or more, most papers first, then
+the larger group. A group is counted on every paper of 2 to \code{max_size}
+entries that holds all of its entries, with or without other entries: the
+support of a set of items (Agrawal and Srikant, 1994), the weight of a
+face of the complex of collaborations (Patania et al., 2017). Pairs and
+triads that never published alone are counted too.
+\itemize{
+\item \code{size}: its entries (2, a pair; 3, a triad); \code{papers}: the papers that
+hold all of them;
+\item \code{alone}: of those, the papers of exactly this group; \code{with_others}:
+\code{papers - alone};
+\item \code{overlap}: \code{papers} divided by the papers of the member on fewest
+papers, all papers of that member counted: the share of the rarest
+member's work done with the whole group, 1 when every paper of that
+member has the group;
+\item \code{first_year}, \code{last_year}: of its papers (\code{NA} without \code{PY});
+\item \code{members}: its entries, alphabetically, joined by \code{"; "}.
 }
 
 \code{get_results(x, "sizes_by_year")}, one row per year (with \code{PY}):
@@ -325,6 +359,10 @@ get_results(closed, "nesting")
 plot(teams)
 }
 \references{
+Agrawal, R., & Srikant, R. (1994). Fast algorithms for mining association
+rules. \emph{Proceedings of the 20th International Conference on Very Large Data
+Bases}, 487-499.
+
 Benson, A. R., Abebe, R., Schaub, M. T., Jadbabaie, A., & Kleinberg, J.
 (2018). Simplicial closure and higher-order link prediction. \emph{Proceedings of
 the National Academy of Sciences}, 115(48), E11221-E11230.
@@ -354,6 +392,9 @@ evolution. \emph{Proceedings of the National Academy of Sciences}, 111(11),
 Newman, M. E. J. (2001). Scientific collaboration networks. II. Shortest
 paths, weighted networks, and centrality. \emph{Physical Review E}, 64(1),
 016132. \doi{10.1103/PhysRevE.64.016132}
+
+Patania, A., Petri, G., & Vaccarino, F. (2017). The shape of collaborations.
+\emph{EPJ Data Science}, 6(1), 18. \doi{10.1140/epjds/s13688-017-0114-8}
 
 Rosvall, M., & Bergstrom, C. T. (2008). Maps of random walks on complex
 networks reveal community structure. \emph{Proceedings of the National Academy of

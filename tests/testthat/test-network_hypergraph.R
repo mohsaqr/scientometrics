@@ -108,9 +108,9 @@ test_that("no table depends on the order of the papers or on the names of the en
   ignore_names <- setdiff(names(get_results(x)), c("nodes", "teams"))
   expect_equal(get_results(z)[ignore_names], get_results(x)[ignore_names])
   # The teams are the same teams, under the other names.
-  expect_identical(get_results(z, "teams")$members, "MU; ZED")
-  expect_equal(get_results(z, "teams")[c("size", "papers", "first_year", "last_year")],
-               get_results(x, "teams")[c("size", "papers", "first_year", "last_year")])
+  expect_identical(get_results(z, "teams")$members, c("MU; ZED", "BETA; OMEGA; YOTA", "ALPHA; KAPPA"))
+  expect_equal(get_results(z, "teams")[c("size", "papers", "alone", "first_year", "last_year")],
+               get_results(x, "teams")[c("size", "papers", "alone", "first_year", "last_year")])
   original <- get_results(x, "nodes")
   moved <- get_results(z, "nodes")
   at <- match(renamed[original$name], moved$name)
@@ -200,8 +200,8 @@ test_that("the result prints its tables and names its figures, which are drawn",
   expect_s3_class(plot(x, type = "repetition"), "ggplot")
   expect_s3_class(plot(x, type = "nodes"), "ggplot")
   expect_error(plot(x, type = "bogus"), class = "scientometrics_bad_input")
-  expect_identical(summary(x)$table, c("sizes", "sizes_by_year", "size_classes", "nodes", "teams", "repetition",
-                                       "nesting", "encapsulation"))
+  expect_identical(summary(x)$table, c("sizes", "sizes_by_year", "size_classes", "nodes", "teams", "cooccurrence",
+                                       "repetition", "nesting", "encapsulation"))
   expect_named(as.data.frame(x), c("size", "papers", "share", "teams", "repeated", "most"))
   static <- quiet(network_hypergraph(data.frame(AU = toy$AU)))
   expect_s3_class(plot(static), "ggplot")
@@ -255,20 +255,26 @@ test_that("the communities name each entry's community and sum up each", {
   expect_identical(get_results(quiet(network_hypergraph(toy, communities = TRUE, runs = 2)), "communities"), found)
 })
 
-test_that("the teams of each size and the teams on more than one paper, by hand", {
+test_that("the teams of each size, and the papers that hold each team, alone or with others, by hand", {
   x <- quiet(network_hypergraph(toy))
   sizes <- get_results(x, "sizes")
-  # Size 1: {A}. Size 2: {A,B} twice, {C,D}, {D,E}, {A,D}. Size 3: {A,B,C}, {B,C,D}, {E,F,G}. Size 4: {E,F,G,H}.
+  # Teams. Size 1: {A}. Size 2: {A,B} (P2, P3), {C,D}, {D,E}, {A,D}. Size 3: {A,B,C}, {B,C,D}, {E,F,G}.
+  # Size 4: {E,F,G,H}. Papers holding all of a team: {A} P1-P4, P10 (5); {A,B} P2, P3, P4 (3); {C,D} P5, P6 (2);
+  # {E,F,G} P8, P9 (2); every other team its own paper (1).
   expect_identical(sizes$teams, c(1L, 4L, 3L, 1L))
-  expect_identical(sizes$repeated, c(0L, 1L, 0L, 0L))
-  expect_identical(sizes$most, c(1L, 2L, 1L, 1L))
+  expect_identical(sizes$repeated, c(1L, 2L, 1L, 0L))
+  expect_identical(sizes$most, c(5L, 3L, 2L, 1L))
   teams <- get_results(x, "teams")
   # The table's class and the `n` it was asked for aside, its columns exactly.
-  expect_equal(teams, data.frame(size = 2L, papers = 2L, first_year = 2020L, last_year = 2021L, members = "A; B"),
+  expect_equal(teams, data.frame(size = c(2L, 3L, 2L), papers = c(3L, 2L, 2L), alone = c(2L, 1L, 1L),
+                                 with_others = c(1L, 1L, 1L), first_year = c(2020L, 2023L, 2021L),
+                                 last_year = c(2021L, 2023L, 2022L), members = c("A; B", "E; F; G", "C; D")),
                ignore_attr = TRUE)
   expect_identical(vapply(teams, typeof, character(1)),
-                   c(size = "integer", papers = "integer", first_year = "integer", last_year = "integer",
-                     members = "character"))
+                   c(size = "integer", papers = "integer", alone = "integer", with_others = "integer",
+                     first_year = "integer", last_year = "integer", members = "character"))
+  # Invariant: a team is on at least the papers of exactly itself.
+  expect_true(all(teams$papers >= teams$alone & teams$alone >= 1L))
 })
 
 test_that("a large team is matched whole, above max_size too, and teams are ordered by papers, then size", {
@@ -277,15 +283,19 @@ test_that("a large team is matched whole, above max_size too, and teams are orde
                                 PY = c(2020, 2022, 2024, 2024, 2024)))
   x <- quiet(network_hypergraph(more, max_size = 4))
   teams <- get_results(x, "teams")
-  # The consortium, written in another order once, is one team of four papers; {C,D} is now on two; then {A,B}.
-  expect_identical(teams$size, c(12L, 2L, 2L))
-  expect_identical(teams$papers, c(4L, 2L, 2L))
-  expect_identical(teams$first_year, c(2020L, 2020L, 2021L))
-  expect_identical(teams$last_year, c(2024L, 2021L, 2024L))
-  expect_identical(teams$members[1L], "A; B; C; D; E; F; G; H; I; J; K; L")
+  # The consortium, written in another order once, is one team on four papers, and holds every other team of
+  # A to H, so each of them gains its four papers: {A,B} 3 + 4, {C,D} 3 + 4, {E,F,G} 2 + 4, the rest 1 + 4.
+  expect_identical(teams$members, c("A; B", "C; D", "E; F; G", "E; F; G; H", "A; B; C", "B; C; D", "A; D", "D; E",
+                                    "A; B; C; D; E; F; G; H; I; J; K; L"))
+  expect_identical(teams$papers, c(7L, 7L, 6L, 5L, 5L, 5L, 5L, 5L, 4L))
+  expect_identical(teams$alone, c(2L, 2L, 1L, 1L, 1L, 1L, 1L, 1L, 4L))
+  expect_identical(teams$with_others, teams$papers - teams$alone)
+  expect_identical(teams$first_year, c(2020L, 2020L, 2020L, 2020L, 2020L, 2020L, 2020L, 2020L, 2020L))
+  expect_identical(teams$last_year, rep(2024L, 9L))
   sizes <- get_results(x, "sizes")
   expect_identical(sizes$most[sizes$size == 12L], 4L)
-  expect_identical(sizes$repeated[sizes$size == 2L], 2L)
+  expect_identical(sizes$most[sizes$size == 1L], 9L)
+  expect_identical(sizes$repeated[sizes$size == 2L], 4L)
   # Invariant: the teams do not depend on the order of the papers, nor on max_size.
   shuffled <- quiet(network_hypergraph(more[rev(seq_len(nrow(more))), ], max_size = 4))
   expect_identical(get_results(shuffled, "teams"), teams)
@@ -294,4 +304,68 @@ test_that("a large team is matched whole, above max_size too, and teams are orde
   static <- get_results(quiet(network_hypergraph(data.frame(AU = more$AU), max_size = 4)), "teams")
   expect_identical(static$papers, teams$papers)
   expect_true(all(is.na(static$first_year)))
+})
+
+test_that("the papers of a team equal a count by brute force on random papers", {
+  set.seed(7)
+  pool <- LETTERS[1:8]
+  cells <- vapply(seq_len(300), \(i) paste(sample(pool, sample(1:5, 1)), collapse = ";"), character(1))
+  random <- data.frame(AU = cells, PY = sample(2000:2010, 300, replace = TRUE), stringsAsFactors = FALSE)
+  teams <- get_results(quiet(network_hypergraph(random, n = Inf)), "teams")
+  sets <- lapply(strsplit(cells, ";"), unique)
+  members <- strsplit(teams$members, "; ")
+  by_hand <- vapply(members, \(team) sum(vapply(sets, \(set) all(team %in% set), logical(1))), integer(1))
+  alone_by_hand <- vapply(members, \(team) sum(vapply(sets, \(set) setequal(team, set), logical(1))), integer(1))
+  expect_identical(teams$papers, by_hand)
+  expect_identical(teams$alone, alone_by_hand)
+})
+
+test_that("the groups together on min_papers papers or more, by hand", {
+  x <- quiet(network_hypergraph(toy, min_papers = 2))
+  together <- get_results(x, "cooccurrence")
+  # Papers of 2 or more: P2 AB, P3 AB, P4 ABC, P5 CD, P6 BCD, P7 DE, P8 EFG, P9 EFGH, P10 AD. On two papers or more:
+  # AB (P2-P4; A on 5 papers, B on 4), BC (P4, P6), CD (P5, P6), EF, EG, FG (P8, P9) and the triad EFG (P8, P9).
+  expect_equal(together, data.frame(
+    size = c(2L, 3L, 2L, 2L, 2L, 2L, 2L), papers = c(3L, 2L, 2L, 2L, 2L, 2L, 2L),
+    alone = c(2L, 1L, 0L, 1L, 0L, 0L, 0L), with_others = c(1L, 1L, 2L, 1L, 2L, 2L, 2L),
+    overlap = c(3 / 4, 1, 2 / 3, 2 / 3, 1, 1, 1),
+    first_year = c(2020L, 2023L, 2021L, 2021L, 2023L, 2023L, 2023L),
+    last_year = c(2021L, 2023L, 2022L, 2022L, 2023L, 2023L, 2023L),
+    members = c("A; B", "E; F; G", "B; C", "C; D", "E; F", "E; G", "F; G")), ignore_attr = TRUE)
+  # Pairs only, and the default of five papers, which no group of the toy reaches.
+  expect_identical(get_results(quiet(network_hypergraph(toy, min_papers = 2, group_size = 2)), "cooccurrence")$members,
+                   c("A; B", "B; C", "C; D", "E; F", "E; G", "F; G"))
+  expect_identical(nrow(get_results(quiet(network_hypergraph(toy)), "cooccurrence")), 0L)
+  expect_named(get_results(quiet(network_hypergraph(toy)), "cooccurrence"),
+               c("size", "papers", "alone", "with_others", "overlap", "first_year", "last_year", "members"))
+  expect_error(network_hypergraph(toy, min_papers = 1), class = "scientometrics_bad_input")
+  expect_error(network_hypergraph(toy, group_size = 1), class = "scientometrics_bad_input")
+  expect_error(network_hypergraph(toy, group_size = 5, max_size = 4), class = "scientometrics_bad_input")
+  expect_error(network_hypergraph(toy, min_papers = 3, output = "hypergraph"), class = "scientometrics_bad_input")
+})
+
+test_that("the groups together equal a count by brute force, and do not depend on the order of the papers", {
+  set.seed(11)
+  pool <- LETTERS[1:9]
+  cells <- vapply(seq_len(400), \(i) paste(sample(pool, sample(1:6, 1)), collapse = ";"), character(1))
+  random <- data.frame(AU = cells, PY = sample(2000:2010, 400, replace = TRUE), stringsAsFactors = FALSE)
+  together <- get_results(quiet(network_hypergraph(random, group_size = 4, min_papers = 3, n = Inf)), "cooccurrence")
+  sets <- lapply(strsplit(cells, ";"), unique)
+  counted <- sets[lengths(sets) >= 2L]
+  # Every group of 2 to 4 of the nine entries, counted over the papers of two entries or more.
+  groups <- unlist(lapply(2:4, \(k) utils::combn(pool, k, simplify = FALSE)), recursive = FALSE)
+  holds <- vapply(groups, \(group) sum(vapply(counted, \(set) all(group %in% set), logical(1))), integer(1))
+  alone <- vapply(groups, \(group) sum(vapply(counted, \(set) setequal(group, set), logical(1))), integer(1))
+  frequent <- holds >= 3L
+  by_hand <- data.frame(members = vapply(groups[frequent], paste, character(1), collapse = "; "),
+                        papers = holds[frequent], alone = alone[frequent], stringsAsFactors = FALSE)
+  by_hand <- by_hand[order(by_hand$members), ]
+  found <- together[order(together$members), c("members", "papers", "alone")]
+  expect_identical(found$members, by_hand$members)
+  expect_identical(found$papers, by_hand$papers)
+  expect_identical(found$alone, by_hand$alone)
+  expect_true(all(together$overlap > 0 & together$overlap <= 1))
+  shuffled <- random[rev(seq_len(nrow(random))), ]
+  expect_identical(get_results(quiet(network_hypergraph(shuffled, group_size = 4, min_papers = 3, n = Inf)), "cooccurrence"),
+                   together)
 })
