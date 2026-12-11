@@ -5867,16 +5867,24 @@ print.scientometrics_figures <- function(x, ...) {
     .bb_theme() + .bb_legend_top()
 }
 
+# The height of the name of the fitted line: above the line's end and the bars of the last fifth of the years.
+.bb_growth_label_height <- function(curve) {
+  last <- curve$year >= max(curve$year) - 0.2 * diff(range(curve$year))
+  top <- max(curve$papers, curve$fitted)
+  max(curve$papers[last], curve$fitted[nrow(curve)]) + 0.03 * top
+}
+
 .bb_plot_growth <- function(table, about) {
   curve <- about$tables$fitted
   ggplot2::ggplot(curve, ggplot2::aes(x = .data$year)) +
     ggplot2::geom_col(ggplot2::aes(y = .data$papers), fill = .bb_palette[6L], width = 0.8) +
     ggplot2::geom_line(ggplot2::aes(y = .data$fitted), colour = .bb_palette[4L], linewidth = .bb_lw(0.9),
                        linetype = "dashed") +
-    # The line named where it ends: the subtitle is not drawn (no figure titles).
-    # Named at its start, in the open space above the first years.
-    ggplot2::annotate("text", x = min(curve$year), y = curve$fitted[1L] + 0.15 * max(curve$papers, curve$fitted),
-                      label = "fitted exponential", hjust = 0, vjust = 0, size = 3.2, colour = .bb_palette[4L]) +
+    # The line named where it ends, where the eye follows it (the subtitle is not drawn: no figure titles). The
+    # name ends at the last year and sits above the line's end and above the bars of the last fifth of the years
+    # it spans, so that it touches neither.
+    ggplot2::annotate("text", x = max(curve$year), y = .bb_growth_label_height(curve),
+                      label = "fitted exponential", hjust = 1, vjust = 0, size = 3.2, colour = .bb_palette[4L]) +
     .bb_year_axis(n = 5L) +
     ggplot2::scale_y_continuous(labels = \(v) format(v, big.mark = ",")) +
     ggplot2::labs(title = about$title, subtitle = "Bars: papers per year. Dashed line: fitted exponential growth.",

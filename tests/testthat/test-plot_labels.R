@@ -19,6 +19,18 @@ test_that("the growth figure names its fitted line, and the country ranking says
   grown <- plot(field_growth(data.frame(PY = rep(2015:2024, times = c(2, 3, 3, 5, 6, 8, 11, 13, 18, 22)))))
   labels <- unlist(lapply(grown$layers, \(layer) layer$aes_params$label))
   expect_true("fitted exponential" %in% labels)
+  # The name ends at the last year, above the line's end and above the bars of the last fifth of the years.
+  named <- Filter(\(layer) identical(layer$aes_params$label, "fitted exponential"), grown$layers)[[1L]]
+  expect_identical(c(named$data$x, named$aes_params$hjust), c(2024, 1))
+  curve <- grown$data
+  expect_identical(nrow(curve), 10L)
+  expect_gt(named$data$y, max(curve$papers[curve$year >= 2022], curve$fitted[nrow(curve)]))
+  # Invariant: a field that shrinks has its name above the tallest bar of its last fifth (2008 and 2009: 16), not
+  # at its low line end (about 14).
+  shrinking <- data.frame(year = 2000:2009, papers = c(50, 45, 40, 34, 30, 26, 22, 19, 16, 14),
+                          fitted = 50 * exp(-0.14 * (0:9)))
+  expect_gt(.bb_growth_label_height(shrinking), 16)
+  expect_lt(.bb_growth_label_height(shrinking), 19)
   papers <- data.frame(AU = c("KIM J", "LEE A"), PY = c(2020, 2021), AU1_CO = c("NORWAY", "SPAIN"))
   ranked <- plot(suppressMessages(.describe(papers, "countries")))
   expect_identical(ranked$labels$x, "Papers, by the corresponding author's country")
