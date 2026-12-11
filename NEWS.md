@@ -1,3 +1,10 @@
+# scientometrics 0.6.12
+
+* `key_set(file = "settings.md")` reads a file of API settings (the block
+  between its first two `---` lines: `api_key`, `base_url`, `model`,
+  `key_name`) and stores its key, server and model under its `key_name`, as
+  if each had been given by hand.
+
 # scientometrics 0.6.11
 
 * A biblatex file (Paperpile, Zotero's Better BibTeX) gives each paper its year
