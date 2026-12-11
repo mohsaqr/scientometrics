@@ -147,6 +147,13 @@
 #'   `max_size`.
 #' @param min_papers Fewest papers a group must be on together to be in
 #'   `get_results(x, "cooccurrence")`; a whole number of 2 or more. Default 5.
+#' @param min_cohesion Smallest `cohesion` of a group in
+#'   `get_results(x, "cooccurrence")`: the group's papers as a share of the
+#'   papers of its member on most papers, so a group is kept only when it holds
+#'   at least this share of the work of every member. Leaves out the groups an
+#'   entry is in only because it was once with a productive one (a student on a
+#'   few papers of a senior author). A number from 0 (every group on
+#'   `min_papers` papers) to 1. Default 0.2.
 #' @param n Number of rows printed of each table, the entries in most papers
 #'   first, and of entries drawn by `plot(x, type = "nodes")`; a positive
 #'   integer, `Inf` or `"all"`. Default 20. The tables hold every row.
@@ -206,8 +213,8 @@
 #'   * `members`: its entries, joined by `"; "`.
 #'
 #'   `get_results(x, "cooccurrence")`, one row per group of 2 to `group_size`
-#'   entries together on `min_papers` papers or more, most papers first, then
-#'   the larger group. A group is counted on every paper of 2 to `max_size`
+#'   entries together on `min_papers` papers or more and with a `cohesion` of
+#'   `min_cohesion` or more, most papers first, then the larger group. A group is counted on every paper of 2 to `max_size`
 #'   entries that holds all of its entries, with or without other entries: the
 #'   support of a set of items (Agrawal and Srikant, 1994), the weight of a
 #'   face of the complex of collaborations (Patania et al., 2017). Pairs and
@@ -220,6 +227,12 @@
 #'     papers, all papers of that member counted: the share of the rarest
 #'     member's work done with the whole group, 1 when every paper of that
 #'     member has the group;
+#'   * `cohesion`: `papers` divided by the papers of the member on most
+#'     papers, all papers of that member counted: the smallest share of any
+#'     member's work done with the whole group, the h-confidence of the group
+#'     (Xiong, Tan and Kumar, 2006). It is never larger than that of a group
+#'     inside it, so the groups below `min_cohesion` are left out as they are
+#'     found;
 #'   * `first_year`, `last_year`: of its papers (`NA` without `PY`);
 #'   * `members`: its entries, alphabetically, joined by `"; "`.
 #'
@@ -325,6 +338,10 @@
 #' teams in production of knowledge. *Science*, 316(5827), 1036-1039.
 #' \doi{10.1126/science.1136099}
 #'
+#' Xiong, H., Tan, P.-N., & Kumar, V. (2006). Hyperclique pattern discovery.
+#' *Data Mining and Knowledge Discovery*, 13(2), 219-242.
+#' \doi{10.1007/s10618-006-0043-9}
+#'
 #' Zeng, A., Fan, Y., Di, Z., Wang, Y., & Havlin, S. (2021). Fresh teams are
 #' associated with original and multidisciplinary research. *Nature Human
 #' Behaviour*, 5(10), 1314-1322. \doi{10.1038/s41562-021-01084-x}
@@ -351,18 +368,22 @@ network_hypergraph <- function(data,
                                network = c("authors", "keywords", "keywords_plus", "countries", "institutions",
                                            "references"),
                                max_size = 25, n = 20, output = c("result", "hypergraph"), group_size = 3,
-                               min_papers = 5, closure = FALSE, communities = FALSE, runs = 10, seed = 123, column = NULL, sep = ";", span = NULL,
+                               min_papers = 5, min_cohesion = 0.2, closure = FALSE, communities = FALSE, runs = 10, seed = 123, column = NULL, sep = ";", span = NULL,
                                remove = NULL, verbose = FALSE) {
   progress <- .bb_progress("network_hypergraph", verbose)
   # What only the tables read changes nothing in the hypergraph: given with output = "hypergraph", it is refused.
   given <- c(max_size = !missing(max_size), n = !missing(n), group_size = !missing(group_size),
-             min_papers = !missing(min_papers), closure = !missing(closure),
+             min_papers = !missing(min_papers), min_cohesion = !missing(min_cohesion), closure = !missing(closure),
              communities = !missing(communities), runs = !missing(runs), seed = !missing(seed))
   network <- .bb_arg(network)
   output <- .bb_arg(output)
   .bb_whole(max_size, "max_size", least = 2, most = Inf)
   .bb_whole(group_size, "group_size", least = 2)
   .bb_whole(min_papers, "min_papers", least = 2)
+  if (!is.numeric(min_cohesion) || length(min_cohesion) != 1L || !is.finite(min_cohesion) ||
+      min_cohesion < 0 || min_cohesion > 1) {
+    .bad_input("`min_cohesion` must be one number from 0 to 1, such as 0.2")
+  }
   if (group_size > max_size) .bad_input("`group_size` must be at most `max_size`: groups are found within papers of up to `max_size` entries")
   n <- .bb_n(n)
   if (!(isTRUE(closure) || isFALSE(closure))) .bad_input("`closure` must be TRUE or FALSE")
@@ -410,7 +431,7 @@ network_hypergraph <- function(data,
                               "dense matrix of entries by entries, and these papers have %s; narrow them with `span` ",
                               "or `remove`"), .bb_counted(.hy_most_for_communities), .bb_counted(length(entries$names))))
   }
-  result <- .hy_tables(entries, year, max_size, closure, field, progress, group_size, min_papers)
+  result <- .hy_tables(entries, year, max_size, closure, field, progress, group_size, min_papers, min_cohesion)
   if (.hy_installed()) {
     progress$stage("the PageRank")
     ranked <- hypergraphs::hg_pagerank(.hy_hypergraph(entries, ids))
@@ -517,7 +538,8 @@ network_hypergraph <- function(data,
 }
 
 # Every table of the result but the PageRank and the communities.
-.hy_tables <- function(entries, year, max_size, closure, field, progress, group_size = 3L, min_papers = 5L) {
+.hy_tables <- function(entries, year, max_size, closure, field, progress, group_size = 3L, min_papers = 5L,
+                       min_cohesion = 0.2) {
   paper <- entries$paper
   code <- entries$code
   size <- entries$size
@@ -576,7 +598,7 @@ network_hypergraph <- function(data,
   teamed <- .hy_teams(sizes, size, start, paper, code, n_entries, entries$names, when, has_year)
   progress$stage("the groups together")
   together <- .hy_cooccurrence(paper, code, size, max_size, when, has_year, n_entries, entries$names,
-                               as.integer(min_papers), as.integer(group_size))
+                               as.integer(min_papers), as.integer(group_size), min_cohesion)
   tables <- list(sizes = teamed$sizes, sizes_by_year = by_year$table, size_classes = by_year$classes, nodes = nodes,
                  teams = teamed$teams, cooccurrence = together)
   rm(teamed)
@@ -715,8 +737,11 @@ network_hypergraph <- function(data,
 # Srikant 1994), the weight of a face of the co-authorship complex (Patania, Petri and Vaccarino 2017). Every subset of
 # a group on `min_papers` papers is on as many, so a group of k entries is looked for only among the entries of a
 # paper that are in a group of k - 1 on `min_papers` papers or more (the a priori rule): the count of every group kept
-# is exact, and the work stays small at any size of field.
-.hy_cooccurrence <- function(paper, code, size, max_size, when, has_year, n_entries, names, min_papers, group_size) {
+# is exact, and the work stays small at any size of field. The cohesion of a group (its papers over those of its
+# busiest member, the h-confidence of Xiong, Tan and Kumar 2006) is never above that of a group inside it, so the
+# groups below `min_cohesion` are dropped as found, by the same rule.
+.hy_cooccurrence <- function(paper, code, size, max_size, when, has_year, n_entries, names, min_papers, group_size,
+                              min_cohesion) {
   degree <- tabulate(code, nbins = n_entries)
   counted <- size[paper] >= 2L & size[paper] <= max_size
   # The entries of each paper that can be in a group: on min_papers papers or more of 2 to max_size entries.
@@ -728,7 +753,7 @@ network_hypergraph <- function(data,
   k <- 2L
   # One level a size of group: each needs the entries kept by the level before it, so the levels run in turn.
   while (k <= group_size && length(held_paper) > 0L) {
-    found <- .hy_groups_of(held_paper, held_code, k, min_papers)
+    found <- .hy_groups_of(held_paper, held_code, k, min_papers, degree, min_cohesion)
     if (is.null(found)) break
     levels[[length(levels) + 1L]] <- .hy_group_table(found, k, size, when, has_year, degree, names)
     held_paper <- found$next_paper
@@ -736,7 +761,7 @@ network_hypergraph <- function(data,
     k <- k + 1L
   }
   empty <- data.frame(size = integer(), papers = integer(), alone = integer(), with_others = integer(),
-                      overlap = numeric(), first_year = integer(), last_year = integer(), members = character(),
+                      overlap = numeric(), cohesion = numeric(), first_year = integer(), last_year = integer(), members = character(),
                       stringsAsFactors = FALSE)
   table <- do.call(rbind, c(list(empty), levels))
   table <- table[order(-table$papers, -table$size, table$members, method = "radix"), , drop = FALSE]
@@ -748,7 +773,7 @@ network_hypergraph <- function(data,
 # (sorted by paper, then code). Each paper gives every k of its entries, the papers of one number of entries at a
 # time, in groups of rows that keep memory bounded. Returns the code of each member of each group kept, the paper and
 # group of each occurrence, and the entries of each paper that are in a group kept, for the next level.
-.hy_groups_of <- function(held_paper, held_code, k, min_papers) {
+.hy_groups_of <- function(held_paper, held_code, k, min_papers, degree, min_cohesion) {
   held <- tabulate(held_paper)
   papers_of <- which(held >= k)
   if (length(papers_of) == 0L) return(NULL)
@@ -777,10 +802,14 @@ network_hypergraph <- function(data,
   group <- integer(rows)
   group[ordered] <- run
   times <- tabulate(group)
-  kept <- times[group] >= min_papers
+  # The papers of the busiest member of each group, from one occurrence of it; a group is kept on min_papers papers
+  # or more and with that share of its busiest member's papers (a tolerance for the share computed in doubles).
+  busiest <- do.call(pmax, lapply(seq_len(k), \(place) degree[tuple[ordered[c(TRUE, differs)], place]]))
+  good <- times >= min_papers & times >= min_cohesion * busiest - sqrt(.Machine$double.eps)
+  kept <- good[group]
   if (!any(kept)) return(NULL)
   # The groups kept, numbered anew; the members of each from its first occurrence.
-  number <- cumsum(times >= min_papers) * (times >= min_papers)
+  number <- cumsum(good) * good
   occurrence_group <- number[group[kept]]
   occurrence_paper <- paper[kept]
   first_of <- which(kept)[!duplicated(occurrence_group)]
@@ -799,9 +828,10 @@ network_hypergraph <- function(data,
   papers <- tabulate(found$group, nbins = groups)
   alone <- tabulate(found$group[size[found$paper] == k], nbins = groups)
   rarest <- do.call(pmin, lapply(seq_len(k), \(place) degree[found$members[, place]]))
+  busiest <- do.call(pmax, lapply(seq_len(k), \(place) degree[found$members[, place]]))
   years <- when[found$paper]
   data.frame(size = rep(k, groups), papers = papers, alone = alone, with_others = papers - alone,
-             overlap = papers / rarest,
+             overlap = papers / rarest, cohesion = papers / busiest,
              first_year = if (has_year) .hy_first_of(years, found$group, groups) else rep(NA_integer_, groups),
              last_year = if (has_year) -.hy_first_of(-years, found$group, groups) else rep(NA_integer_, groups),
              members = do.call(paste, c(lapply(seq_len(k), \(place) names[found$members[, place]]), sep = "; ")),

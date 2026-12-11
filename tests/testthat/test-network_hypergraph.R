@@ -329,6 +329,8 @@ test_that("the groups together on min_papers papers or more, by hand", {
     size = c(2L, 3L, 2L, 2L, 2L, 2L, 2L), papers = c(3L, 2L, 2L, 2L, 2L, 2L, 2L),
     alone = c(2L, 1L, 0L, 1L, 0L, 0L, 0L), with_others = c(1L, 1L, 2L, 1L, 2L, 2L, 2L),
     overlap = c(3 / 4, 1, 2 / 3, 2 / 3, 1, 1, 1),
+    # Papers of the busiest member: A 5, B 4, D 4, E 3, F 2, G 2.
+    cohesion = c(3 / 5, 2 / 3, 2 / 4, 2 / 4, 2 / 3, 2 / 3, 1),
     first_year = c(2020L, 2023L, 2021L, 2021L, 2023L, 2023L, 2023L),
     last_year = c(2021L, 2023L, 2022L, 2022L, 2023L, 2023L, 2023L),
     members = c("A; B", "E; F; G", "B; C", "C; D", "E; F", "E; G", "F; G")), ignore_attr = TRUE)
@@ -337,7 +339,18 @@ test_that("the groups together on min_papers papers or more, by hand", {
                    c("A; B", "B; C", "C; D", "E; F", "E; G", "F; G"))
   expect_identical(nrow(get_results(quiet(network_hypergraph(toy)), "cooccurrence")), 0L)
   expect_named(get_results(quiet(network_hypergraph(toy)), "cooccurrence"),
-               c("size", "papers", "alone", "with_others", "overlap", "first_year", "last_year", "members"))
+               c("size", "papers", "alone", "with_others", "overlap", "cohesion", "first_year", "last_year", "members"))
+  # A cohesion of 0.6 or more leaves out B; C and C; D (half of the papers of B and of D); 0.7 keeps F; G only, and
+  # not E; F; G, whose pairs with E are below it.
+  expect_identical(get_results(quiet(network_hypergraph(toy, min_papers = 2, min_cohesion = 0.6)), "cooccurrence")$members,
+                   c("A; B", "E; F; G", "E; F", "E; G", "F; G"))
+  expect_identical(get_results(quiet(network_hypergraph(toy, min_papers = 2, min_cohesion = 0.7)), "cooccurrence")$members,
+                   "F; G")
+  expect_error(network_hypergraph(toy, min_cohesion = 1.5), class = "scientometrics_bad_input")
+  expect_error(network_hypergraph(toy, min_cohesion = -0.1), class = "scientometrics_bad_input")
+  expect_error(network_hypergraph(toy, min_cohesion = NA_real_), class = "scientometrics_bad_input")
+  expect_error(network_hypergraph(toy, min_cohesion = c(0.1, 0.2)), class = "scientometrics_bad_input")
+  expect_error(network_hypergraph(toy, min_cohesion = 0.5, output = "hypergraph"), class = "scientometrics_bad_input")
   expect_error(network_hypergraph(toy, min_papers = 1), class = "scientometrics_bad_input")
   expect_error(network_hypergraph(toy, group_size = 1), class = "scientometrics_bad_input")
   expect_error(network_hypergraph(toy, group_size = 5, max_size = 4), class = "scientometrics_bad_input")
@@ -349,7 +362,8 @@ test_that("the groups together equal a count by brute force, and do not depend o
   pool <- LETTERS[1:9]
   cells <- vapply(seq_len(400), \(i) paste(sample(pool, sample(1:6, 1)), collapse = ";"), character(1))
   random <- data.frame(AU = cells, PY = sample(2000:2010, 400, replace = TRUE), stringsAsFactors = FALSE)
-  together <- get_results(quiet(network_hypergraph(random, group_size = 4, min_papers = 3, n = Inf)), "cooccurrence")
+  together <- get_results(quiet(network_hypergraph(random, group_size = 4, min_papers = 3, min_cohesion = 0, n = Inf)),
+                          "cooccurrence")
   sets <- lapply(strsplit(cells, ";"), unique)
   counted <- sets[lengths(sets) >= 2L]
   # Every group of 2 to 4 of the nine entries, counted over the papers of two entries or more.
@@ -365,7 +379,19 @@ test_that("the groups together equal a count by brute force, and do not depend o
   expect_identical(found$papers, by_hand$papers)
   expect_identical(found$alone, by_hand$alone)
   expect_true(all(together$overlap > 0 & together$overlap <= 1))
+  # The cohesion by brute force: the papers over those of the member on most papers, all papers counted.
+  degree <- table(unlist(sets))
+  cohesion <- holds / vapply(groups, \(group) max(degree[group]), numeric(1))
+  cohesive <- frequent & cohesion >= 0.3
+  kept <- get_results(quiet(network_hypergraph(random, group_size = 4, min_papers = 3, min_cohesion = 0.3, n = Inf)),
+                      "cooccurrence")
+  expect_gt(sum(frequent), sum(cohesive))
+  expect_gt(sum(cohesive), 0L)
+  expect_identical(sort(kept$members), sort(vapply(groups[cohesive], paste, character(1), collapse = "; ")))
+  expect_equal(kept$cohesion[order(kept$members)], unname(cohesion[cohesive][order(vapply(groups[cohesive], paste,
+                                                                                            character(1), collapse = "; "))]))
   shuffled <- random[rev(seq_len(nrow(random))), ]
-  expect_identical(get_results(quiet(network_hypergraph(shuffled, group_size = 4, min_papers = 3, n = Inf)), "cooccurrence"),
+  expect_identical(get_results(quiet(network_hypergraph(shuffled, group_size = 4, min_papers = 3, min_cohesion = 0,
+                                                        n = Inf)), "cooccurrence"),
                    together)
 })

@@ -13,6 +13,7 @@ network_hypergraph(
   output = c("result", "hypergraph"),
   group_size = 3,
   min_papers = 5,
+  min_cohesion = 0.2,
   closure = FALSE,
   communities = FALSE,
   runs = 10,
@@ -57,6 +58,14 @@ groups of four, and so on; a whole number of 2 or more, at most
 
 \item{min_papers}{Fewest papers a group must be on together to be in
 \code{get_results(x, "cooccurrence")}; a whole number of 2 or more. Default 5.}
+
+\item{min_cohesion}{Smallest \code{cohesion} of a group in
+\code{get_results(x, "cooccurrence")}: the group's papers as a share of the
+papers of its member on most papers, so a group is kept only when it holds
+at least this share of the work of every member. Leaves out the groups an
+entry is in only because it was once with a productive one (a student on a
+few papers of a senior author). A number from 0 (every group on
+\code{min_papers} papers) to 1. Default 0.2.}
 
 \item{closure}{Whether to count the triangles of the network of pairs and
 the share of them that are open. Default \code{FALSE}: on a synthetic field of
@@ -122,8 +131,8 @@ papers on which the team is with other entries (\code{papers - alone});
 }
 
 \code{get_results(x, "cooccurrence")}, one row per group of 2 to \code{group_size}
-entries together on \code{min_papers} papers or more, most papers first, then
-the larger group. A group is counted on every paper of 2 to \code{max_size}
+entries together on \code{min_papers} papers or more and with a \code{cohesion} of
+\code{min_cohesion} or more, most papers first, then the larger group. A group is counted on every paper of 2 to \code{max_size}
 entries that holds all of its entries, with or without other entries: the
 support of a set of items (Agrawal and Srikant, 1994), the weight of a
 face of the complex of collaborations (Patania et al., 2017). Pairs and
@@ -137,6 +146,12 @@ hold all of them;
 papers, all papers of that member counted: the share of the rarest
 member's work done with the whole group, 1 when every paper of that
 member has the group;
+\item \code{cohesion}: \code{papers} divided by the papers of the member on most
+papers, all papers of that member counted: the smallest share of any
+member's work done with the whole group, the h-confidence of the group
+(Xiong, Tan and Kumar, 2006). It is never larger than that of a group
+inside it, so the groups below \code{min_cohesion} are left out as they are
+found;
 \item \code{first_year}, \code{last_year}: of its papers (\code{NA} without \code{PY});
 \item \code{members}: its entries, alphabetically, joined by \code{"; "}.
 }
@@ -403,6 +418,10 @@ Sciences}, 105(4), 1118-1123. \doi{10.1073/pnas.0706851105}
 Wuchty, S., Jones, B. F., & Uzzi, B. (2007). The increasing dominance of
 teams in production of knowledge. \emph{Science}, 316(5827), 1036-1039.
 \doi{10.1126/science.1136099}
+
+Xiong, H., Tan, P.-N., & Kumar, V. (2006). Hyperclique pattern discovery.
+\emph{Data Mining and Knowledge Discovery}, 13(2), 219-242.
+\doi{10.1007/s10618-006-0043-9}
 
 Zeng, A., Fan, Y., Di, Z., Wang, Y., & Havlin, S. (2021). Fresh teams are
 associated with original and multidisciplinary research. \emph{Nature Human
