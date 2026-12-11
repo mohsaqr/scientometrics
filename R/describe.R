@@ -1265,8 +1265,13 @@ get_results <- function(x, analysis = NULL, measure = NULL, table = NULL) {
   } else if (inherits(x, "scientometrics_table_list")) {
     # The tables get_results() already gave: one of them is taken by its name as from the result itself.
     unclass(x)
+  } else if (is.data.frame(x)) {
+    # The papers given where the result of an analysis of them was meant: say which to give.
+    .bad_input(paste0("`x` is a data frame of ", format(nrow(x), big.mark = ","), " rows, not a result: get_results() reads ",
+                      "what an analysis returns, such as `overview <- data_descriptives(papers)`, then ",
+                      "`get_results(overview, table = \"describe\")`"))
   } else {
-    .bad_input("`x` must be a result of the package")
+    .bad_input(sprintf("`x` must be a result of the package, not %s", class(x)[1L]))
   }
   attributes(tables) <- list(names = names(tables))
   tables <- lapply(tables, .bb_as_table)
