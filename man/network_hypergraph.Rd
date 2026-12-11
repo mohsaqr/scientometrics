@@ -93,6 +93,18 @@ year (without years, the papers of each size); \code{plot(x, type = "repetition"
 \itemize{
 \item \code{size}: number of entries; \code{papers}: papers of that size; \code{share}: their
 share of the papers.
+\item \code{teams}: the distinct teams of that size (two papers with the same
+entries are one team); \code{repeated}: the teams on two papers or more;
+\code{most}: the most papers of one team of that size. Teams are matched
+whole, so papers above \code{max_size} are counted here too.
+}
+
+\code{get_results(x, "teams")}, one row per team of two entries or more on
+two papers or more, most papers first, then the larger team:
+\itemize{
+\item \code{size}: its entries; \code{papers}: the papers it is on;
+\item \code{first_year}, \code{last_year}: of those papers (\code{NA} without \code{PY});
+\item \code{members}: its entries, joined by \code{"; "}.
 }
 
 \code{get_results(x, "sizes_by_year")}, one row per year (with \code{PY}):

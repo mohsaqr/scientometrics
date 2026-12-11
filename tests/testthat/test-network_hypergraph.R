@@ -105,8 +105,12 @@ test_that("no table depends on the order of the papers or on the names of the en
   others <- toy
   others$AU <- vapply(strsplit(toy$AU, ";"), \(parts) paste(renamed[parts], collapse = ";"), character(1))
   z <- quiet(network_hypergraph(others))
-  ignore_names <- setdiff(names(get_results(x)), "nodes")
+  ignore_names <- setdiff(names(get_results(x)), c("nodes", "teams"))
   expect_equal(get_results(z)[ignore_names], get_results(x)[ignore_names])
+  # The teams are the same teams, under the other names.
+  expect_identical(get_results(z, "teams")$members, "MU; ZED")
+  expect_equal(get_results(z, "teams")[c("size", "papers", "first_year", "last_year")],
+               get_results(x, "teams")[c("size", "papers", "first_year", "last_year")])
   original <- get_results(x, "nodes")
   moved <- get_results(z, "nodes")
   at <- match(renamed[original$name], moved$name)
@@ -196,9 +200,9 @@ test_that("the result prints its tables and names its figures, which are drawn",
   expect_s3_class(plot(x, type = "repetition"), "ggplot")
   expect_s3_class(plot(x, type = "nodes"), "ggplot")
   expect_error(plot(x, type = "bogus"), class = "scientometrics_bad_input")
-  expect_identical(summary(x)$table, c("sizes", "sizes_by_year", "size_classes", "nodes", "repetition", "nesting",
-                                       "encapsulation"))
-  expect_named(as.data.frame(x), c("size", "papers", "share"))
+  expect_identical(summary(x)$table, c("sizes", "sizes_by_year", "size_classes", "nodes", "teams", "repetition",
+                                       "nesting", "encapsulation"))
+  expect_named(as.data.frame(x), c("size", "papers", "share", "teams", "repeated", "most"))
   static <- quiet(network_hypergraph(data.frame(AU = toy$AU)))
   expect_s3_class(plot(static), "ggplot")
   expect_error(plot(static, type = "repetition"), class = "scientometrics_bad_input")
@@ -249,4 +253,45 @@ test_that("the communities name each entry's community and sum up each", {
                class = "scientometrics_bad_input")
   # Seeded: the same communities again.
   expect_identical(get_results(quiet(network_hypergraph(toy, communities = TRUE, runs = 2)), "communities"), found)
+})
+
+test_that("the teams of each size and the teams on more than one paper, by hand", {
+  x <- quiet(network_hypergraph(toy))
+  sizes <- get_results(x, "sizes")
+  # Size 1: {A}. Size 2: {A,B} twice, {C,D}, {D,E}, {A,D}. Size 3: {A,B,C}, {B,C,D}, {E,F,G}. Size 4: {E,F,G,H}.
+  expect_identical(sizes$teams, c(1L, 4L, 3L, 1L))
+  expect_identical(sizes$repeated, c(0L, 1L, 0L, 0L))
+  expect_identical(sizes$most, c(1L, 2L, 1L, 1L))
+  teams <- get_results(x, "teams")
+  # The table's class and the `n` it was asked for aside, its columns exactly.
+  expect_equal(teams, data.frame(size = 2L, papers = 2L, first_year = 2020L, last_year = 2021L, members = "A; B"),
+               ignore_attr = TRUE)
+  expect_identical(vapply(teams, typeof, character(1)),
+                   c(size = "integer", papers = "integer", first_year = "integer", last_year = "integer",
+                     members = "character"))
+})
+
+test_that("a large team is matched whole, above max_size too, and teams are ordered by papers, then size", {
+  consortium <- "A;B;C;D;E;F;G;H;I;J;K;L"
+  more <- rbind(toy, data.frame(AU = c(consortium, consortium, consortium, "L;K;J;I;H;G;F;E;D;C;B;A", "C;D"),
+                                PY = c(2020, 2022, 2024, 2024, 2024)))
+  x <- quiet(network_hypergraph(more, max_size = 4))
+  teams <- get_results(x, "teams")
+  # The consortium, written in another order once, is one team of four papers; {C,D} is now on two; then {A,B}.
+  expect_identical(teams$size, c(12L, 2L, 2L))
+  expect_identical(teams$papers, c(4L, 2L, 2L))
+  expect_identical(teams$first_year, c(2020L, 2020L, 2021L))
+  expect_identical(teams$last_year, c(2024L, 2021L, 2024L))
+  expect_identical(teams$members[1L], "A; B; C; D; E; F; G; H; I; J; K; L")
+  sizes <- get_results(x, "sizes")
+  expect_identical(sizes$most[sizes$size == 12L], 4L)
+  expect_identical(sizes$repeated[sizes$size == 2L], 2L)
+  # Invariant: the teams do not depend on the order of the papers, nor on max_size.
+  shuffled <- quiet(network_hypergraph(more[rev(seq_len(nrow(more))), ], max_size = 4))
+  expect_identical(get_results(shuffled, "teams"), teams)
+  expect_identical(get_results(quiet(network_hypergraph(more, max_size = Inf)), "teams"), teams)
+  # Without years the teams are counted, their years are NA.
+  static <- get_results(quiet(network_hypergraph(data.frame(AU = more$AU), max_size = 4)), "teams")
+  expect_identical(static$papers, teams$papers)
+  expect_true(all(is.na(static$first_year)))
 })

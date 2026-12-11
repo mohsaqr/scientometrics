@@ -184,6 +184,16 @@
 #'   `get_results(x, "sizes")`, one row per size of paper:
 #'   * `size`: number of entries; `papers`: papers of that size; `share`: their
 #'     share of the papers.
+#'   * `teams`: the distinct teams of that size (two papers with the same
+#'     entries are one team); `repeated`: the teams on two papers or more;
+#'     `most`: the most papers of one team of that size. Teams are matched
+#'     whole, so papers above `max_size` are counted here too.
+#'
+#'   `get_results(x, "teams")`, one row per team of two entries or more on
+#'   two papers or more, most papers first, then the larger team:
+#'   * `size`: its entries; `papers`: the papers it is on;
+#'   * `first_year`, `last_year`: of those papers (`NA` without `PY`);
+#'   * `members`: its entries, joined by `"; "`.
 #'
 #'   `get_results(x, "sizes_by_year")`, one row per year (with `PY`):
 #'   * `year`, `papers`; `mean_size`, `median_size`: entries per paper;
@@ -523,7 +533,11 @@ network_hypergraph <- function(data,
   earlier <- logical(m)
   earlier[sorted] <- sorted_when > sorted_when[new_pair][run]
   rm(sorted_when)
-  tables <- list(sizes = sizes, sizes_by_year = by_year$table, size_classes = by_year$classes, nodes = nodes)
+  progress$stage("the teams")
+  teamed <- .hy_teams(sizes, size, start, code, entries$names, when, has_year)
+  tables <- list(sizes = teamed$sizes, sizes_by_year = by_year$table, size_classes = by_year$classes, nodes = nodes,
+                 teams = teamed$teams)
+  rm(teamed)
   skipped <- character()
   sets <- .hy_sets(blocks, start, code)
   if (has_year) {
@@ -559,6 +573,39 @@ network_hypergraph <- function(data,
   if (!has_year) skipped <- c("sizes_by_year and size_classes (the data has no year `PY`)", skipped)
   tables <- Filter(Negate(is.null), tables)
   c(tables, list(skipped = skipped, counts = list(papers = sum(with_entry), entries = n_entries)))
+}
+
+# The teams of each size, and the teams on more than one paper. A team is the set of entries of a paper, matched
+# whole (two papers are one team when their entries are the same), so a paper above max_size is matched too: it
+# needs no pairs. `sizes` gains, for each size, its distinct teams, how many of them are on two papers or more, and
+# the most papers of one of them; `teams` is one row per team of two entries or more on two papers or more.
+.hy_teams <- function(sizes, size, start, code, names, when, has_year) {
+  with_entry <- which(size >= 1L)
+  sets <- .hy_sets(split(with_entry, size[with_entry]), start, code)
+  n_sets <- max(c(0L, sets), na.rm = TRUE)
+  times <- tabulate(sets, nbins = n_sets)
+  # The first paper of each team, in the order of the teams' numbers.
+  first <- with_entry[!duplicated(sets[with_entry])]
+  first <- first[order(sets[first], method = "radix")]
+  team_size <- size[first]
+  at <- match(team_size, sizes$size)
+  sizes$teams <- tabulate(at, nbins = nrow(sizes))
+  sizes$repeated <- tabulate(at[times >= 2L], nbins = nrow(sizes))
+  # The most papers of one team of each size: the first of each size, the teams in decreasing order of papers.
+  most <- order(at, -times, method = "radix")
+  top <- most[!duplicated(at[most])]
+  sizes$most <- integer(nrow(sizes))
+  sizes$most[at[top]] <- times[top]
+  kept <- which(times >= 2L & team_size >= 2L)
+  first_year <- if (has_year) .hy_first_of(when, sets, n_sets)[kept] else rep(NA_integer_, length(kept))
+  last_year <- if (has_year) -.hy_first_of(-when, sets, n_sets)[kept] else rep(NA_integer_, length(kept))
+  members <- vapply(first[kept], \(paper) paste(names[code[seq.int(start[paper], length.out = size[paper])]],
+                                                collapse = "; "), character(1))
+  teams <- data.frame(size = team_size[kept], papers = times[kept], first_year = first_year, last_year = last_year,
+                      members = members, stringsAsFactors = FALSE)
+  teams <- teams[order(-teams$papers, -teams$size, teams$first_year, teams$members, method = "radix"), , drop = FALSE]
+  rownames(teams) <- NULL
+  list(sizes = sizes, teams = teams)
 }
 
 # One row per size of paper: its papers and their share.
