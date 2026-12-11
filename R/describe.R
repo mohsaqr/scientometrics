@@ -5155,7 +5155,8 @@ plot.scientometrics_result <- function(x, type = NULL, measure = NULL, case = c(
   if (!is.null(n)) x <- .bb_first_entries(x, .bb_n(n))
   # A network is drawn by cograph, as every network of the package is.
   if (identical(type, "network") && about$kind %in% c("mobility", "coupling_clusters") ||
-      is.null(type) && identical(about$kind, "coupling_clusters")) {
+      is.null(type) && identical(about$kind, "coupling_clusters") ||
+      identical(type, "clusters") && identical(about$kind, "hypergraph")) {
     if (!is.null(measure)) .bad_input(sprintf("`measure` is not for a result of kind \"%s\"", about$kind))
     return(plot_network(x))
   }

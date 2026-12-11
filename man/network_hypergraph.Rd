@@ -12,8 +12,8 @@ network_hypergraph(
   n = 20,
   output = c("result", "hypergraph"),
   group_size = 3,
-  min_papers = 5,
-  min_cohesion = 0.2,
+  min_papers = 3,
+  min_degree = 3,
   closure = FALSE,
   communities = FALSE,
   runs = 10,
@@ -47,8 +47,9 @@ integer, \code{Inf} or \code{"all"}. Default 20. The tables hold every row.}
 
 \item{output}{What is returned: \code{"result"} (default), the tables; or
 \code{"hypergraph"}, the hypergraph as a \code{net_hg} of the hypergraphs package,
-for its \verb{hg_*()} functions. \code{max_size}, \code{n}, \code{closure}, \code{communities},
-\code{runs} and \code{seed} are for the tables and are refused with
+for its \verb{hg_*()} functions. \code{max_size}, \code{n}, \code{group_size}, \code{min_papers},
+\code{min_degree}, \code{closure}, \code{communities}, \code{runs} and \code{seed} are for the
+tables and are refused with
 \code{"hypergraph"}.}
 
 \item{group_size}{Largest group of \code{get_results(x, "cooccurrence")}, in
@@ -57,15 +58,13 @@ groups of four, and so on; a whole number of 2 or more, at most
 \code{max_size}.}
 
 \item{min_papers}{Fewest papers a group must be on together to be in
-\code{get_results(x, "cooccurrence")}; a whole number of 2 or more. Default 5.}
+\code{get_results(x, "cooccurrence")}, and for a pair to be a tie of
+\code{get_results(x, "clusters")}; a whole number of 2 or more. Default 3.}
 
-\item{min_cohesion}{Smallest \code{cohesion} of a group in
-\code{get_results(x, "cooccurrence")}: the group's papers as a share of the
-papers of its member on most papers, so a group is kept only when it holds
-at least this share of the work of every member. Leaves out the groups an
-entry is in only because it was once with a productive one (a student on a
-few papers of a senior author). A number from 0 (every group on
-\code{min_papers} papers) to 1. Default 0.2.}
+\item{min_degree}{Fewest ties an entry needs to be in
+\code{get_results(x, "clusters")}: a tie is a pair of entries together on
+\code{min_papers} papers or more. A whole number of 1 or more. Default 3, as in
+Saqr, Poquet and López-Pernas (2022).}
 
 \item{closure}{Whether to count the triangles of the network of pairs and
 the share of them that are open. Default \code{FALSE}: on a synthetic field of
@@ -75,10 +74,11 @@ Scale).}
 \item{communities}{Whether to find the communities of the entries (section
 Communities). Default \code{FALSE}.}
 
-\item{runs}{Number of seeds of the communities; a positive integer. Default
-10.}
+\item{runs}{Number of seeds of the communities and of the clusters; a
+positive integer. Default 10.}
 
-\item{seed}{First seed of the communities; an integer. Default 123.}
+\item{seed}{First seed of the communities and of the clusters; an integer.
+Default 123.}
 
 \item{column}{Column of the entries. Default \code{NULL}, the column of the
 field: \code{AU}, \code{DE}, \code{ID}, \code{AU_CO}, \code{AU_UN} or \code{CR}.}
@@ -131,8 +131,8 @@ papers on which the team is with other entries (\code{papers - alone});
 }
 
 \code{get_results(x, "cooccurrence")}, one row per group of 2 to \code{group_size}
-entries together on \code{min_papers} papers or more and with a \code{cohesion} of
-\code{min_cohesion} or more, most papers first, then the larger group. A group is counted on every paper of 2 to \code{max_size}
+entries together on \code{min_papers} papers or more, most papers first, then
+the larger group. A group is counted on every paper of 2 to \code{max_size}
 entries that holds all of its entries, with or without other entries: the
 support of a set of items (Agrawal and Srikant, 1994), the weight of a
 face of the complex of collaborations (Patania et al., 2017). Pairs and
@@ -149,12 +149,38 @@ member has the group;
 \item \code{cohesion}: \code{papers} divided by the papers of the member on most
 papers, all papers of that member counted: the smallest share of any
 member's work done with the whole group, the h-confidence of the group
-(Xiong, Tan and Kumar, 2006). It is never larger than that of a group
-inside it, so the groups below \code{min_cohesion} are left out as they are
-found;
+(Xiong, Tan and Kumar, 2006): low when a member has most of their
+papers without the group;
 \item \code{first_year}, \code{last_year}: of its papers (\code{NA} without \code{PY});
 \item \code{members}: its entries, alphabetically, joined by \code{"; "}.
 }
+
+\code{get_results(x, "clusters")}, with igraph, one row per cluster of the
+network of ties, found as Saqr, Poquet and López-Pernas (2022) found the
+groups of a co-authorship network: a tie joins two entries together on
+\code{min_papers} papers or more, weighted by fractional counting (the weight
+of Newman, 2001, section Measures; Perianes-Rodriguez et al., 2016); the
+entries with \code{min_degree} ties or more are kept, with the ties between
+them; Louvain (Blondel et al., 2008) is run from \code{runs} seeds from \code{seed}
+and the partition of highest modularity kept. Each entry is in one
+cluster, so a team is one row, not every group within it.
+\itemize{
+\item \code{cluster}: 1 the largest; \code{size}: its entries; \code{ties}: the ties within
+it;
+\item \code{papers}: the papers of 2 to \code{max_size} entries with two of its entries
+or more; \code{first_year}, \code{last_year}: of those papers;
+\item \code{members}: its entries, those with most weight of ties within it first.
+}
+
+\code{get_results(x, "ties")}, with igraph, one row per tie between the
+entries kept, most papers first: \code{from}, \code{to}, \code{papers}, \code{weight} and
+\code{cluster} (\code{NA} for a tie between two clusters).
+
+\code{get_results(x, "cluster_fit")}, with igraph, one row: the \code{entries} and
+\code{ties} of the network, its \code{clusters}, the \code{modularity} of the partition
+kept, the \code{runs}, the distinct \code{partitions} they gave and their
+\code{agreement} with the one kept (mean adjusted Rand index; 1 when every run
+gave it).
 
 \code{get_results(x, "sizes_by_year")}, one row per year (with \code{PY}):
 \itemize{
@@ -352,7 +378,8 @@ without igraph.
 \item Messages report the papers without an entry, the entries written \code{"NA"},
 the entries written twice on one paper, the papers above \code{max_size}, the
 papers without a year, and the tables or columns left out (the
-repetition without \code{PY}, the PageRank without the hypergraphs package).
+repetition without \code{PY}, the PageRank without the hypergraphs package,
+the clusters without igraph).
 \item The warnings of the hypergraphs package (such as a PageRank that did not
 converge) are passed on.
 }
@@ -383,6 +410,11 @@ Benson, A. R., Abebe, R., Schaub, M. T., Jadbabaie, A., & Kleinberg, J.
 the National Academy of Sciences}, 115(48), E11221-E11230.
 \doi{10.1073/pnas.1800683115}
 
+Blondel, V. D., Guillaume, J.-L., Lambiotte, R., & Lefebvre, E. (2008).
+Fast unfolding of communities in large networks. \emph{Journal of Statistical
+Mechanics: Theory and Experiment}, 2008(10), P10008.
+\doi{10.1088/1742-5468/2008/10/P10008}
+
 Chitra, U., & Raphael, B. J. (2019). Random walks on hypergraphs with
 edge-dependent vertex weights. \emph{Proceedings of the 36th International
 Conference on Machine Learning}, PMLR 97, 1172-1181.
@@ -411,9 +443,18 @@ paths, weighted networks, and centrality. \emph{Physical Review E}, 64(1),
 Patania, A., Petri, G., & Vaccarino, F. (2017). The shape of collaborations.
 \emph{EPJ Data Science}, 6(1), 18. \doi{10.1140/epjds/s13688-017-0114-8}
 
+Perianes-Rodriguez, A., Waltman, L., & van Eck, N. J. (2016). Constructing
+bibliometric networks: A comparison between full and fractional counting.
+\emph{Journal of Informetrics}, 10(4), 1178-1195.
+\doi{10.1016/j.joi.2016.10.006}
+
 Rosvall, M., & Bergstrom, C. T. (2008). Maps of random walks on complex
 networks reveal community structure. \emph{Proceedings of the National Academy of
 Sciences}, 105(4), 1118-1123. \doi{10.1073/pnas.0706851105}
+
+Saqr, M., Poquet, O., & López-Pernas, S. (2022). Networks in education: A
+travelogue through five decades. \emph{IEEE Access}, 10, 32361-32380.
+\doi{10.1109/ACCESS.2022.3159674}
 
 Wuchty, S., Jones, B. F., & Uzzi, B. (2007). The increasing dominance of
 teams in production of knowledge. \emph{Science}, 316(5827), 1036-1039.

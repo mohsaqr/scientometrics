@@ -146,21 +146,20 @@
 #'   groups of four, and so on; a whole number of 2 or more, at most
 #'   `max_size`.
 #' @param min_papers Fewest papers a group must be on together to be in
-#'   `get_results(x, "cooccurrence")`; a whole number of 2 or more. Default 5.
-#' @param min_cohesion Smallest `cohesion` of a group in
-#'   `get_results(x, "cooccurrence")`: the group's papers as a share of the
-#'   papers of its member on most papers, so a group is kept only when it holds
-#'   at least this share of the work of every member. Leaves out the groups an
-#'   entry is in only because it was once with a productive one (a student on a
-#'   few papers of a senior author). A number from 0 (every group on
-#'   `min_papers` papers) to 1. Default 0.2.
+#'   `get_results(x, "cooccurrence")`, and for a pair to be a tie of
+#'   `get_results(x, "clusters")`; a whole number of 2 or more. Default 3.
+#' @param min_degree Fewest ties an entry needs to be in
+#'   `get_results(x, "clusters")`: a tie is a pair of entries together on
+#'   `min_papers` papers or more. A whole number of 1 or more. Default 3, as in
+#'   Saqr, Poquet and López-Pernas (2022).
 #' @param n Number of rows printed of each table, the entries in most papers
 #'   first, and of entries drawn by `plot(x, type = "nodes")`; a positive
 #'   integer, `Inf` or `"all"`. Default 20. The tables hold every row.
 #' @param output What is returned: `"result"` (default), the tables; or
 #'   `"hypergraph"`, the hypergraph as a `net_hg` of the hypergraphs package,
-#'   for its `hg_*()` functions. `max_size`, `n`, `closure`, `communities`,
-#'   `runs` and `seed` are for the tables and are refused with
+#'   for its `hg_*()` functions. `max_size`, `n`, `group_size`, `min_papers`,
+#'   `min_degree`, `closure`, `communities`, `runs` and `seed` are for the
+#'   tables and are refused with
 #'   `"hypergraph"`.
 #' @param closure Whether to count the triangles of the network of pairs and
 #'   the share of them that are open. Default `FALSE`: on a synthetic field of
@@ -168,9 +167,10 @@
 #'   Scale).
 #' @param communities Whether to find the communities of the entries (section
 #'   Communities). Default `FALSE`.
-#' @param runs Number of seeds of the communities; a positive integer. Default
-#'   10.
-#' @param seed First seed of the communities; an integer. Default 123.
+#' @param runs Number of seeds of the communities and of the clusters; a
+#'   positive integer. Default 10.
+#' @param seed First seed of the communities and of the clusters; an integer.
+#'   Default 123.
 #' @param column Column of the entries. Default `NULL`, the column of the
 #'   field: `AU`, `DE`, `ID`, `AU_CO`, `AU_UN` or `CR`.
 #' @param sep Separator between the entries of one cell. Default `";"`.
@@ -213,8 +213,8 @@
 #'   * `members`: its entries, joined by `"; "`.
 #'
 #'   `get_results(x, "cooccurrence")`, one row per group of 2 to `group_size`
-#'   entries together on `min_papers` papers or more and with a `cohesion` of
-#'   `min_cohesion` or more, most papers first, then the larger group. A group is counted on every paper of 2 to `max_size`
+#'   entries together on `min_papers` papers or more, most papers first, then
+#'   the larger group. A group is counted on every paper of 2 to `max_size`
 #'   entries that holds all of its entries, with or without other entries: the
 #'   support of a set of items (Agrawal and Srikant, 1994), the weight of a
 #'   face of the complex of collaborations (Patania et al., 2017). Pairs and
@@ -230,11 +230,35 @@
 #'   * `cohesion`: `papers` divided by the papers of the member on most
 #'     papers, all papers of that member counted: the smallest share of any
 #'     member's work done with the whole group, the h-confidence of the group
-#'     (Xiong, Tan and Kumar, 2006). It is never larger than that of a group
-#'     inside it, so the groups below `min_cohesion` are left out as they are
-#'     found;
+#'     (Xiong, Tan and Kumar, 2006): low when a member has most of their
+#'     papers without the group;
 #'   * `first_year`, `last_year`: of its papers (`NA` without `PY`);
 #'   * `members`: its entries, alphabetically, joined by `"; "`.
+#'
+#'   `get_results(x, "clusters")`, with igraph, one row per cluster of the
+#'   network of ties, found as Saqr, Poquet and López-Pernas (2022) found the
+#'   groups of a co-authorship network: a tie joins two entries together on
+#'   `min_papers` papers or more, weighted by fractional counting (the weight
+#'   of Newman, 2001, section Measures; Perianes-Rodriguez et al., 2016); the
+#'   entries with `min_degree` ties or more are kept, with the ties between
+#'   them; Louvain (Blondel et al., 2008) is run from `runs` seeds from `seed`
+#'   and the partition of highest modularity kept. Each entry is in one
+#'   cluster, so a team is one row, not every group within it.
+#'   * `cluster`: 1 the largest; `size`: its entries; `ties`: the ties within
+#'     it;
+#'   * `papers`: the papers of 2 to `max_size` entries with two of its entries
+#'     or more; `first_year`, `last_year`: of those papers;
+#'   * `members`: its entries, those with most weight of ties within it first.
+#'
+#'   `get_results(x, "ties")`, with igraph, one row per tie between the
+#'   entries kept, most papers first: `from`, `to`, `papers`, `weight` and
+#'   `cluster` (`NA` for a tie between two clusters).
+#'
+#'   `get_results(x, "cluster_fit")`, with igraph, one row: the `entries` and
+#'   `ties` of the network, its `clusters`, the `modularity` of the partition
+#'   kept, the `runs`, the distinct `partitions` they gave and their
+#'   `agreement` with the one kept (mean adjusted Rand index; 1 when every run
+#'   gave it).
 #'
 #'   `get_results(x, "sizes_by_year")`, one row per year (with `PY`):
 #'   * `year`, `papers`; `mean_size`, `median_size`: entries per paper;
@@ -288,7 +312,8 @@
 #' * Messages report the papers without an entry, the entries written `"NA"`,
 #'   the entries written twice on one paper, the papers above `max_size`, the
 #'   papers without a year, and the tables or columns left out (the
-#'   repetition without `PY`, the PageRank without the hypergraphs package).
+#'   repetition without `PY`, the PageRank without the hypergraphs package,
+#'   the clusters without igraph).
 #' * The warnings of the hypergraphs package (such as a PageRank that did not
 #'   converge) are passed on.
 #'
@@ -301,6 +326,11 @@
 #' (2018). Simplicial closure and higher-order link prediction. *Proceedings of
 #' the National Academy of Sciences*, 115(48), E11221-E11230.
 #' \doi{10.1073/pnas.1800683115}
+#'
+#' Blondel, V. D., Guillaume, J.-L., Lambiotte, R., & Lefebvre, E. (2008).
+#' Fast unfolding of communities in large networks. *Journal of Statistical
+#' Mechanics: Theory and Experiment*, 2008(10), P10008.
+#' \doi{10.1088/1742-5468/2008/10/P10008}
 #'
 #' Chitra, U., & Raphael, B. J. (2019). Random walks on hypergraphs with
 #' edge-dependent vertex weights. *Proceedings of the 36th International
@@ -330,9 +360,18 @@
 #' Patania, A., Petri, G., & Vaccarino, F. (2017). The shape of collaborations.
 #' *EPJ Data Science*, 6(1), 18. \doi{10.1140/epjds/s13688-017-0114-8}
 #'
+#' Perianes-Rodriguez, A., Waltman, L., & van Eck, N. J. (2016). Constructing
+#' bibliometric networks: A comparison between full and fractional counting.
+#' *Journal of Informetrics*, 10(4), 1178-1195.
+#' \doi{10.1016/j.joi.2016.10.006}
+#'
 #' Rosvall, M., & Bergstrom, C. T. (2008). Maps of random walks on complex
 #' networks reveal community structure. *Proceedings of the National Academy of
 #' Sciences*, 105(4), 1118-1123. \doi{10.1073/pnas.0706851105}
+#'
+#' Saqr, M., Poquet, O., & López-Pernas, S. (2022). Networks in education: A
+#' travelogue through five decades. *IEEE Access*, 10, 32361-32380.
+#' \doi{10.1109/ACCESS.2022.3159674}
 #'
 #' Wuchty, S., Jones, B. F., & Uzzi, B. (2007). The increasing dominance of
 #' teams in production of knowledge. *Science*, 316(5827), 1036-1039.
@@ -368,22 +407,19 @@ network_hypergraph <- function(data,
                                network = c("authors", "keywords", "keywords_plus", "countries", "institutions",
                                            "references"),
                                max_size = 25, n = 20, output = c("result", "hypergraph"), group_size = 3,
-                               min_papers = 5, min_cohesion = 0.2, closure = FALSE, communities = FALSE, runs = 10, seed = 123, column = NULL, sep = ";", span = NULL,
+                               min_papers = 3, min_degree = 3, closure = FALSE, communities = FALSE, runs = 10, seed = 123, column = NULL, sep = ";", span = NULL,
                                remove = NULL, verbose = FALSE) {
   progress <- .bb_progress("network_hypergraph", verbose)
   # What only the tables read changes nothing in the hypergraph: given with output = "hypergraph", it is refused.
   given <- c(max_size = !missing(max_size), n = !missing(n), group_size = !missing(group_size),
-             min_papers = !missing(min_papers), min_cohesion = !missing(min_cohesion), closure = !missing(closure),
+             min_papers = !missing(min_papers), min_degree = !missing(min_degree), closure = !missing(closure),
              communities = !missing(communities), runs = !missing(runs), seed = !missing(seed))
   network <- .bb_arg(network)
   output <- .bb_arg(output)
   .bb_whole(max_size, "max_size", least = 2, most = Inf)
   .bb_whole(group_size, "group_size", least = 2)
   .bb_whole(min_papers, "min_papers", least = 2)
-  if (!is.numeric(min_cohesion) || length(min_cohesion) != 1L || !is.finite(min_cohesion) ||
-      min_cohesion < 0 || min_cohesion > 1) {
-    .bad_input("`min_cohesion` must be one number from 0 to 1, such as 0.2")
-  }
+  .bb_whole(min_degree, "min_degree")
   if (group_size > max_size) .bad_input("`group_size` must be at most `max_size`: groups are found within papers of up to `max_size` entries")
   n <- .bb_n(n)
   if (!(isTRUE(closure) || isFALSE(closure))) .bad_input("`closure` must be TRUE or FALSE")
@@ -431,7 +467,8 @@ network_hypergraph <- function(data,
                               "dense matrix of entries by entries, and these papers have %s; narrow them with `span` ",
                               "or `remove`"), .bb_counted(.hy_most_for_communities), .bb_counted(length(entries$names))))
   }
-  result <- .hy_tables(entries, year, max_size, closure, field, progress, group_size, min_papers, min_cohesion)
+  result <- .hy_tables(entries, year, max_size, closure, field, progress, group_size, min_papers, min_degree,
+                       runs, seed)
   if (.hy_installed()) {
     progress$stage("the PageRank")
     ranked <- hypergraphs::hg_pagerank(.hy_hypergraph(entries, ids))
@@ -538,8 +575,8 @@ network_hypergraph <- function(data,
 }
 
 # Every table of the result but the PageRank and the communities.
-.hy_tables <- function(entries, year, max_size, closure, field, progress, group_size = 3L, min_papers = 5L,
-                       min_cohesion = 0.2) {
+.hy_tables <- function(entries, year, max_size, closure, field, progress, group_size = 3L, min_papers = 3L,
+                       min_degree = 3L, runs = 10L, seed = 123L) {
   paper <- entries$paper
   code <- entries$code
   size <- entries$size
@@ -598,9 +635,18 @@ network_hypergraph <- function(data,
   teamed <- .hy_teams(sizes, size, start, paper, code, n_entries, entries$names, when, has_year)
   progress$stage("the groups together")
   together <- .hy_cooccurrence(paper, code, size, max_size, when, has_year, n_entries, entries$names,
-                               as.integer(min_papers), as.integer(group_size), min_cohesion)
+                               as.integer(min_papers), as.integer(group_size))
   tables <- list(sizes = teamed$sizes, sizes_by_year = by_year$table, size_classes = by_year$classes, nodes = nodes,
-                 teams = teamed$teams, cooccurrence = together)
+                 teams = teamed$teams, cooccurrence = together$table)
+  # The clusters of the network of ties, with igraph (Suggests); without it the tables are left out, and said so.
+  if (requireNamespace("igraph", quietly = TRUE)) {
+    progress$stage("the clusters")
+    clustered <- .hy_clusters(together$ties, n_entries, entries$names, as.integer(min_degree), runs, seed, paper,
+                              code, size, max_size, when, has_year)
+    tables <- c(tables, clustered)
+  } else {
+    message("network_hypergraph: the tables clusters, ties and cluster_fit are left out: they need igraph")
+  }
   rm(teamed)
   skipped <- character()
   sets <- .hy_sets(blocks, start, code)
@@ -737,11 +783,8 @@ network_hypergraph <- function(data,
 # Srikant 1994), the weight of a face of the co-authorship complex (Patania, Petri and Vaccarino 2017). Every subset of
 # a group on `min_papers` papers is on as many, so a group of k entries is looked for only among the entries of a
 # paper that are in a group of k - 1 on `min_papers` papers or more (the a priori rule): the count of every group kept
-# is exact, and the work stays small at any size of field. The cohesion of a group (its papers over those of its
-# busiest member, the h-confidence of Xiong, Tan and Kumar 2006) is never above that of a group inside it, so the
-# groups below `min_cohesion` are dropped as found, by the same rule.
-.hy_cooccurrence <- function(paper, code, size, max_size, when, has_year, n_entries, names, min_papers, group_size,
-                              min_cohesion) {
+# is exact, and the work stays small at any size of field. The pairs kept are also the ties of the clusters.
+.hy_cooccurrence <- function(paper, code, size, max_size, when, has_year, n_entries, names, min_papers, group_size) {
   degree <- tabulate(code, nbins = n_entries)
   counted <- size[paper] >= 2L & size[paper] <= max_size
   # The entries of each paper that can be in a group: on min_papers papers or more of 2 to max_size entries.
@@ -750,11 +793,13 @@ network_hypergraph <- function(data,
   held_paper <- paper[keep]
   held_code <- code[keep]
   levels <- list()
+  ties <- data.frame(from = integer(), to = integer(), papers = integer(), weight = numeric())
   k <- 2L
   # One level a size of group: each needs the entries kept by the level before it, so the levels run in turn.
   while (k <= group_size && length(held_paper) > 0L) {
-    found <- .hy_groups_of(held_paper, held_code, k, min_papers, degree, min_cohesion)
+    found <- .hy_groups_of(held_paper, held_code, k, min_papers)
     if (is.null(found)) break
+    if (k == 2L) ties <- .hy_ties(found, size)
     levels[[length(levels) + 1L]] <- .hy_group_table(found, k, size, when, has_year, degree, names)
     held_paper <- found$next_paper
     held_code <- found$next_code
@@ -766,14 +811,94 @@ network_hypergraph <- function(data,
   table <- do.call(rbind, c(list(empty), levels))
   table <- table[order(-table$papers, -table$size, table$members, method = "radix"), , drop = FALSE]
   rownames(table) <- NULL
-  table
+  list(table = table, ties = ties)
+}
+
+# The pairs of the first level as ties: the codes of their two entries, their papers and their weight in the network
+# of Newman (2001), the sum over their papers of 1 / (entries - 1) (fractional counting, Perianes-Rodriguez, Waltman
+# and van Eck 2016), so that a paper of many entries ties each pair less.
+.hy_ties <- function(found, size) {
+  groups <- nrow(found$members)
+  data.frame(from = found$members[, 1L], to = found$members[, 2L], papers = tabulate(found$group, nbins = groups),
+             weight = as.vector(rowsum(1 / (size[found$paper] - 1), found$group, reorder = TRUE)))
+}
+
+# The clusters of the network of ties, as Saqr, Poquet and López-Pernas (2022) found the groups of a co-authorship
+# network: the ties are the pairs together on min_papers papers or more, weighted by fractional counting; the entries
+# with min_degree ties or more are kept, with the ties between them; Louvain (Blondel et al. 2008) is run from
+# `runs` seeds and the partition of highest modularity kept, with the agreement of the runs with it (the adjusted
+# Rand index), since Louvain depends on the order it visits the entries. Returns the clusters, one row each, the
+# ties, one row each, and the fit, one row.
+.hy_clusters <- function(ties, n_entries, names, min_degree, runs, seed, paper, code, size, max_size, when, has_year) {
+  degree <- tabulate(c(ties$from, ties$to), nbins = n_entries)
+  kept <- degree >= min_degree
+  ties <- ties[kept[ties$from] & kept[ties$to], , drop = FALSE]
+  empty_clusters <- data.frame(cluster = integer(), size = integer(), ties = integer(), papers = integer(),
+                               first_year = integer(), last_year = integer(), members = character(),
+                               stringsAsFactors = FALSE)
+  empty_ties <- data.frame(from = character(), to = character(), papers = integer(), weight = numeric(),
+                           cluster = integer(), stringsAsFactors = FALSE)
+  if (nrow(ties) == 0L) {
+    return(list(clusters = empty_clusters, ties = empty_ties,
+                cluster_fit = data.frame(entries = 0L, ties = 0L, clusters = 0L, modularity = NA_real_,
+                                         runs = as.integer(runs), partitions = NA_integer_, agreement = NA_real_)))
+  }
+  graph <- igraph::graph_from_data_frame(data.frame(from = names[ties$from], to = names[ties$to],
+                                                    weight = ties$weight, stringsAsFactors = FALSE), directed = FALSE)
+  restore_seed <- .nm_restore_seed()
+  on.exit(restore_seed(), add = TRUE, after = FALSE)
+  partition <- .nm_partition(graph, "louvain", igraph::E(graph)$weight, as.integer(runs), seed)
+  vertex_code <- match(igraph::V(graph)$name, names)
+  # Clusters numbered by size, the largest first; among equals by their first entry in alphabetical order.
+  found <- partition$membership
+  members_of <- tabulate(found)
+  first_code <- vapply(seq_along(members_of), \(group) min(vertex_code[found == group]), integer(1))
+  number <- integer(length(members_of))
+  number[order(-members_of, first_code, method = "radix")] <- seq_along(members_of)
+  cluster <- rep(NA_integer_, n_entries)
+  cluster[vertex_code] <- number[found]
+  count <- length(members_of)
+  inside <- cluster[ties$from] == cluster[ties$to]
+  tie_cluster <- ifelse(inside, cluster[ties$from], NA_integer_)
+  # The papers of a cluster: those of 2 to max_size entries with two of its entries or more.
+  counted <- size[paper] >= 2L & size[paper] <= max_size & !is.na(cluster[code])
+  held_paper <- paper[counted]
+  held_cluster <- cluster[code[counted]]
+  key <- (as.numeric(held_paper) - 1) * count + held_cluster
+  twice <- unique(key[duplicated(key)])
+  cluster_paper <- (twice - 1) %/% count + 1
+  cluster_of <- as.integer((twice - 1) %% count + 1)
+  years <- when[cluster_paper]
+  # The members of each cluster, those with most weight inside it first, then alphabetically.
+  strength <- as.vector(tapply(c(ties$weight[inside], ties$weight[inside]), factor(c(ties$from[inside], ties$to[inside]),
+                                                                                   levels = seq_len(n_entries)), sum))
+  strength[is.na(strength)] <- 0
+  placed <- which(!is.na(cluster))
+  placed <- placed[order(cluster[placed], -strength[placed], names[placed], method = "radix")]
+  clusters <- data.frame(
+    cluster = seq_len(count), size = tabulate(cluster[placed], nbins = count),
+    ties = tabulate(tie_cluster[inside], nbins = count), papers = tabulate(cluster_of, nbins = count),
+    first_year = if (has_year) .hy_first_of(years, cluster_of, count) else rep(NA_integer_, count),
+    last_year = if (has_year) -.hy_first_of(-years, cluster_of, count) else rep(NA_integer_, count),
+    members = vapply(split(names[placed], cluster[placed]), paste, character(1), collapse = "; "),
+    stringsAsFactors = FALSE)
+  rownames(clusters) <- NULL
+  links <- data.frame(from = names[ties$from], to = names[ties$to], papers = ties$papers, weight = ties$weight,
+                      cluster = tie_cluster, stringsAsFactors = FALSE)
+  links <- links[order(-links$papers, -links$weight, links$from, links$to, method = "radix"), , drop = FALSE]
+  rownames(links) <- NULL
+  fit <- data.frame(entries = as.integer(igraph::vcount(graph)), ties = as.integer(igraph::ecount(graph)), clusters = count,
+                    modularity = igraph::modularity(graph, found, weights = igraph::E(graph)$weight),
+                    runs = as.integer(partition$runs), partitions = as.integer(partition$distinct),
+                    agreement = partition$agreement)
+  list(clusters = clusters, ties = links, cluster_fit = fit)
 }
 
 # The groups of k entries on min_papers papers or more, from the entries `held_code` of the papers `held_paper`
 # (sorted by paper, then code). Each paper gives every k of its entries, the papers of one number of entries at a
 # time, in groups of rows that keep memory bounded. Returns the code of each member of each group kept, the paper and
 # group of each occurrence, and the entries of each paper that are in a group kept, for the next level.
-.hy_groups_of <- function(held_paper, held_code, k, min_papers, degree, min_cohesion) {
+.hy_groups_of <- function(held_paper, held_code, k, min_papers) {
   held <- tabulate(held_paper)
   papers_of <- which(held >= k)
   if (length(papers_of) == 0L) return(NULL)
@@ -802,10 +927,7 @@ network_hypergraph <- function(data,
   group <- integer(rows)
   group[ordered] <- run
   times <- tabulate(group)
-  # The papers of the busiest member of each group, from one occurrence of it; a group is kept on min_papers papers
-  # or more and with that share of its busiest member's papers (a tolerance for the share computed in doubles).
-  busiest <- do.call(pmax, lapply(seq_len(k), \(place) degree[tuple[ordered[c(TRUE, differs)], place]]))
-  good <- times >= min_papers & times >= min_cohesion * busiest - sqrt(.Machine$double.eps)
+  good <- times >= min_papers
   kept <- good[group]
   if (!any(kept)) return(NULL)
   # The groups kept, numbered anew; the members of each from its first occurrence.
@@ -1092,7 +1214,7 @@ network_hypergraph <- function(data,
 # teams by year, and the entries in most papers.
 .bb_plot_hypergraph <- function(table, about, type = "sizes") {
   if (!(is.character(type) && length(type) == 1L && type %in% c("sizes", "repetition", "nodes"))) {
-    .bad_input("`type` must be \"sizes\", \"repetition\" or \"nodes\" for a result of network_hypergraph()")
+    .bad_input("`type` must be \"sizes\", \"repetition\", \"nodes\" or \"clusters\" for a result of network_hypergraph()")
   }
   switch(type, sizes = .hy_plot_sizes(table, about), repetition = .hy_plot_repetition(about),
          nodes = .hy_plot_nodes(about))
@@ -1155,7 +1277,28 @@ network_hypergraph <- function(data,
 # What a hypergraph says under its tables: the figures it can be drawn as.
 .hy_notes <- function(x) {
   tables <- names(unclass(x))
-  sprintf("Figures: plot(x) draws %s; %splot(x, type = \"nodes\") the entries in most papers.",
+  sprintf("Figures: plot(x) draws %s; %splot(x, type = \"nodes\") the entries in most papers%s.",
           if ("size_classes" %in% tables) "the papers of each size by year" else "the papers of each size",
-          if ("repetition" %in% tables) "plot(x, type = \"repetition\") the repeat and freshness of teams by year; " else "")
+          if ("repetition" %in% tables) "plot(x, type = \"repetition\") the repeat and freshness of teams by year; " else "",
+          if ("clusters" %in% tables) "; plot(x, type = \"clusters\") the network of ties, by cluster" else "")
+}
+
+# The network of ties drawn by cograph, each cluster in a colour and a shape of its own, as Saqr, Poquet and
+# López-Pernas (2022) drew theirs (Fruchterman-Reingold layout, a colour per community).
+.hy_network <- function(tables) {
+  if (!"ties" %in% names(tables)) .bad_input("the result has no table of ties: it needs igraph when it is made")
+  ties <- tables$ties
+  if (nrow(ties) == 0L) .bad_input("no tie to draw: lower `min_papers` or `min_degree`")
+  members <- strsplit(tables$clusters$members, "; ", fixed = TRUE)
+  member_cluster <- rep(tables$clusters$cluster, lengths(members))
+  member_name <- unlist(members, use.names = FALSE)
+  made <- bibnets::to_cograph(ties[c("from", "to", "weight")], directed = FALSE)
+  cluster <- member_cluster[match(cograph::get_nodes(made)$label, member_name)]
+  among <- setdiff(.bb_palette, "#000000")
+  forms <- c("circle", "triangle", "square", "diamond", "pentagon")
+  made$meta$splot <- list(renderer = "network", defaults = utils::modifyList(.an_style(made, ties, FALSE), list(
+    node_fill = among[(cluster - 1L) %% length(among) + 1L], node_shape = forms[(cluster - 1L) %% length(forms) + 1L],
+    groups = paste("Cluster", cluster), legend = TRUE, legend_position = "bottomleft", legend_size = 0.6,
+    legend_edge_colors = FALSE, layout = "fr")))
+  made
 }

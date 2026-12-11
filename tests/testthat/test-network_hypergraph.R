@@ -105,7 +105,8 @@ test_that("no table depends on the order of the papers or on the names of the en
   others <- toy
   others$AU <- vapply(strsplit(toy$AU, ";"), \(parts) paste(renamed[parts], collapse = ";"), character(1))
   z <- quiet(network_hypergraph(others))
-  ignore_names <- setdiff(names(get_results(x)), c("nodes", "teams"))
+  ignore_names <- setdiff(names(get_results(x)), c("nodes", "teams", "cooccurrence", "clusters", "ties"))
+  expect_identical(get_results(z, "cooccurrence")$members, "MU; ZED")
   expect_equal(get_results(z)[ignore_names], get_results(x)[ignore_names])
   # The teams are the same teams, under the other names.
   expect_identical(get_results(z, "teams")$members, c("MU; ZED", "BETA; OMEGA; YOTA", "ALPHA; KAPPA"))
@@ -200,8 +201,9 @@ test_that("the result prints its tables and names its figures, which are drawn",
   expect_s3_class(plot(x, type = "repetition"), "ggplot")
   expect_s3_class(plot(x, type = "nodes"), "ggplot")
   expect_error(plot(x, type = "bogus"), class = "scientometrics_bad_input")
+  clustered <- if (requireNamespace("igraph", quietly = TRUE)) c("clusters", "ties", "cluster_fit")
   expect_identical(summary(x)$table, c("sizes", "sizes_by_year", "size_classes", "nodes", "teams", "cooccurrence",
-                                       "repetition", "nesting", "encapsulation"))
+                                       clustered, "repetition", "nesting", "encapsulation"))
   expect_named(as.data.frame(x), c("size", "papers", "share", "teams", "repeated", "most"))
   static <- quiet(network_hypergraph(data.frame(AU = toy$AU)))
   expect_s3_class(plot(static), "ggplot")
@@ -334,23 +336,12 @@ test_that("the groups together on min_papers papers or more, by hand", {
     first_year = c(2020L, 2023L, 2021L, 2021L, 2023L, 2023L, 2023L),
     last_year = c(2021L, 2023L, 2022L, 2022L, 2023L, 2023L, 2023L),
     members = c("A; B", "E; F; G", "B; C", "C; D", "E; F", "E; G", "F; G")), ignore_attr = TRUE)
-  # Pairs only, and the default of five papers, which no group of the toy reaches.
+  # Pairs only, and the default of three papers, which only A; B reaches.
   expect_identical(get_results(quiet(network_hypergraph(toy, min_papers = 2, group_size = 2)), "cooccurrence")$members,
                    c("A; B", "B; C", "C; D", "E; F", "E; G", "F; G"))
-  expect_identical(nrow(get_results(quiet(network_hypergraph(toy)), "cooccurrence")), 0L)
+  expect_identical(get_results(quiet(network_hypergraph(toy)), "cooccurrence")$members, "A; B")
   expect_named(get_results(quiet(network_hypergraph(toy)), "cooccurrence"),
                c("size", "papers", "alone", "with_others", "overlap", "cohesion", "first_year", "last_year", "members"))
-  # A cohesion of 0.6 or more leaves out B; C and C; D (half of the papers of B and of D); 0.7 keeps F; G only, and
-  # not E; F; G, whose pairs with E are below it.
-  expect_identical(get_results(quiet(network_hypergraph(toy, min_papers = 2, min_cohesion = 0.6)), "cooccurrence")$members,
-                   c("A; B", "E; F; G", "E; F", "E; G", "F; G"))
-  expect_identical(get_results(quiet(network_hypergraph(toy, min_papers = 2, min_cohesion = 0.7)), "cooccurrence")$members,
-                   "F; G")
-  expect_error(network_hypergraph(toy, min_cohesion = 1.5), class = "scientometrics_bad_input")
-  expect_error(network_hypergraph(toy, min_cohesion = -0.1), class = "scientometrics_bad_input")
-  expect_error(network_hypergraph(toy, min_cohesion = NA_real_), class = "scientometrics_bad_input")
-  expect_error(network_hypergraph(toy, min_cohesion = c(0.1, 0.2)), class = "scientometrics_bad_input")
-  expect_error(network_hypergraph(toy, min_cohesion = 0.5, output = "hypergraph"), class = "scientometrics_bad_input")
   expect_error(network_hypergraph(toy, min_papers = 1), class = "scientometrics_bad_input")
   expect_error(network_hypergraph(toy, group_size = 1), class = "scientometrics_bad_input")
   expect_error(network_hypergraph(toy, group_size = 5, max_size = 4), class = "scientometrics_bad_input")
@@ -362,8 +353,7 @@ test_that("the groups together equal a count by brute force, and do not depend o
   pool <- LETTERS[1:9]
   cells <- vapply(seq_len(400), \(i) paste(sample(pool, sample(1:6, 1)), collapse = ";"), character(1))
   random <- data.frame(AU = cells, PY = sample(2000:2010, 400, replace = TRUE), stringsAsFactors = FALSE)
-  together <- get_results(quiet(network_hypergraph(random, group_size = 4, min_papers = 3, min_cohesion = 0, n = Inf)),
-                          "cooccurrence")
+  together <- get_results(quiet(network_hypergraph(random, group_size = 4, min_papers = 3, n = Inf)), "cooccurrence")
   sets <- lapply(strsplit(cells, ";"), unique)
   counted <- sets[lengths(sets) >= 2L]
   # Every group of 2 to 4 of the nine entries, counted over the papers of two entries or more.
@@ -382,16 +372,76 @@ test_that("the groups together equal a count by brute force, and do not depend o
   # The cohesion by brute force: the papers over those of the member on most papers, all papers counted.
   degree <- table(unlist(sets))
   cohesion <- holds / vapply(groups, \(group) max(degree[group]), numeric(1))
-  cohesive <- frequent & cohesion >= 0.3
-  kept <- get_results(quiet(network_hypergraph(random, group_size = 4, min_papers = 3, min_cohesion = 0.3, n = Inf)),
-                      "cooccurrence")
-  expect_gt(sum(frequent), sum(cohesive))
-  expect_gt(sum(cohesive), 0L)
-  expect_identical(sort(kept$members), sort(vapply(groups[cohesive], paste, character(1), collapse = "; ")))
-  expect_equal(kept$cohesion[order(kept$members)], unname(cohesion[cohesive][order(vapply(groups[cohesive], paste,
-                                                                                            character(1), collapse = "; "))]))
+  by_name <- vapply(groups[frequent], paste, character(1), collapse = "; ")
+  expect_equal(together$cohesion[order(together$members)], unname(cohesion[frequent][order(by_name)]))
   shuffled <- random[rev(seq_len(nrow(random))), ]
-  expect_identical(get_results(quiet(network_hypergraph(shuffled, group_size = 4, min_papers = 3, min_cohesion = 0,
-                                                        n = Inf)), "cooccurrence"),
-                   together)
+  expect_identical(get_results(quiet(network_hypergraph(shuffled, group_size = 4, min_papers = 3, n = Inf)),
+                               "cooccurrence"), together)
+})
+
+test_that("the clusters of the ties, by hand: fractional weights, the entries with min_degree ties, Louvain", {
+  skip_if_not_installed("igraph")
+  x <- quiet(network_hypergraph(toy, min_papers = 2, min_degree = 1))
+  # Ties on two papers or more, each paper adding 1 / (authors - 1): A-B on P2, P3 (1 each) and P4 (1/2); C-D on P5
+  # (1) and P6 (1/2); B-C on P4 and P6 (1/2 each); E-F, E-G, F-G on P8 (1/2) and P9 (1/3).
+  expect_equal(get_results(x, "ties"), data.frame(
+    from = c("A", "C", "B", "E", "E", "F"), to = c("B", "D", "C", "F", "G", "G"), papers = c(3L, 2L, 2L, 2L, 2L, 2L),
+    weight = c(2.5, 1.5, 1, 5 / 6, 5 / 6, 5 / 6), cluster = c(2L, 3L, NA, 1L, 1L, 1L)), ignore_attr = TRUE)
+  # Modularity with m = 7.5 and the strengths A 2.5, B 3.5, C 2.5, D 1.5, E, F, G 5/3: E; F; G gives
+  # 2.5 / 7.5 - (5 / 15)^2, A; B 2.5 / 7.5 - (6 / 15)^2, C; D 1.5 / 7.5 - (4 / 15)^2; A, B, C, D together would give
+  # less (5 / 7.5 - (10 / 15)^2 for them).
+  by_hand <- (2.5 / 7.5 - (5 / 15)^2) + (2.5 / 7.5 - (6 / 15)^2) + (1.5 / 7.5 - (4 / 15)^2)
+  expect_gt(by_hand, (2.5 / 7.5 - (5 / 15)^2) + (5 / 7.5 - (10 / 15)^2))
+  expect_equal(get_results(x, "clusters"), data.frame(
+    cluster = 1:3, size = c(3L, 2L, 2L), ties = c(3L, 1L, 1L), papers = c(2L, 3L, 2L),
+    first_year = c(2023L, 2020L, 2021L), last_year = c(2023L, 2021L, 2022L),
+    members = c("E; F; G", "A; B", "C; D")), ignore_attr = TRUE)
+  fit <- get_results(x, "cluster_fit")
+  expect_equal(fit$modularity, by_hand)
+  expect_identical(c(fit$entries, fit$ties, fit$clusters, fit$runs, fit$partitions), c(7L, 6L, 3L, 10L, 1L))
+  expect_equal(fit$agreement, 1)
+  # Two ties or more keeps B, C, E, F and G (A and D have one); three, as in the default, keeps none.
+  expect_identical(get_results(quiet(network_hypergraph(toy, min_papers = 2, min_degree = 2)), "clusters")$members,
+                   c("E; F; G", "B; C"))
+  none <- quiet(network_hypergraph(toy, min_papers = 2))
+  expect_identical(nrow(get_results(none, "clusters")), 0L)
+  expect_identical(get_results(none, "cluster_fit")$entries, 0L)
+  expect_error(network_hypergraph(toy, min_degree = 0), class = "scientometrics_bad_input")
+  expect_error(network_hypergraph(toy, min_degree = 2, output = "hypergraph"), class = "scientometrics_bad_input")
+})
+
+test_that("the clusters do not depend on the order of the papers, and leave the random state of the session", {
+  skip_if_not_installed("igraph")
+  set.seed(5)
+  pool <- sprintf("author%02d", 1:30)
+  # Three teams of ten that write mostly within themselves.
+  cells <- vapply(seq_len(600), \(i) {
+    team <- pool[(sample(0:2, 1) * 10) + seq_len(10)]
+    paste(sample(c(team, sample(pool, 1)), sample(2:4, 1)), collapse = ";")
+  }, character(1))
+  random <- data.frame(AU = cells, PY = sample(2000:2010, 600, replace = TRUE), stringsAsFactors = FALSE)
+  set.seed(99)
+  before <- stats::runif(1)
+  set.seed(99)
+  x <- quiet(network_hypergraph(random, min_papers = 3))
+  expect_identical(stats::runif(1), before)
+  shuffled <- quiet(network_hypergraph(random[rev(seq_len(nrow(random))), ], min_papers = 3))
+  expect_identical(get_results(shuffled, "clusters"), get_results(x, "clusters"))
+  expect_identical(get_results(shuffled, "ties"), get_results(x, "ties"))
+  # The three teams come back as the three clusters.
+  members <- strsplit(get_results(x, "clusters")$members, "; ", fixed = TRUE)
+  expect_length(members, 3L)
+  expect_true(all(vapply(members, \(m) length(unique((as.integer(substr(m, 7, 8)) - 1) %/% 10)), integer(1)) == 1L))
+})
+
+test_that("the clusters are drawn as a network", {
+  skip_if_not_installed("igraph")
+  skip_if_not_installed("cograph")
+  skip_if_not_installed("bibnets")
+  x <- quiet(network_hypergraph(toy, min_papers = 2, min_degree = 1))
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
+  expect_s3_class(plot(x, type = "clusters"), "cograph_network")
+  expect_output(print(x), "the network of ties, by cluster")
+  expect_error(plot(quiet(network_hypergraph(toy, min_papers = 2)), type = "clusters"), class = "scientometrics_bad_input")
 })

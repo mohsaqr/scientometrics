@@ -733,11 +733,12 @@ plot_network <- function(data, network = c("authors", "keywords", "keywords_plus
   # A result that holds a network: the coupled entries, or the moves of authors.
   if (inherits(data, "scientometrics_result")) {
     kind <- attr(data, "describe")$kind
-    if (kind %in% c("mobility", "coupling_clusters")) {
+    if (kind %in% c("mobility", "coupling_clusters", "hypergraph")) {
       .bb_needs_package("cograph", "plot_network()")
       .bb_needs_package("bibnets", "plot_network()")
-      data <- if (kind == "mobility") .mo_network(as.data.frame(data), attr(data, "describe"))
-              else .ff_network(as.data.frame(data), attr(data, "describe"))
+      data <- switch(kind, mobility = .mo_network(as.data.frame(data), attr(data, "describe")),
+                     coupling_clusters = .ff_network(as.data.frame(data), attr(data, "describe")),
+                     hypergraph = .hy_network(unclass(data)))
     }
   }
   # A network is drawn by cograph::splot(), in the style it carries; any argument of splot() given here comes
