@@ -105,7 +105,7 @@ test_that("no table depends on the order of the papers or on the names of the en
   others <- toy
   others$AU <- vapply(strsplit(toy$AU, ";"), \(parts) paste(renamed[parts], collapse = ";"), character(1))
   z <- quiet(network_hypergraph(others))
-  ignore_names <- setdiff(names(get_results(x)), c("nodes", "teams", "cooccurrence", "clusters", "ties"))
+  ignore_names <- setdiff(names(get_results(x)), c("nodes", "teams", "cooccurrence", "clusters", "cluster_sets", "ties"))
   expect_identical(get_results(z, "cooccurrence")$members, "MU; ZED")
   expect_equal(get_results(z)[ignore_names], get_results(x)[ignore_names])
   # The teams are the same teams, under the other names.
@@ -201,7 +201,7 @@ test_that("the result prints its tables and names its figures, which are drawn",
   expect_s3_class(plot(x, type = "repetition"), "ggplot")
   expect_s3_class(plot(x, type = "nodes"), "ggplot")
   expect_error(plot(x, type = "bogus"), class = "scientometrics_bad_input")
-  clustered <- if (requireNamespace("igraph", quietly = TRUE)) c("clusters", "ties", "cluster_fit")
+  clustered <- if (requireNamespace("igraph", quietly = TRUE)) c("clusters", "cluster_sets", "ties", "cluster_fit")
   expect_identical(summary(x)$table, c("sizes", "sizes_by_year", "size_classes", "nodes", "teams", "cooccurrence",
                                        clustered, "repetition", "nesting", "encapsulation"))
   expect_named(as.data.frame(x), c("size", "papers", "share", "teams", "repeated", "most"))
@@ -396,6 +396,11 @@ test_that("the clusters of the ties, by hand: fractional weights, the entries wi
     cluster = 1:3, size = c(3L, 2L, 2L), ties = c(3L, 1L, 1L), papers = c(2L, 3L, 2L),
     first_year = c(2023L, 2020L, 2021L), last_year = c(2023L, 2021L, 2022L),
     members = c("E; F; G", "A; B", "C; D")), ignore_attr = TRUE)
+  # The sets of each cluster: P2, P3 and P4 give A; B (C is in another cluster), P5 and P6 give C; D, P8 and P9
+  # give E; F; G (H has no tie); P10 (A and D) has one entry in each of two clusters and gives none.
+  expect_equal(get_results(x, "cluster_sets"), data.frame(
+    cluster = 1:3, size = c(3L, 2L, 2L), papers = c(2L, 3L, 2L), members = c("E; F; G", "A; B", "C; D")),
+    ignore_attr = TRUE)
   fit <- get_results(x, "cluster_fit")
   expect_equal(fit$modularity, by_hand)
   expect_identical(c(fit$entries, fit$ties, fit$clusters, fit$runs, fit$partitions), c(7L, 6L, 3L, 10L, 1L))
@@ -442,6 +447,15 @@ test_that("the clusters are drawn as a network", {
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off(), add = TRUE)
   expect_s3_class(plot(x, type = "clusters"), "cograph_network")
+  # The two largest clusters only: E; F; G and A; B, and the tie between them none.
+  two <- plot(x, type = "clusters", n = 2)
+  expect_setequal(cograph::get_nodes(two)$label, c("A", "B", "E", "F", "G"))
   expect_output(print(x), "the network of ties, by cluster")
+  skip_if_not_installed("hypergraphs")
+  expect_s3_class(plot(x, type = "hypergraph", n = 1), "ggplot")
+  every <- plot(x, type = "hypergraph", n = "all")
+  expect_s3_class(every, "scientometrics_figures")
+  expect_named(every, c("Cluster 1", "Cluster 2", "Cluster 3"))
+  expect_error(plot(x, type = "hypergraph", measure = "papers"), class = "scientometrics_bad_input")
   expect_error(plot(quiet(network_hypergraph(toy, min_papers = 2)), type = "clusters"), class = "scientometrics_bad_input")
 })

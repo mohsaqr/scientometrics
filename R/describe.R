@@ -5152,11 +5152,24 @@ plot.scientometrics_result <- function(x, type = NULL, measure = NULL, case = c(
   x <- .bb_years_drawn(x, span, drop)
   if (!(isTRUE(combined) || isFALSE(combined))) .bad_input("`combined` must be TRUE or FALSE")
   about <- attr(x, "describe")
+  # The sets of the clusters of a hypergraph, one figure per cluster: `n` is the number of clusters drawn.
+  if (identical(type, "hypergraph") && identical(about$kind, "hypergraph")) {
+    if (!is.null(measure)) .bad_input("`measure` is not for a result of kind \"hypergraph\"")
+    return(.hy_plot_cluster_sets(unclass(x), if (is.null(n)) NULL else .bb_n(n)))
+  }
+  # The network of ties of the `n` largest clusters.
+  if (identical(type, "clusters") && identical(about$kind, "hypergraph")) {
+    if (!is.null(measure)) .bad_input("`measure` is not for a result of kind \"hypergraph\"")
+    .bb_needs_package("cograph", "plot(x, type = \"clusters\")")
+    .bb_needs_package("bibnets", "plot(x, type = \"clusters\")")
+    drawn <- .hy_network(unclass(x), if (is.null(n)) NULL else .bb_n(n))
+    cograph::splot(drawn)
+    return(drawn)
+  }
   if (!is.null(n)) x <- .bb_first_entries(x, .bb_n(n))
   # A network is drawn by cograph, as every network of the package is.
   if (identical(type, "network") && about$kind %in% c("mobility", "coupling_clusters") ||
-      is.null(type) && identical(about$kind, "coupling_clusters") ||
-      identical(type, "clusters") && identical(about$kind, "hypergraph")) {
+      is.null(type) && identical(about$kind, "coupling_clusters")) {
     if (!is.null(measure)) .bad_input(sprintf("`measure` is not for a result of kind \"%s\"", about$kind))
     return(plot_network(x))
   }

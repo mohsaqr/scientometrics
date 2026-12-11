@@ -192,7 +192,13 @@
 #'   names its figures: `plot(x)` draws the share of papers of each size by
 #'   year (without years, the papers of each size); `plot(x, type =
 #'   "repetition")` the repeat and freshness of teams by year; `plot(x, type =
-#'   "nodes")` the `n` entries in most papers.
+#'   "nodes")` the `n` entries in most papers; with igraph, `plot(x, type =
+#'   "clusters")` the network of ties of the `n` largest clusters (`n = "all"`
+#'   for every cluster), coloured and shaped by cluster, with a legend up to 12
+#'   clusters (with cograph and bibnets), and `plot(x, type = "hypergraph")` the sets of each
+#'   of the `n` largest clusters (`n = "all"` for every cluster) as a
+#'   hypergraph, one figure per cluster, each set a hull coloured by its
+#'   papers (with the hypergraphs package).
 #'
 #'   `get_results(x, "sizes")`, one row per size of paper:
 #'   * `size`: number of entries; `papers`: papers of that size; `share`: their
@@ -249,6 +255,14 @@
 #'   * `papers`: the papers of 2 to `max_size` entries with two of its entries
 #'     or more; `first_year`, `last_year`: of those papers;
 #'   * `members`: its entries, those with most weight of ties within it first.
+#'
+#'   `get_results(x, "cluster_sets")`, with igraph, one row per distinct set
+#'   of a cluster's entries on its papers (each paper reduced to its entries
+#'   in the cluster, two or more), by cluster, most papers first: `cluster`,
+#'   `size`, `papers` (the papers with exactly that set of the cluster's
+#'   entries) and `members`. These are the hyperedges `plot(x, type =
+#'   "hypergraph")` draws, counted as [hypergraphs::hypergraph_membership()]
+#'   counts sets within groups.
 #'
 #'   `get_results(x, "ties")`, with igraph, one row per tie between the
 #'   entries kept, most papers first: `from`, `to`, `papers`, `weight` and
@@ -839,7 +853,10 @@ network_hypergraph <- function(data,
   empty_ties <- data.frame(from = character(), to = character(), papers = integer(), weight = numeric(),
                            cluster = integer(), stringsAsFactors = FALSE)
   if (nrow(ties) == 0L) {
-    return(list(clusters = empty_clusters, ties = empty_ties,
+    return(list(clusters = empty_clusters,
+                cluster_sets = data.frame(cluster = integer(), size = integer(), papers = integer(),
+                                          members = character(), stringsAsFactors = FALSE),
+                ties = empty_ties,
                 cluster_fit = data.frame(entries = 0L, ties = 0L, clusters = 0L, modularity = NA_real_,
                                          runs = as.integer(runs), partitions = NA_integer_, agreement = NA_real_)))
   }
@@ -869,6 +886,24 @@ network_hypergraph <- function(data,
   cluster_paper <- (twice - 1) %/% count + 1
   cluster_of <- as.integer((twice - 1) %% count + 1)
   years <- when[cluster_paper]
+  # The exact sets of each cluster: on each paper, its entries in the cluster (two or more), counted as
+  # hypergraphs::hypergraph_membership() counts sets within groups.
+  in_paper <- (as.numeric(held_paper) - 1) * count + held_cluster
+  shared <- in_paper %in% twice
+  set_key <- in_paper[shared]
+  set_code <- code[counted][shared]
+  set_order <- order(set_key, names[set_code], method = "radix")
+  set_text <- vapply(split(names[set_code[set_order]], set_key[set_order]), paste, character(1), collapse = "; ")
+  set_cluster <- as.integer((as.numeric(names(set_text)) - 1) %% count + 1)
+  set_size <- as.vector(table(set_key)[names(set_text)])
+  set_id <- paste(set_cluster, set_text, sep = "\r")
+  set_count <- table(set_id)
+  first_set <- !duplicated(set_id)
+  sets <- data.frame(cluster = set_cluster[first_set], size = as.integer(set_size[first_set]),
+                     papers = as.integer(set_count[set_id[first_set]]), members = unname(set_text[first_set]),
+                     stringsAsFactors = FALSE)
+  sets <- sets[order(sets$cluster, -sets$papers, -sets$size, sets$members, method = "radix"), , drop = FALSE]
+  rownames(sets) <- NULL
   # The members of each cluster, those with most weight inside it first, then alphabetically.
   strength <- as.vector(tapply(c(ties$weight[inside], ties$weight[inside]), factor(c(ties$from[inside], ties$to[inside]),
                                                                                    levels = seq_len(n_entries)), sum))
@@ -891,7 +926,7 @@ network_hypergraph <- function(data,
                     modularity = igraph::modularity(graph, found, weights = igraph::E(graph)$weight),
                     runs = as.integer(partition$runs), partitions = as.integer(partition$distinct),
                     agreement = partition$agreement)
-  list(clusters = clusters, ties = links, cluster_fit = fit)
+  list(clusters = clusters, cluster_sets = sets, ties = links, cluster_fit = fit)
 }
 
 # The groups of k entries on min_papers papers or more, from the entries `held_code` of the papers `held_paper`
@@ -1280,25 +1315,54 @@ network_hypergraph <- function(data,
   sprintf("Figures: plot(x) draws %s; %splot(x, type = \"nodes\") the entries in most papers%s.",
           if ("size_classes" %in% tables) "the papers of each size by year" else "the papers of each size",
           if ("repetition" %in% tables) "plot(x, type = \"repetition\") the repeat and freshness of teams by year; " else "",
-          if ("clusters" %in% tables) "; plot(x, type = \"clusters\") the network of ties, by cluster" else "")
+          if ("clusters" %in% tables) paste0("; plot(x, type = \"clusters\") the network of ties, by cluster; ",
+                                             "plot(x, type = \"hypergraph\") the sets of each cluster as a hypergraph") else "")
+}
+
+# The sets of each of the first `n` clusters as a hypergraph of the hypergraphs package: every paper of the cluster is
+# a set of its entries in it, the sets are counted within the cluster (hypergraph_membership() with `group`), and
+# plot() of the hypergraphs package draws each set as a hull, coloured by its papers, every entry sized by the sets
+# that hold it. One figure per cluster.
+.hy_plot_cluster_sets <- function(tables, n) {
+  .bb_needs_package("hypergraphs", "plot(x, type = \"hypergraph\")", present = .hy_installed())
+  if (!"cluster_sets" %in% names(tables)) .bad_input("the result has no clusters: it needs igraph when it is made")
+  sets <- tables$cluster_sets
+  if (nrow(sets) == 0L) .bad_input("no cluster to draw: lower `min_papers` or `min_degree`")
+  shown <- utils::head(sort(unique(sets$cluster)), if (is.null(n)) 20L else n)
+  figures <- lapply(shown, \(k) {
+    own <- sets[sets$cluster == k, , drop = FALSE]
+    # One transaction per paper: each set repeated as many times as its papers.
+    members <- strsplit(own$members, "; ", fixed = TRUE)
+    times <- rep(seq_len(nrow(own)), own$papers)
+    transaction <- rep(seq_along(times), lengths(members)[times])
+    long <- data.frame(node = unlist(members[times], use.names = FALSE), paper = transaction,
+                       cluster = paste("Cluster", k), stringsAsFactors = FALSE)
+    graph <- hypergraphs::hypergraph_membership(long, node = "node", hyperedge = "paper", group = "cluster",
+                                                top = Inf, min_size = 2L)
+    plot(graph, group = paste("Cluster", k))
+  })
+  names(figures) <- paste("Cluster", shown)
+  if (length(figures) == 1L) figures[[1L]] else structure(figures, class = "scientometrics_figures")
 }
 
 # The network of ties drawn by cograph, each cluster in a colour and a shape of its own, as Saqr, Poquet and
 # López-Pernas (2022) drew theirs (Fruchterman-Reingold layout, a colour per community).
-.hy_network <- function(tables) {
+.hy_network <- function(tables, n = NULL) {
   if (!"ties" %in% names(tables)) .bad_input("the result has no table of ties: it needs igraph when it is made")
-  ties <- tables$ties
-  if (nrow(ties) == 0L) .bad_input("no tie to draw: lower `min_papers` or `min_degree`")
-  members <- strsplit(tables$clusters$members, "; ", fixed = TRUE)
-  member_cluster <- rep(tables$clusters$cluster, lengths(members))
+  if (nrow(tables$ties) == 0L) .bad_input("no tie to draw: lower `min_papers` or `min_degree`")
+  # The ties within and between the `n` largest clusters (20 by default), so that the figure can be read.
+  drawn <- utils::head(tables$clusters, if (is.null(n)) 20L else n)
+  members <- strsplit(drawn$members, "; ", fixed = TRUE)
+  member_cluster <- rep(drawn$cluster, lengths(members))
   member_name <- unlist(members, use.names = FALSE)
+  ties <- tables$ties[tables$ties$from %in% member_name & tables$ties$to %in% member_name, , drop = FALSE]
   made <- bibnets::to_cograph(ties[c("from", "to", "weight")], directed = FALSE)
   cluster <- member_cluster[match(cograph::get_nodes(made)$label, member_name)]
   among <- setdiff(.bb_palette, "#000000")
   forms <- c("circle", "triangle", "square", "diamond", "pentagon")
   made$meta$splot <- list(renderer = "network", defaults = utils::modifyList(.an_style(made, ties, FALSE), list(
     node_fill = among[(cluster - 1L) %% length(among) + 1L], node_shape = forms[(cluster - 1L) %% length(forms) + 1L],
-    groups = paste("Cluster", cluster), legend = TRUE, legend_position = "bottomleft", legend_size = 0.6,
+    groups = paste("Cluster", cluster), legend = nrow(drawn) <= 12L, legend_position = "bottomleft", legend_size = 0.6,
     legend_edge_colors = FALSE, layout = "fr")))
   made
 }

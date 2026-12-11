@@ -106,7 +106,12 @@ incomplete year. Default \code{NULL}.}
 \value{
 With \code{output = "result"}, a \code{scientometrics_result}. Printed, it
 names its figures: \code{plot(x)} draws the share of papers of each size by
-year (without years, the papers of each size); \code{plot(x, type = "repetition")} the repeat and freshness of teams by year; \code{plot(x, type = "nodes")} the \code{n} entries in most papers.
+year (without years, the papers of each size); \code{plot(x, type = "repetition")} the repeat and freshness of teams by year; \code{plot(x, type = "nodes")} the \code{n} entries in most papers; with igraph, \code{plot(x, type = "clusters")} the network of ties of the \code{n} largest clusters (\code{n = "all"}
+for every cluster), coloured and shaped by cluster, with a legend up to 12
+clusters (with cograph and bibnets), and \code{plot(x, type = "hypergraph")} the sets of each
+of the \code{n} largest clusters (\code{n = "all"} for every cluster) as a
+hypergraph, one figure per cluster, each set a hull coloured by its
+papers (with the hypergraphs package).
 
 \code{get_results(x, "sizes")}, one row per size of paper:
 \itemize{
@@ -171,6 +176,13 @@ it;
 or more; \code{first_year}, \code{last_year}: of those papers;
 \item \code{members}: its entries, those with most weight of ties within it first.
 }
+
+\code{get_results(x, "cluster_sets")}, with igraph, one row per distinct set
+of a cluster's entries on its papers (each paper reduced to its entries
+in the cluster, two or more), by cluster, most papers first: \code{cluster},
+\code{size}, \code{papers} (the papers with exactly that set of the cluster's
+entries) and \code{members}. These are the hyperedges \code{plot(x, type = "hypergraph")} draws, counted as \code{\link[hypergraphs:hypergraph_membership]{hypergraphs::hypergraph_membership()}}
+counts sets within groups.
 
 \code{get_results(x, "ties")}, with igraph, one row per tie between the
 entries kept, most papers first: \code{from}, \code{to}, \code{papers}, \code{weight} and
