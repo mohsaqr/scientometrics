@@ -15,6 +15,7 @@ reference_read(
   spellings = c("all", "one"),
   cache = NULL,
   check_memory = TRUE,
+  verbose = FALSE,
   ...
 )
 }
@@ -51,6 +52,9 @@ calls. Default \code{NULL}, a temporary folder deleted at the end.}
 
 \item{check_memory}{Whether to stop when the files exceed the free memory.
 Default \code{TRUE}.}
+
+\item{verbose}{\code{TRUE} or \code{FALSE}: report the progress of the work, at most
+once a tenth, with the time left. Default \code{FALSE}.}
 
 \item{...}{Further arguments of \code{bibnets::read_biblio()}, for
 \code{format = "generic"}.}

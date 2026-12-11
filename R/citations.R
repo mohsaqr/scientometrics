@@ -1525,14 +1525,17 @@ reference_match <- function(data, by = c("doi", "title"), id = NULL, strip_quote
 #'   [bibnets::local_citations()].
 #' @export
 citation_local <- function(data, references = "references", sep = ";", strip_quotes = TRUE, id = NULL,
-                               by = c("doi", "title"), span = NULL, n = 20, cited = NULL) {
+                               by = c("doi", "title"), span = NULL, n = 20, cited = NULL, verbose = FALSE) {
+  progress <- .bb_progress("citation_local", verbose)
   by <- .ct_by(by)
   n <- .bb_n(n)
   if (!(isTRUE(strip_quotes) || isFALSE(strip_quotes))) .bad_input("`strip_quotes` must be TRUE or FALSE")
   data <- .bb_cited(.bb_check(data), cited, "citation_local")
   .bb_needs_package("bibnets", "citation_local()")
   data <- .bb_span(data, span)
+  progress$stage("the references matched to the papers")
   handed <- .ct_bibnets_data(data, references, by, sep, strip_quotes, id, "citation_local")
+  progress$stage("the local citations counted")
   scores <- bibnets::local_citations(handed$papers, references = "references", sep = sep,
                                      strip_quotes = strip_quotes, id = "id")
   # The score of each paper given to each of its authors.
@@ -1550,7 +1553,8 @@ citation_local <- function(data, references = "references", sep = ";", strip_quo
              sprintf("Local citations: %s of %s papers are cited by another paper of the data",
                      format(sum(scores$lcs > 0L), big.mark = ","), format(nrow(scores), big.mark = ",")),
              list(tables = list(authors = per_author, matching = handed$matching), labels = handed$label),
-             ranking = TRUE)
+             ranking = TRUE) |>
+    .bb_done(progress)
 }
 
 # One bar for each paper of the table: the papers asked for with `n`, those no paper cites included (a bar of

@@ -375,7 +375,8 @@ theme_structure <- function(data, field = c("keywords", "keywords_plus", "titles
                                  method = c("MCA", "CA", "MDS"), min_degree = 2, clusters = "auto", k_max = 5,
                                  linkage = "average", coordinates = NULL, binary = FALSE, top_documents = 2,
                                  ngrams = 1, stemming = FALSE, stop_words = NULL, column = NULL, sep = ";",
-                                 span = NULL, remove = NULL) {
+                                 span = NULL, remove = NULL, verbose = FALSE) {
+  progress <- .bb_progress("theme_structure", verbose)
   caller <- "conceptual_structure"
   field <- .bb_arg(field)
   method <- .bb_arg(method)
@@ -413,6 +414,7 @@ theme_structure <- function(data, field = c("keywords", "keywords_plus", "titles
 
   # The terms in order of their appearances (then by name), counted on the long form, one element per
   # appearance: which terms and which papers are kept is settled before any table of papers by terms is made.
+  progress$stage("the terms of the papers read")
   found <- .cs_terms(data, field, column, sep, ngrams, stemming, stop_words, remove, caller)
   names_all <- unique(found$term)
   appearances <- tabulate(match(found$term, names_all), nbins = length(names_all))
@@ -455,9 +457,11 @@ theme_structure <- function(data, field = c("keywords", "keywords_plus", "titles
   }
 
   .cs_fits(length(kept_rows), length(terms), method)
+  progress$stage("the table of papers by terms")
   # The table of the papers and terms kept, and no other: appearances add up in their cell.
   counts <- .cs_table(found$row[in_table], code[in_table], kept_rows, kept_terms, binary_table)
 
+  progress$stage(sprintf("the plane (%s)", method))
   # The plane.
   if (method == "MDS") {
     shared <- crossprod(counts)
@@ -489,6 +493,7 @@ theme_structure <- function(data, field = c("keywords", "keywords_plus", "titles
     paper_contribution <- rowSums(fit$row_mass * fit$row_standard[, 1:2, drop = FALSE] ^ 2)
   }
 
+  progress$stage("the clusters")
   # The clusters of the terms on the plane.
   tree <- stats::hclust(stats::dist(plane), method = linkage)
   chosen <- if (identical(clusters, "auto")) .cs_auto_clusters(tree$height, k_max) else as.integer(clusters)
@@ -548,7 +553,8 @@ theme_structure <- function(data, field = c("keywords", "keywords_plus", "titles
              sprintf("Conceptual structure of the %s (%s): %d terms in %d clusters", label, method, length(terms), chosen),
              list(tables = list(dimensions = dimensions, clusters = cluster_table, documents = documents,
                                 contributing = contributing, cited = cited_table, dendrogram = dendrogram),
-                  method = method, coordinates = coordinates, chosen = chosen, leaf_order = tree$order, merge = tree$merge))
+                  method = method, coordinates = coordinates, chosen = chosen, leaf_order = tree$order, merge = tree$merge)) |>
+    .bb_done(progress)
 }
 
 # ---- figures --------------------------------------------------------------------

@@ -50,7 +50,7 @@ fake_server <- function(judge, log = new.env()) {
   }
 }
 
-# review_ai() with its progress messages captured: list(value, messages).
+# review_ai() with its messages captured: list(value, messages).
 asked <- function(...) {
   messages <- testthat::capture_messages(value <- review_ai(...))
   list(value = value, messages = messages)
@@ -202,6 +202,31 @@ test_that("ask_ai talks to an OpenAI-compatible server", {
   expect_true(all(x$ai_name == "MERGED NAME"))
   expect_true(all(as.data.frame(run$value, table = "evidence")$ai_model == "llama3.1"))
   expect_false(grepl("secret", paste(deparse(run$value), collapse = ""), fixed = TRUE))
+})
+
+test_that("review_ai() counts its requests only when asked, and answers the same either way", {
+  skip_if_not_installed("httr2")
+  skip_if_not_installed("jsonlite")
+  httr2::local_mocked_responses(fake_server(all_same))
+  merges <- spelled(review_papers())
+  progress_of <- \(verbose) {
+    said <- character()
+    value <- withCallingHandlers(review_ai(merges, model = "m", key = "k", url = "http://localhost:11434/v1", verbose = verbose),
+                                 scientometrics_progress = \(m) {
+                                   said <<- c(said, conditionMessage(m))
+                                   invokeRestart("muffleMessage")
+                                 }, message = \(m) invokeRestart("muffleMessage"))
+    list(value = value, said = said)
+  }
+  quiet <- progress_of(FALSE)
+  loud <- progress_of(TRUE)
+  expect_identical(loud$value, quiet$value)
+  expect_length(quiet$said, 0L)
+  expect_match(loud$said[length(loud$said)], "^review_ai: done in [0-9.]+ s\n$")
+  # The requests are no longer said one by one, asked or not.
+  expect_false(any(grepl("request [0-9]+ of", capture_messages(review_ai(merges, model = "m", key = "k",
+                                                                          url = "http://localhost:11434/v1")))))
+  expect_error(review_ai(merges, model = "m", key = "k", verbose = "yes"), class = "scientometrics_bad_input")
 })
 
 test_that("a claude model goes to Anthropic, and instructions reach the prompt", {

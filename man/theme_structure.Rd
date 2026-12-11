@@ -22,6 +22,7 @@ theme_structure(
   sep = ";",
   span = NULL,
   remove = NULL,
+  verbose = FALSE,
   drop = NULL,
   n = 20,
   plot = FALSE
@@ -89,6 +90,9 @@ a year are excluded before the analysis. Default \code{NULL}, all papers.}
 study; a character vector, or a data frame or file whose first column contains
 them. Whole terms are matched, regardless of capitals and spacing. Default
 \code{NULL}.}
+
+\item{verbose}{\code{TRUE} or \code{FALSE}: report the progress of the work, at most
+once a tenth, with the time left. Default \code{FALSE}.}
 
 \item{drop}{Years excluded before the analysis, such as \code{2026} for an incomplete
 year. Default \code{NULL}.}

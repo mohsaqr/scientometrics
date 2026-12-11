@@ -259,3 +259,24 @@ test_that("reference_resolve() of the table of references is the table of the re
   expect_message(reference_resolve(table, key = "a-key-for-the-tests"), "2 of 3 cited works found")
   expect_error(reference_resolve(table, key = 1), class = "scientometrics_bad_input")
 })
+
+test_that("reference_resolve() counts its batches only when asked, and resolves the same either way", {
+  skip_if_not_installed("httr2")
+  httr2::local_mocked_responses(openalex_mock(cited_works()))
+  local_mocked_bindings(key_get = function(...) NULL)
+  progress_of <- \(verbose) {
+    said <- character()
+    value <- withCallingHandlers(reference_resolve(openalex_papers(), verbose = verbose),
+                                 scientometrics_progress = \(m) {
+                                   said <<- c(said, conditionMessage(m))
+                                   invokeRestart("muffleMessage")
+                                 }, message = \(m) invokeRestart("muffleMessage"))
+    list(value = value, said = said)
+  }
+  quiet <- progress_of(FALSE)
+  loud <- progress_of(TRUE)
+  expect_identical(loud$value, quiet$value)
+  expect_length(quiet$said, 0L)
+  expect_match(loud$said[length(loud$said)], "^reference_resolve: done in [0-9.]+ s\n$")
+  expect_error(reference_resolve(openalex_papers(), verbose = "yes"), class = "scientometrics_bad_input")
+})

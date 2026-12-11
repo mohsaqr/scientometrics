@@ -11,7 +11,8 @@ data_completeness(
   span = NULL,
   drop = NULL,
   n = 20,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 }
 \arguments{
@@ -37,6 +38,9 @@ estimates and the returned tables do not depend on \code{n}.}
 
 \item{plot}{Whether to draw the result as well: \code{FALSE} (the default), \code{TRUE} for its default
 figure, or the kind of a figure, such as \code{"bar"}. The result is returned either way.}
+
+\item{verbose}{\code{TRUE} or \code{FALSE}: report the progress of the work, at most
+once a tenth, with the time left. Default \code{FALSE}.}
 }
 \value{
 A \code{scientometrics_result}. \code{\link[=get_results]{get_results()}} gives its tables by

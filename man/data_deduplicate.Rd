@@ -13,7 +13,7 @@ data_deduplicate(
   within_year = TRUE,
   confirmed = NULL,
   output = c("result", "data"),
-  progress = NULL,
+  verbose = FALSE,
   span = NULL,
   drop = NULL
 )
@@ -51,9 +51,8 @@ as the rows of \code{review} a person has checked. Default \code{NULL}.}
 the bibliography without the duplicates, ready for the next step, as
 \code{\link[=data_clean]{data_clean()}} returns it.}
 
-\item{progress}{Say each step as it starts, with the seconds so far?
-Default \code{NULL}: for 50,000 records or more, where the steps take time.
-\code{TRUE} or \code{FALSE} to say them always or never.}
+\item{verbose}{\code{TRUE} or \code{FALSE}: report the progress of the work, at most
+once a tenth, with the time left. Default \code{FALSE}.}
 
 \item{span, drop}{The papers the verb works on, by their year: \code{span} is
 the first and the last year, such as \code{c(2000, 2025)}, both included

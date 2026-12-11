@@ -58,7 +58,9 @@
 }
 
 .keywords_merge <- function(data, decisions, by = c("merge", "edit"), columns = "DE", replace = NULL,
-                           output = c("all", "minimal"), merge_column = "merge", include = "conservative") {
+                           output = c("all", "minimal"), merge_column = "merge", include = "conservative",
+                           verbose = FALSE) {
+  progress <- .bb_progress("keyword_merge", verbose)
   by <- .bb_arg(by)
   output <- .bb_arg(output)
   before <- .kw_state$same
@@ -70,6 +72,7 @@
   sheet <- if (by == "merge") .kw_read_sheet(given$table, merge_column = merge_column) else
     .kw_read_edits(given$table)
   maps <- c(.kw_replacements(replace), if (length(sheet$moved) > 0L) list(sheet$moved))
+  progress$stage("the sheet applied")
   run <- .kw_run(data, columns, maps, sheet$merge, sheet$apart, output)
   if (by == "merge") {
     message(sprintf("keyword_merge: %s merged, %s kept apart (%s)", .bb_counted(length(sheet$merge)),
@@ -80,6 +83,7 @@
                     .bb_counted(length(sheet$merge) + length(sheet$moved)),
                     .bb_counted(sum(!targets %in% run$vocabulary$stage)), source_name))
   }
+  progress$done()
   run$data
 }
 

@@ -22,6 +22,7 @@ keyword_concentration(
   span = NULL,
   every = NULL,
   remove = NULL,
+  verbose = FALSE,
   plus = FALSE,
   drop = NULL,
   n = 20,
@@ -40,6 +41,7 @@ author_concentration(
   span = NULL,
   every = NULL,
   remove = NULL,
+  verbose = FALSE,
   drop = NULL,
   n = 20,
   plot = FALSE
@@ -57,6 +59,7 @@ source_concentration(
   span = NULL,
   every = NULL,
   remove = NULL,
+  verbose = FALSE,
   drop = NULL,
   n = 20,
   plot = FALSE
@@ -74,6 +77,7 @@ country_concentration(
   span = NULL,
   every = NULL,
   remove = NULL,
+  verbose = FALSE,
   drop = NULL,
   n = 20,
   plot = FALSE
@@ -91,6 +95,7 @@ institution_concentration(
   span = NULL,
   every = NULL,
   remove = NULL,
+  verbose = FALSE,
   drop = NULL,
   n = 20,
   plot = FALSE
@@ -108,6 +113,7 @@ type_concentration(
   span = NULL,
   every = NULL,
   remove = NULL,
+  verbose = FALSE,
   drop = NULL,
   n = 20,
   plot = FALSE
@@ -157,6 +163,9 @@ together.}
 the study: a character vector, or a data frame, .xlsx or .csv file with the
 values in the first column. Whole values are matched, ignoring case and
 repeated spaces. Default \code{NULL}.}
+
+\item{verbose}{\code{TRUE} or \code{FALSE}: report the progress of the work, at most
+once a tenth, with the time left. Default \code{FALSE}.}
 
 \item{plus}{Whether to analyse Keywords Plus in place of the author keywords;
 keywords only. Default \code{FALSE}.}

@@ -22,7 +22,8 @@ keyword_cooccurrence(
   by_n = n,
   plus = FALSE,
   drop = NULL,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 author_cooccurrence(
@@ -36,7 +37,8 @@ author_cooccurrence(
   remove = NULL,
   by_n = n,
   drop = NULL,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 source_cooccurrence(
@@ -50,7 +52,8 @@ source_cooccurrence(
   remove = NULL,
   by_n = n,
   drop = NULL,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 country_cooccurrence(
@@ -64,7 +67,8 @@ country_cooccurrence(
   remove = NULL,
   by_n = n,
   drop = NULL,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 institution_cooccurrence(
@@ -78,7 +82,8 @@ institution_cooccurrence(
   remove = NULL,
   by_n = n,
   drop = NULL,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 type_cooccurrence(
@@ -92,7 +97,8 @@ type_cooccurrence(
   remove = NULL,
   by_n = n,
   drop = NULL,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 }
 \arguments{
@@ -134,6 +140,9 @@ incomplete year. Default \code{NULL}.}
 
 \item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE},
 or the type of figure, such as \code{"bar"}.}
+
+\item{verbose}{\code{TRUE} or \code{FALSE}: report the progress of the work, at most
+once a tenth, with the time left. Default \code{FALSE}.}
 }
 \value{
 A \code{scientometrics_result} with one table. \code{plot(x, type = )} draws the

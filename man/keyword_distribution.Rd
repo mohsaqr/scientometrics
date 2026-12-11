@@ -21,7 +21,8 @@ keyword_distribution(
   plus = FALSE,
   drop = NULL,
   n = 20,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 author_distribution(
@@ -33,7 +34,8 @@ author_distribution(
   remove = NULL,
   drop = NULL,
   n = 20,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 source_distribution(
@@ -45,7 +47,8 @@ source_distribution(
   remove = NULL,
   drop = NULL,
   n = 20,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 country_distribution(
@@ -57,7 +60,8 @@ country_distribution(
   remove = NULL,
   drop = NULL,
   n = 20,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 institution_distribution(
@@ -69,7 +73,8 @@ institution_distribution(
   remove = NULL,
   drop = NULL,
   n = 20,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 type_distribution(
@@ -81,7 +86,8 @@ type_distribution(
   remove = NULL,
   drop = NULL,
   n = 20,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 citation_distribution(
@@ -93,7 +99,8 @@ citation_distribution(
   remove = NULL,
   drop = NULL,
   n = 20,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 }
 \arguments{
@@ -137,6 +144,9 @@ estimates and the returned tables do not depend on \code{n}.}
 
 \item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE},
 or the type of figure, such as \code{"bar"}.}
+
+\item{verbose}{\code{TRUE} or \code{FALSE}: report the progress of the work, at most
+once a tenth, with the time left. Default \code{FALSE}.}
 }
 \value{
 A \code{scientometrics_result} with two tables. With \code{every}, both have a

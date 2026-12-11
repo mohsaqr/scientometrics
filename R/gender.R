@@ -106,7 +106,8 @@
 # The authors a model is asked about: `author`, `gender` ("female", "male" or
 # "unknown") and `probability`. An answer is kept in the cache of the package,
 # by model and name, and not asked for twice.
-.gd_ai <- function(authors, model, key, url, provider, cache, requests = 1) {
+.gd_ai <- function(authors, model, key, url, provider, cache, requests = 1,
+                   progress = .bb_progress("gender_infer", FALSE)) {
   asked_key <- .rp_key(authors)
   kept <- if (cache) .gd_cache_read() else .gd_cache_empty()
   # A model named, whose answers are all kept, needs no server: nothing is sent. Answers made where the package
@@ -140,6 +141,7 @@
                httr2_error = \(e) e)
     }
     if (requests > 1 && length(batches) > 1L) {
+      progress$stage("the model asked, several requests at once")
       # Several requests on the way at once; one that fails leaves the others their answers.
       texts <- .ai_ask_many(.gd_system_prompt, lapply(batches, \(rows) .gd_user_prompt(rows, authors[rows])),
                             route$model, route$url, route$key, route$api, lengths(batches), route$extras, requests)
@@ -151,12 +153,12 @@
       }
     } else {
       # One at a time: after a request that fails no other is sent.
-      lapply(batches, \(rows) {
+      .bb_each(batches, \(rows) {
         if (!is.null(state$error)) return(invisible(NULL))
         answer <- asked(rows)
         if (is.data.frame(answer)) state$answers[[length(state$answers) + 1L]] <- answer else state$error <- answer
         invisible(NULL)
-      })
+      }, progress, unit = "requests", name = "the model asked")
     }
     answers <- state$answers
     if (!is.null(state$error)) {
@@ -342,6 +344,8 @@
 #' @param requests Number of simultaneous requests to the model; a positive
 #'   integer. Default 1. A request contains up to 50 names, or 10 for a local
 #'   model.
+#' @param verbose `TRUE` or `FALSE`: report the progress of the work, at most
+#'   once a tenth, with the time left. Default `FALSE`.
 #' @param output Form of the result: `"data"` (default), the bibliography with
 #'   the column `gender`; `"authors"`, one row per author.
 #' @param sep Separator between the values of one cell. Default `";"`. The
@@ -413,7 +417,8 @@
 #' @export
 gender_infer <- function(data, method = "names", threshold = 0.95, known = NULL, model = NULL, provider = NULL,
                            key = NULL, url = NULL, cache = TRUE, output = c("data", "authors"), sep = ";",
-                           requests = 1) {
+                           requests = 1, verbose = FALSE) {
+  progress <- .bb_progress("gender_infer", verbose)
   .pc_count(requests, "requests")
   output <- .bb_arg(output)
   methods <- c("names", "ai")
@@ -428,6 +433,7 @@ gender_infer <- function(data, method = "names", threshold = 0.95, known = NULL,
   .gd_sep(sep)
   known <- .gd_known(known)
   if (is.null(method) && is.null(known)) .bad_input("without a `method`, `known` must give the genders")
+  progress$stage("the authors listed")
   papers <- data_tidy(data)
   .bb_needs(papers, "authors")
   long <- .ay_long(.bb_check(papers), sep, "gender_infer", years = FALSE)
@@ -457,13 +463,14 @@ gender_infer <- function(data, method = "names", threshold = 0.95, known = NULL,
     rows <- which(is.na(table$gender) & given$full)
     if (length(rows) == 0L) return(table)
     if (one == "names") {
+      progress$stage("the given names looked up")
       # The list is written without accents: "Jos\u00e9" is looked up as "Jose".
       plain <- toupper(.bb_plain_names(table$given[rows]))
       found <- .gd_names(unique(plain))
       at <- match(plain, found$name)
       return(assign_from(table, rows, found$gender[at], found$probability[at], "names"))
     }
-    answer <- .gd_ai(table$author[rows], model, key, url, provider, cache, requests)
+    answer <- .gd_ai(table$author[rows], model, key, url, provider, cache, requests, progress)
     assign_from(table, rows, answer$gender, answer$probability, "ai")
   }
   # What is settled comes first: those authors are not looked up, and not sent to a model.
@@ -488,7 +495,8 @@ gender_infer <- function(data, method = "names", threshold = 0.95, known = NULL,
                   100 * sum(authorships[done]) / sum(authorships), format(threshold),
                   if (all(done)) "none" else paste(sprintf("%s %s", format(table(table$reason[!done]), big.mark = ","),
                                                            names(table(table$reason[!done]))), collapse = ", ")))
-  if (output == "authors") return(table)
+  if (output == "authors") return(.bb_done(table, progress))
+  progress$stage("the genders written on the papers")
   # One entry per author, in the order of the authors, as `country` has: "female", "male" or "unassigned".
   written <- strsplit(as.character(papers$authors), sep, fixed = TRUE)
   paper <- rep.int(seq_along(written), lengths(written))
@@ -502,6 +510,7 @@ gender_infer <- function(data, method = "names", threshold = 0.95, known = NULL,
   papers$gender[as.integer(names(joined))] <- joined
   papers$gender[is.na(papers$authors)] <- NA_character_
   message("gender_infer: `gender` has one entry per author, in the order of the authors")
+  progress$done()
   papers
 }
 

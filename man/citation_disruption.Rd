@@ -18,6 +18,7 @@ citation_disruption(
   min_references = 1,
   shared_variant = c("threshold", "crossdi"),
   cited = NULL,
+  verbose = FALSE,
   drop = NULL,
   n = 20,
   plot = FALSE
@@ -68,6 +69,9 @@ or \code{"crossdi"}; see Estimator.}
 \item{cited}{Table of \code{\link[=reference_read]{reference_read()}} or \code{\link[=reference_extract]{reference_extract()}} with an
 \code{id}, for papers read without references; matched to \code{data} by \code{id}.
 Default \code{NULL}, the references in \code{data}.}
+
+\item{verbose}{\code{TRUE} or \code{FALSE}: report the progress of the work, at most
+once a tenth, with the time left. Default \code{FALSE}.}
 
 \item{drop}{Years excluded before the analysis, such as \code{2026} for an
 incomplete year. Default \code{NULL}.}

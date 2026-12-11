@@ -398,7 +398,8 @@
 #'   [authorship_survival()] for how long authors stay in a field.
 #' @export
 author_mobility <- function(data, level = c("country", "institution"), n = 20, min_papers = 2, span = NULL, sep = ";",
-                            by_name = TRUE) {
+                            by_name = TRUE, verbose = FALSE) {
+  progress <- .bb_progress("author_mobility", verbose)
   level <- .bb_arg(level)
   n <- .bb_n(n)
   if (!(isTRUE(by_name) || isFALSE(by_name))) .bad_input("`by_name` must be TRUE or FALSE")
@@ -410,10 +411,12 @@ author_mobility <- function(data, level = c("country", "institution"), n = 20, m
   # institution_clean() says of the papers is not said: the message below counts the authors.
   if (level == "institution" && !"author_institutions" %in% names(data) &&
       all(c("C1", "authors_with_addresses", "authors_short") %in% names(data)) && any(!is.na(data$authors_with_addresses))) {
+    progress$stage("the institutions read from the addresses")
     data <- suppressMessages(.institutions_clean(data, output = "minimal"))
   }
   place_column <- if (level == "country") "AU_CO" else if ("author_institutions" %in% names(data)) "author_institutions" else "AU_UN"
   .bb_needs(data, c("AU", "PY", place_column))
+  progress$stage("the authorships laid out")
   long <- .mo_authorships(data, place_column, sep, by_name)
   if (nrow(long) == 0L && !by_name && attr(long, "no_identifier") > 0L) {
     .bad_input(sprintf("no author has an identifier: with `by_name = FALSE` there is no author to follow (%s authorships have a name alone)",
@@ -425,6 +428,7 @@ author_mobility <- function(data, level = c("country", "institution"), n = 20, m
   }
   no_identifier <- attr(long, "no_identifier")
   left_out <- attr(long, "left_out")
+  progress$stage("each author followed from place to place")
   classified <- .mo_people(long, min_papers, level)
   rm(long)
   people <- classified$people
@@ -481,7 +485,8 @@ author_mobility <- function(data, level = c("country", "institution"), n = 20, m
                    format(nrow(people), big.mark = ","), format(min_papers))
   .bb_result(authors, "mobility", "authors", title,
              list(tables = list(types = kinds, flows = flows, places = places), level = level, moves = moves),
-             ranking = TRUE)
+             ranking = TRUE) |>
+    .bb_done(progress)
 }
 
 # How the authors read were followed, for the message: by their identifiers, by their names, or some by each.

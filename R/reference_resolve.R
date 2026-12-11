@@ -66,13 +66,15 @@
 # is not on OpenAlex under that identifier (a work taken out, or joined to another): it is in the attribute
 # `not_found`, one row per identifier. The attribute `requests` counts the requests. A request that fails
 # stops everything with the error of httr2: there is no result made of a part of the answers.
-.rr_fetch <- function(ids, key) {
+.rr_fetch <- function(ids, key, progress = .bb_progress("reference_resolve", FALSE)) {
   .bb_needs_package("httr2", "looking up the cited works on OpenAlex")
   ids <- unique(ids)
   read <- Reduce(\(state, size) {
     missing <- setdiff(ids, state$found$id)
     if (length(missing) == 0L) return(state)
-    answered <- lapply(unname(split(missing, ceiling(seq_along(missing) / size))), .rr_batch, key = key)
+    # The works not found in a batch are asked again in smaller ones: each round is a stage of its own.
+    answered <- .bb_each(unname(split(missing, ceiling(seq_along(missing) / size))), \(batch) .rr_batch(batch, key = key),
+                         progress, unit = "batches", name = sprintf("OpenAlex asked, %d works a batch", size))
     works <- .rr_table(unlist(lapply(answered, `[[`, "works"), recursive = FALSE))
     found <- rbind(state$found, works[works$id %in% missing, , drop = FALSE])
     list(found = found[!duplicated(found$id), , drop = FALSE],
@@ -155,6 +157,8 @@
 #' @param key An OpenAlex API key. Default `NULL`: the key stored by
 #'   [key_set()] when there is one, and none otherwise; OpenAlex answers
 #'   these requests without a key, more slowly.
+#' @param verbose `TRUE` or `FALSE`: report the progress of the work, at most
+#'   once a tenth, with the time left. Default `FALSE`.
 #'
 #' @param span,drop The papers the verb works on, by their year: `span` is
 #'   the first and the last year, such as `c(2000, 2025)`, both included
@@ -188,7 +192,8 @@
 #' @seealso [data_read()] for reading OpenAlex data; [reference_clean()] and
 #'   [reference_match()] for the references of other databases.
 #' @export
-reference_resolve <- function(data, key = NULL) {
+reference_resolve <- function(data, key = NULL, verbose = FALSE) {
+  progress <- .bb_progress("reference_resolve", verbose)
   from_table <- .rf_is_table(data)
   papers <- if (from_table) data else data_tidy(data)
   if (!from_table) .bb_needs(papers, "references")
@@ -207,7 +212,7 @@ reference_resolve <- function(data, key = NULL) {
   }
   # The key stored for OpenAlex, when there is one: the requests are answered without one too.
   if (is.null(key)) key <- tryCatch(key_get(provider = "openalex", ask = FALSE), scientometrics_no_key = \(none) NULL)
-  found <- .rr_fetch(ids, key)
+  found <- .rr_fetch(ids, key, progress)
   found <- found[found$id %in% ids, , drop = FALSE]
   every <- .rr_written(found)
   # A work with no author, year or source has no reference to write: its identifier stays.
@@ -244,5 +249,6 @@ reference_resolve <- function(data, key = NULL) {
                   if (from_table) "" else "; the identifiers as exported are in `references_raw`"))
   attr(papers, "not_found") <- data.frame(id = not_found, stringsAsFactors = FALSE)
   attr(papers, "not_described") <- data.frame(id = not_described, stringsAsFactors = FALSE)
+  progress$done()
   papers
 }

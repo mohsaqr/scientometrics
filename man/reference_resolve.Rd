@@ -4,7 +4,7 @@
 \alias{reference_resolve}
 \title{Write the references of OpenAlex data as references}
 \usage{
-reference_resolve(data, key = NULL, span = NULL, drop = NULL)
+reference_resolve(data, key = NULL, verbose = FALSE, span = NULL, drop = NULL)
 }
 \arguments{
 \item{data}{A bibliography read from OpenAlex by \code{\link[=data_read]{data_read()}}, with the
@@ -16,6 +16,9 @@ reference and the keys made again; it has no \code{references_raw}.}
 \item{key}{An OpenAlex API key. Default \code{NULL}: the key stored by
 \code{\link[=key_set]{key_set()}} when there is one, and none otherwise; OpenAlex answers
 these requests without a key, more slowly.}
+
+\item{verbose}{\code{TRUE} or \code{FALSE}: report the progress of the work, at most
+once a tenth, with the time left. Default \code{FALSE}.}
 
 \item{span, drop}{The papers the verb works on, by their year: \code{span} is
 the first and the last year, such as \code{c(2000, 2025)}, both included

@@ -17,7 +17,8 @@ author_hindex(
   gender = NULL,
   position = NULL,
   drop = NULL,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 source_hindex(
@@ -31,7 +32,8 @@ source_hindex(
   gender = NULL,
   position = NULL,
   drop = NULL,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 }
 \arguments{
@@ -87,6 +89,9 @@ incomplete year. Default \code{NULL}.}
 
 \item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE},
 or the type of figure, such as \code{"bar"}.}
+
+\item{verbose}{\code{TRUE} or \code{FALSE}: report the progress of the work, at most
+once a tenth, with the time left. Default \code{FALSE}.}
 }
 \value{
 A \code{scientometrics_result}. With \code{every}, the tables have a first column

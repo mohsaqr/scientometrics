@@ -262,7 +262,8 @@
 #' @export
 citation_disruption <- function(data, window = 5, shared = 5, min_citations = 1, by = c("doi", "title"),
                              identity = c("work", "text"), id = NULL, sep = ";", span = NULL, cores = 1,
-                             min_references = 1, shared_variant = c("threshold", "crossdi"), cited = NULL) {
+                             min_references = 1, shared_variant = c("threshold", "crossdi"), cited = NULL, verbose = FALSE) {
+  progress <- .bb_progress("citation_disruption", verbose)
   # Every argument is checked before the data is read, each refusal classed.
   .bb_whole(window, "window")
   .bb_whole(shared, "shared")
@@ -282,6 +283,7 @@ citation_disruption <- function(data, window = 5, shared = 5, min_citations = 1,
   .dr_check_data(data, sep)
   ids <- .ct_ids(data, id, "disruption_index")
   year <- .bb_years(data$PY, .bb_tidy_names("PY"))
+  progress$stage("the references matched to the papers")
   graph <- .dr_graph(data, by, identity, sep, ids, cores)
   links <- graph$paper_edges
   outside <- graph$work_edges
@@ -293,12 +295,14 @@ citation_disruption <- function(data, window = 5, shared = 5, min_citations = 1,
   dated <- which(!is.na(year))
   with_references <- lengths(works_of[dated]) > 0L
   if (!any(with_references)) .bad_input("no paper with a `year` has a reference that names a work")
-  # The counts of every dated paper, in parts of about equal size, one part per process.
-  chunks <- split(dated, ceiling(seq_along(dated) / ceiling(length(dated) / cores)))
+  # The counts of every dated paper, in parts of about equal size, one part per process; on one process, a
+  # hundred parts, so that the part done can be said. The rows are stacked in the order of the papers either way.
+  parts <- if (cores == 1) 100 else cores
+  chunks <- split(dated, ceiling(seq_along(dated) / ceiling(length(dated) / parts)))
   counts <- do.call(rbind, .bb_parallel(chunks, \(rows) {
     t(vapply(rows, .dr_one, numeric(7), works_of = works_of, citers_of = citers_of,
              citers_of_paper = citers_of_paper, year = year, window = window, shared = shared))
-  }, min(cores, length(chunks))))
+  }, min(cores, length(chunks)), progress = progress, unit = "parts of the papers", name = "the indices"))
   # The window of a paper can be seen whole when it ends by the last year and holds no year without a paper
   # holding references: a year whose papers hold none, or a year with no paper in the data at all (such a year
   # hides its papers as citers, if it has any).
@@ -349,7 +353,8 @@ citation_disruption <- function(data, window = 5, shared = 5, min_citations = 1,
                   format(min_citations), format(window), format(sum(!is.na(table$disruption) & seen), big.mark = ","),
                   format(last - window)))
   .bb_result(table, "disruption", "papers", sprintf("Disruption, %s-year window", format(window)),
-             list(tables = list(years = .dr_years(table))))
+             list(tables = list(years = .dr_years(table)))) |>
+    .bb_done(progress)
 }
 
 # Years written as runs: 1967-1974, 1984-1989.

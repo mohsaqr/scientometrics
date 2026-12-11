@@ -15,7 +15,8 @@ team_impact(
   seed = NULL,
   drop = NULL,
   n = 20,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 }
 \arguments{
@@ -56,6 +57,9 @@ estimates and the returned tables do not depend on \code{n}.}
 
 \item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE},
 or the type of figure, such as \code{"bar"}.}
+
+\item{verbose}{\code{TRUE} or \code{FALSE}: report the progress of the work, at most
+once a tenth, with the time left. Default \code{FALSE}.}
 }
 \value{
 A \code{scientometrics_result} with one table. \code{plot()} draws the

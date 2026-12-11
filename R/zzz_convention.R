@@ -1249,3 +1249,414 @@ list2env(stats::setNames(lapply(.analyses, \(name) .with_plot(get(name, envir = 
   }
   get_results(one, analysis = table %||% names(.bb_tables(one))[1L], measure = measure)
 }
+
+# ---- `verbose`, said once for every verb that takes it -------------------------------------------
+
+# The help of `verbose` on each page of a verb that takes it and does not say it on its own page: one text for all.
+.verbose_help <- function() {
+  c("@param verbose `TRUE` or `FALSE`: report the progress of the work, at most",
+    "  once a tenth, with the time left. Default `FALSE`.")
+}
+
+#' @name author_clean
+#' @rdname author_clean
+#' @eval .verbose_help()
+NULL
+
+#' @name author_dominance
+#' @rdname author_dominance
+#' @eval .verbose_help()
+NULL
+
+#' @name author_hindex
+#' @rdname author_hindex
+#' @eval .verbose_help()
+NULL
+
+#' @name author_mobility
+#' @rdname author_mobility
+#' @eval .verbose_help()
+NULL
+
+#' @name author_positions
+#' @rdname author_positions
+#' @eval .verbose_help()
+NULL
+
+#' @name author_production
+#' @rdname author_production
+#' @eval .verbose_help()
+NULL
+
+#' @name authorship_collaboration
+#' @rdname authorship_collaboration
+#' @eval .verbose_help()
+NULL
+
+#' @name authorship_joiners
+#' @rdname authorship_joiners
+#' @eval .verbose_help()
+NULL
+
+#' @name authorship_lotka
+#' @rdname authorship_lotka
+#' @eval .verbose_help()
+NULL
+
+#' @name authorship_order
+#' @rdname authorship_order
+#' @eval .verbose_help()
+NULL
+
+#' @name authorship_survival
+#' @rdname authorship_survival
+#' @eval .verbose_help()
+NULL
+
+#' @name authorship_trends
+#' @rdname authorship_trends
+#' @eval .verbose_help()
+NULL
+
+#' @name authorship_turnover
+#' @rdname authorship_turnover
+#' @eval .verbose_help()
+NULL
+
+#' @name citation_disruption
+#' @rdname citation_disruption
+#' @eval .verbose_help()
+NULL
+
+#' @name citation_historiograph
+#' @rdname citation_historiograph
+#' @eval .verbose_help()
+NULL
+
+#' @name citation_local
+#' @rdname citation_local
+#' @eval .verbose_help()
+NULL
+
+#' @name citation_normalised
+#' @rdname citation_normalised
+#' @eval .verbose_help()
+NULL
+
+#' @name citation_percentiles
+#' @rdname citation_percentiles
+#' @eval .verbose_help()
+NULL
+
+#' @name citation_ranking
+#' @rdname citation_ranking
+#' @eval .verbose_help()
+NULL
+
+#' @name country_collaboration
+#' @rdname country_collaboration
+#' @eval .verbose_help()
+NULL
+
+#' @name country_extract
+#' @rdname country_extract
+#' @eval .verbose_help()
+NULL
+
+#' @name data_bibnets
+#' @rdname data_bibnets
+#' @eval .verbose_help()
+NULL
+
+#' @name data_completeness
+#' @rdname data_completeness
+#' @eval .verbose_help()
+NULL
+
+#' @name data_descriptives
+#' @rdname data_descriptives
+#' @eval .verbose_help()
+NULL
+
+#' @name data_long
+#' @rdname data_long
+#' @eval .verbose_help()
+NULL
+
+#' @name data_replace
+#' @rdname data_replace
+#' @eval .verbose_help()
+NULL
+
+#' @name data_subset
+#' @rdname data_subset
+#' @eval .verbose_help()
+NULL
+
+#' @name data_tidy
+#' @rdname data_tidy
+#' @eval .verbose_help()
+NULL
+
+#' @name field_growth
+#' @rdname field_growth
+#' @eval .verbose_help()
+NULL
+
+#' @name field_lifecycle
+#' @rdname field_lifecycle
+#' @eval .verbose_help()
+NULL
+
+#' @name field_trends
+#' @rdname field_trends
+#' @eval .verbose_help()
+NULL
+
+#' @name gender_authorship
+#' @rdname gender_authorship
+#' @eval .verbose_help()
+NULL
+
+#' @name gender_descriptives
+#' @rdname gender_descriptives
+#' @eval .verbose_help()
+NULL
+
+#' @name gender_homophily
+#' @rdname gender_homophily
+#' @eval .verbose_help()
+NULL
+
+#' @name institution_clean
+#' @rdname institution_clean
+#' @eval .verbose_help()
+NULL
+
+#' @name institution_list
+#' @rdname institution_list
+#' @eval .verbose_help()
+NULL
+
+#' @name institution_merge
+#' @rdname institution_merge
+#' @eval .verbose_help()
+NULL
+
+#' @name keyword_clean
+#' @rdname keyword_clean
+#' @eval .verbose_help()
+NULL
+
+#' @name keyword_combinations
+#' @rdname keyword_combinations
+#' @eval .verbose_help()
+NULL
+
+#' @name keyword_concentration
+#' @rdname keyword_concentration
+#' @eval .verbose_help()
+NULL
+
+#' @name keyword_cooccurrence
+#' @rdname keyword_cooccurrence
+#' @eval .verbose_help()
+NULL
+
+#' @name keyword_descriptives
+#' @rdname keyword_descriptives
+#' @eval .verbose_help()
+NULL
+
+#' @name keyword_distribution
+#' @rdname keyword_distribution
+#' @eval .verbose_help()
+NULL
+
+#' @name keyword_extract
+#' @rdname keyword_extract
+#' @eval .verbose_help()
+NULL
+
+#' @name keyword_merge
+#' @rdname keyword_merge
+#' @eval .verbose_help()
+NULL
+
+#' @name keyword_thresholds
+#' @rdname keyword_thresholds
+#' @eval .verbose_help()
+NULL
+
+#' @name keyword_timing
+#' @rdname keyword_timing
+#' @eval .verbose_help()
+NULL
+
+#' @name keyword_trends
+#' @rdname keyword_trends
+#' @eval .verbose_help()
+NULL
+
+#' @name network_coupling
+#' @rdname network_coupling
+#' @eval .verbose_help()
+NULL
+
+#' @name network_measures
+#' @rdname network_measures
+#' @eval .verbose_help()
+NULL
+
+#' @name network_of
+#' @rdname network_of
+#' @eval .verbose_help()
+NULL
+
+#' @name networks
+#' @rdname networks
+#' @eval .verbose_help()
+NULL
+
+#' @name paper_novelty
+#' @rdname paper_novelty
+#' @eval .verbose_help()
+NULL
+
+#' @name reference_age
+#' @rdname reference_age
+#' @eval .verbose_help()
+NULL
+
+#' @name reference_bursts
+#' @rdname reference_bursts
+#' @eval .verbose_help()
+NULL
+
+#' @name reference_clean
+#' @rdname reference_clean
+#' @eval .verbose_help()
+NULL
+
+#' @name reference_concentration
+#' @rdname reference_concentration
+#' @eval .verbose_help()
+NULL
+
+#' @name reference_extract
+#' @rdname reference_extract
+#' @eval .verbose_help()
+NULL
+
+#' @name reference_list
+#' @rdname reference_list
+#' @eval .verbose_help()
+NULL
+
+#' @name reference_match
+#' @rdname reference_match
+#' @eval .verbose_help()
+NULL
+
+#' @name reference_periods
+#' @rdname reference_periods
+#' @eval .verbose_help()
+NULL
+
+#' @name reference_ranking
+#' @rdname reference_ranking
+#' @eval .verbose_help()
+NULL
+
+#' @name reference_survival
+#' @rdname reference_survival
+#' @eval .verbose_help()
+NULL
+
+#' @name reference_trajectories
+#' @rdname reference_trajectories
+#' @eval .verbose_help()
+NULL
+
+#' @name reference_turnover
+#' @rdname reference_turnover
+#' @eval .verbose_help()
+NULL
+
+#' @name reference_years
+#' @rdname reference_years
+#' @eval .verbose_help()
+NULL
+
+#' @name review_suggest
+#' @rdname review_suggest
+#' @eval .verbose_help()
+NULL
+
+#' @name source_bradford
+#' @rdname source_bradford
+#' @eval .verbose_help()
+NULL
+
+#' @name team_impact
+#' @rdname team_impact
+#' @eval .verbose_help()
+NULL
+
+#' @name theme_evolution
+#' @rdname theme_evolution
+#' @eval .verbose_help()
+NULL
+
+#' @name theme_map
+#' @rdname theme_map
+#' @eval .verbose_help()
+NULL
+
+#' @name theme_structure
+#' @rdname theme_structure
+#' @eval .verbose_help()
+NULL
+
+#' @name three_fields
+#' @rdname three_fields
+#' @eval .verbose_help()
+NULL
+
+#' @name vocabulary_trends
+#' @rdname vocabulary_trends
+#' @eval .verbose_help()
+NULL
+
+# ---- every verb that can take long takes `verbose` -------------------------------------------
+
+# A verb with `verbose` when it has none of its own: asked for, it says when its work ends and how long it took
+# (.bb_progress()). A verb whose work has parts to count or slow steps to name takes `verbose` itself and says
+# them. Nothing is said when the verb fails.
+.with_verbose <- function(inner, caller) {
+  outer <- function() {
+    frame <- parent.frame()
+    call <- match.call()
+    call$verbose <- NULL
+    # `verbose` is a formal given to this function below; it is checked before any work.
+    progress <- .bb_progress(caller, get("verbose", inherits = FALSE))
+    result <- withVisible(.forward(call, inner, frame))
+    progress$done()
+    if (result$visible) result$value else invisible(result$value)
+  }
+  formals(outer) <- c(formals(inner), alist(verbose = FALSE))
+  outer
+}
+
+# The verbs that are quick at any size, or draw, read a setting or pass their arguments on (the subjects give
+# `verbose` to their analyses through `...`): they take no `verbose`.
+.quick_verbs <- c("data_filter", "data_formats", "data_merge", "data_tidy", "data_wide", "gender_terms", "get_results",
+                  "key_get", "key_list", "key_remove", "key_set", "result_format", "review_read", "review_write",
+                  names(.subjects))
+.verbose_verbs <- Filter(\(name) {
+  held <- get(name, envir = environment(.subject))
+  is.function(held) && !startsWith(name, ".") && !grepl(".", name, fixed = TRUE) && !startsWith(name, "plot_") &&
+    !(name %in% .quick_verbs) && !("verbose" %in% names(formals(held)))
+}, ls(environment(.subject)))
+list2env(stats::setNames(lapply(.verbose_verbs, \(name) .with_verbose(get(name, envir = environment(.subject)), name)),
+                         .verbose_verbs), envir = environment(.subject))

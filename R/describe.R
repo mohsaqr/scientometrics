@@ -2074,7 +2074,8 @@ summary.scientometrics_result <- function(object, ...) {
 #' @usage NULL
 .concentration <- function(data, what = NULL,
                              share = c(0.01, 0.05, 0.10), boot = 0, conf_level = 0.95, cores = 1, seed = NULL,
-                             column = NULL, sep = ";", span = NULL, every = NULL, remove = NULL) {
+                             column = NULL, sep = ";", span = NULL, every = NULL, remove = NULL, verbose = FALSE) {
+  progress <- .bb_progress(.bb_verb_of(what, "concentration"), verbose)
   if (inherits(data, "scientometrics_analysis")) {
     return(.bb_taken(data, "concentration", if (missing(what)) NULL else what, match.call()))
   }
@@ -2104,11 +2105,12 @@ summary.scientometrics_result <- function(object, ...) {
   }
   if (!is.null(seed)) .bb_whole(seed, "seed", least = 0)
   .bb_build_dominance(.bb_table(data, what, column, sep, remove, "concentration"), nrow(data), what, column, share, boot,
-                      conf_level, cores, seed)
+                      conf_level, cores, seed, progress) |>
+    .bb_done(progress)
 }
 
 .bb_build_dominance <- function(counted, n_papers, what, column, top, boot = 0, conf_level = 0.95, cores = 1,
-                                seed = NULL) {
+                                seed = NULL, progress = NULL) {
   top <- sort(unique(top))
   value <- .bb_concentration(counted$papers, top)
   # The interval columns are there only when intervals were computed: without `boot` the table is measure and value.
@@ -2145,7 +2147,8 @@ summary.scientometrics_result <- function(object, ...) {
       draws <- unlist(.bb_boot(boot, \() between_papers(tabulate(sample.int(population, population, replace = TRUE),
                                                                  nbins = population)), cores, seed,
                                # A draw holds a weight for each paper and one for each appearance of an entry.
-                               each = 8 * (2 * population + 2 * length(at)), caller = "concentration"))
+                               each = 8 * (2 * population + 2 * length(at)), caller = "concentration",
+                               progress = progress))
       # A draw of papers that name no entry has no concentration to measure.
       defined <- !is.na(draws)
       if (!all(defined)) {
@@ -2236,7 +2239,9 @@ summary.scientometrics_result <- function(object, ...) {
   fit
 }
 
-.bb_boot <- function(reps, one, cores, seed, each = NULL, caller = NULL) {
+# With `progress` (.bb_progress()) the draws are counted as they end, on one process; on several the stage alone
+# is said.
+.bb_boot <- function(reps, one, cores, seed, each = NULL, caller = NULL, progress = NULL) {
   if (is.null(seed)) seed <- sample.int(.Machine$integer.max, 1L)
   had_seed <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
   old_seed <- if (had_seed) get(".Random.seed", envir = globalenv(), inherits = FALSE)
@@ -2261,7 +2266,10 @@ summary.scientometrics_result <- function(object, ...) {
     cores <- 1
   }
   cores <- .bb_cores_held(cores, each, caller)
-  if (cores == 1) return(lapply(streams, run))
+  if (cores == 1) {
+    return(if (is.null(progress)) lapply(streams, run) else .bb_each(streams, run, progress, "draws", "the bootstrap draws"))
+  }
+  if (!is.null(progress)) progress$stage("the bootstrap draws")
   draws <- parallel::mclapply(streams, run, mc.cores = cores, mc.set.seed = FALSE)
   .bb_delivered(draws)
   failed <- vapply(draws, inherits, logical(1), what = "try-error")
@@ -4409,7 +4417,8 @@ field_growth <- function(data, year = "PY", drop_last = FALSE, conf_level = 0.95
 #' @export
 data_descriptives <- function(data, fields = NULL, n = 20, min_papers = c(1, 2, 5, 10, 20, 50, 100), share = c(0.01, 0.05, 0.10),
                    current_year = as.numeric(format(Sys.Date(), "%Y")), references = TRUE, cores = 1, sep = ";",
-                   span = NULL, every = NULL, remove = NULL, cited = NULL) {
+                   span = NULL, every = NULL, remove = NULL, cited = NULL, verbose = FALSE) {
+  progress <- .bb_progress("data_descriptives", verbose)
   remove <- .bb_remove_list(remove)
   # References that are not counted are not laid beside the papers.
   data <- .bb_cited(.bb_check(data), if (isFALSE(references)) NULL else cited, "data_descriptives", span)
@@ -4500,13 +4509,15 @@ data_descriptives <- function(data, fields = NULL, n = 20, min_papers = c(1, 2, 
   # back in the order of `jobs`.
   run <- order(vapply(jobs, attr, integer(1), which = "stage"), method = "radix")
   # An analysis reads the papers it shares with the others and writes tables of about their size.
-  done <- .bb_parallel(jobs[run], attempt, cores, each = as.numeric(utils::object.size(data)), caller = "data_descriptives")
+  done <- .bb_parallel(jobs[run], attempt, cores, each = as.numeric(utils::object.size(data)), caller = "data_descriptives",
+                       progress = progress, unit = "analyses", name = "the analyses")
   done <- done[order(run, method = "radix")]
   skipped <- unique(unlist(Filter(is.character, done)))
   tables <- unlist(Filter(is.list, done), recursive = FALSE)
   if (length(skipped) > 0L) {
     message(sprintf("data_descriptives: %d table(s) left out: %s", length(skipped), paste(skipped, collapse = "; ")))
   }
+  progress$done()
   structure(.bb_nest(tables), class = "scientometrics_analysis", papers = nrow(data))
 }
 
@@ -4552,14 +4563,17 @@ data_descriptives <- function(data, fields = NULL, n = 20, min_papers = c(1, 2, 
 }
 
 # `work` on every element of `jobs`, on `cores` processes where the system forks.
-.bb_parallel <- function(jobs, work, cores, each = NULL, caller = NULL) {
+# With `progress` (.bb_progress()) the jobs are counted in `unit` as they end, on one process; on several the stage
+# `name` alone is said, since a job that ends in another process cannot say so here.
+.bb_parallel <- function(jobs, work, cores, each = NULL, caller = NULL, progress = NULL, unit = "parts", name = NULL) {
   if (cores > 1 && identical(.Platform$OS.type, "windows")) {
     warning(warningCondition("`cores` above 1 is not available on Windows; the work runs on one process",
                              class = "scientometrics_serial", call = NULL))
     cores <- 1
   }
   cores <- .bb_cores_held(cores, each, caller)
-  if (cores == 1) return(lapply(jobs, work))
+  if (cores == 1) return(if (is.null(progress)) lapply(jobs, work) else .bb_each(jobs, work, progress, unit, name))
+  if (!is.null(progress)) progress$stage(name)
   done <- parallel::mclapply(jobs, work, mc.cores = cores, mc.set.seed = FALSE, mc.preschedule = FALSE)
   .bb_delivered(done)
   failed <- vapply(done, inherits, logical(1), what = "try-error")

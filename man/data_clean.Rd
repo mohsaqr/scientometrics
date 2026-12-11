@@ -13,6 +13,7 @@ data_clean(
   institutions = TRUE,
   references = FALSE,
   output = c("data", "report"),
+  verbose = FALSE,
   span = NULL,
   drop = NULL
 )
@@ -26,6 +27,10 @@ bibliometrix data frame.}
 
 \item{output}{\code{"data"} (default): the cleaned bibliography. \code{"report"}:
 the table of what each step did, without the data.}
+
+\item{verbose}{\code{TRUE} or \code{FALSE}: report the progress of the work, at most
+once a tenth, with the time left; each step reports its own. Default
+\code{FALSE}.}
 
 \item{span, drop}{The papers the verb works on, by their year: \code{span} is
 the first and the last year, such as \code{c(2000, 2025)}, both included

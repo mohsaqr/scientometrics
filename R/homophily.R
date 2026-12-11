@@ -49,7 +49,8 @@
 # Each shuffle sorts the places by stratum and then by a uniform random permutation of 1..n (sample.int(), R's
 # rejection sampler): the keys are distinct, so no tie is broken by position, and the order within each stratum is a
 # uniform permutation, independent across strata.
-.hm_shuffled <- function(is_man, code, size, stratum, times, keep = 0, who = NULL, rank = seq_len(max(stratum))) {
+.hm_shuffled <- function(is_man, code, size, stratum, times, keep = 0, who = NULL, rank = seq_len(max(stratum)),
+                         progress = .bb_progress("gender_homophily", FALSE)) {
   # shuffle = "authors": the unit is the author, who keeps one gender on all their papers; an author's stratum is
   # the one most of their papers are in (the first in `rank` among equals). `who` is the author of each place.
   unit <- who %||% seq_along(is_man)
@@ -60,10 +61,12 @@
   sorted_stratum <- unit_stratum[sorted]
   sorted_man <- unit_man[sorted]
   units <- length(sorted)
+  progress$stage("the shuffles", total = times, unit = "shuffles")
   draws <- lapply(seq_len(times), \(i) {
     of_unit <- unit_man
     of_unit[sorted] <- sorted_man[order(sorted_stratum, sample.int(units), method = "radix")]
     counts <- .hm_counts(of_unit[unit], code, size)
+    progress$tick(i)
     list(alpha = .hm_alpha(size, counts), counts = if (i <= keep) counts)
   })
   kept <- lapply(draws[seq_len(min(keep, times))], `[[`, "counts")
@@ -290,7 +293,8 @@
 #' @export
 gender_homophily <- function(data, within = c("journal", "year"), permutations = 1000, bootstrap = 1000, seed = 1,
                              sep = ";", span = NULL, interval_shuffles = 50, min_stratum = 1, adjust = "none",
-                             shuffle = c("places", "authors"), authors = c("all", "first", "last")) {
+                             shuffle = c("places", "authors"), authors = c("all", "first", "last"), verbose = FALSE) {
+  progress <- .bb_progress("gender_homophily", verbose)
   shuffle <- .bb_arg(shuffle)
   if (!(is.character(authors) && length(authors) >= 1L && all(authors %in% c("all", "first", "last")))) {
     .bad_input("`authors` must be among \"all\", \"first\" and \"last\"")
@@ -410,9 +414,11 @@ gender_homophily <- function(data, within = c("journal", "year"), permutations =
   paired <- min(interval_shuffles, permutations)
   run <- function() {
     null <- .hm_shuffled(is_man, code, size, stratum, permutations, keep = paired, who = who,
-                         rank = stratum_rank)
+                         rank = stratum_rank, progress = progress)
     bank_median <- if (paired > 0) .hm_row_median(.hm_alpha_columns(size, null$men, null$first, null$last))
+    progress$stage("the resamples", total = bootstrap, unit = "resamples")
     resampled <- vapply(seq_len(bootstrap), \(i) {
+      on.exit(progress$tick(i), add = TRUE, after = FALSE)
       pick <- sample.int(n_papers, n_papers, replace = TRUE)
       alpha_b <- .hm_alpha(size[pick], list(men = observed$men[pick], first = observed$first[pick],
                                             last = observed$last[pick]))
@@ -502,7 +508,8 @@ gender_homophily <- function(data, within = c("journal", "year"), permutations =
                      format(permutations), shuffle,
                      if (length(present)) paste(" within", paste(present, collapse = " and ")) else "",
                      if (paired > 0) sprintf("; alpha_prime interval on a bank of %s shuffles", format(paired)) else ""),
-             extra = list(tables = list(strata = strata)))
+             extra = list(tables = list(strata = strata))) |>
+    .bb_done(progress)
 }
 
 # Observed alpha with its interval, and the null median, for each set of authors.

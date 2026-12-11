@@ -17,6 +17,7 @@ gender_homophily(
   adjust = "none",
   shuffle = c("places", "authors"),
   authors = c("all", "first", "last"),
+  verbose = FALSE,
   drop = NULL,
   n = 20,
   plot = FALSE
@@ -69,6 +70,9 @@ resolved by the earliest year, then by journal in alphabetical order.
 \item{authors}{Sets of authors tested: \code{"all"}, all pairs of authors on a
 paper; \code{"first"} and \code{"last"}, the first or last author and the
 co-authors. Default: all three.}
+
+\item{verbose}{\code{TRUE} or \code{FALSE}: report the progress of the work, at most
+once a tenth, with the time left. Default \code{FALSE}.}
 
 \item{drop}{Years excluded before the analysis, such as \code{2026} for an
 incomplete year. Default \code{NULL}.}

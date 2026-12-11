@@ -174,6 +174,8 @@ print.scientometrics_suggestions <- function(x, n = 10, ...) {
 #'   its own server only: a `url` given here that is another server is
 #'   refused unless `key` is given too. Default `NULL`: the service is read
 #'   from `model` and `url`.
+#' @param verbose `TRUE` or `FALSE`: report the progress of the requests, at
+#'   most once a tenth, with the time left. Default `FALSE`.
 #'
 #' @return `x`, with the AI's answers filled in
 #'   for the pairs asked: `ai_verdict` (`same`, `different`, `unsure` or
@@ -222,7 +224,9 @@ print.scientometrics_suggestions <- function(x, n = 10, ...) {
 #' @seealso [review_suggest()] for the pairs; [review_write()] to check the
 #'   answers; [key_set()] to store a key.
 #' @export
-review_ai <- function(x, model = NULL, key = NULL, url = NULL, instructions = NULL, again = NULL, provider = NULL) {
+review_ai <- function(x, model = NULL, key = NULL, url = NULL, instructions = NULL, again = NULL, provider = NULL,
+                      verbose = FALSE) {
+  progress <- .bb_progress("review_ai", verbose)
   if (!inherits(x, "scientometrics_suggestions")) .bad_input("`x` must come from review_suggest()")
   if (!is.null(instructions) && (!is.character(instructions) || length(instructions) != 1L)) {
     .bad_input("`instructions` must be one piece of text")
@@ -265,7 +269,7 @@ review_ai <- function(x, model = NULL, key = NULL, url = NULL, instructions = NU
   state$error <- NULL
   run_batch <- \(i) {
     if (!is.null(state$error)) return(invisible(NULL))
-    message(sprintf("  request %d of %d", i, length(batches)))
+    on.exit(progress$tick(i), add = TRUE, after = FALSE)
     rows <- batches[[i]]
     tryCatch({
       answer <- ask(rows)
@@ -275,6 +279,7 @@ review_ai <- function(x, model = NULL, key = NULL, url = NULL, instructions = NU
     }, httr2_error = \(e) state$error <- e)
     invisible(NULL)
   }
+  progress$stage("the model asked", total = length(batches), unit = "requests")
   interrupted <- tryCatch({
     lapply(seq_along(batches), run_batch)
     FALSE
@@ -312,6 +317,7 @@ review_ai <- function(x, model = NULL, key = NULL, url = NULL, instructions = NU
       sprintf("the AI's answer for %d pair(s) could not be read; run review_ai() again to retry them", failed),
       class = "scientometrics_ai_failed", call = NULL))
   }
+  progress$done()
   x
 }
 

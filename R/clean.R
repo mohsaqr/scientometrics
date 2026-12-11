@@ -644,7 +644,8 @@
 #'   the other cleaners.
 #' @export
 author_clean <- function(data, include = "accents", decisions = NULL, find = "all", threshold = NULL,
-                          min_papers = 1, ids = NULL, column = "authors", sep = ";") {
+                          min_papers = 1, ids = NULL, column = "authors", sep = ";", verbose = FALSE) {
+  progress <- .bb_progress("author_clean", verbose)
   unasked <- missing(include)
   papers <- data_tidy(data)
   .bb_one_string(column, "column")
@@ -658,12 +659,14 @@ author_clean <- function(data, include = "accents", decisions = NULL, find = "al
   path <- .cd_decisions(decisions)
   if (!is.null(ids) && !"ids" %in% kinds) .bad_input("`ids` is read only with `include = \"ids\"`")
   as_written <- papers[[column]]
+  progress$stage("the names joined by their identifiers")
   # Identifiers are used whenever the data has them, unless `include` is given without "ids".
   if ("ids" %in% kinds) {
     papers <- .au_merge_ids(papers, ids, column, sep)
   } else if (unasked) {
     papers <- .au_merge_ids(papers, NULL, column, sep, needed = FALSE)
   }
+  progress$stage("the names unified")
   spelled <- .cd_values(papers[[column]], sep)
   merged <- .au_merge_names(spelled, kinds)
   rewritten <- .cd_rewrite(papers[[column]], spelled, merged$new, sep)
@@ -679,8 +682,10 @@ author_clean <- function(data, include = "accents", decisions = NULL, find = "al
                     format(merged$unsure, big.mark = ",")))
   }
   if (!is.null(path)) {
+    progress$stage("the pairs for the decisions sheet")
     .cd_write(.au_candidates(papers, column, sep, kinds, finders, limits, min_papers), path, "author_clean", column)
   }
+  progress$done()
   papers
 }
 
@@ -819,18 +824,21 @@ author_clean <- function(data, include = "accents", decisions = NULL, find = "al
 #'   [reference_clean()], the other cleaners.
 #' @export
 keyword_clean <- function(data, include = "conservative", decisions = NULL, find = "all", threshold = NULL,
-                           min_papers = 5, columns = "keywords", replace = NULL, remove = NULL) {
+                           min_papers = 5, columns = "keywords", replace = NULL, remove = NULL, verbose = FALSE) {
+  progress <- .bb_progress("keyword_clean", verbose)
   kinds <- .kw_include(include)
   finders <- .cd_find(find, .kw_finders)
   limits <- .cd_threshold(threshold)
   .cd_min_papers(min_papers)
   path <- .cd_decisions(decisions)
   words <- if (!is.null(remove)) .rp_remove_list(remove)
+  progress$stage("the keywords unified")
   papers <- .kw_verb(data, columns = columns, replace = replace, include = include)
   held <- intersect(c(columns, .bb_tidy_names(columns)), names(papers))
   # After the cleaning, so that each value to remove is met in the one form its keyword now has.
   if (!is.null(words)) papers <- Reduce(\(cleaned, column) .rp_remove(cleaned, column, words, ";", "keyword_clean"), held, papers)
   if (!is.null(path)) {
+    progress$stage("the pairs for the decisions sheet")
     pooled <- do.call(paste, c(lapply(held, \(column) ifelse(is.na(papers[[column]]), "", as.character(papers[[column]]))),
                                sep = ";"))
     distinct <- .cd_distinct(.cd_values(pooled, ";"))
@@ -842,6 +850,7 @@ keyword_clean <- function(data, include = "conservative", decisions = NULL, find
     rownames(sheet) <- NULL
     .cd_write(sheet, path, "keyword_clean", held[1L])
   }
+  progress$done()
   papers
 }
 
@@ -969,15 +978,17 @@ keyword_clean <- function(data, include = "conservative", decisions = NULL, find
 #' @export
 institution_clean <- function(data, include = "conservative", decisions = NULL, find = "all", threshold = NULL,
                                min_papers = 1, affiliations = "addresses", replace = NULL, openalex = FALSE,
-                               mailto = NULL) {
+                               mailto = NULL, verbose = FALSE) {
+  progress <- .bb_progress("institution_clean", verbose)
   kinds <- .in_include(include)
   finders <- .cd_find(find, .in_finders)
   limits <- .cd_threshold(threshold)
   .cd_min_papers(min_papers)
   path <- .cd_decisions(decisions)
   papers <- .in_verb(data, affiliations = affiliations, replace = replace, openalex = openalex, mailto = mailto,
-                     include = include)
+                     include = include, progress = progress)
   if (!is.null(path)) {
+    progress$stage("the pairs for the decisions sheet")
     distinct <- .cd_distinct(.cd_values(papers$institutions, ";"))
     spelling <- intersect(kinds, .kw_kinds)
     article <- .kw_key_pairs(sub("^THE[[:space:]]+", "", .kw_key_as(distinct$values, spelling)), distinct$papers, "article")
@@ -990,6 +1001,7 @@ institution_clean <- function(data, include = "conservative", decisions = NULL, 
     rownames(sheet) <- NULL
     .cd_write(sheet, path, "institution_clean", "institutions")
   }
+  progress$done()
   papers
 }
 
@@ -1108,7 +1120,8 @@ institution_clean <- function(data, include = "conservative", decisions = NULL, 
 #'   [keyword_clean()] and [institution_clean()], the other cleaners.
 #' @export
 reference_clean <- function(data, include = "conservative", decisions = NULL, find = "all", threshold = NULL,
-                             min_papers = 1, sep = ";", block_limit = 500) {
+                             min_papers = 1, sep = ";", block_limit = 500, verbose = FALSE) {
+  progress <- .bb_progress("reference_clean", verbose)
   .bb_one_string(sep, "sep")
   papers <- if (.rf_is_table(data)) data else data_tidy(data)
   if (!.rf_is_table(data)) .bb_needs(papers, "references")
@@ -1118,20 +1131,26 @@ reference_clean <- function(data, include = "conservative", decisions = NULL, fi
   .cd_min_papers(min_papers)
   path <- .cd_decisions(decisions)
   .bb_whole(block_limit, "block_limit", least = 2)
+  progress$stage("the references read")
   distinct <- .rf_distinct(papers, sep)
   parsed <- distinct$parsed
-  pairs <- .rf_pairs(parsed, least, block_limit)
+  pairs <- .rf_pairs(parsed, least, block_limit, progress)
   by_kind <- list(doi = pairs$doi[c("from", "to")], title = pairs$title[c("from", "to")],
                   page = pairs$similar[pairs$similar$same_page, c("from", "to")])
   same <- .rf_same_key(.rp_key(parsed$reference))
   applied <- do.call(rbind, c(list(same), unname(by_kind[kinds])))
+  progress$stage("the spellings put in groups and the papers rewritten")
   group <- .rf_groups(nrow(parsed), applied$from, applied$to)
   counted <- paste0("pairs joined: ", paste(c(sprintf("%s by capitals and spacing", format(nrow(same), big.mark = ",")),
                      vapply(kinds, \(kind) sprintf("%s by %s", format(nrow(by_kind[[kind]]), big.mark = ","), kind),
                             character(1))), collapse = ", "))
   cleaned <- .rf_apply(papers, distinct, group, sep, counted, pairs$skipped)
-  if (!is.null(path)) .cd_write(.rf_candidates(distinct, pairs, by_kind, kinds, finders, least, group, min_papers), path,
-                                "reference_clean", "references")
+  if (!is.null(path)) {
+    progress$stage("the pairs for the decisions sheet")
+    .cd_write(.rf_candidates(distinct, pairs, by_kind, kinds, finders, least, group, min_papers), path,
+              "reference_clean", "references")
+  }
+  progress$done()
   cleaned
 }
 

@@ -23,7 +23,8 @@ keyword_trends(
   adjust = "none",
   plus = FALSE,
   drop = NULL,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 author_trends(
@@ -37,7 +38,8 @@ author_trends(
   conf_level = 0.95,
   adjust = "none",
   drop = NULL,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 source_trends(
@@ -51,7 +53,8 @@ source_trends(
   conf_level = 0.95,
   adjust = "none",
   drop = NULL,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 country_trends(
@@ -65,7 +68,8 @@ country_trends(
   conf_level = 0.95,
   adjust = "none",
   drop = NULL,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 institution_trends(
@@ -79,7 +83,8 @@ institution_trends(
   conf_level = 0.95,
   adjust = "none",
   drop = NULL,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 type_trends(
@@ -93,7 +98,8 @@ type_trends(
   conf_level = 0.95,
   adjust = "none",
   drop = NULL,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 field_production(
@@ -107,7 +113,8 @@ field_production(
   conf_level = 0.95,
   adjust = "none",
   drop = NULL,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 }
 \arguments{
@@ -154,6 +161,9 @@ incomplete year. Default \code{NULL}.}
 
 \item{plot}{Whether to draw the figure as well: \code{FALSE} (default), \code{TRUE},
 or the type of figure, such as \code{"bar"}.}
+
+\item{verbose}{\code{TRUE} or \code{FALSE}: report the progress of the work, at most
+once a tenth, with the time left. Default \code{FALSE}.}
 }
 \value{
 A \code{scientometrics_result} with two tables. \code{field_production()}

@@ -131,7 +131,8 @@
 #' get_results(described, "teams")
 #' @export
 gender_descriptives <- function(data, lead = c("first", "last"), bootstrap = 1000, conf_level = 0.95, seed = 1,
-                                sep = ";", span = NULL) {
+                                sep = ";", span = NULL, verbose = FALSE) {
+  progress <- .bb_progress("gender_descriptives", verbose)
   lead <- .bb_arg(lead)
   if (!(is.numeric(bootstrap) && length(bootstrap) == 1L && is.finite(bootstrap) && bootstrap >= 0 && bootstrap == round(bootstrap))) {
     .bad_input("`bootstrap` must be a whole number of 0 or more")
@@ -193,7 +194,9 @@ gender_descriptives <- function(data, lead = c("first", "last"), bootstrap = 100
     point <- .gdd_measures(size[rows], cited[rows], women[rows], assigned[rows])
     bounds <- matrix(NA_real_, nrow = 2L, ncol = length(point), dimnames = list(NULL, names(point)))
     if (bootstrap > 0L && length(rows) > 1L) {
+      progress$stage(sprintf("the resamples of the papers led %s", level), total = bootstrap, unit = "resamples")
       draws <- .kr_with_seed(seed, vapply(seq_len(bootstrap), \(draw) {
+        on.exit(progress$tick(draw), add = TRUE, after = FALSE)
         again <- rows[sample.int(length(rows), length(rows), replace = TRUE)]
         .gdd_measures(size[again], cited[again], women[again], assigned[again])
       }, numeric(length(point))))
@@ -239,7 +242,8 @@ gender_descriptives <- function(data, lead = c("first", "last"), bootstrap = 100
   .bb_result(counts, "gender_descriptives", "authors",
              sprintf("Women and men: %s authors, %s papers led by their %s author", format(nrow(people), big.mark = ","),
                      format(length(papers), big.mark = ","), lead),
-             list(tables = list(teams = teams, led = led, team_size = team_size, productivity = productivity)))
+             list(tables = list(teams = teams, led = led, team_size = team_size, productivity = productivity))) |>
+    .bb_done(progress)
 }
 
 # A share as a bar label: a share above 0 that rounds to 0 is "<1%", not "0%".

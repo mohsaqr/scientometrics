@@ -394,21 +394,21 @@
 
 # Similarity of every pair inside a block of references by one family name and
 # year: 1 minus the Levenshtein distance over the longer length.
-.rf_similar <- function(parsed, least, block_limit) {
+.rf_similar <- function(parsed, least, block_limit, progress = .bb_progress("reference_clean", FALSE)) {
   block <- ifelse(nzchar(parsed$family) & !is.na(parsed$year),
                   paste(substr(parsed$family, 1L, 5L), parsed$year), NA_character_)
   members <- split(which(!is.na(block)), block[!is.na(block)])
   members <- members[lengths(members) >= 2L]
   skipped <- sum(lengths(members) > block_limit)
   members <- members[lengths(members) <= block_limit]
-  pairs <- lapply(members, \(rows) {
+  pairs <- .bb_each(members, \(rows) {
     text <- substr(parsed$body[rows], 1L, 90L)
     distance <- utils::adist(text)
     longer <- outer(nchar(text), nchar(text), pmax)
     similarity <- 1 - distance / pmax(longer, 1L)
     close <- which(similarity >= least & upper.tri(similarity), arr.ind = TRUE)
     data.frame(from = rows[close[, 1L]], to = rows[close[, 2L]], similarity = similarity[close])
-  })
+  }, progress, unit = "groups of one author and year", name = "similar spellings")
   found <- if (length(pairs)) do.call(rbind, pairs) else data.frame(from = integer(), to = integer(), similarity = numeric())
   rownames(found) <- NULL
   attr(found, "skipped") <- skipped
@@ -420,11 +420,11 @@
 # work: the page is evidence of its own, so the texts need not match closely.
 .rf_page_floor <- 0.7
 
-.rf_pairs <- function(parsed, least, block_limit) {
+.rf_pairs <- function(parsed, least, block_limit, progress = .bb_progress("reference_clean", FALSE)) {
   by_doi <- .rf_same_key(parsed$doi)
   titled <- nzchar(parsed$family) & !is.na(parsed$year) & nchar(parsed$title_start) >= 12L
   by_title <- .rf_same_key(ifelse(titled, paste(parsed$family, parsed$year, parsed$title_start), NA_character_))
-  similar <- .rf_similar(parsed, min(least, .rf_page_floor), block_limit)
+  similar <- .rf_similar(parsed, min(least, .rf_page_floor), block_limit, progress)
   # Two pages that are both written and differ may be two works, however alike
   # the titles (parts one and two, a paper and its erratum): that pair is not
   # merged by any rule but the DOI, and is left for a person.

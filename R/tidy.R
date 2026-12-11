@@ -366,6 +366,8 @@ data_bibliometrix <- function(data) {
 #'   nothing is written.
 #' @param check_memory Whether the reading is refused when the files would
 #'   not fit in the free memory (see "Memory"). Default `TRUE`.
+#' @param verbose `TRUE` or `FALSE`: report the progress of the work, at most
+#'   once a tenth, with the time left. Default `FALSE`.
 #' @param ... Further arguments of `bibnets::read_biblio()`, for
 #'   `format = "generic"`.
 #'
@@ -404,7 +406,9 @@ data_bibliometrix <- function(data) {
 #'   shape of the result; [country_extract()], [data_duplicates()] and
 #'   [data_clean()] for the steps that follow.
 #' @export
-data_read <- function(path, format = "auto", cores = 1, drop = NULL, keep = NULL, cache = NULL, check_memory = TRUE, ...) {
+data_read <- function(path, format = "auto", cores = 1, drop = NULL, keep = NULL, cache = NULL, check_memory = TRUE,
+                      verbose = FALSE, ...) {
+  progress <- .bb_progress("data_read", verbose)
   if (!(is.character(path) && length(path) >= 1L && !anyNA(path))) .bad_input("`path` must name files or a folder")
   .bb_one_string(format, "format")
   .bb_whole(cores, "cores")
@@ -502,6 +506,7 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, keep = NULL
   told <- character()
   seen <- in_headers
   used_before <- if (is.na(free)) NA_real_ else .rd_memory_used()
+  progress$stage("the files read", total = of, unit = "files")
   # A loop, and not lapply(): each round frees what the last one needed, asks how much memory is left and may stop
   # the reading there, so the rounds cannot be run as one independent call each.
   for (group in groups) {
@@ -519,6 +524,7 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, keep = NULL
     seen <- unique(c(seen, unlist(lapply(read[group], `[[`, "columns"))))
     read[group] <- lapply(read[group], `[[`, "papers")
     done <- max(group)
+    progress$tick(done)
     if (!is.na(free) && done < of) {
       upcoming <- seq.int(done + 1L, min(done + width, of))
       .rd_memory_between(.rd_memory_used() - used_before, sum(sizes[upcoming]), done, of, .rd_memory_free(), cache)
@@ -527,13 +533,16 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, keep = NULL
   if (length(asked) > 0L && !all(csv)) .rd_columns_known(asked, seen, also)
   # The tables of the files are let go column by column while the result is made: their text is shared with it,
   # their columns are not.
+  progress$stage("the files put together")
   holder <- new.env(parent = emptyenv())
   holder$frames <- read
   rm(read)
   stacked <- .bb_stack_released(holder)
   .rd_repeats_said(stacked)
+  progress$stage("the papers put in tidy form")
   # The ids are given while the columns read for the messages are still there: `keep` may leave no other column.
   papers <- data_tidy(stacked)
+  progress$done()
   if (is.null(keep)) papers else papers[intersect(names(papers), c("id", keep))]
 }
 

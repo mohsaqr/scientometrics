@@ -12,6 +12,7 @@ data_read(
   keep = NULL,
   cache = NULL,
   check_memory = TRUE,
+  verbose = FALSE,
   ...
 )
 }
@@ -50,6 +51,9 @@ nothing is written.}
 
 \item{check_memory}{Whether the reading is refused when the files would
 not fit in the free memory (see "Memory"). Default \code{TRUE}.}
+
+\item{verbose}{\code{TRUE} or \code{FALSE}: report the progress of the work, at most
+once a tenth, with the time left. Default \code{FALSE}.}
 
 \item{...}{Further arguments of \code{bibnets::read_biblio()}, for
 \code{format = "generic"}.}

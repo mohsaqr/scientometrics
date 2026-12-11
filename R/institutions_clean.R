@@ -14,7 +14,8 @@
                                cache = .in_default_cache(),
                                mailto = NULL,
                                output = c("all", "minimal"),
-                               include = "conservative") {
+                               include = "conservative",
+                               progress = .bb_progress("institution_clean", FALSE)) {
   level <- .bb_arg(level)
   output <- .bb_arg(output)
   before <- .kw_state$same
@@ -34,7 +35,7 @@
     .kr_sheet_file(decisions)
   }
   maps <- .kw_replacements(replace)
-  run <- .in_run(data, affiliations, doi, openalex, cache, mailto, maps, .in_no_map(), character())
+  run <- .in_run(data, affiliations, doi, openalex, cache, mailto, maps, .in_no_map(), character(), progress)
   if (level == "all") {
     .in_write_sheet(run, min_papers, decisions)
     return(invisible(data))
@@ -44,7 +45,9 @@
 
 .institutions_merge <- function(data, decisions, by = c("merge", "edit"), affiliations = "C1", doi = "DI",
                                replace = NULL, openalex = FALSE, cache = .in_default_cache(), mailto = NULL,
-                               output = c("all", "minimal"), merge_column = "merge", include = "conservative") {
+                               output = c("all", "minimal"), merge_column = "merge", include = "conservative",
+                               verbose = FALSE) {
+  progress <- .bb_progress("institution_merge", verbose)
   by <- .bb_arg(by)
   output <- .bb_arg(output)
   before <- .kw_state$same
@@ -56,13 +59,14 @@
                                              merge_column = merge_column) else
     .kw_read_edits(given$table, term = "institution")
   maps <- c(.kw_replacements(replace), if (length(sheet$moved) > 0L) list(sheet$moved))
-  run <- .in_run(data, affiliations, doi, openalex, cache, mailto, maps, sheet$merge, sheet$apart)
+  run <- .in_run(data, affiliations, doi, openalex, cache, mailto, maps, sheet$merge, sheet$apart, progress)
   confirmed <- sheet$confirmed %||% 0L
   message(sprintf("institution_merge: %s merged%s, %s unmerged (%s)", .bb_counted(length(sheet$merge) + length(sheet$moved)),
                   if (confirmed > 0L) sprintf(" (%s of them confirmed rows)", .bb_counted(confirmed)) else "",
                   .bb_counted(length(sheet$apart)), given$name))
   .in_unapplied(sheet$merge, run$rows$institution)
-  .in_output(data, run, output)
+  .in_output(data, run, output) |>
+    .bb_done(progress)
 }
 
 # A merge of the sheet whose spelling is still an institution of the result was
@@ -117,11 +121,13 @@
 # `institution`, `openalex_id`, `source`, and `mapped` (`stage` after the
 # replace tables). `merge` (stage -> name, from a sheet) is applied after the
 # spelling merge; stages in `apart` keep their own name.
-.in_run <- function(data, affiliations, doi, openalex, cache, mailto, maps, merge, apart) {
+.in_run <- function(data, affiliations, doi, openalex, cache, mailto, maps, merge, apart,
+                    progress = .bb_progress("institutions", FALSE)) {
   dois <- if (doi %in% names(data)) tolower(trimws(as.character(data[[doi]]))) else rep(NA_character_, nrow(data))
   dois[!is.na(dois) & !nzchar(dois)] <- NA_character_
   asked <- unique(dois[!is.na(dois)])
-  tables <- if (openalex && length(asked) > 0L) .in_fetch(asked, mailto, cache) else .in_no_tables()
+  tables <- if (openalex && length(asked) > 0L) .in_fetch(asked, mailto, cache, progress) else .in_no_tables()
+  progress$stage("the institutions read from the addresses")
   built <- .in_build(data[[affiliations]], dois, tables)
   rows <- built$rows
   known <- built$known
@@ -329,7 +335,7 @@
 # What OpenAlex says about `dois`: from the cache, and asked for those not in
 # it. Each round of requests is saved to the cache as one file before the
 # next starts, so an interrupted run keeps what it fetched.
-.in_fetch <- function(dois, mailto, cache) {
+.in_fetch <- function(dois, mailto, cache, progress = .bb_progress("institutions", FALSE)) {
   store <- .in_bind_tables(.in_cache_read(cache))
   wanted <- setdiff(dois, store$asked)
   if (length(wanted) > 0L) {
@@ -339,6 +345,7 @@
     if (!is.null(cache)) dir.create(cache, recursive = TRUE, showWarnings = FALSE)
     stamp <- format(Sys.time(), "%Y%m%d-%H%M%S")
     done <- cumsum(vapply(rounds, \(round) length(unlist(batches[round])), integer(1)))
+    progress$stage("OpenAlex asked", total = length(wanted), unit = "papers")
     # The rounds run one after another, and each is written to the cache before
     # the next is asked, so an interrupted run loses at most one round.
     parts <- lapply(seq_along(rounds), \(k) {
@@ -350,7 +357,7 @@
       part <- .in_tables(works)
       part$asked <- unlist(batches[round][!bad], use.names = FALSE)
       if (!is.null(cache) && length(part$asked) > 0L) .in_cache_write(part, cache, stamp, k)
-      message(sprintf("institutions: OpenAlex asked about %d of %d papers", done[[k]], length(wanted)))
+      progress$tick(done[[k]])
       list(part = part, failed = sum(bad), reasons = vapply(replies[bad], conditionMessage, character(1)))
     })
     store <- .in_bind_tables(c(list(store), lapply(parts, `[[`, "part")))

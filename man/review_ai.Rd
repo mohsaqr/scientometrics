@@ -11,7 +11,8 @@ review_ai(
   url = NULL,
   instructions = NULL,
   again = NULL,
-  provider = NULL
+  provider = NULL,
+  verbose = FALSE
 )
 }
 \arguments{
@@ -51,6 +52,9 @@ its further settings are used, unless given here. Its key is sent to
 its own server only: a \code{url} given here that is another server is
 refused unless \code{key} is given too. Default \code{NULL}: the service is read
 from \code{model} and \code{url}.}
+
+\item{verbose}{\code{TRUE} or \code{FALSE}: report the progress of the requests, at
+most once a tenth, with the time left. Default \code{FALSE}.}
 }
 \value{
 \code{x}, with the AI's answers filled in

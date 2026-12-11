@@ -59,6 +59,8 @@
 #'   calls. Default `NULL`, a temporary folder deleted at the end.
 #' @param check_memory Whether to stop when the files exceed the free memory.
 #'   Default `TRUE`.
+#' @param verbose `TRUE` or `FALSE`: report the progress of the work, at most
+#'   once a tenth, with the time left. Default `FALSE`.
 #' @param ... Further arguments of `bibnets::read_biblio()`, for
 #'   `format = "generic"`.
 #'
@@ -99,7 +101,8 @@
 #' cited <- reference_read(records, id = "id", spellings = "one")
 #' @export
 reference_read <- function(path, format = "auto", identity = c("work", "text"), cores = 1, sep = ";", span = NULL,
-                           id = NULL, spellings = c("all", "one"), cache = NULL, check_memory = TRUE, ...) {
+                           id = NULL, spellings = c("all", "one"), cache = NULL, check_memory = TRUE, verbose = FALSE, ...) {
+  progress <- .bb_progress("reference_read", verbose)
   if (!(is.character(path) && length(path) >= 1L && !anyNA(path))) .bad_input("`path` must name files or a folder")
   .bb_one_string(format, "format")
   identity <- .rf_identity(identity)
@@ -169,8 +172,10 @@ reference_read <- function(path, format = "auto", identity = c("work", "text"), 
   seen_before <- if (is.na(free)) NA_real_ else .rd_memory_counted()
   # A loop, and not lapply(): each round says what it read and leaves the memory it needed before the next, and
   # the memory is asked for between two rounds, where the reading may stop.
+  progress$stage("the references of each file read", total = of, unit = "files")
   for (group in groups) {
     seen[group] <- .bb_parallel(group, one_file, min(width, length(group)))
+    progress$tick(max(group))
     invisible(lapply(group, \(i) {
       message(sprintf("reference_read: %s: %s records, %s references", basename(files[i]),
                       format(seen[[i]]$rows, big.mark = ","), format(seen[[i]]$pieces, big.mark = ",")))
@@ -216,6 +221,7 @@ reference_read <- function(path, format = "auto", identity = c("work", "text"), 
   known <- list(work = character(), text = character())
   # What the table takes is counted from here: the reading of the files above has left its memory.
   used_before <- if (is.na(free)) NA_real_ else .rd_memory_used()
+  progress$stage("the table of each file laid", total = of, unit = "files")
   # A loop, and not lapply(): each file is laid on the ones before it (the spelling a work was first met under),
   # and the memory is asked for between two files, where the reading may stop.
   for (i in seq_along(files)) {
@@ -236,6 +242,7 @@ reference_read <- function(path, format = "auto", identity = c("work", "text"), 
     }
     parts[[i]] <- long
     rm(held, long)
+    progress$tick(i)
     if (!is.na(free) && i < of) {
       # The next file is held as it was kept and as its rows of the table, both at once.
       .rd_memory_between(.rd_memory_used() - used_before, sizes[i + 1L], i, of, .rd_memory_free(), cache,
@@ -269,7 +276,8 @@ reference_read <- function(path, format = "auto", identity = c("work", "text"), 
   .bb_result(long, "reference_table", "references",
              sprintf("%s references to %s cited works, identity \"%s\"", format(nrow(long), big.mark = ","),
                      format(length(unique(stats::na.omit(long$work))), big.mark = ","), identity),
-             list(identity = identity))
+             list(identity = identity)) |>
+    .bb_done(progress)
 }
 
 # The papers of one file with the columns the references need: from the file data_read() kept in the folder, or

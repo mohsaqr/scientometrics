@@ -5,22 +5,22 @@
 # and looks for no further pairs to propose (`find = "none"`): that is the work of the
 # verb itself, with a decisions sheet.
 .cl_steps <- list(
-  duplicates = list(needs = character(), run = \(papers) .cl_duplicates(papers),
+  duplicates = list(needs = character(), run = \(papers, verbose) .cl_duplicates(papers, verbose),
                     changed = \(before, after) nrow(before) - nrow(after), unit = "records removed",
                     says = "duplicates removed: %s"),
-  countries = list(needs = "addresses", run = \(papers) country_extract(papers),
+  countries = list(needs = "addresses", run = \(papers, verbose) country_extract(papers, verbose = verbose),
                    changed = \(before, after) sum(!is.na(after$country)), unit = "papers given a country",
                    says = "countries found in %s"),
-  authors = list(needs = "authors", run = \(papers) author_clean(papers, find = "none"),
+  authors = list(needs = "authors", run = \(papers, verbose) author_clean(papers, find = "none", verbose = verbose),
                  changed = \(before, after) .cl_differ(before$authors, after$authors), unit = "papers with a name rewritten",
                  says = "author names unified in %s"),
-  keywords = list(needs = "keywords", run = \(papers) keyword_clean(papers, find = "none"),
+  keywords = list(needs = "keywords", run = \(papers, verbose) keyword_clean(papers, find = "none", verbose = verbose),
                   changed = \(before, after) .cl_differ(before$keywords, after$keywords),
                   unit = "papers with a keyword rewritten", says = "keywords unified in %s"),
-  institutions = list(needs = "addresses", run = \(papers) institution_clean(papers, find = "none"),
+  institutions = list(needs = "addresses", run = \(papers, verbose) institution_clean(papers, find = "none", verbose = verbose),
                       changed = \(before, after) sum(!is.na(after$institutions)), unit = "papers given an institution",
                       says = "institutions found in %s"),
-  references = list(needs = "references", run = \(papers) reference_clean(papers, find = "none"),
+  references = list(needs = "references", run = \(papers, verbose) reference_clean(papers, find = "none", verbose = verbose),
                     changed = \(before, after) .cl_differ(before$references, after$references),
                     unit = "papers with a reference rewritten", says = "references unified in %s")
 )
@@ -29,14 +29,14 @@
 # which data_deduplicate() reads within the database of the record, never across two databases;
 # then the same DOI with a title that is not different; then the same title, year, first author and first
 # 50 words of the abstract. A pass says how many records it removed.
-.cl_duplicates <- function(papers) {
+.cl_duplicates <- function(papers, verbose = FALSE) {
   rules <- c(if ("source_id" %in% names(papers)) "id", if (all(c("doi", "title") %in% names(papers))) "doi",
              if (all(c("title", "year", "authors", "abstract") %in% names(papers))) "abstract")
   if (length(rules) == 0L) {
     message("no pass could run: the data has no `source_id`, no `doi` with `title`, and no `abstract`")
     return(papers)
   }
-  data_deduplicate(papers, rules = rules, output = "data")
+  data_deduplicate(papers, rules = rules, output = "data", verbose = verbose)
 }
 
 # How many cells of a column are not what they were (a value where there was none counts, and the reverse).
@@ -105,6 +105,9 @@
 #'   `references`.
 #' @param output `"data"` (default): the cleaned bibliography. `"report"`:
 #'   the table of what each step did, without the data.
+#' @param verbose `TRUE` or `FALSE`: report the progress of the work, at most
+#'   once a tenth, with the time left; each step reports its own. Default
+#'   `FALSE`.
 #'
 #' @param span,drop The papers the verb works on, by their year: `span` is
 #'   the first and the last year, such as `c(2000, 2025)`, both included
@@ -141,7 +144,8 @@
 #'   [data_replace()] to apply a review sheet.
 #' @export
 data_clean <- function(data, duplicates = TRUE, countries = TRUE, authors = TRUE, keywords = TRUE, institutions = TRUE,
-                       references = FALSE, output = c("data", "report")) {
+                       references = FALSE, output = c("data", "report"), verbose = FALSE) {
+  progress <- .bb_progress("data_clean", verbose)
   output <- .bb_arg(output)
   asked <- list(duplicates = duplicates, countries = countries, authors = authors, keywords = keywords,
                 institutions = institutions, references = references)
@@ -165,7 +169,9 @@ data_clean <- function(data, duplicates = TRUE, countries = TRUE, authors = TRUE
       return(list(papers = before, report = rbind(state$report, line(FALSE, before, NA_real_, NA_real_, left_out))))
     }
     said <- character()
-    seconds <- system.time(after <- withCallingHandlers(about$run(before), message = \(m) {
+    # What a step says of its result goes in the report; the progress of its work, asked for, is said as it comes.
+    seconds <- system.time(after <- withCallingHandlers(about$run(before, verbose), message = \(m) {
+      if (inherits(m, "scientometrics_progress")) return(invisible(NULL))
       said <<- c(said, sub("\n$", "", conditionMessage(m)))
       invokeRestart("muffleMessage")
     }))[["elapsed"]]
@@ -182,6 +188,7 @@ data_clean <- function(data, duplicates = TRUE, countries = TRUE, authors = TRUE
                                                    .bb_count_share(ran$changed[i], ran$papers_before[i])), character(1))
     message(sprintf("data_clean: %s papers\n%s", .bb_counted(nrow(done$papers)), paste0("  ", did, collapse = "\n")))
   }
+  progress$done()
   if (output == "report") return(done$report)
   done$papers
 }
