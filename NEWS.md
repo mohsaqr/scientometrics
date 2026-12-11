@@ -1,3 +1,11 @@
+# scientometrics 0.6.18
+
+* `network_hypergraph()`: a group of `cooccurrence` must also hold at least
+  `min_cohesion` (default 0.2) of the papers of every member, its new column
+  `cohesion` (its papers over those of its member on most papers, the
+  h-confidence of Xiong, Tan and Kumar 2006). An entry no longer forms groups
+  with a productive one only because it was on a few of their papers.
+
 # scientometrics 0.6.17
 
 * `network_hypergraph()` gains the table `cooccurrence`: every pair, triad and
