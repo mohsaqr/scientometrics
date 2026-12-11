@@ -1,3 +1,13 @@
+# scientometrics 0.6.20
+
+* `network_hypergraph()` gains the table `cluster_sets` (with igraph): the
+  distinct sets of each cluster's entries on its papers and their papers.
+  `plot(x, type = "hypergraph")` draws them with the hypergraphs package, one
+  figure per cluster, each set a hull coloured by its papers; `n` is the
+  number of clusters drawn (`"all"` for every cluster).
+* `plot(x, type = "clusters")` draws the `n` largest clusters (default 20),
+  with a legend up to 12 clusters.
+
 # scientometrics 0.6.19
 
 * `network_hypergraph()` gains the tables `clusters`, `ties` and `cluster_fit`
