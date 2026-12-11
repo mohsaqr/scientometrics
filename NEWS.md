@@ -1,3 +1,17 @@
+# scientometrics 0.6.19
+
+* `network_hypergraph()` gains the tables `clusters`, `ties` and `cluster_fit`
+  (with igraph) and the figure `plot(x, type = "clusters")`: the network of
+  ties is built as in Saqr, Poquet and López-Pernas (2022). A tie joins two
+  entries on `min_papers` papers or more, weighted by fractional counting.
+  The entries with `min_degree` ties or more (default 3) are kept, and
+  Louvain is run from `runs` seeds, keeping the partition of highest
+  modularity and reporting how far the runs agree. Each entry is in one
+  cluster, so a team is one row, not every group within it.
+* `network_hypergraph()`: `min_cohesion` (0.6.18) is removed; groups in
+  `cooccurrence` are thresholded on their papers only, and `cohesion` stays a
+  column. `min_papers` now defaults to 3, the threshold of the ties.
+
 # scientometrics 0.6.18
 
 * `network_hypergraph()`: a group of `cooccurrence` must also hold at least
