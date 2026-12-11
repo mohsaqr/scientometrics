@@ -1,8 +1,9 @@
 # Networks (through bibnets), co-occurrence of two fields, formatted tables, and
 # the figures of a ranking that are not bars: treemap, world map, alluvial.
 
-.bb_needs_package <- function(package, why) {
-  if (!requireNamespace(package, quietly = TRUE)) {
+# `present`, whether the package can be used, is asked of the caller where a test must be able to simulate its absence.
+.bb_needs_package <- function(package, why, present = requireNamespace(package, quietly = TRUE)) {
+  if (!present) {
     stop(errorCondition(sprintf("%s needs the %s package; install it first", why, package),
                         class = "scientometrics_missing_package", call = NULL))
   }

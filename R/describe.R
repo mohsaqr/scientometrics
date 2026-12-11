@@ -926,7 +926,8 @@ plot.scientometrics_tables <- function(x, ...) {
                     gender = "positions", reference_ages = "ages", reference_turnover = "turnover",
                     reference_cohorts = "cohorts", reference_trajectories = "trajectories",
                     reference_concentration = "concentration", reference_table = "references", reference_bursts = "bursts", disruption = "disruption", novelty = "novelty", reference_years_by_period = "periods", citation_percentiles = "papers", gender_homophily = "homophily", team_impact = "teams",
-                    field_status = "status", keyword_status = "status", author_status = "status", mobility = "authors")
+                    field_status = "status", keyword_status = "status", author_status = "status", mobility = "authors",
+                    hypergraph = "sizes")
 
 # A result is a list of data frames: the main table first, under the name of
 # what it holds, then the further tables of the result. `result$name` and
@@ -1338,6 +1339,7 @@ get_results <- function(x, analysis = NULL, measure = NULL, table = NULL) {
 # and the lines `below` them. A kind of result that has something to say is added here, once, and both show it.
 .bb_notes <- function(x) {
   kind <- attr(x, "describe")$kind %||% ""
+  if (identical(kind, "hypergraph")) return(list(above = character(), below = .hy_notes(x)))
   if (kind %in% c("field_status", "keyword_status", "author_status") && "trend" %in% names(.bb_main(x))) {
     return(.ft_notes(x))
   }

@@ -49,6 +49,7 @@ Suggests:
     ggrepel,
     gt,
     httr2,
+    hypergraphs,
     igraph,
     jsonlite,
     keyring,

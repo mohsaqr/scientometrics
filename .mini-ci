@@ -10,3 +10,6 @@ job check  Rscript -e 'r <- rcmdcheck::rcmdcheck(args = c("--no-manual", "--as-c
 
 # bibnets is not on CRAN: taken from the folder beside this one.
 sibling ../bibnets
+
+# hypergraphs is not on CRAN: taken from the folder beside this one (network_hypergraph()).
+sibling ../hypergraphs

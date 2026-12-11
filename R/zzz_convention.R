@@ -1221,7 +1221,7 @@ list2env(stats::setNames(lapply(.cleaners, \(name) .with_years(get(name, envir =
   "type_descriptives", "type_trends", "type_distribution", "type_concentration", "type_thresholds", "type_timing",
   "keyword_cooccurrence", "author_cooccurrence", "source_cooccurrence", "country_cooccurrence",
   "institution_cooccurrence", "type_cooccurrence", "team_impact", "paper_novelty", "gender_authorship", "gender_descriptives",
-  "gender_homophily", "network_coupling", "data_completeness", "data_descriptives"))
+  "gender_homophily", "network_coupling", "network_hypergraph", "data_completeness", "data_descriptives"))
 .analyses <- .analyses[vapply(.analyses, \(name) {
   held <- get0(name, envir = environment(.subject), mode = "function")
   !is.null(held) && !("plot" %in% names(formals(held)))
