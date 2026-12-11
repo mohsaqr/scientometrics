@@ -1,3 +1,17 @@
+# scientometrics 0.6.17
+
+* `network_hypergraph()` gains the table `cooccurrence`: every pair, triad and
+  larger group of entries (up to `group_size`, default 3) together on
+  `min_papers` papers or more (default 5), counted on every paper that holds
+  the whole group, with or without others (the support of a set of items,
+  Agrawal and Srikant 1994). Each group gives its `papers`, those of exactly
+  the group (`alone`), `with_others`, `overlap` (its papers over those of its
+  rarest member), its first and last year and its members. Pairs and triads
+  that never published alone are counted too.
+* `network_hypergraph()`: a team in `teams` is now counted on every paper that
+  holds all its members (`papers`), with `alone` and `with_others`; `repeated`
+  and `most` in `sizes` count the same way.
+
 # scientometrics 0.6.16
 
 * `network_hypergraph()` counts how often a team publishes again: `sizes`
