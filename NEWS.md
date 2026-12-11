@@ -1,3 +1,9 @@
+# scientometrics 0.6.13
+
+* `get_results()` given the papers, where the result of an analysis was meant,
+  says so and names what to give: the result of `data_descriptives()` or of
+  another analysis.
+
 # scientometrics 0.6.12
 
 * `key_set(file = "settings.md")` reads a file of API settings (the block
