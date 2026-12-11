@@ -1,3 +1,12 @@
+# scientometrics 0.6.16
+
+* `network_hypergraph()` counts how often a team publishes again: `sizes`
+  gains, for each size, its distinct `teams`, how many are `repeated` (on two
+  papers or more) and the `most` papers of one team; the new table `teams`
+  gives each team on two papers or more, with its size, papers, first and
+  last year and members, most papers first. A team is matched whole, so
+  teams larger than `max_size` (consortia) are counted too.
+
 # scientometrics 0.6.15
 
 * `network_hypergraph()` analyses the hypergraph of a field, in which each
