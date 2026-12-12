@@ -926,8 +926,7 @@ plot.scientometrics_tables <- function(x, ...) {
                     gender = "positions", reference_ages = "ages", reference_turnover = "turnover",
                     reference_cohorts = "cohorts", reference_trajectories = "trajectories",
                     reference_concentration = "concentration", reference_table = "references", reference_bursts = "bursts", disruption = "disruption", novelty = "novelty", reference_years_by_period = "periods", citation_percentiles = "papers", gender_homophily = "homophily", team_impact = "teams",
-                    field_status = "status", keyword_status = "status", author_status = "status", mobility = "authors",
-                    hypergraph = "sizes")
+                    field_status = "status", keyword_status = "status", author_status = "status", mobility = "authors")
 
 # A result is a list of data frames: the main table first, under the name of
 # what it holds, then the further tables of the result. `result$name` and
@@ -1339,7 +1338,6 @@ get_results <- function(x, analysis = NULL, measure = NULL, table = NULL) {
 # and the lines `below` them. A kind of result that has something to say is added here, once, and both show it.
 .bb_notes <- function(x) {
   kind <- attr(x, "describe")$kind %||% ""
-  if (identical(kind, "hypergraph")) return(list(above = character(), below = .hy_notes(x)))
   if (kind %in% c("field_status", "keyword_status", "author_status") && "trend" %in% names(.bb_main(x))) {
     return(.ft_notes(x))
   }
@@ -5152,20 +5150,6 @@ plot.scientometrics_result <- function(x, type = NULL, measure = NULL, case = c(
   x <- .bb_years_drawn(x, span, drop)
   if (!(isTRUE(combined) || isFALSE(combined))) .bad_input("`combined` must be TRUE or FALSE")
   about <- attr(x, "describe")
-  # The sets of the clusters of a hypergraph, one figure per cluster: `n` is the number of clusters drawn.
-  if (identical(type, "hypergraph") && identical(about$kind, "hypergraph")) {
-    if (!is.null(measure)) .bad_input("`measure` is not for a result of kind \"hypergraph\"")
-    return(.hy_plot_cluster_sets(unclass(x), if (is.null(n)) NULL else .bb_n(n)))
-  }
-  # The network of ties of the `n` largest clusters.
-  if (identical(type, "clusters") && identical(about$kind, "hypergraph")) {
-    if (!is.null(measure)) .bad_input("`measure` is not for a result of kind \"hypergraph\"")
-    .bb_needs_package("cograph", "plot(x, type = \"clusters\")")
-    .bb_needs_package("bibnets", "plot(x, type = \"clusters\")")
-    drawn <- .hy_network(unclass(x), if (is.null(n)) NULL else .bb_n(n))
-    cograph::splot(drawn)
-    return(drawn)
-  }
   if (!is.null(n)) x <- .bb_first_entries(x, .bb_n(n))
   # A network is drawn by cograph, as every network of the package is.
   if (identical(type, "network") && about$kind %in% c("mobility", "coupling_clusters") ||
