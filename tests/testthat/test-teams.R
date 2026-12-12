@@ -124,6 +124,7 @@ test_that("papers without a count are left out and said; bad input is refused by
 })
 
 test_that("the figure draws the share and the RTI with its interval", {
+  skip_on_cran() # a figure: drawn in CI, not on CRAN
   many <- data.frame(AU = rep(c("A;B", "C"), times = c(30, 12)), PY = rep(c(2019, 2020), 21),
                      TC = c(seq(0, 58, by = 2), seq(0, 22, by = 2)))
   figure <- plot(team_impact(many, seed = 1))

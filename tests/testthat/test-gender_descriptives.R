@@ -80,6 +80,7 @@ test_that("the intervals hold their mean, repeat with the seed, and leave the ca
 })
 
 test_that("plot() draws four figures, a panel for each gender", {
+  skip_on_cran() # a figure: drawn in CI, not on CRAN
   described <- suppressMessages(gender_descriptives(.gdd_example(), bootstrap = 50, seed = 1))
   figures <- plot(described, combined = TRUE)
   expect_s3_class(figures, "scientometrics_figures")

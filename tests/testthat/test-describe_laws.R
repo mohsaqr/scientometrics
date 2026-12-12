@@ -351,6 +351,7 @@ test_that("data_descriptives() does not depend on the order of the papers", {
 # ---- plot_save() and print() of a set of figures ----------------------------------------
 
 test_that("plot_save() sizes a figure as asked and refuses bad sizes by class", {
+  skip_on_cran() # a figure: drawn in CI, not on CRAN
   papers <- data.frame(SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A"), PY = c(2020, 2020, 2021, 2022))
   top <- .frequencies(papers, what = "sources")
   file <- tempfile(fileext = ".png")
@@ -368,6 +369,7 @@ test_that("plot_save() sizes a figure as asked and refuses bad sizes by class", 
 })
 
 test_that("print() of a set of figures draws each and returns the set invisibly", {
+  skip_on_cran() # a figure: drawn in CI, not on CRAN
   papers <- data.frame(year = rep(2012:2021, each = 6), authors = "A; B",
                        keywords = rep(c("a; b", "b; c", "c; d"), 20))
   figures <- plot(field_trends(papers, references = FALSE), combined = FALSE)

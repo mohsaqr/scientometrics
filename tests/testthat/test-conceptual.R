@@ -178,6 +178,7 @@ test_that("bad input is refused by class", {
 })
 
 test_that("the figures are built", {
+  skip_on_cran() # a figure: drawn in CI, not on CRAN
   x <- suppressMessages(theme_structure(eight, method = "CA", clusters = 2))
   expect_s3_class(plot(x), "ggplot")
   about <- attr(x, "describe")

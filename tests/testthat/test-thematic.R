@@ -159,6 +159,7 @@ test_that("theme_evolution() links the themes of two periods by hand", {
 })
 
 test_that("both figures are built", {
+  skip_on_cran() # a figure: drawn in CI, not on CRAN
   needs_network()
   map <- plot(small_map())
   expect_s3_class(map, "ggplot")

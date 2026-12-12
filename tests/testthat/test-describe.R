@@ -750,6 +750,7 @@ test_that("bad input is refused by class", {
 
 
 test_that("plot(type =) draws a trend as a sequence index or distribution plot", {
+  skip_on_cran() # a figure: drawn in CI, not on CRAN
   papers <- data.frame(AU1_CO = c("FINLAND", "FINLAND", "SPAIN", "FINLAND", "SPAIN", "SPAIN", "CHILE"),
                        PY = c(2020, 2020, 2020, 2021, 2021, 2022, 2022), stringsAsFactors = FALSE)
   trend <- .trends(papers, what = "countries", n = 3)
@@ -784,6 +785,7 @@ test_that("plot(type =) refuses what it cannot draw", {
 })
 
 test_that("plot(type = \"highlight\" / \"panels\", measure =) put the asked measure on the y axis", {
+  skip_on_cran() # a figure: drawn in CI, not on CRAN
   papers <- data.frame(AU1_CO = c("FINLAND", "FINLAND", "SPAIN", "FINLAND", "SPAIN", "SPAIN", "CHILE"),
                        PY = c(2020, 2020, 2020, 2021, 2021, 2022, 2022), TC = c(4, 2, 1, 0, 3, 5, 6),
                        stringsAsFactors = FALSE)
@@ -806,6 +808,7 @@ test_that("plot(type = \"highlight\" / \"panels\", measure =) put the asked meas
 
 
 test_that("plot_save() writes a figure sized for print and reports it", {
+  skip_on_cran() # a figure: drawn in CI, not on CRAN
   papers <- data.frame(SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A"), PY = c(2020, 2020, 2021, 2022),
                        stringsAsFactors = FALSE)
   file <- tempfile(fileext = ".pdf")
@@ -823,6 +826,7 @@ test_that("plot_save() writes a figure sized for print and reports it", {
 })
 
 test_that("every figure has no title and one size of text", {
+  skip_on_cran() # a figure: drawn in CI, not on CRAN
   papers <- data.frame(SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B"), PY = c(2020, 2020, 2021),
                        stringsAsFactors = FALSE)
   figure <- plot(.frequencies(papers, what = "sources"))
@@ -866,6 +870,7 @@ test_that("plot_save() refuses bad input by class", {
 
 
 test_that("plot(type = \"bubble\") sizes points by papers and colours them by total citations", {
+  skip_on_cran() # a figure: drawn in CI, not on CRAN
   papers <- data.frame(SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A"), PY = c(2020, 2020, 2021, 2022),
                        TC = c(4, 2, 1, 7), stringsAsFactors = FALSE)
   bubble <- plot(.trends(papers, what = "sources", n = 2), type = "bubble")
@@ -880,6 +885,7 @@ test_that("plot(type = \"bubble\") sizes points by papers and colours them by to
 
 
 test_that("a name written in small letters takes capitals in figures, and what is not a word stays", {
+  skip_on_cran() # a figure: drawn in CI, not on CRAN
   expect_identical(.bb_title_case(c("introductory computer science", "assessment of computational thinking", "K-12 education",
                                     "STEM education", "self-efficacy", "Scratch", "iPad", "learning with the web")),
                    c("Introductory Computer Science", "Assessment of Computational Thinking", "K-12 Education",
@@ -887,6 +893,7 @@ test_that("a name written in small letters takes capitals in figures, and what i
 })
 
 test_that("names read in title case in figures, and the option keeps them as stored", {
+  skip_on_cran() # a figure: drawn in CI, not on CRAN
   skip_if_not(l10n_info()[["UTF-8"]], "letters with an accent have no capitals in the C locale of Linux")
   # Hand-written expectations for each rule.
   expect_identical(
@@ -917,6 +924,7 @@ test_that("names read in title case in figures, and the option keeps them as sto
 
 
 test_that("figures of a single year or a handful of papers keep whole years and counts", {
+  skip_on_cran() # a figure: drawn in CI, not on CRAN
   # Hand-computed: the breaks of a one-year axis and of a 1-to-2 count are whole numbers.
   expect_identical(.bb_whole_breaks()(c(2026.95, 2027.05)), 2027)
   expect_identical(.bb_whole_breaks()(c(1, 2)), c(1, 2))

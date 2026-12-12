@@ -298,6 +298,7 @@ test_that("data_deduplicate() and bibliometrix on a Web of Science and a Scopus 
 })
 
 test_that("a deduplication is drawn, without a title", {
+  skip_on_cran() # a figure: drawn in CI, not on CRAN
   skip_if_not_installed("ggplot2")
   stacked <- quiet(data_merge(scopus = two_sources()$scopus, wos = two_sources()$wos))
   figure <- plot(quiet(data_deduplicate(stacked)))
@@ -382,6 +383,7 @@ test_that("data_completeness() equals bibliometrix's missingData()", {
 })
 
 test_that("completeness is drawn, without a title", {
+  skip_on_cran() # a figure: drawn in CI, not on CRAN
   skip_if_not_installed("ggplot2")
   figure <- plot(quiet(data_completeness(data_tidy(data.frame(title = c("A", NA), year = c(2020, 2021))))))
   expect_s3_class(figure, "ggplot")

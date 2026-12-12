@@ -99,6 +99,7 @@ test_that(".trend_topics() equals bibliometrix::fieldByYear() on the fixture", {
 })
 
 test_that(".trend_topics() draws its figure", {
+  skip_on_cran() # a figure: drawn in CI, not on CRAN
   figure <- plot(suppressMessages(.trend_topics(topic_papers)))
   expect_s3_class(figure, "ggplot")
   expect_no_error(ggplot2::ggplot_build(figure))
@@ -220,6 +221,7 @@ test_that("citation_normalised() reads an author's papers exactly, where bibliom
 })
 
 test_that("citation_normalised() draws its figure", {
+  skip_on_cran() # a figure: drawn in CI, not on CRAN
   figure <- plot(citation_normalised(cited_papers, by = "authors"))
   expect_s3_class(figure, "ggplot")
   expect_no_error(ggplot2::ggplot_build(figure))
@@ -393,6 +395,7 @@ test_that("network_measures() equals bibliometrix::networkStat() on the same igr
 })
 
 test_that("network_measures() draws its figure", {
+  skip_on_cran() # a figure: drawn in CI, not on CRAN
   skip_if_not_installed("igraph")
   skip_if_not_installed("bibnets")
   figure <- plot(network_measures(small_network(), seed = 1))
@@ -479,6 +482,7 @@ test_that("field_lifecycle() reaches bibliometrix::lifeCycle() on the fixture, t
 })
 
 test_that("field_lifecycle() draws its figure", {
+  skip_on_cran() # a figure: drawn in CI, not on CRAN
   papers <- data.frame(PY = rep(2005:2020, times = c(1, 2, 4, 7, 12, 19, 27, 34, 38, 37, 32, 25, 17, 11, 7, 4)))
   figure <- plot(field_lifecycle(papers, forecast = 3))
   expect_s3_class(figure, "ggplot")

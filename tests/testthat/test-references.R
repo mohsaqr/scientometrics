@@ -136,6 +136,7 @@ test_that("reference_concentration() gives the inequality of citations to works 
 })
 
 test_that("each result is drawn", {
+  skip_on_cran() # a figure: drawn in CI, not on CRAN
   skip_if_not_installed("ggplot2")
   results <- quiet_refs(list(reference_age(cited_papers()), reference_turnover(cited_papers()),
                              reference_survival(cited_papers(), buffer = 0), reference_concentration(cited_papers()),
@@ -1296,6 +1297,7 @@ test_that("reference_periods() finds the sticky year of the help example and ran
 })
 
 test_that("the figure of the trajectories draws the `n` works asked for, and no panel without a work", {
+  skip_on_cran() # a figure: drawn in CI, not on CRAN
   papers <- cited_papers()
   paths <- quiet_refs(reference_trajectories(papers, min_citations = 1))
   works <- nrow(get_results(paths, "trajectories"))

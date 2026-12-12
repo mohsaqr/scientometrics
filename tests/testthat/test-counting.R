@@ -163,6 +163,7 @@ test_that("the 95% interval of the HHI holds the value of the population it is d
 # ---- 20: the tail of a distribution is said on the figure -----------------------------------------
 
 test_that("the figure of a distribution says how many observations lie beyond it, and up to what value", {
+  skip_on_cran() # a figure: drawn in CI, not on CRAN
   papers <- data.frame(TC = c(rep(0, 99), 100), AU = "A")
   spread <- suppressMessages(citation_distribution(papers))
   # The table is whole.
@@ -186,6 +187,7 @@ test_that("the figure of a distribution says how many observations lie beyond it
 # ---- 26: what is written with capitals keeps them --------------------------------------------------
 
 test_that("a name written with capitals keeps its casing in a figure", {
+  skip_on_cran() # a figure: drawn in CI, not on CRAN
   expect_identical(.bb_title_case(c("ICER", "SRI International")), c("ICER", "SRI International"))
   kept <- c("arXiv", "IEEE", "McGraw Hill", "Universidad del Norte", "KU Leuven", "The Graduate Center, CUNY",
             "ACM Conference on International Computing Education Research (ICER)", "LEGO Mindstorms", "iPad apps")

@@ -71,6 +71,7 @@ test_that("the cleaning verbs work on the papers of the years asked for", {
 })
 
 test_that("plot() draws the years asked for from a result by year, and refuses a result that has none", {
+  skip_on_cran() # a figure: drawn in CI, not on CRAN
   papers <- years_papers()
   yearly <- hush(field_production(papers))
   expect_equal(sort(unique(as.data.frame(.bb_years_drawn(yearly, c(NA, 2022), 2019))$year)), c(2018, 2020, 2021, 2022))
@@ -85,6 +86,7 @@ test_that("plot() draws the years asked for from a result by year, and refuses a
 })
 
 test_that("combined = FALSE gives the panels of any figure of several panels, one figure each", {
+  skip_on_cran() # a figure: drawn in CI, not on CRAN
   papers <- years_papers()
   by_period <- hush(keyword_descriptives(papers, every = 3))
   together <- plot(by_period)

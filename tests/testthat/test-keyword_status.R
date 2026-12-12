@@ -233,6 +233,7 @@ test_that("vocabulary_trends() refuses what it cannot do", {
 })
 
 test_that("the result prints in words, in a document and as a figure", {
+  skip_on_cran() # a figure: drawn in CI, not on CRAN
   status <- quiet(vocabulary_trends(status_papers(), n = 8))
   shown <- capture.output(print(status))
   expect_match(shown[1L], "^Keyword status, 2010 to 2021: [0-9]+ indicators over 12 years")

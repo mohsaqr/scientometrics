@@ -198,6 +198,7 @@ test_that("a fit that does not converge gives its classed warning alone", {
 })
 
 test_that("the figure of authorship_joiners() for one gender draws the newcomers", {
+  skip_on_cran() # a figure: drawn in CI, not on CRAN
   papers <- data.frame(AU = "Anna Berg", PY = 2020:2021, gender = "female")
   drawn <- plot(r46_hush(authorship_joiners(papers, gender = "female", burn_in = 0)))
   # New in 2020 (100%), known in 2021 (0%).
@@ -223,6 +224,7 @@ test_that("citation_normalised() finds the citations of tagged data by their tid
 })
 
 test_that("the cited references have a figure, with their share of the papers", {
+  skip_on_cran() # a figure: drawn in CI, not on CRAN
   papers <- data.frame(id = c("P1", "P2"), year = 2022:2023,
                        references = "TEDRE M., COMPUTING EDUCATION, ACM, PP. 1-9, (2020)")
   drawn <- plot(reference_list(papers))

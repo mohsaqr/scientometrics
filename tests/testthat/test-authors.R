@@ -173,6 +173,7 @@ test_that(".hindex() adds h-frac and the i10 index", {
 })
 
 test_that("the five results are drawn, without a title", {
+  skip_on_cran() # a figure: drawn in CI, not on CRAN
   skip_if_not_installed("ggplot2")
   results <- quietly(list(author_positions(team_papers()), authorship_order(team_papers()), authorship_turnover(team_papers()),
                           authorship_joiners(team_papers()), authorship_survival(team_papers())))

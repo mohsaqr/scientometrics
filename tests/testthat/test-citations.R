@@ -540,6 +540,7 @@ test_that("citation_historiograph() returns bibnets' nodes and edges", {
 # ---- figures ------------------------------------------------------------------------------
 
 test_that("every result of the citations has a figure", {
+  skip_on_cran() # a figure: drawn in CI, not on CRAN
   built <- \(x) inherits(ggplot2::ggplot_build(plot(x)), "ggplot_built")
   expect_true(built(quietly(author_production(cites(), current_year = 2025))))
   expect_true(built(quietly(reference_ranking(cites()))))
@@ -1325,6 +1326,7 @@ test_that("min_lcs is checked and means one thing; two works have levels in any 
 })
 
 test_that("citation_historiograph() takes `plot` as the other analyses do", {
+  skip_on_cran() # a figure: drawn in CI, not on CRAN
   needs_outside()
   papers <- history_papers(c("A", "B"), c(2000, 2005), c(NA, "SMITH J., ALPHA WORK, J X, (2000), DOI 10.1234/abc"),
                            doi = c("10.1234/abc", NA))
