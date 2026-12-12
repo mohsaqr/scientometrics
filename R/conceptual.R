@@ -3,8 +3,8 @@
 # The terms of a field (keywords, keywords plus, or the words of titles or
 # abstracts) in a table of papers by terms, reduced to a plane by
 # correspondence analysis, multiple correspondence analysis or metric
-# multidimensional scaling, and the terms of the plane clustered. All of it in
-# base R: correspondence analysis is the singular value decomposition of the
+# multidimensional scaling, and the terms of the plane clustered.
+# Correspondence analysis is the singular value decomposition of the
 # standardised residuals of the table (Greenacre, 2017), and a multiple
 # correspondence analysis of terms that are present or absent is the eigen
 # decomposition of their correlations (Le Roux and Rouanet, 2010).
@@ -17,9 +17,10 @@
 .cs_terms <- function(data, field, column, sep, ngrams, stemming, stop_words, remove, caller) {
   values <- as.character(data[[column]])
   if (field %in% c("keywords", "keywords_plus") || !identical(column, .cs_fields[[field]])) {
-    parts <- strsplit(values, sep, fixed = TRUE)
-    row <- rep.int(seq_along(parts), lengths(parts))
-    term <- trimws(unlist(parts, use.names = FALSE) %||% character())
+    parts <- .bb_split_values(values, sep)
+    row <- rep.int(seq_along(values), parts$size)
+    term <- .bb_on_unique(parts$term, trimws)
+    rm(parts)
     kept <- !is.na(term) & nzchar(term)
     written_na <- kept & term == "NA"
     if (any(written_na)) {
@@ -98,6 +99,26 @@
        row_mass = row_mass, col_mass = col_mass)
 }
 
+# Sparse CA for many more papers than terms. Center the small Gram matrix
+# and the two projected coordinates, never the full paper-by-term matrix.
+.cs_sparse_ca <- function(x, keep = 2L) {
+  total <- sum(x)
+  row_mass <- Matrix::rowSums(x) / total
+  col_mass <- Matrix::colSums(x) / total
+  row_root <- sqrt(row_mass)
+  col_root <- sqrt(col_mass)
+  scaled <- Matrix::Diagonal(x = 1 / row_root) %*% x %*% Matrix::Diagonal(x = 1 / col_root / total)
+  gram <- as.matrix(Matrix::crossprod(scaled)) - tcrossprod(col_root)
+  eig <- eigen(gram, symmetric = TRUE)
+  .cs_plane_exists(eig$values, keep)
+  values <- sqrt(pmax(eig$values[seq_len(ncol(x) - 1L)], 0))
+  right <- eig$vectors[, seq_len(keep), drop = FALSE]
+  left <- as.matrix(scaled %*% right) - row_root %o% as.vector(crossprod(col_root, right))
+  left <- left / rep(values[seq_len(keep)], each = nrow(x))
+  list(values = values, row_standard = left / row_root, col_standard = right / col_root,
+       row_mass = row_mass, col_mass = col_mass)
+}
+
 # Multiple correspondence analysis of terms that are present (1) or absent
 # (0), the indicator matrix holding both categories of every term. With two
 # categories a variable, its eigenvalues are those of the correlation matrix
@@ -108,13 +129,25 @@
 .cs_mca <- function(x, keep = 2L) {
   papers <- nrow(x)
   terms <- ncol(x)
-  share <- colMeans(x)
-  scaled <- sweep(sweep(x, 2L, share), 2L, sqrt(share * (1 - share)), "/")
-  eig <- eigen(crossprod(scaled) / papers, symmetric = TRUE)
+  sparse <- inherits(x, "sparseMatrix")
+  if (sparse) {
+    share <- Matrix::colSums(x) / papers
+    scale <- sqrt(share * (1 - share))
+    gram <- (as.matrix(Matrix::crossprod(x)) / papers - tcrossprod(share)) / tcrossprod(scale)
+  } else {
+    share <- colMeans(x)
+    scaled <- sweep(sweep(x, 2L, share), 2L, sqrt(share * (1 - share)), "/")
+    gram <- crossprod(scaled) / papers
+  }
+  eig <- eigen(gram, symmetric = TRUE)
   .cs_plane_exists(eig$values, keep)
   values <- sqrt(pmax(eig$values, 0) / terms)
   vectors <- eig$vectors[, seq_len(keep), drop = FALSE]
-  row_standard <- (scaled %*% vectors) / rep(sqrt(eig$values[seq_len(keep)]), each = papers)
+  projected <- if (sparse) {
+    weights <- vectors / scale
+    sweep(as.matrix(x %*% weights), 2L, as.vector(crossprod(share, weights)), "-")
+  } else scaled %*% vectors
+  row_standard <- projected / rep(sqrt(eig$values[seq_len(keep)]), each = papers)
   col_standard <- vectors * sqrt(terms * (1 - share) / share)
   list(values = values, row_standard = row_standard, col_standard = col_standard,
        row_mass = rep(1 / papers, papers), col_mass = share / terms)
@@ -150,9 +183,9 @@
 # Refuses a table of `papers` by `terms` that the dense analysis cannot take on, before anything of that size
 # is made. The largest table of the analysis is the papers by the terms, or the square the decomposition is
 # taken on: the terms by the terms (MCA, MDS), or the smaller side by itself (CA).
-.cs_fits <- function(papers, terms, method, most = .cs_cells_max()) {
+.cs_fits <- function(papers, terms, method, most = .cs_cells_max(), sparse = FALSE) {
   side <- if (method == "CA") min(papers, terms) else terms
-  cells <- max(as.numeric(papers) * terms, as.numeric(side) ^ 2)
+  cells <- max(as.numeric(papers) * (if (sparse) 2 else terms), as.numeric(side) ^ 2)
   if (cells > most) {
     stop(errorCondition(
       sprintf(paste0("%s papers and %s terms are kept: the analysis needs a table of %s cells, more than the %s it takes on; ",
@@ -248,7 +281,10 @@
 #' * Terms of titles and abstracts are sequences of `ngrams` words without an
 #'   intervening stop word, number or punctuation mark.
 #' * For `"MCA"`, a term that occurs on every paper is excluded, with a message.
-#' * Tables are limited to 200 million cells;
+#' * With Matrix installed, large sparse paper-by-term tables with at least
+#'   as many papers as terms use sparse storage. The term-by-term
+#'   decomposition and clustering still require dense storage.
+#'   Dense tables are limited to 200 million cells;
 #'   `options(scientometrics.dense_cells = )` sets another limit.
 #'
 #' @inheritParams keyword_descriptives
@@ -456,15 +492,26 @@ theme_structure <- function(data, field = c("keywords", "keywords_plus", "titles
                        length(terms), length(kept_rows)))
   }
 
-  .cs_fits(length(kept_rows), length(terms), method)
+  if (!identical(clusters, "auto") && clusters > length(terms)) {
+    .bad_input(sprintf("`clusters` is %d, but only %d terms are kept", clusters, length(terms)))
+  }
+  cells <- as.numeric(length(kept_rows)) * length(terms)
+  sparse <- cells >= 1e6 && length(kept_rows) >= length(terms) && sum(in_table) < cells / 4 &&
+    requireNamespace("Matrix", quietly = TRUE)
+  .cs_fits(length(kept_rows), length(terms), method, sparse = sparse)
   progress$stage("the table of papers by terms")
   # The table of the papers and terms kept, and no other: appearances add up in their cell.
-  counts <- .cs_table(found$row[in_table], code[in_table], kept_rows, kept_terms, binary_table)
+  counts <- if (sparse) {
+    if (binary_table) in_table <- in_table & once
+    Matrix::sparseMatrix(i = match(found$row[in_table], kept_rows), j = match(code[in_table], kept_terms),
+                         x = 1, dims = c(length(kept_rows), length(terms)))
+  } else .cs_table(found$row[in_table], code[in_table], kept_rows, kept_terms, binary_table)
+  rm(cell, once, in_table, code, found)
 
   progress$stage(sprintf("the plane (%s)", method))
   # The plane.
   if (method == "MDS") {
-    shared <- crossprod(counts)
+    shared <- if (sparse) as.matrix(Matrix::crossprod(counts)) else crossprod(counts)
     association <- shared / outer(diag(shared), diag(shared))
     association[is.nan(association)] <- 0
     distance <- 1 - association
@@ -477,7 +524,7 @@ theme_structure <- function(data, field = c("keywords", "keywords_plus", "titles
                              percent = 100 * positive / sum(positive), cumulative_percent = 100 * cumsum(positive) / sum(positive))
     term_contribution <- rep(NA_real_, length(terms))
   } else {
-    fit <- if (method == "CA") .cs_ca(counts) else .cs_mca(counts)
+    fit <- if (method == "MCA") .cs_mca(counts) else if (sparse) .cs_sparse_ca(counts) else .cs_ca(counts)
     sign_of <- .cs_sign(fit$col_standard[, 1:2, drop = FALSE])
     eigenvalue <- fit$values ^ 2
     benzecri <- .cs_benzecri(eigenvalue)
@@ -497,7 +544,6 @@ theme_structure <- function(data, field = c("keywords", "keywords_plus", "titles
   # The clusters of the terms on the plane.
   tree <- stats::hclust(stats::dist(plane), method = linkage)
   chosen <- if (identical(clusters, "auto")) .cs_auto_clusters(tree$height, k_max) else as.integer(clusters)
-  if (chosen > length(terms)) .bad_input(sprintf("`clusters` is %d, but only %d terms are kept", chosen, length(terms)))
   cluster <- stats::cutree(tree, k = chosen)
   term_map <- data.frame(term = terms, papers = papers_of[kept_terms], occurrences = occurrences_of[kept_terms],
                          dim1 = plane[, 1L], dim2 = plane[, 2L], contribution = term_contribution,
@@ -518,8 +564,13 @@ theme_structure <- function(data, field = c("keywords", "keywords_plus", "titles
   # The papers on the plane, each in the cluster with the nearest centre.
   documents <- contributing <- cited_table <- NULL
   if (method != "MDS") {
-    nearest <- max.col(-(outer(paper_plane[, 1L], centre_1, "-") ^ 2 + outer(paper_plane[, 2L], centre_2, "-") ^ 2),
-                       ties.method = "first")
+    nearest <- integer(nrow(paper_plane))
+    width <- max(1L, floor(1e6 / chosen))
+    for (i in seq.int(1L, nrow(paper_plane), by = width)) {
+      at <- i:min(i + width - 1L, nrow(paper_plane))
+      nearest[at] <- max.col(-(outer(paper_plane[at, 1L], centre_1, "-") ^ 2 +
+                               outer(paper_plane[at, 2L], centre_2, "-") ^ 2), ties.method = "first")
+    }
     paper_id <- if ("SR" %in% names(data)) as.character(data$SR)[kept_rows] else as.character(kept_rows)
     cited <- if ("TC" %in% names(data)) .bb_number(data$TC)[kept_rows] else rep(NA_real_, length(kept_rows))
     documents <- data.frame(paper = paper_id, row = kept_rows, dim1 = paper_plane[, 1L], dim2 = paper_plane[, 2L],
@@ -527,9 +578,11 @@ theme_structure <- function(data, field = c("keywords", "keywords_plus", "titles
                             stringsAsFactors = FALSE)
     # The `top_documents` papers of each cluster with the largest `value`; ties go to the earlier row.
     top_by <- \(table, value) {
-      ordered <- table[order(table$cluster, -value, table$row, method = "radix"), , drop = FALSE]
-      ordered$rank <- sequence(tabulate(ordered$cluster, nbins = chosen))
-      ordered <- ordered[ordered$rank <= top_documents, , drop = FALSE]
+      by_cluster <- order(table$cluster, -value, table$row, method = "radix")
+      rank <- sequence(tabulate(table$cluster, nbins = chosen))
+      take <- which(rank <= top_documents)
+      ordered <- table[by_cluster[take], , drop = FALSE]
+      ordered$rank <- rank[take]
       ordered[c("cluster", "rank", setdiff(names(table), "cluster"))]
     }
     empty <- setdiff(seq_len(chosen), documents$cluster)

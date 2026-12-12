@@ -44,9 +44,9 @@
 # as long as the pieces) is then held for one block, never for the corpus. A join never crosses two papers, so
 # the blocks give what the whole gives.
 .ct_split <- function(references, sep, strip_quotes = FALSE, block = .ct_block) {
-  if (!is.list(references) && length(references) > block) {
-    blocks <- split(seq_along(references), ceiling(seq_along(references) / block))
-    parts <- lapply(blocks, \(rows) {
+  if (length(references) > block) {
+    parts <- lapply(seq.int(1L, length(references), by = block), \(i) {
+      rows <- i:min(i + block - 1L, length(references))
       one <- .ct_split(references[rows], sep, strip_quotes, block)
       one$paper <- rows[one$paper]
       one
@@ -62,6 +62,19 @@
     keep <- !is.na(text) & nzchar(text)
     return(data.frame(paper = paper[keep], reference = text[keep], stringsAsFactors = FALSE))
   }
+  # A repeated reference list has exactly the same local joins on every paper.
+  # Expand the finished pieces in original paper order, including empty cells.
+  if (length(references) >= 1000L) {
+    distinct <- unique(references)
+    if (length(distinct) <= length(references) / 2) {
+      one <- .ct_split(distinct, sep, strip_quotes, block)
+      size <- tabulate(one$paper, nbins = length(distinct))
+      code <- match(references, distinct)
+      times <- size[code]
+      at <- rep.int((cumsum(size) - size)[code], times) + sequence(times)
+      return(data.frame(paper = rep.int(seq_along(references), times), reference = one$reference[at]))
+    }
+  }
   pieces <- strsplit(as.character(references), sep, fixed = TRUE)
   paper <- rep.int(seq_along(pieces), lengths(pieces))
   text <- trimws(unlist(pieces, use.names = FALSE))
@@ -73,9 +86,13 @@
     paper <- joined$paper
     text <- joined$text
   }
-  if (isTRUE(strip_quotes)) text <- trimws(gsub(.ct_quotes, "", text, perl = TRUE))
-  keep <- !is.na(text) & nzchar(text)
-  data.frame(paper = paper[keep], reference = text[keep], stringsAsFactors = FALSE)
+  if (isTRUE(strip_quotes)) {
+    text <- trimws(gsub(.ct_quotes, "", text, perl = TRUE))
+    keep <- !is.na(text) & nzchar(text)
+    paper <- paper[keep]
+    text <- text[keep]
+  }
+  data.frame(paper = paper, reference = text, stringsAsFactors = FALSE)
 }
 
 # How many papers .ct_split() cuts at a time.
@@ -95,13 +112,17 @@
   same_as_next <- c(paper[-1L] == paper[-n], FALSE)
   same_as_before <- c(FALSE, paper[-1L] == paper[-n])
   before <- \(flag) c(FALSE, flag[-n])
-  upper <- toupper(text)
   scopus_end <- grepl(.ct_scopus_end, text, perl = TRUE)
+  if (all(scopus_end)) return(list(paper = paper, text = text))
+  year_end <- grepl("[.] (?:1[5-9]|20)[0-9]{2}(?: [A-Za-z]{3}(?:-[A-Za-z]{3})?(?: [0-9]{1,2})?)?$", text, perl = TRUE)
+  if (!any(scopus_end & same_as_before) && !any(year_end & same_as_next)) {
+    return(list(paper = paper, text = text))
+  }
+  upper <- toupper(text)
   # Authors alone, joined forward to the first piece after their run, when that piece ends as Scopus ends.
   lone <- grepl(.ct_lone_author, text, perl = TRUE)
   run <- cumsum(!lone | !same_as_before)
   # The piece that ends each run of authors alone: the next piece, in the same paper.
-  target <- c(seq_len(n)[-1L], NA_integer_)
   run_end <- lone & !(c(lone[-1L], FALSE) & same_as_next)
   joins_target <- run_end & same_as_next & !c(lone[-1L], FALSE) & c(scopus_end[-1L], FALSE)
   # A run of authors alone is joined when its last piece is: told by the number of the run, not by a group per
@@ -109,7 +130,6 @@
   joined_run <- lone & run %in% run[joins_target]
   receives <- c(FALSE, joins_target[-n])
   # Vancouver volume and pages after a year.
-  year_end <- grepl("[.] (?:1[5-9]|20)[0-9]{2}(?: [A-Za-z]{3}(?:-[A-Za-z]{3})?(?: [0-9]{1,2})?)?$", text, perl = TRUE)
   volume_pages <- grepl("^(?:[0-9]+[A-Za-z]?(?: ?\\([^)]*\\))?|\\([^)]*\\)|(?i:suppl)[^:]*)? ?: ?[A-Za-z]?[0-9]+(?:[-\u2013][A-Za-z]?[0-9]+)?\\.?(?:\\s.*)?$",
                         text, perl = TRUE)
   vancouver_rest <- same_as_before & volume_pages & before(year_end)
@@ -148,6 +168,35 @@
                     format(nrow(data), big.mark = ",")))
   }
   cited
+}
+
+# Per-spelling counts for summaries. A paper belongs to exactly one block,
+# so both occurrence and distinct-paper counts are additive. Pairwise merges
+# avoid retaining all block tables or rehashing a growing total at each step.
+.ct_counts <- function(cells, sep, block = .ct_block) {
+  count <- \(first, last) {
+    if (last - first + 1L > block) {
+      mid <- first + (last - first) %/% 2L
+      left <- count(first, mid)
+      right <- count(mid + 1L, last)
+      text <- c(left$reference, right$reference)
+      distinct <- unique(text)
+      code <- match(text, distinct)
+      add <- \(a, b) as.vector(rowsum(c(a, b), code, reorder = FALSE))
+      if (!length(text)) return(left)
+      return(list(reference = distinct, citations = add(left$citations, right$citations),
+                  papers = add(left$papers, right$papers), citing = left$citing + right$citing))
+    }
+    cited <- .ct_split(cells[first:last], sep)
+    spellings <- unique(cited$reference)
+    code <- match(cited$reference, spellings)
+    once <- .bb_first_pairs(cited$paper, code, length(spellings))
+    list(reference = spellings, citations = tabulate(code, nbins = length(spellings)),
+         papers = tabulate(code[once], nbins = length(spellings)), citing = length(unique(cited$paper)))
+  }
+  result <- count(1L, length(cells))
+  if (!result$citing) .bad_input("`references` holds no reference")
+  result
 }
 
 # Initials, with stops ("C.", "D.M.", "J.-L.", "A.L") or without ("P", "RJW", "A-W").
@@ -665,10 +714,10 @@ reference_ranking <- function(data, field = c("article", "author", "source"), n 
     counted <- counted[!gone, , drop = FALSE]
     if (nrow(counted) == 0L) .bad_input("nothing is left after `remove`")
   }
-  counted$percent_papers <- 100 * counted$papers / citing
-  counted <- counted[order(-counted$citations, -counted$papers, counted[[label]], method = "radix"), , drop = FALSE]
-  counted <- data.frame(rank = as.integer(rank(-counted$citations, ties.method = "min")), counted, stringsAsFactors = FALSE)
-  shown <- .bb_head(counted, n)
+  take <- .bb_head(order(-counted$citations, -counted$papers, counted[[label]], method = "radix"), n)
+  shown <- counted[take, , drop = FALSE]
+  shown$percent_papers <- 100 * shown$papers / citing
+  shown <- data.frame(rank = as.integer(rank(-shown$citations, ties.method = "min")), shown, stringsAsFactors = FALSE)
   # The first author, year and DOI of a work are read for the rows shown only: reading every work is slow.
   if (field == "article") shown <- .cr_describe_works(shown)
   stopifnot("each row is cited at least once by at most every paper" =
@@ -705,7 +754,7 @@ reference_ranking <- function(data, field = c("article", "author", "source"), n 
   comma <- grepl(",", spellings, fixed = TRUE)
   free_text <- lettered & !comma & grepl("\\p{L}{3}", spellings, perl = TRUE)
   dated <- rep(FALSE, length(spellings))
-  dated[free_text] <- !is.na(.rf_parse(spellings[free_text])$year)
+  dated[free_text] <- !is.na(.rf_dates(spellings[free_text])$year)
   !(lettered & (comma | dated)) & is.na(.ct_identifier(spellings))
 }
 
@@ -944,19 +993,23 @@ reference_years <- function(data, cited_span = NULL, median_window = c("centered
       !any(is.nan(cited_span)) && (anyNA(cited_span) || cited_span[1L] <= cited_span[2L])
     if (!ok) .bad_input("`cited_span` must be two years, the first and the last, such as c(1900, 2020); NA leaves an end open")
   }
-  cited <- .ct_references(data, "CR", sep, "reference_years")
-  spellings <- unique(cited$reference)
-  code <- match(cited$reference, spellings)
-  year_of <- .rf_parse(spellings)$year
-  year <- year_of[code]
+  .bb_one_string(sep, "sep")
+  .bb_needs(data, "CR")
+  cited <- .ct_counts(data$CR, sep)
+  without <- nrow(data) - cited$citing
+  if (without > 0L) {
+    message(sprintf("reference_years: %s of %s papers have no references", format(without, big.mark = ","),
+                    format(nrow(data), big.mark = ",")))
+  }
+  year <- .rf_dates(cited$reference)$year
   undated <- is.na(year)
   if (all(undated)) .bad_input("no reference has a year in brackets, such as (2010)")
   if (any(undated)) {
     message(sprintf("reference_years: %s of %s references have no year and are left out",
-                    format(sum(undated), big.mark = ","), format(length(year), big.mark = ",")))
+                    format(sum(cited$citations[undated]), big.mark = ","), format(sum(cited$citations), big.mark = ",")))
   }
   years <- seq(min(year, na.rm = TRUE), max(year, na.rm = TRUE))
-  counts <- tabulate(match(year[!undated], years), nbins = length(years))
+  counts <- as.integer(.bb_sum_by(cited$citations[!undated], match(year[!undated], years), length(years)))
   medians <- .ct_medians(counts, median_window)
   deviation <- counts - medians
   rising <- c(FALSE, deviation[-1L] > deviation[-length(deviation)])
@@ -967,9 +1020,8 @@ reference_years <- function(data, cited_span = NULL, median_window = c("centered
   to <- if (is.null(cited_span) || is.na(cited_span[2L])) Inf else cited_span[2L]
   table <- table[table$year >= from & table$year <= to, , drop = FALSE]
   if (nrow(table) == 0L) .bad_input(sprintf("no reference has a year from %s to %s", format(from), format(to)))
-  once <- !duplicated(paste(cited$paper, code))
-  works <- data.frame(year = year_of, reference = spellings, citations = tabulate(code, nbins = length(spellings)),
-                      papers = tabulate(code[once], nbins = length(spellings)), stringsAsFactors = FALSE)
+  works <- data.frame(year = year, reference = cited$reference, citations = cited$citations,
+                      papers = cited$papers, stringsAsFactors = FALSE)
   works <- works[!is.na(works$year) & works$year >= from & works$year <= to, , drop = FALSE]
   works <- works[order(works$year, -works$citations, works$reference, method = "radix"), , drop = FALSE]
   rownames(works) <- NULL
@@ -1030,6 +1082,23 @@ reference_years <- function(data, cited_span = NULL, median_window = c("centered
   ids
 }
 
+# Positions of matching nonmissing keys, in left order then right order.
+# Expand only hits, using offsets instead of one list per key or occurrence.
+.ct_join_keys <- function(left, right) {
+  rows <- which(!is.na(right))
+  keys <- unique(right[rows])
+  code <- match(right[rows], keys)
+  size <- tabulate(code, nbins = length(keys))
+  group <- match(left, keys)
+  hit <- which(!is.na(group))
+  group <- group[hit]
+  if (!any(size > 1L)) return(list(left = hit, right = rows[group]))
+  n <- size[group]
+  start <- cumsum(size) - size
+  at <- rep.int(start[group], n) + sequence(n)
+  list(left = rep.int(hit, n), right = rows[order(code, method = "radix")[at]])
+}
+
 # Which references of the data point to which papers of the data, under the
 # rules of `by`, in that order: a reference matched by one rule is not tried
 # by the next. Returns the matched references (one row per reference and paper
@@ -1049,14 +1118,20 @@ reference_years <- function(data, cited_span = NULL, median_window = c("centered
   # Pairs of references and papers that share a key.
   pairs_of <- \(open, reference_key, paper_key) {
     paper_key[!is.na(paper_key) & !nzchar(paper_key)] <- NA_character_
-    papers_of <- split(seq_along(paper_key), paper_key)
-    hits <- papers_of[reference_key]
-    hits[is.na(reference_key)] <- list(NULL)
-    data.frame(spelling = rep.int(open, lengths(hits)), paper = as.integer(unlist(hits, use.names = FALSE)))
+    if (!length(open) || all(is.na(paper_key)) || all(is.na(reference_key))) return(no_pairs)
+    hits <- .ct_join_keys(reference_key, paper_key)
+    data.frame(spelling = open[hits$left], paper = hits$right)
   }
-  first <- vapply(strsplit(column("AU"), sep, fixed = TRUE), \(names) trimws(names[1L]), character(1))
-  paper_family <- .ct_family(first)
-  paper_year <- .bb_number(data$PY)
+  if ("title" %in% by) {
+    first <- .bb_on_unique(column("AU"), \(x) {
+      at <- regexpr(sep, x, fixed = TRUE)
+      cut <- which(at > 0L)
+      x[cut] <- substr(x[cut], 1L, at[cut] - 1L)
+      trimws(x)
+    })
+    paper_family <- .ct_family(first)
+    paper_year <- .bb_number(data$PY)
+  }
   # Each rule gives pairs of a distinct reference and a paper of the data.
   pairs_by <- list(
     doi = \(open) {
@@ -1064,7 +1139,7 @@ reference_years <- function(data, cited_span = NULL, median_window = c("centered
       paper_doi <- .ct_doi(column("DI"))
       # Only a reference with "10." in it can hold a DOI: the others are not parsed.
       with_doi <- open[grepl("10.", spellings[open], fixed = TRUE)]
-      reference_doi <- .ct_doi(.rf_parse(spellings[with_doi])$doi)
+      reference_doi <- .ct_doi(.rf_dois(spellings[with_doi]))
       by_doi <- pairs_of(with_doi, reference_doi, paper_doi)
       # A DOI of the old Wiley form holds ";" ("...3.0.CO;2-O"), which a list cut at ";" cannot keep: a reference
       # DOI with no ";" that a paper's DOI continues after a ";" names that paper, when exactly one paper's does.
@@ -1093,8 +1168,7 @@ reference_years <- function(data, cited_span = NULL, median_window = c("centered
         usable <- nzchar(paper_title) & !is.na(paper_year) & nzchar(paper_family)
         paper_key <- ifelse(usable, paste(paper_family, paper_year), NA_character_)
         text <- spellings[titled]
-        parsed <- .rf_parse(text)
-        candidate <- pairs_of(titled, paste(.ct_reference_family(text), parsed$year), paper_key)
+        candidate <- pairs_of(titled, paste(.ct_reference_family(text), .rf_dates(text)$year), paper_key)
         if (nrow(candidate) == 0L) no_pairs else {
           at <- match(candidate$spelling, titled)
           # The whole title of the paper, as words, in the title part of the reference (.ct_title_region(): after
@@ -1110,7 +1184,7 @@ reference_years <- function(data, cited_span = NULL, median_window = c("centered
           distinct <- unique(candidate$spelling)
           region <- .ct_title_region(spellings[distinct])[match(candidate$spelling, distinct)]
           # A reference that states a DOI other than the paper's is another work, whatever its title says.
-          doi_differs <- .ct_doi_conflict(.ct_doi(parsed$doi[at]), .ct_doi(column("DI"))[candidate$paper])
+          doi_differs <- .ct_doi_conflict(.ct_doi(.rf_dois(text[at])), .ct_doi(column("DI"))[candidate$paper])
           share_of <- \(rows, strip) {
             # The title as words in the part first (fast), where it lies only then.
             plain <- paste0(" ", gsub(" | ", " ", .ct_parts_key(region[rows], strip), fixed = TRUE), " ")
@@ -1147,16 +1221,19 @@ reference_years <- function(data, cited_span = NULL, median_window = c("centered
     pairs <- pairs_by[[rule]](open)
     rbind(done, data.frame(pairs, rule = rep(rule, nrow(pairs)), stringsAsFactors = FALSE))
   }, by, data.frame(spelling = integer(), paper = integer(), rule = character(), stringsAsFactors = FALSE))
+  # The same target can be indexed by both UT and PMID.
+  if (nrow(found)) found <- found[.bb_first_pairs(found$spelling, found$paper, nrow(data)), , drop = FALSE]
   found$candidates <- tabulate(found$spelling, nbins = length(spellings))[found$spelling]
   # Every appearance of a matched reference, with the paper it points to.
-  hits <- split(seq_len(nrow(found)), found$spelling)[as.character(code)]
-  row <- as.integer(unlist(hits, use.names = FALSE))
-  occurrence <- rep.int(seq_len(nrow(cited)), lengths(hits))
+  hits <- .ct_join_keys(code, found$spelling)
+  row <- hits$right
+  occurrence <- hits$left
   links <- data.frame(citing = cited$paper[occurrence], reference = cited$reference[occurrence],
                       cited = found$paper[row], rule = found$rule[row], candidates = found$candidates[row],
                       stringsAsFactors = FALSE)
   own <- links$citing == links$cited
-  matched_rule <- found$rule[match(code, found$spelling)]
+  matched <- match(code, found$spelling)
+  matched_rule <- found$rule[matched]
   # A reference that points only to its own paper is not a citation of another paper.
   own_reference <- tabulate(occurrence[own], nbins = nrow(cited)) > 0L &
     tabulate(occurrence[!own], nbins = nrow(cited)) == 0L
@@ -1166,7 +1243,7 @@ reference_years <- function(data, cited_span = NULL, median_window = c("centered
   links <- links[!own, , drop = FALSE]
   rules <- c(by, "none")
   rule_of <- ifelse(is.na(matched_rule), "none", matched_rule)
-  ambiguous <- found$candidates[match(code, found$spelling)] > 1L
+  ambiguous <- found$candidates[matched] > 1L
   summary <- data.frame(rule = rules,
                         references = vapply(rules, \(r) sum(rule_of == r), integer(1)),
                         percent_references = vapply(rules, \(r) 100 * mean(rule_of == r), numeric(1)),
@@ -1174,7 +1251,7 @@ reference_years <- function(data, cited_span = NULL, median_window = c("centered
                         several_papers = vapply(rules, \(r) sum(rule_of == r & ambiguous %in% TRUE), integer(1)),
                         stringsAsFactors = FALSE)
   rownames(summary) <- NULL
-  distinct <- !duplicated(paste(links$citing, links$cited))
+  distinct <- .bb_first_pairs(links$citing, links$cited, nrow(data))
   message(sprintf(paste0("%s: %s of %s references (%.1f%%) point to a paper of the data: %s; ",
                          "%s point only to their own paper and are left out; %s point to several papers whose titles ",
                          "match equally well (each kept, see `several_papers`); ",
@@ -1429,7 +1506,7 @@ reference_match <- function(data, by = c("doi", "title"), id = NULL, strip_quote
   }
   ids <- .ct_ids(data, id, caller)
   found <- .ct_match(data, by, sep, strip_quotes, ids, caller)
-  links <- found$links[!duplicated(paste(found$links$citing, found$links$cited)), , drop = FALSE]
+  links <- found$links[.bb_first_pairs(found$links$citing, found$links$cited, nrow(data)), , drop = FALSE]
   pointed <- split(ids[links$cited], factor(links$citing, levels = seq_len(nrow(data))))
   have <- \(tag) tag %in% names(data)
   papers <- data.frame(id = ids, stringsAsFactors = FALSE)

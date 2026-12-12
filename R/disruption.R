@@ -42,7 +42,7 @@
                            "outside the data, not as citations of each"), format(nrow(tied), big.mark = ",")))
   }
   itself <- matched$itself
-  pieces <- .ct_split(data$CR, sep, strip_quotes = TRUE)
+  pieces <- matched$cited
   texts <- unique(pieces$reference)
   # Each distinct reference is read once, in parts of about equal size, one part per process; the keys are made
   # from all of them together (.rf_work() compares the volumes of a key across references).
@@ -53,7 +53,8 @@
   caller = "citation_disruption"))
   work <- .rf_work(parsed, identity)
   works <- unique(work[!is.na(work)])
-  code_of <- \(text) match(work, works)[match(text, texts)]
+  codes <- match(work, works)
+  code_of <- \(text) codes[match(text, texts)]
   pieces$code <- code_of(pieces$reference)
   pieces <- pieces[!is.na(pieces$code), , drop = FALSE]
   # A reference without a key ("10.1234/123", a DOI alone) is still a citation when it is matched to a paper.

@@ -265,9 +265,12 @@ of this is checked. \code{check_memory = FALSE} reads without asking.
 \code{drop} and \code{keep} make the result smaller. For a Scopus CSV the header
 is read first and a column that is not wanted is passed over by the
 parser: it is never held in memory, nor repaired. The columns the
-reading itself needs (the year, the citation count, the names of the
-authors and the record ID) are read all the same and left out at the
-end. Every other format is parsed whole, as text, and a column is left
+reading itself needs (year, citation count and record ID) are read
+for diagnostics. Author names are derived only when requested. For a
+projected Scopus CSV of at least 32 MiB without a cache, the memory
+estimate uses a sample of 128 records. A cache hit budgets for loading
+the complete saved table. Estimates depend on record lengths and can
+differ from actual memory use. Every other format is parsed whole, as text, and a column is left
 out once its file is read. Messages that count repaired cells count the
 columns that were read.
 }

@@ -70,14 +70,20 @@
   first <- substr(column, 1L, 1L)
   spaced <- known & !empty & (first == " " | first == "\t" | first == "\n" | first == "\r")
   if (any(spaced)) empty[spaced] <- !nzchar(trimws(column[spaced]))
-  column[empty] <- NA_character_
+  if (any(empty)) column[empty] <- NA_character_
   column
 }
 
-# The columns the reading itself needs: they are read whatever is left out, and left out at the end.
-.sc_csv_needed <- c("year", "cited_by_count", "authors_raw", "source_id")
-# Without the full names the names with initials are needed, and the identifiers that say how many they are.
-.sc_csv_reads <- \(tidy) c(.sc_csv_needed, if (!"authors_raw" %in% tidy) c("authors_short", "author_ids"))
+# Derive bylines only when requested. A projected read still reports bad years,
+# invalid citation counts and duplicate record IDs.
+.sc_csv_reads <- function(tidy, drop, only) {
+  wanted <- if (is.null(only)) setdiff(c(tidy, "authors", "authors_raw"), drop) else only
+  authors <- "authors" %in% wanted
+  initials <- !"authors_raw" %in% tidy && "authors_short" %in% tidy
+  convert <- initials && (authors || any(c("authors_raw", "authors_short", "author_ids", "authors_with_addresses") %in% wanted))
+  c("year", "cited_by_count", "source_id", if (authors) "authors_raw",
+    if (convert) c("authors_short", "author_ids"))
+}
 
 # The export of Scopus before 2023 separates the authors with a comma, which also stands before a suffix
 # ("Berg C., Jones L., II, Day M."), ends the identifiers with ";" and writes "Vale, V., Lund University"
@@ -91,14 +97,22 @@
   if ("author_ids" %in% names(papers)) {
     papers$author_ids <- gsub(";[[:space:]]*", "; ", sub(";[[:space:]]*$", "", papers$author_ids))
   }
-  if (any(grepl(";", names_short, fixed = TRUE))) return(papers)
+  modern <- grepl(";", names_short, fixed = TRUE)
+  # A combined export can mix byline formats. In a modern file, only convert
+  # comma bylines when multiple identifiers confirm multiple authors.
+  old <- if (any(modern)) {
+    if (!"author_ids" %in% names(papers)) return(papers)
+    !modern & grepl(";", papers$author_ids, fixed = TRUE)
+  } else rep(TRUE, length(names_short))
+  if (!any(old)) return(papers)
   # One identifier is one author, whatever commas the name has.
   one <- if ("author_ids" %in% names(papers)) !is.na(papers$author_ids) & !grepl(";", papers$author_ids, fixed = TRUE) else FALSE
-  apart <- gsub(sprintf(",[[:space:]]+(?!%s(?:,|$))", .sc_suffix), "; ", names_short, perl = TRUE)
-  papers$authors_short <- ifelse(one, names_short, apart)
+  change <- old & !one
+  papers$authors_short[change] <- gsub(sprintf(",[[:space:]]+(?!%s(?:,|$))", .sc_suffix), "; ",
+                                      names_short[change], perl = TRUE)
   if ("authors_with_addresses" %in% names(papers)) {
-    papers$authors_with_addresses <- gsub(sprintf("(^|;[[:space:]]*)([^,;]+),[[:space:]]+(%s)(?=,|;|$)", .sc_initials),
-                                          "\\1\\2 \\3", papers$authors_with_addresses, perl = TRUE)
+    papers$authors_with_addresses[old] <- gsub(sprintf("(^|;[[:space:]]*)([^,;]+),[[:space:]]+(%s)(?=,|;|$)", .sc_initials),
+                                          "\\1\\2 \\3", papers$authors_with_addresses[old], perl = TRUE)
   }
   papers
 }
@@ -112,9 +126,10 @@
 
 # `drop` names the columns of the result to leave out. The header is read first and each of its columns given
 # its tidy name, so that a column left out is not parsed at all: the references alone are two thirds of a Scopus
-# export. The columns a derivation needs (.sc_csv_needed) are read all the same and left out once it is done.
+# export. The columns a derivation needs (.sc_csv_reads) are read all the same and left out once it is done.
 # `only` names the columns to keep instead, and every other one is left out in the same way.
 .sc_csv_tidy <- function(file, drop = NULL, threads = 1L, fast = requireNamespace("data.table", quietly = TRUE), only = NULL) {
+  authors <- if (is.null(only)) !"authors" %in% drop else "authors" %in% only
   header <- .sc_csv_header(file, fast)
   fields <- length(header)
   # Two columns never share a name ("X-Y" and "X Y" are x_y and x_y_1): the second is not lost when the columns
@@ -123,7 +138,7 @@
   numbered <- tidy[tidy != .rd_plain_names(header, .sc_csv_fields)]
   # `only` names the columns wanted: every other column of the file is left out.
   if (!is.null(only)) drop <- setdiff(tidy, only)
-  keep <- !tidy %in% setdiff(drop, .sc_csv_reads(tidy))
+  keep <- !tidy %in% setdiff(drop, .sc_csv_reads(tidy, drop, only))
   raw <- .sc_csv_raw(file, threads, keep, fast)
   if (ncol(raw) != sum(keep)) {
     # The records do not have the columns of the header (a file cut or put together by hand): every column is read.
@@ -131,14 +146,15 @@
     tidy <- .rd_names(names(raw), .sc_csv_fields)
     numbered <- tidy[tidy != .rd_plain_names(names(raw), .sc_csv_fields)]
     if (!is.null(only)) drop <- setdiff(tidy, only)
-    keep <- !tidy %in% setdiff(drop, .sc_csv_reads(tidy))
+    keep <- !tidy %in% setdiff(drop, .sc_csv_reads(tidy, drop, only))
     fields <- ncol(raw)
     raw <- raw[keep]
   }
   if (nrow(raw) == 0L) .bad_input(sprintf("no record found in %s", file))
   names(raw) <- tidy[keep]
   papers <- raw
-  papers[] <- lapply(raw, .sc_blank_to_na)
+  rm(raw)
+  for (j in seq_along(papers)) papers[[j]] <- .sc_blank_to_na(papers[[j]])
   have <- \(column) if (column %in% names(papers)) papers[[column]] else rep(NA_character_, nrow(papers))
   # "& amp;" is looked for only in the cells that hold "amp;" at all.
   held <- lapply(papers, \(column) which(grepl("amp;", column, fixed = TRUE)))
@@ -164,11 +180,13 @@
   # The names as written in full; Scopus puts each author's identifier after the
   # name, which is kept in `author_ids` and in `authors_raw`. An export without the full names (the layout of
   # Scopus before 2023, or the box not ticked) has the names with initials only: `authors` is made from them.
-  initials <- !"authors_raw" %in% names(papers) && "authors_short" %in% names(papers)
+  initials <- !"authors_raw" %in% tidy && "authors_short" %in% names(papers)
   if (initials) papers <- .sc_names_with_initials(papers)
-  listed <- if (initials) .sc_surname_first(papers$authors_short) else gsub("[[:space:]]*\\([0-9]+\\)", "", have("authors_raw"))
-  listed[grepl("^\\[No author", listed)] <- NA_character_
-  papers$authors <- .bb_plain_names(.bb_full_names(listed))
+  if (authors) {
+    listed <- if (initials) .sc_surname_first(papers$authors_short) else gsub("[[:space:]]*\\([0-9]+\\)", "", have("authors_raw"))
+    listed[grepl("^\\[No author", listed)] <- NA_character_
+    papers$authors <- .bb_plain_names(.bb_full_names(listed))
+  }
   papers$file <- basename(file)
   # One reference between two "; ", the authors inside a reference joined by ",": see .rf_scopus_repair().
   if ("references" %in% names(papers)) papers$references <- .rf_scopus_repair(papers$references)$references

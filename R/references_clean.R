@@ -41,9 +41,22 @@
   lone_author <- "(?:^|;)\\s*[^,;()0-9]{1,80}\\s*;"
   # And the references of the cell end at their years: a year in brackets is followed by ";" at least as
   # often as by anything else (the last reference ends the cell). The older form puts the year in the middle.
-  years <- lengths(regmatches(cells, gregexpr("\\(\\d{4}\\)", cells, perl = TRUE)))
-  ends <- lengths(regmatches(cells, gregexpr("\\(\\d{4}\\)\\s*;", cells, perl = TRUE)))
-  new_form <- !is.na(cells) & years > 0L & ends >= (years - 1L) / 2 & grepl(lone_author, cells, perl = TRUE)
+  # Count years only in possible new-style cells. Keep match lists bounded
+  # even when every record holds dozens of references.
+  possible <- which(grepl(lone_author, cells, perl = TRUE))
+  new_form <- logical(length(cells))
+  if (length(possible)) {
+    for (i in seq.int(1L, length(possible), by = 10000L)) {
+      at <- possible[i:min(i + 9999L, length(possible))]
+      count <- \(pattern) {
+        hits <- gregexpr(pattern, cells[at], perl = TRUE)
+        lengths(hits) - (vapply(hits, '[', integer(1), 1L) < 0L)
+      }
+      years <- count("\\(\\d{4}\\)")
+      ends <- count("\\(\\d{4}\\)\\s*;")
+      new_form[at] <- years > 0L & ends >= (years - 1L) / 2
+    }
+  }
   if (any(new_form)) {
     marked <- gsub("\\((\\d{4})\\)\\s*;\\s*", "(\\1)\r", cells[new_form], perl = TRUE)
     marked <- gsub("\\s*;\\s*", ", ", marked, perl = TRUE)
@@ -144,12 +157,13 @@
 #           Vancouver), without a final year in brackets; after the year in Web of Science (source, volume,
 #           page). Letters and digits only, capitals.
 #   doi:    any form that writes one; signs after it and an unopened ")" are not part of it.
-.rf_parse <- function(reference) {
+.rf_dates <- function(reference) {
   # The patterns are matched without case, not on a copy of every reference in capitals: a reference is long,
   # and only the short pieces read from it are put in capitals.
   year <- rep(NA_integer_, length(reference))
   wos <- grepl(.rf_wos_form, reference, perl = TRUE)
   year[wos] <- as.integer(sub("^(?:[^,()]*, )?((?:1[5-9]|20)[0-9]{2})(?:,.*)?$", "\\1", reference[wos], perl = TRUE))
+  if (all(wos)) return(list(year = year, wos = wos, vancouver = rep(FALSE, length(year))))
   # Scopus: the last year in brackets with no bracket after it.
   dated <- !wos & grepl("\\((?:1[5-9]|20)[0-9]{2}\\)[^(]*$", reference, perl = TRUE)
   year[dated] <- as.integer(sub("^.*\\(((?:1[5-9]|20)[0-9]{2})\\)[^(]*$", "\\1", reference[dated], perl = TRUE))
@@ -162,11 +176,30 @@
   vancouver_year <- paste0("(?:^|[.;:] )((?:1[5-9]|20)[0-9]{2})", .rf_vancouver_date, "[;,:.]")
   vancouver <- is.na(year) & grepl(vancouver_year, reference, perl = TRUE)
   year[vancouver] <- as.integer(sub(paste0("^.*?", vancouver_year, ".*$"), "\\1", reference[vancouver], perl = TRUE))
+  list(year = year, wos = wos, vancouver = vancouver)
+}
+
+.rf_dois <- function(reference) {
   has_doi <- grepl("10\\.[0-9]{4,9}/", reference, perl = TRUE)
   doi <- rep(NA_character_, length(reference))
   # Web of Science writes two DOIs of one work in brackets ("DOI [10.1/A, 10.2/B]"): the first is read.
   # The DOI token runs to a space or a comma: a ";" inside it ("...3.0.CO;2-O") is kept, one at its end is not.
   doi[has_doi] <- toupper(.rf_doi_signs(.rf_doi_end(sub("^.*?(10\\.[0-9]{4,9}/[^\\s,]+).*$", "\\1", reference[has_doi], perl = TRUE))))
+  doi
+}
+
+.rf_parse <- function(reference) {
+  if (length(reference) > .rr_lot) {
+    parts <- lapply(seq.int(1L, length(reference), by = .rr_lot), \(i) {
+      .rf_parse(reference[i:min(i + .rr_lot - 1L, length(reference))])
+    })
+    return(.bb_stack_frames(parts))
+  }
+  dates <- .rf_dates(reference)
+  year <- dates$year
+  wos <- dates$wos
+  vancouver <- dates$vancouver
+  doi <- .rf_dois(reference)
   paged <- !wos & grepl("(?i)PP?\\. ?[A-Z]?[0-9]+", reference, perl = TRUE)
   page <- rep(NA_character_, length(reference))
   page[paged] <- toupper(sub("(?i)^.*PP?\\. ?([A-Z]?[0-9]+).*$", "\\1", reference[paged], perl = TRUE))
@@ -193,9 +226,9 @@
   wos_volume <- wos & grepl("(?i), V[0-9][A-Za-z0-9-]*(?:,|$)", reference, perl = TRUE)
   volume[wos_volume] <- toupper(sub("(?i)^.*?, V([0-9][A-Za-z0-9-]*)(?:,.*)?$", "\\1", reference[wos_volume], perl = TRUE))
   # The authors lead the reference, each "Family I.,"; the first is the key.
-  authors <- regmatches(reference, regexpr("^(?:[\\p{L}][\\p{L}'\u2019 .-]*?,? (?:\\p{Lu}\\.[ -]?)+, ?)+", reference,
-                                           perl = TRUE))
-  led <- grepl("^(?:[\\p{L}][\\p{L}'\u2019 .-]*?,? (?:\\p{Lu}\\.[ -]?)+, ?)+", reference, perl = TRUE)
+  author_end <- regexpr("^(?:[\\p{L}][\\p{L}'\u2019 .-]*?,? (?:\\p{Lu}\\.[ -]?)+, ?)+", reference, perl = TRUE)
+  authors <- regmatches(reference, author_end)
+  led <- !is.na(author_end) & author_end > 0L
   block <- rep("", length(reference))
   block[led] <- authors
   # "Family I." or, in older exports, "Family, I.": up to the comma after the initials.
@@ -337,7 +370,7 @@
     pairs_of(open, year_key(parsed$year, "P", parsed$page), year_key(paper_year, "P", paper_page)),
     pairs_of(open, year_key(parsed$year, "P", parsed$page), year_key(paper_year, "P", paper_number)),
     pairs_of(open[!paged], year_key(parsed$year[!paged], "V", parsed$volume[!paged]), year_key(paper_year, "V", paper_volume)))
-  candidate <- unique(candidate)
+  candidate <- candidate[.bb_first_pairs(candidate$spelling, candidate$paper, nrow(data)), , drop = FALSE]
   if (nrow(candidate) == 0L) return(candidate)
   at <- match(candidate$spelling, open)
   source_text <- .rf_source(text)[at]
@@ -459,8 +492,8 @@
   spellings <- unique(cited$reference)
   parsed <- .rf_parse(spellings)
   code <- match(cited$reference, spellings)
-  parsed$papers <- tabulate(code[.bb_first_of(cited$paper, code)], nbins = length(spellings))
-  list(cited = cited, parsed = parsed, code = match(cited$reference, spellings))
+  parsed$papers <- tabulate(code[.bb_first_pairs(cited$paper, code, length(spellings))], nbins = length(spellings))
+  list(cited = cited, parsed = parsed, code = code)
 }
 
 # The form of every spelling: the spelling of its group that most papers use; the
@@ -490,11 +523,9 @@
     said()
     return(.rf_rewritten(papers, cleaned, "reference_clean"))
   }
-  once <- !duplicated(paste(distinct$cited$paper, cleaned))
-  joined <- vapply(split(cleaned[once], distinct$cited$paper[once]), paste, character(1), collapse = paste0(sep, " "))
+  once <- .bb_first_pairs(distinct$cited$paper, match(kept, form)[distinct$code], length(form))
   if (!"references_original" %in% names(papers)) papers$references_original <- papers$references
-  papers$references <- NA_character_
-  papers$references[as.integer(names(joined))] <- joined
+  papers$references <- .rd_collect(distinct$cited$paper[once], cleaned[once], nrow(papers), paste0(sep, " "))
   said()
   papers
 }
@@ -562,18 +593,36 @@ reference_list <- function(data, n = 20, sep = ";") {
   if (from_table) .bb_one_string(sep, "sep")
   papers <- if (from_table) data else .rf_check(data, 1, 1, sep)
   n <- .bb_n(n %||% Inf)
-  distinct <- .rf_distinct(papers, sep)
-  parsed <- distinct$parsed
-  # The papers with a reference read in them: a cell of separators alone holds none.
-  citing <- length(unique(distinct$cited$paper))
-  parsed <- parsed[order(-parsed$papers, parsed$reference), ]
+  if (from_table) {
+    long <- unclass(data)$references
+    spellings <- unique(long$reference)
+    code <- match(long$reference, spellings)
+    once <- .bb_first_pairs(long$paper, code, length(spellings))
+    frequency <- tabulate(code[once], nbins = length(spellings))
+    citing <- length(unique(long$paper))
+  } else {
+    counts <- .ct_counts(papers$references, sep)
+    spellings <- counts$reference
+    frequency <- counts$papers
+    citing <- counts$citing
+  }
+  # The parser is needed for the displayed spellings alone.
+  # Locale collation is needed only within the retained frequency levels.
+  candidates <- seq_along(frequency)
+  if (n < length(frequency)) {
+    threshold <- -sort.int(-frequency, partial = n)[n]
+    candidates <- which(frequency >= threshold)
+  }
+  take <- candidates[.bb_head(order(-frequency[candidates], spellings[candidates]), n)]
+  parsed <- .rf_parse(spellings[take])
+  parsed$papers <- frequency[take]
   table <- data.frame(rank = rank(-parsed$papers, ties.method = "min"), name = parsed$reference,
                       first_author = parsed$first_author, year = parsed$year, page = parsed$page, doi = parsed$doi,
                       papers = parsed$papers, percent_papers = 100 * parsed$papers / citing, stringsAsFactors = FALSE)
   shown <- .bb_head(table, n)
   .bb_result(shown, "top", "references",
              sprintf("Cited references: %s of %s, cited by %s papers", format(nrow(shown), big.mark = ","),
-                     format(nrow(table), big.mark = ","), format(citing, big.mark = ",")), ranking = TRUE)
+                     format(length(spellings), big.mark = ","), format(citing, big.mark = ",")), ranking = TRUE)
 }
 
 .rf_read_sheet <- function(path) {

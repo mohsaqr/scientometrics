@@ -178,7 +178,7 @@ reference_read <- function(path, format = "auto", identity = c("work", "text"), 
     progress$tick(max(group))
     invisible(lapply(group, \(i) {
       message(sprintf("reference_read: %s: %s records, %s references", basename(files[i]),
-                      format(seen[[i]]$rows, big.mark = ","), format(seen[[i]]$pieces, big.mark = ",")))
+                      .bb_counted(seen[[i]]$rows), .bb_counted(seen[[i]]$pieces)))
     }))
     done <- max(group)
     if (!is.na(free) && done < of) {
@@ -202,22 +202,24 @@ reference_read <- function(path, format = "auto", identity = c("work", "text"), 
   # ---- the whole corpus: the keys with several volumes, then with several DOIs ---------------------------------
   ambiguous <- conflicting <- character()
   if (identity == "work") {
-    volumes <- do.call(rbind, lapply(seen, `[[`, "volumes"))
+    volumes <- .bb_stack_frames(lapply(seen, `[[`, "volumes"))
     ambiguous <- .rf_several(volumes$key, volumes$volume)
-    dois <- do.call(rbind, lapply(seen, `[[`, "dois"))
+    rm(volumes)
+    dois <- .bb_stack_frames(lapply(seen, `[[`, "dois"))
     conflicting <- .rf_several(.rf_work_volumes(dois$key, dois$volume, ambiguous), dois$doi)
     # Only the two sets of keys go on to the second reading.
-    rm(volumes, dois)
+    rm(dois)
   }
   undated <- sum(vapply(seen, `[[`, integer(1), "undated"))
   rm(seen)
   if (undated > 0L) {
-    message(sprintf("reference_read: %s references of papers without a year are left out", format(undated, big.mark = ",")))
+    message(sprintf("reference_read: %s references of papers without a year are left out", .bb_counted(undated)))
   }
   # ---- each file again: its rows of the table -------------------------------------------------------------------
   before <- c(0L, cumsum(rows))
   parts <- vector("list", of)
-  repeated <- 0
+  repeated <- citing <- undated_works <- unnamed <- 0
+  distinct <- vector("list", of)
   known <- list(work = character(), text = character())
   # What the table takes is counted from here: the reading of the files above has left its memory.
   used_before <- if (is.na(free)) NA_real_ else .rd_memory_used()
@@ -231,17 +233,21 @@ reference_read <- function(path, format = "auto", identity = c("work", "text"), 
     long <- data.frame(paper = before[i] + held$paper, reference = held$texts[held$at], citing_year = held$citing_year,
                        cited_year = held$cited_year[held$at], work = keys[held$at], stringsAsFactors = FALSE)
     if (!is.null(span)) long <- long[in_span(long$citing_year), , drop = FALSE]
-    again <- duplicated(long[c("paper", "work")]) & !is.na(long$work)
+    again <- .rf_repeats(long$paper, long$work)
     repeated <- repeated + sum(again)
-    long <- long[!again, , drop = FALSE]
+    if (any(again)) long <- long[!again, , drop = FALSE]
     if (spellings == "one") {
       new <- !is.na(long$work) & !long$work %in% known$work & !duplicated(long$work)
       known <- list(work = c(known$work, long$work[new]), text = c(known$text, long$reference[new]))
       named <- !is.na(long$work)
       long$reference[named] <- known$text[match(long$work[named], known$work)]
     }
+    citing <- citing + length(unique(long$paper))
+    undated_works <- undated_works + sum(is.na(long$cited_year))
+    unnamed <- unnamed + sum(is.na(long$work))
+    distinct[[i]] <- unique(long$work)
     parts[[i]] <- long
-    rm(held, long)
+    rm(held, long, keys, again)
     progress$tick(i)
     if (!is.na(free) && i < of) {
       # The next file is held as it was kept and as its rows of the table, both at once.
@@ -249,6 +255,8 @@ reference_read <- function(path, format = "auto", identity = c("work", "text"), 
                          "reference_read", by = 2)
     }
   }
+  works <- sum(!is.na(unique(unlist(distinct, use.names = FALSE))))
+  rm(distinct)
   holder <- new.env(parent = emptyenv())
   holder$frames <- parts
   rm(parts, known)
@@ -258,10 +266,10 @@ reference_read <- function(path, format = "auto", identity = c("work", "text"), 
   }
   rownames(long) <- NULL
   message(sprintf("reference_read: %s references in %s papers; %s distinct cited works (identity \"%s\"); %s references without a year; %s that name no work (no letter but a year or a page)%s%s",
-                  format(nrow(long), big.mark = ","), format(length(unique(long$paper)), big.mark = ","),
-                  format(length(unique(stats::na.omit(long$work))), big.mark = ","), identity,
-                  format(sum(is.na(long$cited_year)), big.mark = ","), format(sum(is.na(long$work)), big.mark = ","),
-                  if (repeated > 0) sprintf("; %s repeats of a work in one paper counted once", format(repeated, big.mark = ",")) else "",
+                  .bb_counted(nrow(long)), .bb_counted(citing),
+                  .bb_counted(works), identity,
+                  .bb_counted(undated_works), .bb_counted(unnamed),
+                  if (repeated > 0) sprintf("; %s repeats of a work in one paper counted once", .bb_counted(repeated)) else "",
                   if (length(conflicting) > 0L) sprintf("; %s keys held references with different DOIs (as parsed) and were split by DOI",
                                                         format(length(conflicting), big.mark = ",")) else ""))
   if (!is.null(ids)) {
@@ -270,12 +278,12 @@ reference_read <- function(path, format = "auto", identity = c("work", "text"), 
   # The rows are those of the span already (each file was cut as it was laid): what is kept is said.
   if (!is.null(span)) {
     message(sprintf("reference_read: the citing years %s to %s keep %s references in %s papers",
-                    format(min(long$citing_year)), format(max(long$citing_year)), format(nrow(long), big.mark = ","),
-                    format(length(unique(long$paper)), big.mark = ",")))
+                    format(min(long$citing_year)), format(max(long$citing_year)), .bb_counted(nrow(long)),
+                    .bb_counted(citing)))
   }
   .bb_result(long, "reference_table", "references",
-             sprintf("%s references to %s cited works, identity \"%s\"", format(nrow(long), big.mark = ","),
-                     format(length(unique(stats::na.omit(long$work))), big.mark = ","), identity),
+             sprintf("%s references to %s cited works, identity \"%s\"", .bb_counted(nrow(long)),
+                     .bb_counted(works), identity),
              list(identity = identity)) |>
     .bb_done(progress)
 }
@@ -303,20 +311,27 @@ reference_read <- function(path, format = "auto", identity = c("work", "text"), 
   pieces <- .ct_split(cells, sep)
   pieces$citing_year <- years[pieces$paper]
   undated <- sum(is.na(pieces$citing_year))
-  pieces <- pieces[!is.na(pieces$citing_year), , drop = FALSE]
+  if (undated) pieces <- pieces[!is.na(pieces$citing_year), , drop = FALSE]
   texts <- unique(pieces$reference)
-  # The distinct texts are read some thousands at a time, and of each lot the year and the parts of the key alone
-  # are kept: what the parser makes besides (the title, the body) is never held for the whole file.
-  lots <- split(seq_along(texts), ceiling(seq_along(texts) / .rr_lot))
-  read <- lapply(lots, \(rows) {
-    parsed <- .rf_parse(texts[rows])[c("reference", "family", "year", "page", "volume", "doi", "title_start")]
-    c(list(cited_year = parsed$year), .rf_work_parts(parsed, identity))
-  })
-  joined <- \(name) unlist(lapply(read, `[[`, name), use.names = FALSE)
-  named <- if (length(read) > 0L) setdiff(names(read[[1L]]), "cited_year") else character()
+  read <- .rf_read_parts(texts, identity)
   list(rows = rows, ids = ids, stated = stated, undated = undated, paper = pieces$paper, citing_year = pieces$citing_year,
-       at = match(pieces$reference, texts), texts = texts, cited_year = joined("cited_year") %||% integer(),
-       parts = lapply(stats::setNames(nm = named), joined))
+       at = match(pieces$reference, texts), texts = texts, cited_year = read$cited_year, parts = read$parts)
+}
+
+# Retain only the fields needed for global identity resolution. Workers process
+# bounded batches, so title and body strings can be released after each batch.
+.rf_read_parts <- function(texts, identity, cores = 1, caller = "reference_read") {
+  if (!length(texts)) return(list(cited_year = integer(), parts = list()))
+  width <- min(.rr_lot, ceiling(length(texts) / cores))
+  starts <- seq.int(1L, length(texts), by = width)
+  read <- .bb_parallel(starts, \(i) {
+    text <- texts[i:min(i + width - 1L, length(texts))]
+    parsed <- if (identity == "text") list(reference = text, year = .rf_dates(text)$year) else .rf_parse(text)
+    c(list(cited_year = parsed$year), .rf_work_parts(parsed, identity))
+  }, min(cores, length(starts)), each = 8 * as.numeric(utils::object.size(texts)) / length(starts), caller = caller)
+  joined <- \(name) unlist(lapply(read, '[[', name), use.names = FALSE)
+  named <- setdiff(names(read[[1L]]), "cited_year")
+  list(cited_year = joined("cited_year"), parts = lapply(stats::setNames(nm = named), joined))
 }
 
 # How many distinct references are read at a time.
@@ -330,8 +345,13 @@ reference_read <- function(path, format = "auto", identity = c("work", "text"), 
 
 # The distinct rows of `pairs` that state a value in `column`.
 .rr_distinct <- function(pairs, column) {
-  stated <- pairs[!is.na(pairs[[column]]), , drop = FALSE]
-  stated <- stated[!duplicated(stated), , drop = FALSE]
+  stated <- if (anyNA(pairs[[column]])) pairs[!is.na(pairs[[column]]), , drop = FALSE] else pairs
+  if (nrow(stated)) {
+    first <- if (column == "volume") .bb_first_of(stated$key, stated$volume) else {
+      .bb_first_of(.bb_pair_key(stated$key, stated$volume), stated$doi)
+    }
+    if (!all(first)) stated <- stated[first, , drop = FALSE]
+  }
   rownames(stated) <- NULL
   stated
 }

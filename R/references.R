@@ -27,9 +27,8 @@
 # across all the references of a corpus (the volumes and the DOIs of a key) is left to .rf_work_keys(), so that a
 # corpus read file by file gets the keys of a corpus read at once.
 .rf_work_parts <- function(parsed, identity) {
-  letters_of <- .rf_letters(parsed$reference)
   no_work <- .rf_names_no_work(parsed$reference)
-  if (identity == "text") return(list(key = replace(letters_of, no_work, NA_character_)))
+  if (identity == "text") return(list(key = replace(.rf_letters(parsed$reference), no_work, NA_character_)))
   # A family name holds no digits: where the parser took the year with the name ("AI (2001)" gives "AI2001"),
   # the digits are dropped, so that the key does not hold the year twice.
   family <- gsub("\\p{N}", "", parsed$family, perl = TRUE)
@@ -43,17 +42,20 @@
   doi <- parsed$doi %||% rep(NA_character_, length(key))
   doi[open | no_work] <- NA_character_
   # The letters of the text are the key of an open reference alone: the others do not carry them.
-  list(key = key, volume = volume, doi = doi, open = open, no_work = no_work, letters = replace(letters_of, !open, NA_character_))
+  letters <- rep(NA_character_, length(key))
+  letters[open] <- .rf_letters(parsed$reference[open])
+  list(key = key, volume = volume, doi = doi, open = open, no_work = no_work, letters = letters)
 }
 
 # The keys under which more than one distinct `value` is stated (a missing value is none).
 .rf_several <- function(key, value) {
-  stated <- !is.na(value)
-  # A pair is told by two numbers (which key, which value), not by a text pasted of both.
-  keys <- unique(key[stated])
-  pairs <- !duplicated(data.frame(key = match(key[stated], keys), value = match(value[stated], unique(value[stated]))))
-  once <- key[stated][pairs]
-  unique(once[duplicated(once)])
+  if (anyNA(value)) {
+    stated <- which(!is.na(value))
+    key <- key[stated]
+    value <- value[stated]
+  }
+  # A conflict exists exactly when some stated value differs from the first.
+  unique(key[value != value[match(key, key)]])
 }
 
 # One first author, year and first page in two volumes are two works ("V33, P74" and "V34, P74"; the volume
@@ -61,6 +63,7 @@
 # its key's only volume; under a key with several volumes (`ambiguous`) it cannot be placed and keeps the key
 # without one.
 .rf_work_volumes <- function(key, volume, ambiguous) {
+  if (!length(ambiguous)) return(key)
   split <- !is.na(volume) & key %in% ambiguous
   key[split] <- paste0(key[split], "|V", toupper(volume[split]))
   key
@@ -73,8 +76,10 @@
 # state one DOI, or none, is not split. The DOIs are those .rf_parse() reads.
 .rf_work_keys <- function(parts, ambiguous, conflicting) {
   key <- .rf_work_volumes(parts$key, parts$volume, ambiguous)
-  split_doi <- !is.na(parts$doi) & key %in% conflicting
-  key[split_doi] <- paste0(key[split_doi], "|D", toupper(parts$doi[split_doi]))
+  if (length(conflicting)) {
+    split_doi <- !is.na(parts$doi) & key %in% conflicting
+    key[split_doi] <- paste0(key[split_doi], "|D", toupper(parts$doi[split_doi]))
+  }
   key[parts$open] <- parts$letters[parts$open]
   key[parts$no_work] <- NA_character_
   attr(key, "split_by_doi") <- length(conflicting)
@@ -92,6 +97,7 @@
 
 # The rows that name a work; none is a broken contract for every verb that counts works.
 .rf_named <- function(long) {
+  if (nrow(long) && !anyNA(long$work)) return(long)
   named <- long[!is.na(long$work), , drop = FALSE]
   if (nrow(named) == 0L) .bad_input("no reference names a cited work (each is a year alone or has no year)")
   named
@@ -130,31 +136,66 @@
   .rf_keyed(pieces, identity, caller, cores)
 }
 
+# Split the pair hash at paper boundaries so it never needs all occurrences.
+# A table edited into a different order still gets global deduplication.
+.rf_repeats <- function(paper, work, block = 500000L) {
+  n <- length(paper)
+  if (n <= block || is.unsorted(paper)) return(!.bb_first_of(paper, work) & !is.na(work))
+  repeated <- logical(n)
+  ends <- .rf_ends(paper, block)
+  start <- 1L
+  for (end in ends) {
+    at <- start:end
+    repeated[at] <- !.bb_first_of(paper[at], work[at]) & !is.na(work[at])
+    start <- end + 1L
+  }
+  repeated
+}
+
+# End offsets of batches of sorted occurrences, never splitting one paper.
+.rf_ends <- function(paper, block) {
+  n <- length(paper)
+  ends <- integer(ceiling(n / block))
+  start <- 1L
+  i <- 0L
+  while (start <= n) {
+    end <- min(n, start + block - 1L)
+    while (end < n && paper[end] == paper[end + 1L]) {
+      next_rows <- (end + 1L):min(end + block, n)
+      end <- end + match(TRUE, paper[next_rows] != paper[end], nomatch = length(next_rows) + 1L) - 1L
+    }
+    i <- i + 1L
+    ends[i] <- end
+    start <- end + 1L
+  }
+  ends[seq_len(i)]
+}
+
 # The references of the papers (`paper`, `reference`, `citing_year`, and `id` when the table carries it), each
 # with the year and the key of the work it cites, one row per citing paper and cited work. It is the second half
 # of .rf_long(), apart so that a table whose texts were rewritten (reference_clean(), reference_resolve()) gets
 # its keys as the papers with those texts would.
 .rf_keyed <- function(pieces, identity, caller, cores = 1) {
-  # Each distinct reference text is read once; with several cores, in as many parts at once. The keys are
-  # made from all of them together (.rf_work() compares the volumes of a key across references).
   texts <- unique(pieces$reference)
-  chunks <- split(seq_along(texts), ceiling(seq_along(texts) / ceiling(length(texts) / max(1, cores))))
-  # A process reads its part of the texts into seven columns of about the size of the texts.
-  read <- .bb_parallel(chunks, \(rows) {
-    .rf_parse(texts[rows])[c("reference", "family", "year", "page", "volume", "doi", "title_start")]
-  }, min(cores, length(chunks)), each = 8 * as.numeric(utils::object.size(texts)) / length(chunks), caller = caller)
-  parsed <- do.call(rbind, read)
+  read <- .rf_read_parts(texts, identity, cores, caller)
+  parts <- read$parts
+  keys <- if (identity == "text") parts$key else {
+    ambiguous <- .rf_several(parts$key, parts$volume)
+    conflicting <- .rf_several(.rf_work_volumes(parts$key, parts$volume, ambiguous), parts$doi)
+    .rf_work_keys(parts, ambiguous, conflicting)
+  }
   at <- match(pieces$reference, texts)
-  pieces$cited_year <- parsed$year[at]
-  keys <- .rf_work(parsed, identity)
+  pieces$cited_year <- read$cited_year[at]
+  rm(parts, read, texts)
   split_by_doi <- attr(keys, "split_by_doi") %||% 0L
   pieces$work <- keys[at]
-  repeated <- duplicated(pieces[c("paper", "work")]) & !is.na(pieces$work)
-  pieces <- pieces[!repeated, , drop = FALSE]
+  rm(at)
+  repeated <- .rf_repeats(pieces$paper, pieces$work)
+  if (any(repeated)) pieces <- pieces[!repeated, , drop = FALSE]
   rownames(pieces) <- NULL
   message(sprintf("%s: %s references in %s papers; %s distinct cited works (identity \"%s\"); %s references without a year; %s that name no work (no letter but a year or a page)%s%s",
                   caller, format(nrow(pieces), big.mark = ","), format(length(unique(pieces$paper)), big.mark = ","),
-                  format(length(unique(stats::na.omit(pieces$work))), big.mark = ","), identity,
+                  format(sum(!is.na(unique(keys))), big.mark = ","), identity,
                   format(sum(is.na(pieces$cited_year)), big.mark = ","), format(sum(is.na(pieces$work)), big.mark = ","),
                   if (any(repeated)) sprintf("; %s repeats of a work in one paper counted once", format(sum(repeated), big.mark = ",")) else "",
                   if (split_by_doi > 0L) sprintf("; %s keys held references with different DOIs (as parsed) and were split by DOI",
@@ -169,8 +210,8 @@
   pieces$reference <- reference
   long <- .rf_keyed(pieces[setdiff(names(pieces), c("cited_year", "work"))], identity, caller)
   .bb_result(long, "reference_table", "references",
-             sprintf("%s references to %s cited works, identity \"%s\"", format(nrow(long), big.mark = ","),
-                     format(length(unique(stats::na.omit(long$work))), big.mark = ","), identity),
+             sprintf("%s references to %s cited works, identity \"%s\"", .bb_counted(nrow(long)),
+                     .bb_counted(sum(!is.na(unique(long$work)))), identity),
              list(identity = identity))
 }
 
@@ -298,8 +339,8 @@ reference_extract <- function(data, identity = c("work", "text"), cores = 1, sep
   if (.rf_is_table(data)) .bad_input("`data` is already a table of references; give the papers")
   long <- .rf_input(data, identity, sep, span, "reference_extract", FALSE, id, cores)
   .bb_result(long, "reference_table", "references",
-             sprintf("%s references to %s cited works, identity \"%s\"", format(nrow(long), big.mark = ","),
-                     format(length(unique(stats::na.omit(long$work))), big.mark = ","), identity),
+             sprintf("%s references to %s cited works, identity \"%s\"", .bb_counted(nrow(long)),
+                     .bb_counted(sum(!is.na(unique(long$work)))), identity),
              list(identity = identity))
 }
 
@@ -349,9 +390,14 @@ reference_extract <- function(data, identity = c("work", "text"), cores = 1, sep
   # The papers of `span` are taken before the references are read: the works are told apart among the references
   # of those papers alone, as in the same call on the papers of those years. `paper` stays the row of the data
   # as given.
-  rows <- if (is.null(span)) seq_len(nrow(data)) else .rf_span_rows(data, span)
-  long <- .rf_long(data[rows, , drop = FALSE], identity, sep, caller, cores)
-  long$paper <- rows[long$paper]
+  if (is.null(span)) {
+    long <- .rf_long(data, identity, sep, caller, cores)
+  } else {
+    rows <- .rf_span_rows(data, span)
+    fields <- intersect(names(data), c("PY", "CR", "year", "references"))
+    long <- .rf_long(data[rows, fields, drop = FALSE], identity, sep, caller, cores)
+    long$paper <- rows[long$paper]
+  }
   if (!is.null(ids)) long <- data.frame(long["paper"], id = ids[long$paper], long[setdiff(names(long), "paper")],
                                         stringsAsFactors = FALSE)
   long
@@ -445,6 +491,72 @@ reference_extract <- function(data, identity = c("work", "text"), cores = 1, sep
   counted <- counted[order(counted$a, -counted$n, counted$b, method = "radix"), , drop = FALSE]
   counted <- counted[!duplicated(counted$a), , drop = FALSE]
   stats::setNames(counted$b, counted$a)
+}
+
+# Compute paper statistics and exact age histograms in batches. The histograms
+# combine across batches, so even the median needs no corpus-wide vector of ages.
+.rf_ages <- function(long, recent, old, window, block = 500000L) {
+  if (is.unsorted(long$paper)) {
+    fields <- intersect(c("paper", "id", "citing_year", "cited_year"), names(long))
+    long <- long[order(long$paper, method = "radix"), fields, drop = FALSE]
+  }
+  ends <- .rf_ends(long$paper, block)
+  starts <- c(1L, ends[-length(ends)] + 1L)
+  # Avoid a hash table sized for every citation to discover a few dozen years.
+  years <- sort(unique(unlist(lapply(seq_along(ends), \(i) {
+    unique(long$citing_year[starts[i]:ends[i]])
+  }), use.names = FALSE)))
+  batch <- lapply(seq_along(ends), \(i) {
+    rows <- starts[i]:ends[i]
+    group <- match(long$citing_year[rows], years)
+    paper <- long$paper[rows]
+    first <- if (anyNA(group)) .bb_first_of(paper, group) else .bb_first_pairs(paper, group, length(years))
+    papers <- tabulate(group[first], nbins = length(years))
+    references <- tabulate(group, nbins = length(years))
+    age <- long$citing_year[rows] - long$cited_year[rows]
+    outside <- !is.na(age) & (age < 0 | age > window)
+    at <- which(!is.na(age) & !outside)
+    age <- age[at]
+    paper <- paper[at]
+    hist <- if (length(at)) .rf_pairs_count(group[at], age) else data.frame(a = integer(), b = numeric(), n = integer())
+    last <- which(!duplicated(paper, fromLast = TRUE))
+    size <- diff(c(0L, last))
+    # Integer years give exact sums in a batch. For a table with edited,
+    # nonintegral ages, centre each observation before computing its variance.
+    sums <- \(x) diff(c(0, cumsum(x)[last]))
+    sums_age <- sums(age)
+    means <- sums_age / size
+    squares <- if (all(age == trunc(age)) && all(age <= 10000)) {
+      pmax(0, sums(age^2) - sums_age^2 / size)
+    } else sums((age - rep.int(means, size))^2)
+    variance <- squares / (size - 1L)
+    variance[size == 1L] <- NA_real_
+    first_row <- rows[at[last - size + 1L]]
+    each <- data.frame(paper = long$paper[first_row], year = long$citing_year[first_row],
+                       references = size, mean_age = means, sd_age = sqrt(variance))
+    each$cov_age <- rep(NA_real_, nrow(each))
+    positive <- means > 0
+    each$cov_age[positive] <- each$sd_age[positive] / means[positive]
+    if ("id" %in% names(long)) each <- data.frame(each["paper"], id = long$id[first_row], each[-1L])
+    list(hist = hist, papers = papers, references = references, each = each, outside = sum(outside))
+  })
+  total <- \(field) Reduce('+', lapply(batch, '[[', field))
+  hist <- .bb_stack_frames(lapply(batch, '[[', "hist"))
+  by_year <- split(seq_len(nrow(hist)), factor(hist$a, levels = seq_along(years)))
+  measured <- vapply(by_year, \(at) {
+    if (!length(at)) return(c(0, rep(NA_real_, 4L)))
+    at <- at[order(hist$b[at], method = "radix")]
+    ages <- hist$b[at]
+    count <- hist$n[at]
+    n <- sum(count)
+    middle <- findInterval(floor(c((n - 1) / 2, n / 2)), cumsum(count)) + 1L
+    c(n, sum(ages * count) / n, mean(ages[middle]), 100 * (sum(count[ages <= recent]) / n),
+      100 * (sum(count[ages >= old]) / n))
+  }, numeric(5), USE.NAMES = FALSE)
+  ages <- data.frame(year = years, papers = as.numeric(total("papers")), references = as.numeric(total("references")),
+                     dated = measured[1L, ], mean_age = measured[2L, ], median_age = measured[3L, ],
+                     price_index = measured[4L, ], percent_old = measured[5L, ])
+  list(ages = ages, papers = .bb_stack_frames(lapply(batch, '[[', "each")), outside = total("outside"))
 }
 
 #' Measure the age of cited references
@@ -572,44 +684,14 @@ reference_age <- function(data, recent = 5, old = 10, window = 100, identity = c
   .bb_whole(old, "old", least = 1)
   .bb_whole(window, "window", most = Inf)
   long <- .rf_input(.rf_cited(data, cited), identity, sep, span, "reference_age", given_identity, id)
-  long$age <- long$citing_year - long$cited_year
-  outside <- !is.na(long$age) & (long$age < 0 | long$age > window)
-  if (any(outside)) {
+  stats <- .rf_ages(long, recent, old, window)
+  ages <- stats$ages
+  papers <- stats$papers
+  years <- ages$year
+  if (stats$outside) {
     message(sprintf("reference_age: %s references with an age below 0 or above %s are left out of the ages",
-                    format(sum(outside), big.mark = ","), format(window)))
+                    format(stats$outside, big.mark = ","), format(window)))
   }
-  aged <- long[!is.na(long$age) & !outside, , drop = FALSE]
-  years <- sort(unique(long$citing_year))
-  # A measure of each citing year, NA for a year with nothing to measure.
-  each_year <- \(values, year, measure) {
-    vapply(split(values, factor(year, levels = years)), \(v) if (length(v)) measure(v) else NA_real_, numeric(1),
-           USE.NAMES = FALSE)
-  }
-  ages <- data.frame(year = years,
-                     papers = each_year(long$paper, long$citing_year, \(v) length(unique(v))),
-                     references = each_year(long$paper, long$citing_year, length),
-                     dated = as.numeric(tabulate(match(aged$citing_year, years), nbins = length(years))),
-                     mean_age = each_year(aged$age, aged$citing_year, mean),
-                     median_age = each_year(aged$age, aged$citing_year, stats::median),
-                     price_index = each_year(aged$age, aged$citing_year, \(v) 100 * mean(v <= recent)),
-                     percent_old = each_year(aged$age, aged$citing_year, \(v) 100 * mean(v >= old)))
-  per_paper <- split(aged$age, factor(aged$paper, levels = unique(aged$paper)))
-  first_row <- match(names(per_paper), as.character(aged$paper))
-  papers <- data.frame(paper = aged$paper[first_row], year = aged$citing_year[first_row],
-                       references = lengths(per_paper, use.names = FALSE),
-                       mean_age = vapply(per_paper, mean, numeric(1), USE.NAMES = FALSE),
-                       sd_age = vapply(per_paper, \(v) if (length(v) > 1L) stats::sd(v) else NA_real_, numeric(1),
-                                       USE.NAMES = FALSE))
-  # A double in every case, also with no paper (ifelse() of nothing is logical).
-  positive <- papers$mean_age > 0
-  papers$cov_age <- rep(NA_real_, nrow(papers))
-  papers$cov_age[positive] <- papers$sd_age[positive] / papers$mean_age[positive]
-  if ("id" %in% names(aged)) {
-    papers <- data.frame(papers["paper"], id = aged$id[first_row], papers[setdiff(names(papers), "paper")],
-                         stringsAsFactors = FALSE)
-  }
-  papers <- papers[order(papers$paper), , drop = FALSE]
-  rownames(papers) <- NULL
   .bb_result(ages, "reference_ages", "references",
              sprintf("Age of the references, %s to %s; recent: %s years or less", format(min(years)), format(max(years)),
                      format(recent)),
@@ -618,10 +700,9 @@ reference_age <- function(data, recent = 5, old = 10, window = 100, identity = c
 
 # The class of each unit in each year it appears (as authorship_turnover() reads authors): `newcomer` (first
 # year, seen later), `transient` (one year only), `terminator` (seen before, not after), `continuant`.
-.rf_demography <- function(unit, year, window) {
-  once <- .bb_first_of(unit, year)
-  seen <- data.frame(unit = unit[once], year = year[once], stringsAsFactors = FALSE)
-  seen <- seen[order(seen$unit, seen$year, method = "radix"), , drop = FALSE]
+.rf_demography <- function(counted, window) {
+  # .rf_by_year has already reduced and sorted the work-year pairs.
+  seen <- data.frame(unit = counted$work, year = counted$citing_year, stringsAsFactors = FALSE)
   rows <- nrow(seen)
   same <- seen$unit[-1L] == seen$unit[-rows]
   gap <- diff(seen$year)
@@ -747,7 +828,8 @@ reference_turnover <- function(data, window = NULL, n = 50, identity = c("work",
   observed <- range(long$citing_year)
   # A reference that names no work is not a work here.
   long <- .rf_named(long)
-  seen <- .rf_demography(long$work, long$citing_year, window)
+  counted <- .rf_by_year(long)
+  seen <- .rf_demography(counted, window)
   years <- sort(unique(seen$year))
   classes <- c("newcomers", "transients", "terminators", "continuants")
   counts <- unclass(table(factor(seen$year, levels = years), factor(seen$class, levels = classes)))
@@ -769,7 +851,6 @@ reference_turnover <- function(data, window = NULL, n = 50, identity = c("work",
     shared <- sum(before %in% sets[[i]])
     shared / (length(before) + length(sets[[i]]) - shared)
   }, numeric(1))
-  counted <- .rf_by_year(long)
   by_year <- split(counted, factor(counted$citing_year, levels = years))
   following <- match(years + 1, years)
   # The top works of each year, ranked by their counts this year and next; and whether works tied at the cut-off
@@ -970,10 +1051,15 @@ reference_survival <- function(data, buffer = 3, min_citations = 1, conf_level =
 # `years_cited` (distinct citing years). One row per work, in the order of first appearance.
 .rf_lives <- function(long) {
   code <- match(long$work, unique(long$work))
-  data.frame(first = as.vector(tapply(long$citing_year, code, min)),
-             last = as.vector(tapply(long$citing_year, code, max)),
-             citations = tabulate(code),
-             years_cited = as.vector(tapply(long$citing_year, code, \(y) length(unique(y)))))
+  by_year <- order(code, long$citing_year, method = "radix")
+  size <- tabulate(code)
+  last <- cumsum(size)
+  year <- long$citing_year[by_year]
+  group <- code[by_year]
+  n <- length(group)
+  changed <- c(TRUE, group[-1L] != group[-n] | year[-1L] != year[-n])
+  data.frame(first = year[last - size + 1L], last = year[last], citations = size,
+             years_cited = tabulate(group[changed], nbins = length(size)))
 }
 
 # One cohort of works (rows of .rf_lives() with `followed`, `ended`, `time`): its row of x$cohorts and its
@@ -1170,15 +1256,16 @@ reference_trajectories <- function(data, n = 20, min_citations = 10, identity = 
   }
   long <- long[dated & !early, , drop = FALSE]
   if (nrow(long) == 0L) .bad_input("no reference has a year at or before the year of the paper that cites it")
-  counted <- .rf_by_year(long)
-  totals <- tapply(counted$papers, counted$work, sum)
+  works <- unique(long$work)
+  totals <- stats::setNames(tabulate(match(long$work, works)), works)
   leaders <- .bb_head(names(totals)[order(-totals, names(totals), method = "radix")], n)
+  counted <- .rf_by_year(long[long$work %in% leaders, c("work", "citing_year"), drop = FALSE])
   # The year of a work is the year its references give most often.
   work_year <- .rf_mode_of(long$work, long$cited_year, leaders)
   # The margins of each cited year's table: the citations of all its works in each citing year. A work alone in
   # its cited year has nothing to be compared with (its expected counts are its own): it is not typed.
   columns <- .rf_pairs_count(long$cited_year, long$citing_year)
-  peers <- table(unique(long[c("work", "cited_year")])$cited_year)
+  peers <- table(long$cited_year[.bb_first_of(long$work, long$cited_year)])
   texts <- .rf_mode_of(long$work, long$reference, leaders)
   rows <- lapply(leaders, \(work) {
     own <- counted[counted$work == work, , drop = FALSE]
@@ -1325,7 +1412,8 @@ reference_concentration <- function(data, share = c(0.001, 0.01, 0.1), identity 
   p1 <- ifelse(allowed, p0 * s, p0)
   # 0 log 0 is 0: a work cited by every paper of every year has p0 = 1, and a year without papers has d = 0.
   times_log <- \(n, value) ifelse(n == 0, 0, n * value)
-  cost <- \(p) -(lchoose(d, r) + times_log(r, log(p)) + times_log(d - r, log1p(-p)))
+  constant <- lchoose(d, r)
+  cost <- \(p) -(constant + times_log(r, log(p)) + times_log(d - r, log1p(-p)))
   cost0 <- cost(p0)
   cost1 <- cost(p1)
   cost1[!allowed, ] <- Inf
@@ -1364,6 +1452,26 @@ reference_concentration <- function(data, share = c(0.001, 0.01, 0.1), identity 
   starts <- starts[order(starts[, 1L], starts[, 2L]), , drop = FALSE]
   ends <- ends[order(ends[, 1L], ends[, 2L]), , drop = FALSE]
   data.frame(row = unname(starts[, 1L]), first = unname(starts[, 2L]), last = unname(ends[, 2L]) - 1L)
+}
+
+# Work histories are independent given the corpus denominator. Retain at most
+# n runs per batch, but count all of them for the diagnostic.
+.rf_burst_batch <- function(code, year, works, years, d_year, s, gamma, n) {
+  width <- length(works)
+  cell <- code + (year - 1L) * width
+  r <- matrix(as.numeric(tabulate(cell, nbins = width * length(years))), nrow = width)
+  d <- matrix(d_year, width, length(years), byrow = TRUE)
+  found <- .rf_burst_states(r, d, s, gamma)
+  runs <- .rf_runs(found$states)
+  span_of <- \(i) seq(runs$first[i], runs$last[i])
+  weight <- vapply(seq_len(nrow(runs)), \(i) sum(found$gain[runs$row[i], span_of(i)]), numeric(1))
+  in_burst <- vapply(seq_len(nrow(runs)), \(i) sum(r[runs$row[i], span_of(i)]), numeric(1))
+  work_of <- works[runs$row]
+  table <- data.frame(start = years[runs$first], end = years[runs$last], years = runs$last - runs$first + 1,
+                      citations = in_burst, weight = weight, work = work_of, stringsAsFactors = FALSE)
+  keep <- .bb_head(order(-table$weight, table$work, table$start, method = "radix"), n)
+  list(table = table[keep, , drop = FALSE], bursts = nrow(table), works = length(unique(table$work)),
+       barred = sum(!found$allowed))
 }
 
 #' Detect citation bursts of cited works
@@ -1470,34 +1578,38 @@ reference_bursts <- function(data, n = 20, s = 2, gamma = 1, min_citations = 10,
   # The papers with references in each year: every paper counts, also one whose references name no work.
   d_year <- tabulate(match(long$citing_year[!duplicated(long$paper)], years), nbins = length(years))
   long <- .rf_named(long)
-  counted <- .rf_by_year(long)
-  totals <- tapply(counted$papers, counted$work, sum)
-  works <- names(totals)[totals >= min_citations]
+  works <- unique(long$work)
+  code <- match(long$work, works)
+  kept <- which(tabulate(code, nbins = length(works)) >= min_citations)
+  works <- works[kept]
   if (length(works) == 0L) .bad_input(sprintf("no work is cited by %s papers or more", format(min_citations)))
-  counted <- counted[counted$work %in% works, , drop = FALSE]
-  r <- matrix(0, length(works), length(years))
-  r[cbind(match(counted$work, works), match(counted$citing_year, years))] <- counted$papers
-  d <- matrix(d_year, length(works), length(years), byrow = TRUE)
-  found <- .rf_burst_states(r, d, s, gamma)
-  runs <- .rf_runs(found$states)
-  span_of <- \(i) seq(runs$first[i], runs$last[i])
-  weight <- vapply(seq_len(nrow(runs)), \(i) sum(found$gain[runs$row[i], span_of(i)]), numeric(1))
-  in_burst <- vapply(seq_len(nrow(runs)), \(i) sum(r[runs$row[i], span_of(i)]), numeric(1))
-  work_of <- works[runs$row]
+  # About 250,000 work-year cells per dynamic programme. Each occurrence
+  # enters one batch, including when input rows are in arbitrary order.
+  code <- match(code, kept)
+  width <- max(1L, as.integer(250000L %/% length(years)))
+  groups <- split(seq_along(code), (code - 1L) %/% width)
+  batches <- lapply(seq_along(groups), \(i) {
+    at <- groups[[i]]
+    before <- (i - 1L) * width
+    .rf_burst_batch(code[at] - before, match(long$citing_year[at], years),
+                    works[(before + 1L):min(before + width, length(works))], years, d_year, s, gamma, n)
+  })
+  total <- \(field) sum(vapply(batches, '[[', numeric(1), field))
+  table <- .bb_stack_frames(lapply(batches, '[[', "table"))
+  keep <- .bb_head(order(-table$weight, table$work, table$start, method = "radix"), n)
+  table <- table[keep, , drop = FALSE]
+  work_of <- table$work
   # A corpus in which no work bursts gives the same columns with no rows.
   texts <- if (length(work_of) > 0L) unname(.rf_mode_of(long$work, long$reference, work_of)[work_of]) else character()
   cited <- if (length(work_of) > 0L) unname(.rf_mode_of(long$work, long$cited_year, work_of)[work_of]) else numeric()
-  table <- data.frame(reference = texts, cited_year = as.numeric(cited),
-                      start = years[runs$first], end = years[runs$last], years = runs$last - runs$first + 1,
-                      citations = in_burst, weight = weight, work = work_of, stringsAsFactors = FALSE)
-  table <- table[order(-table$weight, table$work, table$start, method = "radix"), , drop = FALSE]
+  table <- data.frame(reference = texts, cited_year = as.numeric(cited), table, stringsAsFactors = FALSE)
   rownames(table) <- NULL
   message(sprintf("reference_bursts: %s bursts in %s of %s works cited %s times or more (s = %s, gamma = %s)%s",
-                  format(nrow(table), big.mark = ","), format(length(unique(table$work)), big.mark = ","),
+                  format(total("bursts"), big.mark = ","), format(total("works"), big.mark = ","),
                   format(length(works), big.mark = ","), format(min_citations), format(s), format(gamma),
-                  if (any(!found$allowed)) {
+                  if (total("barred") > 0) {
                     sprintf("; %s works are cited so often that s times their rate is above 1: they have no burst state",
-                            format(sum(!found$allowed), big.mark = ","))
+                            format(total("barred"), big.mark = ","))
                   } else ""))
   .bb_result(.bb_head(table, n), "reference_bursts", "references",
              sprintf("Bursts of citation, %s to %s", format(min(years)), format(max(years))),

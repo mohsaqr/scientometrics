@@ -296,9 +296,12 @@ data_bibliometrix <- function(data) {
 #' `drop` and `keep` make the result smaller. For a Scopus CSV the header
 #' is read first and a column that is not wanted is passed over by the
 #' parser: it is never held in memory, nor repaired. The columns the
-#' reading itself needs (the year, the citation count, the names of the
-#' authors and the record ID) are read all the same and left out at the
-#' end. Every other format is parsed whole, as text, and a column is left
+#' reading itself needs (year, citation count and record ID) are read
+#' for diagnostics. Author names are derived only when requested. For a
+#' projected Scopus CSV of at least 32 MiB without a cache, the memory
+#' estimate uses a sample of 128 records. A cache hit budgets for loading
+#' the complete saved table. Estimates depend on record lengths and can
+#' differ from actual memory use. Every other format is parsed whole, as text, and a column is left
 #' out once its file is read. Messages that count repaired cells count the
 #' columns that were read.
 #'
@@ -450,8 +453,25 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, keep = NULL
   }
   # With every column the result is at least as large as the files: refused before anything is read.
   if (is.null(drop) && is.null(keep)) .rd_memory_before(total, of, free, cache)
-  .rd_memory_file_fits(files[which.max(sizes)], max(sizes), free, cache)
-  width <- .rd_cores_fit(min(cores, of), max(sizes), free)
+  # Cache hits deserialize one complete table. Only uncached, projected CSV
+  # reads can skip raw columns during parsing.
+  kept_in <- if (is.null(cache)) character() else {
+    vapply(seq_along(files), \(i) .rd_cache_file(cache, files[i], formats[i], further), character(1))
+  }
+  peak <- sizes * .rd_memory_file
+  if (!is.na(free)) {
+    if (length(kept_in)) {
+      cached <- file.exists(kept_in)
+      peak[cached] <- sizes[cached] * 2
+    } else if (length(asked)) {
+      for (i in which(csv & sizes >= 32 * 2^20)) {
+        peak[i] <- .rd_csv_peak(files[i], sizes[i], keep, drop, also)
+      }
+    }
+  }
+  largest <- which.max(peak)
+  .rd_memory_file_fits(files[largest], sizes[largest], free, cache, by = peak[largest] / max(1, sizes[largest]))
+  width <- .rd_cores_fit(min(cores, of), max(peak), free, by = 1)
   if (width < min(cores, of)) {
     message(sprintf("data_read: the files are read %d at a time, not %d: the free memory holds no more at their peak",
                     width, min(cores, of)))
@@ -476,11 +496,9 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, keep = NULL
     })
     list(papers = papers, said = said, columns = columns)
   }
-  kept_in <- character()
   if (!is.null(cache)) {
     dir.create(cache, recursive = TRUE, showWarnings = FALSE)
     if (!dir.exists(cache)) .bad_input(sprintf("the folder `cache` (%s) could not be made", cache))
-    kept_in <- vapply(seq_along(files), \(i) .rd_cache_file(cache, files[i], formats[i], further), character(1))
     there <- sum(file.exists(kept_in))
     if (there > 0L) {
       message(sprintf("data_read: %d of %s are in the cache %s and are not read again", there, .rd_files_said(of), cache))
@@ -493,11 +511,13 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, keep = NULL
     TRUE
   }
   from_cache <- \(i) {
-    held <- .rd_cache_read(kept_in[i])
+    held <- if (file.exists(kept_in[i])) .rd_cache_read(kept_in[i])
     if (is.null(held)) {
-      to_cache(i)
-      held <- .rd_cache_read(kept_in[i])
-      if (is.null(held)) .bad_input(sprintf("%s could not be kept in the cache %s", basename(files[i]), cache))
+      # A missing or unreadable cache entry needs the full parsing budget.
+      # Keep the parsed object for this call instead of deserializing it again.
+      if (peak[i] < sizes[i] * .rd_memory_file) .rd_memory_file_fits(files[i], sizes[i], .rd_memory_free(), cache)
+      held <- heard(i, TRUE)
+      .rds_publish(held, kept_in[i])
     }
     list(papers = .rd_columns(held$papers, drop, keep, also), said = held$said, columns = names(held$papers))
   }
@@ -514,7 +534,7 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, keep = NULL
       read[group] <- .bb_parallel(group, \(i) heard(i, FALSE), min(width, length(group)))
     } else {
       absent <- group[!file.exists(kept_in[group])]
-      if (length(absent) > 0L) .bb_parallel(absent, to_cache, min(width, length(absent)))
+      if (length(absent) > 1L) .bb_parallel(absent, to_cache, min(width, length(absent)))
       read[group] <- lapply(group, from_cache)
     }
     # A sentence that is the same for every file is said once.
@@ -527,7 +547,7 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, keep = NULL
     progress$tick(done)
     if (!is.na(free) && done < of) {
       upcoming <- seq.int(done + 1L, min(done + width, of))
-      .rd_memory_between(.rd_memory_used() - used_before, sum(sizes[upcoming]), done, of, .rd_memory_free(), cache)
+      .rd_memory_between(.rd_memory_used() - used_before, sum(peak[upcoming]), done, of, .rd_memory_free(), cache, by = 1)
     }
   }
   if (length(asked) > 0L && !all(csv)) .rd_columns_known(asked, seen, also)
@@ -837,19 +857,27 @@ data_filter <- function(data, include = NULL, exclude = NULL) {
 # all is NA.
 .bb_full_names <- function(cells, sep = ";") {
   cells <- as.character(cells)
+  # Keep the temporary split lists and name transformations local to a batch.
+  if (length(cells) > 50000L) {
+    return(unlist(lapply(seq.int(1L, length(cells), by = 50000L), \(i) {
+      .bb_full_names(cells[i:min(i + 49999L, length(cells))], sep)
+    }), use.names = FALSE))
+  }
   # With `sep` after the cell, strsplit() keeps an empty last place, which it would drop.
   pieces <- strsplit(paste0(cells, sep), sep, fixed = TRUE)
   pieces[is.na(cells)] <- list(character())
   paper <- rep.int(seq_along(pieces), lengths(pieces))
-  name <- trimws(unlist(pieces, use.names = FALSE))
-  commas <- lengths(regmatches(name, gregexpr(",", name, fixed = TRUE)))
+  written <- unlist(pieces, use.names = FALSE)
+  distinct <- unique(written)
+  name <- trimws(distinct)
+  commas <- nchar(name, type = "bytes") - nchar(gsub(",", "", name, fixed = TRUE), type = "bytes")
   suffixed <- !is.na(name) & commas == 2L & grepl(",[[:space:]]*(?:Jr|Sr|II|III|IV|V)\\.?$", name, perl = TRUE)
   suffix <- sub("^.*,[[:space:]]*", "", name[suffixed])
   name[suffixed] <- sub(",[^,]*$", "", name[suffixed])
   one_comma <- !is.na(name) & (commas == 1L | suffixed)
   name[one_comma] <- trimws(paste(sub("^[^,]*,[[:space:]]*", "", name[one_comma]), sub("[[:space:]]*,.*$", "", name[one_comma])))
   name[suffixed] <- paste(name[suffixed], suffix)
-  full <- .rd_collect(paper, name, length(cells), paste0(sep, " "))
+  full <- .rd_collect(paper, name[match(written, distinct)], length(cells), paste0(sep, " "))
   full[!is.na(full) & !nzchar(gsub(sep, "", gsub("[[:space:]]", "", full), fixed = TRUE))] <- NA_character_
   full
 }

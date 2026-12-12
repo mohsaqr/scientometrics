@@ -101,6 +101,7 @@
 # Years as numbers, a year within rounding of a whole year as that year; any other value stays as it is. For the
 # verbs that group papers by year without refusing the rest.
 .bb_near_years <- function(values) {
+  if (is.integer(values) && !is.factor(values)) return(as.numeric(values))
   years <- .bb_number(values)
   near <- is.finite(years) & abs(years - round(years)) <= sqrt(.Machine$double.eps)
   years[near] <- round(years[near])
@@ -110,7 +111,27 @@
 # Publication years as whole calendar years. Missing years stay NA (the caller decides what to do with
 # them); an infinite or fractional year is refused, since every verb counts years on a whole-year grid.
 .bb_years <- function(values, column = "year") {
+  if (is.integer(values) && !is.factor(values)) return(as.numeric(values))
   years <- .bb_number(values)
+  # Stored reference tables repeat the same whole years millions of times.
+  # Validate in batches and reuse the original vector if no rounding is needed.
+  if (length(years) > 500000L) {
+    bad_count <- 0
+    needs_rounding <- FALSE
+    for (i in seq.int(1L, length(years), by = 500000L)) {
+      part <- years[i:min(length(years), i + 499999L)]
+      delta <- abs(part - round(part))
+      wrong <- !is.na(part) & (!is.finite(part) | delta > sqrt(.Machine$double.eps))
+      if (any(wrong) && !bad_count) first <- part[which(wrong)[1L]]
+      bad_count <- bad_count + sum(wrong)
+      needs_rounding <- needs_rounding || any(delta != 0, na.rm = TRUE)
+    }
+    if (bad_count) {
+      .bad_input(sprintf("`%s` must hold whole years; %d value%s %s not (first: %s)", column, bad_count,
+                         if (bad_count == 1L) "" else "s", if (bad_count == 1L) "is" else "are", format(first)))
+    }
+    return(if (needs_rounding) round(years) else years)
+  }
   bad <- !is.na(years) & (!is.finite(years) | abs(years - round(years)) > sqrt(.Machine$double.eps))
   if (any(bad)) {
     .bad_input(sprintf("`%s` must hold whole years; %d value%s %s not (first: %s)", column, sum(bad),
@@ -259,6 +280,20 @@
 #   tag          tableTag(): papers with a repeated SR dropped, white space,
 #                full stops and commas made one space, empty terms dropped
 #   plain        table(): the value as it is
+# Flatten batches before combining them. No list with one R object per paper
+# is needed for the full input, even with multi-million-row character columns.
+.bb_split_values <- function(values, sep, affiliation = FALSE, block = 100000L) {
+  one <- \(cells) {
+    parts <- strsplit(cells, sep, fixed = TRUE)
+    if (affiliation) parts[lengths(parts) == 0L] <- "NA"
+    list(size = lengths(parts), term = unlist(parts, use.names = FALSE) %||% character())
+  }
+  if (length(values) <= block) return(one(values))
+  parts <- lapply(seq.int(1L, length(values), by = block), \(i) one(values[i:min(i + block - 1L, length(values))]))
+  list(size = unlist(lapply(parts, '[[', "size"), use.names = FALSE),
+       term = unlist(lapply(parts, '[[', "term"), use.names = FALSE))
+}
+
 .bb_tokens <- function(data, what, column = NULL, sep = ";") {
   field <- .bb_column(data, what, column)
   rule <- if (is.null(column)) .bb_rules[[what]] else "tag"
@@ -280,12 +315,11 @@
   # country of that name.
   if (field %in% c("AU_CO", "AU1_CO")) values <- gsub("|", sep, values, fixed = TRUE)
   # `sep` is the separator as written, not a pattern: "|" parts the values at "|".
-  parts <- strsplit(values, sep, fixed = TRUE)
-  if (rule == "affiliation") parts[lengths(parts) == 0L] <- "NA"
-  per_paper <- lengths(parts)
+  parts <- .bb_split_values(values, sep, rule == "affiliation")
+  per_paper <- parts$size
   row <- rep.int(rows, per_paper)
-  term <- unlist(parts, use.names = FALSE)
-  if (is.null(term)) term <- character()
+  term <- parts$term
+  rm(parts)
   term <- .bb_on_unique(term, \(written) {
     switch(rule,
            author = .bb_trim(written, "(^[[:space:]]+|[[:space:]]+$)", global = TRUE),
@@ -294,12 +328,18 @@
   })
   keep <- !is.na(term) & nzchar(term)
   # `frame`: the papers counted, without the repeated records a tag rule drops.
-  tokens <- list(row = row[keep], term = term[keep], per_paper = per_paper, frame = rows)
+  if (!all(keep)) {
+    row <- row[keep]
+    term <- term[keep]
+  }
+  tokens <- list(row = row, term = term, per_paper = per_paper, frame = rows)
   if (rule != "author") return(tokens)
   # The byline is the authors written on it: a blank entry ("Berg A; ") is no author, nor is a missing byline.
   # `per_paper` and `first` have one value for each paper: its authors, and the first of them (NA for none).
   tokens$per_paper <- tabulate(tokens$row, nbins = length(rows))
-  tokens$first <- tokens$term[match(rows, tokens$row)]
+  tokens$first <- rep(NA_character_, length(rows))
+  present <- tokens$per_paper > 0L
+  tokens$first[present] <- tokens$term[(cumsum(tokens$per_paper) - tokens$per_paper + 1L)[present]]
   # Each appearance's part of its paper, shared equally among the paper's authors.
   tokens$share <- 1 / tokens$per_paper[tokens$row]
   tokens
@@ -372,7 +412,7 @@
 .bb_one_spelling <- function(term) {
   spellings <- unique(term)
   folded <- toupper(spellings)
-  if (identical(spellings, folded)) return(term)
+  if (identical(spellings, folded) || !anyDuplicated(folded)) return(term)
   code <- match(term, spellings)
   used <- tabulate(code, nbins = length(spellings))
   # The most used spelling of each entry; the first in sort order among equals.
@@ -403,7 +443,9 @@
   code <- match(term, levels)
   papers <- tabulate(code, nbins = length(levels))
   by_count <- order(-papers, method = "radix")
-  list(name = levels[by_count], papers = papers[by_count], code = match(code, by_count))
+  index <- integer(length(levels))
+  index[by_count] <- seq_along(by_count)
+  list(name = levels[by_count], papers = papers[by_count], code = index[code])
 }
 
 # The weight of each position on a paper of `size` authors, before it is made to
@@ -498,17 +540,20 @@
   by_citations <- order(code, -cited[row], method = "radix")
   sorted <- cited[row][by_citations]
   group <- code[by_citations]
-  place <- seq_along(sorted) - rep.int(cumsum(size) - size, size)
+  place <- sequence(size)
   running <- cumsum(sorted)
   before <- c(0, running[cumsum(size)])[seq_along(size)]
   together <- running - rep.int(before, size)
+  g <- tally(group, together >= place^2)
+  rm(by_citations, running, together, before)
   years <- all_years[row]
   by_year <- order(code, years, method = "radix")
   first_year <- years[by_year][cumsum(size) - size + 1L]
   first_year[tally(code, is.na(years)) > 0L] <- NA_real_
+  rm(by_year, years)
   h <- tally(group, sorted >= place)
   table <- data.frame(name = entries, h_index = h,
-                      g_index = tally(group, together >= place^2),
+                      g_index = g,
                       # An author whose first paper is after `current_year` has no years of career yet.
                       m_index = ifelse(current_year >= first_year, h / (current_year - first_year + 1), NA_real_),
                       i10_index = tally(group, sorted >= 10),
@@ -516,6 +561,7 @@
                       papers = size, first_year = first_year, stringsAsFactors = FALSE)
   if (authors) {
     # h-frac: the h-index of the citations of each paper shared among its authors.
+    rm(sorted, group)
     shared <- cited[row] / team
     by_share <- order(code, -shared, method = "radix")
     h_frac <- tally(code[by_share], shared[by_share] >= place)
@@ -646,16 +692,27 @@
   by_code <- order(code, method = "radix")
   row <- row[by_code]
   code <- code[by_code]
-  times <- tabulate(at, nbins = rows)[row]
+  if (is.unsorted(at)) values <- values[order(at, method = "radix")]
+  size <- tabulate(at, nbins = rows)
+  start <- cumsum(size) - size
+  times <- size[row]
   # Each code goes to the block where its first pair falls, counted in pairs spread.
   first <- which(!duplicated(code))
   before <- cumsum(as.numeric(times)) - times
-  part <- rep.int(floor(before[first] / block), diff(c(first, length(code) + 1L)))
-  counts <- lapply(split(seq_along(code), part), \(inside) {
-    written <- .bb_spread_by_row(row[inside], code[inside], at, values, rows)
-    tabulate(written$code[.bb_first_pairs(written$code, written$value, of)], nbins = bins)
-  })
-  Reduce(`+`, counts)
+  part <- floor(before[first] / block)
+  boundaries <- c(first[!duplicated(part)], length(row) + 1L)
+  result <- integer(bins)
+  for (i in seq_len(length(boundaries) - 1L)) {
+    inside <- boundaries[i]:(boundaries[i + 1L] - 1L)
+    k <- times[inside]
+    item <- rep.int(code[inside], k)
+    value <- values[rep.int(start[row[inside]], k) + sequence(k)]
+    distinct <- item[.bb_first_pairs(item, value, of)]
+    low <- code[inside[1L]]
+    high <- code[inside[length(inside)]]
+    result[low:high] <- tabulate(distinct - low + 1L, nbins = high - low + 1L)
+  }
+  result
 }
 
 # The entries of a field, one row each: their papers and what those papers carry.
@@ -666,9 +723,19 @@
   entries <- length(counted$name)
   # A paper that names an entry twice is one paper of that entry.
   once <- .bb_first_pairs(counted$row, counted$code, entries)
-  held <- list(row = counted$row[once], code = counted$code[once])
-  papers <- tabulate(held$code, nbins = entries)
-  table <- data.frame(name = counted$name, papers = papers, percent_papers = 100 * papers / nrow(data),
+  papers <- tabulate(counted$code[once], nbins = entries)
+  total_entries <- entries
+  # Only the paper counts and names determine rank. Restrict joins, h-indices
+  # and year summaries to the displayed entries after counting distinct papers.
+  chosen <- .bb_head(order(-papers, counted$name, method = "radix"), n)
+  entries <- length(chosen)
+  index <- integer(total_entries)
+  index[chosen] <- seq_along(chosen)
+  keep <- which(once & index[counted$code] > 0L)
+  held <- list(row = counted$row[keep], code = index[counted$code[keep]])
+  rm(once, keep, index)
+  papers <- papers[chosen]
+  table <- data.frame(name = counted$name[chosen], papers = papers, percent_papers = 100 * papers / nrow(data),
                       stringsAsFactors = FALSE)
   if ("PY" %in% names(data)) {
     year <- .bb_number(data$PY)[held$row]
@@ -704,13 +771,9 @@
                                     NA_real_)
     table$h_index <- .bb_h_by(cited, held$code, entries)
   }
-  table <- table[order(-table$papers, table$name, method = "radix"), ]
-  # The row names of the order are dropped first: cbind() would otherwise check every one of them.
-  rownames(table) <- NULL
-  table <- cbind(rank = rank(-table$papers, ties.method = "min"), table)
-  shown <- .bb_head(table, n)
+  shown <- cbind(rank = rank(-table$papers, ties.method = "min"), table)
   .bb_result(shown, "entries", what, sprintf("%s: %s of %s", tools::toTitleCase(.bb_label(what, column)),
-                                             format(nrow(shown), big.mark = ","), format(nrow(table), big.mark = ",")),
+                                             format(nrow(shown), big.mark = ","), format(total_entries, big.mark = ",")),
              ranking = TRUE)
 }
 
@@ -1845,20 +1908,19 @@ summary.scientometrics_result <- function(object, ...) {
 
 .bb_build_top <- function(counted, n_papers, what, column, n) {
   total <- sum(counted$papers)
-  table <- data.frame(rank = rank(-counted$papers, ties.method = "min"),
-                      name = counted$name,
-                      papers = counted$papers,
-                      percent_papers = 100 * counted$papers / n_papers,
-                      percent_total = 100 * counted$papers / total,
-                      cumulative_percent = 100 * cumsum(counted$papers) / total,
+  selected <- seq_len(min(n, length(counted$name)))
+  papers <- counted$papers[selected]
+  shown <- data.frame(rank = rank(-papers, ties.method = "min"), name = counted$name[selected],
+                      papers = papers, percent_papers = 100 * papers / n_papers,
+                      percent_total = 100 * papers / total, cumulative_percent = 100 * cumsum(papers) / total,
                       stringsAsFactors = FALSE)
   if (what == "authors" && is.null(column)) {
-    table$papers_fractional <- as.vector(rowsum(counted$share, counted$code, reorder = TRUE))
+    kept <- which(counted$code <= length(selected))
+    shown$papers_fractional <- .bb_sum_by(counted$share[kept], counted$code[kept], length(selected))
   }
-  shown <- .bb_head(table, n)
   .bb_result(shown, "top", what,
              sprintf("Top %s: %s of %s, %s appearances in %s papers", .bb_label(what, column),
-                     format(nrow(shown), big.mark = ","), format(nrow(table), big.mark = ","),
+                     format(nrow(shown), big.mark = ","), format(length(counted$name), big.mark = ","),
                      format(total, big.mark = ","), format(n_papers, big.mark = ",")), ranking = TRUE)
 }
 
@@ -2559,8 +2621,8 @@ author_dominance <- function(data, n = 20, sep = ";", span = NULL, every = NULL,
                               min(span), max(span))))
   }
   # An entry written twice on one paper is one paper of the entry.
-  once <- !duplicated(counted$row * (max(counted$code, 0) + 1) + counted$code)
-  kept <- counted$code <= followed & dated[counted$row] & once
+  kept <- which(counted$code <= followed & dated[counted$row])
+  kept <- kept[.bb_first_pairs(counted$row[kept], counted$code[kept], followed)]
   cell <- (counted$code[kept] - 1L) * length(span) + match(years[counted$row[kept]], span)
   papers <- tabulate(cell, nbins = followed * length(span))
   table <- data.frame(year = rep(span, times = followed),
@@ -2670,15 +2732,17 @@ citation_ranking <- function(data, n = 20, current_year = as.numeric(format(Sys.
   citations <- .bb_number(data$TC)
   years <- .bb_number(data$PY)
   # A paper without a year is compared with the other papers without one.
-  year_mean <- stats::ave(citations, match(years, unique(years)), FUN = mean)
-  table <- data.frame(paper = as.character(data$SR),
-                      doi = if ("DI" %in% names(data)) as.character(data$DI) else "",
-                      citations = citations,
-                      citations_per_year = citations / .bb_age(years, current_year, "citation_ranking"),
+  selected <- .bb_head(order(-citations, method = "radix"), n)
+  group <- match(years, unique(years))
+  means <- vapply(split(citations, group), mean, numeric(1), USE.NAMES = FALSE)
+  year_mean <- means[group[selected]]
+  age <- .bb_age(years, current_year, "citation_ranking")[selected]
+  table <- data.frame(paper = as.character(data$SR[selected]),
+                      doi = if ("DI" %in% names(data)) as.character(data$DI[selected]) else "",
+                      citations = citations[selected], citations_per_year = citations[selected] / age,
                       # A year without a citation has no mean to divide by: NA, not NaN.
-                      normalized_citations = ifelse(year_mean > 0, citations / year_mean, NA_real_),
+                      normalized_citations = ifelse(year_mean > 0, citations[selected] / year_mean, NA_real_),
                       stringsAsFactors = FALSE)
-  table <- .bb_head(table[order(-table$citations, method = "radix"), ], n)
   .bb_result(table, "cited", "papers",
              sprintf("Most cited papers: %s of %s", format(nrow(table), big.mark = ","),
                      format(nrow(data), big.mark = ",")), ranking = TRUE)
@@ -3140,8 +3204,10 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
   fields <- c(AU = "authors", PY = "a year", SO = "a source", TI = "a title", AB = "an abstract", DE = "author keywords",
               C1 = "addresses", DI = "a DOI", CR = "references", TC = "a citation count")
   held <- fields[names(fields) %in% names(data)]
-  complete <- Map(\(column, label) row("Completeness", sprintf("Papers with %s", label), sum(filled(column)), share(sum(filled(column)))),
-                  names(held), unname(held))
+  complete <- Map(\(column, label) {
+    count <- sum(filled(column))
+    row("Completeness", sprintf("Papers with %s", label), count, share(count))
+  }, names(held), unname(held))
 
   table <- do.call(rbind, c(corpus, grown, authored, placed, housed, worded("DE", "Author keywords"),
                             worded("ID", "Keywords Plus"), cited, referenced, complete))
@@ -3167,7 +3233,7 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
   cited <- if (is.list(data$CR)) data$CR[rows] else as.character(data$CR)[rows]
   blocks <- split(seq_along(cited), ceiling(seq_along(cited) / 50000))
   distinct <- lapply(blocks, \(block) {
-    apart <- if (is.list(cited)) cited[block] else strsplit(cited[block], sep, fixed = TRUE)
+    apart <- if (is.list(cited)) cited[block] else strsplit(unique(cited[block]), sep, fixed = TRUE)
     # Only the distinct references are counted: each reference as written is cleaned once, and the cleaned
     # values are not laid back over every citation.
     term <- trimws(.bb_squash(unique(unlist(apart, use.names = FALSE))))
@@ -3299,9 +3365,9 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
 # (strsplit() drops a trailing empty piece); a missing field is one missing piece.
 .bb_pieces <- function(values, sep) {
   values <- as.character(values)
-  parts <- strsplit(paste0(values, sep, "\001"), sep, fixed = TRUE)
-  row <- rep.int(seq_along(parts), lengths(parts))
-  term <- unlist(parts, use.names = FALSE)
+  parts <- .bb_split_values(paste0(values, sep, "\001"), sep)
+  row <- rep.int(seq_along(values), parts$size)
+  term <- parts$term
   real <- term != "\001"
   row <- row[real]
   term <- term[real]
@@ -3340,10 +3406,10 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
   # As tna's bootstrap does: what does not change between draws is computed once, and the draws are made and
   # measured together, one column each, not one call each.
   farther <- .bb_seeded(seed, \() {
-    from_two <- .lk_draws(authors, 2, boot)
-    from_fitted <- .lk_draws(authors, fitted_beta, boot)
-    c(two = sum(.lk_distances(from_two, rep(2, boot)) >= two),
-      fitted = sum(.lk_distances(from_fitted, .lk_exponents(from_fitted, fitted_beta)) >= fitted))
+    c(two = .lk_draws(authors, 2, boot, evaluate = \(x) sum(.lk_distances(x, rep(2, ncol(x$head))) >= two)),
+      fitted = .lk_draws(authors, fitted_beta, boot, evaluate = \(x) {
+        sum(.lk_distances(x, .lk_exponents(x, fitted_beta)) >= fitted)
+      }))
   })
   c(two = two, two_p = (farther[["two"]] + 1) / (boot + 1), fitted = fitted, fitted_p = (farther[["fitted"]] + 1) / (boot + 1))
 }
@@ -3353,18 +3419,27 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
 # are a multinomial draw: the counts of the first `head` numbers of papers are drawn together, one column per
 # set, and only the few authors beyond them are placed one by one. `head` is a matrix (numbers of papers by
 # set); `tail_set` and `tail_level` are the set and the number of papers of each author beyond it.
-.lk_draws <- function(authors, beta, boot, reach = 1e5L, head = 1000L) {
+.lk_draws <- function(authors, beta, boot, reach = 1e5L, head = 1000L, evaluate = NULL) {
   chance <- seq_len(reach)^-beta / .bb_zeta(beta)
   chance[reach] <- max(0, 1 - sum(chance[-reach]))
   tail_chance <- chance[-seq_len(head)]
   beyond <- sum(tail_chance)
   drawn <- stats::rmultinom(boot, authors, c(chance[seq_len(head)], beyond))
   far <- drawn[head + 1L, ]
-  tail_level <- if (sum(far) > 0) {
-    head + pmin(findInterval(stats::runif(sum(far)), cumsum(tail_chance) / beyond) + 1L, reach - head)
-  } else integer()
-  list(head = drawn[seq_len(head), , drop = FALSE], tail_set = rep.int(seq_len(boot), far),
-       tail_level = tail_level, authors = authors)
+  cumulative <- if (any(far)) cumsum(tail_chance) / beyond
+  batch <- \(at) {
+    size <- far[at]
+    tail_level <- if (sum(size)) {
+      head + pmin(findInterval(stats::runif(sum(size)), cumulative) + 1L, reach - head)
+    } else integer()
+    list(head = drawn[seq_len(head), at, drop = FALSE], tail_set = rep.int(seq_along(at), size),
+         tail_level = tail_level, authors = authors)
+  }
+  if (is.null(evaluate)) return(batch(seq_len(boot)))
+  # Draw all multinomial heads first. Consume the uniform tail draws in
+  # their original order, releasing a batch before evaluating the next one.
+  part <- floor((cumsum(as.numeric(far) + head) - far - head) / 1500000)
+  sum(vapply(split(seq_len(boot), part), \(at) evaluate(batch(at)), numeric(1)))
 }
 
 # The zeta function of .bb_zeta() and its first two derivatives, at each exponent of `a` at once.
@@ -3420,8 +3495,13 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
   head <- nrow(draws$head)
   boot <- ncol(draws$head)
   authors <- draws$authors
-  zeta <- .lk_zeta_derivatives(beta)$zeta
-  law <- apply(exp(-outer(log(seq_len(head)), beta)), 2L, cumsum) / rep(zeta, each = head)
+  if (all(beta == beta[1L])) {
+    zeta <- rep(.lk_zeta_derivatives(beta[1L])$zeta, boot)
+    law <- cumsum(exp(-log(seq_len(head)) * beta[1L])) / zeta[1L]
+  } else {
+    zeta <- .lk_zeta_derivatives(beta)$zeta
+    law <- apply(exp(-outer(log(seq_len(head)), beta)), 2L, cumsum) / rep(zeta, each = head)
+  }
   data <- apply(draws$head, 2L, cumsum) / authors
   gap <- apply(abs(data - law), 2L, max)
   if (length(draws$tail_level) == 0L) return(gap)
@@ -3429,9 +3509,10 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
   set <- draws$tail_set[by]
   level <- draws$tail_level[by]
   place <- .bb_occurrence(set)
-  key <- .bb_pair_key(set, level)
-  first <- !duplicated(key)
-  last <- !duplicated(key, fromLast = TRUE)
+  n <- length(set)
+  changed <- set[-1L] != set[-n] | level[-1L] != level[-n]
+  first <- c(TRUE, changed)
+  last <- c(changed, TRUE)
   # At each number drawn every author with it is counted; just before it, none of them; and the first number
   # past `head` is read when no author is drawn there.
   opens <- !duplicated(set) & level > head + 1L
@@ -3897,13 +3978,16 @@ source_bradford <- function(data, n = 20, span = NULL) {
   rows <- which(!is.na(cited))
   if (what == "authors") {
     names_written <- gsub("\\s+", " ", gsub(",", " ", as.character(data$AU)[rows], fixed = TRUE))
-    parts <- strsplit(names_written, sep, fixed = TRUE)
-    row <- rep.int(rows, lengths(parts))
+    parts <- .bb_split_values(names_written, sep)
+    row <- rep.int(rows, parts$size)
     # Capitals do not make another author or source, as in the other counts.
-    term <- .bb_one_spelling(.bb_on_unique(as.character(unlist(parts, use.names = FALSE)), trimws))
+    term <- .bb_one_spelling(.bb_on_unique(parts$term, trimws))
+    rm(parts, names_written)
     # The byline is its authors, each once: a blank entry is no author, and an author written twice on a paper
     # has that paper once and is one author of its team. Read before `remove`, which does not make a team smaller.
-    written <- !is.na(term) & nzchar(term) & .bb_first_of(row, term)
+    codes <- match(term, unique(term))
+    written <- !is.na(term) & nzchar(term) & .bb_first_pairs(row, codes, max(codes, 0L))
+    rm(codes)
     row <- row[written]
     term <- term[written]
     authors_of <- tabulate(row, nbins = nrow(data))

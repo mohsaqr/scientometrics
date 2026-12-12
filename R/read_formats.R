@@ -188,7 +188,7 @@ data_formats <- function() .rd_formats
   text <- as.character(text)
   original <- text
   odd <- !is.na(text) & grepl("[\ufffe\uffff]", text, perl = TRUE)
-  text[odd] <- gsub("[\ufffe\uffff]", "", text[odd], perl = TRUE)
+  if (any(odd)) text[odd] <- gsub("[\ufffe\uffff]", "", text[odd], perl = TRUE)
   # A letter written as an HTML numeric code ("Ga&#x0161;evi&#x0107;", "L&#x00F3;pez"): the letter itself. Its ";"
   # would otherwise cut a list of names in the middle of a name.
   coded <- !is.na(text) & grepl("&#(?:[xX][0-9A-Fa-f]{1,6}|[0-9]{1,7});", text, perl = TRUE)
@@ -307,6 +307,22 @@ data_formats <- function() .rd_formats
 .rd_collect <- function(cell, value, n, sep = "; ") {
   joined <- rep(NA_character_, n)
   if (length(cell) == 0L) return(joined)
+  # Equal-length bylines (or reference lists) can be joined in a single vectorised paste.
+  # Keep the original order inside each cell, including empty slots and literal NA values.
+  if (length(cell) >= 1000L && !anyNA(cell) && !is.unsorted(cell)) {
+    size <- tabulate(cell, nbins = n)
+    start <- cumsum(size) - size
+    for (k in unique(size[size > 0L & size <= 64L])) {
+      rows <- which(size == k)
+      fields <- lapply(seq_len(k), \(j) value[start[rows] + j])
+      joined[rows] <- do.call(paste, c(fields, list(sep = sep)))
+    }
+    large <- which(size > 64L)
+    if (length(large)) {
+      joined[large] <- vapply(large, \(i) paste(value[start[i] + seq_len(size[i])], collapse = sep), character(1))
+    }
+    return(joined)
+  }
   pasted <- vapply(split(value, cell), paste, character(1), collapse = sep)
   joined[as.integer(names(pasted))] <- pasted
   joined

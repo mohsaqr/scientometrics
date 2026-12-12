@@ -234,7 +234,10 @@ terms far from the origin.
 \item Terms of titles and abstracts are sequences of \code{ngrams} words without an
 intervening stop word, number or punctuation mark.
 \item For \code{"MCA"}, a term that occurs on every paper is excluded, with a message.
-\item Tables are limited to 200 million cells;
+\item With Matrix installed, large sparse paper-by-term tables with at least
+as many papers as terms use sparse storage. The term-by-term
+decomposition and clustering still require dense storage.
+Dense tables are limited to 200 million cells;
 \code{options(scientometrics.dense_cells = )} sets another limit.
 }
 }

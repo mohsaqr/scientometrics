@@ -152,6 +152,25 @@
                 needed, free, cache)
 }
 
+# Estimate the peak of a projected CSV read from a bounded sample of complete
+# records. Account for the per-cell overhead of retained strings and IDs. A
+# short or malformed sample falls back to the full-file estimate.
+.rd_csv_peak <- function(file, bytes, keep, drop, also) {
+  full <- bytes * .rd_memory_file
+  sample <- tryCatch(.rd_base_csv(file, nrows = 128L, colClasses = "character", na.strings = character()),
+                     error = \(e) NULL, warning = \(w) NULL)
+  if (is.null(sample) || nrow(sample) < 128L) return(full)
+  names <- .rd_names(names(sample), .sc_csv_fields)
+  only <- if (!is.null(keep)) c(keep, also)
+  if (!is.null(only)) drop <- setdiff(names, only)
+  selected <- !names %in% setdiff(drop, .sc_csv_reads(names, drop, only))
+  if (all(selected)) return(full)
+  sizes <- vapply(sample, \(x) sum(nchar(x, type = "bytes"), na.rm = TRUE), numeric(1))
+  retained <- sum(sizes[selected]) + nrow(sample) * (80 * sum(selected) + 128)
+  # Reserve space for the parser and allow for variation beyond the sample.
+  min(full, 64 * 2^20 + full * max(0.1, 1.5 * retained / max(1, sum(sizes))))
+}
+
 # Before a file is parsed: the reading of this one file needs more than is free.
 .rd_memory_file_fits <- function(file, bytes, free, cache, caller = "data_read", by = .rd_memory_file) {
   needed <- bytes * by

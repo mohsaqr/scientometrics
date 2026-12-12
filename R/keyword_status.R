@@ -143,20 +143,15 @@
 # The pairs of keywords of the same paper, one row per pair of a paper: `year`
 # and `code`, a number that tells the pair. A paper with k keywords gives
 # k (k - 1) / 2 pairs.
-.ks_pairs <- function(used) {
-  code <- match(used$key, unique(used$key))
-  base <- max(code) + 1
-  by_paper <- split(code, used$paper)
-  year_of <- used$year[!duplicated(used$paper)]
-  names(year_of) <- unique(used$paper)
-  several <- lengths(by_paper) > 1L
-  pairs <- lapply(by_paper[several], \(codes) {
-    codes <- sort(codes)
-    both <- utils::combn(codes, 2L)
-    both[1L, ] * base + both[2L, ]
-  })
-  data.frame(year = rep(unname(year_of[names(pairs)]), lengths(pairs)), code = unlist(pairs, use.names = FALSE),
-             base = if (length(pairs)) base else numeric(0))
+.ks_pairs <- function(used, code = match(used$key, unique(used$key)), base = max(code) + 1) {
+  paper <- used$paper
+  year <- used$year
+  force(base)
+  ordered <- order(paper, code, method = "radix")
+  pair <- .nv_pairs(paper[ordered])
+  code <- code[ordered]
+  data.frame(year = year[ordered[pair$first]], code = code[pair$first] * base + code[pair$second],
+             base = rep(base, length(pair$first)))
 }
 
 # The network of the keywords of one year: its links, and, with igraph, how
@@ -189,7 +184,6 @@
 # is read before the span); `papers_of_year` the papers of each year of
 # `years`, with or without keywords.
 .ks_yearly <- function(used, per_paper, year, years, papers_of_year, conf_level, top, sample_papers) {
-  inside <- used[used$year %in% years, , drop = FALSE]
   uses_of <- lapply(split(used$key, factor(used$year, levels = sort(unique(c(years, years - 1))))), \(keys) {
     counted <- table(keys)
     stats::setNames(as.numeric(counted), names(counted))
@@ -205,17 +199,26 @@
   # A keyword, or a pair, is new to the field in the year the data first holds it; the first year of the data
   # has nothing before it.
   opening <- min(used$year)
-  first_use <- tapply(used$year, used$key, min)
-  new_keywords <- as.numeric(tabulate(match(first_use[first_use %in% years], years), nbins = length(years)))
+  code <- match(used$key, unique(used$key))
+  base <- max(code) + 1
+  by_year <- order(used$year, method = "radix")
+  first_use <- used$year[by_year[!duplicated(code[by_year])]]
+  new_keywords <- as.numeric(tabulate(match(first_use, years), nbins = length(years)))
   new_keywords[years == opening] <- NA_real_
-  pairs <- .ks_pairs(used)
-  linked <- pairs[pairs$year %in% years, , drop = FALSE]
-  base <- if (nrow(pairs)) pairs$base[1L] else 1
+  # A link contributes once per year, irrespective of how many papers repeat
+  # it. Retain the distinct links of each year, in chronological order.
+  history <- sort(unique(used$year))
+  groups <- split(seq_along(code), factor(used$year, levels = history))
+  links <- lapply(groups, \(at) {
+    part <- list(paper = used$paper[at], year = used$year[at])
+    unique(.ks_pairs(part, code[at], base)$code)
+  })
   network <- vapply(seq_along(years), \(k) {
-    .ks_network(linked$code[linked$year == years[k]], base, distinct[k])
+    .ks_network(links[[as.character(years[k])]], base, distinct[k])
   }, numeric(5))
-  first_pair <- if (nrow(pairs)) tapply(pairs$year, pairs$code, min) else numeric(0)
-  new_pairs <- as.numeric(tabulate(match(first_pair[first_pair %in% years], years), nbins = length(years)))
+  first <- !duplicated(unlist(links, use.names = FALSE))
+  first_pair <- rep.int(history, lengths(links))[first]
+  new_pairs <- as.numeric(tabulate(match(first_pair, years), nbins = length(years)))
   new_pairs[years == opening] <- NA_real_
   index <- \(value, n = distinct) .ft_rows(years, ifelse(is.finite(value), value, NA_real_), n = n)
   not_before <- distinct - against["shared", ]
