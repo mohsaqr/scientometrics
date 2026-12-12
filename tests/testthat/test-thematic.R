@@ -63,11 +63,11 @@ test_that("papers go to the theme with the larger share of PageRank over papers"
 test_that("the measures follow min_freq, read per thousand papers or as papers", {
   needs_network()
   # Per thousand: max(2, floor(5 * 6 / 1000)) = 2 papers. PREDICTION, WRITING and ASSESSMENT have 2 and stay.
-  per <- quietly(theme_map(theme_papers()))
+  per <- quietly(theme_map(theme_papers(), seed = 1234))
   expect_true(all(per$words$kept))
-  expect_message(theme_map(theme_papers()), "fewer than 2 papers")
+  expect_message(theme_map(theme_papers(), seed = 1234), "fewer than 2 papers")
   # As papers: 3 or more keeps MOOC, DROPOUT and FEEDBACK only.
-  three <- quietly(theme_map(theme_papers(), min_freq = 3, per_thousand = FALSE))
+  three <- quietly(theme_map(theme_papers(), min_freq = 3, per_thousand = FALSE, seed = 1234))
   expect_setequal(three$words$word[three$words$kept], c("MOOC", "DROPOUT", "FEEDBACK"))
   # FEEDBACK is alone in its theme: no link inside, density 0.
   expect_equal(three$themes$density[three$themes$name == "FEEDBACK"], 0)
@@ -79,7 +79,7 @@ test_that("the centralities add to twice the links between themes, and the map i
   x <- small_map()
   between <- x$links[x$links$kept & !x$links$within, ]
   expect_equal(sum(x$themes$centrality), 2 * sum(between$weight))
-  shuffled <- quietly(theme_map(theme_papers()[c(6, 3, 1, 5, 2, 4), ], min_freq = 1, per_thousand = FALSE))
+  shuffled <- quietly(theme_map(theme_papers()[c(6, 3, 1, 5, 2, 4), ], min_freq = 1, per_thousand = FALSE, seed = 1234))
   expect_equal(shuffled$themes, x$themes)
   expect_equal(shuffled$words, x$words)
 })
@@ -110,7 +110,7 @@ test_that("synonyms and remove act before the network is built", {
   expect_equal(merged$words$papers[merged$words$word == "FEEDBACK"], 3)
   same <- small_map(synonyms = data.frame(from = "writing", to = "FEEDBACK"))
   expect_equal(same$themes, merged$themes)
-  expect_message(theme_map(theme_papers(), min_freq = 1, per_thousand = FALSE, synonyms = "FEEDBACK;WRITING"),
+  expect_message(theme_map(theme_papers(), min_freq = 1, per_thousand = FALSE, synonyms = "FEEDBACK;WRITING", seed = 1234),
                  "1 of 1 synonyms found")
   dropped <- small_map(remove = "mooc")
   expect_false("MOOC" %in% dropped$words$word)
@@ -118,23 +118,23 @@ test_that("synonyms and remove act before the network is built", {
 
 test_that("bad arguments are refused by class", {
   needs_network()
-  expect_error(theme_map(theme_papers(), min_freq = -1), class = "scientometrics_bad_input")
-  expect_error(theme_map(theme_papers(), runs = 0), class = "scientometrics_bad_input")
-  expect_error(theme_map(theme_papers(), label_weight = 2), class = "scientometrics_bad_input")
-  expect_error(theme_map(theme_papers(), assign_threshold = 0), class = "scientometrics_bad_input")
-  expect_error(theme_map(theme_papers(), plus = TRUE), class = "scientometrics_bad_input")
-  expect_error(theme_map(data.frame(DE = c("A", "B"), PY = 2020:2021)), class = "scientometrics_bad_input")
-  expect_error(theme_map(theme_papers(), min_freq = 9, per_thousand = FALSE), class = "scientometrics_bad_input")
-  expect_error(theme_map(theme_papers(), synonyms = "ONLYONE"), class = "scientometrics_bad_input")
-  expect_error(theme_evolution(period_papers(), years = 2030), class = "scientometrics_bad_input")
-  expect_error(theme_evolution(period_papers(), years = c(2021, 2020)), class = "scientometrics_bad_input")
-  expect_error(theme_evolution(period_papers(), years = 2020, lineage_weight = -1),
+  expect_error(theme_map(theme_papers(), min_freq = -1, seed = 1234), class = "scientometrics_bad_input")
+  expect_error(theme_map(theme_papers(), runs = 0, seed = 1234), class = "scientometrics_bad_input")
+  expect_error(theme_map(theme_papers(), label_weight = 2, seed = 1234), class = "scientometrics_bad_input")
+  expect_error(theme_map(theme_papers(), assign_threshold = 0, seed = 1234), class = "scientometrics_bad_input")
+  expect_error(theme_map(theme_papers(), plus = TRUE, seed = 1234), class = "scientometrics_bad_input")
+  expect_error(theme_map(data.frame(DE = c("A", "B"), PY = 2020:2021), seed = 1234), class = "scientometrics_bad_input")
+  expect_error(theme_map(theme_papers(), min_freq = 9, per_thousand = FALSE, seed = 1234), class = "scientometrics_bad_input")
+  expect_error(theme_map(theme_papers(), synonyms = "ONLYONE", seed = 1234), class = "scientometrics_bad_input")
+  expect_error(theme_evolution(period_papers(), years = 2030, seed = 1234), class = "scientometrics_bad_input")
+  expect_error(theme_evolution(period_papers(), years = c(2021, 2020), seed = 1234), class = "scientometrics_bad_input")
+  expect_error(theme_evolution(period_papers(), years = 2020, lineage_weight = -1, seed = 1234),
                class = "scientometrics_bad_input")
 })
 
 test_that("theme_evolution() links the themes of two periods by hand", {
   needs_network()
-  x <- quietly(theme_evolution(period_papers(), years = 2020, min_freq = 1, per_thousand = FALSE))
+  x <- quietly(theme_evolution(period_papers(), years = 2020, min_freq = 1, per_thousand = FALSE, seed = 1234))
   expect_identical(names(x), c("evolution", "periods", "themes", "words", "papers", "stability", "overlap"))
   expect_identical(x$periods$period, c("2018-2019", "2022-2023"))
   expect_equal(x$periods$papers, c(4, 4))
@@ -154,7 +154,7 @@ test_that("theme_evolution() links the themes of two periods by hand", {
   expect_equal(link$pagerank_index, sqrt(top / (total("2018-2019") * total("2022-2023"))))
   expect_equal(link$lineage_strength, 0.5 * link$inc_weighted + 0.5 * link$pagerank_index)
   # Each period's map is theme_map() on its own papers.
-  alone <- quietly(theme_map(period_papers()[1:4, ], min_freq = 1, per_thousand = FALSE))
+  alone <- quietly(theme_map(period_papers()[1:4, ], min_freq = 1, per_thousand = FALSE, seed = 1234))
   expect_equal(x$themes[x$themes$period == "2018-2019", names(alone$themes)], alone$themes, ignore_attr = TRUE)
 })
 
@@ -164,7 +164,7 @@ test_that("both figures are built", {
   expect_s3_class(map, "ggplot")
   expect_no_error(ggplot2::ggplot_build(map))
   expect_null(map$labels$title)
-  flows <- plot(quietly(theme_evolution(period_papers(), years = 2020, min_freq = 1, per_thousand = FALSE)))
+  flows <- plot(quietly(theme_evolution(period_papers(), years = 2020, min_freq = 1, per_thousand = FALSE, seed = 1234)))
   expect_s3_class(flows, "ggplot")
   expect_no_error(ggplot2::ggplot_build(flows))
 })
@@ -185,7 +185,7 @@ test_that("theme_map() equals bibliometrix::thematicMap() on the same network an
   skip_on_cran()
   papers <- reference_papers()
   reference <- suppressWarnings(bibliometrix::thematicMap(papers, field = "DE", n = 250, minfreq = 5))
-  x <- quietly(theme_map(papers))
+  x <- quietly(theme_map(papers, seed = 1234))
   tolerance <- sqrt(.Machine$double.eps)
   # The words, their papers, PageRank, score and clusters.
   words <- x$words[x$words$kept, ]
@@ -239,7 +239,7 @@ test_that("theme_evolution() equals bibliometrix::thematicEvolution() where bibl
   papers <- reference_papers()
   reference <- suppressWarnings(bibliometrix::thematicEvolution(papers, field = "DE", years = c(2017, 2021), n = 250,
                                                                 minFreq = 2))
-  x <- quietly(theme_evolution(papers, years = c(2017, 2021)))
+  x <- quietly(theme_evolution(papers, years = c(2017, 2021), seed = 1234))
   tolerance <- sqrt(.Machine$double.eps)
   links <- x$evolution
   theirs <- reference$Data[match(tolower(paste0(links$from_name, "--", links$period_from, " ", links$to_name, "--",
@@ -269,7 +269,7 @@ test_that("theme_evolution() equals bibliometrix::thematicEvolution() where bibl
 
 test_that("theme_evolution() sets the keywords of consecutive periods side by side: by hand", {
   needs_network()
-  x <- quietly(theme_evolution(period_papers(), years = 2020, min_freq = 1, per_thousand = FALSE))
+  x <- quietly(theme_evolution(period_papers(), years = 2020, min_freq = 1, per_thousand = FALSE, seed = 1234))
   overlap <- get_results(x, "overlap")
   # 2018-2019: MOOC, DROPOUT, PREDICTION, FEEDBACK, ASSESSMENT. 2022-2023: the same five and WRITING.
   expect_identical(c(overlap$period_from, overlap$period_to), c("2018-2019", "2022-2023"))
@@ -290,12 +290,12 @@ test_that("theme_evolution() sets the keywords of consecutive periods side by si
 test_that("the overlap of the keywords does not depend on capitals, spaces or the order of the papers", {
   needs_network()
   papers <- period_papers()
-  straight <- get_results(quietly(theme_evolution(papers, years = 2020, min_freq = 1, per_thousand = FALSE)), "overlap")
+  straight <- get_results(quietly(theme_evolution(papers, years = 2020, min_freq = 1, per_thousand = FALSE, seed = 1234)), "overlap")
   loose <- transform(papers, DE = gsub(";", "; ", tolower(DE), fixed = TRUE))
-  expect_equal(get_results(quietly(theme_evolution(loose, years = 2020, min_freq = 1, per_thousand = FALSE)), "overlap"),
+  expect_equal(get_results(quietly(theme_evolution(loose, years = 2020, min_freq = 1, per_thousand = FALSE, seed = 1234)), "overlap"),
                straight)
   expect_equal(get_results(quietly(theme_evolution(papers[rev(seq_len(nrow(papers))), ], years = 2020, min_freq = 1,
-                                                      per_thousand = FALSE)), "overlap"), straight)
+                                                      per_thousand = FALSE, seed = 1234)), "overlap"), straight)
   expect_identical(.tm_vocabulary(c("a; B ;a", NA, "", "b;c"), ";"), c("A", "B", "C"))
 })
 
@@ -309,7 +309,7 @@ three_themes <- function() {
 
 test_that("centrality and density are Callon's sums of the link counts, worked by hand", {
   needs_network()
-  x <- quietly(theme_map(three_themes(), min_freq = 1, per_thousand = FALSE, similarity = "none"))
+  x <- quietly(theme_map(three_themes(), min_freq = 1, per_thousand = FALSE, similarity = "none", seed = 1234))
   themes <- get_results(x, "themes")
   # Papers: A 3, B 3 (theme A: 6); C 4, D 3 (theme C: 7); E 4, F 3 (theme E: 7). Largest first, then by name.
   expect_identical(themes$name, c("C", "E", "A"))
@@ -331,7 +331,7 @@ test_that("centrality and density are Callon's sums of the link counts, worked b
   expect_equal(sum(themes$centrality), 2 * sum(links$weight[!links$within]))
   # Invariant: the order of the papers does not matter.
   shuffled <- quietly(theme_map(three_themes()[c(10, 3, 7, 1, 9, 5, 2, 8, 4, 6), ], min_freq = 1,
-                                   per_thousand = FALSE, similarity = "none"))
+                                   per_thousand = FALSE, similarity = "none", seed = 1234))
   expect_equal(get_results(shuffled, "themes"), themes)
 })
 
@@ -339,7 +339,7 @@ test_that("a deterministic algorithm gives its own partition, measured the same 
   needs_network()
   # Walktrap joins A, B, C and D: inside A-B 2, C-D 2, A-C 1, B-C 1 over 4 words; D-E is the one link out.
   walk <- get_results(quietly(theme_map(three_themes(), min_freq = 1, per_thousand = FALSE, similarity = "none",
-                                            cluster = "walktrap")), "themes")
+                                            cluster = "walktrap", seed = 1234)), "themes")
   expect_equal(walk$words, c(4, 2))
   expect_equal(walk$density, c(100 * 6 / 4, 100 * 3 / 2))
   expect_equal(walk$centrality, c(1, 1))
@@ -348,12 +348,12 @@ test_that("a deterministic algorithm gives its own partition, measured the same 
 test_that("more bad arguments of the thematic verbs are refused by class", {
   needs_network()
   expect_error(theme_map(theme_papers(), seed = 1.5), class = "scientometrics_bad_input")
-  expect_error(theme_map(theme_papers(), size = 0), class = "scientometrics_bad_input")
-  expect_error(theme_map(theme_papers(), resolution = -1), class = "scientometrics_bad_input")
-  expect_error(theme_map(theme_papers(), per_thousand = NA), class = "scientometrics_bad_input")
-  expect_error(theme_map(data.frame()), class = "scientometrics_bad_input")
-  expect_error(theme_evolution(period_papers(), years = 2020, min_flow = -1), class = "scientometrics_bad_input")
-  expect_error(theme_evolution(subset(period_papers(), select = DE), years = 2020),
+  expect_error(theme_map(theme_papers(), size = 0, seed = 1234), class = "scientometrics_bad_input")
+  expect_error(theme_map(theme_papers(), resolution = -1, seed = 1234), class = "scientometrics_bad_input")
+  expect_error(theme_map(theme_papers(), per_thousand = NA, seed = 1234), class = "scientometrics_bad_input")
+  expect_error(theme_map(data.frame(), seed = 1234), class = "scientometrics_bad_input")
+  expect_error(theme_evolution(period_papers(), years = 2020, min_flow = -1, seed = 1234), class = "scientometrics_bad_input")
+  expect_error(theme_evolution(subset(period_papers(), select = DE), years = 2020, seed = 1234),
                class = "scientometrics_bad_input")
 })
 
@@ -362,8 +362,11 @@ test_that("more bad arguments of the thematic verbs are refused by class", {
 test_that("n is the rows shown and never the size of the network: themes(n = 1) runs and holds every theme", {
   needs_network()
   skip_on_cran()
-  one <- quietly(themes(computational_thinking, n = 1))
-  default <- quietly(theme_map(computational_thinking))
+  # Both from the same session seed: the seed each draws is then the same.
+  set.seed(1)
+  one <- quietly(themes(computational_thinking, n = 1, seed = 1234))
+  set.seed(1)
+  default <- quietly(theme_map(computational_thinking, seed = 1234))
   expect_named(one, "map")
   expect_identical(attr(one$map, "describe")$asked, 1)
   expect_identical(attr(default, "describe")$asked, 20)
@@ -394,7 +397,7 @@ test_that("terms is the size of the network: the terms with most papers, two at 
   expect_equal(get_results(small_map(terms = NULL), "words"), get_results(small_map(), "words"))
   # `n` changes nothing in the map; the order of the papers neither.
   expect_equal(as.data.frame(small_map(n = 1)), as.data.frame(small_map(n = "all")), ignore_attr = TRUE)
-  expect_equal(get_results(quietly(theme_map(theme_papers()[6:1, ], min_freq = 1, per_thousand = FALSE, terms = 3)), "words")$word |> sort(),
+  expect_equal(get_results(quietly(theme_map(theme_papers()[6:1, ], min_freq = 1, per_thousand = FALSE, terms = 3, seed = 1234)), "words")$word |> sort(),
                sort(get_results(three, "words")$word))
   # Refused by class: fewer than two terms, a part of a term, a word that is not "all".
   expect_error(small_map(terms = 1), class = "scientometrics_bad_input")
@@ -402,7 +405,7 @@ test_that("terms is the size of the network: the terms with most papers, two at 
   expect_error(small_map(terms = 2.5), class = "scientometrics_bad_input")
   expect_error(small_map(terms = "many"), class = "scientometrics_bad_input")
   expect_error(small_map(n = 0), class = "scientometrics_bad_input")
-  expect_error(quietly(theme_evolution(period_papers(), years = 2020, min_freq = 1, per_thousand = FALSE, terms = 1)),
+  expect_error(quietly(theme_evolution(period_papers(), years = 2020, min_freq = 1, per_thousand = FALSE, terms = 1, seed = 1234)),
                class = "scientometrics_bad_input")
 })
 
@@ -414,12 +417,12 @@ test_that("a network of fewer than two terms is refused by class, in the name of
   none <- expect_error(small_map(min_occur = 50), class = "scientometrics_bad_input")
   expect_match(conditionMessage(none), "^theme_map: the network would have 0 terms")
   # The diagnostics name the function as it is exported.
-  expect_message(theme_map(theme_papers(), min_freq = 1, per_thousand = FALSE), "^theme_map: 6 words in 2 clusters")
-  expect_message(theme_evolution(period_papers(), years = 2020, min_freq = 1, per_thousand = FALSE),
+  expect_message(theme_map(theme_papers(), min_freq = 1, per_thousand = FALSE, seed = 1234), "^theme_map: 6 words in 2 clusters")
+  expect_message(theme_evolution(period_papers(), years = 2020, min_freq = 1, per_thousand = FALSE, seed = 1234),
                  "^theme_evolution, 2018-2019: ")
-  unlinked <- expect_error(theme_map(data.frame(DE = c("A", "B"), PY = 2020:2021)), class = "scientometrics_bad_input")
+  unlinked <- expect_error(theme_map(data.frame(DE = c("A", "B"), PY = 2020:2021), seed = 1234), class = "scientometrics_bad_input")
   expect_match(conditionMessage(unlinked), "^theme_map: ")
-  period <- expect_error(quietly(theme_evolution(period_papers(), years = 2020, min_freq = 1, per_thousand = FALSE, min_occur = 4)),
+  period <- expect_error(quietly(theme_evolution(period_papers(), years = 2020, min_freq = 1, per_thousand = FALSE, min_occur = 4, seed = 1234)),
                          class = "scientometrics_bad_input")
   expect_match(conditionMessage(period), "^theme_evolution, 20[0-9]{2}-20[0-9]{2}: the network would have")
   expect_false(any(grepl("thematic_", c(conditionMessage(alone), conditionMessage(unlinked), conditionMessage(period)))))

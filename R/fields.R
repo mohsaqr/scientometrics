@@ -318,7 +318,10 @@ three_fields <- function(data, left = "authors", middle = "keywords", right = "s
 #'   `"edge_betweenness"`.
 #' @param resolution Resolution of the Louvain and Leiden algorithms; a positive
 #'   number. Default `NULL`, 1 for Louvain and 0.75 for Leiden.
-#' @param seed First seed of the random algorithms; an integer. Default 123.
+#' @param seed First seed of the random algorithms; an integer, or `NULL` for a
+#'   seed drawn from the random state of the session (reproduced by
+#'   [set.seed()] before the call). Default `NULL`. The seeds used are in the
+#'   table of runs; the random state of the session is otherwise unchanged.
 #' @param runs Number of seeds of the random algorithms; a positive integer. Default
 #'   10.
 #' @param label_field Labels of the clusters: the most frequent `"keywords"` (default)
@@ -415,7 +418,7 @@ three_fields <- function(data, left = "authors", middle = "keywords", right = "s
 network_coupling <- function(data, analysis = c("documents", "authors", "sources"),
                          field = c("references", "keywords", "keywords_plus"), n = 500, minfreq = 5,
                          impact = c("global", "local"), impact_floor = 1, cluster = .ff_algorithms, resolution = NULL,
-                         seed = 123, runs = 10, label_field = "keywords", n_labels = 3, counting = "full",
+                         seed = NULL, runs = 10, label_field = "keywords", n_labels = 3, counting = "full",
                          similarity = "none", threshold = 0, min_occur = 1L, sep = ";", span = NULL, remove = NULL,
                          cited = NULL, ...) {
   analysis <- .bb_arg(analysis)
@@ -436,8 +439,9 @@ network_coupling <- function(data, analysis = c("documents", "authors", "sources
                                 resolution > 0)) {
     .bad_input("`resolution` must be one positive number, or NULL")
   }
-  .bb_whole(seed, "seed", least = -.Machine$integer.max)
+  if (!is.null(seed)) .bb_whole(seed, "seed", least = -.Machine$integer.max)
   .bb_whole(runs, "runs")
+  seed <- .seed_or_drawn(seed, room = runs)
   if (!is.null(label_field) && !(is.character(label_field) && length(label_field) == 1L &&
                                  label_field %in% c("keywords", "keywords_plus"))) {
     .bad_input("`label_field` must be \"keywords\", \"keywords_plus\" or NULL")

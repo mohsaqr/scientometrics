@@ -10,7 +10,7 @@ authorship_lotka(
   conf_level = 0.95,
   span = NULL,
   boot = 1000,
-  seed = 1,
+  seed = NULL,
   drop = NULL,
   n = 20,
   plot = FALSE,
@@ -36,8 +36,10 @@ papers.}
 \item{boot}{Number of simulated samples \eqn{B} for the p-values; a
 non-negative integer. Default 1000; 0 omits the p-values.}
 
-\item{seed}{Seed of the simulation; a non-negative integer. Default 1. The
-random state of the session is unchanged.}
+\item{seed}{Seed of the simulation; a non-negative integer, or \code{NULL} for a
+seed drawn from the random state of the session (reproduced by
+\code{\link[=set.seed]{set.seed()}} before the call). Default \code{NULL}. With a seed, the random
+state of the session is unchanged.}
 
 \item{drop}{Years excluded before the analysis, such as \code{2026} for an
 incomplete year. Default \code{NULL}.}

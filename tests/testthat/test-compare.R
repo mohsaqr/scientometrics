@@ -127,8 +127,11 @@ test_that("every analysis runs group by group on real papers and equals the pape
     words <- words[!(paste0(entry$prefix, "_", words) %in% .cp_whole) & !(words %in% names(entry$needs))]
     lapply(words, \(word) {
       call <- \(data, ...) suppressWarnings(quiet(do.call(subject, list(data, word, ...))))
+      # The same session seed before both: the first group draws the seed the group alone draws.
+      set.seed(1)
       compared <- call(computational_thinking, compare = "type", groups = c("article", "conference-paper"))
       expect_identical(names(compared), c("article", "conference-paper"), info = paste(subject, word))
+      set.seed(1)
       alone <- call(computational_thinking[kinds, ])
       expect_equal(unclass(compared)[["article"]], alone, info = paste(subject, word))
       expect_true("group" %in% names(as.data.frame(compared)) || "compared" %in% names(as.data.frame(compared)), info = paste(subject, word))

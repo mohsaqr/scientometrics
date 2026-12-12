@@ -251,8 +251,8 @@ test_that("every kind of figure draws the entries the result holds, and n draws 
   spread <- plot_distribution(yearly)
   expect_identical(levels(spread$data$name)[9L], "Other: 4 entries")
   expect_identical(nlevels(plot_distribution(yearly, n = 6)$data$name), 6L)
-  expect_identical(nrow(plot_bands(yearly)$layers[[1L]]$data), 12L)
-  expect_identical(nrow(plot_bands(yearly, n = 4)$layers[[1L]]$data), 4L)
+  expect_identical(nrow(plot_bands(yearly, seed = 1)$layers[[1L]]$data), 12L)
+  expect_identical(nrow(plot_bands(yearly, n = 4, seed = 1)$layers[[1L]]$data), 4L)
   # The combinations of a figure are those of the table.
   sets <- keyword_combinations(papers, entries = 6)
   expect_identical(nrow(plot(sets, n = 3)$data), 3L)
@@ -292,9 +292,9 @@ test_that("an argument a function does not have is an error", {
 test_that("data_descriptives() takes share", {
   skip_on_cran()
   papers <- ranked_papers()
-  present <- quiet_n(data_descriptives(papers, share = 0.5, current_year = 2026))
+  present <- quiet_n(data_descriptives(papers, share = 0.5, current_year = 2026, seed = 1))
   expect_true("top_50_percent_share" %in% get_results(present, "concentration_authors")$measure)
-  expect_error(quiet_n(data_descriptives(papers, share = 2)), class = "scientometrics_bad_input")
+  expect_error(quiet_n(data_descriptives(papers, share = 2, seed = 1)), class = "scientometrics_bad_input")
   # A table taken from the analysis is cut by n like any ranking.
   expect_identical(nrow(as.data.frame(keyword_descriptives(present, n = 5))), 5L)
 })
@@ -371,12 +371,12 @@ test_that("a table of measures has interval columns only when intervals were com
   expect_named(get_results(source_concentration(papers, boot = 20, seed = 1)), c("measure", "value", "conf_low", "conf_high", "note"))
   # By period too, and in an analysis.
   expect_named(get_results(source_concentration(papers, every = 5)), c("period", "measure", "value"))
-  expect_false("conf_low" %in% names(get_results(quiet_n(data_descriptives(papers, current_year = 2026)), "concentration_sources")))
+  expect_false("conf_low" %in% names(get_results(quiet_n(data_descriptives(papers, current_year = 2026, seed = 1)), "concentration_sources")))
   # The values are the same with and without the intervals.
   expect_identical(get_results(source_concentration(papers, boot = 20, seed = 1))$value,
                    get_results(source_concentration(papers))$value)
   # Lotka: measure and value, the interval of the maximum-likelihood exponent in two rows after it.
-  fit <- get_results(authorship_lotka(data.frame(AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M", "KIM J;RAO P"))),
+  fit <- get_results(authorship_lotka(data.frame(AU = c("KIM J;LEE A", "KIM J", "LEE A;PARK S;KIM J", "CHO M", "KIM J;RAO P")), seed = 1),
                      "fit")
   expect_named(fit, c("measure", "value"))
   expect_identical(fit$measure[8:10], c("beta_mle", "beta_mle_low", "beta_mle_high"))
@@ -393,14 +393,14 @@ test_that("`terms` is the size of the network of a thematic map, and `n` of the 
   skip_if_not_installed("bibnets")
   skip_if_not_installed("igraph")
   papers <- ranked_papers()
-  expect_error(quiet_n(theme_map(papers, n = 0)), class = "scientometrics_bad_input")
-  expect_error(quiet_n(theme_map(papers, words = 10)), "unused argument")
-  expect_lte(nrow(get_results(quiet_n(network_measures(papers, "authors", n = 6)), "nodes")), 6L)
+  expect_error(quiet_n(theme_map(papers, n = 0, seed = 1234)), class = "scientometrics_bad_input")
+  expect_error(quiet_n(theme_map(papers, words = 10, seed = 1234)), "unused argument")
+  expect_lte(nrow(get_results(quiet_n(network_measures(papers, "authors", n = 6, seed = 1)), "nodes")), 6L)
   # The number of terms changes the map: `terms` is used, not ignored. `n` changes nothing but the rows shown.
-  expect_false(identical(get_results(quiet_n(theme_map(papers, terms = 10, min_freq = 1)), "words"),
-                         get_results(quiet_n(theme_map(papers, terms = 20, min_freq = 1)), "words")))
-  expect_equal(get_results(quiet_n(theme_map(papers, n = 1, min_freq = 1)), "words"),
-               get_results(quiet_n(theme_map(papers, n = 20, min_freq = 1)), "words"), ignore_attr = TRUE)
+  expect_false(identical(get_results(quiet_n(theme_map(papers, terms = 10, min_freq = 1, seed = 1234)), "words"),
+                         get_results(quiet_n(theme_map(papers, terms = 20, min_freq = 1, seed = 1234)), "words")))
+  expect_equal(get_results(quiet_n(theme_map(papers, n = 1, min_freq = 1, seed = 1234)), "words"),
+               get_results(quiet_n(theme_map(papers, n = 20, min_freq = 1, seed = 1234)), "words"), ignore_attr = TRUE)
   skip_if_not_installed("maps")
   lands <- data_tidy(data.frame(country = c("Finland; Spain", "Finland", "Spain; Australia"),
                                 corresponding_country = c("Finland", "Finland", "Spain"), year = 2021:2023))
@@ -668,7 +668,7 @@ test_that("a call of several analyses passes a shared argument to each analysis 
   skip_if_not_installed("bibnets")
   skip_if_not_installed("igraph")
   shifting <- data.frame(DE = rep(c("A;B;C", "A;B", "D;E;A", "D;E"), 5), PY = rep(c(2018, 2019, 2022, 2023), 5))
-  both <- quiet_n(themes(shifting, analysis = c("map", "evolution"), years = 2020, min_freq = 1, per_thousand = FALSE))
+  both <- quiet_n(themes(shifting, analysis = c("map", "evolution"), years = 2020, min_freq = 1, per_thousand = FALSE, seed = 1234))
   expect_named(both, c("map", "evolution"))
 })
 

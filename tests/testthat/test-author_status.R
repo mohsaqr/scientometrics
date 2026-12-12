@@ -125,7 +125,7 @@ test_that("authorship_trends() agrees with the verbs that measure the same thing
   # The whole data as one period: the byline and Lotka's exponent of the verbs made for them.
   all_years <- get_results(quiet(authorship_trends(papers, detailed = TRUE, period = 14)), "years")
   last <- \(name) utils::tail(all_years$value[all_years$indicator == name], 1L)
-  lotka <- get_results(quiet(authorship_lotka(papers)), "fit")
+  lotka <- get_results(quiet(authorship_lotka(papers, seed = 1)), "fit")
   expect_equal(last("lotka_exponent"), lotka$value[lotka$measure == "beta_mle"])
   order <- get_results(quiet(authorship_order(papers, intentional = TRUE)), "order")
   alphabetical <- subset(all_years, indicator == "alphabetical")

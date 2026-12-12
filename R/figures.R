@@ -687,7 +687,9 @@ plot_map <- function(data, measure = c("papers", "percent"), links = FALSE, coun
 #'   `FALSE` (default): one colour. `TRUE`: the communities
 #'   [cograph::communities()] finds with `"louvain"`. Or the name of another
 #'   of its methods, such as `"walktrap"`, `"fast_greedy"`, `"leiden"` or
-#'   `"infomap"`. Not used for papers.
+#'   `"infomap"`. A `seed` given in `...` starts both the layout and the
+#'   communities, so that the figure can be drawn again the same. Not used for
+#'   papers.
 #' @param ... For a network or links: any argument of [cograph::splot()], such
 #'   as `layout`, `groups`, `node_size_range` or `edge_alpha`; it comes before
 #'   the style the network carries. An error for papers.
@@ -757,7 +759,8 @@ plot_network <- function(data, network = c("authors", "keywords", "keywords_plus
     # The communities cograph finds, each in a colour of its own, with a legend.
     method <- if (isTRUE(communities)) "louvain" else communities
     .bb_one_string(method, "communities")
-    found <- cograph::communities(data, method = method, seed = 1)
+    # The `seed` given for the layout of splot() also starts the communities; without one, neither is fixed.
+    found <- cograph::communities(data, method = method, seed = given$seed)
     return(invisible(splot(data, list(groups = paste("Community", found$community), legend = TRUE,
                                       legend_position = "bottomleft", legend_size = 0.7, legend_edge_colors = FALSE))))
   }
@@ -973,8 +976,10 @@ plot_alluvial <- function(x, n = NULL, ...) {
   invisible(value)
 }
 
-# `draw()` under a seed of its own; the random stream of the session is left as it was.
+# `draw()` under a seed of its own; the random stream of the session is left as it was. `seed = NULL` draws the
+# seed from the session first (outside the saved state, so the session moves on and calls differ).
 .bb_seeded <- function(seed, draw) {
+  seed <- .seed_or_drawn(seed)
   had_seed <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
   old_seed <- if (had_seed) get(".Random.seed", envir = globalenv(), inherits = FALSE)
   on.exit(if (had_seed) assign(".Random.seed", old_seed, envir = globalenv())
@@ -1109,8 +1114,10 @@ plot_alluvial <- function(x, n = NULL, ...) {
 #'   more, from the lowest share to the highest.
 #' @param case `"title"` writes the names in title case; `"asis"` leaves
 #'   them as they are in the data.
-#' @param seed The seed of the random places of the marks: one whole number.
-#'   The same seed gives the same figure; the random numbers of the session
+#' @param seed The seed of the random places of the marks: one whole number,
+#'   or `NULL` for a seed drawn from the random state of the session
+#'   (reproduced by [set.seed()] before the call). Default `NULL`. The same
+#'   seed gives the same figure; with a seed, the random numbers of the session
 #'   are left untouched.
 #'
 #' @return A `ggplot`: a layer of bands, a layer of marks, a layer of
@@ -1139,7 +1146,7 @@ plot_alluvial <- function(x, n = NULL, ...) {
 plot_bands <- function(x, marks = c("ticks", "dots", "points", "lines"), unit = c("papers", "rate"),
                        colour = c("trend", "year", "none"), background = c("light", "dark"), n = NULL,
                        thickness = NULL, size = NULL, jitter = 1, height = 0.72, diamond = TRUE, labels = FALSE,
-                       counts = TRUE, colours = NULL, case = c("title", "asis"), seed = 1) {
+                       counts = TRUE, colours = NULL, case = c("title", "asis"), seed = NULL) {
   if (inherits(x, "scientometrics_comparison")) {
     call <- match.call()
     frame <- parent.frame()
@@ -1155,7 +1162,7 @@ plot_bands <- function(x, marks = c("ticks", "dots", "points", "lines"), unit = 
   background <- .bb_choice(background, c("light", "dark"), "background")
   case <- .bb_choice(case, c("title", "asis"), "case")
   n <- .bb_n(n %||% Inf)
-  .bb_whole(seed, "seed", least = 0)
+  if (!is.null(seed)) .bb_whole(seed, "seed", least = 0)
   thickness <- thickness %||% if (marks == "lines") 4.2 else 0.3
   .bb_amount(thickness, "thickness", 0.05, 10)
   size <- size %||% if (marks == "points") 9 else 0.7

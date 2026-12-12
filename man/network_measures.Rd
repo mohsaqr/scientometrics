@@ -17,7 +17,7 @@ network_measures(
   communities = c("walktrap", "louvain", "leiden", "fast_greedy", "infomap",
     "label_propagation", "leading_eigen", "edge_betweenness", "none"),
   starts = 10,
-  seed = 1,
+  seed = NULL,
   column = NULL,
   sep = ";",
   span = NULL,
@@ -64,8 +64,10 @@ positive and finite weights, or \code{FALSE} (default).}
 integer. Default 10.}
 
 \item{seed}{Seed of the first run and of the eigenvector, hub and authority
-scores; a non-negative integer. Later runs use \code{seed + 1}, \code{seed + 2}, ...
-Default 1. The random state of the session is unchanged.}
+scores; a non-negative integer, or \code{NULL} for a seed drawn from the random
+state of the session (reproduced by \code{\link[=set.seed]{set.seed()}} before the call). Later
+runs use \code{seed + 1}, \code{seed + 2}, ... Default \code{NULL}. The random state of the
+session is otherwise unchanged.}
 
 \item{column}{Column of the nodes. Default \code{NULL}, the column of the field:
 \code{AU}, \code{DE}, \code{ID}, \code{AU_CO}, \code{AU_UN}, \code{SO} or \code{CR}.}

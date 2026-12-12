@@ -66,8 +66,8 @@
 #' @param conf_level Confidence level of the intervals, between 0 and 1.
 #'   Default 0.95.
 #' @param seed Seed of the bootstrap samples; an integer, or `NULL` for a
-#'   seed drawn from the random state of the session. Default 1. With a seed,
-#'   the random state of the session is unchanged.
+#'   seed drawn from the random state of the session. Default `NULL`. With a
+#'   seed, the random state of the session is unchanged.
 #'
 #' @return A `scientometrics_result` with five tables. `plot()` draws four
 #'   figures: the papers led by each gender, the composition of teams, the team
@@ -130,7 +130,7 @@
 #' get_results(described, "led")
 #' get_results(described, "teams")
 #' @export
-gender_descriptives <- function(data, lead = c("first", "last"), bootstrap = 1000, conf_level = 0.95, seed = 1,
+gender_descriptives <- function(data, lead = c("first", "last"), bootstrap = 1000, conf_level = 0.95, seed = NULL,
                                 sep = ";", span = NULL, verbose = FALSE) {
   progress <- .bb_progress("gender_descriptives", verbose)
   lead <- .bb_arg(lead)

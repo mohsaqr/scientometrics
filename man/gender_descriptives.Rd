@@ -9,7 +9,7 @@ gender_descriptives(
   lead = c("first", "last"),
   bootstrap = 1000,
   conf_level = 0.95,
-  seed = 1,
+  seed = NULL,
   sep = ";",
   span = NULL,
   verbose = FALSE,
@@ -33,8 +33,8 @@ year (\code{PY}) is required for \code{span} and \code{drop}.}
 Default 0.95.}
 
 \item{seed}{Seed of the bootstrap samples; an integer, or \code{NULL} for a
-seed drawn from the random state of the session. Default 1. With a seed,
-the random state of the session is unchanged.}
+seed drawn from the random state of the session. Default \code{NULL}. With a
+seed, the random state of the session is unchanged.}
 
 \item{sep}{Separator between the values of one cell. Default \code{";"}.}
 

@@ -56,7 +56,7 @@ test_that("the first author with and without a middle initial is one author for 
 test_that("plot_bands() of a result without rows says so", {
   none <- computational_thinking
   none$authors <- NA_character_
-  expect_error(plot_bands(suppressWarnings(author_trends(none))), class = "scientometrics_no_figure")
+  expect_error(plot_bands(suppressWarnings(author_trends(none)), seed = 1), class = "scientometrics_no_figure")
 })
 
 test_that("a country has one name whatever the database writes", {
@@ -95,7 +95,7 @@ test_that("theme_map() takes keywords with a quotation mark at one end", {
   skip_if_not_installed("bibnets")
   papers <- data_tidy(data.frame(title = letters[1:6], year = 2020,
                                  keywords = rep(c("teachers'; bebras” contest”; 'big' data", "teachers'; \"learning\"; 'big' data"), 3)))
-  expect_s3_class(suppressMessages(theme_map(papers, min_freq = 1)), "scientometrics_result")
+  expect_s3_class(suppressMessages(theme_map(papers, min_freq = 1, seed = 1234)), "scientometrics_result")
 })
 
 test_that("a map with links between England and Scotland is drawn, and an empty column is no comparison", {

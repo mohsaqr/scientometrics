@@ -30,7 +30,7 @@ test_that("the order of the papers does not say which stratum an author belongs 
   papers <- data.frame(authors = c("Max One; Ann Two", "Max One; Bob Three"), gender = c("male; female", "male; male"),
                        journal = c("J1", "J2"))
   run <- \(data) r46_hush(gender_homophily(data, within = "journal", shuffle = "authors", permutations = 2, bootstrap = 1,
-                                           interval_shuffles = 0))
+                                           interval_shuffles = 0, seed = 1))
   # One paper of author 1 in each of strata 1 and 2: the one of lower rank.
   expect_identical(.hm_author_stratum(c(1L, 1L), 1:2, rank = 2:1), 2L)
   expect_identical(.hm_author_stratum(c(1L, 1L), 1:2, rank = 1:2), 1L)
@@ -48,7 +48,7 @@ test_that("the order of the papers does not say which stratum an author belongs 
 test_that("gender_homophily() says what a shuffle keeps of a paper alone for the shuffle asked for", {
   papers <- data.frame(authors = c("Ada; Bob", "Ada; Cal", "Ada; Dan"), gender = "female; male",
                        journal = c("A", "B", "B"), year = 2020)
-  run <- \(shuffle) gender_homophily(papers, shuffle = shuffle, permutations = 2, bootstrap = 1, interval_shuffles = 0)
+  run <- \(shuffle) gender_homophily(papers, shuffle = shuffle, permutations = 2, bootstrap = 1, interval_shuffles = 0, seed = 1)
   small <- \(code) {
     said <- character()
     withCallingHandlers(code, scientometrics_small_strata = \(m) said <<- c(said, conditionMessage(m)),
@@ -162,7 +162,7 @@ test_that("a field without entries gives empty tables, and the report keeps its 
   expect_identical(nrow(as.data.frame(spread)), 0L)
   expect_true(is.na(subset(get_results(spread, "summary"), measure == "max")$value))
   expect_error(plot(keyword_thresholds(papers)), class = "scientometrics_no_figure")
-  report <- suppressWarnings(r46_hush(data_descriptives(papers)), classes = "scientometrics_no_converge")
+  report <- suppressWarnings(r46_hush(data_descriptives(papers, seed = 1)), classes = "scientometrics_no_converge")
   expect_true(all(c("corpus", "sources", "keywords") %in% names(report)))
   # Papers without a citation count: no distribution and no figure, and no warning of base R.
   uncounted <- data.frame(SR = c("a", "b"), PY = 2020, TC = NA_real_)
@@ -213,7 +213,7 @@ test_that("network_coupling() refuses an `n` that leaves no link", {
   skip_if_not_installed("bibnets")
   skip_if_not_installed("igraph")
   papers <- data.frame(id = c("A", "B"), year = 2020:2021, references = "X", cited_by_count = c(1, 2))
-  expect_error(r46_hush(network_coupling(papers, label_field = NULL, n = 1)), class = "scientometrics_bad_input")
+  expect_error(r46_hush(network_coupling(papers, label_field = NULL, n = 1, seed = 123)), class = "scientometrics_bad_input")
 })
 
 test_that("citation_normalised() finds the citations of tagged data by their tidy name", {
@@ -241,7 +241,7 @@ test_that("gender_homophily(authors = ) keeps the rows asked for, with the same 
   papers <- data.frame(authors = c("Ann A; Eve E", "Bob B; Dan D", "Ann A; Bob B", "Eve E; Ida I"),
                        gender = c("female; female", "male; male", "female; male", "female; female"))
   run <- \(...) as.data.frame(suppressMessages(gender_homophily(papers, within = NULL, shuffle = "authors", permutations = 50,
-                                                                bootstrap = 5, interval_shuffles = 0, ...)))
+                                                                bootstrap = 5, interval_shuffles = 0, seed = 1, ...)))
   all_rows <- suppressWarnings(run())
   one <- run(authors = "all")
   expect_identical(one$authors, "all")

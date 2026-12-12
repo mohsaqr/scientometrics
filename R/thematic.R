@@ -314,8 +314,8 @@
     .bad_input("`resolution` must be NULL or one positive number")
   }
   .bb_whole(runs, "runs")
-  # A seed is an integer of set.seed(): any whole number an integer holds, negative ones too.
-  .bb_whole(seed, "seed", least = -.Machine$integer.max)
+  # A seed is an integer of set.seed(): any whole number an integer holds, negative ones too; or NULL.
+  if (!is.null(seed)) .bb_whole(seed, "seed", least = -.Machine$integer.max)
   if (!(number(label_weight) && label_weight >= 0 && label_weight <= 1)) {
     .bad_input("`label_weight` must be one number from 0 to 1")
   }
@@ -447,8 +447,10 @@
 #' @param resolution Resolution of the Louvain and Leiden algorithms; a positive
 #'   number. Default `NULL`, 1 for Louvain and 0.75 for Leiden.
 #' @param runs Number of seeds; a positive integer. Default 10.
-#' @param seed First seed; an integer. `seed + runs - 1` is at most 2,147,483,647.
-#'   Default 1234.
+#' @param seed First seed; an integer, `seed + runs - 1` at most 2,147,483,647, or
+#'   `NULL` for a seed drawn from the random state of the session (reproduced by
+#'   [set.seed()] before the call). Default `NULL`. The seeds used are in the
+#'   stability table; the random state of the session is otherwise unchanged.
 #' @param label_weight Weight \eqn{\alpha}{alpha} of the share of papers in the score
 #'   of a keyword, between 0 and 1. Default 0.5.
 #' @param n_labels Number of keywords in `label`, the highest scores first; a
@@ -553,7 +555,7 @@ theme_map <- function(data, plus = FALSE, column = NULL, min_freq = 5,
                          per_thousand = TRUE, n = 20, terms = 250, counting = "full", similarity = "association",
                          threshold = 0, min_occur = 1L, cluster = c("louvain", "leiden", "walktrap", "fast_greedy", "leading_eigen", "infomap",
                                      "spinglass", "edge_betweenness", "optimal", "none"), cluster_on = c("count", "weight"),
-                         resolution = NULL, runs = 10, seed = 1234, label_weight = 0.5, n_labels = 1,
+                         resolution = NULL, runs = 10, seed = NULL, label_weight = 0.5, n_labels = 1,
                          assign_threshold = 0.5, synonyms = NULL, size = 0.5, repel = TRUE, sep = ";", span = NULL,
                          remove = NULL) {
   # `n` is the rows shown, kept on the result by .bb_result(); the network is as large as `terms` says.
@@ -564,6 +566,7 @@ theme_map <- function(data, plus = FALSE, column = NULL, min_freq = 5,
   cluster_on <- .bb_arg(cluster_on)
   .tm_check_arguments(min_freq, per_thousand, cluster_on, resolution, runs, seed, label_weight, n_labels,
                       assign_threshold, size, repel)
+  seed <- .seed_or_drawn(seed, room = runs)
   ready <- .tm_prepare(data, what, column, sep, span, remove, synonyms, "theme_map")
   map <- .tm_map(ready$data, ready$column, sep, min_freq, per_thousand, counting, similarity, threshold, min_occur,
                  top_n, cluster, cluster_on, resolution, runs, seed, label_weight, n_labels, assign_threshold,
@@ -813,7 +816,7 @@ theme_evolution <- function(data, years, plus = FALSE, column = NULL, min_freq =
                                per_thousand = TRUE, n = 20, terms = 250, counting = "full", similarity = "association",
                                threshold = 0, min_occur = 1L, cluster = c("louvain", "leiden", "walktrap", "fast_greedy", "leading_eigen", "infomap",
                                      "spinglass", "edge_betweenness", "optimal", "none"),
-                               cluster_on = c("count", "weight"), resolution = NULL, runs = 10, seed = 1234,
+                               cluster_on = c("count", "weight"), resolution = NULL, runs = 10, seed = NULL,
                                label_weight = 0.5, n_labels = 1, assign_threshold = 0.5, lineage_weight = 0.5,
                                flow = c("lineage_strength", "inc_weighted", "inclusion", "stability", "pagerank_index"),
                                min_flow = 0, synonyms = NULL, size = 0.5, repel = TRUE, sep = ";", span = NULL,
@@ -834,6 +837,8 @@ theme_evolution <- function(data, years, plus = FALSE, column = NULL, min_freq =
   if (!(is.numeric(min_flow) && length(min_flow) == 1L && is.finite(min_flow) && min_flow >= 0)) {
     .bad_input("`min_flow` must be one number, 0 or more")
   }
+  # One seed for every period, drawn once when none is given.
+  seed <- .seed_or_drawn(seed, room = runs)
   ready <- .tm_prepare(data, what, column, sep, span, remove, synonyms, "theme_evolution")
   .bb_needs(ready$data, "PY")
   cut_at <- .tm_periods(ready$data, years, "theme_evolution")

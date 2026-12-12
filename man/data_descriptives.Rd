@@ -22,6 +22,7 @@ data_descriptives(
   every = NULL,
   remove = NULL,
   cited = NULL,
+  seed = NULL,
   verbose = FALSE,
   drop = NULL,
   plot = FALSE
@@ -91,6 +92,10 @@ entries. Default \code{NULL}.}
 table of \code{\link[=reference_read]{reference_read()}} or \code{\link[=reference_extract]{reference_extract()}}, read with \code{id} and
 matched to \code{data} by \code{id}. The table excludes references of papers without a
 year. Default \code{NULL}, the references in \code{data}.}
+
+\item{seed}{Seed of the simulation test of Lotka's law (\code{\link[=authorship_lotka]{authorship_lotka()}});
+a non-negative integer, or \code{NULL} for a seed drawn from the random state of
+the session (reproduced by \code{\link[=set.seed]{set.seed()}} before the call). Default \code{NULL}.}
 
 \item{verbose}{\code{TRUE} or \code{FALSE}: report the progress of the work, at most
 once a tenth, with the time left. Default \code{FALSE}.}

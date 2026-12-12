@@ -38,7 +38,7 @@ test_that("growth reads in words in a document, with the fitted counts as a seco
 })
 
 test_that("an analysis is a table for each part, and a cell is never read as Markdown", {
-  all <- suppressMessages(data_descriptives(knit_papers(), current_year = 2026))
+  all <- suppressMessages(data_descriptives(knit_papers(), current_year = 2026, seed = 1))
   shown <- knitr::knit_print(all)
   expect_match(shown, "Analysis of 5 papers", fixed = TRUE)
   expect_gte(lengths(regmatches(shown, gregexpr("<table", shown, fixed = TRUE))), length(unclass(all)))

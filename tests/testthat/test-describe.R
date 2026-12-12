@@ -340,7 +340,7 @@ test_that("the power-law exponent is found by maximum likelihood", {
 })
 
 test_that("fit_lotka gives the productivity table and both exponents", {
-  law <- authorship_lotka(hand_papers())
+  law <- authorship_lotka(hand_papers(), seed = 1)
   main <- plain(law)
   expect_identical(main$papers_written, c(1L, 2L, 3L))
   expect_identical(main$authors, c(2L, 1L, 1L))
@@ -351,7 +351,7 @@ test_that("fit_lotka gives the productivity table and both exponents", {
   expect_named(fit, c("measure", "value"))
   expect_identical(tail(fit$measure, 3L), c("beta_mle", "beta_mle_low", "beta_mle_high"))
   expect_false(anyNA(tail(fit$value, 3L)))
-  expect_error(authorship_lotka(data.frame(AU = c("A", "B"))), class = "scientometrics_bad_input")
+  expect_error(authorship_lotka(data.frame(AU = c("A", "B")), seed = 1), class = "scientometrics_bad_input")
 })
 
 test_that("fit_bradford cuts the sources into three zones", {
@@ -451,7 +451,7 @@ test_that("the laws and indices are those of bibliometrix", {
   skip_on_cran()
   reference <- fixture()
   laws <- reference$expected$laws
-  law <- authorship_lotka(reference$M)
+  law <- authorship_lotka(reference$M, seed = 1)
   expect_equal(plain(law)[names(laws$lotka)], laws$lotka, tolerance = 1e-12, ignore_attr = TRUE)
   fit <- as.data.frame(law, table = "fit")
   # The regression is that of bibliometrix; its two-sample tests of fit are not reproduced (see ?authorship_lotka).
@@ -495,9 +495,9 @@ test_that("the laws and indices are those of bibliometrix", {
 test_that("data_descriptives() returns every table, each equal to its own verb", {
   skip_on_cran()
   reference <- fixture()
-  expect_message(report <- data_descriptives(subset(hand_papers(), select = -AU_CO), current_year = 2026), "1 table\\(s\\) left out")
+  expect_message(report <- data_descriptives(subset(hand_papers(), select = -AU_CO), current_year = 2026, seed = 1), "1 table\\(s\\) left out")
   expect_s3_class(report, "scientometrics_analysis")
-  full <- suppressMessages(data_descriptives(reference$M, current_year = reference$current_year))
+  full <- suppressMessages(data_descriptives(reference$M, current_year = reference$current_year, seed = 1))
   listed <- summary(full)
   expect_named(listed, c("part", "table", "result", "what", "rows", "title"))
   expect_true(all(c("describe", "production", "growth", "collaboration", "cited", "countries", "lotka", "bradford",
@@ -514,20 +514,20 @@ test_that("data_descriptives() returns every table, each equal to its own verb",
                    suppressMessages(plain(.trends(reference$M, what = "sources"))))
   expect_identical(as.data.frame(full, table = "hindex_authors"),
                    plain(.hindex(reference$M, current_year = reference$current_year)))
-  only <- suppressMessages(data_descriptives(reference$M, fields = "sources", current_year = reference$current_year))
+  only <- suppressMessages(data_descriptives(reference$M, fields = "sources", current_year = reference$current_year, seed = 1))
   expect_false(any(grepl("_authors$", setdiff(summary(only)$table, "hindex_authors"))))
   expect_output(print(full), "Analysis of 401 papers")
   expect_s3_class(plot(full, table = "bradford"), "ggplot")
   expect_error(as.data.frame(full, table = "nothing"), class = "scientometrics_bad_input")
-  expect_error(data_descriptives(reference$M, fields = "nothing"), class = "scientometrics_bad_input")
-  expect_error(data_descriptives(reference$M, cores = 0), class = "scientometrics_bad_input")
+  expect_error(data_descriptives(reference$M, fields = "nothing", seed = 1), class = "scientometrics_bad_input")
+  expect_error(data_descriptives(reference$M, cores = 0, seed = 1), class = "scientometrics_bad_input")
   # A bad argument stops the report; it is not a table "left out".
-  expect_error(data_descriptives(reference$M, min_papers = 0), class = "scientometrics_bad_input")
-  expect_error(data_descriptives(reference$M, share = 2), class = "scientometrics_bad_input")
-  expect_error(data_descriptives(reference$M, every = Inf), class = "scientometrics_bad_input")
+  expect_error(data_descriptives(reference$M, min_papers = 0, seed = 1), class = "scientometrics_bad_input")
+  expect_error(data_descriptives(reference$M, share = 2, seed = 1), class = "scientometrics_bad_input")
+  expect_error(data_descriptives(reference$M, every = Inf, seed = 1), class = "scientometrics_bad_input")
   expect_error(.bb_delivered(list(1, NULL)), class = "scientometrics_parallel_failed")
   skip_on_os("windows")
-  two <- suppressMessages(data_descriptives(reference$M, current_year = reference$current_year, cores = 2))
+  two <- suppressMessages(data_descriptives(reference$M, current_year = reference$current_year, cores = 2, seed = 1))
   expect_identical(lapply(two, as.data.frame), lapply(full, as.data.frame))
 })
 
@@ -561,14 +561,14 @@ test_that("span gives the result of the same call on the papers of those years",
   expect_identical(plain(citation_ranking(reference$M, current_year = year_now, span = c(2015, 2020))),
                    plain(citation_ranking(inside, current_year = year_now)))
   expect_identical(plain(country_collaboration(reference$M, span = c(2015, 2020))), plain(country_collaboration(inside)))
-  expect_identical(plain(authorship_lotka(reference$M, span = c(2015, 2020))), plain(authorship_lotka(inside)))
+  expect_identical(plain(authorship_lotka(reference$M, span = c(2015, 2020), seed = 1)), plain(authorship_lotka(inside, seed = 1)))
   expect_identical(plain(source_bradford(reference$M, span = c(2015, 2020))), plain(source_bradford(inside)))
   expect_identical(plain(.hindex(reference$M, current_year = year_now, span = c(2015, 2020))),
                    plain(.hindex(inside, current_year = year_now)))
   expect_identical(plain(authorship_collaboration(reference$M, span = c(2015, 2020))), plain(authorship_collaboration(inside)))
   expect_identical(plain(field_growth(reference$M, span = c(2015, 2020))), plain(field_growth(inside)))
   expect_identical(range(plain(.trends(reference$M, span = c(2015, 2020)))$year), c(2015L, 2020L))
-  report <- suppressMessages(data_descriptives(reference$M, current_year = year_now, span = c(2015, 2020)))
+  report <- suppressMessages(data_descriptives(reference$M, current_year = year_now, span = c(2015, 2020), seed = 1))
   expect_identical(as.data.frame(report, table = "frequencies_keywords"), plain(.frequencies(inside, what = "keywords")))
   expect_output(print(report), sprintf("%d papers", nrow(inside)))
   # An open end, and the whole range, change nothing they should not.
@@ -621,7 +621,7 @@ test_that("every gives each period the result of the same call on its papers", {
   dated <- sum(!is.na(reference$M$PY))
   documents <- subset(plain(.describe(reference$M, every = 10, references = FALSE)), measure == "Papers")
   expect_equal(sum(documents$value), dated)
-  report <- suppressMessages(data_descriptives(reference$M, fields = "sources", current_year = year_now, every = 10))
+  report <- suppressMessages(data_descriptives(reference$M, fields = "sources", current_year = year_now, every = 10, seed = 1))
   expect_true(all(c("periods_describe", "periods_frequencies_sources") %in% summary(report)$table))
   expect_identical(as.data.frame(report, table = "periods_frequencies_sources"),
                    plain(.frequencies(reference$M, what = "sources", every = 10)))
@@ -712,7 +712,7 @@ test_that("the result is a tidy data frame with print, summary and plot", {
                   .trends(hand_papers(), what = "authors", n = 3), citation_ranking(hand_papers()),
                   country_collaboration(hand_papers()), .describe(hand_papers()),
                   .distribution(hand_papers(), "authors"), .distribution(hand_papers(), what = "citations"),
-                  authorship_lotka(hand_papers()), source_bradford(hand_papers()), .hindex(hand_papers()),
+                  authorship_lotka(hand_papers(), seed = 1), source_bradford(hand_papers()), .hindex(hand_papers()),
                   authorship_collaboration(hand_papers()), field_growth(hand_papers()))
   invisible(lapply(results, function(result) expect_s3_class(plot(result), "ggplot")))
   # Two names that shorten to the same label are still two bars.
@@ -842,7 +842,7 @@ test_that("plot_save() writes every figure of a report into a folder", {
   papers <- data.frame(SO = c("JOURNAL A", "JOURNAL A", "JOURNAL B", "JOURNAL A"),
                        AU = c("A X;B Y", "A X", "B Y", "C Z"), PY = c(2020, 2020, 2021, 2022),
                        TC = c(3, 0, 1, 2), stringsAsFactors = FALSE)
-  report <- suppressMessages(data_descriptives(papers, references = FALSE))
+  report <- suppressMessages(data_descriptives(papers, references = FALSE, seed = 1))
   folder <- file.path(tempfile(), "figures")
   saved <- plot_save(report, folder)
   # An analysis is a list of parts; one figure per table it lists, under the table's flat name.
@@ -1181,7 +1181,7 @@ test_that("get_results() names the tables of a result, a set, an analysis and a 
   # A set: the main table of each field under the field, a further table under field_table.
   spread <- .distribution(hand_papers())
   expect_true(all(c("authors", "authors_summary", "sources", "sources_summary") %in% names(get_results(spread))))
-  report <- suppressMessages(data_descriptives(hand_papers(), references = FALSE, current_year = 2026))
+  report <- suppressMessages(data_descriptives(hand_papers(), references = FALSE, current_year = 2026, seed = 1))
   expect_equal(get_results(report, "frequencies_authors"), plain(.frequencies(hand_papers(), what = "authors")),
                ignore_attr = "class")
   expect_error(get_results(hand_papers()), class = "scientometrics_bad_input")

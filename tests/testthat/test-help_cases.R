@@ -53,7 +53,7 @@ test_that("a stored analysis is cut to `n`, and refuses another counting", {
   papers <- data.frame(AU = sprintf("KIM %s; LEE %s", LETTERS[1:8], LETTERS[1:8]), PY = rep(2018:2021, 2), TC = 8:1,
                        SO = rep(c("A", "B"), 4), SR = sprintf("P%d", 1:8), AU_CO = rep(c("KOREA;CHINA", "NORWAY;NORWAY"), 4),
                        AU1_CO = rep(c("KOREA", "NORWAY"), 4))
-  stored <- suppressMessages(suppressWarnings(data_descriptives(papers)))
+  stored <- suppressMessages(suppressWarnings(data_descriptives(papers, seed = 1)))
   expect_identical(nrow(as.data.frame(citation_ranking(stored, n = 3))), 3L)
   expect_identical(nrow(as.data.frame(citation_ranking(stored))), 8L)
   expect_identical(nrow(as.data.frame(country_collaboration(stored, n = 1))), 1L)

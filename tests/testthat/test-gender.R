@@ -228,7 +228,7 @@ test_that("gender_infer() writes the genders with the separator of the authors, 
   expect_identical(written$gender, c("female|male", "male|female", "female|female"))
   # Three papers: some resamples hold no woman first author, which is warned about by class (tested elsewhere).
   homophily <- withCallingHandlers(
-    calm(gender_homophily(written, sep = "|", within = NULL, permutations = 10, bootstrap = 10)),
+    calm(gender_homophily(written, sep = "|", within = NULL, permutations = 10, bootstrap = 10, seed = 1)),
     scientometrics_boot_undefined = \(w) invokeRestart("muffleWarning"))
   expect_equal(homophily$homophily$papers, rep(3, 3))
   # The default ";" stays "; ".

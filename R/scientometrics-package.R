@@ -63,6 +63,11 @@
   stop(errorCondition(message, class = "scientometrics_bad_input", call = NULL))
 }
 
+# The seed of a call: the one given, or for `seed = NULL` one drawn from the random numbers of the session, which
+# move on by that one draw, so that set.seed() before the call reproduces it. `room` keeps `seed + room` within
+# the integers, for verbs that run from `seed`, `seed + 1`, ... .
+.seed_or_drawn <- function(seed, room = 0) seed %||% sample.int(.Machine$integer.max - as.integer(room), 1L)
+
 # One of the choices of an argument, read as match.arg() reads it (the default is its first choice; the start of
 # a name is enough when it is the start of one only) and refused with the class of the package, naming the
 # argument, where match.arg() raises an error of base R's class.

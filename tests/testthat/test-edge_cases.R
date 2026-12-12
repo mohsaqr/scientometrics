@@ -155,7 +155,7 @@ test_that("the tests of fit of Lotka's law measure the distance from the law, wi
   # inverse-square law gives 1, 1 + 1/4 and 1 + 1/4 + 1/9 over zeta(2) = pi^2 / 6. The largest gap is the last.
   few <- data.frame(authors = c("a", "b", "c", "d", "d", "d"), year = 2020, stringsAsFactors = FALSE)
   by_hand <- max(abs(c(0.75, 0.75, 1) - cumsum(c(1, 1 / 4, 1 / 9)) / (pi^2 / 6)))
-  fit <- lotka_fit(few, boot = 0)
+  fit <- lotka_fit(few, boot = 0, seed = 1)
   value <- stats::setNames(fit$value, fit$measure)
   expect_equal(value[["ks_beta2_statistic"]], by_hand, tolerance = 1e-6)
   expect_true(is.na(value[["ks_beta2_p_value"]]) && is.na(value[["ks_fitted_p_value"]]))
@@ -164,19 +164,19 @@ test_that("the tests of fit of Lotka's law measure the distance from the law, wi
   steps <- cumsum(seq_len(1e5)^-2) / (pi^2 / 6)
   papers_each <- findInterval(stats::qunif(seq(0.0005, 0.9995, length.out = 1000)), steps) + 1L
   lawful <- data.frame(authors = rep(paste0("A", seq_along(papers_each)), papers_each), year = 2020, stringsAsFactors = FALSE)
-  of_law <- lotka_fit(lawful, boot = 200)
+  of_law <- lotka_fit(lawful, boot = 200, seed = 1)
   expect_gt(of_law$value[of_law$measure == "ks_beta2_p_value"], 0.2)
   flat <- data.frame(authors = rep(paste0("A", 1:300), rep(1:30, 10)), year = 2020, stringsAsFactors = FALSE)
-  off_law <- lotka_fit(flat, boot = 200)
+  off_law <- lotka_fit(flat, boot = 200, seed = 1)
   expect_lt(off_law$value[off_law$measure == "ks_beta2_p_value"], 0.01)
   expect_lt(off_law$value[off_law$measure == "ks_fitted_p_value"], 0.01)
   # The same seed gives the same p-values, and the random numbers of the session are left as they were.
   set.seed(5)
   before <- .Random.seed
-  again <- lotka_fit(flat, boot = 200)
+  again <- lotka_fit(flat, boot = 200, seed = 1)
   expect_identical(again, off_law)
   expect_identical(.Random.seed, before)
-  expect_error(authorship_lotka(few, boot = -1), class = "scientometrics_bad_input")
+  expect_error(authorship_lotka(few, boot = -1, seed = 1), class = "scientometrics_bad_input")
   expect_error(authorship_lotka(few, seed = 1.5), class = "scientometrics_bad_input")
 })
 
@@ -184,7 +184,7 @@ test_that("the exponent of Lotka's law keeps its sign, and Bradford's fit gives 
   # One author with one paper, two with two, three with three: the proportion rises with the papers.
   rising <- data.frame(authors = c("a", "b", "b", "c", "c", "d", "d", "d", "e", "e", "e", "f", "f", "f"), year = 2020,
                        stringsAsFactors = FALSE)
-  fit <- lotka_fit(rising, boot = 0)
+  fit <- lotka_fit(rising, boot = 0, seed = 1)
   expect_equal(fit$value[fit$measure == "beta"], -1)
   sources <- data.frame(journal = rep(c("A", "B", "C", "D"), c(8, 4, 2, 1)), year = 2020, stringsAsFactors = FALSE)
   law <- quietly(source_bradford(sources))

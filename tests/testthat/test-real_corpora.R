@@ -30,7 +30,7 @@ real_calls <- function(papers) {
   }), recursive = FALSE)
   analyses[["themes:evolution"]] <- \() {
     years <- unique(round(stats::quantile(papers$year, c(0.4, 0.75), na.rm = TRUE, names = FALSE)))
-    themes(papers, analysis = "evolution", years = years)
+    themes(papers, analysis = "evolution", years = years, seed = 1234)
   }
   kinds <- c("authors", "keywords", "countries", "institutions", "sources", "references", "documents")
   networks_made <- stats::setNames(lapply(kinds, \(kind) \() networks(papers, network = kind)), paste0("networks:", kinds))
@@ -39,7 +39,7 @@ real_calls <- function(papers) {
     reference_clean = \() reference_clean(papers, decisions = tempfile(fileext = ".csv")),
     author_clean = \() author_clean(papers, decisions = tempfile(fileext = ".csv")),
     data_deduplicate = \() data_deduplicate(papers),
-    data_descriptives = \() data_descriptives(papers, current_year = 2026),
+    data_descriptives = \() data_descriptives(papers, current_year = 2026, seed = 1),
     citation_disruption = \() citation_disruption(papers)))
 }
 

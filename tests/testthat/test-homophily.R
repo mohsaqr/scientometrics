@@ -13,7 +13,7 @@ papers <- data.frame(
 )
 
 test_that("alpha is p - q, as averages of shares over papers, by hand", {
-  table <- quiet(gender_homophily(papers, within = NULL, permutations = 50, bootstrap = 50))$homophily
+  table <- quiet(gender_homophily(papers, within = NULL, permutations = 50, bootstrap = 50, seed = 1))$homophily
   expect_named(table, c("authors", "papers", "p", "q", "alpha", "conf_low", "conf_high", "null_median", "alpha_prime",
                         "p_value", "alpha_prime_low", "alpha_prime_high", "shuffles", "resamples",
                         "alpha_prime_resamples"))
@@ -32,13 +32,13 @@ test_that("alpha is p - q, as averages of shares over papers, by hand", {
 })
 
 test_that("the papers left out are counted, and the result does not move the caller's seed", {
-  expect_message(withCallingHandlers(gender_homophily(papers, within = NULL, permutations = 10, bootstrap = 10),
+  expect_message(withCallingHandlers(gender_homophily(papers, within = NULL, permutations = 10, bootstrap = 10, seed = 1),
                                      scientometrics_boot_undefined = \(w) invokeRestart("muffleWarning")),
                  "6 of 8 papers with authors .* 1 have one author and 1 an author without one")
   set.seed(42)
   before <- stats::runif(1)
   set.seed(42)
-  quiet(gender_homophily(papers, within = NULL, permutations = 10, bootstrap = 10))
+  quiet(gender_homophily(papers, within = NULL, permutations = 10, bootstrap = 10, seed = 1))
   expect_equal(stats::runif(1), before)
   one <- quiet(gender_homophily(papers, within = NULL, permutations = 30, bootstrap = 30, seed = 3))$homophily
   two <- quiet(gender_homophily(papers, within = NULL, permutations = 30, bootstrap = 30, seed = 3))$homophily
@@ -49,7 +49,7 @@ test_that("a perfectly sorted corpus is homophilous against its shuffles", {
   set.seed(2)
   sorted <- data.frame(AU = sprintf("A%d;B%d;C%d", 1:60, 1:60, 1:60),
                        gender = rep(c("male;male;male", "female;female;female"), 30), PY = 2020)
-  table <- quiet(gender_homophily(sorted, within = NULL, permutations = 200, bootstrap = 100))$homophily
+  table <- quiet(gender_homophily(sorted, within = NULL, permutations = 200, bootstrap = 100, seed = 1))$homophily
   # Every man's co-authors are men, every woman's women: alpha = 1.
   expect_equal(table$alpha, c(1, 1, 1))
   # Shuffled, three-author papers with as many men as women give, by hand, p = 2.5 / 7 and q = 4.5 / 7 for all
@@ -65,19 +65,19 @@ test_that("shuffling within a year keeps each year's men and women", {
   split_years <- data.frame(AU = sprintf("A%d;B%d", 1:20, 1:20),
                             gender = rep(c("male;male", "female;female"), each = 10),
                             PY = rep(c(2019, 2020), each = 10))
-  table <- quiet(gender_homophily(split_years, within = "year", permutations = 50, bootstrap = 50))$homophily
+  table <- quiet(gender_homophily(split_years, within = "year", permutations = 50, bootstrap = 50, seed = 1))$homophily
   expect_equal(table$null_median, table$alpha)
   expect_equal(table$alpha_prime, c(0, 0, 0))
-  expect_message(gender_homophily(split_years, within = "journal", permutations = 5, bootstrap = 5), "no journal")
+  expect_message(gender_homophily(split_years, within = "journal", permutations = 5, bootstrap = 5, seed = 1), "no journal")
 })
 
 test_that("gender_homophily() refuses bad input by class", {
-  expect_error(gender_homophily(papers, within = "country"), class = "scientometrics_bad_input")
-  expect_error(gender_homophily(papers, permutations = 0), class = "scientometrics_bad_input")
-  expect_error(gender_homophily(papers[c("AU", "PY")]), class = "scientometrics_bad_input")
-  expect_error(gender_homophily(data.frame(AU = "A;B", gender = "male;male", PY = 2020), within = NULL),
+  expect_error(gender_homophily(papers, within = "country", seed = 1), class = "scientometrics_bad_input")
+  expect_error(gender_homophily(papers, permutations = 0, seed = 1), class = "scientometrics_bad_input")
+  expect_error(gender_homophily(papers[c("AU", "PY")], seed = 1), class = "scientometrics_bad_input")
+  expect_error(gender_homophily(data.frame(AU = "A;B", gender = "male;male", PY = 2020), within = NULL, seed = 1),
                class = "scientometrics_bad_input")
-  drawn <- plot(quiet(gender_homophily(papers, within = NULL, permutations = 20, bootstrap = 20)))
+  drawn <- plot(quiet(gender_homophily(papers, within = NULL, permutations = 20, bootstrap = 20, seed = 1)))
   expect_s3_class(drawn, "ggplot")
   # A row for each set of authors, named.
   expect_identical(as.character(drawn$data$authors), c("All", "First", "Last"))
@@ -86,7 +86,7 @@ test_that("gender_homophily() refuses bad input by class", {
 test_that("a set of authors without one of the sexes has NA, not NaN", {
   # Every first author a man gave q = NaN (the mean of no paper).
   men_first <- data.frame(AU = c("A;B", "C;D", "E;F"), gender = c("male;female", "male;male", "male;female"), PY = 2020)
-  result <- quiet(gender_homophily(men_first, within = NULL, permutations = 20, bootstrap = 20))$homophily
+  result <- quiet(gender_homophily(men_first, within = NULL, permutations = 20, bootstrap = 20, seed = 1))$homophily
   first <- subset(result, authors == "first")
   expect_true(is.na(first$q) && !is.nan(first$q))
   expect_true(is.na(first$alpha) && !is.nan(first$alpha))
@@ -169,7 +169,7 @@ test_that("p_value agrees with the exact permutation distribution, enumerated", 
                      gender = c("male;male", "female;female;male", "female;female", "male;male;female", "female;male"),
                      PY = 2020)
   table <- quiet(gender_homophily(tiny, within = NULL, permutations = 5000, bootstrap = 10,
-                                  interval_shuffles = 0))$homophily
+                                  interval_shuffles = 0, seed = 1))$homophily
   expect_equal(table$null_median, c(-0.375, 0, 0))
   expect_equal(table$p_value, c(0.8442, 0.6967, 0.8681), tolerance = 0.03)
 })
@@ -178,8 +178,8 @@ test_that("relabelling the papers changes nothing but the draws", {
   corpus <- simulated(150, lean = 1)
   set.seed(9)
   shuffled_rows <- corpus[sample.int(nrow(corpus)), ]
-  one <- quiet(gender_homophily(corpus, within = NULL, permutations = 400, bootstrap = 50))$homophily
-  two <- quiet(gender_homophily(shuffled_rows, within = NULL, permutations = 400, bootstrap = 50))$homophily
+  one <- quiet(gender_homophily(corpus, within = NULL, permutations = 400, bootstrap = 50, seed = 1))$homophily
+  two <- quiet(gender_homophily(shuffled_rows, within = NULL, permutations = 400, bootstrap = 50, seed = 1))$homophily
   expect_equal(two[c("papers", "p", "q", "alpha")], one[c("papers", "p", "q", "alpha")])
   # Two independent medians of 400 shuffles differ by chance; 0.015 allows for that.
   expect_lt(max(abs(two$null_median - one$null_median)), 0.015)
@@ -190,8 +190,8 @@ test_that("swapping the sex labels keeps alpha, and p and q trade places as 1 - 
   swapped <- corpus
   swapped$gender <- vapply(strsplit(corpus$gender, ";", fixed = TRUE),
                            \(g) paste(ifelse(g == "male", "female", "male"), collapse = ";"), character(1))
-  one <- quiet(gender_homophily(corpus, within = NULL, permutations = 400, bootstrap = 50))$homophily
-  two <- quiet(gender_homophily(swapped, within = NULL, permutations = 400, bootstrap = 50))$homophily
+  one <- quiet(gender_homophily(corpus, within = NULL, permutations = 400, bootstrap = 50, seed = 1))$homophily
+  two <- quiet(gender_homophily(swapped, within = NULL, permutations = 400, bootstrap = 50, seed = 1))$homophily
   expect_equal(two$alpha, one$alpha)
   expect_equal(two$p, 1 - one$q)
   expect_equal(two$q, 1 - one$p)
@@ -202,9 +202,9 @@ test_that("swapping the sex labels keeps alpha, and p and q trade places as 1 - 
 test_that("a paper alone in its stratum keeps its genders: for all authors alpha_prime is 0 and p is 1", {
   corpus <- simulated(40, lean = 2)
   corpus$SO <- sprintf("J%d", seq_len(nrow(corpus)))
-  expect_message(gender_homophily(corpus, within = "journal", permutations = 50, bootstrap = 20),
+  expect_message(gender_homophily(corpus, within = "journal", permutations = 50, bootstrap = 20, seed = 1),
                  class = "scientometrics_small_strata")
-  table <- quiet(gender_homophily(corpus, within = "journal", permutations = 50, bootstrap = 20))$homophily
+  table <- quiet(gender_homophily(corpus, within = "journal", permutations = 50, bootstrap = 20, seed = 1))$homophily
   expect_equal(table$alpha_prime[1], 0)
   expect_equal(table$p_value[1], 1)
 })
@@ -212,29 +212,30 @@ test_that("a paper alone in its stratum keeps its genders: for all authors alpha
 test_that("x$strata lists the strata, and min_stratum leaves out the papers of the small ones", {
   corpus <- simulated(60, journals = 3)
   corpus$SO[1:3] <- c("Alone 1", "Alone 2", "Alone 3")
-  result <- quiet(gender_homophily(corpus, within = "journal", permutations = 50, bootstrap = 20))
+  result <- quiet(gender_homophily(corpus, within = "journal", permutations = 50, bootstrap = 20, seed = 1))
   expect_named(result$strata, c("journal", "papers", "authorships", "women", "kept"))
   expect_equal(sum(result$strata$papers), 60)
   expect_equal(sum(result$strata$papers == 1L), 3)
-  expect_message(gender_homophily(corpus, within = "journal", permutations = 20, bootstrap = 10),
+  expect_message(gender_homophily(corpus, within = "journal", permutations = 20, bootstrap = 10, seed = 1),
                  "3 of 60 papers \\(5%\\) are alone")
-  expect_message(gender_homophily(corpus, within = "journal", permutations = 20, bootstrap = 10, min_stratum = 2),
+  expect_message(gender_homophily(corpus, within = "journal", permutations = 20, bootstrap = 10, min_stratum = 2, seed = 1),
                  "3 papers in strata of fewer than 2 papers are left out")
-  kept <- quiet(gender_homophily(corpus, within = "journal", permutations = 20, bootstrap = 10, min_stratum = 2))
+  kept <- quiet(gender_homophily(corpus, within = "journal", permutations = 20, bootstrap = 10, min_stratum = 2, seed = 1))
   expect_equal(kept$homophily$papers, rep(57, 3))
   expect_equal(sum(kept$strata$kept), 3)
-  expect_error(quiet(gender_homophily(corpus, within = "journal", min_stratum = 1000)),
+  expect_error(quiet(gender_homophily(corpus, within = "journal", min_stratum = 1000, seed = 1)),
                class = "scientometrics_bad_input")
   # Without strata, one row for the whole corpus and no message about small strata.
-  whole <- quiet(gender_homophily(corpus, within = NULL, permutations = 20, bootstrap = 10))
+  whole <- quiet(gender_homophily(corpus, within = NULL, permutations = 20, bootstrap = 10, seed = 1))
   expect_equal(nrow(whole$strata), 1L)
 })
 
 test_that("the interval of alpha_prime: each resample with its own null; 0 shuffles skip it", {
   corpus <- simulated(300, lean = 1)
-  with_interval <- quiet(gender_homophily(corpus, within = "journal", permutations = 300, bootstrap = 200))$homophily
+  with_interval <- quiet(gender_homophily(corpus, within = "journal", permutations = 300, bootstrap = 200,
+                                          seed = 1))$homophily
   without <- quiet(gender_homophily(corpus, within = "journal", permutations = 300, bootstrap = 200,
-                                    interval_shuffles = 0))$homophily
+                                    interval_shuffles = 0, seed = 1))$homophily
   expect_true(all(with_interval$alpha_prime_low < with_interval$alpha_prime &
                     with_interval$alpha_prime < with_interval$alpha_prime_high))
   expect_true(all(is.na(without$alpha_prime_low) & is.na(without$alpha_prime_high)))
@@ -245,7 +246,7 @@ test_that("the interval of alpha_prime: each resample with its own null; 0 shuff
 
 test_that("resamples without a value for a row that has one are warned about by class", {
   # 6 papers, 3 with a woman first: a resample of 6 may hold none.
-  expect_warning(suppressMessages(gender_homophily(papers, within = NULL, permutations = 20, bootstrap = 400)),
+  expect_warning(suppressMessages(gender_homophily(papers, within = NULL, permutations = 20, bootstrap = 400, seed = 1)),
                  class = "scientometrics_boot_undefined")
 })
 
@@ -281,7 +282,7 @@ test_that("every bad argument is refused by class", {
 test_that("one name written twice is said in the singular", {
   twice <- data.frame(AU = c("A;A;B", "C;D"), gender = c("male;male;female", "female;male"), PY = 2020)
   muffled <- \(expr) withCallingHandlers(expr, scientometrics_boot_undefined = \(w) invokeRestart("muffleWarning"))
-  expect_message(muffled(gender_homophily(twice, within = NULL, permutations = 5, bootstrap = 5)),
+  expect_message(muffled(gender_homophily(twice, within = NULL, permutations = 5, bootstrap = 5, seed = 1)),
                  "1 name is written twice")
 })
 
@@ -290,21 +291,21 @@ test_that("one name written twice is said in the singular", {
 test_that("a missing journal and a journal named \"NA\" are two strata; case variants are one", {
   # The strata were keyed by paste() of the labels, so NA and "NA" merged into one stratum of 2.
   two <- data.frame(AU = c("A;B", "C;D"), gender = c("male;female", "female;male"), SO = c(NA, "NA"), PY = 2020)
-  result <- quiet(gender_homophily(two, within = "journal", permutations = 10, bootstrap = 10))
+  result <- quiet(gender_homophily(two, within = "journal", permutations = 10, bootstrap = 10, seed = 1))
   expect_equal(nrow(result$strata), 2L)
   expect_equal(result$strata$papers, c(1L, 1L))
-  expect_error(quiet(gender_homophily(two, within = "journal", min_stratum = 2)), class = "scientometrics_bad_input")
+  expect_error(quiet(gender_homophily(two, within = "journal", min_stratum = 2, seed = 1)), class = "scientometrics_bad_input")
   # Journals that differ only by capitals are one journal, as the package counts them elsewhere; a blank name is none.
   cased <- data.frame(AU = c("A;B", "C;D", "E;F"), gender = c("male;female", "female;male", "male;male"),
                       SO = c("J Ed", "j ed", ""), PY = 2020)
-  strata <- quiet(gender_homophily(cased, within = "journal", permutations = 10, bootstrap = 10))$strata
+  strata <- quiet(gender_homophily(cased, within = "journal", permutations = 10, bootstrap = 10, seed = 1))$strata
   expect_equal(strata$journal, c("J Ed", NA))
   expect_equal(strata$papers, c(2L, 1L))
 })
 
 test_that("a fractional or infinite year is refused when it makes the strata", {
   fractional <- transform(papers, PY = c(2020.5, rep(2020, 7)))
-  expect_error(quiet(gender_homophily(fractional, within = "year")), class = "scientometrics_bad_input")
+  expect_error(quiet(gender_homophily(fractional, within = "year", seed = 1)), class = "scientometrics_bad_input")
 })
 
 test_that("the interval of alpha_prime is centred as the estimate, whatever the bank", {
@@ -313,9 +314,9 @@ test_that("the interval of alpha_prime is centred as the estimate, whatever the 
   # by the bank's offset on the whole data, so a bank of one shuffle gives a wider interval around the same centre.
   corpus <- simulated(200, journals = 4, lean = 1, seed = 4)
   one <- quiet(gender_homophily(corpus, within = "journal", permutations = 400, bootstrap = 400,
-                                interval_shuffles = 1))$homophily
+                                interval_shuffles = 1, seed = 1))$homophily
   all_of_them <- quiet(gender_homophily(corpus, within = "journal", permutations = 400, bootstrap = 400,
-                                        interval_shuffles = 400))$homophily
+                                        interval_shuffles = 400, seed = 1))$homophily
   middle <- \(table) (table$alpha_prime_low + table$alpha_prime_high) / 2
   expect_lt(max(abs(middle(one) - one$alpha_prime)), 0.03)
   expect_lt(max(abs(middle(all_of_them) - all_of_them$alpha_prime)), 0.03)
@@ -328,9 +329,9 @@ test_that("the interval of alpha_prime is centred as the estimate, whatever the 
 test_that("a row without a value has NA p-values, adjusted over the rows that have one", {
   men_first <- data.frame(AU = c("A;B", "C;D", "E;F"), gender = c("male;female", "male;male", "male;female"), PY = 2020)
   expect_false("p_adjusted" %in% names(quiet(gender_homophily(men_first, within = NULL, permutations = 50,
-                                                              bootstrap = 20))$homophily))
-  expect_error(gender_homophily(men_first, adjust = "mine"), class = "scientometrics_bad_input")
-  result <- quiet(gender_homophily(men_first, within = NULL, permutations = 50, bootstrap = 20, adjust = "BH"))$homophily
+                                                              bootstrap = 20, seed = 1))$homophily))
+  expect_error(gender_homophily(men_first, adjust = "mine", seed = 1), class = "scientometrics_bad_input")
+  result <- quiet(gender_homophily(men_first, within = NULL, permutations = 50, bootstrap = 20, adjust = "BH", seed = 1))$homophily
   first <- subset(result, authors == "first")
   expect_true(is.na(first$p_value) && is.na(first$p_adjusted))
   # Its null median can still have a value: the shuffles put a woman first.
@@ -393,7 +394,7 @@ test_that("a bank without a value leaves no interval of alpha_prime, and says so
 
 test_that("the resamples of each interval are counted apart, in the columns and in the warning", {
   expect_warning(result <- suppressMessages(gender_homophily(papers, within = NULL, permutations = 20,
-                                                              bootstrap = 400))$homophily,
+                                                              bootstrap = 400, seed = 1))$homophily,
                  "for alpha \\(", class = "scientometrics_boot_undefined")
   first <- subset(result, authors == "first")
   expect_lt(first$resamples, 400L)
@@ -402,7 +403,7 @@ test_that("the resamples of each interval are counted apart, in the columns and 
   everyone <- subset(result, authors == "all")
   expect_gt(everyone$resamples, first$resamples)
   skipped <- quiet(gender_homophily(papers, within = NULL, permutations = 20, bootstrap = 50,
-                                    interval_shuffles = 0))$homophily
+                                    interval_shuffles = 0, seed = 1))$homophily
   expect_true(all(is.na(skipped$alpha_prime_resamples)))
 })
 
@@ -424,7 +425,7 @@ test_that("a shuffle is a uniform permutation within its stratum, with no tie br
 test_that("a separator that occurs inside a gender label is refused", {
   # sep = "a" wrote "femaleamale", which no reader can split back.
   odd <- data.frame(AU = c("AliceaBob", "DonaCory"), gender = c("femaleamale", "maleafemale"), PY = 2020)
-  expect_error(gender_homophily(odd, sep = "a", within = NULL), class = "scientometrics_bad_input")
+  expect_error(gender_homophily(odd, sep = "a", within = NULL, seed = 1), class = "scientometrics_bad_input")
 })
 
 # ---- added: the illustration of the help page, by enumeration ------------------------
@@ -438,7 +439,7 @@ test_that("on the eight equally likely three-author papers, alpha for all author
     PY = 2020
   )
   found <- get_results(quiet(gender_homophily(papers, within = NULL, permutations = 20, bootstrap = 20,
-                                              interval_shuffles = 0)), "homophily")
+                                              interval_shuffles = 0, seed = 1)), "homophily")
   # p: (m - 1) / 2 over the seven papers with a man, 0 (x3), 1/2 (x3), 1: 2.5 / 7.
   # q: m / 2 over the seven papers with a woman, 0, 1/2 (x3), 1 (x3): 4.5 / 7.
   expect_equal(found$p[1], 2.5 / 7)
@@ -450,9 +451,9 @@ test_that("on the eight equally likely three-author papers, alpha for all author
 
 test_that("shuffle = \"authors\" keeps one gender per author: two teams of eight papers each, by enumeration", {
   teams <- data.frame(AU = rep(c("A;B", "C;D"), each = 8), gender = rep(c("male;male", "female;female"), each = 8), PY = 2020)
-  expect_message(by_place <- gender_homophily(teams, within = NULL, permutations = 500, bootstrap = 20),
+  expect_message(by_place <- gender_homophily(teams, within = NULL, permutations = 500, bootstrap = 20, seed = 1),
                  class = "scientometrics_recurring_authors")
-  by_author <- suppressMessages(gender_homophily(teams, within = NULL, permutations = 3000, bootstrap = 20, shuffle = "authors"))
+  by_author <- suppressMessages(gender_homophily(teams, within = NULL, permutations = 3000, bootstrap = 20, shuffle = "authors", seed = 1))
   # Two of four authors are men: six assignments, alpha 1 in two of them and -1 in four. p = 1/3.
   expect_identical(get_results(by_author, "homophily")$null_median[1L], -1)
   expect_equal(get_results(by_author, "homophily")$p_value[1L], 1 / 3, tolerance = 0.03)
@@ -463,7 +464,7 @@ test_that("shuffle = \"authors\" keeps one gender per author: two teams of eight
   drawn <- .kr_with_seed(1, .hm_shuffled(rep(c(TRUE, FALSE), each = 16), code, rep(2L, 16), rep(1L, 32), 30, keep = 30, who = who))
   expect_true(all(drawn$men %in% c(0L, 2L) | drawn$first != drawn$last))
   expect_true(all(colSums(drawn$men) == 16L))
-  expect_error(gender_homophily(teams, shuffle = "bogus"), class = "scientometrics_bad_input")
+  expect_error(gender_homophily(teams, shuffle = "bogus", seed = 1), class = "scientometrics_bad_input")
 })
 
 test_that("an author belongs to the stratum of most of their places, the lowest among equals", {
@@ -475,6 +476,6 @@ test_that("authors without recurrence: the two shuffles are the same null", {
                        gender = rep(c("male;male;male", "female;female;female", "male;male;female", "female;female;male",
                                       "male;female;female"), 6), PY = 2020)
   run <- \(shuffle) get_results(suppressMessages(gender_homophily(papers, within = NULL, permutations = 100, bootstrap = 20,
-                                                                  shuffle = shuffle)), "homophily")
+                                                                  shuffle = shuffle, seed = 1)), "homophily")
   expect_equal(run("places"), run("authors"))
 })

@@ -9,7 +9,7 @@ gender_homophily(
   within = c("journal", "year"),
   permutations = 1000,
   bootstrap = 1000,
-  seed = 1,
+  seed = NULL,
   sep = ";",
   span = NULL,
   interval_shuffles = 50,
@@ -40,8 +40,8 @@ Default 1000.}
 Default 1000.}
 
 \item{seed}{Seed of the permutations and bootstrap samples; an integer, or
-\code{NULL} for the random state of the session. Default 1. With a seed, the
-random state of the session is unchanged.}
+\code{NULL} for the random state of the session. Default \code{NULL}. With a seed,
+the random state of the session is unchanged.}
 
 \item{sep}{Separator between the values of one cell. Default \code{";"}.}
 

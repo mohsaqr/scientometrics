@@ -202,10 +202,10 @@ test_that("the coupling, the trends of the field and the descriptives give, with
   papers <- quietly(data_read(folder, drop = "references"))
   cited <- quietly(reference_read(folder, id = "id"))
   cases <- list(list(network_of, network = "references"),
-                list(network_coupling, minfreq = 1, runs = 2, label_field = NULL),
-                list(network_coupling, analysis = "sources", minfreq = 1, runs = 2, label_field = NULL),
-                list(network_coupling, minfreq = 1, runs = 2, label_field = NULL, impact = "local"),
-                list(field_trends), list(data_descriptives, current_year = 2026))
+                list(network_coupling, minfreq = 1, runs = 2, label_field = NULL, seed = 1),
+                list(network_coupling, analysis = "sources", minfreq = 1, runs = 2, label_field = NULL, seed = 1),
+                list(network_coupling, minfreq = 1, runs = 2, label_field = NULL, impact = "local", seed = 1),
+                list(field_trends), list(data_descriptives, current_year = 2026, seed = 1))
   same <- vapply(cases, \(case) {
     from_text <- suppressWarnings(quietly(do.call(case[[1L]], c(list(whole), case[-1L]))))
     from_table <- suppressWarnings(quietly(do.call(case[[1L]], c(list(papers, cited = cited), case[-1L]))))
@@ -247,5 +247,5 @@ test_that("a span with `cited` lays out the references of its papers alone, and 
   expect_identical(as.data.frame(quietly(reference_ranking(bare, cited = table, span = span))),
                    as.data.frame(quietly(reference_ranking(whole, span = span))))
   # References that are not counted are not laid beside the papers, and the papers are described all the same.
-  expect_no_error(quietly(data_descriptives(bare, references = FALSE, cited = table, fields = "sources")))
+  expect_no_error(quietly(data_descriptives(bare, references = FALSE, cited = table, fields = "sources", seed = 1)))
 })

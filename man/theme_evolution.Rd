@@ -22,7 +22,7 @@ theme_evolution(
   cluster_on = c("count", "weight"),
   resolution = NULL,
   runs = 10,
-  seed = 1234,
+  seed = NULL,
   label_weight = 0.5,
   n_labels = 1,
   assign_threshold = 0.5,
@@ -100,8 +100,10 @@ number. Default \code{NULL}, 1 for Louvain and 0.75 for Leiden.}
 
 \item{runs}{Number of seeds; a positive integer. Default 10.}
 
-\item{seed}{First seed; an integer. \code{seed + runs - 1} is at most 2,147,483,647.
-Default 1234.}
+\item{seed}{First seed; an integer, \code{seed + runs - 1} at most 2,147,483,647, or
+\code{NULL} for a seed drawn from the random state of the session (reproduced by
+\code{\link[=set.seed]{set.seed()}} before the call). Default \code{NULL}. The seeds used are in the
+stability table; the random state of the session is otherwise unchanged.}
 
 \item{label_weight}{Weight \eqn{\alpha}{alpha} of the share of papers in the score
 of a keyword, between 0 and 1. Default 0.5.}

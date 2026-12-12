@@ -148,16 +148,16 @@ test_that("network_measures() refuses what chooses among papers on a network alr
   skip_if_not_installed("igraph")
   links <- structure(data.frame(from = c("A", "A", "B"), to = c("B", "C", "C"), weight = c(2, 1, 1), count = c(2, 1, 1)),
                      class = c("bibnets_network", "data.frame"))
-  expect_s3_class(calm(network_measures(links)), "scientometrics_result")
-  expect_error(calm(network_measures(links, n = 2)), class = "scientometrics_bad_input")
-  expect_error(calm(network_measures(links, span = c(2019, 2020))), class = "scientometrics_bad_input")
-  expect_error(calm(network_measures(links, remove = "A")), class = "scientometrics_bad_input")
+  expect_s3_class(calm(network_measures(links, seed = 1)), "scientometrics_result")
+  expect_error(calm(network_measures(links, n = 2, seed = 1)), class = "scientometrics_bad_input")
+  expect_error(calm(network_measures(links, span = c(2019, 2020), seed = 1)), class = "scientometrics_bad_input")
+  expect_error(calm(network_measures(links, remove = "A", seed = 1)), class = "scientometrics_bad_input")
 })
 
 test_that("the overview of a corpus prints one line for each leading paper and entry", {
   skip_on_cran()
   papers <- audit_papers()
-  overview <- calm(data_descriptives(papers, references = FALSE))
+  overview <- calm(data_descriptives(papers, references = FALSE, seed = 1))
   printed <- utils::capture.output(print(overview, n = 2))
   expect_true(any(grepl("Authors: 2 of 4", printed, fixed = TRUE)))
   expect_true(any(grepl("^Keywords: 2 of 4", printed)))
@@ -178,7 +178,7 @@ test_that("the overview of a corpus prints one line for each leading paper and e
 test_that("the overview draws the leading entries of every field in one figure, or one figure each", {
   skip_on_cran()
   papers <- audit_papers()
-  overview <- calm(data_descriptives(papers, references = FALSE))
+  overview <- calm(data_descriptives(papers, references = FALSE, seed = 1))
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off(), add = TRUE)
   figures <- calm(plot(overview, n = 2))

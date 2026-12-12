@@ -3593,8 +3593,10 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
 #'   and 1. Default 0.95.
 #' @param boot Number of simulated samples \eqn{B} for the p-values; a
 #'   non-negative integer. Default 1000; 0 omits the p-values.
-#' @param seed Seed of the simulation; a non-negative integer. Default 1. The
-#'   random state of the session is unchanged.
+#' @param seed Seed of the simulation; a non-negative integer, or `NULL` for a
+#'   seed drawn from the random state of the session (reproduced by
+#'   [set.seed()] before the call). Default `NULL`. With a seed, the random
+#'   state of the session is unchanged.
 #' @param plot Whether to draw the figure as well: `FALSE` (default), `TRUE`,
 #'   or the type of figure, such as `"bar"`.
 #'
@@ -3641,7 +3643,7 @@ country_collaboration <- function(data, n = 20, span = NULL, every = NULL) {
 #' @seealso [keyword_distribution()] for the distribution of papers per author;
 #'   [source_bradford()] for the distribution of papers over sources.
 #' @export
-authorship_lotka <- function(data, sep = ";", conf_level = 0.95, span = NULL, boot = 1000, seed = 1) {
+authorship_lotka <- function(data, sep = ";", conf_level = 0.95, span = NULL, boot = 1000, seed = NULL) {
   if (inherits(data, "scientometrics_analysis")) return(.bb_taken(data, "lotka", NULL, match.call(), alone = "lotka"))
   data <- .bb_check(data)
   data <- .bb_span(data, span)
@@ -3651,7 +3653,7 @@ authorship_lotka <- function(data, sep = ";", conf_level = 0.95, span = NULL, bo
     .bad_input("`conf_level` must be one number between 0 and 1")
   }
   .bb_whole(boot, "boot", least = 0)
-  .bb_whole(seed, "seed", least = 0)
+  if (!is.null(seed)) .bb_whole(seed, "seed", least = 0)
   author <- .bb_on_unique(.bb_pieces(data$AU, sep)$term, trimws)
   written <- tabulate(match(author, unique(author)))
   level <- sort(unique(written))
@@ -4435,6 +4437,9 @@ field_growth <- function(data, year = "PY", drop_last = FALSE, conf_level = 0.95
 #'   table of [reference_read()] or [reference_extract()], read with `id` and
 #'   matched to `data` by `id`. The table excludes references of papers without a
 #'   year. Default `NULL`, the references in `data`.
+#' @param seed Seed of the simulation test of Lotka's law ([authorship_lotka()]);
+#'   a non-negative integer, or `NULL` for a seed drawn from the random state of
+#'   the session (reproduced by [set.seed()] before the call). Default `NULL`.
 #' @param plot Whether to draw the figures as well: `FALSE` (default) or `TRUE`.
 #' @param x,object A `scientometrics_analysis`.
 #' @param table Name of one table, as listed by `summary(x)`, such as `"lotka"` or
@@ -4501,7 +4506,7 @@ field_growth <- function(data, year = "PY", drop_last = FALSE, conf_level = 0.95
 #' @export
 data_descriptives <- function(data, fields = NULL, n = 20, min_papers = c(1, 2, 5, 10, 20, 50, 100), share = c(0.01, 0.05, 0.10),
                    current_year = as.numeric(format(Sys.Date(), "%Y")), references = TRUE, cores = 1, sep = ";",
-                   span = NULL, every = NULL, remove = NULL, cited = NULL, verbose = FALSE) {
+                   span = NULL, every = NULL, remove = NULL, cited = NULL, seed = NULL, verbose = FALSE) {
   progress <- .bb_progress("data_descriptives", verbose)
   remove <- .bb_remove_list(remove)
   # References that are not counted are not laid beside the papers.
@@ -4509,6 +4514,9 @@ data_descriptives <- function(data, fields = NULL, n = 20, min_papers = c(1, 2, 
   n <- .bb_n(n)
   .bb_whole(cores, "cores")
   .bb_whole(current_year, "current_year")
+  if (!is.null(seed)) .bb_whole(seed, "seed", least = 0)
+  # Drawn here, once, so that the simulation of Lotka's law is the same on one process or several.
+  seed <- .seed_or_drawn(seed)
   .bb_one_string(sep, "sep")
   .bb_check_thresholds(min_papers)
   .bb_check_share(share)
@@ -4575,7 +4583,7 @@ data_descriptives <- function(data, fields = NULL, n = 20, min_papers = c(1, 2, 
          one("collaboration", \() authorship_collaboration(data, sep = sep)),
          one("cited", \() citation_ranking(data, n = n, current_year = current_year)),
          one("countries", \() country_collaboration(data, n = n)),
-         one("lotka", \() authorship_lotka(data, sep = sep)),
+         one("lotka", \() authorship_lotka(data, sep = sep, seed = seed)),
          one("bradford", \() source_bradford(data)),
          one("dominance_factor", \() .bb_dominance_factor(table_of("authors"), n), stage = 2L),
          one("hindex_authors", \() .hindex(data, what = "authors", n = n, sep = sep, current_year = current_year)),

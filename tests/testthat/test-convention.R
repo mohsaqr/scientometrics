@@ -68,7 +68,7 @@ test_that("a subject runs its analyses: the core, all, or those named", {
   expect_true(nrow(attr(partly, "skipped")) > 0L)
   expect_output(print(partly), "Left out")
   # One that needs an argument of its own is named with it; when nothing can be run, the subject refuses.
-  expect_true("evolution" %in% attr(suppressWarnings(quiet(themes(yearly, analysis = c("map", "evolution")))), "skipped")$analysis)
+  expect_true("evolution" %in% attr(suppressWarnings(quiet(themes(yearly, analysis = c("map", "evolution"), seed = 1234))), "skipped")$analysis)
   expect_error(suppressWarnings(quiet(references(yearly, analysis = "all"))), class = "scientometrics_bad_input")
   expect_error(keywords(yearly, analysis = "survival"), class = "scientometrics_bad_input")
   # An argument the analyses share goes to each of them and one that
@@ -115,7 +115,7 @@ test_that("no exported function has an argument `what`", {
   current <- exported
   holds <- vapply(current, \(name) "what" %in% names(formals(get(name, envir = asNamespace("scientometrics")))), logical(1))
   expect_identical(current[holds], character(0))
-  expect_error(theme_map(data.frame(DE = "a; b", PY = 2020), plus = "yes"), class = "scientometrics_bad_input")
+  expect_error(theme_map(data.frame(DE = "a; b", PY = 2020), plus = "yes", seed = 1234), class = "scientometrics_bad_input")
 })
 
 test_that("plot() of the result of a subject draws every analysis, or the one named", {

@@ -41,7 +41,7 @@ test_that("papers with one set of terms have no map", {
 test_that("spinglass refuses a network of several pieces", {
   skip_if_not_installed("igraph")
   skip_if_not_installed("bibnets")
-  expect_error(quiet(theme_map(data.frame(keywords = c("a; b", "c; d")), cluster = "spinglass", min_freq = 1, per_thousand = FALSE)),
+  expect_error(quiet(theme_map(data.frame(keywords = c("a; b", "c; d")), cluster = "spinglass", min_freq = 1, per_thousand = FALSE, seed = 1234)),
                class = bad)
 })
 

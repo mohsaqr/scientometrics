@@ -20,7 +20,7 @@ plot_bands(
   counts = TRUE,
   colours = NULL,
   case = c("title", "asis"),
-  seed = 1
+  seed = NULL
 )
 }
 \arguments{
@@ -80,8 +80,10 @@ more, from the lowest share to the highest.}
 \item{case}{\code{"title"} writes the names in title case; \code{"asis"} leaves
 them as they are in the data.}
 
-\item{seed}{The seed of the random places of the marks: one whole number.
-The same seed gives the same figure; the random numbers of the session
+\item{seed}{The seed of the random places of the marks: one whole number,
+or \code{NULL} for a seed drawn from the random state of the session
+(reproduced by \code{\link[=set.seed]{set.seed()}} before the call). Default \code{NULL}. The same
+seed gives the same figure; with a seed, the random numbers of the session
 are left untouched.}
 }
 \value{

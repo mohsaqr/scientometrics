@@ -636,8 +636,10 @@ citation_normalised <- function(data, by = c("papers", "authors", "sources", "co
 #' @param starts Number of runs of an algorithm with a random component; a positive
 #'   integer. Default 10.
 #' @param seed Seed of the first run and of the eigenvector, hub and authority
-#'   scores; a non-negative integer. Later runs use `seed + 1`, `seed + 2`, ...
-#'   Default 1. The random state of the session is unchanged.
+#'   scores; a non-negative integer, or `NULL` for a seed drawn from the random
+#'   state of the session (reproduced by [set.seed()] before the call). Later
+#'   runs use `seed + 1`, `seed + 2`, ... Default `NULL`. The random state of the
+#'   session is otherwise unchanged.
 #' @param sep Separator between the values of one cell. Default `";"`.
 #' @param span First and last year of the analysis, such as `c(2000, 2025)`, both
 #'   included; `NA` leaves an end open. Papers outside the span and papers without
@@ -711,13 +713,14 @@ network_measures <- function(data,
                              weighted = FALSE, communities = c("walktrap", "louvain", "leiden", "fast_greedy", "infomap",
                                                                "label_propagation", "leading_eigen", "edge_betweenness",
                                                                "none"),
-                             starts = 10, seed = 1, column = NULL, sep = ";", span = NULL, remove = NULL, ...) {
+                             starts = 10, seed = NULL, column = NULL, sep = ";", span = NULL, remove = NULL, ...) {
   network <- .bb_arg(network)
   communities <- .bb_arg(communities)
   if (!(isTRUE(weighted) || isFALSE(weighted))) .bad_input("`weighted` must be TRUE or FALSE")
   .bb_whole(starts, "starts")
   if (!is.finite(starts)) .bad_input("`starts` must be a finite number of runs")
-  .bb_whole(seed, "seed", least = 0)
+  if (!is.null(seed)) .bb_whole(seed, "seed", least = 0)
+  seed <- .seed_or_drawn(seed, room = starts)
   .bb_needs_package("igraph", "network_measures()")
   .bb_needs_package("bibnets", "network_measures()")
   edges <- if (inherits(data, "bibnets_network")) {

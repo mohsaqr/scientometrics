@@ -49,7 +49,7 @@ test_that("authorship_lotka() fits the log-log line and the maximum-likelihood e
   skip_on_cran()
   # Authors: A 3 papers, B, C and D 1 each. Proportions 3/4 at x = 1 and 1/4 at x = 3:
   # the line through log10(3/4) and log10(1/4) has slope log10(1/3) / log10(3) = -1.
-  law <- authorship_lotka(data.frame(AU = c("A;B", "A", "A;C", "D")))
+  law <- authorship_lotka(data.frame(AU = c("A;B", "A", "A;C", "D")), seed = 1)
   main <- get_results(law, "lotka")
   expect_identical(main$papers_written, c(1L, 3L))
   expect_identical(main$authors, c(3L, 1L))
@@ -70,17 +70,17 @@ test_that("authorship_lotka() fits the log-log line and the maximum-likelihood e
 
 test_that("authorship_lotka() refuses bad input by class", {
   papers <- data.frame(AU = c("A;B", "A", "A;C", "D"))
-  expect_error(authorship_lotka(papers, conf_level = 1), class = "scientometrics_bad_input")
-  expect_error(authorship_lotka(papers, conf_level = NA_real_), class = "scientometrics_bad_input")
-  expect_error(authorship_lotka(papers, sep = c(";", ",")), class = "scientometrics_bad_input")
-  expect_error(authorship_lotka(data.frame(SO = "A")), class = "scientometrics_bad_input")
+  expect_error(authorship_lotka(papers, conf_level = 1, seed = 1), class = "scientometrics_bad_input")
+  expect_error(authorship_lotka(papers, conf_level = NA_real_, seed = 1), class = "scientometrics_bad_input")
+  expect_error(authorship_lotka(papers, sep = c(";", ","), seed = 1), class = "scientometrics_bad_input")
+  expect_error(authorship_lotka(data.frame(SO = "A"), seed = 1), class = "scientometrics_bad_input")
 })
 
 test_that("authorship_lotka() does not depend on the order of the papers, and its shares add to 1", {
   skip_on_cran()
   papers <- data.frame(AU = c("A;B", "A", "A;C", "D", "B;E", "A;B"))
-  law <- authorship_lotka(papers)
-  expect_identical(get_results(law), get_results(authorship_lotka(papers[rev(seq_len(nrow(papers))), , drop = FALSE])))
+  law <- authorship_lotka(papers, seed = 1)
+  expect_identical(get_results(law), get_results(authorship_lotka(papers[rev(seq_len(nrow(papers))), , drop = FALSE], seed = 1)))
   main <- get_results(law, "lotka")
   expect_equal(c(sum(main$proportion), sum(main$theoretical), sum(main$fitted)), c(1, 1, 1))
   fit <- get_results(law, "fit")
@@ -88,7 +88,7 @@ test_that("authorship_lotka() does not depend on the order of the papers, and it
   expect_lt(mle(fit, "beta_mle_low"), mle(fit, "beta_mle"))
   expect_gt(mle(fit, "beta_mle_high"), mle(fit, "beta_mle"))
   # A wider interval at a higher level.
-  wider <- get_results(authorship_lotka(papers, conf_level = 0.99), "fit")
+  wider <- get_results(authorship_lotka(papers, conf_level = 0.99, seed = 1), "fit")
   expect_gt(mle(wider, "beta_mle_high") - mle(wider, "beta_mle_low"), mle(fit, "beta_mle_high") - mle(fit, "beta_mle_low"))
 })
 
@@ -305,10 +305,10 @@ analysis_papers <- function() {
 
 test_that("data_descriptives() holds the tables of its verbs, and its methods reach them", {
   skip_on_cran()
-  expect_message(report <- data_descriptives(analysis_papers(), current_year = 2026), "2 table\\(s\\) left out")
+  expect_message(report <- data_descriptives(analysis_papers(), current_year = 2026, seed = 1), "2 table\\(s\\) left out")
   expect_s3_class(report, "scientometrics_analysis")
   expect_identical(names(report), c("corpus", "citations", "sources", "authors", "keywords"))
-  expect_identical(as.data.frame(report, table = "lotka"), as.data.frame(authorship_lotka(analysis_papers())))
+  expect_identical(as.data.frame(report, table = "lotka"), as.data.frame(authorship_lotka(analysis_papers(), seed = 1)))
   expect_identical(as.data.frame(report, table = "growth"), as.data.frame(field_growth(analysis_papers())))
   expect_identical(get_results(source_bradford(report)), get_results(source_bradford(analysis_papers())))
   # KIM J has four papers: the top of the ranking of authors.
@@ -326,23 +326,23 @@ test_that("data_descriptives() holds the tables of its verbs, and its methods re
 
 test_that("data_descriptives() and its methods refuse bad input by class", {
   papers <- analysis_papers()
-  expect_error(data_descriptives(papers, fields = "titles"), class = "scientometrics_bad_input")
-  expect_error(data_descriptives(papers, references = NA), class = "scientometrics_bad_input")
-  expect_error(data_descriptives(papers, current_year = 2026.5), class = "scientometrics_bad_input")
-  expect_error(data_descriptives(papers, every = 0), class = "scientometrics_bad_input")
-  report <- suppressMessages(data_descriptives(papers, current_year = 2026))
+  expect_error(data_descriptives(papers, fields = "titles", seed = 1), class = "scientometrics_bad_input")
+  expect_error(data_descriptives(papers, references = NA, seed = 1), class = "scientometrics_bad_input")
+  expect_error(data_descriptives(papers, current_year = 2026.5, seed = 1), class = "scientometrics_bad_input")
+  expect_error(data_descriptives(papers, every = 0, seed = 1), class = "scientometrics_bad_input")
+  report <- suppressMessages(data_descriptives(papers, current_year = 2026, seed = 1))
   expect_error(summary(report, "nothing"), class = "scientometrics_bad_input")
   expect_error(as.data.frame(report, table = c("lotka", "bradford")), class = "scientometrics_bad_input")
   expect_error(print(report, detailed = NA), class = "scientometrics_bad_input")
   expect_error(plot(report, detailed = 2), class = "scientometrics_bad_input")
-  expect_error(authorship_lotka(report, sep = ","), class = "scientometrics_bad_input")
+  expect_error(authorship_lotka(report, sep = ",", seed = 1), class = "scientometrics_bad_input")
 })
 
 test_that("data_descriptives() does not depend on the order of the papers", {
   skip_on_cran()
   papers <- analysis_papers()
-  forward <- suppressMessages(data_descriptives(papers, current_year = 2026))
-  backward <- suppressMessages(data_descriptives(papers[rev(seq_len(nrow(papers))), ], current_year = 2026))
+  forward <- suppressMessages(data_descriptives(papers, current_year = 2026, seed = 1))
+  backward <- suppressMessages(data_descriptives(papers[rev(seq_len(nrow(papers))), ], current_year = 2026, seed = 1))
   same <- c("lotka", "lotka_fit", "bradford", "bradford_zones", "collaboration", "growth", "growth_fitted",
             "hindex_authors", "distribution_authors")
   expect_identical(get_results(forward)[same], get_results(backward)[same])
@@ -363,7 +363,7 @@ test_that("plot_save() sizes a figure as asked and refuses bad sizes by class", 
   expect_error(plot_save(top, tempfile(fileext = ".pdf"), dpi = 0), class = "scientometrics_bad_input")
   expect_error(plot_save(top, tempfile(fileext = ".pdf"), text_size = -1), class = "scientometrics_bad_input")
   expect_error(plot_save(top, c("a.pdf", "b.pdf")), class = "scientometrics_bad_input")
-  report <- suppressMessages(data_descriptives(papers, current_year = 2026))
+  report <- suppressMessages(data_descriptives(papers, current_year = 2026, seed = 1))
   expect_error(plot_save(report, tempfile(), type = "lines"), class = "scientometrics_bad_input")
 })
 

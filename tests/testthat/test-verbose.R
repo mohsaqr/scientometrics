@@ -204,7 +204,7 @@ test_that("the merges of a checked sheet say their end", {
 
 test_that("the long analyses say their end, and their draws when there are many", {
   papers <- verbose_papers()
-  expect_verbose(\(verbose) data_descriptives(papers, verbose = verbose), "data_descriptives")
+  expect_verbose(\(verbose) data_descriptives(papers, seed = 1, verbose = verbose), "data_descriptives")
   expect_verbose(\(verbose) source_concentration(papers, boot = 50, seed = 1, verbose = verbose), "source_concentration")
   moving <- data.frame(
     authors = c("Aster A; Birch B", "Aster A; Birch B", "Aster A", "Birch B; Cedar C", "Cedar C", "Cedar C",
@@ -241,12 +241,12 @@ test_that("the gender verbs say their end, and the resamples and shuffles as the
                         gender = c("female", "male", "female", "female"))
   expect_verbose(\(verbose) gender_infer(people, method = NULL, known = settled, verbose = verbose), "gender_infer")
   with_gender <- suppressMessages(gender_infer(people, method = NULL, known = settled))
-  expect_verbose(\(verbose) gender_descriptives(with_gender, bootstrap = 50, verbose = verbose), "gender_descriptives")
+  expect_verbose(\(verbose) gender_descriptives(with_gender, bootstrap = 50, seed = 1, verbose = verbose), "gender_descriptives")
   teams <- data.frame(AU = sprintf("A%d;B%d;C%d", 1:30, 1:30, 1:30),
                       gender = rep(c("male;male;male", "female;female;female", "male;male;female",
                                      "female;female;male", "male;female;female"), 6), PY = 2020)
   homophily <- \(verbose) gender_homophily(teams, within = NULL, permutations = 50, bootstrap = 50, interval_shuffles = 10,
-                                           verbose = verbose)
+                                           seed = 1, verbose = verbose)
   expect_verbose(homophily, "gender_homophily")
   # With no wait, the shuffles and the resamples are each said at every tenth before the end.
   waiting <- .bb_progress

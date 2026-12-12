@@ -220,8 +220,8 @@
 #' @param bootstrap Number of bootstrap samples of papers; a positive integer.
 #'   Default 1000.
 #' @param seed Seed of the permutations and bootstrap samples; an integer, or
-#'   `NULL` for the random state of the session. Default 1. With a seed, the
-#'   random state of the session is unchanged.
+#'   `NULL` for the random state of the session. Default `NULL`. With a seed,
+#'   the random state of the session is unchanged.
 #' @param interval_shuffles Number of permutations \eqn{K} for the confidence
 #'   interval of `alpha_prime`; a non-negative integer, at most `permutations`
 #'   are used. Default 50; 0 omits the interval.
@@ -291,7 +291,7 @@
 #' homophily
 #' get_results(homophily, "strata")
 #' @export
-gender_homophily <- function(data, within = c("journal", "year"), permutations = 1000, bootstrap = 1000, seed = 1,
+gender_homophily <- function(data, within = c("journal", "year"), permutations = 1000, bootstrap = 1000, seed = NULL,
                              sep = ";", span = NULL, interval_shuffles = 50, min_stratum = 1, adjust = "none",
                              shuffle = c("places", "authors"), authors = c("all", "first", "last"), verbose = FALSE) {
   progress <- .bb_progress("gender_homophily", verbose)

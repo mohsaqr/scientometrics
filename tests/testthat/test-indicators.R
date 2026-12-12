@@ -236,7 +236,7 @@ small_network <- function(weight = c(1, 1, 1, 1)) {
 test_that("network_measures() gives the measures of a small network, by hand", {
   skip_if_not_installed("igraph")
   skip_if_not_installed("bibnets")
-  measured <- network_measures(small_network())
+  measured <- network_measures(small_network(), seed = 1)
   value <- stats::setNames(measured$network_measures$value, measured$network_measures$measure)
   expect_equal(value[["nodes"]], 4)
   expect_equal(value[["links"]], 4)
@@ -264,20 +264,20 @@ test_that("network_measures() uses the weights only when asked: as strengths, an
   skip_if_not_installed("igraph")
   skip_if_not_installed("bibnets")
   heavy <- small_network(weight = c(4, 1, 1, 2))
-  plain <- network_measures(heavy)
-  weighted <- network_measures(heavy, weighted = TRUE)
+  plain <- network_measures(heavy, seed = 1)
+  weighted <- network_measures(heavy, weighted = TRUE, seed = 1)
   expect_equal(plain$network_measures$value[plain$network_measures$measure == "diameter"], 2)
   # Weighted: the longest shortest path is B-D, 1 / 1 + 1 / 2 = 1.5 (A-D is 1 / 1 + 1 / 2 too).
   expect_equal(weighted$network_measures$value[weighted$network_measures$measure == "diameter"], 1.5)
   expect_equal(weighted$nodes$strength[weighted$nodes$node == "A"], 5)
   expect_equal(plain$nodes$strength, weighted$nodes$strength)
-  expect_error(network_measures(small_network(weight = c(1, 0, 1, 1)), weighted = TRUE), class = "scientometrics_bad_input")
+  expect_error(network_measures(small_network(weight = c(1, 0, 1, 1)), weighted = TRUE, seed = 1), class = "scientometrics_bad_input")
 })
 
 test_that("network_measures() invariants: PageRank adds to 1, communities cover every node", {
   skip_if_not_installed("igraph")
   skip_if_not_installed("bibnets")
-  measured <- suppressMessages(network_measures(reference_papers(), network = "authors"))
+  measured <- suppressMessages(network_measures(reference_papers(), network = "authors", seed = 1))
   expect_equal(sum(measured$nodes$pagerank), 1)
   expect_equal(sum(measured$communities$nodes), nrow(measured$nodes))
   expect_equal(sum(measured$degree_distribution$proportion), 1)
@@ -291,15 +291,15 @@ test_that("network_measures() runs a stochastic algorithm from several seeds and
   papers <- reference_papers()
   set.seed(3)
   before <- .Random.seed
-  first <- suppressMessages(network_measures(papers, communities = "louvain", starts = 5))
+  first <- suppressMessages(network_measures(papers, communities = "louvain", starts = 5, seed = 1))
   expect_identical(.Random.seed, before)
-  again <- suppressMessages(network_measures(papers, communities = "louvain", starts = 5))
+  again <- suppressMessages(network_measures(papers, communities = "louvain", starts = 5, seed = 1))
   expect_identical(again$nodes, first$nodes)
   value <- stats::setNames(first$network_measures$value, first$network_measures$measure)
   expect_equal(value[["community_runs"]], 5)
   expect_true(value[["community_partitions"]] >= 1 && value[["community_partitions"]] <= 5)
   expect_true(value[["community_agreement"]] <= 1)
-  none <- network_measures(small_network(), communities = "none")
+  none <- network_measures(small_network(), communities = "none", seed = 1)
   expect_null(none$communities)
   expect_true(all(is.na(none$nodes$community)))
 })
@@ -310,7 +310,7 @@ test_that("network_measures() leaves out links of a node to itself, with a messa
   looped <- small_network()
   looped <- structure(rbind(as.data.frame(looped), data.frame(from = "A", to = "A", weight = 1, count = 1)),
                       class = c("bibnets_network", "data.frame"))
-  expect_message(measured <- network_measures(looped), "1 links of a node to itself")
+  expect_message(measured <- network_measures(looped, seed = 1), "1 links of a node to itself")
   expect_equal(measured$network_measures$value[measured$network_measures$measure == "links"], 4)
 })
 
@@ -319,7 +319,7 @@ test_that("network_measures() gives no closeness centralisation for a network of
   skip_if_not_installed("bibnets")
   apart <- structure(data.frame(from = c("A", "C"), to = c("B", "D"), weight = 1, count = 1),
                      class = c("bibnets_network", "data.frame"))
-  expect_message(measured <- network_measures(apart), "2 components")
+  expect_message(measured <- network_measures(apart, seed = 1), "2 components")
   value <- stats::setNames(measured$network_measures$value, measured$network_measures$measure)
   expect_equal(value[["components"]], 2)
   expect_equal(value[["largest_component"]], 2)
@@ -331,12 +331,12 @@ test_that("network_measures() gives no closeness centralisation for a network of
 test_that("network_measures() refuses bad arguments by class", {
   skip_if_not_installed("igraph")
   skip_if_not_installed("bibnets")
-  expect_error(network_measures(small_network(), weighted = "yes"), class = "scientometrics_bad_input")
-  expect_error(network_measures(small_network(), starts = 0), class = "scientometrics_bad_input")
+  expect_error(network_measures(small_network(), weighted = "yes", seed = 1), class = "scientometrics_bad_input")
+  expect_error(network_measures(small_network(), starts = 0, seed = 1), class = "scientometrics_bad_input")
   expect_error(network_measures(small_network(), seed = -1), class = "scientometrics_bad_input")
-  expect_error(network_measures(small_network(), communities = "spectral"), class = "error")
+  expect_error(network_measures(small_network(), communities = "spectral", seed = 1), class = "error")
   empty <- structure(data.frame(from = "A", to = "A", weight = 1, count = 1), class = c("bibnets_network", "data.frame"))
-  expect_error(suppressMessages(network_measures(empty)), class = "scientometrics_bad_input")
+  expect_error(suppressMessages(network_measures(empty, seed = 1)), class = "scientometrics_bad_input")
 })
 
 test_that("network_measures() equals bibliometrix::networkStat() on the same igraph graph and on its own network", {
@@ -372,12 +372,12 @@ test_that("network_measures() equals bibliometrix::networkStat() on the same igr
     matrix_of <- bibliometrix::biblioNetwork(papers, analysis = spec[1L], network = spec[2L], sep = ";")
     theirs <- suppressWarnings(bibliometrix::networkStat(matrix_of, stat = "all", type = "all"))
     # Each package's own network from the same papers.
-    compare(theirs, suppressMessages(network_measures(papers, network = spec[3L])))
+    compare(theirs, suppressMessages(network_measures(papers, network = spec[3L], seed = 1)))
     # bibliometrix's own graph given to network_measures(): the same igraph object.
     links <- igraph::as_data_frame(theirs$graph, what = "edges")
     edges <- structure(data.frame(from = links$from, to = links$to, weight = 1, count = 1),
                        class = c("bibnets_network", "data.frame"))
-    ours <- network_measures(edges)
+    ours <- network_measures(edges, seed = 1)
     compare(theirs, ours)
     value <- stats::setNames(ours$network_measures$value, ours$network_measures$measure)
     lapply(c("degree", "closeness", "betweenness", "eigenvector"), \(type) {
@@ -395,7 +395,7 @@ test_that("network_measures() equals bibliometrix::networkStat() on the same igr
 test_that("network_measures() draws its figure", {
   skip_if_not_installed("igraph")
   skip_if_not_installed("bibnets")
-  figure <- plot(network_measures(small_network()))
+  figure <- plot(network_measures(small_network(), seed = 1))
   expect_s3_class(figure, "ggplot")
   expect_no_error(ggplot2::ggplot_build(figure))
 })
@@ -626,7 +626,7 @@ test_that("citation_normalised(): the full credit of every author adds up to the
 test_that("network_measures() gives closeness and PageRank of the small network, by hand", {
   skip_if_not_installed("igraph")
   skip_if_not_installed("bibnets")
-  nodes <- get_results(network_measures(small_network()), "nodes")
+  nodes <- get_results(network_measures(small_network(), seed = 1), "nodes")
   # Closeness (n - 1) / sum of distances: C 3 / 3, A and B 3 / (1 + 1 + 2), D 3 / (1 + 2 + 2).
   expect_identical(nodes$node, c("C", "A", "B", "D"))
   expect_equal(nodes$closeness, c(1, 0.75, 0.75, 0.6))
@@ -640,10 +640,10 @@ test_that("network_measures() gives closeness and PageRank of the small network,
 test_that("network_measures() refuses an infinite or fractional number of starts and a fractional seed by class", {
   skip_if_not_installed("igraph")
   skip_if_not_installed("bibnets")
-  expect_error(network_measures(small_network(), starts = Inf), class = "scientometrics_bad_input")
-  expect_error(network_measures(small_network(), starts = 2.5), class = "scientometrics_bad_input")
+  expect_error(network_measures(small_network(), starts = Inf, seed = 1), class = "scientometrics_bad_input")
+  expect_error(network_measures(small_network(), starts = 2.5, seed = 1), class = "scientometrics_bad_input")
   expect_error(network_measures(small_network(), seed = 1.5), class = "scientometrics_bad_input")
-  expect_error(network_measures(data.frame(PY = 2020)), class = "scientometrics_bad_input")
+  expect_error(network_measures(data.frame(PY = 2020), seed = 1), class = "scientometrics_bad_input")
 })
 
 test_that("network_measures() does not depend on the order or the direction of the links", {
@@ -651,8 +651,8 @@ test_that("network_measures() does not depend on the order or the direction of t
   skip_if_not_installed("bibnets")
   reversed <- structure(data.frame(from = c("D", "C", "C", "B"), to = c("C", "A", "B", "A"), weight = 1, count = 1),
                         class = c("bibnets_network", "data.frame"))
-  forward <- network_measures(small_network())
-  backward <- network_measures(reversed)
+  forward <- network_measures(small_network(), seed = 1)
+  backward <- network_measures(reversed, seed = 1)
   expect_equal(get_results(backward, "network_measures"), get_results(forward, "network_measures"))
   expect_equal(get_results(backward, "nodes"), get_results(forward, "nodes"))
   expect_equal(get_results(backward, "degree_distribution"), get_results(forward, "degree_distribution"))

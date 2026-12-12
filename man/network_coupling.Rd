@@ -14,7 +14,7 @@ network_coupling(
   impact_floor = 1,
   cluster = .ff_algorithms,
   resolution = NULL,
-  seed = 123,
+  seed = NULL,
   runs = 10,
   label_field = "keywords",
   n_labels = 3,
@@ -65,7 +65,10 @@ the impact of a cluster. Default 1.}
 \item{resolution}{Resolution of the Louvain and Leiden algorithms; a positive
 number. Default \code{NULL}, 1 for Louvain and 0.75 for Leiden.}
 
-\item{seed}{First seed of the random algorithms; an integer. Default 123.}
+\item{seed}{First seed of the random algorithms; an integer, or \code{NULL} for a
+seed drawn from the random state of the session (reproduced by
+\code{\link[=set.seed]{set.seed()}} before the call). Default \code{NULL}. The seeds used are in the
+table of runs; the random state of the session is otherwise unchanged.}
 
 \item{runs}{Number of seeds of the random algorithms; a positive integer. Default
 10.}

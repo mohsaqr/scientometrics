@@ -11,7 +11,7 @@
 }
 
 test_that("the counts of people, authorships and papers led are those counted by hand", {
-  described <- suppressMessages(gender_descriptives(.gdd_example(), bootstrap = 0))
+  described <- suppressMessages(gender_descriptives(.gdd_example(), bootstrap = 0, seed = 1))
   counts <- as.data.frame(described)
   expect_identical(counts$gender, c("female", "male", "unassigned"))
   # Maria, Anna, Eva; John; Zed.
@@ -25,14 +25,14 @@ test_that("the counts of people, authorships and papers led are those counted by
 })
 
 test_that("the teams are told as counted by hand", {
-  teams <- get_results(suppressMessages(gender_descriptives(.gdd_example(), bootstrap = 0)), "teams")
+  teams <- get_results(suppressMessages(gender_descriptives(.gdd_example(), bootstrap = 0, seed = 1)), "teams")
   held <- teams$papers[match(c("mixed", "sole man", "all women", "sole woman", "with an author unassigned"), teams$team)]
   expect_equal(held, c(1, 1, 1, 1, 1))
   expect_equal(sum(teams$papers), 5)
 })
 
 test_that("the papers led by each gender are measured as by hand, first and last", {
-  led <- get_results(suppressMessages(gender_descriptives(.gdd_example(), bootstrap = 0)), "led")
+  led <- get_results(suppressMessages(gender_descriptives(.gdd_example(), bootstrap = 0, seed = 1)), "led")
   women <- subset(led, lead_gender == "female")
   # Papers 1, 3, 4: 2, 3 and 1 authors; the other authors John (a man), Maria and Eva (women): 2 of 3.
   expect_equal(women$papers, 3L)
@@ -43,7 +43,7 @@ test_that("the papers led by each gender are measured as by hand, first and last
   expect_equal(women$citations_median, 2)
   expect_equal(women$citations_mean, 2)
   expect_true(is.na(women$authors_mean_low))
-  last <- get_results(suppressMessages(gender_descriptives(.gdd_example(), lead = "last", bootstrap = 0)), "led")
+  last <- get_results(suppressMessages(gender_descriptives(.gdd_example(), lead = "last", bootstrap = 0, seed = 1)), "led")
   men <- subset(last, lead_gender == "male")
   # Last authors: John on papers 1 and 2; Maria is the other author of paper 1.
   expect_equal(men$papers, 2L)
@@ -55,8 +55,8 @@ test_that("the papers led by each gender are measured as by hand, first and last
 test_that("the order of the papers changes nothing, and the counts add up", {
   data <- .gdd_example()
   flipped <- data[rev(seq_len(nrow(data))), ]
-  one <- suppressMessages(gender_descriptives(data, bootstrap = 0))
-  other <- suppressMessages(gender_descriptives(flipped, bootstrap = 0))
+  one <- suppressMessages(gender_descriptives(data, bootstrap = 0, seed = 1))
+  other <- suppressMessages(gender_descriptives(flipped, bootstrap = 0, seed = 1))
   expect_equal(as.data.frame(one), as.data.frame(other))
   expect_equal(get_results(one, "led"), get_results(other, "led"))
   expect_equal(sum(as.data.frame(one)$papers_led), nrow(data))
@@ -80,7 +80,7 @@ test_that("the intervals hold their mean, repeat with the seed, and leave the ca
 })
 
 test_that("plot() draws four figures, a panel for each gender", {
-  described <- suppressMessages(gender_descriptives(.gdd_example(), bootstrap = 50))
+  described <- suppressMessages(gender_descriptives(.gdd_example(), bootstrap = 50, seed = 1))
   figures <- plot(described, combined = TRUE)
   expect_s3_class(figures, "scientometrics_figures")
   expect_identical(names(figures), c("led", "teams", "team_size", "productivity"))
@@ -89,10 +89,10 @@ test_that("plot() draws four figures, a panel for each gender", {
 
 test_that("gender_descriptives() refuses what it cannot read", {
   data <- .gdd_example()
-  expect_error(gender_descriptives(data, lead = "middle"), class = "scientometrics_bad_input")
-  expect_error(gender_descriptives(data, bootstrap = -1), class = "scientometrics_bad_input")
-  expect_error(gender_descriptives(data, conf_level = 1.5), class = "scientometrics_bad_input")
-  expect_error(gender_descriptives(data.frame(AU = "Anna Berg")), class = "scientometrics_bad_input")
+  expect_error(gender_descriptives(data, lead = "middle", seed = 1), class = "scientometrics_bad_input")
+  expect_error(gender_descriptives(data, bootstrap = -1, seed = 1), class = "scientometrics_bad_input")
+  expect_error(gender_descriptives(data, conf_level = 1.5, seed = 1), class = "scientometrics_bad_input")
+  expect_error(gender_descriptives(data.frame(AU = "Anna Berg"), seed = 1), class = "scientometrics_bad_input")
 })
 
 test_that("a group among the authors is no person and gets no gender", {

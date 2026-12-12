@@ -54,7 +54,7 @@ test_that("`remove` is in every verb that counts entries", {
   # Each period counts without the value; the message is given once.
   expect_message(by_year <- .frequencies(papers, "keywords", every = 1, remove = "mooc"), "3 entries left out")
   expect_false("MOOC" %in% shown(by_year)$name)
-  whole <- quiet(data_descriptives(papers, remove = "mooc"))
+  whole <- quiet(data_descriptives(papers, remove = "mooc", seed = 1))
   expect_false("MOOC" %in% as.data.frame(whole, table = "frequencies_keywords")$name)
 })
 
@@ -105,7 +105,7 @@ test_that("an analysis prints one table for each part, and every table when aske
   skip_on_cran()
   dated <- papers
   dated$year <- 2020:2022
-  all <- quiet(data_descriptives(dated))
+  all <- quiet(data_descriptives(dated, seed = 1))
   printed <- utils::capture.output(print(all))
   expect_match(printed[1], "Analysis of 3 papers")
   # The corpus, the most cited papers and one table for each field; nothing by year, no law.
@@ -132,7 +132,7 @@ test_that("an analysis prints one table for each part, and every table when aske
 test_that("an analysis is a list of parts, and a part a list of tables", {
   dated <- papers
   dated$year <- 2020:2022
-  all <- quiet(data_descriptives(dated))
+  all <- quiet(data_descriptives(dated, seed = 1))
   expect_identical(names(all), c("corpus", "citations", "sources", "authors", "keywords"))
   expect_identical(names(all$corpus), c("describe", "production", "growth", "collaboration"))
   expect_identical(names(all$citations), c("cited", "distribution"))
@@ -158,7 +158,7 @@ test_that("a function given the analysis returns the table the analysis holds", 
   # Three years, so that the growth can be measured.
   dated <- papers
   dated$year <- 2020:2022
-  all <- quiet(data_descriptives(dated))
+  all <- quiet(data_descriptives(dated, seed = 1))
   same <- \(taken, made) expect_identical(as.data.frame(taken), as.data.frame(made))
   same(.frequencies(all, "keywords"), .frequencies(dated, "keywords"))
   same(.frequencies(all), .frequencies(dated))

@@ -375,7 +375,7 @@ test_that("data_descriptives() gives each table of its own verb, whatever is sha
   skip_on_cran()
   papers <- descriptives_corpus()
   quiet <- \(x) suppressMessages(x)
-  report <- quiet(data_descriptives(papers, current_year = 2026))
+  report <- quiet(data_descriptives(papers, current_year = 2026, seed = 1))
   expect_identical(as.data.frame(report), as.data.frame(quiet(field_descriptives(papers, current_year = 2026))))
   expect_identical(as.data.frame(report, table = "dominance_factor"), as.data.frame(quiet(author_dominance(papers))))
   expect_identical(as.data.frame(report, table = "collaboration"), as.data.frame(quiet(authorship_collaboration(papers))))
@@ -384,10 +384,10 @@ test_that("data_descriptives() gives each table of its own verb, whatever is sha
   expect_identical(as.data.frame(report, table = "describe_authors"),
                    as.data.frame(old.bb_describe_entries(.bb_check(papers), "authors", 20, NULL, ";", NULL)))
   # Fields left out of the tables are still described in the corpus; values left out are left out of the tables only.
-  some <- quiet(data_descriptives(papers, fields = c("keywords", "countries"), current_year = 2026))
+  some <- quiet(data_descriptives(papers, fields = c("keywords", "countries"), current_year = 2026, seed = 1))
   expect_identical(as.data.frame(some), as.data.frame(report))
   expect_identical(as.data.frame(some, table = "describe_keywords"), as.data.frame(report, table = "describe_keywords"))
-  removed <- quiet(data_descriptives(papers, remove = c("JOURNAL, A", "AUTHOR 001"), current_year = 2026))
+  removed <- quiet(data_descriptives(papers, remove = c("JOURNAL, A", "AUTHOR 001"), current_year = 2026, seed = 1))
   expect_identical(as.data.frame(removed), as.data.frame(report))
   left_out <- .bb_remove_quiet(.bb_remove_list(c("JOURNAL, A", "AUTHOR 001")))
   expect_identical(as.data.frame(removed, table = "describe_authors"),
@@ -395,10 +395,10 @@ test_that("data_descriptives() gives each table of its own verb, whatever is sha
   expect_identical(as.data.frame(removed, table = "describe_sources"),
                    as.data.frame(old.bb_describe_entries(.bb_check(papers), "sources", 20, NULL, ";", left_out)))
   # Without authors, the tables that need them are left out and the others made.
-  expect_message(no_authors <- data_descriptives(subset(papers, select = -AU), current_year = 2026), "left out")
+  expect_message(no_authors <- data_descriptives(subset(papers, select = -AU), current_year = 2026, seed = 1), "left out")
   expect_false("dominance_factor" %in% summary(no_authors)$table)
   expect_true("describe_keywords" %in% summary(no_authors)$table)
   skip_on_os("windows")
-  two <- quiet(data_descriptives(papers, current_year = 2026, cores = 2))
+  two <- quiet(data_descriptives(papers, current_year = 2026, cores = 2, seed = 1))
   expect_identical(two, report)
 })

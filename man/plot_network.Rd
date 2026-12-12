@@ -72,7 +72,9 @@ repeated spaces. Default \code{NULL}.}
 \code{FALSE} (default): one colour. \code{TRUE}: the communities
 \code{\link[cograph:communities]{cograph::communities()}} finds with \code{"louvain"}. Or the name of another
 of its methods, such as \code{"walktrap"}, \code{"fast_greedy"}, \code{"leiden"} or
-\code{"infomap"}. Not used for papers.}
+\code{"infomap"}. A \code{seed} given in \code{...} starts both the layout and the
+communities, so that the figure can be drawn again the same. Not used for
+papers.}
 
 \item{...}{For a network or links: any argument of \code{\link[cograph:splot]{cograph::splot()}}, such
 as \code{layout}, \code{groups}, \code{node_size_range} or \code{edge_alpha}; it comes before
