@@ -22,6 +22,7 @@ citation_disruption(
   min_references = 1,
   shared_variant = c("threshold", "crossdi"),
   cited = NULL,
+  verbose = FALSE,
   drop = NULL,
   n = 20,
   plot = FALSE
@@ -106,6 +107,11 @@ citation_disruption(
   [`reference_extract()`](https://pak.dynasite.org/scientometrics/reference/reference_extract.md)
   with an `id`, for papers read without references; matched to `data` by
   `id`. Default `NULL`, the references in `data`.
+
+- verbose:
+
+  `TRUE` or `FALSE`: report the progress of the work, at most once a
+  tenth, with the time left. Default `FALSE`.
 
 - drop:
 

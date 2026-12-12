@@ -21,6 +21,7 @@ reference_read(
   spellings = c("all", "one"),
   cache = NULL,
   check_memory = TRUE,
+  verbose = FALSE,
   ...
 )
 ```
@@ -84,6 +85,11 @@ reference_read(
 - check_memory:
 
   Whether to stop when the files exceed the free memory. Default `TRUE`.
+
+- verbose:
+
+  `TRUE` or `FALSE`: report the progress of the work, at most once a
+  tenth, with the time left. Default `FALSE`.
 
 - ...:
 

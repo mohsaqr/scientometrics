@@ -67,7 +67,7 @@ does not find "article"; whole = FALSE finds it anywhere.'></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.21</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -109,7 +109,7 @@ does not find "article"; whole = FALSE finds it anywhere.'></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Subset a bibliography: by years, by words, by the terms of gender</h1>
-      <small class="dont-index">Source: <a href="https://github.com/mohsaqr/scientometrics/blob/HEAD/R/search.R" class="external-link"><code>R/search.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/mohsaqr/scientometrics/blob/HEAD/R/search.R" class="external-link"><code>R/search.R</code></a>, <a href="https://github.com/mohsaqr/scientometrics/blob/HEAD/R/zzz_convention.R" class="external-link"><code>R/zzz_convention.R</code></a></small>
       <div class="d-none name"><code>data_subset.Rd</code></div>
     </div>
 
@@ -143,7 +143,8 @@ does not find "article"; <code>whole = FALSE</code> finds it anywhere.</p>
 <span>  gender_terms <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  query <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  fields <span class="op">=</span> <span class="va">.ds_fields</span>,</span>
-<span>  whole <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  whole <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -210,6 +211,11 @@ keywords of the database), <code>"source"</code> (the journal or proceedings),
 <dt id="arg-whole">whole<a class="anchor" aria-label="anchor" href="#arg-whole"></a></dt>
 <dd><p>Whether a term is matched as a whole word. Default <code>TRUE</code>.
 Not used with <code>query</code>.</p></dd>
+
+
+<dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
+<dd><p><code>TRUE</code> or <code>FALSE</code>: report the progress of the work, at most
+once a tenth, with the time left. Default <code>FALSE</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

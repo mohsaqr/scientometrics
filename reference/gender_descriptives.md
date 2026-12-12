@@ -17,6 +17,7 @@ gender_descriptives(
   seed = 1,
   sep = ";",
   span = NULL,
+  verbose = FALSE,
   drop = NULL,
   n = 20,
   plot = FALSE
@@ -65,6 +66,11 @@ gender_descriptives(
   included; `NA` leaves an end open. Papers outside the span and papers
   without a year are excluded before the analysis. Default `NULL`, all
   papers.
+
+- verbose:
+
+  `TRUE` or `FALSE`: report the progress of the work, at most once a
+  tenth, with the time left. Default `FALSE`.
 
 - drop:
 

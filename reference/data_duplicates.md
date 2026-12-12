@@ -9,7 +9,7 @@ the pages are shown.
 ## Usage
 
 ``` r
-data_duplicates(data, progress = NULL, span = NULL, drop = NULL)
+data_duplicates(data, verbose = FALSE, span = NULL, drop = NULL)
 ```
 
 ## Arguments
@@ -21,11 +21,10 @@ data_duplicates(data, progress = NULL, span = NULL, drop = NULL)
   [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md))
   or a bibliometrix data frame, with `doi`, `title` or both.
 
-- progress:
+- verbose:
 
-  Say each step as it starts, with the seconds so far? Default `NULL`:
-  for 50,000 records or more, where the steps take time. `TRUE` or
-  `FALSE` to say them always or never.
+  `TRUE` or `FALSE`: report the progress of the work, at most once a
+  tenth, with the time left. Default `FALSE`.
 
 - span, drop:
 

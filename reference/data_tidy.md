@@ -12,7 +12,7 @@ frame as it is; the cleaners return tidy data whatever they were given.
 ``` r
 data_tidy(data)
 
-data_bibliometrix(data, span = NULL, drop = NULL)
+data_bibliometrix(data, span = NULL, drop = NULL, verbose = FALSE)
 ```
 
 ## Arguments
@@ -31,6 +31,11 @@ data_bibliometrix(data, span = NULL, drop = NULL)
   left out, such as `2026`. The papers of other years are taken out
   first, so the result is that of the same call on the papers left.
   Default `NULL`: every paper.
+
+- verbose:
+
+  `TRUE` or `FALSE`: report the progress of the work, at most once a
+  tenth, with the time left. Default `FALSE`.
 
 ## Value
 

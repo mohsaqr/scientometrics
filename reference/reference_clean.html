@@ -23,7 +23,7 @@ to a sheet for a person to answer; data_replace() applies the answers."></head><
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.21</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,7 +65,7 @@ to a sheet for a person to answer; data_replace() applies the answers."></head><
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Give each cited work one written form</h1>
-      <small class="dont-index">Source: <a href="https://github.com/mohsaqr/scientometrics/blob/HEAD/R/clean.R" class="external-link"><code>R/clean.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/mohsaqr/scientometrics/blob/HEAD/R/clean.R" class="external-link"><code>R/clean.R</code></a>, <a href="https://github.com/mohsaqr/scientometrics/blob/HEAD/R/zzz_convention.R" class="external-link"><code>R/zzz_convention.R</code></a></small>
       <div class="d-none name"><code>reference_clean.Rd</code></div>
     </div>
 
@@ -92,6 +92,7 @@ to a sheet for a person to answer; <code><a href="data_replace.html">data_replac
 <span>  min_papers <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  sep <span class="op">=</span> <span class="st">";"</span>,</span>
 <span>  block_limit <span class="op">=</span> <span class="fl">500</span>,</span>
+<span>  verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  span <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  drop <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -147,6 +148,11 @@ to the sheet. Default 1. It changes nothing in the data.</p></dd>
 year that are compared with each other, a whole number of at least 2.
 Default 500; larger groups are not compared, and are counted in a
 message.</p></dd>
+
+
+<dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
+<dd><p><code>TRUE</code> or <code>FALSE</code>: report the progress of the work, at most
+once a tenth, with the time left. Default <code>FALSE</code>.</p></dd>
 
 
 <dt id="arg-span-drop">span, drop<a class="anchor" aria-label="anchor" href="#arg-span-drop"></a></dt>
@@ -259,8 +265,8 @@ work, and of those between 0.75 and 0.9, 95 in 100.</p>
 <span class="r-in"><span><span class="va">sheet</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".csv"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">cleaned</span> <span class="op">&lt;-</span> <span class="fu">reference_clean</span><span class="op">(</span><span class="va">papers</span>, decisions <span class="op">=</span> <span class="va">sheet</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> references: 4 spellings are 3 works (1 merged: pairs joined: 1 by capitals and spacing)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> reference_clean: 1 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZsPXpC/file48a84298912f.csv (1 edit, 1 title)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> reference_clean: answer yes or no in `merge`, then data_replace(data, "references", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZsPXpC/file48a84298912f.csv")</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> reference_clean: 1 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZgTOYY/filea6072157c9ab.csv (1 edit, 1 title)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> reference_clean: answer yes or no in `merge`, then data_replace(data, "references", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZgTOYY/filea6072157c9ab.csv")</span>
 <span class="r-in"><span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">sheet</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                               from</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 SAQR M., LOPEZ-PERNAS S., THE LONGITUDINAL TRAJECTORIES OF ONLINE ENGAGEMENT, COMPUTERS &amp; EDUCATION, 175, (2021)</span>

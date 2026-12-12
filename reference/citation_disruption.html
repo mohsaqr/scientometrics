@@ -13,7 +13,7 @@ papers are the papers of the corpus."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.21</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -82,6 +82,7 @@ papers are the papers of the corpus.</p>
 <span>  min_references <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  shared_variant <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"threshold"</span>, <span class="st">"crossdi"</span><span class="op">)</span>,</span>
 <span>  cited <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  drop <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  n <span class="op">=</span> <span class="fl">20</span>,</span>
 <span>  plot <span class="op">=</span> <span class="cn">FALSE</span></span>
@@ -161,6 +162,11 @@ or <code>"crossdi"</code>; see Estimator.</p></dd>
 <dd><p>Table of <code><a href="reference_read.html">reference_read()</a></code> or <code><a href="reference_extract.html">reference_extract()</a></code> with an
 <code>id</code>, for papers read without references; matched to <code>data</code> by <code>id</code>.
 Default <code>NULL</code>, the references in <code>data</code>.</p></dd>
+
+
+<dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
+<dd><p><code>TRUE</code> or <code>FALSE</code>: report the progress of the work, at most
+once a tenth, with the time left. Default <code>FALSE</code>.</p></dd>
 
 
 <dt id="arg-drop">drop<a class="anchor" aria-label="anchor" href="#arg-drop"></a></dt>

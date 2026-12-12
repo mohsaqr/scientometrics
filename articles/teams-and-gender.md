@@ -157,7 +157,7 @@ The fit is repeated with another seed and 2,000 simulations.
 | ks_beta2_statistic  |    0.167 |
 | ks_beta2_p_value    | 5.00e-04 |
 | ks_fitted_statistic |   0.0133 |
-| ks_fitted_p_value   |    0.012 |
+| ks_fitted_p_value   |    0.009 |
 | beta_mle            |     2.65 |
 | beta_mle_low        |     2.56 |
 | beta_mle_high       |     2.74 |

@@ -17,7 +17,8 @@ reference_extract(
   sep = ";",
   span = NULL,
   id = NULL,
-  drop = NULL
+  drop = NULL,
+  verbose = FALSE
 )
 ```
 
@@ -60,6 +61,11 @@ reference_extract(
 
   Years excluded before the analysis, such as `2026` for an incomplete
   year. Default `NULL`.
+
+- verbose:
+
+  `TRUE` or `FALSE`: report the progress of the work, at most once a
+  tenth, with the time left. Default `FALSE`.
 
 ## Value
 

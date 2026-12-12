@@ -20,7 +20,8 @@ authorship_survival(
   span = NULL,
   drop = NULL,
   n = 20,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 ```
 
@@ -90,6 +91,11 @@ authorship_survival(
 
   Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
   type of figure, such as `"bar"`.
+
+- verbose:
+
+  `TRUE` or `FALSE`: report the progress of the work, at most once a
+  tenth, with the time left. Default `FALSE`.
 
 ## Value
 

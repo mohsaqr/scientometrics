@@ -44,7 +44,8 @@ theme_evolution(
   span = NULL,
   remove = NULL,
   drop = NULL,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 ```
 
@@ -223,6 +224,11 @@ theme_evolution(
 - plot:
 
   Whether to draw the figure as well: `FALSE` (default) or `TRUE`.
+
+- verbose:
+
+  `TRUE` or `FALSE`: report the progress of the work, at most once a
+  tenth, with the time left. Default `FALSE`.
 
 ## Value
 

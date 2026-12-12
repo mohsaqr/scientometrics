@@ -23,7 +23,7 @@ applies the answers."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.21</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,7 +65,7 @@ applies the answers."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Give each keyword one written form</h1>
-      <small class="dont-index">Source: <a href="https://github.com/mohsaqr/scientometrics/blob/HEAD/R/clean.R" class="external-link"><code>R/clean.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/mohsaqr/scientometrics/blob/HEAD/R/clean.R" class="external-link"><code>R/clean.R</code></a>, <a href="https://github.com/mohsaqr/scientometrics/blob/HEAD/R/zzz_convention.R" class="external-link"><code>R/zzz_convention.R</code></a></small>
       <div class="d-none name"><code>keyword_clean.Rd</code></div>
     </div>
 
@@ -93,6 +93,7 @@ applies the answers.</p>
 <span>  columns <span class="op">=</span> <span class="st">"keywords"</span>,</span>
 <span>  replace <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  remove <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  span <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  drop <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -162,6 +163,11 @@ keyword is removed, never part of one (<code>learning</code> leaves
 <code>machine learning</code>); capitals and spacing are overlooked, and a paper
 left with no keyword gets <code>NA</code>. A message counts what was removed and
 names the values the data does not hold. Default <code>NULL</code>: nothing.</p></dd>
+
+
+<dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
+<dd><p><code>TRUE</code> or <code>FALSE</code>: report the progress of the work, at most
+once a tenth, with the time left. Default <code>FALSE</code>.</p></dd>
 
 
 <dt id="arg-span-drop">span, drop<a class="anchor" aria-label="anchor" href="#arg-span-drop"></a></dt>
@@ -292,8 +298,8 @@ why a pair is never merged without an answer.</p>
 <span class="r-in"><span><span class="va">sheet</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".csv"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">cleaned</span> <span class="op">&lt;-</span> <span class="fu">keyword_clean</span><span class="op">(</span><span class="va">papers</span>, decisions <span class="op">=</span> <span class="va">sheet</span>, min_papers <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> keywords: 7 keywords from 9 written forms, 3 papers changed</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> keyword_clean: 3 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZsPXpC/file48a843490cba.csv (1 acronym, 1 combined, 1 plurals, 1 stem)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> keyword_clean: answer yes or no in `merge`, then data_replace(data, "keywords", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZsPXpC/file48a843490cba.csv")</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> keyword_clean: 3 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZgTOYY/filea60768d23dee.csv (1 acronym, 1 combined, 1 plurals, 1 stem)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> keyword_clean: answer yes or no in `merge`, then data_replace(data, "keywords", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZgTOYY/filea60768d23dee.csv")</span>
 <span class="r-in"><span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">sheet</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        from                          to          kind similarity papers</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1     MOOCS                        MOOC plurals, stem      0.800      2</span>

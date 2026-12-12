@@ -26,6 +26,7 @@ gender_infer(
   output = c("data", "authors"),
   sep = ";",
   requests = 1,
+  verbose = FALSE,
   span = NULL,
   drop = NULL
 )
@@ -87,6 +88,11 @@ gender_infer(
 
   Number of simultaneous requests to the model; a positive integer.
   Default 1. A request contains up to 50 names, or 10 for a local model.
+
+- verbose:
+
+  `TRUE` or `FALSE`: report the progress of the work, at most once a
+  tenth, with the time left. Default `FALSE`.
 
 - span:
 

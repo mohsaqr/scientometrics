@@ -13,7 +13,7 @@ a permutation null model, for all authors, first authors and last authors."></he
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.21</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -81,6 +81,7 @@ a permutation null model, for all authors, first authors and last authors.</p>
 <span>  adjust <span class="op">=</span> <span class="st">"none"</span>,</span>
 <span>  shuffle <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"places"</span>, <span class="st">"authors"</span><span class="op">)</span>,</span>
 <span>  authors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"all"</span>, <span class="st">"first"</span>, <span class="st">"last"</span><span class="op">)</span>,</span>
+<span>  verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  drop <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  n <span class="op">=</span> <span class="fl">20</span>,</span>
 <span>  plot <span class="op">=</span> <span class="cn">FALSE</span></span>
@@ -158,6 +159,11 @@ resolved by the earliest year, then by journal in alphabetical order.</p></li>
 <dd><p>Sets of authors tested: <code>"all"</code>, all pairs of authors on a
 paper; <code>"first"</code> and <code>"last"</code>, the first or last author and the
 co-authors. Default: all three.</p></dd>
+
+
+<dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
+<dd><p><code>TRUE</code> or <code>FALSE</code>: report the progress of the work, at most
+once a tenth, with the time left. Default <code>FALSE</code>.</p></dd>
 
 
 <dt id="arg-drop">drop<a class="anchor" aria-label="anchor" href="#arg-drop"></a></dt>

@@ -25,6 +25,7 @@ keyword_clean(
   columns = "keywords",
   replace = NULL,
   remove = NULL,
+  verbose = FALSE,
   span = NULL,
   drop = NULL
 )
@@ -98,6 +99,11 @@ keyword_clean(
   capitals and spacing are overlooked, and a paper left with no keyword
   gets `NA`. A message counts what was removed and names the values the
   data does not hold. Default `NULL`: nothing.
+
+- verbose:
+
+  `TRUE` or `FALSE`: report the progress of the work, at most once a
+  tenth, with the time left. Default `FALSE`.
 
 - span, drop:
 
@@ -238,8 +244,8 @@ keyword_clean(papers, remove = "learning analytics")
 sheet <- tempfile(fileext = ".csv")
 cleaned <- keyword_clean(papers, decisions = sheet, min_papers = 1)
 #> keywords: 7 keywords from 9 written forms, 3 papers changed
-#> keyword_clean: 3 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZsPXpC/file48a843490cba.csv (1 acronym, 1 combined, 1 plurals, 1 stem)
-#> keyword_clean: answer yes or no in `merge`, then data_replace(data, "keywords", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZsPXpC/file48a843490cba.csv")
+#> keyword_clean: 3 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZgTOYY/filea60768d23dee.csv (1 acronym, 1 combined, 1 plurals, 1 stem)
+#> keyword_clean: answer yes or no in `merge`, then data_replace(data, "keywords", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZgTOYY/filea60768d23dee.csv")
 utils::read.csv(sheet)
 #>        from                          to          kind similarity papers
 #> 1     MOOCS                        MOOC plurals, stem      0.800      2

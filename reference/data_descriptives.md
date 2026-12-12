@@ -24,6 +24,7 @@ data_descriptives(
   every = NULL,
   remove = NULL,
   cited = NULL,
+  verbose = FALSE,
   drop = NULL,
   plot = FALSE
 )
@@ -134,6 +135,11 @@ plot(x, table = NULL, detailed = FALSE, combined = TRUE, n = NULL, ...)
   read with `id` and matched to `data` by `id`. The table excludes
   references of papers without a year. Default `NULL`, the references in
   `data`.
+
+- verbose:
+
+  `TRUE` or `FALSE`: report the progress of the work, at most once a
+  tenth, with the time left. Default `FALSE`.
 
 - drop:
 
@@ -522,9 +528,9 @@ summary(report, "authors")
 #>             constant    0.5
 #>            r_squared   0.75
 #>   ks_beta2_statistic  0.135
-#>     ks_beta2_p_value  0.951
+#>     ks_beta2_p_value  0.953
 #>  ks_fitted_statistic 0.0886
-#>    ks_fitted_p_value  0.719
+#>    ks_fitted_p_value  0.705
 #>             beta_mle   2.22
 #>         beta_mle_low   1.06
 #>        beta_mle_high   3.38

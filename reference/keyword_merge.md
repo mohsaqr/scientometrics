@@ -21,6 +21,7 @@ keyword_merge(
   output = c("all", "minimal"),
   merge_column = "merge",
   include = "conservative",
+  verbose = FALSE,
   span = NULL,
   drop = NULL
 )
@@ -77,6 +78,11 @@ keyword_merge(
   [`keyword_clean()`](https://pak.dynasite.org/scientometrics/reference/keyword_clean.md).
   Default `"conservative"`.
 
+- verbose:
+
+  `TRUE` or `FALSE`: report the progress of the work, at most once a
+  tenth, with the time left. Default `FALSE`.
+
 - span, drop:
 
   The papers the verb works on, by their year: `span` is the first and
@@ -124,6 +130,12 @@ backup column). Pass the data as it was before cleaning, with the same
 `columns` and `replace` as to
 [`keyword_clean()`](https://pak.dynasite.org/scientometrics/reference/keyword_clean.md):
 a confirmed merge marked `no` can only be undone from there.
+
+The sheet decides nothing it leaves open: a keyword it gives two names
+is merged only when both end at one name through the rest of the sheet,
+and otherwise keeps its own, named by a warning of class
+`scientometrics_replace_conflict`. In a `replace` table the later row
+wins, for its order is the user's.
 
 ## See also
 

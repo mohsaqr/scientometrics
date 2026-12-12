@@ -17,7 +17,7 @@ then lets a person check and overrule it."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.21</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -81,7 +81,8 @@ then lets a person check and overrule it.</p>
 <span>  url <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  instructions <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  again <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  provider <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  provider <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -138,6 +139,11 @@ its further settings are used, unless given here. Its key is sent to
 its own server only: a <code>url</code> given here that is another server is
 refused unless <code>key</code> is given too. Default <code>NULL</code>: the service is read
 from <code>model</code> and <code>url</code>.</p></dd>
+
+
+<dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
+<dd><p><code>TRUE</code> or <code>FALSE</code>: report the progress of the requests, at
+most once a tenth, with the time left. Default <code>FALSE</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

@@ -15,6 +15,7 @@ author_mobility(
   span = NULL,
   sep = ";",
   by_name = TRUE,
+  verbose = FALSE,
   drop = NULL,
   plot = FALSE
 )
@@ -70,6 +71,11 @@ author_mobility(
 
   Whether authors without an identifier are linked by name; `TRUE` or
   `FALSE`. Default `TRUE`. `FALSE` excludes these authorships.
+
+- verbose:
+
+  `TRUE` or `FALSE`: report the progress of the work, at most once a
+  tenth, with the time left. Default `FALSE`.
 
 - drop:
 

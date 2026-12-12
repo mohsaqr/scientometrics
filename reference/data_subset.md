@@ -47,7 +47,8 @@ data_subset(
   gender_terms = NULL,
   query = NULL,
   fields = .ds_fields,
-  whole = TRUE
+  whole = TRUE,
+  verbose = FALSE
 )
 ```
 
@@ -117,6 +118,11 @@ data_subset(
 
   Whether a term is matched as a whole word. Default `TRUE`. Not used
   with `query`.
+
+- verbose:
+
+  `TRUE` or `FALSE`: report the progress of the work, at most once a
+  tenth, with the time left. Default `FALSE`.
 
 ## Value
 

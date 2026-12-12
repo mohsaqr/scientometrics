@@ -20,7 +20,8 @@ review_ai(
   url = NULL,
   instructions = NULL,
   again = NULL,
-  provider = NULL
+  provider = NULL,
+  verbose = FALSE
 )
 ```
 
@@ -83,6 +84,11 @@ review_ai(
   is sent to its own server only: a `url` given here that is another
   server is refused unless `key` is given too. Default `NULL`: the
   service is read from `model` and `url`.
+
+- verbose:
+
+  `TRUE` or `FALSE`: report the progress of the requests, at most once a
+  tenth, with the time left. Default `FALSE`.
 
 ## Value
 

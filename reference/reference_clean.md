@@ -24,6 +24,7 @@ reference_clean(
   min_papers = 1,
   sep = ";",
   block_limit = 500,
+  verbose = FALSE,
   span = NULL,
   drop = NULL
 )
@@ -83,6 +84,11 @@ reference_clean(
   The largest number of spellings by one first author and year that are
   compared with each other, a whole number of at least 2. Default 500;
   larger groups are not compared, and are counted in a message.
+
+- verbose:
+
+  `TRUE` or `FALSE`: report the progress of the work, at most once a
+  tenth, with the time left. Default `FALSE`.
 
 - span, drop:
 
@@ -209,8 +215,8 @@ data_long(cleaned, field = "references")
 sheet <- tempfile(fileext = ".csv")
 cleaned <- reference_clean(papers, decisions = sheet)
 #> references: 4 spellings are 3 works (1 merged: pairs joined: 1 by capitals and spacing)
-#> reference_clean: 1 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZsPXpC/file48a84298912f.csv (1 edit, 1 title)
-#> reference_clean: answer yes or no in `merge`, then data_replace(data, "references", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZsPXpC/file48a84298912f.csv")
+#> reference_clean: 1 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZgTOYY/filea6072157c9ab.csv (1 edit, 1 title)
+#> reference_clean: answer yes or no in `merge`, then data_replace(data, "references", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZgTOYY/filea6072157c9ab.csv")
 utils::read.csv(sheet)
 #>                                                                                                               from
 #> 1 SAQR M., LOPEZ-PERNAS S., THE LONGITUDINAL TRAJECTORIES OF ONLINE ENGAGEMENT, COMPUTERS & EDUCATION, 175, (2021)

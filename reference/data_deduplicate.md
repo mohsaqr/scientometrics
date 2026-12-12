@@ -20,7 +20,7 @@ data_deduplicate(
   within_year = TRUE,
   confirmed = NULL,
   output = c("result", "data"),
-  progress = NULL,
+  verbose = FALSE,
   span = NULL,
   drop = NULL
 )
@@ -80,11 +80,10 @@ data_deduplicate(
   [`data_clean()`](https://pak.dynasite.org/scientometrics/reference/data_clean.md)
   returns it.
 
-- progress:
+- verbose:
 
-  Say each step as it starts, with the seconds so far? Default `NULL`:
-  for 50,000 records or more, where the steps take time. `TRUE` or
-  `FALSE` to say them always or never.
+  `TRUE` or `FALSE`: report the progress of the work, at most once a
+  tenth, with the time left. Default `FALSE`.
 
 - span, drop:
 

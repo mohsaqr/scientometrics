@@ -26,7 +26,8 @@ keyword_distribution(
   plus = FALSE,
   drop = NULL,
   n = 20,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 author_distribution(
@@ -38,7 +39,8 @@ author_distribution(
   remove = NULL,
   drop = NULL,
   n = 20,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 source_distribution(
@@ -50,7 +52,8 @@ source_distribution(
   remove = NULL,
   drop = NULL,
   n = 20,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 country_distribution(
@@ -62,7 +65,8 @@ country_distribution(
   remove = NULL,
   drop = NULL,
   n = 20,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 institution_distribution(
@@ -74,7 +78,8 @@ institution_distribution(
   remove = NULL,
   drop = NULL,
   n = 20,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 type_distribution(
@@ -86,7 +91,8 @@ type_distribution(
   remove = NULL,
   drop = NULL,
   n = 20,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 citation_distribution(
@@ -98,7 +104,8 @@ citation_distribution(
   remove = NULL,
   drop = NULL,
   n = 20,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 ```
 
@@ -167,6 +174,11 @@ citation_distribution(
 
   Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
   type of figure, such as `"bar"`.
+
+- verbose:
+
+  `TRUE` or `FALSE`: report the progress of the work, at most once a
+  tenth, with the time left. Default `FALSE`.
 
 ## Value
 

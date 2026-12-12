@@ -18,7 +18,8 @@ authorship_lotka(
   seed = 1,
   drop = NULL,
   n = 20,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 ```
 
@@ -75,6 +76,11 @@ authorship_lotka(
 
   Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
   type of figure, such as `"bar"`.
+
+- verbose:
+
+  `TRUE` or `FALSE`: report the progress of the work, at most once a
+  tenth, with the time left. Default `FALSE`.
 
 ## Value
 
@@ -200,9 +206,9 @@ law
 #>             constant    0.5
 #>            r_squared   0.75
 #>   ks_beta2_statistic  0.135
-#>     ks_beta2_p_value  0.951
+#>     ks_beta2_p_value  0.953
 #>  ks_fitted_statistic 0.0886
-#>    ks_fitted_p_value  0.719
+#>    ks_fitted_p_value  0.705
 #>             beta_mle   2.22
 #>         beta_mle_low   1.06
 #>        beta_mle_high   3.38
@@ -212,9 +218,9 @@ get_results(law, "fit")
 #>             constant 0.49960991
 #>            r_squared 0.75000000
 #>   ks_beta2_statistic 0.13454822
-#>     ks_beta2_p_value 0.95104895
+#>     ks_beta2_p_value 0.95304695
 #>  ks_fitted_statistic 0.08862608
-#>    ks_fitted_p_value 0.71928072
+#>    ks_fitted_p_value 0.70529471
 #>             beta_mle 2.21649067
 #>         beta_mle_low 1.05584685
 #>        beta_mle_high 3.37713450

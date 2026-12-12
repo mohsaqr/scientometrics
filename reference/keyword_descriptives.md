@@ -28,7 +28,8 @@ keyword_descriptives(
   position_weights = c(1, 0.8, 0.6, 0.4),
   plus = FALSE,
   drop = NULL,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 author_descriptives(
@@ -46,7 +47,8 @@ author_descriptives(
   first_last_weight = 2,
   position_weights = c(1, 0.8, 0.6, 0.4),
   drop = NULL,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 source_descriptives(
@@ -64,7 +66,8 @@ source_descriptives(
   first_last_weight = 2,
   position_weights = c(1, 0.8, 0.6, 0.4),
   drop = NULL,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 country_descriptives(
@@ -82,7 +85,8 @@ country_descriptives(
   first_last_weight = 2,
   position_weights = c(1, 0.8, 0.6, 0.4),
   drop = NULL,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 institution_descriptives(
@@ -100,7 +104,8 @@ institution_descriptives(
   first_last_weight = 2,
   position_weights = c(1, 0.8, 0.6, 0.4),
   drop = NULL,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 type_descriptives(
@@ -118,7 +123,8 @@ type_descriptives(
   first_last_weight = 2,
   position_weights = c(1, 0.8, 0.6, 0.4),
   drop = NULL,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 field_descriptives(
@@ -132,7 +138,8 @@ field_descriptives(
   remove = NULL,
   drop = NULL,
   n = 20,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 ```
 
@@ -228,6 +235,11 @@ field_descriptives(
 
   Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
   type of figure, such as `"bar"`.
+
+- verbose:
+
+  `TRUE` or `FALSE`: report the progress of the work, at most once a
+  tenth, with the time left. Default `FALSE`.
 
 ## Value
 

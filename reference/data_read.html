@@ -19,7 +19,7 @@ kept of each format"). data_formats() lists every format read.'></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.21</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -85,6 +85,7 @@ kept of each format"). <code><a href="data_formats.html">data_formats()</a></cod
 <span>  keep <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  cache <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  check_memory <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -140,6 +141,11 @@ nothing is written.</p></dd>
 <dt id="arg-check-memory">check_memory<a class="anchor" aria-label="anchor" href="#arg-check-memory"></a></dt>
 <dd><p>Whether the reading is refused when the files would
 not fit in the free memory (see "Memory"). Default <code>TRUE</code>.</p></dd>
+
+
+<dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
+<dd><p><code>TRUE</code> or <code>FALSE</code>: report the progress of the work, at most
+once a tenth, with the time left. Default <code>FALSE</code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -324,9 +330,12 @@ of this is checked. <code>check_memory = FALSE</code> reads without asking.</p>
 <p><code>drop</code> and <code>keep</code> make the result smaller. For a Scopus CSV the header
 is read first and a column that is not wanted is passed over by the
 parser: it is never held in memory, nor repaired. The columns the
-reading itself needs (the year, the citation count, the names of the
-authors and the record ID) are read all the same and left out at the
-end. Every other format is parsed whole, as text, and a column is left
+reading itself needs (year, citation count and record ID) are read
+for diagnostics. Author names are derived only when requested. For a
+projected Scopus CSV of at least 32 MiB without a cache, the memory
+estimate uses a sample of 128 records. A cache hit budgets for loading
+the complete saved table. Estimates depend on record lengths and can
+differ from actual memory use. Every other format is parsed whole, as text, and a column is left
 out once its file is read. Messages that count repaired cells count the
 columns that were read.</p>
     </div>
@@ -900,7 +909,7 @@ shape of the result; <code><a href="country_extract.html">country_extract()</a><
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3            &lt;NA&gt;                &lt;NA&gt; wos_records.txt Web of Science</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4 JUN 06-10, 2022    Hiroshima, JAPAN wos_records.txt Web of Science</span>
 <span class="r-in"><span><span class="fu">data_read</span><span class="op">(</span><span class="va">records</span>, cache <span class="op">=</span> <span class="va">folder</span>, drop <span class="op">=</span> <span class="st">"references"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> data_read: 1 of 1 file are in the cache /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZsPXpC/read48a837daa95a and are not read again</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> data_read: 1 of 1 file are in the cache /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZgTOYY/reada6073aea2b9e and are not read again</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> data_read: wos_records.txt (Web of Science): 4 records (2016-2022), 49 fields, 3 (75.0%) with references; 1 references held ";", now written "," ("%3B" inside a DOI); `authors` under the full name (AF), given names first, without special characters; AF as exported is in `authors_raw`, AU in `authors_short`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       id</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 P00001</span>

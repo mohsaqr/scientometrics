@@ -29,7 +29,8 @@ keyword_trends(
   adjust = "none",
   plus = FALSE,
   drop = NULL,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 author_trends(
@@ -43,7 +44,8 @@ author_trends(
   conf_level = 0.95,
   adjust = "none",
   drop = NULL,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 source_trends(
@@ -57,7 +59,8 @@ source_trends(
   conf_level = 0.95,
   adjust = "none",
   drop = NULL,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 country_trends(
@@ -71,7 +74,8 @@ country_trends(
   conf_level = 0.95,
   adjust = "none",
   drop = NULL,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 institution_trends(
@@ -85,7 +89,8 @@ institution_trends(
   conf_level = 0.95,
   adjust = "none",
   drop = NULL,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 type_trends(
@@ -99,7 +104,8 @@ type_trends(
   conf_level = 0.95,
   adjust = "none",
   drop = NULL,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 
 field_production(
@@ -113,7 +119,8 @@ field_production(
   conf_level = 0.95,
   adjust = "none",
   drop = NULL,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 ```
 
@@ -190,6 +197,11 @@ field_production(
 
   Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
   type of figure, such as `"bar"`.
+
+- verbose:
+
+  `TRUE` or `FALSE`: report the progress of the work, at most once a
+  tenth, with the time left. Default `FALSE`.
 
 ## Value
 

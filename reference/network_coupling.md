@@ -33,7 +33,8 @@ network_coupling(
   cited = NULL,
   ...,
   drop = NULL,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 ```
 
@@ -176,6 +177,11 @@ network_coupling(
 
   Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
   type of figure, `"network"` or `"map"`.
+
+- verbose:
+
+  `TRUE` or `FALSE`: report the progress of the work, at most once a
+  tenth, with the time left. Default `FALSE`.
 
 ## Value
 

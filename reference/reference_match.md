@@ -23,7 +23,8 @@ reference_match(
   sep = ";",
   span = NULL,
   cited = NULL,
-  drop = NULL
+  drop = NULL,
+  verbose = FALSE
 )
 ```
 
@@ -77,6 +78,11 @@ reference_match(
 
   Years excluded before the analysis, such as `2026` for an incomplete
   year. Default `NULL`.
+
+- verbose:
+
+  `TRUE` or `FALSE`: report the progress of the work, at most once a
+  tenth, with the time left. Default `FALSE`.
 
 ## Value
 

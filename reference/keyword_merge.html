@@ -15,7 +15,7 @@ with from, to and merge, is applied by data_replace()."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.21</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,7 +57,7 @@ with from, to and merge, is applied by data_replace()."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Apply a checked sheet of keyword names</h1>
-      <small class="dont-index">Source: <a href="https://github.com/mohsaqr/scientometrics/blob/HEAD/R/keywords_clean.R" class="external-link"><code>R/keywords_clean.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/mohsaqr/scientometrics/blob/HEAD/R/keywords_clean.R" class="external-link"><code>R/keywords_clean.R</code></a>, <a href="https://github.com/mohsaqr/scientometrics/blob/HEAD/R/zzz_convention.R" class="external-link"><code>R/zzz_convention.R</code></a></small>
       <div class="d-none name"><code>keyword_merge.Rd</code></div>
     </div>
 
@@ -80,6 +80,7 @@ with <code>from</code>, <code>to</code> and <code>merge</code>, is applied by <c
 <span>  output <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"all"</span>, <span class="st">"minimal"</span><span class="op">)</span>,</span>
 <span>  merge_column <span class="op">=</span> <span class="st">"merge"</span>,</span>
 <span>  include <span class="op">=</span> <span class="st">"conservative"</span>,</span>
+<span>  verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  span <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  drop <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -134,6 +135,11 @@ earlier ones are empty. Not read with <code>by = "edit"</code>.</p></dd>
 <code><a href="keyword_clean.html">keyword_clean()</a></code>. Default <code>"conservative"</code>.</p></dd>
 
 
+<dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
+<dd><p><code>TRUE</code> or <code>FALSE</code>: report the progress of the work, at most
+once a tenth, with the time left. Default <code>FALSE</code>.</p></dd>
+
+
 <dt id="arg-span-drop">span, drop<a class="anchor" aria-label="anchor" href="#arg-span-drop"></a></dt>
 <dd><p>The papers the verb works on, by their year: <code>span</code> is
 the first and the last year, such as <code>c(2000, 2025)</code>, both included
@@ -178,6 +184,11 @@ capitals or spacing alone changes nothing. Rows are matched on
 the data as it was before cleaning, with the same <code>columns</code> and <code>replace</code>
 as to <code><a href="keyword_clean.html">keyword_clean()</a></code>: a confirmed merge marked <code>no</code> can only be undone
 from there.</p>
+<p>The sheet decides nothing it leaves open: a keyword it gives two names is
+merged only when both end at one name through the rest of the sheet, and
+otherwise keeps its own, named by a warning of class
+<code>scientometrics_replace_conflict</code>. In a <code>replace</code> table the later row wins,
+for its order is the user's.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

@@ -19,7 +19,7 @@ replaced and what was not found."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.21</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,7 +61,7 @@ replaced and what was not found."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Replace the values of a column by a table of old and new values</h1>
-      <small class="dont-index">Source: <a href="https://github.com/mohsaqr/scientometrics/blob/HEAD/R/replace.R" class="external-link"><code>R/replace.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/mohsaqr/scientometrics/blob/HEAD/R/replace.R" class="external-link"><code>R/replace.R</code></a>, <a href="https://github.com/mohsaqr/scientometrics/blob/HEAD/R/zzz_convention.R" class="external-link"><code>R/zzz_convention.R</code></a></small>
       <div class="d-none name"><code>data_replace.Rd</code></div>
     </div>
 
@@ -86,7 +86,8 @@ replaced and what was not found.</p>
 <span>  merge <span class="op">=</span> <span class="st">"merge"</span>,</span>
 <span>  sep <span class="op">=</span> <span class="st">";"</span>,</span>
 <span>  span <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  drop <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  drop <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -137,6 +138,11 @@ the first and the last year, such as <code>c(2000, 2025)</code>, both included
 <code>drop</code> is years left out, such as <code>2026</code>. The papers of other years
 are taken out first, so the result is that of the same call on the
 papers left. Default <code>NULL</code>: every paper.</p></dd>
+
+
+<dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
+<dd><p><code>TRUE</code> or <code>FALSE</code>: report the progress of the work, at most
+once a tenth, with the time left. Default <code>FALSE</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

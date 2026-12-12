@@ -10,7 +10,14 @@ are those of
 ## Usage
 
 ``` r
-source_bradford(data, n = 20, span = NULL, drop = NULL, plot = FALSE)
+source_bradford(
+  data,
+  n = 20,
+  span = NULL,
+  drop = NULL,
+  plot = FALSE,
+  verbose = FALSE
+)
 ```
 
 ## Arguments
@@ -47,6 +54,11 @@ source_bradford(data, n = 20, span = NULL, drop = NULL, plot = FALSE)
 
   Whether to draw the figure as well: `FALSE` (default), `TRUE`, or the
   type of figure, such as `"bar"`.
+
+- verbose:
+
+  `TRUE` or `FALSE`: report the progress of the work, at most once a
+  tenth, with the time left. Default `FALSE`.
 
 ## Value
 

@@ -38,7 +38,7 @@ which would part the reference, is written as its code (`%3B`, `%2C`).
 ## Usage
 
 ``` r
-reference_resolve(data, key = NULL, span = NULL, drop = NULL)
+reference_resolve(data, key = NULL, verbose = FALSE, span = NULL, drop = NULL)
 ```
 
 ## Arguments
@@ -62,6 +62,11 @@ reference_resolve(data, key = NULL, span = NULL, drop = NULL)
   [`key_set()`](https://pak.dynasite.org/scientometrics/reference/key_list.md)
   when there is one, and none otherwise; OpenAlex answers these requests
   without a key, more slowly.
+
+- verbose:
+
+  `TRUE` or `FALSE`: report the progress of the work, at most once a
+  tenth, with the time left. Default `FALSE`.
 
 - span, drop:
 

@@ -22,6 +22,7 @@ data_clean(
   institutions = TRUE,
   references = FALSE,
   output = c("data", "report"),
+  verbose = FALSE,
   span = NULL,
   drop = NULL
 )
@@ -45,6 +46,11 @@ data_clean(
 
   `"data"` (default): the cleaned bibliography. `"report"`: the table of
   what each step did, without the data.
+
+- verbose:
+
+  `TRUE` or `FALSE`: report the progress of the work, at most once a
+  tenth, with the time left; each step reports its own. Default `FALSE`.
 
 - span, drop:
 

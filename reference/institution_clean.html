@@ -25,7 +25,7 @@ sheet for a person to answer; data_replace() applies the answers.'></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.21</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,7 +67,7 @@ sheet for a person to answer; data_replace() applies the answers.'></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Read the institutions of each paper from its addresses and give each one name</h1>
-      <small class="dont-index">Source: <a href="https://github.com/mohsaqr/scientometrics/blob/HEAD/R/clean.R" class="external-link"><code>R/clean.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/mohsaqr/scientometrics/blob/HEAD/R/clean.R" class="external-link"><code>R/clean.R</code></a>, <a href="https://github.com/mohsaqr/scientometrics/blob/HEAD/R/zzz_convention.R" class="external-link"><code>R/zzz_convention.R</code></a></small>
       <div class="d-none name"><code>institution_clean.Rd</code></div>
     </div>
 
@@ -97,6 +97,7 @@ sheet for a person to answer; <code><a href="data_replace.html">data_replace()</
 <span>  replace <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  openalex <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  mailto <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  span <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  drop <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -163,6 +164,11 @@ It never renames an institution OpenAlex identified. Default <code>NULL</code>.<
 <dt id="arg-mailto">mailto<a class="anchor" aria-label="anchor" href="#arg-mailto"></a></dt>
 <dd><p>With <code>openalex = TRUE</code>, an e-mail address for OpenAlex's
 polite pool, sent only to OpenAlex. Default <code>NULL</code>: none.</p></dd>
+
+
+<dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
+<dd><p><code>TRUE</code> or <code>FALSE</code>: report the progress of the work, at most
+once a tenth, with the time left. Default <code>FALSE</code>.</p></dd>
 
 
 <dt id="arg-span-drop">span, drop<a class="anchor" aria-label="anchor" href="#arg-span-drop"></a></dt>
@@ -263,8 +269,8 @@ other cleaners.</p></div>
 <span class="r-in"><span><span class="va">cleaned</span> <span class="op">&lt;-</span> <span class="fu">institution_clean</span><span class="op">(</span><span class="va">papers</span>, decisions <span class="op">=</span> <span class="va">sheet</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> institutions: 3 institutions in 4 of 4 papers (100.0%)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> institutions: 1 names made one across a leading "The"</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> institution_clean: 1 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZsPXpC/file48a8630b6897.csv (1 edit, 1 spelling)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> institution_clean: answer yes or no in `merge`, then data_replace(data, "institutions", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZsPXpC/file48a8630b6897.csv")</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> institution_clean: 1 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZgTOYY/filea60730570453.csv (1 edit, 1 spelling)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> institution_clean: answer yes or no in `merge`, then data_replace(data, "institutions", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZgTOYY/filea60730570453.csv")</span>
 <span class="r-in"><span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">sheet</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                from                 to           kind similarity papers</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 UNIVERSTY OF OULU UNIVERSITY OF OULU spelling, edit      0.944      1</span>

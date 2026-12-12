@@ -17,7 +17,8 @@ data_completeness(
   span = NULL,
   drop = NULL,
   n = 20,
-  plot = FALSE
+  plot = FALSE,
+  verbose = FALSE
 )
 ```
 
@@ -62,6 +63,11 @@ data_completeness(
   Whether to draw the result as well: `FALSE` (the default), `TRUE` for
   its default figure, or the kind of a figure, such as `"bar"`. The
   result is returned either way.
+
+- verbose:
+
+  `TRUE` or `FALSE`: report the progress of the work, at most once a
+  tenth, with the time left. Default `FALSE`.
 
 ## Value
 

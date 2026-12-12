@@ -24,12 +24,13 @@ and model that go with each:
 
 ``` r
 key_set(
-  provider,
+  provider = NULL,
   key = NULL,
   url = NULL,
   model = NULL,
   ...,
-  store = c("keychain", "session")
+  store = c("keychain", "session"),
+  file = NULL
 )
 
 key_get(provider, ask = interactive())
@@ -89,6 +90,15 @@ format(x, ...)
   for this and later sessions; or `"session"`, this session only. The
   settings go with it: beside the key for the session, or in the file of
   the configuration folder.
+
+- file:
+
+  In `key_set()`, a file of settings such as an API provider hands out:
+  its first lines are `---`, then one `name: value` per line (`api_key`,
+  `base_url`, `model`, `key_name`), then `---`. Its key, server and
+  model are stored as if given as `key`, `url` and `model`, and its
+  `key_name` is the provider when `provider` is not given. An argument
+  given in the call is used before the file's. Default `NULL`: no file.
 
 - ask:
 
@@ -204,6 +214,7 @@ key_set("openai")                 # asks for the key, stores it in the keychain
 key_set("gemini", store = "session")
 key_set("openrouter", url = "https://openrouter.ai/api/v1", model = "openai/gpt-5-mini")
 key_set("ollama", url = "http://localhost:11434/v1", model = "gemma3n")   # no key asked
+key_set(file = "carmnote.md")    # key, server and model from a file of settings
 key_get("openai")
 key_remove("openai")
 }

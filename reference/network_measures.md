@@ -32,7 +32,8 @@ network_measures(
   span = NULL,
   remove = NULL,
   ...,
-  drop = NULL
+  drop = NULL,
+  verbose = FALSE
 )
 ```
 
@@ -134,6 +135,11 @@ network_measures(
 
   Years excluded before the analysis, such as `2026` for an incomplete
   year. Default `NULL`.
+
+- verbose:
+
+  `TRUE` or `FALSE`: report the progress of the work, at most once a
+  tenth, with the time left. Default `FALSE`.
 
 ## Value
 

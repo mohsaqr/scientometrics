@@ -27,7 +27,8 @@ keyword_extract(
   window = 2,
   scores = FALSE,
   span = NULL,
-  drop = NULL
+  drop = NULL,
+  verbose = FALSE
 )
 ```
 
@@ -98,6 +99,11 @@ keyword_extract(
   left out, such as `2026`. The papers of other years are taken out
   first, so the result is that of the same call on the papers left.
   Default `NULL`: every paper.
+
+- verbose:
+
+  `TRUE` or `FALSE`: report the progress of the work, at most once a
+  tenth, with the time left. Default `FALSE`.
 
 ## Value
 

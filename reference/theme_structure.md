@@ -29,6 +29,7 @@ theme_structure(
   sep = ";",
   span = NULL,
   remove = NULL,
+  verbose = FALSE,
   drop = NULL,
   n = 20,
   plot = FALSE
@@ -142,6 +143,11 @@ theme_structure(
   study; a character vector, or a data frame or file whose first column
   contains them. Whole terms are matched, regardless of capitals and
   spacing. Default `NULL`.
+
+- verbose:
+
+  `TRUE` or `FALSE`: report the progress of the work, at most once a
+  tenth, with the time left. Default `FALSE`.
 
 - drop:
 
@@ -291,7 +297,10 @@ Standard coordinates place rare terms far from the origin.
 - For `"MCA"`, a term that occurs on every paper is excluded, with a
   message.
 
-- Tables are limited to 200 million cells;
+- With Matrix installed, large sparse paper-by-term tables with at least
+  as many papers as terms use sparse storage. The term-by-term
+  decomposition and clustering still require dense storage. Dense tables
+  are limited to 200 million cells;
   `options(scientometrics.dense_cells = )` sets another limit.
 
 ## Conditions

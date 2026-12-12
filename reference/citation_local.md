@@ -21,6 +21,7 @@ citation_local(
   span = NULL,
   n = 20,
   cited = NULL,
+  verbose = FALSE,
   drop = NULL,
   plot = FALSE
 )
@@ -82,6 +83,11 @@ citation_local(
   created with `id` and matched to the column `id` of `data`, which then
   contains no references. The table excludes papers without a year and
   contains a work repeated in one paper once. Default `NULL`.
+
+- verbose:
+
+  `TRUE` or `FALSE`: report the progress of the work, at most once a
+  tenth, with the time left. Default `FALSE`.
 
 - drop:
 

@@ -21,6 +21,7 @@ gender_homophily(
   adjust = "none",
   shuffle = c("places", "authors"),
   authors = c("all", "first", "last"),
+  verbose = FALSE,
   drop = NULL,
   n = 20,
   plot = FALSE
@@ -103,6 +104,11 @@ gender_homophily(
   Sets of authors tested: `"all"`, all pairs of authors on a paper;
   `"first"` and `"last"`, the first or last author and the co-authors.
   Default: all three.
+
+- verbose:
+
+  `TRUE` or `FALSE`: report the progress of the work, at most once a
+  tenth, with the time left. Default `FALSE`.
 
 - drop:
 

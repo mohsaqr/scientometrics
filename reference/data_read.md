@@ -22,6 +22,7 @@ data_read(
   keep = NULL,
   cache = NULL,
   check_memory = TRUE,
+  verbose = FALSE,
   ...
 )
 ```
@@ -76,6 +77,11 @@ data_read(
 
   Whether the reading is refused when the files would not fit in the
   free memory (see "Memory"). Default `TRUE`.
+
+- verbose:
+
+  `TRUE` or `FALSE`: report the progress of the work, at most once a
+  tenth, with the time left. Default `FALSE`.
 
 - ...:
 
@@ -310,11 +316,14 @@ this is checked. `check_memory = FALSE` reads without asking.
 `drop` and `keep` make the result smaller. For a Scopus CSV the header
 is read first and a column that is not wanted is passed over by the
 parser: it is never held in memory, nor repaired. The columns the
-reading itself needs (the year, the citation count, the names of the
-authors and the record ID) are read all the same and left out at the
-end. Every other format is parsed whole, as text, and a column is left
-out once its file is read. Messages that count repaired cells count the
-columns that were read.
+reading itself needs (year, citation count and record ID) are read for
+diagnostics. Author names are derived only when requested. For a
+projected Scopus CSV of at least 32 MiB without a cache, the memory
+estimate uses a sample of 128 records. A cache hit budgets for loading
+the complete saved table. Estimates depend on record lengths and can
+differ from actual memory use. Every other format is parsed whole, as
+text, and a column is left out once its file is read. Messages that
+count repaired cells count the columns that were read.
 
 ## A corpus of many gigabytes
 
@@ -893,7 +902,7 @@ data_read(records, cache = folder)
 #> 3            <NA>                <NA> wos_records.txt Web of Science
 #> 4 JUN 06-10, 2022    Hiroshima, JAPAN wos_records.txt Web of Science
 data_read(records, cache = folder, drop = "references")
-#> data_read: 1 of 1 file are in the cache /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZsPXpC/read48a837daa95a and are not read again
+#> data_read: 1 of 1 file are in the cache /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZgTOYY/reada6073aea2b9e and are not read again
 #> data_read: wos_records.txt (Web of Science): 4 records (2016-2022), 49 fields, 3 (75.0%) with references; 1 references held ";", now written "," ("%3B" inside a DOI); `authors` under the full name (AF), given names first, without special characters; AF as exported is in `authors_raw`, AU in `authors_short`
 #>       id
 #> 1 P00001

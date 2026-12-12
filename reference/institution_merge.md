@@ -26,6 +26,7 @@ institution_merge(
   output = c("all", "minimal"),
   merge_column = "merge",
   include = "conservative",
+  verbose = FALSE,
   span = NULL,
   drop = NULL
 )
@@ -103,6 +104,11 @@ institution_merge(
   [`institution_clean()`](https://pak.dynasite.org/scientometrics/reference/institution_clean.md).
   Default `"conservative"`.
 
+- verbose:
+
+  `TRUE` or `FALSE`: report the progress of the work, at most once a
+  tenth, with the time left. Default `FALSE`.
+
 - span, drop:
 
   The papers the verb works on, by their year: `span` is the first and
@@ -146,7 +152,11 @@ marked `no` keeps its own name, also when it came to an identified
 institution by its address or name; a `needs_revision` row not marked
 `yes` is not merged. A merge of the sheet whose spelling is still an
 institution of the result raises a warning of class
-`scientometrics_merge_unapplied`. With `by = "edit"`, every row whose
+`scientometrics_merge_unapplied`. The sheet decides nothing it leaves
+open: a spelling it gives two names (one spelling in two groups) is
+merged only when both end at one name through the rest of the sheet, and
+otherwise keeps its own, named by a warning of class
+`scientometrics_replace_conflict`. With `by = "edit"`, every row whose
 `institution` no longer equals its untouched `institution_backup`
 becomes the new text; an edited `confirmed` row moves only that
 spelling, and the names of identified institutions never change. Pass

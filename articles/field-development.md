@@ -152,7 +152,7 @@ author recorded under two names counts as two authors.
 | ks_beta2_statistic  |    0.167 |
 | ks_beta2_p_value    | 9.99e-04 |
 | ks_fitted_statistic |   0.0133 |
-| ks_fitted_p_value   |    0.013 |
+| ks_fitted_p_value   |    0.018 |
 | beta_mle            |     2.65 |
 | beta_mle_low        |     2.56 |
 | beta_mle_high       |     2.74 |

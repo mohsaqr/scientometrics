@@ -27,6 +27,7 @@ institution_clean(
   replace = NULL,
   openalex = FALSE,
   mailto = NULL,
+  verbose = FALSE,
   span = NULL,
   drop = NULL
 )
@@ -95,6 +96,11 @@ institution_clean(
 
   With `openalex = TRUE`, an e-mail address for OpenAlex's polite pool,
   sent only to OpenAlex. Default `NULL`: none.
+
+- verbose:
+
+  `TRUE` or `FALSE`: report the progress of the work, at most once a
+  tenth, with the time left. Default `FALSE`.
 
 - span, drop:
 
@@ -213,8 +219,8 @@ sheet <- tempfile(fileext = ".csv")
 cleaned <- institution_clean(papers, decisions = sheet)
 #> institutions: 3 institutions in 4 of 4 papers (100.0%)
 #> institutions: 1 names made one across a leading "The"
-#> institution_clean: 1 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZsPXpC/file48a8630b6897.csv (1 edit, 1 spelling)
-#> institution_clean: answer yes or no in `merge`, then data_replace(data, "institutions", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZsPXpC/file48a8630b6897.csv")
+#> institution_clean: 1 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZgTOYY/filea60730570453.csv (1 edit, 1 spelling)
+#> institution_clean: answer yes or no in `merge`, then data_replace(data, "institutions", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZgTOYY/filea60730570453.csv")
 utils::read.csv(sheet)
 #>                from                 to           kind similarity papers
 #> 1 UNIVERSTY OF OULU UNIVERSITY OF OULU spelling, edit      0.944      1
