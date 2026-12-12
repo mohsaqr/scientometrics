@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.21</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.22</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,99 +53,10 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.6.21" id="scientometrics-0621">scientometrics 0.6.21<a class="anchor" aria-label="anchor" href="#scientometrics-0621"></a></h2>
-<ul><li>Large Scopus CSV imports skip unrequested byline conversions. The memory estimate accounts for projected columns and cache hits.</li>
-<li>Reference extraction parses distinct spellings in batches and resolves volume and DOI conflicts across the corpus. Reference lists, publication years, ages, turnover and bursts use less intermediate storage.</li>
-<li>Descriptive rankings restrict expensive summaries to the displayed entries. Lotka simulations process large tails in batches. Vocabulary trends count distinct pairs by year. Large sparse term maps use Matrix when installed.</li>
-<li>A PMID stored in two identifier fields counts once per target paper. Scopus files with mixed byline formats use multiple author IDs to identify older comma-separated bylines.</li>
-<li>Removed <code>network_hypergraph()</code>, its figures, and the optional dependency on the hypergraphs package.</li>
-<li>The <code>reference_</code> verbs refuse a saved table of references edited to hold a reference without a <code>paper</code> (<code>scientometrics_bad_input</code>): such a reference cannot be counted for any paper.</li>
-</ul></div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.6.20" id="scientometrics-0620">scientometrics 0.6.20<a class="anchor" aria-label="anchor" href="#scientometrics-0620"></a></h2>
-<ul><li>
-<code>network_hypergraph()</code> gains the table <code>cluster_sets</code> (with igraph): the distinct sets of each cluster’s entries on its papers and their papers. <code>plot(x, type = "hypergraph")</code> draws them with the hypergraphs package, one figure per cluster, each set a hull coloured by its papers; <code>n</code> is the number of clusters drawn (<code>"all"</code> for every cluster).</li>
-<li>
-<code>plot(x, type = "clusters")</code> draws the <code>n</code> largest clusters (default 20), with a legend up to 12 clusters.</li>
-</ul></div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.6.19" id="scientometrics-0619">scientometrics 0.6.19<a class="anchor" aria-label="anchor" href="#scientometrics-0619"></a></h2>
-<ul><li>
-<code>network_hypergraph()</code> gains the tables <code>clusters</code>, <code>ties</code> and <code>cluster_fit</code> (with igraph) and the figure <code>plot(x, type = "clusters")</code>: the network of ties is built as in Saqr, Poquet and López-Pernas (2022). A tie joins two entries on <code>min_papers</code> papers or more, weighted by fractional counting. The entries with <code>min_degree</code> ties or more (default 3) are kept, and Louvain is run from <code>runs</code> seeds, keeping the partition of highest modularity and reporting how far the runs agree. Each entry is in one cluster, so a team is one row, not every group within it.</li>
-<li>
-<code>network_hypergraph()</code>: <code>min_cohesion</code> (0.6.18) is removed; groups in <code>cooccurrence</code> are thresholded on their papers only, and <code>cohesion</code> stays a column. <code>min_papers</code> now defaults to 3, the threshold of the ties.</li>
-</ul></div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.6.18" id="scientometrics-0618">scientometrics 0.6.18<a class="anchor" aria-label="anchor" href="#scientometrics-0618"></a></h2>
-<ul><li>
-<code>network_hypergraph()</code>: a group of <code>cooccurrence</code> must also hold at least <code>min_cohesion</code> (default 0.2) of the papers of every member, its new column <code>cohesion</code> (its papers over those of its member on most papers, the h-confidence of Xiong, Tan and Kumar 2006). An entry no longer forms groups with a productive one only because it was on a few of their papers.</li>
-</ul></div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.6.17" id="scientometrics-0617">scientometrics 0.6.17<a class="anchor" aria-label="anchor" href="#scientometrics-0617"></a></h2>
-<ul><li>
-<code>network_hypergraph()</code> gains the table <code>cooccurrence</code>: every pair, triad and larger group of entries (up to <code>group_size</code>, default 3) together on <code>min_papers</code> papers or more (default 5), counted on every paper that holds the whole group, with or without others (the support of a set of items, Agrawal and Srikant 1994). Each group gives its <code>papers</code>, those of exactly the group (<code>alone</code>), <code>with_others</code>, <code>overlap</code> (its papers over those of its rarest member), its first and last year and its members. Pairs and triads that never published alone are counted too.</li>
-<li>
-<code>network_hypergraph()</code>: a team in <code>teams</code> is now counted on every paper that holds all its members (<code>papers</code>), with <code>alone</code> and <code>with_others</code>; <code>repeated</code> and <code>most</code> in <code>sizes</code> count the same way.</li>
-</ul></div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.6.16" id="scientometrics-0616">scientometrics 0.6.16<a class="anchor" aria-label="anchor" href="#scientometrics-0616"></a></h2>
-<ul><li>
-<code>network_hypergraph()</code> counts how often a team publishes again: <code>sizes</code> gains, for each size, its distinct <code>teams</code>, how many are <code>repeated</code> (on two papers or more) and the <code>most</code> papers of one team; the new table <code>teams</code> gives each team on two papers or more, with its size, papers, first and last year and members, most papers first. A team is matched whole, so teams larger than <code>max_size</code> (consortia) are counted too.</li>
-</ul></div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.6.15" id="scientometrics-0615">scientometrics 0.6.15<a class="anchor" aria-label="anchor" href="#scientometrics-0615"></a></h2>
-<ul><li>
-<code>network_hypergraph()</code> analyses the hypergraph of a field, in which each paper is one hyperedge that joins all its authors, keywords, countries, institutions or references. Its tables: the size of the papers (the size of teams) overall, by year and by class of size; each entry’s papers, distinct co-members and Newman’s strength, with its PageRank on the hypergraph (Chitra and Raphael) when the hypergraphs package is installed; by year, the share of teams that repeat an earlier team exactly and their node and link freshness (Zeng et al. 2021); the share of papers that encapsulate an earlier or same-year paper (LaRock and Lambiotte 2023), overall and by size; the edge density of the network of pairs, and with <code>closure = TRUE</code> the share of its triangles that are open (Benson et al. 2018), off by default because it took 112 s of 150 s on 2,000,000 papers. <code>communities = TRUE</code> adds the Infomap communities of the hypergraphs package, for fields of up to 5,000 entries. Papers of more than <code>max_size</code> entries (default 25) count in the sizes and in each entry’s papers and are left out of every measure of pairs, with a message (hyperauthorship). <code>output = "hypergraph"</code> returns the hypergraph as a <code>net_hg</code> of the hypergraphs package, for its <code>hg_*()</code> functions. Everything but the PageRank and the communities is computed in base R on integer codes, with pairs made only within papers of at most <code>max_size</code> entries, so whole fields are measured. <code>plot(x)</code> draws the share of papers of each size by year; <code>plot(x, type = "repetition")</code> and <code>plot(x, type = "nodes")</code> the repetition of teams and the entries in most papers.</li>
-</ul></div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.6.14" id="scientometrics-0614">scientometrics 0.6.14<a class="anchor" aria-label="anchor" href="#scientometrics-0614"></a></h2>
-<ul><li>
-<code>verbose = FALSE</code> on every verb that can take long on a large corpus: the readers, the cleaning and merging verbs, <code><a href="../reference/data_descriptives.html">data_descriptives()</a></code>, every analysis, the networks, and the verbs that send requests to a server or a model. With <code>verbose = TRUE</code> a verb says how far it has come at most once a tenth of the work, with how much is done of how much and the time left, such as <code>data_read: the files read, 40% (8 of 20 files), about 3.2 min left</code>, and ends with one line, <code>data_read: done in 8.1 min</code>. Nothing is said in the first two seconds, so a quick verb says only its end. The results are the same with or without it. The parts counted: the files of <code><a href="../reference/data_read.html">data_read()</a></code> and <code><a href="../reference/reference_read.html">reference_read()</a></code>; the groups of <code><a href="../reference/reference_clean.html">reference_clean()</a></code>; the requests of <code><a href="../reference/review_ai.html">review_ai()</a></code>, <code><a href="../reference/gender_infer.html">gender_infer()</a></code> and <code><a href="../reference/reference_resolve.html">reference_resolve()</a></code>; the analyses of <code><a href="../reference/data_descriptives.html">data_descriptives()</a></code> (on one process); the papers of <code><a href="../reference/citation_disruption.html">citation_disruption()</a></code>; the bootstrap draws, resamples and shuffles of the concentration measures, <code><a href="../reference/gender_descriptives.html">gender_descriptives()</a></code> and <code><a href="../reference/gender_homophily.html">gender_homophily()</a></code>. The subjects (<code><a href="../reference/authors.html">authors()</a></code>, <code><a href="../reference/keywords.html">keywords()</a></code> …) give <code>verbose</code> to each analysis they run. The lines are messages of class <code>scientometrics_progress</code>.</li>
-<li>
-<code><a href="../reference/data_duplicates.html">data_duplicates()</a></code> and <code><a href="../reference/data_deduplicate.html">data_deduplicate()</a></code> take <code>verbose</code> in place of <code>progress</code>, and say nothing unless asked: before, their steps were said for 50,000 records and more.</li>
-<li>
-<code><a href="../reference/review_ai.html">review_ai()</a></code> no longer says each request (“request 3 of 12”), and the OpenAlex lookup of <code>institution_clean(openalex = TRUE)</code> and <code><a href="../reference/institution_merge.html">institution_merge()</a></code> no longer says each round: both are counted with <code>verbose = TRUE</code>.</li>
-<li>The growth figure of <code><a href="../reference/field_growth.html">field_growth()</a></code> names its fitted line at its end, above the last bars, where it used to float above the first years.</li>
-</ul></div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.6.13" id="scientometrics-0613">scientometrics 0.6.13<a class="anchor" aria-label="anchor" href="#scientometrics-0613"></a></h2>
-<ul><li>
-<code><a href="../reference/get_results.html">get_results()</a></code> given the papers, where the result of an analysis was meant, says so and names what to give: the result of <code><a href="../reference/data_descriptives.html">data_descriptives()</a></code> or of another analysis.</li>
-</ul></div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.6.12" id="scientometrics-0612">scientometrics 0.6.12<a class="anchor" aria-label="anchor" href="#scientometrics-0612"></a></h2>
-<ul><li>
-<code>key_set(file = "settings.md")</code> reads a file of API settings (the block between its first two <code>---</code> lines: <code>api_key</code>, <code>base_url</code>, <code>model</code>, <code>key_name</code>) and stores its key, server and model under its <code>key_name</code>, as if each had been given by hand.</li>
-</ul></div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.6.11" id="scientometrics-0611">scientometrics 0.6.11<a class="anchor" aria-label="anchor" href="#scientometrics-0611"></a></h2>
-<ul><li>A biblatex file (Paperpile, Zotero’s Better BibTeX) gives each paper its year from <code>date</code> and its journal from <code>journaltitle</code>. A Paperpile export of 11,485 papers had no year before; now 11,248 have one.</li>
-</ul></div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.6.10" id="scientometrics-0610">scientometrics 0.6.10<a class="anchor" aria-label="anchor" href="#scientometrics-0610"></a></h2>
-<ul><li>
-<code><a href="../reference/data_descriptives.html">data_descriptives()</a></code> takes half the time and less memory, with the same results: each field is counted once per run and shared by every analysis that reads it, the distinct authors of each entry are counted in blocks, names are put in order without the locale’s sort when a plain order is already the locale’s, and <code><a href="../reference/authorship_collaboration.html">authorship_collaboration()</a></code> computes all years at once. On 200,000 papers: 21-24 seconds and 1.0 GB of resident memory before, 10-13 seconds and 0.73 GB now.</li>
-</ul></div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.6.9" id="scientometrics-069">scientometrics 0.6.9<a class="anchor" aria-label="anchor" href="#scientometrics-069"></a></h2>
-<ul><li>Analyses of large corpora need less memory and time. Every place that found distinct pairs with <code><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique()</a></code> of a data frame, joined with <code><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge()</a></code>, keyed pairs by pasting them into text, or ran <code><a href="https://rdrr.io/r/stats/ave.html" class="external-link">stats::ave()</a></code> or <code><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply()</a></code> once per paper, author or record now works on whole-number keys: the per-paper countries (field and authorship trends, country collaboration), the authors of each year (trends, turnover, joiners), the pairs of authors of a byline, <code>*_combinations()</code>, <code><a href="../reference/keyword_cooccurrence.html">keyword_cooccurrence()</a></code>, the references, <code><a href="../reference/citation_disruption.html">citation_disruption()</a></code>, <code><a href="../reference/citation_local.html">citation_local()</a></code>, <code><a href="../reference/reference_clean.html">reference_clean()</a></code>, the themes, <code><a href="../reference/keyword_extract.html">keyword_extract()</a></code> and the Web of Science, PubMed and RIS readers. On 200,000 papers the peak of <code><a href="../reference/data_descriptives.html">data_descriptives()</a></code> fell from 661 to 435 MB, <code><a href="../reference/country_collaboration.html">country_collaboration()</a></code> from 532 to 357 MB (7.9 to 0.8 seconds), <code><a href="../reference/authorship_joiners.html">authorship_joiners()</a></code> from 906 to 666 MB and the combinations by half. The results are the same: every analysis was compared on one corpus with the version before.</li>
-<li>Faster analyses, with the same results. On 200,000 papers: <code><a href="../reference/author_mobility.html">author_mobility()</a></code> takes 5 seconds instead of 47 and half the memory: each author’s places are classed on whole numbers in one pass, not per author. <code><a href="../reference/authorship_joiners.html">authorship_joiners()</a></code> groups each year’s teams once instead of scanning every paper per year, and the yearly author measures of <code><a href="../reference/authors.html">authors()</a></code> and <code><a href="../reference/authorship.html">authorship()</a></code> read each window’s rows directly.</li>
-<li>
-<code><a href="../reference/authorship_lotka.html">authorship_lotka()</a></code>’s simulation test makes its 1,000 draws together, as one matrix, instead of one author at a time: the whole call takes 1.1 seconds instead of 13 on 200,000 papers. The draws are multinomial, and the exponent of each draw is read from the likelihood equation tabulated once. The p-values come from a different stream of random numbers than before, so for one seed they can differ by simulation error.</li>
-</ul></div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.6.8" id="scientometrics-068">scientometrics 0.6.8<a class="anchor" aria-label="anchor" href="#scientometrics-068"></a></h2>
-<p>First CRAN release.</p>
-<ul><li>
-<code><a href="../reference/data_descriptives.html">data_descriptives()</a></code> needs a fifth of the memory it needed: the tables of entries find each entry’s papers, years and authors on whole numbers, without <code><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique()</a></code> and <code><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge()</a></code> of data frames of the papers and their entries. On a corpus of 200,000 papers the peak above the data went from 14.7 to 2.7 times the data, and the run from 76 to 45 seconds; the tables are the same.</li>
-<li>
-<code><a href="../reference/keyword_merge.html">keyword_merge()</a></code> and <code><a href="../reference/institution_merge.html">institution_merge()</a></code> decide nothing the sheet leaves open: a spelling the sheet gives two names (one spelling in two groups) is merged only when both end at one name through the rest of the sheet, and otherwise keeps its own spelling, named by the warning. The later row no longer wins by its place in the sheet. In a <code>replace</code> table it still does.</li>
-<li>The warning of class <code>scientometrics_replace_conflict</code> names three of the contradicting rows, not all of them; all are kept in the warning, as <code>rows</code>.</li>
-<li>
-<code><a href="../reference/data_read.html">data_read()</a></code> and <code><a href="../reference/reference_read.html">reference_read()</a></code> stop between two files only when the reading of the next file would not fit in the memory free at that moment. They no longer project the memory the first files took onto the files to come, which refused corpora exported by year: with <code>drop = "references"</code> the old files take several times the memory per byte of the recent ones (on 142 Scopus files of 20 GB, 38.5 GB foreseen for about 8 GB held).</li>
-<li>
-<code><a href="../reference/institution_merge.html">institution_merge()</a></code> applies the <code>confirmed</code> rows of the sheet itself, unless marked <code>no</code>, so that the merges OpenAlex found when the sheet was written hold also with <code>openalex = FALSE</code>; a merge of the sheet that is not applied raises a warning of class <code>scientometrics_merge_unapplied</code>.</li>
-<li>Import and cleaning: <code><a href="../reference/data_read.html">data_read()</a></code>, <code><a href="../reference/data_merge.html">data_merge()</a></code>, <code><a href="../reference/data_subset.html">data_subset()</a></code>, <code><a href="../reference/data_clean.html">data_clean()</a></code>, <code><a href="../reference/author_clean.html">author_clean()</a></code>, <code><a href="../reference/keyword_clean.html">keyword_clean()</a></code>, <code><a href="../reference/institution_clean.html">institution_clean()</a></code>, <code><a href="../reference/reference_clean.html">reference_clean()</a></code>.</li>
+<h2 class="pkg-version" data-toc-text="0.6.22" id="scientometrics-0622">scientometrics 0.6.22<a class="anchor" aria-label="anchor" href="#scientometrics-0622"></a></h2>
+<p>First release on CRAN.</p>
+<ul><li>Import and cleaning: <code><a href="../reference/data_read.html">data_read()</a></code>, <code><a href="../reference/reference_read.html">reference_read()</a></code>, <code><a href="../reference/data_merge.html">data_merge()</a></code>, <code><a href="../reference/data_subset.html">data_subset()</a></code>, <code><a href="../reference/data_clean.html">data_clean()</a></code>, <code><a href="../reference/author_clean.html">author_clean()</a></code>, <code><a href="../reference/keyword_clean.html">keyword_clean()</a></code>, <code><a href="../reference/institution_clean.html">institution_clean()</a></code>, <code><a href="../reference/reference_clean.html">reference_clean()</a></code>, <code><a href="../reference/keyword_merge.html">keyword_merge()</a></code>, <code><a href="../reference/institution_merge.html">institution_merge()</a></code>.</li>
+<li>Overview: <code><a href="../reference/data_descriptives.html">data_descriptives()</a></code>, with <code><a href="../reference/get_results.html">get_results()</a></code> for its tables.</li>
 <li>Field: <code><a href="../reference/field.html">field()</a></code>, <code><a href="../reference/field_trends.html">field_trends()</a></code>, <code><a href="../reference/field_growth.html">field_growth()</a></code>, <code><a href="../reference/field_lifecycle.html">field_lifecycle()</a></code>.</li>
 <li>Authors and mobility: <code><a href="../reference/authors.html">authors()</a></code>, <code><a href="../reference/authorship.html">authorship()</a></code>, <code><a href="../reference/author_hindex.html">author_hindex()</a></code>, <code><a href="../reference/team_impact.html">team_impact()</a></code>, <code><a href="../reference/author_mobility.html">author_mobility()</a></code>.</li>
 <li>Gender: <code><a href="../reference/gender_infer.html">gender_infer()</a></code>, <code><a href="../reference/gender_authorship.html">gender_authorship()</a></code>, <code><a href="../reference/gender_homophily.html">gender_homophily()</a></code>.</li>
@@ -153,10 +64,10 @@
 <li>Sources and places: <code><a href="../reference/sources.html">sources()</a></code>, <code><a href="../reference/countries.html">countries()</a></code>, <code><a href="../reference/institutions.html">institutions()</a></code>.</li>
 <li>Citations and references: <code><a href="../reference/citations.html">citations()</a></code>, <code><a href="../reference/citation_disruption.html">citation_disruption()</a></code>, <code><a href="../reference/paper_novelty.html">paper_novelty()</a></code>, <code><a href="../reference/references.html">references()</a></code>, <code><a href="../reference/reference_years.html">reference_years()</a></code>, <code><a href="../reference/reference_bursts.html">reference_bursts()</a></code>.</li>
 <li>Networks: <code><a href="../reference/networks.html">networks()</a></code>, <code><a href="../reference/network_coupling.html">network_coupling()</a></code>, <code><a href="../reference/plot_network.html">plot_network()</a></code>.</li>
-<li>Comparison of groups: <code>compare</code>.</li>
+<li>Comparison of groups: the <code>compare</code> argument of every subject.</li>
+<li>Verbs that can take long on a large corpus take <code>verbose</code> and report their progress.</li>
 </ul></div>
-  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
-    </nav></aside></div>
+  </main></div>
 
 
     <footer><div class="pkgdown-footer-left">

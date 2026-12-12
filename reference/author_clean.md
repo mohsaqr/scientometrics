@@ -228,8 +228,8 @@ author_clean(papers, include = c("accents", "initials"))
 sheet <- tempfile(fileext = ".csv")
 cleaned <- author_clean(papers, decisions = sheet)
 #> author_clean: 5 written forms are 3 names; 3 papers changed; forms treated as one when they differ only by capitals, spacing, accents
-#> author_clean: 1 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZgTOYY/filea6074f7794ab.csv (1 initials)
-#> author_clean: answer yes or no in `merge`, then data_replace(data, "authors", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpZgTOYY/filea6074f7794ab.csv")
+#> author_clean: 1 pairs to decide written to /var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpKjrHJ1/file361d5a2d4d96.csv (1 initials)
+#> author_clean: answer yes or no in `merge`, then data_replace(data, "authors", "/var/folders/rg/qb7ymyqd243f7rgr727ntsfh0000gp/T//RtmpKjrHJ1/file361d5a2d4d96.csv")
 pairs <- utils::read.csv(sheet, fileEncoding = "UTF-8-BOM")
 answered <- transform(pairs, merge = "yes")
 answered
