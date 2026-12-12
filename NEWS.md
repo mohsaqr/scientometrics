@@ -1,4 +1,4 @@
-# scientometrics 0.6.22
+# scientometrics 0.6.23
 
 First release on CRAN.
 
@@ -19,3 +19,6 @@ First release on CRAN.
 * Comparison of groups: the `compare` argument of every subject.
 * Verbs that can take long on a large corpus take `verbose` and report their
   progress.
+* Verbs that draw random numbers (bootstrap, permutation, simulation,
+  community detection) take `seed`, `NULL` by default: the random numbers of
+  the session, so `set.seed()` before a call reproduces it.
