@@ -54,7 +54,7 @@ plot_highlight(topics, measure = "percent")
 
 ```{r themes, fig.width = 9, fig.height = 5, eval = has("bibnets", "ggalluvial"), fig.alt = "Themes of three periods and the links between them"}
 evolved <- themes(ct, analysis = "evolution", years = c(2015, 2020), min_flow = 0.2,
-                  remove = "computational thinking")
+                  remove = "computational thinking", seed = 1234)
 plot(evolved)
 ```
 

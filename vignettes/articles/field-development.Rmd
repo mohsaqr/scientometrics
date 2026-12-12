@@ -67,7 +67,7 @@ where $n_t$ is the number of papers in year $t$, $r$ the growth rate in percent 
 doubling time in years.
 
 ```{r growth}
-overview <- data_descriptives(ct)
+overview <- data_descriptives(ct, seed = 1)
 growth <- get_results(overview, table = "growth")
 growth
 ```
@@ -165,9 +165,9 @@ papers have had less time to be cited.
 less time for a second paper than five.
 
 ```{r lotka-periods}
-early <- data_descriptives(ct, span = c(2010, 2014))
-middle <- data_descriptives(ct, span = c(2015, 2019))
-late <- data_descriptives(ct, span = c(2020, 2024))
+early <- data_descriptives(ct, span = c(2010, 2014), seed = 1)
+middle <- data_descriptives(ct, span = c(2015, 2019), seed = 1)
+late <- data_descriptives(ct, span = c(2020, 2024), seed = 1)
 ```
 
 ```{r lotka-periods-plot, fig.show = "hold", out.width = "33%", fig.width = 4.5, fig.height = 4.5, fig.cap = "Lotka's law in 2010-2014 (left), 2015-2019 (centre) and 2020-2024 (right)."}

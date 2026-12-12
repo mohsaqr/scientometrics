@@ -40,7 +40,7 @@ ct <- computational_thinking
 ## Description of the corpus {#overview}
 
 ```{r overview}
-overview <- data_descriptives(ct)
+overview <- data_descriptives(ct, seed = 1)
 description <- get_results(overview, table = "describe")
 description
 ```
@@ -65,7 +65,7 @@ Cited references require the most computing time. `references = FALSE` omits the
 distributes the analyses over several processes.
 
 ```{r large, eval = FALSE}
-overview <- data_descriptives(ct, references = FALSE, cores = 4)
+overview <- data_descriptives(ct, references = FALSE, cores = 4, seed = 1)
 ```
 
 ## Further tables and figures

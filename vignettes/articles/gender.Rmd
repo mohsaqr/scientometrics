@@ -118,7 +118,7 @@ and agreed in 392 cases (98.7%).
 intervals, and citations are raw counts.
 
 ```{r descriptives}
-described <- gender_descriptives(gendered)
+described <- gender_descriptives(gendered, seed = 1)
 led <- get_results(described, table = "led")
 led
 ```
@@ -150,7 +150,7 @@ men. A further 1,103 papers contain an unassigned author and are unclassified.
 `lead = "last"` defines the last author as the lead.
 
 ```{r descriptives-last}
-described_last <- gender_descriptives(gendered, lead = "last")
+described_last <- gender_descriptives(gendered, lead = "last", seed = 1)
 led_last <- get_results(described_last, table = "led")
 led_last
 ```

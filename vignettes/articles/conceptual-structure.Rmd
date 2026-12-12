@@ -66,7 +66,7 @@ both measures and divides the plane at the mean ranks into four quadrants:
 `n_labels = 3` labels each theme with the three leading keywords, by share of papers and PageRank.
 
 ```{r map}
-mapped <- themes(ct, analysis = "map", n_labels = 3, remove = "computational thinking")
+mapped <- themes(ct, analysis = "map", n_labels = 3, remove = "computational thinking", seed = 1234)
 mapped_themes <- get_results(mapped, table = "themes")
 mapped_themes
 ```
@@ -102,7 +102,7 @@ abstraction and for computer science education.
 The analysis is repeated with thirty starts (`runs = 30`).
 
 ```{r map-runs}
-wider <- themes(ct, analysis = "map", runs = 30, n_labels = 3, remove = "computational thinking")
+wider <- themes(ct, analysis = "map", runs = 30, n_labels = 3, remove = "computational thinking", seed = 1234)
 wider_themes <- get_results(wider, table = "themes")
 wider_themes
 ```
@@ -192,7 +192,7 @@ strength is the mean of the weighted inclusion index and an index of shared Page
 
 ```{r evolution}
 evolved <- themes(ct, analysis = "evolution", years = c(2015, 2020), min_flow = 0.2,
-                  remove = "computational thinking")
+                  remove = "computational thinking", seed = 1234)
 ```
 
 ```{r evolution-plot, fig.width = 10, fig.height = 7}
