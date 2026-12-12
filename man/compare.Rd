@@ -12,7 +12,14 @@
 \usage{
 \method{print}{scientometrics_comparison}(x, n = NULL, ...)
 
-\method{as.data.frame}{scientometrics_comparison}(x, row.names = NULL, optional = FALSE, ..., table = NULL)
+\method{as.data.frame}{scientometrics_comparison}(
+  x,
+  row.names = NULL,
+  optional = FALSE,
+  ...,
+  table = NULL,
+  analysis = NULL
+)
 
 \method{summary}{scientometrics_comparison}(object, ...)
 
@@ -34,6 +41,10 @@ in the analysis.}
 \item{table}{Name of another table of the analysis. Default \code{NULL}, the main
 table.}
 
+\item{analysis}{For \code{as.data.frame()} of a subject that ran several
+analyses: the analysis whose table is handed over, such as
+\code{"descriptives"}. Default \code{NULL}: the only analysis, when there is one.}
+
 \item{options}{Chunk options, supplied by knitr.}
 }
 \value{
@@ -42,7 +53,8 @@ A subject function with \code{compare} returns a
 \itemize{
 \item \code{print()}: the result of each group; returns \code{x} invisibly.
 \item \code{as.data.frame()}: the main table of all groups as one data frame, with
-the first column \code{group}.
+the first column \code{group}; for a subject that ran several analyses, the
+table of \code{analysis}.
 \item \code{\link[=get_results]{get_results()}}: the main table or another table of all groups, with the
 first column \code{group}.
 \item \code{plot()}: a \code{scientometrics_figures}, with one or more figures per group.

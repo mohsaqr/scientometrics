@@ -70,7 +70,8 @@ a column of \code{columns} is not in it or holds no text, for a \code{meaning}
 that is not \code{TRUE} or \code{FALSE}, for an \code{include} outside the kinds of
 \code{\link[=keyword_clean]{keyword_clean()}}, for a \code{skip} that is not paths, and for a \code{skip}
 sheet \code{\link[=review_read]{review_read()}} refuses; \code{scientometrics_missing_package} when
-\code{meaning = TRUE} and sbert is not installed.
+\code{meaning = TRUE} and sbert, or its model all-MiniLM-L6-v2, is not
+installed.
 }
 \description{
 \code{review_suggest()} finds pairs of keywords that may name the same concept,

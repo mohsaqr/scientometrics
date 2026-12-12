@@ -518,6 +518,9 @@
 #'   `get_results(x, "construction")`, one row per setting of the network: `step`,
 #'   `setting` and `meaning`.
 #'
+#'   `as.data.frame(x, table = )` hands over the same tables by name; without
+#'   `table` it is cograph's: the edges, or the nodes with `what = "nodes"`.
+#'
 #' @section Conditions:
 #' * Error `scientometrics_bad_input`: invalid data or argument; a `type` not
 #'   available for the kind of node; `by` with `type`, with `attention` or for
@@ -742,7 +745,9 @@ print.scientometrics_networks <- function(x, ...) {
 # Every decision that built the network, in words.
 .an_construction <- function(data, what, type, column, grammar, attention, reduce, kept, note, built, by, by_column,
                              place_unused) {
-  years <- if ("PY" %in% names(data)) range(.bb_number(data$PY), na.rm = TRUE) else c(NA, NA)
+  # The years are said only when some paper has one: range() of no years is Inf to -Inf.
+  known <- if ("PY" %in% names(data)) .bb_number(data$PY) else NA_real_
+  years <- if (any(is.finite(known))) range(known[is.finite(known)]) else c(NA, NA)
   applies <- is.null(attention) && !(type %in% c("equivalence", "citation"))
   quoted <- \(value) if (is.null(value)) "NULL" else if (is.character(value)) sprintf("\"%s\"", value) else format(value)
   count <- \(value) format(value, big.mark = ",")
@@ -813,6 +818,16 @@ print.scientometrics_networks <- function(x, ...) {
     construction = about$construction))
 }
 
+# A table of the network by name, as every result of the package takes it; without `table`, cograph's own
+# as.data.frame() (the edges, or the nodes with `what = "nodes"`), which would otherwise pass `table` over unread.
+#' @noRd
+#' @export
+as.data.frame.scientometrics_network <- function(x, row.names = NULL, optional = FALSE, ..., table = NULL) {
+  if (is.null(table)) return(NextMethod())
+  .bb_one_string(table, "table")
+  get_results(x, analysis = table)
+}
+
 #' @noRd
 #' @export
 print.scientometrics_network <- function(x, n = 10, ...) {
@@ -827,15 +842,26 @@ print.scientometrics_network <- function(x, n = 10, ...) {
   invisible(x)
 }
 
+# cograph's summary of a network. In a network without cycles (every citation network) igraph sets eigenvector
+# centrality to 1 in the papers that cite none and to 0 elsewhere, and warns that it does: the help of networks()
+# says so under "Assumptions", so that one warning is not passed on. Every other warning is.
+.an_summary <- function(network) {
+  withCallingHandlers(cograph::network_summary(network), warning = \(w) {
+    if (grepl("directed and acyclic; returning eigenvector centralities", conditionMessage(w), fixed = TRUE)) {
+      invokeRestart("muffleWarning")
+    }
+  })
+}
+
 # What cograph measures of the network as a whole. The lengths of the ways through the network (`diameter`,
 # `mean_distance`) are measured with the weights inverted, so that a stronger tie is a shorter way: each is a
 # sum of 1 / weight along the shortest way, as in the measures of the nodes that follow paths.
 .an_properties <- function(network) {
-  properties <- cograph::network_summary(network)
+  properties <- .an_summary(network)
   edges <- cograph::get_edges(network)
   if (!("weight" %in% names(edges)) || nrow(edges) == 0L || any(is.na(edges$weight) | edges$weight <= 0)) return(properties)
   edges$weight <- 1 / edges$weight
-  by_closeness <- cograph::network_summary(cograph::set_edges(network, edges))
+  by_closeness <- .an_summary(cograph::set_edges(network, edges))
   lengths_of <- intersect(c("diameter", "mean_distance"), names(properties))
   properties[lengths_of] <- by_closeness[lengths_of]
   properties

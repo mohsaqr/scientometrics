@@ -78,8 +78,8 @@
 #'
 #' @section Conditions:
 #' * Error `scientometrics_bad_input`: invalid data or argument; missing column; a
-#'   middle field equal to the left or right field; no paper with entries of two
-#'   neighbouring fields.
+#'   middle field equal to the left or right field; a field of which no paper
+#'   has an entry; no paper with entries of two neighbouring fields.
 #' * Error `scientometrics_missing_package`: figure without ggalluvial.
 #' * A message reports the number of entries without a link.
 #'
@@ -121,6 +121,12 @@ three_fields <- function(data, left = "authors", middle = "keywords", right = "s
     data.frame(field = rep(field, kept), rank = seq_len(kept), name = counted$name[seq_len(kept)],
                papers = counted$papers[seq_len(kept)], stringsAsFactors = FALSE)
   }, fields, read, sizes)
+  # A field without one entry would leave a figure of two fields drawn as one of three: it is refused, named.
+  empty <- names(fields)[vapply(ranked, nrow, integer(1)) == 0L]
+  if (length(empty) > 0L) {
+    .bad_input(sprintf("no paper has an entry of %s: a figure of three fields needs entries in each",
+                       paste(sprintf("`%s` (%s)", empty, fields[empty]), collapse = " or ")))
+  }
   quiet <- .bb_remove_quiet(remove)
   # The links of two neighbouring fields are those keyword_cooccurrence() counts.
   linked <- \(from, to, n_from, n_to) {

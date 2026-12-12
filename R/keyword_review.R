@@ -18,6 +18,12 @@
                                "remotes::install_github(\"sonsoleslp/sbert\"); or use meaning = FALSE"),
                         class = "scientometrics_missing_package", call = NULL))
   }
+  # The model is a download of its own, made once on request: without it sbert cannot embed a term.
+  if (meaning && !.kr_has_model()) {
+    stop(errorCondition(paste0("meaning = TRUE needs the sbert model all-MiniLM-L6-v2, which is not downloaded: ",
+                               "sbert::model_download(\"all-MiniLM-L6-v2\") once; or use meaning = FALSE"),
+                        class = "scientometrics_missing_package", call = NULL))
+  }
   titles <- if ("TI" %in% names(data) && is.character(data$TI)) data$TI else NULL
   skipped <- .kr_decided_pairs(skip)
   pairs <- .kw_bind(lapply(columns, \(f) .kr_column_pairs(data[[f]], f, titles, skipped, meaning, known)))
@@ -67,6 +73,19 @@ head.scientometrics_suggestions <- function(x, n = 20L, ...) {
   if (!is.numeric(n) || length(n) != 1L || is.na(n) || n < 0) .bad_input("`n` must be one number, 0 or more")
   x$pairs <- utils::head(x$pairs, n)
   x
+}
+
+# Merges to decide are a sheet to read, not a figure: plot() says so, as every result without a figure does.
+#' @noRd
+#' @export
+plot.scientometrics_suggestions <- function(x, ...) {
+  .no_figure("suggested merges have no figure: print them, or write them with review_write() to decide them")
+}
+
+#' @noRd
+#' @export
+plot.scientometrics_review <- function(x, ...) {
+  .no_figure("a review of merges has no figure: print it, or take its table with as.data.frame()")
 }
 
 #' @noRd
@@ -737,6 +756,9 @@ print.scientometrics_review <- function(x, ...) {
 
 .kr_has_sbert <- function() requireNamespace("sbert", quietly = TRUE)
 
+# Whether the sbert model used here is downloaded and whole (each of its files of the expected size).
+.kr_has_model <- function() all(sbert::model_status(model = "all-MiniLM-L6-v2")$valid)
+
 # Sentence-BERT embeddings, one unit-length row per term, so that a dot
 # product is a cosine.
 .kr_embed <- function(terms) sbert::encode(tolower(terms), normalize = TRUE)
@@ -1250,7 +1272,8 @@ print.scientometrics_review <- function(x, ...) {
 #'   that is not `TRUE` or `FALSE`, for an `include` outside the kinds of
 #'   [keyword_clean()], for a `skip` that is not paths, and for a `skip`
 #'   sheet [review_read()] refuses; `scientometrics_missing_package` when
-#'   `meaning = TRUE` and sbert is not installed.
+#'   `meaning = TRUE` and sbert, or its model all-MiniLM-L6-v2, is not
+#'   installed.
 #'
 #' @examples
 #' papers <- data_tidy(data.frame(

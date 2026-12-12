@@ -172,6 +172,9 @@ of the weight as the length of a link;
 
 \code{get_results(x, "construction")}, one row per setting of the network: \code{step},
 \code{setting} and \code{meaning}.
+
+\code{as.data.frame(x, table = )} hands over the same tables by name; without
+\code{table} it is cograph's: the edges, or the nodes with \code{what = "nodes"}.
 }
 \description{
 A bibliometric network links the entries of a literature: authors, keywords,

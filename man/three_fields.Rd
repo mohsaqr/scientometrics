@@ -108,8 +108,8 @@ them.
 
 \itemize{
 \item Error \code{scientometrics_bad_input}: invalid data or argument; missing column; a
-middle field equal to the left or right field; no paper with entries of two
-neighbouring fields.
+middle field equal to the left or right field; a field of which no paper
+has an entry; no paper with entries of two neighbouring fields.
 \item Error \code{scientometrics_missing_package}: figure without ggalluvial.
 \item A message reports the number of entries without a link.
 }

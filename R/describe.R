@@ -1065,8 +1065,10 @@ plot.scientometrics_tables <- function(x, ...) {
 #'
 #' @param x,object A `scientometrics_result`; for `print()` and `plot()` also the
 #'   result of a subject, and for `print()` a set of figures.
-#' @param analysis For `plot()` of the result of a subject: name of the analysis
-#'   to draw. Default `NULL`, all analyses with a figure.
+#' @param analysis For `plot()` and `as.data.frame()` of the result of a
+#'   subject: name of the analysis to draw, or whose table is handed over.
+#'   Default `NULL`: for `plot()` all analyses with a figure, for
+#'   `as.data.frame()` the list of the analyses.
 #' @param n For `print()`: the rows shown of each table, a whole number of 1
 #'   or more, or `Inf` or `"all"` for every row. Default `NULL`: every
 #'   row of a ranking (the `n` entries asked for when the result was made are the
@@ -1176,7 +1178,12 @@ plot.scientometrics_tables <- function(x, ...) {
 #'   class `scientometrics_no_figure` names an analysis whose data cannot be
 #'   drawn, and the error `scientometrics_figure_failed` a figure that failed.
 #'   `as.data.frame()` raises `scientometrics_bad_input` when `table` is not one
-#'   non-empty string or names no table of the result.
+#'   non-empty string or names no table of the result. For the result of a
+#'   subject, `as.data.frame()` gives the table of `analysis` (its main table,
+#'   or the one named by `table`); without `analysis`, a base data frame of one
+#'   row per analysis asked for, with `analysis`, `rows` (the rows of its main
+#'   table, `NA` when it was left out) and `reason` (why it was left out, `NA`
+#'   when it was run).
 #'
 #' @seealso [get_results()] for every table at once; [plot_save()] to
 #'   write the figure to a file.
@@ -2007,13 +2014,16 @@ summary.scientometrics_result <- function(object, ...) {
   held <- sum(ascending) - c(0, cumsum(ascending))[below + 1L]
   table <- data.frame(min_papers = thresholds,
                       entries = length(ascending) - below,
-                      percent_entries = 100 * (length(ascending) - below) / length(ascending),
+                      percent_entries = .bb_percent_of(length(ascending) - below, length(ascending)),
                       papers = held,
-                      percent_total = 100 * held / sum(ascending))
+                      percent_total = .bb_percent_of(held, sum(ascending)))
   .bb_result(table, "threshold", what,
              sprintf("%s with at least n papers: %s entries, %s appearances", .bb_sentence(.bb_label(what, column)),
                      format(length(ascending), big.mark = ","), format(sum(ascending), big.mark = ",")))
 }
+
+# A percentage of a whole that may be nothing: NA when the whole is 0 (no entry, no paper), never NaN.
+.bb_percent_of <- function(part, whole) if (whole > 0) 100 * part / whole else rep(NA_real_, length(part))
 
 .bb_sentence <- function(text) paste0(toupper(substr(text, 1L, 1L)), substr(text, 2L, nchar(text)))
 
@@ -4134,7 +4144,7 @@ source_bradford <- function(data, n = 20, span = NULL) {
 #'
 #' @section Conditions:
 #' * Error `scientometrics_bad_input`: invalid argument; no `authors` column; no
-#'   paper in `span`.
+#'   paper in `span`; no paper with an author.
 #' * Message: number of papers without authors.
 #'
 #' @examples
@@ -4157,6 +4167,8 @@ authorship_collaboration <- function(data, year = "PY", sep = ";", span = NULL) 
   tokens <- .bb_tokens(data, "authors", NULL, sep)
   # A missing author list is no author, not one (bibliometrix counts it as one in its main information).
   size <- tokens$per_paper
+  # Every measure of collaboration is a share of the papers with authors: without one there is none to give.
+  if (all(size == 0L)) .bad_input("no paper has an author")
   if (any(size == 0L)) message(sprintf("authorship_collaboration: %d papers without authors are left out", sum(size == 0L)))
   years <- if (!is.null(year) && year %in% names(data)) .bb_near_years(data[[year]]) else rep(NA_real_, nrow(data))
   periods <- sort(unique(years[!is.na(years) & size > 0L]))

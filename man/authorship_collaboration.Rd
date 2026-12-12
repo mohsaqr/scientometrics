@@ -114,7 +114,7 @@ stored table without computation. Arguments that change the analysis, such as
 
 \itemize{
 \item Error \code{scientometrics_bad_input}: invalid argument; no \code{authors} column; no
-paper in \code{span}.
+paper in \code{span}; no paper with an author.
 \item Message: number of papers without authors.
 }
 }

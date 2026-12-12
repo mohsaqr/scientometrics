@@ -977,6 +977,24 @@ print.scientometrics_bundle <- function(x, ...) {
 
 #' @rdname scientometrics_result
 #' @export
+as.data.frame.scientometrics_bundle <- function(x, row.names = NULL, optional = FALSE, ..., analysis = NULL, table = NULL) {
+  if (!is.null(analysis)) return(.bundle_get(x, analysis, measure = NULL, table = table))
+  if (!is.null(table)) .bad_input("`table` chooses within one analysis: name it in `analysis`")
+  # The analyses run, with the rows of their main table, then those left out, with the reason.
+  held <- unclass(x)
+  attributes(held) <- list(names = names(x))
+  rows <- vapply(held, \(one) {
+    main <- if (inherits(one, "scientometrics_result")) .bb_tables(one)[[1L]] else one
+    if (is.data.frame(main)) nrow(main) else NA_integer_
+  }, integer(1), USE.NAMES = FALSE)
+  skipped <- attr(x, "skipped")
+  rbind(data.frame(analysis = names(held), rows = rows, reason = NA_character_, stringsAsFactors = FALSE),
+        data.frame(analysis = skipped$analysis, rows = rep(NA_integer_, nrow(skipped)), reason = skipped$reason,
+                   stringsAsFactors = FALSE))
+}
+
+#' @rdname scientometrics_result
+#' @export
 plot.scientometrics_bundle <- function(x, analysis = NULL, ...) {
   parts <- unclass(x)
   attributes(parts) <- list(names = names(x))
