@@ -10,6 +10,7 @@ data_read(
   cores = 1,
   drop = NULL,
   keep = NULL,
+  drop_empty = NULL,
   cache = NULL,
   check_memory = TRUE,
   verbose = FALSE,
@@ -44,6 +45,14 @@ result, such as \code{c("title", "year", "authors", "keywords")}, in place
 of \code{drop}: every other column is left out. \code{id} is always there. A
 name the data does not have is passed over. Default \code{NULL}.}
 
+\item{drop_empty}{The share of empty cells (\code{NA} or blank) from which a
+column is left out: one number above 0 and at most 1, such as \code{0.9} for
+the columns 90\% empty or more, or \code{1} for the wholly empty ones only. It
+is measured on all the files together, after \code{drop} or \code{keep}. \code{id},
+\code{title}, \code{authors}, \code{abstract}, \code{year} and \code{doi} are always kept. The
+columns left out are named in a message. Default \code{NULL}: no column is left
+out for being empty.}
+
 \item{cache}{A folder, one string, in which each file is kept once it is
 read and from which it is taken at the next call (see "A corpus of
 many gigabytes"); it is made when it is not there. Default \code{NULL}:
@@ -66,7 +75,7 @@ its records. A message for each file counts its records, the years
 they span, its fields and how many records hold references. Raises
 \code{scientometrics_bad_input} for a \code{path} that holds no file, a file
 whose format cannot be told, a \code{format} not read here, a bad \code{cores},
-\code{drop}, \code{keep} (or both of them), \code{cache} or \code{check_memory}, and a file without a record (a file with no content at all
+\code{drop}, \code{keep} (or both of them), \code{drop_empty}, \code{cache} or \code{check_memory}, and a file without a record (a file with no content at all
 read under a given CSV, JSON or XML \code{format} is refused by the parser
 instead, with an error of another class);
 \code{scientometrics_missing_package} when a format needs a package that is
@@ -304,6 +313,9 @@ papers <- data_read(records)
 papers
 data_read(records, drop = "references")
 data_read(records, keep = c("title", "year", "authors"))
+# The columns three quarters empty or more left out (13 of 55 here); title,
+# authors, abstract, year and doi stay however empty they are.
+data_read(records, drop_empty = 0.75)
 # Each file is kept in the folder once read; the second call reads no export.
 folder <- tempfile("read")
 data_read(records, cache = folder)

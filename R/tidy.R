@@ -363,6 +363,13 @@ data_bibliometrix <- function(data) {
 #'   result, such as `c("title", "year", "authors", "keywords")`, in place
 #'   of `drop`: every other column is left out. `id` is always there. A
 #'   name the data does not have is passed over. Default `NULL`.
+#' @param drop_empty The share of empty cells (`NA` or blank) from which a
+#'   column is left out: one number above 0 and at most 1, such as `0.9` for
+#'   the columns 90% empty or more, or `1` for the wholly empty ones only. It
+#'   is measured on all the files together, after `drop` or `keep`. `id`,
+#'   `title`, `authors`, `abstract`, `year` and `doi` are always kept. The
+#'   columns left out are named in a message. Default `NULL`: no column is left
+#'   out for being empty.
 #' @param cache A folder, one string, in which each file is kept once it is
 #'   read and from which it is taken at the next call (see "A corpus of
 #'   many gigabytes"); it is made when it is not there. Default `NULL`:
@@ -381,7 +388,7 @@ data_bibliometrix <- function(data) {
 #'   they span, its fields and how many records hold references. Raises
 #'   `scientometrics_bad_input` for a `path` that holds no file, a file
 #'   whose format cannot be told, a `format` not read here, a bad `cores`,
-#'   `drop`, `keep` (or both of them), `cache` or `check_memory`, and a file without a record (a file with no content at all
+#'   `drop`, `keep` (or both of them), `drop_empty`, `cache` or `check_memory`, and a file without a record (a file with no content at all
 #'   read under a given CSV, JSON or XML `format` is refused by the parser
 #'   instead, with an error of another class);
 #'   `scientometrics_missing_package` when a format needs a package that is
@@ -400,6 +407,9 @@ data_bibliometrix <- function(data) {
 #' papers
 #' data_read(records, drop = "references")
 #' data_read(records, keep = c("title", "year", "authors"))
+#' # The columns three quarters empty or more left out (13 of 55 here); title,
+#' # authors, abstract, year and doi stay however empty they are.
+#' data_read(records, drop_empty = 0.75)
 #' # Each file is kept in the folder once read; the second call reads no export.
 #' folder <- tempfile("read")
 #' data_read(records, cache = folder)
@@ -409,8 +419,8 @@ data_bibliometrix <- function(data) {
 #'   shape of the result; [country_extract()], [data_duplicates()] and
 #'   [data_clean()] for the steps that follow.
 #' @export
-data_read <- function(path, format = "auto", cores = 1, drop = NULL, keep = NULL, cache = NULL, check_memory = TRUE,
-                      verbose = FALSE, ...) {
+data_read <- function(path, format = "auto", cores = 1, drop = NULL, keep = NULL, drop_empty = NULL, cache = NULL,
+                      check_memory = TRUE, verbose = FALSE, ...) {
   progress <- .bb_progress("data_read", verbose)
   if (!(is.character(path) && length(path) >= 1L && !anyNA(path))) .bad_input("`path` must name files or a folder")
   .bb_one_string(format, "format")
@@ -420,6 +430,10 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, keep = NULL
     .bad_input("`keep` must name columns, such as c(\"title\", \"year\", \"authors\")")
   }
   if (!is.null(drop) && !is.null(keep)) .bad_input("give `drop` (the columns left out) or `keep` (the columns kept), not both")
+  if (!(is.null(drop_empty) || (is.numeric(drop_empty) && length(drop_empty) == 1L && is.finite(drop_empty) &&
+                                drop_empty > 0 && drop_empty <= 1))) {
+    .bad_input("`drop_empty` must be NULL or one share above 0 and at most 1, such as 0.9 (columns 90% empty or more)")
+  }
   if (!is.null(cache)) .bb_one_string(cache, "cache")
   if (!isTRUE(check_memory) && !isFALSE(check_memory)) .bad_input("`check_memory` must be TRUE or FALSE")
   if (format %in% names(.rd_aliases)) format <- .rd_aliases[[format]]
@@ -563,7 +577,32 @@ data_read <- function(path, format = "auto", cores = 1, drop = NULL, keep = NULL
   # The ids are given while the columns read for the messages are still there: `keep` may leave no other column.
   papers <- data_tidy(stacked)
   progress$done()
-  if (is.null(keep)) papers else papers[intersect(names(papers), c("id", keep))]
+  papers <- if (is.null(keep)) papers else papers[intersect(names(papers), c("id", keep))]
+  # Measured on every file together: a column empty in the files of one year may be full in those of another.
+  .rd_drop_empty(papers, drop_empty)
+}
+
+# The columns no reading leaves out, however empty they are.
+.rd_essential <- c("id", "title", "authors", "abstract", "year", "doi")
+
+# `papers` without the columns of which a share `share` or more is empty (NA, or text of blanks only), but for the
+# essential ones; the columns left out are said with how empty they were. `share = NULL` leaves every column.
+.rd_drop_empty <- function(papers, share) {
+  if (is.null(share) || nrow(papers) == 0L) return(papers)
+  # A character cell is blank when it holds no character but spaces: grepl() stops at the first other character, so
+  # long references cost no more than short titles.
+  empty <- vapply(papers, \(x) {
+    blank <- is.na(x)
+    if (is.character(x)) blank <- blank | !grepl("[^[:space:]]", x, perl = TRUE)
+    mean(blank)
+  }, numeric(1))
+  # The share of a column is a count over the rows: compared with a margin of rounding, not exactly.
+  out <- names(papers)[empty >= share - sqrt(.Machine$double.eps) & !names(papers) %in% .rd_essential]
+  if (length(out) == 0L) return(papers)
+  said <- sprintf("%s (%s)", out, ifelse(empty[out] >= 1, "empty", sprintf("%.0f%% empty", 100 * empty[out])))
+  message(sprintf("data_read: %d %s at least %s empty left out: %s", length(out),
+                  if (length(out) == 1L) "column" else "columns", sprintf("%g%%", 100 * share), paste(said, collapse = ", ")))
+  papers[setdiff(names(papers), out)]
 }
 
 # The files of `path` that are exports read here, and the format of each. A folder gives its files; a folder
