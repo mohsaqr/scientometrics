@@ -1,3 +1,22 @@
+# scientometrics 0.6.21
+
+* Large Scopus CSV imports skip unrequested byline conversions. The memory
+  estimate accounts for projected columns and cache hits.
+* Reference extraction parses distinct spellings in batches and resolves
+  volume and DOI conflicts across the corpus. Reference lists, publication
+  years, ages, turnover and bursts use less intermediate storage.
+* Descriptive rankings restrict expensive summaries to the displayed entries.
+  Lotka simulations process large tails in batches. Vocabulary trends count
+  distinct pairs by year. Large sparse term maps use Matrix when installed.
+* A PMID stored in two identifier fields counts once per target paper.
+  Scopus files with mixed byline formats use multiple author IDs to identify
+  older comma-separated bylines.
+* Removed `network_hypergraph()`, its figures, and the optional dependency on
+  the hypergraphs package.
+* The `reference_` verbs refuse a saved table of references edited to hold a
+  reference without a `paper` (`scientometrics_bad_input`): such a reference
+  cannot be counted for any paper.
+
 # scientometrics 0.6.20
 
 * `network_hypergraph()` gains the table `cluster_sets` (with igraph): the
