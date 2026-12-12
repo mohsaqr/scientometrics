@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # The functions do what their help pages state.
 
 test_that("authorship_order() and authorship_trends() sort a letter with an accent beside the plain one", {

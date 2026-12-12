@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # The networks, the concept map, the figures, `compare` and `drop`: the smallest data for each case.
 quiet <- suppressMessages
 bad <- "scientometrics_bad_input"

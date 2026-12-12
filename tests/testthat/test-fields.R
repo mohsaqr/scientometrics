@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # ---- three_fields() ---------------------------------------------------------------
 
 three_papers <- data.frame(
@@ -144,6 +147,7 @@ read_alike <- function(M) {
 }
 
 test_that("three_fields() counts the links bibliometrix's threeFieldsPlot() counts", {
+  skip_on_cran()
   skip_if_not_installed("bibliometrix")
   M <- readRDS(test_path("fixtures", "bibliometrix_reference.rds"))$M
   # bibliometrix refuses repeated SR (row names), so one record per SR.
@@ -362,6 +366,7 @@ bibliometrix_map <- function(M, analysis, cluster) {
 }
 
 test_that("network_coupling() equals bibliometrix's couplingMap() on the same network", {
+  skip_on_cran()
   skip_if_not_installed("bibliometrix")
   skip_if_not_installed("bibnets")
   skip_if_not_installed("igraph")

@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 papers <- data_tidy(data.frame(
   DE = c("MOOC;Chatbots;Learning Analytics;na\u00efve Bayes", "MOOCs;Chatbot;learning  analytics;Naive Bayes",
          "Case Studies;Chat-bot;#AI;Voice assistant(s)", "Case study;Chat bot;AI.;Voice Assistants"),

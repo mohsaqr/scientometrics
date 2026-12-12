@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # The progress of a long job, said only when asked, and little: a line at each tenth, one at the end.
 
 heard <- function(code) {

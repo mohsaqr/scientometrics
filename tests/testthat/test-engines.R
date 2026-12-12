@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # Fractional years in annual production, integer overflow in the rapid discovery indicator, whole-number checks,
 # seeds of theme clustering, and a missing year in the field trend figure.
 

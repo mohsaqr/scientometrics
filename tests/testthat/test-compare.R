@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # Twelve papers. First authors: ANN (woman) 1-5, BOB (man) 6-10, LEE (unassigned) 11-12.
 # Countries: 1-4 Finland; 5-7 Brazil; 8-9 Finland and Brazil; 10 USA; 11 none; 12 a name that is no country.
 papers <- data.frame(

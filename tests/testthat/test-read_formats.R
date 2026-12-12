@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # data_read() on every export of every database: detection, the fields read, the same records across the
 # formats of one database, the verbs that follow, parity with bibliometrix, and the errors.
 

@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # These tests were written when every kind of variant was merged: they call the
 # cores with `include = "all"`. The conservative default has its own tests.
 .keywords_clean <- function(...) scientometrics:::.keywords_clean(..., include = "all")

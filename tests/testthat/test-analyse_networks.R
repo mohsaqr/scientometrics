@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # networks(): the network of bibnets for every kind of node and link, returned as a cograph network with
 # its measures; plot_network() draws it with cograph. The edges of a small network are checked by hand, the rest
 # against bibnets and cograph themselves.

@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # One argument, `n`, says how many entries a ranking returns: what is asked for is what the result
 # holds, what printing shows and what the figures draw. Synthetic data: thirty entries of every field, entry
 # i on 31 - i papers, so that every ranking has more than twenty rows and no two neighbours tie.

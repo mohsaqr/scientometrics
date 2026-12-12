@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 test_that("acronyms keep their capitals, in the plural too, and ordinary words are title-cased", {
   expect_identical(.bb_title_case(c("MOOCS", "MASSIVE OPEN ONLINE COURSES (MOOCS)", "APIS", "BUS", "DOI",
                                     "IEEE GLOBAL ENGINEERING EDUCATION CONFERENCE EDUCON", "LEARNING ANALYTICS")),

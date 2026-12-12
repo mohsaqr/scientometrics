@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 quietly <- suppressMessages
 
 # One authorship as the OpenAlex API writes it; `name = NULL` is an author OpenAlex gives no name.

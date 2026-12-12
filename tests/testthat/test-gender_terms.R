@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 gender_test_papers <- function() {
   data.frame(
     title = c("Gender differences in help seeking", "Predicting dropout", "Fairness of dropout models",

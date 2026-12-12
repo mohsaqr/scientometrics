@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # data_descriptives() made faster: each rewritten part against a copy of the code it replaced.
 
 # ---- references: the code before the change ---------------------------------------------------

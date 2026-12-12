@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # reference_read(): the table of reference_extract(), made from the files one at a time.
 
 quietly <- function(code) suppressMessages(code)

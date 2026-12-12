@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # Six papers, the last without keywords. MOOC is on 4, Chatbot on 3, Feedback on 2.
 # Journal A holds papers 1, 2 and 5; journal B papers 3, 4 and 6.
 papers <- data_tidy(data.frame(

@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # References copied from the original analysis paths for exact-output comparisons.
 
 old.mo_slots <- function(cells, sep) {

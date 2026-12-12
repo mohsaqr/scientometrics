@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 quietly <- suppressMessages
 cited_works <- function() {
   data.frame(id = c("W1", "W2", "W3"), doi = c("https://doi.org/10.1145/1118178.1118215", NA, "https://doi.org/10.1/x"),

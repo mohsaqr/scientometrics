@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # The figures of gender, subsets and the development of a field.
 
 test_that("annual production breaks its line at a year without papers, and its axis starts at 0", {

@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 papers <- data.frame(
   AU = c("SAQR M;LOPEZ-PERNAS S", "SAQR M;TEDRE M", "LOPEZ-PERNAS S;TEDRE M;SAQR M", "TEDRE M"),
   DE = c("LEARNING ANALYTICS;MOOCS", "LEARNING ANALYTICS", "MOOCS", "LEARNING ANALYTICS;MOOCS"),

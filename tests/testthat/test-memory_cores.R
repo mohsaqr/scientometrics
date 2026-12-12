@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # Memory and cores: the reading path and the draws of a bootstrap.
 
 test_that("a bootstrap of one draw makes one draw, the same on one process or two", {

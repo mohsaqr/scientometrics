@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # Four papers, counted by hand in the comments.
 gender_papers <- function() {
   data.frame(AU = c("Maria Silva; John Smith", "John Smith", "Anna Berg; Maria Silva; J. Doe", "Wei Zhang; Anna Berg"),

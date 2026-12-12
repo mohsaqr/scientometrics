@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # Web of Science: plain text, tab delimited (UTF-8 and UTF-16), Excel, BibTeX and RIS. The fixtures hold the
 # same four records (local_testing_and_equivalence/make_format_fixtures.py makes the others from the plain text).
 

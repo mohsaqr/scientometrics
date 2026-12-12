@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # How the functions of a subject forward their arguments, and the table of theme_structure().
 
 quietly <- function(expr) suppressMessages(expr)

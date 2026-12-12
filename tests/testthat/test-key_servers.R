@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # Which server is sent which key, and the settings file and the institution cache under interrupted and concurrent
 # writes. Every key here is a made-up string, the keychain is keyring's in-process environment backend, every file
 # is in a temporary folder and no request leaves: a mocked server records the origin and the authorization each

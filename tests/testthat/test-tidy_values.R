@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # Names and identifiers that stay at their place, replacement that keeps values and ids, missing values in the long
 # form, one field under two names, and years.
 

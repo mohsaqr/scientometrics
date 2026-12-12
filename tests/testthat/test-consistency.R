@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # The arguments the functions share are respected by each of them.
 
 audit_papers <- function() {

@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # Whole exports of two fields, read and analysed end to end: learning analytics (Scopus CSV and BibTeX, Web of
 # Science, OpenAlex, Dimensions, ERIC, Lens, RIS, Paperpile) and computing education (OpenAlex JSON lines). The
 # files are the owner's and are not shipped. To run these tests, set SCIENTOMETRICS_REAL_DATA to a folder with

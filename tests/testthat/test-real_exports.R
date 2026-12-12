@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # What real exports showed. The records are made up in the form the databases write them.
 
 old_scopus <- function() {

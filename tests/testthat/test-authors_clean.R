@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # Seven papers: Pérez-Marín (111) under three spellings, one with letters lost;
 # two people spelled KIM J (201, 202); an HTML entity whose `;` is no
 # separator; a group author that breaks the count; a record missing from the

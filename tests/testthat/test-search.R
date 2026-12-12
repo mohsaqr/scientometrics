@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 search_papers <- function() {
   data.frame(
     TI = c("Predicting dropout in MOOCs", "Dashboards for teachers", "Retention and learning analytics",

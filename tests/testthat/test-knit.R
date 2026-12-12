@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 skip_if_not_installed("knitr")
 
 knit_papers <- function() {

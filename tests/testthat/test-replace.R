@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 papers <- data_tidy(data.frame(
   authors = c("Gašević, Dragan; Saqr, Mohammed; Tedre, Matti", "Gasevic, Dragan; Saqr, Mohammed",
               "Gašević, Dragan; López-Pernas, Sonsoles", "Lopez Pernas, Sonsoles; Saqr, M.", "SAQR, MOHAMMED"),

@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # The helpers that count on whole numbers instead of data frames of text: each against the base R it replaces.
 
 test_that("distinct pairs are those of unique() on a data frame, in both of their ways", {

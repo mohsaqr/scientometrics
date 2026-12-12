@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # Four records, counted by hand: record 3 is record 1 again (the same id of the source); "MARIA SILVA" and "learning  analytics"
 # differ from the others only in how they are typed.
 dirty_papers <- function() {

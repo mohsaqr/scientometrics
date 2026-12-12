@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # data_read() on a corpus that may not fit in memory: `keep`, `cache`, and the refusals for lack of memory.
 
 quietly <- function(code) suppressMessages(code)

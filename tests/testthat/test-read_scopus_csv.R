@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 write_csv <- function() {
   file <- tempfile(fileext = ".csv")
   rows <- data.frame(

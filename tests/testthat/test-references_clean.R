@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 gab <- "GABADINHO A., RITSCHARD G., STUDER M., ANALYZING AND VISUALIZING STATE SEQUENCES IN R WITH TRAMINER"
 papers <- data.frame(
   CR = c(

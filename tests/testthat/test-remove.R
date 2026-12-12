@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # Three papers. MOOC is in all three, Chatbot in two, Learning analytics in two
 # (once with capitals and spacing of its own). Saqr is on all three papers.
 papers <- data_tidy(data.frame(

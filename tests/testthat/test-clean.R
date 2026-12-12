@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # Eight papers. Gašević under three spellings (ID 1), one of them in initials that
 # also fit Danijela (ID 7); Saqr in capitals and in initials (ID 2); López-Pernas
 # with and without hyphen and accent (ID 4); Buckingham Shum in two word orders

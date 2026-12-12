@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # These tests were written when every kind of variant was merged and every address
 # part was a name: they call the cores with `include = "all"`. The conservative
 # default has its own tests at the end of this file.

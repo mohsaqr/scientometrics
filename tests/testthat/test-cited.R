@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # `cited`: the references of papers read without them, from the table of reference_read().
 
 quietly <- function(code) suppressMessages(code)

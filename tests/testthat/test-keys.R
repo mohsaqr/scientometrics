@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # Every key here is a made-up string; the keychain is keyring's environment
 # backend, which lives in this process and touches no system keychain.
 with_test_keychain <- function(code) {

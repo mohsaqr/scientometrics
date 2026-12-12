@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # Four papers a year: AI on 10 papers, MOOC on 10, LMS on 4. Two journals, four authors.
 yearly <- data.frame(
   PY = rep(2018:2022, each = 4),

@@ -267,6 +267,7 @@ test_that("the cited papers, countries and dominance factors are those of biblio
 })
 
 test_that("in one session the tables are bibliometrix's, order included", {
+  skip_on_cran()
   skip_if_not_installed("bibliometrix")
   reference <- fixture()
   analysed <- bibliometrix::biblioAnalysis(reference$M)

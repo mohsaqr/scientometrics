@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # authorship_trends(): established indicators of the authors of a field by year, each tested for a trend.
 # The helpers are checked by hand; the verb is checked against the verbs that already measure the same thing.
 

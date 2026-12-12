@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # Stated countries survive cleaning; the Scopus CSV reads counts, years and headers by the shared rules; what a JSON
 # import keeps; a column left out is not parsed.
 

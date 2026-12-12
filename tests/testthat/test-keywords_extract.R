@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 # Three abstracts and a paper without one. The third ends with a copyright line.
 texts <- c("Learning analytics supports feedback in online learning. Feedback matters for online learning.",
            "We study feedback and learning analytics in higher education.",

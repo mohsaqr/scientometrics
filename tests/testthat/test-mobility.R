@@ -1,3 +1,6 @@
+# On CRAN only the tests of the statistics run, to keep the check within its time; this file runs in CI.
+skip_on_cran()
+
 mobile_papers <- function() {
   data.frame(
     authors = c("Aster A; Birch B", "Aster A; Birch B", "Aster A", "Birch B; Cedar C", "Cedar C", "Cedar C", "Dahl D",
