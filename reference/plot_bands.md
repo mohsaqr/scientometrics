@@ -45,7 +45,7 @@ plot_bands(
   counts = TRUE,
   colours = NULL,
   case = c("title", "asis"),
-  seed = 1
+  seed = NULL
 )
 ```
 
@@ -138,9 +138,11 @@ plot_bands(
 
 - seed:
 
-  The seed of the random places of the marks: one whole number. The same
-  seed gives the same figure; the random numbers of the session are left
-  untouched.
+  The seed of the random places of the marks: one whole number, or
+  `NULL` for a seed drawn from the random state of the session
+  (reproduced by [`set.seed()`](https://rdrr.io/r/base/Random.html)
+  before the call). Default `NULL`. The same seed gives the same figure;
+  with a seed, the random numbers of the session are left untouched.
 
 ## Value
 

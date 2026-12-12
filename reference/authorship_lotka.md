@@ -15,7 +15,7 @@ authorship_lotka(
   conf_level = 0.95,
   span = NULL,
   boot = 1000,
-  seed = 1,
+  seed = NULL,
   drop = NULL,
   n = 20,
   plot = FALSE,
@@ -58,8 +58,11 @@ authorship_lotka(
 
 - seed:
 
-  Seed of the simulation; a non-negative integer. Default 1. The random
-  state of the session is unchanged.
+  Seed of the simulation; a non-negative integer, or `NULL` for a seed
+  drawn from the random state of the session (reproduced by
+  [`set.seed()`](https://rdrr.io/r/base/Random.html) before the call).
+  Default `NULL`. With a seed, the random state of the session is
+  unchanged.
 
 - drop:
 
@@ -206,9 +209,9 @@ law
 #>             constant    0.5
 #>            r_squared   0.75
 #>   ks_beta2_statistic  0.135
-#>     ks_beta2_p_value  0.953
+#>     ks_beta2_p_value   0.94
 #>  ks_fitted_statistic 0.0886
-#>    ks_fitted_p_value  0.705
+#>    ks_fitted_p_value   0.68
 #>             beta_mle   2.22
 #>         beta_mle_low   1.06
 #>        beta_mle_high   3.38
@@ -218,9 +221,9 @@ get_results(law, "fit")
 #>             constant 0.49960991
 #>            r_squared 0.75000000
 #>   ks_beta2_statistic 0.13454822
-#>     ks_beta2_p_value 0.95304695
+#>     ks_beta2_p_value 0.94005994
 #>  ks_fitted_statistic 0.08862608
-#>    ks_fitted_p_value 0.70529471
+#>    ks_fitted_p_value 0.68031968
 #>             beta_mle 2.21649067
 #>         beta_mle_low 1.05584685
 #>        beta_mle_high 3.37713450

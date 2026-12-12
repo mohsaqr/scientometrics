@@ -15,7 +15,7 @@ likelihood, and tests the fit of the law by simulation."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.22</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.23</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -77,7 +77,7 @@ likelihood, and tests the fit of the law by simulation.</p>
 <span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  span <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  boot <span class="op">=</span> <span class="fl">1000</span>,</span>
-<span>  seed <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  drop <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  n <span class="op">=</span> <span class="fl">20</span>,</span>
 <span>  plot <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -118,8 +118,10 @@ non-negative integer. Default 1000; 0 omits the p-values.</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
-<dd><p>Seed of the simulation; a non-negative integer. Default 1. The
-random state of the session is unchanged.</p></dd>
+<dd><p>Seed of the simulation; a non-negative integer, or <code>NULL</code> for a
+seed drawn from the random state of the session (reproduced by
+<code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> before the call). Default <code>NULL</code>. With a seed, the random
+state of the session is unchanged.</p></dd>
 
 
 <dt id="arg-drop">drop<a class="anchor" aria-label="anchor" href="#arg-drop"></a></dt>
@@ -259,9 +261,9 @@ and 200; the confidence limits are <code>NA</code>.</p></li>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             constant    0.5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            r_squared   0.75</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   ks_beta2_statistic  0.135</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     ks_beta2_p_value  0.953</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     ks_beta2_p_value   0.94</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ks_fitted_statistic 0.0886</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    ks_fitted_p_value  0.705</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    ks_fitted_p_value   0.68</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             beta_mle   2.22</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         beta_mle_low   1.06</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        beta_mle_high   3.38</span>
@@ -271,9 +273,9 @@ and 200; the confidence limits are <code>NA</code>.</p></li>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             constant 0.49960991</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            r_squared 0.75000000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   ks_beta2_statistic 0.13454822</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     ks_beta2_p_value 0.95304695</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     ks_beta2_p_value 0.94005994</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ks_fitted_statistic 0.08862608</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    ks_fitted_p_value 0.70529471</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    ks_fitted_p_value 0.68031968</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             beta_mle 2.21649067</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         beta_mle_low 1.05584685</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        beta_mle_high 3.37713450</span>

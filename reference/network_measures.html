@@ -15,7 +15,7 @@ networks() measures the networks of a corpus with cograph."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.22</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.23</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -84,7 +84,7 @@ measures are those of <code><a href="https://rdrr.io/pkg/bibliometrix/man/networ
 <span>  communities <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"walktrap"</span>, <span class="st">"louvain"</span>, <span class="st">"leiden"</span>, <span class="st">"fast_greedy"</span>, <span class="st">"infomap"</span>,</span>
 <span>    <span class="st">"label_propagation"</span>, <span class="st">"leading_eigen"</span>, <span class="st">"edge_betweenness"</span>, <span class="st">"none"</span><span class="op">)</span>,</span>
 <span>  starts <span class="op">=</span> <span class="fl">10</span>,</span>
-<span>  seed <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  column <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  sep <span class="op">=</span> <span class="st">";"</span>,</span>
 <span>  span <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -156,8 +156,10 @@ integer. Default 10.</p></dd>
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
 <dd><p>Seed of the first run and of the eigenvector, hub and authority
-scores; a non-negative integer. Later runs use <code>seed + 1</code>, <code>seed + 2</code>, ...
-Default 1. The random state of the session is unchanged.</p></dd>
+scores; a non-negative integer, or <code>NULL</code> for a seed drawn from the random
+state of the session (reproduced by <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> before the call). Later
+runs use <code>seed + 1</code>, <code>seed + 2</code>, ... Default <code>NULL</code>. The random state of the
+session is otherwise unchanged.</p></dd>
 
 
 <dt id="arg-column">column<a class="anchor" aria-label="anchor" href="#arg-column"></a></dt>
@@ -337,9 +339,9 @@ cograph; <code><a href="network_of.html">network_of()</a></code> for the network
 <span class="r-out co"><span class="r-pr">#&gt;</span>          0.0   1.000e+00   0.1667   1         1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          0.0   1.000e+00   0.1667   1         1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          0.0   1.000e+00   0.1667   1         1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          0.1   0.000e+00   0.2432   0         0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          0.0   7.923e-17   0.1284   0         0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          0.0   1.036e-16   0.1284   0         0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          0.1   5.313e-16   0.2432   0         0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          0.0   9.567e-17   0.1284   0         0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          0.0   1.718e-16   0.1284   0         0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> communities:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  community nodes links_within links_out                       top_nodes</span>
@@ -361,9 +363,9 @@ cograph; <code><a href="network_of.html">network_of()</a></code> for the network
 <span class="r-out co"><span class="r-pr">#&gt;</span>          0.0 1.000000e+00 0.1666667   1         1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          0.0 1.000000e+00 0.1666667   1         1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          0.0 1.000000e+00 0.1666667   1         1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          0.1 0.000000e+00 0.2432432   0         0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          0.0 7.922868e-17 0.1283784   0         0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          0.0 1.036421e-16 0.1283784   0         0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          0.1 5.312577e-16 0.2432432   0         0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          0.0 9.566847e-17 0.1283784   0         0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          0.0 1.717986e-16 0.1283784   0         0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  community nodes links_within links_out                       top_nodes</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          1     3            2         0            LEE A; KIM J; PARK S</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          2     3            3         0 SAQR M; LOPEZ-PERNAS S; TEDRE M</span>

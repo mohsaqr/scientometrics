@@ -15,7 +15,7 @@ entries, frequencies, thresholds, concentration, distribution and trends."></hea
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.22</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.23</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -85,6 +85,7 @@ entries, frequencies, thresholds, concentration, distribution and trends.</p>
 <span>  every <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  remove <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  cited <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  drop <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  plot <span class="op">=</span> <span class="cn">FALSE</span></span>
@@ -187,6 +188,12 @@ entries. Default <code>NULL</code>.</p></dd>
 table of <code><a href="reference_read.html">reference_read()</a></code> or <code><a href="reference_extract.html">reference_extract()</a></code>, read with <code>id</code> and
 matched to <code>data</code> by <code>id</code>. The table excludes references of papers without a
 year. Default <code>NULL</code>, the references in <code>data</code>.</p></dd>
+
+
+<dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
+<dd><p>Seed of the simulation test of Lotka's law (<code><a href="authorship_lotka.html">authorship_lotka()</a></code>);
+a non-negative integer, or <code>NULL</code> for a seed drawn from the random state of
+the session (reproduced by <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> before the call). Default <code>NULL</code>.</p></dd>
 
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
@@ -552,7 +559,7 @@ figure, for <code>plot(x, detailed = TRUE)</code>.</p></li>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             constant    0.5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            r_squared   0.75</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   ks_beta2_statistic  0.135</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     ks_beta2_p_value  0.953</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     ks_beta2_p_value  0.963</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ks_fitted_statistic 0.0886</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    ks_fitted_p_value  0.705</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             beta_mle   2.22</span>

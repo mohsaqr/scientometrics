@@ -28,7 +28,7 @@ time](https://pak.dynasite.org/scientometrics/articles/field-development.html#da
 ## Description of the corpus
 
 \
-`overview`` ``<-`` `[`data_descriptives`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md)`(``ct``)`\
+`overview`` ``<-`` `[`data_descriptives`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md)`(``ct``, seed ``=`` ``1``)`\
 `description`` ``<-`` `[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``overview``, table ``=`` ``"describe"``)`\
 `description`
 
@@ -106,7 +106,7 @@ omits the references, and `cores` distributes the analyses over several
 processes.
 
 \
-`overview`` ``<-`` `[`data_descriptives`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md)`(``ct``, references ``=`` ``FALSE``, cores ``=`` ``4``)`
+`overview`` ``<-`` `[`data_descriptives`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md)`(``ct``, references ``=`` ``FALSE``, cores ``=`` ``4``, seed ``=`` ``1``)`
 
 ## Further tables and figures
 

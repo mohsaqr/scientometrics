@@ -19,7 +19,7 @@ network_coupling(
   impact_floor = 1,
   cluster = .ff_algorithms,
   resolution = NULL,
-  seed = 123,
+  seed = NULL,
   runs = 10,
   label_field = "keywords",
   n_labels = 3,
@@ -95,7 +95,11 @@ network_coupling(
 
 - seed:
 
-  First seed of the random algorithms; an integer. Default 123.
+  First seed of the random algorithms; an integer, or `NULL` for a seed
+  drawn from the random state of the session (reproduced by
+  [`set.seed()`](https://rdrr.io/r/base/Random.html) before the call).
+  Default `NULL`. The seeds used are in the table of runs; the random
+  state of the session is otherwise unchanged.
 
 - runs:
 
@@ -348,6 +352,6 @@ if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", qu
 #>   J B       1      0.5      3     4.333 1.1481
 #> 
 #> stability:
-#>  run seed clusters modularity nmi adjusted_rand kept
-#>    1  123        1          0   1           NaN TRUE
+#>  run       seed clusters modularity nmi adjusted_rand kept
+#>    1 1816283003        1          0   1           NaN TRUE
 ```

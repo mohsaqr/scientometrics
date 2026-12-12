@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.22</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.23</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -159,7 +159,7 @@ ranks into four quadrants:</p>
 <p><code>n_labels = 3</code> labels each theme with the three leading
 keywords, by share of papers and PageRank.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">mapped</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/themes.html">themes</a></span><span class="op">(</span><span class="va">ct</span>, analysis <span class="op">=</span> <span class="st">"map"</span>, n_labels <span class="op">=</span> <span class="fl">3</span>, remove <span class="op">=</span> <span class="st">"computational thinking"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">mapped</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/themes.html">themes</a></span><span class="op">(</span><span class="va">ct</span>, analysis <span class="op">=</span> <span class="st">"map"</span>, n_labels <span class="op">=</span> <span class="fl">3</span>, remove <span class="op">=</span> <span class="st">"computational thinking"</span>, seed <span class="op">=</span> <span class="fl">1234</span><span class="op">)</span></span>
 <span><span class="va">mapped_themes</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_results.html">get_results</a></span><span class="op">(</span><span class="va">mapped</span>, table <span class="op">=</span> <span class="st">"themes"</span><span class="op">)</span></span>
 <span><span class="va">mapped_themes</span></span></code></pre></div>
 <div style="overflow-x: auto;">
@@ -373,7 +373,7 @@ education.</p>
 <p>The analysis is repeated with thirty starts
 (<code>runs = 30</code>).</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">wider</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/themes.html">themes</a></span><span class="op">(</span><span class="va">ct</span>, analysis <span class="op">=</span> <span class="st">"map"</span>, runs <span class="op">=</span> <span class="fl">30</span>, n_labels <span class="op">=</span> <span class="fl">3</span>, remove <span class="op">=</span> <span class="st">"computational thinking"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">wider</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/themes.html">themes</a></span><span class="op">(</span><span class="va">ct</span>, analysis <span class="op">=</span> <span class="st">"map"</span>, runs <span class="op">=</span> <span class="fl">30</span>, n_labels <span class="op">=</span> <span class="fl">3</span>, remove <span class="op">=</span> <span class="st">"computational thinking"</span>, seed <span class="op">=</span> <span class="fl">1234</span><span class="op">)</span></span>
 <span><span class="va">wider_themes</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_results.html">get_results</a></span><span class="op">(</span><span class="va">wider</span>, table <span class="op">=</span> <span class="st">"themes"</span><span class="op">)</span></span>
 <span><span class="va">wider_themes</span></span></code></pre></div>
 <div style="overflow-x: auto;">
@@ -639,7 +639,7 @@ shows links with a lineage strength of at least 0.2
 (<code>min_flow</code>).</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">evolved</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/themes.html">themes</a></span><span class="op">(</span><span class="va">ct</span>, analysis <span class="op">=</span> <span class="st">"evolution"</span>, years <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2015</span>, <span class="fl">2020</span><span class="op">)</span>, min_flow <span class="op">=</span> <span class="fl">0.2</span>,</span>
-<span>                  remove <span class="op">=</span> <span class="st">"computational thinking"</span><span class="op">)</span></span></code></pre></div>
+<span>                  remove <span class="op">=</span> <span class="st">"computational thinking"</span>, seed <span class="op">=</span> <span class="fl">1234</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">evolved</span><span class="op">)</span></span></code></pre></div>
 <p><img src="conceptual-structure_files/figure-html/evolution-plot-1.png" class="r-plt" alt="" width="960" style="display: block; margin: auto;"></p>

@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.22</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.23</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -141,7 +141,7 @@ the growth rate in percent per year and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mn>2</mn></msub><annotation encoding="application/x-tex">T_2</annotation></semantics></math>
 the doubling time in years.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">overview</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_descriptives.html">data_descriptives</a></span><span class="op">(</span><span class="va">ct</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">overview</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_descriptives.html">data_descriptives</a></span><span class="op">(</span><span class="va">ct</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">growth</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_results.html">get_results</a></span><span class="op">(</span><span class="va">overview</span>, table <span class="op">=</span> <span class="st">"growth"</span><span class="op">)</span></span>
 <span><span class="va">growth</span></span></code></pre></div>
 <div style="overflow-x: auto;">
@@ -473,9 +473,9 @@ because later papers have had less time to be cited.</p>
 2025-2026 is omitted, because two years leave less time for a second
 paper than five.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">early</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_descriptives.html">data_descriptives</a></span><span class="op">(</span><span class="va">ct</span>, span <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2010</span>, <span class="fl">2014</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">middle</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_descriptives.html">data_descriptives</a></span><span class="op">(</span><span class="va">ct</span>, span <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2015</span>, <span class="fl">2019</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">late</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_descriptives.html">data_descriptives</a></span><span class="op">(</span><span class="va">ct</span>, span <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2020</span>, <span class="fl">2024</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">early</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_descriptives.html">data_descriptives</a></span><span class="op">(</span><span class="va">ct</span>, span <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2010</span>, <span class="fl">2014</span><span class="op">)</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">middle</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_descriptives.html">data_descriptives</a></span><span class="op">(</span><span class="va">ct</span>, span <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2015</span>, <span class="fl">2019</span><span class="op">)</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">late</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_descriptives.html">data_descriptives</a></span><span class="op">(</span><span class="va">ct</span>, span <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2020</span>, <span class="fl">2024</span><span class="op">)</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">early</span>, table <span class="op">=</span> <span class="st">"lotka"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">middle</span>, table <span class="op">=</span> <span class="st">"lotka"</span><span class="op">)</span></span>

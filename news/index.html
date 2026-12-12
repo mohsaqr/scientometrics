@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.22</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.23</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,7 +53,7 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.6.22" id="scientometrics-0622">scientometrics 0.6.22<a class="anchor" aria-label="anchor" href="#scientometrics-0622"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.6.23" id="scientometrics-0623">scientometrics 0.6.23<a class="anchor" aria-label="anchor" href="#scientometrics-0623"></a></h2>
 <p>First release on CRAN.</p>
 <ul><li>Import and cleaning: <code><a href="../reference/data_read.html">data_read()</a></code>, <code><a href="../reference/reference_read.html">reference_read()</a></code>, <code><a href="../reference/data_merge.html">data_merge()</a></code>, <code><a href="../reference/data_subset.html">data_subset()</a></code>, <code><a href="../reference/data_clean.html">data_clean()</a></code>, <code><a href="../reference/author_clean.html">author_clean()</a></code>, <code><a href="../reference/keyword_clean.html">keyword_clean()</a></code>, <code><a href="../reference/institution_clean.html">institution_clean()</a></code>, <code><a href="../reference/reference_clean.html">reference_clean()</a></code>, <code><a href="../reference/keyword_merge.html">keyword_merge()</a></code>, <code><a href="../reference/institution_merge.html">institution_merge()</a></code>.</li>
 <li>Overview: <code><a href="../reference/data_descriptives.html">data_descriptives()</a></code>, with <code><a href="../reference/get_results.html">get_results()</a></code> for its tables.</li>
@@ -66,6 +66,7 @@
 <li>Networks: <code><a href="../reference/networks.html">networks()</a></code>, <code><a href="../reference/network_coupling.html">network_coupling()</a></code>, <code><a href="../reference/plot_network.html">plot_network()</a></code>.</li>
 <li>Comparison of groups: the <code>compare</code> argument of every subject.</li>
 <li>Verbs that can take long on a large corpus take <code>verbose</code> and report their progress.</li>
+<li>Verbs that draw random numbers (bootstrap, permutation, simulation, community detection) take <code>seed</code>, <code>NULL</code> by default: the random numbers of the session, so <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> before a call reproduces it.</li>
 </ul></div>
   </main></div>
 

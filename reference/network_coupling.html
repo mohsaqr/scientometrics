@@ -11,7 +11,7 @@ impact of each cluster, with the method implemented in bibliometrix::couplingMap
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.22</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.23</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -75,7 +75,7 @@ impact of each cluster, with the method implemented in <code><a href="https://rd
 <span>  impact_floor <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  cluster <span class="op">=</span> <span class="va">.ff_algorithms</span>,</span>
 <span>  resolution <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  seed <span class="op">=</span> <span class="fl">123</span>,</span>
+<span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  runs <span class="op">=</span> <span class="fl">10</span>,</span>
 <span>  label_field <span class="op">=</span> <span class="st">"keywords"</span>,</span>
 <span>  n_labels <span class="op">=</span> <span class="fl">3</span>,</span>
@@ -149,7 +149,10 @@ number. Default <code>NULL</code>, 1 for Louvain and 0.75 for Leiden.</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
-<dd><p>First seed of the random algorithms; an integer. Default 123.</p></dd>
+<dd><p>First seed of the random algorithms; an integer, or <code>NULL</code> for a
+seed drawn from the random state of the session (reproduced by
+<code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> before the call). Default <code>NULL</code>. The seeds used are in the
+table of runs; the random state of the session is otherwise unchanged.</p></dd>
 
 
 <dt id="arg-runs">runs<a class="anchor" aria-label="anchor" href="#arg-runs"></a></dt>
@@ -373,8 +376,8 @@ first; <code><a href="get_results.html">get_results()</a></code>.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   J B       1      0.5      3     4.333 1.1481</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> stability:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  run seed clusters modularity nmi adjusted_rand kept</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    1  123        1          0   1           NaN TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  run       seed clusters modularity nmi adjusted_rand kept</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    1 1816283003        1          0   1           NaN TRUE</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

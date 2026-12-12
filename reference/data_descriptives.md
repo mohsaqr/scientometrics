@@ -24,6 +24,7 @@ data_descriptives(
   every = NULL,
   remove = NULL,
   cited = NULL,
+  seed = NULL,
   verbose = FALSE,
   drop = NULL,
   plot = FALSE
@@ -135,6 +136,15 @@ plot(x, table = NULL, detailed = FALSE, combined = TRUE, n = NULL, ...)
   read with `id` and matched to `data` by `id`. The table excludes
   references of papers without a year. Default `NULL`, the references in
   `data`.
+
+- seed:
+
+  Seed of the simulation test of Lotka's law
+  ([`authorship_lotka()`](https://pak.dynasite.org/scientometrics/reference/authorship_lotka.md));
+  a non-negative integer, or `NULL` for a seed drawn from the random
+  state of the session (reproduced by
+  [`set.seed()`](https://rdrr.io/r/base/Random.html) before the call).
+  Default `NULL`.
 
 - verbose:
 
@@ -528,7 +538,7 @@ summary(report, "authors")
 #>             constant    0.5
 #>            r_squared   0.75
 #>   ks_beta2_statistic  0.135
-#>     ks_beta2_p_value  0.953
+#>     ks_beta2_p_value  0.963
 #>  ks_fitted_statistic 0.0886
 #>    ks_fitted_p_value  0.705
 #>             beta_mle   2.22

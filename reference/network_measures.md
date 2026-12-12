@@ -26,7 +26,7 @@ network_measures(
   communities = c("walktrap", "louvain", "leiden", "fast_greedy", "infomap",
     "label_propagation", "leading_eigen", "edge_betweenness", "none"),
   starts = 10,
-  seed = 1,
+  seed = NULL,
   column = NULL,
   sep = ";",
   span = NULL,
@@ -99,8 +99,11 @@ network_measures(
 - seed:
 
   Seed of the first run and of the eigenvector, hub and authority
-  scores; a non-negative integer. Later runs use `seed + 1`, `seed + 2`,
-  ... Default 1. The random state of the session is unchanged.
+  scores; a non-negative integer, or `NULL` for a seed drawn from the
+  random state of the session (reproduced by
+  [`set.seed()`](https://rdrr.io/r/base/Random.html) before the call).
+  Later runs use `seed + 1`, `seed + 2`, ... Default `NULL`. The random
+  state of the session is otherwise unchanged.
 
 - column:
 
@@ -324,9 +327,9 @@ if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", qu
 #>          0.0   1.000e+00   0.1667   1         1
 #>          0.0   1.000e+00   0.1667   1         1
 #>          0.0   1.000e+00   0.1667   1         1
-#>          0.1   0.000e+00   0.2432   0         0
-#>          0.0   7.923e-17   0.1284   0         0
-#>          0.0   1.036e-16   0.1284   0         0
+#>          0.1   5.313e-16   0.2432   0         0
+#>          0.0   9.567e-17   0.1284   0         0
+#>          0.0   1.718e-16   0.1284   0         0
 #> 
 #> communities:
 #>  community nodes links_within links_out                       top_nodes
@@ -348,9 +351,9 @@ if (requireNamespace("bibnets", quietly = TRUE) && requireNamespace("igraph", qu
 #>          0.0 1.000000e+00 0.1666667   1         1
 #>          0.0 1.000000e+00 0.1666667   1         1
 #>          0.0 1.000000e+00 0.1666667   1         1
-#>          0.1 0.000000e+00 0.2432432   0         0
-#>          0.0 7.922868e-17 0.1283784   0         0
-#>          0.0 1.036421e-16 0.1283784   0         0
+#>          0.1 5.312577e-16 0.2432432   0         0
+#>          0.0 9.566847e-17 0.1283784   0         0
+#>          0.0 1.717986e-16 0.1283784   0         0
 #>  community nodes links_within links_out                       top_nodes
 #>          1     3            2         0            LEE A; KIM J; PARK S
 #>          2     3            3         0 SAQR M; LOPEZ-PERNAS S; TEDRE M

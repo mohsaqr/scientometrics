@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.22</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.23</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -109,7 +109,7 @@ field over time</a>.</p>
 <h2 id="overview">Description of the corpus<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">overview</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_descriptives.html">data_descriptives</a></span><span class="op">(</span><span class="va">ct</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">overview</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_descriptives.html">data_descriptives</a></span><span class="op">(</span><span class="va">ct</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">description</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_results.html">get_results</a></span><span class="op">(</span><span class="va">overview</span>, table <span class="op">=</span> <span class="st">"describe"</span><span class="op">)</span></span>
 <span><span class="va">description</span></span></code></pre></div>
 <div style="overflow-x: auto;">
@@ -430,7 +430,7 @@ scale.</p>
 <code>references = FALSE</code> omits the references, and
 <code>cores</code> distributes the analyses over several processes.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">overview</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_descriptives.html">data_descriptives</a></span><span class="op">(</span><span class="va">ct</span>, references <span class="op">=</span> <span class="cn">FALSE</span>, cores <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">overview</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/data_descriptives.html">data_descriptives</a></span><span class="op">(</span><span class="va">ct</span>, references <span class="op">=</span> <span class="cn">FALSE</span>, cores <span class="op">=</span> <span class="fl">4</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="further-tables-and-figures">Further tables and figures<a class="anchor" aria-label="anchor" href="#further-tables-and-figures"></a>

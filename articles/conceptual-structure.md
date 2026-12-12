@@ -59,7 +59,7 @@ plane at the mean ranks into four quadrants:
 share of papers and PageRank.
 
 \
-`mapped`` ``<-`` `[`themes`](https://pak.dynasite.org/scientometrics/reference/themes.md)`(``ct``, analysis ``=`` ``"map"``, n_labels ``=`` ``3``, remove ``=`` ``"computational thinking"``)`\
+`mapped`` ``<-`` `[`themes`](https://pak.dynasite.org/scientometrics/reference/themes.md)`(``ct``, analysis ``=`` ``"map"``, n_labels ``=`` ``3``, remove ``=`` ``"computational thinking"``, seed ``=`` ``1234``)`\
 `mapped_themes`` ``<-`` `[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``mapped``, table ``=`` ``"themes"``)`\
 `mapped_themes`
 
@@ -121,7 +121,7 @@ abstraction and for computer science education.
 The analysis is repeated with thirty starts (`runs = 30`).
 
 \
-`wider`` ``<-`` `[`themes`](https://pak.dynasite.org/scientometrics/reference/themes.md)`(``ct``, analysis ``=`` ``"map"``, runs ``=`` ``30``, n_labels ``=`` ``3``, remove ``=`` ``"computational thinking"``)`\
+`wider`` ``<-`` `[`themes`](https://pak.dynasite.org/scientometrics/reference/themes.md)`(``ct``, analysis ``=`` ``"map"``, runs ``=`` ``30``, n_labels ``=`` ``3``, remove ``=`` ``"computational thinking"``, seed ``=`` ``1234``)`\
 `wider_themes`` ``<-`` `[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``wider``, table ``=`` ``"themes"``)`\
 `wider_themes`
 
@@ -249,7 +249,7 @@ with a lineage strength of at least 0.2 (`min_flow`).
 
 \
 `evolved`` ``<-`` `[`themes`](https://pak.dynasite.org/scientometrics/reference/themes.md)`(``ct``, analysis ``=`` ``"evolution"``, years ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``2015``, ``2020``)``, min_flow ``=`` ``0.2``,`\
-`                  remove ``=`` ``"computational thinking"``)`
+`                  remove ``=`` ``"computational thinking"``, seed ``=`` ``1234``)`
 
 \
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``evolved``)`

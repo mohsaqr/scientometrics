@@ -112,8 +112,9 @@ plot_network(
   one colour. `TRUE`: the communities
   [`cograph::communities()`](https://sonsoles.me/cograph/reference/communities.html)
   finds with `"louvain"`. Or the name of another of its methods, such as
-  `"walktrap"`, `"fast_greedy"`, `"leiden"` or `"infomap"`. Not used for
-  papers.
+  `"walktrap"`, `"fast_greedy"`, `"leiden"` or `"infomap"`. A `seed`
+  given in `...` starts both the layout and the communities, so that the
+  figure can be drawn again the same. Not used for papers.
 
 - ...:
 

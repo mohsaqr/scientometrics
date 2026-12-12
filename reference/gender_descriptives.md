@@ -14,7 +14,7 @@ gender_descriptives(
   lead = c("first", "last"),
   bootstrap = 1000,
   conf_level = 0.95,
-  seed = 1,
+  seed = NULL,
   sep = ";",
   span = NULL,
   verbose = FALSE,
@@ -53,7 +53,7 @@ gender_descriptives(
 - seed:
 
   Seed of the bootstrap samples; an integer, or `NULL` for a seed drawn
-  from the random state of the session. Default 1. With a seed, the
+  from the random state of the session. Default `NULL`. With a seed, the
   random state of the session is unchanged.
 
 - sep:

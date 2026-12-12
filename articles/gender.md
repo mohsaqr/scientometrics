@@ -152,7 +152,7 @@ describes the papers by the gender of the first author. Intervals are
 95% bootstrap intervals, and citations are raw counts.
 
 \
-`described`` ``<-`` `[`gender_descriptives`](https://pak.dynasite.org/scientometrics/reference/gender_descriptives.md)`(``gendered``)`\
+`described`` ``<-`` `[`gender_descriptives`](https://pak.dynasite.org/scientometrics/reference/gender_descriptives.md)`(``gendered``, seed ``=`` ``1``)`\
 `led`` ``<-`` `[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``described``, table ``=`` ``"led"``)`\
 `led`
 
@@ -203,7 +203,7 @@ unassigned author and are unclassified.
 `lead = "last"` defines the last author as the lead.
 
 \
-`described_last`` ``<-`` `[`gender_descriptives`](https://pak.dynasite.org/scientometrics/reference/gender_descriptives.md)`(``gendered``, lead ``=`` ``"last"``)`\
+`described_last`` ``<-`` `[`gender_descriptives`](https://pak.dynasite.org/scientometrics/reference/gender_descriptives.md)`(``gendered``, lead ``=`` ``"last"``, seed ``=`` ``1``)`\
 `led_last`` ``<-`` `[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``described_last``, table ``=`` ``"led"``)`\
 `led_last`
 

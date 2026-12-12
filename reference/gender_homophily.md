@@ -13,7 +13,7 @@ gender_homophily(
   within = c("journal", "year"),
   permutations = 1000,
   bootstrap = 1000,
-  seed = 1,
+  seed = NULL,
   sep = ";",
   span = NULL,
   interval_shuffles = 50,
@@ -58,7 +58,7 @@ gender_homophily(
 - seed:
 
   Seed of the permutations and bootstrap samples; an integer, or `NULL`
-  for the random state of the session. Default 1. With a seed, the
+  for the random state of the session. Default `NULL`. With a seed, the
   random state of the session is unchanged.
 
 - sep:
@@ -269,14 +269,14 @@ homophily <- gender_homophily(papers, within = NULL, permutations = 200,
 #> gender_homophily: 30 of 30 papers with authors have two authors or more, each with a gender; 0 have one author and 0 an author without one
 homophily
 #> Gender homophily of co-authorship, 30 papers, 200 shuffles of places; alpha_prime interval on a bank of 20 shuffles
-#>  authors papers     p    q  alpha  conf_low conf_high null_median alpha_prime
-#>      all     30 0.375 0.50 -0.125 -0.304879   0.09356    -0.30342     0.17842
-#>    first     30 0.500 0.25  0.250 -0.004759   0.47696    -0.02632     0.27632
-#>     last     30 0.500 0.50  0.000 -0.348981   0.30131    -0.01881     0.01881
+#>  authors papers     p    q  alpha conf_low conf_high null_median alpha_prime
+#>      all     30 0.375 0.50 -0.125 -0.30438   0.08885   -0.303138    0.178138
+#>    first     30 0.500 0.25  0.250 -0.01417   0.48328   -0.026316    0.276316
+#>     last     30 0.500 0.50  0.000 -0.34975   0.30837   -0.008497    0.008497
 #>  p_value alpha_prime_low alpha_prime_high shuffles resamples
-#>   0.0199        0.008108           0.4232      200       200
-#>   0.0398       -0.032012           0.5458      200       200
-#>   0.9701       -0.333979           0.3494      200       200
+#>   0.0199         0.02615           0.4361      200       200
+#>   0.0398        -0.02036           0.5012      200       200
+#>   0.9801        -0.31789           0.3349      200       200
 #>  alpha_prime_resamples
 #>                    200
 #>                    200

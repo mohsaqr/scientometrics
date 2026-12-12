@@ -52,7 +52,7 @@ groups keywords into themes and links the themes of successive periods.
 
 \
 `evolved`` ``<-`` `[`themes`](https://pak.dynasite.org/scientometrics/reference/themes.md)`(``ct``, analysis ``=`` ``"evolution"``, years ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``2015``, ``2020``)``, min_flow ``=`` ``0.2``,`\
-`                  remove ``=`` ``"computational thinking"``)`\
+`                  remove ``=`` ``"computational thinking"``, seed ``=`` ``1234``)`\
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``evolved``)`
 
 ![Themes of three periods and the links between

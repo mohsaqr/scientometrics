@@ -58,7 +58,7 @@ where $`n_t`$ is the number of papers in year $`t`$, $`r`$ the growth
 rate in percent per year and $`T_2`$ the doubling time in years.
 
 \
-`overview`` ``<-`` `[`data_descriptives`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md)`(``ct``)`\
+`overview`` ``<-`` `[`data_descriptives`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md)`(``ct``, seed ``=`` ``1``)`\
 `growth`` ``<-`` `[`get_results`](https://pak.dynasite.org/scientometrics/reference/get_results.md)`(``overview``, table ``=`` ``"growth"``)`\
 `growth`
 
@@ -202,9 +202,9 @@ papers have had less time to be cited.
 omitted, because two years leave less time for a second paper than five.
 
 \
-`early`` ``<-`` `[`data_descriptives`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md)`(``ct``, span ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``2010``, ``2014``)``)`\
-`middle`` ``<-`` `[`data_descriptives`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md)`(``ct``, span ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``2015``, ``2019``)``)`\
-`late`` ``<-`` `[`data_descriptives`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md)`(``ct``, span ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``2020``, ``2024``)``)`
+`early`` ``<-`` `[`data_descriptives`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md)`(``ct``, span ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``2010``, ``2014``)``, seed ``=`` ``1``)`\
+`middle`` ``<-`` `[`data_descriptives`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md)`(``ct``, span ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``2015``, ``2019``)``, seed ``=`` ``1``)`\
+`late`` ``<-`` `[`data_descriptives`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md)`(``ct``, span ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``2020``, ``2024``)``, seed ``=`` ``1``)`
 
 \
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``early``, table ``=`` ``"lotka"``)`\

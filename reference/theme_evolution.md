@@ -29,7 +29,7 @@ theme_evolution(
   cluster_on = c("count", "weight"),
   resolution = NULL,
   runs = 10,
-  seed = 1234,
+  seed = NULL,
   label_weight = 0.5,
   n_labels = 1,
   assign_threshold = 0.5,
@@ -152,8 +152,11 @@ theme_evolution(
 
 - seed:
 
-  First seed; an integer. `seed + runs - 1` is at most 2,147,483,647.
-  Default 1234.
+  First seed; an integer, `seed + runs - 1` at most 2,147,483,647, or
+  `NULL` for a seed drawn from the random state of the session
+  (reproduced by [`set.seed()`](https://rdrr.io/r/base/Random.html)
+  before the call). Default `NULL`. The seeds used are in the stability
+  table; the random state of the session is otherwise unchanged.
 
 - label_weight:
 

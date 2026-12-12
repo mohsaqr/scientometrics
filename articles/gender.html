@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.22</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.23</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -351,7 +351,7 @@ percentage points of the shares from the list alone. In a validation on
 of the first author. Intervals are 95% bootstrap intervals, and
 citations are raw counts.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">described</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gender_descriptives.html">gender_descriptives</a></span><span class="op">(</span><span class="va">gendered</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">described</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gender_descriptives.html">gender_descriptives</a></span><span class="op">(</span><span class="va">gendered</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">led</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_results.html">get_results</a></span><span class="op">(</span><span class="va">described</span>, table <span class="op">=</span> <span class="st">"led"</span><span class="op">)</span></span>
 <span><span class="va">led</span></span></code></pre></div>
 <div style="overflow-x: auto;">
@@ -498,7 +498,7 @@ unassigned author and are unclassified.</p>
 </h3>
 <p><code>lead = "last"</code> defines the last author as the lead.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">described_last</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gender_descriptives.html">gender_descriptives</a></span><span class="op">(</span><span class="va">gendered</span>, lead <span class="op">=</span> <span class="st">"last"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">described_last</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gender_descriptives.html">gender_descriptives</a></span><span class="op">(</span><span class="va">gendered</span>, lead <span class="op">=</span> <span class="st">"last"</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">led_last</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_results.html">get_results</a></span><span class="op">(</span><span class="va">described_last</span>, table <span class="op">=</span> <span class="st">"led"</span><span class="op">)</span></span>
 <span><span class="va">led_last</span></span></code></pre></div>
 <div style="overflow-x: auto;">

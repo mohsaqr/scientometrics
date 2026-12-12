@@ -17,7 +17,7 @@ cograph::splot(), with the communities of the nodes when asked."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scientometrics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.22</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.23</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -169,7 +169,9 @@ repeated spaces. Default <code>NULL</code>.</p></dd>
 <code>FALSE</code> (default): one colour. <code>TRUE</code>: the communities
 <code><a href="https://sonsoles.me/cograph/reference/communities.html" class="external-link">cograph::communities()</a></code> finds with <code>"louvain"</code>. Or the name of another
 of its methods, such as <code>"walktrap"</code>, <code>"fast_greedy"</code>, <code>"leiden"</code> or
-<code>"infomap"</code>. Not used for papers.</p></dd>
+<code>"infomap"</code>. A <code>seed</code> given in <code>...</code> starts both the layout and the
+communities, so that the figure can be drawn again the same. Not used for
+papers.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
