@@ -1,6 +1,6 @@
 # Changelog
 
-## scientometrics 0.6.23
+## scientometrics 0.6.25
 
 First release on CRAN.
 
@@ -16,6 +16,11 @@ First release on CRAN.
   [`reference_clean()`](https://pak.dynasite.org/scientometrics/reference/reference_clean.md),
   [`keyword_merge()`](https://pak.dynasite.org/scientometrics/reference/keyword_merge.md),
   [`institution_merge()`](https://pak.dynasite.org/scientometrics/reference/institution_merge.md).
+  [`data_read()`](https://pak.dynasite.org/scientometrics/reference/data_read.md)
+  keeps every field of an export; `drop` and `keep` leave out the
+  columns named, and `drop_empty` those a given share of which is empty
+  (such as `0.9`), never `id`, `title`, `authors`, `abstract`, `year` or
+  `doi`.
 - Overview:
   [`data_descriptives()`](https://pak.dynasite.org/scientometrics/reference/data_descriptives.md),
   with
