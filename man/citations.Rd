@@ -106,8 +106,8 @@ found
 get_results(found, analysis = "distribution")
 # One analysis, with its figure
 citations(papers, analysis = "distribution", plot = TRUE)
-# Every core analysis, each with its figure
-citations(papers, plot = TRUE)
+# The figure of every core analysis, drawn from the result already made
+plot(found)
 }
 \seealso{
 \code{\link[=get_results]{get_results()}} for the tables of the result; \code{\link[=authors]{authors()}}, \code{\link[=authorship]{authorship()}}, \code{\link[=keywords]{keywords()}}, \code{\link[=vocabulary]{vocabulary()}}, \code{\link[=themes]{themes()}}, \code{\link[=references]{references()}}, \code{\link[=sources]{sources()}}, \code{\link[=countries]{countries()}}, \code{\link[=institutions]{institutions()}}, \code{\link[=field]{field()}} for the other subjects.

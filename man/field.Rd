@@ -105,8 +105,8 @@ found
 get_results(found, analysis = "descriptives")
 # One analysis, with its figure
 field(papers, analysis = "descriptives", plot = TRUE)
-# Every core analysis, each with its figure
-field(papers, plot = TRUE)
+# The figure of every core analysis, drawn from the result already made
+plot(found)
 }
 \seealso{
 \code{\link[=get_results]{get_results()}} for the tables of the result; \code{\link[=authors]{authors()}}, \code{\link[=authorship]{authorship()}}, \code{\link[=keywords]{keywords()}}, \code{\link[=vocabulary]{vocabulary()}}, \code{\link[=themes]{themes()}}, \code{\link[=references]{references()}}, \code{\link[=citations]{citations()}}, \code{\link[=sources]{sources()}}, \code{\link[=countries]{countries()}}, \code{\link[=institutions]{institutions()}} for the other subjects.

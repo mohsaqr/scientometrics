@@ -104,8 +104,8 @@ found
 get_results(found, analysis = "map")
 # One analysis, with its figure
 themes(papers, analysis = "map", plot = TRUE)
-# Every core analysis, each with its figure
-themes(papers, plot = TRUE)
+# The figure of every core analysis, drawn from the result already made
+plot(found)
 }
 }
 \seealso{
