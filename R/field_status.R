@@ -77,7 +77,9 @@
   share <- part / whole
   centre <- (share + z^2 / (2 * whole)) / (1 + z^2 / whole)
   half <- z * sqrt(share * (1 - share) / whole + z^2 / (4 * whole^2)) / (1 + z^2 / whole)
-  list(low = pmax(0, centre - half), high = pmin(1, centre + half))
+  # At none and at all of the papers the bound is exactly 0 or 1; computed, it can miss by a rounding error
+  # (1.4e-17 on Windows). `part` and `whole` are counts, so the comparison is exact.
+  list(low = ifelse(part == 0, 0, pmax(0, centre - half)), high = ifelse(part == whole, 1, pmin(1, centre + half)))
 }
 
 # The trend of a proportion over the years, on the papers themselves.

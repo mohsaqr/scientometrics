@@ -617,3 +617,12 @@ test_that("what print() says beside a status table is said in a document too", {
   # A result with nothing to say says nothing.
   expect_identical(.bb_notes(field_production(papers)), list(above = character(), below = character()))
 })
+
+test_that("Wilson's interval is exactly 0 at none of the papers and exactly 1 at all of them", {
+  ends <- .ft_wilson(c(0, 7, 20), c(20, 20, 20), 0.95)
+  expect_identical(ends$low[1L], 0)
+  expect_identical(ends$high[3L], 1)
+  # Between the ends the bounds are those of prop.test() without continuity correction.
+  expect_equal(c(ends$low[2L], ends$high[2L]),
+               as.numeric(stats::prop.test(7, 20, correct = FALSE)$conf.int), tolerance = 1e-12)
+})
