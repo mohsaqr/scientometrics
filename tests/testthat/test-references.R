@@ -452,6 +452,18 @@ test_that("reference_age() handles one year, references without a year and a spa
                quiet_refs(reference_age(cited_papers(), span = c(2011, 2012))))
 })
 
+test_that("a saved table edited to hold a reference without a paper is refused, not failed on", {
+  cited <- quiet_refs(reference_extract(cited_papers()))
+  edited <- unclass(cited)
+  edited$references$paper[2] <- NA_integer_
+  class(edited) <- class(cited)
+  # is.unsorted() of a vector with NA is NA: the verbs must refuse the table before any such test.
+  expect_error(reference_age(edited), "1 references without a `paper`", class = "scientometrics_bad_input")
+  expect_error(reference_ranking(edited), class = "scientometrics_bad_input")
+  # The table as saved still reads.
+  expect_s3_class(quiet_refs(reference_age(cited)), "scientometrics_result")
+})
+
 # The class of work k in year y from its set of years alone: the oracle for .rf_demography().
 brute_classes <- function(years_of, window = Inf) {
   do.call(rbind, lapply(names(years_of), \(work) {

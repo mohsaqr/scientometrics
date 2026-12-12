@@ -372,6 +372,11 @@ reference_extract <- function(data, identity = c("work", "text"), cores = 1, sep
     if (!is.null(id)) .bad_input("`id` is set when the table is read: reference_extract(id = )")
     .rf_check_span(span)
     stored <- unclass(data)$references
+    # Every reference belongs to a citing paper: a row without one cannot be counted for any paper.
+    if (anyNA(stored$paper)) {
+      .bad_input(sprintf("the table has %s references without a `paper`; each row must name the paper that cites it",
+                         format(sum(is.na(stored$paper)), big.mark = ",")))
+    }
     # A table that was saved and edited can hold years the papers would not give: they are checked
     # as the papers' years are (whole years; within rounding of one, that year).
     stored$citing_year <- .bb_years(stored$citing_year, "citing_year")
