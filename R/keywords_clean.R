@@ -67,7 +67,7 @@
   .kw_state$same <- .kw_include(include)
   on.exit(.kw_state$same <- before, add = TRUE, after = FALSE)
   .kw_check_columns(data, columns)
-  given <- .kw_decisions(decisions, "keywords_clean")
+  given <- .kw_decisions(decisions, "keyword_clean")
   source_name <- given$name
   sheet <- if (by == "merge") .kw_read_sheet(given$table, merge_column = merge_column) else
     .kw_read_edits(given$table)

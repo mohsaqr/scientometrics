@@ -54,7 +54,7 @@
   .kw_state$same <- .in_include(include)
   on.exit(.kw_state$same <- before, add = TRUE, after = FALSE)
   .in_check(data, affiliations, doi, openalex, cache, mailto)
-  given <- .kw_decisions(decisions, "institutions_clean")
+  given <- .kw_decisions(decisions, "institution_clean")
   sheet <- if (by == "merge") .kw_read_sheet(given$table, term = "institution", by_status = TRUE,
                                              merge_column = merge_column) else
     .kw_read_edits(given$table, term = "institution")

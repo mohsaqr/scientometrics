@@ -308,7 +308,7 @@
     .kr_read_csv(path)
   }
   if (!all(c("scopus_ids", "decision") %in% names(sheet))) {
-    .bad_input("the decisions sheet needs the columns scopus_ids and decision, as authors_clean() writes them")
+    .bad_input("the decisions sheet needs the columns scopus_ids and decision, as author_clean() writes them")
   }
   decision <- tolower(trimws(as.character(sheet$decision)))
   decision[is.na(decision)] <- ""
