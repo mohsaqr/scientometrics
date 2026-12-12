@@ -1,6 +1,6 @@
 # Changelog
 
-## scientometrics 0.6.25
+## scientometrics 0.7.0
 
 First release on CRAN.
 
