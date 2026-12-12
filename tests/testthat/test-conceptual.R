@@ -190,6 +190,7 @@ test_that("the figures are built", {
 })
 
 test_that("theme_structure() equals bibliometrix::conceptualStructure() on the reference data", {
+  skip_on_cran()
   skip_if_not_installed("bibliometrix")
   skip_if_not_installed("ca")
   M <- readRDS(test_path("fixtures", "bibliometrix_reference.rds"))$M

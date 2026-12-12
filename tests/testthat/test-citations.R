@@ -50,6 +50,7 @@ test_that("author_production() counts the papers and citations of the top author
 })
 
 test_that("author_production() equals bibliometrix::authorProdOverTime() on the reference data", {
+  skip_on_cran()
   skip_if_not_installed("bibliometrix")
   M <- readRDS(test_path("fixtures", "bibliometrix_reference.rds"))$M
   # bibliometrix selects the title; the reference data has none.
@@ -120,6 +121,7 @@ test_that("reference_ranking(field = \"author\") counts every author of a refere
 })
 
 test_that("reference_ranking() equals bibliometrix::citations() on the reference data", {
+  skip_on_cran()
   skip_if_not_installed("bibliometrix")
   M <- readRDS(test_path("fixtures", "bibliometrix_reference.rds"))$M
   theirs <- bibliometrix::citations(M, field = "article")$Cited
@@ -354,6 +356,7 @@ test_that("reference_ranking() holds its invariants: order of papers, bounds, fi
 })
 
 test_that("reference_ranking() equals bibliometrix::citations() on bibliometrix's own Scopus and WoS data", {
+  skip_on_cran()
   skip_if_not_installed("bibliometrix")
   skip_if_not_installed("bibliometrixData")
   # bibliometrix keeps trailing spaces and runs of spaces: its counts are summed by our key first.
@@ -417,6 +420,7 @@ test_that("reference_years() counts the references by year and the deviation fro
 })
 
 test_that("reference_years() equals bibliometrix::rpys() on the same references", {
+  skip_on_cran()
   skip_if_not_installed("bibliometrix")
   M <- cites()
   theirs <- bibliometrix::rpys(M, timespan = c(2001, 2022), graph = FALSE)$rpysTable
@@ -506,6 +510,7 @@ test_that("citation_local() returns bibnets' scores, and the scores of the autho
 })
 
 test_that("citation_local() equals bibliometrix::localCitations() but for the accent bibliometrix misses", {
+  skip_on_cran()
   skip_if_not_installed("bibliometrix")
   skip_if_not_installed("bibnets")
   M <- cites()

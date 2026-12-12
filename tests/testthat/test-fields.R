@@ -169,6 +169,7 @@ test_that("three_fields() counts the links bibliometrix's threeFieldsPlot() coun
 })
 
 test_that("bibliometrix's drawn links equal these when each field has as many entries as asked", {
+  skip_on_cran()
   skip_if_not_installed("bibliometrix")
   skip_if_not_installed("plotly")
   M <- readRDS(test_path("fixtures", "bibliometrix_reference.rds"))$M

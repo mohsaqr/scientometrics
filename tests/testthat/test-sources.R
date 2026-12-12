@@ -230,6 +230,7 @@ test_that("data_deduplicate() refuses bad arguments", {
 })
 
 test_that("data_deduplicate() matches bibliometrix on planted duplicates of the fixture", {
+  skip_on_cran()
   skip_if_not_installed("bibliometrix")
   M <- readRDS(test_path("fixtures", "bibliometrix_reference.rds"))$M
   # Planted: rows 1-3 copied as they are; rows 4-5 copied with the DOI behind a resolver.
@@ -256,6 +257,7 @@ test_that("data_deduplicate() matches bibliometrix on planted duplicates of the 
 })
 
 test_that("data_deduplicate() and bibliometrix on a Web of Science and a Scopus export", {
+  skip_on_cran()
   skip_if_not_installed("bibliometrix")
   skip_if_not_installed("bibliometrixData")
   env <- new.env()
@@ -357,6 +359,7 @@ test_that("data_completeness() refuses bad arguments", {
 })
 
 test_that("data_completeness() equals bibliometrix's missingData()", {
+  skip_on_cran()
   skip_if_not_installed("bibliometrix")
   skip_if_not_installed("bibliometrixData")
   env <- new.env()

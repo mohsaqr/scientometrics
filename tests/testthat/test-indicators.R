@@ -73,6 +73,7 @@ test_that(".trend_topics() refuses bad arguments by class", {
 })
 
 test_that(".trend_topics() equals bibliometrix::fieldByYear() on the fixture", {
+  skip_on_cran()
   skip_if_not_installed("bibliometrix")
   papers <- reference_papers()
   # fieldByYear() stops on repeated SR, and counts the terms of undated papers: both are taken away first.
@@ -175,6 +176,7 @@ test_that("citation_normalised() refuses bad arguments by class", {
 })
 
 test_that("citation_normalised() equals bibliometrix::normalizeCitationScore() on the fixture", {
+  skip_on_cran()
   skip_if_not_installed("bibliometrix")
   papers <- reference_papers()
   # The one paper without a year is left out here; bibliometrix compares it with itself.
@@ -207,6 +209,7 @@ test_that("citation_normalised() equals bibliometrix::normalizeCitationScore() o
 })
 
 test_that("citation_normalised() reads an author's papers exactly, where bibliometrix matches part of a name", {
+  skip_on_cran()
   skip_if_not_installed("bibliometrix")
   overlap <- data.frame(SR = c("a", "b", "c"), AU = c("LI J", "LI JX", "LI J;KIM A"), PY = 2020, TC = c(10, 2, 0))
   ours <- citation_normalised(overlap, by = "authors")$normalized_citations
@@ -337,6 +340,7 @@ test_that("network_measures() refuses bad arguments by class", {
 })
 
 test_that("network_measures() equals bibliometrix::networkStat() on the same igraph graph and on its own network", {
+  skip_on_cran()
   skip_if_not_installed("bibliometrix")
   skip_if_not_installed("igraph")
   skip_if_not_installed("bibnets")
@@ -456,6 +460,7 @@ test_that("field_lifecycle() fills the years without papers, forecasts only when
 })
 
 test_that("field_lifecycle() reaches bibliometrix::lifeCycle() on the fixture, to its optimiser's tolerance", {
+  skip_on_cran()
   skip_if_not_installed("bibliometrix")
   papers <- reference_papers()
   counts <- as.data.frame(table(PY = papers$PY))
