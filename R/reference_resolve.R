@@ -179,6 +179,7 @@
 #'   is never a result made of a part of the answers.
 #'
 #' @examples
+#' # 40 works from OpenAlex, whose data is in the public domain (CC0)
 #' if (requireNamespace("jsonlite", quietly = TRUE)) {
 #'   works <- data_read(system.file("extdata", "openalex_works.jsonl", package = "scientometrics"))
 #' }

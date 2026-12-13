@@ -91,6 +91,7 @@
 #'   [reference_survival()] and the other `reference_` verbs, which take the
 #'   table.
 #' @examples
+#' # Four invented records, written in the format of a Web of Science export
 #' records <- system.file("extdata", "wos_records.txt", package = "scientometrics")
 #' cited <- reference_read(records)
 #' cited

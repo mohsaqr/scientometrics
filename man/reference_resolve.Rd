@@ -70,6 +70,7 @@ as OpenAlex gives it, except that a \verb{;} or a \verb{,} inside it, which woul
 part the reference, is written as its code (\verb{\%3B}, \verb{\%2C}).
 }
 \examples{
+# 40 works from OpenAlex, whose data is in the public domain (CC0)
 if (requireNamespace("jsonlite", quietly = TRUE)) {
   works <- data_read(system.file("extdata", "openalex_works.jsonl", package = "scientometrics"))
 }

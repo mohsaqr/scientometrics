@@ -122,6 +122,7 @@ works.
 }
 
 \examples{
+# Four invented records, written in the format of a Web of Science export
 records <- system.file("extdata", "wos_records.txt", package = "scientometrics")
 cited <- reference_read(records)
 cited

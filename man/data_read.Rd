@@ -308,6 +308,7 @@ ever holding the text of the references of the whole corpus.
 }
 
 \examples{
+# Four invented records, written in the format of a Web of Science export
 records <- system.file("extdata", "wos_records.txt", package = "scientometrics")
 papers <- data_read(records)
 papers
